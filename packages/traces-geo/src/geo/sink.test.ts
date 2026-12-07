@@ -829,7 +829,8 @@ describe('projectPolygons: ring grouping', () => {
     expect(boxesOf(out)).toEqual([[[10, 60, 40, 90]], [[60, 60, 90, 90]], [[60, 30, 70, 40]]]);
     expect(Array.from(out.featureOf!.subarray(0, out.polygonCount))).toEqual([0, 0, 2]);
     expect(sinkStats.orphanHoles - before).toBe(3);
-    expect(sinkStats.orphanArea - beforeArea).toBe(25 + 900 + 1600);
+    // The area counter accumulates floating-point values across projections.
+    expect(sinkStats.orphanArea - beforeArea).toBeCloseTo(25 + 900 + 1600, 8);
   });
 
   it('places a hole that pokes through the chord its outer ring was closed with', () => {
