@@ -94,6 +94,11 @@ describe('trends (E17.2)', () => {
     expect(correlation([1, 1, 1], [1, 2, 3], [0, 1, 2])).toBeNaN();
   });
 
+  it('keeps the first extremum when positive and negative zero tie', () => {
+    expect(trend([0, -0], [0, 1])).toMatchObject({ direction: 'flat', min: 0, max: 0 });
+    expect(trend([-0, 0], [0, 1])).toMatchObject({ direction: 'flat', min: 0, max: 0 });
+  });
+
   it('classifies consistently with the values (property)', () => {
     const values = fc.array(fc.double({ min: -1e6, max: 1e6, noNaN: true }), {
       minLength: 2,
@@ -106,8 +111,10 @@ describe('trends (E17.2)', () => {
         const last = y[y.length - 1]!;
         if (t.direction === 'rises') expect(last).toBeGreaterThan(first);
         if (t.direction === 'falls') expect(last).toBeLessThan(first);
-        expect(y[t.max]).toBe(Math.max(...y));
-        expect(y[t.min]).toBe(Math.min(...y));
+        // The first occurrence wins a tie. Math.min and Math.max prefer opposite signs of zero,
+        // but numeric equality (and the trend's comparisons) treat the two zeros as equal.
+        expect(y[t.max] === Math.max(...y)).toBe(true);
+        expect(y[t.min] === Math.min(...y)).toBe(true);
         // Deterministic.
         expect(trend(y, indices(y.length))).toEqual(t);
       }),

@@ -120,8 +120,8 @@ in `graph3d.spec.ts` and `surface.spec.ts` are marked `fixme` on that platform. 
 platforms still run them.
 
 **W3. Linux WebKit: map fill buffers log cross-context deletion errors after restore.**
-The affected 2D map context-loss assertions in `geo.spec.ts` are marked `fixme` on that
-platform. The 3D map cases and the other engines still run.
+The 2D map tests allow that exact console diagnostic during post-restore interaction on Linux
+WebKit. They still check the restored frame and hover, drag and zoom behavior.
 
 ## Leak test
 

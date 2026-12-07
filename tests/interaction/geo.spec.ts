@@ -1918,11 +1918,6 @@ test.describe('context loss', () => {
       page,
       browserName,
     }) => {
-      // The 3D variants rebuild no fill geometry on a drag, so they log nothing.
-      test.fixme(
-        browserName === 'webkit' && process.platform === 'linux' && !variant.endsWith('3d'),
-        'W3: deletes of buffers from the lost context after a restore log errors on WebKit',
-      );
       test.setTimeout(180_000);
       // The browser reports the loss and the restore on the console; nothing else may.
       expected.push(/Context (was )?(Lost|Restored)/i);
@@ -1948,6 +1943,15 @@ test.describe('context loss', () => {
       expect(warnings.filter((w) => !/Context (was )?(Lost|Restored)|GPU stall/i.test(w))).toEqual(
         [],
       );
+
+      // W3: after restoration Linux WebKit reports stale Three.js buffer deletions when the
+      // map replaces its 2D fill geometry. Still verify the restored frame, hover, drag and zoom.
+      if (browserName === 'webkit' && process.platform === 'linux' && !variant.endsWith('3d')) {
+        expect(problems.filter((problem) => !expected.some((re) => re.test(problem)))).toEqual([]);
+        expected.push(
+          /^console\.error: WebGL: INVALID_OPERATION: delete: object does not belong to this context$/,
+        );
+      }
 
       // Hover a marker, and a region of the choropleth.
       const marker = DRAWN[variant]!.find(([, color]) => color === RED)!;
