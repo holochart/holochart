@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { heap, instrument, type Snapshot } from './leak-probe.ts';
 
 /**
  * Leak test (backlog S2.6, plan E20.6) on `_dev/interaction-leak`: every chart family is created,
@@ -92,65 +93,9 @@ type Growth = Record<string, number>;
  * cause. Keys are `family/mode`, or a mode's name for every family in it. Record the cause with
  * each entry, and remove the entry with the fix.
  */
-const KNOWN_LEAKS: Partial<Record<Mode | `${Family}/${Mode}`, { why: string; growth: Growth }>> = {
-  // L1. The text engine's glyph atlas is one texture per page, used by every renderer. three
-  // registers a `dispose` listener on it per renderer and `renderer.dispose()` does not remove
-  // it, so each destroyed dedicated renderer leaves a closure on the atlas that keeps its
-  // (lost) WebGL context and canvas alive: ~55 kB per chart. Not on the shared renderer, which
-  // registers once.
-  dedicated: {
-    why: 'L1: the glyph atlas texture keeps a dispose listener per destroyed renderer',
-    growth: { 'destroyed.textures': 1, 'live.canvas': 1, 'live.element': 1 },
-  },
-  // L1b. The same through three's own page-wide DFG lookup texture, which lit (standard and
-  // physical) materials use: here the listener also keeps a program, and with it the whole
-  // WebGLRenderer and its internal shadow and environment objects.
-  'scene/dedicated': {
-    why: 'L1b: three’s DFG lookup texture keeps a dispose listener per destroyed renderer',
-    growth: {
-      'destroyed.textures': 2,
-      'destroyed.programs': 1,
-      'live.renderer': 1,
-      'live.geometry': 1,
-      'live.material': 4,
-      'live.object3d': 4,
-    },
-  },
-  // L2. troika's BatchedText replaces its per-glyph attributes when a batch's text changes
-  // length, then disposes the geometry, which frees the new attributes' buffers and not the
-  // replaced `aTroikaTextBatchMemberIndex` one. One small GL buffer per resized text batch stays
-  // in the context: until it is lost on a dedicated renderer, for the page's life on the shared
-  // one. The number is the family's text batches that change length in a round.
-  ...Object.fromEntries(
-    (
-      [
-        ['cartesian', 4],
-        ['controls', 1],
-        ['heatmap', 3],
-        ['image', 2],
-        ['polar', 1],
-        ['pie', 2],
-        ['table', 3],
-        ['stats', 2],
-        ['splom', 2],
-        ['finance', 2],
-        ['indicator', 1],
-        ['hierarchy', 2],
-        ['scene', 1],
-        ['fields', 1],
-        ['bar3d', 1],
-        // The text labels of the scattergeo trace; without them the family is clean.
-        ['geo', 1],
-      ] as const
-    ).map(([family, buffers]) => [
-      `${family}/shared`,
-      {
-        why: 'L2: troika BatchedText orphans a GL buffer when a text batch changes length',
-        growth: { 'gl.buffers': buffers },
-      },
-    ]),
-  ),
-};
+// C8 removed L1/L1b texture-listener and L2 text-buffer allowances. Any growth is a failure.
+const KNOWN_LEAKS: Partial<Record<Mode | `${Family}/${Mode}`, { why: string; growth: Growth }>> =
+  {};
 
 /** What the case is expected to leak per round on this browser. */
 function expectedGrowth(family: Family, mode: Mode, census: boolean): Growth {
@@ -185,246 +130,6 @@ function flat(value: object, prefix = ''): Growth {
     else if (v && typeof v === 'object') Object.assign(out, flat(v as object, `${prefix}${key}.`));
   }
   return out;
-}
-
-interface GlCounts {
-  buffers: number;
-  textures: number;
-  programs: number;
-  shaders: number;
-  framebuffers: number;
-  renderbuffers: number;
-  vertexArrays: number;
-}
-
-interface Probe {
-  /** WebGL contexts created on the page that are not lost (and not collected). */
-  liveContexts(): number;
-  /** WebGL objects created and not deleted in `gl`. */
-  gl(gl: WebGL2RenderingContext): GlCounts;
-  /** Listeners on long-lived targets, as `target:type` → count. */
-  listeners(): Record<string, number>;
-  /** Observers that observed something and were not disconnected. */
-  observers(): Record<string, number>;
-}
-
-interface Renderer {
-  info: { memory: { geometries: number; textures: number }; programs: unknown[] | null };
-  getContext(): WebGL2RenderingContext;
-}
-
-interface Hook {
-  families: string[];
-  uncovered: string[];
-  prototypes: Record<string, object>;
-  cycle(family: string, shared: boolean, round: number): Promise<Renderer>;
-  anchor(): Promise<{ three: { renderer: Renderer; root: { shared: boolean } } }>;
-  release(): void;
-}
-
-interface Snapshot {
-  dom: number;
-  listeners: Record<string, number>;
-  observers: Record<string, number>;
-  contexts: number;
-  /** Shared mode: the shared renderer's counters. */
-  memory?: { geometries: number; textures: number; programs: number };
-  gl?: GlCounts;
-}
-
-declare global {
-  interface Window {
-    __leak?: Hook;
-    __probe?: Probe;
-    __anchor?: { three: { renderer: Renderer; root: { shared: boolean } } };
-    __prototypes?: Record<string, object>;
-  }
-}
-
-/** Count contexts, WebGL objects, listeners and observers from before the page's first script. */
-async function instrument(page: Page): Promise<void> {
-  await page.addInitScript(() => {
-    // --- WebGL contexts and the objects alive in each.
-    const contexts: WeakRef<WebGL2RenderingContext>[] = [];
-    const seen = new WeakSet<object>();
-    const getContext = HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext = function (
-      this: HTMLCanvasElement,
-      type: string,
-      ...rest: unknown[]
-    ) {
-      const context = (getContext as (...args: unknown[]) => unknown).call(this, type, ...rest);
-      if (/^webgl/.test(type) && context && !seen.has(context)) {
-        seen.add(context);
-        contexts.push(new WeakRef(context as WebGL2RenderingContext));
-      }
-      return context;
-    } as typeof getContext;
-
-    const KINDS = {
-      buffers: 'Buffer',
-      textures: 'Texture',
-      programs: 'Program',
-      shaders: 'Shader',
-      framebuffers: 'Framebuffer',
-      renderbuffers: 'Renderbuffer',
-      vertexArrays: 'VertexArray',
-    } as const;
-    type Kind = keyof typeof KINDS;
-    const alive = new WeakMap<object, Record<Kind, Set<object>>>();
-    const objects = (gl: object): Record<Kind, Set<object>> => {
-      let sets = alive.get(gl);
-      if (!sets) {
-        sets = Object.fromEntries(
-          Object.keys(KINDS).map((kind) => [kind, new Set<object>()]),
-        ) as Record<Kind, Set<object>>;
-        alive.set(gl, sets);
-      }
-      return sets;
-    };
-    const proto = WebGL2RenderingContext.prototype as unknown as Record<
-      string,
-      (this: object, ...args: unknown[]) => unknown
-    >;
-    for (const [kind, name] of Object.entries(KINDS) as [Kind, string][]) {
-      const create = proto[`create${name}`]!;
-      const remove = proto[`delete${name}`]!;
-      proto[`create${name}`] = function (...args) {
-        const object = create.apply(this, args) as object | null;
-        if (object) objects(this)[kind].add(object);
-        return object;
-      };
-      proto[`delete${name}`] = function (...args) {
-        if (args[0]) objects(this)[kind].delete(args[0]);
-        return remove.apply(this, args);
-      };
-    }
-
-    // --- Listeners. Only the targets are kept (weakly); a listener is identified per target.
-    interface Entry {
-      target: WeakRef<EventTarget>;
-      type: string;
-    }
-    const entries = new Set<Entry>();
-    const registered = new WeakMap<EventTarget, Map<string, Map<unknown, Entry>>>();
-    const capture = (options: unknown): boolean =>
-      typeof options === 'boolean'
-        ? options
-        : Boolean((options as { capture?: boolean } | undefined)?.capture);
-    const add = EventTarget.prototype.addEventListener;
-    const remove = EventTarget.prototype.removeEventListener;
-    const forget = (target: EventTarget, key: string, listener: unknown): void => {
-      const byListener = registered.get(target)?.get(key);
-      const entry = byListener?.get(listener);
-      if (!entry) return;
-      byListener!.delete(listener);
-      entries.delete(entry);
-    };
-    EventTarget.prototype.addEventListener = function (
-      this: EventTarget,
-      type: string,
-      listener: EventListenerOrEventListenerObject | null,
-      options?: boolean | AddEventListenerOptions,
-    ) {
-      // `this` is undefined for a bare `addEventListener(...)` call, which means the window.
-      const target = (this as EventTarget | undefined) ?? window;
-      const once = typeof options === 'object' && options.once === true;
-      if (listener && !once) {
-        const key = `${type}|${capture(options)}`;
-        let byKey = registered.get(target);
-        if (!byKey) registered.set(target, (byKey = new Map()));
-        let byListener = byKey.get(key);
-        if (!byListener) byKey.set(key, (byListener = new Map()));
-        if (!byListener.has(listener)) {
-          const entry: Entry = { target: new WeakRef(target), type };
-          byListener.set(listener, entry);
-          entries.add(entry);
-          const signal = typeof options === 'object' ? options.signal : undefined;
-          if (signal) {
-            add.call(signal, 'abort', () => forget(target, key, listener), { once: true });
-          }
-        }
-      }
-      return add.call(target, type, listener, options);
-    };
-    EventTarget.prototype.removeEventListener = function (
-      this: EventTarget,
-      type: string,
-      listener: EventListenerOrEventListenerObject | null,
-      options?: boolean | EventListenerOptions,
-    ) {
-      const target = (this as EventTarget | undefined) ?? window;
-      forget(target, `${type}|${capture(options)}`, listener);
-      return remove.call(target, type, listener, options);
-    };
-    /** A name for targets that outlive a chart; undefined for the rest (detached nodes, workers). */
-    const longLived = (target: EventTarget): string | undefined => {
-      if (target === window) return 'window';
-      if (target === document) return 'document';
-      if (target instanceof Node) {
-        return target.isConnected ? target.nodeName.toLowerCase() : undefined;
-      }
-      if (typeof MediaQueryList !== 'undefined' && target instanceof MediaQueryList) return 'media';
-      if (typeof VisualViewport !== 'undefined' && target instanceof VisualViewport) {
-        return 'visualViewport';
-      }
-      if (target === (document.fonts as unknown)) return 'fonts';
-      return undefined;
-    };
-
-    // --- Observers that were started and not disconnected.
-    const observing: Record<string, number> = {};
-    for (const name of ['ResizeObserver', 'MutationObserver', 'IntersectionObserver'] as const) {
-      const Base = window[name] as unknown as
-        | (new (...args: unknown[]) => {
-            observe(...a: unknown[]): void;
-            disconnect(): void;
-          })
-        | undefined;
-      if (!Base) continue;
-      observing[name] = 0;
-      const active = new WeakSet<object>();
-      const Counted = class extends Base {
-        override observe(...args: unknown[]): void {
-          if (!active.has(this)) {
-            active.add(this);
-            observing[name]!++;
-          }
-          super.observe(...args);
-        }
-        override disconnect(): void {
-          if (active.has(this)) {
-            active.delete(this);
-            observing[name]!--;
-          }
-          super.disconnect();
-        }
-      };
-      (window as unknown as Record<string, unknown>)[name] = Counted;
-    }
-
-    window.__probe = {
-      liveContexts: () =>
-        contexts.filter((ref) => {
-          const gl = ref.deref();
-          return gl !== undefined && !gl.isContextLost();
-        }).length,
-      gl: (gl) =>
-        Object.fromEntries(
-          Object.entries(objects(gl)).map(([kind, set]) => [kind, set.size]),
-        ) as unknown as GlCounts,
-      listeners: () => {
-        const counts: Record<string, number> = {};
-        for (const entry of entries) {
-          const target = entry.target.deref();
-          const name = target && longLived(target);
-          if (name) counts[`${name}:${entry.type}`] = (counts[`${name}:${entry.type}`] ?? 0) + 1;
-        }
-        return Object.fromEntries(Object.entries(counts).sort(([a], [b]) => a.localeCompare(b)));
-      },
-      observers: () => ({ ...observing }),
-    };
-  });
 }
 
 async function open(page: Page): Promise<void> {
@@ -496,45 +201,6 @@ async function snapshot(page: Page, mode: Mode): Promise<Snapshot> {
   }, mode === 'shared');
 }
 
-interface Heap {
-  used: number;
-  /** Live instances per class: charts, renderers, three objects, canvases, elements. */
-  census: Record<string, number>;
-}
-
-/** Chromium: collect garbage, then the used heap and a census of what charts are made of. */
-async function heap(page: Page): Promise<Heap> {
-  const cdp = await page.context().newCDPSession(page);
-  try {
-    await cdp.send('HeapProfiler.enable');
-    // Twice: objects kept only through weak references and finalizers go in the second pass.
-    await cdp.send('HeapProfiler.collectGarbage');
-    await page.evaluate(() => new Promise((r) => requestAnimationFrame(r)));
-    await cdp.send('HeapProfiler.collectGarbage');
-    const { usedSize } = await cdp.send('Runtime.getHeapUsage');
-    const names = await page.evaluate(() => Object.keys(window.__prototypes!));
-    const census: Record<string, number> = {};
-    for (const name of names) {
-      const proto = await cdp.send('Runtime.evaluate', {
-        expression: `window.__prototypes[${JSON.stringify(name)}]`,
-      });
-      const { objects } = await cdp.send('Runtime.queryObjects', {
-        prototypeObjectId: proto.result.objectId!,
-      });
-      const length = await cdp.send('Runtime.callFunctionOn', {
-        objectId: objects.objectId!,
-        functionDeclaration: 'function () { return this.length; }',
-        returnByValue: true,
-      });
-      await cdp.send('Runtime.releaseObject', { objectId: objects.objectId! });
-      census[name] = length.result.value as number;
-    }
-    return { used: usedSize, census };
-  } finally {
-    await cdp.detach();
-  }
-}
-
 for (const family of FAMILIES) {
   for (const mode of ['dedicated', 'shared'] as const) {
     test(`${family} (${mode}): ${CYCLES} create/update/destroy rounds leak nothing`, async ({
@@ -544,7 +210,10 @@ for (const family of FAMILIES) {
       // A round of the maps projects a 50m basemap three times and runs two gestures on it: on
       // software GL it takes several times as long as most families' (about as long as `scene`'s).
       // A round of the 3D globe builds its meshes once per page and switches two maps' drawing.
-      const perRound = family === 'geo' ? 15_000 : family === 'globe' ? 15_000 : 6_000;
+      // `scene` takes about 4.5 s a round on the nightly's software GL, and past 7 s when both of
+      // its modes share the two workers, so it gets the same budget.
+      const perRound =
+        family === 'geo' || family === 'globe' || family === 'scene' ? 15_000 : 6_000;
       test.setTimeout(120_000 + CYCLES * perRound);
       const warnings: string[] = [];
       page.on('pageerror', (error) => warnings.push(`pageerror: ${error.message}`));
@@ -580,6 +249,12 @@ for (const family of FAMILIES) {
       };
       const none = { contextsKept: 0, geometries: 0, textures: 0, programs: 0 };
       const start = await measure(none);
+      const debugBuffers = async () =>
+        page.evaluate(() =>
+          window.__probe!.bufferDetails(window.__anchor!.three.renderer.getContext()),
+        );
+      const buffersBefore =
+        process.env.LEAK_DEBUG_BUFFERS && mode === 'shared' ? await debugBuffers() : undefined;
       const first = await cycles(page, family, mode, WARMUP, WARMUP + HALF);
       const middle = await measure(first);
       const second = await cycles(page, family, mode, WARMUP + HALF, WARMUP + CYCLES);
@@ -587,7 +262,17 @@ for (const family of FAMILIES) {
         Object.entries(first).map(([key, n]) => [key, n + second[key as keyof typeof second]]),
       );
       const end = await measure(sum);
+      if (buffersBefore) {
+        await test.info().attach('GPU buffer lifetimes', {
+          body: JSON.stringify({ before: buffersBefore, after: await debugBuffers() }, null, 2),
+          contentType: 'application/json',
+        });
+      }
 
+      await test.info().attach('Resource lifetimes', {
+        body: JSON.stringify({ cycles: CYCLES, start, middle, end }, null, 2),
+        contentType: 'application/json',
+      });
       expect(warnings, 'no page errors').toEqual([]);
       // Everything is counted, not estimated: contexts, the shared renderer's GPU counters (`memory`, `gl`), DOM,
       // listeners, observers, what destroyed dedicated renderers still held (`destroyed`), and

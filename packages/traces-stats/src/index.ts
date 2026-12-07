@@ -12,6 +12,9 @@ import { violin } from './violin/index.ts';
 import { splom } from './splom/index.ts';
 import { parcoords } from './parcoords/index.ts';
 import { parcats } from './parcats/index.ts';
+import { ridgeline } from './ridgeline/index.ts';
+import { horizon } from './horizon/index.ts';
+import { beeswarm } from './beeswarm/index.ts';
 
 export { histogram, histogramAttributes } from './histogram/index.ts';
 export type { HistogramCalc } from './histogram/index.ts';
@@ -31,6 +34,17 @@ export { parcats, parcatsAttributes } from './parcats/index.ts';
 export type { ParcatsCalc } from './parcats/index.ts';
 export { splom, splomAttributes } from './splom/index.ts';
 export type { SplomCalc } from './splom/index.ts';
+export { ridgeline, ridgelineAttributes } from './ridgeline/index.ts';
+export type { RidgelineCalc, RidgelineRow } from './ridgeline/index.ts';
+export { horizon, horizonAttributes } from './horizon/index.ts';
+export type { HorizonCalc, HorizonRow } from './horizon/index.ts';
+export {
+  beeswarm,
+  beeswarmAttributes,
+  dodge as beeswarmDodge,
+  dodgeSlots as beeswarmDodgeSlots,
+} from './beeswarm/index.ts';
+export type { BeeswarmCalc, BeeswarmRow, BeeswarmSide } from './beeswarm/index.ts';
 export { strip } from './strip/strip.ts';
 export type { StripData, StripFigure, StripFigureOptions } from './strip/strip.ts';
 
@@ -56,6 +70,13 @@ export { autoCellFontSize, cellLabels } from './histogram2d/text.ts';
 export type { CellText, CellTextGrid } from './histogram2d/text.ts';
 export { axisHoverText, cellColor, dataValue, zText } from './histogram2d/hover.ts';
 export { fillGaps } from './shared/contour-gaps.ts';
+export { fillGapsMaybeAsync, type ContourGapOptions } from './contour/gaps.ts';
+export {
+  computeContourMaybeAsync,
+  type ContourWorkInput,
+  type ContourWorkResult,
+  type ContourValueStats,
+} from './contour/compute.ts';
 // The keyboard cell cursor of grid traces, loaded on first use (backlog S2.14).
 export { gridA11y } from './a11y-loader.ts';
 
@@ -72,7 +93,8 @@ export type {
   ContourField,
   ContourFieldGrid,
 } from './contour/field.ts';
-export { createContourRenderer, levelText as contourLevelText } from './contour/plot.ts';
+export { createContourRenderer } from './contour/renderer.ts';
+export { levelText as contourLevelText } from './contour/level-text.ts';
 export type { ContourAxisGrid, ContourCalc, ContourRendererOptions } from './contour/plot.ts';
 export {
   contourColorbar,
@@ -96,7 +118,41 @@ export const statsTraces: readonly Registrable[] = [
 ];
 
 /**
+ * The distribution traces of backlog V3-C2, `ridgeline`, `horizon` and `beeswarm`, for
+ * `register(...tracesDistributions)`. Not in {@link statsTraces} and not in the `@mk7s/holochart`
+ * bundle: import `@mk7s/holochart/distributions` to add them to it.
+ */
+export const tracesDistributions: readonly Registrable[] = [ridgeline, horizon, beeswarm];
+
+/**
  * Figure input types of this package's traces (backlog S1.6): one per trace type (`BoxTrace`, …) and
  * their union, generated from the attribute schemas by `tools/schema-gen`.
  */
 export type * from './generated/traces.ts';
+
+export { setStatsWorkerUrl } from './worker/shared.ts';
+
+// Pure cell grids shared with heatmap/contour, including standalone worker preparation.
+export {
+  MAX_CELLS as CELL_GRID_LIMIT,
+  calcHeatmapGrid as calcCellGrid,
+  emptyHeatmapCalc as emptyCellGrid,
+  cleanZ as cleanCellValue,
+  distinctValues as distinctCellValues,
+  makeBoundArray as cellBoundArray,
+  isEvenlySpaced as evenlySpacedCells,
+  alignedCoordinates as alignCellCoordinates,
+  heatmapZStats as cellValueStats,
+  recordHeatmapZStats as recordCellValueStats,
+} from './grid/calc.ts';
+export type {
+  HeatmapCalc as CellGrid,
+  HeatmapAxisCells as CellGridAxis,
+  HeatmapSmoothing as CellGridSmoothing,
+  HeatmapCalcOptions as CellGridOptions,
+  BoundOptions as CellBoundOptions,
+  HeatmapZStats as CellValueStats,
+} from './grid/calc.ts';
+
+export { contourGridPoints } from './grid/calc.ts';
+export { prepareContourMaybeAsync, type ContourGridResult } from './contour/grid.ts';

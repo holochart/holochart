@@ -18,11 +18,12 @@ const H = 400;
 const PAPER = [0x0a, 0x0a, 0x0f] as const;
 
 interface ExportOptions {
-  format?: 'png' | 'jpeg' | 'webp';
+  format?: 'png' | 'jpeg' | 'webp' | 'svg' | 'pdf';
   width?: number;
   height?: number;
   scale?: number;
   transparent?: boolean;
+  imageDataOnly?: boolean;
 }
 
 /** `chart.toImage(options)` in the page. */
@@ -51,6 +52,26 @@ function imageSize(page: Page, url: string): Promise<{ width: number; height: nu
     await img.decode();
     return { width: img.naturalWidth, height: img.naturalHeight };
   }, url);
+}
+
+async function svgPixelDiff(page: Page, svg: string, pngUrl: string): Promise<number> {
+  const png = decodePng(pngUrl);
+  const raster = await page.evaluate(async (src) => {
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = img.naturalWidth;
+    canvas.height = img.naturalHeight;
+    canvas.getContext('2d')!.drawImage(img, 0, 0);
+    return canvas.toDataURL();
+  }, svg);
+  const other = decodePng(raster);
+  expect([other.width, other.height]).toEqual([png.width, png.height]);
+  const diff = pixelmatch(png.data, other.data, undefined, png.width, png.height, {
+    threshold: 0.1,
+  });
+  return diff / (png.width * png.height);
 }
 
 test.beforeEach(async ({ page }) => {
@@ -104,11 +125,150 @@ test('drops the background with transparent', async ({ page }) => {
   expect(opaquePixels).toBeGreaterThan(1000);
 });
 
-test('encodes JPEG and WebP', async ({ page, browserName }) => {
+test('exports editable SVG and preserves the layout image as a labeled raster layer', async ({
+  page,
+}) => {
+  const url = await toImage(page, { format: 'svg', scale: 2 });
+  expect(url).toMatch(/^data:image\/svg\+xml;base64,/);
+  const markup = Buffer.from(url.split(',')[1]!, 'base64').toString('utf8');
+  expect(markup).toContain(`width="${2 * W}" height="${2 * H}" viewBox="0 0 ${W} ${H}"`);
+  expect(markup).toMatch(/<text [^>]*><tspan [^>]*>Export me<\/tspan><\/text>/);
+  expect(markup.includes('data:font/otf;base64,')).toBe(true);
+  expect(markup).toContain('<circle ');
+  expect(markup).toContain('<clipPath ');
+  expect(markup.match(/data-holochart-raster=/g)).toHaveLength(1);
+  expect(markup).toMatch(/data-holochart-raster="[^"]*image/);
+  expect(await imageSize(page, url)).toEqual({ width: 2 * W, height: 2 * H });
+});
+
+test('rasterized SVG matches the offscreen PNG within a pixel tolerance', async ({ page }) => {
+  const png = await toImage(page);
+  const svg = await toImage(page, { format: 'svg' });
+  expect(await svgPixelDiff(page, svg, png)).toBeLessThan(0.015);
+});
+
+for (const variant of ['pie', 'polar', 'heatmap', '3d'] as const) {
+  test(`exports ${variant} with the appropriate vector or raster layers`, async ({ page }) => {
+    const url = await page.evaluate(async (kind) => {
+      const { chart } = (
+        window as unknown as {
+          __interaction: { chart: import('../../packages/runtime/src/chart.ts').Chart };
+        }
+      ).__interaction;
+      const data = {
+        pie: [{ type: 'pie', labels: ['one', 'two', 'three'], values: [1, 3, 2], hole: 0.35 }],
+        polar: [
+          { type: 'scatterpolar', r: [1, 2, 1], theta: [0, 120, 240], mode: 'lines+markers' },
+        ],
+        heatmap: [
+          {
+            type: 'heatmap',
+            z: [
+              [1, 2],
+              [2, 4],
+            ],
+            showscale: false,
+          },
+        ],
+        '3d': [{ type: 'scatter3d', mode: 'markers', x: [1, 2], y: [1, 2], z: [2, 1] }],
+      }[kind];
+      await chart.react({ data, layout: { title: { text: 'Unicode café & <b>symbols</b>' } } });
+      return chart.toImage({ format: 'svg', imageDataOnly: true });
+    }, variant);
+    const svg = Buffer.from(url, 'base64').toString('utf8');
+    expect(svg).toMatch(/^<svg /);
+    expect(svg).toContain('café &amp; ');
+    if (variant === 'pie' || variant === 'polar') {
+      expect(svg).not.toContain('data-holochart-raster=');
+      expect(svg).toMatch(variant === 'pie' ? /<path d="M[^"]+A/ : /<circle /);
+    } else {
+      expect(svg).toMatch(/<image [^>]*data-holochart-raster=/);
+    }
+    const diff = await svgPixelDiff(page, `data:image/svg+xml;base64,${url}`, await toImage(page));
+    expect(diff).toBeLessThan(0.02);
+  });
+}
+
+test('the modebar camera can download an SVG', async ({ page }) => {
+  await page.evaluate(async () => {
+    const { chart } = (
+      window as unknown as {
+        __interaction: { chart: import('../../packages/runtime/src/chart.ts').Chart };
+      }
+    ).__interaction;
+    await chart.update({ config: { toImageButtonOptions: { format: 'svg', filename: 'vector' } } });
+  });
+  await page
+    .locator('canvas')
+    .first()
+    .hover({ position: { x: 20, y: 20 } });
+  const downloading = page.waitForEvent('download');
+  await page.locator('.hc-modebar [data-button="toImage"]').click();
+  const download = await downloading;
+  expect(download.suggestedFilename()).toBe('vector.svg');
+  const chunks: Buffer[] = [];
+  for await (const chunk of await download.createReadStream()) chunks.push(chunk as Buffer);
+  expect(Buffer.concat(chunks).subarray(0, 5).toString('utf8')).toBe('<svg ');
+});
+
+test('exports a single PDF page with embedded text and the SVG raster layer at the requested resolution', async ({
+  page,
+}, info) => {
+  const url = await toImage(page, { format: 'pdf', width: 640, height: 400, scale: 2 });
+  expect(url).toMatch(/^data:application\/pdf;base64,/);
+  const bytes = Buffer.from(url.split(',')[1]!, 'base64');
+  const pdf = bytes.toString('latin1');
+  expect(pdf).toMatch(/^%PDF-1\.4/);
+  expect(pdf).toMatch(/\/MediaBox\s+\[0 0 480 300\]/);
+  expect(pdf).toMatch(/\/Type \/Pages\s+\/Count 1\b/);
+  expect(pdf.includes('/FontFile3')).toBe(true); // TeX Gyre Heros is an OpenType CFF face.
+  expect(pdf.includes('/ToUnicode')).toBe(true);
+  expect(pdf).toMatch(/\/Subtype \/Image\s+\/BitsPerComponent 8\s+\/Width 1280\s+\/Height 800/);
+  await info.attach('chart-pdf', { body: bytes, contentType: 'application/pdf' });
+});
+
+test('returns bare PDF data and keeps the same physical size when scale changes', async ({
+  page,
+}) => {
+  const data = await toImage(page, { format: 'pdf', width: 640, height: 400, imageDataOnly: true });
+  const pdf = Buffer.from(data, 'base64').toString('latin1');
+  expect(pdf).toMatch(/^%PDF/);
+  expect(pdf).toMatch(/\/MediaBox\s+\[0 0 480 300\]/);
+  expect(pdf).toMatch(/\/Subtype \/Image\s+\/BitsPerComponent 8\s+\/Width 640\s+\/Height 400/);
+});
+
+test('the modebar camera can download a PDF', async ({ page }) => {
+  await page.evaluate(async () => {
+    const { chart } = (
+      window as unknown as {
+        __interaction: { chart: import('../../packages/runtime/src/chart.ts').Chart };
+      }
+    ).__interaction;
+    await chart.update({ config: { toImageButtonOptions: { format: 'pdf', filename: 'print' } } });
+  });
+  await page
+    .locator('canvas')
+    .first()
+    .hover({ position: { x: 20, y: 20 } });
+  const downloading = page.waitForEvent('download');
+  await page.locator('.hc-modebar [data-button="toImage"]').click();
+  const download = await downloading;
+  expect(download.suggestedFilename()).toBe('print.pdf');
+  const chunks: Buffer[] = [];
+  for await (const chunk of await download.createReadStream()) chunks.push(chunk as Buffer);
+  expect(Buffer.concat(chunks).subarray(0, 5).toString('utf8')).toBe('%PDF-');
+});
+
+test('encodes JPEG and WebP', async ({ page }) => {
+  // WebKit on macOS (and Safari) has no canvas WebP encoder; Playwright's Linux WebKit, which the
+  // nightly runs, has one. Ask the browser rather than go by its name.
+  const webp = await page.evaluate(() =>
+    document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp'),
+  );
   for (const format of ['jpeg', 'webp'] as const) {
-    if (format === 'webp' && browserName === 'webkit') {
-      // Not a product limit: WebKit's canvas has no WebP encoder (Safari neither), and `toImage`
-      // says so instead of handing back a PNG.
+    if (format === 'webp' && !webp) {
+      // Not a product limit: the canvas cannot encode WebP, and `toImage` says so instead of
+      // handing back a PNG.
       await expect(toImage(page, { format, width: 300, height: 200 })).rejects.toThrow(
         /this browser cannot encode webp/,
       );

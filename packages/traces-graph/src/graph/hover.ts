@@ -19,7 +19,6 @@
  * selection highlights a path (`highlight.ts`), `path`.
  */
 import { formatNumber, isArrayLike, type FullTrace } from '@mk7s/holochart-core';
-import { PointIndex } from '@mk7s/holochart-render';
 import {
   formatTemplate,
   selectionContains,
@@ -44,6 +43,7 @@ import {
 import { buildLinkIndex, type LinkIndex } from './link-index.ts';
 import { arrowsOf, drawnLinks, type DrawnLinks } from './links.ts';
 import { lodOf } from './lod.ts';
+import { graphSpatial as spatial } from './spatial.ts';
 import { nodeLabel, type GraphModel } from './model.ts';
 import { linkCss, nodeCss, part } from './style.ts';
 
@@ -55,7 +55,6 @@ export const LINK_REACH = 4;
 /** From this many links on, link hover looks only at the links near the pointer. */
 export const LINK_INDEX_MIN = 500;
 
-const SPATIAL = new WeakMap<GraphCalc, { index: PointIndex; maxHalf: number; stamp: number }>();
 const LINK_INDEX = new WeakMap<LinkGeometry, LinkIndex>();
 const MAX_WIDTH = new WeakMap<Float32Array, number>();
 
@@ -80,36 +79,6 @@ function maxWidthOf(drawn: DrawnLinks): number {
     MAX_WIDTH.set(drawn.widths, max);
   }
   return max;
-}
-
-/**
- * The spatial index of the drawn nodes (linear coordinates), built on first use and again for
- * another frame of the calc (`frame.ts`), so that the nodes are found where they are drawn.
- */
-function spatial(calc: GraphCalc): { index: PointIndex; maxHalf: number } {
-  const frame = frameOf(calc);
-  let s = SPATIAL.get(calc);
-  if (s && s.stamp === frame.stamp) return s;
-  const { model } = calc;
-  let x = frame.x;
-  let y = frame.y;
-  let maxHalf = 0;
-  let copied = false;
-  for (let i = 0; i < calc.length; i++) {
-    if (frame.hidden[i] === 1) {
-      if (!copied) {
-        x = Float64Array.from(x);
-        y = Float64Array.from(y);
-        copied = true;
-      }
-      x[i] = y[i] = NaN;
-      continue;
-    }
-    maxHalf = Math.max(maxHalf, model.halfWidth[i]!, model.halfHeight[i]!);
-  }
-  s = { index: new PointIndex(x, y), maxHalf, stamp: frame.stamp };
-  SPATIAL.set(calc, s);
-  return s;
 }
 
 /** Hover state of nodes or links: `'all'`, `'none'` or `'skip'`. */

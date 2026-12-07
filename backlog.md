@@ -608,7 +608,7 @@ These are the M7 stories that the 1.0 exit criteria depend on, in suggested orde
 | S3.8  | Performance harness with budgets and PR deltas; the GPU benchmark on a schedule                      | E16.1        | M    |
 | S3.9  | Playground and StackBlitz links on examples; bundled sample datasets                                 | E19.6, L1708 | M    |
 | S3.10 | Versioned docs (`/v1/`) with a switcher; migration guides and codemods                               | E19.12       | M    |
-| S3.11 | Split `runtime/src/chart.ts` (3,447 lines) into mount, scheduler, selection and export modules       | —            | M    |
+| S3.11 | ✅ Split runtime into pipeline modules; every source/test is under 800 lines (V2-B1, 2026-10-11)     | —            | M    |
 | S3.12 | Example attribute coverage from 34% to the 70% target                                                | L2036        | M    |
 
 **Parity gaps to rank with the corpus (S3.2).** These are the ones Plotly users hit most often,

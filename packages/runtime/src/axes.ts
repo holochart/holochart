@@ -6,6 +6,7 @@
  */
 import {
   autorange,
+  scales,
   axisCategories,
   createScale,
   type AxisExtremes,
@@ -19,17 +20,9 @@ import {
 } from '@mk7s/holochart-core';
 import type { DataTransform } from '@mk7s/holochart-render';
 
-const AXIS_TYPES: ReadonlySet<string> = new Set([
-  'linear',
-  'log',
-  'date',
-  'category',
-  'multicategory',
-]);
-
 /** The axis type in use: `'-'` (not yet detected, e.g. no data) behaves as `'linear'`. */
 export function axisTypeOf(full: Pick<FullAxis, 'type'>): AxisType {
-  return AXIS_TYPES.has(full.type) ? (full.type as AxisType) : 'linear';
+  return scales.has(full.type) ? full.type : 'linear';
 }
 
 /** Whether an axis type maps data through a category list. */
@@ -127,6 +120,7 @@ export function syncScale(
   if (
     prev &&
     prev.type === type &&
+    prev.scale.definition === scales.get(type) &&
     sameList(prev.categories, categories) &&
     sameList(prev.multicategories, multicategories) &&
     prev.breaks?.key === breaks?.key
@@ -153,6 +147,7 @@ export function syncScale(
  */
 export function reportedRange(scale: Scale, r0: number, r1: number): [number, number] {
   const b = scale.breaks;
+  if (scale.definition) return [Number(scale.l2r(r0)), Number(scale.l2r(r1))];
   return b ? [b.toRaw(r0), b.toRaw(r1)] : [r0, r1];
 }
 

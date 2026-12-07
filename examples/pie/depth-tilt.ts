@@ -20,6 +20,7 @@ export const meta: ExampleMeta = {
     '2.5d',
     '3d-native',
     'holochart-extension',
+    'from-flat-to-deep',
   ],
   // SDF text anti-aliasing varies slightly across GPUs.
   testTolerance: 0.004,

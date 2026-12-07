@@ -1,3 +1,4 @@
+import base64
 import builtins
 import datetime
 import json
@@ -8,7 +9,7 @@ import pytest
 from traitlets import TraitError
 
 from holochart import HolochartWidget
-from holochart.widget import _json_object
+from holochart._encode import figure_state
 
 
 def test_dict_json_and_plotly_figure_inputs():
@@ -24,12 +25,15 @@ def test_dict_json_and_plotly_figure_inputs():
     assert "layout" not in figure
 
 
-def test_array_dates_and_missing_values_are_json_safe():
+def test_dates_and_missing_values_are_json_safe_and_arrays_binary():
     widget = HolochartWidget(
-        {"data": [{"x": [datetime.date(2026, 1, 1)], "y": np.array([np.nan])}]}
+        {"data": [{"x": [datetime.date(2026, 1, 1)], "y": [float("nan")], "z": np.array([np.nan])}]}
     )
-    assert widget.figure["data"][0] == {"x": ["2026-01-01"], "y": [None]}
-    json.dumps(widget.figure, allow_nan=False)
+    trace = widget.figure["data"][0]
+    assert trace["x"] == ["2026-01-01"] and trace["y"] == [None]
+    # NumPy arrays keep their bits (NaN included) as a binary buffer.
+    assert trace["z"]["dtype"] == "f8"
+    assert np.isnan(np.frombuffer(trace["z"]["bdata"], "<f8")).all()
     widget.close()
 
 
@@ -37,7 +41,13 @@ def test_plotly_encoded_arrays_and_frames_are_preserved():
     figure = go.Figure(go.Scatter(x=np.array([1, 2], dtype="int32"), y=[3, 4]))
     figure.frames = [go.Frame(data=[go.Scatter(y=[5, 6])], name="next")]
     widget = HolochartWidget(figure.to_json())
-    assert widget.figure == json.loads(figure.to_json())
+    expected = json.loads(figure.to_json())
+    # Plotly's base64 arrays are sent as their bytes, not as text.
+    x = widget.figure["data"][0].pop("x")
+    expected_x = expected["data"][0].pop("x")
+    assert x["dtype"] == expected_x["dtype"].lstrip("<")
+    assert bytes(x["bdata"]) == base64.b64decode(expected_x["bdata"])
+    assert widget.figure == expected
     assert widget.figure["frames"][0]["name"] == "next"
     widget.close()
 
@@ -80,6 +90,6 @@ def test_plain_dicts_do_not_require_plotly(monkeypatch):
         return original(name, *args, **kwargs)
 
     monkeypatch.setattr(builtins, "__import__", without_plotly)
-    assert _json_object({"data": [{"y": [1, float("nan")]}]}) == {
+    assert figure_state({"data": [{"y": [1, float("nan")]}]}) == {
         "data": [{"y": [1, None]}]
     }

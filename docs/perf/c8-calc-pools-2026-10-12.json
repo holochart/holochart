@@ -1,0 +1,197 @@
+{
+  "date": "2026-10-12",
+  "runtime": "v26.8.1",
+  "cacheLimit": {
+    "bytes": 4194304,
+    "arrays": 128,
+    "per": "pooled handler"
+  },
+  "measurements": [
+    {
+      "task": "histogram2d",
+      "jobs": 50,
+      "first": {
+        "cachedBytes": 25560,
+        "cachedArrays": 6,
+        "borrowedArrays": 0,
+        "allocations": 6,
+        "reuses": 0
+      },
+      "last": {
+        "cachedBytes": 25560,
+        "cachedArrays": 6,
+        "borrowedArrays": 0,
+        "allocations": 6,
+        "reuses": 294
+      },
+      "disposed": {
+        "cachedBytes": 0,
+        "cachedArrays": 0,
+        "borrowedArrays": 0,
+        "allocations": 6,
+        "reuses": 294
+      },
+      "callerInputPreserved": true,
+      "firstOutputPreserved": true
+    },
+    {
+      "task": "iso",
+      "jobs": 50,
+      "first": {
+        "cachedBytes": 147456,
+        "cachedArrays": 5,
+        "borrowedArrays": 0,
+        "allocations": 5,
+        "reuses": 0
+      },
+      "last": {
+        "cachedBytes": 147456,
+        "cachedArrays": 5,
+        "borrowedArrays": 0,
+        "allocations": 5,
+        "reuses": 245
+      },
+      "disposed": {
+        "cachedBytes": 0,
+        "cachedArrays": 0,
+        "borrowedArrays": 0,
+        "allocations": 5,
+        "reuses": 245
+      },
+      "callerInputPreserved": true,
+      "firstOutputPreserved": true
+    },
+    {
+      "task": "streamtube",
+      "jobs": 50,
+      "first": {
+        "cachedBytes": 98304,
+        "cachedArrays": 3,
+        "borrowedArrays": 0,
+        "allocations": 3,
+        "reuses": 0
+      },
+      "last": {
+        "cachedBytes": 98304,
+        "cachedArrays": 3,
+        "borrowedArrays": 0,
+        "allocations": 3,
+        "reuses": 147
+      },
+      "disposed": {
+        "cachedBytes": 0,
+        "cachedArrays": 0,
+        "borrowedArrays": 0,
+        "allocations": 3,
+        "reuses": 147
+      },
+      "callerInputPreserved": true,
+      "firstOutputPreserved": true
+    }
+  ],
+  "limitations": [
+    "Node allocation counts only",
+    "output arrays still allocate independently",
+    "not proof of total heap baseline or faster browser rendering",
+    "synchronous native calc paths do not use the handler pool"
+  ],
+  "sizes": [
+    {
+      "id": "runtime-worker",
+      "file": "tests/bundle/size/dist/runtime-worker.js",
+      "before_rounded_kb": 3.32,
+      "bytes": 3997,
+      "budget_before": "3.5 kB",
+      "budget_after": "4.25 kB"
+    },
+    {
+      "id": "calc-host-lazy",
+      "file": "tests/bundle/size/dist/full.lazy.calc-host.js",
+      "before_rounded_kb": 3.4,
+      "bytes": 4071,
+      "budget_before": "3.5 kB",
+      "budget_after": "4.25 kB"
+    },
+    {
+      "id": "3d-calc-worker",
+      "file": "packages/traces-3d/dist/calc-worker.js",
+      "before_rounded_kb": 13.86,
+      "bytes": 14517,
+      "budget_before": "14.5 kB",
+      "budget_after": "14.75 kB"
+    },
+    {
+      "id": "3d-script-calc",
+      "file": "packages/holochart/dist/holochart-3d-calc.js",
+      "before_rounded_kb": 17.08,
+      "bytes": 17767,
+      "budget_before": "17.5 kB",
+      "budget_after": "18 kB"
+    },
+    {
+      "id": "stats-calc-worker",
+      "file": "packages/traces-stats/dist/calc-worker.js",
+      "before_rounded_kb": 21.53,
+      "bytes": 22332,
+      "budget_before": "22 kB",
+      "budget_after": "22.5 kB"
+    },
+    {
+      "id": "stats-script-calc",
+      "file": "packages/holochart/dist/holochart-stats-calc.js",
+      "before_rounded_kb": 25.27,
+      "bytes": 26064,
+      "budget_before": "26 kB",
+      "budget_after": "26.25 kB"
+    }
+  ],
+  "size_boundary": "pooled handler is opt-in, keeping pool implementation out of scatter and graph tasks",
+  "verification": {
+    "full_suite": " Test Files  661 passed (661)\n      Tests  9139 passed (9139)\nStatements   : 90.82% ( 80524/88662 )\nBranches     : 84.23% ( 50651/60133 )\nFunctions    : 91.06% ( 10485/11514 )\nLines        : 92.26% ( 69273/75083 )",
+    "coverage_gates": "all pass",
+    "package_builds": 16,
+    "package_typechecks": 22,
+    "tooling_typechecks": "pass",
+    "api_reports": 21,
+    "api_diff": "only experimental runtime worker subpath changes; base entry signatures unchanged",
+    "lint": "pass",
+    "formatting": "pass",
+    "size_gates": "all pass after six optional/lazy ledger entries"
+  },
+  "browser": {
+    "passed": 23,
+    "skipped": "opt-in 256\u00b3 responsiveness profile",
+    "scope": "Chromium SwiftShader, packaged same-origin CSP workers and source/script first-draw/export pixel parity",
+    "log": "[WebServer] (node:19547) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)\n[WebServer] (node:19553) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)\n\nRunning 24 tests using 1 worker\n\n(node:19578) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n  \u2713   1 [chromium-swiftshader] \u203a tests/interaction/3d-worker.spec.ts:18:3 \u203a packaged 3D worker runs isosurface under strict CSP with private buffers and matching bytes (3.7s)\n  \u2713   2 [chromium-swiftshader] \u203a tests/interaction/3d-worker.spec.ts:18:3 \u203a packaged 3D worker runs streamtube under strict CSP with private buffers and matching bytes (1.4s)\n  \u2713   3 [chromium-swiftshader] \u203a tests/interaction/3d-worker.spec.ts:127:3 \u203a Vite worker first draw and export match synchronous isosurface pixels (16.5s)\n  \u2713   4 [chromium-swiftshader] \u203a tests/interaction/3d-worker.spec.ts:127:3 \u203a Vite worker first draw and export match synchronous isosurface-smooth pixels (10.6s)\n  \u2713   5 [chromium-swiftshader] \u203a tests/interaction/3d-worker.spec.ts:127:3 \u203a Vite worker first draw and export match synchronous volume-isosurfaces pixels (12.7s)\n  \u2713   6 [chromium-swiftshader] \u203a tests/interaction/3d-worker.spec.ts:127:3 \u203a Vite worker first draw and export match synchronous volume-smooth pixels (9.0s)\n  \u2713   7 [chromium-swiftshader] \u203a tests/interaction/3d-worker.spec.ts:127:3 \u203a Vite worker first draw and export match synchronous volume-raymarch pixels (11.2s)\n  \u2713   8 [chromium-swiftshader] \u203a tests/interaction/3d-worker.spec.ts:127:3 \u203a Vite worker first draw and export match synchronous streamtube pixels (19.0s)\n  \u2713   9 [chromium-swiftshader] \u203a tests/interaction/3d-worker.spec.ts:211:3 \u203a the 3D IIFE add-on loads isosurface calc and worker only on request (15.4s)\n  \u2713  10 [chromium-swiftshader] \u203a tests/interaction/3d-worker.spec.ts:211:3 \u203a the 3D IIFE add-on loads streamtube calc and worker only on request (11.5s)\n  -  11 [chromium-swiftshader] \u203a tests/interaction/3d-worker.spec.ts:286:1 \u203a profiles input delay during a representative 256\u00b3 isosurface first draw\n  \u2713  12 [chromium-swiftshader] \u203a tests/interaction/stats-worker.spec.ts:20:3 \u203a packaged histogram2d worker runs under same-origin CSP and preserves calc bytes and source data (1.0s)\n  \u2713  13 [chromium-swiftshader] \u203a tests/interaction/stats-worker.spec.ts:20:3 \u203a packaged histogram2dcontour worker runs under same-origin CSP and preserves calc bytes and source data (1.3s)\n  \u2713  14 [chromium-swiftshader] \u203a tests/interaction/stats-worker.spec.ts:91:1 \u203a packaged raw contour grid preparation runs under same-origin CSP with original typed rows attached (1.1s)\n  \u2713  15 [chromium-swiftshader] \u203a tests/interaction/stats-worker.spec.ts:185:3 \u203a source Vite worker and synchronous first draw/export produce identical histogram2d pixels (11.4s)\n  \u2713  16 [chromium-swiftshader] \u203a tests/interaction/stats-worker.spec.ts:185:3 \u203a source Vite worker and synchronous first draw/export produce identical histogram2dcontour pixels (29.9s)\n  \u2713  17 [chromium-swiftshader] \u203a tests/interaction/stats-worker.spec.ts:185:3 \u203a source Vite worker and synchronous first draw/export produce identical contour pixels (15.8s)\n  \u2713  18 [chromium-swiftshader] \u203a tests/interaction/stats-worker.spec.ts:185:3 \u203a source Vite worker and synchronous first draw/export produce identical contour-connected pixels (9.7s)\n  \u2713  19 [chromium-swiftshader] \u203a tests/interaction/stats-worker.spec.ts:185:3 \u203a source Vite worker and synchronous first draw/export produce identical scatter pixels (33.0s)\n  \u2713  20 [chromium-swiftshader] \u203a tests/interaction/stats-worker.spec.ts:255:3 \u203a IIFE starts its sibling standalone worker and exports the same histogram2d pixels (2.9s)\n  \u2713  21 [chromium-swiftshader] \u203a tests/interaction/stats-worker.spec.ts:255:3 \u203a IIFE starts its sibling standalone worker and exports the same histogram2dcontour pixels (3.6s)\n  \u2713  22 [chromium-swiftshader] \u203a tests/interaction/stats-worker.spec.ts:255:3 \u203a IIFE starts its sibling standalone worker and exports the same contour pixels (3.5s)\n  \u2713  23 [chromium-swiftshader] \u203a tests/interaction/stats-worker.spec.ts:255:3 \u203a IIFE starts its sibling standalone worker and exports the same contour-connected pixels (3.8s)\n  \u2713  24 [chromium-swiftshader] \u203a tests/interaction/stats-worker.spec.ts:255:3 \u203a IIFE starts its sibling standalone worker and exports the same scatter pixels (3.0s)\n\n  1 skipped\n  23 passed (3.9m)\n"
+  },
+  "full_initial_bytes": 528450,
+  "full_gate_bytes": 528650,
+  "iife_bytes": 697686,
+  "iife_gate_bytes": 700000,
+  "changed_worker_coverage": {
+    "array-pool.ts": {
+      "lines": 100,
+      "functions": 100,
+      "branches": 100,
+      "statements": 100
+    },
+    "handler.ts": {
+      "lines": 100,
+      "functions": 100,
+      "branches": 95.91,
+      "statements": 100
+    },
+    "host.ts": {
+      "lines": 98.87,
+      "functions": 100,
+      "branches": 91.17,
+      "statements": 97.69
+    },
+    "pooled-handler.ts": {
+      "lines": 100,
+      "functions": 100,
+      "branches": 100,
+      "statements": 100
+    }
+  }
+}

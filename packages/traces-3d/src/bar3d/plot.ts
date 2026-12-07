@@ -10,6 +10,7 @@ import type { RGBA } from '@mk7s/holochart-render';
 import type { TracePlotContext, TraceUpdatePlan, TraceView } from '@mk7s/holochart-runtime';
 import { mapColor, resolveColorMapping } from '@mk7s/holochart-traces-basic';
 import { sceneMeshLighting } from '../scene/lighting-attributes.ts';
+import { sceneClip } from '../scene/clip.ts';
 import { sceneOf } from '../scene/layout-defaults.ts';
 import { registerScenePickable, unregisterScenePickable } from '../scene/pick.ts';
 import { acquireScene, type Scene3D } from '../scene/scene.ts';
@@ -124,7 +125,10 @@ export class Bar3dView implements TraceView<Bar3dCalc> {
     if (!scene) return;
     if (scene !== this.#scene) this.#detach(ctx);
     this.#scene = scene;
-    const data = bar3dData(ctx, ctx.calc, scene.layout.axes[2].range, () => ctx.invalidate());
+    const data = {
+      ...bar3dData(ctx, ctx.calc, scene.layout.axes[2].range, () => ctx.invalidate()),
+      clip: sceneClip(scene.layout),
+    };
     if (!this.#bars) {
       this.#bars = new Bar3DPrimitive(ctx.primitives, data);
       ctx.add(this.#bars, scene.viewport);

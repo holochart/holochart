@@ -31,6 +31,7 @@ export {
   sceneMeshLighting,
   sceneOf,
   sceneScales,
+  set3DWorkerUrl,
   sceneSubplotDomain,
   streamtube,
   streamtubeAttributes,

@@ -1205,7 +1205,7 @@ Customization is a **cascade**. Each layer overrides the one above it:
 - [x] `zsmooth: false | 'fast' | 'best'` (GPU bilinear vs bicubic), `zmin`, `zmax`, `zmid`, `zauto`, `connectgaps`, `hoverongaps` — `'best'` is bilinear between cell centers, as in plotly.js (not bicubic)
 - [x] Annotated heatmap: `texttemplate`/`textfont` per cell with auto-contrast text color (up to 65,536 cells)
 - [x] Category, date, and log axes — `xperiod`/`yperiod` and range breaks since the M5 carry-forward — *deferred: calendars*
-- [ ] 4096×4096 heatmap renders < 100 ms, with pan/zoom at 60 fps — pan/zoom 60 fps on a real GPU (M1 Max, GPU ≈ 0.5 ms); first draw ≈ 700 ms, target not met (calc + pack + a 134 MB texture upload; R32F packing would halve the upload)
+- [ ] 4096×4096 heatmap adds <100 ms above matching 2×2 startup, with pan/zoom at 60 fps — C2 restatement (2026-10-12): 316.8 ms total, 145.1 ms baseline, 171.7 ms added (unmet). The value texture already uses R32F (67 MB); summary scanning, calc and packing remain. See `docs/perf/c2-first-draw-2026-10-12.md`; historical pan/zoom is 60 fps.
 
 #### E11.2 — `contour`   `P1` `L`   deps: E11.1, E2.5, E2.6   · ✅ Done (M4 wave 1)
 > As a scientist, I want contour plots with labels and multiple coloring modes, so that I can visualize level sets.
@@ -1409,7 +1409,7 @@ Customization is a **cascade**. Each layer overrides the one above it:
 - [x] `contours.{x, y, z}.{show, start, end, size, color, width, usecolormap, highlight, highlightcolor, highlightwidth, project.{x, y, z}}`
 - [x] `lighting.{ambient, diffuse, specular, roughness, fresnel}`, `lightposition`
 - [x] Wireframe overlay (a Holochart extension: `wireframe.{show, color, width, step}`)
-- [x] Surface built in the shader from a height texture (1024² grid < 50 ms) — every grid (vectors and matrices) from float textures in the vertex shader; 1024² rebuild 40–46 ms, orbit 60 fps; first draw ≈ 260 ms incl. chart setup, lazy chunks and shader compile — *deferred: `refineData`, highlight projections, calendars*
+- [x] Surface built in the shader from a height texture (1024² grid adds <50 ms above matching 2×2 startup) — C2 restatement (2026-10-12): 185.1 ms total, 149.7 ms baseline, 35.4 ms added on M1 Max. Numeric-matrix typing avoids a full flatten/copy. Historical rebuild is 40–46 ms and orbit 60 fps. See `docs/perf/c2-first-draw-2026-10-12.md` — *deferred: `refineData`, highlight projections, calendars*
 
 #### E14.4 — `mesh3d`   `P1` `L`   deps: E14.1, E2.11   · ✅ Done (M6 wave 1)
 > As an engineer, I want arbitrary triangle meshes, so that I can render 3D geometry and point-cloud hulls.

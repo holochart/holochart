@@ -125,9 +125,19 @@ export function autoType(values: unknown, opts: AutoTypeOptions = {}): DetectedA
   let a: ArrayLike<unknown> = values;
   if (isArrayLike(values[0])) {
     if (opts.noMultiCategory !== true && isArrayLike(values[1])) return 'multicategory';
-    const flat: unknown[] = [];
-    for (const row of values) if (isArrayLike(row)) flat.push(...Array.from(row));
-    a = flat;
+    // Native typed rows contain only numbers. Avoid materializing a potentially huge matrix
+    // just to sample its type; custom iterators and ordinary rows retain the existing rules.
+    if (
+      values.every(
+        (row) =>
+          !isArrayLike(row) ||
+          (!Array.isArray(row) &&
+            (row as ArrayLike<unknown> & Iterable<unknown>)[Symbol.iterator] ===
+              Float64Array.prototype.values),
+      )
+    )
+      return 'linear';
+    a = values.flatMap((row) => (isArrayLike(row) ? Array.from(row) : []));
   }
   const distinct = sampleDistinct(a);
   const convert = opts.autotypenumbers !== 'strict';

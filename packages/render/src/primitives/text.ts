@@ -72,6 +72,7 @@
  * {@link TextPrimitive.ready} waits for a typesetting only so long ({@link TYPESET_TIMEOUT}), then
  * resolves and warns once; text that arrives later is still drawn.
  */
+import type { VectorEmitter, VectorText } from '../vector.ts';
 import type { BatchedText, Text, TroikaTextBuilderConfig } from 'troika-three-text';
 import {
   Color,
@@ -479,6 +480,39 @@ export class TextPrimitive implements Primitive<TextData> {
     }
     if (needsSync) this.startSync(batch);
     this.context.invalidate();
+  }
+
+  /** @experimental */
+  emitVector(emitter: VectorEmitter): boolean {
+    if (this.data.mode !== 'fixed') return false;
+    const labels: VectorText[] = [];
+    for (let i = 0; i < this.members.length; i++) {
+      const style = this.resolved[i]!;
+      const member = this.members[i]!.text;
+      if (!style.visible) continue;
+      const info = member.textRenderInfo;
+      if (!info || !typesetFor(info, style)) return false;
+      const { text, font, fontSize, lineHeight, maxWidth, anchorX, textAlign } = style.layout;
+      labels.push({
+        text,
+        font,
+        fontSize,
+        lineHeight,
+        maxWidth,
+        anchorX,
+        textAlign,
+        color: style.color,
+        outline: style.outline,
+        decoration: style.decoration,
+        rotation: style.rotation,
+        x: member.position.x,
+        y: member.position.y,
+        baseline: info.topBaseline,
+        blockWidth: info.blockBounds[2]! - info.blockBounds[0]!,
+        blockHeight: info.blockBounds[3]! - info.blockBounds[1]!,
+      });
+    }
+    return this.batch !== null || this.data.labels.length === 0 ? emitter.text(labels) : false;
   }
 
   setTransform(transform: DataTransform): void {

@@ -21,12 +21,18 @@
     "./src/index.ts",
     "./src/geo.ts",
     "./src/graph.ts",
+    "./src/decisiontree.ts",
+    "./src/distributions.ts",
+    "./src/plotly.ts",
     "./src/bundle-2d.ts",
     "./src/iife.ts",
     "./src/iife-3d.ts",
     "./dist/index.js",
     "./dist/geo.js",
     "./dist/graph.js",
+    "./dist/decisiontree.js",
+    "./dist/distributions.js",
+    "./dist/plotly.js",
     "./dist/holochart.iife.min.js",
     "./dist/holochart-3d.iife.min.js"
   ],
@@ -57,6 +63,24 @@
       "types": "./dist/graph.d.ts",
       "import": "./dist/graph.js",
       "default": "./dist/graph.js"
+    },
+    "./decisiontree": {
+      "source": "./src/decisiontree.ts",
+      "types": "./dist/decisiontree.d.ts",
+      "import": "./dist/decisiontree.js",
+      "default": "./dist/decisiontree.js"
+    },
+    "./distributions": {
+      "source": "./src/distributions.ts",
+      "types": "./dist/distributions.d.ts",
+      "import": "./dist/distributions.js",
+      "default": "./dist/distributions.js"
+    },
+    "./plotly": {
+      "source": "./src/plotly.ts",
+      "types": "./dist/plotly.d.ts",
+      "import": "./dist/plotly.js",
+      "default": "./dist/plotly.js"
     },
     "./holochart.iife.min.js": "./dist/holochart.iife.min.js",
     "./holochart-3d.iife.min.js": "./dist/holochart-3d.iife.min.js",
@@ -128,6 +152,21 @@
         "types": "./dist/graph.d.ts",
         "import": "./dist/graph.js",
         "default": "./dist/graph.js"
+      },
+      "./decisiontree": {
+        "types": "./dist/decisiontree.d.ts",
+        "import": "./dist/decisiontree.js",
+        "default": "./dist/decisiontree.js"
+      },
+      "./distributions": {
+        "types": "./dist/distributions.d.ts",
+        "import": "./dist/distributions.js",
+        "default": "./dist/distributions.js"
+      },
+      "./plotly": {
+        "types": "./dist/plotly.d.ts",
+        "import": "./dist/plotly.js",
+        "default": "./dist/plotly.js"
       },
       "./holochart.iife.min.js": "./dist/holochart.iife.min.js",
       "./holochart-3d.iife.min.js": "./dist/holochart-3d.iife.min.js",

@@ -1,0 +1,142 @@
+{
+  "date": "2026-10-12",
+  "definition": "First-draw targets measure additional wall time over a matching tiny trace; absolute timings remain in the raw runs.",
+  "before": [
+    {
+      "target": {
+        "story": "E11.1",
+        "goal": "4096² grid adds < 100 ms above 2×2 heatmap startup (C2, 2026-10-12)",
+        "metric": "firstDraw",
+        "value": 100,
+        "baseline": "_dev/startup-heatmap"
+      },
+      "example": "heatmap/large",
+      "measured": 200.09999990463257,
+      "unit": "ms",
+      "met": false,
+      "basis": "added time: 341.5 ms total − 141.4 ms _dev/startup-heatmap"
+    },
+    {
+      "target": {
+        "story": "E11.1",
+        "goal": "pan at 60 fps",
+        "metric": "panFps",
+        "value": 60
+      },
+      "example": "heatmap/large",
+      "measured": null,
+      "unit": "fps",
+      "met": null
+    },
+    {
+      "target": {
+        "story": "E11.1",
+        "goal": "zoom at 60 fps",
+        "metric": "zoomFps",
+        "value": 60
+      },
+      "example": "heatmap/large",
+      "measured": null,
+      "unit": "fps",
+      "met": null
+    },
+    {
+      "target": {
+        "story": "E14.3",
+        "goal": "1024² grid adds < 50 ms above 2×2 surface startup (C2, 2026-10-12)",
+        "metric": "firstDraw",
+        "value": 50,
+        "baseline": "_dev/startup-surface"
+      },
+      "example": "surface/perf-1024",
+      "measured": 123.10000014305115,
+      "unit": "ms",
+      "met": false,
+      "basis": "added time: 269.4 ms total − 146.3 ms _dev/startup-surface"
+    },
+    {
+      "target": {
+        "story": "E14.3",
+        "goal": "orbit at 60 fps",
+        "metric": "panFps",
+        "value": 60
+      },
+      "example": "surface/perf-1024",
+      "measured": null,
+      "unit": "fps",
+      "met": null
+    }
+  ],
+  "after": [
+    {
+      "target": {
+        "story": "E11.1",
+        "goal": "4096² grid adds < 100 ms above 2×2 heatmap startup (C2, 2026-10-12)",
+        "metric": "firstDraw",
+        "value": 100,
+        "baseline": "_dev/startup-heatmap"
+      },
+      "example": "heatmap/large",
+      "measured": 171.70000004768372,
+      "unit": "ms",
+      "met": false,
+      "basis": "added time: 316.8 ms total − 145.1 ms _dev/startup-heatmap"
+    },
+    {
+      "target": {
+        "story": "E11.1",
+        "goal": "pan at 60 fps",
+        "metric": "panFps",
+        "value": 60
+      },
+      "example": "heatmap/large",
+      "measured": null,
+      "unit": "fps",
+      "met": null
+    },
+    {
+      "target": {
+        "story": "E11.1",
+        "goal": "zoom at 60 fps",
+        "metric": "zoomFps",
+        "value": 60
+      },
+      "example": "heatmap/large",
+      "measured": null,
+      "unit": "fps",
+      "met": null
+    },
+    {
+      "target": {
+        "story": "E14.3",
+        "goal": "1024² grid adds < 50 ms above 2×2 surface startup (C2, 2026-10-12)",
+        "metric": "firstDraw",
+        "value": 50,
+        "baseline": "_dev/startup-surface"
+      },
+      "example": "surface/perf-1024",
+      "measured": 35.40000009536743,
+      "unit": "ms",
+      "met": true,
+      "basis": "added time: 185.1 ms total − 149.7 ms _dev/startup-surface"
+    },
+    {
+      "target": {
+        "story": "E14.3",
+        "goal": "orbit at 60 fps",
+        "metric": "panFps",
+        "value": 60
+      },
+      "example": "surface/perf-1024",
+      "measured": null,
+      "unit": "fps",
+      "met": null
+    }
+  ],
+  "lines": {
+    "solidRatio": 2.56390977443609,
+    "solidTarget": 2,
+    "dashedRatio": 2.6717557251908395,
+    "dashedTarget": 3
+  }
+}

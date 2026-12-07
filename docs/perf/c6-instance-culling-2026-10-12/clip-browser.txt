@@ -1,0 +1,32 @@
+[WebServer] (node:30390) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:30400) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 21 tests using 1 worker
+
+(node:30417) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [chromium-swiftshader] › tests/interaction/scene-clip.spec.ts:29:3 › mesh3d: fragments and picks respect fixed/reversed axis bounds after relayout (2.7s)
+  ✓   2 [chromium-swiftshader] › tests/interaction/scene-clip.spec.ts:29:3 › cone: fragments and picks respect fixed/reversed axis bounds after relayout (1.7s)
+  ✓   3 [chromium-swiftshader] › tests/interaction/scene-clip.spec.ts:29:3 › streamtube: fragments and picks respect fixed/reversed axis bounds after relayout (1.8s)
+  ✓   4 [chromium-swiftshader] › tests/interaction/scene-clip.spec.ts:29:3 › bar3d: fragments and picks respect fixed/reversed axis bounds after relayout (1.7s)
+  ✓   5 [chromium-swiftshader] › tests/interaction/scene-clip.spec.ts:29:3 › bar3d-standard: fragments and picks respect fixed/reversed axis bounds after relayout (1.7s)
+  ✓   6 [chromium-swiftshader] › tests/interaction/scene-clip.spec.ts:29:3 › sprite: fragments and picks respect fixed/reversed axis bounds after relayout (1.6s)
+  ✓   7 [chromium-swiftshader] › tests/interaction/scene-clip.spec.ts:29:3 › sphere: fragments and picks respect fixed/reversed axis bounds after relayout (1.6s)
+  ✓   8 [chromium-swiftshader] › tests/interaction/scene-clip.spec.ts:29:3 › line: fragments and picks respect fixed/reversed axis bounds after relayout (2.1s)
+  ✓   9 [chromium-swiftshader] › tests/interaction/scene-clip.spec.ts:29:3 › dash: fragments and picks respect fixed/reversed axis bounds after relayout (2.0s)
+  ✓  10 [chromium-swiftshader] › tests/interaction/scene-clip.spec.ts:29:3 › tube: fragments and picks respect fixed/reversed axis bounds after relayout (1.9s)
+  ✓  11 [chromium-swiftshader] › tests/interaction/scene-clip.spec.ts:29:3 › ribbon: fragments and picks respect fixed/reversed axis bounds after relayout (1.7s)
+  ✓  12 [chromium-swiftshader] › tests/interaction/scene-clip.spec.ts:29:3 › text: fragments and picks respect fixed/reversed axis bounds after relayout (1.9s)
+  ✓  13 [chromium-swiftshader] › tests/interaction/scene-clip.spec.ts:29:3 › errors: fragments and picks respect fixed/reversed axis bounds after relayout (1.5s)
+  ✓  14 [chromium-swiftshader] › tests/interaction/scene-clip.spec.ts:29:3 › projection: fragments and picks respect fixed/reversed axis bounds after relayout (1.6s)
+  ✓  15 [chromium-swiftshader] › tests/interaction/scene-clip.spec.ts:29:3 › surface: fragments and picks respect fixed/reversed axis bounds after relayout (1.5s)
+  ✓  16 [chromium-swiftshader] › tests/interaction/scene-clip.spec.ts:94:3 › sprite: boundary fragments and cropped picks follow orthographic and perspective cameras (1.4s)
+  ✓  17 [chromium-swiftshader] › tests/interaction/scene-clip.spec.ts:126:3 › sprite: sorted translucent clipping survives viewport resize and camera changes (1.8s)
+  ✓  18 [chromium-swiftshader] › tests/interaction/scene-clip.spec.ts:94:3 › sphere: boundary fragments and cropped picks follow orthographic and perspective cameras (1.4s)
+  ✓  19 [chromium-swiftshader] › tests/interaction/scene-clip.spec.ts:126:3 › sphere: sorted translucent clipping survives viewport resize and camera changes (2.1s)
+  ✓  20 [chromium-swiftshader] › tests/interaction/scene-culling.spec.ts:6:3 › cone: instance bounds cull off-camera draws and resume inside (1.0s)
+  ✓  21 [chromium-swiftshader] › tests/interaction/scene-culling.spec.ts:6:3 › bar3d: instance bounds cull off-camera draws and resume inside (1.0s)
+
+  21 passed (37.4s)

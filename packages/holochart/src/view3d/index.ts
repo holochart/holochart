@@ -54,6 +54,7 @@ import { funnel, waterfall } from '@mk7s/holochart-traces-finance';
 import { icicle, treemap } from '@mk7s/holochart-traces-hier';
 import { heatmap } from '@mk7s/holochart-traces-sci';
 import { view3dComponent } from './component.ts';
+import { effectsComponent } from '../effects/component.ts';
 import { extrudedIcicle, extrudedPie, extrudedTreemap } from './domain.ts';
 
 export { view3dAttributes, view3dComponent, view3dEnabled } from './component.ts';
@@ -64,7 +65,7 @@ export const extrudedBar: TraceModule = /* @__PURE__ */ withExtrusion(bar as Tra
 
 /** A `depth` attribute described for one trace type (the description is stripped in builds). */
 function depthAttribute(description: string) {
-  return attr.any({ dflt: 0, editType: 'plot', description });
+  return attr.any({ dflt: 0, editType: 'plot', animatable: true, description });
 }
 
 /**
@@ -166,5 +167,5 @@ const EXTRUDED = /* @__PURE__ */ new Map<unknown, TraceModule>([
  */
 export function withView3D(modules: readonly Registrable[]): Registrable[] {
   setBarExtruder(extrudeRects);
-  return [...modules.map((m) => EXTRUDED.get(m) ?? m), view3dComponent];
+  return [...modules.map((m) => EXTRUDED.get(m) ?? m), view3dComponent, effectsComponent];
 }

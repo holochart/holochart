@@ -33,7 +33,7 @@ export const configSchema = attr.object(
     }),
     displaylogo: attr.boolean({
       dflt: true,
-      description: 'Accepted for Plotly compatibility and ignored: the modebar has no logo.',
+      description: 'Compatibility only: accepted and ignored; the modebar has no logo.',
     }),
     scrollZoom: attr.flaglist({
       flags: ['cartesian', 'scene', 'geo', 'map'],
@@ -61,20 +61,49 @@ export const configSchema = attr.object(
     }),
     editable: attr.boolean({
       dflt: false,
-      description: 'Make titles, legend, annotations and shapes editable in place.',
+      description:
+        'Enable annotation-position, arrow-tail and shape editing. Other editing is not implemented; see `edits`.',
     }),
     edits: attr.object(
       {
         annotationPosition: attr.boolean({ dflt: false, description: 'Drag annotations.' }),
         annotationTail: attr.boolean({ dflt: false, description: 'Drag annotation arrow tails.' }),
-        annotationText: attr.boolean({ dflt: false, description: 'Edit annotation text.' }),
-        axisTitleText: attr.boolean({ dflt: false, description: 'Edit axis titles.' }),
-        colorbarPosition: attr.boolean({ dflt: false, description: 'Drag colorbars.' }),
-        colorbarTitleText: attr.boolean({ dflt: false, description: 'Edit colorbar titles.' }),
-        legendPosition: attr.boolean({ dflt: false, description: 'Drag the legend.' }),
-        legendText: attr.boolean({ dflt: false, description: 'Edit trace names in the legend.' }),
+        annotationText: attr.boolean({
+          dflt: false,
+          description:
+            'Compatibility only: accepted and ignored. Annotation text editing is not implemented.',
+        }),
+        axisTitleText: attr.boolean({
+          dflt: false,
+          description:
+            'Compatibility only: accepted and ignored. Axis title editing is not implemented.',
+        }),
+        colorbarPosition: attr.boolean({
+          dflt: false,
+          description:
+            'Compatibility only: accepted and ignored. Colorbar dragging is not implemented.',
+        }),
+        colorbarTitleText: attr.boolean({
+          dflt: false,
+          description:
+            'Compatibility only: accepted and ignored. Colorbar title editing is not implemented.',
+        }),
+        legendPosition: attr.boolean({
+          dflt: false,
+          description:
+            'Compatibility only: accepted and ignored. Legend dragging is not implemented.',
+        }),
+        legendText: attr.boolean({
+          dflt: false,
+          description:
+            'Compatibility only: accepted and ignored. Legend trace-name editing is not implemented.',
+        }),
         shapePosition: attr.boolean({ dflt: false, description: 'Drag and resize shapes.' }),
-        titleText: attr.boolean({ dflt: false, description: 'Edit the figure title.' }),
+        titleText: attr.boolean({
+          dflt: false,
+          description:
+            'Compatibility only: accepted and ignored. Figure title editing is not implemented.',
+        }),
       },
       { description: 'Fine-grained editability, overriding `editable` per element.' },
     ),
@@ -129,7 +158,7 @@ export const configSchema = attr.object(
     toImageButtonOptions: attr.object(
       {
         format: attr.enumerated({
-          values: ['png', 'jpeg', 'webp'],
+          values: ['png', 'jpeg', 'webp', 'svg', 'pdf'],
           dflt: 'png',
           description: 'Image format.',
         }),
@@ -173,26 +202,27 @@ export const configSchema = attr.object(
       description:
         'Draw through one WebGL context shared by every chart on the page instead of a context per chart (browsers keep about 16, fewer on mobile). `auto` gives the first 4 charts a context of their own and shares for the rest. `false` always takes a context.',
     }),
+    offscreen: attr.enumerated({
+      values: ['release', 'pause', 'draw'],
+      dflt: 'release',
+      description:
+        'What a chart does while it is scrolled out of view (with a margin of a quarter of the viewport). `release` draws no frames until it is back in view and, after 10 s out of view, frees the GPU memory of its geometry, which is uploaded again when it next draws. `pause` only holds the frames. `draw` keeps drawing. The canvas keeps its last frame either way.',
+    }),
     worker: attr.enumerated({
       values: [true, false, 'auto'],
       dflt: false,
       description:
-        'Default of the `worker` attribute of traces that can compute off the main thread, in a Web Worker (today the layout of `graph` traces). `auto` switches on above a data-size threshold.',
+        'Default execution preference for traces with worker support: graph layout, histogram/contour grids, isosurface/volume preparation, streamtube integration and scatter interaction indexes. `auto` switches on above each algorithm’s data-size threshold; other traces remain on the main thread. Whatever the setting, the hover index of a scatter trace of 1,000,000 points or more is built in a worker on first hover (in slices on the main thread where no worker can be created).',
     }),
     hoverRenderer: attr.enumerated({
       values: ['dom'],
       dflt: 'dom',
       description:
-        'How hover labels render. `dom` (positioned HTML over the canvas) is the only renderer.',
+        'Compatibility only: accepted and ignored. Hover labels always use positioned HTML over the canvas (`dom`).',
     }),
     renderHover: attr.fn({
       description:
         'Custom hover label: `(points) => HTMLElement | null`. Return `null`/`undefined` to use the built-in label. A function, so it is not serializable.',
-    }),
-    textRenderer: attr.enumerated({
-      values: ['webgl', 'dom'],
-      dflt: 'webgl',
-      description: 'Render text as WebGL SDF glyphs or as a DOM overlay.',
     }),
     strict: attr.boolean({
       dflt: false,

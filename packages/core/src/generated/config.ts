@@ -38,7 +38,7 @@ export type Config = {
    */
   modeBarButtonsToAdd?: unknown;
   /**
-   * Accepted for Plotly compatibility and ignored: the modebar has no logo.
+   * Compatibility only: accepted and ignored; the modebar has no logo.
    *
    * @defaultValue `true`
    */
@@ -77,7 +77,7 @@ export type Config = {
    */
   doubleClickDelay?: number;
   /**
-   * Make titles, legend, annotations and shapes editable in place.
+   * Enable annotation-position, arrow-tail and shape editing. Other editing is not implemented; see `edits`.
    *
    * @defaultValue `false`
    */
@@ -147,13 +147,19 @@ export type Config = {
    */
   sharedRenderer?: 'auto' | true | false;
   /**
-   * Default of the `worker` attribute of traces that can compute off the main thread, in a Web Worker (today the layout of `graph` traces). `auto` switches on above a data-size threshold.
+   * What a chart does while it is scrolled out of view (with a margin of a quarter of the viewport). `release` draws no frames until it is back in view and, after 10 s out of view, frees the GPU memory of its geometry, which is uploaded again when it next draws. `pause` only holds the frames. `draw` keeps drawing. The canvas keeps its last frame either way.
+   *
+   * @defaultValue `"release"`
+   */
+  offscreen?: 'release' | 'pause' | 'draw';
+  /**
+   * Default execution preference for traces with worker support: graph layout, histogram/contour grids, isosurface/volume preparation, streamtube integration and scatter interaction indexes. `auto` switches on above each algorithm’s data-size threshold; other traces remain on the main thread. Whatever the setting, the hover index of a scatter trace of 1,000,000 points or more is built in a worker on first hover (in slices on the main thread where no worker can be created).
    *
    * @defaultValue `false`
    */
   worker?: true | false | 'auto';
   /**
-   * How hover labels render. `dom` (positioned HTML over the canvas) is the only renderer.
+   * Compatibility only: accepted and ignored. Hover labels always use positioned HTML over the canvas (`dom`).
    *
    * @defaultValue `"dom"`
    */
@@ -162,12 +168,6 @@ export type Config = {
    * Custom hover label: `(points) => HTMLElement | null`. Return `null`/`undefined` to use the built-in label. A function, so it is not serializable.
    */
   renderHover?: AnyFunction;
-  /**
-   * Render text as WebGL SDF glyphs or as a DOM overlay.
-   *
-   * @defaultValue `"webgl"`
-   */
-  textRenderer?: 'webgl' | 'dom';
   /**
    * Throw on the first validation error instead of warning (once per attribute path).
    *
@@ -199,37 +199,37 @@ export interface ConfigEdits {
    */
   annotationTail?: boolean;
   /**
-   * Edit annotation text.
+   * Compatibility only: accepted and ignored. Annotation text editing is not implemented.
    *
    * @defaultValue `false`
    */
   annotationText?: boolean;
   /**
-   * Edit axis titles.
+   * Compatibility only: accepted and ignored. Axis title editing is not implemented.
    *
    * @defaultValue `false`
    */
   axisTitleText?: boolean;
   /**
-   * Drag colorbars.
+   * Compatibility only: accepted and ignored. Colorbar dragging is not implemented.
    *
    * @defaultValue `false`
    */
   colorbarPosition?: boolean;
   /**
-   * Edit colorbar titles.
+   * Compatibility only: accepted and ignored. Colorbar title editing is not implemented.
    *
    * @defaultValue `false`
    */
   colorbarTitleText?: boolean;
   /**
-   * Drag the legend.
+   * Compatibility only: accepted and ignored. Legend dragging is not implemented.
    *
    * @defaultValue `false`
    */
   legendPosition?: boolean;
   /**
-   * Edit trace names in the legend.
+   * Compatibility only: accepted and ignored. Legend trace-name editing is not implemented.
    *
    * @defaultValue `false`
    */
@@ -241,7 +241,7 @@ export interface ConfigEdits {
    */
   shapePosition?: boolean;
   /**
-   * Edit the figure title.
+   * Compatibility only: accepted and ignored. Figure title editing is not implemented.
    *
    * @defaultValue `false`
    */
@@ -293,7 +293,7 @@ export interface ConfigToImageButtonOptions {
    *
    * @defaultValue `"png"`
    */
-  format?: 'png' | 'jpeg' | 'webp';
+  format?: 'png' | 'jpeg' | 'webp' | 'svg' | 'pdf';
   /**
    * File name.
    *

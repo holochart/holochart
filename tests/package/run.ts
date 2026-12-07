@@ -20,7 +20,7 @@ export function runIn(name: string, command: string, args: readonly string[]): s
   const result = spawnSync(bin, args, {
     cwd,
     encoding: 'utf8',
-    env: withoutNpmConfig(process.env),
+    env: { ...withoutNpmConfig(process.env), NEXT_TELEMETRY_DISABLED: '1' },
     timeout: 110_000,
   });
   const output = `${result.stdout ?? ''}${result.stderr ?? ''}`.trim();

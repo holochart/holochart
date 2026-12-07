@@ -173,7 +173,12 @@ export function choroplethHoverPoints(
   }
   const regions = choroplethRegions(calc);
   if (!regions) return [];
-  const [x, y] = subplotFrame(subplot, height).toBase(cx, cy);
+  const coordinates = query.frame?.id === subplot.id ? query.coordinates : undefined;
+  const at = coordinates
+    ? subplot.basePoint(coordinates.lon!, coordinates.lat!)
+    : subplotFrame(subplot, height).toBase(cx, cy);
+  if (!at) return [];
+  const [x, y] = at;
   const region = regionAt(regions, x, y);
   if (region < 0) return [];
   const i = regions.drawn.index[region] as number;

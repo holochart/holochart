@@ -1,6 +1,6 @@
 /**
  * `sunburst` cross-trace layout (plan E13.2, E4.5), run by the runtime after every layout pass
- * (`TraceModule.crossTraceLayout`). Idempotent: it recomputes everything from the calcs each time.
+ * (`SyncTraceModule.crossTraceLayout`). Idempotent: it recomputes everything from the calcs each time.
  *
  * 1. Colors (Plotly's sunburst `crossTraceCalc`): one id → color map for all sunbursts, see
  *    `../hierarchy/colors.ts`.

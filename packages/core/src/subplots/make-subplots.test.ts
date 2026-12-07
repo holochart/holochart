@@ -9,7 +9,6 @@ import {
   makeSubplots,
   SUBPLOT_TITLE_NAME,
   type SubplotCell,
-  type SubplotSpec,
 } from './make-subplots.ts';
 
 const close = (actual: unknown, expected: readonly number[]) => {
@@ -267,18 +266,14 @@ describe('makeSubplots: validation', () => {
     expect(() => makeSubplots(options)).toThrow(message);
   });
 
-  it.each([
-    ['scene', /not supported until milestone M6 \(3D scenes, plan E14\.1\)/],
-    ['polar', /milestone M4 \(polar subplots, plan E11\.4\)/],
-    ['ternary', /plan E11\.6/],
-    ['geo', /plan E15\.1/],
-    ['mapbox', /plan E15\.5/],
-    ['smith', /not in the plan/],
-    ['bogus', /unknown subplot type 'bogus'/],
-  ])("explains why type '%s' is not available", (type, message) => {
-    const specs = [[{ type } as unknown as SubplotSpec]];
-    expect(() => makeSubplots({ specs })).toThrow(message);
-  });
+  it.each(['ternary', 'map', 'mapbox', 'smith', 'bogus'])(
+    'requires a registration for %s',
+    (type) => {
+      expect(() => makeSubplots({ specs: [[{ type }]] })).toThrow(
+        `unregistered subplot type '${type}'`,
+      );
+    },
+  );
 
   it('rejects overlapping spans', () => {
     expect(() =>

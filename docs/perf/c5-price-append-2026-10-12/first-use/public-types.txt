@@ -1,0 +1,5 @@
+Scope: 2 of 23 workspace projects
+packages/traces-finance typecheck$ tsc --noEmit -p tsconfig.json
+packages/traces-finance typecheck: Done
+packages/holochart typecheck$ tsc --noEmit -p tsconfig.json
+packages/holochart typecheck: Done

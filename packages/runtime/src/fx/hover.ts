@@ -1,3 +1,4 @@
+import { mapHoverFrame } from './coordinate-frame.ts';
 /**
  * Hover (plan E6.1, ADR-010): which points are under the pointer for each `hovermode`, the
  * Plotly-shaped event points, and the text of their labels (E5.7). No DOM here: rendering is
@@ -103,6 +104,7 @@ export class HoverFinder {
     cx: 0,
     cy: 0,
   };
+  readonly #coordinates: Record<string, number> = {};
   readonly #prevTrace: number[] = [];
   readonly #prevPoint: number[] = [];
   /** Subplot of each previous point: a multi-subplot trace (splom) shows one point in many. */
@@ -165,6 +167,7 @@ export class HoverFinder {
       for (let e = 0; e < entries.length; e++) {
         const entry = entries[e] as HoverEntry;
         if (entry.skip || !entry.module.hoverPoints) continue;
+        mapHoverFrame(q, entry.ctx, cx, cy, this.#coordinates);
         const points = entry.module.hoverPoints(
           entry.calc,
           entry.trace,
@@ -194,6 +197,7 @@ export class HoverFinder {
       for (let e = 0; e < domain.entries.length; e++) {
         const entry = domain.entries[e] as HoverEntry;
         if (entry.skip || !entry.module.hoverPoints) continue;
+        mapHoverFrame(q, entry.ctx, cx, cy, this.#coordinates);
         const points = entry.module.hoverPoints(
           entry.calc,
           entry.trace,

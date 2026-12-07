@@ -6,7 +6,7 @@ type Builders = {
 };
 
 /**
- * `TraceModule.a11y` of a trace of this package (backlog S2.14): loads the package's
+ * `SyncTraceModule.a11y` of a trace of this package (backlog S2.14): loads the package's
  * accessibility chunk on first use and builds the trace's parts from the functions they need.
  * Those are handed over, not imported by the chunk, so the chunk shares no module with the
  * package: an app's bundler adds no shared chunk for it, and a bundle with one trace of the
@@ -18,7 +18,7 @@ export const lazyA11y =
     import('./a11y.ts').then((m) => (m[part] as (...d: unknown[]) => TraceA11yParts)(...deps));
 
 /**
- * `TraceModule.a11y` of the grid traces: the cell cursor of `histogram2d` and
+ * `SyncTraceModule.a11y` of the grid traces: the cell cursor of `histogram2d` and
  * `histogram2dcontour`, and of the grid traces of `@mk7s/holochart-traces-sci` (`heatmap`,
  * `contour`), whose calcs have the same cell centers.
  * @internal

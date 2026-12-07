@@ -15,3 +15,7 @@ export {
 } from './gpu-picking.ts';
 export * from './picker.ts';
 export { loadPicker } from './picker-loader.ts';
+
+export type { PreparedPointIndex } from './prepared-point-index.ts';
+
+export type { GpuPickRenderer } from './gpu-pick-renderer.ts';

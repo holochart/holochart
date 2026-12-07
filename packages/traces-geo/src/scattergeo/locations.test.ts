@@ -572,6 +572,7 @@ describe('scattergeo locations: a basemap that arrives late (the view)', () => {
 
 function fakeRenderer(): WebGLRenderer {
   return {
+    isWebGLRenderer: true,
     domElement: document.createElement('canvas'),
     autoClear: true,
     info: { autoReset: true, reset: vi.fn() },

@@ -1,0 +1,13 @@
+[WebServer] (node:94782) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:94788) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:94805) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [chromium-swiftshader] › tests/interaction/native-pick.spec.ts:10:1 › native points and all line topologies match visible pixels, cropped picks and occlusion (3.2s)
+  ✓  2 [chromium-swiftshader] › tests/interaction/picking.spec.ts:38:1 › the pick readout keeps updating during a sweep and ends on a fresh pick (11.6s)
+
+  2 passed (16.3s)

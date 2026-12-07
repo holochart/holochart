@@ -583,6 +583,7 @@ export class HeatmapPrimitive implements Primitive<HeatmapData> {
     // Shared static unit quad placed by uniforms (released, not disposed, on dispose).
     const quad = context.resources.acquire(UNIT_QUAD_KEY, createUnitQuadTemplate);
     this.object = new Mesh(quad, this.material);
+    this.object.name = 'holochart:heatmap';
     // The quad is placed in the shader, so three's bounds are meaningless.
     this.object.frustumCulled = false;
     // The fragment shader finds cells from the fragment's pixel position (see the shader).

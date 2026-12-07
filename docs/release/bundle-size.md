@@ -12,6 +12,187 @@ No runtime code or optional-package boundaries changed: geo and graph remain sep
 entries, and heavy rendering is already lazy. The shared runtime and synchronous Express
 helpers must remain available in the initial chunk. The budget ledger records this calibration.
 
+## Sizes after the V2-B1 pipeline extraction (2026-10-11)
+
+The shared chart and interaction state and stage functions add 1.15 kB to
+`partial: core + graph`, measured locally against the `v1.0` snapshot: 235.97 → 237.12 kB.
+Its budget changes from 236 to 238 kB
+with a ledger entry in `tests/bundle/size/policy.ts`. The old budget was already within 0.03 kB
+locally and expected to fail on CI after V2-A3. The earlier 0.36% local/CI difference would put
+the new entry near 238.0 kB; this is an estimate, not a new CI run.
+
+Animation hook construction now lives in the existing lazy animation chunk. Update batching,
+mounting, calc, layout and selection remain synchronous and available on the first draw. The
+full ESM entry measures 540.83 kB locally against its unchanged 542 kB budget and 560 kB ceiling.
+The same 0.36% estimate would put it near 542.8 kB on CI: its CI calibration remains open in
+V2-A3. The other local size gates pass, and the lazy-chunk accounting still detects eager or
+mixed chunks.
+
+## Sizes after the V2-B2 async calc boundary (2026-10-11)
+
+The promise-aware pipeline, abort signals and caller handoff add 0.47–0.55 kB locally to the
+initial entries, compared with the completed V2-B1 split. Core + graph3d measures 224.39 kB
+(previously 223.89 kB) and exceeds its 224 kB gate; its budget is 226 kB with a named ledger
+entry. These scheduler operations are needed from the first draw. Worker implementation and
+heavy algorithms remain future work and will have separate entries.
+
+Core + graph is 237.59 kB against 238 kB; full ESM is 541.30 kB against 542 kB; 2D IIFE is
+692.62 kB against 693 kB. Those budgets and the 560 kB ceiling are unchanged. The historical
+0.36% CI difference would put graph near 238.45 kB and full near 543.25 kB; these estimates
+remain unverified under V2-A3. Passing local gates does not close that CI calibration task.
+
+## Sizes after the shared calc host (2026-10-11)
+
+The optional `@mk7s/holochart-runtime/worker` entry measures 2.79 kB locally and has a 3 kB gate.
+It exposes transferable transport, a cooperative handler, pauses and buffer ownership helpers.
+Avoiding a runtime import of core for a warning sink trims it from 8.57 kB; the API uses a
+plain callback type and the entry does not initialize registry/colour tables.
+
+Graph's existing lazy worker client/handler/bundling chunk uses the shared host and grows from
+8.24 to 8.76 kB; its ledger-backed gate is 9 kB. Shared transport is charged to the algorithm
+chunk using it, with the standalone generic entry also measured separately. Core + graph stays
+237.59 kB, graph3d stays 224.39 kB and full ESM stays 541.30 kB. The packaged standalone graph
+worker is 29.81 kB against 30.5 kB. Local gates pass; this does not close CI calibration in V2-A3.
+
+The async failure-recovery audit adds 0.07 kB to the initial entries: full ESM is 541.37 kB,
+core + graph 237.67 kB, core + graph3d 224.46 kB, scatter 158.99 kB and basic 251.88 kB.
+All local limits still pass without another budget change. Scatter now has only about 10 bytes
+of local room; the already-open CI calibration is still required. Invalidated calcdata is not
+exposed during pending work, and a partial failed batch forces a complete retry rather than
+allowing a style-only edit to reuse stale geometry.
+
+## Sizes after histogram worker calc (2026-10-11)
+
+The native synchronous histogram calc stays in the initial entry. Automatic bins, aggregation
+steps and worker transport load through `stats-calc-lazy`: 8.74 kB locally against 10 kB.
+The standalone `calc-worker.js` is 17.64/19 kB. The classic script loads its client/fallback from
+`holochart-stats-calc.js` on request, 20.04/21.5 kB, then starts the separate worker. Both
+standalone builds reject static and dynamic imports. The initial IIFE stays at 692.98/693 kB;
+full ESM is 541.80/542 kB. These use the gate's level-9 gzip setting.
+
+Passing `config.worker` into calc costs about 0.015 kB in an isolated scatter bundle. The gated
+scatter entry is 159.002 kB, just over its old 159 kB cap; a named ledger line sets it to
+159.1 kB. Basic (251.89/252), graph (237.68/238), graph3d (224.47/226), full ESM and IIFE keep
+their budgets. Hosted CI calibration remains open in V2-A3; these are local measurements.
+
+## Sizes after iso/volume worker calc (2026-10-12)
+
+The 3D algorithm is a 6.12 kB lazy chunk against 6.5 kB. With stats and 3D both consuming the
+generic host, it is emitted separately: 2.71/3 kB, explicitly gated instead of report-only lazy
+code. Stats' algorithm is 6.33 kB plus that host. A single-algorithm bundle still charges an
+inlined host to its own algorithm chunk.
+
+The 3D standalone worker is 14.21/15 kB and optional script client 16.85/18 kB. The 3D add-on
+loads the sibling files on demand; its initial IIFE is 112.24/115 kB. Full ESM is 542.47 kB,
+up 0.67 kB from the histogram checkpoint, with a 543 kB budget and ledger for native routing,
+deferred color extents and prepared position/texture caches. The 560 kB ceiling and 2D IIFE's
+693 kB budget are unchanged. These are local level-9 gzip figures; V2-A3 CI calibration stays open.
+
+## Sizes after worker-prepared mesh assembly (2026-10-12)
+
+The optional `render/geometry` entry is 1.67/1.8 kB. It assembles normals, expanded attributes,
+draw indices, bounds and centered intensity without renderer imports. The consuming 3D lazy
+algorithm is 7.68/8 kB, the standalone worker 15.84/16.5 kB and the script client/fallback
+18.42/19 kB. Ledger entries name this added work; the size splitter charges the helper to its
+consumer rather than leaving it in unbudgeted lazy code.
+
+Full ESM is 542.50/543 kB, 2D IIFE is 692.98/693 kB and the 3D IIFE is 112.59/115 kB.
+The mesh primitive is 10.95/11.7 kB. Their budgets are unchanged. These local level-9 gzip
+measurements do not close the CI calibration task in V2-A3.
+
+## Sizes after streamtube worker calc (2026-10-12)
+
+The shared 3D lazy client/fallback grows from 7.68 to 10.63 kB with streamtube grid detection,
+RK4 integration, bounded sorting and paged output assembly. Its gate is 11 kB. The standalone
+worker is 19.14/20 kB and optional script client/fallback 21.79/22.5 kB. Each increase has a
+ledger entry naming the added algorithm and measured cost. The script add-on shares the same
+host and cancellation boundary for every field task; its calc module remains optional.
+
+Full ESM is 542.69/543 kB and the 3D IIFE is 112.83/115 kB. Native synchronous streamtube math
+remains available, while cooperative math loads lazily. These are local level-9 gzip figures;
+CI calibration remains open in V2-A3.
+
+## Sizes after the contour gap-stage migration (2026-10-12)
+
+Contour gap filling joins the stats worker. Density contours also route binning through the
+host, and both traces preserve native synchronous timing when worker calc is disabled.
+Removing duplicate provider paths keeps full ESM at 543.00/543 kB locally. The 2D IIFE grows
+from 692.98 to 693.23 kB: its 694 kB ledger-backed gate names worker dispatch, result/cancellation
+checks and the optional script-client boundary. Gap math remains outside the initial script.
+
+Stats' lazy algorithm is 7.04/10 kB, standalone worker 18.25/19 kB and optional script client
+20.73/21.5 kB. Their gates are unchanged. These local level-9 gzip measurements do not close
+V2-A3 CI calibration; contour tracing, smoothing, masks and regions are still native work.
+
+## Sizes after the complete contour-field worker (2026-10-12)
+
+Stats' lazy math grows from 7.04 to 11.18 kB with bounded tracing, smoothing, mask clipping,
+region/constraint assembly and paged path storage. Its ledger-backed gate is 11.5 kB. The
+standalone worker is 23.39/24 kB and optional script client/fallback 25.98/26.5 kB. Those
+artifacts include the same field pipeline and still reject imports; shipped IIFEs pass native
+pixel/export comparisons. Each increase has a measured algorithm-cost ledger entry.
+
+The field-result facade removes duplicated page assembly: initial full ESM is 542.90/543 kB,
+down from 543.00 kB at the gap-stage checkpoint. The 2D IIFE is 693.40/694 kB. Their limits
+are unchanged. These local level-9 gzip figures do not close V2-A3 CI calibration; grid
+preparation and early color-domain scans remain main-thread work.
+
+## Sizes after shared private copying and contour statistics (2026-10-12)
+
+The optional runtime worker entry grows from 2.79 to 3.32 kB and has a 3.5 kB ledger-backed
+gate. Its copier is shared by stats and 3D: the multi-consumer host/copy chunk is 3.22/3.5 kB,
+with bytes charged once. Stats' transfer envelope and returned contour statistics are
+11.56/12 kB lazy, while its standalone script client/fallback is 26.93/27.5 kB. The standalone
+stats worker stays within 24 kB (23.54 kB); the 3D script client stays within 22.5 kB (21.92 kB).
+
+Contour grid prep skips native gap filling and statistics before worker dispatch. The result
+caches statistics for descriptions; small dispatch/cache and URL-cancellation hooks grow full
+ESM from 542.90 to 543.27 kB, with a 544 kB ledger-backed limit. Heavy copying and field math
+remain lazy. The 2D IIFE is 693.79/694 kB. These are local level-9 gzip measurements; the
+560 kB hard ceiling and the still-open V2-A3 CI calibration are unchanged.
+
+## Sizes after raw contour grid preparation (2026-10-12)
+
+Raw contour values and coordinates now prepare in the worker before field math; fallback yields
+through matrix/column construction, scale conversion, periods, stable sorting, categories, range
+breaks, edges and contour points. The pure native grid still serves heatmaps and synchronous
+contours. Stats lazy math is 14.37/15 kB, the standalone worker is 26.73/27 kB, and the optional
+script client/fallback is 30.36/31 kB. Each increase has a measured cause in the append-only ledger.
+
+The 2D script entry is 694.20/695 kB. Initial code selects raw-grid preparation and validates
+built-in/custom axis mappings, including across the script/client boundary; it does not include
+the cooperative algorithms. Full ESM remains within its unchanged 544 kB gate. All local gates
+pass; the 560 kB hard ceiling and still-open V2-A3 CI calibration are unchanged. Eleven Chromium
+checks confirm actual worker dispatch, strict-CSP grids, original buffer ownership and matching
+first-draw/export pixels in Vite and shipped IIFEs. These are level-9 gzip measurements, not CI
+or first-draw latency results.
+
+## Sizes after the transferable hover-index foundation (2026-10-12)
+
+The pure `render/picking` subpath measures 5.10/5.5 kB, retaining ISC notices on its two
+Flatbush-derived source modules, and including CPU queries and cooperative
+Flatbush-compatible preparation. It has no renderer/GPU imports. The builder remains outside
+initial chart entries. Constant-time adoption and the id-ownership guard add about 0.14 kB to
+entries using PointIndex: core/scatter is 159.20/159.5 kB, basic 252.04/252.5 kB and core/geo
+209.16/209.5 kB. Each limit has a measured ledger cause; full ESM remains 543.98/544 kB and the
+2D IIFE 694.34/695 kB with unchanged limits. These are local level-9 gzip results; CI calibration
+and production hover-worker dispatch remain open.
+
+## Sizes after scatter worker preparation (2026-10-12)
+
+Basic interaction math is now an explicit lazy part: 2.76/3.2 kB, separately from the shared
+3.22/3.5 kB transport/copier. Its standalone worker is 5.32/6 kB and optional script client with
+sliced fallback is 7.98/8.5 kB. Pure point-tree construction, sorted flags, bounds and radius
+summaries stay outside the initial chart entry; first-query native tree construction is avoided
+for prepared scatter.
+
+The final-coordinate hook and guarded cache/URL lifecycle add about 0.6 kB initially. Full ESM
+is 544.53/545 kB, 2D IIFE 695.21/696 kB, core/scatter 159.77/160 kB, basic 252.77/253.5 kB,
+core/geo 209.74/210 kB and graph 238.31/239 kB. Every increase has a measured ledger cause;
+the hard ceiling stays 560 kB. Fourteen Chromium checks pass, including CSP metadata, source
+100k scatter and IIFE native/worker image equality. These local level-9 gzip checks do not
+prove hosted CI, other hover-cache migration or first-draw input-latency targets.
+
 ## Sizes after the V2-A3 fixes (2026-10-11)
 
 Measured locally, before (commit 1e5e4cd) and after the bug fixes of backlogv2 V2-A3. CI measures
@@ -79,7 +260,8 @@ Sizes are **minified + gzipped**, in decimal kB (1 kB = 1000 bytes, size-limit's
 | `basemap 1:50m, lakes, rivers, subunits (…)`       | loaded when a map shows them                                                                          | 107.5 kB |
 | `geo keyboard stops and view keys (…)`             | the geo traces' accessibility chunk, on first keyboard focus                                          | 0.9 kB   |
 | `partial: core + graph`                            | runtime + the graph package (`tracesGraph`): the graph and chord traces and their layouts             | 236 kB   |
-| `partial: core + graph3d`                          | runtime + `tracesGraph3d`: the graph3d trace and the 3D scene it is drawn in                          | 224 kB   |
+| `partial: core + graph3d`                          | runtime + `tracesGraph3d`: the graph3d trace and the 3D scene it is drawn in                          | 226 kB   |
+| `partial: core + decisiontree`                     | runtime + `tracesDecisionTree`: the decisiontree trace (HTML cards, export painting, tidy layout)     | 120 kB   |
 | `graph keyboard stops (…)`                         | the graph package's accessibility chunk (graph, graph3d, chord), on first keyboard focus              | 3.8 kB   |
 | `graph layout worker client and link bundling (…)` | loaded when a graph first lays out off the main thread (`worker`) or bundles links (`link.bundle`)    | 8.7 kB   |
 | `graph layout worker (dist/layout-worker.js)`      | the worker file itself, as shipped: every layout and the bundling, one file without imports           | 30.5 kB  |
@@ -1152,3 +1334,434 @@ is defined by the runtime (ADR-019, in progress); see the docs site's getting-st
   E21.1): add IIFE entries to `packages/holochart/tsdown.config.ts` once the trace packages exist,
   and a size entry with a budget for each.
 - Narrow `partial-basic` to named exports once the runtime API settles.
+
+## Sizes after the V2-B3 renderer boundary (2026-10-12)
+
+The structural renderer and picking contracts erase at build time. The native escape-hatch
+check, cached public handle and export drawing-buffer validation add 0.16 kB to full ESM:
+544.53 → 544.69 kB locally against its unchanged 545 kB budget and 560 kB hard ceiling.
+Scatter is 159.93/160 kB and the 2D IIFE is 695.39/696 kB. All local size gates pass without
+budget changes. These are level-9 gzip measurements; hosted CI calibration remains open in V2-A3.
+
+## Sizes after V2-B4 geometric-mean category ordering (2026-10-12)
+
+The schema values, multi-word order parser and compensated log-space aggregation add about
+0.11 kB to core + scatter locally: 159.93 → 160.04 kB. Sharing the finite-count/min/max pass
+trims 30 bytes from the initial implementation. Its synchronous core sorting API is needed on
+native first draw; the scatter budget becomes 160.25 kB with a named ledger entry. Geo remains
+209.99/210 kB, full ESM 544.79/545 kB and the 2D IIFE 695.50/696 kB. Their budgets and the
+560 kB ceiling are unchanged. Hosted CI calibration remains open in V2-A3.
+
+## Sizes after the V2-B4 scale registry (2026-10-12)
+
+Numeric registration, symlog/signed-sqrt/logit defaults, tick and hover formatting, and mapped
+range breaks add 1.05 kB to core + scatter (160.04 → 161.09 kB) and 1.44 kB to full ESM
+(544.79 → 546.23 kB), locally. The registry resolves synchronous factory calls before native
+calc, and calc prepares the linear coordinates consumed by the existing affine GPU transforms.
+No large dependency was added. Initial limits are scatter 161.5, basic 255, full 547, geo 212,
+graph 240, graph3d 228 and 2D IIFE 698 kB, each with a named ledger entry. The 560 kB ceiling
+is unchanged.
+
+Packaged workers/clients retain the shared scale factory for raw-grid preparation and fallback
+parity: 3D worker 19.24 → 20.13/20.5 kB, 3D script 22.02 → 22.87/23.5 kB, stats worker
+26.75 → 27.62/28 kB and stats script 30.37 → 31.27/32 kB. Separating a native-only factory is
+an open C9 optimization. These are level-9 gzip measurements; V2-A3 hosted calibration is open.
+
+## Sizes after the V2-B5 subplot registry (2026-10-12)
+
+Pure placement metadata, captured family lookup and named-container numbering replace the old
+unsupported-family table. Full ESM grows 0.38 kB locally (546.23 → 546.61/547 kB); scatter is
+161.38/161.5 kB and the 2D IIFE 697.25/698 kB. All local gates pass without budget changes.
+Rendering packages remain separate from geometry registration, including the opt-in geo package.
+These are level-9 gzip measurements; V2-A3 hosted calibration remains open.
+
+## Sizes after the V2-B6 coordinate frames (2026-10-12)
+
+Named hover mapping, frame-based trace routing and retained screen selection geometry add
+0.32 kB to core + scatter locally (161.38 → 161.70 kB), and the polar adapters bring full ESM
+to 547.33 kB (from 546.61). The geo adapters bring the opt-in geo entry to 212.15 kB (from
+211.34). Sharing the lasso pass and reusing projected scatter indexes remove duplicate work;
+ordinary cartesian selections allocate no extra screen region. Synchronous first-pointer and
+public hover dispatch keep the frame hooks in the initial chunk. No dependency was added.
+
+The named budget ledger sets scatter 162, basic 255.5, full 548, geo 212.5 and graph 240.5 kB.
+Basic is 255.02 kB (from 254.62), graph 240.27 (from 239.93), graph3d 227.64/228 and the
+2D IIFE 697.97/698. The 560 kB full ESM ceiling is unchanged. These are local level-9 gzip
+measurements; V2-A3 hosted calibration and C9 bundle strategy remain open.
+
+## Sizes after V2-B7 config diagnostics (2026-10-12)
+
+The pipeline logger is a 0.403 kB optional ESM chunk, loaded only with `config.debug: true`.
+The initial entry keeps phase hooks and cancellable lazy dispatch. Removing the unused
+`textRenderer` selector offsets part of that cost: scatter is 161.90/162 kB and full ESM
+547.51/548 locally, with no changes to those budgets or the 560 kB ceiling.
+
+The self-contained 2D IIFE inlines the small logger and grows 697.97 → 698.45 kB; its limit
+is 699 kB with a named ledger entry. The ESM diagnostic chunk has its own 0.6 kB gate. These
+are local level-9 gzip measurements; V2-A3 hosted calibration and C9 script strategy remain open.
+
+## C9 worker dependency boundaries (2026-10-12)
+
+The new `@mk7s/holochart-core/worker` subpath reconstructs built-in scales, range breaks and
+pure bin/grid helpers without schema or plugin registration. Shared scale/break engines preserve
+the main factory's mappings. Page fallback tasks keep registered functions; unsupported 3D
+axis types select that fallback before starting a worker. The pure helper entry is measured
+with all static dependencies, at 6.379/6.6 kB locally.
+
+Standalone 3D worker: 20.39 → 13.86/14.5 kB; its script client: 23.11 → 17.08/17.5.
+Stats worker: 27.88 → 21.53/22 kB; its script client: 31.51 → 25.28/26. These tightened
+limits have measured ledger entries. An architecture check rejects registration validation or
+external imports in the actual worker artifacts. The main script shares its array helper with
+the 3D add-on, retaining one core instance.
+
+Shared factory/captured-definition adapters add small costs to initial entries: scatter
+162.03/162.25, basic 255.76/256, geo 212.52/213, graph 240.59/241 and graph3d 228.27/228.5 kB.
+Full ESM is 547.84/548 and the 2D IIFE 698.56/699; those budgets and the 560 kB ceiling are
+unchanged. This worker diet does not satisfy C9's 15–20 kB default-bundle reduction or 3%
+headroom requirement. Locale tables are already opt-in and Troika drawing is already lazy;
+measured family-specific calc/view boundaries remain the next default-bundle candidates.
+These are local level-9 gzip measurements; V2-A3 hosted calibration remains open.
+
+## C9 contour drawing boundary (2026-10-12)
+
+Contour and histogram2dcontour drawing and label placement load on the first contour view.
+The initial full ESM entry drops 547.835 → 544.510 kB, recovering 3.325 kB. Its budget tightens
+from 548 to 545 kB. The deferred renderer measures 5.638 kB with its own 5.9 kB gate;
+schemas, native calc, formatting and shared styles remain synchronous. The measurement charges
+all deferred code and retains the existing mixed-chunk checks. Loading the contour view adds
+about 2.313 kB to the combined initial-plus-view gzip size because of the adapter and separate
+compression. Single-file script builds use the synchronous renderer directly, omitting the
+loading adapter; the IIFE stays below its existing budget at 698.542/699 kB.
+
+A hidden primitive holds readiness through loading and real view creation. The settle loop
+then collects newly created fill/text promises before resolving `chart.ready` or export.
+Pending updates use the latest context; disposed views do not draw after the import resolves.
+This recovers only part of C9's 15–20 kB default diet. The 3% budget headroom acceptance,
+560 kB ceiling and V2-A3 hosted calibration remain unchanged.
+
+## C9 parallel drawing boundaries (2026-10-12)
+
+Parallel coordinates and parallel categories load drawing and gesture handling on first use.
+Their shared private adapter holds readiness through real view creation, forwards pending
+updates with the latest context and stops drawing after disposal. Calc, defaults, descriptions
+and hover queries remain in the initial entry. After loading, views create synchronously.
+The IIFE omits the loading adapter and uses the original synchronous factories.
+
+Full initial ESM falls 544.510 → 539.386 kB (5.124 kB), bringing the default diet to 8.449 kB
+since the contour split. The deferred parallel views measure 6.372 kB with a new 6.6 kB gate.
+Separate compression and the adapter add 1.248 kB when both views load. Stable family chunk
+names keep these costs distinct from contour drawing. Artifact checks follow the initial
+stats entry's static imports and source maps to prevent eager imports from undoing the boundary;
+unit CI builds packages before those artifact checks run.
+
+The existing 545 kB budget leaves 5.614 kB (1.03%) working room; the 560 kB ceiling is unchanged.
+The IIFE remains 698.542/699 kB. The required 15–20 kB diet and 3% budget headroom remain open.
+Held-download readiness, cold/warm export parity, parallel source/IIFE export parity, brushing,
+category/axis dragging and existing visual baselines pass. These are local level-9 gzip
+measurements; V2-A3 hosted calibration remains open.
+
+## C9 local acceptance: hierarchy and indicator views (2026-10-12)
+
+Treemap and icicle share a deferred rectangle renderer; sunburst, Sankey and indicator drawing
+load on first use too. Indicator's gauge/number layout stays with its view. Query hooks, calc,
+schemas and defaults remain initial. Package-private adapters hold readiness through real view
+creation and share the tested update/disposal/retry behavior. Single-file scripts use synchronous
+factories, preserving the IIFE at 698.542/699 kB.
+
+Hierarchy drawing recovers 7.598 kB (539.386 → 531.788); indicator recovers another 4.644 kB
+(→ 527.144). Their deferred chunks measure 9.817/10.2 and 4.816/5 kB respectively. The total
+initial diet is 20.691 kB from 547.835, leaving 17.856 kB (3.28%) under the unchanged 545 kB
+budget. The new `full-headroom` row gates the same initial file at 528.65 kB, exactly 97% of
+545 kB, so future changes retain at least 3% room. The hard ceiling stays 560 kB. All deferred
+view families together add 5.952 kB to combined gzip size through adapters and separate
+compression; charts using them pay that cost on demand.
+
+The size command now checks published workspace manifests: each package needs a whole-package
+measurement, and any package added after C9 needs a budget and ledger entry. The existing 16
+published packages' report-only rows remain grandfathered. This enforces the rule as the planned
+packages are created; it does not create those packages. Actual-artifact guards inspect the
+stats, hierarchy and finance static closures and their lazy chunks.
+
+Local unit/coverage, package/type/API/size gates, held-download readiness, source/IIFE export
+parity, drill-down, dragging, animated flow and existing visual baselines pass. The cold
+extruded-treemap test holds drawing until extrusion has started, checking capture of primitives
+created later. The local C9 acceptance is complete. V2-A3 hosted calibration remains open; the
+3% gate must also pass there before the first v2 minor ships.
+
+## B2 layout-stage interaction preparation (2026-10-12)
+
+The optional layout-stage dispatch and polar projected-index adapter add 0.201 kB to initial
+full ESM (527.144 → 527.345). It remains below the 528.65 kB working-room gate and the
+unchanged 545 kB budget (3.24% headroom). Core + scatter is 162.069/162.25 and basic is
+255.794/256 kB; the IIFE is 698.77/699. No budget changes are needed. The adapter uses the
+existing Basic worker/client chunks, so worker artifacts and their gates remain unchanged.
+These are local level-9 gzip measurements; V2-A3 hosted calibration remains open.
+
+The geo layout-stage adapter uses the same Basic worker/client chunks, with no new worker
+artifact or dependency. Core + geo is 212.679/213 kB locally; full ESM remains 527.345 kB.
+All existing size gates pass without a budget increase.
+
+## B2 graph node-index preparation (2026-10-12)
+
+Graph node filtering, padding and point-tree packing share the existing standalone graph worker
+and its lazy client. The worker grows 29.81 → 34.611 kB locally and has a named 35 kB budget
+and ledger cause. It stays one self-contained file for hosted URLs and strict CSP. The lazy
+client/bundling chunk measures 7.585/9 kB; its public and copied clients share host ownership.
+The graph entry's shared spatial/calc helper chunk is charged separately at 5.812/6 kB,
+with its own ledger entry; it is not included in the 7.585 kB client/bundling figure.
+
+Initial core + graph is 240.998/241 kB, graph3d is 228.305/228.5, and full ESM remains
+527.345/545 kB with the 528.65 kB working-room gate. Initial budgets and the 560 kB ceiling
+are unchanged. Only the packed tree and padding return from the worker: queries use the
+retained frame coordinates and visible-point IDs, avoiding two more 64-bit coordinate arrays
+and their transfer (16 MB per million nodes). These are local measurements; hosted calibration
+remains V2-A3 work.
+
+## C2 startup optimization and graph worker boundary (2026-10-12)
+
+The numeric typed-matrix shortcut and grid-summary loop changes add about 0.05 kB to initial
+full ESM (527.345 → 527.396). It still passes the unchanged 528.65 kB working-room gate and
+545 kB budget; the IIFE is 698.81/699 kB. Core + scatter is 162.115/162.25 and basic is
+255.838/256 kB.
+
+Graph's worker-only frame loop and prepared-index adoption now load with its existing lazy
+client. This recovers initial working room: core + graph is 240.925/241 kB after the core
+optimization (241.042 kB before the lazy move). The graph client/bundling chunk is 7.748/9 kB;
+worker/helper gates still pass. No package export, native timing or budget changes are needed.
+These are local level-9 gzip measurements; hosted calibration remains open.
+
+## C2 exact grid-summary statistics (2026-10-12)
+
+Calc now records first-minimum indices alongside its existing maximum and finite count.
+Optional experimental grid insight metadata avoids repeating finite checks, counters and
+extrema comparisons for complete grids, while retaining exact row/column sums and native
+fallback for gaps or incomplete statistics. Profiled summary self time falls 83.3 → 35.0 ms;
+[the dated audit](../perf/c2-first-draw-2026-10-12.md) records the noisy total timings and the
+still-unmet heatmap target.
+
+Full initial ESM measures 527.462/545 kB and retains the unchanged 528.65 kB working-room gate.
+The self-contained 2D script grows 698.810 → 699.005 kB. Duplicate scan returns and dummy deferred
+statistics were removed; matrix fallback flattening also avoids the argument limit for oversized
+ordinary rows. The remaining exact-summary implementation cost has a 0.25 kB ledger adjustment
+from 699 to 699.25 kB, because the single-file script includes its accessibility summary code.
+All other size gates pass without a change. These are local level-9 gzip measurements; hosted
+calibration remains open.
+
+## C8 shared GPU buffer ownership (2026-10-12)
+
+The text adapter keeps Troika's attribute cleanup fix with the lazy text engine. Its four used
+exports reduce that measured bucket from 46.63 to 46.073 kB. SPLOM retains shared column uploads
+while making every column reachable during final cleanup; one registered geometry owns retained
+buffers until redraw or teardown. Both changes pass real-browser buffer-lifetime checks.
+
+Full initial ESM is 527.615/545 kB and retains the unchanged 528.65 kB working-room gate.
+Core + scatter is 162.136/162.25, basic 255.859/256 and core + graph 240.944/241 kB. The single-file
+script inlines the text and matrix lifetime code: 699.005 → 699.304 kB. Its ledger adjusts the
+699.25 kB limit to 699.5 kB after keeping text cleanup lazy and coalescing matrix cleanup.
+All other gates pass without a budget change. These are local level-9 gzip measurements;
+hosted calibration remains open.
+
+## C8 native renderer allocation ownership (2026-10-12)
+
+The renderer records its own shared-texture disposal callback before upload and releases only
+that allocation at teardown. It also destroys programs left in the retiring renderer's cache.
+A shared disposal helper removes repeated error handling across root, shared renderer and native
+ownership code. Ownership capture must precede the first synchronous render; it cannot wait for
+a lazy module without missing allocations.
+
+Full initial ESM grows 527.615 → 528.086 kB (0.471 kB) and retains its unchanged 545 kB budget,
+528.65 kB working-room gate and 560 kB ceiling. Measured partial entries are core + scatter
+162.584, basic 256.333, core + geo 213.158, core + graph 241.393 and graph3d 228.851 kB. Dated
+ledger entries adjust their limits by 0.5 kB for this synchronous backend fix. The single-file
+script grows 699.304 → 699.795 kB and has a 700 kB limit. Other gates remain unchanged. These
+are local level-9 gzip measurements; hosted calibration remains open.
+
+## C8 CPU glyph atlas (2026-10-12)
+
+The adapted lazy text engine generates independent SDF channels into CPU bytes, so chart
+renderers upload the atlas without a separate glyph WebGL context. Removing unused native
+upload exports also removes their shaders from the text chunk and the IIFE. All size gates pass
+without budget changes: lazy text falls 46.073 → 43.59 kB (49 kB limit), and the IIFE falls
+699.795 → 697.373 kB (700 kB limit). Initial full ESM measures 528.096 kB, below both its
+545 kB budget and C9's unchanged 528.65 kB working-room gate. The
+[dated glyph audit](../perf/c8-cpu-glyphs-2026-10-12.json) records byte counts and browser checks.
+CPU first-draw timing and other-browser results remain unverified.
+
+## C8 unified context accounting (2026-10-12)
+
+Synchronous allocation guards account for native chart renderers, distinct shared pools and
+participating maps in one seven-context ledger. The old dedicated-only counter is removed,
+and failed initialization releases the reservation. The typed allocation error passes through
+chart mounting without the WebGL-unavailable fallback. Guards must run before allocation and
+cannot load lazily. Consolidation trims 4–56 bytes across the four affected partial entries.
+
+Measured level-9 gzip: core + scatter 162.872 kB, basic 256.610 kB, graph 241.708 kB and
+graph3d 229.111 kB. Dated ledger entries raise these four partial caps by 0.25 kB each
+(to 163, 256.75, 241.75 and 229.25 kB). Full initial ESM is 528.448 kB; its 545 kB budget,
+528.65 kB working-room gate and 560 kB ceiling are unchanged. The IIFE remains below its
+unchanged 700 kB budget. The [budget audit](../perf/c8-context-budget-2026-10-12.json) records
+byte counts and six mixed-map/dashboard browser checks.
+
+## C8 request-scoped calc scratch (2026-10-12)
+
+The optional runtime worker entry adds a bounded typed-array pool and a pooled handler.
+Histogram/contour and iso/streamtube temporary arrays use it in workers and sliced fallbacks.
+The pool implementation is isolated in `createPooledCalcHandler`; the base transport remains
+smaller for scatter and graph tasks. This split removes four of the first attempt's lazy/worker
+cap overruns. Standalone CSP workers must include their own pool implementation; those files
+cannot defer it to a second chunk fetch. Initial bundles remain within their unchanged gates.
+
+Measured min+gzip: runtime worker entry 3.997 kB, pooled/shared handler chunk 4.071 kB, 3D
+worker 14.517 kB, 3D script client 17.767 kB, stats worker 22.332 kB and stats script client
+26.064 kB. Six dated ledger entries adjust only optional/lazy caps to 4.25, 4.25, 14.75, 18,
+22.5 and 26.25 kB respectively. The [allocation audit](../perf/c8-calc-pools-2026-10-12.json)
+records exact byte counts and prior rounded measurements. Pool caches have byte and array-count
+limits; returned calcdata stays independently allocated. Synchronous native calc adoption and
+mixed-dashboard baseline heap are still open.
+
+## C8 native scratch and binning boundary (2026-10-12)
+
+The calc context carries minimal hooks for a chart-owned native scratch pool; the pool and
+result-ownership scanner load on first use. Initial full ESM first exceeded C9 working room,
+so histogram binning moved behind an on-demand module and shared empty/aggregation metadata
+was split out to preserve that boundary. Direct pure math helpers remain synchronous; module
+calc can suspend and `chart.ready` awaits it. Native binning now has its own 1.551/2 kB lazy gate.
+
+Full initial ESM is 528.113 kB, retaining the unchanged 545 kB budget, 528.65 kB working-room
+gate and 560 kB ceiling. The IIFE is 699.049/700 kB. Context-construction and teardown hooks
+add small initial costs to entries without histograms: scatter 163.036, basic 256.752,
+geo 213.591, graph 241.847 and graph3d 229.276 kB. Five dated ledger entries raise those
+partial caps by 0.25 kB each to 163.25, 257, 213.75, 242 and 229.5 kB. No full or existing
+lazy cap changes. The [native pool audit](../perf/c8-native-calc-pools-2026-10-12.json) records
+allocations and bytes; it does not establish faster first draw or baseline heap.
+
+## C6 scatter3d clipping and drawing boundary (2026-10-12)
+
+Scatter3d drawing, line-mesh assembly and fragment clipping load together on first use.
+The view waits for its line/marker primitives before creation. Finance, hierarchy, stats
+and 3D drawing share the readiness adapter through the optional runtime `/view` entry.
+Separating mode and far-wall helpers keeps their callers from retaining defaults and spike
+drawing in shared chunks. The architecture guard checks the shipped static import closure
+and requires a separate scatter3d drawing chunk.
+
+Measured min+gzip: full initial ESM 521.32 kB, scatter3d view 9.58 kB, graph3d partial
+230.12 kB, main IIFE 699.47 kB and 3D add-on 115.53 kB. The new view gate is 10.25 kB.
+The dated ledger raises graph3d's cap from 229.5 to 230.25 kB and the add-on's cap from
+115 to 116 kB for the remaining clipping cost after trimming redundant loading and shared
+dependencies. Full ESM's 528.65 kB working-room gate, 560 kB ceiling and main IIFE's
+700 kB cap remain unchanged. These are size measurements, not frame-rate evidence.
+
+## C6 native object picking (2026-10-12)
+
+The generic GPU picker now accepts native points and all three line topologies. Proxies clone
+the native object without children, share geometry, and own their pick material. Point sizing
+uses the renderer's full height for attenuation and DPR for its pixel footprint; native line
+width is scaled for the offscreen target. Generic occluders clear prior IDs when they win depth.
+The private adapter is included in both the public picker and its optional lazy build.
+
+Clone-based proxies remove duplicate Three constructors from the initial closure. The native
+adapter shares mesh material/depth setup, and the common shader uses a `PICK_POINTS` define.
+These trims reduce graph3d from 230.60 to 230.52 kB and the main IIFE from 700.34 to
+699.89 kB. Geo is 213.63/213.75 kB; full initial ESM is 521.70/528.65 kB working room.
+Only graph3d's cap changes, from 230.25 to 230.75 kB in the dated ledger. Main IIFE's 700 kB
+cap, full ESM's working room/ceiling and the 3D add-on's cap stay unchanged.
+
+## C6 adaptive scene resolution (2026-10-12)
+
+Scene camera listeners acquire temporary root-owned resolution caps and release them after
+150 ms idle. Camera snapshots update in place, unchanged layout syncs skip adaptation, and
+lease reduction avoids temporary arrays. The scene controller remains in the 3D add-on;
+generic lease support lives beside root pixel-ratio ownership and restoration.
+
+Full initial ESM is 522.12/528.65 kB working room, main IIFE 699.99/700 kB and the 3D add-on
+115.90/116 kB. Graph3d measures 230.97 kB; its dated cap changes from 230.75 to 231.25 kB
+for the remaining 217-byte overage. Full ESM and main/add-on caps stay unchanged. Adaptive
+resolution reduces raster pixel count during motion; these size gates do not establish FPS.
+
+## C6 shader instance culling (2026-10-12)
+
+Cone and bar3d unit-template geometry now carries RTC-local bounds for all visible instances.
+Bar bounds include full sizes; cone bounds conservatively include anchor displacement and
+radial width under nonuniform/reversed axis scales. Missing instances stay out of the bounds.
+Bounds are independent of translucent instance order, and unchanged cone scales skip rescans.
+The helper is private to the 3D package and classic add-on.
+
+The add-on measures 116.29 kB. Its dated cap changes from 116 to 116.5 kB for the 289-byte
+overage; full initial ESM, graph3d and main IIFE caps are unchanged. Browser draw counts show
+whole-trace off-camera instances skip drawing and resume inside. This provides no per-instance
+culling within a partially visible trace, triangle LOD or integrated-GPU FPS evidence.
+
+## C5 first-use price streaming math (2026-10-12)
+
+Candlestick and OHLC keep ordinary calc synchronous and load incremental append math on
+first streaming use. Once loaded, append calc runs synchronously. The full ESM math chunk
+measures approximately 1.00 kB minified plus gzip, gated at 1.1 kB; its standalone script
+companion measures 3.64 kB, gated at 3.9 kB. Core conversion and slot helpers are included
+in the companion; the existing `Holochart.linearExtremes` supplies runtime extremes support.
+
+Classic-script deployments serve `holochart-finance-stream.js` beside
+`holochart.iife.min.js` and allow that module under their script policy. This file is fetched
+only when a price trace appends. Finance, stats and basic companion URLs share the font
+loader's script URL captured at evaluation time, with the page URL as the inline-script
+fallback. ESM app bundlers retain their native dynamic import and chunk handling.
+
+Full initial ESM measures 522.78/528.65 kB at the working-room gate. The main script is
+699,995/700,000 bytes; its cap is unchanged and has almost no room left. The 3D add-on stays
+116.29/116.5 kB. Moving math out of initial loading does not establish the full-chart 2 ms
+append target: spacing, extremes, cross-trace layout and rendering still have full work.
+
+## C5 raw price ranges (2026-10-12)
+
+Appended calcs now retain unpadded x/low/high ranges. The first append scans the previous
+calc; subsequent appends scan their tail only. Autorange applies the latest slot padding,
+including changes from cross-trace grouping. The optional math receives the main module's
+range cache explicitly, so classic-script loading shares state without exposing another global.
+Ordinary calc extrema stay uncached. Shared slot construction and the existing finite-value
+filter in `linearExtremes` avoid duplicate code without changing missing-price behavior.
+
+All size gates pass: full initial ESM is 522.811/528.65 kB at the working-room gate, optional
+price math is 1.036/1.1 kB, its script companion is 3.739/3.9 kB, and main IIFE is
+699,998/700,000 bytes. The 3D add-on stays 116.289/116.5 kB. Existing caps are unchanged.
+The main script still has almost no growth room. Range accumulation does not establish the
+2 ms full-chart append target; native-GPU probes still identify view/buffer rebuilding as the
+dominant cost.
+
+## Decision trees and trace DOM layers (ADR-030, 2026-10-19)
+
+The `decisiontree` trace lives in the graph package but has its own entry,
+`@mk7s/holochart/decisiontree`, and its own export list, `tracesDecisionTree`, so that neither the
+full bundle nor `@mk7s/holochart/graph` carries it (`tests/bundle/esm-no-decisiontree.spec.ts`
+reads the bundled code for each trace's `type`). Its row, `partial: core + decisiontree`, is the
+runtime with `tracesDecisionTree` registered: 117.68 kB, budget 120 kB. It has no traces-basic,
+hence 46 kB less than core + scatter.
+
+The runtime gained the DOM layer for traces (`TracePlotContext.domLayer`) and the lookup of views
+that paint into image exports: 0.33–0.35 kB in every runtime entry. Not lazy: the layer is handed
+out synchronously and a view asks for it in `create`. The export's composite step is in the lazy
+export chunk. Two budgets moved with it (ledger lines): core + scatter 163.25 → 163.75 kB
+(163.60 kB measured) and core + graph3d 231.25 → 231.75 kB (231.40 kB measured).
+
+Three rows were over budget before this change, and are left alone here: `partial: basic` (257.23 of 257 kB), `partial: core + geo` (213.86 of 213.75 kB) and
+`partial: core + graph` (242.41 of 242 kB), measured with the runtime addition stubbed out.
+
+## Track D budgets (2026-12-06)
+
+Track D (V3-D1 morphs between 2D and 3D, V3-D2 three.js objects in data space, V3-D3 presentation
+effects) raised five budgets. Each has a ledger line in `tests/bundle/size/policy.ts`. Sizes are
+measured locally (level-9 gzip).
+
+| Row                         | Before Track D | Now       | Budget             |
+| --------------------------- | -------------- | --------- | ------------------ |
+| animation (lazy chunk)      | 6.35 kB        | 7.37 kB   | 6.4 → 8 kB         |
+| full, ESM                   | 528.56 kB      | 530.53 kB | 545 → 548 kB       |
+| full ESM working room (C9)  | 528.56 kB      | 530.53 kB | 528.65 → 531.56 kB |
+| IIFE, 2D (includes three)   | 709.11 kB      | 712.20 kB | 700 → 712.5 kB     |
+| 3D add-on IIFE              | 116.73 kB      | 120.43 kB | 116.5 → 121 kB     |
+
+- **C9:** the working-room gate is still exactly 97% of the full budget. The 560 kB ceiling is
+  unchanged.
+- **3D add-on:** the presentation effects (render chunk and effects view) go here, not into the 2D
+  script (`scripts/build/iife-split.ts`). That saves 2.96 kB in the 2D script.
+- **2D script:** it was already 9.11 kB over before Track D, from Track S (GPU aggregation and level
+  of detail, streaming, shared renderer contexts). That growth is not broken down per item; the
+  `iife` ledger line covers it.

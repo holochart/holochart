@@ -147,6 +147,8 @@ export function classifyExample(input: ClassificationInput): ExampleClassificati
     if (words.has('grouped')) types.add('grouped-bar');
     if (words.has('stacked') || words.has('stack')) types.add('stacked-bar');
   }
+  // Transitions between 2D, 2.5D and 3D (V3-D1): their own gallery section.
+  if (words.has('from-flat-to-deep')) types.add('flat-to-deep');
   if (types.has('scatterpolar') && lines) {
     types.delete('scatterpolar');
     types.add('polar-line');

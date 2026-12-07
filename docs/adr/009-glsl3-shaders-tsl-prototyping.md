@@ -51,6 +51,54 @@ still evolving (risk R8), and performance-critical, well-understood GLSL techniq
   version for performance and code size. Their findings move this ADR to Accepted or Rejected.
 - Revisit at each three.js minor release; tie to §16 Q5 (WebGPU timing).
 
+## WebGPU/TSL port inventory (2026-10-12, V2-B3)
+
+The public renderer boundary now uses structural `RendererDriver` and `GpuPickRenderer`
+operations, a small `RendererHandle` for canvas/size/frame controls, and structural viewport,
+capability and canvas-owner queries. The factory returns a driver rather than a concrete class.
+Native access through `Chart.three` and `RenderRoot.three` carries the `three-webgl` discriminator;
+PMREM/shadow lighting explicitly accepts that backend. A custom driver without a native renderer
+can draw a render root but rejects its native escape hatch. API-report tests reject concrete
+renderer types outside a backend-tagged interface. Scene objects and render targets still use
+three.js; this boundary and inventory do not implement a WebGPU backend.
+
+The dated source inventory contains **21 non-test TypeScript files mentioning ShaderMaterial**:
+20 under `packages/render/src`, plus volume raymarch in `packages/traces-3d/src`. That textual
+count includes declarations, shader comments and shared helpers, so it is not a primitive count.
+There are **15 material-bearing implementations**, plus `primitives/common.ts`' shared factory,
+and **20 material-construction sites** in total, including the shared factory constructor
+(19 family construction paths are outside it). Render also has 11
+`*.glsl.ts` modules; raymarch, image/raster and text decorations contain inline GLSL.
+
+| Implementation                             | TSL/node-material work                                                                                      |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `render/src/markers/markers.ts`            | Instanced SDF markers, color/symbol atlas, per-instance styles, screen-space expansion and picking variant. |
+| `render/src/markers/matrix.ts`             | Matrix-based marker placement using the shared marker shader.                                               |
+| `render/src/primitives/line.ts`            | Screen-space joins/caps, dash phase, antialiasing and clipping.                                             |
+| `render/src/primitives/line3d.ts`          | Camera projection, near-plane clipping, depth ramp and picking variant.                                     |
+| `render/src/primitives/fill.ts`            | Triangulated regions, transformed coordinates, colors and pattern injection.                                |
+| `render/src/primitives/rect.ts`            | Instanced rounded rectangles, per-corner radii, borders and patterns.                                       |
+| `render/src/primitives/arc.ts`             | Instanced arc/wedge SDFs, stroke, angular clipping and patterns.                                            |
+| `render/src/primitives/heatmap.ts`         | Value/presence textures, nonuniform grid lookup, interpolation and colorscale sampling.                     |
+| `render/src/primitives/image.ts`           | Image/channel mapping, texture coordinates and transformed placement.                                       |
+| `render/src/primitives/raster.ts`          | Precolored raster texture placement and sampling.                                                           |
+| `render/src/primitives/mesh.ts`            | Vertex intensity/lighting, normals, clipping/transparency and picking variant.                              |
+| `render/src/primitives/spheres.ts`         | Sphere impostor silhouettes, per-fragment depth/lighting and picking variant.                               |
+| `render/src/primitives/text-decoration.ts` | Decoration quads placed from the batched-text matrix texture.                                               |
+| `render/src/picking/mesh-pick-material.ts` | Object/instance id encoding for pickable meshes.                                                            |
+| `traces-3d/src/volume/raymarch.ts`         | 3D texture sampling, ray/box intersection, integration, opacity and volume depth behavior.                  |
+
+Port `common.glsl.ts`' coordinate/screen helpers, `pick.glsl.ts`' integer-id encoding, and
+`pattern-code.ts`' injected pattern coverage with the families above. Replace GLSL string hooks
+with explicit node composition; preserve their CPU reference math and pixel/hover tests.
+Troika batched SDF text is a separate dependency boundary, not another in-house material family;
+its WebGPU compatibility must be verified. LightRig's PMREM/environment and shadow setup also
+needs a backend implementation even though it is not a custom ShaderMaterial constructor.
+
+CPU geometry preparation, packed point indices, calc workers and resource ownership need no TSL
+rewrite. A backend port still must prove derivative-based antialiasing, screen-space sizing,
+fragment depth, integer picking, texture formats and context/resource lifecycle on target hardware.
+
 ## Alternatives considered
 
 ### TSL-only from day one

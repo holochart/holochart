@@ -7,6 +7,7 @@ import {
 } from '@mk7s/holochart-runtime';
 import { describe, expect, it } from 'vitest';
 import { scatter, type ScatterCalc } from './index.ts';
+import { backgroundIndex, BACKGROUND_INDEX_MIN } from './spatial.ts';
 
 const registry = createChartRegistry().register(scatter);
 
@@ -36,6 +37,22 @@ function query(
 ): HoverQuery {
   return { xl, yl, px: xl * 10 + 5, py: yl * 10 + 7, mode, distance };
 }
+
+describe('scatter hover over a huge trace (V3-S1)', () => {
+  it('builds the index in the background instead of blocking the first hover', async () => {
+    const n = BACKGROUND_INDEX_MIN;
+    const x = Float64Array.from({ length: n }, (_, i) => i % 1000);
+    const y = Float64Array.from({ length: n }, (_, i) => Math.floor(i / 1000));
+    const { trace, calc, ctx } = setup({ x, y, mode: 'markers' });
+    const start = performance.now();
+    expect(scatter.hoverPoints!(calc, trace, query(500.2, 300.1), ctx)).toEqual([]);
+    // Returned without building 1M points synchronously.
+    expect(performance.now() - start).toBeLessThan(500);
+    await backgroundIndex(calc);
+    const [hit] = scatter.hoverPoints!(calc, trace, query(500.2, 300.1), ctx);
+    expect(hit?.pointIndex).toBe(300 * 1000 + 500);
+  });
+});
 
 describe('scatter hoverPoints', () => {
   const data = {

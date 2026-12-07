@@ -357,7 +357,7 @@ export type BaseFunnelTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
      */
     constraintext?: 'inside' | 'outside' | 'both' | 'none';
     /**
-     * Clip labels to the plot area. `false` is not drawn yet: labels are always clipped to the subplot.
+     * Labels are always clipped to the subplot. Compatibility only: `false` is accepted and ignored.
      *
      * @defaultValue `true`
      */
@@ -1780,7 +1780,7 @@ export type BaseWaterfallTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
      */
     constraintext?: 'inside' | 'outside' | 'both' | 'none';
     /**
-     * Clip labels to the plot area. `false` is not drawn yet: labels are always clipped to the subplot.
+     * Labels are always clipped to the subplot. Compatibility only: `false` is accepted and ignored.
      *
      * @defaultValue `true`
      */

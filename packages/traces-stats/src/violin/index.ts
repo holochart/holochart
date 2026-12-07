@@ -4,7 +4,7 @@
  * `register(violin)` (ADR-019). Calc, layout, points and hover build on `box`.
  */
 import type { FullLayout, LayoutDefaultsContext } from '@mk7s/holochart-core';
-import type { TraceModule } from '@mk7s/holochart-runtime';
+import type { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { supplyGroupingDefaults } from '../box/defaults.ts';
 import { describeBox } from '../box/describe.ts';
 import { boxCategoryValues } from '../box/calc.ts';
@@ -16,7 +16,7 @@ import { supplyViolinDefaults } from './defaults.ts';
 import { violinHoverPoints } from './hover.ts';
 import { violinRenderer } from './plot.ts';
 
-export const violin: TraceModule<ViolinCalc, typeof violinAttributes.children> = {
+export const violin: SyncTraceModule<ViolinCalc, typeof violinAttributes.children> = {
   type: 'violin',
   categories: ['cartesian', 'showLegend', 'box-violin', 'violinLayout'],
   schema: violinAttributes,

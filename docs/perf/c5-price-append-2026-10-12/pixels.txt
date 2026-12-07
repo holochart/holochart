@@ -1,0 +1,21 @@
+[WebServer] (node:59478) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:59482) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 1 worker
+
+(node:59499) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [chromium-swiftshader] › tests/interaction/price-stream.spec.ts:11:3 › candlestick: repeated streaming appends match full calc and rendering (3.4s)
+  ✓  2 [chromium-swiftshader] › tests/interaction/price-stream.spec.ts:11:3 › ohlc: repeated streaming appends match full calc and rendering (1.7s)
+(node:59615) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  3 [chromium-swiftshader] › tests/interaction/price-stream.spec.ts:11:3 › candlestick: repeated streaming appends match full calc and rendering (2.6s)
+  ✓  4 [chromium-swiftshader] › tests/interaction/price-stream.spec.ts:11:3 › ohlc: repeated streaming appends match full calc and rendering (1.7s)
+(node:59709) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  5 [chromium-swiftshader] › tests/interaction/price-stream.spec.ts:11:3 › candlestick: repeated streaming appends match full calc and rendering (2.7s)
+  ✓  6 [chromium-swiftshader] › tests/interaction/price-stream.spec.ts:11:3 › ohlc: repeated streaming appends match full calc and rendering (1.9s)
+
+  6 passed (16.3s)

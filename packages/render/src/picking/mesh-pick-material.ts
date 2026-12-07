@@ -70,7 +70,8 @@ export class MeshPickMaterial implements PickMaterialHandle {
       fragmentShader: MESH_PICK_FRAGMENT,
       uniforms: this.#uniforms,
       blending: NoBlending,
-      colorWrite: !occluder,
+      // An occluder drawn after a pickable must clear that pixel's prior id as well as depth.
+      colorWrite: true,
       defines: occluder ? { PICK_OCCLUDER: '' } : {},
     });
     this.#syncDefines(occluder ? 'object' : effectiveMeshElement(source, element));

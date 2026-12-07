@@ -6,6 +6,7 @@
  * sankey links. See `fill-triangulate.ts` for the input layout and `fill-arrangement.ts` for the
  * exact fill-rule algorithm and its limits.
  */
+import type { VectorEmitter } from '../vector.ts';
 import {
   BufferAttribute,
   BufferGeometry,
@@ -213,6 +214,11 @@ export class FillPrimitive implements Primitive<FillData> {
       if ('paint' in patch) this.writePaint();
     }
     this.context.invalidate();
+  }
+
+  /** @experimental */
+  emitVector(emitter: VectorEmitter): boolean {
+    return emitter.fill(this.data, this.transform);
   }
 
   setTransform(transform: DataTransform): void {

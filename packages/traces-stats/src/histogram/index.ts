@@ -3,7 +3,7 @@
  * by bar's machinery (histograms and bars share one `bar-like` stack group per subplot, as in
  * Plotly). Registered with `register(histogram)` (ADR-019); the `@mk7s/holochart` bundle does it.
  */
-import type { TraceModule } from '@mk7s/holochart-runtime';
+import type { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { bar, type BarCalc } from '@mk7s/holochart-traces-basic';
 import { histogramAttributes } from './attributes.ts';
 import { calcHistogram, type HistogramCalc } from './calc.ts';
@@ -16,13 +16,13 @@ import { histogramRenderer } from './plot.ts';
 /** Bar's parts, typed for histogram calcs (a histogram calc is a bar calc). */
 const barModule = bar as unknown as Required<
   Pick<
-    TraceModule<HistogramCalc>,
+    SyncTraceModule<HistogramCalc>,
     'crossTraceCalc' | 'extremes' | 'categoryValues' | 'legendIcon' | 'colorbar'
   >
 > &
-  Pick<TraceModule<BarCalc>, 'layoutSchema'>;
+  Pick<SyncTraceModule<BarCalc>, 'layoutSchema'>;
 
-export const histogram: TraceModule<HistogramCalc, typeof histogramAttributes.children> = {
+export const histogram: SyncTraceModule<HistogramCalc, typeof histogramAttributes.children> = {
   type: 'histogram',
   categories: ['cartesian', 'bar-like', 'histogram', 'showLegend', 'errorBarsOK'],
   schema: histogramAttributes,

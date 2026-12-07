@@ -161,7 +161,12 @@ export function scattergeoHoverPoints(
   // Outside the part of the subplot that draws, nothing of the map is under the pointer.
   if (!subplot.contains(cx, cy)) return [];
   const frame = subplotFrame(subplot, height);
-  const [xl, yl] = frame.toBase(cx, cy);
+  const coordinates = query.frame?.id === subplot.id ? query.coordinates : undefined;
+  const at = coordinates
+    ? subplot.basePoint(coordinates.lon!, coordinates.lat!)
+    : frame.toBase(cx, cy);
+  if (!at) return [];
+  const [xl, yl] = at;
   const found = scatter.hoverPoints!(
     positions.scatter,
     { ...trace, hoveron: 'points' },

@@ -3,7 +3,7 @@
  * runtime's render and interaction parts in one object, registered with `register(scatter)`
  * (ADR-019).
  */
-import type { TraceModule } from '@mk7s/holochart-runtime';
+import type { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { coloraxisLayoutSchema, supplyColoraxisDefaults } from '../shared/colorscale.ts';
 import { scatterAttributes } from './attributes.ts';
 import { calcScatter, scatterCategoryValues, type ScatterCalc } from './calc.ts';
@@ -16,10 +16,11 @@ import { scatterColorbar } from './colorbar.ts';
 import { scatterCrossTraceCalc } from './cross-trace.ts';
 import { supplyScatterDefaults } from './defaults.ts';
 import { scatterHoverPoints, scatterLegendIcon, scatterSelectPoints } from './interaction.ts';
+import { prepareScatterInteraction } from './preparation.ts';
 import { scatterRenderer } from './plot.ts';
 import { describeScatter } from './describe.ts';
 
-export const scatter: TraceModule<ScatterCalc, typeof scatterAttributes.children> = {
+export const scatter: SyncTraceModule<ScatterCalc, typeof scatterAttributes.children> = {
   type: 'scatter',
   categories: ['cartesian', 'symbols', 'showLegend', 'errorBarsOK'],
   schema: scatterAttributes,
@@ -49,6 +50,7 @@ export const scatter: TraceModule<ScatterCalc, typeof scatterAttributes.children
   supplyDefaults: supplyScatterDefaults,
   supplyLayoutDefaults: supplyColoraxisDefaults,
   calc: calcScatter,
+  prepareInteraction: prepareScatterInteraction,
   extremes: scatterExtremesCached,
   calcAppend: calcScatterAppend,
   extremesAppend: scatterExtremesAppendCached,

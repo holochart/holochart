@@ -34,7 +34,7 @@ export function findScriptURL(doc: Document | undefined): string | undefined {
 }
 
 /** Captured at evaluation time, while `document.currentScript` is still this script. */
-const SCRIPT_URL = findScriptURL(typeof document === 'undefined' ? undefined : document);
+export const SCRIPT_URL = findScriptURL(typeof document === 'undefined' ? undefined : document);
 
 /** URL of a font file shipped next to the script at `scriptURL` (else next to the page). */
 export function scriptFontURL(file: string, scriptURL: string | undefined = SCRIPT_URL): string {

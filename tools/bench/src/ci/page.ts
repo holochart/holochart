@@ -1,0 +1,124 @@
+import {
+  createChart,
+  createChartRegistry,
+  type Chart,
+} from '../../../../packages/runtime/src/index.ts';
+import { scatter } from '../../../../packages/traces-basic/src/index.ts';
+import { histogram2d } from '../../../../packages/traces-stats/src/index.ts';
+import { axesComponent } from '../../../../packages/components/src/index.ts';
+import type { CaseId } from './policy.ts';
+
+declare global {
+  interface Window {
+    __ciBench: {
+      run(
+        samples: number,
+      ): Promise<{ renderer: string; cases: { id: CaseId; samples: number[] }[] }>;
+    };
+  }
+}
+const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+
+window.__ciBench = {
+  async run(samples) {
+    const host = document.getElementById('chart')!;
+    const registry = createChartRegistry().register(scatter, histogram2d, axesComponent);
+    const results: { id: CaseId; samples: number[] }[] = [];
+    let renderer = '';
+    let chart: Chart | undefined;
+    async function measure(id: CaseId, work: (i: number) => unknown | PromiseLike<unknown>) {
+      const values: number[] = [];
+      for (let i = 0; i < samples + 2; i++) {
+        await frame();
+        const before = performance.now();
+        await work(i);
+        const elapsed = performance.now() - before;
+        if (i >= 2) values.push(Math.max(elapsed, 0.001));
+      }
+      results.push({ id, samples: values });
+    }
+    try {
+      for (const count of [100_000, 1_000_000]) {
+        const x = Float64Array.from({ length: count }, (_, i) => i % 1000);
+        const y = Float64Array.from(
+          { length: count },
+          (_, i) => ((i * 16807) % 2147483647) / 2147483647,
+        );
+        chart = createChart(
+          host,
+          {
+            data: [{ type: 'scatter', mode: 'markers', x, y, marker: { size: 2 } }],
+            layout: {
+              width: 640,
+              height: 400,
+              showlegend: false,
+              xaxis: { range: [0, 1000], showticklabels: false },
+              yaxis: { range: [0, 1], showticklabels: false },
+            },
+            config: {
+              staticPlot: true,
+              responsive: false,
+              worker: false,
+              a11y: { summaries: false, dataTable: false },
+            },
+          },
+          { registry },
+        );
+        await chart.ready;
+        const gl = chart.three.renderer.getContext();
+        const debug = gl.getExtension('WEBGL_debug_renderer_info');
+        renderer = String(
+          debug ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER),
+        );
+        const context = {
+          fullLayout: chart.fullLayout!,
+          index: 0,
+          xaxis: chart.axes.get('x'),
+          yaxis: chart.axes.get('y'),
+        };
+        await measure(count === 100_000 ? 'scatter.calc.100k' : 'scatter.calc.1m', () =>
+          scatter.calc!(chart!.fullData[0]!, context),
+        );
+        if (count === 100_000) {
+          // Use the real defaults/axes of a histogram chart, not scatter defaults for its bin options.
+          await chart.react({
+            data: [{ type: 'histogram2d', x, y }],
+            layout: {
+              width: 640,
+              height: 400,
+              showlegend: false,
+              xaxis: { showticklabels: false },
+              yaxis: { showticklabels: false },
+            },
+            config: {
+              staticPlot: true,
+              worker: false,
+              a11y: { summaries: false, dataTable: false },
+            },
+          });
+          const histContext = {
+            fullLayout: chart.fullLayout!,
+            index: 0,
+            xaxis: chart.axes.get('x'),
+            yaxis: chart.axes.get('y'),
+          };
+          await measure('histogram2d.calc.100k', () =>
+            histogram2d.calc!(chart!.fullData[0]!, histContext),
+          );
+        } else {
+          await measure('scatter.pan.1m', (i) =>
+            chart!.previewRanges({ x: [i * 10, i * 10 + 500] }),
+          );
+          await measure('cartesian.layout.1m', (i) =>
+            chart!.relayout({ 'xaxis.range': [i * 10, i * 10 + 500] }),
+          );
+        }
+        chart.destroy();
+        chart = undefined;
+      }
+      return { renderer, cases: results };
+    } finally {
+      chart?.destroy();
+    }
+  },
+};

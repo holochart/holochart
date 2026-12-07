@@ -141,7 +141,9 @@ export interface ItemsOptions extends NodeMeta {
   readonly itemName: string;
 }
 
-type EnumValue<O> = O extends { values: readonly (infer V)[] } ? V : never;
+type EnumValue<O> =
+  | (O extends { values: readonly (infer V)[] } ? V : never)
+  | (O extends { accepts: (value: unknown) => boolean } ? string & {} : never);
 type FlagValue<O> = O extends { flags: readonly (infer F extends string)[] }
   ? F | `${F}+${string}`
   : string;

@@ -1,0 +1,555 @@
+{
+  "date": "2026-10-12",
+  "scope": "C8 L1/L1b renderer-specific shared-texture callbacks and leftover-program cleanup; context budgeting, glyph-generator context and buffer pools remain open.",
+  "source": "2f42238 with uncommitted Track B/C work",
+  "renderer": "Chromium configured with ANGLE/SwiftShader",
+  "backendDependency": {
+    "minimumPeer": "three 0.180.0",
+    "currentPeer": "three 0.186.0",
+    "privateInitializationSlot": "__webglInit",
+    "sources": [
+      "https://raw.githubusercontent.com/mrdoob/three.js/r180/src/renderers/webgl/WebGLTextures.js",
+      "https://raw.githubusercontent.com/mrdoob/three.js/r180/src/renderers/WebGLRenderer.js"
+    ],
+    "minimumPeerProbe": {
+      "revision": "180",
+      "sharedTexturePreserved": true,
+      "sameFrameAfterPurge": true,
+      "sameFrameAfterRestore": true,
+      "nonBlank": true,
+      "aTextures": 0,
+      "aPrograms": 0,
+      "bTextures": 0,
+      "bPrograms": 0,
+      "userDisposals": 1
+    },
+    "minimumPeerLimit": "Standalone native adapter/texture/frame probe, not a complete SDK consumer run. Geometry teardown after restore logs the existing old-context INVALID_OPERATION warnings; texture/program counts and pixels pass."
+  },
+  "verification": {
+    "fullSuite": {
+      "tests": 9112,
+      "files": 654,
+      "coverageGates": "passed"
+    },
+    "ownershipCoverage": {
+      "lines": 100,
+      "functions": 100,
+      "branches": 91.3,
+      "statements": 97.01
+    },
+    "apiReportsUnchanged": 21,
+    "packageBuilds": 16,
+    "tenRoundCasesPassed": ["cartesian/dedicated", "cartesian/shared", "scene/dedicated"],
+    "contextChecks": [
+      "same frames after restoration",
+      "destruction after restoration",
+      "other renderer frames unchanged after purging dedicated and shared charts"
+    ]
+  },
+  "initialFamilySweep": {
+    "cases": 49,
+    "passed": 45,
+    "loadAverageDuringSweep": "1-minute load 107\u2013176 on ten cores",
+    "results": [
+      {
+        "title": "cartesian (dedicated): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 95289,
+        "errors": []
+      },
+      {
+        "title": "cartesian (shared): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 69359,
+        "errors": []
+      },
+      {
+        "title": "controls (dedicated): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 32205,
+        "errors": []
+      },
+      {
+        "title": "controls (shared): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 18662,
+        "errors": []
+      },
+      {
+        "title": "heatmap (dedicated): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 37008,
+        "errors": []
+      },
+      {
+        "title": "heatmap (shared): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 25115,
+        "errors": []
+      },
+      {
+        "title": "image (dedicated): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 22839,
+        "errors": []
+      },
+      {
+        "title": "image (shared): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 16392,
+        "errors": []
+      },
+      {
+        "title": "polar (dedicated): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 24231,
+        "errors": []
+      },
+      {
+        "title": "polar (shared): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 16592,
+        "errors": []
+      },
+      {
+        "title": "pie (dedicated): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 20124,
+        "errors": []
+      },
+      {
+        "title": "pie (shared): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 12046,
+        "errors": []
+      },
+      {
+        "title": "table (dedicated): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 15655,
+        "errors": []
+      },
+      {
+        "title": "table (shared): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 13032,
+        "errors": []
+      },
+      {
+        "title": "stats (dedicated): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 20188,
+        "errors": []
+      },
+      {
+        "title": "stats (shared): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 13261,
+        "errors": []
+      },
+      {
+        "title": "density (dedicated): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 33596,
+        "errors": []
+      },
+      {
+        "title": "density (shared): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 19349,
+        "errors": []
+      },
+      {
+        "title": "splom (dedicated): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 28665,
+        "errors": []
+      },
+      {
+        "title": "splom (shared): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 19081,
+        "errors": []
+      },
+      {
+        "title": "parcoords (dedicated): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 25572,
+        "errors": []
+      },
+      {
+        "title": "parcoords (shared): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 17707,
+        "errors": []
+      },
+      {
+        "title": "parcats (dedicated): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 17408,
+        "errors": []
+      },
+      {
+        "title": "parcats (shared): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 10324,
+        "errors": []
+      },
+      {
+        "title": "finance (dedicated): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 21118,
+        "errors": []
+      },
+      {
+        "title": "finance (shared): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 14384,
+        "errors": []
+      },
+      {
+        "title": "waterfall (dedicated): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 25340,
+        "errors": []
+      },
+      {
+        "title": "waterfall (shared): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 16891,
+        "errors": []
+      },
+      {
+        "title": "indicator (dedicated): 2 create/update/destroy rounds leak nothing",
+        "status": "failed",
+        "durationMs": 33723,
+        "errors": [
+          "Error: no page errors\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 7\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"pageerror: Failed to fetch\",\u001b[39m\n\u001b[31m+   \"pageerror: Failed to fetch\",\u001b[39m\n\u001b[31m+   \"pageerror: Failed to fetch\",\u001b[39m\n\u001b[31m+   \"pageerror: Failed to fetch\",\u001b[39m\n\u001b[31m+   \"pageerror: Failed to fetch\",\u001b[39m\n\u001b[31m+ ]\u001b[39m\n\n  580 |         contentType: 'application/json',\n  581 |       });\n> 582 |       expect(warnings, 'no page errors').toEqual([]);\n      |                                          ^\n  583 |       // Everything is counted, not estimated: contexts, the shared renderer's GPU counters (`memory`, `gl`), DOM,\n  584 |       // listeners, observers, what destroyed dedicated renderers still held (`destroyed`), and\n  585 |       // on Chromium the instances alive after a GC (`live`).\n    at /Users/sanjee/projects/holochart/tests/interaction/leak.spec.ts:582:42"
+        ]
+      },
+      {
+        "title": "indicator (shared): 2 create/update/destroy rounds leak nothing",
+        "status": "failed",
+        "durationMs": 22874,
+        "errors": [
+          "Error: no page errors\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 7\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"pageerror: Failed to fetch\",\u001b[39m\n\u001b[31m+   \"pageerror: Failed to fetch\",\u001b[39m\n\u001b[31m+   \"pageerror: Failed to fetch\",\u001b[39m\n\u001b[31m+   \"pageerror: Failed to fetch\",\u001b[39m\n\u001b[31m+   \"pageerror: Failed to fetch\",\u001b[39m\n\u001b[31m+ ]\u001b[39m\n\n  580 |         contentType: 'application/json',\n  581 |       });\n> 582 |       expect(warnings, 'no page errors').toEqual([]);\n      |                                          ^\n  583 |       // Everything is counted, not estimated: contexts, the shared renderer's GPU counters (`memory`, `gl`), DOM,\n  584 |       // listeners, observers, what destroyed dedicated renderers still held (`destroyed`), and\n  585 |       // on Chromium the instances alive after a GC (`live`).\n    at /Users/sanjee/projects/holochart/tests/interaction/leak.spec.ts:582:42"
+        ]
+      },
+      {
+        "title": "hierarchy (dedicated): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 16269,
+        "errors": []
+      },
+      {
+        "title": "hierarchy (shared): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 14618,
+        "errors": []
+      },
+      {
+        "title": "sankey (dedicated): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 14887,
+        "errors": []
+      },
+      {
+        "title": "sankey (shared): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 11525,
+        "errors": []
+      },
+      {
+        "title": "scene (dedicated): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 47381,
+        "errors": []
+      },
+      {
+        "title": "scene (shared): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 42578,
+        "errors": []
+      },
+      {
+        "title": "fields (dedicated): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 29132,
+        "errors": []
+      },
+      {
+        "title": "fields (shared): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 21370,
+        "errors": []
+      },
+      {
+        "title": "volumes (dedicated): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 21688,
+        "errors": []
+      },
+      {
+        "title": "volumes (shared): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 18695,
+        "errors": []
+      },
+      {
+        "title": "bar3d (dedicated): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 26839,
+        "errors": []
+      },
+      {
+        "title": "bar3d (shared): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 16433,
+        "errors": []
+      },
+      {
+        "title": "view3d (dedicated): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 28135,
+        "errors": []
+      },
+      {
+        "title": "view3d (shared): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 15844,
+        "errors": []
+      },
+      {
+        "title": "geo (dedicated): 2 create/update/destroy rounds leak nothing",
+        "status": "timedOut",
+        "durationMs": 183452,
+        "errors": [
+          "\u001b[31mTest timeout of 150000ms exceeded.\u001b[39m",
+          "Error: page.evaluate: Test timeout of 150000ms exceeded.\n\n  428 |   const held = { contextsKept: 0, geometries: 0, textures: 0, programs: 0 };\n  429 |   for (let start = from; start < to; start += CHUNK) {\n> 430 |     const part = await page.evaluate(\n      |                             ^\n  431 |       async ([name, shared, a, b]) => {\n  432 |         const out = { contextsKept: 0, geometries: 0, textures: 0, programs: 0 };\n  433 |         for (let round = a; round < b; round++) {\n    at cycles (/Users/sanjee/projects/holochart/tests/interaction/leak.spec.ts:430:29)\n    at /Users/sanjee/projects/holochart/tests/interaction/leak.spec.ts:535:13"
+        ]
+      },
+      {
+        "title": "geo (shared): 2 create/update/destroy rounds leak nothing",
+        "status": "timedOut",
+        "durationMs": 150368,
+        "errors": [
+          "\u001b[31mTest timeout of 150000ms exceeded.\u001b[39m",
+          "Error: page.evaluate: Test timeout of 150000ms exceeded.\n\n  428 |   const held = { contextsKept: 0, geometries: 0, textures: 0, programs: 0 };\n  429 |   for (let start = from; start < to; start += CHUNK) {\n> 430 |     const part = await page.evaluate(\n      |                             ^\n  431 |       async ([name, shared, a, b]) => {\n  432 |         const out = { contextsKept: 0, geometries: 0, textures: 0, programs: 0 };\n  433 |         for (let round = a; round < b; round++) {\n    at cycles (/Users/sanjee/projects/holochart/tests/interaction/leak.spec.ts:430:29)\n    at /Users/sanjee/projects/holochart/tests/interaction/leak.spec.ts:535:13"
+        ]
+      },
+      {
+        "title": "globe (dedicated): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 117600,
+        "errors": []
+      },
+      {
+        "title": "globe (shared): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 90956,
+        "errors": []
+      },
+      {
+        "title": "the families cover every registered trace type",
+        "status": "passed",
+        "durationMs": 1151,
+        "errors": []
+      }
+    ]
+  },
+  "isolatedRecheck": {
+    "workers": 1,
+    "sameDeadlinesAndAssertions": true,
+    "results": [
+      {
+        "title": "indicator (dedicated): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 15140,
+        "errors": []
+      },
+      {
+        "title": "indicator (shared): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 14848,
+        "errors": []
+      },
+      {
+        "title": "geo (dedicated): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 95330,
+        "errors": []
+      },
+      {
+        "title": "geo (shared): 2 create/update/destroy rounds leak nothing",
+        "status": "passed",
+        "durationMs": 76128,
+        "errors": []
+      }
+    ]
+  },
+  "bundleKB": {
+    "fullInitial": 528.086,
+    "fullInitialLimit": 545,
+    "fullWorkingRoomLimit": 528.65,
+    "coreScatter": 162.584,
+    "basic": 256.333,
+    "coreGeo": 213.158,
+    "coreGraph": 241.393,
+    "coreGraph3d": 228.851,
+    "script": 699.795,
+    "scriptLimit": 700
+  },
+  "notes": [
+    "Initial geo cases timed out in warm-up before resource snapshots; indicator cases logged Failed to fetch page errors. All four pass unchanged with one worker.",
+    "Every family/coverage case has a passing result; raw initial failures are retained.",
+    "No performance or idle-machine claim is made."
+  ],
+  "fiftyCycleDedicatedCheck": [
+    {
+      "title": "cartesian (dedicated): 50 create/update/destroy rounds leak nothing",
+      "status": "passed",
+      "durationMs": 248508,
+      "annotations": [
+        {
+          "type": "heap",
+          "description": "21883 bytes per round (32939152 \u2192 34033284)"
+        }
+      ],
+      "resources": {
+        "cycles": 50,
+        "start": {
+          "counts": {
+            "dom": 1074,
+            "listeners.button:click": 5,
+            "listeners.fonts:loadingdone": 1,
+            "listeners.select:change": 2,
+            "listeners.window:__playwright_global_listeners_check__": 1,
+            "listeners.window:auxclick": 1,
+            "listeners.window:beforeunload": 1,
+            "listeners.window:click": 1,
+            "listeners.window:contextmenu": 1,
+            "listeners.window:dblclick": 1,
+            "listeners.window:error": 1,
+            "listeners.window:keydown": 1,
+            "listeners.window:mousedown": 1,
+            "listeners.window:mousemove": 1,
+            "listeners.window:mouseup": 1,
+            "listeners.window:pointerdown": 1,
+            "listeners.window:pointerup": 1,
+            "listeners.window:popstate": 1,
+            "listeners.window:touchcancel": 1,
+            "listeners.window:touchend": 1,
+            "listeners.window:touchstart": 1,
+            "listeners.window:unhandledrejection": 1,
+            "observers.ResizeObserver": 0,
+            "observers.MutationObserver": 1,
+            "observers.IntersectionObserver": 0,
+            "contexts": 1,
+            "live.object3d": 50,
+            "live.geometry": 26,
+            "live.material": 20,
+            "live.texture": 22,
+            "live.renderTarget": 3,
+            "live.canvas": 1,
+            "live.element": 1106,
+            "live.chart": 0,
+            "live.renderer": 0,
+            "destroyed.contextsKept": 0,
+            "destroyed.geometries": 0,
+            "destroyed.textures": 0,
+            "destroyed.programs": 0
+          },
+          "used": 32939152
+        },
+        "middle": {
+          "counts": {
+            "dom": 1074,
+            "listeners.button:click": 5,
+            "listeners.fonts:loadingdone": 1,
+            "listeners.select:change": 2,
+            "listeners.window:__playwright_global_listeners_check__": 1,
+            "listeners.window:auxclick": 1,
+            "listeners.window:beforeunload": 1,
+            "listeners.window:click": 1,
+            "listeners.window:contextmenu": 1,
+            "listeners.window:dblclick": 1,
+            "listeners.window:error": 1,
+            "listeners.window:keydown": 1,
+            "listeners.window:mousedown": 1,
+            "listeners.window:mousemove": 1,
+            "listeners.window:mouseup": 1,
+            "listeners.window:pointerdown": 1,
+            "listeners.window:pointerup": 1,
+            "listeners.window:popstate": 1,
+            "listeners.window:touchcancel": 1,
+            "listeners.window:touchend": 1,
+            "listeners.window:touchstart": 1,
+            "listeners.window:unhandledrejection": 1,
+            "observers.ResizeObserver": 0,
+            "observers.MutationObserver": 1,
+            "observers.IntersectionObserver": 0,
+            "contexts": 1,
+            "live.object3d": 50,
+            "live.geometry": 26,
+            "live.material": 20,
+            "live.texture": 22,
+            "live.renderTarget": 3,
+            "live.canvas": 1,
+            "live.element": 1106,
+            "live.chart": 0,
+            "live.renderer": 0,
+            "destroyed.contextsKept": 0,
+            "destroyed.geometries": 0,
+            "destroyed.textures": 0,
+            "destroyed.programs": 0
+          },
+          "used": 34246464
+        },
+        "end": {
+          "counts": {
+            "dom": 1074,
+            "listeners.button:click": 5,
+            "listeners.fonts:loadingdone": 1,
+            "listeners.select:change": 2,
+            "listeners.window:__playwright_global_listeners_check__": 1,
+            "listeners.window:auxclick": 1,
+            "listeners.window:beforeunload": 1,
+            "listeners.window:click": 1,
+            "listeners.window:contextmenu": 1,
+            "listeners.window:dblclick": 1,
+            "listeners.window:error": 1,
+            "listeners.window:keydown": 1,
+            "listeners.window:mousedown": 1,
+            "listeners.window:mousemove": 1,
+            "listeners.window:mouseup": 1,
+            "listeners.window:pointerdown": 1,
+            "listeners.window:pointerup": 1,
+            "listeners.window:popstate": 1,
+            "listeners.window:touchcancel": 1,
+            "listeners.window:touchend": 1,
+            "listeners.window:touchstart": 1,
+            "listeners.window:unhandledrejection": 1,
+            "observers.ResizeObserver": 0,
+            "observers.MutationObserver": 1,
+            "observers.IntersectionObserver": 0,
+            "contexts": 1,
+            "live.object3d": 50,
+            "live.geometry": 26,
+            "live.material": 20,
+            "live.texture": 22,
+            "live.renderTarget": 3,
+            "live.canvas": 1,
+            "live.element": 1106,
+            "live.chart": 0,
+            "live.renderer": 0,
+            "destroyed.contextsKept": 0,
+            "destroyed.geometries": 0,
+            "destroyed.textures": 0,
+            "destroyed.programs": 0
+          },
+          "used": 34033284
+        }
+      }
+    }
+  ]
+}

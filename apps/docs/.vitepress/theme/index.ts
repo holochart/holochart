@@ -8,6 +8,7 @@ import InstallStatus from './components/InstallStatus.vue';
 import Layout from './Layout.vue';
 import './fonts.css';
 import './custom.css';
+import './ascii.css';
 
 /**
  * Default theme (without its bundled Inter font: the site uses TeX Gyre Heros, the charts' font,

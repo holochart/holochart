@@ -1,11 +1,12 @@
 /**
- * Types of raster export (plan E18.1). Kept apart from `image.ts`, which is loaded on demand, so
+ * Types of image export (plan E18.1). Kept apart from `image.ts`, which is loaded on demand, so
  * the chart can name them without pulling the export code into every bundle.
  */
+import type { RenderRoot } from '@mk7s/holochart-render';
 import type { FigureInput } from '@mk7s/holochart-core';
 
-/** Raster formats of {@link ToImageOptions.format}. */
-export type ImageFormat = 'png' | 'jpeg' | 'webp';
+/** Output formats of {@link ToImageOptions.format}. */
+export type ImageFormat = 'png' | 'jpeg' | 'webp' | 'svg' | 'pdf';
 
 /**
  * Options of `chart.toImage` / `toImage(el, …)` (Plotly's `toImage` options, plus `transparent`).
@@ -16,13 +17,16 @@ export interface ToImageOptions {
   /**
    * Width of the exported figure in CSS px: the figure is laid out again at this size. Default
    * (also `null`): the chart's current width (`layout.width`, else 700 for a figure object).
+   * PDF page dimensions use 96 CSS pixels per inch (72 PDF points).
    */
   readonly width?: number | null;
   /** Height in CSS px; see {@link width}. */
   readonly height?: number | null;
   /**
    * Pixels per CSS px: the image is `width·scale × height·scale` pixels. Default 1 (not the
-   * screen's device pixel ratio, so exports are the same on every screen).
+   * screen's device pixel ratio, so exports are the same on every screen). For SVG, sets the
+   * document dimensions and the resolution of any raster layers, not the vector layout. For
+   * PDF, only the resolution of raster layers changes; the physical page stays the same size.
    */
   readonly scale?: number;
   /**
@@ -31,7 +35,7 @@ export interface ToImageOptions {
    * Ignored for `jpeg`, which has none. Default `false`.
    */
   readonly transparent?: boolean;
-  /** Resolve to the base64 data without the `data:image/…;base64,` prefix (Plotly). */
+  /** Resolve to the base64 data without the data URL prefix (Plotly). */
   readonly imageDataOnly?: boolean;
 }
 
@@ -65,12 +69,22 @@ export interface ExportChart {
       renderNow(): void;
       readonly canvas: HTMLCanvasElement;
       readonly renderer: {
-        getContext?(): {
-          readonly drawingBufferWidth: number;
-          readonly drawingBufferHeight: number;
-        };
+        getContext?(): unknown;
       };
     };
   };
   destroy(): void;
+  vectorRoot?(): RenderRoot;
+  /** Views that paint over the frame in an export (ADR-030), in trace order. */
+  painters?(): readonly ExportPainter[];
+}
+
+/** A view that paints itself into an image export (`TraceView.paintExport`, ADR-030). */
+export interface ExportPainter {
+  /** Container CSS px, top-left origin. */
+  readonly rect: Readonly<{ x: number; y: number; width: number; height: number }>;
+  paint(
+    g: CanvasRenderingContext2D,
+    rect: Readonly<{ x: number; y: number; width: number; height: number }>,
+  ): void | Promise<void>;
 }

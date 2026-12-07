@@ -1,6 +1,6 @@
 /**
  * Keyboard stops of the graph traces (backlog G10, S2.14), loaded with the chart's first keyboard
- * focus (`TraceModule.a11y`, `a11y-loader.ts`): every stop is the hover point of a drawn node or
+ * focus (`SyncTraceModule.a11y`, `a11y-loader.ts`): every stop is the hover point of a drawn node or
  * link, so its label and announcement read what hovering it shows.
  *
  * One rule holds for every arrangement, as for sankey and the hierarchies: **↓ goes along a link,

@@ -123,6 +123,23 @@ same way the visual harness does.
 
 ## Testing
 
+### Bundle growth
+
+New trace families ship as opt-in packages or lazy chunks. Keep schemas, defaults and small
+registration facades available synchronously; load substantial calc/view code when its family
+is used. Add a size entry and measured budget for every new package or shipped subpath/chunk.
+`pnpm size` requires a whole-package entry and budget for every newly published workspace
+package. It also measures full initial ESM against 97% of its ordinary budget, preserving at
+least 3% working room (C9). Keep the deferred code measured too.
+Preserve `chart.ready`, update/export readiness, cancellation and native/fallback output parity
+when adding lazy or worker boundaries. Use the package export map for shared helpers; worker
+artifacts must stay self-contained and free of render-side dependencies.
+
+The default full ESM bundle must retain at least 3% working room before a v2 minor ships.
+Find savings before raising budgets. Every limit change needs a measured cause in
+`tests/bundle/size/policy.ts`; the 560 kB ceiling changes only through an ADR. See
+[Bundle sizes](docs/release/bundle-size.md) and Track C9 in `backlogv2.md`.
+
 ### Unit tests
 
 Vitest runs `*.test.ts` files colocated with sources under `packages/*/src` and `tools/*/src`,

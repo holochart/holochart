@@ -74,6 +74,9 @@ describe('@mk7s/holochart bundle', () => {
     // Every value of the bundle is a package's, a namespace, or the bundle's own.
     const own = [
       'builtins',
+      'effectsAttributes',
+      'effectsComponent',
+      'effectsEnabled',
       'express',
       'extrudedBar',
       'extrudedIcicle',

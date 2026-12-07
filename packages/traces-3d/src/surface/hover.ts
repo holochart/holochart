@@ -13,6 +13,7 @@ import { mapColor, rgbaToCss } from '@mk7s/holochart-traces-basic';
 import type { HoverContext, HoverPoint, HoverQuery } from '@mk7s/holochart-runtime';
 import { Vector3 } from 'three';
 import { sceneHoverPoint, scenePicks } from '../scene/hover.ts';
+import { sceneClip } from '../scene/clip.ts';
 import type { SceneLayout } from '../scene/layout.ts';
 import type { Scene3D } from '../scene/scene.ts';
 import type { SurfaceCalc } from './calc.ts';
@@ -50,13 +51,7 @@ export function sceneRay(scene: Scene3D, cx: number, cy: number): Ray | null {
 }
 
 /** The scene's axis box (linear), where the drawn surface is clipped. */
-export function sceneClip(layout: SceneLayout): { min: Vec3; max: Vec3 } {
-  const [x, y, z] = layout.axes;
-  return {
-    min: [Math.min(...x.range), Math.min(...y.range), Math.min(...z.range)],
-    max: [Math.max(...x.range), Math.max(...y.range), Math.max(...z.range)],
-  };
-}
+export { sceneClip } from '../scene/clip.ts';
 
 interface HitCache {
   calc: SurfaceCalc;

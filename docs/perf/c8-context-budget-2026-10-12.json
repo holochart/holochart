@@ -1,0 +1,127 @@
+{
+  "date": "2026-10-12",
+  "item": "V2-C8 shared context accounting",
+  "implementation": "one render-module ledger with chart/shared/map reservations before native constructors; typed errors; failed-init and teardown release; maps adopt same API",
+  "limit": 7,
+  "shared_slot_reserved": true,
+  "unrelated_libraries": "explicit participation required",
+  "module_instances": "integrations must share the same render package instance",
+  "text_contexts": 0,
+  "exports": "reuse shared renderer",
+  "map_integration": "examples/_spikes/g-maplibre.ts reserves before constructor and releases removal and failed initialization; hosted layers reuse map context, overlays reserve separately",
+  "browser": {
+    "engine": "Chromium SwiftShader",
+    "tests_passed": 6,
+    "mixed": {
+      "maps": 4,
+      "charts": 4,
+      "chart_dedicated": 2,
+      "chart_shared": 1,
+      "actual_native_contexts": 7,
+      "overflow": "map and public dedicated createChart rejected before allocation",
+      "pixels": "unchanged after overflow attempts",
+      "lost_contexts": false,
+      "removed_map_slot_reused": true,
+      "final_native_contexts": 0,
+      "final_reservations": 0
+    },
+    "dashboard": {
+      "charts": 40,
+      "contexts": 5,
+      "checks": [
+        "frame parity",
+        "hover",
+        "concurrent exports without new context",
+        "last shared teardown"
+      ]
+    },
+    "log": "[WebServer] (node:82475) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)\n[WebServer] (node:82480) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)\n\nRunning 6 tests using 1 worker\n\n(node:82496) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n  \u2713  1 [chromium-swiftshader] \u203a tests/interaction/context-budget.spec.ts:20:1 \u203a maps and charts share the context limit, reject overflow and reuse freed slots (5.9s)\n  \u2713  2 [chromium-swiftshader] \u203a tests/interaction/dashboard.spec.ts:78:1 \u203a draws 40 charts within the context budget and loses none (10.8s)\n  \u2713  3 [chromium-swiftshader] \u203a tests/interaction/dashboard.spec.ts:95:1 \u203a a chart on the shared renderer draws the same pixels as one with its own context (6.7s)\n  \u2713  4 [chromium-swiftshader] \u203a tests/interaction/dashboard.spec.ts:122:1 \u203a every chart hovers: own context, shared renderer, 2D and 3D (10.1s)\n  \u2713  5 [chromium-swiftshader] \u203a tests/interaction/dashboard.spec.ts:146:1 \u203a exports from every chart at once without another context (6.4s)\n  \u2713  6 [chromium-swiftshader] \u203a tests/interaction/dashboard.spec.ts:181:1 \u203a destroying shared charts frees their GPU resources and, with the last, the context (7.8s)\n\n  6 passed (49.3s)\n"
+  },
+  "focused_tests": {
+    "tests": 129,
+    "files": 13,
+    "log": "\n RUN  v5.0.1 /Users/sanjee/projects/holochart\n\n\n Test Files  13 passed (13)\n      Tests  129 passed (129)\n   Start at  17:31:49\n   Duration  2.18s (environment 63%, transform 21%, import 6%, tests 5%, setup 4%, worker 1%)\n\n"
+  },
+  "initial_full_checkpoint": {
+    "tests_passed": 9123,
+    "files_passed": 657,
+    "coverage_gates": "all pass",
+    "note": "before counter consolidation and typed budget error; final results added separately"
+  },
+  "sizes": {
+    "full": {
+      "file": "tests/bundle/size/dist/full.js",
+      "level9_gzip_bytes": 528448
+    },
+    "iife": {
+      "file": "packages/holochart/dist/holochart.iife.min.js",
+      "level9_gzip_bytes": 697686
+    },
+    "partial-core-scatter": {
+      "file": "tests/bundle/size/dist/partial-core-scatter.js",
+      "level9_gzip_bytes": 162872
+    },
+    "partial-basic": {
+      "file": "tests/bundle/size/dist/partial-basic.js",
+      "level9_gzip_bytes": 256610
+    },
+    "partial-graph": {
+      "file": "tests/bundle/size/dist/partial-graph.js",
+      "level9_gzip_bytes": 241708
+    },
+    "partial-graph3d": {
+      "file": "tests/bundle/size/dist/partial-graph3d.js",
+      "level9_gzip_bytes": 229111
+    }
+  },
+  "budget_changes": [
+    {
+      "id": "partial-core-scatter",
+      "from_kb": 162.75,
+      "to_kb": 163
+    },
+    {
+      "id": "partial-basic",
+      "from_kb": 256.5,
+      "to_kb": 256.75
+    },
+    {
+      "id": "partial-graph",
+      "from_kb": 241.5,
+      "to_kb": 241.75
+    },
+    {
+      "id": "partial-graph3d",
+      "from_kb": 229,
+      "to_kb": 229.25
+    }
+  ],
+  "full_budget_kb": 545,
+  "working_room_gate_kb": 528.65,
+  "hard_ceiling_kb": 560,
+  "remaining": [
+    "buffer pools",
+    "fifty-cycle mixed-dashboard baseline heap",
+    "CPU text first-draw timing",
+    "Firefox/WebKit verification",
+    "future optional tile-map package adoption",
+    "browser context capacity is outside this SDK policy"
+  ],
+  "final_full_suite": {
+    "command": "pnpm exec vitest run --coverage",
+    "summary": " Test Files  657 passed (657)\n      Tests  9123 passed (9123)\nStatements   : 90.82% ( 80459/88582 )\nBranches     : 84.21% ( 50569/60046 )\nFunctions    : 91.05% ( 10475/11504 )\nLines        : 92.27% ( 69217/75012 )",
+    "exit_code": 0,
+    "all_coverage_gates_passed": true
+  },
+  "verification": {
+    "package_builds": 16,
+    "package_typechecks": 22,
+    "tooling_typechecks": "pass",
+    "api_reports": 21,
+    "new_api_exports": "ContextOwner, ContextBudgetError, MAX_WEBGL_CONTEXTS, contextBudget, reserveWebGLContext; all experimental",
+    "eslint": "pass",
+    "formatting": "pass",
+    "size_gates": "all pass after four dated 0.25 kB partial ledger entries",
+    "api_log": "  note: *** The target project appears to use TypeScript 6.0.3 which is newer than the bundled compiler engine; consider upgrading API Extractor.\nAPI reports are up to date (21 packages).\n"
+  }
+}

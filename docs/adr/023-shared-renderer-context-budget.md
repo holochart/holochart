@@ -43,16 +43,37 @@ We will use **a shared renderer, behind a budget of dedicated contexts**.
   created on first use and released with its last figure.
 - `config.sharedRenderer` is `'auto'` (the default), `true` or `false`. With `'auto'` the first
   **4** figures on a page get a context of their own (`MAX_DEDICATED_CONTEXTS`) and later ones
-  share. Single charts and small pages therefore run exactly as before, with no copy per frame.
+  share. Participating maps can make sharing begin earlier to keep room in the combined budget.
+  Single charts and small pages therefore run exactly as before, with no copy per frame.
 - **Image export always draws through the shared renderer**, never a temporary context. Any
   number of concurrent exports use one context, the same one shared charts use.
 - The static-image fallback in E2.16 ("oldest idle charts become static images") is dropped: no
   chart is ever evicted, so there is nothing to fall back from.
 
-The resulting budget for a page is **4 dedicated + 1 shared + 1 for text**: troika generates
-glyph SDFs in a WebGL context of its own, one per page however many charts there are. Six
-contexts fits under the mobile limit with room for other content. Pages that mix `antialias` or
-`powerPreference` values across shared charts add one context per distinct combination.
+The default chart-only allocation is **4 dedicated + 1 shared**. V2-C8's CPU glyph atlas uses no
+extra text context. The managed allocation limit is **7**, across dedicated charts, shared
+renderers and participating maps. One slot stays available for a shared renderer until one
+exists. Every distinct shared `antialias`/`powerPreference` combination is charged separately.
+The limit is an SDK policy, not a guarantee of the browser's context capacity.
+
+`contextBudget()` reports a snapshot of `chart`, `shared`, `map`, `total` and `limit`.
+Default renderers and native custom renderers reserve before allocation and release on teardown
+or failed construction. A lost context keeps its reservation until teardown, so a restore does
+not create an uncounted allocation. Non-WebGL test drivers consume no slot.
+
+Optional map integrations call `reserveWebGLContext('map')` before the map constructor and keep
+the returned idempotent release function. Release after `map.remove()` and on constructor
+failure. Holochart rendering inside the map's existing context adds no chart reservation;
+an overlay `RenderRoot` is counted separately. The MapLibre spike uses this boundary. Future
+tile-map packages must use the same reservation. Unrelated WebGL libraries cannot be detected
+by this counter and must participate explicitly. Separate installed copies of the render
+package have separate counters; map and chart integrations must share the same module instance.
+
+At capacity, a constructor rejects with a budget error before allocating a context. It never
+evicts an existing chart or map. Dispose an instance to free a slot, reuse a compatible shared
+renderer, or render Holochart in the map's existing context. This also applies to explicit
+`sharedRenderer: false` and incompatible shared pools. Exports reuse their shared renderer and
+text uploads use chart renderers.
 
 ## Consequences
 
@@ -77,8 +98,8 @@ contexts fits under the mobile limit with room for other content. Pages that mix
   Renderer-wide state (`shadowMap.enabled`, tone mapping) set through the escape hatch affects
   every chart on that renderer.
 - Which of two identical charts owns a context depends on mount order.
-- `sharedRenderer: false` on more charts than the browser allows still loses contexts; that is
-  now an explicit opt-out.
+- `sharedRenderer: false` can exhaust the managed budget and reject a new chart; it does not
+  bypass the combined context limit.
 - Resources that a chart forgets to dispose used to die with its context. On a shared renderer
   they would accumulate, so leak tests (backlog S2.6) must cover shared charts.
 
@@ -124,4 +145,7 @@ be exactly the chart's size, which defeats one buffer for charts of different si
 - [ADR-004](004-one-webgl-context-per-figure.md), [ADR-010](010-cpu-spatial-hover-gpu-picking-3d.md)
 - `tests/interaction/dashboard.spec.ts`: 40 charts drawing, hovering and exporting within the
   budget, pixel-equal to a dedicated context
+- `tests/interaction/context-budget.spec.ts`: four MapLibre maps and four charts, overflow
+  rejection, reuse and teardown, with actual native-context counting
+- [V2-C8 context budget audit](../perf/c8-context-budget-2026-10-12.json)
 - `packages/render/src/core/shared-renderer.ts`, `render-root.ts`

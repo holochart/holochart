@@ -16,8 +16,21 @@
  * With `shared`, the root draws through a {@link SharedRenderer} and copies each frame into its own
  * 2D canvas, so it takes no WebGL context. `renderer.domElement` is then not the figure's canvas:
  * use {@link RenderRoot.canvas}.
+ *
+ * ## Out of view
+ * With `offscreen: 'pause'` or `'release'`, a root whose container is out of view (an
+ * `IntersectionObserver` with a margin of {@link OFFSCREEN_MARGIN}) draws no frames: invalidations
+ * wait until it is back in view. Its canvas keeps the last frame, so nothing blanks. With
+ * `'release'`, once it has been out of view for `releaseOffscreenAfter` ms, every geometry in its
+ * scenes frees its GPU buffers. three uploads them again from their CPU-side arrays on the next
+ * frame, as after a context restore.
  */
-import { Color, SRGBColorSpace, WebGLRenderer, type WebGLRendererParameters } from 'three';
+import type { RendererHandle, ThreeWebGLBackend } from './renderer-backend.ts';
+import { Color, SRGBColorSpace, WebGLRenderer, type WebGLRenderer as NativeRenderer } from 'three';
+import type { RendererDriver, RendererFactory, RendererParameters } from './renderer-driver.ts';
+import { ownRendererTextures } from './texture-ownership.ts';
+import { disposeSafely } from './dispose.ts';
+import { createBudgetedRenderer, hasDedicatedContextSlot } from './context-budget.ts';
 import { readGpuCapabilities, type GpuCapabilities } from '../capabilities.ts';
 import { createResourceManager } from '../resources.ts';
 import type { PrimitiveContext, ResourceManager, RGBA, ViewportSize } from '../types.ts';
@@ -27,7 +40,6 @@ import {
   acquireSharedRenderer,
   dedicatedContextCount,
   MAX_DEDICATED_CONTEXTS,
-  trackDedicatedContext,
   type SharedClient,
   type SharedRenderer,
 } from './shared-renderer.ts';
@@ -67,7 +79,15 @@ export interface RenderRootOptions {
   /** Injectable frame scheduler (tests). Default: `requestAnimationFrame`. */
   scheduler?: FrameScheduler;
   /** Injectable renderer factory (tests, or custom renderer setup). */
-  createRenderer?: (parameters: WebGLRendererParameters) => WebGLRenderer;
+  createRenderer?: RendererFactory;
+  /**
+   * What the root does while its container is out of view. `'draw'` (default) changes nothing.
+   * `'pause'` draws no frames until it is back in view. `'release'` also frees the GPU buffers of
+   * its geometry after {@link RenderRootOptions.releaseOffscreenAfter} ms out of view.
+   */
+  offscreen?: 'draw' | 'pause' | 'release';
+  /** With `offscreen: 'release'`, ms out of view before geometry is freed. Default 10 000. */
+  releaseOffscreenAfter?: number;
   /**
    * Draw through a renderer shared with other roots instead of taking a WebGL context (ADR-023).
    * `'auto'` shares once {@link MAX_DEDICATED_CONTEXTS} roots own a context, and never with a
@@ -88,14 +108,21 @@ export interface RenderRootEvents {
 
 const DEFAULT_BACKGROUND: RGBA = [1, 1, 1, 1];
 
+/** How far outside the viewport a container still counts as in view: it draws before it shows. */
+export const OFFSCREEN_MARGIN = '25%';
+/** Default `releaseOffscreenAfter`. */
+export const RELEASE_OFFSCREEN_AFTER_MS = 10_000;
+
 function defaultPixelRatio(max: number): number {
   const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
   return Math.min(dpr, max);
 }
 
 export class RenderRoot implements ViewportHost {
+  /** Backend implementation selected by this root. */
+  readonly backend = 'three-webgl' as const;
   readonly container: HTMLElement;
-  readonly renderer: WebGLRenderer;
+  readonly renderer: RendererDriver;
   /** The figure's canvas in the page. Under a shared renderer this is not `renderer.domElement`. */
   readonly canvas: HTMLCanvasElement;
   /** Whether the renderer (and its WebGL context) is shared with other roots. */
@@ -107,9 +134,12 @@ export class RenderRoot implements ViewportHost {
   /** Figure-level overlay (paper-space components), drawn after every other viewport. */
   readonly overlay: Viewport | null;
 
+  readonly #rendererHandle: RendererHandle;
   readonly #events = new Emitter<RenderRootEvents>();
   readonly #viewports: Viewport[] = [];
   readonly #size: ViewportSize = { width: 1, height: 1, pixelRatio: 1 };
+  #basePixelRatio = 1;
+  readonly #ratioLeases = new Set<{ value: number }>();
   readonly #fixedPixelRatio: number | undefined;
   readonly #maxPixelRatio: number;
   readonly #clear = new Color();
@@ -121,11 +151,15 @@ export class RenderRoot implements ViewportHost {
   #sortNeeded = false;
   #sized = false;
   #contextLost = false;
+  #hidden = false;
+  #visibility: IntersectionObserver | null = null;
+  #releaseTimer: ReturnType<typeof setTimeout> | undefined;
+  #releaseAfter = Infinity;
   #destroyed = false;
   readonly #shared: SharedRenderer | null = null;
   readonly #client: SharedClient | null = null;
   readonly #present: CanvasRenderingContext2D | null = null;
-  #tracked = false;
+  #releaseContext: (() => void) | null = null;
   readonly #capabilities: GpuCapabilities;
 
   constructor(container: HTMLElement, options: RenderRootOptions = {}) {
@@ -134,7 +168,7 @@ export class RenderRoot implements ViewportHost {
     this.#maxPixelRatio = options.maxPixelRatio ?? 2;
     this.#background = options.background === undefined ? DEFAULT_BACKGROUND : options.background;
 
-    const parameters: WebGLRendererParameters = {
+    const parameters: RendererParameters = {
       antialias: options.antialias ?? true,
       alpha: true,
       premultipliedAlpha: true,
@@ -145,7 +179,8 @@ export class RenderRoot implements ViewportHost {
     };
     this.shared =
       options.shared === 'auto'
-        ? !options.createRenderer && dedicatedContextCount() >= MAX_DEDICATED_CONTEXTS
+        ? !options.createRenderer &&
+          (dedicatedContextCount() >= MAX_DEDICATED_CONTEXTS || !hasDedicatedContextSlot())
         : options.shared === true;
     if (this.shared) {
       parameters.preserveDrawingBuffer = false;
@@ -160,55 +195,79 @@ export class RenderRoot implements ViewportHost {
       this.canvas = container.ownerDocument.createElement('canvas');
       this.#present = context2d(this.canvas);
     } else {
-      this.renderer = options.createRenderer
-        ? options.createRenderer(parameters)
-        : new WebGLRenderer(parameters);
+      const allocation = createBudgetedRenderer(
+        options.createRenderer ?? defaultRenderer,
+        parameters,
+        'chart',
+      );
+      this.renderer = allocation.renderer;
+      this.#releaseContext = allocation.release;
+      ownRendererTextures(this.renderer);
       this.canvas = this.renderer.domElement;
       // Viewports are cleared individually (scissored); `info` accumulates over the whole frame.
       this.renderer.autoClear = false;
       this.renderer.info.autoReset = false;
       this.canvas.addEventListener('webglcontextlost', this.#onContextLost, false);
       this.canvas.addEventListener('webglcontextrestored', this.#onContextRestored, false);
-      if (!options.createRenderer) {
-        this.#tracked = true;
-        trackDedicatedContext(1);
+    }
+    try {
+      this.canvas.style.display = 'block';
+      container.appendChild(this.canvas);
+
+      this.resources = createResourceManager();
+      this.loop = new RenderLoop(
+        this.#render,
+        options.scheduler ? { scheduler: options.scheduler } : {},
+      );
+      this.loop.on('beforerender', (info) => this.#events.emit('beforerender', info));
+      this.loop.on('afterrender', (info) => this.#events.emit('afterrender', info));
+      this.#capabilities = readGpuCapabilities(this.renderer);
+      this.context = {
+        resources: this.resources,
+        invalidate: () => this.loop.invalidate(),
+        capabilities: this.#capabilities,
+      };
+
+      this.#size.pixelRatio = this.#fixedPixelRatio ?? defaultPixelRatio(this.#maxPixelRatio);
+      this.#basePixelRatio = this.#size.pixelRatio;
+      if (!this.#shared) this.renderer.setPixelRatio(this.#size.pixelRatio);
+      const responsive = options.responsive ?? true;
+      this.resize(
+        options.width ?? (container.clientWidth || 300),
+        options.height ?? (container.clientHeight || 150),
+      );
+
+      this.overlay =
+        options.overlay === false
+          ? null
+          : this.addViewport({ kind: '2d', fit: true, order: Infinity, name: 'overlay' });
+
+      if (responsive && typeof ResizeObserver !== 'undefined') {
+        this.#observer = new ResizeObserver(this.#onResize);
+        this.#observer.observe(container);
       }
+      if (this.#fixedPixelRatio === undefined) this.#watchPixelRatio();
+      const offscreen = options.offscreen ?? 'draw';
+      if (offscreen !== 'draw' && typeof IntersectionObserver !== 'undefined') {
+        if (offscreen === 'release')
+          this.#releaseAfter = options.releaseOffscreenAfter ?? RELEASE_OFFSCREEN_AFTER_MS;
+        this.#visibility = new IntersectionObserver(this.#onVisibility, {
+          rootMargin: OFFSCREEN_MARGIN,
+        });
+        this.#visibility.observe(container);
+      }
+      this.#rendererHandle = {
+        backend: this.backend,
+        canvas: this.canvas,
+        shared: this.shared,
+        size: this.#size,
+        invalidate: () => this.invalidate(),
+        flush: () => this.flush(),
+      };
+    } catch (error) {
+      this.destroy();
+      throw error;
     }
-    this.canvas.style.display = 'block';
-    container.appendChild(this.canvas);
-
-    this.resources = createResourceManager();
-    this.loop = new RenderLoop(
-      this.#render,
-      options.scheduler ? { scheduler: options.scheduler } : {},
-    );
-    this.loop.on('beforerender', (info) => this.#events.emit('beforerender', info));
-    this.loop.on('afterrender', (info) => this.#events.emit('afterrender', info));
-    this.#capabilities = readGpuCapabilities(this.renderer);
-    this.context = {
-      resources: this.resources,
-      invalidate: () => this.loop.invalidate(),
-      capabilities: this.#capabilities,
-    };
-
-    this.#size.pixelRatio = this.#fixedPixelRatio ?? defaultPixelRatio(this.#maxPixelRatio);
-    if (!this.#shared) this.renderer.setPixelRatio(this.#size.pixelRatio);
-    const responsive = options.responsive ?? true;
-    this.resize(
-      options.width ?? (container.clientWidth || 300),
-      options.height ?? (container.clientHeight || 150),
-    );
-
-    this.overlay =
-      options.overlay === false
-        ? null
-        : this.addViewport({ kind: '2d', fit: true, order: Infinity, name: 'overlay' });
-
-    if (responsive && typeof ResizeObserver !== 'undefined') {
-      this.#observer = new ResizeObserver(this.#onResize);
-      this.#observer.observe(container);
-    }
-    if (this.#fixedPixelRatio === undefined) this.#watchPixelRatio();
   }
 
   // ---- ViewportHost -------------------------------------------------------------------------
@@ -246,6 +305,11 @@ export class RenderRoot implements ViewportHost {
     return this.#contextLost;
   }
 
+  /** Whether the container is out of view and the root is holding frames (`offscreen`). */
+  get offscreen(): boolean {
+    return this.#hidden;
+  }
+
   get destroyed(): boolean {
     return this.#destroyed;
   }
@@ -273,10 +337,16 @@ export class RenderRoot implements ViewportHost {
     if (this.#client && !this.#destroyed) this.#shared!.begin(this.#client, this.canvas);
   }
 
-  /** Render synchronously now, regardless of the dirty flag (e.g. for image export). */
+  /**
+   * Render synchronously now, regardless of the dirty flag (e.g. for image export), and even when
+   * the root is out of view.
+   */
   renderNow(): void {
+    const held = this.#hidden && !this.#contextLost;
+    if (held) this.loop.setPaused(false);
     this.loop.invalidate();
     this.loop.flush();
+    if (held) this.loop.setPaused(true);
   }
 
   on<K extends keyof RenderRootEvents>(
@@ -284,6 +354,11 @@ export class RenderRoot implements ViewportHost {
     listener: (payload: RenderRootEvents[K]) => void,
   ): () => void {
     return this.#events.on(type, listener);
+  }
+
+  /** Current canvas clear color (sRGB), or null for transparent. */
+  get background(): RGBA | null {
+    return this.#background;
   }
 
   setBackground(background: RGBA | null): void {
@@ -338,6 +413,27 @@ export class RenderRoot implements ViewportHost {
 
   /** Override the pixel ratio (disables automatic DPR tracking only if passed at construction). */
   setPixelRatio(pixelRatio: number): void {
+    this.#basePixelRatio = pixelRatio;
+    this.#syncPixelRatio();
+  }
+
+  /** Temporarily cap resolution; release restores the latest requested ratio. @experimental */
+  limitPixelRatio(pixelRatio: number): () => void {
+    if (!Number.isFinite(pixelRatio) || pixelRatio <= 0)
+      throw new RangeError('Invalid pixel ratio');
+    if (this.#destroyed) return () => {};
+    // Each lease needs its own identity even when several scenes request the same cap.
+    const cap = { value: pixelRatio };
+    this.#ratioLeases.add(cap);
+    this.#syncPixelRatio();
+    return () => {
+      if (this.#ratioLeases.delete(cap)) this.#syncPixelRatio();
+    };
+  }
+
+  #syncPixelRatio(): void {
+    let pixelRatio = this.#basePixelRatio;
+    for (const cap of this.#ratioLeases) pixelRatio = Math.min(pixelRatio, cap.value);
     if (this.#destroyed || pixelRatio === this.#size.pixelRatio) return;
     this.#size.pixelRatio = pixelRatio;
     if (!this.#shared) this.renderer.setPixelRatio(pixelRatio);
@@ -349,15 +445,20 @@ export class RenderRoot implements ViewportHost {
   destroy(): void {
     if (this.#destroyed) return;
     this.#destroyed = true;
-    this.loop.dispose();
+    this.#ratioLeases.clear();
+    this.loop?.dispose();
     this.#observer?.disconnect();
     this.#observer = null;
+    this.#visibility?.disconnect();
+    this.#visibility = null;
+    clearTimeout(this.#releaseTimer);
+    this.#releaseTimer = undefined;
     this.#dprQuery?.removeEventListener('change', this.#onPixelRatioChange);
     this.#dprQuery = null;
     // A primitive whose dispose throws must not keep the context alive: log it and carry on.
     for (const vp of this.#viewports) disposeSafely(() => vp.dispose());
     this.#viewports.length = 0;
-    disposeSafely(() => this.resources.disposeAll());
+    disposeSafely(() => this.resources?.disposeAll());
     if (this.#shared) {
       // The renderer outlives this root; it is disposed with its last client.
       this.#shared.remove(this.#client!);
@@ -374,10 +475,24 @@ export class RenderRoot implements ViewportHost {
       } catch {
         // Extension unavailable; the context is released on GC.
       }
-      if (this.#tracked) trackDedicatedContext(-1);
+      this.#releaseContext?.();
     }
     this.canvas.remove();
     this.#events.clear();
+  }
+
+  /** Native escape hatch. Custom drivers without a three.js renderer cannot expose it. */
+  get three(): ThreeWebGLBackend {
+    const renderer = this.renderer;
+    if (!(renderer as { isWebGLRenderer?: boolean }).isWebGLRenderer) {
+      throw new Error('This renderer driver does not expose the three-webgl backend');
+    }
+    return { backend: 'three-webgl', renderer: renderer as NativeRenderer };
+  }
+
+  /** Narrow public renderer handle; callers do not need the concrete renderer class. */
+  get rendererHandle(): RendererHandle {
+    return this.#rendererHandle;
   }
 
   // ---- internals -------------------------------------------------------------------------
@@ -463,7 +578,11 @@ export class RenderRoot implements ViewportHost {
       }
       toGLRect(area, H, gl);
       renderer.setViewport(gl.x, gl.y, gl.width, gl.height);
-      renderer.render(vp.scene, vp.camera);
+      // A viewport pass (presentation effects) needs three.js' WebGL renderer.
+      const pass = vp.pass;
+      if (pass && (renderer as { isWebGLRenderer?: boolean }).isWebGLRenderer) {
+        pass.render(renderer as unknown as NativeRenderer, vp, gl);
+      } else renderer.render(vp.scene, vp.camera);
     }
     renderer.setScissorTest(false);
     if (shared && this.#present) shared.present(this.#present);
@@ -492,10 +611,44 @@ export class RenderRoot implements ViewportHost {
     this.#watchPixelRatio();
   };
 
+  readonly #onVisibility = (entries: IntersectionObserverEntry[]): void => {
+    const entry = entries[entries.length - 1];
+    if (entry) this.#setHidden(!entry.isIntersecting);
+  };
+
+  #setHidden(hidden: boolean): void {
+    if (this.#destroyed || hidden === this.#hidden) return;
+    this.#hidden = hidden;
+    clearTimeout(this.#releaseTimer);
+    this.#releaseTimer = undefined;
+    // Back in view: frames invalidated meanwhile render now. The canvas still shows the last one.
+    this.#syncPaused();
+    if (hidden && Number.isFinite(this.#releaseAfter)) {
+      this.#releaseTimer = setTimeout(this.#releaseGeometry, this.#releaseAfter);
+    }
+  }
+
+  #syncPaused(): void {
+    this.loop.setPaused(this.#contextLost || this.#hidden);
+  }
+
+  /** Free the GPU buffers of every geometry; three re-uploads them when next drawn. */
+  readonly #releaseGeometry = (): void => {
+    this.#releaseTimer = undefined;
+    if (!this.#hidden || this.#destroyed || this.#contextLost) return;
+    for (const vp of this.#viewports) {
+      vp.scene.traverse((object) => {
+        const geometry = (object as { geometry?: { isBufferGeometry?: boolean; dispose(): void } })
+          .geometry;
+        if (geometry?.isBufferGeometry) disposeSafely(() => geometry.dispose());
+      });
+    }
+  };
+
   readonly #onContextLost = (): void => {
     // three.js calls preventDefault() itself, which is what allows the context to be restored.
     this.#contextLost = true;
-    this.loop.setPaused(true);
+    this.#syncPaused();
     this.#events.emit('contextlost', undefined);
   };
 
@@ -504,12 +657,12 @@ export class RenderRoot implements ViewportHost {
     // The new context may be on another GPU (updated in place: primitives hold the object).
     Object.assign(this.#capabilities, readGpuCapabilities(this.renderer));
     this.#events.emit('contextrestored', undefined);
-    this.loop.setPaused(false);
+    this.#syncPaused();
     this.invalidate();
   };
 }
 
-function defaultRenderer(parameters: WebGLRendererParameters): WebGLRenderer {
+function defaultRenderer(parameters: RendererParameters): RendererDriver {
   return new WebGLRenderer(parameters);
 }
 
@@ -518,14 +671,6 @@ function context2d(canvas: HTMLCanvasElement): CanvasRenderingContext2D | null {
     return canvas.getContext('2d');
   } catch {
     return null;
-  }
-}
-
-function disposeSafely(step: () => void): void {
-  try {
-    step();
-  } catch (error) {
-    console.warn('[holochart] disposing GPU resources failed:', error);
   }
 }
 

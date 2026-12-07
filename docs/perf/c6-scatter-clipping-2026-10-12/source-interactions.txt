@@ -1,0 +1,80 @@
+[WebServer] (node:64623) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:64634) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 36 tests using 1 worker
+
+(node:64672) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [chromium-swiftshader] › tests/interaction/scatter3d.spec.ts:100:3 › scatter3d interaction › hover shows x, y, z at the projected point and emits them (9.2s)
+  ✓   2 [chromium-swiftshader] › tests/interaction/scatter3d.spec.ts:118:3 › scatter3d interaction › hovertemplate formats z (6.6s)
+  ✓   3 [chromium-swiftshader] › tests/interaction/scatter3d.spec.ts:123:3 › scatter3d interaction › spikes are drawn to the walls while a point is hovered (6.6s)
+  ✓   4 [chromium-swiftshader] › tests/interaction/scatter3d.spec.ts:131:3 › scatter3d interaction › a click emits the hovered point (6.4s)
+  ✓   5 [chromium-swiftshader] › tests/interaction/scatter3d.spec.ts:140:3 › scatter3d interaction › orbiting hides the label, which comes back at the new place (8.6s)
+  ✓   6 [chromium-swiftshader] › tests/interaction/scatter3d.spec.ts:159:3 › scatter3d interaction › a trace hidden from the legend is not hovered (8.0s)
+  ✓   7 [chromium-swiftshader] › tests/interaction/scatter3d.spec.ts:185:3 › scatter3d interaction › a click on an annotation with captureevents emits clickannotation (5.5s)
+  ✓   8 [chromium-swiftshader] › tests/interaction/scene-animation.spec.ts:90:1 › animateCamera orbits to the target, then emits relayout and resolves (5.9s)
+  ✓   9 [chromium-swiftshader] › tests/interaction/scene-animation.spec.ts:107:1 › a drag interrupts a flight and commits the dragged view (4.5s)
+  ✓  10 [chromium-swiftshader] › tests/interaction/scene-animation.spec.ts:119:1 › auto-rotation turns the camera over time and stops under reduced motion (4.1s)
+  ✓  11 [chromium-swiftshader] › tests/interaction/scene-clip.spec.ts:29:3 › mesh3d: fragments and picks respect fixed/reversed axis bounds after relayout (4.1s)
+  ✓  12 [chromium-swiftshader] › tests/interaction/scene-clip.spec.ts:29:3 › cone: fragments and picks respect fixed/reversed axis bounds after relayout (4.1s)
+  ✓  13 [chromium-swiftshader] › tests/interaction/scene-clip.spec.ts:29:3 › streamtube: fragments and picks respect fixed/reversed axis bounds after relayout (4.2s)
+  ✓  14 [chromium-swiftshader] › tests/interaction/scene-clip.spec.ts:29:3 › bar3d: fragments and picks respect fixed/reversed axis bounds after relayout (3.6s)
+  ✓  15 [chromium-swiftshader] › tests/interaction/scene-clip.spec.ts:29:3 › bar3d-standard: fragments and picks respect fixed/reversed axis bounds after relayout (3.3s)
+  ✓  16 [chromium-swiftshader] › tests/interaction/scene-clip.spec.ts:29:3 › sprite: fragments and picks respect fixed/reversed axis bounds after relayout (3.0s)
+  ✓  17 [chromium-swiftshader] › tests/interaction/scene-clip.spec.ts:29:3 › sphere: fragments and picks respect fixed/reversed axis bounds after relayout (3.1s)
+  ✓  18 [chromium-swiftshader] › tests/interaction/scene-clip.spec.ts:29:3 › line: fragments and picks respect fixed/reversed axis bounds after relayout (3.6s)
+  ✓  19 [chromium-swiftshader] › tests/interaction/scene-clip.spec.ts:29:3 › dash: fragments and picks respect fixed/reversed axis bounds after relayout (3.4s)
+  ✓  20 [chromium-swiftshader] › tests/interaction/scene-clip.spec.ts:29:3 › tube: fragments and picks respect fixed/reversed axis bounds after relayout (3.0s)
+  ✓  21 [chromium-swiftshader] › tests/interaction/scene-clip.spec.ts:29:3 › ribbon: fragments and picks respect fixed/reversed axis bounds after relayout (3.3s)
+  ✓  22 [chromium-swiftshader] › tests/interaction/scene-clip.spec.ts:29:3 › text: fragments and picks respect fixed/reversed axis bounds after relayout (3.3s)
+  ✓  23 [chromium-swiftshader] › tests/interaction/scene-clip.spec.ts:29:3 › errors: fragments and picks respect fixed/reversed axis bounds after relayout (2.7s)
+  ✓  24 [chromium-swiftshader] › tests/interaction/scene-clip.spec.ts:29:3 › projection: fragments and picks respect fixed/reversed axis bounds after relayout (3.1s)
+  ✓  25 [chromium-swiftshader] › tests/interaction/scene-clip.spec.ts:29:3 › surface: fragments and picks respect fixed/reversed axis bounds after relayout (2.4s)
+  ✓  26 [chromium-swiftshader] › tests/interaction/scene-clip.spec.ts:94:3 › sprite: boundary fragments and cropped picks follow orthographic and perspective cameras (2.6s)
+  ✓  27 [chromium-swiftshader] › tests/interaction/scene-clip.spec.ts:124:3 › sprite: sorted translucent clipping survives viewport resize and camera changes (3.6s)
+  ✘  28 [chromium-swiftshader] › tests/interaction/scene-clip.spec.ts:94:3 › sphere: boundary fragments and cropped picks follow orthographic and perspective cameras (2.8s)
+(node:67584) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  29 [chromium-swiftshader] › tests/interaction/scene-clip.spec.ts:124:3 › sphere: sorted translucent clipping survives viewport resize and camera changes (6.4s)
+  ✓  30 [chromium-swiftshader] › tests/interaction/scene.spec.ts:91:1 › turntable drag: relayouting while moving, one relayout with scene.camera at rest (3.8s)
+  ✓  31 [chromium-swiftshader] › tests/interaction/scene.spec.ts:111:1 › orbit drag turns the up vector with the view (3.7s)
+  ✓  32 [chromium-swiftshader] › tests/interaction/scene.spec.ts:120:1 › zoom drag dollies the eye; pan drag moves eye and center together (4.7s)
+  ✓  33 [chromium-swiftshader] › tests/interaction/scene.spec.ts:135:1 › double-click goes back to the first view (3.6s)
+  ✓  34 [chromium-swiftshader] › tests/interaction/scene.spec.ts:148:1 › scroll zoom follows config.scrollZoom; orthographic scenes zoom their aspect ratio (4.9s)
+  ✓  35 [chromium-swiftshader] › tests/interaction/scene.spec.ts:213:1 › modebar: 3D drag buttons set every scene’s dragmode; reset buttons restore the camera (2.7s)
+  ✓  36 [chromium-swiftshader] › tests/interaction/scene.spec.ts:249:3 › touch › one finger turns the scene; two fingers pinch-zoom (3.0s)
+
+
+  1) [chromium-swiftshader] › tests/interaction/scene-clip.spec.ts:94:3 › sphere: boundary fragments and cropped picks follow orthographic and perspective cameras 
+
+    Error: outside sphere, perspective=true
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      115 |       };
+      116 |       expect(red(inside!)).toBe(true);
+    > 117 |       expect(red(outside!), `outside ${family}, perspective=${perspective}`).toBe(false);
+          |                                                                              ^
+      118 |       await page.mouse.move(inside!.x, inside!.y);
+      119 |       await expect(page.locator('.holochart-hoverlabel').filter({ visible: true })).toHaveCount(1);
+      120 |       await page.mouse.move(outside!.x, outside!.y);
+        at /Users/sanjee/projects/holochart/tests/interaction/scene-clip.spec.ts:117:78
+
+    Error Context: test-results/interaction/scene-clip-sphere-boundary-1f2ed-hic-and-perspective-cameras-chromium-swiftshader/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/interaction/scene-clip-sphere-boundary-1f2ed-hic-and-perspective-cameras-chromium-swiftshader/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/interaction/scene-clip-sphere-boundary-1f2ed-hic-and-perspective-cameras-chromium-swiftshader/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium-swiftshader] › tests/interaction/scene-clip.spec.ts:94:3 › sphere: boundary fragments and cropped picks follow orthographic and perspective cameras 
+  35 passed (2.7m)

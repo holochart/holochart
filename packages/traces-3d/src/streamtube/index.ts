@@ -9,38 +9,20 @@
  * Pieces: `grid.ts` (grid detection, trilinear sampling), `integrate.ts` (starts, stepping,
  * stopping rules, divergence, radii), `tube.ts` (ring geometry), `calc.ts`, `plot.ts`, `hover.ts`.
  *
- * Deferred: the animated flow texture (P2), `hovertemplatefallback`, integration in a worker.
+ * Deferred: the animated flow texture (P2), `hovertemplatefallback`.
  */
-import type { FullTrace } from '@mk7s/holochart-core';
 import type { TraceModule } from '@mk7s/holochart-runtime';
 import { coloraxisLayoutSchema } from '@mk7s/holochart-traces-basic';
-import { numbersOf, supplyTraceColoraxisDefaults, traceColorbar } from '../mesh3d/colors.ts';
+import { supplyTraceColoraxisDefaults, traceColorbar } from '../mesh3d/colors.ts';
 import { sceneA11y } from '../a11y-loader.ts';
 import { sceneCrossTraceLayout, sceneSubplotDomain } from '../scene/layout.ts';
 import { streamtubeAttributes } from './attributes.ts';
-import { calcStreamtube, normExtent, type StreamtubeCalc } from './calc.ts';
+import type { StreamtubeCalc } from './calc.ts';
+import { calcStreamMaybeAsync, useStreamWorker } from './pending.ts';
+import { cachedStreamNormExtent, streamtubeNormExtent } from './extents.ts';
 import { supplyStreamtubeDefaults } from './defaults.ts';
 import { streamtubeHoverPoints } from './hover.ts';
 import { StreamtubeView } from './plot.ts';
-
-const NORMS = new WeakMap<
-  object,
-  { length: number; v: unknown; w: unknown; extent: [number, number] }
->();
-
-/** `[min, max]` of the field's vector norms of a defaulted trace (cached per `u`, `v`, `w`). */
-function streamtubeNormExtent(trace: FullTrace): [number, number] | undefined {
-  const [u, v, w] = ['u', 'v', 'w'].map((k) => trace[k]);
-  if (!u || typeof u !== 'object' || !v || !w) return undefined;
-  const n = Math.min(
-    ...['x', 'y', 'z', 'u', 'v', 'w'].map((k) => (trace[k] as ArrayLike<unknown>).length),
-  );
-  const hit = NORMS.get(u);
-  if (hit && hit.length === n && hit.v === v && hit.w === w) return hit.extent;
-  const extent = normExtent(numbersOf(u, n), numbersOf(v, n), numbersOf(w, n), n);
-  NORMS.set(u, { length: n, v, w, extent });
-  return extent;
-}
 
 export const streamtube: TraceModule<StreamtubeCalc, typeof streamtubeAttributes.children> = {
   type: 'streamtube',
@@ -55,16 +37,33 @@ export const streamtube: TraceModule<StreamtubeCalc, typeof streamtubeAttributes
   },
   supplyDefaults: supplyStreamtubeDefaults,
   supplyLayoutDefaults: (layoutIn, layoutOut, ctx) =>
-    supplyTraceColoraxisDefaults(layoutIn, layoutOut, ctx, 'streamtube', streamtubeNormExtent),
+    supplyTraceColoraxisDefaults(
+      layoutIn,
+      layoutOut,
+      ctx,
+      'streamtube',
+      streamtubeNormExtent,
+      (trace) =>
+        useStreamWorker(trace, layoutOut['_worker'])
+          ? () => cachedStreamNormExtent(trace)
+          : undefined,
+    ),
   touchAction: 'none',
   subplotDomain: sceneSubplotDomain,
   crossTraceLayout: sceneCrossTraceLayout,
-  calc: calcStreamtube,
+  calc: calcStreamMaybeAsync,
   plot: { create: (ctx) => new StreamtubeView(ctx) },
   a11y: sceneA11y,
   hoverPoints: streamtubeHoverPoints,
   eventData: (calc, _trace, i) => ({ norm: calc.norm[i], divergence: calc.divergence[i] }),
-  colorbar: (trace, ctx) => traceColorbar(trace, ctx.fullLayout, streamtubeNormExtent(trace)),
+  colorbar: (trace, ctx) =>
+    traceColorbar(
+      trace,
+      ctx.fullLayout,
+      useStreamWorker(trace, ctx.fullLayout['_worker'])
+        ? cachedStreamNormExtent(trace)
+        : streamtubeNormExtent(trace),
+    ),
 };
 
 export { streamtubeAttributes } from './attributes.ts';

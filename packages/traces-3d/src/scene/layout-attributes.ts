@@ -10,6 +10,7 @@
  */
 import {
   attr,
+  scales,
   domainTraceAttributes,
   xaxisSchema,
   type Children,
@@ -90,7 +91,8 @@ export const sceneAxisAttributes = /* @__PURE__ */ (() =>
     {
       ...pick(SHARED, 'plot'),
       type: attr.enumerated({
-        values: ['-', 'linear', 'log', 'date', 'category'],
+        values: ['-', 'linear', 'log', 'date', 'category', 'symlog', 'sqrt', 'logit'],
+        accepts: (value) => scales.has(value),
         dflt: '-',
         editType: 'calc',
         description:
@@ -257,6 +259,13 @@ export const sceneAttributes = /* @__PURE__ */ (() =>
         dflt: 'closest',
         editType: 'modebar',
         description: 'Hover labels on the scene (`closest`) or none (`false`).',
+      }),
+      motionPixelRatio: attr.number({
+        min: 0,
+        dflt: 1,
+        editType: 'camera',
+        description:
+          'Maximum pixel ratio while the scene camera moves. Restores the configured resolution after 150 ms idle. Set 0 to disable adaptive resolution.',
       }),
       uirevision: attr.any({
         editType: 'none',

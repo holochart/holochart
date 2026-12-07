@@ -2076,7 +2076,7 @@ export interface Scatter3dTraceErrorX {
    */
   valueminus?: number;
   /**
-   * Accepted for Plotly compatibility; has no effect.
+   * Compatibility only: accepted and ignored; error values from another trace are not used.
    *
    * Minimum: 0
    *
@@ -2084,7 +2084,7 @@ export interface Scatter3dTraceErrorX {
    */
   traceref?: number;
   /**
-   * Accepted for Plotly compatibility; has no effect.
+   * Compatibility only: accepted and ignored; error values from another trace are not used.
    *
    * Minimum: 0
    *
@@ -2156,7 +2156,7 @@ export interface Scatter3dTraceErrorY {
    */
   valueminus?: number;
   /**
-   * Accepted for Plotly compatibility; has no effect.
+   * Compatibility only: accepted and ignored; error values from another trace are not used.
    *
    * Minimum: 0
    *
@@ -2164,7 +2164,7 @@ export interface Scatter3dTraceErrorY {
    */
   traceref?: number;
   /**
-   * Accepted for Plotly compatibility; has no effect.
+   * Compatibility only: accepted and ignored; error values from another trace are not used.
    *
    * Minimum: 0
    *
@@ -2236,7 +2236,7 @@ export interface Scatter3dTraceErrorZ {
    */
   valueminus?: number;
   /**
-   * Accepted for Plotly compatibility; has no effect.
+   * Compatibility only: accepted and ignored; error values from another trace are not used.
    *
    * Minimum: 0
    *
@@ -2244,7 +2244,7 @@ export interface Scatter3dTraceErrorZ {
    */
   traceref?: number;
   /**
-   * Accepted for Plotly compatibility; has no effect.
+   * Compatibility only: accepted and ignored; error values from another trace are not used.
    *
    * Minimum: 0
    *

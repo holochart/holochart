@@ -652,11 +652,21 @@ export interface LayoutXaxis {
    */
   color?: string;
   /**
-   * Axis type. `'-'` detects the type from the data of the first trace on this axis (Plotly's rules: mostly dates → `date`; more than twice as many distinct strings as numbers → `category`; two-level `[[groups], [items]]` arrays → `multicategory`; otherwise `linear`).
+   * Axis type. `symlog` uses signed log1p with threshold 1; `sqrt` is the signed square-root mapping; `logit` accepts probabilities strictly between 0 and 1. Registered numeric plugins are also accepted. `'-'` detects the type from the data of the first trace on this axis (Plotly's rules: mostly dates → `date`; more than twice as many distinct strings as numbers → `category`; two-level `[[groups], [items]]` arrays → `multicategory`; otherwise `linear`).
    *
    * @defaultValue `"-"`
    */
-  type?: '-' | 'linear' | 'log' | 'date' | 'category' | 'multicategory';
+  type?:
+    | '-'
+    | 'linear'
+    | 'log'
+    | 'date'
+    | 'category'
+    | 'multicategory'
+    | 'symlog'
+    | 'sqrt'
+    | 'logit'
+    | (string & {});
   /**
    * How type detection treats numeric strings: `convert types` counts `'12'` as a number; `strict` counts only real numbers, so numeric strings make a `category` axis.
    *
@@ -698,7 +708,7 @@ export interface LayoutXaxis {
    */
   maxallowed?: unknown;
   /**
-   * Spans hidden from the axis: the axis skips them, so a weekday-only stock chart has no gaps for weekends or nights. Date and linear axes; data inside a break is not drawn. Ticks never land in a break; hover, zoom and pan work across breaks.
+   * Spans hidden from the axis: the axis skips them, so a weekday-only stock chart has no gaps for weekends or nights. Date, linear and registered numeric axes; data inside a break is not drawn. Ticks never land in a break; hover, zoom and pan work across breaks.
    */
   rangebreaks?: readonly LayoutXaxisRangebreak[];
   /**
@@ -957,7 +967,7 @@ export interface LayoutXaxis {
    */
   ticklabelstandoff?: number;
   /**
-   * Order of categories: as they first appear in the traces (`trace`), alphabetical/numerical (`category ascending|descending`), `categoryarray` first (`array`), or by an aggregate of the trace values per category (`total`, `min`, `max`, `sum`, `mean`, `median`). Defaults to `array` when `categoryarray` is set, else `trace`.
+   * Order of categories: as they first appear in the traces (`trace`), alphabetical/numerical (`category ascending|descending`), `categoryarray` first (`array`), or by an aggregate of the trace values per category (`total`, `min`, `max`, `sum`, `mean`, `median`, `geometric mean`). Geometric mean uses finite non-negative values; zero gives zero, and categories with negative or no finite values sort last. Defaults to `array` when `categoryarray` is set, else `trace`.
    */
   categoryorder?:
     | 'trace'
@@ -975,7 +985,9 @@ export interface LayoutXaxis {
     | 'mean ascending'
     | 'mean descending'
     | 'median ascending'
-    | 'median descending';
+    | 'median descending'
+    | 'geometric mean ascending'
+    | 'geometric mean descending';
   /**
    * Category order for `categoryorder: array`. Categories not listed follow in trace order.
    */
@@ -1779,11 +1791,21 @@ export interface LayoutYaxis {
    */
   color?: string;
   /**
-   * Axis type. `'-'` detects the type from the data of the first trace on this axis (Plotly's rules: mostly dates → `date`; more than twice as many distinct strings as numbers → `category`; two-level `[[groups], [items]]` arrays → `multicategory`; otherwise `linear`).
+   * Axis type. `symlog` uses signed log1p with threshold 1; `sqrt` is the signed square-root mapping; `logit` accepts probabilities strictly between 0 and 1. Registered numeric plugins are also accepted. `'-'` detects the type from the data of the first trace on this axis (Plotly's rules: mostly dates → `date`; more than twice as many distinct strings as numbers → `category`; two-level `[[groups], [items]]` arrays → `multicategory`; otherwise `linear`).
    *
    * @defaultValue `"-"`
    */
-  type?: '-' | 'linear' | 'log' | 'date' | 'category' | 'multicategory';
+  type?:
+    | '-'
+    | 'linear'
+    | 'log'
+    | 'date'
+    | 'category'
+    | 'multicategory'
+    | 'symlog'
+    | 'sqrt'
+    | 'logit'
+    | (string & {});
   /**
    * How type detection treats numeric strings: `convert types` counts `'12'` as a number; `strict` counts only real numbers, so numeric strings make a `category` axis.
    *
@@ -1825,7 +1847,7 @@ export interface LayoutYaxis {
    */
   maxallowed?: unknown;
   /**
-   * Spans hidden from the axis: the axis skips them, so a weekday-only stock chart has no gaps for weekends or nights. Date and linear axes; data inside a break is not drawn. Ticks never land in a break; hover, zoom and pan work across breaks.
+   * Spans hidden from the axis: the axis skips them, so a weekday-only stock chart has no gaps for weekends or nights. Date, linear and registered numeric axes; data inside a break is not drawn. Ticks never land in a break; hover, zoom and pan work across breaks.
    */
   rangebreaks?: readonly LayoutYaxisRangebreak[];
   /**
@@ -2084,7 +2106,7 @@ export interface LayoutYaxis {
    */
   ticklabelstandoff?: number;
   /**
-   * Order of categories: as they first appear in the traces (`trace`), alphabetical/numerical (`category ascending|descending`), `categoryarray` first (`array`), or by an aggregate of the trace values per category (`total`, `min`, `max`, `sum`, `mean`, `median`). Defaults to `array` when `categoryarray` is set, else `trace`.
+   * Order of categories: as they first appear in the traces (`trace`), alphabetical/numerical (`category ascending|descending`), `categoryarray` first (`array`), or by an aggregate of the trace values per category (`total`, `min`, `max`, `sum`, `mean`, `median`, `geometric mean`). Geometric mean uses finite non-negative values; zero gives zero, and categories with negative or no finite values sort last. Defaults to `array` when `categoryarray` is set, else `trace`.
    */
   categoryorder?:
     | 'trace'
@@ -2102,7 +2124,9 @@ export interface LayoutYaxis {
     | 'mean ascending'
     | 'mean descending'
     | 'median ascending'
-    | 'median descending';
+    | 'median descending'
+    | 'geometric mean ascending'
+    | 'geometric mean descending';
   /**
    * Category order for `categoryorder: array`. Categories not listed follow in trace order.
    */

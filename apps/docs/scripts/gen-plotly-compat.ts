@@ -326,7 +326,8 @@ export function renderCoverage(plotly: PlotlySchema, ours: HolochartSchema): str
   if (own.length > 0) {
     out.push(
       `Holochart also has ${own.length === 1 ? 'a trace type' : 'trace types'} that plotly.js ` +
-        `does not: ${own.map((type) => `[${code(type)}](/reference/${type})`).join(', ')}.`,
+        `does not: ${own.map((type) => `[${code(type)}](/reference/${type})`).join(', ')}. ` +
+        '[Beyond Plotly](/charts/beyond-plotly/) shows what each is for.',
       '',
     );
     // What an own type needs on top of the full bundle, said once per import.

@@ -36,13 +36,21 @@ async function serve(page: Page) {
   const requests: string[] = [];
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  page.on('request', (request) => requests.push(request.url()));
+  // Network requests only: WebKit also reports the page's own blob: URLs (the text engine's worker
+  // and the font data it hands over).
+  page.on('request', (request) => {
+    if (!request.url().startsWith('blob:')) requests.push(request.url());
+  });
   const bundle = readFileSync(
     resolve(ROOT, 'packages/holochart-py/src/holochart/static/widget.js'),
     'utf8',
   );
   await page.route('**/*', async (route) => {
-    if (route.request().url() === `${ORIGIN}/`) {
+    // The page's own in-memory data (the text engine starts its worker from a blob). WebKit sends
+    // these through the route handler; Chromium and Firefox do not.
+    if (route.request().url().startsWith('blob:')) {
+      await route.continue();
+    } else if (route.request().url() === `${ORIGIN}/`) {
       await route.fulfill({ contentType: 'text/html', body: '<main></main>' });
     } else if (route.request().url() === `${ORIGIN}/widget.js`) {
       // Expose the module-local library only in this fixture to inspect its chart state.

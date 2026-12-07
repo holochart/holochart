@@ -376,6 +376,14 @@
    "perspective": 0.5,
    "interactive": true
   },
+  "effects": {
+   "preset": "none",
+   "aoradius": 16,
+   "shadows": false,
+   "shadowopacity": 0.35,
+   "ambientocclusion": false,
+   "aointensity": 1
+  },
   "xaxis": {
    "visible": true,
    "color": "rgb(164, 167, 181)",
@@ -1026,6 +1034,7 @@
     "angle": 0,
     "color": "rgb(153, 98, 192)",
     "maxdisplayed": 0,
+    "aggregate": false,
     "line": {
      "color": "rgb(10, 10, 15)",
      "width": 0
@@ -1135,6 +1144,7 @@
      }
     },
     "maxdisplayed": 0,
+    "aggregate": false,
     "line": {
      "color": "rgb(10, 10, 15)",
      "width": 0

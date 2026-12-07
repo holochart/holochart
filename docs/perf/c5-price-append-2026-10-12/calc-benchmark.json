@@ -1,0 +1,9 @@
+{
+  "scope": "calcAppend only; excludes defaults,extremes,cross-trace,layout,geometry,GPU and rendering",
+  "bars": 100000,
+  "iterations": 50,
+  "firstMs": 2.3420409999999947,
+  "medianMs": 0.47962499999999864,
+  "p95Ms": 1.9621669999999654,
+  "maxMs": 2.09537499999999
+}

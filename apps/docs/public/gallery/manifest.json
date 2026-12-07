@@ -2073,6 +2073,181 @@
       "renderingDimension": "native-3d"
     },
     {
+      "id": "beeswarm/basic",
+      "title": "Beeswarm: basic",
+      "description": "Two hundred seeded values in one swarm, each marker placed at the free spot nearest the row.",
+      "tags": ["beeswarm", "distribution", "markers", "basic"],
+      "category": "beeswarm",
+      "traceTypes": ["beeswarm"],
+      "size": { "width": 640, "height": 400 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/beeswarm/basic.webp",
+      "thumbnailSize": { "width": 640, "height": 400 },
+      "primaryFamily": "statistical",
+      "secondaryFamilies": [],
+      "chartTypes": ["beeswarm"],
+      "contentKind": "chart",
+      "features": ["basic", "distribution", "markers"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/statistical/beeswarm"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/beeswarm/basic.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/beeswarm/basic.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "beeswarm/labels",
+      "title": "Beeswarm: named points",
+      "description": "Seeded scores for 120 named teams in three leagues, each marker labeled on hover with its `text`.",
+      "tags": ["beeswarm", "distribution", "markers", "hover", "text"],
+      "category": "beeswarm",
+      "traceTypes": ["beeswarm"],
+      "size": { "width": 640, "height": 400 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/beeswarm/labels.webp",
+      "thumbnailSize": { "width": 640, "height": 400 },
+      "primaryFamily": "statistical",
+      "secondaryFamilies": [],
+      "chartTypes": ["beeswarm"],
+      "contentKind": "chart",
+      "features": ["distribution", "hover", "markers", "text"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/statistical/beeswarm"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/beeswarm/labels.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/beeswarm/labels.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "beeswarm/large",
+      "title": "Beeswarm: 50,000 markers",
+      "description": "Fifty thousand seeded values in one swarm, placed with the slotted packing and kept inside the row band.",
+      "tags": ["beeswarm", "distribution", "markers", "performance"],
+      "category": "beeswarm",
+      "traceTypes": ["beeswarm"],
+      "size": { "width": 640, "height": 400 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/beeswarm/large.webp",
+      "thumbnailSize": { "width": 640, "height": 400 },
+      "primaryFamily": "statistical",
+      "secondaryFamilies": [],
+      "chartTypes": ["beeswarm"],
+      "contentKind": "chart",
+      "features": ["distribution", "markers", "performance"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/statistical/beeswarm"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/beeswarm/large.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/beeswarm/large.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "beeswarm/one-sided",
+      "title": "Beeswarm: one side",
+      "description": "`side: 'positive'` stacks each swarm above its row only, like a dot plot without overlaps.",
+      "tags": ["beeswarm", "distribution", "markers", "side"],
+      "category": "beeswarm",
+      "traceTypes": ["beeswarm"],
+      "size": { "width": 640, "height": 400 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/beeswarm/one-sided.webp",
+      "thumbnailSize": { "width": 640, "height": 400 },
+      "primaryFamily": "statistical",
+      "secondaryFamilies": [],
+      "chartTypes": ["beeswarm"],
+      "contentKind": "chart",
+      "features": ["distribution", "markers", "side"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/statistical/beeswarm"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/beeswarm/one-sided.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/beeswarm/one-sided.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "beeswarm/salaries",
+      "title": "Beeswarm: salaries by team",
+      "description": "3,000 seeded salaries in four teams, one marker each, packed without overlap and colored by value.",
+      "tags": ["beeswarm", "swarm", "distribution", "markers"],
+      "category": "beeswarm",
+      "traceTypes": ["beeswarm"],
+      "size": { "width": 860, "height": 560 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/beeswarm/salaries.webp",
+      "thumbnailSize": { "width": 640, "height": 417 },
+      "primaryFamily": "statistical",
+      "secondaryFamilies": [],
+      "chartTypes": ["beeswarm"],
+      "contentKind": "chart",
+      "features": ["distribution", "markers", "swarm"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/statistical/beeswarm"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/beeswarm/salaries.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/beeswarm/salaries.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
       "id": "box/basic",
       "title": "Box: basic",
       "description": "Three samples as box plots at their trace names: quartiles, median, whiskers at 1.5 IQR and outlier points.",
@@ -4044,6 +4219,146 @@
       "renderingDimension": "2d"
     },
     {
+      "id": "decisiontree/basic",
+      "title": "Decision tree: basic",
+      "description": "Experiment cards in a top-down tree, links labeled with the rule that leads to each node, colored by status.",
+      "tags": ["decisiontree", "tree", "hierarchy", "dom", "basic"],
+      "category": "decisiontree",
+      "traceTypes": ["decisiontree"],
+      "size": { "width": 960, "height": 760 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/decisiontree/basic.webp",
+      "thumbnailSize": { "width": 640, "height": 507 },
+      "primaryFamily": "hierarchical",
+      "secondaryFamilies": [],
+      "chartTypes": ["decisiontree"],
+      "contentKind": "chart",
+      "features": ["basic", "dom", "hierarchy", "tree"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/hierarchical/decision-tree"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/decisiontree/basic.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/decisiontree/basic.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "decisiontree/light",
+      "title": "Decision tree: light theme",
+      "description": "Status cards on plotly_white, with a darker green for finished nodes set through statusColors.",
+      "tags": ["decisiontree", "tree", "theme", "light", "dom"],
+      "category": "decisiontree",
+      "traceTypes": ["decisiontree"],
+      "size": { "width": 1100, "height": 520 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/decisiontree/light.webp",
+      "thumbnailSize": { "width": 640, "height": 303 },
+      "primaryFamily": "hierarchical",
+      "secondaryFamilies": [],
+      "chartTypes": ["decisiontree"],
+      "contentKind": "chart",
+      "features": ["dom", "light", "theme", "tree"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/hierarchical/decision-tree"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/decisiontree/light.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/decisiontree/light.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "decisiontree/statuses",
+      "title": "Decision tree: statuses",
+      "description": "One card of each status under a root: finished, in progress, queued, waiting, not taken, failed and a custom one.",
+      "tags": ["decisiontree", "tree", "status", "dom", "color"],
+      "category": "decisiontree",
+      "traceTypes": ["decisiontree"],
+      "size": { "width": 1100, "height": 520 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/decisiontree/statuses.webp",
+      "thumbnailSize": { "width": 640, "height": 303 },
+      "primaryFamily": "hierarchical",
+      "secondaryFamilies": [],
+      "chartTypes": ["decisiontree"],
+      "contentKind": "chart",
+      "features": ["color", "dom", "status", "tree"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/hierarchical/decision-tree"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/decisiontree/statuses.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/decisiontree/statuses.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "decisiontree/wide",
+      "title": "Decision tree: wide tree that scrolls",
+      "description": "Ten experiment cards on three levels in a chart narrower than the tree: the cards keep their size and the tree scrolls.",
+      "tags": ["decisiontree", "tree", "scroll", "dom", "large"],
+      "category": "decisiontree",
+      "traceTypes": ["decisiontree"],
+      "size": { "width": 760, "height": 560 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/decisiontree/wide.webp",
+      "thumbnailSize": { "width": 640, "height": 472 },
+      "primaryFamily": "hierarchical",
+      "secondaryFamilies": [],
+      "chartTypes": ["decisiontree"],
+      "contentKind": "chart",
+      "features": ["dom", "large", "scroll", "tree"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/hierarchical/decision-tree"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/decisiontree/wide.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/decisiontree/wide.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
       "id": "demos/airline-globe/carrier-portfolio",
       "title": "Airline industry: Airline route portfolios",
       "description": "Carrier route counts and median distance, with bubbles sized by airports reached in the historical sample.",
@@ -4397,6 +4712,1196 @@
             "state": "rendered",
             "method": "gallery-thumbnail",
             "artifact": "gallery/thumbs/demos/airline-globe/world-network.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/close-races-2026/closest-ladder",
+      "title": "2026 close races: Every competitive Senate and governor race, closest first",
+      "description": "Every competitive Senate and governor race, closest first. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
+      "tags": ["demo", "election", "polling", "dot-plot", "scatter"],
+      "category": "demos",
+      "traceTypes": ["scatter"],
+      "size": { "width": 960, "height": 640 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/close-races-2026/closest-ladder.webp",
+      "thumbnailSize": { "width": 640, "height": 427 },
+      "primaryFamily": "relationships",
+      "secondaryFamilies": [],
+      "chartTypes": ["scatter"],
+      "contentKind": "demo",
+      "features": ["demo", "dot-plot", "election", "polling"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/scatter"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/close-races-2026/closest-ladder.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/close-races-2026/closest-ladder.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/close-races-2026/generic-ballot",
+      "title": "2026 close races: The national generic congressional ballot",
+      "description": "The national generic congressional ballot. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
+      "tags": ["demo", "election", "polling", "line", "time-series"],
+      "category": "demos",
+      "traceTypes": ["scatter"],
+      "size": { "width": 960, "height": 420 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/close-races-2026/generic-ballot.webp",
+      "thumbnailSize": { "width": 640, "height": 280 },
+      "primaryFamily": "time-series",
+      "secondaryFamilies": [],
+      "chartTypes": ["line"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "line", "polling", "time-series"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/line"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/close-races-2026/generic-ballot.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/close-races-2026/generic-ballot.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/close-races-2026/generic-margin",
+      "title": "2026 close races: The generic-ballot margin over time",
+      "description": "The generic-ballot margin over time. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
+      "tags": ["demo", "election", "polling", "area", "time-series"],
+      "category": "demos",
+      "traceTypes": ["scatter"],
+      "size": { "width": 960, "height": 380 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/close-races-2026/generic-margin.webp",
+      "thumbnailSize": { "width": 640, "height": 253 },
+      "primaryFamily": "time-series",
+      "secondaryFamilies": [],
+      "chartTypes": ["line"],
+      "contentKind": "demo",
+      "features": ["area", "demo", "election", "polling", "time-series"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/line"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/close-races-2026/generic-margin.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/close-races-2026/generic-margin.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/close-races-2026/gov-ladder",
+      "title": "2026 close races: Governor polling averages and the range of recent polls",
+      "description": "Governor polling averages and the range of recent polls. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
+      "tags": ["demo", "election", "polling", "dot-plot", "error-bars"],
+      "category": "demos",
+      "traceTypes": ["scatter"],
+      "size": { "width": 960, "height": 480 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/close-races-2026/gov-ladder.webp",
+      "thumbnailSize": { "width": 640, "height": 320 },
+      "primaryFamily": "relationships",
+      "secondaryFamilies": [],
+      "chartTypes": ["scatter"],
+      "contentKind": "demo",
+      "features": ["demo", "dot-plot", "election", "error-bars", "polling"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/scatter"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/close-races-2026/gov-ladder.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/close-races-2026/gov-ladder.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/close-races-2026/gov-map",
+      "title": "2026 close races: Competitive governor races by current polling margin",
+      "description": "Competitive governor races by current polling margin. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
+      "tags": ["demo", "election", "polling", "choropleth", "geo", "map"],
+      "category": "demos",
+      "traceTypes": ["choropleth"],
+      "size": { "width": 960, "height": 440 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/close-races-2026/gov-map.webp",
+      "thumbnailSize": { "width": 640, "height": 293 },
+      "primaryFamily": "maps",
+      "secondaryFamilies": [],
+      "chartTypes": ["choropleth"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "geo", "map", "polling"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/maps/choropleth"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/close-races-2026/gov-map.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/close-races-2026/gov-map.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/close-races-2026/gov-ratings",
+      "title": "2026 close races: What three rating desks call each governor race",
+      "description": "What three rating desks call each governor race. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
+      "tags": ["demo", "election", "polling", "heatmap"],
+      "category": "demos",
+      "traceTypes": ["heatmap"],
+      "size": { "width": 960, "height": 480 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/close-races-2026/gov-ratings.webp",
+      "thumbnailSize": { "width": 640, "height": 320 },
+      "primaryFamily": "scientific",
+      "secondaryFamilies": [],
+      "chartTypes": ["heatmap"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "polling"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/scientific/heatmap"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/close-races-2026/gov-ratings.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/close-races-2026/gov-ratings.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/close-races-2026/gov-shift",
+      "title": "2026 close races: Governor: the last result versus the polls now",
+      "description": "Governor: the last result versus the polls now. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
+      "tags": ["demo", "election", "polling", "dumbbell"],
+      "category": "demos",
+      "traceTypes": ["scatter"],
+      "size": { "width": 960, "height": 480 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/close-races-2026/gov-shift.webp",
+      "thumbnailSize": { "width": 640, "height": 320 },
+      "primaryFamily": "relationships",
+      "secondaryFamilies": [],
+      "chartTypes": ["scatter"],
+      "contentKind": "demo",
+      "features": ["demo", "dumbbell", "election", "polling"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/scatter"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/close-races-2026/gov-shift.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/close-races-2026/gov-shift.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/close-races-2026/gov-trend",
+      "title": "2026 close races: Governor polling margins, month by month",
+      "description": "Governor polling margins, month by month. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
+      "tags": ["demo", "election", "polling", "line", "time-series"],
+      "category": "demos",
+      "traceTypes": ["scatter"],
+      "size": { "width": 960, "height": 460 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/close-races-2026/gov-trend.webp",
+      "thumbnailSize": { "width": 640, "height": 307 },
+      "primaryFamily": "time-series",
+      "secondaryFamilies": [],
+      "chartTypes": ["line"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "line", "polling", "time-series"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/line"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/close-races-2026/gov-trend.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/close-races-2026/gov-trend.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/close-races-2026/house-2024",
+      "title": "2026 close races: How close the closest House races were in 2024",
+      "description": "How close the closest House races were in 2024. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
+      "tags": ["demo", "election", "polling", "bar", "log-axis"],
+      "category": "demos",
+      "traceTypes": ["bar"],
+      "size": { "width": 960, "height": 520 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/close-races-2026/house-2024.webp",
+      "thumbnailSize": { "width": 640, "height": 347 },
+      "primaryFamily": "basic",
+      "secondaryFamilies": [],
+      "chartTypes": ["bar"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "log-axis", "polling"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/bar"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/close-races-2026/house-2024.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/close-races-2026/house-2024.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/close-races-2026/house-balance",
+      "title": "2026 close races: All 435 House seats by rating",
+      "description": "All 435 House seats by rating. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
+      "tags": ["demo", "election", "polling", "bar", "stacked"],
+      "category": "demos",
+      "traceTypes": ["bar"],
+      "size": { "width": 960, "height": 280 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/close-races-2026/house-balance.webp",
+      "thumbnailSize": { "width": 640, "height": 187 },
+      "primaryFamily": "basic",
+      "secondaryFamilies": [],
+      "chartTypes": ["bar", "stacked-bar"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "polling", "stacked"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/bar"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/close-races-2026/house-balance.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/close-races-2026/house-balance.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/close-races-2026/house-path",
+      "title": "2026 close races: The House path to 218",
+      "description": "The House path to 218. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
+      "tags": ["demo", "election", "polling", "waterfall"],
+      "category": "demos",
+      "traceTypes": ["waterfall"],
+      "size": { "width": 960, "height": 440 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/close-races-2026/house-path.webp",
+      "thumbnailSize": { "width": 640, "height": 293 },
+      "primaryFamily": "financial",
+      "secondaryFamilies": [],
+      "chartTypes": ["waterfall"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "polling"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/financial/waterfall"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/close-races-2026/house-path.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/close-races-2026/house-path.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/close-races-2026/house-states",
+      "title": "2026 close races: Where the competitive House districts are",
+      "description": "Where the competitive House districts are. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
+      "tags": ["demo", "election", "polling", "bar", "stacked"],
+      "category": "demos",
+      "traceTypes": ["bar"],
+      "size": { "width": 960, "height": 420 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/close-races-2026/house-states.webp",
+      "thumbnailSize": { "width": 640, "height": 280 },
+      "primaryFamily": "basic",
+      "secondaryFamilies": [],
+      "chartTypes": ["bar", "stacked-bar"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "polling", "stacked"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/bar"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/close-races-2026/house-states.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/close-races-2026/house-states.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/close-races-2026/house-table",
+      "title": "2026 close races: The House toss-ups",
+      "description": "The House toss-ups. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
+      "tags": ["demo", "election", "polling", "table"],
+      "category": "demos",
+      "traceTypes": ["table"],
+      "size": { "width": 960, "height": 640 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/close-races-2026/house-table.webp",
+      "thumbnailSize": { "width": 640, "height": 427 },
+      "primaryFamily": "basic",
+      "secondaryFamilies": [],
+      "chartTypes": ["table"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "polling"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/table"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/close-races-2026/house-table.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/close-races-2026/house-table.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/close-races-2026/house-tossups",
+      "title": "2026 close races: Toss-up and lean districts: president versus House in 2024",
+      "description": "Toss-up and lean districts: president versus House in 2024. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
+      "tags": ["demo", "election", "polling", "scatter"],
+      "category": "demos",
+      "traceTypes": ["scatter"],
+      "size": { "width": 960, "height": 560 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/close-races-2026/house-tossups.webp",
+      "thumbnailSize": { "width": 640, "height": 373 },
+      "primaryFamily": "relationships",
+      "secondaryFamilies": [],
+      "chartTypes": ["scatter"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "polling"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/scatter"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/close-races-2026/house-tossups.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/close-races-2026/house-tossups.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/close-races-2026/house-treemap",
+      "title": "2026 close races: Competitive House districts by rating and state",
+      "description": "Competitive House districts by rating and state. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
+      "tags": ["demo", "election", "polling", "treemap", "sunburst", "hierarchy"],
+      "category": "demos",
+      "traceTypes": ["treemap"],
+      "size": { "width": 960, "height": 560 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/close-races-2026/house-treemap.webp",
+      "thumbnailSize": { "width": 640, "height": 373 },
+      "primaryFamily": "hierarchical",
+      "secondaryFamilies": [],
+      "chartTypes": ["treemap"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "hierarchy", "polling", "sunburst"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/hierarchical/treemap"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/close-races-2026/house-treemap.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/close-races-2026/house-treemap.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/close-races-2026/scoreboard",
+      "title": "2026 close races: The closest margins on the 2026 ballot",
+      "description": "The closest margins on the 2026 ballot. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
+      "tags": ["demo", "election", "polling", "indicator"],
+      "category": "demos",
+      "traceTypes": ["indicator"],
+      "size": { "width": 960, "height": 300 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/close-races-2026/scoreboard.webp",
+      "thumbnailSize": { "width": 640, "height": 200 },
+      "primaryFamily": "financial",
+      "secondaryFamilies": [],
+      "chartTypes": ["indicator"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "polling"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/financial/indicator"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/close-races-2026/scoreboard.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/close-races-2026/scoreboard.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/close-races-2026/senate-3d",
+      "title": "2026 close races: Presidential margin, polling margin and cash in 3D",
+      "description": "Presidential margin, polling margin and cash in 3D. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
+      "tags": ["demo", "election", "polling", "scatter3d", "3d"],
+      "category": "demos",
+      "traceTypes": ["scatter3d"],
+      "size": { "width": 960, "height": 560 },
+      "threeD": true,
+      "thumbnail": "gallery/thumbs/demos/close-races-2026/senate-3d.webp",
+      "thumbnailSize": { "width": 640, "height": 373 },
+      "primaryFamily": "3d",
+      "secondaryFamilies": [],
+      "chartTypes": ["scatter3d"],
+      "contentKind": "demo",
+      "features": ["3d", "demo", "election", "polling"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/3d/scatter3d"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/close-races-2026/senate-3d.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/close-races-2026/senate-3d.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "native-3d"
+    },
+    {
+      "id": "demos/close-races-2026/senate-balance",
+      "title": "2026 close races: The Senate, seat by seat, by rating",
+      "description": "The Senate, seat by seat, by rating. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
+      "tags": ["demo", "election", "polling", "bar", "stacked"],
+      "category": "demos",
+      "traceTypes": ["bar"],
+      "size": { "width": 960, "height": 300 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/close-races-2026/senate-balance.webp",
+      "thumbnailSize": { "width": 640, "height": 200 },
+      "primaryFamily": "basic",
+      "secondaryFamilies": [],
+      "chartTypes": ["bar", "stacked-bar"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "polling", "stacked"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/bar"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/close-races-2026/senate-balance.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/close-races-2026/senate-balance.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/close-races-2026/senate-cash",
+      "title": "2026 close races: Cash advantage and polling margin",
+      "description": "Cash advantage and polling margin. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
+      "tags": ["demo", "election", "polling", "bubble", "scatter"],
+      "category": "demos",
+      "traceTypes": ["scatter"],
+      "size": { "width": 960, "height": 480 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/close-races-2026/senate-cash.webp",
+      "thumbnailSize": { "width": 640, "height": 320 },
+      "primaryFamily": "relationships",
+      "secondaryFamilies": [],
+      "chartTypes": ["bubble"],
+      "contentKind": "demo",
+      "features": ["bubble", "demo", "election", "polling"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/bubble"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/close-races-2026/senate-cash.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/close-races-2026/senate-cash.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/close-races-2026/senate-flow",
+      "title": "2026 close races: From sitting party to rating to polling leader",
+      "description": "From sitting party to rating to polling leader. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
+      "tags": ["demo", "election", "polling", "sankey"],
+      "category": "demos",
+      "traceTypes": ["sankey"],
+      "size": { "width": 960, "height": 440 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/close-races-2026/senate-flow.webp",
+      "thumbnailSize": { "width": 640, "height": 293 },
+      "primaryFamily": "networks",
+      "secondaryFamilies": [],
+      "chartTypes": ["sankey"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "polling"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/hierarchical/sankey"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/close-races-2026/senate-flow.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/close-races-2026/senate-flow.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/close-races-2026/senate-forecast",
+      "title": "2026 close races: Prediction-market prices in the competitive Senate races",
+      "description": "Prediction-market prices in the competitive Senate races. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
+      "tags": ["demo", "election", "polling", "bar", "stacked"],
+      "category": "demos",
+      "traceTypes": ["bar"],
+      "size": { "width": 960, "height": 480 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/close-races-2026/senate-forecast.webp",
+      "thumbnailSize": { "width": 640, "height": 320 },
+      "primaryFamily": "basic",
+      "secondaryFamilies": [],
+      "chartTypes": ["bar", "stacked-bar"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "polling", "stacked"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/bar"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/close-races-2026/senate-forecast.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/close-races-2026/senate-forecast.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/close-races-2026/senate-ladder",
+      "title": "2026 close races: Senate polling averages and the range of recent polls",
+      "description": "Senate polling averages and the range of recent polls. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
+      "tags": ["demo", "election", "polling", "dot-plot", "error-bars"],
+      "category": "demos",
+      "traceTypes": ["scatter"],
+      "size": { "width": 960, "height": 520 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/close-races-2026/senate-ladder.webp",
+      "thumbnailSize": { "width": 640, "height": 347 },
+      "primaryFamily": "relationships",
+      "secondaryFamilies": [],
+      "chartTypes": ["scatter"],
+      "contentKind": "demo",
+      "features": ["demo", "dot-plot", "election", "error-bars", "polling"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/scatter"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/close-races-2026/senate-ladder.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/close-races-2026/senate-ladder.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/close-races-2026/senate-map",
+      "title": "2026 close races: Competitive Senate races by current polling margin",
+      "description": "Competitive Senate races by current polling margin. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
+      "tags": ["demo", "election", "polling", "choropleth", "geo", "map"],
+      "category": "demos",
+      "traceTypes": ["choropleth"],
+      "size": { "width": 960, "height": 440 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/close-races-2026/senate-map.webp",
+      "thumbnailSize": { "width": 640, "height": 293 },
+      "primaryFamily": "maps",
+      "secondaryFamilies": [],
+      "chartTypes": ["choropleth"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "geo", "map", "polling"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/maps/choropleth"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/close-races-2026/senate-map.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/close-races-2026/senate-map.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/close-races-2026/senate-money",
+      "title": "2026 close races: Senate fundraising in the competitive races",
+      "description": "Senate fundraising in the competitive races. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
+      "tags": ["demo", "election", "polling", "bar", "grouped"],
+      "category": "demos",
+      "traceTypes": ["bar"],
+      "size": { "width": 960, "height": 520 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/close-races-2026/senate-money.webp",
+      "thumbnailSize": { "width": 640, "height": 347 },
+      "primaryFamily": "basic",
+      "secondaryFamilies": [],
+      "chartTypes": ["bar", "grouped-bar"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "grouped", "polling"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/bar"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/close-races-2026/senate-money.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/close-races-2026/senate-money.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/close-races-2026/senate-poll-spread",
+      "title": "2026 close races: How much recent Senate polls disagree",
+      "description": "How much recent Senate polls disagree. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
+      "tags": ["demo", "election", "polling", "box", "strip"],
+      "category": "demos",
+      "traceTypes": ["box"],
+      "size": { "width": 960, "height": 460 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/close-races-2026/senate-poll-spread.webp",
+      "thumbnailSize": { "width": 640, "height": 307 },
+      "primaryFamily": "statistical",
+      "secondaryFamilies": [],
+      "chartTypes": ["box"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "polling", "strip"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/statistical/box"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/close-races-2026/senate-poll-spread.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/close-races-2026/senate-poll-spread.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/close-races-2026/senate-polls",
+      "title": "2026 close races: Every recent poll in the closest Senate races",
+      "description": "Every recent poll in the closest Senate races. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
+      "tags": ["demo", "election", "polling", "scatter", "error-bars", "time-series"],
+      "category": "demos",
+      "traceTypes": ["scatter"],
+      "size": { "width": 960, "height": 460 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/close-races-2026/senate-polls.webp",
+      "thumbnailSize": { "width": 640, "height": 307 },
+      "primaryFamily": "time-series",
+      "secondaryFamilies": [],
+      "chartTypes": ["line"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "error-bars", "polling", "time-series"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/line"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/close-races-2026/senate-polls.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/close-races-2026/senate-polls.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/close-races-2026/senate-profiles",
+      "title": "2026 close races: Competitive Senate races on six axes",
+      "description": "Competitive Senate races on six axes. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
+      "tags": ["demo", "election", "polling", "parcoords"],
+      "category": "demos",
+      "traceTypes": ["parcoords"],
+      "size": { "width": 960, "height": 460 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/close-races-2026/senate-profiles.webp",
+      "thumbnailSize": { "width": 640, "height": 307 },
+      "primaryFamily": "relationships",
+      "secondaryFamilies": [],
+      "chartTypes": ["parcoords"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "polling"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/statistical/parallel-coordinates"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/close-races-2026/senate-profiles.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/close-races-2026/senate-profiles.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/close-races-2026/senate-ratings",
+      "title": "2026 close races: What three rating desks call each Senate race",
+      "description": "What three rating desks call each Senate race. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
+      "tags": ["demo", "election", "polling", "heatmap"],
+      "category": "demos",
+      "traceTypes": ["heatmap"],
+      "size": { "width": 960, "height": 520 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/close-races-2026/senate-ratings.webp",
+      "thumbnailSize": { "width": 640, "height": 347 },
+      "primaryFamily": "scientific",
+      "secondaryFamilies": [],
+      "chartTypes": ["heatmap"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "polling"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/scientific/heatmap"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/close-races-2026/senate-ratings.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/close-races-2026/senate-ratings.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/close-races-2026/senate-shares",
+      "title": "2026 close races: Senate support, including the undecided",
+      "description": "Senate support, including the undecided. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
+      "tags": ["demo", "election", "polling", "bar", "stacked"],
+      "category": "demos",
+      "traceTypes": ["bar"],
+      "size": { "width": 960, "height": 520 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/close-races-2026/senate-shares.webp",
+      "thumbnailSize": { "width": 640, "height": 347 },
+      "primaryFamily": "basic",
+      "secondaryFamilies": [],
+      "chartTypes": ["bar", "stacked-bar"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "polling", "stacked"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/bar"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/close-races-2026/senate-shares.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/close-races-2026/senate-shares.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/close-races-2026/senate-shift",
+      "title": "2026 close races: Senate: the last result for each seat versus the polls now",
+      "description": "Senate: the last result for each seat versus the polls now. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
+      "tags": ["demo", "election", "polling", "dumbbell"],
+      "category": "demos",
+      "traceTypes": ["scatter"],
+      "size": { "width": 960, "height": 520 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/close-races-2026/senate-shift.webp",
+      "thumbnailSize": { "width": 640, "height": 347 },
+      "primaryFamily": "relationships",
+      "secondaryFamilies": [],
+      "chartTypes": ["scatter"],
+      "contentKind": "demo",
+      "features": ["demo", "dumbbell", "election", "polling"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/scatter"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/close-races-2026/senate-shift.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/close-races-2026/senate-shift.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/close-races-2026/senate-sim",
+      "title": "2026 close races: Illustration: how polling error spreads Senate outcomes",
+      "description": "Illustration: how polling error spreads Senate outcomes. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
+      "tags": ["demo", "election", "polling", "histogram", "simulation"],
+      "category": "demos",
+      "traceTypes": ["histogram"],
+      "size": { "width": 960, "height": 440 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/close-races-2026/senate-sim.webp",
+      "thumbnailSize": { "width": 640, "height": 293 },
+      "primaryFamily": "statistical",
+      "secondaryFamilies": [],
+      "chartTypes": ["histogram"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "polling", "simulation"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/statistical/histogram"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/close-races-2026/senate-sim.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/close-races-2026/senate-sim.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/close-races-2026/senate-sim-races",
+      "title": "2026 close races: Illustration: which races flip most often under polling error",
+      "description": "Illustration: which races flip most often under polling error. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
+      "tags": ["demo", "election", "polling", "bar", "simulation"],
+      "category": "demos",
+      "traceTypes": ["bar"],
+      "size": { "width": 960, "height": 480 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/close-races-2026/senate-sim-races.webp",
+      "thumbnailSize": { "width": 640, "height": 320 },
+      "primaryFamily": "basic",
+      "secondaryFamilies": [],
+      "chartTypes": ["bar"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "polling", "simulation"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/bar"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/close-races-2026/senate-sim-races.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/close-races-2026/senate-sim-races.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/close-races-2026/senate-split",
+      "title": "2026 close races: Senate polling versus the 2024 presidential margin",
+      "description": "Senate polling versus the 2024 presidential margin. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
+      "tags": ["demo", "election", "polling", "scatter"],
+      "category": "demos",
+      "traceTypes": ["scatter"],
+      "size": { "width": 960, "height": 520 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/close-races-2026/senate-split.webp",
+      "thumbnailSize": { "width": 640, "height": 347 },
+      "primaryFamily": "relationships",
+      "secondaryFamilies": [],
+      "chartTypes": ["scatter"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "polling"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/scatter"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/close-races-2026/senate-split.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/close-races-2026/senate-split.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/close-races-2026/senate-trend",
+      "title": "2026 close races: Senate polling margins, month by month",
+      "description": "Senate polling margins, month by month. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
+      "tags": ["demo", "election", "polling", "line", "time-series"],
+      "category": "demos",
+      "traceTypes": ["scatter"],
+      "size": { "width": 960, "height": 460 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/close-races-2026/senate-trend.webp",
+      "thumbnailSize": { "width": 640, "height": 307 },
+      "primaryFamily": "time-series",
+      "secondaryFamilies": [],
+      "chartTypes": ["line"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "line", "polling", "time-series"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/line"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/close-races-2026/senate-trend.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/close-races-2026/senate-trend.webp"
           }
         }
       ],
@@ -5925,6 +7430,1178 @@
       ],
       "api": "figure",
       "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/election-2026/apportionment-heatmap",
+      "title": "2026 election: Seven censuses of House representation",
+      "description": "Seven censuses of House representation. Official-source snapshot; scenarios and illustrations are explicitly labeled.",
+      "tags": ["demo", "election", "nonpartisan", "heatmap", "scientific"],
+      "category": "demos",
+      "traceTypes": ["heatmap"],
+      "size": { "width": 960, "height": 880 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/election-2026/apportionment-heatmap.webp",
+      "thumbnailSize": { "width": 640, "height": 587 },
+      "primaryFamily": "scientific",
+      "secondaryFamilies": [],
+      "chartTypes": ["heatmap"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "nonpartisan", "scientific"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/scientific/heatmap"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/election-2026/apportionment-heatmap.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/election-2026/apportionment-heatmap.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/election-2026/counting-order",
+      "title": "2026 election: Illustration: counting order can change the apparent lead",
+      "description": "Illustration: counting order can change the apparent lead. Official-source snapshot; scenarios and illustrations are explicitly labeled.",
+      "tags": ["demo", "election", "nonpartisan", "scatter", "lines"],
+      "category": "demos",
+      "traceTypes": ["scatter"],
+      "size": { "width": 960, "height": 440 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/election-2026/counting-order.webp",
+      "thumbnailSize": { "width": 640, "height": 293 },
+      "primaryFamily": "time-series",
+      "secondaryFamilies": [],
+      "chartTypes": ["line"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "lines", "nonpartisan"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/line"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/election-2026/counting-order.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/election-2026/counting-order.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/election-2026/delegations",
+      "title": "2026 election: One House, four regions, fifty states",
+      "description": "One House, four regions, fifty states. Official-source snapshot; scenarios and illustrations are explicitly labeled.",
+      "tags": [
+        "demo",
+        "election",
+        "nonpartisan",
+        "treemap",
+        "sunburst",
+        "icicle",
+        "hierarchical",
+        "react"
+      ],
+      "category": "demos",
+      "traceTypes": ["treemap"],
+      "size": { "width": 960, "height": 560 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/election-2026/delegations.webp",
+      "thumbnailSize": { "width": 640, "height": 373 },
+      "primaryFamily": "hierarchical",
+      "secondaryFamilies": [],
+      "chartTypes": ["treemap"],
+      "contentKind": "demo",
+      "features": [
+        "demo",
+        "election",
+        "hierarchical",
+        "icicle",
+        "nonpartisan",
+        "react",
+        "sunburst"
+      ],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/hierarchical/treemap"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/election-2026/delegations.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/election-2026/delegations.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/election-2026/house-change",
+      "title": "2026 election: The change from one House election to the next",
+      "description": "The change from one House election to the next. Official-source snapshot; scenarios and illustrations are explicitly labeled.",
+      "tags": ["demo", "election", "nonpartisan", "bar", "react"],
+      "category": "demos",
+      "traceTypes": ["bar"],
+      "size": { "width": 960, "height": 440 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/election-2026/house-change.webp",
+      "thumbnailSize": { "width": 640, "height": 293 },
+      "primaryFamily": "basic",
+      "secondaryFamilies": [],
+      "chartTypes": ["bar"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "nonpartisan", "react"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/bar"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/election-2026/house-change.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/election-2026/house-change.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/election-2026/house-history",
+      "title": "2026 election: House election history, 1996–2024",
+      "description": "House election history, 1996–2024. Official-source snapshot; scenarios and illustrations are explicitly labeled.",
+      "tags": ["demo", "election", "nonpartisan", "bar", "stacked"],
+      "category": "demos",
+      "traceTypes": ["bar"],
+      "size": { "width": 960, "height": 440 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/election-2026/house-history.webp",
+      "thumbnailSize": { "width": 640, "height": 293 },
+      "primaryFamily": "basic",
+      "secondaryFamilies": [],
+      "chartTypes": ["bar", "stacked-bar"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "nonpartisan", "stacked"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/bar"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/election-2026/house-history.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/election-2026/house-history.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/election-2026/house-map",
+      "title": "2026 election: Every state’s House delegation",
+      "description": "Every state’s House delegation. Official-source snapshot; scenarios and illustrations are explicitly labeled.",
+      "tags": ["demo", "election", "nonpartisan", "choropleth", "geo", "map", "react"],
+      "category": "demos",
+      "traceTypes": ["choropleth"],
+      "size": { "width": 960, "height": 440 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/election-2026/house-map.webp",
+      "thumbnailSize": { "width": 640, "height": 293 },
+      "primaryFamily": "maps",
+      "secondaryFamilies": [],
+      "chartTypes": ["choropleth"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "geo", "map", "nonpartisan", "react"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/maps/choropleth"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/election-2026/house-map.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/election-2026/house-map.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/election-2026/house-table",
+      "title": "2026 election: The historical numbers, including unresolved seats",
+      "description": "The historical numbers, including unresolved seats. Official-source snapshot; scenarios and illustrations are explicitly labeled.",
+      "tags": ["demo", "election", "nonpartisan", "table"],
+      "category": "demos",
+      "traceTypes": ["table"],
+      "size": { "width": 960, "height": 510 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/election-2026/house-table.webp",
+      "thumbnailSize": { "width": 640, "height": 340 },
+      "primaryFamily": "basic",
+      "secondaryFamilies": [],
+      "chartTypes": ["table"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "nonpartisan"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/table"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/election-2026/house-table.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/election-2026/house-table.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/election-2026/overview",
+      "title": "2026 election: The federal ballot in four numbers",
+      "description": "The federal ballot in four numbers. Official-source snapshot; scenarios and illustrations are explicitly labeled.",
+      "tags": ["demo", "election", "nonpartisan", "indicator", "dashboard"],
+      "category": "demos",
+      "traceTypes": ["indicator"],
+      "size": { "width": 960, "height": 440 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/election-2026/overview.webp",
+      "thumbnailSize": { "width": 640, "height": 293 },
+      "primaryFamily": "financial",
+      "secondaryFamilies": [],
+      "chartTypes": ["indicator"],
+      "contentKind": "demo",
+      "features": ["dashboard", "demo", "election", "nonpartisan"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/financial/indicator"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/election-2026/overview.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/election-2026/overview.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/election-2026/past-close-races",
+      "title": "2026 election: The closest 2024 presidential state results",
+      "description": "The closest 2024 presidential state results. Official-source snapshot; scenarios and illustrations are explicitly labeled.",
+      "tags": ["demo", "election", "nonpartisan", "scatter", "markers", "lines"],
+      "category": "demos",
+      "traceTypes": ["scatter"],
+      "size": { "width": 960, "height": 440 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/election-2026/past-close-races.webp",
+      "thumbnailSize": { "width": 640, "height": 293 },
+      "primaryFamily": "time-series",
+      "secondaryFamilies": [],
+      "chartTypes": ["line"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "lines", "markers", "nonpartisan"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/line"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/election-2026/past-close-races.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/election-2026/past-close-races.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/election-2026/past-margin-map",
+      "title": "2026 election: 2024 presidential margins: historical context",
+      "description": "2024 presidential margins: historical context. Official-source snapshot; scenarios and illustrations are explicitly labeled.",
+      "tags": ["demo", "election", "nonpartisan", "choropleth", "geo", "map"],
+      "category": "demos",
+      "traceTypes": ["choropleth"],
+      "size": { "width": 960, "height": 440 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/election-2026/past-margin-map.webp",
+      "thumbnailSize": { "width": 640, "height": 293 },
+      "primaryFamily": "maps",
+      "secondaryFamilies": [],
+      "chartTypes": ["choropleth"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "geo", "map", "nonpartisan"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/maps/choropleth"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/election-2026/past-margin-map.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/election-2026/past-margin-map.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/election-2026/people-per-seat",
+      "title": "2026 election: Average population per representative",
+      "description": "Average population per representative. Official-source snapshot; scenarios and illustrations are explicitly labeled.",
+      "tags": ["demo", "election", "nonpartisan", "scatter", "markers"],
+      "category": "demos",
+      "traceTypes": ["scatter"],
+      "size": { "width": 960, "height": 820 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/election-2026/people-per-seat.webp",
+      "thumbnailSize": { "width": 640, "height": 547 },
+      "primaryFamily": "relationships",
+      "secondaryFamilies": [],
+      "chartTypes": ["scatter"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "markers", "nonpartisan"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/scatter"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/election-2026/people-per-seat.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/election-2026/people-per-seat.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/election-2026/population-3d",
+      "title": "2026 election: Population, House seats and 2024 presidential votes",
+      "description": "Population, House seats and 2024 presidential votes. Official-source snapshot; scenarios and illustrations are explicitly labeled.",
+      "tags": ["demo", "election", "nonpartisan", "scatter3d", "3d"],
+      "category": "demos",
+      "traceTypes": ["scatter3d"],
+      "size": { "width": 960, "height": 560 },
+      "threeD": true,
+      "thumbnail": "gallery/thumbs/demos/election-2026/population-3d.webp",
+      "thumbnailSize": { "width": 640, "height": 373 },
+      "primaryFamily": "3d",
+      "secondaryFamilies": [],
+      "chartTypes": ["scatter3d"],
+      "contentKind": "demo",
+      "features": ["3d", "demo", "election", "nonpartisan"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/3d/scatter3d"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/election-2026/population-3d.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/election-2026/population-3d.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "native-3d"
+    },
+    {
+      "id": "demos/election-2026/population-seats",
+      "title": "2026 election: Population and House seats",
+      "description": "Population and House seats. Official-source snapshot; scenarios and illustrations are explicitly labeled.",
+      "tags": ["demo", "election", "nonpartisan", "scatter", "markers", "bubble"],
+      "category": "demos",
+      "traceTypes": ["scatter"],
+      "size": { "width": 960, "height": 440 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/election-2026/population-seats.webp",
+      "thumbnailSize": { "width": 640, "height": 293 },
+      "primaryFamily": "relationships",
+      "secondaryFamilies": [],
+      "chartTypes": ["bubble"],
+      "contentKind": "demo",
+      "features": ["bubble", "demo", "election", "markers", "nonpartisan"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/bubble"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/election-2026/population-seats.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/election-2026/population-seats.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/election-2026/regional-3d",
+      "title": "2026 election: Regional House delegations in three dimensions",
+      "description": "Regional House delegations in three dimensions. Official-source snapshot; scenarios and illustrations are explicitly labeled.",
+      "tags": ["demo", "election", "nonpartisan", "bar3d", "3d"],
+      "category": "demos",
+      "traceTypes": ["bar3d"],
+      "size": { "width": 960, "height": 560 },
+      "threeD": true,
+      "thumbnail": "gallery/thumbs/demos/election-2026/regional-3d.webp",
+      "thumbnailSize": { "width": 640, "height": 373 },
+      "primaryFamily": "3d",
+      "secondaryFamilies": [],
+      "chartTypes": ["bar3d"],
+      "contentKind": "demo",
+      "features": ["3d", "demo", "election", "nonpartisan"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/3d/bar3d"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/election-2026/regional-3d.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/election-2026/regional-3d.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "native-3d"
+    },
+    {
+      "id": "demos/election-2026/regional-history",
+      "title": "2026 election: How the regional balance changed",
+      "description": "How the regional balance changed. Official-source snapshot; scenarios and illustrations are explicitly labeled.",
+      "tags": ["demo", "election", "nonpartisan", "scatter", "lines", "area", "stackgroup"],
+      "category": "demos",
+      "traceTypes": ["scatter"],
+      "size": { "width": 960, "height": 440 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/election-2026/regional-history.webp",
+      "thumbnailSize": { "width": 640, "height": 293 },
+      "primaryFamily": "time-series",
+      "secondaryFamilies": [],
+      "chartTypes": ["line"],
+      "contentKind": "demo",
+      "features": ["area", "demo", "election", "lines", "nonpartisan", "stackgroup"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/line"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/election-2026/regional-history.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/election-2026/regional-history.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/election-2026/regional-polar",
+      "title": "2026 election: House seats and Senate seats by region",
+      "description": "House seats and Senate seats by region. Official-source snapshot; scenarios and illustrations are explicitly labeled.",
+      "tags": ["demo", "election", "nonpartisan", "barpolar", "polar"],
+      "category": "demos",
+      "traceTypes": ["barpolar"],
+      "size": { "width": 960, "height": 440 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/election-2026/regional-polar.webp",
+      "thumbnailSize": { "width": 640, "height": 293 },
+      "primaryFamily": "polar",
+      "secondaryFamilies": [],
+      "chartTypes": ["barpolar"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "nonpartisan", "polar"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/scientific/barpolar"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/election-2026/regional-polar.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/election-2026/regional-polar.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/election-2026/representation-box",
+      "title": "2026 election: Representation, region by region",
+      "description": "Representation, region by region. Official-source snapshot; scenarios and illustrations are explicitly labeled.",
+      "tags": ["demo", "election", "nonpartisan", "box", "statistical"],
+      "category": "demos",
+      "traceTypes": ["box"],
+      "size": { "width": 960, "height": 440 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/election-2026/representation-box.webp",
+      "thumbnailSize": { "width": 640, "height": 293 },
+      "primaryFamily": "statistical",
+      "secondaryFamilies": [],
+      "chartTypes": ["box"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "nonpartisan", "statistical"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/statistical/box"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/election-2026/representation-box.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/election-2026/representation-box.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/election-2026/representation-violin",
+      "title": "2026 election: The distribution behind the regional summaries",
+      "description": "The distribution behind the regional summaries. Official-source snapshot; scenarios and illustrations are explicitly labeled.",
+      "tags": ["demo", "election", "nonpartisan", "violin", "statistical"],
+      "category": "demos",
+      "traceTypes": ["violin"],
+      "size": { "width": 960, "height": 440 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/election-2026/representation-violin.webp",
+      "thumbnailSize": { "width": 640, "height": 293 },
+      "primaryFamily": "statistical",
+      "secondaryFamilies": [],
+      "chartTypes": ["violin"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "nonpartisan", "statistical"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/statistical/violin"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/election-2026/representation-violin.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/election-2026/representation-violin.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/election-2026/sampling-error",
+      "title": "2026 election: Illustration: what a sampling interval does and does not say",
+      "description": "Illustration: what a sampling interval does and does not say. Official-source snapshot; scenarios and illustrations are explicitly labeled.",
+      "tags": ["demo", "election", "nonpartisan", "scatter", "markers", "error-bars"],
+      "category": "demos",
+      "traceTypes": ["scatter"],
+      "size": { "width": 960, "height": 440 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/election-2026/sampling-error.webp",
+      "thumbnailSize": { "width": 640, "height": 293 },
+      "primaryFamily": "relationships",
+      "secondaryFamilies": [],
+      "chartTypes": ["scatter"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "error-bars", "markers", "nonpartisan"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/scatter"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/election-2026/sampling-error.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/election-2026/sampling-error.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/election-2026/seat-changes",
+      "title": "2026 election: The seats that moved after the 2020 Census",
+      "description": "The seats that moved after the 2020 Census. Official-source snapshot; scenarios and illustrations are explicitly labeled.",
+      "tags": ["demo", "election", "nonpartisan", "waterfall"],
+      "category": "demos",
+      "traceTypes": ["waterfall"],
+      "size": { "width": 960, "height": 440 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/election-2026/seat-changes.webp",
+      "thumbnailSize": { "width": 640, "height": 293 },
+      "primaryFamily": "financial",
+      "secondaryFamilies": [],
+      "chartTypes": ["waterfall"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "nonpartisan"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/financial/waterfall"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/election-2026/seat-changes.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/election-2026/seat-changes.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/election-2026/seat-histogram",
+      "title": "2026 election: How large is a typical delegation?",
+      "description": "How large is a typical delegation?. Official-source snapshot; scenarios and illustrations are explicitly labeled.",
+      "tags": ["demo", "election", "nonpartisan", "histogram", "statistical"],
+      "category": "demos",
+      "traceTypes": ["histogram"],
+      "size": { "width": 960, "height": 440 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/election-2026/seat-histogram.webp",
+      "thumbnailSize": { "width": 640, "height": 293 },
+      "primaryFamily": "statistical",
+      "secondaryFamilies": [],
+      "chartTypes": ["histogram"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "nonpartisan", "statistical"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/statistical/histogram"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/election-2026/seat-histogram.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/election-2026/seat-histogram.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/election-2026/seat-rank",
+      "title": "2026 election: The largest House delegations",
+      "description": "The largest House delegations. Official-source snapshot; scenarios and illustrations are explicitly labeled.",
+      "tags": ["demo", "election", "nonpartisan", "scatter", "markers", "lines"],
+      "category": "demos",
+      "traceTypes": ["scatter"],
+      "size": { "width": 960, "height": 440 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/election-2026/seat-rank.webp",
+      "thumbnailSize": { "width": 640, "height": 293 },
+      "primaryFamily": "time-series",
+      "secondaryFamilies": [],
+      "chartTypes": ["line"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "lines", "markers", "nonpartisan"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/line"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/election-2026/seat-rank.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/election-2026/seat-rank.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/election-2026/senate-control",
+      "title": "2026 election: Scenario: the arithmetic of a Senate majority",
+      "description": "Scenario: the arithmetic of a Senate majority. Official-source snapshot; scenarios and illustrations are explicitly labeled.",
+      "tags": ["demo", "election", "nonpartisan", "scatter", "markers", "react"],
+      "category": "demos",
+      "traceTypes": ["scatter"],
+      "size": { "width": 960, "height": 440 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/election-2026/senate-control.webp",
+      "thumbnailSize": { "width": 640, "height": 293 },
+      "primaryFamily": "relationships",
+      "secondaryFamilies": [],
+      "chartTypes": ["scatter"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "markers", "nonpartisan", "react"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/scatter"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/election-2026/senate-control.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/election-2026/senate-control.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/election-2026/senate-cycle",
+      "title": "2026 election: Why only part of the Senate is on the ballot",
+      "description": "Why only part of the Senate is on the ballot. Official-source snapshot; scenarios and illustrations are explicitly labeled.",
+      "tags": ["demo", "election", "nonpartisan", "pie", "donut"],
+      "category": "demos",
+      "traceTypes": ["pie"],
+      "size": { "width": 960, "height": 440 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/election-2026/senate-cycle.webp",
+      "thumbnailSize": { "width": 640, "height": 293 },
+      "primaryFamily": "hierarchical",
+      "secondaryFamilies": [],
+      "chartTypes": ["donut", "pie"],
+      "contentKind": "demo",
+      "features": ["demo", "donut", "election", "nonpartisan"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/pie"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/election-2026/senate-cycle.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/election-2026/senate-cycle.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/election-2026/senate-exposure",
+      "title": "2026 election: Senate seats on the ballot, by current affiliation",
+      "description": "Senate seats on the ballot, by current affiliation. Official-source snapshot; scenarios and illustrations are explicitly labeled.",
+      "tags": ["demo", "election", "nonpartisan", "bar"],
+      "category": "demos",
+      "traceTypes": ["bar"],
+      "size": { "width": 960, "height": 440 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/election-2026/senate-exposure.webp",
+      "thumbnailSize": { "width": 640, "height": 293 },
+      "primaryFamily": "basic",
+      "secondaryFamilies": [],
+      "chartTypes": ["bar"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "nonpartisan"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/bar"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/election-2026/senate-exposure.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/election-2026/senate-exposure.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/election-2026/senate-flow",
+      "title": "2026 election: The Senate ballot by region and affiliation",
+      "description": "The Senate ballot by region and affiliation. Official-source snapshot; scenarios and illustrations are explicitly labeled.",
+      "tags": ["demo", "election", "nonpartisan", "sankey", "flow"],
+      "category": "demos",
+      "traceTypes": ["sankey"],
+      "size": { "width": 960, "height": 440 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/election-2026/senate-flow.webp",
+      "thumbnailSize": { "width": 640, "height": 293 },
+      "primaryFamily": "networks",
+      "secondaryFamilies": [],
+      "chartTypes": ["sankey"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "flow", "nonpartisan"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/hierarchical/sankey"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/election-2026/senate-flow.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/election-2026/senate-flow.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/election-2026/senate-map",
+      "title": "2026 election: Where Senate seats are on the ballot",
+      "description": "Where Senate seats are on the ballot. Official-source snapshot; scenarios and illustrations are explicitly labeled.",
+      "tags": ["demo", "election", "nonpartisan", "choropleth", "geo", "map"],
+      "category": "demos",
+      "traceTypes": ["choropleth"],
+      "size": { "width": 960, "height": 440 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/election-2026/senate-map.webp",
+      "thumbnailSize": { "width": 640, "height": 293 },
+      "primaryFamily": "maps",
+      "secondaryFamilies": [],
+      "chartTypes": ["choropleth"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "geo", "map", "nonpartisan"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/maps/choropleth"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/election-2026/senate-map.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/election-2026/senate-map.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/election-2026/state-history",
+      "title": "2026 election: The largest delegations through time",
+      "description": "The largest delegations through time. Official-source snapshot; scenarios and illustrations are explicitly labeled.",
+      "tags": ["demo", "election", "nonpartisan", "scatter", "lines"],
+      "category": "demos",
+      "traceTypes": ["scatter"],
+      "size": { "width": 960, "height": 440 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/election-2026/state-history.webp",
+      "thumbnailSize": { "width": 640, "height": 293 },
+      "primaryFamily": "time-series",
+      "secondaryFamilies": [],
+      "chartTypes": ["line"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "lines", "nonpartisan"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/line"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/election-2026/state-history.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/election-2026/state-history.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/election-2026/state-paths",
+      "title": "2026 election: State size, region and the Senate ballot",
+      "description": "State size, region and the Senate ballot. Official-source snapshot; scenarios and illustrations are explicitly labeled.",
+      "tags": ["demo", "election", "nonpartisan", "parcats", "statistical"],
+      "category": "demos",
+      "traceTypes": ["parcats"],
+      "size": { "width": 960, "height": 440 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/election-2026/state-paths.webp",
+      "thumbnailSize": { "width": 640, "height": 293 },
+      "primaryFamily": "networks",
+      "secondaryFamilies": [],
+      "chartTypes": ["parcats"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "nonpartisan", "statistical"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/statistical/parallel-categories"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/election-2026/state-paths.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/election-2026/state-paths.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/election-2026/state-profiles",
+      "title": "2026 election: Fifty states on four parallel axes",
+      "description": "Fifty states on four parallel axes. Official-source snapshot; scenarios and illustrations are explicitly labeled.",
+      "tags": ["demo", "election", "nonpartisan", "parcoords", "statistical"],
+      "category": "demos",
+      "traceTypes": ["parcoords"],
+      "size": { "width": 960, "height": 440 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/election-2026/state-profiles.webp",
+      "thumbnailSize": { "width": 640, "height": 293 },
+      "primaryFamily": "relationships",
+      "secondaryFamilies": [],
+      "chartTypes": ["parcoords"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "nonpartisan", "statistical"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/statistical/parallel-coordinates"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/election-2026/state-profiles.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/election-2026/state-profiles.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/election-2026/vote-composition",
+      "title": "2026 election: The 2024 vote, including other candidates",
+      "description": "The 2024 vote, including other candidates. Official-source snapshot; scenarios and illustrations are explicitly labeled.",
+      "tags": ["demo", "election", "nonpartisan", "bar", "stacked", "react"],
+      "category": "demos",
+      "traceTypes": ["bar"],
+      "size": { "width": 960, "height": 440 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/election-2026/vote-composition.webp",
+      "thumbnailSize": { "width": 640, "height": 293 },
+      "primaryFamily": "basic",
+      "secondaryFamilies": [],
+      "chartTypes": ["bar", "stacked-bar"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "nonpartisan", "react", "stacked"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/bar"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/election-2026/vote-composition.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/election-2026/vote-composition.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/election-2026/vote-contour",
+      "title": "2026 election: Scenario: turnout and support are different quantities",
+      "description": "Scenario: turnout and support are different quantities. Official-source snapshot; scenarios and illustrations are explicitly labeled.",
+      "tags": ["demo", "election", "nonpartisan", "contour", "scientific"],
+      "category": "demos",
+      "traceTypes": ["contour"],
+      "size": { "width": 960, "height": 440 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/demos/election-2026/vote-contour.webp",
+      "thumbnailSize": { "width": 640, "height": 293 },
+      "primaryFamily": "scientific",
+      "secondaryFamilies": [],
+      "chartTypes": ["contour"],
+      "contentKind": "demo",
+      "features": ["demo", "election", "nonpartisan", "scientific"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/scientific/contour"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/election-2026/vote-contour.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/election-2026/vote-contour.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "demos/election-2026/vote-surface",
+      "title": "2026 election: Scenario: the turnout landscape in 3D",
+      "description": "Scenario: the turnout landscape in 3D. Official-source snapshot; scenarios and illustrations are explicitly labeled.",
+      "tags": ["demo", "election", "nonpartisan", "surface", "3d"],
+      "category": "demos",
+      "traceTypes": ["surface"],
+      "size": { "width": 960, "height": 560 },
+      "threeD": true,
+      "thumbnail": "gallery/thumbs/demos/election-2026/vote-surface.webp",
+      "thumbnailSize": { "width": 640, "height": 373 },
+      "primaryFamily": "3d",
+      "secondaryFamilies": [],
+      "chartTypes": ["surface"],
+      "contentKind": "demo",
+      "features": ["3d", "demo", "election", "nonpartisan"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/3d/surface"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/election-2026/vote-surface.ts",
+          "dependencies": [],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/election-2026/vote-surface.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "native-3d"
     },
     {
       "id": "demos/index-funds/asset-growth",
@@ -19009,6 +21686,181 @@
       "renderingDimension": "2d"
     },
     {
+      "id": "horizon/basic",
+      "title": "Horizon: basic",
+      "description": "Five seeded series folded into three bands around zero, blue above and red below.",
+      "tags": ["horizon", "timeseries", "basic"],
+      "category": "horizon",
+      "traceTypes": ["horizon"],
+      "size": { "width": 640, "height": 400 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/horizon/basic.webp",
+      "thumbnailSize": { "width": 640, "height": 400 },
+      "primaryFamily": "statistical",
+      "secondaryFamilies": [],
+      "chartTypes": ["horizon"],
+      "contentKind": "chart",
+      "features": ["basic", "timeseries"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/statistical/horizon"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/horizon/basic.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/horizon/basic.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "horizon/many-series",
+      "title": "Horizon: 500 series",
+      "description": "Five hundred seeded random walks of 1,000 steps each, drawn as a horizon chart in a dozen fills.",
+      "tags": ["horizon", "timeseries", "many series", "performance"],
+      "category": "horizon",
+      "traceTypes": ["horizon"],
+      "size": { "width": 760, "height": 620 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/horizon/many-series.webp",
+      "thumbnailSize": { "width": 640, "height": 522 },
+      "primaryFamily": "statistical",
+      "secondaryFamilies": [],
+      "chartTypes": ["horizon"],
+      "contentKind": "chart",
+      "features": ["many series", "performance", "timeseries"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/statistical/horizon"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/horizon/many-series.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/horizon/many-series.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "horizon/offset-mode",
+      "title": "Horizon: negative values from the top",
+      "description": "`mode: 'offset'` hangs negative bands from the top of each row; positive ones grow from the bottom.",
+      "tags": ["horizon", "timeseries", "mode"],
+      "category": "horizon",
+      "traceTypes": ["horizon"],
+      "size": { "width": 640, "height": 400 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/horizon/offset-mode.webp",
+      "thumbnailSize": { "width": 640, "height": 400 },
+      "primaryFamily": "statistical",
+      "secondaryFamilies": [],
+      "chartTypes": ["horizon"],
+      "contentKind": "chart",
+      "features": ["mode", "timeseries"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/statistical/horizon"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/horizon/offset-mode.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/horizon/offset-mode.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "horizon/origin",
+      "title": "Horizon: temperatures around 18 °C",
+      "description": "Seeded daily means for six cities folded around `origin: 18`, 4 °C a band, with dates on x.",
+      "tags": ["horizon", "timeseries", "origin", "dates"],
+      "category": "horizon",
+      "traceTypes": ["horizon"],
+      "size": { "width": 640, "height": 400 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/horizon/origin.webp",
+      "thumbnailSize": { "width": 640, "height": 400 },
+      "primaryFamily": "statistical",
+      "secondaryFamilies": [],
+      "chartTypes": ["horizon"],
+      "contentKind": "chart",
+      "features": ["dates", "origin", "timeseries"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/statistical/horizon"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/horizon/origin.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/horizon/origin.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "horizon/server-latency",
+      "title": "Horizon: 120 servers over a day",
+      "description": "Latency of 120 seeded servers against the fleet baseline, every five minutes for a day, folded into three bands per row.",
+      "tags": ["horizon", "timeseries", "many series", "small multiples"],
+      "category": "horizon",
+      "traceTypes": ["horizon"],
+      "size": { "width": 900, "height": 640 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/horizon/server-latency.webp",
+      "thumbnailSize": { "width": 640, "height": 455 },
+      "primaryFamily": "statistical",
+      "secondaryFamilies": [],
+      "chartTypes": ["horizon"],
+      "contentKind": "chart",
+      "features": ["many series", "small multiples", "timeseries"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/statistical/horizon"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/horizon/server-latency.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/horizon/server-latency.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
       "id": "icicle/basic",
       "title": "Icicle: basic",
       "description": "Plotly's Eve family tree as columns of cells from the root on the left, sized by value.",
@@ -23236,6 +26088,181 @@
       "renderingDimension": "2d"
     },
     {
+      "id": "ridgeline/basic",
+      "title": "Ridgeline: basic",
+      "description": "Three groups of seeded samples as overlapping density curves with the default style.",
+      "tags": ["ridgeline", "distribution", "kde", "basic"],
+      "category": "ridgeline",
+      "traceTypes": ["ridgeline"],
+      "size": { "width": 640, "height": 400 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/ridgeline/basic.webp",
+      "thumbnailSize": { "width": 640, "height": 400 },
+      "primaryFamily": "statistical",
+      "secondaryFamilies": [],
+      "chartTypes": ["ridgeline"],
+      "contentKind": "chart",
+      "features": ["basic", "distribution", "kde"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/statistical/ridgeline"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/ridgeline/basic.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/ridgeline/basic.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "ridgeline/hard-span",
+      "title": "Ridgeline: bounded values, hard span",
+      "description": "Seeded test scores per class with `spanmode: 'hard'` and a fixed bandwidth, so no curve runs past 0 or 100.",
+      "tags": ["ridgeline", "distribution", "kde", "bandwidth", "span"],
+      "category": "ridgeline",
+      "traceTypes": ["ridgeline"],
+      "size": { "width": 640, "height": 400 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/ridgeline/hard-span.webp",
+      "thumbnailSize": { "width": 640, "height": 400 },
+      "primaryFamily": "statistical",
+      "secondaryFamilies": [],
+      "chartTypes": ["ridgeline"],
+      "contentKind": "chart",
+      "features": ["bandwidth", "distribution", "kde", "span"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/statistical/ridgeline"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/ridgeline/hard-span.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/ridgeline/hard-span.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "ridgeline/many-rows",
+      "title": "Ridgeline: forty rows, a million samples",
+      "description": "A million seeded samples in forty rows, each density estimated from a binned pass and drawn as a fill and an outline.",
+      "tags": ["ridgeline", "distribution", "kde", "performance"],
+      "category": "ridgeline",
+      "traceTypes": ["ridgeline"],
+      "size": { "width": 720, "height": 760 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/ridgeline/many-rows.webp",
+      "thumbnailSize": { "width": 640, "height": 676 },
+      "primaryFamily": "statistical",
+      "secondaryFamilies": [],
+      "chartTypes": ["ridgeline"],
+      "contentKind": "chart",
+      "features": ["distribution", "kde", "performance"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/statistical/ridgeline"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/ridgeline/many-rows.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/ridgeline/many-rows.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "ridgeline/monthly-temperatures",
+      "title": "Ridgeline: daily highs by month",
+      "description": "Twelve months of seeded daily temperature highs as overlapping density curves, colored by each month’s median.",
+      "tags": ["ridgeline", "joyplot", "distribution", "kde", "density"],
+      "category": "ridgeline",
+      "traceTypes": ["ridgeline"],
+      "size": { "width": 760, "height": 620 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/ridgeline/monthly-temperatures.webp",
+      "thumbnailSize": { "width": 640, "height": 522 },
+      "primaryFamily": "statistical",
+      "secondaryFamilies": [],
+      "chartTypes": ["ridgeline"],
+      "contentKind": "chart",
+      "features": ["density", "distribution", "joyplot", "kde"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/statistical/ridgeline"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/ridgeline/monthly-temperatures.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/ridgeline/monthly-temperatures.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "ridgeline/per-row-scale",
+      "title": "Ridgeline: each row scaled on its own",
+      "description": "`normalize: 'row'` gives every row's peak the same height, for comparing shapes rather than densities.",
+      "tags": ["ridgeline", "distribution", "kde", "normalize"],
+      "category": "ridgeline",
+      "traceTypes": ["ridgeline"],
+      "size": { "width": 640, "height": 400 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/ridgeline/per-row-scale.webp",
+      "thumbnailSize": { "width": 640, "height": 400 },
+      "primaryFamily": "statistical",
+      "secondaryFamilies": [],
+      "chartTypes": ["ridgeline"],
+      "contentKind": "chart",
+      "features": ["distribution", "kde", "normalize"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/statistical/ridgeline"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/ridgeline/per-row-scale.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/ridgeline/per-row-scale.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
       "id": "sankey/arrows",
       "title": "Sankey: arrows",
       "description": "Support tickets moving through triage and resolution, with arrowheads on links.",
@@ -23720,6 +26747,41 @@
       "renderingDimension": "2d"
     },
     {
+      "id": "scatter/hexbin",
+      "title": "Scatter: one million points in hexagonal bins",
+      "description": "A million seeded points with `marker.aggregate: 'hexbin'`: GPU hexagonal binning that re-bins as you zoom and pan.",
+      "tags": ["scatter", "markers", "performance", "density", "hexbin"],
+      "category": "scatter",
+      "traceTypes": ["scatter"],
+      "size": { "width": 640, "height": 400 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/scatter/hexbin.webp",
+      "thumbnailSize": { "width": 640, "height": 400 },
+      "primaryFamily": "relationships",
+      "secondaryFamilies": [],
+      "chartTypes": ["scatter"],
+      "contentKind": "chart",
+      "features": ["density", "hexbin", "markers", "performance"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/scatter"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/scatter/hexbin.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/scatter/hexbin.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
       "id": "scatter/image-sprites",
       "title": "Scatter: image sprites",
       "description": "marker.image with embedded SVG data URIs: per-point images, sizes and angles, a translucent trace, and points without an image keeping their symbol.",
@@ -23783,6 +26845,41 @@
             "state": "rendered",
             "method": "gallery-thumbnail",
             "artifact": "gallery/thumbs/scatter/interactive.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "scatter/kde",
+      "title": "Scatter: one million points in a 2D kernel density estimate",
+      "description": "A million seeded points with `marker.aggregate: 'kde'`: counts smoothed by a Gaussian on the GPU, re-estimated as you zoom and pan.",
+      "tags": ["scatter", "markers", "performance", "density", "kde"],
+      "category": "scatter",
+      "traceTypes": ["scatter"],
+      "size": { "width": 640, "height": 400 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/scatter/kde.webp",
+      "thumbnailSize": { "width": 640, "height": 400 },
+      "primaryFamily": "relationships",
+      "secondaryFamilies": [],
+      "chartTypes": ["scatter"],
+      "contentKind": "chart",
+      "features": ["density", "kde", "markers", "performance"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/scatter"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/scatter/kde.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/scatter/kde.webp"
           }
         }
       ],
@@ -24652,6 +27749,41 @@
       "renderingDimension": "2d"
     },
     {
+      "id": "scattergeo/globe-flows",
+      "title": "Map: freight flows on a 3D globe",
+      "description": "Air freight between twelve hubs as arcs over a 3D globe, with particles streaming from origin to destination.",
+      "tags": ["geo", "scattergeo", "globe3d", "3d", "arcs", "flow", "animation", "map"],
+      "category": "scattergeo",
+      "traceTypes": ["scattergeo"],
+      "size": { "width": 900, "height": 640 },
+      "threeD": true,
+      "thumbnail": "gallery/thumbs/scattergeo/globe-flows.webp",
+      "thumbnailSize": { "width": 640, "height": 455 },
+      "primaryFamily": "maps",
+      "secondaryFamilies": [],
+      "chartTypes": ["scattergeo"],
+      "contentKind": "chart",
+      "features": ["3d", "animation", "arcs", "flow", "geo", "globe3d", "map"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/maps/scattergeo"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/scattergeo/globe-flows.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/scattergeo/globe-flows.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
       "id": "scattergeo/great-circles",
       "title": "Map: great-circle routes on a globe",
       "description": "Flight routes from New York as great-circle lines on an orthographic projection.",
@@ -25030,6 +28162,41 @@
             "state": "rendered",
             "method": "gallery-thumbnail",
             "artifact": "gallery/thumbs/scene/plotly-look.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "native-3d"
+    },
+    {
+      "id": "scene/space-time-cube",
+      "title": "Scene: a space-time cube of a courier fleet",
+      "description": "Six couriers’ day in a seeded city: paths rise with time over a street-map floor, stops stand as vertical posts, shadows on the floor.",
+      "tags": ["scene", "3d", "scatter3d", "space-time cube", "trajectories", "map", "time"],
+      "category": "scene",
+      "traceTypes": ["mesh3d", "scatter3d"],
+      "size": { "width": 960, "height": 720 },
+      "threeD": true,
+      "thumbnail": "gallery/thumbs/scene/space-time-cube.webp",
+      "thumbnailSize": { "width": 640, "height": 480 },
+      "primaryFamily": "3d",
+      "secondaryFamilies": [],
+      "chartTypes": ["mesh3d", "scatter3d"],
+      "contentKind": "layout",
+      "features": ["3d", "map", "space-time cube", "time", "trajectories"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/3d/mesh3d", "/charts/3d/scatter3d"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/scene/space-time-cube.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/scene/space-time-cube.webp"
           }
         }
       ],

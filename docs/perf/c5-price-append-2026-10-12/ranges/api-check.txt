@@ -1,0 +1,2 @@
+  note: *** The target project appears to use TypeScript 6.0.3 which is newer than the bundled compiler engine; consider upgrading API Extractor.
+API reports are up to date (22 packages).

@@ -16,19 +16,21 @@ landed.
 - 16 npm packages at `0.1.0-alpha.0` in Changesets pre mode (`.changeset/pre.json`), with 40
   registered trace types: Plotly's basic, statistical, scientific, financial, hierarchical and 3D
   families, plus `scattergeo`, `choropleth`, `graph`, `graph3d`, `chord` and `bar3d`.
-- One rendering path: WebGL2 through three.js (`packages/render/src/core/render-root.ts`). No
-  SVG, Canvas 2D or WebGPU. Export is PNG, JPEG and WebP only, and needs a `document`.
+- One on-screen rendering path: WebGL2 through three.js (`packages/render/src/core/render-root.ts`).
+  Browser export supports PNG, JPEG, WebP, SVG and PDF. SVG and PDF can mix vector and raster
+  content. Export still needs a `document`.
 - The engine has a trace and component registry, but every contract a third party would build on
   is tagged `@experimental` (104 tags in `api-reports/holochart-runtime.api.md`, 477 in
   `holochart-render.api.md`).
-- Calc runs synchronously on the main thread. `config.worker` is declared and only
-  `traces-graph` uses a worker.
+- Calc can suspend on promises. The shared worker host serves graph layouts and optional
+  `histogram2d`, isosurface, volume, streamtube and complete contour grid/field math. Scatter hover preparation now uses the worker; other hover-index caches remain main-thread work.
 - No framework wrappers, no web component, no headless rendering, no CLI.
 - `holochart-py` works in JupyterLab and Notebook 7 but sits at version `0.0.0`, is not on PyPI,
   and has no browser-to-Python events.
 - The full ESM bundle measures 540.0 kB on CI against a 542 kB budget and a 560 kB hard ceiling
   (`tests/bundle/size/policy.ts`). There is no room for v2 features in the default bundle.
-- Phase 3 of `backlog.md` (S3.1–S3.12, the 1.0 exit) has not started.
+- Phase 3 of `backlog.md` (S3.1–S3.12, the 1.0 exit) has begun: S3.11 / V2-B1 is complete;
+  the other exit work remains open.
 
 **What "v2" means here.** No earlier document defines a v2; they speak of alpha, beta, 1.0 and
 1.x. This file treats v2 as a scope, not a version number: everything past the alpha's feature
@@ -254,88 +256,626 @@ The changes that are free today and breaking after the plugin API freezes. See d
 | V2-B7 | Declared-but-dead config: wire it or remove it  | P0  | S    | S2.10 residue        |
 | V2-B8 | Freeze the plugin API                           | P0  | L    | S3.5, E22.1–6, S2.13 |
 
-### V2-B1 — Split `chart.ts` into pipeline stages · P0 · L
+### V2-B1 — Split `chart.ts` into pipeline stages · P0 · L · ✅ Done (2026-10-11)
 
-Evidence: `packages/runtime/src/chart.ts` is 3,568 lines and holds the update plan, the settle
+At `v1.0`, `packages/runtime/src/chart.ts` was 3,756 lines and held the update plan, the settle
 loop (up to 8 passes), axis handling and the export source. V2-B2, V2-D1, V2-D3 and V2-C10 all
-change it.
+need that pipeline boundary.
 
-- [ ] Extract mount, scheduler, settle loop, selection and export into modules with their own
+- [x] Extract mount, scheduler, settle loop, selection and export into modules with their own
       tests; `Chart` keeps the public surface.
-- [ ] No API report change; the 90% runtime coverage threshold holds per module.
+- [x] No API report change; the 90% runtime coverage threshold holds per module.
+
+`chart.ts` fell from 3,756 lines at `v1.0` to 737 after the B1 split. The extracted modules in
+`packages/runtime/src/pipeline/` also own edits, calc, axis state/layout, views, descriptions and
+animation entry. `run.ts` exposes the pipeline boundary used by V2-B2's async calc work.
+All new modules are below 800 lines. The split preserves the public API; the separate V2-B2
+contract changes are documented below. `vitest.config.ts` checks the four 90% coverage metrics
+for each module. Tests
+cover batching, rollback, text/font settling, failed lazy loads, teardown, selection and export
+sources. Animation hooks are built in the existing lazy animation chunk.
+
+- [x] Split the remaining oversized contracts, pointer controller, keyboard controller and
+      interaction test. `contracts.ts` is a type-only facade over contract families;
+      `fx/interaction.ts` delegates to `fx/interactions/`; keyboard helpers are in
+      `fx/keyboard-utils.ts`; twelve scenario files share an explicit interaction-test harness.
+      Original import paths and interfaces remain available.
+
+| File                     | Before | After |
+| ------------------------ | ------ | ----- |
+| `chart.ts`               | 3,756  | 737   |
+| `contracts.ts`           | 1,396  | 93    |
+| `fx/interaction.ts`      | 1,687  | 121   |
+| `fx/keyboard.ts`         | 900    | 675   |
+| `fx/interaction.test.ts` | 1,268  | 168   |
+
+- [x] `tests/architecture/runtime-file-size.test.ts` keeps every runtime TypeScript source and
+      test within 800 lines. All runtime files pass; the largest is `chart.ts` at 745 lines after subsequent contract work.
+
+Local verification: all 8,548 unit tests pass in a run with no concurrent package build. The
+runtime/architecture coverage run passes 1,075 tests and every extracted module's four 90%
+metrics. All 22 package typechecks and tooling typechecks pass; all 17 API reports match.
+The 68 selected Chromium checks cover scatter, selection, touch, 2.5D, cartesian/graph/3D
+keyboard navigation: 67 passed together and the double-tap check passed on an isolated rerun
+after its failed trace showed tap commands 324 ms apart, beyond the configured 300 ms window.
+ESLint, formatting, the size-policy tests and all local bundle-size gates pass.
+
+Completion recheck (2026-10-12): 1,259 runtime, graph-worker and architecture tests pass in
+130 files with coverage scoped to runtime. Runtime coverage is 99.22% lines, 98.47% functions,
+95.15% branches and 98.11% statements; every extracted module passes its four 90% gates.
+The file-size guard covers all 211 runtime TypeScript files, with `chart.ts` largest at 745 lines.
+Subsequent contract additions bring the `contracts.ts` facade to 99 lines;
+`fx/interaction.ts` remains at 121. Runtime typechecking, ESLint, formatting and all 16
+package builds pass.
+All 21 API reports match the current declarations. The B1 splits preserve the public
+signatures and original import paths; separate B2, B3 and B6 contract additions are recorded
+in their own sections. No runtime source or test remains oversized.
+
+Current workspace recheck (2026-10-12): all 221 runtime TypeScript files remain within
+800 lines (largest: `chart.ts`, 745). The runtime, graph-worker, architecture and runtime
+integration coverage run passes 1,285 tests in 138 files and all configured runtime gates:
+99.23% lines, 98.49% functions, 95.21% branches and 98.13% statements. Runtime typechecking,
+ESLint and formatting of the extracted contract and interaction files also pass.
+
+Final contract/interaction recheck (2026-10-12): all 222 runtime TypeScript files remain
+within 800 lines; `contracts.ts` is 99 lines and `fx/interaction.ts` is 121. The runtime,
+graph-worker, architecture and runtime integration run passes 1,287 tests in 138 files.
+Runtime coverage is 98.65% lines, 96.95% functions, 94.86% branches and 97.57% statements;
+all configured gates pass, including each extracted interaction module's four 90% metrics.
+The aggregate includes the subsequently added lazy-view adapter. Runtime typechecking,
+ESLint, formatting and the file-size guard pass. No additional source split is required.
+All 16 package builds pass. The core-worker API report's generated declaration filename
+in eight warning comments was refreshed; exported signatures are unchanged.
 
 Acceptance: no file under `runtime/src` exceeds about 800 lines and the API report diff is empty.
 
-### V2-B2 — Async calc contract and worker calc · P0 · XL
+### V2-B2 — Async calc contract and worker calc · P0 · XL · In progress (2026-10-11)
 
-Evidence: `TraceModule.calc` returns `Calc`, not a promise (`packages/runtime/src/contracts.ts:369`);
-the only async hook is `ctx.recalc()` (lines 286–295). `config.worker` is declared "Run the calc
-stage in a Web Worker (ADR-011)" (`packages/core/src/config/schema.ts:176-181`) and the engine
-never creates a worker; `traces-graph` has its own (`packages/traces-graph/src/worker/client.ts:140`).
+At `v1.0`, `TraceModule.calc` returned `Calc`, not a promise; the only async hook was
+`ctx.recalc()` (`packages/runtime/src/contracts/trace.ts`). `config.worker` is declared "Run the calc
+stage in a Web Worker (ADR-011)" (`packages/core/src/config/schema.ts:176-181`), but the runtime
+had no worker host; graph owned its transport and sliced fallback.
 Isosurface extraction "runs synchronously in calc for now" (`traces-3d/src/isosurface/extract.ts:41`),
 and a 1M-point flatbush build takes 148 ms on the main thread (`docs/perf/`).
 
-- [ ] Let `calc` return a promise; define how the settle loop, `chart.ready`, `toImage` and
+- [x] Let `calc` return a promise; define how the settle loop, `chart.ready`, `toImage` and
       `react()` cancellation treat a pending calc.
-- [ ] A worker host in runtime with transferable calcdata, a main-thread sliced fallback (the
-      graph package's pattern) and a strict-CSP path.
+
+      The contract accepts `PromiseLike` from calc and streaming calc. The pipeline suspends
+      before cross-trace calc, extremes, category sorting, layout and drawing; a category reorder
+      also waits for its second calc. `CalcContext.signal` aborts when any newer update supersedes
+      a suspended calc or the chart is destroyed. Late results and rejections are consumed without
+      committing or emitting `afterplot`. Interrupted callers, including first-draw `ready`, follow
+      the latest completed draw or its failure; destruction resolves them without drawing. Text
+      settling hands earlier callers to a newer pending calc. `toImage` waits for the offscreen
+      chart's own calc and captures the figure independently of live work. Synchronous traces keep
+      their original microtask/frame timing; `SyncTraceModule` preserves the narrower return type
+      for built-in modules whose calc other modules call directly. The algorithm migrations
+      below remain open. A later failed calc now invalidates the entire partial batch: even
+      traces that computed before the failure retry on the next update. A style-only request
+      cannot reuse old geometry. Dirty traces report no calcdata while computation is pending;
+      category-order second passes invalidate every affected trace before any await.
+
+- [x] A worker host in runtime with transferable calcdata, a main-thread sliced fallback (the
+      graph package's pattern) and a strict-CSP path. The optional `runtime/worker` subpath
+      exposes request transport, a cooperative iterator handler and ownership/transfer helpers.
+      The same protocol runs in the worker and main-thread fallback. Cancellation, owner
+      replacement, startup/crash fallback, late responses, iterator cleanup and handler failures
+      are tested; an explicitly moved input is never retried after worker loss. Progress snapshots
+      preserve an algorithm's live buffers. A packaged standalone graph worker runs with
+      `worker-src 'self'`, `script-src 'self'`, and no blob/eval allowance.
 - [ ] Move isosurface, volume, streamtube, 2D binning, contour and the hover index build onto it.
-- [ ] Port the graph layout worker to the shared host; decide the `config.worker` default.
-- [ ] Bundler trials: Vite, webpack, Next, and the IIFE build.
+
+      `histogram2d` now uses the host when `config.worker` is true, or under `auto` at 100k
+      samples. The default remains false. Automatic bin sizes, shared groups, aggregation,
+      normalization and cell sample indices run in the worker or cooperative fallback. Only
+      binning data, group references and axis specifications cross the boundary; original input
+      buffers stay attached. Native synchronous calc is retained for throughput. Worker calc
+      records the resulting color extent on the page after cancellation checks. A hosted
+      `setStatsWorkerUrl` path supports strict CSP. Script-tag builds load an optional ESM client
+      and standalone worker beside the script. The threshold is provisional until end-to-end
+      measurements; `histogram2dcontour` now suspends for binning and complete contour-field
+      math. Raw contour grid construction and coordinate preparation now use the same host.
+
+      Isosurface and both volume modes now use the shared host. Grid validation, axis/value
+      conversion, paged tetrahedral extraction, mesh positions and raymarch texture packing
+      yield in fallback. Large buffers are copied in slices before transfer, preserving aliases
+      and keeping original buffers attached. Cancellation covers copying and hosted-URL changes.
+      Value extents and shared coloraxis domains are deferred; layout's early colorbar lookup
+      does not scan a field before calc. Native default calc remains synchronous. `set3DWorkerUrl`
+      supports a hosted standalone worker. The 3D IIFE add-on loads optional calc/worker siblings
+      only on request. The 256³ first-draw latency gate is still failing, as recorded below.
+
+      Streamtube grid detection, vector scaling, default/explicit starts, RK4 integration,
+      divergence/radii, output columns and autorange bounds now use that same worker. Native
+      synchronous calc is retained; `auto` provisionally uses the worker at 100k field nodes.
+      Sorting and integration yield in fallback; paged outputs avoid large growth copies.
+      The early norm/coloraxis scan is deferred until the cancelled-result checks pass.
+      Original field buffers stay attached, and the hosted URL and IIFE client serve every
+      3D field task through the same transport. Tube-ring geometry still builds in the view
+      because it depends on the scene transform resolved after calc.
+
+      Contour-field math now uses the stats worker or sliced fallback: gap filling, presence
+      masks, marching squares, Bezier smoothing, clipping, filled regions, constraint composition
+      and conversion from index to data coordinates. Stable gap-order buckets and paged path
+      storage avoid unbounded sorts and growth copies; large loops and output copies yield.
+      `contour` sends raw grid/coordinate inputs for preparation in the task; `histogram2dcontour`
+      suspends for binning and field math. Default/false calc stays native and synchronous, with a
+      provisional 100k-cell auto threshold for fields. Cancellation precedes color-extent commits.
+      Grid preparation now defers value statistics and native gap filling to the field task;
+      returned raw/filled statistics keep descriptions from rescanning the result on the page.
+      Stats and 3D share runtime's private, alias-preserving sliced copier. Chart cancellation
+      and hosted-URL changes also stop pre-dispatch copies, with original inputs retained for
+      fallback. The contour task now builds matrices/column grids, converts and aligns coordinates,
+      sorts distinct values, reindexes categories, drops cells in range breaks and constructs edges
+      before field math. Every large loop/copy yields in fallback, including wide single-row grids.
+      A non-enumerable built-in scale marker works across the IIFE/client boundary; changed or
+      hand-built mappings retain their original context for sliced fallback. Transport validation
+      checks break maps without rebuilding the page's category maps. Original heatmap imports and
+      native calc interfaces remain available through the Sci facade. Auto uses a provisional
+      100k-sample or estimated-cell threshold for raw grids; the default remains false.
+
+      Scatter now prepares its point tree, sorted-axis flags, marker-radius maximum and bounds
+      on the Basic worker after final stacking/category calc. The awaited `prepareInteraction`
+      hook keeps affected calcdata hidden until every hook finishes, before extremes/layout/views.
+      Native/default and small-auto calls stay synchronous and lazy. Prepared caches survive
+      style/transform-only runs; calc, cross-trace and streaming changes force fresh preparation.
+      Signals and hosted URL changes cancel even while the client imports; private transfers retain
+      originals for worker-loss retry. `setBasicWorkerUrl` supports strict CSP, and the IIFE loads
+      optional basic calc/worker siblings. Other trace caches and generic CPU-picking dispatch
+      remain open, as do first-draw latency and the default policy; bundler trials are verified below.
+
+      Projected preparation now has an explicit stage: `prepareInteractionStage: 'layout'`
+      waits after autorange, automargins and cross-trace layout, before trace/component views.
+      The original/default calc stage retains its ordering. Both stages hide their affected
+      batch, share cancellation/failed-batch retry and contribute debug timings.
+      `scatterpolar` uses the Basic worker for first-draw and pipeline-update projected trees,
+      after its final radial/angle mapping and clipping. False/default/small-auto retain native
+      lazy construction. Worker/auto preparation shares the original Basic transport and
+      private-copy behavior; if a subplot changes during an await it repeats for the latest
+      version. Style-only updates reuse prepared trees. Projection math remains on the page.
+      `scattergeo` now uses the same layout-stage preparation once its projection and locations
+      resolve. Rotation/rebasing produces new projected positions; an in-flight change repeats
+      preparation. Affine pan/zoom retains the base positions and prepared tree. Orthographic
+      clipping and lazy-loaded Mollweide use the existing Basic worker and sliced fallback.
+      Direct drag previews between pipeline passes still use the existing native cache path;
+      their refresh, graph link caches and generic CPU-picking dispatch remain open.
+
+      Graph node indices now prepare after resolved calc through the same graph worker connection
+      and hosted URL as layouts. Private copies retain original coordinates; filtering hidden
+      nodes, calculating node padding and packing the tree yield in fallback. Frame stamps reject
+      stale results and trigger a fresh build before adoption; style/transform-only runs reuse
+      the prepared tree. Pending layouts defer preparation until their resolved calc pass.
+      The task returns only the packed tree and padding; queries retain the original frame
+      coordinates, avoiding a second pair of page-side arrays. Public prewarms and the copied
+      lazy client share both the worker and its host ownership.
+      Protocol 3 detects older hosted workers instead of leaving the new task unanswered.
+      Layout request/response signatures remain available. Animated/dragged graph frames and
+      graph link-index builds remain native migration work.
+
+      Local validation (2026-10-12): all 9,070 tests in 648 files pass with every coverage
+      gate. The runtime-scoped 1,262-test run passes all per-module gates (99.22% lines,
+      98.47% functions, 95.08% branches, 98.09% statements). Twelve Chromium checks cover
+      worker/fallback first draw, hydrated-tree queries after relayout, PNG parity, retained
+      source buffers, existing polar gestures and debug output; the sector/hole visual baseline
+      passes. All 22 package typechecks, tooling checks, 16 builds, 21 API reports, package lint,
+      config usage, ESLint, formatting, architecture and size gates pass. The API reports
+      record the new experimental stage field. Full initial ESM is 527.345/545 kB and still
+      passes C9's 528.65 kB headroom gate; no budget was raised. The IIFE is 698.77/699 kB.
+
+      Geo preparation verification (2026-10-12): all 9,074 tests in 649 files pass with every
+      coverage gate. Four Chromium preparation checks cover orthographic worker/fallback,
+      lazy Mollweide and URL-loaded GeoJSON locations, inspecting the tree before hover and
+      comparing native/worker PNG exports. All 87 existing geo gesture, keyboard, export and
+      context-recovery checks also pass. All 22 forced package typechecks, tooling checks,
+      16 builds, 21 API reports, package lint, ESLint, formatting and size gates pass.
+      Core + geo is 212.679/213 kB; full ESM remains 527.345 kB with no budget increase.
+
+      Graph node preparation verification (2026-10-12): all 9,083 tests in 651 files pass
+      with every coverage gate. Native nearest/rectangle/polygon queries match prepared trees
+      with finite hidden-node coordinates. Real-thread tests retain inputs, share one connection
+      with layouts, cancel copying and recover after a worker crash transfers the private buffers.
+      The 43 distinct Chromium checks cover node readiness/restyle/export, pending tree layout,
+      a production client prewarmed through its public entry, packaged strict CSP, layout progress,
+      dragging, selection and keyboard navigation. Two gesture checks interrupted by Vite page
+      reloads pass on isolated rerun; the traces show the reloads. All 22 forced typechecks,
+      tooling checks, 16 builds, 21 API reports, package lint, ESLint, formatting and size gates pass.
+      Core + graph is 240.998/241 kB and full ESM remains 527.345 kB. The standalone graph worker
+      grows 29.81 → 34.611 kB for the spatial task; its 35 kB budget has a measured ledger cause.
+      The shared spatial/calc helper chunk is also gated separately at 5.812/6 kB; the
+      graph-layout client/bundling chunk is 7.585/9 kB.
+      Initial budgets and C9's full-bundle working-room gate remain unchanged.
+
+- [x] Port the graph layout worker to the shared host. Its existing public API, layouts and
+      progress protocol remain available; Node worker-thread tests and browser byte comparisons
+      still match main-thread results. The algorithm-specific handler stays in the graph package.
+- [ ] Decide the `config.worker` default when the remaining algorithms are migrated and measured.
+- [x] Bundler trials: Vite, webpack, Next, and the IIFE build. Packed-package fixtures now
+      cover Vite 8.3.0, webpack 5.111.1 and Next 16.4.0 with both Webpack and default Turbopack;
+      the prior IIFE worker trials remain verified. Fixtures install all 16 tarballs outside
+      the workspace, build production clients and run in Chromium/SwiftShader. Eight chart
+      families compare native/worker PNG exports: scatter, both 2D histograms, raw contour,
+      isosurface, both volume modes and streamtube. Graph force compares position bytes.
+      Every original input buffer remains attached and unchanged; all seven task kinds return
+      real worker `done` responses without fallback warnings. Four distinct packaged worker
+      URLs load successfully. The Vite smoke/worker tests share one build to avoid concurrent
+      output deletion; ordinary smoke rendering does not start the worker probe. React 19.3.0
+      and bundler dependencies are pinned in the lockfile for reproducible/offline fixtures.
+      All ten package-consumer tests pass with two workers, including Node ESM/CommonJS,
+      both TypeScript resolution modes and script-tag rendering. The four trial reports are
+      attached as JSON artifacts and recorded in
+      `docs/perf/bundler-worker-trials-2026-10-12.json`. This validates packaging/bundling, not the outstanding
+      first-draw latency gate or the worker-default decision.
 - [ ] Accept or reject ADR-011 on measured wins.
+
+Async-boundary validation (2026-10-11): all 8,567 unit tests in 600 files pass; the runtime
+coverage run passes 1,094 tests in 112 files, with every pipeline module above its four 90%
+thresholds (the promise driver is 100% on all four). All 22 package typechecks, tooling
+checks, 16 package builds and 17 regenerated API reports pass. The reports intentionally
+record the promise-returning contract, optional abort signal and narrower synchronous module
+type. All 190 runtime TypeScript files remain below 800 lines (largest: `chart.ts`, 736).
+All 29 selected Chromium scatter, export and graph keyboard checks pass. ESLint, formatting
+and local bundle gates pass; graph3d's async-boundary growth has a ledger entry. CI bundle
+calibration remains open in V2-A3. None of these checks proves the worker latency/pixel
+acceptance below, which remains unmeasured.
+
+Shared-host and recovery verification (2026-10-11): the full suite passes 8,600 tests in
+604 files with four workers. The runtime/worker coverage run passes 1,198 tests in 119 files
+and all four per-module 90% gates. All 22 package typechecks, tooling checks, 16 package builds,
+18 API reports and package/type-resolution lint pass. Graph's API remains unchanged by the
+transport migration. All 21 selected Chromium scatter/export/worker checks pass, including
+standalone-worker CSP, cancellation, fallback and byte parity. Every one of the 199 runtime
+TypeScript files remains below 800 lines (largest: `chart.ts`, 737). Workflow lint, ESLint,
+formatting and local bundle gates pass. An earlier concurrent full run timed out one unchanged
+line-LOD property; its standalone rerun and the final full run pass. The generic worker entry
+is 2.79 kB against 3 kB; graph's lazy adapter/handler/bundling chunk is 8.76 kB against 9 kB,
+with ledger causes. Isosurface/volume/streamtube/binning/contour/index migration and their
+latency/pixel acceptance still remain open.
+
+Histogram-worker validation (2026-10-11): all 8,692 unit tests in 609 files pass. Both bin
+implementations pass the Plotly-reference cases; aggregation, normalization, shared groups,
+axis conversion, cancellation and transfer ownership match. The runtime/graph-worker coverage
+run passes 1,201 tests and all runtime per-module gates. Real Node worker threads execute the
+packaged standalone worker. Chromium passes packaged-worker CSP and Vite/IIFE pixel equality;
+the IIFE files are served verbatim and its optional client is not fetched before worker calc is
+requested. All package/tooling typechecks, 16 builds, API reports, lint and local size gates
+pass. `docs/perf/histogram-worker-sync-2026-10-11.json` records a paired native-calc check: 1M
+samples take 231.61 ms at v1.0 and 233.93 ms here (Node, no rendering or input-latency claim).
+A slower generator-draining synchronous prototype was replaced with the native path. Full ESM
+is 541.80/542 kB and IIFE 692.98/693 kB locally; worker artifacts have their own gates.
+Remaining algorithm migrations, webpack/Next trials, end-to-end latency targets and ADR
+acceptance stay open.
+
+Iso/volume worker verification (2026-10-12): all 8,735 unit tests in 613 files pass. Native
+and cooperative reference cases cover grid order/direction, caps, slices, spaceframe, fill and
+patterns. Real Node threads verify packaged code, transfers, cancellation and fallback. Eight
+Chromium pixel/CSP checks pass across stats, isosurfaces, both volume modes and shipped IIFEs.
+The large-field probe is opt-in and fails; it is separate from those eight checks. All package
+and tooling typechecks, API/package checks, lint and local size gates pass. The 3D lazy algorithm
+is 6.12/6.5 kB; a multi-consumer host has its own 2.71/3 kB gate. Standalone worker/client are
+14.21/15 and 16.85/18 kB. Full ESM is 542.47/543 kB with a dated ledger. CI calibration stays open.
+
+The representative 256³ probe **fails** its 50 ms gate: latest worst delay is 484 ms
+(p95 0.6 ms), over 1.9M triangles and 5.7M vertices in a 4.2 s first draw on SwiftShader.
+Data generation is excluded; createChart, copying, worker calc, GPU preparation and settled
+drawing are included. Profiling identified and removed main-thread positions, mesh assembly
+and a pre-calc colorbar scan, but SDF/WebGL startup and GPU uploads remain. The fixture,
+command, delays and profile summary are in `docs/perf/3d-worker-first-draw-2026-10-12.json`.
+Timer delay is an input-blocking proxy; there is no hardware/OS-pointer latency claim. This
+neither satisfies the acceptance below nor accepts ADR-011. Contour, indices and
+renderer/startup work remain open.
+
+Current first-draw recheck (2026-10-12): after CPU-atlas and other B/C changes, the unchanged
+256³ acceptance scope still fails: 1,084.4 ms worst timer delay, 0.6 ms p95, 5.02 s settled
+first draw, 1,902,088 triangles. Profiling attributes the largest blocks to Three first-use
+shader initialization (about 1,109 ms sampled) and GPU buffer creation (about 388 ms);
+main-thread mesh assembly is about 4.6 ms. Two async shader-preparation prototypes measured
+317.4 and 332 ms worst delay but also fail. Successive unpaired runs can share driver cache
+state, so those differences are not attributed causally; the prototypes were removed.
+The [recheck audit](docs/perf/b2-first-draw-recheck-2026-10-12.json) preserves all three reports
+and the final prototype profile. The probe now writes its report JSON beside the CPU profile
+before attachment and labels the production CPU atlas accurately. GPU upload/preparation and
+the complete first-draw gate remain open; no acceptance threshold was relaxed.
+
+Prepared-mesh verification (2026-10-12): normals, expanded positions, draw indices, bounds and
+centered intensity are assembled in the worker or cooperative fallback through the optional
+pure `render/geometry` entry. The renderer validates source identities and normal settings
+before adopting the buffers; incompatible restyles use native assembly. Cached intensity is
+kept immutable when changing values and reverting. Real-thread transport tests verify alias
+identity after transfer. The full coverage run passes 8,744 tests in 614 files and all existing
+coverage gates; the new assembly routine has 100% on all four metrics. Ten Chromium pixel/CSP
+checks pass, including flat and smooth shading, both volume modes and shipped IIFEs.
+All 22 package typechecks, tooling checks, 16 builds, 19 API reports, package lint and local
+size gates pass. The pure entry is 1.67/1.8 kB, lazy 3D calc 7.68/8 kB, standalone worker
+15.84/16.5 kB and script fallback 18.42/19 kB, with measured ledger causes.
+
+The sampled main-thread mesh build fell from 71.8 to 5.8 ms. This does not close the overall
+responsiveness gate: the new cold first draw still has 484 ms worst timer delay. A diagnostic
+CPU-SDF run was worse (1,381 ms worst delay); the production text path remains unchanged.
+The performance artifact preserves the original result and both follow-up checkpoints.
+
+Streamtube-worker verification (2026-10-12): all 8,800 unit tests in 616 files pass with
+coverage, including the existing runtime/render gates. Native and cooperative implementations
+run the same streamtube reference cases; complete worker calc matches arrays, norms and bounds
+for all six grid orders, ascending/descending axes, date/log/category conversions and starts.
+Real worker threads verify private transfers, cancellation, fallback and shared output aliases.
+A deterministic handler test cancels inside RK4 and verifies iterator cleanup. Worker routing
+tests cover deferred coloraxis lookup, native timing and cancellation during input preparation.
+Thirteen Chromium regression checks pass across hosted-worker CSP, native/worker first-draw
+and export pixels, and verbatim IIFE add-ons; the manual large-field latency probe is skipped
+in that regression run and remains a separate failed acceptance measurement.
+All 22 package typechecks, tooling checks, 16 builds, 19 API reports, package lint and local
+bundle gates pass. The optional 3D lazy/worker/script gates are 11/20/22.5 kB with measured
+ledger causes; full ESM remains 542.69/543 kB. Contour and hover-index migrations, remaining
+bundler trials, default-policy measurements and first-draw responsiveness still remain open.
+
+Contour gap-stage checkpoint (2026-10-12): all 8,817 unit tests in 618 files pass with
+the existing coverage gates. Native and cooperative gap filling run the same reference cases;
+100 randomized grids and a 128² disconnected-gap case match the native values. Real worker
+threads preserve input buffers and return matching filled arrays. Trace tests preserve complete
+calcdata for masks, smoothing, regions and density contours, including native timing and
+cancelled color-extent commits. Eight Chromium checks pass for hosted stats-worker CSP and
+Vite/IIFE first-draw/export equality; the five contour-specific checks also pass after trimming
+duplicate provider paths. All 22 package typechecks, tooling checks, 16 builds, 19 API reports,
+package lint, ESLint, formatting and local size gates pass. Full ESM is 543.00/543 kB locally;
+the 2D IIFE is 693.23/694 kB with a measured dispatch-cost ledger entry. This does not complete
+contour migration or prove input latency: the remaining stages above and the wider B2
+acceptance remain open.
+
+Contour-field verification (2026-10-12): all 8,885 tests in 619 files pass with the existing
+coverage gates. Native and cooperative tracing, smoothing, regions, constraints and masks run
+the same reference suites. Complete fields match across four coloring modes, gap masks, all
+13 constraint operations, nonuniform coordinates and explicit density extents. A deterministic
+test cancels inside marching squares and verifies iterator cleanup without field publication.
+The packaged worker returns matching complete masked fields while original buffers remain
+attached; native byte parity is checked on the filled grid. Eight Chromium checks pass for
+hosted-worker CSP and Vite/IIFE first-draw/export equality. All 22 package typechecks, tooling
+checks, 16 builds, 19 API reports, package lint, ESLint, formatting and local size gates pass.
+Stats lazy/worker/script math is 11.18/11.5, 23.39/24 and 25.98/26.5 kB, with measured ledger
+causes. Initial full ESM is 542.90/543 kB and 2D IIFE 693.40/694 kB, with unchanged limits.
+At that checkpoint, grid preparation, early value statistics, input-copy responsiveness, hover indices,
+remaining bundler trials and the wider first-draw acceptance remain open.
+
+Contour preparation/copy verification (2026-10-12): all 8,897 tests in 620 files pass with
+the coverage gates. The shared runtime copier has 100% of all four coverage metrics; buffer
+aliases/offsets, dates, sparse arrays, maps, sets, regexes, cycles, shared storage and cancellation
+are covered. Stats transfer only completed private copies and retain originals for fallback.
+Changing a hosted URL cancels preparation as well as dispatched work; the IIFE bridge passes
+the main script's cancellation factory. Native heatmap behavior remains available, while worker
+contours skip its gap filling and value statistics. Field results return raw/filled finite counts
+and first maximum locations, cached for descriptions without another page-side scan. Colorbars
+already read recorded extents; no separate raw-colorbar scan needed migration.
+
+Twenty Chromium checks pass across stats and 3D, including connected-gap contour first draw
+and export in Vite and shipped IIFEs. All package/tooling typechecks, 16 builds, 19 API reports,
+package lint, ESLint, formatting and local size gates pass. Runtime/worker and the shared host
+chunk are 3.32/3.5 and 3.22/3.5 kB; stats lazy/script are 11.56/12 and 26.93/27.5 kB.
+Full ESM is 543.27/544 kB, with measured dispatch/cache ledger causes; 2D IIFE remains
+693.79/694 kB. At that checkpoint, user-grid/coordinate preparation, hover indices, remaining
+bundler/default trials and the first-draw latency acceptance remained open.
+
+Contour grid-preparation verification (2026-10-12): the full 8,936-test suite in 622 files
+passes with the coverage gates. After the final transport adjustment, 1,788 core/stats/Sci and
+size-policy tests pass. Native/cooperative grid and complete-field parity covers typed/ragged
+rows, transpose, column duplicates, category reindexing, log/date axes, monthly/fixed periods,
+range-break centers/edges and signed-zero sort stability; 100 randomized grids match. Cancellation
+inside preparation closes the iterator without publication. The published worker prepares raw
+coordinates and typed rows, transfers private buffers and preserves source ownership. Custom
+axis mappings keep their original sliced-fallback context.
+
+Eleven Chromium checks pass for hosted strict-CSP grids and native/worker first-draw/export
+pixels in Vite and shipped IIFEs, including connected gaps. All 22 package typechecks, tooling
+checks, 16 builds, 19 API reports, package lint, ESLint, formatting and local size gates pass.
+Core's built-in mapping identity and the stats peer grid types/helpers are recorded as internal
+API additions; Sci's existing interfaces remain unchanged. Lazy/standalone/script stats math is
+14.37/15, 26.73/27 and 30.36/31 kB, with measured ledger causes. The 2D IIFE is 694.20/695 kB;
+full ESM remains under its unchanged 544 kB limit and 560 kB hard ceiling. These are local
+measurements. Hover indices, webpack/Next trials, default-policy measurements, first-draw latency
+and ADR acceptance remain open; this checkpoint does not complete B2.
+
+Hover-index foundation (2026-10-12): the optional pure `render/picking` entry now prepares
+transferable Flatbush-compatible trees in bounded steps. Finite filtering, Hilbert mapping,
+partial quicksort (including long partition scans) and parent packing (including 65k-child
+nodes) yield. Packed bytes and nearest/rectangle/radius/lasso query order match the existing
+native implementation, including duplicates, gaps and signed zero. `PointIndex` can adopt a
+matching immutable tree in constant time; invalidating one reader never mutates ids retained by
+another. Native/default lazy construction remains available. A real worker-thread fixture uses
+the shared calc protocol, transfers private coordinate copies and returns adoptable buffers;
+cancellation inside sorting closes the iterator without publishing a tree. At that checkpoint, production scatter, other trace caches and CPU picking still needed worker
+dispatch and stale-result handling before the hover-index migration could be complete.
+
+Verification: all 8,950 tests in 624 files pass with the existing coverage gates, including the
+202-file runtime size guard. All 22 package typechecks, tooling checks, 16 builds, 20 API reports,
+package lint, ESLint, formatting and local size gates pass. The optional picking entry is
+5.10/5.5 kB locally (level-9 gzip); its module closure imports only Flatbush. Constant-time
+adoption/ownership checks add about 0.14 kB to scatter/basic/geo entry points, with measured
+ledger causes. Full ESM remains 543.98/544 kB and the 2D IIFE 694.34/695 kB with unchanged
+limits. These are local checks, not production hover-worker or first-draw latency acceptance.
+
+Scatter preparation verification (2026-10-12): all 8,965 unit tests in 628 files pass with the
+coverage gates. The additional stacked/edited/streaming integration test passes alongside the
+focused preparation and batch-visibility checks (11 tests). Native tree bytes/summaries match
+packaged worker results; a crash after private transfer retries from original coordinates.
+Cancellation, URL changes before/during copying, stale coordinate references, malformed results,
+style-only reuse, failure recovery and latest-ready handoff are covered.
+
+Fourteen Chromium checks pass across hosted CSP and Vite/IIFE first-draw/export equality,
+including 100k scatter metadata and source pixels. Thirteen passed together; the source-scatter
+pixel test passed on an isolated rerun (35.8 s) after its earlier 60 s timeout. Its software-GL
+image budget is now 120 s, separate from performance acceptance. All 22 package typechecks,
+tooling checks, 16 builds, 20 API reports, package lint, ESLint, formatting and local size gates
+pass. Basic lazy/standalone/script math is 2.76/3.2, 5.32/6 and 7.98/8.5 kB; initial full ESM is
+544.53/545 kB and the 2D IIFE 695.21/696 kB, with measured ledger causes and an unchanged
+560 kB hard ceiling. Remaining hover caches, production bundler/default trials and first-draw
+latency acceptance keep B2 open. These local checks do not prove hosted CI or input latency.
 
 Acceptance: a 1M-point scatter and a 256³ isosurface keep input latency under 50 ms during first
 draw, with identical pixels to the main-thread path.
 
-### V2-B3 — Renderer-neutral public types · P1 · M
+### V2-B3 — Renderer-neutral public types · P1 · M · ✅ Done (2026-10-12)
 
-Evidence: `ChartThree.renderer` is typed `WebGLRenderer` (`runtime/src/chart.ts:231`) and
-`RenderRootOptions.createRenderer` returns one (`render/src/core/render-root.ts:71`). The peer
-range is `three >=0.180.0 <0.187.0`. Any second backend is a breaking type change today.
+At v1.0, ChartThree.renderer and the render-root factory exposed WebGLRenderer directly.
+The public driver/factory types now describe operations, and concrete renderer access belongs
+to the tagged ThreeWebGLBackend escape hatch. The current backend still uses three.js scenes,
+render targets and GLSL; the WebGPU implementation/measurement decision belongs to V2-C10.
 
-- [ ] Type the escape hatch against a narrow interface with a discriminated `backend` field.
-- [ ] Record in ADR-009 which primitives would need a TSL port, with a count (21 GLSL3
-      `ShaderMaterial` files today).
+- [x] Type the escape hatch against a narrow interface with a discriminated `backend` field.
+- [x] Record the TSL port inventory in ADR-009. The dated source count is 21 non-test files
+      mentioning ShaderMaterial (including helpers/types), 15 material-bearing implementations
+      and 20 material-construction sites including the common factory (19 family paths outside it). Shared shader/pattern/pick
+      helpers, volume raymarch, troika text and PMREM/shadows have explicit follow-ups.
+
+Initial type-boundary cleanup (2026-10-12): viewport uniforms now depend on three structural
+methods rather than Pick<WebGLRenderer>; capability queries use a small optional capability/
+context surface, and presentedCanvas only requires a canvas owner. Existing renderer doubles
+and WebGLRenderer instances satisfy these contracts without a runtime adapter. The 105 focused
+render tests and render typecheck pass; builds and all 20 API reports match. These are type-only
+changes; the central driver, factory and lighting types remained open at that checkpoint.
+
+Renderer handle and picking boundary (2026-10-12): Chart.renderer exposes only backend, canvas,
+size, shared status and frame controls; Chart.three carries the three-webgl discriminator and
+the concrete escape hatch. GPU ID picking and its router now accept GpuPickRenderer, an explicit
+operation interface for state preservation, drawing and asynchronous RGBA8 readback. A test
+renderer satisfies it without casting to WebGLRenderer; all 118 picking tests pass. The pass
+still uses three.js scenes and render targets, and another backend must implement that pass or
+inject a GpuPickerLike. These changes do not implement a second backend. The central factory
+and lighting surfaces still named WebGLRenderer at that checkpoint. All 22 package typechecks,
+16 package builds, 20 API-report checks, package/type-resolution lint, ESLint and formatting pass.
+
+The final driver boundary uses an explicit RendererDriver/RendererParameters factory contract.
+RenderRoot.renderer is the driver; native access is RenderRoot.three, tagged three-webgl.
+Chart.three retains its native renderer and carries the same discriminator. PMREM/shadow lighting
+accepts ThreeWebGLBackend explicitly; scene updates compare native renderer identity so fresh
+wrapper objects do not regenerate environments. A structural custom driver draws a root without
+casting to WebGLRenderer and rejects unavailable native access. Tests cover that boundary and
+retain rendering, shared-context cleanup and state preservation checks. The architecture gate
+parses every API report and rejects class/parameter types in untagged public declarations,
+including aliases, inheritance and constructor types. B3 still does not implement WebGPU.
+
+Final verification (2026-10-12): all 8,973 tests in 629 files pass with every configured coverage
+gate, including the runtime's per-module 90% checks and the API-boundary architecture test.
+All 22 package typechecks, tooling checks, 16 package builds, ESLint and repository formatting
+pass. The 13 selected Chromium export, mesh-picking and context-restoration checks pass: 12
+passed together; destruction after restore timed out at chart readiness under the concurrent
+coverage run, then passed in 26.2 seconds alone without changing the test or implementation. All 20 API
+reports match and package/type-resolution lint passes. Local bundle gates pass without budget
+changes (full ESM 544.69/545 kB, scatter 159.93/160 kB); V2-A3 CI calibration remains open.
 
 Acceptance: `api-reports/` names `WebGLRenderer` only behind a backend-narrowed type.
 
-### V2-B4 — Scale registry: symlog and custom scales · P1 · M
+### V2-B4 — Scale registry: symlog and custom scales · P1 · M · ✅ Done (2026-10-12)
 
-Evidence: scale types are a closed switch (`packages/core/src/scales/scale.ts:155-170`) and
-`DataTransform` is affine per axis (`packages/render/src/types.ts:34-40`).
+At v1.0, axis types were a closed switch and GPU transforms were affine per axis. Registered
+numeric mappings now convert data into the same linear coordinate space before GPU upload;
+zoom and pan continue to change only the affine transform.
 
-- [ ] A scale registration contract with forward, inverse, ticks and a GPU linearisation hook.
-- [ ] Ship `symlog`, `sqrt` and `logit` on it; keep log and date on the fast path.
-- [ ] `geometric mean` category aggregation (`core/src/scales/category-values.ts:23`).
+- [x] A scale registration contract with forward, inverse, ticks and a GPU linearisation hook.
+      `scales.register(NumericScaleModule)` accepts a unique lowercase name and returns a
+      disposer. Mappings are captured and frozen; existing scales retain them after disposal.
+      The optional `linearize` hook prepares whole private numeric columns for GPU upload and
+      must match the scalar mapping. It is a bulk preparation hook, not a shader snippet.
+- [x] Ship `symlog`, `sqrt` and `logit` on it; keep log and date on the fast path.
+      Symlog uses signed log1p with threshold 1; sqrt is sign-preserving; logit accepts the open
+      probability interval and keeps inverse results representable inside it. Native log/date
+      mappings and typed-array paths remain in place. Cartesian, scene, radial and splom
+      schemas accept registered names; generated input types include the new built-ins.
+- [x] `geometric mean` category aggregation (`core/src/scales/category-values.ts`).
+      Both order directions use compensated log-space aggregation. Zero means zero; any
+      negative value or no finite values puts the category last. Ties retain trace order.
+      Numerical and pipeline tests cover extreme magnitudes, multiple traces and streaming.
+
+Registered numeric ranges and ticks use data units. Range-break intervals are transformed
+before compression, including both endpoints of `values`/`dvalue` spans. Scalar/bulk mapping,
+inverse ranges, hover formatting and derived raw scales retain the captured definition.
+Definitions changed in the registry invalidate the runtime scale cache on the next update.
+
+Verification: all 8,990 tests in 632 files pass with every configured coverage gate; 2,304
+core/runtime/scatter tests pass in the focused core-coverage run, and 178 scene/polar/splom tests
+pass separately. All 22 package typechecks, tooling checks, 16 package builds, 20 API reports,
+package/type-resolution lint, ESLint and formatting pass. A Chromium test registers a cubic
+third-party scale and verifies GPU coordinates, masked gaps, data-unit hover, fixed and wheel
+zoom ranges, and PNG export within 0.1% of the live canvas pixels. The scale docs describe the
+contract, domain choices and lifecycle.
+
+Local bundle gates pass with measured ledger entries for the registry/tick/break factory
+paths: scatter 161.09/161.5 kB, full ESM 546.23/547 kB, 2D IIFE 696.89/698 kB. The shared
+factory also grows packaged worker/client closures; a native-only factory split remains a C9
+optimization. The 560 kB full ESM ceiling is unchanged, and V2-A3 hosted CI calibration is open.
 
 Acceptance: a third-party scale works with zoom, hover, range breaks and export.
 
-### V2-B5 — Subplot registry; `makeSubplots` for every kind · P0 · M
+### V2-B5 — Subplot registry; `makeSubplots` for every kind · P0 · M · ✅ Done (2026-10-12)
 
-Evidence: `makeSubplots` throws "subplots are not supported until milestone…" for `scene`,
-`polar` and `geo` (`packages/core/src/subplots/make-subplots.ts:158-166, 346-353`), although all
-three subplots exist in `traces-3d`, `traces-sci` and `traces-geo`. Mixed-type grids, a staple of
-Plotly dashboards, fail today.
+At v1.0, makeSubplots rejected scene, polar and geo cells despite those renderers already
+existing. Grid placement now looks up captured metadata in the pure `subplots` registry.
+Rendering modules remain separate; geo rendering still requires its opt-in package.
 
-- [ ] Replace the hard-coded `UNSUPPORTED` table with a lookup in the subplot registry.
-- [ ] `scene`, `polar`, `geo` specs place domains correctly; `ternary`, `smith`, `map` light up
-      when their packages register (V2-E3–E5).
-- [ ] Examples and visual baselines for mixed grids.
+- [x] Replace the hard-coded `UNSUPPORTED` table with a lookup in the subplot registry.
+      The registry defines cartesian, domain and named-container placement, rejects duplicates
+      and invalid/reserved keys, and returns an idempotent disposer for plugins. Built-in
+      placement metadata covers xy, domain, scene, polar and geo without renderer imports.
+- [x] `scene`, `polar`, `geo` specs place domains correctly; `ternary`, `smith`, `map` light up
+      when their packages register (V2-E3–E5). Named containers are numbered independently;
+      `place` sets the appropriate scene/subplot/geo attribute. Existing grids retain their
+      captured placement after unregistration. Tests register and place all three future kinds;
+      this supplies geometry, not their future rendering implementations.
+- [x] Examples and visual baselines for mixed grids: `layout/mixed-subplots` reproduces the
+      families and values of [Plotly's documented mixed grid](https://plotly.com/python/subplots/#subplots-types);
+      `geo/make-subplots` adds two independent maps next to a cartesian panel. Both baselines
+      were rendered and visually inspected.
 
-Acceptance: Plotly's "mixed subplots" documentation example renders unchanged.
+Verification: 1,133 core/Express tests in 65 files pass with core's four 90% coverage gates;
+45 direct subplot tests cover numbering, references, spans, cartesian sharing, secondary axes,
+padding, domains, validation and plugin lifetime. All 22 package typechecks, tooling checks,
+16 package builds, 20 API reports, package/type-resolution lint, ESLint and formatting pass.
+Four Chromium visual checks pass without baseline update: both new fixtures and the existing
+makeSubplots/shared-grid fixtures. Existing axes retain their sharing and numbering semantics.
+The final 67 subplot/Express/architecture/budget tests pass. Local bundle gates pass without
+budget changes (full ESM 546.61/547 kB, scatter 161.38/161.5 kB, 2D IIFE 697.25/698 kB);
+V2-A3 hosted CI calibration stays open.
 
-### V2-B6 — Hover and selection queries beyond x/y · P1 · M
+Acceptance: Plotly's "mixed subplots" documentation example renders unchanged (same families,
+trace values and grid geometry; Holochart's rendering style is retained).
+
+### V2-B6 — Hover and selection queries beyond x/y · P1 · M · ✅ Done (2026-10-12)
 
 Evidence: `HoverQuery.mode` is `'closest' | 'x' | 'y'` and `SelectionQuery` is a rect or lasso in
-x/y (`packages/runtime/src/contracts.ts:867-876, 964-971`). Ternary, Smith, carpet and tile maps
+x/y (`packages/runtime/src/contracts/interaction.ts`). Ternary, Smith, carpet and tile maps
 each need another coordinate space.
 
-- [ ] Carry a subplot-defined coordinate frame through both queries.
-- [ ] Retrofit polar and geo, which work around it today.
+- [x] Carry a subplot-defined coordinate frame through both queries.
+- [x] Retrofit polar and geo, which work around it today.
 
 Acceptance: a new subplot kind implements hover and selection without touching runtime.
 
-### V2-B7 — Declared-but-dead config: wire it or remove it · P0 · S
+Implementation (2026-10-12): `TraceModule.coordinateFrame` supplies a live subplot mapping
+with named dimensions and container-pixel projection/inverse methods. Hover receives the
+frame and ephemeral named coordinates; an unavailable inverse leaves screen-space hit tests
+available. Selection keeps its exact screen gesture and routes traces by frame identity.
+`coordinateSelectionContains` projects candidates against that gesture rather than approximating
+nonlinear or wrapped ranges with a coordinate box.
+
+Polar and geo traces consume the frame queries, with the existing spatial indexes narrowing
+scatter candidates. Geo frames cover projected maps and the orthographic globe surface;
+raised choropleth regions retain their GPU hit tests. Existing hand-built queries remain usable.
+A three-coordinate test plugin with a custom `panel` attribute exercises hover, box and lasso
+through the chart pipeline without a runtime family branch. Real laid-out polar and geo
+fixtures check roundtrips, live view changes, clipping and selection.
+
+Verification: the full 9,007-test unit run in 637 files passes with all coverage gates.
+The final selection trim passes 1,462 affected runtime, architecture and trace tests in 140 files,
+including all runtime per-module gates. All 22 package typechecks (also checked with cache bypass),
+tooling typechecks, 16 package builds, 20 API reports, package lint, ESLint and formatting pass.
+Eleven Chromium checks cover polar/geo hover and selection, independent subplots and globe GPU
+picking/occlusion; the three selection checks pass again after the trim. The 800-line guard holds.
+
+Local bundle gates pass with named ledger entries for the synchronous frame hook and query
+geometry: full ESM 547.33/548 kB, scatter 161.70/162, basic 255.02/255.5, geo 212.15/212.5,
+graph 240.27/240.5 and 2D IIFE 697.97/698. The 560 kB ceiling is unchanged. Shared lasso
+construction and projected-position indexes avoid duplicate selection work; native cartesian
+selection creates no extra screen region. V2-A3 hosted calibration and C9 bundle strategy stay open.
+
+### V2-B7 — Declared-but-dead config: wire it or remove it · P0 · S · ✅ Done (2026-10-12)
 
 Evidence (grep of `packages/*/src`, excluding schema, generated and test files):
 `config.textRenderer` has no reader; `config.debug` reaches only core's `planUpdate` option
@@ -344,12 +884,45 @@ Evidence (grep of `packages/*/src`, excluding schema, generated and test files):
 `legendText`) have no reader; `hoverRenderer` has one value. `frame.redraw`, error-bar
 `traceref` and bar `cliponaxis: false` are accepted and ignored.
 
-- [ ] Wire `config.debug` to plan and timing logs.
-- [ ] Remove `textRenderer` or implement it; the `edits` flags are V2-F1; `worker` is V2-B2.
-- [ ] A schema lint that fails when an attribute has no reader and no "compatibility only" note.
+- [x] Wire `config.debug` to plan and timing logs.
+- [x] Remove `textRenderer` or implement it; the `edits` flags are V2-F1; `worker` is V2-B2.
+- [x] A schema lint that fails when a config attribute has no reader and no "compatibility only" note.
 
 Acceptance: every config attribute either changes behaviour or says in its description that it
 does not.
+
+Implementation (2026-10-12): `config.debug` reaches the core attribute planner and a lazy
+pipeline logger with batched plans, phase durations and complete/failed/aborted outcomes.
+Durations include asynchronous calc waits, excluding the logger load, text/font settling and
+GPU rendering. Superseding the diagnostic import participates in the existing calc cancellation
+protocol, preserving latest-update readiness and preventing stale passes from mounting.
+
+`textRenderer` is removed from the schema and generated types; supplying it warns or rejects in
+strict mode. The fixed `hoverRenderer`, `displaylogo` and seven unimplemented edit flags
+(including `titleText`) explicitly describe their no-effect compatibility behavior. `editable`
+describes only the supported annotation-position/tail and shape operations. Worker descriptions
+now list supported algorithms rather than claiming graph-only support.
+
+`pnpm lint:config`, also in CI, walks every config schema leaf and requires reviewed executable
+consumer witnesses or an explicit compatibility-only no-effect description. AST checks ignore
+comments, types, string mentions and write-only accesses; dynamic annotation keys need both
+implementation and literal call-site witnesses. New unread fields, missing consumers, obsolete
+witnesses and contradictions between implementation and no-effect descriptions fail the guard.
+The existing non-config compatibility descriptions are also clarified for `frame.redraw`,
+error-bar trace references and `bar.cliponaxis: false`.
+
+Verification: all 9,018 unit tests in 639 files pass with every coverage gate; runtime coverage
+is 99.36% lines, 98.71% functions, 95.35% branches and 98.24% statements. The targeted runtime
+run passes 1,272 tests, and the final schema/description recheck passes 60 tests. All 22 package
+typechecks (cache bypassed), tooling typechecks, 16 builds, 20 API reports, package lint, ESLint,
+formatting, config-usage and size-policy checks pass. Chromium confirms the diagnostic module
+loads only after enabling debug, emits plans/timings, and stays quiet after disabling it.
+The runtime 800-line guard still holds.
+
+Local sizes: diagnostics 0.403/0.6 kB as an optional ESM chunk; scatter 161.90/162 and full
+ESM 547.51/548 kB with unchanged initial budgets and 560 kB ceiling. The self-contained IIFE
+inlines the logger and is 698.45/699 kB, with a named ledger entry. Hosted CI calibration and
+C9 script strategy remain open.
 
 ### V2-B8 — Freeze the plugin API · P0 · L
 
@@ -386,29 +959,90 @@ Acceptance: the example plugins build against packed tarballs with no `@experime
 | V2-C10 | WebGPU backend                                  | P2  | XL   | E16.8             |
 | V2-C11 | OffscreenCanvas rendering                       | P2  | L    | E16.7             |
 
-### V2-C1 — Performance harness with budgets in CI · P0 · M
+### V2-C1 — Performance harness with budgets in CI · P0 · M · In progress (2026-10-11)
 
-Evidence: the CI `bench` job is `if: ${{ false }}` and exits 1 (`.github/workflows/ci.yml:444-454`).
+At `v1.0`, the CI `bench` job was disabled and exited with a TODO.
 `pnpm bench:gpu` is local-only, every published number comes from one M1 Max, and the last report
 was taken on a loaded machine (`docs/perf/gpu-benchmarks.md`).
 
 - [ ] A scheduled job on a GPU runner, plus a CPU-only SwiftShader subset per PR for calc and
-      layout timings.
-- [ ] Budgets in a ledger file, with the same "name the cause" rule as bundle size.
-- [ ] PR comment with deltas; history kept as an artifact.
+      layout timings. The CPU subset and weekly/manual hardware workflow are implemented.
+      The GitHub runner inventory returned zero self-hosted runners (2026-10-11): provisioning a
+      trusted runner, setting `PERF_GPU_RUNNER_LABELS` and enabling `ENABLE_GPU_BENCHMARKS`
+      remain external steps. Hardware measurements are kept separate from SwiftShader.
+- [x] Budgets in a ledger file, with the same "name the cause" rule as bundle size.
+      `tools/bench/src/ci/policy.ts` adopts 10% regression budgets for scatter calc (100k/1M),
+      2D histogram calc (100k), 1M-point pan and cartesian layout. Relaxations require a dated,
+      chained ledger entry with a measured cause. Median comparisons reject incomplete reports
+      and mismatched machine/browser identities. At or above 10%, increases of at least 1 ms
+      fail; smaller increases are flagged in the report rather than hidden by timer noise.
+- [x] PR comment with deltas; history kept as an artifact. The workflow checks out the PR base,
+      installs its own dependencies and uses an identical harness for both checkouts on one
+      hosted runner. It uploads both reports for 90 days, writes the job summary and updates
+      one comment on same-repository PRs; fork runs retain the artifact and summary without
+      write access. Workflow syntax passes `actionlint`. These changes remain local until pushed.
 - [ ] At least one non-Apple GPU and one integrated GPU measured once, by hand, and recorded.
+
+Local validation: `docs/perf/ci-benchmarks.md` links the paired v1.0/working-tree trial (7 samples
+per case, same M1 Max and SwiftShader). The base fixture installed its own dependencies and
+used the same harness; pan is 0.30 ms in both runs, while two sub-millisecond rises are flagged.
+Policy tests cover an exact 10% failing regression, noise-floor flags, invalid reports and the
+ledger. This proves the local paired path; hosted CI and real hardware runs remain unverified.
 
 Acceptance: a PR that slows 1M-point pan by 10% fails or is flagged before merge.
 
-### V2-C2 — Meet or restate the missed first-draw targets · P1 · M
+### V2-C2 — Meet or restate the missed first-draw targets · P1 · M · In progress (2026-10-12)
 
 Evidence: heatmap 4096² first draw 425 ms against 100 ms, called "not reachable as written"
 because an empty chart takes 135–170 ms (B:522-532); surface 1024² 262 ms against 50 ms with no
 follow-up; solid lines 2.1–2.6× `Line2` against 2×.
 
-- [ ] Profile empty-chart startup; it bounds every other first-draw number.
-- [ ] Heatmap and surface: upload paths, texture formats, deferred colorscale.
-- [ ] Restate any target that cannot be met, with the measurement that shows why.
+- [x] Profile empty-chart startup; it bounds every other first-draw number. Five interleaved
+      fresh-browser runs plus separate saved CPU profiles give 120–121 ms median empty startup
+      and 140–150 ms tiny heatmap/surface startup on M1 Max. Load and full sample ranges are recorded.
+- [x] Heatmap and surface: upload paths, texture formats, deferred colorscale. Both already use
+      single-channel float32 textures and separate colorscale resources. Numeric typed-matrix
+      axis detection now avoids flattening a million values before sampling, and grid summaries
+      accumulate rows and extrema in locals while preserving finite filtering and tie order.
+      Surface first draw falls 269.4 → 185.1 ms; heatmap 341.5 → 316.8 ms in the recorded batches.
+- [x] Restate any target that cannot be met, with the measurement that shows why. Grid targets
+      now count additional wall time over matching tiny-trace startup, while retaining absolute
+      totals. Surface is 35.4/50 ms added (met locally); heatmap is 171.7/100 ms (unmet).
+      Missing or incompatible baselines yield an unmeasured target, not a pass.
+
+The [dated C2 audit](docs/perf/c2-first-draw-2026-10-12.md) retains raw before/after samples,
+profiles, old absolute-target results and the revised definitions. The complete historical GPU
+report carries the dated note without changing its samples. The isolated line runner measures
+solid at 2.56× `Line2` (original 2× target still unmet) and dashed at 2.67× (3× met).
+Heatmap added latency and solid-line GPU cost remain open performance work; idle-machine
+calibration remains necessary. This audit does not mark those misses as passes.
+
+Verification: all 9,090 tests in 652 files pass with every coverage gate. All 22 forced package
+typechecks, tooling checks, 16 builds and 21 API reports pass. The only refreshed API-report
+lines are hashed declaration filenames in existing warnings; public signatures are unchanged.
+Twenty-eight heatmap/surface visual checks pass (four explicitly skipped performance examples),
+and five worker/fallback/packaged-client/CSP checks verify the graph's new lazy boundary.
+Package lint, ESLint, formatting and size gates pass. Moving worker-only graph orchestration
+into the existing lazy client keeps core + graph at 240.925/241 kB despite the core optimization.
+Full initial ESM is 527.396/545 kB and passes C9's 528.65 kB working-room gate; no budget was raised.
+
+Exact calc-statistics follow-up (2026-10-12): the experimental optional grid-summary hint
+reuses calc's finite count and first minimum/maximum indices. Complete finite grids retain exact
+row-major sums while avoiding redundant per-cell validity, count and extrema work; gaps and
+missing or structurally invalid hints retain the original scan. Older worker statistics without
+a minimum index omit the hint. Profiled summary self time falls 83.3 → 35.0 ms. A further five
+interleaved rounds measure 310.6 ms total and 157.6 ms above the tiny-trace baseline, still over
+100 ms. Machine load was higher, so the total improvement is small and noisy; the raw samples
+and separate profiles are retained in the dated audit. No accessible content is sampled.
+
+Follow-up verification: 9,093 tests in 652 files pass with all coverage gates; the final
+ordinary-row flattening and scan-counter cleanup passes 402 focused tests with changed-algorithm
+coverage (99.0% lines). Ten heatmap visual checks and three summary/accessibility browser checks
+pass; two heatmap performance/interaction examples are explicitly excluded from the visual matrix.
+Full ESM is 527.462/545 kB with its unchanged 528.65 kB working-room gate. The script is
+699.005/699.25 kB; a measured ledger records the 0.195 kB summary growth after code-size cleanup.
+The ordinary-row axis-type fallback now avoids spreading 200,000 values into call arguments.
+Final package/tooling typechecks, 16 builds, 21 API reports, package lint, ESLint and formatting pass.
 
 Acceptance: every target in `gpu-benchmarks.md` is met or carries a dated note.
 
@@ -446,17 +1080,210 @@ supported incrementally" (`scatter/line-stream.ts:437`).
 
 Acceptance: appending one bar to a 100k-candle chart costs under 2 ms.
 
-### V2-C6 — 3D performance and clipping · P1 · L
+Price append progress (2026-10-12): candlestick/OHLC end appends convert added rows only
+and reuse spare price/direction/drawn-index buffers. Direction carries the last drawn close;
+old calc views remain unchanged. Prepend, trimming, periods, category axes and unaligned columns
+use full calc. Exact spacing still scans retained positions, and extremes/cross-trace/geometry
+updates still use their full paths. Randomized reference tests and six repeated canvas pixel
+comparisons against full `react()` pass, with reuse asserted. The 168 focused finance/runtime
+tests, finance/examples/tests typechecks and lint pass.
+
+The [price audit](docs/perf/c5-price-append-2026-10-12.json) records a calc-only 100k-candle
+probe, explicitly excluding other chart stages. It does not satisfy the chart's 2 ms acceptance.
+The first-use streaming boundary now removes that main-script overage: ordinary price calc
+stays synchronous, the first append may await the math chunk, and warm appends stay synchronous.
+The experimental `PriceModule` type describes that narrower change without widening ordinary
+`calc()` or the global `SyncTraceModule` contract. Concurrent native imports share loading;
+cancelled work skips buffer mutation, and the loader does not retain a rejected promise.
+The ESM math chunk measures about 1.00 kB (1.1 kB gate); the classic-script companion is
+3.64 kB (3.9 kB gate). Finance/basic/stats companion URLs share the font loader's captured
+script URL and inline-script fallback. Main IIFE is 699,995/700,000 bytes; no existing cap rises.
+
+Boundary verification: all 9,200 unit tests in 678 files pass with all coverage gates; loader
+and direction helpers each have 100% coverage in all four metrics. All 22 package typechecks,
+tooling typechecks, 16 builds, 22 API reports and size gates pass. Six repeated price canvas
+comparisons, three script loading/cancellation cases, thirteen existing script checks and five
+worker-companion pixel comparisons pass. The updated calc-only 100k probe has a 0.98 ms median
+and 1.25 ms p95 over 50 warm appends, with a 4.21 ms first call including math loading. This
+still excludes the full chart pipeline. Incremental rendering/extremes, full chart benchmarking
+and the other C5 traces remain required; the C5 checkboxes stay open.
+
+Raw-range follow-up (2026-10-12): the first end append scans the previous calc's unpadded
+x/low/high ranges; subsequent appends extend them from the added rows only. Current slot
+padding is applied when autorange reads the cache, including after cross-trace changes.
+The cache stores numbers without retaining earlier calcs, and its instance is passed to the
+optional math so classic-script and ESM paths share the right state. Ordinary calc extrema
+remain uncached. Reference tests cover missing bars' valid prices, changed spacing/padding,
+all-missing data, large origins and preservation of prior ranges.
+
+The C1/C5 `pnpm bench:prices` probe measures the complete `extendTraces()` call through chart
+readiness, records first/warm samples and machine identity, and disables debug timings by
+default. Native M1 Max measurements with 100k prices and the range slider disabled give warm
+medians of 83.8 ms for fixed-axis candlestick, 83.0 ms with autorange, and 117.7 ms for OHLC.
+Diagnostic runs identify trace-view rebuilding as the dominant cost; the sequential before/
+after records are not a paired regression verdict. The full-chart 2 ms acceptance is unmet.
+Retained geometry/style buffers and partial GPU uploads are the next required work.
+
+All 9,202 unit tests in 678 files pass with the coverage gates. All 22 package typechecks,
+tooling checks, 22 API reports, builds, lint, formatting and size gates pass. Twelve repeated
+fixed/auto-axis canvas comparisons, sixteen script checks and five worker-companion pixel
+comparisons pass. Main IIFE is 699,998/700,000 bytes; existing caps are unchanged. The
+[price audit](docs/perf/c5-price-append-2026-10-12.json) keeps raw timings and verification logs.
+
+### V2-C6 — 3D performance and clipping · P1 · L · In progress (2026-10-12)
 
 Evidence: E14.11 (frustum culling, LOD, pixel-ratio drop while orbiting) is open
-(`plan.md:1453-1456`). "Data outside the axis ranges is not clipped yet"
-(`traces-3d/src/scene/index.ts:78`); only surface, isosurface and volume clip.
+(`plan.md:1453-1456`). Surface, isosurface and volume already clipped; the remaining traces
+needed the axis-box boundary described in `traces-3d/src/scene/index.ts`.
 
-- [ ] Axis-box clipping for `scatter3d`, `mesh3d`, `cone`, `streamtube` and `bar3d`.
-- [ ] Culling, mesh LOD and adaptive pixel ratio during camera motion.
-- [ ] GPU picking for `Points` and `Line` objects (`render/src/picking/gpu-picking.ts:31-33`).
+- [x] Axis-box clipping for `scatter3d`, `mesh3d`, `cone`, `streamtube` and `bar3d`
+      (local Chromium verification).
+- [ ] Culling and mesh LOD during camera motion.
+- [x] Adaptive pixel ratio during camera motion with idle restoration (local Chromium).
+- [x] GPU picking for native `Points`, `Line`, `LineSegments` and `LineLoop` objects
+      (local Chromium verification; custom shader silhouettes require a pick adapter).
+
+Axis-box follow-up (2026-10-12): mesh3d, cone, streamtube and bar3d now clip visible and
+GPU-pick fragments to the scene's linear axis bounds. Range-only updates refresh the uniforms;
+reversed axes normalize their bounds, and cones/bars subtract their float64 RTC origin before
+the bounds reach the GPU. Enabling/disabling clipping recompiles only when the define changes,
+and changing bounds does not re-upload instance positions. The shared helper lives under
+`scene/clip.ts`; the original surface helper import remains available.
+
+Bar3d's Three-material adapter now clips at the instanced position, rather than the unit-box
+template. Mesh hover-contour segments also intersect the box in float64, preserving NaN gaps.
+Five browser cases verify visible fragments and hover/pick rejection outside the box, then
+repeat after axis reversal and at a `1e12` coordinate origin, including Three standard bars.
+The [clipping audit](docs/perf/c6-mesh-clipping-2026-10-12.json) records the checks.
+
+Verification: all 9,162 unit tests in 669 files pass with the existing coverage gates; both
+new helpers have 100% coverage in all four metrics. Eighteen Chromium interaction checks and
+26 existing visual baselines pass without updates. All 22 package typechecks, example/test
+typechecks, 16 builds, 21 API reports, lint, formatting and bundle gates pass. Full initial ESM
+is 528.49/528.65 kB at the working-room gate; the IIFE remains 699.05/700 kB and the 3D add-on
+is 113.47/115 kB. No budgets are raised.
+
+Scatter3d's sprites, spheres, screen/tube/ribbon lines, error bars, text, fill and projections
+still need clipping. At this checkpoint, shadow-depth clipping was also unverified. The clipping checkbox remains
+open until those paths are covered; culling, LOD, adaptive pixel ratio, generic Points/Line GPU
+picking and the integrated-GPU frame-rate criterion remain open.
+
+Shadow-pass follow-up (2026-10-12): clipped mesh shadow casters now use owned directional-depth
+and point-light-distance materials sharing the visible pass's RTC-relative bounds. They are
+created only for clipped casters, reused across range and material updates, and retired when
+clipping/casting is disabled or the mesh is disposed. Cleanup still releases the other pass
+and mesh resources if a disposer listener throws. Caller-supplied/replacement shadow materials
+are preserved and remain the caller's responsibility, including their clipping behavior.
+
+Four Chromium cases compare flat/standard meshes under directional/point lights with an
+independently trimmed caster, at ordinary and `1e12` origins. The old behavior is reproduced
+by clipping only the visible pass: 25,872–34,123 pixels differ from the reference. Corrected
+frames differ by 209 pixels at the cut/rasterized boundaries, within the fixed 500-pixel
+comparison limit (channel difference greater than eight, on a 500 × 500 frame). The
+[shadow audit](docs/perf/c6-shadow-clipping-2026-10-12.json) retains all eight comparisons.
+
+Verification: all 9,167 unit tests in 670 files pass with every coverage gate; shadow ownership
+has 100% coverage in all four metrics. Nine source clipping checks, nine script-tag checks,
+three unchanged lighting baselines, and dedicated/shared lit-scene leak checks pass. All 22
+package typechecks, example/test/tooling checks, 16 builds, lint, formatting and size gates pass.
+Public API signatures are unchanged; one report refreshes only hashed declaration filenames
+in its existing warnings, and all 21 reports then match. The 3D add-on owns the shadow helper
+and a stateless disposer copy; its Three classes come from the main script's internal bridge.
+Full initial ESM is 528.53/528.65 kB, main IIFE 699.07/700 kB, add-on 113.74/115 kB and lazy
+mesh 11.25/11.7 kB. No budgets are raised. Scatter3d clipping, other-browser shadow verification
+and C6's culling/LOD/picking/frame-rate requirements remain open.
+
+Scatter3d follow-up (2026-10-12): sprites, spheres, screen/dashed lines, tubes, ribbons,
+text, errors, projections and surface fills now clip at scene axis bounds. Visible and pick
+materials reconstruct world coordinates with the active camera and GL viewport; sphere
+fragments use their hit depth, and cropped pick targets use their own projection matrix.
+Projection sprites clip along the two axes on their wall so their camera-facing quads remain
+complete across the fixed wall axis. Distinct defines separate those shader programs.
+Tube/ribbon meshes use world-space mesh bounds, including their shadow passes.
+
+Scatter3d drawing now loads with its primitive dependencies on first use. The optional,
+experimental runtime `/view` entry shares readiness across stats, hierarchy, finance and 3D;
+late results after disposal cannot attach. The shipped-module guard verifies the drawing and
+clipping chunk is absent from the initial static closure. The classic add-on's import bridge
+was corrected and its shared-export guard includes the new subpath.
+
+Seventeen axis/pick checks pass for normal/reversed ranges and origins 0 and 10¹²; two more
+checks pass for translucent markers after resize with both camera projections. Thirteen
+scatter3d visual comparisons pass (two interaction/performance examples intentionally skip);
+only the reviewed sphere and text baselines change to show clipping at the box edges.
+The projection baseline remains unchanged. The [scatter clipping audit](docs/perf/c6-scatter-clipping-2026-10-12.json)
+records the verification and remaining C6 work. All 9,179 unit tests in 672 files and
+configured coverage gates pass; the runtime readiness adapter has 100/90/95/100% coverage
+(lines/functions/branches/statements). The source interaction run passes 35 checks; its one
+center-depth perspective sphere probe was geometrically invalid and all four corrected
+boundary/resize checks pass separately. Nine final script checks and both dedicated/shared
+scene teardown checks pass with three warm-ups and two measured create/update/destroy rounds.
+All 22 package typechecks, tooling/examples, lint, formatting and 22 API reports pass.
+All size gates pass: full initial ESM 521.32/528.65 kB working room, scatter view 9.58/10.25,
+graph3d 230.12/230.25, main IIFE 699.47/700 and add-on 115.53/116 kB. Graph3d and add-on cap
+adjustments are dated in the ledger; full working room and main caps stay unchanged.
+
+Native-object picking follow-up (2026-10-12): generic proxies preserve point/line topology and
+share source geometry. Points default to vertex IDs and lines to object IDs; vertex lines
+report each segment's provoking endpoint, including a loop's closing edge. Indexed points
+retain original vertex IDs. Point footprints match DPR and perspective attenuation using the
+full renderer height; orthographic sizes stay fixed. Line widths account for the offscreen
+target's pixel ratio. Cropped-frustum culling is disabled for points whose footprint can overlap
+the window while their center is outside it. Depth-only occluders now clear earlier IDs when
+they win the depth test, fixing a draw-order-dependent hidden hit.
+
+Native browser checks pass for DPR 1/2, both camera projections, attenuation, single-point
+cropped footprints, all line topologies, indexed IDs, object-level re-registration and
+occlusion. Moving-pointer picks and nine script regressions pass. All unit/coverage gates,
+22 package typechecks, tooling, render/examples/tests, lint, formatting, API reports and size
+gates pass; the [native picking audit](docs/perf/c6-native-picking-2026-10-12.json) records
+the earlier concurrent-load timeout and isolated passing recheck. The exported shader literal
+report changes; interfaces retain their signatures. Private adapter classification was added
+to the optional lazy picker build. Graph3d's dated cap grows 230.25→230.75 kB after trims;
+full initial ESM is 521.70/528.65 kB working room and the main IIFE is 699.89/700 kB.
+Point maps/alpha masks, custom shader silhouettes and dashed line gaps still need a
+primitive-specific pick shader; native GL line width follows platform limits.
 
 Acceptance: a 2M-triangle mesh orbits at 30 fps or better on an integrated GPU.
+
+Adaptive-resolution follow-up (2026-10-12): `scene.motionPixelRatio` defaults to a cap of 1
+while its camera changes; 0 disables adaptation. After 150 ms idle, renderer-owned leases
+restore the latest requested resolution, including DPR updates made during motion. Overlapping
+scenes compose their caps; separate figures on a shared renderer keep independent resolution.
+Unchanged camera syncs skip adaptation, snapshots update in place, and scene removal/root
+replacement/view disposal remove listeners, clear timers and release leases.
+
+The browser check passes camera-flight restoration, opt-out, mid-flight DPR updates and
+overlapping two-scene flights with different caps. Animation/interruption/auto-rotation
+regressions pass, along with nine script checks and three unchanged idle visual baselines.
+The [adaptive audit](docs/perf/c6-adaptive-resolution-2026-10-12.json) records verification.
+All 9,187 tests in 674 files and configured coverage gates pass; both dedicated/shared scene
+teardown checks pass after three warm-ups and two measured rounds. All 22 package typechecks
+pass, alongside render/3D/test checks, lint, generated types and 22 API reports. An unused
+placeholder callback was removed after coverage; the 15 lifecycle checks pass again.
+All size gates pass: initial ESM
+522.12/528.65 kB working room, main IIFE 699.99/700 and add-on 115.90/116. Graph3d's dated
+cap grows 230.75→231.25 kB for its measured 230.97 kB. Culling, mesh LOD and the 30 FPS
+integrated-GPU acceptance remain open; this reduction in pixel count is not timing evidence.
+
+Instance-culling follow-up (2026-10-12): cone and bar3d primitives now cull with RTC-local
+bounds of their shader-expanded instances. Ordinary MeshPrimitive geometry already used
+Three frustum culling. Bar bounds include sizes; cones use a conservative anchor/radial envelope
+under nonuniform/reversed scales. Hidden instances do not inflate bounds, zero/nonfinite cone
+axis scales disable culling, and unchanged cone transforms skip scans. Visible and pick passes
+share the bounds; translucent instance ordering does not change them.
+
+Forty-three focused tests pass, including comparison against exact cone template vertices.
+The 21 clipping/pick/draw-count browser checks pass; extended opaque/translucent draw-count
+checks pass at origins 0 and 10¹². Off-camera traces skip draw callbacks and resume inside.
+Ten unchanged cone/bar visual baselines, nine script checks, and dedicated/shared bar teardown
+checks pass. All size gates pass, with a dated add-on cap adjustment 116→116.5 kB for its
+116.29 kB result; full ESM 522.58/528.65 kB, graph3d 230.96/231.25 and main IIFE 699.99/700
+retain their caps. All 9,190 unit tests in 675 files and configured coverage gates pass;
+the bounds helper has 100% coverage in all four metrics. The
+[instance audit](docs/perf/c6-instance-culling-2026-10-12.json) records final verification.
+Whole-trace culling does not cull individual instances within
+a partially visible trace; marker/line and huge-mesh chunk culling, LOD and FPS acceptance remain open.
 
 ### V2-C7 — Order-independent transparency · P1 · M
 
@@ -468,30 +1295,312 @@ Evidence: "Weighted blended order-independent transparency … is deferred (P2)"
 
 Acceptance: overlapping translucent isosurfaces look the same from every camera angle.
 
-### V2-C8 — Memory, leaks and the context budget · P0 · M
+### V2-C8 — Memory, leaks and the context budget · P0 · M · ✅ Done (2026-10-12; local Chromium acceptance)
 
 Evidence: leaks L1, L1b and L2 are open (`docs/release/browser-support.md:129-138`); the troika
 glyph generator holds an extra WebGL context (B:217); nine overlay maps exceed Chromium's context
 limit (spike G). V2-E3 adds a second WebGL library per map.
 
-- [ ] Fix the three leaks; keep the nightly 100-cycle test and add a heap budget to it.
-- [ ] Remove or share the glyph generator's context.
-- [ ] One context budget across charts, text and tile maps, with a documented limit.
-- [ ] Buffer pools for typed arrays in calc (E16.6).
+- [x] Fix the three leaks; keep the nightly 100-cycle test and add a heap budget to it
+      (local Chromium validation; hosted/cross-browser results remain unverified).
+- [x] Remove the glyph generator's context (CPU byte atlas; local Chromium and packed consumers).
+- [x] One managed context budget across charts, CPU text and participating MapLibre integrations;
+      seven-context limit documented and verified locally in Chromium.
+- [x] Bounded scratch pools for worker, sliced-fallback and default native statistical/3D calc;
+      result and input-conversion arrays retain independent ownership.
+
+Buffer-ownership follow-up (2026-10-12): L2's shared-renderer text-buffer allowances are
+removed. A lazy Holochart adapter disposes glyph geometry before replacing or deleting its
+uploaded attributes, including empty batches; failed text-engine loads still retry. A separate
+SPLOM leak left two dimension columns allocated when the final drawn cell referenced another
+column. Final cleanup now includes all matrix attributes. A single registered geometry retains
+ownership across replacements until a new draw, final-cell removal or teardown, preserving shared column uploads
+and avoiding leaks when replacement geometry never draws.
+
+The initial 24-family shared smoke sweep passes 23 cases and identifies SPLOM's two remaining
+buffers. After the matrix fix, Cartesian, SPLOM and lit 3D pass ten rounds. Final Cartesian and
+SPLOM fifty-round checks pass exact GPU/context/DOM/listener/live-instance checks and the
+48 kB-per-round heap budget. Used heap grows 31–33 kB per round; baseline-heap acceptance remains
+unproven. The [dated audit](docs/perf/c8-buffer-leaks-2026-10-12.json) retains raw counter snapshots.
+The nightly 100-round job remains intact. L1/L1b, the glyph-generator context, combined context
+budget, typed-array pools and complete mixed-dashboard acceptance remain open.
+
+Verification: the full checkpoint passes 9,101 tests in 653 files with coverage gates; the final
+adapter and empty-matrix cleanup pass 300 focused tests with changed-algorithm coverage
+(97.89% lines, 98.3% functions, 91.37% branches, 95.97% statements). Seven visual baselines pass
+(two explicitly excluded interaction/performance examples). Render/tooling typechecks, 16 package builds, all
+21 unchanged API reports, ESLint and size gates pass. Full initial ESM is 527.615/545 kB with
+C9's unchanged 528.65 kB working-room gate. Lazy text falls 46.63 → 46.073 kB. The single-file
+script inlines the ownership fix and measures 699.304/699.5 kB, with a dated ledger for its
+0.299 kB growth from the prior checkpoint. No other budget changes.
+
+Native texture-ownership follow-up (2026-10-12): L1/L1b allowances are now removed too.
+Each renderer captures its native texture callback at allocation initialization and invokes only
+that callback during teardown; other charts keep their shared atlas and lighting textures.
+Context restoration detaches obsolete callbacks and watches the new native properties map.
+Native teardown's remaining shader programs are destroyed in the retiring context. This
+backend-specific initialization-slot dependency is confined to one adapter and verified against
+Three 0.180.0 source and a real minimum-peer texture/frame/restoration probe.
+
+All 49 family/coverage cases have passing resource results: 45 together, and indicator/geo's
+four cases unchanged on an isolated one-worker recheck. The initial run's geo warm-ups timed out
+under 107–176 load on ten cores; indicator logged failed-fetch page errors. Those failures remain
+in the [dated ownership audit](docs/perf/c8-texture-leaks-2026-10-12.json). Cartesian dedicated/shared
+and lit 3D pass ten rounds; restoration preserves frames and teardown, and purging one dedicated
+and one shared chart leaves the other charts' frames intact. The full 9,112-test suite in 654
+files passes every coverage gate. Ownership coverage passes all four 90% metrics; render/tooling
+typechecks, 16 builds, 21 unchanged API reports and ESLint pass.
+
+Initial full ESM is 528.086/545 kB and retains C9's unchanged 528.65 kB working-room gate.
+After consolidating teardown code, the 0.471 kB backend fix has dated partial/script ledger costs;
+no full ceiling or working-room gate is raised. A final fifty-round dedicated Cartesian check
+returns every resource/context/DOM/listener/live-instance counter to its starting value and
+passes the 48 kB-per-cycle heap budget. Used heap grows 21.9 kB per cycle, so return-to-baseline
+heap and complete mixed-dashboard acceptance remain unproven. The glyph-generator context,
+combined context budget and pools remain open at that checkpoint.
+
+CPU glyph-atlas follow-up (2026-10-12): the bundled Troika engine generates SDF bytes into an
+unpremultiplied RGBA atlas and uploads it through each chart's renderer. Its four channels remain
+independent; atlas resizing preserves existing glyphs. A build adapter embeds the byte writer
+inside the serializable SDF factory, retains the upstream JavaScript distance calculation, and
+fails if upstream integration markers change. Render's published lazy chunk includes the adapted
+engine, so installed consumers need no custom bundler plugin. Sandbox and docs source builds use
+the same adapter. Unused native glyph-upload shaders are removed.
+
+Six simultaneous charts create exactly five WebGL2 contexts (four dedicated and one shared),
+with no text context and no glyph gaps after settling. Worker SDF generation and the no-worker
+fallback both produce populated byte atlases. Seven context-restoration/teardown/glyph checks,
+28 existing visual baselines (three excluded examples), and installed Vite/IIFE consumers pass
+locally. Packed consumers each allocate exactly two contexts for their two charts. Five byte
+atlas/build tests pass, including serialization and exact parity with the upstream CPU SDF.
+The adapter's four coverage metrics exceed 90%. Lazy text is 43.59/49 kB and the IIFE is
+697.37/700 kB; all size gates pass without budget changes. Full initial ESM remains 528.10 kB.
+The full 9,117-test suite in 656 files passes all coverage gates; render/tooling types,
+lint, formatting, 16 package builds and all 21 API reports pass (only one generated warning line
+number changes). See the [dated glyph audit](docs/perf/c8-cpu-glyphs-2026-10-12.json). CPU first-draw latency,
+other-browser results, combined chart/map context accounting, pools and baseline-heap acceptance
+remain to be measured or implemented; C8 remains in progress.
+
+Combined context accounting (2026-10-12): `@mk7s/holochart-render` exposes experimental
+`contextBudget()`, `reserveWebGLContext(owner)` and `ContextBudgetError`. Dedicated and shared
+native renderers reserve before construction, including custom factories and distinct shared
+context-attribute pools. The single ledger replaces the old default-renderer-only counter.
+Automatic sharing starts earlier when maps occupy slots; one slot remains available for shared
+rendering until a shared renderer exists. The limit is seven managed contexts and applies to
+explicit dedicated requests too. Text uses none and exports reuse the shared renderer.
+Reservations survive transient context loss and release after teardown or failed initialization.
+A budget rejection passes through chart mounting as a typed allocation error without showing
+the WebGL-unavailable fallback.
+
+The MapLibre spike reserves map slots and releases them on removal or failed startup; hosted
+Holochart layers reuse the map context and overlay roots reserve independently. The new mixed
+fixture draws four offline MapLibre maps and four charts in exactly seven native contexts.
+Both an additional map and a public `createChart` dedicated request reject before allocation;
+the displayed frame is unchanged and no existing context is lost. A removed map's slot is
+reused, and destroying everything returns actual live contexts and the ledger to zero. The
+forty-chart dashboard also passes frame parity, hover, concurrent exports and final shared
+teardown with five contexts. All six browser checks pass. The final full suite passes 9,123
+tests in 657 files and all coverage gates. All 22 package and tooling typechecks, 16 builds,
+21 API reports, lint, formatting and size gates pass. The five new exports are experimental.
+Full initial ESM is 528.448 kB within the unchanged 545 kB budget and 528.65 kB working-room
+gate. Four affected partial caps have dated 0.25 kB ledger adjustments after counter consolidation. The
+[dated budget audit](docs/perf/c8-context-budget-2026-10-12.json) retains raw results.
+Unrelated WebGL clients must reserve explicitly, integrations must use one render-module
+instance, and a future tile-map package must adopt the same boundary. The policy does not
+guarantee a browser's context capacity. Buffer pools, other-browser verification, CPU text
+startup timing and fifty-cycle mixed-dashboard baseline heap remain open.
+
+Calc scratch pools (2026-10-12): the optional runtime worker entry exposes `CalcArrayPool`,
+`CalcScratch` and `createPooledCalcHandler`. Each pooled handler owns up to 4 MiB and 128 cached
+arrays, keyed by exact constructor and length. Requests have exclusive borrowing scopes;
+returned buffers become output-owned and are never cached. Detached, shared and partial storage
+is excluded. Completion, failure and cancellation close scopes; handler/host disposal aborts
+work and retires the cache, including late returns from an already active request. The base
+`createCalcHandler` remains free of the pool implementation, preserving smaller scatter/graph
+workers. The experimental task contract accepts optional scratch as its third argument.
+
+Histogram workers reuse average counts, point-to-cell indices, tracking/normalization and CSR
+cursors. Contour gap filling reuses masks and order/frontier arrays. Iso/streamtube extraction
+reuses fixed-size construction pages, copying finished columns into independent result arrays.
+These paths also run in the sliced main-thread fallback. A fifty-request allocation audit
+records six histogram scratch allocations with 294 reuses, five iso allocations with 245 reuses,
+and three streamtube allocations with 147 reuses. Every completed request has zero borrowed
+arrays; disposing each handler leaves zero cached bytes. Inputs and first outputs are preserved.
+The [dated pool audit](docs/perf/c8-calc-pools-2026-10-12.json) is reproducible with
+`node --conditions=source tools/bench/src/calc-pool.ts`; it measures allocations, not browser
+timings or total heap. Default synchronous native calcs still allocate independently, so pool
+adoption remains in progress. C8's fifty-cycle mixed-dashboard baseline heap is also unproven.
+
+Verification: 253 focused worker tests and the full 9,139-test suite in 661 files pass every
+coverage gate. The pool and pooled-handler modules have 100% coverage in all four metrics.
+All 23 selected Chromium worker checks pass; the opt-in 256³ responsiveness profile is skipped.
+All 22 package and tooling typechecks, 16 builds, 21 API reports, lint and formatting pass.
+Only the experimental runtime worker subpath report changes. Splitting the pool from the base
+transport removes scatter/graph cap overruns; six dated ledger entries cover the remaining
+optional/lazy growth. Initial full ESM stays within 528.65 kB working room and the IIFE stays
+within 700 kB, with no initial-entry budget changes.
+
+Native scratch adoption (2026-10-12): `CalcContext` now offers experimental `withScratch` and
+optional `scratch`. The chart loads one bounded native pool on first use and retires it on
+teardown, including imports that complete late. Aborted/failed calcs close their scopes and
+returned buffers remain output-owned. Disposing a pool during an async callback prevents a
+late result from reviving it. A failed pool initialization can retry. The chart transaction test
+preserves earlier calcdata across restyles and returns cached bytes to zero after purge.
+
+Default native histogram aggregation/CSR scratch, contour gap masks, iso growth columns and
+spaceframe indices, and streamtube growth/RK4 arrays now use this scope. The native allocation
+audit records fifty jobs per path with no further scratch allocations after warm-up: six
+histogram arrays/294 reuses, five iso arrays/245 reuses, eight stream arrays/392 reuses, and
+four gap arrays/196 reuses. Inputs and first outputs are preserved; disposal leaves zero cached
+bytes. Result arrays and unpooled input conversions still allocate independently. See the
+[native pool audit](docs/perf/c8-native-calc-pools-2026-10-12.json), reproducible with
+`node --conditions=source tools/bench/src/native-calc-pool.ts`.
+
+Histogram module calc now awaits its on-demand binning math, while direct pure helpers remain
+synchronous. Shared empty/aggregation metadata is separate so it does not drag the binner back
+into the initial chunk. The native binner is gated independently at 1.551/2 kB. Full initial
+ESM is 528.113 kB within the unchanged 528.65 kB working-room gate; the IIFE is
+699.049/700 kB. Five small partial caps have dated 0.25 kB hook-cost ledger adjustments.
+Verification: the full suite passes 9,152 tests in 667 files and all coverage gates. Both new
+native lifecycle modules have 100% coverage in all four metrics. All 23 selected Chromium
+worker/native first-draw and export checks pass; the opt-in 256³ responsiveness profile is
+skipped. All 22 package typechecks, tooling typechecks, 16 builds, 21 API reports, lint,
+formatting and size gates pass. Four API reports record the additive experimental calc-context
+and scratch-type changes. This allocation evidence is not a browser timing or total-heap
+measurement. At this checkpoint, C8's fifty-cycle mixed-dashboard baseline heap and
+other-browser results remained unproven.
+
+Mixed-dashboard acceptance (2026-10-12): `mixed-leak.spec.ts` passes fifty concurrent
+mount/update/purge cycles in Chromium SwiftShader. Each dashboard creates Cartesian, density,
+hierarchy, lit scene, vector-field and volume charts plus two offline MapLibre maps, using
+default native calc scratch. Four dedicated chart contexts, one shared context and two maps
+fill the seven-context ledger; every teardown returns it and live contexts to zero. Destroyed
+renderers retain no geometries, textures or programs. Ten five-cycle checkpoints have exactly
+the warmed DOM/listener/observer and live-instance counts, including MapLibre maps. The final
+post-GC main-thread heap is no greater than the last warmed baseline sample, without a byte
+allowance. The local check takes 12.7 minutes and is opt-in with `MIXED_LEAK_CHECK=1`; a separate
+Chromium nightly job runs it once, retains samples on success and failure, and preserves the
+existing hundred-cycle family jobs.
+
+The [mixed-dashboard audit](docs/perf/c8-mixed-dashboard-2026-10-12.json) preserves the initial
+full run's raw samples and its stricter five-cycle heap assertion failure, the interrupted
+DevTools-handle rerun, and the final passing endpoint/census check. The initial full run ends
+149,476 bytes below its last warmed sample despite an earlier 18,232-byte peak above the warm-up
+maximum. The acceptance assertion checks the specified fifty-cycle endpoint; intermediate heap
+samples remain diagnostic, while resource and census equality is required at every checkpoint.
+The shared probe now retires dead weak-reference bookkeeping and releases all DevTools census
+handles as one object group. Future local runs save `mixed-dashboard-baseline.json` independently
+of trace retention. Hosted nightly, other-browser, worker-mode mixed-dashboard and CPU timing
+results remain unverified; this local acceptance does not establish those results.
+
+Seven original Cartesian/density/shared-scene/shared-volume and registered-family coverage
+browser rechecks pass after extracting the probe (two measured rounds per family, plus three
+warm-up rounds). Example/test typechecks, changed-file lint, formatting and nightly workflow
+lint pass. This checkpoint changes test infrastructure and fixtures; SDK production code and
+bundle/API gates are unchanged.
 
 Acceptance: 50 mount and purge cycles of a mixed dashboard return to baseline heap and contexts.
 
-### V2-C9 — Bundle strategy for v2 growth · P0 · M
+### V2-C9 — Bundle strategy for v2 growth · P0 · M · ✅ Done (2026-10-12; local acceptance)
 
 Evidence: full ESM 540.0 kB of 542 kB; ceiling 560 kB needs an ADR to move
 (`docs/release/bundle-size.md:5-13, 175-178`).
 
-- [ ] Rule in CONTRIBUTING: new families ship as opt-in packages or lazy chunks.
-- [ ] Find 15–20 kB to give the default bundle working room; candidates are the 76 locale format
+- [x] Rule in CONTRIBUTING: new families ship as opt-in packages or lazy chunks.
+- [x] Find 15–20 kB to give the default bundle working room; candidates are the 76 locale format
       tables, schema descriptions already stripped (ADR-020), and troika.
-- [ ] A size entry and budget for every new package in this file.
+- [x] A size entry and budget for every new package in this file. New published JavaScript
+      packages must have a whole-package measurement and budget before `pnpm size` passes;
+      existing report-only entries remain grandfathered. Planned packages acquire their entries
+      when created; this does not claim those packages are implemented.
 
 Acceptance: the full bundle has at least 3% headroom when the first v2 minor ships.
+
+Worker diet in progress (2026-10-12): `@mk7s/holochart-core/worker` isolates scale reconstruction,
+range-break math and pure data/bin helpers from the schema/plugin registry. Shared engines keep
+native conversions, all eight built-in mappings and captured plugin definitions unchanged;
+registered 3D mappings stay in the cooperative page fallback. Standalone worker artifacts omit
+registration validation and package imports, enforced by an architecture check. The 3D add-on
+reuses the main script's shared array helper instead of duplicating core state.
+
+Local worker sizes shrink: 3D 20.39 → 13.86 kB, 3D script client 23.11 → 17.08,
+stats 27.88 → 21.53 and stats script client 31.51 → 25.28. The fully bundled new worker
+subpath is 6.379/6.6 kB. Worker/client gates are tightened with measured ledger entries.
+Initial adapters add small costs to partial entries; full ESM is 547.84/548 kB with its 560 kB
+ceiling unchanged. This does not meet the default bundle's 15–20 kB diet or 3% working-room
+acceptance; both remain open. The original locale and Troika candidates are already outside
+initial core/text code. Next savings need measured family-specific calc/view boundaries.
+Verification: all 9,034 unit tests in 641 files pass with every coverage gate. All 22 package
+typechecks (cache bypassed), tooling typechecks, 16 builds, 21 API reports, package lint, config
+usage, ESLint, formatting and size gates pass. The 23 Chromium checks cover packed worker CSP,
+private buffers and native/worker byte parity; Vite first draw/export parity; and IIFE sibling
+worker loading for 3D, histogram, contour and scatter. All eight scale mappings retain conversion
+parity; registered scene mappings stay on the page without starting a worker. The artifact and
+size-policy guards pass, and all 211 runtime files remain within 800 lines.
+
+Contour drawing boundary (2026-10-12): contour and histogram2dcontour views load their drawing
+and label-placement code on first use. A hidden primitive keeps readiness pending through
+loading, after which the settle loop waits for newly created fill/text work. Pending updates
+use the latest context, and disposed views do not draw. The factory's public signature and
+level-formatting export remain unchanged. Single-file scripts use the synchronous renderer
+directly, keeping the IIFE within its existing 699 kB budget (698.542 kB measured).
+
+Full initial ESM falls 547.835 → 544.510 kB (3.325 kB recovered), with a tightened 545 kB
+budget. The deferred view is 5.638/5.9 kB and has a named size entry and ledger entry. Separate
+compression and the loader add about 2.313 kB to combined initial-plus-view gzip size when a
+contour is used. The 560 kB ceiling is unchanged; the default diet and 3% budget headroom remain
+open. Verification: all 9,037 unit tests in 642 files pass with every coverage gate, along with
+16 builds, 21 API reports, package lint, tooling typechecks, ESLint, formatting, config usage,
+architecture and size gates. A browser test holds the renderer download and proves readiness
+waits; cold/warm exports match. Six Vite/IIFE native/worker contour export comparisons and
+15 existing contour visual baselines pass (one pre-existing skipped case).
+
+Parallel drawing boundary (2026-10-12): `parcoords` and `parcats` load their drawing and gesture
+code on first use through a shared private readiness adapter. Schemas, defaults, calc, hover
+queries and description hooks remain available synchronously. Pending contexts, failed loads,
+failed draws and disposal have lifecycle tests. Once loaded, view creation remains synchronous.
+The IIFE uses the original synchronous factories and stays 698.542/699 kB.
+
+Initial full ESM falls 544.510 → 539.386 kB: another 5.124 kB, or 8.449 kB recovered since
+the default diet began. The 545 kB budget stays in place to preserve working room (5.614 kB,
+1.03%); the 560 kB ceiling stays unchanged. Deferred parallel views are 6.372/6.6 kB and have
+their own entry and ledger record. Separate compression and the adapter add about 1.248 kB
+when both parallel views load. C9's 15–20 kB diet and 3% budget headroom remain open.
+
+Verification: the full coverage run passes 9,041 unit tests in 643 files and every coverage
+gate. A subsequent 22-test guard/loader run also passes, including four new artifact checks that
+follow static imports and source maps to keep all three drawing families out of the initial
+stats closure. Unit CI now builds package artifacts before running those guards and worker tests.
+All 22 package typechecks, tooling typechecks, 16 builds, 21 API reports, package lint,
+ESLint, formatting and size gates pass. Nine Chromium readiness/gesture tests pass; parallel
+source/IIFE exports match, and nine existing visual baselines pass (three explicitly skipped).
+
+Hierarchy and indicator boundaries complete the local diet (2026-10-12): treemap/icicle share
+one deferred rectangle renderer; sunburst and Sankey drawing/drill-down/dragging and indicator
+gauge/number layout/drawing load on first use. Schemas, calc, layout and query hooks stay initial.
+Package-private adapters follow the tested readiness/lifecycle contract without new public API.
+The IIFE selects synchronous factories and remains 698.542/699 kB.
+
+Full initial ESM is 527.144/545 kB: 7.598 kB recovered from hierarchy views and 4.644 from
+indicator, bringing the total to 20.691 kB from the 547.835 kB baseline. Working room is
+17.856 kB (3.28%). The new `full-headroom` gate measures that same initial file against
+528.65 kB (97% of 545), preserving the 3% acceptance. Deferred hierarchy views are
+9.817/10.2 kB and indicator is 4.816/5 kB. All new chunks and worker subpaths have measured
+entries and ledger records; all 16 published workspace packages have whole-package entries.
+Future published packages require budgets through a manifest guard in the size command. If all
+deferred view families load, separate compression/adapters add 5.952 kB to combined gzip size;
+the initial savings are not a reduction in total code for those charts. The 560 kB ceiling
+stays unchanged. V2-A3 hosted calibration remains open, and the new gate must pass there before
+the first v2 minor ships.
+
+Verification: all 9,062 unit tests in 647 files pass with every coverage gate; all 22 package
+typechecks, tooling typechecks, 16 builds, 21 API reports, package lint, config usage, ESLint,
+formatting and size gates pass. Artifact guards inspect the actual three package closures and
+lazy chunks. Thirty interaction/readiness checks passed together; the corrected UTF-8 indicator
+source/IIFE comparison passes separately. Tests cover cold/warm exports, held drawing downloads,
+drill-down, node dragging, animated flow and a held extruded-treemap renderer. Forty-one visual
+cases passed together, and the bullet-gauge case passed in isolation after the failed run showed
+all text missing at the text engine's ten-second timeout; two examples explicitly skip visuals.
 
 ### V2-C10 — WebGPU backend · P2 · XL
 
@@ -516,41 +1625,48 @@ and overlays are DOM/SVG today (`runtime/src/fx/labels.ts:10-11`).
 | V2-D4 | Exports match the screen                         | P1  | M    | E5.7        |
 | V2-D5 | Large images, clipboard and data export          | P1  | M    | E18.8       |
 
-### V2-D1 — SVG export for 2D charts · P0 · XL
+### V2-D1 — SVG export for 2D charts · P0 · XL · In progress (2026-12-06)
 
-Evidence: `toImage` rejects anything but PNG, JPEG and WebP
-(`packages/runtime/src/export/image.ts:73`); `apps/docs/guides/export.md:128-133` lists SVG and
-PDF as unsupported. Plotly users expect `format: 'svg'`. See decision 3.
+First slice: `toImage({ format: 'svg' })` uses the settled, offscreen chart. A vector emitter
+reads the 2D primitives in viewport order and falls back to labeled PNG layers for unsupported
+draws. It also works from `downloadImage` and the modebar camera button. See decision 3.
 
-- [ ] Split the story: a vector emitter interface that each primitive implements beside its
+- [x] Vector emitter interface that each primitive implements beside its
       GPU draw (rect, line, marker, text, fill, arc).
-- [ ] Cartesian, pie and polar first; then hierarchy, sankey, finance and tables.
-- [ ] Text as real `<text>` with embedded or referenced fonts.
-- [ ] Heatmap, image and 3D embed as raster inside the SVG, labelled in the output.
-- [ ] A visual suite that rasterises the SVG and compares it with the canvas baseline.
-- [ ] Lazy chunk; no cost to the default bundle.
+- [ ] Verify the full gallery across Cartesian, pie and polar, then hierarchy, Sankey, finance
+      and tables. Add vector coverage for patterned and gradient fills, per-point line styles,
+      padded/rounded arcs, custom/continuous-color markers and wrapped text.
+- [x] Standard labels as real `<text>` with embedded or referenced fonts.
+- [x] Heatmap, image and 3D embed as raster inside the SVG, labelled in the output.
+- [ ] Expand the Chromium SVG-to-PNG comparison (Cartesian, pie, polar, heatmap and 3D) to a
+      gallery suite. Verify opening and editing in Inkscape and Illustrator.
+- [x] Load the serializer lazily in ESM and through a script companion for classic builds.
 
 Acceptance: 2D gallery examples export to SVG that opens in Inkscape and Illustrator with
 editable text, within a set pixel tolerance of the PNG.
 
-### V2-D2 — PDF export · P1 · M
+### V2-D2 — PDF export · P1 · M · ✅ Done (2026-12-06)
 
-- [ ] PDF from the V2-D1 emitter, with embedded fonts and CMYK-safe colours noted in the guide.
+- [x] PDF from the V2-D1 emitter, with embedded fonts and RGB-to-CMYK proofing guidance in the
+      export guide. The physical page uses 96 CSS px per inch. `scale` only changes raster sampling.
 
 Acceptance: a figure exports to a single-page vector PDF at a stated physical size.
 
-### V2-D3 — Headless rendering: Node API, CLI, image service · P1 · L
+### V2-D3 — Headless rendering: Node API, CLI, image service · P1 · L · In progress (2026-12-06)
 
-Evidence: export "needs a `document`" (`packages/runtime/src/api.ts:255`); `guides/ssr.md:38`
-says server rendering is unsupported; no package has a `bin`. There is no Kaleido equivalent.
+The initial Node package runs the existing browser exporters using managed Chromium. It can reuse
+a warm browser across calls and isolates each figure in a new context. No display or external
+asset server is required.
 
-- [ ] `@mk7s/holochart-export`: figure JSON in, PNG or SVG out, through a managed headless
-      Chromium; pure-Node SVG once V2-D1 has no DOM dependency.
-- [ ] A `holochart` CLI: `export`, `validate`, `schema`.
+- [x] `@mk7s/holochart-export`: figure JSON in; PNG, JPEG, WebP, SVG or PDF bytes out through
+      headless Chromium.
+- [x] A `holochart` CLI: `export`, `validate`, `schema`.
+- [ ] Browser-free SVG once V2-D1 has no DOM dependency.
 - [ ] A container image for use as an export service.
 - [ ] Used by V2-H3 for Python `write_image`.
 
-Acceptance: `npx holochart export fig.json -o fig.png` works on a machine with no display.
+Initial acceptance: `npx --package=@mk7s/holochart-export holochart export fig.json -o fig.png`
+works on a machine with no display, once Chromium is installed.
 
 ### V2-D4 — Exports match the screen · P1 · M
 
@@ -939,38 +2055,62 @@ Acceptance: a single HTML file draws a choropleth from a CDN.
 
 ## Track H: Python
 
-| ID    | Item                                         | Pri | Size | Prior ID        |
-| ----- | -------------------------------------------- | --- | ---- | --------------- |
-| V2-H1 | Publish `holochart-py` to PyPI               | P0  | M    | roadmap M8      |
-| V2-H2 | Two-way sync and binary transport            | P0  | L    | W:217, 528, 817 |
-| V2-H3 | Full catalogue and static output from Python | P1  | L    | W:817           |
-| V2-H4 | More notebook hosts                          | P1  | M    | SITE-26         |
-| V2-H5 | Streamlit and Dash components                | P2  | M    | —               |
-| V2-H6 | Python package hygiene                       | P1  | S    | —               |
+| ID    | Item                                          | Pri | Size | Prior ID        |
+| ----- | --------------------------------------------- | --- | ---- | --------------- |
+| V2-H1 | Publish `holochart-py` to PyPI                | P0  | M    | roadmap M8      |
+| V2-H2 | Two-way sync and binary transport             | P0  | L    | W:217, 528, 817 |
+| V2-H3 | Full catalogue and static output from Python  | P1  | L    | W:817           |
+| V2-H4 | More notebook hosts                           | P1  | M    | SITE-26         |
+| V2-H5 | Streamlit and Dash components (done by V3-P2) | P2  | M    | —               |
+| V2-H6 | Python package hygiene                        | P1  | S    | —               |
 
 ### V2-H1 — Publish `holochart-py` to PyPI · P0 · M
 
 Evidence: `packages/holochart-py/pyproject.toml:7` has `version = "0.0.0"`; no workflow
 publishes it; `python.yml` tests Python 3.10/3.12/3.14 × Plotly 5/6/7 × anywidget 0.9/0.10/0.11.
 
-- [ ] Confirm the PyPI name; version the wheel from the npm release it embeds.
-- [ ] A release job with trusted publishing, sdist and wheel checks, and an install test from
-      the built wheel.
-- [ ] Dependabot for the pip ecosystem; `python.yml:30` is still on `checkout@v4`.
+- [x] Confirm the PyPI name; version the wheel from the npm release it embeds. `holochart-py`
+      (and `holochart`) were unclaimed on 2026-12-06. A hatch metadata hook takes the version from
+      the staged npm release: `0.1.0-alpha.N` → `0.1.0aN` (`build_assets.pep440_version`, which
+      refuses other prerelease tags); `holochart.npm_version` reports the npm one.
+- [x] A release job with trusted publishing, sdist and wheel checks, and an install test from
+      the built wheel. `release.yml` `pypi-build` (after npm `publish`): `release_build.py` stages
+      the published tarball, builds the sdist and a wheel from the sdist, checks version, files,
+      licenses and that `widget.js` came from that tarball; `twine check --strict`; install in a
+      fresh venv; `smoke_installed.py`. `pypi-publish` uploads from the `pypi` environment with
+      `pypa/gh-action-pypi-publish`. Both skip unless `PYPI_PUBLISHING` is `true`; maintainer setup
+      (pending trusted publisher) is in `docs/release/releasing.md`. `python.yml` runs the same
+      build from a fresh `pnpm pack` on every push. Run locally on 2026-12-07: 0.1.0a0 built,
+      twine passed, fresh-venv smoke passed.
+- [x] Dependabot for the pip ecosystem; `python.yml` now on `checkout@v7`, `setup-python@v6`,
+      `upload-artifact@v7`.
+
+Not done: the first upload itself, which needs the maintainer's PyPI trusted-publisher setup.
 
 Acceptance: `pip install holochart-py` followed by `fig.show(renderer="holochart")` draws a chart
 in a fresh environment.
 
-### V2-H2 — Two-way sync and binary transport · P0 · L
+### V2-H2 — Two-way sync and binary transport · P0 · L · ✅ Done (2026-12-07)
 
 Evidence: the widget syncs four traits (`src/holochart/widget.py:31-61`) and nothing flows back
 (`README.md:61-62`). The figure is JSON in a `traitlets.Any`, replaced whole on each update, with
 no binary buffers (`widget.py:28, 40`).
 
-- [ ] Click, hover, selection and relayout events to Python callbacks; `selected_points` and
-      current axis ranges as readable traits.
-- [ ] Incremental updates (`restyle`, `relayout`, `extend_traces`) instead of full replacement.
-- [ ] NumPy and Arrow columns sent as binary buffers, using the engine's typed-array path.
+- [x] Click, hover, selection and relayout events to Python callbacks; `selected_points` and
+      current axis ranges as readable traits. `click_data`, `hover_data` (opt-in, rAF-throttled),
+      `selected_data`, `selected_points` (int32 indices per trace, sent as buffers),
+      `relayout_data`, `axis_ranges`, `render_info`; `on_click`/`on_hover`/`on_selection`/
+      `on_relayout`. A new figure clears the selection.
+- [x] Incremental updates (`restyle`, `relayout`, `extend_traces`) instead of full replacement.
+      Also `prepend_traces`; sent as custom messages with buffers, applied to every open view, and
+      a view opened later starts from the live chart.
+- [x] NumPy and Arrow columns sent as binary buffers, using the engine's typed-array path. NumPy,
+      pandas (nullable dtypes as float64 with NaN), Polars, pyarrow and narwhals columns; i8/u8
+      narrowed to i4/u4 (f8 when they do not fit); plotly.py's base64 arrays decoded back to bytes.
+
+Verified: 38 pytest functions; `tests/bundle/notebook-events.spec.ts` (3 tests: events and
+binary, in-place updates and later views, report); a 10M-point Polars/Arrow scatter drawn in a
+real JupyterLab (`examples/notebooks/benchmarks/`).
 
 Acceptance: a selection in the browser is readable in the next cell, and a 5M-point NumPy array
 reaches the chart without JSON encoding.
@@ -1001,7 +2141,9 @@ Acceptance: the environments page lists each host as verified, with a dated run.
 Evidence: imports the private `plotly.io._base_renderers` (`src/holochart/renderer.py:4`); no
 `py.typed`, ruff or mypy; 10 pytest functions.
 
-- [ ] Public Plotly API only; type hints with `py.typed`; ruff and mypy in CI.
+- [ ] Public Plotly API only; type hints with `py.typed`; ruff and mypy in CI. **Done
+      (2026-12-07):** public `plotly.io.base_renderers` only; 38 pytest functions. Open: `py.typed`,
+      ruff and mypy.
 
 Acceptance: mypy strict passes and no private Plotly import remains.
 

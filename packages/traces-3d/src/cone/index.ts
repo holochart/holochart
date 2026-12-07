@@ -6,7 +6,7 @@
  * vector and its norm. Registered with `register(cone)` (ADR-019).
  */
 import type { FullTrace } from '@mk7s/holochart-core';
-import type { TraceModule } from '@mk7s/holochart-runtime';
+import type { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { coloraxisLayoutSchema } from '@mk7s/holochart-traces-basic';
 import { sceneA11y } from '../a11y-loader.ts';
 import { sceneCrossTraceLayout, sceneSubplotDomain } from '../scene/layout.ts';
@@ -46,7 +46,7 @@ function coneNormExtent(trace: FullTrace): [number, number] | undefined {
   return extent;
 }
 
-export const cone: TraceModule<ConeCalc, typeof coneAttributes.children> = {
+export const cone: SyncTraceModule<ConeCalc, typeof coneAttributes.children> = {
   type: 'cone',
   categories: ['gl3d', 'showLegend'],
   schema: coneAttributes,

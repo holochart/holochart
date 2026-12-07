@@ -53,6 +53,7 @@ import {
   type Camera,
   type IUniform,
 } from 'three';
+import { packedVolume } from './packing.ts';
 import { gridIndex, type IsoGrid } from '../isosurface/grid.ts';
 import { buildTransferFunction, TRANSFER_SIZE, type TransferSpec } from './transfer.ts';
 
@@ -483,7 +484,7 @@ export class VolumeRayMarchPrimitive implements Primitive<RayMarchData> {
     const nx = grid.xs.length;
     const ny = grid.ys.length;
     const nz = grid.zs.length;
-    const bytes = packVolume(grid, domain);
+    const bytes = packedVolume(grid, domain) ?? packVolume(grid, domain);
     const same =
       this.#volume &&
       this.#volume.image.width === nx &&

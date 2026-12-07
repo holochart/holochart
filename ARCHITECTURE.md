@@ -76,7 +76,7 @@ names are `@mk7s/holochart` and `@mk7s/holochart-*`
 | `tools/schema-gen`        | Schema to TS types, JSON Schema, attribute reference docs                             | Exists  |
 | `tools/gallery-gen`       | Playwright screenshot pipeline for thumbnails                                         | Exists  |
 | `tools/api-report`        | API Extractor reports in `api-reports/`, gated in CI                                  | Exists  |
-| `tools/bench`             | GPU benchmark, run by hand (`pnpm bench:gpu`); a CI harness is planned                | Exists  |
+| `tools/bench`             | Hardware GPU benchmark and paired SwiftShader CI subset (`pnpm bench:ci`)             | Exists  |
 | `tools/geo-data`          | Builds the basemap data from Natural Earth (ADR-024)                                  | Exists  |
 | Tile maps                 | `scattermap`, `choroplethmap`, `densitymap` over MapLibre (ADR-027)                   | Planned |
 | Plotly importer           | Plotly figure importer and a runner for the plotly.js mock corpus                     | Planned |
@@ -103,18 +103,34 @@ flowchart LR
     I --> C
 ```
 
-| Stage             | Pure?                                               | Owner                               |
-| ----------------- | --------------------------------------------------- | ----------------------------------- |
-| Validate & coerce | Yes                                                 | `core`                              |
-| Supply defaults   | Yes                                                 | `core` + each trace module          |
-| Calc              | Yes                                                 | each trace module, run by `runtime` |
-| Layout            | Yes (text measurement uses a cached metrics oracle) | `runtime` (`layout.ts`)             |
-| Scene build/diff  | No                                                  | `render` + each trace module        |
-| Render            | No                                                  | `render`                            |
+| Stage             | Pure?                                               | Owner                                              |
+| ----------------- | --------------------------------------------------- | -------------------------------------------------- |
+| Validate & coerce | Yes                                                 | `core`                                             |
+| Supply defaults   | Yes                                                 | `core` + each trace module                         |
+| Calc              | Yes                                                 | each trace module, run by `runtime`                |
+| Layout            | Yes (text measurement uses a cached metrics oracle) | `runtime` (`pipeline/axis-layout.ts`, `layout.ts`) |
+| Scene build/diff  | No                                                  | `render` + each trace module                       |
+| Render            | No                                                  | `render`                                           |
 
-Every stage runs on the main thread. The pure stages are meant to move to a worker (ADR-011,
-not accepted yet); the only worker today lays out graphs
-([ADR-029](docs/adr/029-graph-traces.md)).
+Calc can suspend on promises. Graph layouts, optional 2D histogram binning and optional
+isosurface/volume/streamtube calc use the shared worker host; other stages remain on the main thread.
+The 3D worker also prepares pure mesh buffers and volume textures before views adopt them.
+Contour-field math uses the stats worker; density contours suspend for binning and fields.
+Tracing, smoothing, masks, constraints and regions yield in fallback. Grid preparation defers
+gap filling and value statistics to the field task; descriptions cache returned statistics.
+Stats and 3D share runtime's sliced private-input copier. User-grid construction and coordinate
+preparation still run on the main thread.
+ADR-011 remains Proposed: migrations and first-draw responsiveness acceptance are incomplete.
+
+`packages/runtime/src/chart.ts` keeps the public `Chart` surface. Its internal stages live in
+`src/pipeline/` and share one private chart state: edits and scheduling, promise settling,
+mount and teardown, calc, axes, views, interaction, selection and export sources. These modules
+have individual 90% coverage gates and do not change the package's exported API. See
+[ADR-019](docs/adr/019-runtime-package.md#implementation-organization-2026-10-11).
+
+`contracts.ts` re-exports type families from `src/contracts/`. The pointer controller delegates
+to `src/fx/interactions/`; keyboard navigation uses pure helpers in `fx/keyboard-utils.ts`.
+Every runtime TypeScript source and test is kept within 800 lines by a repository test.
 
 Related decisions:
 
@@ -135,6 +151,13 @@ Related decisions:
   ([ADR-010](docs/adr/010-cpu-spatial-hover-gpu-picking-3d.md)).
 - Geo and graph traces live in packages the full bundle does not import
   ([ADR-026](docs/adr/026-geo-packages-and-bundles.md), [ADR-029](docs/adr/029-graph-traces.md)).
+
+Calc can return a value or a promise. A pending calc suspends the pipeline before cross-trace
+stages and drawing; newer updates abort it through `CalcContext.signal` and discard late
+results. Interrupted callers follow the newest draw, and export waits for its offscreen calc.
+Synchronous modules can use `SyncTraceModule` to preserve direct-call return types. The optional
+`@mk7s/holochart-runtime/worker` entry owns transferable request transport and cooperative calc
+slices. Graph layout uses that host; the other algorithm migrations remain open in V2-B2.
 
 ## Coordinate systems
 
@@ -169,7 +192,7 @@ change in any release until the plugin API is frozen (backlogv2 V2-B8).
 | `type`, `categories`                          | Trace name (`'scatter'`) and capability flags (`'cartesian'`) |
 | `schema`, `layoutSchema?`                     | Attribute schema: the single source of truth                  |
 | `supplyDefaults`, `supplyLayoutDefaults?`     | Fill `fullData` and `fullLayout` from input and template      |
-| `calc?`, `extremes?`                          | Pure and synchronous; produce calcdata and autorange extremes |
+| `calc?`, `extremes?`                          | Pure; calc may return a promise, extremes remain synchronous  |
 | `calcAppend?`, `extremesAppend?`              | Incremental versions for `extendTraces` (scatter only today)  |
 | `crossTraceCalc?`, `crossTraceLayout?`        | Stacking and grouping across traces; shared domain layout     |
 | `plot?`                                       | `TraceRenderer`: create, update and dispose GPU objects       |

@@ -14,7 +14,7 @@
  * Deferred: the layered 3D extrusion (`depth` / `depthstep`, P2), label links, transitions of
  * `level` changes made by `animate` / `react`.
  */
-import type { TraceModule } from '@mk7s/holochart-runtime';
+import type { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { coloraxisLayoutSchema } from '@mk7s/holochart-traces-basic';
 import { describeHierarchy } from '../hierarchy/describe.ts';
 import { hierarchyColorbar } from '../hierarchy/colors.ts';
@@ -25,9 +25,9 @@ import { lazyA11y } from '../a11y-loader.ts';
 import { nodeContext } from '../hierarchy/format.ts';
 import { sectorHoverPoint, sunburstHoverPoints } from './hover.ts';
 import { crossTraceLayoutSunburst } from './layout.ts';
-import { sunburstRenderer } from './plot.ts';
+import { sunburstRenderer } from './renderer.ts';
 
-export const sunburst: TraceModule<SunburstCalc, typeof sunburstAttributes.children> = {
+export const sunburst: SyncTraceModule<SunburstCalc, typeof sunburstAttributes.children> = {
   type: 'sunburst',
   categories: ['domain', 'sunburst'],
   schema: sunburstAttributes,

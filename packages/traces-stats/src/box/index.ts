@@ -4,7 +4,7 @@
  * `register(box)` (ADR-019).
  */
 import type { FullLayout, LayoutDefaultsContext } from '@mk7s/holochart-core';
-import type { TraceModule } from '@mk7s/holochart-runtime';
+import type { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { boxAttributes, boxLayoutAttributes } from './attributes.ts';
 import {
   boxCategoryValues,
@@ -19,7 +19,7 @@ import { boxA11y, boxHoverPoints, boxSelectPoints } from './hover.ts';
 import { boxRenderer } from './plot.ts';
 import { boxLegendIcon } from './style.ts';
 
-export const box: TraceModule<BoxCalc, typeof boxAttributes.children> = {
+export const box: SyncTraceModule<BoxCalc, typeof boxAttributes.children> = {
   type: 'box',
   categories: ['cartesian', 'showLegend', 'box-violin', 'boxLayout'],
   schema: boxAttributes,

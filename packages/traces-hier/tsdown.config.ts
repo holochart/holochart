@@ -6,4 +6,18 @@ import { libraryConfig } from '../../scripts/build/tsdown-preset.ts';
  * stripped; `dist/index.development.js` keeps them (`development` export condition, ADR-020).
  * See scripts/build/tsdown-preset.ts.
  */
-export default defineConfig(libraryConfig({ development: true }));
+export default defineConfig(
+  libraryConfig({ development: true }).map((config) => ({
+    ...config,
+    outputOptions: {
+      ...(config.outputOptions as Record<string, unknown> | undefined),
+      chunkFileNames: (chunk: { facadeModuleId: string | null }) => {
+        const family = /[\\/](treemap|sunburst|sankey)[\\/]plot\.ts$/.exec(
+          chunk.facadeModuleId ?? '',
+        )?.[1];
+        const suffix = config.dts === false ? '.development.js' : '.js';
+        return family ? `${family}-view-[hash]${suffix}` : `[name]-[hash]${suffix}`;
+      },
+    },
+  })),
+);

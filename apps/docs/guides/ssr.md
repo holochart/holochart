@@ -35,8 +35,45 @@ const body = JSON.stringify(figure);
 
 **Drawing does not.** `newPlot`, `createChart` and `toImage` need a DOM element and a WebGL2
 context, and throw without them. Call them from code that only runs in the browser: a mount
-hook, or an event handler. There is no server-side image export yet; to make chart images on a
-server, drive a headless browser and call [`toImage`](./export) in the page.
+hook, or an event handler. For files generated on the server, use the separate Node export package.
+
+## Export files from Node.js
+
+`@mk7s/holochart-export` runs the browser exporters in headless Chromium. It returns file bytes
+without requiring a display or adding Chromium to your web app. Install it in a Node 22 or later
+project, then install the Chromium version used by Playwright.
+
+```sh
+npm install @mk7s/holochart-export
+npx playwright@1.63.0 install chromium
+```
+
+Use `npx playwright@1.63.0 install --with-deps chromium` if your Linux system also needs Chromium's
+system libraries. [Playwright browser installation](https://playwright.dev/docs/browsers)
+
+```ts
+import { writeFile } from 'node:fs/promises';
+import { render } from '@mk7s/holochart-export';
+
+const bytes = await render(
+  { data: [{ y: [2, 5, 3] }] },
+  { format: 'svg', width: 640, height: 360 },
+);
+await writeFile('figure.svg', bytes);
+```
+
+For repeated exports, call `createRenderer()` once and `await renderer.close()` when finished.
+Each render gets a new browser context. Figures can use built-in 2D and 3D traces and embedded
+images (`data:` URLs), but the renderer does not fetch remote assets or read local asset paths.
+For a terminal workflow, the same package installs the `holochart` command.
+
+```sh
+npm exec -- holochart export figure.json -o figure.png
+npm exec -- holochart validate figure.json
+npm exec -- holochart schema -o plot-schema.json
+```
+
+The CLI accepts PNG, JPEG, WebP, SVG and PDF. `validate` and `schema` do not launch Chromium.
 
 ## Reserve the space
 

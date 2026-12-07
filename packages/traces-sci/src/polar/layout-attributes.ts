@@ -10,6 +10,7 @@
  */
 import {
   attr,
+  scales,
   domainTraceAttributes,
   xaxisSchema,
   type Children,
@@ -101,7 +102,8 @@ export const radialAxisAttributes = /* @__PURE__ */ (() =>
     {
       ...common(),
       type: attr.enumerated({
-        values: ['-', 'linear', 'log', 'date', 'category'],
+        values: ['-', 'linear', 'log', 'date', 'category', 'symlog', 'sqrt', 'logit'],
+        accepts: (value) => scales.has(value),
         dflt: '-',
         editType: 'calc',
         description:

@@ -17,7 +17,7 @@ const PICKER_LAZY = /[\\/]src[\\/]picking[\\/]picker-lazy\.ts$/;
  * 2D hover of every chart uses and `./index.js` therefore has anyway.
  */
 const PICKER_MODULE =
-  /[\\/]src[\\/]picking[\\/](?:picker|gpu-picking|cpu-picking|pick-id|pick-window|pick-hits|pick\.glsl|mesh-pick-material|types)\.ts$/;
+  /[\\/]src[\\/]picking[\\/](?:picker|gpu-picking|cpu-picking|pick-id|pick-window|pick-hits|pick\.glsl|mesh-pick-material|object-pick-material|types)\.ts$/;
 
 /**
  * Main build: the dynamic `import()` of a lazy entry (`fill-loader.ts` → `./fill-lazy.ts`,
@@ -83,6 +83,12 @@ const [main] = libraryConfig() as [Record<string, unknown>];
 export default defineConfig([
   {
     ...main,
+    inputOptions: { resolve: { mainFields: ['module', 'main'] } },
+    // Ship the adapted glyph atlas to consumers, independent of their bundler plugins.
+    deps: {
+      alwaysBundle: [/^troika-/, /^webgl-sdf-generator$/, /^bidi-js$/],
+    },
+    entry: { index: 'src/index.ts', geometry: 'src/geometry.ts', picking: 'src/picking.ts' },
     plugins: [
       ...(main['plugins'] as unknown[]),
       lazyImport(FILL_LAZY, 'fill-lazy'),

@@ -61,6 +61,7 @@ import { fillStyle, traceFill, type TraceFill } from './fill-trace.ts';
 import { hasLines, hasMarkers, hasText } from './defaults.ts';
 import { buildLinePath, needsRebuild, pathDependsOnScale, type LineShape } from './line-path.ts';
 import { LinePathStream } from './line-stream.ts';
+import { aggregateMode, MarkerDensity } from './density-loader.ts';
 import { lineStyle, markerStyle, traceOpacity } from './style.ts';
 import { lineCount, plainText, textPlacement, TEXT_LINE_HEIGHT } from './text-position.ts';
 
@@ -443,6 +444,16 @@ class ScatterView implements TraceView<ScatterCalc> {
    * are hidden. Streaming (E7.2) slides this window instead of rewriting every instance.
    */
   #markerHead = 0;
+  /**
+   * `marker.aggregate` (V3-S1): the markers drawn as point density. While it draws, the marker set
+   * is hidden (or not created yet); it is created when `'auto'` switches to markers on zoom.
+   */
+  readonly #density = new MarkerDensity(() => {
+    const latest = this.#lineCtx;
+    if (!latest) return;
+    this.#sync(latest);
+    latest.invalidate();
+  });
   #text: TextPrimitive | undefined;
   /** The context text was last drawn with, and its labels with links (E2.10), for pointers. */
   #textCtx: TracePlotContext<ScatterCalc> | undefined;
@@ -551,6 +562,7 @@ class ScatterView implements TraceView<ScatterCalc> {
     const { trace, calc } = ctx;
     const mode = trace['mode'];
     if (calc.length === 0 || (ctx.selectedPoints ?? null) !== null) return false;
+    if (aggregateMode(trace) !== false) return false;
     if (hasLines(mode) !== (this.#line !== undefined)) return false;
     if (hasMarkers(mode) !== (this.#markers !== undefined)) return false;
     if (hasText(mode) !== (this.#text !== undefined)) return false;
@@ -656,20 +668,15 @@ class ScatterView implements TraceView<ScatterCalc> {
     }
 
     if (hasMarkers(mode)) {
-      const style = markerStyle(trace, {
-        calc,
-        fullLayout: ctx.fullLayout,
-        selectedPoints: ctx.selectedPoints ?? null,
-      });
-      if (!this.#markers) {
-        const data = { ...markerPositions(trace, calc), ...style };
-        this.#markers = this.#add(ctx, createMarkers(ctx.primitives, data));
-        this.#markerHead = 0;
+      if (this.#density.sync(ctx)) {
+        if (this.#markers) this.#markers.object.visible = false;
+        const density = this.#density.primitive;
+        if (density) density.object.renderOrder = order + LAYER.markers;
       } else {
-        this.#markersFull(ctx, style, 0);
+        this.#syncMarkers(ctx);
       }
-      this.#markers.object.renderOrder = order + LAYER.markers;
     } else {
+      this.#density.drop(ctx);
       this.#markers = this.#drop(ctx, this.#markers);
     }
 
@@ -687,6 +694,25 @@ class ScatterView implements TraceView<ScatterCalc> {
     this.#setTransform(ctx, true);
   }
 
+  /** Create or fully refresh the marker set, shown. */
+  #syncMarkers(ctx: TracePlotContext<ScatterCalc>): void {
+    const { trace, calc } = ctx;
+    const style = markerStyle(trace, {
+      calc,
+      fullLayout: ctx.fullLayout,
+      selectedPoints: ctx.selectedPoints ?? null,
+    });
+    if (!this.#markers) {
+      const data = { ...markerPositions(trace, calc), ...style };
+      this.#markers = this.#add(ctx, createMarkers(ctx.primitives, data));
+      this.#markerHead = 0;
+    } else {
+      this.#markersFull(ctx, style, 0);
+    }
+    this.#markers.object.visible = true;
+    this.#markers.object.renderOrder = traceRenderOrder(trace, ctx.index) + LAYER.markers;
+  }
+
   /** Style-only update: colors, widths, opacities, selection. Geometry is untouched. */
   #restyle(ctx: TracePlotContext<ScatterCalc>): void {
     const { trace, calc } = ctx;
@@ -697,6 +723,7 @@ class ScatterView implements TraceView<ScatterCalc> {
       this.#errors[letter]?.update({ style: errorBarStyle(trace, letter) });
     }
     this.#line?.update(lineStyle(trace));
+    this.#density.restyle(ctx);
     if (this.#markers) {
       const style = markerStyle(trace, {
         calc,
@@ -733,6 +760,14 @@ class ScatterView implements TraceView<ScatterCalc> {
         this.#line.update(this.#linePath(ctx));
       }
       this.#line.setTransform(t);
+    }
+    // `'auto'` density follows the points per pixel: a zoom may switch to markers or back.
+    if (this.#density.active && this.#density.setTransform(ctx)) {
+      if (this.#density.dense) {
+        if (this.#markers) this.#markers.object.visible = false;
+      } else {
+        this.#syncMarkers(ctx);
+      }
     }
     this.#markers?.setTransform(t);
     this.#text?.setTransform(t);

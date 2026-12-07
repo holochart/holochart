@@ -13,7 +13,12 @@
  * Selection events carry each point's `r` and `theta` (Plotly adds the traces' array attributes).
  */
 import type { FullTrace } from '@mk7s/holochart-core';
-import { selectionContains, type HoverContext, type SelectionQuery } from '@mk7s/holochart-runtime';
+import {
+  coordinateSelectionContains,
+  selectionContains,
+  type HoverContext,
+  type SelectionQuery,
+} from '@mk7s/holochart-runtime';
 import { scatter } from '@mk7s/holochart-traces-basic';
 import { barPixels } from '../barpolar/geometry.ts';
 import { polarPointFields } from '../scatterpolar/hover.ts';
@@ -21,7 +26,7 @@ import { innerCalc } from '../scatterpolar/plot.ts';
 import type { ScatterpolarCalc } from '../scatterpolar/calc.ts';
 import type { PolarCalc } from './cross-trace.ts';
 
-/** `r` / `theta` of point `i` for selection events (`TraceModule.eventData`). */
+/** `r` / `theta` of point `i` for selection events (`SyncTraceModule.eventData`). */
 export function polarEventData(
   calc: PolarCalc,
   trace: FullTrace,
@@ -40,13 +45,17 @@ export function scatterpolarSelectPoints(
   const sp = calc.subplot;
   if (!sp) return [];
   // Container px (y down) → the subplot's geometric px (y up, origin at the center).
+  const source = query.pixels ?? query;
   const { cx, cy } = sp;
   const q: SelectionQuery = {
-    kind: query.kind,
-    x: [query.x[0] - cx, query.x[1] - cx],
-    y: [cy - query.y[1], cy - query.y[0]],
-    ...(query.polygon ? { polygon: query.polygon.map(([x, y]) => [x - cx, cy - y] as const) } : {}),
+    kind: source.kind,
+    x: [source.x[0] - cx, source.x[1] - cx],
+    y: [cy - source.y[1], cy - source.y[0]],
+    ...(source.polygon
+      ? { polygon: source.polygon.map(([x, y]) => [x - cx, cy - y] as const) }
+      : {}),
   };
+  // The index already stores the frame's projected positions, excluding hidden markers.
   return scatter.selectPoints!(innerCalc(calc, sp), trace, q, ctx);
 }
 
@@ -59,11 +68,19 @@ export function barpolarSelectPoints(
   const px = sp ? barPixels(calc, sp) : undefined;
   if (!sp || !px) return [];
   const out: number[] = [];
+  const coordinates = { r: 0, theta: 0 };
+  const output: [number, number] = [0, 0];
   for (let i = 0; i < px.rp0.length; i++) {
     if (px.visible[i] !== 1) continue;
     const mid = (px.g0[i]! + px.g1[i]!) / 2;
     const r = px.rp1[i]!;
-    if (selectionContains(query, sp.cx + r * Math.cos(mid), sp.cy - r * Math.sin(mid))) out.push(i);
+    coordinates.r = sp.px2r(r);
+    coordinates.theta = sp.g2c(mid);
+    const selected =
+      query.frame && query.pixels
+        ? coordinateSelectionContains(query, coordinates, output)
+        : selectionContains(query, sp.cx + r * Math.cos(mid), sp.cy - r * Math.sin(mid));
+    if (selected) out.push(i);
   }
   return out;
 }

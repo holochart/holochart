@@ -44,16 +44,24 @@ export function buildDemoDirectory(
       throw new Error(
         'Curated data-notes anchor missing: ' + choice.slug + '#' + choice.notesAnchor,
       );
-    if (choice.previewKind === 'report' && !source.includes('id="' + choice.previewId + '"'))
+    const ascii = choice.previewKind === 'ascii';
+    if (
+      (choice.previewKind === 'report' || ascii) &&
+      !source.includes('id="' + choice.previewId + '"')
+    )
       throw new Error('Curated thumbnail is not an example in this report: ' + choice.previewId);
-    const preview = byId.get(choice.previewId);
-    if (!preview || !existsSync(path.join(docsRoot, 'public', preview.thumbnail)))
+    if (ascii && (choice.dataMode !== 'showcase' || !choice.ascii?.trim()))
+      throw new Error('Text-art previews are for showcases and need their art: ' + choice.slug);
+    if (choice.dataMode === 'showcase' && !ascii)
+      throw new Error('Showcases are live and animated, so they use a text-art preview: ' + choice.slug);
+    const preview = ascii ? undefined : byId.get(choice.previewId);
+    if (!ascii && (!preview || !existsSync(path.join(docsRoot, 'public', preview.thumbnail))))
       throw new Error('Curated demo thumbnail missing: ' + choice.previewId);
     const reusable = byId.get(choice.reuse.id);
     if (!reusable || reusable.contentKind === 'demo' || choice.reuse.id.startsWith('demos/'))
       throw new Error('Curated demo needs an existing non-demo starter: ' + choice.reuse.id);
     if (
-      choice.previewKind === 'report' &&
+      (choice.previewKind === 'report' || ascii) &&
       !choice.previewId.startsWith('demos/' + choice.slug + '/')
     )
       throw new Error('Report thumbnail must belong to its demo: ' + choice.slug);
@@ -71,7 +79,9 @@ export function buildDemoDirectory(
     );
     const familyLinks = choice.families.map((id) => {
       const family = chartFamilies.find((family) => family.id === id);
-      if (!family || (choice.dataMode !== 'live' && !actualFamilies.has(id)))
+      // Live apps and showcases are not in the gallery (no still frame), so only bundled
+      // reports are checked against their examples' families.
+      if (!family || (choice.dataMode === 'bundled' && !actualFamilies.has(id)))
         throw new Error('Unsupported curated demo family: ' + choice.slug + '/' + id);
       return { id, label: family.label, route: '/gallery/' + id + '/' };
     });
@@ -80,8 +90,8 @@ export function buildDemoDirectory(
       title,
       route: '/demos/' + choice.slug,
       notesRoute: '/demos/' + choice.slug + '#' + choice.notesAnchor,
-      thumbnail: preview.thumbnail,
-      thumbnailSize: preview.thumbnailSize,
+      thumbnail: preview?.thumbnail ?? '',
+      thumbnailSize: preview?.thumbnailSize ?? { width: 0, height: 0 },
       familyLinks,
     };
   });

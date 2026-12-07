@@ -75,3 +75,5 @@ export {
  * their union, generated from the attribute schemas by `tools/schema-gen`.
  */
 export type * from './generated/traces.ts';
+
+export { setBasicWorkerUrl } from './worker/shared.ts';

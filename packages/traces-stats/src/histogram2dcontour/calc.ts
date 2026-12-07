@@ -7,9 +7,12 @@
 import type { FullTrace } from '@mk7s/holochart-core';
 import { linearExtremes, type CalcContext, type TraceExtremes } from '@mk7s/holochart-runtime';
 import { contourField, emptyContourField, type ContourField } from '../contour/field.ts';
-import { binSamples2d, emptyHistogram2dCalc, type Histogram2dCalc } from '../histogram2d/calc.ts';
+import { binSamples2d, type Histogram2dCalc } from '../histogram2d/binning.ts';
+import { emptyHistogram2dCalc } from '../histogram2d/data.ts';
 import { recordZExtent } from '../histogram2d/colorscale.ts';
 import { fillGaps } from '../shared/contour.ts';
+import { computeContourMaybeAsync, type ContourWorkResult } from '../contour/compute.ts';
+import { calcHistogram2dMaybeAsync } from '../histogram2d/pending.ts';
 
 /** histogram2dcontour calcdata: the 2D histogram plus its contours. @experimental */
 export interface Histogram2dContourCalc extends Histogram2dCalc, ContourField {}
@@ -38,6 +41,44 @@ export function calcHistogram2dContour(trace: FullTrace, ctx: CalcContext): Hist
   if (Number.isFinite(base.zExtent[0])) recordZExtent(trace, base.zExtent);
   if (base.nx === 0) return { ...base, ...emptyContourField(base.z) };
   return { ...base, ...contourGrid(base, trace) };
+}
+
+/** Binning and all contour-field math can suspend on the shared worker host. */
+export function calcHistogram2dContourMaybeAsync(
+  trace: FullTrace,
+  ctx: CalcContext,
+): Histogram2dContourCalc | Promise<Histogram2dContourCalc> {
+  const prepare = (
+    base: Histogram2dCalc,
+  ): Histogram2dContourCalc | Promise<Histogram2dContourCalc> => {
+    if (ctx.worker === true || ctx.worker === 'auto') ctx.signal?.throwIfAborted();
+    if (base.nx < 2 || base.ny < 2) base = emptyHistogram2dCalc();
+    if (!base.nx) return { ...base, ...emptyContourField(base.z) };
+    const computed = computeContourMaybeAsync(
+      {
+        z: base.z,
+        nx: base.nx,
+        ny: base.ny,
+        xc: base.x.centers,
+        yc: base.y.centers,
+        zExtent: base.zExtent,
+      },
+      trace,
+      false,
+      ctx,
+    );
+    const finish = (result: ContourWorkResult): Histogram2dContourCalc => {
+      if (ctx.worker === true || ctx.worker === 'auto') ctx.signal?.throwIfAborted();
+      if (Number.isFinite(base.zExtent[0])) recordZExtent(trace, base.zExtent);
+      return {
+        ...base,
+        ...result.field,
+      };
+    };
+    return 'then' in computed ? computed.then(finish) : finish(computed);
+  };
+  const base = calcHistogram2dMaybeAsync(trace, ctx, false);
+  return 'then' in base ? base.then(prepare) : prepare(base);
 }
 
 /** Autorange: the bin centers (Plotly draws contours between the first and last center). */

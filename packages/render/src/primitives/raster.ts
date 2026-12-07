@@ -181,6 +181,7 @@ export class RasterPrimitive implements Primitive<RasterData> {
     this.material.side = DoubleSide;
     const quad = context.resources.acquire(UNIT_QUAD_KEY, createUnitQuadTemplate);
     this.object = new Mesh(quad, this.material);
+    this.object.name = 'holochart:raster';
     this.object.frustumCulled = false;
     this.object.onBeforeRender = (renderer) => {
       syncViewportUniforms(this.uniforms, renderer);

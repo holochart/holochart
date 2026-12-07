@@ -356,18 +356,27 @@ for (const issue of issues) console.warn(`${issue.path}: ${issue.message}`);
 [Errors and warnings](/reference/errors) lists everything that warns and everything that
 rejects.
 
+## Debugging updates
+
+Set `config.debug: true` to log requested attribute update plans, the batched pipeline plan and
+phase timings to `console.debug`. Timing code loads on demand for ESM bundles. Timings are
+wall-clock milliseconds and include waiting for asynchronous calc; they exclude the diagnostic
+module load, later text/font settling and GPU frame rendering. Failed and cancelled passes are
+labelled separately. Set the option back to false to stop logging.
+
 ## Options without effect
 
-These options are in the schema, so they are accepted without a warning, and nothing reads them:
+These options are retained for compatibility, with no effect as their schema descriptions state:
 
-| Option          | Note                                                                        |
-| --------------- | --------------------------------------------------------------------------- |
-| `displaylogo`   | For Plotly compatibility. The modebar has no logo                           |
-| `worker`        | The calc stage does not run in a Web Worker                                 |
-| `textRenderer`  | Chart text is drawn with WebGL. `'dom'` does not change that                |
-| `hoverRenderer` | Its only value is `'dom'`: hover labels are HTML elements over the canvas   |
-| `debug`         | Nothing is logged                                                           |
-| `edits`         | Every key except `annotationPosition`, `annotationTail` and `shapePosition` |
+| Option          | Note                                                                                                             |
+| --------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `displaylogo`   | The modebar has no logo                                                                                          |
+| `hoverRenderer` | Its only value is `dom`; hover labels always use HTML over the canvas                                            |
+| `edits`         | Only `annotationPosition`, `annotationTail` and `shapePosition` are implemented; the other seven keys do nothing |
+
+The unused `textRenderer` selector has been removed. Chart text uses WebGL SDF glyphs; passing
+`textRenderer` now warns as an unknown attribute, or rejects in strict mode. `worker` applies to
+traces with worker support; it does not move every trace's calc off the main thread.
 
 ## Plotly options that are missing
 

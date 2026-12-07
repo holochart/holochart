@@ -338,3 +338,6 @@ export {
   uniformTextSize,
 } from './text/uniform-text.ts';
 export type { UniformText, UniformTextItem, UniformTextMode } from './text/uniform-text.ts';
+
+export { subplots } from './subplots/registry.ts';
+export type { SubplotModule, SubplotRegistry } from './subplots/registry.ts';

@@ -28,6 +28,89 @@ import type {
 } from '@mk7s/holochart-traces-basic';
 
 /**
+ * Beeswarm: one marker per sample along x, each placed at the free offset nearest its row so no two markers overlap. Placement is in screen pixels and is redone on zoom.
+ */
+export type BeeswarmTrace = CommonTraceAttributes &
+  CartesianTraceAttributes & {
+    /**
+     * Trace type.
+     */
+    type: 'beeswarm';
+    /**
+     * The samples, along the x axis.
+     */
+    x?: DataColumn;
+    /**
+     * The row of each sample (usually a category): each row is a swarm of its own. Without `y` every sample is in one row at y = 0.
+     */
+    y?: DataColumn;
+    /**
+     * Hover text of each sample.
+     */
+    text?: DataColumn;
+    /**
+     * `both`: markers spread above and below the row; `positive`: only above; `negative`: only below.
+     *
+     * @defaultValue `"both"`
+     */
+    side?: 'both' | 'positive' | 'negative';
+    /**
+     * Space between neighboring markers, px.
+     *
+     * Minimum: 0
+     *
+     * @defaultValue `1`
+     */
+    gap?: number;
+    marker?: BeeswarmTraceMarker;
+  };
+
+export interface BeeswarmTraceMarker {
+  /**
+   * Marker diameter, px.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `6`
+   */
+  size?: number;
+  /**
+   * Marker fill without `colorscale`. Default: the trace's color.
+   */
+  color?: string;
+  /**
+   * When set, markers are colored by their x value along this colorscale.
+   */
+  colorscale?: ColorScale | readonly string[] | readonly (readonly (number | string)[])[];
+  /**
+   * Marker opacity.
+   *
+   * Range: 0 – 1
+   *
+   * @defaultValue `1`
+   */
+  opacity?: number;
+  line?: BeeswarmTraceMarkerLine;
+}
+
+export interface BeeswarmTraceMarkerLine {
+  /**
+   * Outline color.
+   *
+   * @defaultValue `"rgba(0, 0, 0, 0)"`
+   */
+  color?: string;
+  /**
+   * Outline width, px.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `0`
+   */
+  width?: number;
+}
+
+/**
  * Box plot: quartiles, median, whiskers and outliers of samples (or of precomputed statistics) at each position.
  */
 export type BoxTrace = CommonTraceAttributes &
@@ -1173,7 +1256,7 @@ export type HistogramTrace = CommonTraceAttributes &
      */
     zorder?: number;
     /**
-     * Clip labels to the plot area. `false` is not drawn yet: labels are always clipped to the subplot.
+     * Labels are always clipped to the subplot. Compatibility only: `false` is accepted and ignored.
      *
      * @defaultValue `true`
      */
@@ -1938,6 +2021,83 @@ export interface Histogram2dcontourTraceLine {
 }
 
 /**
+ * Horizon chart: one thin row per series, its values around `origin` cut into bands that are folded onto each other in darker colors, so hundreds of series fit one screen.
+ */
+export type HorizonTrace = CommonTraceAttributes &
+  CartesianTraceAttributes & {
+    /**
+     * Trace type.
+     */
+    type: 'horizon';
+    /**
+     * The series, one row each: `z[row][column]`.
+     */
+    z?: DataColumn;
+    /**
+     * Position of each column along x (shared by every row). Default: 0, 1, 2, …
+     */
+    x?: DataColumn;
+    /**
+     * Label of each row (usually a category). Default: 0, 1, 2, …
+     */
+    y?: DataColumn;
+    /**
+     * Bands each row is folded into: values past one band wrap to the bottom of the row in a darker color.
+     *
+     * Range: 1 – 6
+     *
+     * @defaultValue `3`
+     */
+    bands?: number;
+    /**
+     * The value rows are folded around: above it is positive, below negative.
+     *
+     * @defaultValue `0`
+     */
+    origin?: number;
+    /**
+     * Value range of one band. Default: the largest distance from `origin` in any row, divided by `bands`, so every row shares one scale.
+     *
+     * Minimum: 0
+     */
+    bandsize?: number;
+    /**
+     * `mirror`: negative values grow up from the bottom of the row, like positive ones; `offset`: they hang down from the top.
+     *
+     * @defaultValue `"mirror"`
+     */
+    mode?: 'mirror' | 'offset';
+    /**
+     * Space left above and below each row, as a fraction of the row spacing.
+     *
+     * Range: 0 – 0.45
+     *
+     * @defaultValue `0.06`
+     */
+    rowgap?: number;
+    positive?: HorizonTracePositive;
+    negative?: HorizonTraceNegative;
+  };
+
+export interface HorizonTracePositive {
+  /**
+   * Color of the top positive band; lower bands are lighter.
+   *
+   * @defaultValue `"#2166ac"`
+   */
+  color?: string;
+}
+
+export interface HorizonTraceNegative {
+  /**
+   * Color of the top negative band; lower bands are lighter.
+   *
+   * @defaultValue `"#b2182b"`
+   */
+  color?: string;
+}
+
+/**
  * Parallel categories: one column of category bands per dimension, with paths across them sized by the number of samples; drag categories and dimensions to reorder them.
  */
 export type ParcatsTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
@@ -2467,6 +2627,83 @@ export interface ParcoordsTraceRangefont {
 }
 
 /**
+ * Ridgeline (joyplot): a Gaussian kernel density curve per row of samples, rows stacked along y and overlapping, the front rows hiding the rows behind.
+ */
+export type RidgelineTrace = CommonTraceAttributes &
+  CartesianTraceAttributes & {
+    /**
+     * Trace type.
+     */
+    type: 'ridgeline';
+    /**
+     * The samples, along the x axis. Each row draws the density of its own samples.
+     */
+    x?: DataColumn;
+    /**
+     * The row of each sample (usually a category). Without `y` every sample is in one row at y = 0.
+     */
+    y?: DataColumn;
+    /**
+     * Bandwidth of the Gaussian kernel, in x units, for every row. Default: Silverman's rule per row, `1.059 · min(sd, IQR / 1.349) · n^(−1/5)` (at least 1% of the row's range).
+     *
+     * Minimum: 0
+     */
+    bandwidth?: number;
+    /**
+     * `soft`: each curve runs two bandwidths past its extreme samples, down to almost zero; `hard`: it stops at them.
+     *
+     * @defaultValue `"soft"`
+     */
+    spanmode?: 'soft' | 'hard';
+    /**
+     * Height of the tallest peak, in rows: 1 reaches the next row, 1.5 overlaps it by half a row.
+     *
+     * Minimum: 0
+     *
+     * @defaultValue `1.5`
+     */
+    overlap?: number;
+    /**
+     * `all`: one scale for every row, so heights compare across rows; `row`: every row's peak is `overlap` rows high.
+     *
+     * @defaultValue `"all"`
+     */
+    normalize?: 'all' | 'row';
+    /**
+     * Fill of every row without `colorscale`. Default: the trace's color.
+     */
+    fillcolor?: string;
+    /**
+     * When set, rows are filled along this colorscale, by `colorby`.
+     */
+    colorscale?: ColorScale | readonly string[] | readonly (readonly (number | string)[])[];
+    /**
+     * `row`: the bottom row gets the start of the colorscale and the top row its end; `median`: rows are colored by their median sample.
+     *
+     * @defaultValue `"row"`
+     */
+    colorby?: 'row' | 'median';
+    line?: RidgelineTraceLine;
+  };
+
+export interface RidgelineTraceLine {
+  /**
+   * Outline of each curve.
+   *
+   * @defaultValue `"rgba(255, 255, 255, 0.9)"`
+   */
+  color?: string;
+  /**
+   * Outline width, px.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `1.5`
+   */
+  width?: number;
+}
+
+/**
  * Scatter plot matrix: every pair of dimensions as a scatter plot, one cell per pair, with linked selection across cells.
  */
 export type SplomTrace = CommonTraceAttributes & {
@@ -2563,7 +2800,7 @@ export interface SplomTraceDimensionAxis {
   /**
    * Default `type` of the dimension's axes. Without it the type is detected from `values`.
    */
-  type?: 'linear' | 'log' | 'date' | 'category';
+  type?: 'linear' | 'log' | 'date' | 'category' | 'symlog' | 'sqrt' | 'logit' | (string & {});
   /**
    * Link the dimension's x and y axes (`matches`), so zooming one zooms the other.
    *
@@ -3350,6 +3587,28 @@ export interface SplomTraceMarker {
    * @defaultValue `0`
    */
   angle?: PerPointNumber;
+  /**
+   * Holochart extension. Draw the markers as point density instead: the number of points under each pixel, binned on the GPU and coloured on a log scale from one point to the densest pixel in view, so millions of points pan and zoom at full frame rate. `'auto'` switches between density and markers as zooming changes the points per pixel (see `aggregatethreshold`); `'density'` always aggregates; `'hexbin'` always aggregates into hexagons of `aggregatesize`, re-binned on the GPU at every zoom and pan; `'kde'` draws a 2D kernel density estimate, the counts smoothed by a Gaussian of `aggregatesize` px on the GPU and coloured on a linear scale; `false` (the default) always draws markers. Colours come from `colorscale` when set, else from a ramp of the marker colour. Hover still finds individual points.
+   *
+   * @defaultValue `false`
+   */
+  aggregate?: 'auto' | 'density' | 'hexbin' | 'kde' | false;
+  /**
+   * Holochart extension. With `aggregate: 'hexbin'`, the hexagons' radius (centre to corner) in CSS px; with `aggregate: 'kde'`, the Gaussian kernel's standard deviation (the bandwidth) in CSS px. Either keeps its size on screen as you zoom, so zooming in resolves finer detail in data units.
+   *
+   * Minimum: 2
+   *
+   * @defaultValue `10`
+   */
+  aggregatesize?: number;
+  /**
+   * Holochart extension. With `aggregate: 'auto'`, points in view per CSS px of plot area above which markers are drawn as density. Zooming back in switches to markers below half this value.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `1`
+   */
+  aggregatethreshold?: number;
   /**
    * Marker outline.
    */
@@ -4422,11 +4681,14 @@ export interface ViolinTraceUnselectedMarker {
  * Any trace of `@mk7s/holochart-traces-stats`, discriminated on `type`. Type a partial bundle's figures with it: `FigureInput<TracesStats>`.
  */
 export type TracesStats =
+  | BeeswarmTrace
   | BoxTrace
   | HistogramTrace
   | Histogram2dTrace
   | Histogram2dcontourTrace
+  | HorizonTrace
   | ParcatsTrace
   | ParcoordsTrace
+  | RidgelineTrace
   | SplomTrace
   | ViolinTrace;

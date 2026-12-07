@@ -8,6 +8,7 @@
 ```ts
 
 import { AttrSpec } from '@mk7s/holochart-core';
+import { CalcScratch } from '@mk7s/holochart-runtime';
 import { Colorbar } from '@mk7s/holochart-traces-basic';
 import { colorbarAttributes } from '@mk7s/holochart-traces-basic';
 import { ColorScale } from '@mk7s/holochart-core';
@@ -45,7 +46,9 @@ import { Scene } from 'three';
 import { SchemaNode } from '@mk7s/holochart-core';
 import { StyleFunction } from '@mk7s/holochart-core';
 import { SubplotViewportOptions } from '@mk7s/holochart-runtime';
+import { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { TemplatedItemChildren } from '@mk7s/holochart-core';
+import { ThreeWebGLBackend } from '@mk7s/holochart-render';
 import { TraceA11yParts } from '@mk7s/holochart-runtime';
 import { TraceDefaultsContext } from '@mk7s/holochart-core';
 import { TraceModule } from '@mk7s/holochart-runtime';
@@ -53,7 +56,6 @@ import { TypedArray } from '@mk7s/holochart-core';
 import { Vec3 } from '@mk7s/holochart-render';
 import { Viewport } from '@mk7s/holochart-render';
 import { ViewportRect } from '@mk7s/holochart-render';
-import { WebGLRenderer } from 'three';
 
 // @experimental
 export function acquireScene(ctx: SceneContext, id: string, layout?: SceneLayout): Scene3D | undefined;
@@ -62,7 +64,7 @@ export function acquireScene(ctx: SceneContext, id: string, layout?: SceneLayout
 export function autorotateCamera(camera: SceneCamera, axis: 'x' | 'y' | 'z', degrees: number): SceneCamera;
 
 // @public (undocumented)
-export const bar3d: TraceModule<Bar3dCalc, typeof bar3dAttributes.children>;
+export const bar3d: SyncTraceModule<Bar3dCalc, typeof bar3dAttributes.children>;
 
 // @experimental
 export const bar3dAttributes: ObjectNode<    {
@@ -273,7 +275,7 @@ export interface CameraVectorInput {
 }
 
 // @public (undocumented)
-export const cone: TraceModule<ConeCalc, typeof coneAttributes.children>;
+export const cone: SyncTraceModule<ConeCalc, typeof coneAttributes.children>;
 
 // @experimental
 export const coneAttributes: ObjectNode<    {
@@ -408,7 +410,7 @@ interface ErrorBar3d {
 // Warning: (ae-forgotten-export) The symbol "StreamOptions" needs to be exported by the entry point index.d.ts
 //
 // @internal
-export function integrateStreams(grid: StreamGrid, starts: Float64Array, options: StreamOptions): StreamSet;
+export function integrateStreams(grid: StreamGrid, starts: Float64Array, options: StreamOptions, scratch?: CalcScratch): StreamSet;
 
 // @experimental
 export function interpolateCamera(from: SceneCamera, to: SceneCamera, t: number): SceneCamera;
@@ -695,7 +697,7 @@ export interface LightRigUser {
 }
 
 // @public (undocumented)
-export const mesh3d: TraceModule<Mesh3dCalc, typeof mesh3dAttributes.children>;
+export const mesh3d: SyncTraceModule<Mesh3dCalc, typeof mesh3dAttributes.children>;
 
 // @experimental
 export const mesh3dAttributes: ObjectNode<    {
@@ -858,7 +860,7 @@ export function resolveCameraTarget(current: SceneCamera, target: CameraTargetIn
 export function sampleStreamGrid(grid: StreamGrid, x: number, y: number, z: number, out: Float64Array, jacobian?: Float64Array): void;
 
 // @public (undocumented)
-export const scatter3d: TraceModule<Scatter3dCalc, typeof scatter3dAttributes.children>;
+export const scatter3d: SyncTraceModule<Scatter3dCalc, typeof scatter3dAttributes.children>;
 
 // @internal
 export const SCATTER3D_DASHES: readonly ["dash", "dashdot", "dot", "longdash", "longdashdot", "solid"];
@@ -881,7 +883,7 @@ readonly family: AttrSpec<StyleFunction<string> | readonly string[] | string, re
 readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
 readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 }>;
 readonly xhoverformat: AttrSpec<string, string>;
 readonly yhoverformat: AttrSpec<string, string>;
@@ -943,7 +945,7 @@ readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly n
 readonly sizemode: AttrSpec<"area" | "diameter", "area" | "diameter">;
 readonly sizeref: AttrSpec<number, number>;
 readonly sizemin: AttrSpec<number, number>;
-readonly symbol: AttrSpec<"circle" | "circle-open" | "cross" | "diamond" | "diamond-open" | "square" | "square-open" | "x" | StyleFunction<"circle" | "circle-open" | "cross" | "diamond" | "diamond-open" | "square" | "square-open" | "x"> | readonly ("circle" | "circle-open" | "cross" | "diamond" | "diamond-open" | "square" | "square-open" | "x")[], "circle" | "circle-open" | "cross" | "diamond" | "diamond-open" | "square" | "square-open" | "x" | readonly ("circle" | "circle-open" | "cross" | "diamond" | "diamond-open" | "square" | "square-open" | "x")[]>;
+readonly symbol: AttrSpec<("circle" | "circle-open" | "cross" | "diamond" | "diamond-open" | "square" | "square-open" | "x") | StyleFunction<"circle" | "circle-open" | "cross" | "diamond" | "diamond-open" | "square" | "square-open" | "x"> | readonly ("circle" | "circle-open" | "cross" | "diamond" | "diamond-open" | "square" | "square-open" | "x")[], ("circle" | "circle-open" | "cross" | "diamond" | "diamond-open" | "square" | "square-open" | "x") | readonly ("circle" | "circle-open" | "cross" | "diamond" | "diamond-open" | "square" | "square-open" | "x")[]>;
 readonly opacity: AttrSpec<number, number | undefined>;
 readonly line: ObjectNode<    {
 readonly width: AttrSpec<number, number | undefined>;
@@ -1286,14 +1288,14 @@ readonly title: ObjectNode<    {
 readonly text: AttrSpec<string, string | undefined>;
 readonly font: ObjectNode<    {
 readonly color: AttrSpec<string, string | undefined>;
-readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", "all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase" | undefined>;
-readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", "lower" | "normal" | "upper" | "word caps" | undefined>;
+readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", ("all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase") | undefined>;
+readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", ("lower" | "normal" | "upper" | "word caps") | undefined>;
 readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
 readonly shadow: AttrSpec<string, string | undefined>;
 readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<number, number | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 }>;
 }>;
 readonly showbackground: AttrSpec<boolean, boolean>;
@@ -1303,7 +1305,7 @@ readonly showspikes: AttrSpec<boolean, boolean>;
 readonly spikesides: AttrSpec<boolean, boolean>;
 readonly spikethickness: AttrSpec<number, number>;
 readonly spikecolor: AttrSpec<string, string | undefined>;
-readonly type: AttrSpec<"-" | "category" | "date" | "linear" | "log", "-" | "category" | "date" | "linear" | "log">;
+readonly type: AttrSpec<"-" | "category" | "date" | "linear" | "log" | "logit" | "sqrt" | "symlog" | (string & {}), "-" | "category" | "date" | "linear" | "log" | "logit" | "sqrt" | "symlog" | (string & {})>;
 }>;
 readonly yaxis: ObjectNode<    {
 readonly hoverformat: AttrSpec<string, string>;
@@ -1311,14 +1313,14 @@ readonly title: ObjectNode<    {
 readonly text: AttrSpec<string, string | undefined>;
 readonly font: ObjectNode<    {
 readonly color: AttrSpec<string, string | undefined>;
-readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", "all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase" | undefined>;
-readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", "lower" | "normal" | "upper" | "word caps" | undefined>;
+readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", ("all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase") | undefined>;
+readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", ("lower" | "normal" | "upper" | "word caps") | undefined>;
 readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
 readonly shadow: AttrSpec<string, string | undefined>;
 readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<number, number | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 }>;
 }>;
 readonly showbackground: AttrSpec<boolean, boolean>;
@@ -1328,7 +1330,7 @@ readonly showspikes: AttrSpec<boolean, boolean>;
 readonly spikesides: AttrSpec<boolean, boolean>;
 readonly spikethickness: AttrSpec<number, number>;
 readonly spikecolor: AttrSpec<string, string | undefined>;
-readonly type: AttrSpec<"-" | "category" | "date" | "linear" | "log", "-" | "category" | "date" | "linear" | "log">;
+readonly type: AttrSpec<"-" | "category" | "date" | "linear" | "log" | "logit" | "sqrt" | "symlog" | (string & {}), "-" | "category" | "date" | "linear" | "log" | "logit" | "sqrt" | "symlog" | (string & {})>;
 }>;
 readonly zaxis: ObjectNode<    {
 readonly hoverformat: AttrSpec<string, string>;
@@ -1336,14 +1338,14 @@ readonly title: ObjectNode<    {
 readonly text: AttrSpec<string, string | undefined>;
 readonly font: ObjectNode<    {
 readonly color: AttrSpec<string, string | undefined>;
-readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", "all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase" | undefined>;
-readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", "lower" | "normal" | "upper" | "word caps" | undefined>;
+readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", ("all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase") | undefined>;
+readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", ("lower" | "normal" | "upper" | "word caps") | undefined>;
 readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
 readonly shadow: AttrSpec<string, string | undefined>;
 readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<number, number | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 }>;
 }>;
 readonly showbackground: AttrSpec<boolean, boolean>;
@@ -1353,10 +1355,11 @@ readonly showspikes: AttrSpec<boolean, boolean>;
 readonly spikesides: AttrSpec<boolean, boolean>;
 readonly spikethickness: AttrSpec<number, number>;
 readonly spikecolor: AttrSpec<string, string | undefined>;
-readonly type: AttrSpec<"-" | "category" | "date" | "linear" | "log", "-" | "category" | "date" | "linear" | "log">;
+readonly type: AttrSpec<"-" | "category" | "date" | "linear" | "log" | "logit" | "sqrt" | "symlog" | (string & {}), "-" | "category" | "date" | "linear" | "log" | "logit" | "sqrt" | "symlog" | (string & {})>;
 }>;
-readonly dragmode: AttrSpec<"orbit" | "pan" | "turntable" | "zoom" | false, "orbit" | "pan" | "turntable" | "zoom" | false | undefined>;
+readonly dragmode: AttrSpec<"orbit" | "pan" | "turntable" | "zoom" | false, ("orbit" | "pan" | "turntable" | "zoom" | false) | undefined>;
 readonly hovermode: AttrSpec<"closest" | false, "closest" | false>;
+readonly motionPixelRatio: AttrSpec<number, number>;
 readonly uirevision: AttrSpec<unknown, unknown>;
 readonly annotations: ItemsNode<    {
 readonly x: AttrSpec<unknown, unknown>;
@@ -1428,14 +1431,14 @@ readonly title: ObjectNode<    {
 readonly text: AttrSpec<string, string | undefined>;
 readonly font: ObjectNode<    {
 readonly color: AttrSpec<string, string | undefined>;
-readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", "all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase" | undefined>;
-readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", "lower" | "normal" | "upper" | "word caps" | undefined>;
+readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", ("all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase") | undefined>;
+readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", ("lower" | "normal" | "upper" | "word caps") | undefined>;
 readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
 readonly shadow: AttrSpec<string, string | undefined>;
 readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<number, number | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 }>;
 }>;
 readonly showbackground: AttrSpec<boolean, boolean>;
@@ -1445,7 +1448,7 @@ readonly showspikes: AttrSpec<boolean, boolean>;
 readonly spikesides: AttrSpec<boolean, boolean>;
 readonly spikethickness: AttrSpec<number, number>;
 readonly spikecolor: AttrSpec<string, string | undefined>;
-readonly type: AttrSpec<"-" | "category" | "date" | "linear" | "log", "-" | "category" | "date" | "linear" | "log">;
+readonly type: AttrSpec<"-" | "category" | "date" | "linear" | "log" | "logit" | "sqrt" | "symlog" | (string & {}), "-" | "category" | "date" | "linear" | "log" | "logit" | "sqrt" | "symlog" | (string & {})>;
 }>;
 
 // @internal
@@ -1569,7 +1572,7 @@ export class SceneLighting {
     restore(): void;
     get rig(): LightRig | null;
     get spec(): LightingSpec | null;
-    sync(full: Readonly<Record<string, unknown>>, aspect: Readonly<Vec3>, renderer: WebGLRenderer | null | undefined, invalidate?: () => void): void;
+    sync(full: Readonly<Record<string, unknown>>, aspect: Readonly<Vec3>, renderer: ThreeWebGLBackend | null | undefined, invalidate?: () => void): void;
     use(mesh: LightRigUser): () => void;
 }
 
@@ -1718,6 +1721,9 @@ export interface ScreenPoint {
     // (undocumented)
     y: number;
 }
+
+// @experimental
+export function set3DWorkerUrl(url: URL | null | string): void;
 
 // @public
 function stackBar3d(entries: readonly DomainTraceEntry<SceneCalc>[], fullLayout: FullLayout, sceneId: string): void;
@@ -1927,7 +1933,7 @@ export interface StreamtubeTraceStarts {
 export function supplySceneLightingDefaults(ctx: TraceDefaultsContext): void;
 
 // @public (undocumented)
-export const surface: TraceModule<SurfaceCalc, typeof surfaceAttributes.children>;
+export const surface: SyncTraceModule<SurfaceCalc, typeof surfaceAttributes.children>;
 
 // @experimental
 export const surfaceAttributes: ObjectNode<    {
@@ -2462,7 +2468,7 @@ export interface VolumeTraceSurface {
 
 // Warnings were encountered during analysis:
 //
-// dist/index.d.ts:132:5 - (ae-forgotten-export) The symbol "LightRigCamera" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts:133:5 - (ae-forgotten-export) The symbol "LightRigCamera" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 

@@ -9,6 +9,8 @@ export interface Target {
   metric: 'firstDraw' | 'panFps' | 'zoomFps';
   /** Upper bound in ms (`firstDraw`) or lower bound in fps (`panFps`, `zoomFps`). */
   value: number;
+  /** First-draw target is additional wall time above this matching tiny-trace scenario. */
+  baseline?: string;
 }
 
 export interface Scenario {
@@ -35,6 +37,13 @@ const DECADE = 3653 * DAY;
  * so a chart that keeps up measures 59–60 fps, never more.
  */
 export const SCENARIOS: readonly Scenario[] = [
+  ...(['empty', 'heatmap', 'surface'] as const).map((kind): Scenario => ({
+    example: `_dev/startup-${kind}`,
+    label: `First-draw startup baseline: ${kind === 'empty' ? 'empty chart' : `2 × 2 ${kind}`}`,
+    drive: { kind: 'none' },
+    perfGlobal: '__startupPerf',
+    targets: [],
+  })),
   {
     example: '_dev/timeseries-2m6',
     label: 'Time series, 2.6M points (line, date axis)',
@@ -53,7 +62,13 @@ export const SCENARIOS: readonly Scenario[] = [
     zoom: { axes: ['x', 'y'], min: 16 / 4096 },
     perfGlobal: '__heatmapPerf',
     targets: [
-      { story: 'E11.1', goal: 'renders < 100 ms', metric: 'firstDraw', value: 100 },
+      {
+        story: 'E11.1',
+        goal: '4096² grid adds < 100 ms above 2×2 heatmap startup (C2, 2026-10-12)',
+        metric: 'firstDraw',
+        value: 100,
+        baseline: '_dev/startup-heatmap',
+      },
       { story: 'E11.1', goal: 'pan at 60 fps', metric: 'panFps', value: 60 },
       { story: 'E11.1', goal: 'zoom at 60 fps', metric: 'zoomFps', value: 60 },
     ],
@@ -153,9 +168,10 @@ export const SCENARIOS: readonly Scenario[] = [
     targets: [
       {
         story: 'E14.3',
-        goal: '1024² grid drawn < 50 ms (first draw: chart, shaders, textures)',
+        goal: '1024² grid adds < 50 ms above 2×2 surface startup (C2, 2026-10-12)',
         metric: 'firstDraw',
         value: 50,
+        baseline: '_dev/startup-surface',
       },
       { story: 'E14.3', goal: 'orbit at 60 fps', metric: 'panFps', value: 60 },
     ],

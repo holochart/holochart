@@ -42,7 +42,7 @@
  * ## Contract for 3D trace modules (wave 1: `scatter3d`, `surface`, `mesh3d`, `cone`)
  *
  * ```ts
- * const scatter3d: TraceModule<Scatter3dCalc> = {
+ * const scatter3d: SyncTraceModule<Scatter3dCalc> = {
  *   type: 'scatter3d',
  *   categories: ['gl3d', 'showLegend', 'symbols'],
  *   schema: attr.object({ scene: sceneIdAttribute, ... }),
@@ -75,8 +75,11 @@
  * - **Depth**: the viewport clears depth first. Opaque primitives write and test depth; the axes'
  *   walls and lines draw first in the transparent pass (render orders −3, −2) without writing
  *   depth, so traces use render orders ≥ 0.
- * - **Clipping**: data outside the axis ranges is not clipped yet (Plotly clips to the box):
- *   planned with the 3D primitives, from `scene.layout.aspect` (the box is `[-a/2, a/2]`).
+ * - **Clipping**: surface, isosurface, volume, mesh3d, cone, streamtube and bar3d pass linear
+ *   axis bounds to visible and GPU-pick materials. Bounds subtract each primitive's RTC origin
+ *   before reaching the GPU, preserving precision for dates and large coordinates. Mesh hover
+ *   contours clip their segments too. Scatter3d's sprite/sphere/line/text paths still need
+ *   axis-box clipping (V2-C6).
  * - **Hover and picking (E14.1d)**: 3D traces are hovered like domain traces (the runtime calls
  *   `hoverPoints` on every hover with the pointer in container px, `query.cx` / `query.cy`),
  *   through GPU picking (`pick.ts`, `hover.ts`):

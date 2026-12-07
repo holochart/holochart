@@ -1,3 +1,4 @@
+import { calcHistogram2dContour } from '../histogram2dcontour/calc.ts';
 import { createScale, supplyDefaults, type FullAxis, type FullLayout } from '@mk7s/holochart-core';
 import { triangulateFills, type FillTriangulation } from '@mk7s/holochart-render';
 import { createChartRegistry, type AxisInfo, type CalcContext } from '@mk7s/holochart-runtime';
@@ -146,7 +147,8 @@ describe('histogram2dcontour constraint contours (beyond Plotly)', () => {
       yaxis: axis(fullLayout, 'y'),
     };
     const t = fullData[0]!;
-    return { trace: t, fullLayout, calc: histogram2dcontour.calc!(t, ctx) };
+    const calc = calcHistogram2dContour(t, ctx);
+    return { trace: t, fullLayout, calc };
   }
 
   const x = [0, 0, 1, 1, 1, 1, 2, 2, 2, 3];

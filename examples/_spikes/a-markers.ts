@@ -80,7 +80,7 @@ function panTransform(root: RenderRoot, phase: number): DataTransform {
 }
 
 function glOf(root: RenderRoot): WebGL2RenderingContext {
-  return root.renderer.getContext() as WebGL2RenderingContext;
+  return root.three.renderer.getContext() as WebGL2RenderingContext;
 }
 
 function mountRoot(page: SpikePage): { root: RenderRoot; div: HTMLDivElement } {

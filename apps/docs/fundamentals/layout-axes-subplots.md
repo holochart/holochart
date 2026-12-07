@@ -379,7 +379,7 @@ If you add annotations of your own, concatenate them with the titles:
 
 `specs` has one entry per cell, `null` for an empty cell or a cell covered by a span:
 
-- `type`: `'xy'` (default) for cartesian axes, or `'domain'` for pie-like traces. `place` sets
+- `type`: `'xy'` (default), `'domain'`, `'scene'`, `'polar'`, `'geo'`, or a registered family. `place` sets
   `domain.x` / `domain.y` on a trace placed in a domain cell.
 - `colspan` / `rowspan`: how many columns to the right and rows away from the start cell the
   subplot covers.
@@ -387,11 +387,36 @@ If you add annotations of your own, concatenate them with the titles:
   it with `sp.place(trace, row, col, { secondaryY: true })`.
 - `l`, `r`, `t`, `b`: padding inside the cell, as plot-area fractions.
 
-`makeSubplots` does not support other subplot types: `scene`, `polar`, `ternary`, `geo`, `map`,
-`mapbox` and `smith` throw an error. To put polar subplots, 3D scenes or maps in a grid, set
-their `domain` (or `domain.row` / `domain.column` with `layout.grid`) instead: see
-[polar subplots](#polar-subplots), [several scenes](/fundamentals/3d-scenes#several-scenes) and
-[several maps](/fundamentals/maps#several-maps-and-other-subplots).
+`scene`, `polar` and `geo` cells create named layout containers with the cell's domain.
+Each family is numbered independently (`scene`, `scene2`; `polar`, `polar2`; `geo`, `geo2`).
+`place` sets the matching trace reference: `scene`, `subplot` or `geo`. Cartesian sharing and
+secondary y axes apply only to cartesian cells; spans, padding and titles apply to every family.
+The geo renderer is still an opt-in import of `@mk7s/holochart/geo`.
+
+<Example id="layout/mixed-subplots" :height="700" />
+
+This fixture uses the same grid, trace types and values as
+[Plotly's mixed subplot example](https://plotly.com/python/subplots/#subplots-types).
+
+<Example id="geo/make-subplots" :height="420" />
+
+Plugins register placement metadata before calling the helper. Rendering registration remains
+separate: a layout container does not supply a renderer.
+
+```ts
+import { subplots } from '@mk7s/holochart';
+
+const unregister = subplots.register({
+  type: 'custom-panel',
+  kind: 'container',
+  layoutKey: 'custompanel',
+  traceKey: 'subplot',
+});
+```
+
+A package for ternary, Smith or tile-map plots can register its own family this way. An
+unregistered family produces a clear error. An existing grid captures its metadata, so its
+`place` helper continues to work after `unregister()` is called.
 
 `horizontalSpacing` and `verticalSpacing` are fractions of the plot area and default to
 `0.2 / cols` and `0.3 / rows`. `rowHeights` and `columnWidths` are relative sizes, one per row or
@@ -857,3 +882,35 @@ is never less than 30 px.
 <Example id="legends/scrolling" :height="420" />
 
 <Example id="legends/scrolling-horizontal" :height="420" />
+
+## Registered numeric scales
+
+`symlog`, `sqrt` and `logit` are numeric axis types. Symlog uses signed `log1p` with a threshold
+of 1. Sqrt uses the signed square-root mapping, including negative values. Logit accepts
+probabilities strictly between 0 and 1; its inverse stays within the representable open domain.
+Ranges for these scales are expressed in data units. Log axes retain exponent ranges.
+
+Register another numeric mapping before creating a figure:
+
+```ts
+import { scales } from '@mk7s/holochart';
+
+const unregister = scales.register({
+  type: 'cube',
+  forward: (value) => value ** 3,
+  inverse: Math.cbrt,
+  ticks: ({ range }) => [Math.min(...range), 0, Math.max(...range)],
+});
+```
+
+Set `layout.xaxis.type: 'cube'` to use it. Mappings must be pure and strictly increasing; values
+outside the domain return `NaN`. The registry rejects duplicate or reserved names. Existing
+scales keep their captured mapping when `unregister()` is called; subsequent defaults use the
+registry's current names.
+
+Calc stores linear coordinates in GPU buffers, and zoom/pan remain affine in that space.
+An optional `linearize(values, output)` method prepares a whole column for GPU upload; it must
+match `forward` and operates on private numeric input and a bounded output view. This is a bulk
+preparation hook, not a shader snippet. Range-break bounds and `dvalue` stay in data units;
+compression follows the nonlinear mapping. Tick values, hover labels and exported ranges are
+converted back to data units.

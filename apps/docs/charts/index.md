@@ -13,7 +13,8 @@ import FamilyDirectory from '../.vitepress/theme/components/FamilyDirectory.vue'
 # Chart types
 
 Choose a chart family to browse examples, or follow a subtype link to its existing guide.
-Each gallery count includes cross-listed examples once within that family.
+Each gallery count includes cross-listed examples once within that family. Five types have no
+plotly.js trace at all; [Beyond Plotly](/charts/beyond-plotly/) gathers them on one page.
 
 <FamilyDirectory />
 
@@ -59,6 +60,9 @@ without a link are planned and not built yet.
 | [SPLOM](/charts/statistical/splom)                               | `splom`                                         | M3        |
 | [Parallel Coordinates](/charts/statistical/parallel-coordinates) | `parcoords`                                     | M3        |
 | [Parallel Categories](/charts/statistical/parallel-categories)   | `parcats`                                       | M3        |
+| [Ridgeline](/charts/statistical/ridgeline)                       | `ridgeline` (`@mk7s/holochart/distributions`)   | V3-C2     |
+| [Horizon](/charts/statistical/horizon)                           | `horizon` (`@mk7s/holochart/distributions`)     | V3-C2     |
+| [Beeswarm](/charts/statistical/beeswarm)                         | `beeswarm` (`@mk7s/holochart/distributions`)    | V3-C2     |
 
 ## Scientific
 

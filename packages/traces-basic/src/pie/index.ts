@@ -8,7 +8,7 @@
  * `marker.pattern` draws pattern fills (E8.10). Deferred: animated re-flow and pull transitions
  * (E7.3), `uniformtext` (E4.6), `automargin`.
  */
-import type { TraceModule } from '@mk7s/holochart-runtime';
+import type { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { pieAttributes, pieLayoutAttributes } from './attributes.ts';
 import { calcPie, type PieCalc } from './calc.ts';
 import { supplyPieDefaults, supplyPieLayoutDefaults } from './defaults.ts';
@@ -18,7 +18,7 @@ import { pieLegendIcon, pieLegendItems } from './legend.ts';
 import { pieRenderer } from './plot.ts';
 import { describePie } from './describe.ts';
 
-export const pie: TraceModule<PieCalc, typeof pieAttributes.children> = {
+export const pie: SyncTraceModule<PieCalc, typeof pieAttributes.children> = {
   type: 'pie',
   categories: ['domain', 'pie-like', 'pie', 'showLegend'],
   schema: pieAttributes,

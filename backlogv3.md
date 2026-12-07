@@ -1,0 +1,897 @@
+# Holochart v3 backlog
+
+Two goals. First, give people a reason to pick Holochart over plotly.js or d3, and prove each
+reason with evidence they can check. Second, make Holochart the charting library AI agents can
+use best, and make this repository easy for coding agents to work in. Written 2026-12-06 against
+commit 2f42238, which has about 670 uncommitted changed or new files on top of it
+(`npm-release-preflight` branch).
+
+`backlogv2.md` is still the engineering plan: contracts, the chart catalogue, export, wrappers,
+Python. This file does not repeat its open items. Where a v3 epic needs a v2 item first, it says
+so ("needs V2-D3"). Where v3 raises a v2 item's priority, the [ID map](#id-map-v2-items-this-file-depends-on-or-promotes)
+records it.
+
+**Where things stand**
+
+- Plotly's figure format and function names, 40+ registered trace types, and 80% of plotly.js
+  4.1.1's trace attributes and 73% of its layout attributes (`apps/docs/reference/plotly-compat.md:39`).
+  Four trace types plotly.js lacks: `bar3d`, `chord`, `graph`, `graph3d`. `decisiontree` is new
+  and not committed yet.
+- One WebGL2 pipeline for 2D and 3D. Local measurements on an M1 Max: 1M markers pan at 60 fps,
+  1M-point `scatter3d` orbits at 58–60 fps, a 256³ volume ray-marches at 60 fps
+  (`docs/perf/gpu-benchmarks.md`). Two first-draw targets are missed (heatmap, surface).
+- **No measured comparison with plotly.js or d3 exists.** Nothing in `tools/bench/` runs plotly.js,
+  and no docs page compares speed, bundle or features. Every "faster than Plotly" claim is a guess.
+- Accessibility is ahead of both alternatives on paper: a hidden DOM description, generated
+  summaries in several languages, data tables, keyboard navigation per chart family, the Safe
+  palette and patterns (`apps/docs/guides/accessibility.md`). It has not been tested with a screen
+  reader by a user who relies on one.
+- **What agents can use today**, though none of it was designed for them: `validate()` returns
+  issues with a path, an expected value and a "did you mean" suggestion
+  (`packages/core/src/validate/issues.ts`); `chart.describe()` returns the chart as text; figures
+  can reference named `datasets` columns as `'@column'`; `styleRules` replace JavaScript style
+  functions with JSON; `chartToJSON` and `figureFromJSON` round-trip a figure.
+- **What agents cannot use:** there is no `llms.txt` (V2-I5, not started). The full attribute
+  schema, `apps/docs/public/plot-schema.json`, is 2.2 MB, roughly half a million tokens, in
+  Plotly's schema dialect rather than JSON Schema. The copy in `packages/core/src/generated/` has
+  `"traces": {}`. Rendering needs a browser and a `document`, so an agent cannot draw a chart and
+  look at it without driving a browser. There is no CLI, no MCP server, and no Node API for
+  validation that does not need the registry wired up by hand.
+- **This repository is hard for a coding agent to navigate.** It has no `AGENTS.md` or
+  `CLAUDE.md`. Seven planning documents sit at the root or in `docs/` (`plan.md`, `research.md`,
+  `backlog.md`, `backlog-site.md`, `backlogv2.md`, `docs/plotly-parity-backlog.md`, and now this
+  file), with no page that says which is current. Eight leftover agent worktrees sit in
+  `.claude/worktrees/`, each with its own copy of the planning documents, which pollute searches.
+
+| Legend  | Meaning                                                                         |
+| ------- | ------------------------------------------------------------------------------- |
+| P0      | The case for Holochart, or for using it from an agent, does not hold without it |
+| P1      | Planned; may slip to a following minor                                          |
+| P2      | Stretch or exploratory; start only when its condition is met                    |
+| S, M, L | Hours; a day or two for one agent; a multi-agent wave (as in `backlog.md`)      |
+| XL      | Several waves. Split into stories before starting                               |
+
+---
+
+## Part I — Why Holochart
+
+### The pitch, and what backs it today
+
+Holochart should not be sold as "a faster Plotly". It reads Plotly's figures, so a Plotly user
+loses almost nothing by switching, but the reason to switch has to be something Plotly cannot do.
+Five reasons hold up. The tracks below make each one true everywhere and provable.
+
+| #   | Reason                                                                                      | Against plotly.js                                                                     | Against d3                                                                      | Evidence today                    | Track |
+| --- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | --------------------------------- | ----- |
+| 1   | **Scale without a mode switch.** Every trace is GPU-instanced; there is no `scattergl`.     | Most Plotly 2D traces are SVG; only some have a GL variant, each with its own limits. | d3 leaves canvas or WebGL to you; SVG stalls in the tens of thousands of nodes. | Own benchmarks only, one machine  | W, S  |
+| 2   | **2D and 3D are one chart.** Extrude, tilt and light any 2D chart; mix in three.js objects. | Plotly's 3D is a separate scene type with separate hover, axes and look.              | d3 has no 3D.                                                                   | Built (`layout.view3d`, `depth`)  | D     |
+| 3   | **Accessible by default.** Summaries, tables, keyboard access and announcements, localized. | Plotly charts are close to opaque to screen readers.                                  | d3 gives you nothing; you build it all.                                         | Built; not tested by AT users     | Y     |
+| 4   | **Drop-in for Plotly figures, in JS and in Python.** Same JSON, same function names.        | It is the same API, so the cost of trying Holochart is close to zero.                 | A declarative figure replaces data joins, axes, legends and interaction code.   | 80% of trace attributes, measured | W, P  |
+| 5   | **Made for agents.** Validated, describable, token-cheap figures, with tools to check them. | Plotly's schema is huge and its errors are silent.                                    | An agent writing d3 writes a program and cannot check it without a browser.     | Foundations only                  | AG    |
+
+Where Plotly and d3 still win, and the docs should say so (V3-W2): print and vector output (no
+SVG export until V2-D1), browsers without WebGL2 (decision 8 of `backlogv2.md` keeps that a
+non-goal), Dash and the wider Plotly ecosystem, maturity and community size, and d3's unlimited
+freedom for bespoke one-off graphics.
+
+## Decisions for the owner
+
+Recommendations first.
+
+1. **Lead with reasons 1, 2 and 5; treat 3 and 4 as "and also".** Scale and the 2D↔3D continuum
+   are what screenshots and benchmarks can show. Being the most agent-friendly charting library
+   is a position no competitor holds today and the one that compounds: every chart an agent
+   writes is a user acquired. Drop-in compatibility lowers the cost of trying it but is not a
+   reason by itself.
+2. **Publish benchmarks against plotly.js and d3, including the ones Holochart loses.** A
+   comparison that only shows wins will not be believed. Hold the head-to-head page (V3-W1) until
+   the heatmap first-draw target (V2-C2) is met or explained.
+3. **Ship the agent tools as separate packages: `@mk7s/holochart-cli` and `@mk7s/holochart-mcp`.**
+   Neither may touch the 542 kB bundle budget. Both depend on headless rendering (V2-D3), which
+   this file promotes to P0.
+4. **Use headless Chromium for server-side rendering first.** Rendering in Node without a browser
+   (headless-gl, or a Canvas-free path after V2-D1) is the better end state but a much larger
+   project. A Playwright-driven renderer reuses the code that already runs in CI, and it is
+   enough for an agent to see what it drew.
+5. **Make the JSON Schema export the single source for agents.** `llms.txt`, MCP tool schemas,
+   agent skills and the playground's completion should all be generated from the attribute DSL,
+   as the docs reference already is. Nothing written by hand that can drift.
+6. **Measure agent success with an eval, not anecdotes.** V3-AG9 decides which agent work is
+   worth doing, much as V2-E1's corpus decides parity order.
+7. **WebXR stays a spike.** It fits the name, but no user has asked for it. V3-D4 is P2.
+
+---
+
+## Track W: make the case
+
+The work that turns the five reasons into pages a sceptical engineer would accept.
+
+| ID    | Item                                                  | Pri | Size | Needs        |
+| ----- | ----------------------------------------------------- | --- | ---- | ------------ |
+| V3-W1 | Head-to-head benchmarks against plotly.js and d3      | P0  | L    | V2-C1        |
+| V3-W2 | "Why Holochart" and "When not to use Holochart" pages | P0  | S    | V3-W1        |
+| V3-W3 | Plotly drop-in, measured: corpus pass rate and a shim | P0  | M    | V2-E1        |
+| V3-W4 | Finish "Coming from d3" and "Coming from Chart.js"    | P1  | S    |              |
+| V3-W5 | Showcase demos that only Holochart can draw           | P1  | M    | V3-S2, V3-D1 |
+
+### V3-W1 — Head-to-head benchmarks against plotly.js and d3 · P0 · L · 🟡 Partly done (2026-12-06)
+
+Evidence: `grep -ril plotly tools/bench/src` finds nothing. `docs/perf/gpu-benchmarks.md` measures
+Holochart against its own targets only, and notes the machine was under load.
+
+- [x] Add plotly.js (pinned, `plotly.js-dist-min`) and a d3 baseline to `tools/bench` as
+      comparison runners. For d3, use both an idiomatic SVG chart and a hand-written canvas
+      chart, so the result is not "d3 SVG is slow". `tools/bench/src/compare/`: plotly.js 4.3.1
+      and d3 7.9.2 are fetched with `npm pack` and checked against pinned integrity hashes, not
+      added to the lockfile. Plotly runs both as `scatter` (SVG) and `scattergl`.
+- [x] Scenarios: scatter 10k / 100k / 1M / 10M, line 1M, heatmap 1k², candlestick 50k, 3D
+      scatter 100k / 1M, surface 512², a 24-chart dashboard, and a streaming line. Not yet:
+      heatmap 4k², and a 60 s stream at 1k points/s (the stream appends 20 points per frame
+      for 5 s).
+- [ ] Measure first draw, steady pan and zoom fps, hover latency, JS heap, GPU memory where
+      available, and bytes shipped (gzip and brotli). **Done:** first draw, drag and wheel fps
+      from real Playwright mouse input, settle time after the input, JS heap growth, WebGL
+      contexts lost, append time, and bytes fetched (raw, gzip, brotli). A run fails if the
+      chart does not visibly change under the drag. **Open:** hover latency, GPU memory.
+- [ ] Run on at least three machines: an M-series Mac, a Windows laptop with integrated graphics,
+      and a mid-range Android phone (after V2-J1). Publish raw JSON next to each page. **Done:**
+      one Linux desktop (Radeon RX 9070 XT, Chrome 157), raw JSON in
+      `docs/perf/comparison.json`. That run was on a busy machine; rerun it idle.
+- [x] One command reproduces everything: `pnpm bench:compare` (`--only`, `--library`, `--runs`;
+      `BENCH_CHANNEL=` for Playwright's Chromium instead of Google Chrome).
+
+Acceptance: `docs/perf/comparison.md` and a docs page show every scenario with all three
+libraries, the losses included, generated by the script and dated.
+
+Found while doing it, not fixed:
+
+- Holochart's first draw is the slowest of the five on small charts: about 200–570 ms where
+  Canvas 2D takes 30–100 ms. It is a fixed start-up cost, not data size (it barely grows from
+  10k to 1M points); where it goes (shaders, fonts, the script) is not measured yet. A follow-up for V2-C2.
+- A 0.9 s settle after wheel zooming a 10k scatter, seen in one smoke run, did not reproduce:
+  the three-run median is 33 ms, the same as every other library.
+- Holochart pans 10M points at about 36 fps where Plotly's `scattergl` keeps 59 fps (after a
+  35 s first draw against Holochart's 2 s). Candidate for V3-S1.
+- Holochart's JS heap grows more than d3 Canvas's on 1M points (85 MB against 28 MB scatter,
+  64 MB against 16 MB line), though far less than Plotly's WebGL trace (262 MB, 228 MB).
+- On the 10k scatter Holochart's drag measured 37 fps against 54–60 fps for the others, but
+  44 fps at 100k and 57 fps at 1M: probably noise from the loaded machine. Recheck idle.
+
+### V3-W2 — "Why Holochart" and "When not to use Holochart" pages · P0 · S · ✅ Done (2026-12-06)
+
+- [x] A "Why Holochart" page with the five reasons above, each linked to its evidence: a
+      benchmark, a live example or a test. No claim without a link.
+      `apps/docs/getting-started/why-holochart.md`.
+- [x] A "When not to use Holochart" section on the same page: no WebGL2, vector or print output
+      needed today, Dash apps, bespoke d3-style graphics, and the trace types listed as Missing in
+      the compatibility table. Also: few small static charts, where Holochart's first draw loses.
+- [x] A feature matrix: Holochart, plotly.js, d3, Chart.js, ECharts. Rows are capabilities, not
+      marketing words. Each cell links to its source. Review it on every minor release. Claims
+      about other libraries were checked against their own docs on 2026-12-06; script size is
+      measured for plotly.js and d3 only.
+- [x] Link the page from the README's first paragraph and the docs home page.
+
+The benchmark links point at `docs/perf/comparison.md` on GitHub, which 404s until it is pushed.
+
+### V3-W3 — Plotly drop-in, measured: corpus pass rate and a shim · P0 · M · 🟡 Partly done (2026-12-06)
+
+The 80% figure counts attributes, not charts. A user wants to know whether their chart works.
+
+- [ ] Blocked on V2-E1. Publish the V2-E1 corpus result as a percentage of plotly.js mocks that render without
+      errors and within a visual tolerance, per trace type. Update it on every release.
+- [x] `@mk7s/holochart/plotly`: a default export shaped like the `Plotly` object
+      (`Plotly.newPlot`, `Plotly.react`, `Plotly.Plots.resize`, `gd.on('plotly_click')`), so a
+      migration is a change of import. List what the shim cannot cover.
+      `packages/holochart/src/plotly.ts` and its test; documented in "Coming from Plotly". Ids or
+      elements in, the element out, `gd.on/once/removeListener/removeAllListeners`,
+      `gd.data/layout/_fullData/_fullLayout/_context`, `validate`, `Plots.resize`, `Fx`. API
+      report `api-reports/holochart-plotly.api.md`; changeset `.changeset/plotly-shim.md`.
+- [ ] Blocked on V2-I1. A one-page "try it on your chart" tool in the playground (V2-I1): paste a Plotly figure,
+      see both renderings side by side and the issues `validate()` reports.
+
+### V3-W4 — Finish "Coming from d3" and "Coming from Chart.js" · P1 · S · ✅ Done (2026-12-06)
+
+Evidence: `apps/docs/getting-started/from-d3.md` and `from-chartjs.md` are `status: stub`.
+
+- [x] Write both. For d3, answer "what do I lose?" with the escape hatches: style functions,
+      `styleRules`, d3-format strings (ADR-006), custom traces, and three.js objects (V3-D2).
+- [x] Port three classic d3 examples (a zoomable time series, a force graph, a choropleth) and
+      show the code side by side. The zoomable time series is side by side; the force graph,
+      choropleth and focus-and-context chart embed the existing gallery examples.
+
+### V3-W5 — Showcase demos that only Holochart can draw · P1 · M · ✅ Done (2026-12-06)
+
+The demos in `apps/docs/demos/` (election, OpenRouter, live weather, airline globe) show breadth.
+Add three that show the reasons:
+
+- [x] Ten million taxi trips, panned and filtered live (reason 1): `demos/taxi-trips`. A seeded
+      city (`city.mts`) sorted by pickup hour, so an hour filter is a `subarray` handed to
+      `restyle`; the map is one scatter trace with `marker.aggregate: 'auto'`.
+- [x] A 2D bar chart race that tilts into 3D at the end and back (reason 2): `demos/bar-race-3d`,
+      51 weeks of the OpenRouter snapshot as frames, then a `view3d` frame. It found a runtime bug,
+      fixed: held traces in interrupted frame transitions stayed at the first frame
+      (`.changeset/held-tracks-interrupted.md`).
+- [x] A market dashboard with 50 live-updating charts on one page (reasons 1 and 4):
+      `demos/market-wall`, 48 streaming candlestick cards, an index and a treemap; 5 WebGL
+      contexts.
+- [x] Each demo links to its source and shows a transcript of what `describe()` says
+      (`examples/_lib/transcript.ts`, refreshed while open).
+- Pages are under "Showcases" in the demo directory, in a terminal style (`pageClass: hc-ascii`,
+  `theme/ascii.css`, `demos/components/AsciiBanner.vue`). The gallery has no thumbnails for them
+  (they are live, tagged `no-visual-test`), so their cards use text-art previews.
+
+---
+
+## Track S: scale nobody else offers
+
+Reason 1. Holochart is already fast at 1M points; these items make "big and live" its home turf.
+
+| ID    | Item                                                       | Pri | Size | Needs        |
+| ----- | ---------------------------------------------------------- | --- | ---- | ------------ |
+| V3-S1 | 10M–100M points: GPU aggregation and level of detail       | P0  | XL   | V2-C3, V2-C4 |
+| V3-S2 | Streaming as a first-class API                             | P0  | L    | V2-C5        |
+| V3-S3 | Columnar input without copies: Arrow, Parquet, DuckDB-Wasm | P1  | L    |              |
+| V3-S4 | Hundreds of charts on one page                             | P1  | M    | V2-C8        |
+| V3-S5 | The whole chart off the main thread                        | P2  | L    | V2-C11       |
+
+### V3-S1 — 10M–100M points: GPU aggregation and level of detail · P0 · XL · 🟡 Partly done (2026-12-06)
+
+V2-C3 (marker density aggregation) is P1 in v2. Here it is the headline.
+
+- [x] Scatter: `marker.aggregate: 'auto' | 'density'` bins points on the GPU into a count
+      texture at screen resolution (float, half-float or 8-bit, whichever the device can blend),
+      colours it with `marker.colorscale` on a log scale, and in `'auto'` switches back to markers
+      as the user zooms in (`marker.aggregatethreshold` points per pixel, with hysteresis).
+      The code is a lazy chunk, `packages/traces-basic/src/scatter/density.ts`, of about
+      3.5 kB min+gz, loaded only by traces that set `aggregate`. Tests in `density.test.ts`; example
+      `examples/scatter/density.ts`; documented in the performance guide; changeset
+      `.changeset/marker-density.md`.
+- [ ] The same aggregation for `histogram2d` and maps. Not started.
+- [x] Level of detail for lines already existed (`line.simplify`, min/max per pixel column, the
+      lazy `line-lod` chunk), so no new work.
+- [x] Hover on 1M+ points no longer stalls the first pan. The spatial index builds in the
+      background (`spatial.ts`, `backgroundIndex`), in the scatter worker since ADR-031. Until it
+      is ready, hover returns nothing.
+- [ ] Hover and selection on aggregated views return bin counts. Not started.
+- [ ] Data larger than GPU memory pages in by visible range. Not started.
+
+Acceptance: the V3-W1 10M scenarios run at ≥ 50 fps pan on the M-series machine and ≥ 30 fps on
+the integrated-graphics laptop; 100M runs on the M-series machine.
+
+Measured 2026-12-06 on the Linux dev machine while it was busy (load average above 40). Not the
+reference machines, so the numbers are not published:
+
+- New `scatter-10m-density` scenario in `tools/bench`, 3 runs: drag 60, 50 and 60 fps (median 60).
+- 10M plain markers: drag 39, 39 and 55 fps.
+- Wheel and settle were too noisy to quote.
+- 100M has not been tried.
+- `tools/bench` gained `--profile <dir>`, which writes a CPU profile of each drag.
+
+### V3-S2 — Streaming as a first-class API · P0 · L · 🟡 Partly done (2026-12-06)
+
+Today streaming means `extendTraces` with `maxPoints` (`apps/docs/guides/performance.md:112`),
+and append without recalculation exists for prices only (`.changeset/price-append-calc.md`).
+
+- [x] `streamTrace(chart, traceIndex, options)` from `@mk7s/holochart-runtime` and
+      `@mk7s/holochart` returns a writer with `push`, `write` (columns), `flush`, `pipe` and
+      `close`, and a ring buffer of `maxPoints`. It is a standalone function, not
+      `chart.stream()`, so charts that never stream don't carry it. It works for any trace that
+      `extendTraces` can grow. `packages/runtime/src/stream-writer.ts` and its test; example
+      `examples/line/stream-writer.ts`; changeset `.changeset/stream-writer.md`.
+- [x] Adapters: `pipe()` takes an async iterable or any message source (a WebSocket and
+      `EventSource` both fit), with an optional `parse`. Back-pressure: samples that arrive
+      between frames are coalesced into one `extendTraces` call per frame.
+- [ ] Partly done. Axes follow the data: `window` slides the x axis in the same frame as the append. A growing
+      axis and a y-axis window are not done.
+- [x] Live accessibility: `announce` keeps a polite live region that updates at most every 15 s
+      by default, with a custom `format`. Refreshing the summary on request is not done.
+
+### V3-S3 — Columnar input without copies: Arrow, Parquet, DuckDB-Wasm · P1 · L · Not started
+
+Express already reads Arrow tables. The core figure does not.
+
+- [ ] `datasets` accept an Arrow table; `'@column'` references read Arrow vectors with no copy
+      into JS arrays where the type allows.
+- [ ] A recipe and example that queries Parquet with DuckDB-Wasm and charts the result.
+- [ ] The same Arrow buffers cross from Python (V2-H2) without conversion.
+
+### V3-S4 — Hundreds of charts on one page · P1 · M · ✅ Done (2026-12-06)
+
+Browsers cap live WebGL contexts at around 16. The shared renderer (ADR-023) avoids the limit.
+
+- [x] Prove it: a 200-chart dashboard example with first draw and scroll fps in V3-W1.
+      Example `examples/demos/dashboard-200.ts`: 200 live charts in a scrolling grid. New
+      `dashboard-200` scenario in `tools/bench` (`scroll: true`, `--scroll <ms>`). The report has a
+      scroll fps column for dashboards.
+      Measured once on 2026-12-06 on the Linux dev machine while it was busy (load average 26),
+      not on the reference machines, so the numbers are not published: - Holochart: first draw 2.5 s, scroll 60 fps, 0 contexts lost. - plotly.js: first draw 10.5 s, scroll 34 fps. - plotly.js WebGL trace: first draw 8.3 s, 384 contexts lost.
+- [x] Charts off-screen release GPU memory and redraw on scroll, without the user doing anything.
+      `config.offscreen` defaults to `'release'`; `'pause'` and `'draw'` are the alternatives.
+      `RenderRoot` uses an `IntersectionObserver` with a quarter-viewport margin. Out of view
+      it draws no frames, and after 10 s it disposes the GPU buffers of its geometry; three
+      uploads them again on the next frame. Tests in `render-root.offscreen.test.ts`.
+      In the example, the shared renderer went from 930 geometries to 14 after release, and to
+      70 after scrolling one screen back in.
+- [x] `apps/docs/guides/dashboards.md` "Still to come" items closed or moved here. Streaming is
+      closed (V3-S2 and the example). The rest are open here:
+  - [ ] Subplots in one chart versus many separate charts (docs).
+  - [ ] A grid layout helper.
+  - [ ] Linked interactions across charts: shared zoom, cross-filtering.
+  - [ ] Responsive sizing guidance for dashboards (docs).
+- Size: about +0.3 kB min+gz on every bundle. The ADR-031 change then took 0.12 kB back
+  (5.6 kB from the IIFE), so "full ESM retains 3% working room" passes again.
+- [ ] Not done: off-screen charts still compute and draw their first frame. Deferring the first
+      draw of charts created out of view would cut first draw further.
+
+### V3-S5 — The whole chart off the main thread · P2 · L · 🟡 Gate measured, rendering stays parked (2026-12-06)
+
+Calc already runs in a worker for several traces. Moving rendering to an `OffscreenCanvas`
+(V2-C11) keeps a busy app responsive. Start after V3-W1 shows main-thread time is the limit.
+
+Gate measured 2026-12-06. The answer is no for rendering and yes for one piece of JavaScript.
+Details in [ADR-031](docs/adr/031-rendering-stays-on-the-main-thread.md), accepted.
+
+- CPU profiles of 3 s drags (`tools/bench --profile`): the main thread is 69–86% idle at
+  1M points, and GL calls stay under 1% everywhere.
+- At 10M points it is 1% idle. The hover index built in main-thread slices (V3-S1) takes
+  2.9 s of the 3.2 s.
+- With `config.worker: 'auto'` the 10M drag is 83% idle. But first draw went from 1.7 s to
+  6.4 s, because the calc moves and its input is copied too.
+
+- [x] Owner decision on ADR-031 (accepted 2026-12-06): the hover index of 1M+ point traces is
+      built in the scatter worker regardless of `config.worker`. Where no worker can be
+      created, the worker host's sliced fallback builds it. `spatial.ts` `spatialForHover` calls
+      `spatialInWorker`; tests in `spatial.background.test.ts`. A build for arrays a calc no
+      longer holds is dropped and redone; before this fix, hover never recovered after such a
+      swap. The script-tag build loads the client beside the script
+      (`scripts/build/basic-script-worker.ts` now also rewrites `spatial.ts`).
+      Measured once on a loaded machine (load average 38), main thread idle during the drag: - 10M markers: 84%, up from 1%. - 10M with density: 75%, up from 1%.
+
+      Drag fps did not improve in that run (39 and 57 fps); it needs a rerun on a quiet machine.
+
+- [ ] Rerun the profile table on the V3-W1 reference machines.
+- Parked: `OffscreenCanvas` rendering. Reopen only if a profile shows GL submission above
+  about 25% of a frame.
+
+---
+
+## Track D: depth — the 2D↔3D continuum
+
+Reason 2. No other library treats a bar chart and a 3D scene as the same object.
+
+| ID    | Item                                               | Pri | Size | Needs |
+| ----- | -------------------------------------------------- | --- | ---- | ----- |
+| V3-D1 | Animated transitions between 2D, 2.5D and 3D       | P0  | L    |       |
+| V3-D2 | three.js objects in data space: a stable contract  | P0  | M    | V2-B8 |
+| V3-D3 | Presentation rendering: shadows, ambient occlusion | P1  | M    |       |
+| V3-D4 | WebXR: step into a 3D chart                        | P2  | L    | V3-D2 |
+
+### V3-D1 — Animated transitions between 2D, 2.5D and 3D · P0 · L · ✅ Done (2026-12-06)
+
+`layout.view3d` and `depth` exist (`apps/docs/customization/extrusion-2-5d.md`), but moving
+between flat and tilted is a relayout, not a story.
+
+- [x] `animate` can transition `view3d` tilt and rotation, `depth`, and a 2D cartesian subplot
+      into a 3D `scene` with the same data, with eased camera and geometry. - `depth` is animatable, in px or as a percentage (`0` counts as `'0%'`). - The 2.5D view now animates outside `ordering`, like the 3D cameras, so `depth` rises
+      while the plot tilts instead of snapping at the end. - A `scatter` that a transition (`react` or a frame) replaces with a `scatter3d` of the
+      same points morphs: - the scene starts looking straight down, framed so the plot shows the 2D ranges, with z
+      flattened; - then its camera orbits to its own view, its aspect ratio and ranges move, and z
+      rises; - the way back flattens and then swaps the 2D figure in. - Runtime `anim/flat.ts` pairs the traces and moves z. The scene plans its camera, aspect
+      and ranges in `scene/morph.ts`, through the new `layoutTweens` context
+      (`LayoutTweenContext`, `FlatMorph`). - Tests: `anim/flat.test.ts`, and `scene/morph.test.ts`, which projects the flat view
+      and checks the points land on the 2D chart's pixels.
+- [x] Hover, selection and the accessible description stay valid during and after a transition.
+      They follow the figure drawn: the scene from the first frame in, and the 2D chart once
+      the way back ends.
+- [x] Reduced motion: transitions jump to the end state. This holds both ways for the morph,
+      which is checked in the browser.
+- [x] A gallery section, "From flat to deep", with five examples. It is a `flat-to-deep`
+      subtype of the 3D family, assigned by the `from-flat-to-deep` tag: - `view3d/flat-to-deep`, `view3d/line-to-helix` and `view3d/heatmap-rise` are new; - `view3d/transition` and `pie/depth-tilt` are tagged.
+      The docs section is `extrusion-2-5d.md#from-flat-to-deep`. The gallery manifest still
+      needs `pnpm gallery -g …` once Playwright's browsers are installed.
+
+### V3-D2 — three.js objects in data space: a stable contract · P0 · M · 🟡 Cartesian, scene and paper done (2026-12-06)
+
+Evidence: `apps/docs/customization/three-objects.md` is a stub; `ChartThree` is
+`@experimental`.
+
+This is the answer to "but with d3 I can draw anything".
+
+- [x] A stable API to add three.js objects anchored to data coordinates, redrawn on zoom and pan,
+      included in picking and export. `chart.addObject(object, { subplot, scale })` returns a
+      handle with `invalidate()` and `remove()`, and `chart.objectsAt(x, y)` picks. - Subplots: cartesian (`'xy'`), 3D scenes (`'scene'`), and `'paper'`. 3D scenes publish
+      their data transform as the new `Viewport.dataTransform`. - `scale: 'data' | 'pixels'`. - Objects stay the caller's and are never disposed. - Raster and SVG export draw clones. - Placement and picking load as a lazy chunk with the first object. - 6 tests in `packages/runtime/src/pipeline/objects.test.ts`.
+- [ ] Polar and geo subplots. Their projections aren't a scale plus an offset per axis, so they
+      need a per-vertex mapping. An object on them isn't drawn yet.
+- [x] Document it and write the stub page with three examples: a custom glyph, an annotation
+      model, a terrain under a `scatter3d`. The page is `apps/docs/customization/three-objects.md`.
+      The examples are `examples/three-objects/{custom-glyph,annotation-model,terrain}.ts`.
+
+### V3-D3 — Presentation rendering: shadows, ambient occlusion · P1 · M · 🟡 Mostly done (2026-12-06)
+
+V2-K3 parks shader hooks and post-processing. This takes the narrow part that makes 3D charts
+look finished in a slide or a report:
+
+- [x] Opt-in contact shadows and screen-space ambient occlusion for `scene`, `view3d` and
+      extruded traces, off by default, as a lazy chunk. - `layout.effects` (`shadows`, `shadowopacity`, `ambientocclusion`, `aointensity`,
+      `aoradius`). Render's `PresentationPass` is a `Viewport.pass` in a lazy chunk
+      (`loadPresentationEffects`). Image export waits for it. - Scenes get both effects. The 2.5D view gets ambient occlusion only, because a shadow
+      cast straight down would hide behind its prisms. - Contact shadows only show on a light floor. On the default dark template they are
+      nearly invisible, so the example uses `plotly-classic`.
+- [ ] Two presets, `presentation` and `print`, that set lighting, materials and these effects. - Done: lighting and effects. Each preset lights scenes that set no `lighting`. - Not done: materials. Presets leave `material` alone, because a glossy default would
+      change how Plotly-model traces read.
+- Follow-ups:
+  - Done: the IIFE split now sends both effects chunks (`presentation`, `effects`) to the 3D
+    add-on, the same way as the other 3D loaders (`scripts/build/iife-split.ts`).
+    Checked in a script-tag page.
+  - Size budgets raised (2026-12-06), with ledger lines in `tests/bundle/size/policy.ts`:
+    animation 8 kB, full 548 kB with C9 at 531.56 kB, 2D IIFE 712.5 kB, 3D add-on 121 kB.
+  - The gallery thumbnail for `scene/presentation` is not generated (needs Playwright's
+    Chromium).
+
+### V3-D4 — WebXR: step into a 3D chart · P2 · L
+
+A spike: a 3D scene viewed in a WebXR headset with controller hover. Start only if someone asks
+or if V3-D2 makes it a small step.
+
+---
+
+## Track C: a catalogue beyond Plotly
+
+| ID    | Item                                                         | Pri | Size | Needs |
+| ----- | ------------------------------------------------------------ | --- | ---- | ----- |
+| V3-C1 | "Beyond Plotly" family page for the types only Holochart has | P1  | S    |       |
+| V3-C2 | GPU-native chart types                                       | P1  | L    | V3-S1 |
+| V3-C3 | Write a GPU trace in an afternoon                            | P1  | M    | V2-B8 |
+
+### V3-C1 — "Beyond Plotly" family page · P1 · S
+
+`bar3d`, `chord`, `graph`, `graph3d` and `decisiontree` are scattered across chart families. Put
+them on one page in the gallery and the docs, each with a sentence on why Plotly users ask for it.
+
+✅ Done (2026-12-06). `apps/docs/.vitepress/theme/beyond-plotly.ts` holds the five types, each with
+why Plotly users ask for it and what they do in Plotly today. `BeyondPlotly.vue` renders them at
+`/gallery/beyond-plotly/` (four cards a type) and `/charts/beyond-plotly/` (two), linked from the
+gallery front page, the charts index and sidebar, and the generated Plotly compatibility page
+(regenerated: it had been missing `decisiontree`). Decision trees got their first four gallery
+thumbnails. `tests/docs/beyond-plotly.test.ts` checks the list against the compatibility page's
+list of trace types plotly.js does not have, and that each has a guide and thumbnails.
+
+### V3-C2 — GPU-native chart types · P1 · L
+
+Types that are slow or impossible in SVG and are commonly asked for. Each goes in an opt-in
+package or lazy chunk (v2 decision 2).
+
+- [x] Hexbin and 2D kernel density at millions of points (shares V3-S1's aggregation).
+      Hexbin done (2026-12-06): scatter `marker.aggregate: 'hexbin'` with `marker.aggregatesize`
+      (hexagon radius, CSS px). It lives in the lazy density chunk: the bin pass writes each point
+      into its hexagon's texel of a grid-sized texture, the colour pass looks up each pixel's
+      hexagon and leaves a one-pixel gap. Hexagons keep their screen size and re-bin on zoom and
+      pan. Example `scatter/hexbin` (1M points), checked in the sandbox; unit tests in
+      `density.test.ts`; performance guide section; changeset `scatter-hexbin.md`. 2D KDE done
+      too: `marker.aggregate: 'kde'`, the per-pixel counts blurred by a separable Gaussian of
+      `aggregatesize` px (two passes, at most 96 taps a side) and coloured linearly. Example
+      `scatter/kde`.
+- [x] Ridgeline and horizon charts for many series.
+      Done (2026-12-06): `ridgeline` and `horizon` trace types in traces-stats, opt-in through
+      `@mk7s/holochart/distributions` (`tracesDistributions`, not in the default statistical set;
+      `tests/bundle/esm-no-distributions.spec.ts` checks the main entry leaves them out). Ridgeline
+      rows above 4,000 samples use a binned KDE; horizon draws one fill per (sign, band), so the
+      draw count does not grow with the number of series. Guides
+      `charts/statistical/{ridgeline,horizon}.md`, five examples each, changeset
+      `distribution-traces.md`.
+- [x] Beeswarm (V2-E19) with GPU collision.
+      Done (2026-12-06), but **not on the GPU**: `beeswarm` in the same opt-in entry places markers
+      on the CPU, exactly (merged blocked intervals) for rows up to 5,000 markers and in hexagonal
+      slots above that, clamped to the row's band (1M markers in about 0.7 s). Placement is cached
+      per calc and redone only when the x scale, row height, size or side changes. A GPU pass is
+      still open if a real dataset needs more. Guide `charts/statistical/beeswarm.md`.
+- [x] Flow maps on the globe: animated arcs and particle flows.
+      Done (2026-12-06): `scattergeo` `line.flow` (count, speed, size, trail, color, opacity,
+      time) on globe projections, in traces-geo's existing globe chunk. Particle positions are
+      computed on the CPU along the great-circle arcs and drawn as one instanced Markers3D draw
+      (8,000 dots about 0.3 ms a frame); the clock runs only on screen and stops under reduced
+      motion. Example `scattergeo/globe-flows`, maps guide section, changeset `globe-flows.md`.
+- [x] Space-time cube: a map extruded along time in a 3D scene.
+      Done (2026-12-06) as an example from existing traces, no new type: `scene/space-time-cube`
+      (mesh3d land and river at z 0, street lines, ground shadows, depots, six courier paths
+      rising through time).
+
+✅ Done (2026-12-06), with two items on the CPU rather than the GPU (beeswarm placement and flow
+particle positions); both are noted above.
+
+### V3-C3 — Write a GPU trace in an afternoon · P1 · M
+
+Evidence: `apps/docs/extending/custom-trace.md` and `trace-module-contract.md` are stubs.
+
+- [x] `pnpm create holochart-trace`: a scaffold with schema, calc, a GPU primitive, hover, a
+      description for accessibility, a test and a gallery example.
+- [x] Write both stub pages against the frozen contract (V2-B8).
+
+✅ Done (2026-12-06), with two differences from the plan. The generator is
+`tools/create-holochart-trace` (`@mk7s/create-holochart-trace`, private until a release decides
+its npm name: once published, `pnpm create @mk7s/holochart-trace <type>`; in the repository,
+`pnpm create:trace <type>`). It writes a lollipop chart as a package: `schema.ts`, `calc.ts`,
+`view.ts` (a `LinePrimitive` for the stems, a `MarkerSet` for the heads), `hover.ts` (hover and
+box/lasso), `describe.ts`, unit tests, a dev page and a gallery example in `examples/` shape. It
+refuses Holochart's and plotly.js's trace type names. `tests/tools/create-holochart-trace.test.ts`
+generates a package, typechecks it against the workspace sources and runs its tests inside the
+repo suite, so a contract change that breaks the scaffold fails CI. Checked in the sandbox: the
+generated chart draws, hovers, and describes itself. The pages are written against the current
+contract, which is still `@experimental`: V2-B8 has not frozen it, and both pages say so.
+`custom-trace.md` is now a tutorial over the generated files; `trace-module-contract.md` gained
+when each hook runs, `TraceView`, the render context, what each category does, and registration.
+
+---
+
+## Track Y: accessibility you can certify
+
+Reason 3. Built; now prove it and take it further.
+
+| ID    | Item                                                           | Pri | Size |
+| ----- | -------------------------------------------------------------- | --- | ---- |
+| V3-Y1 | Audited by screen-reader users; a published conformance report | P0  | M    |
+| V3-Y2 | Sonification: hear a chart                                     | P1  | M    |
+| V3-Y3 | Descriptions travel with the chart                             | P1  | S    |
+
+### V3-Y1 — Audited, with a published conformance report · P0 · M
+
+- [ ] Test with NVDA and JAWS on Windows, VoiceOver on macOS and iOS, and TalkBack, against every
+      chart family. Pay screen-reader users to do part of it.
+- [ ] Publish an Accessibility Conformance Report (VPAT format) for WCAG 2.2 AA.
+- [ ] Fix what they find; add their scenarios to `tests/interaction`.
+
+### V3-Y2 — Sonification: hear a chart · P1 · M
+
+- [ ] Play a series as pitch over time from the keyboard, with the summary's trend read first.
+      Lazy chunk; off unless the user asks for it.
+
+### V3-Y3 — Descriptions travel with the chart · P1 · S
+
+- [ ] Exported PNG/JPEG/WebP carry the summary as alt text in metadata; SVG export (V2-D1) carries
+      `<title>` and `<desc>`.
+- [ ] `HolochartWidget` in Python exposes `describe()` (shares V3-AG8).
+
+---
+
+## Track P: Python and notebooks
+
+Reason 4 for the largest group of Plotly users. Most of the engineering is V2-H1–H4; this track
+adds the reasons to switch.
+
+| ID    | Item                                                 | Pri | Size | Needs        |
+| ----- | ---------------------------------------------------- | --- | ---- | ------------ |
+| V3-P1 | One line to switch plotly.py to Holochart, from PyPI | P0  | S    | V2-H1        |
+| V3-P2 | Streamlit, Dash, marimo and Panel components         | P1  | L    | V2-H2        |
+| V3-P3 | Show 10M points from pandas or Polars                | P1  | M    | V2-H2, V3-S1 |
+
+### V3-P1 — One line to switch plotly.py to Holochart, from PyPI · P0 · S
+
+- [ ] `pip install holochart-py` then `import holochart; holochart.register_renderer(default=True)`
+      works with no repository clone (needs V2-H1). **Ready, not uploaded (2026-12-07):** the
+      wheel built from a packed npm tarball installs offline in a fresh venv and passes
+      `smoke_installed.py`. Open: the first PyPI upload, which waits on the maintainer's
+      trusted-publisher setup (`docs/release/releasing.md` step 8).
+- [x] `pio.renderers.default = "holochart"` works as well, for users who never import holochart.
+      The wheel's `holochart-py.pth` registers the renderer when `plotly.io` is imported (about
+      1.4 ms at startup, anywidget not loaded until a chart is shown); editable installs include
+      it; `HOLOCHART_NO_PLOTLY_HOOK=1` turns it off.
+- [x] Report Plotly figures that render worse than with plotly.py, from the user's notebook, with
+      one call: `holochart.report(fig)`. Lists the engine's validation issues (template ones
+      counted separately) and links a prefilled GitHub issue with the figure outline, versions and
+      browser.
+
+### V3-P2 — Streamlit, Dash, marimo and Panel components · P1 · L · ✅ Done (2026-12-07)
+
+- [x] `st_holochart(fig)`, a Dash component (not a Dash-style framework, so v2 decision 8 holds),
+      a marimo `anywidget` and a Panel pane, each with click and selection events back to Python.
+      `holochart.streamlit`, `holochart.dash`, `holochart.panel`, and `mo.ui.anywidget` around
+      `HolochartWidget`. Each checked in a browser on 2026-12-07 (click a point, box-select two;
+      the click and the indices printed by Python): Streamlit 1.68, Dash 4.5.2, marimo, Panel 1.11.2.
+      Found and fixed while checking: Streamlit's placeholder Plotly template (drawn with
+      plotly.py's default instead), marimo's JSON-encoded selection indices, Panel's transpiler
+      breaking the bundle (`_bundle` loads it as is), Bokeh not taking memoryviews. Not in CI: the
+      four frameworks are only checked by hand (`apps/docs/python/apps.md`).
+
+### V3-P3 — Show 10M points from pandas or Polars · P1 · M
+
+- [x] A notebook that plots 10M rows from Polars through Arrow, next to the same notebook with
+      plotly.py, both timed. `examples/notebooks/benchmarks/polars-10m-{holochart,plotly}.ipynb`,
+      generated from `.py` sources (`build.py --check`), and `run.mjs`, which runs both in a real
+      JupyterLab with Chrome's GPU. One run on one desktop (2026-12-07, Chrome 157): display to
+      first draw 3.4 s for Holochart against 31.1 s for plotly.py 7.2.0 `Scattergl` (the notebook
+      renderer, timed from a `post_script` stamp). Not published: the page
+      (`apps/docs/python/large-data.md`) quotes no numbers until runs come from an idle machine.
+- [ ] Publish it with V3-W1.
+
+---
+
+## Part II — Agent-ready Holochart
+
+Two audiences. **Agents that make charts** for a user (in a chat, a notebook, an IDE, a data app)
+need to know what a valid figure looks like, check what they wrote, and see what it draws.
+**Coding agents that work on this repository** need to know where things are, what is current,
+and how to check their own work. Track AG is the first; track AR the second.
+
+The loop an agent should be able to run without a person:
+
+```
+request ──▶ write figure ──▶ validate ──▶ render ──▶ look / describe ──▶ done
+                 ▲               │            │              │
+                 └───── fix ◀────┴────────────┴──────────────┘
+```
+
+Today only "validate" exists outside a browser, and only for code that sets up a registry.
+
+## Track AG: agents that make charts
+
+| ID      | Item                                                          | Pri | Size | Needs          |
+| ------- | ------------------------------------------------------------- | --- | ---- | -------------- |
+| V3-AG1  | `llms.txt`, `llms-full.txt` and Markdown for every docs page  | P0  | S    |                |
+| V3-AG2  | JSON Schema for figures, split so it fits in a context window | P0  | M    |                |
+| V3-AG3  | `holochart` CLI: validate, render, describe                   | P0  | L    | V2-D3          |
+| V3-AG4  | `@mk7s/holochart-mcp`: an MCP server                          | P0  | L    | V3-AG2, V3-AG3 |
+| V3-AG5  | Errors an agent can fix from: codes, fixes and docs links     | P0  | M    |                |
+| V3-AG6  | Compact figures: fewer tokens for the same chart              | P1  | M    |                |
+| V3-AG7  | The gallery as a searchable example corpus                    | P1  | M    |                |
+| V3-AG8  | Structured insight: what the chart shows, as data             | P1  | M    |                |
+| V3-AG9  | An eval: how often does an agent get the chart right?         | P0  | L    | V3-AG3         |
+| V3-AG10 | Agent skills and editor rules, generated from the docs        | P1  | S    | V3-AG1         |
+| V3-AG11 | Interactive charts inside chat clients (MCP Apps)             | P1  | M    | V3-AG4         |
+| V3-AG12 | Figures from a model are untrusted input                      | P0  | M    |                |
+
+### V3-AG1 — `llms.txt`, `llms-full.txt` and Markdown for every docs page · P0 · S
+
+Was V2-I5's second checkbox (P1). Promoted: it is the cheapest thing on this list and the first
+thing an agent with web access looks for.
+
+- [ ] `mk7s.dev/holochart/llms.txt`: a curated index (what Holochart is, install, the figure
+      model, one example per chart family, the Plotly differences, links to everything below).
+- [ ] `llms-full.txt`: the guides and the fundamentals concatenated as Markdown, under 100k tokens.
+      The attribute reference is linked, not inlined (see V3-AG2).
+- [ ] Every docs page also served as `.md` at the same path, with live `<Example>` components
+      replaced by their figure JSON.
+- [ ] A test fails the docs build when `llms-full.txt` grows past its budget.
+
+### V3-AG2 — JSON Schema for figures, split so it fits in a context window · P0 · M
+
+Evidence: `apps/docs/public/plot-schema.json` is 2.2 MB in Plotly's dialect (`valType`,
+`editType`, `role`). Model providers' structured-output and tool APIs take JSON Schema.
+
+- [ ] Generate JSON Schema (draft 2020-12) from the attribute DSL in `tools/schema-gen`: one file
+      per trace type, one for layout, one for config, and a root `figure.schema.json` that
+      references them. Keep `description`, `enum`, `minimum`/`maximum` and defaults.
+- [ ] A "core" profile per trace type with the attributes that appear in the gallery and the
+      corpus (V2-E1), small enough to pass as a tool input schema (target: under 8k tokens for
+      `scatter`). The full profile stays available.
+- [ ] Publish at stable URLs (`/schema/v1/scatter.json`) and in the npm package.
+- [ ] A test checks that every gallery figure validates against the JSON Schema and that the
+      schema rejects what `validate()` rejects as an error.
+
+### V3-AG3 — `holochart` CLI: validate, render, describe · P0 · L
+
+An agent in a terminal, a CI job or a server can check and see a chart without writing browser
+code. Needs V2-D3 (headless rendering), promoted to P0 here.
+
+- [ ] `npx @mk7s/holochart-cli validate fig.json`: every issue as JSON (`--format json`) or text;
+      exit code 1 on errors. Registers every trace package, geo and graph included.
+- [ ] `holochart render fig.json -o out.png --width 1200 --scale 2`: headless Chromium through
+      Playwright (decision 4). Also `--format svg` once V2-D1 lands.
+- [ ] `holochart describe fig.json`: the accessible name, summary and data tables as Markdown or
+      JSON, without a browser where the trace's description does not need layout.
+- [ ] `holochart convert plotly.json`: a Plotly figure in, a Holochart figure and a loss report
+      out (V2-E2's loss-aware import).
+- [ ] Each command also importable from Node: `import { validateFigure, renderFigure } from
+'@mk7s/holochart-cli'`.
+
+### V3-AG4 — `@mk7s/holochart-mcp`: an MCP server · P0 · L
+
+Puts the loop above inside any MCP client (Claude, IDEs, agent frameworks).
+
+- [ ] Tools: `list_chart_types`, `get_schema(traceType, profile)`, `validate_figure`,
+      `render_figure` (returns a PNG image), `describe_figure`, `search_examples(query)`,
+      `convert_plotly_figure`.
+- [ ] Resources: the `llms.txt` index, the docs pages as Markdown, the gallery figures.
+- [ ] A prompt template, "make a chart from this data", that walks the validate–render–describe
+      loop.
+- [ ] stdio and streamable HTTP transports; runs with `npx` and no other setup.
+- [ ] Listed in the public MCP registries; a docs page on installing it in common clients.
+
+### V3-AG5 — Errors an agent can fix from · P0 · M
+
+`Issue` has `path`, `expected` and `suggestion` (`packages/core/src/validate/issues.ts`). An
+agent still has to guess how to apply a suggestion, and warnings go to the console by default.
+
+- [ ] Every issue carries a `fix`: a JSON Patch an agent can apply, where one exists (rename the
+      key, clamp the value, replace the enum value with the nearest one).
+- [ ] Every `IssueCode` has a docs anchor in `apps/docs/reference/errors.md`, and the issue
+      carries its URL.
+- [ ] `repairFigure(figure)` applies the safe fixes and returns the figure and what it changed.
+- [ ] Issues for figures that are valid but probably wrong: a log axis with zero or negative data,
+      a category axis with numeric strings, a pie with negative values, all data off-range, a
+      trace with no visible points. Code `suspicious`, severity `warning`.
+- [ ] Runtime errors after validation (calc, render) carry the same shape, so one handler covers
+      both.
+
+### V3-AG6 — Compact figures: fewer tokens for the same chart · P1 · M
+
+Agents pay per token and lose accuracy with long outputs. `datasets` with `'@column'` references
+and `styleRules` already help.
+
+- [ ] Measure tokens per gallery figure, in Plotly form and in the most compact Holochart form.
+      Publish the table next to V3-AG9.
+- [ ] Datasets that point to data instead of holding it: a URL to CSV, JSON, Arrow or Parquet,
+      loaded when the chart mounts, so an agent never writes the data out.
+- [ ] A JSON form of Express: `{ "express": "scatter", "dataset": "sales", "x": "month",
+"color": "region" }` expands to a full figure. Same names as `hx.scatter` options.
+- [ ] Encourage the compact form in `llms.txt`, the skills and the MCP prompt.
+
+### V3-AG7 — The gallery as a searchable example corpus · P1 · M
+
+- [ ] Every gallery example exported as `{ id, title, description, tags, figure (JSON), thumbnail,
+describe() output }`. Examples that use JavaScript style functions also get a `styleRules`
+      version, or are marked not serializable (ADR-012).
+- [ ] Served as a JSON file with the docs and through `search_examples` in V3-AG4.
+- [ ] Used as the few-shot pool in V3-AG9.
+
+### V3-AG8 — Structured insight: what the chart shows, as data · P1 · M
+
+`describe()` returns sentences built from `TraceInsight` facts (`packages/runtime/src/a11y/summary.ts`).
+An agent reading a user's dashboard wants the facts.
+
+- [ ] `chart.insights()` returns the trend, extremes, shares, distributions and correlations as
+      typed data, with units and formatted values.
+- [ ] The current view in the same form: visible ranges, selected points, hidden traces, the
+      hovered point. An agent asked "what am I looking at?" can answer.
+- [ ] Exposed from the CLI, the MCP server and the Python widget.
+
+### V3-AG9 — An eval: how often does an agent get the chart right? · P0 · L
+
+- [ ] 200 tasks in `tools/agent-eval/`: a request in plain language and a dataset, with checks
+      (validates, the trace type is right, the right columns are mapped, the summary mentions the
+      expected trend, renders without errors). Cover every chart family and the five reasons.
+- [ ] Run the same tasks asking for a plotly.js figure and for d3 code, so "agents do better with
+      Holochart" is a number, not a slogan.
+- [ ] Conditions: no docs, `llms.txt` only, MCP server. Report pass rate, tokens and turns.
+- [ ] Run nightly on a small subset and on demand in full; results go in `docs/agent-eval/` with
+      the model and date.
+
+Acceptance: a published result, and every Track AG item states the eval change it caused.
+
+### V3-AG10 — Agent skills and editor rules, generated from the docs · P1 · S
+
+- [ ] A Claude Code skill (`SKILL.md` with the figure model, the validate–render loop, common
+      recipes and the top mistakes from V3-AG9), packaged as a plugin.
+- [ ] The same content as Cursor rules, GitHub Copilot instructions and an `AGENTS.md` snippet
+      users can paste into their own projects.
+- [ ] Generated from the docs and the eval's failure list, so it does not drift.
+
+### V3-AG11 — Interactive charts inside chat clients · P1 · M
+
+- [ ] An MCP App (`ui://` resource) from V3-AG4 that renders the figure as a live, interactive
+      Holochart inside clients that support MCP Apps, with the PNG as the fallback.
+- [ ] The script-tag build loads under the client's content security policy (see
+      `apps/docs/guides/csp.md`).
+
+### V3-AG12 — Figures from a model are untrusted input · P0 · M
+
+A figure written by a model, or by a page a model read, must not be able to harm the user.
+`richtext.ts` already limits links to `http:`, `https:`, `mailto:` and relative URLs.
+
+- [ ] Audit every place a figure string reaches the DOM or a URL: rich text, hover templates,
+      `layout.images` sources, geo and font assets, `datasets` URLs (V3-AG6), the modebar.
+- [ ] `config.untrusted: true`: no network requests outside an allowlist, no links, limits on
+      array lengths, string lengths, trace count and nesting, so a hallucinated 10⁹-element array
+      fails fast instead of freezing the tab.
+- [ ] The CLI and MCP server turn it on by default. Document it in `SECURITY.md` and the CSP guide.
+- [ ] Fuzz the validator and the pipeline with generated figures (`fast-check` is already a dev
+      dependency; extend `property-nightly.yml`).
+
+---
+
+## Track AR: coding agents that work on Holochart
+
+The repository should let a coding agent find the current plan, run the right check for what it
+changed, and know when it is done.
+
+| ID     | Item                                                             | Pri | Size |
+| ------ | ---------------------------------------------------------------- | --- | ---- |
+| V3-AR1 | `AGENTS.md` at the root and in each package                      | P0  | S    |
+| V3-AR2 | One planning index; retire stale documents                       | P0  | S    |
+| V3-AR3 | Checks scoped to what changed, with failures that say what to do | P1  | M    |
+| V3-AR4 | Clean working state between agent runs                           | P1  | S    |
+
+### V3-AR1 — `AGENTS.md` at the root and in each package · P0 · S
+
+- [ ] Root `AGENTS.md` (and a `CLAUDE.md` that points to it): the package map, Node and pnpm
+      versions, which commands to run for which change, generated files never to edit by hand
+      (`packages/*/src/generated`, `api-reports/`, `docs/perf/gpu-benchmarks.md`, gallery
+      thumbnails), when a changeset is needed, the bundle budget, and the visual-baseline
+      workflow on Linux.
+- [ ] One short `AGENTS.md` per package: what it owns, its tests, its public-API rules.
+- [ ] Taken from `CONTRIBUTING.md` and `ARCHITECTURE.md`, not a second copy: link where possible.
+
+### V3-AR2 — One planning index; retire stale documents · P0 · S
+
+- [ ] `docs/planning/README.md` lists every planning document, what it covers, whether it is
+      current, and which one wins in a conflict.
+- [ ] Move `plan.md`, `research.md`, `backlog.md` and `backlog-site.md` to `docs/planning/archive/`
+      once their open items are mapped (v2's ID map already covers most). Keep `backlogv2.md` and
+      this file at the root, or move all of them together.
+- [ ] Mark archived documents with a first line saying so, so a search hit cannot be mistaken for
+      the current plan.
+
+### V3-AR3 — Checks scoped to what changed · P1 · M
+
+- [ ] `pnpm verify` runs typecheck, lint and the unit tests for the packages a diff touches, and
+      prints the browser suites it would also need, with their commands.
+- [ ] Failures in the bundle budget, the API report and visual baselines print the exact command
+      that updates or explains them.
+- [ ] A list of known-flaky tests in one file, read by the test runners, so an agent does not
+      chase them.
+
+### V3-AR4 — Clean working state between agent runs · P1 · S
+
+Evidence: eight stale worktrees in `.claude/worktrees/`; this branch carries ~670 uncommitted
+files.
+
+- [ ] Commit or split the current working tree before v3 work starts (it mixes V2-B2, C2, C5, C6
+      and C8 work and new demos).
+- [ ] Remove the stale worktrees and document the multi-agent wave workflow in `AGENTS.md`,
+      including cleanup.
+- [ ] Exclude `.claude/worktrees` from the docs build, lint and search configs.
+
+---
+
+## Suggested waves
+
+Up to four agents per wave, as in `backlog.md`. Items in one cell are independent.
+
+| Wave | Items                                           | Notes                                                                       |
+| ---- | ----------------------------------------------- | --------------------------------------------------------------------------- |
+| V0   | V3-AR4, V3-AR1, V3-AR2, V3-AG1                  | Clean house and the cheapest agent win. Days, not weeks.                    |
+| V1   | V3-AG2, V3-AG5, V3-AG12, V3-W4                  | The agent-facing contract: schema, errors, safety. No rendering needed.     |
+| V2   | V2-D3 then V3-AG3, V3-W1, V3-D2, V3-Y1          | Headless rendering unlocks the CLI. Benchmarks and the audit run alongside. |
+| V3   | V3-AG4, V3-AG9, V3-W2 + V3-W3, V3-P1            | MCP server and the eval; the "why" page once benchmarks exist.              |
+| V4   | V3-S1, V3-S2, V3-D1, V3-AG6 + V3-AG7            | The headline features.                                                      |
+| V5   | V3-W5, V3-AG8 + V3-AG10, V3-AG11, V3-S3 + V3-S4 | Demos built on V4, and the agent features the eval says matter.             |
+| V6   | V3-C1–C3, V3-Y2 + V3-Y3, V3-P2 + V3-P3, V3-D3   | Catalogue, accessibility depth, Python reach.                               |
+
+Critical paths: V2-D3 → V3-AG3 → V3-AG4 → V3-AG11, and V2-C1 → V3-W1 → V3-W2. V3-AG9 should
+start as soon as V3-AG3 can render, because its results reorder the rest of Track AG.
+
+## ID map: v2 items this file depends on or promotes
+
+| v2 item                             | Here                         | Change                                 |
+| ----------------------------------- | ---------------------------- | -------------------------------------- |
+| V2-I5 `llms.txt`, attribute index   | V3-AG1, V3-AG2               | P1 → P0                                |
+| V2-D3 headless rendering, CLI       | V3-AG3                       | P1 → P0; decision 4 picks the approach |
+| V2-C3 GPU 2D binning                | V3-S1                        | P1 → P0                                |
+| V2-C5 incremental append            | V3-S2                        | P1 → P0, as a public API               |
+| V2-C11 OffscreenCanvas              | V3-S5                        | unchanged (P2)                         |
+| V2-E1 corpus runner                 | V3-W3                        | result published as a claim            |
+| V2-E2 loss-aware import             | V3-AG3 `convert`             | exposed to agents                      |
+| V2-E19 beeswarm                     | V3-C2                        | P2 → P1                                |
+| V2-H1 PyPI, V2-H2 two-way sync      | V3-P1, V3-P2, V3-P3          | prerequisites                          |
+| V2-I1 playground                    | V3-W3 "try it on your chart" | adds a compare view                    |
+| V2-K3 shader hooks, post-processing | V3-D3 (narrow part)          | shadows and AO only, P1                |
+| V2-B8 plugin API freeze             | V3-D2, V3-C3                 | prerequisite                           |
+| V2-J1 real devices                  | V3-W1                        | prerequisite for the phone run         |
+
+## How this was put together, and what was not checked
+
+One read-only pass over the tree at 2f42238 plus its uncommitted changes. Nothing was built, run or
+benchmarked for this file.
+
+- **Checked directly:** the absence of plotly.js in `tools/bench`, of `AGENTS.md`/`CLAUDE.md` and
+  of `llms.txt`; the size and dialect of both `plot-schema.json` copies; the `Issue` type and the
+  validator's signature; `chart.describe()`, `datasets`, `styleRules` and the link protocol
+  allowlist; the stub status of the d3, Chart.js, three.js-objects and extending pages; the
+  stale worktree count; the Plotly compatibility totals.
+- **Taken from documents, not measured:** every Holochart performance figure (one M1 Max, a busy
+  machine) and the bundle sizes.
+- **From general knowledge, to be confirmed by V3-W1 and V3-W2 before any page states them:** how
+  plotly.js and d3 render (SVG versus WebGL per trace), browser WebGL context limits, and Plotly's
+  accessibility. The comparison table in Part I is a hypothesis until those pages exist.
+- **Not looked at:** user demand and the issue tracker. The agent track rests on a bet (decision
+  1); V3-AG9 is what tests it.

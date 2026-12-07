@@ -1,18 +1,20 @@
 /**
- * Raster export (plan E18.1): `toImage` / `downloadImage`, loaded on demand (a dynamic `import()`
+ * Image export (plan E18.1 and V2-D1): `toImage` / `downloadImage`, loaded on demand (a dynamic `import()`
  * from the chart), so pages that never export don't download it.
  *
  * The image is not a screenshot of the live canvas. Like Plotly, the figure is drawn again by an
  * offscreen chart — a detached element with its own canvas — laid out at the requested width ×
  * height and rendered at `scale` pixels per CSS px. That chart is static (no hover labels,
  * selection outlines or modebar, which are DOM and never part of the WebGL frame) and is read back
- * once `ready` says every text label, font and layout image is in, and then destroyed. The live
+ * once `ready` says every text label, font and layout image is in, and then destroyed. Traces that
+ * draw DOM (ADR-030) paint themselves over the frame on a 2D canvas first (`paintExport`). The live
  * chart is not touched, so nothing flickers and hover, zoom and pending updates carry on.
  *
  * The offscreen chart draws through the shared renderer (ADR-023), so an export does not take a
  * WebGL context when the page already has one, and any number of exports use one between them.
  */
 import { isPlainObject, type FigureInput } from '@mk7s/holochart-core';
+import { checkDrawingBuffer, composite } from './canvas.ts';
 import type {
   DownloadImageOptions,
   ExportChart,
@@ -25,6 +27,8 @@ const MIME: Readonly<Record<ImageFormat, string>> = {
   png: 'image/png',
   jpeg: 'image/jpeg',
   webp: 'image/webp',
+  svg: 'image/svg+xml',
+  pdf: 'application/pdf',
 };
 
 /** A positive finite size, or `undefined`. */
@@ -69,8 +73,12 @@ function exportFigure(
  */
 export async function renderImage(source: ExportSource, options: ToImageOptions): Promise<string> {
   const format = options.format ?? 'png';
+  if (!Object.hasOwn(MIME, format)) {
+    throw new Error(
+      `toImage: unsupported format '${String(format)}' (png, jpeg, webp, svg or pdf)`,
+    );
+  }
   const mime = MIME[format];
-  if (!mime) throw new Error(`toImage: unsupported format '${String(format)}' (png, jpeg or webp)`);
   const width = size(options.width, 'width') ?? source.width;
   const height = size(options.height, 'height') ?? source.height;
   const scale = options.scale ?? 1;
@@ -78,6 +86,28 @@ export async function renderImage(source: ExportSource, options: ToImageOptions)
     throw new RangeError(`toImage: scale must be a positive number (got ${String(scale)})`);
   }
   const transparent = options.transparent === true && format !== 'jpeg';
+  if (format === 'svg') {
+    const { renderSvg } = await import('./svg.ts');
+    return renderSvg(source, exportFigure(source.figure, width, height, transparent), {
+      width,
+      height,
+      scale,
+      imageDataOnly: options.imageDataOnly === true,
+    });
+  }
+  if (format === 'pdf') {
+    const [{ renderSvgDocument }, { renderPdf }] = await Promise.all([
+      import('./svg.ts'),
+      import('./pdf.ts'),
+    ]);
+    const svg = await renderSvgDocument(
+      source,
+      exportFigure(source.figure, width, height, transparent),
+      { width, height, scale },
+      'pdf',
+    );
+    return renderPdf(svg, width, height, options.imageDataOnly === true);
+  }
   const host = source.document.createElement('div');
   host.style.cssText = `width:${width}px;height:${height}px;`;
   let chart: ExportChart | undefined;
@@ -90,14 +120,9 @@ export async function renderImage(source: ExportSource, options: ToImageOptions)
     const canvas = root.canvas;
     // Browsers silently shrink a drawing buffer larger than the GPU allows: fail instead of
     // returning a cropped image.
-    const gl = root.renderer.getContext?.();
-    if (gl && (gl.drawingBufferWidth < canvas.width || gl.drawingBufferHeight < canvas.height)) {
-      throw new RangeError(
-        `toImage: ${canvas.width}×${canvas.height} px is larger than this GPU can draw ` +
-          `(${gl.drawingBufferWidth}×${gl.drawingBufferHeight}); lower width, height or scale`,
-      );
-    }
-    const url = canvas.toDataURL(mime);
+    checkDrawingBuffer(root);
+    const image = await composite(source.document, canvas, width, chart.painters?.() ?? []);
+    const url = image.toDataURL(mime);
     if (!url.startsWith(`data:${mime}`)) {
       throw new Error(`toImage: this browser cannot encode ${format}`);
     }

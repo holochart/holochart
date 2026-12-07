@@ -1,10 +1,12 @@
 # holochart-py
 
 An [anywidget](https://anywidget.dev/) bridge for Holochart in JupyterLab, Jupyter Notebook,
-and notebook editors with an ipywidgets manager. The Python distribution is `holochart-py`;
-the import is `holochart`.
+notebook editors with an ipywidgets manager, marimo, and Streamlit, Dash and Panel apps. The
+Python distribution is `holochart-py`; the import is `holochart`. Its version follows the npm
+release it embeds (`@mk7s/holochart` `0.1.0-alpha.3` is `holochart-py` `0.1.0a3`).
 
-This package is implemented in the repository and has not been published to PyPI yet.
+The release workflow publishes it to PyPI after each npm release once PyPI publishing is switched
+on (see `docs/release/releasing.md`); until then, install it from a clone.
 It ships Holochart's 2D IIFE, the matching 3D add-on, and all four default font faces in the
 wheel. It needs no npm installation or CDN at runtime. Unicode characters missing from the
 default font can still trigger Holochart's fallback font downloads.
@@ -22,6 +24,11 @@ holochart.register_renderer(default=True)
 fig = go.Figure(go.Scatter(x=[1, 2, 3], y=[2, 1, 4]))
 fig.show()
 ```
+
+An installed wheel also registers the renderer whenever Plotly is imported, so
+`pio.renderers.default = "holochart"` works without importing holochart (set
+`HOLOCHART_NO_PLOTLY_HOOK=1` to turn that off). `holochart.report(fig)` lists what Holochart does
+not draw as Plotly does and links a prefilled GitHub issue (opening it sends nothing).
 
 Registration does not change Plotly's default unless `default=True` is passed. To use it for
 one output, call `holochart.register_renderer()` then `fig.show(renderer="holochart")`.
@@ -51,20 +58,30 @@ chart.figure = {"data": [{"type": "bar", "x": ["A", "B"], "y": [6, 2]}]}
 chart.config = {"displayModeBar": False}
 ```
 
-`HolochartWidget(fig)` also accepts a Plotly Figure. NumPy values, dates and missing values
-are serialized with Plotly's encoder when installed, and Plotly's `{dtype, bdata, shape}`
-arrays are decoded by Holochart. Figure/config dictionaries are copied into JSON-safe state;
-mutating them in place does not notify the widget. Assign a replacement to trigger an update.
-Updates use `Holochart.react`, and removing a view releases its chart and model listeners.
+`HolochartWidget(fig)` also accepts a Plotly Figure. NumPy arrays and pandas, Polars and Arrow
+columns are sent as binary buffers; dates and missing values in lists are serialized with
+Plotly's encoder when installed, and Plotly's `{dtype, bdata, shape}` arrays are decoded by
+Holochart. Mutating a figure dictionary in place does not notify the widget: assign a replacement,
+or change the chart in place with `restyle`, `relayout`, `extend_traces` and `prepend_traces`.
+
+Clicks, hovers (`hover_events=True`), selections and zooms come back as traits (`click_data`,
+`hover_data`, `selected_data`, `selected_points`, `relayout_data`, `axis_ranges`) and callbacks
+(`on_click`, `on_hover`, `on_selection`, `on_relayout`).
 
 Width fills the output by default; height defaults to 450 pixels. Figure layout dimensions
-are respected unless the widget's `width` or `height` is set. Browser interaction events and
-layout edits are not synchronized back to Python in this first bridge.
+are respected unless the widget's `width` or `height` is set.
+
+## Data apps
+
+`holochart.streamlit.st_holochart`, `holochart.dash.Holochart` (props as `dcc.Graph`),
+`holochart.panel.HolochartPane` and `mo.ui.anywidget(HolochartWidget(fig))` in marimo draw the
+same chart with the same events. Install the framework yourself.
 
 This uses the same supported figure attributes as Holochart's browser bundle. It is not a
 compatibility importer: unsupported Plotly traces/attributes retain Holochart's existing
 behavior. Geo and graph extensions are not in these IIFEs. A working WebGL2 context and a
-notebook widget manager are required; static notebook exports are not a supported target.
+notebook widget manager (or one of the app components) are required; static notebook exports are
+not a supported target.
 
 ## Build and test from this repository
 
@@ -89,4 +106,9 @@ After the first npm release, assets can also come from an unpacked `@mk7s/holoch
 `python3 packages/holochart-py/build_assets.py --package /path/to/package`. The package directory
 must include `package.json`, `dist/`, and `THIRD_PARTY_NOTICES.md`. Keep both IIFEs from the same
 release. Source builds fail clearly if the assets are missing. PyPI publishing is a separate
-release step; building this bridge does not publish either package.
+release step; building this bridge does not publish either package. To build the release files
+from a packed npm tarball and check them, as the release workflow does:
+
+```sh
+python packages/holochart-py/release_build.py --tarball /path/to/mk7s-holochart-X.tgz --out dist
+```

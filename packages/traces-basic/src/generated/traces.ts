@@ -591,7 +591,7 @@ export type BaseBarTrace = CommonTraceAttributes &
      */
     zorder?: number;
     /**
-     * Clip labels to the plot area. `false` is not drawn yet: labels are always clipped to the subplot.
+     * Labels are always clipped to the subplot. Compatibility only: `false` is accepted and ignored.
      *
      * @defaultValue `true`
      */
@@ -927,7 +927,7 @@ export interface BarTraceErrorX {
    */
   valueminus?: number;
   /**
-   * Accepted for Plotly compatibility; has no effect.
+   * Compatibility only: accepted and ignored; error values from another trace are not used.
    *
    * Minimum: 0
    *
@@ -935,7 +935,7 @@ export interface BarTraceErrorX {
    */
   traceref?: number;
   /**
-   * Accepted for Plotly compatibility; has no effect.
+   * Compatibility only: accepted and ignored; error values from another trace are not used.
    *
    * Minimum: 0
    *
@@ -1007,7 +1007,7 @@ export interface BarTraceErrorY {
    */
   valueminus?: number;
   /**
-   * Accepted for Plotly compatibility; has no effect.
+   * Compatibility only: accepted and ignored; error values from another trace are not used.
    *
    * Minimum: 0
    *
@@ -1015,7 +1015,7 @@ export interface BarTraceErrorY {
    */
   traceref?: number;
   /**
-   * Accepted for Plotly compatibility; has no effect.
+   * Compatibility only: accepted and ignored; error values from another trace are not used.
    *
    * Minimum: 0
    *
@@ -2616,6 +2616,28 @@ export interface ScatterTraceMarker {
    */
   maxdisplayed?: number;
   /**
+   * Holochart extension. Draw the markers as point density instead: the number of points under each pixel, binned on the GPU and coloured on a log scale from one point to the densest pixel in view, so millions of points pan and zoom at full frame rate. `'auto'` switches between density and markers as zooming changes the points per pixel (see `aggregatethreshold`); `'density'` always aggregates; `'hexbin'` always aggregates into hexagons of `aggregatesize`, re-binned on the GPU at every zoom and pan; `'kde'` draws a 2D kernel density estimate, the counts smoothed by a Gaussian of `aggregatesize` px on the GPU and coloured on a linear scale; `false` (the default) always draws markers. Colours come from `colorscale` when set, else from a ramp of the marker colour. Hover still finds individual points.
+   *
+   * @defaultValue `false`
+   */
+  aggregate?: 'auto' | 'density' | 'hexbin' | 'kde' | false;
+  /**
+   * Holochart extension. With `aggregate: 'hexbin'`, the hexagons' radius (centre to corner) in CSS px; with `aggregate: 'kde'`, the Gaussian kernel's standard deviation (the bandwidth) in CSS px. Either keeps its size on screen as you zoom, so zooming in resolves finer detail in data units.
+   *
+   * Minimum: 2
+   *
+   * @defaultValue `10`
+   */
+  aggregatesize?: number;
+  /**
+   * Holochart extension. With `aggregate: 'auto'`, points in view per CSS px of plot area above which markers are drawn as density. Zooming back in switches to markers below half this value.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `1`
+   */
+  aggregatethreshold?: number;
+  /**
    * Marker outline.
    */
   line?: ScatterTraceMarkerLine;
@@ -2806,7 +2828,7 @@ export interface ScatterTraceErrorX {
    */
   valueminus?: number;
   /**
-   * Accepted for Plotly compatibility; has no effect.
+   * Compatibility only: accepted and ignored; error values from another trace are not used.
    *
    * Minimum: 0
    *
@@ -2814,7 +2836,7 @@ export interface ScatterTraceErrorX {
    */
   traceref?: number;
   /**
-   * Accepted for Plotly compatibility; has no effect.
+   * Compatibility only: accepted and ignored; error values from another trace are not used.
    *
    * Minimum: 0
    *
@@ -2886,7 +2908,7 @@ export interface ScatterTraceErrorY {
    */
   valueminus?: number;
   /**
-   * Accepted for Plotly compatibility; has no effect.
+   * Compatibility only: accepted and ignored; error values from another trace are not used.
    *
    * Minimum: 0
    *
@@ -2894,7 +2916,7 @@ export interface ScatterTraceErrorY {
    */
   traceref?: number;
   /**
-   * Accepted for Plotly compatibility; has no effect.
+   * Compatibility only: accepted and ignored; error values from another trace are not used.
    *
    * Minimum: 0
    *

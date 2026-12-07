@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 
 /**
@@ -184,4 +185,53 @@ test.describe('the graph layout worker', () => {
     const again = await layout(page, SMALL);
     expect(again.thread).toBe('worker');
   });
+});
+
+test('uses the standalone packaged worker under a strict same-origin CSP without blob workers', async ({
+  page,
+}) => {
+  const csp =
+    "default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self' ws:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'";
+  await page.route('**/*', async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({
+      response,
+      headers: { ...response.headers(), 'content-security-policy': csp },
+    });
+  });
+  await open(page);
+  const file = `/@fs/${path.resolve(import.meta.dirname, '../../packages/traces-graph/dist/layout-worker.js')}`;
+  await page.evaluate(
+    (url) => (window as unknown as HookWindow).__graphWorker.workerUrl(url),
+    file,
+  );
+  const result = await layout(page, { ...SMALL, compare: true, draw: false });
+  expect(result.thread).toBe('worker');
+  expect(result.equalsMain).toBe(true);
+  const spatial = await page.evaluate(
+    async (url) => {
+      const { graphSpatialInWorker } = (await import(
+        /* @vite-ignore */ url
+      )) as typeof import('../../packages/traces-graph/src/worker/client.ts');
+      const x = new Float64Array([1, 2, 3]),
+        y = new Float64Array([4, 5, 6]);
+      const prepared = await graphSpatialInWorker({
+        x,
+        y,
+        hidden: new Uint8Array([0, 1, 0]),
+        halfWidth: new Float64Array([2, 999, 3]),
+        halfHeight: new Float64Array([1, 999, 1]),
+      });
+      return {
+        ids: Array.from(prepared.points.ids),
+        maxHalf: prepared.maxHalf,
+        attached: x.byteLength === 24 && y.byteLength === 24,
+      };
+    },
+    `/@fs/${path.resolve(import.meta.dirname, '../../packages/traces-graph/src/worker/client.ts')}`,
+  );
+  expect(spatial).toEqual({ ids: [0, 2], maxHalf: 3, attached: true });
+  expect(layoutWorkers(page)).toHaveLength(1);
+  expect(layoutWorkers(page)[0]).toContain('dist/layout-worker.js');
+  expect(await warnings(page)).toEqual([]);
 });

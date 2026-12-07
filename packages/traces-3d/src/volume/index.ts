@@ -1,3 +1,5 @@
+import { calcIsoMaybeAsync } from '../isosurface/pending.ts';
+import { useIsoWorker } from '../isosurface/preference.ts';
 /**
  * The `volume` trace module (plan E14.7): a scalar field on a rectilinear 3D grid (`x`, `y`, `z`,
  * `value` as flattened columns) drawn as a volume, between `isomin` and `isomax`, colored by value
@@ -18,7 +20,7 @@ import { coloraxisLayoutSchema } from '@mk7s/holochart-traces-basic';
 import { sceneA11y } from '../a11y-loader.ts';
 import { sceneCrossTraceLayout, sceneSubplotDomain } from '../scene/layout.ts';
 import { supplyTraceColoraxisDefaults, traceColorbar } from '../mesh3d/colors.ts';
-import { calcIso, isoColorValues, type IsoCalc } from '../isosurface/calc.ts';
+import { isoColorValues, cachedIsoColorValues, type IsoCalc } from '../isosurface/calc.ts';
 import { isoHoverPoints } from '../isosurface/hover.ts';
 import { volumeAttributes } from './attributes.ts';
 import { supplyVolumeDefaults } from './defaults.ts';
@@ -38,11 +40,13 @@ export const volume: TraceModule<IsoCalc, typeof volumeAttributes.children> = {
   },
   supplyDefaults: supplyVolumeDefaults,
   supplyLayoutDefaults: (layoutIn, layoutOut, ctx) =>
-    supplyTraceColoraxisDefaults(layoutIn, layoutOut, ctx, 'volume', isoColorValues),
+    supplyTraceColoraxisDefaults(layoutIn, layoutOut, ctx, 'volume', isoColorValues, (trace) =>
+      useIsoWorker(trace, layoutOut['_worker']) ? () => cachedIsoColorValues(trace) : undefined,
+    ),
   touchAction: 'none',
   subplotDomain: sceneSubplotDomain,
   crossTraceLayout: sceneCrossTraceLayout,
-  calc: (trace, ctx) => calcIso(trace, ctx, trace['render'] !== 'raymarch'),
+  calc: (trace, ctx) => calcIsoMaybeAsync(trace, ctx, trace['render'] !== 'raymarch'),
   plot: { create: (ctx) => new VolumeView(ctx) },
   a11y: sceneA11y,
   hoverPoints: (calc, trace, query, ctx) =>
@@ -50,7 +54,14 @@ export const volume: TraceModule<IsoCalc, typeof volumeAttributes.children> = {
       ? rayMarchHoverPoints(calc, trace, query, ctx)
       : isoHoverPoints(calc, trace, query, ctx),
   eventData: (calc, _trace, i) => ({ value: calc.grid.value[i] }),
-  colorbar: (trace, ctx) => traceColorbar(trace, ctx.fullLayout, isoColorValues(trace)),
+  colorbar: (trace, ctx) =>
+    traceColorbar(
+      trace,
+      ctx.fullLayout,
+      useIsoWorker(trace, ctx.fullLayout['_worker'])
+        ? cachedIsoColorValues(trace)
+        : isoColorValues(trace),
+    ),
 };
 
 export { volumeAttributes } from './attributes.ts';

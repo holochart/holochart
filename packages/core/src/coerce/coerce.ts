@@ -1,3 +1,5 @@
+import { isArrayLike } from '../data/array-like.ts';
+export { isArrayLike } from '../data/array-like.ts';
 /**
  * Per-`valType` coercion (plan E1.3).
  *
@@ -30,11 +32,6 @@ const INVALID: CoerceResult = Object.freeze({ ok: false });
 
 function valid(value: unknown, note?: string): CoerceResult {
   return note === undefined ? { ok: true, value } : { ok: true, value, note };
-}
-
-/** True for plain arrays and typed arrays (not `DataView`). @internal */
-export function isArrayLike(v: unknown): v is ArrayLike<unknown> {
-  return Array.isArray(v) || (ArrayBuffer.isView(v) && !(v instanceof DataView));
 }
 
 /** Parse a finite number from a number or numeric string. @internal */

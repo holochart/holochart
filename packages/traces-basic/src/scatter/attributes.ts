@@ -421,6 +421,27 @@ export const scatterAttributes = attr.object(
           description:
             'Draw at most this many markers (evenly strided over the data); 0 draws all.',
         }),
+        aggregate: attr.enumerated({
+          values: ['auto', 'density', 'hexbin', 'kde', false],
+          dflt: false,
+          editType: 'plot',
+          description:
+            "Holochart extension. Draw the markers as point density instead: the number of points under each pixel, binned on the GPU and coloured on a log scale from one point to the densest pixel in view, so millions of points pan and zoom at full frame rate. `'auto'` switches between density and markers as zooming changes the points per pixel (see `aggregatethreshold`); `'density'` always aggregates; `'hexbin'` always aggregates into hexagons of `aggregatesize`, re-binned on the GPU at every zoom and pan; `'kde'` draws a 2D kernel density estimate, the counts smoothed by a Gaussian of `aggregatesize` px on the GPU and coloured on a linear scale; `false` (the default) always draws markers. Colours come from `colorscale` when set, else from a ramp of the marker colour. Hover still finds individual points.",
+        }),
+        aggregatesize: attr.number({
+          min: 2,
+          dflt: 10,
+          editType: 'plot',
+          description:
+            "Holochart extension. With `aggregate: 'hexbin'`, the hexagons' radius (centre to corner) in CSS px; with `aggregate: 'kde'`, the Gaussian kernel's standard deviation (the bandwidth) in CSS px. Either keeps its size on screen as you zoom, so zooming in resolves finer detail in data units.",
+        }),
+        aggregatethreshold: attr.number({
+          min: 0,
+          dflt: 1,
+          editType: 'plot',
+          description:
+            "Holochart extension. With `aggregate: 'auto'`, points in view per CSS px of plot area above which markers are drawn as density. Zooming back in switches to markers below half this value.",
+        }),
         line: attr.object(
           {
             color: attr.color({

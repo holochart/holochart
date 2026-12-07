@@ -15,7 +15,7 @@
  * rest after the gesture, one GUI `relayout` commits it (Plotly's payload: `'scene.camera'`, and
  * `'scene.aspectratio'` / `'scene.aspectmode': 'manual'` after an orthographic zoom).
  */
-import { reducedMotion, type FullLayout, type FullTrace } from '@mk7s/holochart-core';
+import { isPlainObject, reducedMotion, type FullLayout, type FullTrace } from '@mk7s/holochart-core';
 import type {
   CameraAnimationRun,
   CameraTarget,
@@ -24,6 +24,7 @@ import type {
   ComponentPointerEvent,
   ComponentView,
   LayoutTween,
+  LayoutTweenContext,
 } from '@mk7s/holochart-runtime';
 import {
   addMotion,
@@ -36,8 +37,10 @@ import {
   WHEEL_ZOOM,
   type Motion,
 } from './controls.ts';
-import { sceneCameraPayload, sameCamera } from './camera.ts';
+import { cameraOf, sceneCameraPayload, sameCamera } from './camera.ts';
+import { morphTweens, plannedLayout } from './morph.ts';
 import { SceneMotion } from './camera-motion.ts';
+import { SceneQuality } from './quality.ts';
 import { SceneAxes } from './draw.ts';
 import { SceneOverlays } from './overlays.ts';
 import { sceneLayoutSchema } from './layout-attributes.ts';
@@ -95,6 +98,7 @@ class SceneView implements ComponentView {
   #touchEnd: (() => void) | undefined;
   /** Camera animations, auto-rotation and lights (E7.5, E8.7; `camera-motion.ts`). */
   readonly #motion = new SceneMotion((scene) => this.#moving.has(scene));
+  readonly #quality = new SceneQuality();
   /** Hover picking, spikes, `scene.annotations` and clicks (E14.1d; `overlays.ts`). */
   #overlays: SceneOverlays | undefined;
 
@@ -130,6 +134,7 @@ class SceneView implements ComponentView {
     this.#scenes = scenes;
     for (const s of this.#moving.keys()) if (!scenes.includes(s)) this.#moving.delete(s);
     this.#motion.sync(ctx, scenes);
+    this.#quality.sync(ctx.chart?.three.root, scenes, ctx.fullLayout);
     (this.#overlays ??= new SceneOverlays(ctx)).sync(ctx, scenes);
   }
 
@@ -137,8 +142,26 @@ class SceneView implements ComponentView {
     return this.#motion.animateCamera(camera, run);
   }
 
-  layoutTweens(from: FullLayout, to: FullLayout): readonly LayoutTween[] {
-    return this.#motion.layoutTweens(from, to);
+  layoutTweens(
+    from: FullLayout,
+    to: FullLayout,
+    context?: LayoutTweenContext,
+  ): readonly LayoutTween[] {
+    const out = this.#motion.layoutTweens(from, to);
+    // Scenes turning from or into a flat 2D chart (V3-D1, `morph.ts`).
+    for (const morph of context?.flat ?? []) {
+      const id = morph.subplot;
+      if (morph.direction === 'in') {
+        const layout = plannedLayout(to, id, this.#ctx.plotArea, context!.fullData);
+        const full = to[id];
+        const camera = cameraOf(isPlainObject(full) ? full['camera'] : undefined);
+        if (layout) out.push(...morphTweens(morph, layout, camera));
+      } else {
+        const scene = this.#scenes.find((s) => s.id === id);
+        if (scene) out.push(...morphTweens(morph, scene.layout, scene.camera));
+      }
+    }
+    return out;
   }
 
   #sceneAt(x: number, y: number): Scene3D | undefined {
@@ -397,6 +420,7 @@ class SceneView implements ComponentView {
   }
 
   dispose(): void {
+    this.#quality.dispose();
     this.#motion.dispose();
     this.#overlays?.dispose();
     this.#touchEnd?.();

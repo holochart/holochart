@@ -39,14 +39,14 @@ Compared with **plotly.js 4.1.1**.
 |                                         | Supported  | Partial | Missing | Total |
 | --------------------------------------- | ---------- | ------- | ------- | ----- |
 | Trace types                             | 0          | 36      | 11      | 47    |
-| Attributes of the 36 shared trace types | 4412 (80%) | 180     | 897     | 5489  |
+| Attributes of the 36 shared trace types | 4434 (81%) | 158     | 897     | 5489  |
 | Top-level layout keys                   | 59         | 11      | 18      | 88    |
-| Layout attributes                       | 1244 (73%) | 57      | 399     | 1700  |
-| Config options                          | 13         | 2       | 18      | 33    |
+| Layout attributes                       | 1251 (74%) | 50      | 399     | 1700  |
+| Config options                          | 14         | 1       | 18      | 33    |
 
 A trace type or a layout key counts as supported only when every one of its Plotly attributes is, and as partial when Holochart has it but lacks or limits some of its attributes.
 
-Holochart also has trace types that plotly.js does not: [`bar3d`](/reference/bar3d), [`chord`](/reference/chord), [`graph`](/reference/graph), [`graph3d`](/reference/graph3d).
+Holochart also has trace types that plotly.js does not: [`bar3d`](/reference/bar3d), [`beeswarm`](/reference/beeswarm), [`chord`](/reference/chord), [`decisiontree`](/reference/decisiontree), [`graph`](/reference/graph), [`graph3d`](/reference/graph3d), [`horizon`](/reference/horizon), [`ridgeline`](/reference/ridgeline). [Beyond Plotly](/charts/beyond-plotly/) shows what each is for.
 
 `chord`, `graph`, `graph3d` need `import '@mk7s/holochart/graph'`.
 
@@ -54,7 +54,7 @@ Holochart also has trace types that plotly.js does not: [`bar3d`](/reference/bar
 
 | Plotly trace type    | Status  | Supported | Partial | Missing | Notes                                                                     |
 | -------------------- | ------- | --------- | ------- | ------- | ------------------------------------------------------------------------- |
-| `bar`                | Partial | 179 (77%) | 16      | 36      | [Attributes](/reference/bar)                                              |
+| `bar`                | Partial | 184 (80%) | 11      | 36      | [Attributes](/reference/bar)                                              |
 | `barpolar`           | Partial | 136 (87%) | 2       | 19      | [Attributes](/reference/barpolar)                                         |
 | `box`                | Partial | 81 (77%)  | 0       | 24      | [Attributes](/reference/box)                                              |
 | `candlestick`        | Partial | 53 (80%)  | 0       | 13      | [Attributes](/reference/candlestick)                                      |
@@ -65,10 +65,10 @@ Holochart also has trace types that plotly.js does not: [`bar3d`](/reference/bar
 | `contour`            | Partial | 155 (85%) | 2       | 25      | [Attributes](/reference/contour)                                          |
 | `contourcarpet`      | Missing |           |         |         | No carpet axes.                                                           |
 | `densitymap`         | Missing |           |         |         | No tile maps (`layout.map`).                                              |
-| `funnel`             | Partial | 149 (77%) | 12      | 33      | [Attributes](/reference/funnel)                                           |
+| `funnel`             | Partial | 150 (77%) | 11      | 33      | [Attributes](/reference/funnel)                                           |
 | `funnelarea`         | Partial | 62 (64%)  | 9       | 26      | [Attributes](/reference/funnelarea)                                       |
 | `heatmap`            | Partial | 132 (83%) | 2       | 25      | [Attributes](/reference/heatmap)                                          |
-| `histogram`          | Partial | 191 (82%) | 7       | 36      | [Attributes](/reference/histogram)                                        |
+| `histogram`          | Partial | 196 (84%) | 2       | 36      | [Attributes](/reference/histogram)                                        |
 | `histogram2d`        | Partial | 130 (83%) | 2       | 25      | [Attributes](/reference/histogram2d)                                      |
 | `histogram2dcontour` | Partial | 152 (85%) | 2       | 25      | [Attributes](/reference/histogram2dcontour)                               |
 | `icicle`             | Partial | 139 (74%) | 14      | 36      | [Attributes](/reference/icicle)                                           |
@@ -82,8 +82,8 @@ Holochart also has trace types that plotly.js does not: [`bar3d`](/reference/bar
 | `pie`                | Partial | 65 (59%)  | 15      | 31      | [Attributes](/reference/pie)                                              |
 | `quiver`             | Missing |           |         |         |                                                                           |
 | `sankey`             | Partial | 68 (58%)  | 2       | 47      | [Attributes](/reference/sankey)                                           |
-| `scatter`            | Partial | 189 (79%) | 13      | 37      | [Attributes](/reference/scatter)                                          |
-| `scatter3d`          | Partial | 242 (85%) | 15      | 29      | [Attributes](/reference/scatter3d)                                        |
+| `scatter`            | Partial | 193 (81%) | 9       | 37      | [Attributes](/reference/scatter)                                          |
+| `scatter3d`          | Partial | 248 (87%) | 9       | 29      | [Attributes](/reference/scatter3d)                                        |
 | `scattercarpet`      | Missing |           |         |         | No carpet axes.                                                           |
 | `scattergeo`         | Partial | 145 (82%) | 4       | 28      | [Attributes](/reference/scattergeo). Needs `import '@mk7s/holochart/geo'` |
 | `scattergl`          | Missing |           |         |         | Use `scatter`: every Holochart trace is drawn on the GPU.                 |
@@ -100,7 +100,7 @@ Holochart also has trace types that plotly.js does not: [`bar3d`](/reference/bar
 | `treemap`            | Partial | 145 (74%) | 14      | 36      | [Attributes](/reference/treemap)                                          |
 | `violin`             | Partial | 78 (83%)  | 0       | 16      | [Attributes](/reference/violin)                                           |
 | `volume`             | Partial | 143 (86%) | 2       | 21      | [Attributes](/reference/volume)                                           |
-| `waterfall`          | Partial | 79 (68%)  | 10      | 27      | [Attributes](/reference/waterfall)                                        |
+| `waterfall`          | Partial | 80 (69%)  | 9       | 27      | [Attributes](/reference/waterfall)                                        |
 
 The numbers count attributes of the Plotly trace type.
 
@@ -120,12 +120,10 @@ Missing: `hoverlabel.font.lineposition`, `hoverlabel.font.shadow`, `hoverlabel.f
 ### By trace type
 
 <details>
-<summary><code>bar</code>: 14 partial, 3 missing</summary>
+<summary><code>bar</code>: 9 partial, 3 missing</summary>
 
 Partial:
 
-- `cliponaxis`: `false` is not drawn yet: labels are always clipped to the subplot
-- `error_x.traceref`, `error_x.tracerefminus`, `error_y.traceref`, `error_y.tracerefminus`: Accepted for Plotly compatibility; has no effect
 - `insidetextfont.family`, `insidetextfont.style`, `insidetextfont.weight`, `outsidetextfont.family`, `outsidetextfont.style`, `outsidetextfont.weight`, `textfont.family`, `textfont.style`, `textfont.weight`: one value only, no array
 
 Missing: `textfont.shadow`, `xhoverformat`, `yhoverformat`
@@ -147,11 +145,10 @@ Missing: `textfont.shadow`
 </details>
 
 <details>
-<summary><code>funnel</code>: 10 partial, 3 missing</summary>
+<summary><code>funnel</code>: 9 partial, 3 missing</summary>
 
 Partial:
 
-- `cliponaxis`: `false` is not drawn yet: labels are always clipped to the subplot
 - `insidetextfont.family`, `insidetextfont.style`, `insidetextfont.weight`, `outsidetextfont.family`, `outsidetextfont.style`, `outsidetextfont.weight`, `textfont.family`, `textfont.style`, `textfont.weight`: one value only, no array
 
 Missing: `textfont.shadow`, `xhoverformat`, `yhoverformat`
@@ -177,12 +174,7 @@ Missing: `textfont.shadow`
 </details>
 
 <details>
-<summary><code>histogram</code>: 5 partial, 3 missing</summary>
-
-Partial:
-
-- `cliponaxis`: `false` is not drawn yet: labels are always clipped to the subplot
-- `error_x.traceref`, `error_x.tracerefminus`, `error_y.traceref`, `error_y.tracerefminus`: Accepted for Plotly compatibility; has no effect
+<summary><code>histogram</code>: 3 missing</summary>
 
 Missing: `textfont.shadow`, `xhoverformat`, `yhoverformat`
 
@@ -285,11 +277,10 @@ Missing: `direction`, `link.hoverlabel.*` (14), `link.hovertemplatefallback`, `l
 </details>
 
 <details>
-<summary><code>scatter</code>: 11 partial, 13 missing</summary>
+<summary><code>scatter</code>: 7 partial, 13 missing</summary>
 
 Partial:
 
-- `error_x.traceref`, `error_x.tracerefminus`, `error_y.traceref`, `error_y.tracerefminus`: Accepted for Plotly compatibility; has no effect
 - `fillpattern.bgcolor`, `fillpattern.fgcolor`, `fillpattern.shape`, `fillpattern.size`, `fillpattern.solidity`, `textfont.style`, `textfont.weight`: one value only, no array
 
 Missing: `alignmentgroup`, `cliponaxis`, `fillpattern.path`, `line.backoff`, `marker.angleref`, `marker.gradient.*` (2), `marker.line.dash`, `marker.standoff`, `offsetgroup`, `textfont.shadow`, `xhoverformat`, `yhoverformat`
@@ -297,11 +288,10 @@ Missing: `alignmentgroup`, `cliponaxis`, `fillpattern.path`, `line.backoff`, `ma
 </details>
 
 <details>
-<summary><code>scatter3d</code>: 13 partial, 7 missing</summary>
+<summary><code>scatter3d</code>: 7 partial, 7 missing</summary>
 
 Partial:
 
-- `error_x.traceref`, `error_x.tracerefminus`, `error_y.traceref`, `error_y.tracerefminus`, `error_z.traceref`, `error_z.tracerefminus`: Accepted for Plotly compatibility; has no effect
 - `error_x.width`, `error_y.width`, `error_z.width`: Accepted for Plotly compatibility: 3D error bars are drawn without caps (Plotly draws them with a width of 0 by default)
 - `line.colorbar.exponentformat`: without `'SI extended'`
 - `line.colorbar.tickmode`: `sync` aligns with the overlaid axis (reserved; behaves as `auto`)
@@ -404,11 +394,10 @@ Missing: `contour.*` (3)
 </details>
 
 <details>
-<summary><code>waterfall</code>: 10 partial, 3 missing</summary>
+<summary><code>waterfall</code>: 9 partial, 3 missing</summary>
 
 Partial:
 
-- `cliponaxis`: `false` is not drawn yet: labels are always clipped to the subplot
 - `insidetextfont.family`, `insidetextfont.style`, `insidetextfont.weight`, `outsidetextfont.family`, `outsidetextfont.style`, `outsidetextfont.weight`, `textfont.family`, `textfont.style`, `textfont.weight`: one value only, no array
 
 Missing: `textfont.shadow`, `xhoverformat`, `yhoverformat`
@@ -456,8 +445,8 @@ Missing: `textfont.shadow`, `xhoverformat`, `yhoverformat`
 | `newshape`               | Partial   | 25        | 2       | 15      |                                            |
 | `paper_bgcolor`          | Supported | 1         | 0       | 0       |                                            |
 | `plot_bgcolor`           | Supported | 1         | 0       | 0       |                                            |
-| `polar`                  | Partial   | 136       | 6       | 3       |                                            |
-| `scene`                  | Partial   | 292       | 22      | 6       |                                            |
+| `polar`                  | Partial   | 138       | 4       | 3       |                                            |
+| `scene`                  | Partial   | 295       | 19      | 6       |                                            |
 | `selectdirection`        | Supported | 1         | 0       | 0       |                                            |
 | `selectionrevision`      | Missing   | 0         | 0       | 1       |                                            |
 | `selections`             | Supported | 14        | 0       | 0       |                                            |
@@ -475,8 +464,8 @@ Missing: `textfont.shadow`, `xhoverformat`, `yhoverformat`
 | `uniformtext`            | Supported | 2         | 0       | 0       |                                            |
 | `updatemenus`            | Supported | 35        | 0       | 0       |                                            |
 | `width`                  | Supported | 1         | 0       | 0       |                                            |
-| `xaxis`                  | Partial   | 155       | 3       | 9       |                                            |
-| `yaxis`                  | Partial   | 123       | 3       | 9       |                                            |
+| `xaxis`                  | Partial   | 156       | 2       | 9       |                                            |
+| `yaxis`                  | Partial   | 124       | 2       | 9       |                                            |
 | `barcornerradius`        | Supported | 1         | 0       | 0       | With `bar`, `histogram` traces             |
 | `bargap`                 | Supported | 1         | 0       | 0       | With `bar`, `barpolar`, `histogram` traces |
 | `bargroupgap`            | Supported | 1         | 0       | 0       | With `bar`, `histogram` traces             |
@@ -569,11 +558,10 @@ Missing: `newshape.label.texttemplatefallback`, `newshape.legend`, `newshape.leg
 </details>
 
 <details>
-<summary><code>polar</code>: 6 partial, 3 missing</summary>
+<summary><code>polar</code>: 4 partial, 3 missing</summary>
 
 Partial:
 
-- `polar.angularaxis.categoryorder`, `polar.radialaxis.categoryorder`: without `'geometric mean ascending'`, `'geometric mean descending'`
 - `polar.angularaxis.exponentformat`, `polar.radialaxis.exponentformat`: without `'SI extended'`
 - `polar.angularaxis.tickmode`, `polar.radialaxis.tickmode`: `sync` aligns with the overlaid axis (reserved; behaves as `auto`)
 
@@ -582,14 +570,13 @@ Missing: `polar.angularaxis.labelalias`, `polar.radialaxis.calendar`, `polar.rad
 </details>
 
 <details>
-<summary><code>scene</code>: 22 partial, 6 missing</summary>
+<summary><code>scene</code>: 19 partial, 6 missing</summary>
 
 Partial:
 
 - `scene.annotations[].hoverlabel.bgcolor`, `scene.annotations[].hoverlabel.bordercolor`, `scene.annotations[].hoverlabel.font.color`, `scene.annotations[].hoverlabel.font.family`, `scene.annotations[].hoverlabel.font.lineposition`, `scene.annotations[].hoverlabel.font.shadow`, `scene.annotations[].hoverlabel.font.size`, `scene.annotations[].hoverlabel.font.style`, `scene.annotations[].hoverlabel.font.textcase`, `scene.annotations[].hoverlabel.font.variant`, `scene.annotations[].hoverlabel.font.weight`: Hover label style (declared; not drawn yet)
 - `scene.annotations[].hovertext`: Hover text (declared; hover labels for annotations are not drawn yet)
 - `scene.uirevision`: Accepted for Plotly compatibility; `layout.uirevision` governs them
-- `scene.xaxis.categoryorder`, `scene.yaxis.categoryorder`, `scene.zaxis.categoryorder`: without `'geometric mean ascending'`, `'geometric mean descending'`
 - `scene.xaxis.exponentformat`, `scene.yaxis.exponentformat`, `scene.zaxis.exponentformat`: without `'SI extended'`
 - `scene.xaxis.tickmode`, `scene.yaxis.tickmode`, `scene.zaxis.tickmode`: `sync` aligns with the overlaid axis (reserved; behaves as `auto`)
 
@@ -611,11 +598,10 @@ Missing: `shapes[].label.texttemplatefallback`, `shapes[].legend`, `shapes[].leg
 </details>
 
 <details>
-<summary><code>xaxis</code>: 3 partial, 9 missing</summary>
+<summary><code>xaxis</code>: 2 partial, 9 missing</summary>
 
 Partial:
 
-- `xaxis.categoryorder`: without `'geometric mean ascending'`, `'geometric mean descending'`
 - `xaxis.exponentformat`: without `'SI extended'`
 - `xaxis.tickmode`: `sync` aligns with the overlaid axis (reserved; behaves as `auto`)
 
@@ -624,11 +610,10 @@ Missing: `xaxis.calendar`, `xaxis.insiderange`, `xaxis.labelalias`, `xaxis.modeb
 </details>
 
 <details>
-<summary><code>yaxis</code>: 3 partial, 9 missing</summary>
+<summary><code>yaxis</code>: 2 partial, 9 missing</summary>
 
 Partial:
 
-- `yaxis.categoryorder`: without `'geometric mean ascending'`, `'geometric mean descending'`
 - `yaxis.exponentformat`: without `'SI extended'`
 - `yaxis.tickmode`: `sync` aligns with the overlaid axis (reserved; behaves as `auto`)
 
@@ -638,41 +623,41 @@ Missing: `yaxis.calendar`, `yaxis.insiderange`, `yaxis.labelalias`, `yaxis.modeb
 
 ## Config
 
-| Config option             | Status    | Notes                                                                  |
-| ------------------------- | --------- | ---------------------------------------------------------------------- |
-| `autosizable`             | Missing   |                                                                        |
-| `displaylogo`             | Partial   | Accepted for Plotly compatibility and ignored: the modebar has no logo |
-| `displayModeBar`          | Supported |                                                                        |
-| `displayNotifier`         | Missing   |                                                                        |
-| `doubleClick`             | Supported |                                                                        |
-| `doubleClickDelay`        | Supported |                                                                        |
-| `editable`                | Supported |                                                                        |
-| `edits`                   | Supported |                                                                        |
-| `editSelection`           | Missing   |                                                                        |
-| `fillFrame`               | Missing   |                                                                        |
-| `frameMargins`            | Missing   |                                                                        |
-| `locale`                  | Supported |                                                                        |
-| `locales`                 | Supported |                                                                        |
-| `logging`                 | Missing   |                                                                        |
-| `modeBarButtons`          | Missing   |                                                                        |
-| `modeBarButtonsToAdd`     | Supported |                                                                        |
-| `modeBarButtonsToRemove`  | Supported |                                                                        |
-| `notifyOnLogging`         | Missing   |                                                                        |
-| `plotGlPixelRatio`        | Missing   |                                                                        |
-| `plotlyServerURL`         | Missing   |                                                                        |
-| `queueLength`             | Missing   |                                                                        |
-| `responsive`              | Supported |                                                                        |
-| `scrollZoom`              | Partial   | without `'gl3d'`                                                       |
-| `setBackground`           | Missing   |                                                                        |
-| `showAxisDragHandles`     | Missing   |                                                                        |
-| `showAxisRangeEntryBoxes` | Missing   |                                                                        |
-| `showSendToCloud`         | Missing   |                                                                        |
-| `showTips`                | Missing   |                                                                        |
-| `staticPlot`              | Supported |                                                                        |
-| `toImageButtonOptions`    | Supported |                                                                        |
-| `topojsonURL`             | Supported |                                                                        |
-| `typesetMath`             | Missing   |                                                                        |
-| `watermark`               | Missing   |                                                                        |
+| Config option             | Status    | Notes            |
+| ------------------------- | --------- | ---------------- |
+| `autosizable`             | Missing   |                  |
+| `displaylogo`             | Supported |                  |
+| `displayModeBar`          | Supported |                  |
+| `displayNotifier`         | Missing   |                  |
+| `doubleClick`             | Supported |                  |
+| `doubleClickDelay`        | Supported |                  |
+| `editable`                | Supported |                  |
+| `edits`                   | Supported |                  |
+| `editSelection`           | Missing   |                  |
+| `fillFrame`               | Missing   |                  |
+| `frameMargins`            | Missing   |                  |
+| `locale`                  | Supported |                  |
+| `locales`                 | Supported |                  |
+| `logging`                 | Missing   |                  |
+| `modeBarButtons`          | Missing   |                  |
+| `modeBarButtonsToAdd`     | Supported |                  |
+| `modeBarButtonsToRemove`  | Supported |                  |
+| `notifyOnLogging`         | Missing   |                  |
+| `plotGlPixelRatio`        | Missing   |                  |
+| `plotlyServerURL`         | Missing   |                  |
+| `queueLength`             | Missing   |                  |
+| `responsive`              | Supported |                  |
+| `scrollZoom`              | Partial   | without `'gl3d'` |
+| `setBackground`           | Missing   |                  |
+| `showAxisDragHandles`     | Missing   |                  |
+| `showAxisRangeEntryBoxes` | Missing   |                  |
+| `showSendToCloud`         | Missing   |                  |
+| `showTips`                | Missing   |                  |
+| `staticPlot`              | Supported |                  |
+| `toImageButtonOptions`    | Supported |                  |
+| `topojsonURL`             | Supported |                  |
+| `typesetMath`             | Missing   |                  |
+| `watermark`               | Missing   |                  |
 
 <!-- generated:plotly-compat:end -->
 

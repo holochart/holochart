@@ -16,6 +16,7 @@ import { BarTraceMarkerLine } from '@mk7s/holochart-traces-basic';
 import { BarTraceOutsidetextfont } from '@mk7s/holochart-traces-basic';
 import { BarTraceTextfont } from '@mk7s/holochart-traces-basic';
 import { CartesianTraceAttributes } from '@mk7s/holochart-core';
+import { Children } from '@mk7s/holochart-core';
 import { Colorbar } from '@mk7s/holochart-traces-basic';
 import { colorbarAttributes } from '@mk7s/holochart-traces-basic';
 import { ColorScale } from '@mk7s/holochart-core';
@@ -37,6 +38,7 @@ import { PieTraceTitleFont } from '@mk7s/holochart-traces-basic';
 import { PrimitiveValue } from '@mk7s/holochart-core';
 import { Registrable } from '@mk7s/holochart-runtime';
 import { StyleFunction } from '@mk7s/holochart-core';
+import { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { TemplatedItemChildren } from '@mk7s/holochart-core';
 import { TraceHoverlabelFont } from '@mk7s/holochart-core';
 import { TraceModule } from '@mk7s/holochart-runtime';
@@ -122,7 +124,7 @@ export type BaseWaterfallTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & Cart
 };
 
 // @public (undocumented)
-export const candlestick: TraceModule<PriceCalc, typeof candlestickAttributes.children>;
+export const candlestick: PriceModule<typeof candlestickAttributes.children>;
 
 // @experimental
 export const candlestickAttributes: ObjectNode<    {
@@ -164,7 +166,7 @@ readonly family: AttrSpec<StyleFunction<string> | readonly string[] | string, re
 readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
 readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 }>;
-readonly align: AttrSpec<"auto" | "left" | "right" | StyleFunction<"auto" | "left" | "right"> | readonly ("auto" | "left" | "right")[], "auto" | "left" | "right" | readonly ("auto" | "left" | "right")[] | undefined>;
+readonly align: AttrSpec<("auto" | "left" | "right") | StyleFunction<"auto" | "left" | "right"> | readonly ("auto" | "left" | "right")[], ("auto" | "left" | "right") | readonly ("auto" | "left" | "right")[] | undefined>;
 readonly namelength: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
 }>;
 readonly zorder: AttrSpec<number, number>;
@@ -245,10 +247,10 @@ type Corner = readonly [number, number];
 export const financeTraces: readonly Registrable[];
 
 // @public (undocumented)
-export const funnel: TraceModule<FunnelCalc, typeof funnelAttributes.children>;
+export const funnel: SyncTraceModule<FunnelCalc, typeof funnelAttributes.children>;
 
 // @public (undocumented)
-export const funnelarea: TraceModule<FunnelareaCalc, typeof funnelareaAttributes.children>;
+export const funnelarea: SyncTraceModule<FunnelareaCalc, typeof funnelareaAttributes.children>;
 
 // @experimental
 export const funnelareaAttributes: ObjectNode<    {
@@ -277,20 +279,20 @@ readonly scalegroup: AttrSpec<string, string>;
 readonly textinfo: AttrSpec<"label" | "none" | "percent" | "text" | "value" | `label+${string}` | `percent+${string}` | `text+${string}` | `value+${string}`, "label" | "none" | "percent" | "text" | "value" | `label+${string}` | `percent+${string}` | `text+${string}` | `value+${string}` | undefined>;
 readonly hoverinfo: AttrSpec<"all" | "label" | "name" | "none" | "percent" | "skip" | "text" | "value" | StyleFunction<"all" | "label" | "name" | "none" | "percent" | "skip" | "text" | "value" | `label+${string}` | `name+${string}` | `percent+${string}` | `text+${string}` | `value+${string}`> | `label+${string}` | `name+${string}` | `percent+${string}` | `text+${string}` | `value+${string}` | readonly ("all" | "label" | "name" | "none" | "percent" | "skip" | "text" | "value" | `label+${string}` | `name+${string}` | `percent+${string}` | `text+${string}` | `value+${string}`)[], "all" | "label" | "name" | "none" | "percent" | "skip" | "text" | "value" | `label+${string}` | `name+${string}` | `percent+${string}` | `text+${string}` | `value+${string}` | readonly ("all" | "label" | "name" | "none" | "percent" | "skip" | "text" | "value" | `label+${string}` | `name+${string}` | `percent+${string}` | `text+${string}` | `value+${string}`)[] | undefined>;
 readonly texttemplate: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
-readonly textposition: AttrSpec<"inside" | "none" | StyleFunction<"inside" | "none"> | readonly ("inside" | "none")[], "inside" | "none" | readonly ("inside" | "none")[]>;
+readonly textposition: AttrSpec<("inside" | "none") | StyleFunction<"inside" | "none"> | readonly ("inside" | "none")[], ("inside" | "none") | readonly ("inside" | "none")[]>;
 readonly textfont: ObjectNode<    {
 readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
 readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 }>;
 readonly insidetextfont: ObjectNode<    {
 readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
 readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 }>;
 readonly title: ObjectNode<    {
 readonly text: AttrSpec<string, string>;
@@ -299,7 +301,7 @@ readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
 readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 }>;
 readonly position: AttrSpec<"top center" | "top left" | "top right", "top center" | "top left" | "top right">;
 }>;
@@ -385,7 +387,7 @@ export interface FunnelareaTraceTitle {
 
 // @experimental
 export const funnelAttributes: ObjectNode<    {
-readonly orientation: AttrSpec<"h" | "v", "h" | "v" | undefined>;
+readonly orientation: AttrSpec<"h" | "v", ("h" | "v") | undefined>;
 readonly insidetextanchor: {
 readonly dflt: "middle";
 readonly kind: "attr";
@@ -502,27 +504,27 @@ readonly yperiod: AttrSpec<unknown, unknown>;
 readonly yperiod0: AttrSpec<unknown, unknown>;
 readonly yperiodalignment: AttrSpec<"end" | "middle" | "start", "end" | "middle" | "start">;
 readonly text: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
-readonly textposition: AttrSpec<"auto" | "inside" | "none" | "outside" | StyleFunction<"auto" | "inside" | "none" | "outside"> | readonly ("auto" | "inside" | "none" | "outside")[], "auto" | "inside" | "none" | "outside" | readonly ("auto" | "inside" | "none" | "outside")[]>;
+readonly textposition: AttrSpec<("auto" | "inside" | "none" | "outside") | StyleFunction<"auto" | "inside" | "none" | "outside"> | readonly ("auto" | "inside" | "none" | "outside")[], ("auto" | "inside" | "none" | "outside") | readonly ("auto" | "inside" | "none" | "outside")[]>;
 readonly textfont: ObjectNode<    {
 readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
 readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 }>;
 readonly insidetextfont: ObjectNode<    {
 readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
 readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 }>;
 readonly outsidetextfont: ObjectNode<    {
 readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
 readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 }>;
 readonly constraintext: AttrSpec<"both" | "inside" | "none" | "outside", "both" | "inside" | "none" | "outside">;
 readonly cliponaxis: AttrSpec<boolean, boolean>;
@@ -578,22 +580,22 @@ export interface FunnelTraceMarker {
 }
 
 // @public (undocumented)
-export const indicator: TraceModule<IndicatorCalc, typeof indicatorAttributes.children>;
+export const indicator: SyncTraceModule<IndicatorCalc, typeof indicatorAttributes.children>;
 
 // @experimental
 export const indicatorAttributes: ObjectNode<    {
 readonly mode: AttrSpec<"delta" | "gauge" | "number" | `delta+${string}` | `gauge+${string}` | `number+${string}`, "delta" | "gauge" | "number" | `delta+${string}` | `gauge+${string}` | `number+${string}`>;
 readonly value: AttrSpec<number, number | undefined>;
-readonly align: AttrSpec<"center" | "left" | "right", "center" | "left" | "right" | undefined>;
+readonly align: AttrSpec<"center" | "left" | "right", ("center" | "left" | "right") | undefined>;
 readonly title: ObjectNode<    {
 readonly text: AttrSpec<string, string | undefined>;
-readonly align: AttrSpec<"center" | "left" | "right", "center" | "left" | "right" | undefined>;
+readonly align: AttrSpec<"center" | "left" | "right", ("center" | "left" | "right") | undefined>;
 readonly font: ObjectNode<    {
 readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<number, number | undefined>;
 readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 }>;
 }>;
 readonly number: ObjectNode<    {
@@ -603,7 +605,7 @@ readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<number, number | undefined>;
 readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 }>;
 readonly prefix: AttrSpec<string, string>;
 readonly suffix: AttrSpec<string, string>;
@@ -626,7 +628,7 @@ readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<number, number | undefined>;
 readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 }>;
 readonly prefix: AttrSpec<string, string>;
 readonly suffix: AttrSpec<string, string>;
@@ -652,11 +654,11 @@ readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<number, number | undefined>;
 readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 }>;
 readonly range: AttrSpec<[unknown, unknown], [unknown, unknown] | undefined>;
 readonly visible: AttrSpec<boolean, boolean>;
-readonly tickmode: AttrSpec<"array" | "auto" | "linear", "array" | "auto" | "linear" | undefined>;
+readonly tickmode: AttrSpec<"array" | "auto" | "linear", ("array" | "auto" | "linear") | undefined>;
 }>;
 readonly steps: ItemsNode<    {
 readonly range: AttrSpec<[number, number], [number, number] | undefined>;
@@ -869,7 +871,7 @@ export interface IndicatorTraceTitleFont {
 }
 
 // @public (undocumented)
-export const ohlc: TraceModule<PriceCalc, typeof ohlcAttributes.children>;
+export const ohlc: PriceModule<typeof ohlcAttributes.children>;
 
 // @experimental
 export const ohlcAttributes: ObjectNode<    {
@@ -912,7 +914,7 @@ readonly family: AttrSpec<StyleFunction<string> | readonly string[] | string, re
 readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
 readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 }>;
-readonly align: AttrSpec<"auto" | "left" | "right" | StyleFunction<"auto" | "left" | "right"> | readonly ("auto" | "left" | "right")[], "auto" | "left" | "right" | readonly ("auto" | "left" | "right")[] | undefined>;
+readonly align: AttrSpec<("auto" | "left" | "right") | StyleFunction<"auto" | "left" | "right"> | readonly ("auto" | "left" | "right")[], ("auto" | "left" | "right") | readonly ("auto" | "left" | "right")[] | undefined>;
 readonly namelength: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
 }>;
 readonly zorder: AttrSpec<number, number>;
@@ -1009,6 +1011,9 @@ export interface PriceCalc {
 }
 
 // @experimental
+export type PriceModule<C extends Children> = Omit<SyncTraceModule<PriceCalc, C>, 'calcAppend'> & Pick<TraceModule<PriceCalc, C>, 'calcAppend'>;
+
+// @experimental
 export interface PriceSlot {
     readonly bPos: number;
     readonly dPos: number;
@@ -1020,13 +1025,13 @@ export interface PriceSlot {
 export type TracesFinance = BaseFunnelTrace | BaseWaterfallTrace | CandlestickTrace | FunnelareaTrace | IndicatorTrace | OhlcTrace;
 
 // @public (undocumented)
-export const waterfall: TraceModule<WaterfallCalc, typeof waterfallAttributes.children>;
+export const waterfall: SyncTraceModule<WaterfallCalc, typeof waterfallAttributes.children>;
 
 // @experimental
 export const waterfallAttributes: ObjectNode<    {
 readonly measure: AttrSpec<DataArray, DataArray | undefined>;
 readonly base: AttrSpec<number, number | undefined>;
-readonly orientation: AttrSpec<"h" | "v", "h" | "v" | undefined>;
+readonly orientation: AttrSpec<"h" | "v", ("h" | "v") | undefined>;
 readonly texttemplate: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
 readonly textinfo: AttrSpec<"delta" | "final" | "initial" | "label" | "none" | "text" | `delta+${string}` | `final+${string}` | `initial+${string}` | `label+${string}` | `text+${string}`, "delta" | "final" | "initial" | "label" | "none" | "text" | `delta+${string}` | `final+${string}` | `initial+${string}` | `label+${string}` | `text+${string}` | undefined>;
 readonly hoverinfo: AttrSpec<"all" | "delta" | "final" | "initial" | "name" | "none" | "skip" | "text" | "x" | "y" | StyleFunction<"all" | "delta" | "final" | "initial" | "name" | "none" | "skip" | "text" | "x" | "y" | `delta+${string}` | `final+${string}` | `initial+${string}` | `name+${string}` | `text+${string}` | `x+${string}` | `y+${string}`> | `delta+${string}` | `final+${string}` | `initial+${string}` | `name+${string}` | `text+${string}` | `x+${string}` | `y+${string}` | readonly ("all" | "delta" | "final" | "initial" | "name" | "none" | "skip" | "text" | "x" | "y" | `delta+${string}` | `final+${string}` | `initial+${string}` | `name+${string}` | `text+${string}` | `x+${string}` | `y+${string}`)[], "all" | "delta" | "final" | "initial" | "name" | "none" | "skip" | "text" | "x" | "y" | `delta+${string}` | `final+${string}` | `initial+${string}` | `name+${string}` | `text+${string}` | `x+${string}` | `y+${string}` | readonly ("all" | "delta" | "final" | "initial" | "name" | "none" | "skip" | "text" | "x" | "y" | `delta+${string}` | `final+${string}` | `initial+${string}` | `name+${string}` | `text+${string}` | `x+${string}` | `y+${string}`)[] | undefined>;
@@ -1079,7 +1084,7 @@ readonly yperiod: AttrSpec<unknown, unknown>;
 readonly yperiod0: AttrSpec<unknown, unknown>;
 readonly yperiodalignment: AttrSpec<"end" | "middle" | "start", "end" | "middle" | "start">;
 readonly text: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
-readonly textposition: AttrSpec<"auto" | "inside" | "none" | "outside" | StyleFunction<"auto" | "inside" | "none" | "outside"> | readonly ("auto" | "inside" | "none" | "outside")[], "auto" | "inside" | "none" | "outside" | readonly ("auto" | "inside" | "none" | "outside")[]>;
+readonly textposition: AttrSpec<("auto" | "inside" | "none" | "outside") | StyleFunction<"auto" | "inside" | "none" | "outside"> | readonly ("auto" | "inside" | "none" | "outside")[], ("auto" | "inside" | "none" | "outside") | readonly ("auto" | "inside" | "none" | "outside")[]>;
 readonly insidetextanchor: AttrSpec<"end" | "middle" | "start", "end" | "middle" | "start">;
 readonly textangle: AttrSpec<"auto" | number, "auto" | number>;
 readonly textfont: ObjectNode<    {
@@ -1087,21 +1092,21 @@ readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
 readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 }>;
 readonly insidetextfont: ObjectNode<    {
 readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
 readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 }>;
 readonly outsidetextfont: ObjectNode<    {
 readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
 readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 }>;
 readonly constraintext: AttrSpec<"both" | "inside" | "none" | "outside", "both" | "inside" | "none" | "outside">;
 readonly cliponaxis: AttrSpec<boolean, boolean>;
@@ -1196,7 +1201,7 @@ export interface WaterfallTraceTotalsMarkerLine {
 
 // Warnings were encountered during analysis:
 //
-// dist/index.d.ts:549:5 - (ae-forgotten-export) The symbol "Corner" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts:553:5 - (ae-forgotten-export) The symbol "Corner" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 

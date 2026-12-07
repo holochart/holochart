@@ -1,3 +1,4 @@
+import { geoCoordinateFrame } from '../geo/coordinate-frame.ts';
 /**
  * The `scattergeo` trace module (backlog GEO3, plan E15.2): markers, great-circle lines, text and
  * filled areas at longitudes and latitudes on geo subplots. Core's schema/defaults parts, the geo
@@ -5,7 +6,7 @@
  * interaction parts in one object (ADR-019).
  */
 import type { FullLayout, LayoutDefaultsContext } from '@mk7s/holochart-core';
-import type { TraceModule } from '@mk7s/holochart-runtime';
+import type { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { coloraxisLayoutSchema, scatter } from '@mk7s/holochart-traces-basic';
 import { lazyA11y, viewKit } from '../a11y-loader.ts';
 import { geoCrossTraceLayout } from '../geo/cross-trace.ts';
@@ -21,8 +22,9 @@ import { geoHoverPointOf, scattergeoHoverPoints } from './hover.ts';
 import { scattergeoRenderer } from './plot.ts';
 import { geoPositions, subplotFrame } from './positions.ts';
 import { scattergeoSelectPoints } from './select.ts';
+import { prepareScattergeoInteraction } from './preparation.ts';
 
-export const scattergeo: TraceModule<ScattergeoCalc, typeof scattergeoAttributes.children> = {
+export const scattergeo: SyncTraceModule<ScattergeoCalc, typeof scattergeoAttributes.children> = {
   type: 'scattergeo',
   categories: ['geo', 'symbols', 'showLegend', 'scatter-like'],
   // The map takes drags (pan, rotate) and pinches (zoom) in every direction.
@@ -46,8 +48,11 @@ export const scattergeo: TraceModule<ScattergeoCalc, typeof scattergeoAttributes
   },
   subplotDomain: geoSubplotDomain,
   calc: calcScattergeo,
+  prepareInteraction: prepareScattergeoInteraction,
+  prepareInteractionStage: 'layout',
   crossTraceLayout: geoCrossTraceLayout,
   plot: scattergeoRenderer,
+  coordinateFrame: (calc) => (calc.subplot ? geoCoordinateFrame(calc.subplot) : undefined),
   hoverPoints: scattergeoHoverPoints,
   a11y: /* @__PURE__ */ lazyA11y(
     'scattergeo',

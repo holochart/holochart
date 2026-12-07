@@ -24,19 +24,78 @@ test('3D add-on bundles only 3D code', () => {
   const sources = mapSources(BUNDLE_3D);
   const shared = sources.filter(
     (s) =>
-      !/(?:traces-3d\/src\/|render\/src\/primitives\/|render\/src\/precision\.ts$|^\.\.\/src\/(?:iife|exports)-3d\.ts$|^\.\.\/src\/view3d\/view\.ts$)/.test(
+      !/(?:traces-3d\/src\/|render\/src\/primitives\/|render\/src\/(?:precision|core\/dispose)\.ts$|^\.\.\/src\/(?:iife|exports)-3d\.ts$|^\.\.\/src\/view3d\/view\.ts$)/.test(
         s,
       ),
   );
   expect(shared).toEqual([]);
   expect(sources.some((s) => s.endsWith('traces-3d/src/scene/component.ts'))).toBe(true);
   expect(sources.some((s) => s.endsWith('render/src/primitives/mesh.ts'))).toBe(true);
+  expect(sources.some((s) => s.endsWith('render/src/primitives/mesh-shadows.ts'))).toBe(true);
   // The 2.5D view component's view (`layout.view3d`) comes with render's 2.5D chunk.
   expect(sources.some((s) => s.endsWith('src/view3d/view.ts'))).toBe(true);
   // No three.js (its duplicate-instance warning lives in its core module), no render root.
   const code = readFileSync(resolve(DIST, BUNDLE_3D), 'utf8');
   expect(code).not.toContain('Multiple instances of Three.js');
   expect(sources.filter((s) => s.includes('/three/') || s.includes('render-root'))).toEqual([]);
+});
+
+test('3D add-on creates clipped shadow materials from the main script’s Three instance', async ({
+  page,
+}) => {
+  const { errors } = await servePage(page, [BUNDLE, BUNDLE_3D]);
+  await page.goto(`${ORIGIN}/`);
+  const result = await page.evaluate(async () => {
+    /* eslint-disable @typescript-eslint/no-explicit-any -- untyped globals from the IIFEs */
+    const hc = (window as any).Holochart;
+    const el = document.createElement('div');
+    el.style.cssText = 'width:400px;height:400px';
+    document.body.appendChild(el);
+    const chart = hc.createChart(el, {
+      data: [
+        {
+          type: 'mesh3d',
+          x: [-2, 2, 0],
+          y: [0, 0, 1],
+          z: [0, 0, 0],
+          i: [0],
+          j: [1],
+          k: [2],
+          material: { type: 'standard', castshadow: true },
+        },
+      ],
+      layout: {
+        scene: {
+          xaxis: { range: [-1, 1] },
+          lighting: { directional: [{ position: { x: 1, y: 1, z: 2 }, castshadow: true }] },
+        },
+      },
+    });
+    await chart.ready;
+    await hc.componentsReady(chart);
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const scene = hc.sceneFor(chart.fullLayout, chart.fullData[0]);
+    let caster: any;
+    scene.viewport.scene.traverse((object: any) => {
+      if (object.customDepthMaterial) caster = object;
+    });
+    const depth = caster?.customDepthMaterial;
+    const distance = caster?.customDistanceMaterial;
+    const out = {
+      depth: depth instanceof hc.__iife.three.MeshDepthMaterial,
+      distance: distance instanceof hc.__iife.three.MeshDistanceMaterial,
+      clip: depth?.defines?.HC_CLIP === '' && distance?.defines?.HC_CLIP === '',
+    };
+    chart.destroy();
+    return {
+      ...out,
+      retired:
+        caster?.customDepthMaterial === undefined && caster?.customDistanceMaterial === undefined,
+    };
+    /* eslint-enable @typescript-eslint/no-explicit-any */
+  });
+  expect(result).toEqual({ depth: true, distance: true, clip: true, retired: true });
+  expect(errors).toEqual([]);
 });
 
 test('3D add-on draws a scene with the main script’s three.js and render', async ({

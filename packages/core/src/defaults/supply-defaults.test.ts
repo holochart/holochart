@@ -350,6 +350,23 @@ describe('supplyDefaults: other forms of data arrays', () => {
 });
 
 describe('supplyDefaults: config & validation', () => {
+  it('rejects the removed text renderer selector while keeping explicit compatibility config', () => {
+    const result = run({
+      config: {
+        textRenderer: 'dom',
+        displaylogo: false,
+        hoverRenderer: 'dom',
+        edits: { titleText: true },
+      },
+    });
+    expect(result.issues).toMatchObject([
+      { path: 'config.textRenderer', code: 'unknown-attribute' },
+    ]);
+    expect(result.fullConfig).not.toHaveProperty('textRenderer');
+    expect(result.fullConfig.edits.titleText).toBe(true);
+    expect(() => run({ config: { strict: true, textRenderer: 'webgl' } })).toThrow(ValidationError);
+  });
+
   it('fills config defaults', () => {
     const { fullConfig } = run({ config: { responsive: true } });
     expect(fullConfig.responsive).toBe(true);

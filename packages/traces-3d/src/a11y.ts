@@ -1,5 +1,5 @@
 /**
- * Accessibility of the 3D traces that loads on first use (backlog S2.14, `TraceModule.a11y`,
+ * Accessibility of the 3D traces that loads on first use (backlog S2.14, `SyncTraceModule.a11y`,
  * `a11y-loader.ts`):
  *
  * - View keys of every 3D trace's scene: Shift + arrows orbit the camera in steps of 15° (← / →

@@ -1,3 +1,4 @@
+import { calcHistogram2d } from './calc.ts';
 /**
  * `histogram2d` calc: what each cell holds (`histfunc` over `z` or `marker.color`, `histnorm`),
  * on grids small enough to work every cell out by hand.
@@ -34,7 +35,7 @@ function calcOf(trace: Record<string, unknown>) {
     yaxis: axis(fullLayout, 'y'),
   };
   const full = fullData[0]!;
-  return { trace: full, calc: histogram2d.calc!(full, ctx) };
+  return { trace: full, calc: calcHistogram2d(full, ctx) };
 }
 
 /** Two x bins and two y bins around the integers 0 and 1. */

@@ -31,7 +31,9 @@ function setup(trace: Record<string, unknown>) {
     yaxis: axis(fullLayout, 'y'),
   };
   const t = fullData[0]!;
-  return { trace: t, fullLayout, calc: contour.calc!(t, ctx) };
+  const calc = contour.calc!(t, ctx);
+  if ('then' in calc) throw new Error('Default contour calc must remain synchronous');
+  return { trace: t, fullLayout, calc };
 }
 
 /** A cone: z = 10 − distance from the middle (2, 2) of a 5 × 5 grid. */

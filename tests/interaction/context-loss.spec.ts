@@ -52,27 +52,37 @@ async function settle(page: Page): Promise<void> {
 }
 
 /** Keep every chart's current frame under `name`. */
-async function capture(page: Page, name: string): Promise<void> {
-  await page.evaluate((key) => {
-    const frames = (window.__frames ??= {});
-    window.__contextLoss!.charts.forEach((chart, i) => {
-      const root = chart.three.root;
-      if (!root.contextLost) root.renderNow();
-      const copy = document.createElement('canvas');
-      copy.width = root.canvas.width;
-      copy.height = root.canvas.height;
-      const ctx = copy.getContext('2d')!;
-      ctx.drawImage(root.canvas, 0, 0);
-      frames[`${key}:${i}`] = ctx.getImageData(0, 0, copy.width, copy.height).data;
-    });
-  }, name);
+async function capture(page: Page, name: string, indices?: readonly number[]): Promise<void> {
+  await page.evaluate(
+    ([key, indices]) => {
+      const frames = (window.__frames ??= {});
+      window.__contextLoss!.charts.forEach((chart, i) => {
+        if (indices && !indices.includes(i)) return;
+        const root = chart.three.root;
+        if (!root.contextLost) root.renderNow();
+        const copy = document.createElement('canvas');
+        copy.width = root.canvas.width;
+        copy.height = root.canvas.height;
+        const ctx = copy.getContext('2d')!;
+        ctx.drawImage(root.canvas, 0, 0);
+        frames[`${key}:${i}`] = ctx.getImageData(0, 0, copy.width, copy.height).data;
+      });
+    },
+    [name, indices] as const,
+  );
 }
 
 /** Fraction of pixels that differ between two captures, per chart. */
-async function difference(page: Page, a: string, b: string): Promise<number[]> {
+async function difference(
+  page: Page,
+  a: string,
+  b: string,
+  indices?: readonly number[],
+): Promise<number[]> {
   return page.evaluate(
-    ([from, to]) =>
+    ([from, to, indices]) =>
       window.__contextLoss!.charts.map((_, i) => {
+        if (indices && !indices.includes(i)) return 0;
         const p = window.__frames![`${from}:${i}`]!;
         const q = window.__frames![`${to}:${i}`]!;
         let n = 0;
@@ -88,7 +98,7 @@ async function difference(page: Page, a: string, b: string): Promise<number[]> {
         }
         return n / (p.length / 4);
       }),
-    [a, b] as const,
+    [a, b, indices] as const,
   );
 }
 
@@ -245,4 +255,28 @@ test('hover works again after a restore, in 2D and through GPU picking in 3D', a
       })
       .toBe(true);
   }
+});
+
+test("purging one renderer leaves the other charts' shared textures and frames intact", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await capture(page, 'before-purge');
+  await page.evaluate(() => {
+    window.__contextLoss!.charts[0]!.destroy();
+    window.__contextLoss!.charts[2]!.destroy();
+  });
+  await capture(page, 'after-purge', [1, 3]);
+  const diff = await difference(page, 'before-purge', 'after-purge', [1, 3]);
+  expect(diff[1]).toBeLessThan(0.002);
+  expect(diff[3]).toBeLessThan(0.002);
+  expect(
+    await page.evaluate(() =>
+      [1, 3].map((i) =>
+        window.__contextLoss!.charts[i]!.three.renderer.getContext().isContextLost(),
+      ),
+    ),
+  ).toEqual([false, false]);
+  expect(errors).toEqual([]);
 });

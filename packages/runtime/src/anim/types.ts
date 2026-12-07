@@ -9,9 +9,9 @@ import type {
   Registry,
   SupplyDefaultsResult,
 } from '@mk7s/holochart-core';
-import type { FrameScheduler } from '@mk7s/holochart-render';
+import type { FrameScheduler, ViewportRect } from '@mk7s/holochart-render';
 import type { Chart, Plan } from '../chart.ts';
-import type { AxisInfo, LayoutTween } from '../contracts.ts';
+import type { AxisInfo, LayoutTween, LayoutTweenContext } from '../contracts.ts';
 import type { AttributeUpdate } from '../plan.ts';
 
 /** Plotly's easing names (`layout.transition.easing`, `animate`'s `transition.easing`). */
@@ -63,9 +63,8 @@ export interface FrameOptions {
   /** Milliseconds from the start of one frame to the start of the next. Default 500. */
   readonly duration?: number;
   /**
-   * Plotly redraws the whole plot after a frame's transition when `true` (default), so changes that
-   * cannot animate show up. Holochart always draws every change incrementally, so `false` changes
-   * nothing; it is accepted for compatibility.
+   * Compatibility only: accepted and ignored. Holochart follows its normal update plan for
+   * each frame; this flag does not force or skip a full redraw.
    */
   readonly redraw?: boolean;
 }
@@ -147,7 +146,9 @@ export interface AnimationHost {
   /** Record the frame shown (Plotly's `fullLayout._currentFrame`). */
   current(name: string | null): void;
   /** In-between values of layout attributes components animate themselves (3D cameras). */
-  tweens(from: FullLayout, to: FullLayout): readonly LayoutTween[];
+  tweens(from: FullLayout, to: FullLayout, context: LayoutTweenContext): readonly LayoutTween[];
+  /** A cartesian subplot's plot area, container px (`'xy'`), if drawn. */
+  subplotRect(id: string): Readonly<ViewportRect> | undefined;
   /** Called with Plotly's order (`order[newIndex] = oldIndex`) when traces are added or moved. */
   remapped(listener: ((order: readonly (number | undefined)[]) => void) | undefined): void;
 }

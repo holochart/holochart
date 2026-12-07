@@ -12,11 +12,23 @@
  * Only built-in arrangements run here. A layout registered with `registerGraphLayout` is a
  * function and cannot be sent to a worker: call it on the main thread.
  */
-import { warnOnce, type WarnFunction } from '@mk7s/holochart-core';
+import type { WarnFunction } from '@mk7s/holochart-core';
+import {
+  CalcWorkerHost,
+  isCalcAbort,
+  copyCalcInput,
+  calcTransferables,
+  type CalcTaskRequest,
+} from '@mk7s/holochart-runtime/worker';
 import type { BundleOptions } from '../layout/bundle/index.ts';
 import type { ForceStart } from '../layout/force/warm.ts';
 import type { LayoutGraph, LayoutResult } from '../layout/types.ts';
-import { createLayoutHandler, type LayoutHandler } from './handler.ts';
+import { createGraphHandler, type GraphWorkerResponse } from './graph-handler.ts';
+import type {
+  GraphSpatialInput,
+  GraphSpatialEnvelope,
+  GraphSpatialSnapshot,
+} from './spatial-task.ts';
 import {
   LAYOUT_PROTOCOL,
   copyGraph,
@@ -29,7 +41,7 @@ import {
   type LayoutResponse,
   type WorkerArrangement,
 } from './protocol.ts';
-import { sharedWorker } from './shared.ts';
+import { sharedWorker, prepareGraphSignal, graphHosts } from './shared.ts';
 
 export { setGraphWorkerUrl } from './shared.ts';
 
@@ -142,369 +154,169 @@ function createModuleWorker(url: string | URL | undefined): LayoutWorkerLike {
   return worker as unknown as LayoutWorkerLike;
 }
 
-/** An error that says a request was given up, as `fetch` rejects with on abort. */
-function abortError(message: string): Error {
-  if (typeof DOMException === 'function') return new DOMException(message, 'AbortError');
-  const error = new Error(message);
-  error.name = 'AbortError';
-  return error;
-}
-
-/** Whether `error` is the rejection of a cancelled or superseded layout, which is not a failure. */
+/** Whether a graph layout ended through cancellation. */
 export function isLayoutAbort(error: unknown): boolean {
-  return typeof error === 'object' && error !== null && (error as Error).name === 'AbortError';
+  return isCalcAbort(error);
 }
 
-const describe = (cause: unknown): string => {
-  if (typeof cause === 'string') return cause;
-  const message = (cause as { message?: unknown } | null)?.message;
-  return typeof message === 'string' && message !== '' ? message : 'the file did not load';
-};
+type GraphWorkerRequest = LayoutRequest | CalcTaskRequest;
 
-/** A request that has not ended. */
-interface Pending {
-  readonly id: number;
-  readonly graph: LayoutGraph;
-  readonly arrangement: WorkerArrangement;
-  readonly options: unknown;
-  readonly run: LayoutRunOptions;
-  readonly started: number;
-  readonly resolve: (result: LayoutResult) => void;
-  readonly reject: (error: unknown) => void;
-  /** Waiting for the worker to load, sent to it, or running on the main thread. */
-  where: 'queue' | LayoutThread;
-  unlisten?: () => void;
-}
-
-const now = (): number => (typeof performance === 'object' ? performance.now() : Date.now());
-
-/**
- * A layout worker and the requests sent to it. Most callers use the shared one through
- * {@link layoutInWorker}; make your own for a worker that serves one chart and ends with it.
- */
+/** Graph protocol adapter over runtime's shared transferable-calc host. */
 export class GraphLayoutWorker {
-  readonly #options: GraphLayoutWorkerOptions;
-  #state: 'idle' | 'starting' | LayoutThread = 'idle';
-  #worker: LayoutWorkerLike | null = null;
-  #timer: ReturnType<typeof setTimeout> | undefined;
-  #fallback: LayoutHandler | null = null;
-  #nextId = 1;
-  readonly #pending = new Map<number, Pending>();
-  readonly #owners = new Map<unknown, Pending>();
-  readonly #started: ((thread: LayoutThread) => void)[] = [];
+  readonly #host: CalcWorkerHost<GraphWorkerRequest, GraphWorkerResponse>;
 
   constructor(options: GraphLayoutWorkerOptions = {}) {
-    this.#options = options;
+    this.#host = new CalcWorkerHost<GraphWorkerRequest, GraphWorkerResponse>({
+      ...options,
+      protocol: LAYOUT_PROTOCOL,
+      name: 'graph:layout-worker',
+      createWorker:
+        options.createWorker ??
+        ((url) => {
+          if (typeof Worker !== 'function') throw new Error('this environment has no Worker');
+          return createModuleWorker(url);
+        }),
+      prepare: (request, move) => {
+        if (request.type === 'calc') {
+          const input = request.input as GraphSpatialEnvelope;
+          if (!input.prepared)
+            throw new DOMException(
+              'Use original graph positions on the main thread',
+              'DataCloneError',
+            );
+          return {
+            message: { ...request, input: input.prepared },
+            transfer: calcTransferables(input.prepared),
+          };
+        }
+        const graph = move ? request.graph : copyGraph(request.graph);
+        return { message: { ...request, graph }, transfer: graphTransferables(graph) };
+      },
+      createFallback: createGraphHandler,
+      fallbackWarning: (reason) =>
+        `[holochart] graph: the layout worker is not available (${reason}). Layouts run on the ` +
+        'main thread, in slices. If a Content Security Policy or the bundler keeps the file ' +
+        "from loading, serve the package's dist/layout-worker.js yourself and call setGraphWorkerUrl(url).",
+      cloneWarning: (reason) =>
+        `[holochart] graph: a layout request could not be sent to the worker (${reason}); ` +
+        'it runs on the main thread. Layout options must be plain data.',
+      failureMessage: (reason) => `the layout worker failed: ${reason}`,
+    });
+    graphHosts.set(this, this.#host);
   }
 
-  /**
-   * Where requests run: `'worker'` once the worker has loaded, `'main'` once it is known that
-   * there is none, `undefined` before the first request and while the worker loads.
-   */
+  /** Where requests run, or undefined before the worker has started. */
   get thread(): LayoutThread | undefined {
-    return this.#state === 'worker' || this.#state === 'main' ? this.#state : undefined;
+    return this.#host.thread;
   }
-
-  /** Requests that have not ended: sent, waiting for the worker to load, or running here. */
+  /** Number of requests that have not ended. */
   get pending(): number {
-    return this.#pending.size;
+    return this.#host.pending;
   }
-
-  /**
-   * Start the worker ahead of the first request, so that request does not wait for the file.
-   * Resolves with where requests will run.
-   */
+  /** Prewarm the worker before the first layout request. */
   start(): Promise<LayoutThread> {
-    if (this.#state === 'idle') this.#start();
-    const thread = this.thread;
-    if (thread) return Promise.resolve(thread);
-    return new Promise((resolve) => this.#started.push(resolve));
+    return this.#host.start();
+  }
+  /** Cancel one owner, or all requests when owner is omitted. */
+  cancel(owner?: unknown): void {
+    this.#host.cancel(owner);
+  }
+  /** Cancel requests and terminate the worker; the next request starts it again. */
+  dispose(): void {
+    this.#host.dispose();
   }
 
-  /**
-   * Lay `graph` out with a built-in arrangement and that layout's own options (`ForceOptions`,
-   * `LayeredOptions`, …: what the trace builds from its option containers and would pass to the
-   * layout in calc). Resolves with what the layout returns, the same bits as calling it directly. Rejects with an `AbortError` when cancelled
-   * ({@link isLayoutAbort}), and with the layout's error when it throws.
-   */
+  /** Lay out using a built-in arrangement, preserving progress, cancellation and result ownership. */
   run<Result extends LayoutResult = LayoutResult>(
     graph: LayoutGraph,
     arrangement: WorkerArrangement,
     options?: unknown,
     run: LayoutRunOptions = {},
   ): Promise<Result> {
-    return new Promise<LayoutResult>((resolve, reject) => {
-      const { signal, owner } = run;
-      if (signal?.aborted) {
-        reject(signal.reason ?? abortError('the layout was cancelled'));
-        return;
-      }
-      if (owner !== undefined) {
-        const previous = this.#owners.get(owner);
-        if (previous) this.#abort(previous, abortError('the layout was replaced by a newer one'));
-      }
-      const pending: Pending = {
-        id: this.#nextId++,
-        graph,
-        arrangement,
-        options,
-        run,
-        started: now(),
-        resolve,
-        reject,
-        where: 'queue',
-      };
-      this.#pending.set(pending.id, pending);
-      if (owner !== undefined) this.#owners.set(owner, pending);
-      if (signal) {
-        const onAbort = (): void =>
-          this.#abort(pending, signal.reason ?? abortError('the layout was cancelled'));
-        signal.addEventListener('abort', onAbort, { once: true });
-        pending.unlisten = () => signal.removeEventListener('abort', onAbort);
-      }
-      this.#dispatch(pending);
-    }) as Promise<Result>;
+    const started = now();
+    let result: Result;
+    return this.#host
+      .run(
+        {
+          type: 'layout',
+          graph,
+          arrangement,
+          options,
+          progress: run.onProgress ? (run.progress ?? {}) : false,
+          ...(run.start ? { start: run.start } : {}),
+          ...(run.bundle ? { bundle: run.bundle } : {}),
+          ...(run.slice !== undefined ? { slice: run.slice } : {}),
+        } as Omit<LayoutRequest, 'id'>,
+        {
+          ...run,
+          onProgress: (response, thread) => {
+            const { x, y, z, alpha, ticks, totalTicks, settled } = response as Extract<
+              LayoutResponse,
+              { type: 'progress' }
+            >;
+            run.onProgress?.({
+              x,
+              y,
+              ...(z ? { z } : {}),
+              alpha,
+              ticks,
+              totalTicks,
+              settled,
+              thread,
+            });
+          },
+          onDone: (response, info) => {
+            const done = response as Extract<LayoutResponse, { type: 'done' }>;
+            result = decodeResult(done.result) as Result;
+            run.onDone?.({
+              ...info,
+              total: now() - started,
+              ticks: done.ticks,
+              elapsed: done.elapsed,
+              ...(done.bundle ? { bundle: done.bundle } : {}),
+            });
+          },
+        },
+      )
+      .then(() => result);
   }
+}
 
-  /**
-   * Cancel the request of `owner`, or every request when called without one. Their promises
-   * reject with an `AbortError`.
-   */
-  cancel(owner?: unknown): void {
-    const error = abortError('the layout was cancelled');
-    if (owner !== undefined) {
-      const pending = this.#owners.get(owner);
-      if (pending) this.#abort(pending, error);
-      return;
-    }
-    for (const pending of [...this.#pending.values()]) this.#abort(pending, error);
-  }
-
-  /** Cancel everything and end the worker. The next request starts a new one. */
-  dispose(): void {
-    this.cancel();
-    this.#stop();
-    this.#state = 'idle';
-  }
-
-  #stop(): void {
-    if (this.#timer !== undefined) clearTimeout(this.#timer);
-    this.#timer = undefined;
-    const worker = this.#worker;
-    this.#worker = null;
-    if (!worker) return;
-    worker.onmessage = null;
-    worker.onerror = null;
-    worker.terminate();
-  }
-
-  #dispatch(pending: Pending): void {
-    if (pending.run.thread !== 'main' && this.#state === 'idle') this.#start();
-    if (pending.run.thread === 'main' || this.#state === 'main') this.#runOnMain(pending);
-    else if (this.#state === 'worker') this.#send(pending);
-    // Else it waits, `where: 'queue'`, for the worker to say `ready` or to fail.
-  }
-
-  #start(): void {
-    const create = this.#options.createWorker;
-    if (!create && typeof Worker !== 'function') {
-      this.#fall('this environment has no Worker');
-      return;
-    }
-    let worker: LayoutWorkerLike;
-    try {
-      worker = (create ?? createModuleWorker)(this.#options.url);
-    } catch (error) {
-      this.#fall(`it could not be created: ${describe(error)}`);
-      return;
-    }
-    this.#worker = worker;
-    this.#state = 'starting';
-    worker.onmessage = (event) => {
-      if (worker === this.#worker) this.#receive(event.data as LayoutResponse);
-    };
-    // A file that is missing, blocked or not a script fails here, after `new Worker` returned.
-    worker.onerror = (event) => {
-      if (worker === this.#worker) this.#failed(describe(event));
-    };
-    this.#timer = setTimeout(
-      () => this.#failed('it did not load in time'),
-      this.#options.startTimeout ?? 10_000,
+/** Internal spatial task on the same connection; never transfers the chart's originals. */
+export async function graphSpatialInWorker(
+  input: GraphSpatialInput,
+  signal?: AbortSignal,
+  worker?: GraphLayoutWorker,
+): Promise<GraphSpatialSnapshot> {
+  const work = prepareGraphSignal(signal);
+  try {
+    const prepared = await copyCalcInput(input, work.signal);
+    work.signal.throwIfAborted();
+    const host = graphHosts.get(worker ?? graphLayoutWorker()) as CalcWorkerHost<
+      GraphWorkerRequest,
+      GraphWorkerResponse
+    >;
+    const response = await host.run(
+      {
+        type: 'calc',
+        task: 'graph-spatial',
+        input: { source: input, prepared } satisfies GraphSpatialEnvelope,
+      } as Omit<CalcTaskRequest, 'id'>,
+      { signal: work.signal },
     );
-  }
-
-  /** There is no worker (any more): say why, once, and move what was meant for it to the main thread. */
-  #failed(reason: string): void {
-    const loaded = this.#state === 'worker';
-    this.#stop();
-    this.#fall(loaded ? `it failed: ${reason}` : `it could not be loaded: ${reason}`);
-    for (const pending of [...this.#pending.values()]) {
-      if (pending.where === 'main') continue;
-      if (pending.where === 'worker' && pending.run.move) {
-        // Its arrays went with the worker.
-        this.#end(pending);
-        pending.reject(new Error(`the layout worker failed: ${reason}`));
-      } else {
-        this.#runOnMain(pending);
-      }
-    }
-  }
-
-  #fall(reason: string): void {
-    this.#state = 'main';
-    warnOnce(
-      'graph:layout-worker',
-      `[holochart] graph: the layout worker is not available (${reason}). Layouts run on the ` +
-        'main thread, in slices. If a Content Security Policy or the bundler keeps the file ' +
-        "from loading, serve the package's dist/layout-worker.js yourself and call " +
-        'setGraphWorkerUrl(url).',
-      this.#options.warn,
-    );
-    this.#announce('main');
-  }
-
-  #announce(thread: LayoutThread): void {
-    for (const resolve of this.#started.splice(0)) resolve(thread);
-  }
-
-  #receive(response: LayoutResponse): void {
-    if (response.type !== 'ready') {
-      this.#answer(response, 'worker');
-      return;
-    }
-    if (this.#state !== 'starting') return;
-    if (response.protocol !== LAYOUT_PROTOCOL) {
-      this.#failed(
-        `the file speaks protocol ${String(response.protocol)}, this package ${LAYOUT_PROTOCOL}: ` +
-          'it is from another version',
-      );
-      return;
-    }
-    if (this.#timer !== undefined) clearTimeout(this.#timer);
-    this.#timer = undefined;
-    this.#state = 'worker';
-    this.#announce('worker');
-    for (const pending of [...this.#pending.values()]) {
-      if (pending.where === 'queue') this.#send(pending);
-    }
-  }
-
-  #request(pending: Pending, graph: LayoutGraph): LayoutRequest {
-    const { run } = pending;
-    return {
-      type: 'layout',
-      id: pending.id,
-      arrangement: pending.arrangement,
-      graph,
-      options: pending.options,
-      progress: run.onProgress ? (run.progress ?? {}) : false,
-      ...(run.start ? { start: run.start } : {}),
-      ...(run.bundle ? { bundle: run.bundle } : {}),
-      ...(run.slice !== undefined ? { slice: run.slice } : {}),
-    };
-  }
-
-  #send(pending: Pending): void {
-    const worker = this.#worker;
-    if (!worker) {
-      this.#runOnMain(pending);
-      return;
-    }
-    const graph = pending.run.move ? pending.graph : copyGraph(pending.graph);
-    pending.where = 'worker';
-    try {
-      worker.postMessage(this.#request(pending, graph), graphTransferables(graph));
-    } catch (error) {
-      // Options that hold a function (or anything else that cannot be cloned) cannot be sent;
-      // nothing was transferred, so the layout can still run here.
-      warnOnce(
-        'graph:layout-worker-clone',
-        `[holochart] graph: a layout request could not be sent to the worker (${describe(error)}); ` +
-          'it runs on the main thread. Layout options must be plain data.',
-        this.#options.warn,
-      );
-      this.#runOnMain(pending);
-    }
-  }
-
-  #runOnMain(pending: Pending): void {
-    pending.where = 'main';
-    this.#fallback ??= createLayoutHandler((response) => {
-      if (response.type !== 'ready') this.#answer(response, 'main');
-    });
-    void this.#fallback.handle(this.#request(pending, pending.graph));
-  }
-
-  /** A response to a request: dropped unless the request is still wanted, from that thread. */
-  #answer(response: Exclude<LayoutResponse, { type: 'ready' }>, thread: LayoutThread): void {
-    const pending = this.#pending.get(response.id);
-    if (!pending || pending.where !== thread) return;
-    switch (response.type) {
-      case 'progress': {
-        const { x, y, z, alpha, ticks, totalTicks, settled } = response;
-        try {
-          pending.run.onProgress?.({
-            x,
-            y,
-            ...(z ? { z } : {}),
-            alpha,
-            ticks,
-            totalTicks,
-            settled,
-            thread,
-          });
-        } catch (error) {
-          this.#abort(pending, error);
-        }
-        return;
-      }
-      case 'done': {
-        this.#end(pending);
-        const result = decodeResult(response.result);
-        try {
-          pending.run.onDone?.({
-            thread,
-            ticks: response.ticks,
-            elapsed: response.elapsed,
-            total: now() - pending.started,
-            ...(response.bundle ? { bundle: response.bundle } : {}),
-          });
-        } catch (error) {
-          pending.reject(error);
-          return;
-        }
-        pending.resolve(result);
-        return;
-      }
-      case 'error': {
-        this.#end(pending);
-        const error = new Error(response.message);
-        error.name = response.name;
-        if (response.stack !== undefined) error.stack = response.stack;
-        pending.reject(error);
-        return;
-      }
-      case 'cancelled':
-        return;
-    }
-  }
-
-  /** Forget a request that has ended, one way or another. */
-  #end(pending: Pending): void {
-    this.#pending.delete(pending.id);
-    const owner = pending.run.owner;
-    if (owner !== undefined && this.#owners.get(owner) === pending) this.#owners.delete(owner);
-    pending.unlisten?.();
-  }
-
-  /** Give a request up: stop its work where it runs and reject its promise with `error`. */
-  #abort(pending: Pending, error: unknown): void {
-    if (this.#pending.get(pending.id) !== pending) return;
-    this.#end(pending);
-    const cancel: LayoutMessage = { type: 'cancel', id: pending.id };
-    if (pending.where === 'worker') this.#worker?.postMessage(cancel, []);
-    else if (pending.where === 'main') void this.#fallback?.handle(cancel);
-    pending.reject(error);
+    work.signal.throwIfAborted();
+    const result = response.result as GraphSpatialSnapshot;
+    if (
+      !(result?.points?.ids instanceof Uint32Array) ||
+      result.points.length !== Math.min(input.x.length, input.y.length) ||
+      result.points.count !== result.points.ids.length ||
+      (result.points.count > 0 && !(result.points.tree instanceof ArrayBuffer)) ||
+      typeof result.maxHalf !== 'number'
+    )
+      throw new TypeError('The graph worker returned invalid node-index data');
+    return result;
+  } finally {
+    work.end();
   }
 }
 
@@ -532,3 +344,5 @@ export function layoutInWorker<Result extends LayoutResult = LayoutResult>(
 ): Promise<Result> {
   return graphLayoutWorker().run<Result>(graph, arrangement, options, run);
 }
+
+const now = (): number => (typeof performance === 'object' ? performance.now() : Date.now());

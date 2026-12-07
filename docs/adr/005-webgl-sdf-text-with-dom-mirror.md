@@ -57,7 +57,14 @@ own.
 ### Follow-ups
 
 - **Spike C (E0.7):** done, see Evidence. It settles §16 Q4: WebGL is the text renderer.
-- Remove the `config.textRenderer` key from the schema. Nothing reads it (backlogv2 V2-B7).
+- V2-B7 removed the unused `config.textRenderer` key from the schema (2026-10-12).
+- V2-C8 (2026-10-12) removes Troika's separate glyph-generation WebGL context. A build adapter
+  retains its JavaScript SDF calculation and writes independent glyph channels to a raw byte
+  atlas; each chart renderer uploads that data texture. Text still renders in WebGL. The
+  published render package bundles the adapted lazy engine; source builds apply the same adapter.
+  Upstream marker changes fail the build. Chromium context, pixel and packed-consumer checks
+  are recorded in the [glyph audit](../perf/c8-cpu-glyphs-2026-10-12.json). CPU first-draw
+  timing and other-browser verification remain open.
 - Bundle fonts for visual tests ([ADR-018](018-visual-regression-harness.md)).
 
 ## Alternatives considered

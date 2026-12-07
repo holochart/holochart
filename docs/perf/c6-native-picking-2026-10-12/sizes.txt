@@ -1,0 +1,298 @@
+  
+  scatter3d drawing and axis clipping (lazy chunk of full)
+  Size limit: 10.25 kB
+  Size:       9.58 kB  gzipped
+  
+  registry-free core calc helpers (worker subpath)
+  Size limit: 6.6 kB
+  Size:       6.38 kB gzipped
+  
+  pipeline plans and timings (debug-only lazy chunk of full)
+  Size limit: 600 B
+  Size:       403 B gzipped
+  
+  scatter interaction worker client and fallback (lazy chunk of full)
+  Size limit: 3.2 kB
+  Size:       2.79 kB gzipped
+  
+  standalone scatter interaction calc worker
+  Size limit: 6 kB
+  Size:       5.43 kB gzipped
+  
+  script scatter interaction client and fallback (optional ESM module)
+  Size limit: 8.5 kB
+  Size:       8.12 kB gzipped
+  
+  pure cooperative spatial indexing (optional render subpath)
+  Size limit: 5.5 kB
+  Size:       5.1 kB gzipped
+  
+  pure cooperative mesh assembly (optional render subpath)
+  Size limit: 1.8 kB
+  Size:       1.67 kB gzipped
+  
+  runtime calc transport, sliced handler and private input copying (optional subpath)
+  Size limit: 4.25 kB
+  Size:       4.02 kB gzipped
+  
+  @mk7s/holochart-core
+  Size: 75.23 kB gzipped
+  
+  @mk7s/holochart-render
+  Size: 78.99 kB gzipped
+  
+  @mk7s/holochart-runtime
+  Size: 109.86 kB gzipped
+  
+  @mk7s/holochart-components
+  Size: 118.58 kB gzipped
+  
+  @mk7s/holochart-traces-basic
+  Size: 125.62 kB gzipped
+  
+  @mk7s/holochart-traces-stats
+  Size: 172.65 kB gzipped
+  
+  @mk7s/holochart-traces-sci
+  Size: 179.59 kB gzipped
+  
+  @mk7s/holochart-traces-finance
+  Size: 118 kB gzipped
+  
+  @mk7s/holochart-traces-hier
+  Size: 84.24 kB gzipped
+  
+  @mk7s/holochart-traces-3d
+  Size: 179.84 kB gzipped
+  
+  @mk7s/holochart-traces-geo
+  Size: 146.72 kB gzipped
+  
+  @mk7s/holochart-traces-graph
+  Size: 240.39 kB gzipped
+  
+  @mk7s/holochart-themes
+  Size: 11.45 kB gzipped
+  
+  @mk7s/holochart-express
+  Size: 137.89 kB gzipped
+  
+  @mk7s/holochart-locales
+  Size: 41.47 kB gzipped
+  
+  3D worker client and sliced field/mesh fallback (lazy chunk of full)
+  Size limit: 11 kB
+  Size:       10.37 kB gzipped
+  
+  shared calc host and input copier (lazy chunk used by stats and 3D)
+  Size limit: 4.25 kB
+  Size:       4.23 kB gzipped
+  
+  standalone 3D calc worker
+  Size limit: 14.75 kB
+  Size:       14.52 kB gzipped
+  
+  script 3D calc client and sliced fallback (optional ESM module)
+  Size limit: 18 kB
+  Size:       17.77 kB gzipped
+  
+  histogram/contour worker client and sliced fallback (lazy chunk of full)
+  Size limit: 15 kB
+  Size:       14.6 kB gzipped
+  
+  native histogram binning (on-demand math)
+  Size limit: 2 kB
+  Size:       1.55 kB gzipped
+  
+  contour drawing and label placement (lazy chunk of full)
+  Size limit: 5.9 kB
+  Size:       5.65 kB gzipped
+  
+  parallel coordinates/categories drawing and gestures (lazy chunks of full)
+  Size limit: 6.6 kB
+  Size:       6.36 kB gzipped
+  
+  hierarchy and Sankey drawing/gestures (lazy chunks of full)
+  Size limit: 10.2 kB
+  Size:       9.8 kB  gzipped
+  
+  indicator gauge and number layout/drawing (lazy chunk of full)
+  Size limit: 5 kB
+  Size:       4.82 kB gzipped
+  
+  standalone histogram/contour calc worker
+  Size limit: 22.5 kB
+  Size:       22.34 kB gzipped
+  
+  script stats client, private copying and sliced fallback (optional ESM module)
+  Size limit: 26.25 kB
+  Size:       26.06 kB gzipped
+  
+  partial: core + scatter
+  Size limit: 163.25 kB
+  Size:       163.02 kB gzipped
+  
+  text engine (lazy chunk of core + scatter)
+  Size limit: 49 kB
+  Size:       43.59 kB gzipped
+  
+  fill primitive (lazy chunk of core + scatter)
+  Size limit: 9.4 kB
+  Size:       8.89 kB gzipped
+  
+  animation (lazy chunk of core + scatter)
+  Size limit: 6.4 kB
+  Size:       6.31 kB gzipped
+  
+  line level of detail (lazy chunk of core + scatter)
+  Size limit: 2.3 kB
+  Size:       2.08 kB gzipped
+  
+  custom marker symbols and images (lazy chunk of core + scatter)
+  Size limit: 3.9 kB
+  Size:       3.55 kB gzipped
+  
+  pattern fills (lazy chunk of core + scatter)
+  Size limit: 2.25 kB
+  Size:       2 kB    gzipped
+  
+  style rules and functions (lazy chunk of core + scatter)
+  Size limit: 4 kB
+  Size:       3.64 kB gzipped
+  
+  chart summaries and data table (lazy chunks of core + scatter)
+  Size limit: 5.8 kB
+  Size:       5.55 kB gzipped
+  
+  default font, regular face (lazy chunk of core + scatter)
+  Size limit: 95 kB
+  Size:       85.75 kB gzipped
+  
+  default font, bold face (lazy chunk of core + scatter)
+  Size limit: 95 kB
+  Size:       86.03 kB gzipped
+  
+  default font, italic face (lazy chunk of core + scatter)
+  Size limit: 98 kB
+  Size:       88.59 kB gzipped
+  
+  default font, bold italic face (lazy chunk of core + scatter)
+  Size limit: 95 kB
+  Size:       86.23 kB gzipped
+  
+  partial: basic (runtime + components + traces-basic + themes)
+  Size limit: 257 kB
+  Size:       256.74 kB gzipped
+  
+  controls views (lazy chunks of basic)
+  Size limit: 16 kB
+  Size:       14.55 kB gzipped
+  
+  keyboard navigation and legend keys (lazy chunks of basic)
+  Size limit: 5.7 kB
+  Size:       5.59 kB gzipped
+  
+  legend scrolling (lazy chunk of basic)
+  Size limit: 1.8 kB
+  Size:       1.63 kB gzipped
+  
+  @mk7s/holochart (full, ESM)
+  Size limit: 545 kB
+  Size:       521.7 kB gzipped
+  
+  full ESM retains 3% working room (C9)
+  Size limit: 528.65 kB
+  Size:       521.7 kB  gzipped
+  
+  sankey flow particles (lazy chunk of full)
+  Size limit: 3.6 kB
+  Size:       3.24 kB gzipped
+  
+  3D mesh primitive and lighting (lazy chunk of full)
+  Size limit: 11.7 kB
+  Size:       11.25 kB gzipped
+  
+  3D lines, sprites and spheres (lazy chunk of full)
+  Size limit: 10.7 kB
+  Size:       9.8 kB  gzipped
+  
+  2.5D view and extrusion primitive (lazy chunk of full)
+  Size limit: 13.5 kB
+  Size:       12.53 kB gzipped
+  
+  2.5D view component (lazy chunk of full)
+  Size limit: 2.7 kB
+  Size:       2.42 kB gzipped
+  
+  trace keyboard stops and 3D descriptions (lazy chunks of full)
+  Size limit: 4.6 kB
+  Size:       4.19 kB gzipped
+  
+  partial: core + geo
+  Size limit: 213.75 kB
+  Size:       213.63 kB gzipped
+  
+  extra map projections (lazy chunk of core + geo)
+  Size limit: 13.3 kB
+  Size:       12.94 kB gzipped
+  
+  3D globe (lazy chunks of core + geo)
+  Size limit: 11.9 kB
+  Size:       11.59 kB gzipped
+  
+  country names (lazy chunk of core + geo)
+  Size limit: 15.8 kB
+  Size:       15.4 kB gzipped
+  
+  basemap 1:110m, countries and land (lazy chunk of core + geo)
+  Size limit: 32.1 kB
+  Size:       31.3 kB gzipped
+  
+  basemap 1:110m, lakes, rivers, subunits (lazy chunk of core + geo)
+  Size limit: 8.95 kB
+  Size:       8.68 kB gzipped
+  
+  basemap 1:50m, countries and land (lazy chunk of core + geo)
+  Size limit: 182.5 kB
+  Size:       178.28 kB gzipped
+  
+  basemap 1:50m, lakes, rivers, subunits (lazy chunk of core + geo)
+  Size limit: 107.5 kB
+  Size:       104.99 kB gzipped
+  
+  geo keyboard stops and view keys (lazy chunk of core + geo)
+  Size limit: 900 B
+  Size:       791 B gzipped
+  
+  partial: core + graph
+  Size limit: 242 kB
+  Size:       241.83 kB gzipped
+  
+  graph keyboard stops (lazy chunk of core + graph)
+  Size limit: 3.8 kB
+  Size:       3.6 kB gzipped
+  
+  graph layout worker client and link bundling (lazy chunk of core + graph)
+  Size limit: 9 kB
+  Size:       7.78 kB gzipped
+  
+  graph shared spatial/calc helpers (lazy chunk of core + graph)
+  Size limit: 6 kB
+  Size:       5.85 kB gzipped
+  
+  partial: core + graph3d
+  Size limit: 230.75 kB
+  Size:       230.52 kB gzipped
+  
+  graph layout worker (dist/layout-worker.js)
+  Size limit: 35 kB
+  Size:       34.73 kB gzipped
+  
+  @mk7s/holochart IIFE, 2D (includes three)
+  Size limit: 700 kB
+  Size:       699.89 kB gzipped
+  
+  @mk7s/holochart 3D add-on IIFE (after the IIFE)
+  Size limit: 116 kB
+  Size:       115.53 kB gzipped
+  

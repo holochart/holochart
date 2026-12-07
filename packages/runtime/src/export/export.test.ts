@@ -127,7 +127,10 @@ describe('chart.toImage', () => {
     await c.ready;
     await expect(c.toImage({ width: 0 })).rejects.toThrow(RangeError);
     await expect(c.toImage({ scale: -1 })).rejects.toThrow(RangeError);
-    await expect(c.toImage({ format: 'svg' as never })).rejects.toThrow(/unsupported format/);
+    await expect(c.toImage({ format: 'tiff' as never })).rejects.toThrow(/unsupported format/);
+    await expect(c.toImage({ format: 'constructor' as never })).rejects.toThrow(
+      /unsupported format/,
+    );
     c.destroy();
     await expect(c.toImage()).rejects.toThrow(/destroyed/);
   });

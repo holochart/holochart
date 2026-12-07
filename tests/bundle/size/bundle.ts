@@ -69,17 +69,35 @@ async function loadRolldown(): Promise<Rolldown> {
   return (await import(pathToFileURL(rolldownPath).href)) as Rolldown;
 }
 
-/** Render's shared chunk of primitive helpers (`dist/common-*.js`: precision, materials, uniforms). */
+/** Shared calc transport is charged to the lazy algorithm chunk that imports it. */
+const RUNTIME_WORKER_SHARED_MODULE =
+  /[\\/]runtime[\\/](?:dist[\\/](?:worker|array-pool|native-pool)(?:-[\w-]+)?\.js|src[\\/]worker[\\/][\w-]+\.ts)$/;
+
+/** Optional geometry helpers are charged to the lazy algorithm consuming them. */
+const RENDER_GEOMETRY_SHARED_MODULE =
+  /[\\/]render[\\/](?:dist[\\/]geometry(?:-[\w-]+)?\.js|src[\\/]geometry(?:[\\/][\w-]+)?\.ts)$/;
+
+/** Registry-free core scale reconstruction shared by calc clients. */
+const CORE_WORKER_SHARED_MODULE = /[\\/]core[\\/](?:dist[\\/]worker\.js|src[\\/]worker\.ts)$/;
+
+/** Render's shared chunk of precision, material and uniform helpers. */
 const RENDER_SHARED_MODULE = /[\\/]render[\\/]dist[\\/]common-[\w-]+\.js$/;
 
 const VIRTUAL = '\0size-entry';
 const THREE = /^three($|\/)/;
 
-async function bundle(rd: Rolldown, code: string, minify: boolean): Promise<Split> {
+async function bundle(
+  rd: Rolldown,
+  code: string,
+  minify: boolean,
+  nodeOnly = false,
+): Promise<Split> {
   const build = await rd.rolldown({
     input: VIRTUAL,
-    platform: 'browser',
-    external: THREE,
+    platform: nodeOnly ? 'node' : 'browser',
+    external: nodeOnly
+      ? (id: string) => !id.startsWith('.') && !id.startsWith('\0') && !path.isAbsolute(id)
+      : THREE,
     logLevel: 'warn',
     plugins: [
       {
@@ -150,7 +168,24 @@ function splitLazy(lazy: readonly Chunk[]): { rest: Chunk[]; parts: Map<string, 
     // Render's shared primitive helpers are no part's own. In an app that draws nothing up front
     // (the runtime alone) the fill chunk is their only user, and a bundler puts them in its chunk:
     // they are then counted with it, which is where that app pays for them.
-    const ids = (chunk.moduleIds ?? []).filter((id) => !RENDER_SHARED_MODULE.test(id));
+    const ids = (chunk.moduleIds ?? []).filter(
+      (id) =>
+        !RENDER_SHARED_MODULE.test(id) &&
+        !RUNTIME_WORKER_SHARED_MODULE.test(id) &&
+        !CORE_WORKER_SHARED_MODULE.test(id) &&
+        !RENDER_GEOMETRY_SHARED_MODULE.test(id),
+    );
+    // A host shared by several lazy algorithms can be emitted as its own chunk. Keep that
+    // cost gated; when bundled into a single algorithm it remains charged to that algorithm.
+    if (
+      ids.length === 0 &&
+      chunk.moduleIds?.some(
+        (id) => RUNTIME_WORKER_SHARED_MODULE.test(id) || CORE_WORKER_SHARED_MODULE.test(id),
+      )
+    ) {
+      parts.set('calc-host', [...(parts.get('calc-host') ?? []), chunk]);
+      continue;
+    }
     const owners = new Set(ids.map((id) => lazyPartOf(id)));
     const [only] = owners;
     if (owners.size === 1 && only !== undefined) {
@@ -192,7 +227,7 @@ async function exportsOf(rd: Rolldown, file: string): Promise<Set<string>> {
  * (e.g. `scatter` before the scatter trace lands) the whole package stands in, and a note says so.
  */
 async function entryCode(rd: Rolldown, imp: EntryImport): Promise<{ code: string; note?: string }> {
-  const file = packageDist(imp.pkg);
+  const file = packageDist(imp.pkg, imp.entry);
   if (!existsSync(file)) {
     throw new Error(`${path.relative(ROOT, file)} not found; build the packages first (pnpm size)`);
   }
@@ -225,7 +260,7 @@ async function main(): Promise<void> {
     const parts = await Promise.all(entry.imports.map((imp) => entryCode(rd, imp)));
     const source = parts.map((p) => p.code).join('\n');
     const notes = parts.flatMap((p) => (p.note ? [p.note] : []));
-    const { initial, lazy } = await bundle(rd, source, true);
+    const { initial, lazy } = await bundle(rd, source, true, entry.nodeOnly);
     writeFileSync(path.join(OUT_DIR, `${entry.id}.js`), code(initial));
     const item: ManifestEntry = { id: entry.id };
     if (notes.length) item.note = notes.join('; ');

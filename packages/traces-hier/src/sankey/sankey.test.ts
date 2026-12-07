@@ -15,7 +15,9 @@ import {
   type TracePlotContext,
 } from '@mk7s/holochart-runtime';
 import { Mesh } from 'three';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { sankeyRenderer } from './renderer.ts';
+beforeAll(() => sankeyRenderer.preload());
 import { hasCycle, type SankeyCalc } from './calc.ts';
 import { defaultHoverColor, darkBackground } from './defaults.ts';
 import { dragPositions, restylePayload, SankeyDrag, type SankeyDragHost } from './drag.ts';

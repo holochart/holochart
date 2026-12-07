@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import '../gallery.css';
+import '../gallery-directory.css';
 import { withBase } from 'vitepress';
 import { onMounted, ref } from 'vue';
 import { chartFamilies } from '../../../../../examples/_lib/families.ts';
@@ -65,6 +66,7 @@ const noScriptHelp =
       </p>
       <p class="hc-directory-actions">
         <a :href="withBase('/gallery/all/')">Search all {{ data.examples.length }} examples →</a
+        ><a :href="withBase('/gallery/beyond-plotly/')">Beyond Plotly →</a
         ><a :href="withBase('/python/')">Python & Jupyter starts →</a>
       </p>
     </header>
@@ -150,126 +152,3 @@ const noScriptHelp =
     </section>
   </main>
 </template>
-
-<style>
-.hc-directory-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 24px;
-  margin-top: 14px;
-  font-size: 14px;
-  color: var(--vp-c-brand-1);
-}
-.hc-family-jump {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 10px;
-  margin: 12px 0;
-  font-size: 12px;
-  line-height: 18px;
-}
-.hc-family-jump a {
-  padding: 4px 8px;
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 5px;
-  color: var(--vp-c-text-2);
-}
-.hc-family-preview {
-  margin: 12px 0 28px;
-  scroll-margin-top: 90px;
-}
-.hc-section-heading {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-.hc-section-heading h2 {
-  margin: 0;
-  border: 0;
-  font-size: 21px;
-  color: var(--vp-c-text-1);
-}
-.hc-section-heading p {
-  margin: 5px 0 0;
-  font-size: 13px;
-  line-height: 20px;
-  color: var(--vp-c-text-2);
-}
-.hc-section-heading > a {
-  flex-shrink: 0;
-  color: var(--vp-c-brand-1);
-  font-size: 13px;
-}
-.hc-family-preview-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-}
-.hc-demo-preview-grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-.hc-family-subtypes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  margin-top: 12px;
-  font-size: 12px;
-  color: var(--vp-c-brand-1);
-}
-.hc-gallery-directory .hc-gallery-card-body {
-  padding: 8px 10px;
-}
-.hc-gallery-directory .hc-gallery-card-badges {
-  line-height: 16px;
-}
-@media (pointer: coarse), (max-width: 640px) {
-  .hc-family-jump a {
-    min-height: 44px;
-    display: flex;
-    align-items: center;
-  }
-}
-@media (min-width: 1280px) {
-  .hc-family-directory-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 28px;
-  }
-  .hc-family-directory-grid .hc-family-preview-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (min-width: 1100px) {
-  .hc-gallery-directory .hc-family-preview-grid .hc-gallery-thumb {
-    height: 124px;
-    aspect-ratio: auto;
-  }
-}
-@media (max-width: 1099px) {
-  .hc-family-preview-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-@media (max-width: 860px) {
-  .hc-family-preview-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .hc-demo-preview-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (max-width: 640px) {
-  .hc-family-preview-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-}
-@media (max-width: 420px) {
-  .hc-family-preview-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-</style>

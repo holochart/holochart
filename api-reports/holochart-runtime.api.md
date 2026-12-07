@@ -27,6 +27,7 @@ import { FullConfig } from '@mk7s/holochart-core';
 import { FullLayout } from '@mk7s/holochart-core';
 import { FullTrace } from '@mk7s/holochart-core';
 import { HolochartError } from '@mk7s/holochart-core';
+import { Intersection } from 'three';
 import { LayoutInput } from '@mk7s/holochart-core';
 import { Locale } from '@mk7s/holochart-core';
 import { LocaleModule } from '@mk7s/holochart-core';
@@ -35,6 +36,7 @@ import { ObjectNode } from '@mk7s/holochart-core';
 import { Primitive } from '@mk7s/holochart-render';
 import { PrimitiveContext } from '@mk7s/holochart-render';
 import { Registry } from '@mk7s/holochart-core';
+import { RendererHandle } from '@mk7s/holochart-render';
 import { RenderRoot } from '@mk7s/holochart-render';
 import { RenderRootOptions } from '@mk7s/holochart-render';
 import { RGBA } from '@mk7s/holochart-render';
@@ -42,16 +44,22 @@ import { Scale } from '@mk7s/holochart-core';
 import { Scene } from 'three';
 import { Stage } from '@mk7s/holochart-core';
 import { Template } from '@mk7s/holochart-core';
+import { ThreeWebGLBackend } from '@mk7s/holochart-render';
 import { TraceInput } from '@mk7s/holochart-core';
 import { Viewport } from '@mk7s/holochart-render';
 import { ViewportRect } from '@mk7s/holochart-render';
-import { WebGLRenderer } from 'three';
 
 // @experimental
 export function accessibleText(value: unknown): string;
 
 // @public
 export function addFrames(el: HTMLElement, frames: null | readonly FrameInput[] | undefined, indices?: number | readonly (null | number | undefined)[]): Promise<Chart>;
+
+// @public
+export interface AddObjectOptions {
+    scale?: 'data' | 'pixels';
+    subplot?: string;
+}
 
 // @public
 export function addTraces(el: HTMLElement, traces: TraceInput | readonly TraceInput[], newIndices?: TraceIndices): Promise<Chart>;
@@ -94,6 +102,9 @@ export interface AnnotationEventData {
     readonly fullAnnotation: object;
     readonly index: number;
 }
+
+// @experimental
+export function appendRichText(parent: HTMLElement, text: string): void;
 
 // @public
 export type AttributeUpdate = Readonly<Record<string, unknown>>;
@@ -158,14 +169,32 @@ export interface BoxesInsight {
 }
 
 // @experimental
+export type CalcArray = Float32Array | Float64Array | Int32Array | Uint32Array | Uint8Array;
+
+// @experimental
+export interface CalcArrayConstructor<T extends CalcArray> {
+    // (undocumented)
+    new (length: number): T;
+}
+
+// @experimental
 export interface CalcContext {
     readonly axes?: ReadonlyMap<string, AxisInfo>;
     // (undocumented)
     readonly fullLayout: FullLayout;
     readonly index: number;
+    readonly scratch?: CalcScratch;
+    readonly signal?: AbortSignal;
+    readonly withScratch?: <T>(calc: (scratch: CalcScratch) => T) => Promise<Awaited<T>>;
+    readonly worker?: 'auto' | boolean;
     readonly xaxis: AxisInfo | undefined;
     // (undocumented)
     readonly yaxis: AxisInfo | undefined;
+}
+
+// @experimental
+export interface CalcScratch {
+    array<T extends CalcArray>(type: CalcArrayConstructor<T>, length: number, zero?: boolean): T;
 }
 
 // @public
@@ -209,6 +238,7 @@ export type CanonicalEvent<K extends ChartEventKey> = K extends `plotly_${infer 
 // @public
 export class Chart {
     addFrames(frames: null | readonly FrameInput[] | undefined, indices?: number | readonly (null | number | undefined)[]): Promise<Chart>;
+    addObject(object: Object3D, options?: AddObjectOptions): ChartObject;
     addTraces(traces: TraceInput | readonly TraceInput[], newIndices?: TraceIndices): Promise<Chart>;
     animate(target?: AnimateTarget, options?: AnimationOptions): Promise<Chart>;
     animateCamera(camera: CameraTarget, options?: CameraAnimationOptions): Promise<Chart>;
@@ -255,6 +285,7 @@ export class Chart {
     // (undocumented)
     get layout(): Readonly<Record<string, unknown>>;
     moveTraces(current: TraceIndices, newIndices?: TraceIndices): Promise<Chart>;
+    objectsAt(x: number, y: number): ObjectHit[];
     off<K extends ChartEventKey>(type: K, listener?: ChartListener<K>): void;
     on<K extends ChartEventKey>(type: K, listener: ChartListener<K>): () => void;
     // (undocumented)
@@ -271,6 +302,8 @@ export class Chart {
     relayout(update: LayoutUpdate, options?: {
         gui?: boolean;
     }): Promise<Chart>;
+    // @experimental
+    get renderer(): RendererHandle;
     resetAxes(): Promise<Chart>;
     resize(): Promise<Chart>;
     restyle(update: AttributeUpdate, traces?: TraceIndices, options?: {
@@ -383,6 +416,17 @@ export interface ChartFigureSource {
 export type ChartListener<K extends ChartEventKey> = (payload: ChartEvents[CanonicalEvent<K> & ChartEventName]) => unknown;
 
 // @public
+export interface ChartObject {
+    invalidate(): void;
+    readonly object: Object3D;
+    remove(): void;
+    // (undocumented)
+    readonly scale: 'data' | 'pixels';
+    // (undocumented)
+    readonly subplot: string;
+}
+
+// @public
 export interface ChartOptions {
     registry?: ChartRegistry;
     renderRoot?: Pick<RenderRootOptions, 'createRenderer' | 'pixelRatio' | 'preserveDrawingBuffer' | 'scheduler'>;
@@ -439,10 +483,12 @@ export interface ChartRegistryOptions {
 }
 
 // @public
-export interface ChartThree {
+export interface ChartThree extends ThreeWebGLBackend {
+    readonly backend: 'three-webgl';
     // @experimental
     readonly overlay: Viewport;
-    readonly renderer: WebGLRenderer;
+    // (undocumented)
+    readonly renderer: ThreeWebGLBackend['renderer'];
     // @experimental
     readonly root: RenderRoot;
     readonly scene: Scene;
@@ -582,7 +628,7 @@ export interface ComponentView {
     dispose?(): void;
     drawShape?(gesture: DrawGesture): boolean | void;
     handlePointer?(event: ComponentPointerEvent): boolean | void;
-    layoutTweens?(from: FullLayout, to: FullLayout): readonly LayoutTween[];
+    layoutTweens?(from: FullLayout, to: FullLayout, context?: LayoutTweenContext): readonly LayoutTween[];
     selectArea?(x: number, y: number): SelectArea | undefined;
     // (undocumented)
     update(ctx: ComponentDrawContext, plan: ComponentUpdatePlan): void;
@@ -599,6 +645,21 @@ export interface ComputedFrame {
 }
 
 export { Config }
+
+// @experimental
+export interface CoordinateFrame {
+    // (undocumented)
+    readonly dimensions: readonly string[];
+    // (undocumented)
+    readonly id: string;
+    // (undocumented)
+    readonly kind: string;
+    toContainer(coordinates: FrameCoordinates, output: [number, number]): boolean;
+    toCoordinates(x: number, y: number, output: Record<string, number>): boolean;
+}
+
+// @experimental
+export function coordinateSelectionContains(query: SelectionQuery, coordinates: FrameCoordinates, output?: [number, number]): boolean;
 
 // @experimental
 export function countText(n: number, noun: string, plural?: string): string;
@@ -753,6 +814,18 @@ export interface FigurePatch {
 export function fitAspect(rect: Readonly<ViewportRect>, aspect?: number): ViewportRect;
 
 // @experimental
+export interface FlatMorph {
+    // (undocumented)
+    readonly direction: 'in' | 'out';
+    readonly rect?: Readonly<ViewportRect> | undefined;
+    readonly subplot: string;
+    readonly x?: readonly [number, number] | undefined;
+    // (undocumented)
+    readonly y?: readonly [number, number] | undefined;
+    readonly z: number;
+}
+
+// @experimental
 export function formatAxisValue(axis: AxisInfo | undefined, l: number): string;
 
 // @experimental
@@ -760,6 +833,9 @@ export function formatPlainNumber(v: number): string;
 
 // @experimental
 export function formatTemplate(template: string, ctx: TemplateContext, options?: TemplateOptions): string;
+
+// @experimental
+export type FrameCoordinates = Readonly<Record<string, number>>;
 
 export { FrameInput }
 
@@ -865,6 +941,11 @@ export interface GridInsight {
     readonly nx: number;
     // (undocumented)
     readonly ny: number;
+    readonly statistics?: {
+        readonly finite: number;
+        readonly minAt: number;
+        readonly maxAt: number;
+    };
     xText(i: number): string;
     // (undocumented)
     yText(j: number): string;
@@ -883,6 +964,7 @@ export function hover(el: HTMLElement, target: Parameters<Chart['hover']>[0]): v
 
 // @experimental
 export interface HoverContext {
+    readonly coordinateFrame?: CoordinateFrame;
     readonly domain?: DomainInfo;
     // (undocumented)
     readonly fullLayout: FullLayout;
@@ -926,10 +1008,13 @@ export interface HoverPoint {
 
 // @experimental
 export interface HoverQuery {
+    readonly coordinates?: FrameCoordinates;
     readonly cx?: number;
     // (undocumented)
     readonly cy?: number;
     readonly distance: number;
+    // (undocumented)
+    readonly frame?: CoordinateFrame;
     // (undocumented)
     readonly mode: 'closest' | 'x' | 'y';
     readonly px: number;
@@ -941,7 +1026,7 @@ export interface HoverQuery {
 }
 
 // @public
-export type ImageFormat = 'jpeg' | 'png' | 'webp';
+export type ImageFormat = 'jpeg' | 'pdf' | 'png' | 'svg' | 'webp';
 
 // @experimental
 export function inscribedCircle(rect: Readonly<ViewportRect>): {
@@ -984,6 +1069,12 @@ export { LayoutInput }
 export interface LayoutTween {
     readonly path: string;
     tween(e: number): unknown;
+}
+
+// @experimental
+export interface LayoutTweenContext {
+    readonly flat: readonly FlatMorph[];
+    readonly fullData: readonly FullTrace[];
 }
 
 // @public
@@ -1094,6 +1185,16 @@ export type MaxPoints = Readonly<Record<string, readonly number[]>> | number | {
     readonly maxPoints: number;
 };
 
+// @public
+export interface MessageSource {
+    addEventListener(type: 'message', listener: (event: {
+        data: unknown;
+    }) => void): void;
+    removeEventListener(type: 'message', listener: (event: {
+        data: unknown;
+    }) => void): void;
+}
+
 // @experimental
 export const MIN_PLOT_SIZE = 64;
 
@@ -1103,8 +1204,32 @@ export function moveTraces(el: HTMLElement, current: TraceIndices, newIndices?: 
 // @public
 export function newPlot(el: HTMLElement, dataOrFigure?: FigureInput | readonly TraceInput[], layout?: LayoutInput, config?: Config, options?: ChartOptions): Promise<Chart>;
 
+// @public
+export interface ObjectHit {
+    readonly data: number[];
+    readonly hit: Intersection;
+    readonly object: Object3D;
+}
+
 // @experimental
 export function parseSelectionPath(path: string, xaxis: Axis, yaxis: Axis): [number, number][] | undefined;
+
+// @public
+export interface PipeOptions {
+    parse?: (data: unknown) => StreamMessage | undefined;
+}
+
+// @experimental
+export interface PixelSelectionRegion {
+    // (undocumented)
+    readonly kind: 'lasso' | 'rect';
+    // (undocumented)
+    readonly polygon?: readonly (readonly [number, number])[];
+    // (undocumented)
+    readonly x: readonly [number, number];
+    // (undocumented)
+    readonly y: readonly [number, number];
+}
 
 // @public
 export interface PointerEventData {
@@ -1184,11 +1309,15 @@ export interface RegistryListing {
 // @public
 export function relayout(el: HTMLElement, update: LayoutUpdate): Promise<Chart>;
 
+export { RendererHandle }
+
 // @public
 export function restyle(el: HTMLElement, update: AttributeUpdate, traces?: TraceIndices): Promise<Chart>;
 
 // @experimental
 export interface SelectArea {
+    // (undocumented)
+    readonly coordinateFrame?: CoordinateFrame;
     readonly id: string;
     readonly rect: Readonly<ViewportRect>;
 }
@@ -1213,7 +1342,10 @@ export function selectionFromQuery(query: SelectionQuery, xaxis: Pick<AxisInfo, 
 // @experimental
 export interface SelectionQuery {
     // (undocumented)
+    readonly frame?: CoordinateFrame;
+    // (undocumented)
     readonly kind: 'lasso' | 'rect';
+    readonly pixels?: PixelSelectionRegion;
     readonly polygon?: readonly (readonly [number, number])[];
     readonly x: readonly [number, number];
     // (undocumented)
@@ -1279,10 +1411,30 @@ export function splitExtra(text: string): {
 export const STACK_GROUPS: ReadonlySet<string>;
 
 // @public
+export type StreamColumns = Readonly<Record<string, ArrayLike<unknown>>>;
+
+// @public
+export type StreamMessage = StreamColumns | StreamPoint | readonly StreamPoint[];
+
+// @public
+export type StreamPoint = Readonly<Record<string, unknown>>;
+
+// @public
+export interface StreamSubscription {
+    readonly done: Promise<void>;
+    stop(): void;
+}
+
+// @public
+export function streamTrace(chart: Chart, index: number, options?: TraceStreamOptions): TraceStream;
+
+// @public
 export type StreamUpdate = Readonly<Record<string, readonly ArrayLike<unknown>[]>>;
 
 // @experimental
 export interface SubplotInfo {
+    // (undocumented)
+    readonly coordinateFrame?: CoordinateFrame;
     // (undocumented)
     readonly id: string;
     readonly rect: Readonly<ViewportRect>;
@@ -1327,6 +1479,14 @@ export interface SubplotViewportOptions {
 }
 
 // @experimental
+export interface SyncTraceModule<Calc = unknown, C extends Children = Children> extends TraceModule<Calc, C> {
+    // (undocumented)
+    calc?(trace: FullTrace, ctx: CalcContext): Calc;
+    // (undocumented)
+    calcAppend?(previous: Calc, trace: FullTrace, ctx: CalcContext, append: TraceAppend): Calc | undefined;
+}
+
+// @experimental
 export interface TemplateContext {
     readonly data?: unknown;
     readonly fullData?: unknown;
@@ -1352,6 +1512,8 @@ export interface TemplateOptions {
     readonly fallback?: string;
     readonly locale?: Locale;
 }
+
+export { ThreeWebGLBackend }
 
 // @public
 export function toImage(target: FigureInput | HTMLElement, options?: ToImageOptions, chartOptions?: ChartOptions): Promise<string>;
@@ -1433,11 +1595,12 @@ export type TraceInsight = BinsInsight | BoxesInsight | GridInsight | PricesInsi
 export interface TraceModule<Calc = unknown, C extends Children = Children> extends CoreTraceModule<C> {
     readonly a11y?: () => Promise<TraceA11yParts>;
     axisData?(trace: FullTrace, axisId: string): unknown;
-    calc?(trace: FullTrace, ctx: CalcContext): Calc;
-    calcAppend?(previous: Calc, trace: FullTrace, ctx: CalcContext, append: TraceAppend): Calc | undefined;
+    calc?(trace: FullTrace, ctx: CalcContext): Calc | PromiseLike<Calc>;
+    calcAppend?(previous: Calc, trace: FullTrace, ctx: CalcContext, append: TraceAppend): Calc | PromiseLike<Calc | undefined> | undefined;
     categoryValues?(calc: Calc, trace: FullTrace, axis: 'x' | 'y', ctx: CalcContext): CategorySamples | undefined;
     cells?(trace: FullTrace): readonly TraceCellRef[];
     colorbar?(trace: FullTrace, ctx: LegendIconContext): ColorbarSpec | null;
+    coordinateFrame?(calc: Calc, trace: FullTrace, ctx: HoverContext): CoordinateFrame | undefined;
     crossTraceCalc?(entries: readonly CrossTraceEntry<Calc>[], ctx: CrossTraceContext): Iterable<number> | void;
     crossTraceLayout?(entries: readonly DomainTraceEntry<Calc>[], ctx: DomainLayoutContext): void;
     describe?(ctx: DescribeContext<Calc>): TraceDescription | undefined;
@@ -1450,6 +1613,8 @@ export interface TraceModule<Calc = unknown, C extends Children = Children> exte
     legendItems?(calc: Calc, trace: FullTrace, ctx: LegendIconContext): readonly LegendItem[] | undefined;
     // (undocumented)
     readonly plot?: TraceRenderer<Calc>;
+    prepareInteraction?(calc: Calc, trace: FullTrace, ctx: CalcContext, plan: TraceUpdatePlan): PromiseLike<void> | void;
+    readonly prepareInteractionStage?: 'calc' | 'layout';
     selectPoints?(calc: Calc, trace: FullTrace, query: SelectionQuery, ctx: HoverContext): number[];
     subplotDomain?(trace: FullTrace, fullLayout: FullLayout): undefined | {
         readonly x: readonly [number, number];
@@ -1468,6 +1633,8 @@ export interface TracePlotContext<Calc = unknown> {
     readonly calc: Calc;
     readonly cells?: readonly SubplotInfo[];
     readonly domain?: DomainInfo;
+    // @experimental
+    domLayer?(): HTMLElement;
     // (undocumented)
     readonly fullLayout: FullLayout;
     readonly index: number;
@@ -1493,6 +1660,30 @@ export interface TraceRenderer<Calc = unknown> {
     create(ctx: TracePlotContext<Calc>): TraceView<Calc>;
 }
 
+// @public
+export interface TraceStream {
+    close(): Promise<Chart>;
+    readonly closed: boolean;
+    flush(): Promise<Chart>;
+    readonly pending: number;
+    pipe(source: AsyncIterable<unknown> | MessageSource, options?: PipeOptions): StreamSubscription;
+    push(point: StreamPoint): void;
+    readonly trace: number;
+    write(points: StreamColumns | readonly StreamPoint[]): void;
+    readonly written: number;
+}
+
+// @public
+export interface TraceStreamOptions {
+    announce?: boolean | {
+        interval?: number;
+        format?: (point: StreamPoint) => string;
+    };
+    maxPoints?: number;
+    schedule?: (flush: () => void) => void;
+    window?: number;
+}
+
 // @experimental
 export interface TraceUpdatePlan {
     readonly append?: TraceAppend;
@@ -1507,6 +1698,8 @@ export interface TraceUpdatePlan {
 export interface TraceView<Calc = unknown> {
     dispose?(): void;
     handlePointer?(event: ComponentPointerEvent): boolean | void;
+    // @experimental
+    paintExport?(g: CanvasRenderingContext2D, rect: Readonly<ViewportRect>): Promise<void> | void;
     update(ctx: TracePlotContext<Calc>, plan: TraceUpdatePlan): void;
 }
 

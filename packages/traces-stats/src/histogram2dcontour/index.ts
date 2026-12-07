@@ -7,7 +7,7 @@
  */
 import { coloraxisLayoutSchema } from '@mk7s/holochart-traces-basic';
 import type { TraceModule } from '@mk7s/holochart-runtime';
-import { createContourRenderer } from '../contour/plot.ts';
+import { createContourRenderer } from '../contour/renderer.ts';
 import { contourColorbar, contourLegendIcon } from '../contour/style.ts';
 import { describeHistogram2d } from '../histogram2d/describe.ts';
 import { gridA11y } from '../a11y-loader.ts';
@@ -16,7 +16,7 @@ import { supplyHistogram2dLayoutDefaults } from '../histogram2d/index.ts';
 import { cellTexts } from '../histogram2d/text.ts';
 import { histogram2dcontourAttributes } from './attributes.ts';
 import {
-  calcHistogram2dContour,
+  calcHistogram2dContourMaybeAsync,
   histogram2dContourExtremes,
   type Histogram2dContourCalc,
 } from './calc.ts';
@@ -38,7 +38,7 @@ export const histogram2dcontour: TraceModule<
   },
   supplyDefaults: supplyHistogram2dContourDefaults,
   supplyLayoutDefaults: supplyHistogram2dLayoutDefaults,
-  calc: calcHistogram2dContour,
+  calc: calcHistogram2dContourMaybeAsync,
   extremes: histogram2dContourExtremes,
   // Cell labels skip the padding bins (Plotly).
   plot: createContourRenderer<Histogram2dContourCalc>({

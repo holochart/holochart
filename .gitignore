@@ -54,3 +54,12 @@ apps/docs/public/gallery/artifacts/
 
 # Local production rollback archive
 apps/docs/.vitepress/rollback/
+
+# V2-C1 comparison outputs and CI's temporary baseline checkout
+performance-results/
+performance-base/
+.bench-base/
+
+# V3-W1 comparison benchmark: pinned plotly.js and d3 builds (tools/bench/src/compare/libraries.ts)
+tools/bench/.vendor/
+examples/.scaffold-*/

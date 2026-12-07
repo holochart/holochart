@@ -9,6 +9,7 @@
 import * as core from '@mk7s/holochart-core';
 import type { MeshModule } from '@mk7s/holochart-render';
 import * as runtime from '@mk7s/holochart-runtime';
+import * as runtimeView from '@mk7s/holochart-runtime/view';
 import * as traces3d from '@mk7s/holochart-traces-3d';
 import * as tracesBasic from '@mk7s/holochart-traces-basic';
 import * as components from '@mk7s/holochart-components';
@@ -26,7 +27,13 @@ describe('script-tag build split', () => {
     // The 3D add-on reads these packages' exports from `window.Holochart`, which is the 2D bundle
     // plus `addon-shared.ts` (`iife.ts`): a name of theirs on the global must be their value, and
     // the two lists must not overlap (an `export *` of both would drop a name they both have).
-    const shared: Record<string, Namespace> = { core, runtime, tracesBasic, components };
+    const shared: Record<string, Namespace> = {
+      core,
+      runtime,
+      runtimeView,
+      tracesBasic,
+      components,
+    };
     const global: Namespace = { ...bundle2d, ...addonShared };
     const problems: string[] = [];
     for (const [pkg, ns] of Object.entries(shared)) {

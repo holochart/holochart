@@ -1,22 +1,134 @@
 ---
 title: Adding your own three.js objects
-description: Add custom three.js objects to a chart, positioned in data, paper, or world coordinates.
-status: stub
+description: Put your own three.js meshes, lines and groups in a chart's data space, where they follow zoom, pan and the 3D camera, are picked with objectsAt and appear in image exports.
+status: complete
 milestone: M7
 ---
 
 # Adding your own three.js objects
 
-This page will explain how to combine a chart with your own three.js content.
+A Holochart chart is a three.js scene. `chart.addObject` puts your own `Object3D` (a mesh, a
+group, a line, a model loaded with `GLTFLoader`) in the chart's **data space**. The chart keeps it
+lined up with the axes:
 
-Planned topics:
+- it follows zoom, pan, relayout and resizes;
+- in a 3D scene, it follows the aspect ratio and turns with the camera;
+- it is drawn in `toImage` and `downloadImage`, in every format.
 
-- `chart.addObject(object3D, { subplot, coords, followZoom })`
-- Converting between data and world coordinates with `chart.dataToWorld` and `worldToData`
-- Accessing `chart.three.scene`, `chart.three.renderer`, and a trace's objects with
-  `chart.getTraceObjects`
-- Render hooks: `beforerender` and `afterrender`
-- Making custom objects hoverable
-- Using the same `three` instance as Holochart (why `three` is a peer dependency)
+```ts
+import { createChart } from 'holochart';
+import { CircleGeometry, Mesh, MeshBasicMaterial } from 'three';
+
+const chart = createChart(el, { data, layout });
+
+const dot = new Mesh(new CircleGeometry(8), new MeshBasicMaterial({ color: 'tomato' }));
+dot.position.set(3, 42, 0); // x = 3, y = 42 on the 'xy' subplot
+const handle = chart.addObject(dot, { scale: 'pixels' }); // 8 px across at any zoom
+
+dot.material.color.set('gold');
+handle.invalidate(); // draw a frame after changing the object
+handle.remove(); // take it out; it is not disposed
+```
+
+## Where an object lives
+
+| `subplot`                    | The object's coordinates                                               |
+| ---------------------------- | ---------------------------------------------------------------------- |
+| `'xy'` (default), `'x2y'`, … | Data coordinates of a cartesian subplot: x, y, and z towards you.      |
+| `'scene'`, `'scene2'`, …     | Data coordinates of a 3D scene: x, y, z, with z up.                    |
+| `'paper'`                    | CSS px of the whole chart, from its bottom-left corner. Nothing moves. |
+
+Positions use each axis' linear value:
+
+- numbers on linear axes;
+- ms since the epoch on date axes (`Date.UTC(2025, 0, 1)`);
+- the index on category axes;
+- `log10` of the value on log axes.
+
+## How an object scales
+
+`scale` decides what an object's own units are:
+
+- `'data'` (default): data units on every axis. The object stretches with zoom, like a trace.
+  Use it for things that are data: a terrain, a region, a fitted surface.
+- `'pixels'`: only its `position` is in data. Its size stays in CSS px in 2D, or in scene units in
+  3D. Use it for glyphs, labels and models that should keep their shape.
+
+A 3D scene's box is 1 unit across for each unit of its aspect ratio. A model 0.1 units tall is
+about a tenth of the box's height, whatever the axes' ranges.
+
+## Picking
+
+`chart.objectsAt(x, y)` lists the added objects under a point, nearest first. The point is in the
+chart element's CSS px, from its top-left corner. Each hit carries:
+
+- the added `object` (the mesh hit may be one of its children);
+- three.js' `Intersection`;
+- the hit point in data coordinates, as `data`.
+
+The code that places and picks objects is a small chunk that loads with the first `addObject`.
+Until it has loaded (usually before the next frame), nothing is drawn and `objectsAt` returns
+an empty list. Image export waits for it.
+
+```ts
+el.addEventListener('pointermove', (event) => {
+  const box = el.getBoundingClientRect();
+  const [hit] = chart.objectsAt(event.clientX - box.left, event.clientY - box.top);
+  if (hit) console.log('over', hit.object.name, 'at', hit.data);
+});
+```
+
+## Examples
+
+### A custom glyph
+
+Stars at the monthly highs of a series, 18 px across at any zoom. Hover one to pick it.
+
+<Example id="three-objects/custom-glyph" />
+
+### An annotation model
+
+A pin made of three.js primitives, anchored at a cluster of a `scatter3d`. It is sized in scene
+units, so it keeps its shape although the axes' ranges differ by a factor of 10,000.
+
+<Example id="three-objects/annotation-model" />
+
+### A terrain under a `scatter3d`
+
+A height field built in data units (km and m) under a scatter of weather stations.
+
+<Example id="three-objects/terrain" />
+
+## Ownership
+
+The objects stay yours:
+
+- `remove()` takes an object out without disposing it.
+- Destroying the chart or re-creating its renderer doesn't dispose it either.
+- Dispose of geometries and materials yourself when you are done with them.
+
+Image export draws clones of the objects. Clones share geometries and materials, so exporting
+costs no extra GPU memory.
+
+## Limits
+
+- Polar, ternary, geo and map subplots aren't supported yet. Their projections are not a scale
+  plus an offset per axis. An object on one of them, or on a subplot the chart doesn't have, is
+  not drawn. It appears once that subplot exists.
+- Objects don't take part in hover labels, the legend or autorange. Give the axes a `range` if an
+  object reaches beyond the data.
+- The chart doesn't promise lights for your objects. A 2D subplot has none. Use
+  `MeshBasicMaterial`, or add a light to your object.
+
+## The rest of the scene
+
+`addObject` covers what most charts need. For more control:
+
+- `chart.three` gives the renderer, the overlay scene and each subplot's viewport.
+- `chart.getTraceObjects(i)` gives the objects that trace `i` draws with.
+- The `beforerender` event fires before every frame.
+
+Use the same `three` as Holochart (it is a peer dependency). With two copies of three.js,
+`instanceof` checks fail and objects from one copy don't render in the other.
 
 See also [Core concepts](/getting-started/core-concepts#escape-hatches).

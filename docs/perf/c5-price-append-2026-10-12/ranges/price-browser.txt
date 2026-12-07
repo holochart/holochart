@@ -1,0 +1,27 @@
+[WebServer] (node:39492) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:39497) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 12 tests using 1 worker
+
+(node:39555) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [chromium-swiftshader] › tests/interaction/price-stream.spec.ts:15:5 › candlestick (fixed axes): repeated streaming appends match full calc and rendering (4.5s)
+  ✓   2 [chromium-swiftshader] › tests/interaction/price-stream.spec.ts:15:5 › candlestick (auto axes): repeated streaming appends match full calc and rendering (2.0s)
+  ✓   3 [chromium-swiftshader] › tests/interaction/price-stream.spec.ts:15:5 › ohlc (fixed axes): repeated streaming appends match full calc and rendering (1.9s)
+  ✓   4 [chromium-swiftshader] › tests/interaction/price-stream.spec.ts:15:5 › ohlc (auto axes): repeated streaming appends match full calc and rendering (1.9s)
+(node:39861) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   5 [chromium-swiftshader] › tests/interaction/price-stream.spec.ts:15:5 › candlestick (fixed axes): repeated streaming appends match full calc and rendering (2.6s)
+  ✓   6 [chromium-swiftshader] › tests/interaction/price-stream.spec.ts:15:5 › candlestick (auto axes): repeated streaming appends match full calc and rendering (1.8s)
+  ✓   7 [chromium-swiftshader] › tests/interaction/price-stream.spec.ts:15:5 › ohlc (fixed axes): repeated streaming appends match full calc and rendering (1.7s)
+  ✓   8 [chromium-swiftshader] › tests/interaction/price-stream.spec.ts:15:5 › ohlc (auto axes): repeated streaming appends match full calc and rendering (1.8s)
+(node:40026) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   9 [chromium-swiftshader] › tests/interaction/price-stream.spec.ts:15:5 › candlestick (fixed axes): repeated streaming appends match full calc and rendering (2.6s)
+  ✓  10 [chromium-swiftshader] › tests/interaction/price-stream.spec.ts:15:5 › candlestick (auto axes): repeated streaming appends match full calc and rendering (1.8s)
+  ✓  11 [chromium-swiftshader] › tests/interaction/price-stream.spec.ts:15:5 › ohlc (fixed axes): repeated streaming appends match full calc and rendering (1.6s)
+  ✓  12 [chromium-swiftshader] › tests/interaction/price-stream.spec.ts:15:5 › ohlc (auto axes): repeated streaming appends match full calc and rendering (1.7s)
+
+  12 passed (28.5s)

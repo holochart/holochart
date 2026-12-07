@@ -23,25 +23,31 @@ import type { AstNode } from './strip-descriptions.ts';
 const WORKSPACE_ROOT = path.resolve(import.meta.dirname, '../..');
 const RENDER_SRC = path.join(WORKSPACE_ROOT, 'packages/render/src');
 
-/** render's modules that only the lazily loaded 3D chunks use (bundled into the add-on only). */
+/**
+ * render's modules that only the lazily loaded 3D chunks use (bundled into the add-on only),
+ * with the presentation effects (`layout.effects`), which only 3D scenes and the 2.5D view use.
+ */
 export const RENDER_3D_MODULE =
-  /[\\/]packages[\\/]render[\\/]src[\\/]primitives[\\/](?:mesh(?:-lazy|-geometry|-material|\.glsl)?|lighting(?:-model)?|transparency|lines-markers-3d|line3d(?:-math|\.glsl)?|markers3d|spheres(?:\.glsl)?|depth-sort|blend3d|extrusion(?:-lazy|-geometry|-cartesian|-domain)?|view3d(?:-camera)?)\.ts$/;
+  /[\\/]packages[\\/]render[\\/]src[\\/](?:effects[\\/]presentation|primitives[\\/](?:mesh(?:-lazy|-geometry|-material|-shadows|\.glsl)?|lighting(?:-model)?|transparency|lines-markers-3d|line3d(?:-math|\.glsl)?|markers3d|spheres(?:\.glsl)?|depth-sort|blend3d|extrusion(?:-lazy|-geometry|-cartesian|-domain)?|view3d(?:-camera)?))\.ts$/;
 
 /**
  * render modules that the 3D chunks import but render doesn't export (so they can't come from the
  * main script): stateless helpers the add-on may carry its own copy of. Anything stateful must be
  * shared instead — export it from render's index.
  */
-const RENDER_COPIED_MODULE = /[\\/]packages[\\/]render[\\/]src[\\/]precision\.ts$/;
+const RENDER_COPIED_MODULE =
+  /[\\/]packages[\\/]render[\\/]src[\\/](?:precision|core[\\/]dispose)\.ts$/;
 
 /** The 3D package's sources. */
 const TRACES_3D_MODULE = /[\\/]packages[\\/]traces-3d[\\/]src[\\/]/;
 
 /**
- * The full bundle's 2.5D view (`layout.view3d`): only useful with render's 2.5D chunk, so the
- * script-tag build ships it in the add-on too (its component stays in the 2D script).
+ * The full bundle's 2.5D view (`layout.view3d`) and presentation effects (`layout.effects`):
+ * only useful with render's 2.5D and 3D chunks, so the script-tag build ships their views in the
+ * add-on too (their components stay in the 2D script).
  */
-const VIEW3D_VIEW_MODULE = /[\\/]packages[\\/]holochart[\\/]src[\\/]view3d[\\/]view\.ts$/;
+const VIEW3D_VIEW_MODULE =
+  /[\\/]packages[\\/]holochart[\\/]src[\\/](?:view3d|effects)[\\/]view\.ts$/;
 
 /** The full bundle's list of the 3D package's public exports, which the add-on puts on the global. */
 const EXPORTS_3D_MODULE = /[\\/]packages[\\/]holochart[\\/]src[\\/]exports-3d\.ts$/;
@@ -59,7 +65,9 @@ const RENDER_3D_CHUNKS_ID = `\0${RENDER_3D_CHUNKS}`;
 export const ADDON_GLOBALS: Readonly<Record<string, string>> = {
   three: 'Holochart.__iife.three',
   '@mk7s/holochart-core': 'Holochart',
+  '@mk7s/holochart-core/worker': 'Holochart',
   '@mk7s/holochart-runtime': 'Holochart',
+  '@mk7s/holochart-runtime/view': 'Holochart',
   '@mk7s/holochart-traces-basic': 'Holochart',
   '@mk7s/holochart-components': 'Holochart',
   '@mk7s/holochart-render': 'Holochart.render',
@@ -92,6 +100,8 @@ const LOADERS: Readonly<Record<string, { specifier: string; chunk: string }>> = 
   'lines-markers-3d-loader.ts': { specifier: './lines-markers-3d.ts', chunk: 'lines-markers-3d' },
   'extrusion-loader.ts': { specifier: './extrusion-lazy.ts', chunk: 'extrusion' },
   'view-loader.ts': { specifier: './view.ts', chunk: 'view3d' },
+  'presentation-loader.ts': { specifier: './presentation.ts', chunk: 'presentation' },
+  'effects-loader.ts': { specifier: './view.ts', chunk: 'effects' },
 };
 
 /**
@@ -103,7 +113,7 @@ export function iife2DPlugin(hostModule: string) {
     name: 'holochart:iife-2d',
     transform: {
       filter: {
-        id: /[\\/](?:render[\\/]src[\\/]primitives|holochart[\\/]src[\\/]view3d)[\\/][\w-]+-loader\.ts$/,
+        id: /[\\/](?:render[\\/]src[\\/](?:primitives|effects)|holochart[\\/]src[\\/](?:view3d|effects))[\\/][\w-]+-loader\.ts$/,
       },
       handler(this: PluginContext, code: string, id: string) {
         const loader = LOADERS[path.basename(id)];
@@ -189,12 +199,8 @@ function sharedImports(program: AstNode, importer: string, fail: (msg: string) =
 /** The export names of a shared package on the main script's side. */
 async function mainScriptExports(pkg: string, threeModule: string): Promise<Set<string>> {
   if (pkg === 'three') return new Set(Object.keys(await import(pathToFileURL(threeModule).href)));
-  const dist = path.join(
-    WORKSPACE_ROOT,
-    'packages',
-    pkg.replace('@mk7s/holochart-', ''),
-    'dist/index.js',
-  );
+  const [folder, subpath] = pkg.replace('@mk7s/holochart-', '').split('/');
+  const dist = path.join(WORKSPACE_ROOT, 'packages', folder!, 'dist', `${subpath ?? 'index'}.js`);
   if (!existsSync(dist)) {
     throw new Error(`[holochart:iife-3d] ${relative(dist)} is missing: build ${pkg} first.`);
   }
@@ -255,7 +261,8 @@ export function iife3DAddonPlugin(options: {
     load(id: string) {
       if (id !== RENDER_3D_CHUNKS_ID) return null;
       const chunk = (file: string) => JSON.stringify(path.join(RENDER_SRC, 'primitives', file));
-      return `export * as mesh from ${chunk('mesh-lazy.ts')};\nexport * as linesMarkers3D from ${chunk('lines-markers-3d.ts')};\nexport * as extrusion from ${chunk('extrusion-lazy.ts')};\n`;
+      const presentation = JSON.stringify(path.join(RENDER_SRC, 'effects', 'presentation.ts'));
+      return `export * as mesh from ${chunk('mesh-lazy.ts')};\nexport * as linesMarkers3D from ${chunk('lines-markers-3d.ts')};\nexport * as extrusion from ${chunk('extrusion-lazy.ts')};\nexport * as presentation from ${presentation};\n`;
     },
     transform: {
       filter: { id: /\.ts$/ },

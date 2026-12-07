@@ -1,0 +1,998 @@
+$ turbo run build --filter=./packages/*
+• turbo 2.11.2
+
+   • Packages in scope: @mk7s/holochart, @mk7s/holochart-components, @mk7s/holochart-core, @mk7s/holochart-express, @mk7s/holochart-locales, @mk7s/holochart-render, @mk7s/holochart-runtime, @mk7s/holochart-themes, @mk7s/holochart-traces-3d, @mk7s/holochart-traces-basic, @mk7s/holochart-traces-finance, @mk7s/holochart-traces-geo, @mk7s/holochart-traces-graph, @mk7s/holochart-traces-hier, @mk7s/holochart-traces-sci, @mk7s/holochart-traces-stats
+   • Running build in 16 packages
+   • Remote caching disabled
+
+@mk7s/holochart-render:build: cache miss, executing dd7d831ab84be78d
+@mk7s/holochart-core:build: cache miss, executing bb722c748214f67c
+@mk7s/holochart-render:build: $ tsdown
+@mk7s/holochart-core:build: $ tsdown
+@mk7s/holochart-core:build: ℹ tsdown v0.23.0 powered by rolldown v1.2.9
+@mk7s/holochart-render:build: ℹ tsdown v0.23.0 powered by rolldown v1.2.9
+@mk7s/holochart-core:build: ℹ config file: /Users/sanjee/projects/holochart/packages/core/tsdown.config.ts 
+@mk7s/holochart-render:build: ℹ config file: /Users/sanjee/projects/holochart/packages/render/tsdown.config.ts 
+@mk7s/holochart-render:build: ℹ entry: src/primitives/fill-lazy.ts
+@mk7s/holochart-core:build: ℹ entry: src/index.ts
+@mk7s/holochart-render:build: ℹ target: es2022
+@mk7s/holochart-core:build: ℹ target: es2022
+@mk7s/holochart-render:build: ℹ tsconfig: tsconfig.json
+@mk7s/holochart-core:build: ℹ tsconfig: tsconfig.json
+@mk7s/holochart-render:build: ℹ entry: src/picking/picker-lazy.ts
+@mk7s/holochart-render:build: ℹ target: es2022
+@mk7s/holochart-render:build: ℹ tsconfig: tsconfig.json
+@mk7s/holochart-core:build: ℹ entry: src/index.ts, src/worker.ts
+@mk7s/holochart-core:build: ℹ target: es2022
+@mk7s/holochart-render:build: ℹ entry: src/index.ts, src/geometry.ts, src/picking.ts
+@mk7s/holochart-core:build: ℹ tsconfig: tsconfig.json
+@mk7s/holochart-core:build: ℹ Build start
+@mk7s/holochart-render:build: ℹ target: es2022
+@mk7s/holochart-render:build: ℹ tsconfig: tsconfig.json
+@mk7s/holochart-render:build: ℹ Build start
+@mk7s/holochart-core:build: ℹ Cleaning 11 files
+@mk7s/holochart-render:build: ℹ Cleaning 49 files
+@mk7s/holochart-core:build: ℹ dist/index.development.js      503.54 kB │ gzip: 153.36 kB
+@mk7s/holochart-core:build: ℹ dist/index.development.js.map  993.49 kB │ gzip: 263.81 kB
+@mk7s/holochart-core:build: ℹ 2 files, total: 1.50 MB
+@mk7s/holochart-core:build: ✔ Build complete in 1022ms
+@mk7s/holochart-render:build: ℹ dist/fill-lazy.js      37.44 kB │ gzip: 12.13 kB
+@mk7s/holochart-render:build: ℹ dist/fill-lazy.js.map  78.58 kB │ gzip: 21.76 kB
+@mk7s/holochart-render:build: ℹ 2 files, total: 116.02 kB
+@mk7s/holochart-render:build: ✔ Build complete in 1061ms
+@mk7s/holochart-render:build: ℹ dist/picker-lazy.js      44.24 kB │ gzip: 14.14 kB
+@mk7s/holochart-render:build: ℹ dist/picker-lazy.js.map  94.88 kB │ gzip: 26.90 kB
+@mk7s/holochart-render:build: ℹ 2 files, total: 139.12 kB
+@mk7s/holochart-render:build: ✔ Build complete in 1071ms
+@mk7s/holochart-core:build: ℹ dist/index.js                380.51 kB │ gzip: 115.56 kB
+@mk7s/holochart-core:build: ℹ dist/worker.js                 1.38 kB │ gzip:   0.70 kB
+@mk7s/holochart-core:build: ℹ dist/index.js.map            818.61 kB │ gzip: 216.58 kB
+@mk7s/holochart-core:build: ℹ dist/period-CJKiXo0K.js.map  170.73 kB │ gzip:  48.42 kB
+@mk7s/holochart-core:build: ℹ dist/period-CJKiXo0K.js       80.47 kB │ gzip:  26.08 kB
+@mk7s/holochart-core:build: ℹ dist/worker.js.map             2.58 kB │ gzip:   1.08 kB
+@mk7s/holochart-core:build: ℹ dist/index.d.ts               18.95 kB │ gzip:   5.62 kB
+@mk7s/holochart-core:build: ℹ dist/worker.d.ts               1.34 kB │ gzip:   0.61 kB
+@mk7s/holochart-core:build: ℹ dist/index-CkQhp7uC.d.ts     373.50 kB │ gzip:  91.66 kB
+@mk7s/holochart-core:build: ℹ 9 files, total: 1.85 MB
+@mk7s/holochart-core:build: ✔ Build complete in 1397ms
+@mk7s/holochart-locales:build: cache miss, executing 210f259826cdbc35
+@mk7s/holochart-themes:build: cache miss, executing 7e52d938b73be9a8
+@mk7s/holochart-render:build: ℹ Hint: consider adding deps.onlyBundle option to avoid unintended bundling of dependencies, or set deps.onlyBundle: false to disable this hint.
+@mk7s/holochart-render:build: See more at https://tsdown.dev/options/dependencies#deps-onlybundle
+@mk7s/holochart-render:build: Detected dependencies in bundle:
+@mk7s/holochart-render:build: - troika-worker-utils
+@mk7s/holochart-render:build: - webgl-sdf-generator
+@mk7s/holochart-render:build: - bidi-js
+@mk7s/holochart-render:build: - troika-three-utils
+@mk7s/holochart-render:build: - troika-three-text
+@mk7s/holochart-render:build: ℹ dist/index.js                                 365.00 kB │ gzip: 112.08 kB
+@mk7s/holochart-render:build: ℹ dist/geometry.js                                8.83 kB │ gzip:   2.44 kB
+@mk7s/holochart-render:build: ℹ dist/picking.js                                 6.77 kB │ gzip:   2.46 kB
+@mk7s/holochart-render:build: ℹ dist/index.js.map                             731.27 kB │ gzip: 198.37 kB
+@mk7s/holochart-render:build: ℹ dist/troika-three-text.esm-B4yO57-w.js.map    469.46 kB │ gzip: 118.90 kB
+@mk7s/holochart-render:build: ℹ dist/troika-three-text.esm-B4yO57-w.js        244.40 kB │ gzip:  67.21 kB
+@mk7s/holochart-render:build: ℹ dist/texgyreheros-italic-Cv-6H-aw.js.map      186.33 kB │ gzip:  88.92 kB
+@mk7s/holochart-render:build: ℹ dist/texgyreheros-italic-Cv-6H-aw.js          186.20 kB │ gzip:  88.85 kB
+@mk7s/holochart-render:build: ℹ dist/texgyreheros-bolditalic-DuQGsPFW.js.map  181.09 kB │ gzip:  86.53 kB
+@mk7s/holochart-render:build: ℹ dist/texgyreheros-bold-toImDJ52.js.map        180.98 kB │ gzip:  86.31 kB
+@mk7s/holochart-render:build: ℹ dist/texgyreheros-bolditalic-DuQGsPFW.js      180.96 kB │ gzip:  86.48 kB
+@mk7s/holochart-render:build: ℹ dist/texgyreheros-bold-toImDJ52.js            180.85 kB │ gzip:  86.26 kB
+@mk7s/holochart-render:build: ℹ dist/texgyreheros-regular-C4zhrGOD.js.map     178.86 kB │ gzip:  86.05 kB
+@mk7s/holochart-render:build: ℹ dist/texgyreheros-regular-C4zhrGOD.js         178.73 kB │ gzip:  85.99 kB
+@mk7s/holochart-render:build: ℹ dist/extrusion-lazy-BUrBIvTo.js.map           162.44 kB │ gzip:  43.98 kB
+@mk7s/holochart-render:build: ℹ dist/markers-CTAhgPn5.js.map                  154.70 kB │ gzip:  44.92 kB
+@mk7s/holochart-render:build: ℹ dist/mesh-lazy-7VPwoth-.js.map                128.55 kB │ gzip:  35.02 kB
+@mk7s/holochart-render:build: ℹ dist/lines-markers-3d-B5vNRKSh.js.map         113.58 kB │ gzip:  30.83 kB
+@mk7s/holochart-render:build: ℹ dist/markers-CTAhgPn5.js                       88.70 kB │ gzip:  29.17 kB
+@mk7s/holochart-render:build: ℹ dist/extrusion-lazy-BUrBIvTo.js                78.08 kB │ gzip:  25.56 kB
+@mk7s/holochart-render:build: ℹ dist/mesh-lazy-7VPwoth-.js                     66.87 kB │ gzip:  20.64 kB
+@mk7s/holochart-render:build: ℹ dist/lines-markers-3d-B5vNRKSh.js              61.64 kB │ gzip:  19.26 kB
+@mk7s/holochart-render:build: ℹ dist/pick.glsl-DUGf5Fb2.js.map                 30.84 kB │ gzip:  10.32 kB
+@mk7s/holochart-render:build: ℹ dist/custom-markers-05i1aQog.js.map            30.47 kB │ gzip:  10.28 kB
+@mk7s/holochart-render:build: ℹ dist/common-BZaPPO39.js.map                    20.22 kB │ gzip:   6.77 kB
+@mk7s/holochart-render:build: ℹ dist/geometry.js.map                           19.41 kB │ gzip:   4.85 kB
+@mk7s/holochart-render:build: ℹ dist/text-decoration-DsvMWA-J.js.map           17.34 kB │ gzip:   5.98 kB
+@mk7s/holochart-render:build: ℹ dist/custom-markers-05i1aQog.js                17.25 kB │ gzip:   6.78 kB
+@mk7s/holochart-render:build: ℹ dist/pick.glsl-DUGf5Fb2.js                     13.75 kB │ gzip:   5.41 kB
+@mk7s/holochart-render:build: ℹ dist/point-index-CezO_fsK.js.map               13.64 kB │ gzip:   4.42 kB
+@mk7s/holochart-render:build: ℹ dist/pattern-code-CzqP6ZSi.js.map              12.48 kB │ gzip:   4.68 kB
+@mk7s/holochart-render:build: ℹ dist/picking.js.map                            11.81 kB │ gzip:   3.56 kB
+@mk7s/holochart-render:build: ℹ dist/common-BZaPPO39.js                        11.40 kB │ gzip:   4.38 kB
+@mk7s/holochart-render:build: ℹ dist/text-decoration-DsvMWA-J.js               10.19 kB │ gzip:   4.03 kB
+@mk7s/holochart-render:build: ℹ dist/pattern-code-CzqP6ZSi.js                   7.68 kB │ gzip:   3.20 kB
+@mk7s/holochart-render:build: ℹ dist/point-index-CezO_fsK.js                    7.35 kB │ gzip:   2.82 kB
+@mk7s/holochart-render:build: ℹ dist/text-runtime-CiL6V7zO.js.map               2.31 kB │ gzip:   1.01 kB
+@mk7s/holochart-render:build: ℹ dist/text-runtime-CiL6V7zO.js                   1.49 kB │ gzip:   0.68 kB
+@mk7s/holochart-render:build: ℹ dist/dispose-CwWON8Gx.js.map                    0.47 kB │ gzip:   0.33 kB
+@mk7s/holochart-render:build: ℹ dist/dispose-CwWON8Gx.js                        0.33 kB │ gzip:   0.24 kB
+@mk7s/holochart-render:build: ℹ dist/index.d.ts                               265.12 kB │ gzip:  79.23 kB
+@mk7s/holochart-render:build: ℹ dist/geometry.d.ts                              0.90 kB │ gzip:   0.47 kB
+@mk7s/holochart-render:build: ℹ dist/picking.d.ts                               0.54 kB │ gzip:   0.32 kB
+@mk7s/holochart-render:build: ℹ dist/mesh-prepared-ffOe61iv.d.ts               13.54 kB │ gzip:   4.84 kB
+@mk7s/holochart-render:build: ℹ dist/point-index-BBU-OrZx.d.ts                  4.75 kB │ gzip:   1.99 kB
+@mk7s/holochart-render:build: ℹ 45 files, total: 4.65 MB
+@mk7s/holochart-render:build: ✔ Build complete in 1654ms
+@mk7s/holochart-runtime:build: cache miss, executing f8fd49c7503eb956
+@mk7s/holochart-locales:build: $ tsdown
+@mk7s/holochart-themes:build: $ tsdown
+@mk7s/holochart-themes:build: ℹ tsdown v0.23.0 powered by rolldown v1.2.9
+@mk7s/holochart-locales:build: ℹ tsdown v0.23.0 powered by rolldown v1.2.9
+@mk7s/holochart-themes:build: ℹ config file: /Users/sanjee/projects/holochart/packages/themes/tsdown.config.ts 
+@mk7s/holochart-themes:build: ℹ entry: src/index.ts
+@mk7s/holochart-themes:build: ℹ target: es2022
+@mk7s/holochart-themes:build: ℹ tsconfig: tsconfig.json
+@mk7s/holochart-themes:build: ℹ Build start
+@mk7s/holochart-runtime:build: $ tsdown
+@mk7s/holochart-themes:build: ℹ Cleaning 3 files
+@mk7s/holochart-locales:build: ℹ config file: /Users/sanjee/projects/holochart/packages/locales/tsdown.config.ts 
+@mk7s/holochart-locales:build: ℹ entry: src/index.ts
+@mk7s/holochart-locales:build: ℹ target: es2022
+@mk7s/holochart-locales:build: ℹ tsconfig: tsconfig.json
+@mk7s/holochart-locales:build: ℹ Build start
+@mk7s/holochart-locales:build: ℹ Cleaning 81 files
+@mk7s/holochart-runtime:build: ℹ tsdown v0.23.0 powered by rolldown v1.2.9
+@mk7s/holochart-runtime:build: ℹ config file: /Users/sanjee/projects/holochart/packages/runtime/tsdown.config.ts 
+@mk7s/holochart-runtime:build: ℹ entry: src/index.ts, src/worker/index.ts, src/lazy-view.ts
+@mk7s/holochart-runtime:build: ℹ target: es2022
+@mk7s/holochart-runtime:build: ℹ tsconfig: tsconfig.json
+@mk7s/holochart-runtime:build: ℹ entry: src/index.ts, src/lazy-view.ts
+@mk7s/holochart-runtime:build: ℹ target: es2022
+@mk7s/holochart-runtime:build: ℹ tsconfig: tsconfig.json
+@mk7s/holochart-runtime:build: ℹ Build start
+@mk7s/holochart-runtime:build: ℹ Cleaning 56 files
+@mk7s/holochart-themes:build: ℹ dist/index.js      23.78 kB │ gzip:  7.28 kB
+@mk7s/holochart-themes:build: ℹ dist/index.js.map  40.34 kB │ gzip: 11.03 kB
+@mk7s/holochart-themes:build: ℹ dist/index.d.ts     6.64 kB │ gzip:  2.49 kB
+@mk7s/holochart-themes:build: ℹ 3 files, total: 70.76 kB
+@mk7s/holochart-themes:build: ✔ Build complete in 791ms
+@mk7s/holochart-locales:build: ℹ dist/index.js      209.38 kB │ gzip: 45.45 kB
+@mk7s/holochart-locales:build: ℹ dist/index.js.map  306.58 kB │ gzip: 53.62 kB
+@mk7s/holochart-locales:build: ℹ dist/index.d.ts     10.56 kB │ gzip:  1.51 kB
+@mk7s/holochart-locales:build: ℹ 3 files, total: 526.52 kB
+@mk7s/holochart-locales:build: ✔ Build complete in 914ms
+@mk7s/holochart-runtime:build: ℹ dist/index.development.js                     270.96 kB │ gzip:  79.65 kB
+@mk7s/holochart-runtime:build: ℹ dist/view.development.js                        2.02 kB │ gzip:   0.85 kB
+@mk7s/holochart-runtime:build: ℹ dist/index.development.js.map                 572.85 kB │ gzip: 150.26 kB
+@mk7s/holochart-runtime:build: ℹ dist/animation-BHNDSUZW.development.js.map     79.47 kB │ gzip:  22.55 kB
+@mk7s/holochart-runtime:build: ℹ dist/lazy-C1IUXk3W.development.js.map          61.36 kB │ gzip:  17.79 kB
+@mk7s/holochart-runtime:build: ℹ dist/keyboard-CUtlBdFH.development.js.map      53.55 kB │ gzip:  15.87 kB
+@mk7s/holochart-runtime:build: ℹ dist/animation-BHNDSUZW.development.js         37.63 kB │ gzip:  12.22 kB
+@mk7s/holochart-runtime:build: ℹ dist/styles-pIRB9ZZi.development.js.map        37.25 kB │ gzip:  10.63 kB
+@mk7s/holochart-runtime:build: ℹ dist/summary-BAOvgiuv.development.js.map       35.70 kB │ gzip:   9.91 kB
+@mk7s/holochart-runtime:build: ℹ dist/lazy-C1IUXk3W.development.js              28.56 kB │ gzip:   9.61 kB
+@mk7s/holochart-runtime:build: ℹ dist/keyboard-CUtlBdFH.development.js          22.18 kB │ gzip:   7.78 kB
+@mk7s/holochart-runtime:build: ℹ dist/styles-pIRB9ZZi.development.js            18.63 kB │ gzip:   6.06 kB
+@mk7s/holochart-runtime:build: ℹ dist/summary-BAOvgiuv.development.js           16.21 kB │ gzip:   5.22 kB
+@mk7s/holochart-runtime:build: ℹ dist/table-view-Dqq3BrXk.development.js.map    16.06 kB │ gzip:   5.44 kB
+@mk7s/holochart-runtime:build: ℹ dist/native-pool-BrX6pvFZ.development.js.map   11.33 kB │ gzip:   3.68 kB
+@mk7s/holochart-runtime:build: ℹ dist/table-view-Dqq3BrXk.development.js         8.66 kB │ gzip:   3.39 kB
+@mk7s/holochart-runtime:build: ℹ dist/image-Bk7kTexw.development.js.map          8.24 kB │ gzip:   3.30 kB
+@mk7s/holochart-runtime:build: ℹ dist/image-Bk7kTexw.development.js              4.81 kB │ gzip:   2.10 kB
+@mk7s/holochart-runtime:build: ℹ dist/text--BZPjU0C.development.js.map           4.78 kB │ gzip:   2.13 kB
+@mk7s/holochart-runtime:build: ℹ dist/view.development.js.map                    4.69 kB │ gzip:   1.69 kB
+@mk7s/holochart-runtime:build: ℹ dist/native-pool-BrX6pvFZ.development.js        4.68 kB │ gzip:   1.65 kB
+@mk7s/holochart-runtime:build: ℹ dist/text--BZPjU0C.development.js               3.04 kB │ gzip:   1.56 kB
+@mk7s/holochart-runtime:build: ℹ dist/debug-zI7Eshb9.development.js.map          2.60 kB │ gzip:   1.17 kB
+@mk7s/holochart-runtime:build: ℹ dist/debug-zI7Eshb9.development.js              1.38 kB │ gzip:   0.69 kB
+@mk7s/holochart-runtime:build: ℹ 24 files, total: 1.31 MB
+@mk7s/holochart-runtime:build: ✔ Build complete in 1769ms
+@mk7s/holochart-runtime:build: ℹ dist/index.js                     269.64 kB │ gzip:  79.21 kB
+@mk7s/holochart-runtime:build: ℹ dist/worker.js                     17.77 kB │ gzip:   5.27 kB
+@mk7s/holochart-runtime:build: ℹ dist/view.js                        2.00 kB │ gzip:   0.84 kB
+@mk7s/holochart-runtime:build: ℹ dist/index.js.map                 572.70 kB │ gzip: 150.22 kB
+@mk7s/holochart-runtime:build: ℹ dist/animation-BHNDSUZW.js.map     79.45 kB │ gzip:  22.54 kB
+@mk7s/holochart-runtime:build: ℹ dist/lazy-C1IUXk3W.js.map          61.34 kB │ gzip:  17.78 kB
+@mk7s/holochart-runtime:build: ℹ dist/keyboard-CLOEARUT.js.map      53.54 kB │ gzip:  15.86 kB
+@mk7s/holochart-runtime:build: ℹ dist/animation-BHNDSUZW.js         37.62 kB │ gzip:  12.21 kB
+@mk7s/holochart-runtime:build: ℹ dist/styles-pIRB9ZZi.js.map        37.24 kB │ gzip:  10.62 kB
+@mk7s/holochart-runtime:build: ℹ dist/worker.js.map                 36.48 kB │ gzip:  10.05 kB
+@mk7s/holochart-runtime:build: ℹ dist/summary-BAOvgiuv.js.map       35.69 kB │ gzip:   9.90 kB
+@mk7s/holochart-runtime:build: ℹ dist/lazy-C1IUXk3W.js              28.54 kB │ gzip:   9.60 kB
+@mk7s/holochart-runtime:build: ℹ dist/keyboard-CLOEARUT.js          22.15 kB │ gzip:   7.77 kB
+@mk7s/holochart-runtime:build: ℹ dist/styles-pIRB9ZZi.js            18.62 kB │ gzip:   6.05 kB
+@mk7s/holochart-runtime:build: ℹ dist/summary-BAOvgiuv.js           16.20 kB │ gzip:   5.21 kB
+@mk7s/holochart-runtime:build: ℹ dist/table-view-CH_64uox.js.map    16.04 kB │ gzip:   5.43 kB
+@mk7s/holochart-runtime:build: ℹ dist/array-pool-C9dhFvLw.js.map    10.34 kB │ gzip:   3.37 kB
+@mk7s/holochart-runtime:build: ℹ dist/table-view-CH_64uox.js         8.63 kB │ gzip:   3.38 kB
+@mk7s/holochart-runtime:build: ℹ dist/image-Bk7kTexw.js.map          8.23 kB │ gzip:   3.29 kB
+@mk7s/holochart-runtime:build: ℹ dist/image-Bk7kTexw.js              4.80 kB │ gzip:   2.10 kB
+@mk7s/holochart-runtime:build: ℹ dist/text--BZPjU0C.js.map           4.77 kB │ gzip:   2.13 kB
+@mk7s/holochart-runtime:build: ℹ dist/view.js.map                    4.68 kB │ gzip:   1.68 kB
+@mk7s/holochart-runtime:build: ℹ dist/array-pool-C9dhFvLw.js         4.56 kB │ gzip:   1.64 kB
+@mk7s/holochart-runtime:build: ℹ dist/text--BZPjU0C.js               3.03 kB │ gzip:   1.55 kB
+@mk7s/holochart-runtime:build: ℹ dist/debug-zI7Eshb9.js.map          2.58 kB │ gzip:   1.16 kB
+@mk7s/holochart-runtime:build: ℹ dist/debug-zI7Eshb9.js              1.37 kB │ gzip:   0.68 kB
+@mk7s/holochart-runtime:build: ℹ dist/native-pool-BzJhaoU9.js.map    1.25 kB │ gzip:   0.63 kB
+@mk7s/holochart-runtime:build: ℹ dist/native-pool-BzJhaoU9.js        0.75 kB │ gzip:   0.41 kB
+@mk7s/holochart-runtime:build: ℹ dist/index.d.ts                   131.61 kB │ gzip:  40.54 kB
+@mk7s/holochart-runtime:build: ℹ dist/worker.d.ts                    8.94 kB │ gzip:   2.73 kB
+@mk7s/holochart-runtime:build: ℹ dist/view.d.ts                      0.53 kB │ gzip:   0.32 kB
+@mk7s/holochart-runtime:build: ℹ dist/array-pool-wrgnhVox.d.ts       1.81 kB │ gzip:   0.78 kB
+@mk7s/holochart-runtime:build: ℹ 32 files, total: 1.50 MB
+@mk7s/holochart-runtime:build: ✔ Build complete in 1884ms
+@mk7s/holochart-express:build: cache miss, executing 1003165c29c7588f
+@mk7s/holochart-components:build: cache miss, executing c6c7154314834c4d
+@mk7s/holochart-traces-basic:build: cache miss, executing a587b516dbb2b752
+@mk7s/holochart-components:build: $ tsdown
+@mk7s/holochart-express:build: $ tsdown
+@mk7s/holochart-traces-basic:build: $ tsdown
+@mk7s/holochart-components:build: ℹ tsdown v0.23.0 powered by rolldown v1.2.9
+@mk7s/holochart-express:build: ℹ tsdown v0.23.0 powered by rolldown v1.2.9
+@mk7s/holochart-traces-basic:build: ℹ tsdown v0.23.0 powered by rolldown v1.2.9
+@mk7s/holochart-components:build: ℹ config file: /Users/sanjee/projects/holochart/packages/components/tsdown.config.ts 
+@mk7s/holochart-components:build: ℹ entry: src/index.ts
+@mk7s/holochart-components:build: ℹ target: es2022
+@mk7s/holochart-components:build: ℹ tsconfig: tsconfig.json
+@mk7s/holochart-components:build: ℹ entry: src/index.ts
+@mk7s/holochart-components:build: ℹ target: es2022
+@mk7s/holochart-components:build: ℹ tsconfig: tsconfig.json
+@mk7s/holochart-components:build: ℹ Build start
+@mk7s/holochart-components:build: ℹ Cleaning 73 files
+@mk7s/holochart-express:build: ℹ config file: /Users/sanjee/projects/holochart/packages/express/tsdown.config.ts 
+@mk7s/holochart-traces-basic:build: ℹ config file: /Users/sanjee/projects/holochart/packages/traces-basic/tsdown.config.ts 
+@mk7s/holochart-express:build: ℹ entry: src/index.ts
+@mk7s/holochart-express:build: ℹ target: es2022
+@mk7s/holochart-express:build: ℹ tsconfig: tsconfig.json
+@mk7s/holochart-express:build: ℹ entry: src/index.ts
+@mk7s/holochart-express:build: ℹ target: es2022
+@mk7s/holochart-express:build: ℹ tsconfig: tsconfig.json
+@mk7s/holochart-express:build: ℹ Build start
+@mk7s/holochart-traces-basic:build: ℹ entry: src/worker/client.ts
+@mk7s/holochart-traces-basic:build: ℹ target: es2022
+@mk7s/holochart-traces-basic:build: ℹ tsconfig: tsconfig.json
+@mk7s/holochart-traces-basic:build: 
+@mk7s/holochart-traces-basic:build:  WARN  `noExternal` is deprecated. Use `deps.alwaysBundle` instead.
+@mk7s/holochart-traces-basic:build: 
+@mk7s/holochart-traces-basic:build: ℹ entry: src/index.ts
+@mk7s/holochart-traces-basic:build: ℹ target: es2022
+@mk7s/holochart-traces-basic:build: ℹ tsconfig: tsconfig.json
+@mk7s/holochart-traces-basic:build: ℹ entry: src/worker/calc-worker.ts
+@mk7s/holochart-traces-basic:build: ℹ target: es2022
+@mk7s/holochart-traces-basic:build: ℹ tsconfig: tsconfig.json
+@mk7s/holochart-traces-basic:build: 
+@mk7s/holochart-traces-basic:build:  WARN  `noExternal` is deprecated. Use `deps.alwaysBundle` instead.
+@mk7s/holochart-traces-basic:build: 
+@mk7s/holochart-traces-basic:build: ℹ entry: src/index.ts
+@mk7s/holochart-traces-basic:build: ℹ target: es2022
+@mk7s/holochart-traces-basic:build: ℹ tsconfig: tsconfig.json
+@mk7s/holochart-traces-basic:build: ℹ Build start
+@mk7s/holochart-express:build: ℹ Cleaning 5 files
+@mk7s/holochart-traces-basic:build: ℹ Cleaning 21 files
+@mk7s/holochart-express:build: ℹ dist/index.development.js      197.01 kB │ gzip:  58.60 kB
+@mk7s/holochart-express:build: ℹ dist/index.development.js.map  438.13 kB │ gzip: 112.22 kB
+@mk7s/holochart-express:build: ℹ 2 files, total: 635.14 kB
+@mk7s/holochart-express:build: ✔ Build complete in 1794ms
+@mk7s/holochart-traces-basic:build: ℹ Hint: consider adding deps.onlyBundle option to avoid unintended bundling of dependencies, or set deps.onlyBundle: false to disable this hint.
+@mk7s/holochart-traces-basic:build: See more at https://tsdown.dev/options/dependencies#deps-onlybundle
+@mk7s/holochart-traces-basic:build: Detected dependencies in bundle:
+@mk7s/holochart-traces-basic:build: - flatqueue
+@mk7s/holochart-traces-basic:build: - flatbush
+@mk7s/holochart-traces-basic:build: ℹ Hint: consider adding deps.onlyBundle option to avoid unintended bundling of dependencies, or set deps.onlyBundle: false to disable this hint.
+@mk7s/holochart-traces-basic:build: See more at https://tsdown.dev/options/dependencies#deps-onlybundle
+@mk7s/holochart-traces-basic:build: Detected dependencies in bundle:
+@mk7s/holochart-traces-basic:build: - flatqueue
+@mk7s/holochart-traces-basic:build: - flatbush
+@mk7s/holochart-traces-basic:build: ℹ dist/calc-client.js  21.67 kB │ gzip: 8.12 kB
+@mk7s/holochart-traces-basic:build: ℹ 1 files, total: 21.67 kB
+@mk7s/holochart-traces-basic:build: ✔ Build complete in 1818ms
+@mk7s/holochart-traces-basic:build: ℹ dist/calc-worker.js      13.61 kB │ gzip:  5.43 kB
+@mk7s/holochart-traces-basic:build: ℹ dist/calc-worker.js.map  77.89 kB │ gzip: 20.77 kB
+@mk7s/holochart-traces-basic:build: ℹ dist/calc-worker.d.ts     0.06 kB │ gzip:  0.08 kB
+@mk7s/holochart-traces-basic:build: ℹ 3 files, total: 91.57 kB
+@mk7s/holochart-traces-basic:build: ✔ Build complete in 1823ms
+@mk7s/holochart-express:build: ℹ dist/index.js      197.00 kB │ gzip:  58.59 kB
+@mk7s/holochart-express:build: ℹ dist/index.js.map  438.12 kB │ gzip: 112.21 kB
+@mk7s/holochart-express:build: ℹ dist/index.d.ts     85.77 kB │ gzip:  23.01 kB
+@mk7s/holochart-express:build: ℹ 3 files, total: 720.88 kB
+@mk7s/holochart-express:build: ✔ Build complete in 2063ms
+@mk7s/holochart-components:build: ℹ dist/index.development.js                                250.52 kB │ gzip:  75.65 kB
+@mk7s/holochart-components:build: ℹ dist/index.development.js.map                            526.68 kB │ gzip: 138.84 kB
+@mk7s/holochart-components:build: ℹ dist/controls-updatemenus-m_bwUbGR.development.js.map     39.65 kB │ gzip:  11.08 kB
+@mk7s/holochart-components:build: ℹ dist/margins-DG4zuheh.development.js.map                  39.49 kB │ gzip:  11.61 kB
+@mk7s/holochart-components:build: ℹ dist/controls-rangeslider-CgfWaohe.development.js.map     33.81 kB │ gzip:   9.97 kB
+@mk7s/holochart-components:build: ℹ dist/controls-sliders-DNRj59A-.development.js.map         32.62 kB │ gzip:   9.49 kB
+@mk7s/holochart-components:build: ℹ dist/controls-rangeselector-B7rw9O_E.development.js.map   29.68 kB │ gzip:   9.24 kB
+@mk7s/holochart-components:build: ℹ dist/controls-selections-BZfF_M9A.development.js.map      24.21 kB │ gzip:   7.20 kB
+@mk7s/holochart-components:build: ℹ dist/controls-updatemenus-m_bwUbGR.development.js         18.73 kB │ gzip:   5.58 kB
+@mk7s/holochart-components:build: ℹ dist/legend-scroll-Ieg5hC9O.development.js.map            17.62 kB │ gzip:   5.61 kB
+@mk7s/holochart-components:build: ℹ dist/controls-shared-KTR0Dt6B.development.js.map          17.12 kB │ gzip:   5.52 kB
+@mk7s/holochart-components:build: ℹ dist/controls-sliders-DNRj59A-.development.js             17.00 kB │ gzip:   5.59 kB
+@mk7s/holochart-components:build: ℹ dist/margins-DG4zuheh.development.js                      16.99 kB │ gzip:   5.57 kB
+@mk7s/holochart-components:build: ℹ dist/controls-rangeslider-CgfWaohe.development.js         15.41 kB │ gzip:   5.29 kB
+@mk7s/holochart-components:build: ℹ dist/controls-rangeselector-B7rw9O_E.development.js       14.55 kB │ gzip:   5.38 kB
+@mk7s/holochart-components:build: ℹ dist/layout-V7PBI_1i.development.js.map                   14.36 kB │ gzip:   4.54 kB
+@mk7s/holochart-components:build: ℹ dist/batches-BoQmdc_I.development.js.map                  13.74 kB │ gzip:   4.26 kB
+@mk7s/holochart-components:build: ℹ dist/layout-n6u_Ge3M.development.js.map                   12.55 kB │ gzip:   4.13 kB
+@mk7s/holochart-components:build: ℹ dist/controls-selections-BZfF_M9A.development.js          11.86 kB │ gzip:   4.20 kB
+@mk7s/holochart-components:build: ℹ dist/legend-keys-fZgMckVH.development.js.map              10.52 kB │ gzip:   3.85 kB
+@mk7s/holochart-components:build: ℹ dist/layout-BBjoIrpK.development.js.map                   10.52 kB │ gzip:   3.51 kB
+@mk7s/holochart-components:build: ℹ dist/legend-scroll-Ieg5hC9O.development.js                 8.53 kB │ gzip:   3.07 kB
+@mk7s/holochart-components:build: ℹ dist/text-DWZrnST3.development.js.map                      8.44 kB │ gzip:   3.10 kB
+@mk7s/holochart-components:build: ℹ dist/controls-shared-KTR0Dt6B.development.js               8.26 kB │ gzip:   3.10 kB
+@mk7s/holochart-components:build: ℹ dist/batches-BoQmdc_I.development.js                       7.14 kB │ gzip:   2.64 kB
+@mk7s/holochart-components:build: ℹ dist/layout-V7PBI_1i.development.js                        6.91 kB │ gzip:   2.47 kB
+@mk7s/holochart-components:build: ℹ dist/dom-ea-033M6.development.js.map                       6.34 kB │ gzip:   2.62 kB
+@mk7s/holochart-components:build: ℹ dist/layout-n6u_Ge3M.development.js                        6.22 kB │ gzip:   2.42 kB
+@mk7s/holochart-components:build: ℹ dist/legend-keys-fZgMckVH.development.js                   5.59 kB │ gzip:   2.39 kB
+@mk7s/holochart-components:build: ℹ dist/placement-CyDbPnpG.development.js.map                 5.10 kB │ gzip:   1.74 kB
+@mk7s/holochart-components:build: ℹ dist/layout-BBjoIrpK.development.js                        4.82 kB │ gzip:   1.83 kB
+@mk7s/holochart-components:build: ℹ dist/text-DWZrnST3.development.js                          4.05 kB │ gzip:   1.71 kB
+@mk7s/holochart-components:build: ℹ dist/dom-ea-033M6.development.js                           4.03 kB │ gzip:   1.88 kB
+@mk7s/holochart-components:build: ℹ dist/host-BzUVmqmK.development.js.map                      2.87 kB │ gzip:   1.35 kB
+@mk7s/holochart-components:build: ℹ dist/placement-CyDbPnpG.development.js                     2.35 kB │ gzip:   0.95 kB
+@mk7s/holochart-components:build: ℹ dist/host-BzUVmqmK.development.js                          1.46 kB │ gzip:   0.73 kB
+@mk7s/holochart-components:build: ℹ 36 files, total: 1.25 MB
+@mk7s/holochart-components:build: ✔ Build complete in 2289ms
+@mk7s/holochart-traces-basic:build: ℹ dist/index.development.js                  420.81 kB │ gzip: 126.25 kB
+@mk7s/holochart-traces-basic:build: ℹ dist/index.development.js.map              875.56 kB │ gzip: 230.26 kB
+@mk7s/holochart-traces-basic:build: ℹ dist/line-lod-Elc5G0Va.development.js.map   25.14 kB │ gzip:   7.71 kB
+@mk7s/holochart-traces-basic:build: ℹ dist/line-lod-Elc5G0Va.development.js       11.36 kB │ gzip:   4.10 kB
+@mk7s/holochart-traces-basic:build: ℹ dist/client-C7UAp0s7.development.js          3.80 kB │ gzip:   1.54 kB
+@mk7s/holochart-traces-basic:build: ℹ dist/client-C7UAp0s7.development.js.map      3.64 kB │ gzip:   1.44 kB
+@mk7s/holochart-traces-basic:build: ℹ dist/shared-DrrxzR-h.development.js.map      2.44 kB │ gzip:   1.18 kB
+@mk7s/holochart-traces-basic:build: ℹ dist/shared-DrrxzR-h.development.js          1.25 kB │ gzip:   0.66 kB
+@mk7s/holochart-traces-basic:build: ℹ 8 files, total: 1.34 MB
+@mk7s/holochart-traces-basic:build: (holochart:basic-worker-url plugin) [33m[SOURCEMAP_BROKEN] [0mSourcemap is likely to be incorrect: a plugin (holochart:basic-worker-url) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help: https://rolldown.rs/guide/troubleshooting#warning-sourcemap-is-likely-to-be-incorrect
+@mk7s/holochart-traces-basic:build: 
+@mk7s/holochart-traces-basic:build: ✔ Build complete in 2325ms
+@mk7s/holochart-components:build: ℹ dist/index.js                                234.48 kB │ gzip:  71.31 kB
+@mk7s/holochart-components:build: ℹ dist/index.js.map                            524.81 kB │ gzip: 138.55 kB
+@mk7s/holochart-components:build: ℹ dist/controls-updatemenus-YpUAaujC.js.map     39.64 kB │ gzip:  11.07 kB
+@mk7s/holochart-components:build: ℹ dist/margins-Clb0YVFe.js.map                  39.48 kB │ gzip:  11.60 kB
+@mk7s/holochart-components:build: ℹ dist/controls-rangeslider-CDtPMqKB.js.map     33.80 kB │ gzip:   9.96 kB
+@mk7s/holochart-components:build: ℹ dist/controls-sliders-CkjFFd5d.js.map         32.60 kB │ gzip:   9.48 kB
+@mk7s/holochart-components:build: ℹ dist/controls-rangeselector-DlgLUe5m.js.map   29.67 kB │ gzip:   9.23 kB
+@mk7s/holochart-components:build: ℹ dist/controls-selections-CVrLbDtF.js.map      24.20 kB │ gzip:   7.19 kB
+@mk7s/holochart-components:build: ℹ dist/controls-updatemenus-YpUAaujC.js         18.65 kB │ gzip:   5.57 kB
+@mk7s/holochart-components:build: ℹ dist/legend-scroll-SLr5JOkq.js.map            17.61 kB │ gzip:   5.61 kB
+@mk7s/holochart-components:build: ℹ dist/controls-shared-KTR0Dt6B.js.map          17.11 kB │ gzip:   5.51 kB
+@mk7s/holochart-components:build: ℹ dist/margins-Clb0YVFe.js                      16.97 kB │ gzip:   5.56 kB
+@mk7s/holochart-components:build: ℹ dist/controls-sliders-CkjFFd5d.js             16.93 kB │ gzip:   5.58 kB
+@mk7s/holochart-components:build: ℹ dist/controls-rangeslider-CDtPMqKB.js         15.35 kB │ gzip:   5.28 kB
+@mk7s/holochart-components:build: ℹ dist/controls-rangeselector-DlgLUe5m.js       14.48 kB │ gzip:   5.36 kB
+@mk7s/holochart-components:build: ℹ dist/layout-Bpi3YjwW.js.map                   14.35 kB │ gzip:   4.53 kB
+@mk7s/holochart-components:build: ℹ dist/batches-C0skAEpA.js.map                  13.73 kB │ gzip:   4.25 kB
+@mk7s/holochart-components:build: ℹ dist/layout-Bj4IWDov.js.map                   12.54 kB │ gzip:   4.13 kB
+@mk7s/holochart-components:build: ℹ dist/controls-selections-CVrLbDtF.js          11.84 kB │ gzip:   4.19 kB
+@mk7s/holochart-components:build: ℹ dist/legend-keys-BnmoL1xO.js.map              10.51 kB │ gzip:   3.85 kB
+@mk7s/holochart-components:build: ℹ dist/layout-C3g1faou.js.map                   10.50 kB │ gzip:   3.50 kB
+@mk7s/holochart-components:build: ℹ dist/legend-scroll-SLr5JOkq.js                 8.48 kB │ gzip:   3.06 kB
+@mk7s/holochart-components:build: ℹ dist/text-DWZrnST3.js.map                      8.43 kB │ gzip:   3.09 kB
+@mk7s/holochart-components:build: ℹ dist/controls-shared-KTR0Dt6B.js               8.25 kB │ gzip:   3.09 kB
+@mk7s/holochart-components:build: ℹ dist/batches-C0skAEpA.js                       7.11 kB │ gzip:   2.63 kB
+@mk7s/holochart-components:build: ℹ dist/layout-Bpi3YjwW.js                        6.87 kB │ gzip:   2.46 kB
+@mk7s/holochart-components:build: ℹ dist/dom-D1vofeD_.js.map                       6.33 kB │ gzip:   2.61 kB
+@mk7s/holochart-components:build: ℹ dist/layout-Bj4IWDov.js                        6.19 kB │ gzip:   2.41 kB
+@mk7s/holochart-components:build: ℹ dist/legend-keys-BnmoL1xO.js                   5.57 kB │ gzip:   2.38 kB
+@mk7s/holochart-components:build: ℹ dist/placement-CyDbPnpG.js.map                 5.09 kB │ gzip:   1.74 kB
+@mk7s/holochart-components:build: ℹ dist/layout-C3g1faou.js                        4.78 kB │ gzip:   1.82 kB
+@mk7s/holochart-components:build: ℹ dist/text-DWZrnST3.js                          4.04 kB │ gzip:   1.71 kB
+@mk7s/holochart-components:build: ℹ dist/dom-D1vofeD_.js                           4.01 kB │ gzip:   1.87 kB
+@mk7s/holochart-components:build: ℹ dist/host-BzUVmqmK.js.map                      2.85 kB │ gzip:   1.34 kB
+@mk7s/holochart-components:build: ℹ dist/placement-CyDbPnpG.js                     2.34 kB │ gzip:   0.95 kB
+@mk7s/holochart-components:build: ℹ dist/host-BzUVmqmK.js                          1.45 kB │ gzip:   0.72 kB
+@mk7s/holochart-components:build: ℹ dist/index.d.ts                              150.19 kB │ gzip:  32.63 kB
+@mk7s/holochart-components:build: ℹ 37 files, total: 1.38 MB
+@mk7s/holochart-components:build: ✔ Build complete in 2528ms
+@mk7s/holochart-traces-basic:build: ℹ dist/index.js                  393.61 kB │ gzip: 118.18 kB
+@mk7s/holochart-traces-basic:build: ℹ dist/index.js.map              872.47 kB │ gzip: 229.72 kB
+@mk7s/holochart-traces-basic:build: ℹ dist/line-lod-Elc5G0Va.js.map   25.13 kB │ gzip:   7.71 kB
+@mk7s/holochart-traces-basic:build: ℹ dist/line-lod-Elc5G0Va.js       11.35 kB │ gzip:   4.09 kB
+@mk7s/holochart-traces-basic:build: ℹ dist/client-tgF8lh-2.js          3.78 kB │ gzip:   1.53 kB
+@mk7s/holochart-traces-basic:build: ℹ dist/client-tgF8lh-2.js.map      3.63 kB │ gzip:   1.43 kB
+@mk7s/holochart-traces-basic:build: ℹ dist/shared-DrrxzR-h.js.map      2.43 kB │ gzip:   1.18 kB
+@mk7s/holochart-traces-basic:build: ℹ dist/shared-DrrxzR-h.js          1.23 kB │ gzip:   0.66 kB
+@mk7s/holochart-traces-basic:build: ℹ dist/index.d.ts                177.96 kB │ gzip:  33.90 kB
+@mk7s/holochart-traces-basic:build: ℹ 9 files, total: 1.49 MB
+@mk7s/holochart-traces-basic:build: (holochart:basic-worker-url plugin) [33m[SOURCEMAP_BROKEN] [0mSourcemap is likely to be incorrect: a plugin (holochart:basic-worker-url) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help: https://rolldown.rs/guide/troubleshooting#warning-sourcemap-is-likely-to-be-incorrect
+@mk7s/holochart-traces-basic:build: 
+@mk7s/holochart-traces-basic:build: ✔ Build complete in 2593ms
+@mk7s/holochart-traces-finance:build: cache miss, executing e5a4b1da51548fac
+@mk7s/holochart-traces-3d:build: cache miss, executing 3694099bed971c9d
+@mk7s/holochart-traces-stats:build: cache miss, executing cc02d1f748c5ae67
+@mk7s/holochart-traces-geo:build: cache miss, executing 749b90ff57a29489
+@mk7s/holochart-traces-hier:build: cache miss, executing 49464c8e16e9d034
+@mk7s/holochart-traces-3d:build: $ tsdown
+@mk7s/holochart-traces-stats:build: $ tsdown
+@mk7s/holochart-traces-hier:build: $ tsdown
+@mk7s/holochart-traces-finance:build: $ tsdown
+@mk7s/holochart-traces-geo:build: $ tsdown
+@mk7s/holochart-traces-hier:build: ℹ tsdown v0.23.0 powered by rolldown v1.2.9
+@mk7s/holochart-traces-finance:build: ℹ tsdown v0.23.0 powered by rolldown v1.2.9
+@mk7s/holochart-traces-3d:build: ℹ tsdown v0.23.0 powered by rolldown v1.2.9
+@mk7s/holochart-traces-stats:build: ℹ tsdown v0.23.0 powered by rolldown v1.2.9
+@mk7s/holochart-traces-geo:build: ℹ tsdown v0.23.0 powered by rolldown v1.2.9
+@mk7s/holochart-traces-hier:build: ℹ config file: /Users/sanjee/projects/holochart/packages/traces-hier/tsdown.config.ts 
+@mk7s/holochart-traces-hier:build: ℹ entry: src/index.ts
+@mk7s/holochart-traces-hier:build: ℹ target: es2022
+@mk7s/holochart-traces-hier:build: ℹ tsconfig: tsconfig.json
+@mk7s/holochart-traces-finance:build: ℹ config file: /Users/sanjee/projects/holochart/packages/traces-finance/tsdown.config.ts 
+@mk7s/holochart-traces-hier:build: ℹ entry: src/index.ts
+@mk7s/holochart-traces-hier:build: ℹ target: es2022
+@mk7s/holochart-traces-hier:build: ℹ tsconfig: tsconfig.json
+@mk7s/holochart-traces-hier:build: ℹ Build start
+@mk7s/holochart-traces-finance:build: ℹ entry: src/index.ts
+@mk7s/holochart-traces-finance:build: ℹ target: es2022
+@mk7s/holochart-traces-finance:build: ℹ tsconfig: tsconfig.json
+@mk7s/holochart-traces-finance:build: ℹ entry: src/shared/calc-stream.ts
+@mk7s/holochart-traces-finance:build: ℹ target: es2022
+@mk7s/holochart-traces-hier:build: ℹ Cleaning 45 files
+@mk7s/holochart-traces-finance:build: ℹ tsconfig: tsconfig.json
+@mk7s/holochart-traces-finance:build: ℹ entry: src/index.ts
+@mk7s/holochart-traces-finance:build: ℹ target: es2022
+@mk7s/holochart-traces-finance:build: ℹ tsconfig: tsconfig.json
+@mk7s/holochart-traces-finance:build: ℹ Build start
+@mk7s/holochart-traces-finance:build: ℹ Cleaning 26 files
+@mk7s/holochart-traces-3d:build: ℹ config file: /Users/sanjee/projects/holochart/packages/traces-3d/tsdown.config.ts 
+@mk7s/holochart-traces-3d:build: ℹ entry: src/index.ts
+@mk7s/holochart-traces-3d:build: ℹ target: es2022
+@mk7s/holochart-traces-3d:build: ℹ tsconfig: tsconfig.json
+@mk7s/holochart-traces-3d:build: ℹ entry: src/worker/client.ts
+@mk7s/holochart-traces-3d:build: ℹ target: es2022
+@mk7s/holochart-traces-3d:build: ℹ tsconfig: tsconfig.json
+@mk7s/holochart-traces-3d:build: 
+@mk7s/holochart-traces-3d:build:  WARN  `noExternal` is deprecated. Use `deps.alwaysBundle` instead.
+@mk7s/holochart-traces-3d:build: 
+@mk7s/holochart-traces-3d:build: ℹ entry: src/index.ts
+@mk7s/holochart-traces-3d:build: ℹ target: es2022
+@mk7s/holochart-traces-3d:build: ℹ tsconfig: tsconfig.json
+@mk7s/holochart-traces-3d:build: ℹ entry: src/worker/calc-worker.ts
+@mk7s/holochart-traces-3d:build: ℹ target: es2022
+@mk7s/holochart-traces-3d:build: ℹ tsconfig: tsconfig.json
+@mk7s/holochart-traces-3d:build: 
+@mk7s/holochart-traces-3d:build:  WARN  `noExternal` is deprecated. Use `deps.alwaysBundle` instead.
+@mk7s/holochart-traces-3d:build: 
+@mk7s/holochart-traces-3d:build: ℹ Build start
+@mk7s/holochart-traces-stats:build: ℹ config file: /Users/sanjee/projects/holochart/packages/traces-stats/tsdown.config.ts 
+@mk7s/holochart-traces-stats:build: ℹ entry: src/index.ts
+@mk7s/holochart-traces-stats:build: ℹ target: es2022
+@mk7s/holochart-traces-stats:build: ℹ tsconfig: tsconfig.json
+@mk7s/holochart-traces-stats:build: ℹ entry: src/worker/calc-worker.ts
+@mk7s/holochart-traces-stats:build: ℹ target: es2022
+@mk7s/holochart-traces-stats:build: ℹ tsconfig: tsconfig.json
+@mk7s/holochart-traces-stats:build: 
+@mk7s/holochart-traces-stats:build:  WARN  `noExternal` is deprecated. Use `deps.alwaysBundle` instead.
+@mk7s/holochart-traces-stats:build: 
+@mk7s/holochart-traces-stats:build: ℹ entry: src/worker/client.ts
+@mk7s/holochart-traces-stats:build: ℹ target: es2022
+@mk7s/holochart-traces-stats:build: ℹ tsconfig: tsconfig.json
+@mk7s/holochart-traces-stats:build: ℹ entry: src/index.ts
+@mk7s/holochart-traces-stats:build: ℹ target: es2022
+@mk7s/holochart-traces-stats:build: ℹ tsconfig: tsconfig.json
+@mk7s/holochart-traces-stats:build: 
+@mk7s/holochart-traces-stats:build:  WARN  `noExternal` is deprecated. Use `deps.alwaysBundle` instead.
+@mk7s/holochart-traces-stats:build: 
+@mk7s/holochart-traces-stats:build: ℹ Build start
+@mk7s/holochart-traces-3d:build: ℹ Cleaning 29 files
+@mk7s/holochart-traces-stats:build: ℹ Cleaning 69 files
+@mk7s/holochart-traces-geo:build: ℹ config file: /Users/sanjee/projects/holochart/packages/traces-geo/tsdown.config.ts 
+@mk7s/holochart-traces-geo:build: ℹ entry: src/index.ts
+@mk7s/holochart-traces-geo:build: ℹ target: es2022
+@mk7s/holochart-traces-geo:build: ℹ tsconfig: tsconfig.json
+@mk7s/holochart-traces-geo:build: ℹ entry: src/index.ts
+@mk7s/holochart-traces-geo:build: ℹ target: es2022
+@mk7s/holochart-traces-geo:build: ℹ tsconfig: tsconfig.json
+@mk7s/holochart-traces-geo:build: ℹ Build start
+@mk7s/holochart-traces-geo:build: ℹ Cleaning 38 files
+@mk7s/holochart-traces-finance:build: ℹ dist/index.development.js                        129.17 kB │ gzip: 37.91 kB
+@mk7s/holochart-traces-finance:build: ℹ dist/index.development.js.map                    269.23 kB │ gzip: 70.43 kB
+@mk7s/holochart-traces-finance:build: ℹ dist/indicator-view-B-G1oLhE.development.js.map   59.41 kB │ gzip: 15.76 kB
+@mk7s/holochart-traces-finance:build: ℹ dist/defaults-Dcf902n5.development.js.map         36.84 kB │ gzip:  9.67 kB
+@mk7s/holochart-traces-finance:build: ℹ dist/indicator-view-B-G1oLhE.development.js       29.54 kB │ gzip:  9.15 kB
+@mk7s/holochart-traces-finance:build: ℹ dist/calc-CJgfmQ66.development.js.map             26.40 kB │ gzip:  7.91 kB
+@mk7s/holochart-traces-finance:build: ℹ dist/defaults-Dcf902n5.development.js             21.10 kB │ gzip:  6.22 kB
+@mk7s/holochart-traces-finance:build: ℹ dist/calc-CJgfmQ66.development.js                 13.11 kB │ gzip:  4.54 kB
+@mk7s/holochart-traces-finance:build: ℹ dist/price-stream-D1CyxgzN.development.js.map      7.62 kB │ gzip:  2.62 kB
+@mk7s/holochart-traces-finance:build: ℹ dist/price-stream-D1CyxgzN.development.js          3.93 kB │ gzip:  1.54 kB
+@mk7s/holochart-traces-finance:build: ℹ dist/a11y-CXASZYPl.development.js.map              2.10 kB │ gzip:  0.97 kB
+@mk7s/holochart-traces-finance:build: ℹ dist/a11y-CXASZYPl.development.js                  0.68 kB │ gzip:  0.40 kB
+@mk7s/holochart-traces-finance:build: ℹ 12 files, total: 599.12 kB
+@mk7s/holochart-traces-geo:build: (holochart:strip-descriptions plugin) packages/traces-geo/src/choropleth/attributes.ts:167: `description` not stripped (not an attr.*() option); it ships in production builds.
+@mk7s/holochart-traces-geo:build: (holochart:strip-descriptions plugin) packages/traces-geo/src/choropleth/attributes.ts:172: `description` not stripped (not an attr.*() option); it ships in production builds.
+@mk7s/holochart-traces-geo:build: (holochart:strip-descriptions plugin) packages/traces-geo/src/choropleth/attributes.ts:176: `description` not stripped (not an attr.*() option); it ships in production builds.
+@mk7s/holochart-traces-finance:build: ✔ Build complete in 2827ms
+@mk7s/holochart-traces-finance:build: ℹ dist/script-stream.js  8.61 kB │ gzip: 3.64 kB
+@mk7s/holochart-traces-finance:build: ℹ 1 files, total: 8.61 kB
+@mk7s/holochart-traces-finance:build: ✔ Build complete in 2840ms
+@mk7s/holochart-traces-stats:build: ℹ dist/calc-client.js  72.77 kB │ gzip: 26.12 kB
+@mk7s/holochart-traces-stats:build: ℹ 1 files, total: 72.77 kB
+@mk7s/holochart-traces-stats:build: ✔ Build complete in 3214ms
+@mk7s/holochart-traces-stats:build: ℹ dist/calc-worker.js       61.20 kB │ gzip:  22.40 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/calc-worker.js.map  458.68 kB │ gzip: 121.88 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/calc-worker.d.ts      0.06 kB │ gzip:   0.08 kB
+@mk7s/holochart-traces-stats:build: ℹ 3 files, total: 519.94 kB
+@mk7s/holochart-traces-stats:build: [33m[PLUGIN_TIMINGS] [0mPlugin hooks ran for 488ms of this 3.2s build (15%).
+@mk7s/holochart-traces-stats:build: 1 hook is listed without a time. Its calls overlapped, so the time inside one call includes work from other calls. To find its cost, profile the build with `node --cpu-prof`:
+@mk7s/holochart-traces-stats:build:   - tsdown:deps resolveId (38 calls)
+@mk7s/holochart-traces-stats:build: See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+@mk7s/holochart-traces-stats:build: 
+@mk7s/holochart-traces-stats:build: ✔ Build complete in 3255ms
+@mk7s/holochart-traces-3d:build: ℹ dist/calc-client.js  48.00 kB │ gzip: 17.79 kB
+@mk7s/holochart-traces-3d:build: ℹ 1 files, total: 48.00 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/index.development.js                        214.93 kB │ gzip:  61.18 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/index.development.js.map                    430.66 kB │ gzip: 108.08 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/client-CPSMUVm_.development.js.map          186.44 kB │ gzip:  46.06 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/client-CPSMUVm_.development.js               86.53 kB │ gzip:  24.83 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/field-B9CXSdX1.development.js.map            79.26 kB │ gzip:  21.41 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/contour-view-DdxCmQs0.development.js.map     72.05 kB │ gzip:  20.02 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/level-text-Du-cJqkT.development.js.map       68.39 kB │ gzip:  18.56 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/bins-EtdGZ0h7.development.js.map             68.09 kB │ gzip:  19.63 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/calc-DCq4dzK6.development.js.map             53.95 kB │ gzip:  15.76 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/parcoords-view-BlfBir7n.development.js.map   47.82 kB │ gzip:  13.37 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/level-text-Du-cJqkT.development.js           36.97 kB │ gzip:  11.51 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/bins-EtdGZ0h7.development.js                 35.54 kB │ gzip:  11.81 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/field-B9CXSdX1.development.js                34.05 kB │ gzip:  11.02 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/hover-CQdySkSW.development.js.map            31.48 kB │ gzip:   9.47 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/contour-view-DdxCmQs0.development.js         30.07 kB │ gzip:   9.98 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/parcats-view-D8fm-j4g.development.js.map     29.63 kB │ gzip:   8.85 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/lines-CFUgrwpS.development.js.map            26.90 kB │ gzip:   8.55 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/calc-DCq4dzK6.development.js                 26.80 kB │ gzip:   9.20 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/parcoords-view-BlfBir7n.development.js       23.36 kB │ gzip:   7.75 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/common-DGa9FBIK.development.js.map           20.43 kB │ gzip:   6.39 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/colorscale-Ce6cq4d4.development.js.map       19.83 kB │ gzip:   6.38 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/a11y-Be7lAKQG.development.js.map             18.29 kB │ gzip:   5.92 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/native-calc-cd-28ftp.development.js.map      16.22 kB │ gzip:   5.40 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/lines-CFUgrwpS.development.js                14.10 kB │ gzip:   5.33 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/parcats-view-D8fm-j4g.development.js         13.44 kB │ gzip:   4.82 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/hover-CQdySkSW.development.js                13.15 kB │ gzip:   4.68 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/common-DGa9FBIK.development.js               11.72 kB │ gzip:   4.21 kB
+@mk7s/holochart-traces-3d:build: [33m[PLUGIN_TIMINGS] [0mPlugin hooks ran for 3.0s of this 3.4s build (90%).
+@mk7s/holochart-traces-3d:build: 1 hook is listed without a time. Its calls overlapped, so the time inside one call includes work from other calls. To find its cost, profile the build with `node --cpu-prof`:
+@mk7s/holochart-traces-3d:build:   - tsdown:deps resolveId (44 calls)
+@mk7s/holochart-traces-3d:build: See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+@mk7s/holochart-traces-3d:build: 
+@mk7s/holochart-traces-stats:build: ℹ dist/colorscale-Ce6cq4d4.development.js           11.50 kB │ gzip:   4.07 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/a11y-Be7lAKQG.development.js                  7.05 kB │ gzip:   2.67 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/native-calc-cd-28ftp.development.js           6.49 kB │ gzip:   2.49 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/data-CDblMTs-.development.js.map              1.98 kB │ gzip:   0.92 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/data-CDblMTs-.development.js                  1.13 kB │ gzip:   0.56 kB
+@mk7s/holochart-traces-stats:build: ℹ 32 files, total: 1.74 MB
+@mk7s/holochart-traces-stats:build: (holochart:stats-worker-url plugin) [33m[SOURCEMAP_BROKEN] [0mSourcemap is likely to be incorrect: a plugin (holochart:stats-worker-url) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help: https://rolldown.rs/guide/troubleshooting#warning-sourcemap-is-likely-to-be-incorrect
+@mk7s/holochart-traces-stats:build: 
+@mk7s/holochart-traces-3d:build: ✔ Build complete in 3420ms
+@mk7s/holochart-traces-stats:build: ✔ Build complete in 3417ms
+@mk7s/holochart-traces-3d:build: ℹ dist/calc-worker.js       37.88 kB │ gzip: 14.53 kB
+@mk7s/holochart-traces-3d:build: ℹ dist/calc-worker.js.map  294.03 kB │ gzip: 73.97 kB
+@mk7s/holochart-traces-3d:build: ℹ dist/calc-worker.d.ts      0.05 kB │ gzip:  0.07 kB
+@mk7s/holochart-traces-3d:build: ℹ 3 files, total: 331.97 kB
+@mk7s/holochart-traces-3d:build: [33m[PLUGIN_TIMINGS] [0mPlugin hooks ran for 261ms of this 3.4s build (8%).
+@mk7s/holochart-traces-3d:build: 1 hook is listed without a time. Its calls overlapped, so the time inside one call includes work from other calls. To find its cost, profile the build with `node --cpu-prof`:
+@mk7s/holochart-traces-3d:build:   - tsdown:deps resolveId (34 calls)
+@mk7s/holochart-traces-3d:build: See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+@mk7s/holochart-traces-3d:build: 
+@mk7s/holochart-traces-3d:build: ✔ Build complete in 3424ms
+@mk7s/holochart-traces-hier:build: ℹ dist/index.development.js                       47.45 kB │ gzip: 13.66 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/index.development.js.map                   89.45 kB │ gzip: 22.72 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/view-jtbhsGL1.development.js.map           80.47 kB │ gzip: 23.08 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/model-C_aKXqh7.development.js.map          77.19 kB │ gzip: 21.35 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/layout-LMda7Jdh.development.js.map         64.00 kB │ gzip: 18.29 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/treemap-view-CLP8ZTPI.development.js.map   49.71 kB │ gzip: 14.13 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/sankey-view-B3TNJqgC.development.js.map    41.98 kB │ gzip: 12.14 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/view-jtbhsGL1.development.js               41.51 kB │ gzip: 13.73 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/sunburst-view-BaFwRzHc.development.js.map  37.23 kB │ gzip: 11.28 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/model-C_aKXqh7.development.js              32.29 kB │ gzip: 10.63 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/flow-B8pZ6rw0.development.js.map           27.86 kB │ gzip:  9.24 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/layout-LMda7Jdh.development.js             27.75 kB │ gzip:  9.30 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/treemap-view-CLP8ZTPI.development.js       23.32 kB │ gzip:  7.68 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/layout-BsXmUU02.development.js.map         20.66 kB │ gzip:  6.59 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/sankey-view-B3TNJqgC.development.js        19.71 kB │ gzip:  6.76 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/hover-DUx68TXX.development.js.map          18.37 kB │ gzip:  5.61 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/sunburst-view-BaFwRzHc.development.js      16.59 kB │ gzip:  5.74 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/flow-B8pZ6rw0.development.js               15.87 kB │ gzip:  6.14 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/a11y-CgzrtD89.development.js.map           10.57 kB │ gzip:  3.51 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/hover-DUx68TXX.development.js               9.79 kB │ gzip:  3.52 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/layout-BsXmUU02.development.js              8.21 kB │ gzip:  3.04 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/a11y-CgzrtD89.development.js                3.78 kB │ gzip:  1.49 kB
+@mk7s/holochart-traces-hier:build: ℹ 22 files, total: 763.75 kB
+@mk7s/holochart-traces-hier:build: ✔ Build complete in 3727ms
+@mk7s/holochart-traces-geo:build: ℹ dist/index.development.js                           250.99 kB │ gzip:  76.51 kB
+@mk7s/holochart-traces-geo:build: ℹ dist/index.development.js.map                       512.88 kB │ gzip: 139.79 kB
+@mk7s/holochart-traces-geo:build: ℹ dist/globe-loader-CwCQCK4A.development.js.map       131.68 kB │ gzip:  35.78 kB
+@mk7s/holochart-traces-geo:build: ℹ dist/globe-BwkOC4KQ.development.js.map              100.99 kB │ gzip:  27.28 kB
+@mk7s/holochart-traces-geo:build: ℹ dist/globe-loader-CwCQCK4A.development.js            71.10 kB │ gzip:  21.60 kB
+@mk7s/holochart-traces-geo:build: ℹ dist/globe-DJvFZxzE.development.js.map               57.05 kB │ gzip:  16.12 kB
+@mk7s/holochart-traces-geo:build: ℹ dist/globe-BwkOC4KQ.development.js                   45.86 kB │ gzip:  14.35 kB
+@mk7s/holochart-traces-geo:build: ℹ dist/globe-layers-CZq77qzW.development.js.map        23.25 kB │ gzip:   7.33 kB
+@mk7s/holochart-traces-geo:build: ℹ dist/globe-DJvFZxzE.development.js                   22.42 kB │ gzip:   6.93 kB
+@mk7s/holochart-traces-geo:build: ℹ dist/globe-DP_bwDxd.development.js.map               14.35 kB │ gzip:   4.91 kB
+@mk7s/holochart-traces-geo:build: ℹ dist/globe-layers-CZq77qzW.development.js            13.33 kB │ gzip:   4.71 kB
+@mk7s/holochart-traces-geo:build: ℹ dist/a11y-_d36Chu4.development.js.map                10.12 kB │ gzip:   3.77 kB
+@mk7s/holochart-traces-geo:build: ℹ dist/projections-extra-C0lSyNk-.development.js.map    5.32 kB │ gzip:   1.84 kB
+@mk7s/holochart-traces-geo:build: ℹ dist/globe-DP_bwDxd.development.js                    5.02 kB │ gzip:   1.98 kB
+@mk7s/holochart-traces-geo:build: ℹ dist/projections-extra-C0lSyNk-.development.js        3.24 kB │ gzip:   1.16 kB
+@mk7s/holochart-traces-geo:build: ℹ dist/a11y-_d36Chu4.development.js                     3.06 kB │ gzip:   1.34 kB
+@mk7s/holochart-traces-geo:build: ℹ 16 files, total: 1.27 MB
+@mk7s/holochart-traces-geo:build: ✔ Build complete in 3909ms
+@mk7s/holochart-traces-3d:build: ℹ dist/index.development.js                   387.40 kB │ gzip: 118.75 kB
+@mk7s/holochart-traces-3d:build: ℹ dist/index.development.js.map               779.12 kB │ gzip: 203.50 kB
+@mk7s/holochart-traces-3d:build: ℹ dist/far-walls-RjZwhr8P.development.js.map  181.72 kB │ gzip:  49.81 kB
+@mk7s/holochart-traces-3d:build: ℹ dist/client-D3CkHDNb.development.js.map     114.68 kB │ gzip:  28.22 kB
+@mk7s/holochart-traces-3d:build: ℹ dist/view-DaK0uSVg.development.js.map       114.16 kB │ gzip:  30.73 kB
+@mk7s/holochart-traces-3d:build: ℹ dist/far-walls-RjZwhr8P.development.js       97.06 kB │ gzip:  30.87 kB
+@mk7s/holochart-traces-3d:build: ℹ dist/shared-BRmaOgDg.development.js.map      57.50 kB │ gzip:  16.53 kB
+@mk7s/holochart-traces-3d:build: ℹ dist/client-D3CkHDNb.development.js          55.70 kB │ gzip:  16.28 kB
+@mk7s/holochart-traces-3d:build: ℹ dist/view-DaK0uSVg.development.js            55.01 kB │ gzip:  17.04 kB
+@mk7s/holochart-traces-3d:build: ℹ dist/shared-BRmaOgDg.development.js          27.04 kB │ gzip:   9.23 kB
+@mk7s/holochart-traces-3d:build: ℹ dist/a11y-C55xV18S.development.js.map        15.08 kB │ gzip:   5.20 kB
+@mk7s/holochart-traces-3d:build: ℹ dist/a11y-C55xV18S.development.js             5.83 kB │ gzip:   2.40 kB
+@mk7s/holochart-traces-3d:build: ℹ 12 files, total: 1.89 MB
+@mk7s/holochart-traces-3d:build: (holochart:3d-worker-url plugin) [33m[SOURCEMAP_BROKEN] [0mSourcemap is likely to be incorrect: a plugin (holochart:3d-worker-url) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help: https://rolldown.rs/guide/troubleshooting#warning-sourcemap-is-likely-to-be-incorrect
+@mk7s/holochart-traces-3d:build: 
+@mk7s/holochart-traces-3d:build: ✔ Build complete in 4168ms
+@mk7s/holochart-traces-finance:build: ℹ dist/index.js                        120.11 kB │ gzip: 35.32 kB
+@mk7s/holochart-traces-finance:build: ℹ dist/index.js.map                    268.04 kB │ gzip: 70.17 kB
+@mk7s/holochart-traces-finance:build: ℹ dist/indicator-view-DxW5KxCi.js.map   59.40 kB │ gzip: 15.75 kB
+@mk7s/holochart-traces-finance:build: ℹ dist/defaults-CxjidpGg.js.map         35.97 kB │ gzip:  9.54 kB
+@mk7s/holochart-traces-finance:build: ℹ dist/indicator-view-DxW5KxCi.js       29.52 kB │ gzip:  9.14 kB
+@mk7s/holochart-traces-finance:build: ℹ dist/calc-CJgfmQ66.js.map             26.39 kB │ gzip:  7.90 kB
+@mk7s/holochart-traces-finance:build: ℹ dist/defaults-CxjidpGg.js             14.85 kB │ gzip:  4.34 kB
+@mk7s/holochart-traces-finance:build: ℹ dist/calc-CJgfmQ66.js                 13.10 kB │ gzip:  4.53 kB
+@mk7s/holochart-traces-finance:build: ℹ dist/price-stream-BayVWOfp.js.map      7.61 kB │ gzip:  2.62 kB
+@mk7s/holochart-traces-finance:build: ℹ dist/price-stream-BayVWOfp.js          3.90 kB │ gzip:  1.54 kB
+@mk7s/holochart-traces-finance:build: ℹ dist/a11y-CXASZYPl.js.map              2.09 kB │ gzip:  0.96 kB
+@mk7s/holochart-traces-finance:build: ℹ dist/a11y-CXASZYPl.js                  0.67 kB │ gzip:  0.39 kB
+@mk7s/holochart-traces-finance:build: ℹ dist/index.d.ts                      111.12 kB │ gzip: 16.57 kB
+@mk7s/holochart-traces-finance:build: ℹ 13 files, total: 692.75 kB
+@mk7s/holochart-traces-finance:build: [33m[PLUGIN_TIMINGS] [0mPlugin hooks ran for 4.1s of this 4.2s build (98%).
+@mk7s/holochart-traces-finance:build: The slowest hooks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is included):
+@mk7s/holochart-traces-finance:build:   - rolldown-plugin-dts:generate load (80%, 3.3s, 22 calls)
+@mk7s/holochart-traces-finance:build: Additional hook time came from the hooks below and from hooks under 1s.
+@mk7s/holochart-traces-finance:build: 2 hooks are listed without a time. Their calls overlapped, so the time inside one call includes work from other calls. To find their cost, profile the build with `node --cpu-prof`:
+@mk7s/holochart-traces-finance:build:   - rolldown-plugin-dts:resolver resolveId (1174 calls)
+@mk7s/holochart-traces-finance:build:   - rolldown-plugin-dts:fake-js transform (22 calls)
+@mk7s/holochart-traces-finance:build: See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+@mk7s/holochart-traces-finance:build: 
+@mk7s/holochart-traces-finance:build: ✔ Build complete in 4204ms
+@mk7s/holochart-traces-geo:build: ℹ Hint: consider adding deps.onlyBundle option to avoid unintended bundling of dependencies, or set deps.onlyBundle: false to disable this hint.
+@mk7s/holochart-traces-geo:build: See more at https://tsdown.dev/options/dependencies#deps-onlybundle
+@mk7s/holochart-traces-geo:build: Detected dependencies in bundle:
+@mk7s/holochart-traces-geo:build: - @types/geojson
+@mk7s/holochart-traces-hier:build: ℹ dist/index.js                        34.14 kB │ gzip:  9.34 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/index.js.map                    88.06 kB │ gzip: 22.52 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/view-jtbhsGL1.js.map            80.45 kB │ gzip: 23.07 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/model-C_aKXqh7.js.map           77.18 kB │ gzip: 21.34 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/layout-DuulJtrR.js.map          63.98 kB │ gzip: 18.28 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/treemap-view-Dt74Kq1W.js.map    49.70 kB │ gzip: 14.12 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/sankey-view-USikPLpj.js.map     41.96 kB │ gzip: 12.13 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/view-jtbhsGL1.js                41.49 kB │ gzip: 13.72 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/sunburst-view-tOZzSak7.js.map   37.22 kB │ gzip: 11.27 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/model-C_aKXqh7.js               32.28 kB │ gzip: 10.63 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/flow-DxEHLajB.js.map            27.85 kB │ gzip:  9.23 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/layout-DuulJtrR.js              27.71 kB │ gzip:  9.29 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/treemap-view-Dt74Kq1W.js        23.28 kB │ gzip:  7.67 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/layout-C3JGEdke.js.map          20.65 kB │ gzip:  6.58 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/sankey-view-USikPLpj.js         19.66 kB │ gzip:  6.75 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/hover-D59NUORr.js.map           18.36 kB │ gzip:  5.60 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/sunburst-view-tOZzSak7.js       16.55 kB │ gzip:  5.73 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/flow-DxEHLajB.js                15.85 kB │ gzip:  6.13 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/a11y-CgzrtD89.js.map            10.56 kB │ gzip:  3.50 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/hover-D59NUORr.js                9.77 kB │ gzip:  3.51 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/layout-C3JGEdke.js               8.18 kB │ gzip:  3.03 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/a11y-CgzrtD89.js                 3.77 kB │ gzip:  1.48 kB
+@mk7s/holochart-traces-hier:build: ℹ dist/index.d.ts                     110.62 kB │ gzip: 16.12 kB
+@mk7s/holochart-traces-hier:build: ℹ 23 files, total: 859.28 kB
+@mk7s/holochart-traces-hier:build: [33m[PLUGIN_TIMINGS] [0mPlugin hooks ran for 4.2s of this 4.3s build (98%).
+@mk7s/holochart-traces-hier:build: The slowest hooks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is included):
+@mk7s/holochart-traces-hier:build:   - rolldown-plugin-dts:generate load (73%, 3.1s, 26 calls)
+@mk7s/holochart-traces-hier:build: Additional hook time came from the hooks below and from hooks under 1s.
+@mk7s/holochart-traces-hier:build: 2 hooks are listed without a time. Their calls overlapped, so the time inside one call includes work from other calls. To find their cost, profile the build with `node --cpu-prof`:
+@mk7s/holochart-traces-hier:build:   - rolldown-plugin-dts:resolver resolveId (1132 calls)
+@mk7s/holochart-traces-hier:build:   - rolldown-plugin-dts:fake-js transform (26 calls)
+@mk7s/holochart-traces-hier:build: See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+@mk7s/holochart-traces-hier:build: 
+@mk7s/holochart-traces-hier:build: ✔ Build complete in 4326ms
+@mk7s/holochart-traces-geo:build: ℹ dist/index.js                           245.24 kB │ gzip:  74.34 kB
+@mk7s/holochart-traces-geo:build: ℹ dist/base-50m.js                        691.00 kB │ gzip: 189.01 kB
+@mk7s/holochart-traces-geo:build: ℹ dist/index.js.map                       512.47 kB │ gzip: 139.71 kB
+@mk7s/holochart-traces-geo:build: ℹ dist/extras-50m.js                      408.24 kB │ gzip: 110.90 kB
+@mk7s/holochart-traces-geo:build: ℹ dist/globe-loader-eMqiyLg8.js.map       130.93 kB │ gzip:  35.69 kB
+@mk7s/holochart-traces-geo:build: ℹ dist/base-110m.js                       104.59 kB │ gzip:  32.04 kB
+@mk7s/holochart-traces-geo:build: ℹ dist/globe-BwkOC4KQ.js.map              100.98 kB │ gzip:  27.27 kB
+@mk7s/holochart-traces-geo:build: ℹ dist/globe-loader-eMqiyLg8.js            65.19 kB │ gzip:  19.96 kB
+@mk7s/holochart-traces-geo:build: ℹ dist/globe-DJvFZxzE.js.map               57.04 kB │ gzip:  16.11 kB
+@mk7s/holochart-traces-geo:build: ℹ dist/globe-BwkOC4KQ.js                   45.85 kB │ gzip:  14.34 kB
+@mk7s/holochart-traces-geo:build: ℹ dist/country-names.js                    42.84 kB │ gzip:  17.24 kB
+@mk7s/holochart-traces-geo:build: ℹ dist/extras-110m.js                      29.67 kB │ gzip:   8.89 kB
+@mk7s/holochart-traces-geo:build: ℹ dist/globe-layers-DJ6_63-S.js.map        23.24 kB │ gzip:   7.32 kB
+@mk7s/holochart-traces-geo:build: ℹ dist/globe-DJvFZxzE.js                   22.41 kB │ gzip:   6.92 kB
+@mk7s/holochart-traces-geo:build: ℹ dist/globe-DP_bwDxd.js.map               14.34 kB │ gzip:   4.90 kB
+@mk7s/holochart-traces-geo:build: ℹ dist/globe-layers-DJ6_63-S.js            13.30 kB │ gzip:   4.70 kB
+@mk7s/holochart-traces-geo:build: ℹ dist/a11y-_d36Chu4.js.map                10.11 kB │ gzip:   3.76 kB
+@mk7s/holochart-traces-geo:build: ℹ dist/projections-extra-C0lSyNk-.js.map    5.30 kB │ gzip:   1.83 kB
+@mk7s/holochart-traces-geo:build: ℹ dist/globe-DP_bwDxd.js                    5.01 kB │ gzip:   1.97 kB
+@mk7s/holochart-traces-geo:build: ℹ dist/projections-extra-C0lSyNk-.js        3.23 kB │ gzip:   1.15 kB
+@mk7s/holochart-traces-geo:build: ℹ dist/a11y-_d36Chu4.js                     3.05 kB │ gzip:   1.33 kB
+@mk7s/holochart-traces-geo:build: ℹ dist/index.d.ts                          90.40 kB │ gzip:  21.03 kB
+@mk7s/holochart-traces-geo:build: ℹ 22 files, total: 2.62 MB
+@mk7s/holochart-traces-geo:build: [33m[PLUGIN_TIMINGS] [0mPlugin hooks ran for 4.3s of this 4.4s build (97%).
+@mk7s/holochart-traces-geo:build: The slowest hooks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is included):
+@mk7s/holochart-traces-geo:build:   - rolldown-plugin-dts:generate load (72%, 3.1s, 20 calls)
+@mk7s/holochart-traces-geo:build: Additional hook time came from the hooks below and from hooks under 1s.
+@mk7s/holochart-traces-geo:build: 3 hooks are listed without a time. Their calls overlapped, so the time inside one call includes work from other calls. To find their cost, profile the build with `node --cpu-prof`:
+@mk7s/holochart-traces-geo:build:   - rolldown-plugin-dts:resolver resolveId (858 calls)
+@mk7s/holochart-traces-geo:build:   - rolldown-plugin-dts:fake-js transform (21 calls)
+@mk7s/holochart-traces-geo:build:   - tsdown:deps resolveId (1199 calls)
+@mk7s/holochart-traces-geo:build: See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+@mk7s/holochart-traces-geo:build: 
+@mk7s/holochart-traces-geo:build: ✔ Build complete in 4424ms
+@mk7s/holochart-traces-stats:build: ℹ dist/index.js                        191.19 kB │ gzip:  54.06 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/index.js.map                    428.09 kB │ gzip: 107.63 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/client-CIlDkUDc.js.map          186.43 kB │ gzip:  46.05 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/client-CIlDkUDc.js               86.47 kB │ gzip:  24.81 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/field-B9CXSdX1.js.map            79.25 kB │ gzip:  21.40 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/contour-view-DXnBkcXB.js.map     72.03 kB │ gzip:  20.02 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/bins-EtdGZ0h7.js.map             68.08 kB │ gzip:  19.62 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/level-text-CGmVU5bc.js.map       67.98 kB │ gzip:  18.50 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/calc-DCq4dzK6.js.map             53.93 kB │ gzip:  15.75 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/parcoords-view-veHlb8JA.js.map   47.81 kB │ gzip:  13.36 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/bins-EtdGZ0h7.js                 35.53 kB │ gzip:  11.81 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/field-B9CXSdX1.js                34.03 kB │ gzip:  11.01 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/level-text-CGmVU5bc.js           33.02 kB │ gzip:  10.34 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/hover-9uWpVzxE.js.map            31.46 kB │ gzip:   9.46 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/contour-view-DXnBkcXB.js         30.04 kB │ gzip:   9.97 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/parcats-view-7f91buej.js.map     29.62 kB │ gzip:   8.84 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/lines-BMaUxQPv.js.map            26.89 kB │ gzip:   8.54 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/calc-DCq4dzK6.js                 26.79 kB │ gzip:   9.19 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/parcoords-view-veHlb8JA.js       23.32 kB │ gzip:   7.74 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/common-CvojFeDO.js.map           20.26 kB │ gzip:   6.37 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/colorscale-qKGfslB7.js.map       19.73 kB │ gzip:   6.36 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/a11y-Be7lAKQG.js.map             18.28 kB │ gzip:   5.91 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/native-calc-BGKj2dgH.js.map      16.21 kB │ gzip:   5.39 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/lines-BMaUxQPv.js                14.07 kB │ gzip:   5.32 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/parcats-view-7f91buej.js         13.41 kB │ gzip:   4.81 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/hover-9uWpVzxE.js                13.13 kB │ gzip:   4.67 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/colorscale-qKGfslB7.js           10.27 kB │ gzip:   3.70 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/common-CvojFeDO.js               10.25 kB │ gzip:   3.74 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/a11y-Be7lAKQG.js                  7.03 kB │ gzip:   2.66 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/native-calc-BGKj2dgH.js           6.44 kB │ gzip:   2.48 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/data-CDblMTs-.js.map              1.97 kB │ gzip:   0.91 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/data-CDblMTs-.js                  1.12 kB │ gzip:   0.55 kB
+@mk7s/holochart-traces-stats:build: ℹ dist/index.d.ts                      237.62 kB │ gzip:  37.91 kB
+@mk7s/holochart-traces-stats:build: ℹ 33 files, total: 1.94 MB
+@mk7s/holochart-traces-stats:build: (holochart:stats-worker-url plugin) [33m[SOURCEMAP_BROKEN] [0mSourcemap is likely to be incorrect: a plugin (holochart:stats-worker-url) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help: https://rolldown.rs/guide/troubleshooting#warning-sourcemap-is-likely-to-be-incorrect
+@mk7s/holochart-traces-stats:build: 
+@mk7s/holochart-traces-stats:build: [33m[PLUGIN_TIMINGS] [0mPlugin hooks ran for 4.5s of this 4.6s build (98%).
+@mk7s/holochart-traces-stats:build: The slowest hooks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is included):
+@mk7s/holochart-traces-stats:build:   - rolldown-plugin-dts:generate load (71%, 3.3s, 68 calls)
+@mk7s/holochart-traces-stats:build: Additional hook time came from the hooks below and from hooks under 1s.
+@mk7s/holochart-traces-stats:build: 2 hooks are listed without a time. Their calls overlapped, so the time inside one call includes work from other calls. To find their cost, profile the build with `node --cpu-prof`:
+@mk7s/holochart-traces-stats:build:   - rolldown-plugin-dts:resolver resolveId (2938 calls)
+@mk7s/holochart-traces-stats:build:   - rolldown-plugin-dts:fake-js transform (68 calls)
+@mk7s/holochart-traces-stats:build: See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+@mk7s/holochart-traces-stats:build: 
+@mk7s/holochart-traces-stats:build: ✔ Build complete in 4631ms
+@mk7s/holochart-traces-3d:build: ℹ dist/index.js                   367.96 kB │ gzip: 112.94 kB
+@mk7s/holochart-traces-3d:build: ℹ dist/index.js.map               776.98 kB │ gzip: 203.00 kB
+@mk7s/holochart-traces-3d:build: ℹ dist/far-walls-GG9wnIoh.js.map  181.04 kB │ gzip:  49.70 kB
+@mk7s/holochart-traces-3d:build: ℹ dist/client-DLgb2jxq.js.map     114.67 kB │ gzip:  28.21 kB
+@mk7s/holochart-traces-3d:build: ℹ dist/view-VQKhuy8S.js.map       114.15 kB │ gzip:  30.72 kB
+@mk7s/holochart-traces-3d:build: ℹ dist/far-walls-GG9wnIoh.js       89.20 kB │ gzip:  28.38 kB
+@mk7s/holochart-traces-3d:build: ℹ dist/shared-BRmaOgDg.js.map      57.49 kB │ gzip:  16.52 kB
+@mk7s/holochart-traces-3d:build: ℹ dist/client-DLgb2jxq.js          55.67 kB │ gzip:  16.26 kB
+@mk7s/holochart-traces-3d:build: ℹ dist/view-VQKhuy8S.js            54.99 kB │ gzip:  17.02 kB
+@mk7s/holochart-traces-3d:build: ℹ dist/shared-BRmaOgDg.js          27.03 kB │ gzip:   9.22 kB
+@mk7s/holochart-traces-3d:build: ℹ dist/a11y-C55xV18S.js.map        15.07 kB │ gzip:   5.19 kB
+@mk7s/holochart-traces-3d:build: ℹ dist/a11y-C55xV18S.js             5.82 kB │ gzip:   2.39 kB
+@mk7s/holochart-traces-3d:build: ℹ dist/index.d.ts                 225.55 kB │ gzip:  29.77 kB
+@mk7s/holochart-traces-3d:build: ℹ 13 files, total: 2.09 MB
+@mk7s/holochart-traces-3d:build: (holochart:3d-worker-url plugin) [33m[SOURCEMAP_BROKEN] [0mSourcemap is likely to be incorrect: a plugin (holochart:3d-worker-url) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help: https://rolldown.rs/guide/troubleshooting#warning-sourcemap-is-likely-to-be-incorrect
+@mk7s/holochart-traces-3d:build: 
+@mk7s/holochart-traces-3d:build: [33m[PLUGIN_TIMINGS] [0mPlugin hooks ran for 4.6s of this 4.6s build (99%).
+@mk7s/holochart-traces-3d:build: The slowest hooks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is included):
+@mk7s/holochart-traces-3d:build:   - rolldown-plugin-dts:generate load (75%, 3.5s, 49 calls)
+@mk7s/holochart-traces-3d:build: Additional hook time came from the hooks below and from hooks under 1s.
+@mk7s/holochart-traces-3d:build: 2 hooks are listed without a time. Their calls overlapped, so the time inside one call includes work from other calls. To find their cost, profile the build with `node --cpu-prof`:
+@mk7s/holochart-traces-3d:build:   - rolldown-plugin-dts:resolver resolveId (2762 calls)
+@mk7s/holochart-traces-3d:build:   - rolldown-plugin-dts:fake-js transform (49 calls)
+@mk7s/holochart-traces-3d:build: See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+@mk7s/holochart-traces-3d:build: 
+@mk7s/holochart-traces-3d:build: ✔ Build complete in 4676ms
+@mk7s/holochart-traces-sci:build: cache miss, executing 1614bbc86dbe3e56
+@mk7s/holochart-traces-graph:build: cache miss, executing 84b758070d63e63b
+@mk7s/holochart-traces-sci:build: $ tsdown
+@mk7s/holochart-traces-graph:build: $ tsdown
+@mk7s/holochart-traces-sci:build: ℹ tsdown v0.23.0 powered by rolldown v1.2.9
+@mk7s/holochart-traces-graph:build: ℹ tsdown v0.23.0 powered by rolldown v1.2.9
+@mk7s/holochart-traces-sci:build: ℹ config file: /Users/sanjee/projects/holochart/packages/traces-sci/tsdown.config.ts 
+@mk7s/holochart-traces-sci:build: ℹ entry: src/index.ts
+@mk7s/holochart-traces-sci:build: ℹ target: es2022
+@mk7s/holochart-traces-sci:build: ℹ tsconfig: tsconfig.json
+@mk7s/holochart-traces-sci:build: ℹ entry: src/index.ts
+@mk7s/holochart-traces-sci:build: ℹ target: es2022
+@mk7s/holochart-traces-sci:build: ℹ tsconfig: tsconfig.json
+@mk7s/holochart-traces-sci:build: ℹ Build start
+@mk7s/holochart-traces-sci:build: ℹ Cleaning 9 files
+@mk7s/holochart-traces-graph:build: ℹ config file: /Users/sanjee/projects/holochart/packages/traces-graph/tsdown.config.ts 
+@mk7s/holochart-traces-graph:build: ℹ entry: src/worker/layout-worker.ts
+@mk7s/holochart-traces-graph:build: ℹ target: es2022
+@mk7s/holochart-traces-graph:build: ℹ tsconfig: tsconfig.json
+@mk7s/holochart-traces-graph:build: 
+@mk7s/holochart-traces-graph:build:  WARN  `noExternal` is deprecated. Use `deps.alwaysBundle` instead.
+@mk7s/holochart-traces-graph:build: 
+@mk7s/holochart-traces-graph:build: ℹ entry: src/index.ts
+@mk7s/holochart-traces-graph:build: ℹ target: es2022
+@mk7s/holochart-traces-graph:build: ℹ tsconfig: tsconfig.json
+@mk7s/holochart-traces-graph:build: ℹ entry: src/index.ts
+@mk7s/holochart-traces-graph:build: ℹ target: es2022
+@mk7s/holochart-traces-graph:build: ℹ tsconfig: tsconfig.json
+@mk7s/holochart-traces-graph:build: ℹ Build start
+@mk7s/holochart-traces-graph:build: ℹ Cleaning 20 files
+@mk7s/holochart-traces-sci:build: ℹ dist/index.development.js              205.47 kB │ gzip:  59.65 kB
+@mk7s/holochart-traces-sci:build: ℹ dist/index.development.js.map          431.19 kB │ gzip: 109.41 kB
+@mk7s/holochart-traces-sci:build: ℹ dist/a11y-DQfpHRA_.development.js.map    4.52 kB │ gzip:   1.72 kB
+@mk7s/holochart-traces-sci:build: ℹ dist/a11y-DQfpHRA_.development.js        1.51 kB │ gzip:   0.72 kB
+@mk7s/holochart-traces-sci:build: ℹ 4 files, total: 642.70 kB
+@mk7s/holochart-traces-sci:build: ✔ Build complete in 1982ms
+@mk7s/holochart-traces-graph:build: (holochart:strip-descriptions plugin) packages/traces-graph/src/graph3d/attributes.ts:56: `description` not stripped (not an attr.*() option); it ships in production builds.
+@mk7s/holochart-traces-graph:build: (holochart:strip-descriptions plugin) packages/traces-graph/src/graph3d/attributes.ts:60: `description` not stripped (not an attr.*() option); it ships in production builds.
+@mk7s/holochart-traces-graph:build: (holochart:strip-descriptions plugin) packages/traces-graph/src/graph3d/attributes.ts:63: `description` not stripped (not an attr.*() option); it ships in production builds.
+@mk7s/holochart-traces-graph:build: (holochart:strip-descriptions plugin) packages/traces-graph/src/graph3d/attributes.ts:69: `description` not stripped (not an attr.*() option); it ships in production builds.
+@mk7s/holochart-traces-graph:build: (holochart:strip-descriptions plugin) packages/traces-graph/src/graph3d/attributes.ts:74: `description` not stripped (not an attr.*() option); it ships in production builds.
+@mk7s/holochart-traces-graph:build: (holochart:strip-descriptions plugin) packages/traces-graph/src/graph3d/attributes.ts:87: `description` not stripped (not an attr.*() option); it ships in production builds.
+@mk7s/holochart-traces-graph:build: (holochart:strip-descriptions plugin) packages/traces-graph/src/graph3d/attributes.ts:93: `description` not stripped (not an attr.*() option); it ships in production builds.
+@mk7s/holochart-traces-graph:build: (holochart:strip-descriptions plugin) packages/traces-graph/src/graph3d/attributes.ts:97: `description` not stripped (not an attr.*() option); it ships in production builds.
+@mk7s/holochart-traces-graph:build: (holochart:strip-descriptions plugin) packages/traces-graph/src/graph3d/attributes.ts:103: `description` not stripped (not an attr.*() option); it ships in production builds.
+@mk7s/holochart-traces-graph:build: (holochart:strip-descriptions plugin) packages/traces-graph/src/graph3d/attributes.ts:113: `description` not stripped (not an attr.*() option); it ships in production builds.
+@mk7s/holochart-traces-graph:build: (holochart:strip-descriptions plugin) packages/traces-graph/src/graph3d/attributes.ts:120: `description` not stripped (not an attr.*() option); it ships in production builds.
+@mk7s/holochart-traces-graph:build: (holochart:strip-descriptions plugin) packages/traces-graph/src/graph3d/attributes.ts:125: `description` not stripped (not an attr.*() option); it ships in production builds.
+@mk7s/holochart-traces-graph:build: (holochart:strip-descriptions plugin) packages/traces-graph/src/graph3d/attributes.ts:129: `description` not stripped (not an attr.*() option); it ships in production builds.
+@mk7s/holochart-traces-graph:build: (holochart:strip-descriptions plugin) packages/traces-graph/src/graph3d/attributes.ts:133: `description` not stripped (not an attr.*() option); it ships in production builds.
+@mk7s/holochart-traces-graph:build: (holochart:strip-descriptions plugin) packages/traces-graph/src/graph3d/attributes.ts:146: `description` not stripped (not an attr.*() option); it ships in production builds.
+@mk7s/holochart-traces-graph:build: (holochart:strip-descriptions plugin) packages/traces-graph/src/graph3d/attributes.ts:151: `description` not stripped (not an attr.*() option); it ships in production builds.
+@mk7s/holochart-traces-graph:build: (holochart:strip-descriptions plugin) packages/traces-graph/src/graph3d/attributes.ts:193: `description` not stripped (not an attr.*() option); it ships in production builds.
+@mk7s/holochart-traces-graph:build: (holochart:strip-descriptions plugin) packages/traces-graph/src/graph3d/attributes.ts:199: `description` not stripped (not an attr.*() option); it ships in production builds.
+@mk7s/holochart-traces-graph:build: ℹ Hint: consider adding deps.onlyBundle option to avoid unintended bundling of dependencies, or set deps.onlyBundle: false to disable this hint.
+@mk7s/holochart-traces-graph:build: See more at https://tsdown.dev/options/dependencies#deps-onlybundle
+@mk7s/holochart-traces-graph:build: Detected dependencies in bundle:
+@mk7s/holochart-traces-graph:build: - flatqueue
+@mk7s/holochart-traces-graph:build: - flatbush
+@mk7s/holochart-traces-graph:build: ℹ dist/layout-worker.js       94.66 kB │ gzip:  34.87 kB
+@mk7s/holochart-traces-graph:build: ℹ dist/layout-worker.js.map  584.46 kB │ gzip: 151.71 kB
+@mk7s/holochart-traces-graph:build: ℹ dist/layout-worker.d.ts      0.09 kB │ gzip:   0.10 kB
+@mk7s/holochart-traces-graph:build: ℹ 3 files, total: 679.21 kB
+@mk7s/holochart-traces-graph:build: ✔ Build complete in 2445ms
+@mk7s/holochart-traces-sci:build: ℹ dist/index.js              192.55 kB │ gzip:  55.64 kB
+@mk7s/holochart-traces-sci:build: ℹ dist/index.js.map          429.71 kB │ gzip: 109.16 kB
+@mk7s/holochart-traces-sci:build: ℹ dist/a11y-DQfpHRA_.js.map    4.51 kB │ gzip:   1.71 kB
+@mk7s/holochart-traces-sci:build: ℹ dist/a11y-DQfpHRA_.js        1.50 kB │ gzip:   0.71 kB
+@mk7s/holochart-traces-sci:build: ℹ dist/index.d.ts             98.30 kB │ gzip:  14.84 kB
+@mk7s/holochart-traces-sci:build: ℹ 5 files, total: 726.56 kB
+@mk7s/holochart-traces-sci:build: [33m[PLUGIN_TIMINGS] [0mPlugin hooks ran for 3.0s of this 3.0s build (99%).
+@mk7s/holochart-traces-sci:build: The slowest hooks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is included):
+@mk7s/holochart-traces-sci:build:   - rolldown-plugin-dts:generate load (81%, 2.4s, 23 calls)
+@mk7s/holochart-traces-sci:build: Additional hook time came from the hooks below and from hooks under 1s.
+@mk7s/holochart-traces-sci:build: 2 hooks are listed without a time. Their calls overlapped, so the time inside one call includes work from other calls. To find their cost, profile the build with `node --cpu-prof`:
+@mk7s/holochart-traces-sci:build:   - rolldown-plugin-dts:resolver resolveId (1384 calls)
+@mk7s/holochart-traces-sci:build:   - rolldown-plugin-dts:fake-js transform (23 calls)
+@mk7s/holochart-traces-sci:build: See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+@mk7s/holochart-traces-sci:build: 
+@mk7s/holochart-traces-sci:build: ✔ Build complete in 3061ms
+@mk7s/holochart-traces-graph:build: ℹ dist/index.development.js                     555.83 kB │ gzip: 162.73 kB
+@mk7s/holochart-traces-graph:build: ℹ dist/index.development.js.map                   1.15 MB
+@mk7s/holochart-traces-graph:build: ℹ dist/shared-CfMbnKwM.development.js.map       417.21 kB │ gzip: 106.38 kB
+@mk7s/holochart-traces-graph:build: ℹ dist/shared-CfMbnKwM.development.js           173.53 kB │ gzip:  49.03 kB
+@mk7s/holochart-traces-graph:build: ℹ dist/layout-code-DM27QwoR.development.js.map  115.85 kB │ gzip:  31.87 kB
+@mk7s/holochart-traces-graph:build: ℹ dist/a11y-B9AD-Wb1.development.js.map          48.81 kB │ gzip:  13.80 kB
+@mk7s/holochart-traces-graph:build: ℹ dist/layout-code-DM27QwoR.development.js       46.83 kB │ gzip:  14.39 kB
+@mk7s/holochart-traces-graph:build: ℹ dist/a11y-B9AD-Wb1.development.js              19.21 kB │ gzip:   6.11 kB
+@mk7s/holochart-traces-graph:build: ℹ 8 files, total: 2.53 MB
+@mk7s/holochart-traces-graph:build: (holochart:lazy-layout-code plugin) [33m[SOURCEMAP_BROKEN] [0mSourcemap is likely to be incorrect: a plugin (holochart:lazy-layout-code) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help: https://rolldown.rs/guide/troubleshooting#warning-sourcemap-is-likely-to-be-incorrect
+@mk7s/holochart-traces-graph:build: 
+@mk7s/holochart-traces-graph:build: (holochart:worker-url plugin) [33m[SOURCEMAP_BROKEN] [0mSourcemap is likely to be incorrect: a plugin (holochart:worker-url) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help: https://rolldown.rs/guide/troubleshooting#warning-sourcemap-is-likely-to-be-incorrect
+@mk7s/holochart-traces-graph:build: 
+@mk7s/holochart-traces-graph:build: (holochart:worker-url plugin) [33m[SOURCEMAP_BROKEN] [0mSourcemap is likely to be incorrect: a plugin (holochart:worker-url) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help: https://rolldown.rs/guide/troubleshooting#warning-sourcemap-is-likely-to-be-incorrect
+@mk7s/holochart-traces-graph:build: 
+@mk7s/holochart-traces-graph:build: [33m[PLUGIN_TIMINGS] [0mPlugin hooks ran for 328ms of this 3.2s build (10%).
+@mk7s/holochart-traces-graph:build: 1 hook is listed without a time. Its calls overlapped, so the time inside one call includes work from other calls. To find its cost, profile the build with `node --cpu-prof`:
+@mk7s/holochart-traces-graph:build:   - holochart:lazy-layout-code resolveId (554 calls)
+@mk7s/holochart-traces-graph:build: See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+@mk7s/holochart-traces-graph:build: 
+@mk7s/holochart-traces-graph:build: ✔ Build complete in 3234ms
+@mk7s/holochart-traces-graph:build: ℹ dist/index.js                     515.25 kB │ gzip: 150.55 kB
+@mk7s/holochart-traces-graph:build: ℹ dist/index.js.map                   1.15 MB
+@mk7s/holochart-traces-graph:build: ℹ dist/shared-CfMbnKwM.js.map       417.20 kB │ gzip: 106.37 kB
+@mk7s/holochart-traces-graph:build: ℹ dist/shared-CfMbnKwM.js           173.51 kB │ gzip:  49.02 kB
+@mk7s/holochart-traces-graph:build: ℹ dist/layout-code-Cd-r6Pl0.js.map  115.84 kB │ gzip:  31.86 kB
+@mk7s/holochart-traces-graph:build: ℹ dist/a11y-B9AD-Wb1.js.map          48.80 kB │ gzip:  13.79 kB
+@mk7s/holochart-traces-graph:build: ℹ dist/layout-code-Cd-r6Pl0.js       46.81 kB │ gzip:  14.37 kB
+@mk7s/holochart-traces-graph:build: ℹ dist/a11y-B9AD-Wb1.js              19.20 kB │ gzip:   6.10 kB
+@mk7s/holochart-traces-graph:build: ℹ dist/index.d.ts                   213.49 kB │ gzip:  47.57 kB
+@mk7s/holochart-traces-graph:build: ℹ 9 files, total: 2.70 MB
+@mk7s/holochart-traces-graph:build: (holochart:lazy-layout-code plugin) [33m[SOURCEMAP_BROKEN] [0mSourcemap is likely to be incorrect: a plugin (holochart:lazy-layout-code) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help: https://rolldown.rs/guide/troubleshooting#warning-sourcemap-is-likely-to-be-incorrect
+@mk7s/holochart-traces-graph:build: 
+@mk7s/holochart-traces-graph:build: (holochart:worker-url plugin) [33m[SOURCEMAP_BROKEN] [0mSourcemap is likely to be incorrect: a plugin (holochart:worker-url) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help: https://rolldown.rs/guide/troubleshooting#warning-sourcemap-is-likely-to-be-incorrect
+@mk7s/holochart-traces-graph:build: 
+@mk7s/holochart-traces-graph:build: (holochart:worker-url plugin) [33m[SOURCEMAP_BROKEN] [0mSourcemap is likely to be incorrect: a plugin (holochart:worker-url) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help: https://rolldown.rs/guide/troubleshooting#warning-sourcemap-is-likely-to-be-incorrect
+@mk7s/holochart-traces-graph:build: 
+@mk7s/holochart-traces-graph:build: [33m[PLUGIN_TIMINGS] [0mPlugin hooks ran for 3.4s of this 3.4s build (99%).
+@mk7s/holochart-traces-graph:build: The slowest hooks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is included):
+@mk7s/holochart-traces-graph:build:   - rolldown-plugin-dts:generate load (78%, 2.7s, 64 calls)
+@mk7s/holochart-traces-graph:build: Additional hook time came from the hooks below and from hooks under 1s.
+@mk7s/holochart-traces-graph:build: 3 hooks are listed without a time. Their calls overlapped, so the time inside one call includes work from other calls. To find their cost, profile the build with `node --cpu-prof`:
+@mk7s/holochart-traces-graph:build:   - rolldown-plugin-dts:resolver resolveId (1404 calls)
+@mk7s/holochart-traces-graph:build:   - holochart:lazy-layout-code resolveId (1231 calls)
+@mk7s/holochart-traces-graph:build:   - rolldown-plugin-dts:fake-js transform (64 calls)
+@mk7s/holochart-traces-graph:build: See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+@mk7s/holochart-traces-graph:build: 
+@mk7s/holochart-traces-graph:build: ✔ Build complete in 3442ms
+@mk7s/holochart:build: cache miss, executing 28fbac10f1c9c17b
+@mk7s/holochart:build: $ tsdown
+@mk7s/holochart:build: ℹ tsdown v0.23.0 powered by rolldown v1.2.9
+@mk7s/holochart:build: ℹ config file: /Users/sanjee/projects/holochart/packages/holochart/tsdown.config.ts 
+@mk7s/holochart:build: ℹ entry: src/iife-3d.ts
+@mk7s/holochart:build: ℹ target: es2022
+@mk7s/holochart:build: ℹ tsconfig: tsconfig.json
+@mk7s/holochart:build: ℹ entry: src/index.ts, src/geo.ts, src/graph.ts
+@mk7s/holochart:build: ℹ target: es2022
+@mk7s/holochart:build: ℹ tsconfig: tsconfig.json
+@mk7s/holochart:build: ℹ entry: src/iife.ts
+@mk7s/holochart:build: ℹ target: es2022
+@mk7s/holochart:build: ℹ tsconfig: tsconfig.json
+@mk7s/holochart:build: ℹ Build start
+@mk7s/holochart:build: ℹ Cleaning 28 files
+@mk7s/holochart:build: ℹ [IIFE] dist/holochart-3d.iife.min.js      335.74 kB │ gzip: 116.53 kB
+@mk7s/holochart:build: ℹ [IIFE] dist/holochart-3d.iife.min.js.map  463.45 kB │ gzip: 106.75 kB
+@mk7s/holochart:build: ℹ [IIFE] dist/holochart-3d-calc.js           48.00 kB │ gzip:  17.79 kB
+@mk7s/holochart:build: ℹ [IIFE] dist/holochart-3d-worker.js         37.84 kB │ gzip:  14.50 kB
+@mk7s/holochart:build: ℹ [IIFE] 4 files, total: 885.03 kB
+@mk7s/holochart:build: (holochart:3d-script-worker plugin) [33m[SOURCEMAP_BROKEN] [0mSourcemap is likely to be incorrect: a plugin (holochart:3d-script-worker) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help: https://rolldown.rs/guide/troubleshooting#warning-sourcemap-is-likely-to-be-incorrect
+@mk7s/holochart:build: 
+@mk7s/holochart:build: (holochart:3d-script-worker plugin) [33m[SOURCEMAP_BROKEN] [0mSourcemap is likely to be incorrect: a plugin (holochart:3d-script-worker) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help: https://rolldown.rs/guide/troubleshooting#warning-sourcemap-is-likely-to-be-incorrect
+@mk7s/holochart:build: 
+@mk7s/holochart:build: [33m[PLUGIN_TIMINGS] [0mPlugin hooks ran for 746ms of this 4.1s build (18%).
+@mk7s/holochart:build: 1 hook is listed without a time. Its calls overlapped, so the time inside one call includes work from other calls. To find its cost, profile the build with `node --cpu-prof`:
+@mk7s/holochart:build:   - tsdown:deps resolveId (8 calls)
+@mk7s/holochart:build: See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+@mk7s/holochart:build: 
+@mk7s/holochart:build: ✔ Build complete in 4151ms
+@mk7s/holochart:build: ℹ [ESM] dist/index.js                 26.63 kB │ gzip:  8.25 kB
+@mk7s/holochart:build: ℹ [ESM] dist/graph.js                  0.96 kB │ gzip:  0.46 kB
+@mk7s/holochart:build: ℹ [ESM] dist/geo.js                    0.75 kB │ gzip:  0.38 kB
+@mk7s/holochart:build: ℹ [ESM] dist/index.js.map             52.39 kB │ gzip: 15.09 kB
+@mk7s/holochart:build: ℹ [ESM] dist/view3d-PW1gAFI3.js.map   24.16 kB │ gzip:  7.52 kB
+@mk7s/holochart:build: ℹ [ESM] dist/view3d-PW1gAFI3.js       12.46 kB │ gzip:  4.52 kB
+@mk7s/holochart:build: ℹ [ESM] dist/graph.js.map              1.08 kB │ gzip:  0.50 kB
+@mk7s/holochart:build: ℹ [ESM] dist/geo.js.map                0.86 kB │ gzip:  0.43 kB
+@mk7s/holochart:build: ℹ [ESM] dist/index.d.ts              211.14 kB │ gzip: 41.40 kB
+@mk7s/holochart:build: ℹ [ESM] dist/graph.d.ts                0.04 kB │ gzip:  0.07 kB
+@mk7s/holochart:build: ℹ [ESM] dist/geo.d.ts                  0.04 kB │ gzip:  0.06 kB
+@mk7s/holochart:build: ℹ [ESM] 11 files, total: 330.52 kB
+@mk7s/holochart:build: [33m[PLUGIN_TIMINGS] [0mPlugin hooks ran for 3.8s of this 4.1s build (92%).
+@mk7s/holochart:build: The slowest hooks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is included):
+@mk7s/holochart:build:   - rolldown-plugin-dts:generate load (72%, 3.0s, 10 calls)
+@mk7s/holochart:build: Additional hook time came from the hooks below and from hooks under 1s.
+@mk7s/holochart:build: 2 hooks are listed without a time. Their calls overlapped, so the time inside one call includes work from other calls. To find their cost, profile the build with `node --cpu-prof`:
+@mk7s/holochart:build:   - rolldown-plugin-dts:resolver resolveId (160 calls)
+@mk7s/holochart:build:   - rolldown-plugin-dts:fake-js transform (10 calls)
+@mk7s/holochart:build: See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+@mk7s/holochart:build: 
+@mk7s/holochart:build: ✔ Build complete in 4163ms
+@mk7s/holochart:build: ℹ [IIFE] dist/holochart.iife.min.js         2.20 MB
+@mk7s/holochart:build: ℹ [IIFE] dist/holochart.iife.min.js.map     2.63 MB
+@mk7s/holochart:build: ℹ [IIFE] dist/holochart-stats-calc.js      72.77 kB │ gzip: 26.12 kB
+@mk7s/holochart:build: ℹ [IIFE] dist/holochart-stats-worker.js    61.16 kB │ gzip: 22.37 kB
+@mk7s/holochart:build: ℹ [IIFE] dist/holochart-basic-calc.js      21.67 kB │ gzip:  8.12 kB
+@mk7s/holochart:build: ℹ [IIFE] dist/holochart-basic-worker.js    13.57 kB │ gzip:  5.41 kB
+@mk7s/holochart:build: ℹ [IIFE] dist/holochart-finance-stream.js   8.61 kB │ gzip:  3.64 kB
+@mk7s/holochart:build: ℹ [IIFE] 7 files, total: 5.00 MB
+@mk7s/holochart:build: (holochart:basic-script-worker plugin) [33m[SOURCEMAP_BROKEN] [0mSourcemap is likely to be incorrect: a plugin (holochart:basic-script-worker) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help: https://rolldown.rs/guide/troubleshooting#warning-sourcemap-is-likely-to-be-incorrect
+@mk7s/holochart:build: 
+@mk7s/holochart:build: (holochart:stats-script-worker plugin) [33m[SOURCEMAP_BROKEN] [0mSourcemap is likely to be incorrect: a plugin (holochart:stats-script-worker) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help: https://rolldown.rs/guide/troubleshooting#warning-sourcemap-is-likely-to-be-incorrect
+@mk7s/holochart:build: 
+@mk7s/holochart:build: (holochart:stats-script-worker plugin) [33m[SOURCEMAP_BROKEN] [0mSourcemap is likely to be incorrect: a plugin (holochart:stats-script-worker) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help: https://rolldown.rs/guide/troubleshooting#warning-sourcemap-is-likely-to-be-incorrect
+@mk7s/holochart:build: 
+@mk7s/holochart:build: (holochart:stats-script-worker plugin) [33m[SOURCEMAP_BROKEN] [0mSourcemap is likely to be incorrect: a plugin (holochart:stats-script-worker) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help: https://rolldown.rs/guide/troubleshooting#warning-sourcemap-is-likely-to-be-incorrect
+@mk7s/holochart:build: 
+@mk7s/holochart:build: (holochart:finance-stream plugin) [33m[SOURCEMAP_BROKEN] [0mSourcemap is likely to be incorrect: a plugin (holochart:finance-stream) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help: https://rolldown.rs/guide/troubleshooting#warning-sourcemap-is-likely-to-be-incorrect
+@mk7s/holochart:build: 
+@mk7s/holochart:build: [33m[PLUGIN_TIMINGS] [0mPlugin hooks ran for 989ms of this 4.2s build (24%).
+@mk7s/holochart:build: 1 hook is listed without a time. Its calls overlapped, so the time inside one call includes work from other calls. To find its cost, profile the build with `node --cpu-prof`:
+@mk7s/holochart:build:   - tsdown:deps resolveId (1100 calls)
+@mk7s/holochart:build: See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+@mk7s/holochart:build: 
+@mk7s/holochart:build: ✔ Build complete in 4247ms
+
+ Tasks:    16 successful, 16 total
+Cached:    0 cached, 16 total
+  Time:    23.122s 
+

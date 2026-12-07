@@ -26,6 +26,11 @@ precision highp int;
 
 uniform uint uPickBase;
 flat out uint vPickId;
+#ifdef PICK_POINTS
+uniform float uPointSize;
+uniform float uPointScale;
+uniform bool uAttenuate;
+#endif
 
 void main() {
   vec4 p = vec4(position, 1.0);
@@ -33,6 +38,11 @@ void main() {
   p = instanceMatrix * p;
 #endif
   gl_Position = projectionMatrix * modelViewMatrix * p;
+#ifdef PICK_POINTS
+  gl_PointSize = uPointSize;
+  if (uAttenuate && projectionMatrix[2][3] == -1.0)
+    gl_PointSize *= uPointScale / -(modelViewMatrix * p).z;
+#endif
 #if defined(PICK_VERTEX)
   vPickId = uPickBase + uint(gl_VertexID);
 #elif defined(PICK_TRIANGLE)

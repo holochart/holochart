@@ -237,7 +237,7 @@ export const barAttributes = /* @__PURE__ */ (() =>
         dflt: true,
         editType: 'plot',
         description:
-          'Clip labels to the plot area. `false` is not drawn yet: labels are always clipped to the subplot.',
+          'Labels are always clipped to the subplot. Compatibility only: `false` is accepted and ignored.',
       }),
       marker: attr.object(
         {

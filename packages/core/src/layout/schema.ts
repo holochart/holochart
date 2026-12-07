@@ -1,3 +1,4 @@
+import { scales } from '../scales/registry.ts';
 /**
  * Layout attribute schema (plan E1.4 / E1.9, cartesian axes E3).
  *
@@ -102,7 +103,17 @@ export function fontSchema(description: string) {
 }
 
 /** Axis types (plan E3.1). `'-'` means "detect from data". */
-export const AXIS_TYPES = ['-', 'linear', 'log', 'date', 'category', 'multicategory'] as const;
+export const AXIS_TYPES = [
+  '-',
+  'linear',
+  'log',
+  'date',
+  'category',
+  'multicategory',
+  'symlog',
+  'sqrt',
+  'logit',
+] as const;
 
 /** `categoryorder` values (plan E3.6). */
 export const CATEGORY_ORDERS = [
@@ -122,6 +133,8 @@ export const CATEGORY_ORDERS = [
   'mean descending',
   'median ascending',
   'median descending',
+  'geometric mean ascending',
+  'geometric mean descending',
 ] as const;
 
 const SHOW_MODES = ['all', 'first', 'last', 'none'] as const;
@@ -209,10 +222,11 @@ function axisSchema<const L extends 'x' | 'y'>(letter: L) {
       // --- Type (E3.1) -------------------------------------------------------------------------
       type: attr.enumerated({
         values: AXIS_TYPES,
+        accepts: (value) => scales.has(value),
         dflt: '-',
         editType: 'calc',
         description:
-          "Axis type. `'-'` detects the type from the data of the first trace on this axis (Plotly's rules: mostly dates → `date`; more than twice as many distinct strings as numbers → `category`; two-level `[[groups], [items]]` arrays → `multicategory`; otherwise `linear`).",
+          "Axis type. `symlog` uses signed log1p with threshold 1; `sqrt` is the signed square-root mapping; `logit` accepts probabilities strictly between 0 and 1. Registered numeric plugins are also accepted. `'-'` detects the type from the data of the first trace on this axis (Plotly's rules: mostly dates → `date`; more than twice as many distinct strings as numbers → `category`; two-level `[[groups], [items]]` arrays → `multicategory`; otherwise `linear`).",
       }),
       autotypenumbers: attr.enumerated({
         values: ['convert types', 'strict'],
@@ -320,7 +334,7 @@ function axisSchema<const L extends 'x' | 'y'>(letter: L) {
           itemName: 'rangebreak',
           editType: 'calc',
           description:
-            'Spans hidden from the axis: the axis skips them, so a weekday-only stock chart has no gaps for weekends or nights. Date and linear axes; data inside a break is not drawn. Ticks never land in a break; hover, zoom and pan work across breaks.',
+            'Spans hidden from the axis: the axis skips them, so a weekday-only stock chart has no gaps for weekends or nights. Date, linear and registered numeric axes; data inside a break is not drawn. Ticks never land in a break; hover, zoom and pan work across breaks.',
         },
       ),
 
@@ -603,7 +617,7 @@ function axisSchema<const L extends 'x' | 'y'>(letter: L) {
         values: CATEGORY_ORDERS,
         editType: 'calc',
         description:
-          'Order of categories: as they first appear in the traces (`trace`), alphabetical/numerical (`category ascending|descending`), `categoryarray` first (`array`), or by an aggregate of the trace values per category (`total`, `min`, `max`, `sum`, `mean`, `median`). Defaults to `array` when `categoryarray` is set, else `trace`.',
+          'Order of categories: as they first appear in the traces (`trace`), alphabetical/numerical (`category ascending|descending`), `categoryarray` first (`array`), or by an aggregate of the trace values per category (`total`, `min`, `max`, `sum`, `mean`, `median`, `geometric mean`). Geometric mean uses finite non-negative values; zero gives zero, and categories with negative or no finite values sort last. Defaults to `array` when `categoryarray` is set, else `trace`.',
       }),
       categoryarray: attr.dataArray({
         editType: 'calc',

@@ -202,7 +202,7 @@ export interface ModebarImageOptions {
 
 /** What {@link modebarDownloadImage} passes to `chart.downloadImage`. @internal */
 export interface ModebarDownloadRequest {
-  format?: 'png' | 'jpeg' | 'webp';
+  format?: 'png' | 'jpeg' | 'webp' | 'svg' | 'pdf';
   filename?: string;
   width?: number;
   height?: number;
@@ -212,7 +212,7 @@ export interface ModebarDownloadRequest {
 /** The parts of a chart {@link modebarDownloadImage} uses. @internal */
 export interface ModebarImageSource {
   readonly fullConfig: { readonly toImageButtonOptions?: ModebarImageOptions } | undefined;
-  /** The chart's raster export (E18.1): renders offscreen and saves the file. */
+  /** The chart's image export: renders offscreen and saves the file. */
   downloadImage(options: ModebarDownloadRequest): Promise<unknown>;
 }
 
@@ -225,7 +225,15 @@ export function modebarImageRequest(
 ): ModebarDownloadRequest {
   const out: ModebarDownloadRequest = {};
   const o = options ?? {};
-  if (o.format === 'png' || o.format === 'jpeg' || o.format === 'webp') out.format = o.format;
+  if (
+    o.format === 'png' ||
+    o.format === 'jpeg' ||
+    o.format === 'webp' ||
+    o.format === 'svg' ||
+    o.format === 'pdf'
+  ) {
+    out.format = o.format;
+  }
   if (typeof o.filename === 'string' && o.filename !== '') out.filename = o.filename;
   const positive = (v: unknown): v is number =>
     typeof v === 'number' && Number.isFinite(v) && v > 0;

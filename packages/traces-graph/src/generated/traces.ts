@@ -368,6 +368,187 @@ export interface ChordTraceGroupsTextfont {
 }
 
 /**
+ * Decision tree: a top-down tree of cards, one per node, with an id, a kind, a status badge, a body, details, a note, a link and a progress bar, joined by links labeled with the condition that leads to each node. Cards are HTML at their natural size; a tree larger than its domain scrolls.
+ */
+export type DecisiontreeTrace = CommonTraceAttributes &
+  DomainTraceAttributes & {
+    /**
+     * Trace type.
+     */
+    type: 'decisiontree';
+    /**
+     * The short id shown in bold at the top left of each card (`A`, `Bc`; `''` for none), and the id children name in `parents` when `ids` is not given. Without `labels`, cards show their `ids`.
+     */
+    labels?: DataColumn;
+    /**
+     * The parent of every node, as its id (`ids`, else `labels`); `''` for a root. A parent that is no node becomes a node of its own, after the others. A row that names itself, or a chain of parents that comes back to its start, is cut where it closes.
+     */
+    parents?: DataColumn;
+    /**
+     * A small tag after the id of each card, such as `'start'` or `'confirm'`, after a square bullet.
+     */
+    kind?: DataColumn;
+    /**
+     * The status of every node: `'waiting'`, `'in progress'`, `'finished'`, `'not taken'`, `'queued'` or `'failed'` (see `statusColors`), or any other text, drawn neutral. Shown as a badge at the top right of the card and as the color of its outline and of the link into it. `'not taken'` and `'failed'` cards are dashed and faded, `'waiting'` cards dashed and dimmed. A link is drawn solid when the branch was taken (its child is neither `'not taken'` nor `'waiting'`), else dashed.
+     */
+    status?: DataColumn;
+    /**
+     * The body of each card, such as the question the node asks: wrapped to the card width. Rich text (`<b>`, `<i>`, `<br>`, `<a href>`, …) as in other text attributes.
+     */
+    text?: DataColumn;
+    /**
+     * A muted line under the body of each card, such as `'LC1-psample-local-baseline · ~10 min'`. Rich text.
+     */
+    detail?: DataColumn;
+    /**
+     * A quoted line at the bottom of each card, behind a bar in the status color, such as the decision a finished node came to. Clamped to two lines; the whole note is its tooltip. Rich text.
+     */
+    note?: DataColumn;
+    /**
+     * A link for each card (`http`, `https`, `mailto` or a relative URL), shown as `hrefText` at the bottom of the card. Other schemes are dropped.
+     */
+    href?: DataColumn;
+    /**
+     * The text of each card's link. Default: `'open'`.
+     */
+    hrefText?: DataColumn;
+    /**
+     * A fraction from 0 to 1 per card, drawn as a progress bar at the bottom of the card in the status color. Cards without a number have no bar.
+     */
+    progress?: DataColumn;
+    /**
+     * Text in front of each card's link, such as `'sample 13 of 20'`.
+     */
+    progressText?: DataColumn;
+    /**
+     * The label of the link into each node, such as the condition that leads to it (`'xs >= 1.05x rsync'`), drawn small just above the card. Struck through when the branch was not taken.
+     */
+    edgeLabel?: DataColumn;
+    /**
+     * The color of each status. On a light paper, `'waiting'` defaults to a light gray instead.
+     */
+    statusColors?: DecisiontreeTraceStatusColors;
+    /**
+     * The look of the cards.
+     */
+    card?: DecisiontreeTraceCard;
+    /**
+     * Room between two levels of the tree, in CSS px, for the links and their labels.
+     *
+     * Minimum: 0
+     *
+     * @defaultValue `56`
+     */
+    levelGap?: number;
+    /**
+     * Room between two cards on a level, in CSS px.
+     *
+     * Minimum: 0
+     *
+     * @defaultValue `20`
+     */
+    nodeGap?: number;
+  };
+
+/**
+ * The color of each status. On a light paper, `'waiting'` defaults to a light gray instead.
+ */
+export interface DecisiontreeTraceStatusColors {
+  /**
+   * Outline, badge and link color of a node whose `status` is `'waiting'`.
+   *
+   * @defaultValue `"#3a4236"`
+   */
+  waiting?: string;
+  /**
+   * Outline, badge and link color of a node whose `status` is `'in progress'`.
+   *
+   * @defaultValue `"#ff8000"`
+   */
+  inProgress?: string;
+  /**
+   * Outline, badge and link color of a node whose `status` is `'finished'`.
+   *
+   * @defaultValue `"#77b780"`
+   */
+  finished?: string;
+  /**
+   * Outline, badge and link color of a node whose `status` is `'not taken'`.
+   *
+   * @defaultValue `"#ca8177"`
+   */
+  notTaken?: string;
+  /**
+   * Outline, badge and link color of a node whose `status` is `'queued'`.
+   *
+   * @defaultValue `"#0055ff"`
+   */
+  queued?: string;
+  /**
+   * Outline, badge and link color of a node whose `status` is `'failed'`.
+   *
+   * @defaultValue `"#d0504a"`
+   */
+  failed?: string;
+  /**
+   * Outline and badge color of a node with any other status, or none. Default: a gray that reads on the paper color.
+   */
+  other?: string;
+}
+
+/**
+ * The look of the cards.
+ */
+export interface DecisiontreeTraceCard {
+  /**
+   * Width of every card in CSS px.
+   *
+   * Minimum: 80
+   *
+   * @defaultValue `248`
+   */
+  width?: number;
+  /**
+   * Padding inside every card in CSS px.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `15`
+   */
+  padding?: number;
+  /**
+   * Background of the cards. Default: the paper color, a little lighter on a dark paper and darker on a light one.
+   */
+  bgcolor?: string;
+  /**
+   * Font of the cards.
+   */
+  font?: DecisiontreeTraceCardFont;
+}
+
+/**
+ * Font of the cards.
+ */
+export interface DecisiontreeTraceCardFont {
+  /**
+   * CSS font-family list. Default: `layout.font.family`.
+   */
+  family?: string;
+  /**
+   * Font size of the card body in CSS px; the id, tags, details and edge labels are sized from it.
+   *
+   * Minimum: 6
+   *
+   * @defaultValue `13`
+   */
+  size?: number;
+  /**
+   * Text color. Default: `layout.font.color`.
+   */
+  color?: string;
+}
+
+/**
  * Network graph: nodes and the links between them, at given positions or placed by a layout.
  */
 export type GraphTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
@@ -3200,4 +3381,4 @@ export interface Graph3dTraceLayered {
 /**
  * Any trace of `@mk7s/holochart-traces-graph`, discriminated on `type`. Type a partial bundle's figures with it: `FigureInput<TracesGraph>`.
  */
-export type TracesGraph = ChordTrace | GraphTrace | Graph3dTrace;
+export type TracesGraph = ChordTrace | DecisiontreeTrace | GraphTrace | Graph3dTrace;

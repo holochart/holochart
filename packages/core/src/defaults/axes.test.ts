@@ -66,6 +66,34 @@ describe('autoType (Plotly rules)', () => {
     const dates = Array.from({ length: 5000 }, (_, i) => new Date(i * 86_400_000));
     expect(autoType(dates)).toBe('date');
   });
+  it('types huge native numeric matrices without flattening or spreading their rows', () => {
+    const row = new Float64Array(200_000);
+    expect(autoType([row, row], { noMultiCategory: true })).toBe('linear');
+    expect(autoType([row, row])).toBe('multicategory');
+    expect(
+      autoType([new Float32Array([NaN, Infinity]), null, new Int32Array([1, 2])], {
+        noMultiCategory: true,
+      }),
+    ).toBe('linear');
+    expect(autoType([new BigInt64Array([1n, 2n])], { noMultiCategory: true })).toBe('linear');
+  });
+  it('flattens huge ordinary rows without exceeding the argument limit', () => {
+    const row = Array.from({ length: 200_000 }, () => '2024-01-01');
+    expect(autoType([row], { noMultiCategory: true })).toBe('date');
+    expect(autoType([row, row])).toBe('multicategory');
+  });
+  it('keeps mixed matrix and custom typed-iterator detection unchanged', () => {
+    const numeric = new Float64Array([1]);
+    expect(autoType([numeric, ['a', 'b', 'c']], { noMultiCategory: true })).toBe('category');
+    Object.defineProperty(numeric, Symbol.iterator, {
+      value: function* () {
+        yield '2024-01-01';
+        yield '2024-02-01';
+        yield '2024-03-01';
+      },
+    });
+    expect(autoType([numeric], { noMultiCategory: true })).toBe('date');
+  });
 });
 
 describe('cleanDtick / cleanTick0 (Plotly cleanTicks)', () => {

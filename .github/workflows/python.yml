@@ -27,9 +27,9 @@ jobs:
             plotly: 'plotly>=7,<8'
             anywidget: 'anywidget>=0.11,<1'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
       - run: pnpm exec turbo run build --filter=@mk7s/holochart
@@ -44,16 +44,16 @@ jobs:
         run: |
           python -m build packages/holochart-py
           python -m pip uninstall -y holochart-py
-          python -m pip install --no-deps packages/holochart-py/dist/*.whl
-          cd /tmp
-          python - <<'PY'
-          from holochart import HolochartWidget, register_renderer
-          widget = HolochartWidget({'data': [{'type': 'bar', 'y': [1, 2]}]})
-          assert 'createWidget' in widget.get_state()['_esm']
-          assert 'data:font/otf;base64,' in widget.get_state()['_esm']
-          register_renderer()
-          widget.close()
-          PY
+          python -m pip install packages/holochart-py/dist/*.whl
+          cp packages/holochart-py/smoke_installed.py /tmp/
+          cd /tmp && python smoke_installed.py
+      - name: Release build from a packed npm tarball (no upload)
+        if: matrix.python == '3.14'
+        run: |
+          python -m pip install twine
+          (cd packages/holochart && pnpm pack --pack-destination "$RUNNER_TEMP")
+          python packages/holochart-py/release_build.py --tarball "$RUNNER_TEMP"/mk7s-holochart-*.tgz --out "$RUNNER_TEMP/pypi-dist"
+          python -m twine check --strict "$RUNNER_TEMP"/pypi-dist/*
       - name: Prepare isolated notebook environment and host inputs
         if: matrix.python == '3.14'
         shell: bash
@@ -143,7 +143,7 @@ jobs:
           HOLOCHART_NOTEBOOK_ORIGIN=http://127.0.0.1:8908 node apps/docs/scripts/notebook-host-check.mjs notebooks "${notebook_slugs[@]}"
       - name: Upload fresh kernel and actual notebook-host evidence
         if: ${{ !cancelled() && matrix.python == '3.14' && env.HOLOCHART_NOTEBOOK_OUTPUT != '' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: python-notebook-hosts-${{ matrix.python }}
           path: ${{ env.HOLOCHART_NOTEBOOK_OUTPUT }}

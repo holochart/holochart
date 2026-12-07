@@ -23,7 +23,7 @@ import {
   type HoverContext,
   type TracePlotContext,
 } from '@mk7s/holochart-runtime';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import type { ContourTraceCalc } from './calc.ts';
 import { contour } from './index.ts';
 import { nearestPoint } from './hover.ts';
@@ -109,6 +109,7 @@ function setup(
   const ctx: CalcContext = { fullLayout, index: 0, xaxis, yaxis };
   const t = fullData[0]!;
   const calc = contour.calc!(t, ctx);
+  if ('then' in calc) throw new Error('Default contour calc must remain synchronous');
   return { trace: t, fullLayout, calc, xaxis, yaxis, ctx };
 }
 
@@ -378,6 +379,19 @@ describe('contour view', () => {
     };
     return { ctx, added };
   }
+
+  beforeAll(async () => {
+    // Await the public primitive readiness contract before synchronous view assertions.
+    const { ctx, added } = plotCtx({
+      z: cone(),
+      contours: { coloring: 'none', showlines: false },
+    });
+    const view = contour.plot!.create(ctx);
+    await Promise.all(
+      added.map((primitive) => ('ready' in primitive ? primitive.ready : undefined)),
+    );
+    view.dispose?.();
+  });
 
   it('draws fills and lines, a heatmap for heatmap coloring, and labels', () => {
     const filled = plotCtx({ z: cone() });

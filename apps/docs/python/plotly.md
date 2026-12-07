@@ -40,9 +40,9 @@ heatmap; RGB/RGBA image arrays are a different case and are not demonstrated her
 
 <!--@include: ../.vitepress/generated/notebooks/plotly-express.md-->
 
-The serializer uses Plotly's encoder for NumPy scalars/arrays, dates and missing values.
-Non-finite values become JSON-safe missing values. Recent Plotly may emit encoded arrays with
-`dtype`, `bdata` and `shape`; the bundled browser bridge decodes those arrays. `connectgaps=False`
+Numeric NumPy and DataFrame columns are sent as binary buffers; dates use Plotly's encoder.
+Non-finite values in plain lists become missing values. Figures given as JSON strings may hold
+Plotly's base64 `dtype`/`bdata`/`shape` arrays; the bundled browser bridge decodes those too. `connectgaps=False`
 keeps the missing date observation visible as a gap, rather than interpolating across it.
 
 ## graph_objects and mixed traces {#graph-objects-and-mixed-traces}
@@ -54,6 +54,31 @@ figure is the same chart as [the browser tutorial](/getting-started/javascript):
 signups share axes and have separate legend entries.
 
 <!--@include: ../.vitepress/generated/notebooks/graph-objects.md-->
+
+## Switch with one line
+
+The installed wheel registers the `"holochart"` renderer whenever Plotly is imported, so existing
+code switches without importing holochart:
+
+```python
+import plotly.io as pio
+pio.renderers.default = "holochart"
+```
+
+`holochart.register_renderer(default=True)` does the same and also takes default `config`,
+`width` and `height`. See [the API reference](/python/api#register-renderer) for the hook and how
+to turn it off.
+
+## Report a figure that renders worse
+
+```python
+import holochart
+holochart.report(fig)
+```
+
+This draws `fig` with Holochart and lists every attribute the bundled engine does not draw as
+Plotly does, with a link to a prefilled GitHub issue (the figure without its data arrays, the
+versions and the list). Opening the link sends nothing; review it and submit it on GitHub.
 
 ## Defaults and per-output overrides
 
@@ -74,8 +99,8 @@ is 450 pixels, layout dimensions can override defaults, and explicit dimensions 
   and attribute you use; recognized figure input is not automatic conversion of unsupported features.
 - Browser geo and graph/chord/graph3d extensions are absent from the notebook bundles. A Python
   figure cannot enable them with an npm import.
-- Tile-map traces, static notebook exports and browser-to-Python interaction events are outside
-  this bridge's current support.
+- Tile-map traces and static notebook exports are outside this bridge's current support.
+  Interaction events do come back to Python from [a direct widget](/python/api#events).
 - A Plotly renderer output is a new widget view. For repeated data updates in one output,
   use [a direct widget](/python/widgets) and assign replacement state.
 

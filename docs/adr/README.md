@@ -38,3 +38,5 @@ them and the old one is marked **Superseded by ADR-XXX**.
 | 027 | [Tile maps use MapLibre GL behind the figure's canvas](027-map-renderer-integration.md)                          | Accepted |
 | 028 | [The 3D globe is the orthographic view, drawn by sphere meshes](028-geo-globe.md)                                | Accepted |
 | 029 | [Network graphs are one cartesian `graph` trace with our own layouts, in their own package](029-graph-traces.md) | Accepted |
+| 030 | [A trace may draw real DOM into a layer the runtime owns (`decisiontree`)](030-dom-rendered-traces.md)           | Proposed |
+| 031 | [Rendering stays on the main thread; heavy JavaScript moves to workers](031-rendering-stays-on-the-main-thread.md) | Accepted |

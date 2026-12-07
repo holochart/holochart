@@ -102,6 +102,15 @@ export function supplyScattergeoDefaults(
     String(traceOut['mode'] ?? '')
       .split('+')
       .includes('lines')
-  )
+  ) {
     ctx.coerce('line.lift');
+    // Flow particles (V3-C2): coerced only when given, so they stay off.
+    const flow = ((traceIn['line'] ?? {}) as Record<string, unknown>)['flow'];
+    if (flow !== null && typeof flow === 'object') {
+      for (const key of ['count', 'speed', 'size', 'trail', 'opacity', 'time']) {
+        ctx.coerce(`line.flow.${key}`);
+      }
+      ctx.coerce('line.flow.color', (traceOut['line'] as { color?: string } | undefined)?.color);
+    }
+  }
 }

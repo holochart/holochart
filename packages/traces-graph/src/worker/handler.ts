@@ -13,6 +13,9 @@
  * The slices change when things are reported, never what is computed: a layout's result is the
  * same bits whatever the slice length, the clock or the thread.
  */
+import { createCalcPause } from '@mk7s/holochart-runtime/worker';
+export { createCalcPause as createPause } from '@mk7s/holochart-runtime/worker';
+
 import { bundleLinks } from '../layout/bundle/index.ts';
 import type { ForceOptions } from '../layout/force/index.ts';
 import { forceRunOf } from '../layout/force/warm.ts';
@@ -54,30 +57,6 @@ const DEFAULT_SLICE_MS = 8;
 const DEFAULT_PROGRESS_INTERVAL_MS = 16;
 
 /**
- * A function that resolves in a later task. `setImmediate` where there is one (Node: it does not
- * keep the process alive, as an open message port would), else a message to oneself, which
- * browsers do not delay as they do a `setTimeout` chain (4 ms each after the fifth).
- */
-export function createPause(): () => Promise<void> {
-  const scope = globalThis as { setImmediate?: (callback: () => void) => unknown };
-  const immediate = scope.setImmediate;
-  if (typeof immediate === 'function') {
-    return () => new Promise<void>((resolve) => void immediate(resolve));
-  }
-  if (typeof MessageChannel === 'function') {
-    const channel = new MessageChannel();
-    const waiting: (() => void)[] = [];
-    channel.port1.onmessage = () => waiting.shift()?.();
-    return () =>
-      new Promise<void>((resolve) => {
-        waiting.push(resolve);
-        channel.port2.postMessage(0);
-      });
-  }
-  return () => new Promise<void>((resolve) => void setTimeout(resolve, 0));
-}
-
-/**
  * The positions links are bundled over: the layout's, without the nodes it left out (a node
  * without a position under `preset`, the folded part of a tree), which have a placeholder there
  * and must not pull the middle of their group towards it.
@@ -112,7 +91,7 @@ export function createLayoutHandler(
   environment: LayoutHandlerEnvironment = {},
 ): LayoutHandler {
   const now = environment.now ?? (() => performance.now());
-  const pause = environment.pause ?? createPause();
+  const pause = environment.pause ?? createCalcPause();
   /** Running requests by id; `true` once cancelled. */
   const running = new Map<number, boolean>();
 

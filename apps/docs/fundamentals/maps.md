@@ -330,6 +330,20 @@ What the third dimension adds:
 
   <Example id="scattergeo/globe-arcs" />
 
+- **Lines can flow.** `line.flow` streams particles with fading trails along every run of a line
+  (each part between gaps) from its first point to its last: a flow map is one trace of
+  NaN-separated origin–destination pairs. `count` particles ride each run at `speed` degrees of
+  arc per second, so a long haul takes longer than a short hop; `size`, `trail`, `color` and
+  `opacity` style them. They pass behind the globe with their arcs. Every particle of a trace is
+  one instance of one draw; a frame moves them on the CPU (a binary search per particle on its
+  arc) and uploads their positions: 8,000 dots (a thousand particles with their trails) take about
+  0.3 ms a frame to place on a laptop. The
+  clock stops off screen and under `prefers-reduced-motion` (or `config.a11y.reducedMotion`), and
+  `line.flow.time` freezes it at a given second for exports and visual tests. `flow: {}` turns
+  the particles on with the defaults.
+
+  <Example id="scattergeo/globe-flows" />
+
 - **Regions can stand up.** A choropleth's `elevation` gives each location a second value, drawn
   as the height of a prism rising from the sphere; `elevationscale` is the height of the largest
   one in globe radii (default 0.25). Hover picks what is drawn: a prism is hit on its walls and
@@ -337,7 +351,8 @@ What the third dimension adds:
 
   <Example id="choropleth/globe" />
 
-`line.lift`, `elevation` and `elevationscale` are Holochart's own and are ignored on a flat map.
+`line.lift`, `line.flow`, `elevation` and `elevationscale` are Holochart's own and are ignored on a
+flat map.
 
 What to know:
 

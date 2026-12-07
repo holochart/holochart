@@ -1,6 +1,6 @@
 ---
 title: Python API reference
-description: Public notebook bridge inputs, synchronized properties, renderer registration, dimensions and lifecycle.
+description: Notebook bridge inputs, events and selections back to Python, in-place updates, binary columns, renderer registration, the compatibility report and lifecycle.
 status: complete
 ---
 
@@ -8,8 +8,10 @@ status: complete
 
 This reference follows the development bridge's public `holochart` exports and its widget and
 renderer implementation. Complete [source installation](/getting-started/installation#python-and-jupyter-from-source)
-before using these imports. The current distribution version is `0.0.0`; it identifies a
-development package and is not a published release.
+before using these imports. The wheel's version follows the npm release it embeds
+(`@mk7s/holochart` `0.1.0-alpha.3` becomes `0.1.0a3`); `holochart.__version__` and
+`holochart.npm_version` report both. A source checkout that has not staged the browser assets
+reports `0+unknown`.
 
 <InstallStatus ecosystem="python" />
 
@@ -37,6 +39,7 @@ but cannot display its browser view.
 | `config`       | Mapping or JSON object string                                  | Serialized to a dictionary; widget config overrides matching keys in `figure.config`.     |
 | `width`        | Positive integer or `None`                                     | Widget value overrides `figure.layout.width`; otherwise the output fills available width. |
 | `height`       | Positive integer or `None`                                     | Widget value overrides `figure.layout.height`; otherwise height is 450 pixels.            |
+| `hover_events` | `bool` (default `False`)                                       | Send `hover_data` back to Python as the pointer moves. `on_hover` turns it on.            |
 
 `figure`, `config`, `width` and `height` synchronize with the browser view. Assign a replacement
 value to update an existing output; nested in-place mutations do not emit traitlets changes.
@@ -47,15 +50,68 @@ chart.config = {"displayModeBar": True}
 chart.height = 420
 ```
 
-The bridge serializes inputs immediately. When Plotly is installed it uses `PlotlyJSONEncoder`,
-including its NumPy/date handling. Otherwise it uses standard JSON encoding. Nonfinite numeric
-values become `None` in synchronized state. Passing a JSON array, scalar, or a malformed JSON
-string fails in Python; accepting a figure object does not verify browser trace compatibility.
+The bridge serializes inputs immediately. **Numeric columns travel as binary buffers**: NumPy
+arrays, pandas Series (nullable `Int64`/`Float64` with missing values become `float64` with NaN),
+Polars Series and Arrow arrays become typed-array specs `{dtype, bdata, shape}` whose `bdata` is
+sent as a binary widget buffer and decoded straight into a typed array in the browser. 64-bit
+integers become 32-bit when every value fits, otherwise `float64`, as plotly.py does. Dates,
+strings and booleans stay JSON (Plotly's encoder handles dates when Plotly is installed).
+Non-finite values in plain lists become `None`. Passing a JSON array, scalar, or a malformed JSON
+string fails in Python; accepting a figure object does not verify browser trace compatibility
+(use [`holochart.report`](#report)).
 
 The view coalesces changes while a render is pending. It mounts with the public plotting API and
 updates with `react`. A browser render exception displays an alert beginning with `Holochart:`;
 the next successful replacement hides that alert. See [troubleshooting](/python/troubleshooting)
 for host, data and bundle checks.
+
+## Events back to Python {#events}
+
+What the user does in the chart comes back as read-only traits, readable in the next cell and
+observable with `chart.observe`, and as callbacks that run on every event:
+
+| Trait             | Set when                                       | Shape                                                            |
+| ----------------- | ---------------------------------------------- | ---------------------------------------------------------------- |
+| `click_data`      | A click on data points                         | `{"points": [{curveNumber, pointNumber, x, y, …}]}`, as Plotly's |
+| `hover_data`      | The pointer moves over points (`hover_events`) | Same as `click_data`, sent at most once per animation frame      |
+| `selected_data`   | A box or lasso selection ends; `None` on clear | `{"points": [...], "point_count", "range" or "lassoPoints"}`     |
+| `selected_points` | With `selected_data` (a property)              | `{trace index: NumPy int32 array}`, complete however many points |
+| `relayout_data`   | A zoom, pan or other layout change             | The layout edits, as Plotly's `relayoutData`                     |
+| `axis_ranges`     | After every draw and relayout                  | `{"xaxis": [start, end], "yaxis": [...], …}` for every 2D axis   |
+| `render_info`     | After every draw                               | `{"ms": decode-and-draw time, "drawn_at": epoch ms}`             |
+
+`selected_data["points"]` lists at most 1,000 points with their values; `selected_points` always
+holds every selected index (sent as binary). Replacing `figure` clears both.
+
+```python
+chart = HolochartWidget(fig)
+chart.on_click(lambda data: print("clicked", data["points"][0]["pointNumber"]))
+chart.on_selection(lambda data: print(data and data["point_count"], "selected"))
+display(chart)
+# A later cell:
+chart.selected_points  # {0: array([12, 40, 41, ...], dtype=int32)}
+chart.axis_ranges      # {'xaxis': [0.5, 2.0], 'yaxis': [-1.2, 3.4]}
+```
+
+`on_click`, `on_hover`, `on_selection` and `on_relayout` take `(callback, remove=False)`; the
+callback receives the same value as the trait. Callbacks run for every event, even a second click
+on the same point, which a trait observer would not see.
+
+## In-place updates {#updates}
+
+Assigning `figure` redraws the chart from the new figure. To change it in place, as Plotly's
+functions do, call these; every view of the widget applies them:
+
+```python
+chart.restyle({"marker.color": "red"}, traces=0)
+chart.relayout({"xaxis.range": [0, 10]})
+chart.extend_traces({"x": [new_x], "y": [new_y]}, traces=[0], max_points=100_000)
+chart.prepend_traces({"y": [[0, 1]]}, traces=[0])
+```
+
+Arrays in updates are sent as binary buffers like figure columns. `chart.figure` keeps the last
+assigned figure; it does not record these updates. A view opened later (displaying the widget
+again) starts from an open view's current chart, so it shows the updates too.
 
 ## register_renderer
 
@@ -72,12 +128,51 @@ Signature: `register_renderer(*, default=False, **kwargs)`. Requires the `[plotl
 Supported renderer options are `config`, `width` and `height`, passed to each created widget.
 It installs a renderer at `plotly.io.renderers["holochart"]` and returns that renderer object.
 `default=True` also selects it as Plotly's default for subsequent `fig.show()` calls in this
-kernel. Importing `holochart` alone does not register it or change Plotly defaults. Re-register
-after a kernel restart; calling it again replaces the registered renderer.
+kernel. Importing `holochart` alone does not change Plotly defaults. Calling it again replaces the
+registered renderer (to change its options).
+
+**Without importing holochart.** The installed wheel registers the `"holochart"` renderer (with
+default options) whenever Plotly is imported, through a startup hook (`holochart-py.pth`) that
+does nothing until `plotly.io` loads. So code that never imports holochart can switch with one
+line:
+
+```python
+import plotly.io as pio
+pio.renderers.default = "holochart"
+```
+
+The hook never selects the renderer by itself and loads anywidget only when a chart is shown. Set
+the environment variable `HOLOCHART_NO_PLOTLY_HOOK=1` to turn it off. Editable installs
+(`pip install -e`) include the hook too. Running from a source tree without installing does not;
+call `register_renderer()` there.
 
 Each `fig.show()` creates a new widget output. Keep a `HolochartWidget` when you need to replace
 data in one existing output; changing the original Plotly Figure does not update a previous
 renderer output. The renderer's implementation class is not a top-level public export.
+
+## report {#report}
+
+```python
+import holochart
+holochart.report(fig)
+```
+
+`holochart.report(fig, **widget_options)` shows the figure drawn by Holochart, followed by every
+attribute the bundled engine does not draw as Plotly does (the engine checks the figure in the
+browser, so the list matches what is drawn). plotly.py's default template is counted, not
+listed: Holochart keeps its own default look. The report links to a prefilled GitHub "Plotly
+difference" issue holding the figure's structure with data arrays replaced by their length, the
+versions, the browser and the list. **Opening the link sends nothing**; you review and submit it
+on GitHub.
+
+The returned `HolochartReport` is a `HolochartWidget` with `issues` (filled once it renders),
+`ignored_template_attributes`, `markdown()` (the report as text) and `issue_url()`.
+
+## Data apps
+
+`holochart.streamlit.st_holochart`, `holochart.dash.Holochart`, `holochart.panel.HolochartPane`
+and the widget itself in marimo bring the same chart and events to data apps. See
+[Streamlit, Dash, marimo and Panel](/python/apps).
 
 ## Close and rerun
 
@@ -101,11 +196,12 @@ cleanup, replacement updates and repeated execution in one kernel.
 The wheel embeds the matching 2D runtime, 3D add-on and default fonts. A completed wheel does
 not need Node or a runtime CDN at display time. Missing Unicode glyphs can still trigger fallback
 font downloads; see [font troubleshooting](/python/troubleshooting#missing-characters-or-unexpected-font-requests).
-An active notebook widget manager and WebGL2 remain
-required. Geo/graph extension bundles, tile maps, static notebook export and browser-to-Python
-selection/hover callbacks are not provided by this bridge. Consult the
-[compatibility reference](/reference/plotly-compat) and [environment matrix](/python/environments).
+An active notebook widget manager (or one of the [app components](/python/apps)) and WebGL2
+remain required. Geo/graph extension bundles, tile maps and static notebook export are not
+provided by this bridge. Consult the [compatibility reference](/reference/plotly-compat) and
+[environment matrix](/python/environments).
 
-Source definitions: `packages/holochart-py/src/holochart/__init__.py`, `widget.py`, `renderer.py`
-and `packages/holochart-py/frontend/widget.js`. The public exports are `HolochartWidget` and
-`register_renderer`; `holochart.__version__` reports the development version.
+Source definitions: `packages/holochart-py/src/holochart/` (`__init__.py`, `widget.py`,
+`_encode.py`, `renderer.py`, `_plotly_hook.py`, `report.py`, and the app components) and
+`packages/holochart-py/frontend/`. The public exports are `HolochartWidget`, `HolochartReport`,
+`register_renderer`, `report`, `__version__` and `npm_version`.

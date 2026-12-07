@@ -48,7 +48,12 @@ import type {
 
 import type { ChoroplethTrace, ScattergeoTrace } from '@mk7s/holochart-traces-geo';
 
-import type { ChordTrace, Graph3dTrace, GraphTrace } from '@mk7s/holochart-traces-graph';
+import type {
+  ChordTrace,
+  DecisiontreeTrace,
+  Graph3dTrace,
+  GraphTrace,
+} from '@mk7s/holochart-traces-graph';
 
 import type {
   BaseIcicleTrace,
@@ -66,12 +71,15 @@ import type {
 } from '@mk7s/holochart-traces-sci';
 
 import type {
+  BeeswarmTrace,
   BoxTrace,
   Histogram2dTrace,
   Histogram2dcontourTrace,
   HistogramTrace,
+  HorizonTrace,
   ParcatsTrace,
   ParcoordsTrace,
+  RidgelineTrace,
   SplomTrace,
   ViolinTrace,
 } from '@mk7s/holochart-traces-stats';
@@ -220,18 +228,22 @@ export interface TraceTypes {
   choropleth: ChoroplethTrace;
   scattergeo: ScattergeoTrace;
   chord: ChordTrace;
+  decisiontree: DecisiontreeTrace;
   graph: GraphTrace;
   graph3d: Graph3dTrace;
   icicle: IcicleTrace;
   sankey: SankeyTrace;
   sunburst: SunburstTrace;
   treemap: TreemapTrace;
+  beeswarm: BeeswarmTrace;
   box: BoxTrace;
   histogram: HistogramTrace;
   histogram2d: Histogram2dTrace;
   histogram2dcontour: Histogram2dcontourTrace;
+  horizon: HorizonTrace;
   parcats: ParcatsTrace;
   parcoords: ParcoordsTrace;
+  ridgeline: RidgelineTrace;
   splom: SplomTrace;
   violin: ViolinTrace;
   barpolar: BarpolarTrace;
@@ -896,6 +908,10 @@ export type Layout = {
    * Further `scene` containers (`scene10`, …): the same attributes as `scene`, not type-checked.
    */
   [key: `scene${number}`]: unknown;
+  /**
+   * Presentation rendering (Holochart extension): contact shadows and ambient occlusion for 3D scenes and the 2.5D view, and presets. Off by default.
+   */
+  effects?: LayoutEffects;
   /**
    * The 2.5D view (Holochart extension): every cartesian subplot in perspective, its plot area a tilted plane; axes, hover, zoom and selection keep working.
    */
@@ -2236,7 +2252,7 @@ export interface LayoutPolarRadialaxis {
    */
   autotypenumbers?: 'convert types' | 'strict';
   /**
-   * Order of categories: as they first appear in the traces (`trace`), alphabetical/numerical (`category ascending|descending`), `categoryarray` first (`array`), or by an aggregate of the trace values per category (`total`, `min`, `max`, `sum`, `mean`, `median`). Defaults to `array` when `categoryarray` is set, else `trace`.
+   * Order of categories: as they first appear in the traces (`trace`), alphabetical/numerical (`category ascending|descending`), `categoryarray` first (`array`), or by an aggregate of the trace values per category (`total`, `min`, `max`, `sum`, `mean`, `median`, `geometric mean`). Geometric mean uses finite non-negative values; zero gives zero, and categories with negative or no finite values sort last. Defaults to `array` when `categoryarray` is set, else `trace`.
    */
   categoryorder?:
     | 'trace'
@@ -2254,7 +2270,9 @@ export interface LayoutPolarRadialaxis {
     | 'mean ascending'
     | 'mean descending'
     | 'median ascending'
-    | 'median descending';
+    | 'median descending'
+    | 'geometric mean ascending'
+    | 'geometric mean descending';
   /**
    * Category order for `categoryorder: array`. Categories not listed follow in trace order.
    */
@@ -2274,7 +2292,7 @@ export interface LayoutPolarRadialaxis {
    *
    * @defaultValue `"-"`
    */
-  type?: '-' | 'linear' | 'log' | 'date' | 'category';
+  type?: '-' | 'linear' | 'log' | 'date' | 'category' | 'symlog' | 'sqrt' | 'logit' | (string & {});
   /**
    * Whether the range is computed from the data. `reversed` autoranges with the axis flipped. `min`/`max` autorange only that end and take the other from `range` (`min reversed`/`max reversed` also flip the axis). Defaults to `false` when a full `range` is given, to `min`/`max` when one end of `range` is `null`, and to `reversed` on a y axis only `image` traces use (row 0 at the top, as in Plotly).
    *
@@ -2748,7 +2766,7 @@ export interface LayoutPolarAngularaxis {
    */
   autotypenumbers?: 'convert types' | 'strict';
   /**
-   * Order of categories: as they first appear in the traces (`trace`), alphabetical/numerical (`category ascending|descending`), `categoryarray` first (`array`), or by an aggregate of the trace values per category (`total`, `min`, `max`, `sum`, `mean`, `median`). Defaults to `array` when `categoryarray` is set, else `trace`.
+   * Order of categories: as they first appear in the traces (`trace`), alphabetical/numerical (`category ascending|descending`), `categoryarray` first (`array`), or by an aggregate of the trace values per category (`total`, `min`, `max`, `sum`, `mean`, `median`, `geometric mean`). Geometric mean uses finite non-negative values; zero gives zero, and categories with negative or no finite values sort last. Defaults to `array` when `categoryarray` is set, else `trace`.
    */
   categoryorder?:
     | 'trace'
@@ -2766,7 +2784,9 @@ export interface LayoutPolarAngularaxis {
     | 'mean ascending'
     | 'mean descending'
     | 'median ascending'
-    | 'median descending';
+    | 'median descending'
+    | 'geometric mean ascending'
+    | 'geometric mean descending';
   /**
    * Category order for `categoryorder: array`. Categories not listed follow in trace order.
    */
@@ -5141,6 +5161,14 @@ export interface LayoutScene {
    */
   hovermode?: 'closest' | false;
   /**
+   * Maximum pixel ratio while the scene camera moves. Restores the configured resolution after 150 ms idle. Set 0 to disable adaptive resolution.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `1`
+   */
+  motionPixelRatio?: number;
+  /**
    * Persistence of user-driven camera changes. Accepted for Plotly compatibility; `layout.uirevision` governs them.
    */
   uirevision?: unknown;
@@ -5563,7 +5591,7 @@ export interface LayoutSceneXaxis {
    *
    * @defaultValue `"-"`
    */
-  type?: '-' | 'linear' | 'log' | 'date' | 'category';
+  type?: '-' | 'linear' | 'log' | 'date' | 'category' | 'symlog' | 'sqrt' | 'logit' | (string & {});
   /**
    * How type detection treats numeric strings: `convert types` counts `'12'` as a number; `strict` counts only real numbers, so numeric strings make a `category` axis.
    *
@@ -5571,7 +5599,7 @@ export interface LayoutSceneXaxis {
    */
   autotypenumbers?: 'convert types' | 'strict';
   /**
-   * Order of categories: as they first appear in the traces (`trace`), alphabetical/numerical (`category ascending|descending`), `categoryarray` first (`array`), or by an aggregate of the trace values per category (`total`, `min`, `max`, `sum`, `mean`, `median`). Defaults to `array` when `categoryarray` is set, else `trace`.
+   * Order of categories: as they first appear in the traces (`trace`), alphabetical/numerical (`category ascending|descending`), `categoryarray` first (`array`), or by an aggregate of the trace values per category (`total`, `min`, `max`, `sum`, `mean`, `median`, `geometric mean`). Geometric mean uses finite non-negative values; zero gives zero, and categories with negative or no finite values sort last. Defaults to `array` when `categoryarray` is set, else `trace`.
    */
   categoryorder?:
     | 'trace'
@@ -5589,7 +5617,9 @@ export interface LayoutSceneXaxis {
     | 'mean ascending'
     | 'mean descending'
     | 'median ascending'
-    | 'median descending';
+    | 'median descending'
+    | 'geometric mean ascending'
+    | 'geometric mean descending';
   /**
    * Category order for `categoryorder: array`. Categories not listed follow in trace order.
    */
@@ -6278,6 +6308,46 @@ export interface LayoutSceneAutorotate {
    * Freeze the rotation at this many seconds after the start (the layout camera turned by `speed × time`): a fixed frame for exports and tests.
    */
   time?: number;
+}
+
+/**
+ * Presentation rendering (Holochart extension): contact shadows and ambient occlusion for 3D scenes and the 2.5D view, and presets. Off by default.
+ */
+export interface LayoutEffects {
+  /**
+   * `'presentation'` (slides, screens) or `'print'` (reports): turns the effects on, with lighting to match in scenes that set no `lighting`. Each attribute below still wins.
+   *
+   * @defaultValue `"none"`
+   */
+  preset?: 'none' | 'presentation' | 'print';
+  /**
+   * Contact shadows: a soft shadow of the data on the floor of each 3D scene's axis box. Default: on with a preset.
+   */
+  shadows?: boolean;
+  /**
+   * Darkness of the contact shadows. Default 0.55 (`presentation`), 0.35 (`print`).
+   *
+   * Range: 0 – 1
+   */
+  shadowopacity?: number;
+  /**
+   * Ambient occlusion: darkens creases and the places where surfaces meet, in 3D scenes and the 2.5D view. Default: on with a preset.
+   */
+  ambientocclusion?: boolean;
+  /**
+   * Strength of the ambient occlusion. Default 1 (`presentation`), 0.7 (`print`).
+   *
+   * Range: 0 – 3
+   */
+  aointensity?: number;
+  /**
+   * How far ambient occlusion looks for surfaces around each pixel, CSS px.
+   *
+   * Range: 1 – 64
+   *
+   * @defaultValue `16`
+   */
+  aoradius?: number;
 }
 
 /**

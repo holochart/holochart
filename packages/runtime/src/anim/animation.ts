@@ -31,6 +31,16 @@
  * last frame asked for has had its duration and finished its transition, and rejects when that frame
  * is dropped by a later `'next'` / `'immediate'` call (or its transition is interrupted).
  */
+import type { ChartState } from '../pipeline/state.ts';
+import { browserFrameScheduler } from '@mk7s/holochart-render';
+import type { schedule as Schedule } from '../pipeline/scheduler.ts';
+import type { defaults as Defaults } from '../pipeline/run.ts';
+import type {
+  editTraceInto as EditTrace,
+  relayoutInto as Relayout,
+  reactPlan as ReactPlan,
+} from '../pipeline/updates.ts';
+
 import {
   getIn,
   reducedMotion,
@@ -41,6 +51,8 @@ import {
 } from '@mk7s/holochart-core';
 import type { Chart, Plan } from '../chart.ts';
 import { easing, type Easing } from './easing.ts';
+import { flatArray, flatPairs, flatZ, type FlatPair } from './flat.ts';
+import type { FlatMorph } from '../contracts.ts';
 import {
   animationOptions,
   frameEdits,
@@ -99,6 +111,8 @@ interface Running {
   start: number;
   started: boolean;
   settle(completed: boolean): void;
+  /** Applied after the end values (a 3D → 2D morph swaps the 2D figure in). */
+  after?: ((plan: Plan) => void) | undefined;
 }
 
 /** What is drawn when a transition starts. */
@@ -159,8 +173,16 @@ export class Animation {
   #endPending = false;
   /** An animation frame is requested. */
   #looping = false;
+  /**
+   * End values of the held tracks of the transition interrupted last (`'trace:path'`, trace -1
+   * for layout), which jumped to them in the input but were never drawn: the next transition
+   * starts them there, not from the stale drawn state. Consumed by that transition.
+   */
+  #jumped: Map<string, unknown> | undefined;
   /** Counter for the names of unnamed frames (`'frame <n>'`). */
   #named = 0;
+  /** The 2D chart each 3D subplot last turned from (V3-D1), to turn back into the same view. */
+  readonly #flatFrom = new Map<string, Omit<FlatMorph, 'subplot' | 'direction' | 'z'>>();
 
   constructor(host: AnimationHost) {
     this.#host = host;
@@ -337,7 +359,10 @@ export class Animation {
     const chart = this.#chart;
     this.#interrupt();
     const apply = this.#host.react(figure);
-    if (!apply) return Promise.resolve(chart);
+    if (!apply) {
+      this.#jumped = undefined;
+      return Promise.resolve(chart);
+    }
     return this.#transition(
       apply,
       (full) => transitionOptions(full.fullLayout['transition']),
@@ -361,6 +386,8 @@ export class Animation {
     const host = this.#host;
     const chart = this.#chart;
     this.#interrupt();
+    const jumped = this.#jumped;
+    this.#jumped = undefined;
     const drawn = host.full();
     const from: Snapshot | undefined = drawn && {
       full: drawn,
@@ -374,19 +401,34 @@ export class Animation {
     };
     let running: Running | undefined;
     let events = always;
+    const input = host.figure();
+    const before = { data: input.data.slice(), layout: input.layout, frames: input.frames };
     const first = host.run((plan) => {
       this.#order = undefined;
       apply(plan);
       if (!from) return;
       const figure = host.figure();
       const target = host.defaults(figure as FigureInput);
-      const tracks = this.#tracks(from, figure, target);
-      if (tracks.length === 0) return;
-      events = true;
       const opts = optionsOf(target);
       const view = chart.element.ownerDocument.defaultView;
-      if (opts.duration <= 0 || reducedMotion(target.fullLayout, view)) return;
+      const animates = opts.duration > 0 && !reducedMotion(target.fullLayout, view);
+      // 3D → 2D (V3-D1): the 3D figure flattens first, then the 2D one is swapped in.
+      const leaving = animates
+        ? flatPairs(from.full.fullData, target.fullData, this.#order, 'out')
+        : [];
+      let after: ((plan: Plan) => void) | undefined;
+      let tracks: Track[];
+      if (leaving.length > 0) {
+        const flat = { data: figure.data.slice(), layout: figure.layout, frames: figure.frames };
+        host.react(before as FigureInput)?.(plan);
+        after = (p) => host.react(flat as FigureInput)?.(p);
+        tracks = this.#flatten(from, leaving, host.figure());
+      } else tracks = this.#tracks(from, figure, target, jumped);
+      if (tracks.length === 0) return;
+      events = true;
+      if (!animates) return;
       running = this.#start(plan, tracks, opts);
+      running.after = after;
     });
     if (events) chart.emit('transitioning', undefined);
     if (!running) {
@@ -413,6 +455,7 @@ export class Animation {
     from: Snapshot,
     figure: { data: unknown[]; layout: Record<string, unknown> },
     target: SupplyDefaultsResult,
+    jumped?: ReadonlyMap<string, unknown>,
   ): Track[] {
     const tracks: Track[] = [];
     const order = this.#order;
@@ -437,9 +480,39 @@ export class Animation {
         dropped: false,
       });
     };
+    // 2D → 3D (V3-D1): z rises from the flat plane, x and y move if they change.
+    const flat: FlatMorph[] = [];
+    const morphing = new Set<number>();
+    for (const p of flatPairs(from.full.fullData, target.fullData, order, 'in')) {
+      let morph = flat.find((m) => m.subplot === p.scene);
+      if (!morph) {
+        const z = flatZ(target.fullLayout, p.scene, target.fullData);
+        const x = from.axes.find((a) => a.id === p.flat['xaxis']);
+        const y = from.axes.find((a) => a.id === p.flat['yaxis']);
+        const rect = this.#host.subplotRect(p.xy);
+        if (z === undefined || !rect || x?.type !== 'linear' || y?.type !== 'linear') continue;
+        morph = { subplot: p.scene, direction: 'in', rect, x: x.range, y: y.range, z };
+        flat.push(morph);
+        this.#flatFrom.set(p.scene, { rect, x: x.range, y: y.range });
+      }
+      morphing.add(p.trace);
+      const n = pointCount(p.deep);
+      const match = matchPoints(n, n);
+      const input = figure.data[p.trace];
+      const z = pointTween(flatArray(n, morph.z), p.deep['z'], match, 'value');
+      add(p.trace, 'z', z.tween, z.constant, input);
+      for (const path of ['x', 'y']) {
+        const a = p.flat[path];
+        const b = p.deep[path];
+        if (sameValue(a, b)) continue;
+        const t = pointTween(a, b, match, 'value');
+        add(p.trace, path, t.tween, t.constant, input);
+      }
+    }
     target.fullData.forEach((to, i) => {
       const j = order ? order[i] : i;
       const was = j === undefined ? undefined : from.full.fullData[j];
+      if (morphing.has(i)) return;
       if (!was || was.type !== to.type || was.visible !== true || to.visible !== true) return;
       const schema = this.#host.core.getTraceSchema(to.type);
       const paths = animatablePaths(to, schema);
@@ -467,7 +540,9 @@ export class Animation {
       for (const path of paths) {
         const position = POSITION.exec(path);
         if (position && onCategories((position[1] ?? position[2]) as string)) continue;
-        const a = getIn(was, path);
+        // A held value an interrupted transition jumped to its end starts there.
+        const key = `${j}:${path}`;
+        const a = jumped?.has(key) ? jumped.get(key) : getIn(was, path);
         const b = getIn(to, path);
         const kind = pointKind(path);
         const scalars = !isArrayLike(a) && !isArrayLike(b);
@@ -499,10 +574,17 @@ export class Animation {
       if ((full.type === '-' ? 'linear' : full.type) !== axis.type) continue;
       const r0 = axis.scale.r2l(full.range[0]);
       const r1 = axis.scale.r2l(full.range[1]);
-      const [a0, a1] = axis.range;
+      const scale = axis.scale;
+      let [a0, a1] = axis.range;
+      // A held range an interrupted transition jumped to its end starts there.
+      const held = jumped?.get(`-1:${axis.name}.range`);
+      if (Array.isArray(held)) {
+        const h0 = scale.r2l(held[0]);
+        const h1 = scale.r2l(held[1]);
+        if (Number.isFinite(h0) && Number.isFinite(h1)) [a0, a1] = [h0, h1];
+      }
       if (!Number.isFinite(r0) || !Number.isFinite(r1)) continue;
       if (Math.abs(r0 - a0) + Math.abs(r1 - a1) <= 1e-12 * (Math.abs(a1 - a0) || 1)) continue;
-      const scale = axis.scale;
       add(
         -1,
         `${axis.name}.range`,
@@ -511,12 +593,60 @@ export class Animation {
         layout,
       );
     }
-    // The 2.5D view (E8.9): angles move; turning it on or off moves through the flat view.
+    // The 2.5D view (E8.9): angles move; turning it on or off moves through the flat view. A
+    // camera, like the 3D ones: outside `ordering`, so `depth` rises as the plot tilts (V3-D1).
     const view3d = view3dTween(from.full.fullLayout['view3d'], target.fullLayout['view3d']);
-    if (view3d) add(-1, 'view3d', view3d, false, layout);
+    if (view3d) add(-1, 'view3d', view3d, false, layout, true);
     // Attributes components interpolate themselves (3D cameras, E7.5).
-    for (const t of this.#host.tweens(from.full.fullLayout, target.fullLayout)) {
+    const context = { fullData: target.fullData, flat };
+    for (const t of this.#host.tweens(from.full.fullLayout, target.fullLayout, context)) {
       add(-1, t.path, (e) => t.tween(e), false, layout, true);
+    }
+    return tracks;
+  }
+
+  /**
+   * The tracks flattening the 3D traces of `pairs` (V3-D1, 3D → 2D): z to the flat plane and the
+   * scenes to their straight-down view of the 2D chart they came from (or of their own x–y box).
+   * `figure` is the 3D figure, as drawn.
+   */
+  #flatten(
+    from: Snapshot,
+    pairs: readonly FlatPair[],
+    figure: { data: unknown[]; layout: Record<string, unknown> },
+  ): Track[] {
+    const tracks: Track[] = [];
+    const add = (trace: number, path: string, tween: Tween, input: unknown, free?: boolean) => {
+      const end = getIn(input, path);
+      tracks.push({
+        trace,
+        path,
+        tween,
+        constant: false,
+        held: false,
+        free,
+        end: end === undefined ? null : end,
+        last: end,
+        dropped: false,
+      });
+    };
+    const full = from.full;
+    const flat: FlatMorph[] = [];
+    for (const p of pairs) {
+      let morph = flat.find((m) => m.subplot === p.scene);
+      if (!morph) {
+        const z = flatZ(full.fullLayout, p.scene, full.fullData);
+        if (z === undefined) continue;
+        morph = { subplot: p.scene, direction: 'out', z, ...this.#flatFrom.get(p.scene) };
+        flat.push(morph);
+      }
+      const n = pointCount(p.deep);
+      const z = pointTween(p.deep['z'], flatArray(n, morph.z), matchPoints(n, n), 'value');
+      add(p.trace, 'z', z.tween, figure.data[p.trace]);
+    }
+    const context = { fullData: full.fullData, flat };
+    for (const t of this.#host.tweens(full.fullLayout, full.fullLayout, context)) {
+      add(-1, t.path, (e) => t.tween(e), figure.layout, true);
     }
     return tracks;
   }
@@ -577,6 +707,7 @@ export class Animation {
     running.started = true;
     this.#host.patch(plan, traceEdits, layoutEdits);
     plan.tween ||= !final;
+    if (final) running.after?.(plan);
   }
 
   /** Jump the running transition to its end (in the input; drawn by the next run). */
@@ -584,6 +715,11 @@ export class Animation {
     const running = this.#running;
     if (!running) return;
     this.#running = undefined;
+    const jumped = new Map<string, unknown>();
+    for (const t of running.tracks) {
+      if (t.held && !t.dropped) jumped.set(`${t.trace}:${t.path}`, t.end);
+    }
+    this.#jumped = jumped.size > 0 ? jumped : undefined;
     if (!this.#chart.destroyed) {
       this.#host.run((plan) => this.#write(plan, running, 1, true)).catch(() => undefined);
       this.#chart.emit('transitioninterrupted', undefined);
@@ -647,4 +783,46 @@ export class Animation {
 /** The animation state of a chart (created once per chart, on first use). */
 export function createAnimation(host: AnimationHost): Animation {
   return new Animation(host);
+}
+
+/** Build the pipeline hooks only when the chart first requests animation. */
+export function createRuntimeAnimation(
+  runtime: ChartState,
+  hooks: {
+    schedule: typeof Schedule;
+    defaults: typeof Defaults;
+    editTraceInto: typeof EditTrace;
+    relayoutInto: typeof Relayout;
+    reactPlan: typeof ReactPlan;
+  },
+): Animation {
+  const { schedule, defaults, editTraceInto, relayoutInto, reactPlan } = hooks;
+  const host: AnimationHost = {
+    chart: runtime.chart,
+    core: runtime.registry.core,
+    scheduler: runtime.options.renderRoot?.scheduler ?? browserFrameScheduler,
+    figure: () => runtime.figure,
+    full: () => runtime.full,
+    axes: () => runtime.axes,
+    run: (mutate) => schedule(runtime, mutate),
+    defaults: (figure) => defaults(runtime, figure, false),
+    patch: (plan, traces, layout) => {
+      for (const [i, edits] of traces) editTraceInto(runtime, plan, i, edits);
+      plan.tweened = traces;
+      relayoutInto(runtime, plan, layout, null);
+    },
+    react: (figure) => reactPlan(runtime, figure),
+    tweens: (from, to, context) =>
+      [...runtime.components.values()].flatMap(
+        (c) => c.view?.layoutTweens?.(from, to, context) ?? [],
+      ),
+    subplotRect: (id) => runtime.subplots.get(id)?.rect,
+    current: (name) => {
+      runtime.currentFrame = name;
+    },
+    remapped: (listener) => {
+      runtime.onRemap = listener;
+    },
+  };
+  return createAnimation(host);
 }
