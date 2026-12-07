@@ -164,12 +164,7 @@ test('opposite links bow apart and a self-link is a ring: each is hovered where 
 
 test('hovering a node dims what is not its neighbourhood, until the pointer is elsewhere', async ({
   page,
-  browserName,
 }) => {
-  test.fixme(
-    browserName === 'webkit' && process.platform === 'linux',
-    'W2: a GPU pick blanks the presented 3D canvas on Linux WebKit',
-  );
   await openInteraction(page, EXAMPLE);
   // D and E are not next to B; A and C are. The middle of D → E is a link outside it too.
   const [d, e] = [AT['D']!, AT['E']!];

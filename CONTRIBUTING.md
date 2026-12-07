@@ -220,7 +220,7 @@ has loaded, the canvas measures with the OS fallback of the font's family list, 
 measured at its first calc is not measured again when the font arrives. That is how
 `demos/openrouter/categories` differs (see its `meta`).
 
-CI runs visual tests in the pinned container `mcr.microsoft.com/playwright:v1.63.0-noble`. If your
+CI runs visual tests in the pinned container `mcr.microsoft.com/playwright:v1.65.1-noble`. If your
 local baselines differ from CI (different OS or CPU architecture), take the CI rendering instead:
 download the `visual-diff-report` artifact of the failed run and copy the PNGs from its
 `tests/visual/__actual__/` into `tests/visual/__baselines__/`. Alternatively, regenerate them in
@@ -228,7 +228,7 @@ that container from a separate clone (installing there replaces `node_modules` w
 binaries):
 
 ```sh
-docker run --rm -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.63.0-noble \
+docker run --rm -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.65.1-noble \
   bash -lc "corepack enable && pnpm install --frozen-lockfile && pnpm test:visual:update"
 ```
 

@@ -115,10 +115,6 @@ toolbar instead of reaching "3m" and "All". Test: `tests/interaction/keyboard.sp
 are reachable in the documented tab order" (focus order ends at the toolbar; the next stop is
 outside the chart).
 
-**W2. Linux WebKit: GPU picking can blank the 3D canvas.** The visible-render assertions
-in `graph3d.spec.ts` and `surface.spec.ts` are marked `fixme` on that platform. Other
-platforms still run them.
-
 **W3. Linux WebKit: map fill buffers log cross-context deletion errors after restore.**
 The 2D map tests allow that exact console diagnostic during post-restore interaction on Linux
 WebKit. They still check the restored frame and hover, drag and zoom behavior.
