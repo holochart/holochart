@@ -5,6 +5,7 @@ import { createRenderRoot, type RenderRootOptions } from './render-root.ts';
 import { createFakeScheduler } from './test-utils.ts';
 import type { Primitive } from '../types.ts';
 import { Object3D, Texture } from 'three';
+import { FillPrimitive } from '../primitives/fill.ts';
 
 /** Records the renderer calls the root makes; no WebGL involved. */
 function createFakeRenderer() {
@@ -231,6 +232,28 @@ describe('RenderRoot', () => {
     canvas.dispatchEvent(new Event('webglcontextlost'));
     canvas.dispatchEvent(new Event('webglcontextrestored'));
     expect(root.context.capabilities?.maxTextureSize).toBe(8192);
+  });
+
+  it('releases fill GPU handles on context loss without discarding its geometry', () => {
+    const { root, canvas } = setup();
+    const fill = new FillPrimitive(root.context, {
+      x: [0, 1, 0],
+      y: [0, 0, 1],
+      color: [1, 0, 0, 1],
+    });
+    root.overlay!.scene.add(fill.object);
+    const geometry = fill.object.geometry;
+    const positions = geometry.getAttribute('position');
+    const dispose = vi.fn();
+    geometry.addEventListener('dispose', dispose);
+    canvas.dispatchEvent(new Event('webglcontextlost'));
+    expect(dispose).toHaveBeenCalledTimes(1);
+    canvas.dispatchEvent(new Event('webglcontextrestored'));
+    expect(fill.object.geometry).toBe(geometry);
+    expect(geometry.getAttribute('position')).toBe(positions);
+    fill.dispose();
+    canvas.dispatchEvent(new Event('webglcontextlost'));
+    expect(dispose).toHaveBeenCalledTimes(2); // Context loss and explicit disposal only.
   });
 
   it('caps the automatic pixel ratio at maxPixelRatio (default 2)', () => {

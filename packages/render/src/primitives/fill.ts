@@ -343,6 +343,7 @@ function allocateGeometry(
   const vcap = Math.max(4, vertexCapacity);
   const icap = Math.max(6, indexCapacity);
   const geometry = new BufferGeometry();
+  geometry.userData['holochartReleaseOnContextLoss'] = true;
   const position = new BufferAttribute(new Float32Array(vcap * 3), 3);
   const color = new BufferAttribute(new Float32Array(vcap * 4), 4);
   const grad = new BufferAttribute(new Float32Array(vcap * 2), 2);

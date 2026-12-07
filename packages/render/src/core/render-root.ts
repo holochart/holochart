@@ -17,7 +17,14 @@
  * 2D canvas, so it takes no WebGL context. `renderer.domElement` is then not the figure's canvas:
  * use {@link RenderRoot.canvas}.
  */
-import { Color, SRGBColorSpace, WebGLRenderer, type WebGLRendererParameters } from 'three';
+import {
+  Color,
+  SRGBColorSpace,
+  WebGLRenderer,
+  type BufferGeometry,
+  type Object3D,
+  type WebGLRendererParameters,
+} from 'three';
 import { readGpuCapabilities, type GpuCapabilities } from '../capabilities.ts';
 import { createResourceManager } from '../resources.ts';
 import type { PrimitiveContext, ResourceManager, RGBA, ViewportSize } from '../types.ts';
@@ -496,6 +503,19 @@ export class RenderRoot implements ViewportHost {
     // three.js calls preventDefault() itself, which is what allows the context to be restored.
     this.#contextLost = true;
     this.loop.setPaused(true);
+    // Three replaces its buffer cache on restore but leaves the old geometry dispose listeners
+    // attached. Clean up the owned, dynamically resized geometries while deleting the lost GL
+    // handles is still a no-op. Their CPU attributes stay intact for the next upload.
+    const geometries = new Set<BufferGeometry>();
+    for (const viewport of this.#viewports) {
+      viewport.scene.traverse((object: Object3D & { geometry?: BufferGeometry }) => {
+        const geometry = object.geometry;
+        if (geometry?.isBufferGeometry && geometry.userData['holochartReleaseOnContextLoss']) {
+          geometries.add(geometry);
+        }
+      });
+    }
+    for (const geometry of geometries) disposeSafely(() => geometry.dispose());
     this.#events.emit('contextlost', undefined);
   };
 
