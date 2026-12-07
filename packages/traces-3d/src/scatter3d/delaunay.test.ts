@@ -84,6 +84,19 @@ function inCircumcircle(a: Pt, b: Pt, c: Pt, p: Pt): number {
   return scale === 0 ? 0 : det / scale;
 }
 
+function circleDeterminant(a: Pt, b: Pt, c: Pt, p: Pt): bigint {
+  const x = exact(p[0]);
+  const y = exact(p[1]);
+  const [ax, ay] = [exact(a[0]) - x, exact(a[1]) - y];
+  const [bx, by] = [exact(b[0]) - x, exact(b[1]) - y];
+  const [cx, cy] = [exact(c[0]) - x, exact(c[1]) - y];
+  return (
+    (ax * ax + ay * ay) * (bx * cy - by * cx) +
+    (bx * bx + by * by) * (cx * ay - cy * ax) +
+    (cx * cx + cy * cy) * (ax * by - ay * bx)
+  );
+}
+
 /** Checks the triangulation of `pts` (finite, possibly duplicated) against its invariants. */
 function checkTriangulation(pts: Pt[], tri: Uint32Array): void {
   expect(tri.length % 3).toBe(0);
@@ -121,6 +134,27 @@ function checkTriangulation(pts: Pt[], tri: Uint32Array): void {
 }
 
 describe('delaunayTriangles', () => {
+  it('keeps circumcircles empty when near-degenerate edge flips lose precision in float64', () => {
+    // Shrunken counterexample from the property nightly (FC_SEED=1764580615).
+    const pts: Pt[] = [
+      [-0.000001, 999.9999983537666],
+      [0, 999.9998195353668],
+      [0, 999.9999983537666],
+      [-999.999996150715, 0],
+      [-499.9999980753575, 0],
+      [0, 0],
+    ];
+    const tri = delaunayTriangles(
+      pts.map((p) => p[0]),
+      pts.map((p) => p[1]),
+    );
+    checkTriangulation(pts, tri);
+    for (const [a, b, c] of triangles(tri)) {
+      for (const p of pts)
+        expect(circleDeterminant(pts[a]!, pts[b]!, pts[c]!, p)).toBeLessThanOrEqual(0n);
+    }
+  });
+
   it('a triangle: one CCW triangle whatever the input order', () => {
     expect([...delaunayTriangles([0, 1, 0], [0, 0, 1])].sort()).toEqual([0, 1, 2]);
     const tri = delaunayTriangles([0, 0, 1], [0, 1, 0]);
