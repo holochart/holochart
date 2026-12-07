@@ -181,6 +181,23 @@ describe('radial tree: rings and angles', () => {
     );
   });
 
+  it('keeps coordinates finite when the initial angular gap is subnormal', () => {
+    const graph = treeGraph([-1, 0, 0], {
+      halfWidth: [2.5963971712800523e-13, 0, 0],
+      halfHeight: 0,
+    });
+    const options = {
+      nodesep: Number.MIN_VALUE,
+      subtreesep: 0,
+      ranksep: 0,
+      sector: { start: 0, span: -1 },
+    };
+    const layout = radialTreeLayout(graph, options);
+    expectRadial(graph, layout, options);
+    expect(layout.angle[1]).toBeCloseTo(0);
+    expect(layout.angle[2]).toBeCloseTo(-1);
+  });
+
   it('keeps two siblings apart when nothing else on their ring takes any angle', () => {
     // Found by the property above (nightly, seed 1125085653). With no sizes and no `subtreesep`
     // node 1 takes no angle beside node 4, so the gap between the siblings 4 and 5 was the
