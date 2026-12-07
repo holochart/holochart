@@ -17,6 +17,7 @@ import { holochartCodeTheme } from './code-theme.ts';
 import { exampleSourcesPlugin } from './plugins/example-sources.ts';
 import { buildSidebar, nav } from './sidebar.ts';
 import { canonicalUrl } from './site-seo.ts';
+import { searchAccessibilityPlugin } from './plugins/search-accessibility.ts';
 import { sidebarAccessibilityPlugin } from './plugins/sidebar-accessibility.ts';
 
 const DOCS_ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -125,6 +126,7 @@ export default defineConfig({
   vite: {
     plugins: [
       sidebarAccessibilityPlugin(),
+      searchAccessibilityPlugin(),
       exampleSourcesPlugin({
         examplesDir: path.join(REPO_ROOT, 'examples'),
         srcDir: DOCS_ROOT,
