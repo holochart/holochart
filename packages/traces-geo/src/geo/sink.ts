@@ -100,11 +100,18 @@ export interface SinkStats {
   degenerateRings: number;
   /** Rings with the sign of a hole that no outer ring of their polygon contains. */
   orphanHoles: number;
+  /** Total projected area of orphan holes, in square pixels. */
+  orphanArea: number;
   /** Points the projection returned as NaN or ±Infinity. */
   nonFinitePoints: number;
 }
 
-export const sinkStats: SinkStats = { degenerateRings: 0, orphanHoles: 0, nonFinitePoints: 0 };
+export const sinkStats: SinkStats = {
+  degenerateRings: 0,
+  orphanHoles: 0,
+  orphanArea: 0,
+  nonFinitePoints: 0,
+};
 
 const INITIAL_VERTICES = 1024;
 const INITIAL_RINGS = 64;
@@ -309,7 +316,10 @@ class PolygonSink implements GeoStream {
       if (area[0]! < 0) {
         this.#beginPolygon();
         this.#writeRing(0);
-      } else sinkStats.orphanHoles++;
+      } else {
+        sinkStats.orphanHoles++;
+        sinkStats.orphanArea += area[0]!;
+      }
       return;
     }
     // Chain the holes of each outer ring. Holes are visited last to first and pushed at the head,
@@ -322,6 +332,7 @@ class PolygonSink implements GeoStream {
       const outer = this.#containerOf(k);
       if (outer < 0) {
         sinkStats.orphanHoles++;
+        sinkStats.orphanArea += area[k]!;
         continue;
       }
       nextHole[k] = firstHole[outer]!;

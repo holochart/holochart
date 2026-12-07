@@ -816,6 +816,7 @@ describe('projectPolygons: ring grouping', () => {
 
   it('drops a hole that no outer ring contains, and counts it', () => {
     const before = sinkStats.orphanHoles;
+    const beforeArea = sinkStats.orphanArea;
     const out = projectPolygons(IDENTITY, 100, [
       // Beside its outer ring, though inside the box of the two outer rings together.
       feature(pxPolygon(pxBox(10, 10, 40, 40), pxHole(45, 20, 50, 25), pxBox(60, 10, 90, 40))),
@@ -828,6 +829,7 @@ describe('projectPolygons: ring grouping', () => {
     expect(boxesOf(out)).toEqual([[[10, 60, 40, 90]], [[60, 60, 90, 90]], [[60, 30, 70, 40]]]);
     expect(Array.from(out.featureOf!.subarray(0, out.polygonCount))).toEqual([0, 0, 2]);
     expect(sinkStats.orphanHoles - before).toBe(3);
+    expect(sinkStats.orphanArea - beforeArea).toBe(25 + 900 + 1600);
   });
 
   it('places a hole that pokes through the chord its outer ring was closed with', () => {
