@@ -104,11 +104,14 @@ test('drops the background with transparent', async ({ page }) => {
   expect(opaquePixels).toBeGreaterThan(1000);
 });
 
-test('encodes JPEG and WebP', async ({ page, browserName }) => {
+test('encodes JPEG and WebP', async ({ page }) => {
+  // Playwright's Linux WebKit can encode WebP, but Safari and macOS WebKit may not.
+  const webp = await page.evaluate(() =>
+    document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp'),
+  );
   for (const format of ['jpeg', 'webp'] as const) {
-    if (format === 'webp' && browserName === 'webkit') {
-      // Not a product limit: WebKit's canvas has no WebP encoder (Safari neither), and `toImage`
-      // says so instead of handing back a PNG.
+    if (format === 'webp' && !webp) {
+      // toImage rejects an unsupported encoder instead of handing back a PNG.
       await expect(toImage(page, { format, width: 300, height: 200 })).rejects.toThrow(
         /this browser cannot encode webp/,
       );

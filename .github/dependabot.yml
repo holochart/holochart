@@ -22,6 +22,8 @@ updates:
     commit-message:
       prefix: chore(deps)
     ignore:
+      # Upgrade Playwright with its CI container tags and verify the visual baselines together.
+      - dependency-name: '@playwright/test'
       # three.js is a peer dependency, and its 0.x minor releases (0.186 -> 0.187) are breaking
       # changes. Raising the supported three.js range is a deliberate, manually reviewed change
       # (see docs/release/versioning.md); patch updates are still proposed.
@@ -47,8 +49,6 @@ updates:
           - 'vite'
           - 'vitest'
           - '@vitest/*'
-          - '@playwright/test'
-          - 'playwright'
           - 'jsdom'
           - 'fast-check'
           - 'pixelmatch'

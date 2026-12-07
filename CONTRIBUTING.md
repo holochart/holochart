@@ -236,6 +236,10 @@ For some examples only, append a pattern that matches their ids, for instance
 `pnpm test:visual:update -g '_dev/(lines-|viewports-grid)'`, after deleting their PNGs if the
 diff is exact-only.
 
+Upgrade the exact `@playwright/test` pin and the Playwright images in `ci.yml` and
+`browsers-nightly.yml` in the same PR. Run the visual suite in the new image and review any
+baseline changes. Dependabot leaves this coupled upgrade to a manual PR.
+
 ## Code conventions
 
 ### TypeScript
