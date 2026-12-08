@@ -981,6 +981,12 @@ export * as express from '@mk7s/holochart-express';
 /** Web fonts for chart text (plan E8.3): `fonts.register('Inter', { regular, bold, … })`. */
 export { fonts } from '@mk7s/holochart-render';
 /**
+ * Global text settings, applied before the first chart draws text: `configureText({ useWorker:
+ * false })` under a Content Security Policy without `blob:` scripts (docs: guides/csp).
+ */
+export { configureText } from '@mk7s/holochart-render';
+export type { TextConfig } from '@mk7s/holochart-render';
+/**
  * Custom marker symbols (plan E8.11): `symbols.register('pin', { path: 'M…' })` makes `'pin'` (and
  * `'pin-open'`, …) a `marker.symbol` value.
  */

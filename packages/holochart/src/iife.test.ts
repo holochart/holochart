@@ -63,6 +63,10 @@ describe('script-tag build split', () => {
     expect(extra).toEqual([]);
   });
 
+  it('puts configureText on the global, for pages whose CSP blocks the text worker', () => {
+    expect(bundle2d.configureText).toBe(full.configureText);
+  });
+
   it('leaves the 3D modules out of the 2D bundle', () => {
     expect(bundle2d.builtins).toEqual(full.builtins.filter((m) => !traces3d.traces3d.includes(m)));
     expect(full.builtins).toEqual(expect.arrayContaining([...traces3d.traces3d]));

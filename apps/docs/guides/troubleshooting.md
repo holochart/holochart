@@ -139,8 +139,9 @@ In TypeScript, a figure typed as `Figure` rejects an unknown `type` at compile t
 
 **No text at all, and the promise of `newPlot` stays pending.** The text engine could not start
 or could not load its font. The usual cause is a Content Security Policy that blocks `blob:`
-URLs: the console then shows the blocked worker or font. See
-[Content Security Policy](./csp).
+URLs: the console then shows the blocked worker or font. If your policy's `script-src` has no
+`blob:`, call `configureText({ useWorker: false })` (from `@mk7s/holochart`) before the first
+chart to typeset text without the worker. See [Content Security Policy](./csp).
 
 **Text in Cyrillic, Arabic, CJK or another non-Latin script is missing.** The built-in font
 covers Latin text. For other scripts the text engine downloads a fallback font from

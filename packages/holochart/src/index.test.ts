@@ -87,6 +87,7 @@ describe('@mk7s/holochart bundle', () => {
     // Every value of the bundle is a package's, a namespace, or the bundle's own.
     const own = [
       'builtins',
+      'configureText',
       'effectsAttributes',
       'effectsComponent',
       'effectsEnabled',
@@ -123,6 +124,12 @@ describe('@mk7s/holochart bundle', () => {
     ]) {
       expect(bundle, name).not.toHaveProperty(name);
     }
+  });
+
+  it('exports configureText, the one a page with a strict CSP needs before its first chart', () => {
+    // The render layer's own function, not a copy: it configures the text engine charts use.
+    expect(Holochart.configureText).toBe(Holochart.render.configureText);
+    expect(typeof Holochart.configureText).toBe('function');
   });
 
   it('exports the error classes a caller can catch', () => {

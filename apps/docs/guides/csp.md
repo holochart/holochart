@@ -12,6 +12,22 @@ What it does need comes from text rendering: chart text is typeset by
 [troika-three-text](https://github.com/protectwise/troika/tree/main/packages/troika-three-text),
 which starts a web worker from a `blob:` URL and loads font files itself.
 
+::: tip No chart text under your policy?
+If your policy's `script-src` (or `worker-src`) does not allow `blob:`, the text worker cannot
+load and charts draw without any text. Turn the worker off before the first chart is created, and
+text is typeset on the main thread:
+
+```ts
+import { configureText } from '@mk7s/holochart';
+
+configureText({ useWorker: false });
+```
+
+Adding `'unsafe-eval'` does not help: the worker loads its code with `importScripts` from `blob:`
+URLs, which only `blob:` in `script-src` allows. See [Without blob URLs](#without-blob-urls) to
+drop the remaining `blob:` sources as well.
+:::
+
 ## A working policy
 
 For the npm packages built with a bundler, with every default left as it is:
@@ -74,9 +90,9 @@ Copy the four `.otf` files and `GUST-FONT-LICENSE.txt` from
 chart is created:
 
 ```ts
-import { render } from '@mk7s/holochart';
+import { configureText } from '@mk7s/holochart';
 
-render.configureText({
+configureText({
   useWorker: false,
   defaultFontFaces: {
     regular: '/fonts/texgyreheros-regular.otf',
@@ -120,7 +136,7 @@ Content-Security-Policy:
   style-src 'self' 'unsafe-inline'
 ```
 
-or turn it off with `Holochart.render.configureText({ useWorker: false })` before the first
+or turn it off with `Holochart.configureText({ useWorker: false })` before the first
 chart, and `default-src 'self'; style-src 'self' 'unsafe-inline'` is enough.
 
 ## Your own fonts
@@ -140,7 +156,7 @@ as above.
 
 Either add `https://cdn.jsdelivr.net` to `connect-src`, or avoid the download: register a font
 that has the script and use it in the figure, as described in
-[Locales](/fundamentals/locales). `render.configureText({ unicodeFontsURL })` points the
+[Locales](/fundamentals/locales). `configureText({ unicodeFontsURL })` points the
 text engine at a self-hosted copy of the fallback fonts instead; that route has not been tested.
 
 ## Maps

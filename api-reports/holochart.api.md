@@ -204,6 +204,7 @@ import { ConfigA11y } from '@mk7s/holochart-core';
 import { ConfigEdits } from '@mk7s/holochart-core';
 import { configSchema } from '@mk7s/holochart-core';
 import { ConfigToImageButtonOptions } from '@mk7s/holochart-core';
+import { configureText } from '@mk7s/holochart-render';
 import { contour } from '@mk7s/holochart-traces-sci';
 import { contourAttributes } from '@mk7s/holochart-traces-sci';
 import { ContourBounds } from '@mk7s/holochart-traces-stats';
@@ -866,6 +867,7 @@ import { TemplatedItemChildren } from '@mk7s/holochart-core';
 import { TemplateModule } from '@mk7s/holochart-runtime';
 import { TemplateOptions } from '@mk7s/holochart-runtime';
 import { TemplateSource } from '@mk7s/holochart-core';
+import { TextConfig } from '@mk7s/holochart-render';
 import * as themes from '@mk7s/holochart-themes';
 import { ThreeWebGLBackend } from '@mk7s/holochart-render';
 import { Tick } from '@mk7s/holochart-core';
@@ -1388,6 +1390,8 @@ export { ConfigEdits }
 export { configSchema }
 
 export { ConfigToImageButtonOptions }
+
+export { configureText }
 
 export { contour }
 
@@ -4159,6 +4163,8 @@ export { TemplateModule }
 export { TemplateOptions }
 
 export { TemplateSource }
+
+export { TextConfig }
 
 export { themes }
 

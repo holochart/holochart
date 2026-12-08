@@ -276,7 +276,7 @@ export function computePickWindow(out: PickWindow, x: number, y: number, radius:
 // @experimental
 export function computeSegmentFrame(prev: V2 | undefined, a: V2, b: V2, next: V2 | undefined, width: number, join: LineJoin, cap: LineCap, miterLimit: number): SegmentFrame;
 
-// @experimental
+// @public
 export function configureText(config: TextConfig): void;
 
 // @experimental
@@ -3220,7 +3220,7 @@ export type TextAnchorX = 'center' | 'left' | 'right';
 // @experimental
 export type TextAnchorY = 'baseline' | 'bottom' | 'middle' | 'top';
 
-// @experimental
+// @public
 export interface TextConfig {
     defaultFontFaces?: FontFamilyFaces;
     defaultFontURL?: string;

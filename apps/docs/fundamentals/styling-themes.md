@@ -192,7 +192,7 @@ and `blob:` sources), copy them from `@mk7s/holochart-render/fonts/` (keep
 `GUST-FONT-LICENSE.txt` with them) and point Holochart at them before the first chart:
 
 ```ts
-import { configureText } from '@mk7s/holochart-render'; // or Holochart.render.configureText
+import { configureText } from '@mk7s/holochart'; // or Holochart.configureText
 
 configureText({
   defaultFontFaces: {

@@ -456,7 +456,7 @@ default. The promise of an update resolves after its text has arrived.
   than the marks they belong to. Keep `mode: 'text'`, bar `text` and heatmap `texttemplate` for
   small data.
 - Chart text uses WebGL SDF glyphs. The unused `textRenderer` config selector has been removed.
-- The worker and the fonts are configured with `render.configureText`, for every chart on the
+- The worker and the fonts are configured with `configureText`, for every chart on the
   page. See [Content Security Policy](/guides/csp).
 
 Packed-package trials verify the default Basic, Stats, 3D and Graph worker entries with
