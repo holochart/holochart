@@ -1736,24 +1736,24 @@ type WaterfallTrace = BaseWaterfallTrace & ExtrusionAttributes;
 
 // Warnings were encountered during analysis:
 //
-// dist/index-B9o6dTel.d.ts - (ae-forgotten-export) The symbol "LayoutTitle" needs to be exported by the entry point plotly.d.ts
-// dist/index-B9o6dTel.d.ts - (ae-forgotten-export) The symbol "LayoutColorscale" needs to be exported by the entry point plotly.d.ts
-// dist/index-B9o6dTel.d.ts - (ae-forgotten-export) The symbol "LayoutColoraxis" needs to be exported by the entry point plotly.d.ts
-// dist/index-B9o6dTel.d.ts - (ae-forgotten-export) The symbol "LayoutGeo" needs to be exported by the entry point plotly.d.ts
-// dist/index-B9o6dTel.d.ts - (ae-forgotten-export) The symbol "LayoutPolar" needs to be exported by the entry point plotly.d.ts
-// dist/index-B9o6dTel.d.ts - (ae-forgotten-export) The symbol "LayoutHoverlabel" needs to be exported by the entry point plotly.d.ts
-// dist/index-B9o6dTel.d.ts - (ae-forgotten-export) The symbol "LayoutAnnotation" needs to be exported by the entry point plotly.d.ts
-// dist/index-B9o6dTel.d.ts - (ae-forgotten-export) The symbol "LayoutImage" needs to be exported by the entry point plotly.d.ts
-// dist/index-B9o6dTel.d.ts - (ae-forgotten-export) The symbol "LayoutLegend" needs to be exported by the entry point plotly.d.ts
-// dist/index-B9o6dTel.d.ts - (ae-forgotten-export) The symbol "LayoutModebar" needs to be exported by the entry point plotly.d.ts
-// dist/index-B9o6dTel.d.ts - (ae-forgotten-export) The symbol "LayoutShape" needs to be exported by the entry point plotly.d.ts
-// dist/index-B9o6dTel.d.ts - (ae-forgotten-export) The symbol "LayoutNewshape" needs to be exported by the entry point plotly.d.ts
-// dist/index-B9o6dTel.d.ts - (ae-forgotten-export) The symbol "LayoutActiveshape" needs to be exported by the entry point plotly.d.ts
-// dist/index-B9o6dTel.d.ts - (ae-forgotten-export) The symbol "LayoutSlider" needs to be exported by the entry point plotly.d.ts
-// dist/index-B9o6dTel.d.ts - (ae-forgotten-export) The symbol "LayoutUpdatemenu" needs to be exported by the entry point plotly.d.ts
-// dist/index-B9o6dTel.d.ts - (ae-forgotten-export) The symbol "LayoutScene" needs to be exported by the entry point plotly.d.ts
-// dist/index-B9o6dTel.d.ts - (ae-forgotten-export) The symbol "LayoutEffects" needs to be exported by the entry point plotly.d.ts
-// dist/index-B9o6dTel.d.ts - (ae-forgotten-export) The symbol "LayoutView3d" needs to be exported by the entry point plotly.d.ts
+// dist/index-DSsQNy4d.d.ts - (ae-forgotten-export) The symbol "LayoutTitle" needs to be exported by the entry point plotly.d.ts
+// dist/index-DSsQNy4d.d.ts - (ae-forgotten-export) The symbol "LayoutColorscale" needs to be exported by the entry point plotly.d.ts
+// dist/index-DSsQNy4d.d.ts - (ae-forgotten-export) The symbol "LayoutColoraxis" needs to be exported by the entry point plotly.d.ts
+// dist/index-DSsQNy4d.d.ts - (ae-forgotten-export) The symbol "LayoutGeo" needs to be exported by the entry point plotly.d.ts
+// dist/index-DSsQNy4d.d.ts - (ae-forgotten-export) The symbol "LayoutPolar" needs to be exported by the entry point plotly.d.ts
+// dist/index-DSsQNy4d.d.ts - (ae-forgotten-export) The symbol "LayoutHoverlabel" needs to be exported by the entry point plotly.d.ts
+// dist/index-DSsQNy4d.d.ts - (ae-forgotten-export) The symbol "LayoutAnnotation" needs to be exported by the entry point plotly.d.ts
+// dist/index-DSsQNy4d.d.ts - (ae-forgotten-export) The symbol "LayoutImage" needs to be exported by the entry point plotly.d.ts
+// dist/index-DSsQNy4d.d.ts - (ae-forgotten-export) The symbol "LayoutLegend" needs to be exported by the entry point plotly.d.ts
+// dist/index-DSsQNy4d.d.ts - (ae-forgotten-export) The symbol "LayoutModebar" needs to be exported by the entry point plotly.d.ts
+// dist/index-DSsQNy4d.d.ts - (ae-forgotten-export) The symbol "LayoutShape" needs to be exported by the entry point plotly.d.ts
+// dist/index-DSsQNy4d.d.ts - (ae-forgotten-export) The symbol "LayoutNewshape" needs to be exported by the entry point plotly.d.ts
+// dist/index-DSsQNy4d.d.ts - (ae-forgotten-export) The symbol "LayoutActiveshape" needs to be exported by the entry point plotly.d.ts
+// dist/index-DSsQNy4d.d.ts - (ae-forgotten-export) The symbol "LayoutSlider" needs to be exported by the entry point plotly.d.ts
+// dist/index-DSsQNy4d.d.ts - (ae-forgotten-export) The symbol "LayoutUpdatemenu" needs to be exported by the entry point plotly.d.ts
+// dist/index-DSsQNy4d.d.ts - (ae-forgotten-export) The symbol "LayoutScene" needs to be exported by the entry point plotly.d.ts
+// dist/index-DSsQNy4d.d.ts - (ae-forgotten-export) The symbol "LayoutEffects" needs to be exported by the entry point plotly.d.ts
+// dist/index-DSsQNy4d.d.ts - (ae-forgotten-export) The symbol "LayoutView3d" needs to be exported by the entry point plotly.d.ts
 
 // (No @packageDocumentation comment for this package)
 

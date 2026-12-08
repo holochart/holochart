@@ -55,7 +55,7 @@ import {
 import { fallbackText, onFontsChanged, describe } from './pipeline/description.ts';
 import { schedule, cancelCalc } from './pipeline/scheduler.ts';
 import type { ToImageOptions, DownloadImageOptions, ExportPainter } from './export/types.ts';
-import { exportSource } from './pipeline/export-source.ts';
+import { exportSource, statePainters } from './pipeline/export-source.ts';
 import {
   addObject as addChartObject,
   clearObjects,
@@ -789,13 +789,5 @@ export { figureExportSource } from './pipeline/export-source.ts';
  */
 export function exportPainters(chart: Chart): ExportPainter[] {
   const state = STATES.get(chart);
-  if (!state) return [];
-  const painters: ExportPainter[] = [];
-  for (const slot of state.traces) {
-    const view = slot?.view;
-    if (!slot || !view?.paintExport) continue;
-    const rect = slot.domLayer?.rect ?? state.plotArea;
-    painters.push({ rect: { ...rect }, paint: (g, r) => view.paintExport?.(g, r) });
-  }
-  return painters;
+  return state ? statePainters(state) : [];
 }

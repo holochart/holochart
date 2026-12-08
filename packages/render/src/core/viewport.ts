@@ -20,15 +20,9 @@
  * its camera (the plot plane seen in perspective) and maps pointers between the screen and the plot
  * plane. render's lazily loaded 2.5D module (`view3d.ts`) provides it.
  */
-import {
-  OrthographicCamera,
-  PerspectiveCamera,
-  Scene,
-  type Material,
-  type Object3D,
-  type WebGLRenderer,
-} from 'three';
+import { OrthographicCamera, PerspectiveCamera, Scene, type Material, type Object3D } from 'three';
 import type { DataTransform, Primitive, RGBA, ViewportSize } from '../types.ts';
+import type { ThreeWebGLBackend } from './renderer-backend.ts';
 
 /** Rectangle in CSS px. Top-left origin unless stated otherwise. */
 export interface ViewportRect {
@@ -76,15 +70,12 @@ export interface ViewportOptions {
 /**
  * A custom way to draw a viewport (see {@link Viewport.pass}): the root sets the renderer's
  * viewport and scissor to `rect` (GL px, bottom-left origin) and calls `render` instead of
- * rendering the scene. It must leave the render target as it found it.
+ * rendering the scene, with three.js' renderer behind the tagged {@link ThreeWebGLBackend}. It must
+ * leave the render target as it found it.
  * @experimental
  */
 export interface ViewportPass {
-  render(
-    renderer: WebGLRenderer,
-    viewport: Viewport,
-    rect: Readonly<ViewportRect>,
-  ): void;
+  render(backend: ThreeWebGLBackend, viewport: Viewport, rect: Readonly<ViewportRect>): void;
   dispose(): void;
 }
 

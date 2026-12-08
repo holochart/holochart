@@ -63,6 +63,7 @@ export const CONFIG_READERS: Readonly<Record<string, readonly ReadWitness[]>> = 
   antialias: [mount('antialias')],
   powerPreference: [mount('powerPreference')],
   sharedRenderer: [mount('sharedRenderer')],
+  offscreen: [mount('offscreen')],
   worker: [runtime('pipeline/run', 'runtime.full.fullConfig.worker')],
   renderHover: [runtime('pipeline/interaction', 'runtime.figure.config.renderHover')],
   strict: [defaults('strict')],

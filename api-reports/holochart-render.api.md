@@ -2468,7 +2468,7 @@ export class PresentationPass implements ViewportPass {
     // (undocumented)
     dispose(): void;
     // (undocumented)
-    render(renderer: WebGLRenderer, viewport: Viewport, rect: Readonly<ViewportRect>): void;
+    render(backend: ThreeWebGLBackend, viewport: Viewport, rect: Readonly<ViewportRect>): void;
     update(viewport: Viewport, spec: PresentationSpec): void;
 }
 
@@ -3733,7 +3733,7 @@ export interface ViewportPass {
     // (undocumented)
     dispose(): void;
     // (undocumented)
-    render(renderer: WebGLRenderer, viewport: Viewport, rect: Readonly<ViewportRect>): void;
+    render(backend: ThreeWebGLBackend, viewport: Viewport, rect: Readonly<ViewportRect>): void;
 }
 
 // @experimental

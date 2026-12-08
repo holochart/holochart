@@ -112,7 +112,11 @@ const SUBPATHS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   '@mk7s/holochart-render': { geometry: 'dist/geometry.d.ts', picking: 'dist/picking.d.ts' },
   '@mk7s/holochart-runtime': { worker: 'dist/worker.d.ts', view: 'dist/view.d.ts' },
   '@mk7s/holochart-core': { worker: 'dist/worker.d.ts' },
-  '@mk7s/holochart': { plotly: 'dist/plotly.d.ts' },
+  '@mk7s/holochart': {
+    plotly: 'dist/plotly.d.ts',
+    decisiontree: 'dist/decisiontree.d.ts',
+    distributions: 'dist/distributions.d.ts',
+  },
 };
 
 /**
@@ -136,6 +140,8 @@ const FULL_BUNDLE: ListedBundle = {
   ],
   // How a partial bundle wires 2.5D bars; the full bundle does it itself.
   except: ['setBarExtruder', 'BarExtruder'],
+  // Traces the bundle leaves to an optional entry, so apps without them do not pay for them.
+  subpaths: ['@mk7s/holochart/distributions'],
 };
 
 /** What reading declarations needs of the compiler (as API Extractor is configured below). */

@@ -79,6 +79,8 @@ import { BaseTreemapTrace } from '@mk7s/holochart-traces-hier';
 import { BaseWaterfallTrace } from '@mk7s/holochart-traces-finance';
 import { basicTraces } from '@mk7s/holochart-traces-basic';
 import { BeeswarmTrace } from '@mk7s/holochart-traces-stats';
+import { BeeswarmTraceMarker } from '@mk7s/holochart-traces-stats';
+import { BeeswarmTraceMarkerLine } from '@mk7s/holochart-traces-stats';
 import { BinsInsight } from '@mk7s/holochart-runtime';
 import { BooleanOptions } from '@mk7s/holochart-core';
 import { box } from '@mk7s/holochart-traces-stats';
@@ -361,6 +363,8 @@ import { HOLOCHART_FONT_FAMILY } from '@mk7s/holochart-core';
 import { HolochartError } from '@mk7s/holochart-core';
 import { holochartTemplate } from '@mk7s/holochart-core';
 import { HorizonTrace } from '@mk7s/holochart-traces-stats';
+import { HorizonTraceNegative } from '@mk7s/holochart-traces-stats';
+import { HorizonTracePositive } from '@mk7s/holochart-traces-stats';
 import { hover } from '@mk7s/holochart-runtime';
 import { HoverContext } from '@mk7s/holochart-runtime';
 import { Hovermode } from '@mk7s/holochart-runtime';
@@ -614,6 +618,7 @@ import { resolveTemplate } from '@mk7s/holochart-core';
 import { reverseColorscale } from '@mk7s/holochart-core';
 import { RGBAColor } from '@mk7s/holochart-core';
 import { RidgelineTrace } from '@mk7s/holochart-traces-stats';
+import { RidgelineTraceLine } from '@mk7s/holochart-traces-stats';
 import * as runtime from '@mk7s/holochart-runtime';
 import { sankey } from '@mk7s/holochart-traces-hier';
 import { sankeyAttributes } from '@mk7s/holochart-traces-hier';
@@ -1100,6 +1105,12 @@ export { BaseTreemapTrace }
 export { BaseWaterfallTrace }
 
 export { basicTraces }
+
+export { BeeswarmTrace }
+
+export { BeeswarmTraceMarker }
+
+export { BeeswarmTraceMarkerLine }
 
 export { BinsInsight }
 
@@ -1721,6 +1732,12 @@ export { HOLOCHART_FONT_FAMILY }
 export { HolochartError }
 
 export { holochartTemplate }
+
+export { HorizonTrace }
+
+export { HorizonTraceNegative }
+
+export { HorizonTracePositive }
 
 export { hover }
 
@@ -3567,6 +3584,10 @@ export const restyle: typeof runtime.restyle;
 export { reverseColorscale }
 
 export { RGBAColor }
+
+export { RidgelineTrace }
+
+export { RidgelineTraceLine }
 
 export { sankey }
 

@@ -28,6 +28,13 @@ From tabular data, [Express](/express/mappings#3d-charts) builds `scatter3d` fig
 `hx.scatter3d` and `hx.line3d` (Plotly Express's `px.scatter_3d` and `px.line_3d`). Every 3D
 example is in the [gallery](/gallery/) (filter "3D-native").
 
+## From flat to deep
+
+A 2D chart can turn into a 3D scene in one transition: a `scatter` morphs into a `scatter3d` of
+the same points, a flat heatmap tilts back while its cells rise into columns, and the reverse
+flattens a scene back onto its 2D chart. The gallery's "From flat to deep" examples show each;
+[Extrusion & 2.5D](/customization/extrusion-2-5d#from-flat-to-deep) covers how to set them up.
+
 ## Scene basics
 
 A 3D trace draws in `layout.scene` unless it names another (`scene: 'scene2'`). The

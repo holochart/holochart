@@ -190,11 +190,7 @@ export const chartFamilies: readonly ChartFamily[] = [
       subtype('volume', 'Volume', '/charts/3d/volume'),
       subtype('isosurface', 'Isosurface', '/charts/3d/isosurface'),
       subtype('graph3d', '3D graph', '/charts/graphs/graph3d'),
-      subtype(
-        'flat-to-deep',
-        'From flat to deep',
-        '/customization/extrusion-2-5d#from-flat-to-deep',
-      ),
+      subtype('flat-to-deep', 'From flat to deep', '/charts/3d/#from-flat-to-deep'),
     ],
   },
 ];
