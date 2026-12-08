@@ -15126,6 +15126,62 @@
       "renderingDimension": "2d"
     },
     {
+      "id": "demos/track-d",
+      "title": "Track D in four steps: from a flat map to a finished 3D chart",
+      "description": "A 2D map of shops morphs into 3D, gets a three.js target plane and pin in data space, then the presentation preset adds shadows and ambient occlusion.",
+      "tags": [
+        "demo",
+        "view3d",
+        "animation",
+        "from-flat-to-deep",
+        "three-objects",
+        "addObject",
+        "effects",
+        "presentation",
+        "scatter3d",
+        "holochart-extension"
+      ],
+      "category": "demos",
+      "traceTypes": ["scatter3d"],
+      "size": { "width": 900, "height": 600 },
+      "threeD": true,
+      "thumbnail": "gallery/thumbs/demos/track-d.webp",
+      "thumbnailSize": { "width": 640, "height": 427 },
+      "primaryFamily": "3d",
+      "secondaryFamilies": [],
+      "chartTypes": ["flat-to-deep", "scatter3d"],
+      "contentKind": "demo",
+      "features": [
+        "addObject",
+        "animation",
+        "demo",
+        "effects",
+        "from-flat-to-deep",
+        "holochart-extension",
+        "presentation",
+        "three-objects",
+        "view3d"
+      ],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/customization/extrusion-2-5d#from-flat-to-deep", "/charts/3d/scatter3d"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/demos/track-d.ts",
+          "dependencies": ["@mk7s/holochart", "three"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/demos/track-d.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "native-3d"
+    },
+    {
       "id": "demos/usc-texas/conversions",
       "title": "USC–Texas: Moving the chains",
       "description": "Third down: Texas 3/11, USC 8/14. Fourth down: Texas 1/2, USC 1/3. Red-zone scores: Texas 5/6, USC 4/5. Red-zone scoring includes field goals.",
@@ -16834,6 +16890,41 @@
             "state": "rendered",
             "method": "gallery-thumbnail",
             "artifact": "gallery/thumbs/embedding/station-widget.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "export/decisiontree-image",
+      "title": "Export: decision tree to PNG",
+      "description": "A decision tree and its PNG export one above the other: the exported image includes the HTML cards, links and labels.",
+      "tags": ["export", "toimage", "decisiontree", "dom"],
+      "category": "export",
+      "traceTypes": ["decisiontree"],
+      "size": { "width": 1100, "height": 820 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/export/decisiontree-image.webp",
+      "thumbnailSize": { "width": 640, "height": 477 },
+      "primaryFamily": "hierarchical",
+      "secondaryFamilies": [],
+      "chartTypes": ["decisiontree"],
+      "contentKind": "chart",
+      "features": ["dom", "toimage"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/hierarchical/decision-tree"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/export/decisiontree-image.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/export/decisiontree-image.webp"
           }
         }
       ],
@@ -18846,6 +18937,41 @@
             "state": "rendered",
             "method": "gallery-thumbnail",
             "artifact": "gallery/thumbs/geo/holes.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "geo/make-subplots",
+      "title": "Geo: makeSubplots with independent maps",
+      "description": "A cartesian panel and two independently numbered geographic panels placed by the grid helper.",
+      "tags": ["geo", "make-subplots", "subplots", "scattergeo", "scatter"],
+      "category": "geo",
+      "traceTypes": ["scatter", "scattergeo"],
+      "size": { "width": 960, "height": 420 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/geo/make-subplots.webp",
+      "thumbnailSize": { "width": 640, "height": 280 },
+      "primaryFamily": "time-series",
+      "secondaryFamilies": ["relationships", "maps"],
+      "chartTypes": ["line", "scatter", "scattergeo"],
+      "contentKind": "chart",
+      "features": ["make-subplots", "subplots"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/line", "/charts/basic/scatter", "/charts/maps/scattergeo"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/geo/make-subplots.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/geo/make-subplots.webp"
           }
         }
       ],
@@ -23021,6 +23147,46 @@
       "renderingDimension": "2d"
     },
     {
+      "id": "layout/mixed-subplots",
+      "title": "Layout: mixed subplot families",
+      "description": "The Plotly mixed-grid example: cartesian bars, polar bars, pie and a 3D line.",
+      "tags": ["layout", "subplots", "make-subplots", "bar", "barpolar", "pie", "scatter3d"],
+      "category": "layout",
+      "traceTypes": ["bar", "barpolar", "pie", "scatter3d"],
+      "size": { "width": 800, "height": 700 },
+      "threeD": true,
+      "thumbnail": "gallery/thumbs/layout/mixed-subplots.webp",
+      "thumbnailSize": { "width": 640, "height": 560 },
+      "primaryFamily": "basic",
+      "secondaryFamilies": ["hierarchical", "polar", "3d"],
+      "chartTypes": ["bar", "barpolar", "pie", "scatter3d"],
+      "contentKind": "layout",
+      "features": ["make-subplots", "subplots"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": [
+        "/charts/basic/bar",
+        "/charts/scientific/barpolar",
+        "/charts/basic/pie",
+        "/charts/3d/scatter3d"
+      ],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/layout/mixed-subplots.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/layout/mixed-subplots.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "native-3d"
+    },
+    {
       "id": "layout/service-health-grid",
       "title": "Layout: service health grid",
       "description": "A 2×2 grid with explicit subplots and bottom-to-top row order: inside y labels, SI byte units, strict numeric categories, multicategory dividers.",
@@ -24957,7 +25123,8 @@
         "transitions",
         "2.5d",
         "3d-native",
-        "holochart-extension"
+        "holochart-extension",
+        "from-flat-to-deep"
       ],
       "category": "pie",
       "traceTypes": ["pie"],
@@ -24966,8 +25133,8 @@
       "thumbnail": "gallery/thumbs/pie/depth-tilt.webp",
       "thumbnailSize": { "width": 640, "height": 400 },
       "primaryFamily": "hierarchical",
-      "secondaryFamilies": [],
-      "chartTypes": ["pie"],
+      "secondaryFamilies": ["3d"],
+      "chartTypes": ["flat-to-deep", "pie"],
       "contentKind": "chart",
       "features": [
         "2.5d",
@@ -24975,12 +25142,13 @@
         "animation",
         "chart",
         "depth",
+        "from-flat-to-deep",
         "holochart-extension",
         "transitions"
       ],
       "difficulty": "unassessed",
       "curatedRank": null,
-      "docs": ["/charts/basic/pie"],
+      "docs": ["/customization/extrusion-2-5d#from-flat-to-deep", "/charts/basic/pie"],
       "variants": [
         {
           "language": "typescript",
@@ -26683,6 +26851,41 @@
       "renderingDimension": "2d"
     },
     {
+      "id": "scatter/density",
+      "title": "Scatter: three million points as density",
+      "description": "Three million seeded points with `marker.aggregate: 'auto'`: a GPU density view that turns back into markers as you zoom in.",
+      "tags": ["scatter", "markers", "performance", "density"],
+      "category": "scatter",
+      "traceTypes": ["scatter"],
+      "size": { "width": 640, "height": 400 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/scatter/density.webp",
+      "thumbnailSize": { "width": 640, "height": 400 },
+      "primaryFamily": "relationships",
+      "secondaryFamilies": [],
+      "chartTypes": ["scatter"],
+      "contentKind": "chart",
+      "features": ["density", "markers", "performance"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/scatter"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/scatter/density.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/scatter/density.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
       "id": "scatter/error-bars",
       "title": "Scatter: error bars",
       "description": "error_y data (symmetric and asymmetric), percent and sqrt; error_x constant with copy_ystyle; custom thickness, width and color.",
@@ -28162,6 +28365,56 @@
             "state": "rendered",
             "method": "gallery-thumbnail",
             "artifact": "gallery/thumbs/scene/plotly-look.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "native-3d"
+    },
+    {
+      "id": "scene/presentation",
+      "title": "Presentation rendering: shadows and ambient occlusion",
+      "description": "A 3D column chart with the presentation preset: contact shadows, ambient occlusion and studio lighting, with buttons for the print preset and none.",
+      "tags": [
+        "bar3d",
+        "3d",
+        "effects",
+        "shadows",
+        "ambient-occlusion",
+        "presentation",
+        "holochart-extension"
+      ],
+      "category": "scene",
+      "traceTypes": ["bar3d"],
+      "size": { "width": 640, "height": 400 },
+      "threeD": true,
+      "thumbnail": "gallery/thumbs/scene/presentation.webp",
+      "thumbnailSize": { "width": 640, "height": 400 },
+      "primaryFamily": "3d",
+      "secondaryFamilies": [],
+      "chartTypes": ["bar3d"],
+      "contentKind": "layout",
+      "features": [
+        "3d",
+        "ambient-occlusion",
+        "effects",
+        "holochart-extension",
+        "presentation",
+        "shadows"
+      ],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/3d/bar3d"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/scene/presentation.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/scene/presentation.webp"
           }
         }
       ],
@@ -30673,6 +30926,111 @@
       "renderingDimension": "2d"
     },
     {
+      "id": "three-objects/annotation-model",
+      "title": "three.js objects: an annotation model",
+      "description": "A 3D pin made of three.js meshes, anchored at a cluster centre of a scatter3d, sized in scene units.",
+      "tags": ["three-objects", "addObject", "scatter3d", "3d", "annotations", "escape-hatch"],
+      "category": "three-objects",
+      "traceTypes": ["scatter3d"],
+      "size": { "width": 640, "height": 400 },
+      "threeD": true,
+      "thumbnail": "gallery/thumbs/three-objects/annotation-model.webp",
+      "thumbnailSize": { "width": 640, "height": 400 },
+      "primaryFamily": "3d",
+      "secondaryFamilies": [],
+      "chartTypes": ["scatter3d"],
+      "contentKind": "chart",
+      "features": ["3d", "addObject", "annotations", "escape-hatch"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/3d/scatter3d"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/three-objects/annotation-model.ts",
+          "dependencies": ["@mk7s/holochart", "three"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/three-objects/annotation-model.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "native-3d"
+    },
+    {
+      "id": "three-objects/custom-glyph",
+      "title": "three.js objects: a custom glyph",
+      "description": "Star meshes anchored at the monthly highs of a time series, a constant size in pixels at any zoom, picked with objectsAt.",
+      "tags": ["three-objects", "addObject", "line", "timeseries", "escape-hatch"],
+      "category": "three-objects",
+      "traceTypes": ["scatter"],
+      "size": { "width": 640, "height": 400 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/three-objects/custom-glyph.webp",
+      "thumbnailSize": { "width": 640, "height": 400 },
+      "primaryFamily": "time-series",
+      "secondaryFamilies": [],
+      "chartTypes": ["line"],
+      "contentKind": "chart",
+      "features": ["addObject", "escape-hatch", "line", "timeseries"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/line"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/three-objects/custom-glyph.ts",
+          "dependencies": ["@mk7s/holochart", "three"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/three-objects/custom-glyph.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "three-objects/terrain",
+      "title": "three.js objects: a terrain under a scatter3d",
+      "description": "A three.js height-field mesh in data units under a scatter3d of weather stations, anchored to the 3D scene.",
+      "tags": ["three-objects", "addObject", "scatter3d", "3d", "escape-hatch"],
+      "category": "three-objects",
+      "traceTypes": ["scatter3d"],
+      "size": { "width": 640, "height": 400 },
+      "threeD": true,
+      "thumbnail": "gallery/thumbs/three-objects/terrain.webp",
+      "thumbnailSize": { "width": 640, "height": 400 },
+      "primaryFamily": "3d",
+      "secondaryFamilies": [],
+      "chartTypes": ["scatter3d"],
+      "contentKind": "chart",
+      "features": ["3d", "addObject", "escape-hatch"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/3d/scatter3d"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/three-objects/terrain.ts",
+          "dependencies": ["@mk7s/holochart", "three"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/three-objects/terrain.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "native-3d"
+    },
+    {
       "id": "timeseries/business-hours",
       "title": "Time series: business hours with range breaks",
       "description": "Two weeks of 15-minute prices with weekends and nights hidden by range breaks, so trading sessions sit side by side.",
@@ -31424,6 +31782,102 @@
       "renderingDimension": "2d"
     },
     {
+      "id": "view3d/flat-to-deep",
+      "title": "From flat to deep: a 2D scatter that turns into 3D",
+      "description": "A 2D scatter morphs into a scatter3d of the same points: the camera orbits up from a top-down view while the points rise to their third value.",
+      "tags": [
+        "view3d",
+        "animation",
+        "transitions",
+        "scatter",
+        "scatter3d",
+        "3d-native",
+        "from-flat-to-deep"
+      ],
+      "category": "view3d",
+      "traceTypes": ["scatter3d"],
+      "size": { "width": 640, "height": 400 },
+      "threeD": true,
+      "thumbnail": "gallery/thumbs/view3d/flat-to-deep.webp",
+      "thumbnailSize": { "width": 640, "height": 400 },
+      "primaryFamily": "3d",
+      "secondaryFamilies": [],
+      "chartTypes": ["flat-to-deep", "scatter3d"],
+      "contentKind": "layout",
+      "features": ["3d-native", "animation", "from-flat-to-deep", "scatter", "transitions"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/customization/extrusion-2-5d#from-flat-to-deep", "/charts/3d/scatter3d"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/view3d/flat-to-deep.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/view3d/flat-to-deep.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "native-3d"
+    },
+    {
+      "id": "view3d/heatmap-rise",
+      "title": "From flat to deep: heatmap cells rise into columns",
+      "description": "A heatmap whose cells rise into columns as the plot tilts back, in one animated transition.",
+      "tags": [
+        "heatmap",
+        "depth",
+        "view3d",
+        "2.5d",
+        "animation",
+        "transitions",
+        "3d-native",
+        "holochart-extension",
+        "from-flat-to-deep"
+      ],
+      "category": "view3d",
+      "traceTypes": ["heatmap"],
+      "size": { "width": 640, "height": 400 },
+      "threeD": true,
+      "thumbnail": "gallery/thumbs/view3d/heatmap-rise.webp",
+      "thumbnailSize": { "width": 640, "height": 400 },
+      "primaryFamily": "scientific",
+      "secondaryFamilies": ["3d"],
+      "chartTypes": ["flat-to-deep", "heatmap"],
+      "contentKind": "layout",
+      "features": [
+        "2.5d",
+        "3d-native",
+        "animation",
+        "depth",
+        "from-flat-to-deep",
+        "holochart-extension",
+        "transitions"
+      ],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/customization/extrusion-2-5d#from-flat-to-deep", "/charts/scientific/heatmap"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/view3d/heatmap-rise.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/view3d/heatmap-rise.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "extruded"
+    },
+    {
       "id": "view3d/interactive",
       "title": "2.5D view: drag to tilt and turn",
       "description": "Stacked 3D bars and a line in a 2.5D view that dragging tilts and turns.",
@@ -31457,6 +31911,49 @@
       ],
       "api": "figure",
       "renderingDimension": "extruded"
+    },
+    {
+      "id": "view3d/line-to-helix",
+      "title": "From flat to deep: a circle that is a helix",
+      "description": "A 2D line that morphs into a 3D line of the same points: seen from above it was a circle, from the side it is a helix.",
+      "tags": [
+        "scatter",
+        "scatter3d",
+        "line",
+        "animation",
+        "transitions",
+        "3d-native",
+        "from-flat-to-deep"
+      ],
+      "category": "view3d",
+      "traceTypes": ["scatter3d"],
+      "size": { "width": 640, "height": 400 },
+      "threeD": true,
+      "thumbnail": "gallery/thumbs/view3d/line-to-helix.webp",
+      "thumbnailSize": { "width": 640, "height": 400 },
+      "primaryFamily": "3d",
+      "secondaryFamilies": [],
+      "chartTypes": ["flat-to-deep", "scatter3d"],
+      "contentKind": "layout",
+      "features": ["3d-native", "animation", "from-flat-to-deep", "line", "scatter", "transitions"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/customization/extrusion-2-5d#from-flat-to-deep", "/charts/3d/scatter3d"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/view3d/line-to-helix.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/view3d/line-to-helix.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "native-3d"
     },
     {
       "id": "view3d/scatter",
@@ -31505,7 +32002,8 @@
         "animation",
         "transitions",
         "3d-native",
-        "holochart-extension"
+        "holochart-extension",
+        "from-flat-to-deep"
       ],
       "category": "view3d",
       "traceTypes": ["bar"],
@@ -31514,13 +32012,21 @@
       "thumbnail": "gallery/thumbs/view3d/transition.webp",
       "thumbnailSize": { "width": 640, "height": 400 },
       "primaryFamily": "basic",
-      "secondaryFamilies": [],
-      "chartTypes": ["bar"],
+      "secondaryFamilies": ["3d"],
+      "chartTypes": ["bar", "flat-to-deep"],
       "contentKind": "layout",
-      "features": ["2.5d", "3d-native", "animation", "depth", "holochart-extension", "transitions"],
+      "features": [
+        "2.5d",
+        "3d-native",
+        "animation",
+        "depth",
+        "from-flat-to-deep",
+        "holochart-extension",
+        "transitions"
+      ],
       "difficulty": "unassessed",
       "curatedRank": null,
-      "docs": ["/charts/basic/bar"],
+      "docs": ["/charts/basic/bar", "/customization/extrusion-2-5d#from-flat-to-deep"],
       "variants": [
         {
           "language": "typescript",
