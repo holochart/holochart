@@ -16,7 +16,7 @@
     "predev": "pnpm run gen",
     "dev": "vitepress dev",
     "prebuild": "pnpm run gen",
-    "build": "NODE_OPTIONS=--max-old-space-size=8192 vitepress build",
+    "build": "NODE_OPTIONS=\"${NODE_OPTIONS:+$NODE_OPTIONS }--max-old-space-size=${HOLOCHART_DOCS_MAX_HEAP_MB:-12288}\" vitepress build",
     "preview": "vitepress preview",
     "lint:pages": "node scripts/lint-pages.ts",
     "quality": "node --conditions=source scripts/quality.ts",

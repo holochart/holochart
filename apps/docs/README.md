@@ -16,6 +16,10 @@ pnpm --filter @mk7s/holochart-docs lint:pages # page lint (CI)
 pnpm --filter @mk7s/holochart-docs typecheck
 ```
 
+The VitePress build allows a 12 GiB Node heap for bundling the full gallery and reference site.
+To override just that limit, set `HOLOCHART_DOCS_MAX_HEAP_MB` in MiB. Other `NODE_OPTIONS` are
+preserved. The limit does not apply to the docs dev server or to other packages.
+
 `dev` and `build` first run `pnpm run gen`, which regenerates:
 
 | Output (gitignored)                  | Generator                                              | Served at                 |

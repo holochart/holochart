@@ -98,6 +98,8 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           node-version: ${{ matrix.node }}
+      # The docs package uses a 12 GiB VitePress heap. The 8 GiB ceiling was reached while
+      # bundling the client and server graphs for the gallery and generated reference pages.
       - run: pnpm build
 
   visual-tests:
