@@ -181,7 +181,7 @@ install the runtime and only the packages you use, and `register(...)` them
 | [`@mk7s/holochart`](packages/holochart)                     | Full bundle: everything below registered, 2D and 3D; script-tag builds                     |
 | [`@mk7s/holochart-runtime`](packages/runtime)               | `createChart`, `newPlot`, the update API, events, and `register`                           |
 | [`@mk7s/holochart-core`](packages/core)                     | Figure model, attribute schema, validation, defaults, colors, update planning              |
-| [`@mk7s/holochart-export`](packages/export)                | Node API and CLI for headless PNG, JPEG, WebP, SVG and PDF export (separate install)          |
+| [`@mk7s/holochart-export`](packages/export)                 | Node API and CLI for headless PNG, JPEG, WebP, SVG and PDF export (separate install)       |
 | [`@mk7s/holochart-render`](packages/render)                 | three.js engine: renderer, viewports, GPU primitives, text, picking                        |
 | [`@mk7s/holochart-components`](packages/components)         | Axes, title, legend, colorbar, annotations, shapes, modebar, sliders, menus                |
 | [`@mk7s/holochart-traces-basic`](packages/traces-basic)     | scatter, bar, pie, table                                                                   |

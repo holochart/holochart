@@ -83,7 +83,8 @@ export function run(el: HTMLElement): ExampleHandle {
   let drawing = false;
   let queued: [number, number] | undefined;
 
-  const inRange = (h: number, a: number, b: number): boolean => (a <= b ? h >= a && h <= b : h >= a || h <= b);
+  const inRange = (h: number, a: number, b: number): boolean =>
+    a <= b ? h >= a && h <= b : h >= a || h <= b;
 
   const filter = async (a: number, b: number): Promise<void> => {
     if (!map || !hours || !trips) return;
@@ -193,7 +194,10 @@ export function run(el: HTMLElement): ExampleHandle {
         },
       ],
       layout: {
-        title: { text: 'Trips by pickup hour (click a bar, or drag across bars)', font: { size: 12 } },
+        title: {
+          text: 'Trips by pickup hour (click a bar, or drag across bars)',
+          font: { size: 12 },
+        },
         margin: { l: 56, r: 16, t: 28, b: 30 },
         xaxis: { title: { text: '' }, dtick: 2, range: [-0.5, 23.5], fixedrange: true },
         yaxis: { fixedrange: true, tickformat: '.2s' },

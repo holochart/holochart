@@ -23,6 +23,8 @@ export default defineConfig({
     },
   },
   test: {
+    fsModuleCache: true,
+    fsModuleCachePath: 'node_modules/.vitest-cache',
     include: [
       'packages/*/src/**/*.test.ts',
       'tools/*/src/**/*.test.ts',

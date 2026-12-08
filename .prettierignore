@@ -38,3 +38,6 @@ apps/docs/.vitepress/rollback/
 apps/docs/.vitepress/generated/
 **/.pytest_cache/
 **/__pycache__/
+
+# Generated benchmark results must stay byte-for-byte intact.
+docs/perf/
