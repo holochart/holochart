@@ -372,6 +372,11 @@ selector button (4.39:1, from the built-in template) and for white hover-label t
 colour (4.08:1 on `#636efa`, Plotly's rule); `AXE_STRICT=1` shows both. Fix the template colour,
 and pick the hover-label text colour by contrast. **Done when** both allowlist entries are gone.
 
+**Status (2026-12-08):** The pressed button now measures 4.75:1 and the default text on Plotly
+blue measures 5.14:1. The axe audit no longer has an allowlist. All 35 Chromium audits passed
+across the run and a retry of two cold-load navigation failures. Five visual checks and the
+bundle-size gate also passed without updating screenshots or budgets.
+
 ### BW-24 — Keyboard highlight where the pointer highlights · M · M
 
 Carried over (`backlog.md` L507, L1087, L1145) and part of V2-F5: treemap and icicle tiles, sankey

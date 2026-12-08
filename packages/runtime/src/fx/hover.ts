@@ -416,13 +416,19 @@ export interface LabelSpec {
   traceIndex: number;
 }
 
-/** A readable text color on `bg` (Plotly's contrast rule: light text on dark backgrounds). */
-export function contrastColor(bg: string): string {
+/** Choose a WCAG AA foreground, retaining Plotly's dark gray when it has enough contrast. */
+export function contrastColor(bg: string, backdrop = '#fff'): string {
   const c = toRGBA(bg);
-  // Nearly transparent backgrounds show the (usually light) paper: keep dark text.
-  if (!c || c[3] < 0.2) return '#444';
-  const lum = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
-  return lum < 0.5 ? '#fff' : '#444';
+  if (!c) return '#444';
+  const under = c[3] < 1 ? toRGBA(backdrop) : undefined;
+  const channel = (i: 0 | 1 | 2) => {
+    const value = c[i] * c[3] + (under?.[i] ?? 1) * (1 - c[3]);
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  };
+  const lum = 0.2126 * channel(0) + 0.7152 * channel(1) + 0.0722 * channel(2);
+  if (1.05 / (lum + 0.05) >= 4.5) return '#fff';
+  // WCAG luminance of #444 is approximately 0.0578. Black fills the gap between gray and white.
+  return (lum + 0.05) / 0.10781 >= 4.5 ? '#444' : '#000';
 }
 
 function str(v: unknown): string | undefined {
@@ -470,10 +476,11 @@ export function labelStyle(
   const font = (fullLayout['font'] ?? {}) as Record<string, unknown>;
   const paper = str(fullLayout['paper_bgcolor']) ?? '#fff';
   const bgcolor = str(get('bgcolor')) ?? (unified ? paper : color);
-  const fontColor = str(get('font.color')) ?? contrastColor(bgcolor);
+  const contrasting = contrastColor(bgcolor, paper);
+  const fontColor = str(get('font.color')) ?? contrasting;
   return {
     bgcolor,
-    bordercolor: str(get('bordercolor')) ?? (unified ? '#444' : contrastColor(bgcolor)),
+    bordercolor: str(get('bordercolor')) ?? (unified ? '#444' : contrasting),
     fontFamily: str(get('font.family')) ?? str(font['family']) ?? 'sans-serif',
     fontSize: Number(get('font.size') ?? 13) || 13,
     fontColor,

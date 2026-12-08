@@ -504,9 +504,8 @@ keyboard focus. Left open by R3:
       navigated at all: `image`, `splom`, `table`, `indicator`, strip plots.
 - [ ] Treemap and icicle tiles and sankey links are not highlighted under the keyboard cursor as
       they are under the pointer.
-- [ ] Two `color-contrast` findings are allowlisted (`AXE_STRICT=1` shows them): the pressed
-      range selector button (4.39:1, from the built-in template) and white hover-label text on
-      the trace color (4.08:1 on `#636efa`, Plotly's rule).
+- [x] The pressed range selector and the default hover label on Plotly blue now meet 4.5:1.
+      The axe audit has no contrast allowlist (BW-23).
 
 **S2.15** Keyboard announcements (`KEYBOARD_TEMPLATES`) aren't translated anywhere, and chart
 summaries exist only for de, fr and es (`locales/src/summaries.ts`). Some UI labels are

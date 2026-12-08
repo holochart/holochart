@@ -15,10 +15,7 @@
  * the trace name beside a hover label) comes back as "incomplete" from the color-contrast rule
  * for the same reason; incomplete checks do not fail a test and are attached to its report.
  *
- * Any violation fails its test unless `ALLOWED` lists that rule, example and element, with the
- * reason. `AXE_STRICT=1` ignores the list, to see the known violations too:
- *
- *   AXE_STRICT=1 pnpm test:interaction axe.spec.ts
+ * Every reported violation fails its test. Run the audit with `pnpm test:interaction axe.spec.ts`.
  */
 import { createRequire } from 'node:module';
 import { expect, test, type Page } from '@playwright/test';
@@ -101,51 +98,6 @@ const KEYBOARD_SAMPLES: readonly Sample[] = SAMPLES.filter((s) =>
   ].includes(s.id),
 );
 
-interface Allowed {
-  /** axe rule id. */
-  rule: string;
-  /** Example id. */
-  example: string;
-  /** The failing element: a part of its axe target (CSS selector). Other elements still fail. */
-  target: string;
-  reason: string;
-}
-
-/**
- * Known violations, which need a change in the library (not in this file). Remove an entry with
- * the fix; do not add one for something a test can avoid.
- */
-const ALLOWED: readonly Allowed[] = [
-  // The built-in template's range selector (packages/core/src/templates/builtin.ts): 9 px text
-  // #a4a7b5 on the pressed button's `activecolor` #3e3e4c is 4.39:1, under AA's 4.5:1.
-  {
-    rule: 'color-contrast',
-    example: 'timeseries/range-slider',
-    target: '.hc-rangeselector-btn--active',
-    reason: 'built-in template: range selector text on activecolor is 4.39:1',
-  },
-  {
-    rule: 'color-contrast',
-    example: '_dev/keyboard-navigation',
-    target: '.hc-rangeselector-btn--active',
-    reason: 'built-in template: range selector text on activecolor is 4.39:1',
-  },
-  // Hover labels take the trace color as background and pick white or #444 for the text
-  // (Plotly's rule, `contrastColor` in packages/runtime/src/fx/hover.ts): white on the plotly
-  // theme's first colorway color #636efa is 4.08:1.
-  {
-    rule: 'color-contrast',
-    example: 'themes/plotly',
-    target: '.holochart-hoverlabel-text',
-    reason: 'hover label text color (white or #444) on the trace color is 4.08:1',
-  },
-];
-
-function allowedFor(rule: string, example: string, target: string): Allowed | undefined {
-  if (process.env.AXE_STRICT) return undefined;
-  return ALLOWED.find((a) => a.rule === rule && a.example === example && target.includes(a.target));
-}
-
 /** Open the example and wait for its first frame; returns the selector of its container. */
 async function open(page: Page, sample: Sample): Promise<string> {
   if (sample.mode === 'interaction') {
@@ -220,7 +172,7 @@ function describeViolations(violations: readonly Result[]): string {
     .join('\n\n');
 }
 
-/** Fail on violations that `ALLOWED` does not list; attach the full result to the report. */
+/** Fail on every violation; attach the full result to the report. */
 async function expectNoViolations(
   page: Page,
   container: string,
@@ -230,19 +182,7 @@ async function expectNoViolations(
   const results = await audit(page, container);
   // Something must have been checked: a missing or empty container would pass vacuously.
   expect(results.passes.length, 'rules axe could check and that passed').toBeGreaterThan(10);
-  const allowed: string[] = [];
-  const unexpected: Result[] = [];
-  for (const violation of results.violations) {
-    const nodes = violation.nodes.filter((node) => {
-      const entry = allowedFor(violation.id, example, targetOf(node));
-      if (entry) allowed.push(`${violation.id} at ${targetOf(node)}: ${entry.reason}`);
-      return !entry;
-    });
-    if (nodes.length > 0) unexpected.push({ ...violation, nodes });
-  }
-  for (const description of allowed) {
-    test.info().annotations.push({ type: 'axe allowed', description });
-  }
+  const unexpected = results.violations;
   await test.info().attach(`axe: ${state}`, {
     contentType: 'application/json',
     body: JSON.stringify(
@@ -250,7 +190,6 @@ async function expectNoViolations(
         example,
         state,
         violations: results.violations,
-        allowed,
         incomplete: results.incomplete,
         passes: results.passes.map((p) => p.id),
       },

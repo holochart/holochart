@@ -172,7 +172,7 @@ export const holochartTemplate: Template = /* @__PURE__ */ (() => {
           x: 1,
           xanchor: 'right',
           bgcolor: '#15151d',
-          activecolor: ZERO,
+          activecolor: '#393946',
           bordercolor: AXIS,
           borderwidth: 1,
           font: { size: 9, color: TEXT },
