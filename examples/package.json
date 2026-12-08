@@ -15,7 +15,6 @@
     "@mk7s/holochart-express": "workspace:*",
     "@mk7s/holochart-locales": "workspace:*",
     "@mk7s/holochart-render": "workspace:*",
-    "@mk7s/hologpu": "link:../../research/hologpu/packages/hologpu",
     "three": "catalog:"
   },
   "devDependencies": {

@@ -265,9 +265,6 @@ importers:
       '@mk7s/holochart-render':
         specifier: workspace:*
         version: link:../packages/render
-      '@mk7s/hologpu':
-        specifier: link:../../research/hologpu/packages/hologpu
-        version: link:../../research/hologpu/packages/hologpu
       three:
         specifier: 'catalog:'
         version: 0.186.0
