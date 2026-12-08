@@ -7,11 +7,65 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { expect, test } from '@playwright/test';
 import { createRenderer, render } from '../../packages/export/src/index.ts';
+import { zipEntry } from '../helpers/zip.ts';
 
 const exec = promisify(execFile);
 const cli = fileURLToPath(new URL('../../packages/export/dist/cli.js', import.meta.url));
 const figure = { data: [{ x: [1, 2, 3], y: [2, 1, 3] }], layout: { title: { text: 'From Node' } } };
 const dims = { width: 360, height: 240 };
+
+test('Node and the CLI export a PowerPoint deck with vector and raster pictures, alt text and notes', async ({
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'This package manages Chromium');
+  const titles = ['North & West', 'Second chart'];
+  const charts = titles.map((text, i) => ({
+    data: [{ type: 'bar', y: [2 + i, 4 + i, 6 + i] }],
+    layout: { title: { text } },
+  }));
+  const link = 'https://mk7s.dev/holochart/v/#sample';
+  const file = await render(charts, { ...dims, format: 'pptx', shareUrls: [link, null] });
+  const xml = zipEntry(file, 'ppt/slides/slide1.xml').toString();
+  expect(xml).toContain('North &amp; West');
+  expect(xml).toMatch(/descr="[^"]*(?:bar chart|highest|largest)/i);
+  expect(xml).toContain('<asvg:svgBlip');
+  expect(zipEntry(file, 'ppt/media/chart1.svg').toString()).toContain('<svg');
+  expect(zipEntry(file, 'ppt/media/chart1.png').subarray(0, 8).toString('hex')).toBe(
+    '89504e470d0a1a0a',
+  );
+  expect(zipEntry(file, 'ppt/notesSlides/notesSlide1.xml').toString()).toContain(link);
+  expect(zipEntry(file, 'ppt/notesSlides/notesSlide2.xml').toString()).not.toContain(link);
+  expect(zipEntry(file, 'ppt/slides/slide2.xml').toString()).toContain('Second chart');
+
+  const directory = await mkdtemp(join(tmpdir(), 'holochart-pptx-'));
+  try {
+    const input = join(directory, 'figures.json');
+    const output = join(directory, 'deck.pptx');
+    await writeFile(input, JSON.stringify(charts));
+    await exec(process.execPath, [
+      cli,
+      'export',
+      input,
+      '--format',
+      'pptx',
+      '--preset',
+      'slide-4:3',
+      '--width',
+      '360',
+      '--height',
+      '240',
+      '-o',
+      output,
+    ]);
+    const deck = await readFile(output);
+    expect(zipEntry(deck, 'ppt/presentation.xml').toString()).toContain(
+      'cx="9144000" cy="6858000"',
+    );
+    expect(zipEntry(deck, 'ppt/slides/slide2.xml').toString()).toContain('Second chart');
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
 
 test('the Node API reuses the browser exporters for typed figures, JSON and 3D', async ({
   browserName,
@@ -28,6 +82,10 @@ test('the Node API reuses the browser exporters for typed figures, JSON and 3D',
     ]);
     expect(png.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([720, 480]);
+    expect(png.toString()).toContain('Iptc4xmpCore:AltTextAccessibility');
+    expect(png.toString()).toContain('From Node');
+    expect(svg.toString('utf8', 0, 512)).toContain('<title>From Node. Line chart.</title>');
+    expect(svg.toString('utf8', 0, 512)).toMatch(/<desc>[^<]+<\/desc>/);
     expect(svg.toString()).toMatch(/<tspan [^>]*>From Node<\/tspan>/);
     expect(svg.toString().includes('<circle ')).toBe(true);
 
@@ -38,6 +96,32 @@ test('the Node API reuses the browser exporters for typed figures, JSON and 3D',
       { ...dims, format: 'svg' },
     );
     expect(scene.toString().includes('data-holochart-raster=')).toBe(true);
+  } finally {
+    await renderer.close();
+  }
+});
+
+test('maps render and describe headlessly; unknown trace types fail', async ({ browserName }) => {
+  test.skip(browserName !== 'chromium', 'This package manages Chromium');
+  const renderer = createRenderer();
+  try {
+    const choropleth = {
+      data: [{ type: 'choropleth', locations: ['USA', 'CAN', 'MEX'], z: [10, 4, 6] }],
+    };
+    const png = await renderer.render(choropleth, dims);
+    expect(png.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+    const described = await renderer.describe(choropleth);
+    expect(described.traces).toEqual([expect.stringContaining('3 regions')]);
+    expect(described.insights?.traces[0]?.type).toBe('choropleth');
+    // 1:50m data is served from next to the geo add-on, inside the page's own origin.
+    const fine = await renderer.describe({
+      data: [{ type: 'scattergeo', lon: [2.35, 13.4], lat: [48.85, 52.5] }],
+      layout: { geo: { resolution: 50, scope: 'europe' } },
+    });
+    expect(fine.traces).toEqual([expect.stringContaining('2 points')]);
+    await expect(renderer.describe({ data: [{ type: 'nonsense', x: [1] }] })).rejects.toThrow(
+      /Unsupported trace type in the headless bundle: nonsense/,
+    );
   } finally {
     await renderer.close();
   }
@@ -100,9 +184,12 @@ test('the CLI validates and renders a file without a display', async ({ browserN
     const env = { ...process.env };
     delete env.DISPLAY;
     delete env.WAYLAND_DISPLAY;
+    // Playwright can enable FORCE_COLOR even when the parent shell disables color.
+    delete env.FORCE_COLOR;
 
     const valid = await exec(process.execPath, [cli, 'validate', input], { env });
-    expect(valid.stdout).toBe('Figure is valid.\n');
+    // Status goes to stderr, so `validate --fix` can write the figure to stdout.
+    expect(valid.stderr).toBe('Figure is valid.\n');
     await exec(
       process.execPath,
       [cli, 'export', input, '-o', output, '--width', '320', '--height', '200'],

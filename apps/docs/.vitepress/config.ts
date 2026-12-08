@@ -9,35 +9,58 @@
  * - Generated sections (attribute reference, API reference) are produced by `pnpm run gen`, which
  *   runs automatically before `dev` and `build`.
  */
-import { writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type MarkdownOptions } from 'vitepress';
 import { cpuSdfPlugin } from '../../../scripts/build/cpu-sdf.ts';
+import { navigationStubGate } from '../scripts/lint-pages.ts';
 import { holochartCodeTheme } from './code-theme.ts';
+import { buildLlms, FULL_TOKEN_BUDGET } from './llms.ts';
 import { exampleSourcesPlugin } from './plugins/example-sources.ts';
+import { openParquetAssets } from './plugins/open-parquet-assets.ts';
+import { optionalGlobeEffect } from './plugins/optional-globe-effect.ts';
 import { buildSidebar, nav } from './sidebar.ts';
 import { canonicalUrl } from './site-seo.ts';
 import { searchAccessibilityPlugin } from './plugins/search-accessibility.ts';
 import { sidebarAccessibilityPlugin } from './plugins/sidebar-accessibility.ts';
+import { viewerAssets } from './plugins/viewer-assets.ts';
 
 const DOCS_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const REPO_ROOT = path.resolve(DOCS_ROOT, '../..');
+const sidebar = buildSidebar(DOCS_ROOT);
 
 function normalizeBase(b: string): string {
   return `/${b.replace(/^\/+|\/+$/g, '')}/`.replace(/^\/\/$/, '/');
 }
 
 const base = normalizeBase(process.env['HOLOCHART_DOCS_BASE'] ?? '/holochart/');
+const parquet = openParquetAssets(base, path.join(DOCS_ROOT, '.vitepress/cache/open-data'));
+const viewer = viewerAssets(
+  path.join(REPO_ROOT, 'packages/holochart/dist'),
+  path.join(DOCS_ROOT, 'public'),
+  base,
+);
+const SITE_ORIGIN = 'https://mk7s.dev';
 /**
  * Target of the "Open in sandbox" links on examples; empty hides them. Without
  * `HOLOCHART_SANDBOX_URL`, `vitepress dev` links the local dev sandbox and builds hide the links:
  * the sandbox is not deployed, so a built site must never point at localhost.
  */
 function sandboxUrl(command: 'build' | 'serve'): string {
-  return (
-    process.env['HOLOCHART_SANDBOX_URL'] ?? (command === 'serve' ? 'http://localhost:5173/' : '')
-  );
+  const configured = process.env['HOLOCHART_SANDBOX_URL'];
+  if (command === 'serve') return configured ?? 'http://localhost:5173/';
+  if (!configured) return '';
+  const url = new URL(configured);
+  if (
+    url.protocol !== 'https:' ||
+    url.username ||
+    url.password ||
+    /(?:^|\.)localhost\.?$|^127\.|^\[::1\]$/i.test(url.hostname)
+  ) {
+    throw new Error('HOLOCHART_SANDBOX_URL must be a non-loopback HTTPS URL in a docs build.');
+  }
+  return url.href;
 }
 const repoUrl = 'https://github.com/holochart/holochart';
 
@@ -61,6 +84,8 @@ function cloudflareHeaders(): string {
     `${base}assets/*`,
     '  ! Cache-Control',
     '  Cache-Control: public, max-age=31536000, immutable',
+    `${base}viewer-assets/*`,
+    '  Access-Control-Allow-Origin: *',
     '',
   ].join('\n');
 }
@@ -76,7 +101,11 @@ export default defineConfig({
   cleanUrls: true,
   // Keep the page hash map out of every HTML file (hundreds of generated API pages).
   metaChunk: true,
-  srcExclude: ['README.md', '**/_*.md'],
+  // Search indexing and prerendering share this limit. VitePress's default of 64 can exhaust
+  // the build heap when the generated API reference and gallery are both present.
+  buildConcurrency: 8,
+  // Agent worktrees (.claude/worktrees, see AGENTS.md) are whole checkouts, never pages of this site.
+  srcExclude: ['README.md', '**/_*.md', '**/.claude/**'],
   // Generated attribute pages live in reference/attributes/ (gitignored) but are served at
   // /reference/<name>, e.g. /reference/scatter#marker.line.width (plan E19.3).
   rewrites: { 'reference/attributes/:page': 'reference/:page' },
@@ -93,7 +122,7 @@ export default defineConfig({
         'link',
         {
           rel: 'canonical',
-          href: canonicalUrl(pageData.relativePath, base, 'https://mk7s.dev'),
+          href: canonicalUrl(pageData.relativePath, base, SITE_ORIGIN),
         },
       ],
     ];
@@ -108,7 +137,7 @@ export default defineConfig({
   themeConfig: {
     logo: '/logo.svg',
     nav,
-    sidebar: buildSidebar(DOCS_ROOT),
+    sidebar,
     outline: { level: [2, 3] },
     search: {
       provider: 'local',
@@ -127,6 +156,9 @@ export default defineConfig({
   vite: {
     // VitePress's Vite 5 optimizer uses esbuild; leave Troika to the regular plugin pipeline.
     optimizeDeps: {
+      // Avoid reloading the dev page on first file selection or PowerPoint download.
+      // Production still loads the file readers and writer on demand.
+      include: ['apache-arrow', '@duckdb/duckdb-wasm', '@mk7s/holochart-runtime > fflate'],
       exclude: [
         'troika-three-text',
         'troika-three-utils',
@@ -136,7 +168,11 @@ export default defineConfig({
     },
     plugins: [
       cpuSdfPlugin(),
+      navigationStubGate(DOCS_ROOT, nav, sidebar),
+      optionalGlobeEffect(path.join(REPO_ROOT, 'examples')),
       sidebarAccessibilityPlugin(),
+      viewer.plugin,
+      parquet.plugin,
       searchAccessibilityPlugin(),
       exampleSourcesPlugin({
         examplesDir: path.join(REPO_ROOT, 'examples'),
@@ -178,6 +214,8 @@ export default defineConfig({
           // Regeneration recreates thousands of files; each event otherwise reloads all dynamic routes.
           '**/reference/api/**',
           '**/reference/attributes/**',
+          // Agent worktrees: other checkouts of the repository inside this one (AGENTS.md).
+          '**/.claude/worktrees/**',
         ],
       },
     },
@@ -188,6 +226,19 @@ export default defineConfig({
     },
   },
   async buildEnd(siteConfig) {
+    await viewer.stage(siteConfig.outDir);
+    await parquet.stage(siteConfig.outDir);
     await writeFile(path.join(siteConfig.outDir, '_headers'), cloudflareHeaders());
+    // V3-AG1: llms.txt, llms-full.txt and every page as Markdown beside its HTML.
+    const llms = buildLlms({ docsRoot: DOCS_ROOT, repoRoot: REPO_ROOT, base, origin: SITE_ORIGIN });
+    if (llms.fullTokens > FULL_TOKEN_BUDGET)
+      throw new Error(
+        `llms-full.txt is ~${llms.fullTokens} tokens, over its ${FULL_TOKEN_BUDGET} budget (V3-AG1).`,
+      );
+    for (const [file, text] of llms.files) {
+      const out = path.join(siteConfig.outDir, file);
+      await mkdir(path.dirname(out), { recursive: true });
+      await writeFile(out, text);
+    }
   },
 });

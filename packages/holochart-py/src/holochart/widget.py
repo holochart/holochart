@@ -2,22 +2,34 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from base64 import b64encode
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any, Literal, cast, overload
 
 import anywidget
 import traitlets
 
 from ._encode import figure_state, message
+from ._theme import theme_preference
+from ._types import FigureInput, FigureState, MimeBundle, Options
+
+if TYPE_CHECKING:
+    from numpy import int32
+    from numpy.typing import NDArray
+
+    from ._share import PublishedLink
+
+    SelectionIndices = list[int] | NDArray[int32]
 
 _BUNDLE = Path(__file__).parent / "static/widget.js"
 
 EventCallback = Callable[[Any], None]
+MaxPoints = int | Mapping[str, int | Sequence[int]]
 _EVENTS = ("click", "hover", "selection", "relayout")
 
 
-def _indices(buffer):
+def _indices(buffer: Any) -> SelectionIndices:
     """A selection's point indices as a NumPy array (a list without NumPy).
 
     The browser sends int32 bytes. Hosts that JSON-encode widget state instead (marimo) send the
@@ -57,12 +69,16 @@ class HolochartWidget(anywidget.AnyWidget):
 
     Width and height override figure dimensions when set; otherwise width fills the output and
     height defaults to 450 pixels.
+
+    With `static=True`, displaying the widget also embeds a PNG of the Python figure for
+    viewers without a widget manager. This uses the optional local headless export CLI.
     """
 
     _esm = _BUNDLE
     _view = traitlets.Unicode("chart").tag(sync=True)
     figure = traitlets.Any(default_value={}).tag(sync=True)
     config = traitlets.Dict(default_value={}).tag(sync=True)
+    theme = traitlets.Unicode("default").tag(sync=True)
     width = traitlets.Int(default_value=None, allow_none=True, min=1).tag(sync=True)
     height = traitlets.Int(default_value=None, allow_none=True, min=1).tag(sync=True)
     hover_events = traitlets.Bool(False, help="Send hover_data back to Python.").tag(sync=True)
@@ -84,37 +100,91 @@ class HolochartWidget(anywidget.AnyWidget):
     ).tag(sync=True)
     _selected_indices = traitlets.Dict(default_value={}).tag(sync=True)
 
-    def __init__(self, figure=None, *, config=None, width=None, height=None, **kwargs):
+    def __init__(
+        self,
+        figure: FigureInput | None = None,
+        *,
+        config: Options | None = None,
+        width: int | None = None,
+        height: int | None = None,
+        static: bool = False,
+        theme: str | None = None,
+        **kwargs: Any,
+    ) -> None:
         if not _BUNDLE.is_file():
             raise RuntimeError(
                 "The notebook bundle is missing. Build/install holochart-py first; "
                 "see packages/holochart-py/README.md."
             )
         self._callbacks: dict[str, list[EventCallback]] = {name: [] for name in _EVENTS}
+        self._static = static
         super().__init__(
             figure={} if figure is None else figure,
             config={} if config is None else config,
+            theme=theme_preference(theme),
             width=width,
             height=height,
             **kwargs,
         )
         self.on_msg(self._handle_event)
 
+    # Older widget managers also return a bare MIME dict.
+    def _repr_mimebundle_(self, **kwargs: Any) -> MimeBundle:  # type: ignore[override]
+        bundle = cast(MimeBundle, super()._repr_mimebundle_(**kwargs))
+        include, exclude = kwargs.get("include"), kwargs.get("exclude")
+        if not self._static or (include is not None and "image/png" not in include) or (
+            exclude is not None and "image/png" in exclude
+        ):
+            return bundle
+
+        from ._export import to_image
+
+        config = self.config if self.config else None
+        layout = self.figure.get("layout") or {}
+        png = to_image(
+            self.figure, width=self.width, height=self.height or layout.get("height") or 450,
+            config=config,
+        )
+        png_data = {"image/png": b64encode(png).decode("ascii")}
+        if isinstance(bundle, tuple):
+            data, metadata = bundle
+            return {**data, **png_data}, metadata
+        return {**(bundle or {}), **png_data}
+
     @traitlets.validate("figure", "config")
-    def _validate_figure(self, proposal):
+    def _validate_figure(self, proposal: Mapping[str, Any]) -> FigureState:
         try:
             return figure_state(proposal["value"])
         except TypeError as error:
             raise traitlets.TraitError(str(error)) from error
 
     @traitlets.observe("figure")
-    def _figure_replaced(self, _change):
+    def _figure_replaced(self, _change: Mapping[str, Any]) -> None:
         # The browser clears its selection when the figure is replaced.
         self.set_trait("selected_data", None)
         self._selected_indices = {}
 
+    @overload
+    def share(self, *, publish: Literal[True], **options: Any) -> PublishedLink: ...
+
+    @overload
+    def share(self, *, publish: bool = False, **options: Any) -> str: ...
+
+    def share(self, **options: Any) -> str:
+        """Share the Python figure state, including synced axis ranges when present."""
+        from ._share import share
+
+        figure = {**self.figure, "config": {**(self.figure.get("config") or {}), **self.config}}
+        if self.axis_ranges:
+            layout = dict(figure.get("layout") or {})
+            for axis, bounds in self.axis_ranges.items():
+                if isinstance(bounds, (list, tuple)) and len(bounds) == 2:
+                    layout[axis] = {**(layout.get(axis) or {}), "range": list(bounds), "autorange": False}
+            figure["layout"] = layout
+        return share(figure, **options)
+
     @property
-    def selected_points(self) -> dict[int, Any]:
+    def selected_points(self) -> dict[int, SelectionIndices]:
         """The selected point indices by trace index (NumPy arrays when NumPy is installed)."""
         return {int(curve): _indices(data) for curve, data in self._selected_indices.items()}
 
@@ -146,34 +216,43 @@ class HolochartWidget(anywidget.AnyWidget):
         """Call `callback(relayout_data)` after a zoom, pan or other layout change."""
         self._on("relayout", callback, remove)
 
-    def _handle_event(self, _widget, content, _buffers):
+    def _handle_event(self, _widget: Any, content: Any, _buffers: Any) -> None:
         if not isinstance(content, dict):
             return
-        for callback in list(self._callbacks.get(content.get("event"), ())):
+        event = content.get("event")
+        if not isinstance(event, str):
+            return
+        for callback in list(self._callbacks.get(event, [])):
             callback(content.get("data"))
 
     # -- in-place updates ------------------------------------------------------------------
 
-    def _update(self, kind: str, update: dict, **fields) -> None:
+    def _update(self, kind: str, update: Options, **fields: Any) -> None:
         content, buffers = message({"type": kind, "update": update, **fields})
         self.send(content, buffers)
 
-    def restyle(self, update: dict, traces: int | Sequence[int] | None = None) -> None:
+    def restyle(self, update: Options, traces: int | Sequence[int] | None = None) -> None:
         """Change trace attributes in every view of this widget (Plotly's `restyle`)."""
         self._update("restyle", update, traces=traces)
 
-    def relayout(self, update: dict) -> None:
+    def relayout(self, update: Options) -> None:
         """Change layout attributes in every view of this widget (Plotly's `relayout`)."""
         self._update("relayout", update)
 
     def extend_traces(
-        self, update: dict, traces: int | Sequence[int], max_points: int | dict | None = None
+        self,
+        update: Options,
+        traces: int | Sequence[int],
+        max_points: MaxPoints | None = None,
     ) -> None:
         """Append points to traces: `update` maps attributes to one array per trace."""
         self._update("extend", update, traces=traces, maxPoints=max_points)
 
     def prepend_traces(
-        self, update: dict, traces: int | Sequence[int], max_points: int | dict | None = None
+        self,
+        update: Options,
+        traces: int | Sequence[int],
+        max_points: MaxPoints | None = None,
     ) -> None:
         """Insert points at the start of traces, like `extend_traces`."""
         self._update("prepend", update, traces=traces, maxPoints=max_points)

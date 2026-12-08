@@ -57,13 +57,15 @@ export async function bundleStandalone(
       },
       rollupOptions: {
         external: (id) => !id.startsWith('.') && !path.isAbsolute(id) && !id.startsWith('\0'),
-        output: { inlineDynamicImports: true },
+        output: { codeSplitting: false },
       },
     },
   });
   const output = (Array.isArray(result) ? result[0] : result) as Rollup.RollupOutput;
-  const chunk = output.output.find((item): item is Rollup.OutputChunk => item.type === 'chunk');
-  if (!chunk) throw new Error('No source output produced.');
+  const chunks = output.output.filter((item): item is Rollup.OutputChunk => item.type === 'chunk');
+  const [chunk] = chunks;
+  if (chunks.length !== 1 || !chunk)
+    throw new Error('Expected exactly one standalone source file.');
   if (output.output.some((item) => item.type === 'asset'))
     throw new Error('Source needs separate assets; use the repository example.');
   const dependencies = [

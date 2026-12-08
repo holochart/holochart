@@ -12,6 +12,9 @@ the first two; [Customization](/customization/) covers the full cascade down to 
 
 ## Pick a theme
 
+Use the [theme gallery](/themes/) to compare every built-in template on the same six charts,
+or [build a light and dark pair](/themes/builder/) from your brand colors.
+
 ```ts
 import { createChart } from '@mk7s/holochart';
 
@@ -21,7 +24,7 @@ createChart(el, { data, layout: { template: 'plotly_white' } });
 Sixteen themes are built in: Holochart's `holochart` (the default look), `plotly-classic`
 (Plotly's look), `high-contrast`, `high-contrast-dark` and `neon`, and plotly.py's `plotly`, `plotly_white`,
 `plotly_dark`, `simple_white`, `ggplot2`, `seaborn`, `presentation`, `xgridoff`, `ygridoff`,
-`gridon` and `none`. (`holochart-dark` still resolves, as a deprecated alias of `holochart`.)
+`gridon` and `none`.
 Four of them, on the same figure:
 
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px">

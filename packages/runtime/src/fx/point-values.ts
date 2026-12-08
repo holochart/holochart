@@ -3,7 +3,7 @@
  * keyboard navigation. Apart from `settings.ts`, whose layout schema must stay in the runtime's
  * entry chunk.
  */
-import { getIn, type FullTrace } from '@mk7s/holochart-core';
+import { isArrayLike as isArrayValue, getIn, type FullTrace } from '@mk7s/holochart-core';
 
 /**
  * A trace attribute from the defaulted trace, falling back to the input trace when the trace's
@@ -13,10 +13,6 @@ export function traceAttr(fullTrace: FullTrace, input: unknown, path: string): u
   const v = getIn(fullTrace, path);
   if (v !== undefined) return v;
   return input !== null && typeof input === 'object' ? getIn(input, path) : undefined;
-}
-
-function isArrayValue(value: unknown): value is ArrayLike<unknown> {
-  return Array.isArray(value) || (ArrayBuffer.isView(value) && !(value instanceof DataView));
 }
 
 /**

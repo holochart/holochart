@@ -76,6 +76,14 @@ export const BUDGETS_AT_ADOPTION: Readonly<Record<string, string>> = {
  */
 export const BUDGET_CHANGES: readonly BudgetChange[] = [
   {
+    id: 'decisiontree-lazy',
+    from: 'new',
+    to: '28 kB',
+    date: '2026-12-08',
+    cause:
+      'BW-24 loads decision-tree cards at first draw and keeps their Canvas2D painter on demand for export. The initial decision-tree entry fell from 120.10 to 112.90 kB. The remaining on-demand chunks, including those renderers and runtime helpers not already measured separately, total about 26.4 kB gzipped. Their new 28 kB gate leaves all existing budgets unchanged.',
+  },
+  {
     id: 'headless-export',
     from: 'new',
     to: '4 kB',
@@ -949,6 +957,14 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
       'C9 indicator gauge/number layout and drawing load on first use. The deferred view measures 4.816 kB locally (level-9 gzip). Initial full ESM falls 531.788 → 527.144 kB (4.644 kB recovered); separate compression and the adapter add 0.172 kB when the indicator view loads. Calc/defaults/descriptions stay initial. The IIFE uses the synchronous factory and stays 698.542/699 kB. Overall recovery is 20.691 kB with 3.28% headroom against the unchanged 545 kB budget; the 560 kB ceiling remains unchanged.',
   },
   {
+    id: 'table-trace-view-lazy',
+    from: 'new',
+    to: '8 kB',
+    date: '2026-12-08',
+    cause:
+      'The table trace loads its drawing, scrolling and column drag code only when a visible table is used. Its schema, calc and accessible description stay synchronous. Charge the first-use download separately without changing the initial basic cap.',
+  },
+  {
     id: 'full-headroom',
     from: 'new',
     to: '528.65 kB',
@@ -1275,6 +1291,158 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     date: '2026-12-06',
     cause:
       'Track D 3D code: 116.73 → 120.43 kB locally. The V3-D1 scene morph planning (`scene/morph.ts`), V3-D2 scene objects, and the V3-D3 presentation effects (contact shadows and SSAO shaders and passes, and the 2.5D effects view), which moved here from the 2D script so pages without 3D do not load them. This is the add-on that only 3D pages load.',
+  },
+  {
+    id: 'geo-globe-elevation-lazy',
+    from: 'new',
+    to: '1.2 kB',
+    date: '2026-12-08',
+    cause:
+      'V4-L bundle verification: prism geometry now loads only for a choropleth with positive elevation. The base globe limit remains unchanged and now excludes the optional feature.',
+  },
+  {
+    id: 'graph-link-bundling-lazy',
+    from: 'new',
+    to: '6 kB',
+    date: '2026-12-08',
+    cause:
+      'V4-L bundle verification: ordinary off-thread graph layouts no longer download the local hierarchical and force-directed bundlers. Preserve the layout-client limit and measure the deferred graph bundlers separately.',
+  },
+  {
+    id: 'graph-layout-fallback-lazy',
+    from: 'new',
+    to: '4.5 kB',
+    date: '2026-12-08',
+    cause:
+      'V4-L bundle verification: a graph with a working browser layout worker does not fetch the main-thread handler. Keep the fallback gated separately and keep the standalone worker limit unchanged.',
+  },
+  {
+    id: 'geo-globe-flow-lazy',
+    from: 'new',
+    to: '2 kB',
+    date: '2026-12-08',
+    cause:
+      'V4-L bundle verification: particle animation for scattergeo on a 3D globe now loads only when line.flow is enabled. Measure this separately while keeping the existing globe and initial-entry limits.',
+  },
+  {
+    id: 'iife-geo',
+    from: 'new',
+    to: '140 kB',
+    date: '2026-12-08',
+    cause:
+      'ADR-026 / V2-G4: the geo add-on script, so script-tag pages and the headless exporter (which loads only the script-tag build) can draw scattergeo and choropleth. Measured 136.09 kB minified plus level-9 gzip: the geo package, d3-geo, d3-geo-projection, topojson-client, the country-names table and the 1:110m basemap (about 41 kB of it), inlined because a classic script cannot load lazy chunks. The 1:50m data stays in two JSON files next to the script, fetched on demand. three.js, core, the runtime and render come from the main script; the main script and the 3D add-on budgets are unchanged.',
+  },
+  {
+    id: 'traces-map',
+    from: 'new',
+    to: '142 kB',
+    date: '2026-12-08',
+    cause:
+      'Tile maps (@mk7s/holochart-traces-map): scattermap, choroplethmap and densitymap, with their mapbox aliases and the MapLibre subplot. Measured 135.5 kB minified plus level-9 gzip for the whole package entry, including core, runtime and render; MapLibre (about 298 kB) is a lazy chunk loaded when the first map draws. Budget = measured plus about 5%. No other budget changes.',
+  },
+  {
+    id: 'iife-share',
+    from: 'new',
+    to: '23 kB',
+    date: '2026-12-08',
+    cause:
+      'V4-L keeps the Share dialog and payload codec out of the initial classic script. This separately measured companion is fetched on the first Share click and weighed 21.48 kB minified plus level-9 gzip.',
+  },
+  {
+    id: 'iife-raster-export',
+    from: 'new',
+    to: '3 kB',
+    date: '2026-12-08',
+    cause:
+      'BW-34 keeps the canvas export and PNG, JPEG and WebP metadata writers out of the initial classic script. The companion is loaded on the first raster export and inlined for offline notebook widgets.',
+  },
+  {
+    id: 'iife-selection',
+    from: 'new',
+    to: '4 kB',
+    date: '2026-12-08',
+    cause:
+      'BW-27 defers the classic selection view until a chart has a box or lasso selection. It uses the runtime and rendering primitives already present in the main script.',
+  },
+  {
+    id: 'iife-pptx-export',
+    from: 'new',
+    to: '10 kB',
+    date: '2026-12-08',
+    cause:
+      'V4-S2 keeps the OOXML picture deck writer and ZIP compressor in a companion loaded only for PPTX.',
+  },
+  {
+    id: 'iife-slides',
+    from: 'new',
+    to: '3 kB',
+    date: '2026-12-08',
+    cause:
+      'V4-S5 keeps the slide selector and clipboard UI in a companion loaded by Share, so the initial classic script and the Share codec keep their existing limits.',
+  },
+  {
+    id: 'iife-a11y',
+    from: 'new',
+    to: '7 kB',
+    date: '2026-12-08',
+    cause:
+      'V4-L keeps chart descriptions, insights and the visible data table in a companion first used when their output is requested. It weighed 6.58 kB minified plus level-9 gzip. The initial classic script keeps its existing budget.',
+  },
+  {
+    id: 'mcp',
+    from: 'new',
+    to: '7.5 kB',
+    date: '2026-12-08',
+    cause:
+      'V4-L7 uses the separately published Node MCP server. Its public export bundles 6.61 kB of handlers and adapters, excluding installed runtime dependencies and generated catalog files. Browser entry points never load it.',
+  },
+  {
+    id: 'export-tools',
+    from: 'new',
+    to: '12.5 kB',
+    date: '2026-12-08',
+    cause:
+      'The full server export entry now includes local validation, schema, conversion and share helpers as well as Chromium integration, for V3-AG3 and V4-L7. Measured 11.16 kB excluding installed dependencies. The named Chromium rendering API still has its own unchanged 4 kB gate.',
+  },
+  {
+    id: 'pdf-export-lazy',
+    from: 'new',
+    to: '260 kB',
+    date: '2026-12-08',
+    cause:
+      'The on-demand PDF renderer and its dependencies weighed 253.05 kB. Gate their actual cost separately from the unchanged 49 kB text-engine gate. These bytes are requested only on PDF export, not on first text or chart draw.',
+  },
+  {
+    id: 'csv-export-lazy',
+    from: 'new',
+    to: '2 kB',
+    date: '2026-12-08',
+    cause:
+      'BW-30 loads the CSV row reader and encoder only on demand. The classic build fetches the encoder from its existing raster companion and retains the same 3 kB companion cap.',
+  },
+  {
+    id: 'chart-insights-lazy',
+    from: 'new',
+    to: '4 kB',
+    date: '2026-12-08',
+    cause:
+      'BW-08 defers building the structured current view until Chart.insights is called. Measure the view and facts modules separately from the unchanged summary and visible data table budgets.',
+  },
+  {
+    id: 'pie-view-lazy',
+    from: 'new',
+    to: '6 kB',
+    date: '2026-12-08',
+    cause:
+      'BW-08 keeps pie schemas, calculation and hover synchronous while fetching only the drawing code for a chart that uses pie. The classic script still includes the renderer.',
+  },
+  {
+    id: 'modebar-export-status-lazy',
+    from: 'new',
+    to: '1 kB',
+    date: '2026-12-08',
+    cause:
+      'BW-30 fetches accessible feedback only for users of the opt-in copy and CSV buttons. Clipboard activation stays synchronous, and the classic build reuses its existing raster companion.',
   },
 ];
 

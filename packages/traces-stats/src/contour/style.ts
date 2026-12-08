@@ -15,7 +15,12 @@ import { sampleColorscale } from '@mk7s/holochart-render';
 import type { ColorbarSpec, LegendGlyph, LegendIconContext } from '@mk7s/holochart-runtime';
 import { rgbaToCss } from '@mk7s/holochart-traces-basic';
 import { heatmapLegendIcon } from '../histogram2d/index.ts';
-import { recordedZExtent, zColorMapping, type ZColorMapping } from '../histogram2d/colorscale.ts';
+import {
+  recordedZExtent,
+  zColorbar,
+  zColorMapping,
+  type ZColorMapping,
+} from '../histogram2d/colorscale.ts';
 import { bandValue, contourColorRange, type ContourLevels } from '../shared/contour.ts';
 import { levelsOf } from './field.ts';
 
@@ -37,7 +42,9 @@ export function colorIn(mapping: ZColorMapping, lo: number, hi: number, z: numbe
  * `coloring: 'fill'`.
  */
 export function bandColors(levels: ContourLevels, mapping: ZColorMapping): Float32Array {
-  const [lo, hi] = contourColorRange('fill', levels, mapping.zmin, mapping.zmax);
+  const [lo, hi] = mapping.shared
+    ? [mapping.zmin, mapping.zmax]
+    : contourColorRange('fill', levels, mapping.zmin, mapping.zmax);
   const n = levels.levels.length;
   const out = new Float32Array((n + 1) * 4);
   for (let k = -1; k < n; k++) out.set(colorIn(mapping, lo, hi, bandValue(levels, k)), (k + 1) * 4);
@@ -52,7 +59,9 @@ export function levelLineColors(
 ): RGBAColor[] {
   const contours = (trace['contours'] ?? {}) as Record<string, unknown>;
   if (contours['coloring'] === 'lines' && mapping && !isConstraint(trace)) {
-    const [lo, hi] = contourColorRange('lines', levels, mapping.zmin, mapping.zmax);
+    const [lo, hi] = mapping.shared
+      ? [mapping.zmin, mapping.zmax]
+      : contourColorRange('lines', levels, mapping.zmin, mapping.zmax);
     return levels.levels.map((l) => colorIn(mapping, lo, hi, l));
   }
   const line = (trace['line'] ?? {}) as Record<string, unknown>;
@@ -87,19 +96,15 @@ export function contourColorbar(trace: FullTrace, fullLayout: FullLayout): Color
   const coloring = (trace['contours'] as { coloring?: unknown } | undefined)?.coloring;
   if (coloring === 'none') return null;
   const axisId = trace['coloraxis'];
-  const axis =
-    typeof axisId === 'string'
-      ? (fullLayout[axisId] as Record<string, unknown> | undefined)
-      : undefined;
-  const owner = axis ?? trace;
-  if (owner['showscale'] !== true) return null;
-  const cb = owner['colorbar'];
+  // The axis owns the bar. A contour that comes first must not turn it into trace-specific bands.
+  if (typeof axisId === 'string' && fullLayout[axisId]) return zColorbar(trace, fullLayout);
+  if (trace['showscale'] !== true) return null;
+  const cb = trace['colorbar'];
   if (cb === null || typeof cb !== 'object') return null;
   const extent = recordedZExtent(trace);
   if (!extent) return null;
   const mapping = zColorMapping(trace, fullLayout, extent);
   const common = {
-    ...(axis && typeof axisId === 'string' ? { coloraxis: axisId } : {}),
     attributes: cb as Record<string, unknown>,
   };
   if (coloring === 'heatmap') {

@@ -80,17 +80,19 @@ and the separate `tsc --emitDeclarationOnly` step.
   mixing three objects from another copy on the page breaks `instanceof` checks (documented in
   `packages/holochart/README.md`).
 - rolldown ships native binaries (optional per-platform dependencies), like esbuild did for tsup.
-- The bundled declarations are not byte-reproducible (found with the API reports, backlog S2.13):
-  where a type is inferred (the attribute schemas), the members of a union come out in an order
-  that changes between two builds of the same sources (`"h" | "v"` or `"v" | "h"`). The types are
-  equivalent; `tools/api-report` sorts union members so its reports are stable.
+- TypeScript can emit inferred unions in different orders across clean builds (backlog S2.13 and
+  BW-19). The enum and flag-list schema builders now carry their choices through named types
+  parameterized by ordered tuples, rather than emitting the inferred unions at every use.
+  Two clean Node 22 builds emitted byte-identical declarations across all 18 packages.
+  `tools/api-report` still sorts unions in reports for readability and stable diffs.
 
 ### Follow-ups
 
 - Optional: api-extractor on top of the bundled `.d.ts` for API reports (E21.1), and
   `publint` / `@arethetypeswrong/core` (both tsdown integrations) before the first publish (E21.3).
   Done: API Extractor reads each bundled `dist/index.d.ts` and writes `api-reports/`
-  (`tools/api-report`, backlog S2.13); its bundled TypeScript 5.9 only has to parse declarations.
+  (`tools/api-report`, backlog S2.13). Its bundled compiler now matches the workspace's
+  TypeScript 6.0.3 (BW-16).
   publint and attw run on the packed tarballs (`tests/package/lint.ts`, backlog S1.3).
 - A size budget for the IIFE once real traces land (E23).
 - If a per-trace or "lite" IIFE is needed, add entries to `packages/holochart/tsdown.config.ts`
@@ -110,9 +112,9 @@ package. dts-bundle-generator is unmaintained since 2024 and would need its own 
 
 ### @microsoft/api-extractor over tsc output
 
-Produces a bundled `.d.ts` and API reports, but ships its own TypeScript version (lagging TS 6),
-needs a config file per package, and still leaves tsup + tsc in place. Kept as a later, optional
-add-on for API reports.
+Produces a bundled `.d.ts` and API reports, but ships its own TypeScript version, which was
+older than the workspace compiler at the time. It also needs a config file per package and leaves
+tsup + tsc in place. Kept as an optional add-on for API reports.
 
 ### tsup `dts`
 

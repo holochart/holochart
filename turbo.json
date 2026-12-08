@@ -16,6 +16,7 @@
     },
     "@mk7s/holochart-docs#build": {
       "dependsOn": ["^build"],
+      "env": ["HOLOCHART_DOCS_MAX_HEAP_MB", "HOLOCHART_KEEP_DESCRIPTIONS", "NODE_OPTIONS"],
       "outputs": [".vitepress/dist/**"]
     }
   }

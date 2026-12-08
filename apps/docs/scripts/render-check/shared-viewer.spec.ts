@@ -1,0 +1,348 @@
+import { readFile } from 'node:fs/promises';
+import { expect, test } from '@playwright/test';
+import { PNG } from 'pngjs';
+import type * as Holochart from '../../../../packages/holochart/src/index.ts';
+import {
+  createSharePayload,
+  decodeShareFragment,
+  encodeShareFragment,
+} from '../../../../packages/core/src/serialize/share.ts';
+import { zipEntry } from '../../../../tests/helpers/zip.ts';
+import { fulfillLocalViewerAsset, useLocalViewerAssets } from './preview-edge.ts';
+
+const options = { holochart: '0.1.0-alpha.0' };
+
+test.beforeEach(async ({ context, baseURL }) => {
+  if (baseURL) await useLocalViewerAssets(context, new URL(baseURL));
+});
+
+test('the shared route restores a private chart, stays isolated, and downloads PNG, SVG and PowerPoint', async ({
+  page,
+  baseURL,
+}) => {
+  const x = Float32Array.from({ length: 10_000 }, (_, i) => i);
+  const y = x.map((i) => Math.round((10 + Math.sin(i / 30)) * 100));
+  const { fragment } = await encodeShareFragment(
+    createSharePayload(
+      {
+        data: [{ x, y, type: 'scatter', mode: 'lines' }],
+        layout: { title: { text: 'Private operations' }, xaxis: { range: [2_000, 2_800] } },
+      },
+      options,
+    ),
+  );
+  const serverRequests: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().startsWith('http')) serverRequests.push(request.url());
+  });
+  await page.goto(`v/#${fragment}`);
+  const preview = page.getByTitle('Interactive Holochart');
+  await expect(preview).toHaveAttribute('sandbox', 'allow-scripts');
+  const description = page.getByRole('region', { name: 'Chart description' });
+  await expect(description).toContainText('Private operations');
+  await expect(description).toContainText(/X axis: linear axis from 2,?000 to 2,?800/);
+  expect(serverRequests).toContain(new URL('v/', baseURL).href);
+  expect(serverRequests.some((url) => /holochart-(?:geo|3d)\.iife/.test(url))).toBe(false);
+  expect(
+    serverRequests.every((url) => !url.includes(fragment) && !url.includes('Private%20operations')),
+  ).toBe(true);
+
+  // Both the opaque origin and the network policy are observable, not just markup.
+  const security = await preview
+    .contentFrame()
+    .locator('body')
+    .evaluate(async (body) => {
+      const view = body.ownerDocument.defaultView!;
+      let opaque = false;
+      try {
+        void view.parent.document;
+      } catch {
+        opaque = true;
+      }
+      let denied = false;
+      try {
+        await view.fetch('https://outside.invalid/probe');
+      } catch {
+        denied = true;
+      }
+      return { opaque, denied };
+    });
+  expect(security).toEqual({ opaque: true, denied: true });
+  expect(serverRequests.some((url) => url.includes('outside.invalid'))).toBe(false);
+
+  const pngEvent = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download PNG' }).click();
+  const png = await pngEvent;
+  expect(png.suggestedFilename()).toBe('holochart.png');
+  expect((await readFile(await png.path())).subarray(0, 8).toString('hex')).toBe(
+    '89504e470d0a1a0a',
+  );
+  const svgEvent = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download SVG' }).click();
+  const svg = await svgEvent;
+  expect(svg.suggestedFilename()).toBe('holochart.svg');
+  const markup = await readFile(await svg.path(), 'utf8');
+  expect(markup).toContain('<svg');
+  expect(markup).toContain('Private operations');
+
+  const pptxAsset = 'holochart-pptx-export.js';
+  expect(serverRequests.some((url) => url.endsWith(pptxAsset))).toBe(false);
+  const pptxEvent = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download PowerPoint' }).click();
+  const pptx = await pptxEvent;
+  expect(pptx.suggestedFilename()).toBe('holochart.pptx');
+  const packageBytes = await readFile(await pptx.path());
+  expect(zipEntry(packageBytes, 'ppt/presentation.xml').toString()).toContain(
+    'cx="12192000" cy="6858000"',
+  );
+  expect(zipEntry(packageBytes, 'ppt/slides/slide1.xml').toString()).toContain(
+    'Private operations',
+  );
+  // Downloading by itself must not include the private chart link in the file.
+  expect(zipEntry(packageBytes, 'ppt/notesSlides/notesSlide1.xml').toString()).not.toContain(
+    fragment,
+  );
+  expect(zipEntry(packageBytes, 'ppt/slides/_rels/slide1.xml.rels').toString()).not.toContain(
+    'TargetMode="External"',
+  );
+  expect(serverRequests.filter((url) => url.endsWith(pptxAsset))).toHaveLength(1);
+
+  await page.getByRole('link', { name: 'Open in playground' }).click();
+  await expect(page.getByRole('textbox', { name: 'Figure JSON' })).toHaveValue(
+    /Private operations/,
+  );
+  await expect(page).toHaveURL(new URL(`playground/#${fragment}`, baseURL).href);
+});
+
+test('a shared map loads only its geo add-on and gets local high-resolution data', async ({
+  page,
+}) => {
+  const { fragment } = await encodeShareFragment(
+    createSharePayload(
+      {
+        data: [{ type: 'scattergeo', lon: [-87.63, -73.98], lat: [41.88, 40.75] }],
+        layout: { title: { text: 'Shared map' }, geo: { scope: 'usa', resolution: 50 } },
+      },
+      options,
+    ),
+  );
+  const requests = new Set<string>();
+  page.on('request', (request) => requests.add(new URL(request.url()).pathname));
+  await page.goto(`v/#${fragment}`);
+  await expect(page.getByRole('region', { name: 'Chart description' })).toContainText('Shared map');
+  expect([...requests].some((url) => url.endsWith('/holochart-geo.iife.min.js'))).toBe(true);
+  await expect
+    .poll(() => [...requests].some((url) => url.endsWith('/holochart-geo-base-50m.json')))
+    .toBe(true);
+  expect([...requests].some((url) => url.endsWith('/holochart-3d.iife.min.js'))).toBe(false);
+});
+
+test('the viewer rejects external images and handles a bad hash without mounting the renderer', async ({
+  page,
+}) => {
+  const { fragment } = await encodeShareFragment(
+    createSharePayload(
+      {
+        data: [{ y: [1, 2] }],
+        layout: { images: [{ source: 'https://outside.invalid/tile.png' }] },
+      },
+      options,
+    ),
+  );
+  await page.goto(`v/#${fragment}`);
+  await expect(page.getByRole('status')).toContainText('Use embedded PNG');
+  await expect(page.getByTitle('Interactive Holochart')).toHaveCount(0);
+  await page.evaluate(() => {
+    window.location.hash = 'bad';
+  });
+  await expect(page.getByRole('status')).toContainText('unsupported fragment version');
+  await expect(page.getByTitle('Interactive Holochart')).toHaveCount(0);
+});
+
+test('the JSON playground edits a chart, rewrites its hash, and opens the viewer', async ({
+  page,
+}) => {
+  await page.goto('playground/');
+  const editor = page.getByRole('textbox', { name: 'Figure JSON' });
+  await expect(editor).toHaveValue(/Completed projects/);
+  await editor.fill(
+    JSON.stringify({
+      data: [{ type: 'bar', y: [5, 7] }],
+      layout: { title: { text: 'Edited counts' } },
+    }),
+  );
+  await page.getByRole('button', { name: 'Run figure' }).click();
+  await expect(page.getByRole('region', { name: 'Chart description' })).toContainText(
+    'Edited counts',
+  );
+  await expect(page).toHaveURL(/playground\/#hc1\./);
+  await page.getByRole('link', { name: 'Open viewer link' }).click();
+  await expect(page.getByRole('region', { name: 'Chart description' })).toContainText(
+    'Edited counts',
+  );
+  await expect(page).toHaveURL(/v\/#hc1\./);
+});
+
+test('the playground copies and downloads 4:3 slides without giving the frame clipboard access', async ({
+  page,
+  context,
+  baseURL,
+}, testInfo) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], {
+    origin: new URL(baseURL!).origin,
+  });
+  await page.goto('playground/');
+  await expect(page.getByTitle('Interactive Holochart')).toHaveAttribute(
+    'sandbox',
+    'allow-scripts',
+  );
+  await page.getByRole('button', { name: 'Export options', exact: true }).click();
+  const exportOptions = page.getByRole('dialog', { name: 'Export options' });
+  await expect(exportOptions.getByText(/PowerPoint defaults to a 16:9 slide/)).toBeVisible();
+  await exportOptions.getByLabel('Export preset').selectOption('slide-4:3');
+  await exportOptions.getByLabel('Projection text').selectOption('large');
+  await exportOptions.getByRole('button', { name: 'Use export settings' }).click();
+  await page.getByRole('button', { name: 'Copy for slides', exact: true }).click();
+  await expect(page.getByText('SVG and PNG copied.', { exact: true })).toBeVisible();
+  const result = await page.evaluate(async () => {
+    const items = await navigator.clipboard.read();
+    const item = items[0]!;
+    const png = await createImageBitmap(await item.getType('image/png'));
+    const result = {
+      items: items.length,
+      size: [png.width, png.height],
+      title: (await (await item.getType('image/svg+xml')).text()).includes('Completed projects'),
+    };
+    png.close();
+    return result;
+  });
+  expect(result).toEqual({ items: 1, size: [2880, 2160], title: true });
+  const exported = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download PNG', exact: true }).click();
+  const path = testInfo.outputPath('projector-4x3.png');
+  await (await exported).saveAs(path);
+  const png = PNG.sync.read(await readFile(path));
+  expect([png.width, png.height]).toEqual([1440, 1080]);
+  expect([...png.data.subarray(0, 4)]).toEqual([244, 248, 255, 255]);
+  await testInfo.attach('4:3 projector slide', { path, contentType: 'image/png' });
+  const pptxEvent = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download PowerPoint' }).click();
+  const deck = await readFile(await (await pptxEvent).path());
+  expect(zipEntry(deck, 'ppt/presentation.xml').toString()).toContain('cx="9144000" cy="6858000"');
+});
+
+test('a gallery example hands off its live chart without uploading', async ({ page }) => {
+  await page.goto('gallery/example/scatter/basic');
+  await page.getByText('Share', { exact: true }).filter({ visible: true }).first().click();
+  await page.getByRole('button', { name: 'Open in playground' }).click();
+  await expect(page).toHaveURL(/playground\/#hc1\./);
+  await expect(page.getByRole('textbox', { name: 'Figure JSON' })).toHaveValue(/lines \(120 pts\)/);
+  await expect(page.getByRole('region', { name: 'Chart description' })).toContainText(
+    'scatter chart with 3 traces',
+  );
+});
+
+test('a gallery example exports a widescreen projector slide', async ({ page }, testInfo) => {
+  await page.goto('gallery/example/bar/grouped');
+  await page.getByText('Share', { exact: true }).filter({ visible: true }).first().click();
+  await page.getByRole('button', { name: 'Export options', exact: true }).click();
+  const options = page.getByRole('dialog', { name: 'Export options' });
+  await options.getByLabel('Export preset').selectOption('slide-16:9');
+  await options.getByLabel('Projection text').selectOption('large');
+  await options.getByRole('button', { name: 'Use export settings' }).click();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download PNG', exact: true }).click();
+  const path = testInfo.outputPath('projector-16x9.png');
+  await (await download).saveAs(path);
+  const png = PNG.sync.read(await readFile(path));
+  expect([png.width, png.height]).toEqual([1920, 1080]);
+  expect([...png.data.subarray(0, 4)]).toEqual([244, 248, 255, 255]);
+  await testInfo.attach('Projector slide at native resolution', { path, contentType: 'image/png' });
+  const pptxEvent = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download PowerPoint' }).click();
+  const pptx = await pptxEvent;
+  const bytes = await readFile(await pptx.path());
+  expect(pptx.suggestedFilename()).toBe('newplot.pptx');
+  const fallback = PNG.sync.read(zipEntry(bytes, 'ppt/media/chart1.png'));
+  expect([fallback.width, fallback.height]).toEqual([1920, 1080]);
+});
+
+test('the classic Share button transfers an oversized chart to another origin without publishing', async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  const requests: { method: string; url: string }[] = [];
+  context.on('request', (request) =>
+    requests.push({ method: request.method(), url: request.url() }),
+  );
+  // Serve the real playground under a second (canonical) browser origin without using its network.
+  await context.route('https://mk7s.dev/holochart/**', async (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname.startsWith('/holochart/api/')) return route.abort();
+    if (baseURL && (await fulfillLocalViewerAsset(route, new URL(baseURL)))) return;
+    const local = new URL(url.pathname + url.search, baseURL);
+    const response = await route.fetch({ url: local.href });
+    await route.fulfill({ response });
+  });
+  await page.goto('v/');
+  await page.addScriptTag({ url: new URL('viewer-assets/holochart.iife.min.js', baseURL).href });
+  await page.evaluate(async () => {
+    const node = document.createElement('div');
+    node.style.cssText = 'width:640px;height:400px';
+    document.body.prepend(node);
+    const hc = (window as unknown as { Holochart: typeof Holochart }).Holochart;
+    const x = Float64Array.from({ length: 11_000 }, (_, i) => i);
+    await hc.createChart(node, {
+      data: [{ type: 'scatter', mode: 'lines', x, y: x.map((i) => Math.sin(i / 30)) }],
+      layout: { title: { text: 'Private handoff' }, xaxis: { range: [2000, 2800] } },
+      config: { shareable: true, displayModeBar: true },
+    }).ready;
+  });
+  await page.getByRole('button', { name: 'Share', exact: true }).click();
+  const next = page.waitForEvent('popup');
+  await page.getByRole('button', { name: 'Open playground to publish' }).click();
+  const playground = await next;
+  await expect(playground.getByRole('textbox', { name: 'Figure JSON' })).toHaveValue(
+    /Private handoff/,
+  );
+  await expect(playground.getByRole('region', { name: 'Chart description' })).toContainText(
+    /2,?000 to 2,?800/,
+  );
+  await expect(playground).toHaveURL('https://mk7s.dev/holochart/playground/?publish=1');
+  expect(await playground.evaluate(() => window.opener === null)).toBe(true);
+  expect(
+    requests.every(({ method, url }) => method !== 'POST' && !url.includes('Private%20handoff')),
+  ).toBe(true);
+});
+
+for (const [example, type, description] of [
+  ['bar/grouped', 'bar', /bar chart/i],
+  ['heatmap/basic', 'heatmap', /heatmap/i],
+  ['pie/donut', 'pie', /donut chart/i],
+  ['scatter3d/basic', 'scatter3d', /scatter/i],
+] as const) {
+  test(`a real gallery ${example} snapshot restores in the isolated viewer`, async ({
+    page,
+    context,
+  }) => {
+    await page.goto(`gallery/example/${example}`);
+    await page.getByText('Share', { exact: true }).filter({ visible: true }).first().click();
+    await page.getByRole('button', { name: 'Copy private link' }).click();
+    const field = page.getByRole('textbox', { name: 'Private link' });
+    await expect(field).toHaveValue(/#hc1\./);
+    const url = await field.inputValue();
+    const payload = await decodeShareFragment(new URL(url).hash);
+    expect(payload.figure?.data).toEqual(
+      expect.arrayContaining([expect.objectContaining({ type })]),
+    );
+    // A recipient opens the link away from the original chart and its WebGL context.
+    await page.close();
+    const recipient = await context.newPage();
+    await recipient.goto(url);
+    await expect(recipient.getByRole('region', { name: 'Chart description' })).toContainText(
+      description,
+      { timeout: 15_000 },
+    );
+  });
+}

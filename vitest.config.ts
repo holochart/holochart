@@ -25,14 +25,23 @@ export default defineConfig({
   test: {
     include: [
       'packages/*/src/**/*.test.ts',
+      'packages/*/test/**/*.test.ts',
       'tools/*/src/**/*.test.ts',
       // Repo tooling: lint rules, visual-diff helpers (Playwright specs are *.spec.ts, not run here).
       'tests/**/*.test.ts',
     ],
     environment: 'node',
     passWithNoTests: true,
+    // Keep transformed modules across test processes. CI restores this same directory.
+    fsModuleCache: true,
+    fsModuleCachePath: 'node_modules/.vitest-cache',
     // fast-check seeding (plan E20.1): FC_SEED / FC_PATH, seeds and replay commands on failure.
-    setupFiles: ['tests/property/setup.ts'],
+    // Known-flaky tests (tests/known-flaky.ts) get retries and a note when they still fail.
+    setupFiles: [
+      'tests/property/setup.ts',
+      'tests/setup/jsdom-canvas.ts',
+      'tests/flaky/vitest-setup.ts',
+    ],
     // The schema property suites take ~0.2–1 s each alone, but a full parallel run on a busy
     // machine stretched them past Vitest's 5 s default (timeouts, not property failures; the
     // setup file prints their seeds). Hangs are still caught.
@@ -53,6 +62,15 @@ export default defineConfig({
       // Plan E20.1 targets, backlog S2.7. Each glob is checked on its own, over all its files.
       thresholds: {
         'packages/core/src/**/*.ts': NINETY,
+        // Initial package floors from the Node 22 coverage run, rounded down with room for
+        // compiler/environment differences. Browser-only UI is also covered in Playwright.
+        'packages/components/src/**/*.ts': {
+          lines: 81,
+          functions: 80,
+          branches: 70,
+          statements: 78,
+        },
+        'packages/express/src/**/*.ts': { lines: 97, functions: 98, branches: 89, statements: 95 },
         // Measured when added (S2.7): runtime 98.9 / 97.1 / 93.9 / 97.2 and render
         // 98.2 / 96.8 / 94.3 / 97.4 (% lines / functions / branches / statements). What the unit
         // suite leaves out is mostly of two kinds. Code that only runs in a browser: the

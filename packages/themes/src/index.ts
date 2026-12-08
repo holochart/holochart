@@ -3,8 +3,7 @@
  * default look), `plotly-classic` (Plotly's look), `high-contrast`, `high-contrast-dark` (plan
  * E17.5) and `neon`, plotly.py's
  * `plotly`, `plotly_white`, `plotly_dark`, `simple_white`, `ggplot2`, `seaborn`, `presentation`,
- * `xgridoff`, `ygridoff`, `gridon` and `none`, and `holochart-dark`, a deprecated alias of
- * `holochart` (ADR-021).
+ * `xgridoff`, `ygridoff`, `gridon` and `none` (ADR-021).
  *
  * `holochart`, `plotly-classic` and `none` are core's built-in templates, which every bundle
  * registers already (the runtime's shared registry applies `holochart` by default).
@@ -15,14 +14,10 @@
  * Named palettes and colorscales live in core (`colors`, `colorways`, `registerBuiltinColors`).
  */
 import type { Template } from '@mk7s/holochart-core';
-import {
-  highContrast,
-  highContrastDark,
-  holochart,
-  holochartDark,
-  neon,
-  plotlyClassic,
-} from './holochart.ts';
+import { designedThemes } from './design.ts';
+export { buildBrandThemes, contrastRatio, themeContrast } from './design.ts';
+export type { BrandThemeOptions } from './design.ts';
+import { highContrast, highContrastDark, holochart, neon, plotlyClassic } from './holochart.ts';
 import {
   ggplot2,
   gridon,
@@ -37,14 +32,7 @@ import {
   ygridoff,
 } from './plotly.ts';
 
-export {
-  highContrast,
-  highContrastDark,
-  holochart,
-  holochartDark,
-  neon,
-  plotlyClassic,
-} from './holochart.ts';
+export { highContrast, highContrastDark, holochart, neon, plotlyClassic } from './holochart.ts';
 export {
   ggplot2,
   gridon,
@@ -63,8 +51,6 @@ export {
 export const THEMES = {
   holochart,
   'plotly-classic': plotlyClassic,
-  /** @deprecated An alias of `holochart` (ADR-021). */
-  'holochart-dark': holochartDark,
   plotly,
   plotly_white,
   plotly_dark,
@@ -79,6 +65,7 @@ export const THEMES = {
   'high-contrast': highContrast,
   neon,
   'high-contrast-dark': highContrastDark,
+  ...designedThemes,
 } as const satisfies Record<string, Template>;
 
 /** A built-in theme name. */
@@ -97,10 +84,18 @@ export interface ThemeModule {
   readonly template: Template;
 }
 
-/** The template module for one built-in theme. */
-export function defineTheme(name: ThemeName): ThemeModule {
-  return { kind: 'template', name, template: THEMES[name] };
+/** Name one built-in theme or define a registrable custom template. */
+export function defineTheme(name: ThemeName): ThemeModule;
+export function defineTheme(name: string, template: Template): ThemeModule;
+export function defineTheme(name: string, template?: Template): ThemeModule {
+  if (!/^[a-z0-9_-]{1,64}$/i.test(name)) throw new Error('Invalid theme name.');
+  const resolved =
+    template ?? (Object.hasOwn(THEMES, name) ? THEMES[name as ThemeName] : undefined);
+  if (!resolved) throw new Error(`Unknown theme: ${name}`);
+  return { kind: 'template', name, template: resolved };
 }
 
 /** Every built-in theme as a template module: `register(...builtinThemes)`. */
-export const builtinThemes: readonly ThemeModule[] = /* @__PURE__ */ THEME_NAMES.map(defineTheme);
+export const builtinThemes: readonly ThemeModule[] = /* @__PURE__ */ THEME_NAMES.map((name) =>
+  defineTheme(name),
+);

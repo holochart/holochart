@@ -43,15 +43,19 @@ export function schedule(runtime: ChartState, mutate: (plan: Plan) => void): Pro
   }
   return new Promise<Chart>((resolve, reject) => {
     runtime.waiters.push({ resolve, reject });
-    if (!runtime.scheduled) {
-      runtime.scheduled = true;
-      queueMicrotask(() => drain(runtime));
-    }
+    queueDrain(runtime);
   });
+}
+
+function queueDrain(runtime: ChartState): void {
+  if (runtime.scheduled || !runtime.plan || runtime.running) return;
+  runtime.scheduled = true;
+  queueMicrotask(() => drain(runtime));
 }
 
 export function drain(runtime: ChartState): void {
   runtime.scheduled = false;
+  if (runtime.running) return;
   if (runtime.style === undefined && !runtime.destroyed && runtime.figure.data.some(usesStyles)) {
     // Draw styled from the first frame: wait for the style code (the plan keeps collecting).
     runtime.styles ??= import('../style/styles.ts').then(
@@ -92,11 +96,15 @@ export function drain(runtime: ChartState): void {
     }
     running.controller.abort(error);
     for (const w of waiters) w.reject(error);
+    queueDrain(runtime);
   };
   const drawn = (): void => {
     if (runtime.running !== running) return;
     runtime.root?.flush();
     runtime.running = null;
+    // A resumed calc can request another pass before its promise reports the completed draw.
+    // Only let that pass start once the current draw can hand it its original waiters.
+    queueDrain(runtime);
     afterDraw(runtime, plan, waiters);
   };
   try {

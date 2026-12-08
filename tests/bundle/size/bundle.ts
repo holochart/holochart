@@ -48,6 +48,7 @@ interface Chunk {
   /** Chunks this one loads with a dynamic `import()` that survived tree shaking. */
   dynamicImports?: string[];
   moduleIds?: string[];
+  modules?: Record<string, { renderedExports?: string[] }>;
 }
 interface Rolldown {
   rolldown(options: Record<string, unknown>): Promise<{
@@ -165,15 +166,28 @@ function splitLazy(lazy: readonly Chunk[]): { rest: Chunk[]; parts: Map<string, 
   const rest: Chunk[] = [];
   const parts = new Map<string, Chunk[]>();
   for (const chunk of lazy) {
+    const hasGlobe = chunk.moduleIds?.some((id) => lazyPartOf(id) === 'geo-globe');
+    const hasStyle = chunk.moduleIds?.some((id) => lazyPartOf(id) === 'style');
     // Render's shared primitive helpers are no part's own. In an app that draws nothing up front
     // (the runtime alone) the fill chunk is their only user, and a bundler puts them in its chunk:
     // they are then counted with it, which is where that app pays for them.
     const ids = (chunk.moduleIds ?? []).filter(
       (id) =>
+        id !== '\0rolldown/runtime.js' &&
         !RENDER_SHARED_MODULE.test(id) &&
         !RUNTIME_WORKER_SHARED_MODULE.test(id) &&
         !CORE_WORKER_SHARED_MODULE.test(id) &&
-        !RENDER_GEOMETRY_SHARED_MODULE.test(id),
+        !RENDER_GEOMETRY_SHARED_MODULE.test(id) &&
+        // Core's serializer and style evaluator share the point-source helper. When core emits
+        // that helper with the serializer, charge any of its surviving bytes to style.
+        !(hasStyle && /[\\/]core[\\/]dist[\\/]serialize-[\w-]+\.js$/.test(id)) &&
+        // The globe's own request queue can be the runtime facade's sole surviving export.
+        // Charge it with the globe without allowing other runtime code into this budget.
+        !(
+          hasGlobe &&
+          /[\\/]runtime[\\/]dist[\\/]index\.js$/.test(id) &&
+          chunk.modules?.[id]?.renderedExports?.join(',') === 'createLatestQueue'
+        ),
     );
     // A host shared by several lazy algorithms can be emitted as its own chunk. Keep that
     // cost gated; when bundled into a single algorithm it remains charged to that algorithm.
@@ -217,8 +231,8 @@ function packagesIn(chunks: readonly Chunk[]): string[] {
 }
 
 /** Export names of a built package entry (probe bundle, not written). */
-async function exportsOf(rd: Rolldown, file: string): Promise<Set<string>> {
-  const { initial } = await bundle(rd, `export * from ${JSON.stringify(file)};`, false);
+async function exportsOf(rd: Rolldown, file: string, nodeOnly?: boolean): Promise<Set<string>> {
+  const { initial } = await bundle(rd, `export * from ${JSON.stringify(file)};`, false, nodeOnly);
   return new Set(initial[0]?.exports ?? []);
 }
 
@@ -226,14 +240,18 @@ async function exportsOf(rd: Rolldown, file: string): Promise<Set<string>> {
  * Entry source for one import. Named imports are used only when all of them exist; until then
  * (e.g. `scatter` before the scatter trace lands) the whole package stands in, and a note says so.
  */
-async function entryCode(rd: Rolldown, imp: EntryImport): Promise<{ code: string; note?: string }> {
+async function entryCode(
+  rd: Rolldown,
+  imp: EntryImport,
+  nodeOnly?: boolean,
+): Promise<{ code: string; note?: string }> {
   const file = packageDist(imp.pkg, imp.entry);
   if (!existsSync(file)) {
     throw new Error(`${path.relative(ROOT, file)} not found; build the packages first (pnpm size)`);
   }
   const spec = JSON.stringify(file);
   if (!imp.names?.length) return { code: `export * from ${spec};` };
-  const available = await exportsOf(rd, file);
+  const available = await exportsOf(rd, file, nodeOnly);
   const missing = imp.names.filter((n) => !available.has(n));
   if (missing.length === 0) return { code: `export { ${imp.names.join(', ')} } from ${spec};` };
   return {
@@ -257,7 +275,7 @@ async function main(): Promise<void> {
       manifest.push({ id: entry.id });
       continue;
     }
-    const parts = await Promise.all(entry.imports.map((imp) => entryCode(rd, imp)));
+    const parts = await Promise.all(entry.imports.map((imp) => entryCode(rd, imp, entry.nodeOnly)));
     const source = parts.map((p) => p.code).join('\n');
     const notes = parts.flatMap((p) => (p.note ? [p.note] : []));
     const { initial, lazy } = await bundle(rd, source, true, entry.nodeOnly);

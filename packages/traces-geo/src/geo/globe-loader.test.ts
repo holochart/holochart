@@ -19,7 +19,6 @@ describe('the globe chunk', () => {
       'buildSphereShell',
       'buildSphereLines',
       'buildArcs',
-      'buildPrisms',
     ] as const) {
       expect(typeof globe[name], name).toBe('function');
     }

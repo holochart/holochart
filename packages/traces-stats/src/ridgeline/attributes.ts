@@ -62,17 +62,20 @@ export const ridgelineAttributes = /* @__PURE__ */ (() =>
       description:
         '`row`: the bottom row gets the start of the colorscale and the top row its end; `median`: rows are colored by their median sample.',
     }),
-    line: attr.object({
-      color: attr.color({
-        dflt: 'rgba(255, 255, 255, 0.9)',
-        editType: 'style',
-        description: 'Outline of each curve.',
-      }),
-      width: attr.number({
-        min: 0,
-        dflt: 1.5,
-        editType: 'style',
-        description: 'Outline width, px.',
-      }),
-    }),
+    line: attr.object(
+      {
+        color: attr.color({
+          dflt: 'rgba(255, 255, 255, 0.9)',
+          editType: 'style',
+          description: 'Outline of each curve.',
+        }),
+        width: attr.number({
+          min: 0,
+          dflt: 1.5,
+          editType: 'style',
+          description: 'Outline width, px.',
+        }),
+      },
+      { description: 'The outline drawn along the top of each curve.' },
+    ),
   }))();

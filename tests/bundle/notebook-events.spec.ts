@@ -178,6 +178,11 @@ test('binary columns render, and clicks, hovers, selections and zooms reach the 
     await page.evaluate(() => window.bridge.sent.map((m) => (m as { event: string }).event)),
   ).toContain('click');
 
+  // The pointer move preceding the click also queues hover for a later frame. Let it land
+  // before explicitly hovering another point, so the two inputs cannot race each other.
+  await expect
+    .poll(() => page.evaluate(() => window.bridge.model.get('hover_data')))
+    .toMatchObject({ points: [{ pointNumber: 1, y: 20 }] });
   await page.evaluate(() => {
     const chart = window.bridge.hc.getChart(window.bridge.host.firstElementChild as HTMLElement)!;
     chart.hover([{ curveNumber: 0, pointNumber: 2 }]);

@@ -38,6 +38,8 @@
   "dependencies": {
     "@mk7s/holochart": "workspace:*",
     "@mk7s/holochart-core": "workspace:*",
+    "@xmldom/xmldom": "0.9.12",
+    "fflate": "0.8.3",
     "playwright": "1.65.1"
   },
   "devDependencies": {

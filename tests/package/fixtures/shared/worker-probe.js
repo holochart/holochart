@@ -1,4 +1,5 @@
 import { createChart } from '@mk7s/holochart';
+import '@mk7s/holochart/graph';
 import { forceLayout, layoutInWorker } from '@mk7s/holochart-traces-graph';
 
 /** Same packed-package worker probe in Vite, webpack and Next's client bundle. */
@@ -69,6 +70,35 @@ export async function runWorkerProbe() {
     try {
       await chart.ready;
       return await chart.toImage({ width: 320, height: 240, format: 'png' });
+    } finally {
+      chart.destroy();
+      div.remove();
+    }
+  };
+  const drawGraph = async (nodes, worker) => {
+    const before = completed.filter((name) => name === 'graph:force').length;
+    const div = document.createElement('div');
+    document.body.append(div);
+    const source = Int32Array.from({ length: nodes }, (_, i) => i);
+    const chart = createChart(div, {
+      data: [
+        {
+          type: 'graph',
+          arrangement: 'force',
+          force: { ticks: 2 },
+          node: { size: new Float64Array(nodes).fill(6) },
+          link: { source, target: source.map((i) => (i + 1) % nodes) },
+        },
+      ],
+      layout,
+      config: worker === undefined ? { staticPlot: true } : { staticPlot: true, worker },
+    });
+    try {
+      await chart.ready;
+      return {
+        mode: chart.fullData[0].worker,
+        jobs: completed.filter((name) => name === 'graph:force').length - before,
+      };
     } finally {
       chart.destroy();
       div.remove();
@@ -164,7 +194,12 @@ export async function runWorkerProbe() {
         same(bytesOf(native.x), bytesOf(worker.x)) && same(bytesOf(native.y), bytesOf(worker.y)),
       attached: attached(snapshot),
     });
-    return { rows, completed: [...new Set(completed)], warnings };
+    const graphDefault = {
+      small: await drawGraph(32),
+      large: await drawGraph(1_000),
+      disabled: await drawGraph(1_000, false),
+    };
+    return { rows, completed: [...new Set(completed)], warnings, graphDefault };
   } finally {
     globalThis.Worker = NativeWorker;
     console.warn = warn;

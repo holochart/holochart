@@ -36,12 +36,12 @@ export const commonTraceAttributes = {
     dflt: 'legend',
     editType: ['legend', 'layout'],
     description:
-      "The legend this trace's item is shown in: `'legend'` (`layout.legend`), `'legend2'` (`layout.legend2`), ….",
+      "The legend this item is shown in: `'legend'` (`layout.legend`), `'legend2'` (`layout.legend2`), ….",
   }),
   legendgroup: attr.string({
     dflt: '',
     editType: 'legend',
-    description: 'Traces in the same legend group toggle together.',
+    description: 'Traces and shapes in the same legend group toggle together.',
   }),
   hovertext: attr.string({
     arrayOk: true,
@@ -116,7 +116,7 @@ export const commonTraceAttributes = {
     dflt: 1000,
     editType: 'legend',
     description:
-      'Sort key for legend entries: lower ranks come first (top, or left). Ties keep trace order; traces default to 1000.',
+      'Sort key for legend entries: lower ranks come first. At equal ranks, shapes follow traces and each keeps input order.',
   }),
   legendwidth: attr.number({
     min: 0,

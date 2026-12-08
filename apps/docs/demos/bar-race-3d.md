@@ -31,7 +31,7 @@ import AsciiBanner from './components/AsciiBanner.vue';
   <strong>Flat</strong> to fold it back.
 </p>
 
-<Example id="demos/bar-race-3d/app" bare :height="700" />
+<Example id="demos/bar-race-3d/app" bare no-poster :height="700" />
 
 ## How it works
 

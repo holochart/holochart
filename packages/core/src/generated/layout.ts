@@ -2707,11 +2707,11 @@ export interface LayoutSelection {
  */
 export interface LayoutSelectionLine {
   /**
-   * Outline color. Default: a color contrasting with `plot_bgcolor` (white on dark, `#444` on light).
+   * Outline color. Defaults to a color contrasting with the plot.
    */
   color?: string;
   /**
-   * Outline width, px.
+   * Outline width in CSS pixels.
    *
    * Minimum: 1
    *
@@ -2719,7 +2719,7 @@ export interface LayoutSelectionLine {
    */
   width?: number;
   /**
-   * Dash style: `solid`, `dot`, `dash`, `longdash`, `dashdot`, `longdashdot` or a px list (`'5px,10px'`).
+   * Outline dash style, such as `solid`, `dot`, `dash`, or a CSS pixel list.
    *
    * @defaultValue `"dot"`
    */

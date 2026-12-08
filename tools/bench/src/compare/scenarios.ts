@@ -25,6 +25,8 @@ export interface Scenario {
   skipped?: Partial<Record<LibraryId, string>>;
   /** Drag in the plot (pan in 2D, orbit in 3D), then wheel-zoom. */
   interact: boolean;
+  /** A stress case that runs only when named exactly in `--only`. */
+  manual?: boolean;
   width?: number;
   height?: number;
   /** Viewport for the page, when larger than the default (dashboards). */
@@ -35,7 +37,8 @@ export interface Scenario {
 
 const ALL_2D: readonly LibraryId[] = ['holochart', 'plotly', 'plotly-gl', 'd3-svg', 'd3-canvas'];
 const NO_SVG = 'One SVG element per point does not finish at this size.';
-const HOLOCHART_ONLY = 'A Holochart extension (GPU point density); the plain scatter-10m row compares libraries.';
+const HOLOCHART_ONLY =
+  'A Holochart extension (GPU point density); the plain scatter-10m row compares libraries.';
 
 export const SCENARIOS: readonly Scenario[] = [
   {
@@ -80,6 +83,14 @@ export const SCENARIOS: readonly Scenario[] = [
       'd3-canvas': HOLOCHART_ONLY,
     },
     interact: true,
+  },
+  {
+    id: 'scatter-100m-density',
+    title: 'Scatter, 100,000,000 points in X order (paged GPU density, Holochart only)',
+    chart: { kind: 'scatter', points: 100_000_000, aggregate: true, paged: true },
+    libraries: ['holochart'],
+    interact: true,
+    manual: true,
   },
   {
     id: 'line-1m',

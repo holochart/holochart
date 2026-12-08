@@ -10,23 +10,36 @@ import NotebookLinks from '../.vitepress/theme/components/NotebookLinks.vue';
 
 # Tested notebook environments
 
-The learning notebooks were tested on **2026-10-09** using the development build of
+The learning notebooks were first tested on **2026-10-09** using a development build of
 `holochart-py`. Both hosts restarted the kernel, ran the downloaded learning cells and displayed
 charts through their actual widget managers. These results describe the versions exercised,
 rather than minimum versions or a promise about every notebook editor.
 
 <div class="hc-table-scroll hc-environment-table" role="region" aria-label="Notebook host verification status" tabindex="0">
 
-| Host                        | Version              | Verified scope                                                                                                                              |
-| --------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| JupyterLab                  | 4.6.4                | 14 learning notebooks and 24 exact gallery variants render; slider updates the existing chart; rerunning the creation cell leaves one view. |
-| Jupyter Notebook            | 7.6.3                | The same 38 artifacts and update checks pass; the host emits the startup issue described below.                                             |
-| VS Code notebooks           | Unverified           | Local editor setup evaluated; the bounded frontend attempt did not produce observable chart evidence.                                       |
-| Google Colab                | Unverified           | Custom widget setup researched; no Holochart runtime has been tested.                                                                       |
-| Binder                      | Blocked / unverified | A public, reproducible bridge artifact and notebook revision are needed before a launch can be tested.                                      |
-| JupyterLite / other editors | Unverified           | No host session has been tested; the regular CPython installation path is not a browser-Python setup.                                       |
+| Host              | Version              | Verified scope                                                                                                                              |
+| ----------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| JupyterLab        | 4.6.4                | 14 learning notebooks and 24 exact gallery variants render; slider updates the existing chart; rerunning the creation cell leaves one view. |
+| Jupyter Notebook  | 7.6.3                | The same 38 artifacts and update checks pass; the host emits the startup issue described below.                                             |
+| VS Code notebooks | 1.149.0              | On 2026-12-07 the desktop webview drew a chart, a bar click reached Python, a restyle changed the chart, and rerunning left one view.       |
+| Google Colab      | Unverified           | The signed-out service requires sign-in to run the smoke notebook. No managed runtime was tested.                                           |
+| Binder            | Blocked / unverified | A public, reproducible bridge artifact and notebook revision are needed before a launch can be tested.                                      |
+| JupyterLite       | 0.8.8                | On 2026-12-07 a custom Pyodide site passed the same render, click, restyle and rerun check.                                                 |
 
 </div>
+
+## Host theme checks
+
+On **2026-12-07**, switching themes in JupyterLab 4.6.7 and Notebook 7.6.6 changed the
+chart on the existing canvas. Streamlit 1.68.0 drew the same two configured series colors
+and paper color as native `st.plotly_chart` in separate light and dark app configurations.
+Typography differs when the host family is not registered as a chart font file.
+
+| Host             | Light                                                        | Dark                                                       |
+| ---------------- | ------------------------------------------------------------ | ---------------------------------------------------------- |
+| JupyterLab 4.6.7 | [Light screenshot](/python/theme-check/jupyterlab-light.png) | [Dark screenshot](/python/theme-check/jupyterlab-dark.png) |
+| Notebook 7.6.6   | [Light screenshot](/python/theme-check/notebook-7-light.png) | [Dark screenshot](/python/theme-check/notebook-7-dark.png) |
+| Streamlit 1.68.0 | [Light screenshot](/python/theme-check/streamlit-light.png)  | [Dark screenshot](/python/theme-check/streamlit-dark.png)  |
 
 ## Exact test environment
 
@@ -36,8 +49,10 @@ rather than minimum versions or a promise about every notebook editor.
 - Plotly 7.1.0, pandas 3.0.6 and NumPy 2.5.3 for the examples that need them.
 
 Python 3.10+ is the package's declared requirement; these checks exercised Python 3.14.8.
-They do not verify Windows/Linux, every hardware GPU, other browsers or every version of these
-dependencies. The data in the learning notebooks is local and deterministic. The bridge bundles
+On **2026-12-07**, the first-chart and widget-controls notebooks also passed in both hosts on
+Linux with Python 3.12.16 and Chromium 153.0.8010.12 using software WebGL2. CI runs those two
+live checks on 3.12 and the full 38-artifact suite on 3.14. The data in the learning notebooks is
+local and deterministic. The bridge bundles
 its runtime and default fonts; unavailable Unicode glyphs may still require a fallback download.
 
 The [verified dependency pins](/notebooks/requirements-verified.txt) reproduce the
@@ -51,17 +66,17 @@ Repository evidence in `docs/site/wave3/notebooks/README.md` records the exact s
 [14 notebook downloads](/python/notebooks/) and
 [source installation](/getting-started/installation#python-and-jupyter-from-source)
 remain available independently of hosted services. There are no hosted launcher buttons yet.
-The following evaluation was updated on **2026-10-09**; an unverified host may be viable, but
+The following evaluation was updated on **2026-12-07**. An unverified host may be viable, but
 its documented widget support is not a Holochart rendering result.
 
 <div class="hc-table-scroll hc-environment-table hc-environment-table--comparison" role="region" aria-label="Notebook environment setup comparison" tabindex="0">
 
-| Environment                 | Widget manager / frontend                                                            | Graphics                                                                           | Package and notebook availability                                                                                | Data access                                                                    | Startup evidence                                                      |
-| --------------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
-| Local JupyterLab / Notebook | Actual managers verified with all 38 artifacts.                                      | WebGL2 verified in the browser version above.                                      | Development wheel installed; downloads and tested pins available.                                                | All learning data is included in the cells.                                    | No startup-time benchmark recorded.                                   |
-| VS Code desktop             | Python/Jupyter extensions and selected kernel needed; Holochart frontend unverified. | Editor webview must provide WebGL2; not checked in this attempt.                   | Install the bridge in the selected local kernel; open a downloaded notebook.                                     | Included data works without a remote dataset account.                          | Not measured; isolated test window could not be observed.             |
-| Colab                       | Custom widget manager setup needed; exact anywidget/bridge combination unverified.   | Browser output must provide WebGL2; remote runtime GPU is a separate resource.     | Not on PyPI; a source install needs the Node/pnpm build, and a manually supplied built wheel would need testing. | Included data needs no Drive mount; runtime files are temporary.               | Not measured; no remote session started.                              |
-| Binder                      | Pinned Jupyter/anywidget setup is a candidate, not a verified Binder image.          | Client browser must provide WebGL2; server Python execution does not establish it. | Public immutable notebook revision plus bridge wheel or complete build inputs required.                          | Included data avoids credentials; save work before the temporary session ends. | Not measured; image build, pull and server start are separate stages. |
+| Environment                 | Widget manager / frontend                                                          | Graphics                                                                           | Package and notebook availability                                                                                | Data access                                                                    | Startup evidence                                                      |
+| --------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| Local JupyterLab / Notebook | Actual managers verified with all 38 artifacts.                                    | WebGL2 verified in the browser version above.                                      | Development wheel installed; downloads and tested pins available.                                                | All learning data is included in the cells.                                    | No startup-time benchmark recorded.                                   |
+| VS Code desktop             | Holochart smoke check passed with the Python and Jupyter extensions.               | WebGL2 in the editor webview verified on Linux.                                    | Install the bridge in the selected local kernel; open a downloaded notebook.                                     | Included data works without a remote dataset account.                          | Not measured.                                                         |
+| Colab                       | Custom widget manager setup needed; exact anywidget/bridge combination unverified. | Browser output must provide WebGL2; remote runtime GPU is a separate resource.     | Not on PyPI; a source install needs the Node/pnpm build, and a manually supplied built wheel would need testing. | Included data needs no Drive mount; runtime files are temporary.               | Not measured; no remote session started.                              |
+| Binder                      | Pinned Jupyter/anywidget setup is a candidate, not a verified Binder image.        | Client browser must provide WebGL2; server Python execution does not establish it. | Public immutable notebook revision plus bridge wheel or complete build inputs required.                          | Included data avoids credentials; save work before the temporary session ends. | Not measured; image build, pull and server start are separate stages. |
 
 </div>
 
@@ -71,7 +86,7 @@ a Colab Python GPU or installing a package on a Binder server cannot repair miss
 the client frontend. The bridge bundles its chart runtime; the host must still load anywidget's
 frontend and connect widget messages to the kernel.
 
-## VS Code: setup evaluated, rendering unverified
+## VS Code: desktop smoke check passed
 
 VS Code's Jupyter extension supports notebook execution and kernel selection. Restricted Mode
 prevents execution and rich output; review a downloaded notebook's code before deciding whether
@@ -95,10 +110,10 @@ If the editor reports missing widget scripts, inspect its Jupyter output and the
 version before changing script settings; a working local kernel alone does not prove frontend
 loading. [VS Code widget architecture](https://github.com/microsoft/vscode-jupyter/wiki/Component:-IPyWidgets).
 
-The bounded local attempt found VS Code **1.140.0**, Python extension **2026.8.0**, Jupyter extension
-**2025.9.1** and notebook renderer **1.3.0**. An isolated profile launched, but the automation tool
-could only observe the existing Welcome window. No notebook execution or chart was verified;
-these are inspected installation versions, not a supported-version matrix.
+The Linux run used VS Code **1.149.0**, Python extension **2026.10.0**, Jupyter extension
+**2025.9.1**, notebook renderer **1.3.0**, Python **3.14.10** and anywidget **0.11.0**.
+The small smoke notebook verified a live chart, click event, in-place restyle and rerun. It did
+not cover the full learning catalog, Remote/SSH, or the browser edition of VS Code.
 
 ## Colab: candidate setup, no verified launcher
 
@@ -122,7 +137,17 @@ that has not been established in Colab. A future check must provide a built whee
 recorded hash, record Colab's actual Python/library versions, enable the manager, and verify
 initial render, updates and rerun cleanup.
 The local pins include Jupyter host packages; they are **not a tested replacement for Colab's
-managed runtime**. A separate host setup must be validated instead of overwriting it wholesale.
+managed runtime**. The 2026-12-07 signed-out check ended at sign-in. Run the smoke notebook in
+a signed-in session with the development wheel to complete the managed-runtime check.
+
+## JupyterLite: custom Pyodide site passed
+
+The Linux browser check used JupyterLite **0.8.8**, `jupyterlite-pyodide-kernel` **0.8.7**,
+WebAssembly Python **3.14.2** and Chromium **153.0.8010.12**. The site bundled the anywidget
+and ipywidgets frontend extensions and indexed the development wheel for `piplite`. A stock
+JupyterLite deployment does not necessarily have those extensions or the bridge wheel.
+Generate static PNGs in a native kernel before using them in the browser; JupyterLite cannot
+start the headless exporter. [Reproduce the host checks](https://github.com/holochart/holochart/tree/main/examples/notebooks/host-check).
 
 ## Binder: artifact and image verification pending
 

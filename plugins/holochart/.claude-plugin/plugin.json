@@ -1,0 +1,8 @@
+{
+  "name": "holochart",
+  "description": "Make Holochart charts and check them: a skill with the figure model, the validate-render-describe loop and common mistakes, and the Holochart MCP server.",
+  "version": "0.1.0-alpha.0",
+  "homepage": "https://mk7s.dev/holochart/guides/ai-agents",
+  "repository": "https://github.com/holochart/holochart",
+  "license": "MIT"
+}

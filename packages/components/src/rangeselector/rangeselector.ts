@@ -267,6 +267,8 @@ export function createRangeselectorView<Ctx extends RangeselectorViewContext>(
     group.buttons = layout.buttons.map((box) => {
       const b = doc.createElement('button');
       b.type = 'button';
+      // WebKit's default Tab navigation needs an explicit sequential focus stop.
+      b.tabIndex = 0;
       b.className = 'hc-rangeselector-btn';
       b.textContent = box.label;
       const span = buttonDescription(box.button);

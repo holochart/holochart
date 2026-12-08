@@ -143,7 +143,7 @@ describe('decisiontree view', () => {
     expect(layer.childElementCount).toBe(0);
   });
 
-  it('paints the tree for an export, offset by the layer, under a clip', () => {
+  it('paints the tree for an export, offset by the layer, under a clip', async () => {
     const { ctx } = context();
     const view = decisionTreeRenderer.create(ctx);
     const calls: string[] = [];
@@ -159,7 +159,7 @@ describe('decisiontree view', () => {
         set: () => true,
       },
     ) as unknown as CanvasRenderingContext2D;
-    view.paintExport?.(g, { x: 10, y: 20, width: 2000, height: 600 });
+    await view.paintExport?.(g, { x: 10, y: 20, width: 2000, height: 600 });
     expect(calls.filter((c) => c.startsWith('bezierCurveTo'))).toHaveLength(3);
     expect(calls.filter((c) => c.startsWith('strokeRect'))).toHaveLength(4);
     expect(calls.some((c) => c.startsWith('fillText(sample 5 of 20'))).toBe(true);
@@ -168,7 +168,7 @@ describe('decisiontree view', () => {
 });
 
 describe('decisiontree export of a wide tree', () => {
-  it('paints what a reader first sees: the first root in the middle of the layer', () => {
+  it('paints what a reader first sees: the first root in the middle of the layer', async () => {
     const { ctx } = context(TREE, false);
     const narrow = {
       ...ctx,
@@ -188,7 +188,7 @@ describe('decisiontree export of a wide tree', () => {
         set: () => true,
       },
     ) as unknown as CanvasRenderingContext2D;
-    view.paintExport?.(g, { x: 10, y: 20, width: 300, height: 600 });
+    await view.paintExport?.(g, { x: 10, y: 20, width: 300, height: 600 });
     // The root card's outline (x + 0.5, width − 1) is centered on the layer.
     const [x, , w] = rects[0]!;
     expect(x! - 0.5 + (w! + 1) / 2).toBe(10 + 150);

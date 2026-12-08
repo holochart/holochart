@@ -412,7 +412,12 @@ export class GlobeLayers {
       const primitive = parts.lines.createLine3D(
         host.primitives,
         { x, y, z, starts, color, width, dash, miterLimit },
-        { depthTest: true, blend, renderOrder },
+        {
+          depthTest: true,
+          blend,
+          renderOrder,
+          ...(name === 'lataxis' || name === 'lonaxis' ? { dashSpace: 'world' } : {}),
+        },
       );
       host.add(primitive, viewport);
       addToGlobe(viewport, primitive.object);

@@ -14,7 +14,8 @@ dependencies = ["anywidget>=0.9,<1", "traitlets>=5"]
 
 [project.optional-dependencies]
 plotly = ["plotly>=5,<8", "nbformat>=4.2"]
-dev = ["plotly>=5,<8", "nbformat>=4.2", "numpy>=1.24", "pytest>=8", "build>=1"]
+dev = ["plotly>=5,<8", "nbformat>=4.2", "numpy>=1.24", "pytest>=8", "build>=1", "ipykernel", "nbconvert>=7", "pyarrow>=17", "polars>=1"]
+check = ["mypy==2.4.1", "ruff==0.17.6"]
 
 [project.urls]
 Homepage = "https://mk7s.dev/holochart"
@@ -36,9 +37,24 @@ artifacts = ["src/holochart/static/*", "src/holochart/_version.py"]
 "holochart-py.pth" = "holochart-py.pth"
 
 [tool.hatch.build.targets.sdist]
-include = ["src", "frontend", "tests", "holochart-py.pth", "build_assets.py", "hatch_build.py", "pyproject.toml", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "GUST-FONT-LICENSE.txt"]
+include = ["src", "frontend", "tests", "holochart-py.pth", "build_assets.py", "hatch_build.py", "pyproject.toml", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "GUST-FONT-LICENSE.txt", "typing_smoke.py"]
 artifacts = ["src/holochart/static/*", "src/holochart/_version.py", "LICENSE", "THIRD_PARTY_NOTICES.md", "GUST-FONT-LICENSE.txt"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src", "."]
+
+[tool.ruff]
+target-version = "py310"
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+files = ["src/holochart"]
+
+# Plotly and the optional application hosts have absent or version-dependent typing. Keep
+# strict checks on all Holochart modules, with the untyped boundary confined to these imports.
+[[tool.mypy.overrides]]
+module = ["plotly", "plotly.*", "dash", "dash.*", "panel", "panel.*", "param", "param.*", "streamlit", "streamlit.*"]
+ignore_missing_imports = true
+follow_imports = "skip"

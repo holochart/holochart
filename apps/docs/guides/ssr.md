@@ -51,6 +51,8 @@ npx playwright@1.65.1 install chromium
 Use `npx playwright@1.65.1 install --with-deps chromium` if your Linux system also needs Chromium's
 system libraries. [Playwright browser installation](https://playwright.dev/docs/browsers)
 
+<!-- docs-gates: no-typecheck -->
+
 ```ts
 import { writeFile } from 'node:fs/promises';
 import { render } from '@mk7s/holochart-export';

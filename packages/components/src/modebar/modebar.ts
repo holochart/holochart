@@ -58,6 +58,9 @@ import {
   type ModebarButtonGroup,
 } from './buttons.ts';
 import type { ModebarIcon } from './icons.ts';
+import { loadShareMenu } from './share-menu-loader.ts';
+import { copyChartPng } from './plot-clipboard.ts';
+import { loadPlotExportStatus } from './plot-export-status-loader.ts';
 
 // ---- Layout attributes ------------------------------------------------------------------------
 
@@ -216,6 +219,8 @@ export interface ModebarChartLike {
     | {
         readonly displayModeBar?: unknown;
         readonly staticPlot?: unknown;
+        readonly shareable?: unknown;
+        readonly untrusted?: unknown;
         readonly modeBarButtonsToRemove?: unknown;
         readonly modeBarButtonsToAdd?: unknown;
         readonly toImageButtonOptions?: ModebarImageOptions;
@@ -226,6 +231,8 @@ export interface ModebarChartLike {
   relayout(update: ModebarLayoutUpdate): Promise<unknown>;
   /** Raster export (E18.1), for the camera button. */
   downloadImage(options: ModebarDownloadRequest): Promise<unknown>;
+  toImage?(options: { format: 'png' }): Promise<string>;
+  downloadCsv?(): Promise<string>;
 }
 
 /** What the view reads from the component draw context. @internal */
@@ -298,6 +305,7 @@ export function createModebarView<Ctx extends ModebarViewContext>(
   let releaseHost: (() => void) | undefined;
   let unshield: (() => void) | undefined;
   let disposed = false;
+  let closeShare: (() => void) | undefined;
 
   const warned = new Set<string>();
   const warn = (message: string): void => {
@@ -339,9 +347,41 @@ export function createModebarView<Ctx extends ModebarViewContext>(
     }
     const fl = last.fullLayout;
     switch (button.builtin) {
+      case 'share': {
+        const target = chart;
+        const opener =
+          event.target instanceof Element
+            ? (event.target.closest('button') ?? undefined)
+            : undefined;
+        void loadShareMenu(target.element.ownerDocument)
+          .then((openChartShare) => {
+            if (disposed || !target.element.isConnected) return;
+            closeShare?.();
+            closeShare = openChartShare(target as unknown as Chart, opener);
+          })
+          .catch(reportUserError);
+        return;
+      }
       case 'toImage':
         void modebarDownloadImage(chart);
         return;
+      case 'copyImage':
+      case 'downloadCsv': {
+        const target = chart;
+        const bar = toolbar;
+        const doc = target.element.ownerDocument;
+        const copy = button.builtin === 'copyImage';
+        const work = copy
+          ? target.toImage && copyChartPng(doc, () => target.toImage!({ format: 'png' }))
+          : target.downloadCsv?.();
+        if (!bar || !work) return;
+        // The clipboard write starts in the click handler. Feedback may load later.
+        void work.catch(() => {});
+        void loadPlotExportStatus(doc)
+          .then((m) => m.watchPlotExport(bar, work, copy))
+          .catch(reportUserError);
+        return;
+      }
       case 'zoom2d':
       case 'pan2d':
       case 'select2d':
@@ -574,6 +614,7 @@ export function createModebarView<Ctx extends ModebarViewContext>(
   return {
     update: (c) => sync(c),
     dispose() {
+      closeShare?.();
       unmount();
       disposed = true;
     },

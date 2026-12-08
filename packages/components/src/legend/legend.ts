@@ -1,8 +1,8 @@
 /**
- * The legend component (plan E5.2): one item per trace with a glyph from its module's
+ * The legend component (plan E5.2): items for traces and shapes, with trace glyphs from each module's
  * `legendIcon` (a colored marker when a module has none), vertical or horizontal, positioned by
  * `x`/`y`/anchors/refs with a background and border, a title, grouping and ranking, margin
- * pushes, and click (toggle) / double-click (isolate) through the public `restyle` API.
+ * pushes, and click (toggle) / double-click (isolate) through chart edits.
  *
  * Traces whose module has `legendItems` (pie, M2 wave 1) show one item per label instead; clicking
  * one toggles its label in `layout.hiddenlabels` through `relayout` (Plotly's pie-like legends).
@@ -68,6 +68,7 @@ import {
 import type { LegendKeys } from './legend-keys.ts';
 import type { LegendScroller } from './legend-scroll.ts';
 import { ClickDispatcher, hiddenLabelsToggle, legendToggle, type ToggleTrace } from './toggle.ts';
+import { legendShapes, shapeLegendEntries } from './shapes.ts';
 
 /** Marker size used for every item with `itemsizing: 'constant'`, px (Plotly). */
 const CONSTANT_MARKER_SIZE = 12;
@@ -244,6 +245,7 @@ function legendBoxes(
     (t) => legendGlyphOf(t, fullLayout),
     itemsOf,
     legend.grouptitlefont,
+    shapeLegendEntries(fullLayout, legend._id),
   );
   return layoutLegend(legend, entries, options);
 }
@@ -497,7 +499,13 @@ function emitLegendEvent(
   index: number,
   fullData: readonly FullTrace[],
   key: string | undefined,
+  fullLayout: FullLayout | undefined,
 ): boolean {
+  if (index < 0) {
+    const shape = legendShapes(fullLayout)[~index];
+    const shapeIndex = shape && shape._index >= 0 ? shape._index : ~index;
+    return chart.emit(type, { curveNumber: shapeIndex, shapeIndex, data: chart.data });
+  }
   const trace = fullData.find((t) => t._index === index);
   return chart.emit(type, {
     curveNumber: index,
@@ -842,6 +850,7 @@ class OneLegend {
         index,
         this.#fullData,
         key,
+        this.#fullLayout,
       )
     ) {
       return;
@@ -859,7 +868,17 @@ class OneLegend {
     // A group title acts on its whole group (plotly.js: its pseudo-trace carries the group's
     // first item's visibility).
     const groupclick = id.startsWith('g') ? 'togglegroup' : legend.groupclick;
-    const changes = legendToggle(toggleTraces(this.#fullData), index, mode, groupclick);
+    const traces = toggleTraces(this.#fullData);
+    const layout = this.#fullLayout;
+    if (legendShapes(layout).some((shape) => shape.showlegend || shape.legendgroup)) {
+      fireAndForget(
+        import('./shape-actions.ts').then((m) =>
+          m.toggleShapeVisibility(chart, layout, traces, index, mode, groupclick),
+        ),
+      );
+      return;
+    }
+    const changes = legendToggle(traces, index, mode, groupclick);
     if (changes.size === 0) return;
     const indices = [...changes.keys()];
     fireAndForget(chart.restyle({ visible: indices.map((i) => changes.get(i)) }, indices));

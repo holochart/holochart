@@ -8,7 +8,12 @@ export type LibraryId = 'holochart' | 'plotly' | 'plotly-gl' | 'd3-svg' | 'd3-ca
 
 /** The chart built for a scenario. Every library builds the same chart from the same data. */
 export type ChartSpec =
-  | { kind: 'scatter'; points: number; /** Holochart only: `marker.aggregate: 'auto'`. */ aggregate?: boolean }
+  | {
+      kind: 'scatter';
+      points: number;
+      /** Holochart only: `marker.aggregate: 'auto'`. */ aggregate?: boolean;
+      /** X-sorted columns to exercise visible-range paging. */ paged?: boolean;
+    }
   | { kind: 'line'; points: number }
   | { kind: 'heatmap'; columns: number; rows: number }
   | { kind: 'candlestick'; bars: number }

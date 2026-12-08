@@ -16,53 +16,58 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - python: '3.10'
-            plotly: 'plotly>=5,<6'
-            anywidget: 'anywidget>=0.9,<0.10'
-          - python: '3.12'
-            plotly: 'plotly>=6,<7'
-            anywidget: 'anywidget>=0.10,<0.11'
-          - python: '3.14'
-            plotly: 'plotly>=7,<8'
-            anywidget: 'anywidget>=0.11,<1'
+        python: ['3.10', '3.12', '3.14']
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: ${{ matrix.python }}
       - run: pnpm exec turbo run build --filter=@mk7s/holochart
-      - name: Install and test the bridge
+      - name: Install the pinned bridge and build dependencies
         env:
-          PLOTLY_REQUIREMENT: ${{ matrix.plotly }}
-          ANYWIDGET_REQUIREMENT: ${{ matrix.anywidget }}
+          PYTHON_VERSION: ${{ matrix.python }}
         run: |
-          python -m pip install -e 'packages/holochart-py[dev]' "$PLOTLY_REQUIREMENT" "$ANYWIDGET_REQUIREMENT"
+          python -m pip install --require-hashes --only-binary=:all: -r "packages/holochart-py/ci/bridge-$PYTHON_VERSION.txt"
+      - name: Build the wheel from its sdist and run the bridge tests
+        run: |
+          python -m build --no-isolation packages/holochart-py
+          python packages/holochart-py/ci/install-wheel.py packages/holochart-py/dist/*.whl
           python -m pytest packages/holochart-py
-      - name: Build wheel from sdist and verify installed assets outside the repository
+      - name: Lint and type-check the Python bridge
+        if: matrix.python == '3.14'
+        working-directory: packages/holochart-py
         run: |
-          python -m build packages/holochart-py
-          python -m pip uninstall -y holochart-py
-          python -m pip install packages/holochart-py/dist/*.whl
+          python -m ruff check src/holochart
+          python -m mypy
+      - name: Verify installed assets outside the repository
+        run: |
           cp packages/holochart-py/smoke_installed.py /tmp/
           cd /tmp && python smoke_installed.py
+      - name: Verify wheel typing outside the repository
+        if: matrix.python == '3.14'
+        run: |
+          typing_root=$(mktemp -d "${RUNNER_TEMP}/holochart-typing.XXXXXX")
+          cp packages/holochart-py/typing_smoke.py "$typing_root/"
+          cd "$typing_root"
+          python -m mypy --strict typing_smoke.py
       - name: Release build from a packed npm tarball (no upload)
         if: matrix.python == '3.14'
         run: |
-          python -m pip install twine
           (cd packages/holochart && pnpm pack --pack-destination "$RUNNER_TEMP")
-          python packages/holochart-py/release_build.py --tarball "$RUNNER_TEMP"/mk7s-holochart-*.tgz --out "$RUNNER_TEMP/pypi-dist"
+          python packages/holochart-py/release_build.py --no-isolation --tarball "$RUNNER_TEMP"/mk7s-holochart-*.tgz --out "$RUNNER_TEMP/pypi-dist"
           python -m twine check --strict "$RUNNER_TEMP"/pypi-dist/*
       - name: Prepare isolated notebook environment and host inputs
-        if: matrix.python == '3.14'
+        if: matrix.python != '3.10'
         shell: bash
         run: |
           set -euo pipefail
           notebook_run_root=$(mktemp -d "${RUNNER_TEMP}/holochart-notebooks.XXXXXX")
           python -m venv "$notebook_run_root/venv"
-          "$notebook_run_root/venv/bin/python" -m pip install -r examples/notebooks/requirements-verified.txt
-          "$notebook_run_root/venv/bin/python" -m pip install --no-deps packages/holochart-py/dist/*.whl
+          "$notebook_run_root/venv/bin/python" -m pip install --require-hashes --only-binary=:all: -r packages/holochart-py/ci/notebook.txt
+          "$notebook_run_root/venv/bin/python" packages/holochart-py/ci/install-wheel.py packages/holochart-py/dist/*.whl
           "$notebook_run_root/venv/bin/python" -m ipykernel install --prefix "$notebook_run_root/kernel" --name holochart-ci --display-name 'Python (Holochart CI)'
           python examples/notebooks/prepare-host-check.py --root "$notebook_run_root" --kernel holochart-ci
           mkdir -p "$notebook_run_root/reports"
@@ -102,13 +107,19 @@ jobs:
           PY
           "$HOLOCHART_NOTEBOOK_RUN_ROOT/venv/bin/python" examples/notebooks/verify.py --kernel "$HOLOCHART_NOTEBOOK_KERNEL" --output "$HOLOCHART_NOTEBOOK_OUTPUT/kernel.json"
       - name: Install real-host browser dependencies
-        if: matrix.python == '3.14'
+        if: matrix.python != '3.10'
         run: pnpm exec playwright install --with-deps chromium
-      - name: Verify all 38 artifacts in actual JupyterLab and Notebook widget managers
+      - name: Verify saved PNG output and nbconvert HTML
         if: matrix.python == '3.14'
+        run: |
+          pnpm exec turbo run build --filter=@mk7s/holochart-export
+          HOLOCHART_EXPORT_CLI="$PWD/packages/export/dist/cli.js" python -m pytest packages/holochart-py/tests/test_export.py -q
+      - name: Verify JupyterLab and Notebook widget managers
+        if: matrix.python != '3.10'
         shell: bash
         env:
           HOLOCHART_NOTEBOOK_TOKEN: holochart-ci-local
+          PYTHON_VERSION: ${{ matrix.python }}
         run: |
           set -euo pipefail
           notebook_python="$HOLOCHART_NOTEBOOK_RUN_ROOT/venv/bin/python"
@@ -132,18 +143,39 @@ jobs:
                           raise
                       time.sleep(1)
           PY
-          mapfile -t notebook_slugs < <(python - <<'PY'
+          notebook_slugs=(first-chart widget-controls)
+          if [[ "$PYTHON_VERSION" == 3.14 ]]; then
+            mapfile -t notebook_slugs < <(python - <<'PY'
           import json, os
           with open(os.environ['HOLOCHART_NOTEBOOK_INPUTS']) as source:
               for slug in json.load(source):
                   print(slug)
           PY
-          )
+            )
+          fi
           HOLOCHART_NOTEBOOK_ORIGIN=http://127.0.0.1:8907 node apps/docs/scripts/notebook-host-check.mjs lab "${notebook_slugs[@]}"
           HOLOCHART_NOTEBOOK_ORIGIN=http://127.0.0.1:8908 node apps/docs/scripts/notebook-host-check.mjs notebooks "${notebook_slugs[@]}"
+      - name: Verify the widget in JupyterLite with Pyodide
+        if: matrix.python == '3.14'
+        shell: bash
+        run: |
+          set -euo pipefail
+          lite_root=$(mktemp -d "${RUNNER_TEMP}/holochart-lite.XXXXXX")
+          python -m venv "$lite_root/venv"
+          export PATH="$lite_root/venv/bin:$PATH"
+          python -m pip install --require-hashes --only-binary=:all: -r packages/holochart-py/ci/jupyterlite.txt
+          checkout_root=$PWD
+          (cd "$lite_root" && jupyter lite build --output-dir=site \
+            --contents="$checkout_root/examples/notebooks/host-check/smoke.ipynb" \
+            --piplite-wheels="$checkout_root/packages/holochart-py/dist")
+          python -m http.server 8896 --bind 127.0.0.1 --directory "$lite_root/site" > "$HOLOCHART_NOTEBOOK_OUTPUT/lite-server.log" 2>&1 &
+          lite_pid=$!
+          trap 'kill "$lite_pid" 2>/dev/null || true; wait "$lite_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 10 --retry-connrefused http://127.0.0.1:8896/lab/index.html -o /dev/null
+          node apps/docs/scripts/notebook-lite-check.mjs | tee "$HOLOCHART_NOTEBOOK_OUTPUT/lite.log"
       - name: Upload fresh kernel and actual notebook-host evidence
-        if: ${{ !cancelled() && matrix.python == '3.14' && env.HOLOCHART_NOTEBOOK_OUTPUT != '' }}
-        uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && matrix.python != '3.10' && env.HOLOCHART_NOTEBOOK_OUTPUT != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: python-notebook-hosts-${{ matrix.python }}
           path: ${{ env.HOLOCHART_NOTEBOOK_OUTPUT }}

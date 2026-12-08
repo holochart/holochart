@@ -234,7 +234,7 @@ Reason 1. Holochart is already fast at 1M points; these items make "big and live
 | V3-S4 | Hundreds of charts on one page                             | P1  | M    | V2-C8        |
 | V3-S5 | The whole chart off the main thread                        | P2  | L    | V2-C11       |
 
-### V3-S1 — 10M–100M points: GPU aggregation and level of detail · P0 · XL · 🟡 Partly done (2026-12-06)
+### V3-S1 — 10M–100M points: GPU aggregation and level of detail · P0 · XL · 🟡 Partly done (2026-12-07)
 
 V2-C3 (marker density aggregation) is P1 in v2. Here it is the headline.
 
@@ -253,7 +253,11 @@ V2-C3 (marker density aggregation) is P1 in v2. Here it is the headline.
       background (`spatial.ts`, `backgroundIndex`), in the scatter worker since ADR-031. Until it
       is ready, hover returns nothing.
 - [ ] Hover and selection on aggregated views return bin counts. Not started.
-- [ ] Data larger than GPU memory pages in by visible range. Not started.
+- [x] Scatter density pages position buffers by visible range above 16,777,216 points. It keeps up
+      to 64 MiB of GPU position buffers per trace and skips pages outside the view. The full source
+      still lives in browser memory. Above this threshold, `'auto'` stays in density mode instead
+      of uploading all points as markers, and point interaction does not build a full spatial
+      index. The explicit `scatter-100m-density` benchmark in `tools/bench` exercises the paged path.
 
 Acceptance: the V3-W1 10M scenarios run at ≥ 50 fps pan on the M-series machine and ≥ 30 fps on
 the integrated-graphics laptop; 100M runs on the M-series machine.
@@ -264,8 +268,13 @@ reference machines, so the numbers are not published:
 - New `scatter-10m-density` scenario in `tools/bench`, 3 runs: drag 60, 50 and 60 fps (median 60).
 - 10M plain markers: drag 39, 39 and 55 fps.
 - Wheel and settle were too noisy to quote.
-- 100M has not been tried.
 - `tools/bench` gained `--profile <dir>`, which writes a CPU profile of each drag.
+
+Follow-up, 2026-12-07, one run each on Linux / Radeon RX 9070 XT. The 10M density case panned at
+54.5 fps. The X-ordered 100M paged case drew in 10.35 s, panned at 8.2 fps and wheel-zoomed at
+3.0 fps. This verifies that it runs without losing the context, but not the reference hardware
+acceptance or a smooth full view at 100M. Run the large case explicitly with
+`pnpm bench:compare --only scatter-100m-density --library holochart`.
 
 ### V3-S2 — Streaming as a first-class API · P0 · L · 🟡 Partly done (2026-12-06)
 
@@ -286,14 +295,16 @@ and append without recalculation exists for prices only (`.changeset/price-appen
 - [x] Live accessibility: `announce` keeps a polite live region that updates at most every 15 s
       by default, with a custom `format`. Refreshing the summary on request is not done.
 
-### V3-S3 — Columnar input without copies: Arrow, Parquet, DuckDB-Wasm · P1 · L · Not started
+### V3-S3 — Columnar input without copies: Arrow, Parquet, DuckDB-Wasm · P1 · L · Done (2026-12-07)
 
-Express already reads Arrow tables. The core figure does not.
+Core figures now accept Arrow tables directly, independently of the Express adapter.
 
-- [ ] `datasets` accept an Arrow table; `'@column'` references read Arrow vectors with no copy
-      into JS arrays where the type allows.
-- [ ] A recipe and example that queries Parquet with DuckDB-Wasm and charts the result.
-- [ ] The same Arrow buffers cross from Python (V2-H2) without conversion.
+- [x] `datasets` accepts Arrow tables. Compatible non-null single-chunk numeric vectors are
+      shared as typed-array views. Chunked and encoded columns may need a copy or conversion.
+      Scatter reuses untransformed Float64 coordinates through calc as well.
+- [x] Parquet recipe in the data formats guide and the `scatter/parquet-duckdb` browser example.
+- [x] PyArrow and Arrow-backed Polars datasets send compatible values buffers directly through the
+      binary notebook protocol. Aligned browser payloads are used as typed-array views.
 
 ### V3-S4 — Hundreds of charts on one page · P1 · M · ✅ Done (2026-12-06)
 
@@ -314,10 +325,10 @@ Browsers cap live WebGL contexts at around 16. The shared renderer (ADR-023) avo
       70 after scrolling one screen back in.
 - [x] `apps/docs/guides/dashboards.md` "Still to come" items closed or moved here. Streaming is
       closed (V3-S2 and the example). The rest are open here:
-  - [ ] Subplots in one chart versus many separate charts (docs).
+  - [x] Subplots in one chart versus many separate charts (docs, BW-40).
   - [ ] A grid layout helper.
   - [ ] Linked interactions across charts: shared zoom, cross-filtering.
-  - [ ] Responsive sizing guidance for dashboards (docs).
+  - [x] Responsive sizing guidance for dashboards (docs, BW-40).
 - Size: about +0.3 kB min+gz on every bundle. The ADR-031 change then took 0.12 kB back
   (5.6 kB from the IIFE), so "full ESM retains 3% working room" passes again.
 - [ ] Not done: off-screen charts still compute and draw their first frame. Deferring the first
@@ -548,7 +559,7 @@ Reason 3. Built; now prove it and take it further.
 
 ### V3-Y3 — Descriptions travel with the chart · P1 · S
 
-- [ ] Exported PNG/JPEG/WebP carry the summary as alt text in metadata; SVG export (V2-D1) carries
+- [x] Exported PNG/JPEG/WebP carry the summary as alt text in metadata; SVG export (V2-D1) carries
       `<title>` and `<desc>`.
 - [ ] `HolochartWidget` in Python exposes `describe()` (shares V3-AG8).
 
@@ -645,73 +656,106 @@ Today only "validate" exists outside a browser, and only for code that sets up a
 Was V2-I5's second checkbox (P1). Promoted: it is the cheapest thing on this list and the first
 thing an agent with web access looks for.
 
-- [ ] `mk7s.dev/holochart/llms.txt`: a curated index (what Holochart is, install, the figure
+- [x] `mk7s.dev/holochart/llms.txt`: a curated index (what Holochart is, install, the figure
       model, one example per chart family, the Plotly differences, links to everything below).
-- [ ] `llms-full.txt`: the guides and the fundamentals concatenated as Markdown, under 100k tokens.
+- [x] `llms-full.txt`: the guides and the fundamentals concatenated as Markdown, under 100k tokens.
       The attribute reference is linked, not inlined (see V3-AG2).
-- [ ] Every docs page also served as `.md` at the same path, with live `<Example>` components
+- [x] Every docs page also served as `.md` at the same path, with live `<Example>` components
       replaced by their figure JSON.
-- [ ] A test fails the docs build when `llms-full.txt` grows past its budget.
+- [x] A test fails the docs build when `llms-full.txt` grows past its budget.
+
+Done (`apps/docs/.vitepress/llms.ts`, `scripts/gen-llms.ts`, `tests/docs/llms.test.ts`). An
+`<Example>` becomes its TypeScript source, not figure JSON: most examples build their figure in
+code. Heading anchors (`{#code}`) are stripped. `llms-full.txt` is about 98k tokens, with pages
+that do not fit listed at the end.
 
 ### V3-AG2 — JSON Schema for figures, split so it fits in a context window · P0 · M
 
 Evidence: `apps/docs/public/plot-schema.json` is 2.2 MB in Plotly's dialect (`valType`,
 `editType`, `role`). Model providers' structured-output and tool APIs take JSON Schema.
 
-- [ ] Generate JSON Schema (draft 2020-12) from the attribute DSL in `tools/schema-gen`: one file
+- [x] Generate JSON Schema (draft 2020-12) from the attribute DSL in `tools/schema-gen`: one file
       per trace type, one for layout, one for config, and a root `figure.schema.json` that
       references them. Keep `description`, `enum`, `minimum`/`maximum` and defaults.
-- [ ] A "core" profile per trace type with the attributes that appear in the gallery and the
+- [x] A "core" profile per trace type with the attributes that appear in the gallery and the
       corpus (V2-E1), small enough to pass as a tool input schema (target: under 8k tokens for
       `scatter`). The full profile stays available.
-- [ ] Publish at stable URLs (`/schema/v1/scatter.json`) and in the npm package.
-- [ ] A test checks that every gallery figure validates against the JSON Schema and that the
+- [x] Publish at stable URLs (`/schema/v1/scatter.json`) and in the npm package.
+- [x] A test checks that every gallery figure validates against the JSON Schema and that the
       schema rejects what `validate()` rejects as an error.
+
+Done. The generator is `packages/export/src/json-schema.ts` (with `tools/schema-gen` CLIs
+`json-schema` and `core-profile`); the core profile is drawn from 889 gallery figures, and core
+`scatter` is about 6.9k tokens. Published by `gen:schema` at `<base>schema/v1/` and in
+`@mk7s/holochart-export` (`figureSchema`, `figureSchemas`). `json-schema.test.ts` validates the
+gallery with ajv; three figures are known failures: the election-2026 demo swaps box `points` and
+violin `boxpoints` (a demo bug, not a schema one), and `custom-symbols` uses a symbol object the
+schema cannot express.
 
 ### V3-AG3 — `holochart` CLI: validate, render, describe · P0 · L
 
 An agent in a terminal, a CI job or a server can check and see a chart without writing browser
 code. Needs V2-D3 (headless rendering), promoted to P0 here.
 
-- [ ] `npx @mk7s/holochart-cli validate fig.json`: every issue as JSON (`--format json`) or text;
+- [x] `npx @mk7s/holochart-cli validate fig.json`: every issue as JSON (`--format json`) or text;
       exit code 1 on errors. Registers every trace package, geo and graph included.
-- [ ] `holochart render fig.json -o out.png --width 1200 --scale 2`: headless Chromium through
+- [x] `holochart render fig.json -o out.png --width 1200 --scale 2`: headless Chromium through
       Playwright (decision 4). Also `--format svg` once V2-D1 lands.
-- [ ] `holochart describe fig.json`: the accessible name, summary and data tables as Markdown or
+- [x] `holochart describe fig.json`: the accessible name, summary and data tables as Markdown or
       JSON, without a browser where the trace's description does not need layout.
-- [ ] `holochart convert plotly.json`: a Plotly figure in, a Holochart figure and a loss report
+- [x] `holochart convert plotly.json`: a Plotly figure in, a Holochart figure and a loss report
       out (V2-E2's loss-aware import).
-- [ ] Each command also importable from Node: `import { validateFigure, renderFigure } from
+- [x] Each command also importable from Node: `import { validateFigure, renderFigure } from
 '@mk7s/holochart-cli'`.
+
+Done, in `@mk7s/holochart-export` (bin `holochart`) rather than a new `-cli` package: it
+already owned headless rendering. Commands `validate` (`--fix`, `--strict`, `--no-suspicious`),
+`render`/`export`, `describe`, `convert` and `schema`; figures are untrusted unless `--trusted`.
+Node API: `validateFigure`, `repairFigure`, `describeFigure`, `convertPlotlyFigure`,
+`createRenderer`. `describe` still uses the browser for every trace. Geo traces render and
+describe headlessly since the geo add-on script (2026-12-08); graph, decisiontree and the
+distributions traces still only validate, and `render`/`describe` reject them by name.
 
 ### V3-AG4 — `@mk7s/holochart-mcp`: an MCP server · P0 · L
 
 Puts the loop above inside any MCP client (Claude, IDEs, agent frameworks).
 
-- [ ] Tools: `list_chart_types`, `get_schema(traceType, profile)`, `validate_figure`,
+- [x] Tools: `list_chart_types`, `get_schema(traceType, profile)`, `validate_figure`,
       `render_figure` (returns a PNG image), `describe_figure`, `search_examples(query)`,
       `convert_plotly_figure`.
-- [ ] Resources: the `llms.txt` index, the docs pages as Markdown, the gallery figures.
-- [ ] A prompt template, "make a chart from this data", that walks the validate–render–describe
+- [x] Resources: the `llms.txt` index, the docs pages as Markdown, the gallery figures.
+- [x] A prompt template, "make a chart from this data", that walks the validate–render–describe
       loop.
-- [ ] stdio and streamable HTTP transports; runs with `npx` and no other setup.
+- [x] stdio and streamable HTTP transports; runs with `npx` and no other setup.
 - [ ] Listed in the public MCP registries; a docs page on installing it in common clients.
+
+Done except the registry listings, which are for the maintainer at release: `packages/mcp`
+(`@mk7s/holochart-mcp`, bin `holochart-mcp`), stdio by default and `--http` (localhost, DNS
+rebinding protection). Docs page `apps/docs/guides/ai-agents.md` covers Claude Code, Claude
+Desktop, Cursor and VS Code. `holochart://docs/{path}` fetches pages from the published site
+(`--offline` turns that off). Another session later added a `share_chart` tool (backlogv4).
 
 ### V3-AG5 — Errors an agent can fix from · P0 · M
 
 `Issue` has `path`, `expected` and `suggestion` (`packages/core/src/validate/issues.ts`). An
 agent still has to guess how to apply a suggestion, and warnings go to the console by default.
 
-- [ ] Every issue carries a `fix`: a JSON Patch an agent can apply, where one exists (rename the
+- [x] Every issue carries a `fix`: a JSON Patch an agent can apply, where one exists (rename the
       key, clamp the value, replace the enum value with the nearest one).
-- [ ] Every `IssueCode` has a docs anchor in `apps/docs/reference/errors.md`, and the issue
+- [x] Every `IssueCode` has a docs anchor in `apps/docs/reference/errors.md`, and the issue
       carries its URL.
-- [ ] `repairFigure(figure)` applies the safe fixes and returns the figure and what it changed.
-- [ ] Issues for figures that are valid but probably wrong: a log axis with zero or negative data,
+- [x] `repairFigure(figure)` applies the safe fixes and returns the figure and what it changed.
+- [x] Issues for figures that are valid but probably wrong: a log axis with zero or negative data,
       a category axis with numeric strings, a pie with negative values, all data off-range, a
       trace with no visible points. Code `suspicious`, severity `warning`.
-- [ ] Runtime errors after validation (calc, render) carry the same shape, so one handler covers
+- [x] Runtime errors after validation (calc, render) carry the same shape, so one handler covers
       both.
+
+Done. `Issue.fix` is `{ patch, description, safe }` (RFC 6902 on `{ data, layout, config }`),
+`Issue.url` points at `reference/errors#<code>`, `repairFigure` is in `@mk7s/holochart-core`
+(`@mk7s/holochart` does not re-export it yet). `validate(…, { suspicious: true })` adds the
+`suspicious` checks, plus `opacity: 0` and all-empty data. Calc and render failures throw
+`ChartError` with codes `calc-failed` and `render-failed`.
 
 ### V3-AG6 — Compact figures: fewer tokens for the same chart · P1 · M
 
@@ -722,70 +766,153 @@ and `styleRules` already help.
       Publish the table next to V3-AG9.
 - [ ] Datasets that point to data instead of holding it: a URL to CSV, JSON, Arrow or Parquet,
       loaded when the chart mounts, so an agent never writes the data out.
-- [ ] A JSON form of Express: `{ "express": "scatter", "dataset": "sales", "x": "month",
+- [x] A JSON form of Express: `{ "express": "scatter", "dataset": "sales", "x": "month",
 "color": "region" }` expands to a full figure. Same names as `hx.scatter` options.
-- [ ] Encourage the compact form in `llms.txt`, the skills and the MCP prompt.
+- [x] Encourage the compact form in `llms.txt`, the skills and the MCP prompt.
+
+Partly done. The JSON form is `fromSpec` in `@mk7s/holochart-express` (`express.fromSpec` in the
+bundle): `express` names any `hx` function, `data` or `dataset` + `datasets` is the table, other
+keys are options, `layout` and `config` merge over the result. The export package's
+`expandFigure` applies it first, so the CLI and every MCP tool take a spec; a 311-byte spec
+renders a two-region line chart. Not done: the token table (it needs a compact form per gallery
+figure, best written with V3-AG9's tasks) and URL-backed datasets, which overlap the Arrow and
+live-data work under way for backlogv4.
 
 ### V3-AG7 — The gallery as a searchable example corpus · P1 · M
 
 - [ ] Every gallery example exported as `{ id, title, description, tags, figure (JSON), thumbnail,
 describe() output }`. Examples that use JavaScript style functions also get a `styleRules`
       version, or are marked not serializable (ADR-012).
-- [ ] Served as a JSON file with the docs and through `search_examples` in V3-AG4.
+- [x] Served as a JSON file with the docs and through `search_examples` in V3-AG4.
 - [ ] Used as the few-shot pool in V3-AG9.
+
+Partly done: `packages/mcp/scripts/gen-data.ts` indexes 877 examples (592 with a figure under
+8 KB) for `search_examples` by keyword. No thumbnails or `describe()` output yet, and the index
+ships in the MCP package rather than with the docs.
 
 ### V3-AG8 — Structured insight: what the chart shows, as data · P1 · M
 
 `describe()` returns sentences built from `TraceInsight` facts (`packages/runtime/src/a11y/summary.ts`).
 An agent reading a user's dashboard wants the facts.
 
-- [ ] `chart.insights()` returns the trend, extremes, shares, distributions and correlations as
+- [x] `chart.insights()` returns the trend, extremes, shares, distributions and correlations as
       typed data, with units and formatted values.
-- [ ] The current view in the same form: visible ranges, selected points, hidden traces, the
+- [x] The current view in the same form: visible ranges, selected points, hidden traces, the
       hovered point. An agent asked "what am I looking at?" can answer.
 - [ ] Exposed from the CLI, the MCP server and the Python widget.
 
-### V3-AG9 — An eval: how often does an agent get the chart right? · P0 · L
+Done except the Python widget. `runtime/src/a11y/insights.ts` (`traceFacts`, loaded with the
+summary code and using its rules) turns each insight kind into JSON: every value with the text
+the chart shows. The view comes from the axes, `selectionOf` and the emitter's last `hover`
+(recorded as it is sent, so charts without hover listeners pay nothing). `holochart describe
+--format json` and MCP `describe_figure` (JSON) include `insights`. Units are the axis formatting,
+not a separate field.
+
+### V3-AG9 — An eval: how often does an agent get the chart right? · P0 · L · 🟡 Partly done (2026-12-07)
 
 - [ ] 200 tasks in `tools/agent-eval/`: a request in plain language and a dataset, with checks
       (validates, the trace type is right, the right columns are mapped, the summary mentions the
       expected trend, renders without errors). Cover every chart family and the five reasons.
 - [ ] Run the same tasks asking for a plotly.js figure and for d3 code, so "agents do better with
       Holochart" is a number, not a slogan.
-- [ ] Conditions: no docs, `llms.txt` only, MCP server. Report pass rate, tokens and turns.
+- [x] Conditions: no docs, `llms.txt` only, MCP server. Report pass rate, tokens and turns.
 - [ ] Run nightly on a small subset and on demand in full; results go in `docs/agent-eval/` with
       the model and date.
+
+Harness done, with 42 of the 200 tasks; no model has been run yet (that calls the Claude API and
+costs money, so it waits for a go-ahead). `tools/agent-eval/`:
+
+- `tasks.ts`: 42 tasks across ten families (line, bar, scatter, histogram, box, pie and
+  hierarchy, heatmap, 3D, finance, maps). Each has a request, a table, what a right answer
+  contains (trace types, columns mapped to attributes, split by group or not, the expected
+  insight: trend, correlation sign, largest part, highest point, price change) and a reference
+  answer. Fourteen references are Express specs and two use `datasets` with `@column` references.
+  The five reasons are not covered yet.
+- `checks.ts`: `validateFigure` with no errors, trace types and columns read from the expanded
+  figure (`expandFigure`, `@column` references resolved), `describe` draws at least one trace, and
+  the expectation met by `insights` (V3-AG8) or, failing that, named in the summary or overview.
+- `runner.ts`: the three conditions; the MCP one runs the real server in the same process
+  (`mcp-link.ts`, JSON-RPC with no client package). Up to 8 model calls per task; pass rate,
+  input and output tokens, turns, tools called and the model that answered are recorded.
+- `report.ts`: `docs/agent-eval/<date>-<model>.md` and `.json`, by condition and by family, with
+  each failure and its first failed check.
+- `claude.ts`: a Claude model through the official SDK (default `claude-opus-5-5`, `--effort`,
+  server-side refusal fallbacks on unless `--no-fallbacks`; the system prompt is cached). The SDK
+  is loaded only for a real run and is not a dependency yet (`pnpm add -Dw @anthropic-ai/sdk`).
+- `cli.ts` (`pnpm agent-eval`): prints the plan and stops without `--yes`; `--self-check` runs
+  every reference through every check in headless Chromium with no model. All pass.
+- `eval.test.ts`: a fake model through all three conditions (the MCP one validates, then
+  answers), wrong answers graded by the check they fail, the insight logic, and the reports.
+
+Planned, not built: the `plotly` and `d3` conditions (the second checkbox), graded on a rendered
+image since neither has `validateFigure` or insights; and the nightly subset.
+
+Found while building it:
+
+- **The headless renderer drew no maps.** The export package's page (and so the CLI and the
+  MCP server's `render_figure` and `describe_figure`) loaded the main and 3D bundles only:
+  `render` rejected a geo trace, and `describe` reported "Empty chart." instead of failing.
+  Fixed 2026-12-08: the geo add-on script (`holochart-geo.iife.min.js`, V2-G4) now exists and the
+  page loads it; `describe` rejects a trace type it has no module for, as `render` does. The four
+  map tasks lost their `knownGap` and pass.
+- **Funnels report no insight facts** (`describeBarLike` gives none), so the funnel task checks
+  no insight.
+- Scatter clouds whose points come sorted by `x` report a trend, not a correlation; the check
+  accepts either.
 
 Acceptance: a published result, and every Track AG item states the eval change it caused.
 
 ### V3-AG10 — Agent skills and editor rules, generated from the docs · P1 · S
 
-- [ ] A Claude Code skill (`SKILL.md` with the figure model, the validate–render loop, common
+- [x] A Claude Code skill (`SKILL.md` with the figure model, the validate–render loop, common
       recipes and the top mistakes from V3-AG9), packaged as a plugin.
-- [ ] The same content as Cursor rules, GitHub Copilot instructions and an `AGENTS.md` snippet
+- [x] The same content as Cursor rules, GitHub Copilot instructions and an `AGENTS.md` snippet
       users can paste into their own projects.
 - [ ] Generated from the docs and the eval's failure list, so it does not drift.
 
+Done except the eval's failure list (no V3-AG9 yet; "Common mistakes" is hand-written in
+`apps/docs/.vitepress/agent-skill.md` until then). `agent-rules.ts` fills that template with the
+llms index's key facts and the errors page's issue codes; the docs build serves the four files at
+`<base>agents/`. The plugin is `plugins/holochart/` (skill and MCP server) with
+`.claude-plugin/marketplace.json`; `tests/docs/agent-rules.test.ts` keeps the committed skill in
+step and validates its JSON recipes.
+
 ### V3-AG11 — Interactive charts inside chat clients · P1 · M
 
-- [ ] An MCP App (`ui://` resource) from V3-AG4 that renders the figure as a live, interactive
+- [x] An MCP App (`ui://` resource) from V3-AG4 that renders the figure as a live, interactive
       Holochart inside clients that support MCP Apps, with the PNG as the fallback.
-- [ ] The script-tag build loads under the client's content security policy (see
+- [x] The script-tag build loads under the client's content security policy (see
       `apps/docs/guides/csp.md`).
+
+Done (MCP Apps spec 2026-01-26), checked in Chromium with a stand-in host, not yet in a real
+client. `render_figure` carries `_meta.ui.resourceUri: 'ui://holochart/chart.html'`. The view
+inlines the script-tag build (about 2.6 MB), so it needs no script domain; it follows the CSP
+guide's setup without blob URLs (`useWorker: false`, default font from jsDelivr, the one origin in
+`_meta.ui.csp`). It draws the tool input, or for an Express spec the figure in the result's
+`structuredContent`, with `config.untrusted: true`.
 
 ### V3-AG12 — Figures from a model are untrusted input · P0 · M
 
 A figure written by a model, or by a page a model read, must not be able to harm the user.
 `richtext.ts` already limits links to `http:`, `https:`, `mailto:` and relative URLs.
 
-- [ ] Audit every place a figure string reaches the DOM or a URL: rich text, hover templates,
+- [x] Audit every place a figure string reaches the DOM or a URL: rich text, hover templates,
       `layout.images` sources, geo and font assets, `datasets` URLs (V3-AG6), the modebar.
-- [ ] `config.untrusted: true`: no network requests outside an allowlist, no links, limits on
+- [x] `config.untrusted: true`: no network requests outside an allowlist, no links, limits on
       array lengths, string lengths, trace count and nesting, so a hallucinated 10⁹-element array
       fails fast instead of freezing the tab.
-- [ ] The CLI and MCP server turn it on by default. Document it in `SECURITY.md` and the CSP guide.
-- [ ] Fuzz the validator and the pipeline with generated figures (`fast-check` is already a dev
+- [x] The CLI and MCP server turn it on by default. Document it in `SECURITY.md` and the CSP guide.
+- [x] Fuzz the validator and the pipeline with generated figures (`fast-check` is already a dev
       dependency; extend `property-nightly.yml`).
+
+Done. The audit is the table in `SECURITY.md`. `config.untrusted` and `config.allowedOrigins`
+(`guardUntrusted` in core, applied by the runtime): limits of 1,000 traces, 10M-element arrays,
+100k-character strings, nesting 32 and 50M values; `<a>` links stripped; `layout.images` sources,
+`marker.image` and `topojsonURL` outside the allowlist dropped; custom modebar buttons dropped
+(their icon is set with `innerHTML`). Code `blocked-content`, or `limit-exceeded` as a
+`ValidationError`. Fuzzing: `core/src/__testing__/agent-properties.test.ts` (picked up by the
+nightly property workflow) and a pipeline property in `runtime/src/chart.untrusted.test.ts`.
+Font assets are not fetched from figure strings; `datasets` URLs wait for V3-AG6.
 
 ---
 
@@ -803,45 +930,116 @@ changed, and know when it is done.
 
 ### V3-AR1 — `AGENTS.md` at the root and in each package · P0 · S
 
-- [ ] Root `AGENTS.md` (and a `CLAUDE.md` that points to it): the package map, Node and pnpm
+- [x] Root `AGENTS.md` (and a `CLAUDE.md` that points to it): the package map, Node and pnpm
       versions, which commands to run for which change, generated files never to edit by hand
       (`packages/*/src/generated`, `api-reports/`, `docs/perf/gpu-benchmarks.md`, gallery
       thumbnails), when a changeset is needed, the bundle budget, and the visual-baseline
-      workflow on Linux.
-- [ ] One short `AGENTS.md` per package: what it owns, its tests, its public-API rules.
-- [ ] Taken from `CONTRIBUTING.md` and `ARCHITECTURE.md`, not a second copy: link where possible.
+      workflow on Linux. **Done (2026-12-07):** also lists the other generated outputs (fonts,
+      basemaps, docs reference) with the command that writes each.
+- [x] One short `AGENTS.md` per package: what it owns, its tests, its public-API rules. **Done:**
+      all 18 packages, `holochart-py` included; the architecture tests that guard a package are
+      named in its file.
+- [x] Taken from `CONTRIBUTING.md` and `ARCHITECTURE.md`, not a second copy: link where possible.
+      Both now link `AGENTS.md`.
 
 ### V3-AR2 — One planning index; retire stale documents · P0 · S
 
-- [ ] `docs/planning/README.md` lists every planning document, what it covers, whether it is
+- [x] `docs/planning/README.md` lists every planning document, what it covers, whether it is
       current, and which one wins in a conflict.
-- [ ] Move `plan.md`, `research.md`, `backlog.md` and `backlog-site.md` to `docs/planning/archive/`
+- [x] Move `plan.md`, `research.md`, `backlog.md` and `backlog-site.md` to `docs/planning/archive/`
       once their open items are mapped (v2's ID map already covers most). Keep `backlogv2.md` and
-      this file at the root, or move all of them together.
-- [ ] Mark archived documents with a first line saying so, so a search hit cannot be mistaken for
+      this file at the root, or move all of them together. **Done (2026-12-07):** the backlogs
+      stay at the root. `docs/planning/carried-over.md` lists every open checkbox of the archived
+      files and the v2 or v3 item that tracks it; 97 of 287 match a later item by ID, the rest
+      are marked untriaged there rather than guessed.
+- [x] Mark archived documents with a first line saying so, so a search hit cannot be mistaken for
       the current plan.
 
 ### V3-AR3 — Checks scoped to what changed · P1 · M
 
-- [ ] `pnpm verify` runs typecheck, lint and the unit tests for the packages a diff touches, and
-      prints the browser suites it would also need, with their commands.
-- [ ] Failures in the bundle budget, the API report and visual baselines print the exact command
-      that updates or explains them.
-- [ ] A list of known-flaky tests in one file, read by the test runners, so an agent does not
-      chase them.
+- [x] `pnpm verify` runs typecheck, lint and the unit tests for the packages a diff touches, and
+      prints the browser suites it would also need, with their commands. **Done (2026-12-07):**
+      `scripts/verify.ts` (`--base`, `--dry-run`); Prettier and ESLint on the changed files,
+      typecheck of the touched packages and their dependents, `vitest run --changed`. Also
+      reminds about changesets, generated files and Linux baselines. The rules are in
+      `scripts/verify-plan.ts`, tested in `tests/tools/verify-plan.test.ts`.
+- [x] Failures in the bundle budget, the API report and visual baselines print the exact command
+      that updates or explains them. **Done:** `pnpm size` runs size-limit through
+      `tests/bundle/size/check.ts`, which prints the steps on failure; a visual diff names its
+      diff image and the update command; the API report already printed `pnpm api:report` and
+      now also names the export lists.
+- [x] A list of known-flaky tests in one file, read by the test runners, so an agent does not
+      chase them. **Done:** `tests/known-flaky.ts`. Vitest retries a listed test twice and prints
+      its reason and check when it still fails; a Playwright reporter in the four suites marks
+      listed failures. It starts with the two `packages/holochart` cold-import timeouts.
 
 ### V3-AR4 — Clean working state between agent runs · P1 · S
 
 Evidence: eight stale worktrees in `.claude/worktrees/`; this branch carries ~670 uncommitted
 files.
 
-- [ ] Commit or split the current working tree before v3 work starts (it mixes V2-B2, C2, C5, C6
-      and C8 work and new demos).
+- [x] Commit or split the current working tree before v3 work starts (it mixes V2-B2, C2, C5, C6
+      and C8 work and new demos). **Done:** committed as `41a9908` (PR #57). The main checkout
+      has new uncommitted work since, from another session.
 - [ ] Remove the stale worktrees and document the multi-agent wave workflow in `AGENTS.md`,
-      including cleanup.
-- [ ] Exclude `.claude/worktrees` from the docs build, lint and search configs.
+      including cleanup. **Mostly done (2026-12-07):** the eight folders were copies from another
+      machine (their gitdirs pointed to `/Users/…`). The seven that matched their branch's commit
+      exactly are removed and `git worktree prune` dropped the dead entries; their branches stay.
+      Open: `export-configure-text` holds 12 changed files and 1 untracked file found nowhere
+      else, so it stays until the maintainer saves or drops that work.
+- [x] Exclude `.claude/worktrees` from the docs build, lint and search configs. **Done:**
+      `.gitignore` (so editors and ripgrep skip them), ESLint and Prettier (already), the docs
+      `srcExclude` and dev-server watcher.
 
 ---
+
+## Reviewed carryover from the older plans
+
+These are scoped follow-ups from the [carried-over ledger](docs/planning/carried-over.md). The
+source IDs identify the historical rows. Where an existing story already owns the work, use this
+checklist as its acceptance detail, not as a second feature commitment.
+
+### Carryover for native charts and customization
+
+Prioritize with V3-D2 and V3-C2. Exploratory items below are not release blockers by default.
+
+- [ ] `plan.md:581` — Evaluate extruded layout box shapes with lit materials alongside 3D-native charts.
+- [ ] `plan.md:945` — Decide whether a developer-facing deuteranopia palette warning complements the contrast tooling.
+- [ ] `plan.md:993` — Investigate custom marker texture fills without paying for an atlas in normal bundles.
+- [ ] `plan.md:1009` — Decide public forward and inverse coordinate projection helpers under the existing V3-D2 object API.
+- [ ] `plan.md:1010` — Define whether caller-owned three.js objects participate in picking and hover, and document the supported contract.
+- [ ] `plan.md:1058` — Add a size legend for variable-size points or document which supported alternatives cover it.
+- [ ] `plan.md:1165` — Evaluate a deterministic beeswarm layout option alongside current random strip jitter.
+- [ ] `plan.md:1258, backlog.md:1070` — Add an Express figure-factory dendrogram with a defined linkage/distance contract or explicitly narrow the supported methods.
+- [ ] `plan.md:1259` — Add an example combining a clustered heatmap and row/column dendrograms after the factory is available.
+- [ ] `plan.md:1292` — Evaluate 3D extrusion for candlesticks with a representative view and lighting.
+- [ ] `plan.md:1310` — Evaluate 3D funnel/pyramid shapes and depth in the native chart catalogue.
+- [ ] `plan.md:1319` — Evaluate a 3D-native gauge and its material/lighting behavior.
+- [ ] `plan.md:1340` — Evaluate layered hierarchy extrusion and depth steps in the 2.5D/3D chart catalogue.
+- [ ] `plan.md:1348` — Prototype a city treemap with tile height mapped to a second measure.
+- [ ] `plan.md:1369` — Evaluate extruded hierarchy ribbons in the existing 2.5D view.
+- [ ] `plan.md:1421` — Decide which mesh loaders belong in examples versus a separately loaded public helper.
+- [ ] `plan.md:1432` — Track animated streamtube flow, worker calculation and hover fallback independently from static tubes.
+
+### Carryover for performance evidence
+
+Use V3-W1, V3-S1 and V3-S2 for comparative evidence, and preserve the related V2-C2/V2-C3 measurements.
+
+- [ ] `plan.md:441` — Measure a controlled 2,000-label troika workload including update cost and cleanup.
+- [ ] `plan.md:442` — Measure nine scissored viewports against separate contexts. Shared rendering has shipped, but the original comparative measurement is not established here.
+- [ ] `plan.md:859` — Measure rectangular and polygonal selection over one million indexed points against the 50 ms target.
+- [ ] `plan.md:904` — Record the 10 × 10k traces, 100 points/frame streaming workload with real draw and frame pacing, not CPU-only jsdom.
+- [ ] `plan.md:1133` — Evaluate opt-in zoom-dependent histogram rebinning without changing default bin stability.
+- [ ] `plan.md:1138` — Keep GPU density binning for million-point inputs in V2-C3/V3-S1, with a CPU comparison.
+- [ ] `plan.md:1210` — Keep the 4096² heatmap first-draw gap and 60 fps pan target with V2-C2. Re-measure against a matched 2×2 chart.
+- [ ] `plan.md:1500` — Implement scatter point-density LOD under V2-C3/V3-S1. Do not silently replace normal scatter behavior.
+- [ ] `plan.md:1529` — Check which thick-line paths still need packed per-vertex colors or a constant-color fast path.
+- [ ] `plan.md:1530` — Profile per-fragment dash interval lookup against the existing thick-line shader on the same hardware.
+- [ ] `plan.md:1531` — Re-run the thick-line comparison against Line2 before carrying forward the old solid/dashed targets.
+- [ ] `backlog.md:235` — Reduce the remaining troika glyph generator context cost in shared rendering, or document the accepted budget.
+- [ ] `backlog.md:252` — Reproduce the post-restore GL buffer warning on current three.js before changing the restore path.
+- [ ] `backlog.md:542` — Keep the 4096² upload/memory gap in V2-C2 and compare packed and incremental upload options.
+- [ ] `backlog.md:1132` — Re-run key graph numbers on an idle reference runner and record machine/load evidence.
 
 ## Suggested waves
 

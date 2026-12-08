@@ -11,7 +11,6 @@ import type { CalcContext } from '@mk7s/holochart-runtime';
 import { sceneExtent, sceneScales } from '../scene/axes.ts';
 import type { SceneCalc } from '../scene/layout.ts';
 import { sceneOf } from '../scene/layout-defaults.ts';
-import { alphaShape, convexHull, delaunay2D } from './triangulate.ts';
 
 /** @experimental */
 export interface Mesh3dCalc extends SceneCalc {
@@ -60,24 +59,11 @@ export function explicitTriangles(
   return out;
 }
 
-/**
- * Triangles derived from the vertices (already scaled by `dataScale`): `alphahull` 0 → convex
- * hull, > 0 → alpha shape, otherwise → Delaunay along `delaunayaxis` (the other two axes in cyclic
- * order: `z` → (x, y), `x` → (y, z), `y` → (z, x)).
- */
-export function derivedTriangles(
-  alphahull: number,
-  delaunayaxis: 'x' | 'y' | 'z',
-  p: readonly [ArrayLike<number>, ArrayLike<number>, ArrayLike<number>],
-): Uint32Array {
-  if (alphahull === 0) return convexHull(p[0], p[1], p[2]);
-  if (alphahull > 0) return alphaShape(alphahull, p[0], p[1], p[2]);
-  const d = ['x', 'y', 'z'].indexOf(delaunayaxis);
-  return delaunay2D(p[(d + 1) % 3]!, p[(d + 2) % 3]!);
-}
+type Derive = typeof import('./triangulate.ts').derivedTriangles;
+let derive: Derive | undefined;
 
 /** The `mesh3d` calc. */
-export function calcMesh3d(trace: FullTrace, ctx: CalcContext): Mesh3dCalc {
+export function calcMesh3d(trace: FullTrace, ctx: CalcContext): Mesh3dCalc | Promise<Mesh3dCalc> {
   const s = sceneScales(ctx.fullLayout, sceneOf(trace));
   const col = (k: string): ArrayLike<unknown> =>
     isArrayLike(trace[k]) ? (trace[k] as ArrayLike<unknown>) : [];
@@ -91,27 +77,33 @@ export function calcMesh3d(trace: FullTrace, ctx: CalcContext): Mesh3dCalc {
     number,
     number,
   ];
-  let triangles: Uint32Array | null;
-  if (isArrayLike(trace['i']) && isArrayLike(trace['j']) && isArrayLike(trace['k'])) {
-    triangles = explicitTriangles(col('i'), col('j'), col('k'), count);
-  } else {
-    const scaled = [x, y, z].map((v, a) =>
-      Float64Array.from(v.subarray(0, count), (u) => u * dataScale[a]!),
-    ) as [Float64Array, Float64Array, Float64Array];
-    const alphahull = Number(trace['alphahull']);
-    triangles = derivedTriangles(
-      Number.isFinite(alphahull) ? alphahull : -1,
-      (trace['delaunayaxis'] ?? 'z') as 'x' | 'y' | 'z',
-      scaled,
-    );
-  }
-  return {
+  const result = (triangles: Uint32Array | null): Mesh3dCalc => ({
     x,
     y,
     z,
     count,
-    triangles: triangles ?? new Uint32Array(0),
     dataScale,
+    triangles: triangles ?? new Uint32Array(0),
     sceneExtremes: triangles ? { x: extents[0], y: extents[1], z: extents[2] } : {},
+  });
+  if (isArrayLike(trace['i']) && isArrayLike(trace['j']) && isArrayLike(trace['k'])) {
+    return result(explicitTriangles(col('i'), col('j'), col('k'), count));
+  }
+  const infer = (triangulate: Derive): Mesh3dCalc => {
+    ctx.signal?.throwIfAborted();
+    const scaled = [x, y, z].map((v, a) =>
+      Float64Array.from(v.subarray(0, count), (u) => u * dataScale[a]!),
+    ) as [Float64Array, Float64Array, Float64Array];
+    const alphahull = Number(trace['alphahull']);
+    return result(
+      triangulate(
+        Number.isFinite(alphahull) ? alphahull : -1,
+        (trace['delaunayaxis'] ?? 'z') as 'x' | 'y' | 'z',
+        scaled,
+      ),
+    );
   };
+  return derive
+    ? infer(derive)
+    : import('./triangulate.ts').then((m) => infer((derive = m.derivedTriangles)));
 }

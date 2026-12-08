@@ -213,7 +213,7 @@ labels and legend entries read right to left, numbers and Latin words inside the
 order, and Arabic letters join (initial, medial and final forms from the font). Each label's
 direction follows its first strong character.
 
-<Example id="locales/rtl-labels" />
+<Example id="locales/rtl-labels" no-poster />
 
 The built-in default font covers Latin scripts only. Arabic, Hebrew and other characters it lacks
 are drawn with troika's unicode fallback fonts (Noto), fetched from a CDN on first use. To stay
@@ -270,7 +270,7 @@ CJK text works the same way: the default font has no CJK glyphs, so they come fr
 fonts or from a registered family such as Noto Sans JP. A registered family draws the whole label,
 so pick one that also covers Latin letters and digits (CJK fonts do).
 
-<Example id="locales/japanese" />
+<Example id="locales/japanese" no-poster />
 
 ## Shipped locales
 

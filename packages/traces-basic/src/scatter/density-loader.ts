@@ -10,6 +10,7 @@ import type { Primitive } from '@mk7s/holochart-render';
 import type { TracePlotContext } from '@mk7s/holochart-runtime';
 import type { ScatterCalc } from './calc.ts';
 import type { AggregateMode, DensityController, DensityPrimitive } from './density.ts';
+import { hasMarkers } from './defaults.ts';
 import { markerOf } from './style.ts';
 
 type DensityModule = typeof import('./density.ts');
@@ -34,6 +35,16 @@ export function aggregateMode(trace: FullTrace): AggregateMode {
   return value === 'auto' || value === 'density' || value === 'hexbin' || value === 'kde'
     ? value
     : false;
+}
+
+/** Above this many packed xy pairs (128 MiB), aggregated scatter uses bounded GPU buffers. */
+export const DENSITY_PAGE_THRESHOLD = 16 * 1024 * 1024;
+
+/** The overview has no point-level index at this scale, even when configured to use a worker. */
+export function usesPagedDensity(trace: FullTrace, length: number): boolean {
+  return (
+    length > DENSITY_PAGE_THRESHOLD && hasMarkers(trace['mode']) && aggregateMode(trace) !== false
+  );
 }
 
 /** A stand-in while the density code loads: draws nothing, and `chart.ready` waits for it. */

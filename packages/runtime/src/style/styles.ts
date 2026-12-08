@@ -69,7 +69,7 @@ export function styleRulePaths(
 
 // ---- Style functions (E8.6) ---------------------------------------------------------------------
 
-const evaluated = new WeakMap<object, { datasets: unknown; out: unknown }>();
+const evaluated = new WeakMap<object, { datasets: unknown; revision: unknown; out: unknown }>();
 
 /**
  * The figure with every style function on a per-point (`arrayOk`) attribute of a registered trace
@@ -80,15 +80,16 @@ const evaluated = new WeakMap<object, { datasets: unknown; out: unknown }>();
 export function withStyleFunctions(figure: AnyFigure, core: Registry): AnyFigure {
   const data = figure.data;
   if (!Array.isArray(data)) return figure;
+  const revision = isPlainObject(figure.layout) ? figure.layout['datarevision'] : undefined;
   let changed = false;
   const out = data.map((trace: unknown, i) => {
     if (!isPlainObject(trace)) return trace;
     const hit = evaluated.get(trace);
     const next =
-      hit && hit.datasets === figure.datasets
+      hit && hit.datasets === figure.datasets && Object.is(hit.revision, revision)
         ? hit.out
-        : evaluateTrace(trace, i, figure.datasets, core);
-    evaluated.set(trace, { datasets: figure.datasets, out: next });
+        : evaluateTrace(trace, i, figure.datasets, revision, core);
+    evaluated.set(trace, { datasets: figure.datasets, revision, out: next });
     if (next !== trace) changed = true;
     return next;
   });
@@ -99,6 +100,7 @@ function evaluateTrace(
   trace: Readonly<Record<string, unknown>>,
   index: number,
   datasets: FigureInput['datasets'],
+  revision: unknown,
   core: Registry,
 ): Readonly<Record<string, unknown>> {
   const type = trace['type'];
@@ -113,7 +115,7 @@ function evaluateTrace(
       const path = prefix + key;
       if (typeof v === 'function' && isAttr(child) && child.arrayOk === true) {
         source ??= pointSource(
-          resolveDataRefs(trace, schema, datasets, `data[${index}]`).trace,
+          resolveDataRefs(trace, schema, datasets, `data[${index}]`, revision).trace,
           schema,
         );
         edits[path] = source

@@ -97,7 +97,7 @@ export class Animation {
   #order: readonly (number | undefined)[] | undefined;
   #queue: Entry[] = [];
   #current: Entry | undefined;
-  #currentName: string | null = null;
+  #currentName: string | null;
   #animating = false;
   #lastFrameAt = -Infinity;
   #timeToNext = 0;
@@ -118,7 +118,8 @@ export class Animation {
   /** The 2D chart each 3D subplot last turned from (V3-D1), to turn back into the same view. */
   readonly #flatFrom = new Map<string, Omit<FlatMorph, 'subplot' | 'direction' | 'z'>>();
 
-  constructor(host: AnimationHost) {
+  constructor(host: AnimationHost, initialFrame: string | null) {
+    this.#currentName = initialFrame;
     this.#host = host;
     host.remapped((order) => {
       this.#order = order;
@@ -715,8 +716,11 @@ export class Animation {
 }
 
 /** The animation state of a chart (created once per chart, on first use). */
-export function createAnimation(host: AnimationHost): Animation {
-  return new Animation(host);
+export function createAnimation(
+  host: AnimationHost,
+  initialFrame: string | null = null,
+): Animation {
+  return new Animation(host, initialFrame);
 }
 
 /** Build the pipeline hooks only when the chart first requests animation. */
@@ -758,5 +762,5 @@ export function createRuntimeAnimation(
       runtime.onRemap = listener;
     },
   };
-  return createAnimation(host);
+  return createAnimation(host, runtime.currentFrame);
 }

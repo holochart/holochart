@@ -21,6 +21,11 @@ export const configSchema = attr.object(
       dflt: 'hover',
       description: 'Show the modebar always (`true`), never (`false`) or on hover.',
     }),
+    shareable: attr.boolean({
+      dflt: false,
+      description:
+        'Show the Share button for copying a chart URL, opening the Holochart playground, and exporting images.',
+    }),
     modeBarButtonsToRemove: attr.infoArray({
       items: attr.string(),
       freeLength: true,
@@ -212,7 +217,7 @@ export const configSchema = attr.object(
       values: [true, false, 'auto'],
       dflt: false,
       description:
-        'Default execution preference for traces with worker support: graph layout, histogram/contour grids, isosurface/volume preparation, streamtube integration and scatter interaction indexes. `auto` switches on above each algorithm’s data-size threshold; other traces remain on the main thread. Whatever the setting, the hover index of a scatter trace of 1,000,000 points or more is built in a worker on first hover (in slices on the main thread where no worker can be created).',
+        'Default execution preference for traces with worker support: graph layout, histogram/contour grids, isosurface/volume preparation, streamtube integration and scatter interaction indexes. `auto` switches on above each algorithm’s data-size threshold; other traces remain on the main thread. When this setting is omitted, the 2D graph trace uses its own `auto` default. Whatever the setting, the hover index of a scatter trace of 1,000,000 points or more is built in a worker on first hover (in slices on the main thread where no worker can be created).',
     }),
     hoverRenderer: attr.enumerated({
       values: ['dom'],
@@ -232,6 +237,18 @@ export const configSchema = attr.object(
     debug: attr.boolean({
       dflt: false,
       description: 'Log update plans and pipeline timings to the console.',
+    }),
+    untrusted: attr.boolean({
+      dflt: false,
+      description:
+        'Treat the figure as untrusted input, such as one a model wrote: check figure-supplied URLs against `allowedOrigins`, remove links in text and custom modebar icons, and limit trace count, array and string lengths and nesting. Set it after any config that came with the figure, so the figure cannot turn it off.',
+    }),
+    allowedOrigins: attr.infoArray({
+      items: attr.string(),
+      freeLength: true,
+      dflt: [],
+      description:
+        "With `untrusted`: the origins (`'https://cdn.example.com'`, or `'self'` for the page's own) that `layout.images`, `marker.image`, custom `geojson` and `topojsonURL` may load from. `data:` URLs need no entry.",
     }),
   },
   { editType: 'plot', description: 'Chart configuration (non-visual behavior).' },

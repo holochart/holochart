@@ -5,6 +5,8 @@ The Python bridge is not an npm package, so changesets do not cover it. Its vers
 
 ## Unreleased
 
+- The wheel includes `py.typed`. CI checks the bridge with Ruff and strict mypy and verifies
+  that a project using the installed wheel can see the public Python types.
 - Published to PyPI by the release workflow after each npm release (trusted publishing, sdist
   and a wheel built from it, install-tested before upload), once `PYPI_PUBLISHING` is switched on.
 - `pio.renderers.default = "holochart"` works without importing holochart: the wheel registers
@@ -21,3 +23,5 @@ The Python bridge is not an npm package, so changesets do not cover it. Its vers
   `st_holochart` draws figures that carry Streamlit's placeholder Plotly template with plotly.py's
   default template instead.
 - Uses only Plotly's public renderer API.
+- `static=True` embeds a PNG alongside notebook widgets, including Plotly renderer outputs.
+  `to_image` and `write_image` use the locally installed headless export CLI.

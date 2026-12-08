@@ -10,11 +10,13 @@ import type {
   LayoutGrid,
   LayoutMargin,
   LayoutSelection,
+  LayoutSelectionLine,
   LayoutTitleFont,
   LayoutTransition,
   LayoutUniformtext,
   LayoutXaxis,
   LayoutYaxis,
+  TraceDomain,
 } from '@mk7s/holochart-core';
 
 import type {
@@ -61,6 +63,15 @@ import type {
   SankeyTrace,
   SunburstTrace,
 } from '@mk7s/holochart-traces-hier';
+
+import type {
+  ChoroplethmapTrace,
+  ChoroplethmapboxTrace,
+  DensitymapTrace,
+  DensitymapboxTrace,
+  ScattermapTrace,
+  ScattermapboxTrace,
+} from '@mk7s/holochart-traces-map';
 
 import type {
   BarpolarTrace,
@@ -235,6 +246,12 @@ export interface TraceTypes {
   sankey: SankeyTrace;
   sunburst: SunburstTrace;
   treemap: TreemapTrace;
+  choroplethmap: ChoroplethmapTrace;
+  choroplethmapbox: ChoroplethmapboxTrace;
+  densitymap: DensitymapTrace;
+  densitymapbox: DensitymapboxTrace;
+  scattermap: ScattermapTrace;
+  scattermapbox: ScattermapboxTrace;
   beeswarm: BeeswarmTrace;
   box: BoxTrace;
   histogram: HistogramTrace;
@@ -703,6 +720,46 @@ export type Layout = {
    */
   extendtreemapcolors?: boolean;
   /**
+   * A Web Mercator tile-map subplot.
+   */
+  map?: LayoutMap;
+  /**
+   * Subplot `map2`: the same attributes as `map`.
+   */
+  map2?: LayoutMap;
+  /**
+   * Subplot `map3`: the same attributes as `map`.
+   */
+  map3?: LayoutMap;
+  /**
+   * Subplot `map4`: the same attributes as `map`.
+   */
+  map4?: LayoutMap;
+  /**
+   * Subplot `map5`: the same attributes as `map`.
+   */
+  map5?: LayoutMap;
+  /**
+   * Subplot `map6`: the same attributes as `map`.
+   */
+  map6?: LayoutMap;
+  /**
+   * Subplot `map7`: the same attributes as `map`.
+   */
+  map7?: LayoutMap;
+  /**
+   * Subplot `map8`: the same attributes as `map`.
+   */
+  map8?: LayoutMap;
+  /**
+   * Subplot `map9`: the same attributes as `map`.
+   */
+  map9?: LayoutMap;
+  /**
+   * Further `map` containers (`map10`, …): the same attributes as `map`, not type-checked.
+   */
+  [key: `map${number}`]: unknown;
+  /**
    * How violines of different traces at the same position combine: side by side (`group`) or drawn over each other (`overlay`).
    *
    * @defaultValue `"overlay"`
@@ -848,6 +905,14 @@ export type Layout = {
    * The modebar: toolbar with zoom, pan, select and export.
    */
   modebar?: LayoutModebar;
+  /**
+   * Styles new box and lasso selections.
+   */
+  newselection?: LayoutNewselection;
+  /**
+   * Styles the selection being edited.
+   */
+  activeselection?: LayoutActiveselection;
   /**
    * Lines, rectangles, ellipses and paths in data or paper coordinates.
    */
@@ -1937,6 +2002,86 @@ export interface LayoutGeoLataxis {
    * @defaultValue `"solid"`
    */
   griddash?: string;
+}
+
+/**
+ * A Web Mercator tile-map subplot.
+ */
+export interface LayoutMap {
+  /**
+   * Map center in longitude and latitude.
+   */
+  center?: LayoutMapCenter;
+  /**
+   * Web Mercator zoom level.
+   *
+   * Range: 0 – 24
+   */
+  zoom?: number;
+  /**
+   * Map rotation in degrees.
+   */
+  bearing?: number;
+  /**
+   * Camera tilt in degrees.
+   *
+   * Range: 0 – 85
+   */
+  pitch?: number;
+  /**
+   * A MapLibre style object or HTTP(S) style URL. Defaults to white-bg (no tile requests).
+   */
+  style?: unknown;
+  /**
+   * Additional raster tile layers with sourcetype, source, sourceattribution and opacity.
+   */
+  layers?: unknown;
+  /**
+   * Where this trace is drawn, as a part of the plot area.
+   */
+  domain?: TraceDomain;
+  /**
+   * Restrict panning to a bounding box in degrees.
+   */
+  bounds?: LayoutMapBounds;
+}
+
+/**
+ * Map center in longitude and latitude.
+ */
+export interface LayoutMapCenter {
+  /**
+   * Map center longitude in degrees.
+   */
+  lon?: number;
+  /**
+   * Map center latitude in degrees.
+   *
+   * Range: -90 – 90
+   */
+  lat?: number;
+}
+
+/**
+ * Restrict panning to a bounding box in degrees.
+ */
+export interface LayoutMapBounds {
+  /**
+   * Western edge, degrees of longitude.
+   */
+  west?: number;
+  /**
+   * Eastern edge, degrees of longitude.
+   */
+  east?: number;
+  /**
+   * Southern edge, degrees of latitude.
+   */
+  south?: number;
+  /**
+   * Northern edge, degrees of latitude.
+   */
+  north?: number;
 }
 
 /**
@@ -3922,13 +4067,43 @@ export interface LayoutModebar {
 }
 
 /**
+ * Styles new box and lasso selections.
+ */
+export interface LayoutNewselection {
+  /**
+   * Outline style.
+   */
+  line?: LayoutSelectionLine;
+}
+
+/**
+ * Styles the selection being edited.
+ */
+export interface LayoutActiveselection {
+  /**
+   * Fill color of the active selection.
+   *
+   * @defaultValue `"rgba(0,0,0,0)"`
+   */
+  fillcolor?: string;
+  /**
+   * Opacity of the active selection.
+   *
+   * Range: 0 – 1
+   *
+   * @defaultValue `0.5`
+   */
+  opacity?: number;
+}
+
+/**
  * One item of `shapes`.
  *
  * Template defaults for every item go in `shapedefaults`.
  */
 export interface LayoutShape {
   /**
-   * Draw this shape (`legendonly` hides it until legend entries for shapes land).
+   * Draw this shape. `legendonly` hides the shape while keeping its legend entry.
    *
    * @defaultValue `true`
    */
@@ -4026,17 +4201,29 @@ export interface LayoutShape {
    */
   editable?: boolean;
   /**
-   * Legend entry for this shape (declared; not drawn yet).
+   * Show this shape in the legend, using its name or label as the entry text.
    *
    * @defaultValue `false`
    */
   showlegend?: boolean;
   /**
-   * Legend group (declared; not used yet).
+   * The legend this item is shown in: `'legend'` (`layout.legend`), `'legend2'` (`layout.legend2`), ….
+   *
+   * @defaultValue `"legend"`
+   */
+  legend?: 'legend' | `legend${number}`;
+  /**
+   * Traces and shapes in the same legend group toggle together.
    *
    * @defaultValue `""`
    */
   legendgroup?: string;
+  /**
+   * Sort key for legend entries: lower ranks come first. At equal ranks, shapes follow traces and each keeps input order.
+   *
+   * @defaultValue `1000`
+   */
+  legendrank?: number;
   /**
    * Text label drawn with the shape.
    */
@@ -4207,23 +4394,39 @@ export interface LayoutShapeLabelFont {
  */
 export interface LayoutNewshape {
   /**
-   * Draw this shape (`legendonly` hides it until legend entries for shapes land).
+   * Draw this shape. `legendonly` hides the shape while keeping its legend entry.
    *
    * @defaultValue `true`
    */
   visible?: true | false | 'legendonly';
   /**
-   * Legend entry for this shape (declared; not drawn yet).
+   * Show this shape in the legend, using its name or label as the entry text.
    *
    * @defaultValue `false`
    */
   showlegend?: boolean;
   /**
-   * Legend group (declared; not used yet).
+   * Legend name for newly drawn shapes.
+   */
+  name?: string;
+  /**
+   * The legend this item is shown in: `'legend'` (`layout.legend`), `'legend2'` (`layout.legend2`), ….
+   *
+   * @defaultValue `"legend"`
+   */
+  legend?: 'legend' | `legend${number}`;
+  /**
+   * Traces and shapes in the same legend group toggle together.
    *
    * @defaultValue `""`
    */
   legendgroup?: string;
+  /**
+   * Sort key for legend entries: lower ranks come first. At equal ranks, shapes follow traces and each keeps input order.
+   *
+   * @defaultValue `1000`
+   */
+  legendrank?: number;
   /**
    * Outline of new shapes.
    */

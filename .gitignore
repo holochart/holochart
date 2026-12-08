@@ -1,5 +1,7 @@
 # Dependencies
 node_modules/
+# Agent worktrees: whole checkouts of other branches (AGENTS.md, "Several agents at once")
+.claude/worktrees/
 .pnpm-store/
 # Local environments and the plain HTML preview from the source-install guide
 /.venv-holochart/
@@ -51,6 +53,9 @@ Thumbs.db
 release-artifacts/
 
 apps/docs/public/gallery/artifacts/
+# Gallery figures as JSON (tools/gallery-gen figures.spec.ts, V3-AG7) and the figure JSON Schema (V3-AG2)
+apps/docs/public/gallery/figures/
+apps/docs/public/schema/
 
 # Local production rollback archive
 apps/docs/.vitepress/rollback/
@@ -60,6 +65,18 @@ performance-results/
 performance-base/
 .bench-base/
 
+# PL-M1 page-load benchmark outputs (pnpm bench:load) and CI's baseline
+page-load-results/
+page-load-device-pages/
+docs-vitals-results/
+page-load-base/
+
 # V3-W1 comparison benchmark: pinned plotly.js and d3 builds (tools/bench/src/compare/libraries.ts)
 tools/bench/.vendor/
 examples/.scaffold-*/
+
+# The MCP server data (packages/mcp/scripts/gen-data.ts).
+packages/mcp/generated/
+
+# Local Cloudflare (wrangler) dev state
+.wrangler/

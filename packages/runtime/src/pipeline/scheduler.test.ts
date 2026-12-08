@@ -44,6 +44,28 @@ describe('pipeline scheduler', () => {
     expect(state.plan).toBeNull();
   });
 
+  it('retains the original waiter when a resumed draw schedules a follow-up', async () => {
+    const { state, chart } = pipeline();
+    const order: string[] = [];
+    let follow: Promise<unknown> | undefined;
+    vi.mocked(run)
+      .mockImplementationOnce(async () => {
+        await Promise.resolve();
+        follow = schedule(state, (plan) => plan.layout.add('layout'));
+      })
+      .mockImplementationOnce(() => {
+        order.push('follow-up draw');
+      });
+    state.events.on('afterplot', () => order.push('afterplot'));
+
+    const initial = schedule(state, (plan) => {
+      plan.layout.add('calc');
+    });
+    expect(await initial).toBe(chart);
+    expect(await follow).toBe(chart);
+    expect(order).toEqual(['afterplot', 'follow-up draw', 'afterplot']);
+  });
+
   it('rejects a malformed call without losing another pending update', async () => {
     const { state, chart } = pipeline();
     const first = schedule(state, (p) => p.layout.add('layout'));
@@ -113,12 +135,15 @@ describe('pipeline scheduler', () => {
   it('ignores inaccessible-description failures and still settles the update', async () => {
     const { state, chart } = pipeline();
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const afterInitialPaint = vi.fn();
     state.a11y = {
       invalidate: () => {
         throw new Error('description failed');
       },
+      afterInitialPaint,
     } as unknown as A11yMirror;
     expect(await schedule(state, () => undefined)).toBe(chart);
+    expect(afterInitialPaint).toHaveBeenCalledOnce();
     expect(warn).toHaveBeenCalledWith(
       'holochart: updating the accessible description failed',
       expect.any(Error),

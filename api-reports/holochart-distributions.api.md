@@ -14,14 +14,22 @@ import { beeswarmDodge } from '@mk7s/holochart-traces-stats';
 import { beeswarmDodgeSlots } from '@mk7s/holochart-traces-stats';
 import { BeeswarmRow } from '@mk7s/holochart-traces-stats';
 import { BeeswarmSide } from '@mk7s/holochart-traces-stats';
+import { BeeswarmTrace } from '@mk7s/holochart-traces-stats';
+import { BeeswarmTraceMarker } from '@mk7s/holochart-traces-stats';
+import { BeeswarmTraceMarkerLine } from '@mk7s/holochart-traces-stats';
 import { horizon } from '@mk7s/holochart-traces-stats';
 import { horizonAttributes } from '@mk7s/holochart-traces-stats';
 import { HorizonCalc } from '@mk7s/holochart-traces-stats';
 import { HorizonRow } from '@mk7s/holochart-traces-stats';
+import { HorizonTrace } from '@mk7s/holochart-traces-stats';
+import { HorizonTraceNegative } from '@mk7s/holochart-traces-stats';
+import { HorizonTracePositive } from '@mk7s/holochart-traces-stats';
 import { ridgeline } from '@mk7s/holochart-traces-stats';
 import { ridgelineAttributes } from '@mk7s/holochart-traces-stats';
 import { RidgelineCalc } from '@mk7s/holochart-traces-stats';
 import { RidgelineRow } from '@mk7s/holochart-traces-stats';
+import { RidgelineTrace } from '@mk7s/holochart-traces-stats';
+import { RidgelineTraceLine } from '@mk7s/holochart-traces-stats';
 import { tracesDistributions } from '@mk7s/holochart-traces-stats';
 
 export { beeswarm }
@@ -38,6 +46,12 @@ export { BeeswarmRow }
 
 export { BeeswarmSide }
 
+export { BeeswarmTrace }
+
+export { BeeswarmTraceMarker }
+
+export { BeeswarmTraceMarkerLine }
+
 export { horizon }
 
 export { horizonAttributes }
@@ -46,6 +60,12 @@ export { HorizonCalc }
 
 export { HorizonRow }
 
+export { HorizonTrace }
+
+export { HorizonTraceNegative }
+
+export { HorizonTracePositive }
+
 export { ridgeline }
 
 export { ridgelineAttributes }
@@ -53,6 +73,10 @@ export { ridgelineAttributes }
 export { RidgelineCalc }
 
 export { RidgelineRow }
+
+export { RidgelineTrace }
+
+export { RidgelineTraceLine }
 
 export { tracesDistributions }
 

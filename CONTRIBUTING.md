@@ -5,8 +5,12 @@ Thanks for helping build Holochart. The project is in alpha (`0.1.0-alpha.0` is 
 wins; please fix the document in the same PR.
 
 Background reading: [README.md](README.md), [ARCHITECTURE.md](ARCHITECTURE.md),
-[plan.md](plan.md), the ADRs in [docs/adr/](docs/adr/), and the release docs in
+the [planning index](docs/planning/README.md), the ADRs in [docs/adr/](docs/adr/), and the release docs in
 [docs/release/](docs/release/README.md).
+
+Coding agents start at [AGENTS.md](AGENTS.md): which checks to run for which change, the files
+not to edit by hand, and how parallel agents share the repository. Each package has its own
+`AGENTS.md`.
 
 Holochart is licensed under the [MIT License](LICENSE). By contributing, you agree that your
 contributions are licensed under the same terms. Everyone taking part follows the
@@ -50,6 +54,7 @@ Run everything from the repository root.
 | `pnpm test:visual:update`  | Rewrite visual baselines (same as `pnpm test:visual -u`)       |
 | `pnpm test:visual:report`  | Summarize the last visual run: pixelmatch vs exact diffs       |
 | `pnpm test:bundle`         | Build `@mk7s/holochart` and smoke-test its IIFE in Chromium    |
+| `pnpm test:maps`           | Check tile maps in Chromium with local fixtures                |
 | `pnpm size`                | Build packages and check bundle-size budgets (size-limit)      |
 | `pnpm api:report`          | Build packages and regenerate the API reports (`api-reports/`) |
 | `pnpm api:check`           | Build packages and fail if an API report is out of date        |
@@ -66,31 +71,8 @@ CI does that nightly. See [docs/release/browser-support.md](docs/release/browser
 
 ## Repository layout
 
-```
-packages/        Published libraries (@mk7s/holochart and @mk7s/holochart-*)
-  core/          Figure model, schema system, validation, defaults, update planner
-  render/        three.js layer: renderer, viewports, GPU primitives, picking
-  runtime/       createChart, register, pipeline orchestration (ADR-019)
-  components/    Axes, legend, colorbar, annotations, shapes, hover labels, modebar
-  traces-basic/  scatter, bar, pie, table
-  themes/        Templates, palettes, colorscales
-  express/       Express API (hx.scatter(data, …)): tables to figures, facets, frames
-  holochart/     Full bundle
-apps/sandbox/    Vite dev sandbox (pnpm dev)
-apps/docs/       Docs site (VitePress), served at mk7s.dev/holochart/
-examples/        Canonical examples: sandbox, docs, gallery, and visual tests
-  _lib/          Example contract (types.ts), seeded RNG (rng.ts), helpers
-  _dev/          Primitive-level dev examples
-tests/visual/    Playwright visual regression harness and baselines
-tests/bundle/    IIFE smoke test and bundle-size entries (size-limit)
-tests/property/  fast-check seeding for the unit suite (Vitest setup file)
-tools/           Internal tooling (schema-gen, ...)
-deploy/          Docs proxy for mk7s.dev (Cloudflare)
-docs/adr/        Architecture Decision Records
-docs/release/    Versioning policy, bundle size, release process, docs hosting
-api-reports/     Exports and stability tags of every package, generated (pnpm api:report)
-plan.md          The project plan
-```
+See the [package map in AGENTS.md](AGENTS.md#package-map) for the workspace packages
+and the source, docs, examples, tests, and tooling directories.
 
 Workspace packages resolve to each other's TypeScript sources through the `source` export
 condition, so you never need to build a dependency before using it in the sandbox, tests, or
@@ -147,8 +129,9 @@ plus repo-tooling tests under `tests/` (lint rules, visual-diff helpers, propert
 Keep data-pipeline code (validation, defaults, calc, layout) pure so it can be tested without a
 GPU. `fast-check` is available for property-based tests (see below).
 
-`pnpm test:coverage` enforces 90% coverage for `packages/core` (lines, functions, branches,
-statements); the trace-calc threshold (85%) is still planned.
+`pnpm test:coverage` enforces 90% coverage for `packages/core` and 85% for the
+`src/**/calc*.ts` group in each trace package. Those thresholds apply to lines, functions,
+branches, and statements. See [vitest.config.ts](vitest.config.ts) for all enforced thresholds.
 
 ### Property tests
 
@@ -310,6 +293,10 @@ positive, disable it on that line with a comment explaining why.
 ESLint 10 flat config (ESLint recommended, typescript-eslint recommended, eslint-config-prettier,
 plus the local rule above) and Prettier 3 (single quotes, 100-column width, trailing commas). Run
 `pnpm lint` and `pnpm format` before pushing; CI runs `pnpm format:check`.
+Every new public package export needs a nonempty TSDoc `@example` at its declaration. Existing
+missing examples are warnings tracked by declaration. After adding examples or removing public
+exports, run `pnpm lint:examples:prune` and include the smaller baseline in your change. CI
+checks it against the base revision so a fixed entry cannot be traded for a different warning.
 
 ## Branching and commits
 

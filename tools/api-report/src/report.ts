@@ -165,8 +165,8 @@ function declaredName(lines: readonly string[], from: number): string | undefine
  * Turn the report API Extractor wrote for `pkg` into the committed one: LF newlines, sorted union
  * members, a stability note under the header, the effective stability on every top-level
  * declaration (see the module comment), and a note on namespaces re-exported from experimental
- * packages. Diagnostics retain their file, code and message, but not generated line and column
- * numbers, which can move when declaration bundling changes.
+ * packages. Generated declaration chunk hashes, and line and column numbers (which move when
+ * declaration bundling changes), are omitted from warning paths.
  *
  * @param experimentalPackages - Names of the workspace packages that are experimental by default.
  */
@@ -208,7 +208,14 @@ export function finishReport(
     if (exported && experimentalNamespaces.has(exported[1]!)) {
       out.push('// @experimental (every export of the package, unless marked @public there)');
     }
-    out.push(line.replace(/^(\/\/ [^\s]+\.d\.[cm]?ts):\d+:\d+( - \(ae-[\w-]+\) )/, '$1$2'));
+    out.push(
+      line
+        .replace(
+          /^(\/\/ dist\/[\w/.-]+)-[\w-]{8}(\.d\.[cm]?ts(?::\d+:\d+)? - \(ae-[\w-]+\) )/,
+          '$1-[chunk]$2',
+        )
+        .replace(/^(\/\/ [^\s]+\.d\.[cm]?ts):\d+:\d+( - \(ae-[\w-]+\) )/, '$1$2'),
+    );
     if (DO_NOT_EDIT.test(line)) out.push('>', ...headerNote(pkg));
   }
   return `${out.join('\n').trimEnd()}\n`;
@@ -292,17 +299,14 @@ export interface ListedBundle {
   readonly packages: readonly string[];
   /** Exports of those packages it leaves out on purpose. */
   readonly except: readonly string[];
-  /**
-   * Its optional subpath entries (reports of their own, e.g. `@mk7s/holochart/distributions`):
-   * what they export counts as exported by the bundle.
-   */
-  readonly subpaths?: readonly string[];
+  /** Additional published entry points that can carry an owning package's exports. */
+  readonly subpaths?: Readonly<Record<string, readonly string[]>>;
 }
 
 /**
  * Checks a bundle's export list against the packages it lists: every stable or experimental
- * export of theirs is exported by the bundle (or is an exception), and none of their `@internal`
- * exports is. Returns one line per problem.
+ * export of theirs is exported by the bundle or an assigned subpath (or is an exception), and
+ * none of their `@internal` exports is. Returns one line per problem.
  *
  * @param reports - Finished reports by package name.
  */
@@ -314,13 +318,6 @@ export function listedBundleProblems(
   if (own === undefined) return [`${bundle.name}: no report`];
   const listed = exportedNames(own);
   const problems: string[] = [];
-  for (const subpath of bundle.subpaths ?? []) {
-    const entry = reports.get(subpath);
-    if (entry === undefined) problems.push(`${subpath}: no report`);
-    else
-      for (const [name, kind] of exportedNames(entry))
-        if (!listed.has(name)) listed.set(name, kind);
-  }
   const except = new Set(bundle.except);
   for (const pkg of bundle.packages) {
     const report = reports.get(pkg);
@@ -328,13 +325,27 @@ export function listedBundleProblems(
       problems.push(`${pkg}: no report`);
       continue;
     }
+    const optional = new Map<string, ReturnType<typeof exportedNames>>();
+    for (const subpath of bundle.subpaths?.[pkg] ?? []) {
+      const entry = reports.get(subpath);
+      if (entry === undefined) problems.push(`${subpath}: no report`);
+      else optional.set(subpath, exportedNames(entry));
+    }
     for (const [name, kind] of exportedNames(report)) {
       if (kind === 're-export') continue;
       if (kind === 'internal') {
         if (listed.get(name) === 're-export') {
           problems.push(`${name} of ${pkg} is @internal: ${bundle.name} must not export it`);
         }
-      } else if (!listed.has(name) && !except.has(name)) {
+        for (const [subpath, exports] of optional) {
+          if (exports.get(name) === 're-export')
+            problems.push(`${name} of ${pkg} is @internal: ${subpath} must not export it`);
+        }
+      } else if (
+        !listed.has(name) &&
+        !except.has(name) &&
+        ![...optional.values()].some((exports) => exports.has(name))
+      ) {
         problems.push(
           `${name} of ${pkg} (${kind}) is not exported by ${bundle.name}: add it to the ` +
             `bundle's export list, or tag it @internal`,

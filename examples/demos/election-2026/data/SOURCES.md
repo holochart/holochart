@@ -63,7 +63,7 @@ renderer uses the same map assets as the other geographic examples.
   children and a root total of 435. The views are alternative encodings of the same data.
 - Region membership is static. Historical lines connect decennial allocation snapshots;
   the filled regional area is not a measurement of annual changes between censuses.
-- House changes subtract the prior election's *initial* party division. They are net
+- House changes subtract the prior election's _initial_ party division. They are net
   seat-count changes, not a count of individual districts that flipped.
 - Parallel coordinates and the 3D scatter join **2020 apportionment population** and
   **2024 votes** as labeled. Their ratio is not eligible-voter turnout. Their association

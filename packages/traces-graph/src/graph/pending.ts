@@ -368,24 +368,30 @@ export const BUNDLES = new Kept<KeptBundle>();
 
 // ---- The code -------------------------------------------------------------------------------------------
 
-/** The lazy chunk: the worker's client and the bundling. */
+/** The lazy chunk for the worker's client. */
 export type LayoutCode = typeof import('./layout-code.ts');
 
-let code: LayoutCode | undefined;
 let loading: Promise<LayoutCode> | undefined;
+let bundleCode: typeof import('../layout/bundle/index.ts').bundleLinks | undefined;
+let loadingBundles: Promise<void> | undefined;
 
-/** Load the worker's client and the bundling, once. */
-export function loadLayoutCode(): Promise<LayoutCode> {
-  loading ??= import('./layout-code.ts').then((m) => (code = m));
-  return loading;
+/** Load the worker's client once. Fetch the local bundler only for a request with bundled links. */
+export function loadLayoutCode(bundle = false): Promise<LayoutCode> {
+  const layout = (loading ??= import('./layout-code.ts'));
+  if (!bundle) return layout;
+  loadingBundles ??= import('./layout-bundling.ts').then(({ bundleLinks }) => {
+    bundleCode = bundleLinks;
+  });
+  return Promise.all([layout, loadingBundles]).then(([code]) => code);
 }
 
 /** Forget every answer, and that the code was loaded (for tests). */
 export function clearPending(): void {
   LAYOUTS.clear();
   BUNDLES.clear();
-  code = undefined;
   loading = undefined;
+  bundleCode = undefined;
+  loadingBundles = undefined;
 }
 
 /**
@@ -395,5 +401,5 @@ export function clearPending(): void {
 export function bundlerNow():
   | ((positions: BundlePositions, graph: BundleGraph, options: BundleOptions) => BundleResult)
   | undefined {
-  return code?.bundleLinks;
+  return bundleCode;
 }

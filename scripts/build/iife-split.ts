@@ -14,6 +14,11 @@
  *   checks at build time that every name the add-on imports from them exists on the main script's
  *   side (for the packages read from `Holochart` itself: in the public export list or in
  *   `iife/addon-shared.ts`), and fails the build if the add-on bundles any other module.
+ * - `holochart-geo.iife.min.js` (`packages/holochart/src/iife-geo.ts`, ADR-026): the geo package
+ *   with its lazy code and its dependencies (d3-geo, d3-geo-projection, topojson-client), built by
+ *   {@link iifeGeoAddonPlugin} with the same sharing and the same checks. Its basemap loader is
+ *   `chunks.script.ts` (the 1:110m data inlined), and the 1:50m data becomes two JSON files next to
+ *   the script ({@link GEO_DATA_FILES}).
  */
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -73,9 +78,13 @@ export const ADDON_GLOBALS: Readonly<Record<string, string>> = {
   '@mk7s/holochart-render': 'Holochart.render',
 };
 
-/** Runs before the add-on's wrapper reads {@link ADDON_GLOBALS}: fail loudly without the main script. */
-export const ADDON_BANNER =
-  'if(typeof Holochart!="object"||!Holochart||!Holochart.__iife)throw new Error("[holochart] holochart-3d.iife.min.js needs holochart.iife.min.js: load it first (<script src=\\".../holochart.iife.min.js\\"></script> before this script).");';
+/** Runs before an add-on's wrapper reads {@link ADDON_GLOBALS}: fail loudly without the main script. */
+export function addonBanner(script: string): string {
+  return `if(typeof Holochart!="object"||!Holochart||!Holochart.__iife)throw new Error("[holochart] ${script} needs holochart.iife.min.js: load it first (<script src=\\".../holochart.iife.min.js\\"></script> before this script).");`;
+}
+
+/** {@link addonBanner} of the 3D add-on. */
+export const ADDON_BANNER = addonBanner('holochart-3d.iife.min.js');
 
 /** The slice of rolldown's plugin API used here (rolldown is not resolvable from `scripts/`). */
 interface PluginContext {
@@ -229,40 +238,41 @@ function exportedNames(program: AstNode): string[] {
   return names;
 }
 
-/**
- * rolldown plugin of the 3D add-on (see the module comment). `threeModule`: absolute path of
- * `packages/holochart/src/iife/three.ts` (the three.js names the main script shares); `entry`:
- * absolute path of the add-on entry; `globalModules`: absolute paths of the modules whose named
- * exports are the properties of `window.Holochart` (the public list, `exports.ts`, and the
- * `@internal` names shared with the add-on, `iife/addon-shared.ts`, which is the last one).
- */
-export function iife3DAddonPlugin(options: {
+/** What an add-on's build is allowed to bundle, and how its messages name it. */
+interface AddonSpec {
+  /** The add-on in messages: `3D add-on`, `geo add-on`. */
+  label: string;
+  /** The plugin's name suffix: `iife-3d`, `iife-geo`. */
+  name: string;
+  /** The one Holochart package the add-on bundles (any other must be shared or is an error). */
+  bundles: string;
+  /** Whether the add-on may bundle a module (besides its entry and `\0` virtual modules). */
+  owns(id: string): boolean;
+}
+
+interface AddonOptions {
   threeModule: string;
   entry: string;
   globalModules: readonly string[];
-}) {
+}
+
+/** The shared part of the add-on plugins: shared packages external, imports checked, bundle checked. */
+function addonPlugin(spec: AddonSpec, options: AddonOptions) {
   const imports: SharedImport[] = [];
   return {
-    name: 'holochart:iife-3d',
+    name: `holochart:${spec.name}`,
     resolveId: {
       order: 'pre' as const,
       handler(source: string, importer: string | undefined) {
-        if (source === RENDER_3D_CHUNKS) return RENDER_3D_CHUNKS_ID;
         const pkg = sharedPackage(source, importer);
         if (pkg) return { id: pkg, external: true };
-        if (source.startsWith('@mk7s/holochart') && source !== '@mk7s/holochart-traces-3d') {
+        if (source.startsWith('@mk7s/holochart') && source !== spec.bundles) {
           throw new Error(
-            `[holochart:iife-3d] ${importer ? relative(importer) : '?'} imports ${source}, which the main script doesn't share with add-ons (see ADDON_GLOBALS).`,
+            `[holochart:${spec.name}] ${importer ? relative(importer) : '?'} imports ${source}, which the main script doesn't share with add-ons (see ADDON_GLOBALS).`,
           );
         }
         return null;
       },
-    },
-    load(id: string) {
-      if (id !== RENDER_3D_CHUNKS_ID) return null;
-      const chunk = (file: string) => JSON.stringify(path.join(RENDER_SRC, 'primitives', file));
-      const presentation = JSON.stringify(path.join(RENDER_SRC, 'effects', 'presentation.ts'));
-      return `export * as mesh from ${chunk('mesh-lazy.ts')};\nexport * as linesMarkers3D from ${chunk('lines-markers-3d.ts')};\nexport * as extrusion from ${chunk('extrusion-lazy.ts')};\nexport * as presentation from ${presentation};\n`;
     },
     transform: {
       filter: { id: /\.ts$/ },
@@ -297,26 +307,133 @@ export function iife3DAddonPlugin(options: {
       }
       if (missing.length > 0) {
         this.error(
-          `the 3D add-on imports names the main script doesn't share:\n  ${[...new Set(missing)].join('\n  ')}`,
+          `the ${spec.label} imports names the main script doesn't share:\n  ${[...new Set(missing)].join('\n  ')}`,
         );
       }
     },
     generateBundle(this: PluginContext, _options: unknown, bundle: Record<string, Chunk>) {
-      const allowed = (id: string) =>
-        id === options.entry ||
-        id === RENDER_3D_CHUNKS_ID ||
+      const extra = Object.values(bundle)
+        .flatMap((chunk) => chunk.moduleIds ?? [])
+        .filter((id) => id !== options.entry && !id.startsWith('\0') && !spec.owns(id));
+      if (extra.length > 0) {
+        this.error(
+          `the ${spec.label} must bundle only its own code (the rest comes from the main script):\n  ${extra.map(relative).join('\n  ')}`,
+        );
+      }
+    },
+  };
+}
+
+/**
+ * rolldown plugin of the 3D add-on (see the module comment). `threeModule`: absolute path of
+ * `packages/holochart/src/iife/three.ts` (the three.js names the main script shares); `entry`:
+ * absolute path of the add-on entry; `globalModules`: absolute paths of the modules whose named
+ * exports are the properties of `window.Holochart` (the public list, `exports.ts`, and the
+ * `@internal` names shared with the add-on, `iife/addon-shared.ts`, which is the last one).
+ */
+export function iife3DAddonPlugin(options: AddonOptions) {
+  const base = addonPlugin(
+    {
+      label: '3D add-on',
+      name: 'iife-3d',
+      bundles: '@mk7s/holochart-traces-3d',
+      owns: (id) =>
         TRACES_3D_MODULE.test(id) ||
         RENDER_3D_MODULE.test(id) ||
         VIEW3D_VIEW_MODULE.test(id) ||
         EXPORTS_3D_MODULE.test(id) ||
-        RENDER_COPIED_MODULE.test(id);
-      const extra = Object.values(bundle)
-        .flatMap((chunk) => chunk.moduleIds ?? [])
-        .filter((id) => !allowed(id) && !id.startsWith('\0'));
-      if (extra.length > 0) {
-        this.error(
-          `the 3D add-on must bundle only 3D code (the rest comes from the main script):\n  ${extra.map(relative).join('\n  ')}`,
-        );
+        RENDER_COPIED_MODULE.test(id),
+    },
+    options,
+  );
+  return {
+    ...base,
+    resolveId: {
+      order: 'pre' as const,
+      handler(source: string, importer: string | undefined) {
+        if (source === RENDER_3D_CHUNKS) return RENDER_3D_CHUNKS_ID;
+        return base.resolveId.handler(source, importer);
+      },
+    },
+    load(id: string) {
+      if (id !== RENDER_3D_CHUNKS_ID) return null;
+      const chunk = (file: string) => JSON.stringify(path.join(RENDER_SRC, 'primitives', file));
+      const presentation = JSON.stringify(path.join(RENDER_SRC, 'effects', 'presentation.ts'));
+      return `export * as mesh from ${chunk('mesh-lazy.ts')};\nexport * as linesMarkers3D from ${chunk('lines-markers-3d.ts')};\nexport * as extrusion from ${chunk('extrusion-lazy.ts')};\nexport * as presentation from ${presentation};\n`;
+    },
+  };
+}
+
+/** The geo package's sources. */
+const TRACES_GEO_MODULE = /[\\/]packages[\\/]traces-geo[\\/]src[\\/]/;
+const TRACES_GEO_SRC = path.join(WORKSPACE_ROOT, 'packages/traces-geo/src');
+
+/** The geo package's third-party dependencies (d3-geo, d3-geo-projection and d3-array, topojson). */
+const GEO_DEPENDENCY =
+  /[\\/]node_modules[\\/](?:\.pnpm[\\/][^\\/]+[\\/]node_modules[\\/])?(?:d3-geo|d3-geo-projection|d3-array|topojson-client)[\\/]/;
+
+/** The basemap loader of the ESM build, and the one the add-on uses in its place. */
+const GEO_CHUNKS = path.join(TRACES_GEO_SRC, 'basemap/chunks.ts');
+const GEO_CHUNKS_SCRIPT = path.join(TRACES_GEO_SRC, 'basemap/chunks.script.ts');
+
+/**
+ * The 1:50m basemap data the geo add-on fetches from next to the script, by file name: the JSON
+ * text of each generated module (`chunks.script.ts` names the same files).
+ */
+export const GEO_DATA_FILES: Readonly<Record<string, string>> = {
+  'holochart-geo-base-50m.json': path.join(TRACES_GEO_SRC, 'basemap/generated/base-50m.ts'),
+  'holochart-geo-extras-50m.json': path.join(TRACES_GEO_SRC, 'basemap/generated/extras-50m.ts'),
+};
+
+/** The JSON text a generated basemap module (`export default '…'`) holds. */
+async function generatedJSON(file: string): Promise<string> {
+  const module = (await import(pathToFileURL(file).href)) as { default: string };
+  JSON.parse(module.default);
+  return module.default;
+}
+
+/**
+ * rolldown plugin of the geo add-on (see the module comment); options as for
+ * {@link iife3DAddonPlugin}. Swaps `chunks.script.ts` in for the basemap loader, and writes the
+ * 1:50m data next to the script.
+ */
+export function iifeGeoAddonPlugin(options: AddonOptions) {
+  const base = addonPlugin(
+    {
+      label: 'geo add-on',
+      name: 'iife-geo',
+      bundles: '@mk7s/holochart-traces-geo',
+      owns: (id) => TRACES_GEO_MODULE.test(id) || GEO_DEPENDENCY.test(id),
+    },
+    options,
+  );
+  return {
+    ...base,
+    resolveId: {
+      order: 'pre' as const,
+      handler(source: string, importer: string | undefined) {
+        if (importer && source.startsWith('.')) {
+          const id = path.resolve(path.dirname(importer), source);
+          if (id === GEO_CHUNKS && importer !== GEO_CHUNKS_SCRIPT) return GEO_CHUNKS_SCRIPT;
+        }
+        return base.resolveId.handler(source, importer);
+      },
+    },
+    async generateBundle(
+      this: PluginContext & {
+        emitFile(file: { type: 'asset'; fileName: string; source: string }): string;
+      },
+      outputOptions: unknown,
+      bundle: Record<string, Chunk>,
+    ) {
+      base.generateBundle.call(this, outputOptions, bundle);
+      const bundled = new Set(Object.values(bundle).flatMap((chunk) => chunk.moduleIds ?? []));
+      if (!bundled.has(GEO_CHUNKS_SCRIPT) || bundled.has(GEO_CHUNKS)) {
+        this.error(`the geo add-on must load its basemap through ${relative(GEO_CHUNKS_SCRIPT)}`);
+      }
+      for (const [fileName, file] of Object.entries(GEO_DATA_FILES)) {
+        if (bundled.has(file)) this.error(`the geo add-on must not inline ${relative(file)}`);
+        this.emitFile({ type: 'asset', fileName, source: await generatedJSON(file) });
       }
     },
   };

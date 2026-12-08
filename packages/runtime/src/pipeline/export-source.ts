@@ -5,29 +5,11 @@ import { type ChartOptions, Chart, exportPainters } from '../chart.ts';
 import type { Size } from '../layout.ts';
 import { DEFAULT_SIZE, OFFSCREEN } from './mount.ts';
 import { chartObjects, loadObjects } from './objects.ts';
+import { captureExport } from './export-snapshot.ts';
 
 /** The current figure, size and renderer setup, for an offscreen export chart. */
 export function exportSource(runtime: ChartState): ExportSource {
-  const figure = runtime.figure;
-  // The interactive selection (E6.3) lives in the trace slots: hand it over as `selectedpoints`.
-  const data = figure.data.map((trace, i) => {
-    const selection = runtime.traces[i]?.selection;
-    if (selection === undefined || !isPlainObject(trace)) return trace;
-    return { ...trace, selectedpoints: selection === null ? null : [...selection] };
-  });
-  return figureExportSource(
-    {
-      data,
-      layout: figure.layout,
-      ...(figure.config === undefined ? {} : { config: figure.config }),
-      ...(figure.frames === undefined ? {} : { frames: figure.frames }),
-      ...(figure.datasets === undefined ? {} : { datasets: figure.datasets }),
-    } as FigureInput,
-    runtime.chart.element.ownerDocument,
-    { ...runtime.options, registry: runtime.registry },
-    runtime.size,
-    chartObjects(runtime),
-  );
+  return figureExportSource(...captureExport(runtime));
 }
 
 /**
@@ -77,6 +59,7 @@ export function figureExportSource(
           return chart.three;
         },
         destroy: () => chart.destroy(),
+        describe: () => chart.describe(),
         painters: () => exportPainters(chart),
         vectorRoot: () => chart.three.root,
       };

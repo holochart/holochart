@@ -41,7 +41,17 @@ export function run(el: HTMLElement): ExampleHandle {
     y.push(level);
   }
   const chart = createChart(el, {
-    data: [{ type: 'scatter', mode: 'lines', x, y, xaxis: 'x', name: 'Index', line: { width: 1.5, color: '#5b8def' } }],
+    data: [
+      {
+        type: 'scatter',
+        mode: 'lines',
+        x,
+        y,
+        xaxis: 'x',
+        name: 'Index',
+        line: { width: 1.5, color: '#5b8def' },
+      },
+    ],
     layout: {
       title: { text: 'Monthly highs, marked with three.js stars' },
       xaxis: { type: 'date' },

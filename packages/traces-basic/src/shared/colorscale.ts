@@ -792,6 +792,7 @@ function containerAt(trace: Readonly<Record<string, unknown>>, path: string): un
  * `calcColorAxis`): coerce each referenced `coloraxisN` and store its cross-trace data extent as
  * `_min` / `_max` (widening what is there), which {@link resolveColorMapping} uses when `cauto` is
  * on. Idempotent, so every trace module that owns {@link coloraxisLayoutSchema} may call it.
+ * @internal
  */
 export function supplyColoraxisDefaults(
   layoutIn: Readonly<Record<string, unknown>>,

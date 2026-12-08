@@ -38,6 +38,7 @@ describe('first draw', () => {
   it('runs the pipeline once and draws one frame after ready', async () => {
     const c = chart({ data: [XY, { ...XY, y: [5, 6] }] });
     expect(t.log.calc).toEqual([]);
+    expect(c.fullData).toEqual([]);
     await c.ready;
     expect(t.log.calc).toEqual([0, 1]);
     expect(t.log.create).toEqual([0, 1]);
@@ -377,6 +378,9 @@ describe('lifecycle', () => {
     expect(t.container.querySelector('canvas')).toBeNull();
     expect(getChart(t.container)).toBeUndefined();
     await expect(c.restyle({ color: 'red' })).rejects.toThrow(/destroyed/);
+    await expect(c.react({ data: [] })).rejects.toThrow(/destroyed/);
+    await expect(c.downloadImage()).rejects.toThrow(/destroyed/);
+    expect(c.objectsAt(10, 10)).toEqual([]);
   });
 
   it('replaces a chart already in the element', async () => {

@@ -11,6 +11,8 @@
  * three.js, one registry, one render root implementation and one copy of render's module state.
  */
 import type * as Render from '@mk7s/holochart-render';
+import type { provideSelectionView, provideShareMenu } from '@mk7s/holochart-components';
+import type { provideA11yFeatures, provideRasterExport } from '@mk7s/holochart-runtime';
 import type * as Three from './three.ts';
 
 /** Render's lazily loaded 3D chunks, which the 3D add-on provides to the main script. */
@@ -34,6 +36,10 @@ export interface IIFEHost {
   readonly three: typeof Three;
   /** Provide one of render's lazily loaded 3D chunks (the add-on, once, when it loads). */
   provideLazy3D<K extends keyof Lazy3DModules>(name: K, module: Lazy3DModules[K]): void;
+  readonly provideShareMenu: typeof provideShareMenu;
+  readonly provideA11yFeatures: typeof provideA11yFeatures;
+  readonly provideRasterExport: typeof provideRasterExport;
+  readonly provideSelectionView: typeof provideSelectionView;
 }
 
 const provided = new Map<keyof Lazy3DModules, unknown>();

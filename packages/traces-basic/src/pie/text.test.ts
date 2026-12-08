@@ -168,6 +168,11 @@ describe('pie inside text (transformInsideText)', () => {
   });
 });
 
+/** A lazily loaded primitive's `ready` promise (not part of the Primitive interface). */
+function readyOf(p: unknown): Promise<unknown> | undefined {
+  return (p as { ready?: Promise<unknown> } | undefined)?.ready;
+}
+
 function box(l: PieLabel) {
   const { width, height } = textBox(l.text, l.font);
   const x0 = l.anchorX === 'left' ? l.x : l.anchorX === 'right' ? l.x - width : l.x - width / 2;
@@ -478,7 +483,7 @@ describe('pie view text', () => {
     return (text as unknown as { data: { labels: TextLabel[] } } | undefined)?.data.labels ?? [];
   };
 
-  it('negotiates uniformtext across pies, refreshing pies drawn earlier', () => {
+  it('negotiates uniformtext across pies, refreshing pies drawn earlier', async () => {
     const b = build(
       [
         { labels: ['a', 'b'], values: [1, 1], textinfo: 'label', domain: { x: [0, 0.5] } },
@@ -499,6 +504,7 @@ describe('pie view text', () => {
     };
     const first = viewContext(b, 0, primitives);
     const view0 = pie.plot!.create(first.ctx);
+    await readyOf(first.added[0]);
     expect(labelsOf(first.added).map((l) => l.font?.size)).toEqual([12, 12]);
     const second = viewContext(b, 1, primitives);
     const view1 = pie.plot!.create(second.ctx);
@@ -510,7 +516,7 @@ describe('pie view text', () => {
     view1.dispose?.();
   });
 
-  it('opens slice label links on click', () => {
+  it('opens slice label links on click', async () => {
     const open = vi.fn();
     vi.stubGlobal('window', { open });
     const b = build([
@@ -525,8 +531,9 @@ describe('pie view text', () => {
       resources: createResourceManager(),
       invalidate: vi.fn(),
     };
-    const { ctx } = viewContext(b, 0, primitives);
+    const { ctx, added } = viewContext(b, 0, primitives);
     const view = pie.plot!.create(ctx);
+    await readyOf(added[0]);
     const [label] = layoutPieText(b.traces[0]!, b.calcs[0]!, b.fullLayout).labels;
     const event = (type: ComponentPointerEvent['type'], x: number, y: number) =>
       ({ type, x, y, button: 0, cursor: undefined }) as ComponentPointerEvent;

@@ -5,6 +5,7 @@ import { type RenderRoot, createRenderRoot, ContextBudgetError } from '@mk7s/hol
 import type { FullConfig } from '@mk7s/holochart-core';
 import { WebGLUnavailableError } from '../fallback.ts';
 import { A11yMirror } from '../a11y/mirror.ts';
+import { initialChartLabel } from '../a11y/describe.ts';
 import { describe } from './description.ts';
 import { interactionHost, clickTrace } from './interaction.ts';
 import { HoverLayer } from '../fx/labels.ts';
@@ -57,6 +58,7 @@ export function mount(runtime: ChartState, config: FullConfig, size: Size): void
   if (!offscreen) {
     runtime.a11y = new A11yMirror(runtime.chart.element, {
       interactive: config.staticPlot !== true,
+      initialLabel: () => runtime.full && initialChartLabel(runtime.full),
       describe: () => describe(runtime),
       dataTable: config.a11y.dataTable,
       figure: () => ({ layout: runtime.full?.fullLayout, width: runtime.size.width }),
@@ -103,6 +105,8 @@ export function mount(runtime: ChartState, config: FullConfig, size: Size): void
 
 /** Tear everything down; a step that throws is logged and the rest still runs (S1.8). */
 export function unmount(runtime: ChartState): void {
+  safely(() => runtime.autoTemplate?.off());
+  runtime.autoTemplate = undefined;
   // Added objects are the caller's: off the viewports before those dispose their scenes.
   detachObjects(runtime);
   retireNativeScratch(runtime);

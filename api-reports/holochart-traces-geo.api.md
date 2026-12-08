@@ -19,6 +19,8 @@ import { DataArray } from '@mk7s/holochart-core';
 import { DataColumn } from '@mk7s/holochart-core';
 import { DataTransform } from '@mk7s/holochart-render';
 import { EditType } from '@mk7s/holochart-core';
+import { EnumeratedAttrSpec } from '@mk7s/holochart-core';
+import { FlaglistAttrSpec } from '@mk7s/holochart-core';
 import { GeoGeometryObjects } from 'd3-geo';
 import { GeoProjection } from 'd3-geo';
 import { Matrix4 } from 'three';
@@ -85,7 +87,7 @@ readonly showscale: AttrSpec<boolean, boolean>;
 readonly colorbar: colorbarAttributes;
 readonly coloraxis: AttrSpec<string, string | undefined>;
 readonly locations: AttrSpec<DataArray, DataArray | undefined>;
-readonly locationmode: AttrSpec<"ISO-3" | "USA-states" | "country names" | "geojson-id", "ISO-3" | "USA-states" | "country names" | "geojson-id">;
+readonly locationmode: EnumeratedAttrSpec<readonly ["ISO-3", "USA-states", "country names", "geojson-id"], false, true, false>;
 readonly z: AttrSpec<DataArray, DataArray | undefined>;
 readonly elevation: AttrSpec<DataArray, DataArray | undefined>;
 readonly elevationscale: AttrSpec<number, number>;
@@ -110,7 +112,7 @@ readonly marker: ObjectNode<    {
 readonly opacity: AttrSpec<number, number | undefined>;
 }>;
 }>;
-readonly hoverinfo: AttrSpec<"all" | "location" | "name" | "none" | "skip" | "text" | "z" | StyleFunction<"all" | "location" | "name" | "none" | "skip" | "text" | "z" | `location+${string}` | `name+${string}` | `text+${string}` | `z+${string}`> | `location+${string}` | `name+${string}` | `text+${string}` | `z+${string}` | readonly ("all" | "location" | "name" | "none" | "skip" | "text" | "z" | `location+${string}` | `name+${string}` | `text+${string}` | `z+${string}`)[], "all" | "location" | "name" | "none" | "skip" | "text" | "z" | `location+${string}` | `name+${string}` | `text+${string}` | `z+${string}` | readonly ("all" | "location" | "name" | "none" | "skip" | "text" | "z" | `location+${string}` | `name+${string}` | `text+${string}` | `z+${string}`)[] | undefined>;
+readonly hoverinfo: FlaglistAttrSpec<readonly ["location", "z", "text", "name"], readonly ["all", "none", "skip"], true, false>;
 readonly zauto: {
 readonly description: "Compute the color domain from `z`. Defaults to false when both `zmin` and `zmax` are given.";
 readonly kind: "attr";
@@ -530,11 +532,11 @@ readonly y: AttrSpec<[number, number], [number, number]>;
 readonly row: AttrSpec<number, number>;
 readonly column: AttrSpec<number, number>;
 }>;
-readonly fitbounds: AttrSpec<"geojson" | "locations" | false, "geojson" | "locations" | false>;
-readonly resolution: AttrSpec<110 | 50, 110 | 50>;
-readonly scope: AttrSpec<GeoScope, GeoScope>;
+readonly fitbounds: EnumeratedAttrSpec<readonly [false, "locations", "geojson"], false, true, false>;
+readonly resolution: EnumeratedAttrSpec<readonly [110, 50], false, true, false>;
+readonly scope: EnumeratedAttrSpec<GeoScope[], false, true, false>;
 readonly projection: ObjectNode<    {
-readonly type: AttrSpec<ProjectionType, ProjectionType | undefined>;
+readonly type: EnumeratedAttrSpec<readonly ProjectionType[], false, false, false>;
 readonly rotation: ObjectNode<    {
 readonly lon: AttrSpec<number, number | undefined>;
 readonly lat: AttrSpec<number, number | undefined>;
@@ -934,20 +936,20 @@ export const scattergeoAttributes: ObjectNode<    {
 readonly lon: AttrSpec<DataArray, DataArray | undefined>;
 readonly lat: AttrSpec<DataArray, DataArray | undefined>;
 readonly locations: AttrSpec<DataArray, DataArray | undefined>;
-readonly locationmode: AttrSpec<"ISO-3" | "USA-states" | "country names" | "geojson-id", "ISO-3" | "USA-states" | "country names" | "geojson-id">;
+readonly locationmode: EnumeratedAttrSpec<readonly ["ISO-3", "USA-states", "country names", "geojson-id"], false, true, false>;
 readonly geojson: AttrSpec<unknown, unknown>;
 readonly featureidkey: AttrSpec<string, string>;
 readonly geo: AttrSpec<"geo" | `geo${number}`, "geo" | `geo${number}`>;
-readonly mode: AttrSpec<"lines" | "markers" | "none" | "text" | `lines+${string}` | `markers+${string}` | `text+${string}`, "lines" | "markers" | "none" | "text" | `lines+${string}` | `markers+${string}` | `text+${string}`>;
+readonly mode: FlaglistAttrSpec<readonly ["lines", "markers", "text"], readonly ["none"], false, true>;
 readonly text: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
 readonly texttemplate: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
-readonly textposition: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
+readonly textposition: EnumeratedAttrSpec<readonly string[], true, true, false>;
 readonly textfont: ObjectNode<    {
 readonly family: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
 readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
+readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
 }>;
 readonly line: ObjectNode<    {
 readonly color: AttrSpec<string, string | undefined>;
@@ -967,14 +969,14 @@ readonly time: AttrSpec<number, number | undefined>;
 readonly connectgaps: AttrSpec<boolean, boolean>;
 readonly marker: ObjectNode<    {
 size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
-sizemode: AttrSpec<"area" | "diameter", "area" | "diameter">;
+sizemode: EnumeratedAttrSpec<readonly ["diameter", "area"], false, true, false>;
 sizeref: AttrSpec<number, number>;
 sizemin: AttrSpec<number, number>;
-symbol: AttrSpec<((string & {}) | PrimitiveValue) | StyleFunction<(string & {}) | PrimitiveValue> | readonly ((string & {}) | PrimitiveValue)[], ((string & {}) | PrimitiveValue) | readonly ((string & {}) | PrimitiveValue)[]>;
+symbol: EnumeratedAttrSpec<readonly PrimitiveValue[], true, true, true>;
 image: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 opacity: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
 angle: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
-aggregate: AttrSpec<"auto" | "density" | "hexbin" | "kde" | false, "auto" | "density" | "hexbin" | "kde" | false>;
+aggregate: EnumeratedAttrSpec<readonly ["auto", "density", "hexbin", "kde", false], false, true, false>;
 aggregatesize: AttrSpec<number, number>;
 aggregatethreshold: AttrSpec<number, number>;
 line: ObjectNode<    {
@@ -1001,9 +1003,9 @@ colorbar: colorbarAttributes;
 coloraxis: AttrSpec<string, string | undefined>;
 color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 }>;
-readonly fill: AttrSpec<"none" | "toself", "none" | "toself">;
+readonly fill: EnumeratedAttrSpec<readonly ["none", "toself"], false, true, false>;
 readonly fillcolor: AttrSpec<string, string | undefined>;
-readonly hoverinfo: AttrSpec<"all" | "lat" | "location" | "lon" | "name" | "none" | "skip" | "text" | StyleFunction<"all" | "lat" | "location" | "lon" | "name" | "none" | "skip" | "text" | `lat+${string}` | `location+${string}` | `lon+${string}` | `name+${string}` | `text+${string}`> | `lat+${string}` | `location+${string}` | `lon+${string}` | `name+${string}` | `text+${string}` | readonly ("all" | "lat" | "location" | "lon" | "name" | "none" | "skip" | "text" | `lat+${string}` | `location+${string}` | `lon+${string}` | `name+${string}` | `text+${string}`)[], "all" | "lat" | "location" | "lon" | "name" | "none" | "skip" | "text" | `lat+${string}` | `location+${string}` | `lon+${string}` | `name+${string}` | `text+${string}` | readonly ("all" | "lat" | "location" | "lon" | "name" | "none" | "skip" | "text" | `lat+${string}` | `location+${string}` | `lon+${string}` | `name+${string}` | `text+${string}`)[] | undefined>;
+readonly hoverinfo: FlaglistAttrSpec<readonly ["lon", "lat", "location", "text", "name"], readonly ["all", "none", "skip"], true, false>;
 readonly selected: ObjectNode<    {
 readonly marker: ObjectNode<    {
 readonly opacity: AttrSpec<number, number | undefined>;

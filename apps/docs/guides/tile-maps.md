@@ -1,0 +1,92 @@
+---
+title: Tile maps
+description: Plot longitude and latitude on an opt-in MapLibre basemap.
+status: complete
+---
+
+# Tile maps
+
+Use `scattermap` for points and routes, `choroplethmap` for colored GeoJSON regions, or
+`densitymap` for weighted hotspots. These traces use Web Mercator street maps. The separate
+[`geo` add-on](/fundamentals/maps) draws geographic projections without a tile provider.
+
+MapLibre loads and draws the basemap. Holochart draws the data in its own canvas and uses the
+map's camera, so neither library needs to share its WebGL state. `@mk7s/holochart/map` registers
+the tile traces. Import it only in apps that need tile maps.
+
+## Get started
+
+Install `maplibre-gl@^6.11.2` alongside Holochart. Load the stylesheet and point MapLibre at the
+worker bundled with that version. This example uses Vite to serve the worker from the app's origin.
+
+<!-- docs-gates: no-typecheck -->
+
+```ts
+import { createChart } from '@mk7s/holochart';
+import '@mk7s/holochart/map';
+import { setWorkerUrl } from 'maplibre-gl';
+import 'maplibre-gl/dist/maplibre-gl.css';
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
+
+setWorkerUrl(workerUrl);
+
+const chart = createChart(document.querySelector('#map')!, {
+  data: [
+    {
+      type: 'scattermap',
+      lon: [-87.63, -87.61],
+      lat: [41.88, 41.89],
+      mode: 'markers+lines',
+      text: ['Start', 'Finish'],
+    },
+  ],
+  layout: {
+    map: { center: { lon: -87.63, lat: 41.88 }, zoom: 11, style: 'white-bg' },
+  },
+  config: { sharedRenderer: true },
+});
+
+await chart.ready;
+```
+
+Give the container a nonzero height. Omit `style` or use `white-bg` to make **no tile
+requests**. To add streets, pass your tile provider's MapLibre style URL or style object in
+`layout.map.style`. Inline styles and relative style URLs work too. You can also set
+`layout.map.layers` to raster sources with `sourcetype: 'raster'`, a `source` array of XYZ URL
+templates, and optional `sourceattribution` and `opacity`. Use your own tile service for load
+tests, heavy dashboards, or offline deployment. [MapLibre style reference](https://maplibre.org/maplibre-style-spec/).
+
+The explicit `open-street-map` style uses the public OpenStreetMap raster service with visible
+attribution. Only choose it when your use meets that service's rules. It is never a fallback. The
+standard OSM service does not allow bulk downloads or offline map packs. An offline app can serve
+a local style, tiles, sprites and fonts instead. [OpenStreetMap tile usage policy](https://operations.osmfoundation.org/policies/tiles/).
+
+## Compatibility
+
+| Trace           | Working inputs and interactions                                                                                                                                                         |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scattermap`    | Longitude and latitude arrays, lines and markers, CSS colors and sizes, hover, and box/lasso selection.                                                                                 |
+| `choroplethmap` | Inline Polygon or MultiPolygon GeoJSON, `locations`, `featureidkey`, `z` and colorscales. Hover reports the region's value and properties.                                              |
+| `densitymap`    | Longitude and latitude, optional nonnegative `z` weights, pixel `radius`, `zmax` and colorscales. The renderer uses a half-float target when available and an 8-bit fallback otherwise. |
+
+The `scattermapbox`, `choroplethmapbox` and `densitymapbox` trace names are aliases. Use
+`layout.map` for their subplot and a MapLibre-compatible style instead of a Mapbox token or
+style URL. Additional viewports use `layout.map2` and a trace's `subplot: 'map2'`.
+
+Map gestures emit `relayouting` as the camera moves and a GUI `relayout` when it settles.
+Use `chart.relayout({ 'map.zoom': 12, 'map.pitch': 30 })` to drive the camera from the app.
+A slow tile does not block `chart.ready` indefinitely.
+
+The first version is Mercator only with world copies off. Traces always draw above basemap
+layers, so Plotly's `below` ordering is not supported. If a region crosses the antimeridian,
+supply GeoJSON split at the seam. Not all Plotly style aliases, layer types, and trace
+attributes are implemented. Mixing tile maps and interactive non-map subplots, static image
+exports, classic script tags and the Python widget are not yet verified or supported targets.
+
+Each map uses one WebGL context in addition to Holochart's rendering contexts. Set
+`config.sharedRenderer: true` for dashboards and destroy charts you no longer need.
+For `config.untrusted` figures, Holochart ignores **all** basemap styles and tile sources from
+the figure, even when the style is inline, because it can refer to external tiles, glyphs or
+sprites. Trusted deployments with a CSP should allow the app's map worker under `worker-src`
+and the approved style and tile hosts under `connect-src` and, where needed, `img-src`.
+[Plotly tile map layers](https://plotly.com/javascript/tile-map-layers/).

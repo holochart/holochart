@@ -1,6 +1,6 @@
 ---
 title: Exporting images
-description: Export charts as PNG, JPEG, WebP, editable SVG or single-page PDF, from code or the modebar, and save the figure as JSON.
+description: Export charts as PNG, JPEG, WebP, editable SVG, single-page PDF or a PowerPoint deck, and save the figure as JSON.
 status: complete
 ---
 
@@ -9,6 +9,14 @@ status: complete
 `chart.toImage()` renders a chart and resolves to a data URL, ready for a download or an upload.
 Image formats can also go in an `<img>`. It works like Plotly's `toImage`, with the same options.
 
+PNG, JPEG and WebP files carry the chart's accessible name and description in XMP metadata.
+SVG files include a `<title>` and `<desc>`. Some editors discard metadata on paste or import,
+so check the alt text in the receiving app before sharing an accessible document.
+
+When self-hosting the classic build, serve `holochart-raster.iife.min.js` beside
+`holochart.iife.min.js`. The raster companion loads on the first raster or CSV export, or when
+an opt-in export button needs to report its result.
+
 ```ts
 const url = await chart.toImage({ format: 'png', width: 1200, height: 600, scale: 2 });
 document.querySelector('img')!.src = url; // 'data:image/png;base64,…'
@@ -16,11 +24,23 @@ document.querySelector('img')!.src = url; // 'data:image/png;base64,…'
 
 <Example id="export/to-image" :height="520" />
 
+## Copy an image or download plotted data
+
+Add `copyImage` and `downloadCsv` to `config.modeBarButtonsToAdd` to show both buttons beside the
+camera. Copy uses the chart's usual PNG export and needs a secure page with clipboard access.
+If the browser denies it, use the camera button to download the image instead.
+
+The CSV contains the visible traces' plotted data tables, even when accessibility tables are
+turned off. It includes rows beyond the accessibility preview and names each trace when more
+than one table is present. To download without the modebar, call `await chart.downloadCsv('revenue')`.
+
 ## Options
 
 | Option          | Default            | What it does                                                                                                           |
 | --------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| `format`        | `'png'`            | `'png'`, `'jpeg'`, `'webp'`, `'svg'` or `'pdf'`.                                                                       |
+| `format`        | `'png'`            | `'png'`, `'jpeg'`, `'webp'`, `'svg'`, `'pdf'` or `'pptx'`.                                                             |
+| `preset`        | the chart's look   | `'slide-16:9'` or `'slide-4:3'` uses the light `slide` theme and the `presentation` lighting preset.                   |
+| `projection`    | `'standard'`       | With a slide preset, `'standard'` sets the base font to 24 px and `'large'` sets it to 32 px.                          |
 | `width`         | the chart's width  | Width in CSS px. The figure is laid out again at this size, not scaled: margins, ticks and legend adapt.               |
 | `height`        | the chart's height | Height in CSS px, likewise.                                                                                            |
 | `scale`         | `1`                | Pixels per CSS px: `scale: 2` gives a `2·width × 2·height` image with sharp text and lines. Independent of the screen. |
@@ -167,9 +187,106 @@ await restored.ready;
 `chartToJSON` is a function, not a method: pass it the chart. See
 [Saved figures](/fundamentals/data-formats#saved-figures).
 
+## Copy for slides
+
+Open **Export options** in Share, the gallery, or the playground. Choose **Slides 16:9**
+(1920 × 1080) or **Slides 4:3** (1440 × 1080). Both pair the `slide` theme with the `presentation`
+lighting preset for 3D charts. Projection text sets a 24 px or 32 px base size, with a larger
+title. The options apply to the next download or copy, without changing the live chart.
+
+```ts
+await chart.downloadImage({ format: 'svg', preset: 'slide-4:3', projection: 'large' });
+```
+
+Explicit `width` and `height` in code override the preset dimensions. In the menu,
+**Current chart** keeps the original style and size for PNG and SVG downloads. A PowerPoint deck
+still defaults to the 16:9 slide preset. **Copy for slides** writes a PNG at twice the slide
+dimensions, with 16:9 sizing even when keeping the original style. On browsers
+that accept SVG clipboard data, it also writes a native-size SVG as a second representation of
+the **same** clipboard item. The receiving app picks a format. Self-hosted classic builds need
+`holochart-slides.iife.min.js` beside `holochart-share.iife.min.js` for the export controls.
+
+Copying needs a user click in a secure browser context. If a browser refuses the combined write,
+use **Copy slide as PNG only**. If it denies image copying altogether, use **Download PNG** or
+**Download SVG** and insert the file in the receiving app. SVG remains subject to [browser
+clipboard support and sanitization](https://developer.chrome.com/blog/svg-support-for-async-clipboard-api).
+
+On Dec 8, 2026, Chromium read both representations from the clipboard at the stated dimensions
+and successfully retried a rejected SVG write as PNG only. On Linux, Playwright Firefox accepted
+a native 3840 × 2160 PNG write without fetching the SVG exporter, and Playwright WebKit accepted
+a native write containing both formats. The Firefox and WebKit checks did not read the system
+clipboard back or test Safari. These results do not establish what a receiving app retains. The
+Google Slides and Docs checks below passed the original image
+payloads through the browser automation clipboard to the actual editors. Direct system
+clipboard handoff between tabs was not available in these checks.
+To test an app, copy the same chart over HTTPS and paste into a blank deck or document. Record the
+platform, app and browser versions, then check whether the pasted object kept vector marks or
+became a single picture. Try **Copy slide as PNG only** if a combined clipboard item cannot paste.
+
+| Receiving app        | Platform            | Paste result                                                                                                                                                             |
+| -------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Microsoft PowerPoint | Windows             | Not verified                                                                                                                                                             |
+| Microsoft PowerPoint | macOS               | Not verified                                                                                                                                                             |
+| Keynote              | macOS               | Not verified                                                                                                                                                             |
+| Google Slides        | Chrome 157 on Linux | Dec 8, 2026. Combined paste produced one picture, exported by Slides as a 2048 × 1152 PNG with no vector part. PNG-only pasted. SVG-only produced no image in this test. |
+| Microsoft Word       | Windows and macOS   | Not verified                                                                                                                                                             |
+| Google Docs          | Chrome 157 on Linux | Dec 8, 2026. Combined paste produced one inline picture, exported by Docs as a 2048 × 1152 PNG with no vector part. PNG-only added a picture. SVG-only did not.          |
+
+## PowerPoint decks
+
+Choose **Download PowerPoint** in Share, the gallery, the playground, a shared chart, or Open
+Data for a one-slide deck. It uses the slide settings you selected or defaults to 16:9.
+Use `chart.downloadImage({ format: 'pptx', filename: 'revenue' })` for the same download in code,
+or pass an array of figures to `toImage` for a deck. Each slide has an editable title and one picture
+containing both an SVG and a PNG fallback. The chart summary supplies alt text and speaker
+notes. Optional `shareUrls` go into the notes in slide order. A published `/c/<id>` short link also
+makes its chart picture clickable. A `null` entry has no link.
+
+```ts
+import { toImage, type Figure } from '@mk7s/holochart';
+
+declare const revenue: Figure, costs: Figure, revenueLink: string;
+
+const deck = await toImage([revenue, costs], {
+  format: 'pptx',
+  preset: 'slide-16:9',
+  shareUrls: [revenueLink, null],
+});
+```
+
+`deck` is a PPTX data URL. Use the same slide presets as image export. In a deck, `width` and
+`height` size the chart picture, while the preset sets the slide's aspect ratio. The chart is
+a picture, not an editable PowerPoint chart. The published-chart viewer links the picture to the
+public short URL. Web downloads do not include private chart links. A private link passed
+explicitly in `shareUrls` stays as plain text in the notes. Export does not fetch or publish links.
+Self-hosted classic builds need `holochart-pptx-export.js` and
+`holochart-svg-export.js` next to the main script.
+
+To update linked chart pictures in an existing deck, use
+`holochart refresh slides.pptx --revisions revisions.json -o slides-updated.pptx`.
+Map each old public short URL to the new URL you got after republishing. The refresh uses the
+current link for any chart not in the map, and keeps the slide layout and title text in place.
+Refresh updates the generated summary and URL in speaker notes without rewriting other paragraphs.
+It also keeps the picture's original slide preset and projection text size. Use
+`--projection standard` or `--projection large` to change the text size. For older exports,
+or if an editor strips the saved settings, refresh uses the deck's aspect ratio and standard text
+by default. If an editor keeps the picture link and only the PNG, refresh re-creates the SVG
+and replaces the PNG. If the editor drops the link, that picture cannot be refreshed.
+This runs in the CLI, not in PowerPoint or Google Slides.
+
+PPTX import and clipboard paste are separate checks. On Dec 8, 2026, a two-slide deck opened in
+LibreOffice Impress with both chart pictures, titles and notes intact. Google Slides converted
+the same deck to a native presentation with both chart pictures, editable title text, alt text
+and notes, including the supplied link. Both slides were checked in the editor. PowerPoint
+and Keynote import are not yet verified. To check an importer, open the `.pptx` and record the
+app version, whether it asks to repair the file, and whether it preserves the slide count,
+picture, editable title, alt text and notes.
+
+See [headless export](./ssr#export-files-from-node-js) for the CLI and Node API.
+
 ## Not supported
 
 - **Rendering without a browser engine.** Export still uses WebGL2. On a server,
   [`@mk7s/holochart-export`](./ssr#export-files-from-node-js) runs the same exporters in headless
   Chromium, without a display.
-- **Clipboard.** Holochart has no copy-to-clipboard action for the image or the data.
+- **Clipboard data values.** Copy for slides copies images, not the underlying data table.

@@ -22,7 +22,10 @@ export const newshapeAttributes = attr.object(
   {
     visible: shapeItemAttributes.visible,
     showlegend: shapeItemAttributes.showlegend,
+    name: attr.string({ description: 'Legend name for newly drawn shapes.' }),
+    legend: shapeItemAttributes.legend,
     legendgroup: shapeItemAttributes.legendgroup,
+    legendrank: shapeItemAttributes.legendrank,
     line: attr.object(
       {
         color: attr.color({
@@ -104,7 +107,10 @@ export const activeshapeAttributes = attr.object(
 export interface FullNewShape {
   visible: boolean | 'legendonly';
   showlegend: boolean;
+  name?: string;
+  legend?: string;
   legendgroup: string;
+  legendrank?: number;
   line: { color: string; width: number; dash: string };
   fillcolor: string;
   fillrule: 'evenodd' | 'nonzero';
@@ -316,6 +322,11 @@ export function outlineShape(
     visible: style.visible,
     showlegend: style.showlegend,
     legendgroup: style.legendgroup,
+    ...(style.name ? { name: style.name } : {}),
+    ...(style.legend && style.legend !== 'legend' ? { legend: style.legend } : {}),
+    ...(style.legendrank !== undefined && style.legendrank !== 1000
+      ? { legendrank: style.legendrank }
+      : {}),
     xref,
     yref,
     layer: style.layer,

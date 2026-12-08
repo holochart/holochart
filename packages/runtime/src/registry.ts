@@ -158,7 +158,7 @@ export function createChartRegistry(options: ChartRegistryOptions = {}): ChartRe
       core.setDefaultTemplate(name);
       return chartRegistry;
     },
-    getTrace: (type) => traces.get(type),
+    getTrace: (type) => traces.get(core.getModule(type)?.type ?? type),
     getComponent: (name) => components.get(name),
     components() {
       // Array.prototype.sort is stable: equal orders keep registration order.

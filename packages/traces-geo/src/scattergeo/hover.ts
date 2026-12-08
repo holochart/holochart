@@ -19,7 +19,7 @@ import {
   type FullTrace,
 } from '@mk7s/holochart-core';
 import type { HoverContext, HoverPoint, HoverQuery } from '@mk7s/holochart-runtime';
-import { scatter } from '@mk7s/holochart-traces-basic';
+import { scatterHoverPoints } from '@mk7s/holochart-traces-basic';
 import type { ScattergeoCalc } from './calc.ts';
 import { geoPositions, subplotFrame } from './positions.ts';
 
@@ -167,7 +167,7 @@ export function scattergeoHoverPoints(
     : frame.toBase(cx, cy);
   if (!at) return [];
   const [xl, yl] = at;
-  const found = scatter.hoverPoints!(
+  const found = scatterHoverPoints(
     positions.scatter,
     { ...trace, hoveron: 'points' },
     { ...query, mode: 'closest', xl, yl },

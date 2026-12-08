@@ -170,7 +170,7 @@ function ring(n: number, step = 7) {
 
 /** Do what the view does for a calc that waits: run the request on the main thread, keep it. */
 async function answer(pending: GraphPending): Promise<LayoutResult> {
-  const code = await loadLayoutCode();
+  const code = await loadLayoutCode(pending.bundle !== undefined);
   let bundle: { method: 'hierarchical' | 'force' | 'none'; refused: boolean } | undefined;
   const result = await code
     .graphLayoutWorker()
@@ -206,8 +206,9 @@ const sameRoutes = (a: GraphCalc['routes'], b: GraphCalc['routes']): void => {
 describe('graph defaults: worker, lod, link.bundle', () => {
   const NET = { node: { label: ['a', 'b', 'c'] }, link: { source: [0, 1], target: [1, 2] } };
 
-  it('worker defaults to config.worker, which is false', () => {
-    expect(build(NET).trace['worker']).toBe(false);
+  it('worker defaults to auto but respects explicit trace and chart settings', () => {
+    expect(build(NET).trace['worker']).toBe('auto');
+    expect(build(NET, {}, { worker: false }).trace['worker']).toBe(false);
     expect(build(NET, {}, { worker: 'auto' }).trace['worker']).toBe('auto');
     expect(build(NET, {}, { worker: true }).trace['worker']).toBe(true);
     // The trace's own value wins.
@@ -334,12 +335,11 @@ describe('graph calc: a layout off the main thread', () => {
     expect(Array.from(calc.x)).toEqual(start.x);
   });
 
-  it("'auto' sends a force layout off from 1,000 nodes, and not below", () => {
+  it('sends force layouts to the worker by default from 1,000 nodes, and not below', () => {
     const big = { arrangement: 'force', link: ring(WORKER_FORCE_NODES), force: { ticks: 2 } };
     const off = build({
       ...big,
       node: { size: new Array(WORKER_FORCE_NODES).fill(6) },
-      worker: 'auto',
     }).calc;
     expect(off.pending?.what).toBe('layout');
     const small = build({
@@ -347,12 +347,15 @@ describe('graph calc: a layout off the main thread', () => {
       link: ring(WORKER_FORCE_NODES - 1),
       force: { ticks: 2 },
       node: { size: new Array(WORKER_FORCE_NODES - 1).fill(6) },
-      worker: 'auto',
     }).calc;
     expect(small.pending).toBeUndefined();
     expect(small.force).toBeDefined();
-    // And never with `false`, the default.
-    const never = build({ ...big, node: { size: new Array(WORKER_FORCE_NODES).fill(6) } }).calc;
+    // And never with explicit `false`.
+    const never = build({
+      ...big,
+      node: { size: new Array(WORKER_FORCE_NODES).fill(6) },
+      worker: false,
+    }).calc;
     expect(never.pending).toBeUndefined();
   });
 

@@ -1,6 +1,7 @@
 /** Types of the supply-defaults output (`fullData`, `fullLayout`, `fullConfig`). */
 import type { configSchema } from '../config/schema.ts';
 import type { Config } from '../generated/config.ts';
+import type { ArrowDataset } from '../data/arrow.ts';
 import type { BaseLayout, BaseLayoutTitle } from '../generated/layout.ts';
 import type { ReducedMotion } from './a11y.ts';
 import type { gridSchema } from '../layout/grid.ts';
@@ -74,9 +75,11 @@ export interface FigureInput<D extends object = TraceInput, L extends object = L
   frames?: readonly FrameInput<D>[];
   /**
    * Named column tables that traces reference with `dataset: 'name'` and `'@column'` strings
-   * (plan E1.6), e.g. `{ sales: { date: [...], revenue: Float64Array } }`.
+   * (plan E1.6), e.g. `{ sales: { date: [...], revenue: Float64Array } }`. A decoded Apache
+   * Arrow table is also accepted. Single-chunk, non-null columns with a matching numeric typed
+   * array share Arrow's buffers.
    */
-  datasets?: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
+  datasets?: Readonly<Record<string, Readonly<Record<string, unknown>> | ArrowDataset>>;
 }
 
 /**
@@ -172,8 +175,8 @@ export type FullLayout = BaseFullLayout & {
    */
   _staticPlot?: boolean;
   /**
-   * `config.worker` (ADR-011), for the traces that can work off the main thread: the default of
-   * the `graph` trace's `worker`. Set by supply-defaults.
+   * An explicit `config.worker` preference (ADR-011). When absent, each trace chooses its own
+   * default. Set by supply-defaults.
    */
   _worker?: boolean | 'auto';
   /**

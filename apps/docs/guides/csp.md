@@ -47,19 +47,18 @@ add their styles the same way the modebar does.
 
 | Directive                   | Why Holochart needs it                                                                                                                                                                               | If it is missing                                                                        |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `script-src blob:`          | The text engine typesets in a web worker. The worker is created from a `blob:` URL and loads its code with `importScripts` from `blob:` URLs.                                                        | No text is drawn, and the promises of `newPlot` and `react` don't settle.               |
+| `script-src blob:`          | The text engine typesets in a web worker. The worker is created from a `blob:` URL and loads its code with `importScripts` from `blob:` URLs.                                                        | Text may be missing. Drawing settles after a bounded wait and logs a warning.           |
 | `worker-src blob:`          | The same worker. Browsers fall back to `script-src` when a policy has no `worker-src`, so this matters when your policy sets `worker-src` itself.                                                    | The same.                                                                               |
 | `connect-src blob:`         | The built-in font is turned into a `blob:` URL, and the text engine fetches fonts with `XMLHttpRequest`.                                                                                             | The same.                                                                               |
 | `font-src blob:`            | The same font is registered as a CSS font face, which Holochart measures text with.                                                                                                                  | Text is drawn, but measured with a system font, so labels can be placed a bit off.      |
 | `style-src 'unsafe-inline'` | The modebar, update menus, sliders, range selector and the legend's keyboard buttons each add a `<style>` element to the page; rich text in hover labels (`<span style="…">`) uses style attributes. | Charts draw, but these controls lose their styling: the modebar shows as plain buttons. |
 | `img-src data:`             | Only for `data:` URIs in `layout.images`, `marker.image` and the `image` trace's `source`.                                                                                                           | Those images are not drawn; a warning is logged.                                        |
 
-Where the table says no text is drawn, the rest of the chart is: lines, markers, bars, grid
-lines and legend symbols appear, without titles, tick labels or legend names. Because
-`newPlot` waits for the text of the first frame, its promise stays pending. The browser logs the
-blocked worker and font in the console; requests blocked inside the worker (a missing
-`script-src blob:` or `connect-src blob:`) show up as `importScripts` or "Failure loading font"
-errors instead of CSP reports.
+When text is blocked, lines, markers, bars, grid lines and legend symbols can still appear.
+`newPlot` and `react` wait for typesetting, but resolve if the text engine doesn't respond.
+Holochart warns once, and the browser may also log the blocked request. Requests blocked inside
+the worker (a missing `script-src blob:` or `connect-src blob:`) can appear as `importScripts`
+or "Failure loading font" errors instead of CSP reports on the page.
 
 `data:` is not needed for fonts, in `font-src` or in `connect-src`. The built-in font ships as
 base64 inside the JavaScript bundle and is converted to a `blob:` URL in the page; nothing is
@@ -222,11 +221,36 @@ not tested. Vite was tested; webpack and Parcel document support for the pattern
 ## Other things a policy can block
 
 - **Images.** `layout.images` and `marker.image` load from the URLs you give them, so `img-src`
-  has to allow those origins.
+  has to allow those origins. For a figure you did not write (a model's, a user's), set
+  `config.untrusted` and list the origins in `config.allowedOrigins` as well: Holochart then
+  drops the other URLs before the browser sees them, and the policy is a second line. See
+  [Figures from a model](#figures-from-a-model).
 - **Image export.** `toImage` returns a `data:` URL and loads nothing. If you show the result in
   an `<img>`, your `img-src` has to allow `data:`.
 - **Lazy chunks.** Holochart loads parts of itself on demand (the text engine, image export,
   animation, the data of maps) with `import()`. Bundlers emit them as files next to your own chunks, so
   `script-src 'self'` covers them.
+
+## Figures from a model
+
+A Content Security Policy limits what the page can load; it does not know which figure asked.
+When a figure comes from a language model or another source you do not control, turn on
+`config.untrusted` last, so the figure's own config cannot turn it off:
+
+```ts
+import { createChart } from '@mk7s/holochart';
+
+createChart(el, {
+  ...figure,
+  config: { ...figure.config, untrusted: true, allowedOrigins: ['https://cdn.example.com'] },
+});
+```
+
+Holochart then loads `layout.images`, `marker.image` and `config.topojsonURL` only from `data:`
+URLs and the origins listed (`'self'` for the page's own), removes `<a href>` links from text,
+drops custom modebar buttons, and rejects a figure past its size limits with a `ValidationError`
+(code [`limit-exceeded`](../reference/errors#limit-exceeded)). What it removed is reported as
+warnings of code [`blocked-content`](../reference/errors#blocked-content). The full list of
+places a figure reaches the page is in the repository's `SECURITY.md`.
 
 See also [Troubleshooting](./troubleshooting#fonts-and-text).

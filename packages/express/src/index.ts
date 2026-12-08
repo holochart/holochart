@@ -110,6 +110,8 @@ export type {
 export { distplot } from './ff/distplot.ts';
 export type { DistplotOptions } from './ff/distplot.ts';
 export type { ExpressFunction } from './core/render.ts';
+export { fromSpec, isExpressSpec, SPEC_FUNCTIONS } from './core/spec.ts';
+export type { ExpressSpec } from './core/spec.ts';
 export type * from './options.ts';
 export type { AreaOptions, LineOptions, ScatterOptions } from './charts/scatter.ts';
 export type { BarOptions, TimelineOptions } from './charts/bar.ts';

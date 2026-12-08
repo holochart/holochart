@@ -62,9 +62,15 @@ export type BeeswarmTrace = CommonTraceAttributes &
      * @defaultValue `1`
      */
     gap?: number;
+    /**
+     * Size, color and outline of the markers.
+     */
     marker?: BeeswarmTraceMarker;
   };
 
+/**
+ * Size, color and outline of the markers.
+ */
 export interface BeeswarmTraceMarker {
   /**
    * Marker diameter, px.
@@ -90,9 +96,15 @@ export interface BeeswarmTraceMarker {
    * @defaultValue `1`
    */
   opacity?: number;
+  /**
+   * Outline of each marker.
+   */
   line?: BeeswarmTraceMarkerLine;
 }
 
+/**
+ * Outline of each marker.
+ */
 export interface BeeswarmTraceMarkerLine {
   /**
    * Outline color.
@@ -2075,10 +2087,19 @@ export type HorizonTrace = CommonTraceAttributes &
      * @defaultValue `0.06`
      */
     rowgap?: number;
+    /**
+     * Style of the bands above `origin`.
+     */
     positive?: HorizonTracePositive;
+    /**
+     * Style of the bands below `origin`.
+     */
     negative?: HorizonTraceNegative;
   };
 
+/**
+ * Style of the bands above `origin`.
+ */
 export interface HorizonTracePositive {
   /**
    * Color of the top positive band; lower bands are lighter.
@@ -2088,6 +2109,9 @@ export interface HorizonTracePositive {
   color?: string;
 }
 
+/**
+ * Style of the bands below `origin`.
+ */
 export interface HorizonTraceNegative {
   /**
    * Color of the top negative band; lower bands are lighter.
@@ -2683,9 +2707,15 @@ export type RidgelineTrace = CommonTraceAttributes &
      * @defaultValue `"row"`
      */
     colorby?: 'row' | 'median';
+    /**
+     * The outline drawn along the top of each curve.
+     */
     line?: RidgelineTraceLine;
   };
 
+/**
+ * The outline drawn along the top of each curve.
+ */
 export interface RidgelineTraceLine {
   /**
    * Outline of each curve.
@@ -3588,7 +3618,7 @@ export interface SplomTraceMarker {
    */
   angle?: PerPointNumber;
   /**
-   * Holochart extension. Draw the markers as point density instead: the number of points under each pixel, binned on the GPU and coloured on a log scale from one point to the densest pixel in view, so millions of points pan and zoom at full frame rate. `'auto'` switches between density and markers as zooming changes the points per pixel (see `aggregatethreshold`); `'density'` always aggregates; `'hexbin'` always aggregates into hexagons of `aggregatesize`, re-binned on the GPU at every zoom and pan; `'kde'` draws a 2D kernel density estimate, the counts smoothed by a Gaussian of `aggregatesize` px on the GPU and coloured on a linear scale; `false` (the default) always draws markers. Colours come from `colorscale` when set, else from a ramp of the marker colour. Hover still finds individual points.
+   * Holochart extension. Draw the markers as point density instead: the number of points under each pixel, binned on the GPU and coloured on a log scale from one point to the densest pixel in view. `'auto'` switches between density and markers as zooming changes the points per pixel (see `aggregatethreshold`); `'density'` always aggregates; `'hexbin'` always aggregates into hexagons of `aggregatesize`; `'kde'` draws a 2D kernel density estimate, the counts smoothed by a Gaussian of `aggregatesize` px on the GPU and coloured on a linear scale; `false` (the default) always draws markers. Colours come from `colorscale` when set, else from a ramp of the marker colour. Cartesian scatter above 16,777,216 points pages its GPU positions, keeps `'auto'` in density mode, and does not pick individual points.
    *
    * @defaultValue `false`
    */
@@ -3602,7 +3632,7 @@ export interface SplomTraceMarker {
    */
   aggregatesize?: number;
   /**
-   * Holochart extension. With `aggregate: 'auto'`, points in view per CSS px of plot area above which markers are drawn as density. Zooming back in switches to markers below half this value.
+   * Holochart extension. With `aggregate: 'auto'`, points in view per CSS px of plot area above which markers are drawn as density. Zooming back in switches to markers below half this value, except in paged Cartesian scatter.
    *
    * Minimum: 0
    *

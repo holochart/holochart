@@ -1,6 +1,6 @@
 import type { FullTrace } from '@mk7s/holochart-core';
 import type { CalcContext, TraceUpdatePlan } from '@mk7s/holochart-runtime';
-import { scatter } from '@mk7s/holochart-traces-basic';
+import { prepareScatterInteraction } from '@mk7s/holochart-traces-basic';
 import type { ScattergeoCalc } from './calc.ts';
 import { geoPositions } from './positions.ts';
 
@@ -23,7 +23,7 @@ export function prepareScattergeoInteraction(
       const subplot = calc.subplot,
         positions = geoPositions(calc, subplot);
       if (!positions) return;
-      await scatter.prepareInteraction!(positions.scatter, trace, ctx, plan);
+      await prepareScatterInteraction(positions.scatter, trace, ctx, plan);
       ctx.signal?.throwIfAborted();
       if (calc.subplot === subplot && geoPositions(calc, subplot) === positions) return;
     }

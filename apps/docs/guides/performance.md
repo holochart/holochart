@@ -10,6 +10,23 @@ This guide explains what Holochart does to stay fast, what it leaves to you, and
 a chart. It names the public settings. The chart pages have a "Performance notes" section each
 for what is specific to a trace type.
 
+## Page load
+
+Give a chart container its final dimensions in CSS so the chart does not move the content below
+it when it starts. If you already have an exported image, include it in the initial HTML with
+alt text. Keep the image visible until the live chart is ready, then swap them in the same space.
+
+Load only the charts the visitor can see. Defer charts below the fold, defer classic scripts,
+and cache versioned scripts and fonts. Compress JS on the server and use the browser's Network
+panel to check which files are requested before the chart first draws. The best preload is the
+one you can verify is reused by the chart.
+
+Holochart's docs CI reports Lighthouse LCP, total blocking time and CLS on the line-chart page,
+dashboard guide and playground. It also measures three scripted chart clicks with the Event
+Timing API. Those are controlled lab measurements and not substitutes for how real users
+experience your page. Physical-phone and integrated-GPU laptop baselines are not yet recorded.
+[How to interpret INP](https://web.dev/articles/inp).
+
 ## What is fast by design
 
 - **Frames render on demand.** A chart draws a frame when something changed and is idle
@@ -39,9 +56,10 @@ Data arrays can be plain arrays or typed arrays (`Float64Array`, `Float32Array`,
 and the others, except the BigInt ones). For large data, typed arrays are the faster input:
 
 - Validation and defaults keep every data array by reference. They do not copy or walk it.
-- For a `scatter` trace on a linear or date axis, a typed array is copied into the calculated
-  coordinates with one native call. A plain array is read element by element: each value is
-  checked, numeric strings are converted, and on a date axis date strings are parsed.
+- For a `scatter` trace on a linear or date axis without range breaks or period alignment,
+  a `Float64Array` can be used directly as the calculated coordinates. Other numeric typed
+  arrays are widened in one native call. Plain arrays are read element by element, which allows
+  numeric strings and date strings to be parsed.
 - A typed array always gets a `linear` axis when the axis type is detected. For timestamps,
   pass milliseconds since the epoch and set the axis type yourself.
 
@@ -56,12 +74,10 @@ createChart(el, {
 });
 ```
 
-Typed arrays are not uploaded to the GPU as they are. For a scatter trace, the calc stage
-writes coordinates into a `Float64Array` of its own, and the renderer encodes those into 32-bit
-buffers. Holochart has no zero-copy path from your array to the GPU, so plan for the data to
-exist more than once in memory: your arrays, the calculated coordinates, and the renderer's
-buffers, which are kept on the CPU side as well so that the chart can redraw after a lost WebGL
-context.
+Typed arrays are not uploaded to the GPU as they are. The renderer encodes scatter coordinates
+into 32-bit buffers, which it keeps on the CPU side too so it can redraw after context loss.
+Transformed axes can also need a separate calculated coordinate buffer. The same distinction
+applies to [Arrow tables and DuckDB-Wasm results](/fundamentals/data-formats#apache-arrow-and-parquet).
 
 [Data formats](/fundamentals/data-formats) covers the accepted formats.
 
@@ -150,6 +166,8 @@ above for you:
 ```ts
 import { streamTrace } from '@mk7s/holochart';
 
+declare const t: number, value: number, times: number[], values: number[];
+
 const stream = streamTrace(chart, 0, {
   maxPoints: 20_000, // keep the last 20,000 points
   window: 10, // show the last 10 units of x (ms on a date axis)
@@ -174,7 +192,7 @@ await stream.close(); // sends what is buffered and stops the sources
   being flooded. The chart's own description is refreshed separately, throttled while streaming.
 - Every point needs the same keys. Points of other traces need their own writer.
 
-<Example id="line/stream-writer" />
+<Example id="line/stream-writer" no-poster />
 
 ## Long lines
 
@@ -223,9 +241,12 @@ cost of a dense cloud grows with the marker size as well as the count.
 
 `marker.aggregate` is a Holochart extension. With it, a scatter trace is drawn as the number of
 points under each pixel, coloured on a log scale from one point to the densest pixel in view. A
-cloud of millions of points stops being a solid blob, and it pans and zooms at full frame rate.
+cloud of millions of points stops being a solid blob, and the view can show dense and sparse
+regions together as you pan and zoom.
 
 ```ts
+declare const x: Float64Array, y: Float64Array; // millions of points
+
 createChart(el, {
   data: [{ type: 'scatter', mode: 'markers', x, y, marker: { aggregate: 'auto' } }],
 });
@@ -238,14 +259,20 @@ createChart(el, {
   `false`, the default, always draws markers, as Plotly does.
 - The binning runs on the GPU. Each point is a one-pixel draw into a float texture, and the
   colouring is a second pass. Pan and zoom rebin the view in the same frame; nothing is
-  precomputed for a zoom level, and nothing is read back to the CPU. The positions are uploaded
-  once.
+  precomputed for a zoom level, and nothing is read back to the CPU. Up to 16,777,216 points,
+  the positions are uploaded once. Larger density traces page positions into up to 64 MiB of GPU
+  buffers per trace. Off-screen pages are skipped, so ordering the input by X or spatially
+  grouping the rows can reduce uploads at closer zooms. A full view may still have to stream
+  and bin every page. The source columns and packed positions must fit in browser memory. For
+  100 million points, two `Float64Array` columns and the packed positions use about 2.4 GB.
+- Above the paging threshold, `'auto'` remains in density mode when zoomed in. Switching to
+  individual markers would upload the entire trace and lose the memory bound.
 - Colours come from `marker.colorscale` when it is set, else from a ramp of the marker colour.
   Per-point colours, sizes and symbols are not used while the trace is drawn as density.
-- Hover still finds individual points, and selection selects them. Selected points are not
-  highlighted while the trace is drawn as density.
-- The density code is a separate chunk of about 3.5 kB (minified and gzipped), loaded the
-  first time a trace sets `marker.aggregate`.
+- Below the paging threshold, hover and selection still use individual points. The paged
+  density view does not build a point index, so per-point picking and selection are unavailable.
+  Selected points are not highlighted while the trace is drawn as density.
+- The density code is a separate chunk, loaded the first time a trace sets `marker.aggregate`.
 - Counts are exact up to 16 million points per pixel where the browser can blend into float
   textures (desktop browsers). Elsewhere they are exact up to 2,048 per pixel on half-float
   textures, or 255 on 8-bit ones; denser pixels show as the densest colour.
@@ -264,6 +291,8 @@ from its hexagon, with a one-pixel gap between them. The same log colour scale, 
 selection rules apply.
 
 ```ts
+declare const x: Float64Array, y: Float64Array;
+
 createChart(el, {
   data: [
     { type: 'scatter', mode: 'markers', x, y, marker: { aggregate: 'hexbin', aggregatesize: 12 } },
@@ -441,6 +470,16 @@ renderer. For each example it records:
 
 Continuous integration renders with a software renderer, so it does not measure GPU speed. The
 benchmark runs by hand.
+
+A second benchmark, `pnpm bench:load`, times page load: from navigation to a drawn chart, for a
+page that loads `holochart.iife.min.js` with a script tag and for an app built with Vite that
+imports `@mk7s/holochart`. It splits each load into the HTML, the script download, parsing and
+running the script, `createChart`, the wait for `chart.ready` and the first frame. It also counts
+main-thread tasks over 50 ms, layout shift and the requests made before the chart is drawn. It
+runs on a first visit and a repeat visit, optionally with a Fast 4G or Slow 4G connection and a
+slowed CPU (`--profiles desktop,fast-4g,slow-4g`). It uses a software renderer, so the drawing
+phases are slower than on a real GPU. Continuous integration runs it on every pull request and
+compares it with the base branch on the same machine.
 
 ## Recorded measurements
 

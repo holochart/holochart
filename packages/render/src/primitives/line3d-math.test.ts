@@ -319,6 +319,32 @@ describe('computeDashDistances3D', () => {
     expect(out[6]).toBeCloseTo(out[4]!, 6);
   });
 
+  it('keeps the world phase through a near-clipped prefix and an invisible segment', () => {
+    const input = {
+      x: new Float64Array(4),
+      y: new Float64Array(4),
+      z: Float64Array.from([8, 6, 4, 3]),
+    };
+    const layout = buildLineLayout(input);
+    const out = new Float32Array(layout.vertexCount * 2);
+    computeDashDistances3D(
+      layout,
+      input,
+      identity,
+      perspective([0, 0, 5], 0.5),
+      W,
+      H,
+      3,
+      out,
+      [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+    );
+    expect(out[3]).toBe(0);
+    expect(out[4]).toBeCloseTo(0.5, 4); // (2 hidden + 1.5 clipped) % 3, allowing the near-plane pad.
+    expect(out[5]).toBeCloseTo(0.5, 4);
+    expect(out[6]).toBeCloseTo(1, 6); // Full length of both segments, including the hidden part.
+    expect(out[7]).toBeCloseTo(1, 6);
+  });
+
   it('property: phase(v + 1) = phase(v) + length(v) mod period along every polyline', () => {
     const m = perspective([1.5, 2, 4]);
     fc.assert(

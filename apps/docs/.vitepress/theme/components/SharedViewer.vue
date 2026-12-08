@@ -1,0 +1,731 @@
+<script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { withBase } from 'vitepress';
+import { isPlainObject, type FigureInput } from '@mk7s/holochart-core';
+import {
+  createShareLink,
+  createSharePayload,
+  decodeShareFragment,
+  decodeSharePayload,
+  type SharePayload,
+} from '@mk7s/holochart-core/share';
+import packageInfo from '@mk7s/holochart/package.json';
+import { THEMES } from '@mk7s/holochart-themes';
+import {
+  prepareSharedFigure,
+  sharedFrameDocument,
+  usesShared3D,
+  usesSharedGeo,
+  viewerTemplate,
+  watchEmbedColorScheme,
+} from '../viewer.ts';
+import { countPrivateLink } from '../sharing-stats.ts';
+import { receivePlaygroundTransfer } from '../playground-transfer.ts';
+import { copySlideWithFeedback, type SlideLook } from '../slide-clipboard.ts';
+import SlideExportOptions from './SlideExportOptions.vue';
+
+const { playground = false } = defineProps<{ playground?: boolean }>();
+const host = ref<HTMLElement>();
+const source = ref('');
+const fragment = ref('');
+const status = ref('');
+const feedback = ref('');
+const summary = ref<{
+  label?: string;
+  summary?: string;
+  axes?: readonly string[];
+  overview?: string;
+}>();
+const exporting = ref(false);
+const slidePngRetry = ref(false);
+const exportLook = ref<SlideLook>({});
+const shareLink = ref('');
+const publishedId = ref('');
+const publishedEmbedUrl = ref('');
+const embedded = ref(false);
+const themeOnly = ref(false);
+const countLink = ref(false);
+const offerPublish = ref(false);
+const publishing = ref(false);
+const expiry = ref(0);
+const published = ref<{ id: string; deleteToken?: string; embedUrl?: string }>();
+const embedCode = ref('');
+let currentPayload: SharePayload | undefined;
+let deckSource: string | undefined;
+let port: MessagePort | undefined;
+const exportTypes = {
+  png: 'image/png',
+  svg: 'image/svg+xml',
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+} as const;
+type DownloadFormat = keyof typeof exportTypes;
+let pendingDownload: DownloadFormat | undefined;
+let copyingSlide: AbortController | undefined;
+let cleanThemeListener: (() => void) | undefined;
+let timer: ReturnType<typeof setTimeout> | undefined;
+let generation = 0;
+
+const sample = {
+  data: [{ type: 'bar', x: ['January', 'February', 'March'], y: [4, 6, 9] }],
+  layout: { title: { text: 'Completed projects' } },
+};
+
+function stop() {
+  clearTimeout(timer);
+  cleanThemeListener?.();
+  cleanThemeListener = undefined;
+  copyingSlide?.abort();
+  copyingSlide = undefined;
+  port?.close();
+  port = undefined;
+  pendingDownload = undefined;
+  host.value?.replaceChildren();
+  summary.value = undefined;
+  exporting.value = false;
+  slidePngRetry.value = false;
+  currentPayload = undefined;
+  deckSource = undefined;
+  themeOnly.value = false;
+}
+
+function show(payload: SharePayload) {
+  const node = host.value;
+  if (!node) return;
+  const figure = prepareSharedFigure(payload.figure ? payload : { ...payload, figure: sample });
+  currentPayload = payload.figure ? payload : undefined;
+  themeOnly.value = !payload.figure;
+  const query = playground ? null : new URLSearchParams(location.search).get('theme');
+  const hostScheme = watchEmbedColorScheme(window, updateTheme);
+  const hasTheme = (name: string) => Object.hasOwn(THEMES, name);
+  const readTemplate = () => viewerTemplate(payload, query, hostScheme.dark(), hasTheme);
+  const original = figure.layout?.template;
+  let template = readTemplate() ?? original;
+  figure.layout = { ...figure.layout, template };
+  function updateTheme() {
+    const next = readTemplate() ?? original;
+    if (next === template) return;
+    template = next;
+    port?.postMessage({ kind: 'theme', template });
+  }
+  cleanThemeListener = hostScheme.dispose;
+  const assets = new URL(withBase('/viewer-assets/'), location.origin);
+  const iframe = document.createElement('iframe');
+  iframe.sandbox.add('allow-scripts');
+  iframe.referrerPolicy = 'no-referrer';
+  iframe.title = 'Interactive Holochart';
+  iframe.srcdoc = sharedFrameDocument(assets, usesShared3D(figure), usesSharedGeo(figure));
+  status.value = 'Drawing the chart…';
+  timer = setTimeout(() => {
+    stop();
+    status.value = 'The chart did not finish drawing. Try a smaller figure or check WebGL2.';
+  }, 30_000);
+  iframe.addEventListener(
+    'load',
+    () => {
+      if (iframe.parentElement !== node) return;
+      const channel = new MessageChannel();
+      port = channel.port1;
+      port.onmessage = ({ data }) => {
+        switch (data?.kind) {
+          case 'ready':
+            clearTimeout(timer);
+            status.value = '';
+            summary.value = data.description;
+            if (embedded.value)
+              window.parent.postMessage({ type: 'holochart:viewer-ready' }, location.origin);
+            break;
+          case 'error':
+            stop();
+            status.value = data.message;
+            break;
+          case 'image': {
+            const format = pendingDownload;
+            if (!format || data.format !== format) return;
+            pendingDownload = undefined;
+            exporting.value = false;
+            const prefix = `data:${exportTypes[format]};`;
+            if (typeof data.image !== 'string' || !data.image.startsWith(prefix)) {
+              feedback.value = 'The chart download was not returned in the requested format.';
+              return;
+            }
+            const link = document.createElement('a');
+            link.href = data.image;
+            link.download = `holochart.${format}`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            break;
+          }
+          case 'download-error':
+            if (!pendingDownload || data.format !== pendingDownload) return;
+            pendingDownload = undefined;
+            exporting.value = false;
+            feedback.value = data.message;
+            break;
+        }
+      };
+      // An opaque sandbox has no target origin to name. Only this iframe receives the chart,
+      // and its replies must use the private port, not a global window message listener.
+      iframe.contentWindow?.postMessage(
+        {
+          kind: 'holochart:viewer',
+          figure: { ...figure, layout: { ...figure.layout, template } },
+          frame: payload.view?.frame,
+        },
+        '*',
+        [channel.port2],
+      );
+    },
+    { once: true },
+  );
+  node.replaceChildren(iframe);
+}
+
+function errorText(error: unknown): string {
+  return error instanceof Error ? error.message : 'This chart could not be opened.';
+}
+
+function publishedUrl(value: unknown, id: string) {
+  if (typeof value !== 'string') return;
+  try {
+    const url = new URL(value);
+    if (
+      ['https:', 'http:'].includes(url.protocol) &&
+      !url.username &&
+      !url.password &&
+      !url.search &&
+      !url.hash &&
+      url.pathname === withBase(`/c/${id}`)
+    )
+      return url.href;
+  } catch {
+    // Optional metadata from the publication service must not block an ordinary deck export.
+  }
+}
+
+async function setPlaygroundLink(payload: SharePayload, attempt: number, updateHash: boolean) {
+  const result = await createShareLink(payload, new URL(withBase('/v/'), location.origin));
+  if (attempt !== generation) return;
+  if (result.kind === 'too-large') {
+    feedback.value =
+      'This chart is too large for a private link. Publish a public link or download the chart.';
+    return;
+  }
+  shareLink.value = result.url;
+  if (!updateHash) return;
+  fragment.value = new URL(result.url).hash;
+  history.replaceState(
+    history.state,
+    '',
+    `${location.pathname}${location.search}${fragment.value}`,
+  );
+}
+
+async function openFragment() {
+  const attempt = ++generation;
+  stop();
+  feedback.value = '';
+  shareLink.value = '';
+  fragment.value = location.hash;
+  publishedId.value = '';
+  publishedEmbedUrl.value = '';
+  status.value = 'Opening shared chart…';
+  try {
+    const query = new URLSearchParams(location.search);
+    const handoff = playground && query.get('handoff');
+    const transfer = playground && query.get('transfer');
+    const id = fragment.value || handoff || transfer ? null : query.get('published');
+    if (!fragment.value && !id && !handoff && !playground) {
+      status.value = 'This link does not include a chart.';
+      return;
+    }
+    let payload: SharePayload;
+    if (fragment.value) payload = await decodeShareFragment(fragment.value);
+    else if (handoff && /^[a-f0-9-]{36}$/.test(handoff)) {
+      const key = `holochart:handoff:${handoff}`;
+      const item = sessionStorage.getItem(key);
+      sessionStorage.removeItem(key);
+      query.delete('handoff');
+      history.replaceState(
+        history.state,
+        '',
+        `${location.pathname}${query.size ? `?${query}` : ''}`,
+      );
+      if (!item)
+        throw new Error('This local figure is no longer available. Reopen it from the chart.');
+      payload = decodeSharePayload(JSON.parse(item));
+    } else if (transfer) {
+      const from = query.get('from');
+      query.delete('transfer');
+      query.delete('from');
+      history.replaceState(
+        history.state,
+        '',
+        `${location.pathname}${query.size ? `?${query}` : ''}`,
+      );
+      payload = decodeSharePayload(await receivePlaygroundTransfer(window, transfer, from));
+    } else if (id) {
+      if (!/^[A-Za-z0-9_-]{43}$/.test(id))
+        throw new Error('This published link has an invalid chart ID.');
+      const response = await fetch(withBase(`/api/shares/${id}`));
+      if (!response.ok)
+        throw new Error(
+          response.status === 410
+            ? 'This published chart has been removed or has expired.'
+            : 'This published chart could not be found.',
+        );
+      const result = await response.json();
+      if (attempt !== generation) return;
+      payload = decodeSharePayload(result.payload);
+      if (typeof result.embedUrl === 'string') publishedEmbedUrl.value = result.embedUrl;
+      deckSource = publishedUrl(result.url, id);
+    } else payload = createSharePayload(sample, { holochart: packageInfo.version });
+    if (attempt !== generation) return;
+    publishedId.value = id ?? '';
+    if (playground && payload.figure) {
+      const template = payload.theme?.template;
+      const layout = isPlainObject(payload.figure.layout) ? payload.figure.layout : {};
+      source.value = JSON.stringify(
+        template === undefined
+          ? payload.figure
+          : { ...payload.figure, layout: { ...layout, template } },
+        null,
+        2,
+      );
+    }
+    show(payload);
+    if (playground && query.get('publish') === '1') offerPublish.value = true;
+    if (playground) await setPlaygroundLink(payload, attempt, false);
+  } catch (error) {
+    if (attempt === generation) status.value = errorText(error);
+  }
+}
+
+async function run() {
+  const attempt = ++generation;
+  stop();
+  feedback.value = '';
+  shareLink.value = '';
+  fragment.value = '';
+  publishedId.value = '';
+  const query = new URLSearchParams(location.search);
+  query.delete('published');
+  history.replaceState(history.state, '', `${location.pathname}${query.size ? `?${query}` : ''}`);
+  try {
+    const input = JSON.parse(source.value) as FigureInput;
+    const warnings: string[] = [];
+    const payload = createSharePayload(input, {
+      holochart: packageInfo.version,
+      onWarning: ({ message }) => warnings.push(message),
+    });
+    show(payload);
+    if (warnings.length) feedback.value = warnings.join(' ');
+    await setPlaygroundLink(payload, attempt, true);
+  } catch (error) {
+    if (attempt === generation) status.value = errorText(error);
+  }
+}
+
+function playgroundUrl() {
+  const route = withBase('/playground/');
+  return !summary.value
+    ? route
+    : publishedId.value
+      ? `${route}?published=${publishedId.value}`
+      : route + fragment.value;
+}
+
+async function publish() {
+  if (!currentPayload || !offerPublish.value || publishing.value) return;
+  const payload = currentPayload;
+  publishing.value = true;
+  feedback.value = '';
+  try {
+    const response = await fetch(withBase('/api/shares'), {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        confirmPublic: true,
+        payload,
+        ...(expiry.value && { expiresInSeconds: expiry.value }),
+      }),
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || typeof result.id !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(result.id))
+      throw new Error(result.error ?? 'Publishing is not available on this host.');
+    published.value = { id: result.id, deleteToken: result.deleteToken, embedUrl: result.embedUrl };
+    if (currentPayload === payload)
+      deckSource = new URL(withBase(`/c/${result.id}`), location.origin).href;
+    offerPublish.value = false;
+    feedback.value = result.existing
+      ? 'This chart was already published. Its owner keeps the delete token.'
+      : 'Your public chart is ready.';
+  } catch (error) {
+    feedback.value = errorText(error);
+  } finally {
+    publishing.value = false;
+  }
+}
+
+async function removePublished() {
+  const item = published.value;
+  if (!item?.deleteToken || publishing.value) return;
+  publishing.value = true;
+  try {
+    const response = await fetch(withBase(`/api/shares/${item.id}`), {
+      method: 'DELETE',
+      headers: { authorization: `Bearer ${item.deleteToken}` },
+    });
+    if (!response.ok && response.status !== 410)
+      throw new Error('This published chart could not be deleted.');
+    published.value = undefined;
+    if (deckSource?.endsWith(withBase(`/c/${item.id}`))) deckSource = undefined;
+    embedCode.value = '';
+    feedback.value = 'The public chart has been deleted.';
+  } catch (error) {
+    feedback.value = errorText(error);
+  } finally {
+    publishing.value = false;
+  }
+}
+
+function download(format: DownloadFormat) {
+  if (!port || !summary.value || exporting.value) return;
+  feedback.value = '';
+  exporting.value = true;
+  pendingDownload = format;
+  port.postMessage({
+    kind: 'download',
+    ...exportLook.value,
+    format,
+    ...(format === 'pptx' && deckSource && { publishedUrl: deckSource }),
+  });
+}
+
+async function copySlide(pngOnly = false) {
+  const renderer = port;
+  if (!renderer || !summary.value || exporting.value) return;
+  const abort = new AbortController();
+  copyingSlide = abort;
+  exporting.value = true;
+  slidePngRetry.value = false;
+  feedback.value = 'Preparing slide images…';
+  const copied = await copySlideWithFeedback(
+    document,
+    (options) =>
+      new Promise((resolve, reject) => {
+        if (abort.signal.aborted) return reject(abort.signal.reason);
+        const channel = new MessageChannel();
+        const dispose = () => {
+          clearTimeout(timeout);
+          abort.signal.removeEventListener('abort', cancel);
+          channel.port1.close();
+        };
+        const cancel = () => {
+          dispose();
+          reject(new Error('The slide image was not returned.'));
+        };
+        const timeout = setTimeout(cancel, 30_000);
+        abort.signal.addEventListener('abort', cancel, { once: true });
+        channel.port1.onmessage = ({ data }) => {
+          dispose();
+          if (typeof data?.image === 'string') resolve(data.image);
+          else reject(new Error('Could not render a slide image.'));
+        };
+        try {
+          renderer.postMessage({ kind: 'slide-image', ...options }, [channel.port2]);
+        } catch {
+          channel.port2.close();
+          cancel();
+        }
+      }),
+    pngOnly,
+    exportLook.value,
+  );
+  if (abort.signal.aborted) return;
+  // A denied clipboard write can finish before its renderer promise does.
+  abort.abort();
+  copyingSlide = undefined;
+  exporting.value = false;
+  slidePngRetry.value = copied.retry;
+  feedback.value = copied.message;
+}
+
+async function copy() {
+  try {
+    await navigator.clipboard.writeText(shareLink.value);
+    if (countLink.value) countPrivateLink();
+    feedback.value = 'Private link copied.';
+  } catch {
+    feedback.value = 'Could not copy automatically. Use the viewer link to copy its URL.';
+  }
+}
+
+async function copyEmbed() {
+  const id = published.value?.id ?? publishedId.value;
+  if (!/^[A-Za-z0-9_-]{43}$/.test(id)) return;
+  const frame = document.createElement('iframe');
+  const target = new URL(
+    published.value?.embedUrl || publishedEmbedUrl.value || withBase(`/e/${id}`),
+    location.origin,
+  );
+  const theme = new URLSearchParams(location.search).get('theme');
+  if (theme) target.searchParams.set('theme', theme);
+  if (!['https:', 'http:'].includes(target.protocol) || target.username || target.password) return;
+  frame.src = target.href;
+  frame.width = '800';
+  frame.height = '450';
+  frame.title = 'Interactive Holochart';
+  frame.loading = 'lazy';
+  frame.style.cssText = 'border:0;max-width:100%';
+  embedCode.value = frame.outerHTML;
+  const copied = await navigator.clipboard?.writeText(embedCode.value).then(
+    () => true,
+    () => false,
+  );
+  feedback.value = copied ? 'Embed code copied.' : 'Select the embed code to copy it.';
+}
+
+onMounted(() => {
+  const query = new URLSearchParams(location.search);
+  embedded.value =
+    !playground &&
+    window.parent !== window &&
+    query.get('embed') === '1' &&
+    (query.has('published') || Boolean(location.hash));
+  if (embedded.value) document.documentElement.classList.add('hc-embedded-view');
+  void openFragment();
+  window.addEventListener('hashchange', openFragment);
+});
+onBeforeUnmount(() => {
+  generation++;
+  stop();
+  window.removeEventListener('hashchange', openFragment);
+  if (embedded.value) document.documentElement.classList.remove('hc-embedded-view');
+});
+</script>
+
+<template>
+  <main
+    class="shared-viewer"
+    :class="{ 'shared-playground': playground, 'shared-embedded': embedded }"
+  >
+    <header v-if="!embedded" class="viewer-toolbar">
+      <h1>{{ playground ? 'Chart playground' : themeOnly ? 'Shared theme' : 'Shared chart' }}</h1>
+      <div class="viewer-actions">
+        <a v-if="themeOnly" :href="withBase('/themes/builder/')">Build another theme</a>
+        <a v-else-if="!playground" :href="playgroundUrl()">Open in playground</a>
+        <a v-if="playground && shareLink" :href="shareLink">Open viewer link</a>
+        <button v-if="playground && shareLink" type="button" @click="copy">
+          Copy private link
+        </button>
+        <label v-if="playground && shareLink"
+          ><input v-model="countLink" type="checkbox" /> Include this action in anonymous
+          totals</label
+        >
+        <button
+          v-if="playground"
+          type="button"
+          :disabled="!summary || publishing || themeOnly"
+          @click="offerPublish = !offerPublish"
+        >
+          Publish…
+        </button>
+        <button type="button" :disabled="!summary || exporting" @click="download('png')">
+          Download PNG
+        </button>
+        <button type="button" :disabled="!summary || exporting" @click="download('svg')">
+          Download SVG
+        </button>
+        <button type="button" :disabled="!summary || exporting" @click="download('pptx')">
+          Download PowerPoint
+        </button>
+        <SlideExportOptions v-model="exportLook" :disabled="!summary || exporting" />
+        <button type="button" :disabled="!summary || exporting" @click="copySlide()">
+          Copy for slides
+        </button>
+        <button v-if="slidePngRetry" type="button" :disabled="exporting" @click="copySlide(true)">
+          Copy slide as PNG only
+        </button>
+        <button v-if="publishedId && !published" type="button" @click="copyEmbed">
+          Copy embed code
+        </button>
+      </div>
+    </header>
+    <p v-if="themeOnly && !embedded" class="viewer-notice">
+      This link contains a theme, not the data for a chart. The chart below is a sample.
+    </p>
+    <p v-if="status" class="viewer-notice" role="status">{{ status }}</p>
+    <p v-if="feedback" class="viewer-notice" role="status">{{ feedback }}</p>
+    <section v-if="offerPublish" class="viewer-notice" aria-label="Confirm publication">
+      <p>
+        Publishing uploads the entire figure and its data. Anyone with the link can view and
+        download it.
+      </p>
+      <label for="publish-expiry">Public link expiry</label>
+      <select id="publish-expiry" v-model="expiry">
+        <option :value="0">No expiry</option>
+        <option :value="86400">One day</option>
+        <option :value="2592000">Thirty days</option>
+      </select>
+      <button type="button" :disabled="publishing" @click="publish">Upload public chart</button>
+      <button type="button" :disabled="publishing" @click="offerPublish = false">Cancel</button>
+    </section>
+    <section v-if="published" class="viewer-notice" aria-label="Published link">
+      <a :href="withBase(`/c/${published.id}`)">Open public link</a>
+      <button type="button" @click="copyEmbed">Copy embed code</button>
+      <template v-if="published.deleteToken">
+        <p>Save this delete token. It is only shown after publishing.</p>
+        <code>{{ published.deleteToken }}</code>
+        <button type="button" :disabled="publishing" @click="removePublished">
+          Delete public chart
+        </button>
+      </template>
+    </section>
+    <label v-if="embedCode" class="viewer-notice"
+      >Iframe code
+      <input readonly :value="embedCode" @focus="($event.target as HTMLInputElement).select()"
+    /></label>
+    <div class="viewer-content">
+      <section v-if="playground" class="viewer-editor" aria-label="Figure JSON editor">
+        <label for="shared-figure-json">Figure JSON</label>
+        <textarea id="shared-figure-json" v-model="source" spellcheck="false" />
+        <button type="button" :disabled="publishing" @click="run">Run figure</button>
+      </section>
+      <div ref="host" class="viewer-plot" aria-label="Chart preview" />
+    </div>
+    <section v-if="summary" class="viewer-summary" aria-label="Chart description">
+      <h2>{{ summary.label || 'Chart description' }}</h2>
+      <p>{{ summary.summary }}</p>
+      <p v-if="summary.overview">{{ summary.overview }}</p>
+      <ul v-if="summary.axes?.length">
+        <li v-for="(axis, i) in summary.axes" :key="i">{{ axis }}</li>
+      </ul>
+    </section>
+    <p v-if="!embedded" class="viewer-privacy">
+      <template v-if="publishedId"
+        >This chart was published and can be viewed by anyone with the link.</template
+      >
+      <template v-else
+        >The figure stays in a private link and is not uploaded. Anyone with the link can read it.
+        Other apps see only a generic preview.</template
+      >
+    </p>
+  </main>
+</template>
+
+<style scoped>
+.shared-viewer {
+  padding: 20px clamp(14px, 3vw, 44px);
+  min-height: calc(100dvh - var(--vp-nav-height));
+}
+.viewer-toolbar,
+.viewer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.viewer-toolbar {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.viewer-toolbar h1 {
+  font-size: 24px;
+  font-weight: 650;
+}
+.shared-viewer button,
+.viewer-actions a {
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 6px;
+  padding: 8px 12px;
+  color: var(--vp-c-text-1);
+  background: var(--vp-c-bg-soft);
+}
+.shared-viewer button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.viewer-content {
+  display: flex;
+  gap: 12px;
+}
+.viewer-plot {
+  flex: 1;
+  min-width: 0;
+  height: clamp(300px, 69dvh, 1100px);
+  background: var(--vp-c-bg-soft);
+}
+.viewer-plot :deep(iframe) {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border: 0;
+}
+.viewer-editor {
+  width: min(34vw, 480px);
+  display: grid;
+  gap: 8px;
+  grid-template-rows: auto 1fr auto;
+}
+.viewer-editor textarea {
+  min-height: 160px;
+  resize: vertical;
+  width: 100%;
+  padding: 8px;
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-1);
+  font-family: monospace;
+}
+.viewer-notice,
+.viewer-summary,
+.viewer-privacy {
+  margin-block: 12px;
+}
+.viewer-summary h2 {
+  font-size: 18px;
+  font-weight: 650;
+}
+.viewer-summary ul {
+  list-style: disc;
+  padding-inline-start: 22px;
+}
+.viewer-privacy {
+  color: var(--vp-c-text-2);
+}
+.shared-embedded {
+  padding: 0;
+  min-height: 0;
+}
+.shared-embedded .viewer-plot {
+  height: 100dvh;
+}
+.shared-embedded .viewer-notice,
+.shared-embedded .viewer-summary {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+:global(.hc-embedded-view #VPContent) {
+  padding: 0;
+}
+:global(.hc-embedded-view .VPNav),
+:global(.hc-embedded-view .VPFooter) {
+  display: none;
+}
+@media (max-width: 690px) {
+  .viewer-content {
+    flex-direction: column;
+  }
+  .viewer-editor {
+    width: 100%;
+  }
+  .viewer-plot {
+    flex: auto;
+    width: 100%;
+  }
+}
+</style>

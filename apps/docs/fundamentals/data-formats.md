@@ -235,8 +235,8 @@ createChart(el, {
 });
 ```
 
-`datasets` maps a name to an object of columns. Each column is a plain array or a typed array.
-A column is used by reference, and any number of traces and attributes may use the same one.
+`datasets` maps a name to an object of columns or a decoded Apache Arrow table. Plain and typed
+arrays are used by reference, and any number of traces and attributes may use the same one.
 
 A string that starts with `@` is a column reference in two places:
 
@@ -270,6 +270,58 @@ More to know:
 - `chartToJSON(chart)` writes the datasets once and keeps the references in the traces.
 
 Datasets are a Holochart addition: Plotly has no `datasets` key.
+
+### Apache Arrow and Parquet
+
+Pass an Apache Arrow JS `Table` as a named dataset, including the table returned by a
+DuckDB-Wasm query. Holochart doesn't depend on either library. For example, with a connected
+DuckDB-Wasm database `db` and connection `conn`, read a Parquet file and chart two columns.
+
+```ts
+import type { AsyncDuckDB, AsyncDuckDBConnection } from '@duckdb/duckdb-wasm';
+
+declare const db: AsyncDuckDB, conn: AsyncDuckDBConnection; // connected as above
+
+const response = await fetch('/data/points.parquet');
+if (!response.ok) throw new Error(`Parquet fetch failed (${response.status})`);
+await db.registerFileBuffer('points.parquet', new Uint8Array(await response.arrayBuffer()));
+const points = await conn.query(`
+  SELECT CAST(distance AS DOUBLE) AS x, CAST(duration AS DOUBLE) AS y
+  FROM read_parquet('points.parquet')
+  WHERE distance IS NOT NULL AND duration IS NOT NULL
+`);
+
+createChart(el, {
+  datasets: { points },
+  data: [
+    {
+      type: 'scatter',
+      dataset: 'points',
+      x: '@x',
+      y: '@y',
+      mode: 'markers',
+      marker: { aggregate: 'auto', colorscale: 'Viridis' },
+    },
+  ],
+});
+```
+
+The example generates its own Parquet file and queries it entirely in the browser. DuckDB-Wasm
+may download the signed Parquet extension on first use. See [DuckDB-Wasm setup](https://duckdb.org/docs/current/clients/wasm/instantiation)
+and [extension loading](https://duckdb.org/docs/current/clients/wasm/extensions) for hosting options.
+
+<Example id="scatter/parquet-duckdb" no-poster />
+
+- Holochart reads only referenced columns. A single non-null numeric chunk with a matching typed
+  array is exposed as a view of Arrow's values. Multiple chunks need joining. Nulls, dictionary
+  labels, and types without a matching chart array require conversion. Wide integers become JS
+  numbers and may round outside the safe-integer range. Arrow timestamps are read as milliseconds.
+  Set the axis type to `date` if using them as a time axis.
+- Treat live tables and their buffers as read-only while plotting. To update a dataset, give
+  `react` a replacement table. If you edit values in place, bump `layout.datarevision`.
+- `chartToJSON` writes an Arrow dataset as portable column arrays, keeping the trace references.
+- Zero-copy here describes the handoff **from decoded Arrow buffers to the chart**, not Parquet
+  decompression, DuckDB's query or Arrow export, chart transforms, or the WebGL upload.
 
 ## Saved figures
 

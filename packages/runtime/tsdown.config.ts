@@ -11,7 +11,12 @@ export default defineConfig(
     ...config,
     entry:
       config.dts === false
-        ? { index: 'src/index.ts', view: 'src/lazy-view.ts' }
-        : { index: 'src/index.ts', worker: 'src/worker/index.ts', view: 'src/lazy-view.ts' },
+        ? { index: 'src/index.ts', share: 'src/share.ts', view: 'src/lazy-view.ts' }
+        : {
+            index: 'src/index.ts',
+            share: 'src/share.ts',
+            worker: 'src/worker/index.ts',
+            view: 'src/lazy-view.ts',
+          },
   })),
 );

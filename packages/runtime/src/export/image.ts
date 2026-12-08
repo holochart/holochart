@@ -14,22 +14,9 @@
  * WebGL context when the page already has one, and any number of exports use one between them.
  */
 import { isPlainObject, type FigureInput } from '@mk7s/holochart-core';
-import { checkDrawingBuffer, composite } from './canvas.ts';
-import type {
-  DownloadImageOptions,
-  ExportChart,
-  ExportSource,
-  ImageFormat,
-  ToImageOptions,
-} from './types.ts';
-
-const MIME: Readonly<Record<ImageFormat, string>> = {
-  png: 'image/png',
-  jpeg: 'image/jpeg',
-  webp: 'image/webp',
-  svg: 'image/svg+xml',
-  pdf: 'application/pdf',
-};
+import { loadRasterExport } from './raster-loader.ts';
+import type { DownloadImageOptions, ExportSource, ToImageOptions } from './types.ts';
+export { figureExportSource } from '../pipeline/export-source.ts';
 
 /** A positive finite size, or `undefined`. */
 function size(value: unknown, what: string): number | undefined {
@@ -46,9 +33,23 @@ function exportFigure(
   width: number,
   height: number,
   transparent: boolean,
+  projection: number,
 ): FigureInput {
   const input = isPlainObject(figure.layout) ? figure.layout : {};
   const layout: Record<string, unknown> = { ...input, width, height };
+  if (projection) {
+    const title = input['title'];
+    layout['template'] = 'slide';
+    layout['effects'] = {
+      ...(isPlainObject(input['effects']) && input['effects']),
+      preset: 'presentation',
+    };
+    layout['font'] = { size: projection };
+    layout['title'] = {
+      ...(isPlainObject(title) ? title : { text: title }),
+      font: { size: projection + 8 },
+    };
+  }
   if (transparent) {
     layout['paper_bgcolor'] = 'rgba(0,0,0,0)';
     // The default look paints the plot area in the paper color; keep only a background the
@@ -73,22 +74,37 @@ function exportFigure(
  */
 export async function renderImage(source: ExportSource, options: ToImageOptions): Promise<string> {
   const format = options.format ?? 'png';
-  if (!Object.hasOwn(MIME, format)) {
+  if (format === 'pptx') return renderDeckImages([source], options);
+  if (
+    format !== 'png' &&
+    format !== 'jpeg' &&
+    format !== 'webp' &&
+    format !== 'svg' &&
+    format !== 'pdf'
+  ) {
     throw new Error(
-      `toImage: unsupported format '${String(format)}' (png, jpeg, webp, svg or pdf)`,
+      `toImage: unsupported format '${String(format)}' (png, jpeg, webp, svg, pdf or pptx)`,
     );
   }
-  const mime = MIME[format];
-  const width = size(options.width, 'width') ?? source.width;
-  const height = size(options.height, 'height') ?? source.height;
+  const preset = options.preset;
+  const slideWidth = preset === 'slide-16:9' ? 1920 : preset === 'slide-4:3' ? 1440 : 0;
+  const width = size(options.width, 'width') ?? (slideWidth || source.width);
+  const height = size(options.height, 'height') ?? (slideWidth ? 1080 : source.height);
   const scale = options.scale ?? 1;
   if (typeof scale !== 'number' || !Number.isFinite(scale) || scale <= 0) {
     throw new RangeError(`toImage: scale must be a positive number (got ${String(scale)})`);
   }
   const transparent = options.transparent === true && format !== 'jpeg';
+  const figure = exportFigure(
+    source.figure,
+    width,
+    height,
+    transparent,
+    slideWidth ? (options.projection === 'large' ? 32 : 24) : 0,
+  );
   if (format === 'svg') {
     const { renderSvg } = await import('./svg.ts');
-    return renderSvg(source, exportFigure(source.figure, width, height, transparent), {
+    return renderSvg(source, figure, {
       width,
       height,
       scale,
@@ -100,36 +116,17 @@ export async function renderImage(source: ExportSource, options: ToImageOptions)
       import('./svg.ts'),
       import('./pdf.ts'),
     ]);
-    const svg = await renderSvgDocument(
-      source,
-      exportFigure(source.figure, width, height, transparent),
-      { width, height, scale },
-      'pdf',
-    );
+    const svg = await renderSvgDocument(source, figure, { width, height, scale }, 'pdf');
     return renderPdf(svg, width, height, options.imageDataOnly === true);
   }
-  const host = source.document.createElement('div');
-  host.style.cssText = `width:${width}px;height:${height}px;`;
-  let chart: ExportChart | undefined;
-  try {
-    chart = source.create(host, exportFigure(source.figure, width, height, transparent), scale);
-    await chart.ready;
-    const root = chart.three.root;
-    // Draw now and read back in the same task (the buffer is also preserved).
-    root.renderNow();
-    const canvas = root.canvas;
-    // Browsers silently shrink a drawing buffer larger than the GPU allows: fail instead of
-    // returning a cropped image.
-    checkDrawingBuffer(root);
-    const image = await composite(source.document, canvas, width, chart.painters?.() ?? []);
-    const url = image.toDataURL(mime);
-    if (!url.startsWith(`data:${mime}`)) {
-      throw new Error(`toImage: this browser cannot encode ${format}`);
-    }
-    return options.imageDataOnly ? url.slice(url.indexOf(',') + 1) : url;
-  } finally {
-    chart?.destroy();
-  }
+  const { renderRaster } = await loadRasterExport(source.document);
+  return renderRaster(source, figure, format, width, height, scale, options.imageDataOnly);
+}
+
+export async function renderDeckImages(sources: readonly ExportSource[], options: ToImageOptions) {
+  if (options.format !== 'pptx') throw new Error('An array of figures needs format: pptx');
+  const { renderDeck } = await import('./pptx.ts');
+  return renderDeck(sources, options, renderImage);
 }
 
 /**

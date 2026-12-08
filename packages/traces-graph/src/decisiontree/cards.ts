@@ -9,7 +9,7 @@
  */
 import { appendRichText } from '@mk7s/holochart-runtime';
 import type { DecisionNode } from './calc.ts';
-import { cardStroke, edgeColor, type CardMetrics, type TreeColors } from './theme.ts';
+import { CARD_SPACING, cardStroke, edgeColor, type CardMetrics, type TreeColors } from './theme.ts';
 import { ARROW, type DecisionTreeLayout, type EdgeGeometry } from './layout.ts';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -18,17 +18,17 @@ const STYLE_ID = 'holochart-decisiontree-style';
 /** The stylesheet. Sizes come from the custom properties `treeVars` sets. */
 export const DECISION_TREE_CSS = `
 .hcdt-root{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;}
-.hcdt-tree{position:relative;margin:0;padding:0;}
+.hcdt-tree{position:relative;margin:0;padding:0;font-family:var(--hcdt-ff);}
 .hcdt-edges{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;}
 .hcdt-card{position:absolute;left:0;top:0;box-sizing:border-box;width:var(--hcdt-w);
 padding:var(--hcdt-pad);border:1px solid var(--hcdt-c);background:var(--hcdt-card);
-color:var(--hcdt-fg);font-family:var(--hcdt-ff);font-size:var(--hcdt-fs);
+color:var(--hcdt-fg);font-size:var(--hcdt-fs);
 line-height:var(--hcdt-lh);text-align:left;overflow-wrap:anywhere;outline:none;}
 .hcdt-card[data-dashed]{border-style:dashed;}
 .hcdt-card:focus-visible{outline:2px solid var(--hcdt-c);outline-offset:2px;}
 .hcdt-head{display:flex;align-items:center;gap:6px;height:var(--hcdt-head);
 font-size:var(--hcdt-tiny);line-height:var(--hcdt-head);white-space:nowrap;}
-.hcdt-id{font-weight:700;font-size:var(--hcdt-id);}
+.hcdt-id{font-weight:700;font-size:var(--hcdt-fs);}
 .hcdt-kind,.hcdt-badge{display:inline-flex;align-items:center;gap:4px;overflow:hidden;
 text-overflow:ellipsis;}
 .hcdt-kind{color:var(--hcdt-muted);}
@@ -37,18 +37,18 @@ background:currentColor;}
 .hcdt-badge{margin-left:auto;color:var(--hcdt-c);}
 .hcdt-text{margin:var(--hcdt-text-gap) 0 0;}
 .hcdt-detail,.hcdt-row,.hcdt-note{font-size:var(--hcdt-small);line-height:var(--hcdt-small-lh);}
-.hcdt-detail{margin:var(--hcdt-detail-gap) 0 0;color:var(--hcdt-muted);}
-.hcdt-row{margin:var(--hcdt-row-gap) 0 0;}
+.hcdt-detail{margin:${CARD_SPACING.detailGap}px 0 0;color:var(--hcdt-muted);}
+.hcdt-row,.hcdt-note{margin:${CARD_SPACING.rowGap}px 0 0;}
 .hcdt-row a{color:inherit;text-decoration:underline;text-underline-offset:3px;}
-.hcdt-note{margin:var(--hcdt-row-gap) 0 0;padding-left:calc(var(--hcdt-note-indent) - 2px);
-border-left:2px solid var(--hcdt-note-c);display:-webkit-box;-webkit-box-orient:vertical;
--webkit-line-clamp:2;line-clamp:2;overflow:hidden;}
-.hcdt-progress{margin:calc(var(--hcdt-row-gap) + 2px) 0 0;height:3px;
+.hcdt-note{padding-left:${CARD_SPACING.noteIndent - CARD_SPACING.noteBar}px;
+border-left:${CARD_SPACING.noteBar}px solid var(--hcdt-c);display:-webkit-box;-webkit-box-orient:vertical;
+-webkit-line-clamp:${CARD_SPACING.noteLines};line-clamp:${CARD_SPACING.noteLines};overflow:hidden;}
+.hcdt-progress{margin:${CARD_SPACING.rowGap + 2}px 0 0;height:${CARD_SPACING.progressHeight}px;
 background:var(--hcdt-track);}
 .hcdt-progress>div{height:100%;background:var(--hcdt-c);}
 .hcdt-label{position:absolute;left:0;top:0;transform:translate(-50%,-100%);
 max-width:var(--hcdt-w);padding:0 4px;box-sizing:border-box;overflow:hidden;
-text-overflow:ellipsis;white-space:nowrap;font-family:var(--hcdt-ff);
+text-overflow:ellipsis;white-space:nowrap;
 font-size:var(--hcdt-tiny);line-height:var(--hcdt-tiny-lh);color:var(--hcdt-muted);
 background:var(--hcdt-paper);pointer-events:none;}
 .hcdt-label[data-not-taken]{text-decoration:line-through;color:var(--hcdt-c);}
@@ -76,16 +76,12 @@ export function treeVars(el: HTMLElement, colors: TreeColors, m: CardMetrics): v
     '--hcdt-ff': colors.fontFamily,
     '--hcdt-fs': `${m.font}px`,
     '--hcdt-lh': `${m.lineHeight}px`,
-    '--hcdt-id': `${m.idFont}px`,
     '--hcdt-tiny': `${m.tinyFont}px`,
     '--hcdt-tiny-lh': `${m.tinyLineHeight}px`,
     '--hcdt-small': `${m.smallFont}px`,
     '--hcdt-small-lh': `${m.smallLineHeight}px`,
     '--hcdt-head': `${m.headHeight}px`,
     '--hcdt-text-gap': `${m.textGap}px`,
-    '--hcdt-detail-gap': `${m.detailGap}px`,
-    '--hcdt-row-gap': `${m.rowGap}px`,
-    '--hcdt-note-indent': `${m.noteIndent}px`,
     '--hcdt-fg': colors.text,
     '--hcdt-muted': colors.muted,
     '--hcdt-card': colors.card,
@@ -122,7 +118,6 @@ export function fillCard(
   card.className = 'hcdt-card';
   const stroke = cardStroke(node, colors);
   card.style.setProperty('--hcdt-c', stroke.color);
-  card.style.setProperty('--hcdt-note-c', stroke.color);
   card.style.opacity = stroke.opacity === 1 ? '' : String(stroke.opacity);
   if (stroke.dashed) card.dataset['dashed'] = '';
   else delete card.dataset['dashed'];

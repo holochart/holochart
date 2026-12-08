@@ -16,6 +16,13 @@ const cartesian = (over: Partial<ModebarResolveInput> = {}): ModebarButtonGroup[
   resolveModebarButtons({ hasCartesian: true, hasSelectable: false, warn: vi.fn(), ...over });
 
 describe('resolveModebarButtons', () => {
+  it('shows Share only on trusted charts that opt in', () => {
+    expect(names(cartesian({ config: { shareable: true } })).flat()).toContain('share');
+    expect(names(cartesian({ config: { shareable: true, untrusted: true } })).flat()).not.toContain(
+      'share',
+    );
+    expect(names(cartesian()).flat()).not.toContain('share');
+  });
   it('gives the Plotly v2 cartesian defaults', () => {
     expect(names(cartesian())).toEqual([
       ['toImage'],
@@ -36,6 +43,26 @@ describe('resolveModebarButtons', () => {
   it('shows only toImage without cartesian axes', () => {
     const groups = resolveModebarButtons({ hasCartesian: false, hasSelectable: true });
     expect(names(groups)).toEqual([['toImage']]);
+  });
+
+  it('puts opt-in data export buttons in the image group without requiring axes', () => {
+    const input = { hasCartesian: false, hasSelectable: false };
+    expect(
+      names(
+        resolveModebarButtons({
+          ...input,
+          config: { modeBarButtonsToAdd: ['COPYIMAGE', 'downloadCsv'] },
+        }),
+      ),
+    ).toEqual([['toImage', 'copyImage', 'downloadCsv']]);
+    expect(
+      names(
+        resolveModebarButtons({
+          ...input,
+          layoutModebar: { add: ['copyImage', 'downloadCsv'], remove: 'DownloadCsv' },
+        }),
+      ),
+    ).toEqual([['toImage', 'copyImage']]);
   });
 
   it('drops zoom and pan when every axis is fixed', () => {
@@ -142,6 +169,26 @@ describe('resolveModebarButtons', () => {
       warn: vi.fn(),
     });
     expect(names(removed)).toEqual([['toImage'], ['resetCameraDefault3d']]);
+  });
+
+  it('accepts registered geo buttons by name without warning or duplicating them', () => {
+    const warn = vi.fn();
+    const click = vi.fn();
+    const result = resolveModebarButtons({
+      hasCartesian: false,
+      hasSelectable: false,
+      config: { modeBarButtonsToAdd: ['ZOOMINGEO'], modeBarButtonsToRemove: ['ResetGeo'] },
+      subplotGroups: [
+        [
+          { name: 'zoomInGeo', click },
+          { name: 'zoomOutGeo', click },
+          { name: 'resetGeo', click },
+        ],
+      ],
+      warn,
+    });
+    expect(names(result)).toEqual([['toImage'], ['zoomInGeo', 'zoomOutGeo']]);
+    expect(warn).not.toHaveBeenCalled();
   });
 
   it('removes custom buttons by name and dedupes them', () => {

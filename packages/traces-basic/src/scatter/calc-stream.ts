@@ -26,14 +26,14 @@ import {
   linearExtremeOptions,
   linearExtremes,
   markerDiameters,
-  scatterExtremes,
   markerPadding,
   writeCoordinates,
   writeMarkerDiameters,
   writeMarkerPadding,
   type ScatterCalc,
 } from './calc.ts';
-import type { WindowChange } from './line-stream.ts';
+import { LinePathStream } from './line-stream.ts';
+import { windowChange } from './stream-window.ts';
 
 /**
  * Scatter attributes that may hold one value per point. When retained points move (a prepend, or
@@ -78,13 +78,6 @@ interface ScatterStream {
   /** Live window `[head, head + n)`. */
   head: number;
   n: number;
-}
-
-/** The window change of an append, in the terms `LinePathStream` and the views use. */
-export function windowChange(append: TraceAppend): WindowChange {
-  return append.at === 'end'
-    ? { frontRemoved: append.trimmed, frontAdded: 0, endRemoved: 0, endAdded: append.count }
-    : { frontRemoved: 0, frontAdded: append.count, endRemoved: append.trimmed, endAdded: 0 };
 }
 
 function slack(n: number): number {
@@ -219,8 +212,12 @@ export function calcScatterAppend(
     errorX: calcErrorBars(trace, 'x', x, ctx.xaxis.type),
     errorY: calcErrorBars(trace, 'y', y, ctx.yaxis.type),
     stream: next,
-    appendOf: { previous, append },
+    appendOf: { previous, append, createLinePath },
   };
+}
+
+function createLinePath(): LinePathStream {
+  return new LinePathStream();
 }
 
 function samePoint(a: ExtremePoint, b: ExtremePoint): boolean {
@@ -235,44 +232,6 @@ function removesExtreme(current: AxisExtremes, removed: AxisExtremes): boolean {
 }
 
 const LINEAR = { type: 'linear' } as unknown as Scale;
-
-/** The extremes last computed for each calc, so a streamed calc can merge into its previous. */
-const EXTREMES = new WeakMap<ScatterCalc, TraceExtremes>();
-
-/**
- * Scatter `extremes`: the incremental {@link scatterExtremesAppend} when `calc` is a streamed
- * calc (`appendOf`) whose previous calc's extremes are known — the runtime drops `plan.append`
- * for traces `crossTraceCalc` reports as changed, so this keeps streaming autorange O(added) for
- * them too — else a full {@link scatterExtremes}.
- */
-export function scatterExtremesCached(
-  calc: ScatterCalc,
-  trace: FullTrace,
-  ctx: CalcContext,
-): TraceExtremes {
-  const link = calc.appendOf;
-  const previous = link ? EXTREMES.get(link.previous) : undefined;
-  const out =
-    (link && previous
-      ? scatterExtremesAppend(previous, calc, link.previous, trace, ctx, link.append)
-      : undefined) ?? scatterExtremes(calc, trace, ctx);
-  EXTREMES.set(calc, out);
-  return out;
-}
-
-/** {@link scatterExtremesAppend}, remembering the result for the next streamed calc. */
-export function scatterExtremesAppendCached(
-  previous: TraceExtremes,
-  calc: ScatterCalc,
-  previousCalc: ScatterCalc,
-  trace: FullTrace,
-  ctx: CalcContext,
-  append: TraceAppend,
-): TraceExtremes | undefined {
-  const out = scatterExtremesAppend(previous, calc, previousCalc, trace, ctx, append);
-  if (out) EXTREMES.set(calc, out);
-  return out;
-}
 
 /**
  * Scatter `extremesAppend` (E7.2): merge the extremes of the added points into the previous

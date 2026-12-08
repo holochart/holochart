@@ -24,6 +24,7 @@ WHEEL_FILES = [
     "holochart/__init__.py",
     "holochart/_version.py",
     "holochart/_plotly_hook.py",
+    "holochart/py.typed",
     "holochart/static/widget.js",
     "holochart/static/index.html",
     "holochart/static/dash.js",
@@ -31,7 +32,7 @@ WHEEL_FILES = [
 ]
 
 
-def build(tarball: Path, out: Path) -> tuple[Path, Path]:
+def build(tarball: Path, out: Path, *, no_isolation: bool = False) -> tuple[Path, Path]:
     assets = runpy.run_path(str(ROOT / "build_assets.py"))
     with tempfile.TemporaryDirectory() as unpack:
         with tarfile.open(tarball) as archive:
@@ -41,7 +42,10 @@ def build(tarball: Path, out: Path) -> tuple[Path, Path]:
     shutil.rmtree(out, ignore_errors=True)
     env = {**os.environ, "HOLOCHART_ASSETS": "staged"}
     # Without --sdist/--wheel, build makes the sdist and then the wheel from the sdist.
-    subprocess.run([sys.executable, "-m", "build", "--outdir", str(out), str(ROOT)], check=True, env=env)
+    command = [sys.executable, "-m", "build", "--outdir", str(out)]
+    if no_isolation:
+        command.append("--no-isolation")
+    subprocess.run([*command, str(ROOT)], check=True, env=env)
     sdists = list(out.glob("*.tar.gz"))
     wheels = list(out.glob("*.whl"))
     if len(sdists) != 1 or len(wheels) != 1:
@@ -69,5 +73,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--tarball", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--no-isolation", action="store_true", help="Use the already installed build tools")
     arguments = parser.parse_args()
-    build(arguments.tarball.resolve(), arguments.out.resolve())
+    build(arguments.tarball.resolve(), arguments.out.resolve(), no_isolation=arguments.no_isolation)

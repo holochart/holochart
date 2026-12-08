@@ -21,6 +21,7 @@ export function continuousColor(args: Args): boolean {
 export function inferOrientation(args: Args, family: 'value' | 'category'): 'v' | 'h' {
   const given = args.options['orientation'];
   if (given === 'v' || given === 'h') return given;
+  if (args.wide) return args.wide.axis === (args.fn === 'histogram' ? 'y' : 'x') ? 'h' : 'v';
   const { x, y } = args.cols;
   if (family === 'value' && y !== undefined && x === undefined) return 'h';
   if (family === 'category' && x !== undefined && y === undefined) return 'h';

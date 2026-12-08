@@ -1,0 +1,317 @@
+import { attr, commonTraceAttributes, toRGBA, type FullTrace } from '@mk7s/holochart-core';
+import {
+  LinePrimitive,
+  MarkerSet,
+  pointInPolygon,
+  type Viewport,
+  type ViewportRect,
+} from '@mk7s/holochart-render';
+import {
+  domainRect,
+  type HoverPoint,
+  type SyncTraceModule,
+  type TracePlotContext,
+} from '@mk7s/holochart-runtime';
+import {
+  mapAttributes,
+  mapOf,
+  mapSubplot,
+  mercator,
+  readMapLayout,
+  supplyMapLayout,
+} from './layout.ts';
+import { projectMapPoint } from './view.ts';
+
+const schema = attr.object({
+  ...commonTraceAttributes,
+  subplot: mapSubplot,
+  lon: attr.dataArray({ editType: 'calc', description: 'Point longitudes in degrees.' }),
+  lat: attr.dataArray({ editType: 'calc', description: 'Point latitudes in degrees.' }),
+  mode: attr.flaglist({
+    flags: ['lines', 'markers'],
+    extras: ['none'],
+    dflt: 'markers',
+    editType: 'plot',
+    description: 'Draw markers, lines, or both.',
+  }),
+  below: attr.string({
+    editType: 'none',
+    description: 'Accepted for compatibility. Traces draw above the basemap.',
+  }),
+  marker: attr.object(
+    {
+      color: attr.color({
+        arrayOk: true,
+        editType: 'style',
+        description: 'Per-point or shared CSS color.',
+      }),
+      size: attr.number({
+        min: 0,
+        arrayOk: true,
+        dflt: 8,
+        editType: 'style',
+        description: 'Marker diameter in pixels.',
+      }),
+      opacity: attr.number({
+        min: 0,
+        max: 1,
+        arrayOk: true,
+        dflt: 1,
+        editType: 'style',
+        description: 'Per-point or shared opacity.',
+      }),
+    },
+    { editType: 'style', description: 'Point appearance.' },
+  ),
+  line: attr.object(
+    {
+      color: attr.color({ editType: 'style', description: 'Line color.' }),
+      width: attr.number({
+        min: 0,
+        dflt: 2,
+        editType: 'style',
+        description: 'Line width in pixels.',
+      }),
+    },
+    { editType: 'style', description: 'Line appearance.' },
+  ),
+  text: attr.string({ arrayOk: true, editType: 'none', description: 'Text for hover labels.' }),
+});
+
+function numbers(value: unknown): ArrayLike<unknown> {
+  if (Array.isArray(value) || (ArrayBuffer.isView(value) && 'length' in value))
+    return value as ArrayLike<unknown>;
+  return [];
+}
+
+interface MapScatterCalc {
+  lon: Float64Array;
+  lat: Float64Array;
+  x: Float64Array;
+  y: Float64Array;
+  starts: number[];
+  view?: { viewport: Viewport; rect: ViewportRect; height: number };
+}
+
+function calcScattermap(trace: FullTrace): MapScatterCalc {
+  const a = numbers(trace['lon']);
+  const b = numbers(trace['lat']);
+  const n = Math.min(a.length, b.length);
+  const lon = new Float64Array(n),
+    lat = new Float64Array(n);
+  const x = new Float64Array(n),
+    y = new Float64Array(n);
+  const starts: number[] = [];
+  for (let i = 0; i < n; i++) {
+    const lng = a[i],
+      phi = b[i];
+    lon[i] = typeof lng === 'number' ? lng : NaN;
+    lat[i] = typeof phi === 'number' ? phi : NaN;
+    [x[i], y[i]] = mercator(lon[i]!, lat[i]!);
+    // Don't draw a long line across the whole map for a route crossing the dateline.
+    if (i > 0 && Math.abs(x[i]! - x[i - 1]!) > 0.5) starts.push(i);
+  }
+  return { lon, lat, x, y, starts };
+}
+
+function position(calc: MapScatterCalc, index: number, trace: FullTrace): HoverPoint | undefined {
+  const view = calc.view;
+  if (!view || !Number.isFinite(calc.x[index]! + calc.y[index]!)) return;
+  const lon = calc.lon[index]!,
+    lat = calc.lat[index]!;
+  const at = projectMapPoint(view.viewport, lon, lat);
+  if (!at) return;
+  const [x, y] = at;
+  if (!(x >= 0 && y >= 0 && x <= view.rect.width && y <= view.rect.height)) return;
+  const raw = trace['text'];
+  const text = Array.isArray(raw) ? raw[index] : raw;
+  return {
+    pointIndex: index,
+    distance: 0,
+    px: view.rect.x + x,
+    py: view.height - view.rect.y - y,
+    x: lon,
+    y: lat,
+    ...(typeof text === 'string' && { text }),
+    fields: { lon, lat },
+  };
+}
+
+const fallback: NonNullable<ReturnType<typeof toRGBA>> = [0.12, 0.36, 0.72, 1];
+const color = (v: unknown) => (typeof v === 'string' ? toRGBA(v) : null) ?? fallback;
+const number = (v: unknown, dflt: number) =>
+  typeof v === 'number' && Number.isFinite(v) ? v : dflt;
+const warnedBelow = new WeakSet<Viewport>();
+class ScatterMapView {
+  #markers: MarkerSet | undefined;
+  #line: LinePrimitive | undefined;
+  #viewport: Viewport | undefined;
+  #ctx: TracePlotContext<MapScatterCalc>;
+
+  constructor(ctx: TracePlotContext<MapScatterCalc>) {
+    this.#ctx = ctx;
+    this.update(ctx);
+  }
+
+  update(ctx: TracePlotContext<MapScatterCalc>) {
+    this.#ctx = ctx;
+    const id = mapOf(ctx.trace);
+    const layout = readMapLayout(ctx.fullLayout[id]);
+    if (!ctx.plotArea || !ctx.subplotViewport) return;
+    const rect = domainRect(ctx.plotArea, layout.domain.x, layout.domain.y);
+    const viewport = ctx.subplotViewport(id, { kind: '2d', rect });
+    if (viewport !== this.#viewport) {
+      if (this.#markers) ctx.remove(this.#markers);
+      if (this.#line) ctx.remove(this.#line);
+      this.#markers = this.#line = undefined;
+      this.#viewport = viewport;
+    }
+    const { calc, trace } = ctx;
+    calc.view = { rect, viewport, height: ctx.viewport.rect.height };
+    if (trace['below'] && !warnedBelow.has(viewport)) {
+      warnedBelow.add(viewport);
+      console.warn('[holochart] Map traces draw above the basemap. The below setting is ignored.');
+    }
+    const mode = String(trace['mode'] ?? 'markers').split('+');
+    const opacity = number(trace['opacity'], 1);
+    if (mode.includes('lines')) {
+      const style = trace['line'] as Record<string, unknown> | undefined;
+      const data = {
+        x: calc.x,
+        y: calc.y,
+        starts: calc.starts,
+        opacity,
+        color: color(style?.['color']),
+        width: number(style?.['width'], 2),
+      };
+      if (!this.#line) {
+        this.#line = new LinePrimitive(ctx.primitives, data);
+        ctx.add(this.#line, viewport);
+      } else this.#line.update(data);
+    } else if (this.#line) {
+      ctx.remove(this.#line);
+      this.#line = undefined;
+    }
+    if (mode.includes('markers')) {
+      const style = trace['marker'] as Record<string, unknown> | undefined;
+      const c = style?.['color'],
+        s = style?.['size'],
+        o = style?.['opacity'];
+      const data = {
+        x: calc.x,
+        y: calc.y,
+        color: Array.isArray(c) ? Float32Array.from(c.flatMap(color)) : color(c),
+        size:
+          Array.isArray(s) || ArrayBuffer.isView(s)
+            ? Float32Array.from(numbers(s), (n) => number(n, 8))
+            : number(s, 8),
+        opacity:
+          Array.isArray(o) || ArrayBuffer.isView(o)
+            ? Float32Array.from(numbers(o), (n) => opacity * number(n, 1))
+            : opacity * number(o, 1),
+      };
+      if (!this.#markers) {
+        this.#markers = new MarkerSet(ctx.primitives, data);
+        ctx.add(this.#markers, viewport);
+      } else this.#markers.update(data);
+    } else if (this.#markers) {
+      ctx.remove(this.#markers);
+      this.#markers = undefined;
+    }
+  }
+
+  hoverPointAt(index: number) {
+    return position(this.#ctx.calc, index, this.#ctx.trace);
+  }
+}
+
+/**
+ * Points and lines on an opt-in MapLibre basemap.
+ * @example
+ * ```ts
+ * const data = [{ type: 'scattermap', lat: [41.88], lon: [-87.63] }];
+ * ```
+ */
+export const scattermap: SyncTraceModule<MapScatterCalc, typeof schema.children> = {
+  type: 'scattermap',
+  categories: ['domain', 'showLegend', 'scatter-like'],
+  schema,
+  meta: {
+    description: 'Points and lines on a Web Mercator tile map.',
+    plotlyEquivalent: 'scattermap',
+    docsPage: 'tile-maps',
+  },
+  layoutSchema: { map: mapAttributes },
+  supplyLayoutDefaults: supplyMapLayout,
+  supplyDefaults: (_traceIn, _traceOut, { coerce }) => {
+    for (const key of [
+      'lat',
+      'lon',
+      'subplot',
+      'mode',
+      'marker.color',
+      'marker.size',
+      'marker.opacity',
+      'line.color',
+      'line.width',
+      'text',
+      'below',
+    ])
+      coerce(key);
+  },
+  subplotDomain: (trace, layout) => readMapLayout(layout[mapOf(trace)]).domain,
+  calc: calcScattermap,
+  plot: { create: (ctx) => new ScatterMapView(ctx) },
+  hoverPoints: (calc, trace, q) => {
+    let best: HoverPoint | undefined;
+    const rect = calc.view?.rect;
+    if (
+      !rect ||
+      q.cx === undefined ||
+      q.cy === undefined ||
+      q.cx < rect.x ||
+      q.cx > rect.x + rect.width ||
+      q.cy < rect.y ||
+      q.cy > rect.y + rect.height
+    )
+      return [];
+    for (let i = 0; i < calc.x.length; i++) {
+      const point = position(calc, i, trace);
+      if (!point) continue;
+      const distance = Math.hypot(q.px - point.px, q.py - point.py);
+      if (distance <= (best?.distance ?? q.distance)) best = { ...point, distance };
+    }
+    return best ? [best] : [];
+  },
+  eventData: (calc, _trace, i) => ({ lon: calc.lon[i], lat: calc.lat[i] }),
+  selectPoints: (calc, trace, query) => {
+    if (!calc.view || !String(trace['mode'] ?? 'markers').includes('markers')) return [];
+    const q = query.pixels ?? query;
+    const points = q.polygon && Float64Array.from(q.polygon.flatMap(([x, y]) => [x, y]));
+    const selected: number[] = [];
+    for (let i = 0; i < calc.x.length; i++) {
+      const p = position(calc, i, trace);
+      if (!p) continue;
+      const { px: x } = p,
+        y = calc.view.height - p.py;
+      if (
+        x >= q.x[0] &&
+        x <= q.x[1] &&
+        y >= q.y[0] &&
+        y <= q.y[1] &&
+        (!points || pointInPolygon(x, y, points))
+      )
+        selected.push(i);
+    }
+    return selected;
+  },
+};
+
+/**
+ * Legacy trace spelling. Use a MapLibre style in `layout.map`.
+ * @example
+ * ```ts
+ * const data = [{ type: 'scattermapbox', lon: [-87.63], lat: [41.88] }];
+ * ```
+ */
+export const scattermapbox: typeof scattermap = { ...scattermap, type: 'scattermapbox' };

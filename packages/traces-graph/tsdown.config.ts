@@ -81,9 +81,9 @@ function workerUrl(): {
 const LAZY = '?lazy';
 /** The modules the copy is made of: the client, the handler, the protocol and the bundling. */
 const LAYOUT_CODE =
-  /[\\/]src[\\/](worker[\\/](client|handler|graph-handler|spatial-task|layouts|protocol)|layout[\\/]bundle[\\/][^\\/]+|graph[\\/](layout-code|prepare-spatial))\.ts$/;
+  /[\\/]src[\\/](worker[\\/](client|handler|graph-handler|layouts|protocol)|layout[\\/]bundle[\\/][^\\/]+|graph[\\/](layout-code|layout-bundling|prepare-spatial))\.ts$/;
 /** The `import()` of `src/graph/pending.ts` (not the `typeof import(…)` next to it). */
-const LAZY_IMPORT = /(?<!typeof )import\('\.\/layout-code\.ts'\)/;
+const LAZY_IMPORT = /(?<!typeof )import\('\.\/(layout-code|layout-bundling)\.ts'\)/;
 
 /** The slice of rolldown's plugin context {@link lazyLayoutCode} uses. */
 interface ResolveContext {
@@ -133,7 +133,10 @@ function lazyLayoutCode(): {
         return undefined;
       }
       pointed = true;
-      return code.replace(LAZY_IMPORT, `import('./layout-code.ts${LAZY}')`);
+      return code.replace(
+        new RegExp(LAZY_IMPORT.source, 'g'),
+        (_call, entry) => `import('./${entry}.ts${LAZY}')`,
+      );
     },
     async resolveId(source, importer) {
       if (source.endsWith(LAZY)) {

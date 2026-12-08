@@ -1435,6 +1435,7 @@ export type Line3DData = LineData;
 export interface Line3DOptions {
     blend?: Blend3D;
     clock?: ThrottleClock;
+    dashSpace?: 'screen' | 'world';
     dashThrottleMs?: number;
     depthTest?: boolean;
     renderOrder?: number;
@@ -2468,7 +2469,7 @@ export class PresentationPass implements ViewportPass {
     // (undocumented)
     dispose(): void;
     // (undocumented)
-    render(backend: ThreeWebGLBackend, viewport: Viewport, rect: Readonly<ViewportRect>): void;
+    render(input: ThreeWebGLBackend, viewport: Viewport, rect: Readonly<ViewportRect>): void;
     update(viewport: Viewport, spec: PresentationSpec): void;
 }
 

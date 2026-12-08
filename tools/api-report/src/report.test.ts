@@ -277,6 +277,18 @@ describe('finishReport', () => {
     ]);
   });
 
+  it('keeps API warnings stable when generated declaration hashes change', () => {
+    const warning = (hash: string, symbol: string) =>
+      `// dist/index-${hash}.d.ts - (ae-forgotten-export) Missing ${symbol}`;
+    const output = (hash: string, symbol: string) =>
+      finishReport(report(warning(hash, symbol)), stable, none);
+    expect(output('C5uX5eFs', 'Rect')).toBe(output('CdTdY8YC', 'Rect'));
+    expect(body(output('C5uX5eFs', 'Rect'))).toContain(
+      '// dist/index-[chunk].d.ts - (ae-forgotten-export) Missing Rect',
+    );
+    expect(output('C5uX5eFs', 'Rect')).not.toBe(output('C5uX5eFs', 'Grid'));
+  });
+
   it('is idempotent on its own output apart from the header note', () => {
     const once = finishReport(
       report('// @public @experimental', 'export type A = "b" | "a";'),
@@ -359,15 +371,21 @@ describe('listedBundleProblems', () => {
     ]);
   });
 
-  it('counts what an optional subpath entry exports as exported by the bundle', () => {
-    const withSubpath = { ...bundle, subpaths: ['@mk7s/demo/extra'] };
+  it('checks optional exports against actual subpath reports', () => {
+    const optional = '@mk7s/demo/optional';
+    const split = { ...bundle, subpaths: { '@mk7s/demo-core': [optional] } };
     const reports = new Map([
       ['@mk7s/demo', report('export { validate }')],
-      ['@mk7s/demo/extra', report('export { attr }')],
       ['@mk7s/demo-core', core],
+      [optional, report('export { attr }')],
     ]);
-    expect(listedBundleProblems(withSubpath, reports)).toEqual([]);
-    reports.delete('@mk7s/demo/extra');
-    expect(listedBundleProblems(withSubpath, reports)).toContain('@mk7s/demo/extra: no report');
+    expect(listedBundleProblems(split, reports)).toEqual([]);
+
+    reports.set(optional, report('export { attr }', 'export { editDistance }'));
+    expect(listedBundleProblems(split, reports)).toEqual([
+      `editDistance of @mk7s/demo-core is @internal: ${optional} must not export it`,
+    ]);
+    reports.delete(optional);
+    expect(listedBundleProblems(split, reports)).toContain(`${optional}: no report`);
   });
 });

@@ -14,6 +14,7 @@
  * masks values inside a break to NaN (Plotly's `maskBreaks`), `r2l` compresses without masking,
  * and `l2d` / `l2r` expand back to raw values.
  */
+import { isArrayLike as isArrayLikeValue } from '../data/array-like.ts';
 import { formatDate, isValidDate, parseDate } from '../data/dates.ts';
 import type { NumericScaleModule } from './registry.ts';
 import type { BreakMap } from './breaks.ts';
@@ -88,10 +89,6 @@ function pairKey(group: unknown, item: unknown): string {
 
 function isValidCategory(v: unknown): boolean {
   return v !== null && v !== undefined && v !== '';
-}
-
-function isArrayLikeValue(v: unknown): v is ArrayLike<unknown> {
-  return Array.isArray(v) || (ArrayBuffer.isView(v) && !(v instanceof DataView));
 }
 
 /** True for multicategory data given as two rows `[[groups], [items]]`. @internal */

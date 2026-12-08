@@ -30,9 +30,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
       - uses: ./.github/actions/setup
       - run: pnpm lint
+        env:
+          PUBLIC_EXAMPLES_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
       - run: pnpm lint:config
       - run: pnpm format:check
 
@@ -41,7 +46,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup
       - run: pnpm typecheck
       - name: Typecheck root configs and tests
@@ -56,16 +63,34 @@ jobs:
       matrix:
         node: ['22', '26']
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup
         with:
           node-version: ${{ matrix.node }}
       - name: Build artifacts checked by unit architecture and worker tests
         run: pnpm build:packages
+      - name: Restore Vitest's persistent transform cache
+        id: vitest-cache
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: node_modules/.vitest-cache
+          key: vitest-v1-${{ runner.os }}-${{ runner.arch }}-node${{ matrix.node }}-${{ hashFiles('pnpm-lock.yaml', 'vitest.config.ts') }}-${{ github.sha }}
+          restore-keys: vitest-v1-${{ runner.os }}-${{ runner.arch }}-node${{ matrix.node }}-${{ hashFiles('pnpm-lock.yaml', 'vitest.config.ts') }}-
       - run: pnpm test:coverage
+      - name: Write coverage summary
+        if: ${{ !cancelled() && hashFiles('coverage/coverage-summary.json') != '' }}
+        run: node scripts/coverage-job-summary.mjs >> "$GITHUB_STEP_SUMMARY"
+      - name: Save Vitest's persistent transform cache
+        if: ${{ !cancelled() && steps.vitest-cache.outcome == 'success' && steps.vitest-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: node_modules/.vitest-cache
+          key: ${{ steps.vitest-cache.outputs.cache-primary-key }}
       - name: Upload coverage report
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: coverage-node-${{ matrix.node }}
           path: coverage/
@@ -81,10 +106,14 @@ jobs:
       matrix:
         node: ['22', '26']
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup
         with:
           node-version: ${{ matrix.node }}
+      # The docs package uses a 12 GiB VitePress heap. The 8 GiB ceiling was reached while
+      # bundling the client and server graphs for the gallery and generated reference pages.
       - run: pnpm build
 
   visual-tests:
@@ -99,13 +128,15 @@ jobs:
     # Pinned image: the Chromium build and system libraries match @playwright/test 1.65.1, so
     # SwiftShader output is reproducible. Regenerate baselines in this same image (CONTRIBUTING.md).
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
       options: --ipc=host
     env:
       CI: 'true'
       HOME: /root
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup
       - name: Visual regression tests (Chromium + SwiftShader)
         run: pnpm test:visual --shard ${{ matrix.shard }}/2
@@ -116,7 +147,7 @@ jobs:
         run: pnpm test:visual:report
       - name: Upload visual diff report
         if: ${{ failure() }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: visual-diff-report-shard-${{ matrix.shard }}
           path: |
@@ -139,27 +170,40 @@ jobs:
           VISUAL_RESULT: ${{ needs.visual-tests.result }}
         run: test "$VISUAL_RESULT" = success
 
-  # Docs pages render (backlog S1.5): every hand-written docs page loads in the VitePress dev server
-  # with no console errors, failed requests or example embeds that error or never become ready.
-  # Not a required check yet: it takes ~10-15 min on 2 workers.
+  # Docs pages render (backlog S1.5): every hand-written docs page loads from the built site with
+  # no console errors, failed requests or example embeds that error or never become ready. Reuse the
+  # docs build so Vite dependency discovery cannot reload a page while the browser is checking it.
   docs-render:
     name: docs pages render
+    needs: docs
     runs-on: ubuntu-latest
     timeout-minutes: 30
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
       options: --ipc=host
     env:
       CI: 'true'
       HOME: /root
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: docs-render-site
+          path: ${{ runner.temp }}
+      - name: Unpack the built site
+        run: |
+          mkdir -p apps/docs/.vitepress/dist
+          tar -xf "$RUNNER_TEMP/docs-render-site.tar" -C apps/docs/.vitepress/dist
       - name: Docs pages render without errors
-        run: pnpm --filter @mk7s/holochart-docs check:render
+        env:
+          DOCS_RENDER_SERVER: preview
+        run: pnpm --filter @mk7s/holochart-docs check:render --retries=0
       - name: Upload docs render report
         if: ${{ failure() }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: docs-render-report
           path: test-results/docs-render/
@@ -181,11 +225,11 @@ jobs:
   # failed attempt and its trace is uploaded, so flakes stay visible and get fixed. A test that
   # fails twice fails the job.
   interaction:
-    name: interaction (shard ${{ matrix.shard }}/2)
+    name: interaction (${{ matrix.name }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
       options: --ipc=host
     env:
       CI: 'true'
@@ -194,15 +238,21 @@ jobs:
       # family here; its counts are exact, so 10 find what 100 find. The nightly workflow
       # (browsers-nightly.yml) runs 100, where the heap-size check also applies.
       LEAK_CYCLES: '10'
+      INTERACTION_SUITE: ${{ matrix.suite }}
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        include:
+          - { name: 'shard 1/2', artifact: '1', suite: regular, args: '--shard 1/2' }
+          - { name: 'shard 2/2', artifact: '2', suite: regular, args: '--shard 2/2' }
+          - { name: '3D hover', artifact: 'hover3d', suite: hover3d, args: '--workers 1' }
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup
       - name: Interaction tests (Chromium + SwiftShader)
-        run: pnpm test:interaction --shard ${{ matrix.shard }}/2
+        run: pnpm test:interaction ${{ matrix.args }}
       # Job summary: totals, failed tests and flaky tests (passed on the retry) with their errors.
       - name: Interaction summary (failed and flaky tests)
         id: summary
@@ -210,9 +260,9 @@ jobs:
         run: pnpm test:interaction:report
       - name: Upload interaction report and traces
         if: ${{ !cancelled() && (failure() || steps.summary.outputs.flaky != '0') }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: interaction-report-shard-${{ matrix.shard }}
+          name: interaction-report-shard-${{ matrix.artifact }}
           path: |
             playwright-report/interaction/
             playwright-report/interaction.json
@@ -226,13 +276,15 @@ jobs:
     timeout-minutes: 20
     # Loads the IIFE CDN build in headless Chromium (SwiftShader) and checks window.Holochart.
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
       options: --ipc=host
     env:
       CI: 'true'
       HOME: /root
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup
       - name: Build and smoke-test the IIFE bundle
         run: pnpm test:bundle
@@ -249,7 +301,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
       options: --ipc=host
     env:
       CI: 'true'
@@ -258,7 +310,9 @@ jobs:
       # but not the registry metadata, which pnpm fetches for what it lacks.
       PACKAGE_INSTALL_MODE: prefer-offline
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup
       - run: pnpm build:packages
       - name: Pack every publishable package
@@ -279,7 +333,7 @@ jobs:
         run: node tools/api-report/src/cli.ts --check
       - name: Upload package test results
         if: ${{ failure() }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: package-test-results
           path: test-results/package/
@@ -300,7 +354,7 @@ jobs:
     # on main opens (or comments on) a tracking issue, so it doesn't pass silently.
     continue-on-error: ${{ matrix.leg == 'latest' }}
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
       options: --ipc=host
     env:
       CI: 'true'
@@ -317,7 +371,9 @@ jobs:
           - leg: latest
             three: '>=0.186.0'
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup
       - name: Override three and @types/three in the pnpm catalog
         id: three
@@ -331,6 +387,8 @@ jobs:
           version=$(node -p "require('./packages/render/node_modules/three/package.json').version")
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - run: pnpm typecheck
+      - name: Build artifacts for the selected three version
+        run: pnpm build:packages
       - run: pnpm test
       - name: Bundle smoke test
         run: pnpm test:bundle
@@ -343,7 +401,7 @@ jobs:
         run: echo "::warning title=three (latest)::Fails with three ${VERSION:-(not installed)}; see this job's log."
       - name: Open or update the three (latest) issue
         if: ${{ failure() && matrix.leg == 'latest' && github.event_name != 'pull_request' }}
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         env:
           VERSION: ${{ steps.three.outputs.version }}
         with:
@@ -389,7 +447,9 @@ jobs:
       actions: read # download main's size report
       pull-requests: write # PR comment
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup
       - name: Download the size report of the latest main run (baseline)
         if: ${{ github.event_name == 'pull_request' }}
@@ -411,7 +471,7 @@ jobs:
           pnpm size:report --json size-report/size.json --markdown size-report/size.md "${base[@]}"
       - name: Upload size report
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: size-report
           path: size-report/
@@ -422,7 +482,7 @@ jobs:
           ${{ !cancelled() && github.event_name == 'pull_request' &&
           github.event.pull_request.head.repo.full_name == github.repository }}
         continue-on-error: true
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         with:
           script: |
             const fs = require('node:fs');
@@ -454,12 +514,14 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup
       - run: pnpm exec playwright install --with-deps chromium
       - name: Check out the PR base for a same-run baseline
         if: ${{ github.event_name == 'pull_request' }}
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           path: .bench-base
@@ -480,7 +542,7 @@ jobs:
           fi
       - name: Upload measurements and baseline
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: performance-report
           path: |
@@ -494,7 +556,7 @@ jobs:
           if [ -f performance-results/performance.md ]; then cat performance-results/performance.md >> "$GITHUB_STEP_SUMMARY"; fi
       - name: Comment performance deltas on same-repository PRs
         if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
-        uses: actions/github-script@v8
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
         with:
           script: |
             const fs = require('node:fs');
@@ -508,13 +570,83 @@ jobs:
             if (mine) await github.rest.issues.updateComment({ owner, repo, comment_id: mine.id, body });
             else await github.rest.issues.createComment({ owner, repo, issue_number, body });
 
+  # PL-M1 (backlog-performance.md): navigation to a drawn chart, for the script tag and an ESM app
+  # built with Vite. Base and head are built and measured on one runner with the head's harness;
+  # desktop cases are gated by the budget in tools/bench/src/load/policy.ts, and every run checks
+  # the first visit's start-up requests against the ledger there.
+  load-bench:
+    name: page load (SwiftShader)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm build:packages
+      - name: Check out the PR base for a same-run baseline
+        if: ${{ github.event_name == 'pull_request' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .bench-base
+          persist-credentials: false
+      - name: Build the base and measure it with the head's harness
+        if: ${{ github.event_name == 'pull_request' }}
+        run: |
+          pnpm --dir .bench-base install --frozen-lockfile
+          pnpm --dir .bench-base build:packages
+          pnpm bench:load --root "$GITHUB_WORKSPACE/.bench-base" --out page-load-base --cpu-profile none --record-only --commit "${{ github.event.pull_request.base.sha }}"
+      - name: Measure head, check the budget and the start-up requests
+        run: |
+          if [ -f page-load-base/page-load.json ]; then
+            pnpm bench:load --out page-load-results --commit "$GITHUB_SHA" --baseline page-load-base/page-load.json
+          else
+            pnpm bench:load --out page-load-results --commit "$GITHUB_SHA"
+          fi
+      - name: Upload measurements and baseline
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: page-load-report
+          path: |
+            page-load-results/
+            page-load-base/
+          retention-days: 90
+          if-no-files-found: error
+      - name: Page-load summary
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -f page-load-results/page-load.md ]; then cat page-load-results/page-load.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: Comment page-load results on same-repository PRs
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        with:
+          script: |
+            const fs = require('node:fs');
+            const file = 'page-load-results/page-load.md';
+            if (!fs.existsSync(file)) return;
+            const body = fs.readFileSync(file, 'utf8');
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number, per_page: 100 });
+            const mine = comments.find((c) => c.user?.type === 'Bot' && c.body?.includes('<!-- holochart-page-load-report -->'));
+            if (mine) await github.rest.issues.updateComment({ owner, repo, comment_id: mine.id, body });
+            else await github.rest.issues.createComment({ owner, repo, issue_number, body });
+
   # Docs site (plan E19.1, apps/docs, VitePress). Deployed from main by docs.yml.
   docs:
     name: docs build
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup
       - run: pnpm build:packages
       - run: pnpm --filter @mk7s/holochart-docs lint:pages
@@ -525,7 +657,7 @@ jobs:
         run: pnpm gallery:check
       - name: Committed notebook downloads match canonical sources
         run: python3 examples/notebooks/generate.py --check
-      - name: Install Chromium for copied-source and production checks
+      - name: Install Chromium for copied-source checks
         run: pnpm exec playwright install --with-deps chromium
       # A clean checkout has no ignored source ledger. Verify the cookbook exports and the
       # choropleth used by the language-filter regression before serializing their badges.
@@ -535,6 +667,20 @@ jobs:
           node tools/gallery-gen/src/smoke-sources.ts layout/grid-coupled line/with-bars area/band recipes/ranked-bars line/gaps timeseries/date-formatting scatter/interactive axes/linked-axes themes/plotly_white layout/grid-independent choropleth/basic
       # VitePress fails the build on dead internal links (no ignoreDeadLinks in the config).
       - run: pnpm --filter @mk7s/holochart-docs build
+      - name: Measure docs Web Vitals (PL-M3)
+        run: pnpm bench:load:docs
+      - name: Summarize docs Web Vitals
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -f docs-vitals-results/docs-vitals.md ]; then cat docs-vitals-results/docs-vitals.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: Upload docs Web Vitals
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: docs-web-vitals
+          path: docs-vitals-results/
+          retention-days: 90
+          if-no-files-found: ignore
       - name: Distributed sources and real-host evidence are current
         run: pnpm --filter @mk7s/holochart-docs check:site
       # After the build, so links to the generated reference pages are checked too. Hard gates:
@@ -542,15 +688,13 @@ jobs:
       # internal links; the rest is reported in the job summary (apps/docs/README.md).
       - name: Docs quality gates (E19.10)
         run: pnpm --filter @mk7s/holochart-docs quality
-      - name: Production routes, sources, downloads and accessibility
-        env:
-          DOCS_RENDER_SERVER: preview
-        run: pnpm --filter @mk7s/holochart-docs check:render foundation.spec.ts wave2.spec.ts wave3.spec.ts wave3-content.spec.ts wave4.spec.ts --workers=1 --retries=0
-      - name: Upload production site failures
-        if: ${{ failure() }}
-        uses: actions/upload-artifact@v7
+      - name: Archive the built site for browser checks
+        run: tar -cf "$RUNNER_TEMP/docs-render-site.tar" -C apps/docs/.vitepress/dist .
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: docs-production-report
-          path: test-results/docs-render/
-          retention-days: 14
-          if-no-files-found: ignore
+          name: docs-render-site
+          path: ${{ runner.temp }}/docs-render-site.tar
+          retention-days: 7
+          compression-level: 3
+          if-no-files-found: error
+          overwrite: true

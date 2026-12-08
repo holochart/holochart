@@ -1,3 +1,4 @@
+/* global widgetTemplate, readHostTheme, watchHostTheme, streamlitTraceColors */
 /**
  * The notebook view (anywidget's `render`), shared by every Python host: Jupyter, marimo, Panel,
  * and the Streamlit and Dash components, which drive it through a small model adapter (`host.js`).
@@ -39,7 +40,7 @@ function modelState(model) {
   return state;
 }
 
-/** A binary buffer as the ArrayBuffer `figureFromJSON` accepts (it copies it anyway). */
+/** A binary buffer as the ArrayBuffer `figureFromJSON` accepts for general Plotly specs. */
 function arrayBuffer(view) {
   if (view instanceof ArrayBuffer) return view;
   const { buffer, byteOffset, byteLength } = view;
@@ -48,9 +49,38 @@ function arrayBuffer(view) {
     : buffer.slice(byteOffset, byteOffset + byteLength);
 }
 
+const littleEndian = new Uint8Array(new Uint16Array([1]).buffer)[0] === 1;
+const nativeTypes = {
+  f8: Float64Array,
+  f4: Float32Array,
+  i4: Int32Array,
+  u4: Uint32Array,
+  i2: Int16Array,
+  u2: Uint16Array,
+  i1: Int8Array,
+  u1: Uint8Array,
+};
+
+/** Python's one-dimensional little-endian numeric buffers can be used directly by the chart. */
+function binaryColumn(spec, data) {
+  if (data instanceof ArrayBuffer || ArrayBuffer.isView(data)) {
+    const bytes = data instanceof ArrayBuffer ? new Uint8Array(data) : data;
+    const ctor = Object.hasOwn(nativeTypes, spec.dtype) ? nativeTypes[spec.dtype] : undefined;
+    const size = ctor?.BYTES_PER_ELEMENT;
+    if (littleEndian && spec.shape === undefined && size && bytes.byteLength % size === 0) {
+      if (bytes.byteOffset % size === 0) {
+        return new ctor(bytes.buffer, bytes.byteOffset, bytes.byteLength / size);
+      }
+      return new ctor(arrayBuffer(bytes)); // This host delivered a misaligned view.
+    }
+    return { ...spec, bdata: arrayBuffer(bytes) };
+  }
+  return { ...spec, bdata: data };
+}
+
 /**
- * Replace binary `bdata` (DataView, typed array) with ArrayBuffers, and `{ buffer: i }` references
- * of custom messages with `buffers[i]`. Returns new objects; the model's state is not modified.
+ * Resolve binary `bdata` and `{ buffer: i }` references to data arrays when possible, otherwise
+ * supply `figureFromJSON` an ArrayBuffer. The model's state is not modified.
  */
 export function withBuffers(value, buffers = []) {
   if (Array.isArray(value)) return value.map((item) => withBuffers(item, buffers));
@@ -59,15 +89,15 @@ export function withBuffers(value, buffers = []) {
   if (typeof value.dtype === 'string') {
     if (typeof value.buffer === 'number' && buffers[value.buffer] !== undefined) {
       const { buffer, ...spec } = value;
-      return { ...spec, bdata: arrayBuffer(buffers[buffer]) };
+      return binaryColumn(spec, buffers[buffer]);
     }
     if (value.bdata !== undefined && typeof value.bdata !== 'string') {
-      return { ...value, bdata: arrayBuffer(value.bdata) };
+      return binaryColumn(value, value.bdata);
     }
   }
-  const out = {};
-  for (const key of Object.keys(value)) out[key] = withBuffers(value[key], buffers);
-  return out;
+  return Object.fromEntries(
+    Object.keys(value).map((key) => [key, withBuffers(value[key], buffers)]),
+  );
 }
 
 function jsonValue(value) {
@@ -267,6 +297,23 @@ export function createWidget(holochart) {
       let running = false;
       let mounted = false;
       let chart;
+      let themePending = false;
+      let authorTemplate;
+      let traceColorSlots = [];
+      let themeKey;
+      let changingTheme = false;
+      function resolveTheme() {
+        const streamlit = model.get('streamlit_theme');
+        return widgetTemplate(
+          holochart,
+          authorTemplate,
+          model.get('theme') ?? 'default',
+          readHostTheme(el, streamlit, model.get('panel_mode')),
+          streamlit,
+          model.get('streamlit_palettes'),
+        );
+      }
+      const unwatchTheme = watchHostTheme(el, updateTheme);
       let unsubscribe = [];
       let ranges = {};
       let hoverFrame = 0;
@@ -332,6 +379,7 @@ export function createWidget(holochart) {
           send('selection', null);
         });
         on('relayout', (update) => {
+          if (changingTheme) return;
           const data = jsonValue(update);
           model.set('relayout_data', data);
           publishRanges();
@@ -358,10 +406,46 @@ export function createWidget(holochart) {
 
       async function drain() {
         running = true;
-        while (pending && !disposed) {
+        while ((pending || themePending) && !disposed) {
+          const themeOnly = !pending && mounted;
           pending = false;
+          themePending = false;
           const started = performance.now();
           try {
+            if (themeOnly) {
+              const { template, colors } = resolveTheme();
+              const key = JSON.stringify([template, colors]);
+              if (themeKey !== key) {
+                changingTheme = true;
+                try {
+                  // Update the mounted chart. Do not re-decode binary arrays, overwrite live
+                  // traces, rerun Streamlit, or reset the user's range.
+                  const work = [
+                    chart.relayout({
+                      template:
+                        template === null || template === false
+                          ? 'none'
+                          : (template ?? holochart.registry.core.defaultTemplate ?? 'none'),
+                    }),
+                  ];
+                  for (const slot of traceColorSlots) {
+                    const value = colors?.[slot.slot] ?? slot.value;
+                    if (value === slot.value) continue;
+                    const current = slot.path
+                      .split('.')
+                      .reduce((v, k) => v?.[k], chart.data[slot.index]);
+                    if (current !== slot.value) continue; // an explicit edit wins
+                    work.push(chart.restyle({ [slot.path]: value }, [slot.index]));
+                    slot.value = value;
+                  }
+                  await Promise.all(work);
+                  themeKey = key;
+                } finally {
+                  changingTheme = false;
+                }
+              }
+              continue;
+            }
             // figureFromJSON handles Plotly 6+'s {dtype, bdata, shape} NumPy encoding.
             const figure = mounted
               ? holochart.figureFromJSON(withBuffers(model.get('figure')))
@@ -375,9 +459,19 @@ export function createWidget(holochart) {
               ...(width == null ? {} : { width }),
               height,
             };
-            figure.config = { ...figure.config, ...model.get('config') };
-            // Validate before drawing, so a figure that fails to draw is still reported.
+            figure.config = { shareable: true, ...figure.config, ...model.get('config') };
+            // Validate the author's figure before imposing the host's template.
             if (issueList) renderIssues(holochart, figure, issueList, model);
+            authorTemplate = model.get('figure')?.layout?.template;
+            const { template, colors } = resolveTheme();
+            themeKey = JSON.stringify([template, colors]);
+            figure.layout.template = template;
+            traceColorSlots = [];
+            if (colors) {
+              const { traces, slots } = streamlitTraceColors(figure.data, colors);
+              figure.data = traces;
+              traceColorSlots = slots;
+            }
             if (mounted) {
               chart = (await holochart.react(container, figure)) ?? chart;
             } else {
@@ -418,6 +512,12 @@ export function createWidget(holochart) {
         if (!running) void drain();
       }
 
+      function updateTheme() {
+        if (disposed) return;
+        themePending = true;
+        if (!running) void drain();
+      }
+
       function figureChanged() {
         state.dirty = false;
         state.snapshot = undefined;
@@ -441,6 +541,13 @@ export function createWidget(holochart) {
 
       const events = ['change:config', 'change:width', 'change:height'];
       for (const event of events) model.on(event, update);
+      const themeEvents = [
+        'change:theme',
+        'change:streamlit_theme',
+        'change:streamlit_palettes',
+        'change:panel_mode',
+      ];
+      for (const event of themeEvents) model.on(event, updateTheme);
       model.on('change:figure', figureChanged);
       model.on('msg:custom', onMessage);
       update();
@@ -454,7 +561,9 @@ export function createWidget(holochart) {
         if (state.dirty && state.views.size === 0 && chart && !chart.destroyed) {
           state.snapshot = snapshotOf(chart);
         }
+        unwatchTheme();
         for (const event of events) model.off(event, update);
+        for (const event of themeEvents) model.off(event, updateTheme);
         model.off('change:figure', figureChanged);
         model.off('msg:custom', onMessage);
         holochart.purge(container);

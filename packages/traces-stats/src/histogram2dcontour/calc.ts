@@ -38,7 +38,7 @@ export function calcHistogram2dContour(trace: FullTrace, ctx: CalcContext): Hist
   let base = binSamples2d(trace, ctx);
   // One bin can't be contoured (Plotly needs two centers per direction too).
   if (base.nx < 2 || base.ny < 2) base = emptyHistogram2dCalc();
-  if (Number.isFinite(base.zExtent[0])) recordZExtent(trace, base.zExtent);
+  if (Number.isFinite(base.zExtent[0])) recordZExtent(trace, base.zExtent, ctx.fullLayout);
   if (base.nx === 0) return { ...base, ...emptyContourField(base.z) };
   return { ...base, ...contourGrid(base, trace) };
 }
@@ -69,7 +69,7 @@ export function calcHistogram2dContourMaybeAsync(
     );
     const finish = (result: ContourWorkResult): Histogram2dContourCalc => {
       if (ctx.worker === true || ctx.worker === 'auto') ctx.signal?.throwIfAborted();
-      if (Number.isFinite(base.zExtent[0])) recordZExtent(trace, base.zExtent);
+      if (Number.isFinite(base.zExtent[0])) recordZExtent(trace, base.zExtent, ctx.fullLayout);
       return {
         ...base,
         ...result.field,

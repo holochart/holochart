@@ -4,7 +4,8 @@ import { ORIGIN, requireBuilt, servePage } from './iife-page.ts';
 test('the classic script loads each vector export companion only when needed', async ({ page }) => {
   const asset = 'holochart-svg-export.js';
   const pdfAsset = 'holochart-pdf-export.js';
-  requireBuilt(asset, pdfAsset);
+  const pptxAsset = 'holochart-pptx-export.js';
+  requireBuilt(asset, pdfAsset, pptxAsset, 'holochart-raster.iife.min.js');
   const { errors, requests } = await servePage(page);
   await page.goto(`${ORIGIN}/`);
   await page.evaluate(async () => {
@@ -28,6 +29,7 @@ test('the classic script loads each vector export companion only when needed', a
   });
   expect(url).toMatch(/^data:image\/svg\+xml;base64,/);
   const svg = Buffer.from(url.split(',')[1]!, 'base64').toString('utf8');
+  expect(svg).toMatch(/<title>Vector chart[^<]*<\/title><desc>[^<]+<\/desc>/);
   expect(svg).toContain('Vector chart</tspan>');
   expect(svg).toContain('data:font/otf;base64,');
   expect(svg).not.toContain('data-holochart-raster=');
@@ -46,5 +48,16 @@ test('the classic script loads each vector export companion only when needed', a
   expect(pdf).not.toContain('/Subtype /Image');
   expect(requests.filter((url) => url.endsWith(asset))).toHaveLength(1);
   expect(requests.filter((url) => url.endsWith(pdfAsset))).toHaveLength(1);
+  expect(requests.filter((url) => url.endsWith(pptxAsset))).toHaveLength(0);
+  const deck = await page.evaluate(() => {
+    const { __svgChart: chart } = window as unknown as {
+      __svgChart: import('../../packages/runtime/src/chart.ts').Chart;
+    };
+    return chart.toImage({ format: 'pptx', width: 400, height: 300 });
+  });
+  expect(deck).toMatch(
+    /^data:application\/vnd.openxmlformats-officedocument.presentationml.presentation;base64,UEsDB/,
+  );
+  expect(requests.filter((url) => url.endsWith(pptxAsset))).toHaveLength(1);
   expect(errors).toEqual([]);
 });

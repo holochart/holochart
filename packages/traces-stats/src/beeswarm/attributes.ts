@@ -31,35 +31,46 @@ export const beeswarmAttributes = /* @__PURE__ */ (() =>
       editType: 'plot',
       description: 'Space between neighboring markers, px.',
     }),
-    marker: attr.object({
-      size: attr.number({ min: 0, dflt: 6, editType: 'plot', description: 'Marker diameter, px.' }),
-      color: attr.color({
-        editType: 'style',
-        description: "Marker fill without `colorscale`. Default: the trace's color.",
-      }),
-      colorscale: attr.colorscale({
-        editType: 'style',
-        description: 'When set, markers are colored by their x value along this colorscale.',
-      }),
-      opacity: attr.number({
-        min: 0,
-        max: 1,
-        dflt: 1,
-        editType: 'style',
-        description: 'Marker opacity.',
-      }),
-      line: attr.object({
-        color: attr.color({
-          dflt: 'rgba(0, 0, 0, 0)',
-          editType: 'style',
-          description: 'Outline color.',
-        }),
-        width: attr.number({
+    marker: attr.object(
+      {
+        size: attr.number({
           min: 0,
-          dflt: 0,
-          editType: 'style',
-          description: 'Outline width, px.',
+          dflt: 6,
+          editType: 'plot',
+          description: 'Marker diameter, px.',
         }),
-      }),
-    }),
+        color: attr.color({
+          editType: 'style',
+          description: "Marker fill without `colorscale`. Default: the trace's color.",
+        }),
+        colorscale: attr.colorscale({
+          editType: 'style',
+          description: 'When set, markers are colored by their x value along this colorscale.',
+        }),
+        opacity: attr.number({
+          min: 0,
+          max: 1,
+          dflt: 1,
+          editType: 'style',
+          description: 'Marker opacity.',
+        }),
+        line: attr.object(
+          {
+            color: attr.color({
+              dflt: 'rgba(0, 0, 0, 0)',
+              editType: 'style',
+              description: 'Outline color.',
+            }),
+            width: attr.number({
+              min: 0,
+              dflt: 0,
+              editType: 'style',
+              description: 'Outline width, px.',
+            }),
+          },
+          { description: 'Outline of each marker.' },
+        ),
+      },
+      { description: 'Size, color and outline of the markers.' },
+    ),
   }))();

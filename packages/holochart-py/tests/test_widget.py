@@ -2,6 +2,7 @@ import base64
 import builtins
 import datetime
 import json
+from importlib.metadata import version
 
 import numpy as np
 import plotly.graph_objects as go
@@ -40,15 +41,20 @@ def test_dates_and_missing_values_are_json_safe_and_arrays_binary():
 def test_plotly_encoded_arrays_and_frames_are_preserved():
     figure = go.Figure(go.Scatter(x=np.array([1, 2], dtype="int32"), y=[3, 4]))
     figure.frames = [go.Frame(data=[go.Scatter(y=[5, 6])], name="next")]
-    widget = HolochartWidget(figure.to_json())
-    expected = json.loads(figure.to_json())
-    # Plotly's base64 arrays are sent as their bytes, not as text.
-    x = widget.figure["data"][0].pop("x")
-    expected_x = expected["data"][0].pop("x")
-    assert x["dtype"] == expected_x["dtype"].lstrip("<")
-    assert bytes(x["bdata"]) == base64.b64decode(expected_x["bdata"])
+    serialized = figure.to_json()
+    widget = HolochartWidget(serialized)
+    expected = json.loads(serialized)
+    expected_x = expected["data"][0]["x"]
+    if int(version("plotly").split(".", 1)[0]) < 6:
+        # Plotly 5 serializes NumPy columns as plain JSON arrays.
+        assert expected_x == [1, 2]
+    else:
+        # Plotly 6+ uses base64 on input. The widget should send bytes, not text.
+        assert expected_x["dtype"].lstrip("<") == "i4"
+        expected_x["dtype"] = "i4"
+        expected_x["bdata"] = base64.b64decode(expected_x["bdata"])
     assert widget.figure == expected
-    assert widget.figure["frames"][0]["name"] == "next"
+    assert widget.figure["frames"][0] == {"data": [{"type": "scatter", "y": [5, 6]}], "name": "next"}
     widget.close()
 
 

@@ -12,6 +12,7 @@ import {
 import { registry } from '@mk7s/holochart-runtime';
 import { toTable, type DataInput, type Table } from '../data/table.ts';
 import type { ColumnRef, ContinuousScale } from '../options.ts';
+import { meltWide, wideInput } from './wide.ts';
 
 /** Options that name one column. */
 export const COLUMN_KEYS = [
@@ -88,6 +89,8 @@ export interface Args {
   readonly cols: Partial<Record<ColumnKey, string>>;
   /** Column names per list option. */
   readonly lists: Partial<Record<ListKey, string[]>>;
+  /** Series and axis produced by unpivoting named columns. */
+  readonly wide?: { readonly axis: 'x' | 'y'; readonly variable: string };
   /** `hoverData` given as an object: per column, `false` (hide), `true` or a format. */
   readonly hoverFormats: ReadonlyMap<string, boolean | string>;
   /** Display name of a column (`labels`, else the name). */
@@ -156,11 +159,21 @@ export function prepare(
   options: Readonly<Record<string, unknown>>,
 ): Args {
   let table = toTable(data);
+  const wide = wideInput(fn, table, options, [...COLUMN_KEYS, ...LIST_KEYS]);
   const labels = (options['labels'] as Readonly<Record<string, string>> | undefined) ?? {};
 
   const addArray = (base: string, values: ArrayLike<unknown>): string => {
     let name = base;
-    for (let k = 1; table.has(name); k++) name = `${base}_${k}`;
+    for (
+      let k = 1;
+      table.has(name) ||
+      name === wide?.variable ||
+      name === wide?.value ||
+      name === wide?.cross ||
+      name === wide?.count;
+      k++
+    )
+      name = `${base}_${k}`;
     const array = Array.from(values);
     if (table.names.length > 0 && array.length !== table.length) {
       throw new Error(
@@ -172,7 +185,7 @@ export function prepare(
   };
   const resolve = (key: string, ref: unknown, arrayName: string): string => {
     if (typeof ref === 'string') {
-      if (!table.has(ref)) {
+      if (!table.has(ref) && ref !== wide?.variable && ref !== wide?.value) {
         throw new Error(
           `${fn}: the value of '${key}' is not the name of a column in the data. Expected one of [${table.names.map((n) => `'${n}'`).join(', ')}] but received: '${ref}'.`,
         );
@@ -185,6 +198,7 @@ export function prepare(
 
   const cols: Partial<Record<ColumnKey, string>> = {};
   for (const key of COLUMN_KEYS) {
+    if (key === wide?.axis) continue;
     const ref = options[key];
     if (ref === undefined || ref === null) continue;
     cols[key] = resolve(key, ref, key);
@@ -199,7 +213,11 @@ export function prepare(
       const names: string[] = [];
       for (const [name, how] of Object.entries(ref)) {
         // `false` hides a line (it need not be a column: `{ x: false }` names the x column).
-        const column = table.has(name) ? name : (cols[name as ColumnKey] ?? name);
+        const column = table.has(name)
+          ? name
+          : name === wide?.axis
+            ? wide.value
+            : (cols[name as ColumnKey] ?? name);
         hoverFormats.set(column, how);
         if (how !== false) names.push(resolve(key, column, name));
       }
@@ -211,6 +229,7 @@ export function prepare(
     }
     lists[key] = Array.from(ref as ArrayLike<ColumnRef>, (r, i) => resolve(key, r, `${key}_${i}`));
   }
+  if (wide) table = meltWide(fn, table, wide, cols, lists);
 
   const template = resolveTemplate(options['template'], registry.core).template;
   const tl = (template?.layout ?? {}) as Record<string, unknown>;
@@ -242,6 +261,7 @@ export function prepare(
     options,
     cols,
     lists,
+    ...(wide ? { wide: { axis: wide.axis, variable: wide.variable } } : {}),
     hoverFormats,
     label: (column) => labels[column] ?? column,
     template,

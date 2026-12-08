@@ -99,7 +99,6 @@ describe('built-in themes (E8.1)', () => {
     expect(THEME_NAMES).toEqual([
       'holochart',
       'plotly-classic',
-      'holochart-dark',
       'plotly',
       'plotly_white',
       'plotly_dark',
@@ -114,6 +113,16 @@ describe('built-in themes (E8.1)', () => {
       'high-contrast',
       'neon',
       'high-contrast-dark',
+      'editorial',
+      'editorial-dark',
+      'print',
+      'print-dark',
+      'slide',
+      'slide-dark',
+      'terminal',
+      'terminal-dark',
+      'color-vision',
+      'color-vision-dark',
     ]);
     expect(builtinThemes.map((t) => t.kind)).toEqual(THEME_NAMES.map(() => 'template'));
     expect(defineTheme('neon').template).toBe(THEMES.neon);
@@ -194,8 +203,9 @@ describe('built-in themes (E8.1)', () => {
     expect(dflt.fullLayout.paper_bgcolor).toBe('rgb(10, 10, 15)');
   });
 
-  it("holochart-dark is a deprecated alias of holochart; the templates are core's objects", () => {
-    expect(THEMES['holochart-dark']).toBe(THEMES.holochart);
+  it("registers core's canonical templates without the retired dark alias", () => {
+    expect(Object.hasOwn(THEMES, 'holochart-dark')).toBe(false);
+    expect(registry().getTemplate('holochart-dark')).toBeUndefined();
     expect(THEMES.holochart).toBe(holochartTemplate);
     expect(THEMES['plotly-classic']).toBe(plotlyClassicTemplate);
     expect(THEMES.none).toBe(noneTemplate);

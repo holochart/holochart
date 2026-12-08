@@ -108,20 +108,50 @@ def test_selected_points_accept_json_encoded_indices():
     assert _indices({}).dtype == np.dtype("<i4")
 
 
-def test_streamlit_placeholder_template_becomes_plotly_default():
-    pytest.importorskip("streamlit")
-    import plotly.io as pio
+def test_streamlit_passes_template_and_separate_branch_palettes(monkeypatch):
+    st = pytest.importorskip("streamlit")
+    from holochart import streamlit as bridge
 
-    from holochart.streamlit import _plotly_template
+    colors = ["#2255aa", "#dd8822"]
+    light = ["#dddddd", "#111111"]
+    config = {"theme.chartCategoricalColors": colors, "theme.light.chartSequentialColors": light}
+    monkeypatch.setattr(st, "get_option", lambda key: config.get(key))
+    monkeypatch.setattr(bridge, "_declare", lambda: lambda **kwargs: kwargs)
+    figure = {"layout": {"template": {"layout": {"colorway": ["#000001", "#000002"]}}}}
+    args = bridge.st_holochart(figure, theme="auto")
+    assert args["figure"] == figure
+    assert args["theme"] == "auto"
+    assert args["theme_palettes"]["chartCategoricalColors"] == colors
+    assert args["theme_palettes"]["light"]["chartSequentialColors"] == light
 
-    placeholder = {"layout": {"template": {"layout": {"colorway": ["#000001", "#000002"]}}}}
-    swapped = _plotly_template(placeholder)
-    assert swapped["layout"]["template"]["layout"]["colorway"] == list(
-        pio.templates["plotly"].layout.colorway
-    )
-    own = {"layout": {"template": {"layout": {"colorway": ["#123456"]}}}}
-    assert _plotly_template(own) is own
-    assert _plotly_template({"data": []}) == {"data": []}
+
+def test_python_theme_precedence():
+    try:
+        holochart.set_theme("auto")
+        widget = HolochartWidget({"data": []})
+        override = HolochartWidget({"data": []}, theme="plotly_dark")
+        assert widget.theme == "auto"
+        assert override.theme == "plotly_dark"
+        widget.close()
+        override.close()
+    finally:
+        holochart.set_theme("default")
+
+
+def test_dash_and_panel_theme_precedence():
+    pytest.importorskip("dash")
+    pytest.importorskip("panel")
+    from holochart.dash import Holochart
+    from holochart.panel import HolochartPane
+
+    try:
+        holochart.set_theme("auto")
+        assert Holochart().theme == "auto"
+        assert Holochart(theme="dark").theme == "dark"
+        assert HolochartPane().theme == "auto"
+        assert HolochartPane(theme="light").theme == "light"
+    finally:
+        holochart.set_theme("default")
 
 
 def test_widget_state_carries_buffers():

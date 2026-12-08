@@ -16,6 +16,8 @@ export const DIST = resolve(
 export const BUNDLE = 'holochart.iife.min.js';
 /** The 3D add-on, loaded after {@link BUNDLE}. */
 export const BUNDLE_3D = 'holochart-3d.iife.min.js';
+/** The geo add-on (ADR-026), loaded after {@link BUNDLE}. */
+export const BUNDLE_GEO = 'holochart-geo.iife.min.js';
 export const ORIGIN = 'http://holochart.test';
 /** Where `dist/` is served, like a CDN path, so fonts must resolve relative to the script. */
 export const DIST_PATH = '/cdn/holochart@0/dist/';
@@ -23,6 +25,7 @@ export const DIST_PATH = '/cdn/holochart@0/dist/';
 export const SCRIPT_PATH = `${DIST_PATH}${BUNDLE}`;
 
 const CONTENT_TYPES: Record<string, string> = {
+  '.json': 'application/json',
   '.map': 'application/json',
   '.otf': 'font/otf',
   '.txt': 'text/plain',
@@ -54,6 +57,8 @@ export interface ServedPage {
 export async function servePage(
   page: Page,
   scripts: readonly string[] = [BUNDLE],
+  contentSecurityPolicy?: string,
+  origin = ORIGIN,
 ): Promise<ServedPage> {
   const errors: string[] = [];
   const warnings: string[] = [];
@@ -78,13 +83,16 @@ export async function servePage(
       await route.continue();
       return;
     }
-    if (url.origin !== ORIGIN) {
+    if (url.origin !== origin) {
       await route.abort('internetdisconnected');
       return;
     }
     if (url.pathname === '/') {
       await route.fulfill({
         contentType: 'text/html',
+        ...(contentSecurityPolicy && {
+          headers: { 'content-security-policy': contentSecurityPolicy },
+        }),
         body: `<!doctype html><html><body><div id="root"></div>${tags}</body></html>`,
       });
       return;

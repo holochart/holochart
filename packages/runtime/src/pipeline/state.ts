@@ -47,6 +47,7 @@ export class ChartState {
   declare root: RenderRoot | undefined;
   rootListeners: (() => void)[] = [];
   observer: ResizeObserver | null = null;
+  declare autoTemplate: { query: MediaQueryList; off(): void } | undefined;
   observed: Size = { width: -1, height: -1 };
   /** The observer only waits for a hidden container's first size (`responsive` is off). */
   untilSized = false;
@@ -94,7 +95,7 @@ export class ChartState {
   declare styles: Promise<unknown> | undefined;
   declare style: typeof import('../style/styles.ts') | null | undefined;
   /** The animation frame shown last (Plotly's `fullLayout._currentFrame`). */
-  currentFrame: string | null = null;
+  currentFrame: string | null;
   declare onRemap: ((order: readonly (number | undefined)[]) => void) | undefined;
   /** Non-cartesian subplots' own 3D viewports (M6 scenes), see `subplotViewport`. */
   readonly keyed = new Map<string, { viewport: Viewport; used: boolean }>();
@@ -103,6 +104,7 @@ export class ChartState {
     this.element = el;
     this.registry = options.registry ?? defaultRegistry;
     this.options = options;
+    this.currentFrame = options.initialFrame ?? null;
     this.figure = normalizeFigure(figure);
     /** Secondary views of subplots' traces (E5.9 range slider thumbnails), see `mirror.ts`. */
     this.mirrors = new SubplotMirrors({

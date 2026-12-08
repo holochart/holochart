@@ -336,6 +336,7 @@ function coerceText(ctx: TraceDefaultsContext): void {
 /**
  * Supply scatter defaults. Sets `_length` (the point count) for calc. Attributes of modes that are
  * off are not coerced, so they don't show in `fullData` (Plotly semantics).
+ * @internal
  */
 export function supplyScatterDefaults(
   traceIn: Readonly<Record<string, unknown>>,

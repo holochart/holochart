@@ -28,13 +28,13 @@ export type CommonTraceAttributes = {
    */
   showlegend?: boolean;
   /**
-   * The legend this trace's item is shown in: `'legend'` (`layout.legend`), `'legend2'` (`layout.legend2`), ….
+   * The legend this item is shown in: `'legend'` (`layout.legend`), `'legend2'` (`layout.legend2`), ….
    *
    * @defaultValue `"legend"`
    */
   legend?: 'legend' | `legend${number}`;
   /**
-   * Traces in the same legend group toggle together.
+   * Traces and shapes in the same legend group toggle together.
    *
    * @defaultValue `""`
    */
@@ -72,7 +72,7 @@ export type CommonTraceAttributes = {
    */
   selectedpoints?: unknown;
   /**
-   * Sort key for legend entries: lower ranks come first (top, or left). Ties keep trace order; traces default to 1000.
+   * Sort key for legend entries: lower ranks come first. At equal ranks, shapes follow traces and each keeps input order.
    *
    * @defaultValue `1000`
    */

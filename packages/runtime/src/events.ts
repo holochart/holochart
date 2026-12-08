@@ -204,6 +204,8 @@ function canonical(key: string): string {
 /** A typed emitter with `on`/`off`/`once`; listeners may unsubscribe during dispatch. */
 export class ChartEmitter {
   #listeners = new Map<string, readonly AnyListener[]>();
+  /** The points of the latest `hover`, empty after `unhover` (`chart.insights()`, V3-AG8). */
+  hovered: readonly ChartPoint[] = [];
 
   on<K extends ChartEventKey>(type: K, listener: ChartListener<K>): () => void {
     const name = canonical(type);
@@ -244,6 +246,8 @@ export class ChartEmitter {
    * that throws does not stop the others or the chart: its error is reported (`reportError`).
    */
   emit<K extends ChartEventName>(type: K, payload: ChartEvents[K]): boolean {
+    if (type === 'hover') this.hovered = (payload as PointerEventData).points;
+    else if (type === 'unhover') this.hovered = [];
     const list = this.#listeners.get(type);
     if (!list) return true;
     let proceed = true;

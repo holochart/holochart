@@ -184,9 +184,12 @@ The example starts with two boxes from `layout.selections`, which select points 
 - **Outlines** are drawn with `line.color` (default: white on a dark plot background, `#444` on a
   light one), `line.width` (1 px), `line.dash` (`'dot'`) and `opacity` (0.7), clipped to the
   subplot. They move with zoom and pan.
-- **Editing** (in the select drag modes): a click on a selection makes it active (drawn solid);
+- **Editing** (in the select drag modes): a click on a selection makes it active;
   drag inside the active selection to move it, or drag a box's edge or corner to resize it. Each
   edit is one `relayout` (`'selections[0].x0'`, …) followed by `selected` with the new points.
+- **Style** new selections with `newselection.line`, including the outline while you drag.
+  `activeselection.fillcolor` and `activeselection.opacity` style an active selection while
+  keeping its outline style. Try both states in the [shape legend example](/fundamentals/shapes-images#shapes-in-the-legend).
 - **A double-click** on the plot area clears every selection: the chart emits `deselect` and a
   `relayout` of `selections: []`. So does `chart.clearSelection()`.
 - **`selectedpoints`**: `chart.fullData[i].selectedpoints` holds the selection in effect, whether
@@ -320,8 +323,8 @@ with the device emulation of your browser's developer tools:
 - Holochart does not support pinch zoom on polar subplots: their axes drag with one finger.
 - Under `dragmode: false`, touch drags of the range slider and of editable shapes and annotations
   go to the page, not to the chart.
-- Holochart does not support `layout.newselection`, `layout.activeselection`,
-  `layout.selectionrevision` and `config.editSelection`. The vertices of a lasso selection can't
+- Holochart does not support `layout.newselection.mode` for gradual selections,
+  `layout.selectionrevision`, or `config.editSelection`. The vertices of a lasso selection can't
   be dragged one by one.
 - Events are subscribed on the chart (`chart.on`), not on the element. See
   [Coming from Plotly](/getting-started/from-plotly#the-same-chart-side-by-side).

@@ -14,7 +14,7 @@ import {
   markerColorbar,
   resolveColorMapping,
   rgbaToCss,
-  scatter,
+  supplyColoraxisDefaults,
 } from '@mk7s/holochart-traces-basic';
 import { sceneA11y } from '../a11y-loader.ts';
 import { sceneCrossTraceLayout, sceneSubplotDomain } from '../scene/layout.ts';
@@ -59,7 +59,7 @@ export const bar3d: SyncTraceModule<Bar3dCalc, typeof bar3dAttributes.children> 
   },
   supplyDefaults: supplyBar3dDefaults,
   // Color axes (`marker.coloraxis`): scatter's layout defaults collect their domains.
-  ...(scatter.supplyLayoutDefaults ? { supplyLayoutDefaults: scatter.supplyLayoutDefaults } : {}),
+  supplyLayoutDefaults: supplyColoraxisDefaults,
   touchAction: 'none',
   subplotDomain: sceneSubplotDomain,
   crossTraceLayout: sceneCrossTraceLayout,

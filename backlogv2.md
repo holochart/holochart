@@ -1663,7 +1663,7 @@ asset server is required.
 - [x] A `holochart` CLI: `export`, `validate`, `schema`.
 - [ ] Browser-free SVG once V2-D1 has no DOM dependency.
 - [ ] A container image for use as an export service.
-- [ ] Used by V2-H3 for Python `write_image`.
+- [x] Used by V2-H3 for Python `write_image`.
 
 Initial acceptance: `npx --package=@mk7s/holochart-export holochart export fig.json -o fig.png`
 works on a machine with no display, once Chromium is installed.
@@ -1684,11 +1684,12 @@ Acceptance: an export taken with a hover label showing contains that label.
 
 ### V2-D5 — Large images, clipboard and data export · P1 · M
 
-Evidence: export fails above the GPU's drawing-buffer size (`runtime/src/export/image.ts:93-98`);
-clipboard copy is listed as unsupported in the export guide.
+Evidence: export fails above the GPU's drawing-buffer size (`runtime/src/export/image.ts:93-98`).
+V4-S1 copies slide-sized images via Share, and BW-30 adds the general PNG and CSV actions.
 
 - [ ] Tiled rendering for images beyond the buffer limit.
-- [ ] Copy image to clipboard; download the plotted data as CSV; modebar buttons for both.
+- [x] Copy an image to the clipboard and download plotted data as CSV, with opt-in modebar
+      buttons for both. Verified in Chromium, Firefox and WebKit (BW-30).
 
 Acceptance: a 16k-pixel-wide poster exports on a GPU with a 4096 limit.
 
@@ -1736,27 +1737,33 @@ Acceptance: a published number, and a list of the top 20 dropped attributes by m
 Evidence: neither name is registered; `scattergl` appears only as template data
 (`packages/themes/src/shared.ts:114`). Plotly figures using them lose those traces.
 
-- [ ] Register both as aliases of the GPU-drawn `scatter` and `scatterpolar`.
-- [ ] One warning per figure listing every dropped trace type and attribute.
+- [x] Register both as aliases of the GPU-drawn `scatter` and `scatterpolar`.
+- [x] One warning per figure listing every dropped trace type and attribute.
 
 Acceptance: a `scattergl` figure from Plotly's docs renders with no change to its JSON.
 
-### V2-E3 — Tile maps: `scattermap`, `choroplethmap`, `densitymap` · P0 · XL
+### V2-E3 — Tile maps: `scattermap`, `choroplethmap`, `densitymap` · P0 · XL · In progress (2026-12-08)
 
-Evidence: GEO9 is 0 of 6 (B:865-878); no tile provider exists in `traces-geo`. ADR-027
-(Proposed) chooses MapLibre as an optional peer with a DOM layer; spike G measured 1M markers at
-6.8 ms on an overlay canvas and found the nine-map context limit.
+ADR-027 (accepted) chooses MapLibre as an optional peer with a DOM layer. Spike G measured
+1M markers at 6.8 ms on an overlay canvas and found the nine-map context limit.
 
-- [ ] New package `@mk7s/holochart-traces-map` with `layout.map` and the three traces.
+- [x] New package `@mk7s/holochart-traces-map` with `layout.map` and the three traces.
 - [ ] Camera sync both ways; hover, selection and `relayout` events in map coordinates (V2-B6).
-- [ ] `densitymap` on a float render target, with a SwiftShader-safe fallback.
-- [ ] Style and tile-provider configuration with no default third-party request.
-- [ ] Accept legacy `*mapbox` trace names as aliases.
-- [ ] Its own visual harness; a second WebGL library behaves differently under SwiftShader
+      Two-way camera sync, point and region hover, and scatter selection are implemented. Full
+      interaction parity across the three traces is not verified.
+- [x] `densitymap` on a half-float render target, with a tested 8-bit fallback.
+- [x] Style and tile-provider configuration with no default third-party request.
+- [x] Accept legacy `*mapbox` trace names as aliases on `layout.map`.
+- [x] Its own visual harness; a second WebGL library behaves differently under SwiftShader
       (B:925).
-- [ ] First version limits, stated in the docs: Mercator only, `below` ignored (ADR-027:78-81).
+- [x] [First version limits](apps/docs/guides/tile-maps.md): Mercator only, `below` ordering not supported.
 
 Acceptance: Plotly's tile-map documentation examples render, pan and hover.
+
+The eight-test local suite passes in Chromium, Firefox and WebKit. It covers raster-tile requests
+intercepted by a fixture, point and region hover, scatter selection, both density paths, camera
+updates, bounded tile readiness and context disposal. The full Plotly example set, public provider
+network checks, image export and dashboard stress coverage remain open.
 
 ### V2-E4 — Ternary subplot and `scatterternary` · P1 · L
 
@@ -1805,7 +1812,7 @@ hover formats (`funnel/attributes.ts:8`, `waterfall/attributes.ts:9`); pie lacks
 per-slice legend attributes (`pie/attributes.ts:7`); error-bar `traceref` has no effect.
 
 - [ ] Each attribute implemented or marked compatibility-only (V2-B7).
-- [ ] Remove deferral notes that are already stale (`bar` `marker.colorbar`, pie `uniformtext`).
+- [x] Remove deferral notes that are already stale (`bar` `marker.colorbar`, pie `uniformtext`).
 
 Acceptance: as V2-E9.
 
@@ -1888,7 +1895,7 @@ tile-map builders; `ff` holds only `distplot`; "rolling: center is not supported
 window", "ewm: sum is not implemented with adjust=false" (`express/src/stats/window.ts:187, 381`);
 "imshow: binaryFormat … is not supported" (`express/src/charts/imshow.ts:444`).
 
-- [ ] Wide-form input across the cartesian builders.
+- [x] Wide-form input across the cartesian builders (BW-32).
 - [ ] Builders for each new family in this track as it lands.
 - [ ] The three thrown limits above.
 
@@ -1935,21 +1942,20 @@ Acceptance: brushing one chart filters three others at 60 fps on 100k rows.
 
 ### V2-F3 — Modebar and event completeness · P1 · M
 
-Evidence: 27 Plotly button names warn as unsupported, including every 3D, geo and map button
-(`packages/components/src/modebar/buttons.ts:236-262`). `ChartEvents` has no `buttonclicked`,
-slider or `beforehover` events (`packages/runtime/src/events.ts:106-182`).
+The scene and geo packages register their own modebar groups. The tile-map package and remaining
+events still need coverage.
 
-- [ ] 3D, geo and map buttons, registered by the package that owns the subplot.
+- [x] 3D scene and geo map buttons, registered by the packages that own the subplots (BW-33).
+- [ ] Tile-map buttons when the V2-E3 subplot is available.
 - [ ] The missing events, with `plotly_*` aliases.
 
 Acceptance: only `sendDataToCloud` and `editInChartStudio` remain in the unsupported set.
 
 ### V2-F4 — Shape legend entries; new and active selection style · P1 · S
 
-Evidence: "Legend entry for this shape (declared; not drawn yet)"
-(`components/src/shapes/schema.ts:99, 101`); `newselection` and `activeselection` are absent.
-
-- [ ] Draw shape legend entries; add both selection style containers.
+- [x] Draw shape legend entries and add both selection style containers. The
+      [shape legends and selections example](examples/legends/shape-selections.ts) shows
+      grouped entries, the drag outline, and the active fill.
 
 Acceptance: the attributes render as in Plotly's shape and selection examples.
 
@@ -1975,9 +1981,9 @@ Evidence: no CSS-variable tokens, no `watchColorScheme`
 reopen that.
 
 - [ ] Templates that read CSS custom properties from the host element and update on change.
-- [ ] `template: 'auto'` following `prefers-color-scheme`, with a light and dark pair.
+- [x] `template: 'auto'` following `prefers-color-scheme`, with a light and dark pair (BW-31).
 - [ ] `defineTheme` for user themes, with the contrast tests available as a helper.
-- [ ] Remove the deprecated `holochart-dark` alias (ADR-021:97).
+- [x] Remove the deprecated `holochart-dark` alias (ADR-021).
 
 Acceptance: toggling the page's colour scheme restyles a chart without a `relayout` call.
 
@@ -2046,7 +2052,12 @@ Acceptance: every bundler named in the installation guide has a passing fixture.
 Evidence: geo and graph are not in either IIFE build; prebuilt variant bundles were deferred
 (`docs/release/bundle-size.md:1125-1127`).
 
-- [ ] Add-on IIFE files for geo, graph and map, on the 3D add-on's pattern.
+- [ ] Add-on IIFE files for geo, graph and map, on the 3D add-on's pattern. Geo done
+      (2026-12-08): `holochart-geo.iife.min.js` (`src/iife-geo.ts`, `iifeGeoAddonPlugin` in
+      `scripts/build/iife-split.ts`), 136.1 kB min + gzip against a new 140 kB row, with the
+      1:110m basemap inlined and the 1:50m data as `holochart-geo-{base,extras}-50m.json` next to
+      it (`traces-geo/src/basemap/chunks.script.ts`). The headless exporter loads it;
+      `tests/bundle/iife-geo.spec.ts`. Graph and map are not built.
 - [ ] Named variants (basic, cartesian, finance, full) with budgets.
 
 Acceptance: a single HTML file draws a choropleth from a CDN.
@@ -2117,22 +2128,27 @@ reaches the chart without JSON encoding.
 
 ### V2-H3 — Full catalogue and static output from Python · P1 · L
 
-Evidence: geo and graph are not in the wheel (`README.md:66`); static and nbconvert export are
-unsupported (line 67); there is no `to_html` or `write_image`. The wheel inlines about 3.2 MB.
+Original evidence: geo and graph were absent from the wheel, and notebook output was widget-only.
+The wheel inlines about 3.2 MB.
 
 - [ ] Geo, graph and map as lazily loaded assets, not inlined.
-- [ ] `to_html` (standalone and CDN modes); `write_image` through V2-D3.
-- [ ] A static PNG fallback mime type so notebooks render on GitHub and in nbconvert.
+- [ ] `to_html` (standalone and CDN modes).
+- [x] `to_image` and `write_image` through V2-D3.
+- [x] Opt-in static PNG MIME output alongside the widget, verified in a saved notebook and
+      nbconvert. See `examples/notebooks/host-check/static-preview.ipynb`.
 
 Acceptance: a saved notebook shows its charts as images where widgets cannot run.
 
 ### V2-H4 — More notebook hosts · P1 · M
 
-Evidence: JupyterLab 4.6 and Notebook 7.6 are verified; VS Code, Colab, Binder and JupyterLite
-are not (`apps/docs/python/environments.md:22-27`). SITE-26's launcher buttons wait on this.
+Original evidence: only JupyterLab 4.6 and Notebook 7.6 had verified live checks. SITE-26's
+launcher buttons wait on reproducible hosted checks. See `apps/docs/python/environments.md`.
 
-- [ ] Verify or fix each host and marimo; record GPU and widget-manager caveats.
-- [ ] Run the real-host check on more than the 3.14 leg.
+- [x] Verify the VS Code desktop and JupyterLite widget smoke tests; document GPU and
+      widget-manager caveats. Dated results are in `examples/notebooks/host-check/README.md`.
+- [ ] Finish the hosted Colab and Binder checks. The signed-out Colab check stopped at sign-in.
+      The marimo app path is covered separately by V3-P2.
+- [x] Run live JupyterLab and Notebook smoke checks on 3.12 as well as the full 3.14 leg.
 
 Acceptance: the environments page lists each host as verified, with a dated run.
 
@@ -2141,9 +2157,8 @@ Acceptance: the environments page lists each host as verified, with a dated run.
 Evidence: imports the private `plotly.io._base_renderers` (`src/holochart/renderer.py:4`); no
 `py.typed`, ruff or mypy; 10 pytest functions.
 
-- [ ] Public Plotly API only; type hints with `py.typed`; ruff and mypy in CI. **Done
-      (2026-12-07):** public `plotly.io.base_renderers` only; 38 pytest functions. Open: `py.typed`,
-      ruff and mypy.
+- [x] Public Plotly API only, type hints with `py.typed`, and Ruff and strict mypy in CI
+      (BW-42, 2026-12-08). The wheel exposes the public types to a separate consumer.
 
 Acceptance: mypy strict passes and no private Plotly import remains.
 
@@ -2188,7 +2203,7 @@ Evidence (`status: stub` or `draft` in front matter): `migration.md`,
 
 - [ ] Extending pages after V2-B8; frameworks after V2-G2; SSR after V2-D3; dashboards after
       V2-F2.
-- [ ] A docs gate that fails the build on a stub linked from navigation.
+- [x] A docs gate that fails the build on a stub linked from navigation (BW-37).
 
 Acceptance: no stub or draft page is reachable from the sidebar.
 
@@ -2197,6 +2212,10 @@ Acceptance: no stub or draft page is reachable from the sidebar.
 - [ ] PR preview deployments; `docs.yml` fails loudly when deploy secrets are missing.
 - [ ] `llms.txt` and a machine-readable attribute index (E19).
 - [ ] SITE-22, 23, 25, 27 and 28 stay in `backlog-site.md`; this item tracks them as a gate.
+
+The missing-credential guard and staging checks pass locally. The rebuilt PR preview passed
+browser checks in local Cloudflare Pages. The hosted checkbox stays open until a PR deploys
+and returns a preview link from the repository's `docs-preview` environment.
 
 Acceptance: every docs PR has a preview link.
 
@@ -2231,10 +2250,12 @@ Acceptance: the browser support page lists tested versions with dated runs.
 
 Evidence: no CodeQL, OSV, audit or SBOM step exists under `.github/`; actions are pinned by tag.
 
-- [ ] CodeQL, dependency review on PRs, an SBOM attached to each release.
-- [ ] Actions pinned by commit SHA; least-privilege `permissions` on every workflow.
+- [x] CodeQL, dependency review on PRs, an SBOM attached to each GitHub release (BW-17, local).
+- [x] Actions pinned by commit SHA and least-privilege `permissions` on every workflow.
 
-Acceptance: the OpenSSF Scorecard run has no high-severity finding.
+Acceptance: the OpenSSF Scorecard run has no high-severity finding. Not verified on GitHub yet.
+Hash-locked Python CI and release installs cleared the five local pinning findings. The local
+workflow checks scored 10/10 on Dangerous-Workflow, Pinned-Dependencies and Token-Permissions.
 
 ### V2-J3 — Coverage and CI hygiene · P1 · S
 
@@ -2242,8 +2263,8 @@ Evidence: thresholds cover core, runtime, render and trace `calc*.ts` only
 (`vitest.config.ts:54-67`); components, express, themes and locales have none. The comment at
 `.github/workflows/ci.yml:170` gives a stale spec count. 3D hover specs flake under CPU load.
 
-- [ ] Thresholds for components and express; a published coverage summary.
-- [ ] Isolate the 3D hover specs in their own shard.
+- [x] Thresholds for components and express; a published coverage summary (BW-18).
+- [x] Isolate the 3D hover specs in their own shard (BW-18).
 
 Acceptance: every package under `packages/` has a coverage threshold.
 
@@ -2253,9 +2274,9 @@ Evidence: single-owner `CODEOWNERS`; no GOVERNANCE, SUPPORT or FUNDING file; no 
 stance. Fallback fonts are fetched from a CDN for missing glyphs (`README.md:163`), and tile maps
 (V2-E3) will add third-party requests.
 
-- [ ] GOVERNANCE and SUPPORT pages; a release cadence; the 6-month previous-major window from
+- [x] GOVERNANCE and SUPPORT pages; a release cadence; the 6-month previous-major window from
       `versioning.md:111-114` restated where users look.
-- [ ] A privacy page: no telemetry, every network request the library can make, and how to turn
+- [x] A privacy page: no telemetry, every network request the library can make, and how to turn
       each one off.
 
 Acceptance: the privacy page is linked from the README and is true under a network-blocked test.
@@ -2277,6 +2298,134 @@ Recorded so they are neither lost nor started early. All are P2.
 | V2-K7 | 10m basemap as a separately hosted asset                 | ADR-024:129         | V2-G4 has an asset-loading story                 |
 
 ---
+
+## Reviewed carryover from the older plans
+
+These are scoped follow-ups from the [carried-over ledger](docs/planning/carried-over.md). The
+source IDs identify the historical rows. Where an existing story already owns the work, use this
+checklist as its acceptance detail, not as a second feature commitment.
+
+### Carryover for schema and interactions
+
+V2-B8, V2-E4, V2-E11–E13 and V2-F1–F5 own the related work.
+
+- [ ] `plan.md:575` — Finish gradient and pattern support for shape fills, not just solid shapes or trace fill gradients.
+- [ ] `plan.md:592` — Finish or explicitly reject the remaining text-font variants and line positioning across renderers.
+- [ ] `plan.md:601` — Settle the optional LaTeX text path, including renderer and export behavior.
+- [ ] `plan.md:670` — Complete axis tick synchronization on overlaid axes. Other tick modes are not reopened.
+- [ ] `plan.md:674` — Audit and close the uncovered axis tick-label mode, position, overflow, step and shift cases.
+- [ ] `plan.md:683` — Verify tick label draw order for axes below traces and fix it if still layered above them.
+- [ ] `plan.md:688` — Keep configurable display time zones in V2-E12. Verify output around DST while retaining UTC internally.
+- [ ] `plan.md:716` — Add or explicitly defer spike labels on the axis.
+- [ ] `plan.md:744` — Finish mixed subplot specs with ternary after V2-E4. Verify scene, polar and domain combinations.
+- [ ] `plan.md:753` — Extend uniform text sizing to remaining funnel and hierarchy traces, with a shared cross-trace test.
+- [ ] `plan.md:785` — Resolve axis-referenced annotation tail dragging and click-to-show subplot matching.
+- [ ] `plan.md:863` — Add SPLOM linked brushing on top of the cross-trace selection already present, under V2-F2.
+- [ ] `plan.md:868` — Verify annotation and shape click event payloads while adding the missing modebar/event aliases in V2-F3.
+- [ ] `plan.md:1046` — Decide a trace label overlap/culling option rather than reopening axis overlap handling.
+- [ ] `plan.md:1875` — Define which lifecycle hooks are stable under V2-B8, including mutation permissions and error handling.
+- [ ] `backlog.md:314` — Verify range selector button keyboard tab stops on current WebKit and close any remaining V2-F5 gap.
+- [ ] `backlog.md:501` — Verify which keyboard data stays out of the lean IIFE and provide the missing reach under V2-F5 without weakening its size gates.
+- [ ] `backlog.md:505` — Close the remaining point and region keyboard gaps under V2-F5. Refresh the trace inventory first because the original list predates recent work.
+
+### Carryover for geo and tile maps
+
+Treat the existing geo subplot and the proposed tile-map package separately. See V2-E3, V2-E17 and ADR-024–028.
+
+- [ ] `plan.md:1481` — Own MapLibre integration and context choice in V2-E3 / ADR-027.
+- [ ] `plan.md:1482` — Implement densitymap with radius and fallback under V2-E3.
+- [ ] `backlog.md:704` — Check outstanding geo/tile ADR decisions, especially ADR-027. Preserve accepted projection and basemap decisions.
+- [ ] `backlog.md:710` — Confirm reuse terms before substituting current Plotly topojson. Retain Natural Earth in the meantime.
+- [ ] `backlog.md:740` — Verify staged 50m first draw vs. the already shipped interaction swap; preserve visual parity under ADR-025.
+- [ ] `backlog.md:742` — Re-measure 50m payload size and simplification error, and decide whether the old 235 kB target still applies.
+- [ ] `backlog.md:761` — Keep the unimplemented scattergeo marker and hover-template attributes in the parity tail.
+- [ ] `backlog.md:763` — Measure long geo line rotation and evaluate simplification without losing visible topology.
+- [ ] `backlog.md:780` — Evaluate coarse copies or worker projection for large user GeoJSON rather than assuming Natural Earth timings apply.
+- [ ] `backlog.md:807` — Audit default fit for the named cropped projections against the supported projection examples.
+- [ ] `backlog.md:811` — Verify translucent fills at the Craig/Wiechel rim before changing their tessellation.
+- [ ] `backlog.md:827` — Add a noncolor choropleth encoding example or make the supported label alternative explicit in the conformance evidence.
+- [ ] `backlog.md:834` — Measure the heavy 50m globe leak case before adjusting its fixtures or hosted suite timeout.
+- [ ] `backlog.md:868` — Evaluate flat-to-globe transitions with predictable picking and context usage under the existing 3D transition design.
+- [ ] `backlog.md:875` — Check globe-frame clipping for tall arcs and prisms at scale 1, including combined extents.
+- [ ] `backlog.md:877` — Decide supported globe tilt, perspective and lighting options without conflating orthographic and satellite projections.
+- [ ] `backlog.md:878` — Fix dashed graticule phase during globe rotation or record the accepted raster limitation.
+- [ ] `backlog.md:879` — Verify user-facing globe hover labeling for prism elevation, not just the elevation event payload.
+- [ ] `backlog.md:880` — Add context-loss coverage with choropleth prisms and raised regions present.
+- [ ] `backlog.md:885` — Implement and verify the layout.map style and three map traces under V2-E3.
+- [ ] `backlog.md:890` — Validate the density float render target and SwiftShader fallback in tile-map CI.
+- [ ] `backlog.md:893` — Keep tile attribution visible and do not add a default key-requiring provider.
+- [ ] `backlog.md:895` — Measure multi-map context usage and document composition limits before publishing tile maps.
+- [ ] `backlog.md:897` — Cover failed and slow tile readiness/export with bounded waits in the map package.
+
+### Carryover for graph layout and interaction
+
+V2-E17 owns stabilization. Keep performance evidence specific to the layout and host.
+
+- [ ] `backlog.md:1011` — Decide per-link dash and arrowhead variation with performance expectations.
+- [ ] `backlog.md:1012` — Correct or document node-boundary clipping for noncircular symbols and arrowheads.
+- [ ] `backlog.md:1014` — Decide whether hidden groups influence graph layout and autorange. Lock the resulting behavior with a test.
+- [ ] `backlog.md:1015` — Confirm ADR-029's default graph drag mode, including mixed charts with cartesian traces.
+- [ ] `backlog.md:1035` — Evaluate collision bounds that account for noncircular nodes without undermining large-graph performance.
+- [ ] `backlog.md:1054` — Decide cluster nesting and link routing through group frames, and bound the allowed empty rank space.
+- [ ] `backlog.md:1056` — Evaluate rank balancing after network simplex against the graph layout corpus.
+- [ ] `backlog.md:1057` — Benchmark large cyclic layered graphs separately from DAGs and cap dummy-node growth or document the practical size limit.
+- [ ] `backlog.md:1071` — Define repeated keyboard/pointer input during fold animation and test whether final intent is preserved.
+- [ ] `backlog.md:1089` — Verify force parameter changes after manual node moves and document or fix frozen positions.
+- [ ] `backlog.md:1091` — Decide which non-force arrangements can support free dragging without silently replacing their layout.
+- [ ] `backlog.md:1103` — Inventory graph3d simulation, worker, LOD, bundling, drag and selection gaps under V2-E17.
+- [ ] `backlog.md:1105` — Add or explicitly defer crossing reduction for graph3d layered layout.
+- [ ] `backlog.md:1106` — Check graph3d node sizing during camera flight and settle the pixel/data sizing contract.
+- [ ] `backlog.md:1126` — Review graph worker defaults only against execution in supported hosts, including strict CSP.
+- [ ] `backlog.md:1129` — Compare large graph simulation budgets against the old loaded-machine 50k-node/200k-link measurement.
+- [ ] `backlog.md:1131` — Keep or revise the link-bundling cap after a representative worker profiling pass.
+- [ ] `backlog.md:1145` — BW-24 fixed target-only keyboard navigation. Chord ribbon gradient resolution and link outlines remain open.
+- [ ] `backlog.md:1160` — Specify and implement facets and animation frames for cartesian Express graph builders and check graph3d separately.
+- [ ] `backlog.md:1183` — Decide whether the commit-graph lane algorithm belongs outside the preset example. Keep current demo data deterministic.
+
+### Carryover for verification release and docs
+
+Use the release and docs gates in V2-G through V2-J, and V3-Y1 for the human accessibility audit.
+
+- [ ] `plan.md:417` — Add or retire the sandbox's per-chart theme and wireframe toggles. DPR and background controls are already covered.
+- [ ] `plan.md:629` — Give the sandbox a per-chart live-resource panel or document the supported inspection workflow.
+- [ ] `plan.md:1014` — Audit the customization pages and add runnable examples for any cascade layer still missing one.
+- [ ] `plan.md:1015` — Add the missing branded chart recreation examples to the design cookbook, or publish a narrower supported set.
+- [ ] `plan.md:1602` — Extend round-trip coverage from sampled figures to every serializable gallery example. Identify imperative-only cases explicitly.
+- [ ] `plan.md:1628` — Release holochart-py after the npm prerequisite and approved PyPI publication, tracked by V2-H1.
+- [ ] `plan.md:1706` — Deploy and verify release-versioned docs routes and the latest release alias under V2-I2.
+- [ ] `plan.md:1708` — Add the published docs version selector once versioned releases are served.
+- [ ] `plan.md:1714` — Inventory seeded example helpers and datasets. Consolidate omissions without changing published example baselines unnecessarily.
+- [ ] `plan.md:1721` — Add per-attribute backlinks from the generated reference to example usage. Existing per-trace links are sufficient for covered pages.
+- [ ] `plan.md:1722` — Publish and verify generated plot-schema.json and figure JSON Schema as release assets, coordinated with V3-AG2.
+- [ ] `plan.md:1727` — Keep the current page checks and add a browser pass that actually runs the documented examples and fails on rendering errors.
+- [ ] `plan.md:1749` — Finish registry-generated reference additions and copy-name UI where missing.
+- [ ] `plan.md:1753` — Compare the onboarding and migration tutorials with the original list and fill verified gaps.
+- [ ] `plan.md:1754` — Extract and run tutorial code blocks in CI, with explicit exclusions for snippets that need external services.
+- [ ] `plan.md:1760` — Keep internal link checks hard and evaluate a maintained dictionary for spellcheck plus external-link health.
+- [ ] `plan.md:1764` — Verify generated llms.txt and llms-full.txt at the deployed docs paths. Keep content and publishing under V3-AG1.
+- [ ] `plan.md:1810` — Record the SwiftShader geometry/interpolation caveat in the current visual-baseline workflow if it is not already documented there.
+- [ ] `plan.md:1813` — Expand axe coverage across all chart families and use the V3-Y1 audit for browser and keyboard evidence.
+- [ ] `plan.md:1824` — Finish the approved script-tag variants and verify them from public CDN URLs in V2-G4. The old four-file names were a proposal, not a release contract.
+- [ ] `backlog.md:296` — Record the named real-device Safari/iOS and Firefox manual browser pass under V2-J1.
+- [ ] `backlog.md:312` — Recheck Firefox's shader and shadow warnings on the supported browser matrix and file underlying issues if reproducible.
+- [ ] `backlog.md:386` — Regression-test chart readiness and text fallback under restrictive CSP. Do not infer readiness from a drawn chart.
+- [ ] `backlog.md:389` — Run the framework and SSR recipes in their actual hosts under V2-G3, not just typechecking.
+- [ ] `backlog.md:392` — Reconcile the CSP guide with policies verified by actual builds, including text workers, fonts and inline styles.
+- [ ] `backlog.md:465` — Audit internal declaration stripping and avoid making presently leaked declarations part of the stability promise.
+- [ ] `backlog.md:470` — Track the remaining leaked internal types under V2-B3/V2-B8 with a fresh count, not the archived 123 as a current number.
+- [ ] `backlog.md:472` — Review experimental-to-stable API classification before the plugin freeze.
+- [ ] `backlog.md:475` — Keep chart.three.root experimental until the renderer-neutral contract explicitly covers it. Verify guidance uses the supported access path.
+- [ ] `backlog.md:509` — Re-run strict axe and eliminate or document verified contrast exceptions, under V2-F5/V3-Y1.
+- [ ] `backlog.md:526` — Schedule native-language review for Italian, Portuguese, German, French and Spanish.
+- [ ] `backlog.md:527` — Audit untranslated 3D and hidden accessibility descriptions, toolbar and data table strings.
+- [ ] `backlog.md:531` — Decide locale-specific Portuguese and Traditional Chinese strings versus explicitly documented fallbacks.
+- [ ] `backlog.md:914` — Verify the geo/Express example baselines in the pinned Linux runner before changing any existing cross-platform policy.
+- [ ] `backlog.md:1133` — Exercise same-origin graph workers under the strict docs CSP and update policy examples.
+- [ ] `backlog.md:1180` — Verify graph examples in the pinned visual runner alongside geo and keep only reviewed deltas.
+- [ ] `backlog.md:1182` — Include graph accessibility strings in the V2-F7 native-language review.
+- [ ] `backlog.md:1185` — Verify provenance and usage terms for the Les Misérables fixture before treating attribution as settled for distribution.
+- [ ] `backlog-site.md:835` — Complete human screen-reader and native 200% zoom reviews in V3-Y1. Automated accessibility checks are not a substitute.
+- [ ] `backlog-site.md:842` — Record user-task results, current release-state checks, contributor guidance and ownership before site signoff.
 
 ## Suggested waves
 

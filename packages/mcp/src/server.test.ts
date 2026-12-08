@@ -1,0 +1,228 @@
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import { Buffer } from 'node:buffer';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import type { HeadlessRenderer } from '@mk7s/holochart-export';
+import { searchExamples, type ExampleEntry } from './examples.ts';
+import { APP_URI } from './app.ts';
+import { createHolochartServer } from './server.ts';
+
+const renderer = {
+  render: vi.fn(async () => Buffer.from('png')),
+  describe: vi.fn(async () => ({
+    label: 'Sales',
+    summary: 'Bar chart.',
+    overview: '',
+    axes: [],
+    traces: ['Revenue: 2 bars.'],
+    tables: [],
+  })),
+  close: vi.fn(async () => undefined),
+} satisfies HeadlessRenderer;
+
+const client = new Client({ name: 'test', version: '1.0.0' });
+
+beforeAll(async () => {
+  const [a, b] = InMemoryTransport.createLinkedPair();
+  await createHolochartServer({ renderer, offline: true }).connect(a);
+  await client.connect(b);
+}, 60_000);
+afterAll(() => client.close());
+
+const call = async (name: string, args: Record<string, unknown> = {}) => {
+  const result = await client.callTool({ name, arguments: args });
+  const [first] = result.content as { type: string; text?: string; data?: string }[];
+  // Whatever the tool sent, as `JSON.parse` types it.
+  let json: ReturnType<typeof JSON.parse>;
+  try {
+    json = first?.type === 'text' ? JSON.parse(first.text!) : undefined;
+  } catch {
+    json = undefined; // Markdown
+  }
+  return { result, first, json };
+};
+
+describe('the Holochart MCP server', () => {
+  it('lists its tools, resources and prompt', async () => {
+    const { tools } = await client.listTools();
+    expect(tools.map((t) => t.name).sort()).toEqual([
+      'convert_plotly_figure',
+      'describe_figure',
+      'get_schema',
+      'list_chart_types',
+      'render_figure',
+      'search_examples',
+      'share_chart',
+      'validate_figure',
+    ]);
+    const { prompts } = await client.listPrompts();
+    expect(prompts.map((p) => p.name)).toEqual(['make_chart']);
+    const { resources } = await client.listResources();
+    expect(resources.some((r) => r.uri === 'holochart://docs/llms.txt')).toBe(true);
+  });
+
+  it('lists every chart type, add-ons included', async () => {
+    const { json } = await call('list_chart_types');
+    const types = (json as { type: string }[]).map((t) => t.type);
+    expect(types).toEqual(expect.arrayContaining(['scatter', 'sankey', 'scattergeo', 'chord']));
+  });
+
+  it('returns a schema, and an error for an unknown name', async () => {
+    const { json } = await call('get_schema', { name: 'scatter' });
+    expect(json.$id).toMatch(/traces\/scatter\.core\.schema\.json$/);
+    const missing = await call('get_schema', { name: 'nope' });
+    expect(missing.result.isError).toBe(true);
+  });
+
+  it('validates, with fixes and links, and repairs on request', async () => {
+    const figure = {
+      data: [{ type: 'bar', y: [1, 2], makrer: { color: 'red' } }],
+      layout: { title: 'T' },
+    };
+    const { json } = await call('validate_figure', { figure });
+    expect(json.valid).toBe(false);
+    expect(json.issues.map((i: { code: string }) => i.code)).toEqual([
+      'unknown-attribute',
+      'invalid-container',
+    ]);
+    const fixed = await call('validate_figure', { figure: JSON.stringify(figure), fix: 'all' });
+    expect(fixed.json.valid).toBe(true);
+    expect(fixed.json.figure).toEqual({
+      data: [{ type: 'bar', y: [1, 2], marker: { color: 'red' } }],
+      layout: { title: { text: 'T' } },
+    });
+  });
+
+  it('treats figures as untrusted', async () => {
+    const { json } = await call('validate_figure', {
+      figure: { data: [], layout: { title: { text: '<a href="https://evil.example">x</a>' } } },
+    });
+    expect(json.issues[0].code).toBe('blocked-content');
+  });
+
+  it('renders to a PNG image and describes', async () => {
+    const { first } = await call('render_figure', { figure: { data: [{ y: [1] }] }, width: 400 });
+    expect(first).toMatchObject({ type: 'image', mimeType: 'image/png' });
+    expect(Buffer.from(first!.data!, 'base64').toString()).toBe('png');
+    expect(renderer.render).toHaveBeenCalledWith(
+      { data: [{ y: [1] }] },
+      expect.objectContaining({ width: 400, height: 500, format: 'png' }),
+    );
+    const described = await call('describe_figure', { figure: { data: [] } });
+    expect(described.first?.text).toMatch(/^# Sales/);
+  });
+
+  it('returns a private viewer link and an optional inline preview without publishing', async () => {
+    const { result, json } = await call('share_chart', {
+      figure: { data: [{ type: 'bar', y: [5, 8] }] },
+      preview: true,
+    });
+    expect(json.url).toMatch(/^https:\/\/mk7s\.dev\/holochart\/v\/#hc1\./);
+    expect(result.structuredContent).toEqual({
+      url: json.url,
+      previewUrl: 'data:image/png;base64,cG5n',
+    });
+  });
+
+  it('converts a Plotly figure', async () => {
+    const { json } = await call('convert_plotly_figure', {
+      figure: { data: [{ type: 'scattergl', y: [1] }] },
+    });
+    expect(json.figure.data[0].type).toBe('scatter');
+    expect(json.report.renamed).toHaveLength(1);
+  });
+
+  it('serves the docs index and refuses to fetch offline', async () => {
+    const { contents } = await client.readResource({ uri: 'holochart://docs/llms.txt' });
+    expect((contents[0] as { text: string }).text).toMatch(/^# Holochart/);
+    await expect(
+      client.readResource({ uri: 'holochart://docs/fundamentals/figures' }),
+    ).rejects.toThrow(/offline/);
+  });
+
+  it('expands an Express spec, and gives its figure to the app view', async () => {
+    const spec = { express: 'bar', data: { k: ['a', 'b'], v: [1, 2] }, x: 'k', y: 'v' };
+    const { result } = await call('render_figure', { figure: spec });
+    const figure = (result.structuredContent as { figure: { data: { type: string }[] } }).figure;
+    expect(figure.data[0]?.type).toBe('bar');
+    expect(renderer.render).toHaveBeenLastCalledWith(figure, expect.anything());
+    const plain = await call('render_figure', { figure: { data: [] } });
+    expect(plain.result.structuredContent).toBe(undefined);
+    const { json } = await call('validate_figure', { figure: spec });
+    expect(json).toMatchObject({ valid: true, errors: 0 });
+  });
+
+  it('shows render_figure as an MCP App, the PNG as the fallback', async () => {
+    const { tools } = await client.listTools();
+    const render = tools.find((t) => t.name === 'render_figure');
+    expect(render?._meta).toEqual({ ui: { resourceUri: APP_URI } });
+    const { resources } = await client.listResources();
+    expect(resources.find((r) => r.uri === APP_URI)?.mimeType).toBe('text/html;profile=mcp-app');
+    const { contents } = await client.readResource({ uri: APP_URI });
+    const [view] = contents as { mimeType: string; text: string; _meta?: unknown }[];
+    expect(view?.mimeType).toBe('text/html;profile=mcp-app');
+    expect(view?._meta).toMatchObject({
+      ui: { csp: { resourceDomains: ['https://cdn.jsdelivr.net'] } },
+    });
+    const html = view?.text ?? '';
+    // Booleans: a failure must not print the 2.6 MB page.
+    const shell = html.slice(0, html.indexOf('<script>'));
+    expect(shell.startsWith('<!doctype html>') && !shell.includes('src=')).toBe(true);
+    const viewScript = html.slice(html.lastIndexOf('<script>'));
+    expect(
+      viewScript.includes("'ui/initialize'") && viewScript.includes('ui/notifications/tool-input'),
+    ).toBe(true);
+    expect(
+      /https:\/\/cdn\.jsdelivr\.net\/npm\/@mk7s\/holochart@[^/]+\/dist\/fonts\//.test(viewScript),
+    ).toBe(true);
+    expect(/'(PROTOCOL|VERSION|FONTS)'/.test(viewScript)).toBe(false);
+    // The bundle is inlined, and nothing in it ends its script element early.
+    expect(html.match(/<script>/g)?.length).toBe(2);
+    expect(html.match(/<\/script>/g)?.length).toBe(2);
+  });
+
+  it('walks the loop in its prompt', async () => {
+    const { messages } = await client.getPrompt({
+      name: 'make_chart',
+      arguments: { data: 'month,sales\nJan,3', goal: 'sales by month' },
+    });
+    const prompt = (messages[0]?.content as { text: string }).text;
+    expect(prompt).toMatch(/validate_figure/);
+    expect(prompt).toMatch(/sales by month/);
+  });
+});
+
+describe('searchExamples', () => {
+  const entry = (id: string, extra: Partial<ExampleEntry> = {}): ExampleEntry => ({
+    id,
+    title: id,
+    description: '',
+    tags: [],
+    category: id.split('/')[0]!,
+    traceTypes: [],
+    url: '',
+    source: '',
+    ...extra,
+  });
+  const examples = [
+    entry('bar/basic', { traceTypes: ['bar'], title: 'Bars' }),
+    entry('bar/stacked', { traceTypes: ['bar'], tags: ['stacked', 'negative'] }),
+    entry('sankey/energy', { traceTypes: ['sankey'], description: 'Energy flows' }),
+    entry('graph/basic', { traceTypes: ['graph'] }),
+  ];
+
+  it('ranks trace types and tags over words in the description', () => {
+    expect(searchExamples(examples, 'stacked bars with negative values').map((e) => e.id)).toEqual([
+      'bar/stacked',
+      'bar/basic',
+    ]);
+    expect(searchExamples(examples, 'energy flow sankey')[0]?.id).toBe('sankey/energy');
+    expect(searchExamples(examples, 'network graph')[0]?.id).toBe('graph/basic');
+    expect(searchExamples(examples, 'zzz')).toEqual([]);
+  });
+
+  it('finds real gallery examples', async () => {
+    const { json } = await call('search_examples', { query: 'sankey', limit: 3 });
+    expect((json as ExampleEntry[]).every((e) => e.traceTypes.includes('sankey'))).toBe(true);
+  });
+});

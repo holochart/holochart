@@ -20,6 +20,7 @@ import { exampleAnchor } from '../example-anchor.ts';
 import { claimLiveSlot, rebalance } from '../live-examples.ts';
 import { withBase } from 'vitepress';
 import ExampleSource from './ExampleSource.vue';
+import ExampleShare from './ExampleShare.vue';
 
 type Runtime = typeof import('../example-runtime.ts');
 type Handle = import('../example-runtime.ts').ExampleHandle;
@@ -34,6 +35,8 @@ const props = defineProps<{
   bare?: boolean;
   /** Show preview and source together when the viewport is wide enough. */
   split?: boolean;
+  /** Use for live-only examples not included in gallery thumbnail generation. */
+  noPoster?: boolean;
 }>();
 
 const DEFAULT_HEIGHT = 400;
@@ -62,6 +65,7 @@ let releaseSlot: (() => void) | undefined;
 let generation = 0;
 let unmounted = false;
 let runtime: Promise<Runtime> | undefined;
+let shareChart: (() => import('@mk7s/holochart').Chart | undefined) | undefined;
 
 const sandboxHref = computed(() => {
   const baseUrl = __HOLOCHART_SANDBOX_URL__;
@@ -115,7 +119,10 @@ async function start(): Promise<void> {
     if (stale() || !stage.value) return;
     handle = mod.run(stage.value);
     await handle.ready;
-    if (!stale()) status.value = 'ready';
+    if (!stale()) {
+      shareChart = () => stage.value && rt.getExampleChart(stage.value);
+      status.value = 'ready';
+    }
   } catch (err) {
     if (stale()) return;
     releaseSlot?.();
@@ -230,6 +237,8 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
+    <ExampleShare v-if="status === 'ready' && shareChart" :chart="shareChart" />
+
     <div
       v-show="sideBySide || tab === 'preview'"
       class="hc-example-preview"
@@ -246,7 +255,7 @@ onBeforeUnmount(() => {
         :style="{ height: `${height}px` }"
       />
       <img
-        v-if="status !== 'ready'"
+        v-if="!noPoster && status !== 'ready'"
         class="hc-example-static-preview"
         :src="withBase(`/gallery/thumbs/${id}.webp`)"
         :alt="`Static preview of ${meta?.title ?? id}`"
@@ -261,8 +270,12 @@ onBeforeUnmount(() => {
         <template v-if="status === 'error'">
           <strong>Live chart unavailable.</strong> {{ errorMessage }}
           <p>
-            The static preview and complete source remain available. This chart needs WebGL2; check
-            browser graphics support or try another browser.
+            {{
+              noPoster
+                ? 'The complete source remains available.'
+                : 'The static preview and complete source remain available.'
+            }}
+            This chart needs WebGL2; check browser graphics support or try another browser.
           </p>
           <p>
             <a :href="withBase('/guides/troubleshooting#no-webgl2')">WebGL troubleshooting</a> ·

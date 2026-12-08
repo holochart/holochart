@@ -31,6 +31,7 @@ import { attr, withExtrusion } from '@mk7s/holochart-core';
 import { extrudeDomain, extrusionModuleLoaded, type Primitive } from '@mk7s/holochart-render';
 import type {
   ComponentPointerEvent,
+  HoverPoint,
   TraceModule,
   TracePlotContext,
   TraceRenderer,
@@ -84,6 +85,14 @@ class DomainView implements TraceView {
 
   handlePointer(event: ComponentPointerEvent): boolean | void {
     return this.#view.handlePointer?.(extrusionModuleLoaded()?.domainPointer(this, event) ?? event);
+  }
+
+  get hoverPointAt(): TraceView['hoverPointAt'] {
+    return this.#view.hoverPointAt?.bind(this.#view);
+  }
+
+  highlightHover(point: HoverPoint | undefined): void {
+    this.#view.highlightHover?.(point);
   }
 
   dispose(): void {

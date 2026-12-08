@@ -10,6 +10,7 @@ import { calcTable, type TableCalc } from './calc.ts';
 import { intersect, scissorFor } from './clip.ts';
 import { table } from './index.ts';
 import { cellLabel, columnWidths, layoutHeader, layoutRow } from './layout.ts';
+import { tableRenderer } from './table-trace-view.ts';
 import {
   dragOrder,
   scrollbarState,
@@ -370,7 +371,7 @@ describe('table view', () => {
       },
       invalidate: vi.fn(),
     };
-    return { view: table.plot!.create(ctx), added, ctx };
+    return { view: tableRenderer.create(ctx), added, ctx };
   }
 
   it('draws the visible rows only and takes the wheel only over the table', () => {

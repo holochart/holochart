@@ -20,6 +20,19 @@ describe('@mk7s/holochart bundle', () => {
     expect(Holochart.builtins).toContain(Holochart.extrudedScatter);
   });
 
+  it('resolves Plotly GL aliases to the same modules and schemas', () => {
+    const { registry } = Holochart;
+    for (const [alias, canonical] of [
+      ['scattergl', 'scatter'],
+      ['scatterpolargl', 'scatterpolar'],
+    ] as const) {
+      expect(registry.getTrace(canonical)).toBeDefined();
+      expect(registry.getTrace(alias)).toBe(registry.getTrace(canonical));
+      expect(registry.core.getTraceSchema(alias)).toBe(registry.core.getTraceSchema(canonical));
+      expect(registry.core.traceTypes()).not.toContain(alias);
+    }
+  });
+
   it('exposes the object and functional APIs, core, and a namespaced render layer', () => {
     for (const fn of [
       Holochart.createChart,

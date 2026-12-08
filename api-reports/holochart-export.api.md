@@ -8,34 +8,206 @@
 ```ts
 
 import { Buffer } from 'node:buffer';
+import { ChartInsights } from '@mk7s/holochart';
 import { EncodedFigure } from '@mk7s/holochart-core';
 import { FigureInput } from '@mk7s/holochart-core';
+import { Issue } from '@mk7s/holochart-core';
+import { mk7sHolochart } from '@mk7s/holochart';
+import { PatchOp } from '@mk7s/holochart-core';
+import { Registry } from '@mk7s/holochart-core';
 import { ToImageOptions } from '@mk7s/holochart';
 
 // @public
+export function browserBundleSource(): Promise<{
+    source: string;
+    version: string;
+}>;
+
+// @public
+export interface CheckOptions {
+    untrusted?: boolean;
+}
+
+// @public
+export interface ConversionReport {
+    changedValues: {
+        path: string;
+        message: string;
+    }[];
+    droppedAttributes: {
+        path: string;
+        message: string;
+    }[];
+    hiddenTraces: {
+        path: string;
+        type: string;
+        message: string;
+    }[];
+    lossless: boolean;
+    renamed: {
+        path: string;
+        from: string;
+        to: string;
+    }[];
+    rewritten: {
+        path: string;
+        description: string;
+    }[];
+}
+
+// @public
+export function convertPlotlyFigure(input: FigureJson, options?: CheckOptions): Promise<{
+    figure: FigureObject;
+    report: ConversionReport;
+}>;
+
+// @public
 export function createRenderer(options?: RendererOptions): HeadlessRenderer;
+
+// @public (undocumented)
+export interface DeckRefreshOptions {
+    // (undocumented)
+    readonly projection?: RenderOptions['projection'];
+    readonly revisions?: Readonly<Record<string, string>>;
+    readonly shareBases?: readonly string[];
+}
+
+// @public
+export function decodeFigure(input: FigureJson): Promise<FigureObject>;
+
+// @public (undocumented)
+export const DEFAULT_SHARE_VIEWER = "https://mk7s.dev/holochart/v/";
+
+// @public
+export function describeFigure(figure: FigureJson, options?: RendererOptions): Promise<FigureDescription>;
+
+// @public
+export function descriptionMarkdown(d: FigureDescription): string;
+
+// @public
+export function expandFigure(input: FigureJson): Promise<FigureJson>;
+
+// @public
+export interface FigureDescription {
+    // (undocumented)
+    readonly axes: readonly string[];
+    readonly insights?: ChartInsights;
+    // (undocumented)
+    readonly label: string;
+    // (undocumented)
+    readonly overview: string;
+    // (undocumented)
+    readonly summary: string;
+    // (undocumented)
+    readonly tables: readonly {
+        readonly title: string;
+        readonly caption: string;
+        readonly columns: readonly string[];
+        readonly rows: readonly (readonly string[])[];
+        readonly total: number;
+    }[];
+    // (undocumented)
+    readonly traces: readonly string[];
+}
 
 // @public
 export type FigureJson = EncodedFigure | FigureInput | string;
 
 // @public
-export interface HeadlessRenderer {
-    close(): Promise<void>;
-    // (undocumented)
-    render(figure: FigureJson, options?: RenderOptions): Promise<Buffer>;
-}
+export type FigureObject = Record<string, unknown> & {
+    data: unknown[];
+};
 
 // @public
-export function render(figure: FigureJson, options?: RenderOptions & RendererOptions): Promise<Buffer>;
+export function figureSchema(name: string, profile?: 'core' | 'full'): Promise<JsonSchema | undefined>;
+
+// @public
+export function figureSchemas(): Promise<Record<string, JsonSchema>>;
+
+// @public
+export interface HeadlessRenderer {
+    close(): Promise<void>;
+    describe(figure: FigureJson): Promise<FigureDescription>;
+    // (undocumented)
+    render(figure: FigureJson | readonly FigureJson[], options?: RenderOptions): Promise<Buffer>;
+}
+
+// @public (undocumented)
+type Holochart = mk7sHolochart;
+
+// @public
+export type JsonSchema = {
+    [key: string]: unknown;
+};
+
+// @public
+export function loadRegistry(): Promise<{
+    h: Holochart;
+    registry: Registry;
+}>;
+
+// @public
+export function refreshDeck(bytes: Uint8Array, options?: DeckRefreshOptions & Omit<RendererOptions, 'untrusted'>): Promise<{
+    deck: Buffer;
+    updated: number;
+}>;
+
+// @public
+export function render(figure: FigureJson | readonly FigureJson[], options?: RenderOptions & RendererOptions): Promise<Buffer>;
 
 // @public
 export interface RendererOptions {
     readonly executablePath?: string;
     readonly timeout?: number;
+    readonly untrusted?: boolean;
 }
 
 // @public
 export type RenderOptions = Omit<ToImageOptions, 'imageDataOnly'>;
+
+// @public
+export function repairFigure(input: FigureJson, options?: CheckOptions & {
+    fixes?: 'all' | 'safe';
+}): Promise<RepairReport>;
+
+// @public
+export interface RepairReport {
+    // (undocumented)
+    figure: FigureObject;
+    // (undocumented)
+    fixed: Issue[];
+    patch: PatchOp[];
+    // (undocumented)
+    remaining: Issue[];
+}
+
+// @public
+export const SCHEMA_BASE_URL = "https://mk7s.dev/holochart/schema/v1/";
+
+// @public
+export function shareLink(figure: FigureJson, viewer?: string): Promise<string>;
+
+// @public
+export function validateFigure(input: FigureJson, options?: ValidateFigureOptions): Promise<ValidationReport>;
+
+// @public (undocumented)
+export interface ValidateFigureOptions extends CheckOptions {
+    suspicious?: boolean;
+}
+
+// @public
+export interface ValidationReport {
+    // (undocumented)
+    errors: number;
+    issues: Issue[];
+    valid: boolean;
+    // (undocumented)
+    warnings: number;
+}
+
+// Warnings were encountered during analysis:
+//
+// dist/index.d.ts - (ae-forgotten-export) The symbol "Holochart" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 

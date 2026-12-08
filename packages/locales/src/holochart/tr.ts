@@ -11,6 +11,9 @@
  */
 export const holochartTr: Readonly<Record<string, string>> = {
   // UI labels.
+  'Copy chart image': 'Grafik görüntüsünü kopyala',
+  'Download plotted data as CSV': 'Grafik verilerini CSV olarak indir',
+  Share: 'Paylaş',
   Legend: 'Gösterge',
   'Chart data: arrow keys move between points, + and - zoom':
     'Grafik verileri: ok tuşlarıyla noktalar arasında gezinin, + ve - tuşlarıyla yakınlaştırıp uzaklaştırın',

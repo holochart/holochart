@@ -38,6 +38,7 @@
           {
             figure: props.figure || {},
             config: props.config || {},
+            theme: props.theme ?? 'default',
             width: null,
             height: props.height == null ? null : props.height,
             hover_events: props.hoverEvents !== false,
@@ -70,6 +71,9 @@
     React.useEffect(() => {
       if (model.current) model.current.update({ config: props.config || {} });
     }, [props.config]);
+    React.useEffect(() => {
+      if (model.current) model.current.update({ theme: props.theme ?? 'default' });
+    }, [props.theme]);
     React.useEffect(() => {
       if (model.current) model.current.update({ hover_events: props.hoverEvents !== false });
     }, [props.hoverEvents]);

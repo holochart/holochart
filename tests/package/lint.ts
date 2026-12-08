@@ -6,6 +6,7 @@
  *
  * Usage: `pnpm lint:package` (builds first), or `node tests/package/lint.ts` on built packages;
  * with `HOLOCHART_PACKS` set (`packs.ts`), it checks the tarballs there instead of packing.
+ * With `--publish-plan <path>`, it checks exactly the tarballs the release job will publish.
  * Exits non-zero when any package has a problem; every package is checked before exiting.
  *
  * - publint `--strict`: warnings fail too (suggestions are printed only). It checks `exports`,
@@ -16,11 +17,10 @@
  *   (from ESM) and `bundler` must resolve to ESM JavaScript with matching types. No rule is
  *   ignored outright, so a real problem in a supported mode (missing or mistyped types, a `.d.ts`
  *   that is CJS-flavoured, a missing file) still fails.
- * - attw `--exclude-entrypoints` for the script-tag builds (`./holochart.iife.min.js`,
- *   `./holochart-3d.iife.min.js`): they are classic scripts that set `window.Holochart`, not
- *   modules to import, so "no types" for an `import` of them is expected. `pnpm test:package` checks them
- *   instead: the HTML fixture loads them, and the TypeScript fixture types `window.Holochart`
- *   with `@mk7s/holochart/global`.
+ * - attw `--exclude-entrypoints` for the chart and its 3D and geo script-tag builds: they are
+ *   classic scripts that set or extend `window.Holochart`, not modules to import. The ESM
+ *   entries, including `@mk7s/holochart/geo`, are still checked. The HTML and bundle fixtures
+ *   exercise these scripts, and `@mk7s/holochart/global` types the global.
  * - attw `--no-definitely-typed`: the packages ship their own types; this avoids a registry lookup
  *   of `@types/*` stubs that do not exist.
  */
@@ -28,14 +28,19 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { getPacks } from './packs.ts';
+import { parseArgs } from 'node:util';
+import { getPacks, publishPlanPacks } from './packs.ts';
 
 export const PUBLINT = 'publint@0.3.24';
 export const ATTW = '@arethetypeswrong/cli@0.18.5';
 
 /** Entry points attw skips, per package (see above). */
 const ATTW_EXCLUDE: Record<string, string[]> = {
-  '@mk7s/holochart': ['./holochart.iife.min.js', './holochart-3d.iife.min.js'],
+  '@mk7s/holochart': [
+    './holochart.iife.min.js',
+    './holochart-3d.iife.min.js',
+    './holochart-geo.iife.min.js',
+  ],
 };
 
 function run(args: string[]): boolean {
@@ -50,7 +55,8 @@ function run(args: string[]): boolean {
 const dir = mkdtempSync(join(tmpdir(), 'holochart-packs-'));
 const failures: string[] = [];
 try {
-  const packs = getPacks(dir);
+  const { values } = parseArgs({ options: { 'publish-plan': { type: 'string' } } });
+  const packs = values['publish-plan'] ? publishPlanPacks(values['publish-plan']) : getPacks(dir);
   for (const pack of packs) {
     console.log(`\n=== ${pack.name}@${pack.version}`);
     if (!run([PUBLINT, 'run', pack.tarball, '--strict'])) failures.push(`${pack.name}: publint`);

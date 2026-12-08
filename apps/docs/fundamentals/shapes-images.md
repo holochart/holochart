@@ -282,6 +282,16 @@ drawn, so exports and screenshots include them. A picture that fails to load log
 is skipped. Cross-origin URLs need CORS headers, because WebGL cannot draw images from other
 origins without them; data URIs and same-origin files always work.
 
+## Shapes in the legend
+
+Set `showlegend: true` on a shape to show a named entry. The name comes from `name`, then the
+shape's label, or a numbered fallback. Clicking the entry hides the shape or brings it back.
+Start with `visible: 'legendonly'` to show the entry without drawing the shape. Shapes and traces
+can share a `legendgroup`, and `legendrank` orders entries. A shape can use a separate legend
+such as `legend2`. To give new hand-drawn shapes their own entries, set `newshape.showlegend`.
+
+<Example id="legends/shape-selections" :height="400" />
+
 ## Differences from Plotly
 
 - `above` shapes and images cover the traces but not the axis lines, tick labels, legend or
@@ -293,9 +303,6 @@ origins without them; data URIs and same-origin files always work.
 - As in Plotly, shapes referenced to a data axis extend that axis's autorange (every path
   coordinate counts, control points included); `paper` and `domain` references don't. In a
   figure without traces, shapes do not set the axis ranges.
-- Holochart does not support legend entries for shapes. `showlegend` and `legendgroup` (on
-  shapes and on `newshape`) are accepted and have no effect, and `visible: 'legendonly'` hides
-  the shape.
 - An active shape cannot be reshaped: Holochart does not support dragging the vertices of a
   path. Shapes are moved and resized as described under [Editing](#editing).
 - Plotly paths accept only absolute `M L H V Q C T S Z`; Holochart also accepts relative commands

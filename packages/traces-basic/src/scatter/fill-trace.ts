@@ -10,7 +10,10 @@ import type { AxisInfo } from '@mk7s/holochart-runtime';
 import { resolveColorscale } from '../shared/colorscale.ts';
 import { patternFill } from '../shared/pattern.ts';
 import { drawnSeries, type ScatterCalc } from './calc.ts';
-import { buildFill, type FillGeometry, type FillMode } from './fill.ts';
+import { buildFill, type FillGeometry } from './fill.ts';
+import { fillMode } from './fill-mode.ts';
+
+export { fillContains, fillLabelPosition } from './fill.ts';
 import { buildLinePath, needsRebuild, type LineShape } from './line-path.ts';
 import { traceOpacity } from './style.ts';
 
@@ -45,12 +48,6 @@ function pathOptions(trace: FullTrace): PathOptions {
 
 function isSpline(o: PathOptions): boolean {
   return o.shape === 'spline' && o.smoothing > 0;
-}
-
-/** The fill mode of a trace (`'none'` when unset). */
-export function fillMode(trace: FullTrace): FillMode {
-  const fill = trace['fill'];
-  return typeof fill === 'string' ? (fill as FillMode) : 'none';
 }
 
 /**

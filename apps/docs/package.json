@@ -4,8 +4,9 @@
   "type": "module",
   "description": "Documentation site for mk7s.dev/holochart (plan E19).",
   "scripts": {
-    "gen": "pnpm run gen:notebooks && pnpm run gen:quickstarts && pnpm run gen:reference && pnpm run gen:compat && pnpm run gen:galleries && pnpm run gen:changelog && pnpm run gen:api && pnpm run gen:sources",
+    "gen": "pnpm run gen:notebooks && pnpm run gen:quickstarts && pnpm run gen:reference && pnpm run gen:compat && pnpm run gen:galleries && pnpm run gen:changelog && pnpm run gen:api && pnpm run gen:sources && pnpm run gen:schema",
     "gen:reference": "node --conditions=source ../../tools/schema-gen/src/docs/cli.ts",
+    "gen:schema": "node --conditions=source ../../tools/schema-gen/src/json-schema-cli.ts",
     "gen:compat": "node scripts/gen-plotly-compat.ts",
     "gen:galleries": "node --conditions=source scripts/gen-galleries.ts",
     "gen:sources": "node ../../tools/gallery-gen/src/export-sources.ts",
@@ -16,7 +17,7 @@
     "predev": "pnpm run gen",
     "dev": "vitepress dev",
     "prebuild": "pnpm run gen",
-    "build": "NODE_OPTIONS=--max-old-space-size=8192 vitepress build",
+    "build": "NODE_OPTIONS=\"${NODE_OPTIONS:+$NODE_OPTIONS }--max-old-space-size=${HOLOCHART_DOCS_MAX_HEAP_MB:-12288}\" vitepress build",
     "preview": "vitepress preview",
     "lint:pages": "node scripts/lint-pages.ts",
     "quality": "node --conditions=source scripts/quality.ts",
@@ -27,6 +28,7 @@
     "check:discovery": "node scripts/discovery-check.ts"
   },
   "dependencies": {
+    "@duckdb/duckdb-wasm": "1.32.0",
     "@mk7s/holochart": "workspace:*",
     "@mk7s/holochart-core": "workspace:*",
     "@mk7s/holochart-examples": "workspace:*",
@@ -34,6 +36,8 @@
     "@mk7s/holochart-locales": "workspace:*",
     "@mk7s/holochart-render": "workspace:*",
     "@mk7s/holochart-runtime": "workspace:*",
+    "@mk7s/holochart-themes": "workspace:*",
+    "apache-arrow": "17.0.0",
     "three": "catalog:"
   },
   "devDependencies": {

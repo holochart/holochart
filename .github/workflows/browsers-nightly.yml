@@ -40,7 +40,7 @@ jobs:
     timeout-minutes: 45
     # Same pinned image as ci.yml: it ships the Firefox and WebKit builds of @playwright/test 1.65.1.
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
       options: --ipc=host
     env:
       CI: 'true'
@@ -54,7 +54,9 @@ jobs:
         browser: [firefox, webkit]
         shard: [1, 2]
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup
       - name: Interaction tests (${{ matrix.browser }})
         # On Linux, Firefox needs a display for Mesa software WebGL2.
@@ -64,7 +66,7 @@ jobs:
         run: pnpm test:interaction:report
       - name: Upload interaction report and traces
         if: ${{ failure() }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: interaction-report-${{ matrix.browser }}-shard-${{ matrix.shard }}
           path: |
@@ -79,7 +81,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
       options: --ipc=host
     env:
       CI: 'true'
@@ -90,13 +92,15 @@ jobs:
       matrix:
         browser: [firefox, webkit]
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup
       - name: Build and smoke-test the IIFE and ESM bundles (${{ matrix.browser }})
         run: ${{ matrix.browser == 'firefox' && 'xvfb-run -a ' || '' }}pnpm test:bundle
       - name: Upload bundle test results
         if: ${{ failure() }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: bundle-test-results-${{ matrix.browser }}
           path: test-results/bundle/
@@ -108,20 +112,22 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
       options: --ipc=host
     env:
       CI: 'true'
       HOME: /root
       MIXED_LEAK_CHECK: '1'
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup
       - name: Fifty concurrent dashboard mount/update/purge cycles
         run: pnpm test:interaction mixed-leak.spec.ts --workers=1 --retries=0
       - name: Upload baseline samples and traces
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: mixed-dashboard-baseline
           path: |
@@ -136,7 +142,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
       options: --ipc=host
     env:
       CI: 'true'
@@ -148,7 +154,9 @@ jobs:
       matrix:
         browser: [chromium, firefox, webkit]
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup
       - name: Leak test, 100 rounds per chart family (${{ matrix.browser }})
         run: ${{ matrix.browser == 'firefox' && 'xvfb-run -a ' || '' }}pnpm test:interaction leak.spec.ts
@@ -157,7 +165,7 @@ jobs:
         run: pnpm test:interaction:report
       - name: Upload leak test report and traces
         if: ${{ failure() }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: leak-report-${{ matrix.browser }}
           path: |

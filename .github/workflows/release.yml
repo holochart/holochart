@@ -56,7 +56,7 @@ jobs:
     outputs:
       hasChangesets: ${{ steps.changesets.outputs.has-changesets }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
       - uses: ./.github/actions/setup
@@ -64,13 +64,14 @@ jobs:
         id: changesets
         # v2 is the line for @changesets/cli v3 (v1 can't read the `.changeset/pre/` folder that
         # pre mode creates). In pre mode it appends the tag to the title: "… (alpha)".
-        uses: changesets/action@v2
+        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2
         with:
           version-script: pnpm version-packages
           pr-title: 'chore(release): version packages'
           commit-message: 'chore(release): version packages'
-          # PRs opened with GITHUB_TOKEN don't trigger CI; an optional RELEASE_PR_TOKEN (fine-grained
-          # PAT or GitHub App token with contents + pull-requests write) makes CI run on the PR.
+          # PR checks started by GITHUB_TOKEN can wait for a maintainer to approve the workflow run.
+          # An optional RELEASE_PR_TOKEN (fine-grained PAT or GitHub App token with contents and
+          # pull-requests write) lets PR CI start automatically. npm approval is separate.
           # v2 reads the token from this input only (a different GITHUB_TOKEN env var is an error).
           github-token: ${{ secrets.RELEASE_PR_TOKEN || secrets.GITHUB_TOKEN }}
 
@@ -82,24 +83,31 @@ jobs:
     timeout-minutes: 15
     outputs:
       count: ${{ steps.plan.outputs.count }}
-      version: ${{ steps.plan.outputs.version }}
+      holochart_version: ${{ steps.plan.outputs.holochart_version }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup
       - name: Build and pack unpublished versions
         run: pnpm release:pack
       - name: Summarize the publish plan
         id: plan
+        env:
+          NPM_TRUSTED_PUBLISHING: ${{ vars.NPM_TRUSTED_PUBLISHING }}
         run: node .github/scripts/publish-plan.ts release-artifacts/publish-plan.json
       - name: publint and arethetypeswrong on the release tarballs
         if: ${{ steps.plan.outputs.count != '0' }}
-        env:
-          # tests/package/lint.ts checks these tarballs instead of packing afresh.
-          HOLOCHART_PACKS: release-artifacts/packages
-        run: node tests/package/lint.ts
+        run: node tests/package/lint.ts --publish-plan release-artifacts/publish-plan.json
+      - name: Verify the Node tools in a clean npm consumer
+        if: ${{ steps.plan.outputs.count != '0' }}
+        run: node tests/package/release-consumer.ts release-artifacts/publish-plan.json
+      - name: Build the CycloneDX SBOM for the release archives
+        if: ${{ steps.plan.outputs.count != '0' }}
+        run: node tests/package/release-sbom.ts release-artifacts/publish-plan.json
       - name: Upload packed tarballs
         if: ${{ steps.plan.outputs.count != '0' }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: release-artifacts
           path: release-artifacts/
@@ -120,32 +128,32 @@ jobs:
       contents: write # push git tags, create the GitHub release
       id-token: write # npm provenance and trusted publishing (OIDC)
     steps:
-      - name: Require npm credentials
+      - name: Require the npm token for legacy publishing
+        if: ${{ vars.NPM_TRUSTED_PUBLISHING != 'true' }}
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-          TRUSTED: ${{ vars.NPM_TRUSTED_PUBLISHING }}
         run: |
-          if [ "$TRUSTED" != 'true' ] && [ -z "$NPM_TOKEN" ]; then
+          if [ -z "$NPM_TOKEN" ]; then
             echo "::error::NPM_TOKEN is not set in the 'npm' environment and NPM_TRUSTED_PUBLISHING is not 'true'; refusing to publish (docs/release/releasing.md)."
             exit 1
           fi
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
       - uses: ./.github/actions/setup
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: release-artifacts
           path: release-artifacts/
-      - name: Configure npm auth
+      - name: Configure legacy npm token authentication
+        if: ${{ vars.NPM_TRUSTED_PUBLISHING != 'true' }}
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-          TRUSTED: ${{ vars.NPM_TRUSTED_PUBLISHING }}
         run: |
-          # With trusted publishing, pnpm exchanges the job's OIDC token for a short-lived npm token.
-          if [ "$TRUSTED" != 'true' ]; then
-            printf '//registry.npmjs.org/:_authToken=%s\n' "$NPM_TOKEN" > "$HOME/.npmrc"
-          fi
+          umask 077
+          printf '//registry.npmjs.org/:_authToken=%s\n' "$NPM_TOKEN" > "$HOME/.npmrc"
+      - name: Configure git identity for release tags
+        run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
       - name: Publish (with provenance) and tag
@@ -158,10 +166,10 @@ jobs:
       - name: Push tags
         run: git push origin --tags
       - name: Create the GitHub release
-        if: ${{ needs.pack.outputs.version != '' }}
+        if: ${{ needs.pack.outputs.holochart_version != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ needs.pack.outputs.version }}
+          VERSION: ${{ needs.pack.outputs.holochart_version }}
         run: |
           tag="@mk7s/holochart@${VERSION}"
           # Release notes: this version's section of the full bundle's changelog.
@@ -169,40 +177,43 @@ jobs:
             packages/holochart/CHANGELOG.md > release-notes.md || true
           prerelease=()
           case "$VERSION" in *-*) prerelease=(--prerelease) ;; esac
-          gh release create "$tag" --title "Holochart v${VERSION}" \
+          gh release create "$tag" release-artifacts/sbom.cdx.json --title "Holochart v${VERSION}" \
             --notes-file release-notes.md --verify-tag "${prerelease[@]}"
 
   pypi-build:
     name: build holochart-py
     needs: [pack, publish]
-    if: ${{ needs.pack.outputs.version != '' && vars.PYPI_PUBLISHING == 'true' }}
+    if: ${{ needs.pack.outputs.holochart_version != '' && vars.PYPI_PUBLISHING == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.14'
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: release-artifacts
           path: release-artifacts/
       - name: Build the sdist and a wheel from it, from the published npm tarball
         env:
-          VERSION: ${{ needs.pack.outputs.version }}
+          VERSION: ${{ needs.pack.outputs.holochart_version }}
         run: |
-          python -m pip install build twine
+          python -m pip install --require-hashes --only-binary=:all: -r packages/holochart-py/ci/release-build.txt
           python packages/holochart-py/release_build.py \
-            --tarball "release-artifacts/packages/mk7s-holochart-${VERSION}.tgz" --out pypi-dist
+            --no-isolation --tarball "release-artifacts/packages/mk7s-holochart-${VERSION}.tgz" --out pypi-dist
           python -m twine check --strict pypi-dist/*
       - name: Install the wheel in a fresh environment and smoke-test it
         run: |
           python -m venv "$RUNNER_TEMP/smoke"
-          "$RUNNER_TEMP/smoke/bin/python" -m pip install pypi-dist/*.whl plotly numpy
+          "$RUNNER_TEMP/smoke/bin/python" -m pip install --require-hashes --only-binary=:all: -r packages/holochart-py/ci/release-smoke.txt
+          "$RUNNER_TEMP/smoke/bin/python" packages/holochart-py/ci/install-wheel.py pypi-dist/*.whl
           version=$(python -c "import re,sys; print(re.search(r'-([^-]+)-py3', sys.argv[1]).group(1))" pypi-dist/*.whl)
           cp packages/holochart-py/smoke_installed.py "$RUNNER_TEMP/"
           cd "$RUNNER_TEMP" && "$RUNNER_TEMP/smoke/bin/python" smoke_installed.py "$version"
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: pypi-dist
           path: pypi-dist/
@@ -221,10 +232,10 @@ jobs:
     permissions:
       id-token: write # PyPI trusted publishing (OIDC) and attestations
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: pypi-dist
           path: pypi-dist/
-      - uses: pypa/gh-action-pypi-publish@release/v1
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: pypi-dist/

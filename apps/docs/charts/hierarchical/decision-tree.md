@@ -173,8 +173,8 @@ createChart(document.getElementById('chart')!, {
 
   ```ts
   chart.on('click', ({ points }) => {
-    const [node] = points;
-    console.log(node.label, node.status, node.customdata);
+    const node = points[0];
+    if (node) console.log(node.label, node.status, node.customdata);
   });
   ```
 

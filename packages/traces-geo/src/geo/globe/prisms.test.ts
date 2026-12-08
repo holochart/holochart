@@ -10,7 +10,7 @@ import { loadGlobe, type GlobeModule } from '../globe-loader.ts';
 import type { BasemapLayers, CountryProperties } from '../types.ts';
 import { coverage, lonLat, mostSharedEdge, rim, vertex } from './__testing__/measure.ts';
 import type { SphereMesh } from './mesh.ts';
-import type { PrismMesh } from './prisms.ts';
+import { buildPrisms, type PrismMesh } from './prisms.ts';
 
 let globe: GlobeModule;
 let world: BasemapLayers;
@@ -191,7 +191,7 @@ function expectOutward(mesh: SphereMesh, prisms: PrismMesh, heights: ArrayLike<n
 describe('buildPrisms', () => {
   it('raises a region: a cap at its height and walls around it', () => {
     const mesh = globe.buildSphereMesh(box(10, 20, 50, 60));
-    const prisms = globe.buildPrisms(mesh, [0.25]);
+    const prisms = buildPrisms(mesh, [0.25]);
     expectPrisms(mesh, prisms, [0.25]);
     expectOutward(mesh, prisms, [0.25]);
     // A wall for every edge of the outline, which is the whole rim of the cap.
@@ -222,8 +222,8 @@ describe('buildPrisms', () => {
       feature(cap([80, 0], 10)),
     ];
     const mesh = globe.buildSphereMesh(features);
-    const all = globe.buildPrisms(mesh, [0.2, 0, 0.1]);
-    const raised = globe.buildPrisms(mesh, [0.2, 0, 0.1], { raisedOnly: true });
+    const all = buildPrisms(mesh, [0.2, 0, 0.1]);
+    const raised = buildPrisms(mesh, [0.2, 0, 0.1], { raisedOnly: true });
     // The same vertices, in the same order: a color per vertex of the mesh still fits the caps.
     expect(raised.vertexCount).toBe(all.vertexCount);
     expect(raised.capVertexCount).toBe(mesh.vertexCount);
@@ -251,7 +251,7 @@ describe('buildPrisms', () => {
     expect(walls(raised)).toEqual(walls(all));
     expect(raised.triangleCount).toBe(raised.indices.length / 3);
     // Nothing raised: no triangle at all.
-    const none = globe.buildPrisms(mesh, [0, -1, NaN], { raisedOnly: true });
+    const none = buildPrisms(mesh, [0, -1, NaN], { raisedOnly: true });
     expect(none.triangleCount).toBe(0);
     expect(none.capTriangleCount).toBe(0);
     expect(none.vertexCount).toBe(mesh.vertexCount);
@@ -269,7 +269,7 @@ describe('buildPrisms', () => {
     const mesh = globe.buildSphereMesh(features);
     // Missing (one height too few), zero, negative and not finite are all "no height".
     const heights = [0.1, 0, NaN, -0.2, Infinity];
-    const prisms = globe.buildPrisms(mesh, heights);
+    const prisms = buildPrisms(mesh, heights);
     expectPrisms(mesh, prisms, heights);
     expectOutward(mesh, prisms, heights);
     const raised = new Set(wallsOf(prisms).map((w) => prisms.featureOf[w]));
@@ -279,7 +279,7 @@ describe('buildPrisms', () => {
       expect(r).toBeCloseTo(mesh.featureOf[v] === 0 ? 1.1 : 1, 5);
     }
     // No heights at all: the mesh itself, as caps on the surface.
-    const none = globe.buildPrisms(mesh, []);
+    const none = buildPrisms(mesh, []);
     expect(none.vertexCount).toBe(mesh.vertexCount);
     expect([...none.positions]).toEqual([...mesh.positions]);
     expect(none.triangleCount).toBe(mesh.triangleCount);
@@ -287,7 +287,7 @@ describe('buildPrisms', () => {
 
   it('scales the heights', () => {
     const mesh = globe.buildSphereMesh(cap([10, 10], 5));
-    const prisms = globe.buildPrisms(mesh, [2], { scale: 0.05 });
+    const prisms = buildPrisms(mesh, [2], { scale: 0.05 });
     expectPrisms(mesh, prisms, [0.1]);
     expect(Math.hypot(...vertex(prisms, 0))).toBeCloseTo(1.1, 5);
   });
@@ -295,7 +295,7 @@ describe('buildPrisms', () => {
   it('builds no wall along the antimeridian through a region', () => {
     // Like Russia's far east: from 150°E eastwards to 150°W.
     const mesh = globe.buildSphereMesh(box(150, 40, 210, 70));
-    const prisms = globe.buildPrisms(mesh, [0.2]);
+    const prisms = buildPrisms(mesh, [0.2]);
     expectPrisms(mesh, prisms, [0.2]);
     expectOutward(mesh, prisms, [0.2]);
     // The cut left a rim on both sides of ±180° that has no wall.
@@ -316,7 +316,7 @@ describe('buildPrisms', () => {
     expect([...ends].sort()).toEqual([...starts].sort());
     // A region that ends at the antimeridian has its wall there.
     const ending = globe.buildSphereMesh(box(160, 0, 180, 20));
-    const walled = globe.buildPrisms(ending, [0.2]);
+    const walled = buildPrisms(ending, [0.2]);
     expectPrisms(ending, walled, [0.2]);
     const onMeridian = wallsOf(walled).filter(
       (w) =>
@@ -333,7 +333,7 @@ describe('buildPrisms', () => {
       [0, 90],
     ] as [number, number][]) {
       const mesh = globe.buildSphereMesh(cap(centre, 25));
-      const prisms = globe.buildPrisms(mesh, [0.3]);
+      const prisms = buildPrisms(mesh, [0.3]);
       expectPrisms(mesh, prisms, [0.3]);
       expectOutward(mesh, prisms, [0.3]);
       // Every wall stands on the cap's rim, 25° from its centre: none near the pole.
@@ -345,7 +345,7 @@ describe('buildPrisms', () => {
     // In the flat chart, where the poles are edges: a region that holds both of them.
     const hole = [...cap([0, 0], 30).coordinates[0]!].reverse();
     const mesh = globe.buildSphereMesh({ type: 'Polygon', coordinates: [hole] });
-    const prisms = globe.buildPrisms(mesh, [0.1]);
+    const prisms = buildPrisms(mesh, [0.1]);
     expectPrisms(mesh, prisms, [0.1]);
     expect(rim(mesh).length).toBeGreaterThan(mesh.boundaryCount);
     for (const w of wallsOf(prisms)) {
@@ -360,7 +360,7 @@ describe('buildPrisms', () => {
     const features = [country('Russia'), country('Antarctica'), country('Fiji')];
     const mesh = globe.buildSphereMesh(features);
     const heights = [0.2, 0.1, 0.4];
-    const prisms = globe.buildPrisms(mesh, heights);
+    const prisms = buildPrisms(mesh, heights);
     expectPrisms(mesh, prisms, heights);
     expectOutward(mesh, prisms, heights);
     for (const w of wallsOf(prisms)) {
@@ -383,7 +383,7 @@ describe('buildPrisms', () => {
     const mesh = globe.buildSphereMesh(countries);
     const heights = countries.map((_, i) => (i % 3 === 0 ? 0 : 0.01 + (i % 7) * 0.02));
     const t0 = performance.now();
-    const prisms = globe.buildPrisms(mesh, heights);
+    const prisms = buildPrisms(mesh, heights);
     expect(performance.now() - t0).toBeLessThan(500);
     expectPrisms(mesh, prisms, heights);
     expectOutward(mesh, prisms, heights);

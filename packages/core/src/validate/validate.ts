@@ -14,16 +14,28 @@ import type { Registry } from '../registry/types.ts';
 import { resolveChild } from '../schema/walk.ts';
 import type { AttrSpec, ObjectNode, SchemaNode } from '../schema/types.ts';
 import { isPlainObject } from '../util/objects.ts';
-import type { Issue } from './issues.ts';
+import { issueUrl, type Issue, type IssueFix, type PatchOp } from './issues.ts';
+import { childPointer, toPointer } from './patch.ts';
 import { suggest } from './suggest.ts';
+import { findSuspicious } from './suspicious.ts';
 import { layoutKeyPackage, traceAddOnImport, tracePackage } from './trace-packages.ts';
 
-/** Options for {@link validate}. */
-export interface ValidateOptions {
+/** Schema validation options, without the optional data heuristics. */
+export interface ValidateSchemaOptions {
   /** The figure's `config`, validated against the config schema. */
   config?: unknown;
   /** The figure's `datasets`, used to resolve `'@column'` references (plan E1.6). */
   datasets?: FigureInput['datasets'];
+}
+
+/** Options for {@link validate}. */
+export interface ValidateOptions extends ValidateSchemaOptions {
+  /**
+   * Also look at the data for figures that are valid but probably wrong (code `suspicious`): a
+   * log axis with data at or below zero, a pie with negative values, a trace whose points all
+   * fall outside a fixed axis range, … Reads the data arrays, so it is off by default.
+   */
+  suspicious?: boolean;
 }
 
 function preview(v: unknown): string {
@@ -36,6 +48,103 @@ function preview(v: unknown): string {
 
 function childPath(base: string, key: string | number): string {
   return typeof key === 'number' ? `${base}[${key}]` : base === '' ? key : `${base}.${key}`;
+}
+
+/**
+ * An issue's fix. Its summary ships in production builds on purpose: the build's
+ * description-stripping plugin only removes schema descriptions, and a fix needs its own.
+ */
+function fixOf(patch: PatchOp[], summary: string, safe: boolean): IssueFix {
+  return { patch, description: summary, safe };
+}
+
+/** Does `a` differ from `b` only in letter case? Such a fix is safe: the intent is plain. */
+function caseOnly(a: string, b: string): boolean {
+  return a.toLowerCase() === b.toLowerCase();
+}
+
+/** Drop the value: the chart ignores it (or uses the default) already, so this is safe. */
+function removeFix(pointer: string, what: string): IssueFix {
+  return fixOf([{ op: 'remove', path: pointer }], `remove ${what}`, true);
+}
+
+/** The nearest accepted spelling of an invalid enumerated or flaglist string, if any. */
+function nearestValue(spec: AttrSpec, value: string): string | undefined {
+  const strings = (list: readonly unknown[] | undefined): string[] =>
+    (list ?? []).filter((v): v is string => typeof v === 'string');
+  if (spec.valType === 'enumerated') return suggest(value, strings(spec.values));
+  if (spec.valType !== 'flaglist') return undefined;
+  const extra = suggest(value, strings(spec.extras));
+  if (extra !== undefined) return extra;
+  const flags = strings(spec.flags);
+  const parts = value.split('+').map((part) => suggest(part.trim(), flags));
+  return parts.every((p) => p !== undefined) ? [...new Set(parts)].join('+') : undefined;
+}
+
+function invalidValueFix(spec: AttrSpec, value: unknown, path: string): IssueFix {
+  const pointer = toPointer(path);
+  const near = typeof value === 'string' ? nearestValue(spec, value) : undefined;
+  if (near !== undefined && near !== value) {
+    return fixOf(
+      [{ op: 'replace', path: pointer, value: near }],
+      `replace '${value as string}' with '${near}'`,
+      caseOnly(near, value as string),
+    );
+  }
+  return removeFix(pointer, `the invalid value of ${path} (the default is used)`);
+}
+
+/** A clamped value small enough to write back (not a data array). */
+function clampFix(value: unknown, adjusted: unknown, path: string): IssueFix | undefined {
+  // A per-point array that was clamped stays a data question: no patch rewrites the data.
+  const small =
+    typeof adjusted === 'number' ||
+    typeof adjusted === 'string' ||
+    (Array.isArray(adjusted) && Array.isArray(value) && adjusted.length <= 16);
+  if (!small || Object.is(adjusted, value)) return undefined;
+  return fixOf(
+    [{ op: 'replace', path: toPointer(path), value: adjusted }],
+    `replace with ${JSON.stringify(adjusted)}, the value the chart uses`,
+    true,
+  );
+}
+
+/**
+ * A string or number where a container with a `text` attribute belongs (`title: 'Sales'`, Plotly's
+ * older form) means `{ text: … }`; anything else in place of an object is dropped.
+ */
+function containerFix(node: ObjectNode, value: unknown, path: string): IssueFix {
+  const text = node.children['text'];
+  if (
+    (typeof value === 'string' || typeof value === 'number') &&
+    text?.kind === 'attr' &&
+    text.valType === 'string'
+  ) {
+    return fixOf(
+      [{ op: 'replace', path: toPointer(path), value: { text: String(value) } }],
+      `write ${path} as { text: ${JSON.stringify(String(value))} }`,
+      true,
+    );
+  }
+  return removeFix(toPointer(path), `${path} (the chart ignores it)`);
+}
+
+/** Rename a misspelled key, or drop it when the right key is already there. */
+function unknownKeyFix(
+  parentPath: string,
+  parent: Record<string, unknown>,
+  key: string,
+  suggestion: string | undefined,
+): IssueFix {
+  const from = childPointer(parentPath, key);
+  if (suggestion === undefined || Object.prototype.hasOwnProperty.call(parent, suggestion)) {
+    return removeFix(from, `'${key}' (the chart ignores it)`);
+  }
+  return fixOf(
+    [{ op: 'move', from, path: childPointer(parentPath, suggestion) }],
+    `rename '${key}' to '${suggestion}'`,
+    caseOnly(key, suggestion),
+  );
 }
 
 function checkAttr(spec: AttrSpec, value: unknown, path: string, issues: Issue[]): void {
@@ -66,8 +175,10 @@ function checkAttr(spec: AttrSpec, value: unknown, path: string, issues: Issue[]
       expected,
       code: 'invalid-value',
       severity: 'error',
+      fix: invalidValueFix(spec, value, path),
     });
   } else if (r.note !== undefined) {
+    const fix = clampFix(value, r.value, path);
     issues.push({
       path,
       message: r.note,
@@ -75,6 +186,7 @@ function checkAttr(spec: AttrSpec, value: unknown, path: string, issues: Issue[]
       expected,
       code: 'out-of-range',
       severity: 'warning',
+      ...(fix ? { fix } : {}),
     });
   }
 }
@@ -94,6 +206,7 @@ function checkNode(node: SchemaNode, value: unknown, path: string, issues: Issue
         expected: `an array of ${node.itemName} objects`,
         code: 'invalid-container',
         severity: 'error',
+        fix: removeFix(toPointer(path), `${path} (the chart ignores it)`),
       });
       return;
     }
@@ -108,6 +221,7 @@ function checkNode(node: SchemaNode, value: unknown, path: string, issues: Issue
       expected: 'an object',
       code: 'invalid-container',
       severity: 'error',
+      fix: containerFix(node, value, path),
     });
     return;
   }
@@ -134,6 +248,7 @@ function checkObject(
         code: 'unknown-attribute',
         severity: 'warning',
         ...(suggestion !== undefined ? { suggestion } : {}),
+        fix: unknownKeyFix(path, value, key, suggestion),
       });
       continue;
     }
@@ -152,12 +267,20 @@ function itemDefaultsNode(layout: ObjectNode, key: string): ObjectNode | undefin
 
 function checkTemplate(template: unknown, registry: Registry, issues: Issue[]): void {
   const path = 'layout.template';
-  if (template === undefined || template === null || template === false) return;
+  if (template === undefined || template === null || template === false || template === 'auto')
+    return;
   if (typeof template === 'string') {
     for (const raw of template.split('+')) {
       const name = raw.trim();
       if (name === '' || registry.getTemplate(name)) continue;
       const suggestion = suggest(name, registry.templateNames());
+      const fixed =
+        suggestion === undefined
+          ? undefined
+          : template
+              .split('+')
+              .map((part) => (part.trim() === name ? suggestion : part.trim()))
+              .join('+');
       issues.push({
         path,
         message: `unknown template '${name}'${suggestion !== undefined ? `; did you mean '${suggestion}'?` : ''}`,
@@ -166,6 +289,15 @@ function checkTemplate(template: unknown, registry: Registry, issues: Issue[]): 
         code: 'unknown-template',
         severity: 'warning',
         ...(suggestion !== undefined ? { suggestion } : {}),
+        ...(fixed !== undefined && suggestion !== undefined
+          ? {
+              fix: fixOf(
+                [{ op: 'replace', path: '/layout/template', value: fixed }],
+                `use the template '${suggestion}'`,
+                caseOnly(name, suggestion),
+              ),
+            }
+          : {}),
       });
     }
     return;
@@ -177,6 +309,7 @@ function checkTemplate(template: unknown, registry: Registry, issues: Issue[]): 
       value: template,
       code: 'invalid-container',
       severity: 'error',
+      fix: removeFix('/layout/template', 'layout.template (the chart ignores it)'),
     });
     return;
   }
@@ -213,7 +346,28 @@ function checkTemplate(template: unknown, registry: Registry, issues: Issue[]): 
       const p = `${path}.data.${type}`;
       if (!schema) {
         // As for layout blocks above: defaults for a trace of an add-on package are not a mistake.
-        if (traceAddOnImport(type) === undefined) issues.push(unknownType(type, p, registry));
+        if (traceAddOnImport(type) === undefined) {
+          const issue = unknownType(type, p, registry);
+          issues.push(
+            issue.suggestion === undefined ||
+              Object.prototype.hasOwnProperty.call(data, issue.suggestion)
+              ? issue
+              : {
+                  ...issue,
+                  fix: fixOf(
+                    [
+                      {
+                        op: 'move',
+                        from: childPointer(`${path}.data`, type),
+                        path: childPointer(`${path}.data`, issue.suggestion),
+                      },
+                    ],
+                    `use the trace type '${issue.suggestion}'`,
+                    caseOnly(type, issue.suggestion),
+                  ),
+                },
+          );
+        }
         continue;
       }
       if (!Array.isArray(list)) {
@@ -223,6 +377,7 @@ function checkTemplate(template: unknown, registry: Registry, issues: Issue[]): 
           value: list,
           code: 'invalid-container',
           severity: 'error',
+          fix: removeFix(childPointer(`${path}.data`, type), `${p} (the chart ignores it)`),
         });
         continue;
       }
@@ -312,7 +467,25 @@ export function validate(
   registry: Registry,
   options: ValidateOptions = {},
 ): Issue[] {
+  const issues = validateSchema(data, layout, registry, options);
+  if (options.suspicious === true) {
+    for (const issue of findSuspicious(data, layout, registry, options.datasets)) {
+      issue.url ??= issueUrl(issue.code);
+      issues.push(issue);
+    }
+  }
+  return issues;
+}
+
+/** Schema validation used by the chart. Heuristic diagnostics belong to the explicit API. */
+export function validateSchema(
+  data: unknown,
+  layout: unknown,
+  registry: Registry,
+  options: ValidateSchemaOptions = {},
+): Issue[] {
   const { config, datasets } = options;
+  const revision = isPlainObject(layout) ? layout['datarevision'] : undefined;
   const issues: Issue[] = [];
 
   if (data !== undefined && data !== null && !Array.isArray(data)) {
@@ -322,6 +495,7 @@ export function validate(
       value: data,
       code: 'invalid-container',
       severity: 'error',
+      fix: removeFix('/data', 'data (the chart draws no traces)'),
     });
   } else if (Array.isArray(data)) {
     data.forEach((trace: unknown, i) => {
@@ -333,6 +507,7 @@ export function validate(
           value: trace,
           code: 'invalid-container',
           severity: 'error',
+          fix: removeFix(`/data/${i}`, `${path} (the chart skips it)`),
         });
         return;
       }
@@ -345,14 +520,27 @@ export function validate(
           value: rawType,
           code: 'invalid-value',
           severity: 'error',
+          fix: removeFix(`/data/${i}/type`, `${path}.type (the trace is a scatter)`),
         });
       }
       const schema = registry.getTraceSchema(type);
       if (!schema) {
-        issues.push(unknownType(type, `${path}.type`, registry));
+        const issue = unknownType(type, `${path}.type`, registry);
+        issues.push(
+          issue.suggestion === undefined
+            ? issue
+            : {
+                ...issue,
+                fix: fixOf(
+                  [{ op: 'replace', path: `/data/${i}/type`, value: issue.suggestion }],
+                  `use the trace type '${issue.suggestion}'`,
+                  caseOnly(type, issue.suggestion),
+                ),
+              },
+        );
         return;
       }
-      const resolved = resolveDataRefs(trace, schema, datasets, path);
+      const resolved = resolveDataRefs(trace, schema, datasets, path, revision);
       issues.push(...resolved.issues);
       checkObject(schema, resolved.trace, path, issues);
     });
@@ -366,6 +554,7 @@ export function validate(
         value: layout,
         code: 'invalid-container',
         severity: 'error',
+        fix: removeFix('/layout', 'layout (the defaults are used)'),
       });
     } else {
       const { template, ...rest } = layout;
@@ -379,5 +568,6 @@ export function validate(
   }
 
   if (config !== undefined && config !== null) checkNode(configSchema, config, 'config', issues);
+  for (const issue of issues) issue.url ??= issueUrl(issue.code);
   return issues;
 }

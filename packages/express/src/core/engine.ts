@@ -40,6 +40,14 @@ const STYLE_OPTION: Record<string, { map: string; column: ColumnKey }> = {
 
 function makeMapping(args: Args, grouper: Grouper, continuousColor: boolean): Mapping {
   switch (grouper.variable) {
+    case 'wideSeries':
+      return {
+        grouper,
+        column: args.wide?.variable,
+        showInTraceName: true,
+        valMap: new Map(),
+        sequence: [],
+      };
     case 'animationFrame':
     case 'lineGroup':
       return {
@@ -348,6 +356,10 @@ export function buildFigure(args: Args, config: Config): ExpressFigure {
     args.cols.color !== undefined &&
     table.type(args.cols.color) === 'numeric';
   const mappings = config.groupers.map((g) => makeMapping(args, g, continuous));
+  // Explicit color still styles its own groups, but each wide series stays a separate trace.
+  if (args.wide && args.cols.color !== undefined && args.cols.color !== args.wide.variable) {
+    mappings.unshift(makeMapping(args, { variable: 'wideSeries' }, continuous));
+  }
 
   // Orders: `categoryOrders` first (all listed values), then first appearance (px).
   const orders = new Map<string, unknown[]>();

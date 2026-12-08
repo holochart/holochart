@@ -9,6 +9,9 @@
  */
 export const holochartJa: Readonly<Record<string, string>> = {
   // UI labels.
+  'Copy chart image': 'グラフの画像をコピー',
+  'Download plotted data as CSV': 'グラフのデータをCSVでダウンロード',
+  Share: '共有',
   Legend: '凡例',
   'Chart data: arrow keys move between points, + and - zoom':
     'グラフのデータ：矢印キーでポイント間を移動、+ と - でズーム',

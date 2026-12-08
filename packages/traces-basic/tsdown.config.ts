@@ -54,10 +54,20 @@ function standalone(declarations = true) {
 }
 
 export default defineConfig([
-  ...libraryConfig({ development: true }).map((config) => ({
-    ...config,
-    plugins: [...((config.plugins as unknown[] | undefined) ?? []), workerUrl()],
-  })),
+  ...libraryConfig({ development: true }).map((config, index) => {
+    const suffix = index === 0 ? '.js' : '.development.js';
+    return {
+      ...config,
+      outputOptions: {
+        ...(config.outputOptions as Record<string, unknown> | undefined),
+        chunkFileNames: ({ facadeModuleId }: { facadeModuleId: string | null }) =>
+          /[\\/]pie[\\/]plot\.ts$/.test(facadeModuleId ?? '')
+            ? `pie-view-[hash]${suffix}`
+            : `[name]-[hash]${suffix}`,
+      },
+      plugins: [...((config.plugins as unknown[] | undefined) ?? []), workerUrl()],
+    };
+  }),
   {
     // The script-tag build loads this opt-in ESM client; no package imports are needed on a CDN.
     entry: { 'calc-client': 'src/worker/client.ts' },

@@ -183,13 +183,18 @@ async function probeRenderer(browser: Browser): Promise<string> {
   }
 }
 
-function withTimeout<T>(promise: Promise<T>, ms: number, what: string): Promise<T> {
-  return Promise.race([
-    promise,
-    new Promise<T>((_, reject) =>
-      setTimeout(() => reject(new Error(`${what} took longer than ${ms / 1000} s`)), ms),
-    ),
-  ]);
+async function withTimeout<T>(promise: Promise<T>, ms: number, what: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<T>((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`${what} took longer than ${ms / 1000} s`)), ms);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
@@ -437,8 +442,10 @@ async function main(): Promise<void> {
   ensureVendored(PLOTLY);
   ensureVendored(D3);
 
-  const scenarios = SCENARIOS.filter(
-    (s) => !args.only?.length || args.only.some((f) => s.id.includes(f)),
+  const scenarios = SCENARIOS.filter((s) =>
+    s.manual
+      ? args.only?.includes(s.id)
+      : !args.only?.length || args.only.some((f) => s.id.includes(f)),
   );
   if (scenarios.length === 0) throw new Error(`No scenario matches "${args.only}".`);
   const wanted = (lib: LibraryId): boolean => !args.library?.length || args.library.includes(lib);
