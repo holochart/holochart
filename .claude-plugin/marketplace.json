@@ -1,0 +1,11 @@
+{
+  "name": "holochart",
+  "owner": { "name": "Holochart" },
+  "plugins": [
+    {
+      "name": "holochart",
+      "source": "./plugins/holochart",
+      "description": "Make Holochart charts and check them: a skill and the Holochart MCP server."
+    }
+  ]
+}
