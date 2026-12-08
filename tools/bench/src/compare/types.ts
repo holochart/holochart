@@ -12,6 +12,7 @@ export type ChartSpec =
       kind: 'scatter';
       points: number;
       /** Holochart only: `marker.aggregate: 'auto'`. */ aggregate?: boolean;
+      /** X-sorted columns to exercise visible-range paging. */ paged?: boolean;
     }
   | { kind: 'line'; points: number }
   | { kind: 'heatmap'; columns: number; rows: number }

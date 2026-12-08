@@ -109,9 +109,23 @@ const GLOBALS: Readonly<Record<string, Readonly<Record<string, GlobalTypes>>>> =
 /** Optional ESM entry points with APIs independent of their package's main entry. */
 const SUBPATHS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   '@mk7s/holochart-render': { geometry: 'dist/geometry.d.ts', picking: 'dist/picking.d.ts' },
-  '@mk7s/holochart-runtime': { worker: 'dist/worker.d.ts', view: 'dist/view.d.ts' },
-  '@mk7s/holochart-core': { worker: 'dist/worker.d.ts' },
-  '@mk7s/holochart': { plotly: 'dist/plotly.d.ts' },
+  '@mk7s/holochart-runtime': {
+    worker: 'dist/worker.d.ts',
+    view: 'dist/view.d.ts',
+    share: 'dist/share.d.ts',
+  },
+  '@mk7s/holochart-core': {
+    worker: 'dist/worker.d.ts',
+    share: 'dist/share.d.ts',
+    untrusted: 'dist/untrusted.d.ts',
+    diagnostics: 'dist/diagnostics.d.ts',
+  },
+  '@mk7s/holochart': {
+    distributions: 'dist/distributions.d.ts',
+    map: 'dist/map.d.ts',
+    plotly: 'dist/plotly.d.ts',
+    share: 'dist/share.d.ts',
+  },
 };
 
 /**
@@ -135,6 +149,7 @@ const FULL_BUNDLE: ListedBundle = {
   ],
   // How a partial bundle wires 2.5D bars; the full bundle does it itself.
   except: ['setBarExtruder', 'BarExtruder'],
+  subpaths: { '@mk7s/holochart-traces-stats': ['@mk7s/holochart/distributions'] },
 };
 
 /** What reading declarations needs of the compiler (as API Extractor is configured below). */

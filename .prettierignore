@@ -41,3 +41,6 @@ apps/docs/.vitepress/rollback/
 apps/docs/.vitepress/generated/
 **/.pytest_cache/
 **/__pycache__/
+
+# The JSON Schema core profile, written by tools/schema-gen (core-profile-gen.ts)
+packages/export/src/core-profile.json

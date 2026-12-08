@@ -25,6 +25,8 @@ export interface Scenario {
   skipped?: Partial<Record<LibraryId, string>>;
   /** Drag in the plot (pan in 2D, orbit in 3D), then wheel-zoom. */
   interact: boolean;
+  /** A stress case that runs only when named exactly in `--only`. */
+  manual?: boolean;
   width?: number;
   height?: number;
   /** Viewport for the page, when larger than the default (dashboards). */
@@ -81,6 +83,14 @@ export const SCENARIOS: readonly Scenario[] = [
       'd3-canvas': HOLOCHART_ONLY,
     },
     interact: true,
+  },
+  {
+    id: 'scatter-100m-density',
+    title: 'Scatter, 100,000,000 points in X order (paged GPU density, Holochart only)',
+    chart: { kind: 'scatter', points: 100_000_000, aggregate: true, paged: true },
+    libraries: ['holochart'],
+    interact: true,
+    manual: true,
   },
   {
     id: 'line-1m',

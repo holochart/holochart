@@ -24,7 +24,12 @@ import type {
   StreamResult,
 } from './types.ts';
 
-type Fig = { data: Record<string, unknown>[]; layout: Record<string, unknown>; config: object };
+type Fig = {
+  data: Record<string, unknown>[];
+  layout: Record<string, unknown>;
+  config: object;
+  datasets?: object;
+};
 type PlotFn = (
   el: HTMLElement,
   data: unknown,
@@ -195,6 +200,19 @@ declare global {
     return { x, y };
   }
 
+  /** Ordered by X, as a column store could return it. No unused per-point color column. */
+  function sortedPoints(n: number): Points {
+    const rand = random(11);
+    const x = new Float64Array(n);
+    const y = new Float64Array(n);
+    for (let i = 0; i < n; i++) {
+      const t = i / n;
+      x[i] = t;
+      y[i] = 0.35 * Math.sin(8 * Math.PI * t) + (rand() - 0.5) * 0.18;
+    }
+    return { x, y, z: new Float64Array(0), c: new Float64Array(0) };
+  }
+
   /** A smooth field with noise, row-major. */
   function grid(columns: number, rows: number, seed = 3): Float64Array {
     const rand = random(seed);
@@ -263,16 +281,16 @@ declare global {
       case 'scatter':
       case 'dashboard': {
         const p = data.points as Points;
+        const paged = chart.kind === 'scatter' && chart.paged;
         return {
           data: [
             {
               type: scatterType,
               mode: 'markers',
-              x: p.x,
-              y: p.y,
+              ...(paged ? { dataset: 'points', x: '@x', y: '@y' } : { x: p.x, y: p.y }),
               marker: {
                 size: 3,
-                color: p.c,
+                color: paged ? '#2a6fdb' : p.c,
                 colorscale: 'Viridis',
                 ...(chart.kind === 'scatter' && chart.aggregate ? { aggregate: 'auto' } : {}),
               },
@@ -280,6 +298,7 @@ declare global {
           ],
           layout: layout2D(width, height),
           config: CONFIG,
+          ...(paged ? { datasets: { points: { x: p.x, y: p.y } } } : {}),
         };
       }
       case 'line':
@@ -348,6 +367,7 @@ declare global {
   function generate(chart: ChartSpec): GeneratedData {
     switch (chart.kind) {
       case 'scatter':
+        return { points: chart.paged ? sortedPoints(chart.points) : clusters(chart.points, 2) };
       case 'dashboard':
         return { points: clusters(chart.points, 2) };
       case 'line':
@@ -695,7 +715,8 @@ declare global {
       } else {
         const el = container(width, height);
         const fig = figure(chart, data, width, height, gl);
-        await lib.newPlot(el, fig.data, fig.layout, fig.config);
+        if (fig.datasets) await lib.newPlot(el, fig);
+        else await lib.newPlot(el, fig.data, fig.layout, fig.config);
         current = { library, el, chart, walk: data.walk };
       }
     }

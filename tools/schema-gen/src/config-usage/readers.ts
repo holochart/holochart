@@ -33,6 +33,7 @@ export const CONFIG_READERS: Readonly<Record<string, readonly ReadWitness[]>> = 
   responsive: [mount('responsive')],
   staticPlot: [mount('staticPlot')],
   displayModeBar: [components('modebar/modebar', 'config.displayModeBar')],
+  shareable: [components('modebar/buttons', 'input.config.shareable')],
   modeBarButtonsToRemove: [components('modebar/buttons', 'input.config.modeBarButtonsToRemove')],
   modeBarButtonsToAdd: [components('modebar/buttons', 'input.config.modeBarButtonsToAdd')],
   scrollZoom: [runtime('fx/settings', 'config.scrollZoom')],
@@ -44,7 +45,7 @@ export const CONFIG_READERS: Readonly<Record<string, readonly ReadWitness[]>> = 
   editable: [components('annotations/annotations', 'cfg.editable')],
   'edits.annotationPosition': annotation('annotationPosition'),
   'edits.annotationTail': annotation('annotationTail'),
-  'edits.shapePosition': [components('shapes/shapes', 'cfg.edits.shapePosition')],
+  'edits.shapePosition': [components('shapes/view', 'cfg.edits.shapePosition')],
   locale: [defaults('locale')],
   locales: [defaults('locales')],
   ariaLabel: [runtime('a11y/describe', 'input.fullConfig.ariaLabel')],
@@ -63,9 +64,14 @@ export const CONFIG_READERS: Readonly<Record<string, readonly ReadWitness[]>> = 
   antialias: [mount('antialias')],
   powerPreference: [mount('powerPreference')],
   sharedRenderer: [mount('sharedRenderer')],
+  offscreen: [mount('offscreen')],
   worker: [runtime('pipeline/run', 'runtime.full.fullConfig.worker')],
   renderHover: [runtime('pipeline/interaction', 'runtime.figure.config.renderHover')],
   strict: [defaults('strict')],
+  untrusted: [runtime('pipeline/run', 'figure.config.untrusted')],
+  allowedOrigins: [
+    { file: 'packages/core/src/untrusted/untrusted.ts', read: 'config.allowedOrigins' },
+  ],
   debug: [
     runtime('pipeline/update-plan', 'config.debug'),
     {

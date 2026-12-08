@@ -22,7 +22,11 @@ describe('shared gallery taxonomy', () => {
     expect(new Set(chartFamilies.map((f) => f.id)).size).toBe(11);
     const types = chartFamilies.flatMap((f) => f.chartTypes);
     expect(new Set(types.map((t) => t.id)).size).toBe(types.length);
-    expect(types.every((t) => /^\/(?:charts|express)\//.test(t.docs))).toBe(true);
+    const guides = types.filter((type) => !/^\/(?:charts|express)\//.test(type.docs));
+    // The flat-to-deep subtype documents a transition rather than a distinct chart type.
+    expect(guides.map(({ id, docs }) => [id, docs])).toEqual([
+      ['flat-to-deep', '/customization/extrusion-2-5d#from-flat-to-deep'],
+    ]);
   });
 
   it('classifies scatter by display mode instead of its trace or folder name', () => {

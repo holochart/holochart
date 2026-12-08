@@ -25,6 +25,7 @@ export default defineConfig({
   test: {
     include: [
       'packages/*/src/**/*.test.ts',
+      'packages/*/test/**/*.test.ts',
       'tools/*/src/**/*.test.ts',
       // Repo tooling: lint rules, visual-diff helpers (Playwright specs are *.spec.ts, not run here).
       'tests/**/*.test.ts',
