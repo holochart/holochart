@@ -109,12 +109,7 @@ test('a hovertemplate gets %{surfacecolor}', async ({ page }) => {
 
 test('highlight lines go through the hovered point, follow it and go on leave', async ({
   page,
-  browserName,
 }) => {
-  test.fixme(
-    browserName === 'webkit' && process.platform === 'linux',
-    'W2: a GPU pick blanks the presented 3D canvas on Linux WebKit',
-  );
   expect((await greenPixels(page))[0]).toBe(0);
   await hoverAt(page, 0, 5, 5);
   const a = await pointAt(page, 0, 5, 5);
