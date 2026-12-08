@@ -34,6 +34,8 @@ const props = defineProps<{
   bare?: boolean;
   /** Show preview and source together when the viewport is wide enough. */
   split?: boolean;
+  /** Use for live-only examples not included in gallery thumbnail generation. */
+  noPoster?: boolean;
 }>();
 
 const DEFAULT_HEIGHT = 400;
@@ -246,7 +248,7 @@ onBeforeUnmount(() => {
         :style="{ height: `${height}px` }"
       />
       <img
-        v-if="status !== 'ready'"
+        v-if="!noPoster && status !== 'ready'"
         class="hc-example-static-preview"
         :src="withBase(`/gallery/thumbs/${id}.webp`)"
         :alt="`Static preview of ${meta?.title ?? id}`"
@@ -261,8 +263,12 @@ onBeforeUnmount(() => {
         <template v-if="status === 'error'">
           <strong>Live chart unavailable.</strong> {{ errorMessage }}
           <p>
-            The static preview and complete source remain available. This chart needs WebGL2; check
-            browser graphics support or try another browser.
+            {{
+              noPoster
+                ? 'The complete source remains available.'
+                : 'The static preview and complete source remain available.'
+            }}
+            This chart needs WebGL2; check browser graphics support or try another browser.
           </p>
           <p>
             <a :href="withBase('/guides/troubleshooting#no-webgl2')">WebGL troubleshooting</a> ·

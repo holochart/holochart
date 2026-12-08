@@ -154,7 +154,7 @@ a few milliseconds for a chart of thousands of points. Choose `'pause'` for char
 of points that users scroll past and back often, and `'draw'` when something reads the canvas
 pixels of a chart out of view. [Image export](./export) is not affected: it always draws.
 
-<Example id="demos/dashboard-200" />
+<Example id="demos/dashboard-200" no-poster />
 
 The example above runs 200 live charts on one page: four with contexts of their own, 196 on the
 shared renderer, and only the few in view drawing. Its status line counts the charts that drew
