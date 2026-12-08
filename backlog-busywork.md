@@ -561,6 +561,12 @@ Their work may have been squash-merged. Compare each with `git diff` against the
 whose changes are in, and open an issue or PR for the rest. **Done when** each is deleted or has
 an owner.
 
+**Status (2026-12-08):** All six were integrated. Four had only patch-equivalent commits. The
+three unmatched patches on the other two correspond to the integrated heatmap (`84fd921a`),
+axe (`ef9ce85d`) and keyboard (`dc2352ba`) commits. The range diffs showed only surrounding
+test, lockfile or documentation changes. Removed the six local branch names after retaining
+their exact tips under `refs/holochart/archive/bw44/`. No remote refs were changed.
+
 ### BW-45 — Triage the 190 untriaged carried-over items · M · M
 
 `docs/planning/carried-over.md` marks 190 open checkboxes of the archived plans as untriaged: done,
