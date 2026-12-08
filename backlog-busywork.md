@@ -601,9 +601,10 @@ no authenticated npm maintainer session, and neither PR has merged. No release w
 
 The local integration branch advanced to `3ff38589`. It passes `pnpm size` and the 26-package
 API snapshot check on Node 22. The API check ignores the unstable generated filename hash
-but still compares the warning, code and file stem. This clears the two remaining reproducible
-preflight failures. The required GitHub checks and publisher bootstrap still need the source
-PR and an npm owner. No branch was pushed, and no package or token was changed.
+but still compares the warning, code and file stem. All 709 coverage suites passed, with
+9,399 tests passing and two skipped. The two pinned Chromium visual shards passed with
+967 tests passing and 104 skipped. The required GitHub checks and publisher bootstrap still
+need the source PR and an npm owner. No branch was pushed, and no package or token was changed.
 
 ## Left out, and why
 
