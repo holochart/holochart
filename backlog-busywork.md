@@ -464,10 +464,21 @@ raw geo script in the same script-tag category as the two existing IIFEs while r
 normal type check of `@mk7s/holochart/geo` and all other ESM entries. The exact alpha.1 artifacts
 also passed the clean Node 22 install and export/MCP smoke check.
 
+PR #57's source still has the renderer-only export package, without the later MCP package or
+sharing helpers. Commit `24e12cd4` makes the clean-install probe exercise the rendering API in
+both versions and require newer helpers whenever the installed tarball declares them. The new
+probe still rejects the broken tools-only `alpha.0` pack. The local review branch
+`codex-bw-46-release-integration` at `75f38457` combines the current PR #57 tip and the committed
+XS fixes without modifying either checkout. An isolated rehearsal of that exact tree built 17
+coordinated `0.1.0-alpha.1` tarballs. Both package linters and a clean Node 22 install passed.
+This is a release rehearsal, not a rerun of every required GitHub check.
+
 The source and version PRs remain blocked from merging, no publish job is waiting for approval,
-and npm still needs a maintainer session for publisher setup. An owner must approve the bundled
-first release for the new package names, then configure trust, verify a protected OIDC publish,
-and retire the token. No package, token, or npm repository setting changed.
+and npm still needs a maintainer session for publisher setup. The current Version Packages PR
+#56 predates the export package. Update and clear the source PR first, then let Changesets
+regenerate and verify the coordinated version PR. An owner must approve the bundled first
+release for the new package names, then configure trust, verify a protected OIDC publish, and
+retire the token. No branch was pushed, and no package, token, or npm repository setting changed.
 
 ## Left out, and why
 
