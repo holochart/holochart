@@ -331,6 +331,9 @@ jobs:
           version=$(node -p "require('./packages/render/node_modules/three/package.json').version")
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - run: pnpm typecheck
+      # Architecture and worker tests read packages/*/dist, as in the unit job.
+      - name: Build artifacts checked by unit architecture and worker tests
+        run: pnpm build:packages
       - run: pnpm test
       - name: Bundle smoke test
         run: pnpm test:bundle
