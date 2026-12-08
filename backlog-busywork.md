@@ -24,7 +24,7 @@ says which document wins.
 | BW-03 | Build the packages in the `three` matrix job                 | S      | L      | PR #57 `three`         |
 | BW-04 | Stop the docs build running out of memory                    | S      | L      | PR #57 `build`         |
 | BW-05 | Regenerate the gallery manifest                              | S      | L      | PR #57 `docs build`    |
-| BW-06 | Add the 200 missing visual baselines from CI                 | S      | L      | PR #57 `visual`        |
+| BW-06 | Add the missing visual baselines from CI                     | S      | L      | PR #57 `visual`        |
 | BW-07 | Bring `animation.ts` and `objects.ts` back over 90% coverage | M      | L      | PR #57 `unit`          |
 | BW-08 | Get the nine over-budget bundle entries back under budget    | M      | L      | PR #57 `bundle size`   |
 | BW-09 | Fix the Python test that assumes plotly 6 encoding           | S      | M      | PR #57 Python workflow |
@@ -149,13 +149,22 @@ passes `pnpm gallery:check` with zero problems on both this branch and the relea
 Both use the same thumbnail bytes. Six documentation links follow the routes in each branch.
 The full hosted docs build has not rerun.
 
-### BW-06 — Add the 200 missing visual baselines from CI · S · L
+### BW-06 — Add the missing visual baselines from CI · S · L
 
-200 examples have no baseline (beeswarm, decisiontree, the 2026 election demos and others) and 4
-differ. Download the run's `visual-diff-report` artifact and copy its `__actual__` PNGs into
+Examples have no baseline (beeswarm, decisiontree, the 2026 election demos and others), and some
+were reported to differ. Download the run's `visual-diff-report` artifact and copy its `__actual__` PNGs into
 `tests/visual/__baselines__/` after looking through them
 ([CONTRIBUTING.md § Visual regression tests](CONTRIBUTING.md#visual-regression-tests)). Look at the
-4 diffs before accepting them. **Done when** both visual shards pass.
+diffs before accepting them. **Done when** both visual shards pass.
+
+**Status (2026-12-08, BW-46 prerequisite):** GitHub run `47986669774` contains 100 distinct missing
+baselines and one changed image, not 200 and four. Reviewed the screenshots and the existing
+`scene/autorotate` diff. That example freezes its camera, and three local runs in the pinned
+CI browser reproduced the hosted image byte for byte. Replayed both shards with the 101 reviewed
+images. All 101 passed with unchanged tolerances. Shard 1 passed all 457 tests it ran. Shard 2
+passed 509 and timed out taking the screenshot for the unchanged `geo/holes` example. That case
+passed in a separate one-worker run, also with unchanged thresholds. Commit `38c0af07` contains
+the reviewed release-candidate images. The hosted shards have not rerun.
 
 ### BW-07 — Bring `animation.ts` and `objects.ts` back over 90% coverage · M · L
 
@@ -184,6 +193,21 @@ core + geo, the 3D globe chunks, core + graph, core + decisiontree, core + graph
 and may share its cause. Budgets change only by the maintainer's decision
 (`tests/bundle/size/policy.ts`). **Done when** `bundle size` passes without a raised limit, or
 each remaining raise has a measured cause and the maintainer's yes.
+
+**Status (2026-12-08, BW-46 prerequisite):** The old text row was adding up every on-demand chunk
+without its own bucket. A large PDF renderer was charged to text even though neither text drawing
+nor SVG export imports it. The release preflight now measures the text engine under its unchanged
+49 kB gate and the separately loaded PDF exporter under the existing working-branch 260 kB gate.
+The remaining on-demand chunks still have a reported size. A browser test passed on both the
+working branch and the release candidate, proving that PDF code loads only on PDF export.
+
+The rebuilt Node 22 candidate measured 43,046 bytes for text, 253,148 for PDF and 11,860 for
+the other on-demand chunks. A compression-only pass brought the classic 2D script to 707,892
+bytes against its unchanged 712,500-byte cap. It keeps the original identifiers and emits a
+composed source map. Seven existing failures remain in core + scatter, basic, geo, globe,
+graph, decision tree and graph3d. A direct graph color-axis import passed 516 graph unit tests,
+but the bundle analyzer found a chunk shared across the basic and graph lazy budgets. That
+experiment is not in the release branch.
 
 ### BW-09 — Fix the Python test that assumes plotly 6 encoding · S · M
 
@@ -557,6 +581,14 @@ GitHub reports no Release run waiting for approval.
 The local integration branch is now at `df593bcb`. It includes the Python and docs regression
 fixes from BW-09 and BW-10, passes the BW-05 gallery gate with 889 entries, and passes the
 BW-04 docs build and BW-07 coverage gate on both Node versions locally.
+
+The next candidate, `5bb72af9`, adds the reviewed BW-06 screenshots and restores the two
+biggest BW-08 failures without raising their limits. All 46 packaged browser tests passed,
+including the notebook hover case after waiting for the actual pointer event rather than
+racing it. The remaining size rows still fail. On this Node 22 build the API report check
+also differs only in the hash-bearing declaration filename printed in the existing
+core-worker warnings. The npm registry still returns 404 for the new export package, there is
+no authenticated npm maintainer session, and neither PR has merged. No release was attempted.
 
 ## Left out, and why
 

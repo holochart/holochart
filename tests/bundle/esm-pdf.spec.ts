@@ -17,7 +17,7 @@ test('ESM: drawing text and exporting SVG do not load the PDF engine', async ({ 
     const w = window as unknown as { Holochart: { createChart: typeof createChart }; chart: Chart };
     w.chart = w.Holochart.createChart(document.getElementById('root')!, {
       data: [{ type: 'bar', x: ['A', 'B'], y: [2, 3] }],
-      layout: { title: 'Bars with text', width: 480, height: 360 },
+      layout: { title: { text: 'Bars with text' }, width: 480, height: 360 },
     });
     await w.chart.ready;
     return w.chart.toImage({ format: 'svg' });
