@@ -3,7 +3,7 @@ coverage
 pnpm-lock.yaml
 packages/holochart-py/src/holochart/static/
 packages/holochart-py/THIRD_PARTY_NOTICES.md
-plan.md
+docs/planning/archive/
 tests/visual/__baselines__
 # Generated docs (apps/docs/.gitignore)
 apps/docs/.vitepress/dist

@@ -4,5 +4,11 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["vitest.config.ts", "eslint.config.js", "playwright.config.ts"]
+  "include": [
+    "vitest.config.ts",
+    "eslint.config.js",
+    "playwright.config.ts",
+    "scripts/verify.ts",
+    "scripts/verify-plan.ts"
+  ]
 }

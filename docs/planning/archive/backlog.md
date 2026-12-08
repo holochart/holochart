@@ -1,3 +1,5 @@
+> **Archived (2026-12-07): not the current plan.** Kept for history and for the story IDs that later backlogs cite. Current work is in [backlogv2.md](../../../backlogv2.md) and [backlogv3.md](../../../backlogv3.md); [the planning index](../README.md) says which document wins, and [carried-over.md](../carried-over.md) lists this file's open items.
+
 # Holochart ship backlog
 
 Polish work that turns Holochart from a feature-complete monorepo into a library people can
@@ -8,7 +10,7 @@ points back to plan.md story IDs where one exists.
 > **Status, 2026-10-11.** `0.1.0-alpha.0` is on npm, so the paragraph below describes the
 > project as it was on 2026-09-30. Phases 1 and 2 are done apart from the boxes still open here.
 > What is open, phase 3, and everything recorded as "after 1.0" are ordered in
-> [backlogv2.md](backlogv2.md) (track A lists the open boxes of this file; its ID map says where
+> [backlogv2.md](../../../backlogv2.md) (track A lists the open boxes of this file; its ID map says where
 > each item went). New work goes there, not here.
 
 **Where things stand.** All planned 2D and 3D chart types are built, with 514 examples, about 4,700

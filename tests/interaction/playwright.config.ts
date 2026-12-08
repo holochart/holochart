@@ -51,8 +51,9 @@ export default defineConfig({
         ['github'],
         ['html', { open: 'never', outputFolder: '../../playwright-report/interaction' }],
         ['json', { outputFile: '../../playwright-report/interaction.json' }],
+        ['../flaky/playwright-reporter.ts'],
       ]
-    : [['list']],
+    : [['list'], ['../flaky/playwright-reporter.ts']],
   use: {
     baseURL: `http://${HOST}:${PORT}`,
     viewport: { width: 1280, height: 800 },

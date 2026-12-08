@@ -1,3 +1,5 @@
+> **Archived (2026-12-07): not the current plan.** Kept for history and for the story IDs that later backlogs cite. Current work is in [backlogv2.md](../../../backlogv2.md) and [backlogv3.md](../../../backlogv3.md); [the planning index](../README.md) says which document wins, and [carried-over.md](../carried-over.md) lists this file's open items.
+
 # Research: HDR rendering and a data-to-video studio
 
 Status: exploratory, not scheduled. Written 2026-09-24.
@@ -6,7 +8,7 @@ Two ideas that build on Holochart's renderer. For each: the goal, where Holochar
 sketch, the research spikes that must answer open questions before any plan story is written, and
 one end-to-end demo that would prove the idea.
 
-Spikes follow the conventions in [`docs/spikes/README.md`](docs/spikes/README.md): a sandbox page
+Spikes follow the conventions in [`docs/spikes/README.md`](../../../docs/spikes/README.md): a sandbox page
 tagged `spike`, run with the isolated runner, starting at low scale.
 
 ---
@@ -17,12 +19,12 @@ Both ideas depend on the same parts of the stack:
 
 | Area             | Current state                                                                                                                                                  |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Renderer         | three.js `WebGLRenderer`, one WebGL2 context per figure ([render-root.ts](packages/render/src/core/render-root.ts), ADR-004)                                   |
+| Renderer         | three.js `WebGLRenderer`, one WebGL2 context per figure ([render-root.ts](../../../packages/render/src/core/render-root.ts), ADR-004)                                   |
 | Shaders          | GLSL3 `ShaderMaterial`s (ADR-009). WebGPU is opt-in after v1 via `WebGPURenderer` and TSL (plan E16.8, P3, M8)                                                 |
 | Colour           | sRGB output (`SRGBColorSpace`). Colours parsed with `d3-color`, which cannot read `oklch()` or `color(display-p3 …)`. Colorscale LUTs are 256×1 RGBA8 textures |
-| Frame scheduling | On-demand `RenderLoop` with an **injectable `FrameScheduler`** ([loop.ts](packages/render/src/core/loop.ts), ADR-007)                                          |
+| Frame scheduling | On-demand `RenderLoop` with an **injectable `FrameScheduler`** ([loop.ts](../../../packages/render/src/core/loop.ts), ADR-007)                                          |
 | Animation        | `layout.transition` is in the schema; attribute transitions (E7.3), frames and `animate` (E7.4) and camera animation (E7.5) are not built yet                  |
-| Export           | `renderImage` renders offscreen and reads back with `canvas.toDataURL` (PNG/JPEG/WebP) ([image.ts](packages/runtime/src/export/image.ts))                      |
+| Export           | `renderImage` renders offscreen and reads back with `canvas.toDataURL` (PNG/JPEG/WebP) ([image.ts](../../../packages/runtime/src/export/image.ts))                      |
 | Visual tests     | SwiftShader PNG baselines, bit-stable across runs and OSes (ADR-018, spike E)                                                                                  |
 
 ---

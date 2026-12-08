@@ -1,5 +1,7 @@
 # Dependencies
 node_modules/
+# Agent worktrees: whole checkouts of other branches (AGENTS.md, "Several agents at once")
+.claude/worktrees/
 .pnpm-store/
 # Local environments and the plain HTML preview from the source-install guide
 /.venv-holochart/
