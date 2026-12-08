@@ -106,6 +106,7 @@ import {
 } from './base-layers.ts';
 import { laidOutGeoSubplots, projectionLoad, type GeoCalc } from './cross-trace.ts';
 import { geoSubplotRect } from './domain.ts';
+import { warnMissingBasemap } from './basemap-warning.ts';
 import type { GlobeLayers } from './globe-layers.ts';
 import { globeLayersModule, loadGlobeLayers } from './globe-layers-loader.ts';
 import { graticuleLines } from './graticule.ts';
@@ -115,6 +116,7 @@ import {
   geoRelayout,
   geoResetRelayout,
   geoWheelFactor,
+  keyGeoView,
   moveGeoGesture,
   saveGeoViewInitial,
   startGeoGesture,
@@ -123,6 +125,7 @@ import {
   type GeoViewInitial,
 } from './interact.ts';
 import { geoLayoutOf, geoOf, geoSubplotIds, isGeoTrace } from './layout-defaults.ts';
+import { geoModebarAction, geoModebarButtons, type GeoModebarAction } from './modebar.ts';
 import { geoHasChoropleth, geoOrder } from './order.ts';
 import { LoadingHold } from './location-data.ts';
 import { isProjectionReady } from './projections.ts';
@@ -179,9 +182,6 @@ let globeWarned = false;
 
 /** Subplots laid out alone (no visible trace on them), per layout. */
 const ALONE = new WeakMap<FullLayout, Map<string, GeoSubplot>>();
-
-/** Basemap requests whose failure has been reported. */
-const WARNED = new Set<string>();
 
 /**
  * The laid-out subplot `id` of the current pass: the one the geo traces' `crossTraceLayout` built,
@@ -361,6 +361,7 @@ class GeoComponentView implements ComponentView {
 
   constructor(ctx: ComponentDrawContext) {
     this.#ctx = ctx;
+    if (ctx.chart) geoModebarAction.set(ctx.chart, (action) => this.#modebar(action));
     this.#draw(ctx);
   }
 
@@ -694,13 +695,7 @@ class GeoComponentView implements ComponentView {
           (layers) => void this.#basemaps.set(key, layers),
           (error: unknown) => {
             this.#failed.add(key);
-            if (WARNED.has(key)) return;
-            WARNED.add(key);
-            console.warn(
-              `[holochart] the 1:${resolution}m basemap could not be loaded; ` +
-                'geo subplots are drawn without its layers.',
-              error,
-            );
+            warnMissingBasemap(resolution, error);
           },
         )
         .then(() => this.#loaded(key));
@@ -1214,21 +1209,47 @@ class GeoComponentView implements ComponentView {
 
   // ---- Reset --------------------------------------------------------------------------------------
 
+  #modebar(action: GeoModebarAction): void {
+    const chart = this.#ctx.chart;
+    if (!chart) return;
+    const update: Record<string, unknown> = {};
+    for (const [id, sp] of this.#subplots) {
+      const state = this.#states.get(id);
+      if (!state || !sp.view?.valid || !state.viewport) continue;
+      if (action === 'reset') {
+        if (!state.initial) continue;
+        Object.assign(update, geoResetRelayout(state.initial, id));
+      } else {
+        const step = keyGeoView(sp.view, action, sp.clipRect, id);
+        if (!step || (!step.changed && !state.wheelMoved)) continue;
+        Object.assign(update, step.relayout);
+      }
+      this.#cancelWheel(id, state);
+    }
+    if (Object.keys(update).length > 0)
+      chart.relayout(update, { gui: true }).catch(() => undefined);
+  }
+
+  #cancelWheel(id: string, state: SubplotState): void {
+    clearTimeout(state.wheel);
+    state.wheel = undefined;
+    state.wheelMoved = false;
+    this.#held(id);
+  }
+
   /** Back to the first drawn view (double-click). */
   #reset(sp: GeoSubplot): void {
     const state = this.#states.get(sp.id);
     const chart = this.#ctx.chart;
     if (!state?.initial || !chart) return;
     // The reset replaces a wheel zoom that has not been committed yet.
-    clearTimeout(state.wheel);
-    state.wheel = undefined;
-    state.wheelMoved = false;
-    this.#held(sp.id);
+    this.#cancelWheel(sp.id, state);
     chart.relayout(geoResetRelayout(state.initial, sp.id), { gui: true }).catch(() => undefined);
   }
 
   dispose(): void {
     this.#disposed = true;
+    if (this.#ctx.chart) geoModebarAction.delete(this.#ctx.chart);
     this.#touchEnd?.();
     this.#frames?.();
     this.#drag = undefined;
@@ -1247,6 +1268,13 @@ export const geoComponent: ComponentModule = {
   name: 'geo',
   // Under the other components (the legend, titles) like the cartesian axes.
   order: -10,
+  supplyLayoutDefaults(_layoutIn, layoutOut) {
+    if (geoSubplotIds(layoutOut).length === 0) return;
+    const groups = layoutOut['_modebarButtons'];
+    layoutOut['_modebarButtons'] = Array.isArray(groups)
+      ? [...groups, ...geoModebarButtons]
+      : geoModebarButtons;
+  },
   draw: {
     create: (ctx) => new GeoComponentView(ctx),
   },

@@ -88,6 +88,12 @@ export const FONT_PARTS = ['font-regular', 'font-bold', 'font-italic', 'font-bol
  * `dist/layout-code-*.js`) and the {@link FONT_PARTS}.
  */
 export const LAZY_PARTS = [
+  'text-engine',
+  'pdf-export',
+  'csv-export',
+  'chart-insights',
+  'modebar-export-status',
+  'pie-view',
   'fill',
   'controls',
   'animation',
@@ -106,12 +112,15 @@ export const LAZY_PARTS = [
   'view3d',
   'trace-a11y',
   'graph-layout-code',
+  'graph-layout-fallback',
+  'graph-link-bundling',
   'stats-calc',
   'stats-native-calc',
   'contour-view',
   'parallel-view',
   'hierarchy-view',
   'indicator-view',
+  'table-trace-view',
   'price-stream',
   'scatter3d-view',
   'basic-calc',
@@ -119,6 +128,8 @@ export const LAZY_PARTS = [
   'calc-host',
   'geo-projections',
   'geo-globe',
+  'geo-globe-flow',
+  'geo-globe-elevation',
   'geo-country-names',
   'geo-base-110m',
   'geo-extras-110m',
@@ -128,6 +139,12 @@ export const LAZY_PARTS = [
 ] as const;
 
 const FONT_MODULE = /[\\/]texgyreheros-(regular|bold|italic|bolditalic)(?:-[\w-]+)?\.(?:js|ts)$/;
+
+const TEXT_ENGINE_MODULE =
+  /[\\/]render[\\/]dist[\\/](?:text-runtime|text-decoration|troika-three-text\.esm)-[\w-]+\.js$/;
+
+const PDF_EXPORT_MODULE =
+  /[\\/](?:runtime[\\/]dist[\\/]pdf-[\w-]+\.js|node_modules[\\/](?:brotli|dfa|fflate|fontkit|linebreak|pdfkit|png-js|restructure|svg-to-pdfkit|unicode-properties|unicode-trie)[\\/].+)$/;
 /** render's lazily loaded fill chunk (built or from sources), and earcut. */
 const FILL_MODULE =
   /[\\/](?:render[\\/](?:dist[\\/]fill-lazy\.js|src[\\/]primitives[\\/]fill(?:-lazy|-triangulate|-arrangement|\.glsl)?\.ts)|node_modules[\\/]earcut[\\/].*)$/;
@@ -255,7 +272,11 @@ const TRACE_A11Y_MODULE = /[\\/]traces-[\w-]+[\\/](?:dist[\\/]a11y-[\w-]+\.js|sr
  * off the main thread or bundles links: built (`dist/layout-code-*.js`), or from sources.
  */
 const GRAPH_LAYOUT_CODE_MODULE =
-  /[\\/]traces-graph[\\/](?:dist[\\/]layout-code-[\w-]+\.js|src[\\/](?:graph[\\/](layout-code|prepare-spatial)|worker[\\/](?:client|handler|graph-handler|spatial-task|layouts|protocol)|layout[\\/]bundle[\\/][\w-]+)\.ts)$/;
+  /[\\/]traces-graph[\\/](?:dist[\\/]layout-code-[\w-]+\.js|src[\\/](?:graph[\\/](layout-code|prepare-spatial)|worker[\\/](?:client|protocol)|layout[\\/]bundle[\\/][\w-]+)\.ts)$/;
+const GRAPH_LAYOUT_FALLBACK_MODULE =
+  /[\\/]traces-graph[\\/](?:dist[\\/]graph-handler-[\w-]+\.js|src[\\/]worker[\\/](?:handler|graph-handler|layouts)\.ts)$/;
+const GRAPH_LINK_BUNDLING_MODULE =
+  /[\\/]traces-graph[\\/](?:dist[\\/](?:bundle|layout-bundling)-[\w-]+\.js|src[\\/](?:graph[\\/]layout-bundling|layout[\\/]bundle[\\/][\w-]+)\.ts)$/;
 
 /**
  * traces-geo's lazily loaded extra projections (ADR-026: the 68 Plotly projection types `d3-geo`
@@ -269,6 +290,10 @@ const GEO_PROJECTIONS_MODULE =
  */
 const GEO_GLOBE_MODULE =
   /[\\/]traces-geo[\\/](?:dist[\\/]globe-[\w-]+\.js|src[\\/]geo[\\/]globe[\\/][\w-]+\.ts)$/;
+const GEO_GLOBE_FLOW_MODULE =
+  /[\\/]traces-geo[\\/](?:dist[\\/]globe-flow-[\w-]+\.js|src[\\/]scattergeo[\\/]globe-flow\.ts)$/;
+const GEO_GLOBE_ELEVATION_MODULE =
+  /[\\/]traces-geo[\\/](?:dist[\\/]prisms-[\w-]+\.js|src[\\/]geo[\\/]globe[\\/]prisms\.ts)$/;
 /** traces-geo's country-name table (`locationmode: 'country names'`), loaded on first use. */
 const GEO_COUNTRY_NAMES_MODULE =
   /[\\/]traces-geo[\\/](?:dist[\\/]country-names\.js|src[\\/]geo[\\/]country-names\.ts)$/;
@@ -278,6 +303,38 @@ const GEO_DATA_MODULE =
 
 /** The {@link LAZY_PARTS} entry a module belongs to, if any. */
 export function lazyPartOf(moduleId: string): string | undefined {
+  if (TEXT_ENGINE_MODULE.test(moduleId)) return 'text-engine';
+  if (PDF_EXPORT_MODULE.test(moduleId)) return 'pdf-export';
+  if (
+    /[\\/]runtime[\\/](?:dist[\\/]insights-[\w-]+\.js|src[\\/](?:pipeline|a11y)[\\/]insights\.ts)$/.test(
+      moduleId,
+    )
+  )
+    return 'chart-insights';
+  if (
+    /[\\/]components[\\/](?:dist[\\/]plot-export-status-[\w-]+\.js|src[\\/]modebar[\\/]plot-export-status\.ts)$/.test(
+      moduleId,
+    )
+  )
+    return 'modebar-export-status';
+  if (
+    /[\\/]traces-basic[\\/](?:dist[\\/]pie-view-[\w-]+\.js|src[\\/]pie[\\/]plot\.ts)$/.test(
+      moduleId,
+    )
+  )
+    return 'pie-view';
+  if (
+    /[\\/]runtime[\\/](?:dist[\\/]csv-[\w-]+\.js|src[\\/]export[\\/]csv(?:-loader|-save)?\.ts)$/.test(
+      moduleId,
+    )
+  )
+    return 'csv-export';
+  if (
+    /[\\/]traces-basic[\\/](?:dist[\\/]table-trace-view-[\w-]+\.js|src[\\/]table[\\/](?:table-trace-view|clip|interaction|rows)\.ts)$/.test(
+      moduleId,
+    )
+  )
+    return 'table-trace-view';
   if (
     /[\\/]traces-stats[\\/](?:dist[\\/]native-calc(?:-[\w-]+)?\.js|src[\\/]histogram2d[\\/](?:native-calc|calc|binning)\.ts)$/.test(
       moduleId,
@@ -337,6 +394,8 @@ export function lazyPartOf(moduleId: string): string | undefined {
   if (EXTRUSION_MODULE.test(moduleId)) return 'extrusion';
   if (VIEW3D_MODULE.test(moduleId)) return 'view3d';
   if (GEO_PROJECTIONS_MODULE.test(moduleId)) return 'geo-projections';
+  if (GEO_GLOBE_FLOW_MODULE.test(moduleId)) return 'geo-globe-flow';
+  if (GEO_GLOBE_ELEVATION_MODULE.test(moduleId)) return 'geo-globe-elevation';
   if (GEO_GLOBE_MODULE.test(moduleId)) return 'geo-globe';
   if (GEO_COUNTRY_NAMES_MODULE.test(moduleId)) return 'geo-country-names';
   const geoData = GEO_DATA_MODULE.exec(moduleId);
@@ -347,6 +406,9 @@ export function lazyPartOf(moduleId: string): string | undefined {
       moduleId,
     ) ||
     /[\\/]render[\\/](?:dist[\\/]picking\.js|src[\\/]picking[\\/](?:point-index-steps|hilbert)\.ts)$/.test(
+      moduleId,
+    ) ||
+    /[\\/]traces-graph[\\/](?:dist[\\/]spatial-task-[\w-]+\.js|src[\\/]worker[\\/]spatial-task\.ts)$/.test(
       moduleId,
     )
   )
@@ -364,6 +426,8 @@ export function lazyPartOf(moduleId: string): string | undefined {
   )
     return '3d-calc';
   if (GRAPH_LAYOUT_CODE_MODULE.test(moduleId)) return 'graph-layout-code';
+  if (GRAPH_LAYOUT_FALLBACK_MODULE.test(moduleId)) return 'graph-layout-fallback';
+  if (GRAPH_LINK_BUNDLING_MODULE.test(moduleId)) return 'graph-link-bundling';
   const face = FONT_MODULE.exec(moduleId)?.[1];
   return face ? `font-${face}` : undefined;
 }
@@ -376,6 +440,13 @@ const PACKAGES: readonly SizeEntry[] = [
     name: '@mk7s/holochart-export (Node glue only)',
     nodeOnly: true,
     limit: '4 kB',
+    imports: [{ pkg: 'export', names: ['createRenderer', 'render', 'describeFigure'] }],
+  },
+  {
+    id: 'export-tools',
+    name: '@mk7s/holochart-export (entire Node entry)',
+    nodeOnly: true,
+    limit: '12.5 kB',
     imports: [{ pkg: 'export' }],
   },
   { id: 'render', name: '@mk7s/holochart-render', imports: [{ pkg: 'render' }] },
@@ -605,6 +676,28 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     name: 'text engine (lazy chunk of core + scatter)',
     limit: '49 kB',
     lazyOf: 'partial-core-scatter',
+    lazyPart: 'text-engine',
+  },
+  {
+    id: 'pdf-export-lazy',
+    name: 'PDF export (lazy chunks of core + scatter)',
+    limit: '260 kB',
+    lazyOf: 'partial-core-scatter',
+    lazyPart: 'pdf-export',
+  },
+  {
+    id: 'csv-export-lazy',
+    name: 'CSV export (lazy chunk of core + scatter)',
+    limit: '2 kB',
+    lazyOf: 'partial-core-scatter',
+    lazyPart: 'csv-export',
+  },
+  {
+    id: 'chart-insights-lazy',
+    name: 'Structured chart insights (lazy chunks of core + scatter)',
+    limit: '4 kB',
+    lazyOf: 'partial-core-scatter',
+    lazyPart: 'chart-insights',
   },
   {
     // Plan E21.6: the fill primitive, earcut and the exact fill-rule code, loaded with a dynamic
@@ -723,6 +816,27 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     limit: '16 kB',
     lazyOf: 'partial-basic',
     lazyPart: 'controls',
+  },
+  {
+    id: 'table-trace-view-lazy',
+    name: 'table trace drawing, scrolling and column drag (lazy chunk of basic)',
+    limit: '8 kB',
+    lazyOf: 'partial-basic',
+    lazyPart: 'table-trace-view',
+  },
+  {
+    id: 'pie-view-lazy',
+    name: 'Pie drawing (lazy chunk of basic)',
+    limit: '6 kB',
+    lazyOf: 'partial-basic',
+    lazyPart: 'pie-view',
+  },
+  {
+    id: 'modebar-export-status-lazy',
+    name: 'Modebar export feedback (lazy chunk of basic)',
+    limit: '1 kB',
+    lazyOf: 'partial-basic',
+    lazyPart: 'modebar-export-status',
   },
   {
     // Plan E6.5 / E17.4 (M5 wave 2): keyboard navigation of the data (loaded on the chart's first
@@ -876,6 +990,20 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     lazyPart: 'geo-globe',
   },
   {
+    id: 'geo-globe-flow-lazy',
+    name: '3D globe flow particles (only with line.flow)',
+    limit: '2 kB',
+    lazyOf: 'partial-geo',
+    lazyPart: 'geo-globe-flow',
+  },
+  {
+    id: 'geo-globe-elevation-lazy',
+    name: '3D globe prisms (only for elevated choropleths)',
+    limit: '1.2 kB',
+    lazyOf: 'partial-geo',
+    lazyPart: 'geo-globe-elevation',
+  },
+  {
     // The table behind `locationmode: 'country names'`, loaded the first time a trace uses it.
     id: 'geo-country-names-lazy',
     name: 'country names (lazy chunk of core + geo)',
@@ -965,6 +1093,12 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     ],
   },
   {
+    id: 'decisiontree-lazy',
+    name: 'decision-tree entry (remaining on-demand chunks)',
+    limit: '28 kB',
+    lazyOf: 'partial-decisiontree',
+  },
+  {
     // G10: keyboard stops of the graph package (`graph`, `graph3d` and `chord`: one chunk, which
     // imports nothing), loaded on a chart's first keyboard focus: the links at each node, the
     // order of a node's links around it, the tree and rank walks, and the sentences they
@@ -977,17 +1111,27 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     lazyPart: 'trace-a11y',
   },
   {
-    // G7: what a `graph` trace loads the first time one of its layouts runs off the main thread
-    // (`worker`) or its links are bundled (`link.bundle`): the client of the layout worker, the
-    // handler and the protocol it runs on the main thread when no worker can be started, and
-    // hierarchical and force-directed bundling. One chunk, `dist/layout-code-*.js`, which shares
-    // the layouts with the initial chunk. A chart that neither bundles nor uses the worker (the
-    // defaults) never loads it. Measured 8.24 kB (2026-10-06); budget = measured + about 5 %.
+    // G7: client and protocol first loaded when layout or interaction preparation needs a worker.
+    // Scheduling limits and the standalone worker retain their original budgets.
     id: 'graph-layout-code-lazy',
-    name: 'graph layout worker client and link bundling (lazy chunk of core + graph)',
+    name: 'graph layout worker client (lazy chunk of core + graph)',
     limit: '9 kB',
     lazyOf: 'partial-graph',
     lazyPart: 'graph-layout-code',
+  },
+  {
+    id: 'graph-layout-fallback-lazy',
+    name: 'graph main-thread layout fallback (only when a worker is unavailable)',
+    limit: '4.5 kB',
+    lazyOf: 'partial-graph',
+    lazyPart: 'graph-layout-fallback',
+  },
+  {
+    id: 'graph-link-bundling-lazy',
+    name: 'graph link bundling (only with bundled links or layout fallback)',
+    limit: '6 kB',
+    lazyOf: 'partial-graph',
+    lazyPart: 'graph-link-bundling',
   },
   {
     id: 'graph-spatial-helpers-lazy',
@@ -1052,6 +1196,60 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     name: '@mk7s/holochart 3D add-on IIFE (after the IIFE)',
     limit: '121 kB',
     file: 'packages/holochart/dist/holochart-3d.iife.min.js',
+  },
+  {
+    // ADR-026: the geo add-on of the script-tag build, loaded after the IIFE above: the geo package
+    // with its lazy code inlined (extra projections, country names, the globe) and the 1:110m
+    // basemap, using the main script's three.js, runtime and render. The 1:50m data is two JSON
+    // files next to it, fetched on demand (the same data as the ESM 1:50m rows above). Measured
+    // 136.09 kB (2026-12-08, local).
+    id: 'iife-geo',
+    name: '@mk7s/holochart geo add-on IIFE (after the IIFE)',
+    limit: '140 kB',
+    file: 'packages/holochart/dist/holochart-geo.iife.min.js',
+  },
+  {
+    id: 'iife-share',
+    name: '@mk7s/holochart Share companion IIFE (on demand)',
+    limit: '23 kB',
+    file: 'packages/holochart/dist/holochart-share.iife.min.js',
+  },
+  {
+    id: 'iife-raster-export',
+    name: '@mk7s/holochart raster export companion IIFE (on demand)',
+    limit: '3 kB',
+    file: 'packages/holochart/dist/holochart-raster.iife.min.js',
+  },
+  {
+    id: 'iife-selection',
+    name: '@mk7s/holochart selection editing companion IIFE (on demand)',
+    limit: '4 kB',
+    file: 'packages/holochart/dist/holochart-selection.iife.min.js',
+  },
+  {
+    id: 'iife-pptx-export',
+    name: '@mk7s/holochart PowerPoint export (on demand)',
+    limit: '10 kB',
+    file: 'packages/holochart/dist/holochart-pptx-export.js',
+  },
+  {
+    id: 'iife-slides',
+    name: '@mk7s/holochart slide export companion IIFE (on demand)',
+    limit: '3 kB',
+    file: 'packages/holochart/dist/holochart-slides.iife.min.js',
+  },
+  {
+    id: 'iife-a11y',
+    name: '@mk7s/holochart description and table companion IIFE (on demand)',
+    limit: '7 kB',
+    file: 'packages/holochart/dist/holochart-a11y.iife.min.js',
+  },
+  {
+    id: 'mcp',
+    name: '@mk7s/holochart-mcp (Node glue only)',
+    limit: '7.5 kB',
+    nodeOnly: true,
+    imports: [{ pkg: 'mcp' }],
   },
 ];
 

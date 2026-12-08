@@ -128,6 +128,8 @@ export type {
   ColorscaleStops,
   CommonTraceAttributes,
   Config,
+  ArrowDataset,
+  ArrowDatasetVector,
   ConfigA11y,
   ConfigEdits,
   ConfigToImageButtonOptions,
@@ -351,6 +353,21 @@ export type {
   CameraVector,
   CanonicalEvent,
   ChartDescription,
+  ChartInsights,
+  ChartView,
+  HoveredPoint,
+  TraceFacts,
+  TraceInsights,
+  SeriesFacts,
+  SeriesPoint,
+  SharesFacts,
+  BoxesFacts,
+  BinsFacts,
+  GridFacts,
+  GridCell,
+  PricesFacts,
+  ValueFacts,
+  Valued,
   ChartEventKey,
   ChartEventName,
   ChartEvents,
@@ -506,9 +523,9 @@ export const extendTraces = runtime.extendTraces;
 export const prependTraces = runtime.prependTraces;
 export const fromJSON = runtime.fromJSON;
 export const chartToJSON = runtime.chartToJSON;
-/** Plotly's `toImage`: render the chart in `el`, or a figure drawn offscreen, to a data URL. */
+/** Render a chart or figure to a data URL, or an array of figures to a PPTX deck. */
 export const toImage: (
-  target: HTMLElement | Figure,
+  target: HTMLElement | Figure | readonly Figure[],
   options?: ToImageOptions,
   chartOptions?: ChartOptions,
 ) => Promise<string> = runtime.toImage;
@@ -985,6 +1002,10 @@ export type {
 
 export { subplots } from '@mk7s/holochart-core';
 export type { SubplotModule, SubplotRegistry } from '@mk7s/holochart-core';
+
+// Issue metadata. Explicit repair and figure guards live in their own packages.
+export { ChartError, ERRORS_URL, issueUrl } from '@mk7s/holochart-core';
+export type { IssueFix, PatchOp } from '@mk7s/holochart-core';
 
 export { coordinateSelectionContains } from '@mk7s/holochart-runtime';
 export type {

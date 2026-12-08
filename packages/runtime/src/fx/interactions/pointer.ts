@@ -16,7 +16,13 @@ import type { DragZone } from '../geometry.ts';
 import { range, startRanges, finishDrag, drawGesture } from './drag.ts';
 import { isDrawDragmode, type FxSettings } from '../settings.ts';
 import { isTap, isPageScroll, isDoubleTap } from '../gestures.ts';
-import { clearHover, hoverAt, hovermode } from './hover.ts';
+import {
+  clearHover,
+  dropProgrammaticHover,
+  hoverAt,
+  hovermode,
+  syncHoverHighlight,
+} from './hover.ts';
 import type { ChartPoint } from '../../events.ts';
 import { type Found, buildPoint } from '../hover.ts';
 import { selectionPoints } from './selection.ts';
@@ -145,6 +151,7 @@ export function onMove(state: InteractionState, e: PointerEvent): void {
   }
   // Plain move: components first, then hover. Fingers only hover by tapping.
   if (e.pointerType === 'touch') return;
+  dropProgrammaticHover(state);
   if (component(state, 'move', e)) {
     setCursor(state, state.cev.cursor ?? '');
     if (state.finder.count > 0) clearHover(state, e);
@@ -243,7 +250,8 @@ export function onLeave(state: InteractionState, e: PointerEvent): void {
   setCursor(state, '');
   // A programmatic hover (`chart.hover`) is not the pointer's: leaving keeps it (a move over
   // the plot replaces it).
-  if (!state.programmatic) clearHover(state, e);
+  if (state.programmatic) syncHoverHighlight(state);
+  else clearHover(state, e);
 }
 
 /**

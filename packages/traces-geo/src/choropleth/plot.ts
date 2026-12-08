@@ -748,7 +748,7 @@ class ChoroplethSwitchView implements TraceView<ChoroplethCalc> {
       this.#wait(ctx, loadGlobeChunk());
       return;
     }
-    this.#wait(ctx, undefined);
+    this.#wait(ctx, chunk.prepareGlobeElevation(ctx.calc));
     if (this.#globe) this.#globe.update(ctx, plan, this.#viewport);
     else this.#globe = chunk.createChoroplethGlobeView(ctx, this.#viewport);
   }

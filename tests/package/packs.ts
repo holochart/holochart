@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { basename, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /**
@@ -55,8 +56,8 @@ export function packAll(outDir: string): Pack[] {
 }
 
 /**
- * The packs to check: the tarballs in `$HOLOCHART_PACKS` when it has every publishable package's
- * (at its current version), else freshly packed into `fallbackDir`.
+ * When `$HOLOCHART_PACKS` is set, check those exact tarballs at the workspace versions. Pack into
+ * `fallbackDir` only when no artifact directory was requested.
  */
 export function getPacks(fallbackDir: string): Pack[] {
   const given = process.env.HOLOCHART_PACKS;
@@ -66,17 +67,31 @@ export function getPacks(fallbackDir: string): Pack[] {
       // pnpm's tarball name: `@scope/name` → `scope-name-<version>.tgz`.
       tarball: resolve(given, `${pkg.name.replace(/^@/, '').replace('/', '-')}-${pkg.version}.tgz`),
     }));
-    if (packs.every((pack) => existsSync(pack.tarball))) return packs;
-    console.warn(`HOLOCHART_PACKS=${given} lacks some tarballs; packing afresh.`);
+    const missing = packs.filter(
+      ({ tarball }) => !statSync(tarball, { throwIfNoEntry: false })?.isFile(),
+    );
+    if (missing.length) {
+      throw new Error(
+        `Missing tarballs from HOLOCHART_PACKS=${given} at the workspace versions:\n${missing
+          .map(({ tarball }) => `  ${basename(tarball)}`)
+          .join('\n')}`,
+      );
+    }
+    return packs;
   }
   return packAll(fallbackDir);
 }
 
-/** The exact tarballs slated for publication, which can be a subset of the workspace. */
+/** Verify the exact tarballs slated for publication, which can be a subset of the workspace. */
 export function publishPlanPacks(planFile: string): Pack[] {
   const definition = JSON.parse(readFileSync(planFile, 'utf8')) as {
     version: number;
-    plan: { kind: string; name: string; version: string; tarball?: { path: string } }[][];
+    plan: {
+      kind: string;
+      name: string;
+      version: string;
+      tarball?: { path: string; integrity?: string };
+    }[][];
   };
   if (definition.version !== 1) throw new Error('Unsupported Changesets publish plan.');
   const packages = new Map(publishablePackages().map((pkg) => [pkg.name, pkg]));
@@ -94,8 +109,17 @@ export function publishPlanPacks(planFile: string): Pack[] {
         `Unexpected tarball path for ${pkg.name}: ${entry.tarball?.path ?? 'missing'}.`,
       );
     const tarball = resolve(base, expectedPath);
-    if (!existsSync(tarball))
+    if (!statSync(tarball, { throwIfNoEntry: false })?.isFile())
       throw new Error(`Missing planned tarball for ${pkg.name}: ${tarball}.`);
+    // Changesets v1 plans record the SHA-256 of the archive, not its extracted files.
+    const { integrity } = entry.tarball;
+    if (typeof integrity !== 'string' || !/^sha256-[A-Za-z0-9+/]{43}=$/.test(integrity))
+      throw new Error(`Invalid or missing planned integrity for ${pkg.name}: ${expectedPath}.`);
+    const actual = `sha256-${createHash('sha256').update(readFileSync(tarball)).digest('base64')}`;
+    if (integrity !== actual)
+      throw new Error(
+        `Tarball integrity does not match the publish plan for ${pkg.name}: ${expectedPath}.`,
+      );
     return [{ ...pkg, tarball }];
   });
 }

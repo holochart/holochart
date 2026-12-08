@@ -12,10 +12,34 @@ import {
   frame,
 } from '../__testing__/interaction.ts';
 import { describe, it, expect } from 'vitest';
+import { attr, layoutSchema } from '@mk7s/holochart-core';
 
 installInteractionHarness();
 
 describe('selection', () => {
+  it('stores newselection.line on a completed box', async () => {
+    t.registry.core.registerComponent({
+      name: 'selection-style',
+      layoutSchema: {
+        newselection: attr.object({ line: layoutSchema.children.selections.item.children.line }),
+      },
+    });
+    const c = await chart([DOTS], {
+      dragmode: 'select',
+      newselection: { line: { color: '#fb007d', width: 4, dash: '8px,6px' } },
+    });
+    fire(c, 'pointerdown', cx(4), cy(60));
+    fire(c, 'pointermove', cx(8), cy(40));
+    frame();
+    fire(c, 'pointerup', cx(8), cy(40));
+    await c.relayout({});
+    expect(c.layout.selections?.[0]?.line).toEqual({
+      color: 'rgb(251, 0, 125)',
+      width: 4,
+      dash: '8px,6px',
+    });
+  });
+
   it('box select emits selecting / selected and restyles with selectedPoints', async () => {
     const c = await chart([DOTS, { ...DOTS, y: [90, 90, 90] }], { dragmode: 'select' });
     const log = record(c, 'selecting', 'selected');

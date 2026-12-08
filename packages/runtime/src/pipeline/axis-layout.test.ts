@@ -8,6 +8,7 @@ import {
   componentExtremes,
   constrain,
   constraintGroupsOf,
+  prepareAxisConstraints,
   coverRange,
   linked,
   mainSubplotIds,
@@ -45,12 +46,13 @@ describe('axis layout stage', () => {
     expect(mainSubplotIds(['invalid'], state.axes)).toEqual(new Map());
   });
 
-  it('ignores stale linked-axis groups and applies default constraint alignment on both axes', () => {
+  it('ignores stale linked-axis groups and applies default constraint alignment on both axes', async () => {
     const { state } = drawnPipeline({ data: [{ type: 'dots', x: [0, 10], y: [0, 100] }] });
     cleanups.push(() => unmount(state));
     const full = state.full!.fullLayout;
     full['_axisMatchGroups'] = [{ missing: 1 }];
     full['_axisConstraintGroups'] = [{ x: 1, y: 1, missing: 1 }];
+    await prepareAxisConstraints(full);
     delete (state.axes.get('x')!.full as Record<string, unknown>)['constraintoward'];
     delete (state.axes.get('y')!.full as Record<string, unknown>)['constraintoward'];
     const ranges = new Map<string, [number, number]>([

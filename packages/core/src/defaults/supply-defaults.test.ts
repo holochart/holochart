@@ -388,16 +388,42 @@ describe('supplyDefaults: config & validation', () => {
     expect(issues).toEqual([]);
   });
 
-  it('reports issues; warns once per path by default', () => {
+  it('reports ordinary issues once per path by default', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const registry = fixtureRegistry();
-    const figure = { data: [{ y: [1], mode: 'line', marker: { colr: 'red' } }] };
+    const figure = { data: [{ y: [1], mode: 'line', opacity: 7 }] };
     const { issues } = supplyDefaults(figure, registry);
     supplyDefaults(figure, registry);
-    expect(issues.map((i) => i.path)).toEqual(['data[0].mode', 'data[0].marker.colr']);
+    expect(issues.map((i) => i.path)).toEqual(['data[0].mode', 'data[0].opacity']);
     expect(warn).toHaveBeenCalledTimes(2);
-    expect(warn.mock.calls[1]?.[0]).toContain("did you mean 'color'?");
     warn.mockRestore();
+  });
+
+  it('groups hidden traces and dropped attributes without losing structured issues', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const registry = fixtureRegistry();
+      const figure = {
+        data: [{ type: 'scattergl', y: [1], marker: { colr: 'red' } }, { type: 'scattermap' }],
+        layout: { mapbox: { style: 'streets' } },
+      };
+      const { fullData, issues } = supplyDefaults(figure, registry);
+      expect(fullData[0]?.type).toBe('scatter');
+      expect(fullData[0]?._input).toBe(figure.data[0]);
+      expect(fullData[1]?.visible).toBe(false);
+      expect(figure.data[0]?.type).toBe('scattergl');
+      expect(warn).toHaveBeenCalledTimes(1);
+      for (const path of ['data[0].marker.colr', 'data[1].type', 'layout.mapbox']) {
+        expect(issues.some((issue) => issue.path === path)).toBe(true);
+        expect(warn.mock.calls[0]?.[0]).toContain(path);
+      }
+      const onIssue = vi.fn();
+      supplyDefaults(figure, registry, { onIssue });
+      expect(onIssue.mock.calls.map(([issue]) => issue)).toEqual(issues);
+      expect(warn).toHaveBeenCalledTimes(1);
+    } finally {
+      warn.mockRestore();
+    }
   });
 
   it('strict mode throws on the first error', () => {

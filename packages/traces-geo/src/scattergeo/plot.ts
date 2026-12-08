@@ -58,7 +58,7 @@ import type {
   TraceUpdatePlan,
   TraceView,
 } from '@mk7s/holochart-runtime';
-import { scatter, type ScatterCalc } from '@mk7s/holochart-traces-basic';
+import { scatterRenderer, type ScatterCalc } from '@mk7s/holochart-traces-basic';
 import { GLOBE_LIGHTING, lightGlobeMesh } from '../geo/globe-light.ts';
 import { globeModule, loadGlobe } from '../geo/globe-loader.ts';
 import { addToGlobe } from '../geo/globe-scene.ts';
@@ -317,7 +317,7 @@ class ScattergeoView implements TraceView<ScattergeoCalc> {
     const innerCtx = this.#innerContext(ctx, positions, transform, viewport);
     const markers = this.#markers();
     if (!this.#inner) {
-      this.#inner = scatter.plot!.create(innerCtx);
+      this.#inner = scatterRenderer.create(innerCtx);
     } else if (projected && plan === MOVE && markers && !hasFlag(trace['mode'], 'text')) {
       // A rotation preview moved the markers and changed nothing else about them: upload their
       // positions only. Scatter's view would also resolve and upload every marker's style again
@@ -440,7 +440,7 @@ class ScattergeoView implements TraceView<ScattergeoCalc> {
       this.#wait(ctx, loadGlobeChunk());
       return;
     }
-    this.#wait(ctx, undefined);
+    this.#wait(ctx, lines ? chunk.prepareGlobeFlow(ctx.trace) : undefined);
     this.#globe ??= chunk.createScattergeoGlobeParts();
     this.#globe.draw(ctx, {
       viewport,

@@ -720,6 +720,29 @@ test('a globe: double-click turns it back to the first view', async ({ page }) =
   await expectColor(page, first, RED);
 });
 
+test('modebar: zoom in, zoom out and reset apply to both geo subplots', async ({ page }) => {
+  await open(page, 'two', { modebar: '1' });
+  const first = await view(page);
+  const second = await view(page, 'geo2');
+  const click = async (name: string) => {
+    await events(page, true);
+    await page.locator(`button[data-button="${name}"]`).click();
+    return (await waitForEvent(page, 'relayout')).payload;
+  };
+  const closer = await click('zoomInGeo');
+  expect(closer['geo.projection.scale']).toBeCloseTo(first.scale * 1.25);
+  expect(closer['geo2.projection.scale']).toBeCloseTo(second.scale * 1.25);
+  const farther = await click('zoomOutGeo');
+  expect(farther['geo.projection.scale']).toBeCloseTo(first.scale);
+  expect(farther['geo2.projection.scale']).toBeCloseTo(second.scale);
+
+  await click('zoomInGeo');
+  const reset = await click('resetGeo');
+  expect(reset).toMatchObject({ 'geo.fitbounds': false, 'geo2.fitbounds': false });
+  await expect.poll(async () => (await view(page)).scale).toBeCloseTo(first.scale);
+  await expect.poll(async () => (await view(page, 'geo2')).scale).toBeCloseTo(second.scale);
+});
+
 test.describe('globe3d', () => {
   /** The names of the chart's viewports, in drawing order. */
   const viewports = (page: Page): Promise<string[]> =>

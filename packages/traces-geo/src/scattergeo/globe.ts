@@ -44,7 +44,7 @@ import {
 } from '@mk7s/holochart-render';
 import type { TracePlotContext } from '@mk7s/holochart-runtime';
 import type { ScattergeoCalc } from './calc.ts';
-import { flowStyle, GlobeFlow, type FlowRuns } from './globe-flow.ts';
+import type { GlobeFlow, FlowRuns } from './globe-flow.ts';
 import type { GeoPath } from './lines.ts';
 
 /**
@@ -64,6 +64,24 @@ export interface ScattergeoGlobeDeps {
 }
 
 let provided: ScattergeoGlobeDeps | undefined;
+
+let flowCode: typeof import('./globe-flow.ts') | null | undefined;
+let flowLoading: Promise<void> | undefined;
+
+/** Animated particles are optional even on a globe that draws lines. */
+export function prepareGlobeFlow(trace: FullTrace): Promise<void> | undefined {
+  const flow = (trace['line'] as { flow?: { count?: number } } | undefined)?.flow;
+  if (flowCode !== undefined || !flow || typeof flow !== 'object' || (flow.count ?? 3) <= 0) return;
+  return (flowLoading ??= import('./globe-flow.ts').then(
+    (code) => {
+      flowCode = code;
+    },
+    (error: unknown) => {
+      flowCode = null;
+      console.warn('[holochart] scattergeo: globe flow could not be loaded.', error);
+    },
+  ));
+}
 
 /** Hand the module what it needs. `plot.ts` does this before it draws with it. */
 export function provideScattergeoGlobeDeps(deps: ScattergeoGlobeDeps): void {
@@ -164,7 +182,7 @@ class GlobeParts implements ScattergeoGlobeParts {
   #fillPath: GeoPath | undefined;
   /** The line's arcs, which flow particles follow (`line.flow`). */
   #arcs: FlowRuns | undefined;
-  readonly #flow = new GlobeFlow();
+  #flow: GlobeFlow | undefined;
 
   draw(ctx: TracePlotContext<ScattergeoCalc>, input: GlobePartsInput): void {
     const d = deps();
@@ -251,6 +269,7 @@ class GlobeParts implements ScattergeoGlobeParts {
     input: GlobePartsInput,
     lines3d: NonNullable<ReturnType<typeof linesMarkers3DModule>>,
   ): void {
+    if (!flowCode) return;
     const lineColor = input.lineStyle.color;
     const fallback: [number, number, number, number] =
       Array.isArray(lineColor) && lineColor.length === 4
@@ -260,11 +279,12 @@ class GlobeParts implements ScattergeoGlobeParts {
     const { _reducedMotion: reducedMotion } = ctx.fullLayout as {
       _reducedMotion?: 'auto' | boolean;
     };
-    const style = flowStyle(ctx.trace, reducedMotion, (v) =>
+    const style = flowCode.flowStyle(ctx.trace, reducedMotion, (v) =>
       typeof v === 'string' ? (toRGBA(v) ?? fallback) : fallback,
     );
     const viewport = input.viewport;
-    this.#flow.sync(
+    if (style) this.#flow ??= new flowCode.GlobeFlow();
+    this.#flow?.sync(
       ctx,
       viewport,
       this.#arcs,
@@ -277,7 +297,7 @@ class GlobeParts implements ScattergeoGlobeParts {
   }
 
   #removeLine(ctx: TracePlotContext<ScattergeoCalc>): void {
-    this.#flow.clear(ctx);
+    this.#flow?.clear(ctx);
     this.#arcs = undefined;
     if (this.#line) ctx.remove(this.#line);
     this.#line = undefined;

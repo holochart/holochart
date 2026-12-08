@@ -62,10 +62,8 @@ export class InteractionState {
 
   dragPending = false;
 
-  programmatic = false;
-
-  /** The last programmatic hover target, re-applied after a pipeline run (see `refresh`). */
-  declare programmaticTarget: Parameters<typeof hoverInteraction>[1] | undefined;
+  /** Keyboard hover (`true`), an API target to restore after layout, or no programmatic hover. */
+  programmatic: true | Parameters<typeof hoverInteraction>[1] | undefined = undefined;
 
   drag: Drag | null = null;
 

@@ -3,7 +3,7 @@
  * rectangles, ellipses and SVG paths in data, axis-domain or paper coordinates, with optional
  * pixel sizing and a text label.
  */
-import { attr, fontSchema, type FullLayout } from '@mk7s/holochart-core';
+import { attr, commonTraceAttributes, fontSchema, type FullLayout } from '@mk7s/holochart-core';
 import { inheritFont, type FullFont } from '../shared/text.ts';
 
 /** Shapes only redraw (no margins; a transform when axes move). */
@@ -40,7 +40,7 @@ export const shapeItemAttributes = {
   visible: attr.enumerated({
     values: [true, false, 'legendonly'],
     dflt: true,
-    description: 'Draw this shape (`legendonly` hides it until legend entries for shapes land).',
+    description: 'Draw this shape. `legendonly` hides the shape while keeping its legend entry.',
   }),
   type: attr.enumerated({
     values: ['circle', 'rect', 'path', 'line'],
@@ -96,9 +96,11 @@ export const shapeItemAttributes = {
   }),
   showlegend: attr.boolean({
     dflt: false,
-    description: 'Legend entry for this shape (declared; not drawn yet).',
+    description: 'Show this shape in the legend, using its name or label as the entry text.',
   }),
-  legendgroup: attr.string({ dflt: '', description: 'Legend group (declared; not used yet).' }),
+  legend: commonTraceAttributes.legend,
+  legendgroup: commonTraceAttributes.legendgroup,
+  legendrank: commonTraceAttributes.legendrank,
   label: attr.object(
     {
       text: attr.string({ dflt: '', description: 'Label text (`<br>` breaks lines).' }),
@@ -167,7 +169,11 @@ export interface FullShape {
   fillrule: 'evenodd' | 'nonzero';
   editable: boolean;
   showlegend: boolean;
+  name?: string;
+  templateitemname?: string;
+  legend: string;
   legendgroup: string;
+  legendrank: number;
   label: {
     text: string;
     texttemplate: string;

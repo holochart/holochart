@@ -6,7 +6,7 @@ import type { RenderRoot } from '@mk7s/holochart-render';
 import type { FigureInput } from '@mk7s/holochart-core';
 
 /** Output formats of {@link ToImageOptions.format}. */
-export type ImageFormat = 'png' | 'jpeg' | 'webp' | 'svg' | 'pdf';
+export type ImageFormat = 'png' | 'jpeg' | 'webp' | 'svg' | 'pdf' | 'pptx';
 
 /**
  * Options of `chart.toImage` / `toImage(el, …)` (Plotly's `toImage` options, plus `transparent`).
@@ -14,9 +14,16 @@ export type ImageFormat = 'png' | 'jpeg' | 'webp' | 'svg' | 'pdf';
 export interface ToImageOptions {
   /** Image format. Default `'png'`. */
   readonly format?: ImageFormat;
+  /** Slides use the `slide` theme and presentation lighting. Defaults to the chart's own look. */
+  readonly preset?: 'slide-16:9' | 'slide-4:3';
+  /** With a slide preset, use 24 px or 32 px base text. Default `'standard'`. */
+  readonly projection?: 'standard' | 'large';
+  /** Optional HTTP(S) PPTX speaker-notes links, in figure order. Published short links also link the picture. */
+  readonly shareUrls?: readonly (string | null)[];
   /**
    * Width of the exported figure in CSS px: the figure is laid out again at this size. Default
    * (also `null`): the chart's current width (`layout.width`, else 700 for a figure object).
+   * Slide defaults are 1920 × 1080 and 1440 × 1080. Explicit dimensions still win.
    * PDF page dimensions use 96 CSS pixels per inch (72 PDF points).
    */
   readonly width?: number | null;
@@ -77,6 +84,16 @@ export interface ExportChart {
   vectorRoot?(): RenderRoot;
   /** Views that paint over the frame in an export (ADR-030), in trace order. */
   painters?(): readonly ExportPainter[];
+  /** The offscreen chart's accessible description, when requested by a document exporter. */
+  describe?(): Promise<
+    | {
+        label: string;
+        summary: string;
+        overview: string;
+        traces: readonly string[];
+      }
+    | undefined
+  >;
 }
 
 /** A view that paints itself into an image export (`TraceView.paintExport`, ADR-030). */

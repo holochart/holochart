@@ -169,6 +169,7 @@ export type { AnchoredBox } from './shared/placement.ts';
 
 // Modebar (E5.8)
 export * from './modebar/index.ts';
+export { provideShareMenu } from './modebar/share-menu-loader.ts';
 
 // Update menus (E5.10)
 export * from './updatemenus/index.ts';
@@ -182,6 +183,7 @@ export * from './rangeselector/index.ts';
 
 // Selections as layout objects (E5.12)
 export * from './selections/index.ts';
+export { provideSelectionView } from './selections/loader.ts';
 
 // Shared
 export { componentsReady } from './shared/ready.ts';

@@ -28,7 +28,7 @@ import { withA11yPattern } from './a11y.ts';
 import type { ObjectNode } from '../schema/types.ts';
 import { resolveTemplate, templateTraceFor, type Template } from '../templates/templates.ts';
 import { ValidationError, type Issue } from '../validate/issues.ts';
-import { validate } from '../validate/validate.ts';
+import { validateSchema } from '../validate/validate.ts';
 import { isPlainObject } from '../util/objects.ts';
 import { supplyCartesianAxes } from './axes.ts';
 import { coerceAtPath, coerceContainer } from './container.ts';
@@ -41,8 +41,8 @@ import type { AnyFigure, FigureInput, FullConfig, FullLayout, FullTrace } from '
 /** Options for {@link supplyDefaults}. */
 export interface SupplyDefaultsOptions {
   /**
-   * Receives each validation issue (non-strict mode). Defaults to `registry.warnOnce`, which logs
-   * each path once.
+   * Receives each validation issue (non-strict mode). By default, dropped attributes and hidden
+   * traces are grouped into one warning, and other issues are logged once per path.
    */
   onIssue?: (issue: Issue) => void;
   /** Skip validation (e.g. on hot update paths where input was already validated). */
@@ -76,13 +76,21 @@ function mergeOverrides(
 function reportIssues(
   issues: readonly Issue[],
   strict: boolean,
-  onIssue: (issue: Issue) => void,
+  registry: Registry,
+  onIssue: SupplyDefaultsOptions['onIssue'],
 ): void {
   if (strict) {
     const first = issues.find((i) => i.code !== 'deprecated');
     if (first) throw new ValidationError(first);
   }
-  for (const issue of issues) onIssue(issue);
+  let losses = '';
+  for (const issue of issues) {
+    if (onIssue) onIssue(issue);
+    else if (issue.code === 'unknown-trace-type' || issue.code === 'unknown-attribute')
+      losses += `\n${issue.path}: ${issue.message}`;
+    else registry.warnOnce(issue);
+  }
+  if (losses) console.warn(`[holochart] Ignored input:${losses}`);
 }
 
 function coerceContainerAt(
@@ -114,19 +122,21 @@ function supplyTrace(
   template: Template | null,
   fullLayout: FullLayout,
   datasets: FigureInput['datasets'],
+  revision: unknown,
   nextPattern: (() => number) | undefined,
 ): FullTrace {
   const input = userTrace;
   const rawType = input['type'];
-  const type = typeof rawType === 'string' && rawType !== '' ? rawType : 'scatter';
-  const mod = registry.getModule(type);
+  const requested = typeof rawType === 'string' && rawType !== '' ? rawType : 'scatter';
+  const mod = registry.getModule(requested);
+  const type = mod?.type ?? requested;
   const schema = registry.getTraceSchema(type);
   if (!mod || !schema) {
     return { type, visible: false, _index: index, _input: input, _module: undefined };
   }
   // Column references ('@date') are swapped for dataset columns before coercion; issues were
   // already reported by validation. `_input` keeps the user's original object.
-  const traceIn = resolveDataRefs(input, schema, datasets, `data[${index}]`).trace;
+  const traceIn = resolveDataRefs(input, schema, datasets, `data[${index}]`, revision).trace;
 
   let tmpl = templateTraceFor(template, type, typeIndex(type));
   // `config.a11y.patterns` (E17.5): a pattern per trace (per slice for pie-like traces), not for
@@ -199,11 +209,11 @@ export function supplyDefaults(
   const issues =
     options.validate === false
       ? []
-      : validate(figure.data, figure.layout, registry, {
+      : validateSchema(figure.data, figure.layout, registry, {
           config: figure.config,
           datasets: figure.datasets,
         });
-  reportIssues(issues, fullConfig.strict, options.onIssue ?? ((i) => registry.warnOnce(i)));
+  reportIssues(issues, fullConfig.strict, registry, options.onIssue);
 
   const { template } = resolveTemplate(layoutIn['template'], registry);
   const tLayout = isPlainObject(template?.layout) ? template.layout : undefined;
@@ -275,6 +285,7 @@ export function supplyDefaults(
       template,
       fullLayout,
       figure.datasets,
+      layoutIn['datarevision'],
       nextPattern,
     ),
   );
@@ -319,7 +330,8 @@ export function supplyDefaults(
     const n = t._module.categories.includes('pie-like') ? 2 : 1;
     legendEntries.set(t['legend'], (legendEntries.get(t['legend']) ?? 0) + n);
   }
-  const showlegend = [...legendEntries].some(([id, n]) => n > (id === 'legend' ? 1 : 0));
+  const showlegend =
+    fullLayout.showlegend || [...legendEntries].some(([id, n]) => n > (id === 'legend' ? 1 : 0));
   coerceContainer(schema, layoutIn, fullLayout, {
     template: tLayout,
     only: new Set(['showlegend']),

@@ -807,7 +807,11 @@ export const chord = (
       const ring = nodes.map((_, k) => k);
       return [
         ...nodes.flatMap((node, k) => {
-          const first = from(node.i)[0];
+          // A target-only arc enters the flow at its first incoming ribbon.
+          const outgoing = from(node.i)[0];
+          const incoming =
+            outgoing === undefined ? ribbons.findIndex((r) => r.link.target === node.i) : -1;
+          const first = outgoing ?? (incoming < 0 ? undefined : n + incoming);
           const link = first === undefined || list ? undefined : ribbons[first - n]!.link;
           return stop({ kind: 'node', i: k }, k, ring, undefined, first, (at) =>
             sentence(

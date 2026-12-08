@@ -10,7 +10,7 @@
  * 1. **Bin**: every point is one 1-px `POINTS` vertex, projected with the chart's own camera and
  *    data transform into a float render target the size of the GL viewport, with additive
  *    blending: texel = number of points in that device pixel. Positions are RTC-encoded float32
- *    deltas (ADR-008), uploaded once per calc; pan and zoom only change uniforms.
+ *    deltas (ADR-008), uploaded once per calc when small enough, and paged by view otherwise.
  * 2. **Max**: every texel of the bin target is a vertex drawn into a 1×1 target with `MAX`
  *    blending (empty texels are moved off-screen first), so the largest count stays on the GPU.
  * 3. **Colour**: a quad over the viewport reads its texel with `texelFetch(gl_FragCoord)` and maps
@@ -84,6 +84,8 @@ import type { TracePlotContext } from '@mk7s/holochart-runtime';
 import type { ScatterCalc } from './calc.ts';
 import { resolveColorscale } from '../shared/colorscale.ts';
 import { markerOf, traceOpacity } from './style.ts';
+import { DENSITY_PAGE_THRESHOLD } from './density-loader.ts';
+import { DensityPages } from './density-pages.ts';
 
 // ---- Estimating points in view ----------------------------------------------------------------
 
@@ -516,6 +518,8 @@ export class DensityPrimitive implements Primitive<DensityData> {
   };
   readonly #binMaterial: ShaderMaterial;
   readonly #binGeometry = new BufferGeometry();
+  readonly #binPoints: Points;
+  #pages: DensityPages | undefined;
   readonly #binScene = new Scene();
   readonly #maxUniforms = {
     uDensity: { value: null as WebGLRenderTarget['texture'] | null },
@@ -569,9 +573,9 @@ export class DensityPrimitive implements Primitive<DensityData> {
       uniforms: this.#binUniforms,
     });
     blending(this.#binMaterial, AddEquation);
-    const points = new Points(this.#binGeometry, this.#binMaterial);
-    points.frustumCulled = false;
-    this.#binScene.add(points);
+    this.#binPoints = new Points(this.#binGeometry, this.#binMaterial);
+    this.#binPoints.frustumCulled = false;
+    this.#binScene.add(this.#binPoints);
 
     this.#maxMaterial = new ShaderMaterial({
       glslVersion: GLSL3,
@@ -662,6 +666,7 @@ export class DensityPrimitive implements Primitive<DensityData> {
     this.#lut?.release();
     this.#lut = undefined;
     this.#binGeometry.dispose();
+    this.#pages?.dispose();
     this.#maxGeometry.dispose();
     this.#binMaterial.dispose();
     this.#maxMaterial.dispose();
@@ -672,7 +677,11 @@ export class DensityPrimitive implements Primitive<DensityData> {
   #writePositions(): void {
     const { xy, count } = this.#data.positions;
     this.#binGeometry.dispose();
-    this.#binGeometry.setAttribute('position', new BufferAttribute(xy, 2));
+    this.#binGeometry.deleteAttribute('position');
+    this.#binPoints.geometry = this.#binGeometry;
+    this.#pages?.dispose();
+    this.#pages = count > DENSITY_PAGE_THRESHOLD ? new DensityPages(xy) : undefined;
+    if (!this.#pages) this.#binGeometry.setAttribute('position', new BufferAttribute(xy, 2));
     this.#binGeometry.setDrawRange(0, count);
     // xy pairs have no z, so three would compute NaN bounds; the points are never culled anyway.
     this.#binGeometry.boundingSphere = new Sphere(new Vector3(), Infinity);
@@ -781,7 +790,21 @@ export class DensityPrimitive implements Primitive<DensityData> {
       this.#binUniforms.uUnit.value = encoding.unit;
       renderer.setRenderTarget(this.#bins);
       renderer.clear(true, false, false);
-      if (this.#data.positions.count > 0) renderer.render(this.#binScene, camera);
+      if (this.#pages) {
+        // Include the clipped edge of a hexagon and a pixel of allowance for roundoff.
+        const edge = 2 * hex + 1;
+        this.#pages.draw(
+          camera,
+          s,
+          o,
+          1 + (2 * edge) / viewWidth,
+          1 + (2 * edge) / viewHeight,
+          (geometry) => {
+            this.#binPoints.geometry = geometry;
+            renderer.render(this.#binScene, camera);
+          },
+        );
+      } else if (this.#data.positions.count > 0) renderer.render(this.#binScene, camera);
 
       if (sigma > 0) {
         const b = this.#blurUniforms;
@@ -956,6 +979,9 @@ export class DensityController {
 
   #decide(ctx: TracePlotContext<ScatterCalc>, mode: AggregateMode): boolean {
     if (mode !== 'auto') return wantsDensity(mode, 0, 0, 0, this.#dense);
+    // The ordinary marker path would upload the entire trace, including off-screen points.
+    // Stay in the bounded-memory density view above the paging threshold.
+    if (ctx.calc.length > DENSITY_PAGE_THRESHOLD) return true;
     const threshold = (markerOf(ctx.trace) as { aggregatethreshold?: unknown }).aggregatethreshold;
     const { inView, pixels } = pointsPerPixel(ctx);
     return wantsDensity(

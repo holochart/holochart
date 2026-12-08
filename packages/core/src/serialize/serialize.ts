@@ -9,6 +9,7 @@
  * Style functions (ADR-012, E8.6) cannot be serialized: they are evaluated into per-point arrays
  * where that is well defined, and dropped otherwise, with a warning either way.
  */
+import { arrowColumns, isArrowDataset } from '../data/arrow.ts';
 import { resolveDataRefs } from '../data/datasets.ts';
 import type { AnyFigure, FigureInput } from '../defaults/types.ts';
 import type { Registry } from '../registry/types.ts';
@@ -101,6 +102,7 @@ interface Scope {
 interface Ctx {
   readonly registry: EncodeFigureOptions['registry'];
   readonly datasets: unknown;
+  readonly revision: unknown;
   readonly ancestors: Set<object>;
   readonly warned: Set<string>;
   readonly onWarning: (warning: SerializeWarning) => void;
@@ -313,7 +315,7 @@ function traceScope(
   const schema = ctx.registry?.getTraceSchema(type);
   if (schema === undefined) return {};
   const resolve = (t: Readonly<Record<string, unknown>>): Readonly<Record<string, unknown>> =>
-    resolveDataRefs(t, schema, ctx.datasets as FigureInput['datasets'], path).trace;
+    resolveDataRefs(t, schema, ctx.datasets as FigureInput['datasets'], path, ctx.revision).trace;
   const resolved = resolve(trace);
   let source: PointSource | null | undefined;
   return {
@@ -389,6 +391,26 @@ function encodeFrames(frames: unknown, data: unknown, ctx: Ctx): Encoded {
   }
 }
 
+/** Live Arrow datasets become portable column maps, preserving the traces' `@` references. */
+function encodeDatasets(datasets: unknown, ctx: Ctx): Encoded {
+  if (!isPlainObject(datasets) || ctx.ancestors.has(datasets)) {
+    return encodeValue(datasets, 'datasets', ctx, {});
+  }
+  const out: Record<string, JSONValue> = {};
+  ctx.ancestors.add(datasets);
+  try {
+    for (const name of Object.keys(datasets)) {
+      const table = datasets[name];
+      const v = isArrowDataset(table) ? arrowColumns(table, ctx.revision) : table;
+      const encoded = encodeValue(v, childPath('datasets', name), ctx, {});
+      if (encoded !== DROP) setKey(out, name, encoded);
+    }
+  } finally {
+    ctx.ancestors.delete(datasets);
+  }
+  return out;
+}
+
 /**
  * Encode an input figure as JSON-safe data: `JSON.parse(JSON.stringify(out))` deep-equals `out`.
  * The input is never mutated.
@@ -434,6 +456,7 @@ export function encodeFigure(figure: AnyFigure, options: EncodeFigureOptions = {
   const ctx: Ctx = {
     registry: options.registry,
     datasets: figure['datasets'],
+    revision: isPlainObject(figure.layout) ? figure.layout['datarevision'] : undefined,
     ancestors: new Set([figure]),
     warned: new Set(),
     onWarning: options.onWarning ?? defaultWarning,
@@ -444,6 +467,7 @@ export function encodeFigure(figure: AnyFigure, options: EncodeFigureOptions = {
     let enc: Encoded;
     if (key === 'data') enc = encodeTraces(v, 'data', ctx, () => undefined);
     else if (key === 'frames') enc = encodeFrames(v, figure['data'], ctx);
+    else if (key === 'datasets') enc = encodeDatasets(v, ctx);
     else enc = encodeValue(v, key, ctx, {});
     if (enc !== DROP) setKey(out, key, enc);
   }

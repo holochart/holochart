@@ -21,7 +21,9 @@ function description(extra: Partial<ChartDescription> = {}): ChartDescription {
   };
 }
 
-function make(options: { dataTable?: 'hidden' | false } = {}): A11yMirror {
+function make(
+  options: { dataTable?: 'hidden' | false; initialLabel?: () => string } = {},
+): A11yMirror {
   mirror = new A11yMirror(el, {
     interactive: true,
     describe: () => {
@@ -49,6 +51,44 @@ afterEach(() => {
   mirror = undefined;
   el.remove();
   vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+describe('A11yMirror: first paint', () => {
+  it('keeps the accessible name while waiting for idle and falls back after a second', () => {
+    vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(1);
+    const m = make({ initialLabel: () => 'Sales. Scatter chart.' });
+    m.invalidate('content');
+    expect(el.getAttribute('aria-label')).toBe('Sales. Scatter chart.');
+    vi.advanceTimersByTime(1000);
+    expect(asked).toBe(0);
+    m.afterInitialPaint();
+    vi.advanceTimersByTime(999);
+    m.invalidate('content');
+    expect(asked).toBe(0);
+    vi.advanceTimersByTime(1);
+    expect(asked).toBe(1);
+    expect(paragraphs()).toEqual(['Line chart.', 'Axes:', 'Traces:']);
+  });
+
+  it('hydrates at once on focus and cancels the scheduled description on teardown', () => {
+    vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(1);
+    const m = make({ initialLabel: () => 'Sales. Scatter chart.' });
+    m.invalidate('content');
+    m.afterInitialPaint();
+    el.dispatchEvent(new FocusEvent('focusin'));
+    expect(asked).toBe(1);
+    expect(el.getAttribute('aria-label')).toBe('Sales. Line chart.');
+    vi.advanceTimersByTime(1000);
+    expect(asked).toBe(1);
+    m.destroy();
+    const later = make({ initialLabel: () => 'Sales. Scatter chart.' });
+    later.invalidate('content');
+    later.afterInitialPaint();
+    later.destroy();
+    vi.advanceTimersByTime(1000);
+    expect(asked).toBe(1);
+  });
 });
 
 describe('A11yMirror: deferred rebuilds (E17.1)', () => {

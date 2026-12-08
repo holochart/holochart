@@ -9,7 +9,7 @@ export function svgScriptExportPlugin() {
     name: 'holochart:script-svg-export',
     transform(code: string, id: string) {
       if (!SVG_FROM_IMAGE.test(id)) return;
-      for (const name of ['svg', 'pdf']) {
+      for (const name of ['svg', 'pdf', 'pptx']) {
         const boundary = new RegExp(`import\\(['"]\\./${name}\\.ts['"]\\)`, 'g');
         if (!boundary.test(code))
           throw new Error(`${name.toUpperCase()} export dynamic import changed`);

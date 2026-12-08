@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { WebGLRenderer, WebGLRendererParameters } from 'three';
 import { downloadImage, toImage } from '../api.ts';
 import { createChart, type Chart } from '../chart.ts';
+import { renderImage } from './image.ts';
+import type { ExportSource } from './types.ts';
 import {
   createFakeRenderer,
   setup,
@@ -84,6 +86,44 @@ describe('chart.toImage', () => {
     expect(HTMLCanvasElement.prototype.toDataURL).toHaveBeenLastCalledWith('image/webp');
     // The live chart keeps its size.
     expect(c.size).toEqual({ width: 640, height: 400 });
+  });
+
+  it('pairs slide dimensions, font sizing and presentation lighting offscreen only', async () => {
+    const layout = Object.freeze({
+      template: 'plotly_dark',
+      title: { text: 'Revenue' },
+      font: { size: 12 },
+      effects: { preset: 'print' },
+    } as const);
+    const canvas = document.createElement('canvas');
+    const create = vi.fn<ExportSource['create']>(() => ({
+      ready: Promise.resolve(),
+      three: { root: { renderNow: () => {}, canvas, renderer: {} } },
+      destroy: () => {},
+    }));
+    const source = { figure: { data: [XY], layout }, width: 640, height: 400, document, create };
+    await renderImage(source, { preset: 'slide-16:9' });
+    expect(create.mock.lastCall?.[1].layout).toMatchObject({
+      template: 'slide',
+      width: 1920,
+      height: 1080,
+      font: { size: 24 },
+      effects: { preset: 'presentation' },
+      title: { text: 'Revenue', font: { size: 32 } },
+    });
+    await renderImage(source, { preset: 'slide-4:3', projection: 'large', scale: 2 });
+    expect(create.mock.lastCall?.[1].layout).toMatchObject({
+      template: 'slide',
+      width: 1440,
+      height: 1080,
+      font: { size: 32 },
+      title: { font: { size: 40 } },
+    });
+    expect(create.mock.lastCall?.[2]).toBe(2);
+    await renderImage(source, { preset: 'slide-16:9', width: 960, height: 540 });
+    expect(create.mock.lastCall?.[1].layout).toMatchObject({ width: 960, height: 540 });
+    await renderImage(source, { projection: 'large' });
+    expect(create.mock.lastCall?.[1].layout).toMatchObject({ ...layout, width: 640, height: 400 });
   });
 
   it('drops the backgrounds with transparent (not for jpeg)', async () => {

@@ -226,6 +226,7 @@ export function entries(runtime: ChartState, subplotId: string): readonly HoverE
           subplot,
           rect: subplot.rect,
           ctx: withCoordinateFrame(context, module.coordinateFrame?.(slot.calc, trace, context)),
+          slot,
           skip: traceAttr(trace, input, 'hoverinfo') === 'skip',
         });
         map.set(subplot.id, list);
@@ -273,6 +274,7 @@ export function domainEntries(runtime: ChartState): DomainHover {
         subplot: undefined,
         rect,
         ctx: withCoordinateFrame(context, module.coordinateFrame?.(slot.calc, trace, context)),
+        slot,
         skip: traceAttr(trace, input, 'hoverinfo') === 'skip',
       });
     });

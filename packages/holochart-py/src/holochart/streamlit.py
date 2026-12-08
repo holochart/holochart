@@ -3,18 +3,22 @@
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
+import streamlit as st
 import streamlit.components.v1 as components
 
-from ._encode import encode, figure_state, message
+from ._encode import figure_state, message
+from ._theme import theme_preference
+from ._types import FigureInput, FigureState, Options
 
 _STATIC = Path(__file__).parent / "static"
-_component = None
+_component: Callable[..., FigureState | None] | None = None
 
 
-def _declare():
+def _declare() -> Callable[..., FigureState | None]:
     global _component
     if _component is None:
         if not (_STATIC / "index.html").is_file():
@@ -22,52 +26,49 @@ def _declare():
                 "The Streamlit page is missing. Build/install holochart-py first; "
                 "see packages/holochart-py/README.md."
             )
-        _component = components.declare_component("holochart", path=str(_STATIC))
+        _component = cast(
+            Callable[..., FigureState | None],
+            components.declare_component("holochart", path=str(_STATIC)),
+        )
     return _component
 
 
-def _figure_key(content: dict, buffers: list[memoryview]) -> str:
+def _figure_key(content: FigureState, buffers: list[memoryview]) -> str:
     digest = hashlib.blake2b(repr(content).encode(), digest_size=16)
     for buffer in buffers:
         digest.update(buffer)
     return digest.hexdigest()
 
 
-def _plotly_template(state: dict) -> dict:
-    """Swap Streamlit's placeholder Plotly template for plotly.py's own default.
-
-    Importing Streamlit makes "streamlit" the default Plotly template. Its colors are placeholders
-    (`#000001` to `#000040`) that `st.plotly_chart` swaps for theme colors in the browser; drawn
-    as they are, every trace would be near-black. A template the figure sets itself is kept.
-    """
-    layout = state.get("layout")
-    template = layout.get("template") if isinstance(layout, dict) else None
-    colorway = (template or {}).get("layout", {}).get("colorway") or []
-    if not colorway or str(colorway[0]).lower() != "#000001":
-        return state
-    try:
-        import plotly.io as pio
-
-        plotly_template = encode(pio.templates["plotly"].to_plotly_json())
-    except (ImportError, KeyError):
-        plotly_template = None
-    layout = dict(layout)
-    if plotly_template is None:
-        layout.pop("template", None)
-    else:
-        layout["template"] = plotly_template
-    return {**state, "layout": layout}
+def _theme_palettes() -> FigureState:
+    """Components v1 sends host chrome, but not the palettes used by st.plotly_chart."""
+    result: FigureState = {}
+    for mode in ("", "light", "dark"):
+        palettes = {}
+        for kind in ("chartCategoricalColors", "chartSequentialColors", "chartDivergingColors"):
+            try:
+                values = st.get_option(f"theme.{mode + '.' if mode else ''}{kind}")
+            except (KeyError, RuntimeError):
+                continue  # older Streamlit versions do not expose these options
+            if isinstance(values, (tuple, list)) and values:
+                palettes[kind] = list(values)
+        if mode:
+            result[mode] = palettes
+        else:
+            result.update(palettes)
+    return result
 
 
 def st_holochart(
-    figure: Any,
+    figure: FigureInput,
     *,
-    config: dict | None = None,
+    config: Options | None = None,
     width: int | None = None,
     height: int | None = None,
     hover_events: bool = False,
     key: str | None = None,
-) -> dict | None:
+    theme: str | None = None,
+) -> FigureState | None:
     """Draw `figure` (a Plotly Figure, dict or JSON string) and return what the user did.
 
     Returns None until the user clicks, selects or zooms; then a dict with `click_data`,
@@ -75,11 +76,13 @@ def st_holochart(
     index), `relayout_data` and `axis_ranges`, and the script reruns. Rerunning with the same
     figure keeps the chart and its zoom. Numeric columns are sent as binary data.
     """
-    content, buffers = message({"figure": _plotly_template(figure_state(figure))})
+    content, buffers = message({"figure": figure_state(figure)})
     args: dict[str, Any] = {
         "figure": content["figure"],
         "figure_key": _figure_key(content, buffers),
         "config": config or {},
+        "theme": theme_preference(theme),
+        "theme_palettes": _theme_palettes(),
         "width": width,
         "height": height,
         "hover_events": hover_events,

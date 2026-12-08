@@ -35,7 +35,7 @@ import {
 import {
   hasColorscale,
   numericExtent,
-  scatter,
+  supplyColoraxisDefaults,
   supplyColorscaleDefaults,
 } from '@mk7s/holochart-traces-basic';
 import { givenNodeCount, isTreeInput } from './model.ts';
@@ -299,7 +299,7 @@ export function supplyGraphLayoutDefaults(
   type = 'graph',
 ): void {
   ctx.coerce('hiddenlabels');
-  scatter.supplyLayoutDefaults?.(layoutIn, layoutOut, ctx);
+  supplyColoraxisDefaults(layoutIn, layoutOut, ctx);
   for (const trace of ctx.fullData) {
     if (trace.visible === false || trace.type !== type) continue;
     const node = container(trace, 'node');

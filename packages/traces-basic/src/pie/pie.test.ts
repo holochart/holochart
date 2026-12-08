@@ -364,10 +364,13 @@ describe('pie view', () => {
     return { ctx, added };
   }
 
-  it('draws every slice with one arc primitive and one text primitive, below components', () => {
+  it('holds readiness, then draws every slice with one arc and one text primitive', async () => {
     const b = build([{ labels: ['a', 'b', 'c'], values: [3, 2, 1] }]);
     const { ctx, added } = plotContext(b);
     const view = pie.plot!.create(ctx);
+    const pending = added[0]?.ready;
+    expect(pending).toBeInstanceOf(Promise);
+    await pending;
     expect(added.filter((p) => p instanceof ArcPrimitive)).toHaveLength(1);
     expect(added.filter((p) => p instanceof TextPrimitive)).toHaveLength(1);
     const arcs = added[0] as ArcPrimitive;
@@ -417,12 +420,13 @@ describe('pie view', () => {
     expect(arcs.innerRadius[2]).toBeCloseTo(0.5 * r - 2);
   });
 
-  it('draws leader lines when outside labels are moved, and removes them again', () => {
+  it('draws leader lines when outside labels are moved, and removes them again', async () => {
     const labels = Array.from({ length: 12 }, (_, i) => `slice ${i}`);
     const values = [100, ...Array.from({ length: 11 }, () => 1)];
     const b = build([{ labels, values, textposition: 'outside', textinfo: 'label' }]);
     const { ctx, added } = plotContext(b);
     const view = pie.plot!.create(ctx);
+    await added[0]?.ready;
     expect(added.some((p) => p instanceof LinePrimitive)).toBe(true);
     const next = build([{ labels, values, textposition: 'none' }]);
     view.update(

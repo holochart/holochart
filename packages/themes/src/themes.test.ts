@@ -113,6 +113,16 @@ describe('built-in themes (E8.1)', () => {
       'high-contrast',
       'neon',
       'high-contrast-dark',
+      'editorial',
+      'editorial-dark',
+      'print',
+      'print-dark',
+      'slide',
+      'slide-dark',
+      'terminal',
+      'terminal-dark',
+      'color-vision',
+      'color-vision-dark',
     ]);
     expect(builtinThemes.map((t) => t.kind)).toEqual(THEME_NAMES.map(() => 'template'));
     expect(defineTheme('neon').template).toBe(THEMES.neon);

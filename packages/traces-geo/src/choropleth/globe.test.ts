@@ -28,6 +28,7 @@ import {
   setGlobePickerFactory,
   type GlobePicker,
 } from '../geo/globe-pick.ts';
+import * as elevationGeometry from '../geo/globe/prisms.ts';
 import { globeScene } from '../geo/globe-scene.ts';
 import { clearLocationData } from '../geo/location-data.ts';
 import type { BasemapLayers } from '../geo/types.ts';
@@ -374,9 +375,9 @@ describe('choropleth on a globe: the redraw rules', () => {
     });
     const { h, view, parts, viewport } = await drawn(f);
     const { surface, prisms, line } = parts();
-    const builders = (
-      ['buildSphereMesh', 'buildPrisms', 'buildSphereLines', 'buildArcs'] as const
-    ).map((name) => vi.spyOn(globe, name));
+    const builders = (['buildSphereMesh', 'buildSphereLines', 'buildArcs'] as const).map((name) =>
+      vi.spyOn(globe, name),
+    );
     const updates = [surface!, prisms!, line!].map((p) => vi.spyOn(p, 'update'));
     const transforms = [surface!, prisms!, line!].map((p) => vi.spyOn(p, 'setTransform'));
     const sp = f.subplot();
@@ -465,7 +466,7 @@ describe('choropleth on a globe: prisms', () => {
     expect(data.depthTest).toBe(true);
     expect(data.depthWrite).toBe(true);
     expect(data.side).toBe('front');
-    const built = globe.buildPrisms(mesh, [0.4, 0.2, 0, 0, 0], { raisedOnly: true });
+    const built = elevationGeometry.buildPrisms(mesh, [0.4, 0.2, 0, 0, 0], { raisedOnly: true });
     expect(Array.from(data.positions)).toEqual(Array.from(built.positions));
     expect(Array.from(data.indices!)).toEqual(Array.from(built.indices));
     // The caps are at the heights: France 0.4 radii up, the USA 0.2.
@@ -500,7 +501,7 @@ describe('choropleth on a globe: prisms', () => {
     const { h, view, parts } = await drawn(f);
     const { surface, prisms } = parts();
     const mesh = vi.spyOn(globe, 'buildSphereMesh');
-    const build = vi.spyOn(globe, 'buildPrisms');
+    const build = vi.spyOn(elevationGeometry, 'buildPrisms');
     const surfaceUpdate = vi.spyOn(surface!, 'update');
     const prismUpdate = vi.spyOn(prisms!, 'update');
     const step = (trace: Trace, plan = RECALC): LaidOutFigure => {
@@ -779,13 +780,14 @@ describe('choropleth on a globe: hover through GPU picking', () => {
       text: 'c',
       fields: { location: 'BRA', z: 3, elevation: 0 },
     });
+    expect(brazil[0]!.hoverText).not.toContain('Elevation:');
     // Anchored at the feature's point, as on a flat map.
     expect(brazil[0]!.px).toBeCloseTo(bx, 6);
     expect(brazil[0]!.py).toBeCloseTo(FIGURE.height - by, 6);
     expect(fake.pending).toHaveLength(0);
 
     // France is raised: a vertex of the prisms' mesh (a wall's) names it.
-    const built = globe.buildPrisms(mesh, [DEFAULT_ELEVATION_SCALE, 0, 0, 0, 0], {
+    const built = elevationGeometry.buildPrisms(mesh, [DEFAULT_ELEVATION_SCALE, 0, 0, 0, 0], {
       raisedOnly: true,
     });
     const [fx, fy] = containerPoint(sp, AT.FRA[0], AT.FRA[1]);
@@ -800,6 +802,7 @@ describe('choropleth on a globe: hover through GPU picking', () => {
       fields: { location: 'FRA', z: 1, elevation: 2 },
       labels: { z: '1', elevation: '2' },
     });
+    expect(france[0]!.hoverText).toContain('Elevation: 2');
     // Anchored at the top of the prism: on the line from the globe's centre through the
     // feature's point, a quarter of the way further out.
     const [ox, oy] = containerPoint(sp, 0, 0);

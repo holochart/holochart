@@ -24,4 +24,4 @@ export {
   type SphereLines,
   type SphereLinesOptions,
 } from './lines.ts';
-export { buildPrisms, type PrismMesh, type PrismsOptions } from './prisms.ts';
+export type { PrismMesh, PrismsOptions } from './prisms.ts';

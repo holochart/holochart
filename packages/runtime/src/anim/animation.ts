@@ -46,10 +46,10 @@ import {
   reducedMotion,
   type FigureInput,
   type FullAxis,
-  type Scale,
   type SupplyDefaultsResult,
 } from '@mk7s/holochart-core';
 import type { Chart, Plan } from '../chart.ts';
+import type { Entry, Running, Snapshot, Track } from './state.ts';
 import { easing, type Easing } from './easing.ts';
 import { flatArray, flatPairs, flatZ, type FlatPair } from './flat.ts';
 import type { FlatMorph } from '../contracts.ts';
@@ -78,63 +78,7 @@ import {
   view3dTween,
   type Tween,
 } from './interpolate.ts';
-import type {
-  AnimateTarget,
-  AnimationHost,
-  AnimationOptions,
-  FrameOptions,
-  TransitionOptions,
-} from './types.ts';
-
-/** One animating attribute of a trace (`trace ≥ 0`) or of the layout (`trace = -1`). */
-interface Track {
-  trace: number;
-  readonly path: string;
-  readonly tween: Tween;
-  /** Its value doesn't change during the transition (snapped, or held): written once. */
-  readonly constant: boolean;
-  /** Animates in the phase `ordering` puts second: holds its old value, then snaps at the end. */
-  held: boolean;
-  /** Outside `ordering` (a component's own tween: a 3D camera): always animates. */
-  readonly free?: boolean;
-  /** The input value restored at the end (`null`: unset). */
-  readonly end: unknown;
-  /** The value written last; anything else there means another update replaced it. */
-  last: unknown;
-  dropped: boolean;
-}
-
-interface Running {
-  readonly tracks: Track[];
-  readonly ease: Easing;
-  readonly duration: number;
-  start: number;
-  started: boolean;
-  settle(completed: boolean): void;
-  /** Applied after the end values (a 3D → 2D morph swaps the 2D figure in). */
-  after?: ((plan: Plan) => void) | undefined;
-}
-
-/** What is drawn when a transition starts. */
-interface Snapshot {
-  readonly full: SupplyDefaultsResult;
-  readonly axes: readonly {
-    readonly id: string;
-    readonly name: string;
-    readonly type: string;
-    readonly scale: Scale;
-    readonly range: readonly [number, number];
-  }[];
-}
-
-/** A frame in the queue (Plotly's `_frameQueue` entries). */
-interface Entry extends TargetFrame {
-  readonly frameOpts: Required<FrameOptions>;
-  readonly transitionOpts: Required<TransitionOptions>;
-  /** The last frame of an `animate` call: settles its promise. */
-  complete?: () => void;
-  interrupt?: (error: Error) => void;
-}
+import type { AnimateTarget, AnimationHost, AnimationOptions, TransitionOptions } from './types.ts';
 
 function interrupted(): Error {
   const error = new Error('holochart: the animation was interrupted');
@@ -163,7 +107,7 @@ export class Animation {
   #order: readonly (number | undefined)[] | undefined;
   #queue: Entry[] = [];
   #current: Entry | undefined;
-  #currentName: string | null = null;
+  #currentName: string | null;
   #animating = false;
   #lastFrameAt = -Infinity;
   #timeToNext = 0;
@@ -184,7 +128,8 @@ export class Animation {
   /** The 2D chart each 3D subplot last turned from (V3-D1), to turn back into the same view. */
   readonly #flatFrom = new Map<string, Omit<FlatMorph, 'subplot' | 'direction' | 'z'>>();
 
-  constructor(host: AnimationHost) {
+  constructor(host: AnimationHost, initialFrame: string | null) {
+    this.#currentName = initialFrame;
     this.#host = host;
     host.remapped((order) => {
       this.#order = order;
@@ -781,8 +726,11 @@ export class Animation {
 }
 
 /** The animation state of a chart (created once per chart, on first use). */
-export function createAnimation(host: AnimationHost): Animation {
-  return new Animation(host);
+export function createAnimation(
+  host: AnimationHost,
+  initialFrame: string | null = null,
+): Animation {
+  return new Animation(host, initialFrame);
 }
 
 /** Build the pipeline hooks only when the chart first requests animation. */
@@ -824,5 +772,5 @@ export function createRuntimeAnimation(
       runtime.onRemap = listener;
     },
   };
-  return createAnimation(host);
+  return createAnimation(host, runtime.currentFrame);
 }

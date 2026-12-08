@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import type * as Holochart from '../../packages/holochart/src/index.ts';
+import { decodeShareFragment } from '../../packages/core/src/serialize/share.ts';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 const ORIGIN = 'http://notebook.test';
@@ -66,6 +67,38 @@ async function serve(page: Page) {
   return { requests, errors };
 }
 
+test('a notebook dataset keeps the aligned values buffer during decoding and plotting', async ({
+  page,
+}) => {
+  const { errors } = await serve(page);
+  const result = await page.evaluate(async (url) => {
+    const module = (await import(url)) as {
+      holochart: typeof Holochart;
+      withBuffers(value: unknown): unknown;
+    };
+    const data = Float64Array.of(-99, 10, 20, -99);
+    const payload = new DataView(data.buffer, 8, 16);
+    const figure = module.holochart.figureFromJSON(
+      module.withBuffers({
+        datasets: { samples: { y: { dtype: 'f8', bdata: payload } } },
+        data: [{ type: 'scatter', dataset: 'samples', x: [0, 1], y: '@y' }],
+        layout: { width: 320, height: 240 },
+      }),
+    );
+    const chart = await module.holochart.newPlot(document.querySelector('main')!, figure);
+    const y = chart.fullData[0]!['y'] as Float64Array;
+    const out = {
+      sameBuffer: y.buffer === payload.buffer,
+      values: Array.from(y),
+      offset: y.byteOffset,
+    };
+    chart.destroy();
+    return out;
+  }, `${ORIGIN}/widget.js`);
+  expect(result).toEqual({ sameBuffer: true, values: [10, 20], offset: 8 });
+  expect(errors).toEqual([]);
+});
+
 test('bundled notebook module renders encoded 2D and 3D figures offline, updates and disposes', async ({
   page,
 }) => {
@@ -90,7 +123,12 @@ test('bundled notebook module renders encoded 2D and 3D figures offline, updates
     for (const figure of figures) {
       const listeners = new Map<string, Set<() => void>>();
       const model: Model = {
-        state: { figure, config: { displayModeBar: false }, width: null, height: null },
+        state: {
+          figure,
+          config: { displayModeBar: figure === figures[0] },
+          width: null,
+          height: null,
+        },
         listeners,
         get(key) {
           return this.state[key];
@@ -153,6 +191,27 @@ test('bundled notebook module renders encoded 2D and 3D figures offline, updates
     )
     .toEqual({ y: [9, 8], height: 300 });
 
+  await page.getByRole('button', { name: 'Share', exact: true }).click();
+  const share = page.getByRole('dialog', { name: 'Share chart' });
+  const playground = share.getByRole('link', { name: 'Open in playground' });
+  await expect(playground).toBeVisible();
+  const payload = await decodeShareFragment(new URL((await playground.getAttribute('href'))!).hash);
+  expect(payload.figure?.data).toEqual([{ type: 'bar', y: [9, 8] }]);
+  await share.getByText('Export options', { exact: true }).click();
+  await share.getByLabel('Export preset').selectOption('slide-16:9');
+  await expect(share.getByLabel('Projection text')).toBeEnabled();
+  await share.getByRole('button', { name: 'Close' }).click();
+
+  const png = await page.evaluate(async () => {
+    const { hc, hosts } = window.notebook;
+    const chart = hc.getChart(hosts[0]!.firstElementChild as HTMLElement)!;
+    await chart.relayout({ selections: [{ type: 'rect', x0: 0, x1: 1, y0: 1, y1: 10 }] });
+    return (await chart.toImage({ format: 'png' })).split(',')[1]!;
+  });
+  const bytes = Buffer.from(png, 'base64');
+  expect(bytes.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+  expect(bytes.toString()).toContain('Iptc4xmpCore:AltTextAccessibility');
+
   const cleaned = await page.evaluate(() => {
     const { dispose, models, hosts, hc } = window.notebook;
     const containers = hosts.map((host) => host.firstElementChild as HTMLElement);
@@ -181,7 +240,7 @@ test('updates coalesce, errors are visible, and disposal during an asynchronous 
     const listeners = new Map<string, () => void>();
     let state = { data: [{ y: [1] }] };
     const model = {
-      get: (key: string) => (key === 'figure' ? state : undefined),
+      get: (key: string) => (key === 'figure' ? state : key === 'theme' ? 'holochart' : undefined),
       on: (event: string, callback: () => void) => listeners.set(event, callback),
       off: (event: string) => listeners.delete(event),
     } as unknown as Model;
@@ -239,4 +298,138 @@ test('updates coalesce, errors are visible, and disposal during an asynchronous 
     listeners: 0,
     children: 0,
   });
+});
+
+test('host theme changes keep an open widget, its zoom, and binary trace data', async ({
+  page,
+}) => {
+  const { errors } = await serve(page);
+  const result = await page.evaluate(async (url) => {
+    const { default: view, holochart, createModel } = await import(url);
+    const el = document.querySelector('main')!;
+    const body = document.body;
+    body.setAttribute('data-jp-theme-light', 'true');
+    body.style.setProperty('--jp-layout-color0', '#f4f6ff');
+    body.style.setProperty('--jp-ui-font-color1', '#151d34');
+    body.style.setProperty('--jp-ui-font-family', 'Georgia');
+    const model = createModel({
+      figure: { data: [{ y: Float64Array.of(4, 2, 7, 3) }] },
+    });
+    const dispose = view.render({ model, el });
+    const plot = el.firstElementChild!;
+    const until = async (check: () => boolean) => {
+      for (let i = 0; i < 240; i++) {
+        if (check()) return;
+        await new Promise(requestAnimationFrame);
+      }
+      throw new Error(el.textContent || 'The theme did not update');
+    };
+    await until(() => Boolean(holochart.getChart(plot)?.fullLayout));
+    const chart = holochart.getChart(plot);
+    const first = chart.fullLayout.paper_bgcolor;
+    await chart.relayout({ 'xaxis.range': [1, 2] }, { gui: true });
+    await chart.extendTraces({ y: [[8, 12]] }, [0]);
+    const y = chart.data[0].y;
+    const canvas = el.querySelector('canvas');
+    body.setAttribute('data-jp-theme-light', 'false');
+    body.style.setProperty('--jp-layout-color0', '#152039');
+    body.style.setProperty('--jp-ui-font-color1', '#e7eeff');
+    await until(() => chart.fullLayout.paper_bgcolor !== first);
+    const dark = chart.fullLayout.paper_bgcolor;
+    const retained = {
+      sameChart: holochart.getChart(plot) === chart,
+      sameCanvas: canvas === el.querySelector('canvas'),
+      sameData: chart.data[0].y === y,
+      count: chart.fullData[0].y.length,
+      zoom: chart.fullLayout.xaxis.range,
+      font: chart.fullLayout.font.family,
+    };
+    const fixedEl = document.createElement('main');
+    document.body.append(fixedEl);
+    const fixedModel = createModel({
+      figure: { data: [{ y: [1, 2] }], layout: { template: 'plotly_white' } },
+    });
+    const disposeFixed = view.render({ model: fixedModel, el: fixedEl });
+    await until(() => Boolean(holochart.getChart(fixedEl.firstElementChild)?.fullLayout));
+    const fixed = holochart.getChart(fixedEl.firstElementChild).fullLayout.paper_bgcolor;
+    disposeFixed();
+    dispose();
+    return { first, dark, fixed, retained };
+  }, `${ORIGIN}/widget.js`);
+  expect(result.first).toMatch(/f4f6ff|244,\s*246,\s*255/);
+  expect(result.dark).toMatch(/152039|21,\s*32,\s*57/);
+  expect(result.fixed).toMatch(/fff|255,\s*255,\s*255/);
+  expect(result.retained).toMatchObject({
+    sameChart: true,
+    sameCanvas: true,
+    sameData: true,
+    count: 6,
+    zoom: [1, 2],
+    font: 'Georgia',
+  });
+  expect(errors).toEqual([]);
+});
+
+test('Streamlit palettes replace graph template tokens and only scalar trace styling', async ({
+  page,
+}) => {
+  await serve(page);
+  const result = await page.evaluate(async (url) => {
+    const { holochart, widgetTemplate, readHostTheme } = await import(url);
+    const host = {
+      base: 'dark',
+      bodyFont: 'Georgia',
+      backgroundColor: '#152039',
+      textColor: '#e7eeff',
+    };
+    const palettes = {
+      dark: {
+        chartCategoricalColors: ['#ee00ee', '#2277bb'],
+        chartSequentialColors: ['#123456', '#89abcd'],
+        chartDivergingColors: ['#450000', '#ffffff', '#000045'],
+      },
+    };
+    const input = {
+      layout: {
+        colorway: ['#000001', '#000002'],
+        colorscale: {
+          sequential: [
+            [0, '#000011'],
+            [1, '#000020'],
+          ],
+          diverging: [
+            [0, '#000021'],
+            [1, '#000030'],
+          ],
+        },
+      },
+      data: { bar: [{ marker: { color: '#000002' } }], scatter: [{ name: '#000001' }] },
+    };
+    return widgetTemplate(
+      holochart,
+      input,
+      'default',
+      readHostTheme(document.body, host),
+      host,
+      palettes,
+    );
+  }, `${ORIGIN}/widget.js`);
+  expect(result.template.layout).toMatchObject({
+    colorway: ['#ee00ee', '#2277bb'],
+    paper_bgcolor: '#152039',
+    font: { family: 'Georgia', color: '#e7eeff' },
+    colorscale: {
+      sequential: [
+        [0, '#123456'],
+        [1, '#89abcd'],
+      ],
+      diverging: [
+        [0, '#450000'],
+        [0.5, '#ffffff'],
+        [1, '#000045'],
+      ],
+    },
+  });
+  expect(result.template.data.bar[0].marker.color).toBe('#2277bb');
+  expect(result.template.data.scatter[0].name).toBe('#000001');
 });

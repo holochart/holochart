@@ -1,3 +1,4 @@
+import { isArrayLike } from '../data/array-like.ts';
 import { createScale } from './scale.ts';
 /**
  * Axis label formatting (plan E3.3, E3.5, E3.7): a port of the label half of Plotly's `axes.js`
@@ -199,10 +200,6 @@ function num(v: unknown, dflt: number, min = -Infinity): number {
 
 function oneOf<T extends string>(v: unknown, values: readonly T[], dflt: T): T {
   return values.includes(v as T) ? (v as T) : dflt;
-}
-
-function isArrayLike(v: unknown): v is ArrayLike<unknown> {
-  return Array.isArray(v) || (ArrayBuffer.isView(v) && !(v instanceof DataView));
 }
 
 /**

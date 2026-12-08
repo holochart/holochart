@@ -172,7 +172,9 @@ export function segmentDepthAt(zA: number, zB: number, along: number, len: numbe
  * zero length, so dashes stay continuous through everything on screen and restart nowhere.
  *
  * `clip` maps world → clip space (projection × view × model, column-major); positions are
- * recomputed in float64 from the source arrays through the plain data → world transform.
+ * recomputed in float64 from the source arrays through the plain data transform. When a model
+ * matrix is given, advance dashes by world length, including clipped parts. The apparent length
+ * may change as the view rotates, but a dash never moves along the line.
  */
 export function computeDashDistances3D(
   layout: Pick<LineLayout, 'vertexCount' | 'source'> & { sourceBase?: number },
@@ -183,6 +185,7 @@ export function computeDashDistances3D(
   height: number,
   period: number,
   out: Float32Array,
+  model?: ArrayLike<number>,
 ): void {
   const { x, y, z } = input;
   const [sx, sy, sz] = transform.scale;
@@ -208,12 +211,29 @@ export function computeDashDistances3D(
     transformPoint(clip, x[s]! * sx + ox, y[s]! * sy + oy, (z ? z[s]! : 0) * sz + oz, cur);
     if (v > 0 && layout.source[v - 1]! >= 0) {
       let len = 0;
-      if (clipSegmentNear(prev[2] + prev[3], cur[2] + cur[3], cut)) {
+      const visible = clipSegmentNear(prev[2] + prev[3], cur[2] + cur[3], cut);
+      if (model) {
+        const last = layout.source[v - 1]! - base;
+        const dx = (x[s]! - x[last]!) * sx;
+        const dy = (y[s]! - y[last]!) * sy;
+        const dz = z ? (z[s]! - z[last]!) * sz : 0;
+        const length = Math.hypot(
+          model[0]! * dx + model[4]! * dy + model[8]! * dz,
+          model[1]! * dx + model[5]! * dy + model[9]! * dz,
+          model[2]! * dx + model[6]! * dy + model[10]! * dz,
+        );
+        if (visible) {
+          const start = phase + length * cut.sA;
+          out[(v - 1) * 2] = period > 0 ? start % period : start;
+          out[(v - 1) * 2 + 1] = length * (1 - cut.sA - cut.sB);
+        }
+        len = length;
+      } else if (visible) {
         clipToScreen(mixClip(prev, cur, cut.sA, ca), width, height, pa);
         clipToScreen(mixClip(cur, prev, cut.sB, cb), width, height, pb);
         len = Math.hypot(pb[0] - pa[0], pb[1] - pa[1]);
       }
-      out[(v - 1) * 2 + 1] = len;
+      if (!model) out[(v - 1) * 2 + 1] = len;
       phase += len;
       if (period > 0) phase %= period;
     }

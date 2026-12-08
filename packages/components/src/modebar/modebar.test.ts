@@ -8,6 +8,7 @@ import {
   type FullTrace,
 } from '@mk7s/holochart-core';
 import { modebarDownloadImage, type ModebarAxisLike } from './actions.ts';
+import { watchPlotExport } from './plot-export-status.ts';
 import {
   createModebarView,
   modebarComponent,
@@ -209,6 +210,37 @@ describe('modebar view', () => {
     await modebarDownloadImage(chart);
     expect(log).toHaveBeenCalledWith('holochart: image export failed', error);
     log.mockRestore();
+  });
+
+  it('reports optional CSV and clipboard outcomes in the same live output', async () => {
+    const chart = fakeChart({ modeBarButtonsToAdd: ['copyImage', 'downloadCsv'] });
+    const view = createModebarView(chart, context(chart));
+    const toolbar = view.toolbar!;
+    const status = () => toolbar.querySelector('output.hc-modebar-status');
+    button(toolbar, 'downloadCsv').click();
+    button(toolbar, 'copyImage').click();
+    expect(status()).toBeNull();
+
+    chart.downloadCsv = vi
+      .fn()
+      .mockResolvedValueOnce('chart.csv')
+      .mockRejectedValueOnce(new Error('No data'));
+    button(toolbar, 'downloadCsv').click();
+    await vi.waitFor(() => expect(status()?.textContent).toBe('CSV downloaded.'));
+    const live = status();
+    button(toolbar, 'downloadCsv').click();
+    await vi.waitFor(() =>
+      expect(status()?.textContent).toBe('Could not download the plotted data.'),
+    );
+
+    chart.toImage = async () => 'data:image/png;base64,iVBORw==';
+    button(toolbar, 'copyImage').click();
+    await vi.waitFor(() => expect(status()?.textContent).toContain('Could not copy'));
+    watchPlotExport(toolbar, Promise.resolve(), true);
+    expect(status()?.textContent).toBe('Copying chart image…');
+    await vi.waitFor(() => expect(status()?.textContent).toBe('Chart image copied.'));
+    expect(status()).toBe(live);
+    view.dispose();
   });
 
   it('translates built-in titles into the chart locale, not custom ones (plan E17.6)', () => {

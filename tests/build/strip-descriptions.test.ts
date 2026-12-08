@@ -18,6 +18,7 @@ import * as core from '../../packages/core/src/index.ts';
 import * as runtime from '../../packages/runtime/src/index.ts';
 import * as tracesBasic from '../../packages/traces-basic/src/index.ts';
 import { basicTraces } from '../../packages/traces-basic/src/index.ts';
+import { statsTraces } from '../../packages/traces-stats/src/index.ts';
 import {
   StripDescriptionsError,
   WORKSPACE_ROOT,
@@ -150,12 +151,29 @@ const WINDOW = 24;
  * Every `WINDOW`-long slice of the string literals and template text in `code`. Comments are left
  * out: unminified builds keep JSDoc, which may quote attribute names the way descriptions do.
  */
-function windowsOf(code: string, lang: ParseLanguage = 'ts'): Set<string> {
+function windowsOf(
+  code: string,
+  lang: ParseLanguage = 'ts',
+  onImport?: (specifier: string) => void,
+): Set<string> {
   const strings: string[] = [];
   const visit = (node: unknown): void => {
     if (Array.isArray(node)) return node.forEach(visit);
     if (typeof node !== 'object' || node === null) return;
     const n = node as Record<string, unknown>;
+    if (
+      onImport &&
+      [
+        'ImportDeclaration',
+        'ImportExpression',
+        'ExportNamedDeclaration',
+        'ExportAllDeclaration',
+      ].includes(String(n['type']))
+    ) {
+      const source = n['source'] as AstNode | undefined;
+      if (source?.type === 'Literal' && typeof source['value'] === 'string')
+        onImport(source['value']);
+    }
     if (n['type'] === 'Literal' && typeof n['value'] === 'string') strings.push(n['value']);
     if (n['type'] === 'TemplateElement') {
       strings.push(String((n['value'] as { cooked?: string; raw: string }).cooked ?? ''));
@@ -182,7 +200,7 @@ it('scans valid JavaScript setters with default arguments in compiled bundles', 
  * plugin cannot tell them from data).
  */
 const KEPT = [
-  ...basicTraces.flatMap((m) => {
+  ...[...basicTraces, ...statsTraces].flatMap((m) => {
     const d = (m as { meta?: { description?: string } }).meta?.description;
     return d ? [d] : [];
   }),
@@ -282,10 +300,25 @@ const devBuilt = PACKAGES_WITH_SCHEMAS.every((dir) =>
 describe.skipIf(!devBuilt)('built dist/', () => {
   const read = (rel: string): string => readFileSync(path.join(WORKSPACE_ROOT, rel), 'utf8');
 
+  /** Only shipped chunks reachable from this build, not all production and development siblings. */
+  function builtWindows(entry: string): Set<string> {
+    const pending = new Set([entry]);
+    const result = new Set<string>();
+    for (const file of pending) {
+      const windows = windowsOf(read(file), 'js', (specifier) => {
+        if (specifier.startsWith('./') && /\.[cm]?js$/.test(specifier)) {
+          pending.add(path.join(path.dirname(file), specifier));
+        }
+      });
+      for (const window of windows) result.add(window);
+    }
+    return result;
+  }
+
   it.each(PACKAGES_WITH_SCHEMAS)('%s: index.js is stripped, index.development.js is not', (dir) => {
     const own = DESCRIPTIONS[dir] ?? [];
-    const prod = windowsOf(read(`packages/${dir}/dist/index.js`));
-    const dev = windowsOf(read(`packages/${dir}/dist/index.development.js`));
+    const prod = builtWindows(`packages/${dir}/dist/index.js`);
+    const dev = builtWindows(`packages/${dir}/dist/index.development.js`);
     expect(own.filter((d) => occurs(d, prod))).toEqual([]);
     expect(own.filter((d) => occurs(d, dev)).length).toBeGreaterThan(own.length * 0.85);
   });

@@ -170,7 +170,7 @@ function ring(n: number, step = 7) {
 
 /** Do what the view does for a calc that waits: run the request on the main thread, keep it. */
 async function answer(pending: GraphPending): Promise<LayoutResult> {
-  const code = await loadLayoutCode();
+  const code = await loadLayoutCode(pending.bundle !== undefined);
   let bundle: { method: 'hierarchical' | 'force' | 'none'; refused: boolean } | undefined;
   const result = await code
     .graphLayoutWorker()

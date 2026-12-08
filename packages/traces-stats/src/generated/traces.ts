@@ -3588,7 +3588,7 @@ export interface SplomTraceMarker {
    */
   angle?: PerPointNumber;
   /**
-   * Holochart extension. Draw the markers as point density instead: the number of points under each pixel, binned on the GPU and coloured on a log scale from one point to the densest pixel in view, so millions of points pan and zoom at full frame rate. `'auto'` switches between density and markers as zooming changes the points per pixel (see `aggregatethreshold`); `'density'` always aggregates; `'hexbin'` always aggregates into hexagons of `aggregatesize`, re-binned on the GPU at every zoom and pan; `'kde'` draws a 2D kernel density estimate, the counts smoothed by a Gaussian of `aggregatesize` px on the GPU and coloured on a linear scale; `false` (the default) always draws markers. Colours come from `colorscale` when set, else from a ramp of the marker colour. Hover still finds individual points.
+   * Holochart extension. Draw the markers as point density instead: the number of points under each pixel, binned on the GPU and coloured on a log scale from one point to the densest pixel in view. `'auto'` switches between density and markers as zooming changes the points per pixel (see `aggregatethreshold`); `'density'` always aggregates; `'hexbin'` always aggregates into hexagons of `aggregatesize`; `'kde'` draws a 2D kernel density estimate, the counts smoothed by a Gaussian of `aggregatesize` px on the GPU and coloured on a linear scale; `false` (the default) always draws markers. Colours come from `colorscale` when set, else from a ramp of the marker colour. Cartesian scatter above 16,777,216 points pages its GPU positions, keeps `'auto'` in density mode, and does not pick individual points.
    *
    * @defaultValue `false`
    */
@@ -3602,7 +3602,7 @@ export interface SplomTraceMarker {
    */
   aggregatesize?: number;
   /**
-   * Holochart extension. With `aggregate: 'auto'`, points in view per CSS px of plot area above which markers are drawn as density. Zooming back in switches to markers below half this value.
+   * Holochart extension. With `aggregate: 'auto'`, points in view per CSS px of plot area above which markers are drawn as density. Zooming back in switches to markers below half this value, except in paged Cartesian scatter.
    *
    * Minimum: 0
    *

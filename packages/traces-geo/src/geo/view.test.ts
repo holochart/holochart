@@ -283,6 +283,54 @@ const WORLD_TYPES = [
   'satellite',
 ];
 
+describe('world-outline fitting', () => {
+  it.each(['albers', 'bonne', 'collignon', 'conic equal area', 'conic equidistant', 'hill'])(
+    'keeps the complete %s outline within the default viewport',
+    (type) => {
+      const view = createGeoView(geoLayout({ type }), SIZE)!;
+      const [[left, top], [right, bottom]] = geoPath(view.projection).bounds({ type: 'Sphere' });
+      expect(left).toBeGreaterThanOrEqual(-0.5);
+      expect(top).toBeGreaterThanOrEqual(-0.5);
+      expect(right).toBeLessThanOrEqual(SIZE.width + 0.5);
+      expect(bottom).toBeLessThanOrEqual(SIZE.height + 0.5);
+      expect(Math.max((right - left) / SIZE.width, (bottom - top) / SIZE.height)).toBeGreaterThan(
+        0.99,
+      );
+    },
+  );
+
+  it('honors an explicit center on a world projection with an asymmetric outline', () => {
+    const center = { lon: 25, lat: 33 };
+    const view = createGeoView(geoLayout({ type: 'conic equal area', center }), SIZE);
+    expect(view.toLayout().center?.lon).toBeCloseTo(center.lon, 6);
+    expect(view.toLayout().center?.lat).toBeCloseTo(center.lat, 6);
+  });
+
+  it('round-trips a displayed pan and zoom on an initially auto-fitted map', () => {
+    const layout = geoLayout({ type: 'bonne' });
+    const view = createGeoView(layout, SIZE);
+    const [x, y] = view.state.translate;
+    view.set({ translate: [x + 35, y - 20], scale: 1.2 });
+    const panned = view.toLayout();
+    const next = createGeoView(
+      {
+        ...layout,
+        center: panned.center!,
+        projection: { ...layout.projection, scale: panned.scale },
+      },
+      SIZE,
+    );
+    for (const [lon, lat] of [
+      [0, 0],
+      [15, 20],
+      [-40, 20],
+    ] as const) {
+      expect(next.project(lon, lat)?.[0]).toBeCloseTo(view.project(lon, lat)![0], 6);
+      expect(next.project(lon, lat)?.[1]).toBeCloseTo(view.project(lon, lat)![1], 6);
+    }
+  });
+});
+
 describe("parity with Plotly's fit", () => {
   it.each(SCOPES)('fits the defaults of scope %s', (scope) => {
     const view = expectParity(geoLayout({ scope }));

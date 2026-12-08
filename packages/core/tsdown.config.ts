@@ -11,7 +11,18 @@ export default defineConfig(
     ...config,
     entry:
       config.dts === false
-        ? { index: 'src/index.ts' }
-        : { index: 'src/index.ts', worker: 'src/worker.ts' },
+        ? {
+            index: 'src/index.ts',
+            diagnostics: 'src/validate/diagnostics.ts',
+            share: 'src/serialize/share.ts',
+            untrusted: 'src/untrusted/untrusted.ts',
+          }
+        : {
+            index: 'src/index.ts',
+            diagnostics: 'src/validate/diagnostics.ts',
+            share: 'src/serialize/share.ts',
+            untrusted: 'src/untrusted/untrusted.ts',
+            worker: 'src/worker.ts',
+          },
   })),
 );

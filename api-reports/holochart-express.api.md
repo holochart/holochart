@@ -8,6 +8,7 @@
 ```ts
 
 import { Chart } from '@mk7s/holochart-runtime';
+import { FigureInput } from '@mk7s/holochart-core';
 import { Template } from '@mk7s/holochart-core';
 
 // @experimental
@@ -313,6 +314,19 @@ export interface ExpressFunction<O> {
     (el: HTMLElement, data: DataInput | null | undefined, options?: O): Promise<Chart>;
 }
 
+// @experimental
+export interface ExpressSpec {
+    readonly [option: string]: unknown;
+    // (undocumented)
+    readonly config?: Readonly<Record<string, unknown>>;
+    readonly data?: unknown;
+    readonly dataset?: string;
+    // (undocumented)
+    readonly datasets?: Readonly<Record<string, unknown>>;
+    readonly express: string;
+    readonly layout?: Readonly<Record<string, unknown>>;
+}
+
 // @public
 export interface FacetOptions {
     readonly facetCol?: ColumnRef;
@@ -335,6 +349,9 @@ export function fitNormal(samples: ArrayLike<unknown>): {
 
 // @public
 export function fromCSV(text: string, options?: CSVOptions): Table;
+
+// @experimental
+export function fromSpec(spec: ExpressSpec): FigureInput;
 
 // @public
 export const funnel: ExpressFunction<FunnelOptions>;
@@ -595,6 +612,9 @@ export type ImshowValue = boolean | null | number | undefined;
 export function inferColumnType(values: ArrayLike<unknown>): ColumnType;
 
 // @public
+export function isExpressSpec(value: unknown): value is ExpressSpec;
+
+// @public
 export function isMissing(v: unknown): boolean;
 
 // @public
@@ -837,6 +857,9 @@ export interface ScatterPolarOptions extends PolarOptions, ContinuousColorOption
     readonly sizeMax?: number;
     readonly text?: ColumnRef;
 }
+
+// @public
+export const SPEC_FUNCTIONS: readonly string[];
 
 // @public
 export const strip: ExpressFunction<StripOptions>;

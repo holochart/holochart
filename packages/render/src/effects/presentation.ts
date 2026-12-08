@@ -38,6 +38,7 @@ import {
   type PerspectiveCamera,
   type WebGLRenderer,
 } from 'three';
+import type { ThreeWebGLBackend } from '../core/renderer-backend.ts';
 import type { Viewport, ViewportPass, ViewportRect } from '../core/viewport.ts';
 
 /** A floor catching contact shadows, in the viewport's world (z up). */
@@ -404,7 +405,7 @@ export class PresentationPass implements ViewportPass {
     }
   }
 
-  render(renderer: WebGLRenderer, viewport: Viewport, rect: Readonly<ViewportRect>): void {
+  render({ renderer }: ThreeWebGLBackend, viewport: Viewport, rect: Readonly<ViewportRect>): void {
     if (this.#shadows) {
       const previous = renderer.getRenderTarget();
       this.#shadows.render(renderer, viewport.scene);

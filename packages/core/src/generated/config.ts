@@ -26,6 +26,12 @@ export type Config = {
    */
   displayModeBar?: 'hover' | true | false;
   /**
+   * Show the Share button for copying a chart URL, opening the Holochart playground, and exporting images.
+   *
+   * @defaultValue `false`
+   */
+  shareable?: boolean;
+  /**
    * Names of default modebar buttons to remove.
    *
    * @defaultValue `[]`
@@ -180,6 +186,18 @@ export type Config = {
    * @defaultValue `false`
    */
   debug?: boolean;
+  /**
+   * Treat the figure as untrusted input, such as one a model wrote: check figure-supplied URLs against `allowedOrigins`, remove links in text and custom modebar icons, and limit trace count, array and string lengths and nesting. Set it after any config that came with the figure, so the figure cannot turn it off.
+   *
+   * @defaultValue `false`
+   */
+  untrusted?: boolean;
+  /**
+   * With `untrusted`: the origins (`'https://cdn.example.com'`, or `'self'` for the page's own) that `layout.images`, `marker.image`, custom `geojson` and `topojsonURL` may load from. `data:` URLs need no entry.
+   *
+   * @defaultValue `[]`
+   */
+  allowedOrigins?: readonly string[];
 };
 
 /**

@@ -11,11 +11,16 @@
  * with `register(...tracesDecisionTree)`, or by importing `@mk7s/holochart/decisiontree`.
  */
 import type { SyncTraceModule } from '@mk7s/holochart-runtime';
+import { createLazyTraceRenderer } from '@mk7s/holochart-runtime/view';
 import { decisiontreeAttributes } from './attributes.ts';
 import { calcDecisionTree, type DecisionTreeCalc } from './calc.ts';
 import { supplyDecisionTreeDefaults } from './defaults.ts';
 import { describeDecisionTree } from './describe.ts';
-import { decisionTreeRenderer } from './plot.ts';
+
+const decisionTreeRenderer = /* @__PURE__ */ createLazyTraceRenderer<DecisionTreeCalc>(
+  'decision tree',
+  () => import('./plot.ts').then((module) => module.decisionTreeRenderer),
+);
 
 export const decisiontree: SyncTraceModule<
   DecisionTreeCalc,

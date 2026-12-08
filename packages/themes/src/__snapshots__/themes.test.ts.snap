@@ -1,5 +1,193 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`built-in themes (E8.1) > color-vision: layout values snapshot 1`] = `
+{
+  "barLine": undefined,
+  "colorscaleStops": {
+    "diverging": "3 stops [0,"#d55e00"]…",
+    "sequential": "Cividis",
+    "sequentialminus": "Cividis",
+  },
+  "colorway": [
+    "#0072b2",
+    "#d55e00",
+    "#009e73",
+    "#ca78a6",
+    "#c28600",
+    "#4999c6",
+    "#9c942b",
+  ],
+  "dataTypes": [],
+  "font": {
+    "color": "#000000",
+    "family": "system-ui, sans-serif",
+    "size": 14,
+  },
+  "layoutKeys": [
+    "colorscale",
+    "colorway",
+    "font",
+    "hoverlabel",
+    "paper_bgcolor",
+    "plot_bgcolor",
+    "title",
+    "xaxis",
+    "yaxis",
+  ],
+  "paper_bgcolor": "#ffffff",
+  "plot_bgcolor": "#ffffff",
+  "xaxis": {
+    "color": "#000000",
+    "gridcolor": "#d1d1d1",
+    "zerolinecolor": "#a3a3a3",
+  },
+  "yaxis": {
+    "gridcolor": "#d1d1d1",
+  },
+}
+`;
+
+exports[`built-in themes (E8.1) > color-vision-dark: layout values snapshot 1`] = `
+{
+  "barLine": undefined,
+  "colorscaleStops": {
+    "diverging": "3 stops [0,"#d55e00"]…",
+    "sequential": "Cividis",
+    "sequentialminus": "Cividis",
+  },
+  "colorway": [
+    "#0072b2",
+    "#d55e00",
+    "#009e73",
+    "#cc79a7",
+    "#e69f00",
+    "#56b4e9",
+    "#f0e442",
+  ],
+  "dataTypes": [],
+  "font": {
+    "color": "#ffffff",
+    "family": "system-ui, sans-serif",
+    "size": 14,
+  },
+  "layoutKeys": [
+    "colorscale",
+    "colorway",
+    "font",
+    "hoverlabel",
+    "paper_bgcolor",
+    "plot_bgcolor",
+    "title",
+    "xaxis",
+    "yaxis",
+  ],
+  "paper_bgcolor": "#171c26",
+  "plot_bgcolor": "#171c26",
+  "xaxis": {
+    "color": "#ffffff",
+    "gridcolor": "#41454d",
+    "zerolinecolor": "#6b6e74",
+  },
+  "yaxis": {
+    "gridcolor": "#41454d",
+  },
+}
+`;
+
+exports[`built-in themes (E8.1) > editorial: layout values snapshot 1`] = `
+{
+  "barLine": undefined,
+  "colorscaleStops": {
+    "diverging": "3 stops [0,"#d55e00"]…",
+    "sequential": "Cividis",
+    "sequentialminus": "Cividis",
+  },
+  "colorway": [
+    "#0072b2",
+    "#d55e00",
+    "#009e73",
+    "#c474a0",
+    "#bd8200",
+    "#4896c3",
+    "#98902a",
+  ],
+  "dataTypes": [],
+  "font": {
+    "color": "#000000",
+    "family": "Georgia, serif",
+    "size": 14,
+  },
+  "layoutKeys": [
+    "colorscale",
+    "colorway",
+    "font",
+    "hoverlabel",
+    "paper_bgcolor",
+    "plot_bgcolor",
+    "title",
+    "xaxis",
+    "yaxis",
+  ],
+  "paper_bgcolor": "#fcf9f3",
+  "plot_bgcolor": "#fcf9f3",
+  "xaxis": {
+    "color": "#000000",
+    "gridcolor": "#cfccc7",
+    "zerolinecolor": "#a19f9c",
+  },
+  "yaxis": {
+    "gridcolor": "#cfccc7",
+  },
+}
+`;
+
+exports[`built-in themes (E8.1) > editorial-dark: layout values snapshot 1`] = `
+{
+  "barLine": undefined,
+  "colorscaleStops": {
+    "diverging": "3 stops [0,"#d55e00"]…",
+    "sequential": "Cividis",
+    "sequentialminus": "Cividis",
+  },
+  "colorway": [
+    "#0072b2",
+    "#d55e00",
+    "#009e73",
+    "#cc79a7",
+    "#e69f00",
+    "#56b4e9",
+    "#f0e442",
+  ],
+  "dataTypes": [],
+  "font": {
+    "color": "#ffffff",
+    "family": "Georgia, serif",
+    "size": 14,
+  },
+  "layoutKeys": [
+    "colorscale",
+    "colorway",
+    "font",
+    "hoverlabel",
+    "paper_bgcolor",
+    "plot_bgcolor",
+    "title",
+    "xaxis",
+    "yaxis",
+  ],
+  "paper_bgcolor": "#211e1b",
+  "plot_bgcolor": "#211e1b",
+  "xaxis": {
+    "color": "#ffffff",
+    "gridcolor": "#494744",
+    "zerolinecolor": "#716f6d",
+  },
+  "yaxis": {
+    "gridcolor": "#494744",
+  },
+}
+`;
+
 exports[`built-in themes (E8.1) > ggplot2: layout values snapshot 1`] = `
 {
   "barLine": {
@@ -778,6 +966,108 @@ exports[`built-in themes (E8.1) > presentation: layout values snapshot 1`] = `
 }
 `;
 
+exports[`built-in themes (E8.1) > print: layout values snapshot 1`] = `
+{
+  "barLine": {
+    "color": "#000000",
+    "width": 1,
+  },
+  "colorscaleStops": {
+    "diverging": "3 stops [0,"#f5f5f5"]…",
+    "sequential": "3 stops [0,"#f5f5f5"]…",
+    "sequentialminus": "3 stops [0,"#f5f5f5"]…",
+  },
+  "colorway": [
+    "#171717",
+    "#555555",
+    "#747474",
+    "#414141",
+    "#6a6a6a",
+  ],
+  "dataTypes": [
+    "bar",
+    "scatter",
+  ],
+  "font": {
+    "color": "#000000",
+    "family": "system-ui, sans-serif",
+    "size": 13,
+  },
+  "layoutKeys": [
+    "colorscale",
+    "colorway",
+    "font",
+    "hoverlabel",
+    "paper_bgcolor",
+    "plot_bgcolor",
+    "title",
+    "xaxis",
+    "yaxis",
+  ],
+  "paper_bgcolor": "#ffffff",
+  "plot_bgcolor": "#ffffff",
+  "xaxis": {
+    "color": "#000000",
+    "gridcolor": "#d1d1d1",
+    "zerolinecolor": "#a3a3a3",
+  },
+  "yaxis": {
+    "gridcolor": "#d1d1d1",
+  },
+}
+`;
+
+exports[`built-in themes (E8.1) > print-dark: layout values snapshot 1`] = `
+{
+  "barLine": {
+    "color": "#ffffff",
+    "width": 1,
+  },
+  "colorscaleStops": {
+    "diverging": "3 stops [0,"#242424"]…",
+    "sequential": "3 stops [0,"#242424"]…",
+    "sequentialminus": "3 stops [0,"#242424"]…",
+  },
+  "colorway": [
+    "#ffffff",
+    "#bdbdbd",
+    "#eeeeee",
+    "#9a9a9a",
+    "#dedede",
+  ],
+  "dataTypes": [
+    "bar",
+    "scatter",
+  ],
+  "font": {
+    "color": "#ffffff",
+    "family": "system-ui, sans-serif",
+    "size": 13,
+  },
+  "layoutKeys": [
+    "colorscale",
+    "colorway",
+    "font",
+    "hoverlabel",
+    "paper_bgcolor",
+    "plot_bgcolor",
+    "title",
+    "xaxis",
+    "yaxis",
+  ],
+  "paper_bgcolor": "#181818",
+  "plot_bgcolor": "#181818",
+  "xaxis": {
+    "color": "#ffffff",
+    "gridcolor": "#424242",
+    "zerolinecolor": "#6b6b6b",
+  },
+  "yaxis": {
+    "gridcolor": "#424242",
+  },
+}
+`;
+
 exports[`built-in themes (E8.1) > seaborn: layout values snapshot 1`] = `
 {
   "barLine": {
@@ -944,6 +1234,188 @@ exports[`built-in themes (E8.1) > simple_white: layout values snapshot 1`] = `
   "yaxis": {
     "gridcolor": "rgb(232,232,232)",
     "showgrid": false,
+  },
+}
+`;
+
+exports[`built-in themes (E8.1) > slide: layout values snapshot 1`] = `
+{
+  "barLine": undefined,
+  "colorscaleStops": {
+    "diverging": "3 stops [0,"#d55e00"]…",
+    "sequential": "Cividis",
+    "sequentialminus": "Cividis",
+  },
+  "colorway": [
+    "#0072b2",
+    "#d55e00",
+    "#009e73",
+    "#c474a0",
+    "#bd8200",
+    "#4795c1",
+    "#98902a",
+  ],
+  "dataTypes": [],
+  "font": {
+    "color": "#000000",
+    "family": "system-ui, sans-serif",
+    "size": 19,
+  },
+  "layoutKeys": [
+    "colorscale",
+    "colorway",
+    "font",
+    "hoverlabel",
+    "paper_bgcolor",
+    "plot_bgcolor",
+    "title",
+    "xaxis",
+    "yaxis",
+  ],
+  "paper_bgcolor": "#f4f8ff",
+  "plot_bgcolor": "#f4f8ff",
+  "xaxis": {
+    "color": "#000000",
+    "gridcolor": "#c8cbd1",
+    "zerolinecolor": "#9c9fa3",
+  },
+  "yaxis": {
+    "gridcolor": "#c8cbd1",
+  },
+}
+`;
+
+exports[`built-in themes (E8.1) > slide-dark: layout values snapshot 1`] = `
+{
+  "barLine": undefined,
+  "colorscaleStops": {
+    "diverging": "3 stops [0,"#d55e00"]…",
+    "sequential": "Cividis",
+    "sequentialminus": "Cividis",
+  },
+  "colorway": [
+    "#0072b2",
+    "#d55e00",
+    "#009e73",
+    "#cc79a7",
+    "#e69f00",
+    "#56b4e9",
+    "#f0e442",
+  ],
+  "dataTypes": [],
+  "font": {
+    "color": "#ffffff",
+    "family": "system-ui, sans-serif",
+    "size": 19,
+  },
+  "layoutKeys": [
+    "colorscale",
+    "colorway",
+    "font",
+    "hoverlabel",
+    "paper_bgcolor",
+    "plot_bgcolor",
+    "title",
+    "xaxis",
+    "yaxis",
+  ],
+  "paper_bgcolor": "#142138",
+  "plot_bgcolor": "#142138",
+  "xaxis": {
+    "color": "#ffffff",
+    "gridcolor": "#3e495c",
+    "zerolinecolor": "#697180",
+  },
+  "yaxis": {
+    "gridcolor": "#3e495c",
+  },
+}
+`;
+
+exports[`built-in themes (E8.1) > terminal: layout values snapshot 1`] = `
+{
+  "barLine": undefined,
+  "colorscaleStops": {
+    "diverging": "3 stops [0,"#d55e00"]…",
+    "sequential": "Cividis",
+    "sequentialminus": "Cividis",
+  },
+  "colorway": [
+    "#0072b2",
+    "#009e73",
+    "#d55e00",
+    "#c1729e",
+  ],
+  "dataTypes": [],
+  "font": {
+    "color": "#000000",
+    "family": "ui-monospace, monospace",
+    "size": 13,
+  },
+  "layoutKeys": [
+    "colorscale",
+    "colorway",
+    "font",
+    "hoverlabel",
+    "paper_bgcolor",
+    "plot_bgcolor",
+    "title",
+    "xaxis",
+    "yaxis",
+  ],
+  "paper_bgcolor": "#f0f7f0",
+  "plot_bgcolor": "#f0f7f0",
+  "xaxis": {
+    "color": "#000000",
+    "gridcolor": "#c5cbc5",
+    "zerolinecolor": "#9a9e9a",
+  },
+  "yaxis": {
+    "gridcolor": "#c5cbc5",
+  },
+}
+`;
+
+exports[`built-in themes (E8.1) > terminal-dark: layout values snapshot 1`] = `
+{
+  "barLine": undefined,
+  "colorscaleStops": {
+    "diverging": "3 stops [0,"#d55e00"]…",
+    "sequential": "Cividis",
+    "sequentialminus": "Cividis",
+  },
+  "colorway": [
+    "#009e73",
+    "#56b4e9",
+    "#e69f00",
+    "#cc79a7",
+  ],
+  "dataTypes": [],
+  "font": {
+    "color": "#ffffff",
+    "family": "ui-monospace, monospace",
+    "size": 13,
+  },
+  "layoutKeys": [
+    "colorscale",
+    "colorway",
+    "font",
+    "hoverlabel",
+    "paper_bgcolor",
+    "plot_bgcolor",
+    "title",
+    "xaxis",
+    "yaxis",
+  ],
+  "paper_bgcolor": "#0b120d",
+  "plot_bgcolor": "#0b120d",
+  "xaxis": {
+    "color": "#ffffff",
+    "gridcolor": "#373d39",
+    "zerolinecolor": "#636764",
+  },
+  "yaxis": {
+    "gridcolor": "#373d39",
   },
 }
 `;

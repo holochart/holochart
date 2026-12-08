@@ -23,7 +23,7 @@ import {
 import type { BundleOptions } from '../layout/bundle/index.ts';
 import type { ForceStart } from '../layout/force/warm.ts';
 import type { LayoutGraph, LayoutResult } from '../layout/types.ts';
-import { createGraphHandler, type GraphWorkerResponse } from './graph-handler.ts';
+import type { GraphWorkerResponse } from './graph-handler.ts';
 import type {
   GraphSpatialInput,
   GraphSpatialEnvelope,
@@ -192,7 +192,20 @@ export class GraphLayoutWorker {
         const graph = move ? request.graph : copyGraph(request.graph);
         return { message: { ...request, graph }, transfer: graphTransferables(graph) };
       },
-      createFallback: createGraphHandler,
+      createFallback: (post) => {
+        let handler:
+          Promise<ReturnType<typeof import('./graph-handler.ts').createGraphHandler>> | undefined;
+        return {
+          handle: (message) => {
+            handler ??= import('./graph-handler.ts').then(({ createGraphHandler }) =>
+              createGraphHandler(post, {}, () =>
+                import('./spatial-task.ts').then((m) => m.graphSpatialTasks),
+              ),
+            );
+            return handler.then((local) => local.handle(message));
+          },
+        };
+      },
       fallbackWarning: (reason) =>
         `[holochart] graph: the layout worker is not available (${reason}). Layouts run on the ` +
         'main thread, in slices. If a Content Security Policy or the bundler keeps the file ' +

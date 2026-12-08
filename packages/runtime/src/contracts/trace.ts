@@ -237,6 +237,10 @@ export interface TraceView<Calc = unknown> {
    * with `ctx.domain` / `ctx.subplot.rect` from the last `update`.
    */
   handlePointer?(event: ComponentPointerEvent): boolean | void;
+  /** Resolve an explicitly indexed hover on a trace whose points are not plain x/y arrays. */
+  hoverPointAt?(index: number, kind?: string): HoverPoint | undefined;
+  /** Highlight the keyboard or API hover using this view's pointer-hover styling. */
+  highlightHover?(point: HoverPoint | undefined): void;
   /**
    * Paint what the view draws outside the WebGL frame (its {@link TracePlotContext.domLayer}) into
    * an image export (ADR-030). `g` holds the exported frame already, in container CSS px (the

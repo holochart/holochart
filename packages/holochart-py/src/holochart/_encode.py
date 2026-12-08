@@ -1,7 +1,8 @@
 """Figures as widget state: JSON, except numeric columns, which travel as binary buffers.
 
-NumPy arrays (and pandas, Polars and Arrow columns, through NumPy) become Plotly's typed-array
-spec `{"dtype", "bdata", "shape"}` with `bdata` a memoryview. The widget manager sends memoryviews
+NumPy arrays and compatible Arrow columns become Plotly's typed-array spec
+`{"dtype", "bdata", "shape"}` with `bdata` a memoryview. Arrow-backed Polars columns can
+use the same path. The widget manager sends memoryviews
 as binary buffers and Holochart decodes the spec straight into a typed array, so a 10M-point
 column is never written as JSON numbers or base64.
 """
@@ -12,19 +13,29 @@ import binascii
 import json
 import math
 import sys
-from collections.abc import Mapping
-from typing import Any
+from collections.abc import Callable, Mapping
+from datetime import date
+from types import ModuleType
+from typing import Any, cast
+
+from ._types import FigureInput, FigureState
+
+BufferRef = Callable[[memoryview], int]
 
 # Holochart's typed-array dtypes (core/serialize/typed-array.ts).
 _DTYPES = {"i1", "u1", "i2", "u2", "i4", "u4", "f4", "f8"}
 _LITTLE = sys.byteorder == "little"
+_ARROW_DTYPES = {
+    "int8": "i1", "uint8": "u1", "int16": "i2", "uint16": "u2",
+    "int32": "i4", "uint32": "u4", "float": "f4", "double": "f8",
+}
 
 
-def _numpy():
+def _numpy() -> ModuleType | None:
     return sys.modules.get("numpy")
 
 
-def _column_array(value: Any):
+def _column_array(value: Any) -> Any:
     """A NumPy array for a pandas, Polars or Arrow column, without importing those libraries."""
     np = _numpy()
     if np is None:
@@ -48,7 +59,7 @@ def _column_array(value: Any):
     return None
 
 
-def typed_spec(array, buffer_ref=None):
+def typed_spec(array: Any, buffer_ref: BufferRef | None = None) -> FigureState | None:
     """The typed-array spec for a numeric NumPy array, or None when it is not numeric.
 
     `bdata` is a memoryview of little-endian bytes (a copy only when the array is not already
@@ -56,6 +67,8 @@ def typed_spec(array, buffer_ref=None):
     `{"buffer": index}` instead, for custom messages.
     """
     np = _numpy()
+    if np is None:
+        return None
     kind = array.dtype.kind
     if kind not in "iuf" or array.ndim not in (1, 2) or array.dtype.itemsize > 8:
         return None
@@ -86,11 +99,14 @@ def typed_spec(array, buffer_ref=None):
     return spec
 
 
-def _scalar(value: Any):
+def _scalar(value: Any) -> Any:
     if value is None or isinstance(value, (bool, str, int)):
         return value
     if isinstance(value, float):
         return value if math.isfinite(value) else None
+    if isinstance(value, date):
+        iso = value.isoformat()
+        return None if iso == "NaT" else iso
     np = _numpy()
     if np is not None and isinstance(value, np.generic):
         return _scalar(value.item())
@@ -104,7 +120,7 @@ def _scalar(value: Any):
     return json.loads(json.dumps(value, cls=encoder), parse_constant=lambda _: None)
 
 
-def _plotly_spec(value: Mapping, buffer_ref):
+def _plotly_spec(value: Mapping[str, Any], buffer_ref: BufferRef | None) -> FigureState | None:
     """plotly.py 6+ base64-encodes arrays in `to_dict()`: send their bytes instead of the text."""
     dtype = value["dtype"].lstrip("<|")
     if dtype not in _DTYPES:
@@ -124,7 +140,23 @@ def _plotly_spec(value: Mapping, buffer_ref):
     return spec
 
 
-def encode(value: Any, buffer_ref=None) -> Any:
+def _arrow_spec(value: Any, pa: ModuleType, buffer_ref: BufferRef | None) -> FigureState | None:
+    """A view into an Arrow values buffer, respecting sliced arrays' element offsets."""
+    dtype = _ARROW_DTYPES.get(str(value.type))
+    if dtype is None or value.null_count or not _LITTLE:
+        return None
+    if isinstance(value, pa.ChunkedArray):
+        value = value.chunk(0) if value.num_chunks == 1 else value.combine_chunks()
+    values = value.buffers()[1]
+    size = int(dtype[1])
+    start = value.offset * size
+    data = memoryview(values).cast("B")[start : start + len(value) * size] if values else memoryview(b"")
+    if buffer_ref is None:
+        return {"dtype": dtype, "bdata": data}
+    return {"dtype": dtype, "buffer": buffer_ref(data)}
+
+
+def encode(value: Any, buffer_ref: BufferRef | None = None) -> Any:
     """`value` as widget state: plain JSON, with numeric columns as binary typed-array specs."""
     if isinstance(value, Mapping):
         if isinstance(value.get("dtype"), str) and isinstance(value.get("bdata"), str):
@@ -141,21 +173,42 @@ def encode(value: Any, buffer_ref=None) -> Any:
         return [encode(item, buffer_ref) for item in value]
     if isinstance(value, (memoryview, bytes, bytearray)):
         return value
+    module = type(value).__module__.split(".")[0]
+    if module == "polars" and hasattr(value, "to_arrow"):
+        try:
+            value = value.to_arrow()
+        except ImportError:
+            pass  # PyArrow is optional. Polars Series can still use the NumPy path.
+    pa = sys.modules.get("pyarrow")
+    if pa is not None and isinstance(value, (pa.Table, pa.RecordBatch)):
+        return {name: encode(value.column(i), buffer_ref) for i, name in enumerate(value.schema.names)}
+    if pa is not None and isinstance(value, (pa.Array, pa.ChunkedArray)):
+        spec = _arrow_spec(value, pa, buffer_ref)
+        if spec is not None:
+            return spec
+        # Keep the existing numeric narrowing path for 64-bit integers and float16. For nullable
+        # or logical types, use Arrow scalars so validity, strings and dictionaries are respected.
+        if value.null_count or not (
+            pa.types.is_integer(value.type) or pa.types.is_floating(value.type)
+        ):
+            return encode(value.to_pylist(), buffer_ref)
     array = _column_array(value)
     if array is not None:
         spec = typed_spec(array, buffer_ref)
         if spec is not None:
             return spec
         np = _numpy()
-        if array.dtype.kind == "M":
+        if np is not None and array.dtype.kind == "M":
             return [None if str(v) == "NaT" else str(v) for v in np.datetime_as_string(array)]
         return [encode(item, buffer_ref) for item in array.tolist()]
+    if pa is not None and isinstance(value, (pa.Array, pa.ChunkedArray)):
+        return encode(value.to_pylist(), buffer_ref)
     if hasattr(value, "to_plotly_json"):
         return encode(value.to_plotly_json(), buffer_ref)
     return _scalar(value)
 
 
-def figure_state(value: Any) -> dict:
+def figure_state(value: FigureInput) -> FigureState:
     """A dict, JSON string or Plotly Figure as the widget's `figure` state."""
     if isinstance(value, str):
         value = json.loads(value)
@@ -163,15 +216,15 @@ def figure_state(value: Any) -> dict:
         value = value.to_plotly_json()
     if not isinstance(value, Mapping):
         raise TypeError("Expected a figure dictionary, JSON object, or Plotly Figure.")
-    return encode(value)
+    return cast(FigureState, encode(value))
 
 
-def message(content: dict) -> tuple[dict, list[memoryview]]:
+def message(content: FigureState) -> tuple[FigureState, list[memoryview]]:
     """A custom message and its buffers: typed-array specs refer to buffers by index."""
     buffers: list[memoryview] = []
 
-    def ref(data):
+    def ref(data: memoryview) -> int:
         buffers.append(data)
         return len(buffers) - 1
 
-    return encode(content, ref), buffers
+    return cast(FigureState, encode(content, ref)), buffers

@@ -448,7 +448,12 @@ export const sceneComponent: ComponentModule = {
   layoutSchema: sceneLayoutSchema,
   supplyLayoutDefaults(layoutIn, layoutOut, ctx) {
     supplySceneLayoutDefaults(layoutIn, layoutOut, ctx);
-    if (sceneIds(layoutOut).length > 0) layoutOut['_modebarButtons'] = sceneModebarButtons;
+    if (sceneIds(layoutOut).length > 0) {
+      const groups = layoutOut['_modebarButtons'];
+      layoutOut['_modebarButtons'] = Array.isArray(groups)
+        ? [...groups, ...sceneModebarButtons]
+        : sceneModebarButtons;
+    }
   },
   draw: {
     create: (ctx) => new SceneView(ctx),

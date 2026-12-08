@@ -50,7 +50,11 @@ def build_assets(package: Path) -> None:
     try:
         scripts = [
             (dist / name).read_text(encoding="utf-8")
-            for name in ("holochart.iife.min.js", "holochart-3d.iife.min.js")
+            for name in (
+                "holochart.iife.min.js", "holochart-3d.iife.min.js",
+                "holochart-share.iife.min.js", "holochart-a11y.iife.min.js",
+                "holochart-slides.iife.min.js",
+            )
         ]
         fonts = {
             face: "data:font/otf;base64,"
@@ -85,6 +89,18 @@ def build_assets(package: Path) -> None:
         "\n".join(line for line in script.splitlines() if not line.startswith("//# sourceMappingURL="))
         for script in scripts
     ]
+    offline_extras = ""
+    # Old bundles have these features inline already. With a split bundle, keep its companions
+    # local to the widget so raster export and selection editing still work without a CDN.
+    for chunk, hook, global_name in (
+        ("raster", "provideRasterExport", "HolochartRaster"),
+        ("selection", "provideSelectionView", "HolochartSelection"),
+    ):
+        entry = dist / f"holochart-{chunk}.iife.min.js"
+        if entry.is_file():
+            offline_extras += "\n" + entry.read_text(encoding="utf-8") + (
+                f"\nHolochart.__iife.{hook}({global_name});\n"
+            )
     source = (
         f"// Generated from @mk7s/holochart {metadata['version']}. See THIRD_PARTY_NOTICES.md.\n"
         "const holochart = (() => {\n"
@@ -94,8 +110,18 @@ def build_assets(package: Path) -> None:
         + "\n((globalThis) => {\n"
         + scripts[1]
         + "\n})(Object.assign(Object.create(globalThis), { Holochart }));\n"
+        + scripts[2]
+        + "\n"
+        + scripts[4]
+        + "\nHolochartShare.provideSlideControls(HolochartSlides);\n"
+        + "Holochart.__iife.provideShareMenu(HolochartShare.openChartShare);\n"
+        + scripts[3]
+        + "\nHolochart.__iife.provideA11yFeatures(HolochartA11y);\n"
+        + offline_extras
         + f"\nHolochart.render.configureText({{ defaultFontFaces: {json.dumps(fonts)} }});\n"
         + "return Holochart;\n})();\n"
+        + (ROOT / "frontend/theme.js").read_text(encoding="utf-8")
+        + "\n"
         + (ROOT / "frontend/widget.js").read_text(encoding="utf-8")
         + "\n"
         + (ROOT / "frontend/host.js").read_text(encoding="utf-8")

@@ -110,6 +110,7 @@ export function legendEntries(
   glyphOf: (trace: FullTrace) => LegendGlyph,
   itemsOf?: (trace: FullTrace) => readonly LegendItem[] | undefined,
   groupTitleFont?: FullFont,
+  shapeEntries: readonly LegendEntry[] = [],
 ): LegendEntry[] {
   const entries: LegendEntry[] = [];
   const shown = new Set<string>();
@@ -128,8 +129,7 @@ export function legendEntries(
         const entry: LegendEntry = {
           index: trace._index,
           key: item.key,
-          name: plainText(item.name),
-          ...markupOf(item.name),
+          ...entryText(item.name),
           group,
           rank: rankOf(trace),
           visible: item.hidden ? 'legendonly' : true,
@@ -143,8 +143,7 @@ export function legendEntries(
     }
     const entry: LegendEntry = {
       index: trace._index,
-      name: plainText(String(trace.name ?? '')),
-      ...markupOf(String(trace.name ?? '')),
+      ...entryText(String(trace.name ?? '')),
       group: legendGroupOf(trace),
       rank: rankOf(trace),
       visible: trace.visible,
@@ -154,6 +153,7 @@ export function legendEntries(
     entries.push(entry);
     if (title) titles.set(entry, title);
   }
+  entries.push(...shapeEntries);
   const flags = traceorder.split('+');
   const sorted = [...entries].sort((a, b) => a.rank - b.rank);
   let groups: LegendEntry[][] = [sorted];
@@ -177,11 +177,12 @@ export function legendEntries(
     if (!titled || !groupTitleFont) return group;
     const t = titles.get(titled) as GroupTitleIn;
     const g = first.group;
-    const anyShown = fullData.some((tr) => legendGroupOf(tr) === g && tr.visible === true);
+    const anyShown =
+      group.some((entry) => entry.visible === true) ||
+      fullData.some((tr) => legendGroupOf(tr) === g && tr.visible === true);
     const title: LegendEntry = {
       index: first.index,
-      name: plainText(t.text),
-      ...markupOf(t.text),
+      ...entryText(t.text),
       group: g,
       rank: first.rank,
       visible: anyShown ? true : 'legendonly',
@@ -195,9 +196,9 @@ export function legendEntries(
   });
 }
 
-/** `{ markup }` for a name with tags or entities, else nothing (plain names stay plain). */
-function markupOf(name: string): { markup?: string } {
-  return /[<&]/.test(name) ? { markup: name } : {};
+/** Text for keyboard access and optional original markup to paint. */
+export function entryText(name: string): { name: string; markup?: string } {
+  return { name: plainText(name), ...(/[<&]/.test(name) ? { markup: name } : {}) };
 }
 
 /** A laid-out item, relative to the legend's top-left corner. @internal */

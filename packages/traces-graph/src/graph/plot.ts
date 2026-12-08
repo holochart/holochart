@@ -110,6 +110,7 @@ import {
   getChart,
   type Chart,
   type ComponentPointerEvent,
+  type HoverPoint,
   type TracePlotContext,
   type TraceRenderer,
   type TraceUpdatePlan,
@@ -122,7 +123,7 @@ import { pinnedNodes } from './drag.ts';
 import { frameOf, nodeScaleOf, showFrame, type GraphFrame } from './frame.ts';
 import { splitGeometry, type LinkGeometry } from './geometry.ts';
 import { EMPHASIS_LABELS_MAX, emphasizedOrder, type Emphasis } from './highlight.ts';
-import { nodeAt } from './hover.ts';
+import { nodeAt, nodeHoverPoint, partHoverinfo } from './hover.ts';
 import { GraphInteraction } from './interact.ts';
 import { cullLabels, LABEL_GAP, labelPriority, nodePlacements } from './labels.ts';
 import { currentLinks, drawnLinks, type DrawnLinks } from './links.ts';
@@ -476,6 +477,29 @@ class GraphView implements TraceView<GraphCalc> {
     this.#animation.stop();
     this.#stopFold();
     this.#interaction.dispose();
+  }
+
+  hoverPointAt(index: number, kind?: string): HoverPoint | undefined {
+    const { calc, trace, transform, fullLayout, subplot } = this.#ctx;
+    if (
+      kind === 'link' ||
+      !Number.isInteger(index) ||
+      index < 0 ||
+      index >= calc.model.nodes ||
+      frameOf(calc).hidden?.[index] === 1 ||
+      partHoverinfo(trace, 'node') === 'skip'
+    )
+      return undefined;
+    return nodeHoverPoint(calc, trace, index, {
+      transform,
+      fullLayout,
+      xaxis: subplot?.xaxis,
+      yaxis: subplot?.yaxis,
+    });
+  }
+
+  highlightHover(point: HoverPoint | undefined): void {
+    this.#interaction.highlightHover(point);
   }
 
   /**

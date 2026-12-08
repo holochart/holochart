@@ -30,6 +30,10 @@ const icon = (...paths: string[]): ModebarIcon => ({ paths });
 
 /** The built-in modebar glyphs, reusable as `icon` of custom buttons. */
 export const modebarIcons = {
+  /** Arrow out of a tray: share a chart. */
+  share: icon('M11 3h2v11h-2zM7 7l5-5 5 5-1.4 1.4L12 4.8 8.4 8.4zM3 12h2v7h14v-7h2v9H3z'),
+  copy: icon('M8 7h13v15H8zm2 2v11h9V9zM3 2h13v3h-2V4H5v11h1v2H3z'),
+  csv: icon('M3 3h18v18H3zm2 5v4h6V8zm8 0v4h6V8zm-8 6v5h6v-5zm8 0v5h6v-5z'),
   /** Camera: download image. */
   camera: icon(
     'M8.5 4 7 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3l-1.5-2h-7zM12 8.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z',

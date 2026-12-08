@@ -7,7 +7,12 @@ import { geoCoordinateFrame } from '../geo/coordinate-frame.ts';
  */
 import type { FullLayout, LayoutDefaultsContext } from '@mk7s/holochart-core';
 import type { SyncTraceModule } from '@mk7s/holochart-runtime';
-import { coloraxisLayoutSchema, scatter } from '@mk7s/holochart-traces-basic';
+import {
+  coloraxisLayoutSchema,
+  scatterColorbar,
+  scatterLegendIcon,
+  supplyColoraxisDefaults,
+} from '@mk7s/holochart-traces-basic';
 import { lazyA11y, viewKit } from '../a11y-loader.ts';
 import { geoCrossTraceLayout } from '../geo/cross-trace.ts';
 import { geoSubplotDomain } from '../geo/domain.ts';
@@ -44,7 +49,7 @@ export const scattergeo: SyncTraceModule<ScattergeoCalc, typeof scattergeoAttrib
     ctx: LayoutDefaultsContext,
   ) => {
     supplyGeoLayoutDefaults(layoutIn, layoutOut, ctx);
-    scatter.supplyLayoutDefaults?.(layoutIn, layoutOut, ctx);
+    supplyColoraxisDefaults(layoutIn, layoutOut, ctx);
   },
   subplotDomain: geoSubplotDomain,
   calc: calcScattergeo,
@@ -64,8 +69,8 @@ export const scattergeo: SyncTraceModule<ScattergeoCalc, typeof scattergeoAttrib
   ),
   selectPoints: scattergeoSelectPoints,
   eventData: scattergeoEventData,
-  legendIcon: (trace, ctx) => scatter.legendIcon!(trace, ctx),
-  colorbar: (trace, ctx) => scatter.colorbar!(trace, ctx),
+  legendIcon: scatterLegendIcon,
+  colorbar: scatterColorbar,
   describe: describeScattergeo,
 };
 

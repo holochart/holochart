@@ -6,8 +6,8 @@
  * as in Plotly only traces with markers or text select.
  */
 import type { FullTrace } from '@mk7s/holochart-core';
-import type { HoverContext, SelectionQuery } from '@mk7s/holochart-runtime';
-import { scatter } from '@mk7s/holochart-traces-basic';
+import type { SelectionQuery } from '@mk7s/holochart-runtime';
+import { scatterSelectPoints } from '@mk7s/holochart-traces-basic';
 import type { ScattergeoCalc } from './calc.ts';
 import { geoPositions, subplotFrame } from './positions.ts';
 
@@ -15,7 +15,6 @@ export function scattergeoSelectPoints(
   calc: ScattergeoCalc,
   trace: FullTrace,
   query: SelectionQuery,
-  ctx: HoverContext,
 ): number[] {
   const subplot = calc.subplot;
   const positions = subplot && !calc.unresolved ? geoPositions(calc, subplot) : undefined;
@@ -32,5 +31,5 @@ export function scattergeoSelectPoints(
     ...(source.polygon ? { polygon: source.polygon.map(([x, y]) => toBase(x, y)) } : {}),
   };
   // Reuse the frame's projected-position index; do not project every selected point again.
-  return scatter.selectPoints!(positions.scatter, trace, q, ctx);
+  return scatterSelectPoints(positions.scatter, trace, q);
 }

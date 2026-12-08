@@ -1,7 +1,12 @@
 import { ignoreRejection } from './errors.ts';
 import type { ChartState } from './state.ts';
 import type { Plan } from './types.ts';
-import type { FullLayout, FullTrace, LayoutSelection } from '@mk7s/holochart-core';
+import {
+  isArrayLike,
+  type FullLayout,
+  type FullTrace,
+  type LayoutSelection,
+} from '@mk7s/holochart-core';
 import { selectionsOf, selectionQuery, selectionFromQuery } from '../fx/selections.ts';
 import { entries } from './interaction.ts';
 import { buildPoint } from '../fx/hover.ts';
@@ -117,6 +122,7 @@ export function commitSelection(
   if (runtime.areas.has(sp)) return undefined;
   const sel = selectionFromQuery(query, sp.xaxis, sp.yaxis);
   if (!sel) return undefined;
+  Object.assign(sel, runtime.full?.fullLayout['newselection']);
   const current = runtime.figure.layout['selections'];
   const list = shift && Array.isArray(current) ? [...(current as unknown[]), sel] : [sel];
   runtime.chart
@@ -139,10 +145,7 @@ export function selectionOf(runtime: ChartState, index: number): readonly number
   if (slot && slot.selection !== undefined) return slot.selection;
   const trace = runtime.full?.fullData[index];
   const v = trace ? traceAttr(trace, runtime.figure.data[index], 'selectedpoints') : undefined;
-  if (Array.isArray(v) || (ArrayBuffer.isView(v) && !(v instanceof DataView))) {
-    return Array.from(v as ArrayLike<number>, Number);
-  }
-  return null;
+  return isArrayLike(v) ? Array.from(v, Number) : null;
 }
 
 /** The input `selectedpoints` changed (restyle / react): it wins over the interactive selection. */

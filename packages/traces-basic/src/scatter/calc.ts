@@ -91,7 +91,13 @@ export interface ScatterCalc {
    * runtime then drops `plan.append`).
    * Cleared on `previous` when the next streamed calc is made, so at most two calcs stay alive.
    */
-  appendOf?: { readonly previous: ScatterCalc; readonly append: TraceAppend } | undefined;
+  appendOf?:
+    | {
+        readonly previous: ScatterCalc;
+        readonly append: TraceAppend;
+        readonly createLinePath: () => import('./line-stream.ts').LinePathStream;
+      }
+    | undefined;
   /** Stacking (E9.4), set by `crossTraceCalc` for traces in a `stackgroup`. */
   stack?: ScatterStack | undefined;
   /** Fill linking (E9.4), set by `crossTraceCalc`. */
@@ -116,6 +122,16 @@ function coordinates(
   const values = trace[letter];
   if (isArrayLike(values)) {
     const data = headPoints(values as ArrayLike<unknown>, length);
+    // An untransformed Float64 column is already in calc space. Share it rather than keeping
+    // an extra 8 bytes per coordinate, especially for large Arrow / notebook scatter datasets.
+    // As with the typed-array inputs in d2lArray, downstream consumers treat non-finite values
+    // as missing. Period alignment, streaming and stacking write into their own buffers.
+    if (
+      data instanceof Float64Array &&
+      (!scale ||
+        ((scale.type === 'linear' || scale.type === 'date') && !scale.breaks && !scale.definition))
+    )
+      return data;
     if (scale) return scale.d2lArray(data, new Float64Array(length));
     return toFloat64Array(data);
   }
@@ -277,7 +293,7 @@ export function writeMarkerPadding(
   }
 }
 
-/** Scatter calc: linearize coordinates on the trace's axes, resolve marker sizes and error bars. */
+/** Scatter calc: linearize coordinates on the trace's axes, resolve marker sizes and error bars. @internal */
 export function calcScatter(trace: FullTrace, ctx: CalcContext): ScatterCalc {
   const length = typeof trace['_length'] === 'number' ? trace['_length'] : 0;
   const x = aligned(trace, 'x', coordinates(trace, 'x', length, ctx.xaxis?.scale), ctx.xaxis);

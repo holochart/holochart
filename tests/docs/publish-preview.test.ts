@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import {
   cpSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -13,7 +14,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { PAGES_ASSET_BYTE_LIMIT, leanPagesToOmit } from '../../scripts/docs-pages-assets.mjs';
+import {
+  PAGES_ASSET_BYTE_LIMIT,
+  SHARING_VIEWER_SCRIPTS,
+  leanPagesToOmit,
+} from '../../scripts/docs-pages-assets.mjs';
 
 let root: string;
 let script: string;
@@ -28,8 +33,12 @@ beforeEach(() => {
   );
   const dist = join(root, 'apps/docs/.vitepress/dist');
   mkdirSync(join(dist, 'v'), { recursive: true });
+  mkdirSync(join(dist, 'playground'));
+  mkdirSync(join(dist, 'viewer-assets'));
   writeFileSync(join(dist, 'index.html'), '<title>Full docs</title>');
   writeFileSync(join(dist, 'v/index.html'), '<title>Viewer</title>');
+  writeFileSync(join(dist, 'playground/index.html'), '<title>Playground</title>');
+  for (const file of SHARING_VIEWER_SCRIPTS) writeFileSync(join(dist, 'viewer-assets', file), '');
   writeFileSync(join(dist, '_headers'), '/holochart/*\n  X-Content-Type-Options: nosniff\n');
   mkdirSync(join(root, 'scripts'));
   script = join(root, 'scripts/publish-docs-mk7s.mjs');
@@ -80,6 +89,14 @@ describe('full docs staging without upload', () => {
     expect(readFileSync(join(staged, '_headers'), 'utf8')).not.toContain('noindex');
     expect(() => stage('--branch', 'preview')).toThrow(/EEXIST/);
     expect(readFileSync(join(staged, '_headers'), 'utf8')).not.toContain('noindex');
+  });
+
+  it('refuses to stage a stale viewer without the PowerPoint writer', () => {
+    rmSync(join(root, 'apps/docs/.vitepress/dist/viewer-assets/holochart-pptx-export.js'));
+    expect(() => stage('--branch', 'preview')).toThrow(
+      /missing viewer-assets\/holochart-pptx-export\.js\. Rebuild the docs/,
+    );
+    expect(existsSync(staged)).toBe(false);
   });
 
   it('allows a rendered localhost snippet but refuses real loopback links', () => {

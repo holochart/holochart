@@ -29,6 +29,21 @@ function calcOf(trace: FullTrace, axes: { x?: AxisInfo; y?: AxisInfo } = {}): Sc
   return scatter.calc!(trace, ctx) as ScatterCalc;
 }
 
+describe('scatter calc: typed numeric columns', () => {
+  it('shares a Float64 column when linear axes need no transform', () => {
+    const x = Float64Array.of(1, 10, 100, 1000);
+    const y = Float64Array.of(3, NaN, 5);
+    const [trace] = defaults([{ x, y, mode: 'markers' }]);
+    const linear = calcOf(trace!);
+    expect(linear.x).toEqual(x.subarray(0, 3));
+    expect(linear.x.buffer).toBe(x.buffer);
+    expect(linear.y).toBe(y);
+    const log = calcOf(trace!, { x: axisInfo('log') });
+    expect(log.x).toEqual(Float64Array.of(0, 1, 2));
+    expect(log.x.buffer).not.toBe(x.buffer);
+  });
+});
+
 describe('scatter calc: implicit coordinates on a log axis', () => {
   it('steps x0 + i·dx on the data values, then takes log10', () => {
     const [trace] = defaults([{ y: [5, 6, 7], x0: 1, dx: 9, mode: 'markers' }]);

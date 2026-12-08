@@ -117,7 +117,17 @@ export const effectsComponent: ComponentModule = {
   supplyLayoutDefaults: supplyEffectsDefaults,
   draw: lazyRenderer({
     name: 'effects',
-    used: (ctx) => effectsEnabled(ctx.fullLayout),
+    used: ({ fullLayout, chart }) => {
+      if (!effectsEnabled(fullLayout)) return false;
+      const tilt = fullLayout['view3d'];
+      // Flat plots can use a presentation preset without loading any 3D code.
+      return (
+        (isPlainObject(tilt) && tilt['enabled'] === true) ||
+        chart?.three.viewports.some(
+          (vp) => vp.kind === '3d' && vp.name.startsWith('subplot-scene'),
+        ) === true
+      );
+    },
     load: () =>
       Promise.all([loadPresentationEffects(), loadEffectsView()]).then(
         ([render, { EffectsView }]) =>

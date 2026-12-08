@@ -17,7 +17,7 @@ import { tableAttributes } from './attributes.ts';
 import { calcTable, type TableCalc } from './calc.ts';
 import { supplyTableDefaults } from './defaults.ts';
 import { describeTable } from './describe.ts';
-import { tableRenderer } from './plot.ts';
+import { tableRenderer } from './renderer.ts';
 
 export const table: SyncTraceModule<TableCalc, typeof tableAttributes.children> = {
   type: 'table',

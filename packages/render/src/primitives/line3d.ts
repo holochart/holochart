@@ -111,6 +111,8 @@ export interface Line3DOptions {
   renderOrder?: number;
   /** Min interval between dash-phase recomputes while the camera moves. Default 50 ms. */
   dashThrottleMs?: number;
+  /** Anchor dashes to distances along the path in world units, rather than screen pixels. */
+  dashSpace?: 'screen' | 'world';
   /** Clock override (tests). */
   clock?: ThrottleClock;
 }
@@ -167,6 +169,7 @@ export class Line3D implements Primitive<Line3DData>, PickablePrimitive {
   readonly #viewportUniforms = createViewportUniforms();
   readonly #data: Line3DData;
   readonly #throttle: ReturnType<typeof createThrottle>;
+  readonly #dashWorld: boolean;
   /** World → clip matrix the dash phase was computed with (float64, column-major). */
   readonly #clip = new Float64Array(16);
   readonly #tmp = new Matrix4();
@@ -181,6 +184,7 @@ export class Line3D implements Primitive<Line3DData>, PickablePrimitive {
 
   constructor(ctx: PrimitiveContext, data: Partial<Line3DData> = {}, options: Line3DOptions = {}) {
     this.#ctx = ctx;
+    this.#dashWorld = options.dashSpace === 'world';
     this.#data = { x: new Float64Array(0), y: new Float64Array(0), ...DEFAULTS };
     this.material = createPrimitiveMaterial({
       vertexShader: LINE3D_VERTEX_SHADER,
@@ -411,6 +415,7 @@ export class Line3D implements Primitive<Line3DData>, PickablePrimitive {
       res.y,
       dashPeriod(this.#dashPattern),
       this.#buffers.dist,
+      this.#dashWorld ? this.object.matrixWorld.elements : undefined,
     );
     this.#buffers.distBuffer.needsUpdate = true;
   }

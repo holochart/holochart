@@ -48,6 +48,8 @@ export interface DescribeInput {
   readonly onParts?: (load: Promise<unknown>) => void;
   /** Whether to build data tables (`config.a11y.dataTable` is not `false`). Default: `true`. */
   readonly tables?: boolean;
+  /** Explicit row limit for a plotted-data export, which leaves hidden traces out. */
+  readonly maxRows?: number | undefined;
 }
 
 /** What the summary code gets: visible traces' insights and the first axes' titles. */
@@ -116,8 +118,13 @@ export function describeChart(input: DescribeInput): ChartDescription {
     if (trace.visible !== true) summary += ' Hidden (shown in the legend only).';
     traces.push(summary);
     const table = described?.table;
-    if (table && table.columns.length > 0 && input.tables !== false) {
-      const rows = table.rows.slice(0, MAX_TABLE_ROWS);
+    if (
+      table &&
+      table.columns.length > 0 &&
+      input.tables !== false &&
+      (input.maxRows === undefined || trace.visible === true)
+    ) {
+      const rows = table.rows.slice(0, input.maxRows ?? MAX_TABLE_ROWS);
       const total = Math.max(table.total ?? table.rows.length, rows.length);
       const base = accessibleText(table.caption) || traceNameText(trace['name'], index);
       tables.push({
@@ -156,6 +163,37 @@ export function describeChart(input: DescribeInput): ChartDescription {
   };
 }
 
+/** A shown trace's insight (V3-AG8), with what identifies it. */
+export interface InsightEntry {
+  readonly trace: number;
+  readonly name: string;
+  readonly type: string;
+  readonly insight: TraceInsight;
+}
+
+/**
+ * The insights of the shown traces (`visible: true`), as {@link describeChart} collects them for
+ * the overview, without building tables or sentences.
+ */
+export function traceInsights(input: DescribeInput): InsightEntry[] {
+  const out: InsightEntry[] = [];
+  input.fullData.forEach((trace, index) => {
+    if (trace.visible !== true) return;
+    const calc = input.calc(index);
+    if (!calc) return;
+    const described = describeTrace(input.module(index), trace, calc.value, index, input);
+    const insight = described?.insight;
+    if (!insight) return;
+    out.push({
+      trace: index,
+      name: traceNameText(trace['name'], index),
+      type: trace.type,
+      insight,
+    });
+  });
+  return out;
+}
+
 /** Titles of the first x and y axes, for the overview's "y by x". */
 function axisTitles(axes: readonly AxisInfo[]): { xTitle?: string; yTitle?: string } {
   const title = (letter: string): string | undefined =>
@@ -174,7 +212,24 @@ export function chartSummary(kinds: readonly string[], traces: number): string {
 }
 
 /** `config.ariaLabel` ?? `layout.meta.description` ?? title + summary. */
-function chartLabel(input: DescribeInput, summary: string): string {
+/** Name the host immediately without running any trace's describe method or loading a chunk. */
+export function initialChartLabel(
+  input: Pick<DescribeInput, 'fullConfig' | 'fullLayout' | 'fullData'>,
+): string {
+  const kinds = new Set<string>();
+  let count = 0;
+  for (const trace of input.fullData) {
+    if (trace.visible !== true) continue;
+    kinds.add(trace.type);
+    count++;
+  }
+  return chartLabel(input, chartSummary([...kinds], count));
+}
+
+function chartLabel(
+  input: Pick<DescribeInput, 'fullConfig' | 'fullLayout'>,
+  summary: string,
+): string {
   const own = accessibleText(input.fullConfig?.['ariaLabel']);
   if (own) return own;
   // `meta` is `any` (Plotly's templating data, `%{meta.key}`): only an object's `description`.
@@ -249,7 +304,7 @@ function describeTrace(
         fullLayout: input.fullLayout,
         xaxis: axisOf(input, trace['xaxis']),
         yaxis: axisOf(input, trace['yaxis']),
-        maxRows: MAX_TABLE_ROWS,
+        maxRows: input.maxRows ?? MAX_TABLE_ROWS,
       }) ?? undefined
     );
   } catch (error) {

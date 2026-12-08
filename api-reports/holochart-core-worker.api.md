@@ -7,6 +7,14 @@
 
 ```ts
 
+// Warning: (ae-forgotten-export) The symbol "StyleFunction" needs to be exported by the entry point worker.d.ts
+// Warning: (ae-forgotten-export) The symbol "TypedArray" needs to be exported by the entry point worker.d.ts
+//
+// @experimental
+type Accessor<T, O> = O extends {
+    arrayOk: true;
+} ? StyleFunction<Exclude<T, TypedArray | readonly unknown[]>> : never;
+
 // @internal
 interface AlignedPeriods {
     ends: Float64Array;
@@ -30,6 +38,11 @@ interface AlignPeriodOptions {
     period: unknown;
     period0?: unknown;
 }
+
+// @experimental (undocumented)
+type ArrayOk<T, O> = O extends {
+    arrayOk: true;
+} ? T | readonly T[] : T;
 
 // @experimental
 interface AttrConstraints {
@@ -131,6 +144,20 @@ interface Children {
     readonly [key: string]: SchemaNode;
 }
 
+// Warning: (ae-forgotten-export) The symbol "ArrayOk" needs to be exported by the entry point worker.d.ts
+// Warning: (ae-forgotten-export) The symbol "ChoiceOptions" needs to be exported by the entry point worker.d.ts
+// Warning: (ae-forgotten-export) The symbol "Accessor" needs to be exported by the entry point worker.d.ts
+//
+// @experimental (undocumented)
+type Choice<T, A extends boolean, D extends boolean> = AttrSpec<Accessor<ArrayOk<T, ChoiceOptions<A>>, ChoiceOptions<A>> | ArrayOk<T, ChoiceOptions<A>>, (D extends true ? never : undefined) | ArrayOk<T, ChoiceOptions<A>>>;
+
+// @experimental (undocumented)
+type ChoiceOptions<A extends boolean> = A extends true ? {
+    arrayOk: true;
+} : {
+    arrayOk?: false;
+};
+
 // @internal
 export function cleanNumber(v: unknown): number;
 
@@ -184,8 +211,6 @@ export function createWorkerBreakMap(breaks: readonly RangeBreakInput[] | undefi
 // @experimental
 export function createWorkerScale(options: ScaleOptions): Scale;
 
-// Warning: (ae-forgotten-export) The symbol "TypedArray" needs to be exported by the entry point worker.d.ts
-//
 // @experimental
 type DataArray = TypedArray | readonly unknown[];
 
@@ -208,8 +233,25 @@ type EditFlag = (typeof EDIT_FLAGS)[number];
 // @experimental
 type EditType = EditFlag | readonly EditFlag[];
 
+// @experimental (undocumented)
+type EnumChoice<V extends readonly PrimitiveValue[], C extends boolean> = (C extends true ? string & {} : never) | V[number];
+
+// Warning: (ae-forgotten-export) The symbol "Choice" needs to be exported by the entry point worker.d.ts
+// Warning: (ae-forgotten-export) The symbol "EnumChoice" needs to be exported by the entry point worker.d.ts
+//
+// @internal
+type EnumeratedAttrSpec<Values extends readonly PrimitiveValue[], PerPoint extends boolean, Defaulted extends boolean, Custom extends boolean> = Choice<EnumChoice<Values, Custom>, PerPoint, Defaulted>;
+
 // @internal
 export function expandRange(range: readonly [number, number]): [number, number];
+
+// @experimental (undocumented)
+type FlagChoice<F extends readonly string[], E extends readonly PrimitiveValue[]> = E[number] | F[number] | `${F[number]}+${string}`;
+
+// Warning: (ae-forgotten-export) The symbol "FlagChoice" needs to be exported by the entry point worker.d.ts
+//
+// @internal
+type FlaglistAttrSpec<Flags extends readonly string[], Extra extends readonly PrimitiveValue[], PerPoint extends boolean, Defaulted extends boolean> = Choice<FlagChoice<Flags, Extra>, PerPoint, Defaulted>;
 
 // @experimental
 export function formatDate(ms: number): string | undefined;
@@ -285,20 +327,20 @@ export interface FullTrace {
 // @experimental
 const gridSchema: ObjectNode<{
     readonly rows: AttrSpec<number, number | undefined>;
-    readonly roworder: AttrSpec<"bottom to top" | "top to bottom", "bottom to top" | "top to bottom">;
+    readonly roworder: EnumeratedAttrSpec<readonly ["top to bottom", "bottom to top"], false, true, false>;
     readonly columns: AttrSpec<number, number | undefined>;
     readonly subplots: AttrSpec<string[][], string[][] | undefined>;
     readonly xaxes: AttrSpec<string[], string[] | undefined>;
     readonly yaxes: AttrSpec<string[], string[] | undefined>;
-    readonly pattern: AttrSpec<"coupled" | "independent", "coupled" | "independent">;
+    readonly pattern: EnumeratedAttrSpec<readonly ["independent", "coupled"], false, true, false>;
     readonly xgap: AttrSpec<number, number | undefined>;
     readonly ygap: AttrSpec<number, number | undefined>;
     readonly domain: ObjectNode<{
         readonly x: AttrSpec<[number, number], [number, number]>;
         readonly y: AttrSpec<[number, number], [number, number]>;
     }>;
-    readonly xside: AttrSpec<"bottom plot" | "bottom" | "top plot" | "top", "bottom plot" | "bottom" | "top plot" | "top">;
-    readonly yside: AttrSpec<"left plot" | "left" | "right plot" | "right", "left plot" | "left" | "right plot" | "right">;
+    readonly xside: EnumeratedAttrSpec<readonly ["bottom", "bottom plot", "top plot", "top"], false, true, false>;
+    readonly yside: EnumeratedAttrSpec<readonly ["left", "left plot", "right plot", "right"], false, true, false>;
 }>;
 
 // Warning: (ae-forgotten-export) The symbol "FullObject" needs to be exported by the entry point worker.d.ts
@@ -355,49 +397,49 @@ const layoutSchema: ObjectNode<{
     readonly paper_bgcolor: AttrSpec<string, string>;
     readonly plot_bgcolor: AttrSpec<string, string>;
     readonly font: ObjectNode<{
-        readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", "all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase">;
-        readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", "lower" | "normal" | "upper" | "word caps">;
-        readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`>;
+        readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, true, false>;
+        readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, true, false>;
+        readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, true>;
         readonly shadow: AttrSpec<string, string>;
         readonly family: AttrSpec<string, string>;
         readonly size: AttrSpec<number, number>;
         readonly color: AttrSpec<string, string>;
         readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number>;
-        readonly style: AttrSpec<"italic" | "normal", "italic" | "normal">;
+        readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, true, false>;
     }>;
     readonly colorway: AttrSpec<readonly string[], string[]>;
     readonly template: AttrSpec<unknown, unknown>;
     readonly title: ObjectNode<{
         readonly text: AttrSpec<string, string>;
         readonly font: ObjectNode<{
-            readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", ("all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase") | undefined>;
-            readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", ("lower" | "normal" | "upper" | "word caps") | undefined>;
-            readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
+            readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+            readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+            readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
             readonly shadow: AttrSpec<string, string | undefined>;
             readonly family: AttrSpec<string, string | undefined>;
             readonly size: AttrSpec<number, number | undefined>;
             readonly color: AttrSpec<string, string | undefined>;
             readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-            readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
+            readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
         }>;
         readonly x: AttrSpec<number, number>;
         readonly y: AttrSpec<"auto" | number, "auto" | number>;
-        readonly xref: AttrSpec<"container" | "paper", "container" | "paper">;
-        readonly yref: AttrSpec<"container" | "paper", "container" | "paper">;
-        readonly xanchor: AttrSpec<"auto" | "center" | "left" | "right", "auto" | "center" | "left" | "right">;
-        readonly yanchor: AttrSpec<"auto" | "bottom" | "middle" | "top", "auto" | "bottom" | "middle" | "top">;
+        readonly xref: EnumeratedAttrSpec<readonly ["container", "paper"], false, true, false>;
+        readonly yref: EnumeratedAttrSpec<readonly ["container", "paper"], false, true, false>;
+        readonly xanchor: EnumeratedAttrSpec<readonly ["auto", "left", "center", "right"], false, true, false>;
+        readonly yanchor: EnumeratedAttrSpec<readonly ["auto", "top", "middle", "bottom"], false, true, false>;
     }>;
     readonly showlegend: AttrSpec<boolean, boolean | undefined>;
     readonly uniformtext: ObjectNode<{
-        readonly mode: AttrSpec<"hide" | "show" | false, "hide" | "show" | false>;
+        readonly mode: EnumeratedAttrSpec<readonly [false, "hide", "show"], false, true, false>;
         readonly minsize: AttrSpec<number, number>;
     }>;
-    readonly hovermode: AttrSpec<"closest" | "x unified" | "x" | "y unified" | "y" | false, "closest" | "x unified" | "x" | "y unified" | "y" | false>;
-    readonly dragmode: AttrSpec<"drawcircle" | "drawclosedpath" | "drawline" | "drawopenpath" | "drawrect" | "lasso" | "orbit" | "pan" | "select" | "turntable" | "zoom" | false, "drawcircle" | "drawclosedpath" | "drawline" | "drawopenpath" | "drawrect" | "lasso" | "orbit" | "pan" | "select" | "turntable" | "zoom" | false>;
+    readonly hovermode: EnumeratedAttrSpec<readonly ["x", "y", "closest", false, "x unified", "y unified"], false, true, false>;
+    readonly dragmode: EnumeratedAttrSpec<readonly ["zoom", "pan", "select", "lasso", "drawclosedpath", "drawopenpath", "drawline", "drawrect", "drawcircle", "orbit", "turntable", false], false, true, false>;
     readonly transition: ObjectNode<{
         readonly duration: AttrSpec<number, number>;
-        readonly easing: AttrSpec<"back" | "back-in" | "back-in-out" | "back-out" | "bounce" | "bounce-in" | "bounce-in-out" | "bounce-out" | "circle" | "circle-in" | "circle-in-out" | "circle-out" | "cubic" | "cubic-in" | "cubic-in-out" | "cubic-out" | "elastic" | "elastic-in" | "elastic-in-out" | "elastic-out" | "exp" | "exp-in" | "exp-in-out" | "exp-out" | "linear" | "linear-in" | "linear-in-out" | "linear-out" | "quad" | "quad-in" | "quad-in-out" | "quad-out" | "sin" | "sin-in" | "sin-in-out" | "sin-out", "back" | "back-in" | "back-in-out" | "back-out" | "bounce" | "bounce-in" | "bounce-in-out" | "bounce-out" | "circle" | "circle-in" | "circle-in-out" | "circle-out" | "cubic" | "cubic-in" | "cubic-in-out" | "cubic-out" | "elastic" | "elastic-in" | "elastic-in-out" | "elastic-out" | "exp" | "exp-in" | "exp-in-out" | "exp-out" | "linear" | "linear-in" | "linear-in-out" | "linear-out" | "quad" | "quad-in" | "quad-in-out" | "quad-out" | "sin" | "sin-in" | "sin-in-out" | "sin-out">;
-        readonly ordering: AttrSpec<"layout first" | "traces first", "layout first" | "traces first">;
+        readonly easing: EnumeratedAttrSpec<readonly ["linear", "quad", "cubic", "sin", "exp", "circle", "elastic", "back", "bounce", "linear-in", "quad-in", "cubic-in", "sin-in", "exp-in", "circle-in", "elastic-in", "back-in", "bounce-in", "linear-out", "quad-out", "cubic-out", "sin-out", "exp-out", "circle-out", "elastic-out", "back-out", "bounce-out", "linear-in-out", "quad-in-out", "cubic-in-out", "sin-in-out", "exp-in-out", "circle-in-out", "elastic-in-out", "back-in-out", "bounce-in-out"], false, true, false>;
+        readonly ordering: EnumeratedAttrSpec<readonly ["layout first", "traces first"], false, true, false>;
     }>;
     readonly uirevision: AttrSpec<unknown, unknown>;
     readonly datarevision: AttrSpec<unknown, unknown>;
@@ -405,20 +447,20 @@ const layoutSchema: ObjectNode<{
     readonly meta: AttrSpec<unknown, unknown>;
     readonly grid: ObjectNode<{
         readonly rows: AttrSpec<number, number | undefined>;
-        readonly roworder: AttrSpec<"bottom to top" | "top to bottom", "bottom to top" | "top to bottom">;
+        readonly roworder: EnumeratedAttrSpec<readonly ["top to bottom", "bottom to top"], false, true, false>;
         readonly columns: AttrSpec<number, number | undefined>;
         readonly subplots: AttrSpec<string[][], string[][] | undefined>;
         readonly xaxes: AttrSpec<string[], string[] | undefined>;
         readonly yaxes: AttrSpec<string[], string[] | undefined>;
-        readonly pattern: AttrSpec<"coupled" | "independent", "coupled" | "independent">;
+        readonly pattern: EnumeratedAttrSpec<readonly ["independent", "coupled"], false, true, false>;
         readonly xgap: AttrSpec<number, number | undefined>;
         readonly ygap: AttrSpec<number, number | undefined>;
         readonly domain: ObjectNode<{
             readonly x: AttrSpec<[number, number], [number, number]>;
             readonly y: AttrSpec<[number, number], [number, number]>;
         }>;
-        readonly xside: AttrSpec<"bottom plot" | "bottom" | "top plot" | "top", "bottom plot" | "bottom" | "top plot" | "top">;
-        readonly yside: AttrSpec<"left plot" | "left" | "right plot" | "right", "left plot" | "left" | "right plot" | "right">;
+        readonly xside: EnumeratedAttrSpec<readonly ["bottom", "bottom plot", "top plot", "top"], false, true, false>;
+        readonly yside: EnumeratedAttrSpec<readonly ["left", "left plot", "right plot", "right"], false, true, false>;
     }>;
     readonly xaxis: ObjectNode<{
         readonly rangeslider: ObjectNode<{
@@ -430,7 +472,7 @@ const layoutSchema: ObjectNode<{
             readonly autorange: AttrSpec<boolean, boolean | undefined>;
             readonly range: AttrSpec<[unknown, unknown], [unknown, unknown] | undefined>;
             readonly yaxis: ObjectNode<{
-                readonly rangemode: AttrSpec<"auto" | "fixed" | "match", ("auto" | "fixed" | "match") | undefined>;
+                readonly rangemode: EnumeratedAttrSpec<readonly ["auto", "fixed", "match"], false, false, false>;
                 readonly range: AttrSpec<[unknown, unknown], [unknown, unknown] | undefined>;
             }>;
         }>;
@@ -438,25 +480,25 @@ const layoutSchema: ObjectNode<{
             readonly visible: AttrSpec<boolean, boolean | undefined>;
             readonly buttons: ItemsNode<{
                 readonly visible: AttrSpec<boolean, boolean>;
-                readonly step: AttrSpec<"all" | "day" | "hour" | "minute" | "month" | "second" | "year", "all" | "day" | "hour" | "minute" | "month" | "second" | "year">;
-                readonly stepmode: AttrSpec<"backward" | "todate", "backward" | "todate">;
+                readonly step: EnumeratedAttrSpec<readonly ["month", "year", "day", "hour", "minute", "second", "all"], false, true, false>;
+                readonly stepmode: EnumeratedAttrSpec<readonly ["backward", "todate"], false, true, false>;
                 readonly count: AttrSpec<number, number>;
                 readonly label: AttrSpec<string, string | undefined>;
             } & TemplatedItemChildren>;
             readonly x: AttrSpec<number, number | undefined>;
-            readonly xanchor: AttrSpec<"auto" | "center" | "left" | "right", "auto" | "center" | "left" | "right">;
+            readonly xanchor: EnumeratedAttrSpec<readonly ["auto", "left", "center", "right"], false, true, false>;
             readonly y: AttrSpec<number, number | undefined>;
-            readonly yanchor: AttrSpec<"auto" | "bottom" | "middle" | "top", "auto" | "bottom" | "middle" | "top">;
+            readonly yanchor: EnumeratedAttrSpec<readonly ["auto", "top", "middle", "bottom"], false, true, false>;
             readonly font: ObjectNode<{
                 readonly color: AttrSpec<string, string | undefined>;
-                readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", ("all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase") | undefined>;
-                readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", ("lower" | "normal" | "upper" | "word caps") | undefined>;
-                readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
+                readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+                readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+                readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
                 readonly shadow: AttrSpec<string, string | undefined>;
                 readonly family: AttrSpec<string, string | undefined>;
                 readonly size: AttrSpec<number, number | undefined>;
                 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-                readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
+                readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
             }>;
             readonly bgcolor: AttrSpec<string, string>;
             readonly activecolor: AttrSpec<string, string | undefined>;
@@ -465,9 +507,9 @@ const layoutSchema: ObjectNode<{
         }>;
         readonly visible: AttrSpec<boolean, boolean>;
         readonly color: AttrSpec<string, string>;
-        readonly type: AttrSpec<"-" | "category" | "date" | "linear" | "log" | "logit" | "multicategory" | "sqrt" | "symlog" | (string & {}), "-" | "category" | "date" | "linear" | "log" | "logit" | "multicategory" | "sqrt" | "symlog" | (string & {})>;
-        readonly autotypenumbers: AttrSpec<"convert types" | "strict", "convert types" | "strict">;
-        readonly autorange: AttrSpec<"max reversed" | "max" | "min reversed" | "min" | "reversed" | boolean, "max reversed" | "max" | "min reversed" | "min" | "reversed" | boolean>;
+        readonly type: EnumeratedAttrSpec<readonly ["-", "linear", "log", "date", "category", "multicategory", "symlog", "sqrt", "logit"], false, true, true>;
+        readonly autotypenumbers: EnumeratedAttrSpec<readonly ["convert types", "strict"], false, true, false>;
+        readonly autorange: EnumeratedAttrSpec<readonly [true, false, "reversed", "min reversed", "max reversed", "min", "max"], false, true, false>;
         readonly autorangeoptions: ObjectNode<{
             readonly minallowed: AttrSpec<unknown, unknown>;
             readonly maxallowed: AttrSpec<unknown, unknown>;
@@ -475,7 +517,7 @@ const layoutSchema: ObjectNode<{
             readonly clipmax: AttrSpec<unknown, unknown>;
             readonly include: AttrSpec<unknown, unknown>;
         }>;
-        readonly rangemode: AttrSpec<"nonnegative" | "normal" | "tozero", "nonnegative" | "normal" | "tozero">;
+        readonly rangemode: EnumeratedAttrSpec<readonly ["normal", "tozero", "nonnegative"], false, true, false>;
         readonly fixedrange: AttrSpec<boolean, boolean>;
         readonly range: AttrSpec<[unknown, unknown], [unknown, unknown] | undefined>;
         readonly minallowed: AttrSpec<unknown, unknown>;
@@ -484,13 +526,13 @@ const layoutSchema: ObjectNode<{
             readonly enabled: AttrSpec<boolean, boolean>;
             readonly visible: AttrSpec<boolean, boolean>;
             readonly bounds: AttrSpec<[unknown, unknown], [unknown, unknown] | undefined>;
-            readonly pattern: AttrSpec<"" | "day of week" | "hour", ("" | "day of week" | "hour") | undefined>;
+            readonly pattern: EnumeratedAttrSpec<readonly ["day of week", "hour", ""], false, false, false>;
             readonly values: AttrSpec<unknown[], undefined | unknown[]>;
             readonly dvalue: AttrSpec<number, number>;
         } & TemplatedItemChildren>;
         readonly domain: AttrSpec<[number, number], [number, number]>;
         readonly anchor: AttrSpec<"free" | "y" | `y${number}`, "free" | "y" | `y${number}`>;
-        readonly side: AttrSpec<"bottom" | "top", "bottom" | "top">;
+        readonly side: EnumeratedAttrSpec<readonly ["bottom", "top"], false, true, false>;
         readonly overlaying: AttrSpec<"free" | "x" | `x${number}`, "free" | "x" | `x${number}` | undefined>;
         readonly position: AttrSpec<number, number>;
         readonly autoshift: AttrSpec<boolean, boolean | undefined>;
@@ -498,11 +540,11 @@ const layoutSchema: ObjectNode<{
         readonly matches: AttrSpec<string, string | undefined>;
         readonly scaleanchor: AttrSpec<unknown, unknown>;
         readonly scaleratio: AttrSpec<number, number>;
-        readonly constrain: AttrSpec<"domain" | "range", "domain" | "range">;
-        readonly constraintoward: AttrSpec<"bottom" | "center" | "left" | "middle" | "right" | "top", ("bottom" | "center" | "left" | "middle" | "right" | "top") | undefined>;
-        readonly layer: AttrSpec<"above traces" | "below traces", "above traces" | "below traces">;
-        readonly automargin: AttrSpec<"bottom" | "height" | "left" | "right" | "top" | "width" | `bottom+${string}` | `height+${string}` | `left+${string}` | `right+${string}` | `top+${string}` | `width+${string}` | boolean, "bottom" | "height" | "left" | "right" | "top" | "width" | `bottom+${string}` | `height+${string}` | `left+${string}` | `right+${string}` | `top+${string}` | `width+${string}` | boolean>;
-        readonly tickmode: AttrSpec<"array" | "auto" | "linear" | "sync", ("array" | "auto" | "linear" | "sync") | undefined>;
+        readonly constrain: EnumeratedAttrSpec<readonly ["range", "domain"], false, true, false>;
+        readonly constraintoward: EnumeratedAttrSpec<readonly ["left", "center", "right", "top", "middle", "bottom"], false, false, false>;
+        readonly layer: EnumeratedAttrSpec<readonly ["above traces", "below traces"], false, true, false>;
+        readonly automargin: FlaglistAttrSpec<readonly ["height", "width", "left", "right", "top", "bottom"], readonly [true, false], false, true>;
+        readonly tickmode: EnumeratedAttrSpec<readonly ["auto", "linear", "array", "sync"], false, false, false>;
         readonly nticks: AttrSpec<number, number>;
         readonly tick0: AttrSpec<unknown, unknown>;
         readonly dtick: AttrSpec<unknown, unknown>;
@@ -511,14 +553,14 @@ const layoutSchema: ObjectNode<{
         readonly showticklabels: AttrSpec<boolean, boolean>;
         readonly tickfont: ObjectNode<{
             readonly color: AttrSpec<string, string | undefined>;
-            readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", ("all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase") | undefined>;
-            readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", ("lower" | "normal" | "upper" | "word caps") | undefined>;
-            readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
+            readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+            readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+            readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
             readonly shadow: AttrSpec<string, string | undefined>;
             readonly family: AttrSpec<string, string | undefined>;
             readonly size: AttrSpec<number, number | undefined>;
             readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-            readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
+            readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
         }>;
         readonly tickangle: AttrSpec<"auto" | number, "auto" | number>;
         readonly autotickangles: AttrSpec<number[], number[]>;
@@ -531,21 +573,21 @@ const layoutSchema: ObjectNode<{
         } & TemplatedItemChildren>;
         readonly hoverformat: AttrSpec<string, string>;
         readonly tickprefix: AttrSpec<string, string>;
-        readonly showtickprefix: AttrSpec<"all" | "first" | "last" | "none", "all" | "first" | "last" | "none">;
+        readonly showtickprefix: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
         readonly ticksuffix: AttrSpec<string, string>;
-        readonly showticksuffix: AttrSpec<"all" | "first" | "last" | "none", "all" | "first" | "last" | "none">;
-        readonly exponentformat: AttrSpec<"B" | "E" | "SI" | "e" | "none" | "power", "B" | "E" | "SI" | "e" | "none" | "power">;
-        readonly showexponent: AttrSpec<"all" | "first" | "last" | "none", "all" | "first" | "last" | "none">;
+        readonly showticksuffix: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
+        readonly exponentformat: EnumeratedAttrSpec<readonly ["none", "e", "E", "power", "SI", "B"], false, true, false>;
+        readonly showexponent: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
         readonly minexponent: AttrSpec<number, number>;
         readonly separatethousands: AttrSpec<boolean, boolean>;
-        readonly ticklabelmode: AttrSpec<"instant" | "period", "instant" | "period">;
-        readonly ticklabelposition: AttrSpec<"inside bottom" | "inside left" | "inside right" | "inside top" | "inside" | "outside bottom" | "outside left" | "outside right" | "outside top" | "outside", "inside bottom" | "inside left" | "inside right" | "inside top" | "inside" | "outside bottom" | "outside left" | "outside right" | "outside top" | "outside">;
-        readonly ticklabeloverflow: AttrSpec<"allow" | "hide past div" | "hide past domain", ("allow" | "hide past div" | "hide past domain") | undefined>;
+        readonly ticklabelmode: EnumeratedAttrSpec<readonly ["instant", "period"], false, true, false>;
+        readonly ticklabelposition: EnumeratedAttrSpec<readonly ["outside", "inside", "outside top", "inside top", "outside left", "inside left", "outside right", "inside right", "outside bottom", "inside bottom"], false, true, false>;
+        readonly ticklabeloverflow: EnumeratedAttrSpec<readonly ["allow", "hide past div", "hide past domain"], false, false, false>;
         readonly ticklabelstep: AttrSpec<number, number>;
-        readonly minorloglabels: AttrSpec<"complete" | "none" | "small digits", "complete" | "none" | "small digits">;
+        readonly minorloglabels: EnumeratedAttrSpec<readonly ["small digits", "complete", "none"], false, true, false>;
         readonly ticklabelshift: AttrSpec<number, number>;
         readonly ticklabelstandoff: AttrSpec<number, number>;
-        readonly categoryorder: AttrSpec<"array" | "category ascending" | "category descending" | "geometric mean ascending" | "geometric mean descending" | "max ascending" | "max descending" | "mean ascending" | "mean descending" | "median ascending" | "median descending" | "min ascending" | "min descending" | "sum ascending" | "sum descending" | "total ascending" | "total descending" | "trace", ("array" | "category ascending" | "category descending" | "geometric mean ascending" | "geometric mean descending" | "max ascending" | "max descending" | "mean ascending" | "mean descending" | "median ascending" | "median descending" | "min ascending" | "min descending" | "sum ascending" | "sum descending" | "total ascending" | "total descending" | "trace") | undefined>;
+        readonly categoryorder: EnumeratedAttrSpec<readonly ["trace", "category ascending", "category descending", "array", "total ascending", "total descending", "min ascending", "min descending", "max ascending", "max descending", "sum ascending", "sum descending", "mean ascending", "mean descending", "median ascending", "median descending", "geometric mean ascending", "geometric mean descending"], false, false, false>;
         readonly categoryarray: AttrSpec<DataArray, DataArray | undefined>;
         readonly showdividers: AttrSpec<boolean, boolean>;
         readonly dividercolor: AttrSpec<string, string | undefined>;
@@ -553,8 +595,8 @@ const layoutSchema: ObjectNode<{
         readonly showline: AttrSpec<boolean, boolean>;
         readonly linecolor: AttrSpec<string, string | undefined>;
         readonly linewidth: AttrSpec<number, number>;
-        readonly mirror: AttrSpec<"all" | "allticks" | "ticks" | boolean, "all" | "allticks" | "ticks" | boolean>;
-        readonly ticks: AttrSpec<"" | "inside" | "outside", "" | "inside" | "outside">;
+        readonly mirror: EnumeratedAttrSpec<readonly [true, "ticks", false, "all", "allticks"], false, true, false>;
+        readonly ticks: EnumeratedAttrSpec<readonly ["outside", "inside", ""], false, true, false>;
         readonly ticklen: AttrSpec<number, number>;
         readonly tickwidth: AttrSpec<number, number>;
         readonly tickcolor: AttrSpec<string, string | undefined>;
@@ -569,15 +611,15 @@ const layoutSchema: ObjectNode<{
         readonly spikecolor: AttrSpec<string, string | undefined>;
         readonly spikethickness: AttrSpec<number, number>;
         readonly spikedash: AttrSpec<string, string>;
-        readonly spikemode: AttrSpec<"across" | "marker" | "toaxis" | `across+${string}` | `marker+${string}` | `toaxis+${string}`, "across" | "marker" | "toaxis" | `across+${string}` | `marker+${string}` | `toaxis+${string}`>;
-        readonly spikesnap: AttrSpec<"cursor" | "data" | "hovered data", "cursor" | "data" | "hovered data">;
+        readonly spikemode: FlaglistAttrSpec<readonly ["toaxis", "across", "marker"], [], false, true>;
+        readonly spikesnap: EnumeratedAttrSpec<readonly ["data", "cursor", "hovered data"], false, true, false>;
         readonly minor: ObjectNode<{
-            readonly tickmode: AttrSpec<"array" | "auto" | "linear", ("array" | "auto" | "linear") | undefined>;
+            readonly tickmode: EnumeratedAttrSpec<readonly ["auto", "linear", "array"], false, false, false>;
             readonly nticks: AttrSpec<number, number>;
             readonly tick0: AttrSpec<unknown, unknown>;
             readonly dtick: AttrSpec<unknown, unknown>;
             readonly tickvals: AttrSpec<DataArray, DataArray | undefined>;
-            readonly ticks: AttrSpec<"" | "inside" | "outside", "" | "inside" | "outside">;
+            readonly ticks: EnumeratedAttrSpec<readonly ["outside", "inside", ""], false, true, false>;
             readonly ticklen: AttrSpec<number, number | undefined>;
             readonly tickwidth: AttrSpec<number, number | undefined>;
             readonly tickcolor: AttrSpec<string, string | undefined>;
@@ -590,14 +632,14 @@ const layoutSchema: ObjectNode<{
             readonly text: AttrSpec<string, string>;
             readonly font: ObjectNode<{
                 readonly color: AttrSpec<string, string | undefined>;
-                readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", ("all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase") | undefined>;
-                readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", ("lower" | "normal" | "upper" | "word caps") | undefined>;
-                readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
+                readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+                readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+                readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
                 readonly shadow: AttrSpec<string, string | undefined>;
                 readonly family: AttrSpec<string, string | undefined>;
                 readonly size: AttrSpec<number, number | undefined>;
                 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-                readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
+                readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
             }>;
             readonly standoff: AttrSpec<number, number | undefined>;
         }>;
@@ -605,9 +647,9 @@ const layoutSchema: ObjectNode<{
     readonly yaxis: ObjectNode<{
         readonly visible: AttrSpec<boolean, boolean>;
         readonly color: AttrSpec<string, string>;
-        readonly type: AttrSpec<"-" | "category" | "date" | "linear" | "log" | "logit" | "multicategory" | "sqrt" | "symlog" | (string & {}), "-" | "category" | "date" | "linear" | "log" | "logit" | "multicategory" | "sqrt" | "symlog" | (string & {})>;
-        readonly autotypenumbers: AttrSpec<"convert types" | "strict", "convert types" | "strict">;
-        readonly autorange: AttrSpec<"max reversed" | "max" | "min reversed" | "min" | "reversed" | boolean, "max reversed" | "max" | "min reversed" | "min" | "reversed" | boolean>;
+        readonly type: EnumeratedAttrSpec<readonly ["-", "linear", "log", "date", "category", "multicategory", "symlog", "sqrt", "logit"], false, true, true>;
+        readonly autotypenumbers: EnumeratedAttrSpec<readonly ["convert types", "strict"], false, true, false>;
+        readonly autorange: EnumeratedAttrSpec<readonly [true, false, "reversed", "min reversed", "max reversed", "min", "max"], false, true, false>;
         readonly autorangeoptions: ObjectNode<{
             readonly minallowed: AttrSpec<unknown, unknown>;
             readonly maxallowed: AttrSpec<unknown, unknown>;
@@ -615,7 +657,7 @@ const layoutSchema: ObjectNode<{
             readonly clipmax: AttrSpec<unknown, unknown>;
             readonly include: AttrSpec<unknown, unknown>;
         }>;
-        readonly rangemode: AttrSpec<"nonnegative" | "normal" | "tozero", "nonnegative" | "normal" | "tozero">;
+        readonly rangemode: EnumeratedAttrSpec<readonly ["normal", "tozero", "nonnegative"], false, true, false>;
         readonly fixedrange: AttrSpec<boolean, boolean>;
         readonly range: AttrSpec<[unknown, unknown], [unknown, unknown] | undefined>;
         readonly minallowed: AttrSpec<unknown, unknown>;
@@ -624,13 +666,13 @@ const layoutSchema: ObjectNode<{
             readonly enabled: AttrSpec<boolean, boolean>;
             readonly visible: AttrSpec<boolean, boolean>;
             readonly bounds: AttrSpec<[unknown, unknown], [unknown, unknown] | undefined>;
-            readonly pattern: AttrSpec<"" | "day of week" | "hour", ("" | "day of week" | "hour") | undefined>;
+            readonly pattern: EnumeratedAttrSpec<readonly ["day of week", "hour", ""], false, false, false>;
             readonly values: AttrSpec<unknown[], undefined | unknown[]>;
             readonly dvalue: AttrSpec<number, number>;
         } & TemplatedItemChildren>;
         readonly domain: AttrSpec<[number, number], [number, number]>;
         readonly anchor: AttrSpec<"free" | "x" | `x${number}`, "free" | "x" | `x${number}`>;
-        readonly side: AttrSpec<"left" | "right", "left" | "right">;
+        readonly side: EnumeratedAttrSpec<readonly ["left", "right"], false, true, false>;
         readonly overlaying: AttrSpec<"free" | "y" | `y${number}`, "free" | "y" | `y${number}` | undefined>;
         readonly position: AttrSpec<number, number>;
         readonly autoshift: AttrSpec<boolean, boolean | undefined>;
@@ -638,11 +680,11 @@ const layoutSchema: ObjectNode<{
         readonly matches: AttrSpec<string, string | undefined>;
         readonly scaleanchor: AttrSpec<unknown, unknown>;
         readonly scaleratio: AttrSpec<number, number>;
-        readonly constrain: AttrSpec<"domain" | "range", "domain" | "range">;
-        readonly constraintoward: AttrSpec<"bottom" | "center" | "left" | "middle" | "right" | "top", ("bottom" | "center" | "left" | "middle" | "right" | "top") | undefined>;
-        readonly layer: AttrSpec<"above traces" | "below traces", "above traces" | "below traces">;
-        readonly automargin: AttrSpec<"bottom" | "height" | "left" | "right" | "top" | "width" | `bottom+${string}` | `height+${string}` | `left+${string}` | `right+${string}` | `top+${string}` | `width+${string}` | boolean, "bottom" | "height" | "left" | "right" | "top" | "width" | `bottom+${string}` | `height+${string}` | `left+${string}` | `right+${string}` | `top+${string}` | `width+${string}` | boolean>;
-        readonly tickmode: AttrSpec<"array" | "auto" | "linear" | "sync", ("array" | "auto" | "linear" | "sync") | undefined>;
+        readonly constrain: EnumeratedAttrSpec<readonly ["range", "domain"], false, true, false>;
+        readonly constraintoward: EnumeratedAttrSpec<readonly ["left", "center", "right", "top", "middle", "bottom"], false, false, false>;
+        readonly layer: EnumeratedAttrSpec<readonly ["above traces", "below traces"], false, true, false>;
+        readonly automargin: FlaglistAttrSpec<readonly ["height", "width", "left", "right", "top", "bottom"], readonly [true, false], false, true>;
+        readonly tickmode: EnumeratedAttrSpec<readonly ["auto", "linear", "array", "sync"], false, false, false>;
         readonly nticks: AttrSpec<number, number>;
         readonly tick0: AttrSpec<unknown, unknown>;
         readonly dtick: AttrSpec<unknown, unknown>;
@@ -651,14 +693,14 @@ const layoutSchema: ObjectNode<{
         readonly showticklabels: AttrSpec<boolean, boolean>;
         readonly tickfont: ObjectNode<{
             readonly color: AttrSpec<string, string | undefined>;
-            readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", ("all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase") | undefined>;
-            readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", ("lower" | "normal" | "upper" | "word caps") | undefined>;
-            readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
+            readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+            readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+            readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
             readonly shadow: AttrSpec<string, string | undefined>;
             readonly family: AttrSpec<string, string | undefined>;
             readonly size: AttrSpec<number, number | undefined>;
             readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-            readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
+            readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
         }>;
         readonly tickangle: AttrSpec<"auto" | number, "auto" | number>;
         readonly autotickangles: AttrSpec<number[], number[]>;
@@ -671,21 +713,21 @@ const layoutSchema: ObjectNode<{
         } & TemplatedItemChildren>;
         readonly hoverformat: AttrSpec<string, string>;
         readonly tickprefix: AttrSpec<string, string>;
-        readonly showtickprefix: AttrSpec<"all" | "first" | "last" | "none", "all" | "first" | "last" | "none">;
+        readonly showtickprefix: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
         readonly ticksuffix: AttrSpec<string, string>;
-        readonly showticksuffix: AttrSpec<"all" | "first" | "last" | "none", "all" | "first" | "last" | "none">;
-        readonly exponentformat: AttrSpec<"B" | "E" | "SI" | "e" | "none" | "power", "B" | "E" | "SI" | "e" | "none" | "power">;
-        readonly showexponent: AttrSpec<"all" | "first" | "last" | "none", "all" | "first" | "last" | "none">;
+        readonly showticksuffix: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
+        readonly exponentformat: EnumeratedAttrSpec<readonly ["none", "e", "E", "power", "SI", "B"], false, true, false>;
+        readonly showexponent: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
         readonly minexponent: AttrSpec<number, number>;
         readonly separatethousands: AttrSpec<boolean, boolean>;
-        readonly ticklabelmode: AttrSpec<"instant" | "period", "instant" | "period">;
-        readonly ticklabelposition: AttrSpec<"inside bottom" | "inside left" | "inside right" | "inside top" | "inside" | "outside bottom" | "outside left" | "outside right" | "outside top" | "outside", "inside bottom" | "inside left" | "inside right" | "inside top" | "inside" | "outside bottom" | "outside left" | "outside right" | "outside top" | "outside">;
-        readonly ticklabeloverflow: AttrSpec<"allow" | "hide past div" | "hide past domain", ("allow" | "hide past div" | "hide past domain") | undefined>;
+        readonly ticklabelmode: EnumeratedAttrSpec<readonly ["instant", "period"], false, true, false>;
+        readonly ticklabelposition: EnumeratedAttrSpec<readonly ["outside", "inside", "outside top", "inside top", "outside left", "inside left", "outside right", "inside right", "outside bottom", "inside bottom"], false, true, false>;
+        readonly ticklabeloverflow: EnumeratedAttrSpec<readonly ["allow", "hide past div", "hide past domain"], false, false, false>;
         readonly ticklabelstep: AttrSpec<number, number>;
-        readonly minorloglabels: AttrSpec<"complete" | "none" | "small digits", "complete" | "none" | "small digits">;
+        readonly minorloglabels: EnumeratedAttrSpec<readonly ["small digits", "complete", "none"], false, true, false>;
         readonly ticklabelshift: AttrSpec<number, number>;
         readonly ticklabelstandoff: AttrSpec<number, number>;
-        readonly categoryorder: AttrSpec<"array" | "category ascending" | "category descending" | "geometric mean ascending" | "geometric mean descending" | "max ascending" | "max descending" | "mean ascending" | "mean descending" | "median ascending" | "median descending" | "min ascending" | "min descending" | "sum ascending" | "sum descending" | "total ascending" | "total descending" | "trace", ("array" | "category ascending" | "category descending" | "geometric mean ascending" | "geometric mean descending" | "max ascending" | "max descending" | "mean ascending" | "mean descending" | "median ascending" | "median descending" | "min ascending" | "min descending" | "sum ascending" | "sum descending" | "total ascending" | "total descending" | "trace") | undefined>;
+        readonly categoryorder: EnumeratedAttrSpec<readonly ["trace", "category ascending", "category descending", "array", "total ascending", "total descending", "min ascending", "min descending", "max ascending", "max descending", "sum ascending", "sum descending", "mean ascending", "mean descending", "median ascending", "median descending", "geometric mean ascending", "geometric mean descending"], false, false, false>;
         readonly categoryarray: AttrSpec<DataArray, DataArray | undefined>;
         readonly showdividers: AttrSpec<boolean, boolean>;
         readonly dividercolor: AttrSpec<string, string | undefined>;
@@ -693,8 +735,8 @@ const layoutSchema: ObjectNode<{
         readonly showline: AttrSpec<boolean, boolean>;
         readonly linecolor: AttrSpec<string, string | undefined>;
         readonly linewidth: AttrSpec<number, number>;
-        readonly mirror: AttrSpec<"all" | "allticks" | "ticks" | boolean, "all" | "allticks" | "ticks" | boolean>;
-        readonly ticks: AttrSpec<"" | "inside" | "outside", "" | "inside" | "outside">;
+        readonly mirror: EnumeratedAttrSpec<readonly [true, "ticks", false, "all", "allticks"], false, true, false>;
+        readonly ticks: EnumeratedAttrSpec<readonly ["outside", "inside", ""], false, true, false>;
         readonly ticklen: AttrSpec<number, number>;
         readonly tickwidth: AttrSpec<number, number>;
         readonly tickcolor: AttrSpec<string, string | undefined>;
@@ -709,15 +751,15 @@ const layoutSchema: ObjectNode<{
         readonly spikecolor: AttrSpec<string, string | undefined>;
         readonly spikethickness: AttrSpec<number, number>;
         readonly spikedash: AttrSpec<string, string>;
-        readonly spikemode: AttrSpec<"across" | "marker" | "toaxis" | `across+${string}` | `marker+${string}` | `toaxis+${string}`, "across" | "marker" | "toaxis" | `across+${string}` | `marker+${string}` | `toaxis+${string}`>;
-        readonly spikesnap: AttrSpec<"cursor" | "data" | "hovered data", "cursor" | "data" | "hovered data">;
+        readonly spikemode: FlaglistAttrSpec<readonly ["toaxis", "across", "marker"], [], false, true>;
+        readonly spikesnap: EnumeratedAttrSpec<readonly ["data", "cursor", "hovered data"], false, true, false>;
         readonly minor: ObjectNode<{
-            readonly tickmode: AttrSpec<"array" | "auto" | "linear", ("array" | "auto" | "linear") | undefined>;
+            readonly tickmode: EnumeratedAttrSpec<readonly ["auto", "linear", "array"], false, false, false>;
             readonly nticks: AttrSpec<number, number>;
             readonly tick0: AttrSpec<unknown, unknown>;
             readonly dtick: AttrSpec<unknown, unknown>;
             readonly tickvals: AttrSpec<DataArray, DataArray | undefined>;
-            readonly ticks: AttrSpec<"" | "inside" | "outside", "" | "inside" | "outside">;
+            readonly ticks: EnumeratedAttrSpec<readonly ["outside", "inside", ""], false, true, false>;
             readonly ticklen: AttrSpec<number, number | undefined>;
             readonly tickwidth: AttrSpec<number, number | undefined>;
             readonly tickcolor: AttrSpec<string, string | undefined>;
@@ -730,21 +772,21 @@ const layoutSchema: ObjectNode<{
             readonly text: AttrSpec<string, string>;
             readonly font: ObjectNode<{
                 readonly color: AttrSpec<string, string | undefined>;
-                readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", ("all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase") | undefined>;
-                readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", ("lower" | "normal" | "upper" | "word caps") | undefined>;
-                readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
+                readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+                readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+                readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
                 readonly shadow: AttrSpec<string, string | undefined>;
                 readonly family: AttrSpec<string, string | undefined>;
                 readonly size: AttrSpec<number, number | undefined>;
                 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-                readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
+                readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
             }>;
             readonly standoff: AttrSpec<number, number | undefined>;
         }>;
     }>;
     readonly selections: ItemsNode<{
         readonly visible: AttrSpec<boolean, boolean>;
-        readonly type: AttrSpec<"path" | "rect", ("path" | "rect") | undefined>;
+        readonly type: EnumeratedAttrSpec<readonly ["rect", "path"], false, false, false>;
         readonly xref: AttrSpec<"x" | `x${number}`, "x" | `x${number}`>;
         readonly yref: AttrSpec<"y" | `y${number}`, "y" | `y${number}`>;
         readonly x0: AttrSpec<unknown, unknown>;
@@ -936,6 +978,18 @@ export interface ScaleTickContext {
 // @experimental
 type SchemaNode = AttrSpec<any, any> | ItemsNode | ObjectNode;
 
+// Warning: (ae-forgotten-export) The symbol "StylePoint" needs to be exported by the entry point worker.d.ts
+//
+// @experimental
+type StyleFunction<T = unknown> = (point: StylePoint, index: number, trace: Readonly<Record<string, unknown>>) => T;
+
+// @experimental
+interface StylePoint {
+    // (undocumented)
+    readonly [field: string]: unknown;
+    readonly pointNumber: number;
+}
+
 // @experimental
 interface Subplots {
     cartesian: string[];
@@ -1011,7 +1065,7 @@ const xaxisSchema: ObjectNode<{
         readonly autorange: AttrSpec<boolean, boolean | undefined>;
         readonly range: AttrSpec<[unknown, unknown], [unknown, unknown] | undefined>;
         readonly yaxis: ObjectNode<{
-            readonly rangemode: AttrSpec<"auto" | "fixed" | "match", ("auto" | "fixed" | "match") | undefined>;
+            readonly rangemode: EnumeratedAttrSpec<readonly ["auto", "fixed", "match"], false, false, false>;
             readonly range: AttrSpec<[unknown, unknown], [unknown, unknown] | undefined>;
         }>;
     }>;
@@ -1019,25 +1073,25 @@ const xaxisSchema: ObjectNode<{
         readonly visible: AttrSpec<boolean, boolean | undefined>;
         readonly buttons: ItemsNode<{
             readonly visible: AttrSpec<boolean, boolean>;
-            readonly step: AttrSpec<"all" | "day" | "hour" | "minute" | "month" | "second" | "year", "all" | "day" | "hour" | "minute" | "month" | "second" | "year">;
-            readonly stepmode: AttrSpec<"backward" | "todate", "backward" | "todate">;
+            readonly step: EnumeratedAttrSpec<readonly ["month", "year", "day", "hour", "minute", "second", "all"], false, true, false>;
+            readonly stepmode: EnumeratedAttrSpec<readonly ["backward", "todate"], false, true, false>;
             readonly count: AttrSpec<number, number>;
             readonly label: AttrSpec<string, string | undefined>;
         } & TemplatedItemChildren>;
         readonly x: AttrSpec<number, number | undefined>;
-        readonly xanchor: AttrSpec<"auto" | "center" | "left" | "right", "auto" | "center" | "left" | "right">;
+        readonly xanchor: EnumeratedAttrSpec<readonly ["auto", "left", "center", "right"], false, true, false>;
         readonly y: AttrSpec<number, number | undefined>;
-        readonly yanchor: AttrSpec<"auto" | "bottom" | "middle" | "top", "auto" | "bottom" | "middle" | "top">;
+        readonly yanchor: EnumeratedAttrSpec<readonly ["auto", "top", "middle", "bottom"], false, true, false>;
         readonly font: ObjectNode<{
             readonly color: AttrSpec<string, string | undefined>;
-            readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", ("all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase") | undefined>;
-            readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", ("lower" | "normal" | "upper" | "word caps") | undefined>;
-            readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
+            readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+            readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+            readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
             readonly shadow: AttrSpec<string, string | undefined>;
             readonly family: AttrSpec<string, string | undefined>;
             readonly size: AttrSpec<number, number | undefined>;
             readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-            readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
+            readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
         }>;
         readonly bgcolor: AttrSpec<string, string>;
         readonly activecolor: AttrSpec<string, string | undefined>;
@@ -1046,9 +1100,9 @@ const xaxisSchema: ObjectNode<{
     }>;
     readonly visible: AttrSpec<boolean, boolean>;
     readonly color: AttrSpec<string, string>;
-    readonly type: AttrSpec<"-" | "category" | "date" | "linear" | "log" | "logit" | "multicategory" | "sqrt" | "symlog" | (string & {}), "-" | "category" | "date" | "linear" | "log" | "logit" | "multicategory" | "sqrt" | "symlog" | (string & {})>;
-    readonly autotypenumbers: AttrSpec<"convert types" | "strict", "convert types" | "strict">;
-    readonly autorange: AttrSpec<"max reversed" | "max" | "min reversed" | "min" | "reversed" | boolean, "max reversed" | "max" | "min reversed" | "min" | "reversed" | boolean>;
+    readonly type: EnumeratedAttrSpec<readonly ["-", "linear", "log", "date", "category", "multicategory", "symlog", "sqrt", "logit"], false, true, true>;
+    readonly autotypenumbers: EnumeratedAttrSpec<readonly ["convert types", "strict"], false, true, false>;
+    readonly autorange: EnumeratedAttrSpec<readonly [true, false, "reversed", "min reversed", "max reversed", "min", "max"], false, true, false>;
     readonly autorangeoptions: ObjectNode<{
         readonly minallowed: AttrSpec<unknown, unknown>;
         readonly maxallowed: AttrSpec<unknown, unknown>;
@@ -1056,7 +1110,7 @@ const xaxisSchema: ObjectNode<{
         readonly clipmax: AttrSpec<unknown, unknown>;
         readonly include: AttrSpec<unknown, unknown>;
     }>;
-    readonly rangemode: AttrSpec<"nonnegative" | "normal" | "tozero", "nonnegative" | "normal" | "tozero">;
+    readonly rangemode: EnumeratedAttrSpec<readonly ["normal", "tozero", "nonnegative"], false, true, false>;
     readonly fixedrange: AttrSpec<boolean, boolean>;
     readonly range: AttrSpec<[unknown, unknown], [unknown, unknown] | undefined>;
     readonly minallowed: AttrSpec<unknown, unknown>;
@@ -1065,13 +1119,13 @@ const xaxisSchema: ObjectNode<{
         readonly enabled: AttrSpec<boolean, boolean>;
         readonly visible: AttrSpec<boolean, boolean>;
         readonly bounds: AttrSpec<[unknown, unknown], [unknown, unknown] | undefined>;
-        readonly pattern: AttrSpec<"" | "day of week" | "hour", ("" | "day of week" | "hour") | undefined>;
+        readonly pattern: EnumeratedAttrSpec<readonly ["day of week", "hour", ""], false, false, false>;
         readonly values: AttrSpec<unknown[], undefined | unknown[]>;
         readonly dvalue: AttrSpec<number, number>;
     } & TemplatedItemChildren>;
     readonly domain: AttrSpec<[number, number], [number, number]>;
     readonly anchor: AttrSpec<"free" | "y" | `y${number}`, "free" | "y" | `y${number}`>;
-    readonly side: AttrSpec<"bottom" | "top", "bottom" | "top">;
+    readonly side: EnumeratedAttrSpec<readonly ["bottom", "top"], false, true, false>;
     readonly overlaying: AttrSpec<"free" | "x" | `x${number}`, "free" | "x" | `x${number}` | undefined>;
     readonly position: AttrSpec<number, number>;
     readonly autoshift: AttrSpec<boolean, boolean | undefined>;
@@ -1079,11 +1133,11 @@ const xaxisSchema: ObjectNode<{
     readonly matches: AttrSpec<string, string | undefined>;
     readonly scaleanchor: AttrSpec<unknown, unknown>;
     readonly scaleratio: AttrSpec<number, number>;
-    readonly constrain: AttrSpec<"domain" | "range", "domain" | "range">;
-    readonly constraintoward: AttrSpec<"bottom" | "center" | "left" | "middle" | "right" | "top", ("bottom" | "center" | "left" | "middle" | "right" | "top") | undefined>;
-    readonly layer: AttrSpec<"above traces" | "below traces", "above traces" | "below traces">;
-    readonly automargin: AttrSpec<"bottom" | "height" | "left" | "right" | "top" | "width" | `bottom+${string}` | `height+${string}` | `left+${string}` | `right+${string}` | `top+${string}` | `width+${string}` | boolean, "bottom" | "height" | "left" | "right" | "top" | "width" | `bottom+${string}` | `height+${string}` | `left+${string}` | `right+${string}` | `top+${string}` | `width+${string}` | boolean>;
-    readonly tickmode: AttrSpec<"array" | "auto" | "linear" | "sync", ("array" | "auto" | "linear" | "sync") | undefined>;
+    readonly constrain: EnumeratedAttrSpec<readonly ["range", "domain"], false, true, false>;
+    readonly constraintoward: EnumeratedAttrSpec<readonly ["left", "center", "right", "top", "middle", "bottom"], false, false, false>;
+    readonly layer: EnumeratedAttrSpec<readonly ["above traces", "below traces"], false, true, false>;
+    readonly automargin: FlaglistAttrSpec<readonly ["height", "width", "left", "right", "top", "bottom"], readonly [true, false], false, true>;
+    readonly tickmode: EnumeratedAttrSpec<readonly ["auto", "linear", "array", "sync"], false, false, false>;
     readonly nticks: AttrSpec<number, number>;
     readonly tick0: AttrSpec<unknown, unknown>;
     readonly dtick: AttrSpec<unknown, unknown>;
@@ -1092,14 +1146,14 @@ const xaxisSchema: ObjectNode<{
     readonly showticklabels: AttrSpec<boolean, boolean>;
     readonly tickfont: ObjectNode<{
         readonly color: AttrSpec<string, string | undefined>;
-        readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", ("all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase") | undefined>;
-        readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", ("lower" | "normal" | "upper" | "word caps") | undefined>;
-        readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
+        readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+        readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+        readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
         readonly shadow: AttrSpec<string, string | undefined>;
         readonly family: AttrSpec<string, string | undefined>;
         readonly size: AttrSpec<number, number | undefined>;
         readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-        readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
+        readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
     }>;
     readonly tickangle: AttrSpec<"auto" | number, "auto" | number>;
     readonly autotickangles: AttrSpec<number[], number[]>;
@@ -1112,21 +1166,21 @@ const xaxisSchema: ObjectNode<{
     } & TemplatedItemChildren>;
     readonly hoverformat: AttrSpec<string, string>;
     readonly tickprefix: AttrSpec<string, string>;
-    readonly showtickprefix: AttrSpec<"all" | "first" | "last" | "none", "all" | "first" | "last" | "none">;
+    readonly showtickprefix: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
     readonly ticksuffix: AttrSpec<string, string>;
-    readonly showticksuffix: AttrSpec<"all" | "first" | "last" | "none", "all" | "first" | "last" | "none">;
-    readonly exponentformat: AttrSpec<"B" | "E" | "SI" | "e" | "none" | "power", "B" | "E" | "SI" | "e" | "none" | "power">;
-    readonly showexponent: AttrSpec<"all" | "first" | "last" | "none", "all" | "first" | "last" | "none">;
+    readonly showticksuffix: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
+    readonly exponentformat: EnumeratedAttrSpec<readonly ["none", "e", "E", "power", "SI", "B"], false, true, false>;
+    readonly showexponent: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
     readonly minexponent: AttrSpec<number, number>;
     readonly separatethousands: AttrSpec<boolean, boolean>;
-    readonly ticklabelmode: AttrSpec<"instant" | "period", "instant" | "period">;
-    readonly ticklabelposition: AttrSpec<"inside bottom" | "inside left" | "inside right" | "inside top" | "inside" | "outside bottom" | "outside left" | "outside right" | "outside top" | "outside", "inside bottom" | "inside left" | "inside right" | "inside top" | "inside" | "outside bottom" | "outside left" | "outside right" | "outside top" | "outside">;
-    readonly ticklabeloverflow: AttrSpec<"allow" | "hide past div" | "hide past domain", ("allow" | "hide past div" | "hide past domain") | undefined>;
+    readonly ticklabelmode: EnumeratedAttrSpec<readonly ["instant", "period"], false, true, false>;
+    readonly ticklabelposition: EnumeratedAttrSpec<readonly ["outside", "inside", "outside top", "inside top", "outside left", "inside left", "outside right", "inside right", "outside bottom", "inside bottom"], false, true, false>;
+    readonly ticklabeloverflow: EnumeratedAttrSpec<readonly ["allow", "hide past div", "hide past domain"], false, false, false>;
     readonly ticklabelstep: AttrSpec<number, number>;
-    readonly minorloglabels: AttrSpec<"complete" | "none" | "small digits", "complete" | "none" | "small digits">;
+    readonly minorloglabels: EnumeratedAttrSpec<readonly ["small digits", "complete", "none"], false, true, false>;
     readonly ticklabelshift: AttrSpec<number, number>;
     readonly ticklabelstandoff: AttrSpec<number, number>;
-    readonly categoryorder: AttrSpec<"array" | "category ascending" | "category descending" | "geometric mean ascending" | "geometric mean descending" | "max ascending" | "max descending" | "mean ascending" | "mean descending" | "median ascending" | "median descending" | "min ascending" | "min descending" | "sum ascending" | "sum descending" | "total ascending" | "total descending" | "trace", ("array" | "category ascending" | "category descending" | "geometric mean ascending" | "geometric mean descending" | "max ascending" | "max descending" | "mean ascending" | "mean descending" | "median ascending" | "median descending" | "min ascending" | "min descending" | "sum ascending" | "sum descending" | "total ascending" | "total descending" | "trace") | undefined>;
+    readonly categoryorder: EnumeratedAttrSpec<readonly ["trace", "category ascending", "category descending", "array", "total ascending", "total descending", "min ascending", "min descending", "max ascending", "max descending", "sum ascending", "sum descending", "mean ascending", "mean descending", "median ascending", "median descending", "geometric mean ascending", "geometric mean descending"], false, false, false>;
     readonly categoryarray: AttrSpec<DataArray, DataArray | undefined>;
     readonly showdividers: AttrSpec<boolean, boolean>;
     readonly dividercolor: AttrSpec<string, string | undefined>;
@@ -1134,8 +1188,8 @@ const xaxisSchema: ObjectNode<{
     readonly showline: AttrSpec<boolean, boolean>;
     readonly linecolor: AttrSpec<string, string | undefined>;
     readonly linewidth: AttrSpec<number, number>;
-    readonly mirror: AttrSpec<"all" | "allticks" | "ticks" | boolean, "all" | "allticks" | "ticks" | boolean>;
-    readonly ticks: AttrSpec<"" | "inside" | "outside", "" | "inside" | "outside">;
+    readonly mirror: EnumeratedAttrSpec<readonly [true, "ticks", false, "all", "allticks"], false, true, false>;
+    readonly ticks: EnumeratedAttrSpec<readonly ["outside", "inside", ""], false, true, false>;
     readonly ticklen: AttrSpec<number, number>;
     readonly tickwidth: AttrSpec<number, number>;
     readonly tickcolor: AttrSpec<string, string | undefined>;
@@ -1150,15 +1204,15 @@ const xaxisSchema: ObjectNode<{
     readonly spikecolor: AttrSpec<string, string | undefined>;
     readonly spikethickness: AttrSpec<number, number>;
     readonly spikedash: AttrSpec<string, string>;
-    readonly spikemode: AttrSpec<"across" | "marker" | "toaxis" | `across+${string}` | `marker+${string}` | `toaxis+${string}`, "across" | "marker" | "toaxis" | `across+${string}` | `marker+${string}` | `toaxis+${string}`>;
-    readonly spikesnap: AttrSpec<"cursor" | "data" | "hovered data", "cursor" | "data" | "hovered data">;
+    readonly spikemode: FlaglistAttrSpec<readonly ["toaxis", "across", "marker"], [], false, true>;
+    readonly spikesnap: EnumeratedAttrSpec<readonly ["data", "cursor", "hovered data"], false, true, false>;
     readonly minor: ObjectNode<{
-        readonly tickmode: AttrSpec<"array" | "auto" | "linear", ("array" | "auto" | "linear") | undefined>;
+        readonly tickmode: EnumeratedAttrSpec<readonly ["auto", "linear", "array"], false, false, false>;
         readonly nticks: AttrSpec<number, number>;
         readonly tick0: AttrSpec<unknown, unknown>;
         readonly dtick: AttrSpec<unknown, unknown>;
         readonly tickvals: AttrSpec<DataArray, DataArray | undefined>;
-        readonly ticks: AttrSpec<"" | "inside" | "outside", "" | "inside" | "outside">;
+        readonly ticks: EnumeratedAttrSpec<readonly ["outside", "inside", ""], false, true, false>;
         readonly ticklen: AttrSpec<number, number | undefined>;
         readonly tickwidth: AttrSpec<number, number | undefined>;
         readonly tickcolor: AttrSpec<string, string | undefined>;
@@ -1171,14 +1225,14 @@ const xaxisSchema: ObjectNode<{
         readonly text: AttrSpec<string, string>;
         readonly font: ObjectNode<{
             readonly color: AttrSpec<string, string | undefined>;
-            readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", ("all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase") | undefined>;
-            readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", ("lower" | "normal" | "upper" | "word caps") | undefined>;
-            readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
+            readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+            readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+            readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
             readonly shadow: AttrSpec<string, string | undefined>;
             readonly family: AttrSpec<string, string | undefined>;
             readonly size: AttrSpec<number, number | undefined>;
             readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-            readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
+            readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
         }>;
         readonly standoff: AttrSpec<number, number | undefined>;
     }>;
@@ -1186,14 +1240,16 @@ const xaxisSchema: ObjectNode<{
 
 // Warnings were encountered during analysis:
 //
-// dist/index-rJKqHtWx.d.ts:3868:7 - (ae-forgotten-export) The symbol "TemplatedItemChildren" needs to be exported by the entry point worker.d.ts
-// dist/index-rJKqHtWx.d.ts:3938:5 - (ae-forgotten-export) The symbol "DataArray" needs to be exported by the entry point worker.d.ts
-// dist/index-rJKqHtWx.d.ts:4465:3 - (ae-forgotten-export) The symbol "Locale" needs to be exported by the entry point worker.d.ts
-// dist/index-rJKqHtWx.d.ts:4503:3 - (ae-forgotten-export) The symbol "Template" needs to be exported by the entry point worker.d.ts
-// dist/index-rJKqHtWx.d.ts:4504:3 - (ae-forgotten-export) The symbol "FullAxis" needs to be exported by the entry point worker.d.ts
-// dist/index-rJKqHtWx.d.ts:4507:3 - (ae-forgotten-export) The symbol "FullGrid" needs to be exported by the entry point worker.d.ts
-// dist/index-rJKqHtWx.d.ts:4508:3 - (ae-forgotten-export) The symbol "Subplots" needs to be exported by the entry point worker.d.ts
-// dist/index-rJKqHtWx.d.ts:4515:3 - (ae-forgotten-export) The symbol "ReducedMotion" needs to be exported by the entry point worker.d.ts
+// dist/index-[chunk].d.ts:3457:3 - (ae-forgotten-export) The symbol "EnumeratedAttrSpec" needs to be exported by the entry point worker.d.ts
+// dist/index-[chunk].d.ts:3847:5 - (ae-forgotten-export) The symbol "FlaglistAttrSpec" needs to be exported by the entry point worker.d.ts
+// dist/index-[chunk].d.ts:3926:7 - (ae-forgotten-export) The symbol "TemplatedItemChildren" needs to be exported by the entry point worker.d.ts
+// dist/index-[chunk].d.ts:3996:5 - (ae-forgotten-export) The symbol "DataArray" needs to be exported by the entry point worker.d.ts
+// dist/index-[chunk].d.ts:4525:3 - (ae-forgotten-export) The symbol "Locale" needs to be exported by the entry point worker.d.ts
+// dist/index-[chunk].d.ts:4563:3 - (ae-forgotten-export) The symbol "Template" needs to be exported by the entry point worker.d.ts
+// dist/index-[chunk].d.ts:4564:3 - (ae-forgotten-export) The symbol "FullAxis" needs to be exported by the entry point worker.d.ts
+// dist/index-[chunk].d.ts:4567:3 - (ae-forgotten-export) The symbol "FullGrid" needs to be exported by the entry point worker.d.ts
+// dist/index-[chunk].d.ts:4568:3 - (ae-forgotten-export) The symbol "Subplots" needs to be exported by the entry point worker.d.ts
+// dist/index-[chunk].d.ts:4575:3 - (ae-forgotten-export) The symbol "ReducedMotion" needs to be exported by the entry point worker.d.ts
 
 // (No @packageDocumentation comment for this package)
 

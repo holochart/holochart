@@ -26,6 +26,7 @@ import type {
   TraceModule,
 } from '../contracts.ts';
 import type { ChartPoint } from '../events.ts';
+import type { TraceSlot } from '../pipeline/types.ts';
 import { perPoint, traceAttr } from './point-values.ts';
 import type { Hovermode } from './settings.ts';
 import { formatTemplate, splitExtra } from './template.ts';
@@ -49,6 +50,8 @@ export interface HoverEntry {
    */
   readonly rect: Readonly<ViewportRect>;
   readonly ctx: HoverContext;
+  /** Access the live view without keeping a disposed view on a cached hover result. */
+  readonly slot?: TraceSlot;
   /** `hoverinfo: 'skip'`: no hover and no events. */
   readonly skip: boolean;
 }

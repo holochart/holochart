@@ -3,6 +3,7 @@ import type { ChartState } from './state.ts';
 import {
   type AnyFigure,
   type SupplyDefaultsResult,
+  isPlainObject,
   supplyDefaults,
   toRGBA,
   type FullTrace,
@@ -14,7 +15,13 @@ import { container, unmount, mount, requireRoot } from './mount.ts';
 import { disposeView, plotTrace, drawComponents } from './views.ts';
 import { needsLayout, tracePlan } from '../plan.ts';
 import { syncAxes, refreshAxes, sortAxisCategories } from './axis-state.ts';
-import { layoutSubplots, autorange, automargin, mainSubplotIds } from './axis-layout.ts';
+import {
+  layoutSubplots,
+  autorange,
+  automargin,
+  mainSubplotIds,
+  prepareAxisConstraints,
+} from './axis-layout.ts';
 import type { TraceUpdatePlan, TraceAppend, CalcContext } from '../contracts.ts';
 import { cellsRescaled } from '../multi-subplot.ts';
 import { debugEnabled, EMPTY_STAGES, traceAppend } from './update-plan.ts';
@@ -24,7 +31,9 @@ import { reselect, syncSelectedpoints } from './selection.ts';
 import { captureInitialAxes } from './interaction.ts';
 import { prepareInteractions } from './interactions.ts';
 import { finishCalc } from './pending-calc.ts';
+import { traceFailure } from './failure.ts';
 import { nativeScratch } from './native-scratch.ts';
+import { syncAutoTemplate, withAutoTemplate } from './auto-template.ts';
 
 /**
  * Edited trace paths, with `styleRules` edits planned as the attributes the rules set (E8.5).
@@ -48,6 +57,7 @@ export function defaults(
 ): SupplyDefaultsResult {
   const core = runtime.registry.core;
   const style = runtime.style;
+  figure = withAutoTemplate(runtime, figure);
   if (!style) return supplyDefaults(figure, core, { validate });
   const full = supplyDefaults(style.withStyleFunctions(figure, core), core, { validate });
   const tweened = plan?.tween ? plan.tweened : undefined;
@@ -86,6 +96,18 @@ function setPending(runtime: ChartState, signal: AbortSignal | undefined, value:
   if (running && running.controller.signal === signal) running.pending = value;
 }
 
+export function isUntrusted(figure: AnyFigure): boolean {
+  return (figure.config as { untrusted?: unknown } | undefined)?.untrusted === true;
+}
+
+// Trusted charts never fetch this code. Keep one synchronous guard after the first load so
+// subsequent untrusted relayouts do not add another suspension to the draw.
+type Guard = typeof import('@mk7s/holochart-core/untrusted').guardUntrusted;
+let guard: Guard | undefined;
+async function loadGuard(): Promise<Guard> {
+  return (guard ??= (await import('@mk7s/holochart-core/untrusted')).guardUntrusted);
+}
+
 function* passes(
   runtime: ChartState,
   plan: Plan,
@@ -93,6 +115,15 @@ function* passes(
   timings?: PipelineTimings,
 ): Generator<unknown, void, unknown> {
   const registry = runtime.registry;
+  let figure: AnyFigure = runtime.figure;
+  // Check the snapshot before installing defaults, deriving styles or drawing anything. If a
+  // newer edit cancels this first load, finishCalc discards the suspended pass.
+  if (isUntrusted(figure)) {
+    const check = guard ?? ((yield loadGuard()) as Guard);
+    const guarded = check(figure);
+    for (const issue of guarded.issues) registry.core.warnOnce(issue);
+    figure = guarded.figure;
+  }
   runtime.altered = plan.rangesAltered;
   const validate =
     plan.full ||
@@ -102,8 +133,9 @@ function* passes(
         [...plan.traces.values()].some((s) => s.has('calc')) ||
         // Strict mode checks every edit before it is applied (a config change runs in full).
         (plan.edited && runtime.full?.fullConfig.strict === true)));
-  const full = defaults(runtime, runtime.figure, validate, plan);
+  const full = defaults(runtime, figure, validate, plan);
   timings?.mark('defaults');
+  yield prepareAxisConstraints(full.fullLayout);
   runtime.full = full;
   runtime.hoverEntries = null;
   runtime.domainHover = null;
@@ -112,12 +144,14 @@ function* passes(
   if (runtime.currentFrame !== null) fullLayout['_currentFrame'] = runtime.currentFrame;
 
   // Measure before (re)mounting: an old canvas must not decide the new size.
-  const size = resolveFigureSize(runtime.figure.layout, fullLayout, container(runtime));
+  const layout = isPlainObject(figure.layout) ? figure.layout : {};
+  const size = resolveFigureSize(layout, fullLayout, container(runtime));
   if (plan.remount || !runtime.root) {
     unmount(runtime);
     mount(runtime, fullConfig, size);
     plan.full = true;
   }
+  syncAutoTemplate(runtime, layout['template'] === 'auto');
   const root = requireRoot(runtime);
   const resized = size.width !== runtime.size.width || size.height !== runtime.size.height;
   if (resized) {
@@ -215,20 +249,24 @@ function* passes(
       const ctx = calcContext(runtime, trace, i, signal);
       const measured = textMeasurementCount();
       const append = appends[i];
-      const next =
-        append && slot.module?.calcAppend
-          ? yield slot.module.calcAppend(slot.calc, trace, ctx, append)
-          : undefined;
-      if (next !== undefined) {
-        previousCalcs[i] = slot.calc;
-        slot.calc = next;
-        slot.hasCalc = true;
-        // The points kept were measured by an earlier calc.
-        slot.textCalc = slot.textCalc === true || textMeasurementCount() !== measured;
-        plans[i] = { ...tp, append: append as TraceAppend };
-        continue;
+      try {
+        const next =
+          append && slot.module?.calcAppend
+            ? yield slot.module.calcAppend(slot.calc, trace, ctx, append)
+            : undefined;
+        if (next !== undefined) {
+          previousCalcs[i] = slot.calc;
+          slot.calc = next;
+          slot.hasCalc = true;
+          // The points kept were measured by an earlier calc.
+          slot.textCalc = slot.textCalc === true || textMeasurementCount() !== measured;
+          plans[i] = { ...tp, append: append as TraceAppend };
+          continue;
+        }
+        slot.calc = slot.module?.calc ? yield slot.module.calc(trace, ctx) : undefined;
+      } catch (error) {
+        throw traceFailure(error, i, trace.type, 'calc', signal);
       }
-      slot.calc = slot.module?.calc ? yield slot.module.calc(trace, ctx) : undefined;
       slot.hasCalc = true;
       slot.textCalc = textMeasurementCount() !== measured;
     }
@@ -258,9 +296,13 @@ function* passes(
       const trace = fullData[i] as FullTrace;
       const slot = runtime.traces[i] as TraceSlot;
       const measured = textMeasurementCount();
-      slot.calc = slot.module?.calc
-        ? yield slot.module.calc(trace, calcContext(runtime, trace, i, signal))
-        : undefined;
+      try {
+        slot.calc = slot.module?.calc
+          ? yield slot.module.calc(trace, calcContext(runtime, trace, i, signal))
+          : undefined;
+      } catch (error) {
+        throw traceFailure(error, i, trace.type, 'calc', signal);
+      }
       slot.hasCalc = true;
       slot.textCalc = textMeasurementCount() !== measured;
       previousCalcs[i] = undefined;
@@ -346,6 +388,7 @@ function* passes(
   if (layoutRan) captureInitialAxes(runtime);
   runtime.hoverEntries = null;
   runtime.domainHover = null;
+  yield runtime.fx?.prepareSpikes();
   runtime.fx?.refresh();
   runtime.focus?.refresh(runtime.plotArea, fullLayout);
 }

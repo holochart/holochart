@@ -1143,7 +1143,7 @@ describe('chord keyboard stops', () => {
     expect(all[0]!.py).toBeCloseTo(340 - at(56.25, 150)[1], 9);
   });
 
-  it('moves between the ribbons of one source, and stays where there is nowhere to go', async () => {
+  it('moves between the ribbons of one source and reaches one from a target-only node', async () => {
     const all = await stops({
       padangle: 0,
       textorientation: 'none',
@@ -1152,9 +1152,12 @@ describe('chord keyboard stops', () => {
     // Three nodes, then 0 → 1, 0 → 2, 1 → 2.
     expect(all[3]!.nav).toEqual([4, 4, 0, 1, 3, 4]);
     expect(all[4]!.nav).toEqual([3, 3, 0, 2, 3, 4]);
-    // Node 2 has no outgoing ribbon: ↓ stays, and nothing is said of it.
-    expect(all[2]!.nav![3]).toBe(2);
-    expect(all[2]!.say).toEqual(['{name}: {text}, node {n} of {count}.', { n: '3', count: '3' }]);
+    // Node 2 has no outgoing ribbon: Down enters the first incoming ribbon, 0 → 2.
+    expect(all[2]!.nav![3]).toBe(4);
+    expect(all[2]!.say).toEqual([
+      '{name}: {text}, node {n} of {count}. Down: {down}.',
+      { n: '3', count: '3', down: 'Node 0 → Node 2' },
+    ]);
     // The second ribbon of node 0 (an undirected trace would name it with a dash).
     expect(all[4]!.say![1]).toEqual({ n: '2', count: '2', node: 'Node 0', down: 'Node 2' });
   });

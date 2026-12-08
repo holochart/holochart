@@ -10,6 +10,7 @@ import type {
   LayoutGrid,
   LayoutMargin,
   LayoutSelection,
+  LayoutSelectionLine,
   LayoutTitleFont,
   LayoutTransition,
   LayoutUniformtext,
@@ -848,6 +849,14 @@ export type Layout = {
    * The modebar: toolbar with zoom, pan, select and export.
    */
   modebar?: LayoutModebar;
+  /**
+   * Styles new box and lasso selections.
+   */
+  newselection?: LayoutNewselection;
+  /**
+   * Styles the selection being edited.
+   */
+  activeselection?: LayoutActiveselection;
   /**
    * Lines, rectangles, ellipses and paths in data or paper coordinates.
    */
@@ -3922,13 +3931,43 @@ export interface LayoutModebar {
 }
 
 /**
+ * Styles new box and lasso selections.
+ */
+export interface LayoutNewselection {
+  /**
+   * Outline style.
+   */
+  line?: LayoutSelectionLine;
+}
+
+/**
+ * Styles the selection being edited.
+ */
+export interface LayoutActiveselection {
+  /**
+   * Fill color of the active selection.
+   *
+   * @defaultValue `"rgba(0,0,0,0)"`
+   */
+  fillcolor?: string;
+  /**
+   * Opacity of the active selection.
+   *
+   * Range: 0 – 1
+   *
+   * @defaultValue `0.5`
+   */
+  opacity?: number;
+}
+
+/**
  * One item of `shapes`.
  *
  * Template defaults for every item go in `shapedefaults`.
  */
 export interface LayoutShape {
   /**
-   * Draw this shape (`legendonly` hides it until legend entries for shapes land).
+   * Draw this shape. `legendonly` hides the shape while keeping its legend entry.
    *
    * @defaultValue `true`
    */
@@ -4026,17 +4065,29 @@ export interface LayoutShape {
    */
   editable?: boolean;
   /**
-   * Legend entry for this shape (declared; not drawn yet).
+   * Show this shape in the legend, using its name or label as the entry text.
    *
    * @defaultValue `false`
    */
   showlegend?: boolean;
   /**
-   * Legend group (declared; not used yet).
+   * The legend this item is shown in: `'legend'` (`layout.legend`), `'legend2'` (`layout.legend2`), ….
+   *
+   * @defaultValue `"legend"`
+   */
+  legend?: 'legend' | `legend${number}`;
+  /**
+   * Traces and shapes in the same legend group toggle together.
    *
    * @defaultValue `""`
    */
   legendgroup?: string;
+  /**
+   * Sort key for legend entries: lower ranks come first. At equal ranks, shapes follow traces and each keeps input order.
+   *
+   * @defaultValue `1000`
+   */
+  legendrank?: number;
   /**
    * Text label drawn with the shape.
    */
@@ -4207,23 +4258,39 @@ export interface LayoutShapeLabelFont {
  */
 export interface LayoutNewshape {
   /**
-   * Draw this shape (`legendonly` hides it until legend entries for shapes land).
+   * Draw this shape. `legendonly` hides the shape while keeping its legend entry.
    *
    * @defaultValue `true`
    */
   visible?: true | false | 'legendonly';
   /**
-   * Legend entry for this shape (declared; not drawn yet).
+   * Show this shape in the legend, using its name or label as the entry text.
    *
    * @defaultValue `false`
    */
   showlegend?: boolean;
   /**
-   * Legend group (declared; not used yet).
+   * Legend name for newly drawn shapes.
+   */
+  name?: string;
+  /**
+   * The legend this item is shown in: `'legend'` (`layout.legend`), `'legend2'` (`layout.legend2`), ….
+   *
+   * @defaultValue `"legend"`
+   */
+  legend?: 'legend' | `legend${number}`;
+  /**
+   * Traces and shapes in the same legend group toggle together.
    *
    * @defaultValue `""`
    */
   legendgroup?: string;
+  /**
+   * Sort key for legend entries: lower ranks come first. At equal ranks, shapes follow traces and each keeps input order.
+   *
+   * @defaultValue `1000`
+   */
+  legendrank?: number;
   /**
    * Outline of new shapes.
    */

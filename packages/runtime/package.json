@@ -32,6 +32,13 @@
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     },
+    "./share": {
+      "source": "./src/share.ts",
+      "types": "./dist/share.d.ts",
+      "development": "./dist/share.development.js",
+      "import": "./dist/share.js",
+      "default": "./dist/share.js"
+    },
     "./package.json": "./package.json",
     "./worker": {
       "source": "./src/worker/index.ts",
@@ -58,6 +65,7 @@
   "dependencies": {
     "@mk7s/holochart-core": "workspace:*",
     "@mk7s/holochart-render": "workspace:*",
+    "fflate": "0.8.3",
     "pdfkit": "~0.21.0",
     "svg-to-pdfkit": "~0.1.8"
   },
@@ -85,6 +93,12 @@
         "development": "./dist/index.development.js",
         "import": "./dist/index.js",
         "default": "./dist/index.js"
+      },
+      "./share": {
+        "types": "./dist/share.d.ts",
+        "development": "./dist/share.development.js",
+        "import": "./dist/share.js",
+        "default": "./dist/share.js"
       },
       "./package.json": "./package.json",
       "./worker": {

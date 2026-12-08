@@ -105,6 +105,23 @@ export interface ChoroplethGlobeDeps {
 
 let provided: ChoroplethGlobeDeps | undefined;
 
+let prismsCode: typeof import('../geo/globe/prisms.ts') | null | undefined;
+let prismsLoading: Promise<void> | undefined;
+
+/** Most globe choropleths have no elevated regions. Keep their geometry off that path. */
+export function prepareGlobeElevation(calc: ChoroplethCalc): Promise<void> | undefined {
+  if (prismsCode !== undefined || !calc.elevation?.some((height) => height > 0)) return;
+  return (prismsLoading ??= import('../geo/globe/prisms.ts').then(
+    (mod) => {
+      prismsCode = mod;
+    },
+    (error: unknown) => {
+      prismsCode = null;
+      console.warn('[holochart] choropleth: globe elevation could not be loaded.', error);
+    },
+  ));
+}
+
 /** Hand the module what it needs. `plot.ts` does this before it creates a view. */
 export function provideChoroplethGlobeDeps(deps: ChoroplethGlobeDeps): void {
   provided = deps;
@@ -420,7 +437,8 @@ class GlobeView implements ChoroplethGlobeView, GlobeRegions {
     }
 
     // The heights: the prisms are built again when one changed, from the mesh that is kept.
-    let heights = regionHeights(calc, trace, drawn);
+    const buildPrisms = prismsCode?.buildPrisms;
+    let heights = buildPrisms ? regionHeights(calc, trace, drawn) : undefined;
     const raise = rebuilt || !sameHeights(heights, this.#heights);
     const reindex = rebuilt || !sameRaised(heights, this.#heights);
     // The same heights are the same array: what was built from it is told by it.
@@ -467,11 +485,11 @@ class GlobeView implements ChoroplethGlobeView, GlobeRegions {
     this.#surface.object.renderOrder = order + d.CHOROPLETH_LAYER.fill;
 
     // The prisms.
-    if (heights) {
+    if (heights && buildPrisms) {
       let prisms = this.#prismMesh;
       const built = !prisms || raise;
       if (!prisms || built) {
-        prisms = this.#prismMesh = globe.buildPrisms(mesh, heights, { raisedOnly: true });
+        prisms = this.#prismMesh = buildPrisms(mesh, heights, { raisedOnly: true });
       }
       const prismColors = {
         color: vertexColors(regions, prisms.featureOf, prisms.vertexCount),

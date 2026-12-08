@@ -148,7 +148,12 @@ export async function renderSvgDocument(
     const styles = target === 'svg' ? svgFontStyles(faces) : '';
     // PDF consumes the fonts directly and uses `scale` only for the raster layers.
     const documentScale = target === 'svg' ? scale : 1;
-    const markup = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width * documentScale}" height="${height * documentScale}" viewBox="0 0 ${width} ${height}">${styles}${layers.join('')}</svg>`;
+    const description =
+      target === 'svg' ? await chart.describe?.().catch(() => undefined) : undefined;
+    const labels = description
+      ? `<title>${xml(description.label)}</title><desc>${xml(description.overview || description.summary)}</desc>`
+      : '';
+    const markup = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width * documentScale}" height="${height * documentScale}" viewBox="0 0 ${width} ${height}">${labels}${styles}${layers.join('')}</svg>`;
     return { markup, fonts: faces };
   } finally {
     chart.destroy();

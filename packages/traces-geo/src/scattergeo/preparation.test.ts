@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PointIndex } from '@mk7s/holochart-render';
-import { scatter, setBasicWorkerUrl } from '@mk7s/holochart-traces-basic';
+import * as basic from '@mk7s/holochart-traces-basic';
 import type { CalcContext, TraceUpdatePlan } from '@mk7s/holochart-runtime';
 import {
   containerPoint,
@@ -52,7 +52,7 @@ function observe() {
   return seen;
 }
 afterEach(() => {
-  setBasicWorkerUrl(null);
+  basic.setBasicWorkerUrl(null);
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -95,9 +95,9 @@ describe('geo projected interaction preparation', () => {
     vi.stubGlobal('Worker', undefined);
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     const f = fixture(),
-      original = scatter.prepareInteraction!;
+      original = basic.prepareScatterInteraction;
     let calls = 0;
-    vi.spyOn(scatter, 'prepareInteraction').mockImplementation(async (...args) => {
+    vi.spyOn(basic, 'prepareScatterInteraction').mockImplementation(async (...args) => {
       await original(...args);
       if (++calls === 1) f.subplot.view!.set({ rotation: { lon: 10 } });
     });

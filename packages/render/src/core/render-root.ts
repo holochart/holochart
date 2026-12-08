@@ -581,7 +581,7 @@ export class RenderRoot implements ViewportHost {
       // A viewport pass (presentation effects) needs three.js' WebGL renderer.
       const pass = vp.pass;
       if (pass && (renderer as { isWebGLRenderer?: boolean }).isWebGLRenderer) {
-        pass.render(renderer as unknown as NativeRenderer, vp, gl);
+        pass.render(this.three, vp, gl);
       } else renderer.render(vp.scene, vp.camera);
     }
     renderer.setScissorTest(false);

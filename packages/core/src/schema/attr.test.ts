@@ -63,6 +63,32 @@ describe('attr builders', () => {
     expectTypeOf<InferInput<typeof _range>>().toEqualTypeOf<[number, string]>();
   });
 
+  it('preserves choice types for per-point input, registered values and flag extras', () => {
+    const _categories = attr.enumerated({ values: ['red', 'blue'], arrayOk: true });
+    type Category = 'red' | 'blue';
+    expectTypeOf<InferInput<typeof _categories>>().toEqualTypeOf<
+      Category | readonly Category[] | StyleFunction<Category>
+    >();
+    expectTypeOf<InferFull<typeof _categories>>().toEqualTypeOf<
+      Category | readonly Category[] | undefined
+    >();
+
+    const _registered = attr.enumerated({
+      values: ['preset'],
+      dflt: 'preset',
+      accepts: () => true,
+    });
+    expectTypeOf<'plugin'>().toExtend<InferInput<typeof _registered>>();
+    expectTypeOf<undefined>().not.toExtend<InferFull<typeof _registered>>();
+
+    const _modes = attr.flaglist({ flags: ['lines'], extras: [false], dflt: false, arrayOk: true });
+    type Mode = 'lines' | `lines+${string}` | false;
+    expectTypeOf<InferInput<typeof _modes>>().toEqualTypeOf<
+      Mode | readonly Mode[] | StyleFunction<Mode>
+    >();
+    expectTypeOf<InferFull<typeof _modes>>().toEqualTypeOf<Mode | readonly Mode[]>();
+  });
+
   it('infer full types: defaults make attributes required', () => {
     type Full = InferFull<typeof marker>;
     expectTypeOf<Full['size']>().toEqualTypeOf<number | readonly number[] | TypedArray>();

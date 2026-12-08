@@ -1,28 +1,71 @@
-import { stat } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { ImageFormat, ToImageOptions } from '@mk7s/holochart';
+import type { ChartInsights, ImageFormat, ToImageOptions } from '@mk7s/holochart';
 import type { Browser, BrowserContext } from 'playwright';
 
 const ORIGIN = 'https://holochart.invalid';
 const MAIN = 'holochart.iife.min.js';
 const ADDON = 'holochart-3d.iife.min.js';
+/** The geo add-on (ADR-026): `scattergeo`, `choropleth` and the `geo` subplot. */
+const GEO = 'holochart-geo.iife.min.js';
+const A11Y = 'holochart-a11y.iife.min.js';
+const RASTER = 'holochart-raster.iife.min.js';
+const SELECTION = 'holochart-selection.iife.min.js';
 
 const HTML = `<!doctype html><meta charset="utf-8"><title>Holochart export</title>
-<script src="/${MAIN}"></script><script src="/${ADDON}"></script>`;
+<script src="/${MAIN}"></script><script src="/${ADDON}"></script><script src="/${GEO}"></script>`;
 const CSP =
   "default-src 'none'; script-src 'self' blob:; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src 'self' data: blob:; connect-src 'self' data: blob:";
 
+/**
+ * The script-tag build (the main bundle, then the 3D and geo add-ons) as one script, with the
+ * version of `@mk7s/holochart` it comes from: for pages that inline it, such as the MCP App view
+ * (V3-AG11). Inlined, the geo add-on cannot find its 1:50m data files, so maps there draw at
+ * `resolution: 110` only.
+ */
+export async function browserBundleSource(): Promise<{ source: string; version: string }> {
+  const dir = await assetDir();
+  const readOptional = (file: string) =>
+    readFile(join(dir, file), 'utf8').catch((error: NodeJS.ErrnoException) => {
+      if (error.code !== 'ENOENT') throw error;
+      return ''; // Older bundles have the feature inline already.
+    });
+  const [main, addon, geo, a11y, raster, selection, manifest] = await Promise.all([
+    readFile(join(dir, MAIN), 'utf8'),
+    readFile(join(dir, ADDON), 'utf8'),
+    readFile(join(dir, GEO), 'utf8'),
+    readFile(join(dir, A11Y), 'utf8'),
+    readOptional(RASTER),
+    readOptional(SELECTION),
+    readFile(join(dir, '..', 'package.json'), 'utf8'),
+  ]);
+  const { version } = JSON.parse(manifest) as { version: string };
+  const rasterSource = raster
+    ? `\n;${raster}\n;Holochart.__iife.provideRasterExport(HolochartRaster);`
+    : '';
+  const selectionSource = selection
+    ? `\n;${selection}\n;Holochart.__iife.provideSelectionView(HolochartSelection);`
+    : '';
+  return {
+    source: `${main}\n;${addon}\n;${geo}\n;${a11y}\n;Holochart.__iife.provideA11yFeatures(HolochartA11y);${rasterSource}${selectionSource}`,
+    version,
+  };
+}
+
 async function assetDir(): Promise<string> {
   const path = fileURLToPath(import.meta.resolve('@mk7s/holochart/holochart.iife.min.js'));
-  await Promise.all([stat(path), stat(join(dirname(path), ADDON))]).catch((cause: unknown) => {
-    throw new Error(
-      'The Holochart browser bundle is missing. Install @mk7s/holochart or build the workspace packages.',
-      { cause },
-    );
-  });
-  return dirname(path);
+  const dir = dirname(path);
+  await Promise.all([MAIN, ADDON, GEO].map((file) => stat(join(dir, file)))).catch(
+    (cause: unknown) => {
+      throw new Error(
+        'The Holochart browser bundle is missing. Install @mk7s/holochart or build the workspace packages.',
+        { cause },
+      );
+    },
+  );
+  return dir;
 }
 
 export async function launch(
@@ -63,21 +106,24 @@ async function routeAssets(context: BrowserContext, dir: string): Promise<void> 
         body: HTML,
       });
     }
-    // These patterns allow the classic bundle's local workers and lazy export companions, not
-    // arbitrary disk paths. The literal '/' after fonts is the only allowed subdirectory.
+    // These patterns allow the classic bundle's local workers and lazy export companions, and the
+    // geo add-on's 1:50m basemap data, not arbitrary disk paths. The literal '/' after fonts is
+    // the only allowed subdirectory.
     const path = url.pathname.slice(1);
     const font = /^fonts\/texgyreheros-[a-z]+\.otf$/.test(path);
     const script = /^holochart(?:[.-][\w.-]+)?\.js$/.test(path);
-    if (!font && !script) return route.abort();
+    const data = /^holochart-geo-(?:base|extras)-50m\.json$/.test(path);
+    if (!font && !script && !data) return route.abort();
     const file = join(dir, path);
     if (!(await stat(file).catch(() => null))?.isFile()) return route.fulfill({ status: 404 });
-    return route.fulfill({ path: file, contentType: font ? 'font/otf' : 'text/javascript' });
+    const contentType = font ? 'font/otf' : data ? 'application/json' : 'text/javascript';
+    return route.fulfill({ path: file, contentType });
   });
 }
 
 export async function renderInBrowser(
   context: BrowserContext,
-  json: string,
+  json: string | string[],
   options: ToImageOptions & { format: ImageFormat },
 ): Promise<string> {
   await routeAssets(context, await assetDir());
@@ -88,18 +134,87 @@ export async function renderInBrowser(
       const h = (globalThis as unknown as { Holochart?: typeof import('@mk7s/holochart') })
         .Holochart;
       if (!h) throw new Error('The Holochart browser bundle did not load');
-      const figure = h.figureFromJSON(json);
-      for (const [i, trace] of (figure.data ?? []).entries()) {
-        if (!trace || typeof trace !== 'object' || Array.isArray(trace)) {
-          throw new TypeError(`data[${i}] must be a trace object`);
+      const figures = (Array.isArray(json) ? json : [json]).map((text) => h.figureFromJSON(text));
+      for (const figure of figures)
+        for (const [i, trace] of (figure.data ?? []).entries()) {
+          if (!trace || typeof trace !== 'object' || Array.isArray(trace)) {
+            throw new TypeError(`data[${i}] must be a trace object`);
+          }
+          const type = 'type' in trace ? (trace.type ?? 'scatter') : 'scatter';
+          if (typeof type !== 'string' || !h.registry.getTrace(type)) {
+            throw new Error(`Unsupported trace type in the headless bundle: ${String(type)}`);
+          }
         }
-        const type = 'type' in trace ? (trace.type ?? 'scatter') : 'scatter';
-        if (typeof type !== 'string' || !h.registry.getTrace(type)) {
-          throw new Error(`Unsupported trace type in the headless bundle: ${String(type)}`);
-        }
-      }
-      return h.toImage(figure, options);
+      return h.toImage(Array.isArray(json) ? figures : figures[0]!, options);
     },
     { json, options },
   );
+}
+
+/** `chart.describe()` without the `row` accessor, which cannot cross into Node. */
+export interface FigureDescription {
+  readonly label: string;
+  readonly summary: string;
+  readonly axes: readonly string[];
+  readonly traces: readonly string[];
+  readonly overview: string;
+  readonly tables: readonly {
+    readonly title: string;
+    readonly caption: string;
+    readonly columns: readonly string[];
+    readonly rows: readonly (readonly string[])[];
+    readonly total: number;
+  }[];
+  /** The facts behind the overview and the current view (`chart.insights()`, V3-AG8). */
+  readonly insights?: ChartInsights;
+}
+
+/** Draw the figure offscreen and return what the chart says about itself (`chart.describe()`). */
+export async function describeInBrowser(
+  context: BrowserContext,
+  json: string,
+): Promise<FigureDescription> {
+  await routeAssets(context, await assetDir());
+  const page = await context.newPage();
+  await page.goto(ORIGIN, { waitUntil: 'load' });
+  return page.evaluate(async (json) => {
+    const h = (globalThis as unknown as { Holochart?: typeof import('@mk7s/holochart') }).Holochart;
+    if (!h) throw new Error('The Holochart browser bundle did not load');
+    const figure = h.figureFromJSON(json);
+    // As in `renderInBrowser`: a trace type this page has no module for would describe as an
+    // empty chart, which reads as an answer.
+    for (const [i, trace] of (figure.data ?? []).entries()) {
+      if (!trace || typeof trace !== 'object' || Array.isArray(trace)) {
+        throw new TypeError(`data[${i}] must be a trace object`);
+      }
+      const type = 'type' in trace ? (trace.type ?? 'scatter') : 'scatter';
+      if (typeof type !== 'string' || !h.registry.getTrace(type)) {
+        throw new Error(`Unsupported trace type in the headless bundle: ${String(type)}`);
+      }
+    }
+    const el = document.createElement('div');
+    el.style.cssText = 'width:800px;height:500px';
+    document.body.append(el);
+    const chart = h.createChart(el, figure);
+    await chart.ready;
+    const d = await chart.describe();
+    if (!d) throw new Error('The chart has no description');
+    // JSON already; a bundle older than V3-AG8 has no `insights()`.
+    const insights = typeof chart.insights === 'function' ? await chart.insights() : undefined;
+    return {
+      label: d.label,
+      summary: d.summary,
+      axes: [...d.axes],
+      traces: [...d.traces],
+      overview: d.overview,
+      tables: d.tables.map((t) => ({
+        title: t.title,
+        caption: t.caption,
+        columns: [...t.columns],
+        rows: t.rows.map((r) => [...r]),
+        total: t.total,
+      })),
+      ...(insights ? { insights } : {}),
+    };
+  }, json);
 }

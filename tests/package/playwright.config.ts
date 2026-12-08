@@ -11,8 +11,8 @@ import { defineConfig } from '@playwright/test';
  * The worker trials also build webpack and Next's Webpack/Turbopack client bundles.
  *
  * Run with `pnpm test:package`, which builds the packages first. Set `HOLOCHART_PACKS` to a
- * directory of tarballs from `pnpm pack` to install those instead of packing, and
- * `PACKAGE_KEEP=1` to keep the fixture directory for debugging.
+ * complete directory of tarballs matching the workspace versions to install those without
+ * repacking. Set `PACKAGE_KEEP=1` to keep the fixture directory for debugging.
  */
 const CI = Boolean(process.env.CI);
 

@@ -14,7 +14,7 @@ import {
   type ObjectNode,
   type TraceDefaultsContext,
 } from '@mk7s/holochart-core';
-import { scatter } from '@mk7s/holochart-traces-basic';
+import { supplyScatterDefaults } from '@mk7s/holochart-traces-basic';
 import { scattergeoAttributes } from './attributes.ts';
 
 /**
@@ -87,7 +87,7 @@ export function supplyScattergeoDefaults(
   traceOut['_length'] = len;
   // Scatter reads the point count from `x` / `y`: give it arrays of the geo length.
   const points = new Array<undefined>(len);
-  scatter.supplyDefaults(
+  supplyScatterDefaults(
     traceIn,
     traceOut,
     restrictedContext(

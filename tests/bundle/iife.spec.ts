@@ -264,6 +264,8 @@ test('IIFE draws the controls whose views load on first use (inlined)', async ({
         updatemenus: [{ type: 'buttons', buttons }],
         sliders: [{ steps }],
       },
+      // Check the control views alone, not the optional chart-summary companion.
+      config: { a11y: { summaries: false } },
     });
     await chart.ready;
     const out = {

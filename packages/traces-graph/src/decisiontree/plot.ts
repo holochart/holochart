@@ -23,12 +23,13 @@ import {
 import type { DecisionNode, DecisionTreeCalc } from './calc.ts';
 import { drawEdges, ensureTreeStyle, fillCard, treeVars } from './cards.ts';
 import {
+  centerOffset,
   edgeGeometry,
   layoutDecisionTree,
+  startScroll,
   type DecisionTreeLayout,
   type EdgeGeometry,
 } from './layout.ts';
-import { paintDecisionTree } from './paint.ts';
 import { treeLook, type CardMetrics, type TreeColors } from './theme.ts';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -46,6 +47,8 @@ interface Drawn {
   readonly metrics: CardMetrics;
 }
 
+type TreeInput = Omit<Drawn, 'layout' | 'edges'> & { levelGap: number; nodeGap: number };
+
 class DecisionTreeView implements TraceView<DecisionTreeCalc> {
   readonly #layer: HTMLElement | undefined;
   readonly #root: HTMLDivElement | undefined;
@@ -54,6 +57,7 @@ class DecisionTreeView implements TraceView<DecisionTreeCalc> {
   readonly #labels: HTMLDivElement | undefined;
   #cards: HTMLElement[] = [];
   #ctx: TracePlotContext<DecisionTreeCalc>;
+  #input: TreeInput | undefined;
   #drawn: Drawn | undefined;
   #observer: ResizeObserver | undefined;
   #hovered = -1;
@@ -95,7 +99,7 @@ class DecisionTreeView implements TraceView<DecisionTreeCalc> {
         this.#relayout = 1;
         queueMicrotask(() => {
           this.#relayout = 0;
-          if (this.#drawn) this.#place(this.#measure());
+          if (this.#input) this.#place(this.#input, this.#measure());
         });
       });
     }
@@ -127,18 +131,8 @@ class DecisionTreeView implements TraceView<DecisionTreeCalc> {
       this.#cards.push(card);
     }
     nodes.forEach((node, i) => fillCard(this.#cards[i]!, node, colors, plainText));
-    this.#drawn = {
-      nodes,
-      colors,
-      metrics,
-      layout: layoutDecisionTree(nodes, new Float64Array(nodes.length), {
-        cardWidth: metrics.width,
-        levelGap,
-        nodeGap,
-      }),
-      edges: [],
-    };
-    this.#place(this.#measure());
+    this.#input = { nodes, colors, metrics, levelGap, nodeGap };
+    this.#place(this.#input, this.#measure());
     for (const card of this.#cards) this.#observer?.observe(card);
   }
 
@@ -181,25 +175,21 @@ class DecisionTreeView implements TraceView<DecisionTreeCalc> {
   }
 
   /** Lay the tree out with `heights` and place the cards, links and labels. */
-  #place(heights: Float64Array): void {
-    const drawn = this.#drawn;
-    if (!drawn || !this.#tree || !this.#svg || !this.#labels) return;
-    const { trace } = this.#ctx;
-    const levelGap = typeof trace['levelGap'] === 'number' ? trace['levelGap'] : 56;
-    const nodeGap = typeof trace['nodeGap'] === 'number' ? trace['nodeGap'] : 20;
-    const layout = layoutDecisionTree(drawn.nodes, heights, {
-      cardWidth: drawn.metrics.width,
+  #place({ nodes, colors, metrics, levelGap, nodeGap }: TreeInput, heights: Float64Array): void {
+    if (!this.#tree || !this.#svg || !this.#labels) return;
+    const layout = layoutDecisionTree(nodes, heights, {
+      cardWidth: metrics.width,
       levelGap,
       nodeGap,
     });
-    const edges = edgeGeometry(drawn.nodes, layout);
-    this.#drawn = { ...drawn, layout, edges };
+    const edges = edgeGeometry(nodes, layout);
+    this.#drawn = { nodes, colors, metrics, layout, edges };
     this.#cards.forEach((card, i) => {
       card.style.transform = `translate(${layout.left[i]}px, ${layout.top[i]}px)`;
     });
     this.#tree.style.width = `${layout.width}px`;
     this.#tree.style.height = `${layout.height}px`;
-    drawEdges(this.#svg, this.#labels, drawn.nodes, edges, layout, drawn.colors);
+    drawEdges(this.#svg, this.#labels, nodes, edges, layout, colors);
     this.#center();
   }
 
@@ -217,34 +207,18 @@ class DecisionTreeView implements TraceView<DecisionTreeCalc> {
     const root = this.#root;
     if (!drawn || !this.#tree || !root) return;
     const width = this.#width();
-    const offset = Math.max(0, Math.floor((width - drawn.layout.width) / 2));
-    this.#tree.style.marginLeft = `${offset}px`;
+    this.#tree.style.marginLeft = `${centerOffset(drawn.layout, width)}px`;
     if (!this.#scrolled && root.isConnected && drawn.layout.width > width && width > 0) {
-      root.scrollLeft = startScroll(drawn, width);
+      root.scrollLeft = startScroll(drawn.nodes, drawn.layout, width);
       this.#scrolled = true;
     }
   }
 
-  /** Where the drawing's origin is in container px: the layer, the centering and the scroll. */
-  #origin(rect: { x: number; y: number }): { x: number; y: number } {
-    const root = this.#root;
-    const drawn = this.#drawn;
-    const offset = Number.parseFloat(this.#tree?.style.marginLeft ?? '') || 0;
-    // A layer outside the document (an export's offscreen chart) cannot scroll: show what a reader
-    // first sees.
-    const width = this.#width();
-    const scrollLeft = root?.isConnected
-      ? root.scrollLeft
-      : drawn && drawn.layout.width > width
-        ? startScroll(drawn, width)
-        : 0;
-    return { x: rect.x + offset - scrollLeft, y: rect.y - (root?.scrollTop ?? 0) };
-  }
-
-  paintExport(g: CanvasRenderingContext2D, rect: { x: number; y: number }): void {
+  async paintExport(g: CanvasRenderingContext2D, rect: { x: number; y: number }): Promise<void> {
     const drawn = this.#drawn;
     if (!drawn) return;
-    paintDecisionTree(g, { ...drawn, ...this.#origin(rect), plain: plainText });
+    const { paintDecisionTreeView } = await import('./paint.ts');
+    paintDecisionTreeView(g, drawn, plainText, rect, this.#root, this.#width());
   }
 
   #indexOf(target: EventTarget | null): number {
@@ -253,14 +227,14 @@ class DecisionTreeView implements TraceView<DecisionTreeCalc> {
     return Number.isInteger(i) && i >= 0 && i < this.#cards.length ? i : -1;
   }
 
-  #point(i: number): ChartPoint | undefined {
-    const node = this.#drawn?.nodes[i];
+  #emit(type: 'click' | 'hover' | 'unhover', i: number, event: Event): void {
+    const node = this.#input?.nodes[i];
     const chart = this.#layer?.parentElement ? getChart(this.#layer.parentElement) : undefined;
-    if (!node || !chart) return undefined;
+    if (!node || !chart) return;
     const { trace, index } = this.#ctx;
     const box = this.#cards[i]!.getBoundingClientRect();
     const host = chart.element.getBoundingClientRect();
-    return {
+    const point: ChartPoint = {
       data: chart.data[index],
       fullData: trace,
       curveNumber: index,
@@ -279,12 +253,7 @@ class DecisionTreeView implements TraceView<DecisionTreeCalc> {
         y1: box.bottom - host.top,
       },
     };
-  }
-
-  #emit(type: 'click' | 'hover' | 'unhover', i: number, event: Event): void {
-    const point = this.#point(i);
-    const chart = this.#layer?.parentElement ? getChart(this.#layer.parentElement) : undefined;
-    if (point && chart) chart.emit(type, { points: [point], event });
+    chart.emit(type, { points: [point], event });
   }
 
   readonly #onClick = (event: MouseEvent): void => {
@@ -325,16 +294,9 @@ class DecisionTreeView implements TraceView<DecisionTreeCalc> {
     }
     this.#root?.remove();
     this.#cards = [];
+    this.#input = undefined;
     this.#drawn = undefined;
   }
-}
-
-/** The scroll that puts the first root of a tree wider than `width` in the middle. */
-function startScroll(drawn: Drawn, width: number): number {
-  const first = drawn.nodes.findIndex((n) => n.parent < 0);
-  if (first < 0) return 0;
-  const center = drawn.layout.left[first]! + drawn.layout.cardWidth / 2;
-  return Math.max(0, Math.min(drawn.layout.width - width, Math.round(center - width / 2)));
 }
 
 export const decisionTreeRenderer: TraceRenderer<DecisionTreeCalc> = {

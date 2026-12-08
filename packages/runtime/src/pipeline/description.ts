@@ -1,12 +1,15 @@
 import { ignoreRejection } from './errors.ts';
 import type { ChartState } from './state.ts';
-import { defaults } from './run.ts';
+import { defaults, isUntrusted } from './run.ts';
 import { describeChart, type ChartDescription } from '../a11y/describe.ts';
+import { loadChartSummary } from '../a11y/features.ts';
 import { schedule } from './scheduler.ts';
 import { fontsChanged } from './update-plan.ts';
 
 /** The accessible name and trace summaries, from defaults alone (no GPU), for the fallback. */
 export function fallbackText(runtime: ChartState): string[] {
+  // No chart is running to guard the input. Keep the host's generic WebGL fallback instead.
+  if (isUntrusted(runtime.figure)) return [];
   try {
     const { fullLayout, fullData, fullConfig } = defaults(runtime, runtime.figure, false);
     const { label, traces } = describeChart({
@@ -30,7 +33,7 @@ export function onFontsChanged(runtime: ChartState): void {
   schedule(runtime, fontsChanged).catch(ignoreRejection);
 }
 
-export function describe(runtime: ChartState): ChartDescription | undefined {
+export function describe(runtime: ChartState, maxRows?: number): ChartDescription | undefined {
   const full = runtime.full;
   if (!full) return undefined;
   const a11y = full.fullConfig.a11y;
@@ -52,13 +55,14 @@ export function describe(runtime: ChartState): ChartDescription | undefined {
         () => runtime.destroyed || runtime.a11y?.update(),
       );
     },
-    tables: a11y.dataTable !== false,
+    tables: maxRows !== undefined || a11y.dataTable !== false,
+    maxRows,
   });
 }
 
 /** Load the summary code (E17.2), then describe the chart again. */
 export function loadSummary(runtime: ChartState): void {
-  runtime.summaryLoad ??= import('../a11y/summary.ts').then(
+  runtime.summaryLoad ??= loadChartSummary().then(
     (m) => {
       runtime.summarize = m.summarizeChart;
       if (!runtime.destroyed) runtime.a11y?.update();

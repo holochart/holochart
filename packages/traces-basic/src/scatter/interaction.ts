@@ -19,8 +19,9 @@ import type {
 } from '@mk7s/holochart-runtime';
 import type { ScatterCalc } from './calc.ts';
 import { hasFill, hasLines, hasMarkers, hasText, isBubble } from './defaults.ts';
-import { fillContains, fillLabelPosition } from './fill.ts';
-import { fillMode, traceFill } from './fill-trace.ts';
+import { usesPagedDensity } from './density-loader.ts';
+import { scatterFill } from './fill-loader.ts';
+import { fillMode } from './fill-mode.ts';
 import { coordinateValue } from '../shared/data.ts';
 import { markerOf, pointColor } from './style.ts';
 
@@ -173,6 +174,7 @@ function valueAt(v: unknown, i: number): unknown {
  * Hover hit-test (plan E6.1): the point nearest the pointer — by px distance to the marker edge
  * (`closest`) or along the hover axis (`x`, `y`) — within `query.distance`. Returns at most one
  * point: unified labels are assembled by the runtime across traces.
+ * @internal
  */
 export function scatterHoverPoints(
   calc: ScatterCalc,
@@ -206,6 +208,7 @@ function hoverPoint(
 ): HoverPoint | undefined {
   const mode = trace['mode'];
   if (!hasMarkers(mode) && !hasLines(mode) && !hasText(mode)) return undefined;
+  if (usesPagedDensity(trace, calc.length)) return undefined;
   const t = ctx.transform;
   const sx = Math.abs(t.scaleX) || 1;
   const sy = Math.abs(t.scaleY) || 1;
@@ -265,21 +268,23 @@ function hoverFill(
   ctx: HoverContext,
 ): HoverPoint | undefined {
   const t = ctx.transform;
-  const fill = traceFill(
+  const code = scatterFill();
+  if (!code) return undefined;
+  const fill = code.traceFill(
     calc,
     trace,
     { x: ctx.xaxis, y: ctx.yaxis },
     { scaleX: Math.abs(t.scaleX), scaleY: Math.abs(t.scaleY) },
   );
   const g = fill.geometry;
-  if (!g || !fillContains(g, query.xl, query.yl)) return undefined;
+  if (!g || !code.fillContains(g, query.xl, query.yl)) return undefined;
   const span = (axis: HoverContext['xaxis']): number => {
     const d = axis ? Math.abs(axis.end - axis.start) : NaN;
     return d > 0 ? d : Infinity;
   };
   const width = span(ctx.xaxis);
   const height = span(ctx.yaxis);
-  const at = fillLabelPosition(
+  const at = code.fillLabelPosition(
     g,
     [query.xl, query.yl],
     (x, y) => [x * t.scaleX + t.offsetX, y * t.scaleY + t.offsetY],
@@ -306,6 +311,7 @@ function hoverFill(
 /**
  * Box / lasso selection (plan E6.3) in linear coordinates. Like Plotly, only traces that draw
  * markers or text are selectable: a bare line has no points to pick.
+ * @internal
  */
 export function scatterSelectPoints(
   calc: ScatterCalc,
@@ -314,6 +320,7 @@ export function scatterSelectPoints(
 ): number[] {
   const mode = trace['mode'];
   if (calc.length === 0 || (!hasMarkers(mode) && !hasText(mode))) return [];
+  if (usesPagedDensity(trace, calc.length)) return [];
   const { index } = spatial(calc);
   if (query.kind === 'lasso' && query.polygon && query.polygon.length >= 3) {
     const flat = new Float64Array(query.polygon.length * 2);
@@ -354,6 +361,7 @@ function mean(v: unknown, fallback: number): number {
  * Legend glyph (plan E5.2), as Plotly's legend style: the first point's symbol and color, the mean
  * marker size clamped to 2–16 px (bubbles: 12), outline width ≤ 2 px, line width ≤ 10 px.
  * Text-only traces show a marker in the text color until the contract has a text glyph.
+ * @internal
  */
 export function scatterLegendIcon(trace: FullTrace, ctx?: LegendIconContext): LegendGlyph {
   const mode = trace['mode'];

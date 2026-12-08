@@ -1,5 +1,5 @@
 /**
- * `table` renderer (plan E9.13, E22.1). Tables are domain traces: they draw into the overlay
+ * First-use renderer for the `table` trace (plan E9.13, E22.1). Domain traces draw into the overlay
  * viewport, whose world units are container px with a bottom-left origin, so container `(x, y)` is
  * world `(x, height − y)`.
  *

@@ -1435,6 +1435,7 @@ export type Line3DData = LineData;
 export interface Line3DOptions {
     blend?: Blend3D;
     clock?: ThrottleClock;
+    dashSpace?: 'screen' | 'world';
     dashThrottleMs?: number;
     depthTest?: boolean;
     renderOrder?: number;
@@ -2468,7 +2469,7 @@ export class PresentationPass implements ViewportPass {
     // (undocumented)
     dispose(): void;
     // (undocumented)
-    render(renderer: WebGLRenderer, viewport: Viewport, rect: Readonly<ViewportRect>): void;
+    render(input: ThreeWebGLBackend, viewport: Viewport, rect: Readonly<ViewportRect>): void;
     update(viewport: Viewport, spec: PresentationSpec): void;
 }
 
@@ -3733,7 +3734,7 @@ export interface ViewportPass {
     // (undocumented)
     dispose(): void;
     // (undocumented)
-    render(renderer: WebGLRenderer, viewport: Viewport, rect: Readonly<ViewportRect>): void;
+    render(backend: ThreeWebGLBackend, viewport: Viewport, rect: Readonly<ViewportRect>): void;
 }
 
 // @experimental
@@ -3811,7 +3812,7 @@ export function writeLineSentinel(c: LineCursor, out: LineStreamArrays | undefin
 
 // Warnings were encountered during analysis:
 //
-// dist/index.d.ts:4651:3 - (ae-forgotten-export) The symbol "customSymbolNames" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts:4653:3 - (ae-forgotten-export) The symbol "customSymbolNames" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 

@@ -141,7 +141,7 @@ export function heatmapSmoothing(
 /** The heatmap `calc`: build the grid, and record the value extent for the colorbar. */
 export function calcHeatmap(trace: FullTrace, ctx: CalcContext): HeatmapCalc {
   const calc = calcHeatmapGrid(trace, ctx);
-  if (Number.isFinite(calc.zExtent[0])) recordZExtent(trace, calc.zExtent);
+  if (Number.isFinite(calc.zExtent[0])) recordZExtent(trace, calc.zExtent, ctx.fullLayout);
   return calc;
 }
 

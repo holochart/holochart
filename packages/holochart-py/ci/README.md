@@ -1,0 +1,19 @@
+# Locked Python CI environments
+
+These snapshots cover the Python 3.10, 3.12 and 3.14 bridge jobs, the notebook and
+JupyterLite checks, and the PyPI build and wheel smoke test. The bridge lanes still test
+Plotly 5, 6 and 7 with anywidget 0.9, 0.10 and 0.11 respectively. Runtime dependency ranges
+for users are still declared in `pyproject.toml`.
+
+Refresh the snapshots after changing the dependency inputs. Run this command from the
+repository root with Python 3.11 or newer and `uv` installed.
+
+```sh
+python packages/holochart-py/ci/refresh-locks.py
+```
+
+Review the version and hash changes before committing. CI verifies the locks with
+`pip --require-hashes` and only accepts wheels. It builds without isolation after installing
+the locked Hatchling backend. Builds made outside CI still use the isolated backend by
+default. `install-wheel.py` installs only the wheel built in the current job, without
+fetching the package or its dependencies from an index.

@@ -20,7 +20,14 @@ function context(index: number, primitives: Primitive<unknown>[] = []) {
   return { ctx, primitives };
 }
 function view() {
-  return { update: vi.fn(), handlePointer: vi.fn(() => true), dispose: vi.fn() };
+  return {
+    update: vi.fn(),
+    handlePointer: vi.fn(() => true),
+    dispose: vi.fn(),
+    hoverPointAt: vi.fn(),
+    highlightHover: vi.fn(),
+    paintExport: vi.fn(),
+  };
 }
 const readiness = (primitives: Primitive<unknown>[]) =>
   (primitives[0] as Primitive<unknown> & { ready: Promise<void> }).ready;
@@ -41,6 +48,8 @@ describe('lazy hierarchy trace views', () => {
     const waits = [readiness(first.primitives), readiness(second.primitives)];
     expect(first.primitives[0]!.object.visible).toBe(false);
     expect(a.handlePointer?.({} as never)).toBeUndefined();
+    expect(a.hoverPointAt).toBeUndefined();
+    expect(a.paintExport).toBeUndefined();
     a.update(latest.ctx, plan);
     resolve({ create });
     await Promise.all(waits);
@@ -52,6 +61,15 @@ describe('lazy hierarchy trace views', () => {
     a.update(first.ctx, plan);
     expect(real.update).toHaveBeenCalledWith(first.ctx, plan);
     expect(a.handlePointer?.({} as never)).toBe(true);
+    const point = { pointIndex: 1, distance: 0, px: 0, py: 0 };
+    real.hoverPointAt.mockReturnValue(point);
+    expect(a.hoverPointAt?.(1, 'node')).toBe(point);
+    expect(real.hoverPointAt).toHaveBeenCalledWith(1, 'node');
+    a.highlightHover?.(point);
+    expect(real.highlightHover).toHaveBeenCalledWith(point);
+    const rect = { x: 0, y: 0, width: 10, height: 20 };
+    await a.paintExport?.({} as CanvasRenderingContext2D, rect);
+    expect(real.paintExport).toHaveBeenCalledWith({}, rect);
     a.dispose?.();
     b.dispose?.();
     expect(renderer.create(first.ctx)).toBe(real);

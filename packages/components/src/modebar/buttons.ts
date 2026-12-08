@@ -20,6 +20,9 @@ import { isModebarIcon, modebarIcons, type ModebarIcon } from './icons.ts';
 /** Built-in button names this modebar implements (Plotly names). @internal */
 export const MODEBAR_BUILTIN_BUTTONS = [
   'toImage',
+  'share',
+  'copyImage',
+  'downloadCsv',
   'zoom2d',
   'pan2d',
   'select2d',
@@ -115,7 +118,12 @@ export type ModebarButtonGroup = readonly ModebarButton[];
 export interface ModebarResolveInput {
   /** The (full) config: `modeBarButtonsToRemove`, `modeBarButtonsToAdd`. */
   readonly config?:
-    | { readonly modeBarButtonsToRemove?: unknown; readonly modeBarButtonsToAdd?: unknown }
+    | {
+        readonly modeBarButtonsToRemove?: unknown;
+        readonly modeBarButtonsToAdd?: unknown;
+        readonly shareable?: unknown;
+        readonly untrusted?: unknown;
+      }
     | undefined;
   /** `fullLayout.modebar`: `add` / `remove` name lists. */
   readonly layoutModebar?: { readonly add?: unknown; readonly remove?: unknown } | undefined;
@@ -141,6 +149,9 @@ interface BuiltinSpec {
 
 const BUILTINS: Readonly<Record<ModebarBuiltinName, BuiltinSpec>> = {
   toImage: { title: 'Download plot as a PNG', icon: modebarIcons.camera, kind: 'action' },
+  share: { title: 'Share', icon: modebarIcons.share, kind: 'action' },
+  copyImage: { title: 'Copy chart image', icon: modebarIcons.copy, kind: 'action' },
+  downloadCsv: { title: 'Download plotted data as CSV', icon: modebarIcons.csv, kind: 'action' },
   zoom2d: { title: 'Zoom', icon: modebarIcons.magnifier, kind: 'dragmode', dragmode: 'zoom' },
   pan2d: { title: 'Pan', icon: modebarIcons.move, kind: 'dragmode', dragmode: 'pan' },
   select2d: {
@@ -230,8 +241,8 @@ const ALIASES: ReadonlyMap<string, readonly ModebarBuiltinName[]> = (() => {
 })();
 
 /**
- * Plotly button names (lower-cased) this modebar does not implement yet (3D, geo, map, drawing,
- * …). Removing them is silently fine (figures written for Plotly often do); adding them warns.
+ * Plotly button names (lower-cased) without a built-in implementation here. A subplot owner can
+ * provide one. Otherwise removing them is silently fine and adding them warns.
  */
 const UNSUPPORTED = new Set(
   [
@@ -324,6 +335,13 @@ function customButton(button: ModebarCustomButton): ModebarButton {
  */
 export function resolveModebarButtons(input: ModebarResolveInput): ModebarButtonGroup[] {
   const warn = input.warn;
+  const subplotGroups = (Array.isArray(input.subplotGroups) ? input.subplotGroups : []).map(
+    (group) => listOf(group).filter(isCustomButton) as ModebarSubplotButton[],
+  );
+  const matches = (button: ModebarSubplotButton, name: string) =>
+    button.name.toLowerCase() === name || button.aliases?.includes(name) === true;
+  const hasSubplotButton = (name: string) =>
+    subplotGroups.some((group) => group.some((button) => matches(button, name)));
   const removed = new Set<ModebarBuiltinName>();
   const removedOther = new Set<string>();
   const removedAny = new Set<string>();
@@ -349,6 +367,8 @@ export function resolveModebarButtons(input: ModebarResolveInput): ModebarButton
       const lower = raw.toLowerCase();
       const hit = ALIASES.get(lower);
       if (hit) for (const name of hit) added.add(name);
+      else if (hasSubplotButton(lower))
+        continue; // A registered subplot button is already shown.
       else if (UNSUPPORTED.has(lower)) {
         warnOnce(
           `modebar:add:${lower}`,
@@ -375,7 +395,7 @@ export function resolveModebarButtons(input: ModebarResolveInput): ModebarButton
 
   const customNames = new Set(customs.map((c) => c.name.toLowerCase()));
   for (const name of removedOther) {
-    if (!customNames.has(name)) {
+    if (!customNames.has(name) && !hasSubplotButton(name)) {
       warnOnce(
         `modebar:remove:${name}`,
         `[holochart] unknown modebar button '${name}' to remove.`,
@@ -387,7 +407,12 @@ export function resolveModebarButtons(input: ModebarResolveInput): ModebarButton
   const keep = (names: readonly ModebarBuiltinName[]): ModebarButton[] =>
     names.filter((n) => !removed.has(n)).map(modebarBuiltinButton);
 
-  const groups: ModebarButton[][] = [keep(['toImage'])];
+  const exportButtons: ModebarBuiltinName[] = ['toImage'];
+  if (input.config?.shareable === true && input.config.untrusted !== true)
+    exportButtons.push('share');
+  if (added.has('copyImage')) exportButtons.push('copyImage');
+  if (added.has('downloadCsv')) exportButtons.push('downloadCsv');
+  const groups: ModebarButton[][] = [keep(exportButtons)];
   if (input.hasCartesian) {
     const fixed = input.allAxesFixed === true;
     groups.push(
@@ -403,15 +428,12 @@ export function resolveModebarButtons(input: ModebarResolveInput): ModebarButton
     );
   }
 
-  for (const group of Array.isArray(input.subplotGroups) ? input.subplotGroups : []) {
+  for (const group of subplotGroups) {
     groups.push(
-      listOf(group)
+      group
         .filter(
-          (b): b is ModebarSubplotButton =>
-            isCustomButton(b) &&
-            ![b.name.toLowerCase(), ...((b as ModebarSubplotButton).aliases ?? [])].some((n) =>
-              removedAny.has(n),
-            ),
+          (b) =>
+            !removedAny.has(b.name.toLowerCase()) && !b.aliases?.some((n) => removedAny.has(n)),
         )
         .map((b) => ({ ...customButton(b), subplot: b })),
     );

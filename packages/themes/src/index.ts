@@ -14,6 +14,9 @@
  * Named palettes and colorscales live in core (`colors`, `colorways`, `registerBuiltinColors`).
  */
 import type { Template } from '@mk7s/holochart-core';
+import { designedThemes } from './design.ts';
+export { buildBrandThemes, contrastRatio, themeContrast } from './design.ts';
+export type { BrandThemeOptions } from './design.ts';
 import { highContrast, highContrastDark, holochart, neon, plotlyClassic } from './holochart.ts';
 import {
   ggplot2,
@@ -62,6 +65,7 @@ export const THEMES = {
   'high-contrast': highContrast,
   neon,
   'high-contrast-dark': highContrastDark,
+  ...designedThemes,
 } as const satisfies Record<string, Template>;
 
 /** A built-in theme name. */
@@ -80,10 +84,18 @@ export interface ThemeModule {
   readonly template: Template;
 }
 
-/** The template module for one built-in theme. */
-export function defineTheme(name: ThemeName): ThemeModule {
-  return { kind: 'template', name, template: THEMES[name] };
+/** Name one built-in theme or define a registrable custom template. */
+export function defineTheme(name: ThemeName): ThemeModule;
+export function defineTheme(name: string, template: Template): ThemeModule;
+export function defineTheme(name: string, template?: Template): ThemeModule {
+  if (!/^[a-z0-9_-]{1,64}$/i.test(name)) throw new Error('Invalid theme name.');
+  const resolved =
+    template ?? (Object.hasOwn(THEMES, name) ? THEMES[name as ThemeName] : undefined);
+  if (!resolved) throw new Error(`Unknown theme: ${name}`);
+  return { kind: 'template', name, template: resolved };
 }
 
 /** Every built-in theme as a template module: `register(...builtinThemes)`. */
-export const builtinThemes: readonly ThemeModule[] = /* @__PURE__ */ THEME_NAMES.map(defineTheme);
+export const builtinThemes: readonly ThemeModule[] = /* @__PURE__ */ THEME_NAMES.map((name) =>
+  defineTheme(name),
+);

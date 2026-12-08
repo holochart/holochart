@@ -15,6 +15,7 @@
  * The formatter is shared: trace packages use {@link formatTemplate} for `texttemplate`.
  */
 import {
+  isArrayLike as isArrayLikeValue,
   dateToMs,
   formatDateLabel,
   formatNumber,
@@ -61,10 +62,6 @@ export interface TemplateOptions {
 }
 
 const VARIABLE = /%\{([^}]*)\}/g;
-
-function isArrayLikeValue(v: unknown): v is ArrayLike<unknown> {
-  return Array.isArray(v) || (ArrayBuffer.isView(v) && !(v instanceof DataView));
-}
 
 function segments(path: string): readonly PathSegment[] | undefined {
   try {

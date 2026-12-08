@@ -1,8 +1,8 @@
 import type { InteractionState } from './state.ts';
 
 import { touchActionFor } from '../gestures.ts';
-import { showsSpikes } from '../spikes.ts';
-import { hoverInteraction, hoverAt } from './hover.ts';
+import { showsSpikes } from './spikes-loader.ts';
+import { dropProgrammaticHover, hoverInteraction, hoverAt } from './hover.ts';
 import { inRect, dragZoneAt, type DragZone } from '../geometry.ts';
 import { dragFrame } from './drag.ts';
 import type { ComponentPointerEvent, SubplotInfo } from '../../contracts.ts';
@@ -48,15 +48,14 @@ export function refreshInteraction(state: InteractionState): void {
   );
   state.spikesOn = subplots.some((sp) => showsSpikes(sp.xaxis) || showsSpikes(sp.yaxis));
   if (!state.spikesOn) state.host.layer.hideSpikes();
-  if (state.programmatic) {
-    const target = state.programmaticTarget;
-    if (target !== undefined && !state.pointerInside && !state.drag) {
+  const target = state.programmatic;
+  if (target) {
+    if (target !== true && !state.pointerInside && !state.drag) {
       // Still the app's hover (nothing under the pointer replaced it): redraw it for the new
       // layout. The finder keeps the previous points, so no duplicate `hover` event.
       hoverInteraction(state, target);
     } else {
-      state.programmatic = false;
-      state.programmaticTarget = undefined;
+      dropProgrammaticHover(state);
       state.finder.reset();
       state.host.layer.hideLabels();
       state.host.layer.hideSpikes();

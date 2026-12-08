@@ -22,7 +22,7 @@ import {
 import {
   hasColorscale,
   numericExtent,
-  scatter,
+  supplyColoraxisDefaults,
   supplyColorscaleDefaults,
 } from '@mk7s/holochart-traces-basic';
 import { backgroundOf, darkBackground, LINK_COLOR } from '../graph/defaults.ts';
@@ -170,7 +170,7 @@ export function supplyGraph3dLayoutDefaults(
   ctx: LayoutDefaultsContext,
 ): void {
   ctx.coerce('hiddenlabels');
-  scatter.supplyLayoutDefaults?.(layoutIn, layoutOut, ctx);
+  supplyColoraxisDefaults(layoutIn, layoutOut, ctx);
   for (const trace of ctx.fullData) {
     if (trace.visible === false || trace.type !== 'graph3d') continue;
     const node = container(trace, 'node');

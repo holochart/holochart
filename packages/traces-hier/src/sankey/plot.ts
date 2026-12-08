@@ -36,6 +36,7 @@ import {
   getChart,
   type Chart,
   type ComponentPointerEvent,
+  type HoverPoint,
   type TracePlotContext,
   type TraceRenderer,
   type TraceView,
@@ -49,7 +50,9 @@ import {
   eventPoint,
   highlightOf,
   hitTest,
+  hoverLabels,
   partHoverinfo,
+  toHoverPoints,
   traceRect,
   type SankeyHit,
 } from './hover.ts';
@@ -262,6 +265,29 @@ class SankeyView implements TraceView<SankeyCalc> {
     this.#setHover(hit);
     // Hover labels come from `hoverPoints`: never consume a plain move.
     return false;
+  }
+
+  hoverPointAt(index: number, kind?: string): HoverPoint | undefined {
+    const model = this.#model;
+    const ctx = this.#ctx;
+    const hit = this.#indexedHit(index, kind);
+    if (!model || !ctx || !hit) return undefined;
+    return toHoverPoints(hoverLabels(model, hit, 'closest'), ctx.viewport.size.height)[0];
+  }
+
+  highlightHover(point: HoverPoint | undefined): void {
+    this.#setHover(point && this.#indexedHit(point.pointIndex, point.kind));
+  }
+
+  #indexedHit(index: number, kind?: string): SankeyHit | undefined {
+    const model = this.#model;
+    if (!model) return undefined;
+    const type = kind === 'link' ? 'link' : 'node';
+    const i =
+      type === 'link'
+        ? model.links.findIndex((box) => box.link.index === index)
+        : model.nodes.findIndex((box) => box.node.index === index);
+    return i < 0 ? undefined : { kind: type, i };
   }
 
   #setHover(hit: SankeyHit | undefined): void {
