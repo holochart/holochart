@@ -55,16 +55,19 @@ function coerceInto(
   output: Record<string, unknown>,
   template: Record<string, unknown> | undefined,
   overrides: Readonly<Record<string, unknown>> | undefined,
-  prefix: string,
+  prefix: string | null,
   opts: CoerceContainerOptions,
 ): void {
-  for (const [key, child] of Object.entries(node.children)) {
+  for (const key of Object.keys(node.children)) {
     if (prefix === '' && (opts.skip?.has(key) === true || (opts.only && !opts.only.has(key)))) {
       continue;
     }
-    const rel = prefix === '' ? key : `${prefix}.${key}`;
+    const child = node.children[key]!;
+    // Only overrides consume dotted paths. Null still distinguishes nested containers from root.
+    const rel = overrides ? (prefix ? `${prefix}.${key}` : key) : null;
     if (child.kind === 'attr') {
-      const dflt = overrides && Object.hasOwn(overrides, rel) ? overrides[rel] : child.dflt;
+      const dflt =
+        overrides && rel !== null && Object.hasOwn(overrides, rel) ? overrides[rel] : child.dflt;
       const value = resolveWithTemplate(child, input?.[key], template?.[key], dflt);
       if (value !== undefined) output[key] = value;
       else delete output[key];
@@ -125,19 +128,23 @@ export function coerceItems(
   templateItems: unknown,
   templateDefaults: unknown,
 ): Record<string, unknown>[] {
-  const tItems = Array.isArray(templateItems) ? templateItems.filter(isPlainObject) : [];
+  const tItems = Array.isArray(templateItems) ? templateItems : undefined;
+  const userItems = Array.isArray(input) ? input : undefined;
+  // A template's defaults apply to items, but on their own don't create any.
+  if (!userItems?.length && !tItems?.length) return [];
   const named = new Map<string, Record<string, unknown>>();
-  for (const t of tItems) {
-    const name = t['name'];
-    if (typeof name === 'string' && name !== '' && !named.has(name)) named.set(name, t);
-  }
+  tItems?.forEach((t: unknown) => {
+    if (isPlainObject(t)) {
+      const name = t['name'];
+      if (typeof name === 'string' && name !== '' && !named.has(name)) named.set(name, t);
+    }
+  });
   const itemDefaults = asObject(templateDefaults);
   const used = new Set<string>();
   const out: Record<string, unknown>[] = [];
 
-  const userItems = Array.isArray(input) ? (input as unknown[]) : [];
   const refSpec = node.item.children['templateitemname'];
-  userItems.forEach((raw, i) => {
+  userItems?.forEach((raw: unknown, i) => {
     const item = asObject(raw) ?? {};
     // Read the reference as the attribute coerces it (`0` → `'0'`): the full output holds the
     // coerced value, so fed back in it must link to the same template item (idempotence).

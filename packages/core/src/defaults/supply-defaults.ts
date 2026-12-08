@@ -62,6 +62,8 @@ const BASE_LAYOUT_KEYS = new Set(Object.keys(layoutSchema.children));
 const LATE_LAYOUT_KEYS = new Set(['font', 'showlegend', 'template', 'grid', 'separators']);
 const AXIS_KEY = /^[xy]axis\d*$/;
 const EARLY_LAYOUT_KEYS = new Set([...BASE_LAYOUT_KEYS].filter((k) => !LATE_LAYOUT_KEYS.has(k)));
+const FONT_LAYOUT_KEYS = new Set(['font']);
+const LEGEND_LAYOUT_KEYS = new Set(['showlegend']);
 
 /** Per-axis overrides of two sources, key by key (the second wins on the same key). */
 function mergeOverrides(
@@ -221,7 +223,7 @@ export function supplyDefaults(
 
   // Base layout. `font` goes first so `title.font` can inherit from it.
   const fullLayout = {} as FullLayout;
-  coerceContainer(schema, layoutIn, fullLayout, { template: tLayout, only: new Set(['font']) });
+  coerceContainer(schema, layoutIn, fullLayout, { template: tLayout, only: FONT_LAYOUT_KEYS });
   const font = fullLayout.font;
   coerceContainer(schema, layoutIn, fullLayout, {
     template: tLayout,
@@ -334,7 +336,7 @@ export function supplyDefaults(
     fullLayout.showlegend || [...legendEntries].some(([id, n]) => n > (id === 'legend' ? 1 : 0));
   coerceContainer(schema, layoutIn, fullLayout, {
     template: tLayout,
-    only: new Set(['showlegend']),
+    only: LEGEND_LAYOUT_KEYS,
     overrides: { showlegend },
   });
 

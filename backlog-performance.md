@@ -227,6 +227,12 @@ performance claim.
 The twenty desktop combinations (both deliveries, five charts, first and repeat visits) also
 completed with no startup ledger findings.
 
+**Status update (2026-12-08):** Re-ran the desktop first-visit line case for both deliveries on
+the committed integration baseline and the PL-C4 defaults change, five samples per case.
+Both patched cases passed the regression budget and matched the startup request ledger.
+The inspected hosted integration run (48167618213, `c6043aca`) did not include the page-load
+job, so it does not close hosted verification.
+
 Acceptance: a PR that adds 50 ms to the desktop first visit, or a new start-up request, is
 flagged before merge.
 
@@ -244,6 +250,10 @@ capture after each chart draws. Both script-tag and ESM captures were verified i
 device and network metadata. No physical Android was attached, and an integrated GPU in the
 available desktop does not establish the laptop result. Both physical-device rows remain open.
 
+**Status update (2026-12-08):** ADB reported no attached devices during the performance pass.
+The new SwiftShader runs are regression evidence only. The phone on real 4G and the laptop
+with an integrated GPU still need dated captures.
+
 ### PL-M3 — Web Vitals on the docs site · P1 · S · 🟡 Local audits verified, hosted CI pending (2026-12-08)
 
 - [x] Lighthouse CI on three docs pages with live charts (a chart type page, a dashboard guide,
@@ -257,6 +267,10 @@ CLS and an Event Timing measurement after three scripted chart interactions. The
 writes a summary and uploads raw Lighthouse JSON. The local smoke run observed CLS of 0.737 on
 the playground, compared with 0.035 on the line-chart page and 0.013 on the dashboard guide.
 These are individual lab observations, not field Web Vitals or device baselines.
+
+**Status update (2026-12-08):** A successful `docs build` on hosted run 48167618213 did not
+produce a Web Vitals artifact. It is not evidence for this story's new audit job. The existing
+local audits and the pending PL-M2 device numbers are still the status of record.
 
 ---
 
@@ -416,14 +430,33 @@ PL-M1 confirmed no startup accessibility request across all five classic-script 
 one fewer chunk per ESM fixture. The ledger now enforces the lower counts. The classic bundle
 measured 712,144 bytes with level-9 gzip, inside its unchanged 712,500-byte budget.
 
-### PL-C4 — Build-time defaults and caches · P1 · S
+### PL-C4 — Build-time defaults and caches · P1 · S · 🟡 Allocation audit and first reduction verified (2026-12-08)
 
 - [ ] Build the default template (`themes/src/plotly.ts`, 32 ms in the profile) at build time,
       as frozen data, instead of at start-up.
 - [ ] Cache parsed colors (`core/src/coerce/color.ts`) and resolved defaults that every chart
       repeats.
-- [ ] Audit start-up allocations for the 127 ms of garbage collection: arrays copied for
+- [x] Audit start-up allocations for the 127 ms of garbage collection: arrays copied for
       defaults, strings built for keys.
+
+**Status (2026-12-08):** Chromium heap sampling of three cold line-chart loads identified
+`core/src/defaults/container.ts` among the largest attributed library allocation sources.
+The defaults walker now avoids per-key entry tuples, dotted strings when there are no
+overrides, and bookkeeping when both item inputs are empty. The two fixed layout key filters
+are reused. Tests cover nested overrides, independent empty arrays, and named template items.
+All 323 focused tests and the core type check passed. Six alternating Chromium heap samples
+per build put the median sampled allocations attributed to the container walker at 274 → 130 kB.
+This is a source-level allocation estimate, not retained memory. Five local loads per delivery
+met the PL-M1 budget, with medians of 362 → 326 ms for the script tag and 309 → 285 ms for ESM.
+These are software-rendered lab observations, not a measured speedup on hardware.
+
+Parsed colors are already cached, and the registry's default template lookup already reuses its
+registered object. Broader defaults caching is still open, and chart-specific mutable results
+must not be shared. A generated, recursively frozen prototype matched all six full Plotly
+templates but grew the gzipped classic script
+from 712,930 to 714,246 bytes, so it was not shipped. The allocation patch measured 712,989
+bytes, 59 above this checkout's baseline and still over the existing 712,500-byte budget.
+No budget was raised. Build-time template data remains open.
 
 ### PL-C5 — Workers and `blob:` URLs only when needed · P1 · S · 🟢 Verified locally (2026-12-08)
 
