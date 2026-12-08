@@ -1,5 +1,5 @@
 import type { ChartState } from './state.ts';
-import type { ExportSource } from '../export/types.ts';
+import type { ExportPainter, ExportSource } from '../export/types.ts';
 import { isPlainObject, type FigureInput } from '@mk7s/holochart-core';
 import { type ChartOptions, Chart, exportPainters } from '../chart.ts';
 import type { Size } from '../layout.ts';
@@ -65,4 +65,16 @@ export function figureExportSource(
       };
     },
   };
+}
+
+/** The views of `runtime` that paint into image exports, for `exportPainters` (`chart.ts`). */
+export function statePainters(runtime: ChartState): ExportPainter[] {
+  const painters: ExportPainter[] = [];
+  for (const slot of runtime.traces) {
+    const view = slot?.view;
+    if (!slot || !view?.paintExport) continue;
+    const rect = slot.domLayer?.rect ?? runtime.plotArea;
+    painters.push({ rect: { ...rect }, paint: (g, r) => view.paintExport?.(g, r) });
+  }
+  return painters;
 }

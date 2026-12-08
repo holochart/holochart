@@ -1,4 +1,8 @@
-import type { Scale, SupplyDefaultsResult } from '@mk7s/holochart-core';
+/**
+ * The state an {@link Animation} keeps while it runs (`animation.ts`): its tracks, the running
+ * transition, the snapshot it starts from and the frame queue's entries, with small helpers.
+ */
+import type { FullAxis, Scale, SupplyDefaultsResult } from '@mk7s/holochart-core';
 import type { Plan } from '../chart.ts';
 import type { Easing } from './easing.ts';
 import type { TargetFrame } from './frames.ts';
@@ -53,4 +57,23 @@ export interface Entry extends TargetFrame {
   /** The last frame of an `animate` call: settles its promise. */
   complete?: () => void;
   interrupt?: (error: Error) => void;
+}
+
+export function interrupted(): Error {
+  const error = new Error('holochart: the animation was interrupted');
+  error.name = 'AnimationInterrupted';
+  return error;
+}
+
+/** Position attributes that interpolate only on non-category axes. */
+export const POSITION = /^([xy])(?:0|$)|^d([xy])$/;
+
+/** Whether a defaulted axis maps positions through categories. */
+export function categorical(axis: FullAxis | undefined): boolean {
+  return axis?.type === 'category' || axis?.type === 'multicategory';
+}
+
+/** The layout key of an axis id: `'x'` → `'xaxis'`, `'y2'` → `'yaxis2'`. */
+export function axisKey(id: string): string {
+  return `${id.charAt(0)}axis${id.slice(1)}`;
 }

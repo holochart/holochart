@@ -18,14 +18,8 @@
  *   (u, v) metric, as plotly.js's.
  * - Orientation is Shewchuk's filtered `orient2d` with an exact fallback (an expansion sum of the
  *   six coordinate products): hull walks and triangle orientation never see a wrong sign, so no
- *   triangle is folded or flat. The in-circle test is plain float64 (as Delaunator's); a flip is
- *   also refused unless both new triangles are properly oriented, so its rounding can at worst
- *   cost Delaunay-ness, never validity. It gives the wrong answer only for four points whose
- *   in-circle determinant is within rounding (a few 2^-53) of zero relative to its terms: points
- *   that are nearly co-circular, or a triangle some 1e-8 of the data's size tested against a far
- *   point. Wherever its arithmetic is exact (coordinates on a lattice less than 2^12 steps
- *   across, at any power-of-two scale) the result is exactly Delaunay; elsewhere a wrong answer
- *   leaves a sliver whose circumcircle is not empty.
+ *   triangle is folded or flat. The in-circle test also falls back to exact arithmetic when
+ *   float64 cancellation leaves the sign uncertain.
  * - The sweep order uses double-double distances, and points the sweep still cannot place (float
  *   ties on very thin sets, a point on the seed triangle's edge — Delaunator drops these) are
  *   inserted afterwards by Lawson's algorithm (locate, split, flip).
@@ -38,6 +32,8 @@ const NO_TRIANGLES = new Uint32Array(0);
 
 /** Shewchuk's error bound for the float `orient2d` determinant. */
 const CCW_ERR_BOUND = (3 + 16 * 2 ** -53) * 2 ** -53;
+/** Shewchuk's error bound for the float in-circle determinant. */
+const INCIRCLE_ERR_BOUND = (10 + 96 * 2 ** -53) * 2 ** -53;
 
 /** Veltkamp splitter for exact products (2^27 + 1). */
 const SPLITTER = 134217729;
@@ -601,7 +597,7 @@ function grow(len: number, b: number): number {
   return out === 1 && expansion[0] === 0 ? 0 : out;
 }
 
-/** p inside the circumcircle of the clockwise (y up) triangle a, b, c (float64). */
+/** p inside the circumcircle of the clockwise (y up) triangle a, b, c. */
 function inCircle(
   ax: number,
   ay: number,
@@ -621,7 +617,54 @@ function inCircle(
   const ap = dx * dx + dy * dy;
   const bp = ex * ex + ey * ey;
   const cp = fx * fx + fy * fy;
-  return dx * (ey * cp - bp * fy) - dy * (ex * cp - bp * fx) + ap * (ex * fy - ey * fx) < 0;
+  const de = dx * ey;
+  const ed = ex * dy;
+  const ef = ex * fy;
+  const fe = fx * ey;
+  const fd = fx * dy;
+  const df = dx * fy;
+  const det = ap * (ef - fe) + bp * (fd - df) + cp * (de - ed);
+  const permanent =
+    ap * (Math.abs(ef) + Math.abs(fe)) +
+    bp * (Math.abs(fd) + Math.abs(df)) +
+    cp * (Math.abs(de) + Math.abs(ed));
+  if (Math.abs(det) > INCIRCLE_ERR_BOUND * permanent) return det < 0;
+  return inCircleExact([ax, ay, bx, by, cx, cy, px, py]);
+}
+
+const circleBits = new DataView(new ArrayBuffer(8));
+
+/** Evaluate the determinant on exact integers in a common binary unit. */
+function inCircleExact(points: number[]): boolean {
+  const minExponent = points.reduce((min, x) => {
+    if (x === 0) return min;
+    circleBits.setFloat64(0, x);
+    return Math.min(min, Math.max(1, (circleBits.getUint32(0) >>> 20) & 0x7ff));
+  }, 0x7ff);
+  const integer = (x: number): bigint => {
+    if (x === 0) return 0n;
+    circleBits.setFloat64(0, x);
+    const hi = circleBits.getUint32(0);
+    const exponent = (hi >>> 20) & 0x7ff;
+    const mantissa =
+      (BigInt((hi & 0xfffff) | (exponent ? 0x100000 : 0)) << 32n) | BigInt(circleBits.getUint32(4));
+    const value = mantissa << BigInt(Math.max(1, exponent) - minExponent);
+    return x < 0 ? -value : value;
+  };
+  const px = integer(points[6]!);
+  const py = integer(points[7]!);
+  const dx = integer(points[0]!) - px;
+  const dy = integer(points[1]!) - py;
+  const ex = integer(points[2]!) - px;
+  const ey = integer(points[3]!) - py;
+  const fx = integer(points[4]!) - px;
+  const fy = integer(points[5]!) - py;
+  return (
+    (dx * dx + dy * dy) * (ex * fy - fx * ey) +
+      (ex * ex + ey * ey) * (fx * dy - dx * fy) +
+      (fx * fx + fy * fy) * (dx * ey - ex * dy) <
+    0n
+  );
 }
 
 function dist(ax: number, ay: number, bx: number, by: number): number {

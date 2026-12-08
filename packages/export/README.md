@@ -10,10 +10,10 @@ Requires Node 22 or later.
 
 ```sh
 npm install @mk7s/holochart-export
-npx playwright@1.63.0 install chromium
+npx playwright@1.65.1 install chromium
 ```
 
-On Linux, use `npx playwright@1.63.0 install --with-deps chromium` if the Chromium system libraries
+On Linux, use `npx playwright@1.65.1 install --with-deps chromium` if the Chromium system libraries
 are not already present. [Playwright browser installation](https://playwright.dev/docs/browsers)
 
 ## Node API

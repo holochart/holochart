@@ -1240,16 +1240,16 @@ const xaxisSchema: ObjectNode<{
 
 // Warnings were encountered during analysis:
 //
-// dist/index-[chunk].d.ts:3457:3 - (ae-forgotten-export) The symbol "EnumeratedAttrSpec" needs to be exported by the entry point worker.d.ts
-// dist/index-[chunk].d.ts:3847:5 - (ae-forgotten-export) The symbol "FlaglistAttrSpec" needs to be exported by the entry point worker.d.ts
-// dist/index-[chunk].d.ts:3926:7 - (ae-forgotten-export) The symbol "TemplatedItemChildren" needs to be exported by the entry point worker.d.ts
-// dist/index-[chunk].d.ts:3996:5 - (ae-forgotten-export) The symbol "DataArray" needs to be exported by the entry point worker.d.ts
-// dist/index-[chunk].d.ts:4525:3 - (ae-forgotten-export) The symbol "Locale" needs to be exported by the entry point worker.d.ts
-// dist/index-[chunk].d.ts:4563:3 - (ae-forgotten-export) The symbol "Template" needs to be exported by the entry point worker.d.ts
-// dist/index-[chunk].d.ts:4564:3 - (ae-forgotten-export) The symbol "FullAxis" needs to be exported by the entry point worker.d.ts
-// dist/index-[chunk].d.ts:4567:3 - (ae-forgotten-export) The symbol "FullGrid" needs to be exported by the entry point worker.d.ts
-// dist/index-[chunk].d.ts:4568:3 - (ae-forgotten-export) The symbol "Subplots" needs to be exported by the entry point worker.d.ts
-// dist/index-[chunk].d.ts:4575:3 - (ae-forgotten-export) The symbol "ReducedMotion" needs to be exported by the entry point worker.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "EnumeratedAttrSpec" needs to be exported by the entry point worker.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "FlaglistAttrSpec" needs to be exported by the entry point worker.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "TemplatedItemChildren" needs to be exported by the entry point worker.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "DataArray" needs to be exported by the entry point worker.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "Locale" needs to be exported by the entry point worker.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "Template" needs to be exported by the entry point worker.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "FullAxis" needs to be exported by the entry point worker.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "FullGrid" needs to be exported by the entry point worker.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "Subplots" needs to be exported by the entry point worker.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "ReducedMotion" needs to be exported by the entry point worker.d.ts
 
 // (No @packageDocumentation comment for this package)
 

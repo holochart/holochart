@@ -22,6 +22,7 @@ import { openParquetAssets } from './plugins/open-parquet-assets.ts';
 import { optionalGlobeEffect } from './plugins/optional-globe-effect.ts';
 import { buildSidebar, nav } from './sidebar.ts';
 import { canonicalUrl } from './site-seo.ts';
+import { searchAccessibilityPlugin } from './plugins/search-accessibility.ts';
 import { sidebarAccessibilityPlugin } from './plugins/sidebar-accessibility.ts';
 import { viewerAssets } from './plugins/viewer-assets.ts';
 
@@ -103,7 +104,8 @@ export default defineConfig({
   // Search indexing and prerendering share this limit. VitePress's default of 64 can exhaust
   // the build heap when the generated API reference and gallery are both present.
   buildConcurrency: 8,
-  srcExclude: ['README.md', '**/_*.md'],
+  // Agent worktrees (.claude/worktrees, see AGENTS.md) are whole checkouts, never pages of this site.
+  srcExclude: ['README.md', '**/_*.md', '**/.claude/**'],
   // Generated attribute pages live in reference/attributes/ (gitignored) but are served at
   // /reference/<name>, e.g. /reference/scatter#marker.line.width (plan E19.3).
   rewrites: { 'reference/attributes/:page': 'reference/:page' },
@@ -171,6 +173,7 @@ export default defineConfig({
       sidebarAccessibilityPlugin(),
       viewer.plugin,
       parquet.plugin,
+      searchAccessibilityPlugin(),
       exampleSourcesPlugin({
         examplesDir: path.join(REPO_ROOT, 'examples'),
         srcDir: DOCS_ROOT,
@@ -211,6 +214,8 @@ export default defineConfig({
           // Regeneration recreates thousands of files; each event otherwise reloads all dynamic routes.
           '**/reference/api/**',
           '**/reference/attributes/**',
+          // Agent worktrees: other checkouts of the repository inside this one (AGENTS.md).
+          '**/.claude/worktrees/**',
         ],
       },
     },

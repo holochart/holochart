@@ -1,80 +1,164 @@
-// @vitest-environment jsdom
-import type { DataTransform, Viewport } from '@mk7s/holochart-render';
-import { Group, Mesh, MeshBasicMaterial, OrthographicCamera, PlaneGeometry } from 'three';
-import { afterAll, afterEach, describe, expect, it } from 'vitest';
-import { pipeline } from '../__testing__/pipeline.ts';
-import { pickObjects, placeObject } from './objects-place.ts';
+/**
+ * Placement and picking of `chart.addObject` objects (V3-D2), against stand-in viewports: which
+ * subplot an object finds, the anchor matrix it gets, and which points pick it. objects.test.ts
+ * covers the same through a real chart.
+ */
+import {
+  Group,
+  Mesh,
+  MeshBasicMaterial,
+  Object3D,
+  OrthographicCamera,
+  PerspectiveCamera,
+  PlaneGeometry,
+  Scene,
+  type Camera,
+} from 'three';
+import { describe, expect, it } from 'vitest';
+import type { DataTransform } from '@mk7s/holochart-render';
+import type { ChartState } from './state.ts';
 import type { Anchored } from './objects.ts';
+import { pickObjects, placeObject } from './objects-place.ts';
 
-const geometry = new PlaneGeometry(1, 1);
-const material = new MeshBasicMaterial();
+interface FakeViewport {
+  scene: Scene;
+  camera: Camera;
+  rect: { x: number; y: number; width: number; height: number };
+  kind: '2d' | '3d';
+  dataTransform?: DataTransform;
+}
 
-function entry(subplot: string, z = 0): Anchored {
-  const object = new Mesh(geometry, material);
-  object.position.set(5, -2, z);
+/** A 2D viewport whose world units are its own CSS px, bottom-left origin (as in the chart). */
+function viewport2d(x = 0, y = 0, width = 100, height = 100): FakeViewport {
+  const camera = new OrthographicCamera(0, width, height, 0, -1000, 1000);
+  camera.position.z = 10;
+  return { scene: new Scene(), camera, rect: { x, y, width, height }, kind: '2d' };
+}
+
+function runtime(parts: {
+  root?: boolean;
+  overlay?: FakeViewport;
+  subplots?: Record<string, { viewport: FakeViewport; transform: DataTransform }>;
+  keyed?: Record<string, { viewport: FakeViewport }>;
+}): ChartState {
+  return {
+    root: parts.root === false ? undefined : { overlay: parts.overlay },
+    subplots: new Map(Object.entries(parts.subplots ?? {})),
+    keyed: new Map(Object.entries(parts.keyed ?? {})),
+  } as unknown as ChartState;
+}
+
+function anchored(object: Object3D, subplot = 'xy', scale: 'data' | 'pixels' = 'data'): Anchored {
   const anchor = new Group();
   anchor.matrixAutoUpdate = false;
   anchor.add(object);
-  const options = { subplot, scale: 'data' as const };
-  return { ...options, options, object, anchor, invalidate() {}, remove() {} };
-}
-
-function viewport(dataTransform?: DataTransform): Viewport {
-  const camera = new OrthographicCamera(-50, 50, 50, -50, 0.1, 100);
-  camera.position.z = 30;
   return {
-    kind: '3d',
-    camera,
-    scene: new Group(),
-    rect: { x: 0, y: 0, width: 100, height: 100 },
-    dataTransform,
-  } as unknown as Viewport;
+    object,
+    subplot,
+    scale,
+    anchor,
+    options: { subplot, scale },
+    invalidate: () => {},
+    remove: () => {},
+  };
 }
 
-afterEach(() => document.body.replaceChildren());
-afterAll(() => {
-  geometry.dispose();
-  material.dispose();
+const TRANSFORM: DataTransform = { scaleX: 2, scaleY: 4, offsetX: 10, offsetY: 20 };
+
+describe('placeObject', () => {
+  it('detaches the anchor while the chart has no root or no such subplot', () => {
+    const vp = viewport2d();
+    const entry = anchored(new Object3D());
+    vp.scene.add(entry.anchor);
+    placeObject(runtime({ root: false }), entry);
+    expect(entry.anchor.parent).toBeNull();
+    vp.scene.add(entry.anchor);
+    placeObject(runtime({}), entry);
+    expect(entry.anchor.parent).toBeNull();
+  });
+
+  it("puts 'paper' objects in the overlay with no transform, and none without an overlay", () => {
+    const overlay = viewport2d();
+    const entry = anchored(new Object3D(), 'paper');
+    placeObject(runtime({ overlay }), entry);
+    expect(entry.anchor.parent).toBe(overlay.scene);
+    expect(entry.anchor.matrix.elements).toEqual([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+    placeObject(runtime({}), entry);
+    expect(entry.anchor.parent).toBeNull();
+  });
+
+  it('defaults a missing z scale and offset to 1 and 0 for data and pixel scales', () => {
+    const vp = viewport2d();
+    const rt = runtime({ subplots: { xy: { viewport: vp, transform: TRANSFORM } } });
+    const data = anchored(new Object3D());
+    placeObject(rt, data);
+    // Column-major: scale on the diagonal, offsets in the last column, z untouched.
+    expect(data.anchor.matrix.elements).toEqual([2, 0, 0, 0, 0, 4, 0, 0, 0, 0, 1, 0, 10, 20, 0, 1]);
+    expect(data.anchor.matrixWorldNeedsUpdate).toBe(true);
+
+    const object = new Object3D();
+    object.position.set(3, 5, 7);
+    const pixels = anchored(object, 'xy', 'pixels');
+    placeObject(rt, pixels);
+    // The anchor moves the object's own position p to scale·p + offset: by (scale − 1)·p + offset.
+    expect(pixels.anchor.matrix.elements.slice(12, 15)).toEqual([10 + 3, 20 + 15, 0]);
+  });
+
+  it('uses a keyed viewport (a 3D scene) only when it has a data transform', () => {
+    const scene = viewport2d();
+    scene.kind = '3d';
+    scene.dataTransform = { ...TRANSFORM, scaleZ: 3, offsetZ: 5 };
+    const entry = anchored(new Object3D(), 'scene');
+    placeObject(runtime({ keyed: { scene: { viewport: scene } } }), entry);
+    expect(entry.anchor.parent).toBe(scene.scene);
+    expect(entry.anchor.matrix.elements[10]).toBe(3);
+    expect(entry.anchor.matrix.elements[14]).toBe(5);
+
+    const bare = viewport2d();
+    placeObject(runtime({ keyed: { scene: { viewport: bare } } }), entry);
+    expect(entry.anchor.parent).toBeNull();
+  });
 });
 
-describe('object placement and picking in a 3D viewport', () => {
-  it.each([
-    { name: 'explicit depth scale and offset', depth: { scaleZ: 2, offsetZ: 4 } },
-    { name: 'default depth scale and offset', depth: {} },
-  ])('sorts by hit distance and inverts $name', ({ depth }) => {
-    const { state } = pipeline();
-    const scene = viewport({ scaleX: 2, scaleY: 3, offsetX: 0, offsetY: 0, ...depth });
-    state.keyed.set('scene', { viewport: scene, used: true });
-    const far = entry('scene', 1);
-    const near = entry('scene', 4);
-    // Sample off the diagonal shared by the planes' two triangles.
-    const hits = pickObjects(state, [far, near], 60.5, 56);
-    expect(hits.map((hit) => hit.object)).toEqual([near.object, far.object]);
-    expect(hits[0]?.data).toEqual([expect.closeTo(5.25), expect.closeTo(-2), expect.closeTo(4)]);
-    expect(hits[1]?.data).toEqual([expect.closeTo(5.25), expect.closeTo(-2), expect.closeTo(1)]);
-    expect(near.anchor.parent).toBe(scene.scene);
+describe('pickObjects', () => {
+  /** A 20×20 square facing the camera, centred on (x, y) in the object's units. */
+  function square(x: number, y: number, z = 0): Mesh {
+    const mesh = new Mesh(new PlaneGeometry(20, 20), new MeshBasicMaterial());
+    mesh.position.set(x, y, z);
+    return mesh;
+  }
+
+  it('returns hits in data units, nearest first, and skips points outside the viewport', () => {
+    const vp = viewport2d(50, 0, 100, 100);
+    const identity: DataTransform = { scaleX: 1, scaleY: 1, offsetX: 0, offsetY: 0 };
+    const rt = runtime({ subplots: { xy: { viewport: vp, transform: identity } } });
+    // Off-centre, so the ray at (50, 50) misses the diagonal the square's two triangles share.
+    const near = anchored(square(53, 54, 2));
+    const far = anchored(square(53, 54, -2));
+    // Container px (top-left origin): the viewport's centre is at x 100, y 50.
+    const hits = pickObjects(rt, [far, near], 100, 50);
+    expect(hits.map((h) => h.object)).toEqual([near.object, far.object]);
+    expect(hits[0]!.data.map(Math.round)).toEqual([50, 50]);
+    expect(hits[0]!.data).toHaveLength(2);
+    expect(pickObjects(rt, [near], 10, 50)).toEqual([]);
+    expect(pickObjects(rt, [near], 100, 150)).toEqual([]);
   });
 
-  it('detaches objects whose scene has a viewport but no data transform yet', () => {
-    const { state } = pipeline();
-    const scene = viewport();
-    state.keyed.set('scene', { viewport: scene, used: true });
-    const pending = entry('scene');
-    scene.scene.add(pending.anchor);
-    expect(pickObjects(state, [pending], 60, 56)).toEqual([]);
-    expect(pending.anchor.parent).toBeNull();
-  });
-
-  it('detaches paper objects when the overlay or render root is missing', () => {
-    const { state } = pipeline();
-    const mounted = new Group();
-    const paper = entry('paper');
-    mounted.add(paper.anchor);
-    placeObject(state, paper);
-    expect(paper.anchor.parent).toBeNull();
-    mounted.add(paper.anchor);
-    state.root = undefined;
-    expect(pickObjects(state, [paper], 10, 10)).toEqual([]);
-    expect(paper.anchor.parent).toBeNull();
+  it('skips objects whose subplot is gone, and adds z in a 3D viewport', () => {
+    const scene: FakeViewport = {
+      scene: new Scene(),
+      camera: new PerspectiveCamera(50, 1, 0.1, 1000),
+      rect: { x: 0, y: 0, width: 100, height: 100 },
+      kind: '3d',
+      dataTransform: { scaleX: 1, scaleY: 1, offsetX: 0, offsetY: 0 },
+    };
+    scene.camera.position.set(0, 0, 100);
+    const rt = runtime({ keyed: { scene: { viewport: scene } } });
+    const hit = anchored(square(2, 3), 'scene');
+    const orphan = anchored(square(2, 3), 'scene2');
+    const hits = pickObjects(rt, [orphan, hit], 50, 50);
+    expect(hits).toHaveLength(1);
+    expect(hits[0]!.object).toBe(hit.object);
+    expect(hits[0]!.data.map((v) => Math.round(v))).toEqual([0, 0, 0]);
   });
 });

@@ -56,18 +56,24 @@ export const horizonAttributes = /* @__PURE__ */ (() =>
       editType: 'calc',
       description: 'Space left above and below each row, as a fraction of the row spacing.',
     }),
-    positive: attr.object({
-      color: attr.color({
-        dflt: '#2166ac',
-        editType: 'style',
-        description: 'Color of the top positive band; lower bands are lighter.',
-      }),
-    }),
-    negative: attr.object({
-      color: attr.color({
-        dflt: '#b2182b',
-        editType: 'style',
-        description: 'Color of the top negative band; lower bands are lighter.',
-      }),
-    }),
+    positive: attr.object(
+      {
+        color: attr.color({
+          dflt: '#2166ac',
+          editType: 'style',
+          description: 'Color of the top positive band; lower bands are lighter.',
+        }),
+      },
+      { description: 'Style of the bands above `origin`.' },
+    ),
+    negative: attr.object(
+      {
+        color: attr.color({
+          dflt: '#b2182b',
+          editType: 'style',
+          description: 'Color of the top negative band; lower bands are lighter.',
+        }),
+      },
+      { description: 'Style of the bands below `origin`.' },
+    ),
   }))();

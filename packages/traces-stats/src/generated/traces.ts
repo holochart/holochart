@@ -62,9 +62,15 @@ export type BeeswarmTrace = CommonTraceAttributes &
      * @defaultValue `1`
      */
     gap?: number;
+    /**
+     * Size, color and outline of the markers.
+     */
     marker?: BeeswarmTraceMarker;
   };
 
+/**
+ * Size, color and outline of the markers.
+ */
 export interface BeeswarmTraceMarker {
   /**
    * Marker diameter, px.
@@ -90,9 +96,15 @@ export interface BeeswarmTraceMarker {
    * @defaultValue `1`
    */
   opacity?: number;
+  /**
+   * Outline of each marker.
+   */
   line?: BeeswarmTraceMarkerLine;
 }
 
+/**
+ * Outline of each marker.
+ */
 export interface BeeswarmTraceMarkerLine {
   /**
    * Outline color.
@@ -2075,10 +2087,19 @@ export type HorizonTrace = CommonTraceAttributes &
      * @defaultValue `0.06`
      */
     rowgap?: number;
+    /**
+     * Style of the bands above `origin`.
+     */
     positive?: HorizonTracePositive;
+    /**
+     * Style of the bands below `origin`.
+     */
     negative?: HorizonTraceNegative;
   };
 
+/**
+ * Style of the bands above `origin`.
+ */
 export interface HorizonTracePositive {
   /**
    * Color of the top positive band; lower bands are lighter.
@@ -2088,6 +2109,9 @@ export interface HorizonTracePositive {
   color?: string;
 }
 
+/**
+ * Style of the bands below `origin`.
+ */
 export interface HorizonTraceNegative {
   /**
    * Color of the top negative band; lower bands are lighter.
@@ -2683,9 +2707,15 @@ export type RidgelineTrace = CommonTraceAttributes &
      * @defaultValue `"row"`
      */
     colorby?: 'row' | 'median';
+    /**
+     * The outline drawn along the top of each curve.
+     */
     line?: RidgelineTraceLine;
   };
 
+/**
+ * The outline drawn along the top of each curve.
+ */
 export interface RidgelineTraceLine {
   /**
    * Outline of each curve.

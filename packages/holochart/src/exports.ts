@@ -646,6 +646,9 @@ export {
   violinAttributes,
 } from '@mk7s/holochart-traces-stats';
 export type {
+  BeeswarmTrace,
+  BeeswarmTraceMarker,
+  BeeswarmTraceMarkerLine,
   BoxCalc,
   BoxTrace,
   BoxTraceLine,
@@ -681,6 +684,9 @@ export type {
   HistogramTraceCumulative,
   HistogramTraceXbins,
   HistogramTraceYbins,
+  HorizonTrace,
+  HorizonTraceNegative,
+  HorizonTracePositive,
   ParcatsCalc,
   ParcatsTrace,
   ParcatsTraceDimension,
@@ -697,6 +703,8 @@ export type {
   ParcoordsTraceTickfont,
   ParcoordsTraceUnselected,
   ParcoordsTraceUnselectedLine,
+  RidgelineTrace,
+  RidgelineTraceLine,
   SplomCalc,
   SplomTrace,
   SplomTraceDiagonal,

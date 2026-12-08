@@ -165,7 +165,8 @@ function declaredName(lines: readonly string[], from: number): string | undefine
  * Turn the report API Extractor wrote for `pkg` into the committed one: LF newlines, sorted union
  * members, a stability note under the header, the effective stability on every top-level
  * declaration (see the module comment), and a note on namespaces re-exported from experimental
- * packages. Generated declaration chunk hashes are omitted from warning paths.
+ * packages. Generated declaration chunk hashes, and line and column numbers (which move when
+ * declaration bundling changes), are omitted from warning paths.
  *
  * @param experimentalPackages - Names of the workspace packages that are experimental by default.
  */
@@ -208,10 +209,12 @@ export function finishReport(
       out.push('// @experimental (every export of the package, unless marked @public there)');
     }
     out.push(
-      line.replace(
-        /^(\/\/ dist\/[\w/.-]+)-[\w-]{8}(\.d\.[cm]?ts(?::\d+:\d+)? - \(ae-[\w-]+\) )/,
-        '$1-[chunk]$2',
-      ),
+      line
+        .replace(
+          /^(\/\/ dist\/[\w/.-]+)-[\w-]{8}(\.d\.[cm]?ts(?::\d+:\d+)? - \(ae-[\w-]+\) )/,
+          '$1-[chunk]$2',
+        )
+        .replace(/^(\/\/ [^\s]+\.d\.[cm]?ts):\d+:\d+( - \(ae-[\w-]+\) )/, '$1$2'),
     );
     if (DO_NOT_EDIT.test(line)) out.push('>', ...headerNote(pkg));
   }
@@ -314,8 +317,8 @@ export function listedBundleProblems(
   const own = reports.get(bundle.name);
   if (own === undefined) return [`${bundle.name}: no report`];
   const listed = exportedNames(own);
-  const except = new Set(bundle.except);
   const problems: string[] = [];
+  const except = new Set(bundle.except);
   for (const pkg of bundle.packages) {
     const report = reports.get(pkg);
     if (report === undefined) {

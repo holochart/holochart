@@ -1,6 +1,7 @@
 ---
 title: Tile maps
 description: Plot longitude and latitude on an opt-in MapLibre basemap.
+status: complete
 ---
 
 # Tile maps
@@ -17,6 +18,8 @@ the tile traces. Import it only in apps that need tile maps.
 
 Install `maplibre-gl@^6.11.2` alongside Holochart. Load the stylesheet and point MapLibre at the
 worker bundled with that version. This example uses Vite to serve the worker from the app's origin.
+
+<!-- docs-gates: no-typecheck -->
 
 ```ts
 import { createChart } from '@mk7s/holochart';

@@ -489,6 +489,7 @@ const PACKAGES: readonly SizeEntry[] = [
     name: '@mk7s/holochart-traces-graph',
     imports: [{ pkg: 'traces-graph' }],
   },
+  { id: 'traces-map', name: '@mk7s/holochart-traces-map', imports: [{ pkg: 'traces-map' }] },
   { id: 'themes', name: '@mk7s/holochart-themes', imports: [{ pkg: 'themes' }] },
   { id: 'express', name: '@mk7s/holochart-express', imports: [{ pkg: 'express' }] },
   // Report-only (M5 wave 0): every locale module at once; never in `basic` or the full bundle.

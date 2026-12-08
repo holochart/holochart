@@ -278,6 +278,10 @@ DuckDB-Wasm query. Holochart doesn't depend on either library. For example, with
 DuckDB-Wasm database `db` and connection `conn`, read a Parquet file and chart two columns.
 
 ```ts
+import type { AsyncDuckDB, AsyncDuckDBConnection } from '@duckdb/duckdb-wasm';
+
+declare const db: AsyncDuckDB, conn: AsyncDuckDBConnection; // connected as above
+
 const response = await fetch('/data/points.parquet');
 if (!response.ok) throw new Error(`Parquet fetch failed (${response.status})`);
 await db.registerFileBuffer('points.parquet', new Uint8Array(await response.arrayBuffer()));

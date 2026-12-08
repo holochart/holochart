@@ -38,9 +38,19 @@ export default defineConfig({
   forbidOnly: CI,
   retries: 0,
   workers: CI ? 2 : undefined,
+  // The known-flaky reporter marks failures of tests listed in tests/known-flaky.ts.
   reporter: CI
-    ? [['list'], ['github'], ['html', { open: 'never', outputFolder: 'playwright-report' }]]
-    : [['list'], ['html', { open: 'never', outputFolder: 'playwright-report' }]],
+    ? [
+        ['list'],
+        ['github'],
+        ['html', { open: 'never', outputFolder: 'playwright-report' }],
+        ['./tests/flaky/playwright-reporter.ts'],
+      ]
+    : [
+        ['list'],
+        ['html', { open: 'never', outputFolder: 'playwright-report' }],
+        ['./tests/flaky/playwright-reporter.ts'],
+      ],
   use: {
     baseURL: `http://${HOST}:${PORT}`,
     browserName: 'chromium',

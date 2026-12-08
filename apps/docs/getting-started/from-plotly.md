@@ -75,8 +75,9 @@ would rather not touch:
 // import Plotly from 'plotly.js-dist-min';
 import Plotly from '@mk7s/holochart/plotly';
 
+const config = { responsive: true };
 const gd = await Plotly.newPlot('chart', data, layout, config);
-gd.on('plotly_click', (event) => console.log(event.points[0]?.x));
+gd.on('plotly_click', (event: { points: { x: unknown }[] }) => console.log(event.points[0]?.x));
 await Plotly.relayout(gd, { 'xaxis.range': [0, 5] });
 Plotly.Plots.resize(gd);
 ```

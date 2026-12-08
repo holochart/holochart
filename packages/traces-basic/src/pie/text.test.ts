@@ -168,6 +168,11 @@ describe('pie inside text (transformInsideText)', () => {
   });
 });
 
+/** A lazily loaded primitive's `ready` promise (not part of the Primitive interface). */
+function readyOf(p: unknown): Promise<unknown> | undefined {
+  return (p as { ready?: Promise<unknown> } | undefined)?.ready;
+}
+
 function box(l: PieLabel) {
   const { width, height } = textBox(l.text, l.font);
   const x0 = l.anchorX === 'left' ? l.x : l.anchorX === 'right' ? l.x - width : l.x - width / 2;
@@ -499,7 +504,7 @@ describe('pie view text', () => {
     };
     const first = viewContext(b, 0, primitives);
     const view0 = pie.plot!.create(first.ctx);
-    await first.added[0]?.ready;
+    await readyOf(first.added[0]);
     expect(labelsOf(first.added).map((l) => l.font?.size)).toEqual([12, 12]);
     const second = viewContext(b, 1, primitives);
     const view1 = pie.plot!.create(second.ctx);
@@ -528,7 +533,7 @@ describe('pie view text', () => {
     };
     const { ctx, added } = viewContext(b, 0, primitives);
     const view = pie.plot!.create(ctx);
-    await added[0]?.ready;
+    await readyOf(added[0]);
     const [label] = layoutPieText(b.traces[0]!, b.calcs[0]!, b.fullLayout).labels;
     const event = (type: ComponentPointerEvent['type'], x: number, y: number) =>
       ({ type, x, y, button: 0, cursor: undefined }) as ComponentPointerEvent;

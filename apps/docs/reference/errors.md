@@ -123,7 +123,10 @@ enum value, a renamed attribute).
 `repairFigure` applies the fixes for you and returns a repaired copy:
 
 ```ts
-import { repairFigure } from '@mk7s/holochart-core/diagnostics';
+import { repairFigure, type RepairableFigure } from '@mk7s/holochart-core/diagnostics';
+import type { Registry } from '@mk7s/holochart-core';
+
+declare const input: RepairableFigure, registry: Registry; // the figure and the chart's registry
 
 const { figure, fixed, patch, remaining } = repairFigure(input, registry);
 // Only safe fixes by default; `{ fixes: 'all' }` applies the guesses too.

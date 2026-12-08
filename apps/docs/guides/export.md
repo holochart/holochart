@@ -243,6 +243,10 @@ notes. Optional `shareUrls` go into the notes in slide order. A published `/c/<i
 makes its chart picture clickable. A `null` entry has no link.
 
 ```ts
+import { toImage, type Figure } from '@mk7s/holochart';
+
+declare const revenue: Figure, costs: Figure, revenueLink: string;
+
 const deck = await toImage([revenue, costs], {
   format: 'pptx',
   preset: 'slide-16:9',

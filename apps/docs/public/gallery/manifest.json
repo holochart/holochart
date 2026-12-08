@@ -15164,7 +15164,7 @@
       ],
       "difficulty": "unassessed",
       "curatedRank": null,
-      "docs": ["/customization/extrusion-2-5d#from-flat-to-deep", "/charts/3d/scatter3d"],
+      "docs": ["/charts/3d/#from-flat-to-deep", "/charts/3d/scatter3d"],
       "variants": [
         {
           "language": "typescript",
@@ -25218,7 +25218,7 @@
       ],
       "difficulty": "unassessed",
       "curatedRank": null,
-      "docs": ["/customization/extrusion-2-5d#from-flat-to-deep", "/charts/basic/pie"],
+      "docs": ["/charts/3d/#from-flat-to-deep", "/charts/basic/pie"],
       "variants": [
         {
           "language": "typescript",
@@ -31877,7 +31877,7 @@
       "features": ["3d-native", "animation", "from-flat-to-deep", "scatter", "transitions"],
       "difficulty": "unassessed",
       "curatedRank": null,
-      "docs": ["/customization/extrusion-2-5d#from-flat-to-deep", "/charts/3d/scatter3d"],
+      "docs": ["/charts/3d/#from-flat-to-deep", "/charts/3d/scatter3d"],
       "variants": [
         {
           "language": "typescript",
@@ -31930,7 +31930,7 @@
       ],
       "difficulty": "unassessed",
       "curatedRank": null,
-      "docs": ["/customization/extrusion-2-5d#from-flat-to-deep", "/charts/scientific/heatmap"],
+      "docs": ["/charts/3d/#from-flat-to-deep", "/charts/scientific/heatmap"],
       "variants": [
         {
           "language": "typescript",
@@ -32008,7 +32008,7 @@
       "features": ["3d-native", "animation", "from-flat-to-deep", "line", "scatter", "transitions"],
       "difficulty": "unassessed",
       "curatedRank": null,
-      "docs": ["/customization/extrusion-2-5d#from-flat-to-deep", "/charts/3d/scatter3d"],
+      "docs": ["/charts/3d/#from-flat-to-deep", "/charts/3d/scatter3d"],
       "variants": [
         {
           "language": "typescript",
@@ -32096,7 +32096,7 @@
       ],
       "difficulty": "unassessed",
       "curatedRank": null,
-      "docs": ["/charts/basic/bar", "/customization/extrusion-2-5d#from-flat-to-deep"],
+      "docs": ["/charts/basic/bar", "/charts/3d/#from-flat-to-deep"],
       "variants": [
         {
           "language": "typescript",

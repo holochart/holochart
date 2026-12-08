@@ -5,7 +5,8 @@ import { addRasterMetadata } from './raster-metadata.ts';
 describe('raster metadata', () => {
   it('keeps PNG pixels and escapes the XMP text', () => {
     const rgba = Buffer.from([8, 37, 255, 128, 120, 0, 3, 255]);
-    const image = PNG.sync.write({ width: 2, height: 1, data: rgba, gamma: 0 });
+    const png = Object.assign(new PNG({ width: 2, height: 1 }), { data: rgba, gamma: 0 });
+    const image = PNG.sync.write(png);
     const withMetadata = Buffer.from(addRasterMetadata(image, 'png', 'A & B < C', 'Q4 > Q3', 2, 1));
     const chunkSize = withMetadata.readUInt32BE(33);
     const beforePixels = withMetadata.toString('utf8', 37, 41 + chunkSize);

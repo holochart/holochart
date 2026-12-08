@@ -121,6 +121,7 @@ const SUBPATHS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     diagnostics: 'dist/diagnostics.d.ts',
   },
   '@mk7s/holochart': {
+    decisiontree: 'dist/decisiontree.d.ts',
     distributions: 'dist/distributions.d.ts',
     map: 'dist/map.d.ts',
     plotly: 'dist/plotly.d.ts',
@@ -404,7 +405,9 @@ function main(): void {
   if (unlisted.length > 0) {
     console.error(
       `\n${FULL_BUNDLE.name} and the packages it lists disagree (see api-reports/README.md):\n` +
-        unlisted.map((problem) => `  - ${problem}`).join('\n'),
+        unlisted.map((problem) => `  - ${problem}`).join('\n') +
+        '\nThe export lists are packages/holochart/src/exports.ts and exports-3d.ts; after fixing ' +
+        'them, run `pnpm api:report`.',
     );
     process.exitCode = 1;
   }

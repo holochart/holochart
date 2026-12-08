@@ -8,11 +8,17 @@
 ```ts
 
 import { AttrSpec } from '@mk7s/holochart-core';
+import { CommonTraceAttributes } from '@mk7s/holochart-core';
 import { DataArray } from '@mk7s/holochart-core';
+import { DataColumn } from '@mk7s/holochart-core';
+import { DomainTraceAttributes } from '@mk7s/holochart-core';
 import { EnumeratedAttrSpec } from '@mk7s/holochart-core';
 import { FlaglistAttrSpec } from '@mk7s/holochart-core';
 import { FullTrace } from '@mk7s/holochart-core';
 import { ObjectNode } from '@mk7s/holochart-core';
+import { PerPoint } from '@mk7s/holochart-core';
+import { PerPointColor } from '@mk7s/holochart-core';
+import { PerPointNumber } from '@mk7s/holochart-core';
 import { Registrable } from '@mk7s/holochart-runtime';
 import { StyleFunction } from '@mk7s/holochart-core';
 import { StyleRule } from '@mk7s/holochart-core';
@@ -21,11 +27,13 @@ import { TypedArray } from '@mk7s/holochart-core';
 import { Viewport } from '@mk7s/holochart-render';
 import { ViewportRect } from '@mk7s/holochart-render';
 
+// Warning: (ae-forgotten-export) The symbol "calculate" needs to be exported by the entry point index.d.ts
+//
 // @public (undocumented)
-export type Calc = ReturnType<typeof calculate>;
+type Calc = ReturnType<typeof calculate>;
 
 // @public (undocumented)
-export function calculate(trace: FullTrace): {
+function calculate(trace: FullTrace): {
     x: Float64Array<ArrayBuffer>;
     y: Float64Array<ArrayBuffer>;
     weight: Float64Array<ArrayBuffer>;
@@ -33,13 +41,15 @@ export function calculate(trace: FullTrace): {
 };
 
 // @public (undocumented)
-export interface ChoroplethCalc {
+interface ChoroplethCalc {
     // (undocumented)
     hi: number;
     // (undocumented)
     lo: number;
     // (undocumented)
     polygons: number[];
+    // Warning: (ae-forgotten-export) The symbol "Region" needs to be exported by the entry point index.d.ts
+    //
     // (undocumented)
     regions: Region[];
     // (undocumented)
@@ -55,6 +65,9 @@ export interface ChoroplethCalc {
     y: Float64Array;
 }
 
+// Warning: (ae-forgotten-export) The symbol "ChoroplethCalc" needs to be exported by the entry point index.d.ts
+// Warning: (ae-forgotten-export) The symbol "schema$2" needs to be exported by the entry point index.d.ts
+//
 // @public
 export const choroplethmap: SyncTraceModule<ChoroplethCalc, typeof schema$2.children>;
 
@@ -62,10 +75,69 @@ export const choroplethmap: SyncTraceModule<ChoroplethCalc, typeof schema$2.chil
 export const choroplethmapbox: typeof choroplethmap;
 
 // @public
+export type ChoroplethmapboxTrace = CommonTraceAttributes & DomainTraceAttributes & {
+    type: 'choroplethmapbox';
+    subplot?: 'map' | `map${number}`;
+    locations?: DataColumn;
+    z?: DataColumn;
+    geojson?: unknown;
+    featureidkey?: string;
+    colorscale?: unknown;
+    zmin?: number;
+    zmax?: number;
+    reversescale?: boolean;
+    below?: string;
+};
+
+// @public
+export type ChoroplethmapTrace = CommonTraceAttributes & DomainTraceAttributes & {
+    type: 'choroplethmap';
+    subplot?: 'map' | `map${number}`;
+    locations?: DataColumn;
+    z?: DataColumn;
+    geojson?: unknown;
+    featureidkey?: string;
+    colorscale?: unknown;
+    zmin?: number;
+    zmax?: number;
+    reversescale?: boolean;
+    below?: string;
+};
+
+// Warning: (ae-forgotten-export) The symbol "Calc" needs to be exported by the entry point index.d.ts
+// Warning: (ae-forgotten-export) The symbol "schema$1" needs to be exported by the entry point index.d.ts
+//
+// @public
 export const densitymap: SyncTraceModule<Calc, typeof schema$1.children>;
 
 // @public
 export const densitymapbox: typeof densitymap;
+
+// @public
+export type DensitymapboxTrace = CommonTraceAttributes & DomainTraceAttributes & {
+    type: 'densitymapbox';
+    subplot?: 'map' | `map${number}`;
+    lon?: DataColumn;
+    lat?: DataColumn;
+    z?: DataColumn;
+    zmax?: number;
+    radius?: number;
+    colorscale?: unknown;
+    reversescale?: boolean;
+};
+
+// @public
+export type DensitymapTrace = CommonTraceAttributes & DomainTraceAttributes & {
+    type: 'densitymap';
+    subplot?: 'map' | `map${number}`;
+    lon?: DataColumn;
+    lat?: DataColumn;
+    z?: DataColumn;
+    zmax?: number;
+    radius?: number;
+    colorscale?: unknown;
+    reversescale?: boolean;
+};
 
 // @public
 export const mapAttributes: ObjectNode<    {
@@ -93,7 +165,7 @@ readonly north: AttrSpec<number, number | undefined>;
 }>;
 
 // @public (undocumented)
-export interface MapScatterCalc {
+interface MapScatterCalc {
     // (undocumented)
     lat: Float64Array;
     // (undocumented)
@@ -113,14 +185,16 @@ export interface MapScatterCalc {
 }
 
 // @public (undocumented)
-export type Polygon = Float64Array[];
+type Polygon = Float64Array[];
 
 // @public (undocumented)
-export interface Region {
+interface Region {
     // (undocumented)
     id: number | string;
     // (undocumented)
     index: number;
+    // Warning: (ae-forgotten-export) The symbol "Polygon" needs to be exported by the entry point index.d.ts
+    //
     // (undocumented)
     polygons: Polygon[];
     // (undocumented)
@@ -129,14 +203,56 @@ export interface Region {
     z: number;
 }
 
+// Warning: (ae-forgotten-export) The symbol "MapScatterCalc" needs to be exported by the entry point index.d.ts
+// Warning: (ae-forgotten-export) The symbol "schema" needs to be exported by the entry point index.d.ts
+//
 // @public
 export const scattermap: SyncTraceModule<MapScatterCalc, typeof schema.children>;
 
 // @public
 export const scattermapbox: typeof scattermap;
 
+// @public
+export type ScattermapboxTrace = CommonTraceAttributes & DomainTraceAttributes & {
+    type: 'scattermapbox';
+    subplot?: 'map' | `map${number}`;
+    lon?: DataColumn;
+    lat?: DataColumn;
+    mode?: 'lines' | 'lines+markers' | 'markers' | 'markers+lines' | 'none';
+    below?: string;
+    marker?: ScattermapTraceMarker;
+    line?: ScattermapTraceLine;
+    text?: PerPoint<number | string>;
+};
+
+// @public
+export type ScattermapTrace = CommonTraceAttributes & DomainTraceAttributes & {
+    type: 'scattermap';
+    subplot?: 'map' | `map${number}`;
+    lon?: DataColumn;
+    lat?: DataColumn;
+    mode?: 'lines' | 'lines+markers' | 'markers' | 'markers+lines' | 'none';
+    below?: string;
+    marker?: ScattermapTraceMarker;
+    line?: ScattermapTraceLine;
+    text?: PerPoint<number | string>;
+};
+
+// @public
+export interface ScattermapTraceLine {
+    color?: string;
+    width?: number;
+}
+
+// @public
+export interface ScattermapTraceMarker {
+    color?: PerPointColor;
+    opacity?: PerPointNumber;
+    size?: PerPointNumber;
+}
+
 // @public (undocumented)
-export const schema$1: ObjectNode<    {
+const schema$1: ObjectNode<    {
 readonly subplot: AttrSpec<"map" | `map${number}`, "map" | `map${number}`>;
 readonly lon: AttrSpec<DataArray, DataArray | undefined>;
 readonly lat: AttrSpec<DataArray, DataArray | undefined>;
@@ -189,7 +305,7 @@ readonly styleRules: AttrSpec<readonly StyleRule[], readonly StyleRule[] | undef
 }>;
 
 // @public (undocumented)
-export const schema$2: ObjectNode<    {
+const schema$2: ObjectNode<    {
 readonly subplot: AttrSpec<"map" | `map${number}`, "map" | `map${number}`>;
 readonly locations: AttrSpec<DataArray, DataArray | undefined>;
 readonly z: AttrSpec<DataArray, DataArray | undefined>;
@@ -244,7 +360,7 @@ readonly styleRules: AttrSpec<readonly StyleRule[], readonly StyleRule[] | undef
 }>;
 
 // @public (undocumented)
-export const schema: ObjectNode<    {
+const schema: ObjectNode<    {
 readonly subplot: AttrSpec<"map" | `map${number}`, "map" | `map${number}`>;
 readonly lon: AttrSpec<DataArray, DataArray | undefined>;
 readonly lat: AttrSpec<DataArray, DataArray | undefined>;
@@ -302,6 +418,9 @@ readonly dataset: AttrSpec<string, string | undefined>;
 readonly uirevision: AttrSpec<unknown, unknown>;
 readonly styleRules: AttrSpec<readonly StyleRule[], readonly StyleRule[] | undefined>;
 }>;
+
+// @public
+export type TracesMap = ChoroplethmapTrace | ChoroplethmapboxTrace | DensitymapTrace | DensitymapboxTrace | ScattermapTrace | ScattermapboxTrace;
 
 // @public
 export const tracesMap: readonly Registrable[];

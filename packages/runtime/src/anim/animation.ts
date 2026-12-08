@@ -49,7 +49,6 @@ import {
   type SupplyDefaultsResult,
 } from '@mk7s/holochart-core';
 import type { Chart, Plan } from '../chart.ts';
-import type { Entry, Running, Snapshot, Track } from './state.ts';
 import { easing, type Easing } from './easing.ts';
 import { flatArray, flatPairs, flatZ, type FlatPair } from './flat.ts';
 import type { FlatMorph } from '../contracts.ts';
@@ -79,25 +78,16 @@ import {
   type Tween,
 } from './interpolate.ts';
 import type { AnimateTarget, AnimationHost, AnimationOptions, TransitionOptions } from './types.ts';
-
-function interrupted(): Error {
-  const error = new Error('holochart: the animation was interrupted');
-  error.name = 'AnimationInterrupted';
-  return error;
-}
-
-/** Position attributes that interpolate only on non-category axes. */
-const POSITION = /^([xy])(?:0|$)|^d([xy])$/;
-
-/** Whether a defaulted axis maps positions through categories. */
-function categorical(axis: FullAxis | undefined): boolean {
-  return axis?.type === 'category' || axis?.type === 'multicategory';
-}
-
-/** The layout key of an axis id: `'x'` → `'xaxis'`, `'y2'` → `'yaxis2'`. */
-function axisKey(id: string): string {
-  return `${id.charAt(0)}axis${id.slice(1)}`;
-}
+import {
+  POSITION,
+  axisKey,
+  categorical,
+  interrupted,
+  type Entry,
+  type Running,
+  type Snapshot,
+  type Track,
+} from './state.ts';
 
 /** The animation state of one chart. */
 export class Animation {

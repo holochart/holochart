@@ -1928,8 +1928,8 @@ interface WindowChange {
 
 // Warnings were encountered during analysis:
 //
-// dist/index.d.ts:349:5 - (ae-forgotten-export) The symbol "LinePathStream" needs to be exported by the entry point index.d.ts
-// dist/index.d.ts:564:3 - (ae-forgotten-export) The symbol "ColorscaleChildren" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts - (ae-forgotten-export) The symbol "LinePathStream" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts - (ae-forgotten-export) The symbol "ColorscaleChildren" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 

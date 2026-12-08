@@ -1,7 +1,7 @@
 # Carried-over planning ledger
 
 Reviewed on 2026-12-08 for BW-45. This ledger preserves the source line numbers and original wording
-from the historical snapshot at `af10fa3a`. The links below point to the maintained copies of each plan.
+from the historical snapshot at `af10fa3a`. The links below point to each plan, now under `archive/`.
 Original line numbers are historical, not anchors into the edited copies.
 
 The 287 original rows include 97 preliminary cross-references already pointing to v2/v3. This pass
@@ -10,7 +10,7 @@ An open row links to a checklist in the current backlogs. Two rows describe the 
 factory and share one checklist item. Existing references remain useful context, not evidence that
 their stories shipped. Completed implementation is not evidence of a release or deployment.
 
-## [`plan.md`](../../plan.md)
+## [`plan.md`](archive/plan.md)
 
 168 open, 63 with a match in v2/v3.
 
@@ -672,7 +672,7 @@ their stories shipped. Completed implementation is not evidence of a release or 
 | 2517 | Release published with changelog, docs versioned, demo examples updated    | Obsolete — Historical recurring acceptance/release checklist, not an independent product story. Apply current CONTRIBUTING, trace scaffold and release checklist per change. |
 | 2518 | Parity matrix and roadmap in this file updated                             | Obsolete — Historical recurring acceptance/release checklist, not an independent product story. Apply current CONTRIBUTING, trace scaffold and release checklist per change. |
 
-## [`backlog.md`](../../backlog.md)
+## [`backlog.md`](archive/backlog.md)
 
 108 open, 25 with a match in v2/v3.
 
@@ -829,7 +829,7 @@ their stories shipped. Completed implementation is not evidence of a release or 
 | 1183 | The demo's commit graph uses `'preset'` with lanes computed in its analysis module; no arrangement draws git-style lanes.                                      | Open → [graph layout and interaction](../../backlogv2.md#carryover-for-graph-layout-and-interaction)                                               |
 | 1185 | The Les Misérables data is Knuth's, taken from the locally installed networkx 3.6.1 (BSD-3-Clause) and credited in THIRD_PARTY_NOTICES.md; the owner should c… | Open → [verification release and docs](../../backlogv2.md#carryover-for-verification-release-and-docs)                                             |
 
-## [`backlog-site.md`](../../backlog-site.md)
+## [`backlog-site.md`](archive/backlog-site.md)
 
 11 open, 9 with a match in v2/v3.
 

@@ -18,7 +18,7 @@ import * as core from '../../packages/core/src/index.ts';
 import * as runtime from '../../packages/runtime/src/index.ts';
 import * as tracesBasic from '../../packages/traces-basic/src/index.ts';
 import { basicTraces } from '../../packages/traces-basic/src/index.ts';
-import { statsTraces } from '../../packages/traces-stats/src/index.ts';
+import { statsTraces, tracesDistributions } from '../../packages/traces-stats/src/index.ts';
 import {
   StripDescriptionsError,
   WORKSPACE_ROOT,
@@ -196,11 +196,12 @@ it('scans valid JavaScript setters with default arguments in compiled bundles', 
 
 /**
  * Text that ships on purpose and overlaps descriptions: trace `meta.description` (part of
- * `registry.list()`), and option values that only feed templated descriptions (a few bytes; the
- * plugin cannot tell them from data).
+ * `registry.list()`; the IIFE bundles the stats traces too, and violin's "kernel density estimate"
+ * overlaps scatter's `aggregate`), and option values that only feed templated descriptions (a few
+ * bytes; the plugin cannot tell them from data).
  */
 const KEPT = [
-  ...[...basicTraces, ...statsTraces].flatMap((m) => {
+  ...[...basicTraces, ...statsTraces, ...tracesDistributions].flatMap((m) => {
     const d = (m as { meta?: { description?: string } }).meta?.description;
     return d ? [d] : [];
   }),
@@ -249,7 +250,8 @@ const DESCRIPTIONS: Record<string, string[]> = (() => {
 })();
 const ALL_DESCRIPTIONS = [...new Set(Object.values(DESCRIPTIONS).flat())];
 
-async function bundlePackage(dir: string, strip: boolean): Promise<string> {
+/** The package's chunks: each is its own module, so each is parsed on its own. */
+async function bundlePackage(dir: string, strip: boolean): Promise<string[]> {
   const build = await rd.rolldown({
     input: path.join(WORKSPACE_ROOT, 'packages', dir, 'src/index.ts'),
     platform: 'neutral',
@@ -260,7 +262,7 @@ async function bundlePackage(dir: string, strip: boolean): Promise<string> {
   });
   try {
     const { output } = await build.generate({ format: 'es' });
-    return output.map((c) => c.code ?? '').join('\n');
+    return output.map((c) => c.code ?? '');
   } finally {
     await build.close();
   }
@@ -281,8 +283,9 @@ describe('workspace packages', () => {
     '%s: the production bundle has no descriptions, the unstripped one has them',
     async (dir) => {
       const own = DESCRIPTIONS[dir] ?? [];
-      const stripped = windowsOf(await bundlePackage(dir, true));
-      const kept = windowsOf(await bundlePackage(dir, false));
+      const windows = (chunks: string[]) => new Set(chunks.flatMap((c) => [...windowsOf(c)]));
+      const stripped = windows(await bundlePackage(dir, true));
+      const kept = windows(await bundlePackage(dir, false));
       expect(own.filter((d) => occurs(d, stripped))).toEqual([]);
       // Short templated descriptions (`Marker style of ${which} bars.`) have no literal slice.
       expect(own.filter((d) => occurs(d, kept)).length).toBeGreaterThan(own.length * 0.85);

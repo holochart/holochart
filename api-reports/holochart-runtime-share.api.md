@@ -1749,10 +1749,10 @@ interface ValueInsight {
 
 // Warnings were encountered during analysis:
 //
-// dist/json-[chunk].d.ts:370:5 - (ae-forgotten-export) The symbol "SeriesPoint" needs to be exported by the entry point share.d.ts
-// dist/json-[chunk].d.ts:416:5 - (ae-forgotten-export) The symbol "Valued" needs to be exported by the entry point share.d.ts
-// dist/json-[chunk].d.ts:684:5 - (ae-forgotten-export) The symbol "FrameOptions" needs to be exported by the entry point share.d.ts
-// dist/json-[chunk].d.ts:685:5 - (ae-forgotten-export) The symbol "TransitionOptions" needs to be exported by the entry point share.d.ts
+// dist/json-[chunk].d.ts - (ae-forgotten-export) The symbol "SeriesPoint" needs to be exported by the entry point share.d.ts
+// dist/json-[chunk].d.ts - (ae-forgotten-export) The symbol "Valued" needs to be exported by the entry point share.d.ts
+// dist/json-[chunk].d.ts - (ae-forgotten-export) The symbol "FrameOptions" needs to be exported by the entry point share.d.ts
+// dist/json-[chunk].d.ts - (ae-forgotten-export) The symbol "TransitionOptions" needs to be exported by the entry point share.d.ts
 
 // (No @packageDocumentation comment for this package)
 

@@ -25,6 +25,8 @@ import { CandlestickTrace } from '@mk7s/holochart-traces-finance';
 import { Chart } from '@mk7s/holochart-runtime';
 import { ChartOptions } from '@mk7s/holochart-runtime';
 import { ChordTrace } from '@mk7s/holochart-traces-graph';
+import { ChoroplethmapboxTrace } from '@mk7s/holochart-traces-map';
+import { ChoroplethmapTrace } from '@mk7s/holochart-traces-map';
 import { ChoroplethTrace } from '@mk7s/holochart-traces-geo';
 import { ColorbarTickfont } from '@mk7s/holochart-traces-basic';
 import { ColorbarTitle } from '@mk7s/holochart-traces-basic';
@@ -34,6 +36,8 @@ import { Config } from '@mk7s/holochart-core';
 import { ContourTrace } from '@mk7s/holochart-traces-sci';
 import { DataArray } from '@mk7s/holochart-core';
 import { DecisiontreeTrace } from '@mk7s/holochart-traces-graph';
+import { DensitymapboxTrace } from '@mk7s/holochart-traces-map';
+import { DensitymapTrace } from '@mk7s/holochart-traces-map';
 import { DownloadImageOptions } from '@mk7s/holochart-runtime';
 import { ExtrusionAttributes } from '@mk7s/holochart-core';
 import { FigureInput } from '@mk7s/holochart-core';
@@ -70,6 +74,8 @@ import { RidgelineTrace } from '@mk7s/holochart-traces-stats';
 import { SankeyTrace } from '@mk7s/holochart-traces-hier';
 import { Scatter3dTrace } from '@mk7s/holochart-traces-3d';
 import { ScattergeoTrace } from '@mk7s/holochart-traces-geo';
+import { ScattermapboxTrace } from '@mk7s/holochart-traces-map';
+import { ScattermapTrace } from '@mk7s/holochart-traces-map';
 import { ScatterpolarTrace } from '@mk7s/holochart-traces-sci';
 import { SplomTrace } from '@mk7s/holochart-traces-stats';
 import { StreamtubeTrace } from '@mk7s/holochart-traces-3d';
@@ -77,6 +83,7 @@ import { SunburstTrace } from '@mk7s/holochart-traces-hier';
 import { SurfaceTrace } from '@mk7s/holochart-traces-3d';
 import { TableTrace } from '@mk7s/holochart-traces-basic';
 import { ToImageOptions } from '@mk7s/holochart-runtime';
+import { TraceDomain } from '@mk7s/holochart-core';
 import { TraceIndices } from '@mk7s/holochart-runtime';
 import { ViolinTrace } from '@mk7s/holochart-traces-stats';
 import { VolumeTrace } from '@mk7s/holochart-traces-3d';
@@ -240,6 +247,16 @@ type Layout = {
     extendsunburstcolors?: boolean;
     treemapcolorway?: readonly string[] | string;
     extendtreemapcolors?: boolean;
+    map?: LayoutMap;
+    map2?: LayoutMap;
+    map3?: LayoutMap;
+    map4?: LayoutMap;
+    map5?: LayoutMap;
+    map6?: LayoutMap;
+    map7?: LayoutMap;
+    map8?: LayoutMap;
+    map9?: LayoutMap;
+    [key: `map${number}`]: unknown;
     violinmode?: 'group' | 'overlay';
     violingap?: number;
     violingroupgap?: number;
@@ -688,6 +705,34 @@ interface LayoutLegendTitleFont {
     textcase?: 'lower' | 'normal' | 'upper' | 'word caps';
     variant?: 'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase';
     weight?: 'bold' | 'normal' | number;
+}
+
+// @experimental
+interface LayoutMap {
+    bearing?: number;
+    // Warning: (ae-forgotten-export) The symbol "LayoutMapBounds" needs to be exported by the entry point plotly.d.ts
+    bounds?: LayoutMapBounds;
+    // Warning: (ae-forgotten-export) The symbol "LayoutMapCenter" needs to be exported by the entry point plotly.d.ts
+    center?: LayoutMapCenter;
+    domain?: TraceDomain;
+    layers?: unknown;
+    pitch?: number;
+    style?: unknown;
+    zoom?: number;
+}
+
+// @experimental
+interface LayoutMapBounds {
+    east?: number;
+    north?: number;
+    south?: number;
+    west?: number;
+}
+
+// @experimental
+interface LayoutMapCenter {
+    lat?: number;
+    lon?: number;
 }
 
 // @experimental
@@ -1651,11 +1696,19 @@ interface TraceTypes {
     // (undocumented)
     choropleth: ChoroplethTrace;
     // (undocumented)
+    choroplethmap: ChoroplethmapTrace;
+    // (undocumented)
+    choroplethmapbox: ChoroplethmapboxTrace;
+    // (undocumented)
     cone: ConeTrace;
     // (undocumented)
     contour: ContourTrace;
     // (undocumented)
     decisiontree: DecisiontreeTrace;
+    // (undocumented)
+    densitymap: DensitymapTrace;
+    // (undocumented)
+    densitymapbox: DensitymapboxTrace;
     // Warning: (ae-forgotten-export) The symbol "FunnelTrace" needs to be exported by the entry point plotly.d.ts
     //
     // (undocumented)
@@ -1713,6 +1766,10 @@ interface TraceTypes {
     // (undocumented)
     scattergeo: ScattergeoTrace;
     // (undocumented)
+    scattermap: ScattermapTrace;
+    // (undocumented)
+    scattermapbox: ScattermapboxTrace;
+    // (undocumented)
     scatterpolar: ScatterpolarTrace;
     // (undocumented)
     splom: SplomTrace;
@@ -1755,26 +1812,27 @@ type WaterfallTrace = BaseWaterfallTrace & ExtrusionAttributes;
 
 // Warnings were encountered during analysis:
 //
-// dist/index-[chunk].d.ts:238:3 - (ae-forgotten-export) The symbol "LayoutTitle" needs to be exported by the entry point plotly.d.ts
-// dist/index-[chunk].d.ts:402:3 - (ae-forgotten-export) The symbol "LayoutColorscale" needs to be exported by the entry point plotly.d.ts
-// dist/index-[chunk].d.ts:412:3 - (ae-forgotten-export) The symbol "LayoutColoraxis" needs to be exported by the entry point plotly.d.ts
-// dist/index-[chunk].d.ts:542:3 - (ae-forgotten-export) The symbol "LayoutGeo" needs to be exported by the entry point plotly.d.ts
-// dist/index-[chunk].d.ts:634:3 - (ae-forgotten-export) The symbol "LayoutPolar" needs to be exported by the entry point plotly.d.ts
-// dist/index-[chunk].d.ts:702:3 - (ae-forgotten-export) The symbol "LayoutHoverlabel" needs to be exported by the entry point plotly.d.ts
-// dist/index-[chunk].d.ts:706:3 - (ae-forgotten-export) The symbol "LayoutAnnotation" needs to be exported by the entry point plotly.d.ts
-// dist/index-[chunk].d.ts:710:3 - (ae-forgotten-export) The symbol "LayoutImage" needs to be exported by the entry point plotly.d.ts
-// dist/index-[chunk].d.ts:714:3 - (ae-forgotten-export) The symbol "LayoutLegend" needs to be exported by the entry point plotly.d.ts
-// dist/index-[chunk].d.ts:754:3 - (ae-forgotten-export) The symbol "LayoutModebar" needs to be exported by the entry point plotly.d.ts
-// dist/index-[chunk].d.ts:758:3 - (ae-forgotten-export) The symbol "LayoutNewselection" needs to be exported by the entry point plotly.d.ts
-// dist/index-[chunk].d.ts:762:3 - (ae-forgotten-export) The symbol "LayoutActiveselection" needs to be exported by the entry point plotly.d.ts
-// dist/index-[chunk].d.ts:766:3 - (ae-forgotten-export) The symbol "LayoutShape" needs to be exported by the entry point plotly.d.ts
-// dist/index-[chunk].d.ts:770:3 - (ae-forgotten-export) The symbol "LayoutNewshape" needs to be exported by the entry point plotly.d.ts
-// dist/index-[chunk].d.ts:774:3 - (ae-forgotten-export) The symbol "LayoutActiveshape" needs to be exported by the entry point plotly.d.ts
-// dist/index-[chunk].d.ts:778:3 - (ae-forgotten-export) The symbol "LayoutSlider" needs to be exported by the entry point plotly.d.ts
-// dist/index-[chunk].d.ts:782:3 - (ae-forgotten-export) The symbol "LayoutUpdatemenu" needs to be exported by the entry point plotly.d.ts
-// dist/index-[chunk].d.ts:786:3 - (ae-forgotten-export) The symbol "LayoutScene" needs to be exported by the entry point plotly.d.ts
-// dist/index-[chunk].d.ts:826:3 - (ae-forgotten-export) The symbol "LayoutEffects" needs to be exported by the entry point plotly.d.ts
-// dist/index-[chunk].d.ts:830:3 - (ae-forgotten-export) The symbol "LayoutView3d" needs to be exported by the entry point plotly.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutTitle" needs to be exported by the entry point plotly.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutColorscale" needs to be exported by the entry point plotly.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutColoraxis" needs to be exported by the entry point plotly.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutGeo" needs to be exported by the entry point plotly.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutMap" needs to be exported by the entry point plotly.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutPolar" needs to be exported by the entry point plotly.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutHoverlabel" needs to be exported by the entry point plotly.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutAnnotation" needs to be exported by the entry point plotly.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutImage" needs to be exported by the entry point plotly.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutLegend" needs to be exported by the entry point plotly.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutModebar" needs to be exported by the entry point plotly.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutNewselection" needs to be exported by the entry point plotly.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutActiveselection" needs to be exported by the entry point plotly.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutShape" needs to be exported by the entry point plotly.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutNewshape" needs to be exported by the entry point plotly.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutActiveshape" needs to be exported by the entry point plotly.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutSlider" needs to be exported by the entry point plotly.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutUpdatemenu" needs to be exported by the entry point plotly.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutScene" needs to be exported by the entry point plotly.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutEffects" needs to be exported by the entry point plotly.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutView3d" needs to be exported by the entry point plotly.d.ts
 
 // (No @packageDocumentation comment for this package)
 

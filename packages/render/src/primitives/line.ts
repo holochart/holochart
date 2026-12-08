@@ -652,6 +652,7 @@ export class LinePrimitive implements Primitive<LineData> {
       createLineQuadTemplate,
     );
     const geometry = handle.geometry;
+    geometry.userData['holochartReleaseOnContextLoss'] = true;
     const source = layout?.source ?? new Int32Array(capacity);
     const points = layout?.points ?? new Float32Array(capacity * 4);
     const colors = this.vertexColors ? new Float32Array(capacity * 4) : undefined;

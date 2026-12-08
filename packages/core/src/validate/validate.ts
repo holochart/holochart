@@ -267,7 +267,8 @@ function itemDefaultsNode(layout: ObjectNode, key: string): ObjectNode | undefin
 
 function checkTemplate(template: unknown, registry: Registry, issues: Issue[]): void {
   const path = 'layout.template';
-  if (template === undefined || template === null || template === false || template === 'auto') return;
+  if (template === undefined || template === null || template === false || template === 'auto')
+    return;
   if (typeof template === 'string') {
     for (const raw of template.split('+')) {
       const name = raw.trim();

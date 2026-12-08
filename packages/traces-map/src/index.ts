@@ -27,3 +27,9 @@ export const tracesMap: readonly Registrable[] = [
   densitymapbox,
   tileMapComponent,
 ];
+
+/**
+ * Figure input types of this package's traces: one per trace type (`ScattermapTrace`, …) and
+ * their union, generated from the attribute schemas by `tools/schema-gen`.
+ */
+export type * from './generated/traces.ts';

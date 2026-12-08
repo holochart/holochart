@@ -2022,29 +2022,29 @@ const xaxisSchema: ObjectNode<{
 
 // Warnings were encountered during analysis:
 //
-// dist/index-[chunk].d.ts:763:3 - (ae-forgotten-export) The symbol "ConfigEdits" needs to be exported by the entry point share.d.ts
-// dist/index-[chunk].d.ts:785:3 - (ae-forgotten-export) The symbol "ConfigA11y" needs to be exported by the entry point share.d.ts
-// dist/index-[chunk].d.ts:789:3 - (ae-forgotten-export) The symbol "ConfigToImageButtonOptions" needs to be exported by the entry point share.d.ts
-// dist/index-[chunk].d.ts:845:3 - (ae-forgotten-export) The symbol "AnyFunction" needs to be exported by the entry point share.d.ts
-// dist/index-[chunk].d.ts:1162:3 - (ae-forgotten-export) The symbol "LayoutMargin" needs to be exported by the entry point share.d.ts
-// dist/index-[chunk].d.ts:1178:3 - (ae-forgotten-export) The symbol "LayoutFont" needs to be exported by the entry point share.d.ts
-// dist/index-[chunk].d.ts:1192:3 - (ae-forgotten-export) The symbol "BaseLayoutTitle" needs to be exported by the entry point share.d.ts
-// dist/index-[chunk].d.ts:1200:3 - (ae-forgotten-export) The symbol "LayoutUniformtext" needs to be exported by the entry point share.d.ts
-// dist/index-[chunk].d.ts:1216:3 - (ae-forgotten-export) The symbol "LayoutTransition" needs to be exported by the entry point share.d.ts
-// dist/index-[chunk].d.ts:1236:3 - (ae-forgotten-export) The symbol "LayoutGrid" needs to be exported by the entry point share.d.ts
-// dist/index-[chunk].d.ts:1240:3 - (ae-forgotten-export) The symbol "LayoutXaxis" needs to be exported by the entry point share.d.ts
-// dist/index-[chunk].d.ts:1280:3 - (ae-forgotten-export) The symbol "LayoutYaxis" needs to be exported by the entry point share.d.ts
-// dist/index-[chunk].d.ts:1320:3 - (ae-forgotten-export) The symbol "LayoutSelection" needs to be exported by the entry point share.d.ts
-// dist/index-[chunk].d.ts:3457:3 - (ae-forgotten-export) The symbol "EnumeratedAttrSpec" needs to be exported by the entry point share.d.ts
-// dist/index-[chunk].d.ts:3847:5 - (ae-forgotten-export) The symbol "FlaglistAttrSpec" needs to be exported by the entry point share.d.ts
-// dist/index-[chunk].d.ts:3926:7 - (ae-forgotten-export) The symbol "TemplatedItemChildren" needs to be exported by the entry point share.d.ts
-// dist/index-[chunk].d.ts:3996:5 - (ae-forgotten-export) The symbol "DataArray" needs to be exported by the entry point share.d.ts
-// dist/index-[chunk].d.ts:4525:3 - (ae-forgotten-export) The symbol "Locale" needs to be exported by the entry point share.d.ts
-// dist/index-[chunk].d.ts:4563:3 - (ae-forgotten-export) The symbol "Template" needs to be exported by the entry point share.d.ts
-// dist/index-[chunk].d.ts:4564:3 - (ae-forgotten-export) The symbol "FullAxis" needs to be exported by the entry point share.d.ts
-// dist/index-[chunk].d.ts:4567:3 - (ae-forgotten-export) The symbol "FullGrid" needs to be exported by the entry point share.d.ts
-// dist/index-[chunk].d.ts:4568:3 - (ae-forgotten-export) The symbol "Subplots" needs to be exported by the entry point share.d.ts
-// dist/index-[chunk].d.ts:4575:3 - (ae-forgotten-export) The symbol "ReducedMotion" needs to be exported by the entry point share.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "ConfigEdits" needs to be exported by the entry point share.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "ConfigA11y" needs to be exported by the entry point share.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "ConfigToImageButtonOptions" needs to be exported by the entry point share.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "AnyFunction" needs to be exported by the entry point share.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutMargin" needs to be exported by the entry point share.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutFont" needs to be exported by the entry point share.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "BaseLayoutTitle" needs to be exported by the entry point share.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutUniformtext" needs to be exported by the entry point share.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutTransition" needs to be exported by the entry point share.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutGrid" needs to be exported by the entry point share.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutXaxis" needs to be exported by the entry point share.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutYaxis" needs to be exported by the entry point share.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "LayoutSelection" needs to be exported by the entry point share.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "EnumeratedAttrSpec" needs to be exported by the entry point share.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "FlaglistAttrSpec" needs to be exported by the entry point share.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "TemplatedItemChildren" needs to be exported by the entry point share.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "DataArray" needs to be exported by the entry point share.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "Locale" needs to be exported by the entry point share.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "Template" needs to be exported by the entry point share.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "FullAxis" needs to be exported by the entry point share.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "FullGrid" needs to be exported by the entry point share.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "Subplots" needs to be exported by the entry point share.d.ts
+// dist/index-[chunk].d.ts - (ae-forgotten-export) The symbol "ReducedMotion" needs to be exported by the entry point share.d.ts
 
 // (No @packageDocumentation comment for this package)
 

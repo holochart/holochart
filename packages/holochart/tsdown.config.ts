@@ -249,7 +249,7 @@ export default defineConfig([
     plugins: [...productionPlugins()],
   },
   {
-    entry: { 'holochart-raster': 'src/iife/raster.ts' },
+    entry: { 'holochart-raster': '../../scripts/build/iife-raster-entry.ts' },
     format: 'iife',
     globalName: 'HolochartRaster',
     platform: 'browser',

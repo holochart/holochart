@@ -930,43 +930,66 @@ changed, and know when it is done.
 
 ### V3-AR1 — `AGENTS.md` at the root and in each package · P0 · S
 
-- [ ] Root `AGENTS.md` (and a `CLAUDE.md` that points to it): the package map, Node and pnpm
+- [x] Root `AGENTS.md` (and a `CLAUDE.md` that points to it): the package map, Node and pnpm
       versions, which commands to run for which change, generated files never to edit by hand
       (`packages/*/src/generated`, `api-reports/`, `docs/perf/gpu-benchmarks.md`, gallery
       thumbnails), when a changeset is needed, the bundle budget, and the visual-baseline
-      workflow on Linux.
-- [ ] One short `AGENTS.md` per package: what it owns, its tests, its public-API rules.
-- [ ] Taken from `CONTRIBUTING.md` and `ARCHITECTURE.md`, not a second copy: link where possible.
+      workflow on Linux. **Done (2026-12-07):** also lists the other generated outputs (fonts,
+      basemaps, docs reference) with the command that writes each.
+- [x] One short `AGENTS.md` per package: what it owns, its tests, its public-API rules. **Done:**
+      all 18 packages, `holochart-py` included; the architecture tests that guard a package are
+      named in its file.
+- [x] Taken from `CONTRIBUTING.md` and `ARCHITECTURE.md`, not a second copy: link where possible.
+      Both now link `AGENTS.md`.
 
 ### V3-AR2 — One planning index; retire stale documents · P0 · S
 
-- [ ] `docs/planning/README.md` lists every planning document, what it covers, whether it is
+- [x] `docs/planning/README.md` lists every planning document, what it covers, whether it is
       current, and which one wins in a conflict.
-- [ ] Move `plan.md`, `research.md`, `backlog.md` and `backlog-site.md` to `docs/planning/archive/`
+- [x] Move `plan.md`, `research.md`, `backlog.md` and `backlog-site.md` to `docs/planning/archive/`
       once their open items are mapped (v2's ID map already covers most). Keep `backlogv2.md` and
-      this file at the root, or move all of them together.
-- [ ] Mark archived documents with a first line saying so, so a search hit cannot be mistaken for
+      this file at the root, or move all of them together. **Done (2026-12-07):** the backlogs
+      stay at the root. `docs/planning/carried-over.md` lists every open checkbox of the archived
+      files and the v2 or v3 item that tracks it; 97 of 287 match a later item by ID, the rest
+      are marked untriaged there rather than guessed.
+- [x] Mark archived documents with a first line saying so, so a search hit cannot be mistaken for
       the current plan.
 
 ### V3-AR3 — Checks scoped to what changed · P1 · M
 
-- [ ] `pnpm verify` runs typecheck, lint and the unit tests for the packages a diff touches, and
-      prints the browser suites it would also need, with their commands.
-- [ ] Failures in the bundle budget, the API report and visual baselines print the exact command
-      that updates or explains them.
-- [ ] A list of known-flaky tests in one file, read by the test runners, so an agent does not
-      chase them.
+- [x] `pnpm verify` runs typecheck, lint and the unit tests for the packages a diff touches, and
+      prints the browser suites it would also need, with their commands. **Done (2026-12-07):**
+      `scripts/verify.ts` (`--base`, `--dry-run`); Prettier and ESLint on the changed files,
+      typecheck of the touched packages and their dependents, `vitest run --changed`. Also
+      reminds about changesets, generated files and Linux baselines. The rules are in
+      `scripts/verify-plan.ts`, tested in `tests/tools/verify-plan.test.ts`.
+- [x] Failures in the bundle budget, the API report and visual baselines print the exact command
+      that updates or explains them. **Done:** `pnpm size` runs size-limit through
+      `tests/bundle/size/check.ts`, which prints the steps on failure; a visual diff names its
+      diff image and the update command; the API report already printed `pnpm api:report` and
+      now also names the export lists.
+- [x] A list of known-flaky tests in one file, read by the test runners, so an agent does not
+      chase them. **Done:** `tests/known-flaky.ts`. Vitest retries a listed test twice and prints
+      its reason and check when it still fails; a Playwright reporter in the four suites marks
+      listed failures. It starts with the two `packages/holochart` cold-import timeouts.
 
 ### V3-AR4 — Clean working state between agent runs · P1 · S
 
 Evidence: eight stale worktrees in `.claude/worktrees/`; this branch carries ~670 uncommitted
 files.
 
-- [ ] Commit or split the current working tree before v3 work starts (it mixes V2-B2, C2, C5, C6
-      and C8 work and new demos).
+- [x] Commit or split the current working tree before v3 work starts (it mixes V2-B2, C2, C5, C6
+      and C8 work and new demos). **Done:** committed as `41a9908` (PR #57). The main checkout
+      has new uncommitted work since, from another session.
 - [ ] Remove the stale worktrees and document the multi-agent wave workflow in `AGENTS.md`,
-      including cleanup.
-- [ ] Exclude `.claude/worktrees` from the docs build, lint and search configs.
+      including cleanup. **Mostly done (2026-12-07):** the eight folders were copies from another
+      machine (their gitdirs pointed to `/Users/…`). The seven that matched their branch's commit
+      exactly are removed and `git worktree prune` dropped the dead entries; their branches stay.
+      Open: `export-configure-text` holds 12 changed files and 1 untracked file found nowhere
+      else, so it stays until the maintainer saves or drops that work.
+- [x] Exclude `.claude/worktrees` from the docs build, lint and search configs. **Done:**
+      `.gitignore` (so editors and ripgrep skip them), ESLint and Prettier (already), the docs
+      `srcExclude` and dev-server watcher.
 
 ---
 

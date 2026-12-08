@@ -16,6 +16,11 @@ import { pie } from './index.ts';
 import { pieArcs } from './plot.ts';
 import { build, defaults, type Built } from './__testing__/build.ts';
 
+/** A lazily loaded primitive's `ready` promise (not part of the Primitive interface). */
+function readyOf(p: unknown): Promise<unknown> | undefined {
+  return (p as { ready?: Promise<unknown> } | undefined)?.ready;
+}
+
 // troika typesets in a worker with browser globals; the view tests only need its object graph.
 // Mocked by path, like the scatter tests: traces-basic does not depend on troika, render does.
 vi.mock('../../../render/node_modules/troika-three-text', async () => {
@@ -368,7 +373,7 @@ describe('pie view', () => {
     const b = build([{ labels: ['a', 'b', 'c'], values: [3, 2, 1] }]);
     const { ctx, added } = plotContext(b);
     const view = pie.plot!.create(ctx);
-    const pending = added[0]?.ready;
+    const pending = readyOf(added[0]);
     expect(pending).toBeInstanceOf(Promise);
     await pending;
     expect(added.filter((p) => p instanceof ArcPrimitive)).toHaveLength(1);
@@ -426,7 +431,7 @@ describe('pie view', () => {
     const b = build([{ labels, values, textposition: 'outside', textinfo: 'label' }]);
     const { ctx, added } = plotContext(b);
     const view = pie.plot!.create(ctx);
-    await added[0]?.ready;
+    await readyOf(added[0]);
     expect(added.some((p) => p instanceof LinePrimitive)).toBe(true);
     const next = build([{ labels, values, textposition: 'none' }]);
     view.update(

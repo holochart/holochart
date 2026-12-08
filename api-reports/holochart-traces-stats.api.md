@@ -143,17 +143,16 @@ export type BeeswarmTrace = CommonTraceAttributes & CartesianTraceAttributes & {
     marker?: BeeswarmTraceMarker;
 };
 
-// @public (undocumented)
+// @public
 export interface BeeswarmTraceMarker {
     color?: string;
     colorscale?: ColorScale | readonly (readonly (number | string)[])[] | readonly string[];
-    // (undocumented)
     line?: BeeswarmTraceMarkerLine;
     opacity?: number;
     size?: number;
 }
 
-// @public (undocumented)
+// @public
 export interface BeeswarmTraceMarkerLine {
     color?: string;
     width?: number;
@@ -1575,12 +1574,12 @@ export type HorizonTrace = CommonTraceAttributes & CartesianTraceAttributes & {
     negative?: HorizonTraceNegative;
 };
 
-// @public (undocumented)
+// @public
 export interface HorizonTraceNegative {
     color?: string;
 }
 
-// @public (undocumented)
+// @public
 export interface HorizonTracePositive {
     color?: string;
 }
@@ -2136,7 +2135,7 @@ export type RidgelineTrace = CommonTraceAttributes & CartesianTraceAttributes & 
     line?: RidgelineTraceLine;
 };
 
-// @public (undocumented)
+// @public
 export interface RidgelineTraceLine {
     color?: string;
     width?: number;

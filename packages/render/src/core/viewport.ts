@@ -70,7 +70,8 @@ export interface ViewportOptions {
 /**
  * A custom way to draw a viewport (see {@link Viewport.pass}): the root sets the renderer's
  * viewport and scissor to `rect` (GL px, bottom-left origin) and calls `render` instead of
- * rendering the scene. It must leave the render target as it found it.
+ * rendering the scene, with three.js' renderer behind the tagged {@link ThreeWebGLBackend}. It must
+ * leave the render target as it found it.
  * @experimental
  */
 export interface ViewportPass {

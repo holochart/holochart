@@ -33,7 +33,8 @@ describe('selection', () => {
     frame();
     fire(c, 'pointerup', cx(8), cy(40));
     await c.relayout({});
-    expect(c.layout.selections?.[0]?.line).toEqual({
+    const [stored] = (c.layout.selections ?? []) as readonly { line?: unknown }[];
+    expect(stored?.line).toEqual({
       color: 'rgb(251, 0, 125)',
       width: 4,
       dash: '8px,6px',

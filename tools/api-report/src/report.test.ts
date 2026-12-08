@@ -158,6 +158,18 @@ describe('finishReport', () => {
     expect(finishReport(crlf, stable, none)).not.toContain('\r');
   });
 
+  it('keeps API diagnostics stable when generated declarations move', () => {
+    const before = '// dist/index.d.ts:461:3 - (ae-forgotten-export) Missing export: Rect';
+    const after = before.replace('461:3', '456:3');
+    const finish = (diagnostic: string) =>
+      finishReport(report('export function rect(): Rect;', '', diagnostic), stable, none);
+    expect(finish(before)).toBe(finish(after));
+    expect(finish(before)).toContain(
+      '// dist/index.d.ts - (ae-forgotten-export) Missing export: Rect',
+    );
+    expect(finish(before)).not.toBe(finish(after.replace('Rect', 'Circle')));
+  });
+
   it('shows @experimental instead of API Extractor’s @public on tagged declarations', () => {
     const finished = finishReport(
       report(

@@ -58,10 +58,16 @@ export const mapAttributes = attr.subplotObject(
     domain: domainTraceAttributes.domain,
     bounds: attr.object(
       {
-        west: attr.number({ editType: 'plot' }),
-        east: attr.number({ editType: 'plot' }),
-        south: attr.number({ editType: 'plot' }),
-        north: attr.number({ editType: 'plot' }),
+        west: attr.number({ editType: 'plot', description: 'Western edge, degrees of longitude.' }),
+        east: attr.number({ editType: 'plot', description: 'Eastern edge, degrees of longitude.' }),
+        south: attr.number({
+          editType: 'plot',
+          description: 'Southern edge, degrees of latitude.',
+        }),
+        north: attr.number({
+          editType: 'plot',
+          description: 'Northern edge, degrees of latitude.',
+        }),
       },
       { editType: 'plot', description: 'Restrict panning to a bounding box in degrees.' },
     ),

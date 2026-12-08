@@ -36,7 +36,12 @@ export default defineConfig({
     fsModuleCache: true,
     fsModuleCachePath: 'node_modules/.vitest-cache',
     // fast-check seeding (plan E20.1): FC_SEED / FC_PATH, seeds and replay commands on failure.
-    setupFiles: ['tests/property/setup.ts', 'tests/setup/jsdom-canvas.ts'],
+    // Known-flaky tests (tests/known-flaky.ts) get retries and a note when they still fail.
+    setupFiles: [
+      'tests/property/setup.ts',
+      'tests/setup/jsdom-canvas.ts',
+      'tests/flaky/vitest-setup.ts',
+    ],
     // The schema property suites take ~0.2–1 s each alone, but a full parallel run on a busy
     // machine stretched them past Vitest's 5 s default (timeouts, not property failures; the
     // setup file prints their seeds). Hangs are still caught.

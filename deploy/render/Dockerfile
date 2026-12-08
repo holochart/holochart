@@ -1,5 +1,5 @@
 # Keep this tag in sync with packages/export/package.json's pinned Playwright version.
-FROM mcr.microsoft.com/playwright:v1.63.0-noble AS build
+FROM mcr.microsoft.com/playwright:v1.65.1-noble AS build
 WORKDIR /app
 ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 TURBO_TELEMETRY_DISABLED=1
 COPY . .
@@ -7,7 +7,7 @@ RUN corepack enable && pnpm install --frozen-lockfile --filter . --filter '@mk7s
     && pnpm exec turbo run build --filter=@mk7s/holochart \
     && rm -rf .turbo packages/*/.turbo
 
-FROM mcr.microsoft.com/playwright:v1.63.0-noble
+FROM mcr.microsoft.com/playwright:v1.65.1-noble
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=build /app/package.json ./

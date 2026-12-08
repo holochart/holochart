@@ -1,3 +1,5 @@
+> **Archived (2026-12-07): not the current plan.** Kept for history and for the story IDs that later backlogs cite. Current work is in [backlogv2.md](../../../backlogv2.md) and [backlogv3.md](../../../backlogv3.md); [the planning index](../README.md) says which document wins, and [carried-over.md](../carried-over.md) lists this file's open items.
+
 # Holochart website redesign backlog
 
 Created: 2026-10-09. Updated: 2026-10-09. Waves 1–3 technical work and Wave 4 cookbook/demo/discovery expansion implemented on `codex`; human review, hosted launch verification and deployment remain gates.
@@ -150,19 +152,19 @@ and anchors remain available while those later pages are built.
 
 | Ticket  | Delivered evidence                                                                                                                                          | Remaining later-wave work                                                         |
 | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| SITE-01 | [Generated content audit](docs/site/content-audit.md), full inventory, twelve baseline screenshots, coverage matrix and starter tasks.                      | Human first-use timing in SITE-25.                                                |
+| SITE-01 | [Generated content audit](../../../docs/site/content-audit.md), full inventory, twelve baseline screenshots, coverage matrix and starter tasks.                      | Human first-use timing in SITE-25.                                                |
 | SITE-02 | Shared registry, 11 families and 59 subtypes; all 785 entries migrated to manifest v2 with source/variant verification metadata and classification checks.  | New executed Python variants and broader curation in SITE-12/18/19.               |
 | SITE-03 | Six primary destinations, Get started/Python/Guides/Demos hubs, shared chart directory, contextual sidebars, breadcrumbs, legacy links and family history.  | Dedicated quick starts and family/detail routes in Wave 2.                        |
 | SITE-04 | Shared compact styles, four/three/two/one gallery columns, eight complete desktop cards, tablet overflow fix, split preview/source and shared state styles. | Full homepage redesign, detail pages and launch accessibility/performance checks. |
 | SITE-08 | Independent registry/source availability, complete source guidance, isolated Python kernel/frontend and HTML smoke checks, clean public-main browser build. | Public Python source/artifact publication and full notebook-host verification.    |
 
-[Maintenance and verification](docs/site/README.md) describes the canonical registry, audit command,
-metadata refresh and contributor workflow. [Installation evidence](docs/site/install-verification.md)
+[Maintenance and verification](../../../docs/site/README.md) describes the canonical registry, audit command,
+metadata refresh and contributor workflow. [Installation evidence](../../../docs/site/install-verification.md)
 records the exact versions and verification boundaries. Wave 1 does not publish packages or deploy
 the website. The Python bridge is present in this development tree but absent from verified public
 `main`; Python setup explicitly requires a checkout containing the bridge.
 
-[Production layout evidence](docs/site/foundation/README.md) includes twelve matched screenshots:
+[Production layout evidence](../../../docs/site/foundation/README.md) includes twelve matched screenshots:
 eight complete desktop gallery cards, no document overflow and no uncaught page errors. The
 production build, 32 unit tests, page lint, typecheck and gallery consistency checks pass. Eight
 foundation browser checks pass in development, under `/holochart/v1/`, and in production with
@@ -184,7 +186,7 @@ Seven canonical Python sources generate downloadable notebooks and synchronized 
 All seven pass fresh-kernel execution and actual JupyterLab/Notebook browser rendering; the
 control notebook updates the same chart and removes the old view on rerun. The environment
 matrix records exact versions and the independently reproduced Notebook startup warning.
-See [host evidence](docs/site/wave2/notebooks/README.md).
+See [host evidence](../../../docs/site/wave2/notebooks/README.md).
 
 Four exact gallery figures have verified Python variants: basic bar, mixed line/bar, heatmap,
 and histogram. All 786 examples have complete browser source bundles; nineteen exact bundles
@@ -193,7 +195,7 @@ verification scope shown explicitly. Filters never treat an unverified Python va
 thumbnail as executed language evidence. The twelve-notebook and twenty-four Python-variant
 launch targets remain unchecked under SITE-12 and SITE-18.
 
-[Wave 2 layout and route evidence](docs/site/wave2/README.md) records production screenshots and
+[Wave 2 layout and route evidence](../../../docs/site/wave2/README.md) records production screenshots and
 browser checks. Native browser zoom, broad accessibility/performance audits, additional editor
 hosts and human first-use timing remain with their respective later-wave tickets. Start the
 local site from the repository root with `pnpm run docs`.
@@ -211,9 +213,9 @@ rendered proofs in total, including earlier-wave checks; its other 733 exports w
 compiled with copied-bundle rendering separately unverified. Wave 4 adds five copied-source proofs.
 
 All 38 Python artifacts passed fresh kernels and both actual JupyterLab and Notebook widget
-managers: 76 final source-matched host checks. See [notebook evidence](docs/site/wave3/notebooks/README.md),
-[coverage matrix](docs/site/wave3/chart-coverage.md) and
-[launch checklist](docs/site/wave3/launch-checklist.md). The site now documents the public Python
+managers: 76 final source-matched host checks. See [notebook evidence](../../../docs/site/wave3/notebooks/README.md),
+[coverage matrix](../../../docs/site/wave3/chart-coverage.md) and
+[launch checklist](../../../docs/site/wave3/launch-checklist.md). The site now documents the public Python
 API, exact tested dependencies and symptom/check/fix troubleshooting. Geo/graph extensions and
 untested hosted notebook services retain explicit support boundaries.
 
@@ -230,9 +232,9 @@ violations; clipped-code contrast ambiguities remain for human review. On the do
 profile, the four catalogs have p75 LCP of 924–1,536 ms, maximum CLS below 0.001 and zero WebGL
 contexts. Sixty desktop filter queries have p95 response of 34.2 ms against the 100 ms target,
 using an isolated normal headless software compositor. The retained Wave 2 artifact measures
-150.3 ms under the same desktop profile, so p95 response is approximately 77% lower. See [performance and accessibility evidence](docs/site/wave3/README.md),
-[integration evidence](docs/site/wave3/integration-checks.json),
-[viewports](docs/site/wave3/viewports.json), and [route continuity](docs/site/wave3/route-continuity.json).
+150.3 ms under the same desktop profile, so p95 response is approximately 77% lower. See [performance and accessibility evidence](../../../docs/site/wave3/README.md),
+[integration evidence](../../../docs/site/wave3/integration-checks.json),
+[viewports](../../../docs/site/wave3/viewports.json), and [route continuity](../../../docs/site/wave3/route-continuity.json).
 
 Human first-use sessions, screen-reader speech/native zoom review, retaining the actual deployed
 artifact and post-deployment checks remain unchecked. The local Wave 2 build and its route map are
@@ -256,10 +258,10 @@ An editorial replay of the 33 reviewed beginner task descriptions found 32 empty
 Including that task language now locates every intended starter first globally and within its
 family, preserving actual language-support boundaries. This is regression evidence, not
 observed visitor behavior or a measured first-use study. See [discovery evidence and advanced
-browsing decisions](docs/site/wave4/discovery.md). More Python coverage, chooser/comparison/
+browsing decisions](../../../docs/site/wave4/discovery.md). More Python coverage, chooser/comparison/
 collection features and density controls remain subject to observed needs.
 
-[Notebook environment evaluation](docs/site/wave4/environments.md) considers VS Code, Colab and
+[Notebook environment evaluation](../../../docs/site/wave4/environments.md) considers VS Code, Colab and
 Binder independently. No remote host or editor output is claimed verified, no startup duration
 is invented and no hosted launcher is displayed. Public immutable install/notebook artifacts and
 repeatable real-host rendering remain prerequisites; the fourteen downloads and tested local
@@ -268,13 +270,13 @@ Jupyter paths remain the durable fallback. Wave 3's human launch and deployment 
 Local verification passes thirty focused unit checks, all 58 production browser checks (including
 one corrected hydration-readiness test recheck), 24 viewport captures and continuity for 4,746
 routes / 374 anchors. The final build, 433 checked TypeScript snippets and 2,117 internal links
-pass. See [Wave 4 verification](docs/site/wave4/README.md).
+pass. See [Wave 4 verification](../../../docs/site/wave4/README.md).
 
 Cookbook and demo mobile p75 LCP meet the target at 1,516 / 1,384 ms, and desktop search p95 is
 35 ms. The gallery directory misses the 2,500 ms target in both the six-route measurement and
 a focused repeat. Host load was materially higher than in Wave 3, so the cause remains unresolved;
 both failures are retained. The performance launch gate remains open, alongside hosted notebook
-verification and observed-usage work. See [performance review](docs/site/wave4/performance-review.md).
+verification and observed-usage work. See [performance review](../../../docs/site/wave4/performance-review.md).
 
 ### SITE-01 — Audit content, coverage, and user journeys · P0 · M
 

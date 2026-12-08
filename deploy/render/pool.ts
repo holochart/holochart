@@ -1,6 +1,6 @@
 import { fork, type ChildProcess } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { RenderError, type RenderJob, type Rendered, type RunRender } from './options.ts';
+import { RenderError, type Rendered, type RunRender } from './options.ts';
 
 const workerPath = fileURLToPath(new URL('./worker.ts', import.meta.url));
 interface Slot {
@@ -57,8 +57,9 @@ export function createRenderPool({
 
   return {
     async run(job) {
-      const slot = slots.find((entry) => !entry.busy);
-      if (closed || !slot) throw new RenderError(503, 'The renderer is busy. Try again shortly.');
+      const free = slots.find((entry) => !entry.busy);
+      if (closed || !free) throw new RenderError(503, 'The renderer is busy. Try again shortly.');
+      const slot: Slot = free;
       const currentHour = Math.floor(now() / 3_600_000);
       if (hour !== currentHour) {
         hour = currentHour;
@@ -77,7 +78,8 @@ export function createRenderPool({
           child.off('error', failed);
           child.off('disconnect', failed);
         }
-        function receive(reply: Reply) {
+        function receive(message: unknown) {
+          const reply = message as Reply;
           cleanup();
           slot.busy = false;
           if (reply.ok) resolve(reply.result);

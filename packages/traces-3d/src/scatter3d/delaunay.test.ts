@@ -105,16 +105,13 @@ function inCircleFloat(a: Pt, b: Pt, c: Pt, p: Pt): { det: number; permanent: nu
 }
 
 /**
- * The relative tolerance of the Delaunay check: a float in-circle determinant within this fraction
- * of its permanent (16ε, above the rounding bound of about 10ε) may have the wrong sign.
+ * A float in-circle determinant within this fraction of its permanent (16ε, above the rounding
+ * bound of about 10ε) may have the wrong sign: there the triangulation needs its exact fallback.
  */
 const IN_CIRCLE_ROUNDING = 2 ** -49;
 
 /** p strictly inside the circumcircle of the CCW triangle (a, b, c), decided exactly. */
 function insideCircumcircle(a: Pt, b: Pt, c: Pt, p: Pt): boolean {
-  const { det, permanent } = inCircleFloat(a, b, c, p);
-  // Twice the tolerance: the float sign is then certain, and the exact test is rarely needed.
-  if (Math.abs(det) > 2 * IN_CIRCLE_ROUNDING * permanent) return det > 0;
   return inCircleExact(a, b, c, p) > 0n;
 }
 
@@ -154,18 +151,11 @@ function hasUnreliableInCircle(pts: Pt[]): boolean {
 }
 
 /**
- * Checks the triangulation of `pts` (finite, possibly duplicated) against its invariants.
- *
- * Validity is checked exactly for every input: counter-clockwise triangles that tile the convex
- * hull and use every point once. The Delaunay property (no point inside a triangle's circumcircle)
- * is checked exactly too, but the triangulation only promises it up to the rounding of its float
- * in-circle test, and one wrong answer on a nearly degenerate quadruple leaves a sliver whose huge
- * circumcircle holds far-away points, so no tolerance on "how far inside" can be right. Instead: a
- * violation is accepted only if the input has four points on which that test is unreliable (a
- * relative tolerance on the determinant it computes, {@link IN_CIRCLE_ROUNDING}), and never with
- * `exactInCircle`, for inputs on which its arithmetic is exact (small integers and lattices).
+ * Checks the triangulation of `pts` (finite, possibly duplicated) against its invariants, all
+ * exactly: counter-clockwise triangles that tile the convex hull, use every point once, and have
+ * empty circumcircles (the in-circle test falls back to exact arithmetic, so no input is excused).
  */
-function checkTriangulation(pts: Pt[], tri: Uint32Array, exactInCircle = false): void {
+function checkTriangulation(pts: Pt[], tri: Uint32Array): void {
   expect(tri.length % 3).toBe(0);
   const first = new Map<string, number>();
   pts.forEach((p, i) => {
@@ -182,7 +172,6 @@ function checkTriangulation(pts: Pt[], tri: Uint32Array, exactInCircle = false):
 
   const used = new Set<number>();
   let area = 0n;
-  let delaunay = true;
   for (const [i, j, k] of triangles(tri)) {
     for (const idx of [i, j, k]) {
       // Each vertex is the first copy of its point.
@@ -193,22 +182,36 @@ function checkTriangulation(pts: Pt[], tri: Uint32Array, exactInCircle = false):
     expect(a > 0n).toBe(true);
     area += a;
     for (const p of distinct) {
-      if (delaunay && insideCircumcircle(pts[i]!, pts[j]!, pts[k]!, p)) delaunay = false;
+      expect(insideCircumcircle(pts[i]!, pts[j]!, pts[k]!, p), 'not Delaunay').toBe(false);
     }
   }
   // Every distinct point is a vertex, and the triangles tile the hull.
   expect(used.size).toBe(distinct.length);
   expect(area).toBe(hull);
-  if (!delaunay) {
-    expect(exactInCircle, 'not Delaunay, on input whose in-circle arithmetic is exact').toBe(false);
-    expect(
-      hasUnreliableInCircle(distinct),
-      'not Delaunay, on input whose in-circle tests are all reliable',
-    ).toBe(true);
-  }
 }
 
 describe('delaunayTriangles', () => {
+  it('keeps circumcircles empty when near-degenerate edge flips lose precision in float64', () => {
+    // Shrunken counterexample from the property nightly (FC_SEED=1764580615).
+    const pts: Pt[] = [
+      [-0.000001, 999.9999983537666],
+      [0, 999.9998195353668],
+      [0, 999.9999983537666],
+      [-999.999996150715, 0],
+      [-499.9999980753575, 0],
+      [0, 0],
+    ];
+    const tri = delaunayTriangles(
+      pts.map((p) => p[0]),
+      pts.map((p) => p[1]),
+    );
+    checkTriangulation(pts, tri);
+    for (const [a, b, c] of triangles(tri)) {
+      for (const p of pts)
+        expect(inCircleExact(pts[a]!, pts[b]!, pts[c]!, p)).toBeLessThanOrEqual(0n);
+    }
+  });
+
   it('a triangle: one CCW triangle whatever the input order', () => {
     expect([...delaunayTriangles([0, 1, 0], [0, 0, 1])].sort()).toEqual([0, 1, 2]);
     const tri = delaunayTriangles([0, 0, 1], [0, 1, 0]);
@@ -229,7 +232,6 @@ describe('delaunayTriangles', () => {
     checkTriangulation(
       u.map((x, i) => [x, v[i]!]),
       tri,
-      true,
     );
   });
 
@@ -273,7 +275,6 @@ describe('delaunayTriangles', () => {
     checkTriangulation(
       u.map((x, i) => [x, v[i]!]),
       tri,
-      true,
     );
   });
 
@@ -285,7 +286,7 @@ describe('delaunayTriangles', () => {
       pts.map((p) => p[1]),
     );
     expect(tri.length / 3).toBe(2 * 11 * 8);
-    checkTriangulation(pts, tri, true);
+    checkTriangulation(pts, tri);
   });
 
   it('large offsets (dates in ms) triangulate like the offset-free points', () => {
@@ -300,13 +301,13 @@ describe('delaunayTriangles', () => {
             pts.map((p) => p[0]),
             pts.map((p) => p[1]),
           );
-          checkTriangulation(pts, plain, true);
+          checkTriangulation(pts, plain);
           const shiftedPts: Pt[] = pts.map(([x, y]) => [1.7e12 + x, y - 3e5]);
           const shifted = delaunayTriangles(
             shiftedPts.map((p) => p[0]),
             shiftedPts.map((p) => p[1]),
           );
-          checkTriangulation(shiftedPts, shifted, true);
+          checkTriangulation(shiftedPts, shifted);
           // Co-circular ties may resolve differently, but the triangle count is 2n − h − 2.
           expect(shifted.length).toBe(plain.length);
         },
@@ -353,7 +354,7 @@ describe('delaunayTriangles', () => {
             pts.map((p) => p[0]),
             pts.map((p) => p[1]),
           );
-          checkTriangulation(pts, tri, true);
+          checkTriangulation(pts, tri);
         },
       ),
       { numRuns: 150 },
@@ -375,7 +376,7 @@ describe('delaunayTriangles', () => {
             pts.map((p) => p[0]),
             pts.map((p) => p[1]),
           );
-          checkTriangulation(pts, tri, true);
+          checkTriangulation(pts, tri);
         },
       ),
       { numRuns: 300 },
@@ -403,7 +404,7 @@ describe('delaunayTriangles', () => {
     );
   });
 
-  it('random points: valid, and Delaunay wherever the in-circle test is reliable (doubles, with non-finite entries)', () => {
+  it('random points: valid and Delaunay (doubles, with non-finite entries)', () => {
     const coord = fc.oneof(
       {
         weight: 20,
@@ -437,12 +438,11 @@ describe('delaunayTriangles', () => {
     );
   });
 
-  it('a sliver the float in-circle test gets wrong stays a valid triangulation (FC_SEED=330387662)', () => {
+  it('stays Delaunay where the float in-circle test answers wrongly (FC_SEED=330387662)', () => {
     // The counterexample of that seed. Three points within 2e-5 of (−1000, 0) make a triangle
     // 1e-8 of the data's size; tested against (0, −49.97…), 1000 away, its in-circle determinant
-    // is 1e-17 of its terms, the float test answers wrongly, and the flip leaves a sliver
-    // (1, 0, 5) whose circumcircle holds points 4 and 6. Valid, not Delaunay, and excused only
-    // because the input has such a quadruple.
+    // is 1e-17 of its terms and the float test answers wrongly. A float-only test flipped to a
+    // sliver (1, 0, 5) whose circumcircle held points 4 and 6; the exact fallback does not.
     const pts: Pt[] = [
       [0, -49.97322957496018],
       [-999.9999723657158, -0.000001000686015828478],
@@ -457,12 +457,10 @@ describe('delaunayTriangles', () => {
       pts.map((p) => p[1]),
     );
     expect(tri.length / 3).toBe(6);
-    checkTriangulation(pts, tri);
-    expect(hasUnreliableInCircle(pts)).toBe(true);
     expect(inCircleUnreliable(pts[5]!, pts[2]!, pts[1]!, pts[0]!)).toBe(true);
-    // The check is not vacuous: the same triangles fail it when the input is said to be exact,
-    // and points in general position have no unreliable quadruple.
-    expect(() => checkTriangulation(pts, tri, true)).toThrow(/not Delaunay/);
+    checkTriangulation(pts, tri);
+    // The reliability check is not vacuous: points in general position have no such quadruple.
+    expect(hasUnreliableInCircle(pts)).toBe(true);
     expect(
       hasUnreliableInCircle([
         [0, 0],

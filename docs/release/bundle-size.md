@@ -224,62 +224,62 @@ about 0.3% more; the last column is that estimate, not a CI run.
 Sizes are **minified + gzipped**, in decimal kB (1 kB = 1000 bytes, size-limit's unit), and
 **exclude three.js** unless stated.
 
-| Entry                                                      | What it measures                                                                                      | Budget   |
-| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | -------- |
-| `partial: core + scatter`                                  | `createChart` + `register` from runtime, `scatter` trace                                              | 159 kB   |
-| `text engine (lazy chunk …)`                               | the SDF text engine chunk, loaded on first text use                                                   | 49 kB    |
-| `fill primitive (lazy chunk …)`                            | fill primitive + earcut + exact fill rules, on first fill                                             | 9.4 kB   |
-| `animation (lazy chunk …)`                                 | transitions, frames and `animate`, on first animation                                                 | 6.4 kB   |
-| `line level of detail (lazy chunk …)`                      | min/max pyramid for lines of 100k+ points, on first use                                               | 2.3 kB   |
-| `custom marker symbols … (lazy chunk)`                     | SVG-path SDFs, image and glyph atlases, on first use                                                  | 3.9 kB   |
-| `pattern fills (lazy chunk …)`                             | Plotly's pattern rules, shader code and attribute writer, on first pattern                            | 2.25 kB  |
-| `style rules and functions (lazy …)`                       | `styleRules` and function-valued attributes, on first use                                             | 4 kB     |
-| `chart summaries and data table (…)`                       | generated summaries and the visible data table (two chunks, summed)                                   | 5.8 kB   |
-| `default font, regular face (lazy …)`                      | TeX Gyre Heros Regular chunk, loaded on first text use                                                | 95 kB    |
-| `default font, bold face (lazy …)`                         | the bold face chunk, loaded when bold text is drawn                                                   | 95 kB    |
-| `default font, italic face (lazy …)`                       | the italic face chunk, loaded when italic text is drawn                                               | 98 kB    |
-| `default font, bold italic face (…)`                       | the bold italic face chunk                                                                            | 95 kB    |
-| `partial: basic`                                           | runtime + components + traces-basic + themes (all exports)                                            | 252 kB   |
-| `controls views (lazy chunks of basic)`                    | menus, sliders, range selector/slider, selections views                                               | 16 kB    |
-| `keyboard navigation and legend keys (…)`                  | data keyboard navigation (first focus) and legend keys (two chunks)                                   | 5.7 kB   |
-| `legend scrolling (lazy chunk of basic)`                   | scrolled legend viewport, scrollbar, wheel/drag/touch/keyboard scrolling, on first overflow           | 1.8 kB   |
-| `@mk7s/holochart (full, ESM)`                              | everything the full bundle exports, 3D included                                                       | 542 kB   |
-| `sankey flow particles (lazy chunk of full)`               | the `link.flow` particle primitive, on first sankey flow                                              | 3.6 kB   |
-| `3D mesh primitive and lighting (lazy …)`                  | mesh primitive, lighting, light rigs, material types, transparency sorting, on first 3D mesh          | 11.7 kB  |
-| `3D lines, sprites and spheres (lazy …)`                   | 3D lines, sprite markers, sphere impostors, depth sorting, on first 3D lines or markers               | 10.7 kB  |
-| `2.5D view and extrusion primitive (…)`                    | 2.5D camera, projector, stencil clipping, prisms, extrusion primitive, on first `view3d` or `depth`   | 13.5 kB  |
-| `2.5D view component (lazy chunk of full)`                 | the `layout.view3d` component's view: tilted axes and grids, turning drags, on first `view3d`         | 2.7 kB   |
-| `trace keyboard stops and 3D descriptions …`               | the trace packages' accessibility chunks (one per package, summed), on first keyboard focus           | 4.6 kB   |
-| `partial: core + geo`                                      | runtime + the geo package (`tracesGeo`): the geo subplot, scattergeo, choropleth, d3-geo              | 209 kB   |
-| `3D globe (lazy chunks of core + geo)`                     | what draws a `globe3d` subplot: sphere geometry, base layers, the traces' globe views, on first globe | 11.9 kB  |
-| `extra map projections (lazy chunk of core + geo)`         | the 68 projection types of d3-geo-projection, when a figure names one                                 | 13.3 kB  |
-| `country names (lazy chunk of core + geo)`                 | the table of `locationmode: 'country names'`, on first use                                            | 15.8 kB  |
-| `basemap 1:110m, countries and land (…)`                   | Natural Earth data a map at `resolution: 110` loads                                                   | 32.1 kB  |
-| `basemap 1:110m, lakes, rivers, subunits (…)`              | loaded when a map shows them                                                                          | 8.95 kB  |
-| `basemap 1:50m, countries and land (…)`                    | Natural Earth data a map at `resolution: 50` loads                                                    | 182.5 kB |
-| `basemap 1:50m, lakes, rivers, subunits (…)`               | loaded when a map shows them                                                                          | 107.5 kB |
-| `geo keyboard stops and view keys (…)`                     | the geo traces' accessibility chunk, on first keyboard focus                                          | 0.9 kB   |
-| `partial: core + graph`                                    | runtime + the graph package (`tracesGraph`): the graph and chord traces and their layouts             | 236 kB   |
-| `partial: core + graph3d`                                  | runtime + `tracesGraph3d`: the graph3d trace and the 3D scene it is drawn in                          | 226 kB   |
-| `partial: core + decisiontree`                             | runtime + `tracesDecisionTree`: the decisiontree trace (HTML cards, export painting, tidy layout)     | 120 kB   |
-| `graph keyboard stops (…)`                                 | the graph package's accessibility chunk (graph, graph3d, chord), on first keyboard focus              | 3.8 kB   |
-| `graph layout worker client and link bundling (…)`         | loaded when a graph first lays out off the main thread (`worker`) or bundles links (`link.bundle`)    | 8.7 kB   |
-| `graph layout worker (dist/layout-worker.js)`              | the worker file itself, as shipped: every layout and the bundling, one file without imports           | 30.5 kB  |
-| `@mk7s/holochart IIFE, 2D (includes three)`                | `dist/holochart.iife.min.js` as shipped, **with** three.js: everything but 3D                         | 712.5 kB |
-| `@mk7s/holochart 3D add-on IIFE (…)`                       | `dist/holochart-3d.iife.min.js` as shipped: the 3D package and render's 3D chunks                     | 115 kB   |
-| `@mk7s/holochart geo add-on IIFE (…)`                      | `dist/holochart-geo.iife.min.js` as shipped: the geo package and the 1:110m basemap (ADR-026)         | 140 kB   |
-| `@mk7s/holochart Share companion IIFE (…)`                 | `dist/holochart-share.iife.min.js`, fetched when a chart's Share button is opened                     | 23 kB    |
-| `@mk7s/holochart raster export companion IIFE (…)`         | `dist/holochart-raster.iife.min.js`, fetched for raster/CSV export or modebar export feedback         | 3 kB     |
-| `@mk7s/holochart selection editing companion IIFE (…)`     | `dist/holochart-selection.iife.min.js`, fetched when a chart displays or styles a box or lasso selection | 4 kB  |
-| `@mk7s/holochart PowerPoint export (on demand)`            | `dist/holochart-pptx-export.js`, fetched only when exporting a PowerPoint deck                        | 10 kB    |
-| `@mk7s/holochart slide export companion IIFE (…)`          | `dist/holochart-slides.iife.min.js`, loaded by Share for export options and clipboard actions         | 3 kB     |
-| `@mk7s/holochart description and table companion IIFE (…)` | `dist/holochart-a11y.iife.min.js`, loaded when a chart needs a description, insights or table         | 7 kB     |
-| `PDF export (lazy chunks of core + scatter)`               | Optional PDF renderer and its dependencies, not loaded with the text engine                           | 260 kB   |
-| `@mk7s/holochart-export (entire Node entry)`               | Chromium glue plus figure validation, conversion, schema and sharing, with dependencies external      | 12.5 kB  |
-| `@mk7s/holochart-mcp (Node glue only)`                     | MCP server handlers and adapters, with dependencies and generated catalog files excluded              | 7.5 kB   |
-| each `@mk7s/holochart-*` package                           | `export *` of that package                                                                            | report   |
-| `@mk7s/holochart-traces-geo`                               | `export *` of the geo package, which the full bundle never imports (ADR-026); gated by the rows above | report   |
-| `@mk7s/holochart-traces-graph`                             | `export *` of the graph package, which the full bundle never imports (ADR-029); gated by its row      | report   |
+| Entry                                                      | What it measures                                                                                         | Budget   |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | -------- |
+| `partial: core + scatter`                                  | `createChart` + `register` from runtime, `scatter` trace                                                 | 159 kB   |
+| `text engine (lazy chunk …)`                               | the SDF text engine chunk, loaded on first text use                                                      | 49 kB    |
+| `fill primitive (lazy chunk …)`                            | fill primitive + earcut + exact fill rules, on first fill                                                | 9.4 kB   |
+| `animation (lazy chunk …)`                                 | transitions, frames and `animate`, on first animation                                                    | 6.4 kB   |
+| `line level of detail (lazy chunk …)`                      | min/max pyramid for lines of 100k+ points, on first use                                                  | 2.3 kB   |
+| `custom marker symbols … (lazy chunk)`                     | SVG-path SDFs, image and glyph atlases, on first use                                                     | 3.9 kB   |
+| `pattern fills (lazy chunk …)`                             | Plotly's pattern rules, shader code and attribute writer, on first pattern                               | 2.25 kB  |
+| `style rules and functions (lazy …)`                       | `styleRules` and function-valued attributes, on first use                                                | 4 kB     |
+| `chart summaries and data table (…)`                       | generated summaries and the visible data table (two chunks, summed)                                      | 5.8 kB   |
+| `default font, regular face (lazy …)`                      | TeX Gyre Heros Regular chunk, loaded on first text use                                                   | 95 kB    |
+| `default font, bold face (lazy …)`                         | the bold face chunk, loaded when bold text is drawn                                                      | 95 kB    |
+| `default font, italic face (lazy …)`                       | the italic face chunk, loaded when italic text is drawn                                                  | 98 kB    |
+| `default font, bold italic face (…)`                       | the bold italic face chunk                                                                               | 95 kB    |
+| `partial: basic`                                           | runtime + components + traces-basic + themes (all exports)                                               | 252 kB   |
+| `controls views (lazy chunks of basic)`                    | menus, sliders, range selector/slider, selections views                                                  | 16 kB    |
+| `keyboard navigation and legend keys (…)`                  | data keyboard navigation (first focus) and legend keys (two chunks)                                      | 5.7 kB   |
+| `legend scrolling (lazy chunk of basic)`                   | scrolled legend viewport, scrollbar, wheel/drag/touch/keyboard scrolling, on first overflow              | 1.8 kB   |
+| `@mk7s/holochart (full, ESM)`                              | everything the full bundle exports, 3D included                                                          | 542 kB   |
+| `sankey flow particles (lazy chunk of full)`               | the `link.flow` particle primitive, on first sankey flow                                                 | 3.6 kB   |
+| `3D mesh primitive and lighting (lazy …)`                  | mesh primitive, lighting, light rigs, material types, transparency sorting, on first 3D mesh             | 11.7 kB  |
+| `3D lines, sprites and spheres (lazy …)`                   | 3D lines, sprite markers, sphere impostors, depth sorting, on first 3D lines or markers                  | 10.7 kB  |
+| `2.5D view and extrusion primitive (…)`                    | 2.5D camera, projector, stencil clipping, prisms, extrusion primitive, on first `view3d` or `depth`      | 13.5 kB  |
+| `2.5D view component (lazy chunk of full)`                 | the `layout.view3d` component's view: tilted axes and grids, turning drags, on first `view3d`            | 2.7 kB   |
+| `trace keyboard stops and 3D descriptions …`               | the trace packages' accessibility chunks (one per package, summed), on first keyboard focus              | 4.6 kB   |
+| `partial: core + geo`                                      | runtime + the geo package (`tracesGeo`): the geo subplot, scattergeo, choropleth, d3-geo                 | 209 kB   |
+| `3D globe (lazy chunks of core + geo)`                     | what draws a `globe3d` subplot: sphere geometry, base layers, the traces' globe views, on first globe    | 11.9 kB  |
+| `extra map projections (lazy chunk of core + geo)`         | the 68 projection types of d3-geo-projection, when a figure names one                                    | 13.3 kB  |
+| `country names (lazy chunk of core + geo)`                 | the table of `locationmode: 'country names'`, on first use                                               | 15.8 kB  |
+| `basemap 1:110m, countries and land (…)`                   | Natural Earth data a map at `resolution: 110` loads                                                      | 32.1 kB  |
+| `basemap 1:110m, lakes, rivers, subunits (…)`              | loaded when a map shows them                                                                             | 8.95 kB  |
+| `basemap 1:50m, countries and land (…)`                    | Natural Earth data a map at `resolution: 50` loads                                                       | 182.5 kB |
+| `basemap 1:50m, lakes, rivers, subunits (…)`               | loaded when a map shows them                                                                             | 107.5 kB |
+| `geo keyboard stops and view keys (…)`                     | the geo traces' accessibility chunk, on first keyboard focus                                             | 0.9 kB   |
+| `partial: core + graph`                                    | runtime + the graph package (`tracesGraph`): the graph and chord traces and their layouts                | 236 kB   |
+| `partial: core + graph3d`                                  | runtime + `tracesGraph3d`: the graph3d trace and the 3D scene it is drawn in                             | 226 kB   |
+| `partial: core + decisiontree`                             | runtime + `tracesDecisionTree`: the decisiontree trace (HTML cards, export painting, tidy layout)        | 120 kB   |
+| `graph keyboard stops (…)`                                 | the graph package's accessibility chunk (graph, graph3d, chord), on first keyboard focus                 | 3.8 kB   |
+| `graph layout worker client and link bundling (…)`         | loaded when a graph first lays out off the main thread (`worker`) or bundles links (`link.bundle`)       | 8.7 kB   |
+| `graph layout worker (dist/layout-worker.js)`              | the worker file itself, as shipped: every layout and the bundling, one file without imports              | 30.5 kB  |
+| `@mk7s/holochart IIFE, 2D (includes three)`                | `dist/holochart.iife.min.js` as shipped, **with** three.js: everything but 3D                            | 712.5 kB |
+| `@mk7s/holochart 3D add-on IIFE (…)`                       | `dist/holochart-3d.iife.min.js` as shipped: the 3D package and render's 3D chunks                        | 115 kB   |
+| `@mk7s/holochart geo add-on IIFE (…)`                      | `dist/holochart-geo.iife.min.js` as shipped: the geo package and the 1:110m basemap (ADR-026)            | 140 kB   |
+| `@mk7s/holochart Share companion IIFE (…)`                 | `dist/holochart-share.iife.min.js`, fetched when a chart's Share button is opened                        | 23 kB    |
+| `@mk7s/holochart raster export companion IIFE (…)`         | `dist/holochart-raster.iife.min.js`, fetched for raster/CSV export or modebar export feedback            | 3 kB     |
+| `@mk7s/holochart selection editing companion IIFE (…)`     | `dist/holochart-selection.iife.min.js`, fetched when a chart displays or styles a box or lasso selection | 4 kB     |
+| `@mk7s/holochart PowerPoint export (on demand)`            | `dist/holochart-pptx-export.js`, fetched only when exporting a PowerPoint deck                           | 10 kB    |
+| `@mk7s/holochart slide export companion IIFE (…)`          | `dist/holochart-slides.iife.min.js`, loaded by Share for export options and clipboard actions            | 3 kB     |
+| `@mk7s/holochart description and table companion IIFE (…)` | `dist/holochart-a11y.iife.min.js`, loaded when a chart needs a description, insights or table            | 7 kB     |
+| `PDF export (lazy chunks of core + scatter)`               | Optional PDF renderer and its dependencies, not loaded with the text engine                              | 260 kB   |
+| `@mk7s/holochart-export (entire Node entry)`               | Chromium glue plus figure validation, conversion, schema and sharing, with dependencies external         | 12.5 kB  |
+| `@mk7s/holochart-mcp (Node glue only)`                     | MCP server handlers and adapters, with dependencies and generated catalog files excluded                 | 7.5 kB   |
+| each `@mk7s/holochart-*` package                           | `export *` of that package                                                                               | report   |
+| `@mk7s/holochart-traces-geo`                               | `export *` of the geo package, which the full bundle never imports (ADR-026); gated by the rows above    | report   |
+| `@mk7s/holochart-traces-graph`                             | `export *` of the graph package, which the full bundle never imports (ADR-029); gated by its row         | report   |
 
 The IIFE budget is the full budget plus a 200 kB allowance for the bundled three.js (about
 170–190 kB min + gzip on its own; ADR-015). Per-package entries are reported but not gated.

@@ -81,6 +81,8 @@ import { BaseTreemapTrace } from '@mk7s/holochart-traces-hier';
 import { BaseWaterfallTrace } from '@mk7s/holochart-traces-finance';
 import { basicTraces } from '@mk7s/holochart-traces-basic';
 import { BeeswarmTrace } from '@mk7s/holochart-traces-stats';
+import { BeeswarmTraceMarker } from '@mk7s/holochart-traces-stats';
+import { BeeswarmTraceMarkerLine } from '@mk7s/holochart-traces-stats';
 import { BinsFacts } from '@mk7s/holochart-runtime';
 import { BinsInsight } from '@mk7s/holochart-runtime';
 import { BooleanOptions } from '@mk7s/holochart-core';
@@ -150,6 +152,8 @@ import { ChartToJSONOptions } from '@mk7s/holochart-runtime';
 import { ChartView } from '@mk7s/holochart-runtime';
 import { Children } from '@mk7s/holochart-core';
 import { ChordTrace } from '@mk7s/holochart-traces-graph';
+import { ChoroplethmapboxTrace } from '@mk7s/holochart-traces-map';
+import { ChoroplethmapTrace } from '@mk7s/holochart-traces-map';
 import { ChoroplethTrace } from '@mk7s/holochart-traces-geo';
 import { CMOCEAN_CYCLICAL } from '@mk7s/holochart-core';
 import { CMOCEAN_DIVERGING } from '@mk7s/holochart-core';
@@ -235,6 +239,8 @@ import { decodeFigure } from '@mk7s/holochart-core';
 import { decodeTypedArray } from '@mk7s/holochart-core';
 import { defineTemplate } from '@mk7s/holochart-runtime';
 import { deleteFrames } from '@mk7s/holochart-runtime';
+import { DensitymapboxTrace } from '@mk7s/holochart-traces-map';
+import { DensitymapTrace } from '@mk7s/holochart-traces-map';
 import { DescribeContext } from '@mk7s/holochart-runtime';
 import { DescribedTable } from '@mk7s/holochart-runtime';
 import { diffFigures } from '@mk7s/holochart-core';
@@ -372,6 +378,8 @@ import { HOLOCHART_FONT_FAMILY } from '@mk7s/holochart-core';
 import { HolochartError } from '@mk7s/holochart-core';
 import { holochartTemplate } from '@mk7s/holochart-core';
 import { HorizonTrace } from '@mk7s/holochart-traces-stats';
+import { HorizonTraceNegative } from '@mk7s/holochart-traces-stats';
+import { HorizonTracePositive } from '@mk7s/holochart-traces-stats';
 import { hover } from '@mk7s/holochart-runtime';
 import { HoverContext } from '@mk7s/holochart-runtime';
 import { HoveredPoint } from '@mk7s/holochart-runtime';
@@ -630,6 +638,7 @@ import { resolveTemplate } from '@mk7s/holochart-core';
 import { reverseColorscale } from '@mk7s/holochart-core';
 import { RGBAColor } from '@mk7s/holochart-core';
 import { RidgelineTrace } from '@mk7s/holochart-traces-stats';
+import { RidgelineTraceLine } from '@mk7s/holochart-traces-stats';
 import * as runtime from '@mk7s/holochart-runtime';
 import { sankey } from '@mk7s/holochart-traces-hier';
 import { sankeyAttributes } from '@mk7s/holochart-traces-hier';
@@ -671,6 +680,8 @@ import { scatterAttributes } from '@mk7s/holochart-traces-basic';
 import { ScatterCalc } from '@mk7s/holochart-traces-basic';
 import { ScattergeoTrace } from '@mk7s/holochart-traces-geo';
 import { ScatterLink } from '@mk7s/holochart-traces-basic';
+import { ScattermapboxTrace } from '@mk7s/holochart-traces-map';
+import { ScattermapTrace } from '@mk7s/holochart-traces-map';
 import { scatterpolar } from '@mk7s/holochart-traces-sci';
 import { scatterpolarAttributes } from '@mk7s/holochart-traces-sci';
 import { ScatterpolarCalc } from '@mk7s/holochart-traces-sci';
@@ -1127,6 +1138,12 @@ export { BaseTreemapTrace }
 export { BaseWaterfallTrace }
 
 export { basicTraces }
+
+export { BeeswarmTrace }
+
+export { BeeswarmTraceMarker }
+
+export { BeeswarmTraceMarkerLine }
 
 export { BinsFacts }
 
@@ -1765,6 +1782,12 @@ export { HolochartError }
 
 export { holochartTemplate }
 
+export { HorizonTrace }
+
+export { HorizonTraceNegative }
+
+export { HorizonTracePositive }
+
 export { hover }
 
 export { HoverContext }
@@ -2029,6 +2052,16 @@ export type Layout = {
     extendsunburstcolors?: boolean;
     treemapcolorway?: readonly string[] | string;
     extendtreemapcolors?: boolean;
+    map?: LayoutMap;
+    map2?: LayoutMap;
+    map3?: LayoutMap;
+    map4?: LayoutMap;
+    map5?: LayoutMap;
+    map6?: LayoutMap;
+    map7?: LayoutMap;
+    map8?: LayoutMap;
+    map9?: LayoutMap;
+    [key: `map${number}`]: unknown;
     violinmode?: 'group' | 'overlay';
     violingap?: number;
     violingroupgap?: number;
@@ -2471,6 +2504,32 @@ export interface LayoutLegendTitleFont {
     textcase?: 'lower' | 'normal' | 'upper' | 'word caps';
     variant?: 'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase';
     weight?: 'bold' | 'normal' | number;
+}
+
+// @public
+export interface LayoutMap {
+    bearing?: number;
+    bounds?: LayoutMapBounds;
+    center?: LayoutMapCenter;
+    domain?: TraceDomain;
+    layers?: unknown;
+    pitch?: number;
+    style?: unknown;
+    zoom?: number;
+}
+
+// @public
+export interface LayoutMapBounds {
+    east?: number;
+    north?: number;
+    south?: number;
+    west?: number;
+}
+
+// @public
+export interface LayoutMapCenter {
+    lat?: number;
+    lon?: number;
 }
 
 export { LayoutMargin }
@@ -3639,6 +3698,10 @@ export { reverseColorscale }
 
 export { RGBAColor }
 
+export { RidgelineTrace }
+
+export { RidgelineTraceLine }
+
 export { sankey }
 
 export { sankeyAttributes }
@@ -4201,11 +4264,19 @@ export interface TraceTypes {
     // (undocumented)
     choropleth: ChoroplethTrace;
     // (undocumented)
+    choroplethmap: ChoroplethmapTrace;
+    // (undocumented)
+    choroplethmapbox: ChoroplethmapboxTrace;
+    // (undocumented)
     cone: ConeTrace;
     // (undocumented)
     contour: ContourTrace;
     // (undocumented)
     decisiontree: DecisiontreeTrace;
+    // (undocumented)
+    densitymap: DensitymapTrace;
+    // (undocumented)
+    densitymapbox: DensitymapboxTrace;
     // (undocumented)
     funnel: FunnelTrace;
     // (undocumented)
@@ -4252,6 +4323,10 @@ export interface TraceTypes {
     scatter3d: Scatter3dTrace;
     // (undocumented)
     scattergeo: ScattergeoTrace;
+    // (undocumented)
+    scattermap: ScattermapTrace;
+    // (undocumented)
+    scattermapbox: ScattermapboxTrace;
     // (undocumented)
     scatterpolar: ScatterpolarTrace;
     // (undocumented)
