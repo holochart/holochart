@@ -86,7 +86,8 @@ Added executable config-usage witnesses for four settings present in this checko
 lint gate and its five tests pass. The complete local lint sequence (`pnpm lint`,
 `pnpm lint:config`, and `pnpm format:check`) passed. The same three commands passed in the
 [hosted lint job](https://github.com/holochart/holochart/actions/runs/48011356806/job/147289807918)
-on an isolated branch based on the original PR head. The PR branch was not changed.
+on an isolated branch based on the original PR head. All three commands also passed on the
+clean checkout of integration candidate `75f38457`. The PR branch was not changed.
 
 ### BW-02 — Land the 3D IIFE allowlist fix · XS · L
 
@@ -97,7 +98,9 @@ them out of the main script. **Done when** it is on the branch and `bundle smoke
 
 **Status (2026-12-08):** Ported both boundaries in local commit `9b4a18e`. The 3D test requires
 the two effect modules in the add-on, and the 2D test requires them to be absent. The full
-packaged browser suite passed on this checkout, most recently with 64 tests.
+packaged browser suite passed on this checkout, most recently with 64 tests. On the clean
+integration candidate `75f38457`, all 45 bundle tests passed with Node 22 in the same Playwright
+1.65.1 image the CI job uses.
 
 ### BW-03 — Build the packages in the `three` matrix job · S · L
 
@@ -471,7 +474,11 @@ probe still rejects the broken tools-only `alpha.0` pack. The local review branc
 `codex-bw-46-release-integration` at `75f38457` combines the current PR #57 tip and the committed
 XS fixes without modifying either checkout. An isolated rehearsal of that exact tree built 17
 coordinated `0.1.0-alpha.1` tarballs. Both package linters and a clean Node 22 install passed.
-This is a release rehearsal, not a rerun of every required GitHub check.
+The candidate also passed local lint, tooling typechecks, 91 focused unit tests and all 45
+bundle smoke tests. The size job still fails. Clean builds of both the original PR tip
+`a7ba92b0` and integration candidate `75f38457` failed the same nine rows with unchanged
+budgets. The candidate added no failing rows. The existing bundle size work is tracked in
+BW-08. These local checks do not replace the required GitHub checks.
 
 The source and version PRs remain blocked from merging, no publish job is waiting for approval,
 and npm still needs a maintainer session for publisher setup. The current Version Packages PR
