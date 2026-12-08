@@ -413,7 +413,9 @@ export class SvgEmitter implements VectorEmitter {
       const dx = left + (align === 'left' ? 0 : align === 'center' ? blockWidth / 2 : blockWidth);
       const anchor = align === 'left' ? 'start' : align === 'center' ? 'middle' : 'end';
       const family = this.fonts.use(layout.font ?? getDefaultFontURL());
-      const css = `font-family="${family},sans-serif" font-size="${n(layout.fontSize)}" text-anchor="${anchor}"`;
+      // The live SDF renderer positions glyphs subpixel rather than snapping to hinted
+      // device pixels. Ask SVG viewers to preserve those fractional positions as well.
+      const css = `font-family="${family},sans-serif" font-size="${n(layout.fontSize)}" text-anchor="${anchor}" text-rendering="geometricPrecision"`;
       const halo =
         outline && outline.width > 0
           ? ` ${paint('stroke', outline.color)} stroke-width="${n(outline.width * 2)}" stroke-linejoin="round" paint-order="stroke"`

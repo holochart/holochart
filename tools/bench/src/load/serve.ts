@@ -111,15 +111,16 @@ const CHART = '<div id="chart" style="width:640px;height:400px"></div>';
 const figureJson = (figure: FigureId) =>
   JSON.stringify(FIGURES[figure].figure).replaceAll('</', '<\\/');
 
-export function scriptPage(figure: FigureId): string {
+export function scriptPage(figure: FigureId, poster = false): string {
+  const start = "performance.mark('evaluated'); __pageLoad.run(Holochart.createChart);";
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Page load: ${figure}</title>
 ${INSTRUMENT}
 </head><body>
 ${CHART}
 <script type="application/json" id="figure">${figureJson(figure)}</script>
-<script src="/dist/holochart.iife.min.js"></script>
-<script>performance.mark('evaluated'); __pageLoad.run(Holochart.createChart);</script>
+<script${poster ? ' defer' : ''} src="/dist/holochart.iife.min.js"></script>
+<script>${poster ? `addEventListener('DOMContentLoaded', () => { ${start} });` : start}</script>
 </body></html>
 `;
 }
@@ -189,8 +190,28 @@ const TYPES: Record<string, string> = {
   '.wasm': 'application/wasm',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.webp': 'image/webp',
 };
-const PRECOMPRESSED = new Set(['.woff2', '.png']);
+const PRECOMPRESSED = new Set(['.woff2', '.png', '.webp']);
+
+export interface LoadPosters {
+  dir: string;
+  figures: Partial<Record<FigureId, { html: string; href: string }>>;
+}
+
+function withPoster(page: string, poster: { html: string; href: string }): string {
+  const fragment = poster.html
+    .replace('class="holochart-poster-host"', 'id="chart" class="holochart-poster-host"')
+    .replace(
+      '<img data-holochart-poster ',
+      '<img data-holochart-poster elementtiming="initial-poster" fetchpriority="high" ',
+    )
+    .replace(/(src(?:set)?="|, )\.\//g, '$1/posters/');
+  // Hint the actual image URL before Vite's module preloads can compete with it. The bench
+  // uses deviceScaleFactor 1, so the first WebP is the selected candidate.
+  const preload = `<link rel="preload" as="image" fetchpriority="high" href="${poster.href}">`;
+  return page.replace('</title>', `</title>${preload}`).replace(CHART, () => fragment);
+}
 
 export interface LoadServer {
   origin: string;
@@ -207,6 +228,7 @@ export async function serve(
   distDir: string,
   esm: { dir: string; html: string } | undefined,
   port = 0,
+  posters?: LoadPosters,
 ): Promise<LoadServer> {
   const compressed = new Map<string, Buffer>();
   const send = (
@@ -234,7 +256,14 @@ export async function serve(
   };
   const fileFor = (pathname: string): string | undefined => {
     const [, top, ...rest] = pathname.split('/');
-    const base = top === 'dist' ? distDir : top === 'esm' && esm ? esm.dir : undefined;
+    const base =
+      top === 'dist'
+        ? distDir
+        : top === 'esm'
+          ? esm?.dir
+          : top === 'posters'
+            ? posters?.dir
+            : undefined;
     if (!base || !rest.length) return undefined;
     const file = path.resolve(base, decodeURIComponent(rest.join('/')));
     if (!file.startsWith(base + path.sep)) return undefined;
@@ -250,8 +279,10 @@ export async function serve(
         res.writeHead(404).end();
         return;
       }
-      const html = delivery === 'script' ? scriptPage(figure) : esmPage(esm!.html, figure);
-      send(res, Buffer.from(html), '.html', false, pathname);
+      const poster = posters?.figures[figure];
+      const html =
+        delivery === 'script' ? scriptPage(figure, !!poster) : esmPage(esm!.html, figure);
+      send(res, Buffer.from(poster ? withPoster(html, poster) : html), '.html', false, pathname);
       return;
     }
     const file = fileFor(pathname);

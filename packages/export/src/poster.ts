@@ -49,8 +49,10 @@ export async function writePoster(
     if (raster) {
       const retina = `${stem}@2x.webp`;
       const [one, two] = await Promise.all([
-        renderer.render(figure, { ...geometry, format: 'webp', scale: 1 }),
-        renderer.render(figure, { ...geometry, format: 'webp', scale: 2 }),
+        // Chromium's maximum-quality WebP is lossless. Don't introduce ringing on small text
+        // or sharp color boundaries when the poster needs to match the live canvas.
+        renderer.render(figure, { ...geometry, format: 'webp', scale: 1, quality: 1 }),
+        renderer.render(figure, { ...geometry, format: 'webp', scale: 2, quality: 1 }),
       ]);
       await Promise.all([writeFile(file, one), writeFile(retina, two)]);
       srcset = ` srcset="${imageUrl(file)} 1x, ${imageUrl(retina)} 2x"`;

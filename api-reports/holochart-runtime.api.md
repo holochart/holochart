@@ -1793,6 +1793,7 @@ export interface ToImageOptions {
     readonly imageDataOnly?: boolean;
     readonly preset?: 'slide-16:9' | 'slide-4:3';
     readonly projection?: 'large' | 'standard';
+    readonly quality?: number;
     readonly scale?: number;
     readonly shareUrls?: readonly (null | string)[];
     readonly transparent?: boolean;

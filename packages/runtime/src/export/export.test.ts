@@ -83,9 +83,18 @@ describe('chart.toImage', () => {
     await c.toImage({ width: 300, height: 200, scale: 3, format: 'webp' });
     const { fake } = offscreen();
     expect(fake.calls).toContain('buffer 900x600@3');
-    expect(HTMLCanvasElement.prototype.toDataURL).toHaveBeenLastCalledWith('image/webp');
+    expect(HTMLCanvasElement.prototype.toDataURL).toHaveBeenLastCalledWith('image/webp', undefined);
     // The live chart keeps its size.
     expect(c.size).toEqual({ width: 640, height: 400 });
+  });
+
+  it('passes an explicit raster quality to the browser encoder', async () => {
+    const c = chart({ data: [XY] });
+    await c.ready;
+    await c.toImage({ format: 'webp', quality: 1 });
+    expect(HTMLCanvasElement.prototype.toDataURL).toHaveBeenLastCalledWith('image/webp', 1);
+    await c.toImage({ format: 'jpeg', quality: 0 });
+    expect(HTMLCanvasElement.prototype.toDataURL).toHaveBeenLastCalledWith('image/jpeg', 0);
   });
 
   it('pairs slide dimensions, font sizing and presentation lighting offscreen only', async () => {
@@ -167,6 +176,7 @@ describe('chart.toImage', () => {
     await c.ready;
     await expect(c.toImage({ width: 0 })).rejects.toThrow(RangeError);
     await expect(c.toImage({ scale: -1 })).rejects.toThrow(RangeError);
+    await expect(c.toImage({ format: 'webp', quality: 1.5 })).rejects.toThrow(/quality/);
     await expect(c.toImage({ format: 'tiff' as never })).rejects.toThrow(/unsupported format/);
     await expect(c.toImage({ format: 'constructor' as never })).rejects.toThrow(
       /unsupported format/,

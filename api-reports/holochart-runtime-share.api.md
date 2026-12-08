@@ -1503,6 +1503,7 @@ interface ToImageOptions {
     readonly imageDataOnly?: boolean;
     readonly preset?: 'slide-16:9' | 'slide-4:3';
     readonly projection?: 'large' | 'standard';
+    readonly quality?: number;
     readonly scale?: number;
     readonly shareUrls?: readonly (null | string)[];
     readonly transparent?: boolean;
@@ -1751,8 +1752,8 @@ interface ValueInsight {
 //
 // dist/json-[chunk].d.ts:370:5 - (ae-forgotten-export) The symbol "SeriesPoint" needs to be exported by the entry point share.d.ts
 // dist/json-[chunk].d.ts:416:5 - (ae-forgotten-export) The symbol "Valued" needs to be exported by the entry point share.d.ts
-// dist/json-[chunk].d.ts:684:5 - (ae-forgotten-export) The symbol "FrameOptions" needs to be exported by the entry point share.d.ts
-// dist/json-[chunk].d.ts:685:5 - (ae-forgotten-export) The symbol "TransitionOptions" needs to be exported by the entry point share.d.ts
+// dist/json-[chunk].d.ts:686:5 - (ae-forgotten-export) The symbol "FrameOptions" needs to be exported by the entry point share.d.ts
+// dist/json-[chunk].d.ts:687:5 - (ae-forgotten-export) The symbol "TransitionOptions" needs to be exported by the entry point share.d.ts
 
 // (No @packageDocumentation comment for this package)
 

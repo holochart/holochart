@@ -43,10 +43,10 @@ try {
 }
 ```
 
-`width` and `height` are CSS pixels. `scale` controls image resolution, except in PDF where it
-increases the resolution of raster layers without changing the physical page. Browser launch and
-each render have a 30-second timeout by default. Set `timeout` or supply `executablePath` for a
-custom Chromium install.
+`width` and `height` are CSS pixels. `quality` sets JPEG or WebP encoder quality from 0 to 1.
+`scale` controls image resolution, except in PDF where it increases the resolution of raster
+layers without changing the physical page. Browser launch and each render have a 30-second
+timeout by default. Set `timeout` or supply `executablePath` for a custom Chromium install.
 
 ## CLI
 
@@ -96,9 +96,10 @@ holochart render revenue.json --poster -o revenue --width 640 --height 400
 ```
 
 `-o` names a file stem. This writes `revenue.svg` for a fully vector figure, or `revenue.webp` and
-`revenue@2x.webp` for a figure with raster layers. In both cases, `revenue.html` contains markup
-with the chart's description as alt text and a box with the poster's dimensions. Copy that
-fragment into the initial page HTML and call `createChart` on its container with the same figure.
+`revenue@2x.webp` for a figure with raster layers. The WebP posters are lossless. In both cases,
+`revenue.html` contains the chart's description as alt text and a box with the poster's dimensions.
+Copy the fragment into the initial page HTML and call `createChart` on its container with the
+same figure.
 Keep the image files alongside the page, or update the URLs in the fragment. The chart takes over
 the box when it has drawn. You can also author your own inline SVG as the poster.
 

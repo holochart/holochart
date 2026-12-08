@@ -13,6 +13,7 @@ export async function renderRaster(
   height: number,
   scale: number,
   imageDataOnly: boolean | undefined,
+  quality?: number,
 ): Promise<string> {
   const host = source.document.createElement('div');
   host.style.cssText = `width:${width}px;height:${height}px;`;
@@ -26,7 +27,7 @@ export async function renderRaster(
     checkDrawingBuffer(root);
     const image = await composite(source.document, root.canvas, width, chart.painters?.() ?? []);
     const prefix = `data:image/${format};base64,`;
-    const url = image.toDataURL(`image/${format}`);
+    const url = image.toDataURL(`image/${format}`, quality);
     if (!url.startsWith(prefix)) throw new Error(`toImage: this browser cannot encode ${format}`);
     let data = url.slice(prefix.length);
     const description = await chart.describe?.().catch(() => undefined);

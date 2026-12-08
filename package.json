@@ -48,6 +48,7 @@
     "bench:load": "node tools/bench/src/load.ts",
     "bench:load:devices": "node tools/bench/src/load/device-pages.ts",
     "bench:load:docs": "node tools/bench/src/docs-vitals.ts",
+    "bench:load:posters": "node tools/bench/src/load/posters.ts",
     "lint:config": "node --conditions=source tools/schema-gen/src/config-usage/cli.ts",
     "agent-eval": "node --conditions=source tools/agent-eval/src/cli.ts"
   },

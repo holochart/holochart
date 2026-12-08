@@ -171,6 +171,13 @@ test('a figure with raster layers gets 1x and 2x WebP posters', async ({
   ] as const) {
     const bytes = await readFile(stem + suffix);
     expect(bytes.toString('ascii', 8, 12)).toBe('WEBP');
+    const chunks = [];
+    for (let at = 12; at + 8 <= bytes.length;) {
+      const length = bytes.readUInt32LE(at + 4);
+      chunks.push(bytes.toString('ascii', at, at + 4));
+      at += 8 + length + (length % 2);
+    }
+    expect(chunks).toContain('VP8L'); // Lossless, even with an extended RIFF header and metadata.
     const dimensions = await page.evaluate(async (base64) => {
       const image = new Image();
       image.src = 'data:image/webp;base64,' + base64;
@@ -179,4 +186,44 @@ test('a figure with raster layers gets 1x and 2x WebP posters', async ({
     }, bytes.toString('base64'));
     expect(dimensions).toEqual([width, height]);
   }
+});
+
+test('the lossless heatmap poster matches the labelled live frame within the visual budget', async ({
+  browserName,
+  page,
+}, info) => {
+  test.skip(browserName !== 'chromium', 'The poster CLI manages Chromium');
+  test.setTimeout(60_000);
+  const figure = {
+    data: [
+      {
+        type: 'heatmap' as const,
+        z: [
+          [0, 1, 0],
+          [2, 3, 4],
+          [5, 6, 7],
+        ],
+      },
+    ],
+    layout: { width: 400, height: 280, title: { text: 'Measured temperatures' } },
+    config,
+  } satisfies Holochart.FigureInput;
+  const { stem } = await runCLI(info.outputDir, figure);
+  const poster = await readFile(stem + '.webp');
+  await servePage(page);
+  await page.goto(ORIGIN);
+  await page.evaluate(async (input) => {
+    const h = (window as unknown as { Holochart: typeof Holochart }).Holochart;
+    const chart = h.createChart(document.getElementById('root')!, input);
+    await chart.ready;
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    );
+  }, figure);
+  const live = await page.locator('#root canvas').screenshot();
+  await page.setContent(`<img src="data:image/webp;base64,${poster.toString('base64')}">`);
+  const image = page.locator('img');
+  await image.evaluate((el: HTMLImageElement) => el.decode());
+  const comparison = comparePng(live, await image.screenshot());
+  expect(comparison.pass, comparison.message).toBe(true);
 });

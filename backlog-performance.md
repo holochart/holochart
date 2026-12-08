@@ -276,7 +276,7 @@ local audits and the pending PL-M2 device numbers are still the status of record
 
 ## Track P: paint before JavaScript
 
-### PL-P1 — Posters: a picture of the chart that the live chart replaces · P0 · M · 🟡 Handoff and export verified, labelled visual parity open (2026-12-08)
+### PL-P1 — Posters: a picture of the chart that the live chart replaces · P0 · M · 🟡 Slow 4G handoff verified across all fixtures, SVG parity open (2026-12-08)
 
 When the page has a picture of the chart, the chart is visible at first paint. The live chart
 takes over when it is ready, at the same position and size.
@@ -315,6 +315,24 @@ visual acceptance item open.
 The classic build gained 537 gzip bytes from poster support, to 713,727 bytes. It was already
 over the unchanged 712,500-byte cap before this story. The benchmark still has separate
 byte-reduction work under Track B.
+
+**Visual follow-up (2026-12-08):** Requesting subpixel rendering for editable SVG text reduced
+the labelled line probe from 257 to 179 differing pixels and its worst 32 px window from 86 to
+50. The limit is still 16. In a six-example gallery sample, the scatter SVG passed both
+thresholds. The line, bar, pie and radar SVGs passed their whole-image limits but missed the
+local limit. Opacity and alpha-filter probes did not bring the labels into tolerance.
+Lossless WebP fixed the sampled heatmap exactly, reducing 343 differing pixels to zero without
+removing any labels or loosening the threshold. Gallery-wide SVG parity remains open.
+
+**First-paint follow-up (2026-12-08):** `pnpm bench:load:posters` now rehearses all five PL-M1
+figures on both deliveries with the actual CLI output and an early image preload. On Chromium
+153 with simulated Slow 4G and 4× CPU slowdown, all 30 cold runs recorded first content before
+chart construction, a visible poster before the live frame, a successful swap and CLS 0.
+Element Timing put the poster 1.21–3.84 s ahead of the interactive frame. Median line-chart
+poster paint was 1.10 s for the script tag and 2.02 s for ESM. The ESM scatter poster took
+3.68 s, so its first paint is still far from instant. A compositor capture of the heatmap
+showed the actual bitmap before chart construction. These are lab checks, not device numbers.
+The latest classic script measured 713,790 gzip bytes, with the existing cap still open.
 
 ### PL-P2 — `<holo-chart>`: a custom element with lazy start-up · P0 · M
 

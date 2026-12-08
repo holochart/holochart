@@ -119,8 +119,11 @@ export async function renderImage(source: ExportSource, options: ToImageOptions)
     const svg = await renderSvgDocument(source, figure, { width, height, scale }, 'pdf');
     return renderPdf(svg, width, height, options.imageDataOnly === true);
   }
+  const quality = format === 'png' ? undefined : options.quality;
+  if (quality !== undefined && (!Number.isFinite(quality) || quality < 0 || quality > 1))
+    throw new RangeError(`toImage: quality must be between 0 and 1 (got ${String(quality)})`);
   const { renderRaster } = await loadRasterExport(source.document);
-  return renderRaster(source, figure, format, width, height, scale, options.imageDataOnly);
+  return renderRaster(source, figure, format, width, height, scale, options.imageDataOnly, quality);
 }
 
 export async function renderDeckImages(sources: readonly ExportSource[], options: ToImageOptions) {

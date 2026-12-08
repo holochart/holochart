@@ -114,6 +114,35 @@ describe('SVG drawing primitives', () => {
 });
 
 describe('SVG text serialization', () => {
+  it('requests subpixel text rendering while keeping the real vector text and baseline', () => {
+    const emitter = sink();
+    expect(
+      emitter.text([
+        {
+          text: 'Revenue',
+          color,
+          font: 'https://chart.example/font.otf',
+          fontSize: 14,
+          lineHeight: 1,
+          maxWidth: Infinity,
+          anchorX: 'left',
+          textAlign: 'left',
+          outline: null,
+          decoration: null,
+          rotation: 0,
+          x: 2.25,
+          y: 3.5,
+          baseline: 4.25,
+          blockWidth: 15,
+          blockHeight: 14,
+        },
+      ]),
+    ).toBe(true);
+    expect(emitter.parts[0]).toContain('translate(12.25 96.5)');
+    expect(emitter.parts[0]).toContain('text-rendering="geometricPrecision"');
+    expect(emitter.parts[0]).toContain('<tspan x="0" y="-4.25">Revenue</tspan>');
+  });
+
   it('escapes markup and preserves non-ASCII text through base64', () => {
     const input = 'Café 🧪 <tag> & "quote" \u0001';
     const encoded = encodeBase64(new TextEncoder().encode(xml(input)));

@@ -36,6 +36,8 @@ export interface ToImageOptions {
    * PDF, only the resolution of raster layers changes; the physical page stays the same size.
    */
   readonly scale?: number;
+  /** JPEG and WebP encoder quality from 0 to 1. When omitted, use the browser's default. */
+  readonly quality?: number;
   /**
    * Drop the paper background (the default look's `#0a0a0f`), and the plot-area background
    * unless the figure sets `layout.plot_bgcolor` itself, for an image with an alpha channel.

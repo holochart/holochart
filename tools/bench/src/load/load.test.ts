@@ -1,3 +1,6 @@
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { attribute, decodeMappings, packageOf, shortSource, sourceAt } from './attribution.ts';
 import { checkLedger, LOAD_BUDGET, STARTUP_REQUESTS, type RequestEntry } from './policy.ts';
@@ -15,7 +18,7 @@ import {
   type LoadSample,
 } from './report.ts';
 import { cases, FIGURES, pick, PROFILES } from './scenarios.ts';
-import { esmPage, scriptPage } from './serve.ts';
+import { esmPage, scriptPage, serve } from './serve.ts';
 
 const MACHINE = {
   cpu: 'same',
@@ -73,6 +76,46 @@ describe('page-load scenarios', () => {
     const html = '<script type="application/json" id="figure"><!--holochart-figure--></script>';
     expect(esmPage(html, 'bar')).toContain('"type":"bar"');
     expect(JSON.stringify(FIGURES.scatter.figure.data[0]!.x).length).toBeGreaterThan(10_000);
+  });
+
+  it('adds an early poster hint, defers classic startup, and leaves no-poster pages alone', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'holochart-load-fixture-'));
+    const poster = '<svg xmlns="http://www.w3.org/2000/svg"/>';
+    const fragment =
+      '<div class="holochart-poster-host"><img data-holochart-poster src="./line.svg" alt="Line"></div>';
+    const esm = {
+      dir,
+      html: '<title>Bench</title><script type="module"></script><div id="chart" style="width:640px;height:400px"></div><!--holochart-figure-->',
+    };
+    const server = await serve(dir, esm, 0, {
+      dir,
+      figures: { line: { html: fragment, href: '/posters/line.svg' } },
+    });
+    try {
+      await writeFile(join(dir, 'line.svg'), poster);
+      const get = (path: string) => fetch(server.origin + path);
+      const [classic, esmPage, unchanged, svg] = await Promise.all([
+        get('/page/script/line').then((res) => res.text()),
+        get('/page/esm/line').then((res) => res.text()),
+        get('/page/script/bar').then((res) => res.text()),
+        get('/posters/line.svg'),
+      ]);
+      expect(classic).toContain('<script defer src="/dist/holochart.iife.min.js">');
+      for (const html of [classic, esmPage]) {
+        const hint =
+          '<link rel="preload" as="image" fetchpriority="high" href="/posters/line.svg">';
+        expect(html).toContain(hint);
+        expect(html.indexOf(hint)).toBeLessThan(html.indexOf('<script'));
+        expect(html).toContain('elementtiming="initial-poster"');
+        expect(html).toContain('src="/posters/line.svg"');
+      }
+      expect(unchanged).toBe(scriptPage('bar'));
+      expect(svg.headers.get('content-type')).toBe('image/svg+xml');
+      expect(await svg.text()).toBe(poster);
+    } finally {
+      await server.close();
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });
 
