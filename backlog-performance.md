@@ -334,17 +334,33 @@ poster paint was 1.10 s for the script tag and 2.02 s for ESM. The ESM scatter p
 showed the actual bitmap before chart construction. These are lab checks, not device numbers.
 The latest classic script measured 713,790 gzip bytes, with the existing cap still open.
 
-### PL-P2 — `<holo-chart>`: a custom element with lazy start-up · P0 · M
+### PL-P2 — `<holo-chart>`: a custom element with lazy start-up · P0 · M · 🟡 Element and lazy delivery verified, Track R integration pending (2026-12-08)
 
-- [ ] A custom element that takes the figure inline (`<script type="application/json">`) or by
+- [x] A custom element that takes the figure inline (`<script type="application/json">`) or by
       URL, shows its poster, and starts the live chart when it scrolls near the viewport or the
       user interacts with it (`loading="lazy" | "eager" | "interaction"`).
 - [ ] It loads the chart code only when needed: through Track R's automatic loading for ESM, or
       next to the script for the script tag.
-- [ ] It works when rendered on the server: no `window` access when imported, and the poster
+- [x] It works when rendered on the server: no `window` access when imported, and the poster
       markup can be produced at build time.
-- [ ] Builds on `config.offscreen` and the `IntersectionObserver` in `RenderRoot`
+- [x] Builds on `config.offscreen` and the `IntersectionObserver` in `RenderRoot`
       (`backlogv3.md` V3-S4), which already release charts out of view.
+
+**Status (2026-12-08):** The [performance guide](apps/docs/guides/performance.md#start-a-chart-only-when-it-is-needed)
+covers the ESM `@mk7s/holochart/element` entry and the opt-in classic bootstrap. The classic
+bootstrap is 2,211 bytes Brotli and requests the sibling runtime and 3D or geo add-ons only
+when activated. The packed ESM entry is 2,643 bytes Brotli and a test app fetched no live chart
+chunks before interaction. After activation, it imports today's full ESM base and only the
+optional packs the figure declares. The loader hook is available, but the smaller
+`@mk7s/holochart/auto`/per-trace path from PL-R6 does not exist yet. Keep that integration open.
+
+All six browser cases passed in Chromium and Firefox. They cover server import, the poster
+with JavaScript disabled, near-viewport loading, keyboard loading, an eager element registered
+in the document head, and the ESM network boundary. The near-viewport case also confirmed that
+the live renderer pauses when scrolled away under `offscreen: 'release'` and is destroyed on
+removal. WebKit could not start on this host because the Playwright build needs older shared
+libraries. The local npm archive's exports, type declarations, compressed artifacts, and
+server import were verified. Strict publint and ESM type resolution passed.
 
 ### PL-P3 — Posters wherever the figure is known ahead of time · P1 · M
 

@@ -27,6 +27,7 @@
     "./src/plotly.ts",
     "./src/bundle-2d.ts",
     "./src/iife.ts",
+    "./src/iife-element.ts",
     "./src/iife-3d.ts",
     "./src/iife-geo.ts",
     "./dist/index.js",
@@ -37,6 +38,7 @@
     "./dist/distributions.js",
     "./dist/plotly.js",
     "./dist/holochart.iife.min.js",
+    "./dist/holochart-element.iife.min.js",
     "./dist/holochart-3d.iife.min.js",
     "./dist/holochart-geo.iife.min.js"
   ],
@@ -61,6 +63,12 @@
       "types": "./dist/share.d.ts",
       "import": "./dist/share.js",
       "default": "./dist/share.js"
+    },
+    "./element": {
+      "source": "./src/element.ts",
+      "types": "./dist/element.d.ts",
+      "import": "./dist/element.js",
+      "default": "./dist/element.js"
     },
     "./geo": {
       "source": "./src/geo.ts",
@@ -99,6 +107,7 @@
       "default": "./dist/plotly.js"
     },
     "./holochart.iife.min.js": "./dist/holochart.iife.min.js",
+    "./holochart-element.iife.min.js": "./dist/holochart-element.iife.min.js",
     "./holochart-3d.iife.min.js": "./dist/holochart-3d.iife.min.js",
     "./holochart-geo.iife.min.js": "./dist/holochart-geo.iife.min.js",
     "./holochart-geo-base-50m.json": "./dist/holochart-geo-base-50m.json",
@@ -168,6 +177,11 @@
         "import": "./dist/share.js",
         "default": "./dist/share.js"
       },
+      "./element": {
+        "types": "./dist/element.d.ts",
+        "import": "./dist/element.js",
+        "default": "./dist/element.js"
+      },
       "./geo": {
         "types": "./dist/geo.d.ts",
         "import": "./dist/geo.js",
@@ -199,6 +213,7 @@
         "default": "./dist/plotly.js"
       },
       "./holochart.iife.min.js": "./dist/holochart.iife.min.js",
+      "./holochart-element.iife.min.js": "./dist/holochart-element.iife.min.js",
       "./holochart-3d.iife.min.js": "./dist/holochart-3d.iife.min.js",
       "./holochart-geo.iife.min.js": "./dist/holochart-geo.iife.min.js",
       "./holochart-geo-base-50m.json": "./dist/holochart-geo-base-50m.json",

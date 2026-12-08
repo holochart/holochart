@@ -38,6 +38,7 @@ export const ATTW = '@arethetypeswrong/cli@0.18.5';
 const ATTW_EXCLUDE: Record<string, string[]> = {
   '@mk7s/holochart': [
     './holochart.iife.min.js',
+    './holochart-element.iife.min.js',
     './holochart-3d.iife.min.js',
     './holochart-geo.iife.min.js',
   ],

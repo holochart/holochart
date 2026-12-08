@@ -157,6 +157,7 @@ export default defineConfig([
     entry: [
       'src/index.ts',
       'src/share.ts',
+      'src/element.ts',
       'src/geo.ts',
       'src/map.ts',
       'src/graph.ts',
@@ -172,6 +173,18 @@ export default defineConfig([
     clean: true,
     plugins: [...productionPlugins(), dtsWithoutInternalMembers(), dtsWithoutMapComment()],
     outputOptions: { chunkFileNames },
+  },
+  {
+    entry: { 'holochart-element': 'src/iife-element.ts' },
+    format: 'iife',
+    platform: 'browser',
+    target: 'es2022',
+    minify: true,
+    sourcemap: true,
+    dts: false,
+    clean: false,
+    define: VERSION_DEFINE,
+    outputOptions: { entryFileNames: '[name].iife.min.js', sourcemapExcludeSources: true },
   },
   {
     entry: { holochart: 'src/iife.ts' },

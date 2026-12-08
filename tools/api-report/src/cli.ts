@@ -122,6 +122,7 @@ const SUBPATHS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   },
   '@mk7s/holochart': {
     distributions: 'dist/distributions.d.ts',
+    element: 'dist/element.d.ts',
     map: 'dist/map.d.ts',
     plotly: 'dist/plotly.d.ts',
     share: 'dist/share.d.ts',

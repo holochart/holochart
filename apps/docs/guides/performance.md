@@ -34,6 +34,60 @@ description in `img alt` or in an inline SVG's accessible name. To hide chart co
 the poster is showing, style the live children under `[data-holochart-poster-pending]`, as in
 the generated fragment.
 
+### Start a chart only when it is needed
+
+Use `<holo-chart>` if the figure is in HTML or comes from a JSON URL. The browser can paint the
+poster before either the figure or the chart engine is requested.
+
+```html
+<holo-chart
+  class="holochart-poster-host"
+  style="display:block;position:relative;width:640px;max-width:100%;aspect-ratio:640/400"
+  loading="lazy"
+  src="/charts/revenue.json"
+>
+  <img
+    data-holochart-poster
+    src="/charts/revenue.svg"
+    alt="Revenue rose from 2 to 5 million"
+    width="640"
+    height="400"
+  />
+</holo-chart>
+```
+
+Use the CSS from the `--poster` fragment so both views fill the same box. To put the figure
+in the page instead of fetching it, omit `src` and include a direct child
+`<script type="application/json">` with the figure JSON. When emitting HTML at build time,
+escape literal `<` in the JSON as `\u003c` so string values cannot end that script block.
+Serve URL figures from the same origin, or configure CORS on the JSON host.
+
+With a bundler, register the element once in the browser. Importing this entry on the server
+does not create an element or load the chart runtime.
+
+```ts
+import { defineHoloChart } from '@mk7s/holochart/element';
+
+defineHoloChart();
+```
+
+For a classic script, load `holochart-element.iife.min.js` from the same `dist/` directory as
+`holochart.iife.min.js`. The element script registers itself and fetches the main script
+and any needed 3D or geo add-on only on activation.
+
+- `loading="lazy"` starts near the viewport, or when the poster is clicked.
+- `loading="eager"` starts as soon as the page markup is available.
+- `loading="interaction"` waits for a click or keyboard activation of its **Load interactive
+  chart** button. To provide your own button, mark it with `data-holochart-start` and hide it
+  in your CSS when the host's `data-holochart-state` is `ready`.
+
+When a chart leaves the viewport, the regular `config.offscreen` behavior still applies.
+Removing the element destroys its live chart. The element keeps the poster when a load fails
+and emits `holochart-error`. After a successful draw, it emits `holochart-ready`. Figure
+assets cannot make outside requests by default. With the ESM entry, use
+`defineHoloChart({ allowedOrigins: ['self', 'https://images.example'] })` if your figures use
+approved image or map origins.
+
 Load only the charts the visitor can see. Defer charts below the fold, defer classic scripts,
 and cache versioned scripts and fonts. Compress JS on the server and use the browser's Network
 panel to check which files are requested before the chart first draws. The best preload is the
