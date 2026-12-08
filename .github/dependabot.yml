@@ -22,6 +22,8 @@ updates:
     commit-message:
       prefix: chore(deps)
     ignore:
+      # Upgrade Playwright with its CI container tags and verify the visual baselines together.
+      - dependency-name: '@playwright/test'
       # three.js is a peer dependency, and its 0.x minor releases (0.186 -> 0.187) are breaking
       # changes. Raising the supported three.js range is a deliberate, manually reviewed change
       # (see docs/release/versioning.md); patch updates are still proposed.
@@ -39,16 +41,12 @@ updates:
           - 'eslint-*'
           - 'typescript-eslint'
           - 'globals'
-          - 'prettier'
           - 'typescript'
           - '@types/node'
-          - 'tsdown'
           - 'turbo'
           - 'vite'
           - 'vitest'
           - '@vitest/*'
-          - '@playwright/test'
-          - 'playwright'
           - 'jsdom'
           - 'fast-check'
           - 'pixelmatch'
@@ -64,6 +62,17 @@ updates:
       # one PR for minor and patch updates. Major updates always get their own PR.
       dependencies:
         patterns: ['*']
+        # Give snapshot generators, accessibility checks and rendering dependencies separate PRs.
+        # A failure then points to one upgrade instead of blocking the rest of the group.
+        exclude-patterns:
+          - 'prettier'
+          - 'tsdown'
+          - '@microsoft/api-extractor'
+          - 'axe-core'
+          - 'maplibre-gl'
+          - 'three'
+          - '@types/three'
+          - 'troika-three-text'
         update-types: ['minor', 'patch']
 
   # GitHub Actions used by the workflows (.github/workflows, covered by "/") and by the local

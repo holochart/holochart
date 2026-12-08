@@ -210,10 +210,22 @@ describe('scatter3d calc', () => {
           const c = entries[0]!.calc;
           expect(Array.from(c.x)).toEqual(x);
           const e = c.sceneExtremes.x!;
-          expect(e[0]).toBe(Math.min(...x));
-          expect(e[1]).toBe(Math.max(...x));
+          // The extent scan keeps the first tied endpoint, so signed zeros are numerically equal
+          // here. Individual coordinates must still preserve their signs, as checked above.
+          expect(e[0]! + 0).toBe(Math.min(...x) + 0);
+          expect(e[1]! + 0).toBe(Math.max(...x) + 0);
         },
       ),
+      {
+        examples: [
+          [
+            [
+              [0, 0],
+              [-0, 0],
+            ],
+          ],
+        ],
+      },
     );
   });
 });

@@ -21,7 +21,8 @@
  *    sizes plus `nodesep` (`subtreesep` between subtrees) take up on their ring: `2·asin(s / 2r)`.
  *    Inner rings are tight, so their nodes ask for more angle, as they should.
  * 3. The angles are scaled to fill the `sector`, the drawing centred in it. On a full circle, or a
- *    sector too wide to leave it, room is kept between the last node of every ring and the first.
+ *    sector too wide to leave it, room is kept between the last node of every ring and the first,
+ *    and no two neighbours are spread so far apart that they meet again on the other side.
  * 4. With the angles fixed, each ring is pushed out as far as its closest pair of neighbours needs
  *    (their chord must be at least their sizes plus the separation), and never closer to the ring
  *    inside it than step 1 allows. When the tree fits the sector, nothing moves and the rings are
@@ -130,7 +131,11 @@ export function radialTreeLayout(
     reach[a]! + reach[b]! + (parent[a]! >= 0 && parent[a] === parent[b] ? nodesep : subtreesep);
   const turn = tidyBreadth(view, (a, b) => chordAngle(room(a, b), ringAt[depth[a]! + ringShift]!));
 
-  // Step 3: scale to the sector. `closed` is the angle the widest ring needs to close on itself.
+  // Step 3: scale to the sector. `closed` is the angle the widest ring needs to close on itself:
+  // two neighbours must be clear of each other both ways round the circle. That asks for room
+  // between the last node of a ring and the first, and between two neighbours whose gap is most
+  // of their ring, when the nodes around them take no angle (no size and no `subtreesep`): the
+  // far ends of the gap would meet again on the other side.
   let t0 = Infinity;
   let t1 = -Infinity;
   let closed = 0;
@@ -144,6 +149,16 @@ export function radialTreeLayout(
       closed = Math.max(closed, turn[b]! - turn[a]! + chordAngle(room(b, a), ringAt[d]!));
     }
   }
+  const previousOn = new Int32Array(rings).fill(-1);
+  for (let s = 0; s < order.length; s++) {
+    const v = order[s]!;
+    const d = depth[v]! + ringShift;
+    const u = previousOn[d]!;
+    previousOn[d] = v;
+    if (d > 0 && u >= 0) {
+      closed = Math.max(closed, turn[v]! - turn[u]! + chordAngle(room(u, v), ringAt[d]!));
+    }
+  }
   const width = t1 > t0 ? t1 - t0 : 0;
   const startOption = options.sector?.start;
   const spanOption = options.sector?.span;
@@ -151,10 +166,12 @@ export function radialTreeLayout(
   const spanDegrees = Number.isFinite(spanOption) && spanOption !== 0 ? spanOption! : 360;
   const span = (Math.min(360, Math.abs(spanDegrees)) * Math.PI) / 180;
   const direction = spanDegrees < 0 ? -1 : 1;
-  const scale = width > 0 ? Math.min(span / width, TAU / Math.max(width, closed)) : 0;
-  const inset = (span - width * scale) / 2;
-  const angleOf = (v: number): number =>
-    start + direction * (inset + (width > 0 ? turn[v]! - t0 : 0) * scale);
+  // Normalize each gap before scaling so a subnormal raw width does not yield an infinite
+  // scale factor. The fitted width is an angle in [0, TAU].
+  const fittedWidth = width > 0 ? Math.min(span, TAU * (width / Math.max(width, closed))) : 0;
+  const fit = (gap: number): number => (width > 0 ? (gap / width) * fittedWidth : 0);
+  const inset = (span - fittedWidth) / 2;
+  const angleOf = (v: number): number => start + direction * (inset + fit(turn[v]! - t0));
 
   // Step 4: push each ring out until its closest neighbours clear each other.
   const need = new Float64Array(rings);
@@ -162,18 +179,18 @@ export function radialTreeLayout(
     const half = Math.sin(between / 2);
     if (s > 0 && half > 1e-12) need[d] = Math.max(need[d]!, s / (2 * half));
   };
-  const previousOn = new Int32Array(rings).fill(-1);
+  previousOn.fill(-1);
   for (let s = 0; s < order.length; s++) {
     const v = order[s]!;
     const d = depth[v]! + ringShift;
     const u = previousOn[d]!;
     previousOn[d] = v;
-    if (d > 0 && u >= 0) clear(d, room(u, v), (turn[v]! - turn[u]!) * scale);
+    if (d > 0 && u >= 0) clear(d, room(u, v), fit(turn[v]! - turn[u]!));
   }
   for (let d = 1; d < rings; d++) {
     const a = firstOn[d]!;
     const b = lastOn[d]!;
-    if (a >= 0 && a !== b) clear(d, room(b, a), TAU - (turn[b]! - turn[a]!) * scale);
+    if (a >= 0 && a !== b) clear(d, room(b, a), TAU - fit(turn[b]! - turn[a]!));
     ringAt[d] = Math.max(ringAt[d - 1]! + ringGap(d), need[d]!);
   }
 

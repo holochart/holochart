@@ -102,13 +102,32 @@ describe('layoutTickLabels', () => {
     expect(same.visible).toEqual([true, false, false]);
   });
 
+  it('does not count markup toward the width used for collision avoidance', () => {
+    expect(layoutTickLabels({ ...base, positions: [0, 8.5], texts: [' ', '<> '] })).toEqual({
+      angle: 0,
+      visible: [true, true],
+    });
+  });
+
   it('visible labels never overlap at the chosen angle (property)', () => {
     fc.assert(
       fc.property(
-        fc.array(fc.string({ minLength: 1, maxLength: 12 }), { minLength: 1, maxLength: 40 }),
+        fc.array(
+          fc.array(
+            fc.string({ minLength: 1, maxLength: 12, unit: fc.constantFrom('a', 'b', ' ') }),
+            {
+              minLength: 1,
+              maxLength: 3,
+            },
+          ),
+          { minLength: 1, maxLength: 40 },
+        ),
         fc.double({ min: 1, max: 200, noNaN: true }),
         fc.constantFrom<'x' | 'y'>('x', 'y'),
-        (texts, step, axisLetter) => {
+        (labels, step, axisLetter) => {
+          // Generate rendered lines first, then add markup. The oracle uses the original lines
+          // and therefore does not have to duplicate the production markup parser.
+          const texts = labels.map((lines) => lines.map((line) => `<b>${line}</b>`).join('<br>'));
           const r = layoutTickLabels({
             ...base,
             axisLetter,
@@ -116,10 +135,13 @@ describe('layoutTickLabels', () => {
             texts,
           });
           const shown = r.visible.flatMap((v, i) => (v ? [i * step] : []));
-          const w = Math.max(...texts.map(measure));
-          const need = requiredLabelSpacing(w, 10 * LINE_SPACING, r.angle, axisLetter);
+          const w = Math.max(...labels.flat().map(measure));
+          const h = Math.max(...labels.map((lines) => lines.length)) * base.fontSize * LINE_SPACING;
+          const need = requiredLabelSpacing(w, h, r.angle, axisLetter);
           for (let k = 1; k < shown.length; k++) {
-            expect((shown[k] as number) - (shown[k - 1] as number)).toBeGreaterThanOrEqual(need);
+            expect((shown[k] as number) - (shown[k - 1] as number)).toBeGreaterThanOrEqual(
+              need - 1e-9,
+            );
           }
         },
       ),

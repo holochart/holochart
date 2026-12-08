@@ -2462,7 +2462,7 @@ export interface VolumeTraceSurface {
 
 // Warnings were encountered during analysis:
 //
-// dist/index.d.ts:132:5 - (ae-forgotten-export) The symbol "LightRigCamera" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts - (ae-forgotten-export) The symbol "LightRigCamera" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 

@@ -544,7 +544,9 @@ for (const family of FAMILIES) {
       // A round of the maps projects a 50m basemap three times and runs two gestures on it: on
       // software GL it takes several times as long as most families' (about as long as `scene`'s).
       // A round of the 3D globe builds its meshes once per page and switches two maps' drawing.
-      const perRound = family === 'geo' ? 15_000 : family === 'globe' ? 15_000 : 6_000;
+      // The nightlies also measured over 7 s per scene round with both workers in software GL.
+      const perRound =
+        family === 'geo' || family === 'globe' || family === 'scene' ? 15_000 : 6_000;
       test.setTimeout(120_000 + CYCLES * perRound);
       const warnings: string[] = [];
       page.on('pageerror', (error) => warnings.push(`pageerror: ${error.message}`));

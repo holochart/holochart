@@ -1101,7 +1101,7 @@ export const tracesGeo: readonly Registrable[];
 
 // Warnings were encountered during analysis:
 //
-// dist/index.d.ts:1205:5 - (ae-forgotten-export) The symbol "ProjectionType" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts - (ae-forgotten-export) The symbol "ProjectionType" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 
