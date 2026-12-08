@@ -90,6 +90,8 @@ jobs:
         run: pnpm release:pack
       - name: Summarize the publish plan
         id: plan
+        env:
+          NPM_TRUSTED_PUBLISHING: ${{ vars.NPM_TRUSTED_PUBLISHING }}
         run: node .github/scripts/publish-plan.ts release-artifacts/publish-plan.json
       - name: publint and arethetypeswrong on the release tarballs
         if: ${{ steps.plan.outputs.count != '0' }}

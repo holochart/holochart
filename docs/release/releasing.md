@@ -85,13 +85,15 @@ pushes to `main` don't show a failing run in the meantime.
      validates it within two days. See [npm's trusted publisher setup](https://docs.npmjs.com/trusted-publishers/).
      Trust can only be configured after a package exists in the registry. Release new package
      names through the approved first-publish path before moving the entire release plan to OIDC.
+     In OIDC mode the pack job checks the actual plan against npm and lists missing public names
+     before it requests approval for the publish job. This cannot check the publisher bindings.
      [npm staged publishing](https://docs.npmjs.com/staged-publishing/) can bootstrap a new name
      with a public placeholder while maintainers review the actual version with 2FA.
      For an existing package, a signed-in maintainer can use
      `npm trust github <package> --repo holochart/holochart --file release.yml --env npm --allow-publish`.
      See [the npm trust command](https://docs.npmjs.com/cli/v12/commands/npm-trust/) for permissions.
-     Set the repository variable `NPM_TRUSTED_PUBLISHING` to `true` before the protected release
-     job runs. Both token steps are skipped in this mode, so the release does not inject
+     Set the repository variable `NPM_TRUSTED_PUBLISHING` to `true` before starting the Release
+     workflow. Both token steps are skipped in this mode, so the release does not inject
      `NPM_TOKEN` or write token credentials. Check the publish job and verify each package version
      in npm. `npm whoami` cannot validate OIDC. Only after that successful release, remove the
      environment secret, revoke the old token at npm, and change the package settings to require

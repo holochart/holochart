@@ -20,7 +20,12 @@ function run(plan: ReturnType<typeof makeEntry>[][]) {
     const outputs = join(temp, 'outputs');
     writeFileSync(file, JSON.stringify({ version: 1, plan }));
     execFileSync(process.execPath, [script, file], {
-      env: { ...process.env, GITHUB_OUTPUT: outputs, GITHUB_STEP_SUMMARY: join(temp, 'summary') },
+      env: {
+        ...process.env,
+        NPM_TRUSTED_PUBLISHING: 'false',
+        GITHUB_OUTPUT: outputs,
+        GITHUB_STEP_SUMMARY: join(temp, 'summary'),
+      },
     });
     return { outputs: readFileSync(outputs, 'utf8'), plan: JSON.parse(readFileSync(file, 'utf8')) };
   } finally {

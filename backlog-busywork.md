@@ -482,10 +482,17 @@ BW-08. These local checks do not replace the required GitHub checks.
 
 The source and version PRs remain blocked from merging, no publish job is waiting for approval,
 and npm still needs a maintainer session for publisher setup. The current Version Packages PR
-#56 predates the export package. Update and clear the source PR first, then let Changesets
+#56 still has neither tools package. Update and clear the source PR first, then let Changesets
 regenerate and verify the coordinated version PR. An owner must approve the bundled first
 release for the new package names, then configure trust, verify a protected OIDC publish, and
 retire the token. No branch was pushed, and no package, token, or npm repository setting changed.
+
+Added a read-only registry check to the OIDC pack job so an unregistered name stops the release
+before approval rather than during publication. The 17-package integration plan correctly
+reports `@mk7s/holochart-export` as missing, and the 18-package workspace plan reports both
+`@mk7s/holochart-export` and `@mk7s/holochart-mcp`. A read-only check of the other 16 names
+passes in OIDC mode. Both exact plans still pass the legacy-mode summary. The check verifies
+that public package names exist, not that their trusted publishers are configured.
 
 ## Left out, and why
 

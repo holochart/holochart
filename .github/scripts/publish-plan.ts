@@ -8,6 +8,7 @@
  */
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import process from 'node:process';
+import { checkTrustedPublishNames } from './npm-trusted-publish.ts';
 
 interface Release {
   kind: 'publish' | 'tag-only';
@@ -34,6 +35,9 @@ console.log(summary);
 
 const { GITHUB_OUTPUT, GITHUB_STEP_SUMMARY } = process.env;
 if (GITHUB_STEP_SUMMARY) appendFileSync(GITHUB_STEP_SUMMARY, summary);
+if (process.env.NPM_TRUSTED_PUBLISHING === 'true') {
+  await checkTrustedPublishNames(releases.map(({ name }) => name));
+}
 if (GITHUB_OUTPUT) {
   // The GitHub release and Python wheel belong to the chart bundle, not a tools-only release.
   const version = releases.find(({ name }) => name === '@mk7s/holochart')?.version ?? '';
