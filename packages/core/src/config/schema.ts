@@ -212,7 +212,7 @@ export const configSchema = attr.object(
       values: [true, false, 'auto'],
       dflt: false,
       description:
-        'Default execution preference for traces with worker support: graph layout, histogram/contour grids, isosurface/volume preparation, streamtube integration and scatter interaction indexes. `auto` switches on above each algorithm’s data-size threshold; other traces remain on the main thread. Whatever the setting, the hover index of a scatter trace of 1,000,000 points or more is built in a worker on first hover (in slices on the main thread where no worker can be created).',
+        'Default execution preference for traces with worker support: graph layout, histogram/contour grids, isosurface/volume preparation, streamtube integration and scatter interaction indexes. `auto` switches on above each algorithm’s data-size threshold; other traces remain on the main thread. When this setting is omitted, the 2D graph trace uses its own `auto` default. Whatever the setting, the hover index of a scatter trace of 1,000,000 points or more is built in a worker on first hover (in slices on the main thread where no worker can be created).',
     }),
     hoverRenderer: attr.enumerated({
       values: ['dom'],

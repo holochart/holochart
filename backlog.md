@@ -1121,9 +1121,10 @@ nodes and 150k links pan and zoom at 60 fps. All three are met.
 
 Left open:
 
-- [ ] **`worker` is off by default** (it follows `config.worker`). Making it `'auto'` is one
-      line; it waits for ADR-011 and for the worker file to be tried with webpack, Parcel and
-      Rollup (Vite and esbuild were tried), and in Firefox and Safari.
+- [x] **`worker` defaults to `'auto'`** for 2D graph layout unless explicitly configured.
+      [ADR-011](docs/adr/011-calc-in-web-worker.md#graph-layout-default-decision-2026-12-08)
+      records the decision and packaged trials in webpack, Parcel, Rollup, Firefox and
+      Playwright WebKit. Native Safari is still unverified.
 - [ ] 50k nodes and 200k links take 3.4 s in the worker. That is where a GPU or multi-worker
       simulation would matter.
 - [ ] Force bundling is refused above 20,000 links and blocks the main thread below 1,000.

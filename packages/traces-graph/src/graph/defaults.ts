@@ -215,7 +215,7 @@ export function supplyGraphDefaults(
   const shape = ctx.coerce('node.shape', arrangement === 'layered' && labelled ? 'box' : 'marker');
   supplyArrangementDefaults(arrangement, ctx, { grouped, box: shape === 'box' });
   // A registered layout is a function of the page: it cannot run in the worker.
-  if (arrangement !== 'custom') ctx.coerce('worker', fullLayout._worker ?? false);
+  if (arrangement !== 'custom') ctx.coerce('worker', fullLayout._worker ?? 'auto');
   ctx.coerce('lod');
 
   // A dendrogram's nodes are points on a scale.

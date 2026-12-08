@@ -7,6 +7,7 @@ interface WorkerReport {
   rows: { type: string; comparison: 'png' | 'position-bytes'; equal: boolean; attached: boolean }[];
   completed: string[];
   warnings: string[];
+  graphDefault: Record<'small' | 'large' | 'disabled', { mode: boolean | 'auto'; jobs: number }>;
 }
 
 export async function checkFixtureWorkers(page: Page, path: string, info: TestInfo): Promise<void> {
@@ -62,6 +63,11 @@ export async function checkFixtureWorkers(page: Page, path: string, info: TestIn
   expect(report.rows.filter((row) => !row.equal || !row.attached)).toEqual([]);
   expect(report.rows.filter((row) => row.comparison === 'png')).toHaveLength(8);
   expect(report.rows.find((row) => row.type === 'graph-force')?.comparison).toBe('position-bytes');
+  expect(report.graphDefault).toEqual({
+    small: { mode: 'auto', jobs: 0 },
+    large: { mode: 'auto', jobs: 1 },
+    disabled: { mode: false, jobs: 0 },
+  });
   // Actual 'done' responses from all four transports: starting a worker is insufficient.
   expect(report.completed).toEqual(
     expect.arrayContaining([

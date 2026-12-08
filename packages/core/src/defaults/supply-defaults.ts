@@ -247,7 +247,10 @@ export function supplyDefaults(
   fullLayout._locale = locale;
   fullLayout._reducedMotion = fullConfig.a11y.reducedMotion;
   fullLayout._staticPlot = fullConfig.staticPlot === true;
-  fullLayout._worker = fullConfig.worker;
+  // Keep omission distinct from an explicit opt-out so a trace can choose its own default.
+  const worker = isPlainObject(figure.config) ? figure.config['worker'] : undefined;
+  fullLayout._worker =
+    worker === true || worker === false || worker === 'auto' ? worker : undefined;
   supplySelectionDefaults(fullLayout);
   // Grid cells first: domain traces are placed in them (`domain.row` / `domain.column`).
   supplyGridSizing(layoutIn, fullLayout, tLayout, schema);

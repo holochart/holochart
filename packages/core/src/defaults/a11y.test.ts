@@ -41,8 +41,9 @@ describe('what supply-defaults keeps of the config on the full layout', () => {
     expect(full({ staticPlot: true })._staticPlot).toBe(true);
   });
 
-  it('keeps config.worker, the default of a trace that can work off the main thread', () => {
-    expect(full({})._worker).toBe(false);
+  it('keeps explicit config.worker preferences separate from an omitted setting', () => {
+    expect(full({})._worker).toBeUndefined();
+    expect(full({ worker: false })._worker).toBe(false);
     expect(full({ worker: 'auto' })._worker).toBe('auto');
     expect(full({ worker: true })._worker).toBe(true);
   });

@@ -172,8 +172,8 @@ export type FullLayout = BaseFullLayout & {
    */
   _staticPlot?: boolean;
   /**
-   * `config.worker` (ADR-011), for the traces that can work off the main thread: the default of
-   * the `graph` trace's `worker`. Set by supply-defaults.
+   * An explicit `config.worker` preference (ADR-011). When absent, each trace chooses its own
+   * default. Set by supply-defaults.
    */
   _worker?: boolean | 'auto';
   /**

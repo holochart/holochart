@@ -65,10 +65,11 @@ width, dash, arrow, curve, … }`, shaped like sankey's so the same data feeds b
   radial trees and the dendrogram. An app can bring another engine (elkjs, d3-force, Graphviz on
   a server) two ways: compute positions and use `'preset'`, or register a function with
   `registerGraphLayout(name, layout)` and use `arrangement: 'custom'`.
-- **A layout may arrive after calc.** Calc is synchronous, and by default it runs the layout. A
-  trace can ask for it to run in the package's layout worker instead (`worker: 'auto' | true`,
-  or `config.worker` for every graph; off by default, as [ADR-011](011-calc-in-web-worker.md)
-  is not accepted). Calc then returns at once with a cheap placement marked as pending, the view
+- **A layout may arrive after calc.** Small graphs run their layout synchronously. By default a
+  large graph uses the package's layout worker above the thresholds in
+  [ADR-011](011-calc-in-web-worker.md#graph-layout-default-decision-2026-12-08). Explicit trace
+  or chart worker settings override that default. When a layout runs in a worker, calc returns
+  at once with a cheap placement marked as pending, the view
   asks the worker and draws the positions it reports once per frame, and when the result is
   there calc runs a second time and finds it. `chart.ready` and image export wait for it. The
   result is the one the main thread would have computed, bit for bit, because the layouts are
