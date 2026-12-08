@@ -286,6 +286,11 @@ Every run prints "Not implemented: HTMLCanvasElement's getContext()" from jsdom,
 warnings an agent should read. Stub `getContext` to return `null` in a jsdom setup file (the tests
 already pass without a context, so only the message goes). **Done when** a full run prints none.
 
+**Status (2026-12-08):** The Vitest setup now supplies a quiet null canvas context only in
+jsdom. Browser contexts and existing per-test mocks are unchanged. The Node 26 coverage run on
+the release candidate with the setup applied passed 9,400 tests (two skipped), with no
+`HTMLCanvasElement.getContext` implementation warnings.
+
 ### BW-15 — Replace the deprecated `inlineDynamicImports` option · XS · M
 
 `tools/gallery-gen/src/standalone.ts:60` uses `inlineDynamicImports`, which Rolldown now warns is
