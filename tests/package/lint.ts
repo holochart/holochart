@@ -6,6 +6,7 @@
  *
  * Usage: `pnpm lint:package` (builds first), or `node tests/package/lint.ts` on built packages;
  * with `HOLOCHART_PACKS` set (`packs.ts`), it checks the tarballs there instead of packing.
+ * With `--publish-plan <path>`, it checks exactly the tarballs the release job will publish.
  * Exits non-zero when any package has a problem; every package is checked before exiting.
  *
  * - publint `--strict`: warnings fail too (suggestions are printed only). It checks `exports`,
@@ -28,7 +29,8 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { getPacks } from './packs.ts';
+import { parseArgs } from 'node:util';
+import { getPacks, publishPlanPacks } from './packs.ts';
 
 export const PUBLINT = 'publint@0.3.24';
 export const ATTW = '@arethetypeswrong/cli@0.18.5';
@@ -50,7 +52,8 @@ function run(args: string[]): boolean {
 const dir = mkdtempSync(join(tmpdir(), 'holochart-packs-'));
 const failures: string[] = [];
 try {
-  const packs = getPacks(dir);
+  const { values } = parseArgs({ options: { 'publish-plan': { type: 'string' } } });
+  const packs = values['publish-plan'] ? publishPlanPacks(values['publish-plan']) : getPacks(dir);
   for (const pack of packs) {
     console.log(`\n=== ${pack.name}@${pack.version}`);
     if (!run([PUBLINT, 'run', pack.tarball, '--strict'])) failures.push(`${pack.name}: publint`);

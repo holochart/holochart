@@ -93,10 +93,7 @@ jobs:
         run: node .github/scripts/publish-plan.ts release-artifacts/publish-plan.json
       - name: publint and arethetypeswrong on the release tarballs
         if: ${{ steps.plan.outputs.count != '0' }}
-        env:
-          # tests/package/lint.ts checks these tarballs instead of packing afresh.
-          HOLOCHART_PACKS: release-artifacts/packages
-        run: node tests/package/lint.ts
+        run: node tests/package/lint.ts --publish-plan release-artifacts/publish-plan.json
       - name: Upload packed tarballs
         if: ${{ steps.plan.outputs.count != '0' }}
         uses: actions/upload-artifact@v7
@@ -120,12 +117,12 @@ jobs:
       contents: write # push git tags, create the GitHub release
       id-token: write # npm provenance and trusted publishing (OIDC)
     steps:
-      - name: Require npm credentials
+      - name: Require the npm token for legacy publishing
+        if: ${{ vars.NPM_TRUSTED_PUBLISHING != 'true' }}
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-          TRUSTED: ${{ vars.NPM_TRUSTED_PUBLISHING }}
         run: |
-          if [ "$TRUSTED" != 'true' ] && [ -z "$NPM_TOKEN" ]; then
+          if [ -z "$NPM_TOKEN" ]; then
             echo "::error::NPM_TOKEN is not set in the 'npm' environment and NPM_TRUSTED_PUBLISHING is not 'true'; refusing to publish (docs/release/releasing.md)."
             exit 1
           fi
@@ -137,15 +134,15 @@ jobs:
         with:
           name: release-artifacts
           path: release-artifacts/
-      - name: Configure npm auth
+      - name: Configure legacy npm token authentication
+        if: ${{ vars.NPM_TRUSTED_PUBLISHING != 'true' }}
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-          TRUSTED: ${{ vars.NPM_TRUSTED_PUBLISHING }}
         run: |
-          # With trusted publishing, pnpm exchanges the job's OIDC token for a short-lived npm token.
-          if [ "$TRUSTED" != 'true' ]; then
-            printf '//registry.npmjs.org/:_authToken=%s\n' "$NPM_TOKEN" > "$HOME/.npmrc"
-          fi
+          umask 077
+          printf '//registry.npmjs.org/:_authToken=%s\n' "$NPM_TOKEN" > "$HOME/.npmrc"
+      - name: Configure git identity for release tags
+        run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
       - name: Publish (with provenance) and tag

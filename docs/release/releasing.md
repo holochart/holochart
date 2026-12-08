@@ -74,15 +74,25 @@ pushes to `main` don't show a failing run in the meantime.
      and write access to the `@mk7s` scope (packages and org), allowed to bypass 2FA for
      publishing, with an expiry you'll track. Store it as the `npm` environment secret
      `NPM_TOKEN` (step 3).
-   - **Trusted publishing** (OIDC, no long-lived token, recommended once the packages exist). On
-     npmjs.com, for each of the 16 packages: Settings → Trusted publishing → GitHub Actions, with
-     organization/user `holochart`, repository `holochart`, workflow `release.yml` and environment
-     `npm`. Then set the repository variable `NPM_TRUSTED_PUBLISHING` = `true`. The workflow then
-     writes no `.npmrc`, and pnpm exchanges the job's OIDC token (`id-token: write`) for a
-     short-lived npm token. Delete the `NPM_TOKEN` secret and revoke the token. Finally, set each
-     package's publishing access to "Require two-factor authentication and disallow tokens".
-     npm's CLI-side requirements are npm ≥ 11.5.1 and Node ≥ 22.14. If pnpm's own exchange
-     fails, the fallback is `setup` with Node 24.
+   - **Trusted publishing** (OIDC, no long-lived token, recommended once the packages exist).
+     Near an approved release, set up a trusted publisher for every published package in the
+     release plan. Use npmjs.com → package Settings → Trusted publishing → GitHub Actions, with
+     organization/user `holochart`, repository `holochart`, workflow `release.yml`, environment
+     `npm`, and direct publish enabled. A new trust binding expires if no successful publish
+     validates it within two days. See [npm's trusted publisher setup](https://docs.npmjs.com/trusted-publishers/).
+     Trust can only be configured after a package exists in the registry. Release new package
+     names through the approved first-publish path before moving the entire release plan to OIDC.
+     For an existing package, a signed-in maintainer can use
+     `npm trust github <package> --repo holochart/holochart --file release.yml --env npm --allow-publish`.
+     See [the npm trust command](https://docs.npmjs.com/cli/v12/commands/npm-trust/) for permissions.
+     Set the repository variable `NPM_TRUSTED_PUBLISHING` to `true` before the protected release
+     job runs. Both token steps are skipped in this mode, so the release does not inject
+     `NPM_TOKEN` or write token credentials. Check the publish job and verify each package version
+     in npm. `npm whoami` cannot validate OIDC. Only after that successful release, remove the
+     environment secret, revoke the old token at npm, and change the package settings to require
+     2FA and disallow tokens. If trusted publishing fails during migration, leave the token in
+     place while correcting the publisher configuration. npm's CLI requires npm ≥ 11.5.1 and
+     Node ≥ 22.14. Use Node 24 if an npm CLI fallback is needed.
 3. **GitHub environment `npm`** (Settings → Environments → New environment):
    - Required reviewers: the maintainers who may approve a publish. Consider "Prevent
      self-review".

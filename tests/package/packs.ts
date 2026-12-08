@@ -72,6 +72,34 @@ export function getPacks(fallbackDir: string): Pack[] {
   return packAll(fallbackDir);
 }
 
+/** The exact tarballs slated for publication, which can be a subset of the workspace. */
+export function publishPlanPacks(planFile: string): Pack[] {
+  const definition = JSON.parse(readFileSync(planFile, 'utf8')) as {
+    version: number;
+    plan: { kind: string; name: string; version: string; tarball?: { path: string } }[][];
+  };
+  if (definition.version !== 1) throw new Error('Unsupported Changesets publish plan.');
+  const packages = new Map(publishablePackages().map((pkg) => [pkg.name, pkg]));
+  const base = dirname(resolve(planFile));
+  return definition.plan.flat().flatMap((entry) => {
+    if (entry.kind !== 'publish') return [];
+    const pkg = packages.get(entry.name);
+    if (!pkg || pkg.version !== entry.version)
+      throw new Error(
+        `Publish plan does not match workspace package ${entry.name}@${entry.version}.`,
+      );
+    const expectedPath = `packages/${pkg.name.replace(/^@/, '').replace('/', '-')}-${pkg.version}.tgz`;
+    if (entry.tarball?.path !== expectedPath)
+      throw new Error(
+        `Unexpected tarball path for ${pkg.name}: ${entry.tarball?.path ?? 'missing'}.`,
+      );
+    const tarball = resolve(base, expectedPath);
+    if (!existsSync(tarball))
+      throw new Error(`Missing planned tarball for ${pkg.name}: ${tarball}.`);
+    return [{ ...pkg, tarball }];
+  });
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const outDir = process.argv[2];
   if (!outDir) {
