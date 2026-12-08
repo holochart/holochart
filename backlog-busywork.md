@@ -124,12 +124,16 @@ Raise the heap for that step (`NODE_OPTIONS=--max-old-space-size=…`) to unbloc
 made the build this large. **Done when** both `build` jobs pass and
 the cause is noted in the workflow.
 
+The Node 22 job log confirms the VitePress process reaches about 8 GiB of live heap late in
+bundling. The docs package script fixes the limit at 8 GiB today, so a workflow environment
+override alone would not take effect.
+
 ### BW-05 — Regenerate the gallery manifest · S · L
 
-`docs build` fails `gallery:check`: six examples are missing from the manifest (`demos/track-d`,
-`export/decisiontree-image`, `geo/make-subplots`, `layout/mixed-subplots`, `scatter/density`,
-`scene/presentation`) and `pie/depth-tilt` changed its tags. Run `pnpm gallery`; thumbnails come
-from the CI container, like baselines. **Done when** `pnpm gallery:check` passes.
+`docs build` fails `gallery:check`. The job log lists 12 missing examples, including
+`demos/track-d`, `geo/make-subplots` and `scene/presentation`, plus tag changes in `pie/depth-tilt`
+and `view3d/transition`. Run `pnpm gallery`; thumbnails come from the CI container, like
+baselines. **Done when** `pnpm gallery:check` passes.
 
 ### BW-06 — Add the 200 missing visual baselines from CI · S · L
 
@@ -176,6 +180,14 @@ tarball passed `twine check --strict`. The hosted matrix has not rerun.
 
 `docs pages render` (`check:render`) failed after 19 minutes; its cause was not read for this
 list. It may share BW-04's or BW-05's cause. **Done when** the job passes or its own item exists.
+
+**Status (2026-12-08, BW-46 prerequisite):** The job's repeatable failure was the test expecting
+786 gallery entries after the manifest grew to 877. The test now gets the expected inventory
+from the published manifest and verified sources index. It still checks the language counts,
+the announced result total and incremental card display. Reproduced the old failure, then
+passed both local runs on the candidate. The two flaky cases are separate. Local traces show
+dev-server reloads interrupting the layout-page probe and resetting the WebGL lifecycle
+counters. The rest of the hosted job has not rerun.
 
 ## Faster, quieter test runs
 

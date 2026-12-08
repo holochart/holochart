@@ -191,32 +191,58 @@ test('gallery announces full-pool matches while incrementally showing cards', as
   await ready(page);
   const cards = page.locator('.hc-gallery-grid .hc-gallery-card');
   const language = page.getByRole('combobox', { name: 'Verified language' });
-  const sourcesResponse = await request.get('gallery/sources.json');
+  const [manifestResponse, sourcesResponse] = await Promise.all([
+    request.get('gallery/manifest.json'),
+    request.get('gallery/sources.json'),
+  ]);
+  expect(manifestResponse.ok()).toBe(true);
   expect(sourcesResponse.ok()).toBe(true);
-  const sources = await sourcesResponse.json();
-  const renderedSources = Object.values(
-    sources.examples as Record<string, { verification: string }>,
-  ).filter((source) => source.verification === 'rendered').length;
+  const { examples } = (await manifestResponse.json()) as {
+    examples: {
+      id: string;
+      variants: { language: string; verification: { state: string; browserVerified?: boolean } }[];
+    }[];
+  };
+  const sources = (await sourcesResponse.json()) as {
+    examples: Record<string, { verification: string }>;
+  };
+  const verified = (language: 'typescript' | 'python') =>
+    examples.filter((example) =>
+      example.variants.some(
+        (variant) =>
+          variant.language === language &&
+          ['rendered', 'executed'].includes(variant.verification.state) &&
+          (language !== 'python' || variant.verification.browserVerified === true),
+      ),
+    ).length;
+  const renderedSources = examples.filter(
+    ({ id }) => sources.examples[id]?.verification === 'rendered',
+  ).length;
+  const pythonCount = verified('python');
+  expect(pythonCount).toBeGreaterThan(0);
   const expectedLanguageOptions = [
-    ['typescript', 'TypeScript (786)'],
+    ['typescript', `TypeScript (${verified('typescript')})`],
     ['javascript', `JavaScript (${renderedSources})`],
-    ['python', 'Python / Jupyter (24)'],
+    ['python', `Python / Jupyter (${pythonCount})`],
   ] as const;
   for (const [value, label] of expectedLanguageOptions)
     await expect(language.locator(`option[value="${value}"]`)).toHaveText(label);
   await language.selectOption('python');
-  await expect(page.locator('.hc-gallery-status [aria-live="polite"]')).toContainText('24 of 786');
-  await expect(cards).toHaveCount(24);
+  const status = page.locator('.hc-gallery-status [aria-live="polite"]');
+  await expect(status).toContainText(`${pythonCount} of ${examples.length} examples`);
+  await expect(cards).toHaveCount(Math.min(pythonCount, 48));
   // A selected language excludes itself from its option counts, so alternatives remain discoverable.
   for (const [value, label] of expectedLanguageOptions)
     await expect(language.locator(`option[value="${value}"]`)).toHaveText(label);
   await page.getByRole('button', { name: 'Reset filters', exact: true }).first().click();
   await expect(cards).toHaveCount(48);
-  const status = page.locator('.hc-gallery-status [aria-live="polite"]');
   await expect(status).toHaveAttribute('aria-atomic', 'true');
+  const allMatches = `${examples.length} of ${examples.length} examples`;
+  await expect(status).toContainText(allMatches);
   await expect(status).toContainText('Showing 48');
   await page.getByRole('button', { name: 'Show 48 more examples', exact: true }).click();
   await expect(cards).toHaveCount(96);
+  await expect(status).toContainText(allMatches);
   await expect(status).toContainText('Showing 96');
   await page.getByRole('searchbox', { name: 'Search examples' }).fill('nothing-matches-this-query');
   await expect(status).toContainText('0 of');
