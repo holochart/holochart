@@ -165,6 +165,13 @@ The Python notebook bridge workflow fails only on `python (3.10, plotly>=5,<6)`:
 indexes `x["dtype"]`, but plotly 5 sends a plain list, not a typed-array dict. Branch the
 expectation on the plotly version. **Done when** all three Python matrix entries pass.
 
+**Status (2026-12-08, BW-46 prerequisite):** Reproduced the Plotly 5 failure locally, then
+updated the test to check plain arrays on Plotly 5 and decoded bytes on Plotly 6 and 7. Both
+paths still verify the full figure and frame. All three Python/Plotly matrix entries passed
+locally with 36 tests and two optional-dependency skips each. Each installed wheel passed its
+out-of-tree smoke check, and the wheel and sdist built from the packed npm `0.1.0-alpha.1`
+tarball passed `twine check --strict`. The hosted matrix has not rerun.
+
 ### BW-10 — Read and fix the `docs pages render` failure · S · M
 
 `docs pages render` (`check:render`) failed after 19 minutes; its cause was not read for this
