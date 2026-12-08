@@ -209,6 +209,15 @@ graph, decision tree and graph3d. A direct graph color-axis import passed 516 gr
 but the bundle analyzer found a chunk shared across the basic and graph lazy budgets. That
 experiment is not in the release branch.
 
+**Status (2026-12-08 follow-up):** The Node 22 integration candidate `3ff38589` passes
+all 73 enforced size gates, with 16 additional measurements reported. No existing cap was
+increased. Core + scatter is 162,045 bytes, basic 253,148, core + geo 208,322, the optional
+3D globe 11,599, core + graph 220,710, decision tree 118,258 and graph3d 230,786. Classic 2D
+is 708,806 bytes. Optional axis constraints, spikes, fill and append code stay out of ordinary
+scatter charts. The visible table, globe effects and graph extras retain separate budgets.
+The candidate scheduler fix also prevents a resumed lazy draw from losing the chart's
+`ready` waiter to a follow-up layout pass. The size check is local until the source PR runs it.
+
 ### BW-09 — Fix the Python test that assumes plotly 6 encoding · S · M
 
 The Python notebook bridge workflow fails only on `python (3.10, plotly>=5,<6)`:
@@ -589,6 +598,12 @@ racing it. The remaining size rows still fail. On this Node 22 build the API rep
 also differs only in the hash-bearing declaration filename printed in the existing
 core-worker warnings. The npm registry still returns 404 for the new export package, there is
 no authenticated npm maintainer session, and neither PR has merged. No release was attempted.
+
+The local integration branch advanced to `3ff38589`. It passes `pnpm size` and the 26-package
+API snapshot check on Node 22. The API check ignores the unstable generated filename hash
+but still compares the warning, code and file stem. This clears the two remaining reproducible
+preflight failures. The required GitHub checks and publisher bootstrap still need the source
+PR and an npm owner. No branch was pushed, and no package or token was changed.
 
 ## Left out, and why
 
