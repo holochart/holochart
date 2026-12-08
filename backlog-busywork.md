@@ -124,9 +124,17 @@ Raise the heap for that step (`NODE_OPTIONS=--max-old-space-size=…`) to unbloc
 made the build this large. **Done when** both `build` jobs pass and
 the cause is noted in the workflow.
 
-The Node 22 job log confirms the VitePress process reaches about 8 GiB of live heap late in
-bundling. The docs package script fixes the limit at 8 GiB today, so a workflow environment
-override alone would not take effect.
+The failing Node 22 job reached about 8 GiB of live heap late in bundling. At that revision,
+the docs package script hard-coded the 8 GiB limit, so a workflow environment override alone
+could not change it.
+
+**Status (2026-12-08, BW-46 prerequisite):** Raised the VitePress-only default to 12 GiB.
+`HOLOCHART_DOCS_MAX_HEAP_MB` tunes that limit without discarding the caller's other Node
+options, and the CI workflow records why it is needed. On the release candidate, the full
+workspace build passed all 20 tasks on both Node 22 and Node 26. Both built the same 5,061 HTML
+routes, including 889 gallery pages, 3,934 API pages, and 46 generated attribute pages.
+The sampled live-heap peaks were 9,809 MiB on Node 22 and 8,385 MiB on Node 26. The hosted
+matrix has not rerun.
 
 ### BW-05 — Regenerate the gallery manifest · S · L
 
@@ -193,7 +201,8 @@ from the published manifest and verified sources index. It still checks the lang
 the announced result total and incremental card display. Reproduced the old failure, then
 passed both local runs on the candidate. The two flaky cases are separate. Local traces show
 dev-server reloads interrupting the layout-page probe and resetting the WebGL lifecycle
-counters. The rest of the hosted job has not rerun.
+counters. The layout page, language facet, and WebGL lifecycle checks all passed against the
+built site. The dev-server checks still need a hosted rerun.
 
 ## Faster, quieter test runs
 
@@ -536,8 +545,9 @@ changing the release tarball sources. On Node 22, the candidate
 still reports all 17 planned tarballs in legacy mode and stops before publish in OIDC mode
 because the export name does not exist. The source and version PRs are still blocked, and
 GitHub reports no Release run waiting for approval.
-The local integration branch is now at `8610a0cb`. It includes the Python and docs regression
-fixes from BW-09 and BW-10 and passes the BW-05 gallery gate with 889 entries.
+The local integration branch is now at `afae5b8e`. It includes the Python and docs regression
+fixes from BW-09 and BW-10, passes the BW-05 gallery gate with 889 entries, and passes the
+BW-04 docs build on both Node versions locally.
 
 ## Left out, and why
 
