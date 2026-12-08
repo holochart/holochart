@@ -43,9 +43,11 @@ describe('clipped mesh shadows', () => {
     expect(object.customDepthMaterial).toBeInstanceOf(MeshDepthMaterial);
     expect(object.customDistanceMaterial).toBeInstanceOf(MeshDistanceMaterial);
     expect((object.customDepthMaterial as MeshDepthMaterial).depthPacking).toBe(RGBADepthPacking);
+    // Three 0.180 registers MeshDistanceMaterial as distanceRGBA, renamed to distance later.
+    const distance = ShaderLib['distance'] ?? ShaderLib['distanceRGBA']!;
     for (const [material, source] of [
       [object.customDepthMaterial!, ShaderLib.depth],
-      [object.customDistanceMaterial!, ShaderLib['distance']!],
+      [object.customDistanceMaterial!, distance],
     ] as const) {
       const shader = compile(material, source);
       expect(shader.uniforms).toMatchObject(clip);

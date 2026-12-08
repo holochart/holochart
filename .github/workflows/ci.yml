@@ -344,6 +344,8 @@ jobs:
           version=$(node -p "require('./packages/render/node_modules/three/package.json').version")
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - run: pnpm typecheck
+      - name: Build artifacts for the selected three version
+        run: pnpm build:packages
       - run: pnpm test
       - name: Bundle smoke test
         run: pnpm test:bundle

@@ -44,13 +44,14 @@ const requireFromVite = createRequire(
 const rolldownUrl = pathToFileURL(requireFromVite.resolve('rolldown')).href;
 const parseAstUrl = pathToFileURL(requireFromVite.resolve('rolldown/parseAst')).href;
 
-let parse: (code: string) => AstNode;
+type ParseLanguage = 'ts' | 'js';
+let parse: (code: string, lang?: ParseLanguage) => AstNode;
 let rd: Rolldown;
 beforeAll(async () => {
   const mod = (await import(parseAstUrl)) as {
-    parseAst(code: string, options: { lang: 'ts' }): AstNode;
+    parseAst(code: string, options: { lang: ParseLanguage }): AstNode;
   };
-  parse = (code) => mod.parseAst(code, { lang: 'ts' });
+  parse = (code, lang = 'ts') => mod.parseAst(code, { lang });
   rd = (await import(rolldownUrl)) as Rolldown;
 });
 
@@ -149,7 +150,7 @@ const WINDOW = 24;
  * Every `WINDOW`-long slice of the string literals and template text in `code`. Comments are left
  * out: unminified builds keep JSDoc, which may quote attribute names the way descriptions do.
  */
-function windowsOf(code: string): Set<string> {
+function windowsOf(code: string, lang: ParseLanguage = 'ts'): Set<string> {
   const strings: string[] = [];
   const visit = (node: unknown): void => {
     if (Array.isArray(node)) return node.forEach(visit);
@@ -161,13 +162,19 @@ function windowsOf(code: string): Set<string> {
     }
     for (const [key, value] of Object.entries(n)) if (key !== 'parent') visit(value);
   };
-  visit(parse(code));
+  visit(parse(code, lang));
   const out = new Set<string>();
   for (const s of strings) {
     for (let i = 0; i + WINDOW <= s.length; i++) out.add(s.slice(i, i + WINDOW));
   }
   return out;
 }
+
+it('scans valid JavaScript setters with default arguments in compiled bundles', () => {
+  const marker = 'setter default argument marker';
+  const literals = windowsOf(`({ set image(value = ${JSON.stringify(marker)}) {} });`, 'js');
+  expect(literals.has(marker.slice(0, WINDOW))).toBe(true);
+});
 
 /**
  * Text that ships on purpose and overlaps descriptions: trace `meta.description` (part of
@@ -303,7 +310,8 @@ describe.skipIf(!devBuilt)('built dist/', () => {
     (file) => {
       const built = path.join(WORKSPACE_ROOT, 'packages/holochart/dist', file);
       if (!existsSync(built)) return;
-      const iife = windowsOf(readFileSync(built, 'utf8'));
+      // Three 0.180 uses default setter arguments, which are valid JavaScript, not TypeScript.
+      const iife = windowsOf(readFileSync(built, 'utf8'), 'js');
       expect(ALL_DESCRIPTIONS.filter((d) => occurs(d, iife))).toEqual([]);
     },
   );
