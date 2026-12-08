@@ -525,11 +525,13 @@ reports `@mk7s/holochart-export` as missing, and the 18-package workspace plan r
 passes in OIDC mode. Both exact plans still pass the legacy-mode summary. The check verifies
 that public package names exist, not that their trusted publishers are configured.
 
-The local integration branch now points to `d00d5526`, which adds the OIDC check and the
-matrix fixes above without changing the release tarball sources. On Node 22, the candidate
+Integration commit `d00d5526` adds the OIDC check and the Three.js matrix fixes without
+changing the release tarball sources. On Node 22, the candidate
 still reports all 17 planned tarballs in legacy mode and stops before publish in OIDC mode
 because the export name does not exist. The source and version PRs are still blocked, and
 GitHub reports no Release run waiting for approval.
+The local integration branch is now at `2e235559`, adding the verified Python and gallery
+regression fixes from BW-09 and BW-10.
 
 ## Left out, and why
 
