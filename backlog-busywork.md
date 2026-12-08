@@ -506,6 +506,12 @@ before adopting. **Done when** V2-J4 is ticked.
 V2-I5: `docs.yml` skips the deploy without an error when the secrets are missing, and PRs have no
 preview. **Done when** the first bullet of V2-I5 is ticked.
 
+**Status (2026-12-08):** The workflow fails before building when either Cloudflare credential is
+missing and routes same-repository PRs to separate `pr-<number>` preview branches. It does not
+request a credentialed job for forks or Dependabot. Actionlint passed and the credential guard
+was tested with and without both inputs. The live workflow remains unverified because the
+repository does not yet have a configured `docs-preview` environment.
+
 ### BW-40 — Dashboard docs: subplots or many charts, responsive sizing · S · M
 
 V3-S4's two docs bullets: when to use subplots in one chart versus many charts (the shared

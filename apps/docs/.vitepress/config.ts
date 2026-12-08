@@ -36,9 +36,19 @@ const base = normalizeBase(process.env['HOLOCHART_DOCS_BASE'] ?? '/holochart/');
  * the sandbox is not deployed, so a built site must never point at localhost.
  */
 function sandboxUrl(command: 'build' | 'serve'): string {
-  return (
-    process.env['HOLOCHART_SANDBOX_URL'] ?? (command === 'serve' ? 'http://localhost:5173/' : '')
-  );
+  const configured = process.env['HOLOCHART_SANDBOX_URL'];
+  if (command === 'serve') return configured ?? 'http://localhost:5173/';
+  if (!configured) return '';
+  const url = new URL(configured);
+  if (
+    url.protocol !== 'https:' ||
+    url.username ||
+    url.password ||
+    /(?:^|\.)localhost\.?$|^127\.|^\[::1\]$/i.test(url.hostname)
+  ) {
+    throw new Error('HOLOCHART_SANDBOX_URL must be a non-loopback HTTPS URL in a docs build.');
+  }
+  return url.href;
 }
 const repoUrl = 'https://github.com/holochart/holochart';
 

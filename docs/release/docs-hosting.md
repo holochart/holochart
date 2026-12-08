@@ -1,39 +1,38 @@
 # Docs hosting
 
 The docs site (`apps/docs`, VitePress, `base: '/holochart/'`) is served at
-**https://mk7s.dev/holochart/** as part of the **mk7s** Cloudflare Pages project.
+**https://mk7s.dev/holochart/**. A Pages Function in the **mk7s** project forwards that path
+to the separate **holochart-docs** Cloudflare Pages project.
 
 ## How it's published (current)
 
-The docs are built in this repo and copied into the mk7s site, which deploys everything in one go:
+Build the chart packages first, then use the docs deploy script from this checkout:
 
 ```bash
-pnpm docs:publish            # build docs → ../mk7s/public/holochart (no deploy)
-pnpm docs:publish --deploy   # ...then build mk7s and deploy it to production
-pnpm docs:publish --deploy --branch preview   # preview deployment instead
+pnpm build:packages
+pnpm docs:publish --branch preview  # build and deploy the full docs to a preview branch
+pnpm docs:publish                  # build and deploy the full docs to production
 ```
 
 [`scripts/publish-docs-mk7s.mjs`](../../scripts/publish-docs-mk7s.mjs):
 
-1. Builds `@mk7s/holochart-docs` (regenerating the schema reference and API pages).
-2. Replaces `<mk7s>/public/holochart/` with the build. Vite copies `public/` into `dist/` verbatim.
-3. Merges the docs' `_headers` rules (already scoped to `/holochart/*`) into
-   `<mk7s>/public/_headers` between `# BEGIN holochart` / `# END holochart` markers. Pages only
-   reads the root `_headers`.
-4. Adds `/holochart /holochart/ 308` to `<mk7s>/public/_redirects`.
-5. With `--deploy`: `npm run build` in mk7s, then `npx wrangler pages deploy dist --project-name mk7s`
-   from the mk7s folder (so its `functions/` deploy too). Needs `npx wrangler login` once.
+1. Builds `@mk7s/holochart-docs`, including the generated schema and API pages. `--skip-build`
+   reuses the existing full build.
+2. Stages that build under `holochart/` in a temporary folder, with `_headers` and `_redirects`
+   at the upload root.
+3. Deploys that folder to **holochart-docs**. It does not modify or redeploy the **mk7s** project.
+   Authenticate with Wrangler before running the deploy.
 
-The mk7s `vite.config.js` mirrors Pages routing for `/holochart` in its dev and preview servers
-(`/holochart` → `/holochart/`, directories → `index.html`, clean URLs → `.html`). `--mk7s <dir>`
-points the script at a different checkout (default `../mk7s`).
+Add `--stage-only /path/to/new-directory` to inspect the Pages upload locally without deploying
+it. Combine with `--branch preview` to include the preview's `noindex` response header.
+If the site exceeds the [Pages Free file limit](https://developers.cloudflare.com/pages/platform/limits/#files)
+the upload keeps the full VitePress page chunks and maps the lean hydration URLs to them with
+one Pages rewrite. That keeps the HTML pages, Markdown and client-side navigation available.
 
-First published 2026-09-23 (deployment `8354fd9c`, production).
+For a viewer rollout without publishing, use the full docs artifact and follow the
+[static sharing checks](../../deploy/sharing/README.md#public-staging-handoff).
 
-## Alternative (not in use): separate Pages project behind a proxy
-
-Kept in case the docs should deploy from CI independently of the mk7s site: a separate Pages
-project, with mk7s.dev forwarding `/holochart/*` to it with the path unchanged.
+## Pages proxy and CI deployment
 
 ```
 browser ── https://mk7s.dev/holochart/guide/ ──► proxy on mk7s.dev (Worker route or Pages Function)
@@ -42,22 +41,23 @@ browser ── https://mk7s.dev/holochart/guide/ ──► proxy on mk7s.dev (Wo
                           https://holochart-docs.pages.dev/holochart/guide/   (Pages project)
 ```
 
-### What CI would do
+### What CI deploys
 
-[`.github/workflows/docs.yml`](../../.github/workflows/docs.yml) runs on every push to `main` (and
-manually), in the `docs` environment:
+[`.github/workflows/docs.yml`](../../.github/workflows/docs.yml) deploys production on pushes to
+`main` and manual runs on `main`, using the `docs` environment. Pull requests to `main` from a
+branch in this repository use `docs-preview` and a separate `pr-<number>` Pages branch.
 
-1. Skips the deploy with a notice unless `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set.
+1. Fails before building if `CLOUDFLARE_API_TOKEN` or `CLOUDFLARE_ACCOUNT_ID` is missing.
 2. Builds the packages and `pnpm --filter @mk7s/holochart-docs build`.
 3. Stages `apps/docs/.vitepress/dist` as `holochart/` inside the deploy folder, so
    `holochart-docs.pages.dev/holochart/…` has exactly the final URLs. It also writes a `_redirects`
    file (`/` → `/holochart/`) and a `_headers` rule that marks the `*.pages.dev` mirror `noindex`
    (the proxy strips that header on mk7s.dev).
-4. Deploys with `cloudflare/wrangler-action` (`wrangler pages deploy … --branch=main`) to the
-   Pages project `holochart-docs` (override with the repository variable
-   `CLOUDFLARE_PAGES_PROJECT`).
+4. Deploys with `cloudflare/wrangler-action` to the Pages project `holochart-docs` (override with
+   `CLOUDFLARE_PAGES_PROJECT`). PR previews carry `noindex` and the deployment job links to them.
 
-The CI `docs build` job (ci.yml) builds the site on every PR without deploying.
+The CI `docs build` job (ci.yml) still builds the site on every PR. Forks and Dependabot PRs do
+not run the credentialed preview deploy.
 
 The proxy is **not** deployed by CI; it changes the mk7s.dev zone, so a maintainer deploys it once.
 
@@ -92,11 +92,11 @@ Use one, not both.
    or `npx wrangler pages project create holochart-docs --production-branch=main`.
 3. **API token for CI:** My Profile → API Tokens → Create custom token with
    **Account → Cloudflare Pages → Edit** on this account only. Nothing else (no zone permissions).
-4. **GitHub environment `docs`** (Settings → Environments): deployment branches `main` only; add
-   environment secrets `CLOUDFLARE_API_TOKEN` (step 3) and `CLOUDFLARE_ACCOUNT_ID` (step 1).
-   Optional repository variable `CLOUDFLARE_PAGES_PROJECT` if the project isn't `holochart-docs`.
-   Re-run the `Docs` workflow (Actions → Docs → Run workflow) and check
-   `https://holochart-docs.pages.dev/holochart/`.
+4. **GitHub environments** (Settings → Environments): restrict `docs` to `main` and allow
+   `refs/pull/*/merge` for `docs-preview`. In each environment set `CLOUDFLARE_API_TOKEN` (step 3)
+   and `CLOUDFLARE_ACCOUNT_ID` (step 1). If using a different project, set
+   `CLOUDFLARE_PAGES_PROJECT`. Verify production from a `main` deploy and preview from a
+   same-repository PR. Neither environment should supply Worker-route credentials.
 5. **Proxy, option A (Worker):** with an account that can edit Workers and Workers Routes on the
    mk7s.dev zone (a separate, local token or `wrangler login`; not the CI token):
    ```sh
@@ -106,9 +106,9 @@ Use one, not both.
    The `mk7s.dev` DNS record must be proxied (orange cloud), which it is for a Pages custom domain.
 6. **Proxy, option B (Pages Function):** in the mk7s.dev project, copy
    `deploy/cloudflare/functions/holochart/[[path]].js` to `functions/holochart/[[path]].js` and
-   `deploy/cloudflare/proxy.js` to `proxy.js` at the project root (next to `functions/`), then
-   deploy mk7s.dev as usual. Make sure mk7s.dev has no `holochart/` static folder or `_redirects`
-   rule that would shadow the function.
+   copy `deploy/cloudflare/proxy.js` and `deploy/cloudflare/sharing.js` to the project root (next
+   to `functions/`), then deploy mk7s.dev as usual. Make sure mk7s.dev has no `holochart/` static
+   folder or `_redirects` rule that would shadow the function.
 7. **Verify:**
    ```sh
    curl -sI https://mk7s.dev/holochart | grep -i location          # → https://mk7s.dev/holochart/
