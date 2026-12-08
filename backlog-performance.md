@@ -370,14 +370,32 @@ subset was shipped. Glyph-coverage fallback and a first frame that does not awai
 still open. The classic script is 713,190 bytes gzip versus 712,989 on the starting tree, both
 above the unchanged 712,500-byte cap. Making room for inline font data remains work.
 
-### PL-B3 — Serve it well: compression, preload, CDN guidance · P1 · S
+### PL-B3 — Serve it well: compression, preload, CDN guidance · P1 · S · 🟡 Pack and cache behavior verified, release pending (2026-12-08)
 
 - [ ] Publish `.br` and `.gz` files next to every script in `dist/`, for servers that serve
       precompressed files.
-- [ ] A docs section on loading: `defer`, `<link rel="preload">` for the script and font,
+- [x] A docs section on loading: `defer`, `<link rel="preload">` for the script and font,
       `preconnect` to the CDN, and which jsDelivr and unpkg URLs serve Brotli.
 - [ ] Check that every file loaded at start-up has immutable caching headers on the docs host
       and the share service.
+
+**Status (2026-12-08):** The build emits Brotli and gzip sidecars for every JavaScript file in
+`dist/`. The local `pnpm pack` archive contained 30 scripts and all 60 sidecars. Each decoded
+byte-for-byte to the corresponding original script, and adding compression did not change any
+script's checksum. This is ready for an npm release, but the archive has not been published.
+The [installation guide](apps/docs/getting-started/installation.md#load-the-chart-without-blocking-html)
+shows `defer`, script and font hints, and self-hosted negotiation. The public pinned alpha.0
+script and regular font returned Brotli on jsDelivr and gzip on unpkg when Brotli was preferred.
+
+A fresh Chromium load of the live line example rendered a chart. Of 66 successful
+non-document responses, 55 were immutable, including the hashed app assets. The stable logo,
+icon stylesheet and thumbnails revalidated, and the third-party analytics beacon was not
+immutable. The public share viewer and its embed script returned 404, so they cannot yet be
+verified in production. A local Pages stage now uses the same cache rules as the production
+build. It rendered a synthetic chart with 15 immutable hashed responses and four revalidating
+viewer asset responses, and passed the static sharing smoke check. Stable URLs must gain
+content versions before gaining immutable headers. Recheck an actual deployed share chart
+after rollout.
 
 ### PL-B4 — Use less of three.js in 2D · P1 · M
 

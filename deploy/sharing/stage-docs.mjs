@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { cloudflareHeaders } from '../../apps/docs/.vitepress/plugins/cloudflare-headers.ts';
 
 const repo = fileURLToPath(new URL('../..', import.meta.url));
 const doc = join(repo, 'apps/docs');
@@ -14,6 +15,7 @@ const port = String(Number(process.env.SHARE_STAGE_DOCS_PORT || 5197));
 const vitepress = join(doc, 'node_modules/.bin/vitepress');
 const show = (s) => JSON.stringify(s);
 const Q = join(fixture, '.vitepress');
+const base = '/holochart/';
 const { values } = parseArgs({ options: { 'pages-output': { type: 'string' } } });
 
 function command(action, args = []) {
@@ -51,7 +53,7 @@ try {
     join(Q, 'config.mts'),
     `
 import { viewerAssets } from ${show(join(doc, '.vitepress/plugins/viewer-assets.ts'))};
-const base = '/holochart/';
+const base = ${show(base)};
 const viewer = viewerAssets(${show(join(repo, 'packages/holochart/dist'))}, ${show(join(fixture, 'public'))}, base);
 export default {
   base,
@@ -75,17 +77,7 @@ export default {
     const output = resolve(values['pages-output']);
     await mkdir(output);
     await cp(join(Q, 'dist'), join(output, 'holochart'), { recursive: true });
-    await writeFile(
-      join(output, '_headers'),
-      [
-        '/*',
-        '  X-Robots-Tag: noindex',
-        '  X-Content-Type-Options: nosniff',
-        '/holochart/viewer-assets/*',
-        '  Access-Control-Allow-Origin: *',
-        '',
-      ].join('\n'),
-    );
+    await writeFile(join(output, '_headers'), cloudflareHeaders(base, { preview: true }));
     await writeFile(join(output, '_redirects'), '/ /holochart/ 302\n');
     console.log(`Static sharing preview staged in ${output}.`);
   } else {

@@ -93,6 +93,9 @@ catalogs:
     vitest:
       specifier: ^5.0.1
       version: 5.0.1
+    vue:
+      specifier: ^3.5.43
+      version: 3.5.43
 
 importers:
 
@@ -224,6 +227,9 @@ importers:
       three:
         specifier: 'catalog:'
         version: 0.186.0
+      vue:
+        specifier: 'catalog:'
+        version: 3.5.43(typescript@6.0.3)
     devDependencies:
       '@types/three':
         specifier: 'catalog:'

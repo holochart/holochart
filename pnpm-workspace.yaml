@@ -35,5 +35,6 @@ catalog:
   '@types/topojson-specification': ^1.0.5
   '@types/geojson': ^7946.0.16
   vitepress: ^1.6.4
+  vue: ^3.5.43
   typedoc: ^0.28.20
   typedoc-plugin-markdown: ^4.13.1

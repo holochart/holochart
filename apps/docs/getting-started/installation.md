@@ -302,6 +302,61 @@ the directory over HTTP: loading through `file://` can prevent the font requests
 python3 -m http.server 8000 --directory preview
 ```
 
+### Load the chart without blocking HTML
+
+Give the chart a size in the HTML. Use `defer` on the external chart script and on the external
+script that creates the chart, in that order. An inline script does not become deferred, so
+inline setup must wait for `DOMContentLoaded`.
+
+For a chart needed above the fold, preconnect to the CDN. If the chart script is discovered late,
+preload the exact pinned URL, using the same `crossorigin` mode on the preload and the script.
+
+```html
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link
+  rel="preload"
+  as="script"
+  href="https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1.0-alpha.0/dist/holochart.iife.min.js"
+  crossorigin
+/>
+<script
+  defer
+  src="https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1.0-alpha.0/dist/holochart.iife.min.js"
+  crossorigin
+></script>
+<script defer src="/my-chart.js"></script>
+```
+
+Preload a font only if the first chart will use that face. For a CSS font-face request, use a
+font preload with the same version and origin as the script.
+
+```html
+<link
+  rel="preload"
+  as="font"
+  type="font/otf"
+  href="https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1.0-alpha.0/dist/fonts/texgyreheros-regular.otf"
+  crossorigin
+/>
+```
+
+For a classic build that shares one network fetch between the text worker and CSS, change the
+hint to `as="fetch" crossorigin` to match the loader's request. Do not add both hints or preload
+all four weights and styles.
+
+In a header check on 2026-12-08, the pinned alpha.0 script and its regular font both came back
+as Brotli from jsDelivr and as gzip from unpkg, even when Brotli was preferred. Check
+`Content-Encoding` in your browser rather than adding `.br` or `.gz` to a script URL.
+[jsDelivr script](https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1.0-alpha.0/dist/holochart.iife.min.js)
+[unpkg script](https://unpkg.com/@mk7s/holochart@0.1.0-alpha.0/dist/holochart.iife.min.js)
+
+On your own host, serve the normal `.js` URL. If your server supports precompressed files, let
+it negotiate the package's `.js.br` and `.js.gz` sidecars. Send the response as JavaScript with the
+corresponding `Content-Encoding` and `Vary: Accept-Encoding`, and keep uncompressed JavaScript as a
+fallback. The Python preview server above does not negotiate sidecars on its own.
+Use long immutable caching only for versioned URLs whose bytes will never change.
+[HTTP compression negotiation](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Encoding)
+
 ## Use with a framework
 
 Official wrappers for React, Vue, Svelte, Angular, and a web component are planned for a later

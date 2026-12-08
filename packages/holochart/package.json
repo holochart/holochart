@@ -119,7 +119,7 @@
     "THIRD_PARTY_NOTICES.md"
   ],
   "scripts": {
-    "build": "tsdown",
+    "build": "tsdown && node ../../scripts/build/precompress-scripts.ts dist",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {

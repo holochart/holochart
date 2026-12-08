@@ -24,6 +24,7 @@ import { buildSidebar, nav } from './sidebar.ts';
 import { canonicalUrl } from './site-seo.ts';
 import { sidebarAccessibilityPlugin } from './plugins/sidebar-accessibility.ts';
 import { viewerAssets } from './plugins/viewer-assets.ts';
+import { cloudflareHeaders } from './plugins/cloudflare-headers.ts';
 
 const DOCS_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const REPO_ROOT = path.resolve(DOCS_ROOT, '../..');
@@ -67,27 +68,6 @@ const markdown: MarkdownOptions = {
   // The site is always dark (`appearance: 'force-dark'`); the light theme is never shown.
   theme: { light: 'github-light', dark: holochartCodeTheme },
 };
-
-/**
- * Cloudflare Pages `_headers` for the deployed site. The deploy step places the build output under
- * a `holochart/` folder, so this file must be moved to the root of the uploaded directory (see
- * README). Rules are prefixed with `base` so they match the proxied, path-preserving URLs.
- * Hashed assets are immutable; everything else (HTML, plot-schema.json, logo) revalidates.
- */
-function cloudflareHeaders(): string {
-  return [
-    `${base}*`,
-    '  Cache-Control: public, max-age=0, must-revalidate',
-    '  X-Content-Type-Options: nosniff',
-    '  Referrer-Policy: strict-origin-when-cross-origin',
-    `${base}assets/*`,
-    '  ! Cache-Control',
-    '  Cache-Control: public, max-age=31536000, immutable',
-    `${base}viewer-assets/*`,
-    '  Access-Control-Allow-Origin: *',
-    '',
-  ].join('\n');
-}
 
 export default defineConfig({
   lang: 'en-US',
@@ -223,7 +203,7 @@ export default defineConfig({
   async buildEnd(siteConfig) {
     await viewer.stage(siteConfig.outDir);
     await parquet.stage(siteConfig.outDir);
-    await writeFile(path.join(siteConfig.outDir, '_headers'), cloudflareHeaders());
+    await writeFile(path.join(siteConfig.outDir, '_headers'), cloudflareHeaders(base));
     // V3-AG1: llms.txt, llms-full.txt and every page as Markdown beside its HTML.
     const llms = buildLlms({ docsRoot: DOCS_ROOT, repoRoot: REPO_ROOT, base, origin: SITE_ORIGIN });
     if (llms.fullTokens > FULL_TOKEN_BUDGET)
