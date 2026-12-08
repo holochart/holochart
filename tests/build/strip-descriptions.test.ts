@@ -46,12 +46,16 @@ const rolldownUrl = pathToFileURL(requireFromVite.resolve('rolldown')).href;
 const parseAstUrl = pathToFileURL(requireFromVite.resolve('rolldown/parseAst')).href;
 
 let parse: (code: string) => AstNode;
+/** Built output is JavaScript: parse it as such (three 0.180 has a setter with a default parameter,
+ * valid JavaScript that the TypeScript grammar rejects). */
+let parseJs: (code: string) => AstNode;
 let rd: Rolldown;
 beforeAll(async () => {
   const mod = (await import(parseAstUrl)) as {
-    parseAst(code: string, options: { lang: 'ts' }): AstNode;
+    parseAst(code: string, options: { lang: 'ts' | 'js' }): AstNode;
   };
   parse = (code) => mod.parseAst(code, { lang: 'ts' });
+  parseJs = (code) => mod.parseAst(code, { lang: 'js' });
   rd = (await import(rolldownUrl)) as Rolldown;
 });
 
@@ -162,7 +166,7 @@ function windowsOf(code: string): Set<string> {
     }
     for (const [key, value] of Object.entries(n)) if (key !== 'parent') visit(value);
   };
-  visit(parse(code));
+  visit(parseJs(code));
   const out = new Set<string>();
   for (const s of strings) {
     for (let i = 0; i + WINDOW <= s.length; i++) out.add(s.slice(i, i + WINDOW));
@@ -226,7 +230,8 @@ const DESCRIPTIONS: Record<string, string[]> = (() => {
 })();
 const ALL_DESCRIPTIONS = [...new Set(Object.values(DESCRIPTIONS).flat())];
 
-async function bundlePackage(dir: string, strip: boolean): Promise<string> {
+/** The package's chunks: each is its own module, so each is parsed on its own. */
+async function bundlePackage(dir: string, strip: boolean): Promise<string[]> {
   const build = await rd.rolldown({
     input: path.join(WORKSPACE_ROOT, 'packages', dir, 'src/index.ts'),
     platform: 'neutral',
@@ -237,7 +242,7 @@ async function bundlePackage(dir: string, strip: boolean): Promise<string> {
   });
   try {
     const { output } = await build.generate({ format: 'es' });
-    return output.map((c) => c.code ?? '').join('\n');
+    return output.map((c) => c.code ?? '');
   } finally {
     await build.close();
   }
@@ -258,8 +263,9 @@ describe('workspace packages', () => {
     '%s: the production bundle has no descriptions, the unstripped one has them',
     async (dir) => {
       const own = DESCRIPTIONS[dir] ?? [];
-      const stripped = windowsOf(await bundlePackage(dir, true));
-      const kept = windowsOf(await bundlePackage(dir, false));
+      const windows = (chunks: string[]) => new Set(chunks.flatMap((c) => [...windowsOf(c)]));
+      const stripped = windows(await bundlePackage(dir, true));
+      const kept = windows(await bundlePackage(dir, false));
       expect(own.filter((d) => occurs(d, stripped))).toEqual([]);
       // Short templated descriptions (`Marker style of ${which} bars.`) have no literal slice.
       expect(own.filter((d) => occurs(d, kept)).length).toBeGreaterThan(own.length * 0.85);
