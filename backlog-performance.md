@@ -425,11 +425,21 @@ measured 712,144 bytes with level-9 gzip, inside its unchanged 712,500-byte budg
 - [ ] Audit start-up allocations for the 127 ms of garbage collection: arrays copied for
       defaults, strings built for keys.
 
-### PL-C5 — Workers and `blob:` URLs only when needed · P1 · S
+### PL-C5 — Workers and `blob:` URLs only when needed · P1 · S · 🟢 Verified locally (2026-12-08)
 
-- [ ] Find the 14 `blob:` URLs created at start-up. Create worker and font blobs only when first
+- [x] Find the 14 `blob:` URLs created at start-up. Create worker and font blobs only when first
       used, and share one text worker per page.
-- [ ] Calc workers start on the first calc large enough to need them, not when the script runs.
+- [x] Calc workers start on the first calc large enough to need them, not when the script runs.
+
+**Status (2026-12-08):** The fourteen startup entries count requests, not fourteen resources
+created while evaluating the main script. The classic page made two `createObjectURL` calls after
+the first draw started. Troika uses those for a worker-support probe and the text worker, then
+loads twelve modules inside that worker. The new bundled-browser test saw no worker, blob, or
+font request after import alone. Two small histograms reused one text worker and never fetched
+the stats calc client. At 100,000 points, `worker: 'auto'` fetched the client and started one
+stats worker. The separate ESM font test verified on-demand face loading. Both tests passed in
+Chromium SwiftShader. This verifies resource timing and reuse, not the single network transfer
+or font byte budget tracked by PL-B2.
 
 ### PL-C6 — Compile hints and code caching · P2 · S
 
