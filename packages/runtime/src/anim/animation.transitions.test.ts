@@ -357,6 +357,15 @@ describe('transitions: ordering and component tweens (E7.3, E7.5)', () => {
 });
 
 describe('transitions that cannot finish (E7.3)', () => {
+  it('rejects a frame animation when that frame fails the pipeline', async () => {
+    const c = await make({
+      data: [blob([1, 2, 3])],
+      layout: layout(),
+      frames: [{ name: 'broken', data: [{ symbol: 'broken', y: [5, 6, 7] }] }],
+    });
+    await expect(c.animate(['broken'])).rejects.toThrow('blobs: cannot calc a broken trace');
+  });
+
   it("settles react's promise when the chart is destroyed mid-transition", async () => {
     const c = await make({ data: [blob([1, 2, 3])], layout: layout() });
     const log = events(c);
