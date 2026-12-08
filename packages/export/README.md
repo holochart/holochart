@@ -89,6 +89,19 @@ npm exec -- holochart schema -o plot-schema.json
 `render` (also `export`): the file extension chooses the format, or pass `--format`. Use `-` for
 the figure path to read stdin. Output goes to stdout when `-o` is omitted or set to `-`.
 
+For a chart that should be visible before JavaScript loads, render a poster from the same figure.
+
+```sh
+holochart render revenue.json --poster -o revenue --width 640 --height 400
+```
+
+`-o` names a file stem. This writes `revenue.svg` for a fully vector figure, or `revenue.webp` and
+`revenue@2x.webp` for a figure with raster layers. In both cases, `revenue.html` contains markup
+with the chart's description as alt text and a box with the poster's dimensions. Copy that
+fragment into the initial page HTML and call `createChart` on its container with the same figure.
+Keep the image files alongside the page, or update the URLs in the fragment. The chart takes over
+the box when it has drawn. You can also author your own inline SVG as the poster.
+
 `validate` checks against every built-in trace type, geo and graph included, and also looks for
 valid figures that are probably wrong (a log axis with data at or below zero, all points outside
 a fixed range; `--no-suspicious` skips this). Each issue names its fix (a JSON Patch, in the JSON

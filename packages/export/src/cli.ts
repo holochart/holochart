@@ -36,6 +36,7 @@ Validate flags:
 Render flags:
   -o, --output <file>   Infer format from the file extension. Omit or use "-" for stdout.
   --format <format>     png (default), jpeg, webp, svg, pdf or pptx
+  --poster              Use -o <stem> to write a static poster and accessible HTML fragment
   --width <px>          Figure width in CSS pixels
   --height <px>         Figure height in CSS pixels
   --scale <factor>      Raster resolution multiplier
@@ -204,6 +205,7 @@ async function main(args: string[]): Promise<number> {
           projection: { type: 'string' },
           'share-url': { type: 'string', multiple: true },
           transparent: { type: 'boolean' },
+          poster: { type: 'boolean' },
           ...browserFlags,
         },
       } as const);
@@ -212,6 +214,30 @@ async function main(args: string[]): Promise<number> {
         return 0;
       }
       if (positionals.length !== 1) throw new UsageError(`${command} needs one figure path or "-"`);
+      if (values.poster) {
+        if (!values.output || values.output === '-')
+          throw new UsageError('--poster needs -o <output stem> for the image and HTML files');
+        if (
+          values.format ||
+          values.scale ||
+          values.preset ||
+          values.projection ||
+          values['share-url']
+        )
+          throw new UsageError(
+            '--poster chooses its own format and scale and cannot use slide flags',
+          );
+        const { writePoster } = await import('./poster.ts');
+        await writePoster(await readInput(positionals[0]!), values.output, {
+          width: number('width', values.width),
+          height: number('height', values.height),
+          timeout: number('timeout', values.timeout),
+          transparent: values.transparent,
+          executablePath: values['executable-path'],
+          untrusted: values.trusted !== true,
+        });
+        return 0;
+      }
       const ext = values.output ? extname(values.output).slice(1).toLowerCase() : '';
       const requested = values.format?.toLowerCase() ?? (ext || 'png');
       const format = requested === 'jpg' ? 'jpeg' : requested;

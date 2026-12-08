@@ -52,7 +52,9 @@ export function settle(runtime: ChartState, waiters: Waiter[], seen?: Set<Promis
     !runtime.destroyed &&
     (!follow || waiters.some((w) => (w.passes ?? 0) >= MAX_SETTLE_PASSES))
   ) {
-    runtime.a11y?.afterInitialPaint();
+    // A pending poster installs the live mirror at handoff and schedules its description.
+    if (runtime.poster) runtime.poster.ready();
+    else runtime.a11y?.afterInitialPaint();
   }
   for (const w of waiters) {
     const passes = w.passes ?? 0;

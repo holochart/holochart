@@ -14,6 +14,7 @@ import { FocusTarget } from '../fx/focus.ts';
 import { disposeView, disposeComponent } from './views.ts';
 import { retireNativeScratch } from './native-scratch.ts';
 import { detachObjects, syncObjects } from './objects.ts';
+import { findPoster, Poster } from './poster.ts';
 
 export function container(runtime: ChartState): Size {
   return { width: runtime.chart.element.clientWidth, height: runtime.chart.element.clientHeight };
@@ -56,13 +57,25 @@ export function mount(runtime: ChartState, config: FullConfig, size: Size): void
   // The canvas has no accessible content of its own: the a11y mirror describes it.
   root.canvas.setAttribute('aria-hidden', 'true');
   if (!offscreen) {
-    runtime.a11y = new A11yMirror(runtime.chart.element, {
-      interactive: config.staticPlot !== true,
-      initialLabel: () => runtime.full && initialChartLabel(runtime.full),
-      describe: () => describe(runtime),
-      dataTable: config.a11y.dataTable,
-      figure: () => ({ layout: runtime.full?.fullLayout, width: runtime.size.width }),
-    });
+    const el = runtime.chart.element;
+    const poster = findPoster(el);
+    if (poster) {
+      runtime.poster = new Poster(
+        el,
+        poster,
+        root,
+        () => {
+          // Keep the static image's own alt text in the accessibility tree until the live
+          // description takes over. A static chart's role=img flattens its children.
+          mountA11y(runtime, config);
+          runtime.a11y?.invalidate('content');
+          runtime.a11y?.afterInitialPaint();
+        },
+        () => {
+          runtime.poster = undefined;
+        },
+      );
+    } else mountA11y(runtime, config);
   }
   const events = runtime.events;
   runtime.rootListeners = [
@@ -103,6 +116,16 @@ export function mount(runtime: ChartState, config: FullConfig, size: Size): void
   }
 }
 
+function mountA11y(runtime: ChartState, config: FullConfig): void {
+  runtime.a11y = new A11yMirror(runtime.chart.element, {
+    interactive: config.staticPlot !== true,
+    initialLabel: () => runtime.full && initialChartLabel(runtime.full),
+    describe: () => describe(runtime),
+    dataTable: config.a11y.dataTable,
+    figure: () => ({ layout: runtime.full?.fullLayout, width: runtime.size.width }),
+  });
+}
+
 /** Tear everything down; a step that throws is logged and the rest still runs (S1.8). */
 export function unmount(runtime: ChartState): void {
   safely(() => runtime.autoTemplate?.off());
@@ -110,6 +133,8 @@ export function unmount(runtime: ChartState): void {
   // Added objects are the caller's: off the viewports before those dispose their scenes.
   detachObjects(runtime);
   retireNativeScratch(runtime);
+  safely(() => runtime.poster?.destroy());
+  runtime.poster = undefined;
   for (const part of [runtime.a11y, runtime.focus, runtime.fx, runtime.layer])
     safely(() => part?.destroy());
   runtime.a11y = runtime.focus = runtime.fx = runtime.layer = undefined;

@@ -13,13 +13,30 @@ for what is specific to a trace type.
 ## Page load
 
 Give a chart container its final dimensions in CSS so the chart does not move the content below
-it when it starts. If you already have an exported image, include it in the initial HTML with
-alt text. Keep the image visible until the live chart is ready, then swap them in the same space.
+it when it starts. Include a labelled poster in the initial HTML to show the chart before its
+JavaScript runs.
+
+```sh
+holochart render figure.json --poster -o chart --width 640 --height 400
+```
+
+Copy the generated `chart.html` fragment into the page and pass that container to `createChart`
+with the same figure. The image and the chart share one fixed or aspect-ratio-sized box.
+The runtime recognizes a direct child `img`, `picture` or inline `svg` marked with
+`data-holochart-poster`. It keeps the poster until the first complete frame and keeps it if the
+chart fails to draw. The transition is immediate for people who prefer reduced motion.
+
+For an above-the-fold chart, give its poster image `fetchpriority="high"` so the browser can
+prioritize it alongside the script. For hand-written markup, size the poster and the live chart
+to the same box. Position the poster
+over the canvas and keep the poster's description in `img alt` or in an inline SVG's accessible
+name. If you want to hide chart controls while the poster is showing, style the live children
+under `[data-holochart-poster-pending]`, as in the generated fragment.
 
 Load only the charts the visitor can see. Defer charts below the fold, defer classic scripts,
 and cache versioned scripts and fonts. Compress JS on the server and use the browser's Network
 panel to check which files are requested before the chart first draws. The best preload is the
-one you can verify is reused by the chart.
+one you can verify is reused by the chart. See the [script and font loading examples](/getting-started/installation#load-the-chart-without-blocking-html).
 
 Holochart's docs CI reports Lighthouse LCP, total blocking time and CLS on the line-chart page,
 dashboard guide and playground. It also measures three scripted chart clicks with the Event

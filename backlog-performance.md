@@ -276,23 +276,45 @@ local audits and the pending PL-M2 device numbers are still the status of record
 
 ## Track P: paint before JavaScript
 
-### PL-P1 — Posters: a picture of the chart that the live chart replaces · P0 · M
+### PL-P1 — Posters: a picture of the chart that the live chart replaces · P0 · M · 🟡 Handoff and export verified, labelled visual parity open (2026-12-08)
 
 When the page has a picture of the chart, the chart is visible at first paint. The live chart
 takes over when it is ready, at the same position and size.
 
-- [ ] A `poster` option on the container or in `config`: an image or inline SVG shown until the
+- [x] A poster option on the container: an image or inline SVG shown until the
       first frame, then removed. Same box, so CLS stays 0. Cross-fade only if
       `prefers-reduced-motion` allows it.
-- [ ] `holochart render --poster` (`packages/export`) writes the poster as SVG when the figure
+- [x] `holochart render --poster` (`packages/export`) writes the poster as SVG when the figure
       is 2D and SVG export supports it (V2-D1), otherwise as AVIF or WebP at 1× and 2×.
-- [ ] The poster carries the chart's description as alternative text, so a screen reader has it
+- [x] The poster carries the chart's description as alternative text, so a screen reader has it
       before the script loads.
 - [ ] A visual test: the poster and the first live frame match within the visual-test
       tolerance for the gallery's 2D examples.
 
 Acceptance: on the PL-M1 pages with a poster, the chart is visible at first paint on Slow 4G,
 and swapping in the live chart causes no layout shift.
+
+**Status (2026-12-08):** A direct child `img`, `picture` or inline `svg` marked with
+`data-holochart-poster` keeps its accessible name until the first complete live frame. The poster
+survives rejected and paused draws. Reduced motion swaps immediately. A headless CLI check
+produced a vector line-chart SVG and 320 × 240 / 640 × 480 WebP assets for a 3D chart, both with
+an accessible HTML fragment.
+
+Three simulated Slow 4G cold visits per PL-M1 delivery turned the line poster into a live
+chart with CLS 0. Chromium's poster Element Timing median was 1,104 ms for the script tag and
+3,496 ms for the ESM page, versus 4,473 ms and 4,317 ms for the live frame. Poster timing was
+within 8–32 ms of each page's first contentful paint. The first-paint check covers the line
+fixture, not the other four benchmark figures.
+
+An unlabelled line fixture matches the first live frame within the regular visual thresholds.
+A second line fixture with tick labels and a title missed the strict thresholds: 257 of
+256,000 differing pixels, with 86 in the worst 32 px window (limit 16). The title and labels
+still need a closer match between SVG text and the live SDF text. Keep the gallery-wide
+visual acceptance item open.
+
+The classic build gained 537 gzip bytes from poster support, to 713,727 bytes. It was already
+over the unchanged 712,500-byte cap before this story. The benchmark still has separate
+byte-reduction work under Track B.
 
 ### PL-P2 — `<holo-chart>`: a custom element with lazy start-up · P0 · M
 
@@ -443,7 +465,7 @@ draw (157 ms in the profile), after the font has downloaded.
       the script runs.
 - [ ] Exports and the screen must still match (V2-D4).
 
-### PL-C3 — Accessibility work after first paint, without losing it · P0 · S · 🟡 Browser path verified, poster pending (2026-12-08)
+### PL-C3 — Accessibility work after first paint, without losing it · P0 · S · 🟢 Verified locally (2026-12-08)
 
 The description and the accessibility add-on run before `ready` (112 ms in the profile, plus a
 request).
@@ -451,17 +473,23 @@ request).
 - [x] Build the description and load `holochart-a11y` in idle time after the first complete frame, at the
       latest one second after it. Do it at once when focus enters the chart or when the page
       asks for it.
-- [ ] The poster's alternative text (PL-P1) covers the gap. Without a poster, the container's
-      `aria-label` gives the title and trace types at once. The early name is implemented. The
-      poster path is PL-P1.
+- [x] The poster's alternative text (PL-P1) covers the gap. Without a poster, the container's
+      `aria-label` gives the title and trace types at once.
 - [x] Axe and the screen-reader tests must still pass. The classic and ESM accessibility bundle
       tests passed. All 47 interaction cases passed, with three sandbox navigation failures
       passing on a same-source retry. The focused unit tests cover the idle deadline, immediate
       focus and teardown.
 
 PL-M1 confirmed no startup accessibility request across all five classic-script fixtures and
-one fewer chunk per ESM fixture. The ledger now enforces the lower counts. The classic bundle
-measured 712,144 bytes with level-9 gzip, inside its unchanged 712,500-byte budget.
+one fewer chunk per ESM fixture. The ledger now enforces the lower counts. At the time of that
+standalone check, the classic bundle measured 712,144 bytes with level-9 gzip, inside its unchanged
+712,500-byte budget.
+
+**Status update (2026-12-08):** PL-P1 keeps the poster's alt text available before JavaScript
+and while the chart starts, then swaps to the live accessible name without duplicating it
+during the fade. The Chromium run passed three poster cases, four classic/ESM accessibility
+cases, 12 accessibility-tree interaction cases and all 35 Axe cases. The PL-P1 gallery
+visual comparison is separate and remains open.
 
 ### PL-C4 — Build-time defaults and caches · P1 · S · 🟡 Allocation audit and first reduction verified (2026-12-08)
 

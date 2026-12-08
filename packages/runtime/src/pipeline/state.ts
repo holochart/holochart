@@ -26,6 +26,7 @@ import type { FocusTarget } from '../fx/focus.ts';
 import type { HoverEntry, DomainHover } from '../fx/hover.ts';
 import type { SubplotInfo } from '../contracts.ts';
 import type { A11yMirror } from '../a11y/mirror.ts';
+import type { Poster } from './poster.ts';
 import type { OverviewInput } from '../a11y/describe.ts';
 import type { Animation } from '../anim/animation.ts';
 import { normalizeFigure } from './update-plan.ts';
@@ -84,6 +85,7 @@ export class ChartState {
   destroyed = false;
   declare unsubscribeFonts: (() => void) | undefined;
   declare a11y: A11yMirror | undefined;
+  declare poster: Poster | undefined;
   /** Generated summaries (E17.2): their code loads after the first description needs it. */
   declare summarize: ((input: OverviewInput) => string) | null | undefined;
   declare summaryLoad: Promise<void> | undefined;
