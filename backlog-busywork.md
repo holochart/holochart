@@ -620,10 +620,22 @@ All ten installed-package checks passed with the same checksum-verified tarballs
 fixture update, including Next webpack and Turbopack. The integration tip is now
 `55fc4a1f`. It has not been pushed.
 
+**Exact-tip follow-up:** A clean rebuild from `55fc4a1f` again produced the 17 coordinated
+`0.1.0-alpha.1` tarballs. All matched their planned names and versions and pointed their
+provenance metadata at `holochart/holochart`. The new archives passed both package linters,
+the clean npm export import and all ten installed-package fixtures. Archive checksums were
+not all identical to the earlier rehearsal. Differences were confined to type declarations,
+JSON serialization and source-map mappings, with no executable JavaScript differences.
+The full Node 26 coverage run seeded with the exact PR-candidate SHA passed all 709 files
+with 9,399 tests passing and two skipped. The OIDC registry check still reports only
+`@mk7s/holochart-export` as missing.
+
 **Remaining owner steps.** Approve updating [source PR #57](https://github.com/holochart/holochart/pull/57)
 to the tested integration candidate and wait for its real CI checks. After merging it, verify
 that Changesets regenerates [version PR #56](https://github.com/holochart/holochart/pull/56)
-with the coordinated package versions and export package. Review the resulting pack job
+with the coordinated package versions and export package. The current version PR has no
+reported checks. If the regenerated PR has none, use the maintainer trigger in
+the [release runbook](docs/release/releasing.md#maintainer-setup-one-time). Review the pack job
 and use the protected first-publish path for the missing name. Configure trusted publishers
 near the next approved release, verify a non-empty publish with token setup skipped, and
 only then remove the GitHub secret and revoke the old npm token. The last Release run only
