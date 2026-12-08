@@ -62,7 +62,20 @@ jobs:
           node-version: ${{ matrix.node }}
       - name: Build artifacts checked by unit architecture and worker tests
         run: pnpm build:packages
+      - name: Restore Vitest's persistent transform cache
+        id: vitest-cache
+        uses: actions/cache/restore@v5
+        with:
+          path: node_modules/.vitest-cache
+          key: vitest-v1-${{ runner.os }}-${{ runner.arch }}-node${{ matrix.node }}-${{ hashFiles('pnpm-lock.yaml', 'vitest.config.ts') }}-${{ github.sha }}
+          restore-keys: vitest-v1-${{ runner.os }}-${{ runner.arch }}-node${{ matrix.node }}-${{ hashFiles('pnpm-lock.yaml', 'vitest.config.ts') }}-
       - run: pnpm test:coverage
+      - name: Save Vitest's persistent transform cache
+        if: ${{ !cancelled() && steps.vitest-cache.outcome == 'success' && steps.vitest-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v5
+        with:
+          path: node_modules/.vitest-cache
+          key: ${{ steps.vitest-cache.outputs.cache-primary-key }}
       - name: Upload coverage report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7

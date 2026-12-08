@@ -31,6 +31,9 @@ export default defineConfig({
     ],
     environment: 'node',
     passWithNoTests: true,
+    // Keep transformed modules across test processes. CI restores this same directory.
+    fsModuleCache: true,
+    fsModuleCachePath: 'node_modules/.vitest-cache',
     // fast-check seeding (plan E20.1): FC_SEED / FC_PATH, seeds and replay commands on failure.
     setupFiles: ['tests/property/setup.ts'],
     // The schema property suites take ~0.2–1 s each alone, but a full parallel run on a busy
