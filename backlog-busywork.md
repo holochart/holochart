@@ -166,6 +166,15 @@ drop. Add tests
 for the uncovered paths (`pnpm test:coverage` lists them); don't lower the thresholds.
 **Done when** both `unit` jobs pass.
 
+**Status (2026-12-08, BW-46 prerequisite):** Added tests for 2D/3D and 2.5D animation, rejected
+frames, lazy object placement, 3D picking and offscreen export. The original CI coverage
+report also showed misses in `objects-place.ts` and `export-source.ts`, so the new tests cover
+those gate failures too. The full `pnpm test:coverage` run passed on Node 22 and Node 26 with
+9,397 tests in each run and no lowered thresholds. Animation reached 91.12% branch coverage
+(its other metrics are above 92%). Both object modules reached 100%, and the export source
+reached 97.36% branches and 100% on the other metrics. The two named files also passed on the
+working branch with the 1,240-test runtime suite. The hosted matrix has not rerun.
+
 ### BW-08 — Get the nine over-budget bundle entries back under budget · M · L
 
 `pnpm size` fails nine entries. One stands out: the text engine (the lazy chunk of
@@ -545,9 +554,9 @@ changing the release tarball sources. On Node 22, the candidate
 still reports all 17 planned tarballs in legacy mode and stops before publish in OIDC mode
 because the export name does not exist. The source and version PRs are still blocked, and
 GitHub reports no Release run waiting for approval.
-The local integration branch is now at `afae5b8e`. It includes the Python and docs regression
+The local integration branch is now at `df593bcb`. It includes the Python and docs regression
 fixes from BW-09 and BW-10, passes the BW-05 gallery gate with 889 entries, and passes the
-BW-04 docs build on both Node versions locally.
+BW-04 docs build and BW-07 coverage gate on both Node versions locally.
 
 ## Left out, and why
 
