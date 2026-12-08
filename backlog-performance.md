@@ -337,10 +337,10 @@ and swapping in the live chart causes no layout shift.
 Acceptance: a line chart page loads at most two scripts (core, plus none or one add-on) and
 transfers ≤ 70% of today's bytes, measured by PL-M1.
 
-### PL-B2 — The default font: smaller, one fetch, not blocking · P0 · S
+### PL-B2 — The default font: smaller, one fetch, not blocking · P0 · S · 🟡 Shared fetch verified (2026-12-08)
 
-- [ ] Fetch the font once, and share the bytes between the CSS `FontFace` used for text
-      measurement and the text worker. Today it is requested twice.
+- [x] Fetch the shipped font once, and share the bytes between the CSS `FontFace` used for text
+      measurement and the text worker. Restrictive policies retain the direct HTTP fallback.
 - [ ] Ship WOFF2 where the text engine can read it, or decompress WOFF2 in the worker. Otherwise
       ship a Latin subset (digits, punctuation, ASCII letters) that is small enough to inline,
       and load the full face only when a label needs a glyph outside the subset.
@@ -352,8 +352,23 @@ request for it.
 Format pilot (2026-12-08): the full regular face is 52,374 bytes as Brotli-compressed OTF and
 52,144 bytes as WOFF2. WOFF2 alone does not reach the target. A [FontTools subset](https://fonttools.readthedocs.io/en/latest/subset/index.html) with ASCII and common
 chart punctuation measured 9,539 bytes Brotli or 11,181 bytes as Brotli-compressed base64, before
-the loading code. The four faces each fit individually. The one-fetch path, glyph-coverage
-fallback, and nonblocking first-frame behavior are not implemented by this pilot.
+the loading code. The four faces each fit individually.
+
+**Status (2026-12-08):** The classic build shares one HTTP response per used face through a
+local blob URL, including with caching disabled. Chromium and Firefox confirmed that both
+measurement and drawing still work under policies that restrict blob URLs. In six alternating
+desktop line runs per build, the classic font went from two HTTP requests to one on every run.
+The timed harness already cached the second request, so the encoded font response stayed
+52,387 bytes. The startup ledger passed for both deliveries. Classic and ESM first-visit
+medians were 250 → 252 ms and 213 → 217 ms. These are local SwiftShader checks.
+
+A follow-up private subset probe preserved advance widths and side bearings for 108 retained
+code points. With FontTools' default shaping-feature selection, the upright regular face
+measured 9,521 bytes Brotli as a standalone OTF, or 11,100 bytes as Brotli-compressed base64.
+Keeping every optional layout feature instead raised the inline cost to 16,367 bytes. Neither
+subset was shipped. Glyph-coverage fallback and a first frame that does not await the font are
+still open. The classic script is 713,190 bytes gzip versus 712,989 on the starting tree, both
+above the unchanged 712,500-byte cap. Making room for inline font data remains work.
 
 ### PL-B3 — Serve it well: compression, preload, CDN guidance · P1 · S
 

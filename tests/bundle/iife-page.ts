@@ -104,6 +104,7 @@ export async function servePage(
     }
     await route.fulfill({
       contentType: CONTENT_TYPES[extname(file)] ?? 'application/octet-stream',
+      ...(extname(file) === '.otf' ? { headers: { 'cache-control': 'no-store' } } : {}),
       body: readFileSync(file),
     });
   });

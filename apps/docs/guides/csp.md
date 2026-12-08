@@ -104,9 +104,14 @@ in `connect-src` and `font-src`; `defaultFontFaces` removes those.
 
 ## The script-tag build
 
-`holochart.iife.min.js` loads the built-in font from the `fonts/` folder next to the script
-instead of from the bundle, so it needs no `blob:` in `connect-src` or `font-src`. The policies
-below were tested with the script and its `fonts/` folder served from the page's own origin.
+`holochart.iife.min.js` loads the built-in font from the `fonts/` folder next to the script.
+When the policy allows it, the script makes one HTTP request and shares its bytes with CSS
+and the text engine through an in-memory `blob:` URL.
+When the policy blocks that URL, the affected loader falls back to the hosted font URL, so
+the policies below still work. A stricter policy may report the blocked probe in the browser
+console. To use the hosted URLs directly without probing, configure `defaultFontFaces`
+with your own font URLs before drawing the first chart.
+The policies below assume the script and its `fonts/` folder are served from the page's own origin.
 Loaded from a CDN, the CDN's origin has to be in `script-src`, `connect-src` and `font-src`
 (not tested).
 

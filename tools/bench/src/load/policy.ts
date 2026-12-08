@@ -49,6 +49,19 @@ const TEXT_WORKER: readonly RequestEntry[] = [
   ),
 ];
 
+const FONT_BLOB: readonly RequestEntry[] = [
+  entry(
+    'blob:font',
+    1,
+    'The browser registers the same in-memory font bytes as a CSS FontFace for layout metrics.',
+  ),
+  entry(
+    'blob:xhr',
+    1,
+    'The text worker reads the same blob: URL of the default font to typeset labels.',
+  ),
+];
+
 const SCRIPT: readonly RequestEntry[] = [
   entry(
     'dist/holochart.iife.min.js',
@@ -58,9 +71,15 @@ const SCRIPT: readonly RequestEntry[] = [
   // PL-C3 (2026-12-08): no a11y companion request before ready on any of the five charts.
   entry(
     'dist/fonts/texgyreheros-regular.otf',
-    2,
-    'The default font face: once as a CSS FontFace for text metrics, once by the text worker. PL-B2 makes it one fetch.',
+    1,
+    'PL-B2: fetch the hosted default font once and share its bytes with CSS and the text worker.',
   ),
+  entry(
+    'blob:fetch',
+    1,
+    'PL-B2: a zero-byte local blob request detects whether the page permits sharing a blob font.',
+  ),
+  ...FONT_BLOB,
   ...TEXT_WORKER,
 ];
 
@@ -70,16 +89,7 @@ const ESM: readonly RequestEntry[] = [
     48,
     "The app's static and lazy drawing chunks. PL-C3 measured 49 → 48 before ready by moving the summary chunk off the startup path. Track R splits them by chart type.",
   ),
-  entry(
-    'blob:font',
-    1,
-    'The default font, inlined as a data: URL module in the ESM build, registered as a CSS FontFace from a blob: URL (text-fonts.ts drawableURL).',
-  ),
-  entry(
-    'blob:xhr',
-    1,
-    'The text worker reads the same blob: URL of the default font to typeset labels.',
-  ),
+  ...FONT_BLOB,
   ...TEXT_WORKER,
 ];
 

@@ -25,7 +25,7 @@
  * platforms.
  */
 import { reportUserError } from '../core/report.ts';
-import { DEFAULT_FONT_FILES } from '../fonts/default-font-files.ts';
+import { DEFAULT_FONT_FILES, type DefaultFontFile } from '../fonts/default-font-files.ts';
 
 /** CSS font weight: a number in 1–1000, or the `normal` (400) / `bold` (700) keywords. @public */
 export type TextFontWeight = number | 'normal' | 'bold';
@@ -410,6 +410,7 @@ interface DefaultFontState {
 interface BuiltinFace {
   weight: number;
   style: TextFontStyle;
+  shareFetch: DefaultFontFile['shareFetch'];
   /** Resolves the face's file URL: loads its chunk (ESM), or resolves next to the script (IIFE). */
   source: () => Promise<string>;
   /** Drawable URL once loaded (a `blob:` URL for `data:` sources), else `null`. */
@@ -427,10 +428,16 @@ let defaultFont: DefaultFontState | null = null;
 let builtinFaces: BuiltinFace[] = createBuiltinFaces(null);
 let fontErrorReported = false;
 
-function builtinFace(weight: number, style: TextFontStyle, source: () => Promise<string>) {
+function builtinFace(
+  weight: number,
+  style: TextFontStyle,
+  source: () => Promise<string>,
+  shareFetch?: DefaultFontFile['shareFetch'],
+) {
   const face: BuiltinFace = {
     weight,
     style,
+    shareFetch,
     source,
     url: null,
     loading: null,
@@ -444,7 +451,9 @@ function builtinFace(weight: number, style: TextFontStyle, source: () => Promise
 /** The shipped faces, or the app's replacements (`configureText({ defaultFontFaces })`). */
 function createBuiltinFaces(faces: FontFamilyFaces | null): BuiltinFace[] {
   if (!faces) {
-    return DEFAULT_FONT_FILES.map((file) => builtinFace(file.weight, file.style, file.load));
+    return DEFAULT_FONT_FILES.map((file) =>
+      builtinFace(file.weight, file.style, file.load, file.shareFetch),
+    );
   }
   const out: BuiltinFace[] = [];
   const add = (url: string | undefined, weight: number, style: TextFontStyle): void => {
@@ -618,22 +627,34 @@ function loadBuiltinFace(face: BuiltinFace): Promise<void> {
   face.loading ??= face.source().then(
     async (source) => {
       if (!builtinFaces.includes(face)) return; // replaced while loading
-      const url = drawableURL(source);
+      const shared = face.shareFetch ? await face.shareFetch(source) : undefined;
+      const url = shared ?? drawableURL(source);
+      if (!builtinFaces.includes(face)) {
+        if (shared) URL.revokeObjectURL(shared);
+        return;
+      }
       face.objectURL = url === source ? null : url;
-      const cssFace = addCSSFontFace(
+      const descriptors = { weight: String(face.weight), style: face.style };
+      const cssFace = (face.cssFace = addCSSFontFace(
         BUILTIN_FONT_CSS_FAMILY,
         url,
-        { weight: String(face.weight), style: face.style },
+        descriptors,
         true,
-      );
-      face.cssFace = cssFace;
+      ));
       // Loaded means drawable *and* measurable: wait for the CSS face, so text laid out after this
       // load is measured with it. Subscribers are notified when it has loaded (addCSSFontFace).
       if (cssFace) await cssFace.loaded.catch(() => undefined);
       if (!builtinFaces.includes(face)) return;
+      // `connect-src` may permit the worker's blob while `font-src` only permits the HTTP font.
+      if (shared && cssFace?.status === 'error') {
+        document.fonts.delete(cssFace);
+        face.cssFace = addCSSFontFace(BUILTIN_FONT_CSS_FAMILY, source, descriptors, true);
+        await face.cssFace?.loaded.catch(() => undefined);
+        if (!builtinFaces.includes(face)) return;
+      }
       face.url = url;
       face.loading = null;
-      if (!cssFace) notifyFontChange();
+      if (!face.cssFace) notifyFontChange();
     },
     (error: unknown) => {
       face.loading = null;

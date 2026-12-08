@@ -42,11 +42,47 @@ export function scriptFontURL(file: string, scriptURL: string | undefined = SCRI
   return base ? new URL(SCRIPT_FONTS_FOLDER + file, base).href : SCRIPT_FONTS_FOLDER + file;
 }
 
+let blobReadable: Promise<boolean> | undefined;
+
+/** Text workers at blob: URLs inherit the page's CSP. Retain the previous direct-URL path
+ * when a policy allows the hosted font but not local blob URLs in `connect-src`.
+ */
+export async function sharedFontURL(source: string): Promise<string | undefined> {
+  if (
+    !/^https?:/i.test(source) ||
+    typeof fetch !== 'function' ||
+    typeof Blob === 'undefined' ||
+    typeof URL.createObjectURL !== 'function'
+  )
+    return;
+  try {
+    blobReadable ??= (async () => {
+      const probe = URL.createObjectURL(new Blob());
+      try {
+        return (await fetch(probe)).ok;
+      } catch {
+        return false;
+      } finally {
+        URL.revokeObjectURL(probe);
+      }
+    })();
+    if (!(await blobReadable)) return;
+    const response = await fetch(source);
+    if (response.ok) {
+      const bytes = await response.blob();
+      if (bytes.size) return URL.createObjectURL(bytes);
+    }
+  } catch {
+    // For example, a host without CORS, or a restricted browser API. Let existing loaders try.
+  }
+}
+
 const face = (file: string, weight: number, style: 'normal' | 'italic'): DefaultFontFile => ({
   file,
   weight,
   style,
   load: () => Promise.resolve(scriptFontURL(file)),
+  shareFetch: sharedFontURL,
 });
 
 /** Same faces as `default-font-files.ts`, as files next to the script. */

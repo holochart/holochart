@@ -171,19 +171,21 @@ describe('faces replaced while one is loading', () => {
 describe('built-in faces that fail to load', () => {
   type Fonts = typeof import('./text-fonts.ts');
 
-  async function freshFonts() {
+  async function freshFonts(origin = '') {
+    vi.resetModules();
+    const { sharedFontURL } = await import('../fonts/default-font-files.script.ts');
     const state = { loads: [] as string[], failing: new Set<string>() };
     const face = (file: string, weight: number, style: 'normal' | 'italic') => ({
       file,
       weight,
       style,
+      shareFetch: origin ? sharedFontURL : undefined,
       load: async (): Promise<string> => {
         state.loads.push(file);
         if (state.failing.has(file)) throw new Error(`chunk ${file} failed`);
-        return `/fonts/${file}`;
+        return `${origin}/fonts/${file}`;
       },
     });
-    vi.resetModules();
     vi.doMock('../fonts/default-font-files.ts', () => ({
       DEFAULT_FONT_FILES: [
         face('regular.otf', 400, 'normal'),
@@ -198,6 +200,34 @@ describe('built-in faces that fail to load', () => {
   afterEach(() => {
     vi.doUnmock('../fonts/default-font-files.ts');
     vi.resetModules();
+  });
+
+  it('revokes a shared object URL if the face changes while its fetch is in flight', async () => {
+    const { fonts } = await freshFonts('https://fonts.example');
+    let deliver!: (response: Response) => void;
+    const response = new Promise<Response>((resolve) => {
+      deliver = resolve;
+    });
+    const fetch = vi.fn(async (url: string) =>
+      url.startsWith('blob:') ? new Response() : response,
+    );
+    const create = vi.spyOn(URL, 'createObjectURL');
+    const revoke = vi.spyOn(URL, 'revokeObjectURL');
+    vi.stubGlobal('fetch', fetch);
+
+    const load = fonts.loadDefaultFontFaces([{ family: 'A' }]);
+    await vi.waitFor(() =>
+      expect(fetch).toHaveBeenCalledWith('https://fonts.example/fonts/regular.otf'),
+    );
+    fonts.setDefaultFontFaces({ regular: 'replacement.otf' });
+    deliver(new Response('OTTO', { headers: { 'content-type': 'font/otf' } }));
+    await load;
+
+    expect(create).toHaveBeenCalledTimes(2); // probe, then the obsolete face
+    expect(revoke.mock.calls.flat()).toEqual(create.mock.results.map((result) => result.value));
+    expect(fonts.resolveDrawnFontURL('A')).toBeUndefined();
+    await fonts.loadDefaultFontFaces([{ family: 'A' }]);
+    expect(fonts.resolveDrawnFontURL('A')).toBe('replacement.otf');
   });
 
   it('never rejects, reports the first failure only, and leaves the text to the default font', async () => {

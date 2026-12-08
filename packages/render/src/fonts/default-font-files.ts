@@ -21,6 +21,8 @@ export interface DefaultFontFile {
   readonly style: TextFontStyle;
   /** Resolve the face's URL (a `data:` URL here), loading its chunk on first call. */
   readonly load: () => Promise<string>;
+  /** The classic build can share one fetch of a shipped HTTP file across both consumers. */
+  readonly shareFetch?: (source: string) => Promise<string | undefined>;
 }
 
 /** The built-in default font's faces: 400/700 × upright/italic. */
