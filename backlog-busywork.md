@@ -135,6 +135,12 @@ override alone would not take effect.
 and `view3d/transition`. Run `pnpm gallery`; thumbnails come from the CI container, like
 baselines. **Done when** `pnpm gallery:check` passes.
 
+**Status (2026-12-08, BW-46 prerequisite):** Rendered all 14 affected thumbnails with Node 22
+in the CI Playwright image. This adds 12 entries and refreshes two. The 889-entry manifest
+passes `pnpm gallery:check` with zero problems on both this branch and the release candidate.
+Both use the same thumbnail bytes. Six documentation links follow the routes in each branch.
+The full hosted docs build has not rerun.
+
 ### BW-06 — Add the 200 missing visual baselines from CI · S · L
 
 200 examples have no baseline (beeswarm, decisiontree, the 2026 election demos and others) and 4
@@ -530,8 +536,8 @@ changing the release tarball sources. On Node 22, the candidate
 still reports all 17 planned tarballs in legacy mode and stops before publish in OIDC mode
 because the export name does not exist. The source and version PRs are still blocked, and
 GitHub reports no Release run waiting for approval.
-The local integration branch is now at `2e235559`, adding the verified Python and gallery
-regression fixes from BW-09 and BW-10.
+The local integration branch is now at `8610a0cb`. It includes the Python and docs regression
+fixes from BW-09 and BW-10 and passes the BW-05 gallery gate with 889 entries.
 
 ## Left out, and why
 
