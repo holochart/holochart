@@ -22,6 +22,8 @@
     "@types/geojson": "catalog:",
     "@types/three": "catalog:",
     "@types/topojson-client": "catalog:",
+    "@types/topojson-specification": "catalog:",
+    "@webgpu/types": "^0.1.74",
     "d3-geo": "catalog:",
     "d3-geo-projection": "catalog:",
     "maplibre-gl": "^6.11.2",

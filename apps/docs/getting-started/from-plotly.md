@@ -66,6 +66,29 @@ Holochart.purge(el);
 With a script tag, `window.Holochart` takes the place of `window.Plotly`; see
 [Installation](./installation#use-a-script-tag-cdn).
 
+### Or change only the import
+
+`@mk7s/holochart/plotly` is a `Plotly` object with plotly.js's calling conventions, for code you
+would rather not touch:
+
+```ts
+// import Plotly from 'plotly.js-dist-min';
+import Plotly from '@mk7s/holochart/plotly';
+
+const gd = await Plotly.newPlot('chart', data, layout, config);
+gd.on('plotly_click', (event) => console.log(event.points[0]?.x));
+await Plotly.relayout(gd, { 'xaxis.range': [0, 5] });
+Plotly.Plots.resize(gd);
+```
+
+It takes an element or its id, resolves to the element, and gives the element Plotly's `on`,
+`once`, `removeListener` and `removeAllListeners`, and read-only `data`, `layout`, `_fullData`,
+`_fullLayout` and `_context`. It also has `Plotly.validate`, `Plotly.Plots.resize` and
+`Plotly.Fx`. It registers the full bundle, as `import '@mk7s/holochart'` does. What it cannot
+change is the rest of this page: the figure differences, the [missing features](#what-is-missing)
+and the [default look](#default-look). Other private members of the graph div, such as
+`gd._fullLayout._size` set by code, are not there.
+
 Three things changed:
 
 - **The element is an element.** Plotly also accepts the element's `id` as a string. Holochart

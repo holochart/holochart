@@ -1,0 +1,13 @@
+/** Dev page: `pnpm dev` serves `example/index.html`. Edit `src/` and the page reloads. */
+import { createChart } from '@mk7s/holochart';
+import { register__PASCAL__ } from '../src/index.ts';
+import { figure } from './figure.ts';
+
+register__PASCAL__();
+const chart = createChart(document.getElementById('chart')!, figure);
+// The text a screen reader gets, shown under the chart.
+void chart.ready
+  .then(() => chart.describe())
+  .then((d) => {
+    if (d) document.getElementById('description')!.textContent = [d.label, ...d.traces].join(' ');
+  });

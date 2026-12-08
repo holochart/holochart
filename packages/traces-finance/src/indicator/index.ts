@@ -8,14 +8,14 @@
  *
  * Deferred: the 3D-native gauge `depth` / `material` (P2), the gauge axis `labelalias`.
  */
-import type { TraceModule } from '@mk7s/holochart-runtime';
+import type { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { indicatorAttributes } from './attributes.ts';
 import { calcIndicator, type IndicatorCalc } from './calc.ts';
 import { supplyIndicatorDefaults } from './defaults.ts';
 import { describeIndicator } from './describe.ts';
-import { indicatorRenderer } from './plot.ts';
+import { indicatorRenderer } from './renderer.ts';
 
-export const indicator: TraceModule<IndicatorCalc, typeof indicatorAttributes.children> = {
+export const indicator: SyncTraceModule<IndicatorCalc, typeof indicatorAttributes.children> = {
   type: 'indicator',
   categories: ['domain', 'noOpacity', 'noHover'],
   schema: indicatorAttributes,

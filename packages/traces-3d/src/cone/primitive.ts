@@ -56,6 +56,8 @@ import {
   type Camera,
   type IUniform,
 } from 'three';
+import { applySceneClip, setSceneClipDefine, type SceneClip } from '../scene/clip.ts';
+import { instanceBounds } from '../shared/instance-bounds.ts';
 
 /** Instance values at least this large are gaps (hidden cones). */
 const HIDDEN = 3.0e38;
@@ -88,6 +90,8 @@ export interface ConeSetData {
   lighting: Partial<MeshLighting>;
   /** Plotly's `lightposition` (clip space). */
   lightposition: Vec3;
+  /** Axis bounds in linear coordinates; null/absent leaves the primitive unclipped. */
+  clip?: SceneClip | null;
 }
 
 const GRAY: Colorscale = [
@@ -298,7 +302,7 @@ export class ConeSetPrimitive implements Primitive<ConeSetData>, PickablePrimiti
     this.object = new Mesh(this.#geometry);
     this.object.name = 'holochart:cones';
     this.object.visible = false;
-    this.object.frustumCulled = false;
+    this.object.frustumCulled = true;
     this.object.onBeforeRender = (_renderer, _scene, camera) => this.#beforeRender(camera);
     if (data) this.update(data);
     this.#ready = loadMeshModule().then(
@@ -353,6 +357,7 @@ export class ConeSetPrimitive implements Primitive<ConeSetData>, PickablePrimiti
     const instances = ['x', 'y', 'z', 'u', 'v', 'w', 'count', 'values'].some((k) => k in patch);
     if (instances) this.#writeInstances();
     this.#updateUniforms();
+    if (instances || 'scale' in patch || 'offset' in patch) this.#bounds();
     this.#context.invalidate();
   }
 
@@ -389,6 +394,7 @@ export class ConeSetPrimitive implements Primitive<ConeSetData>, PickablePrimiti
       material,
       prepare: (state: Readonly<PickRenderState>): void => {
         uniforms.uPickBase.value = state.base;
+        setSceneClipDefine(material, this.#d.clip != null);
         const source = this.#material;
         material.depthTest = true;
         material.depthWrite = source?.depthWrite ?? true;
@@ -505,6 +511,7 @@ export class ConeSetPrimitive implements Primitive<ConeSetData>, PickablePrimiti
   #updateUniforms(): void {
     const d = this.#d;
     const u = this.#uniforms;
+    applySceneClip(d.clip, this.#origin, u);
     u.uOpacity.value = Math.min(1, Math.max(0, d.opacity));
     u.uConeScale.value = d.scale;
     u.uOffset.value = d.offset;
@@ -528,6 +535,7 @@ export class ConeSetPrimitive implements Primitive<ConeSetData>, PickablePrimiti
     this.#translucent = translucent;
     const m = this.#material;
     if (!m) return;
+    setSceneClipDefine(m, d.clip != null);
     m.transparent = translucent;
     m.depthWrite = !translucent;
     this.object.visible = this.#geometry.instanceCount > 0;
@@ -537,8 +545,24 @@ export class ConeSetPrimitive implements Primitive<ConeSetData>, PickablePrimiti
     const { scale, offset } = effectiveTransform(this.#transform, this.#origin);
     this.object.scale.set(scale[0], scale[1], scale[2]);
     this.object.position.set(offset[0], offset[1], offset[2]);
-    this.#uniforms.uWorldScale.value.set(scale[0], scale[1], scale[2]);
+    const previous = this.#uniforms.uWorldScale.value;
+    const changed = previous.x !== scale[0] || previous.y !== scale[1] || previous.z !== scale[2];
+    previous.set(scale[0], scale[1], scale[2]);
+    if (changed) this.#bounds();
     this.#sortedView[0] = NaN;
+  }
+
+  #bounds(): void {
+    const scale = this.#uniforms.uWorldScale.value.toArray();
+    this.object.frustumCulled = scale.every((v) => Number.isFinite(v) && v !== 0);
+    if (this.object.frustumCulled && this.#source['aPos'])
+      instanceBounds(
+        this.#geometry,
+        this.#source['aPos']!,
+        this.#source['aVec']!,
+        this.#geometry.instanceCount,
+        { scale, size: this.#d.scale, anchor: this.#d.offset },
+      );
   }
 
   #beforeRender(camera: Camera): void {

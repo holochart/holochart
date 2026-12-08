@@ -56,13 +56,15 @@ function common(letter: 'x' | 'y') {
       min: 0,
       dflt: 0,
       editType: 'calc',
-      description: 'Accepted for Plotly compatibility; has no effect.',
+      description:
+        'Compatibility only: accepted and ignored; error values from another trace are not used.',
     }),
     tracerefminus: attr.integer({
       min: 0,
       dflt: 0,
       editType: 'calc',
-      description: 'Accepted for Plotly compatibility; has no effect.',
+      description:
+        'Compatibility only: accepted and ignored; error values from another trace are not used.',
     }),
     thickness: attr.number({
       min: 0,

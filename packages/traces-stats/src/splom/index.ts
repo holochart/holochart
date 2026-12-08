@@ -5,7 +5,7 @@
  * selection) in one object, registered with `register(splom)` (ADR-019).
  */
 import type { FullTrace } from '@mk7s/holochart-core';
-import type { TraceModule } from '@mk7s/holochart-runtime';
+import type { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { coloraxisLayoutSchema, scatter } from '@mk7s/holochart-traces-basic';
 import { splomAttributes } from './attributes.ts';
 import { calcSplom, splomExtremes, type SplomCalc } from './calc.ts';
@@ -19,7 +19,7 @@ function asMarkers(trace: FullTrace): FullTrace {
   return { ...trace, mode: 'markers' };
 }
 
-export const splom: TraceModule<SplomCalc, typeof splomAttributes.children> = {
+export const splom: SyncTraceModule<SplomCalc, typeof splomAttributes.children> = {
   type: 'splom',
   categories: ['symbols', 'showLegend'],
   schema: splomAttributes,

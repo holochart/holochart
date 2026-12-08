@@ -47,5 +47,5 @@ export function run(el: HTMLElement): ExampleHandle {
   };
   grid.add(1, ringData);
   grid.add(2, { ...ringData, sortTriangles: false });
-  return { renderer: grid.root.renderer, ready: grid.ready(), dispose: () => grid.dispose() };
+  return { renderer: grid.root.three.renderer, ready: grid.ready(), dispose: () => grid.dispose() };
 }

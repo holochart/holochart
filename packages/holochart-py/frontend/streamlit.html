@@ -1,0 +1,108 @@
+<!doctype html>
+<!--
+  The Streamlit component (holochart.streamlit.st_holochart). Streamlit serves this page from the
+  package's static folder in an iframe and talks to it with the component messages below; the
+  chart is the notebook view from widget.js, driven through createModel.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: transparent;
+      }
+      [role='alert'] {
+        font:
+          13px system-ui,
+          sans-serif;
+        color: #b00020;
+        padding: 4px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module">
+      import widget, { createModel, indicesJSON, withBuffers } from './widget.js';
+
+      const root = document.getElementById('root');
+      let model;
+      let figureKey;
+
+      function post(type, data = {}) {
+        window.parent.postMessage({ isStreamlitMessage: true, type, ...data }, '*');
+      }
+
+      /** The component's value: what Streamlit returns from st_holochart on the next run. */
+      function sendValue(_keys, m) {
+        post('streamlit:setComponentValue', {
+          dataType: 'json',
+          value: {
+            click_data: m.get('click_data') ?? null,
+            hover_data: m.get('hover_data') ?? null,
+            selected_data: m.get('selected_data') ?? null,
+            selected_points: indicesJSON(m.get('_selected_indices')),
+            relayout_data: m.get('relayout_data') ?? null,
+            axis_ranges: m.get('axis_ranges') ?? {},
+          },
+        });
+      }
+
+      /** Python sends the figure as JSON with `{buffer: i}` specs and the buffers as bytes args. */
+      function figureFrom(args) {
+        const buffers = [];
+        for (let i = 0; i < (args.buffer_count ?? 0); i++) buffers.push(args[`buffer_${i}`]);
+        return withBuffers(args.figure ?? {}, buffers);
+      }
+
+      function resize() {
+        post('streamlit:setFrameHeight', { height: root.scrollHeight });
+      }
+
+      window.addEventListener('message', (event) => {
+        const message = event.data;
+        if (message?.type !== 'streamlit:render') return;
+        const args = message.args ?? {};
+        const figure = figureFrom(args);
+        const values = {
+          config: args.config ?? {},
+          width: args.width ?? null,
+          height: args.height ?? null,
+          hover_events: Boolean(args.hover_events),
+        };
+        if (!model) {
+          model = createModel(
+            { figure, ...values },
+            {
+              // Clicks, selections and zooms rerun the script; axis_ranges alone does not.
+              onSave(keys, m) {
+                const events = ['click_data', 'hover_data', 'selected_data', 'relayout_data'];
+                if (events.some((key) => keys.has(key))) sendValue(keys, m);
+              },
+            },
+          );
+          figureKey = args.figure_key;
+          widget.render({ model, el: root });
+          new ResizeObserver(resize).observe(root);
+        } else {
+          // A rerun with the same figure keeps the chart (and its zoom); a new figure redraws.
+          if (args.figure_key !== figureKey) {
+            figureKey = args.figure_key;
+            model.update({ figure });
+          }
+          // Each rerun sends a new config object: redraw only when it changed.
+          const { config, ...rest } = values;
+          if (JSON.stringify(config) !== JSON.stringify(model.get('config'))) {
+            model.update({ config });
+          }
+          model.update(rest);
+        }
+        resize();
+      });
+
+      post('streamlit:componentReady', { apiVersion: 1 });
+    </script>
+  </body>
+</html>

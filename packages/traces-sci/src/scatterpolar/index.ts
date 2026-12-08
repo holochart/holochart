@@ -1,10 +1,11 @@
+import { polarCoordinateFrame } from '../polar/coordinate-frame.ts';
 /**
  * The `scatterpolar` trace module (plan E11.4): markers, lines, text and radar fills on polar
  * subplots. Core's schema/defaults parts, the polar layout (`layout.polar*`, shared with
  * `barpolar`), and the runtime's render and interaction parts in one object (ADR-019).
  */
 import type { FullLayout, LayoutDefaultsContext } from '@mk7s/holochart-core';
-import type { TraceModule } from '@mk7s/holochart-runtime';
+import type { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { coloraxisLayoutSchema, scatter } from '@mk7s/holochart-traces-basic';
 import { describePolar } from '../polar/describe.ts';
 import { polarCrossTraceLayout } from '../polar/cross-trace.ts';
@@ -19,8 +20,12 @@ import { lazyA11y } from '../a11y-loader.ts';
 import { polarPositions } from '../polar/positions.ts';
 import { scatterpolarHoverPoints } from './hover.ts';
 import { scatterpolarRenderer } from './plot.ts';
+import { prepareScatterpolarInteraction } from './preparation.ts';
 
-export const scatterpolar: TraceModule<ScatterpolarCalc, typeof scatterpolarAttributes.children> = {
+export const scatterpolar: SyncTraceModule<
+  ScatterpolarCalc,
+  typeof scatterpolarAttributes.children
+> = {
   type: 'scatterpolar',
   categories: ['polar', 'symbols', 'showLegend', 'scatter-like'],
   // Polar axis drags and the zoom box (E6.6).
@@ -44,8 +49,11 @@ export const scatterpolar: TraceModule<ScatterpolarCalc, typeof scatterpolarAttr
   },
   subplotDomain: polarSubplotDomain,
   calc: calcScatterpolar,
+  prepareInteraction: prepareScatterpolarInteraction,
+  prepareInteractionStage: 'layout',
   crossTraceLayout: polarCrossTraceLayout,
   plot: scatterpolarRenderer,
+  coordinateFrame: (calc) => (calc.subplot ? polarCoordinateFrame(calc.subplot) : undefined),
   hoverPoints: scatterpolarHoverPoints,
   a11y: lazyA11y('scatterpolar', scatterpolarHoverPoints, polarPositions),
   selectPoints: scatterpolarSelectPoints,

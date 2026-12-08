@@ -1,0 +1,4307 @@
+{
+  "retrieved": "2026-10-28",
+  "governors": [
+    {
+      "state": "Alaska",
+      "postal": "AK",
+      "incumbent": "Mike Dunleavy",
+      "incumbentParty": "R",
+      "incumbentStatus": "term-limited",
+      "openSeat": true,
+      "dNominee": "Jonathan Kreiss-Tomkins",
+      "rNominee": "Bernadette Wilson",
+      "ratings": {
+        "cook": "Lean D (flip)",
+        "sabato": "Lean D (flip)",
+        "insideElections": "Toss-up",
+        "dates": {
+          "cook": "2026-10-27",
+          "sabato": "2026-10-27",
+          "insideElections": "2026-10-15"
+        }
+      },
+      "currentAverage": null,
+      "otherAverages": [],
+      "trend": [
+        {
+          "month": "2026-06",
+          "nPolls": 0,
+          "dMean": null,
+          "rMean": null
+        },
+        {
+          "month": "2026-07",
+          "nPolls": 0,
+          "dMean": null,
+          "rMean": null
+        },
+        {
+          "month": "2026-08",
+          "nPolls": 0,
+          "dMean": null,
+          "rMean": null
+        },
+        {
+          "month": "2026-09",
+          "nPolls": 1,
+          "dMean": 55.0,
+          "rMean": 45.0
+        },
+        {
+          "month": "2026-10",
+          "nPolls": 5,
+          "dMean": 53.4,
+          "rMean": 46.6
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "Alaska Survey Research",
+          "dates": "October 23–25, 2026",
+          "endDate": "2026-10-25",
+          "sampleSize": 1068,
+          "population": "LV",
+          "dPct": 53.0,
+          "rPct": 47.0,
+          "moe": 3.5,
+          "note": "final (3rd) ranked-choice round, Kreiss-Tomkins vs. Wilson"
+        },
+        {
+          "pollster": "Alaska Survey Research",
+          "dates": "October 15–18, 2026",
+          "endDate": "2026-10-18",
+          "sampleSize": 1568,
+          "population": "LV",
+          "dPct": 55.0,
+          "rPct": 45.0,
+          "moe": 3.0,
+          "note": "final (3rd) ranked-choice round, Kreiss-Tomkins vs. Wilson"
+        },
+        {
+          "pollster": "Data for Progress (D)",
+          "dates": "October 8–16, 2026",
+          "endDate": "2026-10-16",
+          "sampleSize": 629,
+          "population": "LV",
+          "dPct": 53.0,
+          "rPct": 47.0,
+          "moe": 4.0,
+          "note": "final (3rd) ranked-choice round, Kreiss-Tomkins vs. Wilson"
+        },
+        {
+          "pollster": "Alaska Survey Research",
+          "dates": "October 1–3, 2026",
+          "endDate": "2026-10-03",
+          "sampleSize": 1512,
+          "population": "LV",
+          "dPct": 54.0,
+          "rPct": 46.0,
+          "moe": 3.0,
+          "note": "final (3rd) ranked-choice round, Kreiss-Tomkins vs. Wilson"
+        },
+        {
+          "pollster": "New York Times/Siena University",
+          "dates": "September 24 – October 1, 2026",
+          "endDate": "2026-10-01",
+          "sampleSize": 504,
+          "population": "LV",
+          "dPct": 52.0,
+          "rPct": 48.0,
+          "moe": 5.1,
+          "note": "final (3rd) ranked-choice round, Kreiss-Tomkins vs. Wilson"
+        }
+      ],
+      "previousGovernor": {
+        "year": 2022,
+        "dPct": 24.21,
+        "rPct": 50.29,
+        "note": "Dunleavy (R) 50.29%, Gara (D) 24.21%, Walker (I) 20.73% (RCV not needed; first-round majority)"
+      },
+      "pres2024": {
+        "trumpPct": 54.54,
+        "harrisPct": 41.41,
+        "marginRminusD": 13.13
+      },
+      "sources": {
+        "ratings": {
+          "url": "https://en.wikipedia.org/wiki/2026_United_States_gubernatorial_elections#Predictions",
+          "retrieved": "2026-10-28",
+          "note": "Wikipedia predictions table citing Cook (Oct 27), Sabato (Oct 27), Inside Elections (Oct 15). Cook Kansas/Nebraska moves confirmed by Cook Substack post of 2026-10-27; Ohio move to Lean D confirmed by Washington Post/Mediaite 2026-10-23; Alaska to Lean D confirmed by WaPo item 2026-10-13."
+        },
+        "nomineesPollsAverages": {
+          "url": "https://en.wikipedia.org/wiki/2026_Alaska_gubernatorial_election",
+          "retrieved": "2026-10-28",
+          "note": "Aggregate-poll table and general-election poll table on the Wikipedia race page (aggregator figures as transcribed there)."
+        },
+        "previousGovernor": {
+          "url": "https://en.wikipedia.org/wiki/2022_Alaska_gubernatorial_election",
+          "retrieved": "2026-10-28"
+        },
+        "pres2024": {
+          "url": "https://en.wikipedia.org/wiki/2024_United_States_presidential_election#Results_by_state",
+          "retrieved": "2026-10-28"
+        }
+      }
+    },
+    {
+      "state": "Arizona",
+      "postal": "AZ",
+      "incumbent": "Katie Hobbs",
+      "incumbentParty": "D",
+      "incumbentStatus": "running",
+      "openSeat": false,
+      "dNominee": "Katie Hobbs",
+      "rNominee": "Andy Biggs",
+      "ratings": {
+        "cook": "Lean D",
+        "sabato": "Likely D",
+        "insideElections": "Tilt D",
+        "dates": {
+          "cook": "2026-10-27",
+          "sabato": "2026-10-27",
+          "insideElections": "2026-10-15"
+        }
+      },
+      "currentAverage": {
+        "source": "Decision Desk HQ",
+        "asOf": "2026-10-23",
+        "pollWindow": "through October 20, 2026",
+        "dPct": 50.6,
+        "rPct": 43.8
+      },
+      "otherAverages": [
+        {
+          "source": "270toWin",
+          "datesAdministered": "August 18 – October 8, 2026",
+          "updated": "October 23, 2026",
+          "dPct": 49.3,
+          "rPct": 38.8
+        },
+        {
+          "source": "Decision Desk HQ",
+          "datesAdministered": "through October 20, 2026",
+          "updated": "October 23, 2026",
+          "dPct": 50.6,
+          "rPct": 43.8
+        },
+        {
+          "source": "FiftyPlusOne",
+          "datesAdministered": "through October 20, 2026",
+          "updated": "October 23, 2026",
+          "dPct": 49.6,
+          "rPct": 41.9
+        },
+        {
+          "source": "RealClearPolitics",
+          "datesAdministered": "July 26 – October 8, 2026",
+          "updated": "October 23, 2026",
+          "dPct": 49.4,
+          "rPct": 38.0
+        },
+        {
+          "source": "Silver Bulletin",
+          "datesAdministered": "through October 20, 2026",
+          "updated": "October 23, 2026",
+          "dPct": 50.0,
+          "rPct": 40.2
+        }
+      ],
+      "trend": [
+        {
+          "month": "2026-06",
+          "nPolls": 0,
+          "dMean": null,
+          "rMean": null
+        },
+        {
+          "month": "2026-07",
+          "nPolls": 2,
+          "dMean": 52.0,
+          "rMean": 46.0
+        },
+        {
+          "month": "2026-08",
+          "nPolls": 6,
+          "dMean": 45.5,
+          "rMean": 39.8
+        },
+        {
+          "month": "2026-09",
+          "nPolls": 2,
+          "dMean": 48.0,
+          "rMean": 38.5
+        },
+        {
+          "month": "2026-10",
+          "nPolls": 7,
+          "dMean": 49.9,
+          "rMean": 41.7
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "HighGround, Inc.",
+          "dates": "October 21–25, 2026",
+          "endDate": "2026-10-25",
+          "sampleSize": 400,
+          "population": "LV",
+          "dPct": 52.0,
+          "rPct": 39.0,
+          "moe": 4.9
+        },
+        {
+          "pollster": "RedBox Research (D)",
+          "dates": "October 20–23, 2026",
+          "endDate": "2026-10-23",
+          "sampleSize": 2686,
+          "population": "LV",
+          "dPct": 47.0,
+          "rPct": 42.0,
+          "moe": 3.7
+        },
+        {
+          "pollster": "GrayHouse (R)",
+          "dates": "October 18–20, 2026",
+          "endDate": "2026-10-20",
+          "sampleSize": 550,
+          "population": "LV",
+          "dPct": 51.0,
+          "rPct": 45.0,
+          "moe": 4.2
+        },
+        {
+          "pollster": "HighGround, Inc.",
+          "dates": "October 6–8, 2026",
+          "endDate": "2026-10-08",
+          "sampleSize": 400,
+          "population": "LV",
+          "dPct": 51.0,
+          "rPct": 34.0,
+          "moe": 4.9
+        },
+        {
+          "pollster": "GrayHouse (R)",
+          "dates": "October 6–8, 2026",
+          "endDate": "2026-10-08",
+          "sampleSize": 550,
+          "population": "LV",
+          "dPct": 50.0,
+          "rPct": 44.0,
+          "moe": 4.2
+        }
+      ],
+      "previousGovernor": {
+        "year": 2022,
+        "dPct": 50.32,
+        "rPct": 49.65,
+        "note": null
+      },
+      "pres2024": {
+        "trumpPct": 52.22,
+        "harrisPct": 46.69,
+        "marginRminusD": 5.53
+      },
+      "sources": {
+        "ratings": {
+          "url": "https://en.wikipedia.org/wiki/2026_United_States_gubernatorial_elections#Predictions",
+          "retrieved": "2026-10-28",
+          "note": "Wikipedia predictions table citing Cook (Oct 27), Sabato (Oct 27), Inside Elections (Oct 15). Cook Kansas/Nebraska moves confirmed by Cook Substack post of 2026-10-27; Ohio move to Lean D confirmed by Washington Post/Mediaite 2026-10-23; Alaska to Lean D confirmed by WaPo item 2026-10-13."
+        },
+        "nomineesPollsAverages": {
+          "url": "https://en.wikipedia.org/wiki/2026_Arizona_gubernatorial_election",
+          "retrieved": "2026-10-28",
+          "note": "Aggregate-poll table and general-election poll table on the Wikipedia race page (aggregator figures as transcribed there)."
+        },
+        "previousGovernor": {
+          "url": "https://en.wikipedia.org/wiki/2022_Arizona_gubernatorial_election",
+          "retrieved": "2026-10-28"
+        },
+        "pres2024": {
+          "url": "https://en.wikipedia.org/wiki/2024_United_States_presidential_election#Results_by_state",
+          "retrieved": "2026-10-28"
+        }
+      }
+    },
+    {
+      "state": "Florida",
+      "postal": "FL",
+      "incumbent": "Ron DeSantis",
+      "incumbentParty": "R",
+      "incumbentStatus": "term-limited",
+      "openSeat": true,
+      "dNominee": "David Jolly",
+      "rNominee": "Byron Donalds",
+      "ratings": {
+        "cook": "Lean R",
+        "sabato": "Lean R",
+        "insideElections": "Lean R",
+        "dates": {
+          "cook": "2026-10-27",
+          "sabato": "2026-10-27",
+          "insideElections": "2026-10-15"
+        }
+      },
+      "currentAverage": {
+        "source": "Decision Desk HQ",
+        "asOf": "2026-10-26",
+        "pollWindow": "through October 20, 2026",
+        "dPct": 42.6,
+        "rPct": 49.1
+      },
+      "otherAverages": [
+        {
+          "source": "270toWin",
+          "datesAdministered": "October 2–20, 2026",
+          "updated": "October 22, 2026",
+          "dPct": 44.2,
+          "rPct": 49.2
+        },
+        {
+          "source": "Decision Desk HQ",
+          "datesAdministered": "through October 20, 2026",
+          "updated": "October 26, 2026",
+          "dPct": 42.6,
+          "rPct": 49.1
+        },
+        {
+          "source": "FiftyPlusOne",
+          "datesAdministered": "through October 23, 2026",
+          "updated": "October 26, 2026",
+          "dPct": 43.8,
+          "rPct": 49.0
+        },
+        {
+          "source": "RealClearPolitics",
+          "datesAdministered": "September 24 – October 20, 2026",
+          "updated": "October 26, 2026",
+          "dPct": 43.0,
+          "rPct": 48.6
+        },
+        {
+          "source": "Silver Bulletin",
+          "datesAdministered": "through October 20, 2026",
+          "updated": "October 25, 2026",
+          "dPct": 43.9,
+          "rPct": 48.4
+        }
+      ],
+      "trend": [
+        {
+          "month": "2026-06",
+          "nPolls": 0,
+          "dMean": null,
+          "rMean": null
+        },
+        {
+          "month": "2026-07",
+          "nPolls": 3,
+          "dMean": 38.7,
+          "rMean": 42.7
+        },
+        {
+          "month": "2026-08",
+          "nPolls": 1,
+          "dMean": 46.0,
+          "rMean": 45.0
+        },
+        {
+          "month": "2026-09",
+          "nPolls": 4,
+          "dMean": 44.2,
+          "rMean": 46.2
+        },
+        {
+          "month": "2026-10",
+          "nPolls": 14,
+          "dMean": 43.8,
+          "rMean": 48.9
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "RedBox Research",
+          "dates": "October 20–23, 2026",
+          "endDate": "2026-10-23",
+          "sampleSize": 4832,
+          "population": "LV",
+          "dPct": 44.0,
+          "rPct": 49.0,
+          "moe": 2.5
+        },
+        {
+          "pollster": "Echelon Insights (R)",
+          "dates": "October 16–23, 2026",
+          "endDate": "2026-10-23",
+          "sampleSize": 515,
+          "population": "LV",
+          "dPct": 44.0,
+          "rPct": 50.0,
+          "moe": 5.0
+        },
+        {
+          "pollster": "co/efficient (R)",
+          "dates": "October 18–20, 2026",
+          "endDate": "2026-10-20",
+          "sampleSize": 1014,
+          "population": "LV",
+          "dPct": 40.0,
+          "rPct": 49.0,
+          "moe": 3.1
+        },
+        {
+          "pollster": "University of North Florida",
+          "dates": "October 12–19, 2026",
+          "endDate": "2026-10-19",
+          "sampleSize": 1471,
+          "population": "LV",
+          "dPct": 47.0,
+          "rPct": 49.0,
+          "moe": 2.8
+        },
+        {
+          "pollster": "ActiVote",
+          "dates": "October 1–19, 2026",
+          "endDate": "2026-10-19",
+          "sampleSize": 400,
+          "population": "LV",
+          "dPct": 48.0,
+          "rPct": 52.0,
+          "moe": 4.9
+        }
+      ],
+      "previousGovernor": {
+        "year": 2022,
+        "dPct": 39.97,
+        "rPct": 59.37,
+        "note": null
+      },
+      "pres2024": {
+        "trumpPct": 56.09,
+        "harrisPct": 42.99,
+        "marginRminusD": 13.1
+      },
+      "sources": {
+        "ratings": {
+          "url": "https://en.wikipedia.org/wiki/2026_United_States_gubernatorial_elections#Predictions",
+          "retrieved": "2026-10-28",
+          "note": "Wikipedia predictions table citing Cook (Oct 27), Sabato (Oct 27), Inside Elections (Oct 15). Cook Kansas/Nebraska moves confirmed by Cook Substack post of 2026-10-27; Ohio move to Lean D confirmed by Washington Post/Mediaite 2026-10-23; Alaska to Lean D confirmed by WaPo item 2026-10-13."
+        },
+        "nomineesPollsAverages": {
+          "url": "https://en.wikipedia.org/wiki/2026_Florida_gubernatorial_election",
+          "retrieved": "2026-10-28",
+          "note": "Aggregate-poll table and general-election poll table on the Wikipedia race page (aggregator figures as transcribed there)."
+        },
+        "previousGovernor": {
+          "url": "https://en.wikipedia.org/wiki/2022_Florida_gubernatorial_election",
+          "retrieved": "2026-10-28"
+        },
+        "pres2024": {
+          "url": "https://en.wikipedia.org/wiki/2024_United_States_presidential_election#Results_by_state",
+          "retrieved": "2026-10-28"
+        }
+      }
+    },
+    {
+      "state": "Georgia",
+      "postal": "GA",
+      "incumbent": "Brian Kemp",
+      "incumbentParty": "R",
+      "incumbentStatus": "term-limited",
+      "openSeat": true,
+      "dNominee": "Keisha Lance Bottoms",
+      "rNominee": "Rick Jackson",
+      "ratings": {
+        "cook": "Toss-up",
+        "sabato": "Toss-up",
+        "insideElections": "Toss-up",
+        "dates": {
+          "cook": "2026-10-27",
+          "sabato": "2026-10-27",
+          "insideElections": "2026-10-15"
+        }
+      },
+      "currentAverage": {
+        "source": "Decision Desk HQ",
+        "asOf": "2026-10-21",
+        "pollWindow": "through October 20, 2026",
+        "dPct": 46.8,
+        "rPct": 48.9
+      },
+      "otherAverages": [
+        {
+          "source": "270toWin",
+          "datesAdministered": "September 15 – October 20, 2026",
+          "updated": "October 21, 2026",
+          "dPct": 46.6,
+          "rPct": 48.4
+        },
+        {
+          "source": "Decision Desk HQ",
+          "datesAdministered": "through October 20, 2026",
+          "updated": "October 21, 2026",
+          "dPct": 46.8,
+          "rPct": 48.9
+        },
+        {
+          "source": "FiftyPlusOne",
+          "datesAdministered": "through October 20, 2026",
+          "updated": "October 21, 2026",
+          "dPct": 46.9,
+          "rPct": 48.4
+        },
+        {
+          "source": "RealClearPolitics",
+          "datesAdministered": "September 14 – October 17, 2026",
+          "updated": "October 20, 2026",
+          "dPct": 46.3,
+          "rPct": 47.8
+        },
+        {
+          "source": "Silver Bulletin",
+          "datesAdministered": "through October 17, 2026",
+          "updated": "October 21, 2026",
+          "dPct": 46.6,
+          "rPct": 47.4
+        }
+      ],
+      "trend": [
+        {
+          "month": "2026-06",
+          "nPolls": 3,
+          "dMean": 49.3,
+          "rMean": 42.7
+        },
+        {
+          "month": "2026-07",
+          "nPolls": 2,
+          "dMean": 49.5,
+          "rMean": 45.0
+        },
+        {
+          "month": "2026-08",
+          "nPolls": 2,
+          "dMean": 46.0,
+          "rMean": 45.5
+        },
+        {
+          "month": "2026-09",
+          "nPolls": 4,
+          "dMean": 45.5,
+          "rMean": 47.8
+        },
+        {
+          "month": "2026-10",
+          "nPolls": 5,
+          "dMean": 47.3,
+          "rMean": 48.5
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "Echelon Insights (R)",
+          "dates": "October 16–23, 2026",
+          "endDate": "2026-10-23",
+          "sampleSize": 508,
+          "population": "LV",
+          "dPct": 49.0,
+          "rPct": 48.0,
+          "moe": 5.2
+        },
+        {
+          "pollster": "ActiVote",
+          "dates": "October 6–20, 2026",
+          "endDate": "2026-10-20",
+          "sampleSize": 400,
+          "population": "LV",
+          "dPct": 48.5,
+          "rPct": 51.5,
+          "moe": 4.9
+        },
+        {
+          "pollster": "Quantus Insights (R)",
+          "dates": "October 15–17, 2026",
+          "endDate": "2026-10-17",
+          "sampleSize": 755,
+          "population": "LV",
+          "dPct": 47.0,
+          "rPct": 48.0,
+          "moe": 3.8
+        },
+        {
+          "pollster": "University of Georgia",
+          "dates": "October 7–15, 2026",
+          "endDate": "2026-10-15",
+          "sampleSize": 1000,
+          "population": "LV",
+          "dPct": 45.0,
+          "rPct": 46.0,
+          "moe": 3.1
+        },
+        {
+          "pollster": "InsiderAdvantage (R)",
+          "dates": "October 12–13, 2026",
+          "endDate": "2026-10-13",
+          "sampleSize": 800,
+          "population": "LV",
+          "dPct": 47.0,
+          "rPct": 49.0,
+          "moe": 3.5
+        }
+      ],
+      "previousGovernor": {
+        "year": 2022,
+        "dPct": 45.88,
+        "rPct": 53.41,
+        "note": null
+      },
+      "pres2024": {
+        "trumpPct": 50.72,
+        "harrisPct": 48.53,
+        "marginRminusD": 2.2
+      },
+      "sources": {
+        "ratings": {
+          "url": "https://en.wikipedia.org/wiki/2026_United_States_gubernatorial_elections#Predictions",
+          "retrieved": "2026-10-28",
+          "note": "Wikipedia predictions table citing Cook (Oct 27), Sabato (Oct 27), Inside Elections (Oct 15). Cook Kansas/Nebraska moves confirmed by Cook Substack post of 2026-10-27; Ohio move to Lean D confirmed by Washington Post/Mediaite 2026-10-23; Alaska to Lean D confirmed by WaPo item 2026-10-13."
+        },
+        "nomineesPollsAverages": {
+          "url": "https://en.wikipedia.org/wiki/2026_Georgia_gubernatorial_election",
+          "retrieved": "2026-10-28",
+          "note": "Aggregate-poll table and general-election poll table on the Wikipedia race page (aggregator figures as transcribed there)."
+        },
+        "previousGovernor": {
+          "url": "https://en.wikipedia.org/wiki/2022_Georgia_gubernatorial_election",
+          "retrieved": "2026-10-28"
+        },
+        "pres2024": {
+          "url": "https://en.wikipedia.org/wiki/2024_United_States_presidential_election#Results_by_state",
+          "retrieved": "2026-10-28"
+        }
+      }
+    },
+    {
+      "state": "Iowa",
+      "postal": "IA",
+      "incumbent": "Kim Reynolds",
+      "incumbentParty": "R",
+      "incumbentStatus": "retiring",
+      "openSeat": true,
+      "dNominee": "Rob Sand",
+      "rNominee": "Zach Lahn",
+      "ratings": {
+        "cook": "Lean D (flip)",
+        "sabato": "Lean D (flip)",
+        "insideElections": "Tilt D (flip)",
+        "dates": {
+          "cook": "2026-10-27",
+          "sabato": "2026-10-27",
+          "insideElections": "2026-10-15"
+        }
+      },
+      "currentAverage": {
+        "source": "Decision Desk HQ",
+        "asOf": "2026-10-21",
+        "pollWindow": "through October 19, 2026",
+        "dPct": 51.6,
+        "rPct": 44.0
+      },
+      "otherAverages": [
+        {
+          "source": "270toWin",
+          "datesAdministered": "October 6–19, 2026",
+          "updated": "October 22, 2026",
+          "dPct": 51.0,
+          "rPct": 44.4
+        },
+        {
+          "source": "Decision Desk HQ",
+          "datesAdministered": "through October 19, 2026",
+          "updated": "October 21, 2026",
+          "dPct": 51.6,
+          "rPct": 44.0
+        },
+        {
+          "source": "FiftyPlusOne",
+          "datesAdministered": "through October 19, 2026",
+          "updated": "October 22, 2026",
+          "dPct": 51.3,
+          "rPct": 43.5
+        },
+        {
+          "source": "RealClearPolitics",
+          "datesAdministered": "September 29 – October 19, 2026",
+          "updated": "October 21, 2026",
+          "dPct": 50.7,
+          "rPct": 44.0
+        },
+        {
+          "source": "Silver Bulletin",
+          "datesAdministered": "through October 19, 2026",
+          "updated": "October 21, 2026",
+          "dPct": 51.3,
+          "rPct": 43.7
+        }
+      ],
+      "trend": [
+        {
+          "month": "2026-06",
+          "nPolls": 3,
+          "dMean": 49.7,
+          "rMean": 44.7
+        },
+        {
+          "month": "2026-07",
+          "nPolls": 0,
+          "dMean": null,
+          "rMean": null
+        },
+        {
+          "month": "2026-08",
+          "nPolls": 2,
+          "dMean": 48.0,
+          "rMean": 43.5
+        },
+        {
+          "month": "2026-09",
+          "nPolls": 6,
+          "dMean": 50.2,
+          "rMean": 43.2
+        },
+        {
+          "month": "2026-10",
+          "nPolls": 10,
+          "dMean": 51.2,
+          "rMean": 43.9
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "Echelon Insights (R)",
+          "dates": "October 16–23, 2026",
+          "endDate": "2026-10-23",
+          "sampleSize": 403,
+          "population": "LV",
+          "dPct": 50.0,
+          "rPct": 46.0,
+          "moe": 6.5
+        },
+        {
+          "pollster": "co/efficient (R)",
+          "dates": "October 15–19, 2026",
+          "endDate": "2026-10-19",
+          "sampleSize": 678,
+          "population": "LV",
+          "dPct": 49.0,
+          "rPct": 45.0,
+          "moe": 3.3
+        },
+        {
+          "pollster": "GS Strategy Group (R)/ New River Strategies (D)",
+          "dates": "October 9–13, 2026",
+          "endDate": "2026-10-13",
+          "sampleSize": 602,
+          "population": "LV",
+          "dPct": 54.0,
+          "rPct": 43.0,
+          "moe": null
+        },
+        {
+          "pollster": "NPA Polling",
+          "dates": "October 8–12, 2026",
+          "endDate": "2026-10-12",
+          "sampleSize": 678,
+          "population": "LV",
+          "dPct": 50.0,
+          "rPct": 45.0,
+          "moe": 3.8
+        },
+        {
+          "pollster": "YouGov",
+          "dates": "October 6–12, 2026",
+          "endDate": "2026-10-12",
+          "sampleSize": 2245,
+          "population": "LV",
+          "dPct": 50.0,
+          "rPct": 44.0,
+          "moe": 3.1
+        }
+      ],
+      "previousGovernor": {
+        "year": 2022,
+        "dPct": 39.53,
+        "rPct": 58.04,
+        "note": null
+      },
+      "pres2024": {
+        "trumpPct": 55.73,
+        "harrisPct": 42.52,
+        "marginRminusD": 13.21
+      },
+      "sources": {
+        "ratings": {
+          "url": "https://en.wikipedia.org/wiki/2026_United_States_gubernatorial_elections#Predictions",
+          "retrieved": "2026-10-28",
+          "note": "Wikipedia predictions table citing Cook (Oct 27), Sabato (Oct 27), Inside Elections (Oct 15). Cook Kansas/Nebraska moves confirmed by Cook Substack post of 2026-10-27; Ohio move to Lean D confirmed by Washington Post/Mediaite 2026-10-23; Alaska to Lean D confirmed by WaPo item 2026-10-13."
+        },
+        "nomineesPollsAverages": {
+          "url": "https://en.wikipedia.org/wiki/2026_Iowa_gubernatorial_election",
+          "retrieved": "2026-10-28",
+          "note": "Aggregate-poll table and general-election poll table on the Wikipedia race page (aggregator figures as transcribed there)."
+        },
+        "previousGovernor": {
+          "url": "https://en.wikipedia.org/wiki/2022_Iowa_gubernatorial_election",
+          "retrieved": "2026-10-28"
+        },
+        "pres2024": {
+          "url": "https://en.wikipedia.org/wiki/2024_United_States_presidential_election#Results_by_state",
+          "retrieved": "2026-10-28"
+        }
+      }
+    },
+    {
+      "state": "Kansas",
+      "postal": "KS",
+      "incumbent": "Laura Kelly",
+      "incumbentParty": "D",
+      "incumbentStatus": "term-limited",
+      "openSeat": true,
+      "dNominee": "Cindy Holscher",
+      "rNominee": "Ty Masterson",
+      "ratings": {
+        "cook": "Toss-up",
+        "sabato": "Lean R (flip)",
+        "insideElections": "Tilt R (flip)",
+        "dates": {
+          "cook": "2026-10-27",
+          "sabato": "2026-10-27",
+          "insideElections": "2026-10-15"
+        }
+      },
+      "currentAverage": {
+        "source": "Decision Desk HQ",
+        "asOf": "2026-10-23",
+        "pollWindow": "through October 21, 2026",
+        "dPct": 45.5,
+        "rPct": 47.7
+      },
+      "otherAverages": [
+        {
+          "source": "270toWin",
+          "datesAdministered": "September 8 – October 4, 2026",
+          "updated": "October 21, 2026",
+          "dPct": 43.8,
+          "rPct": 49.5
+        },
+        {
+          "source": "Decision Desk HQ",
+          "datesAdministered": "through October 21, 2026",
+          "updated": "October 23, 2026",
+          "dPct": 45.5,
+          "rPct": 47.7
+        },
+        {
+          "source": "FiftyPlusOne",
+          "datesAdministered": "through October 21, 2026",
+          "updated": "October 23, 2026",
+          "dPct": 44.4,
+          "rPct": 48.2
+        },
+        {
+          "source": "RealClearPolitics",
+          "datesAdministered": "September 8 – October 4, 2026",
+          "updated": "October 6, 2026",
+          "dPct": 43.8,
+          "rPct": 49.5
+        },
+        {
+          "source": "Silver Bulletin",
+          "datesAdministered": "through October 4, 2026",
+          "updated": "October 23, 2026",
+          "dPct": 44.6,
+          "rPct": 48.9
+        }
+      ],
+      "trend": [
+        {
+          "month": "2026-06",
+          "nPolls": 0,
+          "dMean": null,
+          "rMean": null
+        },
+        {
+          "month": "2026-07",
+          "nPolls": 0,
+          "dMean": null,
+          "rMean": null
+        },
+        {
+          "month": "2026-08",
+          "nPolls": 1,
+          "dMean": 47.0,
+          "rMean": 46.0
+        },
+        {
+          "month": "2026-09",
+          "nPolls": 4,
+          "dMean": 45.0,
+          "rMean": 49.2
+        },
+        {
+          "month": "2026-10",
+          "nPolls": 2,
+          "dMean": 45.5,
+          "rMean": 47.0
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "Global Strategy Group (D)",
+          "dates": "October 18–21, 2026",
+          "endDate": "2026-10-21",
+          "sampleSize": 600,
+          "population": "LV",
+          "dPct": 47.0,
+          "rPct": 47.0,
+          "moe": 4.0
+        },
+        {
+          "pollster": "YouGov",
+          "dates": "September 24 – October 4, 2026",
+          "endDate": "2026-10-04",
+          "sampleSize": 2255,
+          "population": "LV",
+          "dPct": 44.0,
+          "rPct": 47.0,
+          "moe": 3.2
+        },
+        {
+          "pollster": "New York Times/Siena University",
+          "dates": "September 22–30, 2026",
+          "endDate": "2026-09-30",
+          "sampleSize": 605,
+          "population": "LV",
+          "dPct": 44.0,
+          "rPct": 49.0,
+          "moe": 2.1
+        },
+        {
+          "pollster": "Emerson College",
+          "dates": "September 15–16, 2026",
+          "endDate": "2026-09-16",
+          "sampleSize": 750,
+          "population": "LV",
+          "dPct": 44.0,
+          "rPct": 51.0,
+          "moe": 3.6
+        },
+        {
+          "pollster": "Global Strategy Group (D)",
+          "dates": "September 13–16, 2026",
+          "endDate": "2026-09-16",
+          "sampleSize": 800,
+          "population": "LV",
+          "dPct": 49.0,
+          "rPct": 46.0,
+          "moe": 3.5
+        }
+      ],
+      "previousGovernor": {
+        "year": 2022,
+        "dPct": 49.54,
+        "rPct": 47.33,
+        "note": null
+      },
+      "pres2024": {
+        "trumpPct": 57.16,
+        "harrisPct": 41.04,
+        "marginRminusD": 16.12
+      },
+      "sources": {
+        "ratings": {
+          "url": "https://en.wikipedia.org/wiki/2026_United_States_gubernatorial_elections#Predictions",
+          "retrieved": "2026-10-28",
+          "note": "Wikipedia predictions table citing Cook (Oct 27), Sabato (Oct 27), Inside Elections (Oct 15). Cook Kansas/Nebraska moves confirmed by Cook Substack post of 2026-10-27; Ohio move to Lean D confirmed by Washington Post/Mediaite 2026-10-23; Alaska to Lean D confirmed by WaPo item 2026-10-13."
+        },
+        "nomineesPollsAverages": {
+          "url": "https://en.wikipedia.org/wiki/2026_Kansas_gubernatorial_election",
+          "retrieved": "2026-10-28",
+          "note": "Aggregate-poll table and general-election poll table on the Wikipedia race page (aggregator figures as transcribed there)."
+        },
+        "previousGovernor": {
+          "url": "https://en.wikipedia.org/wiki/2022_Kansas_gubernatorial_election",
+          "retrieved": "2026-10-28"
+        },
+        "pres2024": {
+          "url": "https://en.wikipedia.org/wiki/2024_United_States_presidential_election#Results_by_state",
+          "retrieved": "2026-10-28"
+        }
+      }
+    },
+    {
+      "state": "Michigan",
+      "postal": "MI",
+      "incumbent": "Gretchen Whitmer",
+      "incumbentParty": "D",
+      "incumbentStatus": "term-limited",
+      "openSeat": true,
+      "dNominee": "Jocelyn Benson",
+      "rNominee": "John James",
+      "ratings": {
+        "cook": "Lean D",
+        "sabato": "Likely D",
+        "insideElections": "Tilt D",
+        "dates": {
+          "cook": "2026-10-27",
+          "sabato": "2026-10-27",
+          "insideElections": "2026-10-15"
+        }
+      },
+      "currentAverage": {
+        "source": "Decision Desk HQ",
+        "asOf": "2026-10-21",
+        "pollWindow": "through October 18, 2026",
+        "dPct": 51.2,
+        "rPct": 43.9
+      },
+      "otherAverages": [
+        {
+          "source": "270toWin",
+          "datesAdministered": "September 20 – October 4, 2026",
+          "updated": "October 21, 2026",
+          "dPct": 51.0,
+          "rPct": 43.2
+        },
+        {
+          "source": "Decision Desk HQ",
+          "datesAdministered": "through October 18, 2026",
+          "updated": "October 21, 2026",
+          "dPct": 51.2,
+          "rPct": 43.9
+        },
+        {
+          "source": "FiftyPlusOne",
+          "datesAdministered": "through October 18, 2026",
+          "updated": "October 21, 2026",
+          "dPct": 49.0,
+          "rPct": 42.0
+        },
+        {
+          "source": "RealClearPolitics",
+          "datesAdministered": "September 18 – October 18, 2026",
+          "updated": "October 21, 2026",
+          "dPct": 48.5,
+          "rPct": 42.7
+        },
+        {
+          "source": "Silver Bulletin",
+          "datesAdministered": "through October 18, 2026",
+          "updated": "October 21, 2026",
+          "dPct": 49.8,
+          "rPct": 42.6
+        }
+      ],
+      "trend": [
+        {
+          "month": "2026-06",
+          "nPolls": 1,
+          "dMean": 51.0,
+          "rMean": 40.0
+        },
+        {
+          "month": "2026-07",
+          "nPolls": 3,
+          "dMean": 45.7,
+          "rMean": 40.3
+        },
+        {
+          "month": "2026-08",
+          "nPolls": 5,
+          "dMean": 50.8,
+          "rMean": 43.0
+        },
+        {
+          "month": "2026-09",
+          "nPolls": 12,
+          "dMean": 49.1,
+          "rMean": 41.5
+        },
+        {
+          "month": "2026-10",
+          "nPolls": 6,
+          "dMean": 49.7,
+          "rMean": 42.3
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "Glengariff Group",
+          "dates": "October 19–22, 2026",
+          "endDate": "2026-10-22",
+          "sampleSize": 600,
+          "population": "LV",
+          "dPct": 51.0,
+          "rPct": 45.0,
+          "moe": 4.0
+        },
+        {
+          "pollster": "Michigan State University/YouGov",
+          "dates": "October 2–19, 2026",
+          "endDate": "2026-10-19",
+          "sampleSize": 836,
+          "population": "LV",
+          "dPct": 52.0,
+          "rPct": 40.0,
+          "moe": 4.4
+        },
+        {
+          "pollster": "Marist University",
+          "dates": "October 15–18, 2026",
+          "endDate": "2026-10-18",
+          "sampleSize": null,
+          "population": "LV",
+          "dPct": 51.0,
+          "rPct": 45.0,
+          "moe": 4.3
+        },
+        {
+          "pollster": "YouGov",
+          "dates": "September 22 – October 4, 2026",
+          "endDate": "2026-10-04",
+          "sampleSize": 3949,
+          "population": "LV",
+          "dPct": 48.0,
+          "rPct": 45.0,
+          "moe": 2.5
+        },
+        {
+          "pollster": "Mitchell Research & Communications",
+          "dates": "October 1, 2026",
+          "endDate": "2026-10-01",
+          "sampleSize": 682,
+          "population": "LV",
+          "dPct": 46.0,
+          "rPct": 39.0,
+          "moe": 3.8
+        }
+      ],
+      "previousGovernor": {
+        "year": 2022,
+        "dPct": 54.47,
+        "rPct": 43.94,
+        "note": null
+      },
+      "pres2024": {
+        "trumpPct": 49.73,
+        "harrisPct": 48.31,
+        "marginRminusD": 1.42
+      },
+      "sources": {
+        "ratings": {
+          "url": "https://en.wikipedia.org/wiki/2026_United_States_gubernatorial_elections#Predictions",
+          "retrieved": "2026-10-28",
+          "note": "Wikipedia predictions table citing Cook (Oct 27), Sabato (Oct 27), Inside Elections (Oct 15). Cook Kansas/Nebraska moves confirmed by Cook Substack post of 2026-10-27; Ohio move to Lean D confirmed by Washington Post/Mediaite 2026-10-23; Alaska to Lean D confirmed by WaPo item 2026-10-13."
+        },
+        "nomineesPollsAverages": {
+          "url": "https://en.wikipedia.org/wiki/2026_Michigan_gubernatorial_election",
+          "retrieved": "2026-10-28",
+          "note": "Aggregate-poll table and general-election poll table on the Wikipedia race page (aggregator figures as transcribed there)."
+        },
+        "previousGovernor": {
+          "url": "https://en.wikipedia.org/wiki/2022_Michigan_gubernatorial_election",
+          "retrieved": "2026-10-28"
+        },
+        "pres2024": {
+          "url": "https://en.wikipedia.org/wiki/2024_United_States_presidential_election#Results_by_state",
+          "retrieved": "2026-10-28"
+        }
+      }
+    },
+    {
+      "state": "Nebraska",
+      "postal": "NE",
+      "incumbent": "Jim Pillen",
+      "incumbentParty": "R",
+      "incumbentStatus": "running",
+      "openSeat": false,
+      "dNominee": "Lynne Walz",
+      "rNominee": "Jim Pillen",
+      "ratings": {
+        "cook": "Lean R",
+        "sabato": "Likely R",
+        "insideElections": "Likely R",
+        "dates": {
+          "cook": "2026-10-27",
+          "sabato": "2026-10-27",
+          "insideElections": "2026-10-15"
+        }
+      },
+      "currentAverage": {
+        "source": "Decision Desk HQ",
+        "asOf": "2026-10-26",
+        "pollWindow": "through October 18, 2026",
+        "dPct": 40.5,
+        "rPct": 43.4
+      },
+      "otherAverages": [
+        {
+          "source": "270toWin",
+          "datesAdministered": "September 28 – October 5, 2026",
+          "updated": "October 20, 2026",
+          "dPct": 40.3,
+          "rPct": 43.7
+        },
+        {
+          "source": "Decision Desk HQ",
+          "datesAdministered": "through October 18, 2026",
+          "updated": "October 26, 2026",
+          "dPct": 40.5,
+          "rPct": 43.4
+        },
+        {
+          "source": "FiftyPlusOne",
+          "datesAdministered": "through October 18, 2026",
+          "updated": "October 25, 2026",
+          "dPct": 40.8,
+          "rPct": 43.3
+        },
+        {
+          "source": "Silver Bulletin",
+          "datesAdministered": "through October 18, 2026",
+          "updated": "October 26, 2026",
+          "dPct": 40.4,
+          "rPct": 43.5
+        }
+      ],
+      "trend": [
+        {
+          "month": "2026-06",
+          "nPolls": 0,
+          "dMean": null,
+          "rMean": null
+        },
+        {
+          "month": "2026-07",
+          "nPolls": 0,
+          "dMean": null,
+          "rMean": null
+        },
+        {
+          "month": "2026-08",
+          "nPolls": 0,
+          "dMean": null,
+          "rMean": null
+        },
+        {
+          "month": "2026-09",
+          "nPolls": 4,
+          "dMean": 36.0,
+          "rMean": 39.5
+        },
+        {
+          "month": "2026-10",
+          "nPolls": 7,
+          "dMean": 41.3,
+          "rMean": 43.7
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "Echelon Insights (R)",
+          "dates": "October 16–23, 2026",
+          "endDate": "2026-10-23",
+          "sampleSize": 407,
+          "population": "LV",
+          "dPct": 40.0,
+          "rPct": 47.0,
+          "moe": 6.3
+        },
+        {
+          "pollster": "Concord Public Opinion Partners (D)",
+          "dates": "October 15–18, 2026",
+          "endDate": "2026-10-18",
+          "sampleSize": 500,
+          "population": "LV",
+          "dPct": 43.0,
+          "rPct": 40.0,
+          "moe": 4.4
+        },
+        {
+          "pollster": "National Public Affairs (R)",
+          "dates": "October 15–18, 2026",
+          "endDate": "2026-10-18",
+          "sampleSize": 598,
+          "population": "LV",
+          "dPct": 41.0,
+          "rPct": 47.0,
+          "moe": 4.0
+        },
+        {
+          "pollster": "Global Strategy Group (D)",
+          "dates": "October 13–18, 2026",
+          "endDate": "2026-10-18",
+          "sampleSize": 800,
+          "population": "LV",
+          "dPct": 39.0,
+          "rPct": 40.0,
+          "moe": 3.5
+        },
+        {
+          "pollster": "Public Policy Polling (D)",
+          "dates": "October 13–14, 2026",
+          "endDate": "2026-10-14",
+          "sampleSize": 571,
+          "population": "RV",
+          "dPct": 43.0,
+          "rPct": 44.0,
+          "moe": 4.1
+        }
+      ],
+      "previousGovernor": {
+        "year": 2022,
+        "dPct": 35.98,
+        "rPct": 59.22,
+        "note": "Percentages include 5,798 write-in votes in the denominator (Wikipedia results box); the 2026 summary table shows 59.74% for Pillen excluding write-ins"
+      },
+      "pres2024": {
+        "trumpPct": 59.32,
+        "harrisPct": 38.86,
+        "marginRminusD": 20.46
+      },
+      "sources": {
+        "ratings": {
+          "url": "https://en.wikipedia.org/wiki/2026_United_States_gubernatorial_elections#Predictions",
+          "retrieved": "2026-10-28",
+          "note": "Wikipedia predictions table citing Cook (Oct 27), Sabato (Oct 27), Inside Elections (Oct 15). Cook Kansas/Nebraska moves confirmed by Cook Substack post of 2026-10-27; Ohio move to Lean D confirmed by Washington Post/Mediaite 2026-10-23; Alaska to Lean D confirmed by WaPo item 2026-10-13."
+        },
+        "nomineesPollsAverages": {
+          "url": "https://en.wikipedia.org/wiki/2026_Nebraska_gubernatorial_election",
+          "retrieved": "2026-10-28",
+          "note": "Aggregate-poll table and general-election poll table on the Wikipedia race page (aggregator figures as transcribed there)."
+        },
+        "previousGovernor": {
+          "url": "https://en.wikipedia.org/wiki/2022_Nebraska_gubernatorial_election",
+          "retrieved": "2026-10-28"
+        },
+        "pres2024": {
+          "url": "https://en.wikipedia.org/wiki/2024_United_States_presidential_election#Results_by_state",
+          "retrieved": "2026-10-28"
+        }
+      }
+    },
+    {
+      "state": "Nevada",
+      "postal": "NV",
+      "incumbent": "Joe Lombardo",
+      "incumbentParty": "R",
+      "incumbentStatus": "running",
+      "openSeat": false,
+      "dNominee": "Aaron Ford",
+      "rNominee": "Joe Lombardo",
+      "ratings": {
+        "cook": "Toss-up",
+        "sabato": "Toss-up",
+        "insideElections": "Tilt R",
+        "dates": {
+          "cook": "2026-10-27",
+          "sabato": "2026-10-27",
+          "insideElections": "2026-10-15"
+        }
+      },
+      "currentAverage": {
+        "source": "Decision Desk HQ",
+        "asOf": "2026-10-27",
+        "pollWindow": "through October 25, 2026",
+        "dPct": 43.5,
+        "rPct": 44.8
+      },
+      "otherAverages": [
+        {
+          "source": "270toWin",
+          "datesAdministered": "September 5–26, 2026",
+          "updated": "October 20, 2026",
+          "dPct": 42.0,
+          "rPct": 42.0
+        },
+        {
+          "source": "Decision Desk HQ",
+          "datesAdministered": "through October 25, 2026",
+          "updated": "October 27, 2026",
+          "dPct": 43.5,
+          "rPct": 44.8
+        },
+        {
+          "source": "FiftyPlusOne",
+          "datesAdministered": "through October 25, 2026",
+          "updated": "October 27, 2026",
+          "dPct": 45.5,
+          "rPct": 44.8
+        },
+        {
+          "source": "RealClearPolitics",
+          "datesAdministered": "September 5–26, 2026",
+          "updated": "October 6, 2026",
+          "dPct": 42.0,
+          "rPct": 42.0
+        },
+        {
+          "source": "Silver Bulletin",
+          "datesAdministered": "through October 25, 2026",
+          "updated": "October 27, 2026",
+          "dPct": 44.6,
+          "rPct": 45.1
+        }
+      ],
+      "trend": [
+        {
+          "month": "2026-06",
+          "nPolls": 1,
+          "dMean": 42.0,
+          "rMean": 51.0
+        },
+        {
+          "month": "2026-07",
+          "nPolls": 3,
+          "dMean": 42.3,
+          "rMean": 48.7
+        },
+        {
+          "month": "2026-08",
+          "nPolls": 0,
+          "dMean": null,
+          "rMean": null
+        },
+        {
+          "month": "2026-09",
+          "nPolls": 3,
+          "dMean": 42.0,
+          "rMean": 42.3
+        },
+        {
+          "month": "2026-10",
+          "nPolls": 3,
+          "dMean": 47.3,
+          "rMean": 45.3
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "Hart Research (D)",
+          "dates": "October 20–25, 2026",
+          "endDate": "2026-10-25",
+          "sampleSize": 950,
+          "population": "LV",
+          "dPct": 49.0,
+          "rPct": 45.0,
+          "moe": 3.5
+        },
+        {
+          "pollster": "RedBox Research (D)",
+          "dates": "October 20–23, 2026",
+          "endDate": "2026-10-23",
+          "sampleSize": 1407,
+          "population": "LV",
+          "dPct": 46.0,
+          "rPct": 43.0,
+          "moe": 3.6
+        },
+        {
+          "pollster": "Global Strategy Group (D)",
+          "dates": "October 8–13, 2026",
+          "endDate": "2026-10-13",
+          "sampleSize": 700,
+          "population": "LV",
+          "dPct": 47.0,
+          "rPct": 48.0,
+          "moe": 3.7
+        },
+        {
+          "pollster": "Concord Public Opinion Partners (D)",
+          "dates": "September 26–30, 2026",
+          "endDate": "2026-09-30",
+          "sampleSize": 565,
+          "population": "LV",
+          "dPct": 42.0,
+          "rPct": 43.0,
+          "moe": 4.1
+        },
+        {
+          "pollster": "Noble Predictive Insights",
+          "dates": "September 22–26, 2026",
+          "endDate": "2026-09-26",
+          "sampleSize": 708,
+          "population": "LV",
+          "dPct": 40.0,
+          "rPct": 42.0,
+          "moe": 3.7
+        }
+      ],
+      "previousGovernor": {
+        "year": 2022,
+        "dPct": 47.3,
+        "rPct": 48.81,
+        "note": null
+      },
+      "pres2024": {
+        "trumpPct": 50.59,
+        "harrisPct": 47.49,
+        "marginRminusD": 3.1
+      },
+      "sources": {
+        "ratings": {
+          "url": "https://en.wikipedia.org/wiki/2026_United_States_gubernatorial_elections#Predictions",
+          "retrieved": "2026-10-28",
+          "note": "Wikipedia predictions table citing Cook (Oct 27), Sabato (Oct 27), Inside Elections (Oct 15). Cook Kansas/Nebraska moves confirmed by Cook Substack post of 2026-10-27; Ohio move to Lean D confirmed by Washington Post/Mediaite 2026-10-23; Alaska to Lean D confirmed by WaPo item 2026-10-13."
+        },
+        "nomineesPollsAverages": {
+          "url": "https://en.wikipedia.org/wiki/2026_Nevada_gubernatorial_election",
+          "retrieved": "2026-10-28",
+          "note": "Aggregate-poll table and general-election poll table on the Wikipedia race page (aggregator figures as transcribed there)."
+        },
+        "previousGovernor": {
+          "url": "https://en.wikipedia.org/wiki/2022_Nevada_gubernatorial_election",
+          "retrieved": "2026-10-28"
+        },
+        "pres2024": {
+          "url": "https://en.wikipedia.org/wiki/2024_United_States_presidential_election#Results_by_state",
+          "retrieved": "2026-10-28"
+        }
+      }
+    },
+    {
+      "state": "Ohio",
+      "postal": "OH",
+      "incumbent": "Mike DeWine",
+      "incumbentParty": "R",
+      "incumbentStatus": "term-limited",
+      "openSeat": true,
+      "dNominee": "Amy Acton",
+      "rNominee": "Vivek Ramaswamy",
+      "ratings": {
+        "cook": "Lean D (flip)",
+        "sabato": "Lean D (flip)",
+        "insideElections": "Toss-up",
+        "dates": {
+          "cook": "2026-10-27",
+          "sabato": "2026-10-27",
+          "insideElections": "2026-10-15"
+        }
+      },
+      "currentAverage": {
+        "source": "Decision Desk HQ",
+        "asOf": "2026-10-27",
+        "pollWindow": "through October 23, 2026",
+        "dPct": 47.7,
+        "rPct": 44.8
+      },
+      "otherAverages": [
+        {
+          "source": "270toWin",
+          "datesAdministered": "September 26 – October 20, 2026",
+          "updated": "October 22, 2026",
+          "dPct": 49.0,
+          "rPct": 45.8
+        },
+        {
+          "source": "Decision Desk HQ",
+          "datesAdministered": "through October 23, 2026",
+          "updated": "October 27, 2026",
+          "dPct": 47.7,
+          "rPct": 44.8
+        },
+        {
+          "source": "FiftyPlusOne",
+          "datesAdministered": "through October 23, 2026",
+          "updated": "October 27, 2026",
+          "dPct": 48.3,
+          "rPct": 45.4
+        },
+        {
+          "source": "RealClearPolitics",
+          "datesAdministered": "September 29 – October 19, 2026",
+          "updated": "October 26, 2026",
+          "dPct": 48.7,
+          "rPct": 44.3
+        },
+        {
+          "source": "Silver Bulletin",
+          "datesAdministered": "through October 20, 2026",
+          "updated": "October 26, 2026",
+          "dPct": 48.6,
+          "rPct": 44.7
+        }
+      ],
+      "trend": [
+        {
+          "month": "2026-06",
+          "nPolls": 4,
+          "dMean": 47.8,
+          "rMean": 46.0
+        },
+        {
+          "month": "2026-07",
+          "nPolls": 0,
+          "dMean": null,
+          "rMean": null
+        },
+        {
+          "month": "2026-08",
+          "nPolls": 2,
+          "dMean": 47.0,
+          "rMean": 47.0
+        },
+        {
+          "month": "2026-09",
+          "nPolls": 5,
+          "dMean": 48.0,
+          "rMean": 44.0
+        },
+        {
+          "month": "2026-10",
+          "nPolls": 11,
+          "dMean": 48.2,
+          "rMean": 45.3
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "RedBox Research (D)",
+          "dates": "October 20–23, 2026",
+          "endDate": "2026-10-23",
+          "sampleSize": 2998,
+          "population": "LV",
+          "dPct": 48.0,
+          "rPct": 44.0,
+          "moe": 4.6
+        },
+        {
+          "pollster": "Echelon Insights (R)",
+          "dates": "October 16–23, 2026",
+          "endDate": "2026-10-23",
+          "sampleSize": 508,
+          "population": "LV",
+          "dPct": 45.0,
+          "rPct": 47.0,
+          "moe": 5.2
+        },
+        {
+          "pollster": "Verasight/VoteHub",
+          "dates": "October 1–20, 2026",
+          "endDate": "2026-10-20",
+          "sampleSize": 531,
+          "population": "LV",
+          "dPct": 46.0,
+          "rPct": 45.0,
+          "moe": 4.2
+        },
+        {
+          "pollster": "Beacon Research (D)/ Shaw & Co. Research (R)",
+          "dates": "October 15–19, 2026",
+          "endDate": "2026-10-19",
+          "sampleSize": 1592,
+          "population": "LV",
+          "dPct": 50.0,
+          "rPct": 48.0,
+          "moe": 2.0
+        },
+        {
+          "pollster": "ActiVote",
+          "dates": "September 27 – October 19, 2026",
+          "endDate": "2026-10-19",
+          "sampleSize": 400,
+          "population": "LV",
+          "dPct": 49.0,
+          "rPct": 51.0,
+          "moe": 4.9
+        }
+      ],
+      "previousGovernor": {
+        "year": 2022,
+        "dPct": 37.38,
+        "rPct": 62.41,
+        "note": null
+      },
+      "pres2024": {
+        "trumpPct": 55.14,
+        "harrisPct": 43.93,
+        "marginRminusD": 11.21
+      },
+      "sources": {
+        "ratings": {
+          "url": "https://en.wikipedia.org/wiki/2026_United_States_gubernatorial_elections#Predictions",
+          "retrieved": "2026-10-28",
+          "note": "Wikipedia predictions table citing Cook (Oct 27), Sabato (Oct 27), Inside Elections (Oct 15). Cook Kansas/Nebraska moves confirmed by Cook Substack post of 2026-10-27; Ohio move to Lean D confirmed by Washington Post/Mediaite 2026-10-23; Alaska to Lean D confirmed by WaPo item 2026-10-13."
+        },
+        "nomineesPollsAverages": {
+          "url": "https://en.wikipedia.org/wiki/2026_Ohio_gubernatorial_election",
+          "retrieved": "2026-10-28",
+          "note": "Aggregate-poll table and general-election poll table on the Wikipedia race page (aggregator figures as transcribed there)."
+        },
+        "previousGovernor": {
+          "url": "https://en.wikipedia.org/wiki/2022_Ohio_gubernatorial_election",
+          "retrieved": "2026-10-28"
+        },
+        "pres2024": {
+          "url": "https://en.wikipedia.org/wiki/2024_United_States_presidential_election#Results_by_state",
+          "retrieved": "2026-10-28"
+        }
+      }
+    },
+    {
+      "state": "Oregon",
+      "postal": "OR",
+      "incumbent": "Tina Kotek",
+      "incumbentParty": "D",
+      "incumbentStatus": "running",
+      "openSeat": false,
+      "dNominee": "Tina Kotek",
+      "rNominee": "Christine Drazan",
+      "ratings": {
+        "cook": "Lean D",
+        "sabato": "Lean D",
+        "insideElections": "Lean D",
+        "dates": {
+          "cook": "2026-10-27",
+          "sabato": "2026-10-27",
+          "insideElections": "2026-10-15"
+        }
+      },
+      "currentAverage": {
+        "source": "Silver Bulletin",
+        "asOf": "2026-10-08",
+        "pollWindow": "through October 1, 2026",
+        "dPct": 45.9,
+        "rPct": 43.9
+      },
+      "otherAverages": [
+        {
+          "source": "Silver Bulletin",
+          "datesAdministered": "through October 1, 2026",
+          "updated": "October 8, 2026",
+          "dPct": 45.9,
+          "rPct": 43.9
+        }
+      ],
+      "trend": [
+        {
+          "month": "2026-06",
+          "nPolls": 1,
+          "dMean": 44.0,
+          "rMean": 48.0
+        },
+        {
+          "month": "2026-07",
+          "nPolls": 0,
+          "dMean": null,
+          "rMean": null
+        },
+        {
+          "month": "2026-08",
+          "nPolls": 0,
+          "dMean": null,
+          "rMean": null
+        },
+        {
+          "month": "2026-09",
+          "nPolls": 2,
+          "dMean": 44.5,
+          "rMean": 46.0
+        },
+        {
+          "month": "2026-10",
+          "nPolls": 2,
+          "dMean": 46.0,
+          "rMean": 43.0
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "GBAO (D)",
+          "dates": "October 1–4, 2026",
+          "endDate": "2026-10-04",
+          "sampleSize": 800,
+          "population": "LV",
+          "dPct": 46.0,
+          "rPct": 42.0,
+          "moe": 3.5
+        },
+        {
+          "pollster": "DHM Research",
+          "dates": "September 24 – October 1, 2026",
+          "endDate": "2026-10-01",
+          "sampleSize": 549,
+          "population": "LV",
+          "dPct": 46.0,
+          "rPct": 44.0,
+          "moe": 4.0
+        },
+        {
+          "pollster": "DHM Research",
+          "dates": "September 17–27, 2026",
+          "endDate": "2026-09-27",
+          "sampleSize": 915,
+          "population": "LV",
+          "dPct": 46.0,
+          "rPct": 47.0,
+          "moe": 3.2
+        },
+        {
+          "pollster": "DHM Research",
+          "dates": "September 3–9, 2026",
+          "endDate": "2026-09-09",
+          "sampleSize": 600,
+          "population": "LV",
+          "dPct": 43.0,
+          "rPct": 45.0,
+          "moe": 4.0
+        },
+        {
+          "pollster": "Public Opinion Strategies (R)",
+          "dates": "June 22–24, 2026",
+          "endDate": "2026-06-24",
+          "sampleSize": 600,
+          "population": "RV",
+          "dPct": 44.0,
+          "rPct": 48.0,
+          "moe": 4.0
+        }
+      ],
+      "previousGovernor": {
+        "year": 2022,
+        "dPct": 46.96,
+        "rPct": 43.54,
+        "note": "Independent Betsy Johnson took 8.62%"
+      },
+      "pres2024": {
+        "trumpPct": 40.97,
+        "harrisPct": 55.27,
+        "marginRminusD": -14.3
+      },
+      "sources": {
+        "ratings": {
+          "url": "https://en.wikipedia.org/wiki/2026_United_States_gubernatorial_elections#Predictions",
+          "retrieved": "2026-10-28",
+          "note": "Wikipedia predictions table citing Cook (Oct 27), Sabato (Oct 27), Inside Elections (Oct 15). Cook Kansas/Nebraska moves confirmed by Cook Substack post of 2026-10-27; Ohio move to Lean D confirmed by Washington Post/Mediaite 2026-10-23; Alaska to Lean D confirmed by WaPo item 2026-10-13."
+        },
+        "nomineesPollsAverages": {
+          "url": "https://en.wikipedia.org/wiki/2026_Oregon_gubernatorial_election",
+          "retrieved": "2026-10-28",
+          "note": "Aggregate-poll table and general-election poll table on the Wikipedia race page (aggregator figures as transcribed there)."
+        },
+        "previousGovernor": {
+          "url": "https://en.wikipedia.org/wiki/2022_Oregon_gubernatorial_election",
+          "retrieved": "2026-10-28"
+        },
+        "pres2024": {
+          "url": "https://en.wikipedia.org/wiki/2024_United_States_presidential_election#Results_by_state",
+          "retrieved": "2026-10-28"
+        }
+      }
+    },
+    {
+      "state": "Texas",
+      "postal": "TX",
+      "incumbent": "Greg Abbott",
+      "incumbentParty": "R",
+      "incumbentStatus": "running",
+      "openSeat": false,
+      "dNominee": "Gina Hinojosa",
+      "rNominee": "Greg Abbott",
+      "ratings": {
+        "cook": "Lean R",
+        "sabato": "Lean R",
+        "insideElections": "Lean R",
+        "dates": {
+          "cook": "2026-10-27",
+          "sabato": "2026-10-27",
+          "insideElections": "2026-10-15"
+        }
+      },
+      "currentAverage": {
+        "source": "Decision Desk HQ",
+        "asOf": "2026-10-27",
+        "pollWindow": "through October 21, 2026",
+        "dPct": 46.4,
+        "rPct": 49.0
+      },
+      "otherAverages": [
+        {
+          "source": "270toWin",
+          "datesAdministered": "October 9–21, 2026",
+          "updated": "October 27, 2026",
+          "dPct": 46.9,
+          "rPct": 50.1
+        },
+        {
+          "source": "Decision Desk HQ",
+          "datesAdministered": "through October 21, 2026",
+          "updated": "October 27, 2026",
+          "dPct": 46.4,
+          "rPct": 49.0
+        },
+        {
+          "source": "FiftyPlusOne",
+          "datesAdministered": "through October 21, 2026",
+          "updated": "October 27, 2026",
+          "dPct": 46.8,
+          "rPct": 49.5
+        },
+        {
+          "source": "RealClearPolitics",
+          "datesAdministered": "October 5–21, 2026",
+          "updated": "October 27, 2026",
+          "dPct": 46.4,
+          "rPct": 49.6
+        },
+        {
+          "source": "Silver Bulletin",
+          "datesAdministered": "through October 20, 2026",
+          "updated": "October 23, 2026",
+          "dPct": 46.7,
+          "rPct": 49.4
+        }
+      ],
+      "trend": [
+        {
+          "month": "2026-06",
+          "nPolls": 5,
+          "dMean": 42.0,
+          "rMean": 50.0
+        },
+        {
+          "month": "2026-07",
+          "nPolls": 5,
+          "dMean": 45.0,
+          "rMean": 47.8
+        },
+        {
+          "month": "2026-08",
+          "nPolls": 5,
+          "dMean": 44.2,
+          "rMean": 47.8
+        },
+        {
+          "month": "2026-09",
+          "nPolls": 14,
+          "dMean": 45.5,
+          "rMean": 48.4
+        },
+        {
+          "month": "2026-10",
+          "nPolls": 17,
+          "dMean": 47.0,
+          "rMean": 48.8
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "ActiVote",
+          "dates": "October 17–21, 2026",
+          "endDate": "2026-10-21",
+          "sampleSize": 400,
+          "population": "LV",
+          "dPct": 48.0,
+          "rPct": 53.0,
+          "moe": 4.9
+        },
+        {
+          "pollster": "Univision/YouGov",
+          "dates": "October 13–21, 2026",
+          "endDate": "2026-10-21",
+          "sampleSize": 1000,
+          "population": "RV",
+          "dPct": 46.0,
+          "rPct": 48.0,
+          "moe": 3.8
+        },
+        {
+          "pollster": "Verasight/VoteHub",
+          "dates": "October 1–20, 2026",
+          "endDate": "2026-10-20",
+          "sampleSize": 509,
+          "population": "LV",
+          "dPct": 46.0,
+          "rPct": 48.0,
+          "moe": 4.3
+        },
+        {
+          "pollster": "Emerson College",
+          "dates": "October 17–19, 2026",
+          "endDate": "2026-10-19",
+          "sampleSize": 1000,
+          "population": "LV",
+          "dPct": 45.0,
+          "rPct": 49.0,
+          "moe": 3.0
+        },
+        {
+          "pollster": "Beacon Research (D)/ Shaw & Co. Research (R)",
+          "dates": "October 15–19, 2026",
+          "endDate": "2026-10-19",
+          "sampleSize": 1398,
+          "population": "LV",
+          "dPct": 47.0,
+          "rPct": 52.0,
+          "moe": 2.5
+        }
+      ],
+      "previousGovernor": {
+        "year": 2022,
+        "dPct": 43.86,
+        "rPct": 54.75,
+        "note": null
+      },
+      "pres2024": {
+        "trumpPct": 56.14,
+        "harrisPct": 42.46,
+        "marginRminusD": 13.68
+      },
+      "sources": {
+        "ratings": {
+          "url": "https://en.wikipedia.org/wiki/2026_United_States_gubernatorial_elections#Predictions",
+          "retrieved": "2026-10-28",
+          "note": "Wikipedia predictions table citing Cook (Oct 27), Sabato (Oct 27), Inside Elections (Oct 15). Cook Kansas/Nebraska moves confirmed by Cook Substack post of 2026-10-27; Ohio move to Lean D confirmed by Washington Post/Mediaite 2026-10-23; Alaska to Lean D confirmed by WaPo item 2026-10-13."
+        },
+        "nomineesPollsAverages": {
+          "url": "https://en.wikipedia.org/wiki/2026_Texas_gubernatorial_election",
+          "retrieved": "2026-10-28",
+          "note": "Aggregate-poll table and general-election poll table on the Wikipedia race page (aggregator figures as transcribed there)."
+        },
+        "previousGovernor": {
+          "url": "https://en.wikipedia.org/wiki/2022_Texas_gubernatorial_election",
+          "retrieved": "2026-10-28"
+        },
+        "pres2024": {
+          "url": "https://en.wikipedia.org/wiki/2024_United_States_presidential_election#Results_by_state",
+          "retrieved": "2026-10-28"
+        }
+      }
+    },
+    {
+      "state": "Wisconsin",
+      "postal": "WI",
+      "incumbent": "Tony Evers",
+      "incumbentParty": "D",
+      "incumbentStatus": "retiring",
+      "openSeat": true,
+      "dNominee": "David Crowley",
+      "rNominee": "Tom Tiffany",
+      "ratings": {
+        "cook": "Toss-up",
+        "sabato": "Lean D",
+        "insideElections": "Toss-up",
+        "dates": {
+          "cook": "2026-10-27",
+          "sabato": "2026-10-27",
+          "insideElections": "2026-10-15"
+        }
+      },
+      "currentAverage": {
+        "source": "Decision Desk HQ",
+        "asOf": "2026-10-17",
+        "pollWindow": "through October 9, 2026",
+        "dPct": 46.8,
+        "rPct": 43.2
+      },
+      "otherAverages": [
+        {
+          "source": "270toWin",
+          "datesAdministered": "September 16 – October 9, 2026",
+          "updated": "October 17, 2026",
+          "dPct": 48.0,
+          "rPct": 44.0
+        },
+        {
+          "source": "Decision Desk HQ",
+          "datesAdministered": "through October 9, 2026",
+          "updated": "October 17, 2026",
+          "dPct": 46.8,
+          "rPct": 43.2
+        },
+        {
+          "source": "FiftyPlusOne",
+          "datesAdministered": "through October 9, 2026",
+          "updated": "October 20, 2026",
+          "dPct": 47.5,
+          "rPct": 43.8
+        },
+        {
+          "source": "RealClearPolitics",
+          "datesAdministered": "July 20 – September 23, 2026",
+          "updated": "October 17, 2026",
+          "dPct": 47.5,
+          "rPct": 44.0
+        },
+        {
+          "source": "Silver Bulletin",
+          "datesAdministered": "through October 9, 2026",
+          "updated": "October 21, 2026",
+          "dPct": 48.7,
+          "rPct": 45.1
+        }
+      ],
+      "trend": [
+        {
+          "month": "2026-06",
+          "nPolls": 0,
+          "dMean": null,
+          "rMean": null
+        },
+        {
+          "month": "2026-07",
+          "nPolls": 1,
+          "dMean": 46.0,
+          "rMean": 43.0
+        },
+        {
+          "month": "2026-08",
+          "nPolls": 4,
+          "dMean": 47.8,
+          "rMean": 43.8
+        },
+        {
+          "month": "2026-09",
+          "nPolls": 1,
+          "dMean": 49.0,
+          "rMean": 46.0
+        },
+        {
+          "month": "2026-10",
+          "nPolls": 2,
+          "dMean": 47.5,
+          "rMean": 43.0
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "YouGov",
+          "dates": "September 22 – October 9, 2026",
+          "endDate": "2026-10-09",
+          "sampleSize": 1715,
+          "population": "A",
+          "dPct": 46.0,
+          "rPct": 42.0,
+          "moe": null
+        },
+        {
+          "pollster": "Z to A Research (D)",
+          "dates": "September 28 – October 1, 2026",
+          "endDate": "2026-10-01",
+          "sampleSize": 662,
+          "population": "LV",
+          "dPct": 49.0,
+          "rPct": 44.0,
+          "moe": null
+        },
+        {
+          "pollster": "Marquette University",
+          "dates": "September 16–23, 2026",
+          "endDate": "2026-09-23",
+          "sampleSize": 692,
+          "population": "LV",
+          "dPct": 49.0,
+          "rPct": 46.0,
+          "moe": 4.8
+        },
+        {
+          "pollster": "Marquette University",
+          "dates": "August 12–20, 2026",
+          "endDate": "2026-08-20",
+          "sampleSize": 738,
+          "population": "LV",
+          "dPct": 49.0,
+          "rPct": 44.0,
+          "moe": 4.5
+        },
+        {
+          "pollster": "TIPP Insights (R)",
+          "dates": "August 14–18, 2026",
+          "endDate": "2026-08-18",
+          "sampleSize": 1199,
+          "population": "LV",
+          "dPct": 47.0,
+          "rPct": 43.0,
+          "moe": 3.1
+        }
+      ],
+      "previousGovernor": {
+        "year": 2022,
+        "dPct": 51.15,
+        "rPct": 47.75,
+        "note": null
+      },
+      "pres2024": {
+        "trumpPct": 49.6,
+        "harrisPct": 48.74,
+        "marginRminusD": 0.86
+      },
+      "sources": {
+        "ratings": {
+          "url": "https://en.wikipedia.org/wiki/2026_United_States_gubernatorial_elections#Predictions",
+          "retrieved": "2026-10-28",
+          "note": "Wikipedia predictions table citing Cook (Oct 27), Sabato (Oct 27), Inside Elections (Oct 15). Cook Kansas/Nebraska moves confirmed by Cook Substack post of 2026-10-27; Ohio move to Lean D confirmed by Washington Post/Mediaite 2026-10-23; Alaska to Lean D confirmed by WaPo item 2026-10-13."
+        },
+        "nomineesPollsAverages": {
+          "url": "https://en.wikipedia.org/wiki/2026_Wisconsin_gubernatorial_election",
+          "retrieved": "2026-10-28",
+          "note": "Aggregate-poll table and general-election poll table on the Wikipedia race page (aggregator figures as transcribed there)."
+        },
+        "previousGovernor": {
+          "url": "https://en.wikipedia.org/wiki/2022_Wisconsin_gubernatorial_election",
+          "retrieved": "2026-10-28"
+        },
+        "pres2024": {
+          "url": "https://en.wikipedia.org/wiki/2024_United_States_presidential_election#Results_by_state",
+          "retrieved": "2026-10-28"
+        }
+      }
+    }
+  ],
+  "houseRatings": {
+    "source": "Cook Political Report (via 270toWin mirror of Cook House ratings; Cook site itself is paywalled/403)",
+    "date": "2026-10-23",
+    "counts": {
+      "solidD": 186,
+      "likelyD": 18,
+      "leanD": 16,
+      "tossUp": 17,
+      "leanR": 17,
+      "likelyR": 13,
+      "solidR": 168
+    },
+    "totals": {
+      "dFavored": 220,
+      "rFavored": 198,
+      "tossUp": 17,
+      "seats": 435,
+      "majority": 218
+    },
+    "tossUpByHoldingParty": {
+      "D": 4,
+      "R": 12,
+      "newSeat": 1
+    },
+    "sources": [
+      {
+        "url": "https://www.270towin.com/2026-house-election/table/cook-political-report-2026-house-ratings",
+        "retrieved": "2026-10-28",
+        "note": "Table \"As of October 23, 2026\" lists Likely D 18, Lean D 16, Toss-up 17, Lean R 17, Likely R 13 with every district; Solid D 186 / Solid R 168 decoded from the 435-district Cook map code embedded on the same page (sums to 435)"
+      },
+      {
+        "url": "https://newsweek.com/map-shows-closest-house-races-as-cook-shifts-19-seats-toward-democrats-12611217",
+        "retrieved": "2026-10-28",
+        "note": "Newsweek (Cook as of Oct 23): Solid D 186, Solid R 168, Likely D 17, Lean D 16, Toss Up 17, Lean R 17, Likely R 13 -- its Likely D 17 sums to 434; 270toWin lists 18 named Likely D districts, so 18 is used"
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/2026_United_States_House_of_Representatives_election_ratings",
+        "retrieved": "2026-10-28",
+        "note": "Per-district Cook (Oct 23), Inside Elections (Oct 15), Sabato (Oct 27) ratings; Cook column matches the 270toWin list exactly"
+      }
+    ],
+    "previousSnapshot": {
+      "date": "2026-10-09",
+      "counts": {
+        "solidD": 185,
+        "likelyD": 16,
+        "leanD": 12,
+        "tossUp": 21,
+        "leanR": 9,
+        "likelyR": 18,
+        "solidR": 174
+      },
+      "source": {
+        "url": "https://www.newsweek.com/how-midterm-forecast-maps-compare-previous-elections-12565502",
+        "retrieved": "2026-10-28",
+        "note": "As summarized by web search; not independently verified"
+      }
+    }
+  },
+  "houseDistricts": [
+    {
+      "district": "CA-22",
+      "state": "CA",
+      "cookRating": "Toss-up",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Toss-up",
+      "sabatoRating": "Lean D (flip)",
+      "heldBy": "R",
+      "incumbent": "David Valadao",
+      "incumbentParty": "R",
+      "incumbentRunning": true,
+      "outgoingMember": null,
+      "openSeat": false,
+      "dNominee": "Randy Villegas",
+      "rNominee": "David Valadao",
+      "otherCandidates": [],
+      "house2024MarginRminusD": 6.8,
+      "house2024Basis": "OLD 2022-2024 lines (district redrawn for 2026; 2024 result on new lines not available)",
+      "pres2024MarginRminusD": 1.8,
+      "pres2024Basis": "NEW 2026 lines (district redrawn)",
+      "fec": {
+        "d": {
+          "cashOnHand": 962352,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6CA22190"
+        },
+        "r": {
+          "cashOnHand": 1711651,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H2CA20094"
+        }
+      },
+      "notes": null
+    },
+    {
+      "district": "FL-14",
+      "state": "FL",
+      "cookRating": "Toss-up",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Toss-up",
+      "sabatoRating": "Toss-up",
+      "heldBy": "D",
+      "incumbent": "Kathy Castor",
+      "incumbentParty": "D",
+      "incumbentRunning": true,
+      "outgoingMember": null,
+      "openSeat": false,
+      "dNominee": "Kathy Castor",
+      "rNominee": "Mike Beltran",
+      "otherCandidates": ["Brian Lambert (Libertarian)"],
+      "house2024MarginRminusD": -15.3,
+      "house2024Basis": "OLD 2022-2024 lines (district redrawn for 2026; 2024 result on new lines not available)",
+      "pres2024MarginRminusD": 10.5,
+      "pres2024Basis": "NEW 2026 lines (district redrawn)",
+      "fec": {
+        "d": {
+          "cashOnHand": 577435,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6FL11126"
+        },
+        "r": {
+          "cashOnHand": 1731518,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6FL14237"
+        }
+      },
+      "notes": null
+    },
+    {
+      "district": "FL-22",
+      "state": "FL",
+      "cookRating": "Toss-up",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Tilt R (flip)",
+      "sabatoRating": "Toss-up",
+      "heldBy": null,
+      "incumbent": null,
+      "incumbentParty": null,
+      "incumbentRunning": false,
+      "outgoingMember": null,
+      "openSeat": true,
+      "dNominee": "Pia Dandiya",
+      "rNominee": "Casey Askar",
+      "otherCandidates": [],
+      "house2024MarginRminusD": null,
+      "house2024Basis": "n/a (new seat; no comparable 2024 result)",
+      "pres2024MarginRminusD": 10.2,
+      "pres2024Basis": "NEW 2026 lines (district redrawn)",
+      "fec": {
+        "d": {
+          "cashOnHand": 735105,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6FL21059"
+        },
+        "r": {
+          "cashOnHand": 1891162,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6FL22248"
+        }
+      },
+      "notes": "New seat created by Florida's 2026 map (old FL-22 incumbent Lois Frankel now runs in FL-23)"
+    },
+    {
+      "district": "IA-02",
+      "state": "IA",
+      "cookRating": "Toss-up",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Toss-up",
+      "sabatoRating": "Lean D (flip)",
+      "heldBy": "R",
+      "incumbent": null,
+      "incumbentParty": null,
+      "incumbentRunning": false,
+      "outgoingMember": "Ashley Hinson",
+      "openSeat": true,
+      "dNominee": "Lindsay James",
+      "rNominee": "Joe Mitchell",
+      "otherCandidates": ["Dave Bushaw (Independent)", "Rick Stewart (Libertarian)"],
+      "house2024MarginRminusD": 15.6,
+      "house2024Basis": "same lines (district unchanged for 2026)",
+      "pres2024MarginRminusD": 9.9,
+      "pres2024Basis": "2026 lines (district unchanged from 2024)",
+      "fec": {
+        "d": {
+          "cashOnHand": 265953,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6IA02211"
+        },
+        "r": {
+          "cashOnHand": 545534,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6IA02237"
+        }
+      },
+      "notes": "Open: Ashley Hinson (R) running for U.S. Senate"
+    },
+    {
+      "district": "KY-06",
+      "state": "KY",
+      "cookRating": "Toss-up",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Tilt R",
+      "sabatoRating": "Toss-up",
+      "heldBy": "R",
+      "incumbent": null,
+      "incumbentParty": null,
+      "incumbentRunning": false,
+      "outgoingMember": "Andy Barr",
+      "openSeat": true,
+      "dNominee": "Zach Dembo",
+      "rNominee": "Ralph Alvarado",
+      "otherCandidates": ["Jay Bowman (Independent)", "Pete Lynch (Kentucky)"],
+      "house2024MarginRminusD": 26.8,
+      "house2024Basis": "same lines (district unchanged for 2026)",
+      "pres2024MarginRminusD": 15.0,
+      "pres2024Basis": "2026 lines (district unchanged from 2024)",
+      "fec": {
+        "d": {
+          "cashOnHand": 620330,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6KY06184"
+        },
+        "r": {
+          "cashOnHand": 180812,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6KY06192"
+        }
+      },
+      "notes": "Open: Andy Barr (R) running for U.S. Senate"
+    },
+    {
+      "district": "MI-04",
+      "state": "MI",
+      "cookRating": "Toss-up",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Tilt R",
+      "sabatoRating": "Toss-up",
+      "heldBy": "R",
+      "incumbent": "Bill Huizenga",
+      "incumbentParty": "R",
+      "incumbentRunning": true,
+      "outgoingMember": null,
+      "openSeat": false,
+      "dNominee": "Sean McCann",
+      "rNominee": "Bill Huizenga",
+      "otherCandidates": ["Shafina Che Barnett (Green)"],
+      "house2024MarginRminusD": 11.7,
+      "house2024Basis": "same lines (district unchanged for 2026)",
+      "pres2024MarginRminusD": 5.5,
+      "pres2024Basis": "2026 lines (district unchanged from 2024)",
+      "fec": {
+        "d": {
+          "cashOnHand": 1034442,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6MI04204"
+        },
+        "r": {
+          "cashOnHand": 394222,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H0MI02094"
+        }
+      },
+      "notes": null
+    },
+    {
+      "district": "MI-07",
+      "state": "MI",
+      "cookRating": "Toss-up",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Toss-up",
+      "sabatoRating": "Toss-up",
+      "heldBy": "R",
+      "incumbent": "Tom Barrett",
+      "incumbentParty": "R",
+      "incumbentRunning": true,
+      "outgoingMember": null,
+      "openSeat": false,
+      "dNominee": "William Lawrence",
+      "rNominee": "Tom Barrett",
+      "otherCandidates": ["Shane Dedrick (Green)"],
+      "house2024MarginRminusD": 3.7,
+      "house2024Basis": "same lines (district unchanged for 2026)",
+      "pres2024MarginRminusD": 1.2,
+      "pres2024Basis": "2026 lines (district unchanged from 2024)",
+      "fec": {
+        "d": {
+          "cashOnHand": 628966,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6MI07298"
+        },
+        "r": {
+          "cashOnHand": 1039763,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H2MI07123"
+        }
+      },
+      "notes": null
+    },
+    {
+      "district": "MI-10",
+      "state": "MI",
+      "cookRating": "Toss-up",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Tilt R",
+      "sabatoRating": "Toss-up",
+      "heldBy": "R",
+      "incumbent": null,
+      "incumbentParty": null,
+      "incumbentRunning": false,
+      "outgoingMember": "John James",
+      "openSeat": true,
+      "dNominee": "Christina Hines",
+      "rNominee": "Mike Bouchard Jr.",
+      "otherCandidates": [
+        "Andrea L. Kirby (Working Class)",
+        "Kwabena Nkromo (Green)",
+        "Mike Saliba (Libertarian)"
+      ],
+      "house2024MarginRminusD": 6.1,
+      "house2024Basis": "same lines (district unchanged for 2026)",
+      "pres2024MarginRminusD": 6.5,
+      "pres2024Basis": "2026 lines (district unchanged from 2024)",
+      "fec": {
+        "d": {
+          "cashOnHand": 1007628,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6MI10276"
+        },
+        "r": {
+          "cashOnHand": 1573470,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6MI10359"
+        }
+      },
+      "notes": "Open: John James (R) running for governor"
+    },
+    {
+      "district": "MT-01",
+      "state": "MT",
+      "cookRating": "Toss-up",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Tilt R",
+      "sabatoRating": "Toss-up",
+      "heldBy": "R",
+      "incumbent": null,
+      "incumbentParty": null,
+      "incumbentRunning": false,
+      "outgoingMember": "Ryan Zinke",
+      "openSeat": true,
+      "dNominee": "Sam Forstag",
+      "rNominee": "Aaron Flint",
+      "otherCandidates": ["Nick Sheedy (Libertarian)"],
+      "house2024MarginRminusD": 7.7,
+      "house2024Basis": "same lines (district unchanged for 2026)",
+      "pres2024MarginRminusD": 11.5,
+      "pres2024Basis": "2026 lines (district unchanged from 2024)",
+      "fec": {
+        "d": {
+          "cashOnHand": 726126,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6MT01137"
+        },
+        "r": {
+          "cashOnHand": 408153,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6MT01152"
+        }
+      },
+      "notes": "Open: Ryan Zinke (R) retiring"
+    },
+    {
+      "district": "NC-01",
+      "state": "NC",
+      "cookRating": "Toss-up",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Toss-up",
+      "sabatoRating": "Lean D",
+      "heldBy": "D",
+      "incumbent": "Don Davis",
+      "incumbentParty": "D",
+      "incumbentRunning": true,
+      "outgoingMember": null,
+      "openSeat": false,
+      "dNominee": "Don Davis",
+      "rNominee": "Laurie Buckhout",
+      "otherCandidates": ["Tom Bailey (Libertarian)"],
+      "house2024MarginRminusD": -1.7,
+      "house2024Basis": "OLD 2022-2024 lines (district redrawn for 2026; 2024 result on new lines not available)",
+      "pres2024MarginRminusD": 11.5,
+      "pres2024Basis": "NEW 2026 lines (district redrawn)",
+      "fec": {
+        "d": {
+          "cashOnHand": 825818,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H2NC02287"
+        },
+        "r": {
+          "cashOnHand": 1437901,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H4NC01137"
+        }
+      },
+      "notes": null
+    },
+    {
+      "district": "NY-17",
+      "state": "NY",
+      "cookRating": "Toss-up",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Toss-up",
+      "sabatoRating": "Toss-up",
+      "heldBy": "R",
+      "incumbent": "Mike Lawler",
+      "incumbentParty": "R",
+      "incumbentRunning": true,
+      "outgoingMember": null,
+      "openSeat": false,
+      "dNominee": "Cait Conley",
+      "rNominee": "Mike Lawler",
+      "otherCandidates": [],
+      "house2024MarginRminusD": 6.3,
+      "house2024Basis": "same lines (district unchanged for 2026)",
+      "pres2024MarginRminusD": -0.5,
+      "pres2024Basis": "2026 lines (district unchanged from 2024)",
+      "fec": {
+        "d": {
+          "cashOnHand": 948540,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6NY17171"
+        },
+        "r": {
+          "cashOnHand": 1959524,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H2NY17162"
+        }
+      },
+      "notes": null
+    },
+    {
+      "district": "OH-07",
+      "state": "OH",
+      "cookRating": "Toss-up",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Toss-up",
+      "sabatoRating": "Toss-up",
+      "heldBy": "R",
+      "incumbent": "Max Miller",
+      "incumbentParty": "R",
+      "incumbentRunning": true,
+      "outgoingMember": null,
+      "openSeat": false,
+      "dNominee": "Brian Poindexter",
+      "rNominee": "Max Miller",
+      "otherCandidates": [],
+      "house2024MarginRminusD": 15.0,
+      "house2024Basis": "OLD 2022-2024 lines (district redrawn for 2026; 2024 result on new lines not available)",
+      "pres2024MarginRminusD": 11.0,
+      "pres2024Basis": "NEW 2026 lines (district redrawn)",
+      "fec": {
+        "d": {
+          "cashOnHand": 793675,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6OH07168"
+        },
+        "r": {
+          "cashOnHand": 135629,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H2OH16051"
+        }
+      },
+      "notes": "Old OH-07 lines; 2024 race also had an independent at 12.8%"
+    },
+    {
+      "district": "OH-09",
+      "state": "OH",
+      "cookRating": "Toss-up",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Toss-up",
+      "sabatoRating": "Toss-up",
+      "heldBy": "D",
+      "incumbent": "Marcy Kaptur",
+      "incumbentParty": "D",
+      "incumbentRunning": true,
+      "outgoingMember": null,
+      "openSeat": false,
+      "dNominee": "Marcy Kaptur",
+      "rNominee": "Derek Merrin",
+      "otherCandidates": ["Matthew Althaus (Libertarian)"],
+      "house2024MarginRminusD": -0.7,
+      "house2024Basis": "OLD 2022-2024 lines (district redrawn for 2026; 2024 result on new lines not available)",
+      "pres2024MarginRminusD": 10.5,
+      "pres2024Basis": "NEW 2026 lines (district redrawn)",
+      "fec": {
+        "d": {
+          "cashOnHand": 697508,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H2OH09031"
+        },
+        "r": {
+          "cashOnHand": 449466,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H4OH09169"
+        }
+      },
+      "notes": null
+    },
+    {
+      "district": "PA-08",
+      "state": "PA",
+      "cookRating": "Toss-up",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Tilt D (flip)",
+      "sabatoRating": "Lean D (flip)",
+      "heldBy": "R",
+      "incumbent": "Rob Bresnahan",
+      "incumbentParty": "R",
+      "incumbentRunning": true,
+      "outgoingMember": null,
+      "openSeat": false,
+      "dNominee": "Paige Cognetti",
+      "rNominee": "Rob Bresnahan",
+      "otherCandidates": [],
+      "house2024MarginRminusD": 1.6,
+      "house2024Basis": "same lines (district unchanged for 2026)",
+      "pres2024MarginRminusD": 8.4,
+      "pres2024Basis": "2026 lines (district unchanged from 2024)",
+      "fec": {
+        "d": {
+          "cashOnHand": 243672,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6PA08293"
+        },
+        "r": {
+          "cashOnHand": 732724,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H4PA08124"
+        }
+      },
+      "notes": null
+    },
+    {
+      "district": "TX-15",
+      "state": "TX",
+      "cookRating": "Toss-up",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Toss-up",
+      "sabatoRating": "Lean D (flip)",
+      "heldBy": "R",
+      "incumbent": "Monica De La Cruz",
+      "incumbentParty": "R",
+      "incumbentRunning": true,
+      "outgoingMember": null,
+      "openSeat": false,
+      "dNominee": "Bobby Pulido",
+      "rNominee": "Monica De La Cruz",
+      "otherCandidates": [],
+      "house2024MarginRminusD": 14.2,
+      "house2024Basis": "OLD 2022-2024 lines (district redrawn for 2026; 2024 result on new lines not available)",
+      "pres2024MarginRminusD": 17.8,
+      "pres2024Basis": "NEW 2026 lines (district redrawn)",
+      "fec": {
+        "d": {
+          "cashOnHand": 1269454,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6TX15246"
+        },
+        "r": {
+          "cashOnHand": 393812,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H0TX15124"
+        }
+      },
+      "notes": null
+    },
+    {
+      "district": "TX-35",
+      "state": "TX",
+      "cookRating": "Toss-up",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Lean R (flip)",
+      "sabatoRating": "Toss-up",
+      "heldBy": "D",
+      "incumbent": null,
+      "incumbentParty": null,
+      "incumbentRunning": false,
+      "outgoingMember": null,
+      "openSeat": true,
+      "dNominee": "Johnny Garcia",
+      "rNominee": "Carlos De La Cruz",
+      "otherCandidates": [],
+      "house2024MarginRminusD": null,
+      "house2024Basis": "n/a (new seat; no comparable 2024 result)",
+      "pres2024MarginRminusD": 10.4,
+      "pres2024Basis": "NEW 2026 lines (district redrawn)",
+      "fec": {
+        "d": {
+          "cashOnHand": 149503,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6TX35095"
+        },
+        "r": {
+          "cashOnHand": 312607,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6TX35087"
+        }
+      },
+      "notes": "New seat under Texas's 2025 map; old TX-35 (Greg Casar, D, Austin-San Antonio) was dismantled and Casar moved to another district. Cook/270toWin count it as a D-held seat."
+    },
+    {
+      "district": "VA-01",
+      "state": "VA",
+      "cookRating": "Toss-up",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Lean R",
+      "sabatoRating": "Toss-up",
+      "heldBy": "R",
+      "incumbent": "Rob Wittman",
+      "incumbentParty": "R",
+      "incumbentRunning": true,
+      "outgoingMember": null,
+      "openSeat": false,
+      "dNominee": "Shannon Taylor",
+      "rNominee": "Rob Wittman",
+      "otherCandidates": [],
+      "house2024MarginRminusD": 12.8,
+      "house2024Basis": "same lines (district unchanged for 2026)",
+      "pres2024MarginRminusD": 4.9,
+      "pres2024Basis": "2026 lines (district unchanged from 2024)",
+      "fec": {
+        "d": {
+          "cashOnHand": 598734,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6VA01299"
+        },
+        "r": {
+          "cashOnHand": 797346,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H8VA01147"
+        }
+      },
+      "notes": null
+    },
+    {
+      "district": "AK-AL",
+      "state": "AK",
+      "cookRating": "Lean R",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Likely R",
+      "sabatoRating": "Lean R",
+      "heldBy": "R",
+      "incumbent": "Nick Begich III",
+      "incumbentParty": "R",
+      "incumbentRunning": true,
+      "outgoingMember": null,
+      "openSeat": false,
+      "dNominee": "Eric Hafner",
+      "rNominee": "Nick Begich III",
+      "otherCandidates": ["Bill Hill (Independent)", "Jim McDermott (Libertarian)"],
+      "house2024MarginRminusD": 2.4,
+      "house2024Basis": "same lines (district unchanged for 2026)",
+      "pres2024MarginRminusD": 13.1,
+      "pres2024Basis": "2026 lines (district unchanged from 2024)",
+      "fec": {
+        "d": {
+          "cashOnHand": null,
+          "coverageEnd": null,
+          "fecCandidateId": "H4AK00164",
+          "note": "FEC lists the candidate but no financial reports"
+        },
+        "r": {
+          "cashOnHand": 1782867,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H2AK01083"
+        }
+      },
+      "notes": "Ranked-choice final round (Begich 51.2 vs Peltola 48.8); first-choice margin was ~2.0"
+    },
+    {
+      "district": "AL-02",
+      "state": "AL",
+      "cookRating": "Lean R (flip)",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Lean R (flip)",
+      "sabatoRating": "Toss-up",
+      "heldBy": "D",
+      "incumbent": "Shomari Figures",
+      "incumbentParty": "D",
+      "incumbentRunning": true,
+      "outgoingMember": null,
+      "openSeat": false,
+      "dNominee": "Shomari Figures",
+      "rNominee": "Rhett Marques",
+      "otherCandidates": [],
+      "house2024MarginRminusD": -9.2,
+      "house2024Basis": "OLD 2022-2024 lines (district redrawn for 2026; 2024 result on new lines not available)",
+      "pres2024MarginRminusD": 14.3,
+      "pres2024Basis": "NEW 2026 lines (district redrawn)",
+      "fec": {
+        "d": {
+          "cashOnHand": 1197689,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H4AL02170"
+        },
+        "r": {
+          "cashOnHand": 178057,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6AL01086"
+        }
+      },
+      "notes": "Under the new 2026 Alabama map, incumbents Shomari Figures (D) and Barry Moore (R, from old AL-01) were both placed here; Moore is running for U.S. Senate, Figures is the D nominee"
+    },
+    {
+      "district": "AZ-02",
+      "state": "AZ",
+      "cookRating": "Lean R",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Likely R",
+      "sabatoRating": "Lean R",
+      "heldBy": "R",
+      "incumbent": "Eli Crane",
+      "incumbentParty": "R",
+      "incumbentRunning": true,
+      "outgoingMember": null,
+      "openSeat": false,
+      "dNominee": "Jonathan Nez",
+      "rNominee": "Eli Crane",
+      "otherCandidates": ["Curtis Goodwin (Libertarian)"],
+      "house2024MarginRminusD": 9.0,
+      "house2024Basis": "same lines (district unchanged for 2026)",
+      "pres2024MarginRminusD": 14.9,
+      "pres2024Basis": "2026 lines (district unchanged from 2024)",
+      "fec": {
+        "d": {
+          "cashOnHand": 506072,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H4AZ02184"
+        },
+        "r": {
+          "cashOnHand": 1349063,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H2AZ01354"
+        }
+      },
+      "notes": null
+    },
+    {
+      "district": "CO-04",
+      "state": "CO",
+      "cookRating": "Lean R",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Solid R",
+      "sabatoRating": "Lean R",
+      "heldBy": "R",
+      "incumbent": "Lauren Boebert",
+      "incumbentParty": "R",
+      "incumbentRunning": true,
+      "outgoingMember": null,
+      "openSeat": false,
+      "dNominee": "Eileen Laubacher",
+      "rNominee": "Lauren Boebert",
+      "otherCandidates": ["Douglas Mangeris (Libertarian)"],
+      "house2024MarginRminusD": 11.6,
+      "house2024Basis": "same lines (district unchanged for 2026)",
+      "pres2024MarginRminusD": 18.2,
+      "pres2024Basis": "2026 lines (district unchanged from 2024)",
+      "fec": {
+        "d": {
+          "cashOnHand": 1846288,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6CO04202"
+        },
+        "r": {
+          "cashOnHand": 274162,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H0CO03165"
+        }
+      },
+      "notes": null
+    },
+    {
+      "district": "CO-05",
+      "state": "CO",
+      "cookRating": "Lean R",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Tilt R",
+      "sabatoRating": "Toss-up",
+      "heldBy": "R",
+      "incumbent": "Jeff Crank",
+      "incumbentParty": "R",
+      "incumbentRunning": true,
+      "outgoingMember": null,
+      "openSeat": false,
+      "dNominee": "Jessica Killin",
+      "rNominee": "Jeff Crank",
+      "otherCandidates": ["Mark Elworth (Libertarian)", "Christopher Mitchell (Constitution)"],
+      "house2024MarginRminusD": 13.8,
+      "house2024Basis": "same lines (district unchanged for 2026)",
+      "pres2024MarginRminusD": 9.0,
+      "pres2024Basis": "2026 lines (district unchanged from 2024)",
+      "fec": {
+        "d": {
+          "cashOnHand": 507728,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6CO05324"
+        },
+        "r": {
+          "cashOnHand": 542836,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6CO05142"
+        }
+      },
+      "notes": null
+    },
+    {
+      "district": "FL-13",
+      "state": "FL",
+      "cookRating": "Lean R",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Lean R",
+      "sabatoRating": "Lean R",
+      "heldBy": "R",
+      "incumbent": "Anna Paulina Luna",
+      "incumbentParty": "R",
+      "incumbentRunning": true,
+      "outgoingMember": null,
+      "openSeat": false,
+      "dNominee": "Leela Gray",
+      "rNominee": "Anna Paulina Luna",
+      "otherCandidates": ["Tony D'Arrigo (Independent)"],
+      "house2024MarginRminusD": 9.6,
+      "house2024Basis": "OLD 2022-2024 lines (district redrawn for 2026; 2024 result on new lines not available)",
+      "pres2024MarginRminusD": 13.3,
+      "pres2024Basis": "NEW 2026 lines (district redrawn)",
+      "fec": {
+        "d": {
+          "cashOnHand": 656423,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6FL13312"
+        },
+        "r": {
+          "cashOnHand": 746955,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H0FL13158"
+        }
+      },
+      "notes": null
+    },
+    {
+      "district": "FL-27",
+      "state": "FL",
+      "cookRating": "Lean R",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Lean R",
+      "sabatoRating": "Lean R",
+      "heldBy": "R",
+      "incumbent": "María Elvira Salazar",
+      "incumbentParty": "R",
+      "incumbentRunning": true,
+      "outgoingMember": null,
+      "openSeat": false,
+      "dNominee": "Eliott Rodriguez",
+      "rNominee": "María Elvira Salazar",
+      "otherCandidates": [],
+      "house2024MarginRminusD": 20.8,
+      "house2024Basis": "OLD 2022-2024 lines (district redrawn for 2026; 2024 result on new lines not available)",
+      "pres2024MarginRminusD": 14.5,
+      "pres2024Basis": "NEW 2026 lines (district redrawn)",
+      "fec": {
+        "d": {
+          "cashOnHand": 621791,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6FL27098"
+        },
+        "r": {
+          "cashOnHand": 1680478,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H8FL27185"
+        }
+      },
+      "notes": null
+    },
+    {
+      "district": "ME-02",
+      "state": "ME",
+      "cookRating": "Lean R (flip)",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Lean R (flip)",
+      "sabatoRating": "Lean R (flip)",
+      "heldBy": "D",
+      "incumbent": null,
+      "incumbentParty": null,
+      "incumbentRunning": false,
+      "outgoingMember": "Jared Golden",
+      "openSeat": true,
+      "dNominee": "Matthew Dunlap",
+      "rNominee": "Paul LePage",
+      "otherCandidates": [],
+      "house2024MarginRminusD": -0.7,
+      "house2024Basis": "same lines (district unchanged for 2026)",
+      "pres2024MarginRminusD": 9.0,
+      "pres2024Basis": "2026 lines (district unchanged from 2024)",
+      "fec": {
+        "d": {
+          "cashOnHand": 443968,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6ME02171"
+        },
+        "r": {
+          "cashOnHand": 848224,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6ME02148"
+        }
+      },
+      "notes": "Open: Jared Golden (D) retiring"
+    },
+    {
+      "district": "MN-01",
+      "state": "MN",
+      "cookRating": "Lean R",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Likely R",
+      "sabatoRating": "Lean R",
+      "heldBy": "R",
+      "incumbent": "Brad Finstad",
+      "incumbentParty": "R",
+      "incumbentRunning": true,
+      "outgoingMember": null,
+      "openSeat": false,
+      "dNominee": "Jake Johnson",
+      "rNominee": "Brad Finstad",
+      "otherCandidates": [],
+      "house2024MarginRminusD": 17.1,
+      "house2024Basis": "same lines (district unchanged for 2026)",
+      "pres2024MarginRminusD": 12.0,
+      "pres2024Basis": "2026 lines (district unchanged from 2024)",
+      "fec": {
+        "d": {
+          "cashOnHand": 561094,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6MN01190"
+        },
+        "r": {
+          "cashOnHand": 603622,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H2MN01223"
+        }
+      },
+      "notes": null
+    },
+    {
+      "district": "NV-02",
+      "state": "NV",
+      "cookRating": "Lean R",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Lean R",
+      "sabatoRating": "Lean R",
+      "heldBy": "R",
+      "incumbent": null,
+      "incumbentParty": null,
+      "incumbentRunning": false,
+      "outgoingMember": "Mark Amodei",
+      "openSeat": true,
+      "dNominee": "Teresa Benitez-Thompson",
+      "rNominee": "David Flippo",
+      "otherCandidates": ["Lynn Chapman (Independent American)"],
+      "house2024MarginRminusD": 18.9,
+      "house2024Basis": "same lines (district unchanged for 2026)",
+      "pres2024MarginRminusD": 13.9,
+      "pres2024Basis": "2026 lines (district unchanged from 2024)",
+      "fec": {
+        "d": {
+          "cashOnHand": 181849,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6NV02362"
+        },
+        "r": {
+          "cashOnHand": 161162,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H4NV04108"
+        }
+      },
+      "notes": "Open: Mark Amodei (R) retiring; 2024 race had no Democratic nominee; margin is Amodei (R) vs. independent Greg Kidd"
+    },
+    {
+      "district": "NY-21",
+      "state": "NY",
+      "cookRating": "Lean R",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Lean R",
+      "sabatoRating": "Lean R",
+      "heldBy": "R",
+      "incumbent": null,
+      "incumbentParty": null,
+      "incumbentRunning": false,
+      "outgoingMember": "Elise Stefanik",
+      "openSeat": true,
+      "dNominee": "Blake Gendebien",
+      "rNominee": "Anthony Constantino",
+      "otherCandidates": [],
+      "house2024MarginRminusD": 24.0,
+      "house2024Basis": "same lines (district unchanged for 2026)",
+      "pres2024MarginRminusD": 20.6,
+      "pres2024Basis": "2026 lines (district unchanged from 2024)",
+      "fec": {
+        "d": {
+          "cashOnHand": 364012,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6NY21199"
+        },
+        "r": {
+          "cashOnHand": 2298984,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6NY21157"
+        }
+      },
+      "notes": "Open: Elise Stefanik (R) retiring"
+    },
+    {
+      "district": "OH-10",
+      "state": "OH",
+      "cookRating": "Lean R",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Solid R",
+      "sabatoRating": "Lean R",
+      "heldBy": "R",
+      "incumbent": "Mike Turner",
+      "incumbentParty": "R",
+      "incumbentRunning": true,
+      "outgoingMember": null,
+      "openSeat": false,
+      "dNominee": "Kristina Knickerbocker",
+      "rNominee": "Mike Turner",
+      "otherCandidates": ["Thomas McMasters (Libertarian)"],
+      "house2024MarginRminusD": 18.4,
+      "house2024Basis": "OLD 2022-2024 lines (district redrawn for 2026; 2024 result on new lines not available)",
+      "pres2024MarginRminusD": 7.7,
+      "pres2024Basis": "NEW 2026 lines (district redrawn)",
+      "fec": {
+        "d": {
+          "cashOnHand": 133445,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6OH10121"
+        },
+        "r": {
+          "cashOnHand": 325250,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H2OH03067"
+        }
+      },
+      "notes": null
+    },
+    {
+      "district": "OH-15",
+      "state": "OH",
+      "cookRating": "Lean R",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Likely R",
+      "sabatoRating": "Lean R",
+      "heldBy": "R",
+      "incumbent": "Mike Carey",
+      "incumbentParty": "R",
+      "incumbentRunning": true,
+      "outgoingMember": null,
+      "openSeat": false,
+      "dNominee": "Don Leonard",
+      "rNominee": "Mike Carey",
+      "otherCandidates": ["Brennan Barrington (Libertarian)"],
+      "house2024MarginRminusD": 13.0,
+      "house2024Basis": "OLD 2022-2024 lines (district redrawn for 2026; 2024 result on new lines not available)",
+      "pres2024MarginRminusD": 10.0,
+      "pres2024Basis": "NEW 2026 lines (district redrawn)",
+      "fec": {
+        "d": {
+          "cashOnHand": 97707,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6OH15112"
+        },
+        "r": {
+          "cashOnHand": 370343,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H2OH15228"
+        }
+      },
+      "notes": null
+    },
+    {
+      "district": "PA-01",
+      "state": "PA",
+      "cookRating": "Lean R",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Lean R",
+      "sabatoRating": "Toss-up",
+      "heldBy": "R",
+      "incumbent": "Brian Fitzpatrick",
+      "incumbentParty": "R",
+      "incumbentRunning": true,
+      "outgoingMember": null,
+      "openSeat": false,
+      "dNominee": "Bob Harvie",
+      "rNominee": "Brian Fitzpatrick",
+      "otherCandidates": [],
+      "house2024MarginRminusD": 12.8,
+      "house2024Basis": "same lines (district unchanged for 2026)",
+      "pres2024MarginRminusD": -0.3,
+      "pres2024Basis": "2026 lines (district unchanged from 2024)",
+      "fec": {
+        "d": {
+          "cashOnHand": 409413,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6PA01181"
+        },
+        "r": {
+          "cashOnHand": 709097,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6PA08277"
+        }
+      },
+      "notes": null
+    },
+    {
+      "district": "SC-01",
+      "state": "SC",
+      "cookRating": "Lean R",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Lean R",
+      "sabatoRating": "Lean R",
+      "heldBy": "R",
+      "incumbent": null,
+      "incumbentParty": null,
+      "incumbentRunning": false,
+      "outgoingMember": "Nancy Mace",
+      "openSeat": true,
+      "dNominee": "Nancy Lacore",
+      "rNominee": "Jenny Costa Honeycutt",
+      "otherCandidates": ["Bill Reeside (Libertarian)"],
+      "house2024MarginRminusD": 16.6,
+      "house2024Basis": "same lines (district unchanged for 2026)",
+      "pres2024MarginRminusD": 13.0,
+      "pres2024Basis": "2026 lines (district unchanged from 2024)",
+      "fec": {
+        "d": {
+          "cashOnHand": 175304,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6SC01359"
+        },
+        "r": {
+          "cashOnHand": 311518,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6SC01334"
+        }
+      },
+      "notes": "Open: Nancy Mace (R) running for governor"
+    },
+    {
+      "district": "TX-23",
+      "state": "TX",
+      "cookRating": "Lean R",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Likely R",
+      "sabatoRating": "Lean R",
+      "heldBy": "R",
+      "incumbent": null,
+      "incumbentParty": null,
+      "incumbentRunning": false,
+      "outgoingMember": "Tony Gonzales",
+      "openSeat": true,
+      "dNominee": "Katy Padilla Stout",
+      "rNominee": "Brandon Herrera",
+      "otherCandidates": ["Ben Mendoza (Independent)"],
+      "house2024MarginRminusD": 24.6,
+      "house2024Basis": "OLD 2022-2024 lines (district redrawn for 2026; 2024 result on new lines not available)",
+      "pres2024MarginRminusD": 14.8,
+      "pres2024Basis": "NEW 2026 lines (district redrawn)",
+      "fec": {
+        "d": {
+          "cashOnHand": 144424,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6TX23273"
+        },
+        "r": {
+          "cashOnHand": 318812,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H4TX23120"
+        }
+      },
+      "notes": "Vacant: Tony Gonzales (R) resigned Apr 14, 2026; open seat"
+    },
+    {
+      "district": "WI-01",
+      "state": "WI",
+      "cookRating": "Lean R",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Likely R",
+      "sabatoRating": "Lean R",
+      "heldBy": "R",
+      "incumbent": "Bryan Steil",
+      "incumbentParty": "R",
+      "incumbentRunning": true,
+      "outgoingMember": null,
+      "openSeat": false,
+      "dNominee": "Mitchell Berman",
+      "rNominee": "Bryan Steil",
+      "otherCandidates": [],
+      "house2024MarginRminusD": 10.2,
+      "house2024Basis": "same lines (district unchanged for 2026)",
+      "pres2024MarginRminusD": 4.5,
+      "pres2024Basis": "2026 lines (district unchanged from 2024)",
+      "fec": {
+        "d": {
+          "cashOnHand": 351558,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6WI01283"
+        },
+        "r": {
+          "cashOnHand": 2243605,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H8WI01156"
+        }
+      },
+      "notes": null
+    },
+    {
+      "district": "AZ-01",
+      "state": "AZ",
+      "cookRating": "Lean D (flip)",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Tilt D (flip)",
+      "sabatoRating": "Lean D (flip)",
+      "heldBy": "R",
+      "incumbent": null,
+      "incumbentParty": null,
+      "incumbentRunning": false,
+      "outgoingMember": "David Schweikert",
+      "openSeat": true,
+      "dNominee": "Amish Shah",
+      "rNominee": "Jay Feely",
+      "otherCandidates": ["Monica Alponte (Libertarian)"],
+      "house2024MarginRminusD": 3.8,
+      "house2024Basis": "same lines (district unchanged for 2026)",
+      "pres2024MarginRminusD": 3.1,
+      "pres2024Basis": "2026 lines (district unchanged from 2024)",
+      "fec": {
+        "d": {
+          "cashOnHand": 206045,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H4AZ01194"
+        },
+        "r": {
+          "cashOnHand": 182764,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6AZ05190"
+        }
+      },
+      "notes": "Open: David Schweikert (R) running for governor"
+    },
+    {
+      "district": "AZ-06",
+      "state": "AZ",
+      "cookRating": "Lean D (flip)",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Toss-up",
+      "sabatoRating": "Lean D (flip)",
+      "heldBy": "R",
+      "incumbent": "Juan Ciscomani",
+      "incumbentParty": "R",
+      "incumbentRunning": true,
+      "outgoingMember": null,
+      "openSeat": false,
+      "dNominee": "JoAnna Mendoza",
+      "rNominee": "Juan Ciscomani",
+      "otherCandidates": ["Jereme Peters (Libertarian)", "Gary Swing (Green)"],
+      "house2024MarginRminusD": 2.5,
+      "house2024Basis": "same lines (district unchanged for 2026)",
+      "pres2024MarginRminusD": 0.7,
+      "pres2024Basis": "2026 lines (district unchanged from 2024)",
+      "fec": {
+        "d": {
+          "cashOnHand": 807899,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6AZ06099"
+        },
+        "r": {
+          "cashOnHand": 618699,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H2AZ02360"
+        }
+      },
+      "notes": null
+    },
+    {
+      "district": "CA-48",
+      "state": "CA",
+      "cookRating": "Lean D (flip)",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Tilt D (flip)",
+      "sabatoRating": "Likely D (flip)",
+      "heldBy": "R",
+      "incumbent": null,
+      "incumbentParty": null,
+      "incumbentRunning": false,
+      "outgoingMember": "Darrell Issa",
+      "openSeat": true,
+      "dNominee": "Marni von Wilpert",
+      "rNominee": "Jim Desmond",
+      "otherCandidates": [],
+      "house2024MarginRminusD": 18.6,
+      "house2024Basis": "OLD 2022-2024 lines (district redrawn for 2026; 2024 result on new lines not available)",
+      "pres2024MarginRminusD": -3.3,
+      "pres2024Basis": "NEW 2026 lines (district redrawn)",
+      "fec": {
+        "d": {
+          "cashOnHand": 659136,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6CA48310"
+        },
+        "r": {
+          "cashOnHand": 717518,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6CA49128"
+        }
+      },
+      "notes": "Open: Darrell Issa (R) retiring"
+    },
+    {
+      "district": "CO-08",
+      "state": "CO",
+      "cookRating": "Lean D (flip)",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Toss-up",
+      "sabatoRating": "Lean D (flip)",
+      "heldBy": "R",
+      "incumbent": "Gabe Evans",
+      "incumbentParty": "R",
+      "incumbentRunning": true,
+      "outgoingMember": null,
+      "openSeat": false,
+      "dNominee": "Manny Rutinel",
+      "rNominee": "Gabe Evans",
+      "otherCandidates": ["Dan Wood (Libertarian)"],
+      "house2024MarginRminusD": 0.7,
+      "house2024Basis": "same lines (district unchanged for 2026)",
+      "pres2024MarginRminusD": 1.8,
+      "pres2024Basis": "2026 lines (district unchanged from 2024)",
+      "fec": {
+        "d": {
+          "cashOnHand": 1002642,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6CO08013"
+        },
+        "r": {
+          "cashOnHand": 1328189,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H4CO08034"
+        }
+      },
+      "notes": null
+    },
+    {
+      "district": "FL-25",
+      "state": "FL",
+      "cookRating": "Lean D",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Toss-up",
+      "sabatoRating": "Lean D",
+      "heldBy": "D",
+      "incumbent": "Jared Moskowitz",
+      "incumbentParty": "D",
+      "incumbentRunning": true,
+      "outgoingMember": null,
+      "openSeat": false,
+      "dNominee": "Jared Moskowitz",
+      "rNominee": "Scott Singer",
+      "otherCandidates": ["Peter Jassenoff (Libertarian)"],
+      "house2024MarginRminusD": -9.0,
+      "house2024Basis": "OLD 2022-2024 lines (district redrawn for 2026; 2024 result on new lines not available)",
+      "pres2024MarginRminusD": 9.1,
+      "pres2024Basis": "NEW 2026 lines (district redrawn)",
+      "fec": {
+        "d": {
+          "cashOnHand": 1210073,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H2FL22171"
+        },
+        "r": {
+          "cashOnHand": 466625,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6FL23188"
+        }
+      },
+      "notes": null
+    },
+    {
+      "district": "IA-01",
+      "state": "IA",
+      "cookRating": "Lean D (flip)",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Tilt D (flip)",
+      "sabatoRating": "Lean D (flip)",
+      "heldBy": "R",
+      "incumbent": "Mariannette Miller-Meeks",
+      "incumbentParty": "R",
+      "incumbentRunning": true,
+      "outgoingMember": null,
+      "openSeat": false,
+      "dNominee": "Christina Bohannan",
+      "rNominee": "Mariannette Miller-Meeks",
+      "otherCandidates": ["Michael Bridgford (Independent)"],
+      "house2024MarginRminusD": 0.2,
+      "house2024Basis": "same lines (district unchanged for 2026)",
+      "pres2024MarginRminusD": 8.4,
+      "pres2024Basis": "2026 lines (district unchanged from 2024)",
+      "fec": {
+        "d": {
+          "cashOnHand": 2110846,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H2IA02111"
+        },
+        "r": {
+          "cashOnHand": 1700717,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H8IA02043"
+        }
+      },
+      "notes": null
+    },
+    {
+      "district": "IA-03",
+      "state": "IA",
+      "cookRating": "Lean D (flip)",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Tilt D (flip)",
+      "sabatoRating": "Lean D (flip)",
+      "heldBy": "R",
+      "incumbent": "Zach Nunn",
+      "incumbentParty": "R",
+      "incumbentRunning": true,
+      "outgoingMember": null,
+      "openSeat": false,
+      "dNominee": "Sarah Trone Garriott",
+      "rNominee": "Zach Nunn",
+      "otherCandidates": [],
+      "house2024MarginRminusD": 3.8,
+      "house2024Basis": "same lines (district unchanged for 2026)",
+      "pres2024MarginRminusD": 4.4,
+      "pres2024Basis": "2026 lines (district unchanged from 2024)",
+      "fec": {
+        "d": {
+          "cashOnHand": 1153590,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6IA03268"
+        },
+        "r": {
+          "cashOnHand": 620759,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H2IA03119"
+        }
+      },
+      "notes": null
+    },
+    {
+      "district": "NC-11",
+      "state": "NC",
+      "cookRating": "Lean D (flip)",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Toss-up",
+      "sabatoRating": "Lean D (flip)",
+      "heldBy": "R",
+      "incumbent": "Chuck Edwards",
+      "incumbentParty": "R",
+      "incumbentRunning": false,
+      "outgoingMember": "Chuck Edwards",
+      "openSeat": true,
+      "dNominee": "Jamie Ager",
+      "rNominee": "Jennifer Balkcom",
+      "otherCandidates": ["Travis Groo (Libertarian)"],
+      "house2024MarginRminusD": 13.5,
+      "house2024Basis": "same lines (district unchanged for 2026)",
+      "pres2024MarginRminusD": 9.5,
+      "pres2024Basis": "2026 lines (district unchanged from 2024)",
+      "fec": {
+        "d": {
+          "cashOnHand": 620158,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6NC11248"
+        },
+        "r": {
+          "cashOnHand": 294818,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6NC11321"
+        }
+      },
+      "notes": "Effectively open: Chuck Edwards (R) was renominated but ended his campaign Aug 5, 2026; Jennifer Balkcom is the replacement R nominee"
+    },
+    {
+      "district": "NJ-07",
+      "state": "NJ",
+      "cookRating": "Lean D (flip)",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Tilt D (flip)",
+      "sabatoRating": "Lean D (flip)",
+      "heldBy": "R",
+      "incumbent": "Thomas Kean Jr.",
+      "incumbentParty": "R",
+      "incumbentRunning": true,
+      "outgoingMember": null,
+      "openSeat": false,
+      "dNominee": "Rebecca Bennett",
+      "rNominee": "Thomas Kean Jr.",
+      "otherCandidates": ["Seamus O'Toole (Independent)"],
+      "house2024MarginRminusD": 5.4,
+      "house2024Basis": "same lines (district unchanged for 2026)",
+      "pres2024MarginRminusD": 1.1,
+      "pres2024Basis": "2026 lines (district unchanged from 2024)",
+      "fec": {
+        "d": {
+          "cashOnHand": 1053454,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6NJ07201"
+        },
+        "r": {
+          "cashOnHand": 1365406,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H0NJ07261"
+        }
+      },
+      "notes": null
+    },
+    {
+      "district": "NM-02",
+      "state": "NM",
+      "cookRating": "Lean D",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Tilt D",
+      "sabatoRating": "Lean D",
+      "heldBy": "D",
+      "incumbent": "Gabe Vasquez",
+      "incumbentParty": "D",
+      "incumbentRunning": true,
+      "outgoingMember": null,
+      "openSeat": false,
+      "dNominee": "Gabe Vasquez",
+      "rNominee": "Greg Cunningham",
+      "otherCandidates": [],
+      "house2024MarginRminusD": -4.2,
+      "house2024Basis": "same lines (district unchanged for 2026)",
+      "pres2024MarginRminusD": 1.8,
+      "pres2024Basis": "2026 lines (district unchanged from 2024)",
+      "fec": {
+        "d": {
+          "cashOnHand": 496982,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H2NM02191"
+        },
+        "r": {
+          "cashOnHand": 343747,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6NM02127"
+        }
+      },
+      "notes": null
+    },
+    {
+      "district": "PA-07",
+      "state": "PA",
+      "cookRating": "Lean D (flip)",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Tilt D (flip)",
+      "sabatoRating": "Lean D (flip)",
+      "heldBy": "R",
+      "incumbent": "Ryan Mackenzie",
+      "incumbentParty": "R",
+      "incumbentRunning": true,
+      "outgoingMember": null,
+      "openSeat": false,
+      "dNominee": "Bob Brooks",
+      "rNominee": "Ryan Mackenzie",
+      "otherCandidates": [],
+      "house2024MarginRminusD": 1.0,
+      "house2024Basis": "same lines (district unchanged for 2026)",
+      "pres2024MarginRminusD": 3.2,
+      "pres2024Basis": "2026 lines (district unchanged from 2024)",
+      "fec": {
+        "d": {
+          "cashOnHand": 741579,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6PA07188"
+        },
+        "r": {
+          "cashOnHand": 1069993,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H8PA15195"
+        }
+      },
+      "notes": null
+    },
+    {
+      "district": "PA-10",
+      "state": "PA",
+      "cookRating": "Lean D (flip)",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Toss-up",
+      "sabatoRating": "Lean D (flip)",
+      "heldBy": "R",
+      "incumbent": "Scott Perry",
+      "incumbentParty": "R",
+      "incumbentRunning": true,
+      "outgoingMember": null,
+      "openSeat": false,
+      "dNominee": "Janelle Stelson",
+      "rNominee": "Scott Perry",
+      "otherCandidates": [],
+      "house2024MarginRminusD": 1.3,
+      "house2024Basis": "same lines (district unchanged for 2026)",
+      "pres2024MarginRminusD": 5.2,
+      "pres2024Basis": "2026 lines (district unchanged from 2024)",
+      "fec": {
+        "d": {
+          "cashOnHand": 2069306,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H4PA10104"
+        },
+        "r": {
+          "cashOnHand": 1023569,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H2PA04135"
+        }
+      },
+      "notes": null
+    },
+    {
+      "district": "TX-34",
+      "state": "TX",
+      "cookRating": "Lean D",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Toss-up",
+      "sabatoRating": "Lean D",
+      "heldBy": "D",
+      "incumbent": "Vicente Gonzalez",
+      "incumbentParty": "D",
+      "incumbentRunning": true,
+      "outgoingMember": null,
+      "openSeat": false,
+      "dNominee": "Vicente Gonzalez",
+      "rNominee": "Eric Flores",
+      "otherCandidates": ["Eddie Espinoza (Green)", "Chris Royal (Libertarian)"],
+      "house2024MarginRminusD": -2.6,
+      "house2024Basis": "OLD 2022-2024 lines (district redrawn for 2026; 2024 result on new lines not available)",
+      "pres2024MarginRminusD": 10.1,
+      "pres2024Basis": "NEW 2026 lines (district redrawn)",
+      "fec": {
+        "d": {
+          "cashOnHand": 1396949,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6TX15162"
+        },
+        "r": {
+          "cashOnHand": 246427,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6TX34080"
+        }
+      },
+      "notes": null
+    },
+    {
+      "district": "VA-02",
+      "state": "VA",
+      "cookRating": "Lean D (flip)",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Toss-up",
+      "sabatoRating": "Lean D (flip)",
+      "heldBy": "R",
+      "incumbent": "Jen Kiggans",
+      "incumbentParty": "R",
+      "incumbentRunning": true,
+      "outgoingMember": null,
+      "openSeat": false,
+      "dNominee": "Elaine Luria",
+      "rNominee": "Jen Kiggans",
+      "otherCandidates": ["J. Matt Baker (Independent)", "Geral Staten (Independent)"],
+      "house2024MarginRminusD": 3.8,
+      "house2024Basis": "same lines (district unchanged for 2026)",
+      "pres2024MarginRminusD": 0.2,
+      "pres2024Basis": "2026 lines (district unchanged from 2024)",
+      "fec": {
+        "d": {
+          "cashOnHand": 478862,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6VA02198"
+        },
+        "r": {
+          "cashOnHand": 1292408,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H2VA02064"
+        }
+      },
+      "notes": null
+    },
+    {
+      "district": "WA-03",
+      "state": "WA",
+      "cookRating": "Lean D",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Toss-up",
+      "sabatoRating": "Lean D",
+      "heldBy": "D",
+      "incumbent": "Marie Gluesenkamp Perez",
+      "incumbentParty": "D",
+      "incumbentRunning": true,
+      "outgoingMember": null,
+      "openSeat": false,
+      "dNominee": "Marie Gluesenkamp Perez",
+      "rNominee": "John Braun",
+      "otherCandidates": [],
+      "house2024MarginRminusD": -3.9,
+      "house2024Basis": "same lines (district unchanged for 2026)",
+      "pres2024MarginRminusD": 3.3,
+      "pres2024Basis": "2026 lines (district unchanged from 2024)",
+      "fec": {
+        "d": {
+          "cashOnHand": 234520,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H2WA03217"
+        },
+        "r": {
+          "cashOnHand": 671919,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H6WA03275"
+        }
+      },
+      "notes": null
+    },
+    {
+      "district": "WI-03",
+      "state": "WI",
+      "cookRating": "Lean D (flip)",
+      "cookRatingDate": "2026-10-23",
+      "insideElectionsRating": "Toss-up",
+      "sabatoRating": "Lean D (flip)",
+      "heldBy": "R",
+      "incumbent": "Derrick Van Orden",
+      "incumbentParty": "R",
+      "incumbentRunning": true,
+      "outgoingMember": null,
+      "openSeat": false,
+      "dNominee": "Rebecca Cooke",
+      "rNominee": "Derrick Van Orden",
+      "otherCandidates": ["Alexander Kent (Independent)", "Rustin Provance (Independent)"],
+      "house2024MarginRminusD": 2.7,
+      "house2024Basis": "same lines (district unchanged for 2026)",
+      "pres2024MarginRminusD": 7.3,
+      "pres2024Basis": "2026 lines (district unchanged from 2024)",
+      "fec": {
+        "d": {
+          "cashOnHand": 447387,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H4WI03169"
+        },
+        "r": {
+          "cashOnHand": 1165671,
+          "coverageEnd": "2026-10-14",
+          "fecCandidateId": "H0WI03175"
+        }
+      },
+      "notes": null
+    }
+  ],
+  "houseDistrictsSources": [
+    {
+      "what": "Cook rating, Lean/Toss-up list",
+      "url": "https://www.270towin.com/2026-house-election/table/cook-political-report-2026-house-ratings",
+      "retrieved": "2026-10-28"
+    },
+    {
+      "what": "Inside Elections and Sabato ratings",
+      "url": "https://en.wikipedia.org/wiki/2026_United_States_House_of_Representatives_election_ratings",
+      "retrieved": "2026-10-28"
+    },
+    {
+      "what": "Nominees, incumbents, open-seat status",
+      "url": "https://en.wikipedia.org/wiki/2026_United_States_House_of_Representatives_elections",
+      "retrieved": "2026-10-28"
+    },
+    {
+      "what": "house2024MarginRminusD (same-lines districts) and pres2024MarginRminusD (2026 lines)",
+      "url": "https://www.270towin.com/2026-house-election/table/cook-political-report-2026-house-ratings",
+      "retrieved": "2026-10-28",
+      "note": "270toWin per-district data (margin_congress / margin_president fields, D-minus-R, sign flipped here). Presidential figures on redrawn districts match The Downballot's new-lines estimates where spot-checked (CA-22 Trump +1.8, TX-15 Trump +17.8)."
+    },
+    {
+      "what": "house2024MarginRminusD (redrawn districts, old lines)",
+      "url": "https://en.wikipedia.org/wiki/2024_United_States_House_of_Representatives_elections",
+      "retrieved": "2026-10-28"
+    },
+    {
+      "what": "Cash on hand",
+      "url": "https://api.open.fec.gov/v1/candidates/totals/?election_year=2026&office=H",
+      "retrieved": "2026-10-28",
+      "note": "FEC candidate totals; cash_on_hand_end_period from the latest report (pre-general, coverage through 2026-10-14 for all matched nominees)"
+    }
+  ],
+  "house2024Closest": [
+    {
+      "district": "CA-13",
+      "winnerParty": "D",
+      "winner": "Adam Gray",
+      "runnerUp": "John Duarte",
+      "marginVotes": 187,
+      "totalVotes": 210921,
+      "marginPoints": 0.09,
+      "flipped": true,
+      "note": "Old (2022-2024) California lines; CA was redrawn for 2026",
+      "source": {
+        "url": "https://en.wikipedia.org/wiki/2024_United_States_House_of_Representatives_elections_in_California",
+        "retrieved": "2026-10-28"
+      }
+    },
+    {
+      "district": "IA-01",
+      "winnerParty": "R",
+      "winner": "Mariannette Miller-Meeks",
+      "runnerUp": "Christina Bohannan",
+      "marginVotes": 799,
+      "totalVotes": 414078,
+      "marginPoints": 0.19,
+      "flipped": false,
+      "note": "Wikipedia results box (Iowa SOS canvass) gives Bohannan 206,156; the statewide summary table shows 206,157 (798-vote margin)",
+      "source": {
+        "url": "https://en.wikipedia.org/wiki/2024_United_States_House_of_Representatives_elections_in_Iowa",
+        "retrieved": "2026-10-28"
+      }
+    },
+    {
+      "district": "CA-45",
+      "winnerParty": "D",
+      "winner": "Derek Tran",
+      "runnerUp": "Michelle Steel",
+      "marginVotes": 653,
+      "totalVotes": 315875,
+      "marginPoints": 0.21,
+      "flipped": true,
+      "note": "Old (2022-2024) California lines; CA was redrawn for 2026",
+      "source": {
+        "url": "https://en.wikipedia.org/wiki/2024_United_States_House_of_Representatives_elections_in_California",
+        "retrieved": "2026-10-28"
+      }
+    },
+    {
+      "district": "OH-09",
+      "winnerParty": "D",
+      "winner": "Marcy Kaptur",
+      "runnerUp": "Derek Merrin",
+      "marginVotes": 2382,
+      "totalVotes": 375195,
+      "marginPoints": 0.63,
+      "flipped": false,
+      "note": "Old Ohio lines; OH-09 was redrawn for 2026 (more Republican)",
+      "source": {
+        "url": "https://en.wikipedia.org/wiki/2024_United_States_House_of_Representatives_elections_in_Ohio",
+        "retrieved": "2026-10-28"
+      }
+    },
+    {
+      "district": "ME-02",
+      "winnerParty": "D",
+      "winner": "Jared Golden",
+      "runnerUp": "Austin Theriault",
+      "marginVotes": 2706,
+      "totalVotes": 391596,
+      "marginPoints": 0.69,
+      "flipped": false,
+      "note": null,
+      "source": {
+        "url": "https://en.wikipedia.org/wiki/2024_United_States_House_of_Representatives_elections_in_Maine",
+        "retrieved": "2026-10-28"
+      }
+    },
+    {
+      "district": "CO-08",
+      "winnerParty": "R",
+      "winner": "Gabe Evans",
+      "runnerUp": "Yadira Caraveo",
+      "marginVotes": 2449,
+      "totalVotes": 333616,
+      "marginPoints": 0.73,
+      "flipped": true,
+      "note": null,
+      "source": {
+        "url": "https://en.wikipedia.org/wiki/2024_United_States_House_of_Representatives_elections_in_Colorado",
+        "retrieved": "2026-10-28"
+      }
+    },
+    {
+      "district": "PA-07",
+      "winnerParty": "R",
+      "winner": "Ryan Mackenzie",
+      "runnerUp": "Susan Wild",
+      "marginVotes": 4062,
+      "totalVotes": 403314,
+      "marginPoints": 1.01,
+      "flipped": true,
+      "note": null,
+      "source": {
+        "url": "https://en.wikipedia.org/wiki/2024_United_States_House_of_Representatives_elections_in_Pennsylvania",
+        "retrieved": "2026-10-28"
+      }
+    },
+    {
+      "district": "PA-10",
+      "winnerParty": "R",
+      "winner": "Scott Perry",
+      "runnerUp": "Janelle Stelson",
+      "marginVotes": 5133,
+      "totalVotes": 406001,
+      "marginPoints": 1.26,
+      "flipped": false,
+      "note": null,
+      "source": {
+        "url": "https://en.wikipedia.org/wiki/2024_United_States_House_of_Representatives_elections_in_Pennsylvania",
+        "retrieved": "2026-10-28"
+      }
+    },
+    {
+      "district": "PA-08",
+      "winnerParty": "R",
+      "winner": "Rob Bresnahan",
+      "runnerUp": "Matt Cartwright",
+      "marginVotes": 6252,
+      "totalVotes": 385074,
+      "marginPoints": 1.62,
+      "flipped": true,
+      "note": null,
+      "source": {
+        "url": "https://en.wikipedia.org/wiki/2024_United_States_House_of_Representatives_elections_in_Pennsylvania",
+        "retrieved": "2026-10-28"
+      }
+    },
+    {
+      "district": "NC-01",
+      "winnerParty": "D",
+      "winner": "Don Davis",
+      "runnerUp": "Laurie Buckhout",
+      "marginVotes": 6307,
+      "totalVotes": 376324,
+      "marginPoints": 1.68,
+      "flipped": false,
+      "note": "Old North Carolina lines; NC-01 was redrawn for 2026 (more Republican)",
+      "source": {
+        "url": "https://en.wikipedia.org/wiki/2024_United_States_House_of_Representatives_elections_in_North_Carolina",
+        "retrieved": "2026-10-28"
+      }
+    },
+    {
+      "district": "NE-02",
+      "winnerParty": "R",
+      "winner": "Don Bacon",
+      "runnerUp": "Tony Vargas",
+      "marginVotes": 5829,
+      "totalVotes": 314567,
+      "marginPoints": 1.85,
+      "flipped": false,
+      "note": null,
+      "source": {
+        "url": "https://en.wikipedia.org/wiki/2024_United_States_House_of_Representatives_elections_in_Nebraska",
+        "retrieved": "2026-10-28"
+      }
+    },
+    {
+      "district": "OH-13",
+      "winnerParty": "D",
+      "winner": "Emilia Sykes",
+      "runnerUp": "Kevin Coughlin",
+      "marginVotes": 8542,
+      "totalVotes": 386390,
+      "marginPoints": 2.21,
+      "flipped": false,
+      "note": "Old Ohio lines; OH-13 was redrawn for 2026",
+      "source": {
+        "url": "https://en.wikipedia.org/wiki/2024_United_States_House_of_Representatives_elections_in_Ohio",
+        "retrieved": "2026-10-28"
+      }
+    },
+    {
+      "district": "NY-19",
+      "winnerParty": "D",
+      "winner": "Josh Riley",
+      "runnerUp": "Marc Molinaro",
+      "marginVotes": 8357,
+      "totalVotes": 376937,
+      "marginPoints": 2.22,
+      "flipped": true,
+      "note": "Vote totals include fusion lines (D+WFP vs R+Conservative)",
+      "source": {
+        "url": "https://en.wikipedia.org/wiki/2024_United_States_House_of_Representatives_elections_in_New_York",
+        "retrieved": "2026-10-28"
+      }
+    },
+    {
+      "district": "NY-04",
+      "winnerParty": "D",
+      "winner": "Laura Gillen",
+      "runnerUp": "Anthony D'Esposito",
+      "marginVotes": 8625,
+      "totalVotes": 374961,
+      "marginPoints": 2.29,
+      "flipped": true,
+      "note": "Vote totals include fusion lines; computed margin 8,625/374,961 = 2.30 pts, Wikipedia \"Closest races\" table lists 2.29%",
+      "source": {
+        "url": "https://en.wikipedia.org/wiki/2024_United_States_House_of_Representatives_elections_in_New_York",
+        "retrieved": "2026-10-28"
+      }
+    },
+    {
+      "district": "AK-AL",
+      "winnerParty": "R",
+      "winner": "Nick Begich III",
+      "runnerUp": "Mary Peltola",
+      "marginVotes": 7876,
+      "totalVotes": 321846,
+      "marginPoints": 2.45,
+      "flipped": true,
+      "note": "Ranked-choice final round: Begich 164,861 vs Peltola 156,985 of 321,846 continuing ballots",
+      "source": {
+        "url": "https://en.wikipedia.org/wiki/2024_United_States_House_of_Representatives_election_in_Alaska",
+        "retrieved": "2026-10-28"
+      }
+    }
+  ],
+  "notes": [
+    "Sign convention: every margin field named *RminusD is Republican % minus Democratic % in percentage points (positive = R ahead).",
+    "Governor polling: polls/averages are transcribed from each Wikipedia race page (retrieved 2026-10-28), not pulled directly from the aggregators (RCP/DDHQ/Silver Bulletin pages were not fetched). Spot checks: AJC/UGA GA poll (46-45, 1,000 LV, +/-3.1) and Marquette WI Sept poll (49-46 LV, n=692, +/-4.8) match news reports; RCP Ohio 48.7-44.3 matches the Washington Post-cited figure.",
+    "currentAverage uses Decision Desk HQ for every state where Wikipedia lists it (asOf = DDHQ update date); all other aggregators listed on Wikipedia are in otherAverages. Oregon has only a Silver Bulletin average (Oct 8); Alaska has no aggregator average (null).",
+    "trend = unweighted monthly mean of the polls listed on Wikipedia, bucketed by field END date, one entry per poll (LV preferred over RV/A, full-field version preferred over head-to-head), includes partisan/sponsored polls. Months with no polls are null. This is a derived figure, not an aggregator average.",
+    "polls = 5 most recent by end date, same selection rule. moe null = not reported; sampleSize null = Wikipedia shows population without n (e.g. Marist LV subsamples).",
+    "Alaska (top-four primary + ranked-choice general): three Republicans (Wilson, Bronson, Taylor) and one Democrat are on the ballot. Alaska polls are the FINAL ranked-choice round (Kreiss-Tomkins vs. Wilson). Previous-governor 2022 figures are first-round shares (Dunleavy won outright).",
+    "Nebraska governor polls exclude America First nominee Brett Lindstrom (~4-9%) and LMN candidate Rick Beard from D/R columns; D and R shares are therefore low.",
+    "Nevada: Wikipedia lists a Grassroots Targeting (R) poll dated \"July 8-6, 2026\" (probable typo); it is bucketed in July.",
+    "Wisconsin: Wikipedia shows no general-election polls after Oct 9; a Marquette poll was scheduled for release Oct 28 and is not included.",
+    "Cook governor ratings are as of Oct 27, 2026 (final ratings: Kansas moved Lean R -> Toss-up and Nebraska Likely R -> Lean R that day; Ohio Toss-up -> Lean D on Oct 23; Alaska Toss-up -> Lean D ~Oct 13). Sabato and Inside Elections ratings are as transcribed on Wikipedia; Sabato/IE sites were not fetched (403).",
+    "Governor races included: all 13 rated Toss-up or Lean by Cook (Toss-up: GA, KS, NV, WI; Lean D: AK, AZ, IA, MI, OH, OR; Lean R: FL, NE, TX).",
+    "Mid-decade redistricting in effect for 2026: AL, CA, FL, LA, NC, OH, TN, TX, UT (per Wikipedia). Missouri's 2025 map was NOT used (2022 map stays after SCOTUS stay on Sept 25, 2026); Virginia's amendment was struck down by the VA Supreme Court (May 8, 2026), so Virginia uses its old map.",
+    "House districts: all 50 seats rated Lean D, Toss-up or Lean R by Cook as of Oct 23 (17 Toss-up, 16 Lean D, 17 Lean R). Of the Lean D seats 12 are R-held (Cook marks them as flips).",
+    "house2024MarginRminusD: for unchanged districts it is the actual 2024 result (270toWin, one decimal). For districts redrawn for 2026 it is the 2024 result on the OLD lines with the same number (rounded Wikipedia percentages) and is labeled as such; FL-22 and TX-35 are new seats -> null.",
+    "pres2024MarginRminusD is on the lines used in 2026 (270toWin/Downballot). Small (~0.1-0.3 pt) disagreements with other sources exist, e.g. VA-02: 270toWin Trump +0.2 vs. Akashic Trump +0.3.",
+    "AK-AL D nominee per Wikipedia is Eric Hafner (D), who files no FEC reports; cash on hand null.",
+    "TX-34 R nominee Eric Flores: FEC match uses candidate H-id for \"FLORES, ERIC\" (not Mayra Flores, who also filed for TX-34).",
+    "Cook counts cited as of Oct 23 differ from the Oct 9 snapshot (21 Toss-ups); Cook may update again before Nov 3."
+  ]
+}

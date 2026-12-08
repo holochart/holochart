@@ -60,6 +60,16 @@ export default defineConfig({
         // `document.fonts`; the visual and interaction suites run those in Chromium. And guards:
         // calls after dispose or destroy, fallbacks for values the defaults always fill.
         'packages/runtime/src/**/*.ts': NINETY,
+        // The chart pipeline is checked module by module after V2-B1's extraction: a well-tested
+        // calc or layout stage must not hide gaps in promise settling or mount cleanup.
+        'packages/runtime/src/chart.ts': NINETY,
+        'packages/runtime/src/worker/**/*.ts': { ...NINETY, perFile: true },
+        'packages/runtime/src/pipeline/**/*.ts': { ...NINETY, perFile: true },
+        'packages/runtime/src/contracts/**/*.ts': { ...NINETY, perFile: true },
+        'packages/runtime/src/fx/interaction.ts': NINETY,
+        'packages/runtime/src/fx/interactions/**/*.ts': { ...NINETY, perFile: true },
+        'packages/runtime/src/fx/keyboard*.ts': { ...NINETY, perFile: true },
+        'packages/runtime/src/anim/animation.ts': NINETY,
         'packages/render/src/**/*.ts': NINETY,
         // Trace calc modules (`calc.ts`, `calc-*.ts`), per trace package.
         ...Object.fromEntries(

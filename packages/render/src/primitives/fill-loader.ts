@@ -12,6 +12,7 @@
  * like they wait for SDF text. `FillPrimitive` / `createFillPrimitive` stay public, synchronous
  * exports for code that wants them.
  */
+import type { VectorEmitter } from '../vector.ts';
 import { Mesh } from 'three';
 import type { DataTransform, Primitive, PrimitiveContext, ViewportSize } from '../types.ts';
 import type { FillData, FillPrimitive } from './fill.ts';
@@ -127,6 +128,11 @@ export class LazyFillPrimitive implements Primitive<FillData> {
     }
     this.#data = { ...(this.#data as FillData), ...patch };
     if (!this.#loading) this.#load();
+  }
+
+  /** @experimental */
+  emitVector(emitter: VectorEmitter): boolean {
+    return this.#fill?.emitVector(emitter) ?? false;
   }
 
   setTransform(transform: DataTransform): void {

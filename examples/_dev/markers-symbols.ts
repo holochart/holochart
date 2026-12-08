@@ -70,7 +70,7 @@ export function run(el: HTMLElement): ExampleHandle {
   root.renderNow();
 
   return {
-    renderer: root.renderer,
+    renderer: root.three.renderer,
     ready: Promise.resolve(),
     dispose() {
       offResize();

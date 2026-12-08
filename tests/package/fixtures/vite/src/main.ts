@@ -1,6 +1,7 @@
 // A Vite app using the installed `@mk7s/holochart` tarball: one 2D chart and one 3D chart (the 3D
 // code is in lazily loaded chunks). The smoke test waits for `window.holochartFixture`.
 import { createChart } from '@mk7s/holochart';
+import { runWorkerProbe } from '../worker-probe.js';
 
 async function draw(): Promise<Record<string, unknown>> {
   const chart2d = createChart(document.getElementById('chart2d')!, {
@@ -25,3 +26,7 @@ declare global {
   }
 }
 window.holochartFixture = draw();
+// The ordinary smoke test draws only its two charts; the worker trial opts in separately.
+Object.assign(window, {
+  runHolochartWorkerFixture: () => window.holochartFixture!.then(runWorkerProbe),
+});

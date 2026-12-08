@@ -1,6 +1,6 @@
 /**
  * Keyboard stops of the statistical traces and of grid traces (backlog S2.14), loaded with the
- * chart's first keyboard focus (`TraceModule.a11y`, `a11y-loader.ts`). Every stop is a hover point
+ * chart's first keyboard focus (`SyncTraceModule.a11y`, `a11y-loader.ts`). Every stop is a hover point
  * its trace would show there, so the label and the announcement read what hovering shows.
  *
  * - `histogram`: one stop per bin (its bar's hover point: the bin range and its value), visited
@@ -32,7 +32,7 @@ import type {
   KeyboardPoint,
   KeyboardStops,
   TraceA11yParts,
-  TraceModule,
+  SyncTraceModule,
 } from '@mk7s/holochart-runtime';
 import type { BoxCalc } from './box/calc.ts';
 import type { hoverAxes, statPoints } from './box/hover.ts';
@@ -172,7 +172,7 @@ function inView(centers: ArrayLike<number>, axis: AxisInfo, flip: 1 | -1): numbe
 export const grid = (): TraceA11yParts => {
   const part = {
     keyboardPoints(calc: GridCalc, trace: FullTrace, ctx: HoverContext): KeyboardStops | undefined {
-      const hover = (trace._module as TraceModule | undefined)?.hoverPoints;
+      const hover = (trace._module as SyncTraceModule | undefined)?.hoverPoints;
       const { xaxis, yaxis } = ctx;
       if (!hover || !xaxis || !yaxis) return undefined;
       const cols = inView(calc.x.centers, xaxis, 1);

@@ -180,7 +180,7 @@
         "role": "object",
         "text": {
           "dflt": "",
-          "description": "Title text (supports rich-text tags, E2.10).",
+          "description": "Title text (supports rich-text tags).",
           "valType": "string"
         },
         "font": {
@@ -290,12 +290,12 @@
       },
       "uniformtext": {
         "editType": "plot",
-        "description": "Uniform text sizing for bar and pie labels (E4.6).",
+        "description": "Uniform text sizing for bar and pie labels.",
         "role": "object",
         "mode": {
           "values": [false, "hide", "show"],
           "dflt": false,
-          "description": "Uniform size for the text inside bars and pie slices, per trace type (E4.6): labels are drawn at the smallest fitted size; `hide` drops labels that would be smaller than `minsize`, `show` draws them at the uniform size. `false` lets every label scale on its own.",
+          "description": "Uniform size for the text inside bars and pie slices, per trace type: labels are drawn at the smallest fitted size; `hide` drops labels that would be smaller than `minsize`, `show` draws them at the uniform size. `false` lets every label scale on its own.",
           "valType": "enumerated"
         },
         "minsize": {
@@ -334,7 +334,7 @@
       },
       "transition": {
         "editType": "none",
-        "description": "Default transition for animated updates (E7.3).",
+        "description": "Default transition for animated updates.",
         "role": "object",
         "duration": {
           "min": 0,
@@ -555,10 +555,20 @@
           "valType": "color"
         },
         "type": {
-          "values": ["-", "linear", "log", "date", "category", "multicategory"],
+          "values": [
+            "-",
+            "linear",
+            "log",
+            "date",
+            "category",
+            "multicategory",
+            "symlog",
+            "sqrt",
+            "logit"
+          ],
           "dflt": "-",
           "editType": "calc",
-          "description": "Axis type. `'-'` detects the type from the data of the first trace on this axis (Plotly's rules: mostly dates → `date`; more than twice as many distinct strings as numbers → `category`; two-level `[[groups], [items]]` arrays → `multicategory`; otherwise `linear`).",
+          "description": "Axis type. `symlog` uses signed log1p with threshold 1; `sqrt` is the signed square-root mapping; `logit` accepts probabilities strictly between 0 and 1. Registered numeric plugins are also accepted. `'-'` detects the type from the data of the first trace on this axis (Plotly's rules: mostly dates → `date`; more than twice as many distinct strings as numbers → `category`; two-level `[[groups], [items]]` arrays → `multicategory`; otherwise `linear`).",
           "valType": "enumerated"
         },
         "autotypenumbers": {
@@ -642,7 +652,7 @@
         },
         "rangebreaks": {
           "editType": "calc",
-          "description": "Spans hidden from the axis (plan E3.8): the axis skips them, so a weekday-only stock chart has no gaps for weekends or nights. Date and linear axes; data inside a break is not drawn. Ticks never land in a break; hover, zoom and pan work across breaks.",
+          "description": "Spans hidden from the axis: the axis skips them, so a weekday-only stock chart has no gaps for weekends or nights. Date, linear and registered numeric axes; data inside a break is not drawn. Ticks never land in a break; hover, zoom and pan work across breaks.",
           "itemName": "rangebreak",
           "role": "items",
           "items": {
@@ -803,7 +813,7 @@
           "extras": [true, false],
           "dflt": false,
           "editType": "layout+ticks+plot",
-          "description": "Grow the figure margins so tick labels and the title fit (E4.2). `true` allows every direction; flags restrict it.",
+          "description": "Grow the figure margins so tick labels and the title fit. `true` allows every direction; flags restrict it.",
           "valType": "flaglist"
         },
         "tickmode": {
@@ -1107,10 +1117,12 @@
             "mean ascending",
             "mean descending",
             "median ascending",
-            "median descending"
+            "median descending",
+            "geometric mean ascending",
+            "geometric mean descending"
           ],
           "editType": "calc",
-          "description": "Order of categories: as they first appear in the traces (`trace`), alphabetical/numerical (`category ascending|descending`), `categoryarray` first (`array`), or by an aggregate of the trace values per category (`total`, `min`, `max`, `sum`, `mean`, `median`). Defaults to `array` when `categoryarray` is set, else `trace`.",
+          "description": "Order of categories: as they first appear in the traces (`trace`), alphabetical/numerical (`category ascending|descending`), `categoryarray` first (`array`), or by an aggregate of the trace values per category (`total`, `min`, `max`, `sum`, `mean`, `median`, `geometric mean`). Geometric mean uses finite non-negative values; zero gives zero, and categories with negative or no finite values sort last. Defaults to `array` when `categoryarray` is set, else `trace`.",
           "valType": "enumerated"
         },
         "categoryarray": {
@@ -1338,7 +1350,7 @@
           "role": "object",
           "text": {
             "dflt": "",
-            "description": "Axis title text (supports rich-text tags, E2.10).",
+            "description": "Axis title text (supports rich-text tags).",
             "valType": "string"
           },
           "font": {
@@ -1408,7 +1420,7 @@
         },
         "rangeslider": {
           "editType": "layout",
-          "description": "Range slider (plan E5.9): an overview of all the data under the x axis, with a window over the range in view. Drag the window to pan, its ends to zoom, or click elsewhere to center the window there; the axis range changes with one `relayout` at the end of the drag. Y axes anchored to an axis with a range slider default to `fixedrange: true`, as in Plotly.",
+          "description": "Range slider: an overview of all the data under the x axis, with a window over the range in view. Drag the window to pan, its ends to zoom, or click elsewhere to center the window there; the axis range changes with one `relayout` at the end of the drag. Y axes anchored to an axis with a range slider default to `fixedrange: true`, as in Plotly.",
           "role": "object",
           "visible": {
             "description": "Show the range slider. Defaults to `true` when `rangeslider` is given (`rangeslider: {}` is enough) or the axis has an `ohlc` or `candlestick` trace, else `false`.",
@@ -1481,7 +1493,7 @@
         },
         "rangeselector": {
           "editType": "layout",
-          "description": "Range selector (plan E5.9): buttons over the chart that set the x range to a preset span ending at the current range end (last 6 months, year to date, all). Date axes only. The button whose range is in view shows as active.",
+          "description": "Range selector: buttons over the chart that set the x range to a preset span ending at the current range end (last 6 months, year to date, all). Date axes only. The button whose range is in view shows as active.",
           "role": "object",
           "visible": {
             "description": "Show the range selector. Defaults to `true` when it has `buttons`.",
@@ -1655,10 +1667,20 @@
           "valType": "color"
         },
         "type": {
-          "values": ["-", "linear", "log", "date", "category", "multicategory"],
+          "values": [
+            "-",
+            "linear",
+            "log",
+            "date",
+            "category",
+            "multicategory",
+            "symlog",
+            "sqrt",
+            "logit"
+          ],
           "dflt": "-",
           "editType": "calc",
-          "description": "Axis type. `'-'` detects the type from the data of the first trace on this axis (Plotly's rules: mostly dates → `date`; more than twice as many distinct strings as numbers → `category`; two-level `[[groups], [items]]` arrays → `multicategory`; otherwise `linear`).",
+          "description": "Axis type. `symlog` uses signed log1p with threshold 1; `sqrt` is the signed square-root mapping; `logit` accepts probabilities strictly between 0 and 1. Registered numeric plugins are also accepted. `'-'` detects the type from the data of the first trace on this axis (Plotly's rules: mostly dates → `date`; more than twice as many distinct strings as numbers → `category`; two-level `[[groups], [items]]` arrays → `multicategory`; otherwise `linear`).",
           "valType": "enumerated"
         },
         "autotypenumbers": {
@@ -1742,7 +1764,7 @@
         },
         "rangebreaks": {
           "editType": "calc",
-          "description": "Spans hidden from the axis (plan E3.8): the axis skips them, so a weekday-only stock chart has no gaps for weekends or nights. Date and linear axes; data inside a break is not drawn. Ticks never land in a break; hover, zoom and pan work across breaks.",
+          "description": "Spans hidden from the axis: the axis skips them, so a weekday-only stock chart has no gaps for weekends or nights. Date, linear and registered numeric axes; data inside a break is not drawn. Ticks never land in a break; hover, zoom and pan work across breaks.",
           "itemName": "rangebreak",
           "role": "items",
           "items": {
@@ -1903,7 +1925,7 @@
           "extras": [true, false],
           "dflt": false,
           "editType": "layout+ticks+plot",
-          "description": "Grow the figure margins so tick labels and the title fit (E4.2). `true` allows every direction; flags restrict it.",
+          "description": "Grow the figure margins so tick labels and the title fit. `true` allows every direction; flags restrict it.",
           "valType": "flaglist"
         },
         "tickmode": {
@@ -2207,10 +2229,12 @@
             "mean ascending",
             "mean descending",
             "median ascending",
-            "median descending"
+            "median descending",
+            "geometric mean ascending",
+            "geometric mean descending"
           ],
           "editType": "calc",
-          "description": "Order of categories: as they first appear in the traces (`trace`), alphabetical/numerical (`category ascending|descending`), `categoryarray` first (`array`), or by an aggregate of the trace values per category (`total`, `min`, `max`, `sum`, `mean`, `median`). Defaults to `array` when `categoryarray` is set, else `trace`.",
+          "description": "Order of categories: as they first appear in the traces (`trace`), alphabetical/numerical (`category ascending|descending`), `categoryarray` first (`array`), or by an aggregate of the trace values per category (`total`, `min`, `max`, `sum`, `mean`, `median`, `geometric mean`). Geometric mean uses finite non-negative values; zero gives zero, and categories with negative or no finite values sort last. Defaults to `array` when `categoryarray` is set, else `trace`.",
           "valType": "enumerated"
         },
         "categoryarray": {
@@ -2438,7 +2462,7 @@
           "role": "object",
           "text": {
             "dflt": "",
-            "description": "Axis title text (supports rich-text tags, E2.10).",
+            "description": "Axis title text (supports rich-text tags).",
             "valType": "string"
           },
           "font": {
@@ -2509,7 +2533,7 @@
       },
       "selections": {
         "editType": "plot",
-        "description": "Selections as layout objects (plan E5.12): each box or lasso drag in `select` / `lasso` mode adds one (shift keeps the others), and every selection on a subplot selects the points inside it (`selectedpoints` follows). Set them to restore a selection; drag one to move or resize it; a double-click clears them.",
+        "description": "Selections as layout objects: each box or lasso drag in `select` / `lasso` mode adds one (shift keeps the others), and every selection on a subplot selects the points inside it (`selectedpoints` follows). Set them to restore a selection; drag one to move or resize it; a double-click clears them.",
         "itemName": "selection",
         "role": "items",
         "items": {
@@ -2631,7 +2655,7 @@
       },
       "displaylogo": {
         "dflt": true,
-        "description": "Accepted for Plotly compatibility and ignored: the modebar has no logo.",
+        "description": "Compatibility only: accepted and ignored; the modebar has no logo.",
         "valType": "boolean"
       },
       "scrollZoom": {
@@ -2660,7 +2684,7 @@
       },
       "editable": {
         "dflt": false,
-        "description": "Make titles, legend, annotations and shapes editable in place (E6.7).",
+        "description": "Enable annotation-position, arrow-tail and shape editing. Other editing is not implemented; see `edits`.",
         "valType": "boolean"
       },
       "edits": {
@@ -2678,32 +2702,32 @@
         },
         "annotationText": {
           "dflt": false,
-          "description": "Edit annotation text.",
+          "description": "Compatibility only: accepted and ignored. Annotation text editing is not implemented.",
           "valType": "boolean"
         },
         "axisTitleText": {
           "dflt": false,
-          "description": "Edit axis titles.",
+          "description": "Compatibility only: accepted and ignored. Axis title editing is not implemented.",
           "valType": "boolean"
         },
         "colorbarPosition": {
           "dflt": false,
-          "description": "Drag colorbars.",
+          "description": "Compatibility only: accepted and ignored. Colorbar dragging is not implemented.",
           "valType": "boolean"
         },
         "colorbarTitleText": {
           "dflt": false,
-          "description": "Edit colorbar titles.",
+          "description": "Compatibility only: accepted and ignored. Colorbar title editing is not implemented.",
           "valType": "boolean"
         },
         "legendPosition": {
           "dflt": false,
-          "description": "Drag the legend.",
+          "description": "Compatibility only: accepted and ignored. Legend dragging is not implemented.",
           "valType": "boolean"
         },
         "legendText": {
           "dflt": false,
-          "description": "Edit trace names in the legend.",
+          "description": "Compatibility only: accepted and ignored. Legend trace-name editing is not implemented.",
           "valType": "boolean"
         },
         "shapePosition": {
@@ -2713,7 +2737,7 @@
         },
         "titleText": {
           "dflt": false,
-          "description": "Edit the figure title.",
+          "description": "Compatibility only: accepted and ignored. Figure title editing is not implemented.",
           "valType": "boolean"
         }
       },
@@ -2730,37 +2754,37 @@
       },
       "ariaLabel": {
         "dflt": "",
-        "description": "The chart's accessible name (`aria-label`), read by screen readers. Empty: `layout.meta.description` when set, else the figure title followed by an automatic summary (\"Line chart with 3 traces\"). Holochart only (plan E17.1).",
+        "description": "The chart's accessible name (`aria-label`), read by screen readers. Empty: `layout.meta.description` when set, else the figure title followed by an automatic summary (\"Line chart with 3 traces\"). Holochart only.",
         "valType": "string"
       },
       "a11y": {
-        "description": "Accessibility options (plan E17). Holochart only.",
+        "description": "Accessibility options. Holochart only.",
         "role": "object",
         "summaries": {
           "dflt": true,
-          "description": "Add generated summaries of trends and extremes (\"Revenue rises from 1.2M in Jan to 3.4M in Dec\") to what screen readers get. Their code loads after the first draw. Holochart only (plan E17.2).",
+          "description": "Add generated summaries of trends and extremes (\"Revenue rises from 1.2M in Jan to 3.4M in Dec\") to what screen readers get. Their code loads after the first draw. Holochart only.",
           "valType": "boolean"
         },
         "dataTable": {
           "values": ["hidden", "visible", false],
           "dflt": "hidden",
-          "description": "The traces' data tables: `'hidden'` for screen readers only (first 100 rows), `'visible'` shown below the chart with every row (virtualized), `false` none. Holochart only (plan E17.3).",
+          "description": "The traces' data tables: `'hidden'` for screen readers only (first 100 rows), `'visible'` shown below the chart with every row (virtualized), `false` none. Holochart only.",
           "valType": "enumerated"
         },
         "patterns": {
           "dflt": false,
-          "description": "Give bars, histograms, polar bars, filled areas (`fillpattern`) and pie slices a distinct pattern each, as an encoding redundant with color, unless the trace or template sets one. Holochart only (plan E17.5).",
+          "description": "Give bars, histograms, polar bars, filled areas (`fillpattern`) and pie slices a distinct pattern each, as an encoding redundant with color, unless the trace or template sets one. Holochart only.",
           "valType": "boolean"
         },
         "reducedMotion": {
           "values": ["auto", true, false],
           "dflt": "auto",
-          "description": "Snap transitions and drill-down tweens instead of animating them: `'auto'` when the user's system asks for reduced motion (the `prefers-reduced-motion` media query), `true` always, `false` never. Holochart only (plan E17.5).",
+          "description": "Snap transitions and drill-down tweens instead of animating them: `'auto'` when the user's system asks for reduced motion (the `prefers-reduced-motion` media query), `true` always, `false` never. Holochart only.",
           "valType": "enumerated"
         },
         "keyboard": {
           "dflt": true,
-          "description": "Keyboard access: Tab reaches the plot area (the arrows step through the data, `+` / `-` zoom) and the legend items. Holochart only (plan E6.5, E17.4).",
+          "description": "Keyboard access: Tab reaches the plot area (the arrows step through the data, `+` / `-` zoom) and the legend items. Holochart only.",
           "valType": "boolean"
         }
       },
@@ -2768,7 +2792,7 @@
         "description": "Options for the modebar \"download image\" button.",
         "role": "object",
         "format": {
-          "values": ["png", "jpeg", "webp"],
+          "values": ["png", "jpeg", "webp", "svg", "pdf"],
           "dflt": "png",
           "description": "Image format.",
           "valType": "enumerated"
@@ -2828,27 +2852,27 @@
         "description": "Draw through one WebGL context shared by every chart on the page instead of a context per chart (browsers keep about 16, fewer on mobile). `auto` gives the first 4 charts a context of their own and shares for the rest. `false` always takes a context.",
         "valType": "enumerated"
       },
+      "offscreen": {
+        "values": ["release", "pause", "draw"],
+        "dflt": "release",
+        "description": "What a chart does while it is scrolled out of view (with a margin of a quarter of the viewport). `release` draws no frames until it is back in view and, after 10 s out of view, frees the GPU memory of its geometry, which is uploaded again when it next draws. `pause` only holds the frames. `draw` keeps drawing. The canvas keeps its last frame either way.",
+        "valType": "enumerated"
+      },
       "worker": {
         "values": [true, false, "auto"],
         "dflt": false,
-        "description": "Run the calc stage in a Web Worker (ADR-011). `auto` switches on above a data-size threshold.",
+        "description": "Default execution preference for traces with worker support: graph layout, histogram/contour grids, isosurface/volume preparation, streamtube integration and scatter interaction indexes. `auto` switches on above each algorithm’s data-size threshold; other traces remain on the main thread. Whatever the setting, the hover index of a scatter trace of 1,000,000 points or more is built in a worker on first hover (in slices on the main thread where no worker can be created).",
         "valType": "enumerated"
       },
       "hoverRenderer": {
         "values": ["dom"],
         "dflt": "dom",
-        "description": "How hover labels render. Only `dom` (positioned HTML over the canvas) exists in M1; a WebGL label renderer is planned (E5.7).",
+        "description": "Compatibility only: accepted and ignored. Hover labels always use positioned HTML over the canvas (`dom`).",
         "valType": "enumerated"
       },
       "renderHover": {
-        "description": "Custom hover label: `(points) => HTMLElement | null`. Return `null`/`undefined` to use the built-in label. Not serializable (ADR-012).",
+        "description": "Custom hover label: `(points) => HTMLElement | null`. Return `null`/`undefined` to use the built-in label. A function, so it is not serializable.",
         "valType": "function"
-      },
-      "textRenderer": {
-        "values": ["webgl", "dom"],
-        "dflt": "webgl",
-        "description": "Render text as WebGL SDF glyphs or as a DOM overlay (ADR-005).",
-        "valType": "enumerated"
       },
       "strict": {
         "dflt": false,

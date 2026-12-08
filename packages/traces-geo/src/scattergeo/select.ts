@@ -21,14 +21,16 @@ export function scattergeoSelectPoints(
   const positions = subplot && !calc.unresolved ? geoPositions(calc, subplot) : undefined;
   if (!subplot || !positions) return [];
   // Container px (y down) → base geometry (y up): only differences matter, so no height is needed.
+  const source = query.pixels ?? query;
   const { toBase } = subplotFrame(subplot, 0);
-  const [x0, y0] = toBase(query.x[0], query.y[1]);
-  const [x1, y1] = toBase(query.x[1], query.y[0]);
+  const [x0, y0] = toBase(source.x[0], source.y[1]);
+  const [x1, y1] = toBase(source.x[1], source.y[0]);
   const q: SelectionQuery = {
-    kind: query.kind,
+    kind: source.kind,
     x: [Math.min(x0, x1), Math.max(x0, x1)],
     y: [Math.min(y0, y1), Math.max(y0, y1)],
-    ...(query.polygon ? { polygon: query.polygon.map(([x, y]) => toBase(x, y)) } : {}),
+    ...(source.polygon ? { polygon: source.polygon.map(([x, y]) => toBase(x, y)) } : {}),
   };
+  // Reuse the frame's projected-position index; do not project every selected point again.
   return scatter.selectPoints!(positions.scatter, trace, q, ctx);
 }

@@ -10,7 +10,8 @@
 import { AttrSpec } from '@mk7s/holochart-core';
 import { AxisExtremes } from '@mk7s/holochart-core';
 import { AxisInfo } from '@mk7s/holochart-runtime';
-import { AxisType } from '@mk7s/holochart-core';
+import { AxisType } from '@mk7s/holochart-core/worker';
+import { AxisType as AxisType_2 } from '@mk7s/holochart-core';
 import { BarCalc } from '@mk7s/holochart-traces-basic';
 import { BarTraceErrorX } from '@mk7s/holochart-traces-basic';
 import { BarTraceErrorY } from '@mk7s/holochart-traces-basic';
@@ -20,6 +21,8 @@ import { BarTraceOutsidetextfont } from '@mk7s/holochart-traces-basic';
 import { BarTraceSelected } from '@mk7s/holochart-traces-basic';
 import { BarTraceTextfont } from '@mk7s/holochart-traces-basic';
 import { BarTraceUnselected } from '@mk7s/holochart-traces-basic';
+import { CalcContext } from '@mk7s/holochart-runtime';
+import { CalcScratch } from '@mk7s/holochart-runtime';
 import { CartesianTraceAttributes } from '@mk7s/holochart-core';
 import { Colorbar } from '@mk7s/holochart-traces-basic';
 import { colorbarAttributes } from '@mk7s/holochart-traces-basic';
@@ -31,9 +34,10 @@ import { DataArray } from '@mk7s/holochart-core';
 import { DataColumn } from '@mk7s/holochart-core';
 import { DataTransform } from '@mk7s/holochart-render';
 import { DomainTraceAttributes } from '@mk7s/holochart-core';
-import { Dtick } from '@mk7s/holochart-core';
+import { Dtick } from '@mk7s/holochart-core/worker';
 import { FullLayout } from '@mk7s/holochart-core';
 import { FullTrace } from '@mk7s/holochart-core';
+import { FullTrace as FullTrace_2 } from '@mk7s/holochart-core/worker';
 import { ItemsNode } from '@mk7s/holochart-core';
 import { LayoutDefaultsContext } from '@mk7s/holochart-core';
 import { LegendGlyph } from '@mk7s/holochart-runtime';
@@ -50,6 +54,7 @@ import { ScatterTraceMarkerLine } from '@mk7s/holochart-traces-basic';
 import { ScatterTraceSelectedMarker } from '@mk7s/holochart-traces-basic';
 import { ScatterTraceUnselectedMarker } from '@mk7s/holochart-traces-basic';
 import { StyleFunction } from '@mk7s/holochart-core';
+import { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { TemplatedItemChildren } from '@mk7s/holochart-core';
 import { TextFont } from '@mk7s/holochart-render';
 import { TextLabel } from '@mk7s/holochart-render';
@@ -61,6 +66,9 @@ import { TraceRenderer } from '@mk7s/holochart-runtime';
 import { TypedArray } from '@mk7s/holochart-core';
 
 // @internal
+export function alignCellCoordinates(trace: FullTrace_2, letter: 'x' | 'y', axis: AxisInfo, values: ArrayLike<number>): Float64Array | undefined;
+
+// @internal
 export function autoCellFontSize(calc: CellTextGrid, texts: readonly CellText[], transform: Readonly<DataTransform>, gaps: {
     xgap: number;
     ygap: number;
@@ -68,6 +76,86 @@ export function autoCellFontSize(calc: CellTextGrid, texts: readonly CellText[],
 
 // @internal
 export function axisHoverText(axis: AxisInfo | undefined, l: number, hoverformat: unknown): string;
+
+// @public (undocumented)
+export const beeswarm: SyncTraceModule<BeeswarmCalc, typeof beeswarmAttributes.children>;
+
+// @experimental
+export const beeswarmAttributes: ObjectNode<    {
+readonly x: AttrSpec<DataArray, DataArray | undefined>;
+readonly y: AttrSpec<DataArray, DataArray | undefined>;
+readonly text: AttrSpec<DataArray, DataArray | undefined>;
+readonly side: AttrSpec<"both" | "negative" | "positive", "both" | "negative" | "positive">;
+readonly gap: AttrSpec<number, number>;
+readonly marker: ObjectNode<    {
+readonly size: AttrSpec<number, number>;
+readonly color: AttrSpec<string, string | undefined>;
+readonly colorscale: AttrSpec<ColorScale, ColorScale | undefined>;
+readonly opacity: AttrSpec<number, number>;
+readonly line: ObjectNode<    {
+readonly color: AttrSpec<string, string>;
+readonly width: AttrSpec<number, number>;
+}>;
+}>;
+}>;
+
+// @experimental (undocumented)
+export interface BeeswarmCalc {
+    // (undocumented)
+    readonly length: number;
+    // (undocumented)
+    readonly rows: readonly BeeswarmRow[];
+    readonly spacing: number;
+    // (undocumented)
+    readonly xmax: number;
+    // (undocumented)
+    readonly xmin: number;
+}
+
+// @public
+export function beeswarmDodge(px: Float64Array, d: number, side?: BeeswarmSide, maxOffset?: number): Float64Array;
+
+// @public
+export function beeswarmDodgeSlots(px: Float64Array, d: number, side?: BeeswarmSide, maxOffset?: number): Float64Array;
+
+// @public
+export interface BeeswarmRow {
+    readonly indices: Int32Array;
+    // (undocumented)
+    readonly label: unknown;
+    readonly x: Float64Array;
+    readonly y: number;
+}
+
+// @public (undocumented)
+export type BeeswarmSide = 'both' | 'negative' | 'positive';
+
+// @public
+export type BeeswarmTrace = CommonTraceAttributes & CartesianTraceAttributes & {
+    type: 'beeswarm';
+    x?: DataColumn;
+    y?: DataColumn;
+    text?: DataColumn;
+    side?: 'both' | 'negative' | 'positive';
+    gap?: number;
+    marker?: BeeswarmTraceMarker;
+};
+
+// @public (undocumented)
+export interface BeeswarmTraceMarker {
+    color?: string;
+    colorscale?: ColorScale | readonly (readonly (number | string)[])[] | readonly string[];
+    // (undocumented)
+    line?: BeeswarmTraceMarkerLine;
+    opacity?: number;
+    size?: number;
+}
+
+// @public (undocumented)
+export interface BeeswarmTraceMarkerLine {
+    color?: string;
+    width?: number;
+}
 
 // @public
 type BinSize = Dtick;
@@ -83,7 +171,7 @@ interface BinSpec {
 }
 
 // @public (undocumented)
-export const box: TraceModule<BoxCalc, typeof boxAttributes.children>;
+export const box: SyncTraceModule<BoxCalc, typeof boxAttributes.children>;
 
 // @experimental
 export const boxAttributes: ObjectNode<    {
@@ -111,7 +199,7 @@ readonly width: AttrSpec<number, number>;
 readonly fillcolor: AttrSpec<string, string | undefined>;
 readonly marker: ObjectNode<    {
 readonly outliercolor: AttrSpec<string, string>;
-readonly symbol: AttrSpec<PrimitiveValue, PrimitiveValue>;
+readonly symbol: AttrSpec<(string & {}) | PrimitiveValue, (string & {}) | PrimitiveValue>;
 readonly opacity: AttrSpec<number, number>;
 readonly angle: AttrSpec<number, number>;
 readonly size: AttrSpec<number, number>;
@@ -123,14 +211,14 @@ readonly outliercolor: AttrSpec<string, string | undefined>;
 readonly outlierwidth: AttrSpec<number, number>;
 }>;
 }>;
-readonly orientation: AttrSpec<"h" | "v", "h" | "v" | undefined>;
+readonly orientation: AttrSpec<"h" | "v", ("h" | "v") | undefined>;
 readonly width: AttrSpec<number, number>;
 readonly offsetgroup: AttrSpec<string, string>;
 readonly alignmentgroup: AttrSpec<string, string>;
 readonly quartilemethod: AttrSpec<"exclusive" | "inclusive" | "linear", "exclusive" | "inclusive" | "linear">;
 readonly sdmultiple: AttrSpec<number, number>;
 readonly sizemode: AttrSpec<"quartiles" | "sd", "quartiles" | "sd">;
-readonly boxmean: AttrSpec<"sd" | boolean, "sd" | boolean | undefined>;
+readonly boxmean: AttrSpec<"sd" | boolean, ("sd" | boolean) | undefined>;
 readonly jitter: AttrSpec<number, number | undefined>;
 readonly pointpos: AttrSpec<number, number | undefined>;
 readonly dx: AttrSpec<number, number | undefined>;
@@ -145,7 +233,7 @@ readonly sd: AttrSpec<DataArray, DataArray | undefined>;
 readonly notchspan: AttrSpec<DataArray, DataArray | undefined>;
 readonly notched: AttrSpec<boolean, boolean | undefined>;
 readonly notchwidth: AttrSpec<number, number>;
-readonly boxpoints: AttrSpec<"all" | "outliers" | "suspectedoutliers" | false, "all" | "outliers" | "suspectedoutliers" | false | undefined>;
+readonly boxpoints: AttrSpec<"all" | "outliers" | "suspectedoutliers" | false, ("all" | "outliers" | "suspectedoutliers" | false) | undefined>;
 readonly x: AttrSpec<DataArray, DataArray | undefined>;
 readonly y: AttrSpec<DataArray, DataArray | undefined>;
 readonly x0: AttrSpec<unknown, unknown>;
@@ -170,7 +258,7 @@ export interface BoxCalc {
     pointPos: Float64Array;
     readonly pos: Float64Array;
     // (undocumented)
-    readonly posType: AxisType | undefined;
+    readonly posType: AxisType_2 | undefined;
     readonly precomputed: boolean;
     // Warning: (ae-forgotten-export) The symbol "BoxSamples" needs to be exported by the entry point index.d.ts
     //
@@ -181,7 +269,7 @@ export interface BoxCalc {
     // (undocumented)
     readonly stats: BoxStatArrays;
     // (undocumented)
-    readonly valType: AxisType | undefined;
+    readonly valType: AxisType_2 | undefined;
     readonly valueRange: readonly [number, number];
 }
 
@@ -322,7 +410,66 @@ export interface BoxTraceUnselectedMarker {
 }
 
 // @internal
+export function calcCellGrid(trace: FullTrace_2, ctx: Pick<CalcContext, 'xaxis' | 'yaxis'>, options?: CellGridOptions): CellGrid;
+
+// @internal
+export const CELL_GRID_LIMIT: number;
+
+// @internal
+export function cellBoundArray(opts: CellBoundOptions): number[];
+
+// @internal
+export interface CellBoundOptions {
+    readonly count: number;
+    readonly dv: number | undefined;
+    // (undocumented)
+    readonly type: AxisType;
+    readonly v0: number | undefined;
+    readonly values: ArrayLike<number> | undefined;
+}
+
+// @internal
 export function cellColor(z: number, mapping: ZColorMapping): string | undefined;
+
+// @internal
+export interface CellGrid {
+    readonly fastSmoothing: boolean;
+    // (undocumented)
+    readonly nx: number;
+    // (undocumented)
+    readonly ny: number;
+    readonly pointOf: Int32Array | undefined;
+    readonly smoothing?: CellGridSmoothing;
+    readonly source?: undefined | {
+        readonly rows: Int32Array;
+        readonly cols: Int32Array;
+    };
+    // (undocumented)
+    readonly x: CellGridAxis;
+    // (undocumented)
+    readonly y: CellGridAxis;
+    readonly z: Float64Array;
+    readonly zExtent: readonly [number, number];
+}
+
+// @internal
+export interface CellGridAxis {
+    readonly centers: Float64Array;
+    readonly count: number;
+    readonly edges: Float64Array;
+    readonly hoverAt?: Float64Array;
+    // (undocumented)
+    readonly type: AxisType;
+}
+
+// @internal
+export interface CellGridOptions {
+    readonly deferValues?: boolean;
+    readonly warn?: (message: string) => void;
+}
+
+// @internal (undocumented)
+export type CellGridSmoothing = 'best' | 'fast' | false;
 
 // @internal
 export function cellLabels(texts: readonly CellText[], font: TextFont): TextLabel[];
@@ -348,7 +495,7 @@ readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<"auto" | number, "auto" | number>;
 readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 }>;
 
 // @internal
@@ -367,8 +514,24 @@ export interface CellTextGrid {
     };
 }
 
+// @internal
+export interface CellValueStats {
+    readonly finite: number;
+    readonly maxAt: number;
+    readonly minAt?: number;
+}
+
+// @internal
+export function cellValueStats(z: Float64Array): CellValueStats;
+
+// @internal
+export function cleanCellValue(v: unknown): number;
+
 // @public
 type Coerce = <T = unknown>(path: string, dflt?: unknown) => T;
+
+// @internal
+export function computeContourMaybeAsync(grid: ContourWorkInput['grid'], trace: FullTrace, holes: boolean, options?: ContourGapOptions): ContourWorkResult | Promise<ContourWorkResult>;
 
 // @public
 const CONSTRAINT_OPERATIONS: readonly ["=", "<", ">=", ">", "<=", "[]", "()", "[)", "(]", "][", ")(", "](", ")["];
@@ -431,15 +594,15 @@ export function contourCommonAttributes(): {
     readonly showlines: AttrSpec<boolean, boolean>;
     readonly showlabels: AttrSpec<boolean, boolean>;
     readonly labelfont: ObjectNode<    {
-    readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", "all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase" | undefined>;
-    readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", "lower" | "normal" | "upper" | "word caps" | undefined>;
+    readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", ("all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase") | undefined>;
+    readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", ("lower" | "normal" | "upper" | "word caps") | undefined>;
     readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
     readonly shadow: AttrSpec<string, string | undefined>;
     readonly family: AttrSpec<string, string | undefined>;
     readonly size: AttrSpec<number, number | undefined>;
     readonly color: AttrSpec<string, string | undefined>;
     readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-    readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+    readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
     }>;
     readonly labelformat: AttrSpec<string, string>;
     readonly operation: AttrSpec<"()" | "(]" | ")(" | ")[" | "<" | "<=" | "=" | ">" | ">=" | "[)" | "[]" | "](" | "][", "()" | "(]" | ")(" | ")[" | "<" | "<=" | "=" | ">" | ">=" | "[)" | "[]" | "](" | "][">;
@@ -491,6 +654,31 @@ export interface ContourFieldGrid {
     // (undocumented)
     readonly z: Float64Array;
     readonly zExtent: readonly [number, number];
+}
+
+// @internal
+export interface ContourGapOptions {
+    // (undocumented)
+    readonly scratch?: CalcScratch;
+    // (undocumented)
+    readonly signal?: AbortSignal;
+    // (undocumented)
+    readonly withScratch?: CalcContext['withScratch'];
+    // (undocumented)
+    readonly worker?: unknown;
+}
+
+// @internal
+export function contourGridPoints(trace: FullTrace_2, letter: 'x' | 'y', axis: AxisInfo | undefined, cells: CellGridAxis): CellGridAxis;
+
+// @internal
+export interface ContourGridResult {
+    // (undocumented)
+    readonly computed?: ContourWorkResult;
+    // (undocumented)
+    readonly grid: CellGrid;
+    // (undocumented)
+    readonly warnings: readonly string[];
 }
 
 // @internal
@@ -548,6 +736,39 @@ export interface ContourStyleOptions {
 }
 
 // @internal
+export interface ContourValueStats {
+    // (undocumented)
+    readonly finite: number;
+    // (undocumented)
+    readonly maxAt: number;
+}
+
+// @internal
+export interface ContourWorkInput {
+    // (undocumented)
+    readonly grid: Omit<ContourFieldGrid, 'presence' | 'zExtent'> & {
+        readonly zExtent?: readonly [number, number];
+        readonly rawStats?: ContourValueStats;
+    };
+    // (undocumented)
+    readonly holes: boolean;
+    // (undocumented)
+    readonly trace: FullTrace;
+}
+
+// @internal
+export interface ContourWorkResult {
+    // (undocumented)
+    readonly extent: [number, number];
+    // (undocumented)
+    readonly field: ContourField;
+    // (undocumented)
+    readonly filledStats: ContourValueStats;
+    // (undocumented)
+    readonly rawStats?: ContourValueStats;
+}
+
+// @internal
 export function createContourRenderer<C extends ContourCalc>(options?: ContourRendererOptions<C>): TraceRenderer<C>;
 
 // @internal
@@ -560,10 +781,25 @@ export function dataValue(axis: AxisInfo | undefined, l: number): unknown;
 export const DEFAULT_Z_COLORSCALE = "RdBu";
 
 // @internal
+export function distinctCellValues(values: ArrayLike<number>): {
+    vals: number[];
+    minDiff: number;
+};
+
+// @internal
+export function emptyCellGrid(): CellGrid;
+
+// @internal
 export function emptyContourField(z?: Float64Array): ContourField;
 
 // @internal
-export function fillGaps(z: ArrayLike<number>, nx: number, ny: number): Float64Array;
+export function evenlySpacedCells(values: ArrayLike<number>): boolean;
+
+// @internal
+export function fillGaps(z: ArrayLike<number>, nx: number, ny: number, scratch?: CalcScratch): Float64Array;
+
+// @internal
+export function fillGapsMaybeAsync(z: Float64Array, nx: number, ny: number, options?: ContourGapOptions): Float64Array | Promise<Float64Array>;
 
 // @internal
 export const gridA11y: () => Promise<TraceA11yParts>;
@@ -578,7 +814,7 @@ export function heatmapRenderOrder(trace: FullTrace, index: number): number;
 type HistFunc = 'avg' | 'count' | 'max' | 'min' | 'sum';
 
 // @public (undocumented)
-export const histogram: TraceModule<HistogramCalc, typeof histogramAttributes.children>;
+export const histogram: SyncTraceModule<HistogramCalc, typeof histogramAttributes.children>;
 
 // @public (undocumented)
 export const histogram2d: TraceModule<Histogram2dCalc, typeof histogram2dAttributes.children>;
@@ -601,18 +837,18 @@ readonly lenmode: AttrSpec<"fraction" | "pixels", "fraction" | "pixels">;
 readonly len: AttrSpec<number, number>;
 readonly x: AttrSpec<number, number | undefined>;
 readonly xref: AttrSpec<"container" | "paper", "container" | "paper">;
-readonly xanchor: AttrSpec<"center" | "left" | "right", "center" | "left" | "right" | undefined>;
+readonly xanchor: AttrSpec<"center" | "left" | "right", ("center" | "left" | "right") | undefined>;
 readonly xpad: AttrSpec<number, number>;
 readonly y: AttrSpec<number, number | undefined>;
 readonly yref: AttrSpec<"container" | "paper", "container" | "paper">;
-readonly yanchor: AttrSpec<"bottom" | "middle" | "top", "bottom" | "middle" | "top" | undefined>;
+readonly yanchor: AttrSpec<"bottom" | "middle" | "top", ("bottom" | "middle" | "top") | undefined>;
 readonly ypad: AttrSpec<number, number>;
 readonly outlinecolor: AttrSpec<string, string>;
 readonly outlinewidth: AttrSpec<number, number>;
 readonly bordercolor: AttrSpec<string, string>;
 readonly borderwidth: AttrSpec<number, number>;
 readonly bgcolor: AttrSpec<string, string>;
-readonly tickmode: AttrSpec<"array" | "auto" | "linear" | "sync", "array" | "auto" | "linear" | "sync" | undefined>;
+readonly tickmode: AttrSpec<"array" | "auto" | "linear" | "sync", ("array" | "auto" | "linear" | "sync") | undefined>;
 readonly nticks: AttrSpec<number, number>;
 readonly tick0: AttrSpec<unknown, unknown>;
 readonly dtick: AttrSpec<unknown, unknown>;
@@ -623,19 +859,19 @@ readonly ticklen: AttrSpec<number, number>;
 readonly tickwidth: AttrSpec<number, number>;
 readonly tickcolor: AttrSpec<string, string | undefined>;
 readonly ticklabelposition: AttrSpec<"inside bottom" | "inside left" | "inside right" | "inside top" | "inside" | "outside bottom" | "outside left" | "outside right" | "outside top" | "outside", "inside bottom" | "inside left" | "inside right" | "inside top" | "inside" | "outside bottom" | "outside left" | "outside right" | "outside top" | "outside">;
-readonly ticklabeloverflow: AttrSpec<"allow" | "hide past div" | "hide past domain", "allow" | "hide past div" | "hide past domain" | undefined>;
+readonly ticklabeloverflow: AttrSpec<"allow" | "hide past div" | "hide past domain", ("allow" | "hide past div" | "hide past domain") | undefined>;
 readonly ticklabelstep: AttrSpec<number, number>;
 readonly showticklabels: AttrSpec<boolean, boolean>;
 readonly tickfont: ObjectNode<    {
-readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", "all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase" | undefined>;
-readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", "lower" | "normal" | "upper" | "word caps" | undefined>;
+readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", ("all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase") | undefined>;
+readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", ("lower" | "normal" | "upper" | "word caps") | undefined>;
 readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
 readonly shadow: AttrSpec<string, string | undefined>;
 readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<number, number | undefined>;
 readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 }>;
 readonly tickangle: AttrSpec<"auto" | number, "auto" | number>;
 readonly tickformat: AttrSpec<string, string>;
@@ -650,17 +886,17 @@ readonly showexponent: AttrSpec<"all" | "first" | "last" | "none", "all" | "firs
 readonly title: ObjectNode<    {
 readonly text: AttrSpec<string, string>;
 readonly font: ObjectNode<    {
-readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", "all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase" | undefined>;
-readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", "lower" | "normal" | "upper" | "word caps" | undefined>;
+readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", ("all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase") | undefined>;
+readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", ("lower" | "normal" | "upper" | "word caps") | undefined>;
 readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
 readonly shadow: AttrSpec<string, string | undefined>;
 readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<number, number | undefined>;
 readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 }>;
-readonly side: AttrSpec<"bottom" | "right" | "top", "bottom" | "right" | "top" | undefined>;
+readonly side: AttrSpec<"bottom" | "right" | "top", ("bottom" | "right" | "top") | undefined>;
 }>;
 }>;
 readonly coloraxis: AttrSpec<"coloraxis" | `coloraxis${number}`, "coloraxis" | `coloraxis${number}`>;
@@ -673,7 +909,7 @@ readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<"auto" | number, "auto" | number>;
 readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 }>;
 readonly zorder: AttrSpec<number, number>;
 readonly x: AttrSpec<DataArray, DataArray | undefined>;
@@ -715,7 +951,7 @@ export interface Histogram2dAxisBins {
     readonly edges: Float64Array;
     readonly ranges: Float64Array;
     // (undocumented)
-    readonly type: AxisType;
+    readonly type: AxisType_2;
     readonly uniform: boolean;
 }
 
@@ -760,18 +996,18 @@ readonly lenmode: AttrSpec<"fraction" | "pixels", "fraction" | "pixels">;
 readonly len: AttrSpec<number, number>;
 readonly x: AttrSpec<number, number | undefined>;
 readonly xref: AttrSpec<"container" | "paper", "container" | "paper">;
-readonly xanchor: AttrSpec<"center" | "left" | "right", "center" | "left" | "right" | undefined>;
+readonly xanchor: AttrSpec<"center" | "left" | "right", ("center" | "left" | "right") | undefined>;
 readonly xpad: AttrSpec<number, number>;
 readonly y: AttrSpec<number, number | undefined>;
 readonly yref: AttrSpec<"container" | "paper", "container" | "paper">;
-readonly yanchor: AttrSpec<"bottom" | "middle" | "top", "bottom" | "middle" | "top" | undefined>;
+readonly yanchor: AttrSpec<"bottom" | "middle" | "top", ("bottom" | "middle" | "top") | undefined>;
 readonly ypad: AttrSpec<number, number>;
 readonly outlinecolor: AttrSpec<string, string>;
 readonly outlinewidth: AttrSpec<number, number>;
 readonly bordercolor: AttrSpec<string, string>;
 readonly borderwidth: AttrSpec<number, number>;
 readonly bgcolor: AttrSpec<string, string>;
-readonly tickmode: AttrSpec<"array" | "auto" | "linear" | "sync", "array" | "auto" | "linear" | "sync" | undefined>;
+readonly tickmode: AttrSpec<"array" | "auto" | "linear" | "sync", ("array" | "auto" | "linear" | "sync") | undefined>;
 readonly nticks: AttrSpec<number, number>;
 readonly tick0: AttrSpec<unknown, unknown>;
 readonly dtick: AttrSpec<unknown, unknown>;
@@ -782,19 +1018,19 @@ readonly ticklen: AttrSpec<number, number>;
 readonly tickwidth: AttrSpec<number, number>;
 readonly tickcolor: AttrSpec<string, string | undefined>;
 readonly ticklabelposition: AttrSpec<"inside bottom" | "inside left" | "inside right" | "inside top" | "inside" | "outside bottom" | "outside left" | "outside right" | "outside top" | "outside", "inside bottom" | "inside left" | "inside right" | "inside top" | "inside" | "outside bottom" | "outside left" | "outside right" | "outside top" | "outside">;
-readonly ticklabeloverflow: AttrSpec<"allow" | "hide past div" | "hide past domain", "allow" | "hide past div" | "hide past domain" | undefined>;
+readonly ticklabeloverflow: AttrSpec<"allow" | "hide past div" | "hide past domain", ("allow" | "hide past div" | "hide past domain") | undefined>;
 readonly ticklabelstep: AttrSpec<number, number>;
 readonly showticklabels: AttrSpec<boolean, boolean>;
 readonly tickfont: ObjectNode<    {
-readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", "all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase" | undefined>;
-readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", "lower" | "normal" | "upper" | "word caps" | undefined>;
+readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", ("all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase") | undefined>;
+readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", ("lower" | "normal" | "upper" | "word caps") | undefined>;
 readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
 readonly shadow: AttrSpec<string, string | undefined>;
 readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<number, number | undefined>;
 readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 }>;
 readonly tickangle: AttrSpec<"auto" | number, "auto" | number>;
 readonly tickformat: AttrSpec<string, string>;
@@ -809,17 +1045,17 @@ readonly showexponent: AttrSpec<"all" | "first" | "last" | "none", "all" | "firs
 readonly title: ObjectNode<    {
 readonly text: AttrSpec<string, string>;
 readonly font: ObjectNode<    {
-readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", "all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase" | undefined>;
-readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", "lower" | "normal" | "upper" | "word caps" | undefined>;
+readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", ("all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase") | undefined>;
+readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", ("lower" | "normal" | "upper" | "word caps") | undefined>;
 readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
 readonly shadow: AttrSpec<string, string | undefined>;
 readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<number, number | undefined>;
 readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 }>;
-readonly side: AttrSpec<"bottom" | "right" | "top", "bottom" | "right" | "top" | undefined>;
+readonly side: AttrSpec<"bottom" | "right" | "top", ("bottom" | "right" | "top") | undefined>;
 }>;
 }>;
 readonly coloraxis: AttrSpec<"coloraxis" | `coloraxis${number}`, "coloraxis" | `coloraxis${number}`>;
@@ -829,7 +1065,7 @@ readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<"auto" | number, "auto" | number>;
 readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 }>;
 readonly zorder: AttrSpec<number, number>;
 readonly autocontour: AttrSpec<boolean, boolean>;
@@ -843,15 +1079,15 @@ readonly coloring: AttrSpec<"fill" | "heatmap" | "lines" | "none", "fill" | "hea
 readonly showlines: AttrSpec<boolean, boolean>;
 readonly showlabels: AttrSpec<boolean, boolean>;
 readonly labelfont: ObjectNode<    {
-readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", "all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase" | undefined>;
-readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", "lower" | "normal" | "upper" | "word caps" | undefined>;
+readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", ("all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase") | undefined>;
+readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", ("lower" | "normal" | "upper" | "word caps") | undefined>;
 readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
 readonly shadow: AttrSpec<string, string | undefined>;
 readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<number, number | undefined>;
 readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 }>;
 readonly labelformat: AttrSpec<string, string>;
 readonly operation: AttrSpec<"()" | "(]" | ")(" | ")[" | "<" | "<=" | "=" | ">" | ">=" | "[)" | "[]" | "](" | "][", "()" | "(]" | ")(" | ")[" | "<" | "<=" | "=" | ">" | ">=" | "[)" | "[]" | "](" | "][">;
@@ -1064,7 +1300,7 @@ export interface Histogram2dTraceYbins {
 export const histogramAttributes: ObjectNode<    {
 readonly x: AttrSpec<DataArray, DataArray | undefined>;
 readonly y: AttrSpec<DataArray, DataArray | undefined>;
-readonly orientation: AttrSpec<"h" | "v", "h" | "v" | undefined>;
+readonly orientation: AttrSpec<"h" | "v", ("h" | "v") | undefined>;
 readonly histfunc: AttrSpec<"avg" | "count" | "max" | "min" | "sum", "avg" | "count" | "max" | "min" | "sum">;
 readonly histnorm: AttrSpec<"" | "density" | "percent" | "probability density" | "probability", "" | "density" | "percent" | "probability density" | "probability">;
 readonly cumulative: ObjectNode<    {
@@ -1091,7 +1327,7 @@ readonly offsetgroup: AttrSpec<string, string>;
 readonly alignmentgroup: AttrSpec<string, string>;
 readonly text: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
 readonly texttemplate: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
-readonly textposition: AttrSpec<"auto" | "inside" | "none" | "outside" | StyleFunction<"auto" | "inside" | "none" | "outside"> | readonly ("auto" | "inside" | "none" | "outside")[], "auto" | "inside" | "none" | "outside" | readonly ("auto" | "inside" | "none" | "outside")[]>;
+readonly textposition: AttrSpec<("auto" | "inside" | "none" | "outside") | StyleFunction<"auto" | "inside" | "none" | "outside"> | readonly ("auto" | "inside" | "none" | "outside")[], ("auto" | "inside" | "none" | "outside") | readonly ("auto" | "inside" | "none" | "outside")[]>;
 readonly insidetextanchor: AttrSpec<"end" | "middle" | "start", "end" | "middle" | "start">;
 readonly textangle: AttrSpec<"auto" | number, "auto" | number>;
 readonly textfont: ObjectNode<    {
@@ -1099,21 +1335,21 @@ readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
 readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 }>;
 readonly insidetextfont: ObjectNode<    {
 readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
 readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 }>;
 readonly outsidetextfont: ObjectNode<    {
 readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
 readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 }>;
 readonly constraintext: AttrSpec<"both" | "inside" | "none" | "outside", "both" | "inside" | "none" | "outside">;
 readonly zorder: AttrSpec<number, number>;
@@ -1157,7 +1393,7 @@ readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, rea
 readonly error_x: ObjectNode<    {
 readonly copy_ystyle: AttrSpec<boolean, boolean | undefined>;
 readonly visible: AttrSpec<boolean, boolean | undefined>;
-readonly type: AttrSpec<"constant" | "data" | "percent" | "sqrt", "constant" | "data" | "percent" | "sqrt" | undefined>;
+readonly type: AttrSpec<"constant" | "data" | "percent" | "sqrt", ("constant" | "data" | "percent" | "sqrt") | undefined>;
 readonly symmetric: AttrSpec<boolean, boolean | undefined>;
 readonly array: AttrSpec<DataArray, DataArray | undefined>;
 readonly arrayminus: AttrSpec<DataArray, DataArray | undefined>;
@@ -1171,7 +1407,7 @@ readonly color: AttrSpec<string, string | undefined>;
 }>;
 readonly error_y: ObjectNode<    {
 visible: AttrSpec<boolean, boolean | undefined>;
-type: AttrSpec<"constant" | "data" | "percent" | "sqrt", "constant" | "data" | "percent" | "sqrt" | undefined>;
+type: AttrSpec<"constant" | "data" | "percent" | "sqrt", ("constant" | "data" | "percent" | "sqrt") | undefined>;
 symmetric: AttrSpec<boolean, boolean | undefined>;
 array: AttrSpec<DataArray, DataArray | undefined>;
 arrayminus: AttrSpec<DataArray, DataArray | undefined>;
@@ -1277,6 +1513,76 @@ export interface HistogramTraceYbins {
     start?: unknown;
 }
 
+// @public (undocumented)
+export const horizon: SyncTraceModule<HorizonCalc, typeof horizonAttributes.children>;
+
+// @experimental
+export const horizonAttributes: ObjectNode<    {
+readonly z: AttrSpec<DataArray, DataArray | undefined>;
+readonly x: AttrSpec<DataArray, DataArray | undefined>;
+readonly y: AttrSpec<DataArray, DataArray | undefined>;
+readonly bands: AttrSpec<number, number>;
+readonly origin: AttrSpec<number, number>;
+readonly bandsize: AttrSpec<number, number | undefined>;
+readonly mode: AttrSpec<"mirror" | "offset", "mirror" | "offset">;
+readonly rowgap: AttrSpec<number, number>;
+readonly positive: ObjectNode<    {
+readonly color: AttrSpec<string, string>;
+}>;
+readonly negative: ObjectNode<    {
+readonly color: AttrSpec<string, string>;
+}>;
+}>;
+
+// @experimental (undocumented)
+export interface HorizonCalc {
+    // (undocumented)
+    readonly bands: number;
+    readonly bandsize: number;
+    readonly height: number;
+    readonly length: number;
+    // (undocumented)
+    readonly mode: 'mirror' | 'offset';
+    // (undocumented)
+    readonly origin: number;
+    // (undocumented)
+    readonly rows: readonly HorizonRow[];
+    readonly spacing: number;
+    readonly x: Float64Array;
+}
+
+// @public
+export interface HorizonRow {
+    readonly label: unknown;
+    readonly values: Float64Array;
+    readonly y: number;
+}
+
+// @public
+export type HorizonTrace = CommonTraceAttributes & CartesianTraceAttributes & {
+    type: 'horizon';
+    z?: DataColumn;
+    x?: DataColumn;
+    y?: DataColumn;
+    bands?: number;
+    origin?: number;
+    bandsize?: number;
+    mode?: 'mirror' | 'offset';
+    rowgap?: number;
+    positive?: HorizonTracePositive;
+    negative?: HorizonTraceNegative;
+};
+
+// @public (undocumented)
+export interface HorizonTraceNegative {
+    color?: string;
+}
+
+// @public (undocumented)
+export interface HorizonTracePositive {
+    color?: string;
+}
+
 // @internal
 export function isConstraintContour(trace: FullTrace): boolean;
 
@@ -1290,14 +1596,14 @@ interface OffsetOutput {
 }
 
 // @public (undocumented)
-export const parcats: TraceModule<ParcatsCalc, typeof parcatsAttributes.children>;
+export const parcats: SyncTraceModule<ParcatsCalc, typeof parcatsAttributes.children>;
 
 // @experimental
 export const parcatsAttributes: ObjectNode<    {
 readonly dimensions: ItemsNode<    {
 readonly label: AttrSpec<string, string | undefined>;
 readonly values: AttrSpec<DataArray, DataArray | undefined>;
-readonly categoryorder: AttrSpec<"array" | "category ascending" | "category descending" | "trace", "array" | "category ascending" | "category descending" | "trace" | undefined>;
+readonly categoryorder: AttrSpec<"array" | "category ascending" | "category descending" | "trace", ("array" | "category ascending" | "category descending" | "trace") | undefined>;
 readonly categoryarray: AttrSpec<DataArray, DataArray | undefined>;
 readonly ticktext: AttrSpec<DataArray, DataArray | undefined>;
 readonly displayindex: AttrSpec<number, number | undefined>;
@@ -1323,18 +1629,18 @@ readonly lenmode: AttrSpec<"fraction" | "pixels", "fraction" | "pixels">;
 readonly len: AttrSpec<number, number>;
 readonly x: AttrSpec<number, number | undefined>;
 readonly xref: AttrSpec<"container" | "paper", "container" | "paper">;
-readonly xanchor: AttrSpec<"center" | "left" | "right", "center" | "left" | "right" | undefined>;
+readonly xanchor: AttrSpec<"center" | "left" | "right", ("center" | "left" | "right") | undefined>;
 readonly xpad: AttrSpec<number, number>;
 readonly y: AttrSpec<number, number | undefined>;
 readonly yref: AttrSpec<"container" | "paper", "container" | "paper">;
-readonly yanchor: AttrSpec<"bottom" | "middle" | "top", "bottom" | "middle" | "top" | undefined>;
+readonly yanchor: AttrSpec<"bottom" | "middle" | "top", ("bottom" | "middle" | "top") | undefined>;
 readonly ypad: AttrSpec<number, number>;
 readonly outlinecolor: AttrSpec<string, string>;
 readonly outlinewidth: AttrSpec<number, number>;
 readonly bordercolor: AttrSpec<string, string>;
 readonly borderwidth: AttrSpec<number, number>;
 readonly bgcolor: AttrSpec<string, string>;
-readonly tickmode: AttrSpec<"array" | "auto" | "linear" | "sync", "array" | "auto" | "linear" | "sync" | undefined>;
+readonly tickmode: AttrSpec<"array" | "auto" | "linear" | "sync", ("array" | "auto" | "linear" | "sync") | undefined>;
 readonly nticks: AttrSpec<number, number>;
 readonly tick0: AttrSpec<unknown, unknown>;
 readonly dtick: AttrSpec<unknown, unknown>;
@@ -1345,19 +1651,19 @@ readonly ticklen: AttrSpec<number, number>;
 readonly tickwidth: AttrSpec<number, number>;
 readonly tickcolor: AttrSpec<string, string | undefined>;
 readonly ticklabelposition: AttrSpec<"inside bottom" | "inside left" | "inside right" | "inside top" | "inside" | "outside bottom" | "outside left" | "outside right" | "outside top" | "outside", "inside bottom" | "inside left" | "inside right" | "inside top" | "inside" | "outside bottom" | "outside left" | "outside right" | "outside top" | "outside">;
-readonly ticklabeloverflow: AttrSpec<"allow" | "hide past div" | "hide past domain", "allow" | "hide past div" | "hide past domain" | undefined>;
+readonly ticklabeloverflow: AttrSpec<"allow" | "hide past div" | "hide past domain", ("allow" | "hide past div" | "hide past domain") | undefined>;
 readonly ticklabelstep: AttrSpec<number, number>;
 readonly showticklabels: AttrSpec<boolean, boolean>;
 readonly tickfont: ObjectNode<    {
-readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", "all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase" | undefined>;
-readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", "lower" | "normal" | "upper" | "word caps" | undefined>;
+readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", ("all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase") | undefined>;
+readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", ("lower" | "normal" | "upper" | "word caps") | undefined>;
 readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
 readonly shadow: AttrSpec<string, string | undefined>;
 readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<number, number | undefined>;
 readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 }>;
 readonly tickangle: AttrSpec<"auto" | number, "auto" | number>;
 readonly tickformat: AttrSpec<string, string>;
@@ -1372,17 +1678,17 @@ readonly showexponent: AttrSpec<"all" | "first" | "last" | "none", "all" | "firs
 readonly title: ObjectNode<    {
 readonly text: AttrSpec<string, string>;
 readonly font: ObjectNode<    {
-readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", "all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase" | undefined>;
-readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", "lower" | "normal" | "upper" | "word caps" | undefined>;
+readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", ("all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase") | undefined>;
+readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", ("lower" | "normal" | "upper" | "word caps") | undefined>;
 readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
 readonly shadow: AttrSpec<string, string | undefined>;
 readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<number, number | undefined>;
 readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 }>;
-readonly side: AttrSpec<"bottom" | "right" | "top", "bottom" | "right" | "top" | undefined>;
+readonly side: AttrSpec<"bottom" | "right" | "top", ("bottom" | "right" | "top") | undefined>;
 }>;
 }>;
 readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
@@ -1397,7 +1703,7 @@ readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<number, number | undefined>;
 readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 readonly shadow: AttrSpec<string, string | undefined>;
 }>;
 readonly tickfont: ObjectNode<    {
@@ -1405,7 +1711,7 @@ readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<number, number | undefined>;
 readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 readonly shadow: AttrSpec<string, string | undefined>;
 }>;
 }>;
@@ -1522,7 +1828,7 @@ export interface ParcatsTraceTickfont {
 }
 
 // @public (undocumented)
-export const parcoords: TraceModule<ParcoordsCalc, typeof parcoordsAttributes.children>;
+export const parcoords: SyncTraceModule<ParcoordsCalc, typeof parcoordsAttributes.children>;
 
 // @experimental
 export const parcoordsAttributes: ObjectNode<    {
@@ -1554,18 +1860,18 @@ readonly lenmode: AttrSpec<"fraction" | "pixels", "fraction" | "pixels">;
 readonly len: AttrSpec<number, number>;
 readonly x: AttrSpec<number, number | undefined>;
 readonly xref: AttrSpec<"container" | "paper", "container" | "paper">;
-readonly xanchor: AttrSpec<"center" | "left" | "right", "center" | "left" | "right" | undefined>;
+readonly xanchor: AttrSpec<"center" | "left" | "right", ("center" | "left" | "right") | undefined>;
 readonly xpad: AttrSpec<number, number>;
 readonly y: AttrSpec<number, number | undefined>;
 readonly yref: AttrSpec<"container" | "paper", "container" | "paper">;
-readonly yanchor: AttrSpec<"bottom" | "middle" | "top", "bottom" | "middle" | "top" | undefined>;
+readonly yanchor: AttrSpec<"bottom" | "middle" | "top", ("bottom" | "middle" | "top") | undefined>;
 readonly ypad: AttrSpec<number, number>;
 readonly outlinecolor: AttrSpec<string, string>;
 readonly outlinewidth: AttrSpec<number, number>;
 readonly bordercolor: AttrSpec<string, string>;
 readonly borderwidth: AttrSpec<number, number>;
 readonly bgcolor: AttrSpec<string, string>;
-readonly tickmode: AttrSpec<"array" | "auto" | "linear" | "sync", "array" | "auto" | "linear" | "sync" | undefined>;
+readonly tickmode: AttrSpec<"array" | "auto" | "linear" | "sync", ("array" | "auto" | "linear" | "sync") | undefined>;
 readonly nticks: AttrSpec<number, number>;
 readonly tick0: AttrSpec<unknown, unknown>;
 readonly dtick: AttrSpec<unknown, unknown>;
@@ -1576,19 +1882,19 @@ readonly ticklen: AttrSpec<number, number>;
 readonly tickwidth: AttrSpec<number, number>;
 readonly tickcolor: AttrSpec<string, string | undefined>;
 readonly ticklabelposition: AttrSpec<"inside bottom" | "inside left" | "inside right" | "inside top" | "inside" | "outside bottom" | "outside left" | "outside right" | "outside top" | "outside", "inside bottom" | "inside left" | "inside right" | "inside top" | "inside" | "outside bottom" | "outside left" | "outside right" | "outside top" | "outside">;
-readonly ticklabeloverflow: AttrSpec<"allow" | "hide past div" | "hide past domain", "allow" | "hide past div" | "hide past domain" | undefined>;
+readonly ticklabeloverflow: AttrSpec<"allow" | "hide past div" | "hide past domain", ("allow" | "hide past div" | "hide past domain") | undefined>;
 readonly ticklabelstep: AttrSpec<number, number>;
 readonly showticklabels: AttrSpec<boolean, boolean>;
 readonly tickfont: ObjectNode<    {
-readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", "all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase" | undefined>;
-readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", "lower" | "normal" | "upper" | "word caps" | undefined>;
+readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", ("all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase") | undefined>;
+readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", ("lower" | "normal" | "upper" | "word caps") | undefined>;
 readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
 readonly shadow: AttrSpec<string, string | undefined>;
 readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<number, number | undefined>;
 readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 }>;
 readonly tickangle: AttrSpec<"auto" | number, "auto" | number>;
 readonly tickformat: AttrSpec<string, string>;
@@ -1603,17 +1909,17 @@ readonly showexponent: AttrSpec<"all" | "first" | "last" | "none", "all" | "firs
 readonly title: ObjectNode<    {
 readonly text: AttrSpec<string, string>;
 readonly font: ObjectNode<    {
-readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", "all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase" | undefined>;
-readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", "lower" | "normal" | "upper" | "word caps" | undefined>;
+readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", ("all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase") | undefined>;
+readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", ("lower" | "normal" | "upper" | "word caps") | undefined>;
 readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
 readonly shadow: AttrSpec<string, string | undefined>;
 readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<number, number | undefined>;
 readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 }>;
-readonly side: AttrSpec<"bottom" | "right" | "top", "bottom" | "right" | "top" | undefined>;
+readonly side: AttrSpec<"bottom" | "right" | "top", ("bottom" | "right" | "top") | undefined>;
 }>;
 }>;
 readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
@@ -1631,7 +1937,7 @@ readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<number, number | undefined>;
 readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 readonly shadow: AttrSpec<string, string | undefined>;
 }>;
 readonly tickfont: ObjectNode<    {
@@ -1639,7 +1945,7 @@ readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<number, number | undefined>;
 readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 readonly shadow: AttrSpec<string, string | undefined>;
 }>;
 readonly rangefont: ObjectNode<    {
@@ -1647,7 +1953,7 @@ readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<number, number | undefined>;
 readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 readonly shadow: AttrSpec<string, string | undefined>;
 }>;
 }>;
@@ -1760,10 +2066,85 @@ export interface ParcoordsTraceUnselectedLine {
 type PointsMode = 'all' | 'outliers' | 'suspectedoutliers' | false;
 
 // @internal
+export function prepareContourMaybeAsync(trace: FullTrace, ctx: CalcContext): Promise<ContourGridResult> | undefined;
+
+// @internal
+export function recordCellValueStats(z: Float64Array, stats: CellValueStats): void;
+
+// @internal
 export function recordZExtent(trace: FullTrace, extent: readonly [number, number]): void;
 
 // @public (undocumented)
-export const splom: TraceModule<SplomCalc, typeof splomAttributes.children>;
+export const ridgeline: SyncTraceModule<RidgelineCalc, typeof ridgelineAttributes.children>;
+
+// @experimental
+export const ridgelineAttributes: ObjectNode<    {
+readonly x: AttrSpec<DataArray, DataArray | undefined>;
+readonly y: AttrSpec<DataArray, DataArray | undefined>;
+readonly bandwidth: AttrSpec<number, number | undefined>;
+readonly spanmode: AttrSpec<"hard" | "soft", "hard" | "soft">;
+readonly overlap: AttrSpec<number, number>;
+readonly normalize: AttrSpec<"all" | "row", "all" | "row">;
+readonly fillcolor: AttrSpec<string, string | undefined>;
+readonly colorscale: AttrSpec<ColorScale, ColorScale | undefined>;
+readonly colorby: AttrSpec<"median" | "row", "median" | "row">;
+readonly line: ObjectNode<    {
+readonly color: AttrSpec<string, string>;
+readonly width: AttrSpec<number, number>;
+}>;
+}>;
+
+// @experimental (undocumented)
+export interface RidgelineCalc {
+    readonly length: number;
+    readonly rows: readonly RidgelineRow[];
+    readonly spacing: number;
+}
+
+// @public
+export interface RidgelineRow {
+    // (undocumented)
+    readonly bandwidth: number;
+    readonly density: Float64Array;
+    readonly height: Float64Array;
+    readonly indices: Int32Array;
+    readonly label: unknown;
+    // (undocumented)
+    readonly mean: number;
+    // (undocumented)
+    readonly median: number;
+    readonly peak: number;
+    readonly samples: Float64Array;
+    readonly t: Float64Array;
+    readonly y: number;
+}
+
+// @public
+export type RidgelineTrace = CommonTraceAttributes & CartesianTraceAttributes & {
+    type: 'ridgeline';
+    x?: DataColumn;
+    y?: DataColumn;
+    bandwidth?: number;
+    spanmode?: 'hard' | 'soft';
+    overlap?: number;
+    normalize?: 'all' | 'row';
+    fillcolor?: string;
+    colorscale?: ColorScale | readonly (readonly (number | string)[])[] | readonly string[];
+    colorby?: 'median' | 'row';
+    line?: RidgelineTraceLine;
+};
+
+// @public (undocumented)
+export interface RidgelineTraceLine {
+    color?: string;
+    width?: number;
+}
+
+// @experimental
+export function setStatsWorkerUrl(address: URL | null | string): void;
+
+// @public (undocumented)
+export const splom: SyncTraceModule<SplomCalc, typeof splomAttributes.children>;
 
 // @experimental (undocumented)
 export const splomAttributes: ObjectNode<    {
@@ -1772,7 +2153,7 @@ readonly visible: AttrSpec<boolean, boolean>;
 readonly label: AttrSpec<string, string | undefined>;
 readonly values: AttrSpec<DataArray, DataArray | undefined>;
 readonly axis: ObjectNode<    {
-readonly type: AttrSpec<"category" | "date" | "linear" | "log", "category" | "date" | "linear" | "log" | undefined>;
+readonly type: AttrSpec<"category" | "date" | "linear" | "log" | "logit" | "sqrt" | "symlog" | (string & {}), ("category" | "date" | "linear" | "log" | "logit" | "sqrt" | "symlog" | (string & {})) | undefined>;
 readonly matches: AttrSpec<boolean, boolean>;
 }>;
 } & TemplatedItemChildren>;
@@ -1789,10 +2170,13 @@ size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], 
 sizemode: AttrSpec<"area" | "diameter", "area" | "diameter">;
 sizeref: AttrSpec<number, number>;
 sizemin: AttrSpec<number, number>;
-symbol: AttrSpec<PrimitiveValue | StyleFunction<PrimitiveValue> | readonly PrimitiveValue[], PrimitiveValue | readonly PrimitiveValue[]>;
+symbol: AttrSpec<((string & {}) | PrimitiveValue) | StyleFunction<(string & {}) | PrimitiveValue> | readonly ((string & {}) | PrimitiveValue)[], ((string & {}) | PrimitiveValue) | readonly ((string & {}) | PrimitiveValue)[]>;
 image: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 opacity: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
 angle: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
+aggregate: AttrSpec<"auto" | "density" | "hexbin" | "kde" | false, "auto" | "density" | "hexbin" | "kde" | false>;
+aggregatesize: AttrSpec<number, number>;
+aggregatethreshold: AttrSpec<number, number>;
 line: ObjectNode<    {
 readonly width: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
 readonly colorscale: AttrSpec<ColorScale, ColorScale | undefined>;
@@ -1874,11 +2258,14 @@ export interface SplomTraceDimension {
 // @public
 export interface SplomTraceDimensionAxis {
     matches?: boolean;
-    type?: 'category' | 'date' | 'linear' | 'log';
+    type?: 'category' | 'date' | 'linear' | 'log' | 'logit' | 'sqrt' | 'symlog' | (string & {});
 }
 
 // @public
 export interface SplomTraceMarker {
+    aggregate?: 'auto' | 'density' | 'hexbin' | 'kde' | false;
+    aggregatesize?: number;
+    aggregatethreshold?: number;
     angle?: PerPointNumber;
     autocolorscale?: boolean;
     cauto?: boolean;
@@ -1960,10 +2347,13 @@ export function supplyZColoraxisDefaults(layoutIn: Readonly<Record<string, unkno
 export function supplyZColorscaleDefaults(traceIn: Readonly<Record<string, unknown>>, coerce: Coerce, template: Readonly<Record<string, unknown>> | undefined, autoColorDflt?: boolean): void;
 
 // @public
-export type TracesStats = BoxTrace | Histogram2dTrace | Histogram2dcontourTrace | HistogramTrace | ParcatsTrace | ParcoordsTrace | SplomTrace | ViolinTrace;
+export const tracesDistributions: readonly Registrable[];
+
+// @public
+export type TracesStats = BeeswarmTrace | BoxTrace | Histogram2dTrace | Histogram2dcontourTrace | HistogramTrace | HorizonTrace | ParcatsTrace | ParcoordsTrace | RidgelineTrace | SplomTrace | ViolinTrace;
 
 // @public (undocumented)
-export const violin: TraceModule<ViolinCalc, typeof violinAttributes.children>;
+export const violin: SyncTraceModule<ViolinCalc, typeof violinAttributes.children>;
 
 // @experimental
 export const violinAttributes: ObjectNode<    {
@@ -1999,7 +2389,7 @@ readonly text: AttrSpec<StyleFunction<string> | readonly string[] | string, read
 readonly zorder: AttrSpec<number, number>;
 readonly marker: ObjectNode<    {
 readonly outliercolor: AttrSpec<string, string>;
-readonly symbol: AttrSpec<PrimitiveValue, PrimitiveValue>;
+readonly symbol: AttrSpec<(string & {}) | PrimitiveValue, (string & {}) | PrimitiveValue>;
 readonly opacity: AttrSpec<number, number>;
 readonly angle: AttrSpec<number, number>;
 readonly size: AttrSpec<number, number>;
@@ -2011,14 +2401,14 @@ readonly outliercolor: AttrSpec<string, string | undefined>;
 readonly outlierwidth: AttrSpec<number, number>;
 }>;
 }>;
-readonly orientation: AttrSpec<"h" | "v", "h" | "v" | undefined>;
+readonly orientation: AttrSpec<"h" | "v", ("h" | "v") | undefined>;
 readonly width: AttrSpec<number, number>;
 readonly offsetgroup: AttrSpec<string, string>;
 readonly alignmentgroup: AttrSpec<string, string>;
 readonly quartilemethod: AttrSpec<"exclusive" | "inclusive" | "linear", "exclusive" | "inclusive" | "linear">;
 readonly jitter: AttrSpec<number, number | undefined>;
 readonly pointpos: AttrSpec<number, number | undefined>;
-readonly points: AttrSpec<"all" | "outliers" | "suspectedoutliers" | false, "all" | "outliers" | "suspectedoutliers" | false | undefined>;
+readonly points: AttrSpec<"all" | "outliers" | "suspectedoutliers" | false, ("all" | "outliers" | "suspectedoutliers" | false) | undefined>;
 readonly line: ObjectNode<    {
 readonly color: AttrSpec<string, string | undefined>;
 readonly width: AttrSpec<number, number>;
@@ -2195,18 +2585,18 @@ export function zColorscaleAttributes(editType: 'calc' | 'style'): {
     readonly len: AttrSpec<number, number>;
     readonly x: AttrSpec<number, number | undefined>;
     readonly xref: AttrSpec<"container" | "paper", "container" | "paper">;
-    readonly xanchor: AttrSpec<"center" | "left" | "right", "center" | "left" | "right" | undefined>;
+    readonly xanchor: AttrSpec<"center" | "left" | "right", ("center" | "left" | "right") | undefined>;
     readonly xpad: AttrSpec<number, number>;
     readonly y: AttrSpec<number, number | undefined>;
     readonly yref: AttrSpec<"container" | "paper", "container" | "paper">;
-    readonly yanchor: AttrSpec<"bottom" | "middle" | "top", "bottom" | "middle" | "top" | undefined>;
+    readonly yanchor: AttrSpec<"bottom" | "middle" | "top", ("bottom" | "middle" | "top") | undefined>;
     readonly ypad: AttrSpec<number, number>;
     readonly outlinecolor: AttrSpec<string, string>;
     readonly outlinewidth: AttrSpec<number, number>;
     readonly bordercolor: AttrSpec<string, string>;
     readonly borderwidth: AttrSpec<number, number>;
     readonly bgcolor: AttrSpec<string, string>;
-    readonly tickmode: AttrSpec<"array" | "auto" | "linear" | "sync", "array" | "auto" | "linear" | "sync" | undefined>;
+    readonly tickmode: AttrSpec<"array" | "auto" | "linear" | "sync", ("array" | "auto" | "linear" | "sync") | undefined>;
     readonly nticks: AttrSpec<number, number>;
     readonly tick0: AttrSpec<unknown, unknown>;
     readonly dtick: AttrSpec<unknown, unknown>;
@@ -2217,19 +2607,19 @@ export function zColorscaleAttributes(editType: 'calc' | 'style'): {
     readonly tickwidth: AttrSpec<number, number>;
     readonly tickcolor: AttrSpec<string, string | undefined>;
     readonly ticklabelposition: AttrSpec<"inside bottom" | "inside left" | "inside right" | "inside top" | "inside" | "outside bottom" | "outside left" | "outside right" | "outside top" | "outside", "inside bottom" | "inside left" | "inside right" | "inside top" | "inside" | "outside bottom" | "outside left" | "outside right" | "outside top" | "outside">;
-    readonly ticklabeloverflow: AttrSpec<"allow" | "hide past div" | "hide past domain", "allow" | "hide past div" | "hide past domain" | undefined>;
+    readonly ticklabeloverflow: AttrSpec<"allow" | "hide past div" | "hide past domain", ("allow" | "hide past div" | "hide past domain") | undefined>;
     readonly ticklabelstep: AttrSpec<number, number>;
     readonly showticklabels: AttrSpec<boolean, boolean>;
     readonly tickfont: ObjectNode<    {
-    readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", "all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase" | undefined>;
-    readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", "lower" | "normal" | "upper" | "word caps" | undefined>;
+    readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", ("all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase") | undefined>;
+    readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", ("lower" | "normal" | "upper" | "word caps") | undefined>;
     readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
     readonly shadow: AttrSpec<string, string | undefined>;
     readonly family: AttrSpec<string, string | undefined>;
     readonly size: AttrSpec<number, number | undefined>;
     readonly color: AttrSpec<string, string | undefined>;
     readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-    readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+    readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
     }>;
     readonly tickangle: AttrSpec<"auto" | number, "auto" | number>;
     readonly tickformat: AttrSpec<string, string>;
@@ -2244,17 +2634,17 @@ export function zColorscaleAttributes(editType: 'calc' | 'style'): {
     readonly title: ObjectNode<    {
     readonly text: AttrSpec<string, string>;
     readonly font: ObjectNode<    {
-    readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", "all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase" | undefined>;
-    readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", "lower" | "normal" | "upper" | "word caps" | undefined>;
+    readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", ("all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase") | undefined>;
+    readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", ("lower" | "normal" | "upper" | "word caps") | undefined>;
     readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
     readonly shadow: AttrSpec<string, string | undefined>;
     readonly family: AttrSpec<string, string | undefined>;
     readonly size: AttrSpec<number, number | undefined>;
     readonly color: AttrSpec<string, string | undefined>;
     readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-    readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+    readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
     }>;
-    readonly side: AttrSpec<"bottom" | "right" | "top", "bottom" | "right" | "top" | undefined>;
+    readonly side: AttrSpec<"bottom" | "right" | "top", ("bottom" | "right" | "top") | undefined>;
     }>;
     }>;
     readonly coloraxis: AttrSpec<"coloraxis" | `coloraxis${number}`, "coloraxis" | `coloraxis${number}`>;

@@ -64,6 +64,7 @@ function append(parent: Node, nodes: readonly RichTextNode[], doc: Document): vo
  * Append `text` (Plotly pseudo-HTML) to `parent` as DOM nodes. Unknown tags stay literal text,
  * stray closing tags are dropped and mismatched ones close the innermost tag (as in Plotly);
  * `<br>` breaks lines and raw newlines are spaces (Plotly; the labels are `white-space: nowrap`).
+ * @experimental
  */
 export function appendRichText(parent: HTMLElement, text: string): void {
   append(parent, parseRichText(text, { newlines: 'space' }), parent.ownerDocument);

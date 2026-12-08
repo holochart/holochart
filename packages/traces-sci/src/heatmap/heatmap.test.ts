@@ -32,6 +32,7 @@ import {
   distinctValues,
   heatmapSmoothing,
   heatmapZStats,
+  recordHeatmapZStats,
   isEvenlySpaced,
   makeBoundArray,
   MAX_CELLS,
@@ -283,16 +284,17 @@ describe('heatmap calc', () => {
     expect(calc.zExtent).toEqual([-7, 99]);
     // The first of the largest values (row 5, column 4), and the number of values.
     expect(heatmapZStats(calc.z)).toEqual({
+      minAt: 4 * 5,
       maxAt: 5 * 5 + 4,
       finite: expected.filter((v) => v !== null).length,
     });
     // Equal maxima in different rows and kinds of rows: the first in grid order.
     const ties = calcOf({ z: [Float32Array.of(1, 3, 3), [3, 3, 3], Float64Array.of(3, 0, 3)] });
-    expect(heatmapZStats(ties.calc.z)).toEqual({ maxAt: 1, finite: 9 });
+    expect(heatmapZStats(ties.calc.z)).toEqual({ minAt: 7, maxAt: 1, finite: 9 });
     expect(ties.calc.zExtent).toEqual([0, 3]);
     const none = calcOf({ z: [Float32Array.of(NaN, NaN), Float64Array.of(Infinity, NaN)] });
     expect(none.calc.zExtent).toEqual([NaN, NaN]);
-    expect(heatmapZStats(none.calc.z)).toEqual({ maxAt: -1, finite: 0 });
+    expect(heatmapZStats(none.calc.z)).toEqual({ minAt: -1, maxAt: -1, finite: 0 });
   });
 
   it('transposes', () => {
@@ -844,12 +846,38 @@ describe('heatmap describe', () => {
     expect(d!.summary).toBe(
       'Heatmap "field": 2 × 2 cells. Values from 1 to 9; highest at x 1, y 0.',
     );
+    expect(d!.insight).toMatchObject({
+      kind: 'grid',
+      statistics: { finite: 3, minAt: 0, maxAt: 1 },
+    });
     expect(d!.table!.total).toBe(3);
     expect(d!.table!.rows).toHaveLength(2);
     // Every row on demand (the visible data table, E17.3), skipping cells without a value.
     const { rows, row } = d!.table!;
     expect([0, 1].map((k) => row!(k))).toEqual(rows);
     expect(row!(2)).toEqual(['0', '1', '3']);
+  });
+
+  it('omits the summary hint when older worker statistics lack the minimum index', () => {
+    const s = calcOf({
+      z: [
+        [1, 9],
+        [3, 4],
+      ],
+    });
+    recordHeatmapZStats(s.calc.z, { finite: 4, maxAt: 1 });
+    const d = heatmap.describe!({
+      trace: s.trace,
+      calc: s.calc,
+      index: 0,
+      fullLayout: s.fullLayout,
+      xaxis: s.xaxis,
+      yaxis: s.yaxis,
+      maxRows: 2,
+    } as never);
+    expect(d!.insight).toMatchObject({ kind: 'grid', statistics: undefined });
+    expect(d!.table!.total).toBe(4);
+    expect(d!.summary).toContain('Values from 1 to 9; highest at x 1, y 0.');
   });
 
   it('takes the highest cell and the value count from calc instead of scanning the grid', () => {
@@ -860,13 +888,17 @@ describe('heatmap describe', () => {
       ],
     });
     // The first of equal maxima, and the finite count, as a scan finds them.
-    expect(heatmapZStats(s.calc.z)).toEqual({ maxAt: 2, finite: 4 });
+    expect(heatmapZStats(s.calc.z)).toEqual({ minAt: 4, maxAt: 2, finite: 4 });
     // A grid calc did not build (a contour's filled copy) is scanned once, then remembered.
     const other = Float64Array.of(NaN, 1, Infinity, 7, 7, -Infinity);
     const stats = heatmapZStats(other);
-    expect(stats).toEqual({ maxAt: 3, finite: 3 });
+    expect(stats).toEqual({ minAt: 1, maxAt: 3, finite: 3 });
     expect(heatmapZStats(other)).toBe(stats);
-    expect(heatmapZStats(new Float64Array(3).fill(NaN))).toEqual({ maxAt: -1, finite: 0 });
+    expect(heatmapZStats(new Float64Array(3).fill(NaN))).toEqual({
+      minAt: -1,
+      maxAt: -1,
+      finite: 0,
+    });
   });
 });
 

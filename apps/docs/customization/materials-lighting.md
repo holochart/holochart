@@ -15,8 +15,9 @@ shadows and environment maps, and correct compositing of translucent meshes.
 The mesh primitive, Plotly's lighting model, the material types, scene light rigs, shadows and
 transparency sorting are in place (M6 waves 0 and 1), with the trace attributes (`lighting`,
 `lightposition`, `material`) and the scene's `lighting`. Extruded 2D traces (`depth`) take the
-same `material` (M6 wave 3, see [Extrusion & 2.5D](/customization/extrusion-2-5d)); shader hooks
-and post-processing follow in M7.
+same `material` (M6 wave 3, see [Extrusion & 2.5D](/customization/extrusion-2-5d)). Contact
+shadows, ambient occlusion and the `presentation` and `print` presets are in place too
+(`layout.effects`, backlogv3 V3-D3). Shader hooks and general post-processing follow in M7.
 :::
 
 The 3D code loads the first time a figure draws a 3D mesh, so 2D charts don't pay for it.
@@ -174,6 +175,56 @@ show them.
 
 <Example id="scene/lighting" />
 
+## Presentation rendering: `layout.effects`
+
+`layout.effects` (a Holochart extension) makes a 3D chart look finished for a slide or a report.
+It is off by default:
+
+```ts
+const layout = {
+  effects: { preset: 'presentation' }, // or 'print'
+};
+```
+
+- **Contact shadows**: a soft shadow of the data on the floor of each 3D scene's axis box. What
+  is drawn above the floor is rendered from straight above into a small texture and blurred, so
+  every trace casts, whatever its type or material. The shadow is darkest where the data meets
+  the floor and fades within a few percent of the box, so it grounds bars and surfaces without
+  hiding data. Shadows darken: they show on a light floor (a light template, or a light
+  `zaxis.backgroundcolor`), and hardly at all on a dark one.
+- **Ambient occlusion**: creases and the places where surfaces meet, such as the foot of a
+  column, get darker. It works in screen space: the scene is drawn into an off-screen texture
+  with its depth, then each pixel is darkened by how much of the nearby surface rises above it.
+  Markers and text that write no depth are left as they are. It applies to 3D scenes and to the
+  2.5D view (`layout.view3d`). The 2.5D view gets no contact shadows, because a shadow cast
+  straight down would sit behind its prisms.
+
+| Attribute          | Default                               | Meaning                                                                                          |
+| ------------------ | ------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `preset`           | `'none'`                              | `'presentation'` (slides, screens) or `'print'` (reports): turns both effects on, with lighting. |
+| `shadows`          | on with a preset                      | Contact shadows in 3D scenes.                                                                    |
+| `shadowopacity`    | 0.55 (`presentation`), 0.35 (`print`) | Darkness of the shadows where the data meets the floor.                                          |
+| `ambientocclusion` | on with a preset                      | Ambient occlusion in 3D scenes and the 2.5D view.                                                |
+| `aointensity`      | 1 (`presentation`), 0.7 (`print`)     | Strength of the ambient occlusion, 0–3.                                                          |
+| `aoradius`         | 16                                    | How far ambient occlusion looks for surfaces around each pixel, CSS px.                          |
+
+Each attribute you set still wins over the preset's value. A preset also lights every scene that
+sets no `lighting` (`scene.lighting` or a template's):
+
+- `presentation`: a key light from the front left and above (tops brightest, the two sides you
+  see apart), soft ambient and hemisphere light, and the `'studio'` environment for the three.js
+  material types.
+- `print`: brighter, flatter light without an environment or reflections, which holds up in grey
+  scale.
+
+Presets don't change trace materials: set `material` per trace for metal or gloss.
+
+The effects' code (render's `loadPresentationEffects` and the view) loads the first time a chart
+turns an effect on, and image export waits for it. Each effect is a few extra full-screen passes
+per frame for the scenes that use it, and nothing for those that don't.
+
+<Example id="scene/presentation" />
+
 ## Translucent meshes
 
 A trace with `opacity` below 1 (or translucent colors) is drawn after the opaque ones, farthest
@@ -232,5 +283,5 @@ the module comment of `scene/index.ts`.
 ## Plotly compatibility
 
 `lighting` and `lightposition` follow plotly.js, with its defaults per trace type, and Plotly's
-lighting model draws them. `material`, `scene.lighting` and shadows are Holochart extensions:
-Plotly figures, which don't set them, look as in Plotly.
+lighting model draws them. `material`, `scene.lighting`, shadows and `layout.effects` are
+Holochart extensions: Plotly figures, which don't set them, look as in Plotly.

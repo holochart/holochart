@@ -330,7 +330,10 @@ export function scatterCategoryValues(
 ): CategorySamples {
   const other = axis === 'x' ? calc.y : calc.x;
   const otherAxis = axis === 'x' ? ctx.yaxis : ctx.xaxis;
-  const value = otherAxis?.type === 'log' ? other.map((l) => 10 ** l) : other;
+  const value =
+    otherAxis?.type === 'log' || otherAxis?.scale.definition
+      ? other.map((l) => Number(otherAxis.scale.l2d(l)))
+      : other;
   return { index: axis === 'x' ? calc.x : calc.y, value };
 }
 

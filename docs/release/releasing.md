@@ -99,6 +99,19 @@ pushes to `main` don't show a failing run in the meantime.
    `@mk7s/*` tags and the `changeset-release/main` branch.
 7. **Switch releases on:** Settings → Secrets and variables → Actions → Variables →
    `RELEASE_ENABLED` = `true`. Delete it (or set anything else) to pause releases.
+8. **PyPI (holochart-py), optional.** After npm publishes, the `pypi-build` job builds the
+   Python bridge from the `@mk7s/holochart` tarball just published (`release_build.py`: version
+   0.1.0-alpha.N becomes 0.1.0aN, sdist and a wheel from the sdist, `twine check`, an install in a
+   fresh environment with `smoke_installed.py`), and `pypi-publish` uploads both with trusted
+   publishing. To switch it on:
+   - On pypi.org, add a **pending trusted publisher** for the project `holochart-py`: owner
+     `holochart`, repository `holochart`, workflow `release.yml`, environment `pypi`. The first
+     publish creates the project; no token is ever stored.
+   - Create the GitHub environment `pypi` with the same reviewers and branch rule as `npm`.
+   - Set the repository variable `PYPI_PUBLISHING` = `true`.
+
+   Without the variable the PyPI jobs are skipped and npm releases are unaffected. CI's Python
+   workflow runs the same build from a freshly packed tarball on every push, without uploading.
 
 ## First release (0.1.0-alpha.0)
 

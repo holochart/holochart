@@ -491,3 +491,33 @@ describe('the shared worker of the page', () => {
     setGraphWorkerUrl(null);
   });
 });
+
+describe('graph protocol decoding failures', () => {
+  it('rejects an invalid result before invoking the completed-layout callback', async () => {
+    const worker: LayoutWorkerLike = {
+      onmessage: null,
+      onerror: null,
+      terminate: () => undefined,
+      postMessage(message) {
+        if (message.type === 'layout')
+          queueMicrotask(() =>
+            worker.onmessage?.({
+              data: { type: 'done', id: message.id, result: null, ticks: 0, elapsed: 0 },
+            }),
+          );
+      },
+    };
+    const layouts = new GraphLayoutWorker({ createWorker: () => worker });
+    const start = layouts.start();
+    worker.onmessage?.({ data: { type: 'ready', protocol: LAYOUT_PROTOCOL } });
+    await start;
+    const onDone = vi.fn();
+    try {
+      await expect(layouts.run(graph, 'force', options, { onDone })).rejects.toThrow();
+      expect(onDone).not.toHaveBeenCalled();
+      expect(layouts.pending).toBe(0);
+    } finally {
+      layouts.dispose();
+    }
+  });
+});

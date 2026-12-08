@@ -96,6 +96,27 @@ describe('value-based categoryorder (E3.6)', () => {
     expect(c.fullLayout?.['xaxis']).toMatchObject({ type: 'category' });
   });
 
+  it('orders geometric means across traces and recomputes after streaming and direction changes', async () => {
+    const c = chart({
+      data: [
+        { type: 'cats', x: ['a', 'b', 'zero', 'invalid', 'empty'], y: [1, 2, 0, -1, NaN] },
+        { type: 'cats', x: ['a', 'b'], y: [9, 2] },
+      ],
+      layout: { xaxis: { categoryorder: 'geometric mean ascending' } },
+    });
+    await c.ready;
+    expect(order(c, 'x', 5)).toEqual(['zero', 'b', 'a', 'invalid', 'empty']);
+    expect(positions(c, 0, 'x')).toEqual([2, 1, 0, 3, 4]);
+    expect(positions(c, 1, 'x')).toEqual([2, 1]);
+    expect(c.fullLayout?.['xaxis']).toMatchObject({ categoryorder: 'geometric mean ascending' });
+    await c.extendTraces({ x: [['a']], y: [[0]] }, [1]);
+    expect(order(c, 'x', 5)).toEqual(['a', 'zero', 'b', 'invalid', 'empty']);
+    expect(positions(c, 1, 'x')).toEqual([0, 2, 0]);
+    await c.relayout({ 'xaxis.categoryorder': 'geometric mean descending' });
+    expect(order(c, 'x', 5)).toEqual(['b', 'a', 'zero', 'invalid', 'empty']);
+    expect(positions(c, 0, 'x')).toEqual([1, 0, 2, 3, 4]);
+  });
+
   it('ignores categoryarray and needs no second pass when trace order already fits', async () => {
     const c = chart({
       data,

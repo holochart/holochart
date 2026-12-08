@@ -50,6 +50,7 @@ export function buildSidebar(srcDir: string): DefaultTheme.Sidebar {
       text: 'Get started',
       items: pages('getting-started/', [
         '',
+        'why-holochart',
         'installation',
         'javascript',
         'html',
@@ -166,6 +167,7 @@ export function buildSidebar(srcDir: string): DefaultTheme.Sidebar {
   // Chart families and subtype destinations come from the same public registry as the gallery.
   const charts: Item[] = [
     { text: 'All chart guides', link: '/charts/' },
+    { text: 'Beyond Plotly', link: '/charts/beyond-plotly/' },
     { text: 'Try charts in Python & Jupyter', link: '/python/' },
     ...chartFamilies.map((family) => ({
       text: family.label,
@@ -180,13 +182,15 @@ export function buildSidebar(srcDir: string): DefaultTheme.Sidebar {
       items: [
         { text: 'Learning path', link: '/python/' },
         {
-          text: '1. Set up a development checkout',
+          text: '1. Install from source',
           link: '/getting-started/installation#python-and-jupyter-from-source',
         },
         { text: '2. Render your first chart', link: '/getting-started/python-jupyter' },
         { text: '3. Use Plotly Express and graph_objects', link: '/python/plotly' },
         { text: '4. Update a widget', link: '/python/widgets' },
         { text: '5. Explore downloadable notebooks', link: '/python/notebooks/' },
+        { text: 'Streamlit, Dash, marimo and Panel', link: '/python/apps' },
+        { text: 'Millions of points from pandas or Polars', link: '/python/large-data' },
         { text: 'Python API reference', link: '/python/api' },
         { text: 'Tested environments', link: '/python/environments' },
         { text: 'Notebook troubleshooting', link: '/python/troubleshooting' },
@@ -198,9 +202,15 @@ export function buildSidebar(srcDir: string): DefaultTheme.Sidebar {
 
   const demos: Item[] = [
     {
+      text: 'Showcases',
+      items: pages('demos/', ['taxi-trips', 'bar-race-3d', 'market-wall']),
+    },
+    {
       text: 'Demos',
       items: pages('demos/', [
         '',
+        'close-races-2026',
+        'election-2026',
         'openrouter',
         'tqqq-soxl',
         'science-basics',
@@ -296,7 +306,7 @@ export const nav: DefaultTheme.NavItem[] = [
     text: 'More',
     items: [
       { text: 'Playground', link: '/playground/' },
-      { text: 'Roadmap · 0.x pre-alpha', link: '/roadmap' },
+      { text: 'Roadmap · 0.x alpha', link: '/roadmap' },
       { text: 'Changelog', link: '/changelog' },
       { text: 'Migration guides', link: '/migration' },
     ],

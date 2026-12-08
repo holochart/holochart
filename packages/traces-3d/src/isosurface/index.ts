@@ -1,3 +1,5 @@
+import { calcIsoMaybeAsync } from './pending.ts';
+import { useIsoWorker } from './preference.ts';
 /**
  * The `isosurface` trace module (plan E14.8): level surfaces of a scalar field on a rectilinear 3D
  * grid (`x`, `y`, `z`, `value` as flattened columns), between `isomin` and `isomax` —
@@ -17,8 +19,7 @@
  * | `plot`       | the mesh view (render's mesh primitive)                                  |
  * | `hover`      | nearest grid point, `value: …` line                                      |
  *
- * Deferred: `contour` (Plotly's hover iso-line), calendars; extraction in a worker (it is a pure
- * function of typed arrays, but calc is synchronous).
+ * Deferred: `contour` (Plotly's hover iso-line), calendars.
  */
 import type { TraceModule } from '@mk7s/holochart-runtime';
 import { coloraxisLayoutSchema } from '@mk7s/holochart-traces-basic';
@@ -26,7 +27,7 @@ import { sceneA11y } from '../a11y-loader.ts';
 import { sceneCrossTraceLayout, sceneSubplotDomain } from '../scene/layout.ts';
 import { supplyTraceColoraxisDefaults, traceColorbar } from '../mesh3d/colors.ts';
 import { isosurfaceAttributes } from './attributes.ts';
-import { calcIso, isoColorValues, type IsoCalc } from './calc.ts';
+import { isoColorValues, cachedIsoColorValues, type IsoCalc } from './calc.ts';
 import { supplyIsoDefaults } from './defaults.ts';
 import { isoHoverPoints } from './hover.ts';
 import { IsoMeshView } from './plot.ts';
@@ -44,16 +45,25 @@ export const isosurface: TraceModule<IsoCalc, typeof isosurfaceAttributes.childr
   },
   supplyDefaults: supplyIsoDefaults,
   supplyLayoutDefaults: (layoutIn, layoutOut, ctx) =>
-    supplyTraceColoraxisDefaults(layoutIn, layoutOut, ctx, 'isosurface', isoColorValues),
+    supplyTraceColoraxisDefaults(layoutIn, layoutOut, ctx, 'isosurface', isoColorValues, (trace) =>
+      useIsoWorker(trace, layoutOut['_worker']) ? () => cachedIsoColorValues(trace) : undefined,
+    ),
   touchAction: 'none',
   subplotDomain: sceneSubplotDomain,
   crossTraceLayout: sceneCrossTraceLayout,
-  calc: (trace, ctx) => calcIso(trace, ctx),
+  calc: (trace, ctx) => calcIsoMaybeAsync(trace, ctx),
   plot: { create: (ctx) => new IsoMeshView(ctx) },
   a11y: sceneA11y,
   hoverPoints: isoHoverPoints,
   eventData: (calc, _trace, i) => ({ value: calc.grid.value[i] }),
-  colorbar: (trace, ctx) => traceColorbar(trace, ctx.fullLayout, isoColorValues(trace)),
+  colorbar: (trace, ctx) =>
+    traceColorbar(
+      trace,
+      ctx.fullLayout,
+      useIsoWorker(trace, ctx.fullLayout['_worker'])
+        ? cachedIsoColorValues(trace)
+        : isoColorValues(trace),
+    ),
 };
 
 export { isosurfaceAttributes } from './attributes.ts';

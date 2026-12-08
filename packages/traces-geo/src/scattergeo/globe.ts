@@ -33,7 +33,7 @@
  * This module is lazy code: `plot.ts` imports it the first time a trace draws a line or a fill
  * on a globe.
  */
-import type { FullTrace, RGBAColor } from '@mk7s/holochart-core';
+import { toRGBA, type FullTrace, type RGBAColor } from '@mk7s/holochart-core';
 import {
   createLazyMeshPrimitive,
   linesMarkers3DModule,
@@ -44,6 +44,7 @@ import {
 } from '@mk7s/holochart-render';
 import type { TracePlotContext } from '@mk7s/holochart-runtime';
 import type { ScattergeoCalc } from './calc.ts';
+import { flowStyle, GlobeFlow, type FlowRuns } from './globe-flow.ts';
 import type { GeoPath } from './lines.ts';
 
 /**
@@ -161,6 +162,9 @@ class GlobeParts implements ScattergeoGlobeParts {
   #lift = NaN;
   /** What the fill was built from. */
   #fillPath: GeoPath | undefined;
+  /** The line's arcs, which flow particles follow (`line.flow`). */
+  #arcs: FlowRuns | undefined;
+  readonly #flow = new GlobeFlow();
 
   draw(ctx: TracePlotContext<ScattergeoCalc>, input: GlobePartsInput): void {
     const d = deps();
@@ -186,6 +190,7 @@ class GlobeParts implements ScattergeoGlobeParts {
         // The runs are already split at the gaps `connectgaps` leaves.
         const arcs = globe.buildArcs(lon, lat, { lift, radius: 1 + SURFACE_LIFT });
         geometry = { x: arcs.x, y: arcs.y, z: arcs.z, starts: arcs.starts };
+        this.#arcs = geometry;
         this.#linePath = path;
         this.#lift = lift;
       }
@@ -201,6 +206,7 @@ class GlobeParts implements ScattergeoGlobeParts {
         d.addToGlobe(viewport, this.#line.object);
       } else this.#line.update({ ...geometry, ...input.lineStyle });
       this.#line.object.renderOrder = input.lineOrder;
+      this.#drawFlow(ctx, input, lines3d);
     } else this.#removeLine(ctx);
 
     // The fill: a mesh on the surface.
@@ -239,7 +245,40 @@ class GlobeParts implements ScattergeoGlobeParts {
     } else this.#removeFill(ctx);
   }
 
+  /** `line.flow`: particles along the arcs, in one 3D marker set under the globe. */
+  #drawFlow(
+    ctx: TracePlotContext<ScattergeoCalc>,
+    input: GlobePartsInput,
+    lines3d: NonNullable<ReturnType<typeof linesMarkers3DModule>>,
+  ): void {
+    const lineColor = input.lineStyle.color;
+    const fallback: [number, number, number, number] =
+      Array.isArray(lineColor) && lineColor.length === 4
+        ? (lineColor as [number, number, number, number])
+        : [1, 1, 1, 1];
+    // `config.a11y.reducedMotion`, which supply-defaults keeps on the full layout.
+    const { _reducedMotion: reducedMotion } = ctx.fullLayout as {
+      _reducedMotion?: 'auto' | boolean;
+    };
+    const style = flowStyle(ctx.trace, reducedMotion, (v) =>
+      typeof v === 'string' ? (toRGBA(v) ?? fallback) : fallback,
+    );
+    const viewport = input.viewport;
+    this.#flow.sync(
+      ctx,
+      viewport,
+      this.#arcs,
+      style,
+      // Depth-tested: a particle passes behind the globe with its arc.
+      () => lines3d.createMarkers3D(ctx.primitives, {}, { depthTest: true, blend: 'translucent' }),
+      (markers) => deps().addToGlobe(viewport, markers.object),
+      input.lineOrder + 1e-3,
+    );
+  }
+
   #removeLine(ctx: TracePlotContext<ScattergeoCalc>): void {
+    this.#flow.clear(ctx);
+    this.#arcs = undefined;
     if (this.#line) ctx.remove(this.#line);
     this.#line = undefined;
     this.#linePath = undefined;

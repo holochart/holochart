@@ -44,15 +44,15 @@ export const annotationItemAttributes: {
     readonly text: AttrSpec<string, string>;
     readonly textangle: AttrSpec<number, number>;
     readonly font: ObjectNode<{
-        readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", "all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase" | undefined>;
-        readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", "lower" | "normal" | "upper" | "word caps" | undefined>;
+        readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", ("all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase") | undefined>;
+        readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", ("lower" | "normal" | "upper" | "word caps") | undefined>;
         readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
         readonly shadow: AttrSpec<string, string | undefined>;
         readonly family: AttrSpec<string, string | undefined>;
         readonly size: AttrSpec<number, number | undefined>;
         readonly color: AttrSpec<string, string | undefined>;
         readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-        readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+        readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
     }>;
     readonly width: AttrSpec<number, number | undefined>;
     readonly height: AttrSpec<number, number | undefined>;
@@ -93,15 +93,15 @@ export const annotationItemAttributes: {
         readonly bgcolor: AttrSpec<string, string | undefined>;
         readonly bordercolor: AttrSpec<string, string | undefined>;
         readonly font: ObjectNode<{
-            readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", "all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase" | undefined>;
-            readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", "lower" | "normal" | "upper" | "word caps" | undefined>;
+            readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", ("all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase") | undefined>;
+            readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", ("lower" | "normal" | "upper" | "word caps") | undefined>;
             readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
             readonly shadow: AttrSpec<string, string | undefined>;
             readonly family: AttrSpec<string, string | undefined>;
             readonly size: AttrSpec<number, number | undefined>;
             readonly color: AttrSpec<string, string | undefined>;
             readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-            readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+            readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
         }>;
     }>;
     readonly captureevents: AttrSpec<boolean, boolean | undefined>;
@@ -280,7 +280,7 @@ export interface AxisExtremes {
 export type AxisRangePair = readonly [number, number];
 
 // @experimental (undocumented)
-export type AxisType = 'category' | 'date' | 'linear' | 'log' | 'multicategory';
+export type AxisType = (string & {}) | BuiltinAxisType;
 
 // @internal
 export function axisTypeChangeEdits(update: Readonly<Record<string, unknown>>, layoutIn: Readonly<Record<string, unknown>>, fullLayout: FullLayout | undefined): Record<string, unknown>;
@@ -379,6 +379,9 @@ export const BUILTIN_COLORSCALE_GROUPS: readonly ColorscaleGroup[];
 // @public
 export const BUILTIN_PALETTES: Readonly<Record<string, readonly string[]>>;
 
+// @experimental (undocumented)
+export type BuiltinAxisType = 'logit' | 'sqrt' | 'symlog' | NativeAxisType;
+
 // @experimental
 export interface CalendarSystem {
     toEpochDay(year: number, month: number, day: number): number | undefined;
@@ -409,10 +412,10 @@ export const CARTO_DIVERGING: Readonly<Record<string, readonly string[]>>;
 export const CARTO_SEQUENTIAL: Readonly<Record<string, readonly string[]>>;
 
 // @public
-const CATEGORY_ORDERS: readonly ["trace", "category ascending", "category descending", "array", "total ascending", "total descending", "min ascending", "min descending", "max ascending", "max descending", "sum ascending", "sum descending", "mean ascending", "mean descending", "median ascending", "median descending"];
+const CATEGORY_ORDERS: readonly ["trace", "category ascending", "category descending", "array", "total ascending", "total descending", "min ascending", "min descending", "max ascending", "max descending", "sum ascending", "sum descending", "mean ascending", "mean descending", "median ascending", "median descending", "geometric mean ascending", "geometric mean descending"];
 
 // @internal
-export type CategoryAggregate = 'max' | 'mean' | 'median' | 'min' | 'sum' | 'total';
+export type CategoryAggregate = 'geometric mean' | 'max' | 'mean' | 'median' | 'min' | 'sum' | 'total';
 
 // @internal
 export interface CategoryAxisLike {
@@ -625,7 +628,7 @@ export const commonTraceAttributes: {
             readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
             readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
         }>;
-        readonly align: AttrSpec<"auto" | "left" | "right" | StyleFunction<"auto" | "left" | "right"> | readonly ("auto" | "left" | "right")[], "auto" | "left" | "right" | readonly ("auto" | "left" | "right")[] | undefined>;
+        readonly align: AttrSpec<("auto" | "left" | "right") | StyleFunction<"auto" | "left" | "right"> | readonly ("auto" | "left" | "right")[], ("auto" | "left" | "right") | readonly ("auto" | "left" | "right")[] | undefined>;
         readonly namelength: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
     }>;
     readonly selectedpoints: AttrSpec<unknown, unknown>;
@@ -638,7 +641,7 @@ export const commonTraceAttributes: {
             readonly size: AttrSpec<number, number | undefined>;
             readonly color: AttrSpec<string, string | undefined>;
             readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-            readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+            readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
         }>;
     }>;
     readonly opacity: AttrSpec<number, number>;
@@ -692,10 +695,10 @@ export type Config = {
     antialias?: boolean;
     powerPreference?: 'default' | 'high-performance' | 'low-power';
     sharedRenderer?: 'auto' | false | true;
+    offscreen?: 'draw' | 'pause' | 'release';
     worker?: 'auto' | false | true;
     hoverRenderer?: 'dom';
     renderHover?: AnyFunction;
-    textRenderer?: 'dom' | 'webgl';
     strict?: boolean;
     debug?: boolean;
 };
@@ -759,7 +762,7 @@ export const configSchema: ObjectNode<{
         readonly keyboard: AttrSpec<boolean, boolean>;
     }>;
     readonly toImageButtonOptions: ObjectNode<{
-        readonly format: AttrSpec<"jpeg" | "png" | "webp", "jpeg" | "png" | "webp">;
+        readonly format: AttrSpec<"jpeg" | "pdf" | "png" | "svg" | "webp", "jpeg" | "pdf" | "png" | "svg" | "webp">;
         readonly filename: AttrSpec<string, string>;
         readonly width: AttrSpec<number, number | undefined>;
         readonly height: AttrSpec<number, number | undefined>;
@@ -770,10 +773,10 @@ export const configSchema: ObjectNode<{
     readonly antialias: AttrSpec<boolean, boolean>;
     readonly powerPreference: AttrSpec<"default" | "high-performance" | "low-power", "default" | "high-performance" | "low-power">;
     readonly sharedRenderer: AttrSpec<"auto" | boolean, "auto" | boolean>;
+    readonly offscreen: AttrSpec<"draw" | "pause" | "release", "draw" | "pause" | "release">;
     readonly worker: AttrSpec<"auto" | boolean, "auto" | boolean>;
     readonly hoverRenderer: AttrSpec<"dom", "dom">;
     readonly renderHover: AttrSpec<AnyFunction, AnyFunction | undefined>;
-    readonly textRenderer: AttrSpec<"dom" | "webgl", "dom" | "webgl">;
     readonly strict: AttrSpec<boolean, boolean>;
     readonly debug: AttrSpec<boolean, boolean>;
 }>;
@@ -781,7 +784,7 @@ export const configSchema: ObjectNode<{
 // @public
 export interface ConfigToImageButtonOptions {
     filename?: string;
-    format?: 'jpeg' | 'png' | 'webp';
+    format?: 'jpeg' | 'pdf' | 'png' | 'svg' | 'webp';
     height?: number;
     scale?: number;
     width?: number;
@@ -1057,9 +1060,11 @@ export interface EnumeratedOptions extends NodeMeta {
 }
 
 // @public (undocumented)
-type EnumValue<O> = O extends {
+type EnumValue<O> = (O extends {
+    accepts: (value: unknown) => boolean;
+} ? string & {} : never) | (O extends {
     values: readonly (infer V)[];
-} ? V : never;
+} ? V : never);
 
 // @experimental
 export function evenStops(colors: readonly string[]): ColorscaleStops;
@@ -1236,15 +1241,15 @@ type FlagValue<O> = O extends {
 
 // @experimental
 export function fontSchema(description: string): ObjectNode<{
-    readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", "all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase" | undefined>;
-    readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", "lower" | "normal" | "upper" | "word caps" | undefined>;
+    readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", ("all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase") | undefined>;
+    readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", ("lower" | "normal" | "upper" | "word caps") | undefined>;
     readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
     readonly shadow: AttrSpec<string, string | undefined>;
     readonly family: AttrSpec<string, string | undefined>;
     readonly size: AttrSpec<number, number | undefined>;
     readonly color: AttrSpec<string, string | undefined>;
     readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-    readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+    readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 }>;
 
 // @internal
@@ -1493,6 +1498,9 @@ export function isArrayLike(v: unknown): v is ArrayLike<unknown>;
 // @internal
 export function isAttr(node: SchemaNode | undefined): node is AttrSpec;
 
+// @internal
+export function isBuiltinScale(scale: Scale): boolean;
+
 // @public
 export function isColorscaleName(name: unknown): boolean;
 
@@ -1674,15 +1682,15 @@ export const layoutSchema: ObjectNode<{
     readonly title: ObjectNode<{
         readonly text: AttrSpec<string, string>;
         readonly font: ObjectNode<{
-            readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", "all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase" | undefined>;
-            readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", "lower" | "normal" | "upper" | "word caps" | undefined>;
+            readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", ("all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase") | undefined>;
+            readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", ("lower" | "normal" | "upper" | "word caps") | undefined>;
             readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
             readonly shadow: AttrSpec<string, string | undefined>;
             readonly family: AttrSpec<string, string | undefined>;
             readonly size: AttrSpec<number, number | undefined>;
             readonly color: AttrSpec<string, string | undefined>;
             readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-            readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+            readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
         }>;
         readonly x: AttrSpec<number, number>;
         readonly y: AttrSpec<"auto" | number, "auto" | number>;
@@ -1734,7 +1742,7 @@ export const layoutSchema: ObjectNode<{
             readonly autorange: AttrSpec<boolean, boolean | undefined>;
             readonly range: AttrSpec<[unknown, unknown], [unknown, unknown] | undefined>;
             readonly yaxis: ObjectNode<{
-                readonly rangemode: AttrSpec<"auto" | "fixed" | "match", "auto" | "fixed" | "match" | undefined>;
+                readonly rangemode: AttrSpec<"auto" | "fixed" | "match", ("auto" | "fixed" | "match") | undefined>;
                 readonly range: AttrSpec<[unknown, unknown], [unknown, unknown] | undefined>;
             }>;
         }>;
@@ -1753,14 +1761,14 @@ export const layoutSchema: ObjectNode<{
             readonly yanchor: AttrSpec<"auto" | "bottom" | "middle" | "top", "auto" | "bottom" | "middle" | "top">;
             readonly font: ObjectNode<{
                 readonly color: AttrSpec<string, string | undefined>;
-                readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", "all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase" | undefined>;
-                readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", "lower" | "normal" | "upper" | "word caps" | undefined>;
+                readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", ("all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase") | undefined>;
+                readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", ("lower" | "normal" | "upper" | "word caps") | undefined>;
                 readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
                 readonly shadow: AttrSpec<string, string | undefined>;
                 readonly family: AttrSpec<string, string | undefined>;
                 readonly size: AttrSpec<number, number | undefined>;
                 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-                readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+                readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
             }>;
             readonly bgcolor: AttrSpec<string, string>;
             readonly activecolor: AttrSpec<string, string | undefined>;
@@ -1769,7 +1777,7 @@ export const layoutSchema: ObjectNode<{
         }>;
         readonly visible: AttrSpec<boolean, boolean>;
         readonly color: AttrSpec<string, string>;
-        readonly type: AttrSpec<"-" | "category" | "date" | "linear" | "log" | "multicategory", "-" | "category" | "date" | "linear" | "log" | "multicategory">;
+        readonly type: AttrSpec<"-" | "category" | "date" | "linear" | "log" | "logit" | "multicategory" | "sqrt" | "symlog" | (string & {}), "-" | "category" | "date" | "linear" | "log" | "logit" | "multicategory" | "sqrt" | "symlog" | (string & {})>;
         readonly autotypenumbers: AttrSpec<"convert types" | "strict", "convert types" | "strict">;
         readonly autorange: AttrSpec<"max reversed" | "max" | "min reversed" | "min" | "reversed" | boolean, "max reversed" | "max" | "min reversed" | "min" | "reversed" | boolean>;
         readonly autorangeoptions: ObjectNode<{
@@ -1788,7 +1796,7 @@ export const layoutSchema: ObjectNode<{
             readonly enabled: AttrSpec<boolean, boolean>;
             readonly visible: AttrSpec<boolean, boolean>;
             readonly bounds: AttrSpec<[unknown, unknown], [unknown, unknown] | undefined>;
-            readonly pattern: AttrSpec<"" | "day of week" | "hour", "" | "day of week" | "hour" | undefined>;
+            readonly pattern: AttrSpec<"" | "day of week" | "hour", ("" | "day of week" | "hour") | undefined>;
             readonly values: AttrSpec<unknown[], undefined | unknown[]>;
             readonly dvalue: AttrSpec<number, number>;
         } & TemplatedItemChildren>;
@@ -1803,10 +1811,10 @@ export const layoutSchema: ObjectNode<{
         readonly scaleanchor: AttrSpec<unknown, unknown>;
         readonly scaleratio: AttrSpec<number, number>;
         readonly constrain: AttrSpec<"domain" | "range", "domain" | "range">;
-        readonly constraintoward: AttrSpec<"bottom" | "center" | "left" | "middle" | "right" | "top", "bottom" | "center" | "left" | "middle" | "right" | "top" | undefined>;
+        readonly constraintoward: AttrSpec<"bottom" | "center" | "left" | "middle" | "right" | "top", ("bottom" | "center" | "left" | "middle" | "right" | "top") | undefined>;
         readonly layer: AttrSpec<"above traces" | "below traces", "above traces" | "below traces">;
         readonly automargin: AttrSpec<"bottom" | "height" | "left" | "right" | "top" | "width" | `bottom+${string}` | `height+${string}` | `left+${string}` | `right+${string}` | `top+${string}` | `width+${string}` | boolean, "bottom" | "height" | "left" | "right" | "top" | "width" | `bottom+${string}` | `height+${string}` | `left+${string}` | `right+${string}` | `top+${string}` | `width+${string}` | boolean>;
-        readonly tickmode: AttrSpec<"array" | "auto" | "linear" | "sync", "array" | "auto" | "linear" | "sync" | undefined>;
+        readonly tickmode: AttrSpec<"array" | "auto" | "linear" | "sync", ("array" | "auto" | "linear" | "sync") | undefined>;
         readonly nticks: AttrSpec<number, number>;
         readonly tick0: AttrSpec<unknown, unknown>;
         readonly dtick: AttrSpec<unknown, unknown>;
@@ -1815,14 +1823,14 @@ export const layoutSchema: ObjectNode<{
         readonly showticklabels: AttrSpec<boolean, boolean>;
         readonly tickfont: ObjectNode<{
             readonly color: AttrSpec<string, string | undefined>;
-            readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", "all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase" | undefined>;
-            readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", "lower" | "normal" | "upper" | "word caps" | undefined>;
+            readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", ("all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase") | undefined>;
+            readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", ("lower" | "normal" | "upper" | "word caps") | undefined>;
             readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
             readonly shadow: AttrSpec<string, string | undefined>;
             readonly family: AttrSpec<string, string | undefined>;
             readonly size: AttrSpec<number, number | undefined>;
             readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-            readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+            readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
         }>;
         readonly tickangle: AttrSpec<"auto" | number, "auto" | number>;
         readonly autotickangles: AttrSpec<number[], number[]>;
@@ -1844,12 +1852,12 @@ export const layoutSchema: ObjectNode<{
         readonly separatethousands: AttrSpec<boolean, boolean>;
         readonly ticklabelmode: AttrSpec<"instant" | "period", "instant" | "period">;
         readonly ticklabelposition: AttrSpec<"inside bottom" | "inside left" | "inside right" | "inside top" | "inside" | "outside bottom" | "outside left" | "outside right" | "outside top" | "outside", "inside bottom" | "inside left" | "inside right" | "inside top" | "inside" | "outside bottom" | "outside left" | "outside right" | "outside top" | "outside">;
-        readonly ticklabeloverflow: AttrSpec<"allow" | "hide past div" | "hide past domain", "allow" | "hide past div" | "hide past domain" | undefined>;
+        readonly ticklabeloverflow: AttrSpec<"allow" | "hide past div" | "hide past domain", ("allow" | "hide past div" | "hide past domain") | undefined>;
         readonly ticklabelstep: AttrSpec<number, number>;
         readonly minorloglabels: AttrSpec<"complete" | "none" | "small digits", "complete" | "none" | "small digits">;
         readonly ticklabelshift: AttrSpec<number, number>;
         readonly ticklabelstandoff: AttrSpec<number, number>;
-        readonly categoryorder: AttrSpec<"array" | "category ascending" | "category descending" | "max ascending" | "max descending" | "mean ascending" | "mean descending" | "median ascending" | "median descending" | "min ascending" | "min descending" | "sum ascending" | "sum descending" | "total ascending" | "total descending" | "trace", "array" | "category ascending" | "category descending" | "max ascending" | "max descending" | "mean ascending" | "mean descending" | "median ascending" | "median descending" | "min ascending" | "min descending" | "sum ascending" | "sum descending" | "total ascending" | "total descending" | "trace" | undefined>;
+        readonly categoryorder: AttrSpec<"array" | "category ascending" | "category descending" | "geometric mean ascending" | "geometric mean descending" | "max ascending" | "max descending" | "mean ascending" | "mean descending" | "median ascending" | "median descending" | "min ascending" | "min descending" | "sum ascending" | "sum descending" | "total ascending" | "total descending" | "trace", ("array" | "category ascending" | "category descending" | "geometric mean ascending" | "geometric mean descending" | "max ascending" | "max descending" | "mean ascending" | "mean descending" | "median ascending" | "median descending" | "min ascending" | "min descending" | "sum ascending" | "sum descending" | "total ascending" | "total descending" | "trace") | undefined>;
         readonly categoryarray: AttrSpec<DataArray, DataArray | undefined>;
         readonly showdividers: AttrSpec<boolean, boolean>;
         readonly dividercolor: AttrSpec<string, string | undefined>;
@@ -1876,7 +1884,7 @@ export const layoutSchema: ObjectNode<{
         readonly spikemode: AttrSpec<"across" | "marker" | "toaxis" | `across+${string}` | `marker+${string}` | `toaxis+${string}`, "across" | "marker" | "toaxis" | `across+${string}` | `marker+${string}` | `toaxis+${string}`>;
         readonly spikesnap: AttrSpec<"cursor" | "data" | "hovered data", "cursor" | "data" | "hovered data">;
         readonly minor: ObjectNode<{
-            readonly tickmode: AttrSpec<"array" | "auto" | "linear", "array" | "auto" | "linear" | undefined>;
+            readonly tickmode: AttrSpec<"array" | "auto" | "linear", ("array" | "auto" | "linear") | undefined>;
             readonly nticks: AttrSpec<number, number>;
             readonly tick0: AttrSpec<unknown, unknown>;
             readonly dtick: AttrSpec<unknown, unknown>;
@@ -1894,14 +1902,14 @@ export const layoutSchema: ObjectNode<{
             readonly text: AttrSpec<string, string>;
             readonly font: ObjectNode<{
                 readonly color: AttrSpec<string, string | undefined>;
-                readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", "all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase" | undefined>;
-                readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", "lower" | "normal" | "upper" | "word caps" | undefined>;
+                readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", ("all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase") | undefined>;
+                readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", ("lower" | "normal" | "upper" | "word caps") | undefined>;
                 readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
                 readonly shadow: AttrSpec<string, string | undefined>;
                 readonly family: AttrSpec<string, string | undefined>;
                 readonly size: AttrSpec<number, number | undefined>;
                 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-                readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+                readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
             }>;
             readonly standoff: AttrSpec<number, number | undefined>;
         }>;
@@ -1909,7 +1917,7 @@ export const layoutSchema: ObjectNode<{
     readonly yaxis: ObjectNode<{
         readonly visible: AttrSpec<boolean, boolean>;
         readonly color: AttrSpec<string, string>;
-        readonly type: AttrSpec<"-" | "category" | "date" | "linear" | "log" | "multicategory", "-" | "category" | "date" | "linear" | "log" | "multicategory">;
+        readonly type: AttrSpec<"-" | "category" | "date" | "linear" | "log" | "logit" | "multicategory" | "sqrt" | "symlog" | (string & {}), "-" | "category" | "date" | "linear" | "log" | "logit" | "multicategory" | "sqrt" | "symlog" | (string & {})>;
         readonly autotypenumbers: AttrSpec<"convert types" | "strict", "convert types" | "strict">;
         readonly autorange: AttrSpec<"max reversed" | "max" | "min reversed" | "min" | "reversed" | boolean, "max reversed" | "max" | "min reversed" | "min" | "reversed" | boolean>;
         readonly autorangeoptions: ObjectNode<{
@@ -1928,7 +1936,7 @@ export const layoutSchema: ObjectNode<{
             readonly enabled: AttrSpec<boolean, boolean>;
             readonly visible: AttrSpec<boolean, boolean>;
             readonly bounds: AttrSpec<[unknown, unknown], [unknown, unknown] | undefined>;
-            readonly pattern: AttrSpec<"" | "day of week" | "hour", "" | "day of week" | "hour" | undefined>;
+            readonly pattern: AttrSpec<"" | "day of week" | "hour", ("" | "day of week" | "hour") | undefined>;
             readonly values: AttrSpec<unknown[], undefined | unknown[]>;
             readonly dvalue: AttrSpec<number, number>;
         } & TemplatedItemChildren>;
@@ -1943,10 +1951,10 @@ export const layoutSchema: ObjectNode<{
         readonly scaleanchor: AttrSpec<unknown, unknown>;
         readonly scaleratio: AttrSpec<number, number>;
         readonly constrain: AttrSpec<"domain" | "range", "domain" | "range">;
-        readonly constraintoward: AttrSpec<"bottom" | "center" | "left" | "middle" | "right" | "top", "bottom" | "center" | "left" | "middle" | "right" | "top" | undefined>;
+        readonly constraintoward: AttrSpec<"bottom" | "center" | "left" | "middle" | "right" | "top", ("bottom" | "center" | "left" | "middle" | "right" | "top") | undefined>;
         readonly layer: AttrSpec<"above traces" | "below traces", "above traces" | "below traces">;
         readonly automargin: AttrSpec<"bottom" | "height" | "left" | "right" | "top" | "width" | `bottom+${string}` | `height+${string}` | `left+${string}` | `right+${string}` | `top+${string}` | `width+${string}` | boolean, "bottom" | "height" | "left" | "right" | "top" | "width" | `bottom+${string}` | `height+${string}` | `left+${string}` | `right+${string}` | `top+${string}` | `width+${string}` | boolean>;
-        readonly tickmode: AttrSpec<"array" | "auto" | "linear" | "sync", "array" | "auto" | "linear" | "sync" | undefined>;
+        readonly tickmode: AttrSpec<"array" | "auto" | "linear" | "sync", ("array" | "auto" | "linear" | "sync") | undefined>;
         readonly nticks: AttrSpec<number, number>;
         readonly tick0: AttrSpec<unknown, unknown>;
         readonly dtick: AttrSpec<unknown, unknown>;
@@ -1955,14 +1963,14 @@ export const layoutSchema: ObjectNode<{
         readonly showticklabels: AttrSpec<boolean, boolean>;
         readonly tickfont: ObjectNode<{
             readonly color: AttrSpec<string, string | undefined>;
-            readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", "all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase" | undefined>;
-            readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", "lower" | "normal" | "upper" | "word caps" | undefined>;
+            readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", ("all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase") | undefined>;
+            readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", ("lower" | "normal" | "upper" | "word caps") | undefined>;
             readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
             readonly shadow: AttrSpec<string, string | undefined>;
             readonly family: AttrSpec<string, string | undefined>;
             readonly size: AttrSpec<number, number | undefined>;
             readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-            readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+            readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
         }>;
         readonly tickangle: AttrSpec<"auto" | number, "auto" | number>;
         readonly autotickangles: AttrSpec<number[], number[]>;
@@ -1984,12 +1992,12 @@ export const layoutSchema: ObjectNode<{
         readonly separatethousands: AttrSpec<boolean, boolean>;
         readonly ticklabelmode: AttrSpec<"instant" | "period", "instant" | "period">;
         readonly ticklabelposition: AttrSpec<"inside bottom" | "inside left" | "inside right" | "inside top" | "inside" | "outside bottom" | "outside left" | "outside right" | "outside top" | "outside", "inside bottom" | "inside left" | "inside right" | "inside top" | "inside" | "outside bottom" | "outside left" | "outside right" | "outside top" | "outside">;
-        readonly ticklabeloverflow: AttrSpec<"allow" | "hide past div" | "hide past domain", "allow" | "hide past div" | "hide past domain" | undefined>;
+        readonly ticklabeloverflow: AttrSpec<"allow" | "hide past div" | "hide past domain", ("allow" | "hide past div" | "hide past domain") | undefined>;
         readonly ticklabelstep: AttrSpec<number, number>;
         readonly minorloglabels: AttrSpec<"complete" | "none" | "small digits", "complete" | "none" | "small digits">;
         readonly ticklabelshift: AttrSpec<number, number>;
         readonly ticklabelstandoff: AttrSpec<number, number>;
-        readonly categoryorder: AttrSpec<"array" | "category ascending" | "category descending" | "max ascending" | "max descending" | "mean ascending" | "mean descending" | "median ascending" | "median descending" | "min ascending" | "min descending" | "sum ascending" | "sum descending" | "total ascending" | "total descending" | "trace", "array" | "category ascending" | "category descending" | "max ascending" | "max descending" | "mean ascending" | "mean descending" | "median ascending" | "median descending" | "min ascending" | "min descending" | "sum ascending" | "sum descending" | "total ascending" | "total descending" | "trace" | undefined>;
+        readonly categoryorder: AttrSpec<"array" | "category ascending" | "category descending" | "geometric mean ascending" | "geometric mean descending" | "max ascending" | "max descending" | "mean ascending" | "mean descending" | "median ascending" | "median descending" | "min ascending" | "min descending" | "sum ascending" | "sum descending" | "total ascending" | "total descending" | "trace", ("array" | "category ascending" | "category descending" | "geometric mean ascending" | "geometric mean descending" | "max ascending" | "max descending" | "mean ascending" | "mean descending" | "median ascending" | "median descending" | "min ascending" | "min descending" | "sum ascending" | "sum descending" | "total ascending" | "total descending" | "trace") | undefined>;
         readonly categoryarray: AttrSpec<DataArray, DataArray | undefined>;
         readonly showdividers: AttrSpec<boolean, boolean>;
         readonly dividercolor: AttrSpec<string, string | undefined>;
@@ -2016,7 +2024,7 @@ export const layoutSchema: ObjectNode<{
         readonly spikemode: AttrSpec<"across" | "marker" | "toaxis" | `across+${string}` | `marker+${string}` | `toaxis+${string}`, "across" | "marker" | "toaxis" | `across+${string}` | `marker+${string}` | `toaxis+${string}`>;
         readonly spikesnap: AttrSpec<"cursor" | "data" | "hovered data", "cursor" | "data" | "hovered data">;
         readonly minor: ObjectNode<{
-            readonly tickmode: AttrSpec<"array" | "auto" | "linear", "array" | "auto" | "linear" | undefined>;
+            readonly tickmode: AttrSpec<"array" | "auto" | "linear", ("array" | "auto" | "linear") | undefined>;
             readonly nticks: AttrSpec<number, number>;
             readonly tick0: AttrSpec<unknown, unknown>;
             readonly dtick: AttrSpec<unknown, unknown>;
@@ -2034,21 +2042,21 @@ export const layoutSchema: ObjectNode<{
             readonly text: AttrSpec<string, string>;
             readonly font: ObjectNode<{
                 readonly color: AttrSpec<string, string | undefined>;
-                readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", "all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase" | undefined>;
-                readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", "lower" | "normal" | "upper" | "word caps" | undefined>;
+                readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", ("all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase") | undefined>;
+                readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", ("lower" | "normal" | "upper" | "word caps") | undefined>;
                 readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
                 readonly shadow: AttrSpec<string, string | undefined>;
                 readonly family: AttrSpec<string, string | undefined>;
                 readonly size: AttrSpec<number, number | undefined>;
                 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-                readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+                readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
             }>;
             readonly standoff: AttrSpec<number, number | undefined>;
         }>;
     }>;
     readonly selections: ItemsNode<{
         readonly visible: AttrSpec<boolean, boolean>;
-        readonly type: AttrSpec<"path" | "rect", "path" | "rect" | undefined>;
+        readonly type: AttrSpec<"path" | "rect", ("path" | "rect") | undefined>;
         readonly xref: AttrSpec<"x" | `x${number}`, "x" | `x${number}`>;
         readonly yref: AttrSpec<"y" | `y${number}`, "y" | `y${number}`>;
         readonly x0: AttrSpec<unknown, unknown>;
@@ -2128,7 +2136,7 @@ export interface LayoutXaxis {
     autotickangles?: readonly number[];
     autotypenumbers?: 'convert types' | 'strict';
     categoryarray?: DataArray;
-    categoryorder?: 'array' | 'category ascending' | 'category descending' | 'max ascending' | 'max descending' | 'mean ascending' | 'mean descending' | 'median ascending' | 'median descending' | 'min ascending' | 'min descending' | 'sum ascending' | 'sum descending' | 'total ascending' | 'total descending' | 'trace';
+    categoryorder?: 'array' | 'category ascending' | 'category descending' | 'geometric mean ascending' | 'geometric mean descending' | 'max ascending' | 'max descending' | 'mean ascending' | 'mean descending' | 'median ascending' | 'median descending' | 'min ascending' | 'min descending' | 'sum ascending' | 'sum descending' | 'total ascending' | 'total descending' | 'trace';
     color?: string;
     constrain?: 'domain' | 'range';
     constraintoward?: 'bottom' | 'center' | 'left' | 'middle' | 'right' | 'top';
@@ -2199,7 +2207,7 @@ export interface LayoutXaxis {
     tickvals?: DataArray;
     tickwidth?: number;
     title?: LayoutXaxisTitle;
-    type?: '-' | 'category' | 'date' | 'linear' | 'log' | 'multicategory';
+    type?: '-' | 'category' | 'date' | 'linear' | 'log' | 'logit' | 'multicategory' | 'sqrt' | 'symlog' | (string & {});
     visible?: boolean;
     zeroline?: boolean;
     zerolinecolor?: string;
@@ -2363,7 +2371,7 @@ export interface LayoutYaxis {
     autotickangles?: readonly number[];
     autotypenumbers?: 'convert types' | 'strict';
     categoryarray?: DataArray;
-    categoryorder?: 'array' | 'category ascending' | 'category descending' | 'max ascending' | 'max descending' | 'mean ascending' | 'mean descending' | 'median ascending' | 'median descending' | 'min ascending' | 'min descending' | 'sum ascending' | 'sum descending' | 'total ascending' | 'total descending' | 'trace';
+    categoryorder?: 'array' | 'category ascending' | 'category descending' | 'geometric mean ascending' | 'geometric mean descending' | 'max ascending' | 'max descending' | 'mean ascending' | 'mean descending' | 'median ascending' | 'median descending' | 'min ascending' | 'min descending' | 'sum ascending' | 'sum descending' | 'total ascending' | 'total descending' | 'trace';
     color?: string;
     constrain?: 'domain' | 'range';
     constraintoward?: 'bottom' | 'center' | 'left' | 'middle' | 'right' | 'top';
@@ -2432,7 +2440,7 @@ export interface LayoutYaxis {
     tickvals?: DataArray;
     tickwidth?: number;
     title?: LayoutYaxisTitle;
-    type?: '-' | 'category' | 'date' | 'linear' | 'log' | 'multicategory';
+    type?: '-' | 'category' | 'date' | 'linear' | 'log' | 'logit' | 'multicategory' | 'sqrt' | 'symlog' | (string & {});
     visible?: boolean;
     zeroline?: boolean;
     zerolinecolor?: string;
@@ -2632,7 +2640,7 @@ export interface MakeSubplotsOptions {
 export interface MakeSubplotsResult {
     cells: (SubplotCell | null)[][];
     layout: Record<string, unknown>;
-    place<T extends object>(trace: T, row: number, col: number, options?: PlaceOptions): T & PlacedTrace;
+    place<T extends object>(trace: T, row: number, col: number, options?: PlaceOptions): T & PlacedTrace<T>;
 }
 
 // @internal
@@ -2655,6 +2663,9 @@ export interface MulticategoryLevels {
 
 // @internal
 export function multicategoryLevels(scale: Scale, ticks: readonly Tick[]): MulticategoryLevels;
+
+// @experimental (undocumented)
+export type NativeAxisType = 'category' | 'date' | 'linear' | 'log' | 'multicategory';
 
 // @experimental
 export interface NodeMeta {
@@ -2730,6 +2741,17 @@ export interface NumberOptions extends NodeMeta {
     readonly min?: number;
 }
 
+// @experimental
+export interface NumericScaleModule {
+    forward(value: number): number;
+    // (undocumented)
+    inverse(linear: number): number;
+    linearize?(values: Float64Array, output: Float64Array): void;
+    ticks(context: ScaleTickContext): readonly number[];
+    // (undocumented)
+    readonly type: string;
+}
+
 // @internal
 export function numSeparate(value: string, separators?: string, separatethousands?: boolean): string;
 
@@ -2785,13 +2807,29 @@ export type PerPointColor = PointStyleFunction<number | string> | TypedArray | r
 export type PerPointNumber = PerPoint<number> | TypedArray;
 
 // @public
-export interface PlacedTrace {
+export interface PlacedTrace<T extends object = object> {
+    // (undocumented)
+    [key: string]: unknown;
     // (undocumented)
     domain?: {
         x: Extent;
         y: Extent;
         [key: string]: unknown;
     };
+    // (undocumented)
+    geo?: 'geo' | `geo${number}`;
+    // (undocumented)
+    scene?: 'scene' | `scene${number}`;
+    // (undocumented)
+    subplot?: T extends {
+        type: `${string}polar`;
+    } ? 'polar' | `polar${number}` : T extends {
+        type: `${string}ternary`;
+    } ? 'ternary' | `ternary${number}` : T extends {
+        type: `${string}smith`;
+    } ? 'smith' | `smith${number}` : T extends {
+        type: `${string}map`;
+    } ? 'map' | `map${number}` : string;
     // (undocumented)
     xaxis?: 'x' | `x${number}`;
     // (undocumented)
@@ -2875,9 +2913,6 @@ export type PrimitiveValue = boolean | number | string;
 
 // @public
 export const QUALITATIVE: Readonly<Record<string, readonly string[]>>;
-
-// @internal
-export const RANGEBREAK_DVALUE: number;
 
 // @internal
 export interface RangeBreakInput {
@@ -3127,6 +3162,7 @@ export interface Scale {
     d2l(value: unknown): number;
     d2lArray(values: ArrayLike<unknown>, out?: Float64Array): Float64Array;
     d2p(value: unknown): number;
+    readonly definition?: Readonly<NumericScaleModule>;
     l2d(l: number): number | string;
     // (undocumented)
     l2p(l: number): number;
@@ -3159,6 +3195,30 @@ export interface ScaleOptions {
     range?: readonly [number, number];
     // (undocumented)
     type: AxisType;
+}
+
+// @experimental
+export interface ScaleRegistry {
+    // (undocumented)
+    get(type: string): Readonly<NumericScaleModule> | undefined;
+    // (undocumented)
+    has(type: unknown): type is string;
+    // (undocumented)
+    names(): readonly string[];
+    register(module: NumericScaleModule): () => void;
+}
+
+// @experimental
+export const scales: ScaleRegistry;
+
+// @experimental
+export interface ScaleTickContext {
+    // (undocumented)
+    readonly count: number;
+    // (undocumented)
+    readonly length: number;
+    // (undocumented)
+    readonly range: readonly [number, number];
 }
 
 // @internal
@@ -3349,6 +3409,7 @@ export interface SubplotCell {
         x: Extent;
         y: Extent;
     };
+    id?: string;
     row: number;
     // (undocumented)
     rowspan: number;
@@ -3368,12 +3429,35 @@ export interface SubplotIdOptions extends NodeMeta {
     readonly extras?: readonly PrimitiveValue[];
 }
 
+// @experimental
+export interface SubplotModule {
+    // (undocumented)
+    readonly kind: 'cartesian' | 'container' | 'domain';
+    readonly layoutKey?: string;
+    readonly traceKey?: string;
+    // (undocumented)
+    readonly type: string;
+}
+
+// @experimental
+export interface SubplotRegistry {
+    // (undocumented)
+    get(type: string): Readonly<SubplotModule> | undefined;
+    // (undocumented)
+    names(): readonly string[];
+    // (undocumented)
+    register(module: SubplotModule): () => void;
+}
+
 // @public
 export interface Subplots {
     cartesian: string[];
     xaxis: string[];
     yaxis: string[];
 }
+
+// @experimental
+export const subplots: SubplotRegistry;
 
 // @public
 export interface SubplotSpec {
@@ -3391,7 +3475,7 @@ export interface SubplotSpec {
 }
 
 // @public
-export type SubplotType = 'domain' | 'geo' | 'map' | 'mapbox' | 'polar' | 'scene' | 'smith' | 'ternary' | 'xy';
+export type SubplotType = 'domain' | 'geo' | 'map' | 'mapbox' | 'polar' | 'scene' | 'smith' | 'ternary' | 'xy' | (string & {});
 
 // @public (undocumented)
 type SubplotValue<O> = O extends {
@@ -3430,7 +3514,7 @@ export interface SupplyDefaultsResult {
 export function supplyExtrusionDefaults(ctx: ExtrusionDefaultsContext): void;
 
 // @public
-export type SupportedSubplotType = 'domain' | 'xy';
+export type SupportedSubplotType = SubplotType;
 
 // @public
 export interface Template {
@@ -3853,7 +3937,7 @@ export const xaxisSchema: ObjectNode<{
         readonly autorange: AttrSpec<boolean, boolean | undefined>;
         readonly range: AttrSpec<[unknown, unknown], [unknown, unknown] | undefined>;
         readonly yaxis: ObjectNode<{
-            readonly rangemode: AttrSpec<"auto" | "fixed" | "match", "auto" | "fixed" | "match" | undefined>;
+            readonly rangemode: AttrSpec<"auto" | "fixed" | "match", ("auto" | "fixed" | "match") | undefined>;
             readonly range: AttrSpec<[unknown, unknown], [unknown, unknown] | undefined>;
         }>;
     }>;
@@ -3872,14 +3956,14 @@ export const xaxisSchema: ObjectNode<{
         readonly yanchor: AttrSpec<"auto" | "bottom" | "middle" | "top", "auto" | "bottom" | "middle" | "top">;
         readonly font: ObjectNode<{
             readonly color: AttrSpec<string, string | undefined>;
-            readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", "all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase" | undefined>;
-            readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", "lower" | "normal" | "upper" | "word caps" | undefined>;
+            readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", ("all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase") | undefined>;
+            readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", ("lower" | "normal" | "upper" | "word caps") | undefined>;
             readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
             readonly shadow: AttrSpec<string, string | undefined>;
             readonly family: AttrSpec<string, string | undefined>;
             readonly size: AttrSpec<number, number | undefined>;
             readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-            readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+            readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
         }>;
         readonly bgcolor: AttrSpec<string, string>;
         readonly activecolor: AttrSpec<string, string | undefined>;
@@ -3888,7 +3972,7 @@ export const xaxisSchema: ObjectNode<{
     }>;
     readonly visible: AttrSpec<boolean, boolean>;
     readonly color: AttrSpec<string, string>;
-    readonly type: AttrSpec<"-" | "category" | "date" | "linear" | "log" | "multicategory", "-" | "category" | "date" | "linear" | "log" | "multicategory">;
+    readonly type: AttrSpec<"-" | "category" | "date" | "linear" | "log" | "logit" | "multicategory" | "sqrt" | "symlog" | (string & {}), "-" | "category" | "date" | "linear" | "log" | "logit" | "multicategory" | "sqrt" | "symlog" | (string & {})>;
     readonly autotypenumbers: AttrSpec<"convert types" | "strict", "convert types" | "strict">;
     readonly autorange: AttrSpec<"max reversed" | "max" | "min reversed" | "min" | "reversed" | boolean, "max reversed" | "max" | "min reversed" | "min" | "reversed" | boolean>;
     readonly autorangeoptions: ObjectNode<{
@@ -3907,7 +3991,7 @@ export const xaxisSchema: ObjectNode<{
         readonly enabled: AttrSpec<boolean, boolean>;
         readonly visible: AttrSpec<boolean, boolean>;
         readonly bounds: AttrSpec<[unknown, unknown], [unknown, unknown] | undefined>;
-        readonly pattern: AttrSpec<"" | "day of week" | "hour", "" | "day of week" | "hour" | undefined>;
+        readonly pattern: AttrSpec<"" | "day of week" | "hour", ("" | "day of week" | "hour") | undefined>;
         readonly values: AttrSpec<unknown[], undefined | unknown[]>;
         readonly dvalue: AttrSpec<number, number>;
     } & TemplatedItemChildren>;
@@ -3922,10 +4006,10 @@ export const xaxisSchema: ObjectNode<{
     readonly scaleanchor: AttrSpec<unknown, unknown>;
     readonly scaleratio: AttrSpec<number, number>;
     readonly constrain: AttrSpec<"domain" | "range", "domain" | "range">;
-    readonly constraintoward: AttrSpec<"bottom" | "center" | "left" | "middle" | "right" | "top", "bottom" | "center" | "left" | "middle" | "right" | "top" | undefined>;
+    readonly constraintoward: AttrSpec<"bottom" | "center" | "left" | "middle" | "right" | "top", ("bottom" | "center" | "left" | "middle" | "right" | "top") | undefined>;
     readonly layer: AttrSpec<"above traces" | "below traces", "above traces" | "below traces">;
     readonly automargin: AttrSpec<"bottom" | "height" | "left" | "right" | "top" | "width" | `bottom+${string}` | `height+${string}` | `left+${string}` | `right+${string}` | `top+${string}` | `width+${string}` | boolean, "bottom" | "height" | "left" | "right" | "top" | "width" | `bottom+${string}` | `height+${string}` | `left+${string}` | `right+${string}` | `top+${string}` | `width+${string}` | boolean>;
-    readonly tickmode: AttrSpec<"array" | "auto" | "linear" | "sync", "array" | "auto" | "linear" | "sync" | undefined>;
+    readonly tickmode: AttrSpec<"array" | "auto" | "linear" | "sync", ("array" | "auto" | "linear" | "sync") | undefined>;
     readonly nticks: AttrSpec<number, number>;
     readonly tick0: AttrSpec<unknown, unknown>;
     readonly dtick: AttrSpec<unknown, unknown>;
@@ -3934,14 +4018,14 @@ export const xaxisSchema: ObjectNode<{
     readonly showticklabels: AttrSpec<boolean, boolean>;
     readonly tickfont: ObjectNode<{
         readonly color: AttrSpec<string, string | undefined>;
-        readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", "all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase" | undefined>;
-        readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", "lower" | "normal" | "upper" | "word caps" | undefined>;
+        readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", ("all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase") | undefined>;
+        readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", ("lower" | "normal" | "upper" | "word caps") | undefined>;
         readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
         readonly shadow: AttrSpec<string, string | undefined>;
         readonly family: AttrSpec<string, string | undefined>;
         readonly size: AttrSpec<number, number | undefined>;
         readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-        readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+        readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
     }>;
     readonly tickangle: AttrSpec<"auto" | number, "auto" | number>;
     readonly autotickangles: AttrSpec<number[], number[]>;
@@ -3963,12 +4047,12 @@ export const xaxisSchema: ObjectNode<{
     readonly separatethousands: AttrSpec<boolean, boolean>;
     readonly ticklabelmode: AttrSpec<"instant" | "period", "instant" | "period">;
     readonly ticklabelposition: AttrSpec<"inside bottom" | "inside left" | "inside right" | "inside top" | "inside" | "outside bottom" | "outside left" | "outside right" | "outside top" | "outside", "inside bottom" | "inside left" | "inside right" | "inside top" | "inside" | "outside bottom" | "outside left" | "outside right" | "outside top" | "outside">;
-    readonly ticklabeloverflow: AttrSpec<"allow" | "hide past div" | "hide past domain", "allow" | "hide past div" | "hide past domain" | undefined>;
+    readonly ticklabeloverflow: AttrSpec<"allow" | "hide past div" | "hide past domain", ("allow" | "hide past div" | "hide past domain") | undefined>;
     readonly ticklabelstep: AttrSpec<number, number>;
     readonly minorloglabels: AttrSpec<"complete" | "none" | "small digits", "complete" | "none" | "small digits">;
     readonly ticklabelshift: AttrSpec<number, number>;
     readonly ticklabelstandoff: AttrSpec<number, number>;
-    readonly categoryorder: AttrSpec<"array" | "category ascending" | "category descending" | "max ascending" | "max descending" | "mean ascending" | "mean descending" | "median ascending" | "median descending" | "min ascending" | "min descending" | "sum ascending" | "sum descending" | "total ascending" | "total descending" | "trace", "array" | "category ascending" | "category descending" | "max ascending" | "max descending" | "mean ascending" | "mean descending" | "median ascending" | "median descending" | "min ascending" | "min descending" | "sum ascending" | "sum descending" | "total ascending" | "total descending" | "trace" | undefined>;
+    readonly categoryorder: AttrSpec<"array" | "category ascending" | "category descending" | "geometric mean ascending" | "geometric mean descending" | "max ascending" | "max descending" | "mean ascending" | "mean descending" | "median ascending" | "median descending" | "min ascending" | "min descending" | "sum ascending" | "sum descending" | "total ascending" | "total descending" | "trace", ("array" | "category ascending" | "category descending" | "geometric mean ascending" | "geometric mean descending" | "max ascending" | "max descending" | "mean ascending" | "mean descending" | "median ascending" | "median descending" | "min ascending" | "min descending" | "sum ascending" | "sum descending" | "total ascending" | "total descending" | "trace") | undefined>;
     readonly categoryarray: AttrSpec<DataArray, DataArray | undefined>;
     readonly showdividers: AttrSpec<boolean, boolean>;
     readonly dividercolor: AttrSpec<string, string | undefined>;
@@ -3995,7 +4079,7 @@ export const xaxisSchema: ObjectNode<{
     readonly spikemode: AttrSpec<"across" | "marker" | "toaxis" | `across+${string}` | `marker+${string}` | `toaxis+${string}`, "across" | "marker" | "toaxis" | `across+${string}` | `marker+${string}` | `toaxis+${string}`>;
     readonly spikesnap: AttrSpec<"cursor" | "data" | "hovered data", "cursor" | "data" | "hovered data">;
     readonly minor: ObjectNode<{
-        readonly tickmode: AttrSpec<"array" | "auto" | "linear", "array" | "auto" | "linear" | undefined>;
+        readonly tickmode: AttrSpec<"array" | "auto" | "linear", ("array" | "auto" | "linear") | undefined>;
         readonly nticks: AttrSpec<number, number>;
         readonly tick0: AttrSpec<unknown, unknown>;
         readonly dtick: AttrSpec<unknown, unknown>;
@@ -4013,14 +4097,14 @@ export const xaxisSchema: ObjectNode<{
         readonly text: AttrSpec<string, string>;
         readonly font: ObjectNode<{
             readonly color: AttrSpec<string, string | undefined>;
-            readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", "all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase" | undefined>;
-            readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", "lower" | "normal" | "upper" | "word caps" | undefined>;
+            readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", ("all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase") | undefined>;
+            readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", ("lower" | "normal" | "upper" | "word caps") | undefined>;
             readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
             readonly shadow: AttrSpec<string, string | undefined>;
             readonly family: AttrSpec<string, string | undefined>;
             readonly size: AttrSpec<number, number | undefined>;
             readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-            readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+            readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
         }>;
         readonly standoff: AttrSpec<number, number | undefined>;
     }>;
@@ -4030,7 +4114,7 @@ export const xaxisSchema: ObjectNode<{
 export const yaxisSchema: ObjectNode<{
     readonly visible: AttrSpec<boolean, boolean>;
     readonly color: AttrSpec<string, string>;
-    readonly type: AttrSpec<"-" | "category" | "date" | "linear" | "log" | "multicategory", "-" | "category" | "date" | "linear" | "log" | "multicategory">;
+    readonly type: AttrSpec<"-" | "category" | "date" | "linear" | "log" | "logit" | "multicategory" | "sqrt" | "symlog" | (string & {}), "-" | "category" | "date" | "linear" | "log" | "logit" | "multicategory" | "sqrt" | "symlog" | (string & {})>;
     readonly autotypenumbers: AttrSpec<"convert types" | "strict", "convert types" | "strict">;
     readonly autorange: AttrSpec<"max reversed" | "max" | "min reversed" | "min" | "reversed" | boolean, "max reversed" | "max" | "min reversed" | "min" | "reversed" | boolean>;
     readonly autorangeoptions: ObjectNode<{
@@ -4049,7 +4133,7 @@ export const yaxisSchema: ObjectNode<{
         readonly enabled: AttrSpec<boolean, boolean>;
         readonly visible: AttrSpec<boolean, boolean>;
         readonly bounds: AttrSpec<[unknown, unknown], [unknown, unknown] | undefined>;
-        readonly pattern: AttrSpec<"" | "day of week" | "hour", "" | "day of week" | "hour" | undefined>;
+        readonly pattern: AttrSpec<"" | "day of week" | "hour", ("" | "day of week" | "hour") | undefined>;
         readonly values: AttrSpec<unknown[], undefined | unknown[]>;
         readonly dvalue: AttrSpec<number, number>;
     } & TemplatedItemChildren>;
@@ -4064,10 +4148,10 @@ export const yaxisSchema: ObjectNode<{
     readonly scaleanchor: AttrSpec<unknown, unknown>;
     readonly scaleratio: AttrSpec<number, number>;
     readonly constrain: AttrSpec<"domain" | "range", "domain" | "range">;
-    readonly constraintoward: AttrSpec<"bottom" | "center" | "left" | "middle" | "right" | "top", "bottom" | "center" | "left" | "middle" | "right" | "top" | undefined>;
+    readonly constraintoward: AttrSpec<"bottom" | "center" | "left" | "middle" | "right" | "top", ("bottom" | "center" | "left" | "middle" | "right" | "top") | undefined>;
     readonly layer: AttrSpec<"above traces" | "below traces", "above traces" | "below traces">;
     readonly automargin: AttrSpec<"bottom" | "height" | "left" | "right" | "top" | "width" | `bottom+${string}` | `height+${string}` | `left+${string}` | `right+${string}` | `top+${string}` | `width+${string}` | boolean, "bottom" | "height" | "left" | "right" | "top" | "width" | `bottom+${string}` | `height+${string}` | `left+${string}` | `right+${string}` | `top+${string}` | `width+${string}` | boolean>;
-    readonly tickmode: AttrSpec<"array" | "auto" | "linear" | "sync", "array" | "auto" | "linear" | "sync" | undefined>;
+    readonly tickmode: AttrSpec<"array" | "auto" | "linear" | "sync", ("array" | "auto" | "linear" | "sync") | undefined>;
     readonly nticks: AttrSpec<number, number>;
     readonly tick0: AttrSpec<unknown, unknown>;
     readonly dtick: AttrSpec<unknown, unknown>;
@@ -4076,14 +4160,14 @@ export const yaxisSchema: ObjectNode<{
     readonly showticklabels: AttrSpec<boolean, boolean>;
     readonly tickfont: ObjectNode<{
         readonly color: AttrSpec<string, string | undefined>;
-        readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", "all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase" | undefined>;
-        readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", "lower" | "normal" | "upper" | "word caps" | undefined>;
+        readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", ("all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase") | undefined>;
+        readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", ("lower" | "normal" | "upper" | "word caps") | undefined>;
         readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
         readonly shadow: AttrSpec<string, string | undefined>;
         readonly family: AttrSpec<string, string | undefined>;
         readonly size: AttrSpec<number, number | undefined>;
         readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-        readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+        readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
     }>;
     readonly tickangle: AttrSpec<"auto" | number, "auto" | number>;
     readonly autotickangles: AttrSpec<number[], number[]>;
@@ -4105,12 +4189,12 @@ export const yaxisSchema: ObjectNode<{
     readonly separatethousands: AttrSpec<boolean, boolean>;
     readonly ticklabelmode: AttrSpec<"instant" | "period", "instant" | "period">;
     readonly ticklabelposition: AttrSpec<"inside bottom" | "inside left" | "inside right" | "inside top" | "inside" | "outside bottom" | "outside left" | "outside right" | "outside top" | "outside", "inside bottom" | "inside left" | "inside right" | "inside top" | "inside" | "outside bottom" | "outside left" | "outside right" | "outside top" | "outside">;
-    readonly ticklabeloverflow: AttrSpec<"allow" | "hide past div" | "hide past domain", "allow" | "hide past div" | "hide past domain" | undefined>;
+    readonly ticklabeloverflow: AttrSpec<"allow" | "hide past div" | "hide past domain", ("allow" | "hide past div" | "hide past domain") | undefined>;
     readonly ticklabelstep: AttrSpec<number, number>;
     readonly minorloglabels: AttrSpec<"complete" | "none" | "small digits", "complete" | "none" | "small digits">;
     readonly ticklabelshift: AttrSpec<number, number>;
     readonly ticklabelstandoff: AttrSpec<number, number>;
-    readonly categoryorder: AttrSpec<"array" | "category ascending" | "category descending" | "max ascending" | "max descending" | "mean ascending" | "mean descending" | "median ascending" | "median descending" | "min ascending" | "min descending" | "sum ascending" | "sum descending" | "total ascending" | "total descending" | "trace", "array" | "category ascending" | "category descending" | "max ascending" | "max descending" | "mean ascending" | "mean descending" | "median ascending" | "median descending" | "min ascending" | "min descending" | "sum ascending" | "sum descending" | "total ascending" | "total descending" | "trace" | undefined>;
+    readonly categoryorder: AttrSpec<"array" | "category ascending" | "category descending" | "geometric mean ascending" | "geometric mean descending" | "max ascending" | "max descending" | "mean ascending" | "mean descending" | "median ascending" | "median descending" | "min ascending" | "min descending" | "sum ascending" | "sum descending" | "total ascending" | "total descending" | "trace", ("array" | "category ascending" | "category descending" | "geometric mean ascending" | "geometric mean descending" | "max ascending" | "max descending" | "mean ascending" | "mean descending" | "median ascending" | "median descending" | "min ascending" | "min descending" | "sum ascending" | "sum descending" | "total ascending" | "total descending" | "trace") | undefined>;
     readonly categoryarray: AttrSpec<DataArray, DataArray | undefined>;
     readonly showdividers: AttrSpec<boolean, boolean>;
     readonly dividercolor: AttrSpec<string, string | undefined>;
@@ -4137,7 +4221,7 @@ export const yaxisSchema: ObjectNode<{
     readonly spikemode: AttrSpec<"across" | "marker" | "toaxis" | `across+${string}` | `marker+${string}` | `toaxis+${string}`, "across" | "marker" | "toaxis" | `across+${string}` | `marker+${string}` | `toaxis+${string}`>;
     readonly spikesnap: AttrSpec<"cursor" | "data" | "hovered data", "cursor" | "data" | "hovered data">;
     readonly minor: ObjectNode<{
-        readonly tickmode: AttrSpec<"array" | "auto" | "linear", "array" | "auto" | "linear" | undefined>;
+        readonly tickmode: AttrSpec<"array" | "auto" | "linear", ("array" | "auto" | "linear") | undefined>;
         readonly nticks: AttrSpec<number, number>;
         readonly tick0: AttrSpec<unknown, unknown>;
         readonly dtick: AttrSpec<unknown, unknown>;
@@ -4155,14 +4239,14 @@ export const yaxisSchema: ObjectNode<{
         readonly text: AttrSpec<string, string>;
         readonly font: ObjectNode<{
             readonly color: AttrSpec<string, string | undefined>;
-            readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", "all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase" | undefined>;
-            readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", "lower" | "normal" | "upper" | "word caps" | undefined>;
+            readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", ("all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase") | undefined>;
+            readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", ("lower" | "normal" | "upper" | "word caps") | undefined>;
             readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
             readonly shadow: AttrSpec<string, string | undefined>;
             readonly family: AttrSpec<string, string | undefined>;
             readonly size: AttrSpec<number, number | undefined>;
             readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-            readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+            readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
         }>;
         readonly standoff: AttrSpec<number, number | undefined>;
     }>;

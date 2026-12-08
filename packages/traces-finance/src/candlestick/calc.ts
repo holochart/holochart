@@ -18,7 +18,7 @@ import {
 import { CANDLE_COUNT, CANDLE_NUM } from './defaults.ts';
 
 function num(v: unknown, dflt: number): number {
-  return typeof v === 'number' && Number.isFinite(v) ? v : dflt;
+  return Number.isFinite(v) ? (v as number) : dflt;
 }
 
 /** The slots of candlestick traces laid out together (in order), Plotly's `setPositionOffset`. */
@@ -26,7 +26,7 @@ export function candleSlots(
   entries: readonly { readonly calc: PriceCalc; readonly trace: FullTrace }[],
   fullLayout: FullLayout,
 ): PriceSlot[] {
-  if (entries.length === 0) return [];
+  if (!entries.length) return [];
   const first = entries[0]!.calc;
   let minDiff: number;
   if (first.xType === 'category' || first.xType === 'multicategory') minDiff = 1;
@@ -45,18 +45,13 @@ export function candleSlots(
   const group = fullLayout['boxmode'] === 'group' && total > 1;
   const groupFraction = 1 - num(fullLayout['boxgap'], 0.3);
   const groupGapFraction = 1 - num(fullLayout['boxgroupgap'], 0.3);
-  return entries.map(({ trace }) => {
-    if (!group) {
-      return { dPos, bPos: 0, halfWidth: dPos * groupFraction * groupGapFraction, wHover: dPos };
-    }
-    const shift = num(trace[CANDLE_NUM], 0);
-    return {
-      dPos,
-      bPos: 2 * dPos * (-0.5 + (shift + 0.5) / total) * groupFraction,
-      halfWidth: (dPos * groupFraction * groupGapFraction) / total,
-      wHover: (dPos * groupFraction) / total,
-    };
-  });
+  const divisor = group ? total : 1;
+  return entries.map(({ trace }) => ({
+    dPos,
+    bPos: group ? 2 * dPos * (-0.5 + (num(trace[CANDLE_NUM], 0) + 0.5) / total) * groupFraction : 0,
+    halfWidth: (dPos * groupFraction * groupGapFraction) / divisor,
+    wHover: (dPos * (group ? groupFraction : 1)) / divisor,
+  }));
 }
 
 /** Candlestick calc: prices and directions, with candles laid out as if the trace were alone. */

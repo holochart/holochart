@@ -1,0 +1,14 @@
+{
+  "name": "@mk7s/create-holochart-trace",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Scaffold a Holochart trace package: schema, calc, a GPU view, hover, an accessible description, tests and a gallery example.",
+  "type": "module",
+  "bin": {
+    "create-holochart-trace": "./index.mjs"
+  },
+  "files": ["index.mjs", "index.d.mts", "template"],
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,0 +1,36 @@
+/**
+ * `@mk7s/holochart/distributions`: the `ridgeline`, `horizon` and `beeswarm` traces for the full
+ * bundle (backlog V3-C2). They are not part of `@mk7s/holochart` itself, so an app without them
+ * does not pay for them; this entry registers them from `@mk7s/holochart-traces-stats` into the
+ * shared registry (ADR-019) and re-exports their modules and types:
+ *
+ * ```ts
+ * import * as Holochart from '@mk7s/holochart';
+ * import '@mk7s/holochart/distributions';
+ * ```
+ *
+ * A partial bundle registers them itself: `register(...tracesDistributions)`.
+ */
+import { register } from '@mk7s/holochart-runtime';
+import { tracesDistributions } from '@mk7s/holochart-traces-stats';
+
+register(...tracesDistributions);
+
+export {
+  beeswarm,
+  beeswarmAttributes,
+  beeswarmDodge,
+  beeswarmDodgeSlots,
+  horizon,
+  horizonAttributes,
+  ridgeline,
+  ridgelineAttributes,
+  tracesDistributions,
+  type BeeswarmCalc,
+  type BeeswarmRow,
+  type BeeswarmSide,
+  type HorizonCalc,
+  type HorizonRow,
+  type RidgelineCalc,
+  type RidgelineRow,
+} from '@mk7s/holochart-traces-stats';

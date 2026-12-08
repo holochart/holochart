@@ -1,17 +1,27 @@
 // @vitest-environment jsdom
 import type { WebGLRenderer } from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createRenderRoot, type RenderRootOptions } from './render-root.ts';
+import { createRenderRoot as makeRoot, type RenderRootOptions } from './render-root.ts';
 import { createFakeScheduler } from './test-utils.ts';
+import type { RendererDriver } from './renderer-driver.ts';
+import { contextBudget } from './context-budget.ts';
 import type { Primitive } from '../types.ts';
-import { Object3D, Texture } from 'three';
+import { Object3D, Texture, type Color, type Vector2 } from 'three';
 import { FillPrimitive } from '../primitives/fill.ts';
+
+const roots: ReturnType<typeof makeRoot>[] = [];
+function createRenderRoot(container: HTMLElement, options: RenderRootOptions) {
+  const root = makeRoot(container, options);
+  roots.push(root);
+  return root;
+}
 
 /** Records the renderer calls the root makes; no WebGL involved. */
 function createFakeRenderer() {
   const canvas = document.createElement('canvas');
   const calls: string[] = [];
   const renderer = {
+    isWebGLRenderer: true,
     domElement: canvas,
     autoClear: true,
     info: { autoReset: true, reset: vi.fn() },
@@ -94,11 +104,28 @@ beforeEach(() => {
   vi.stubGlobal('ResizeObserver', FakeResizeObserver);
 });
 afterEach(() => {
+  for (const root of roots.splice(0)) root.destroy();
   vi.unstubAllGlobals();
   document.body.innerHTML = '';
 });
 
 describe('RenderRoot', () => {
+  it('releases its context after initialization fails beyond the renderer factory', () => {
+    const fake = createFakeRenderer();
+    const failure = new Error('size setup failed');
+    fake.renderer.setPixelRatio = () => {
+      throw failure;
+    };
+    expect(() =>
+      createRenderRoot(document.createElement('div'), {
+        createRenderer: () => fake.renderer as unknown as WebGLRenderer,
+        scheduler: createFakeScheduler(),
+      }),
+    ).toThrow(failure);
+    expect(fake.renderer.dispose).toHaveBeenCalledOnce();
+    expect(fake.renderer.forceContextLoss).toHaveBeenCalledOnce();
+    expect(contextBudget().total).toBe(0);
+  });
   it('mounts the canvas and sizes it with the pixel ratio', () => {
     const { root, container, canvas, renderer } = setup();
     expect(container.contains(canvas)).toBe(true);
@@ -107,6 +134,64 @@ describe('RenderRoot', () => {
     expect(renderer.autoClear).toBe(false);
     expect(renderer.info.autoReset).toBe(false);
     expect(root.overlay?.rect).toEqual({ x: 0, y: 0, width: 800, height: 600 });
+  });
+
+  it('draws through a structural driver and rejects an unavailable native escape hatch', () => {
+    const fake = createFakeRenderer();
+    const driver = {
+      ...fake.renderer,
+      isWebGLRenderer: false,
+      info: {
+        ...fake.renderer.info,
+        render: { calls: 0, triangles: 0, points: 0, lines: 0, frame: 0 },
+      },
+      getContext: () => ({}),
+      getSize: (target: Vector2) => target.set(driver.width, driver.height),
+      getPixelRatio: () => driver.pixelRatio,
+      getRenderTarget: () => null,
+      getActiveCubeFace: () => 0,
+      getActiveMipmapLevel: () => 0,
+      getClearColor: (target: Color) => target.set(0),
+      getClearAlpha: () => 0,
+      readRenderTargetPixelsAsync: async () => undefined,
+    };
+    const factory = (): RendererDriver => driver;
+    const { root } = setup({ createRenderer: factory });
+    root.overlay!.scene.add(new Object3D());
+    root.renderNow();
+    expect(fake.calls).toContain('render');
+    expect(root.renderer).toBe(driver);
+    expect(() => root.three).toThrow('does not expose the three-webgl backend');
+    root.destroy();
+    expect(driver.dispose).toHaveBeenCalledOnce();
+  });
+
+  it('labels native access with its backend', () => {
+    const { root, renderer } = setup();
+    expect(root.three.backend).toBe('three-webgl');
+    expect(root.three.renderer).toBe(renderer);
+    root.destroy();
+  });
+
+  it('exposes a backend-tagged handle with live canvas/size and frame controls', () => {
+    const { root, scheduler, calls } = setup();
+    const handle = root.rendererHandle;
+    expect(handle.backend).toBe('three-webgl');
+    expect(handle.canvas).toBe(root.canvas);
+    expect(handle.shared).toBe(false);
+    expect(handle.size).toBe(root.size);
+    root.resize(320, 240);
+    expect(handle.size.width).toBe(320);
+    expect(handle.size.height).toBe(240);
+    root.overlay!.scene.add(new Object3D());
+    calls.length = 0;
+    handle.invalidate();
+    scheduler.step();
+    expect(calls).toContain('render');
+    calls.length = 0;
+    handle.invalidate();
+    handle.flush();
+    expect(calls).toContain('render');
   });
 
   it('renders viewports scissored, in order, overlay last', () => {

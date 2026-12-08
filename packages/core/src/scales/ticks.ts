@@ -1,3 +1,6 @@
+import { expandRange } from './range.ts';
+export { expandRange } from './range.ts';
+import { createScale } from './scale.ts';
 /**
  * Tick generation (plan E3.3): a port of Plotly's `calcTicks` and its helpers (`tickFirst`,
  * `tickIncrement`, `prepMinorTicks`, `arrayTicks`, `positionPeriodTicks`).
@@ -44,17 +47,6 @@ import {
 } from './format.ts';
 import type { Dtick, TickFormatter, TickMode, TickOptions, TickSpec } from './format.ts';
 import type { ComputeTicks, Scale, Tick } from './types.ts';
-
-/**
- * Widen a linear range by 0.01% at both ends (keeping its direction), so ticks that land on the
- * range ends despite rounding are kept.
- * @internal
- */
-export function expandRange(range: readonly [number, number]): [number, number] {
-  // Scale before subtracting so ranges near ±Number.MAX_VALUE don't overflow to Infinity.
-  const delta = range[1] * 0.0001 - range[0] * 0.0001;
-  return [range[0] - delta, range[1] + delta];
-}
 
 /** Digits after the decimal point in the shortest representation of `x`. */
 function decimals(x: number): number {
@@ -489,6 +481,41 @@ function hasNear(sorted: readonly number[], v: number, eps: number): boolean {
  * @internal
  */
 export const computeTicks: ComputeTicks = (scale, axis) => {
+  if (scale.definition) {
+    const range: [number, number] = [
+      Number(scale.l2d(scale.range[0])),
+      Number(scale.l2d(scale.range[1])),
+    ];
+    const raw = createScale({ type: 'linear', range, length: scale.length });
+    if (axis.tickmode === 'array' || axis.tickmode === 'linear') {
+      return computeTicks(raw, axis)
+        .map((tick) => ({ ...tick, l: scale.d2l(tick.l) }))
+        .filter((tick) => Number.isFinite(tick.l));
+    }
+    const count = axis.nticks || Math.min(10, Math.max(2, scale.length / 80));
+    const values = scale.definition.ticks({ range, length: scale.length, count });
+    const formatter = createTickFormatter(scale, axis);
+    const [min, max] = [Math.min(...scale.range), Math.max(...scale.range)];
+    const ticks: Tick[] = [];
+    for (let i = 0; i < Math.min(values.length, 1000); i++) {
+      const l = scale.d2l(values[i]);
+      if (Number.isFinite(l) && l >= min && l <= max) ticks.push({ l, text: '' });
+    }
+    ticks.sort((a, b) => (scale.range[1] < scale.range[0] ? b.l - a.l : a.l - b.l));
+    formatter.first = ticks[0]?.l;
+    formatter.last = ticks.at(-1)?.l;
+    for (const tick of ticks) tick.text = formatter.label(tick.l).text;
+    if (axis.minor?.ticks || axis.minor?.showgrid) {
+      const major = new Set(ticks.map((tick) => tick.l));
+      for (const tick of computeTicks(raw, axis)) {
+        if (!tick.minor) continue;
+        const l = scale.d2l(tick.l);
+        if (Number.isFinite(l) && l >= min && l <= max && !major.has(l)) ticks.push({ ...tick, l });
+      }
+      ticks.sort((a, b) => (scale.range[1] < scale.range[0] ? b.l - a.l : a.l - b.l));
+    }
+    return ticks;
+  }
   const breaks = scale.breaks;
   if (breaks === undefined) return ticksOf(scale, axis);
   const ticks = ticksOf(rawScale(scale), axis, breaks, scale);

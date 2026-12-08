@@ -33,7 +33,19 @@
       "default": "./dist/index.js"
     },
     "./fonts/*": "./fonts/*",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./geometry": {
+      "source": "./src/geometry.ts",
+      "types": "./dist/geometry.d.ts",
+      "import": "./dist/geometry.js",
+      "default": "./dist/geometry.js"
+    },
+    "./picking": {
+      "source": "./src/picking.ts",
+      "types": "./dist/picking.d.ts",
+      "import": "./dist/picking.js",
+      "default": "./dist/picking.js"
+    }
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -75,7 +87,17 @@
         "default": "./dist/index.js"
       },
       "./fonts/*": "./fonts/*",
-      "./package.json": "./package.json"
+      "./package.json": "./package.json",
+      "./geometry": {
+        "types": "./dist/geometry.d.ts",
+        "import": "./dist/geometry.js",
+        "default": "./dist/geometry.js"
+      },
+      "./picking": {
+        "types": "./dist/picking.d.ts",
+        "import": "./dist/picking.js",
+        "default": "./dist/picking.js"
+      }
     }
   }
 }

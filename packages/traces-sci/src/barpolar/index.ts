@@ -1,10 +1,11 @@
+import { polarCoordinateFrame } from '../polar/coordinate-frame.ts';
 /**
  * The `barpolar` trace module (plan E11.5): stacked or overlaid bars on polar subplots (wind
  * roses). Core's schema/defaults parts, the polar layout (`layout.polar*` with `bargap` /
  * `barmode`, shared with `scatterpolar`), and the runtime's render and interaction parts (ADR-019).
  */
 import type { FullLayout, LayoutDefaultsContext } from '@mk7s/holochart-core';
-import type { TraceModule } from '@mk7s/holochart-runtime';
+import type { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { bar, coloraxisLayoutSchema, scatter } from '@mk7s/holochart-traces-basic';
 import { describePolar } from '../polar/describe.ts';
 import { polarCrossTraceLayout, type PolarCalc } from '../polar/cross-trace.ts';
@@ -20,7 +21,7 @@ import { barPixels } from './geometry.ts';
 import { barpolarHoverPoints } from './hover.ts';
 import { barpolarRenderer } from './plot.ts';
 
-export const barpolar: TraceModule<PolarCalc, typeof barpolarAttributes.children> = {
+export const barpolar: SyncTraceModule<PolarCalc, typeof barpolarAttributes.children> = {
   type: 'barpolar',
   categories: ['polar', 'bar', 'showLegend'],
   // Polar axis drags and the zoom box (E6.6).
@@ -47,6 +48,7 @@ export const barpolar: TraceModule<PolarCalc, typeof barpolarAttributes.children
   calc: calcBarpolar,
   crossTraceLayout: polarCrossTraceLayout,
   plot: barpolarRenderer,
+  coordinateFrame: (calc) => (calc.subplot ? polarCoordinateFrame(calc.subplot) : undefined),
   hoverPoints: barpolarHoverPoints,
   a11y: lazyA11y('barpolar', barpolarHoverPoints, barPixels),
   selectPoints: barpolarSelectPoints,

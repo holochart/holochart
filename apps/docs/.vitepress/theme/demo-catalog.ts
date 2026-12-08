@@ -3,8 +3,16 @@ export interface DemoChoice {
   slug: string;
   domain: string;
   previewId: string;
-  previewKind: 'report' | 'technique';
-  dataMode: 'bundled' | 'live';
+  /**
+   * `report`: a gallery thumbnail of one of the report's examples; `technique`: the thumbnail of a
+   * reusable example; `ascii`: the `ascii` text art (showcases are live and animated, so the
+   * gallery, which renders still examples, has no thumbnail for them).
+   */
+  previewKind: 'report' | 'technique' | 'ascii';
+  /** `showcase`: generated in the browser from a seeded simulation or bundled snapshot, live. */
+  dataMode: 'bundled' | 'live' | 'showcase';
+  /** The card's text art when `previewKind` is `ascii`. */
+  ascii?: string;
   dataLabel: string;
   provenance: string;
   sourcePath: string;
@@ -14,6 +22,98 @@ export interface DemoChoice {
   reuse: { id: string; label: string };
 }
 export const demoChoices: readonly DemoChoice[] = [
+  {
+    slug: 'taxi-trips',
+    domain: 'Showcase 01 · scale',
+    previewId: 'demos/taxi-trips/app',
+    previewKind: 'ascii',
+    ascii: [
+      '  .:;+*#%@@%#*+;:.   ',
+      ' .:+*%@@@@@@@@%*+:.  ',
+      '   .;*#%@@@%#*;.  .:+',
+      '  ░░ 10,000,000 pts ░',
+    ].join('\n'),
+    dataMode: 'showcase',
+    dataLabel: 'Seeded simulation, generated in your browser',
+    provenance:
+      'A simulated city: districts with hourly demand, a turned street grid, a river and two airports. Not real trip records.',
+    sourcePath: 'examples/demos/taxi-trips/city.mts',
+    notesAnchor: 'data-notes',
+    techniques: ['GPU density aggregation', 'Live filtering by hour', 'describe() transcript'],
+    families: ['basic', 'statistical'],
+    reuse: { id: 'scatter/clusters', label: 'Reuse a scatter plot' },
+  },
+  {
+    slug: 'bar-race-3d',
+    domain: 'Showcase 02 · 2D ⇄ 3D',
+    previewId: 'demos/bar-race-3d/app',
+    previewKind: 'ascii',
+    ascii: [
+      ' ████████████████▌ 245T',
+      ' ██████████▌ 150T     ',
+      ' ███████▌ 109T   ╱╱╱  ',
+      ' █████▌ 86T    ╱╱╱ 3D ',
+    ].join('\n'),
+    dataMode: 'showcase',
+    dataLabel: 'September 2026 snapshot, replayed',
+    provenance:
+      "OpenRouter's public weekly tokens by model author, the snapshot of the OpenRouter demo; not a live leaderboard.",
+    sourcePath: 'examples/demos/openrouter/data/SOURCES.md',
+    notesAnchor: 'data-notes',
+    techniques: ['Animation frames', 'Tilt into 2.5D', 'describe() transcript'],
+    families: ['basic', '3d'],
+    reuse: { id: 'view3d/transition', label: 'Reuse a 2D-to-3D transition' },
+  },
+  {
+    slug: 'market-wall',
+    domain: 'Showcase 03 · many & live',
+    previewId: 'demos/market-wall/app',
+    previewKind: 'ascii',
+    ascii: [
+      ' ┃╻┃ ╻┃╻ ┃┃╻ ╻┃┃ ┃╻┃ ',
+      ' ╹┃╹ ┃╹┃ ╹┃┃ ┃╹╹ ╹┃┃ ',
+      ' ┃╻┃ ╻┃╻ ┃┃╻ ╻┃┃ ┃╻┃ ',
+      ' ░ 50 charts · 1 GPU ░',
+    ].join('\n'),
+    dataMode: 'showcase',
+    dataLabel: 'Seeded simulation, streaming',
+    provenance: 'Simulated prices for made-up tickers, generated in your browser. No market data.',
+    sourcePath: 'examples/demos/market-wall/app.ts',
+    notesAnchor: 'data-notes',
+    techniques: ['streamTrace', 'Shared WebGL renderer', 'describe() transcript'],
+    families: ['financial', 'hierarchical', 'time-series'],
+    reuse: { id: 'candlestick/intraday', label: 'Reuse candlesticks' },
+  },
+  {
+    slug: 'close-races-2026',
+    domain: 'Civic data',
+    previewId: 'demos/close-races-2026/closest-ladder',
+    previewKind: 'report',
+    dataMode: 'bundled',
+    dataLabel: 'Polling + ratings snapshot',
+    provenance:
+      'Published polling averages, individual polls, Cook/Sabato/Inside Elections ratings, FEC filings and past results, retrieved October 28, 2026. Simulations are labeled illustrations, not forecasts.',
+    sourcePath: 'examples/demos/close-races-2026/data/SOURCES.md',
+    notesAnchor: 'sources-and-method',
+    techniques: ['Dot plots with ranges', 'Poll-error simulation', 'Rating heatmaps'],
+    families: ['statistical', 'maps', 'hierarchical', '3d'],
+    reuse: { id: 'recipes/dumbbell', label: 'Reuse a dumbbell chart' },
+  },
+  {
+    slug: 'election-2026',
+    domain: 'Civic data',
+    previewId: 'demos/election-2026/house-map',
+    previewKind: 'report',
+    dataMode: 'bundled',
+    dataLabel: 'Official snapshots + explicit scenarios',
+    provenance:
+      'Census, FEC and congressional records, retrieved October 28, 2026; historical results and hypothetical scenarios are labeled separately. No forecasts.',
+    sourcePath: 'examples/demos/election-2026/data/SOURCES.md',
+    notesAnchor: 'sources-and-method',
+    techniques: ['State choropleths', 'Seat-count scenarios', 'Historical distributions'],
+    families: ['maps', 'statistical', 'hierarchical', '3d'],
+    reuse: { id: 'choropleth/basic', label: 'Reuse a choropleth' },
+  },
   {
     slug: 'science-basics',
     domain: 'Science',

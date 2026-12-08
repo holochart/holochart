@@ -1,6 +1,6 @@
 /**
  * Keyboard stops of `funnelarea` (backlog S2.14), loaded with the chart's first keyboard focus
- * (`TraceModule.a11y`, `a11y-loader.ts`): its visible stages from the top, each the hover point of
+ * (`SyncTraceModule.a11y`, `a11y-loader.ts`): its visible stages from the top, each the hover point of
  * the stage (asked at the stage's center), so ← / ↑ and → / ↓ step through them like pie slices.
  *
  * This file imports types only: the loader hands over the functions it needs (see the loader).

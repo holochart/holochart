@@ -28,7 +28,7 @@ import type { ForceStart } from '../layout/force/warm.ts';
 import type { LayoutGraph, LayoutResult, LinkRoute } from '../layout/types.ts';
 
 /** Version of this protocol: the worker reports it in `ready`, and the client checks it. */
-export const LAYOUT_PROTOCOL = 2;
+export const LAYOUT_PROTOCOL = 3;
 
 /** The arrangements the worker can run: every built-in one. */
 export const WORKER_ARRANGEMENTS = [

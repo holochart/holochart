@@ -493,23 +493,57 @@ function scanGrid(g: GridInsight): GridScan {
   const { nx, ny, z } = g;
   const known = gridScans.get(z);
   if (known && known.nx === nx && known.ny === ny) return known;
-  let min = -1;
-  let max = -1;
   const rowSum = new Float64Array(ny);
   const rowN = new Uint32Array(ny);
   const colSum = new Float64Array(nx);
   const colN = new Uint32Array(nx);
-  for (let j = 0; j < ny; j++) {
-    for (let i = 0; i < nx; i++) {
-      const c = j * nx + i;
-      const v = z[c]!;
-      if (!Number.isFinite(v)) continue;
-      if (min < 0 || v < z[min]!) min = c;
-      if (max < 0 || v > z[max]!) max = c;
-      rowSum[j] = rowSum[j]! + v;
-      rowN[j] = rowN[j]! + 1;
-      colSum[i] = colSum[i]! + v;
-      colN[i] = colN[i]! + 1;
+  const stats = g.statistics;
+  let min = stats?.minAt ?? -1;
+  let max = stats?.maxAt ?? -1;
+  if (
+    stats?.finite === nx * ny &&
+    z.length === nx * ny &&
+    [min, max].every(
+      (i) => Number.isSafeInteger(i) && i >= 0 && i < z.length && Number.isFinite(z[i]),
+    )
+  ) {
+    for (let j = 0, c = 0; j < ny; j++) {
+      let sum = 0;
+      for (let i = 0; i < nx; i++) {
+        const v = z[c++]!;
+        sum += v;
+        colSum[i] = colSum[i]! + v;
+      }
+      rowSum[j] = sum;
+    }
+    rowN.fill(nx);
+    colN.fill(ny);
+  } else {
+    min = max = -1;
+    let lo = Infinity;
+    let hi = -Infinity;
+    for (let j = 0; j < ny; j++) {
+      let sum = 0,
+        count = 0;
+      for (let i = 0; i < nx; i++) {
+        const c = j * nx + i;
+        const v = z[c]!;
+        if (!Number.isFinite(v)) continue;
+        if (v < lo) {
+          lo = v;
+          min = c;
+        }
+        if (v > hi) {
+          hi = v;
+          max = c;
+        }
+        sum += v;
+        count++;
+        colSum[i] = colSum[i]! + v;
+        colN[i] = colN[i]! + 1;
+      }
+      rowSum[j] = sum;
+      rowN[j] = count;
     }
   }
   const scan = { nx, ny, min, max, rowSum, rowN, colSum, colN };

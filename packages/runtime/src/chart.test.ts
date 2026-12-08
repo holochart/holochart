@@ -450,6 +450,18 @@ describe('lifecycle', () => {
     hidden.container.remove();
   });
 
+  it('exposes a narrow renderer handle and labels the concrete three escape hatch', async () => {
+    const t = setup(),
+      c = createChart(t.container, { data: [{ type: 'dots', x: [1], y: [2] }] }, t.options);
+    charts.push(c);
+    await c.ready;
+    expect(c.renderer.backend).toBe('three-webgl');
+    expect(c.three.backend).toBe('three-webgl');
+    expect(c.renderer.canvas).toBe(c.three.root.canvas);
+    expect(c.renderer.size).toBe(c.three.root.size);
+    expect('renderer' in c.renderer).toBe(false);
+  });
+
   it('exposes the three.js objects of a trace', async () => {
     const markerTrace: TraceModule<null> = {
       type: 'm',

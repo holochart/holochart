@@ -33,6 +33,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - run: pnpm lint
+      - run: pnpm lint:config
       - run: pnpm format:check
 
   typecheck:
@@ -59,6 +60,8 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           node-version: ${{ matrix.node }}
+      - name: Build artifacts checked by unit architecture and worker tests
+        run: pnpm build:packages
       - run: pnpm test:coverage
       - name: Upload coverage report
         if: ${{ !cancelled() }}
@@ -441,17 +444,69 @@ jobs:
               await github.rest.issues.createComment({ owner, repo, issue_number, body });
             }
 
-  # TODO(E0.4, E16): benchmark report. Enable once apps/bench (tinybench + in-browser harness)
-  # exists. Expected steps: run the harness headless under Playwright, upload results as an
-  # artifact, and compare against the performance budgets.
+  # V2-C1: base and head use the same harness and machine, so a 10% pan regression is
+  # reported before merge. The 1 ms noise floor flags tiny changes without making them fatal.
   bench:
-    name: benchmarks (TODO)
-    if: ${{ false }}
+    name: calc and layout performance (SwiftShader)
     runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
-      - run: echo "TODO — run apps/bench and upload its report" && exit 1
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Check out the PR base for a same-run baseline
+        if: ${{ github.event_name == 'pull_request' }}
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .bench-base
+          persist-credentials: false
+      - name: Install base dependencies and use the identical measurement harness
+        if: ${{ github.event_name == 'pull_request' }}
+        run: |
+          pnpm --dir .bench-base install --frozen-lockfile
+          mkdir -p .bench-base/tools/bench/src/ci
+          cp tools/bench/src/ci/* .bench-base/tools/bench/src/ci/
+          pnpm bench:ci --root "$GITHUB_WORKSPACE/.bench-base" --out performance-base --port 5742 --commit "${{ github.event.pull_request.base.sha }}"
+      - name: Measure head and check regression budgets
+        run: |
+          if [ -f performance-base/performance.json ]; then
+            pnpm bench:ci --out performance-results --commit "$GITHUB_SHA" --baseline performance-base/performance.json
+          else
+            pnpm bench:ci --out performance-results --commit "$GITHUB_SHA"
+          fi
+      - name: Upload measurements and baseline
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: performance-report
+          path: |
+            performance-results/
+            performance-base/
+          retention-days: 90
+          if-no-files-found: error
+      - name: Performance summary
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -f performance-results/performance.md ]; then cat performance-results/performance.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: Comment performance deltas on same-repository PRs
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const fs = require('node:fs');
+            const file = 'performance-results/performance.md';
+            if (!fs.existsSync(file)) return;
+            const body = fs.readFileSync(file, 'utf8');
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number, per_page: 100 });
+            const mine = comments.find((c) => c.user?.type === 'Bot' && c.body?.includes('<!-- holochart-performance-report -->'));
+            if (mine) await github.rest.issues.updateComment({ owner, repo, comment_id: mine.id, body });
+            else await github.rest.issues.createComment({ owner, repo, issue_number, body });
 
   # Docs site (plan E19.1, apps/docs, VitePress). Deployed from main by docs.yml.
   docs:

@@ -7,7 +7,7 @@
  * Registered with `register(bar3d)` (ADR-019).
  */
 import { isArrayLike, type FullLayout, type FullTrace } from '@mk7s/holochart-core';
-import type { LegendGlyph, TraceModule } from '@mk7s/holochart-runtime';
+import type { LegendGlyph, SyncTraceModule } from '@mk7s/holochart-runtime';
 import {
   coloraxisLayoutSchema,
   mapColor,
@@ -47,7 +47,7 @@ function bar3dLegendIcon(trace: FullTrace, fullLayout?: FullLayout): LegendGlyph
   };
 }
 
-export const bar3d: TraceModule<Bar3dCalc, typeof bar3dAttributes.children> = {
+export const bar3d: SyncTraceModule<Bar3dCalc, typeof bar3dAttributes.children> = {
   type: 'bar3d',
   categories: ['gl3d', 'showLegend'],
   schema: bar3dAttributes,

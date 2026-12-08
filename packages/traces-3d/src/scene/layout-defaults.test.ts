@@ -1,5 +1,5 @@
 import { attr, supplyDefaults, type FullTrace } from '@mk7s/holochart-core';
-import { createChartRegistry, type TraceModule } from '@mk7s/holochart-runtime';
+import { createChartRegistry, type SyncTraceModule } from '@mk7s/holochart-runtime';
 import { describe, expect, it } from 'vitest';
 import { defaults, points3d } from './__testing__/points.ts';
 import { sceneComponent } from './component.ts';
@@ -117,7 +117,7 @@ describe('scene layout defaults (plotly.js gl3d)', () => {
 
 describe('scene axis defaults a trace module asks for (axisHints)', () => {
   /** A 3D trace that keeps its positions in a container, or has none that are a scale. */
-  const placed3d: TraceModule = {
+  const placed3d: SyncTraceModule = {
     type: 'placed3d',
     categories: ['gl3d'],
     schema: attr.object({
@@ -207,5 +207,39 @@ describe('scene axis defaults a trace module asks for (axisHints)', () => {
       'linear',
     ]);
     expect(axis(fl, 'x')['_categories']).toEqual(['b', 'a']);
+  });
+});
+
+describe('layout.effects.preset light rigs (V3-D3)', () => {
+  const lighting = (layout: Container): Container | undefined =>
+    scene(defaults([{ x: [1], y: [1], z: [1] }], layout).fullLayout)['lighting'] as
+      Container | undefined;
+
+  it('lights scenes that set no lighting', () => {
+    expect(lighting({})).toBeUndefined();
+    expect(lighting({ effects: { preset: 'none' } })).toBeUndefined();
+    const presentation = lighting({ effects: { preset: 'presentation' } })!;
+    expect(presentation['environment']).toBe('studio');
+    expect(presentation['ambient']).toMatchObject({ intensity: 0.65 });
+    // The key light survives as an array item (not Plotly's default clip-space light).
+    expect(presentation['directional']).toEqual([
+      expect.objectContaining({
+        intensity: 0.85,
+        position: { x: 0.4, y: -1.6, z: 1.8 },
+        space: 'scene',
+      }),
+    ]);
+    const print = lighting({ effects: { preset: 'print' } })!;
+    expect(print['environment']).toBeUndefined();
+    expect(print['directional']).toEqual([expect.objectContaining({ intensity: 0.6 })]);
+  });
+
+  it("leaves a scene's own lighting alone", () => {
+    const own = lighting({
+      effects: { preset: 'presentation' },
+      scene: { lighting: { ambient: { intensity: 0.2 } } },
+    })!;
+    expect(own['ambient']).toMatchObject({ intensity: 0.2 });
+    expect(own['environment']).toBeUndefined();
   });
 });

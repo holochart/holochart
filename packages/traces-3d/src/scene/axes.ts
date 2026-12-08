@@ -8,6 +8,7 @@ import {
   autorange,
   computeTicks,
   createScale,
+  scales,
   type AxisType,
   type FullAxis,
   type Scale,
@@ -56,7 +57,7 @@ export function unionExtent(
 
 /** A scale for a defaulted scene axis (type and `_categories` from the scene defaults). */
 export function sceneScale(axis: Readonly<Record<string, unknown>>): Scale {
-  const type = (axis['type'] === '-' ? 'linear' : axis['type']) as AxisType;
+  const type: AxisType = scales.has(axis['type']) ? axis['type'] : 'linear';
   const cats = axis['_categories'];
   return createScale({
     type,

@@ -95,7 +95,7 @@ function atlasInfo(text: TextPrimitive): { width: number; height: number; MB: nu
 }
 
 async function webgl(page: SpikePage, root: RenderRoot, reps: number): Promise<void> {
-  const gl = root.renderer.getContext() as WebGL2RenderingContext;
+  const gl = root.three.renderer.getContext() as WebGL2RenderingContext;
   const vp = root.addViewport({ rect: { x: 0, y: 0, ...root.size } });
   const { x, y } = gridPositions(root.size.width, root.size.height);
   const style = { font: { family: 'Inter', size: 11 }, color: [0.16, 0.25, 0.37, 1] as const };
@@ -307,7 +307,7 @@ async function main(page: SpikePage, disposers: (() => void)[]): Promise<void> {
   const reps = Math.max(2, Number(q.get('reps')) || 5);
   const root = createRenderRoot(page.host, { background: [1, 1, 1, 1], overlay: false });
   disposers.push(() => root.destroy());
-  page.record.env = await collectEnv(root.renderer.getContext(), root.canvas);
+  page.record.env = await collectEnv(root.three.renderer.getContext(), root.canvas);
   page.log(
     `GPU: ${page.record.env.glRenderer} · DPR ${root.pixelRatio} · canvas ${page.record.env.canvasCss} CSS · ` +
       `refresh ≈ ${page.record.env.refreshHz} Hz · heap API ${heapMB() === null ? 'no' : 'yes'}`,

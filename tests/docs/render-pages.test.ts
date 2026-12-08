@@ -11,7 +11,7 @@ describe('rendered chart discovery', () => {
   });
   it('the compact guide suite expects one live chart per guide', () => {
     const guides = docsPages('charts/').filter((page) => !page.file.endsWith('/index.md'));
-    expect(guides).toHaveLength(47);
+    expect(guides).toHaveLength(51);
     for (const guide of guides) expect(guide.examples, guide.file).toHaveLength(1);
     expect(docsPages('charts/3d/index.md')[0]?.examples).toEqual(['scene/subplots']);
   });

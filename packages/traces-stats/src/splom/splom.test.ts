@@ -371,6 +371,7 @@ describe('splom hover and selection per cell', () => {
 function fakeRenderer() {
   const canvas = document.createElement('canvas');
   return {
+    isWebGLRenderer: true,
     domElement: canvas,
     autoClear: true,
     info: { autoReset: true, reset: vi.fn() },

@@ -115,8 +115,9 @@ The main cases in which a scatter trace falls back to a full recalculation of th
   adds, deletes or moves traces.
 
 **Append once per animation frame.** Every tick with update calls runs the pipeline and renders
-a frame. If samples arrive faster than the display refreshes, collect them and make one call
-per frame:
+a frame. If samples arrive faster than the display refreshes, let
+[`streamTrace`](#stream-writer) collect them, or collect them yourself and make one call per
+frame:
 
 ```ts
 const pendingX: number[] = [];
@@ -140,6 +141,40 @@ function onSample(t: number, value: number) {
 **Start from typed arrays.** When the trace's `x` and `y` are typed arrays, appends write into
 a buffer with spare room and allocate only when the room runs out. Plain arrays are replaced by
 a new array on every append.
+
+### Stream writer
+
+`streamTrace(chart, traceIndex, options)` returns a writer for one trace. It does the batching
+above for you:
+
+```ts
+import { streamTrace } from '@mk7s/holochart';
+
+const stream = streamTrace(chart, 0, {
+  maxPoints: 20_000, // keep the last 20,000 points
+  window: 10, // show the last 10 units of x (ms on a date axis)
+  announce: true, // tell screen readers the newest value, at most every 15 s
+});
+
+stream.push({ x: t, y: value }); // one point
+stream.write({ x: times, y: values }); // columns, or an array of points
+stream.pipe(new WebSocket('wss://example.com/ticks')); // or an EventSource, or an async iterable
+await stream.close(); // sends what is buffered and stops the sources
+```
+
+- Points are buffered and appended once per animation frame, numeric columns as typed arrays.
+  While an append is still drawing, new points keep buffering and go out together when it is
+  done, so a source that sends thousands of messages a second costs one append per frame.
+- `maxPoints` keeps a rolling window, as `extendTraces`' `maxPoints` does.
+- `window` moves the x range with every append, in the same frame as the new points.
+- `pipe` parses string messages as JSON. Each message can be one point, an array of points or
+  columns. Pass `{ parse }` for another format.
+- `announce` adds a polite live region to the chart. It says the newest point at most once per
+  `interval` ms (15,000 by default), so a screen reader is told that the data moves without
+  being flooded. The chart's own description is refreshed separately, throttled while streaming.
+- Every point needs the same keys. Points of other traces need their own writer.
+
+<Example id="line/stream-writer" />
 
 ## Long lines
 
@@ -175,15 +210,94 @@ tessellated on the CPU, so it costs more than straight lines on large data.
 
 ## Many markers
 
-Markers are not decimated. Every marker is drawn, and overlapping markers are filled again and
-again, so the cost of a dense cloud grows with the marker size as well as the count.
+By default every marker is drawn, and overlapping markers are filled again and again, so the
+cost of a dense cloud grows with the marker size as well as the count.
 
 - Keep markers small on large traces.
 - [`marker.maxdisplayed`](/reference/scatter#marker.maxdisplayed) draws at most that many
   markers, taken at an even stride over the data. `0`, the default, draws all.
-- Holochart does not resample or aggregate the points of a scatter trace. For a density view
-  of very many points, bin them with a [2D histogram](/charts/statistical/histogram2d) or a
-  [heatmap](/charts/scientific/heatmap).
+- [`marker.aggregate`](/reference/scatter#marker.aggregate) draws the trace as point density
+  instead: see below.
+
+### Millions of points: `marker.aggregate`
+
+`marker.aggregate` is a Holochart extension. With it, a scatter trace is drawn as the number of
+points under each pixel, coloured on a log scale from one point to the densest pixel in view. A
+cloud of millions of points stops being a solid blob, and it pans and zooms at full frame rate.
+
+```ts
+createChart(el, {
+  data: [{ type: 'scatter', mode: 'markers', x, y, marker: { aggregate: 'auto' } }],
+});
+```
+
+- `'auto'` draws density while there are more points in view than
+  [`marker.aggregatethreshold`](/reference/scatter#marker.aggregatethreshold) per CSS pixel of
+  plot area (default 1), and switches to markers as you zoom in. It switches back below half the
+  threshold, so a view near the threshold does not flicker. `'density'` always aggregates.
+  `false`, the default, always draws markers, as Plotly does.
+- The binning runs on the GPU. Each point is a one-pixel draw into a float texture, and the
+  colouring is a second pass. Pan and zoom rebin the view in the same frame; nothing is
+  precomputed for a zoom level, and nothing is read back to the CPU. The positions are uploaded
+  once.
+- Colours come from `marker.colorscale` when it is set, else from a ramp of the marker colour.
+  Per-point colours, sizes and symbols are not used while the trace is drawn as density.
+- Hover still finds individual points, and selection selects them. Selected points are not
+  highlighted while the trace is drawn as density.
+- The density code is a separate chunk of about 3.5 kB (minified and gzipped), loaded the
+  first time a trace sets `marker.aggregate`.
+- Counts are exact up to 16 million points per pixel where the browser can blend into float
+  textures (desktop browsers). Elsewhere they are exact up to 2,048 per pixel on half-float
+  textures, or 255 on 8-bit ones; denser pixels show as the densest colour.
+
+<Example id="scatter/density" />
+
+#### Hexagonal bins
+
+`marker.aggregate: 'hexbin'` counts the points into hexagons instead of pixels, which reads
+better when there are fewer points than pixels or when the bins should be visible.
+[`marker.aggregatesize`](/reference/scatter#marker.aggregatesize) sets the hexagons' radius in
+CSS px (default 10). The hexagons keep that size on screen, so zooming in bins finer in data
+units, and panning re-bins every frame on the GPU like `'density'`: each point is drawn into its
+hexagon's texel of a texture the size of the hexagon grid, and a second pass colours each pixel
+from its hexagon, with a one-pixel gap between them. The same log colour scale, hover and
+selection rules apply.
+
+```ts
+createChart(el, {
+  data: [
+    { type: 'scatter', mode: 'markers', x, y, marker: { aggregate: 'hexbin', aggregatesize: 12 } },
+  ],
+});
+```
+
+<Example id="scatter/hexbin" />
+
+#### Kernel density
+
+`marker.aggregate: 'kde'` draws a 2D kernel density estimate: the per-pixel counts blurred by a
+Gaussian whose standard deviation is `marker.aggregatesize` CSS px (default 10), in two
+separable GPU passes, and coloured on a linear scale from 2% of the peak (transparent below) to
+the peak. Like the other modes it is re-estimated for every view, so the bandwidth stays the
+same on screen and zooming in shows finer structure. Points outside the view do not contribute,
+so the estimate fades slightly at the edges of the plot.
+
+<Example id="scatter/kde" />
+
+For a density of two variables that you want to read off as numbers, with a colour bar, bin
+them with a [2D histogram](/charts/statistical/histogram2d) instead.
+
+**Hover over millions of points.** Hover needs a spatial index of the trace. For a trace of a
+million points or more, the index is built in a worker the first time the pointer hovers the
+trace, whatever [`config.worker`](/reference/config#worker) says, and hover answers once it is
+ready. Earlier versions built it on the main thread on the first hover, which blocked the page
+for over a second at 10 million points. Where no worker can be created (a strict
+Content-Security-Policy, for example), it is built on the main thread in slices of a few
+milliseconds instead. With `config.worker` set to `true` or `'auto'`, the index is built in a
+worker before the chart becomes interactive, for traces of any size.
+
+The worker needs its own copy of the coordinates and marker sizes: 240 MB at 10 million
+points, or 160 MB with one marker size for every point. It is held until the index is built.
 
 In 3D, translucent markers are depth-sorted as the camera moves, for traces of up to 200,000
 points. Larger translucent traces are not sorted. See
@@ -206,6 +320,14 @@ re-creates the renderer, so set them when the chart is created.
 // One device pixel per CSS pixel: a quarter of the pixels of a 2× screen, and less sharp.
 createChart(el, { ...figure, config: { pixelRatio: 1 } });
 ```
+
+3D scenes default to `scene.motionPixelRatio: 1` while their camera changes, restoring the
+configured resolution after 150 ms idle. This reduces fill work during orbiting, camera flights
+and auto-rotation. Set it to 0 to keep full resolution during motion, or another positive number
+to choose the cap. The cap applies to the chart's render root, including other subplots sharing
+that figure; separate figures on a shared renderer retain their own resolution. Resolution
+changes requested during motion are restored when it ends. This reduces pixel count and does
+not replace mesh LOD or establish a frame-rate guarantee.
 
 Two more options change how much work a chart does:
 
@@ -237,19 +359,28 @@ default. The promise of an update resolves after its text has arrived.
 - Per-point text costs more than markers. Thousands of labels take noticeably longer to appear
   than the marks they belong to. Keep `mode: 'text'`, bar `text` and heatmap `texttemplate` for
   small data.
-- `config.textRenderer` is accepted, and its `'dom'` value has no effect.
+- Chart text uses WebGL SDF glyphs. The unused `textRenderer` config selector has been removed.
 - The worker and the fonts are configured with `render.configureText`, for every chart on the
   page. See [Content Security Policy](/guides/csp).
 
+Packed-package trials verify the default Basic, Stats, 3D and Graph worker entries with
+Vite 8.3.0, webpack 5.111.1 and Next 16.4.0 (Webpack and Turbopack). Native output and source
+buffers are preserved. In Next, mount charts in a browser Client Component and avoid creating
+them during server rendering. These trials do not establish the large-data first-draw target
+or change the default `config.worker: false`.
+
 ## What Holochart does not do
 
-- **No calculation in a Web Worker.** `config.worker` is accepted and has no effect. Every
-  pipeline stage runs on the main thread, so a large calculation blocks the page while it runs.
-  Text typesetting is the one step that uses a worker.
+- **Worker support depends on the trace.** `config.worker` supplies the default for supported
+  algorithms: graph layout, histogram/contour grids, isosurface/volume preparation, streamtube
+  integration and scatter interaction indexes. Other calculations still run on the main thread.
+  Layout, scene updates and GPU uploads remain on the main thread. Text typesetting also uses a worker.
 - **No zero-copy upload** of typed arrays, as described [above](#pass-typed-arrays).
 - **No downsampling other than line decimation.** Apart from `marker.maxdisplayed`, every
   marker, bar and other mark is drawn.
-- **No debug log.** `config.debug` is accepted and has no effect.
+- **Debugging adds overhead.** `config.debug: true` logs update plans and pipeline phase timings
+  to `console.debug`. They include asynchronous calc waits, but exclude later text/font settling
+  and GPU rendering. Disable debugging when measuring normal performance.
 
 ## Measuring
 
@@ -284,6 +415,17 @@ console.log(render.calls, render.triangles, memory.geometries, memory.textures);
   of an update goes.
 
 ### The benchmark script
+
+For contributor checks of complete price appends, run
+`pnpm bench:prices --type=candlestick --axes=fixed --samples=20`.
+It measures `extendTraces()` through chart readiness on a 100k-price chart, records the first
+append separately from warm samples, and writes raw timings plus machine identity to
+`performance-results/price-append.json`. Use `--type=ohlc` or `--axes=auto` for the other price
+trace and autorange. The fixture is interactive, 640 × 400 at DPR 1, with the range slider
+disabled. Debugging is off by default; `--phases` adds diagnostic pipeline timings, which
+exclude later settling and GPU rendering. The total readiness measurement includes the
+chart's frame flush, but does not use a GPU timer or `gl.finish()`. `--backend=software`
+selects SwiftShader for a portable probe; the default requires a native GPU.
 
 The Holochart repository has a benchmark for contributors, `pnpm bench:gpu` (`tools/bench`). It
 opens examples in headless Chromium on the machine's real GPU, and refuses to run on a software

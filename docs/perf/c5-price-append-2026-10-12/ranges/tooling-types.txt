@@ -1,0 +1,1 @@
+$ tsc -p tsconfig.json && tsc -p tests/tsconfig.json && tsc -p tools/gallery-gen/tsconfig.json && tsc -p tools/bench/tsconfig.json

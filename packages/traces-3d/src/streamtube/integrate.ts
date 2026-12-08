@@ -1,3 +1,4 @@
+import type { CalcScratch } from '@mk7s/holochart-runtime';
 /**
  * Streamline integration of a `streamtube` (plan E14.6), after gl-streamtube3d (`streamtube.js`)
  * as plotly.js `streamtube/convert.js` drives it. Pure (no three.js, no DOM), so it can move to a
@@ -141,7 +142,12 @@ export interface StreamOptions {
 
 /** Growable float64 storage. */
 class Floats {
-  data = new Float64Array(1024);
+  data: Float64Array;
+  readonly #scratch: CalcScratch | undefined;
+  constructor(scratch?: CalcScratch) {
+    this.#scratch = scratch;
+    this.data = scratch?.array(Float64Array, 1024, false) ?? new Float64Array(1024);
+  }
   length = 0;
   push3(a: number, b: number, c: number): void {
     if (this.length + 3 > this.data.length) this.#grow();
@@ -157,7 +163,9 @@ class Floats {
     return this.data.slice(0, this.length);
   }
   #grow(): void {
-    const next = new Float64Array(this.data.length * 2);
+    const next =
+      this.#scratch?.array(Float64Array, this.data.length * 2, false) ??
+      new Float64Array(this.data.length * 2);
     next.set(this.data);
     this.data = next;
   }
@@ -207,6 +215,7 @@ export function integrateStreams(
   grid: StreamGrid,
   starts: Float64Array,
   options: StreamOptions,
+  scratch?: CalcScratch,
 ): StreamSet {
   const maxLength = Math.floor(options.maxLength) > 0 ? Math.floor(options.maxLength) : 1000;
   const bounds = options.bounds ?? streamBounds(grid, starts);
@@ -220,16 +229,16 @@ export function integrateStreams(
 
   const count = Math.floor(starts.length / 3);
   const offsets = new Uint32Array(count + 1);
-  const position = new Floats();
-  const velocity = new Floats();
-  const divergence = new Floats();
+  const position = new Floats(scratch);
+  const velocity = new Floats(scratch);
+  const divergence = new Floats(scratch);
   let maxDivergence = 0;
   let steps = 0;
-  const v = new Float64Array(3);
-  const jac = new Float64Array(9);
-  const k2 = new Float64Array(3);
-  const k3 = new Float64Array(3);
-  const k4 = new Float64Array(3);
+  const v = scratch?.array(Float64Array, 3, false) ?? new Float64Array(3);
+  const jac = scratch?.array(Float64Array, 9, false) ?? new Float64Array(9);
+  const k2 = scratch?.array(Float64Array, 3, false) ?? new Float64Array(3);
+  const k3 = scratch?.array(Float64Array, 3, false) ?? new Float64Array(3);
+  const k4 = scratch?.array(Float64Array, 3, false) ?? new Float64Array(3);
 
   const record = (x: number, y: number, z: number): void => {
     sampleStreamGrid(grid, x, y, z, v, jac);

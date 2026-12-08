@@ -81,7 +81,7 @@ function workerUrl(): {
 const LAZY = '?lazy';
 /** The modules the copy is made of: the client, the handler, the protocol and the bundling. */
 const LAYOUT_CODE =
-  /[\\/]src[\\/](worker[\\/](client|handler|layouts|protocol)|layout[\\/]bundle[\\/][^\\/]+|graph[\\/]layout-code)\.ts$/;
+  /[\\/]src[\\/](worker[\\/](client|handler|graph-handler|spatial-task|layouts|protocol)|layout[\\/]bundle[\\/][^\\/]+|graph[\\/](layout-code|prepare-spatial))\.ts$/;
 /** The `import()` of `src/graph/pending.ts` (not the `typeof import(…)` next to it). */
 const LAZY_IMPORT = /(?<!typeof )import\('\.\/layout-code\.ts'\)/;
 
@@ -183,6 +183,7 @@ export default defineConfig([
     plugins: [...((config.plugins as unknown[] | undefined) ?? []), lazyLayoutCode(), workerUrl()],
   })),
   {
+    noExternal: [/^@mk7s\/holochart-runtime\/worker$/, /^@mk7s\/holochart-render\/picking$/],
     entry: { 'layout-worker': 'src/worker/layout-worker.ts' },
     format: 'esm',
     platform: 'neutral',

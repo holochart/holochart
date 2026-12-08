@@ -1,3 +1,4 @@
+import type { CalcScratch } from '@mk7s/holochart-runtime';
 /**
  * Gap filling before contouring (Plotly `heatmap/find_empties.js` + `heatmap/interp2d.js`). Pure.
  *
@@ -69,7 +70,12 @@ function pass(
  * unchanged (all NaN).
  * @internal
  */
-export function fillGaps(z: ArrayLike<number>, nx: number, ny: number): Float64Array {
+export function fillGaps(
+  z: ArrayLike<number>,
+  nx: number,
+  ny: number,
+  scratch?: CalcScratch,
+): Float64Array {
   const n = nx * ny;
   const out = new Float64Array(n);
   let empties = 0;
@@ -85,13 +91,13 @@ export function fillGaps(z: ArrayLike<number>, nx: number, ny: number): Float64A
 
   // Visiting order: in rounds, every empty cell next to a known one (original data or filled in an
   // earlier round), most known neighbours first. Each round's cells become known for the next.
-  const known = new Uint8Array(n);
-  const original = new Uint8Array(n);
+  const known = scratch?.array(Uint8Array, n) ?? new Uint8Array(n);
+  const original = scratch?.array(Uint8Array, n) ?? new Uint8Array(n);
   for (let k = 0; k < n; k++) known[k] = original[k] = Number.isFinite(out[k]) ? 1 : 0;
-  const order = new Int32Array(empties);
+  const order = scratch?.array(Int32Array, empties) ?? new Int32Array(empties);
   let filled = 0;
   // Cells whose four in-grid-or-edge neighbours are all original data: exact after pass one.
-  const interior = new Uint8Array(n);
+  const interior = scratch?.array(Uint8Array, n) ?? new Uint8Array(n);
   let pending: number[] = [];
   for (let k = 0; k < n; k++) if (!original[k]) pending.push(k);
   const countKnown = (idx: number, mask: Uint8Array, edgesCount: boolean): number => {

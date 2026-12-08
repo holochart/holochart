@@ -13,12 +13,14 @@ import { coloraxisLayoutSchema } from '@mk7s/holochart-traces-basic';
 import type { LegendGlyph, LegendIconContext, TraceModule } from '@mk7s/holochart-runtime';
 import { supplyBinGroups } from '../shared/bins.ts';
 import { histogram2dAttributes } from './attributes.ts';
-import { calcHistogram2d, histogram2dExtremes, type Histogram2dCalc } from './calc.ts';
+import { histogram2dExtremes } from './extremes.ts';
+import type { Histogram2dCalc } from './calc.ts';
 import { cssStops, supplyZColoraxisDefaults, zColorbar, zColorMapping } from './colorscale.ts';
 import { supplyHistogram2dDefaults } from './defaults.ts';
 import { describeHistogram2d } from './describe.ts';
 import { gridA11y } from '../a11y-loader.ts';
 import { histogram2dHoverPoints } from './hover.ts';
+import { calcHistogram2dMaybeAsync } from './pending.ts';
 import { histogram2dRenderer } from './plot.ts';
 
 /**
@@ -57,7 +59,7 @@ export const histogram2d: TraceModule<Histogram2dCalc, typeof histogram2dAttribu
   },
   supplyDefaults: supplyHistogram2dDefaults,
   supplyLayoutDefaults: supplyHistogram2dLayoutDefaults,
-  calc: calcHistogram2d,
+  calc: calcHistogram2dMaybeAsync,
   extremes: histogram2dExtremes,
   plot: histogram2dRenderer,
   hoverPoints: histogram2dHoverPoints,

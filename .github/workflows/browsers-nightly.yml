@@ -103,6 +103,34 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
+  mixed-leak:
+    name: mixed dashboard baseline (Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      options: --ipc=host
+    env:
+      CI: 'true'
+      HOME: /root
+      MIXED_LEAK_CHECK: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - name: Fifty concurrent dashboard mount/update/purge cycles
+        run: pnpm test:interaction mixed-leak.spec.ts --workers=1 --retries=0
+      - name: Upload baseline samples and traces
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: mixed-dashboard-baseline
+          path: |
+            playwright-report/interaction/
+            playwright-report/interaction.json
+            test-results/interaction/
+          retention-days: 14
+          if-no-files-found: ignore
+
   leak:
     name: leak test (${{ matrix.browser }})
     runs-on: ubuntu-latest

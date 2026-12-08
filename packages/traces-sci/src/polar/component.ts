@@ -1,3 +1,4 @@
+import { polarCoordinateFrame } from './coordinate-frame.ts';
 /**
  * The polar axes component (plan E11.4): draws every polar subplot's background, grids, axis
  * lines, ticks, labels and radial title (see `axes.ts`), and runs its interactions, following
@@ -381,7 +382,8 @@ class PolarView implements ComponentView {
    */
   selectArea(x: number, y: number): SelectArea | undefined {
     for (const sp of [...this.#subplots.values()].reverse()) {
-      if (this.#inPlot(sp, x, y)) return { id: sp.id, rect: sp.placement.box };
+      if (this.#inPlot(sp, x, y))
+        return { id: sp.id, rect: sp.placement.box, coordinateFrame: polarCoordinateFrame(sp) };
     }
     return undefined;
   }

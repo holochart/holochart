@@ -23,6 +23,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadBasemap, peekBasemap, type BasemapOptions } from '../basemap/index.ts';
 import { clearLocationData } from '../geo/location-data.ts';
+import { geoCoordinateFrame } from '../geo/coordinate-frame.ts';
 import { GEO_LAYER_STEP, GEO_ORDER_FOR_CHOROPLETH } from '../geo/order.ts';
 import { projectPolygons } from '../geo/sink.ts';
 import type { BasemapLayers } from '../geo/types.ts';
@@ -339,7 +340,11 @@ function hover(f: LaidOutFigure, lon: number, lat: number, index = 0) {
   return choropleth.hoverPoints!(
     f.calcs[index]!,
     f.fullData[index]!,
-    hoverQuery(cx, cy),
+    {
+      ...hoverQuery(cx, cy),
+      frame: geoCoordinateFrame(f.subplot(String(f.fullData[index]!['geo']))),
+      coordinates: { lon, lat },
+    },
     hoverContext(f),
   );
 }
@@ -1407,8 +1412,23 @@ describe('choropleth selection and event data (plotly.js select.js, event_data.j
     loaded();
     const f = figure(trace);
     const sp = f.subplot();
-    const select = (query: Parameters<NonNullable<typeof choropleth.selectPoints>>[2]) =>
-      choropleth.selectPoints!(f.calcs[0]!, f.fullData[0]!, query, hoverContext(f));
+    const select = (query: Parameters<NonNullable<typeof choropleth.selectPoints>>[2]) => {
+      const legacy = choropleth.selectPoints!(f.calcs[0]!, f.fullData[0]!, query, hoverContext(f));
+      const framed = choropleth.selectPoints!(
+        f.calcs[0]!,
+        f.fullData[0]!,
+        {
+          ...query,
+          frame: geoCoordinateFrame(sp),
+          pixels: query,
+          x: [-100, -90],
+          y: [-100, -90],
+        },
+        hoverContext(f),
+      );
+      expect(framed).toEqual(legacy);
+      return framed;
+    };
     const [fx, fy] = containerPoint(sp, 2, 47);
     const [ux, uy] = containerPoint(sp, -100, 40);
     const box = (x0: number, y0: number, x1: number, y1: number) =>

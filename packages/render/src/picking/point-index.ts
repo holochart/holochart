@@ -1,9 +1,12 @@
+import type { PreparedPointIndex } from './prepared-point-index.ts';
 import Flatbush from 'flatbush';
 
 /** Options for {@link PointIndex}. */
 export interface PointIndexOptions {
   /** Flatbush node size (fan-out). Default 16; larger builds faster, smaller queries faster. */
   nodeSize?: number;
+  /** Adopt immutable buffers prepared for these coordinates without rebuilding. @experimental */
+  prepared?: PreparedPointIndex;
 }
 
 const EMPTY: readonly number[] = Object.freeze([]);
@@ -48,7 +51,7 @@ export function pointInPolygon(px: number, py: number, polygon: ArrayLike<number
  * refers to the ORIGINAL position in the `x`/`y` arrays. If the arrays differ in length, the
  * shorter length is used.
  *
- * Construction is O(1): the tree is built lazily on the first query, and {@link invalidate}
+ * Construction is O(1): a prepared tree is adopted directly, otherwise it is built on the first query, and {@link invalidate}
  * simply marks it dirty, so frequently-updated data only pays for a rebuild when actually queried.
  */
 export class PointIndex {
@@ -59,6 +62,7 @@ export class PointIndex {
   /** Maps flatbush item id -> original index. Monotonically increasing by construction. */
   private ids: Uint32Array = new Uint32Array(0);
   private dirty = true;
+  private idsOwned = true;
   private count = 0;
 
   // Query scratch state read by the preallocated filter closures below, so queries don't
@@ -78,10 +82,28 @@ export class PointIndex {
   constructor(x: ArrayLike<number>, y: ArrayLike<number>, options: PointIndexOptions = {}) {
     this.x = x;
     this.y = y;
-    this.nodeSize = options.nodeSize ?? 16;
+    this.nodeSize = options.nodeSize ?? options.prepared?.nodeSize ?? 16;
+    const prepared = options.prepared;
+    if (prepared) {
+      if (
+        prepared.nodeSize !== this.nodeSize ||
+        prepared.length !== Math.min(x.length, y.length) ||
+        prepared.ids.length !== prepared.count ||
+        (prepared.count > 0 && prepared.ids[prepared.count - 1]! >= prepared.length)
+      )
+        throw new RangeError('Prepared point index does not match coordinate lengths');
+      const tree = prepared.tree ? Flatbush.from(prepared.tree) : null;
+      if ((tree?.numItems ?? 0) !== prepared.count || (tree && tree.nodeSize !== this.nodeSize))
+        throw new RangeError('Prepared point index count does not match its tree');
+      this.tree = tree;
+      this.ids = prepared.ids;
+      this.idsOwned = false;
+      this.count = prepared.count;
+      this.dirty = false;
+    }
   }
 
-  /** Whether the tree is currently built (false until the first query, and after `invalidate`). */
+  /** Whether the index is built or adopted; false after `invalidate`. */
   get built(): boolean {
     return !this.dirty;
   }
@@ -193,7 +215,8 @@ export class PointIndex {
       return null;
     }
     const tree = new Flatbush(count, this.nodeSize);
-    const ids = count === n && this.ids.length === n ? this.ids : new Uint32Array(count);
+    const ids =
+      this.idsOwned && count === n && this.ids.length === n ? this.ids : new Uint32Array(count);
     let k = 0;
     for (let i = 0; i < n; i++) {
       const px = x[i] as number;
@@ -206,6 +229,7 @@ export class PointIndex {
     tree.finish();
     this.tree = tree;
     this.ids = ids;
+    this.idsOwned = true;
     return tree;
   }
 

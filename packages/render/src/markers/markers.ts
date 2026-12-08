@@ -22,6 +22,7 @@
  * arrays are kept so three.js can re-upload them after a context restore. Sizes are CSS px and
  * markers are screen-space sized, so the same primitive works in 2D pixel space and in 3D.
  */
+import type { VectorEmitter } from '../vector.ts';
 import {
   DynamicDrawUsage,
   Float32BufferAttribute,
@@ -582,6 +583,24 @@ export class MarkerSet implements Primitive<MarkerData>, PickablePrimitive {
     if (given.position || rebuild || this.#count !== prevCount) this.#positionVersion++;
     this.#geometry.instanceCount = this.#count;
     this.#context.invalidate();
+  }
+
+  /** @experimental */
+  emitVector(emitter: VectorEmitter): boolean {
+    if (this.#count === 0) return true;
+    if (this.#colorscaleMode || this.#styleSummary.anyCustom) return false;
+    const { position, size, style, fill, line } = this.#arrays;
+    const scale = this.worldScale;
+    const offset = this.worldOffset;
+    return emitter.markers({
+      count: this.#count,
+      positions: position as Float32Array,
+      size: size as Float32Array,
+      style: style as Float32Array,
+      fill: fill as Uint8Array,
+      stroke: line as Uint8Array,
+      transform: { scaleX: scale.x, scaleY: scale.y, offsetX: offset.x, offsetY: offset.y },
+    });
   }
 
   setTransform(transform: DataTransform): void {

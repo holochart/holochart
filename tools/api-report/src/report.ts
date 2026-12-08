@@ -292,6 +292,11 @@ export interface ListedBundle {
   readonly packages: readonly string[];
   /** Exports of those packages it leaves out on purpose. */
   readonly except: readonly string[];
+  /**
+   * Its optional subpath entries (reports of their own, e.g. `@mk7s/holochart/distributions`):
+   * what they export counts as exported by the bundle.
+   */
+  readonly subpaths?: readonly string[];
 }
 
 /**
@@ -308,8 +313,15 @@ export function listedBundleProblems(
   const own = reports.get(bundle.name);
   if (own === undefined) return [`${bundle.name}: no report`];
   const listed = exportedNames(own);
-  const except = new Set(bundle.except);
   const problems: string[] = [];
+  for (const subpath of bundle.subpaths ?? []) {
+    const entry = reports.get(subpath);
+    if (entry === undefined) problems.push(`${subpath}: no report`);
+    else
+      for (const [name, kind] of exportedNames(entry))
+        if (!listed.has(name)) listed.set(name, kind);
+  }
+  const except = new Set(bundle.except);
   for (const pkg of bundle.packages) {
     const report = reports.get(pkg);
     if (report === undefined) {

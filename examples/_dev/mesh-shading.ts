@@ -86,7 +86,7 @@ export function run(el: HTMLElement): ExampleHandle {
     }
   });
   return {
-    renderer: grid.root.renderer,
+    renderer: grid.root.three.renderer,
     ready,
     dispose: () => {
       picker.dispose();

@@ -8,6 +8,7 @@ import { defineConfig } from '@playwright/test';
  * consumer, a strict `tsc --noEmit` project (`bundler` and `node16` resolution), a Vite app and a
  * plain HTML page with the script-tag build, the last two in headless Chromium with software GL
  * (SwiftShader), like the bundle smoke test.
+ * The worker trials also build webpack and Next's Webpack/Turbopack client bundles.
  *
  * Run with `pnpm test:package`, which builds the packages first. Set `HOLOCHART_PACKS` to a
  * directory of tarballs from `pnpm pack` to install those instead of packing, and

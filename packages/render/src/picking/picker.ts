@@ -7,7 +7,8 @@
  * - **3D viewports → GPU**: a per-viewport {@link GpuPicker} renders ids around the cursor and reads
  *   them back asynchronously. Handles occlusion and screen-space marker sizes.
  */
-import type { Object3D, WebGLRenderer } from 'three';
+import type { Object3D } from 'three';
+import type { GpuPickRenderer } from './gpu-pick-renderer.ts';
 import type { Viewport } from '../core/viewport.ts';
 import {
   isMarkerPositionsLike,
@@ -40,7 +41,7 @@ export function pickRouteFor(viewport: Pick<Viewport, 'kind'>): PickRoute {
 
 /** What the picker needs from its render root (a `RenderRoot` satisfies it). */
 export interface PickerHost {
-  readonly renderer: WebGLRenderer;
+  readonly renderer: GpuPickRenderer;
   /** The figure's canvas size; required when the renderer is shared between figures. */
   readonly size?: GpuPickHost['size'];
   activate?(): void;
@@ -64,7 +65,7 @@ export interface GpuPickerLike {
 export interface PickerOptions {
   /** Factory for 3D viewports' GPU pickers. Default: `new GpuPicker(renderer, viewport)`. */
   createGpuPicker?: (
-    renderer: WebGLRenderer,
+    renderer: GpuPickRenderer,
     view: GpuPickView,
     host?: GpuPickHost,
   ) => GpuPickerLike;
@@ -137,7 +138,7 @@ export class Picker {
       else if (isMarkerPositionsLike(target)) source = markerPointSource(target);
       else {
         throw new TypeError(
-          '2D viewports pick through CPU point sources (ADR-010): pass a PointSource2D or a MarkerSet',
+          '2D viewports pick through CPU point sources: pass a PointSource2D or a MarkerSet',
         );
       }
       pickers.cpu ??= new PointPicker2D();

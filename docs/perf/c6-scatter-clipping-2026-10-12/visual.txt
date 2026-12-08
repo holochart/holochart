@@ -1,0 +1,27 @@
+[WebServer] (node:62918) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:62928) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 15 tests using 1 worker
+
+(node:62973) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [chromium-swiftshader] › tests/visual/visual.spec.ts:105:3 › scatter3d/annotations (7.7s)
+  ✓   2 [chromium-swiftshader] › tests/visual/visual.spec.ts:105:3 › scatter3d/axis-types (5.5s)
+  ✓   3 [chromium-swiftshader] › tests/visual/visual.spec.ts:105:3 › scatter3d/basic (3.4s)
+  ✓   4 [chromium-swiftshader] › tests/visual/visual.spec.ts:105:3 › scatter3d/error-bars (2.7s)
+  ✓   5 [chromium-swiftshader] › tests/visual/visual.spec.ts:105:3 › scatter3d/helix (3.8s)
+  -   6 [chromium-swiftshader] › tests/visual/visual.spec.ts:105:3 › scatter3d/interaction
+  ✓   7 [chromium-swiftshader] › tests/visual/visual.spec.ts:105:3 › scatter3d/multiple-traces (4.4s)
+  -   8 [chromium-swiftshader] › tests/visual/visual.spec.ts:105:3 › scatter3d/perf-1m
+  ✓   9 [chromium-swiftshader] › tests/visual/visual.spec.ts:105:3 › scatter3d/projections (4.5s)
+  ✓  10 [chromium-swiftshader] › tests/visual/visual.spec.ts:105:3 › scatter3d/ribbons (4.2s)
+  ✓  11 [chromium-swiftshader] › tests/visual/visual.spec.ts:105:3 › scatter3d/spheres (3.5s)
+  ✓  12 [chromium-swiftshader] › tests/visual/visual.spec.ts:105:3 › scatter3d/surfaceaxis (4.4s)
+  ✓  13 [chromium-swiftshader] › tests/visual/visual.spec.ts:105:3 › scatter3d/symbols (6.1s)
+  ✓  14 [chromium-swiftshader] › tests/visual/visual.spec.ts:105:3 › scatter3d/text (4.9s)
+  ✓  15 [chromium-swiftshader] › tests/visual/visual.spec.ts:105:3 › scatter3d/tube (5.0s)
+
+  2 skipped
+  13 passed (1.1m)

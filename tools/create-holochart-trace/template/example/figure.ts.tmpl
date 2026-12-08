@@ -1,0 +1,22 @@
+/** The example figure, shared by the dev page (`main.ts`) and the gallery example (`gallery.ts`). */
+import type { Figure } from '@mk7s/holochart';
+import '../src/index.ts';
+
+const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+export const figure: Figure = {
+  data: [
+    {
+      type: '__TYPE__',
+      name: 'Change in sign-ups',
+      x: months,
+      y: [12, 18, -7, 5, 21, -3, 9, 14, -11, 6, 17, 24],
+      marker: { size: 12 },
+    },
+  ],
+  layout: {
+    title: { text: '__TITLE__: monthly change in sign-ups' },
+    yaxis: { zeroline: true },
+    hovermode: 'closest',
+  },
+};

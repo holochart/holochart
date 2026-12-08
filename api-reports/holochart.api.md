@@ -12,6 +12,7 @@ import { acquireScene } from '@mk7s/holochart-traces-3d';
 import { addFrames } from '@mk7s/holochart-runtime';
 import { addHline } from '@mk7s/holochart-components';
 import { addHrect } from '@mk7s/holochart-components';
+import { AddObjectOptions } from '@mk7s/holochart-runtime';
 import { addShape } from '@mk7s/holochart-components';
 import { addVline } from '@mk7s/holochart-components';
 import { addVrect } from '@mk7s/holochart-components';
@@ -25,6 +26,7 @@ import { annotationsComponent } from '@mk7s/holochart-components';
 import { AnyFigure } from '@mk7s/holochart-core';
 import { AnyFunction } from '@mk7s/holochart-core';
 import { AnyOptions } from '@mk7s/holochart-core';
+import { appendRichText } from '@mk7s/holochart-runtime';
 import { attr } from '@mk7s/holochart-core';
 import { AttrBuilders } from '@mk7s/holochart-core';
 import { AttrConstraints } from '@mk7s/holochart-core';
@@ -76,6 +78,9 @@ import { BaseScatterTrace } from '@mk7s/holochart-traces-basic';
 import { BaseTreemapTrace } from '@mk7s/holochart-traces-hier';
 import { BaseWaterfallTrace } from '@mk7s/holochart-traces-finance';
 import { basicTraces } from '@mk7s/holochart-traces-basic';
+import { BeeswarmTrace } from '@mk7s/holochart-traces-stats';
+import { BeeswarmTraceMarker } from '@mk7s/holochart-traces-stats';
+import { BeeswarmTraceMarkerLine } from '@mk7s/holochart-traces-stats';
 import { BinsInsight } from '@mk7s/holochart-runtime';
 import { BooleanOptions } from '@mk7s/holochart-core';
 import { box } from '@mk7s/holochart-traces-stats';
@@ -96,9 +101,13 @@ import { BubbleSizerefOptions } from '@mk7s/holochart-traces-basic';
 import { buildHierarchy } from '@mk7s/holochart-traces-hier';
 import { BUILTIN_COLORSCALE_GROUPS } from '@mk7s/holochart-core';
 import { BUILTIN_PALETTES } from '@mk7s/holochart-core';
+import { BuiltinAxisType } from '@mk7s/holochart-core';
 import { builtinComponents } from '@mk7s/holochart-components';
 import { ButtonClickedEvent } from '@mk7s/holochart-components';
+import { CalcArray } from '@mk7s/holochart-runtime';
+import { CalcArrayConstructor } from '@mk7s/holochart-runtime';
 import { CalcContext } from '@mk7s/holochart-runtime';
+import { CalcScratch } from '@mk7s/holochart-runtime';
 import { CalendarSystem } from '@mk7s/holochart-core';
 import { CameraAnimationOptions } from '@mk7s/holochart-runtime';
 import { CameraAnimationRun } from '@mk7s/holochart-runtime';
@@ -127,6 +136,7 @@ import { ChartEventName } from '@mk7s/holochart-runtime';
 import { ChartEvents } from '@mk7s/holochart-runtime';
 import { ChartFigureSource } from '@mk7s/holochart-runtime';
 import { ChartListener } from '@mk7s/holochart-runtime';
+import { ChartObject } from '@mk7s/holochart-runtime';
 import { ChartOptions } from '@mk7s/holochart-runtime';
 import { ChartPoint } from '@mk7s/holochart-runtime';
 import { ChartRegistry } from '@mk7s/holochart-runtime';
@@ -198,6 +208,8 @@ import { ContourTraceCalc } from '@mk7s/holochart-traces-sci';
 import { ContourTraceContours } from '@mk7s/holochart-traces-sci';
 import { ContourTraceContoursLabelfont } from '@mk7s/holochart-traces-sci';
 import { ContourTraceLine } from '@mk7s/holochart-traces-sci';
+import { CoordinateFrame } from '@mk7s/holochart-runtime';
+import { coordinateSelectionContains } from '@mk7s/holochart-runtime';
 import { CoreComponentModule } from '@mk7s/holochart-core';
 import { CoreTraceModule } from '@mk7s/holochart-core';
 import { countText } from '@mk7s/holochart-runtime';
@@ -212,6 +224,7 @@ import { DataArrayOptions } from '@mk7s/holochart-core';
 import { DataColumn } from '@mk7s/holochart-core';
 import { DatasetRef } from '@mk7s/holochart-core';
 import { dataTransform } from '@mk7s/holochart-runtime';
+import { DecisiontreeTrace } from '@mk7s/holochart-traces-graph';
 import { DecodedArray } from '@mk7s/holochart-core';
 import { decodeFigure } from '@mk7s/holochart-core';
 import { decodeTypedArray } from '@mk7s/holochart-core';
@@ -244,6 +257,7 @@ import { encodeFigure } from '@mk7s/holochart-core';
 import { EncodeFigureOptions } from '@mk7s/holochart-core';
 import { encodeTypedArray } from '@mk7s/holochart-core';
 import { EnumeratedOptions } from '@mk7s/holochart-core';
+import { eraseActiveShape } from '@mk7s/holochart-components';
 import { evenStops } from '@mk7s/holochart-core';
 import * as express from '@mk7s/holochart-express';
 import { Extent } from '@mk7s/holochart-core';
@@ -260,6 +274,7 @@ import { FigurePatch } from '@mk7s/holochart-runtime';
 import { financeTraces } from '@mk7s/holochart-traces-finance';
 import { fitAspect } from '@mk7s/holochart-runtime';
 import { FlaglistOptions } from '@mk7s/holochart-core';
+import { FlatMorph } from '@mk7s/holochart-runtime';
 import { fonts } from '@mk7s/holochart-render';
 import { fontSchema } from '@mk7s/holochart-core';
 import { formatAxisValue } from '@mk7s/holochart-runtime';
@@ -267,6 +282,7 @@ import { formatDate } from '@mk7s/holochart-core';
 import { formatIssue } from '@mk7s/holochart-core';
 import { formatPlainNumber } from '@mk7s/holochart-runtime';
 import { formatTemplate } from '@mk7s/holochart-runtime';
+import { FrameCoordinates } from '@mk7s/holochart-runtime';
 import { FrameInput } from '@mk7s/holochart-core';
 import { FrameOptions } from '@mk7s/holochart-runtime';
 import { FullAxis } from '@mk7s/holochart-core';
@@ -346,6 +362,9 @@ import { HOLOCHART_COLORWAY } from '@mk7s/holochart-core';
 import { HOLOCHART_FONT_FAMILY } from '@mk7s/holochart-core';
 import { HolochartError } from '@mk7s/holochart-core';
 import { holochartTemplate } from '@mk7s/holochart-core';
+import { HorizonTrace } from '@mk7s/holochart-traces-stats';
+import { HorizonTraceNegative } from '@mk7s/holochart-traces-stats';
+import { HorizonTracePositive } from '@mk7s/holochart-traces-stats';
 import { hover } from '@mk7s/holochart-runtime';
 import { HoverContext } from '@mk7s/holochart-runtime';
 import { Hovermode } from '@mk7s/holochart-runtime';
@@ -439,6 +458,7 @@ import { LayoutSelectionLine } from '@mk7s/holochart-core';
 import { LayoutTitleFont } from '@mk7s/holochart-core';
 import { LayoutTransition } from '@mk7s/holochart-core';
 import { LayoutTween } from '@mk7s/holochart-runtime';
+import { LayoutTweenContext } from '@mk7s/holochart-runtime';
 import { LayoutUniformtext } from '@mk7s/holochart-core';
 import { LayoutUpdate } from '@mk7s/holochart-runtime';
 import { LayoutXaxis } from '@mk7s/holochart-core';
@@ -492,14 +512,18 @@ import { Mesh3dTrace } from '@mk7s/holochart-traces-3d';
 import { Mesh3dTraceContour } from '@mk7s/holochart-traces-3d';
 import { Mesh3dTraceLighting } from '@mk7s/holochart-traces-3d';
 import { Mesh3dTraceLightposition } from '@mk7s/holochart-traces-3d';
+import { MessageSource } from '@mk7s/holochart-runtime';
 import { MIN_PLOT_SIZE } from '@mk7s/holochart-runtime';
 import { modebarComponent } from '@mk7s/holochart-components';
 import { ModebarIcon } from '@mk7s/holochart-components';
 import { modebarIcons } from '@mk7s/holochart-components';
+import { NativeAxisType } from '@mk7s/holochart-core';
 import { NodeMeta } from '@mk7s/holochart-core';
 import { nodePath } from '@mk7s/holochart-traces-hier';
 import { noneTemplate } from '@mk7s/holochart-core';
 import { NumberOptions } from '@mk7s/holochart-core';
+import { NumericScaleModule } from '@mk7s/holochart-core';
+import { ObjectHit } from '@mk7s/holochart-runtime';
 import { ObjectNode } from '@mk7s/holochart-core';
 import { ohlc } from '@mk7s/holochart-traces-finance';
 import { ohlcAttributes } from '@mk7s/holochart-traces-finance';
@@ -550,6 +574,8 @@ import { PieTraceOutsidetextfont } from '@mk7s/holochart-traces-basic';
 import { PieTraceTextfont } from '@mk7s/holochart-traces-basic';
 import { PieTraceTitle } from '@mk7s/holochart-traces-basic';
 import { PieTraceTitleFont } from '@mk7s/holochart-traces-basic';
+import { PipeOptions } from '@mk7s/holochart-runtime';
+import { PixelSelectionRegion } from '@mk7s/holochart-runtime';
 import { PlacedTrace } from '@mk7s/holochart-core';
 import { PlaceOptions } from '@mk7s/holochart-core';
 import { PlanOptions } from '@mk7s/holochart-core';
@@ -568,6 +594,7 @@ import { PolarSubplot } from '@mk7s/holochart-traces-sci';
 import { polygonContains } from '@mk7s/holochart-runtime';
 import { positionToLinear } from '@mk7s/holochart-runtime';
 import { PriceCalc } from '@mk7s/holochart-traces-finance';
+import { PriceModule } from '@mk7s/holochart-traces-finance';
 import { PricesInsight } from '@mk7s/holochart-runtime';
 import { PriceSlot } from '@mk7s/holochart-traces-finance';
 import { PrimitiveValue } from '@mk7s/holochart-core';
@@ -585,10 +612,13 @@ import { Registrable } from '@mk7s/holochart-runtime';
 import { Registry } from '@mk7s/holochart-core';
 import { RegistryListing } from '@mk7s/holochart-runtime';
 import * as render from '@mk7s/holochart-render';
+import { RendererHandle } from '@mk7s/holochart-render';
 import { ResolvedTemplate } from '@mk7s/holochart-core';
 import { resolveTemplate } from '@mk7s/holochart-core';
 import { reverseColorscale } from '@mk7s/holochart-core';
 import { RGBAColor } from '@mk7s/holochart-core';
+import { RidgelineTrace } from '@mk7s/holochart-traces-stats';
+import { RidgelineTraceLine } from '@mk7s/holochart-traces-stats';
 import * as runtime from '@mk7s/holochart-runtime';
 import { sankey } from '@mk7s/holochart-traces-hier';
 import { sankeyAttributes } from '@mk7s/holochart-traces-hier';
@@ -605,6 +635,9 @@ import { SankeyTraceNode } from '@mk7s/holochart-traces-hier';
 import { SankeyTraceNodeLine } from '@mk7s/holochart-traces-hier';
 import { SankeyTraceTextfont } from '@mk7s/holochart-traces-hier';
 import { Scale } from '@mk7s/holochart-core';
+import { ScaleRegistry } from '@mk7s/holochart-core';
+import { scales } from '@mk7s/holochart-core';
+import { ScaleTickContext } from '@mk7s/holochart-core';
 import { scatter } from '@mk7s/holochart-traces-basic';
 import { scatter3d } from '@mk7s/holochart-traces-3d';
 import { scatter3dAttributes } from '@mk7s/holochart-traces-3d';
@@ -688,6 +721,9 @@ import { SEQUENTIAL } from '@mk7s/holochart-core';
 import { SerializeWarning } from '@mk7s/holochart-core';
 import { SerializeWarningCode } from '@mk7s/holochart-core';
 import { SeriesInsight } from '@mk7s/holochart-runtime';
+import { set3DWorkerUrl } from '@mk7s/holochart-traces-3d';
+import { setBasicWorkerUrl } from '@mk7s/holochart-traces-basic';
+import { setStatsWorkerUrl } from '@mk7s/holochart-traces-stats';
 import { ShapeOptions } from '@mk7s/holochart-components';
 import { shapesComponent } from '@mk7s/holochart-components';
 import { SharedAxes } from '@mk7s/holochart-core';
@@ -711,8 +747,13 @@ import { STACK_GROUPS } from '@mk7s/holochart-runtime';
 import { StackOutput } from '@mk7s/holochart-traces-basic';
 import { Stage } from '@mk7s/holochart-core';
 import { statsTraces } from '@mk7s/holochart-traces-stats';
+import { StreamColumns } from '@mk7s/holochart-runtime';
 import { StreamGrid } from '@mk7s/holochart-traces-3d';
+import { StreamMessage } from '@mk7s/holochart-runtime';
+import { StreamPoint } from '@mk7s/holochart-runtime';
 import { StreamSet } from '@mk7s/holochart-traces-3d';
+import { StreamSubscription } from '@mk7s/holochart-runtime';
+import { streamTrace } from '@mk7s/holochart-runtime';
 import { streamtube } from '@mk7s/holochart-traces-3d';
 import { streamtubeAttributes } from '@mk7s/holochart-traces-3d';
 import { StreamtubeCalc } from '@mk7s/holochart-traces-3d';
@@ -737,7 +778,10 @@ import { SubplotIdOptions } from '@mk7s/holochart-core';
 import { SubplotInfo } from '@mk7s/holochart-runtime';
 import { SubplotMirror } from '@mk7s/holochart-runtime';
 import { SubplotMirrorOptions } from '@mk7s/holochart-runtime';
+import { SubplotModule } from '@mk7s/holochart-core';
+import { SubplotRegistry } from '@mk7s/holochart-core';
 import { Subplots } from '@mk7s/holochart-core';
+import { subplots } from '@mk7s/holochart-core';
 import { SubplotSpec } from '@mk7s/holochart-core';
 import { SubplotType } from '@mk7s/holochart-core';
 import { SubplotViewportOptions } from '@mk7s/holochart-runtime';
@@ -774,6 +818,7 @@ import { SurfaceTraceLighting } from '@mk7s/holochart-traces-3d';
 import { SurfaceTraceLightposition } from '@mk7s/holochart-traces-3d';
 import { SurfaceTraceWireframe } from '@mk7s/holochart-traces-3d';
 import { symbols } from '@mk7s/holochart-render';
+import { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { table } from '@mk7s/holochart-traces-basic';
 import { tableAttributes } from '@mk7s/holochart-traces-basic';
 import { TableCalc } from '@mk7s/holochart-traces-basic';
@@ -794,6 +839,7 @@ import { TemplateModule } from '@mk7s/holochart-runtime';
 import { TemplateOptions } from '@mk7s/holochart-runtime';
 import { TemplateSource } from '@mk7s/holochart-core';
 import * as themes from '@mk7s/holochart-themes';
+import { ThreeWebGLBackend } from '@mk7s/holochart-render';
 import { Tick } from '@mk7s/holochart-core';
 import { timeline } from '@mk7s/holochart-traces-basic';
 import { TimelineData } from '@mk7s/holochart-traces-basic';
@@ -834,6 +880,8 @@ import { TracesFinance } from '@mk7s/holochart-traces-finance';
 import { TracesHier } from '@mk7s/holochart-traces-hier';
 import { TracesSci } from '@mk7s/holochart-traces-sci';
 import { TracesStats } from '@mk7s/holochart-traces-stats';
+import { TraceStream } from '@mk7s/holochart-runtime';
+import { TraceStreamOptions } from '@mk7s/holochart-runtime';
 import { TraceUpdatePlan } from '@mk7s/holochart-runtime';
 import { TraceView } from '@mk7s/holochart-runtime';
 import { TransitionOptions } from '@mk7s/holochart-runtime';
@@ -920,6 +968,8 @@ export { addHline }
 
 export { addHrect }
 
+export { AddObjectOptions }
+
 export { addShape }
 
 // @public
@@ -948,6 +998,8 @@ export { AnyFigure }
 export { AnyFunction }
 
 export { AnyOptions }
+
+export { appendRichText }
 
 export { attr }
 
@@ -1054,6 +1106,12 @@ export { BaseWaterfallTrace }
 
 export { basicTraces }
 
+export { BeeswarmTrace }
+
+export { BeeswarmTraceMarker }
+
+export { BeeswarmTraceMarkerLine }
+
 export { BinsInsight }
 
 export { BooleanOptions }
@@ -1094,6 +1152,8 @@ export { BUILTIN_COLORSCALE_GROUPS }
 
 export { BUILTIN_PALETTES }
 
+export { BuiltinAxisType }
+
 export { builtinComponents }
 
 // @public
@@ -1101,7 +1161,13 @@ export const builtins: readonly runtime.Registrable[];
 
 export { ButtonClickedEvent }
 
+export { CalcArray }
+
+export { CalcArrayConstructor }
+
 export { CalcContext }
+
+export { CalcScratch }
 
 export { CalendarSystem }
 
@@ -1158,6 +1224,8 @@ export { ChartEvents }
 export { ChartFigureSource }
 
 export { ChartListener }
+
+export { ChartObject }
 
 export { ChartOptions }
 
@@ -1300,6 +1368,10 @@ export { ContourTraceContoursLabelfont }
 
 export { ContourTraceLine }
 
+export { CoordinateFrame }
+
+export { coordinateSelectionContains }
+
 export { CoreComponentModule }
 
 export { CoreTraceModule }
@@ -1392,6 +1464,22 @@ export { EditFlag }
 
 export { EditType }
 
+// @public
+export const effectsAttributes: ObjectNode<    {
+readonly preset: AttrSpec<"none" | "presentation" | "print", "none" | "presentation" | "print">;
+readonly shadows: AttrSpec<boolean, boolean | undefined>;
+readonly shadowopacity: AttrSpec<number, number | undefined>;
+readonly ambientocclusion: AttrSpec<boolean, boolean | undefined>;
+readonly aointensity: AttrSpec<number, number | undefined>;
+readonly aoradius: AttrSpec<number, number>;
+}>;
+
+// @public
+export const effectsComponent: ComponentModule;
+
+// @public
+export function effectsEnabled(layout: unknown): boolean;
+
 export { EncodedFigure }
 
 export { EncodedTypedArray }
@@ -1403,6 +1491,8 @@ export { EncodeFigureOptions }
 export { encodeTypedArray }
 
 export { EnumeratedOptions }
+
+export { eraseActiveShape }
 
 export { evenStops }
 
@@ -1457,6 +1547,8 @@ export { fitAspect }
 
 export { FlaglistOptions }
 
+export { FlatMorph }
+
 export { fonts }
 
 export { fontSchema }
@@ -1473,6 +1565,8 @@ export { formatTemplate }
 
 // @public
 export type Frame = FrameInput<Data>;
+
+export { FrameCoordinates }
 
 export { FrameInput }
 
@@ -1638,6 +1732,12 @@ export { HOLOCHART_FONT_FAMILY }
 export { HolochartError }
 
 export { holochartTemplate }
+
+export { HorizonTrace }
+
+export { HorizonTraceNegative }
+
+export { HorizonTracePositive }
 
 export { hover }
 
@@ -1943,6 +2043,7 @@ export type Layout = {
     scene8?: LayoutScene;
     scene9?: LayoutScene;
     [key: `scene${number}`]: unknown;
+    effects?: LayoutEffects;
     view3d?: LayoutView3d;
 };
 
@@ -2101,6 +2202,16 @@ export interface LayoutColorscale {
 }
 
 export { LayoutDefaultsContext }
+
+// @public
+export interface LayoutEffects {
+    ambientocclusion?: boolean;
+    aointensity?: number;
+    aoradius?: number;
+    preset?: 'none' | 'presentation' | 'print';
+    shadowopacity?: number;
+    shadows?: boolean;
+}
 
 export { LayoutFont }
 
@@ -2399,7 +2510,7 @@ export interface LayoutPolar {
 export interface LayoutPolarAngularaxis {
     autotypenumbers?: 'convert types' | 'strict';
     categoryarray?: DataArray;
-    categoryorder?: 'array' | 'category ascending' | 'category descending' | 'max ascending' | 'max descending' | 'mean ascending' | 'mean descending' | 'median ascending' | 'median descending' | 'min ascending' | 'min descending' | 'sum ascending' | 'sum descending' | 'total ascending' | 'total descending' | 'trace';
+    categoryorder?: 'array' | 'category ascending' | 'category descending' | 'geometric mean ascending' | 'geometric mean descending' | 'max ascending' | 'max descending' | 'mean ascending' | 'mean descending' | 'median ascending' | 'median descending' | 'min ascending' | 'min descending' | 'sum ascending' | 'sum descending' | 'total ascending' | 'total descending' | 'trace';
     color?: string;
     direction?: 'clockwise' | 'counterclockwise';
     dtick?: unknown;
@@ -2483,7 +2594,7 @@ export interface LayoutPolarRadialaxis {
     autotickangles?: readonly number[];
     autotypenumbers?: 'convert types' | 'strict';
     categoryarray?: DataArray;
-    categoryorder?: 'array' | 'category ascending' | 'category descending' | 'max ascending' | 'max descending' | 'mean ascending' | 'mean descending' | 'median ascending' | 'median descending' | 'min ascending' | 'min descending' | 'sum ascending' | 'sum descending' | 'total ascending' | 'total descending' | 'trace';
+    categoryorder?: 'array' | 'category ascending' | 'category descending' | 'geometric mean ascending' | 'geometric mean descending' | 'max ascending' | 'max descending' | 'mean ascending' | 'mean descending' | 'median ascending' | 'median descending' | 'min ascending' | 'min descending' | 'sum ascending' | 'sum descending' | 'total ascending' | 'total descending' | 'trace';
     color?: string;
     dtick?: unknown;
     exponentformat?: 'B' | 'E' | 'SI' | 'e' | 'none' | 'power';
@@ -2525,7 +2636,7 @@ export interface LayoutPolarRadialaxis {
     tickvals?: DataArray;
     tickwidth?: number;
     title?: LayoutPolarRadialaxisTitle;
-    type?: '-' | 'category' | 'date' | 'linear' | 'log';
+    type?: '-' | 'category' | 'date' | 'linear' | 'log' | 'logit' | 'sqrt' | 'symlog' | (string & {});
     uirevision?: unknown;
     visible?: boolean;
 }
@@ -2593,6 +2704,7 @@ export interface LayoutScene {
     dragmode?: 'orbit' | 'pan' | 'turntable' | 'zoom' | false;
     hovermode?: 'closest' | false;
     lighting?: LayoutSceneLighting;
+    motionPixelRatio?: number;
     uirevision?: unknown;
     xaxis?: LayoutSceneXaxis;
     yaxis?: LayoutSceneXaxis;
@@ -2753,7 +2865,7 @@ export interface LayoutSceneXaxis {
     autotypenumbers?: 'convert types' | 'strict';
     backgroundcolor?: string;
     categoryarray?: DataArray;
-    categoryorder?: 'array' | 'category ascending' | 'category descending' | 'max ascending' | 'max descending' | 'mean ascending' | 'mean descending' | 'median ascending' | 'median descending' | 'min ascending' | 'min descending' | 'sum ascending' | 'sum descending' | 'total ascending' | 'total descending' | 'trace';
+    categoryorder?: 'array' | 'category ascending' | 'category descending' | 'geometric mean ascending' | 'geometric mean descending' | 'max ascending' | 'max descending' | 'mean ascending' | 'mean descending' | 'median ascending' | 'median descending' | 'min ascending' | 'min descending' | 'sum ascending' | 'sum descending' | 'total ascending' | 'total descending' | 'trace';
     color?: string;
     dtick?: unknown;
     exponentformat?: 'B' | 'E' | 'SI' | 'e' | 'none' | 'power';
@@ -2797,7 +2909,7 @@ export interface LayoutSceneXaxis {
     tickvals?: DataArray;
     tickwidth?: number;
     title?: LayoutSceneXaxisTitle;
-    type?: '-' | 'category' | 'date' | 'linear' | 'log';
+    type?: '-' | 'category' | 'date' | 'linear' | 'log' | 'logit' | 'sqrt' | 'symlog' | (string & {});
     visible?: boolean;
     zeroline?: boolean;
     zerolinecolor?: string;
@@ -3058,6 +3170,8 @@ export { LayoutTransition }
 
 export { LayoutTween }
 
+export { LayoutTweenContext }
+
 export { LayoutUniformtext }
 
 export { LayoutUpdate }
@@ -3227,6 +3341,8 @@ export { Mesh3dTraceLighting }
 
 export { Mesh3dTraceLightposition }
 
+export { MessageSource }
+
 export { MIN_PLOT_SIZE }
 
 export { modebarComponent }
@@ -3238,6 +3354,8 @@ export { modebarIcons }
 // @public (undocumented)
 export const moveTraces: typeof runtime.moveTraces;
 
+export { NativeAxisType }
+
 // @public
 export const newPlot: (el: HTMLElement, dataOrFigure?: Figure | readonly Data[], layout?: Layout, config?: Config, options?: ChartOptions) => Promise<Chart>;
 
@@ -3248,6 +3366,10 @@ export { nodePath }
 export { noneTemplate }
 
 export { NumberOptions }
+
+export { NumericScaleModule }
+
+export { ObjectHit }
 
 export { ObjectNode }
 
@@ -3355,6 +3477,10 @@ export { PieTraceTitle }
 
 export { PieTraceTitleFont }
 
+export { PipeOptions }
+
+export { PixelSelectionRegion }
+
 export { PlacedTrace }
 
 export { PlaceOptions }
@@ -3393,6 +3519,8 @@ export { positionToLinear }
 export const prependTraces: typeof runtime.prependTraces;
 
 export { PriceCalc }
+
+export { PriceModule }
 
 export { PricesInsight }
 
@@ -3444,6 +3572,8 @@ export const relayout: (el: HTMLElement, update: LayoutUpdate<Layout>) => Promis
 // @experimental (every export of the package, unless marked @public there)
 export { render }
 
+export { RendererHandle }
+
 export { ResolvedTemplate }
 
 export { resolveTemplate }
@@ -3454,6 +3584,10 @@ export const restyle: typeof runtime.restyle;
 export { reverseColorscale }
 
 export { RGBAColor }
+
+export { RidgelineTrace }
+
+export { RidgelineTraceLine }
 
 export { sankey }
 
@@ -3484,6 +3618,12 @@ export { SankeyTraceNodeLine }
 export { SankeyTraceTextfont }
 
 export { Scale }
+
+export { ScaleRegistry }
+
+export { scales }
+
+export { ScaleTickContext }
 
 export { scatter }
 
@@ -3654,8 +3794,14 @@ export { SerializeWarningCode }
 
 export { SeriesInsight }
 
+export { set3DWorkerUrl }
+
+export { setBasicWorkerUrl }
+
 // @public (undocumented)
 export const setDefaultTemplate: typeof runtime.setDefaultTemplate;
+
+export { setStatsWorkerUrl }
 
 export { ShapeOptions }
 
@@ -3703,9 +3849,19 @@ export { Stage }
 
 export { statsTraces }
 
+export { StreamColumns }
+
 export { StreamGrid }
 
+export { StreamMessage }
+
+export { StreamPoint }
+
 export { StreamSet }
+
+export { StreamSubscription }
+
+export { streamTrace }
 
 export { streamtube }
 
@@ -3755,7 +3911,13 @@ export { SubplotMirror }
 
 export { SubplotMirrorOptions }
 
+export { SubplotModule }
+
+export { SubplotRegistry }
+
 export { Subplots }
+
+export { subplots }
 
 export { SubplotSpec }
 
@@ -3829,6 +3991,8 @@ export { SurfaceTraceWireframe }
 
 export { symbols }
 
+export { SyncTraceModule }
+
 export { table }
 
 export { tableAttributes }
@@ -3868,6 +4032,8 @@ export { TemplateOptions }
 export { TemplateSource }
 
 export { themes }
+
+export { ThreeWebGLBackend }
 
 export { Tick }
 
@@ -3952,6 +4118,10 @@ export { TracesSci }
 
 export { TracesStats }
 
+export { TraceStream }
+
+export { TraceStreamOptions }
+
 // @public
 export interface TraceTypes {
     // (undocumented)
@@ -3960,6 +4130,8 @@ export interface TraceTypes {
     bar3d: Bar3dTrace;
     // (undocumented)
     barpolar: BarpolarTrace;
+    // (undocumented)
+    beeswarm: BeeswarmTrace;
     // (undocumented)
     box: BoxTrace;
     // (undocumented)
@@ -3972,6 +4144,8 @@ export interface TraceTypes {
     cone: ConeTrace;
     // (undocumented)
     contour: ContourTrace;
+    // (undocumented)
+    decisiontree: DecisiontreeTrace;
     // (undocumented)
     funnel: FunnelTrace;
     // (undocumented)
@@ -3988,6 +4162,8 @@ export interface TraceTypes {
     histogram2d: Histogram2dTrace;
     // (undocumented)
     histogram2dcontour: Histogram2dcontourTrace;
+    // (undocumented)
+    horizon: HorizonTrace;
     // (undocumented)
     icicle: IcicleTrace;
     // (undocumented)
@@ -4006,6 +4182,8 @@ export interface TraceTypes {
     parcoords: ParcoordsTrace;
     // (undocumented)
     pie: PieTrace;
+    // (undocumented)
+    ridgeline: RidgelineTrace;
     // (undocumented)
     sankey: SankeyTrace;
     // (undocumented)

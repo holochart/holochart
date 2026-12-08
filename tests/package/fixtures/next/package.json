@@ -1,0 +1,13 @@
+{
+  "name": "fixture-next",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@mk7s/holochart": "*",
+    "@mk7s/holochart-traces-graph": "*",
+    "three": "*",
+    "next": "16.4.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  }
+}

@@ -17,8 +17,9 @@ import {
   type LightingSpec,
   type LightRig,
   type Vec3,
+  type ThreeWebGLBackend,
 } from '@mk7s/holochart-render';
-import type { Scene as ThreeScene, WebGLRenderer } from 'three';
+import type { Scene as ThreeScene } from 'three';
 import { sceneLightingSpec } from './lighting-attributes.ts';
 
 /** What takes the scene's rig: a mesh primitive (or its lazy loader). @experimental */
@@ -42,7 +43,7 @@ export class SceneLighting {
   /** render's `DEFAULT_LIGHTING`, once the mesh code has loaded. */
   #default: LightingSpec | null = null;
   #key = '';
-  #renderer: WebGLRenderer | null = null;
+  #renderer: ThreeWebGLBackend | null = null;
   #invalidate: () => void = () => {};
   #loading = false;
   /** Bumped by {@link dispose}: a load started before it creates nothing. */
@@ -69,7 +70,7 @@ export class SceneLighting {
   sync(
     full: Readonly<Record<string, unknown>>,
     aspect: Readonly<Vec3>,
-    renderer: WebGLRenderer | null | undefined,
+    renderer: ThreeWebGLBackend | null | undefined,
     invalidate?: () => void,
   ): void {
     if (invalidate) this.#invalidate = invalidate;
@@ -78,7 +79,7 @@ export class SceneLighting {
     const changed = key !== this.#key;
     this.#key = key;
     this.#spec = spec;
-    const attach = renderer && renderer !== this.#renderer;
+    const attach = renderer && renderer.renderer !== this.#renderer?.renderer;
     if (renderer) this.#renderer = renderer;
     if (this.#rig) {
       if (changed) this.#rig.update(spec ?? this.#default ?? {});

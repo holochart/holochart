@@ -258,6 +258,73 @@ await chart.animate(['3d'], {
 `relayout` changes the view at once (like Plotly's `relayout`, it doesn't animate). Under
 `prefers-reduced-motion` (or `config.a11y.reducedMotion`), transitions snap.
 
+## From flat to deep
+
+A chart can move between flat, 2.5D and 3D in one transition, so a viewer sees that the 3D
+chart is the same data as the flat one.
+
+### Shapes rise as the view tilts
+
+`depth` animates like any other number: px, or a percentage (`0` counts as `'0%'`). The 2.5D
+view and `depth` move together, so in one `animate` call a flat heatmap tilts back while its
+cells rise into columns.
+
+```ts
+frames: [
+  { name: 'flat', data: [{ depth: 0 }], layout: { view3d: { enabled: false } } },
+  { name: 'deep', data: [{ depth: 70 }], layout: { view3d: { enabled: true, tilt: 35, rotation: -20 } } },
+],
+```
+
+<Example id="view3d/heatmap-rise" />
+
+### A 2D chart that turns into a 3D scene
+
+When a transition replaces a `scatter` with a `scatter3d` of the same points (`react` with a
+`layout.transition`, or a frame), Holochart morphs one into the other:
+
+1. The 3D scene starts looking straight down. It is framed so its plot area shows the 2D chart's x
+   and y ranges, and every z is flattened to the middle of the z range. The points stay where the
+   2D chart drew them.
+2. The camera orbits to the scene's own view (`scene.camera`). The aspect ratio and the x and y
+   ranges move to the scene's own, and the points rise to their z.
+
+Going back runs the same steps in reverse, then swaps the 2D chart in.
+
+```ts
+const flat = {
+  data: [{ type: 'scatter', mode: 'markers', x, y }],
+  layout: { transition: { duration: 1200, easing: 'cubic-in-out' } },
+};
+const deep = {
+  data: [{ type: 'scatter3d', mode: 'markers', x, y, z }],
+  layout: {
+    scene: { camera: { eye: { x: 1.5, y: -1.5, z: 0.9 } } },
+    transition: { duration: 1200, easing: 'cubic-in-out' },
+  },
+};
+await chart.react(deep); // and chart.react(flat) to go back
+```
+
+<Example id="view3d/flat-to-deep" />
+
+Lines morph too. Seen from above, this path is a circle. From the side, it is a helix:
+
+<Example id="view3d/line-to-helix" />
+
+A trace morphs when:
+
+- it has the same number of points in both figures;
+- its x, y and z are numbers;
+- the 2D axes and the scene's z axis are linear.
+
+Other traces swap without a morph. Hover, click and the accessible description follow the figure
+that is drawn: the 3D scene from the first frame of the way in, and the 2D chart once the way back
+has finished. Under reduced motion, the swap happens at once.
+
+The [3D gallery](/gallery/3d/) has these examples together, under "From flat to deep", with the
+[animated tilt](#animated-transitions) of bars and of [pies](#pies-treemaps-and-icicles-depth-and-tilt).
+
 ## Pies, treemaps and icicles: `depth` and `tilt`
 
 Domain traces — `pie`, `treemap` and `icicle` — take `depth`, `bevel` and `material` too, and a

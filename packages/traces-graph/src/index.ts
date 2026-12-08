@@ -2,11 +2,13 @@
  * @mk7s/holochart-traces-graph — network graphs (backlog G1–G10, ADR-029): the `graph` trace
  * (nodes and links at given positions or placed by a layout). It is not part of the
  * `@mk7s/holochart` bundle: register it yourself (`register(...tracesGraph)`), or import
- * `@mk7s/holochart/graph`.
+ * `@mk7s/holochart/graph`. The `decisiontree` trace (ADR-030) lives here too, behind its own
+ * `tracesDecisionTree` and `@mk7s/holochart/decisiontree`.
  */
 import type { Registrable } from '@mk7s/holochart-runtime';
 import { sceneComponent } from '@mk7s/holochart-traces-3d';
 import { chord } from './chord/index.ts';
+import { decisiontree } from './decisiontree/index.ts';
 import { graph } from './graph/index.ts';
 import { graph3d } from './graph3d/index.ts';
 
@@ -23,6 +25,14 @@ export type {
   ChordRibbon,
   MatrixLinks,
 } from './chord/index.ts';
+export {
+  decisiontree,
+  decisiontreeAttributes,
+  DECISION_STATUSES,
+  type DecisionNode,
+  type DecisionStatus,
+  type DecisionTreeCalc,
+} from './decisiontree/index.ts';
 export { graph, graphAttributes, graphPath } from './graph/index.ts';
 export type {
   BundleSpace,
@@ -191,6 +201,12 @@ export const tracesGraph: readonly Registrable[] = [graph, chord];
  * from `tracesGraph`, so that an app with 2D graphs only does not bundle the 3D package.
  */
 export const tracesGraph3d: readonly Registrable[] = [sceneComponent, graph3d];
+
+/**
+ * The `decisiontree` trace (ADR-030), for `register(...tracesDecisionTree)`. Apart from
+ * `tracesGraph`, so that an app with decision trees only does not bundle the graph trace.
+ */
+export const tracesDecisionTree: readonly Registrable[] = [decisiontree];
 
 /**
  * Figure input types of this package's traces (backlog S1.6): one per trace type (`GraphTrace`)

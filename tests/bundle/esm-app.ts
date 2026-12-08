@@ -15,6 +15,10 @@ const ENTRY = resolve(ROOT, 'packages/holochart/dist/index.js');
 export const GEO_ENTRY = resolve(ROOT, 'packages/holochart/dist/geo.js');
 /** `@mk7s/holochart/graph` as built: the entry that adds the graph package (ADR-029). */
 export const GRAPH_ENTRY = resolve(ROOT, 'packages/holochart/dist/graph.js');
+/** `@mk7s/holochart/decisiontree` as built: the entry that adds the decision tree (ADR-030). */
+export const DECISION_TREE_ENTRY = resolve(ROOT, 'packages/holochart/dist/decisiontree.js');
+/** `@mk7s/holochart/distributions` as built: ridgeline, horizon and beeswarm (backlog V3-C2). */
+export const DISTRIBUTIONS_ENTRY = resolve(ROOT, 'packages/holochart/dist/distributions.js');
 export const ORIGIN = 'http://holochart.test';
 
 export interface OutputChunk {
@@ -35,7 +39,7 @@ export async function bundleApp(): Promise<Map<string, string>> {
 /**
  * The chunks of an app that imports the full ESM build (three included), with the modules each
  * chunk was made of. `addOns`: built entries the app imports after it for their side effects
- * ({@link GEO_ENTRY}, {@link GRAPH_ENTRY}).
+ * ({@link GEO_ENTRY}, {@link GRAPH_ENTRY}, {@link DECISION_TREE_ENTRY}, {@link DISTRIBUTIONS_ENTRY}).
  */
 export async function bundleAppChunks(addOns: readonly string[] = []): Promise<OutputChunk[]> {
   const vite = realpathSync(fileURLToPath(import.meta.resolve('vite')));

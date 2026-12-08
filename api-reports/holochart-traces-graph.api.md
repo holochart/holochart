@@ -24,7 +24,7 @@ import { PrimitiveValue } from '@mk7s/holochart-core';
 import { Registrable } from '@mk7s/holochart-runtime';
 import { SceneCalc } from '@mk7s/holochart-traces-3d';
 import { StyleFunction } from '@mk7s/holochart-core';
-import { TraceModule } from '@mk7s/holochart-runtime';
+import { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { TypedArray } from '@mk7s/holochart-core';
 import { WarnFunction } from '@mk7s/holochart-core';
 
@@ -128,7 +128,7 @@ export interface BundleSpace {
 }
 
 // @public (undocumented)
-export const chord: TraceModule<ChordCalc, typeof chordAttributes.children>;
+export const chord: SyncTraceModule<ChordCalc, typeof chordAttributes.children>;
 
 // @public
 export interface ChordArc {
@@ -159,7 +159,7 @@ readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<number, number | undefined>;
 readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 readonly shadow: AttrSpec<string, string>;
 }>;
 readonly valueformat: AttrSpec<string, string>;
@@ -205,7 +205,7 @@ readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<number, number | undefined>;
 readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 readonly shadow: AttrSpec<string, string>;
 }>;
 }>;
@@ -445,6 +445,139 @@ export function createForceSimulation(graph: LayoutGraph, options?: ForceOptions
 export function createLayoutHandler(post: PostLayoutResponse, environment?: LayoutHandlerEnvironment): LayoutHandler;
 
 // @public
+export const DECISION_STATUSES: readonly ["waiting", "in progress", "finished", "not taken", "queued", "failed"];
+
+// @public
+export interface DecisionNode {
+    // (undocumented)
+    readonly customdata: unknown;
+    // (undocumented)
+    readonly depth: number;
+    // (undocumented)
+    readonly detail: string;
+    readonly edgeLabel: string;
+    readonly href: string;
+    // (undocumented)
+    readonly hrefText: string;
+    // (undocumented)
+    readonly index: number;
+    // (undocumented)
+    readonly kind: string;
+    // (undocumented)
+    readonly label: string;
+    readonly look: 'other' | DecisionStatus;
+    // (undocumented)
+    readonly note: string;
+    // (undocumented)
+    readonly parent: number;
+    readonly progress: number;
+    // (undocumented)
+    readonly progressText: string;
+    readonly status: string;
+    readonly taken: boolean;
+    // (undocumented)
+    readonly text: string;
+}
+
+// @public (undocumented)
+export type DecisionStatus = (typeof DECISION_STATUSES)[number];
+
+// @public (undocumented)
+export const decisiontree: SyncTraceModule<DecisionTreeCalc, typeof decisiontreeAttributes.children>;
+
+// @public (undocumented)
+export const decisiontreeAttributes: ObjectNode<    {
+readonly labels: AttrSpec<DataArray, DataArray | undefined>;
+readonly parents: AttrSpec<DataArray, DataArray | undefined>;
+readonly kind: AttrSpec<DataArray, DataArray | undefined>;
+readonly status: AttrSpec<DataArray, DataArray | undefined>;
+readonly text: AttrSpec<DataArray, DataArray | undefined>;
+readonly detail: AttrSpec<DataArray, DataArray | undefined>;
+readonly note: AttrSpec<DataArray, DataArray | undefined>;
+readonly href: AttrSpec<DataArray, DataArray | undefined>;
+readonly hrefText: AttrSpec<DataArray, DataArray | undefined>;
+readonly progress: AttrSpec<DataArray, DataArray | undefined>;
+readonly progressText: AttrSpec<DataArray, DataArray | undefined>;
+readonly edgeLabel: AttrSpec<DataArray, DataArray | undefined>;
+readonly statusColors: ObjectNode<    {
+readonly waiting: AttrSpec<string, string>;
+readonly inProgress: AttrSpec<string, string>;
+readonly finished: AttrSpec<string, string>;
+readonly notTaken: AttrSpec<string, string>;
+readonly queued: AttrSpec<string, string>;
+readonly failed: AttrSpec<string, string>;
+readonly other: AttrSpec<string, string | undefined>;
+}>;
+readonly card: ObjectNode<    {
+readonly width: AttrSpec<number, number>;
+readonly padding: AttrSpec<number, number>;
+readonly bgcolor: AttrSpec<string, string | undefined>;
+readonly font: ObjectNode<    {
+readonly family: AttrSpec<string, string | undefined>;
+readonly size: AttrSpec<number, number>;
+readonly color: AttrSpec<string, string | undefined>;
+}>;
+}>;
+readonly levelGap: AttrSpec<number, number>;
+readonly nodeGap: AttrSpec<number, number>;
+}>;
+
+// @public (undocumented)
+export interface DecisionTreeCalc {
+    readonly dropped: number;
+    readonly given: number;
+    // (undocumented)
+    readonly nodes: readonly DecisionNode[];
+}
+
+// @public
+export type DecisiontreeTrace = CommonTraceAttributes & DomainTraceAttributes & {
+    type: 'decisiontree';
+    labels?: DataColumn;
+    parents?: DataColumn;
+    kind?: DataColumn;
+    status?: DataColumn;
+    text?: DataColumn;
+    detail?: DataColumn;
+    note?: DataColumn;
+    href?: DataColumn;
+    hrefText?: DataColumn;
+    progress?: DataColumn;
+    progressText?: DataColumn;
+    edgeLabel?: DataColumn;
+    statusColors?: DecisiontreeTraceStatusColors;
+    card?: DecisiontreeTraceCard;
+    levelGap?: number;
+    nodeGap?: number;
+};
+
+// @public
+export interface DecisiontreeTraceCard {
+    bgcolor?: string;
+    font?: DecisiontreeTraceCardFont;
+    padding?: number;
+    width?: number;
+}
+
+// @public
+export interface DecisiontreeTraceCardFont {
+    color?: string;
+    family?: string;
+    size?: number;
+}
+
+// @public
+export interface DecisiontreeTraceStatusColors {
+    failed?: string;
+    finished?: string;
+    inProgress?: string;
+    notTaken?: string;
+    other?: string;
+    queued?: string;
+    waiting?: string;
+}
+
+// @public
 export function decodeResult<Result extends LayoutResult = LayoutResult>(encoded: EncodedLayoutResult): Result;
 
 // @public
@@ -610,10 +743,10 @@ export function fromEdgeList(edges: Iterable<Readonly<Record<string, unknown>> |
 export function fromNodeLink(json: unknown): GraphData;
 
 // @public (undocumented)
-export const graph: TraceModule<GraphCalc, typeof graphAttributes.children>;
+export const graph: SyncTraceModule<GraphCalc, typeof graphAttributes.children>;
 
 // @public (undocumented)
-export const graph3d: TraceModule<Graph3dCalc, typeof graph3dAttributes.children>;
+export const graph3d: SyncTraceModule<Graph3dCalc, typeof graph3dAttributes.children>;
 
 // @public
 export const GRAPH3D_ARRANGEMENTS: readonly ["preset", "force", "layered", "custom"];
@@ -624,7 +757,7 @@ export type Graph3dArrangement = (typeof GRAPH3D_ARRANGEMENTS)[number];
 // @experimental
 export const graph3dAttributes: ObjectNode<    {
 readonly scene: AttrSpec<"scene" | `scene${number}`, "scene" | `scene${number}`>;
-readonly arrangement: AttrSpec<"custom" | "force" | "layered" | "preset", "custom" | "force" | "layered" | "preset" | undefined>;
+readonly arrangement: AttrSpec<"custom" | "force" | "layered" | "preset", ("custom" | "force" | "layered" | "preset") | undefined>;
 readonly custom: ObjectNode<    {
 readonly name: AttrSpec<string, string | undefined>;
 readonly options: AttrSpec<unknown, unknown>;
@@ -634,7 +767,7 @@ readonly parents: AttrSpec<DataArray, DataArray | undefined>;
 readonly hoverinfo: AttrSpec<"all" | "none" | "skip", "all" | "none" | "skip">;
 readonly node: ObjectNode<    {
 readonly render: AttrSpec<"sphere" | "sprite", "sphere" | "sprite">;
-readonly symbol: AttrSpec<PrimitiveValue | StyleFunction<PrimitiveValue> | readonly PrimitiveValue[], PrimitiveValue | readonly PrimitiveValue[]>;
+readonly symbol: AttrSpec<((string & {}) | PrimitiveValue) | StyleFunction<(string & {}) | PrimitiveValue> | readonly ((string & {}) | PrimitiveValue)[], ((string & {}) | PrimitiveValue) | readonly ((string & {}) | PrimitiveValue)[]>;
 readonly group: AttrSpec<DataArray, DataArray | undefined>;
 readonly customdata: AttrSpec<DataArray, DataArray | undefined>;
 readonly opacity: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
@@ -648,7 +781,7 @@ readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<number, number | undefined>;
 readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 readonly shadow: AttrSpec<string, string | undefined>;
 }>;
 readonly hoverinfo: AttrSpec<"all" | "none" | "skip", "all" | "none" | "skip">;
@@ -888,7 +1021,7 @@ export type GraphArrangement = (typeof GRAPH_ARRANGEMENTS)[number];
 
 // @experimental
 export const graphAttributes: ObjectNode<    {
-readonly arrangement: AttrSpec<"arc" | "circular" | "custom" | "dendrogram" | "force" | "grid" | "hive" | "layered" | "preset" | "radial" | "tree", "arc" | "circular" | "custom" | "dendrogram" | "force" | "grid" | "hive" | "layered" | "preset" | "radial" | "tree" | undefined>;
+readonly arrangement: AttrSpec<"arc" | "circular" | "custom" | "dendrogram" | "force" | "grid" | "hive" | "layered" | "preset" | "radial" | "tree", ("arc" | "circular" | "custom" | "dendrogram" | "force" | "grid" | "hive" | "layered" | "preset" | "radial" | "tree") | undefined>;
 readonly custom: ObjectNode<    {
 readonly name: AttrSpec<string, string | undefined>;
 readonly options: AttrSpec<unknown, unknown>;
@@ -928,8 +1061,8 @@ readonly clusterpadding: AttrSpec<number, number>;
 readonly aspect: AttrSpec<number, number | undefined>;
 }>;
 readonly tree: ObjectNode<    {
-readonly orientation: AttrSpec<"BT" | "LR" | "RL" | "TB", "BT" | "LR" | "RL" | "TB" | undefined>;
-readonly links: AttrSpec<"curved" | "elbow" | "straight", "curved" | "elbow" | "straight" | undefined>;
+readonly orientation: AttrSpec<"BT" | "LR" | "RL" | "TB", ("BT" | "LR" | "RL" | "TB") | undefined>;
+readonly links: AttrSpec<"curved" | "elbow" | "straight", ("curved" | "elbow" | "straight") | undefined>;
 readonly nodesep: AttrSpec<number, number | undefined>;
 readonly subtreesep: AttrSpec<number, number | undefined>;
 readonly ranksep: AttrSpec<number, number | undefined>;
@@ -944,7 +1077,7 @@ readonly collapsible: AttrSpec<boolean, boolean>;
 }>;
 readonly arc: ObjectNode<    {
 readonly orientation: AttrSpec<"h" | "v", "h" | "v">;
-readonly order: AttrSpec<"barycenter" | "degree" | "group" | "input", "barycenter" | "degree" | "group" | "input" | undefined>;
+readonly order: AttrSpec<"barycenter" | "degree" | "group" | "input", ("barycenter" | "degree" | "group" | "input") | undefined>;
 readonly nodesep: AttrSpec<number, number>;
 readonly groupsep: AttrSpec<number, number>;
 readonly sides: AttrSpec<"above" | "below" | "direction", "above" | "below" | "direction">;
@@ -963,7 +1096,7 @@ readonly labels: AttrSpec<DataArray, DataArray | undefined>;
 readonly parents: AttrSpec<DataArray, DataArray | undefined>;
 readonly hoverinfo: AttrSpec<"all" | "none" | "skip", "all" | "none" | "skip">;
 readonly node: ObjectNode<    {
-readonly symbol: AttrSpec<PrimitiveValue | StyleFunction<PrimitiveValue> | readonly PrimitiveValue[], PrimitiveValue | readonly PrimitiveValue[]>;
+readonly symbol: AttrSpec<((string & {}) | PrimitiveValue) | StyleFunction<(string & {}) | PrimitiveValue> | readonly ((string & {}) | PrimitiveValue)[], ((string & {}) | PrimitiveValue) | readonly ((string & {}) | PrimitiveValue)[]>;
 readonly group: AttrSpec<DataArray, DataArray | undefined>;
 readonly value: AttrSpec<DataArray, DataArray | undefined>;
 readonly customdata: AttrSpec<DataArray, DataArray | undefined>;
@@ -979,7 +1112,7 @@ readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<number, number | undefined>;
 readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 readonly shadow: AttrSpec<string, string | undefined>;
 }>;
 readonly draggable: AttrSpec<boolean, boolean | undefined>;
@@ -1650,7 +1783,7 @@ export type LayeredRanker = 'longest-path' | 'network-simplex' | 'tight-tree';
 export type LayeredRouting = 'orthogonal' | 'polyline' | 'spline';
 
 // @public
-export const LAYOUT_PROTOCOL = 2;
+export const LAYOUT_PROTOCOL = 3;
 
 // @public
 export interface LayoutBundleInfo {
@@ -2005,7 +2138,10 @@ export interface TidyTreeOptions extends TreeOptions {
 }
 
 // @public
-export type TracesGraph = ChordTrace | Graph3dTrace | GraphTrace;
+export const tracesDecisionTree: readonly Registrable[];
+
+// @public
+export type TracesGraph = ChordTrace | DecisiontreeTrace | Graph3dTrace | GraphTrace;
 
 // @public
 export const tracesGraph: readonly Registrable[];

@@ -118,6 +118,59 @@ export const scattergeoAttributes = /* @__PURE__ */ (() => {
             description:
               "On a 3D globe (`layout.geo.projection.type: 'globe3d'`), how high each segment of the line rises above the surface in its middle: globe radii per radian of the segment's length, so a long route stands clear of the globe and a short hop stays low. 0 keeps the line on the surface. Values above 1/π (an arc to the antipode one radius high) are drawn as 1/π. The line of a filled trace (`fill: 'toself'`) stays on the surface. A Holochart extra (Plotly has neither the globe nor this attribute); ignored on a flat projection.",
           }),
+          flow: attr.object(
+            {
+              count: attr.integer({
+                min: 0,
+                max: 64,
+                dflt: 3,
+                editType: 'style',
+                description: 'Particles on each segment of the line; 0 draws none.',
+              }),
+              speed: attr.number({
+                min: 0,
+                dflt: 30,
+                editType: 'style',
+                description:
+                  'Particle speed along the arcs, in degrees of the globe per second (a route across the Atlantic takes about two seconds); 0 holds them still.',
+              }),
+              size: attr.number({
+                min: 0,
+                dflt: 4,
+                editType: 'style',
+                description: 'Particle diameter in CSS px.',
+              }),
+              trail: attr.integer({
+                min: 0,
+                max: 16,
+                dflt: 6,
+                editType: 'style',
+                description:
+                  'Dots fading behind each particle, so it reads as a streak along its arc; 0 draws the particle alone.',
+              }),
+              color: attr.color({
+                editType: 'style',
+                description: 'Particle color. Default: `line.color`.',
+              }),
+              opacity: attr.number({
+                min: 0,
+                max: 1,
+                dflt: 1,
+                editType: 'style',
+                description: 'Particle opacity.',
+              }),
+              time: attr.number({
+                editType: 'style',
+                description:
+                  'Freeze the particles where they are this many seconds into the animation: a still frame, e.g. for image export and visual tests. Default: the particles move.',
+              }),
+            },
+            {
+              editType: 'style',
+              description:
+                'On a 3D globe, particles streaming along every segment of the line from its first point to its second, with fading trails (backlog V3-C2, a Holochart extra). Off unless `line.flow` is set (`flow: {}` turns them on); ignored on a flat projection. They pass behind the globe with their arcs, and hold still under `prefers-reduced-motion: reduce` (or `config.a11y.reducedMotion`).',
+            },
+          ),
         },
         {
           editType: 'plot',

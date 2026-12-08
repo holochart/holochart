@@ -1,0 +1,3280 @@
+{
+  "retrieved": "2026-10-28",
+  "sources": {
+    "census": {
+      "url": "https://www2.census.gov/programs-surveys/decennial/2020/data/apportionment/apportionment-2020-tableC2.xlsx",
+      "sha256": "15a03d5b31fbe71aa2822639062976083c4cf91fa2786aec60ca8f7b0b2a3858"
+    },
+    "president": {
+      "url": "https://www.fec.gov/documents/5645/2024presgeresults.xlsx",
+      "sha256": "68acdee2924d771b92a05cd950dec850b462c633c05563207ac7e206116e7366"
+    },
+    "senate": {
+      "url": "https://www.senate.gov/senators/index.htm",
+      "sha256": "b64290195afc62f2e7a3b3f2bd6fe936cf5f91d121a9dd74c1b97580c6607c0b"
+    },
+    "house": {
+      "url": "https://history.house.gov/Institution/Party-Divisions/Party-Divisions/",
+      "sha256": "e7af7d078dd1f16b554bec42e425383cfa0fe544c5dce12bc442e64eaf61c689"
+    }
+  },
+  "states": [
+    {
+      "code": "AL",
+      "name": "Alabama",
+      "region": "South",
+      "population": 5030053,
+      "seats": 7,
+      "change": 0,
+      "classes": [2, 3],
+      "senateParty": "R",
+      "special": false,
+      "votes2024": {
+        "D": 772412,
+        "R": 1462616,
+        "total": 2265090
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 2832961,
+          "seats": 9
+        },
+        {
+          "year": 1950,
+          "population": 3061743,
+          "seats": 9
+        },
+        {
+          "year": 1960,
+          "population": 3266740,
+          "seats": 8
+        },
+        {
+          "year": 1970,
+          "population": 3475885,
+          "seats": 7
+        },
+        {
+          "year": 1980,
+          "population": 3890061,
+          "seats": 7
+        },
+        {
+          "year": 1990,
+          "population": 4062608,
+          "seats": 7
+        },
+        {
+          "year": 2000,
+          "population": 4461130,
+          "seats": 7
+        },
+        {
+          "year": 2010,
+          "population": 4802982,
+          "seats": 7
+        },
+        {
+          "year": 2020,
+          "population": 5030053,
+          "seats": 7
+        }
+      ]
+    },
+    {
+      "code": "AK",
+      "name": "Alaska",
+      "region": "West",
+      "population": 736081,
+      "seats": 1,
+      "change": 0,
+      "classes": [2, 3],
+      "senateParty": "R",
+      "special": false,
+      "votes2024": {
+        "D": 140026,
+        "R": 184458,
+        "total": 338177
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": null,
+          "seats": null
+        },
+        {
+          "year": 1950,
+          "population": null,
+          "seats": null
+        },
+        {
+          "year": 1960,
+          "population": 226167,
+          "seats": 1
+        },
+        {
+          "year": 1970,
+          "population": 304067,
+          "seats": 1
+        },
+        {
+          "year": 1980,
+          "population": 400481,
+          "seats": 1
+        },
+        {
+          "year": 1990,
+          "population": 551947,
+          "seats": 1
+        },
+        {
+          "year": 2000,
+          "population": 628933,
+          "seats": 1
+        },
+        {
+          "year": 2010,
+          "population": 721523,
+          "seats": 1
+        },
+        {
+          "year": 2020,
+          "population": 736081,
+          "seats": 1
+        }
+      ]
+    },
+    {
+      "code": "AZ",
+      "name": "Arizona",
+      "region": "West",
+      "population": 7158923,
+      "seats": 9,
+      "change": 0,
+      "classes": [1, 3],
+      "senateParty": null,
+      "special": false,
+      "votes2024": {
+        "D": 1582860,
+        "R": 1770242,
+        "total": 3390161
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 499261,
+          "seats": 2
+        },
+        {
+          "year": 1950,
+          "population": 749587,
+          "seats": 2
+        },
+        {
+          "year": 1960,
+          "population": 1302161,
+          "seats": 3
+        },
+        {
+          "year": 1970,
+          "population": 1787620,
+          "seats": 4
+        },
+        {
+          "year": 1980,
+          "population": 2717866,
+          "seats": 5
+        },
+        {
+          "year": 1990,
+          "population": 3677985,
+          "seats": 6
+        },
+        {
+          "year": 2000,
+          "population": 5140683,
+          "seats": 8
+        },
+        {
+          "year": 2010,
+          "population": 6412700,
+          "seats": 9
+        },
+        {
+          "year": 2020,
+          "population": 7158923,
+          "seats": 9
+        }
+      ]
+    },
+    {
+      "code": "AR",
+      "name": "Arkansas",
+      "region": "South",
+      "population": 3013756,
+      "seats": 4,
+      "change": 0,
+      "classes": [2, 3],
+      "senateParty": "R",
+      "special": false,
+      "votes2024": {
+        "D": 396905,
+        "R": 759241,
+        "total": 1182676
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 1949387,
+          "seats": 7
+        },
+        {
+          "year": 1950,
+          "population": 1909511,
+          "seats": 6
+        },
+        {
+          "year": 1960,
+          "population": 1786272,
+          "seats": 4
+        },
+        {
+          "year": 1970,
+          "population": 1942303,
+          "seats": 4
+        },
+        {
+          "year": 1980,
+          "population": 2285513,
+          "seats": 4
+        },
+        {
+          "year": 1990,
+          "population": 2362239,
+          "seats": 4
+        },
+        {
+          "year": 2000,
+          "population": 2679733,
+          "seats": 4
+        },
+        {
+          "year": 2010,
+          "population": 2926229,
+          "seats": 4
+        },
+        {
+          "year": 2020,
+          "population": 3013756,
+          "seats": 4
+        }
+      ]
+    },
+    {
+      "code": "CA",
+      "name": "California",
+      "region": "West",
+      "population": 39576757,
+      "seats": 52,
+      "change": -1,
+      "classes": [1, 3],
+      "senateParty": null,
+      "special": false,
+      "votes2024": {
+        "D": 9276179,
+        "R": 6081697,
+        "total": 15865475
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 6907387,
+          "seats": 23
+        },
+        {
+          "year": 1950,
+          "population": 10586223,
+          "seats": 30
+        },
+        {
+          "year": 1960,
+          "population": 15717204,
+          "seats": 38
+        },
+        {
+          "year": 1970,
+          "population": 20098863,
+          "seats": 43
+        },
+        {
+          "year": 1980,
+          "population": 23668562,
+          "seats": 45
+        },
+        {
+          "year": 1990,
+          "population": 29839250,
+          "seats": 52
+        },
+        {
+          "year": 2000,
+          "population": 33930798,
+          "seats": 53
+        },
+        {
+          "year": 2010,
+          "population": 37341989,
+          "seats": 53
+        },
+        {
+          "year": 2020,
+          "population": 39576757,
+          "seats": 52
+        }
+      ]
+    },
+    {
+      "code": "CO",
+      "name": "Colorado",
+      "region": "West",
+      "population": 5782171,
+      "seats": 8,
+      "change": 1,
+      "classes": [2, 3],
+      "senateParty": "D",
+      "special": false,
+      "votes2024": {
+        "D": 1728159,
+        "R": 1377441,
+        "total": 3192745
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 1123296,
+          "seats": 4
+        },
+        {
+          "year": 1950,
+          "population": 1325089,
+          "seats": 4
+        },
+        {
+          "year": 1960,
+          "population": 1753947,
+          "seats": 4
+        },
+        {
+          "year": 1970,
+          "population": 2226771,
+          "seats": 5
+        },
+        {
+          "year": 1980,
+          "population": 2888834,
+          "seats": 6
+        },
+        {
+          "year": 1990,
+          "population": 3307912,
+          "seats": 6
+        },
+        {
+          "year": 2000,
+          "population": 4311882,
+          "seats": 7
+        },
+        {
+          "year": 2010,
+          "population": 5044930,
+          "seats": 7
+        },
+        {
+          "year": 2020,
+          "population": 5782171,
+          "seats": 8
+        }
+      ]
+    },
+    {
+      "code": "CT",
+      "name": "Connecticut",
+      "region": "Northeast",
+      "population": 3608298,
+      "seats": 5,
+      "change": 0,
+      "classes": [1, 3],
+      "senateParty": null,
+      "special": false,
+      "votes2024": {
+        "D": 992053,
+        "R": 736918,
+        "total": 1759010
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 1709242,
+          "seats": 6
+        },
+        {
+          "year": 1950,
+          "population": 2007280,
+          "seats": 6
+        },
+        {
+          "year": 1960,
+          "population": 2535234,
+          "seats": 6
+        },
+        {
+          "year": 1970,
+          "population": 3050693,
+          "seats": 6
+        },
+        {
+          "year": 1980,
+          "population": 3107576,
+          "seats": 6
+        },
+        {
+          "year": 1990,
+          "population": 3295669,
+          "seats": 6
+        },
+        {
+          "year": 2000,
+          "population": 3409535,
+          "seats": 5
+        },
+        {
+          "year": 2010,
+          "population": 3581628,
+          "seats": 5
+        },
+        {
+          "year": 2020,
+          "population": 3608298,
+          "seats": 5
+        }
+      ]
+    },
+    {
+      "code": "DE",
+      "name": "Delaware",
+      "region": "South",
+      "population": 990837,
+      "seats": 1,
+      "change": 0,
+      "classes": [1, 2],
+      "senateParty": "D",
+      "special": false,
+      "votes2024": {
+        "D": 289758,
+        "R": 214351,
+        "total": 512912
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 266505,
+          "seats": 1
+        },
+        {
+          "year": 1950,
+          "population": 318085,
+          "seats": 1
+        },
+        {
+          "year": 1960,
+          "population": 446292,
+          "seats": 1
+        },
+        {
+          "year": 1970,
+          "population": 551928,
+          "seats": 1
+        },
+        {
+          "year": 1980,
+          "population": 595225,
+          "seats": 1
+        },
+        {
+          "year": 1990,
+          "population": 668696,
+          "seats": 1
+        },
+        {
+          "year": 2000,
+          "population": 785068,
+          "seats": 1
+        },
+        {
+          "year": 2010,
+          "population": 900877,
+          "seats": 1
+        },
+        {
+          "year": 2020,
+          "population": 990837,
+          "seats": 1
+        }
+      ]
+    },
+    {
+      "code": "FL",
+      "name": "Florida",
+      "region": "South",
+      "population": 21570527,
+      "seats": 28,
+      "change": 1,
+      "classes": [1, 3],
+      "senateParty": "R",
+      "special": true,
+      "votes2024": {
+        "D": 4683038,
+        "R": 6110125,
+        "total": 10893752
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 1897414,
+          "seats": 6
+        },
+        {
+          "year": 1950,
+          "population": 2771305,
+          "seats": 8
+        },
+        {
+          "year": 1960,
+          "population": 4951560,
+          "seats": 12
+        },
+        {
+          "year": 1970,
+          "population": 6855702,
+          "seats": 15
+        },
+        {
+          "year": 1980,
+          "population": 9739992,
+          "seats": 19
+        },
+        {
+          "year": 1990,
+          "population": 13003362,
+          "seats": 23
+        },
+        {
+          "year": 2000,
+          "population": 16028890,
+          "seats": 25
+        },
+        {
+          "year": 2010,
+          "population": 18900773,
+          "seats": 27
+        },
+        {
+          "year": 2020,
+          "population": 21570527,
+          "seats": 28
+        }
+      ]
+    },
+    {
+      "code": "GA",
+      "name": "Georgia",
+      "region": "South",
+      "population": 10725274,
+      "seats": 14,
+      "change": 0,
+      "classes": [2, 3],
+      "senateParty": "D",
+      "special": false,
+      "votes2024": {
+        "D": 2548017,
+        "R": 2663117,
+        "total": 5250905
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 3123723,
+          "seats": 10
+        },
+        {
+          "year": 1950,
+          "population": 3444578,
+          "seats": 10
+        },
+        {
+          "year": 1960,
+          "population": 3943116,
+          "seats": 10
+        },
+        {
+          "year": 1970,
+          "population": 4627306,
+          "seats": 10
+        },
+        {
+          "year": 1980,
+          "population": 5464265,
+          "seats": 10
+        },
+        {
+          "year": 1990,
+          "population": 6508419,
+          "seats": 11
+        },
+        {
+          "year": 2000,
+          "population": 8206975,
+          "seats": 13
+        },
+        {
+          "year": 2010,
+          "population": 9727566,
+          "seats": 14
+        },
+        {
+          "year": 2020,
+          "population": 10725274,
+          "seats": 14
+        }
+      ]
+    },
+    {
+      "code": "HI",
+      "name": "Hawaii",
+      "region": "West",
+      "population": 1460137,
+      "seats": 2,
+      "change": 0,
+      "classes": [1, 3],
+      "senateParty": null,
+      "special": false,
+      "votes2024": {
+        "D": 313044,
+        "R": 193661,
+        "total": 516701
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": null,
+          "seats": null
+        },
+        {
+          "year": 1950,
+          "population": null,
+          "seats": null
+        },
+        {
+          "year": 1960,
+          "population": 632772,
+          "seats": 2
+        },
+        {
+          "year": 1970,
+          "population": 784901,
+          "seats": 2
+        },
+        {
+          "year": 1980,
+          "population": 965000,
+          "seats": 2
+        },
+        {
+          "year": 1990,
+          "population": 1115274,
+          "seats": 2
+        },
+        {
+          "year": 2000,
+          "population": 1216642,
+          "seats": 2
+        },
+        {
+          "year": 2010,
+          "population": 1366862,
+          "seats": 2
+        },
+        {
+          "year": 2020,
+          "population": 1460137,
+          "seats": 2
+        }
+      ]
+    },
+    {
+      "code": "ID",
+      "name": "Idaho",
+      "region": "West",
+      "population": 1841377,
+      "seats": 2,
+      "change": 0,
+      "classes": [2, 3],
+      "senateParty": "R",
+      "special": false,
+      "votes2024": {
+        "D": 274972,
+        "R": 605246,
+        "total": 905057
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 524873,
+          "seats": 2
+        },
+        {
+          "year": 1950,
+          "population": 588637,
+          "seats": 2
+        },
+        {
+          "year": 1960,
+          "population": 667191,
+          "seats": 2
+        },
+        {
+          "year": 1970,
+          "population": 719921,
+          "seats": 2
+        },
+        {
+          "year": 1980,
+          "population": 943935,
+          "seats": 2
+        },
+        {
+          "year": 1990,
+          "population": 1011986,
+          "seats": 2
+        },
+        {
+          "year": 2000,
+          "population": 1297274,
+          "seats": 2
+        },
+        {
+          "year": 2010,
+          "population": 1573499,
+          "seats": 2
+        },
+        {
+          "year": 2020,
+          "population": 1841377,
+          "seats": 2
+        }
+      ]
+    },
+    {
+      "code": "IL",
+      "name": "Illinois",
+      "region": "Midwest",
+      "population": 12822739,
+      "seats": 17,
+      "change": -1,
+      "classes": [2, 3],
+      "senateParty": "D",
+      "special": false,
+      "votes2024": {
+        "D": 3062863,
+        "R": 2449079,
+        "total": 5633310
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 7897241,
+          "seats": 26
+        },
+        {
+          "year": 1950,
+          "population": 8712176,
+          "seats": 25
+        },
+        {
+          "year": 1960,
+          "population": 10081158,
+          "seats": 24
+        },
+        {
+          "year": 1970,
+          "population": 11184320,
+          "seats": 24
+        },
+        {
+          "year": 1980,
+          "population": 11418461,
+          "seats": 22
+        },
+        {
+          "year": 1990,
+          "population": 11466682,
+          "seats": 20
+        },
+        {
+          "year": 2000,
+          "population": 12439042,
+          "seats": 19
+        },
+        {
+          "year": 2010,
+          "population": 12864380,
+          "seats": 18
+        },
+        {
+          "year": 2020,
+          "population": 12822739,
+          "seats": 17
+        }
+      ]
+    },
+    {
+      "code": "IN",
+      "name": "Indiana",
+      "region": "Midwest",
+      "population": 6790280,
+      "seats": 9,
+      "change": 0,
+      "classes": [1, 3],
+      "senateParty": null,
+      "special": false,
+      "votes2024": {
+        "D": 1163603,
+        "R": 1720347,
+        "total": 2936677
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 3427796,
+          "seats": 11
+        },
+        {
+          "year": 1950,
+          "population": 3934224,
+          "seats": 11
+        },
+        {
+          "year": 1960,
+          "population": 4662498,
+          "seats": 11
+        },
+        {
+          "year": 1970,
+          "population": 5228156,
+          "seats": 11
+        },
+        {
+          "year": 1980,
+          "population": 5490179,
+          "seats": 10
+        },
+        {
+          "year": 1990,
+          "population": 5564228,
+          "seats": 10
+        },
+        {
+          "year": 2000,
+          "population": 6090782,
+          "seats": 9
+        },
+        {
+          "year": 2010,
+          "population": 6501582,
+          "seats": 9
+        },
+        {
+          "year": 2020,
+          "population": 6790280,
+          "seats": 9
+        }
+      ]
+    },
+    {
+      "code": "IA",
+      "name": "Iowa",
+      "region": "Midwest",
+      "population": 3192406,
+      "seats": 4,
+      "change": 0,
+      "classes": [2, 3],
+      "senateParty": "R",
+      "special": false,
+      "votes2024": {
+        "D": 707278,
+        "R": 927019,
+        "total": 1663506
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 2538268,
+          "seats": 8
+        },
+        {
+          "year": 1950,
+          "population": 2621073,
+          "seats": 8
+        },
+        {
+          "year": 1960,
+          "population": 2757537,
+          "seats": 7
+        },
+        {
+          "year": 1970,
+          "population": 2846920,
+          "seats": 6
+        },
+        {
+          "year": 1980,
+          "population": 2913387,
+          "seats": 6
+        },
+        {
+          "year": 1990,
+          "population": 2787424,
+          "seats": 5
+        },
+        {
+          "year": 2000,
+          "population": 2931923,
+          "seats": 5
+        },
+        {
+          "year": 2010,
+          "population": 3053787,
+          "seats": 4
+        },
+        {
+          "year": 2020,
+          "population": 3192406,
+          "seats": 4
+        }
+      ]
+    },
+    {
+      "code": "KS",
+      "name": "Kansas",
+      "region": "Midwest",
+      "population": 2940865,
+      "seats": 4,
+      "change": 0,
+      "classes": [2, 3],
+      "senateParty": "R",
+      "special": false,
+      "votes2024": {
+        "D": 544853,
+        "R": 758802,
+        "total": 1327591
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 1801028,
+          "seats": 6
+        },
+        {
+          "year": 1950,
+          "population": 1905299,
+          "seats": 6
+        },
+        {
+          "year": 1960,
+          "population": 2178611,
+          "seats": 5
+        },
+        {
+          "year": 1970,
+          "population": 2265846,
+          "seats": 5
+        },
+        {
+          "year": 1980,
+          "population": 2363208,
+          "seats": 5
+        },
+        {
+          "year": 1990,
+          "population": 2485600,
+          "seats": 4
+        },
+        {
+          "year": 2000,
+          "population": 2693824,
+          "seats": 4
+        },
+        {
+          "year": 2010,
+          "population": 2863813,
+          "seats": 4
+        },
+        {
+          "year": 2020,
+          "population": 2940865,
+          "seats": 4
+        }
+      ]
+    },
+    {
+      "code": "KY",
+      "name": "Kentucky",
+      "region": "South",
+      "population": 4509342,
+      "seats": 6,
+      "change": 0,
+      "classes": [2, 3],
+      "senateParty": "R",
+      "special": false,
+      "votes2024": {
+        "D": 704043,
+        "R": 1337494,
+        "total": 2074530
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 2845627,
+          "seats": 9
+        },
+        {
+          "year": 1950,
+          "population": 2944806,
+          "seats": 8
+        },
+        {
+          "year": 1960,
+          "population": 3038156,
+          "seats": 7
+        },
+        {
+          "year": 1970,
+          "population": 3246481,
+          "seats": 7
+        },
+        {
+          "year": 1980,
+          "population": 3661433,
+          "seats": 7
+        },
+        {
+          "year": 1990,
+          "population": 3698969,
+          "seats": 6
+        },
+        {
+          "year": 2000,
+          "population": 4049431,
+          "seats": 6
+        },
+        {
+          "year": 2010,
+          "population": 4350606,
+          "seats": 6
+        },
+        {
+          "year": 2020,
+          "population": 4509342,
+          "seats": 6
+        }
+      ]
+    },
+    {
+      "code": "LA",
+      "name": "Louisiana",
+      "region": "South",
+      "population": 4661468,
+      "seats": 6,
+      "change": 0,
+      "classes": [2, 3],
+      "senateParty": "R",
+      "special": false,
+      "votes2024": {
+        "D": 766870,
+        "R": 1208505,
+        "total": 2006975
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 2363880,
+          "seats": 8
+        },
+        {
+          "year": 1950,
+          "population": 2683516,
+          "seats": 8
+        },
+        {
+          "year": 1960,
+          "population": 3257022,
+          "seats": 8
+        },
+        {
+          "year": 1970,
+          "population": 3672008,
+          "seats": 8
+        },
+        {
+          "year": 1980,
+          "population": 4203972,
+          "seats": 8
+        },
+        {
+          "year": 1990,
+          "population": 4238216,
+          "seats": 7
+        },
+        {
+          "year": 2000,
+          "population": 4480271,
+          "seats": 7
+        },
+        {
+          "year": 2010,
+          "population": 4553962,
+          "seats": 6
+        },
+        {
+          "year": 2020,
+          "population": 4661468,
+          "seats": 6
+        }
+      ]
+    },
+    {
+      "code": "ME",
+      "name": "Maine",
+      "region": "Northeast",
+      "population": 1363582,
+      "seats": 2,
+      "change": 0,
+      "classes": [1, 2],
+      "senateParty": "R",
+      "special": false,
+      "votes2024": {
+        "D": 435652,
+        "R": 377977,
+        "total": 831375
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 847226,
+          "seats": 3
+        },
+        {
+          "year": 1950,
+          "population": 913774,
+          "seats": 3
+        },
+        {
+          "year": 1960,
+          "population": 969265,
+          "seats": 2
+        },
+        {
+          "year": 1970,
+          "population": 1006320,
+          "seats": 2
+        },
+        {
+          "year": 1980,
+          "population": 1124660,
+          "seats": 2
+        },
+        {
+          "year": 1990,
+          "population": 1233223,
+          "seats": 2
+        },
+        {
+          "year": 2000,
+          "population": 1277731,
+          "seats": 2
+        },
+        {
+          "year": 2010,
+          "population": 1333074,
+          "seats": 2
+        },
+        {
+          "year": 2020,
+          "population": 1363582,
+          "seats": 2
+        }
+      ]
+    },
+    {
+      "code": "MD",
+      "name": "Maryland",
+      "region": "South",
+      "population": 6185278,
+      "seats": 8,
+      "change": 0,
+      "classes": [1, 3],
+      "senateParty": null,
+      "special": false,
+      "votes2024": {
+        "D": 1902577,
+        "R": 1035550,
+        "total": 3038334
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 1821244,
+          "seats": 6
+        },
+        {
+          "year": 1950,
+          "population": 2343001,
+          "seats": 7
+        },
+        {
+          "year": 1960,
+          "population": 3100689,
+          "seats": 8
+        },
+        {
+          "year": 1970,
+          "population": 3953698,
+          "seats": 8
+        },
+        {
+          "year": 1980,
+          "population": 4216446,
+          "seats": 8
+        },
+        {
+          "year": 1990,
+          "population": 4798622,
+          "seats": 8
+        },
+        {
+          "year": 2000,
+          "population": 5307886,
+          "seats": 8
+        },
+        {
+          "year": 2010,
+          "population": 5789929,
+          "seats": 8
+        },
+        {
+          "year": 2020,
+          "population": 6185278,
+          "seats": 8
+        }
+      ]
+    },
+    {
+      "code": "MA",
+      "name": "Massachusetts",
+      "region": "Northeast",
+      "population": 7033469,
+      "seats": 9,
+      "change": 0,
+      "classes": [1, 2],
+      "senateParty": "D",
+      "special": false,
+      "votes2024": {
+        "D": 2126518,
+        "R": 1251303,
+        "total": 3473668
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 4316721,
+          "seats": 14
+        },
+        {
+          "year": 1950,
+          "population": 4690514,
+          "seats": 14
+        },
+        {
+          "year": 1960,
+          "population": 5148578,
+          "seats": 12
+        },
+        {
+          "year": 1970,
+          "population": 5726676,
+          "seats": 12
+        },
+        {
+          "year": 1980,
+          "population": 5737037,
+          "seats": 11
+        },
+        {
+          "year": 1990,
+          "population": 6029051,
+          "seats": 10
+        },
+        {
+          "year": 2000,
+          "population": 6355568,
+          "seats": 10
+        },
+        {
+          "year": 2010,
+          "population": 6559644,
+          "seats": 9
+        },
+        {
+          "year": 2020,
+          "population": 7033469,
+          "seats": 9
+        }
+      ]
+    },
+    {
+      "code": "MI",
+      "name": "Michigan",
+      "region": "Midwest",
+      "population": 10084442,
+      "seats": 13,
+      "change": -1,
+      "classes": [1, 2],
+      "senateParty": "D",
+      "special": false,
+      "votes2024": {
+        "D": 2736533,
+        "R": 2816636,
+        "total": 5664186
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 5256106,
+          "seats": 17
+        },
+        {
+          "year": 1950,
+          "population": 6371766,
+          "seats": 18
+        },
+        {
+          "year": 1960,
+          "population": 7823194,
+          "seats": 19
+        },
+        {
+          "year": 1970,
+          "population": 8937196,
+          "seats": 19
+        },
+        {
+          "year": 1980,
+          "population": 9258344,
+          "seats": 18
+        },
+        {
+          "year": 1990,
+          "population": 9328784,
+          "seats": 16
+        },
+        {
+          "year": 2000,
+          "population": 9955829,
+          "seats": 15
+        },
+        {
+          "year": 2010,
+          "population": 9911626,
+          "seats": 14
+        },
+        {
+          "year": 2020,
+          "population": 10084442,
+          "seats": 13
+        }
+      ]
+    },
+    {
+      "code": "MN",
+      "name": "Minnesota",
+      "region": "Midwest",
+      "population": 5709752,
+      "seats": 8,
+      "change": 0,
+      "classes": [1, 2],
+      "senateParty": "D",
+      "special": false,
+      "votes2024": {
+        "D": 1656979,
+        "R": 1519032,
+        "total": 3253920
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 2792300,
+          "seats": 9
+        },
+        {
+          "year": 1950,
+          "population": 2982483,
+          "seats": 9
+        },
+        {
+          "year": 1960,
+          "population": 3413864,
+          "seats": 8
+        },
+        {
+          "year": 1970,
+          "population": 3833173,
+          "seats": 8
+        },
+        {
+          "year": 1980,
+          "population": 4077148,
+          "seats": 8
+        },
+        {
+          "year": 1990,
+          "population": 4387029,
+          "seats": 8
+        },
+        {
+          "year": 2000,
+          "population": 4925670,
+          "seats": 8
+        },
+        {
+          "year": 2010,
+          "population": 5314879,
+          "seats": 8
+        },
+        {
+          "year": 2020,
+          "population": 5709752,
+          "seats": 8
+        }
+      ]
+    },
+    {
+      "code": "MS",
+      "name": "Mississippi",
+      "region": "South",
+      "population": 2963914,
+      "seats": 4,
+      "change": 0,
+      "classes": [1, 2],
+      "senateParty": "R",
+      "special": false,
+      "votes2024": {
+        "D": 466668,
+        "R": 747744,
+        "total": 1228008
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 2183796,
+          "seats": 7
+        },
+        {
+          "year": 1950,
+          "population": 2178914,
+          "seats": 6
+        },
+        {
+          "year": 1960,
+          "population": 2178141,
+          "seats": 5
+        },
+        {
+          "year": 1970,
+          "population": 2233848,
+          "seats": 5
+        },
+        {
+          "year": 1980,
+          "population": 2520638,
+          "seats": 5
+        },
+        {
+          "year": 1990,
+          "population": 2586443,
+          "seats": 5
+        },
+        {
+          "year": 2000,
+          "population": 2852927,
+          "seats": 4
+        },
+        {
+          "year": 2010,
+          "population": 2978240,
+          "seats": 4
+        },
+        {
+          "year": 2020,
+          "population": 2963914,
+          "seats": 4
+        }
+      ]
+    },
+    {
+      "code": "MO",
+      "name": "Missouri",
+      "region": "Midwest",
+      "population": 6160281,
+      "seats": 8,
+      "change": 0,
+      "classes": [1, 3],
+      "senateParty": null,
+      "special": false,
+      "votes2024": {
+        "D": 1200599,
+        "R": 1751986,
+        "total": 2995327
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 3784664,
+          "seats": 13
+        },
+        {
+          "year": 1950,
+          "population": 3954653,
+          "seats": 11
+        },
+        {
+          "year": 1960,
+          "population": 4319813,
+          "seats": 10
+        },
+        {
+          "year": 1970,
+          "population": 4718034,
+          "seats": 10
+        },
+        {
+          "year": 1980,
+          "population": 4917444,
+          "seats": 9
+        },
+        {
+          "year": 1990,
+          "population": 5137804,
+          "seats": 9
+        },
+        {
+          "year": 2000,
+          "population": 5606260,
+          "seats": 9
+        },
+        {
+          "year": 2010,
+          "population": 6011478,
+          "seats": 8
+        },
+        {
+          "year": 2020,
+          "population": 6160281,
+          "seats": 8
+        }
+      ]
+    },
+    {
+      "code": "MT",
+      "name": "Montana",
+      "region": "West",
+      "population": 1085407,
+      "seats": 2,
+      "change": 1,
+      "classes": [1, 2],
+      "senateParty": "R",
+      "special": false,
+      "votes2024": {
+        "D": 231906,
+        "R": 352079,
+        "total": 602990
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 559456,
+          "seats": 2
+        },
+        {
+          "year": 1950,
+          "population": 591024,
+          "seats": 2
+        },
+        {
+          "year": 1960,
+          "population": 674767,
+          "seats": 2
+        },
+        {
+          "year": 1970,
+          "population": 701573,
+          "seats": 2
+        },
+        {
+          "year": 1980,
+          "population": 786690,
+          "seats": 2
+        },
+        {
+          "year": 1990,
+          "population": 803655,
+          "seats": 1
+        },
+        {
+          "year": 2000,
+          "population": 905316,
+          "seats": 1
+        },
+        {
+          "year": 2010,
+          "population": 994416,
+          "seats": 1
+        },
+        {
+          "year": 2020,
+          "population": 1085407,
+          "seats": 2
+        }
+      ]
+    },
+    {
+      "code": "NE",
+      "name": "Nebraska",
+      "region": "Midwest",
+      "population": 1963333,
+      "seats": 3,
+      "change": 0,
+      "classes": [1, 2],
+      "senateParty": "R",
+      "special": false,
+      "votes2024": {
+        "D": 369995,
+        "R": 564816,
+        "total": 952182
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 1315834,
+          "seats": 4
+        },
+        {
+          "year": 1950,
+          "population": 1325510,
+          "seats": 4
+        },
+        {
+          "year": 1960,
+          "population": 1411330,
+          "seats": 3
+        },
+        {
+          "year": 1970,
+          "population": 1496820,
+          "seats": 3
+        },
+        {
+          "year": 1980,
+          "population": 1570006,
+          "seats": 3
+        },
+        {
+          "year": 1990,
+          "population": 1584617,
+          "seats": 3
+        },
+        {
+          "year": 2000,
+          "population": 1715369,
+          "seats": 3
+        },
+        {
+          "year": 2010,
+          "population": 1831825,
+          "seats": 3
+        },
+        {
+          "year": 2020,
+          "population": 1963333,
+          "seats": 3
+        }
+      ]
+    },
+    {
+      "code": "NV",
+      "name": "Nevada",
+      "region": "West",
+      "population": 3108462,
+      "seats": 4,
+      "change": 0,
+      "classes": [1, 3],
+      "senateParty": null,
+      "special": false,
+      "votes2024": {
+        "D": 705197,
+        "R": 751205,
+        "total": 1484840
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 110247,
+          "seats": 1
+        },
+        {
+          "year": 1950,
+          "population": 160083,
+          "seats": 1
+        },
+        {
+          "year": 1960,
+          "population": 285278,
+          "seats": 1
+        },
+        {
+          "year": 1970,
+          "population": 492396,
+          "seats": 1
+        },
+        {
+          "year": 1980,
+          "population": 799184,
+          "seats": 2
+        },
+        {
+          "year": 1990,
+          "population": 1206152,
+          "seats": 2
+        },
+        {
+          "year": 2000,
+          "population": 2002032,
+          "seats": 3
+        },
+        {
+          "year": 2010,
+          "population": 2709432,
+          "seats": 4
+        },
+        {
+          "year": 2020,
+          "population": 3108462,
+          "seats": 4
+        }
+      ]
+    },
+    {
+      "code": "NH",
+      "name": "New Hampshire",
+      "region": "Northeast",
+      "population": 1379089,
+      "seats": 2,
+      "change": 0,
+      "classes": [2, 3],
+      "senateParty": "D",
+      "special": false,
+      "votes2024": {
+        "D": 418488,
+        "R": 395523,
+        "total": 826189
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 491524,
+          "seats": 2
+        },
+        {
+          "year": 1950,
+          "population": 533242,
+          "seats": 2
+        },
+        {
+          "year": 1960,
+          "population": 606921,
+          "seats": 2
+        },
+        {
+          "year": 1970,
+          "population": 746284,
+          "seats": 2
+        },
+        {
+          "year": 1980,
+          "population": 920610,
+          "seats": 2
+        },
+        {
+          "year": 1990,
+          "population": 1113915,
+          "seats": 2
+        },
+        {
+          "year": 2000,
+          "population": 1238415,
+          "seats": 2
+        },
+        {
+          "year": 2010,
+          "population": 1321445,
+          "seats": 2
+        },
+        {
+          "year": 2020,
+          "population": 1379089,
+          "seats": 2
+        }
+      ]
+    },
+    {
+      "code": "NJ",
+      "name": "New Jersey",
+      "region": "Northeast",
+      "population": 9294493,
+      "seats": 12,
+      "change": 0,
+      "classes": [1, 2],
+      "senateParty": "D",
+      "special": false,
+      "votes2024": {
+        "D": 2220713,
+        "R": 1968215,
+        "total": 4272725
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 4160165,
+          "seats": 14
+        },
+        {
+          "year": 1950,
+          "population": 4835329,
+          "seats": 14
+        },
+        {
+          "year": 1960,
+          "population": 6066782,
+          "seats": 15
+        },
+        {
+          "year": 1970,
+          "population": 7208035,
+          "seats": 15
+        },
+        {
+          "year": 1980,
+          "population": 7364158,
+          "seats": 14
+        },
+        {
+          "year": 1990,
+          "population": 7748634,
+          "seats": 13
+        },
+        {
+          "year": 2000,
+          "population": 8424354,
+          "seats": 13
+        },
+        {
+          "year": 2010,
+          "population": 8807501,
+          "seats": 12
+        },
+        {
+          "year": 2020,
+          "population": 9294493,
+          "seats": 12
+        }
+      ]
+    },
+    {
+      "code": "NM",
+      "name": "New Mexico",
+      "region": "West",
+      "population": 2120220,
+      "seats": 3,
+      "change": 0,
+      "classes": [1, 2],
+      "senateParty": "D",
+      "special": false,
+      "votes2024": {
+        "D": 478802,
+        "R": 423391,
+        "total": 923403
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 531818,
+          "seats": 2
+        },
+        {
+          "year": 1950,
+          "population": 681187,
+          "seats": 2
+        },
+        {
+          "year": 1960,
+          "population": 951023,
+          "seats": 2
+        },
+        {
+          "year": 1970,
+          "population": 1026664,
+          "seats": 2
+        },
+        {
+          "year": 1980,
+          "population": 1299968,
+          "seats": 3
+        },
+        {
+          "year": 1990,
+          "population": 1521779,
+          "seats": 3
+        },
+        {
+          "year": 2000,
+          "population": 1823821,
+          "seats": 3
+        },
+        {
+          "year": 2010,
+          "population": 2067273,
+          "seats": 3
+        },
+        {
+          "year": 2020,
+          "population": 2120220,
+          "seats": 3
+        }
+      ]
+    },
+    {
+      "code": "NY",
+      "name": "New York",
+      "region": "Northeast",
+      "population": 20215751,
+      "seats": 26,
+      "change": -1,
+      "classes": [1, 3],
+      "senateParty": null,
+      "special": false,
+      "votes2024": {
+        "D": 4619195,
+        "R": 3578899,
+        "total": 8262495
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 13479142,
+          "seats": 45
+        },
+        {
+          "year": 1950,
+          "population": 14830192,
+          "seats": 43
+        },
+        {
+          "year": 1960,
+          "population": 16782304,
+          "seats": 41
+        },
+        {
+          "year": 1970,
+          "population": 18338055,
+          "seats": 39
+        },
+        {
+          "year": 1980,
+          "population": 17557288,
+          "seats": 34
+        },
+        {
+          "year": 1990,
+          "population": 18044505,
+          "seats": 31
+        },
+        {
+          "year": 2000,
+          "population": 19004973,
+          "seats": 29
+        },
+        {
+          "year": 2010,
+          "population": 19421055,
+          "seats": 27
+        },
+        {
+          "year": 2020,
+          "population": 20215751,
+          "seats": 26
+        }
+      ]
+    },
+    {
+      "code": "NC",
+      "name": "North Carolina",
+      "region": "South",
+      "population": 10453948,
+      "seats": 14,
+      "change": 1,
+      "classes": [2, 3],
+      "senateParty": "R",
+      "special": false,
+      "votes2024": {
+        "D": 2715375,
+        "R": 2898423,
+        "total": 5699141
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 3571623,
+          "seats": 12
+        },
+        {
+          "year": 1950,
+          "population": 4061929,
+          "seats": 12
+        },
+        {
+          "year": 1960,
+          "population": 4556155,
+          "seats": 11
+        },
+        {
+          "year": 1970,
+          "population": 5125230,
+          "seats": 11
+        },
+        {
+          "year": 1980,
+          "population": 5874429,
+          "seats": 11
+        },
+        {
+          "year": 1990,
+          "population": 6657630,
+          "seats": 12
+        },
+        {
+          "year": 2000,
+          "population": 8067673,
+          "seats": 13
+        },
+        {
+          "year": 2010,
+          "population": 9565781,
+          "seats": 13
+        },
+        {
+          "year": 2020,
+          "population": 10453948,
+          "seats": 14
+        }
+      ]
+    },
+    {
+      "code": "ND",
+      "name": "North Dakota",
+      "region": "Midwest",
+      "population": 779702,
+      "seats": 1,
+      "change": 0,
+      "classes": [1, 3],
+      "senateParty": null,
+      "special": false,
+      "votes2024": {
+        "D": 112327,
+        "R": 246505,
+        "total": 368155
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 641935,
+          "seats": 2
+        },
+        {
+          "year": 1950,
+          "population": 619636,
+          "seats": 2
+        },
+        {
+          "year": 1960,
+          "population": 632446,
+          "seats": 2
+        },
+        {
+          "year": 1970,
+          "population": 624181,
+          "seats": 1
+        },
+        {
+          "year": 1980,
+          "population": 652695,
+          "seats": 1
+        },
+        {
+          "year": 1990,
+          "population": 641364,
+          "seats": 1
+        },
+        {
+          "year": 2000,
+          "population": 643756,
+          "seats": 1
+        },
+        {
+          "year": 2010,
+          "population": 675905,
+          "seats": 1
+        },
+        {
+          "year": 2020,
+          "population": 779702,
+          "seats": 1
+        }
+      ]
+    },
+    {
+      "code": "OH",
+      "name": "Ohio",
+      "region": "Midwest",
+      "population": 11808848,
+      "seats": 15,
+      "change": -1,
+      "classes": [1, 3],
+      "senateParty": "R",
+      "special": true,
+      "votes2024": {
+        "D": 2533699,
+        "R": 3180116,
+        "total": 5767788
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 6907612,
+          "seats": 23
+        },
+        {
+          "year": 1950,
+          "population": 7946627,
+          "seats": 23
+        },
+        {
+          "year": 1960,
+          "population": 9706397,
+          "seats": 24
+        },
+        {
+          "year": 1970,
+          "population": 10730200,
+          "seats": 23
+        },
+        {
+          "year": 1980,
+          "population": 10797419,
+          "seats": 21
+        },
+        {
+          "year": 1990,
+          "population": 10887325,
+          "seats": 19
+        },
+        {
+          "year": 2000,
+          "population": 11374540,
+          "seats": 18
+        },
+        {
+          "year": 2010,
+          "population": 11568495,
+          "seats": 16
+        },
+        {
+          "year": 2020,
+          "population": 11808848,
+          "seats": 15
+        }
+      ]
+    },
+    {
+      "code": "OK",
+      "name": "Oklahoma",
+      "region": "South",
+      "population": 3963516,
+      "seats": 5,
+      "change": 0,
+      "classes": [2, 3],
+      "senateParty": "R",
+      "special": false,
+      "votes2024": {
+        "D": 499599,
+        "R": 1036213,
+        "total": 1566173
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 2336434,
+          "seats": 8
+        },
+        {
+          "year": 1950,
+          "population": 2233351,
+          "seats": 6
+        },
+        {
+          "year": 1960,
+          "population": 2328284,
+          "seats": 6
+        },
+        {
+          "year": 1970,
+          "population": 2585486,
+          "seats": 6
+        },
+        {
+          "year": 1980,
+          "population": 3025266,
+          "seats": 6
+        },
+        {
+          "year": 1990,
+          "population": 3157604,
+          "seats": 6
+        },
+        {
+          "year": 2000,
+          "population": 3458819,
+          "seats": 5
+        },
+        {
+          "year": 2010,
+          "population": 3764882,
+          "seats": 5
+        },
+        {
+          "year": 2020,
+          "population": 3963516,
+          "seats": 5
+        }
+      ]
+    },
+    {
+      "code": "OR",
+      "name": "Oregon",
+      "region": "West",
+      "population": 4241500,
+      "seats": 6,
+      "change": 1,
+      "classes": [2, 3],
+      "senateParty": "D",
+      "special": false,
+      "votes2024": {
+        "D": 1240600,
+        "R": 919480,
+        "total": 2244493
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 1089684,
+          "seats": 4
+        },
+        {
+          "year": 1950,
+          "population": 1521341,
+          "seats": 4
+        },
+        {
+          "year": 1960,
+          "population": 1768687,
+          "seats": 4
+        },
+        {
+          "year": 1970,
+          "population": 2110810,
+          "seats": 4
+        },
+        {
+          "year": 1980,
+          "population": 2632663,
+          "seats": 5
+        },
+        {
+          "year": 1990,
+          "population": 2853733,
+          "seats": 5
+        },
+        {
+          "year": 2000,
+          "population": 3428543,
+          "seats": 5
+        },
+        {
+          "year": 2010,
+          "population": 3848606,
+          "seats": 5
+        },
+        {
+          "year": 2020,
+          "population": 4241500,
+          "seats": 6
+        }
+      ]
+    },
+    {
+      "code": "PA",
+      "name": "Pennsylvania",
+      "region": "Northeast",
+      "population": 13011844,
+      "seats": 17,
+      "change": -1,
+      "classes": [1, 3],
+      "senateParty": null,
+      "special": false,
+      "votes2024": {
+        "D": 3423042,
+        "R": 3543308,
+        "total": 7058732
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 9900180,
+          "seats": 33
+        },
+        {
+          "year": 1950,
+          "population": 10498012,
+          "seats": 30
+        },
+        {
+          "year": 1960,
+          "population": 11319366,
+          "seats": 27
+        },
+        {
+          "year": 1970,
+          "population": 11884314,
+          "seats": 25
+        },
+        {
+          "year": 1980,
+          "population": 11866728,
+          "seats": 23
+        },
+        {
+          "year": 1990,
+          "population": 11924710,
+          "seats": 21
+        },
+        {
+          "year": 2000,
+          "population": 12300670,
+          "seats": 19
+        },
+        {
+          "year": 2010,
+          "population": 12734905,
+          "seats": 18
+        },
+        {
+          "year": 2020,
+          "population": 13011844,
+          "seats": 17
+        }
+      ]
+    },
+    {
+      "code": "RI",
+      "name": "Rhode Island",
+      "region": "Northeast",
+      "population": 1098163,
+      "seats": 2,
+      "change": 0,
+      "classes": [1, 2],
+      "senateParty": "D",
+      "special": false,
+      "votes2024": {
+        "D": 285156,
+        "R": 214406,
+        "total": 513386
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 713346,
+          "seats": 2
+        },
+        {
+          "year": 1950,
+          "population": 791896,
+          "seats": 2
+        },
+        {
+          "year": 1960,
+          "population": 859488,
+          "seats": 2
+        },
+        {
+          "year": 1970,
+          "population": 957798,
+          "seats": 2
+        },
+        {
+          "year": 1980,
+          "population": 947154,
+          "seats": 2
+        },
+        {
+          "year": 1990,
+          "population": 1005984,
+          "seats": 2
+        },
+        {
+          "year": 2000,
+          "population": 1049662,
+          "seats": 2
+        },
+        {
+          "year": 2010,
+          "population": 1055247,
+          "seats": 2
+        },
+        {
+          "year": 2020,
+          "population": 1098163,
+          "seats": 2
+        }
+      ]
+    },
+    {
+      "code": "SC",
+      "name": "South Carolina",
+      "region": "South",
+      "population": 5124712,
+      "seats": 7,
+      "change": 0,
+      "classes": [2, 3],
+      "senateParty": "R",
+      "special": false,
+      "votes2024": {
+        "D": 1028452,
+        "R": 1483747,
+        "total": 2548140
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 1899804,
+          "seats": 6
+        },
+        {
+          "year": 1950,
+          "population": 2117027,
+          "seats": 6
+        },
+        {
+          "year": 1960,
+          "population": 2382594,
+          "seats": 6
+        },
+        {
+          "year": 1970,
+          "population": 2617320,
+          "seats": 6
+        },
+        {
+          "year": 1980,
+          "population": 3119208,
+          "seats": 6
+        },
+        {
+          "year": 1990,
+          "population": 3505707,
+          "seats": 6
+        },
+        {
+          "year": 2000,
+          "population": 4025061,
+          "seats": 6
+        },
+        {
+          "year": 2010,
+          "population": 4645975,
+          "seats": 7
+        },
+        {
+          "year": 2020,
+          "population": 5124712,
+          "seats": 7
+        }
+      ]
+    },
+    {
+      "code": "SD",
+      "name": "South Dakota",
+      "region": "Midwest",
+      "population": 887770,
+      "seats": 1,
+      "change": 0,
+      "classes": [2, 3],
+      "senateParty": "R",
+      "special": false,
+      "votes2024": {
+        "D": 146859,
+        "R": 272081,
+        "total": 428922
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 642961,
+          "seats": 2
+        },
+        {
+          "year": 1950,
+          "population": 652740,
+          "seats": 2
+        },
+        {
+          "year": 1960,
+          "population": 680514,
+          "seats": 2
+        },
+        {
+          "year": 1970,
+          "population": 673247,
+          "seats": 2
+        },
+        {
+          "year": 1980,
+          "population": 690178,
+          "seats": 1
+        },
+        {
+          "year": 1990,
+          "population": 699999,
+          "seats": 1
+        },
+        {
+          "year": 2000,
+          "population": 756874,
+          "seats": 1
+        },
+        {
+          "year": 2010,
+          "population": 819761,
+          "seats": 1
+        },
+        {
+          "year": 2020,
+          "population": 887770,
+          "seats": 1
+        }
+      ]
+    },
+    {
+      "code": "TN",
+      "name": "Tennessee",
+      "region": "South",
+      "population": 6916897,
+      "seats": 9,
+      "change": 0,
+      "classes": [1, 2],
+      "senateParty": "R",
+      "special": false,
+      "votes2024": {
+        "D": 1056265,
+        "R": 1966865,
+        "total": 3063942
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 2915841,
+          "seats": 10
+        },
+        {
+          "year": 1950,
+          "population": 3291718,
+          "seats": 9
+        },
+        {
+          "year": 1960,
+          "population": 3567089,
+          "seats": 9
+        },
+        {
+          "year": 1970,
+          "population": 3961060,
+          "seats": 8
+        },
+        {
+          "year": 1980,
+          "population": 4590750,
+          "seats": 9
+        },
+        {
+          "year": 1990,
+          "population": 4896641,
+          "seats": 9
+        },
+        {
+          "year": 2000,
+          "population": 5700037,
+          "seats": 9
+        },
+        {
+          "year": 2010,
+          "population": 6375431,
+          "seats": 9
+        },
+        {
+          "year": 2020,
+          "population": 6916897,
+          "seats": 9
+        }
+      ]
+    },
+    {
+      "code": "TX",
+      "name": "Texas",
+      "region": "South",
+      "population": 29183290,
+      "seats": 38,
+      "change": 2,
+      "classes": [1, 2],
+      "senateParty": "R",
+      "special": false,
+      "votes2024": {
+        "D": 4835250,
+        "R": 6393597,
+        "total": 11388674
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 6414824,
+          "seats": 21
+        },
+        {
+          "year": 1950,
+          "population": 7711194,
+          "seats": 22
+        },
+        {
+          "year": 1960,
+          "population": 9579677,
+          "seats": 23
+        },
+        {
+          "year": 1970,
+          "population": 11298787,
+          "seats": 24
+        },
+        {
+          "year": 1980,
+          "population": 14228383,
+          "seats": 27
+        },
+        {
+          "year": 1990,
+          "population": 17059805,
+          "seats": 30
+        },
+        {
+          "year": 2000,
+          "population": 20903994,
+          "seats": 32
+        },
+        {
+          "year": 2010,
+          "population": 25268418,
+          "seats": 36
+        },
+        {
+          "year": 2020,
+          "population": 29183290,
+          "seats": 38
+        }
+      ]
+    },
+    {
+      "code": "UT",
+      "name": "Utah",
+      "region": "West",
+      "population": 3275252,
+      "seats": 4,
+      "change": 0,
+      "classes": [1, 3],
+      "senateParty": null,
+      "special": false,
+      "votes2024": {
+        "D": 562566,
+        "R": 883818,
+        "total": 1488494
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 550310,
+          "seats": 2
+        },
+        {
+          "year": 1950,
+          "population": 688862,
+          "seats": 2
+        },
+        {
+          "year": 1960,
+          "population": 890627,
+          "seats": 2
+        },
+        {
+          "year": 1970,
+          "population": 1067810,
+          "seats": 2
+        },
+        {
+          "year": 1980,
+          "population": 1461037,
+          "seats": 3
+        },
+        {
+          "year": 1990,
+          "population": 1727784,
+          "seats": 3
+        },
+        {
+          "year": 2000,
+          "population": 2236714,
+          "seats": 3
+        },
+        {
+          "year": 2010,
+          "population": 2770765,
+          "seats": 4
+        },
+        {
+          "year": 2020,
+          "population": 3275252,
+          "seats": 4
+        }
+      ]
+    },
+    {
+      "code": "VT",
+      "name": "Vermont",
+      "region": "Northeast",
+      "population": 643503,
+      "seats": 1,
+      "change": 0,
+      "classes": [1, 3],
+      "senateParty": null,
+      "special": false,
+      "votes2024": {
+        "D": 235791,
+        "R": 119395,
+        "total": 369422
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 359231,
+          "seats": 1
+        },
+        {
+          "year": 1950,
+          "population": 377747,
+          "seats": 1
+        },
+        {
+          "year": 1960,
+          "population": 389881,
+          "seats": 1
+        },
+        {
+          "year": 1970,
+          "population": 448327,
+          "seats": 1
+        },
+        {
+          "year": 1980,
+          "population": 511456,
+          "seats": 1
+        },
+        {
+          "year": 1990,
+          "population": 564964,
+          "seats": 1
+        },
+        {
+          "year": 2000,
+          "population": 609890,
+          "seats": 1
+        },
+        {
+          "year": 2010,
+          "population": 630337,
+          "seats": 1
+        },
+        {
+          "year": 2020,
+          "population": 643503,
+          "seats": 1
+        }
+      ]
+    },
+    {
+      "code": "VA",
+      "name": "Virginia",
+      "region": "South",
+      "population": 8654542,
+      "seats": 11,
+      "change": 0,
+      "classes": [1, 2],
+      "senateParty": "D",
+      "special": false,
+      "votes2024": {
+        "D": 2333778,
+        "R": 2074097,
+        "total": 4503288
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 2677773,
+          "seats": 9
+        },
+        {
+          "year": 1950,
+          "population": 3318680,
+          "seats": 10
+        },
+        {
+          "year": 1960,
+          "population": 3966949,
+          "seats": 10
+        },
+        {
+          "year": 1970,
+          "population": 4690742,
+          "seats": 10
+        },
+        {
+          "year": 1980,
+          "population": 5346279,
+          "seats": 10
+        },
+        {
+          "year": 1990,
+          "population": 6216568,
+          "seats": 11
+        },
+        {
+          "year": 2000,
+          "population": 7100702,
+          "seats": 11
+        },
+        {
+          "year": 2010,
+          "population": 8037736,
+          "seats": 11
+        },
+        {
+          "year": 2020,
+          "population": 8654542,
+          "seats": 11
+        }
+      ]
+    },
+    {
+      "code": "WA",
+      "name": "Washington",
+      "region": "West",
+      "population": 7715946,
+      "seats": 10,
+      "change": 0,
+      "classes": [1, 3],
+      "senateParty": null,
+      "special": false,
+      "votes2024": {
+        "D": 2245849,
+        "R": 1530923,
+        "total": 3924243
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 1736191,
+          "seats": 6
+        },
+        {
+          "year": 1950,
+          "population": 2378963,
+          "seats": 7
+        },
+        {
+          "year": 1960,
+          "population": 2853214,
+          "seats": 7
+        },
+        {
+          "year": 1970,
+          "population": 3443487,
+          "seats": 7
+        },
+        {
+          "year": 1980,
+          "population": 4130163,
+          "seats": 8
+        },
+        {
+          "year": 1990,
+          "population": 4887941,
+          "seats": 9
+        },
+        {
+          "year": 2000,
+          "population": 5908684,
+          "seats": 9
+        },
+        {
+          "year": 2010,
+          "population": 6753369,
+          "seats": 10
+        },
+        {
+          "year": 2020,
+          "population": 7715946,
+          "seats": 10
+        }
+      ]
+    },
+    {
+      "code": "WV",
+      "name": "West Virginia",
+      "region": "South",
+      "population": 1795045,
+      "seats": 2,
+      "change": -1,
+      "classes": [1, 2],
+      "senateParty": "R",
+      "special": false,
+      "votes2024": {
+        "D": 214309,
+        "R": 533556,
+        "total": 762582
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 1901974,
+          "seats": 6
+        },
+        {
+          "year": 1950,
+          "population": 2005552,
+          "seats": 6
+        },
+        {
+          "year": 1960,
+          "population": 1860421,
+          "seats": 5
+        },
+        {
+          "year": 1970,
+          "population": 1763331,
+          "seats": 4
+        },
+        {
+          "year": 1980,
+          "population": 1949644,
+          "seats": 4
+        },
+        {
+          "year": 1990,
+          "population": 1801625,
+          "seats": 3
+        },
+        {
+          "year": 2000,
+          "population": 1813077,
+          "seats": 3
+        },
+        {
+          "year": 2010,
+          "population": 1859815,
+          "seats": 3
+        },
+        {
+          "year": 2020,
+          "population": 1795045,
+          "seats": 2
+        }
+      ]
+    },
+    {
+      "code": "WI",
+      "name": "Wisconsin",
+      "region": "Midwest",
+      "population": 5897473,
+      "seats": 8,
+      "change": 0,
+      "classes": [1, 3],
+      "senateParty": null,
+      "special": false,
+      "votes2024": {
+        "D": 1668229,
+        "R": 1697626,
+        "total": 3422918
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 3137587,
+          "seats": 10
+        },
+        {
+          "year": 1950,
+          "population": 3434575,
+          "seats": 10
+        },
+        {
+          "year": 1960,
+          "population": 3951777,
+          "seats": 10
+        },
+        {
+          "year": 1970,
+          "population": 4447013,
+          "seats": 9
+        },
+        {
+          "year": 1980,
+          "population": 4705335,
+          "seats": 9
+        },
+        {
+          "year": 1990,
+          "population": 4906745,
+          "seats": 9
+        },
+        {
+          "year": 2000,
+          "population": 5371210,
+          "seats": 8
+        },
+        {
+          "year": 2010,
+          "population": 5698230,
+          "seats": 8
+        },
+        {
+          "year": 2020,
+          "population": 5897473,
+          "seats": 8
+        }
+      ]
+    },
+    {
+      "code": "WY",
+      "name": "Wyoming",
+      "region": "West",
+      "population": 577719,
+      "seats": 1,
+      "change": 0,
+      "classes": [1, 2],
+      "senateParty": "R",
+      "special": false,
+      "votes2024": {
+        "D": 69527,
+        "R": 192633,
+        "total": 269048
+      },
+      "history": [
+        {
+          "year": 1940,
+          "population": 250742,
+          "seats": 1
+        },
+        {
+          "year": 1950,
+          "population": 290529,
+          "seats": 1
+        },
+        {
+          "year": 1960,
+          "population": 330066,
+          "seats": 1
+        },
+        {
+          "year": 1970,
+          "population": 335719,
+          "seats": 1
+        },
+        {
+          "year": 1980,
+          "population": 470816,
+          "seats": 1
+        },
+        {
+          "year": 1990,
+          "population": 455975,
+          "seats": 1
+        },
+        {
+          "year": 2000,
+          "population": 495304,
+          "seats": 1
+        },
+        {
+          "year": 2010,
+          "population": 568300,
+          "seats": 1
+        },
+        {
+          "year": 2020,
+          "population": 577719,
+          "seats": 1
+        }
+      ]
+    }
+  ],
+  "houseHistory": [
+    {
+      "year": 1996,
+      "D": 207,
+      "R": 226,
+      "other": 2,
+      "unresolved": 0
+    },
+    {
+      "year": 1998,
+      "D": 211,
+      "R": 223,
+      "other": 1,
+      "unresolved": 0
+    },
+    {
+      "year": 2000,
+      "D": 212,
+      "R": 221,
+      "other": 2,
+      "unresolved": 0
+    },
+    {
+      "year": 2002,
+      "D": 205,
+      "R": 229,
+      "other": 1,
+      "unresolved": 0
+    },
+    {
+      "year": 2004,
+      "D": 202,
+      "R": 232,
+      "other": 1,
+      "unresolved": 0
+    },
+    {
+      "year": 2006,
+      "D": 233,
+      "R": 202,
+      "other": 0,
+      "unresolved": 0
+    },
+    {
+      "year": 2008,
+      "D": 257,
+      "R": 178,
+      "other": 0,
+      "unresolved": 0
+    },
+    {
+      "year": 2010,
+      "D": 193,
+      "R": 242,
+      "other": 0,
+      "unresolved": 0
+    },
+    {
+      "year": 2012,
+      "D": 201,
+      "R": 234,
+      "other": 0,
+      "unresolved": 0
+    },
+    {
+      "year": 2014,
+      "D": 188,
+      "R": 247,
+      "other": 0,
+      "unresolved": 0
+    },
+    {
+      "year": 2016,
+      "D": 194,
+      "R": 241,
+      "other": 0,
+      "unresolved": 0
+    },
+    {
+      "year": 2018,
+      "D": 235,
+      "R": 199,
+      "other": 0,
+      "unresolved": 1
+    },
+    {
+      "year": 2020,
+      "D": 222,
+      "R": 212,
+      "other": 0,
+      "unresolved": 1
+    },
+    {
+      "year": 2022,
+      "D": 213,
+      "R": 222,
+      "other": 0,
+      "unresolved": 0
+    },
+    {
+      "year": 2024,
+      "D": 215,
+      "R": 220,
+      "other": 0,
+      "unresolved": 0
+    }
+  ]
+}

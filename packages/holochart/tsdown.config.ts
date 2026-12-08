@@ -13,6 +13,16 @@ import {
   dtsWithoutMapComment,
   productionPlugins,
 } from '../../scripts/build/tsdown-preset.ts';
+import { basicScriptWorkerPlugin } from '../../scripts/build/basic-script-worker.ts';
+import { statsScriptWorkerPlugin } from '../../scripts/build/stats-script-worker.ts';
+import { financeScriptStreamPlugin } from '../../scripts/build/finance-script-stream.ts';
+import { financeScriptViewPlugin } from '../../scripts/build/finance-script-view.ts';
+import { scriptAssetBasePlugin } from '../../scripts/build/script-asset-base.ts';
+import {
+  svgScriptExportPlugin,
+  svgScriptRendererPlugin,
+} from '../../scripts/build/svg-script-export.ts';
+import { worker3DScriptPlugin } from '../../scripts/build/3d-script-worker.ts';
 import pkg from './package.json' with { type: 'json' };
 
 const source = (file: string): string => fileURLToPath(new URL(file, import.meta.url));
@@ -35,6 +45,28 @@ function scriptFontFilesPlugin() {
       if (!importer || !source.endsWith('default-font-files.ts')) return null;
       const id = path.resolve(path.dirname(importer), source);
       return FONT_FILES_MODULE.test(id) ? SCRIPT_FONT_FILES : null;
+    },
+  };
+}
+
+/** A single-file script already contains trace drawing; omit its ESM loading adapters. */
+function scriptTraceRendererPlugin() {
+  return {
+    name: 'holochart:script-trace-renderer',
+    load: {
+      filter: {
+        id: /[\\/]traces-(?:stats[\\/]src[\\/](?:contour|parcoords|parcats)|hier[\\/]src[\\/](?:treemap|sunburst|sankey)|finance[\\/]src[\\/]indicator)[\\/]renderer\.ts$/,
+      },
+      handler: (id: string) => {
+        const family = path.basename(path.dirname(id));
+        const factory =
+          family === 'contour'
+            ? 'createContourRenderer'
+            : family === 'treemap'
+              ? 'rectRenderer'
+              : `${family}Renderer`;
+        return `export { ${factory} } from "./plot.ts";\n`;
+      },
     },
   };
 }
@@ -91,7 +123,12 @@ const VERSION_DEFINE = { __HOLOCHART_VERSION__: JSON.stringify(pkg.version) };
  *   (`@mk7s/holochart/geo`, ADR-026): it registers the geo package, which `dist/index.js` never
  *   imports (`tests/bundle/esm-no-geo.spec.ts`). A third, `dist/graph.js` + `dist/graph.d.ts`
  *   (`@mk7s/holochart/graph`, ADR-029), does the same for the graph package
- *   (`tests/bundle/esm-no-graph.spec.ts`).
+ *   (`tests/bundle/esm-no-graph.spec.ts`), and a fourth, `dist/decisiontree.js` +
+ *   `dist/decisiontree.d.ts` (`@mk7s/holochart/decisiontree`, ADR-030), for the `decisiontree`
+ *   trace alone (`tests/bundle/esm-no-decisiontree.spec.ts`). A fifth, `dist/distributions.js` +
+ *   `dist/distributions.d.ts` (`@mk7s/holochart/distributions`, backlog V3-C2), registers the
+ *   `ridgeline`, `horizon` and `beeswarm` traces of the stats package, which `dist/index.js` leaves
+ *   out (`tests/bundle/esm-no-distributions.spec.ts`).
  * - `dist/holochart.iife.min.js`: self-contained, minified IIFE for `<script>` / CDN use, exposing
  *   `window.Holochart`: the 2D bundle (`src/iife.ts`, everything but the 3D package). Everything is
  *   bundled, including `three` (which no longer ships a UMD or global build). Workspace packages
@@ -109,7 +146,14 @@ const VERSION_DEFINE = { __HOLOCHART_VERSION__: JSON.stringify(pkg.version) };
  */
 export default defineConfig([
   {
-    entry: ['src/index.ts', 'src/geo.ts', 'src/graph.ts'],
+    entry: [
+      'src/index.ts',
+      'src/geo.ts',
+      'src/graph.ts',
+      'src/decisiontree.ts',
+      'src/distributions.ts',
+      'src/plotly.ts',
+    ],
     format: 'esm',
     platform: 'neutral',
     target: 'es2022',
@@ -135,12 +179,40 @@ export default defineConfig([
     plugins: [
       ...productionPlugins(),
       scriptFontFilesPlugin(),
+      scriptTraceRendererPlugin(),
+      scriptAssetBasePlugin(),
+      svgScriptExportPlugin(),
+      statsScriptWorkerPlugin(),
+      financeScriptStreamPlugin(),
+      financeScriptViewPlugin(),
+      basicScriptWorkerPlugin(),
       scriptWithoutTraceA11yPlugin(),
       iife2DPlugin(source('./src/iife/host.ts')),
     ],
     inputOptions: SOURCE_CONDITIONS,
     // The font files (and their license) the script loads, next to it.
     copy: [{ from: '../render/fonts/*', to: 'dist/fonts' }],
+  },
+  {
+    entry: { 'holochart-svg-export': '../runtime/src/export/svg.ts' },
+    format: 'esm',
+    platform: 'browser',
+    target: 'es2022',
+    minify: true,
+    dts: false,
+    clean: false,
+    deps: { alwaysBundle: [/^@mk7s\/holochart-render$/] },
+    plugins: [svgScriptRendererPlugin()],
+  },
+  {
+    entry: { 'holochart-pdf-export': '../runtime/src/export/pdf.ts' },
+    format: 'esm',
+    platform: 'browser',
+    target: 'es2022',
+    minify: true,
+    dts: false,
+    clean: false,
+    deps: { alwaysBundle: [/.*/], onlyBundle: false },
   },
   {
     entry: { 'holochart-3d': 'src/iife-3d.ts' },
@@ -161,6 +233,7 @@ export default defineConfig([
     define: VERSION_DEFINE,
     plugins: [
       ...productionPlugins(),
+      worker3DScriptPlugin(),
       iife3DAddonPlugin({
         threeModule: source('./src/iife/three.ts'),
         entry: source('./src/iife-3d.ts'),

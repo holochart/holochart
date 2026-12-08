@@ -21,12 +21,18 @@ export function barpolarHoverPoints(
   calc: PolarCalc,
   trace: FullTrace,
   query: HoverQuery,
-  _ctx: HoverContext,
+  ctx: HoverContext,
 ): HoverPoint[] {
   const sp = calc.subplot;
   const px = sp ? barPixels(calc, sp) : undefined;
-  if (!sp || !px || query.cx === undefined || query.cy === undefined) return [];
-  const [gx, gy] = sp.toGeometric(query.cx, query.cy);
+  if (!sp || !px) return [];
+  const coordinates = query.frame?.id === sp.id ? query.coordinates : undefined;
+  if (!coordinates && (query.cx === undefined || query.cy === undefined)) return [];
+  const radius = coordinates ? sp.r2px(coordinates.r!) : 0;
+  const geometricAngle = coordinates ? sp.c2g(coordinates.theta!) : 0;
+  const [gx, gy] = coordinates
+    ? [radius * Math.cos(geometricAngle), radius * Math.sin(geometricAngle)]
+    : sp.toGeometric(query.cx!, query.cy!);
   if (!sp.inside(gx, gy)) return [];
   const angle = Math.atan2(gy, gx);
   // On polygon grids a bar's edges follow the polygon: measure radii in its units.
@@ -52,7 +58,7 @@ export function barpolarHoverPoints(
   const i = best;
   const mid = (px.g0[i]! + px.g1[i]!) / 2;
   const rOut = px.rp1[i]! * polygonScale(mid, sp.vangles);
-  const height = query.py + query.cy;
+  const height = ctx.height ?? query.py + (query.cy ?? 0);
   const { fields, labels } = polarPointFields(
     trace,
     i,

@@ -6,11 +6,11 @@
  * stripping).
  */
 import { parentPort } from 'node:worker_threads';
-import { createLayoutHandler } from '../handler.ts';
+import { createGraphHandler } from '../graph-handler.ts';
 import { LAYOUT_PROTOCOL } from '../protocol.ts';
 
 if (!parentPort) throw new Error('node-worker.mjs runs in a worker thread');
 const port = parentPort;
-const handler = createLayoutHandler((response, transfer) => port.postMessage(response, transfer));
+const handler = createGraphHandler((response, transfer) => port.postMessage(response, transfer));
 port.on('message', (message) => void handler.handle(message));
 port.postMessage({ type: 'ready', protocol: LAYOUT_PROTOCOL });

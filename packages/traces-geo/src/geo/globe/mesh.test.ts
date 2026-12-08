@@ -75,6 +75,13 @@ function feature(geometry: Polygon | MultiPolygon): Feature<Polygon | MultiPolyg
  */
 const FLOAT32_ARC = 2 * Math.sqrt(3) * 2 ** -25 * (180 / Math.PI);
 
+/**
+ * For the property over caps: a failing case can take fast-check many minutes to shrink (a cap
+ * of 85° is 60,000 triangles, built and measured anew for each of hundreds of candidates), inside
+ * one synchronous call that Vitest's timeout cannot stop. This stops it.
+ */
+const LIMITS = { interruptAfterTimeLimit: 20_000 } as const;
+
 /** What every mesh must be, whatever it was built from. */
 function expectSound(mesh: SphereMesh, maxEdge = 5): void {
   const { positions, indices, vertexCount, triangleCount } = mesh;
@@ -443,7 +450,7 @@ describe('buildSphereMesh', () => {
           expectBoundary(mesh);
         },
       ),
-      { numRuns: 60 },
+      { numRuns: 60, ...LIMITS },
     );
   });
 

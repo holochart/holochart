@@ -6,6 +6,7 @@
     "@mk7s/holochart": "*",
     "@mk7s/holochart-components": "*",
     "@mk7s/holochart-core": "*",
+    "@mk7s/holochart-export": "*",
     "@mk7s/holochart-express": "*",
     "@mk7s/holochart-locales": "*",
     "@mk7s/holochart-render": "*",

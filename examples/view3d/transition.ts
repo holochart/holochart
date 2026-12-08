@@ -21,6 +21,7 @@ export const meta: ExampleMeta = {
     'transitions',
     '3d-native',
     'holochart-extension',
+    'from-flat-to-deep',
   ],
   // Perspective rendering: SwiftShader rasterizes slightly differently on Linux (CI).
   testTolerance: 0.004,

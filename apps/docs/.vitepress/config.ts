@@ -13,6 +13,7 @@ import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type MarkdownOptions } from 'vitepress';
+import { cpuSdfPlugin } from '../../../scripts/build/cpu-sdf.ts';
 import { holochartCodeTheme } from './code-theme.ts';
 import { exampleSourcesPlugin } from './plugins/example-sources.ts';
 import { buildSidebar, nav } from './sidebar.ts';
@@ -124,7 +125,17 @@ export default defineConfig({
     },
   },
   vite: {
+    // VitePress's Vite 5 optimizer uses esbuild; leave Troika to the regular plugin pipeline.
+    optimizeDeps: {
+      exclude: [
+        'troika-three-text',
+        'troika-three-utils',
+        'troika-worker-utils',
+        'webgl-sdf-generator',
+      ],
+    },
     plugins: [
+      cpuSdfPlugin(),
       sidebarAccessibilityPlugin(),
       searchAccessibilityPlugin(),
       exampleSourcesPlugin({

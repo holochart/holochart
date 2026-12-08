@@ -10,7 +10,7 @@ import type { FullTrace } from '@mk7s/holochart-core';
 import type { ChoroplethCalc } from './calc.ts';
 import { choroplethPointFields } from './hover.ts';
 
-/** The fields of location `i` for selection events (`TraceModule.eventData`). */
+/** The fields of location `i` for selection events (`SyncTraceModule.eventData`). */
 export function choroplethEventData(
   calc: ChoroplethCalc,
   trace: FullTrace,

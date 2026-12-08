@@ -4,6 +4,8 @@
 import type * as holochart from '@mk7s/holochart';
 import type * as holochartGeo from '@mk7s/holochart/geo';
 import type * as holochartGraph from '@mk7s/holochart/graph';
+import type * as holochartDecisionTree from '@mk7s/holochart/decisiontree';
+import type * as holochartDistributions from '@mk7s/holochart/distributions';
 import type * as components from '@mk7s/holochart-components';
 import type * as core from '@mk7s/holochart-core';
 import type * as express from '@mk7s/holochart-express';
@@ -27,6 +29,10 @@ export interface EveryPackage {
   holochartGeo: typeof holochartGeo.tracesGeo;
   // So does its graph entry, for the graph package (ADR-029).
   holochartGraph: typeof holochartGraph.tracesGraph;
+  // And its decisiontree entry, for the decision tree alone (ADR-030).
+  holochartDecisionTree: typeof holochartDecisionTree.tracesDecisionTree;
+  // And its distributions entry, for ridgeline, horizon and beeswarm (backlog V3-C2).
+  holochartDistributions: typeof holochartDistributions.tracesDistributions;
   components: typeof components.builtinComponents;
   core: core.FigureInput;
   express: typeof express.scatter;

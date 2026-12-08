@@ -5,7 +5,7 @@
  * hover. Its axes default to a reversed y and square pixels (`scaleanchor`, set by core's axis
  * defaults as in Plotly). Registered with `register(image)` (ADR-019).
  */
-import type { TraceModule } from '@mk7s/holochart-runtime';
+import type { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { imageAttributes } from './attributes.ts';
 import { calcImage, imageExtremes, type ImageCalc } from './calc.ts';
 import { supplyImageDefaults } from './defaults.ts';
@@ -13,7 +13,7 @@ import { describeImage } from './describe.ts';
 import { imageHoverPoints } from './hover.ts';
 import { imageRenderer } from './plot.ts';
 
-export const image: TraceModule<ImageCalc, typeof imageAttributes.children> = {
+export const image: SyncTraceModule<ImageCalc, typeof imageAttributes.children> = {
   type: 'image',
   categories: ['cartesian', '2dMap', 'noSortingByValue'],
   schema: imageAttributes,

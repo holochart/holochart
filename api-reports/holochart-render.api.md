@@ -9,6 +9,8 @@
 
 import { BufferGeometry } from 'three';
 import { Camera } from 'three';
+import { Color } from 'three';
+import { ColorRepresentation } from 'three';
 import { DataTexture } from 'three';
 import { Group } from 'three';
 import { InstancedBufferAttribute } from 'three';
@@ -28,7 +30,7 @@ import { Vector2 } from 'three';
 import { Vector3 } from 'three';
 import { Vector4 } from 'three';
 import { WebGLRenderer } from 'three';
-import { WebGLRendererParameters } from 'three';
+import { WebGLRenderTarget } from 'three';
 
 // @experimental
 export function acquireColorscaleTexture(resources: ResourceManager, scale: Colorscale, space?: ColorscaleInterpolation): ColorscaleTextureHandle;
@@ -38,6 +40,12 @@ export function acquireInstancedGeometry(resources: ResourceManager, key: string
     geometry: InstancedBufferGeometry;
     release(): void;
 };
+
+// @experimental
+export interface AmbientOcclusionSpec {
+    readonly intensity: number;
+    readonly radius: number;
+}
 
 // @experimental
 export function applyTextCase(text: string, textcase: TextFontTextCase | undefined): string;
@@ -79,6 +87,8 @@ export class ArcPrimitive implements Primitive<ArcData> {
     constructor(ctx: PrimitiveContext, data?: Partial<ArcData>);
     // (undocumented)
     dispose(): void;
+    // @experimental (undocumented)
+    emitVector(emitter: VectorEmitter): boolean;
     get instanceCount(): number;
     readonly object: Mesh;
     get ready(): Promise<void>;
@@ -270,6 +280,31 @@ export function computeSegmentFrame(prev: V2 | undefined, a: V2, b: V2, next: V2
 export function configureText(config: TextConfig): void;
 
 // @experimental
+export interface ContactShadowSpec {
+    readonly blur: number;
+    readonly center: readonly [number, number, number];
+    // (undocumented)
+    readonly height: number;
+    readonly opacity: number;
+    readonly reach: number;
+    readonly width: number;
+}
+
+// @experimental
+export function contextBudget(): Readonly<Record<ContextOwner, number>> & {
+    readonly total: number;
+    readonly limit: number;
+};
+
+// @experimental
+export class ContextBudgetError extends Error {
+    constructor(owner: ContextOwner);
+}
+
+// @experimental
+export type ContextOwner = 'chart' | 'map' | 'shared';
+
+// @experimental
 export function countLineStream(input: LineGeometryInput): number;
 
 // @experimental
@@ -293,7 +328,7 @@ export function createFontMetricsOracle(options?: FontMetricsOracleOptions): Fon
 // Warning: (ae-forgotten-export) The symbol "GpuPickHost" needs to be exported by the entry point index.d.ts
 //
 // @experimental
-export function createGpuPicker(renderer: WebGLRenderer, view: GpuPickView, host?: GpuPickHost): GpuPicker;
+export function createGpuPicker(renderer: GpuPickRenderer, view: GpuPickView, host?: GpuPickHost): GpuPicker;
 
 // @experimental
 export function createHeatmapAxis(edges: ArrayLike<number>, n?: number): HeatmapAxis | undefined;
@@ -747,6 +782,8 @@ export class FillPrimitive implements Primitive<FillData> {
     get current(): Readonly<FillData>;
     // (undocumented)
     dispose(): void;
+    // @experimental (undocumented)
+    emitVector(emitter: VectorEmitter): boolean;
     // (undocumented)
     readonly object: Mesh<BufferGeometry, ShaderMaterial>;
     get polygonCount(): number;
@@ -873,10 +910,20 @@ export function getDefaultFontMetricsOracle(): FontMetricsOracle;
 // @experimental
 export function getDefaultFontURL(): string | undefined;
 
-// @experimental (undocumented)
+// @experimental
 export interface GpuCapabilities {
     readonly max3DTextureSize: number;
     readonly maxTextureSize: number;
+}
+
+// @experimental
+export interface GpuCapabilitySource {
+    // (undocumented)
+    readonly capabilities?: {
+        readonly maxTextureSize?: number;
+    };
+    // (undocumented)
+    getContext?(): unknown;
 }
 
 // @experimental
@@ -888,7 +935,7 @@ export interface GpuPickableOptions {
 
 // @experimental
 export class GpuPicker {
-    constructor(renderer: WebGLRenderer, view: GpuPickView, host?: GpuPickHost);
+    constructor(renderer: GpuPickRenderer, view: GpuPickView, host?: GpuPickHost);
     dispose(): void;
     // (undocumented)
     get disposed(): boolean;
@@ -896,7 +943,7 @@ export class GpuPicker {
     pick(request: GpuPickRequest): Promise<PickResult[]>;
     register(target: Object3D | PickablePrimitive, options?: GpuPickableOptions): number;
     // (undocumented)
-    readonly renderer: WebGLRenderer;
+    readonly renderer: GpuPickRenderer;
     get size(): number;
     unregister(target: Object3D | PickablePrimitive | number): boolean;
     // (undocumented)
@@ -924,6 +971,47 @@ export interface GpuPickerLike {
 interface GpuPickHost {
     activate?(): void;
     readonly size: Readonly<ViewportSize>;
+}
+
+// @experimental
+export interface GpuPickRenderer {
+    // (undocumented)
+    autoClear: boolean;
+    // (undocumented)
+    clear(color?: boolean, depth?: boolean, stencil?: boolean): void;
+    // (undocumented)
+    getActiveCubeFace(): number;
+    // (undocumented)
+    getActiveMipmapLevel(): number;
+    // (undocumented)
+    getClearAlpha(): number;
+    // (undocumented)
+    getClearColor(target: Color): Color;
+    // (undocumented)
+    getContext(): unknown;
+    // (undocumented)
+    getPixelRatio(): number;
+    // (undocumented)
+    getRenderTarget(): WebGLRenderTarget | null;
+    // (undocumented)
+    getSize(target: Vector2): Vector2;
+    // (undocumented)
+    readonly info: {
+        readonly render: {
+            calls: number;
+            triangles: number;
+            points: number;
+            lines: number;
+            frame: number;
+        };
+    };
+    readRenderTargetPixelsAsync(target: WebGLRenderTarget, x: number, y: number, width: number, height: number, buffer: Uint8Array): Promise<unknown>;
+    // (undocumented)
+    render(scene: Scene, camera: Camera): void;
+    // (undocumented)
+    setClearColor(color: ColorRepresentation, alpha?: number): void;
+    // (undocumented)
+    setRenderTarget(target: WebGLRenderTarget | null, cubeFace?: number, mipmapLevel?: number): void;
 }
 
 // @experimental
@@ -1221,6 +1309,8 @@ export class LazyFillPrimitive implements Primitive<FillData> {
     constructor(context: PrimitiveContext, data: FillData);
     // (undocumented)
     dispose(): void;
+    // @experimental (undocumented)
+    emitVector(emitter: VectorEmitter): boolean;
     get fill(): FillPrimitive | null;
     // (undocumented)
     readonly object: Mesh;
@@ -1301,7 +1391,7 @@ export interface LightingSpec {
 // @experimental
 export class LightRig {
     constructor(spec?: LightingSpec);
-    attach(renderer: WebGLRenderer, scene: Scene, invalidate?: () => void): void;
+    attach(renderer: ThreeWebGLBackend, scene: Scene, invalidate?: () => void): void;
     // (undocumented)
     dispose(): void;
     get environment(): Texture | null;
@@ -1429,6 +1519,8 @@ export class LinePrimitive implements Primitive<LineData> {
     constructor(ctx: PrimitiveContext, data?: Partial<LineData>, options?: LinePrimitiveOptions);
     // (undocumented)
     dispose(): void;
+    // @experimental (undocumented)
+    emitVector(emitter: VectorEmitter): boolean;
     get instanceCount(): number;
     readonly object: Mesh<InstancedBufferGeometry, ShaderMaterial>;
     // (undocumented)
@@ -1514,6 +1606,9 @@ export function loadMeshModule(): Promise<MeshModule>;
 
 // @experimental
 export function loadPicker(): Promise<typeof createPicker>;
+
+// @experimental
+export function loadPresentationEffects(): Promise<PresentationModule>;
 
 // @experimental
 export function lutCoord(t: number, size?: number): number;
@@ -1680,6 +1775,8 @@ export class MarkerSet implements Primitive<MarkerData>, PickablePrimitive {
     createPickMaterial(): PickMaterialHandle;
     // (undocumented)
     dispose(): void;
+    // @experimental (undocumented)
+    emitVector(emitter: VectorEmitter): boolean;
     // (undocumented)
     get geometry(): InstancedBufferGeometry;
     // (undocumented)
@@ -1724,6 +1821,9 @@ export const MAX_PICK_ID = 4294967294;
 export const MAX_PICK_RADIUS = 64;
 
 // @experimental
+export const MAX_WEBGL_CONTEXTS = 7;
+
+// @experimental
 export interface MeasuredText {
     ascent: number;
     descent: number;
@@ -1753,7 +1853,7 @@ export function measureText(text: string, font: TextFont, lineHeight?: number): 
 export const MESH_PICK_FRAGMENT = "\nprecision highp float;\nprecision highp int;\n\n\nvec4 holochartEncodePickId(uint id) {\n  uint v = id + 1u;\n  vec4 bytes = vec4(float(v >> 24u), float((v >> 16u) & 255u), float((v >> 8u) & 255u), float(v & 255u));\n  return min((bytes + 0.25) / 255.0, vec4(1.0));\n}\n\n\nflat in uint vPickId;\nout vec4 fragColor;\n\nvoid main() {\n#ifdef PICK_OCCLUDER\n  fragColor = vec4(0.0);\n#else\n  fragColor = holochartEncodePickId(vPickId);\n#endif\n}\n";
 
 // @experimental
-export const MESH_PICK_VERTEX = "\nprecision highp float;\nprecision highp int;\n\nuniform uint uPickBase;\nflat out uint vPickId;\n\nvoid main() {\n  vec4 p = vec4(position, 1.0);\n#ifdef USE_INSTANCING\n  p = instanceMatrix * p;\n#endif\n  gl_Position = projectionMatrix * modelViewMatrix * p;\n#if defined(PICK_VERTEX)\n  vPickId = uPickBase + uint(gl_VertexID);\n#elif defined(PICK_TRIANGLE)\n  // All three vertices of triangle t (non-indexed: vertex ids 3t..3t+2) agree, so the flat\n  // varying is the triangle index whichever vertex is provoking.\n  vPickId = uPickBase + uint(gl_VertexID) / 3u;\n#elif defined(PICK_INSTANCE)\n  vPickId = uPickBase + uint(gl_InstanceID);\n#else\n  vPickId = uPickBase;\n#endif\n}\n";
+export const MESH_PICK_VERTEX = "\nprecision highp float;\nprecision highp int;\n\nuniform uint uPickBase;\nflat out uint vPickId;\n#ifdef PICK_POINTS\nuniform float uPointSize;\nuniform float uPointScale;\nuniform bool uAttenuate;\n#endif\n\nvoid main() {\n  vec4 p = vec4(position, 1.0);\n#ifdef USE_INSTANCING\n  p = instanceMatrix * p;\n#endif\n  gl_Position = projectionMatrix * modelViewMatrix * p;\n#ifdef PICK_POINTS\n  gl_PointSize = uPointSize;\n  if (uAttenuate && projectionMatrix[2][3] == -1.0)\n    gl_PointSize *= uPointScale / -(modelViewMatrix * p).z;\n#endif\n#if defined(PICK_VERTEX)\n  vPickId = uPickBase + uint(gl_VertexID);\n#elif defined(PICK_TRIANGLE)\n  // All three vertices of triangle t (non-indexed: vertex ids 3t..3t+2) agree, so the flat\n  // varying is the triangle index whichever vertex is provoking.\n  vPickId = uPickBase + uint(gl_VertexID) / 3u;\n#elif defined(PICK_INSTANCE)\n  vPickId = uPickBase + uint(gl_InstanceID);\n#else\n  vPickId = uPickBase;\n#endif\n}\n";
 
 // @experimental
 export type MeshColorSource = 'face' | 'intensity-cell' | 'intensity-vertex' | 'uniform' | 'vertex';
@@ -1792,6 +1892,7 @@ export interface MeshData {
     origin: Vec3;
     pick: 'triangle' | 'vertex';
     positions: Float32Array;
+    prepared?: PreparedMeshGeometry | null;
     receiveShadow: boolean;
     // (undocumented)
     reversescale: boolean;
@@ -1921,6 +2022,9 @@ export function normalizeFontWeight(weight: TextFontWeight | undefined): number;
 export type NumericArray = ArrayLike<number>;
 
 // @experimental
+export const OFFSCREEN_MARGIN = "25%";
+
+// @experimental
 export function openTextLink(link: TextLink): void;
 
 // @experimental
@@ -2000,6 +2104,8 @@ export function packHeatmapValues(z: ArrayLike<number>, nx: number, ny: number, 
 export function packRects(data: Pick<RectData, 'x0' | 'x1' | 'y0' | 'y1' | 'z'>, count?: number, out?: {
     rect: Float32Array;
     z: Float32Array;
+    origin?: Vec3;
+    start?: number;
 }): PackedRects;
 
 // @experimental
@@ -2100,14 +2206,14 @@ export interface PickerHost {
     // (undocumented)
     activate?(): void;
     // (undocumented)
-    readonly renderer: WebGLRenderer;
+    readonly renderer: GpuPickRenderer;
     readonly size?: GpuPickHost['size'];
     viewportAt(x: number, y: number): Viewport | null;
 }
 
 // @experimental (undocumented)
 export interface PickerOptions {
-    createGpuPicker?: (renderer: WebGLRenderer, view: GpuPickView, host?: GpuPickHost) => GpuPickerLike;
+    createGpuPicker?: (renderer: GpuPickRenderer, view: GpuPickView, host?: GpuPickHost) => GpuPickerLike;
 }
 
 // @experimental
@@ -2251,6 +2357,8 @@ export class PointIndex {
 // @experimental
 export interface PointIndexOptions {
     nodeSize?: number;
+    // @experimental
+    prepared?: PreparedPointIndex;
 }
 
 // @experimental
@@ -2301,7 +2409,81 @@ export function preloadTextFont(options: {
 export function premultiplyPixels(pixels: RasterPixels, out?: Uint8Array): Uint8Array;
 
 // @experimental
-export function presentedCanvas(renderer: Pick<WebGLRenderer, 'domElement'>): HTMLCanvasElement;
+export interface PreparedMeshGeometry {
+    // (undocumented)
+    readonly bounds: readonly [Vec3, Vec3];
+    // (undocumented)
+    readonly expanded: boolean;
+    // (undocumented)
+    readonly faceEpsilon: number;
+    // (undocumented)
+    readonly index: MeshIndexArray;
+    // (undocumented)
+    readonly intensity: Float32Array | null;
+    // (undocumented)
+    readonly intensityOrigin: number;
+    // (undocumented)
+    readonly normals: Float32Array;
+    // (undocumented)
+    readonly normalScale: Vec3;
+    // (undocumented)
+    readonly positions: Float32Array;
+    // (undocumented)
+    readonly shading: 'flat' | 'smooth';
+    // (undocumented)
+    readonly sourceIndices: MeshIndexArray | null;
+    // (undocumented)
+    readonly sourceIntensity: ArrayLike<number> | null;
+    // (undocumented)
+    readonly sourceNormals: Float32Array | null;
+    // (undocumented)
+    readonly sourceNormalScale: Vec3 | null;
+    // (undocumented)
+    readonly sourcePositions: Float32Array;
+    // (undocumented)
+    readonly vertexEpsilon: number;
+}
+
+// @experimental
+export interface PreparedPointIndex {
+    readonly count: number;
+    readonly ids: Uint32Array;
+    readonly length: number;
+    readonly nodeSize: number;
+    readonly tree?: ArrayBuffer;
+}
+
+// @experimental (undocumented)
+namespace presentation_d_exports {
+    export { AmbientOcclusionSpec, ContactShadowSpec, PresentationPass, PresentationSpec };
+}
+
+// Warning: (ae-forgotten-export) The symbol "presentation_d_exports" needs to be exported by the entry point index.d.ts
+//
+// @experimental
+export type PresentationModule = typeof presentation_d_exports;
+
+// @experimental
+export class PresentationPass implements ViewportPass {
+    // (undocumented)
+    dispose(): void;
+    // (undocumented)
+    render(backend: ThreeWebGLBackend, viewport: Viewport, rect: Readonly<ViewportRect>): void;
+    update(viewport: Viewport, spec: PresentationSpec): void;
+}
+
+// @experimental
+export interface PresentationSpec {
+    // (undocumented)
+    readonly ambientOcclusion: AmbientOcclusionSpec | null;
+    // (undocumented)
+    readonly shadows: ContactShadowSpec | null;
+}
+
+// @experimental
+export function presentedCanvas(renderer: {
+    readonly domElement: HTMLCanvasElement;
+}): HTMLCanvasElement;
 
 // @experimental
 export interface Primitive<TData> {
@@ -2411,7 +2593,7 @@ export interface RasterUniforms extends TransformUniforms, ViewportUniforms {
 }
 
 // @experimental
-export function readGpuCapabilities(renderer: Partial<Pick<WebGLRenderer, 'capabilities' | 'getContext'>>): GpuCapabilities;
+export function readGpuCapabilities(renderer: GpuCapabilitySource): GpuCapabilities;
 
 // @experimental
 export type RectBorderAlign = 'center' | 'inside';
@@ -2455,6 +2637,8 @@ export class RectPrimitive implements Primitive<RectData> {
     constructor(ctx: PrimitiveContext, data?: Partial<RectData>);
     // (undocumented)
     dispose(): void;
+    // @experimental (undocumented)
+    emitVector(emitter: VectorEmitter): boolean;
     get instanceCount(): number;
     readonly object: Mesh;
     get ready(): Promise<void>;
@@ -2462,8 +2646,7 @@ export class RectPrimitive implements Primitive<RectData> {
     setTransform(transform: DataTransform): void;
     // (undocumented)
     setViewport(size: ViewportSize): void;
-    // (undocumented)
-    update(patch: Partial<RectData>): void;
+    update(patch: Partial<RectData>, retained?: number): void;
 }
 
 // @experimental
@@ -2511,10 +2694,79 @@ export interface RegisterFontOptions {
 }
 
 // @experimental
+export const RELEASE_OFFSCREEN_AFTER_MS = 10000;
+
+// @experimental
 export function renderAreaFor(kind: ViewportKind, rect: Readonly<ViewportRect>, clip: Readonly<ViewportRect> | boolean, canvasWidth: number, canvasHeight: number): ViewportRect;
 
 // @experimental
 export function renderedTextFace(face: TextFace): TextFace;
+
+// @experimental
+export interface RendererDriver extends GpuPickRenderer {
+    // (undocumented)
+    readonly capabilities?: {
+        readonly maxTextureSize?: number;
+    };
+    // (undocumented)
+    dispose(): void;
+    // (undocumented)
+    readonly domElement: HTMLCanvasElement;
+    // (undocumented)
+    forceContextLoss(): void;
+    // (undocumented)
+    readonly info: GpuPickRenderer['info'] & {
+        autoReset: boolean;
+        reset(): void;
+    };
+    // (undocumented)
+    readonly renderLists: {
+        dispose(): void;
+    };
+    // (undocumented)
+    setDrawingBufferSize(width: number, height: number, ratio: number): void;
+    // (undocumented)
+    setPixelRatio(ratio: number): void;
+    // (undocumented)
+    setScissor(x: number, y: number, width: number, height: number): void;
+    // (undocumented)
+    setScissorTest(enabled: boolean): void;
+    // (undocumented)
+    setSize(width: number, height: number, updateStyle?: boolean): void;
+    // (undocumented)
+    setViewport(x: number, y: number, width: number, height: number): void;
+}
+
+// @experimental
+export type RendererFactory = (parameters: RendererParameters) => RendererDriver;
+
+// @experimental
+export interface RendererHandle {
+    readonly backend: 'three-webgl';
+    readonly canvas: HTMLCanvasElement;
+    flush(): void;
+    invalidate(): void;
+    // (undocumented)
+    readonly shared: boolean;
+    // (undocumented)
+    readonly size: Readonly<ViewportSize>;
+}
+
+// @experimental
+export interface RendererParameters {
+    // (undocumented)
+    alpha?: boolean;
+    // (undocumented)
+    antialias?: boolean;
+    // (undocumented)
+    powerPreference?: WebGLPowerPreference;
+    // (undocumented)
+    premultipliedAlpha?: boolean;
+    // (undocumented)
+    preserveDrawingBuffer?: boolean;
+    // (undocumented)
+    stencil?: boolean;
+}
 
 // @experimental (undocumented)
 export class RenderLoop {
@@ -2554,6 +2806,8 @@ export class RenderRoot implements ViewportHost {
     activate(): void;
     // (undocumented)
     addViewport(options?: ViewportOptions): Viewport;
+    readonly backend: "three-webgl";
+    get background(): RGBA | null;
     readonly canvas: HTMLCanvasElement;
     // (undocumented)
     get canvasHeight(): number;
@@ -2570,8 +2824,11 @@ export class RenderRoot implements ViewportHost {
     get destroyed(): boolean;
     flush(): void;
     invalidate(): void;
+    // @experimental
+    limitPixelRatio(pixelRatio: number): () => void;
     // (undocumented)
     readonly loop: RenderLoop;
+    get offscreen(): boolean;
     // (undocumented)
     on<K extends keyof RenderRootEvents>(type: K, listener: (payload: RenderRootEvents[K]) => void): () => void;
     readonly overlay: Viewport | null;
@@ -2581,7 +2838,8 @@ export class RenderRoot implements ViewportHost {
         dispose?: boolean;
     }): void;
     // (undocumented)
-    readonly renderer: WebGLRenderer;
+    readonly renderer: RendererDriver;
+    get rendererHandle(): RendererHandle;
     renderNow(): void;
     requestAnimation(): () => void;
     resize(width: number, height: number): void;
@@ -2592,6 +2850,7 @@ export class RenderRoot implements ViewportHost {
     setPixelRatio(pixelRatio: number): void;
     readonly shared: boolean;
     get size(): Readonly<ViewportSize>;
+    get three(): ThreeWebGLBackend;
     viewportAt(px: number, py: number): Viewport | null;
     // (undocumented)
     get viewports(): readonly Viewport[];
@@ -2613,15 +2872,17 @@ export interface RenderRootEvents {
 export interface RenderRootOptions {
     antialias?: boolean;
     background?: RGBA | null;
-    createRenderer?: (parameters: WebGLRendererParameters) => WebGLRenderer;
+    createRenderer?: RendererFactory;
     // (undocumented)
     height?: number;
     maxPixelRatio?: number;
+    offscreen?: 'draw' | 'pause' | 'release';
     overlay?: boolean;
     pixelRatio?: number;
     // (undocumented)
     powerPreference?: WebGLPowerPreference;
     preserveDrawingBuffer?: boolean;
+    releaseOffscreenAfter?: number;
     responsive?: boolean;
     scheduler?: FrameScheduler;
     shared?: 'auto' | boolean;
@@ -2630,6 +2891,9 @@ export interface RenderRootOptions {
 
 // @experimental
 export function reportUserError(error: unknown): void;
+
+// @experimental
+export function reserveWebGLContext(owner: ContextOwner): () => void;
 
 // @experimental
 export function resolveColorDomain(cmin: number, cmax: number, cmid?: null | number): [number, number];
@@ -3046,6 +3310,9 @@ export interface TextLinkPointerEvent {
 }
 
 // @experimental
+export function textMeasurementCount(): number;
+
+// @experimental
 export interface TextMeasurer {
     readonly kind: string;
     vertical(face: TextFace): FontVerticalMetrics;
@@ -3073,6 +3340,8 @@ export class TextPrimitive implements Primitive<TextData> {
     get decorationCount(): number;
     // (undocumented)
     dispose(): void;
+    // @experimental (undocumented)
+    emitVector(emitter: VectorEmitter): boolean;
     readonly object: Object3D;
     get pooledCount(): number;
     get ready(): Promise<void>;
@@ -3183,6 +3452,14 @@ export interface TextTransform {
 }
 
 // @experimental
+export interface ThreeWebGLBackend {
+    // (undocumented)
+    readonly backend: 'three-webgl';
+    // (undocumented)
+    readonly renderer: WebGLRenderer;
+}
+
+// @experimental
 export interface ThrottleClock {
     // (undocumented)
     clearTimeout(handle: unknown): void;
@@ -3225,6 +3502,75 @@ type Vec2 = readonly [number, number];
 
 // @experimental
 export type Vec3 = [number, number, number];
+
+// @experimental
+export interface VectorEmitter {
+    // (undocumented)
+    arc(data: Readonly<ArcData>, transform: Readonly<DataTransform>): boolean;
+    // (undocumented)
+    fill(data: Readonly<FillData>, transform: Readonly<DataTransform>): boolean;
+    // (undocumented)
+    line(data: Readonly<LineData>, transform: Readonly<DataTransform>, dash: readonly number[]): boolean;
+    // (undocumented)
+    markers(data: VectorMarkers): boolean;
+    // (undocumented)
+    rect(data: Readonly<RectData>, transform: Readonly<DataTransform>): boolean;
+    // (undocumented)
+    text(labels: readonly VectorText[]): boolean;
+}
+
+// @experimental
+export interface VectorMarkers {
+    // (undocumented)
+    readonly count: number;
+    // (undocumented)
+    readonly fill: Uint8Array;
+    // (undocumented)
+    readonly positions: Float32Array;
+    // (undocumented)
+    readonly size: Float32Array;
+    // (undocumented)
+    readonly stroke: Uint8Array;
+    readonly style: Float32Array;
+    // (undocumented)
+    readonly transform: DataTransform;
+}
+
+// @experimental
+export interface VectorText {
+    // (undocumented)
+    readonly anchorX: TextAnchorX;
+    // (undocumented)
+    readonly baseline: number;
+    // (undocumented)
+    readonly blockHeight: number;
+    // (undocumented)
+    readonly blockWidth: number;
+    // (undocumented)
+    readonly color: RGBA;
+    // (undocumented)
+    readonly decoration: TextDecorationLines | null;
+    // (undocumented)
+    readonly font: null | string;
+    // (undocumented)
+    readonly fontSize: number;
+    // (undocumented)
+    readonly lineHeight: number;
+    // (undocumented)
+    readonly maxWidth: number;
+    // (undocumented)
+    readonly outline: TextOutline | null;
+    // (undocumented)
+    readonly rotation: number;
+    // (undocumented)
+    readonly text: string;
+    // (undocumented)
+    readonly textAlign: 'center' | 'left' | 'right';
+    // (undocumented)
+    readonly x: number;
+    // (undocumented)
+    readonly y: number;
+}
 
 // @experimental
 export interface View3DAngles {
@@ -3302,6 +3648,8 @@ export class Viewport {
     // (undocumented)
     get clip(): Readonly<ViewportRect> | boolean;
     contains(px: number, py: number): boolean;
+    // @experimental
+    dataTransform: Readonly<DataTransform> | null;
     dispose(): void;
     // (undocumented)
     get disposed(): boolean;
@@ -3318,6 +3666,8 @@ export class Viewport {
     // (undocumented)
     get order(): number;
     set order(value: number);
+    // @experimental
+    pass: ViewportPass | null;
     get primitives(): ReadonlySet<Primitive<unknown>>;
     projector: ViewportProjector | null | undefined;
     get rect(): Readonly<ViewportRect>;
@@ -3345,7 +3695,7 @@ export class Viewport {
     visible: boolean;
 }
 
-// @experimental
+// @experimental (undocumented)
 export interface ViewportHost {
     // (undocumented)
     readonly canvasHeight: number;
@@ -3379,6 +3729,14 @@ export interface ViewportOptions {
 }
 
 // @experimental
+export interface ViewportPass {
+    // (undocumented)
+    dispose(): void;
+    // (undocumented)
+    render(backend: ThreeWebGLBackend, viewport: Viewport, rect: Readonly<ViewportRect>): void;
+}
+
+// @experimental
 export interface ViewportProjector {
     // (undocumented)
     readonly camera: OrthographicCamera | PerspectiveCamera;
@@ -3407,7 +3765,13 @@ export interface ViewportSize {
 }
 
 // @experimental
-export type ViewportSource = Pick<WebGLRenderer, 'getCurrentViewport' | 'getPixelRatio' | 'getRenderTarget'>;
+export interface ViewportSource {
+    // (undocumented)
+    getCurrentViewport(target: Vector4): Vector4;
+    // (undocumented)
+    getPixelRatio(): number;
+    getRenderTarget(): null | object;
+}
 
 // @experimental
 export interface ViewportUniforms {

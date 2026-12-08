@@ -9,6 +9,9 @@ markers, lines, bars and cells are instanced GPU primitives, never one object pe
 axes, legends, hover and themes. Every Plotly chart family is covered: basic, statistical,
 scientific, financial, hierarchical and 3D, plus an Express API for tabular data.
 
+[Why Holochart][why] compares it with plotly.js, d3, Chart.js and ECharts, says when to use
+something else, and links to a [benchmark against plotly.js and d3](docs/perf/comparison.md).
+
 <p>
   <img src="apps/docs/public/gallery/thumbs/candlestick/styled.webp" alt="A styled candlestick chart" width="49%">
   <img src="apps/docs/public/gallery/thumbs/surface/basic.webp" alt="A 3D surface with a colorbar" width="49%">
@@ -16,10 +19,8 @@ scientific, financial, hierarchical and 3D, plus an Express API for tabular data
   <img src="apps/docs/public/gallery/thumbs/view3d/interactive.webp" alt="Stacked bars extruded in a tilted 2.5D view" width="49%">
 </p>
 
-> **Status: alpha.** Holochart is not on npm yet; the first release, `0.1.0-alpha`, will be
-> published on the `alpha` dist-tag. APIs can change between 0.x releases (see the
-> [versioning policy](docs/release/versioning.md)). Until then, run it
-> [from source](#development).
+> **Status: alpha.** `0.1.0-alpha.0` is on npm. APIs can change between 0.x releases (see the
+> [versioning policy](docs/release/versioning.md)).
 
 ## Install
 
@@ -180,6 +181,7 @@ install the runtime and only the packages you use, and `register(...)` them
 | [`@mk7s/holochart`](packages/holochart)                     | Full bundle: everything below registered, 2D and 3D; script-tag builds                     |
 | [`@mk7s/holochart-runtime`](packages/runtime)               | `createChart`, `newPlot`, the update API, events, and `register`                           |
 | [`@mk7s/holochart-core`](packages/core)                     | Figure model, attribute schema, validation, defaults, colors, update planning              |
+| [`@mk7s/holochart-export`](packages/export)                | Node API and CLI for headless PNG, JPEG, WebP, SVG and PDF export (separate install)          |
 | [`@mk7s/holochart-render`](packages/render)                 | three.js engine: renderer, viewports, GPU primitives, text, picking                        |
 | [`@mk7s/holochart-components`](packages/components)         | Axes, title, legend, colorbar, annotations, shapes, modebar, sliders, menus                |
 | [`@mk7s/holochart-traces-basic`](packages/traces-basic)     | scatter, bar, pie, table                                                                   |
@@ -240,6 +242,7 @@ problems privately as described in [SECURITY.md](SECURITY.md).
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 [docs]: https://mk7s.dev/holochart/
+[why]: https://mk7s.dev/holochart/getting-started/why-holochart
 [first-chart]: https://mk7s.dev/holochart/getting-started/first-chart
 [installation]: https://mk7s.dev/holochart/getting-started/installation
 [partial]: https://mk7s.dev/holochart/getting-started/installation#smaller-bundles-with-partial-packages

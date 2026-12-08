@@ -1,3 +1,4 @@
+import { geoCoordinateFrame } from './coordinate-frame.ts';
 /**
  * The geo component (backlog GEO2): draws every geo subplot's base layers — the ocean, land and
  * lakes as batched fills; subunits, countries, coastlines and rivers, the graticule and the frame
@@ -931,7 +932,7 @@ class GeoComponentView implements ComponentView {
    */
   selectArea(x: number, y: number): SelectArea | undefined {
     const sp = this.#subplotAt(x, y);
-    return sp && { id: sp.id, rect: sp.clipRect };
+    return sp && { id: sp.id, rect: sp.clipRect, coordinateFrame: geoCoordinateFrame(sp) };
   }
 
   handlePointer(event: ComponentPointerEvent): boolean {

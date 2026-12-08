@@ -8,6 +8,13 @@ onMounted(() => {
 });
 const sections = computed(() => [
   {
+    id: 'showcases',
+    title: 'Showcases: what only Holochart draws',
+    description:
+      'Big, live and 3D on one page: ten million points filtered as you drag, a 2D race that tilts into 3D, and fifty streaming charts. Each links to its source and a transcript of what screen readers hear.',
+    entries: data.entries.filter((entry) => entry.dataMode === 'showcase'),
+  },
+  {
     id: 'bundled-reports',
     title: 'Reports with bundled data',
     description:
@@ -27,6 +34,7 @@ const sections = computed(() => [
 <template>
   <section class="hc-demo-directory" :data-ready="ready" :data-demo-ready="ready">
     <nav class="hc-demo-jumps" aria-label="Demo collections">
+      <a :href="withBase('/demos/#showcases')">Showcases</a>
       <a :href="withBase('/demos/#bundled-reports')">Bundled reports</a>
       <a :href="withBase('/demos/#live-applications')">Live application</a>
       <a :href="withBase('/gallery/all/?category=demos')">All demo chart examples</a>
@@ -41,8 +49,16 @@ const sections = computed(() => [
           class="hc-demo-card"
           :data-demo-id="entry.slug"
         >
-          <a class="hc-demo-heading" :href="withBase(entry.route)">
+          <a
+            class="hc-demo-heading"
+            :class="{ 'hc-demo-heading--ascii': entry.previewKind === 'ascii' }"
+            :href="withBase(entry.route)"
+          >
+            <pre v-if="entry.previewKind === 'ascii'" class="hc-demo-ascii" aria-hidden="true">{{
+              entry.ascii
+            }}</pre>
             <img
+              v-else
               :src="withBase('/' + entry.thumbnail)"
               :width="entry.thumbnailSize.width"
               :height="entry.thumbnailSize.height"
@@ -56,7 +72,7 @@ const sections = computed(() => [
             </div>
           </a>
           <p class="hc-demo-mode">{{ entry.dataLabel }}</p>
-          <p v-if="entry.previewKind === 'technique'" class="hc-demo-preview-note">
+          <p v-if="entry.previewKind === 'technique' && entry.dataMode === 'live'" class="hc-demo-preview-note">
             Preview: a reusable line chart, not a fetched forecast.
           </p>
           <p class="hc-demo-families">
@@ -129,6 +145,20 @@ const sections = computed(() => [
   flex: 0 0 96px;
   border-radius: 3px;
   background: var(--hc-bg);
+}
+.hc-demo-heading--ascii {
+  flex-direction: column;
+  align-items: stretch;
+}
+.hc-demo-ascii {
+  margin: 0;
+  padding: 6px 4px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #050805;
+  color: #3ddc84;
+  font: 9px/1.25 var(--vp-font-family-mono);
+  white-space: pre;
 }
 .hc-demo-heading div {
   min-width: 0;

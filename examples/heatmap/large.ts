@@ -2,7 +2,7 @@ import { createChart } from '@mk7s/holochart';
 import type { ExampleHandle, ExampleMeta } from '../_lib/types.ts';
 
 /**
- * Perf check for E11.1 (plan target: a 4096 × 4096 heatmap renders in < 100 ms, with pan and zoom
+ * Perf check for E11.1 (C2 target: a 4096 × 4096 heatmap adds < 100 ms above 2×2 startup, with pan and zoom
  * at 60 fps). 16.7 million cells given as 4096 `Float32Array` rows, drawn as one float texture
  * sampled through the colorscale LUT: the first draw converts the rows into the grid, packs and
  * uploads the texture once; pan and zoom only set transform uniforms.

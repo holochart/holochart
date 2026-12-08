@@ -14,7 +14,7 @@ import type { Scale, ScaleOptions, Tick } from './types.ts';
 export type CategoryOrder = (typeof CATEGORY_ORDERS)[number];
 
 /**
- * Per-category trace values for the aggregate orders (`total`/`min`/`max`/`sum`/`mean`/`median`),
+ * Per-category trace values for the aggregate orders (`total`/`min`/`max`/`sum`/`mean`/`median`/`geometric mean`),
  * keyed by category name. What counts as "the value" is up to each trace type (bar length,
  * histogram count, heatmap `z`, …), as in Plotly, so the caller collects it.
  * @internal

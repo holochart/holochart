@@ -16,6 +16,7 @@ import type { TracePlotContext, TraceUpdatePlan, TraceView } from '@mk7s/holocha
 import { traceColorMapping } from '../mesh3d/colors.ts';
 import { sceneOf } from '../scene/layout-defaults.ts';
 import { sceneMeshLighting } from '../scene/lighting-attributes.ts';
+import { sceneClip } from '../scene/clip.ts';
 import { registerScenePickable, unregisterScenePickable } from '../scene/pick.ts';
 import { acquireScene, type Scene3D } from '../scene/scene.ts';
 import type { StreamtubeCalc } from './calc.ts';
@@ -81,7 +82,10 @@ export class StreamtubeView implements TraceView<StreamtubeCalc> {
     const world: Vec3 = [t.scaleX, t.scaleY, t.scaleZ];
     const rebuild =
       !this.#mesh || calc !== this.#calc || world.some((w, a) => w !== this.#world[a]);
-    const style = streamtubeStyle(ctx, calc, () => this.#ctx.invalidate());
+    const style = {
+      ...streamtubeStyle(ctx, calc, () => this.#ctx.invalidate()),
+      clip: sceneClip(scene.layout),
+    };
     if (rebuild) {
       const g = tubeGeometry(calc.streams, calc.radius, calc.dataScale, world);
       const data: MeshInput = {

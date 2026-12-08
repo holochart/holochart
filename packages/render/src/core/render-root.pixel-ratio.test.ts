@@ -2,15 +2,48 @@
 import { Object3D, type WebGLRenderer } from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Primitive } from '../types.ts';
-import { createRenderRoot, type RenderRootOptions } from './render-root.ts';
+import { createRenderRoot as makeRoot, type RenderRootOptions } from './render-root.ts';
 import { presentedCanvas } from './shared-renderer.ts';
 import { createFakeScheduler } from './test-utils.ts';
+
+const roots: ReturnType<typeof makeRoot>[] = [];
+
+describe('temporary resolution limits', () => {
+  it('coordinates overlapping leases and restores the latest requested ratio', () => {
+    const { root } = setup();
+    const a = root.limitPixelRatio(1),
+      b = root.limitPixelRatio(1);
+    expect(root.pixelRatio).toBe(1);
+    root.setPixelRatio(3);
+    expect(root.pixelRatio).toBe(1);
+    a();
+    a();
+    expect(root.pixelRatio).toBe(1);
+    b();
+    expect(root.pixelRatio).toBe(3);
+    const c = root.limitPixelRatio(0.75);
+    expect(root.pixelRatio).toBe(0.75);
+    root.setPixelRatio(0.5);
+    c();
+    expect(root.pixelRatio).toBe(0.5);
+    expect(() => root.limitPixelRatio(0)).toThrow(RangeError);
+    root.destroy();
+    expect(() => c()).not.toThrow();
+    expect(() => root.limitPixelRatio(1)()).not.toThrow();
+  });
+});
+function createRenderRoot(container: HTMLElement, options: RenderRootOptions) {
+  const root = makeRoot(container, options);
+  roots.push(root);
+  return root;
+}
 
 /** Records the renderer calls the root makes; no WebGL involved (as in render-root.test.ts). */
 function createFakeRenderer() {
   const canvas = document.createElement('canvas');
   const calls: string[] = [];
   const renderer = {
+    isWebGLRenderer: true,
     domElement: canvas,
     autoClear: true,
     info: { autoReset: true, reset: vi.fn() },
@@ -99,6 +132,7 @@ function stubMatchMedia(): FakeMediaQuery[] {
 }
 
 afterEach(() => {
+  for (const root of roots.splice(0)) root.destroy();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   document.body.innerHTML = '';
@@ -264,6 +298,21 @@ describe('RenderRoot on a shared renderer: pixel ratio', () => {
     expect(calls).toEqual([]);
     root.renderNow();
     expect(calls[0]).toBe('buffer 1200x900@3');
+  });
+
+  it('keeps temporary quality caps local to a shared-renderer figure', () => {
+    const { mount } = shared();
+    const a = mount(),
+      b = mount();
+    const release = a.limitPixelRatio(1);
+    expect(a.pixelRatio).toBe(1);
+    expect(b.pixelRatio).toBe(2);
+    expect(a.canvas.width).toBe(400);
+    expect(b.canvas.width).toBe(800);
+    a.setPixelRatio(1.5);
+    release();
+    expect(a.pixelRatio).toBe(1.5);
+    expect(b.pixelRatio).toBe(2);
   });
 
   it('activate points the shared renderer at the root: its pixel ratio and its canvas', () => {

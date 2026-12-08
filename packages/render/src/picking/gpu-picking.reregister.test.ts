@@ -157,7 +157,7 @@ describe('GpuPicker re-registration', () => {
     picker.register(wall, { traceIndex: 5, occludeOnly: true });
     const hits = await picker.pick(CENTER);
     const occluder = drawnFor(renders[1]!, wall).material;
-    expect(occluder.colorWrite).toBe(false);
+    expect(occluder.colorWrite).toBe(true);
     expect(occluder.defines).toHaveProperty('PICK_OCCLUDER');
     // It takes no ids any more: the markers start at 0, and the pixel reports marker 0.
     expect(drawnFor(renders[1]!, m.object).base).toBe(0);

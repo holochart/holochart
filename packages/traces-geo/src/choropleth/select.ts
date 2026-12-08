@@ -7,7 +7,11 @@
  */
 import type { FullTrace } from '@mk7s/holochart-core';
 import { pointInPolygon } from '@mk7s/holochart-render';
-import type { HoverContext, SelectionQuery } from '@mk7s/holochart-runtime';
+import {
+  coordinateSelectionContains,
+  type HoverContext,
+  type SelectionQuery,
+} from '@mk7s/holochart-runtime';
 import type { ChoroplethCalc } from './calc.ts';
 
 export function choroplethSelectPoints(
@@ -27,9 +31,17 @@ export function choroplethSelectPoints(
   const y1 = Math.max(query.y[0], query.y[1]);
   const lasso = query.kind === 'lasso' && query.polygon ? query.polygon.flat() : undefined;
   const selected: number[] = [];
+  const coordinates = { lon: 0, lat: 0 };
+  const output: [number, number] = [0, 0];
   for (let k = 0; k < drawn.index.length; k++) {
     const [lon, lat] = (drawn.located[k] as (typeof drawn.located)[number]).point;
     if (Number.isNaN(lon)) continue;
+    if (query.frame && query.pixels) {
+      coordinates.lon = lon;
+      coordinates.lat = lat;
+      if (coordinateSelectionContains(query, coordinates, output)) selected.push(drawn.index[k]!);
+      continue;
+    }
     const p = view.project(lon, lat);
     if (!p) continue;
     const cx = rect.x + p[0];

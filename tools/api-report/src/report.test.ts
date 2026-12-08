@@ -358,4 +358,16 @@ describe('listedBundleProblems', () => {
       'editDistance of @mk7s/demo-core is @internal: @mk7s/demo must not export it',
     ]);
   });
+
+  it('counts what an optional subpath entry exports as exported by the bundle', () => {
+    const withSubpath = { ...bundle, subpaths: ['@mk7s/demo/extra'] };
+    const reports = new Map([
+      ['@mk7s/demo', report('export { validate }')],
+      ['@mk7s/demo/extra', report('export { attr }')],
+      ['@mk7s/demo-core', core],
+    ]);
+    expect(listedBundleProblems(withSubpath, reports)).toEqual([]);
+    reports.delete('@mk7s/demo/extra');
+    expect(listedBundleProblems(withSubpath, reports)).toContain('@mk7s/demo/extra: no report');
+  });
 });

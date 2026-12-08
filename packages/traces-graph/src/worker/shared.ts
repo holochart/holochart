@@ -15,6 +15,9 @@ interface Disposable {
 
 let url: string | URL | undefined;
 let shared: Disposable | undefined;
+const preparing = new Set<AbortController>();
+// Client modules are copied for the lazy facade; connection ownership must be shared too.
+export const graphHosts = new WeakMap<object, unknown>();
 
 /**
  * Serve the worker file from a URL of your own: copy `dist/layout-worker.js` of
@@ -27,8 +30,26 @@ let shared: Disposable | undefined;
  */
 export function setGraphWorkerUrl(address: string | URL | null): void {
   url = address ?? undefined;
+  for (const controller of preparing)
+    controller.abort(new DOMException('The graph worker URL changed', 'AbortError'));
   shared?.dispose();
   shared = undefined;
+}
+
+/** Include pending lazy loads and private copies in chart/hosted-URL cancellation. */
+export function prepareGraphSignal(signal?: AbortSignal) {
+  const controller = new AbortController(),
+    abort = () => controller.abort(signal?.reason);
+  if (signal?.aborted) abort();
+  else signal?.addEventListener('abort', abort, { once: true });
+  preparing.add(controller);
+  return {
+    signal: controller.signal,
+    end() {
+      preparing.delete(controller);
+      signal?.removeEventListener('abort', abort);
+    },
+  };
 }
 
 /** The shared worker, made by `create` (with the address set, if one is) on first use. */

@@ -1,10 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
+import { countContexts } from './contexts.ts';
 
 /**
  * 40 charts on one page, `_dev/interaction-dashboard` (plan E2.16, ADR-023). A browser keeps about
  * 16 WebGL contexts and drops the oldest beyond that; the charts must stay within a budget of
  * four contexts of their own plus one shared renderer, however many there are, and exports must
- * not add to it. The text engine (troika) keeps one more context per page to generate glyphs.
+ * not add to it. The text engine generates glyph bytes on the CPU and needs no extra context.
  *
  * The example: an 8×5 grid of 150 px charts. Charts 0–3 own a context, 4–39 share one. Every tenth
  * chart (9, 19, 29, 39) is a `scatter3d`, the rest are one identical scatter.
@@ -12,8 +13,8 @@ import { expect, test, type Page } from '@playwright/test';
 const EXAMPLE = '_dev/interaction-dashboard';
 const COUNT = 40;
 const DEDICATED = 4;
-/** Contexts on the page: the dedicated ones, the shared renderer and the glyph generator. */
-const CONTEXTS = DEDICATED + 2;
+/** Contexts on the page: the dedicated ones and the shared renderer. */
+const CONTEXTS = DEDICATED + 1;
 
 interface Hook {
   charts: {
@@ -35,31 +36,6 @@ declare global {
     __dashboard?: Hook;
     __contexts?: { created: number; live(): number };
   }
-}
-
-/** Count WebGL contexts as they are created, and how many are still alive. */
-async function countContexts(page: Page): Promise<void> {
-  await page.addInitScript(() => {
-    const contexts: WebGL2RenderingContext[] = [];
-    const getContext = HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext = function (
-      this: HTMLCanvasElement,
-      type: string,
-      ...rest: unknown[]
-    ) {
-      const context = (getContext as (...args: unknown[]) => unknown).call(this, type, ...rest);
-      if (/^webgl/.test(type) && context && !contexts.includes(context as WebGL2RenderingContext)) {
-        contexts.push(context as WebGL2RenderingContext);
-      }
-      return context;
-    } as typeof getContext;
-    window.__contexts = {
-      get created() {
-        return contexts.length;
-      },
-      live: () => contexts.filter((gl) => !gl.isContextLost()).length,
-    };
-  });
 }
 
 async function open(page: Page): Promise<void> {

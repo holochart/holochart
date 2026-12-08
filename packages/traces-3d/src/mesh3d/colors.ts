@@ -21,6 +21,36 @@ import {
 
 type Container = Record<string, unknown>;
 
+interface DeferredAxis {
+  owner: Container;
+  values: (() => ArrayLike<number> | undefined)[];
+  base?: [number, number];
+}
+const DEFERRED = new WeakMap<FullLayout, Map<string, DeferredAxis>>();
+
+/** Deferred worker extents are folded into shared color axes after calc, also on style-only draws. */
+function refreshDeferredColors(fullLayout: FullLayout): void {
+  for (const axis of DEFERRED.get(fullLayout)?.values() ?? []) {
+    axis.base ??= [
+      typeof axis.owner['_min'] === 'number' ? axis.owner['_min'] : Infinity,
+      typeof axis.owner['_max'] === 'number' ? axis.owner['_max'] : -Infinity,
+    ];
+    let [lo, hi] = axis.base;
+    for (const get of axis.values) {
+      const values = get();
+      if (values) {
+        const extent = numericExtent(values);
+        lo = Math.min(lo, extent[0]);
+        hi = Math.max(hi, extent[1]);
+      }
+    }
+    if (lo <= hi) {
+      axis.owner['_min'] = lo;
+      axis.owner['_max'] = hi;
+    }
+  }
+}
+
 /** gl-mesh3d's color for a missing per-vertex / per-face color. */
 const MISSING: readonly number[] = [0.5, 0.5, 0.5, 1];
 
@@ -55,6 +85,7 @@ export function traceColorMapping(
   fullLayout: FullLayout,
   values: ArrayLike<number>,
 ): ReturnType<typeof resolveColorMapping> {
+  refreshDeferredColors(fullLayout);
   return resolveColorMapping({ ...trace, _values: values }, fullLayout, '_values');
 }
 
@@ -99,6 +130,7 @@ export function supplyTraceColoraxisDefaults(
   ctx: LayoutDefaultsContext,
   type: string,
   valuesOf: (trace: FullTrace) => ArrayLike<number> | undefined,
+  deferredValues?: (trace: FullTrace) => (() => ArrayLike<number> | undefined) | undefined,
 ): void {
   for (const trace of ctx.fullData) {
     if (trace.visible === false || trace.type !== type) continue;
@@ -112,6 +144,15 @@ export function supplyTraceColoraxisDefaults(
       { inTrace: false, showscale: true },
     );
     const out = layoutOut[id] as Container | undefined;
+    const deferred = deferredValues?.(trace);
+    if (out && deferred) {
+      let axes = DEFERRED.get(layoutOut);
+      if (!axes) DEFERRED.set(layoutOut, (axes = new Map()));
+      let axis = axes.get(id);
+      if (!axis) axes.set(id, (axis = { owner: out, values: [] }));
+      axis.values.push(deferred);
+      continue;
+    }
     const values = valuesOf(trace);
     if (!out || typeof out !== 'object' || !values) continue;
     const [lo, hi] = numericExtent(values);

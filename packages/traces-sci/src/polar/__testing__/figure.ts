@@ -9,7 +9,7 @@ import {
   type FullLayout,
   type FullTrace,
 } from '@mk7s/holochart-core';
-import type { DomainTraceEntry, TraceModule } from '@mk7s/holochart-runtime';
+import type { DomainTraceEntry, SyncTraceModule } from '@mk7s/holochart-runtime';
 import { barpolar } from '../../barpolar/index.ts';
 import { scatterpolar } from '../../scatterpolar/index.ts';
 import { polarCrossTraceLayout, type PolarCalc } from '../cross-trace.ts';
@@ -30,7 +30,7 @@ export function layoutFigure(figure: FigureInput): LaidOutFigure {
   const calcs: (PolarCalc | undefined)[] = [];
   const entries: DomainTraceEntry<PolarCalc>[] = [];
   fullData.forEach((trace, index) => {
-    const module = trace._module as TraceModule<PolarCalc> | undefined;
+    const module = trace._module as SyncTraceModule<PolarCalc> | undefined;
     if (trace.visible !== true || !module?.calc) {
       calcs.push(undefined);
       return;

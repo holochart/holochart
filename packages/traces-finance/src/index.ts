@@ -18,6 +18,7 @@ export {
   candlestickLayoutAttributes,
 } from './candlestick/index.ts';
 export type { PriceCalc, PriceSlot } from './shared/calc.ts';
+export type { PriceModule } from './shared/stream-loader.ts';
 export {
   waterfall,
   waterfallAttributes,

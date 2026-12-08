@@ -1,6 +1,6 @@
 /**
  * Keyboard stops of the hierarchy and flow traces (backlog S2.14), loaded with the chart's first
- * keyboard focus (`TraceModule.a11y`, `a11y-loader.ts`): every stop is the hover point of a drawn
+ * keyboard focus (`SyncTraceModule.a11y`, `a11y-loader.ts`): every stop is the hover point of a drawn
  * sector, tile, node or link, so its label and announcement read what hovering it shows.
  *
  * - `sunburst`, `treemap`, `icicle`: the drawn nodes of the current `level`. ← / → move between

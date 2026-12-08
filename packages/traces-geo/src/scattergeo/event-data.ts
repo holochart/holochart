@@ -9,7 +9,7 @@ import type { FullTrace } from '@mk7s/holochart-core';
 import type { ScattergeoCalc } from './calc.ts';
 import { geoPointFields } from './hover.ts';
 
-/** The fields of point `i` for selection events (`TraceModule.eventData`). */
+/** The fields of point `i` for selection events (`SyncTraceModule.eventData`). */
 export function scattergeoEventData(
   calc: ScattergeoCalc,
   trace: FullTrace,

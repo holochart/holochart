@@ -8,17 +8,17 @@
  * Deferred: extruded 3D candles (`depth`, P2).
  */
 import type { FullLayout, LayoutDefaultsContext } from '@mk7s/holochart-core';
-import type { TraceModule } from '@mk7s/holochart-runtime';
-import { priceExtremes, type PriceCalc } from '../shared/calc.ts';
+import { priceExtremes } from '../shared/calc.ts';
 import { describePrices } from '../shared/describe.ts';
 import { priceHoverPoints, priceSelectPoints } from '../shared/hover.ts';
 import { candlestickLegendIcon } from '../shared/legend.ts';
 import { candlestickAttributes, candlestickLayoutAttributes } from './attributes.ts';
 import { calcCandlestick, crossTraceCalcCandlestick } from './calc.ts';
 import { supplyCandlestickDefaults, supplyCandlestickLayoutDefaults } from './defaults.ts';
-import { candlestickRenderer } from './plot.ts';
+import { candlestickRenderer } from './renderer.ts';
+import { appendPrices, type PriceModule } from '../shared/stream-loader.ts';
 
-export const candlestick: TraceModule<PriceCalc, typeof candlestickAttributes.children> = {
+export const candlestick: PriceModule<typeof candlestickAttributes.children> = {
   type: 'candlestick',
   categories: ['cartesian', 'showLegend', 'candlestick', 'boxLayout'],
   schema: candlestickAttributes,
@@ -36,6 +36,7 @@ export const candlestick: TraceModule<PriceCalc, typeof candlestickAttributes.ch
     ctx: LayoutDefaultsContext,
   ) => supplyCandlestickLayoutDefaults(layoutIn, layoutOut, ctx),
   calc: calcCandlestick,
+  calcAppend: appendPrices,
   crossTraceCalc: (entries, ctx) => crossTraceCalcCandlestick(entries, ctx.fullLayout),
   extremes: (calc) => priceExtremes(calc),
   plot: candlestickRenderer,

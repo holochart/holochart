@@ -58,9 +58,9 @@ export function run(el: HTMLElement): ExampleHandle {
       const rig = createLightRig(spec);
       rig.setCamera(viewport.camera);
       viewport.scene.add(rig.object);
-      rig.attach(grid.root.renderer, viewport.scene, () => grid.root.invalidate());
+      rig.attach(grid.root.three, viewport.scene, () => grid.root.invalidate());
     });
     await grid.ready();
   })();
-  return { renderer: grid.root.renderer, ready, dispose: () => grid.dispose() };
+  return { renderer: grid.root.three.renderer, ready, dispose: () => grid.dispose() };
 }

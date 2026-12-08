@@ -8,7 +8,7 @@
  * distance (Plotly's marker-radius-aware distance functions).
  */
 import { isArrayLike, type FullTrace } from '@mk7s/holochart-core';
-import { PointIndex } from '@mk7s/holochart-render';
+import { spatial, spatialForHover, type Spatial } from './spatial.ts';
 import type {
   HoverContext,
   HoverPoint,
@@ -26,67 +26,6 @@ import { markerOf, pointColor } from './style.ts';
 
 /** Plotly's minimum hover radius (px): small markers still catch the pointer this far out. */
 const MIN_RADIUS = 3;
-
-interface Spatial {
-  /** The coordinate arrays indexed (stacking replaces a calc's arrays in place). */
-  readonly x: Float64Array;
-  readonly y: Float64Array;
-  readonly index: PointIndex;
-  /** Largest drawn marker radius (px), to widen candidate searches. */
-  readonly maxRadius: number;
-  /** Whether x (resp. y) is sorted ascending over the finite points, for binary search. */
-  readonly xSorted: boolean;
-  readonly ySorted: boolean;
-  /** Bounding box of the finite points (linear). */
-  readonly bounds: readonly [number, number, number, number];
-}
-
-const SPATIAL = new WeakMap<ScatterCalc, Spatial>();
-
-function isSorted(values: Float64Array): boolean {
-  let prev = -Infinity;
-  for (let i = 0; i < values.length; i++) {
-    const v = values[i]!;
-    if (Number.isNaN(v)) continue;
-    if (v < prev) return false;
-    prev = v;
-  }
-  return true;
-}
-
-/** The calc's spatial index and summaries, built on first use (ADR-010). */
-function spatial(calc: ScatterCalc): Spatial {
-  let s = SPATIAL.get(calc);
-  if (s && s.x === calc.x && s.y === calc.y) return s;
-  let maxRadius = 0;
-  const sizes = calc.markerSize;
-  if (typeof sizes === 'number') maxRadius = sizes / 2;
-  else for (let i = 0; i < sizes.length; i++) maxRadius = Math.max(maxRadius, sizes[i]! / 2);
-  let x0 = Infinity;
-  let y0 = Infinity;
-  let x1 = -Infinity;
-  let y1 = -Infinity;
-  for (let i = 0; i < calc.length; i++) {
-    const x = calc.x[i]!;
-    const y = calc.y[i]!;
-    if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
-    if (x < x0) x0 = x;
-    if (x > x1) x1 = x;
-    if (y < y0) y0 = y;
-    if (y > y1) y1 = y;
-  }
-  s = {
-    x: calc.x,
-    y: calc.y,
-    index: new PointIndex(calc.x, calc.y),
-    maxRadius,
-    xSorted: isSorted(calc.x),
-    ySorted: isSorted(calc.y),
-    bounds: [x0, y0, x1, y1],
-  };
-  SPATIAL.set(calc, s);
-  return s;
-}
 
 function radiusAt(calc: ScatterCalc, i: number): number {
   const s = calc.markerSize;
@@ -133,7 +72,9 @@ function rectCandidates(
 }
 
 function hoverClosest(calc: ScatterCalc, q: HoverQuery, sx: number, sy: number): Hit | undefined {
-  const s = spatial(calc);
+  // A huge trace's index may still be building in the background: no hover until it is ready.
+  const s = spatialForHover(calc);
+  if (!s) return undefined;
   const [bx0, by0, bx1, by1] = s.bounds;
   if (!(bx0 <= bx1)) return undefined;
   const evaluate = (candidates: readonly number[]): Hit | undefined => {

@@ -30,7 +30,8 @@
  *
  * Limitations (by design, documented for callers): skinned/morphed meshes pick in their rest
  * pose; materials that change the silhouette in the shader (alphaTest, alpha maps, displacement,
- * logarithmic depth) are picked by their geometry; `Points`/`Line` objects are not picked.
+ * logarithmic depth) are picked by their geometry. Generic points use native square point
+ * footprints; custom point maps and dashed line gaps require a primitive-specific pick shader.
  */
 import {
   Camera,
@@ -44,11 +45,19 @@ import {
   Vector2,
   WebGLRenderTarget,
   type Object3D,
-  type WebGLRenderer,
 } from 'three';
 import type { ViewportRect } from '../core/viewport.ts';
 import type { ViewportSize } from '../types.ts';
+import type { GpuPickRenderer } from './gpu-pick-renderer.ts';
 import { effectiveMeshElement, meshPickCount, MeshPickMaterial } from './mesh-pick-material.ts';
+import {
+  isPointDrawable,
+  isLineDrawable,
+  objectPickElement,
+  objectPickProxy,
+  ObjectPickMaterial,
+  type PickDrawable,
+} from './object-pick-material.ts';
 import { PickHitList, gatherPickHits } from './pick-hits.ts';
 import { PickIdLayout, type PickIdRange } from './pick-id.ts';
 import {
@@ -110,8 +119,10 @@ export interface GpuPickableOptions {
   /** Reported as {@link PickResult.traceIndex}. Default 0. */
   traceIndex?: number;
   /**
-   * Element ids for generic meshes (ignored for pickable primitives). Default: `'instance'` for
-   * `InstancedMesh`, `'object'` otherwise.
+   * Element ids for generic drawables (ignored for pickable primitives). Default: `'instance'`
+   * for `InstancedMesh`, `'vertex'` for `Points`, `'object'` for meshes and lines. Lines in
+   * vertex mode report the segment's provoking endpoint. Points/lines map triangle to vertex
+   * and instance to object.
    */
   element?: MeshPickElement;
   /** Draw depth only: hides pickables behind it but is never reported. Default false. */
@@ -127,14 +138,14 @@ interface Registration {
   element: MeshPickElement | null;
   occludeOnly: boolean;
   readonly proxies: PickProxy[];
-  readonly bySource: Map<Mesh, PickProxy>;
+  readonly bySource: Map<PickDrawable, PickProxy>;
   alive: boolean;
 }
 
 interface PickProxy {
   readonly reg: Registration;
-  readonly source: Mesh;
-  readonly mesh: Mesh;
+  readonly source: PickDrawable;
+  readonly mesh: PickDrawable;
   readonly handle: PickMaterialHandle;
   kind: PickElementKind;
   seen: boolean;
@@ -174,7 +185,7 @@ function isRendered(object: Object3D, scene: Object3D | undefined): boolean {
  * {@link Picker} does this automatically for 3D viewports.
  */
 export class GpuPicker {
-  readonly renderer: WebGLRenderer;
+  readonly renderer: GpuPickRenderer;
   readonly view: GpuPickView;
 
   readonly #host: GpuPickHost | undefined;
@@ -195,7 +206,7 @@ export class GpuPicker {
   #nextId = 1;
   #disposed = false;
 
-  constructor(renderer: WebGLRenderer, view: GpuPickView, host?: GpuPickHost) {
+  constructor(renderer: GpuPickRenderer, view: GpuPickView, host?: GpuPickHost) {
     this.renderer = renderer;
     this.view = view;
     this.#host = host;
@@ -305,6 +316,7 @@ export class GpuPicker {
       const host = this.#host;
       if (host) {
         host.activate?.();
+        renderer.getSize(this.#cssSize);
         canvas.width = host.size.width;
         canvas.height = host.size.height;
         canvas.pixelRatio = host.size.pixelRatio;
@@ -407,10 +419,12 @@ export class GpuPicker {
   }
 
   readonly #visit = (object: Object3D): void => {
-    if ((object as Partial<Mesh>).isMesh) this.#syncMesh(object as Mesh);
+    const drawable = object as PickDrawable;
+    if ((drawable as Mesh).isMesh || isPointDrawable(drawable) || isLineDrawable(drawable))
+      this.#syncMesh(drawable);
   };
 
-  #syncMesh(source: Mesh): void {
+  #syncMesh(source: PickDrawable): void {
     const reg = this.#syncReg!;
     const slot = this.#syncSlot!;
     const proxy = reg.bySource.get(source) ?? this.#createProxy(reg, source);
@@ -421,6 +435,9 @@ export class GpuPicker {
     if (reg.primitive) {
       count = reg.primitive.pickCount;
       kind = reg.primitive.pickKind;
+    } else if (isPointDrawable(source) || isLineDrawable(source)) {
+      kind = objectPickElement(source, reg.element);
+      count = kind === 'vertex' ? (source.geometry.getAttribute('position')?.count ?? 0) : 1;
     } else {
       const element = reg.element ?? (isInstanced(source) ? 'instance' : 'object');
       count = meshPickCount(source, element);
@@ -439,6 +456,9 @@ export class GpuPicker {
       im.count = source.count;
       // InstancedMesh culling would compute instance bounds on the proxy every pick.
       mesh.frustumCulled = false;
+    } else if (isPointDrawable(source)) {
+      // A point's center can be outside the cropped frustum while its pixel footprint overlaps.
+      mesh.frustumCulled = false;
     } else {
       mesh.frustumCulled = source.frustumCulled;
     }
@@ -448,17 +468,22 @@ export class GpuPicker {
     mesh.visible = true;
   }
 
-  #createProxy(reg: Registration, source: Mesh): PickProxy {
+  #createProxy(reg: Registration, source: PickDrawable): PickProxy {
     const handle: PickMaterialHandle = reg.primitive
       ? reg.primitive.createPickMaterial()
-      : new MeshPickMaterial(
-          source,
-          reg.element ?? (isInstanced(source) ? 'instance' : 'object'),
-          reg.occludeOnly,
-        );
-    const mesh = isInstanced(source)
-      ? new InstancedMesh(source.geometry, handle.material, 0)
-      : new Mesh(source.geometry, handle.material);
+      : isPointDrawable(source) || isLineDrawable(source)
+        ? new ObjectPickMaterial(source, reg.element, () => this.#cssSize.y, reg.occludeOnly)
+        : new MeshPickMaterial(
+            source,
+            reg.element ?? (isInstanced(source) ? 'instance' : 'object'),
+            reg.occludeOnly,
+          );
+    const mesh =
+      isPointDrawable(source) || isLineDrawable(source)
+        ? objectPickProxy(source, handle.material)
+        : isInstanced(source)
+          ? new InstancedMesh(source.geometry, handle.material, 0)
+          : new Mesh(source.geometry, handle.material);
     mesh.name = 'holochart:pick-proxy';
     mesh.matrixAutoUpdate = false;
     mesh.matrixWorldAutoUpdate = false;
@@ -574,13 +599,13 @@ export class GpuPicker {
   }
 }
 
-function isInstanced(mesh: Mesh): mesh is InstancedMesh {
+function isInstanced(mesh: PickDrawable): mesh is InstancedMesh {
   return (mesh as Partial<InstancedMesh>).isInstancedMesh === true;
 }
 
 /** Create a GPU picker for one 3D view (plan E2.13). See {@link GpuPicker}. */
 export function createGpuPicker(
-  renderer: WebGLRenderer,
+  renderer: GpuPickRenderer,
   view: GpuPickView,
   host?: GpuPickHost,
 ): GpuPicker {

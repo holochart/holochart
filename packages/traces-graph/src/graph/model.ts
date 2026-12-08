@@ -27,6 +27,7 @@ import { isArrayLike, type FullTrace } from '@mk7s/holochart-core';
 import { TEXT_DEFAULT_FONT, type TextFont, type TextFontWeight } from '@mk7s/holochart-render';
 import { labelContent, measureLabel } from '@mk7s/holochart-traces-basic';
 import type { LayoutGraph } from '../layout/types.ts';
+import { keyOf, treeParents } from '../data/tree-input.ts';
 
 /** Line height of node labels, as a multiple of the font size (scatter's text labels). */
 export const LABEL_LINE_HEIGHT = 1.3;
@@ -107,14 +108,6 @@ function arrayOf(v: unknown): ArrayLike<unknown> | undefined {
 function nodeIndex(v: unknown): number {
   const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN;
   return Number.isInteger(n) && n >= 0 ? n : -1;
-}
-
-/** An id or a parent of tree input: set unless empty (`0` is an id, as in the hierarchy traces). */
-function keyOf(v: unknown): string | undefined {
-  if (v === undefined || v === null || v === '') return undefined;
-  return typeof v === 'number' || typeof v === 'string' || typeof v === 'boolean'
-    ? String(v)
-    : undefined;
 }
 
 /** Whether the trace gives a tree (`parents`) and no links of its own. */
@@ -223,50 +216,13 @@ interface Tree extends Links {
 
 /** Tree input → parents and one link per node with a parent. */
 function treeOf(trace: Container, given: number): Tree {
-  const ids = arrayOf(trace['ids']);
-  const labels = arrayOf(trace['labels']);
-  const parents = arrayOf(trace['parents'])!;
-  const byId = new Map<string, number>();
-  for (let i = 0; i < given; i++) {
-    const id = keyOf(ids?.[i]) ?? keyOf(labels?.[i]);
-    // The first row of an id is the one children attach to.
-    if (id !== undefined && !byId.has(id)) byId.set(id, i);
-  }
-  const implied: string[] = [];
-  const parentOf: number[] = new Array<number>(given).fill(-1);
-  let dropped = 0;
-  for (let i = 0; i < given; i++) {
-    const p = keyOf(parents[i]);
-    if (p === undefined) continue;
-    let at = byId.get(p);
-    if (at === undefined) {
-      at = given + implied.length;
-      byId.set(p, at);
-      implied.push(p);
-    }
-    if (at === i) dropped++;
-    else parentOf[i] = at;
-  }
-  const nodes = given + implied.length;
-  const parent = new Int32Array(nodes).fill(-1);
-  parent.set(parentOf);
-  // Cut every cycle of parents where it closes: 1 = on the path being walked, 2 = known to end.
-  const state = new Uint8Array(nodes);
-  for (let i = 0; i < nodes; i++) {
-    if (state[i] !== 0) continue;
-    let j = i;
-    while (j >= 0 && state[j] === 0) {
-      state[j] = 1;
-      const up = parent[j]!;
-      if (up >= 0 && state[up] === 1) {
-        parent[j] = -1;
-        dropped++;
-        break;
-      }
-      j = up;
-    }
-    for (j = i; j >= 0 && state[j] === 1; j = parent[j]!) state[j] = 2;
-  }
+  const { parent, implied, dropped } = treeParents(
+    arrayOf(trace['ids']),
+    arrayOf(trace['labels']),
+    arrayOf(trace['parents'])!,
+    given,
+  );
+  const nodes = parent.length;
   let count = 0;
   for (let i = 0; i < nodes; i++) if (parent[i]! >= 0) count++;
   const source = new Int32Array(count);

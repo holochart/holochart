@@ -6,6 +6,7 @@
  */
 import type { TracePlotContext, TraceUpdatePlan, TraceView } from '@mk7s/holochart-runtime';
 import { sceneMeshLighting } from '../scene/lighting-attributes.ts';
+import { sceneClip } from '../scene/clip.ts';
 import { sceneOf } from '../scene/layout-defaults.ts';
 import { registerScenePickable, unregisterScenePickable } from '../scene/pick.ts';
 import { acquireScene, type Scene3D } from '../scene/scene.ts';
@@ -61,7 +62,7 @@ export class ConeView implements TraceView<ConeCalc> {
     if (!scene) return;
     if (scene !== this.#scene) this.#detach(ctx);
     this.#scene = scene;
-    const data = coneData(ctx, ctx.calc);
+    const data = { ...coneData(ctx, ctx.calc), clip: sceneClip(scene.layout) };
     if (!this.#cones) {
       this.#cones = new ConeSetPrimitive(ctx.primitives, data);
       ctx.add(this.#cones, scene.viewport);

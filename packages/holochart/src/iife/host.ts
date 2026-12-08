@@ -21,6 +21,10 @@ export interface Lazy3DModules {
   extrusion: Render.ExtrusionModule;
   /** The full bundle's 2.5D view component's view (`view3d/view.ts`). */
   view3d: typeof import('../view3d/view.ts');
+  /** Contact shadows and ambient occlusion (`layout.effects`, V3-D3). */
+  presentation: Render.PresentationModule;
+  /** The full bundle's effects component's view (`effects/view.ts`). */
+  effects: typeof import('../effects/view.ts');
 }
 
 export interface IIFEHost {

@@ -36,6 +36,7 @@
  * `pattern` (plan E8.10, see `pattern.ts`) hatches the fill of the rects that have a shape; its
  * code loads on first use and {@link RectPrimitive.ready} covers it.
  */
+import type { VectorEmitter } from '../vector.ts';
 import {
   DoubleSide,
   DynamicDrawUsage,
@@ -65,7 +66,8 @@ import {
   createUnitQuadTemplate,
   createViewportUniforms,
   expandColor,
-  expandScalar,
+  colorAt,
+  scalarAt,
   snapToDevicePixel,
   type NumericArray,
   type Vec3,
@@ -149,14 +151,18 @@ export interface PackedRects {
 export function packRects(
   data: Pick<RectData, 'x0' | 'y0' | 'x1' | 'y1' | 'z'>,
   count: number = rectCount(data),
-  out?: { rect: Float32Array; z: Float32Array },
+  out?: { rect: Float32Array; z: Float32Array; origin?: Vec3; start?: number },
 ): PackedRects {
   const { x0, y0, x1, y1 } = data;
   const zs = data.z && data.z.length > 0 ? data.z : undefined;
-  const origin: Vec3 = [spanCenter(x0, x1), spanCenter(y0, y1), computeOrigin(zs, undefined)[0]];
+  const origin: Vec3 = out?.origin ?? [
+    spanCenter(x0, x1),
+    spanCenter(y0, y1),
+    computeOrigin(zs, undefined)[0],
+  ];
   const rect = out?.rect ?? new Float32Array(count * 4);
   const z = out?.z ?? new Float32Array(count);
-  for (let i = 0; i < count; i++) {
+  for (let i = out?.start ?? 0; i < count; i++) {
     const ax = x0[i]!;
     const ay = y0[i]!;
     const bx = x1[i]!;
@@ -366,16 +372,25 @@ export class RectPrimitive implements Primitive<RectData> {
     return this.data.pattern ? patternsReady() : RESOLVED;
   }
 
-  update(patch: Partial<RectData>): void {
+  /**
+   * `retained` preserves an unchanged prefix of coordinates and per-instance style. The caller
+   * guarantees that prefix is identical. End growth retains its RTC origin and writes/uploads
+   * the tail only; invalid retain ranges or patterns use the ordinary full update.
+   */
+  update(patch: Partial<RectData>, retained?: number): void {
     if (this.disposed) return;
     const data = this.data as unknown as Record<string, unknown>;
     for (const [key, value] of Object.entries(patch)) {
       if (value !== undefined) data[key] = value;
     }
     const count = rectCount(this.data);
+    const start =
+      retained === this.count && retained > 0 && count >= retained && !this.data.pattern
+        ? retained
+        : 0;
     const resized = count !== this.count;
     let b = this.buffers!;
-    if (count > b.capacity) b = this.reallocate(count);
+    if (count > b.capacity) b = this.reallocate(count, start);
     this.count = count;
     b.geometry.instanceCount = count;
     const all = resized || b !== this.buffers;
@@ -385,19 +400,20 @@ export class RectPrimitive implements Primitive<RectData> {
       const packed = packRects(this.data, count, {
         rect: b.rect.array as Float32Array,
         z: b.z.array as Float32Array,
+        ...(start ? { start, origin: this.origin } : {}),
       });
       this.origin = packed.origin;
-      markRange(b.rect, count);
-      markRange(b.z, count);
+      markRange(b.rect, count, start);
+      markRange(b.z, count, start);
       applyTransformUniforms(this.transformUniforms, this.transform, this.origin);
     }
     if (all || patch.fill !== undefined) {
-      expandColor(this.data.fill, count, b.fill.array as Float32Array);
-      markRange(b.fill, count);
+      packColor(this.data.fill, count, b.fill.array as Float32Array, start);
+      markRange(b.fill, count, start);
     }
     if (all || patch.borderColor !== undefined) {
-      expandColor(this.data.borderColor, count, b.borderColor.array as Float32Array);
-      markRange(b.borderColor, count);
+      packColor(this.data.borderColor, count, b.borderColor.array as Float32Array, start);
+      markRange(b.borderColor, count, start);
     }
     if (all || patch.borderWidth !== undefined || patch.cornerRadius !== undefined) {
       packStyle(
@@ -405,8 +421,9 @@ export class RectPrimitive implements Primitive<RectData> {
         this.data.cornerRadius,
         count,
         b.style.array as Float32Array,
+        start,
       );
-      markRange(b.style, count);
+      markRange(b.style, count, start);
     }
     if (all || patch.pattern !== undefined) {
       syncInstancePattern(
@@ -423,6 +440,11 @@ export class RectPrimitive implements Primitive<RectData> {
     u.uBorderAlign!.value = this.data.borderAlign === 'center' ? 0.5 : 0;
     u.uOpacity!.value = this.data.opacity;
     this.ctx.invalidate();
+  }
+
+  /** @experimental */
+  emitVector(emitter: VectorEmitter): boolean {
+    return emitter.rect(this.data, this.transform);
   }
 
   setTransform(transform: DataTransform): void {
@@ -445,10 +467,16 @@ export class RectPrimitive implements Primitive<RectData> {
     this.material.dispose();
   }
 
-  private reallocate(count: number): RectBuffers {
+  private reallocate(count: number, retained = 0): RectBuffers {
     const old = this.buffers!;
     // Acquire before releasing so the shared unit quad is never disposed in between.
     const next = this.allocate(Math.max(count, old.capacity * 2));
+    if (retained) {
+      for (const name of ['rect', 'z', 'fill', 'borderColor', 'style'] as const) {
+        next[name].array.set(old[name].array.subarray(0, retained * old[name].itemSize));
+        markRange(next[name], retained);
+      }
+    }
     this.object.geometry = next.geometry;
     old.release();
     return next;
@@ -486,19 +514,34 @@ function packStyle(
   cornerRadius: ScalarInput,
   count: number,
   out: Float32Array,
+  start = 0,
 ): void {
-  const bw = expandScalar(borderWidth, count, 0);
-  const cr = expandScalar(cornerRadius, count, 0);
-  for (let i = 0; i < count; i++) {
-    out[i * 2] = bw[i]!;
-    out[i * 2 + 1] = cr[i]!;
+  for (let i = start; i < count; i++) {
+    out[i * 2] = scalarAt(borderWidth, i);
+    out[i * 2 + 1] = scalarAt(cornerRadius, i);
+  }
+}
+
+function packColor(input: ColorInput, count: number, out: Float32Array, start: number): void {
+  if (!start) {
+    expandColor(input, count, out);
+    return;
+  }
+  const color = [0, 0, 0, 0];
+  for (let i = start; i < count; i++) {
+    colorAt(input, i, color);
+    out.set(color, i * 4);
   }
 }
 
 /** Upload only the used prefix of an instance attribute. */
-function markRange(attribute: InstancedBufferAttribute, count: number): void {
-  attribute.clearUpdateRanges();
-  attribute.addUpdateRange(0, Math.min(attribute.array.length, count * attribute.itemSize));
+function markRange(attribute: InstancedBufferAttribute, count: number, start = 0): void {
+  if (start && start >= count) return;
+  if (!start) attribute.clearUpdateRanges();
+  attribute.addUpdateRange(
+    start * attribute.itemSize,
+    Math.min(attribute.array.length, count * attribute.itemSize) - start * attribute.itemSize,
+  );
   attribute.needsUpdate = true;
 }
 

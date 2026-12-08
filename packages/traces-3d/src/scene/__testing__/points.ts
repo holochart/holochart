@@ -1,6 +1,6 @@
 /** Test doubles for the scene tests (not exported): a minimal 3D trace and its registry. */
 import { attr, supplyDefaults, type FullTrace } from '@mk7s/holochart-core';
-import { createChartRegistry, type TraceModule } from '@mk7s/holochart-runtime';
+import { createChartRegistry, type SyncTraceModule } from '@mk7s/holochart-runtime';
 import { scatter } from '@mk7s/holochart-traces-basic';
 import { sceneExtent, sceneScales } from '../axes.ts';
 import { sceneComponent } from '../component.ts';
@@ -15,7 +15,7 @@ export interface PointsCalc extends SceneCalc {
 }
 
 /** A 3D trace with `x`, `y`, `z` and no view. */
-export const points3d: TraceModule<PointsCalc> = {
+export const points3d: SyncTraceModule<PointsCalc> = {
   type: 'points3d',
   categories: ['gl3d'],
   schema: attr.object({

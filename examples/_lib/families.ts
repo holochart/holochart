@@ -95,6 +95,9 @@ export const chartFamilies: readonly ChartFamily[] = [
       subtype('histogram2d', '2D histogram', '/charts/statistical/histogram2d'),
       subtype('histogram2dcontour', 'Density contours', '/charts/statistical/histogram2d-contour'),
       subtype('ecdf', 'Empirical cumulative distribution', '/express/statistics#ecdf'),
+      subtype('ridgeline', 'Ridgeline', '/charts/statistical/ridgeline'),
+      subtype('horizon', 'Horizon', '/charts/statistical/horizon'),
+      subtype('beeswarm', 'Beeswarm', '/charts/statistical/beeswarm'),
     ],
   },
   {
@@ -120,6 +123,7 @@ export const chartFamilies: readonly ChartFamily[] = [
       subtype('treemap', 'Treemap', '/charts/hierarchical/treemap'),
       subtype('sunburst', 'Sunburst', '/charts/hierarchical/sunburst'),
       subtype('icicle', 'Icicle', '/charts/hierarchical/icicle'),
+      subtype('decisiontree', 'Decision tree', '/charts/hierarchical/decision-tree'),
       subtype('funnelarea', 'Funnel area', '/charts/financial/funnelarea'),
     ],
   },
@@ -186,6 +190,7 @@ export const chartFamilies: readonly ChartFamily[] = [
       subtype('volume', 'Volume', '/charts/3d/volume'),
       subtype('isosurface', 'Isosurface', '/charts/3d/isosurface'),
       subtype('graph3d', '3D graph', '/charts/graphs/graph3d'),
+      subtype('flat-to-deep', 'From flat to deep', '/charts/3d/#from-flat-to-deep'),
     ],
   },
 ];

@@ -49,5 +49,5 @@ export function run(el: HTMLElement): ExampleHandle {
     lighting: { facenormalsepsilon: 1 },
     normalScale: [1, 1, 1],
   });
-  return { renderer: grid.root.renderer, ready: grid.ready(), dispose: () => grid.dispose() };
+  return { renderer: grid.root.three.renderer, ready: grid.ready(), dispose: () => grid.dispose() };
 }

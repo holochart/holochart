@@ -107,6 +107,18 @@ const GLOBALS: Readonly<Record<string, Readonly<Record<string, GlobalTypes>>>> =
   },
 };
 
+/** Optional ESM entry points with APIs independent of their package's main entry. */
+const SUBPATHS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  '@mk7s/holochart-render': { geometry: 'dist/geometry.d.ts', picking: 'dist/picking.d.ts' },
+  '@mk7s/holochart-runtime': { worker: 'dist/worker.d.ts', view: 'dist/view.d.ts' },
+  '@mk7s/holochart-core': { worker: 'dist/worker.d.ts' },
+  '@mk7s/holochart': {
+    plotly: 'dist/plotly.d.ts',
+    decisiontree: 'dist/decisiontree.d.ts',
+    distributions: 'dist/distributions.d.ts',
+  },
+};
+
 /**
  * The full bundle lists its exports by name (`packages/holochart/src/exports.ts`,
  * `exports-3d.ts`): everything the packages below export but their `@internal` plumbing. The
@@ -128,6 +140,8 @@ const FULL_BUNDLE: ListedBundle = {
   ],
   // How a partial bundle wires 2.5D bars; the full bundle does it itself.
   except: ['setBarExtruder', 'BarExtruder'],
+  // Traces the bundle leaves to an optional entry, so apps without them do not pay for them.
+  subpaths: ['@mk7s/holochart/distributions'],
 };
 
 /** What reading declarations needs of the compiler (as API Extractor is configured below). */
@@ -185,6 +199,18 @@ function publishedPackages(): Package[] {
       stability,
       publicNames: publicNames(readFileSync(entryPoint(dir), 'utf8')),
     });
+    for (const [subpath, file] of Object.entries(SUBPATHS[manifest.name] ?? {})) {
+      const subEntry = join(dir, file);
+      if (!existsSync(subEntry))
+        throw new Error(`${relative(ROOT, subEntry)} is missing: build packages first.`);
+      packages.push({
+        name: `${manifest.name}/${subpath}`,
+        dir,
+        entry: subEntry,
+        stability: 'experimental',
+        publicNames: publicNames(readFileSync(subEntry, 'utf8')),
+      });
+    }
     for (const [subpath, global] of Object.entries(GLOBALS[manifest.name] ?? {})) {
       packages.push({
         name: `${manifest.name}/${subpath}`,

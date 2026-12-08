@@ -31,6 +31,7 @@
  * - `pattern` (plan E8.10, see `pattern.ts`) hatches the fill of the wedges that have a shape, with
  *   tiles anchored at each wedge's center; {@link ArcPrimitive.ready} covers loading its code.
  */
+import type { VectorEmitter } from '../vector.ts';
 import {
   DynamicDrawUsage,
   InstancedBufferAttribute,
@@ -504,6 +505,11 @@ export class ArcPrimitive implements Primitive<ArcData> {
     }
     this.material.uniforms.uOpacity!.value = this.data.opacity;
     this.ctx.invalidate();
+  }
+
+  /** @experimental */
+  emitVector(emitter: VectorEmitter): boolean {
+    return emitter.arc(this.data, this.transform);
   }
 
   setTransform(transform: DataTransform): void {

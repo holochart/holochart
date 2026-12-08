@@ -8,7 +8,7 @@
  * 3. the built `dist/` when it exists: `index.js` and the IIFE have no descriptions,
  *    `index.development.js` has them, and package.json exports the development build.
  */
-import { existsSync, readFileSync, realpathSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -18,6 +18,7 @@ import * as core from '../../packages/core/src/index.ts';
 import * as runtime from '../../packages/runtime/src/index.ts';
 import * as tracesBasic from '../../packages/traces-basic/src/index.ts';
 import { basicTraces } from '../../packages/traces-basic/src/index.ts';
+import { statsTraces, tracesDistributions } from '../../packages/traces-stats/src/index.ts';
 import {
   StripDescriptionsError,
   WORKSPACE_ROOT,
@@ -171,11 +172,12 @@ function windowsOf(code: string): Set<string> {
 
 /**
  * Text that ships on purpose and overlaps descriptions: trace `meta.description` (part of
- * `registry.list()`), and option values that only feed templated descriptions (a few bytes; the
- * plugin cannot tell them from data).
+ * `registry.list()`; the IIFE bundles the stats traces too, and violin's "kernel density estimate"
+ * overlaps scatter's `aggregate`), and option values that only feed templated descriptions (a few
+ * bytes; the plugin cannot tell them from data).
  */
 const KEPT = [
-  ...basicTraces.flatMap((m) => {
+  ...[...basicTraces, ...statsTraces, ...tracesDistributions].flatMap((m) => {
     const d = (m as { meta?: { description?: string } }).meta?.description;
     return d ? [d] : [];
   }),
@@ -275,10 +277,19 @@ const devBuilt = PACKAGES_WITH_SCHEMAS.every((dir) =>
 describe.skipIf(!devBuilt)('built dist/', () => {
   const read = (rel: string): string => readFileSync(path.join(WORKSPACE_ROOT, rel), 'utf8');
 
+  /** Every chunk of one build of a package: code split from `index` lands in sibling files. */
+  const chunks = (dir: string, development: boolean): Set<string> => {
+    const dist = path.join(WORKSPACE_ROOT, 'packages', dir, 'dist');
+    const files = readdirSync(dist).filter(
+      (name) => name.endsWith('.js') && name.endsWith('.development.js') === development,
+    );
+    return new Set(files.flatMap((name) => [...windowsOf(read(`packages/${dir}/dist/${name}`))]));
+  };
+
   it.each(PACKAGES_WITH_SCHEMAS)('%s: index.js is stripped, index.development.js is not', (dir) => {
     const own = DESCRIPTIONS[dir] ?? [];
-    const prod = windowsOf(read(`packages/${dir}/dist/index.js`));
-    const dev = windowsOf(read(`packages/${dir}/dist/index.development.js`));
+    const prod = chunks(dir, false);
+    const dev = chunks(dir, true);
     expect(own.filter((d) => occurs(d, prod))).toEqual([]);
     expect(own.filter((d) => occurs(d, dev)).length).toBeGreaterThan(own.length * 0.85);
   });

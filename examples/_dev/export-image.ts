@@ -15,7 +15,7 @@ import type { InteractionHook } from './interaction-scatter.ts';
 export const meta: ExampleMeta = {
   title: 'Export: toImage',
   description:
-    'Export a chart with traces, legend, annotation, shape and image to PNG, JPEG or WebP, at 2× or with a transparent background.',
+    'Export a chart with traces, legend, annotation, shape and image to PNG, JPEG, WebP or SVG, at 2× or with a transparent background.',
   tags: ['dev', 'chart', 'export', 'no-visual-test'],
   size: { width: 640, height: 400 },
 };
@@ -71,6 +71,7 @@ export function run(el: HTMLElement): ExampleHandle {
     ['PNG', {}],
     ['JPEG', { format: 'jpeg' }],
     ['WebP', { format: 'webp' }],
+    ['SVG', { format: 'svg' }],
     ['2×', { scale: 2 }],
     ['Transparent', { transparent: true }],
     ['320×200', { width: 320, height: 200 }],

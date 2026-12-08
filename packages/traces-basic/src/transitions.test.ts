@@ -19,6 +19,7 @@ import { scatter } from './scatter/index.ts';
 function fakeRenderer(): WebGLRenderer {
   const noop = (): void => {};
   return {
+    isWebGLRenderer: true,
     domElement: document.createElement('canvas'),
     autoClear: true,
     info: { autoReset: true, reset: noop },

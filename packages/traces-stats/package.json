@@ -34,7 +34,12 @@
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./calc-worker.js": {
+      "types": "./dist/calc-worker.d.ts",
+      "import": "./dist/calc-worker.js",
+      "default": "./dist/calc-worker.js"
+    }
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -70,7 +75,12 @@
         "import": "./dist/index.js",
         "default": "./dist/index.js"
       },
-      "./package.json": "./package.json"
+      "./package.json": "./package.json",
+      "./calc-worker.js": {
+        "types": "./dist/calc-worker.d.ts",
+        "import": "./dist/calc-worker.js",
+        "default": "./dist/calc-worker.js"
+      }
     }
   }
 }

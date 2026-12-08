@@ -11,7 +11,8 @@
  * the 3D package's public exports to `window.Holochart` (`exports-3d.ts`, the names the ESM full
  * bundle exports), and provides render's lazily loaded 3D chunks (mesh, lines and markers) to the
  * main script's loaders, and the 2.5D chunk (`layout.view3d`, `depth`: the extrusion primitive and
- * the 2.5D view, with the full bundle's 2.5D view component's view).
+ * the 2.5D view, with the full bundle's 2.5D view component's view), and the presentation
+ * effects with the view of `layout.effects`.
  *
  * It bundles only the 3D package and those chunks: three.js, core, the runtime, render and
  * traces-basic are the main script's (the build maps them to `Holochart.__iife` and
@@ -21,7 +22,8 @@
  */
 import { register } from '@mk7s/holochart-runtime';
 import * as traces3dExports from './exports-3d.ts';
-import { extrusion, linesMarkers3D, mesh } from 'holochart-iife:render-3d';
+import { extrusion, linesMarkers3D, mesh, presentation } from 'holochart-iife:render-3d';
+import * as effects from './effects/view.ts';
 import type { IIFEHost } from './iife/host.ts';
 import * as view3d from './view3d/view.ts';
 
@@ -44,6 +46,8 @@ function install(hc: Global): void {
   host.provideLazy3D('lines-markers-3d', linesMarkers3D);
   host.provideLazy3D('extrusion', extrusion);
   host.provideLazy3D('view3d', view3d);
+  host.provideLazy3D('presentation', presentation);
+  host.provideLazy3D('effects', effects);
   register(...traces3dExports.traces3d);
   for (const [name, value] of Object.entries(traces3dExports)) {
     // A name the main script already has keeps its value.

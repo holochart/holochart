@@ -1,0 +1,45 @@
+/**
+ * What assistive technology is told about the trace: a one-line summary in the chart's hidden
+ * description, and a table of its points (the first `maxRows`; `row(i)` gives any row on demand).
+ * `chart.describe()` returns the same text, so tests can check it without a screen reader.
+ */
+import {
+  countText,
+  formatAxisValue,
+  formatPlainNumber,
+  traceNameText,
+  type DescribeContext,
+  type TraceDescription,
+} from '@mk7s/holochart';
+import type { __PASCAL__Calc } from './calc.ts';
+
+export function describe(ctx: DescribeContext<__PASCAL__Calc>): TraceDescription {
+  const { calc: c, trace } = ctx;
+  const name = traceNameText(trace['name'], ctx.index);
+  const fx = (l: number): string =>
+    ctx.xaxis ? formatAxisValue(ctx.xaxis, l) : formatPlainNumber(l);
+  const fy = (l: number): string =>
+    ctx.yaxis ? formatAxisValue(ctx.yaxis, l) : formatPlainNumber(l);
+
+  let high = -1;
+  let low = -1;
+  for (let i = 0; i < c.length; i++) {
+    const v = c.y[i]!;
+    if (!Number.isFinite(v)) continue;
+    if (high < 0 || v > c.y[high]!) high = i;
+    if (low < 0 || v < c.y[low]!) low = i;
+  }
+  const at = (i: number): string => `${fy(c.y[i]!)} at ${fx(c.x[i]!)}`;
+  let summary = `__TITLE__ "${name}": ${countText(c.length, 'point')}.`;
+  if (high >= 0)
+    summary += high === low ? ` Value ${at(high)}.` : ` Highest ${at(high)}, lowest ${at(low)}.`;
+
+  const row = (i: number): string[] => [fx(c.x[i]!), fy(c.y[i]!)];
+  const rows: string[][] = [];
+  for (let i = 0; i < Math.min(c.length, ctx.maxRows); i++) rows.push(row(i));
+  return {
+    kind: '__KIND__',
+    summary,
+    table: { caption: name, columns: ['x', 'y'], rows, total: c.length, row },
+  };
+}

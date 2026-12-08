@@ -1,0 +1,4754 @@
+{
+  "machine": {
+    "gpu": "ANGLE (AMD, AMD Radeon RX 9070 XT (radeonsi gfx1201 ACO), OpenGL ES 3.2)",
+    "browser": "Google Chrome 157.0.8103.38 (Playwright, headless)",
+    "os": "Linux 7.3.7-2-cachyos (x64)",
+    "cpu": "AMD Ryzen 9 7950X 16-Core Processor (32 cores)",
+    "memoryGB": 62,
+    "loadBefore": [57.6, 39.51, 31.09],
+    "loadAfter": [20.97, 19.16, 23.6],
+    "commit": "2f42238 (with uncommitted changes)",
+    "holochartBuild": "`holochart.iife.min.js` sha256 f81b02c44386, built 2026-12-06T22:17:31Z",
+    "date": "2026-12-06T22:32:24Z"
+  },
+  "settings": {
+    "runs": 3,
+    "dragMs": 3000,
+    "wheelMs": 2000,
+    "streamMs": 5000,
+    "flags": [
+      "--use-angle=gl",
+      "--enable-gpu",
+      "--ignore-gpu-blocklist",
+      "--disable-renderer-backgrounding",
+      "--disable-background-timer-throttling",
+      "--disable-backgrounding-occluded-windows",
+      "--enable-precise-memory-info",
+      "--js-flags=--expose-gc"
+    ]
+  },
+  "versions": {
+    "holochart": "0.1.0-alpha.0 (this checkout)",
+    "plotly": "4.3.1",
+    "plotly-gl": "4.3.1",
+    "d3-svg": "7.9.2",
+    "d3-canvas": "7.9.2"
+  },
+  "transfer": [
+    {
+      "library": "d3-canvas",
+      "dimension": "2D",
+      "files": [
+        {
+          "path": "/vendor/d3@7.9.2/dist/d3.min.js",
+          "bytes": 280622,
+          "gzip": 93149,
+          "brotli": 77918
+        }
+      ]
+    },
+    {
+      "library": "d3-svg",
+      "dimension": "2D",
+      "files": [
+        {
+          "path": "/vendor/d3@7.9.2/dist/d3.min.js",
+          "bytes": 280622,
+          "gzip": 93149,
+          "brotli": 77918
+        }
+      ]
+    },
+    {
+      "library": "holochart",
+      "dimension": "2D",
+      "files": [
+        {
+          "path": "/holochart/holochart.iife.min.js",
+          "bytes": 2195894,
+          "gzip": 702902,
+          "brotli": 561078
+        },
+        {
+          "path": "/holochart/fonts/texgyreheros-regular.otf",
+          "bytes": 133600,
+          "gzip": 63807,
+          "brotli": 52374
+        },
+        {
+          "path": "/holochart/holochart-finance-view.js",
+          "bytes": 6655,
+          "gzip": 2633,
+          "brotli": 2411
+        }
+      ]
+    },
+    {
+      "library": "holochart",
+      "dimension": "3D",
+      "files": [
+        {
+          "path": "/holochart/holochart-3d.iife.min.js",
+          "bytes": 335739,
+          "gzip": 116733,
+          "brotli": 95436
+        },
+        {
+          "path": "/holochart/holochart.iife.min.js",
+          "bytes": 2195894,
+          "gzip": 702902,
+          "brotli": 561078
+        },
+        {
+          "path": "/holochart/fonts/texgyreheros-regular.otf",
+          "bytes": 133600,
+          "gzip": 63807,
+          "brotli": 52374
+        }
+      ]
+    },
+    {
+      "library": "plotly",
+      "dimension": "2D",
+      "files": [
+        {
+          "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js",
+          "bytes": 4821291,
+          "gzip": 1486384,
+          "brotli": 1120621
+        }
+      ]
+    },
+    {
+      "library": "plotly",
+      "dimension": "3D",
+      "files": [
+        {
+          "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js",
+          "bytes": 4821291,
+          "gzip": 1486384,
+          "brotli": 1120621
+        }
+      ]
+    },
+    {
+      "library": "plotly-gl",
+      "dimension": "2D",
+      "files": [
+        {
+          "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js",
+          "bytes": 4821291,
+          "gzip": 1486384,
+          "brotli": 1120621
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The machine was busy (1-minute load average up to 57.6 on 32 cores): timings are pessimistic for every library. Rerun on an idle machine.",
+    "One machine only. Results on integrated graphics and phones will differ, and are not measured yet."
+  ],
+  "scenarios": [
+    {
+      "id": "scatter-10k",
+      "title": "Scatter, 10,000 points, colour scale",
+      "libraries": [
+        {
+          "library": "holochart",
+          "runs": [
+            {
+              "mount": {
+                "generateMs": 3,
+                "firstDrawMs": 216.70000000298023,
+                "heapMB": 5.4728889999999994,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": {
+                "frames": 98,
+                "durationMs": 3233.2,
+                "fps": 30.31052826920698,
+                "frameMs": {
+                  "mean": 32.99183673469388,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999955,
+                  "max": 850
+                },
+                "longFrames": 2
+              },
+              "dragSettleMs": 10.332000000000335,
+              "wheel": {
+                "frames": 121,
+                "durationMs": 2016.5999999999995,
+                "fps": 60.00198353664585,
+                "frameMs": {
+                  "mean": 16.666115702479335,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000728,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 32.899999999999636,
+              "stream": null,
+              "fetched": [
+                { "path": "/holochart/holochart.iife.min.js", "bytes": 2195894 },
+                { "path": "/holochart/fonts/texgyreheros-regular.otf", "bytes": 133600 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 1.7000000029802322,
+                "firstDrawMs": 234,
+                "heapMB": 5.527145000000001,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": {
+                "frames": 111,
+                "durationMs": 3033.1,
+                "fps": 36.596221687382545,
+                "frameMs": {
+                  "mean": 27.325225225225225,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999955,
+                  "max": 1183.2999999999997
+                },
+                "longFrames": 1
+              },
+              "dragSettleMs": 16.96600000298031,
+              "wheel": {
+                "frames": 121,
+                "durationMs": 2016.5,
+                "fps": 60.004959087527894,
+                "frameMs": {
+                  "mean": 16.665289256198346,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000728,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 32.800000001489934,
+              "stream": null,
+              "fetched": [
+                { "path": "/holochart/holochart.iife.min.js", "bytes": 2195894 },
+                { "path": "/holochart/fonts/texgyreheros-regular.otf", "bytes": 133600 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 1.8999999985098839,
+                "firstDrawMs": 200,
+                "heapMB": 5.563157,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": {
+                "frames": 182,
+                "durationMs": 3033.2999999999997,
+                "fps": 60.00065934790493,
+                "frameMs": {
+                  "mean": 16.666483516483492,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000273,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 1.3999999985098839,
+              "wheel": {
+                "frames": 124,
+                "durationMs": 2066.5,
+                "fps": 60.004839099927416,
+                "frameMs": {
+                  "mean": 16.66532258064516,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999272,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 33.00000000148975,
+              "stream": null,
+              "fetched": [
+                { "path": "/holochart/holochart.iife.min.js", "bytes": 2195894 },
+                { "path": "/holochart/fonts/texgyreheros-regular.otf", "bytes": 133600 }
+              ]
+            }
+          ]
+        },
+        {
+          "library": "plotly",
+          "runs": [
+            {
+              "mount": {
+                "generateMs": 2.5999999940395355,
+                "firstDrawMs": 437.1000000014901,
+                "heapMB": 3.1572829999999996,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": {
+                "frames": 171,
+                "durationMs": 3083.0999999999995,
+                "fps": 55.46365670915638,
+                "frameMs": {
+                  "mean": 18.029824561403505,
+                  "p50": 16.699999999999818,
+                  "p95": 33.30000000000018,
+                  "max": 50
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 397.6999999999998,
+              "wheel": {
+                "frames": 13,
+                "durationMs": 5366.468000000001,
+                "fps": 2.4224499242332196,
+                "frameMs": {
+                  "mean": 412.80523076923083,
+                  "p50": 16.699999999999818,
+                  "p95": 4033.2000000000007,
+                  "max": 4033.2000000000007
+                },
+                "longFrames": 4
+              },
+              "wheelSettleMs": 3903.80000000596,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 2,
+                "firstDrawMs": 343.20000000298023,
+                "heapMB": 3.133555000000001,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": {
+                "frames": 105,
+                "durationMs": 3050,
+                "fps": 34.42622950819672,
+                "frameMs": {
+                  "mean": 29.047619047619047,
+                  "p50": 16.699999999999818,
+                  "p95": 16.800000000000182,
+                  "max": 1150
+                },
+                "longFrames": 2
+              },
+              "dragSettleMs": 264.6560000014897,
+              "wheel": {
+                "frames": 18,
+                "durationMs": 3016.500000000001,
+                "fps": 5.967180507210341,
+                "frameMs": {
+                  "mean": 167.58333333333337,
+                  "p50": 16.699999999999818,
+                  "p95": 1783.300000000001,
+                  "max": 1783.300000000001
+                },
+                "longFrames": 5
+              },
+              "wheelSettleMs": 598.0799999955289,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 1.7000000029802322,
+                "firstDrawMs": 283.30000000447035,
+                "heapMB": 3.1359910000000024,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": {
+                "frames": 164,
+                "durationMs": 3049.9,
+                "fps": 53.772254828027144,
+                "frameMs": {
+                  "mean": 18.59695121951219,
+                  "p50": 16.699999999999818,
+                  "p95": 33.30000000000018,
+                  "max": 100
+                },
+                "longFrames": 3
+              },
+              "dragSettleMs": 186.5000000029804,
+              "wheel": {
+                "frames": 78,
+                "durationMs": 2066.6000000000004,
+                "fps": 37.743153004935635,
+                "frameMs": {
+                  "mean": 26.4948717948718,
+                  "p50": 16.700000000000728,
+                  "p95": 49.899999999999636,
+                  "max": 233.30000000000018
+                },
+                "longFrames": 1
+              },
+              "wheelSettleMs": 255.9000000044707,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            }
+          ]
+        },
+        {
+          "library": "plotly-gl",
+          "runs": [
+            {
+              "mount": {
+                "generateMs": 1.7999999970197678,
+                "firstDrawMs": 200.20000000298023,
+                "heapMB": 4.782198000000001,
+                "contextsLost": 0,
+                "webglCanvases": 2
+              },
+              "drag": {
+                "frames": 179,
+                "durationMs": 3016.6,
+                "fps": 59.33832791884904,
+                "frameMs": {
+                  "mean": 16.852513966480448,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999272,
+                  "max": 33.399999999999636
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 30.36599999552982,
+              "wheel": {
+                "frames": 121,
+                "durationMs": 2016.6000000000004,
+                "fps": 60.00198353664583,
+                "frameMs": {
+                  "mean": 16.666115702479342,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999272,
+                  "max": 16.80000000000109
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 32.89999999553038,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 2,
+                "firstDrawMs": 233.60000000149012,
+                "heapMB": 4.789045999999999,
+                "contextsLost": 0,
+                "webglCanvases": 2
+              },
+              "drag": {
+                "frames": 162,
+                "durationMs": 3016.6000000000004,
+                "fps": 53.702844261751636,
+                "frameMs": {
+                  "mean": 18.62098765432099,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999727,
+                  "max": 333.3000000000002
+                },
+                "longFrames": 1
+              },
+              "dragSettleMs": 19.699999997019404,
+              "wheel": {
+                "frames": 120,
+                "durationMs": 3099.8999999999996,
+                "fps": 38.71092615890836,
+                "frameMs": {
+                  "mean": 25.832499999999996,
+                  "p50": 16.699999999999818,
+                  "p95": 16.800000000000182,
+                  "max": 716.6999999999998
+                },
+                "longFrames": 3
+              },
+              "wheelSettleMs": 712.9999999985102,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 1.3999999985098839,
+                "firstDrawMs": 133.29999999701977,
+                "heapMB": 4.789437999999999,
+                "contextsLost": 0,
+                "webglCanvases": 2
+              },
+              "drag": {
+                "frames": 181,
+                "durationMs": 3016.4999999999995,
+                "fps": 60.003315100281796,
+                "frameMs": {
+                  "mean": 16.66574585635356,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000728,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 19.09999999701995,
+              "wheel": {
+                "frames": 121,
+                "durationMs": 2016.6999999999998,
+                "fps": 59.999008280854866,
+                "frameMs": {
+                  "mean": 16.666942148760327,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000728,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 33.199999997019404,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            }
+          ]
+        },
+        {
+          "library": "d3-svg",
+          "runs": [
+            {
+              "mount": {
+                "generateMs": 3.3000000044703484,
+                "firstDrawMs": 99.79999999701977,
+                "heapMB": 0.6494230000000001,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": {
+                "frames": 182,
+                "durationMs": 3033.2999999999997,
+                "fps": 60.00065934790493,
+                "frameMs": {
+                  "mean": 16.666483516483506,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999727,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 13.800000000000182,
+              "wheel": {
+                "frames": 50,
+                "durationMs": 2000,
+                "fps": 25,
+                "frameMs": {
+                  "mean": 40,
+                  "p50": 16.699999999999818,
+                  "p95": 33.30000000000018,
+                  "max": 1149.8999999999996
+                },
+                "longFrames": 1
+              },
+              "wheelSettleMs": 32.700000004469985,
+              "stream": null,
+              "fetched": [{ "path": "/vendor/d3@7.9.2/dist/d3.min.js", "bytes": 280622 }]
+            },
+            {
+              "mount": {
+                "generateMs": 4.300000004470348,
+                "firstDrawMs": 109.89999999850988,
+                "heapMB": 0.6492629999999999,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": {
+                "frames": 181,
+                "durationMs": 3016.6000000000004,
+                "fps": 60.001325996154605,
+                "frameMs": {
+                  "mean": 16.666298342541413,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000273,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 4.199999995529652,
+              "wheel": {
+                "frames": 108,
+                "durationMs": 2033.1999999999998,
+                "fps": 53.118237261459775,
+                "frameMs": {
+                  "mean": 18.825925925925926,
+                  "p50": 16.699999999999818,
+                  "p95": 16.800000000000182,
+                  "max": 166.60000000000036
+                },
+                "longFrames": 2
+              },
+              "wheelSettleMs": 32.999999997019586,
+              "stream": null,
+              "fetched": [{ "path": "/vendor/d3@7.9.2/dist/d3.min.js", "bytes": 280622 }]
+            },
+            {
+              "mount": {
+                "generateMs": 2.4000000059604645,
+                "firstDrawMs": 66.70000000298023,
+                "heapMB": 0.6534269999999998,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": {
+                "frames": 181,
+                "durationMs": 3016.5,
+                "fps": 60.00331510028178,
+                "frameMs": {
+                  "mean": 16.665745856353563,
+                  "p50": 16.699999999999818,
+                  "p95": 16.800000000000068,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 1.6000000014901161,
+              "wheel": {
+                "frames": 123,
+                "durationMs": 2049.9000000000005,
+                "fps": 60.0029269720474,
+                "frameMs": {
+                  "mean": 16.66585365853659,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000728,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 32.99999999552983,
+              "stream": null,
+              "fetched": [{ "path": "/vendor/d3@7.9.2/dist/d3.min.js", "bytes": 280622 }]
+            }
+          ]
+        },
+        {
+          "library": "d3-canvas",
+          "runs": [
+            {
+              "mount": {
+                "generateMs": 3.899999998509884,
+                "firstDrawMs": 33.5,
+                "heapMB": 0.36231800000000014,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": {
+                "frames": 168,
+                "durationMs": 3016.6,
+                "fps": 55.69183849366837,
+                "frameMs": {
+                  "mean": 17.955952380952372,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999955,
+                  "max": 233.30000000000018
+                },
+                "longFrames": 1
+              },
+              "dragSettleMs": 0.49999999552983354,
+              "wheel": {
+                "frames": 121,
+                "durationMs": 2016.6000000000004,
+                "fps": 60.00198353664583,
+                "frameMs": {
+                  "mean": 16.666115702479342,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000728,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 32.89999999552947,
+              "stream": null,
+              "fetched": [{ "path": "/vendor/d3@7.9.2/dist/d3.min.js", "bytes": 280622 }]
+            },
+            {
+              "mount": {
+                "generateMs": 3.399999998509884,
+                "firstDrawMs": 33.399999998509884,
+                "heapMB": 0.36240200000000033,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": {
+                "frames": 181,
+                "durationMs": 3016.6,
+                "fps": 60.00132599615461,
+                "frameMs": {
+                  "mean": 16.66629834254141,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999955,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 1650.0000000044702,
+              "wheel": {
+                "frames": 121,
+                "durationMs": 2016.6999999999998,
+                "fps": 59.999008280854866,
+                "frameMs": {
+                  "mean": 16.666942148760327,
+                  "p50": 16.699999999999818,
+                  "p95": 16.699999999999818,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 32.69999999999982,
+              "stream": null,
+              "fetched": [{ "path": "/vendor/d3@7.9.2/dist/d3.min.js", "bytes": 280622 }]
+            },
+            {
+              "mount": {
+                "generateMs": 3.5,
+                "firstDrawMs": 33.399999998509884,
+                "heapMB": 0.36233000000000004,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": {
+                "frames": 180,
+                "durationMs": 3016.5,
+                "fps": 59.67180507210343,
+                "frameMs": {
+                  "mean": 16.758333333333294,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000273,
+                  "max": 33.200000000000045
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 1.6000000044705303,
+              "wheel": {
+                "frames": 68,
+                "durationMs": 2049.8,
+                "fps": 33.173968192018734,
+                "frameMs": {
+                  "mean": 30.144117647058827,
+                  "p50": 16.699999999999818,
+                  "p95": 16.800000000000182,
+                  "max": 733.3000000000002
+                },
+                "longFrames": 2
+              },
+              "wheelSettleMs": 589,
+              "stream": null,
+              "fetched": [{ "path": "/vendor/d3@7.9.2/dist/d3.min.js", "bytes": 280622 }]
+            }
+          ]
+        }
+      ],
+      "skipped": {}
+    },
+    {
+      "id": "scatter-100k",
+      "title": "Scatter, 100,000 points, colour scale",
+      "libraries": [
+        {
+          "library": "holochart",
+          "runs": [
+            {
+              "mount": {
+                "generateMs": 10.600000001490116,
+                "firstDrawMs": 416.70000000298023,
+                "heapMB": 12.634003,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": {
+                "frames": 181,
+                "durationMs": 3033.2,
+                "fps": 59.672952657259664,
+                "frameMs": {
+                  "mean": 16.75801104972374,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000273,
+                  "max": 33.299999999999955
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 14.79999999850952,
+              "wheel": {
+                "frames": 121,
+                "durationMs": 2016.6000000000004,
+                "fps": 60.00198353664583,
+                "frameMs": {
+                  "mean": 16.666115702479342,
+                  "p50": 16.699999999999818,
+                  "p95": 16.800000000000182,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 32.89999999403972,
+              "stream": null,
+              "fetched": [
+                { "path": "/holochart/holochart.iife.min.js", "bytes": 2195894 },
+                { "path": "/holochart/fonts/texgyreheros-regular.otf", "bytes": 133600 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 14.100000001490116,
+                "firstDrawMs": 406.79999999701977,
+                "heapMB": 12.743983000000002,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": {
+                "frames": 95,
+                "durationMs": 3033.2999999999997,
+                "fps": 31.319025483796526,
+                "frameMs": {
+                  "mean": 31.929473684210524,
+                  "p50": 16.699999999999818,
+                  "p95": 16.800000000000182,
+                  "max": 1433.3
+                },
+                "longFrames": 1
+              },
+              "dragSettleMs": 14.399999998509884,
+              "wheel": {
+                "frames": 66,
+                "durationMs": 2016.5020000000004,
+                "fps": 32.72994522197349,
+                "frameMs": {
+                  "mean": 30.553060606060612,
+                  "p50": 16.699999999999818,
+                  "p95": 83.40000000000055,
+                  "max": 383.3000000000002
+                },
+                "longFrames": 6
+              },
+              "wheelSettleMs": 1149.3999999970201,
+              "stream": null,
+              "fetched": [
+                { "path": "/holochart/holochart.iife.min.js", "bytes": 2195894 },
+                { "path": "/holochart/fonts/texgyreheros-regular.otf", "bytes": 133600 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 9.399999998509884,
+                "firstDrawMs": 266.80000000447035,
+                "heapMB": 12.759279000000001,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": {
+                "frames": 134,
+                "durationMs": 3033.2999999999997,
+                "fps": 44.176309629776156,
+                "frameMs": {
+                  "mean": 22.636567164179105,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999955,
+                  "max": 416.7000000000003
+                },
+                "longFrames": 3
+              },
+              "dragSettleMs": 10.66599999553,
+              "wheel": {
+                "frames": 121,
+                "durationMs": 2016.6999999999998,
+                "fps": 59.999008280854866,
+                "frameMs": {
+                  "mean": 16.666942148760327,
+                  "p50": 16.699999999999818,
+                  "p95": 16.800000000000182,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 33,
+              "stream": null,
+              "fetched": [
+                { "path": "/holochart/holochart.iife.min.js", "bytes": 2195894 },
+                { "path": "/holochart/fonts/texgyreheros-regular.otf", "bytes": 133600 }
+              ]
+            }
+          ]
+        },
+        {
+          "library": "plotly",
+          "runs": [
+            {
+              "mount": {
+                "generateMs": 10,
+                "firstDrawMs": 4153.30000000447,
+                "heapMB": 21.782687000000003,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": {
+                "frames": 22,
+                "durationMs": 3316.499999999999,
+                "fps": 6.633499170812605,
+                "frameMs": {
+                  "mean": 150.74999999999997,
+                  "p50": 116.59999999999945,
+                  "p95": 400.09999999999945,
+                  "max": 516.6999999999998
+                },
+                "longFrames": 11
+              },
+              "dragSettleMs": 6524.299999999999,
+              "wheel": {
+                "frames": 7,
+                "durationMs": 6216.4000000000015,
+                "fps": 1.1260536645003536,
+                "frameMs": {
+                  "mean": 888.057142857143,
+                  "p50": 16.700000000000728,
+                  "p95": 4483.200000000001,
+                  "max": 4483.200000000001
+                },
+                "longFrames": 3
+              },
+              "wheelSettleMs": 5437.60000000447,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 90.69999999552965,
+                "firstDrawMs": 3255.2999999970198,
+                "heapMB": 22.401978999999997,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": {
+                "frames": 22,
+                "durationMs": 3199.8019999999997,
+                "fps": 6.8754254169476745,
+                "frameMs": {
+                  "mean": 145.44554545454545,
+                  "p50": 116.60200000000077,
+                  "p95": 333.3000000000002,
+                  "max": 533.1999999999998
+                },
+                "longFrames": 11
+              },
+              "dragSettleMs": 3583.6000000000004,
+              "wheel": {
+                "frames": 7,
+                "durationMs": 9066.3,
+                "fps": 0.7720900477592845,
+                "frameMs": {
+                  "mean": 1295.185714285714,
+                  "p50": 16.700000000000728,
+                  "p95": 8066.4,
+                  "max": 8066.4
+                },
+                "longFrames": 3
+              },
+              "wheelSettleMs": 7862.9000000000015,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 8.800000004470348,
+                "firstDrawMs": 2327.39999999851,
+                "heapMB": 21.132643,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": {
+                "frames": 41,
+                "durationMs": 3216.4999999999995,
+                "fps": 12.746774444271725,
+                "frameMs": {
+                  "mean": 78.45121951219511,
+                  "p50": 16.800000000000182,
+                  "p95": 283.3000000000002,
+                  "max": 383.3000000000002
+                },
+                "longFrames": 18
+              },
+              "dragSettleMs": 2045.599999997019,
+              "wheel": {
+                "frames": 7,
+                "durationMs": 2966.5,
+                "fps": 2.3596831282656328,
+                "frameMs": {
+                  "mean": 423.7857142857143,
+                  "p50": 16.700000000000728,
+                  "p95": 2449.8999999999996,
+                  "max": 2449.8999999999996
+                },
+                "longFrames": 2
+              },
+              "wheelSettleMs": 2434.39999999702,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            }
+          ]
+        },
+        {
+          "library": "plotly-gl",
+          "runs": [
+            {
+              "mount": {
+                "generateMs": 9.699999995529652,
+                "firstDrawMs": 603.5999999940395,
+                "heapMB": 28.959878,
+                "contextsLost": 0,
+                "webglCanvases": 2
+              },
+              "drag": {
+                "frames": 167,
+                "durationMs": 3016.4000000000005,
+                "fps": 55.36401007823895,
+                "frameMs": {
+                  "mean": 18.0622754491018,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999272,
+                  "max": 200
+                },
+                "longFrames": 2
+              },
+              "dragSettleMs": 49.09999999701995,
+              "wheel": {
+                "frames": 104,
+                "durationMs": 2416.499999999999,
+                "fps": 43.037450858679925,
+                "frameMs": {
+                  "mean": 23.235576923076913,
+                  "p50": 16.699999999999818,
+                  "p95": 16.800000000000182,
+                  "max": 400
+                },
+                "longFrames": 3
+              },
+              "wheelSettleMs": 32.5,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 10.200000002980232,
+                "firstDrawMs": 474.6000000014901,
+                "heapMB": 28.965314000000003,
+                "contextsLost": 0,
+                "webglCanvases": 2
+              },
+              "drag": {
+                "frames": 148,
+                "durationMs": 2999.8999999999996,
+                "fps": 49.334977832594426,
+                "frameMs": {
+                  "mean": 20.269594594594594,
+                  "p50": 16.699999999999818,
+                  "p95": 16.800000000000182,
+                  "max": 283.40000000000055
+                },
+                "longFrames": 5
+              },
+              "dragSettleMs": 263.1000000014901,
+              "wheel": {
+                "frames": 124,
+                "durationMs": 2066.5,
+                "fps": 60.004839099927416,
+                "frameMs": {
+                  "mean": 16.66532258064516,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999272,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 33.09999999552929,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 7.199999995529652,
+                "firstDrawMs": 350.19999999552965,
+                "heapMB": 28.962418,
+                "contextsLost": 0,
+                "webglCanvases": 2
+              },
+              "drag": {
+                "frames": 181,
+                "durationMs": 3016.6,
+                "fps": 60.00132599615461,
+                "frameMs": {
+                  "mean": 16.666298342541417,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000728,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 21.300000000000182,
+              "wheel": {
+                "frames": 122,
+                "durationMs": 2033.1999999999998,
+                "fps": 60.00393468424159,
+                "frameMs": {
+                  "mean": 16.6655737704918,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000728,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 33.100000001490116,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            }
+          ]
+        },
+        {
+          "library": "d3-svg",
+          "runs": [
+            {
+              "mount": {
+                "generateMs": 10.400000005960464,
+                "firstDrawMs": 997.6000000014901,
+                "heapMB": 6.109899,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": {
+                "frames": 49,
+                "durationMs": 3133.2360000000003,
+                "fps": 15.638783672854517,
+                "frameMs": {
+                  "mean": 63.9435918367347,
+                  "p50": 16.699999999999818,
+                  "p95": 83.5,
+                  "max": 1249.8999999999996
+                },
+                "longFrames": 17
+              },
+              "dragSettleMs": 76.39999999999964,
+              "wheel": {
+                "frames": 65,
+                "durationMs": 2166.5,
+                "fps": 30.00230786983614,
+                "frameMs": {
+                  "mean": 33.33076923076923,
+                  "p50": 16.699999999999818,
+                  "p95": 99.90000000000055,
+                  "max": 100
+                },
+                "longFrames": 15
+              },
+              "wheelSettleMs": 433.00000000148975,
+              "stream": null,
+              "fetched": [{ "path": "/vendor/d3@7.9.2/dist/d3.min.js", "bytes": 280622 }]
+            },
+            {
+              "mount": {
+                "generateMs": 10.799999997019768,
+                "firstDrawMs": 850.2000000029802,
+                "heapMB": 6.1098989999999995,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": {
+                "frames": 76,
+                "durationMs": 3833.2,
+                "fps": 19.82677658353334,
+                "frameMs": {
+                  "mean": 50.43684210526316,
+                  "p50": 16.700000000000273,
+                  "p95": 100,
+                  "max": 1116.6000000000004
+                },
+                "longFrames": 26
+              },
+              "dragSettleMs": 64.59999999552929,
+              "wheel": {
+                "frames": 60,
+                "durationMs": 2149.902,
+                "fps": 27.908248841109966,
+                "frameMs": {
+                  "mean": 35.8317,
+                  "p50": 16.699999999999818,
+                  "p95": 83.39999999999964,
+                  "max": 116.60000000000036
+                },
+                "longFrames": 17
+              },
+              "wheelSettleMs": 183.19999999552965,
+              "stream": null,
+              "fetched": [{ "path": "/vendor/d3@7.9.2/dist/d3.min.js", "bytes": 280622 }]
+            },
+            {
+              "mount": {
+                "generateMs": 7.5,
+                "firstDrawMs": 483.40000000596046,
+                "heapMB": 6.109963,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": {
+                "frames": 100,
+                "durationMs": 3133.2,
+                "fps": 31.916251755393848,
+                "frameMs": {
+                  "mean": 31.331999999999997,
+                  "p50": 16.700000000000045,
+                  "p95": 66.59999999999991,
+                  "max": 316.6999999999998
+                },
+                "longFrames": 5
+              },
+              "dragSettleMs": 17.500000002980414,
+              "wheel": {
+                "frames": 90,
+                "durationMs": 2099.8999999999996,
+                "fps": 42.859183770655754,
+                "frameMs": {
+                  "mean": 23.332222222222217,
+                  "p50": 16.699999999999818,
+                  "p95": 50,
+                  "max": 50.100000000000364
+                },
+                "longFrames": 2
+              },
+              "wheelSettleMs": 49.800000002980596,
+              "stream": null,
+              "fetched": [{ "path": "/vendor/d3@7.9.2/dist/d3.min.js", "bytes": 280622 }]
+            }
+          ]
+        },
+        {
+          "library": "d3-canvas",
+          "runs": [
+            {
+              "mount": {
+                "generateMs": 11.899999998509884,
+                "firstDrawMs": 65.79999999701977,
+                "heapMB": 2.7727500000000003,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": {
+                "frames": 166,
+                "durationMs": 3033.2,
+                "fps": 54.72768033759726,
+                "frameMs": {
+                  "mean": 18.27228915662651,
+                  "p50": 16.699999999999818,
+                  "p95": 33.30000000000018,
+                  "max": 49.899999999999864
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 3.999999998509793,
+              "wheel": {
+                "frames": 119,
+                "durationMs": 2049.9000000000005,
+                "fps": 58.051612273769436,
+                "frameMs": {
+                  "mean": 17.22605042016807,
+                  "p50": 16.699999999999818,
+                  "p95": 16.800000000000182,
+                  "max": 83.40000000000055
+                },
+                "longFrames": 1
+              },
+              "wheelSettleMs": 33.199999998510066,
+              "stream": null,
+              "fetched": [{ "path": "/vendor/d3@7.9.2/dist/d3.min.js", "bytes": 280622 }]
+            },
+            {
+              "mount": {
+                "generateMs": 11.5,
+                "firstDrawMs": 66.79999999701977,
+                "heapMB": 2.9444299999999997,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": {
+                "frames": 172,
+                "durationMs": 3049.8,
+                "fps": 56.397140796117775,
+                "frameMs": {
+                  "mean": 17.731395348837218,
+                  "p50": 16.699999999999818,
+                  "p95": 33.299999999999955,
+                  "max": 50
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 557.8999999955295,
+              "wheel": {
+                "frames": 121,
+                "durationMs": 2033.3000000000002,
+                "fps": 59.509172281512804,
+                "frameMs": {
+                  "mean": 16.80413223140496,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000728,
+                  "max": 33.399999999999636
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 32.799999994039354,
+              "stream": null,
+              "fetched": [{ "path": "/vendor/d3@7.9.2/dist/d3.min.js", "bytes": 280622 }]
+            },
+            {
+              "mount": {
+                "generateMs": 7.9000000059604645,
+                "firstDrawMs": 50.100000001490116,
+                "heapMB": 2.944342,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": {
+                "frames": 181,
+                "durationMs": 3016.6,
+                "fps": 60.00132599615461,
+                "frameMs": {
+                  "mean": 16.66629834254141,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999955,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 9.400000001490298,
+              "wheel": {
+                "frames": 123,
+                "durationMs": 2049.9000000000005,
+                "fps": 60.0029269720474,
+                "frameMs": {
+                  "mean": 16.66585365853659,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000728,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 33.100000001490116,
+              "stream": null,
+              "fetched": [{ "path": "/vendor/d3@7.9.2/dist/d3.min.js", "bytes": 280622 }]
+            }
+          ]
+        }
+      ],
+      "skipped": {}
+    },
+    {
+      "id": "scatter-1m",
+      "title": "Scatter, 1,000,000 points, colour scale",
+      "libraries": [
+        {
+          "library": "holochart",
+          "runs": [
+            {
+              "mount": {
+                "generateMs": 57.600000001490116,
+                "firstDrawMs": 372.1000000014901,
+                "heapMB": 84.75338199999999,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": {
+                "frames": 180,
+                "durationMs": 3149.9,
+                "fps": 57.14467125940506,
+                "frameMs": {
+                  "mean": 17.49944444444443,
+                  "p50": 16.699999999999818,
+                  "p95": 16.800000000000182,
+                  "max": 150
+                },
+                "longFrames": 1
+              },
+              "dragSettleMs": 12.100000000000364,
+              "wheel": {
+                "frames": 120,
+                "durationMs": 1999.902,
+                "fps": 60.00294014406706,
+                "frameMs": {
+                  "mean": 16.66585,
+                  "p50": 16.699999999999818,
+                  "p95": 16.702000000000226,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 32.89999999702013,
+              "stream": null,
+              "fetched": [
+                { "path": "/holochart/holochart.iife.min.js", "bytes": 2195894 },
+                { "path": "/holochart/fonts/texgyreheros-regular.otf", "bytes": 133600 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 56,
+                "firstDrawMs": 357.09999999403954,
+                "heapMB": 84.59787,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": {
+                "frames": 183,
+                "durationMs": 3166.5,
+                "fps": 57.792515395547134,
+                "frameMs": {
+                  "mean": 17.30327868852457,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000273,
+                  "max": 116.70000000000005
+                },
+                "longFrames": 1
+              },
+              "dragSettleMs": 334.59999999701995,
+              "wheel": {
+                "frames": 83,
+                "durationMs": 2183.3,
+                "fps": 38.01584757019191,
+                "frameMs": {
+                  "mean": 26.304819277108436,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000728,
+                  "max": 816.6000000000004
+                },
+                "longFrames": 1
+              },
+              "wheelSettleMs": 27.699999998510066,
+              "stream": null,
+              "fetched": [
+                { "path": "/holochart/holochart.iife.min.js", "bytes": 2195894 },
+                { "path": "/holochart/fonts/texgyreheros-regular.otf", "bytes": 133600 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 56.79999999701977,
+                "firstDrawMs": 356,
+                "heapMB": 84.74378999999999,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": {
+                "frames": 168,
+                "durationMs": 3149.8,
+                "fps": 53.336719791732804,
+                "frameMs": {
+                  "mean": 18.748809523809516,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999955,
+                  "max": 200
+                },
+                "longFrames": 2
+              },
+              "dragSettleMs": 15.566000001490465,
+              "wheel": {
+                "frames": 120,
+                "durationMs": 1999.8020000000006,
+                "fps": 60.00594058811821,
+                "frameMs": {
+                  "mean": 16.66501666666667,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000728,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 32.80000000447035,
+              "stream": null,
+              "fetched": [
+                { "path": "/holochart/holochart.iife.min.js", "bytes": 2195894 },
+                { "path": "/holochart/fonts/texgyreheros-regular.otf", "bytes": 133600 }
+              ]
+            }
+          ]
+        },
+        {
+          "library": "plotly-gl",
+          "runs": [
+            {
+              "mount": {
+                "generateMs": 75.89999999850988,
+                "firstDrawMs": 3483.5,
+                "heapMB": 262.25717,
+                "contextsLost": 0,
+                "webglCanvases": 2
+              },
+              "drag": {
+                "frames": 123,
+                "durationMs": 2999.8999999999996,
+                "fps": 41.00136671222375,
+                "frameMs": {
+                  "mean": 24.38943089430894,
+                  "p50": 16.699999999999818,
+                  "p95": 16.800000000000182,
+                  "max": 666.5999999999995
+                },
+                "longFrames": 2
+              },
+              "dragSettleMs": 217.45800000298004,
+              "wheel": {
+                "frames": 79,
+                "durationMs": 2516.6000000000004,
+                "fps": 31.391560041325594,
+                "frameMs": {
+                  "mean": 31.85569620253165,
+                  "p50": 16.69999999999891,
+                  "p95": 16.80000000000109,
+                  "max": 1100
+                },
+                "longFrames": 2
+              },
+              "wheelSettleMs": 1148.6000000014901,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 59.600000001490116,
+                "firstDrawMs": 3433.7000000029802,
+                "heapMB": 262.25857,
+                "contextsLost": 0,
+                "webglCanvases": 2
+              },
+              "drag": {
+                "frames": 181,
+                "durationMs": 3016.6359999999995,
+                "fps": 60.000609950952,
+                "frameMs": {
+                  "mean": 16.666497237569057,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999272,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 169.40000000298005,
+              "wheel": {
+                "frames": 123,
+                "durationMs": 2049.8019999999997,
+                "fps": 60.00579568172927,
+                "frameMs": {
+                  "mean": 16.665056910569103,
+                  "p50": 16.69999999999891,
+                  "p95": 16.700000000000728,
+                  "max": 16.80000000000109
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 183.00000000447108,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 71.5,
+                "firstDrawMs": 4601.89999999851,
+                "heapMB": 262.258154,
+                "contextsLost": 0,
+                "webglCanvases": 2
+              },
+              "drag": {
+                "frames": 180,
+                "durationMs": 2999.9000000000005,
+                "fps": 60.00200006666888,
+                "frameMs": {
+                  "mean": 16.666111111111114,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000728,
+                  "max": 16.80000000000109
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 169.35999999701926,
+              "wheel": {
+                "frames": 97,
+                "durationMs": 2033.2019999999993,
+                "fps": 47.70799950029561,
+                "frameMs": {
+                  "mean": 20.960845360824734,
+                  "p50": 16.69999999999891,
+                  "p95": 16.799999999999272,
+                  "max": 316.60000000000036
+                },
+                "longFrames": 2
+              },
+              "wheelSettleMs": 216.29999999850952,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            }
+          ]
+        },
+        {
+          "library": "d3-canvas",
+          "runs": [
+            {
+              "mount": {
+                "generateMs": 57.599999994039536,
+                "firstDrawMs": 431.3999999985099,
+                "heapMB": 28.144686,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": {
+                "frames": 17,
+                "durationMs": 3199.9,
+                "fps": 5.31266602081315,
+                "frameMs": {
+                  "mean": 188.2294117647059,
+                  "p50": 16.700000000000273,
+                  "p95": 516.6999999999998,
+                  "max": 516.6999999999998
+                },
+                "longFrames": 6
+              },
+              "dragSettleMs": 1939.70000000447,
+              "wheel": {
+                "frames": 13,
+                "durationMs": 2366.6000000000004,
+                "fps": 5.493112482041747,
+                "frameMs": {
+                  "mean": 182.04615384615389,
+                  "p50": 16.700000000000728,
+                  "p95": 466.59999999999945,
+                  "max": 466.59999999999945
+                },
+                "longFrames": 6
+              },
+              "wheelSettleMs": 399.7999999999993,
+              "stream": null,
+              "fetched": [{ "path": "/vendor/d3@7.9.2/dist/d3.min.js", "bytes": 280622 }]
+            },
+            {
+              "mount": {
+                "generateMs": 82.29999999701977,
+                "firstDrawMs": 944.5999999940395,
+                "heapMB": 28.144598000000002,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": {
+                "frames": 17,
+                "durationMs": 3116.6000000000004,
+                "fps": 5.454662131810306,
+                "frameMs": {
+                  "mean": 183.3294117647059,
+                  "p50": 33.399999999999636,
+                  "p95": 783.2999999999997,
+                  "max": 783.2999999999997
+                },
+                "longFrames": 8
+              },
+              "dragSettleMs": 27.600000001490116,
+              "wheel": {
+                "frames": 18,
+                "durationMs": 3216.5,
+                "fps": 5.596144877972952,
+                "frameMs": {
+                  "mean": 178.69444444444446,
+                  "p50": 16.700000000000728,
+                  "p95": 1033.1999999999998,
+                  "max": 1033.1999999999998
+                },
+                "longFrames": 8
+              },
+              "wheelSettleMs": 383.1000000014901,
+              "stream": null,
+              "fetched": [{ "path": "/vendor/d3@7.9.2/dist/d3.min.js", "bytes": 280622 }]
+            },
+            {
+              "mount": {
+                "generateMs": 73.5,
+                "firstDrawMs": 627.3999999985099,
+                "heapMB": 28.14469,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": {
+                "frames": 11,
+                "durationMs": 3249.9,
+                "fps": 3.384719529831687,
+                "frameMs": {
+                  "mean": 295.44545454545454,
+                  "p50": 16.700000000000273,
+                  "p95": 1699.9,
+                  "max": 1699.9
+                },
+                "longFrames": 4
+              },
+              "dragSettleMs": 41.5,
+              "wheel": {
+                "frames": 14,
+                "durationMs": 2416.5,
+                "fps": 5.793503000206911,
+                "frameMs": {
+                  "mean": 172.60714285714286,
+                  "p50": 16.699999999999818,
+                  "p95": 433.39999999999964,
+                  "max": 433.39999999999964
+                },
+                "longFrames": 6
+              },
+              "wheelSettleMs": 449.69999999851007,
+              "stream": null,
+              "fetched": [{ "path": "/vendor/d3@7.9.2/dist/d3.min.js", "bytes": 280622 }]
+            }
+          ]
+        }
+      ],
+      "skipped": {
+        "plotly": "One SVG element per point does not finish at this size.",
+        "d3-svg": "One SVG element per point does not finish at this size."
+      }
+    },
+    {
+      "id": "scatter-10m",
+      "title": "Scatter, 10,000,000 points, colour scale",
+      "libraries": [
+        {
+          "library": "holochart",
+          "runs": [
+            {
+              "mount": {
+                "generateMs": 544.6000000014901,
+                "firstDrawMs": 1983.5,
+                "heapMB": 804.620437,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": {
+                "frames": 179,
+                "durationMs": 5016.399999999999,
+                "fps": 35.682959891555704,
+                "frameMs": {
+                  "mean": 28.02458100558659,
+                  "p50": 16.699999999999818,
+                  "p95": 16.800000000000182,
+                  "max": 2016.6
+                },
+                "longFrames": 1
+              },
+              "dragSettleMs": 529.2999999999993,
+              "wheel": {
+                "frames": 118,
+                "durationMs": 1999.9000000000015,
+                "fps": 59.002950147507335,
+                "frameMs": {
+                  "mean": 16.948305084745776,
+                  "p50": 16.69999999999891,
+                  "p95": 16.799999999999272,
+                  "max": 50.100000000000364
+                },
+                "longFrames": 1
+              },
+              "wheelSettleMs": 882.6999999985092,
+              "stream": null,
+              "fetched": [
+                { "path": "/holochart/holochart.iife.min.js", "bytes": 2195894 },
+                { "path": "/holochart/fonts/texgyreheros-regular.otf", "bytes": 133600 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 655.3999999985099,
+                "firstDrawMs": 3404.6999999955297,
+                "heapMB": 804.619465,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": {
+                "frames": 151,
+                "durationMs": 4449.8,
+                "fps": 33.934109398175195,
+                "frameMs": {
+                  "mean": 29.46887417218543,
+                  "p50": 16.699999999999818,
+                  "p95": 33.400000000000546,
+                  "max": 1433.3000000000002
+                },
+                "longFrames": 3
+              },
+              "dragSettleMs": 465.00000000148975,
+              "wheel": {
+                "frames": 121,
+                "durationMs": 2033.2000000000007,
+                "fps": 59.512099154042865,
+                "frameMs": {
+                  "mean": 16.803305785123975,
+                  "p50": 16.69999999999891,
+                  "p95": 16.700000000000728,
+                  "max": 33.29999999999927
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 816.3000000014908,
+              "stream": null,
+              "fetched": [
+                { "path": "/holochart/holochart.iife.min.js", "bytes": 2195894 },
+                { "path": "/holochart/fonts/texgyreheros-regular.otf", "bytes": 133600 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 530.8000000044703,
+                "firstDrawMs": 1665.7000000029802,
+                "heapMB": 804.6198529999999,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": {
+                "frames": 177,
+                "durationMs": 4666.402,
+                "fps": 37.93072264241272,
+                "frameMs": {
+                  "mean": 26.36385310734463,
+                  "p50": 16.699999999999818,
+                  "p95": 16.800000000000182,
+                  "max": 1649.902
+                },
+                "longFrames": 2
+              },
+              "dragSettleMs": 514.9999999985102,
+              "wheel": {
+                "frames": 109,
+                "durationMs": 2016.5,
+                "fps": 54.054054054054056,
+                "frameMs": {
+                  "mean": 18.5,
+                  "p50": 16.69999999999891,
+                  "p95": 16.799999999999272,
+                  "max": 183.39999999999964
+                },
+                "longFrames": 1
+              },
+              "wheelSettleMs": 32.90000000148939,
+              "stream": null,
+              "fetched": [
+                { "path": "/holochart/holochart.iife.min.js", "bytes": 2195894 },
+                { "path": "/holochart/fonts/texgyreheros-regular.otf", "bytes": 133600 }
+              ]
+            }
+          ]
+        },
+        {
+          "library": "plotly-gl",
+          "runs": [
+            {
+              "mount": {
+                "generateMs": 574.8999999985099,
+                "firstDrawMs": 35109.90000000596,
+                "heapMB": 2660.4824780000004,
+                "contextsLost": 0,
+                "webglCanvases": 2
+              },
+              "drag": {
+                "frames": 180,
+                "durationMs": 3033.199999999997,
+                "fps": 59.34326783594889,
+                "frameMs": {
+                  "mean": 16.851111111111095,
+                  "p50": 16.69999999999709,
+                  "p95": 16.80000000000291,
+                  "max": 33.30000000000291
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 2320.099999995531,
+              "wheel": {
+                "frames": 124,
+                "durationMs": 2066.5020000000004,
+                "fps": 60.0047810261011,
+                "frameMs": {
+                  "mean": 16.66533870967742,
+                  "p50": 16.69999999999709,
+                  "p95": 16.799999999995634,
+                  "max": 16.80000000000291
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 1299.599999995531,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 667.4000000059605,
+                "firstDrawMs": 42017.10000000149,
+                "heapMB": 2660.4822900000004,
+                "contextsLost": 0,
+                "webglCanvases": 2
+              },
+              "drag": {
+                "frames": 178,
+                "durationMs": 2999.9000000000015,
+                "fps": 59.33531117703921,
+                "frameMs": {
+                  "mean": 16.853370786516862,
+                  "p50": 16.69999999999709,
+                  "p95": 16.799999999995634,
+                  "max": 33.400000000001455
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 1520.6999999985128,
+              "wheel": {
+                "frames": 121,
+                "durationMs": 2049.9000000000015,
+                "fps": 59.02726962290839,
+                "frameMs": {
+                  "mean": 16.9413223140496,
+                  "p50": 16.69999999999709,
+                  "p95": 16.700000000004366,
+                  "max": 50
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 3099.1999999955297,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 617.2000000029802,
+                "firstDrawMs": 29997,
+                "heapMB": 2660.481778,
+                "contextsLost": 0,
+                "webglCanvases": 2
+              },
+              "drag": {
+                "frames": 145,
+                "durationMs": 3716.4999999999964,
+                "fps": 39.01520247544737,
+                "frameMs": {
+                  "mean": 25.631034482758597,
+                  "p50": 16.69999999999709,
+                  "p95": 16.80000000000291,
+                  "max": 1300
+                },
+                "longFrames": 1
+              },
+              "dragSettleMs": 1335.2999999940366,
+              "wheel": {
+                "frames": 111,
+                "durationMs": 3216.5,
+                "fps": 34.509560080833204,
+                "frameMs": {
+                  "mean": 28.97747747747748,
+                  "p50": 16.69999999999709,
+                  "p95": 16.799999999995634,
+                  "max": 1333.300000000003
+                },
+                "longFrames": 2
+              },
+              "wheelSettleMs": 1347.8999999940424,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            }
+          ]
+        },
+        {
+          "library": "d3-canvas",
+          "runs": [
+            { "error": "The drag did not change the chart." },
+            { "error": "The drag did not change the chart." },
+            { "error": "The drag did not change the chart." }
+          ]
+        }
+      ],
+      "skipped": {
+        "plotly": "One SVG element per point does not finish at this size.",
+        "d3-svg": "One SVG element per point does not finish at this size."
+      }
+    },
+    {
+      "id": "line-1m",
+      "title": "Line, 1,000,000 samples",
+      "libraries": [
+        {
+          "library": "holochart",
+          "runs": [
+            {
+              "mount": {
+                "generateMs": 37.600000001490116,
+                "firstDrawMs": 539.6000000014901,
+                "heapMB": 64.190613,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": {
+                "frames": 173,
+                "durationMs": 3133.234,
+                "fps": 55.214516375093595,
+                "frameMs": {
+                  "mean": 18.111179190751432,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999272,
+                  "max": 166.60000000000036
+                },
+                "longFrames": 2
+              },
+              "dragSettleMs": 12.900000001490298,
+              "wheel": {
+                "frames": 120,
+                "durationMs": 1999.8000000000002,
+                "fps": 60.00600060006,
+                "frameMs": {
+                  "mean": 16.665000000000003,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000728,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 33,
+              "stream": null,
+              "fetched": [
+                { "path": "/holochart/holochart.iife.min.js", "bytes": 2195894 },
+                { "path": "/holochart/fonts/texgyreheros-regular.otf", "bytes": 133600 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 29.5,
+                "firstDrawMs": 333,
+                "heapMB": 64.164613,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": {
+                "frames": 182,
+                "durationMs": 3116.5,
+                "fps": 58.398844858013796,
+                "frameMs": {
+                  "mean": 17.123626373626355,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999727,
+                  "max": 100
+                },
+                "longFrames": 1
+              },
+              "dragSettleMs": 15.29999999850952,
+              "wheel": {
+                "frames": 120,
+                "durationMs": 1999.8999999999996,
+                "fps": 60.00300015000751,
+                "frameMs": {
+                  "mean": 16.66583333333333,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999272,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 32.99999999851025,
+              "stream": null,
+              "fetched": [
+                { "path": "/holochart/holochart.iife.min.js", "bytes": 2195894 },
+                { "path": "/holochart/fonts/texgyreheros-regular.otf", "bytes": 133600 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 39.900000005960464,
+                "firstDrawMs": 505.3999999985099,
+                "heapMB": 64.162545,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": {
+                "frames": 181,
+                "durationMs": 3149.8340000000003,
+                "fps": 57.46334568742352,
+                "frameMs": {
+                  "mean": 17.402397790055236,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999727,
+                  "max": 150.0340000000001
+                },
+                "longFrames": 1
+              },
+              "dragSettleMs": 14.300000001489934,
+              "wheel": {
+                "frames": 120,
+                "durationMs": 1999.9340000000002,
+                "fps": 60.00198006534215,
+                "frameMs": {
+                  "mean": 16.666116666666667,
+                  "p50": 16.699999999999818,
+                  "p95": 16.800000000000182,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 33.00000000148975,
+              "stream": null,
+              "fetched": [
+                { "path": "/holochart/holochart.iife.min.js", "bytes": 2195894 },
+                { "path": "/holochart/fonts/texgyreheros-regular.otf", "bytes": 133600 }
+              ]
+            }
+          ]
+        },
+        {
+          "library": "plotly",
+          "runs": [
+            {
+              "mount": {
+                "generateMs": 37.099999994039536,
+                "firstDrawMs": 538.6999999955297,
+                "heapMB": 84.818572,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": {
+                "frames": 181,
+                "durationMs": 3033.1,
+                "fps": 59.67492004879497,
+                "frameMs": {
+                  "mean": 16.757458563535913,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000273,
+                  "max": 33.30000000000018
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 117.49999999851025,
+              "wheel": {
+                "frames": 124,
+                "durationMs": 2083.3,
+                "fps": 59.52095233523736,
+                "frameMs": {
+                  "mean": 16.800806451612903,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999272,
+                  "max": 33.400000000000546
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 216.39999999850988,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 34.29999999701977,
+                "firstDrawMs": 292.1000000014901,
+                "heapMB": 84.840656,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": {
+                "frames": 181,
+                "durationMs": 3033.3,
+                "fps": 59.6709853954439,
+                "frameMs": {
+                  "mean": 16.758563535911602,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999727,
+                  "max": 33.30000000000018
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 419.6000000014901,
+              "wheel": {
+                "frames": 124,
+                "durationMs": 2066.5999999999995,
+                "fps": 60.00193554630796,
+                "frameMs": {
+                  "mean": 16.66612903225806,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000728,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 133.10000000297987,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 30.600000001490116,
+                "firstDrawMs": 264.80000000447035,
+                "heapMB": 84.815252,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": {
+                "frames": 182,
+                "durationMs": 3033.2999999999997,
+                "fps": 60.00065934790493,
+                "frameMs": {
+                  "mean": 16.666483516483503,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999727,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 101.70000000596065,
+              "wheel": {
+                "frames": 124,
+                "durationMs": 2066.5339999999997,
+                "fps": 60.003851860167806,
+                "frameMs": {
+                  "mean": 16.665596774193546,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000728,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 632.7000000059606,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            }
+          ]
+        },
+        {
+          "library": "plotly-gl",
+          "runs": [
+            {
+              "mount": {
+                "generateMs": 33.69999999552965,
+                "firstDrawMs": 554.6000000014901,
+                "heapMB": 227.948058,
+                "contextsLost": 0,
+                "webglCanvases": 2
+              },
+              "drag": {
+                "frames": 159,
+                "durationMs": 3016.5,
+                "fps": 52.71009448035803,
+                "frameMs": {
+                  "mean": 18.971698113207548,
+                  "p50": 16.699999999999818,
+                  "p95": 16.800000000000182,
+                  "max": 333.3000000000002
+                },
+                "longFrames": 2
+              },
+              "dragSettleMs": 852.2999999985095,
+              "wheel": {
+                "frames": 121,
+                "durationMs": 2016.6000000000004,
+                "fps": 60.00198353664583,
+                "frameMs": {
+                  "mean": 16.666115702479342,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999272,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 32.999999995528924,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 34.899999998509884,
+                "firstDrawMs": 655.1000000014901,
+                "heapMB": 227.96528600000002,
+                "contextsLost": 0,
+                "webglCanvases": 2
+              },
+              "drag": {
+                "frames": 173,
+                "durationMs": 3033.134,
+                "fps": 57.03671515996326,
+                "frameMs": {
+                  "mean": 17.53256647398844,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999727,
+                  "max": 166.70000000000027
+                },
+                "longFrames": 1
+              },
+              "dragSettleMs": 1081.9000000014903,
+              "wheel": {
+                "frames": 120,
+                "durationMs": 1999.8999999999996,
+                "fps": 60.00300015000751,
+                "frameMs": {
+                  "mean": 16.66583333333333,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999272,
+                  "max": 16.80000000000109
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 32.90000000447071,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 35.5,
+                "firstDrawMs": 600.6999999955297,
+                "heapMB": 227.960822,
+                "contextsLost": 0,
+                "webglCanvases": 2
+              },
+              "drag": {
+                "frames": 139,
+                "durationMs": 3016.5340000000006,
+                "fps": 46.07937454044939,
+                "frameMs": {
+                  "mean": 21.701683453237415,
+                  "p50": 16.699999999999818,
+                  "p95": 16.800000000000182,
+                  "max": 416.5999999999999
+                },
+                "longFrames": 2
+              },
+              "dragSettleMs": 19.29999999850952,
+              "wheel": {
+                "frames": 120,
+                "durationMs": 1999.8999999999996,
+                "fps": 60.00300015000751,
+                "frameMs": {
+                  "mean": 16.66583333333333,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999272,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 32.999999997019586,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            }
+          ]
+        },
+        {
+          "library": "d3-svg",
+          "runs": [
+            {
+              "mount": {
+                "generateMs": 33.099999994039536,
+                "firstDrawMs": 396.70000000298023,
+                "heapMB": 16.115105,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": {
+                "frames": 53,
+                "durationMs": 3016.534,
+                "fps": 17.569833457869198,
+                "frameMs": {
+                  "mean": 56.9157358490566,
+                  "p50": 33.29999999999973,
+                  "p95": 100,
+                  "max": 650
+                },
+                "longFrames": 17
+              },
+              "dragSettleMs": 13.399999997020132,
+              "wheel": {
+                "frames": 122,
+                "durationMs": 2049.8999999999996,
+                "fps": 59.515098297477934,
+                "frameMs": {
+                  "mean": 16.80245901639344,
+                  "p50": 16.699999999999818,
+                  "p95": 16.800000000000182,
+                  "max": 33.19999999999982
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 33.10000000297987,
+              "stream": null,
+              "fetched": [{ "path": "/vendor/d3@7.9.2/dist/d3.min.js", "bytes": 280622 }]
+            },
+            {
+              "mount": {
+                "generateMs": 36.099999994039536,
+                "firstDrawMs": 559.6000000014901,
+                "heapMB": 16.115093,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": {
+                "frames": 64,
+                "durationMs": 3149.7999999999997,
+                "fps": 20.318750396850596,
+                "frameMs": {
+                  "mean": 49.215624999999996,
+                  "p50": 50,
+                  "p95": 116.59999999999945,
+                  "max": 116.59999999999991
+                },
+                "longFrames": 28
+              },
+              "dragSettleMs": 1.699999997019404,
+              "wheel": {
+                "frames": 119,
+                "durationMs": 1999.9000000000005,
+                "fps": 59.50297514875742,
+                "frameMs": {
+                  "mean": 16.805882352941182,
+                  "p50": 16.699999999999818,
+                  "p95": 16.800000000000182,
+                  "max": 33.30000000000018
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 32.9000000014903,
+              "stream": null,
+              "fetched": [{ "path": "/vendor/d3@7.9.2/dist/d3.min.js", "bytes": 280622 }]
+            },
+            {
+              "mount": {
+                "generateMs": 30.600000001490116,
+                "firstDrawMs": 416.19999999552965,
+                "heapMB": 16.115105,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": {
+                "frames": 73,
+                "durationMs": 2999.9,
+                "fps": 24.334144471482382,
+                "frameMs": {
+                  "mean": 41.094520547945216,
+                  "p50": 33.29999999999973,
+                  "p95": 83.40000000000009,
+                  "max": 100.10000000000014
+                },
+                "longFrames": 21
+              },
+              "dragSettleMs": 111.49999999701959,
+              "wheel": {
+                "frames": 121,
+                "durationMs": 2016.6000000000004,
+                "fps": 60.00198353664583,
+                "frameMs": {
+                  "mean": 16.666115702479342,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000728,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 33.100000001490116,
+              "stream": null,
+              "fetched": [{ "path": "/vendor/d3@7.9.2/dist/d3.min.js", "bytes": 280622 }]
+            }
+          ]
+        },
+        {
+          "library": "d3-canvas",
+          "runs": [
+            {
+              "mount": {
+                "generateMs": 34.600000001490116,
+                "firstDrawMs": 94.89999999850988,
+                "heapMB": 16.108315,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": {
+                "frames": 182,
+                "durationMs": 3033.134,
+                "fps": 60.00394311626192,
+                "frameMs": {
+                  "mean": 16.665571428571408,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000273,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 11.199999999999818,
+              "wheel": {
+                "frames": 121,
+                "durationMs": 2016.6999999999998,
+                "fps": 59.999008280854866,
+                "frameMs": {
+                  "mean": 16.666942148760327,
+                  "p50": 16.699999999999818,
+                  "p95": 16.800000000000182,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 32.899999998509884,
+              "stream": null,
+              "fetched": [{ "path": "/vendor/d3@7.9.2/dist/d3.min.js", "bytes": 280622 }]
+            },
+            {
+              "mount": {
+                "generateMs": 37.5,
+                "firstDrawMs": 91.89999999850988,
+                "heapMB": 16.108331,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": {
+                "frames": 180,
+                "durationMs": 2999.8999999999996,
+                "fps": 60.0020000666689,
+                "frameMs": {
+                  "mean": 16.66611111111109,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000273,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 15.699999997019859,
+              "wheel": {
+                "frames": 121,
+                "durationMs": 2016.6000000000004,
+                "fps": 60.00198353664583,
+                "frameMs": {
+                  "mean": 16.666115702479342,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000728,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 32.899999998509884,
+              "stream": null,
+              "fetched": [{ "path": "/vendor/d3@7.9.2/dist/d3.min.js", "bytes": 280622 }]
+            },
+            {
+              "mount": {
+                "generateMs": 36.5,
+                "firstDrawMs": 76.69999999552965,
+                "heapMB": 16.108315,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": {
+                "frames": 181,
+                "durationMs": 3016.5339999999997,
+                "fps": 60.002638790081605,
+                "frameMs": {
+                  "mean": 16.665933701657426,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000273,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 14.600000002980323,
+              "wheel": {
+                "frames": 121,
+                "durationMs": 2016.6999999999998,
+                "fps": 59.999008280854866,
+                "frameMs": {
+                  "mean": 16.666942148760327,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000728,
+                  "max": 16.799999999999272
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 33.000000002980414,
+              "stream": null,
+              "fetched": [{ "path": "/vendor/d3@7.9.2/dist/d3.min.js", "bytes": 280622 }]
+            }
+          ]
+        }
+      ],
+      "skipped": {}
+    },
+    {
+      "id": "heatmap-1k",
+      "title": "Heatmap, 1000 × 1000 cells",
+      "libraries": [
+        {
+          "library": "holochart",
+          "runs": [
+            {
+              "mount": {
+                "generateMs": 93.39999999850988,
+                "firstDrawMs": 285.09999999403954,
+                "heapMB": 36.064873999999996,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": {
+                "frames": 180,
+                "durationMs": 2999.9000000000005,
+                "fps": 60.00200006666888,
+                "frameMs": {
+                  "mean": 16.66611111111109,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999727,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 1.8999999940397174,
+              "wheel": {
+                "frames": 109,
+                "durationMs": 2066.5999999999995,
+                "fps": 52.743636891512644,
+                "frameMs": {
+                  "mean": 18.95963302752293,
+                  "p50": 16.699999999999818,
+                  "p95": 16.800000000000182,
+                  "max": 166.69999999999982
+                },
+                "longFrames": 2
+              },
+              "wheelSettleMs": 33.89999999403972,
+              "stream": null,
+              "fetched": [
+                { "path": "/holochart/holochart.iife.min.js", "bytes": 2195894 },
+                { "path": "/holochart/fonts/texgyreheros-regular.otf", "bytes": 133600 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 65,
+                "firstDrawMs": 181.60000000149012,
+                "heapMB": 35.979256,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": {
+                "frames": 180,
+                "durationMs": 2999.77,
+                "fps": 60.00460035269371,
+                "frameMs": {
+                  "mean": 16.665388888888877,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000273,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 2.5999999940395355,
+              "wheel": {
+                "frames": 123,
+                "durationMs": 2050,
+                "fps": 60,
+                "frameMs": {
+                  "mean": 16.666666666666668,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000728,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 33.100000000000364,
+              "stream": null,
+              "fetched": [
+                { "path": "/holochart/holochart.iife.min.js", "bytes": 2195894 },
+                { "path": "/holochart/fonts/texgyreheros-regular.otf", "bytes": 133600 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 84.90000000596046,
+                "firstDrawMs": 259.70000000298023,
+                "heapMB": 35.979203999999996,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": {
+                "frames": 180,
+                "durationMs": 2999.8999999999996,
+                "fps": 60.0020000666689,
+                "frameMs": {
+                  "mean": 16.66611111111109,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000728,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 17.199999999999818,
+              "wheel": {
+                "frames": 121,
+                "durationMs": 2016.6000000000004,
+                "fps": 60.00198353664583,
+                "frameMs": {
+                  "mean": 16.666115702479342,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000728,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 32.89999999702013,
+              "stream": null,
+              "fetched": [
+                { "path": "/holochart/holochart.iife.min.js", "bytes": 2195894 },
+                { "path": "/holochart/fonts/texgyreheros-regular.otf", "bytes": 133600 }
+              ]
+            }
+          ]
+        },
+        {
+          "library": "plotly",
+          "runs": [
+            {
+              "mount": {
+                "generateMs": 77,
+                "firstDrawMs": 1164.8000000044703,
+                "heapMB": 36.57577,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": {
+                "frames": 180,
+                "durationMs": 2999.9,
+                "fps": 60.002000066668884,
+                "frameMs": {
+                  "mean": 16.66611111111111,
+                  "p50": 16.699999999999818,
+                  "p95": 16.800000000000182,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 1251.1000000000004,
+              "wheel": {
+                "frames": 124,
+                "durationMs": 2066.6000000000004,
+                "fps": 60.001935546307934,
+                "frameMs": {
+                  "mean": 16.666129032258066,
+                  "p50": 16.69999999999891,
+                  "p95": 16.800000000000182,
+                  "max": 16.80000000000109
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 182.9000000044707,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 71.10000000149012,
+                "firstDrawMs": 227.89999999850988,
+                "heapMB": 40.57579,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": {
+                "frames": 179,
+                "durationMs": 3016.5,
+                "fps": 59.34029504392508,
+                "frameMs": {
+                  "mean": 16.851955307262553,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999727,
+                  "max": 33.40000000000009
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 147.69999999851007,
+              "wheel": {
+                "frames": 120,
+                "durationMs": 1999.8000000000002,
+                "fps": 60.00600060006,
+                "frameMs": {
+                  "mean": 16.665000000000003,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000728,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 166.39999999850988,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 82,
+                "firstDrawMs": 302.3999999985099,
+                "heapMB": 40.575626,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": {
+                "frames": 129,
+                "durationMs": 2999.8999999999996,
+                "fps": 43.00143338111271,
+                "frameMs": {
+                  "mean": 23.25503875968992,
+                  "p50": 16.699999999999818,
+                  "p95": 16.800000000000182,
+                  "max": 766.6000000000004
+                },
+                "longFrames": 2
+              },
+              "dragSettleMs": 149.30000000000018,
+              "wheel": {
+                "frames": 121,
+                "durationMs": 2016.5700000000006,
+                "fps": 60.00287617092388,
+                "frameMs": {
+                  "mean": 16.665867768595046,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000728,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 182.99999999403917,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            }
+          ]
+        },
+        {
+          "library": "d3-canvas",
+          "runs": [
+            {
+              "mount": {
+                "generateMs": 76.29999999701977,
+                "firstDrawMs": 136.20000000298023,
+                "heapMB": 23.708002,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": {
+                "frames": 180,
+                "durationMs": 2999.8700000000003,
+                "fps": 60.002600112671544,
+                "frameMs": {
+                  "mean": 16.665944444444435,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999955,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 3.5,
+              "wheel": {
+                "frames": 123,
+                "durationMs": 2049.87,
+                "fps": 60.00380511934903,
+                "frameMs": {
+                  "mean": 16.66560975609756,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000728,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 33.09999999552929,
+              "stream": null,
+              "fetched": [{ "path": "/vendor/d3@7.9.2/dist/d3.min.js", "bytes": 280622 }]
+            },
+            {
+              "mount": {
+                "generateMs": 72.89999999850988,
+                "firstDrawMs": 124.20000000298023,
+                "heapMB": 23.708134,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": {
+                "frames": 181,
+                "durationMs": 3016.6,
+                "fps": 60.00132599615461,
+                "frameMs": {
+                  "mean": 16.666298342541413,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999727,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 4.500000001490207,
+              "wheel": {
+                "frames": 120,
+                "durationMs": 1999.87,
+                "fps": 60.003900253516484,
+                "frameMs": {
+                  "mean": 16.665583333333334,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000728,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 33.200000004469985,
+              "stream": null,
+              "fetched": [{ "path": "/vendor/d3@7.9.2/dist/d3.min.js", "bytes": 280622 }]
+            },
+            {
+              "mount": {
+                "generateMs": 80.39999999850988,
+                "firstDrawMs": 165.20000000298023,
+                "heapMB": 23.708134,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": {
+                "frames": 180,
+                "durationMs": 2999.8,
+                "fps": 60.00400026668444,
+                "frameMs": {
+                  "mean": 16.66555555555553,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999727,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 253.4000000044707,
+              "wheel": {
+                "frames": 121,
+                "durationMs": 2016.5999999999995,
+                "fps": 60.00198353664585,
+                "frameMs": {
+                  "mean": 16.666115702479335,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999272,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 33,
+              "stream": null,
+              "fetched": [{ "path": "/vendor/d3@7.9.2/dist/d3.min.js", "bytes": 280622 }]
+            }
+          ]
+        }
+      ],
+      "skipped": { "d3-svg": "One SVG element per point does not finish at this size." }
+    },
+    {
+      "id": "candlestick-50k",
+      "title": "Candlestick, 50,000 bars",
+      "libraries": [
+        {
+          "library": "holochart",
+          "runs": [
+            {
+              "mount": {
+                "generateMs": 4.199999995529652,
+                "firstDrawMs": 283.5,
+                "heapMB": 37.687516,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": {
+                "frames": 180,
+                "durationMs": 2999.7999999999997,
+                "fps": 60.00400026668445,
+                "frameMs": {
+                  "mean": 16.66555555555553,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000273,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 13.300000000000182,
+              "wheel": {
+                "frames": 120,
+                "durationMs": 1999.8999999999996,
+                "fps": 60.00300015000751,
+                "frameMs": {
+                  "mean": 16.66583333333333,
+                  "p50": 16.699999999999818,
+                  "p95": 16.800000000000182,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 32.89999999702013,
+              "stream": null,
+              "fetched": [
+                { "path": "/holochart/holochart.iife.min.js", "bytes": 2195894 },
+                { "path": "/holochart/holochart-finance-view.js", "bytes": 6655 },
+                { "path": "/holochart/fonts/texgyreheros-regular.otf", "bytes": 133600 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 3.899999998509884,
+                "firstDrawMs": 283.29999999701977,
+                "heapMB": 37.832432000000004,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": {
+                "frames": 179,
+                "durationMs": 2999.8999999999996,
+                "fps": 59.66865562185407,
+                "frameMs": {
+                  "mean": 16.75921787709495,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999955,
+                  "max": 33.29999999999973
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 2.1000000044705303,
+              "wheel": {
+                "frames": 110,
+                "durationMs": 2000,
+                "fps": 55,
+                "frameMs": {
+                  "mean": 18.181818181818183,
+                  "p50": 16.699999999999818,
+                  "p95": 16.800000000000182,
+                  "max": 116.70000000000073
+                },
+                "longFrames": 2
+              },
+              "wheelSettleMs": 48.399999999999636,
+              "stream": null,
+              "fetched": [
+                { "path": "/holochart/holochart.iife.min.js", "bytes": 2195894 },
+                { "path": "/holochart/holochart-finance-view.js", "bytes": 6655 },
+                { "path": "/holochart/fonts/texgyreheros-regular.otf", "bytes": 133600 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 5.299999997019768,
+                "firstDrawMs": 333.19999999552965,
+                "heapMB": 37.830144,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": {
+                "frames": 161,
+                "durationMs": 2999.9,
+                "fps": 53.66845561518717,
+                "frameMs": {
+                  "mean": 18.63291925465839,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999727,
+                  "max": 250
+                },
+                "longFrames": 2
+              },
+              "dragSettleMs": 17.199999998510066,
+              "wheel": {
+                "frames": 87,
+                "durationMs": 2433.2,
+                "fps": 35.75538385664968,
+                "frameMs": {
+                  "mean": 27.96781609195402,
+                  "p50": 16.699999999999818,
+                  "p95": 16.800000000000182,
+                  "max": 1000
+                },
+                "longFrames": 1
+              },
+              "wheelSettleMs": 32.399999999999636,
+              "stream": null,
+              "fetched": [
+                { "path": "/holochart/holochart.iife.min.js", "bytes": 2195894 },
+                { "path": "/holochart/holochart-finance-view.js", "bytes": 6655 },
+                { "path": "/holochart/fonts/texgyreheros-regular.otf", "bytes": 133600 }
+              ]
+            }
+          ]
+        },
+        {
+          "library": "plotly",
+          "runs": [
+            {
+              "mount": {
+                "generateMs": 4.899999998509884,
+                "firstDrawMs": 1967.6000000014901,
+                "heapMB": 15.053998000000002,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": {
+                "frames": 28,
+                "durationMs": 2949.8,
+                "fps": 9.492168960607499,
+                "frameMs": {
+                  "mean": 105.35000000000001,
+                  "p50": 33.30000000000018,
+                  "p95": 316.59999999999945,
+                  "max": 366.7000000000007
+                },
+                "longFrames": 13
+              },
+              "dragSettleMs": 2392.2000000000007,
+              "wheel": {
+                "frames": 9,
+                "durationMs": 2633.2999999999993,
+                "fps": 3.417764781832682,
+                "frameMs": {
+                  "mean": 292.5888888888888,
+                  "p50": 16.700000000000728,
+                  "p95": 916.7000000000007,
+                  "max": 916.7000000000007
+                },
+                "longFrames": 4
+              },
+              "wheelSettleMs": 1084.3999999970201,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 4.600000001490116,
+                "firstDrawMs": 903.2000000029802,
+                "heapMB": 15.85913,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": {
+                "frames": 44,
+                "durationMs": 3216.434,
+                "fps": 13.679745954681488,
+                "frameMs": {
+                  "mean": 73.10077272727273,
+                  "p50": 49.899999999999636,
+                  "p95": 216.5999999999999,
+                  "max": 233.19999999999982
+                },
+                "longFrames": 20
+              },
+              "dragSettleMs": 858.3000000014899,
+              "wheel": {
+                "frames": 12,
+                "durationMs": 2666.5999999999995,
+                "fps": 4.500112502812571,
+                "frameMs": {
+                  "mean": 222.2166666666666,
+                  "p50": 16.700000000000728,
+                  "p95": 633.3999999999996,
+                  "max": 633.3999999999996
+                },
+                "longFrames": 5
+              },
+              "wheelSettleMs": 911.2000000014905,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 4.5,
+                "firstDrawMs": 1112.1999999955297,
+                "heapMB": 15.857866,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": {
+                "frames": 31,
+                "durationMs": 3299.8999999999996,
+                "fps": 9.394224067395983,
+                "frameMs": {
+                  "mean": 106.44838709677418,
+                  "p50": 33.30000000000018,
+                  "p95": 300,
+                  "max": 316.5999999999999
+                },
+                "longFrames": 14
+              },
+              "dragSettleMs": 1381.4999999970196,
+              "wheel": {
+                "frames": 7,
+                "durationMs": 2316.5,
+                "fps": 3.0218001295057197,
+                "frameMs": {
+                  "mean": 330.92857142857144,
+                  "p50": 16.699999999999818,
+                  "p95": 1083.300000000001,
+                  "max": 1083.300000000001
+                },
+                "longFrames": 3
+              },
+              "wheelSettleMs": 1490.400000002981,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            }
+          ]
+        }
+      ],
+      "skipped": {}
+    },
+    {
+      "id": "scatter3d-100k",
+      "title": "3D scatter, 100,000 points",
+      "libraries": [
+        {
+          "library": "holochart",
+          "runs": [
+            {
+              "mount": {
+                "generateMs": 18.399999998509884,
+                "firstDrawMs": 390.1000000014901,
+                "heapMB": 14.274348000000002,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": {
+                "frames": 181,
+                "durationMs": 3016.5,
+                "fps": 60.00331510028178,
+                "frameMs": {
+                  "mean": 16.665745856353592,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000728,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 2.899999999999636,
+              "wheel": {
+                "frames": 57,
+                "durationMs": 2016.6000000000004,
+                "fps": 28.265397203213325,
+                "frameMs": {
+                  "mean": 35.37894736842106,
+                  "p50": 16.699999999999818,
+                  "p95": 16.800000000000182,
+                  "max": 1050.0999999999995
+                },
+                "longFrames": 1
+              },
+              "wheelSettleMs": 32.59999999701995,
+              "stream": null,
+              "fetched": [
+                { "path": "/holochart/holochart-3d.iife.min.js", "bytes": 335739 },
+                { "path": "/holochart/holochart.iife.min.js", "bytes": 2195894 },
+                { "path": "/holochart/fonts/texgyreheros-regular.otf", "bytes": 133600 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 12.399999998509884,
+                "firstDrawMs": 217.5,
+                "heapMB": 14.233116000000003,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": {
+                "frames": 181,
+                "durationMs": 3016.5,
+                "fps": 60.00331510028178,
+                "frameMs": {
+                  "mean": 16.665745856353567,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000273,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 3.5999999955297426,
+              "wheel": {
+                "frames": 119,
+                "durationMs": 2016.5339999999997,
+                "fps": 59.01214658418852,
+                "frameMs": {
+                  "mean": 16.945663865546216,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000728,
+                  "max": 49.899999999999636
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 32.99999999403917,
+              "stream": null,
+              "fetched": [
+                { "path": "/holochart/holochart-3d.iife.min.js", "bytes": 335739 },
+                { "path": "/holochart/holochart.iife.min.js", "bytes": 2195894 },
+                { "path": "/holochart/fonts/texgyreheros-regular.otf", "bytes": 133600 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 15.299999997019768,
+                "firstDrawMs": 277.19999999552965,
+                "heapMB": 14.014764000000001,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": {
+                "frames": 171,
+                "durationMs": 3033.2999999999997,
+                "fps": 56.374245870833754,
+                "frameMs": {
+                  "mean": 17.738596491228062,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999727,
+                  "max": 183.30000000000018
+                },
+                "longFrames": 1
+              },
+              "dragSettleMs": 3.2000000044699846,
+              "wheel": {
+                "frames": 121,
+                "durationMs": 2049.8999999999996,
+                "fps": 59.02726962290844,
+                "frameMs": {
+                  "mean": 16.941322314049582,
+                  "p50": 16.699999999999818,
+                  "p95": 16.800000000000182,
+                  "max": 33.29999999999927
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 32.90000000447071,
+              "stream": null,
+              "fetched": [
+                { "path": "/holochart/holochart-3d.iife.min.js", "bytes": 335739 },
+                { "path": "/holochart/holochart.iife.min.js", "bytes": 2195894 },
+                { "path": "/holochart/fonts/texgyreheros-regular.otf", "bytes": 133600 }
+              ]
+            }
+          ]
+        },
+        {
+          "library": "plotly",
+          "runs": [
+            {
+              "mount": {
+                "generateMs": 17.100000001490116,
+                "firstDrawMs": 1893.7999999970198,
+                "heapMB": 639.721662,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": {
+                "frames": 95,
+                "durationMs": 3499.8,
+                "fps": 27.144408251900106,
+                "frameMs": {
+                  "mean": 36.84,
+                  "p50": 16.699999999999818,
+                  "p95": 66.69999999999982,
+                  "max": 1183.3000000000002
+                },
+                "longFrames": 7
+              },
+              "dragSettleMs": 20.800000001489934,
+              "wheel": {
+                "frames": 123,
+                "durationMs": 2049.8999999999996,
+                "fps": 60.002926972047426,
+                "frameMs": {
+                  "mean": 16.665853658536584,
+                  "p50": 16.69999999999891,
+                  "p95": 16.700000000000728,
+                  "max": 16.80000000000109
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 33.000000004471076,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 11.100000001490116,
+                "firstDrawMs": 1935.5,
+                "heapMB": 639.7192100000001,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": {
+                "frames": 146,
+                "durationMs": 2999.9,
+                "fps": 48.668288942964764,
+                "frameMs": {
+                  "mean": 20.547260273972604,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000728,
+                  "max": 566.6000000000004
+                },
+                "longFrames": 1
+              },
+              "dragSettleMs": 1.6000000014901161,
+              "wheel": {
+                "frames": 120,
+                "durationMs": 1999.9000000000005,
+                "fps": 60.00300015000749,
+                "frameMs": {
+                  "mean": 16.66583333333334,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999272,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 32.90000000148939,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 13.399999998509884,
+                "firstDrawMs": 1269.6999999955297,
+                "heapMB": 639.719362,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": {
+                "frames": 166,
+                "durationMs": 3016.6000000000004,
+                "fps": 55.02884041636278,
+                "frameMs": {
+                  "mean": 18.17228915662651,
+                  "p50": 16.699999999999818,
+                  "p95": 16.800000000000182,
+                  "max": 216.70000000000027
+                },
+                "longFrames": 1
+              },
+              "dragSettleMs": 1053.30000000149,
+              "wheel": {
+                "frames": 120,
+                "durationMs": 1999.8999999999996,
+                "fps": 60.00300015000751,
+                "frameMs": {
+                  "mean": 16.66583333333333,
+                  "p50": 16.69999999999891,
+                  "p95": 16.800000000000182,
+                  "max": 16.80000000000109
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 33.00000000596083,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            }
+          ]
+        }
+      ],
+      "skipped": {}
+    },
+    {
+      "id": "scatter3d-1m",
+      "title": "3D scatter, 1,000,000 points",
+      "libraries": [
+        {
+          "library": "holochart",
+          "runs": [
+            {
+              "mount": {
+                "generateMs": 104.59999999403954,
+                "firstDrawMs": 622.3999999985099,
+                "heapMB": 116.70853199999999,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": {
+                "frames": 136,
+                "durationMs": 3083.2999999999997,
+                "fps": 44.10858495767522,
+                "frameMs": {
+                  "mean": 22.67132352941176,
+                  "p50": 16.699999999999818,
+                  "p95": 33.29999999999973,
+                  "max": 550
+                },
+                "longFrames": 3
+              },
+              "dragSettleMs": 10.699999999999818,
+              "wheel": {
+                "frames": 81,
+                "durationMs": 2866.5,
+                "fps": 28.2574568288854,
+                "frameMs": {
+                  "mean": 35.388888888888886,
+                  "p50": 16.699999999999818,
+                  "p95": 16.800000000000182,
+                  "max": 783.3000000000002
+                },
+                "longFrames": 2
+              },
+              "wheelSettleMs": 202.29999999701977,
+              "stream": null,
+              "fetched": [
+                { "path": "/holochart/holochart-3d.iife.min.js", "bytes": 335739 },
+                { "path": "/holochart/holochart.iife.min.js", "bytes": 2195894 },
+                { "path": "/holochart/fonts/texgyreheros-regular.otf", "bytes": 133600 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 89.10000000149012,
+                "firstDrawMs": 424.1000000014901,
+                "heapMB": 100.627116,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": {
+                "frames": 181,
+                "durationMs": 3016.5339999999997,
+                "fps": 60.002638790081605,
+                "frameMs": {
+                  "mean": 16.66593370165744,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999727,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 6.399999997020132,
+              "wheel": {
+                "frames": 123,
+                "durationMs": 2049.834,
+                "fps": 60.00485893004019,
+                "frameMs": {
+                  "mean": 16.66531707317073,
+                  "p50": 16.699999999999818,
+                  "p95": 16.73400000000038,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 33.00000000148975,
+              "stream": null,
+              "fetched": [
+                { "path": "/holochart/holochart-3d.iife.min.js", "bytes": 335739 },
+                { "path": "/holochart/holochart.iife.min.js", "bytes": 2195894 },
+                { "path": "/holochart/fonts/texgyreheros-regular.otf", "bytes": 133600 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 95.70000000298023,
+                "firstDrawMs": 398.80000000447035,
+                "heapMB": 116.669004,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": {
+                "frames": 181,
+                "durationMs": 3016.434,
+                "fps": 60.00462798125203,
+                "frameMs": {
+                  "mean": 16.665381215469605,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999955,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 5,
+              "wheel": {
+                "frames": 120,
+                "durationMs": 1999.9000000000005,
+                "fps": 60.00300015000749,
+                "frameMs": {
+                  "mean": 16.66583333333334,
+                  "p50": 16.699999999999818,
+                  "p95": 16.800000000000182,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 30.900000001490298,
+              "stream": null,
+              "fetched": [
+                { "path": "/holochart/holochart-3d.iife.min.js", "bytes": 335739 },
+                { "path": "/holochart/holochart.iife.min.js", "bytes": 2195894 },
+                { "path": "/holochart/fonts/texgyreheros-regular.otf", "bytes": 133600 }
+              ]
+            }
+          ]
+        },
+        {
+          "library": "plotly",
+          "runs": [
+            {
+              "mount": {
+                "generateMs": 120.70000000298023,
+                "firstDrawMs": 20645.70000000298,
+                "heapMB": 6078.247902,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": {
+                "frames": 173,
+                "durationMs": 3016.5,
+                "fps": 57.35123487485497,
+                "frameMs": {
+                  "mean": 17.436416184971097,
+                  "p50": 16.700000000000728,
+                  "p95": 16.700000000000728,
+                  "max": 150
+                },
+                "longFrames": 1
+              },
+              "dragSettleMs": 1.7000000044718035,
+              "wheel": {
+                "frames": 67,
+                "durationMs": 2499.899999999998,
+                "fps": 26.80107204288174,
+                "frameMs": {
+                  "mean": 37.31194029850743,
+                  "p50": 16.700000000000728,
+                  "p95": 16.799999999999272,
+                  "max": 1383.4000000000015
+                },
+                "longFrames": 1
+              },
+              "wheelSettleMs": 652.0999999985106,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 107.79999999701977,
+                "firstDrawMs": 9166.5,
+                "heapMB": 6078.258274,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": {
+                "frames": 167,
+                "durationMs": 2999.8999999999996,
+                "fps": 55.66852228407614,
+                "frameMs": {
+                  "mean": 17.963473053892212,
+                  "p50": 16.69999999999891,
+                  "p95": 16.80000000000109,
+                  "max": 83.39999999999964
+                },
+                "longFrames": 3
+              },
+              "dragSettleMs": 2.40000000298096,
+              "wheel": {
+                "frames": 123,
+                "durationMs": 2050,
+                "fps": 60,
+                "frameMs": {
+                  "mean": 16.666666666666668,
+                  "p50": 16.69999999999891,
+                  "p95": 16.700000000000728,
+                  "max": 16.80000000000109
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 33.00000000148975,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 84.90000000596046,
+                "firstDrawMs": 9046,
+                "heapMB": 6078.248262,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": {
+                "frames": 174,
+                "durationMs": 3016.5,
+                "fps": 57.68274490303332,
+                "frameMs": {
+                  "mean": 17.336206896551722,
+                  "p50": 16.69999999999891,
+                  "p95": 16.799999999999272,
+                  "max": 133.3000000000011
+                },
+                "longFrames": 1
+              },
+              "dragSettleMs": 1.8999999999996362,
+              "wheel": {
+                "frames": 120,
+                "durationMs": 2000,
+                "fps": 60,
+                "frameMs": {
+                  "mean": 16.666666666666668,
+                  "p50": 16.69999999999891,
+                  "p95": 16.799999999999272,
+                  "max": 16.80000000000109
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 566.2000000029802,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            }
+          ]
+        }
+      ],
+      "skipped": {}
+    },
+    {
+      "id": "surface-512",
+      "title": "3D surface, 512 × 512 grid",
+      "libraries": [
+        {
+          "library": "holochart",
+          "runs": [
+            {
+              "mount": {
+                "generateMs": 20.200000002980232,
+                "firstDrawMs": 223,
+                "heapMB": 12.711541,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": {
+                "frames": 182,
+                "durationMs": 3033.2,
+                "fps": 60.00263747857049,
+                "frameMs": {
+                  "mean": 16.66593406593405,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000273,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 4.100000001490116,
+              "wheel": {
+                "frames": 120,
+                "durationMs": 1999.9000000000005,
+                "fps": 60.00300015000749,
+                "frameMs": {
+                  "mean": 16.66583333333334,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999272,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 32.80000000000018,
+              "stream": null,
+              "fetched": [
+                { "path": "/holochart/holochart-3d.iife.min.js", "bytes": 335739 },
+                { "path": "/holochart/holochart.iife.min.js", "bytes": 2195894 },
+                { "path": "/holochart/fonts/texgyreheros-regular.otf", "bytes": 133600 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 21.600000001490116,
+                "firstDrawMs": 306.5,
+                "heapMB": 12.711996999999998,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": {
+                "frames": 171,
+                "durationMs": 3333.2,
+                "fps": 51.302052082083286,
+                "frameMs": {
+                  "mean": 19.492397660818703,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999955,
+                  "max": 500
+                },
+                "longFrames": 1
+              },
+              "dragSettleMs": 0,
+              "wheel": {
+                "frames": 124,
+                "durationMs": 2066.5999999999995,
+                "fps": 60.00193554630796,
+                "frameMs": {
+                  "mean": 16.66612903225806,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000728,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 32.99999999851025,
+              "stream": null,
+              "fetched": [
+                { "path": "/holochart/holochart-3d.iife.min.js", "bytes": 335739 },
+                { "path": "/holochart/holochart.iife.min.js", "bytes": 2195894 },
+                { "path": "/holochart/fonts/texgyreheros-regular.otf", "bytes": 133600 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 25.100000001490116,
+                "firstDrawMs": 302.5,
+                "heapMB": 12.711013,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": {
+                "frames": 142,
+                "durationMs": 3049.9000000000005,
+                "fps": 46.55890357060886,
+                "frameMs": {
+                  "mean": 21.478169014084514,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999955,
+                  "max": 666.5999999999999
+                },
+                "longFrames": 1
+              },
+              "dragSettleMs": 12.29999999850952,
+              "wheel": {
+                "frames": 124,
+                "durationMs": 2066.5999999999995,
+                "fps": 60.00193554630796,
+                "frameMs": {
+                  "mean": 16.66612903225806,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000728,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 32.99999999403917,
+              "stream": null,
+              "fetched": [
+                { "path": "/holochart/holochart-3d.iife.min.js", "bytes": 335739 },
+                { "path": "/holochart/holochart.iife.min.js", "bytes": 2195894 },
+                { "path": "/holochart/fonts/texgyreheros-regular.otf", "bytes": 133600 }
+              ]
+            }
+          ]
+        },
+        {
+          "library": "plotly",
+          "runs": [
+            {
+              "mount": {
+                "generateMs": 19,
+                "firstDrawMs": 499.40000000596046,
+                "heapMB": 116.76123000000001,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": {
+                "frames": 182,
+                "durationMs": 3033.2,
+                "fps": 60.00263747857049,
+                "frameMs": {
+                  "mean": 16.665934065934056,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000728,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 355.70000000447,
+              "wheel": {
+                "frames": 123,
+                "durationMs": 2049.9000000000005,
+                "fps": 60.0029269720474,
+                "frameMs": {
+                  "mean": 16.66585365853659,
+                  "p50": 16.699999999999818,
+                  "p95": 16.799999999999272,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 33.100000001490116,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 18.69999999552965,
+                "firstDrawMs": 461,
+                "heapMB": 116.755222,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": {
+                "frames": 182,
+                "durationMs": 3033.3,
+                "fps": 60.00065934790492,
+                "frameMs": {
+                  "mean": 16.666483516483506,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000728,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 22.79999999850952,
+              "wheel": {
+                "frames": 123,
+                "durationMs": 2049.9000000000005,
+                "fps": 60.0029269720474,
+                "frameMs": {
+                  "mean": 16.66585365853659,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000728,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 33.199999998510066,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 24.299999997019768,
+                "firstDrawMs": 636.3999999985099,
+                "heapMB": 116.74698599999999,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": {
+                "frames": 179,
+                "durationMs": 3033.2000000000003,
+                "fps": 59.013583014638,
+                "frameMs": {
+                  "mean": 16.945251396648047,
+                  "p50": 16.699999999999818,
+                  "p95": 16.800000000000182,
+                  "max": 33.40000000000009
+                },
+                "longFrames": 0
+              },
+              "dragSettleMs": 20.699999999999818,
+              "wheel": {
+                "frames": 123,
+                "durationMs": 2050,
+                "fps": 60,
+                "frameMs": {
+                  "mean": 16.666666666666668,
+                  "p50": 16.699999999999818,
+                  "p95": 16.700000000000728,
+                  "max": 16.800000000000182
+                },
+                "longFrames": 0
+              },
+              "wheelSettleMs": 33,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            }
+          ]
+        }
+      ],
+      "skipped": {}
+    },
+    {
+      "id": "dashboard-24",
+      "title": "Dashboard, 24 scatter charts of 10,000 points",
+      "libraries": [
+        {
+          "library": "holochart",
+          "runs": [
+            {
+              "mount": {
+                "generateMs": 1.8000000044703484,
+                "firstDrawMs": 566.7999999970198,
+                "heapMB": 24.908171,
+                "contextsLost": 0,
+                "webglCanvases": 5
+              },
+              "drag": null,
+              "dragSettleMs": null,
+              "wheel": null,
+              "wheelSettleMs": null,
+              "stream": null,
+              "fetched": [
+                { "path": "/holochart/holochart.iife.min.js", "bytes": 2195894 },
+                { "path": "/holochart/fonts/texgyreheros-regular.otf", "bytes": 133600 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 1.6000000014901161,
+                "firstDrawMs": 466.5,
+                "heapMB": 24.911733,
+                "contextsLost": 0,
+                "webglCanvases": 5
+              },
+              "drag": null,
+              "dragSettleMs": null,
+              "wheel": null,
+              "wheelSettleMs": null,
+              "stream": null,
+              "fetched": [
+                { "path": "/holochart/holochart.iife.min.js", "bytes": 2195894 },
+                { "path": "/holochart/fonts/texgyreheros-regular.otf", "bytes": 133600 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 2.100000001490116,
+                "firstDrawMs": 616.6000000014901,
+                "heapMB": 24.892658,
+                "contextsLost": 0,
+                "webglCanvases": 5
+              },
+              "drag": null,
+              "dragSettleMs": null,
+              "wheel": null,
+              "wheelSettleMs": null,
+              "stream": null,
+              "fetched": [
+                { "path": "/holochart/holochart.iife.min.js", "bytes": 2195894 },
+                { "path": "/holochart/fonts/texgyreheros-regular.otf", "bytes": 133600 }
+              ]
+            }
+          ]
+        },
+        {
+          "library": "plotly",
+          "runs": [
+            {
+              "mount": {
+                "generateMs": 2.100000001490116,
+                "firstDrawMs": 11559,
+                "heapMB": 45.596523000000005,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": null,
+              "dragSettleMs": null,
+              "wheel": null,
+              "wheelSettleMs": null,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 2,
+                "firstDrawMs": 6948.89999999851,
+                "heapMB": 45.605419,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": null,
+              "dragSettleMs": null,
+              "wheel": null,
+              "wheelSettleMs": null,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 1.7999999970197678,
+                "firstDrawMs": 6577.20000000298,
+                "heapMB": 45.392927,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": null,
+              "dragSettleMs": null,
+              "wheel": null,
+              "wheelSettleMs": null,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            }
+          ]
+        },
+        {
+          "library": "plotly-gl",
+          "runs": [
+            {
+              "mount": {
+                "generateMs": 2.399999998509884,
+                "firstDrawMs": 1940,
+                "heapMB": 60.55054,
+                "contextsLost": 32,
+                "webglCanvases": 16
+              },
+              "drag": null,
+              "dragSettleMs": null,
+              "wheel": null,
+              "wheelSettleMs": null,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 3.600000001490116,
+                "firstDrawMs": 1745,
+                "heapMB": 60.059796,
+                "contextsLost": 32,
+                "webglCanvases": 16
+              },
+              "drag": null,
+              "dragSettleMs": null,
+              "wheel": null,
+              "wheelSettleMs": null,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 2.399999998509884,
+                "firstDrawMs": 1853.3999999985099,
+                "heapMB": 60.197588,
+                "contextsLost": 32,
+                "webglCanvases": 16
+              },
+              "drag": null,
+              "dragSettleMs": null,
+              "wheel": null,
+              "wheelSettleMs": null,
+              "stream": null,
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            }
+          ]
+        }
+      ],
+      "skipped": {}
+    },
+    {
+      "id": "stream-10k",
+      "title": "Streaming line, 10,000-sample window, 20 samples appended per frame",
+      "libraries": [
+        {
+          "library": "holochart",
+          "runs": [
+            {
+              "mount": {
+                "generateMs": 1.2000000029802322,
+                "firstDrawMs": 566.5,
+                "heapMB": 5.432181000000001,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": null,
+              "dragSettleMs": null,
+              "wheel": null,
+              "wheelSettleMs": null,
+              "stream": {
+                "frames": {
+                  "frames": 300,
+                  "durationMs": 4999.799999999999,
+                  "fps": 60.002400096003846,
+                  "frameMs": {
+                    "mean": 16.665999999999997,
+                    "p50": 16.699999999999818,
+                    "p95": 16.799999999999955,
+                    "max": 16.800000000000182
+                  },
+                  "longFrames": 0
+                },
+                "appendMs": {
+                  "mean": 0.2113333333283663,
+                  "p50": 0.20000000298023224,
+                  "p95": 0.3999999985098839,
+                  "max": 2.899999998509884
+                }
+              },
+              "fetched": [
+                { "path": "/holochart/holochart.iife.min.js", "bytes": 2195894 },
+                { "path": "/holochart/fonts/texgyreheros-regular.otf", "bytes": 133600 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 1.1000000014901161,
+                "firstDrawMs": 200.10000000149012,
+                "heapMB": 5.664009,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": null,
+              "dragSettleMs": null,
+              "wheel": null,
+              "wheelSettleMs": null,
+              "stream": {
+                "frames": {
+                  "frames": 300,
+                  "durationMs": 4999.8,
+                  "fps": 60.00240009600384,
+                  "frameMs": {
+                    "mean": 16.66600000000001,
+                    "p50": 16.699999999999818,
+                    "p95": 16.799999999999727,
+                    "max": 16.800000000000182
+                  },
+                  "longFrames": 0
+                },
+                "appendMs": {
+                  "mean": 0.14233333326876163,
+                  "p50": 0.10000000149011612,
+                  "p95": 0.30000000447034836,
+                  "max": 0.7000000029802322
+                }
+              },
+              "fetched": [
+                { "path": "/holochart/holochart.iife.min.js", "bytes": 2195894 },
+                { "path": "/holochart/fonts/texgyreheros-regular.otf", "bytes": 133600 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 1.7000000029802322,
+                "firstDrawMs": 283.19999999552965,
+                "heapMB": 5.663369,
+                "contextsLost": 0,
+                "webglCanvases": 1
+              },
+              "drag": null,
+              "dragSettleMs": null,
+              "wheel": null,
+              "wheelSettleMs": null,
+              "stream": {
+                "frames": {
+                  "frames": 251,
+                  "durationMs": 4999.799999999999,
+                  "fps": 50.20200808032322,
+                  "frameMs": {
+                    "mean": 19.91952191235056,
+                    "p50": 16.699999999999818,
+                    "p95": 16.799999999999727,
+                    "max": 533.3000000000002
+                  },
+                  "longFrames": 3
+                },
+                "appendMs": {
+                  "mean": 0.21633466160986053,
+                  "p50": 0.20000000298023224,
+                  "p95": 0.5,
+                  "max": 0.7000000029802322
+                }
+              },
+              "fetched": [
+                { "path": "/holochart/holochart.iife.min.js", "bytes": 2195894 },
+                { "path": "/holochart/fonts/texgyreheros-regular.otf", "bytes": 133600 }
+              ]
+            }
+          ]
+        },
+        {
+          "library": "plotly",
+          "runs": [
+            {
+              "mount": {
+                "generateMs": 1.3000000044703484,
+                "firstDrawMs": 66.70000000298023,
+                "heapMB": 2.13682,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": null,
+              "dragSettleMs": null,
+              "wheel": null,
+              "wheelSettleMs": null,
+              "stream": {
+                "frames": {
+                  "frames": 247,
+                  "durationMs": 4999.799999999999,
+                  "fps": 49.401976079043166,
+                  "frameMs": {
+                    "mean": 20.242105263157864,
+                    "p50": 16.699999999999818,
+                    "p95": 16.800000000000182,
+                    "max": 499.9000000000001
+                  },
+                  "longFrames": 2
+                },
+                "appendMs": {
+                  "mean": 14.034817813560066,
+                  "p50": 13.099999994039536,
+                  "p95": 21.200000002980232,
+                  "max": 95.70000000298023
+                }
+              },
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 1,
+                "firstDrawMs": 50.20000000298023,
+                "heapMB": 2.1494280000000003,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": null,
+              "dragSettleMs": null,
+              "wheel": null,
+              "wheelSettleMs": null,
+              "stream": {
+                "frames": {
+                  "frames": 300,
+                  "durationMs": 4999.9,
+                  "fps": 60.00120002400048,
+                  "frameMs": {
+                    "mean": 16.66633333333333,
+                    "p50": 16.699999999999818,
+                    "p95": 16.700000000000728,
+                    "max": 16.800000000000182
+                  },
+                  "longFrames": 0
+                },
+                "appendMs": {
+                  "mean": 7.740000000049671,
+                  "p50": 7.5999999940395355,
+                  "p95": 9.599999994039536,
+                  "max": 14.600000001490116
+                }
+              },
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 1.8999999985098839,
+                "firstDrawMs": 83.40000000596046,
+                "heapMB": 2.2238919999999993,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": null,
+              "dragSettleMs": null,
+              "wheel": null,
+              "wheelSettleMs": null,
+              "stream": {
+                "frames": {
+                  "frames": 252,
+                  "durationMs": 4999.8,
+                  "fps": 50.40201608064322,
+                  "frameMs": {
+                    "mean": 19.840476190476174,
+                    "p50": 16.699999999999818,
+                    "p95": 16.800000000000182,
+                    "max": 550
+                  },
+                  "longFrames": 3
+                },
+                "appendMs": {
+                  "mean": 14.794444444426706,
+                  "p50": 11.5,
+                  "p95": 20.799999997019768,
+                  "max": 547
+                }
+              },
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            }
+          ]
+        },
+        {
+          "library": "plotly-gl",
+          "runs": [
+            {
+              "mount": {
+                "generateMs": 1.3000000044703484,
+                "firstDrawMs": 192.29999999701977,
+                "heapMB": 4.824746000000001,
+                "contextsLost": 0,
+                "webglCanvases": 2
+              },
+              "drag": null,
+              "dragSettleMs": null,
+              "wheel": null,
+              "wheelSettleMs": null,
+              "stream": {
+                "frames": {
+                  "frames": 236,
+                  "durationMs": 4999.799999999999,
+                  "fps": 47.20188807552303,
+                  "frameMs": {
+                    "mean": 21.185593220338966,
+                    "p50": 16.699999999999818,
+                    "p95": 16.700000000000728,
+                    "max": 933.2999999999997
+                  },
+                  "longFrames": 2
+                },
+                "appendMs": {
+                  "mean": 12.809322033898304,
+                  "p50": 10.900000005960464,
+                  "p95": 15.5,
+                  "max": 347.79999999701977
+                }
+              },
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 0.8000000044703484,
+                "firstDrawMs": 99.89999999850988,
+                "heapMB": 3.8653779999999998,
+                "contextsLost": 0,
+                "webglCanvases": 2
+              },
+              "drag": null,
+              "dragSettleMs": null,
+              "wheel": null,
+              "wheelSettleMs": null,
+              "stream": {
+                "frames": {
+                  "frames": 300,
+                  "durationMs": 4999.799999999999,
+                  "fps": 60.002400096003846,
+                  "frameMs": {
+                    "mean": 16.665999999999993,
+                    "p50": 16.699999999999818,
+                    "p95": 16.799999999999955,
+                    "max": 16.800000000000182
+                  },
+                  "longFrames": 0
+                },
+                "appendMs": {
+                  "mean": 6.337000000104308,
+                  "p50": 6.200000002980232,
+                  "p95": 7.799999997019768,
+                  "max": 12.300000004470348
+                }
+              },
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            },
+            {
+              "mount": {
+                "generateMs": 1.3999999985098839,
+                "firstDrawMs": 150.89999999850988,
+                "heapMB": 3.869681999999999,
+                "contextsLost": 0,
+                "webglCanvases": 2
+              },
+              "drag": null,
+              "dragSettleMs": null,
+              "wheel": null,
+              "wheelSettleMs": null,
+              "stream": {
+                "frames": {
+                  "frames": 300,
+                  "durationMs": 4999.799999999999,
+                  "fps": 60.002400096003846,
+                  "frameMs": {
+                    "mean": 16.666000000000032,
+                    "p50": 16.699999999999818,
+                    "p95": 16.700000000000728,
+                    "max": 16.800000000000182
+                  },
+                  "longFrames": 0
+                },
+                "appendMs": {
+                  "mean": 9.519666666537523,
+                  "p50": 9.300000004470348,
+                  "p95": 12.399999998509884,
+                  "max": 20.899999998509884
+                }
+              },
+              "fetched": [
+                { "path": "/vendor/plotly.js-dist-min@4.3.1/plotly.min.js", "bytes": 4821291 }
+              ]
+            }
+          ]
+        },
+        {
+          "library": "d3-svg",
+          "runs": [
+            {
+              "mount": {
+                "generateMs": 1.5999999940395355,
+                "firstDrawMs": 33.30000000447035,
+                "heapMB": 0.42909299999999995,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": null,
+              "dragSettleMs": null,
+              "wheel": null,
+              "wheelSettleMs": null,
+              "stream": {
+                "frames": {
+                  "frames": 270,
+                  "durationMs": 4999.7,
+                  "fps": 54.00324019441167,
+                  "frameMs": {
+                    "mean": 18.51740740740736,
+                    "p50": 16.699999999999818,
+                    "p95": 16.800000000000182,
+                    "max": 216.5999999999999
+                  },
+                  "longFrames": 2
+                },
+                "appendMs": {
+                  "mean": 5.981481481371103,
+                  "p50": 4,
+                  "p95": 9.600000001490116,
+                  "max": 223.39999999850988
+                }
+              },
+              "fetched": [{ "path": "/vendor/d3@7.9.2/dist/d3.min.js", "bytes": 280622 }]
+            },
+            {
+              "mount": {
+                "generateMs": 1.1000000014901161,
+                "firstDrawMs": 33.30000000447035,
+                "heapMB": 0.4324650000000001,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": null,
+              "dragSettleMs": null,
+              "wheel": null,
+              "wheelSettleMs": null,
+              "stream": {
+                "frames": {
+                  "frames": 297,
+                  "durationMs": 4999.799999999999,
+                  "fps": 59.40237609504381,
+                  "frameMs": {
+                    "mean": 16.83434343434344,
+                    "p50": 16.699999999999818,
+                    "p95": 16.799999999999272,
+                    "max": 50.10000000000002
+                  },
+                  "longFrames": 1
+                },
+                "appendMs": {
+                  "mean": 2.7212121211719835,
+                  "p50": 2.3000000044703484,
+                  "p95": 3.5,
+                  "max": 53.5
+                }
+              },
+              "fetched": [{ "path": "/vendor/d3@7.9.2/dist/d3.min.js", "bytes": 280622 }]
+            },
+            {
+              "mount": {
+                "generateMs": 1.3999999985098839,
+                "firstDrawMs": 33.20000000298023,
+                "heapMB": 0.42909299999999995,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": null,
+              "dragSettleMs": null,
+              "wheel": null,
+              "wheelSettleMs": null,
+              "stream": {
+                "frames": {
+                  "frames": 248,
+                  "durationMs": 4999.799999999999,
+                  "fps": 49.601984079363184,
+                  "frameMs": {
+                    "mean": 20.16048387096769,
+                    "p50": 16.699999999999818,
+                    "p95": 16.700000000000728,
+                    "max": 883.3
+                  },
+                  "longFrames": 1
+                },
+                "appendMs": {
+                  "mean": 7.55806451597281,
+                  "p50": 3.600000001490116,
+                  "p95": 6.199999995529652,
+                  "max": 888.6000000014901
+                }
+              },
+              "fetched": [{ "path": "/vendor/d3@7.9.2/dist/d3.min.js", "bytes": 280622 }]
+            }
+          ]
+        },
+        {
+          "library": "d3-canvas",
+          "runs": [
+            {
+              "mount": {
+                "generateMs": 1.6000000014901161,
+                "firstDrawMs": 33.5,
+                "heapMB": 0.23923299999999958,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": null,
+              "dragSettleMs": null,
+              "wheel": null,
+              "wheelSettleMs": null,
+              "stream": {
+                "frames": {
+                  "frames": 220,
+                  "durationMs": 4999.8,
+                  "fps": 44.00176007040282,
+                  "frameMs": {
+                    "mean": 22.726363636363622,
+                    "p50": 16.699999999999818,
+                    "p95": 16.800000000000182,
+                    "max": 1299.9
+                  },
+                  "longFrames": 1
+                },
+                "appendMs": {
+                  "mean": 1.464999999783256,
+                  "p50": 1.1999999955296516,
+                  "p95": 2.5999999940395355,
+                  "max": 15
+                }
+              },
+              "fetched": [{ "path": "/vendor/d3@7.9.2/dist/d3.min.js", "bytes": 280622 }]
+            },
+            {
+              "mount": {
+                "generateMs": 1.5,
+                "firstDrawMs": 32.70000000298023,
+                "heapMB": 0.23918899999999965,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": null,
+              "dragSettleMs": null,
+              "wheel": null,
+              "wheelSettleMs": null,
+              "stream": {
+                "frames": {
+                  "frames": 251,
+                  "durationMs": 4999.799999999999,
+                  "fps": 50.20200808032322,
+                  "frameMs": {
+                    "mean": 19.91952191235056,
+                    "p50": 16.699999999999818,
+                    "p95": 16.800000000000182,
+                    "max": 650.0000000000001
+                  },
+                  "longFrames": 2
+                },
+                "appendMs": {
+                  "mean": 0.7346613545163694,
+                  "p50": 0.6000000014901161,
+                  "p95": 1.3999999985098839,
+                  "max": 8.699999995529652
+                }
+              },
+              "fetched": [{ "path": "/vendor/d3@7.9.2/dist/d3.min.js", "bytes": 280622 }]
+            },
+            {
+              "mount": {
+                "generateMs": 1.5,
+                "firstDrawMs": 33.29999999701977,
+                "heapMB": 0.2392489999999996,
+                "contextsLost": 0,
+                "webglCanvases": 0
+              },
+              "drag": null,
+              "dragSettleMs": null,
+              "wheel": null,
+              "wheelSettleMs": null,
+              "stream": {
+                "frames": {
+                  "frames": 239,
+                  "durationMs": 4999.8,
+                  "fps": 47.801912076483056,
+                  "frameMs": {
+                    "mean": 20.9196652719665,
+                    "p50": 16.699999999999818,
+                    "p95": 16.799999999999272,
+                    "max": 1033.1999999999998
+                  },
+                  "longFrames": 1
+                },
+                "appendMs": {
+                  "mean": 1.0573221757446871,
+                  "p50": 0.8999999985098839,
+                  "p95": 1.7999999970197678,
+                  "max": 10.399999998509884
+                }
+              },
+              "fetched": [{ "path": "/vendor/d3@7.9.2/dist/d3.min.js", "bytes": 280622 }]
+            }
+          ]
+        }
+      ],
+      "skipped": {}
+    }
+  ]
+}

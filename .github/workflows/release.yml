@@ -17,6 +17,12 @@ name: Release
 # variable NPM_TRUSTED_PUBLISHING is `true`. Without either, the publish job fails fast. It cannot
 # start without the `npm` environment's approval. Maintainer setup: docs/release/releasing.md.
 #
+# 4. pypi: after npm, build holochart-py from the @mk7s/holochart tarball just published (same
+#    version, PEP 440 form: 0.1.0-alpha.3 -> 0.1.0a3), check the sdist and wheel, install the
+#    wheel in a fresh environment and run its smoke test, then publish to PyPI with trusted
+#    publishing from the `pypi` environment. Runs only when the repository variable
+#    PYPI_PUBLISHING is `true` (after the PyPI trusted publisher is set up, see releasing.md).
+#
 # Nothing runs until releases are switched on: set the repository variable RELEASE_ENABLED to
 # `true` (Settings → Secrets and variables → Actions → Variables). Opening the Version Packages PR
 # also needs either "Allow GitHub Actions to create and approve pull requests" (Settings → Actions →
@@ -165,3 +171,60 @@ jobs:
           case "$VERSION" in *-*) prerelease=(--prerelease) ;; esac
           gh release create "$tag" --title "Holochart v${VERSION}" \
             --notes-file release-notes.md --verify-tag "${prerelease[@]}"
+
+  pypi-build:
+    name: build holochart-py
+    needs: [pack, publish]
+    if: ${{ needs.pack.outputs.version != '' && vars.PYPI_PUBLISHING == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-artifacts
+          path: release-artifacts/
+      - name: Build the sdist and a wheel from it, from the published npm tarball
+        env:
+          VERSION: ${{ needs.pack.outputs.version }}
+        run: |
+          python -m pip install build twine
+          python packages/holochart-py/release_build.py \
+            --tarball "release-artifacts/packages/mk7s-holochart-${VERSION}.tgz" --out pypi-dist
+          python -m twine check --strict pypi-dist/*
+      - name: Install the wheel in a fresh environment and smoke-test it
+        run: |
+          python -m venv "$RUNNER_TEMP/smoke"
+          "$RUNNER_TEMP/smoke/bin/python" -m pip install pypi-dist/*.whl plotly numpy
+          version=$(python -c "import re,sys; print(re.search(r'-([^-]+)-py3', sys.argv[1]).group(1))" pypi-dist/*.whl)
+          cp packages/holochart-py/smoke_installed.py "$RUNNER_TEMP/"
+          cd "$RUNNER_TEMP" && "$RUNNER_TEMP/smoke/bin/python" smoke_installed.py "$version"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pypi-dist
+          path: pypi-dist/
+          retention-days: 7
+          if-no-files-found: error
+
+  pypi-publish:
+    name: publish to PyPI
+    needs: pypi-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Protect this environment with required reviewers. Trusted publishing: no token is stored.
+    environment:
+      name: pypi
+      url: https://pypi.org/project/holochart-py/
+    permissions:
+      id-token: write # PyPI trusted publishing (OIDC) and attestations
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: pypi-dist
+          path: pypi-dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: pypi-dist/

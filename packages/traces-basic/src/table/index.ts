@@ -12,14 +12,14 @@
  * Deferred: styled rich text in cells (tags are stripped until E2.10's rich text is integrated),
  * LaTeX, the column-move and scrollbar transitions (E7.3).
  */
-import type { TraceModule } from '@mk7s/holochart-runtime';
+import type { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { tableAttributes } from './attributes.ts';
 import { calcTable, type TableCalc } from './calc.ts';
 import { supplyTableDefaults } from './defaults.ts';
 import { describeTable } from './describe.ts';
 import { tableRenderer } from './plot.ts';
 
-export const table: TraceModule<TableCalc, typeof tableAttributes.children> = {
+export const table: SyncTraceModule<TableCalc, typeof tableAttributes.children> = {
   type: 'table',
   categories: ['domain', 'noOpacity'],
   // Rows scroll and columns reorder by dragging in any direction (E6.6).

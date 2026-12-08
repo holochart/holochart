@@ -8,7 +8,7 @@ import type { DataArray } from '../schema/types.ts';
  */
 export interface BaseLayoutTitle {
   /**
-   * Title text (supports rich-text tags, E2.10).
+   * Title text (supports rich-text tags).
    *
    * @defaultValue `""`
    */
@@ -187,7 +187,7 @@ export type BaseLayout = {
    */
   showlegend?: boolean;
   /**
-   * Uniform text sizing for bar and pie labels (E4.6).
+   * Uniform text sizing for bar and pie labels.
    */
   uniformtext?: LayoutUniformtext;
   /**
@@ -215,7 +215,7 @@ export type BaseLayout = {
     | 'turntable'
     | false;
   /**
-   * Default transition for animated updates (E7.3).
+   * Default transition for animated updates.
    */
   transition?: LayoutTransition;
   /**
@@ -319,7 +319,7 @@ export type BaseLayout = {
    */
   [key: `yaxis${number}`]: unknown;
   /**
-   * Selections as layout objects (plan E5.12): each box or lasso drag in `select` / `lasso` mode adds one (shift keeps the others), and every selection on a subplot selects the points inside it (`selectedpoints` follows). Set them to restore a selection; drag one to move or resize it; a double-click clears them.
+   * Selections as layout objects: each box or lasso drag in `select` / `lasso` mode adds one (shift keeps the others), and every selection on a subplot selects the points inside it (`selectedpoints` follows). Set them to restore a selection; drag one to move or resize it; a double-click clears them.
    */
   selections?: readonly LayoutSelection[];
 };
@@ -466,11 +466,11 @@ export interface LayoutFont {
 }
 
 /**
- * Uniform text sizing for bar and pie labels (E4.6).
+ * Uniform text sizing for bar and pie labels.
  */
 export interface LayoutUniformtext {
   /**
-   * Uniform size for the text inside bars and pie slices, per trace type (E4.6): labels are drawn at the smallest fitted size; `hide` drops labels that would be smaller than `minsize`, `show` draws them at the uniform size. `false` lets every label scale on its own.
+   * Uniform size for the text inside bars and pie slices, per trace type: labels are drawn at the smallest fitted size; `hide` drops labels that would be smaller than `minsize`, `show` draws them at the uniform size. `false` lets every label scale on its own.
    *
    * @defaultValue `false`
    */
@@ -486,7 +486,7 @@ export interface LayoutUniformtext {
 }
 
 /**
- * Default transition for animated updates (E7.3).
+ * Default transition for animated updates.
  */
 export interface LayoutTransition {
   /**
@@ -652,11 +652,21 @@ export interface LayoutXaxis {
    */
   color?: string;
   /**
-   * Axis type. `'-'` detects the type from the data of the first trace on this axis (Plotly's rules: mostly dates → `date`; more than twice as many distinct strings as numbers → `category`; two-level `[[groups], [items]]` arrays → `multicategory`; otherwise `linear`).
+   * Axis type. `symlog` uses signed log1p with threshold 1; `sqrt` is the signed square-root mapping; `logit` accepts probabilities strictly between 0 and 1. Registered numeric plugins are also accepted. `'-'` detects the type from the data of the first trace on this axis (Plotly's rules: mostly dates → `date`; more than twice as many distinct strings as numbers → `category`; two-level `[[groups], [items]]` arrays → `multicategory`; otherwise `linear`).
    *
    * @defaultValue `"-"`
    */
-  type?: '-' | 'linear' | 'log' | 'date' | 'category' | 'multicategory';
+  type?:
+    | '-'
+    | 'linear'
+    | 'log'
+    | 'date'
+    | 'category'
+    | 'multicategory'
+    | 'symlog'
+    | 'sqrt'
+    | 'logit'
+    | (string & {});
   /**
    * How type detection treats numeric strings: `convert types` counts `'12'` as a number; `strict` counts only real numbers, so numeric strings make a `category` axis.
    *
@@ -698,7 +708,7 @@ export interface LayoutXaxis {
    */
   maxallowed?: unknown;
   /**
-   * Spans hidden from the axis (plan E3.8): the axis skips them, so a weekday-only stock chart has no gaps for weekends or nights. Date and linear axes; data inside a break is not drawn. Ticks never land in a break; hover, zoom and pan work across breaks.
+   * Spans hidden from the axis: the axis skips them, so a weekday-only stock chart has no gaps for weekends or nights. Date, linear and registered numeric axes; data inside a break is not drawn. Ticks never land in a break; hover, zoom and pan work across breaks.
    */
   rangebreaks?: readonly LayoutXaxisRangebreak[];
   /**
@@ -774,7 +784,7 @@ export interface LayoutXaxis {
    */
   layer?: 'above traces' | 'below traces';
   /**
-   * Grow the figure margins so tick labels and the title fit (E4.2). `true` allows every direction; flags restrict it.
+   * Grow the figure margins so tick labels and the title fit. `true` allows every direction; flags restrict it.
    *
    * @defaultValue `false`
    */
@@ -957,7 +967,7 @@ export interface LayoutXaxis {
    */
   ticklabelstandoff?: number;
   /**
-   * Order of categories: as they first appear in the traces (`trace`), alphabetical/numerical (`category ascending|descending`), `categoryarray` first (`array`), or by an aggregate of the trace values per category (`total`, `min`, `max`, `sum`, `mean`, `median`). Defaults to `array` when `categoryarray` is set, else `trace`.
+   * Order of categories: as they first appear in the traces (`trace`), alphabetical/numerical (`category ascending|descending`), `categoryarray` first (`array`), or by an aggregate of the trace values per category (`total`, `min`, `max`, `sum`, `mean`, `median`, `geometric mean`). Geometric mean uses finite non-negative values; zero gives zero, and categories with negative or no finite values sort last. Defaults to `array` when `categoryarray` is set, else `trace`.
    */
   categoryorder?:
     | 'trace'
@@ -975,7 +985,9 @@ export interface LayoutXaxis {
     | 'mean ascending'
     | 'mean descending'
     | 'median ascending'
-    | 'median descending';
+    | 'median descending'
+    | 'geometric mean ascending'
+    | 'geometric mean descending';
   /**
    * Category order for `categoryorder: array`. Categories not listed follow in trace order.
    */
@@ -1148,11 +1160,11 @@ export interface LayoutXaxis {
    */
   title?: LayoutXaxisTitle;
   /**
-   * Range slider (plan E5.9): an overview of all the data under the x axis, with a window over the range in view. Drag the window to pan, its ends to zoom, or click elsewhere to center the window there; the axis range changes with one `relayout` at the end of the drag. Y axes anchored to an axis with a range slider default to `fixedrange: true`, as in Plotly.
+   * Range slider: an overview of all the data under the x axis, with a window over the range in view. Drag the window to pan, its ends to zoom, or click elsewhere to center the window there; the axis range changes with one `relayout` at the end of the drag. Y axes anchored to an axis with a range slider default to `fixedrange: true`, as in Plotly.
    */
   rangeslider?: LayoutXaxisRangeslider;
   /**
-   * Range selector (plan E5.9): buttons over the chart that set the x range to a preset span ending at the current range end (last 6 months, year to date, all). Date axes only. The button whose range is in view shows as active.
+   * Range selector: buttons over the chart that set the x range to a preset span ending at the current range end (last 6 months, year to date, all). Date axes only. The button whose range is in view shows as active.
    */
   rangeselector?: LayoutXaxisRangeselector;
 }
@@ -1409,7 +1421,7 @@ export interface LayoutXaxisMinor {
  */
 export interface LayoutXaxisTitle {
   /**
-   * Axis title text (supports rich-text tags, E2.10).
+   * Axis title text (supports rich-text tags).
    *
    * @defaultValue `""`
    */
@@ -1490,7 +1502,7 @@ export interface LayoutXaxisTitleFont {
 }
 
 /**
- * Range slider (plan E5.9): an overview of all the data under the x axis, with a window over the range in view. Drag the window to pan, its ends to zoom, or click elsewhere to center the window there; the axis range changes with one `relayout` at the end of the drag. Y axes anchored to an axis with a range slider default to `fixedrange: true`, as in Plotly.
+ * Range slider: an overview of all the data under the x axis, with a window over the range in view. Drag the window to pan, its ends to zoom, or click elsewhere to center the window there; the axis range changes with one `relayout` at the end of the drag. Y axes anchored to an axis with a range slider default to `fixedrange: true`, as in Plotly.
  */
 export interface LayoutXaxisRangeslider {
   /**
@@ -1588,7 +1600,7 @@ export interface LayoutXaxisRangesliderYaxis {
 }
 
 /**
- * Range selector (plan E5.9): buttons over the chart that set the x range to a preset span ending at the current range end (last 6 months, year to date, all). Date axes only. The button whose range is in view shows as active.
+ * Range selector: buttons over the chart that set the x range to a preset span ending at the current range end (last 6 months, year to date, all). Date axes only. The button whose range is in view shows as active.
  */
 export interface LayoutXaxisRangeselector {
   /**
@@ -1779,11 +1791,21 @@ export interface LayoutYaxis {
    */
   color?: string;
   /**
-   * Axis type. `'-'` detects the type from the data of the first trace on this axis (Plotly's rules: mostly dates → `date`; more than twice as many distinct strings as numbers → `category`; two-level `[[groups], [items]]` arrays → `multicategory`; otherwise `linear`).
+   * Axis type. `symlog` uses signed log1p with threshold 1; `sqrt` is the signed square-root mapping; `logit` accepts probabilities strictly between 0 and 1. Registered numeric plugins are also accepted. `'-'` detects the type from the data of the first trace on this axis (Plotly's rules: mostly dates → `date`; more than twice as many distinct strings as numbers → `category`; two-level `[[groups], [items]]` arrays → `multicategory`; otherwise `linear`).
    *
    * @defaultValue `"-"`
    */
-  type?: '-' | 'linear' | 'log' | 'date' | 'category' | 'multicategory';
+  type?:
+    | '-'
+    | 'linear'
+    | 'log'
+    | 'date'
+    | 'category'
+    | 'multicategory'
+    | 'symlog'
+    | 'sqrt'
+    | 'logit'
+    | (string & {});
   /**
    * How type detection treats numeric strings: `convert types` counts `'12'` as a number; `strict` counts only real numbers, so numeric strings make a `category` axis.
    *
@@ -1825,7 +1847,7 @@ export interface LayoutYaxis {
    */
   maxallowed?: unknown;
   /**
-   * Spans hidden from the axis (plan E3.8): the axis skips them, so a weekday-only stock chart has no gaps for weekends or nights. Date and linear axes; data inside a break is not drawn. Ticks never land in a break; hover, zoom and pan work across breaks.
+   * Spans hidden from the axis: the axis skips them, so a weekday-only stock chart has no gaps for weekends or nights. Date, linear and registered numeric axes; data inside a break is not drawn. Ticks never land in a break; hover, zoom and pan work across breaks.
    */
   rangebreaks?: readonly LayoutYaxisRangebreak[];
   /**
@@ -1901,7 +1923,7 @@ export interface LayoutYaxis {
    */
   layer?: 'above traces' | 'below traces';
   /**
-   * Grow the figure margins so tick labels and the title fit (E4.2). `true` allows every direction; flags restrict it.
+   * Grow the figure margins so tick labels and the title fit. `true` allows every direction; flags restrict it.
    *
    * @defaultValue `false`
    */
@@ -2084,7 +2106,7 @@ export interface LayoutYaxis {
    */
   ticklabelstandoff?: number;
   /**
-   * Order of categories: as they first appear in the traces (`trace`), alphabetical/numerical (`category ascending|descending`), `categoryarray` first (`array`), or by an aggregate of the trace values per category (`total`, `min`, `max`, `sum`, `mean`, `median`). Defaults to `array` when `categoryarray` is set, else `trace`.
+   * Order of categories: as they first appear in the traces (`trace`), alphabetical/numerical (`category ascending|descending`), `categoryarray` first (`array`), or by an aggregate of the trace values per category (`total`, `min`, `max`, `sum`, `mean`, `median`, `geometric mean`). Geometric mean uses finite non-negative values; zero gives zero, and categories with negative or no finite values sort last. Defaults to `array` when `categoryarray` is set, else `trace`.
    */
   categoryorder?:
     | 'trace'
@@ -2102,7 +2124,9 @@ export interface LayoutYaxis {
     | 'mean ascending'
     | 'mean descending'
     | 'median ascending'
-    | 'median descending';
+    | 'median descending'
+    | 'geometric mean ascending'
+    | 'geometric mean descending';
   /**
    * Category order for `categoryorder: array`. Categories not listed follow in trace order.
    */
@@ -2528,7 +2552,7 @@ export interface LayoutYaxisMinor {
  */
 export interface LayoutYaxisTitle {
   /**
-   * Axis title text (supports rich-text tags, E2.10).
+   * Axis title text (supports rich-text tags).
    *
    * @defaultValue `""`
    */

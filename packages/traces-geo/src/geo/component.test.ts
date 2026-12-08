@@ -26,7 +26,7 @@ import {
   type ComponentModule,
   type ComponentPointerEvent,
   type ComponentView,
-  type TraceModule,
+  type SyncTraceModule,
 } from '@mk7s/holochart-runtime';
 import { Matrix4, type WebGLRenderer } from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
@@ -86,6 +86,7 @@ vi.mock('./sink.ts', async (importOriginal) => {
 
 function fakeRenderer(): WebGLRenderer {
   return {
+    isWebGLRenderer: true,
     domElement: document.createElement('canvas'),
     autoClear: true,
     info: { autoReset: true, reset: vi.fn() },
@@ -130,7 +131,7 @@ function manualScheduler(): FrameScheduler & { step(): void } {
  * A geo trace that draws nothing: it only puts its subplot in the figure. With `mode`, it is given
  * by `locations` matched against the subplot's basemap, as a choropleth is.
  */
-function geoTrace(type: string, mode?: 'ISO-3' | 'USA-states'): TraceModule {
+function geoTrace(type: string, mode?: 'ISO-3' | 'USA-states'): SyncTraceModule {
   const locations = { locations: ['FRA'], locationmode: mode, featureidkey: 'id' };
   return {
     type,
@@ -149,7 +150,7 @@ function geoTrace(type: string, mode?: 'ISO-3' | 'USA-states'): TraceModule {
     }),
     crossTraceLayout: geoCrossTraceLayout,
     plot: { create: () => ({ update: () => undefined }) },
-  } as TraceModule;
+  } as SyncTraceModule;
 }
 
 // ---- The basemap stub -----------------------------------------------------------------------------
@@ -580,7 +581,11 @@ describe('geoComponent: base layers', () => {
     const c = await chart({ visible: false });
     expect(drawn(c)).toEqual([]);
     expect(c.three.viewports.some((vp) => vp.name === 'subplot-geo')).toBe(true);
-    expect(view.selectArea?.(...middle(c))).toEqual({ id: 'geo', rect: subplot(c).clipRect });
+    expect(view.selectArea?.(...middle(c))).toMatchObject({
+      id: 'geo',
+      rect: subplot(c).clipRect,
+      coordinateFrame: { id: 'geo', kind: 'geo' },
+    });
   });
 
   it('draws a subplot whose only trace is `legendonly`', async () => {
@@ -862,7 +867,7 @@ describe('geoComponent: drags', () => {
     expect(pointer('move', x + 30, y)).toBe(false);
     expect(wheel(c, -100)).toBe(false);
     expect(subplot(c).transform).toEqual(before);
-    expect(view.selectArea?.(x, y)).toEqual({ id: 'geo', rect: subplot(c).clipRect });
+    expect(view.selectArea?.(x, y)).toMatchObject({ id: 'geo', rect: subplot(c).clipRect });
     expect(view.selectArea?.(-5, -5)).toBeUndefined();
   });
 
@@ -2023,7 +2028,7 @@ describe('geoComponent: the 3D globe (GEO8, ADR-028)', () => {
     const doubleclick = vi.fn();
     c.on('doubleclick', doubleclick);
     const [x, y] = middle(c);
-    expect(view.selectArea?.(x, y)).toEqual({ id: 'geo', rect: subplot(c).clipRect });
+    expect(view.selectArea?.(x, y)).toMatchObject({ id: 'geo', rect: subplot(c).clipRect });
     const reset = geoResetRelayout(saveGeoViewInitial(geoLayoutOf(c.fullLayout!, 'geo')!), 'geo');
     drag(c, 40, -20);
     await vi.mocked(c.relayout).mock.results[0]!.value;

@@ -106,6 +106,8 @@ import {
   type MeshIndexArray,
   type MeshLayout,
 } from './mesh-geometry.ts';
+import { MeshShadows } from './mesh-shadows.ts';
+import type { PreparedMeshGeometry } from './mesh-prepared.ts';
 import { MESH_FRAGMENT_SHADER, MESH_VERTEX_SHADER } from './mesh.glsl.ts';
 import {
   createThreeMaterial,
@@ -119,6 +121,32 @@ import {
   sortTrianglesByDepth,
   triangleCentroids,
 } from './transparency.ts';
+
+/** Prepared buffers only match their original arrays, topology and normal calculation. */
+function matchesPreparedMesh(
+  prepared: PreparedMeshGeometry,
+  positions: Float32Array,
+  indices: MeshIndexArray | null,
+  normals: Float32Array | null,
+  scale: Vec3 | null,
+  shading: 'flat' | 'smooth',
+  expanded: boolean,
+  faceEpsilon: number,
+  vertexEpsilon: number,
+): boolean {
+  return (
+    prepared.sourcePositions === positions &&
+    prepared.sourceIndices === indices &&
+    (shading === 'flat' || prepared.sourceNormals === normals) &&
+    (scale
+      ? !!prepared.sourceNormalScale && scale.every((v, i) => v === prepared.sourceNormalScale![i])
+      : prepared.sourceNormalScale === null) &&
+    prepared.shading === shading &&
+    prepared.expanded === expanded &&
+    prepared.faceEpsilon === faceEpsilon &&
+    prepared.vertexEpsilon === vertexEpsilon
+  );
+}
 
 /**
  * GLSL spliced into the Plotly-model shader (`'plotly'` / `'flat'` materials) at its hooks, e.g.
@@ -146,6 +174,8 @@ export interface MeshShaderHooks {
 export interface MeshData {
   /** xyz per vertex, relative to {@link origin} (RTC, plan E16.4). The primitive copies it. */
   positions: Float32Array;
+  /** Off-thread draw buffers; used only while source arrays and normal settings match. */
+  prepared?: PreparedMeshGeometry | null;
   /** Float64 origin of `positions` in data space. Default `[0, 0, 0]`. */
   origin: Vec3;
   /** Three per triangle; null: every three vertices are a triangle. */
@@ -227,6 +257,7 @@ function defaults(input: MeshInput): MeshData {
     indices: null,
     normals: null,
     normalScale: null,
+    prepared: null,
     color: DEFAULT_MESH_COLOR,
     faceColor: null,
     intensity: null,
@@ -271,6 +302,7 @@ interface MeshUniforms extends ClipUniforms, ViewportUniforms {
 
 /** Keys whose change rebuilds the geometry. */
 const GEOMETRY_KEYS = [
+  'prepared',
   'positions',
   'indices',
   'normals',
@@ -333,9 +365,11 @@ export class MeshPrimitive implements Primitive<MeshData>, PickablePrimitive {
   readonly #shader: ShaderMaterial;
   #three: Material | null = null;
   #threeSpec: MeshMaterialSpec | null = null;
+  #shadows: MeshShadows | undefined;
   #lut: ColorscaleTextureHandle | null = null;
   #cpuLut: { key: Colorscale; space: ColorscaleInterpolation; data: Uint8Array } | null = null;
   #intensityOrigin = 0;
+  #prepared: PreparedMeshGeometry | null = null;
   #translucent = false;
   /** Some drawn color attribute value has alpha < 1. */
   #colorsTranslucent = false;
@@ -498,6 +532,7 @@ export class MeshPrimitive implements Primitive<MeshData>, PickablePrimitive {
   }
 
   dispose(): void {
+    this.#shadows?.dispose();
     this.#geometry.dispose();
     this.#shader.dispose();
     this.#disposeThree();
@@ -545,6 +580,40 @@ export class MeshPrimitive implements Primitive<MeshData>, PickablePrimitive {
       indices,
     };
     this.#layout = layout;
+    const candidate = d.prepared;
+    this.#prepared =
+      candidate &&
+      matchesPreparedMesh(
+        candidate,
+        positions,
+        indices,
+        d.normals,
+        d.normalScale,
+        d.shading,
+        expanded,
+        this.#lighting.facenormalsepsilon,
+        this.#lighting.vertexnormalsepsilon,
+      )
+        ? candidate
+        : null;
+    if (this.#prepared) {
+      const prepared = this.#prepared,
+        geometry = new BufferGeometry();
+      geometry.setAttribute('position', new BufferAttribute(prepared.positions, 3));
+      geometry.setAttribute('normal', new BufferAttribute(prepared.normals, 3));
+      this.#baseIndex = prepared.index;
+      geometry.setIndex(new BufferAttribute(prepared.index.slice(), 1));
+      const box = new Box3(new Vector3(...prepared.bounds[0]), new Vector3(...prepared.bounds[1]));
+      geometry.boundingBox = box;
+      geometry.boundingSphere = box.getBoundingSphere(new Sphere());
+      this.#centroids = null;
+      this.#order = null;
+      this.#sortedView[0] = NaN;
+      this.#geometry.dispose();
+      this.#geometry = geometry;
+      this.object.geometry = geometry;
+      return;
+    }
     const geometry = new BufferGeometry();
     geometry.setAttribute('position', new BufferAttribute(gatherVertices(positions, 3, layout), 3));
     const scale = d.normalScale ?? defaultNormalScale(positions);
@@ -631,7 +700,12 @@ export class MeshPrimitive implements Primitive<MeshData>, PickablePrimitive {
         if (current) rebuild = true;
         return;
       }
-      if (current && current.array.length === array.length) {
+      if (current?.array === array) return;
+      if (
+        current &&
+        current.array.length === array.length &&
+        current.array !== this.#prepared?.intensity
+      ) {
         (current.array as Float32Array).set(array);
         current.needsUpdate = true;
       } else if (current || !fresh) {
@@ -643,13 +717,19 @@ export class MeshPrimitive implements Primitive<MeshData>, PickablePrimitive {
     set('color', colors, 4);
     let values: Float32Array | null = null;
     if (intensity && !three) {
-      this.#intensityOrigin = intensityOrigin(intensity);
-      values = writeIntensity(
-        intensity,
-        source === 'intensity-cell',
-        this.#intensityOrigin,
-        layout,
-      );
+      const prepared = this.#prepared;
+      if (prepared && prepared.sourceIntensity === intensity && source === 'intensity-vertex') {
+        this.#intensityOrigin = prepared.intensityOrigin;
+        values = prepared.intensity;
+      } else {
+        this.#intensityOrigin = intensityOrigin(intensity);
+        values = writeIntensity(
+          intensity,
+          source === 'intensity-cell',
+          this.#intensityOrigin,
+          layout,
+        );
+      }
     }
     set('intensity', values, 1);
     if (rebuild) {
@@ -797,6 +877,13 @@ export class MeshPrimitive implements Primitive<MeshData>, PickablePrimitive {
     }
     this.object.castShadow = d.castShadow;
     this.object.receiveShadow = d.receiveShadow;
+    if (d.castShadow && d.clip) {
+      this.#shadows ??= new MeshShadows(this.object, {
+        uClipMin: u.uClipMin,
+        uClipMax: u.uClipMax,
+      });
+    }
+    this.#shadows?.sync(d.castShadow && d.clip !== null);
     if (!translucent && this.#order) this.#restoreIndex();
   }
 

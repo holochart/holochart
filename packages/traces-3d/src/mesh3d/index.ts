@@ -10,7 +10,7 @@
  * Deferred: the `Holochart.io.meshFromSTL/OBJ/PLY/GLTF` loaders (P2), calendars.
  */
 import type { FullTrace } from '@mk7s/holochart-core';
-import type { TraceModule } from '@mk7s/holochart-runtime';
+import type { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { coloraxisLayoutSchema } from '@mk7s/holochart-traces-basic';
 import { sceneA11y } from '../a11y-loader.ts';
 import { sceneCrossTraceLayout, sceneSubplotDomain } from '../scene/layout.ts';
@@ -27,7 +27,7 @@ function intensityOf(trace: FullTrace): Float64Array | undefined {
   return v !== undefined ? numbersOf(v) : undefined;
 }
 
-export const mesh3d: TraceModule<Mesh3dCalc, typeof mesh3dAttributes.children> = {
+export const mesh3d: SyncTraceModule<Mesh3dCalc, typeof mesh3dAttributes.children> = {
   type: 'mesh3d',
   categories: ['gl3d', 'showLegend'],
   schema: mesh3dAttributes,

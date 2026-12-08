@@ -98,7 +98,7 @@ export class SceneMotion {
       for (const s of map.keys()) if (!scenes.includes(s)) map.delete(s);
     }
     for (const s of this.#grabbed) if (!scenes.includes(s)) this.#grabbed.delete(s);
-    const renderer = ctx.chart?.three.renderer;
+    const renderer = ctx.chart?.three;
     for (const scene of scenes) {
       const full = (ctx.fullLayout[scene.id] ?? {}) as Container;
       scene.lighting.sync(full, scene.layout.aspect, renderer, () => ctx.invalidate());

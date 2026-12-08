@@ -1,3 +1,5 @@
+import { calcHistogram2dContour } from './calc.ts';
+import { calcHistogram2d } from '../histogram2d/calc.ts';
 /**
  * `histogram2dcontour` calc: the grid that is contoured (cell values, bin centers, the empty
  * bins padded around automatic bins) and grids too small to contour.
@@ -22,7 +24,7 @@ function axis(fullLayout: FullLayout, id: 'x' | 'y'): AxisInfo {
   return { id, name: `${id}axis`, letter: id, type: 'linear', scale, full } as unknown as AxisInfo;
 }
 
-/** Defaults and calc of one trace of `type`, through its trace module. */
+/** Defaults through the trace module; mathematical fixtures use the synchronous pure calc. */
 function setup<T extends 'histogram2d' | 'histogram2dcontour'>(
   type: T,
   trace: Record<string, unknown>,
@@ -39,13 +41,13 @@ function setup<T extends 'histogram2d' | 'histogram2dcontour'>(
 
 function contourOf(trace: Record<string, unknown>) {
   const s = setup('histogram2dcontour', trace);
-  const calc = histogram2dcontour.calc!(s.trace, s.ctx);
+  const calc = calcHistogram2dContour(s.trace, s.ctx);
   return { ...s, calc, extremes: histogram2dcontour.extremes!(calc, s.trace, s.ctx) };
 }
 
 function heatmapOf(trace: Record<string, unknown>) {
   const s = setup('histogram2d', trace);
-  return { ...s, calc: histogram2d.calc!(s.trace, s.ctx) };
+  return { ...s, calc: calcHistogram2d(s.trace, s.ctx) };
 }
 
 function expectClose(actual: ArrayLike<number>, expected: readonly number[]): void {

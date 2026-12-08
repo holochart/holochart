@@ -5,7 +5,7 @@
  */
 import type { FullLayout, FullTrace } from '@mk7s/holochart-core';
 import type { PickResult } from '@mk7s/holochart-render';
-import type { HoverPoint, TraceModule } from '@mk7s/holochart-runtime';
+import type { HoverPoint, SyncTraceModule } from '@mk7s/holochart-runtime';
 import {
   coloraxisLayoutSchema,
   mapColor,
@@ -122,8 +122,8 @@ export function scatter3dHoverPoint(
 function scatter3dHoverPoints(
   calc: Scatter3dCalc,
   trace: FullTrace,
-  query: Parameters<NonNullable<TraceModule['hoverPoints']>>[2],
-  ctx: Parameters<NonNullable<TraceModule['hoverPoints']>>[3],
+  query: Parameters<NonNullable<SyncTraceModule['hoverPoints']>>[2],
+  ctx: Parameters<NonNullable<SyncTraceModule['hoverPoints']>>[3],
 ): HoverPoint[] {
   const pick = scenePicks(trace, query, ctx);
   if (!pick) return [];
@@ -134,7 +134,7 @@ function scatter3dHoverPoints(
   return point ? [point] : [];
 }
 
-export const scatter3d: TraceModule<Scatter3dCalc, typeof scatter3dAttributes.children> = {
+export const scatter3d: SyncTraceModule<Scatter3dCalc, typeof scatter3dAttributes.children> = {
   type: 'scatter3d',
   categories: ['gl3d', 'symbols', 'showLegend'],
   schema: scatter3dAttributes,

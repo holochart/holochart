@@ -48,7 +48,12 @@ import type {
 
 import type { ChoroplethTrace, ScattergeoTrace } from '@mk7s/holochart-traces-geo';
 
-import type { ChordTrace, Graph3dTrace, GraphTrace } from '@mk7s/holochart-traces-graph';
+import type {
+  ChordTrace,
+  DecisiontreeTrace,
+  Graph3dTrace,
+  GraphTrace,
+} from '@mk7s/holochart-traces-graph';
 
 import type {
   BaseIcicleTrace,
@@ -66,12 +71,15 @@ import type {
 } from '@mk7s/holochart-traces-sci';
 
 import type {
+  BeeswarmTrace,
   BoxTrace,
   Histogram2dTrace,
   Histogram2dcontourTrace,
   HistogramTrace,
+  HorizonTrace,
   ParcatsTrace,
   ParcoordsTrace,
+  RidgelineTrace,
   SplomTrace,
   ViolinTrace,
 } from '@mk7s/holochart-traces-stats';
@@ -220,18 +228,22 @@ export interface TraceTypes {
   choropleth: ChoroplethTrace;
   scattergeo: ScattergeoTrace;
   chord: ChordTrace;
+  decisiontree: DecisiontreeTrace;
   graph: GraphTrace;
   graph3d: Graph3dTrace;
   icicle: IcicleTrace;
   sankey: SankeyTrace;
   sunburst: SunburstTrace;
   treemap: TreemapTrace;
+  beeswarm: BeeswarmTrace;
   box: BoxTrace;
   histogram: HistogramTrace;
   histogram2d: Histogram2dTrace;
   histogram2dcontour: Histogram2dcontourTrace;
+  horizon: HorizonTrace;
   parcats: ParcatsTrace;
   parcoords: ParcoordsTrace;
+  ridgeline: RidgelineTrace;
   splom: SplomTrace;
   violin: ViolinTrace;
   barpolar: BarpolarTrace;
@@ -313,7 +325,7 @@ export type Layout = {
    */
   showlegend?: boolean;
   /**
-   * Uniform text sizing for bar and pie labels (E4.6).
+   * Uniform text sizing for bar and pie labels.
    */
   uniformtext?: LayoutUniformtext;
   /**
@@ -341,7 +353,7 @@ export type Layout = {
     | 'turntable'
     | false;
   /**
-   * Default transition for animated updates (E7.3).
+   * Default transition for animated updates.
    */
   transition?: LayoutTransition;
   /**
@@ -445,7 +457,7 @@ export type Layout = {
    */
   [key: `yaxis${number}`]: unknown;
   /**
-   * Selections as layout objects (plan E5.12): each box or lasso drag in `select` / `lasso` mode adds one (shift keeps the others), and every selection on a subplot selects the points inside it (`selectedpoints` follows). Set them to restore a selection; drag one to move or resize it; a double-click clears them.
+   * Selections as layout objects: each box or lasso drag in `select` / `lasso` mode adds one (shift keeps the others), and every selection on a subplot selects the points inside it (`selectedpoints` follows). Set them to restore a selection; drag one to move or resize it; a double-click clears them.
    */
   selections?: readonly LayoutSelection[];
   /**
@@ -761,7 +773,7 @@ export type Layout = {
    */
   hoverdistance?: number;
   /**
-   * Maximum distance (px) for spikelines (E3.10). `-1` means no limit.
+   * Maximum distance (px) for spikelines. `-1` means no limit.
    *
    * Minimum: -1
    *
@@ -785,15 +797,15 @@ export type Layout = {
    */
   hoverlabel?: LayoutHoverlabel;
   /**
-   * Text annotations with optional arrows (plan E5.4).
+   * Text annotations with optional arrows.
    */
   annotations?: readonly LayoutAnnotation[];
   /**
-   * Pictures placed on the figure: logos, backgrounds (plan E5.6).
+   * Pictures placed on the figure: logos, backgrounds.
    */
   images?: readonly LayoutImage[];
   /**
-   * The legend (E5.2). `legend2`, `legend3`, … declare more, referenced from traces' `legend` (`'legend2'`).
+   * The legend. `legend2`, `legend3`, … declare more, referenced from traces' `legend` (`'legend2'`).
    */
   legend?: LayoutLegend;
   /**
@@ -837,7 +849,7 @@ export type Layout = {
    */
   modebar?: LayoutModebar;
   /**
-   * Lines, rectangles, ellipses and paths in data or paper coordinates (plan E5.5).
+   * Lines, rectangles, ellipses and paths in data or paper coordinates.
    */
   shapes?: readonly LayoutShape[];
   /**
@@ -849,11 +861,11 @@ export type Layout = {
    */
   activeshape?: LayoutActiveshape;
   /**
-   * Sliders that step through `restyle`, `relayout`, `update` or `animate` calls (plan E5.11).
+   * Sliders that step through `restyle`, `relayout`, `update` or `animate` calls.
    */
   sliders?: readonly LayoutSlider[];
   /**
-   * Buttons and dropdowns over the chart that call `restyle`, `relayout`, `update` or `animate` (plan E5.10).
+   * Buttons and dropdowns over the chart that call `restyle`, `relayout`, `update` or `animate`.
    */
   updatemenus?: readonly LayoutUpdatemenu[];
   /**
@@ -897,6 +909,10 @@ export type Layout = {
    */
   [key: `scene${number}`]: unknown;
   /**
+   * Presentation rendering (Holochart extension): contact shadows and ambient occlusion for 3D scenes and the 2.5D view, and presets. Off by default.
+   */
+  effects?: LayoutEffects;
+  /**
    * The 2.5D view (Holochart extension): every cartesian subplot in perspective, its plot area a tilted plane; axes, hover, zoom and selection keep working.
    */
   view3d?: LayoutView3d;
@@ -907,7 +923,7 @@ export type Layout = {
  */
 export interface LayoutTitle {
   /**
-   * Title text (supports rich-text tags, E2.10).
+   * Title text (supports rich-text tags).
    *
    * @defaultValue `""`
    */
@@ -1140,19 +1156,19 @@ export interface LayoutColoraxis {
    */
   cmid?: number;
   /**
-   * Show a colorbar for this colorscale (drawn by the colorbar component, plan E5.3).
+   * Show a colorbar for this colorscale (drawn by the colorbar component).
    *
    * @defaultValue `true`
    */
   showscale?: boolean;
   /**
-   * The colorbar of this colorscale (plan E5.3).
+   * The colorbar of this colorscale.
    */
   colorbar?: LayoutColoraxisColorbar;
 }
 
 /**
- * The colorbar of this colorscale (plan E5.3).
+ * The colorbar of this colorscale.
  */
 export interface LayoutColoraxisColorbar {
   /**
@@ -2236,7 +2252,7 @@ export interface LayoutPolarRadialaxis {
    */
   autotypenumbers?: 'convert types' | 'strict';
   /**
-   * Order of categories: as they first appear in the traces (`trace`), alphabetical/numerical (`category ascending|descending`), `categoryarray` first (`array`), or by an aggregate of the trace values per category (`total`, `min`, `max`, `sum`, `mean`, `median`). Defaults to `array` when `categoryarray` is set, else `trace`.
+   * Order of categories: as they first appear in the traces (`trace`), alphabetical/numerical (`category ascending|descending`), `categoryarray` first (`array`), or by an aggregate of the trace values per category (`total`, `min`, `max`, `sum`, `mean`, `median`, `geometric mean`). Geometric mean uses finite non-negative values; zero gives zero, and categories with negative or no finite values sort last. Defaults to `array` when `categoryarray` is set, else `trace`.
    */
   categoryorder?:
     | 'trace'
@@ -2254,7 +2270,9 @@ export interface LayoutPolarRadialaxis {
     | 'mean ascending'
     | 'mean descending'
     | 'median ascending'
-    | 'median descending';
+    | 'median descending'
+    | 'geometric mean ascending'
+    | 'geometric mean descending';
   /**
    * Category order for `categoryorder: array`. Categories not listed follow in trace order.
    */
@@ -2274,7 +2292,7 @@ export interface LayoutPolarRadialaxis {
    *
    * @defaultValue `"-"`
    */
-  type?: '-' | 'linear' | 'log' | 'date' | 'category';
+  type?: '-' | 'linear' | 'log' | 'date' | 'category' | 'symlog' | 'sqrt' | 'logit' | (string & {});
   /**
    * Whether the range is computed from the data. `reversed` autoranges with the axis flipped. `min`/`max` autorange only that end and take the other from `range` (`min reversed`/`max reversed` also flip the axis). Defaults to `false` when a full `range` is given, to `min`/`max` when one end of `range` is `null`, and to `reversed` on a y axis only `image` traces use (row 0 at the top, as in Plotly).
    *
@@ -2748,7 +2766,7 @@ export interface LayoutPolarAngularaxis {
    */
   autotypenumbers?: 'convert types' | 'strict';
   /**
-   * Order of categories: as they first appear in the traces (`trace`), alphabetical/numerical (`category ascending|descending`), `categoryarray` first (`array`), or by an aggregate of the trace values per category (`total`, `min`, `max`, `sum`, `mean`, `median`). Defaults to `array` when `categoryarray` is set, else `trace`.
+   * Order of categories: as they first appear in the traces (`trace`), alphabetical/numerical (`category ascending|descending`), `categoryarray` first (`array`), or by an aggregate of the trace values per category (`total`, `min`, `max`, `sum`, `mean`, `median`, `geometric mean`). Geometric mean uses finite non-negative values; zero gives zero, and categories with negative or no finite values sort last. Defaults to `array` when `categoryarray` is set, else `trace`.
    */
   categoryorder?:
     | 'trace'
@@ -2766,7 +2784,9 @@ export interface LayoutPolarAngularaxis {
     | 'mean ascending'
     | 'mean descending'
     | 'median ascending'
-    | 'median descending';
+    | 'median descending'
+    | 'geometric mean ascending'
+    | 'geometric mean descending';
   /**
    * Category order for `categoryorder: array`. Categories not listed follow in trace order.
    */
@@ -3007,7 +3027,7 @@ export interface LayoutAnnotation {
    */
   visible?: boolean;
   /**
-   * Text. `<br>` breaks lines; `<b>`/`<i>` around the whole text, `<sup>`/`<sub>` digits and entities are rendered, other tags are dropped until rich text (E2.10).
+   * Text (supports rich-text tags: `<br>`, `<b>`, `<i>`, `<u>`, `<s>`, `<sup>`, `<sub>`, `<span style>`, `<a href>` and entities).
    *
    * @defaultValue `""`
    */
@@ -3491,7 +3511,7 @@ export interface LayoutImage {
 }
 
 /**
- * The legend (E5.2). `legend2`, `legend3`, … declare more, referenced from traces' `legend` (`'legend2'`).
+ * The legend. `legend2`, `legend3`, … declare more, referenced from traces' `legend` (`'legend2'`).
  */
 export interface LayoutLegend {
   /**
@@ -4568,7 +4588,7 @@ export interface LayoutSliderStep {
    */
   visible?: boolean;
   /**
-   * Chart API method the step calls: `restyle`, `relayout`, `update` (Plotly's `update`), `animate` (frames, plan E7.4) or `skip` (only the events).
+   * Chart API method the step calls: `restyle`, `relayout`, `update` (Plotly's `update`), `animate` (frames) or `skip` (only the events).
    *
    * @defaultValue `"restyle"`
    */
@@ -4962,7 +4982,7 @@ export interface LayoutUpdatemenuButton {
    */
   visible?: boolean;
   /**
-   * Chart API method the item calls: `restyle`, `relayout`, `update` (Plotly's `update`, i.e. `chart.updateAttributes`), `animate` (frames, plan E7.4) or `skip` (only the event).
+   * Chart API method the item calls: `restyle`, `relayout`, `update` (Plotly's `update`, i.e. `chart.updateAttributes`), `animate` (frames) or `skip` (only the event).
    *
    * @defaultValue `"restyle"`
    */
@@ -5140,6 +5160,14 @@ export interface LayoutScene {
    * @defaultValue `"closest"`
    */
   hovermode?: 'closest' | false;
+  /**
+   * Maximum pixel ratio while the scene camera moves. Restores the configured resolution after 150 ms idle. Set 0 to disable adaptive resolution.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `1`
+   */
+  motionPixelRatio?: number;
   /**
    * Persistence of user-driven camera changes. Accepted for Plotly compatibility; `layout.uirevision` governs them.
    */
@@ -5563,7 +5591,7 @@ export interface LayoutSceneXaxis {
    *
    * @defaultValue `"-"`
    */
-  type?: '-' | 'linear' | 'log' | 'date' | 'category';
+  type?: '-' | 'linear' | 'log' | 'date' | 'category' | 'symlog' | 'sqrt' | 'logit' | (string & {});
   /**
    * How type detection treats numeric strings: `convert types` counts `'12'` as a number; `strict` counts only real numbers, so numeric strings make a `category` axis.
    *
@@ -5571,7 +5599,7 @@ export interface LayoutSceneXaxis {
    */
   autotypenumbers?: 'convert types' | 'strict';
   /**
-   * Order of categories: as they first appear in the traces (`trace`), alphabetical/numerical (`category ascending|descending`), `categoryarray` first (`array`), or by an aggregate of the trace values per category (`total`, `min`, `max`, `sum`, `mean`, `median`). Defaults to `array` when `categoryarray` is set, else `trace`.
+   * Order of categories: as they first appear in the traces (`trace`), alphabetical/numerical (`category ascending|descending`), `categoryarray` first (`array`), or by an aggregate of the trace values per category (`total`, `min`, `max`, `sum`, `mean`, `median`, `geometric mean`). Geometric mean uses finite non-negative values; zero gives zero, and categories with negative or no finite values sort last. Defaults to `array` when `categoryarray` is set, else `trace`.
    */
   categoryorder?:
     | 'trace'
@@ -5589,7 +5617,9 @@ export interface LayoutSceneXaxis {
     | 'mean ascending'
     | 'mean descending'
     | 'median ascending'
-    | 'median descending';
+    | 'median descending'
+    | 'geometric mean ascending'
+    | 'geometric mean descending';
   /**
    * Category order for `categoryorder: array`. Categories not listed follow in trace order.
    */
@@ -5623,7 +5653,7 @@ export interface LayoutSceneXaxis {
    */
   showaxeslabels?: boolean;
   /**
-   * On hover, draw spikes from the hovered point to this axis' walls (3D hover, plan E14.1d).
+   * On hover, draw spikes from the hovered point to this axis' walls.
    *
    * @defaultValue `true`
    */
@@ -5865,7 +5895,7 @@ export interface LayoutSceneAnnotation {
    */
   visible?: boolean;
   /**
-   * Text. `<br>` breaks lines; `<b>`/`<i>` around the whole text, `<sup>`/`<sub>` digits and entities are rendered, other tags are dropped until rich text (E2.10).
+   * Text (supports rich-text tags: `<br>`, `<b>`, `<i>`, `<u>`, `<s>`, `<sup>`, `<sub>`, `<span style>`, `<a href>` and entities).
    *
    * @defaultValue `""`
    */
@@ -6278,6 +6308,46 @@ export interface LayoutSceneAutorotate {
    * Freeze the rotation at this many seconds after the start (the layout camera turned by `speed × time`): a fixed frame for exports and tests.
    */
   time?: number;
+}
+
+/**
+ * Presentation rendering (Holochart extension): contact shadows and ambient occlusion for 3D scenes and the 2.5D view, and presets. Off by default.
+ */
+export interface LayoutEffects {
+  /**
+   * `'presentation'` (slides, screens) or `'print'` (reports): turns the effects on, with lighting to match in scenes that set no `lighting`. Each attribute below still wins.
+   *
+   * @defaultValue `"none"`
+   */
+  preset?: 'none' | 'presentation' | 'print';
+  /**
+   * Contact shadows: a soft shadow of the data on the floor of each 3D scene's axis box. Default: on with a preset.
+   */
+  shadows?: boolean;
+  /**
+   * Darkness of the contact shadows. Default 0.55 (`presentation`), 0.35 (`print`).
+   *
+   * Range: 0 – 1
+   */
+  shadowopacity?: number;
+  /**
+   * Ambient occlusion: darkens creases and the places where surfaces meet, in 3D scenes and the 2.5D view. Default: on with a preset.
+   */
+  ambientocclusion?: boolean;
+  /**
+   * Strength of the ambient occlusion. Default 1 (`presentation`), 0.7 (`print`).
+   *
+   * Range: 0 – 3
+   */
+  aointensity?: number;
+  /**
+   * How far ambient occlusion looks for surfaces around each pixel, CSS px.
+   *
+   * Range: 1 – 64
+   *
+   * @defaultValue `16`
+   */
+  aoradius?: number;
 }
 
 /**

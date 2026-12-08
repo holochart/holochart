@@ -17,7 +17,7 @@ import { ROOT, type Pack } from './packs.ts';
  */
 
 /** The fixture projects (directories of `tests/package/fixtures/`). */
-export const FIXTURES = ['node-esm', 'types', 'vite', 'html'] as const;
+export const FIXTURES = ['node-esm', 'types', 'vite', 'html', 'webpack', 'next'] as const;
 
 /**
  * Third-party versions of the repo's lockfile: every package with a single locked version, and the
@@ -60,6 +60,12 @@ const INSTALL_MODE =
 export function createFixtures(root: string, packs: readonly Pack[]): void {
   for (const name of FIXTURES) {
     cpSync(resolve(ROOT, 'tests/package/fixtures', name), join(root, name), { recursive: true });
+  }
+  for (const name of ['vite', 'webpack', 'next']) {
+    cpSync(
+      resolve(ROOT, 'tests/package/fixtures/shared/worker-probe.js'),
+      join(root, name, 'worker-probe.js'),
+    );
   }
   const overrides: Record<string, string> = { ...lockfilePins() };
   for (const pack of packs) overrides[pack.name] = `file:${pack.tarball}`;

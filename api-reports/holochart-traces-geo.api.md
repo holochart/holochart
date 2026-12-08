@@ -36,7 +36,7 @@ import { ScatterTraceTextfont } from '@mk7s/holochart-traces-basic';
 import { ScatterTraceUnselected } from '@mk7s/holochart-traces-basic';
 import { StyleFunction } from '@mk7s/holochart-core';
 import { SubplotViewportOptions } from '@mk7s/holochart-runtime';
-import { TraceModule } from '@mk7s/holochart-runtime';
+import { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { TypedArray } from '@mk7s/holochart-core';
 import { ValType } from '@mk7s/holochart-core';
 import { Viewport } from '@mk7s/holochart-render';
@@ -74,7 +74,7 @@ type BBox = [number, number, number, number, number, number] | [number, number, 
 type BuiltinProjectionType = keyof typeof D3_GEO_PROJECTIONS;
 
 // @public (undocumented)
-export const choropleth: TraceModule<ChoroplethCalc, typeof choroplethAttributes.children>;
+export const choropleth: SyncTraceModule<ChoroplethCalc, typeof choroplethAttributes.children>;
 
 // @experimental (undocumented)
 export const choroplethAttributes: ObjectNode<    {
@@ -927,7 +927,7 @@ type Position = number[];
 type ProjectionType = BuiltinProjectionType | ExtraProjectionType | GlobeProjectionType;
 
 // @public (undocumented)
-export const scattergeo: TraceModule<ScattergeoCalc, typeof scattergeoAttributes.children>;
+export const scattergeo: SyncTraceModule<ScattergeoCalc, typeof scattergeoAttributes.children>;
 
 // @experimental (undocumented)
 export const scattergeoAttributes: ObjectNode<    {
@@ -947,13 +947,22 @@ readonly family: AttrSpec<StyleFunction<string> | readonly string[] | string, re
 readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
 readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
 }>;
 readonly line: ObjectNode<    {
 readonly color: AttrSpec<string, string | undefined>;
 readonly width: AttrSpec<number, number>;
 readonly dash: AttrSpec<string, string>;
 readonly lift: AttrSpec<number, number>;
+readonly flow: ObjectNode<    {
+readonly count: AttrSpec<number, number>;
+readonly speed: AttrSpec<number, number>;
+readonly size: AttrSpec<number, number>;
+readonly trail: AttrSpec<number, number>;
+readonly color: AttrSpec<string, string | undefined>;
+readonly opacity: AttrSpec<number, number>;
+readonly time: AttrSpec<number, number | undefined>;
+}>;
 }>;
 readonly connectgaps: AttrSpec<boolean, boolean>;
 readonly marker: ObjectNode<    {
@@ -961,10 +970,13 @@ size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], 
 sizemode: AttrSpec<"area" | "diameter", "area" | "diameter">;
 sizeref: AttrSpec<number, number>;
 sizemin: AttrSpec<number, number>;
-symbol: AttrSpec<PrimitiveValue | StyleFunction<PrimitiveValue> | readonly PrimitiveValue[], PrimitiveValue | readonly PrimitiveValue[]>;
+symbol: AttrSpec<((string & {}) | PrimitiveValue) | StyleFunction<(string & {}) | PrimitiveValue> | readonly ((string & {}) | PrimitiveValue)[], ((string & {}) | PrimitiveValue) | readonly ((string & {}) | PrimitiveValue)[]>;
 image: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 opacity: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
 angle: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
+aggregate: AttrSpec<"auto" | "density" | "hexbin" | "kde" | false, "auto" | "density" | "hexbin" | "kde" | false>;
+aggregatesize: AttrSpec<number, number>;
+aggregatethreshold: AttrSpec<number, number>;
 line: ObjectNode<    {
 readonly width: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
 readonly colorscale: AttrSpec<ColorScale, ColorScale | undefined>;
@@ -1056,12 +1068,27 @@ export type ScattergeoTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & {
 export interface ScattergeoTraceLine {
     color?: string;
     dash?: string;
+    flow?: ScattergeoTraceLineFlow;
     lift?: number;
     width?: number;
 }
 
 // @public
+export interface ScattergeoTraceLineFlow {
+    color?: string;
+    count?: number;
+    opacity?: number;
+    size?: number;
+    speed?: number;
+    time?: number;
+    trail?: number;
+}
+
+// @public
 export interface ScattergeoTraceMarker {
+    aggregate?: 'auto' | 'density' | 'hexbin' | 'kde' | false;
+    aggregatesize?: number;
+    aggregatethreshold?: number;
     angle?: PerPointNumber;
     autocolorscale?: boolean;
     cauto?: boolean;

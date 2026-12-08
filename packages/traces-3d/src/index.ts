@@ -47,3 +47,5 @@ export const traces3d: readonly Registrable[] = [
  * their union, generated from the attribute schemas by `tools/schema-gen`.
  */
 export type * from './generated/traces.ts';
+
+export { set3DWorkerUrl } from './worker/shared.ts';

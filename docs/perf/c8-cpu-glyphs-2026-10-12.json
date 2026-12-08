@@ -1,0 +1,97 @@
+{
+  "date": "2026-10-12",
+  "item": "V2-C8 glyph context removal",
+  "status": "local Chromium verification; C8 remains in progress",
+  "implementation": {
+    "factory_adapter": "scripts/build/cpu-sdf.ts",
+    "byte_atlas": "packages/render/src/primitives/sdf-cpu.ts",
+    "dependency_versions": {
+      "troika-three-text": "0.52.5",
+      "webgl-sdf-generator": "1.1.1"
+    },
+    "generator": "upstream JavaScript SDF, byte-for-byte parity test",
+    "atlas": "raw RGBA with four independent glyph channels, bottom-up rows, preserved image identity during growth",
+    "distribution": "render bundles adapted Troika as a lazy chunk; sandbox optimizer and docs apply same build adapter",
+    "upstream_changes": "expected markers must occur exactly once or builds fail"
+  },
+  "checks": [
+    {
+      "command": "pnpm exec vitest run tests/build/cpu-sdf.test.ts packages/render/src/primitives/sdf-cpu.test.ts",
+      "passed": 5,
+      "log": "\n RUN  v5.0.1 /Users/sanjee/projects/holochart\n\n\n Test Files  2 passed (2)\n      Tests  5 passed (5)\n   Start at  17:13:37\n   Duration  396ms (import 47%, transform 27%, tests 14%, setup 10%, worker 2%)\n\n"
+    },
+    {
+      "command": "pnpm exec playwright test -c tests/interaction/playwright.config.ts text-atlas.spec.ts context-loss.spec.ts --workers=1",
+      "passed": 7,
+      "log": "[WebServer] (node:56121) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)\n[WebServer] (node:56128) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)\n\nRunning 7 tests using 1 worker\n\n(node:56143) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n  \u2713  1 [chromium-swiftshader] \u203a tests/interaction/context-loss.spec.ts:143:1 \u203a every chart draws the same frame after its context is lost and restored (16.6s)\n  \u2713  2 [chromium-swiftshader] \u203a tests/interaction/context-loss.spec.ts:179:1 \u203a charts know the GPU limits of their context, before and after a restore (12.8s)\n  \u2713  3 [chromium-swiftshader] \u203a tests/interaction/context-loss.spec.ts:205:1 \u203a charts can be destroyed after a restore (13.1s)\n  \u2713  4 [chromium-swiftshader] \u203a tests/interaction/context-loss.spec.ts:220:1 \u203a shared charts keep their last frame while the context is lost (13.1s)\n  \u2713  5 [chromium-swiftshader] \u203a tests/interaction/context-loss.spec.ts:230:1 \u203a hover works again after a restore, in 2D and through GPU picking in 3D (15.1s)\n  \u2713  6 [chromium-swiftshader] \u203a tests/interaction/context-loss.spec.ts:260:1 \u203a purging one renderer leaves the other charts' shared textures and frames intact (7.5s)\n  \u2713  7 [chromium-swiftshader] \u203a tests/interaction/text-atlas.spec.ts:45:1 \u203a charts created together show every glyph without another redraw (6.9s)\n\n  7 passed (1.4m)\n"
+    },
+    {
+      "command": "pnpm exec playwright test -c tests/interaction/playwright.config.ts text-atlas.spec.ts --workers=1",
+      "passed": 3,
+      "covers": [
+        "six charts allocate five WebGL2 contexts",
+        "CPU SDF worker produces nonempty DataTexture",
+        "Worker-constructor failure falls back to nonempty CPU DataTexture"
+      ],
+      "log": "[WebServer] (node:62938) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)\n[WebServer] (node:62946) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)\n\nRunning 3 tests using 1 worker\n\n(node:62971) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n  \u2713  1 [chromium-swiftshader] \u203a tests/interaction/text-atlas.spec.ts:45:1 \u203a charts created together show every glyph without another redraw (9.2s)\n  \u2713  2 [chromium-swiftshader] \u203a tests/interaction/text-atlas.spec.ts:82:3 \u203a CPU glyph generation with workers enabled (5.3s)\n  \u2713  3 [chromium-swiftshader] \u203a tests/interaction/text-atlas.spec.ts:82:3 \u203a CPU glyph generation with workers unavailable (6.5s)\n\n  3 passed (22.7s)\n"
+    },
+    {
+      "command": "pnpm exec playwright test tests/visual/visual.spec.ts -g 'scatter/basic|layout/mixed-subplots|splom/basic|text' --workers=1",
+      "passed": 28,
+      "skipped": 3,
+      "baseline_updates": false,
+      "log": "[WebServer] (node:58729) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)\n[WebServer] (node:58739) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)\n\nRunning 31 tests using 1 worker\n\n(node:58812) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n  -   1 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a _dev/interaction-context-loss\n  -   2 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a _dev/interaction-text-atlas\n  \u2713   3 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a _dev/richtext-components (3.7s)\n  \u2713   4 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a _dev/richtext-traces (2.3s)\n  \u2713   5 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a _dev/text-default-font (3.3s)\n  \u2713   6 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a _dev/text-labels (2.3s)\n  \u2713   7 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a _dev/text-registered-font (2.6s)\n  \u2713   8 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a _dev/uniformtext-bars (1.8s)\n  \u2713   9 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a _dev/uniformtext-pie (1.8s)\n  -  10 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a _spikes/c-text\n  \u2713  11 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a bar/text (1.8s)\n  \u2713  12 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a bar/uniformtext (1.8s)\n  \u2713  13 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a funnel/textinfo (2.7s)\n  \u2713  14 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a funnelarea/texttemplate (1.8s)\n  \u2713  15 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a funnelarea/uniformtext (1.7s)\n  \u2713  16 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a histogram2d/texttemplate (1.7s)\n  \u2713  17 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a icicle/uniformtext (1.7s)\n  \u2713  18 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a layout/mixed-subplots (3.0s)\n  \u2713  19 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a parcoords/ticktext (2.3s)\n  \u2713  20 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a pie/text-orientation (2.3s)\n  \u2713  21 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a pie/uniformtext (2.1s)\n  \u2713  22 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a scatter/basic (2.9s)\n  \u2713  23 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a scatter/text-labels (2.6s)\n  \u2713  24 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a scatter3d/text (1.9s)\n  \u2713  25 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a sunburst/text-orientation (1.8s)\n  \u2713  26 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a sunburst/uniformtext (1.8s)\n  \u2713  27 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a table/rich-text (1.6s)\n  \u2713  28 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a text/rich-text (2.8s)\n  \u2713  29 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a text/rich-text-labels (2.1s)\n  \u2713  30 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a treemap/text-position (1.6s)\n  \u2713  31 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a treemap/uniformtext (1.7s)\n\n  3 skipped\n  28 passed (1.1m)\n"
+    },
+    {
+      "command": "pnpm exec playwright test -c tests/package/playwright.config.ts vite.spec.ts html.spec.ts -g 'draw a 2D|draws a 2D' --workers=1",
+      "passed": 2,
+      "covers": "installed tarballs: Vite and IIFE each allocate only two chart GL contexts",
+      "log": "Package fixtures: /private/var/folders/v6/3_wfykdj1jj66_l070569vnm0000gn/T/holochart-package-RNxIBf\nInstalling 16 tarballs:\n  /private/var/folders/v6/3_wfykdj1jj66_l070569vnm0000gn/T/holochart-package-RNxIBf/packs/mk7s-holochart-components-0.1.0-alpha.0.tgz\n  /private/var/folders/v6/3_wfykdj1jj66_l070569vnm0000gn/T/holochart-package-RNxIBf/packs/mk7s-holochart-core-0.1.0-alpha.0.tgz\n  /private/var/folders/v6/3_wfykdj1jj66_l070569vnm0000gn/T/holochart-package-RNxIBf/packs/mk7s-holochart-express-0.1.0-alpha.0.tgz\n  /private/var/folders/v6/3_wfykdj1jj66_l070569vnm0000gn/T/holochart-package-RNxIBf/packs/mk7s-holochart-0.1.0-alpha.0.tgz\n  /private/var/folders/v6/3_wfykdj1jj66_l070569vnm0000gn/T/holochart-package-RNxIBf/packs/mk7s-holochart-locales-0.1.0-alpha.0.tgz\n  /private/var/folders/v6/3_wfykdj1jj66_l070569vnm0000gn/T/holochart-package-RNxIBf/packs/mk7s-holochart-render-0.1.0-alpha.0.tgz\n  /private/var/folders/v6/3_wfykdj1jj66_l070569vnm0000gn/T/holochart-package-RNxIBf/packs/mk7s-holochart-runtime-0.1.0-alpha.0.tgz\n  /private/var/folders/v6/3_wfykdj1jj66_l070569vnm0000gn/T/holochart-package-RNxIBf/packs/mk7s-holochart-themes-0.1.0-alpha.0.tgz\n  /private/var/folders/v6/3_wfykdj1jj66_l070569vnm0000gn/T/holochart-package-RNxIBf/packs/mk7s-holochart-traces-3d-0.1.0-alpha.0.tgz\n  /private/var/folders/v6/3_wfykdj1jj66_l070569vnm0000gn/T/holochart-package-RNxIBf/packs/mk7s-holochart-traces-basic-0.1.0-alpha.0.tgz\n  /private/var/folders/v6/3_wfykdj1jj66_l070569vnm0000gn/T/holochart-package-RNxIBf/packs/mk7s-holochart-traces-finance-0.1.0-alpha.0.tgz\n  /private/var/folders/v6/3_wfykdj1jj66_l070569vnm0000gn/T/holochart-package-RNxIBf/packs/mk7s-holochart-traces-geo-0.1.0-alpha.0.tgz\n  /private/var/folders/v6/3_wfykdj1jj66_l070569vnm0000gn/T/holochart-package-RNxIBf/packs/mk7s-holochart-traces-graph-0.1.0-alpha.0.tgz\n  /private/var/folders/v6/3_wfykdj1jj66_l070569vnm0000gn/T/holochart-package-RNxIBf/packs/mk7s-holochart-traces-hier-0.1.0-alpha.0.tgz\n  /private/var/folders/v6/3_wfykdj1jj66_l070569vnm0000gn/T/holochart-package-RNxIBf/packs/mk7s-holochart-traces-sci-0.1.0-alpha.0.tgz\n  /private/var/folders/v6/3_wfykdj1jj66_l070569vnm0000gn/T/holochart-package-RNxIBf/packs/mk7s-holochart-traces-stats-0.1.0-alpha.0.tgz\nScope: all 7 workspace projects\nProgress: resolved 1, reused 0, downloaded 0, added 0\nProgress: resolved 189, reused 111, downloaded 10, added 0\nPackages: +176\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\nProgress: resolved 232, reused 168, downloaded 10, added 87\nProgress: resolved 232, reused 168, downloaded 10, added 175\nProgress: resolved 232, reused 168, downloaded 10, added 176, done\n\nDone in 4.1s using pnpm v11.15.1\n\nRunning 2 tests using 1 worker\n\n(node:63324) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n  \u2713  1 [chromium-swiftshader] \u203a tests/package/html.spec.ts:9:1 \u203a script tags: the IIFE and the 3D add-on draw a 2D and a 3D chart (2.1s)\n  \u2713  2 [chromium-swiftshader] \u203a tests/package/vite.spec.ts:13:1 \u203a Vite app: builds, and draws a 2D and a 3D chart (2.2s)\n\n  2 passed (21.5s)\n"
+    }
+  ],
+  "coverage": {
+    "lines": 100,
+    "functions": 100,
+    "branches": 91.66,
+    "statements": 97.14,
+    "log": "\n RUN  v5.0.1 /Users/sanjee/projects/holochart\n      Coverage enabled with v8\n\n\n Test Files  3 passed (3)\n      Tests  9 passed (9)\n   Start at  17:12:46\n   Duration  931ms (transform 53%, import 24%, setup 12%, tests 8%, worker 3%)\n\n % Coverage report from v8\n------------|---------|----------|---------|---------|-------------------\nFile        | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s \n------------|---------|----------|---------|---------|-------------------\nAll files   |   97.14 |    91.66 |     100 |     100 |                   \n sdf-cpu.ts |   97.14 |    91.66 |     100 |     100 | 47                \n------------|---------|----------|---------|---------|-------------------\n\n=============================== Coverage summary ===============================\nStatements   : 97.14% ( 34/35 )\nBranches     : 91.66% ( 11/12 )\nFunctions    : 100% ( 6/6 )\nLines        : 100% ( 27/27 )\n================================================================================\n"
+  },
+  "sizes": {
+    "full_initial": {
+      "file": "tests/bundle/size/dist/full.js",
+      "gzip_bytes": 528096
+    },
+    "text_lazy": {
+      "file": "tests/bundle/size/dist/partial-core-scatter.lazy.js",
+      "gzip_bytes": 43593
+    },
+    "iife": {
+      "file": "packages/holochart/dist/holochart.iife.min.js",
+      "gzip_bytes": 697373
+    }
+  },
+  "budget_changes": [],
+  "api": "21 reports match; only render forgotten-export warning declaration line moved 4518 to 4517, no signature changes",
+  "limitations": [
+    "CPU first-draw timing unmeasured",
+    "Firefox and WebKit unverified",
+    "unified chart/text/tile-map context accounting remains open",
+    "calc buffer pools remain open",
+    "mixed-dashboard baseline heap remains unproven"
+  ],
+  "full_suite": {
+    "command": "pnpm exec vitest run --coverage",
+    "tests_passed": 9117,
+    "files_passed": 656,
+    "all_coverage_gates_passed": true,
+    "log_summary": " Test Files  656 passed (656)\n      Tests  9117 passed (9117)\nStatements   : 90.8% ( 80406/88551 )\nBranches     : 84.19% ( 50546/60033 )\nFunctions    : 91.05% ( 10469/11498 )\nLines        : 92.24% ( 69169/74982 )"
+  },
+  "verification": {
+    "package_builds": 16,
+    "api_reports": 21,
+    "types": ["tests/tooling", "render"],
+    "eslint": "pass",
+    "formatting": "pass",
+    "size_gates": "all pass; unchanged budgets"
+  }
+}

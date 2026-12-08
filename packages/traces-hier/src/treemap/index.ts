@@ -16,7 +16,7 @@
  * terraces, the "city" 3D treemap; `@mk7s/holochart`'s `extrudedTreemap`). Deferred: transitions
  * of `level` changes made by `animate` / `react`.
  */
-import type { TraceModule } from '@mk7s/holochart-runtime';
+import type { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { coloraxisLayoutSchema } from '@mk7s/holochart-traces-basic';
 import { hierarchyColorbar } from '../hierarchy/colors.ts';
 import { describeHierarchy } from '../hierarchy/describe.ts';
@@ -25,9 +25,9 @@ import { supplyTreemapDefaults, supplyTreemapLayoutDefaults } from './defaults.t
 import { calcRects, treemapCells, type RectCalc } from './geometry.ts';
 import { rectA11y, rectHoverPoints } from './hover.ts';
 import { rectCrossTraceLayout } from './layout.ts';
-import { rectRenderer } from './plot.ts';
+import { rectRenderer } from './renderer.ts';
 
-export const treemap: TraceModule<RectCalc, typeof treemapAttributes.children> = {
+export const treemap: SyncTraceModule<RectCalc, typeof treemapAttributes.children> = {
   type: 'treemap',
   categories: ['domain', 'treemap'],
   schema: treemapAttributes,

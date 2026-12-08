@@ -4,4 +4,5 @@
  * worker, and the bundling of links. One lazy chunk of the package, behind `loadLayoutCode`.
  */
 export { bundleLinks } from '../layout/bundle/index.ts';
-export { graphLayoutWorker, isLayoutAbort } from '../worker/client.ts';
+export { graphLayoutWorker, isLayoutAbort, graphSpatialInWorker } from '../worker/client.ts';
+export { prepareGraphSpatial } from './prepare-spatial.ts';

@@ -26,7 +26,7 @@
  * Deferred: Plotly's `refineData` resampling of small grids, projections of the highlight lines,
  * `xcalendar` / `ycalendar` / `zcalendar`.
  */
-import type { TraceModule } from '@mk7s/holochart-runtime';
+import type { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { coloraxisLayoutSchema } from '@mk7s/holochart-traces-basic';
 import { sceneA11y } from '../a11y-loader.ts';
 import { sceneCrossTraceLayout, sceneSubplotDomain } from '../scene/layout.ts';
@@ -37,7 +37,7 @@ import { supplySurfaceDefaults, supplySurfaceLayoutDefaults } from './defaults.t
 import { surfaceHoverPoints } from './hover.ts';
 import { SurfaceView } from './view.ts';
 
-export const surface: TraceModule<SurfaceCalc, typeof surfaceAttributes.children> = {
+export const surface: SyncTraceModule<SurfaceCalc, typeof surfaceAttributes.children> = {
   type: 'surface',
   categories: ['gl3d', '2dMap', 'showLegend'],
   schema: surfaceAttributes,

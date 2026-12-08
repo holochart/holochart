@@ -277,6 +277,7 @@ export {
   accessibleText,
   addFrames,
   animate,
+  appendRichText,
   animateCamera,
   Chart,
   countText,
@@ -313,9 +314,23 @@ export {
   selectionsOf,
   splitExtra,
   STACK_GROUPS,
+  streamTrace,
   traceNameText,
   unhover,
   WebGLUnavailableError,
+} from '@mk7s/holochart-runtime';
+export type {
+  AddObjectOptions,
+  ChartObject,
+  ObjectHit,
+  MessageSource,
+  PipeOptions,
+  StreamColumns,
+  StreamMessage,
+  StreamPoint,
+  StreamSubscription,
+  TraceStream,
+  TraceStreamOptions,
 } from '@mk7s/holochart-runtime';
 export type {
   AnimateTarget,
@@ -327,6 +342,9 @@ export type {
   BinsInsight,
   BoxesInsight,
   CalcContext,
+  CalcScratch,
+  CalcArray,
+  CalcArrayConstructor,
   CameraAnimationOptions,
   CameraAnimationRun,
   CameraTarget,
@@ -368,6 +386,7 @@ export type {
   DrawGesture,
   EasingName,
   FigurePatch,
+  FlatMorph,
   FrameOptions,
   FullSelection,
   FxSettings,
@@ -382,6 +401,7 @@ export type {
   KeyboardStops,
   LatestQueue,
   LayoutTween,
+  LayoutTweenContext,
   LayoutUpdate,
   LegendEventData,
   LegendGlyph,
@@ -404,6 +424,7 @@ export type {
   SubplotMirror,
   SubplotMirrorOptions,
   SubplotViewportOptions,
+  SyncTraceModule,
   TemplateContext,
   TemplateModule,
   TemplateOptions,
@@ -608,6 +629,9 @@ export {
   violinAttributes,
 } from '@mk7s/holochart-traces-stats';
 export type {
+  BeeswarmTrace,
+  BeeswarmTraceMarker,
+  BeeswarmTraceMarkerLine,
   BoxCalc,
   BoxTrace,
   BoxTraceLine,
@@ -643,6 +667,9 @@ export type {
   HistogramTraceCumulative,
   HistogramTraceXbins,
   HistogramTraceYbins,
+  HorizonTrace,
+  HorizonTraceNegative,
+  HorizonTracePositive,
   ParcatsCalc,
   ParcatsTrace,
   ParcatsTraceDimension,
@@ -659,6 +686,8 @@ export type {
   ParcoordsTraceTickfont,
   ParcoordsTraceUnselected,
   ParcoordsTraceUnselectedLine,
+  RidgelineTrace,
+  RidgelineTraceLine,
   SplomCalc,
   SplomTrace,
   SplomTraceDiagonal,
@@ -783,6 +812,7 @@ export type {
   OhlcTraceIncreasingLine,
   OhlcTraceLine,
   PriceCalc,
+  PriceModule,
   PriceSlot,
   TracesFinance,
   WaterfallCalc,
@@ -881,6 +911,7 @@ export {
   builtinComponents,
   colorbarComponent,
   componentsReady,
+  eraseActiveShape,
   imagesComponent,
   legendComponent,
   modebarComponent,
@@ -920,6 +951,8 @@ export {
   view3dComponent,
   view3dEnabled,
 } from './view3d/index.ts';
+/** Presentation rendering (V3-D3): `layout.effects`, contact shadows and ambient occlusion. */
+export { effectsAttributes, effectsComponent, effectsEnabled } from './effects/component.ts';
 /** The built-in themes (plan E8.1), namespaced: `themes.THEMES`, `themes.plotly_dark`, … */
 export * as themes from '@mk7s/holochart-themes';
 /**
@@ -942,3 +975,28 @@ export { symbols } from '@mk7s/holochart-render';
  * @experimental
  */
 export * as render from '@mk7s/holochart-render';
+
+export { setStatsWorkerUrl } from '@mk7s/holochart-traces-stats';
+
+export { setBasicWorkerUrl } from '@mk7s/holochart-traces-basic';
+
+export type { RendererHandle, ThreeWebGLBackend } from '@mk7s/holochart-render';
+
+export { scales } from '@mk7s/holochart-core';
+export type {
+  ScaleRegistry,
+  NumericScaleModule,
+  ScaleTickContext,
+  BuiltinAxisType,
+  NativeAxisType,
+} from '@mk7s/holochart-core';
+
+export { subplots } from '@mk7s/holochart-core';
+export type { SubplotModule, SubplotRegistry } from '@mk7s/holochart-core';
+
+export { coordinateSelectionContains } from '@mk7s/holochart-runtime';
+export type {
+  CoordinateFrame,
+  FrameCoordinates,
+  PixelSelectionRegion,
+} from '@mk7s/holochart-runtime';

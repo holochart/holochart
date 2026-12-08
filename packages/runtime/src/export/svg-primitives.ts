@@ -1,0 +1,460 @@
+import {
+  MARKER_SYMBOLS,
+  arcCount,
+  colorAt,
+  computeArcShape,
+  getDefaultFontURL,
+  rectCount,
+  rectScreenGeometry,
+  scalarAt,
+  type ArcData,
+  type ColorInput,
+  type DataTransform,
+  type FillData,
+  type LineData,
+  type RectData,
+  type RGBA,
+  type VectorEmitter,
+  type VectorMarkers,
+  type VectorText,
+} from '@mk7s/holochart-render';
+import { encodeBase64 } from './binary.ts';
+
+// The same CSS pixels as the settled figure. Fractional positions matter for text and MSAA edges.
+const n = (value: number): string => String(Number(value.toFixed(4)));
+const unit = (value: number): number => Math.max(0, Math.min(1, value));
+
+export function xml(text: string): string {
+  // XML 1.0 allows tabs, CR and LF but rejects the remaining C0 controls.
+  return (
+    text
+      // eslint-disable-next-line no-control-regex
+      .replace(/[^\u0009\u000a\u000d\u0020-\ud7ff\ue000-\ufffd\u{10000}-\u{10ffff}]/gu, '\ufffd')
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&apos;')
+  );
+}
+
+function paint(key: string, c: Readonly<ArrayLike<number>>, opacity = 1): string {
+  const alpha = unit(c[3]! * opacity);
+  if (!(alpha > 0)) return `${key}="none"`;
+  const rgb = [c[0]!, c[1]!, c[2]!].map((v) => Math.round(unit(v) * 255)).join(',');
+  return `${key}="rgb(${rgb})"${alpha < 1 ? ` ${key}-opacity="${n(alpha)}"` : ''}`;
+}
+
+function itemPaint(key: string, colors: ColorInput, i: number, opacity = 1): string {
+  const rgba = [0, 0, 0, 0];
+  colorAt(colors, i, rgba);
+  return paint(key, rgba, opacity);
+}
+
+export function background(x: number, y: number, w: number, h: number, c: RGBA | null): string {
+  return c && c[3] > 0
+    ? `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" ${paint('fill', c)}/>`
+    : '';
+}
+
+/** Register fonts used by the actual SDF labels, not the input family's approximation. */
+export class SvgFonts {
+  readonly #faces = new Map<string, string>();
+  #id = 0;
+  readonly #base: string;
+
+  constructor(base: string) {
+    this.#base = base;
+  }
+
+  nextId(): number {
+    return this.#id++;
+  }
+
+  use(source: string | undefined): string {
+    if (!source) return 'sans-serif';
+    let url: URL;
+    try {
+      url = new URL(source, this.#base);
+    } catch {
+      return 'sans-serif';
+    }
+    // The ESM renderer uses same-origin blob URLs to keep large default fonts out of messages
+    // to its text worker. Read their bytes back for SVG/PDF while the offscreen chart is alive.
+    const localBlob = url.protocol === 'blob:' && url.origin === new URL(this.#base).origin;
+    if (!localBlob && !['http:', 'https:', 'data:'].includes(url.protocol)) return 'sans-serif';
+    const href = url.href;
+    let name = this.#faces.get(href);
+    if (!name) {
+      name = `hc-export-font-${this.#faces.size}`;
+      this.#faces.set(href, name);
+    }
+    return name;
+  }
+
+  async resolve(): Promise<SvgFontFace[]> {
+    return Promise.all(
+      Array.from(this.#faces, async ([href, name]) => ({
+        name,
+        source: href.startsWith('data:') ? href : await embedFont(href),
+      })),
+    );
+  }
+}
+
+export interface SvgFontFace {
+  readonly name: string;
+  /** An embedded data URL, or an absolute reference if embedding did not succeed. */
+  readonly source: string;
+}
+
+export function svgFontStyles(faces: readonly SvgFontFace[]): string {
+  const rules = faces
+    .filter(({ source }) => !source.startsWith('blob:'))
+    .map(({ name, source }) => {
+      // Escape the CSS string independently of XML. Never interpolate a user font-family name.
+      const safe = source.replace(/["\\\n\r\f]/gu, (c) => `\\${c.codePointAt(0)!.toString(16)} `);
+      return `@font-face{font-family:${name};src:url("${safe}")}`;
+    });
+  return rules.length ? `<style>${xml(rules.join(''))}</style>` : '';
+}
+
+/** Reuse the already-loaded web font where CORS permits it. Otherwise keep the absolute reference. */
+async function embedFont(href: string): Promise<string> {
+  try {
+    const response = await fetch(href, { signal: AbortSignal.timeout(5000) });
+    if (!response.ok) return href;
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    const header = String.fromCharCode(...bytes.subarray(0, 4));
+    const type =
+      header === 'OTTO'
+        ? 'otf'
+        : header === 'wOFF'
+          ? 'woff'
+          : header === 'wOF2'
+            ? 'woff2'
+            : header === '\0\x01\0\0' || header === 'true'
+              ? 'ttf'
+              : undefined;
+    return type ? `data:font/${type};base64,${encodeBase64(bytes)}` : href;
+  } catch {
+    return href;
+  }
+}
+
+const finite = (...values: number[]): boolean => values.every(Number.isFinite);
+const TAU = 2 * Math.PI;
+
+/** All shape conversion stays in this lazy module. A sink has one primitive's output at a time. */
+export class SvgEmitter implements VectorEmitter {
+  readonly parts: string[] = [];
+  readonly left: number;
+  readonly bottom: number;
+  readonly pixelRatio: number;
+  readonly fonts: SvgFonts;
+
+  constructor(left: number, bottom: number, pixelRatio: number, fonts: SvgFonts) {
+    this.left = left;
+    this.bottom = bottom;
+    this.pixelRatio = pixelRatio;
+    this.fonts = fonts;
+  }
+
+  x(data: number, transform: Readonly<DataTransform>): number {
+    return this.left + (data * transform.scaleX + transform.offsetX);
+  }
+
+  y(data: number, transform: Readonly<DataTransform>): number {
+    return this.bottom - (data * transform.scaleY + transform.offsetY);
+  }
+
+  rect(data: Readonly<RectData>, t: Readonly<DataTransform>): boolean {
+    if (data.pattern) return false;
+    for (let i = 0; i < rectCount(data); i++) {
+      const xa = this.x(data.x0[i]!, t);
+      const xb = this.x(data.x1[i]!, t);
+      const ya = this.y(data.y0[i]!, t);
+      const yb = this.y(data.y1[i]!, t);
+      if (!finite(xa, xb, ya, yb)) continue;
+      const g = rectScreenGeometry(
+        Math.min(xa, xb),
+        Math.min(ya, yb),
+        Math.max(xa, xb),
+        Math.max(ya, yb),
+        {
+          borderWidth: scalarAt(data.borderWidth, i),
+          borderAlign: data.borderAlign,
+          pixelRatio: this.pixelRatio,
+          snap: data.snap,
+        },
+      );
+      const bw = g.borderWidth;
+      const radius = Math.max(
+        0,
+        Math.min(scalarAt(data.cornerRadius, i), (g.x1 - g.x0) / 2, (g.y1 - g.y0) / 2),
+      );
+      const fill = itemPaint('fill', data.fill, i, data.opacity);
+      if (bw > 0) {
+        const border = itemPaint('fill', data.borderColor, i, data.opacity);
+        if (border !== 'fill="none"') {
+          // An even-odd ring, not a filled outer rect: translucent fills must not show the border
+          // beneath their interior (the WebGL shader mixes between two independent colors).
+          const outer = roundRect(
+            g.x0 - g.outset,
+            g.y0 - g.outset,
+            g.x1 + g.outset,
+            g.y1 + g.outset,
+            radius + g.outset,
+          );
+          const inset = bw - g.outset;
+          const inner = roundRect(
+            g.x0 + inset,
+            g.y0 + inset,
+            g.x1 - inset,
+            g.y1 - inset,
+            radius - inset,
+          );
+          if (outer) this.parts.push(`<path d="${outer}${inner}" fill-rule="evenodd" ${border}/>`);
+          if (inner && fill !== 'fill="none"') this.parts.push(`<path d="${inner}" ${fill}/>`);
+          continue;
+        }
+        const inset = bw - g.outset;
+        const inner = roundRect(
+          g.x0 + inset,
+          g.y0 + inset,
+          g.x1 - inset,
+          g.y1 - inset,
+          radius - inset,
+        );
+        if (inner && fill !== 'fill="none"') this.parts.push(`<path d="${inner}" ${fill}/>`);
+      } else if (g.x1 > g.x0 && g.y1 > g.y0 && fill !== 'fill="none"') {
+        this.parts.push(
+          `<rect x="${n(g.x0)}" y="${n(g.y0)}" width="${n(g.x1 - g.x0)}" height="${n(g.y1 - g.y0)}" rx="${n(radius)}" ${fill}/>`,
+        );
+      }
+    }
+    return true;
+  }
+
+  line(data: Readonly<LineData>, t: Readonly<DataTransform>, dash: readonly number[]): boolean {
+    const starts = new Set(Array.from(data.starts ?? []));
+    const configured = `fill="none" stroke-linejoin="${xml(data.join)}" stroke-linecap="${xml(data.cap)}" stroke-miterlimit="${n(Math.max(1, data.miterLimit))}"${dash.length ? ` stroke-dasharray="${dash.map(n).join(' ')}"` : ''}`;
+    let points: string[] = [];
+    let first: number | undefined;
+    let prior: number | undefined;
+    const rgba = [0, 0, 0, 0];
+    const check = [0, 0, 0, 0];
+    const flush = (): void => {
+      if (points.length >= 2) {
+        const width = scalarAt(data.width, first!);
+        if (width > 0)
+          this.parts.push(
+            `<path d="M${points.join('L')}" ${configured} ${paint('stroke', rgba, data.opacity)} stroke-width="${n(width)}"/>`,
+          );
+      }
+      points = [];
+      first = prior = undefined;
+    };
+    for (let i = 0; i < Math.min(data.x.length, data.y.length); i++) {
+      if (starts.has(i)) flush();
+      const x = this.x(data.x[i]!, t);
+      const y = this.y(data.y[i]!, t);
+      if (!finite(x, y)) {
+        if (!data.connectGaps) flush();
+        continue;
+      }
+      if (first === undefined) {
+        first = i;
+        colorAt(data.color, i, rgba);
+      } else {
+        // SVG can keep line batches editable when each subpath has one style. A varying segment
+        // width or a vertex-color gradient within a subpath still uses the WebGL draw.
+        if (scalarAt(data.width, prior!) !== scalarAt(data.width, first)) return false;
+        if (data.color instanceof Float32Array) {
+          colorAt(data.color, i, check);
+          if (check.some((channel, j) => channel !== rgba[j])) return false;
+        }
+      }
+      prior = i;
+      points.push(`${n(x)} ${n(y)}`);
+    }
+    flush();
+    return true;
+  }
+
+  arc(data: Readonly<ArcData>, t: Readonly<DataTransform>): boolean {
+    if (data.pattern) return false;
+    for (let i = 0; i < arcCount(data); i++) {
+      const x = this.x(data.x[i]!, t);
+      const y = this.y(data.y[i]!, t);
+      if (!finite(x, y)) continue;
+      const shape = computeArcShape({
+        innerRadius: scalarAt(data.innerRadius, i),
+        outerRadius: scalarAt(data.outerRadius, i),
+        startAngle: scalarAt(data.startAngle, i),
+        endAngle: scalarAt(data.endAngle, i),
+        cornerRadius: scalarAt(data.cornerRadius, i),
+        padAngle: scalarAt(data.padAngle, i),
+        padRadius: scalarAt(data.padRadius, i),
+      });
+      if (!shape) continue;
+      const { mid, half, r0, r1, h, cornerInner, cornerOuter } = shape;
+      if (h > 0 || cornerInner > 0 || cornerOuter > 0) return false;
+      const outer = arcPath(x, y, r1, mid - half, mid + half, 0);
+      const inner = r0 > 0 ? arcPath(x, y, r0, mid + half, mid - half, 1) : '';
+      const path = `M${outer}${half >= Math.PI ? `Z${inner ? `M${inner}` : ''}` : `L${inner || `${n(x)} ${n(y)}`}`}Z`;
+      const fill = itemPaint('fill', data.fill, i, data.opacity);
+      const stroke = itemPaint('stroke', data.borderColor, i, data.opacity);
+      const bw = scalarAt(data.borderWidth, i);
+      if (bw > 0 && stroke !== 'stroke="none"') {
+        // Clip a double-width centered stroke to the shape, matching the inside-only WebGL border.
+        const id = `hc-arc-${this.fonts.nextId()}`;
+        this.parts.push(
+          `<defs><clipPath id="${id}"><path d="${path}" clip-rule="evenodd"/></clipPath></defs><path d="${path}" fill-rule="evenodd" ${fill} ${stroke} stroke-width="${n(2 * bw)}" clip-path="url(#${id})"/>`,
+        );
+      } else {
+        this.parts.push(`<path d="${path}" fill-rule="evenodd" ${fill}/>`);
+      }
+    }
+    return true;
+  }
+
+  fill(data: Readonly<FillData>, t: Readonly<DataTransform>): boolean {
+    if (data.paint && data.paint.kind !== 'solid') return false;
+    if (data.fillRule === 'intersect') return false;
+    const count = Math.min(data.x.length, data.y.length);
+    const rings = data.rings ?? [0];
+    const polygons = data.polygons ?? Array.from({ length: rings.length }, (_, i) => i);
+    for (let p = 0; p < polygons.length; p++) {
+      const path: string[] = [];
+      for (let r = polygons[p]!; r < (polygons[p + 1] ?? rings.length); r++) {
+        const points: string[] = [];
+        for (let i = rings[r]!; i < (rings[r + 1] ?? count); i++) {
+          const x = this.x(data.x[i]!, t);
+          const y = this.y(data.y[i]!, t);
+          if (finite(x, y)) points.push(`${n(x)} ${n(y)}`);
+        }
+        if (points.length >= 3) path.push(`M${points.join('L')}Z`);
+      }
+      const rule = data.fillRule === 'nonzero' ? 'nonzero' : 'evenodd';
+      if (path.length)
+        this.parts.push(
+          `<path d="${path.join('')}" fill-rule="${rule}" ${itemPaint('fill', data.color, p, data.opacity)}/>`,
+        );
+    }
+    return true;
+  }
+
+  markers(data: VectorMarkers): boolean {
+    const rgba = (bytes: Uint8Array, k: number): RGBA => [
+      bytes[k]! / 255,
+      bytes[k + 1]! / 255,
+      bytes[k + 2]! / 255,
+      bytes[k + 3]! / 255,
+    ];
+    for (let i = 0; i < data.count; i++) {
+      const k = i * 4;
+      const [px, py] = [data.positions[i * 3]!, data.positions[i * 3 + 1]!];
+      const r = data.size[i]! / 2;
+      const opacity = data.style[k + 2]!;
+      if (!(r > 0 && opacity > 0) || Math.abs(px) > 1e37 || Math.abs(py) > 1e37) continue;
+      const x = this.x(px, data.transform);
+      const y = this.y(py, data.transform);
+      if (!finite(x, y)) continue;
+      const code = data.style[k + 1]!;
+      const def = MARKER_SYMBOLS[code % 100];
+      if (!def || code >= 400) return false;
+      const variant = Math.floor(code / 100);
+      const open = variant % 2 === 1;
+      const lw = Math.max(open ? 1 : 0, data.style[k]!);
+      const fillColor = rgba(data.fill, k);
+      const strokeColor = open ? fillColor : rgba(data.stroke, k);
+      const angle = data.style[k + 3]!;
+      const fill = open || def.noFill ? 'fill="none"' : paint('fill', fillColor, opacity);
+      const stroke =
+        lw > 0
+          ? `${paint('stroke', strokeColor, opacity)} stroke-width="${n(lw)}" stroke-linejoin="round" stroke-linecap="round"`
+          : 'stroke="none"';
+      this.parts.push(
+        `<g transform="translate(${n(x)} ${n(y)})${angle ? ` rotate(${n(angle)})` : ''}">`,
+      );
+      if (def.area === 'circle') this.parts.push(`<circle r="${n(r)}" ${fill} ${stroke}/>`);
+      else if (def.area) {
+        const points = def.area.map(([x, y]) => `${n(x * r)},${n(-y * r)}`).join(' ');
+        this.parts.push(`<polygon points="${points}" fill-rule="evenodd" ${fill} ${stroke}/>`);
+      }
+      if (def.segments.length && lw > 0) {
+        const d = def.segments
+          .map(([ax, ay, bx, by]) => `M${n(ax * r)} ${n(-ay * r)}L${n(bx * r)} ${n(-by * r)}`)
+          .join('');
+        this.parts.push(`<path d="${d}" fill="none" ${stroke}/>`);
+      }
+      if (variant >= 2 && !def.noDot)
+        this.parts.push(
+          `<circle r="${n(Math.max(1, r * 0.2))}" ${paint('fill', strokeColor, opacity)}/>`,
+        );
+      this.parts.push('</g>');
+    }
+    return true;
+  }
+
+  text(labels: readonly VectorText[]): boolean {
+    for (const layout of labels) {
+      const { x, y, baseline, blockWidth, blockHeight, color, rotation, outline, decoration } =
+        layout;
+      const lines = layout.text.split('\n');
+      const advance = layout.fontSize * layout.lineHeight;
+      // Text that Troika wrapped to more lines must not silently overflow in the SVG.
+      if (Number.isFinite(layout.maxWidth) && blockHeight > (lines.length + 0.5) * advance)
+        return false;
+      const left =
+        layout.anchorX === 'left' ? 0 : layout.anchorX === 'center' ? -blockWidth / 2 : -blockWidth;
+      const align = layout.textAlign;
+      const dx = left + (align === 'left' ? 0 : align === 'center' ? blockWidth / 2 : blockWidth);
+      const anchor = align === 'left' ? 'start' : align === 'center' ? 'middle' : 'end';
+      const family = this.fonts.use(layout.font ?? getDefaultFontURL());
+      const css = `font-family="${family},sans-serif" font-size="${n(layout.fontSize)}" text-anchor="${anchor}"`;
+      const halo =
+        outline && outline.width > 0
+          ? ` ${paint('stroke', outline.color)} stroke-width="${n(outline.width * 2)}" stroke-linejoin="round" paint-order="stroke"`
+          : '';
+      const linesCss = decoration
+        ? [
+            decoration.under && 'underline',
+            decoration.over && 'overline',
+            decoration.through && 'line-through',
+          ]
+            .filter(Boolean)
+            .join(' ')
+        : '';
+      this.parts.push(
+        `<text transform="translate(${n(this.left + x)} ${n(this.bottom - y)})${rotation ? ` rotate(${n((-rotation * 180) / Math.PI)})` : ''}" ${css} ${paint('fill', color)}${halo}${linesCss ? ` text-decoration="${linesCss}"` : ''} xml:space="preserve">${lines.map((line, i) => `<tspan x="${n(dx)}" y="${n(i * advance - baseline)}">${xml(line)}</tspan>`).join('')}</text>`,
+      );
+    }
+    return true;
+  }
+}
+
+function roundRect(x: number, y: number, right: number, bottom: number, radius: number): string {
+  const r = Math.max(0, Math.min(radius, (right - x) / 2, (bottom - y) / 2));
+  if (right <= x || bottom <= y) return '';
+  if (r === 0) return `M${n(x)} ${n(y)}H${n(right)}V${n(bottom)}H${n(x)}Z`;
+  const corner = `A${n(r)} ${n(r)} 0 0 1`;
+  return `M${n(x + r)} ${n(y)}H${n(right - r)}${corner} ${n(right)} ${n(y + r)}V${n(bottom - r)}${corner} ${n(right - r)} ${n(bottom)}H${n(x + r)}${corner} ${n(x)} ${n(bottom - r)}V${n(y + r)}${corner} ${n(x + r)} ${n(y)}Z`;
+}
+
+function arcPath(
+  x: number,
+  y: number,
+  r: number,
+  start: number,
+  end: number,
+  sweep: number,
+): string {
+  const point = (a: number): string => `${n(x + r * Math.cos(a))} ${n(y - r * Math.sin(a))}`;
+  const extent = Math.abs(end - start);
+  const short = `A${n(r)} ${n(r)} 0 0 ${sweep} `;
+  if (extent >= TAU)
+    return `${point(start)}${short}${point((start + end) / 2)}${short}${point(start)}`;
+  return `${point(start)}A${n(r)} ${n(r)} 0 ${extent > Math.PI ? 1 : 0} ${sweep} ${point(end)}`;
+}

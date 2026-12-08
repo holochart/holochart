@@ -1,0 +1,15 @@
+[WebServer] (node:11307) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:11320) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 1 worker
+
+(node:11335) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [chromium-swiftshader] › tests/interaction/scene-animation.spec.ts:90:1 › animateCamera orbits to the target, then emits relayout and resolves (3.5s)
+  ✓  2 [chromium-swiftshader] › tests/interaction/scene-animation.spec.ts:107:1 › a drag interrupts a flight and commits the dragged view (2.5s)
+  ✓  3 [chromium-swiftshader] › tests/interaction/scene-animation.spec.ts:119:1 › auto-rotation turns the camera over time and stops under reduced motion (2.4s)
+  ✓  4 [chromium-swiftshader] › tests/interaction/scene-quality.spec.ts:3:1 › camera motion lowers DPR and idle restores the latest ratio; opt-out keeps full quality (2.8s)
+
+  4 passed (12.8s)

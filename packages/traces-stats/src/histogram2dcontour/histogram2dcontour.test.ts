@@ -1,3 +1,8 @@
+import { loadContourRenderer } from '../contour/renderer.ts';
+import { beforeAll } from 'vitest';
+beforeAll(async () => {
+  await loadContourRenderer();
+});
 import { createScale, supplyDefaults, type FullAxis, type FullLayout } from '@mk7s/holochart-core';
 import {
   createResourceManager,
@@ -21,7 +26,7 @@ import {
 import { describe, expect, it, vi } from 'vitest';
 import { histogram2d } from '../histogram2d/index.ts';
 import { regionArea } from '../shared/contour.ts';
-import type { Histogram2dContourCalc } from './calc.ts';
+import { calcHistogram2dContour, type Histogram2dContourCalc } from './calc.ts';
 import { histogram2dcontour } from './index.ts';
 import { fillData, labelLayout, levelText, showsLines } from '../contour/plot.ts';
 import { bandColors, contourMapping } from '../contour/style.ts';
@@ -90,7 +95,7 @@ function setup(trace: Record<string, unknown>) {
   const xaxis = axis(fullLayout, 'x');
   const yaxis = axis(fullLayout, 'y');
   const ctx: CalcContext = { fullLayout, index: 0, xaxis, yaxis };
-  const calc = histogram2dcontour.calc!(fullData[0]!, ctx);
+  const calc = calcHistogram2dContour(fullData[0]!, ctx);
   return { trace: fullData[0]!, fullLayout, calc, xaxis, yaxis, ctx };
 }
 

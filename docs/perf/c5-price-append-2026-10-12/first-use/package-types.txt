@@ -1,0 +1,56 @@
+$ turbo run typecheck
+• turbo 2.11.2
+
+   • Packages in scope: @mk7s/holochart, @mk7s/holochart-api-report, @mk7s/holochart-components, @mk7s/holochart-core, @mk7s/holochart-docs, @mk7s/holochart-examples, @mk7s/holochart-express, @mk7s/holochart-geo-data, @mk7s/holochart-locales, @mk7s/holochart-render, @mk7s/holochart-runtime, @mk7s/holochart-sandbox, @mk7s/holochart-schema-gen, @mk7s/holochart-themes, @mk7s/holochart-traces-3d, @mk7s/holochart-traces-basic, @mk7s/holochart-traces-finance, @mk7s/holochart-traces-geo, @mk7s/holochart-traces-graph, @mk7s/holochart-traces-hier, @mk7s/holochart-traces-sci, @mk7s/holochart-traces-stats
+   • Running typecheck in 22 packages
+   • Remote caching disabled
+
+@mk7s/holochart-render:typecheck: cache miss, executing 8d02d8fca564721f
+@mk7s/holochart-express:typecheck: cache miss, executing f9793e408aa6e043
+@mk7s/holochart-locales:typecheck: cache miss, executing 68327f373bdf5fa8
+@mk7s/holochart-traces-geo:typecheck: cache miss, executing 7b38e274824270b8
+@mk7s/holochart-api-report:typecheck: cache miss, executing 36298d33d241decd
+@mk7s/holochart-themes:typecheck: cache miss, executing fa38cd34d56c5341
+@mk7s/holochart-core:typecheck: cache miss, executing b34596b787fb60c9
+@mk7s/holochart-docs:typecheck: cache miss, executing 03775e90bda05c3c
+@mk7s/holochart-examples:typecheck: cache miss, executing cac0ddf986838abf
+@mk7s/holochart-traces-basic:typecheck: cache miss, executing 95a40c8cf6552c8b
+@mk7s/holochart-locales:typecheck: $ tsc --noEmit -p tsconfig.json
+@mk7s/holochart-core:typecheck: $ tsc --noEmit -p tsconfig.json
+@mk7s/holochart-docs:typecheck: $ tsc --noEmit -p tsconfig.json
+@mk7s/holochart-render:typecheck: $ tsc --noEmit -p tsconfig.json
+@mk7s/holochart-traces-basic:typecheck: $ tsc --noEmit -p tsconfig.json
+@mk7s/holochart-api-report:typecheck: $ tsc --noEmit -p tsconfig.json
+@mk7s/holochart-examples:typecheck: $ tsc --noEmit -p tsconfig.json
+@mk7s/holochart-traces-geo:typecheck: $ tsc --noEmit -p tsconfig.json
+@mk7s/holochart-express:typecheck: $ tsc --noEmit -p tsconfig.json
+@mk7s/holochart-themes:typecheck: $ tsc --noEmit -p tsconfig.json
+@mk7s/holochart-traces-finance:typecheck: cache miss, executing 20fdfbd69d6b8674
+@mk7s/holochart-traces-finance:typecheck: $ tsc --noEmit -p tsconfig.json
+@mk7s/holochart-components:typecheck: cache miss, executing 3eac1554c8bf123a
+@mk7s/holochart-traces-sci:typecheck: cache miss, executing 6b409113c30c36b9
+@mk7s/holochart-components:typecheck: $ tsc --noEmit -p tsconfig.json
+@mk7s/holochart-traces-sci:typecheck: $ tsc --noEmit -p tsconfig.json
+@mk7s/holochart-geo-data:typecheck: cache miss, executing 0de57de76218eda4
+@mk7s/holochart-geo-data:typecheck: $ tsc --noEmit -p tsconfig.json
+@mk7s/holochart-traces-graph:typecheck: cache miss, executing f02603b53a4fad1d
+@mk7s/holochart-traces-graph:typecheck: $ tsc --noEmit -p tsconfig.json
+@mk7s/holochart-sandbox:typecheck: cache miss, executing 6f3a229275487f64
+@mk7s/holochart-schema-gen:typecheck: cache miss, executing 3d577b33336c9232
+@mk7s/holochart-sandbox:typecheck: $ tsc --noEmit -p tsconfig.json
+@mk7s/holochart-schema-gen:typecheck: $ tsc --noEmit -p tsconfig.json
+@mk7s/holochart-traces-stats:typecheck: cache miss, executing 88fd3c0beabe707c
+@mk7s/holochart-traces-stats:typecheck: $ tsc --noEmit -p tsconfig.json
+@mk7s/holochart-traces-hier:typecheck: cache miss, executing 658cd60b9a6dd4c6
+@mk7s/holochart-traces-3d:typecheck: cache miss, executing 1516ad041c8db136
+@mk7s/holochart-traces-hier:typecheck: $ tsc --noEmit -p tsconfig.json
+@mk7s/holochart:typecheck: cache miss, executing 3be121a00b72f779
+@mk7s/holochart-traces-3d:typecheck: $ tsc --noEmit -p tsconfig.json
+@mk7s/holochart-runtime:typecheck: cache miss, executing 25f681c53a6be0fd
+@mk7s/holochart:typecheck: $ tsc --noEmit -p tsconfig.json
+@mk7s/holochart-runtime:typecheck: $ tsc --noEmit -p tsconfig.json
+
+ Tasks:    22 successful, 22 total
+Cached:    0 cached, 22 total
+  Time:    51.985s 
+

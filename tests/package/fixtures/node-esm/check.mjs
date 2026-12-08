@@ -1,8 +1,12 @@
 // Node ESM consumer of the installed tarballs (no DOM, no bundler): every package imports, the
-// full bundle has its key exports, its `geo` and `graph` entries add the geo and graph packages,
+// full bundle has its key exports, its `geo` and `graph` entries add the geo and graph packages
+// (`decisiontree` the decision tree, `distributions` ridgeline, horizon and beeswarm),
 // and the renderer-free figure pipeline runs.
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import process from 'node:process';
+import { fileURLToPath } from 'node:url';
 import * as hc from '@mk7s/holochart';
 
 const pkg = JSON.parse(readFileSync(new URL('package.json', import.meta.url), 'utf8'));
@@ -12,6 +16,26 @@ for (const name of Object.keys(pkg.dependencies).filter((n) => n.startsWith('@mk
   const mod = await import(name);
   assert.ok(Object.keys(mod).length > 0, `${name} has no exports`);
 }
+
+// The installed CLI can inspect figures without launching Chromium.
+const exporter = await import('@mk7s/holochart-export');
+assert.equal(typeof exporter.render, 'function');
+assert.equal(typeof exporter.createRenderer, 'function');
+const exporterManifest = import.meta.resolve('@mk7s/holochart-export/package.json');
+const { bin } = JSON.parse(readFileSync(new URL(exporterManifest), 'utf8'));
+const cli = fileURLToPath(new URL(bin.holochart, exporterManifest));
+const validation = spawnSync(process.execPath, [cli, 'validate', '-'], {
+  input: '{"data":[{"type":"scatter","y":[1,2]}]}',
+  encoding: 'utf8',
+});
+assert.equal(validation.status, 0, validation.stderr);
+assert.equal(validation.stdout, 'Figure is valid.\n');
+const schema = spawnSync(process.execPath, [cli, 'schema'], {
+  encoding: 'utf8',
+  maxBuffer: 8 * 1024 * 1024,
+});
+assert.equal(schema.status, 0, schema.stderr);
+assert.ok(JSON.parse(schema.stdout).traces.scatter.attributes.x);
 
 // Key exports of the full bundle.
 for (const name of [
@@ -63,6 +87,37 @@ assert.equal(
   graphPackage.graph,
   '@mk7s/holochart/graph registers graph',
 );
+
+// Decision trees (ADR-030) have an entry of their own, which `graph` does not register.
+assert.ok(!hc.registry.getTrace('decisiontree'), 'the graph entry registers no decisiontree');
+const decisiontree = await import('@mk7s/holochart/decisiontree');
+assert.equal(
+  decisiontree.decisiontree,
+  graphPackage.decisiontree,
+  '@mk7s/holochart/decisiontree re-exports the module',
+);
+assert.equal(
+  hc.registry.getTrace('decisiontree'),
+  graphPackage.decisiontree,
+  '@mk7s/holochart/decisiontree registers decisiontree',
+);
+
+// The distribution traces (backlog V3-C2) are opt-in too.
+assert.ok(!hc.registry.getTrace('ridgeline'), 'the full bundle registers no ridgeline');
+const statsPackage = await import('@mk7s/holochart-traces-stats');
+const distributions = await import('@mk7s/holochart/distributions');
+assert.equal(
+  distributions.tracesDistributions,
+  statsPackage.tracesDistributions,
+  '@mk7s/holochart/distributions re-exports the list',
+);
+for (const type of ['ridgeline', 'horizon', 'beeswarm']) {
+  assert.equal(
+    hc.registry.getTrace(type),
+    statsPackage[type],
+    `@mk7s/holochart/distributions registers ${type}`,
+  );
+}
 
 // The figure pipeline (core, on the registry's core part) runs in Node.
 const core = hc.registry.core;
