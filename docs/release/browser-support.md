@@ -143,12 +143,9 @@ The shadows draw, and the frames before and after a context restore match. Test:
 `tests/interaction/context-loss.spec.ts` "every chart draws the same frame…" (which also sees
 Firefox's own "WebGL context was lost." warning, not matched by the test's filter).
 
-**W1. WebKit: range selector buttons are not tab stops.** The range selector's `<button>`s have
-no `tabindex`. WebKit, like Safari with its default settings, only tabs to buttons that have one,
-which the legend, modebar, update menus and sliders set. Tab therefore leaves the chart after the
-toolbar instead of reaching "3m" and "All". Test: `tests/interaction/keyboard.spec.ts` "controls
-are reachable in the documented tab order" (focus order ends at the toolbar; the next stop is
-outside the chart).
+**W1. Resolved in Playwright WebKit.** Range selector buttons now have an explicit `tabindex="0"`.
+The keyboard interaction test verifies that Tab reaches both buttons after the chart toolbar
+and Shift+Tab returns to the previous button.
 
 **W2. Linux WebKit: a GPU pick blanks the presented 3D canvas.** In Playwright's Linux WebKit
 (WPE), after a hover runs a GPU pick on a 3D scene, the page shows the canvas empty until the

@@ -309,7 +309,7 @@ Wave R2 notes (details in `docs/release/browser-support.md` and `tests/interacti
   WebGL2 in CI is unknown until the first nightly.
 - [ ] Firefox: the `holochart:mesh` program logs an unused-varying warning, and shadow scenes a
       depth-texture filtering warning (both draw correctly).
-- [ ] WebKit: range selector buttons have no `tabindex`, so Tab skips them.
+- [x] WebKit: add explicit `tabindex="0"` to the range selector buttons and verify the Tab order.
 - [ ] Leak L1: every destroyed chart with its own context leaves its canvas, renderer and lost
       context object reachable (~25 kB), through a `dispose` listener three.js keeps on the
       page-wide troika glyph atlas (and, for lit scenes, on three's DFG lookup texture).
