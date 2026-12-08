@@ -19,10 +19,9 @@
  * `window.Holochart`, read with the compiler: `GLOBALS`), and a check that the full bundle's export
  * list matches the tags of the packages it lists (`FULL_BUNDLE`), which fails both commands.
  *
- * API Extractor bundles its own TypeScript (5.9, ADR-015 "Alternatives"), older than the
- * repo's. It only has to parse declaration files, which TypeScript 6 writes in syntax 5.9 reads;
- * its "newer TypeScript" notice is printed once. Compiler errors it reports are printed, since
- * they would mean a declaration it could not read.
+ * API Extractor bundles its own TypeScript (ADR-015 "Alternatives"). Keep that engine aligned
+ * with the workspace compiler so it can parse the declarations the build emits. The CLI logs
+ * the mismatch notice once if the engine falls behind, and forwards compiler errors.
  */
 import {
   Extractor,

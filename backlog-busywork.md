@@ -307,6 +307,11 @@ export tests passed without the warning on this branch. Implementation commit `3
 compiler, so a report can miss or misread new syntax. Upgrade `@microsoft/api-extractor`, then
 `pnpm api:report`. **Done when** the note is gone and any report diff is explained.
 
+**Status (2026-12-08):** API Extractor 7.60.2 bundles TypeScript 6.0.3, the same version as
+the workspace. The frozen install passed. The API report regeneration and check produced no
+diff and no version warning on the release candidate (26 packages). The check also passed in
+the current working checkout (31 packages).
+
 ### BW-17 — Pin Actions by SHA; add CodeQL and dependency review · S · M
 
 V2-J2, still open. The workflows reference external actions 29 times, all by tag (`actions/checkout@v7`).
