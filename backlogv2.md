@@ -2188,7 +2188,7 @@ Evidence (`status: stub` or `draft` in front matter): `migration.md`,
 
 - [ ] Extending pages after V2-B8; frameworks after V2-G2; SSR after V2-D3; dashboards after
       V2-F2.
-- [ ] A docs gate that fails the build on a stub linked from navigation.
+- [x] A docs gate that fails the build on a stub linked from navigation (BW-37).
 
 Acceptance: no stub or draft page is reachable from the sidebar.
 

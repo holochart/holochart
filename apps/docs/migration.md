@@ -1,14 +1,12 @@
 ---
 title: Migration guides
 description: Step-by-step guides for upgrading between Holochart versions with breaking changes.
-status: stub
-milestone: M7
+status: draft
 ---
 
 # Migration guides
 
-This page will collect a guide for every release with breaking changes, with before-and-after code
-and codemods where feasible.
+Use this guide to update saved figures and JavaScript imports for the changes below.
 
 ## Unreleased: a new default look
 

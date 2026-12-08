@@ -134,7 +134,7 @@ export function buildSidebar(srcDir: string): DefaultTheme.Sidebar {
     {
       text: 'Extending Holochart',
       collapsed: true,
-      items: pages('extending/', ['custom-trace', 'component-plugin', 'trace-module-contract']),
+      items: pages('extending/', ['custom-trace', 'trace-module-contract']),
     },
     {
       text: 'Project',
@@ -305,7 +305,6 @@ export const nav: DefaultTheme.NavItem[] = [
   {
     text: 'More',
     items: [
-      { text: 'Playground', link: '/playground/' },
       { text: 'Roadmap · 0.x alpha', link: '/roadmap' },
       { text: 'Changelog', link: '/changelog' },
       { text: 'Migration guides', link: '/migration' },

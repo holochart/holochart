@@ -477,6 +477,14 @@ per trace package and all four coverage metrics.
 V2-I3's gate: `lint:pages` counts 4 stub and 5 draft pages; nothing stops a stub from being linked
 in the sidebar. **Done when** the docs build fails on a stub reachable from navigation.
 
+**Status (2026-12-08):** The page linter and VitePress production build now reject stubs linked
+from the header or sidebar. A real VitePress fixture failed on a linked stub, then built after
+the page became a draft. The docs typecheck and live navigation lint passed. Removed unfinished
+component-plugin and playground entries from the committed navigation. The in-progress V4
+playground remains linked in the worktree because it is no longer a stub there. The customization
+landing page now explains the supported options. The V2-I3 gate is checked, but the broader
+story still owns finishing the remaining drafts.
+
 ### BW-38 — Privacy, governance and support pages · S · M
 
 V2-J4: a privacy page (no telemetry; every network request the library can make and how to turn

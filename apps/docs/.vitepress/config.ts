@@ -16,12 +16,14 @@ import { defineConfig, type MarkdownOptions } from 'vitepress';
 import { cpuSdfPlugin } from '../../../scripts/build/cpu-sdf.ts';
 import { holochartCodeTheme } from './code-theme.ts';
 import { exampleSourcesPlugin } from './plugins/example-sources.ts';
+import { navigationStubGate } from '../scripts/lint-pages.ts';
 import { buildSidebar, nav } from './sidebar.ts';
 import { canonicalUrl } from './site-seo.ts';
 import { sidebarAccessibilityPlugin } from './plugins/sidebar-accessibility.ts';
 
 const DOCS_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const REPO_ROOT = path.resolve(DOCS_ROOT, '../..');
+const sidebar = buildSidebar(DOCS_ROOT);
 
 function normalizeBase(b: string): string {
   return `/${b.replace(/^\/+|\/+$/g, '')}/`.replace(/^\/\/$/, '/');
@@ -107,7 +109,7 @@ export default defineConfig({
   themeConfig: {
     logo: '/logo.svg',
     nav,
-    sidebar: buildSidebar(DOCS_ROOT),
+    sidebar,
     outline: { level: [2, 3] },
     search: {
       provider: 'local',
@@ -134,6 +136,7 @@ export default defineConfig({
       ],
     },
     plugins: [
+      navigationStubGate(DOCS_ROOT, nav, sidebar),
       cpuSdfPlugin(),
       sidebarAccessibilityPlugin(),
       exampleSourcesPlugin({

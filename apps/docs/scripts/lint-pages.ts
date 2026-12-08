@@ -17,10 +17,13 @@
  * Exits with 1 on errors. `--strict` turns warnings into errors. `--root <dir>` lints another docs
  * directory (used to test the linter itself).
  */
+import { existsSync, readFileSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import type { DefaultTheme } from 'vitepress';
+import { buildSidebar, nav } from '../.vitepress/sidebar.ts';
 
 const DOCS_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const EXAMPLES_DIR = path.resolve(DOCS_ROOT, '../../examples');
@@ -61,6 +64,88 @@ export interface Page {
   frontmatter: Record<string, string>;
   /** Body with frontmatter, fenced code blocks and HTML comments removed. */
   body: string;
+}
+
+type NavigationItem = {
+  link?: string;
+  base?: string;
+  component?: string;
+  items?: readonly NavigationItem[];
+};
+
+/** Match a local VitePress link to a Markdown source path, including rewritten reference pages. */
+function navigationTargets(link: string): string[] {
+  if (!link.startsWith('/') || link.startsWith('//')) return [];
+  const url = new URL(link, 'https://docs.example');
+  if (url.origin !== 'https://docs.example') return [];
+  let relative: string;
+  try {
+    relative = decodeURIComponent(url.pathname).replace(/^\//, '');
+  } catch {
+    return [];
+  }
+  if (relative.includes('\\') || relative.split('/').includes('..')) return [];
+  if (!relative || relative.endsWith('/')) return [`${relative}index.md`];
+  const stem = relative.replace(/\.(?:html|md)$/, '');
+  const candidates = [`${stem}.md`, `${stem}/index.md`];
+  if (/^reference\/[^/]+$/.test(stem)) {
+    candidates.push(stem.replace('reference/', 'reference/attributes/') + '.md');
+  }
+  return candidates;
+}
+
+/** Report pages that are explicitly linked by any part of the header or sidebar but still stubs. */
+export function lintNavigationStubs(
+  root: string,
+  header: readonly NavigationItem[],
+  sidebar: DefaultTheme.Sidebar,
+): Finding[] {
+  const links = new Set<string>();
+  const visit = (items: readonly NavigationItem[], parentBase = ''): void => {
+    for (const { link, base, items: children } of items) {
+      const prefix = base || parentBase;
+      if (link) links.add(prefix + link);
+      if (children) visit(children, prefix);
+    }
+  };
+  visit(header);
+  if (Array.isArray(sidebar)) visit(sidebar);
+  else {
+    for (const group of Object.values(sidebar)) {
+      if (Array.isArray(group)) visit(group);
+      else visit(group.items, group.base);
+    }
+  }
+
+  const linkedPages = new Set<string>();
+  for (const link of links) {
+    const file = navigationTargets(link).find((target) => existsSync(path.join(root, target)));
+    if (file) linkedPages.add(file);
+  }
+  return [...linkedPages].sort().flatMap((file) => {
+    const page = parsePage(file, readFileSync(path.join(root, file), 'utf8'));
+    return page.frontmatter['status'] === 'stub'
+      ? [{ file, level: 'error', message: 'Navigation links to a page marked `stub`.' }]
+      : [];
+  });
+}
+
+/** Check the same links as the CLI, before VitePress compiles a production build. */
+export function navigationStubGate(
+  root: string,
+  header: readonly NavigationItem[],
+  sidebar: DefaultTheme.Sidebar,
+) {
+  return {
+    name: 'holochart-navigation-stub-gate',
+    apply: 'build' as const,
+    config() {
+      const findings = lintNavigationStubs(root, header, sidebar);
+      if (findings.length) {
+        throw new Error(findings.map(({ file, message }) => `${file}: ${message}`).join('\n'));
+      }
+    },
+  };
 }
 
 /** Parse flat `key: value` YAML frontmatter (all our pages need). */
@@ -222,7 +307,7 @@ async function main(): Promise<void> {
   const known = await knownExampleIds(EXAMPLES_DIR);
   const files = (await listFiles(root)).filter((f) => f.endsWith('.md') && f !== 'README.md');
 
-  const findings: Finding[] = [];
+  const findings: Finding[] = lintNavigationStubs(root, nav, buildSidebar(root));
   const counts: Record<string, number> = {};
   let chartPages = 0;
   for (const file of files) {
