@@ -14,8 +14,8 @@ and codemods where feasible.
 
 Charts without `layout.template` now use Holochart's own dark, dense `holochart` template instead
 of Plotly's look. The theme that used to be called `holochart` (Plotly's look spelled out) is now
-`plotly-classic`, and `holochart-dark` is a deprecated alias of the new `holochart`, removed
-before 1.0.
+`plotly-classic`. Replace the removed `holochart-dark` alias with `holochart` in saved figures
+and replace JavaScript imports of `holochartDark` with `holochart`.
 
 - To keep the previous look everywhere, call `setDefaultTemplate('plotly-classic')` once, before
   creating charts, or set `layout.template: 'plotly-classic'` per figure.

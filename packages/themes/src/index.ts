@@ -3,8 +3,7 @@
  * default look), `plotly-classic` (Plotly's look), `high-contrast`, `high-contrast-dark` (plan
  * E17.5) and `neon`, plotly.py's
  * `plotly`, `plotly_white`, `plotly_dark`, `simple_white`, `ggplot2`, `seaborn`, `presentation`,
- * `xgridoff`, `ygridoff`, `gridon` and `none`, and `holochart-dark`, a deprecated alias of
- * `holochart` (ADR-021).
+ * `xgridoff`, `ygridoff`, `gridon` and `none` (ADR-021).
  *
  * `holochart`, `plotly-classic` and `none` are core's built-in templates, which every bundle
  * registers already (the runtime's shared registry applies `holochart` by default).
@@ -15,14 +14,7 @@
  * Named palettes and colorscales live in core (`colors`, `colorways`, `registerBuiltinColors`).
  */
 import type { Template } from '@mk7s/holochart-core';
-import {
-  highContrast,
-  highContrastDark,
-  holochart,
-  holochartDark,
-  neon,
-  plotlyClassic,
-} from './holochart.ts';
+import { highContrast, highContrastDark, holochart, neon, plotlyClassic } from './holochart.ts';
 import {
   ggplot2,
   gridon,
@@ -37,14 +29,7 @@ import {
   ygridoff,
 } from './plotly.ts';
 
-export {
-  highContrast,
-  highContrastDark,
-  holochart,
-  holochartDark,
-  neon,
-  plotlyClassic,
-} from './holochart.ts';
+export { highContrast, highContrastDark, holochart, neon, plotlyClassic } from './holochart.ts';
 export {
   ggplot2,
   gridon,
@@ -63,8 +48,6 @@ export {
 export const THEMES = {
   holochart,
   'plotly-classic': plotlyClassic,
-  /** @deprecated An alias of `holochart` (ADR-021). */
-  'holochart-dark': holochartDark,
   plotly,
   plotly_white,
   plotly_dark,

@@ -1805,7 +1805,7 @@ hover formats (`funnel/attributes.ts:8`, `waterfall/attributes.ts:9`); pie lacks
 per-slice legend attributes (`pie/attributes.ts:7`); error-bar `traceref` has no effect.
 
 - [ ] Each attribute implemented or marked compatibility-only (V2-B7).
-- [ ] Remove deferral notes that are already stale (`bar` `marker.colorbar`, pie `uniformtext`).
+- [x] Remove deferral notes that are already stale (`bar` `marker.colorbar`, pie `uniformtext`).
 
 Acceptance: as V2-E9.
 
@@ -1977,7 +1977,7 @@ reopen that.
 - [ ] Templates that read CSS custom properties from the host element and update on change.
 - [ ] `template: 'auto'` following `prefers-color-scheme`, with a light and dark pair.
 - [ ] `defineTheme` for user themes, with the contrast tests available as a helper.
-- [ ] Remove the deprecated `holochart-dark` alias (ADR-021:97).
+- [x] Remove the deprecated `holochart-dark` alias (ADR-021).
 
 Acceptance: toggling the page's colour scheme restyles a chart without a `relayout` call.
 

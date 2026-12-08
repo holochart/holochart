@@ -30,9 +30,6 @@ export const highContrastDark: Template;
 // @public
 export const holochart: Template;
 
-// @public @deprecated
-export const holochartDark: Template;
-
 // @public
 export const neon: Template;
 
@@ -80,7 +77,6 @@ export type ThemeName = keyof typeof THEMES;
 export const THEMES: {
     readonly holochart: Template;
     readonly 'plotly-classic': Template;
-    readonly 'holochart-dark': Template;
     readonly plotly: Template;
     readonly plotly_white: Template;
     readonly plotly_dark: Template;

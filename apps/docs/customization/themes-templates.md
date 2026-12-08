@@ -132,9 +132,8 @@ subplots), with only `layout.template` changed. Each one is also a visual regres
 | `neon`               | Neon hues on near-black, with glowing title text.                                            |
 | `high-contrast-dark` | `high-contrast` on black: white text, yellow titles, a bright colorway (7:1 or more).        |
 
-`holochart-dark`, the dark variant from before the default look was dark, still resolves as a
-**deprecated** alias of `holochart`. Use `holochart` (or leave `layout.template` unset); the alias
-is removed before 1.0.
+Use `holochart` (or leave `layout.template` unset) in figures that previously named the
+removed `holochart-dark` alias.
 
 The Plotly themes reproduce plotly.py's template values for everything Holochart draws today:
 backgrounds, font colors, colorways, the automatic colorscales (`layout.colorscale`), axis grid,
