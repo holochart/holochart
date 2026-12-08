@@ -270,10 +270,15 @@ view and `depth` move together, so in one `animate` call a flat heatmap tilts ba
 cells rise into columns.
 
 ```ts
-frames: [
+await chart.addFrames([
   { name: 'flat', data: [{ depth: 0 }], layout: { view3d: { enabled: false } } },
-  { name: 'deep', data: [{ depth: 70 }], layout: { view3d: { enabled: true, tilt: 35, rotation: -20 } } },
-],
+  {
+    name: 'deep',
+    data: [{ depth: 70 }],
+    layout: { view3d: { enabled: true, tilt: 35, rotation: -20 } },
+  },
+]);
+await chart.animate(['deep']);
 ```
 
 <Example id="view3d/heatmap-rise" />
@@ -292,11 +297,15 @@ When a transition replaces a `scatter` with a `scatter3d` of the same points (`r
 Going back runs the same steps in reverse, then swaps the 2D chart in.
 
 ```ts
-const flat = {
+import type { Figure } from '@mk7s/holochart';
+
+declare const x: number[], y: number[], z: number[]; // the same points in both charts
+
+const flat: Figure = {
   data: [{ type: 'scatter', mode: 'markers', x, y }],
   layout: { transition: { duration: 1200, easing: 'cubic-in-out' } },
 };
-const deep = {
+const deep: Figure = {
   data: [{ type: 'scatter3d', mode: 'markers', x, y, z }],
   layout: {
     scene: { camera: { eye: { x: 1.5, y: -1.5, z: 0.9 } } },

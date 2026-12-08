@@ -265,7 +265,7 @@ const { createLightRig } = await loadMeshModule();
 const rig = createLightRig({ ambient: { intensity: 0.5 }, directional: [{ position: [1, 1, 2] }] });
 rig.setCamera(viewport.camera);
 viewport.scene.add(rig.object);
-rig.attach(root.renderer, viewport.scene);
+rig.attach(root.three, viewport.scene);
 mesh.setLightRig(rig);
 await mesh.ready;
 ```

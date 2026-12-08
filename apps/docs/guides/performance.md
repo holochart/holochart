@@ -150,6 +150,8 @@ above for you:
 ```ts
 import { streamTrace } from '@mk7s/holochart';
 
+declare const t: number, value: number, times: number[], values: number[];
+
 const stream = streamTrace(chart, 0, {
   maxPoints: 20_000, // keep the last 20,000 points
   window: 10, // show the last 10 units of x (ms on a date axis)
@@ -226,6 +228,8 @@ points under each pixel, coloured on a log scale from one point to the densest p
 cloud of millions of points stops being a solid blob, and it pans and zooms at full frame rate.
 
 ```ts
+declare const x: Float64Array, y: Float64Array; // millions of points
+
 createChart(el, {
   data: [{ type: 'scatter', mode: 'markers', x, y, marker: { aggregate: 'auto' } }],
 });
@@ -264,6 +268,8 @@ from its hexagon, with a one-pixel gap between them. The same log colour scale, 
 selection rules apply.
 
 ```ts
+declare const x: Float64Array, y: Float64Array;
+
 createChart(el, {
   data: [
     { type: 'scatter', mode: 'markers', x, y, marker: { aggregate: 'hexbin', aggregatesize: 12 } },

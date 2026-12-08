@@ -16,7 +16,7 @@ lined up with the axes:
 - it is drawn in `toImage` and `downloadImage`, in every format.
 
 ```ts
-import { createChart } from 'holochart';
+import { createChart } from '@mk7s/holochart';
 import { CircleGeometry, Mesh, MeshBasicMaterial } from 'three';
 
 const chart = createChart(el, { data, layout });
