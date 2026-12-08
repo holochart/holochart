@@ -2,11 +2,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { pipeline } from '../__testing__/pipeline.ts';
 import type { TraceSlot } from './types.ts';
-import { Chart } from '../chart.ts';
-import { exportSource, figureExportSource } from './export-source.ts';
+import { Group } from 'three';
+import { Chart, exportPainters } from '../chart.ts';
+import { exportSource, figureExportSource, statePainters } from './export-source.ts';
 import { OFFSCREEN } from './mount.ts';
 
-vi.mock('../chart.ts', () => ({ Chart: vi.fn(function () {}) }));
+vi.mock('../chart.ts', () => ({
+  Chart: vi.fn(function () {}),
+  exportPainters: vi.fn(() => ['painter']),
+}));
 
 afterEach(() => {
   vi.clearAllMocks();
@@ -57,5 +61,69 @@ describe('offscreen export sources', () => {
     source.create(host, {}, 2);
     expect(OFFSCREEN.has(host)).toBe(true);
     expect(Chart).toHaveBeenCalledWith(host, {}, { renderRoot: { pixelRatio: 2 } });
+  });
+
+  it('hands the offscreen chart over, with clones of the added objects', async () => {
+    const root = { kind: 'root' };
+    const chart = {
+      ready: Promise.resolve(),
+      three: { root },
+      destroy: vi.fn(),
+      addObject: vi.fn(),
+    };
+    vi.mocked(Chart).mockImplementationOnce(function () {
+      return chart as unknown as Chart;
+    });
+    const scheduler = { schedule: vi.fn() };
+    const createRenderer = vi.fn();
+    const object = new Group();
+    const options = { subplot: 'xy', scale: 'pixels' } as const;
+    const source = figureExportSource(
+      {},
+      document,
+      { registry: {} as never, renderRoot: { scheduler, createRenderer } as never },
+      undefined,
+      [{ object, options }],
+    );
+    const handle = source.create(document.createElement('div'), {}, 1);
+    expect(vi.mocked(Chart).mock.calls[0]![2]).toEqual({
+      registry: {},
+      renderRoot: { createRenderer, scheduler, pixelRatio: 1 },
+    });
+    // A clone, not the caller's object, with the caller's options.
+    const [added, placed] = chart.addObject.mock.calls[0]!;
+    expect(added).toBeInstanceOf(Group);
+    expect(added).not.toBe(object);
+    expect(placed).toBe(options);
+    // With objects, the frame also waits for the placement chunk.
+    await expect(handle.ready).resolves.toBeUndefined();
+    expect(handle.three).toBe(chart.three);
+    expect(handle.vectorRoot!()).toBe(root);
+    expect(handle.painters!()).toEqual(['painter']);
+    expect(exportPainters).toHaveBeenCalledWith(chart);
+    handle.destroy();
+    expect(chart.destroy).toHaveBeenCalledOnce();
+  });
+});
+
+describe('statePainters', () => {
+  it('collects views that paint exports, in their layer rect or else the plot area', () => {
+    const paintExport = vi.fn();
+    const { state } = pipeline({ data: [] });
+    state.plotArea = { x: 1, y: 2, width: 3, height: 4 };
+    const layerRect = { x: 10, y: 20, width: 30, height: 40 };
+    state.traces = [
+      undefined,
+      { view: {} },
+      { view: { paintExport } },
+      { view: { paintExport }, domLayer: { rect: layerRect } },
+    ] as unknown as TraceSlot[];
+    const painters = statePainters(state);
+    expect(painters.map((p) => p.rect)).toEqual([state.plotArea, layerRect]);
+    // Copies, so a later layout does not move a painter mid-export.
+    expect(painters[1]!.rect).not.toBe(layerRect);
+    const g = {} as CanvasRenderingContext2D;
+    painters[0]!.paint(g, layerRect);
+    expect(paintExport).toHaveBeenCalledWith(g, layerRect);
   });
 });
