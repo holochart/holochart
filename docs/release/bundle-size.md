@@ -277,6 +277,7 @@ Sizes are **minified + gzipped**, in decimal kB (1 kB = 1000 bytes, size-limit's
 | `PDF export (lazy chunks of core + scatter)`               | Optional PDF renderer and its dependencies, not loaded with the text engine                              | 260 kB   |
 | `@mk7s/holochart-export (entire Node entry)`               | Chromium glue plus figure validation, conversion, schema and sharing, with dependencies external         | 12.5 kB  |
 | `@mk7s/holochart-mcp (Node glue only)`                     | MCP server handlers and adapters, with dependencies and generated catalog files excluded                 | 7.5 kB   |
+| `@mk7s/holochart-traces-map`                               | `export *` of the tile-map package; MapLibre is a lazy chunk loaded with the first map                   | 142 kB   |
 | each `@mk7s/holochart-*` package                           | `export *` of that package                                                                               | report   |
 | `@mk7s/holochart-traces-geo`                               | `export *` of the geo package, which the full bundle never imports (ADR-026); gated by the rows above    | report   |
 | `@mk7s/holochart-traces-graph`                             | `export *` of the graph package, which the full bundle never imports (ADR-029); gated by its row         | report   |

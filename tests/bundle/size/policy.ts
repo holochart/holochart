@@ -1333,6 +1333,14 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
       'ADR-026 / V2-G4: the geo add-on script, so script-tag pages and the headless exporter (which loads only the script-tag build) can draw scattergeo and choropleth. Measured 136.09 kB minified plus level-9 gzip: the geo package, d3-geo, d3-geo-projection, topojson-client, the country-names table and the 1:110m basemap (about 41 kB of it), inlined because a classic script cannot load lazy chunks. The 1:50m data stays in two JSON files next to the script, fetched on demand. three.js, core, the runtime and render come from the main script; the main script and the 3D add-on budgets are unchanged.',
   },
   {
+    id: 'traces-map',
+    from: 'new',
+    to: '142 kB',
+    date: '2026-12-08',
+    cause:
+      'Tile maps (@mk7s/holochart-traces-map): scattermap, choroplethmap and densitymap, with their mapbox aliases and the MapLibre subplot. Measured 135.5 kB minified plus level-9 gzip for the whole package entry, including core, runtime and render; MapLibre (about 298 kB) is a lazy chunk loaded when the first map draws. Budget = measured plus about 5%. No other budget changes.',
+  },
+  {
     id: 'iife-share',
     from: 'new',
     to: '23 kB',

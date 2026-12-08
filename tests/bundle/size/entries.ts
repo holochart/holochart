@@ -489,7 +489,14 @@ const PACKAGES: readonly SizeEntry[] = [
     name: '@mk7s/holochart-traces-graph',
     imports: [{ pkg: 'traces-graph' }],
   },
-  { id: 'traces-map', name: '@mk7s/holochart-traces-map', imports: [{ pkg: 'traces-map' }] },
+  // Tile maps: the map traces and the MapLibre subplot glue. MapLibre itself (about 298 kB) is a
+  // lazy chunk, loaded when the first map draws. New after C9, so it has a budget.
+  {
+    id: 'traces-map',
+    name: '@mk7s/holochart-traces-map',
+    limit: '142 kB',
+    imports: [{ pkg: 'traces-map' }],
+  },
   { id: 'themes', name: '@mk7s/holochart-themes', imports: [{ pkg: 'themes' }] },
   { id: 'express', name: '@mk7s/holochart-express', imports: [{ pkg: 'express' }] },
   // Report-only (M5 wave 0): every locale module at once; never in `basic` or the full bundle.
