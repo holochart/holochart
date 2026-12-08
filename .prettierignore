@@ -5,6 +5,9 @@ packages/holochart-py/src/holochart/static/
 packages/holochart-py/THIRD_PARTY_NOTICES.md
 plan.md
 tests/visual/__baselines__
+
+# Benchmark measurements are preserved as captured.
+docs/perf/
 # Generated docs (apps/docs/.gitignore)
 apps/docs/.vitepress/dist
 apps/docs/.vitepress/cache

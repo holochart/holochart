@@ -42,14 +42,17 @@ describe('flatPairs (V3-D1)', () => {
   });
 
   it('needs the same numeric points', () => {
-    expect(flatPairs([flat()], [deep({ z: [1, 2] , x: [1, 2], y: [1, 2] })], undefined, 'in')).toEqual([]);
+    expect(
+      flatPairs([flat()], [deep({ z: [1, 2], x: [1, 2], y: [1, 2] })], undefined, 'in'),
+    ).toEqual([]);
     expect(flatPairs([flat({ x: ['a', 'b', 'c'] })], [deep()], undefined, 'in')).toEqual([]);
     expect(flatPairs([flat({ visible: 'legendonly' })], [deep()], undefined, 'in')).toEqual([]);
   });
 });
 
 describe('flatZ (V3-D1)', () => {
-  const layout = (zaxis: Record<string, unknown>) => ({ scene: { zaxis } }) as unknown as FullLayout;
+  const layout = (zaxis: Record<string, unknown>) =>
+    ({ scene: { zaxis } }) as unknown as FullLayout;
 
   it('is the middle of the traces’ z under autorange, of the range when set', () => {
     expect(flatZ(layout({}), 'scene', [deep()])).toBe(5);

@@ -5,7 +5,15 @@
  * and y 0–100, so one x unit is 58 px and one y unit 3.2 px, from the plot area's bottom-left.
  */
 import type { FigureInput } from '@mk7s/holochart-core';
-import { BufferGeometry, Group, Mesh, MeshBasicMaterial, Object3D, PlaneGeometry, Vector3 } from 'three';
+import {
+  BufferGeometry,
+  Group,
+  Mesh,
+  MeshBasicMaterial,
+  Object3D,
+  PlaneGeometry,
+  Vector3,
+} from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createChart, type Chart } from '../chart.ts';
 import { setup, type TestSetup } from '../__testing__/fakes.ts';

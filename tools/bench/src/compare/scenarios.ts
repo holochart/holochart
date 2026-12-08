@@ -35,7 +35,8 @@ export interface Scenario {
 
 const ALL_2D: readonly LibraryId[] = ['holochart', 'plotly', 'plotly-gl', 'd3-svg', 'd3-canvas'];
 const NO_SVG = 'One SVG element per point does not finish at this size.';
-const HOLOCHART_ONLY = 'A Holochart extension (GPU point density); the plain scatter-10m row compares libraries.';
+const HOLOCHART_ONLY =
+  'A Holochart extension (GPU point density); the plain scatter-10m row compares libraries.';
 
 export const SCENARIOS: readonly Scenario[] = [
   {
