@@ -1,5 +1,18 @@
 # @mk7s/holochart-traces-3d
 
+## 0.1.0-alpha.1
+
+### Patch Changes
+
+- 0762c09: Keep `scatter3d` surface triangulation Delaunay when points are nearly co-circular. The
+  triangulator evaluates ambiguous edge flips exactly instead of using an unreliable rounded sign.
+- Updated dependencies [23092f7]
+- Updated dependencies [661d875]
+  - @mk7s/holochart-core@0.1.0-alpha.1
+  - @mk7s/holochart-render@0.1.0-alpha.1
+  - @mk7s/holochart-runtime@0.1.0-alpha.1
+  - @mk7s/holochart-traces-basic@0.1.0-alpha.1
+
 ## 0.1.0-alpha.0
 
 ### Minor Changes
