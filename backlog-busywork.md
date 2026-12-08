@@ -507,6 +507,11 @@ V3-S4's two docs bullets: when to use subplots in one chart versus many charts (
 renderer changes the answer), and responsive sizing for dashboards. **Done when** both bullets
 are ticked.
 
+**Status (2026-12-08):** The dashboard guide compares linked subplots with independent cards
+and includes a complete responsive grid example. A Chromium check mounted two real charts,
+shrunk their container from 900 to 320 px without resizing the window, and verified that the
+cards stacked and the chart widths followed. Both V3-S4 docs bullets are checked.
+
 ### BW-41 — Lint rule: every public export has a TSDoc `@example` · M · M
 
 Carried over (`plan.md` L1745): the rule was never written. The generated API reference and agents

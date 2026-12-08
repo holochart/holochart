@@ -314,10 +314,10 @@ Browsers cap live WebGL contexts at around 16. The shared renderer (ADR-023) avo
       70 after scrolling one screen back in.
 - [x] `apps/docs/guides/dashboards.md` "Still to come" items closed or moved here. Streaming is
       closed (V3-S2 and the example). The rest are open here:
-  - [ ] Subplots in one chart versus many separate charts (docs).
+  - [x] Subplots in one chart versus many separate charts (docs, BW-40).
   - [ ] A grid layout helper.
   - [ ] Linked interactions across charts: shared zoom, cross-filtering.
-  - [ ] Responsive sizing guidance for dashboards (docs).
+  - [x] Responsive sizing guidance for dashboards (docs, BW-40).
 - Size: about +0.3 kB min+gz on every bundle. The ADR-031 change then took 0.12 kB back
   (5.6 kB from the IIFE), so "full ESM retains 3% working room" passes again.
 - [ ] Not done: off-screen charts still compute and draw their first frame. Deferring the first
