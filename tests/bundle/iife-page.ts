@@ -54,6 +54,7 @@ export interface ServedPage {
 export async function servePage(
   page: Page,
   scripts: readonly string[] = [BUNDLE],
+  contentSecurityPolicy?: string,
 ): Promise<ServedPage> {
   const errors: string[] = [];
   const warnings: string[] = [];
@@ -85,6 +86,9 @@ export async function servePage(
     if (url.pathname === '/') {
       await route.fulfill({
         contentType: 'text/html',
+        ...(contentSecurityPolicy && {
+          headers: { 'content-security-policy': contentSecurityPolicy },
+        }),
         body: `<!doctype html><html><body><div id="root"></div>${tags}</body></html>`,
       });
       return;

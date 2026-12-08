@@ -329,6 +329,12 @@ built-in font, the chart drew without text and `newPlot` and `react` never settl
 never settles hangs the host app. Reproduce under the CSP test page. If it still happens, reject
 or resolve with a warning. **Done when** a test under a strict CSP shows `newPlot` settling.
 
+**Status (2026-12-08):** Added a packed script-tag regression under separate worker-blocking
+and font-blocking CSP headers. It observes real browser policy violations, waits for both
+`newPlot` and `react`, verifies the updated chart, and checks that the existing timeout emits
+one warning. All six checks passed across Chromium, Firefox and Playwright WebKit. No runtime
+change was needed. The CSP guide and the original checklist now describe the bounded wait.
+
 ### BW-21 — Fix leaks L1 and L2 on chart destroy · M · L
 
 Carried over (`backlog.md` L315, L318). L1: each destroyed chart with its own context stays

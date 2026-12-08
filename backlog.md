@@ -381,9 +381,9 @@ aliases), but the docs don't say so: `reference/plotly-compat.md` and
 
 Found while writing these (wave R2), still open:
 
-- [ ] When the text worker or the built-in font is blocked (a CSP without `blob:`), the chart
-      draws without text and the promises of `newPlot` / `react` never settle. They should
-      settle, with a warning or a typed error.
+- [x] When CSP blocks the text worker or built-in fonts, `newPlot` and `react` settle instead of
+      hanging. — A packed-browser regression test verifies both promises settle with one
+      typesetting warning under each policy (BW-20).
 - [ ] The framework recipes for React, Svelte and Angular and the Next.js / Nuxt snippets are
       type-checked but were not run in those frameworks (the pages say so); run them in real
       apps, then mark `guides/frameworks.md` and `guides/ssr.md` complete.
