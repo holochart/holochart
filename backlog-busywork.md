@@ -97,7 +97,7 @@ them out of the main script. **Done when** it is on the branch and `bundle smoke
 
 **Status (2026-12-08):** Ported both boundaries in local commit `9b4a18e`. The 3D test requires
 the two effect modules in the add-on, and the 2D test requires them to be absent. The full
-packaged browser suite passed (60 tests) on this checkout.
+packaged browser suite passed on this checkout, most recently with 64 tests.
 
 ### BW-03 — Build the packages in the `three` matrix job · S · L
 
@@ -207,7 +207,7 @@ warning is gone and the standalone export still produces one file.
 
 **Status (2026-12-08):** Replaced the deprecated Rolldown option with `codeSplitting: false`.
 The exporter now rejects anything other than one JavaScript chunk. All three standalone
-export tests passed without the warning.
+export tests passed without the warning on this branch. Implementation commit `368d1f43`.
 
 ### BW-16 — Upgrade API Extractor to a TypeScript 6 engine · S · M
 
@@ -259,7 +259,8 @@ Carried over (`backlog.md` L314): WebKit skips `<button>` elements on Tab unless
 
 **Status (2026-12-08):** Set `tabIndex = 0`, removed the WebKit-specific skip, and passed the
 full focus-order assertion in the Playwright WebKit Linux container, including Shift+Tab.
-Closed the original `backlog.md` checkbox and updated the browser support record.
+Re-ran that assertion with a fresh sandbox server. Closed the original `backlog.md` checkbox
+and updated the browser support record in commit `3fda9b67`.
 
 ### BW-23 — Fix the two allowlisted colour-contrast findings · S · M
 
@@ -292,7 +293,8 @@ still tell users they don't. V2-F6: the deprecated `holochart-dark` template ali
 **Status (2026-12-08):** Removed both stale deferrals, the `holochart-dark` registry key and
 the deprecated `holochartDark` export. Updated the public theme report and migration guidance,
 added a minor changeset, and checked both original v2 bullets. The theme, contrast and pie
-tests passed (83 total), as did the seven shared colorbar tests, including the bar hook.
+tests passed, as did the seven shared colorbar tests, including the bar hook. Rechecked the
+canonical-theme behavior on the current worktree and committed the isolated fix as `d4323f1d`.
 
 ### BW-27 — Shape legend entries; new and active selection styles · S · M
 
@@ -356,7 +358,8 @@ stay synchronous and explicit trace or chart settings still win. The packed webp
 received a real worker result for a 1,000-node default graph, but not for a small graph or
 an explicitly opted-out graph. The Parcel and Rollup trials ran the packaged standalone
 worker under same-origin CSP in Chromium, Firefox and Playwright WebKit. The 76 targeted unit
-tests passed. Native Safari was not tested.
+tests passed. The graph and core defaults tests passed again on this worktree. Native Safari
+was not tested. Implementation commit `bc081d1`.
 
 ## Docs and contributor experience
 
@@ -453,6 +456,13 @@ planned tarballs together in a clean npm consumer. The old tools-only plan faile
 and a coordinated set of locally packed artifacts passed on Node 22. Fixed a second partial
 release bug by making GitHub release and PyPI steps depend on an actual new `@mk7s/holochart`
 publish, not just matching versions among the tools.
+
+Rehearsed the version and pack jobs in an isolated copy of the current workspace. Changesets
+produced all 18 `0.1.0-alpha.1` tarballs, and the versioned workspace still installed with a frozen
+lockfile. All 18 exact tarballs passed publint and Are the Types Wrong. Commit `a537c703` keeps the
+raw geo script in the same script-tag category as the two existing IIFEs while retaining the
+normal type check of `@mk7s/holochart/geo` and all other ESM entries. The exact alpha.1 artifacts
+also passed the clean Node 22 install and export/MCP smoke check.
 
 The source and version PRs remain blocked from merging, no publish job is waiting for approval,
 and npm still needs a maintainer session for publisher setup. An owner must approve the bundled
