@@ -109,6 +109,14 @@ architecture tests read `packages/*/dist/` (ENOENT) and the worker tests fall ba
 thread (`expected 'main' to be 'worker'`). Add the `build:packages` step the `unit` job has.
 **Done when** both jobs pass.
 
+**Status (2026-12-08, BW-46 prerequisite):** The matrix now builds the packages against the
+selected version before its unit and browser tests. The minimum release uses `distanceRGBA`
+for the point-light shader and has a JavaScript setter with a default argument. The tests now
+use the shader that each version registers and parse the classic build as JavaScript.
+Both legs passed the typecheck, package build, full unit run (9,377 passed, two skipped in each
+leg) and 45 browser smoke tests locally on Node 22. The browser runs used the CI Playwright
+image. No hosted rerun yet.
+
 ### BW-04 — Stop the docs build running out of memory · S · L
 
 `build (node 22)` and `build (node 26)` die in `apps/docs` with "JavaScript heap out of memory".
@@ -497,6 +505,12 @@ reports `@mk7s/holochart-export` as missing, and the 18-package workspace plan r
 `@mk7s/holochart-export` and `@mk7s/holochart-mcp`. A read-only check of the other 16 names
 passes in OIDC mode. Both exact plans still pass the legacy-mode summary. The check verifies
 that public package names exist, not that their trusted publishers are configured.
+
+The local integration branch now points to `d00d5526`, which adds the OIDC check and the
+matrix fixes above without changing the release tarball sources. On Node 22, the candidate
+still reports all 17 planned tarballs in legacy mode and stops before publish in OIDC mode
+because the export name does not exist. The source and version PRs are still blocked, and
+GitHub reports no Release run waiting for approval.
 
 ## Left out, and why
 
