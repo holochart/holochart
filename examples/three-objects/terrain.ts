@@ -95,7 +95,12 @@ export function run(el: HTMLElement): ExampleHandle {
   const terrain = new Group();
   const surface = new Mesh(
     plane,
-    new MeshBasicMaterial({ vertexColors: true, side: DoubleSide, transparent: true, opacity: 0.9 }),
+    new MeshBasicMaterial({
+      vertexColors: true,
+      side: DoubleSide,
+      transparent: true,
+      opacity: 0.9,
+    }),
   );
   const wire = new LineSegments(
     new WireframeGeometry(plane),

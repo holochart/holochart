@@ -53,7 +53,9 @@ export function run(el: HTMLElement): ExampleHandle {
   const stream = streamTrace(chart, 0, {
     maxPoints: 20_000,
     window: 10,
-    announce: { format: (p) => `Sensor ${Number(p['y']).toFixed(2)} at ${Number(p['x']).toFixed(1)} s` },
+    announce: {
+      format: (p) => `Sensor ${Number(p['y']).toFixed(2)} at ${Number(p['x']).toFixed(1)} s`,
+    },
   });
   const ready = chart.ready.then(() => {
     if (!abort.signal.aborted) stream.pipe(sensor(abort.signal));
