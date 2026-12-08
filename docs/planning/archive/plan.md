@@ -1,3 +1,5 @@
+> **Archived (2026-12-07): not the current plan.** Kept for history and for the story IDs that later backlogs cite. Current work is in [backlogv2.md](../../../backlogv2.md) and [backlogv3.md](../../../backlogv3.md); [the planning index](../README.md) says which document wins, and [carried-over.md](../carried-over.md) lists this file's open items.
+
 # Holochart — A Declarative Charting Toolkit Built on three.js
 
 > **Name:** Holochart · npm `@mk7s/holochart` (sub-packages `@mk7s/holochart-*`, published from the `mk7s` npm org), global `Holochart`, Express shorthand `hx`
@@ -932,7 +934,7 @@ Customization is a **cascade**. Each layer overrides the one above it:
 - [x] `holochart` (default), `holochart-dark`, `plotly`, `plotly_white`, `plotly_dark`, `simple_white`, `ggplot2`, `seaborn`, `presentation` (large fonts), `xgridoff`, `ygridoff`, `gridon`, `none`, `high-contrast`, and `neon` (3D glow showcase) — plotly.py theme values checked against plotly.py's template files (commit f670752, a fixture test keeps them in sync; M3 wave 0); `neon` glow approximated in 2D until E8.12
 - [x] Every theme has a visual regression snapshot on the "theme sampler" figure
 - [x] Docs page with side-by-side previews
-- [x] **Default look (M2, decided by the owner):** `holochart` is now a dark, dense look (near-black, tiny Helvetica-style text in the shipped TeX Gyre Heros, red/blue/indigo/emerald/… colorway, neon plasma sequential scale, tight margins, horizontal legend) applied by the runtime whenever `layout.template` is unset, in every bundle; Plotly's look is `plotly-classic` (identical to the previous default) and `setDefaultTemplate('plotly-classic')` switches globally; `holochart-dark` is a deprecated alias ([ADR-021](docs/adr/021-default-look.md))
+- [x] **Default look (M2, decided by the owner):** `holochart` is now a dark, dense look (near-black, tiny Helvetica-style text in the shipped TeX Gyre Heros, red/blue/indigo/emerald/… colorway, neon plasma sequential scale, tight margins, horizontal legend) applied by the runtime whenever `layout.template` is unset, in every bundle; Plotly's look is `plotly-classic` (identical to the previous default) and `setDefaultTemplate('plotly-classic')` switches globally; `holochart-dark` is a deprecated alias ([ADR-021](../../../docs/adr/021-default-look.md))
 
 #### E8.2 — Color system: colorways, palettes & colorscales   `P0` `M`   deps: E2.12   · ✅ Done (M2 wave 1)
 > As a designer, I want every Plotly and d3 palette and colorscale, plus my own, so that I can encode data with the right colors.
@@ -1945,7 +1947,7 @@ gantt
 
 - Done: E0.1–E0.6, E1.1–E1.9 (plus E1.6/E1.8 stretch), E2.1–E2.9, E2.12, E2.13 (CPU and GPU picking), E2.15, E16.4, E20.1–E20.3.
 - Exit criteria: 1M markers pan at 57–63 fps (3 px) ✅; visual pipeline green in CI (Linux) ✅; ADRs 001–003, 006–010, 013–018 accepted ✅ (011/012 cover later milestones; 004/005 wait on spikes C/D).
-- Spikes ([docs/spikes](docs/spikes/README.md)): A, B, and E measured. **Deferred to the M7 benchmarking pass (by decision):** C (text, ADR-005), D (viewports, ADR-004). ADR-004 and ADR-005 stay Proposed until then.
+- Spikes ([docs/spikes](../../../docs/spikes/README.md)): A, B, and E measured. **Deferred to the M7 benchmarking pass (by decision):** C (text, ADR-005), D (viewports, ADR-004). ADR-004 and ADR-005 stay Proposed until then.
 - Fixed after close-out: spike B's critical line GPU cost (a 1×1 default resolution made every quad cover the canvas when `setViewport` was missed; all primitives now sync from the renderer) and the join cracks. Carried forward: line GPU cost is ~5–10× `Line2` and geometry is over-allocated (E16); marker fill cost was cut from 3.5× to 1.4–1.7× a trivial shader by shader specialization (spike A); '@'-prefixed literal strings are re-read as dataset refs (E1.6).
 
 **M1 — First Plot: waves 1–3 done; exit review 2026-09-23** (PRs #7, #8 and the wave-3 PR).

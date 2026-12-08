@@ -15,7 +15,15 @@
 //
 // Deploying needs `npx wrangler login` once per machine (see the mk7s README).
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
@@ -79,7 +87,9 @@ try {
     cpSync(path.join(DOCS_DIST, '_headers'), path.join(stage, '_headers'));
   }
   writeFileSync(path.join(stage, '_redirects'), `/ /${BASE}/ 302\n/${BASE} /${BASE}/ 308\n`);
-  const files = readdirSync(stage, { recursive: true, withFileTypes: true }).filter((e) => e.isFile());
+  const files = readdirSync(stage, { recursive: true, withFileTypes: true }).filter((e) =>
+    e.isFile(),
+  );
   console.log(`\nStaged ${files.length} files for ${PROJECT}`);
 
   // 3. Deploy to the docs' own Pages project (production unless --branch says otherwise).

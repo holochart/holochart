@@ -1750,13 +1750,13 @@ Track D (V3-D1 morphs between 2D and 3D, V3-D2 three.js objects in data space, V
 effects) raised five budgets. Each has a ledger line in `tests/bundle/size/policy.ts`. Sizes are
 measured locally (level-9 gzip).
 
-| Row                         | Before Track D | Now       | Budget             |
-| --------------------------- | -------------- | --------- | ------------------ |
-| animation (lazy chunk)      | 6.35 kB        | 7.37 kB   | 6.4 → 8 kB         |
-| full, ESM                   | 528.56 kB      | 530.53 kB | 545 → 548 kB       |
-| full ESM working room (C9)  | 528.56 kB      | 530.53 kB | 528.65 → 531.56 kB |
-| IIFE, 2D (includes three)   | 709.11 kB      | 712.20 kB | 700 → 712.5 kB     |
-| 3D add-on IIFE              | 116.73 kB      | 120.43 kB | 116.5 → 121 kB     |
+| Row                        | Before Track D | Now       | Budget             |
+| -------------------------- | -------------- | --------- | ------------------ |
+| animation (lazy chunk)     | 6.35 kB        | 7.37 kB   | 6.4 → 8 kB         |
+| full, ESM                  | 528.56 kB      | 530.53 kB | 545 → 548 kB       |
+| full ESM working room (C9) | 528.56 kB      | 530.53 kB | 528.65 → 531.56 kB |
+| IIFE, 2D (includes three)  | 709.11 kB      | 712.20 kB | 700 → 712.5 kB     |
+| 3D add-on IIFE             | 116.73 kB      | 120.43 kB | 116.5 → 121 kB     |
 
 - **C9:** the working-room gate is still exactly 97% of the full budget. The 560 kB ceiling is
   unchanged.

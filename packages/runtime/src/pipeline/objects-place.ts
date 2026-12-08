@@ -23,7 +23,8 @@ function placeOf(
 ): { viewport: Viewport; transform: Readonly<DataTransform> } | undefined {
   const root = runtime.root;
   if (!root) return undefined;
-  if (id === 'paper') return root.overlay ? { viewport: root.overlay, transform: IDENTITY } : undefined;
+  if (id === 'paper')
+    return root.overlay ? { viewport: root.overlay, transform: IDENTITY } : undefined;
   const cartesian = runtime.subplots.get(id);
   if (cartesian) return { viewport: cartesian.viewport, transform: cartesian.transform };
   const viewport = runtime.keyed.get(id)?.viewport;

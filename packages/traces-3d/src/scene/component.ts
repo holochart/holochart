@@ -15,7 +15,12 @@
  * rest after the gesture, one GUI `relayout` commits it (Plotly's payload: `'scene.camera'`, and
  * `'scene.aspectratio'` / `'scene.aspectmode': 'manual'` after an orthographic zoom).
  */
-import { isPlainObject, reducedMotion, type FullLayout, type FullTrace } from '@mk7s/holochart-core';
+import {
+  isPlainObject,
+  reducedMotion,
+  type FullLayout,
+  type FullTrace,
+} from '@mk7s/holochart-core';
 import type {
   CameraAnimationRun,
   CameraTarget,

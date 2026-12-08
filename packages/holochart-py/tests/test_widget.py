@@ -42,11 +42,15 @@ def test_plotly_encoded_arrays_and_frames_are_preserved():
     figure.frames = [go.Frame(data=[go.Scatter(y=[5, 6])], name="next")]
     widget = HolochartWidget(figure.to_json())
     expected = json.loads(figure.to_json())
-    # Plotly's base64 arrays are sent as their bytes, not as text.
+    # Plotly 6+ writes NumPy arrays as base64 ({"dtype", "bdata"}); they are sent as their bytes,
+    # not as text. Plotly 5 writes a plain list, which passes through unchanged.
     x = widget.figure["data"][0].pop("x")
     expected_x = expected["data"][0].pop("x")
-    assert x["dtype"] == expected_x["dtype"].lstrip("<")
-    assert bytes(x["bdata"]) == base64.b64decode(expected_x["bdata"])
+    if isinstance(expected_x, dict):
+        assert x["dtype"] == expected_x["dtype"].lstrip("<")
+        assert bytes(x["bdata"]) == base64.b64decode(expected_x["bdata"])
+    else:
+        assert x == expected_x == [1, 2]
     assert widget.figure == expected
     assert widget.figure["frames"][0]["name"] == "next"
     widget.close()

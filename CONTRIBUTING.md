@@ -5,8 +5,12 @@ Thanks for helping build Holochart. The project is in alpha (`0.1.0-alpha.0` is 
 wins; please fix the document in the same PR.
 
 Background reading: [README.md](README.md), [ARCHITECTURE.md](ARCHITECTURE.md),
-[plan.md](plan.md), the ADRs in [docs/adr/](docs/adr/), and the release docs in
+the [planning index](docs/planning/README.md), the ADRs in [docs/adr/](docs/adr/), and the release docs in
 [docs/release/](docs/release/README.md).
+
+Coding agents start at [AGENTS.md](AGENTS.md): which checks to run for which change, the files
+not to edit by hand, and how parallel agents share the repository. Each package has its own
+`AGENTS.md`.
 
 Holochart is licensed under the [MIT License](LICENSE). By contributing, you agree that your
 contributions are licensed under the same terms. Everyone taking part follows the
@@ -89,7 +93,8 @@ deploy/          Docs proxy for mk7s.dev (Cloudflare)
 docs/adr/        Architecture Decision Records
 docs/release/    Versioning policy, bundle size, release process, docs hosting
 api-reports/     Exports and stability tags of every package, generated (pnpm api:report)
-plan.md          The project plan
+docs/planning/   Planning index (README.md); earlier plans in archive/
+backlogv*.md     The current backlogs (the planning index says which wins)
 ```
 
 Workspace packages resolve to each other's TypeScript sources through the `source` export

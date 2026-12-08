@@ -35,8 +35,8 @@ thresholds below are recommendations, not measurements of current parity.
 > The remaining items are ordered, with everything else that is planned, in
 > [backlogv2.md](../backlogv2.md); its ID map says where each PC item went.
 
-This document orders **remaining work**. It complements [plan.md](../plan.md) and the existing
-[ship backlog](../backlog.md); their story IDs are reused below. Completed implementations should
+This document orders **remaining work**. It complements [plan.md](planning/archive/plan.md) and the existing
+[ship backlog](planning/archive/backlog.md); their story IDs are reused below. Completed implementations should
 not be rebuilt because an older checkbox remains open. No implementation, release, or external
 issue creation is part of this review.
 
@@ -578,7 +578,7 @@ accumulating while later work proceeds.
 
 ## Work that should not distract from comparability
 
-Defer new HDR/video-studio work from [research.md](../research.md), WebGPU, extra 2.5D effects,
+Defer new HDR/video-studio work from [research.md](planning/archive/research.md), WebGPU, extra 2.5D effects,
 custom shader/postprocessing features, and new Holochart-only chart families until the initial
 production gate is met. Existing extrusion, 3D materials, themes, and Express remain strengths
 to preserve and demonstrate.

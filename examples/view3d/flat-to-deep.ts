@@ -13,7 +13,15 @@ export const meta: ExampleMeta = {
   title: 'From flat to deep: a 2D scatter that turns into 3D',
   description:
     'A 2D scatter morphs into a scatter3d of the same points: the camera orbits up from a top-down view while the points rise to their third value.',
-  tags: ['view3d', 'animation', 'transitions', 'scatter', 'scatter3d', '3d-native', 'from-flat-to-deep'],
+  tags: [
+    'view3d',
+    'animation',
+    'transitions',
+    'scatter',
+    'scatter3d',
+    '3d-native',
+    'from-flat-to-deep',
+  ],
   testTolerance: 0.01,
 };
 

@@ -117,7 +117,12 @@ async function buildInBackground(calc: ScatterCalc): Promise<void> {
  */
 export function spatialForHover(calc: ScatterCalc): Spatial | undefined {
   const known = SPATIAL.get(calc);
-  if (known && known.x === calc.x && known.y === calc.y && (known.index.built || PREPARED.has(known))) {
+  if (
+    known &&
+    known.x === calc.x &&
+    known.y === calc.y &&
+    (known.index.built || PREPARED.has(known))
+  ) {
     return known;
   }
   if (calc.length < BACKGROUND_INDEX_MIN) return spatial(calc);

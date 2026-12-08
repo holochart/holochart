@@ -206,15 +206,21 @@ test('gallery announces full-pool matches while incrementally showing cards', as
   const renderedSources = Object.values(
     sources.examples as Record<string, { verification: string }>,
   ).filter((source) => source.verification === 'rendered').length;
+  // Every gallery entry is verified in TypeScript, so its count is the size of the manifest.
+  const manifestResponse = await request.get('gallery/manifest.json');
+  expect(manifestResponse.ok()).toBe(true);
+  const total = Object.keys((await manifestResponse.json()).examples).length;
   const expectedLanguageOptions = [
-    ['typescript', 'TypeScript (786)'],
+    ['typescript', `TypeScript (${total})`],
     ['javascript', `JavaScript (${renderedSources})`],
     ['python', 'Python / Jupyter (24)'],
   ] as const;
   for (const [value, label] of expectedLanguageOptions)
     await expect(language.locator(`option[value="${value}"]`)).toHaveText(label);
   await language.selectOption('python');
-  await expect(page.locator('.hc-gallery-status [aria-live="polite"]')).toContainText('24 of 786');
+  await expect(page.locator('.hc-gallery-status [aria-live="polite"]')).toContainText(
+    `24 of ${total}`,
+  );
   await expect(cards).toHaveCount(24);
   // A selected language excludes itself from its option counts, so alternatives remain discoverable.
   for (const [value, label] of expectedLanguageOptions)

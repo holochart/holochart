@@ -5,7 +5,15 @@
  * and y 0–100, so one x unit is 58 px and one y unit 3.2 px, from the plot area's bottom-left.
  */
 import type { FigureInput } from '@mk7s/holochart-core';
-import { BufferGeometry, Group, Mesh, MeshBasicMaterial, Object3D, PlaneGeometry, Vector3 } from 'three';
+import {
+  BufferGeometry,
+  Group,
+  Mesh,
+  MeshBasicMaterial,
+  Object3D,
+  PlaneGeometry,
+  Vector3,
+} from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createChart, type Chart } from '../chart.ts';
 import { setup, type TestSetup } from '../__testing__/fakes.ts';
@@ -115,6 +123,21 @@ describe('chart.addObject (V3-D2)', () => {
     c.destroy();
     expect(disposed).not.toHaveBeenCalled();
     expect(() => c.addObject(new Group())).toThrow();
+  });
+
+  it('rejects an unknown scale, and a second remove() does nothing', async () => {
+    const c = await chart();
+    expect(() => c.addObject(new Group(), { scale: 'world' as 'data' })).toThrow(
+      "addObject: scale must be 'data' or 'pixels' (got world)",
+    );
+    const object = new Group();
+    const handle = c.addObject(object);
+    const other = c.addObject(new Group());
+    handle.remove();
+    handle.remove();
+    expect(object.parent).toBeNull();
+    // The second call did not take another object with it.
+    expect(other.object.parent?.parent).toBe(c.three.subplot('xy')!.scene);
   });
 
   it('objectsAt returns the objects under a point, with the data coordinates', async () => {

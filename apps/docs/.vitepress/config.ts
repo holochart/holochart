@@ -76,7 +76,8 @@ export default defineConfig({
   cleanUrls: true,
   // Keep the page hash map out of every HTML file (hundreds of generated API pages).
   metaChunk: true,
-  srcExclude: ['README.md', '**/_*.md'],
+  // Agent worktrees (.claude/worktrees, see AGENTS.md) are whole checkouts, never pages of this site.
+  srcExclude: ['README.md', '**/_*.md', '**/.claude/**'],
   // Generated attribute pages live in reference/attributes/ (gitignored) but are served at
   // /reference/<name>, e.g. /reference/scatter#marker.line.width (plan E19.3).
   rewrites: { 'reference/attributes/:page': 'reference/:page' },
@@ -178,6 +179,8 @@ export default defineConfig({
           // Regeneration recreates thousands of files; each event otherwise reloads all dynamic routes.
           '**/reference/api/**',
           '**/reference/attributes/**',
+          // Agent worktrees: other checkouts of the repository inside this one (AGENTS.md).
+          '**/.claude/worktrees/**',
         ],
       },
     },
