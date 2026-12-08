@@ -1,5 +1,27 @@
 # @mk7s/holochart
 
+## 0.1.0-alpha.1
+
+### Patch Changes
+
+- Updated dependencies [0762c09]
+- Updated dependencies [23092f7]
+- Updated dependencies [661d875]
+  - @mk7s/holochart-traces-3d@0.1.0-alpha.1
+  - @mk7s/holochart-core@0.1.0-alpha.1
+  - @mk7s/holochart-traces-graph@0.1.0-alpha.1
+  - @mk7s/holochart-render@0.1.0-alpha.1
+  - @mk7s/holochart-components@0.1.0-alpha.1
+  - @mk7s/holochart-express@0.1.0-alpha.1
+  - @mk7s/holochart-runtime@0.1.0-alpha.1
+  - @mk7s/holochart-themes@0.1.0-alpha.1
+  - @mk7s/holochart-traces-basic@0.1.0-alpha.1
+  - @mk7s/holochart-traces-finance@0.1.0-alpha.1
+  - @mk7s/holochart-traces-geo@0.1.0-alpha.1
+  - @mk7s/holochart-traces-hier@0.1.0-alpha.1
+  - @mk7s/holochart-traces-sci@0.1.0-alpha.1
+  - @mk7s/holochart-traces-stats@0.1.0-alpha.1
+
 ## 0.1.0-alpha.0
 
 ### Minor Changes
