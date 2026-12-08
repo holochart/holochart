@@ -364,6 +364,10 @@ worker under same-origin CSP in Chromium, Firefox and Playwright WebKit. The 76 
 tests passed. The graph and core defaults tests passed again on this worktree. Native Safari
 was not tested. Implementation commit `bc081d1`.
 
+The full-suite regression test for the main-thread simulation limit now explicitly selects
+`worker: false`. It no longer depends on the default that this story changed. All 48 graph
+arrangement checks pass.
+
 ## Docs and contributor experience
 
 ### BW-36 — Bring CONTRIBUTING's layout and coverage text up to date · XS · M
