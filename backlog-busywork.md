@@ -606,6 +606,29 @@ but still compares the warning, code and file stem. All 709 coverage suites pass
 967 tests passing and 104 skipped. The required GitHub checks and publisher bootstrap still
 need the source PR and an npm owner. No branch was pushed, and no package or token was changed.
 
+**Status (2026-12-08, exact release artifacts):** Replayed the release from an isolated archive
+of `3ff38589` on Node 22 with the pinned pnpm. Changesets versioned all 17 publishable packages
+to `0.1.0-alpha.1`, the versioned lockfile still installed frozen, and `release:pack` produced
+17 tarballs tagged `alpha`. Publint, Are the Types Wrong and the clean npm export-package
+probe all passed on those exact archives. The read-only OIDC check rejected precisely
+`@mk7s/holochart-export`, whose package name still does not exist in the public registry.
+The candidate is a fast-forward of the unchanged PR #57 head `a7ba92b0` and includes the
+current `main` tip `93395d95`. The packed Next webpack check initially stopped on the
+Next.js 16.4.0 security check. Updated only the development dependency, fixture pin and
+their lockfile entries to [Next.js 16.4.6](https://github.com/vercel/next.js/releases/tag/v16.4.6).
+All ten installed-package checks passed with the same checksum-verified tarballs after the
+fixture update, including Next webpack and Turbopack. The integration tip is now
+`55fc4a1f`. It has not been pushed.
+
+**Remaining owner steps.** Approve updating [source PR #57](https://github.com/holochart/holochart/pull/57)
+to the tested integration candidate and wait for its real CI checks. After merging it, verify
+that Changesets regenerates [version PR #56](https://github.com/holochart/holochart/pull/56)
+with the coordinated package versions and export package. Review the resulting pack job
+and use the protected first-publish path for the missing name. Configure trusted publishers
+near the next approved release, verify a non-empty publish with token setup skipped, and
+only then remove the GitHub secret and revoke the old npm token. The last Release run only
+updated the version PR. It skipped both pack and publish.
+
 ## Left out, and why
 
 - **Large items**, even when their payoff is large: the plotly.js corpus (V2-E1), the hosted
