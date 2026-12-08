@@ -19,6 +19,7 @@
     "three": "catalog:"
   },
   "devDependencies": {
+    "@duckdb/duckdb-wasm": "1.32.0",
     "@types/d3-geo": "catalog:",
     "@types/geojson": "catalog:",
     "@types/three": "catalog:",

@@ -37,6 +37,7 @@ import {
   PAGES_ASSET_BYTE_LIMIT,
   PAGES_FREE_FILE_LIMIT,
   leanPagesToOmit,
+  missingSharingAssets,
 } from './docs-pages-assets.mjs';
 
 const { values: args } = parseArgs({
@@ -112,6 +113,8 @@ const assets = new Set(
     .map((entry) => relativeAsset(path.join(entry.parentPath, entry.name)))
     .filter(publicAsset),
 );
+const missing = missingSharingAssets(assets);
+if (missing.length > 0) fail(`the docs build is missing ${missing.join(', ')}. Rebuild the docs`);
 const leanPages = leanPagesToOmit(assets, PAGES_FREE_FILE_LIMIT - 2);
 const fileCount = assets.size + 2 - leanPages.size; // root _headers and _redirects
 if (fileCount > PAGES_FREE_FILE_LIMIT) {

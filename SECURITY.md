@@ -27,6 +27,21 @@ Holochart is pre-1.0. Only the newest minor release line receives fixes (see the
 | 0.x, latest minor   | Yes       |
 | 0.x, earlier minors | No        |
 
+## CI and release checks
+
+GitHub Actions and the browser-test image are pinned to immutable revisions. CodeQL checks
+JavaScript, TypeScript, and Python. Dependency review checks PRs for new high or critical
+dependency advisories. Maintainers should enable the repository's dependency graph before
+requiring that check. [GitHub dependency review setup](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/manage-your-dependency-security/configure-dependency-review-action)
+
+Python CI and the PyPI release build install dependencies from hash-locked snapshots.
+The build uses the verified backend already in the environment rather than resolving new
+build dependencies. [Python CI locks](packages/holochart-py/ci/README.md)
+
+The Scorecard workflow sends its results to the repository's GitHub code scanning view without
+publishing them to the external Scorecard service. Each GitHub release attaches the CycloneDX
+SBOM for its npm packages. [Release process](docs/release/releasing.md)
+
 ## What to expect
 
 - **Acknowledgement** within about 3 business days.
@@ -60,8 +75,53 @@ Out of scope:
 
 - `config` and other developer-supplied options are treated as trusted. For example, a custom
   modebar button's `icon.svg` is inserted as markup and its `click` handler runs as code; do not
-  build `config` from untrusted input.
+  build `config` from untrusted input, or turn on `config.untrusted` (below) after merging it.
 - Large figures that are slow or memory-hungry in proportion to their size.
 - Problems in third-party dependencies with no demonstrated impact on Holochart (report those
   upstream), and issues in the browser, GPU driver or WebGL implementation.
 - The documentation site and examples, unless they affect the published packages.
+
+## Figures from a model or another untrusted source
+
+A figure written by a language model, or by a page a model read, can hold anything. Set
+`config.untrusted: true` on such a figure, after any config that came with it so the figure
+cannot turn it off:
+
+```js
+createChart(el, { ...figure, config: { ...figure.config, untrusted: true, allowedOrigins: [] } });
+```
+
+With it, before anything reads the figure:
+
+- **Limits.** More than 1,000 traces, an array of more than 10 million values, a string of more
+  than 100,000 characters, nesting deeper than 32 levels, or more than 50 million values in all
+  rejects the call with a `ValidationError` (code `limit-exceeded`) instead of stalling the tab.
+- **Guarded figure URLs.** `layout.images` sources, `marker.image`, custom `geojson` and
+  `config.topojsonURL` load only from `data:` URLs and the origins in `config.allowedOrigins`
+  (`'self'` for the page's own). Others are dropped with a warning. A browser policy is still
+  needed to restrict assets and application code. [Privacy and network access](PRIVACY.md)
+- **No rich-text links.** `<a href>` tags are removed from every string and their text stays.
+  Strip decision-tree card `href` data as well if the app does not allow card navigation.
+- **No markup.** Custom `config.modeBarButtonsToAdd` objects are removed; built-in button names
+  stay.
+
+The Holochart CLI and MCP server turn it on for every figure they are given.
+
+### Where a figure reaches the DOM or the network
+
+The audit behind `config.untrusted` (backlogv3 V3-AG12). A way past any of these is a
+vulnerability.
+
+| Figure input                                                                  | Where it goes                                      | Without `untrusted`                                        | With `untrusted`                 |
+| ----------------------------------------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------- | -------------------------------- |
+| Rich text (titles, labels, annotations, `text`, `hovertext`, `hovertemplate`) | WebGL text; DOM hover labels built from text nodes | Whitelisted tags only; never parsed as HTML                | Same, and no links               |
+| `<a href>` in rich text                                                       | `window.open` on click, `href` of DOM hover labels | `http:`, `https:`, `mailto:` and relative URLs, `noopener` | Removed                          |
+| `layout.images[].source`                                                      | `new Image().src` (a request)                      | Any URL                                                    | `data:` and allowed origins only |
+| `marker.image`                                                                | `new Image().src` (a request)                      | Any URL                                                    | `data:` and allowed origins only |
+| `config.topojsonURL`                                                          | `fetch` of basemap files                           | Any URL; empty (the default) uses the bundled data         | Allowed origins only             |
+| Trace `geojson` URL                                                            | `fetch` of custom map features                    | Caller-supplied URL, or use an inline GeoJSON object        | `data:` and allowed origins only |
+| `config.modeBarButtonsToAdd[].icon.svg`                                       | `innerHTML` of the modebar button                  | Inserted as markup (trusted config)                        | Removed                          |
+| `image` trace `source`                                                        | Decoded in the page                                | `data:` URIs only                                          | Same                             |
+| Accessible description and data table                                         | DOM                                                | `textContent` only                                         | Same                             |
+| `toImageButtonOptions.filename`                                               | The download's file name                           | Used as given                                              | Same                             |
+| Data arrays, strings, nesting                                                 | Memory and CPU                                     | Proportional to size                                       | Limited (see above)              |

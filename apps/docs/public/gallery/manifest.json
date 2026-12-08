@@ -18157,6 +18157,41 @@
       "renderingDimension": "2d"
     },
     {
+      "id": "express/wide-form",
+      "title": "Express: wide-form bars",
+      "description": "Plot three value columns as separate medal series without reshaping the table.",
+      "tags": ["express", "bar", "wide-form", "grouped"],
+      "category": "express",
+      "traceTypes": ["bar"],
+      "size": { "width": 640, "height": 400 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/express/wide-form.webp",
+      "thumbnailSize": { "width": 640, "height": 400 },
+      "primaryFamily": "basic",
+      "secondaryFamilies": [],
+      "chartTypes": ["bar", "grouped-bar"],
+      "contentKind": "chart",
+      "features": ["grouped", "wide-form"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/bar"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/express/wide-form.ts",
+          "dependencies": ["@mk7s/holochart", "@mk7s/holochart-express"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/express/wide-form.webp"
+          }
+        }
+      ],
+      "api": "express",
+      "renderingDimension": "2d"
+    },
+    {
       "id": "funnel/basic",
       "title": "Funnel: basic",
       "description": "Six stages of a sales funnel, centered bars with value and percent-of-initial labels and connector regions between stages.",
@@ -23460,6 +23495,41 @@
             "state": "rendered",
             "method": "gallery-thumbnail",
             "artifact": "gallery/thumbs/legends/scrolling-horizontal.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "legends/shape-selections",
+      "title": "Service targets with a shape legend and styled selections",
+      "description": "Toggle the target and warning band in the legend. Drag a box for a new selection, then click inside it to see the active fill.",
+      "tags": ["scatter", "shapes", "legend", "selections"],
+      "category": "legends",
+      "traceTypes": ["scatter"],
+      "size": { "width": 700, "height": 400 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/legends/shape-selections.webp",
+      "thumbnailSize": { "width": 640, "height": 366 },
+      "primaryFamily": "time-series",
+      "secondaryFamilies": [],
+      "chartTypes": ["line"],
+      "contentKind": "layout",
+      "features": ["legend", "selections", "shapes"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/line"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/legends/shape-selections.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/legends/shape-selections.webp"
           }
         }
       ],

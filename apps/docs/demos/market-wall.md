@@ -30,7 +30,7 @@ import AsciiBanner from './components/AsciiBanner.vue';
   Scroll the cards and the ones out of view stop drawing until they come back.
 </p>
 
-<Example id="demos/market-wall/app" bare :height="1040" />
+<Example id="demos/market-wall/app" bare no-poster :height="1040" />
 
 ## How it works
 

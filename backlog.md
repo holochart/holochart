@@ -310,12 +310,10 @@ Wave R2 notes (details in `docs/release/browser-support.md` and `tests/interacti
 - [ ] Firefox: the `holochart:mesh` program logs an unused-varying warning, and shadow scenes a
       depth-texture filtering warning (both draw correctly).
 - [x] WebKit: add explicit `tabindex="0"` to the range selector buttons and verify the Tab order.
-- [ ] Leak L1: every destroyed chart with its own context leaves its canvas, renderer and lost
-      context object reachable (~25 kB), through a `dispose` listener three.js keeps on the
-      page-wide troika glyph atlas (and, for lit scenes, on three's DFG lookup texture).
-- [ ] Leak L2: on the shared renderer, 1–4 GL buffers stay behind per destroyed chart in 15 of
-      22 chart families: troika replaces a text batch attribute and orphans the old buffer.
-      Probably also happens on a live chart whenever a text batch changes length (not measured).
+- [x] Leak L1: the retiring renderer detaches its own texture callbacks, preserving the glyph
+      atlas and lighting textures in other renderers. Verified locally in Chromium (V2-C8, BW-21).
+- [x] Leak L2: dispose glyph geometry before replacing uploaded attributes on the shared renderer.
+      Verified locally in Chromium without leak allowances (V2-C8, BW-21).
 - [x] Leak L3: bar3d's scene buffers on the shared renderer (`traces-3d/src/scene/draw.ts`).
 - Heap bytes cannot be asserted to return to baseline; the test counts live instances after a
   forced GC instead, and GL objects per context (`renderer.info` alone misses L2 and L3).
@@ -463,8 +461,8 @@ Left open by R3:
 - [ ] `stripInternal` is off, because an `@internal` entry export breaks the declaration build;
       a post-bundle step strips `@internal` members only. Two unreferenced interfaces
       (`MatrixInternals`, `Column`) sit in render's `.d.ts`.
-- [ ] The declaration build is not reproducible: inferred unions come out in different orders
-      between clean builds in 4 to 5 packages (noted in ADR-015; the report tool sorts them).
+- [x] Make the declaration build reproducible (ADR-015, BW-19). The enum and flag-list schema
+      builders now preserve choice order in the emitted types. Two clean builds matched byte for byte.
 - [ ] 123 internal types still leak through public signatures (166 before), none with
       bundler-made names.
 - [ ] Classification calls to review before the freeze: trace `*Attributes` schemas and `*Calc`
@@ -740,7 +738,7 @@ Left open by GEO2:
       grid (1.1 km); the 1e4 grid the target was measured on drops three small countries. Owner
       to choose (`GRID` in `tools/geo-data/src/config.ts`).
 - [ ] Modebar buttons for maps (GEO6). Keyboard view keys are done.
-- [ ] A failed basemap warns twice when a trace also needs it for `locations`.
+- [x] A failed basemap load warns only once when a trace also needs it for `locations`.
 - [ ] Visual baselines for `examples/scattergeo/*` and `examples/choropleth/*` from the CI
       container (GEO10).
 
@@ -777,8 +775,8 @@ Left open by GEO2:
 - [ ] Rotation cost (ADR-025): the 50m world is 43 ms per frame in full, 6 ms with the swap to
       110m while rotating. User GeoJSON has no coarser copy: above about 25,000 vertices a
       rotation drops below 60 fps on an M1 Max, and nothing simplifies it.
-- [ ] A shared `coloraxis` works with marker-colored traces (scatter, scattergeo, bar), not with
-      heatmap or contour.
+- [x] Heatmap and contour share `coloraxis` with marker-colored traces. They use the same domain
+      and one colorbar regardless of trace order (BW-29).
 
 **GEO5 Geometry correctness.** The part map libraries get wrong for years. Audited 2026-10-04:
 all 84 projection names compared with `d3`'s own `geoPath` at seven rotations.
@@ -801,10 +799,10 @@ all 84 projection names compared with `d3`'s own `geoPath` at seven rotations.
 - [x] A visual example per projection, and one each for the antimeridian (Fiji, Russia) and the
       poles: `examples/geo/*` (eight examples) and the dev contact sheet
       `examples/_dev/geo-projections.ts`.
-- [ ] Six projections draw correctly but their default view is cropped at the top (`albers`,
-      `bonne`, `collignon`, `conic equal area`, `conic equidistant`, `hill`), and a tilted
-      `satellite` view sits low. This follows Plotly's fit recipe as ported; it has not been
-      compared with a Plotly render.
+- [x] The default view fits the full outline of the six previously cropped projections
+      (`albers`, `bonne`, `collignon`, `conic equal area`, `conic equidistant`, `hill`).
+- [ ] A tilted `satellite` view sits low. This follows Plotly's fit recipe as ported and has
+      not been compared with a Plotly render.
 - [ ] Translucent fills would show the triangle overlap at the rim of `craig` and `wiechel`.
 
 **GEO6 Interaction, accessibility and export.** Built 2026-10-04.
@@ -872,8 +870,8 @@ Left open by GEO8:
 - [ ] At `projection.scale: 1` an arc or prism rising past the limb at the top or bottom is cut
       by the subplot's domain; the examples use a smaller scale.
 - [ ] No perspective or tilt (`satellite` is the perspective twin), and no lighting attributes.
-- [ ] A dashed graticule's dashes slide while the globe turns.
-- [ ] The default hover label of an extruded region does not show the elevation.
+- [x] A dashed graticule's dashes stay anchored as the globe turns.
+- [x] The default hover label of an extruded region shows its elevation.
 - [ ] Context loss with regions or prisms drawn is not tested (it is for the base layers).
 - [ ] The script-tag build has no geo add-on; a globe will need the 3D add-on's chunks too.
 

@@ -221,11 +221,36 @@ not tested. Vite was tested; webpack and Parcel document support for the pattern
 ## Other things a policy can block
 
 - **Images.** `layout.images` and `marker.image` load from the URLs you give them, so `img-src`
-  has to allow those origins.
+  has to allow those origins. For a figure you did not write (a model's, a user's), set
+  `config.untrusted` and list the origins in `config.allowedOrigins` as well: Holochart then
+  drops the other URLs before the browser sees them, and the policy is a second line. See
+  [Figures from a model](#figures-from-a-model).
 - **Image export.** `toImage` returns a `data:` URL and loads nothing. If you show the result in
   an `<img>`, your `img-src` has to allow `data:`.
 - **Lazy chunks.** Holochart loads parts of itself on demand (the text engine, image export,
   animation, the data of maps) with `import()`. Bundlers emit them as files next to your own chunks, so
   `script-src 'self'` covers them.
+
+## Figures from a model
+
+A Content Security Policy limits what the page can load; it does not know which figure asked.
+When a figure comes from a language model or another source you do not control, turn on
+`config.untrusted` last, so the figure's own config cannot turn it off:
+
+```ts
+import { createChart } from '@mk7s/holochart';
+
+createChart(el, {
+  ...figure,
+  config: { ...figure.config, untrusted: true, allowedOrigins: ['https://cdn.example.com'] },
+});
+```
+
+Holochart then loads `layout.images`, `marker.image` and `config.topojsonURL` only from `data:`
+URLs and the origins listed (`'self'` for the page's own), removes `<a href>` links from text,
+drops custom modebar buttons, and rejects a figure past its size limits with a `ValidationError`
+(code [`limit-exceeded`](../reference/errors#limit-exceeded)). What it removed is reported as
+warnings of code [`blocked-content`](../reference/errors#blocked-content). The full list of
+places a figure reaches the page is in the repository's `SECURITY.md`.
 
 See also [Troubleshooting](./troubleshooting#fonts-and-text).

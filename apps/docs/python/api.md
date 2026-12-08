@@ -28,7 +28,7 @@ chart = HolochartWidget(
 )
 ```
 
-Signature: `HolochartWidget(figure=None, *, config=None, width=None, height=None, **kwargs)`.
+Signature: `HolochartWidget(figure=None, *, config=None, width=None, height=None, static=False, **kwargs)`.
 Additional keyword arguments are forwarded to the underlying anywidget/ipywidgets constructor.
 Display with `display(chart)` in a notebook cell. A normal terminal can create the Python object
 but cannot display its browser view.
@@ -40,6 +40,7 @@ but cannot display its browser view.
 | `width`        | Positive integer or `None`                                     | Widget value overrides `figure.layout.width`; otherwise the output fills available width. |
 | `height`       | Positive integer or `None`                                     | Widget value overrides `figure.layout.height`; otherwise height is 450 pixels.            |
 | `hover_events` | `bool` (default `False`)                                       | Send `hover_data` back to Python as the pointer moves. `on_hover` turns it on.            |
+| `static`       | `bool` (default `False`)                                       | Embed a PNG alongside the live widget when displayed. Requires the local export CLI.      |
 
 `figure`, `config`, `width` and `height` synchronize with the browser view. Assign a replacement
 value to update an existing output; nested in-place mutations do not emit traitlets changes.
@@ -125,7 +126,7 @@ fig.show(renderer="holochart")
 ```
 
 Signature: `register_renderer(*, default=False, **kwargs)`. Requires the `[plotly]` extra.
-Supported renderer options are `config`, `width` and `height`, passed to each created widget.
+Supported renderer options are `config`, `width`, `height` and `static`, passed to each created widget.
 It installs a renderer at `plotly.io.renderers["holochart"]` and returns that renderer object.
 `default=True` also selects it as Plotly's default for subsequent `fig.show()` calls in this
 kernel. Importing `holochart` alone does not change Plotly defaults. Calling it again replaces the
@@ -149,6 +150,48 @@ call `register_renderer()` there.
 Each `fig.show()` creates a new widget output. Keep a `HolochartWidget` when you need to replace
 data in one existing output; changing the original Plotly Figure does not update a previous
 renderer output. The renderer's implementation class is not a top-level public export.
+
+## Static images and saved notebooks
+
+In a native kernel, set `static=True` on a widget or use
+`register_renderer(default=True, static=True)` for Plotly. Run the chart cells again and save the
+notebook with its outputs. The live chart and the PNG share one output. For a GitHub preview,
+save without widget state or use the PNG-only output below. The image needs no kernel or WebGL.
+It represents the Python figure when displayed, not later zooms or in-place changes in the live
+view.
+
+From the root of a source checkout, build the exporter and install its Chromium before starting
+the notebook kernel:
+
+```sh
+pnpm exec turbo run build --filter=@mk7s/holochart-export
+pnpm exec playwright install chromium
+export HOLOCHART_EXPORT_CLI="$PWD/packages/export/dist/cli.js"
+```
+
+An installed `holochart` CLI on the kernel's `PATH` also works. These are optional dependencies
+for generating images, not for live display or viewing a saved PNG.
+
+```python
+from IPython.display import Image, display
+from holochart import to_image, write_image
+
+display(Image(data=to_image(fig)))  # PNG-only notebook output
+write_image(fig, "chart.png", width=800, height=450, scale=2)
+```
+
+`to_image(figure, *, format="png", width=None, height=None, scale=None, config=None)` returns
+bytes. `write_image(figure, file, *, format=None, **options)` writes to a path and uses the
+extension when `format` is omitted. Built-in charts can render to PNG, JPEG, WebP, SVG and PDF.
+The exporter makes no remote requests. Use `data:` URLs for figure images.
+
+If widget state was not saved, nbconvert HTML uses the PNG automatically. If widget state was
+saved, nbconvert prefers the widget by default. Put PNG first to make a static HTML copy:
+
+```sh
+jupyter nbconvert --to html notebook.ipynb \
+  --NbConvertBase.display_data_priority="['image/png','text/html','text/markdown','image/svg+xml','image/jpeg','text/plain']"
+```
 
 ## report {#report}
 
@@ -196,12 +239,28 @@ cleanup, replacement updates and repeated execution in one kernel.
 The wheel embeds the matching 2D runtime, 3D add-on and default fonts. A completed wheel does
 not need Node or a runtime CDN at display time. Missing Unicode glyphs can still trigger fallback
 font downloads; see [font troubleshooting](/python/troubleshooting#missing-characters-or-unexpected-font-requests).
-An active notebook widget manager (or one of the [app components](/python/apps)) and WebGL2
-remain required. Geo/graph extension bundles, tile maps and static notebook export are not
-provided by this bridge. Consult the [compatibility reference](/reference/plotly-compat) and
+Live display requires a notebook widget manager (or one of the [app components](/python/apps))
+and WebGL2. Geo/graph extension bundles and tile maps are not provided by this bridge.
+Consult the [compatibility reference](/reference/plotly-compat) and
 [environment matrix](/python/environments).
 
 Source definitions: `packages/holochart-py/src/holochart/` (`__init__.py`, `widget.py`,
 `_encode.py`, `renderer.py`, `_plotly_hook.py`, `report.py`, and the app components) and
 `packages/holochart-py/frontend/`. The public exports are `HolochartWidget`, `HolochartReport`,
-`register_renderer`, `report`, `__version__` and `npm_version`.
+`register_renderer`, `report`, `share`, `to_image`, `write_image`, `__version__` and `npm_version`.
+
+## Share a chart
+
+```python
+from holochart import share
+
+print(share(fig))
+```
+
+The figure is placed in the URL fragment without a request. In a widget use
+`widget.share()` for the Python figure with synced axis ranges. The browser Share button
+captures the current chart, including changes only present in the browser.
+
+`share(fig, publish=True)` asks before uploading the full figure to a configured sharing
+service. The returned string has a `.delete_token` attribute for a new publication.
+Store it separately if you need to remove the chart later.

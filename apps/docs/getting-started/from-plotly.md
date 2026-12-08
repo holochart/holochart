@@ -142,9 +142,9 @@ Differences:
 
 ## What to change in the figure
 
-- **`scattergl` and `scatterpolargl`**: rename them to `scatter` and `scatterpolar`. Every
-  Holochart trace is drawn on the GPU, so there is no separate WebGL trace type. A trace with an
-  unknown type is hidden, with a warning in the console that names the nearest type.
+- **`scattergl` and `scatterpolargl`**: leave them as they are. Holochart draws them with
+  `scatter` and `scatterpolar`. The console groups unsupported trace types and ignored
+  attributes into one warning for the imported figure.
 - **`Date` objects**: Holochart shows a `Date` at its UTC time; Plotly shows it at the browser's
   local time. Date strings without a UTC offset are read the same way in both, without a time
   zone; Holochart converts a string with an offset (`Z`, `+01:00`) to UTC. If your data are

@@ -219,6 +219,12 @@ PNG and JPEG work. Details, known issues and the manual release checklist:
 - [Coming from Plotly][from-plotly] and the [Plotly compatibility][plotly-compat] list
 - [Roadmap][roadmap] and [changelog][changelog]
 
+## Project policies
+
+[Privacy and network access](PRIVACY.md) describes what the library can request and how to run it
+without third-party requests. See [Support](SUPPORT.md) for help and supported versions and
+[Governance](GOVERNANCE.md) for project decisions and release cadence.
+
 ## Development
 
 Requires Node 22 or newer and pnpm 11 (via Corepack).

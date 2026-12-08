@@ -80,10 +80,11 @@ and the separate `tsc --emitDeclarationOnly` step.
   mixing three objects from another copy on the page breaks `instanceof` checks (documented in
   `packages/holochart/README.md`).
 - rolldown ships native binaries (optional per-platform dependencies), like esbuild did for tsup.
-- The bundled declarations are not byte-reproducible (found with the API reports, backlog S2.13):
-  where a type is inferred (the attribute schemas), the members of a union come out in an order
-  that changes between two builds of the same sources (`"h" | "v"` or `"v" | "h"`). The types are
-  equivalent; `tools/api-report` sorts union members so its reports are stable.
+- TypeScript can emit inferred unions in different orders across clean builds (backlog S2.13 and
+  BW-19). The enum and flag-list schema builders now carry their choices through named types
+  parameterized by ordered tuples, rather than emitting the inferred unions at every use.
+  Two clean Node 22 builds emitted byte-identical declarations across all 18 packages.
+  `tools/api-report` still sorts unions in reports for readability and stable diffs.
 
 ### Follow-ups
 

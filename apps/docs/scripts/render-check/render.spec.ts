@@ -13,9 +13,13 @@
  */
 import { expect, test, type ConsoleMessage, type Page } from '@playwright/test';
 import { docsPages } from './pages.ts';
+import { useLocalPreviewEdge } from './preview-edge.ts';
 
 /** How long one example may take to mount (SwiftShader, modules compiled on first request). */
 const EXAMPLE_TIMEOUT = 30_000;
+// The Parquet example starts a WebAssembly engine before it can draw its first frame.
+const mountTimeout = (id: string | undefined): number =>
+  id === 'scatter/parquet-duckdb' ? 45_000 : EXAMPLE_TIMEOUT;
 
 /**
  * Console errors that are not page bugs, each with its reason. Keep this short: fix the page
@@ -55,9 +59,11 @@ function watchErrors(page: Page, origin: string): string[] {
 const pages = docsPages();
 
 for (const docsPage of pages) {
-  test(docsPage.file, async ({ page, baseURL }) => {
-    test.setTimeout(60_000 + EXAMPLE_TIMEOUT * docsPage.examples.length);
-    const problems = watchErrors(page, new URL(baseURL ?? '/').origin);
+  test(docsPage.file, async ({ page, baseURL }, testInfo) => {
+    test.setTimeout(60_000 + docsPage.examples.reduce((sum, id) => sum + mountTimeout(id), 0));
+    const base = new URL(baseURL ?? '/');
+    await useLocalPreviewEdge(page, base, docsPage.file, testInfo.outputPath('preview-edge'));
+    const problems = watchErrors(page, base.origin);
 
     await page.goto(docsPage.route, { waitUntil: 'load' });
     await expect(page.locator('.VPContent'), 'VitePress rendered the page').toBeVisible();
@@ -74,6 +80,7 @@ for (const docsPage of pages) {
       // An embed inside a collapsed block or an inactive tab never starts; that is not a failure.
       if (!(await figure.isVisible())) continue;
       await figure.scrollIntoViewIfNeeded();
+      const timeout = mountTimeout(id);
       const state = await figure
         .evaluate(
           (el, timeout) =>
@@ -88,15 +95,23 @@ for (const docsPage of pages) {
                   return resolve(`error: ${status.textContent?.trim() ?? ''}`);
                 }
                 if (performance.now() > deadline) return resolve('timeout');
+                if (status.getAttribute('data-status') === 'idle') {
+                  // Production hydration can restore the page to the top after the first scroll.
+                  // Put an idle embed back in view so its IntersectionObserver can start it.
+                  const rect = el.getBoundingClientRect();
+                  if (rect.top >= window.innerHeight || rect.bottom <= 0) {
+                    el.scrollIntoView({ block: 'center', behavior: 'instant' });
+                  }
+                }
                 setTimeout(poll, 100);
               };
               poll();
             }),
-          EXAMPLE_TIMEOUT,
+          timeout,
         )
         .catch((error: unknown) => `error: ${String(error)}`);
       if (state === 'timeout') {
-        problems.push(`example ${id} did not mount within ${EXAMPLE_TIMEOUT / 1000} s`);
+        problems.push(`example ${id} did not mount within ${timeout / 1000} s`);
       } else if (state !== 'ready') {
         problems.push(`example ${id}: ${state}`);
       }

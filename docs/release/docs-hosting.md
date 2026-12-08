@@ -17,7 +17,8 @@ pnpm docs:publish                  # build and deploy the full docs to productio
 [`scripts/publish-docs-mk7s.mjs`](../../scripts/publish-docs-mk7s.mjs):
 
 1. Builds `@mk7s/holochart-docs`, including the generated schema and API pages. `--skip-build`
-   reuses the existing full build.
+   reuses the existing full build. Staging stops before upload if the build is missing the
+   shared viewer, playground, or a required viewer script, including the on-demand slide writer.
 2. Stages that build under `holochart/` in a temporary folder, with `_headers` and `_redirects`
    at the upload root.
 3. Deploys that folder to **holochart-docs**. It does not modify or redeploy the **mk7s** project.
@@ -31,6 +32,14 @@ one Pages rewrite. That keeps the HTML pages, Markdown and client-side navigatio
 
 For a viewer rollout without publishing, use the full docs artifact and follow the
 [static sharing checks](../../deploy/sharing/README.md#public-staging-handoff).
+The two Parquet paths can also be tested on either the served Pages stage or the HTTPS preview.
+The check opens a local fixture and runs the docs example, verifying that both load the compressed
+engine and signed Parquet extension from the docs origin.
+
+```bash
+DOCS_RENDER_BASE_URL=http://127.0.0.1:5341/holochart/ \
+  pnpm --filter @mk7s/holochart-docs check:render open-data.spec.ts -g 'opens sample.parquet|Parquet docs example'
+```
 
 ## Pages proxy and CI deployment
 

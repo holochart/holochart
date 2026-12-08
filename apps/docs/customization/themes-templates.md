@@ -86,6 +86,13 @@ An explicit `layout.template` **replaces** the default instead of building on it
 `template: 'plotly_dark'` is plotly.py's dark theme with Plotly's margins and legend, not
 `holochart` plus `plotly_dark`. To build on the default look, name it: `'holochart+presentation'`.
 
+### Follow the system color scheme
+
+Set `layout: { template: 'auto' }` to use `plotly-classic` in light mode and `holochart` in
+dark mode. The chart restyles when its document's `prefers-color-scheme` changes. Explicit
+layout and trace settings still win. Exports without a browser color preference use `holochart`.
+The default for figures that omit `template` is unchanged.
+
 ## Built-in themes
 
 Every chart below is the same figure, the **theme sampler** (bars, a line, markers mapped
@@ -276,8 +283,7 @@ runtime alone (a partial bundle), register the other built-in themes you use:
 
 ## Not yet available
 
-- Following your app's CSS variables and dark mode (`'var(--brand-500)'` in a template,
-  `config.watchColorScheme`) is planned (plan E8.4).
+- Reading your app's CSS variables (`'var(--brand-500)'` in a template) is planned (plan E8.4).
 - Bloom and the other post-processing effects `neon` is meant to show off are planned (E8.12).
 
 See also [Styling & themes](/fundamentals/styling-themes) and

@@ -9,17 +9,21 @@
  * - Generated sections (attribute reference, API reference) are produced by `pnpm run gen`, which
  *   runs automatically before `dev` and `build`.
  */
-import { writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type MarkdownOptions } from 'vitepress';
 import { cpuSdfPlugin } from '../../../scripts/build/cpu-sdf.ts';
-import { holochartCodeTheme } from './code-theme.ts';
-import { exampleSourcesPlugin } from './plugins/example-sources.ts';
 import { navigationStubGate } from '../scripts/lint-pages.ts';
+import { holochartCodeTheme } from './code-theme.ts';
+import { buildLlms, FULL_TOKEN_BUDGET } from './llms.ts';
+import { exampleSourcesPlugin } from './plugins/example-sources.ts';
+import { openParquetAssets } from './plugins/open-parquet-assets.ts';
+import { optionalGlobeEffect } from './plugins/optional-globe-effect.ts';
 import { buildSidebar, nav } from './sidebar.ts';
 import { canonicalUrl } from './site-seo.ts';
 import { sidebarAccessibilityPlugin } from './plugins/sidebar-accessibility.ts';
+import { viewerAssets } from './plugins/viewer-assets.ts';
 
 const DOCS_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const REPO_ROOT = path.resolve(DOCS_ROOT, '../..');
@@ -30,6 +34,13 @@ function normalizeBase(b: string): string {
 }
 
 const base = normalizeBase(process.env['HOLOCHART_DOCS_BASE'] ?? '/holochart/');
+const parquet = openParquetAssets(base, path.join(DOCS_ROOT, '.vitepress/cache/open-data'));
+const viewer = viewerAssets(
+  path.join(REPO_ROOT, 'packages/holochart/dist'),
+  path.join(DOCS_ROOT, 'public'),
+  base,
+);
+const SITE_ORIGIN = 'https://mk7s.dev';
 /**
  * Target of the "Open in sandbox" links on examples; empty hides them. Without
  * `HOLOCHART_SANDBOX_URL`, `vitepress dev` links the local dev sandbox and builds hide the links:
@@ -72,6 +83,8 @@ function cloudflareHeaders(): string {
     `${base}assets/*`,
     '  ! Cache-Control',
     '  Cache-Control: public, max-age=31536000, immutable',
+    `${base}viewer-assets/*`,
+    '  Access-Control-Allow-Origin: *',
     '',
   ].join('\n');
 }
@@ -87,6 +100,9 @@ export default defineConfig({
   cleanUrls: true,
   // Keep the page hash map out of every HTML file (hundreds of generated API pages).
   metaChunk: true,
+  // Search indexing and prerendering share this limit. VitePress's default of 64 can exhaust
+  // the build heap when the generated API reference and gallery are both present.
+  buildConcurrency: 8,
   srcExclude: ['README.md', '**/_*.md'],
   // Generated attribute pages live in reference/attributes/ (gitignored) but are served at
   // /reference/<name>, e.g. /reference/scatter#marker.line.width (plan E19.3).
@@ -104,7 +120,7 @@ export default defineConfig({
         'link',
         {
           rel: 'canonical',
-          href: canonicalUrl(pageData.relativePath, base, 'https://mk7s.dev'),
+          href: canonicalUrl(pageData.relativePath, base, SITE_ORIGIN),
         },
       ],
     ];
@@ -138,6 +154,9 @@ export default defineConfig({
   vite: {
     // VitePress's Vite 5 optimizer uses esbuild; leave Troika to the regular plugin pipeline.
     optimizeDeps: {
+      // Avoid reloading the dev page on first file selection or PowerPoint download.
+      // Production still loads the file readers and writer on demand.
+      include: ['apache-arrow', '@duckdb/duckdb-wasm', '@mk7s/holochart-runtime > fflate'],
       exclude: [
         'troika-three-text',
         'troika-three-utils',
@@ -146,9 +165,12 @@ export default defineConfig({
       ],
     },
     plugins: [
-      navigationStubGate(DOCS_ROOT, nav, sidebar),
       cpuSdfPlugin(),
+      navigationStubGate(DOCS_ROOT, nav, sidebar),
+      optionalGlobeEffect(path.join(REPO_ROOT, 'examples')),
       sidebarAccessibilityPlugin(),
+      viewer.plugin,
+      parquet.plugin,
       exampleSourcesPlugin({
         examplesDir: path.join(REPO_ROOT, 'examples'),
         srcDir: DOCS_ROOT,
@@ -199,6 +221,19 @@ export default defineConfig({
     },
   },
   async buildEnd(siteConfig) {
+    await viewer.stage(siteConfig.outDir);
+    await parquet.stage(siteConfig.outDir);
     await writeFile(path.join(siteConfig.outDir, '_headers'), cloudflareHeaders());
+    // V3-AG1: llms.txt, llms-full.txt and every page as Markdown beside its HTML.
+    const llms = buildLlms({ docsRoot: DOCS_ROOT, repoRoot: REPO_ROOT, base, origin: SITE_ORIGIN });
+    if (llms.fullTokens > FULL_TOKEN_BUDGET)
+      throw new Error(
+        `llms-full.txt is ~${llms.fullTokens} tokens, over its ${FULL_TOKEN_BUDGET} budget (V3-AG1).`,
+      );
+    for (const [file, text] of llms.files) {
+      const out = path.join(siteConfig.outDir, file);
+      await mkdir(path.dirname(out), { recursive: true });
+      await writeFile(out, text);
+    }
   },
 });

@@ -31,7 +31,7 @@ import AsciiBanner from './components/AsciiBanner.vue';
   turns back into individual markers.
 </p>
 
-<Example id="demos/taxi-trips/app" bare :height="820" />
+<Example id="demos/taxi-trips/app" bare no-poster :height="820" />
 
 ## How it works
 

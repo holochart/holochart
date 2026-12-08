@@ -38,10 +38,10 @@ Compared with **plotly.js 4.1.1**.
 
 |                                         | Supported  | Partial | Missing | Total |
 | --------------------------------------- | ---------- | ------- | ------- | ----- |
-| Trace types                             | 0          | 36      | 11      | 47    |
-| Attributes of the 36 shared trace types | 4434 (81%) | 158     | 897     | 5489  |
-| Top-level layout keys                   | 59         | 11      | 18      | 88    |
-| Layout attributes                       | 1251 (74%) | 50      | 399     | 1700  |
+| Trace types                             | 0          | 38      | 9       | 47    |
+| Attributes of the 38 shared trace types | 4757 (81%) | 167     | 941     | 5865  |
+| Top-level layout keys                   | 60         | 12      | 16      | 88    |
+| Layout attributes                       | 1265 (74%) | 46      | 389     | 1700  |
 | Config options                          | 14         | 1       | 18      | 33    |
 
 A trace type or a layout key counts as supported only when every one of its Plotly attributes is, and as partial when Holochart has it but lacks or limits some of its attributes.
@@ -86,10 +86,10 @@ Holochart also has trace types that plotly.js does not: [`bar3d`](/reference/bar
 | `scatter3d`          | Partial | 248 (87%) | 9       | 29      | [Attributes](/reference/scatter3d)                                        |
 | `scattercarpet`      | Missing |           |         |         | No carpet axes.                                                           |
 | `scattergeo`         | Partial | 145 (82%) | 4       | 28      | [Attributes](/reference/scattergeo). Needs `import '@mk7s/holochart/geo'` |
-| `scattergl`          | Missing |           |         |         | Use `scatter`: every Holochart trace is drawn on the GPU.                 |
+| `scattergl`          | Partial | 178 (86%) | 4       | 24      | [Attributes](/reference/scatter). Alias of `scatter`                      |
 | `scattermap`         | Missing |           |         |         | No tile maps (`layout.map`).                                              |
 | `scatterpolar`       | Partial | 151 (82%) | 4       | 29      | [Attributes](/reference/scatterpolar)                                     |
-| `scatterpolargl`     | Missing |           |         |         | Use `scatterpolar`: every Holochart trace is drawn on the GPU.            |
+| `scatterpolargl`     | Partial | 145 (85%) | 5       | 20      | [Attributes](/reference/scatterpolar). Alias of `scatterpolar`            |
 | `scattersmith`       | Missing |           |         |         | No Smith charts (`layout.smith`).                                         |
 | `scatterternary`     | Missing |           |         |         | No ternary subplots (`layout.ternary`).                                   |
 | `splom`              | Partial | 136 (86%) | 2       | 20      | [Attributes](/reference/splom)                                            |
@@ -313,6 +313,18 @@ Missing: `marker.angleref`, `marker.gradient.*` (2), `marker.line.dash`, `marker
 </details>
 
 <details>
+<summary><code>scattergl</code>: 2 partial, 2 missing</summary>
+
+Partial:
+
+- `textfont.style`: one value only, no array
+- `textfont.weight`: value type `integer` (Plotly: `enumerated`); one value only, no array
+
+Missing: `xhoverformat`, `yhoverformat`
+
+</details>
+
+<details>
 <summary><code>scatterpolar</code>: 2 partial, 7 missing</summary>
 
 Partial:
@@ -320,6 +332,17 @@ Partial:
 - `textfont.style`, `textfont.weight`: one value only, no array
 
 Missing: `line.backoff`, `marker.angleref`, `marker.gradient.*` (2), `marker.line.dash`, `marker.standoff`, `textfont.shadow`
+
+</details>
+
+<details>
+<summary><code>scatterpolargl</code>: 3 partial</summary>
+
+Partial:
+
+- `fill`: without `'tozeroy'`, `'tozerox'`, `'tonexty'`, `'tonextx'`
+- `textfont.style`: one value only, no array
+- `textfont.weight`: value type `integer` (Plotly: `enumerated`); one value only, no array
 
 </details>
 
@@ -408,7 +431,7 @@ Missing: `textfont.shadow`, `xhoverformat`, `yhoverformat`
 
 | Layout key               | Status    | Supported | Partial | Missing | Notes                                      |
 | ------------------------ | --------- | --------- | ------- | ------- | ------------------------------------------ |
-| `activeselection`        | Missing   | 0         | 0       | 2       |                                            |
+| `activeselection`        | Supported | 2         | 0       | 0       |                                            |
 | `activeshape`            | Supported | 2         | 0       | 0       |                                            |
 | `annotations`            | Partial   | 49        | 12      | 0       |                                            |
 | `autosize`               | Supported | 1         | 0       | 0       |                                            |
@@ -441,8 +464,8 @@ Missing: `textfont.shadow`, `xhoverformat`, `yhoverformat`
 | `minreducedheight`       | Missing   | 0         | 0       | 1       |                                            |
 | `minreducedwidth`        | Missing   | 0         | 0       | 1       |                                            |
 | `modebar`                | Partial   | 4         | 3       | 0       |                                            |
-| `newselection`           | Missing   | 0         | 0       | 4       |                                            |
-| `newshape`               | Partial   | 25        | 2       | 15      |                                            |
+| `newselection`           | Partial   | 3         | 0       | 1       |                                            |
+| `newshape`               | Partial   | 30        | 0       | 12      |                                            |
 | `paper_bgcolor`          | Supported | 1         | 0       | 0       |                                            |
 | `plot_bgcolor`           | Supported | 1         | 0       | 0       |                                            |
 | `polar`                  | Partial   | 138       | 4       | 3       |                                            |
@@ -451,7 +474,7 @@ Missing: `textfont.shadow`, `xhoverformat`, `yhoverformat`
 | `selectionrevision`      | Missing   | 0         | 0       | 1       |                                            |
 | `selections`             | Supported | 14        | 0       | 0       |                                            |
 | `separators`             | Supported | 1         | 0       | 0       |                                            |
-| `shapes`                 | Partial   | 37        | 4       | 18      |                                            |
+| `shapes`                 | Partial   | 41        | 2       | 16      |                                            |
 | `showlegend`             | Supported | 1         | 0       | 0       |                                            |
 | `sliders`                | Supported | 55        | 0       | 0       |                                            |
 | `smith`                  | Missing   | 0         | 0       | 71      |                                            |
@@ -546,14 +569,16 @@ Partial:
 </details>
 
 <details>
-<summary><code>newshape</code>: 2 partial, 15 missing</summary>
+<summary><code>newselection</code>: 1 missing</summary>
 
-Partial:
+Missing: `newselection.mode`
 
-- `newshape.legendgroup`: Legend group (declared; not used yet)
-- `newshape.showlegend`: Legend entry for this shape (declared; not drawn yet)
+</details>
 
-Missing: `newshape.label.texttemplatefallback`, `newshape.legend`, `newshape.legendgrouptitle.*` (10), `newshape.legendrank`, `newshape.legendwidth`, `newshape.name`
+<details>
+<summary><code>newshape</code>: 12 missing</summary>
+
+Missing: `newshape.label.texttemplatefallback`, `newshape.legendgrouptitle.*` (10), `newshape.legendwidth`
 
 </details>
 
@@ -585,15 +610,13 @@ Missing: `scene.xaxis.calendar`, `scene.xaxis.labelalias`, `scene.yaxis.calendar
 </details>
 
 <details>
-<summary><code>shapes</code>: 4 partial, 18 missing</summary>
+<summary><code>shapes</code>: 2 partial, 16 missing</summary>
 
 Partial:
 
-- `shapes[].legendgroup`: Legend group (declared; not used yet)
-- `shapes[].showlegend`: Legend entry for this shape (declared; not drawn yet)
 - `shapes[].xref`, `shapes[].yref`: one value only, no array
 
-Missing: `shapes[].label.texttemplatefallback`, `shapes[].legend`, `shapes[].legendgrouptitle.*` (10), `shapes[].legendrank`, `shapes[].legendwidth`, `shapes[].x0shift`, `shapes[].x1shift`, `shapes[].y0shift`, `shapes[].y1shift`
+Missing: `shapes[].label.texttemplatefallback`, `shapes[].legendgrouptitle.*` (10), `shapes[].legendwidth`, `shapes[].x0shift`, `shapes[].x1shift`, `shapes[].y0shift`, `shapes[].y1shift`
 
 </details>
 

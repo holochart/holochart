@@ -216,7 +216,7 @@ default, for example [`marker.size`](/reference/scatter#marker.size) and
 
 ## Plotly migration notes
 
-- `scatter` and `scattergl` are the same trace in Holochart. Rename `scattergl` to `scatter`.
+- `scatter` and `scattergl` draw the same trace in Holochart. Existing `scattergl` figures need no rename.
 - The default `mode` follows Plotly: `'lines+markers'` for fewer than 20 points, `'lines'`
   otherwise.
 - Attribute names and the `hovertemplate` / `texttemplate` syntax match Plotly.

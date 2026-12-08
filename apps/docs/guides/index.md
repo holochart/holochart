@@ -63,7 +63,8 @@ or the [Python notebook learning path](/python/).
 
 [Frameworks](/guides/frameworks) · [Python notebooks](/guides/notebooks) ·
 [Performance](/guides/performance) · [Accessibility](/guides/accessibility) ·
-[Export](/guides/export) · [Troubleshooting](/guides/troubleshooting)
+[Export](/guides/export) · [AI agents](/guides/ai-agents) ·
+[Troubleshooting](/guides/troubleshooting)
 
 </section>
 </div>

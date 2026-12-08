@@ -26,7 +26,7 @@ verify either one.
 | Heatmap rows or scatter observations appear wrong         | Check row lengths and x/y/z array shapes before display.                                   | Align observations; use either coordinate centers or supported edge arrays consistently.                 |
 | Mutated data never appears                                | Check whether a nested dictionary was edited in place.                                     | Assign replacement `chart.figure`, `chart.config`, dimensions or a fresh Figure.                         |
 | Rerunning a cell adds old controls or views               | Check that the old observer and widgets were retained in Python variables.                 | Unobserve callbacks, close old widgets and clear the previous output before recreating them.             |
-| A static export loses the chart                           | Check whether a live widget manager and kernel exist in the export.                        | Open the live notebook; standalone notebook HTML/PDF export is outside current bridge support.           |
+| A static export loses the chart                           | Check whether the saved output has an `image/png` representation.                          | [Enable `static=True` and rerun](/python/api#static-images-and-saved-notebooks), then save with outputs. |
 | A geo/graph figure fails while a bar works                | Compare the trace to the compatibility reference.                                          | Use the browser extension workflow; those extension bundles are absent from this bridge.                 |
 
 Work through checks in order: interpreter and installation, widget host, browser capabilities,

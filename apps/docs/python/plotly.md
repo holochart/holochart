@@ -99,8 +99,9 @@ is 450 pixels, layout dimensions can override defaults, and explicit dimensions 
   and attribute you use; recognized figure input is not automatic conversion of unsupported features.
 - Browser geo and graph/chord/graph3d extensions are absent from the notebook bundles. A Python
   figure cannot enable them with an npm import.
-- Tile-map traces and static notebook exports are outside this bridge's current support.
-  Interaction events do come back to Python from [a direct widget](/python/api#events).
+- Tile-map traces are outside this bridge's current support. Use
+  [`static=True`](/python/api#static-images-and-saved-notebooks) for a saved PNG alongside a live
+  chart. Interaction events come back to Python from [a direct widget](/python/api#events).
 - A Plotly renderer output is a new widget view. For repeated data updates in one output,
   use [a direct widget](/python/widgets) and assign replacement state.
 

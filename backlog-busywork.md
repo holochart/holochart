@@ -117,6 +117,14 @@ Both legs passed the typecheck, package build, full unit run (9,377 passed, two 
 leg) and 45 browser smoke tests locally on Node 22. The browser runs used the CI Playwright
 image. No hosted rerun yet.
 
+**Current candidate:** `1528909b` fixes two test-only type errors found by replaying the exact
+Three.js workflow range on the updated release candidate. The PNG fixture now uses a typed PNG
+instance and the selection fixture asserts the stored layout without indexing an untyped value.
+Both Three.js 0.180.0 and 0.186.0 passed all 23 typecheck tasks, all 17 package builds, and the
+full unit and Chromium bundle suites on Node 22. Each passed 9,433 unit tests with two skips
+and all 56 browser tests. The catalog and lockfile were overridden only in the two scratch
+matrix checkouts. Hosted PR checks still point to the older head.
+
 ### BW-04 — Stop the docs build running out of memory · S · L
 
 `build (node 22)` and `build (node 26)` die in `apps/docs` with "JavaScript heap out of memory".
@@ -149,6 +157,9 @@ passes `pnpm gallery:check` with zero problems on both this branch and the relea
 Both use the same thumbnail bytes. Six documentation links follow the routes in each branch.
 The full hosted docs build has not rerun.
 
+The current worktree's gallery check also passes with 891 entries, including the newly
+rendered Express wide-form thumbnail. Its existing pixel baseline passed unchanged.
+
 ### BW-06 — Add the missing visual baselines from CI · S · L
 
 Examples have no baseline (beeswarm, decisiontree, the 2026 election demos and others), and some
@@ -161,10 +172,18 @@ diffs before accepting them. **Done when** both visual shards pass.
 baselines and one changed image, not 200 and four. Reviewed the screenshots and the existing
 `scene/autorotate` diff. That example freezes its camera, and three local runs in the pinned
 CI browser reproduced the hosted image byte for byte. Replayed both shards with the 101 reviewed
-images. All 101 passed with unchanged tolerances. Shard 1 passed all 457 tests it ran. Shard 2
-passed 509 and timed out taking the screenshot for the unchanged `geo/holes` example. That case
-passed in a separate one-worker run, also with unchanged thresholds. Commit `38c0af07` contains
-the reviewed release-candidate images. The hosted shards have not rerun.
+images. All 101 passed with unchanged tolerances. The initial shard 2 run timed out capturing
+the unchanged `geo/holes` example. Both full shards subsequently passed on the Node 22
+integration candidate `3ff38589` with three workers per shard and unchanged thresholds.
+Shard 1 passed 457 tests (79 skipped), and shard 2 passed 510 (25 skipped), including
+`geo/holes`. Commit `38c0af07` contains the reviewed images. The hosted shards have not rerun.
+
+**Current candidate:** Both full visual shards passed on `1528909b` in the pinned Playwright
+1.65.1 CI image without updating a baseline or changing a tolerance. Shard 1 passed 457
+tests with 79 skips and shard 2 passed 511 tests with 25 skips. All 967 compared examples
+met their thresholds. One additional passing test checks the registry against the filesystem.
+The first offline rehearsal could not load a public font fallback, so the two final shards ran
+with the same network access as the hosted job. The release PR still has the earlier check results.
 
 ### BW-07 — Bring `animation.ts` and `objects.ts` back over 90% coverage · M · L
 
@@ -183,6 +202,13 @@ those gate failures too. The full `pnpm test:coverage` run passed on Node 22 and
 (its other metrics are above 92%). Both object modules reached 100%, and the export source
 reached 97.36% branches and 100% on the other metrics. The two named files also passed on the
 working branch with the 1,240-test runtime suite. The hosted matrix has not rerun.
+
+**Latest integration verification:** All coverage thresholds passed on the isolated Node 22
+candidate. Animation reached 91.23% branch coverage, and both object modules and the export
+source reached 100%. The final full run passed 9,695 tests and skipped two, with one existing
+500 ms radial-layout timing check failing under load. That test passed on a single-worker rerun
+without changing its assertion. The two default-look snapshots were refreshed only in the
+verification copy, not in the shared checkout. Hosted CI still needs the reconciled candidate.
 
 ### BW-08 — Get the nine over-budget bundle entries back under budget · M · L
 
@@ -218,6 +244,13 @@ scatter charts. The visible table, globe effects and graph extras retain separat
 The candidate scheduler fix also prevents a resumed lazy draw from losing the chart's
 `ready` waiter to a follow-up layout pass. The size check is local until the source PR runs it.
 
+**Latest local candidate:** Node 22 passes all 87 enforced gates, with 15 additional reported
+measurements. Core + scatter is 163,475 of 163,750 bytes, basic is 256,423 of 257,000, and the
+classic 2D script is 712,491 of 712,500. CSV, pie drawing, structured insights and modebar
+feedback are measured separately where they load on demand. The classic export companion is
+2,998 of 3,000 bytes. No existing cap was raised. Chromium verified that the classic CSV
+path fetches the shared export companion once, and raster and vector export still pass.
+
 ### BW-09 — Fix the Python test that assumes plotly 6 encoding · S · M
 
 The Python notebook bridge workflow fails only on `python (3.10, plotly>=5,<6)`:
@@ -232,6 +265,12 @@ locally with 36 tests and two optional-dependency skips each. Each installed whe
 out-of-tree smoke check, and the wheel and sdist built from the packed npm `0.1.0-alpha.1`
 tarball passed `twine check --strict`. The hosted matrix has not rerun.
 
+The exact `0.1.0a1` wheel for candidate `1528909b` passed the installed bridge suite on
+Python 3.10.22 with Plotly 5.24.1, Python 3.12.16 with Plotly 6.9.0, and Python 3.14.10
+with Plotly 7.2.0. All three runs used the checked-in hash locks and imported from fresh
+virtual environments outside the source checkout. Each passed 37 tests with two optional
+skips and the installed-asset smoke check.
+
 ### BW-10 — Read and fix the `docs pages render` failure · S · M
 
 `docs pages render` (`check:render`) failed after 19 minutes; its cause was not read for this
@@ -244,7 +283,36 @@ the announced result total and incremental card display. Reproduced the old fail
 passed both local runs on the candidate. The two flaky cases are separate. Local traces show
 dev-server reloads interrupting the layout-page probe and resetting the WebGL lifecycle
 counters. The layout page, language facet, and WebGL lifecycle checks all passed against the
-built site. The dev-server checks still need a hosted rerun.
+built site in the first rehearsal. A follow-up dev run also hit Chromium resource errors
+while fetching source modules. CI now hands off the built site from `docs build` to
+`docs pages render`, where the full suite runs against production preview without retries.
+The production build and archive handoff passed locally. The unpacked site's 24,716 file paths
+and SHA-256 checksums matched the build output. All three affected browser checks passed twice
+without retries against that unpacked site, and Actionlint passed. The broader run identified
+missing poster requests and Parquet checks that expired during worker initialization. Six
+intentionally live-only embeds now omit poster requests, and the wide-form example has its
+gallery thumbnail. Both Parquet aggregate checks passed after waiting explicitly for file
+opening and aggregation, with their data assertions unchanged. The render check now restores
+the scroll position when hydration moves an idle example out of view, which reproduced and
+fixed the repository graph timeout. Local production preview uses the real edge handlers
+for viewer assets and sharing stats. All 16 shared-viewer and theme checks and all three
+edge-dependent page checks passed without retries. The first full run recorded 254 passes
+and 29 failures before these fixes. The rebuilt 5,124-page site and its archive handoff
+passed. The output omits all six missing poster URLs and serves the wide-form thumbnail.
+All nine affected page checks passed, and the full Chromium run on the rebuilt site passed
+all 283 tests in 13.2 minutes without retries. Hosted CI has not rerun on this source.
+
+**17-package release candidate follow-up:** The isolated candidate still used VitePress dev mode
+for `docs pages render`. Its job now downloads the `docs build` artifact and runs the production
+browser checks without retries. The archive rehearsal reproduced 19,230 paths and digests and
+included 5,064 HTML routes. Fixed the missing-poster requests on six live-only embeds and kept
+the hydration scroll correction. The candidate's docs build quality gate exposed five missing
+schema-container descriptions and 24 TypeScript snippet errors. Those checks now pass with
+all 811 containers documented, all 459 previously checked snippets still checked, and no
+new opt-outs. All 250 browser checks passed without retries on the restored production build.
+After rebuilding with the quality fixes, the archive again matched all 19,230 files and 5,064
+routes. The final Pages staging run passed 13 targeted checks, including the changed guides,
+statistical traces, and gallery history. Hosted CI has not rerun on `6357ced6`.
 
 ## Faster, quieter test runs
 
@@ -273,12 +341,33 @@ each). Tests that keep module state (registries, scales) may then leak into each
 on a Vitest project for the node-environment tests only and keep the jsdom ones isolated.
 **Done when** the trial is measured, and kept only if the suite stays green over several seeds.
 
+**Status (2026-12-08):** Measured a two-project trial on Node 26 with six workers and shuffled
+file order. All 131 jsdom specs stayed isolated. At seed 31, the isolated control passed 9,645
+tests (2 skipped) in 178 seconds. Reusing workers for the 612 Node specs took 110 seconds,
+but six tests in `geo/location-data.test.ts` failed. The basemap mocks did not receive calls
+they received in the isolated run. Seeds 71 and 107 also failed with shared workers, in different
+specs (2 failures in 112 seconds and 4 in 151 seconds respectively). Kept per-file isolation and
+left the Vitest config unchanged.
+
 ### BW-13 — Fix the two cold-import timeouts instead of listing them · S · M
 
 `packages/holochart/src/geo.test.ts` and `graph.test.ts` import the whole bundle from source and
 pass 30 s under a full parallel run. They are in `tests/known-flaky.ts` for now. Give them a
 longer timeout of their own, or import once in a `beforeAll` with its own limit, then remove both
 entries. **Done when** the known-flaky list is empty of them and 10 full runs pass.
+
+**Status (2026-12-08):** Both suites now import once in a bounded setup hook and capture the
+main-only registry before loading the add-on. No global timeout changed. All six tests passed
+with the transform cache off and the order shuffled. Ten full-suite runs passed across Node 22
+and 26. An additional attempt saw an old chord-navigation assertion while the chord source and
+test were being updated. The chord suite and the full rerun passed once the pair was aligned.
+The flaky registry is absent on `npm-release-preflight`. A companion patch that clears both
+entries was verified against `track-ar` (`db0ab1ee`), but that separate branch was not changed.
+
+**Release-candidate port:** On `267a53f2`, the two suites passed all six tests on four cold
+shuffles, and the full cold suite in CI's normal order passed 9,408 tests with two skipped.
+An additional global shuffle reproduced order-sensitive failures in 16 unchanged suites,
+not in the two cold-import suites. The two-file patch also applies with the BW-17 port.
 
 ### BW-14 — Silence jsdom's canvas `getContext` noise · S · M
 
@@ -318,6 +407,29 @@ V2-J2, still open. The workflows reference external actions 29 times, all by tag
 Pin them by commit SHA (Dependabot updates pinned SHAs), and add CodeQL and
 `actions/dependency-review-action` on PRs. **Done when** V2-J2's first two bullets are ticked.
 
+**Status (2026-12-08):** All 64 external Action invocations and the browser-test container are
+pinned. Only the two release jobs that write to GitHub retain checkout credentials. CodeQL,
+dependency review, and Scorecard workflows are in place. The official CycloneDX schema validated
+the release SBOM for the 18 exact alpha archives and 129 dependencies. Hash-locked Python CI
+and PyPI build installs resolved the remaining five local Scorecard findings. All three focused
+workflow checks now score 10/10, and pip rejected a deliberately incorrect hash. The locked
+Python 3.10, 3.12 and 3.14 lanes built and smoke-tested their wheels. The saved PNG and nbconvert
+tests, two fresh-kernel notebooks, and the JupyterLite Chromium check passed. An exact alpha npm
+archive also built a PyPI wheel that passed strict Twine and the installed smoke check. The
+hosted scan and dependency-graph availability remain unverified. Nothing was pushed or released.
+
+**Release-candidate port:** BW-17 also applies cleanly to the tested 17-package candidate
+`267a53f2`. The port pins all 64 external Actions and all ten container uses, preserving
+the candidate's Playwright 1.65.1 and setup-python v7. All 18 distinct Action references
+resolved to their upstream definitions. Workflow lint passed, and local Scorecard checks
+for workflow safety, dependency pinning, and token permissions scored 10/10 each. The
+CycloneDX SBOM describes the 17 exact archives and 54 total components, validates against
+the 1.5 schema, and refuses to build from a tarball that fails the plan's SHA-256 check.
+Python 3.10, 3.12, and 3.14 each passed 36 bridge tests and the installed smoke, with two
+tests skipped per lane. The locked release build passed strict Twine and a fresh install,
+and two notebooks passed fresh-kernel checks with the pinned notebook environment.
+The `bw17-for-267a53f2.patch` handoff reapplies byte for byte. Neither GitHub PR changed.
+
 ### BW-18 — Own shard for 3D hover specs; coverage floors for two more · S · M
 
 V2-J3, still open: give the 3D hover specs their own interaction shard (they are the slowest and
@@ -330,11 +442,30 @@ hover tests passing on one Chromium worker. Node 26 passed all 9,621 workspace t
 coverage floors. Actionlint passed. V2-J3's two bullets are checked, but package-wide floor
 coverage beyond the named packages remains part of the broader acceptance.
 
+**17-package candidate:** Playwright discovered 637 cases across the two regular shards
+and the dedicated 3D shard. All 38 dedicated tests passed without retries. The first regular
+run found a timing assumption in the large-graph fixture: two animation frames could elapse
+before the runtime replaced the idle plot's calc data (the trace reached the 10,000-node
+pending state on the next sampled frame). Candidate `01685f1` waits for an actual pending
+draw, still fails if the layout settles first, and retains the draw count, responsiveness and
+exact main-thread position checks. The change is test-only; the release tarballs are unchanged.
+The corrected 10,000-node test and the unchanged worker byte-parity test each passed twice
+with no retries. The original shard 1 run had 297 first-pass results, one fixture failure,
+one Chromium context setup timeout that passed on retry, and one intentional skip. A complete
+shard 1 rerun has started on the corrected commit. Shard 2 passed 298 cases with no retries
+and one intentional skip, including the chart-leak coverage at ten cycles per case.
+
 ### BW-19 — Make the declaration build reproducible · M · M
 
 Clean builds emit inferred unions in different orders in 4 or 5 packages (carried-over,
 `backlog.md` L468; ADR-015), which can make an API report differ with no code change. Find the
 types and annotate them explicitly. **Done when** two clean builds give byte-identical `.d.ts`.
+
+**Status (2026-12-08):** Reproduced five differing declaration files before the fix, all due to
+reordered inferred unions in enum and flag-list schemas. Annotated both builders with named types
+that carry the ordered choices as tuples and preserve the same accepted input and full value types.
+With the fix, two clean Node 22 builds of all 18 packages emitted the same 46 declaration files
+byte for byte. The focused attribute suite passed all eight tests.
 
 ## Bugs users hit
 
@@ -358,6 +489,15 @@ reachable (about 25 kB) through a `dispose` listener. L2: on the shared renderer
 stay behind per destroyed chart in 15 of 22 families, from troika's text batches. Dashboards that
 remount charts grow without bound. `tests/interaction/leak.spec.ts` measures both.
 **Done when** the leak spec's allowances for L1 and L2 are removed and it passes.
+
+**Status (2026-12-08):** Already fixed by V2-C8. The texture-ownership fix detaches only the
+retiring renderer's listeners. The text-batch fix disposes GPU geometry before replacing its
+attributes. The leak spec's allowance list is empty, and all 49 local Chromium cases have
+passing results across the [original run and focused rechecks](docs/perf/c8-texture-leaks-2026-10-12.json).
+A fresh 10-round Chromium sweep passed 44 cases on the first run. The other five were
+interrupted by Vite navigation or a dynamic import during setup and all passed on focused
+rechecks without changing the leak assertions. This is local acceptance, not a pass of the
+hosted 100-round browser matrix.
 
 ### BW-22 — Range selector buttons reachable by Tab in Safari · XS · M
 
@@ -390,12 +530,44 @@ links and graph nodes highlight under the pointer but not under the keyboard cur
 `chart.hover()`, and a chord node that is only a target has no ↓ key. Route the keyboard cursor
 through the same highlight path. **Done when** an interaction spec covers each family.
 
+**Status (2026-12-08):** The resolved keyboard and `chart.hover()` point now reaches the same
+view highlight as the pointer. Interactive Chromium checks compare the actual outline and color
+buffers for treemap, icicle, Sankey links and graph nodes. They also verify that Escape and
+`chart.unhover()` clear the highlight, and that Down enters the first incoming ribbon of a
+target-only chord node. The five new browser checks and 703 focused unit tests passed.
+The existing tree-fold keyboard case also passes. The integrated Node 22 snapshot passes all
+83 bundle gates without a raised limit. It measures 711,443 bytes for classic 2D and 112,839
+bytes for the decision-tree entry. The latter loads the cards before `chart.ready` settles,
+keeps the painter on demand for export, and has a separate 28 kB gate for the remaining lazy
+chunks (26,346 bytes measured). The image-export baseline passed unchanged.
+A controlled Chromium comparison produced byte-identical `decisiontree/light` PNGs with the eager
+and lazy renderers. That example's existing baseline difference is independent of the split.
+
 ### BW-25 — `scattergl` and `scatterpolargl` aliases; one loss warning · S · L
 
 V2-E2 (P0, still open). A Plotly figure with `type: 'scattergl'`, the usual choice for large
 data, doesn't render: neither type is registered. Register both as aliases of the GPU-drawn
 `scatter` and `scatterpolar`, and warn once per figure listing every dropped trace type and
 attribute. **Done when** V2-E2 is ticked; the plotly.py bridge benefits at once.
+
+**Status (2026-12-08):** The render and validation registries resolve both Plotly aliases to
+the existing scatter modules. The classic Chromium test rendered the 100,000-point Plotly GL
+example shape and a polar trace from unchanged JSON, then matched the PNG rendered with canonical
+names. The default logger groups hidden trace types and ignored attributes, while validation and
+the Node converter still return individual issues. All 82 focused tests and 80 bundle budgets
+passed. The migration guide, compatibility table and changeset are updated. Not published.
+
+**Release-candidate port:** The older `de78649c` tree did not register either alias. The
+port resolves both to the original modules and preserves the trace names from the input.
+The default warning lists hidden traces and ignored attributes together, suppresses repeats
+for the same unchanged figure, and leaves per-issue callbacks and strict mode intact.
+The 100,000-point comparison and warning test passed in Chromium, Firefox, and WebKit.
+Real Plotly 5 and 7 figures also rendered and exported in Chromium, exercising plain
+arrays and binary columns. Full Node 26 coverage passed with 9,415 tests and two skips.
+All 73 size budgets and 26 API reports passed. The gzipped
+classic bundle is 709.12 kB against 712.5 kB, and the 3D add-on is byte-for-byte unchanged.
+The generated compatibility table reports both aliases and the docs linter passed. The
+`bw25-for-de78649c.patch` handoff reapplies cleanly. Neither PR changed.
 
 ### BW-26 — Remove stale deferral notes and the `holochart-dark` alias · XS · M
 
@@ -416,6 +588,24 @@ V2-F4 (P1, S): draw legend entries for shapes with `showlegend`, and add the `ne
 `activeselection` style containers. Both are common in ported Plotly dashboards.
 **Done when** V2-F4 is ticked, with a visual example.
 
+**Status (2026-12-08):** Shapes now have keyboard- and pointer-operable legend entries, including
+shared groups with traces. Dragging previews the configured outline, and activating a selection
+uses the configured fill and opacity. The [gallery example](examples/legends/shape-selections.ts)
+demonstrates both. Packaged Chromium tests cover the interaction and verify offline notebook
+rendering. The gallery visual passed, both the npm tarball and Python wheel include the offline
+companion, and all 56 installed Python tests passed. All 83 bundle budgets passed without raising
+an existing cap. The classic 2D bundle is 711.44 kB gzipped against 712.5 kB.
+
+**Release-candidate port:** `3e2b9a21` adds the legend and selection changes to the separate
+17-package candidate. Chromium, Firefox and WebKit passed the pointer, keyboard and offline
+notebook tests. The gallery visual and manifest check passed. All 75 size checks passed without
+raising a cap. The classic script is 708.91 kB gzipped against 712.5 kB, down from 709.66 kB on
+the previous candidate. Its 3.11 kB selection companion loads only when needed. On the versioned
+build, the exact npm scripts match the files tested in the browser, and the Python wheel contains
+the byte-identical offline widget. The full coverage run passed 9,433 tests with two skips, and
+the 16 targeted browser interaction tests passed without retries. The 17-package candidate has
+not been pushed or approved.
+
 ### BW-28 — Geo polish: cropped projections, graticule, hover, warnings · S · M
 
 Carried over (`backlog.md` L746, L807, L878, L879): six projections (`albers`, `bonne`,
@@ -423,11 +613,36 @@ Carried over (`backlog.md` L746, L807, L878, L879): six projections (`albers`, `
 dashes slide while the globe turns; an extruded region's hover doesn't show its elevation; a
 failed basemap warns twice. Each is a few lines. **Done when** each has a test or baseline.
 
+**Status (2026-12-08):** The six default world projections fit their full outlines, globe
+graticule dashes stay anchored as the globe turns, hover reports a raised region's elevation,
+and the same failed basemap load warns only once. All four fixes have regression tests. The
+projection contact sheet passed its visual check against the updated baseline. The separate
+tilted `satellite` item remains open.
+
+**Release-candidate port:** Candidate `561249fe` carries all four changes. Testing exposed a
+centering regression in the original outline fix, so the release candidate and working tree
+now keep the fitted offset only for the default center. An explicit center stays at the
+midpoint, and a serialized pan and zoom redraw the same view. The focused release suites
+passed 944 tests, the full coverage run passed with 9,429 tests and two skips, and all 72
+geo browser interactions passed. The release contact sheet matched its existing baseline.
+The working tree passed both focused suites but its visual run timed out while the sandbox
+reported a missing `@mk7s/hologpu` dependency from the pixel-globe demo. The 74 size
+budgets passed without raising any cap. The 3D add-on is 120.86 kB gzipped against 121 kB,
+and the classic script remains 709.66 kB against 712.5 kB. The only API report change is
+the optional `Line3DOptions.dashSpace` setting. The `verified-pr57-geo-review.bundle` imports
+as a fast-forward of the unchanged PR #57.
+
 ### BW-29 — Shared `coloraxis` for heatmap and contour · M · M
 
 Carried over (`backlog.md` L783): `coloraxis` works for marker-coloured traces only, so a heatmap
 beside a scatter can't share a colour scale, which Plotly users expect. **Done when** heatmap and
 contour read a shared `coloraxis` and one colorbar serves both.
+
+**Status (2026-12-08):** Grid calcs and marker colors now contribute to the same axis extent.
+Contours color their levels in that domain and use the shared continuous colorbar instead of
+replacing it with a trace-specific banded bar. Six cross-package tests cover all three traces
+going first, manual limits, a hidden bar, band colors and a layout redraw without recalc. Five
+failed before the fix. The related grid and histogram test run passed all 190 tests.
 
 ## Cheap features with a wide reach
 
@@ -437,11 +652,22 @@ Half of V2-D5: modebar buttons to copy the chart as an image and download the pl
 CSV. Pasting into slides is the first thing V4's slide track (V4-S1) needs, and both are common
 requests from Plotly users. **Done when** both buttons work in Chromium, Firefox and WebKit.
 
+**Status (2026-12-08):** `copyImage` and `downloadCsv` are opt-in modebar buttons. The clipboard
+write starts from the click and waits for the PNG. CSV uses the visible traces' full data tables,
+even when accessibility tables are off. Both buttons passed in Chromium, Firefox and WebKit.
+The Chromium test verified the clipboard's PNG MIME type and 640×400 dimensions with clipboard
+permissions enabled. All three browsers produced the complete 123-row CSV and excluded the
+legend-only trace.
+
 ### BW-31 — `template: 'auto'` follows the system colour scheme · M · L
 
 One bullet of V2-F6: a light and dark template pair chosen by `prefers-color-scheme`, switching
 live. Docs sites and dashboards need it, and V4-T1 builds on it. **Done when** the bullet is
 ticked, with an interaction test that flips the scheme.
+
+**Status (2026-12-08):** `layout.template: 'auto'` follows the chart document's system
+preference. Chromium verified light → dark → light without a `relayout` call, with explicit
+layout overrides and axis ranges intact. Choosing an explicit template stops the updates.
 
 ### BW-32 — Wide-form input in Express · M · L
 
@@ -449,17 +675,44 @@ V2-E18: Plotly Express accepts wide data (`y=['a', 'b', 'c']`) in its cartesian 
 lot of real code uses it. Holochart's Express requires long form. **Done when** the cartesian
 builders accept wide form and `examples/express/` has one example.
 
+**Status (2026-12-08):** Eleven Express builders accept named series on either axis.
+Inline arrays still work, and the melted rows preserve facets and custom data. The 243-test
+Express suite passed, and the wide-form medal bar example has a Chromium visual baseline.
+
 ### BW-33 — Modebar buttons for 3D scenes and maps · M · M
 
 V2-F3, and carried over (`backlog.md` L833): scenes and geo subplots have no modebar buttons of
 their own (turntable/orbit, reset camera, zoom on maps). Register them from the package that owns
 the subplot. **Done when** the bullet is ticked and the interaction suite clicks each one.
 
+**Status (2026-12-08):** The geo package registers zoom in, zoom out and reset. Chromium
+clicked all three on a chart with two geo subplots and all six scene controls, including both
+camera resets. V2-E3 still owns the separate tile-map buttons.
+
 ### BW-34 — Summary as alt text in exported images · S · M
 
 V3-Y3: exported PNG, JPEG and WebP carry `describe()`'s summary in their metadata, so an image
 pasted into a document keeps its description. **Done when** the bullet is ticked and a test reads
 the metadata back.
+
+**Status (2026-12-08):** PNG, JPEG and WebP embed IPTC XMP alt text and a caption without
+re-encoding pixels. SVG exports include `<title>` and `<desc>`. Tests read the metadata back
+from decoded exports and verify PNG from the offline notebook bundle and Node API. All 14
+focused browser tests and 81 size checks passed. The classic 2D entry is 712.01 of 712.5 kB;
+the 2.10 kB raster companion loads only on export. Whether pasted images keep the metadata
+depends on the receiving application. The separate Python widget `describe()` bullet is unchanged.
+
+**Release-candidate port:** Candidate `22c292eb` includes BW-25 and this export metadata port.
+Browser tests read the XMP fields back from PNG, JPEG, and WebP and confirmed identical decoded
+pixels after stripping the metadata. Node export and the offline notebook also retained the
+description, and the notebook test's widget was byte-identical to the wheel built from the
+locally packed npm chart. The full Chromium bundle suite passed all 55 tests, the focused Firefox
+and WebKit suites passed, and Node 26 coverage passed with 9,418 tests and two skips. All 74
+size budgets and 26 API reports passed. The classic bundle is 709.66 kB gzipped against the
+unchanged 712.5 kB cap. The 1.34 kB metadata companion is fetched only on first raster export
+and embedded in the offline widget. The patch layers on BW-25 and the
+`verified-pr57-aliases-and-raster.bundle` imported as a fast-forward of the unmodified PR #57.
+No package was published.
 
 ### BW-35 — Graph layout worker on by default · XS · M
 
@@ -512,6 +765,21 @@ V2-J4: a privacy page (no telemetry; every network request the library can make 
 each off), plus GOVERNANCE and SUPPORT pages with a release cadence. Companies check for these
 before adopting. **Done when** V2-J4 is ticked.
 
+**Status (2026-12-08):** Added the README-linked Privacy, Governance, and Support pages, including
+the six-month previous-major support window from 1.0. The URL allowlist now also covers custom
+GeoJSON in traces, frames, and templates. The packaged Chromium test blocks third-party traffic
+and verifies that a chart with text, a bundled 1:50m map, and PNG export uses only same-origin
+assets. The 54 focused tests and tooling typecheck passed.
+
+**Release-candidate comparison:** The older `267a53f2` candidate ships maps through ESM
+and has neither the figure origin allowlist nor the classic map add-on. Its separate
+privacy, governance, and support patch documents the existing browser-policy option
+without promising the newer features. A test built from that candidate's packaged ESM
+rendered and exported a bundled 1:50m map without third-party requests, and the page CSP
+blocked a figure-supplied cross-origin GeoJSON URL. Both checks passed in Chromium,
+Firefox, and WebKit. All local links in the three pages resolved. The candidate patches
+reapply independently and together with BW-17. Nothing was deployed.
+
 ### BW-39 — Docs deploy fails loudly; PR preview deploys · S · M
 
 V2-I5: `docs.yml` skips the deploy without an error when the secrets are missing, and PRs have no
@@ -520,8 +788,17 @@ preview. **Done when** the first bullet of V2-I5 is ticked.
 **Status (2026-12-08):** The workflow fails before building when either Cloudflare credential is
 missing and routes same-repository PRs to separate `pr-<number>` preview branches. It does not
 request a credentialed job for forks or Dependabot. Actionlint passed and the credential guard
-was tested with and without both inputs. The live workflow remains unverified because the
-repository does not yet have a configured `docs-preview` environment.
+was tested with and without both inputs. All six staging tests passed on the current checkout.
+The rebuilt site staged 18,682 files for a PR preview. Local Pages verified `noindex`, viewer
+asset CORS, the disabled upload route, and the lean-page rewrites. Browser tests for gallery
+history navigation and isolated viewer downloads both passed twice against the staged site.
+Nothing was uploaded. The live workflow remains unverified because the repository has no
+`docs-preview` environment.
+
+The isolated 17-package candidate staged 19,231 files under the Pages limits. Local Wrangler
+returned the root redirect and `noindex`, rendered the BW-27 shape-legend example, verified
+keyboard toggling and the complete source download, and passed the gallery browser-history
+check. This candidate does not contain the newer sharing viewer, and no files were uploaded.
 
 ### BW-40 — Dashboard docs: subplots or many charts, responsive sizing · S · M
 
@@ -540,11 +817,47 @@ Carried over (`plan.md` L1745): the rule was never written. The generated API re
 reading `.d.ts` files both depend on it. Start as a warning with a ratchet on the count.
 **Done when** the rule runs in `pnpm lint` and the count can only go down.
 
+**Status (2026-12-08):** `pnpm lint` checks nonempty `@example` tags at public declarations,
+following aliases and namespace re-exports across published entrypoints. Existing omissions
+are warnings. New omissions, stale baseline entries and CI baseline additions fail the check.
+
 ### BW-42 — Python package hygiene: public Plotly API, `py.typed`, ruff · S · M
 
 V2-H6: `renderer.py` imports the private `plotly.io._base_renderers`, which breaks without notice
 on a plotly release, and the package ships no `py.typed` and runs no ruff or mypy.
 **Done when** V2-H6 is ticked.
+
+**Status (2026-12-08):** The package uses Plotly's public renderer imports, ships `py.typed`,
+and checks all 14 source files with Ruff and strict mypy at the Python 3.10 language target.
+CI also type-checks a consumer against the installed wheel outside the repository. The local
+wheel was built from the sdist and passed both installed checks. Python 3.14 passed all 56
+tests, including the saved notebook and nbconvert test and the optional app adapters. Python
+3.10 with Plotly 5 passed the installed smoke and 24 bridge tests, with 3 optional tests skipped.
+Not published.
+
+**Release-candidate port:** The older 17-package tree already imported the public Plotly renderer,
+but strict mypy reported 88 errors across nine modules and the wheel lacked the PEP 561 marker.
+The port adds checked annotations and `py.typed` without importing the newer widget features.
+Ruff and strict mypy passed on all 11 checked files, and the installed wheel's type check both
+accepted valid usage and rejected a non-figure and a non-mapping update. Python 3.10, 3.12 and
+3.14 each passed 37 tests, with two optional skips per lane. A lane with the optional dependencies
+passed all 39 tests and checked the installed Dash and Panel adapters. The wheel built from the
+exact npm archive and its sdist preserved the marker and version stub and passed strict Twine.
+The port is in `de78649c` alongside BW-13, BW-17, and BW-38 in the
+`verified-pr57-small-story-review.bundle` handoff. A clean import verified a fast-forward from
+PR #57. The set of 17 publishable npm packages is unchanged, and nothing was pushed.
+
+**Exact-wheel host check:** `0.1.0a1` passed Ruff, strict mypy and installed-wheel types on
+candidate `1528909b`. Fresh kernels executed all 14 learning notebooks and 24 gallery variants,
+and both JupyterLab 4.6.4 and Notebook 7.6.3 rendered all 38 inputs with matching source digests.
+Notebook 7 reported a model-initialization error on `themes-labels` in the first run. That
+notebook and the remaining inputs passed in fresh sessions. JupyterLite 0.8.8 with browser
+Python 3.14.2 loaded the identical wheel, rendered the test chart, delivered a click to Python,
+and redrew a restyle. A rerun left one widget view. Colab, VS Code and saved static output are
+not covered by this check. See `verified-pr57-python-hosts.tar.gz` for the reports.
+With the optional dependencies installed, the exact wheel passed all 39 tests without skips.
+The installed Dash adapter emitted JSON with the original typed-array values, and Panel
+preserved the same values as raw bytes. Both JavaScript assets were present in the wheel.
 
 ## Repository hygiene
 
@@ -578,6 +891,10 @@ their exact tips under `refs/holochart/archive/bw44/`. No remote refs were chang
 `docs/planning/carried-over.md` marks 190 open checkboxes of the archived plans as untriaged: done,
 obsolete or still open is unknown. Mark each one, and move the still-open ones into v2 or v3. This
 file already took the cheap ones. **Done when** no row says untriaged.
+
+**Status (2026-12-08):** Reviewed all 190 rows in the [carried-over ledger](docs/planning/carried-over.md).
+Each open row links to its checklist in v2 or v3, and the duplicate dendrogram requests share
+one deliverable. A completed local implementation is not counted as a deployment.
 
 ### BW-46 — npm trusted publishing (OIDC); retire the token · XS · L
 
@@ -682,8 +999,87 @@ The full Node 26 coverage run seeded with the exact PR-candidate SHA passed all 
 with 9,399 tests passing and two skipped. The OIDC registry check still reports only
 `@mk7s/holochart-export` as missing.
 
-**Remaining owner steps.** Approve updating [source PR #57](https://github.com/holochart/holochart/pull/57)
-to the tested integration candidate and wait for its real CI checks. After merging it, verify
+The handoff bundle was imported into a clean repository containing only the current source PR
+head. It reproduced `55fc4a1f` and verified a fast-forward from PR #57 without touching the
+working checkout. This bundle is the tested 17-package candidate. It does not contain the
+newer docs and Python changes from the 18-package workspace.
+
+A scratch audit found that the current workspace's only additional npm package is
+`@mk7s/holochart-mcp`. Of nine selected newer small-story commits, seven applied in order
+without a conflict on the tested candidate. BW-37 needs its navigation gate added without
+dropping the existing search-accessibility plugin. BW-16 needs its API Extractor update
+ported without reverting the candidate's newer `diff` dependency. This was a patch
+applicability check, not a new release candidate or a hosted CI result.
+
+Both conflict resolutions were subsequently tested on an isolated checkout of `55fc4a1f`.
+BW-37 preserves the search-accessibility plugin. Two navigation tests passed, the live
+navigation lint reported no findings, and a real VitePress fixture rejected a linked stub
+before building as a draft. BW-16 preserves `diff` 9.0.0 and uses API Extractor 7.60.2 with
+TypeScript 6.0.3. The offline frozen install, all 17 package builds, and all 26 API report
+checks passed. The combined patch reapplies cleanly to the original candidate. No branch
+was advanced, and the remaining newer changes were not added to that patch.
+
+**Combined small-story check (2026-12-08).** The two resolved ports plus the other seven
+selected commits now apply together to `55fc4a1f` in an isolated checkout. This covers
+BW-14, BW-16, BW-18, BW-20, BW-23, BW-37, BW-39, and BW-40. A fresh application of the
+32-file patch reproduced the checked files byte for byte. The local build passed for all
+17 packages, with all 26 API reports and all 73 size budgets passing. The gzipped classic
+bundle was 708.93 kB against 712.5 kB, and the 3D add-on was 120.68 kB against 121 kB.
+Node 26 met the coverage floors with 9,408 tests passing and two skipped. The dedicated
+hover shard passed all 38 tests, Axe passed 35, and the two text CSP cases passed in
+Chromium, Firefox, and WebKit. The dashboard example resized its canvas backing stores
+from 442 to 320 pixels when just the container narrowed and removed both canvases on
+teardown. Workflow lint and local Pages staging tests passed. This is an optional patch
+on the 17-package baseline, not a test of the full newer workspace or a hosted deployment.
+
+**Combined candidate pack (2026-12-08).** A clean archive with the selected patch applied
+installed frozen on Node 22, versioned and produced 17 `0.1.0-alpha.1` tarballs. All archive
+digests and manifests matched the plan. Compared with the original candidate, only the chart,
+core and runtime have changed executable files. Publint, Are the Types Wrong, the installed
+export entry point and all ten installed-package fixtures passed. The Python sdist and its wheel
+built from the exact chart tarball, passed strict Twine checks, and the installed Python wheel
+reported the expected npm and Python versions. OIDC preflight still stops on the unregistered
+`@mk7s/holochart-export` name. The combined candidate is `267a53f2` in the
+`verified-pr57-selected-s-stories.bundle` handoff. Its tree matches the pack input, and a clean
+repository containing only the source PR's ancestry imported it as a fast-forward. The original
+candidate and both GitHub PRs are unchanged.
+
+**Shape-legend candidate (2026-12-08).** `3e2b9a21` includes the later verified
+small-story ports, including Plotly aliases, image descriptions, map polish, and shape legends
+with styled selections. The `verified-pr57-shapes-review.bundle` handoff imported as a
+fast-forward of the unchanged source PR. A separate Node 22 rehearsal built 17 coordinated
+`0.1.0-alpha.1` archives. The checksums, CycloneDX SBOM, both package linters, the clean npm
+export probe, all ten installed-package fixtures, and all 26 API reports passed. The Python
+sdist and `0.1.0a1` wheel built from the exact chart tarball passed strict Twine validation and
+an installed-wheel smoke test. Read-only OIDC preflight still rejects only
+`@mk7s/holochart-export` because the package name is not registered. Neither PR was changed.
+
+**Current 17-package candidate (2026-12-08).** `6357ced6` adds the production docs handoff
+and passes the docs quality gates. The `verified-pr57-docs-ready.bundle` imported as a
+fast-forward of the unchanged source PR. Repacked all 17 `0.1.0-alpha.1` archives on Node 22
+and verified their checksums, SBOM, package linters and all ten installed-package fixtures.
+All 75 size checks and 26 API reports passed. The classic script remains 708.91 kB gzipped
+against 712.5 kB. The Python wheel built from the exact chart tarball passed strict Twine,
+the clean installed smoke test, and a byte comparison with the browser-tested offline widget.
+OIDC preflight still identifies only `@mk7s/holochart-export` as unregistered. Nothing was
+pushed, deployed or published.
+
+**Required-check follow-up:** `1528909b` fixes the two test-only type errors uncovered on both
+Three.js matrix lanes. Both lanes passed all typechecks, package builds, 9,433 unit tests and
+all 56 browser tests. Fresh, uncached package builds on Node 22 and Node 26 produced all 402
+executable JavaScript files with identical bytes. The coverage runs passed on both Node versions,
+with 9,433 tests and two skips each, so the Node 22 coverage replay used byte-identical executable
+files from the cached build. Lint, config usage, formatting and tooling typechecks also passed.
+`verified-pr57-required-gates.bundle` imports as a fast-forward of the unchanged PR head, and
+the two test-only edits do not affect the previously verified release packages.
+
+The follow-up `01685f1` changes only the large-graph interaction fixture. The
+`verified-pr57-graph-witness.bundle` handoff includes it and imports as a fast-forward of
+the unchanged source PR. The exact package archives and Python wheel are unchanged.
+
+**Remaining owner steps.** Select which candidate to send to
+[source PR #57](https://github.com/holochart/holochart/pull/57) and wait for its real CI checks.
+After merging it, verify
 that Changesets regenerates [version PR #56](https://github.com/holochart/holochart/pull/56)
 with the coordinated package versions and export package. The current version PR has no
 reported checks. If the regenerated PR has none, use the maintainer trigger in

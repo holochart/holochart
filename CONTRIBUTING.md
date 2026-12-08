@@ -50,6 +50,7 @@ Run everything from the repository root.
 | `pnpm test:visual:update`  | Rewrite visual baselines (same as `pnpm test:visual -u`)       |
 | `pnpm test:visual:report`  | Summarize the last visual run: pixelmatch vs exact diffs       |
 | `pnpm test:bundle`         | Build `@mk7s/holochart` and smoke-test its IIFE in Chromium    |
+| `pnpm test:maps`           | Check tile maps in Chromium with local fixtures               |
 | `pnpm size`                | Build packages and check bundle-size budgets (size-limit)      |
 | `pnpm api:report`          | Build packages and regenerate the API reports (`api-reports/`) |
 | `pnpm api:check`           | Build packages and fail if an API report is out of date        |
@@ -284,6 +285,10 @@ positive, disable it on that line with a comment explaining why.
 ESLint 10 flat config (ESLint recommended, typescript-eslint recommended, eslint-config-prettier,
 plus the local rule above) and Prettier 3 (single quotes, 100-column width, trailing commas). Run
 `pnpm lint` and `pnpm format` before pushing; CI runs `pnpm format:check`.
+Every new public package export needs a nonempty TSDoc `@example` at its declaration. Existing
+missing examples are warnings tracked by declaration. After adding examples or removing public
+exports, run `pnpm lint:examples:prune` and include the smaller baseline in your change. CI
+checks it against the base revision so a fixed entry cannot be traded for a different warning.
 
 ## Branching and commits
 

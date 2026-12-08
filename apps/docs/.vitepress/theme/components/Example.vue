@@ -20,6 +20,7 @@ import { exampleAnchor } from '../example-anchor.ts';
 import { claimLiveSlot, rebalance } from '../live-examples.ts';
 import { withBase } from 'vitepress';
 import ExampleSource from './ExampleSource.vue';
+import ExampleShare from './ExampleShare.vue';
 
 type Runtime = typeof import('../example-runtime.ts');
 type Handle = import('../example-runtime.ts').ExampleHandle;
@@ -64,6 +65,7 @@ let releaseSlot: (() => void) | undefined;
 let generation = 0;
 let unmounted = false;
 let runtime: Promise<Runtime> | undefined;
+let shareChart: (() => import('@mk7s/holochart').Chart | undefined) | undefined;
 
 const sandboxHref = computed(() => {
   const baseUrl = __HOLOCHART_SANDBOX_URL__;
@@ -117,7 +119,10 @@ async function start(): Promise<void> {
     if (stale() || !stage.value) return;
     handle = mod.run(stage.value);
     await handle.ready;
-    if (!stale()) status.value = 'ready';
+    if (!stale()) {
+      shareChart = () => stage.value && rt.getExampleChart(stage.value);
+      status.value = 'ready';
+    }
   } catch (err) {
     if (stale()) return;
     releaseSlot?.();
@@ -231,6 +236,8 @@ onBeforeUnmount(() => {
         </a>
       </div>
     </div>
+
+    <ExampleShare v-if="status === 'ready' && shareChart" :chart="shareChart" />
 
     <div
       v-show="sideBySide || tab === 'preview'"

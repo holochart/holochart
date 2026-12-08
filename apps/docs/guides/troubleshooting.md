@@ -112,14 +112,15 @@ chart.on('webglcontextrestored', () => console.info('chart is back'));
 **Symptom:** a trace is missing, and the console has a warning such as:
 
 ```text
-[holochart] data[0].type: unknown trace type 'scattergl'; did you mean 'scatter'? (the trace is hidden)
+[holochart] Ignored input:
+data[0].type: unknown trace type 'scater'; did you mean 'scatter'? (the trace is hidden)
 ```
 
 The chart draws without that trace. The cause is one of these:
 
 - **A typo.** The warning suggests the nearest registered type.
-- **A Plotly trace type that Holochart doesn't have.** `scattergl` and `scatterpolargl` are
-  `scatter` and `scatterpolar` here. Tile maps, ternary, Smith and carpet traces are not
+- **A Plotly trace type that Holochart doesn't have.** The old GL aliases work unchanged, but
+  tile maps, ternary, Smith and carpet traces are not
   available; the [compatibility table](/reference/plotly-compat#trace-types) lists every type.
 - **A map without the map package.** `scattergeo`, `choropleth` and `layout.geo` are in a
   package the full bundle leaves out. Add `import '@mk7s/holochart/geo'`: see

@@ -2,6 +2,25 @@
 export const PAGES_FREE_FILE_LIMIT = 20_000;
 export const PAGES_ASSET_BYTE_LIMIT = 25 * 1024 * 1024;
 export const LEAN_PAGE_REWRITE = '/holochart/assets/:page.lean.js /holochart/assets/:page.js 200';
+export const SHARING_PAGES = ['v/', 'playground/'];
+export const SHARING_VIEWER_SCRIPTS = [
+  'frame.js',
+  'holochart.iife.min.js',
+  'holochart-a11y.iife.min.js',
+  'holochart-raster.iife.min.js',
+  'holochart-selection.iife.min.js',
+  'holochart-svg-export.js',
+  'holochart-pptx-export.js',
+];
+
+/** Catch stale full builds before uploading them, including when --skip-build is used. */
+export function missingSharingAssets(files) {
+  return [
+    ...SHARING_PAGES.map((route) => `${route}index.html`),
+    ...SHARING_VIEWER_SCRIPTS.map((file) => `viewer-assets/${file}`),
+  ].filter((file) => !files.has(file));
+}
+
 const leanPage = /^assets\/[^/]+\.lean\.js$/;
 
 /** VitePress hydrates with a lean page chunk, then uses the full chunk on navigation. */

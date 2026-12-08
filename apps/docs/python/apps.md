@@ -40,16 +40,27 @@ if event and event["selected_points"]:
     st.write(f"{sum(len(v) for v in event['selected_points'].values())} points selected")
 ```
 
-`st_holochart(figure, *, config=None, width=None, height=None, hover_events=False, key=None)`
+`st_holochart(figure, *, config=None, width=None, height=None, hover_events=False, key=None, theme=None)`
 returns `None` until the user clicks, selects or zooms; then the script reruns and it returns a
 dict of the event values. A rerun with the same figure keeps the chart and its zoom; a changed
 figure redraws it. Numeric columns are sent as binary arguments, not JSON. With
 `hover_events=True` every hover reruns the script, so leave it off unless you need it.
 `selected_points` arrives as lists keyed by trace index as a string (`{"0": [0, 1]}`).
 
-Importing Streamlit makes its own Plotly template the default, with placeholder colors that only
-`st.plotly_chart` fills in. `st_holochart` draws such figures with plotly.py's default template
-instead, so they look as they do in Jupyter; a template the figure sets itself is kept.
+Importing Streamlit makes its own Plotly template the default. Holochart fills in its
+color placeholders from the active host theme. On Streamlit versions whose iframe message
+does not carry chart palettes, the Python bridge forwards the categorical, sequential, and
+diverging colors from app configuration. A figure with a different explicit Plotly template
+keeps that template unless you pass `theme="auto"`.
+
+The widget, Streamlit function, Dash component, and Panel pane all accept `theme="auto"`.
+Use `holochart.set_theme("auto")` to opt in for new charts across these hosts. Figures without
+a template already follow the host by default. Use `theme="default"` to keep that per-figure
+behavior. Set `theme="light"`, `theme="dark"`, or a built-in template name to fix a chart's look.
+
+Holochart reads CSS from notebook and app hosts where it is available. For GPU text, a
+non-bundled font family still needs a [registered font file](/fundamentals/styling-themes#web-fonts)
+to render with that exact face.
 
 ## Dash
 
