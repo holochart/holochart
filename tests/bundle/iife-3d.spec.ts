@@ -24,7 +24,7 @@ test('3D add-on bundles only 3D code', () => {
   const sources = mapSources(BUNDLE_3D);
   const shared = sources.filter(
     (s) =>
-      !/(?:traces-3d\/src\/|render\/src\/primitives\/|render\/src\/(?:precision|core\/dispose)\.ts$|^\.\.\/src\/(?:iife|exports)-3d\.ts$|^\.\.\/src\/view3d\/view\.ts$)/.test(
+      !/(?:traces-3d\/src\/|render\/src\/primitives\/|render\/src\/(?:precision|core\/dispose|effects\/presentation)\.ts$|^\.\.\/src\/(?:iife|exports)-3d\.ts$|^\.\.\/src\/(?:view3d|effects)\/view\.ts$)/.test(
         s,
       ),
   );
@@ -34,6 +34,9 @@ test('3D add-on bundles only 3D code', () => {
   expect(sources.some((s) => s.endsWith('render/src/primitives/mesh-shadows.ts'))).toBe(true);
   // The 2.5D view component's view (`layout.view3d`) comes with render's 2.5D chunk.
   expect(sources.some((s) => s.endsWith('src/view3d/view.ts'))).toBe(true);
+  // So do the presentation effects and the view of `layout.effects` (render's effects chunk).
+  expect(sources.some((s) => s.endsWith('render/src/effects/presentation.ts'))).toBe(true);
+  expect(sources.some((s) => s.endsWith('src/effects/view.ts'))).toBe(true);
   // No three.js (its duplicate-instance warning lives in its core module), no render root.
   const code = readFileSync(resolve(DIST, BUNDLE_3D), 'utf8');
   expect(code).not.toContain('Multiple instances of Three.js');
