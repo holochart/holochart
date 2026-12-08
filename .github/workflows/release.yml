@@ -82,7 +82,7 @@ jobs:
     timeout-minutes: 15
     outputs:
       count: ${{ steps.plan.outputs.count }}
-      version: ${{ steps.plan.outputs.version }}
+      holochart_version: ${{ steps.plan.outputs.holochart_version }}
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
@@ -94,6 +94,9 @@ jobs:
       - name: publint and arethetypeswrong on the release tarballs
         if: ${{ steps.plan.outputs.count != '0' }}
         run: node tests/package/lint.ts --publish-plan release-artifacts/publish-plan.json
+      - name: Verify the Node tools in a clean npm consumer
+        if: ${{ steps.plan.outputs.count != '0' }}
+        run: node tests/package/release-consumer.ts release-artifacts/publish-plan.json
       - name: Upload packed tarballs
         if: ${{ steps.plan.outputs.count != '0' }}
         uses: actions/upload-artifact@v7
@@ -155,10 +158,10 @@ jobs:
       - name: Push tags
         run: git push origin --tags
       - name: Create the GitHub release
-        if: ${{ needs.pack.outputs.version != '' }}
+        if: ${{ needs.pack.outputs.holochart_version != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ needs.pack.outputs.version }}
+          VERSION: ${{ needs.pack.outputs.holochart_version }}
         run: |
           tag="@mk7s/holochart@${VERSION}"
           # Release notes: this version's section of the full bundle's changelog.
@@ -172,7 +175,7 @@ jobs:
   pypi-build:
     name: build holochart-py
     needs: [pack, publish]
-    if: ${{ needs.pack.outputs.version != '' && vars.PYPI_PUBLISHING == 'true' }}
+    if: ${{ needs.pack.outputs.holochart_version != '' && vars.PYPI_PUBLISHING == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -186,7 +189,7 @@ jobs:
           path: release-artifacts/
       - name: Build the sdist and a wheel from it, from the published npm tarball
         env:
-          VERSION: ${{ needs.pack.outputs.version }}
+          VERSION: ${{ needs.pack.outputs.holochart_version }}
         run: |
           python -m pip install build twine
           python packages/holochart-py/release_build.py \

@@ -19,17 +19,20 @@ from a laptop.
    and runs `changeset pack`. It asks npm which versions are unpublished, packs them
    (`workspace:*` becomes the exact version) and picks each one's dist-tag. The job then runs
    `publint` and `arethetypeswrong` on those tarballs (`tests/package/lint.ts`, as the CI
-   `package checks` job does), and its summary lists the publish plan. Unreleased `0.0.0`
-   placeholders are dropped (`.github/scripts/publish-plan.ts`). If nothing is left, the run ends
-   here.
+   `package checks` job does). For the Node export tools and MCP server it also installs the plan's
+   tarballs into a clean npm consumer, resolves dependencies outside the plan from the public
+   registry, and checks the installed entry points. The summary lists the publish plan and omits
+   unreleased `0.0.0` placeholders (`.github/scripts/publish-plan.ts`). If nothing is left, the run
+   ends here.
 5. **Approve.** The `publish to npm` job targets the `npm` environment and waits for a required
    reviewer. It fails immediately if it has no npm credentials: neither the `NPM_TOKEN` secret nor
    `NPM_TRUSTED_PUBLISHING=true`.
 6. **Publish.** `changeset publish --from-pack-dir` publishes the exact tarballs from step 4,
    with npm provenance, under the plan's dist-tag (in pre mode, the pre tag, e.g. `alpha`). It
    creates git tags (`@mk7s/holochart-core@0.1.0-alpha.0`, …), and the job pushes them. The job
-   then creates a GitHub release for `@mk7s/holochart@<version>` from that version's section of
+   creates a GitHub release when the plan publishes a new `@mk7s/holochart` version, using its
    `packages/holochart/CHANGELOG.md`, marked as a prerelease for `-alpha` and similar versions.
+   A tools-only release neither recreates the chart's GitHub release nor runs the PyPI build.
 7. **Afterwards.** The same push to `main` also runs the docs deploy (docs.yml). jsDelivr and unpkg
    serve the new version automatically, for example
    `https://cdn.jsdelivr.net/npm/@mk7s/holochart@<version>/dist/holochart.iife.min.js` and its 3D
@@ -82,6 +85,8 @@ pushes to `main` don't show a failing run in the meantime.
      validates it within two days. See [npm's trusted publisher setup](https://docs.npmjs.com/trusted-publishers/).
      Trust can only be configured after a package exists in the registry. Release new package
      names through the approved first-publish path before moving the entire release plan to OIDC.
+     [npm staged publishing](https://docs.npmjs.com/staged-publishing/) can bootstrap a new name
+     with a public placeholder while maintainers review the actual version with 2FA.
      For an existing package, a signed-in maintainer can use
      `npm trust github <package> --repo holochart/holochart --file release.yml --env npm --allow-publish`.
      See [the npm trust command](https://docs.npmjs.com/cli/v12/commands/npm-trust/) for permissions.

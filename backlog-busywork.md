@@ -446,10 +446,18 @@ the entire workspace for a partial release. The two planned export and MCP tarba
 both package linters, and two tests cover subset selection and missing artifacts.
 The GitHub repository has no `NPM_TRUSTED_PUBLISHING` variable and still has the token in the
 review-protected `npm` environment. This checkout has no authenticated npm maintainer session.
-The pack dry run confirms that `@mk7s/holochart-export` and `@mk7s/holochart-mcp` are the only
-unpublished packages in the current plan. They need their first approved publish before trust
-can be configured. An owner must then configure the publisher bindings near an approved release,
-run the protected publication in OIDC mode, and retire the token only after npm confirms success.
+Do not publish the tools-only `alpha.0` pack. A clean npm install reproduced a missing
+`createShareLink` export in the older public core. The next Changesets plan now moves all 18
+publishable packages in the current workspace to `0.1.0-alpha.1`. Release CI now checks the
+planned tarballs together in a clean npm consumer. The old tools-only plan failed that check
+and a coordinated set of locally packed artifacts passed on Node 22. Fixed a second partial
+release bug by making GitHub release and PyPI steps depend on an actual new `@mk7s/holochart`
+publish, not just matching versions among the tools.
+
+The source and version PRs remain blocked from merging, no publish job is waiting for approval,
+and npm still needs a maintainer session for publisher setup. An owner must approve the bundled
+first release for the new package names, then configure trust, verify a protected OIDC publish,
+and retire the token. No package, token, or npm repository setting changed.
 
 ## Left out, and why
 
