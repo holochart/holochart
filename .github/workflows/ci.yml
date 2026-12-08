@@ -70,6 +70,9 @@ jobs:
           key: vitest-v1-${{ runner.os }}-${{ runner.arch }}-node${{ matrix.node }}-${{ hashFiles('pnpm-lock.yaml', 'vitest.config.ts') }}-${{ github.sha }}
           restore-keys: vitest-v1-${{ runner.os }}-${{ runner.arch }}-node${{ matrix.node }}-${{ hashFiles('pnpm-lock.yaml', 'vitest.config.ts') }}-
       - run: pnpm test:coverage
+      - name: Write coverage summary
+        if: ${{ !cancelled() && hashFiles('coverage/coverage-summary.json') != '' }}
+        run: node scripts/coverage-job-summary.mjs >> "$GITHUB_STEP_SUMMARY"
       - name: Save Vitest's persistent transform cache
         if: ${{ !cancelled() && steps.vitest-cache.outcome == 'success' && steps.vitest-cache.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@v5
@@ -196,7 +199,7 @@ jobs:
   # failed attempt and its trace is uploaded, so flakes stay visible and get fixed. A test that
   # fails twice fails the job.
   interaction:
-    name: interaction (shard ${{ matrix.shard }}/2)
+    name: interaction (${{ matrix.name }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
     container:
@@ -209,15 +212,19 @@ jobs:
       # family here; its counts are exact, so 10 find what 100 find. The nightly workflow
       # (browsers-nightly.yml) runs 100, where the heap-size check also applies.
       LEAK_CYCLES: '10'
+      INTERACTION_SUITE: ${{ matrix.suite }}
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        include:
+          - { name: 'shard 1/2', artifact: '1', suite: regular, args: '--shard 1/2' }
+          - { name: 'shard 2/2', artifact: '2', suite: regular, args: '--shard 2/2' }
+          - { name: '3D hover', artifact: 'hover3d', suite: hover3d, args: '--workers 1' }
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - name: Interaction tests (Chromium + SwiftShader)
-        run: pnpm test:interaction --shard ${{ matrix.shard }}/2
+        run: pnpm test:interaction ${{ matrix.args }}
       # Job summary: totals, failed tests and flaky tests (passed on the retry) with their errors.
       - name: Interaction summary (failed and flaky tests)
         id: summary
@@ -227,7 +234,7 @@ jobs:
         if: ${{ !cancelled() && (failure() || steps.summary.outputs.flaky != '0') }}
         uses: actions/upload-artifact@v7
         with:
-          name: interaction-report-shard-${{ matrix.shard }}
+          name: interaction-report-shard-${{ matrix.artifact }}
           path: |
             playwright-report/interaction/
             playwright-report/interaction.json

@@ -2242,8 +2242,8 @@ Evidence: thresholds cover core, runtime, render and trace `calc*.ts` only
 (`vitest.config.ts:54-67`); components, express, themes and locales have none. The comment at
 `.github/workflows/ci.yml:170` gives a stale spec count. 3D hover specs flake under CPU load.
 
-- [ ] Thresholds for components and express; a published coverage summary.
-- [ ] Isolate the 3D hover specs in their own shard.
+- [x] Thresholds for components and express; a published coverage summary (BW-18).
+- [x] Isolate the 3D hover specs in their own shard (BW-18).
 
 Acceptance: every package under `packages/` has a coverage threshold.
 

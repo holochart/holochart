@@ -56,6 +56,15 @@ export default defineConfig({
       // Plan E20.1 targets, backlog S2.7. Each glob is checked on its own, over all its files.
       thresholds: {
         'packages/core/src/**/*.ts': NINETY,
+        // Initial package floors from the Node 22 coverage run, rounded down with room for
+        // compiler/environment differences. Browser-only UI is also covered in Playwright.
+        'packages/components/src/**/*.ts': {
+          lines: 81,
+          functions: 80,
+          branches: 70,
+          statements: 78,
+        },
+        'packages/express/src/**/*.ts': { lines: 97, functions: 98, branches: 89, statements: 95 },
         // Measured when added (S2.7): runtime 98.9 / 97.1 / 93.9 / 97.2 and render
         // 98.2 / 96.8 / 94.3 / 97.4 (% lines / functions / branches / statements). What the unit
         // suite leaves out is mostly of two kinds. Code that only runs in a browser: the

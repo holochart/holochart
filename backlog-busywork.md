@@ -324,6 +324,12 @@ V2-J3, still open: give the 3D hover specs their own interaction shard (they are
 the most timing-sensitive), and add coverage thresholds for `components` and `express` at their
 measured level. **Done when** V2-J3 is ticked.
 
+**Status (2026-12-08):** Added package-level coverage floors and a CI job summary. The 638
+interaction tests partitioned without overlap into 300, 300 and 38, with all 38 dedicated 3D
+hover tests passing on one Chromium worker. Node 26 passed all 9,621 workspace tests and the new
+coverage floors. Actionlint passed. V2-J3's two bullets are checked, but package-wide floor
+coverage beyond the named packages remains part of the broader acceptance.
+
 ### BW-19 — Make the declaration build reproducible · M · M
 
 Clean builds emit inferred unions in different orders in 4 or 5 packages (carried-over,
