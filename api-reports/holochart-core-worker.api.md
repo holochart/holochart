@@ -1186,14 +1186,14 @@ const xaxisSchema: ObjectNode<{
 
 // Warnings were encountered during analysis:
 //
-// dist/index-rJKqHtWx.d.ts:3868:7 - (ae-forgotten-export) The symbol "TemplatedItemChildren" needs to be exported by the entry point worker.d.ts
-// dist/index-rJKqHtWx.d.ts:3938:5 - (ae-forgotten-export) The symbol "DataArray" needs to be exported by the entry point worker.d.ts
-// dist/index-rJKqHtWx.d.ts:4465:3 - (ae-forgotten-export) The symbol "Locale" needs to be exported by the entry point worker.d.ts
-// dist/index-rJKqHtWx.d.ts:4503:3 - (ae-forgotten-export) The symbol "Template" needs to be exported by the entry point worker.d.ts
-// dist/index-rJKqHtWx.d.ts:4504:3 - (ae-forgotten-export) The symbol "FullAxis" needs to be exported by the entry point worker.d.ts
-// dist/index-rJKqHtWx.d.ts:4507:3 - (ae-forgotten-export) The symbol "FullGrid" needs to be exported by the entry point worker.d.ts
-// dist/index-rJKqHtWx.d.ts:4508:3 - (ae-forgotten-export) The symbol "Subplots" needs to be exported by the entry point worker.d.ts
-// dist/index-rJKqHtWx.d.ts:4515:3 - (ae-forgotten-export) The symbol "ReducedMotion" needs to be exported by the entry point worker.d.ts
+// dist/index-rJKqHtWx.d.ts - (ae-forgotten-export) The symbol "TemplatedItemChildren" needs to be exported by the entry point worker.d.ts
+// dist/index-rJKqHtWx.d.ts - (ae-forgotten-export) The symbol "DataArray" needs to be exported by the entry point worker.d.ts
+// dist/index-rJKqHtWx.d.ts - (ae-forgotten-export) The symbol "Locale" needs to be exported by the entry point worker.d.ts
+// dist/index-rJKqHtWx.d.ts - (ae-forgotten-export) The symbol "Template" needs to be exported by the entry point worker.d.ts
+// dist/index-rJKqHtWx.d.ts - (ae-forgotten-export) The symbol "FullAxis" needs to be exported by the entry point worker.d.ts
+// dist/index-rJKqHtWx.d.ts - (ae-forgotten-export) The symbol "FullGrid" needs to be exported by the entry point worker.d.ts
+// dist/index-rJKqHtWx.d.ts - (ae-forgotten-export) The symbol "Subplots" needs to be exported by the entry point worker.d.ts
+// dist/index-rJKqHtWx.d.ts - (ae-forgotten-export) The symbol "ReducedMotion" needs to be exported by the entry point worker.d.ts
 
 // (No @packageDocumentation comment for this package)
 

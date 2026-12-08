@@ -96,10 +96,10 @@ jobs:
       fail-fast: false
       matrix:
         shard: [1, 2]
-    # Pinned image: the Chromium build and system libraries match @playwright/test 1.63.0, so
+    # Pinned image: the Chromium build and system libraries match @playwright/test 1.65.1, so
     # SwiftShader output is reproducible. Regenerate baselines in this same image (CONTRIBUTING.md).
     container:
-      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
       options: --ipc=host
     env:
       CI: 'true'
@@ -147,7 +147,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     container:
-      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
       options: --ipc=host
     env:
       CI: 'true'
@@ -185,7 +185,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     container:
-      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
       options: --ipc=host
     env:
       CI: 'true'
@@ -226,7 +226,7 @@ jobs:
     timeout-minutes: 20
     # Loads the IIFE CDN build in headless Chromium (SwiftShader) and checks window.Holochart.
     container:
-      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
       options: --ipc=host
     env:
       CI: 'true'
@@ -249,7 +249,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     container:
-      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
       options: --ipc=host
     env:
       CI: 'true'
@@ -300,7 +300,7 @@ jobs:
     # on main opens (or comments on) a tracking issue, so it doesn't pass silently.
     continue-on-error: ${{ matrix.leg == 'latest' }}
     container:
-      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
       options: --ipc=host
     env:
       CI: 'true'
@@ -548,7 +548,7 @@ jobs:
         run: pnpm --filter @mk7s/holochart-docs check:render foundation.spec.ts wave2.spec.ts wave3.spec.ts wave3-content.spec.ts wave4.spec.ts --workers=1 --retries=0
       - name: Upload production site failures
         if: ${{ failure() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: docs-production-report
           path: test-results/docs-render/

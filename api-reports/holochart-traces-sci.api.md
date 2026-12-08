@@ -923,7 +923,8 @@ readonly image: AttrSpec<StyleFunction<string> | readonly string[] | string, rea
 readonly opacity: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
 readonly angle: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
 readonly maxdisplayed: AttrSpec<number, number>;
-readonly aggregate: AttrSpec<"auto" | "density" | false, "auto" | "density" | false>;
+readonly aggregate: AttrSpec<"auto" | "density" | "hexbin" | "kde" | false, "auto" | "density" | "hexbin" | "kde" | false>;
+readonly aggregatesize: AttrSpec<number, number>;
 readonly aggregatethreshold: AttrSpec<number, number>;
 readonly line: ObjectNode<    {
 readonly width: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;

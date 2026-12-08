@@ -118,6 +118,15 @@ async function trackContexts(page: Page): Promise<void> {
   });
 }
 
+test('the search shortcut is decorative and does not change the button label', async ({ page }) => {
+  await page.goto('');
+  await ready(page);
+  const search = page.getByRole('button', { name: 'Search', exact: true });
+  await expect(search.locator('.DocSearch-Button-Keys')).toHaveAttribute('aria-hidden', 'true');
+  await search.click();
+  await expect(page.locator('.VPLocalSearchBox input[type="search"]')).toBeFocused();
+});
+
 for (const [route, title] of [
   ['', 'home'],
   ['gallery/', 'directory'],

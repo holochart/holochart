@@ -166,10 +166,12 @@ export function radialTreeLayout(
   const spanDegrees = Number.isFinite(spanOption) && spanOption !== 0 ? spanOption! : 360;
   const span = (Math.min(360, Math.abs(spanDegrees)) * Math.PI) / 180;
   const direction = spanDegrees < 0 ? -1 : 1;
-  const scale = width > 0 ? Math.min(span / width, TAU / Math.max(width, closed)) : 0;
-  const inset = (span - width * scale) / 2;
-  const angleOf = (v: number): number =>
-    start + direction * (inset + (width > 0 ? turn[v]! - t0 : 0) * scale);
+  // Normalize each gap before scaling so a subnormal raw width does not yield an infinite
+  // scale factor. The fitted width is an angle in [0, TAU].
+  const fittedWidth = width > 0 ? Math.min(span, TAU * (width / Math.max(width, closed))) : 0;
+  const fit = (gap: number): number => (width > 0 ? (gap / width) * fittedWidth : 0);
+  const inset = (span - fittedWidth) / 2;
+  const angleOf = (v: number): number => start + direction * (inset + fit(turn[v]! - t0));
 
   // Step 4: push each ring out until its closest neighbours clear each other.
   const need = new Float64Array(rings);
@@ -183,12 +185,12 @@ export function radialTreeLayout(
     const d = depth[v]! + ringShift;
     const u = previousOn[d]!;
     previousOn[d] = v;
-    if (d > 0 && u >= 0) clear(d, room(u, v), (turn[v]! - turn[u]!) * scale);
+    if (d > 0 && u >= 0) clear(d, room(u, v), fit(turn[v]! - turn[u]!));
   }
   for (let d = 1; d < rings; d++) {
     const a = firstOn[d]!;
     const b = lastOn[d]!;
-    if (a >= 0 && a !== b) clear(d, room(b, a), TAU - (turn[b]! - turn[a]!) * scale);
+    if (a >= 0 && a !== b) clear(d, room(b, a), TAU - fit(turn[b]! - turn[a]!));
     ringAt[d] = Math.max(ringAt[d - 1]! + ringGap(d), need[d]!);
   }
 

@@ -954,6 +954,15 @@ readonly color: AttrSpec<string, string | undefined>;
 readonly width: AttrSpec<number, number>;
 readonly dash: AttrSpec<string, string>;
 readonly lift: AttrSpec<number, number>;
+readonly flow: ObjectNode<    {
+readonly count: AttrSpec<number, number>;
+readonly speed: AttrSpec<number, number>;
+readonly size: AttrSpec<number, number>;
+readonly trail: AttrSpec<number, number>;
+readonly color: AttrSpec<string, string | undefined>;
+readonly opacity: AttrSpec<number, number>;
+readonly time: AttrSpec<number, number | undefined>;
+}>;
 }>;
 readonly connectgaps: AttrSpec<boolean, boolean>;
 readonly marker: ObjectNode<    {
@@ -965,7 +974,8 @@ symbol: AttrSpec<((string & {}) | PrimitiveValue) | StyleFunction<(string & {}) 
 image: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 opacity: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
 angle: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
-aggregate: AttrSpec<"auto" | "density" | false, "auto" | "density" | false>;
+aggregate: AttrSpec<"auto" | "density" | "hexbin" | "kde" | false, "auto" | "density" | "hexbin" | "kde" | false>;
+aggregatesize: AttrSpec<number, number>;
 aggregatethreshold: AttrSpec<number, number>;
 line: ObjectNode<    {
 readonly width: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
@@ -1058,13 +1068,26 @@ export type ScattergeoTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & {
 export interface ScattergeoTraceLine {
     color?: string;
     dash?: string;
+    flow?: ScattergeoTraceLineFlow;
     lift?: number;
     width?: number;
 }
 
 // @public
+export interface ScattergeoTraceLineFlow {
+    color?: string;
+    count?: number;
+    opacity?: number;
+    size?: number;
+    speed?: number;
+    time?: number;
+    trail?: number;
+}
+
+// @public
 export interface ScattergeoTraceMarker {
-    aggregate?: 'auto' | 'density' | false;
+    aggregate?: 'auto' | 'density' | 'hexbin' | 'kde' | false;
+    aggregatesize?: number;
     aggregatethreshold?: number;
     angle?: PerPointNumber;
     autocolorscale?: boolean;
@@ -1105,7 +1128,7 @@ export const tracesGeo: readonly Registrable[];
 
 // Warnings were encountered during analysis:
 //
-// dist/index.d.ts:1207:5 - (ae-forgotten-export) The symbol "ProjectionType" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts - (ae-forgotten-export) The symbol "ProjectionType" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 

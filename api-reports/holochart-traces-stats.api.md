@@ -77,6 +77,86 @@ export function autoCellFontSize(calc: CellTextGrid, texts: readonly CellText[],
 // @internal
 export function axisHoverText(axis: AxisInfo | undefined, l: number, hoverformat: unknown): string;
 
+// @public (undocumented)
+export const beeswarm: SyncTraceModule<BeeswarmCalc, typeof beeswarmAttributes.children>;
+
+// @experimental
+export const beeswarmAttributes: ObjectNode<    {
+readonly x: AttrSpec<DataArray, DataArray | undefined>;
+readonly y: AttrSpec<DataArray, DataArray | undefined>;
+readonly text: AttrSpec<DataArray, DataArray | undefined>;
+readonly side: AttrSpec<"both" | "negative" | "positive", "both" | "negative" | "positive">;
+readonly gap: AttrSpec<number, number>;
+readonly marker: ObjectNode<    {
+readonly size: AttrSpec<number, number>;
+readonly color: AttrSpec<string, string | undefined>;
+readonly colorscale: AttrSpec<ColorScale, ColorScale | undefined>;
+readonly opacity: AttrSpec<number, number>;
+readonly line: ObjectNode<    {
+readonly color: AttrSpec<string, string>;
+readonly width: AttrSpec<number, number>;
+}>;
+}>;
+}>;
+
+// @experimental (undocumented)
+export interface BeeswarmCalc {
+    // (undocumented)
+    readonly length: number;
+    // (undocumented)
+    readonly rows: readonly BeeswarmRow[];
+    readonly spacing: number;
+    // (undocumented)
+    readonly xmax: number;
+    // (undocumented)
+    readonly xmin: number;
+}
+
+// @public
+export function beeswarmDodge(px: Float64Array, d: number, side?: BeeswarmSide, maxOffset?: number): Float64Array;
+
+// @public
+export function beeswarmDodgeSlots(px: Float64Array, d: number, side?: BeeswarmSide, maxOffset?: number): Float64Array;
+
+// @public
+export interface BeeswarmRow {
+    readonly indices: Int32Array;
+    // (undocumented)
+    readonly label: unknown;
+    readonly x: Float64Array;
+    readonly y: number;
+}
+
+// @public (undocumented)
+export type BeeswarmSide = 'both' | 'negative' | 'positive';
+
+// @public
+export type BeeswarmTrace = CommonTraceAttributes & CartesianTraceAttributes & {
+    type: 'beeswarm';
+    x?: DataColumn;
+    y?: DataColumn;
+    text?: DataColumn;
+    side?: 'both' | 'negative' | 'positive';
+    gap?: number;
+    marker?: BeeswarmTraceMarker;
+};
+
+// @public (undocumented)
+export interface BeeswarmTraceMarker {
+    color?: string;
+    colorscale?: ColorScale | readonly (readonly (number | string)[])[] | readonly string[];
+    // (undocumented)
+    line?: BeeswarmTraceMarkerLine;
+    opacity?: number;
+    size?: number;
+}
+
+// @public (undocumented)
+export interface BeeswarmTraceMarkerLine {
+    color?: string;
+    width?: number;
+}
+
 // @public
 type BinSize = Dtick;
 
@@ -1433,6 +1513,76 @@ export interface HistogramTraceYbins {
     start?: unknown;
 }
 
+// @public (undocumented)
+export const horizon: SyncTraceModule<HorizonCalc, typeof horizonAttributes.children>;
+
+// @experimental
+export const horizonAttributes: ObjectNode<    {
+readonly z: AttrSpec<DataArray, DataArray | undefined>;
+readonly x: AttrSpec<DataArray, DataArray | undefined>;
+readonly y: AttrSpec<DataArray, DataArray | undefined>;
+readonly bands: AttrSpec<number, number>;
+readonly origin: AttrSpec<number, number>;
+readonly bandsize: AttrSpec<number, number | undefined>;
+readonly mode: AttrSpec<"mirror" | "offset", "mirror" | "offset">;
+readonly rowgap: AttrSpec<number, number>;
+readonly positive: ObjectNode<    {
+readonly color: AttrSpec<string, string>;
+}>;
+readonly negative: ObjectNode<    {
+readonly color: AttrSpec<string, string>;
+}>;
+}>;
+
+// @experimental (undocumented)
+export interface HorizonCalc {
+    // (undocumented)
+    readonly bands: number;
+    readonly bandsize: number;
+    readonly height: number;
+    readonly length: number;
+    // (undocumented)
+    readonly mode: 'mirror' | 'offset';
+    // (undocumented)
+    readonly origin: number;
+    // (undocumented)
+    readonly rows: readonly HorizonRow[];
+    readonly spacing: number;
+    readonly x: Float64Array;
+}
+
+// @public
+export interface HorizonRow {
+    readonly label: unknown;
+    readonly values: Float64Array;
+    readonly y: number;
+}
+
+// @public
+export type HorizonTrace = CommonTraceAttributes & CartesianTraceAttributes & {
+    type: 'horizon';
+    z?: DataColumn;
+    x?: DataColumn;
+    y?: DataColumn;
+    bands?: number;
+    origin?: number;
+    bandsize?: number;
+    mode?: 'mirror' | 'offset';
+    rowgap?: number;
+    positive?: HorizonTracePositive;
+    negative?: HorizonTraceNegative;
+};
+
+// @public (undocumented)
+export interface HorizonTraceNegative {
+    color?: string;
+}
+
+// @public (undocumented)
+export interface HorizonTracePositive {
+    color?: string;
+}
+
 // @internal
 export function isConstraintContour(trace: FullTrace): boolean;
 
@@ -1924,6 +2074,72 @@ export function recordCellValueStats(z: Float64Array, stats: CellValueStats): vo
 // @internal
 export function recordZExtent(trace: FullTrace, extent: readonly [number, number]): void;
 
+// @public (undocumented)
+export const ridgeline: SyncTraceModule<RidgelineCalc, typeof ridgelineAttributes.children>;
+
+// @experimental
+export const ridgelineAttributes: ObjectNode<    {
+readonly x: AttrSpec<DataArray, DataArray | undefined>;
+readonly y: AttrSpec<DataArray, DataArray | undefined>;
+readonly bandwidth: AttrSpec<number, number | undefined>;
+readonly spanmode: AttrSpec<"hard" | "soft", "hard" | "soft">;
+readonly overlap: AttrSpec<number, number>;
+readonly normalize: AttrSpec<"all" | "row", "all" | "row">;
+readonly fillcolor: AttrSpec<string, string | undefined>;
+readonly colorscale: AttrSpec<ColorScale, ColorScale | undefined>;
+readonly colorby: AttrSpec<"median" | "row", "median" | "row">;
+readonly line: ObjectNode<    {
+readonly color: AttrSpec<string, string>;
+readonly width: AttrSpec<number, number>;
+}>;
+}>;
+
+// @experimental (undocumented)
+export interface RidgelineCalc {
+    readonly length: number;
+    readonly rows: readonly RidgelineRow[];
+    readonly spacing: number;
+}
+
+// @public
+export interface RidgelineRow {
+    // (undocumented)
+    readonly bandwidth: number;
+    readonly density: Float64Array;
+    readonly height: Float64Array;
+    readonly indices: Int32Array;
+    readonly label: unknown;
+    // (undocumented)
+    readonly mean: number;
+    // (undocumented)
+    readonly median: number;
+    readonly peak: number;
+    readonly samples: Float64Array;
+    readonly t: Float64Array;
+    readonly y: number;
+}
+
+// @public
+export type RidgelineTrace = CommonTraceAttributes & CartesianTraceAttributes & {
+    type: 'ridgeline';
+    x?: DataColumn;
+    y?: DataColumn;
+    bandwidth?: number;
+    spanmode?: 'hard' | 'soft';
+    overlap?: number;
+    normalize?: 'all' | 'row';
+    fillcolor?: string;
+    colorscale?: ColorScale | readonly (readonly (number | string)[])[] | readonly string[];
+    colorby?: 'median' | 'row';
+    line?: RidgelineTraceLine;
+};
+
+// @public (undocumented)
+export interface RidgelineTraceLine {
+    color?: string;
+    width?: number;
+}
+
 // @experimental
 export function setStatsWorkerUrl(address: URL | null | string): void;
 
@@ -1958,7 +2174,8 @@ symbol: AttrSpec<((string & {}) | PrimitiveValue) | StyleFunction<(string & {}) 
 image: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 opacity: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
 angle: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
-aggregate: AttrSpec<"auto" | "density" | false, "auto" | "density" | false>;
+aggregate: AttrSpec<"auto" | "density" | "hexbin" | "kde" | false, "auto" | "density" | "hexbin" | "kde" | false>;
+aggregatesize: AttrSpec<number, number>;
 aggregatethreshold: AttrSpec<number, number>;
 line: ObjectNode<    {
 readonly width: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
@@ -2046,7 +2263,8 @@ export interface SplomTraceDimensionAxis {
 
 // @public
 export interface SplomTraceMarker {
-    aggregate?: 'auto' | 'density' | false;
+    aggregate?: 'auto' | 'density' | 'hexbin' | 'kde' | false;
+    aggregatesize?: number;
     aggregatethreshold?: number;
     angle?: PerPointNumber;
     autocolorscale?: boolean;
@@ -2129,7 +2347,10 @@ export function supplyZColoraxisDefaults(layoutIn: Readonly<Record<string, unkno
 export function supplyZColorscaleDefaults(traceIn: Readonly<Record<string, unknown>>, coerce: Coerce, template: Readonly<Record<string, unknown>> | undefined, autoColorDflt?: boolean): void;
 
 // @public
-export type TracesStats = BoxTrace | Histogram2dTrace | Histogram2dcontourTrace | HistogramTrace | ParcatsTrace | ParcoordsTrace | SplomTrace | ViolinTrace;
+export const tracesDistributions: readonly Registrable[];
+
+// @public
+export type TracesStats = BeeswarmTrace | BoxTrace | Histogram2dTrace | Histogram2dcontourTrace | HistogramTrace | HorizonTrace | ParcatsTrace | ParcoordsTrace | RidgelineTrace | SplomTrace | ViolinTrace;
 
 // @public (undocumented)
 export const violin: SyncTraceModule<ViolinCalc, typeof violinAttributes.children>;

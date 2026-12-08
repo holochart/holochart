@@ -45,10 +45,10 @@ project, then install the Chromium version used by Playwright.
 
 ```sh
 npm install @mk7s/holochart-export
-npx playwright@1.63.0 install chromium
+npx playwright@1.65.1 install chromium
 ```
 
-Use `npx playwright@1.63.0 install --with-deps chromium` if your Linux system also needs Chromium's
+Use `npx playwright@1.65.1 install --with-deps chromium` if your Linux system also needs Chromium's
 system libraries. [Playwright browser installation](https://playwright.dev/docs/browsers)
 
 ```ts

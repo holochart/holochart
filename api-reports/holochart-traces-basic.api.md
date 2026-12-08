@@ -1226,7 +1226,8 @@ readonly image: AttrSpec<StyleFunction<string> | readonly string[] | string, rea
 readonly opacity: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
 readonly angle: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
 readonly maxdisplayed: AttrSpec<number, number>;
-readonly aggregate: AttrSpec<"auto" | "density" | false, "auto" | "density" | false>;
+readonly aggregate: AttrSpec<"auto" | "density" | "hexbin" | "kde" | false, "auto" | "density" | "hexbin" | "kde" | false>;
+readonly aggregatesize: AttrSpec<number, number>;
 readonly aggregatethreshold: AttrSpec<number, number>;
 readonly line: ObjectNode<    {
 readonly width: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
@@ -1415,7 +1416,8 @@ export interface ScatterTraceLine {
 
 // @public
 export interface ScatterTraceMarker {
-    aggregate?: 'auto' | 'density' | false;
+    aggregate?: 'auto' | 'density' | 'hexbin' | 'kde' | false;
+    aggregatesize?: number;
     aggregatethreshold?: number;
     angle?: PerPointNumber;
     autocolorscale?: boolean;
@@ -1863,7 +1865,7 @@ export function valueFormatters(calc: BarCalc, xaxis: AxisInfo | undefined, yaxi
 
 // Warnings were encountered during analysis:
 //
-// dist/index.d.ts:464:3 - (ae-forgotten-export) The symbol "ColorscaleChildren" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts - (ae-forgotten-export) The symbol "ColorscaleChildren" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 

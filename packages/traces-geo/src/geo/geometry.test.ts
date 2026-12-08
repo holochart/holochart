@@ -206,12 +206,18 @@ function expectStructure(out: ProjectedPolygons, label: string): void {
 }
 
 /** What the sinks counted while `run` ran. */
-function counted<T>(run: () => T): { result: T; orphans: number; nonFinite: number } {
+function counted<T>(run: () => T): {
+  result: T;
+  orphans: number;
+  orphanArea: number;
+  nonFinite: number;
+} {
   const before = { ...sinkStats };
   const result = run();
   return {
     result,
     orphans: sinkStats.orphanHoles - before.orphanHoles,
+    orphanArea: sinkStats.orphanArea - before.orphanArea,
     nonFinite: sinkStats.nonFinitePoints - before.nonFinitePoints,
   };
 }
@@ -397,16 +403,20 @@ describe('properties in every projection', () => {
     fc.assert(
       fc.property(typeArb, rotationArb, starArb, (type, rotation, polygon) => {
         const view = worldView(type, rotation);
-        const { result: out, nonFinite } = counted(() =>
-          projectPolygons(view.projection, H, polygon),
-        );
+        const {
+          result: out,
+          nonFinite,
+          orphanArea,
+        } = counted(() => projectPolygons(view.projection, H, polygon));
         expect(nonFinite).toBe(0);
         // Every polygon starts with an outer ring: no projection turns the star over. (A star
         // around the point a clip circle hides comes out as the map's outline with a hole.)
         expectStructure(out, type);
         const reference = geoPath(view.projection).area(polygon);
-        // A ring the clip edge inverts is dropped; it is a sliver (see `sink.ts`).
-        expect(Math.abs(filledArea(out) - reference)).toBeLessThan(1e-3 * reference + 1);
+        // geoPath takes the absolute signed area after summing every ring of this polygon. The
+        // render sink drops orphan holes at the clip boundary, so include their signed area again.
+        const withOrphans = Math.abs(filledArea(out) - orphanArea);
+        expect(Math.abs(withOrphans - reference)).toBeLessThan(1e-3 * reference + 1);
       }),
       { numRuns: 400, interruptAfterTimeLimit: 20_000 },
     );

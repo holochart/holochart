@@ -77,7 +77,9 @@ describe('PointIndex', () => {
     const index = new PointIndex(x, y);
     expect(index.size).toBe(2);
     expect(index.nearest(0, 0)).toBe(1);
-    expect(index.nearest(5, 0)).toBe(1); // index 3 is a gap in y
+    expect(index.nearest(4.9, 0)).toBe(1); // index 3 is a gap in y
+    // The valid points are equidistant here. Flatbush may return either one first.
+    expect(index.nearestK(5, 0, 2).toSorted((a, b) => a - b)).toEqual([1, 5]);
     expect(index.nearest(8, 0)).toBe(5);
     expect(index.withinRect(-100, -100, 100, 100)).toEqual([1, 5]);
   });

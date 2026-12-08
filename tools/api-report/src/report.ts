@@ -165,7 +165,8 @@ function declaredName(lines: readonly string[], from: number): string | undefine
  * Turn the report API Extractor wrote for `pkg` into the committed one: LF newlines, sorted union
  * members, a stability note under the header, the effective stability on every top-level
  * declaration (see the module comment), and a note on namespaces re-exported from experimental
- * packages.
+ * packages. Diagnostics retain their file, code and message, but not generated line and column
+ * numbers, which can move when declaration bundling changes.
  *
  * @param experimentalPackages - Names of the workspace packages that are experimental by default.
  */
@@ -207,7 +208,7 @@ export function finishReport(
     if (exported && experimentalNamespaces.has(exported[1]!)) {
       out.push('// @experimental (every export of the package, unless marked @public there)');
     }
-    out.push(line);
+    out.push(line.replace(/^(\/\/ [^\s]+\.d\.[cm]?ts):\d+:\d+( - \(ae-[\w-]+\) )/, '$1$2'));
     if (DO_NOT_EDIT.test(line)) out.push('>', ...headerNote(pkg));
   }
   return `${out.join('\n').trimEnd()}\n`;

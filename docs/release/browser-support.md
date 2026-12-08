@@ -38,44 +38,9 @@ Counts are for the suites as they were that day, without `leak.spec.ts` (see
 | Firefox 155 (Playwright build 1543) | yes, on the GPU ("Apple M1")         | 239 pass, 10 skipped, 1 fixme | 16 pass, 2 fixme |
 | WebKit 26.6 (Playwright build 2359) | yes, on the GPU ("Apple GPU")        | 241 pass, 10 skipped, 1 fixme | 18 pass          |
 
-### Nightly runs
-
-The nightly workflow runs the same suites on Linux
-(`mcr.microsoft.com/playwright:v1.63.0-noble`, no GPU). It has failed every night since it
-started on 2026-10-04. As of the run of 2026-10-11:
-
-- **Firefox has never been tested there.** Headless Firefox gave no WebGL context at all in the
-  container, with or without `webgl.force-enabled`, so every test that draws failed with
-  "WebGL2 is unavailable": 15 of 26 bundle tests and 48 of 49 leak tests, and the interaction
-  legs were cancelled. Under a virtual display (`xvfb-run`) the same Firefox gives a WebGL2
-  context on Mesa's llvmpipe; the workflow now runs its Firefox legs that way. That was checked
-  with a probe in the container, not yet by a nightly run, so what Firefox on Linux really
-  passes is not known. (The nightly runs `main`, which did not have the `xvfb-run` change yet.)
-- **WebKit has WebGL2 there** and passes 518 of 525 interaction tests and 27 of 28 bundle tests.
-  Failing: four `geo.spec.ts` context-loss tests ("the map is drawn again after a restore"),
-  `graph3d.spec.ts` "hovering a node dims what is not its neighbourhood", `surface.spec.ts`
-  "highlight lines go through the hovered point", `export.spec.ts` "encodes JPEG and WebP", and
-  `tests/bundle/notebook.spec.ts`.
-
-Looked into on 2026-11-03, by running the suites in the same container locally:
-
-- Firefox under `xvfb-run`: the interaction suite passed 600 tests, skipped 21 and failed 6 (in
-  15 minutes, unsharded), and the bundle suite passed 32 and skipped 2. The 6 were the
-  `geo.spec.ts` context-loss tests, whose filter for the browser's own loss notice did not
-  match Firefox's wording ("WebGL context was lost."); it does now.
-- `export.spec.ts`: Linux WebKit has a canvas WebP encoder (macOS WebKit and Safari do not), so
-  the test now asks the canvas instead of going by the browser's name.
-- `notebook.spec.ts`: the same `blob:` routing as below; that spec had been missed.
-- Two newer specs, not on `main` yet, failed there too: `scene-clip.spec.ts` is W2, and
-  `registered-scale.spec.ts` compared a reported range exactly, where JavaScriptCore's `Math`
-  gives `3.0000000000000004` for V8's `3`; it now compares to 9 digits.
-- `geo.spec.ts` context loss: known issue [W3](#known-issues).
-- `graph3d.spec.ts` and `surface.spec.ts`: known issue [W2](#known-issues).
-- The Chromium leak run also failed on about half the nights: the `scene` family's 100 rounds
-  ran past their 12-minute budget when both its modes shared the two workers (7.5 minutes on a
-  passing night). `scene` now gets the per-round budget of `geo` and `globe`.
-
-Nothing reports a failed nightly run: it shows only in the Actions tab.
+The nightly workflow runs on Linux in the pinned Playwright container without a physical GPU.
+Firefox needs a virtual display for software WebGL2, so all its jobs run under `xvfb-run`.
+Linux WebKit provides WebGL2 in the same container, with the known differences below.
 
 ### How to run them
 
@@ -103,9 +68,9 @@ These are limits of the test harness or of the browser's API, not of Holochart.
 
 Two tests behave differently per browser instead of skipping:
 
-- `export.spec.ts` "encodes JPEG and WebP": WebKit's canvas has no WebP encoder (neither has
-  Safari), so there `toImage({ format: 'webp' })` must reject with "this browser cannot encode
-  webp". PNG and JPEG work.
+- `export.spec.ts` "encodes JPEG and WebP" detects whether the canvas supports WebP. Linux
+  WebKit does, while Safari may not. Where the encoder is absent, `toImage({ format: 'webp' })`
+  must reject with "this browser cannot encode webp".
 - `axes.spec.ts` "zoom and pan across range breaks": Firefox and WebKit deliver pointer positions
   rounded to whole pixels, Chromium fractional ones, so the pan distance is checked to a pixel
   there instead of to a hundredth.

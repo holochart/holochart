@@ -26,7 +26,14 @@
  * frame, as after a context restore.
  */
 import type { RendererHandle, ThreeWebGLBackend } from './renderer-backend.ts';
-import { Color, SRGBColorSpace, WebGLRenderer, type WebGLRenderer as NativeRenderer } from 'three';
+import {
+  Color,
+  SRGBColorSpace,
+  WebGLRenderer,
+  type BufferGeometry,
+  type Object3D,
+  type WebGLRenderer as NativeRenderer,
+} from 'three';
 import type { RendererDriver, RendererFactory, RendererParameters } from './renderer-driver.ts';
 import { ownRendererTextures } from './texture-ownership.ts';
 import { disposeSafely } from './dispose.ts';
@@ -649,6 +656,19 @@ export class RenderRoot implements ViewportHost {
     // three.js calls preventDefault() itself, which is what allows the context to be restored.
     this.#contextLost = true;
     this.#syncPaused();
+    // Three replaces its buffer cache on restore but leaves the old geometry dispose listeners
+    // attached. Clean up the owned, dynamically resized geometries while deleting the lost GL
+    // handles is still a no-op. Their CPU attributes stay intact for the next upload.
+    const geometries = new Set<BufferGeometry>();
+    for (const viewport of this.#viewports) {
+      viewport.scene.traverse((object: Object3D & { geometry?: BufferGeometry }) => {
+        const geometry = object.geometry;
+        if (geometry?.isBufferGeometry && geometry.userData['holochartReleaseOnContextLoss']) {
+          geometries.add(geometry);
+        }
+      });
+    }
+    for (const geometry of geometries) disposeSafely(() => geometry.dispose());
     this.#events.emit('contextlost', undefined);
   };
 
