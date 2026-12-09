@@ -39,6 +39,7 @@ jobs:
         env:
           PUBLIC_EXAMPLES_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
       - run: pnpm lint:config
+      - run: pnpm graph:modules --check
       - run: pnpm format:check
 
   typecheck:

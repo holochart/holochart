@@ -667,15 +667,28 @@ and so do the framework wrappers, `<holo-chart>` and the Python widget.
   imports.
 - Every public entry has a size row and a test that proves it contains only what it should.
 
-### PL-R1 — Map the modules and enforce the boundaries · P0 · M
+### PL-R1 — Map the modules and enforce the boundaries · P0 · M · 🟡 Graph and first gates verified (2026-12-09)
 
-- [ ] Generate a dependency graph of every package's modules, and check it into the docs as a
+- [x] Generate a dependency graph of every package's modules, and check it into the docs as a
       diagram, regenerated in CI.
 - [ ] Lint rules: no imports from one trace family into another, no barrel files that re-export
       heavy modules, no side effects at import except registration modules listed in
       `sideEffects`.
 - [ ] A bundle test per entry, like the add-on build check that each add-on contains only its
       own modules: the scatter entry contains no bar, pie or table code.
+
+**Status (2026-12-09):** The [dependency diagrams](docs/perf/module-dependencies.md) cover
+1,395 production JS/TS source modules across 19 packages, with 6,187 import edges. The package
+diagram distinguishes runtime, lazy and type-only links. The lint job regenerates both diagrams
+in memory and rejects stale files. A separate migration ledger records 176 existing cross-family
+edges. The check rejects new file-to-package edges and requires removing obsolete entries.
+It does not remove existing coupling or check individual bindings on a grandfathered edge.
+
+The source-condition bundle tests passed for the runtime alone and for scatter and bar
+individually. They inspect all emitted chunks, including lazy ones, and reject sibling trace
+code. The full barrel and import-side-effect rules and the checks for every public trace
+entry are still open. The bundle probe also found pie pulling modules from bar and table
+pulling modules from scatter, candidates for the shared code extraction in PL-R3.
 
 ### PL-R2 — One import per chart type · P0 · L
 
