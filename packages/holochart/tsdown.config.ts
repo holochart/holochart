@@ -41,19 +41,26 @@ const FONT_FILES_MODULE = /[\\/]render[\\/]src[\\/]fonts[\\/]default-font-files\
 const SCRIPT_FONT_FILES = fileURLToPath(
   new URL('../render/src/fonts/default-font-files.script.ts', import.meta.url),
 );
+const STANDALONE_FONT_FILES = fileURLToPath(
+  new URL('../render/src/fonts/default-font-files.full.ts', import.meta.url),
+);
 
 /**
  * IIFE only: resolve the default font's faces to the OTF files shipped next to the script
  * (`dist/fonts/`) instead of the ESM build's lazy `data:` URL chunks, which a single-file bundle
  * would inline (four fonts, ~720 kB) — see render's `src/fonts/default-font-files.script.ts`.
  */
-function scriptFontFilesPlugin() {
+function scriptFontFilesPlugin(standalone = false) {
   return {
     name: 'holochart:script-font-files',
     resolveId(source: string, importer: string | undefined) {
       if (!importer || !source.endsWith('default-font-files.ts')) return null;
       const id = path.resolve(path.dirname(importer), source);
-      return FONT_FILES_MODULE.test(id) ? SCRIPT_FONT_FILES : null;
+      return FONT_FILES_MODULE.test(id)
+        ? standalone
+          ? STANDALONE_FONT_FILES
+          : SCRIPT_FONT_FILES
+        : null;
     },
   };
 }
@@ -197,6 +204,7 @@ export default defineConfig([
     plugins: [
       ...productionPlugins(),
       scriptTraceRendererPlugin(),
+      scriptFontFilesPlugin(true),
       iifeAllWorkersPlugin(),
       iifeAllPdfPlugin(),
     ],

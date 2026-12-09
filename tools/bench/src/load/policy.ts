@@ -50,11 +50,7 @@ const TEXT_WORKER: readonly RequestEntry[] = [
 ];
 
 const FONT_BLOB: readonly RequestEntry[] = [
-  entry(
-    'blob:font',
-    1,
-    'The browser registers the same in-memory font bytes as a CSS FontFace for layout metrics.',
-  ),
+  // PL-B2 registers the inline starter as bytes with CSS rather than loading a font URL.
   entry(
     'blob:xhr',
     1,
@@ -69,11 +65,7 @@ const SCRIPT: readonly RequestEntry[] = [
     'The script-tag build itself (ADR-015), loaded by the page.',
   ),
   // PL-C3 (2026-12-08): no a11y companion request before ready on any of the five charts.
-  entry(
-    'dist/fonts/texgyreheros-regular.otf',
-    1,
-    'PL-B2: fetch the hosted default font once and share its bytes with CSS and the text worker.',
-  ),
+  // PL-B2: no separate font request for these charts' regular Latin labels.
   entry(
     'blob:fetch',
     1,
@@ -86,8 +78,8 @@ const SCRIPT: readonly RequestEntry[] = [
 const ESM: readonly RequestEntry[] = [
   entry(
     'esm/assets/*.js',
-    48,
-    "The app's static and lazy drawing chunks. PL-C3 measured 49 → 48 before ready by moving the summary chunk off the startup path. Track R splits them by chart type.",
+    47,
+    "The app's static and lazy drawing chunks. PL-B2 measured 48 → 47 before ready by embedding the regular Latin subset in the text runtime.",
   ),
   ...FONT_BLOB,
   ...TEXT_WORKER,
@@ -119,8 +111,8 @@ export const STARTUP_REQUESTS: Readonly<Record<RequestKey, readonly RequestEntry
   'esm.bar': ESM,
   'esm.pie': withChunks(
     ESM,
-    50,
-    "The same drawing chunks plus the pie view and legend's per-slice keys. PL-C3 measured 51 → 50 before ready.",
+    49,
+    "The same drawing chunks plus the pie view and legend's per-slice keys. PL-B2 measured 50 → 49 before ready.",
   ),
   'esm.heatmap': ESM,
   'esm.scatter': ESM,

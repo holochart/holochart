@@ -96,7 +96,7 @@ import {
   setDefaultFontFaces,
   setDefaultFontURL,
   type FontFamilyFaces,
-  type TextFontRequest,
+  type GlyphFontRequest,
   type TextFontStyle,
   type TextFontWeight,
 } from './text-fonts.ts';
@@ -242,16 +242,18 @@ export function preloadTextFont(options: {
   style?: TextFontStyle;
   characters?: string | string[];
 }): Promise<void> {
-  const request: TextFontRequest = {
+  const characters = options.characters ?? ' ';
+  const request: GlyphFontRequest = {
     family: options.family ?? TEXT_DEFAULT_FONT.family,
     weight: options.weight,
     style: options.style,
+    text: typeof characters === 'string' ? characters : characters.join(''),
   };
-  const characters = options.characters ?? ' ';
   const faces = loadDefaultFontFaces([request]) ?? Promise.resolve();
   return Promise.all([loadTextEngine(), faces]).then(([engine]) => {
     const preloaded = new Promise<void>((resolve) => {
-      const font = resolveDrawnFontURL(request.family, request.weight, request.style) ?? null;
+      const font =
+        resolveDrawnFontURL(request.family, request.weight, request.style, request.text) ?? null;
       engine.preloadFont({ font, characters }, (info) => {
         // Labels already drawn may be waiting for these glyphs (text-atlas.ts).
         noteGlyphAtlas(info?.sdfTexture);
@@ -381,6 +383,8 @@ export class TextPrimitive implements Primitive<TextData> {
   private pending: Promise<void> = Promise.resolve();
   /** Stops waiting for each typesetting still in flight (see {@link boundTypesetting}). */
   private readonly waits = new Set<() => void>();
+  /** Late font loads do not keep a disposed primitive alive. */
+  private lateFonts?: { owner: TextPrimitive | null; pending: Set<Promise<void>> };
   private disposed = false;
 
   /** Placement must be recomputed on the next frame (per-frame modes). */
@@ -532,6 +536,10 @@ export class TextPrimitive implements Primitive<TextData> {
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    if (this.lateFonts) {
+      this.lateFonts.owner = null;
+      this.lateFonts.pending.clear();
+    }
     // Nothing is left to draw: `ready` no longer waits for typesetting in flight.
     for (const stop of [...this.waits]) stop();
     this.unwatchAtlas?.();
@@ -599,13 +607,28 @@ export class TextPrimitive implements Primitive<TextData> {
    */
   private missingFonts(data: TextData, retryFailed: boolean): Promise<void> | null {
     if (!this.usesDefaultFont || !defaultFontFacesPending(retryFailed)) return null;
-    const requests = new Map<string, TextFontRequest>();
+    const requests: GlyphFontRequest[] = [];
     for (const label of data.labels) {
-      for (const r of labelFontRequests(label, data.style)) {
-        requests.set(`${r.style}|${r.weight}|${r.family}`, r);
-      }
+      for (const r of labelFontRequests(label, data.style, true)) requests.push(r);
     }
-    return requests.size > 0 ? loadDefaultFontFaces(requests.values(), { retryFailed }) : null;
+    return requests.length > 0
+      ? loadDefaultFontFaces(requests, {
+          retryFailed,
+          background: this.context.progressiveFonts === true,
+          onBackgroundLoad: (load) => this.refreshAfterFont(load),
+        })
+      : null;
+  }
+
+  private refreshAfterFont(load: Promise<void>): void {
+    const state = (this.lateFonts ??= { owner: this, pending: new Set() });
+    if (state.pending.has(load)) return;
+    state.pending.add(load);
+    void load.then(() => {
+      state.pending.delete(load);
+      const owner = state.owner;
+      if (owner?.batch) owner.track(owner.syncWhenFontsReady(owner.batch));
+    });
   }
 
   /**

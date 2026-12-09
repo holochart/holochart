@@ -275,8 +275,9 @@ For plain HTML, load the classic build from a CDN. Pin the exact version: a rang
 In a build with family companions, basic charts run from the core script, which loads other trace
 families from the same directory when a figure needs them. To start a companion download before
 you have the figure, call `Holochart.preload(['heatmap'])`. Use `holochart-all.iife.min.js` when
-you need one standalone script, with the default fonts and geo data embedded. The smaller core
-loads its default fonts from the same place it was loaded from. For
+you need one standalone script, with the full default fonts and geo data embedded. The smaller
+core embeds the regular Latin subset and loads additional font files from beside the script as
+needed. For
 [3D scenes](/fundamentals/3d-scenes), add this script **after the main one** and before your
 chart code, from the same version. The all-in-one script already includes it.
 
@@ -331,8 +332,13 @@ preload the exact pinned URL, using the same `crossorigin` mode on the preload a
 <script defer src="/my-chart.js"></script>
 ```
 
-Preload a font only if the first chart will use that face. For a CSS font-face request, use a
-font preload with the same version and origin as the script.
+A build with the embedded Latin font needs no font preload for the default style and basic
+Latin labels. If labels use another style or need glyphs outside the subset, they can fill in
+after `chart.ready`. Under a content security policy that blocks local blob requests, the
+classic script can use the matching `fonts/holochart-latin-regular.otf` file instead.
+
+Older builds that do not embed the regular face, including alpha.0, can use a font preload
+with the same version and origin as the script. Preload only the face the first chart uses.
 
 ```html
 <link

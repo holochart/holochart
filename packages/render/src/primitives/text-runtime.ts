@@ -16,3 +16,4 @@ export async function loadTextRuntime(): Promise<typeof import('troika-three-tex
     preloadFont: engine.preloadFont,
   };
 }
+export { LATIN_REGULAR } from '../fonts/embedded-latin.ts';

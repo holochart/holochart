@@ -44,6 +44,7 @@ export function mount(runtime: ChartState, config: FullConfig, size: Size): void
       shared: offscreen ? true : config.sharedRenderer,
       // Export charts draw on demand, wherever their host is.
       offscreen: offscreen ? 'draw' : config.offscreen,
+      progressiveFonts: !offscreen,
       ...(pixelRatio === undefined ? {} : { pixelRatio }),
       ...runtime.options.renderRoot,
     });

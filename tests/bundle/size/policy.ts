@@ -1492,6 +1492,30 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     cause:
       'PL-B1 measured 32.06 kB minified plus level-9 gzip for tabular figure constructors and transforms, loaded explicitly rather than before first paint.',
   },
+  {
+    id: 'partial-core-scatter',
+    from: '163.75 kB',
+    to: '166.5 kB',
+    date: '2026-12-08',
+    cause:
+      'PL-B2 measured 163.78 → 165.67 kB. Coverage-aware measurement and nonblocking font selection run at layout time. The regular Latin font bytes remain in the lazy text runtime, not the initial entry.',
+  },
+  {
+    id: 'partial-basic',
+    from: '257 kB',
+    to: '260 kB',
+    date: '2026-12-08',
+    cause:
+      'PL-B2 measured 256.55 → 258.82 kB in the basic entry. The same shared glyph coverage and font readiness logic runs at first layout. No font bytes moved into this initial chunk.',
+  },
+  {
+    id: 'text-engine-lazy',
+    from: '49 kB',
+    to: '55 kB',
+    date: '2026-12-08',
+    cause:
+      'PL-B2 measured 42.70 → 53.79 kB. The existing first-use text chunk carries the Latin subset instead of fetching the 86.91 kB full regular font chunk on every default chart. Pages that do not draw text do not download it.',
+  },
 ];
 
 /** Fewest characters a cause can have and still say what grew. */

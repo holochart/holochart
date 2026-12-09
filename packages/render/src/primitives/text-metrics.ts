@@ -130,12 +130,12 @@ export interface FontMetricsOracleOptions {
    * default font, or the built-in default font); identity for other measurers, so the
    * deterministic fallback (node, tests) is unchanged. `null` forces identity.
    */
-  resolveFace?: ((face: TextFace) => TextFace) | null;
+  resolveFace?: ((face: TextFace, text?: string) => TextFace) | null;
 }
 
 /** The measured face for a request: what troika draws ({@link measurementFace}). */
-export function renderedTextFace(face: TextFace): TextFace {
-  const m = measurementFace(face);
+export function renderedTextFace(face: TextFace, text?: string): TextFace {
+  const m = measurementFace(face, text);
   return { family: m.family, weight: m.weight, style: m.style };
 }
 
@@ -310,10 +310,10 @@ export function createFontMetricsOracle(options: FontMetricsOracleOptions = {}):
    * The face to measure with, plus its cache key. Keys use the resolved face, so a registration
    * that changes what is drawn never serves a stale entry even without {@link clear}.
    */
-  const resolve = (font: TextFace): [TextFace, string] => {
+  const resolve = (font: TextFace, text?: string): [TextFace, string] => {
     // Every method resolves its face first, so this counts each measurement asked for.
     measurements++;
-    const face = resolveFace ? resolveFace(font) : font;
+    const face = resolveFace ? resolveFace(font, text) : font;
     return [face, textFaceKey(face)];
   };
 
@@ -348,8 +348,8 @@ export function createFontMetricsOracle(options: FontMetricsOracleOptions = {}):
   };
 
   const measureWidth = (text: string, font: TextFont): number => {
-    const [face, faceKey] = resolve(font);
     const [drawnText, size] = drawn(text, font);
+    const [face, faceKey] = resolve(font, drawnText);
     let max = 0;
     for (const line of drawnText.split('\n')) {
       max = Math.max(max, lineWidth(line, size, face, faceKey));
@@ -357,8 +357,8 @@ export function createFontMetricsOracle(options: FontMetricsOracleOptions = {}):
     return max;
   };
 
-  const vertical = (font: TextFace): FontVerticalMetrics => {
-    const [face, key] = resolve(font);
+  const vertical = (font: TextFace, text: string): FontVerticalMetrics => {
+    const [face, key] = resolve(font, text);
     let v = verticals.get(key);
     if (!v) {
       v = measurer.vertical(face);
@@ -392,8 +392,8 @@ export function createFontMetricsOracle(options: FontMetricsOracleOptions = {}):
   };
 
   const measureAdvance = (text: string, font: TextFont): number => {
-    const [face, faceKey] = resolve(font);
     const [drawnText, size] = drawn(text, font);
+    const [face, faceKey] = resolve(font, drawnText);
     return unitWidth(drawnText, face, faceKey) * size;
   };
 
@@ -402,7 +402,7 @@ export function createFontMetricsOracle(options: FontMetricsOracleOptions = {}):
     measureWidth,
     measureAdvance,
     measureText(text, font, lineHeight = TEXT_DEFAULT_LINE_HEIGHT) {
-      const v = vertical(font);
+      const v = vertical(font, drawn(text, font)[0]);
       // The size scale of a variant applies to everything troika draws, line advance included.
       const size = drawn('', font)[1];
       const lineCount = text.split('\n').length;
@@ -417,8 +417,8 @@ export function createFontMetricsOracle(options: FontMetricsOracleOptions = {}):
       };
     },
     wrapText(text, font, maxWidth) {
-      const [face, faceKey] = resolve(font);
       const [drawnText, size] = drawn(text, font);
+      const [face, faceKey] = resolve(font, drawnText);
       const out: string[] = [];
       for (const hardLine of drawnText.split('\n')) {
         const tokens = hardLine.match(WRAP_TOKEN)?.filter((t) => t.length > 0) ?? [];
@@ -443,8 +443,8 @@ export function createFontMetricsOracle(options: FontMetricsOracleOptions = {}):
       return out;
     },
     ellipsize(text, font, maxWidth, ellipsis = TEXT_ELLIPSIS) {
-      const [face, faceKey] = resolve(font);
       const [drawnText, size] = drawn(text, font);
+      const [face, faceKey] = resolve(font, drawnText);
       return drawnText
         .split('\n')
         .map((line) => ellipsizeLine(line, size, face, faceKey, maxWidth, ellipsis))

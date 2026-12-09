@@ -854,7 +854,7 @@ export interface FontMetricsOracle {
 export interface FontMetricsOracleOptions {
     cacheSize?: number;
     measurer?: TextMeasurer;
-    resolveFace?: ((face: TextFace) => TextFace) | null;
+    resolveFace?: ((face: TextFace, text?: string) => TextFace) | null;
 }
 
 // @public
@@ -867,7 +867,7 @@ export const fonts: {
 };
 
 // @experimental
-type FontURLResolver = (family: string, weight?: TextFontWeight, style?: TextFontStyle) => string | undefined;
+type FontURLResolver = (family: string, weight?: TextFontWeight, style?: TextFontStyle, text?: string) => string | undefined;
 
 // @experimental
 export interface FontVerticalMetrics {
@@ -909,6 +909,11 @@ export function getDefaultFontMetricsOracle(): FontMetricsOracle;
 
 // @experimental
 export function getDefaultFontURL(): string | undefined;
+
+// @experimental
+export type GlyphFontRequest = TextFontRequest & {
+    text?: string;
+};
 
 // @experimental
 export interface GpuCapabilities {
@@ -1586,10 +1591,12 @@ export interface LineStreamArrays {
 }
 
 // @experimental
-export function loadDefaultFontFaces(requests: Iterable<TextFontRequest>, options?: LoadDefaultFontFacesOptions): Promise<void> | null;
+export function loadDefaultFontFaces(requests: Iterable<GlyphFontRequest>, options?: LoadDefaultFontFacesOptions): Promise<void> | null;
 
 // @experimental
 export interface LoadDefaultFontFacesOptions {
+    background?: boolean;
+    onBackgroundLoad?: (load: Promise<void>) => void;
     retryFailed?: boolean;
 }
 
@@ -1845,7 +1852,7 @@ export interface MeasurementFace {
 }
 
 // @experimental
-export function measurementFace(face: Omit<TextFont, 'size'>): MeasurementFace;
+export function measurementFace(face: Omit<TextFont, 'size'>, text?: string): MeasurementFace;
 
 // @experimental
 export function measureText(text: string, font: TextFont, lineHeight?: number): MeasuredText;
@@ -2701,7 +2708,7 @@ export const RELEASE_OFFSCREEN_AFTER_MS = 10000;
 export function renderAreaFor(kind: ViewportKind, rect: Readonly<ViewportRect>, clip: Readonly<ViewportRect> | boolean, canvasWidth: number, canvasHeight: number): ViewportRect;
 
 // @experimental
-export function renderedTextFace(face: TextFace): TextFace;
+export function renderedTextFace(face: TextFace, text?: string): TextFace;
 
 // @experimental
 export interface RendererDriver extends GpuPickRenderer {
@@ -2914,7 +2921,7 @@ export interface ResolvedFontFace {
 }
 
 // @experimental
-export function resolveDrawnFontURL(family: string, weight?: TextFontWeight, style?: TextFontStyle): string | undefined;
+export function resolveDrawnFontURL(family: string, weight?: TextFontWeight, style?: TextFontStyle, text?: string): string | undefined;
 
 // @public
 export function resolveFontFace(family: string, weight?: TextFontWeight, style?: TextFontStyle): ResolvedFontFace | undefined;
@@ -3812,7 +3819,7 @@ export function writeLineSentinel(c: LineCursor, out: LineStreamArrays | undefin
 
 // Warnings were encountered during analysis:
 //
-// dist/index.d.ts:4653:3 - (ae-forgotten-export) The symbol "customSymbolNames" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts:4665:3 - (ae-forgotten-export) The symbol "customSymbolNames" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 

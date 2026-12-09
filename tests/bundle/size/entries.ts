@@ -662,7 +662,8 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     // plumbing, style/a11y hooks: 152.1 kB on CI). Raised to 159 kB on 2026-10-11 (ledger in
     // policy.ts: the bug fixes of backlogv2 V2-A3, 155.18 → 157.31 kB locally). Raised to
     // 163.75 kB on 2026-10-19 (ledger: the runtime's DOM layer for traces, ADR-030).
-    limit: '163.75 kB',
+    // PL-B2 adds the first-frame font selection and redraw logic, measured at 165.67 kB.
+    limit: '166.5 kB',
     imports: [
       { pkg: 'runtime', names: ['createChart', 'register'] },
       { pkg: 'traces-basic', names: ['scatter'] },
@@ -673,8 +674,8 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     // with a dynamic import() on first text use; the same chunk for every entry that has text.
     // Measured 44.2 kB when split out (2026-09-23); budget = measured + ~10%.
     id: 'text-engine-lazy',
-    name: 'text engine (lazy chunk of core + scatter)',
-    limit: '49 kB',
+    name: 'text engine and Latin starter (lazy chunk of core + scatter)',
+    limit: '55 kB',
     lazyOf: 'partial-core-scatter',
     lazyPart: 'text-engine',
   },
@@ -797,7 +798,7 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     // renderer and GPU capability checks, S2.1 and S2.2: 246.4 → 247.3 kB locally, ~248.0 kB on CI).
     // Raised to 252 kB on 2026-10-11 (ledger in policy.ts: the bug fixes of backlogv2 V2-A3,
     // 248.87 → 250.15 kB locally).
-    limit: '257 kB',
+    limit: '260 kB',
     imports: [
       { pkg: 'runtime' },
       { pkg: 'components' },

@@ -213,6 +213,7 @@ test('IIFE draws text with the shipped default font, loading only the faces it u
     const canvasWidth = ctx.measureText('Quarterly revenue').width;
     const oracleWidth = hc.render.measureText('Quarterly revenue', { family, size: 100 }).width;
 
+    await hc.render.preloadTextFont({ family, weight: 'bold', characters: 'Quarterly revenue' });
     await chart.relayout({ 'title.font.weight': 'bold' });
     const bold = labels().filter((l) => l.text === 'Quarterly revenue');
     chart.destroy();
@@ -233,11 +234,8 @@ test('IIFE draws text with the shipped default font, loading only the faces it u
   ]);
   expect(drawn.bold[0]?.font).not.toBe(drawn.plain[0]?.font);
 
-  // Only the faces used were fetched, from next to the script; nothing else left the page.
-  expect(fontRequests(requests).sort()).toEqual([
-    'fonts/texgyreheros-bold.otf',
-    'fonts/texgyreheros-regular.otf',
-  ]);
+  // Regular was embedded. The only requested face is the Latin subset for bold text.
+  expect(fontRequests(requests)).toEqual(['fonts/holochart-latin-bold.otf']);
   expect(requests.filter((url) => !url.startsWith(`${ORIGIN}/`))).toEqual([]);
   expect(errors).toEqual([]);
 });

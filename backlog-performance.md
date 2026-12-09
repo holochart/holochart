@@ -418,9 +418,11 @@ transfers ≤ 70% of today's bytes, measured by PL-M1.
 
 **Status (2026-12-08):** The classic line fixture used one network script, before and after the
 family split. In five cold Chromium runs per build it transferred 619,686 → 489,046 bytes
-(−21.1%). The new total is **55,266 bytes above** the 433,780-byte acceptance target. The
-regular font is still 52,387 bytes of that transfer. Even removing that first-frame request
-would leave 2,879 bytes to save elsewhere.
+(−21.1%). The 489,046-byte total included a 52,387-byte regular font response.
+PL-B2 then replaced that request with the embedded subset. Five subsequent cold line runs
+all used one network script and transferred **447,203 bytes** (−27.8% versus the original
+619,686 bytes). That remains **13,423 bytes above** the 433,780-byte acceptance target.
+The core remains under its 550 kB gzip limit.
 
 The default gzip sidecar fell from 713,790 to 537,796 bytes (−24.7%) and now has a 550 kB cap.
 Each family has its own measured budget and dependency boundary. Scientific traces fetch the
@@ -437,38 +439,39 @@ gzip sidecars passed all seven new or tightened limits. The workspace-wide size 
 stops at the pre-existing C9 error for the missing `traces-map` package row. No release or
 production deployment was made.
 
-### PL-B2 — The default font: smaller, one fetch, not blocking · P0 · S · 🟡 Shared fetch verified (2026-12-08)
+### PL-B2 — The default font: smaller, one fetch, not blocking · P0 · S · 🟢 Verified locally (2026-12-08)
 
 - [x] Fetch the shipped font once, and share the bytes between the CSS `FontFace` used for text
       measurement and the text worker. Restrictive policies retain the direct HTTP fallback.
-- [ ] Ship WOFF2 where the text engine can read it, or decompress WOFF2 in the worker. Otherwise
+- [x] Ship WOFF2 where the text engine can read it, or decompress WOFF2 in the worker. Otherwise
       ship a Latin subset (digits, punctuation, ASCII letters) that is small enough to inline,
       and load the full face only when a label needs a glyph outside the subset.
-- [ ] Combined with decision 5: the first frame doesn't wait on a font download.
+- [x] Combined with decision 5: the first frame doesn't wait on a font download.
 
 Acceptance: the font adds ≤ 15 kB to the first visit, and `ready` doesn't wait on a network
 request for it.
 
-Format pilot (2026-12-08): the full regular face is 52,374 bytes as Brotli-compressed OTF and
-52,144 bytes as WOFF2. WOFF2 alone does not reach the target. A [FontTools subset](https://fonttools.readthedocs.io/en/latest/subset/index.html) with ASCII and common
-chart punctuation measured 9,539 bytes Brotli or 11,181 bytes as Brotli-compressed base64, before
-the loading code. The four faces each fit individually.
+**Status (2026-12-08):** WOFF2 alone measured over 52 kB for the full regular face, so the
+build uses a Latin subset instead. The embedded regular face covers 108 characters, including
+ASCII and common chart punctuation such as the Unicode minus. The font generator checks coverage,
+advance widths and side bearings against the full font. Its data URL is 9,431 bytes Brotli at
+quality 11. The classic build embeds it in the core. ESM includes it in the existing text
+runtime chunk, which the browser doesn't request until the first text draw. That chunk grows
+by 11,086 bytes gzip, replacing the separate 86,910-byte gzip full-font chunk for regular Latin
+charts. Other styles and extended glyphs use their matching on-demand faces.
 
-**Status (2026-12-08):** The classic build shares one HTTP response per used face through a
-local blob URL, including with caching disabled. Chromium and Firefox confirmed that both
-measurement and drawing still work under policies that restrict blob URLs. In six alternating
-desktop line runs per build, the classic font went from two HTTP requests to one on every run.
-The timed harness already cached the second request, so the encoded font response stayed
-52,387 bytes. The startup ledger passed for both deliveries. Classic and ESM first-visit
-medians were 250 → 252 ms and 213 → 217 ms. These are local SwiftShader checks.
+Five cold desktop Chromium runs per case made no separate font request on all five benchmark
+figures in both deliveries. The classic line and bar each transferred 447,203 bytes and the
+ESM line and bar each transferred 570,658 bytes in total. The startup request gate passed
+after the ledger dropped the retired requests. The classic package's gzip sidecar is 549,992
+bytes against its unchanged 550,000-byte cap.
 
-A follow-up private subset probe preserved advance widths and side bearings for 108 retained
-code points. With FontTools' default shaping-feature selection, the upright regular face
-measured 9,521 bytes Brotli as a standalone OTF, or 11,100 bytes as Brotli-compressed base64.
-Keeping every optional layout feature instead raised the inline cost to 16,367 bytes. Neither
-subset was shipped. Glyph-coverage fallback and a first frame that does not await the font are
-still open. The classic script is 713,190 bytes gzip versus 712,989 on the starting tree, both
-above the unchanged 712,500-byte cap. Making room for inline font data remains work.
+Chromium and Firefox confirmed that holding the extended face in flight doesn't hold the
+chart's frame. Regular labels draw first, and the extended label redraws after one full-face
+request. Classic tests also covered restrictive CSP, which can require the hosted subset
+instead of the embedded path. Existing image export still waits for the needed fonts.
+The offline all-in-one script keeps all four full faces embedded. A local package archive
+contained all four subsets, the full faces, and the font license and manifest.
 
 ### PL-B3 — Serve it well: compression, preload, CDN guidance · P1 · S · 🟡 Pack and cache behavior verified, release pending (2026-12-08)
 

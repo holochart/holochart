@@ -22,7 +22,7 @@ for (const { name, csp, drawnURL } of [
   {
     name: 'blocks local blob requests',
     csp: base,
-    drawnURL: /\/fonts\/texgyreheros-regular\.otf$/,
+    drawnURL: /\/fonts\/holochart-latin-regular\.otf$/,
   },
   {
     name: 'allows local blob requests for drawing but not CSS fonts',

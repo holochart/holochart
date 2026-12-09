@@ -1856,3 +1856,14 @@ without budget changes. Full ESM measured 520,616 of 531,560 bytes and classic 2
 
 After the BW-23 contrast fix, the Node 22 rebuild still passed all 78 limits. Full ESM was
 520,719 bytes and classic 2D was 712,008 bytes. No limit changed.
+
+## Sizes after embedding the default Latin font (2026-12-08)
+
+The classic core remains under its 550 kB gzip cap. Its cold Brotli line fixture transfers
+447.20 kB, down from 489.05 kB after the family split, without an HTTP font request.
+The ESM text runtime grows from 42.70 to 53.79 kB gzip against a 55 kB cap. It carries the
+small regular Latin face, so the 86.91 kB full regular font chunk loads only for extended glyphs.
+
+The initial scatter and basic entries carry coverage and redraw logic, but no embedded font
+bytes. They measure 165.67 and 258.82 kB gzip against ledger-backed limits of 166.5 and 260 kB.
+The full ESM entry is 525.29 kB and keeps its 548 kB cap. These are local measurements.
