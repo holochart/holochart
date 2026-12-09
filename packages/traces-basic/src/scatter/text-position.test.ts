@@ -12,16 +12,11 @@ import {
   type SubplotInfo,
   type TracePlotContext,
 } from '@mk7s/holochart-runtime';
+import { plainText } from '../shared/plain-text.ts';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { scatter, type ScatterCalc } from './index.ts';
 import { textLabels } from './plot.ts';
-import {
-  lineCount,
-  plainText,
-  TEXT_LINE_HEIGHT,
-  TEXT_POSITIONS,
-  textPlacement,
-} from './text-position.ts';
+import { lineCount, TEXT_LINE_HEIGHT, TEXT_POSITIONS, textPlacement } from './text-position.ts';
 
 // troika typesets in a worker with browser globals; the view test only needs its object graph.
 // Mocked by path, like the scatter tests: traces-basic does not depend on troika, render does.

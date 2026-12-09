@@ -585,6 +585,7 @@ describe('splom in a chart', () => {
 
   it('describes the matrix for assistive technology', async () => {
     const { c } = await chartOf(figure);
+    await c.describe();
     const text = c.element.textContent ?? '';
     expect(text).toContain('Scatter plot matrix');
     expect(text).toContain('4 samples of 3 dimensions');

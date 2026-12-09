@@ -11,7 +11,7 @@ export function financeScriptViewPlugin() {
         id,
       )?.[1];
       if (!family) return;
-      const expression = "import('../shared/price-view.ts')";
+      const expression = "import('./plot.ts')";
       if (!code.includes(expression)) throw new Error('Price view dynamic import changed');
       found.add(family);
       return (

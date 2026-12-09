@@ -109,11 +109,11 @@ outside the source graph. Leftover specifiers appear as external or unresolved n
 - `@mk7s/holochart-runtime` — 125 source modules
 - `@mk7s/holochart-themes` — 5 source modules
 - `@mk7s/holochart-traces-3d` — 131 source modules
-- `@mk7s/holochart-traces-basic` — 84 source modules
-- `@mk7s/holochart-traces-finance` — 67 source modules
+- `@mk7s/holochart-traces-basic` — 85 source modules
+- `@mk7s/holochart-traces-finance` — 68 source modules
 - `@mk7s/holochart-traces-geo` — 80 source modules
 - `@mk7s/holochart-traces-graph` — 128 source modules
-- `@mk7s/holochart-traces-hier` — 55 source modules
+- `@mk7s/holochart-traces-hier` — 58 source modules
 - `@mk7s/holochart-traces-map` — 8 source modules
-- `@mk7s/holochart-traces-sci` — 58 source modules
-- `@mk7s/holochart-traces-stats` — 146 source modules
+- `@mk7s/holochart-traces-sci` — 66 source modules
+- `@mk7s/holochart-traces-stats` — 152 source modules

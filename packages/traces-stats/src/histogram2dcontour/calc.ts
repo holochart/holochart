@@ -1,18 +1,18 @@
 /**
  * `histogram2dcontour` calc (plan E10.3): bin like `histogram2d` (the automatic bins get one empty
  * bin on each side, so density contours close), then contour the bin grid at the bin centers with
- * the contouring shared with `contour` (`../contour/field.ts`): levels or a constraint, gap
+ * the contouring shared with `contour` (`../shared/contour/field.ts`): levels or a constraint, gap
  * filling, marching squares per level, `line.smoothing`, and the filled or shaded regions. Pure.
  */
 import type { FullTrace } from '@mk7s/holochart-core';
 import { linearExtremes, type CalcContext, type TraceExtremes } from '@mk7s/holochart-runtime';
-import { contourField, emptyContourField, type ContourField } from '../contour/field.ts';
-import { binSamples2d, type Histogram2dCalc } from '../histogram2d/binning.ts';
-import { emptyHistogram2dCalc } from '../histogram2d/data.ts';
-import { recordZExtent } from '../histogram2d/colorscale.ts';
+import { contourField, emptyContourField, type ContourField } from '../shared/contour/field.ts';
+import { binSamples2d, type Histogram2dCalc } from '../shared/binned-grid/binning.ts';
+import { emptyHistogram2dCalc } from '../shared/binned-grid/bin-data.ts';
+import { recordZExtent } from '../shared/grid/colorscale.ts';
 import { fillGaps } from '../shared/contour.ts';
-import { computeContourMaybeAsync, type ContourWorkResult } from '../contour/compute.ts';
-import { calcHistogram2dMaybeAsync } from '../histogram2d/pending.ts';
+import { computeContourMaybeAsync, type ContourWorkResult } from '../shared/contour/compute.ts';
+import { calcHistogram2dMaybeAsync } from '../shared/binned-grid/pending.ts';
 
 /** histogram2dcontour calcdata: the 2D histogram plus its contours. @experimental */
 export interface Histogram2dContourCalc extends Histogram2dCalc, ContourField {}

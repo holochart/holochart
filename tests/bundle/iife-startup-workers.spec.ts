@@ -66,7 +66,8 @@ test('starts text resources at first use and reserves the calc worker for a larg
   const textWorkers = (resources: Resources) =>
     resources.workers.filter(({ blobBytes = 0 }) => blobBytes > 0);
   expect(textWorkers(first)).toHaveLength(1);
-  expect(fontRequests(requests)).not.toHaveLength(0);
+  // ASCII labels use the embedded Latin face without a network font (PL-B2).
+  expect(fontRequests(requests)).toEqual([]);
   expect(first.workers.every(({ url }) => url.startsWith('blob:'))).toBe(true);
   expect(requests.some((url) => url.includes('holochart-stats-calc.js'))).toBe(false);
 

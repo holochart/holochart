@@ -368,7 +368,8 @@ describe('pie view', () => {
     const b = build([{ labels: ['a', 'b', 'c'], values: [3, 2, 1] }]);
     const { ctx, added } = plotContext(b);
     const view = pie.plot!.create(ctx);
-    const pending = added[0]?.ready;
+    const placeholder = added[0];
+    const pending = placeholder && 'ready' in placeholder ? placeholder.ready : undefined;
     expect(pending).toBeInstanceOf(Promise);
     await pending;
     expect(added.filter((p) => p instanceof ArcPrimitive)).toHaveLength(1);
@@ -426,7 +427,8 @@ describe('pie view', () => {
     const b = build([{ labels, values, textposition: 'outside', textinfo: 'label' }]);
     const { ctx, added } = plotContext(b);
     const view = pie.plot!.create(ctx);
-    await added[0]?.ready;
+    const placeholder = added[0];
+    if (placeholder && 'ready' in placeholder) await placeholder.ready;
     expect(added.some((p) => p instanceof LinePrimitive)).toBe(true);
     const next = build([{ labels, values, textposition: 'none' }]);
     view.update(

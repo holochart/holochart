@@ -70,7 +70,8 @@ import {
 import type { LinePathStream } from './line-stream.ts';
 import { aggregateMode, MarkerDensity } from './density-loader.ts';
 import { lineStyle, markerStyle, traceOpacity } from './style.ts';
-import { lineCount, plainText, textPlacement, TEXT_LINE_HEIGHT } from './text-position.ts';
+import { plainText } from '../shared/plain-text.ts';
+import { lineCount, textPlacement, TEXT_LINE_HEIGHT } from './text-position.ts';
 
 export { markerStyle } from './style.ts';
 

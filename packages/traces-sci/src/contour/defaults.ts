@@ -6,7 +6,7 @@
  */
 import type { FullTrace, TraceDefaultsContext } from '@mk7s/holochart-core';
 import { supplyCellTextDefaults, supplyContourDefaults } from '@mk7s/holochart-traces-stats';
-import { isColumnZ, supplyGridDefaults } from '../heatmap/defaults.ts';
+import { isColumnZ, supplyGridDefaults } from '../shared/grid/defaults.ts';
 
 /** Supply `contour` defaults. */
 export function supplyContourTraceDefaults(

@@ -15,14 +15,14 @@ beforeAll(() => sunburstRenderer.preload());
 import { layoutSectors, sectorAt, sunburstGeometry, type SunburstCalc } from './geometry.ts';
 import { sectorHoverPoint, sunburstClick, sunburstHoverPoints } from './hover.ts';
 import { NODE_TEMPLATE, sunburst as sunburstParts } from '../a11y.ts';
-import { nodeContext } from '../hierarchy/format.ts';
+import { nodeContext } from '../shared/hierarchy/format.ts';
 import { sunburst } from './index.ts';
 import { sectorArcs, sectorStyles } from './plot.ts';
 import { contrastColor, layoutSunburstText } from './text.ts';
 import { lerpState, planTween, stateOf } from './tween.ts';
 import { build, defaults, EVE, type Built } from './__testing__/build.ts';
-import type { UniformTextPass } from '../hierarchy/text.ts';
-import { canAnimate } from '../hierarchy/view.ts';
+import type { UniformTextPass } from '../shared/hierarchy/text.ts';
+import { canAnimate } from '../shared/hierarchy/view.ts';
 
 // troika typesets in a worker with browser globals; the view tests only need its object graph.
 // Mocked by path, like pie's tests: traces-hier does not depend on troika, render does.

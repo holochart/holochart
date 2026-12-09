@@ -7,7 +7,7 @@
  * memoized layout per calc ({@link layoutFor}).
  */
 import type { FullLayout, FullTrace } from '@mk7s/holochart-core';
-import { lineColorMapping, mappedCss } from '../parcoords/common.ts';
+import { lineColorMapping, mappedCss } from '../shared/parallel.ts';
 import type { ParcatsCalc } from './calc.ts';
 
 /** Plotly's `categoryLabelPad`, `dimWidth` and `catSpacing`. */

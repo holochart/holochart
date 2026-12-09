@@ -9,7 +9,7 @@ import type { HoverContext, HoverPoint, HoverQuery } from '@mk7s/holochart-runti
 import { barStyle, rgbaToCss } from '@mk7s/holochart-traces-basic';
 import type { PolarCalc } from '../polar/cross-trace.ts';
 import { isAngleInsideSector, polygonScale, TAU } from '../polar/geometry.ts';
-import { polarHoverText, polarPointFields } from '../scatterpolar/hover.ts';
+import { polarHoverText, polarPointFields } from '../polar/point-fields.ts';
 import { barPixels } from './geometry.ts';
 
 function stringAt(v: unknown, i: number): string | undefined {

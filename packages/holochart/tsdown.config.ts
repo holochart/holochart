@@ -72,14 +72,14 @@ function scriptTraceRendererPlugin() {
     name: 'holochart:script-trace-renderer',
     load: {
       filter: {
-        id: /[\\/]traces-(?:stats[\\/]src[\\/](?:contour|parcoords|parcats)|hier[\\/]src[\\/](?:treemap|sunburst|sankey)|finance[\\/]src[\\/]indicator|basic[\\/]src[\\/](?:table|pie))[\\/]renderer\.ts$/,
+        id: /[\\/]traces-(?:stats[\\/]src[\\/](?:shared[\\/]contour|parcoords|parcats)|hier[\\/]src[\\/](?:shared[\\/]hierarchy-rect|sunburst|sankey)|finance[\\/]src[\\/]indicator|basic[\\/]src[\\/](?:table|pie))[\\/]renderer\.ts$/,
       },
       handler: (id: string) => {
         const family = path.basename(path.dirname(id));
         const factory =
           family === 'contour'
             ? 'createContourRenderer'
-            : family === 'treemap'
+            : family === 'hierarchy-rect'
               ? 'rectRenderer'
               : `${family}Renderer`;
         const source = family === 'table' ? './table-trace-view.ts' : './plot.ts';

@@ -33,92 +33,93 @@ function axesAttribute(letter: 'x' | 'y') {
 }
 
 /** @experimental */
-export const splomAttributes = attr.object(
-  {
-    dimensions: attr.items(
-      {
-        visible: attr.boolean({
-          dflt: true,
+export const splomAttributes = /* @__PURE__ */ (() =>
+  attr.object(
+    {
+      dimensions: attr.items(
+        {
+          visible: attr.boolean({
+            dflt: true,
+            editType: 'calc',
+            description:
+              'Whether the dimension is drawn. A hidden dimension keeps its row and column, empty. Forced to `false` without `values`.',
+          }),
+          label: attr.string({
+            editType: 'calc',
+            description:
+              'Label of the dimension: the default title of its axes and the name hover labels give its values.',
+          }),
+          values: attr.dataArray({
+            editType: 'calc',
+            role: 'data',
+            description:
+              'Values of the dimension, one per sample (numbers, dates or categories; typed arrays are used as they are). Every dimension indexes the same samples; the shortest one sets the sample count.',
+          }),
+          axis: attr.object(
+            {
+              type: attr.enumerated({
+                values: ['linear', 'log', 'date', 'category', 'symlog', 'sqrt', 'logit'],
+                accepts: (value) => scales.has(value),
+                editType: 'calc',
+                description:
+                  "Default `type` of the dimension's axes. Without it the type is detected from `values`.",
+              }),
+              matches: attr.boolean({
+                dflt: false,
+                editType: 'calc',
+                description:
+                  "Link the dimension's x and y axes (`matches`), so zooming one zooms the other.",
+              }),
+            },
+            { editType: 'calc', description: "Defaults for the dimension's axes." },
+          ),
+        },
+        {
+          itemName: 'dimension',
           editType: 'calc',
           description:
-            'Whether the dimension is drawn. A hidden dimension keeps its row and column, empty. Forced to `false` without `values`.',
-        }),
-        label: attr.string({
-          editType: 'calc',
-          description:
-            'Label of the dimension: the default title of its axes and the name hover labels give its values.',
-        }),
-        values: attr.dataArray({
-          editType: 'calc',
-          role: 'data',
-          description:
-            'Values of the dimension, one per sample (numbers, dates or categories; typed arrays are used as they are). Every dimension indexes the same samples; the shortest one sets the sample count.',
-        }),
-        axis: attr.object(
-          {
-            type: attr.enumerated({
-              values: ['linear', 'log', 'date', 'category', 'symlog', 'sqrt', 'logit'],
-              accepts: (value) => scales.has(value),
-              editType: 'calc',
-              description:
-                "Default `type` of the dimension's axes. Without it the type is detected from `values`.",
-            }),
-            matches: attr.boolean({
-              dflt: false,
-              editType: 'calc',
-              description:
-                "Link the dimension's x and y axes (`matches`), so zooming one zooms the other.",
-            }),
-          },
-          { editType: 'calc', description: "Defaults for the dimension's axes." },
-        ),
-      },
-      {
-        itemName: 'dimension',
+            'The dimensions of the matrix: one row and one column per dimension, in order (row 0 on top).',
+        },
+      ),
+      text: attr.string({
+        arrayOk: true,
+        dflt: '',
+        editType: 'calc',
+        description: 'Text per sample, shown in hover labels.',
+      }),
+      diagonal: attr.object(
+        {
+          visible: attr.boolean({
+            dflt: true,
+            editType: 'calc',
+            description:
+              'Whether the diagonal cells (each dimension against itself: the samples on a line) are drawn.',
+          }),
+        },
+        { editType: 'calc', description: 'The diagonal cells.' },
+      ),
+      showupperhalf: attr.boolean({
+        dflt: true,
+        editType: 'calc',
+        description: 'Whether the cells above the diagonal are drawn.',
+      }),
+      showlowerhalf: attr.boolean({
+        dflt: true,
+        editType: 'calc',
+        description: 'Whether the cells below the diagonal are drawn.',
+      }),
+      xaxes: axesAttribute('x'),
+      yaxes: axesAttribute('y'),
+      marker: attr.object(markerChildren, {
         editType: 'calc',
         description:
-          'The dimensions of the matrix: one row and one column per dimension, in order (row 0 on top).',
-      },
-    ),
-    text: attr.string({
-      arrayOk: true,
-      dflt: '',
-      editType: 'calc',
-      description: 'Text per sample, shown in hover labels.',
-    }),
-    diagonal: attr.object(
-      {
-        visible: attr.boolean({
-          dflt: true,
-          editType: 'calc',
-          description:
-            'Whether the diagonal cells (each dimension against itself: the samples on a line) are drawn.',
-        }),
-      },
-      { editType: 'calc', description: 'The diagonal cells.' },
-    ),
-    showupperhalf: attr.boolean({
-      dflt: true,
-      editType: 'calc',
-      description: 'Whether the cells above the diagonal are drawn.',
-    }),
-    showlowerhalf: attr.boolean({
-      dflt: true,
-      editType: 'calc',
-      description: 'Whether the cells below the diagonal are drawn.',
-    }),
-    xaxes: axesAttribute('x'),
-    yaxes: axesAttribute('y'),
-    marker: attr.object(markerChildren, {
-      editType: 'calc',
+          'Marker style, the same in every cell: color (per sample, or numbers mapped through `colorscale` with an optional colorbar), size, symbol, opacity, angle and outline.',
+      }),
+      selected: selectionAttributes('selected'),
+      unselected: selectionAttributes('unselected'),
+    },
+    {
       description:
-        'Marker style, the same in every cell: color (per sample, or numbers mapped through `colorscale` with an optional colorbar), size, symbol, opacity, angle and outline.',
-    }),
-    selected: selectionAttributes('selected'),
-    unselected: selectionAttributes('unselected'),
-  },
-  {
-    description:
-      'Scatter plot matrix: every pair of dimensions as a scatter plot, one cell per pair, with linked selection across cells.',
-  },
-);
+        'Scatter plot matrix: every pair of dimensions as a scatter plot, one cell per pair, with linked selection across cells.',
+    },
+  ))();

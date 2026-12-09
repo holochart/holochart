@@ -11,8 +11,8 @@ import type {
   TraceView,
 } from '@mk7s/holochart-runtime';
 import { traceRenderOrder } from '@mk7s/holochart-traces-basic';
-import { FillLayer } from '../box/layers.ts';
-import { rgba, traceOpacity } from '../box/style.ts';
+import { FillLayer } from '../shared/distribution/layers.ts';
+import { rgba, traceOpacity } from '../shared/distribution/style.ts';
 import { bandPolygons, foldedSeries, type HorizonCalc } from './calc.ts';
 
 /** Band `k` of `bands`: the top band is `color`, lower bands mix toward white. */

@@ -18,7 +18,7 @@ import { createChartRegistry, type AxisInfo, type CalcContext } from '@mk7s/holo
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { histogram2dcontour } from '../histogram2dcontour/index.ts';
 import { MAX_CELLS } from './calc.ts';
-import { recordedZExtent } from './colorscale.ts';
+import { recordedZExtent } from '../shared/grid/colorscale.ts';
 import { histogram2d } from './index.ts';
 
 const registry = createChartRegistry().register(histogram2d, histogram2dcontour);

@@ -9,7 +9,7 @@
  * rebuilding them.
  */
 import { attr } from '@mk7s/holochart-core';
-import { lineColorscaleAttributes, traceFont } from './common.ts';
+import { lineColorscaleAttributes, traceFont } from '../shared/parallel.ts';
 
 /** One dimension (axis). */
 function dimension() {

@@ -317,8 +317,7 @@ over the unchanged 712,500-byte cap before this story. The benchmark still has s
 byte-reduction work under Track B.
 
 **Visual follow-up (2026-12-08):** Requesting subpixel rendering for editable SVG text reduced
-the labelled line probe from 257 to 179 differing pixels and its worst 32 px window from 86 to
-50. The limit is still 16. In a six-example gallery sample, the scatter SVG passed both
+the labelled line probe from 257 to 179 differing pixels and its worst 32 px window from 86 to 50. The limit is still 16. In a six-example gallery sample, the scatter SVG passed both
 thresholds. The line, bar, pie and radar SVGs passed their whole-image limits but missed the
 local limit. Opacity and alpha-filter probes did not bring the labels into tolerance.
 Lossless WebP fixed the sampled heatmap exactly, reducing 343 differing pixels to zero without
@@ -710,8 +709,9 @@ It does not remove existing coupling or check individual bindings on a grandfath
 The source-condition bundle tests passed for the runtime alone and for scatter and bar
 individually. They inspect all emitted chunks, including lazy ones, and reject sibling trace
 code. The full barrel and import-side-effect rules and the checks for every public trace
-entry are still open. The bundle probe also found pie pulling modules from bar and table
-pulling modules from scatter, candidates for the shared code extraction in PL-R3.
+entry are still open. PL-R3 removed the pie → bar and table → scatter edges and extended this
+gate to 30 individual traces across the five families. The 176 existing cross-family edges
+were re-keyed for moved files without adding any new cross-family dependency.
 
 ### PL-R2 — One import per chart type · P0 · L · 🟡 Selective entries verified, size target open (2026-12-09)
 
@@ -746,14 +746,36 @@ guard the measured baselines, not the acceptance target. The older whole-workspa
 gate still reports overages in decision-tree lazy code and the classic share and raster
 companions. It now has the previously missing tile-map package row.
 
-### PL-R3 — Split the family packages into per-trace modules · P0 · L
+### PL-R3 — Split the family packages into per-trace modules · P0 · L · 🟢 Verified locally (2026-12-09)
 
-- [ ] `traces-basic`, `traces-stats`, `traces-hier`, `traces-sci` and `traces-finance`: one
+- [x] `traces-basic`, `traces-stats`, `traces-hier`, `traces-sci` and `traces-finance`: one
       directory per trace type, with shared helpers moved to `shared/`. The package indexes
       keep their current exports.
-- [ ] Code that two traces share and that is large (binning, colorscales, text placement)
+- [x] Code that two traces share and that is large (binning, colorscales, text placement)
       becomes its own module, loaded by the traces that need it.
-- [ ] No public API changes; the API reports show only new exports.
+- [x] No public API changes. All 85 API reports are unchanged.
+
+**Status (2026-12-09):** Split the shared text, binned grids and colorscales, distribution math,
+contour views, hierarchy rectangles, polar helpers and price slots out of sibling trace
+directories. The source-condition bundle tests cover all 30 trace types in the five families
+and inspect initial and lazy chunks for sibling implementations. The published candlestick
+and OHLC entries now load their own ESM views. The existing classic finance companion still
+serves both views on demand. The classic hierarchy and stats builds use their inline drawing
+adapters at the new paths.
+
+The published `histogram2d` initial bundle briefly grew when its entry stopped borrowing a
+chunk from the contour renderer. A private build chunk separates it from the stats barrel
+without adding an export. With three.js excluded, the exact gzip fixtures went from
+**176,962 to 176,835 bytes** for `histogram2d` and **218,201 to 211,813 bytes** for
+`histogram2dcontour`. The same scatter fixture was **195,478 bytes**, still above PL-R2's
+175,000-byte target.
+
+The package build, all five trace-package type checks, 2,089 focused unit tests, 51 built
+entry registration tests and 43 browser bundle checks passed. Eight Chromium
+screenshots were byte-for-byte identical to the pre-change checkout on the same machine,
+even though both checkouts differed from the stored CI baselines. No baseline was changed.
+All 105 size fixtures were regenerated. The only budget failures are the existing decision
+tree, classic share and classic raster rows. There are no new budget exceptions.
 
 ### PL-R4 — Components loaded when the figure uses them · P1 · M
 

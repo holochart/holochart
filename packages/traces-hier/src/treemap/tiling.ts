@@ -15,8 +15,9 @@
  * `pad.inner` apart. Areas are proportional to values; a `remainder` or `total` above the children's
  * sum leaves the rest of the branch empty (d3 scales children by the branch's value).
  */
-import type { HierNode } from '../hierarchy/build.ts';
-import type { PartitionCell } from '../hierarchy/levels.ts';
+import { flipCells } from '../shared/hierarchy-rect/geometry.ts';
+import type { HierNode } from '../shared/hierarchy/build.ts';
+import type { PartitionCell } from '../shared/hierarchy/levels.ts';
 
 /** `tiling.packing` of treemaps. @internal */
 export type TreemapPacking = 'squarify' | 'binary' | 'dice' | 'slice' | 'slice-dice' | 'dice-slice';
@@ -211,23 +212,6 @@ function tileOf(packing: TreemapPacking, ratio: number): Tile {
       return slice;
     default:
       return sliceDice;
-  }
-}
-
-/**
- * Transpose (`swap`) and mirror cells in place (Plotly's `flipTree`); `width` × `height` is the
- * laid-out area after transposing.
- */
-export function flipCells(
-  cells: readonly PartitionCell[],
-  width: number,
-  height: number,
-  opts: { readonly swap?: boolean; readonly flipX?: boolean; readonly flipY?: boolean },
-): void {
-  for (const c of cells) {
-    if (opts.swap) [c.x0, c.y0, c.x1, c.y1] = [c.y0, c.x0, c.y1, c.x1];
-    if (opts.flipX) [c.x0, c.x1] = [width - c.x1, width - c.x0];
-    if (opts.flipY) [c.y0, c.y1] = [height - c.y1, height - c.y0];
   }
 }
 

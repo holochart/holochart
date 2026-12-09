@@ -23,7 +23,7 @@ import {
 } from '@mk7s/holochart-runtime';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { bar, type BarCalc } from './index.ts';
-import { formatTemplate } from './template.ts';
+import { formatTemplate } from '../shared/text-template.ts';
 import {
   barLabel,
   barTextLabels,

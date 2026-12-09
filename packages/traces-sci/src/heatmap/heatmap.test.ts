@@ -38,10 +38,10 @@ import {
   MAX_CELLS,
   sourceCell,
   type HeatmapCalc,
-} from './calc.ts';
+} from '../shared/grid/calc.ts';
 import { heatmap } from './index.ts';
 import { gridA11y } from '@mk7s/holochart-traces-stats';
-import { heatmapCellTexts, MAX_LABELLED_CELLS } from './text.ts';
+import { heatmapCellTexts, MAX_LABELLED_CELLS } from '../shared/grid/text.ts';
 
 // troika typesets in a worker with browser globals; the view tests only need its object graph.
 vi.mock('../../../render/node_modules/troika-three-text', async () => {

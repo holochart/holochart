@@ -3,17 +3,17 @@
  * density contours — filled bands (the lazily loaded fill primitive), a smoothed heatmap, or colored
  * lines — with smoothing, dashes and labels along the lines, per-bin hover and a banded colorbar,
  * or as constraint contours (E11.2). Registered with `register(histogram2dcontour)` (ADR-019). The
- * contouring, drawing and colors are shared with the `contour` trace (`../contour/`).
+ * contouring, drawing and colors are shared with the `contour` trace (`../shared/contour/`).
  */
 import { coloraxisLayoutSchema } from '@mk7s/holochart-traces-basic';
 import type { TraceModule } from '@mk7s/holochart-runtime';
-import { createContourRenderer } from '../contour/renderer.ts';
-import { contourColorbar, contourLegendIcon } from '../contour/style.ts';
-import { describeHistogram2d } from '../histogram2d/describe.ts';
+import { createContourRenderer } from '../shared/contour/renderer.ts';
+import { contourColorbar, contourLegendIcon } from '../shared/contour/style.ts';
+import { describeHistogram2d } from '../shared/binned-grid/describe.ts';
 import { gridA11y } from '../a11y-loader.ts';
-import { histogram2dHoverPoints } from '../histogram2d/hover.ts';
-import { supplyHistogram2dLayoutDefaults } from '../histogram2d/index.ts';
-import { cellTexts } from '../histogram2d/text.ts';
+import { histogram2dHoverPoints } from '../shared/grid/hover.ts';
+import { supplyHistogram2dLayoutDefaults } from '../shared/binned-grid/defaults.ts';
+import { cellTexts } from '../shared/grid/text.ts';
 import { histogram2dcontourAttributes } from './attributes.ts';
 import {
   calcHistogram2dContourMaybeAsync,
@@ -41,7 +41,7 @@ export const histogram2dcontour: TraceModule<
   calc: calcHistogram2dContourMaybeAsync,
   extremes: histogram2dContourExtremes,
   // Cell labels skip the padding bins (Plotly).
-  plot: createContourRenderer<Histogram2dContourCalc>({
+  plot: /* @__PURE__ */ createContourRenderer<Histogram2dContourCalc>({
     cellTexts: (ctx, mapping) =>
       cellTexts(ctx.calc, ctx.trace, mapping, ctx, ctx.fullLayout, { skipBorder: true }),
   }),

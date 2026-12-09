@@ -340,13 +340,13 @@ export function lazyPartOf(moduleId: string): string | undefined {
   )
     return 'table-trace-view';
   if (
-    /[\\/]traces-stats[\\/](?:dist[\\/]native-calc(?:-[\w-]+)?\.js|src[\\/]histogram2d[\\/](?:native-calc|calc|binning)\.ts)$/.test(
+    /[\\/]traces-stats[\\/](?:dist[\\/]native-calc(?:-[\w-]+)?\.js|src[\\/]shared[\\/]binned-grid[\\/](?:native-calc|calc|binning)\.ts)$/.test(
       moduleId,
     )
   )
     return 'stats-native-calc';
   if (
-    /[\\/]traces-stats[\\/](?:dist[\\/]contour-view-[\w-]+\.js|src[\\/](?:contour[\\/]plot|shared[\\/]contour-(?:labels|clip))\.ts)$/.test(
+    /[\\/]traces-stats[\\/](?:dist[\\/]contour-view-[\w-]+\.js|src[\\/]shared[\\/](?:contour[\\/]plot|contour-(?:labels|clip))\.ts)$/.test(
       moduleId,
     )
   )
@@ -358,7 +358,7 @@ export function lazyPartOf(moduleId: string): string | undefined {
   )
     return 'parallel-view';
   if (
-    /[\\/]traces-hier[\\/](?:dist[\\/](?:treemap|sunburst|sankey)-view-[\w-]+\.js|src[\\/](?:treemap[\\/](?:plot|tween)|sunburst[\\/](?:plot|tween)|sankey[\\/](?:plot|drag))\.ts)$/.test(
+    /[\\/]traces-hier[\\/](?:dist[\\/](?:treemap|sunburst|sankey)-view-[\w-]+\.js|src[\\/](?:shared[\\/]hierarchy-rect[\\/](?:plot|tween)|sunburst[\\/](?:plot|tween)|sankey[\\/](?:plot|drag))\.ts)$/.test(
       moduleId,
     )
   )
@@ -418,7 +418,7 @@ export function lazyPartOf(moduleId: string): string | undefined {
   )
     return 'basic-calc';
   if (
-    /[\\/]traces-stats[\\/](?:dist[\\/]client-[\w-]+\.js|src[\\/](?:worker[\\/](?:client|input|task|contour-task|grid-input|grid-task|envelope)|contour[\\/]field-steps|histogram2d[\\/]binning-steps|grid[\\/](?:calc|coordinate|source)-steps|shared[\\/](?:bins-steps|steps|contour-(?:lists|[\w-]+-steps)))\.ts)$/.test(
+    /[\\/]traces-stats[\\/](?:dist[\\/]client-[\w-]+\.js|src[\\/](?:worker[\\/](?:client|input|task|contour-task|grid-input|grid-task|envelope)|shared[\\/](?:contour[\\/]field-steps|binned-grid[\\/]binning-steps|grid[\\/](?:calc|coordinate|source)-steps|bins-steps|steps|contour-(?:lists|[\w-]+-steps)))\.ts)$/.test(
       moduleId,
     )
   )

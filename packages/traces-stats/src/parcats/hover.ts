@@ -20,7 +20,7 @@ import {
   type HoverPoint,
   type HoverQuery,
 } from '@mk7s/holochart-runtime';
-import { traceRect } from '../parcoords/common.ts';
+import { traceRect } from '../shared/parallel.ts';
 import type { ParcatsCalc } from './calc.ts';
 import {
   DIM_WIDTH,

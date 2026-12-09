@@ -4,7 +4,7 @@ import {
   supplyOutlineDefaults,
   supplyPointsDefaults,
   supplySampleDefaults,
-} from '../box/defaults.ts';
+} from '../shared/distribution/defaults.ts';
 
 function objectAt(v: unknown, key: string): Readonly<Record<string, unknown>> | undefined {
   const c = v !== null && typeof v === 'object' ? (v as Record<string, unknown>)[key] : undefined;

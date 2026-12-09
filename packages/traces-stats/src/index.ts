@@ -60,48 +60,56 @@ export {
   zColorMapping,
   zColorscaleAttributes,
   zDomain,
-} from './histogram2d/colorscale.ts';
-export type { ZColorMapping } from './histogram2d/colorscale.ts';
-export { heatmapLegendIcon } from './histogram2d/index.ts';
-export { cellTextFont } from './histogram2d/attributes.ts';
-export { supplyCellTextDefaults } from './histogram2d/defaults.ts';
-export { heatmapRenderOrder } from './histogram2d/plot.ts';
-export { autoCellFontSize, cellLabels } from './histogram2d/text.ts';
-export type { CellText, CellTextGrid } from './histogram2d/text.ts';
-export { axisHoverText, cellColor, dataValue, zText } from './histogram2d/hover.ts';
+} from './shared/grid/colorscale.ts';
+export type { ZColorMapping } from './shared/grid/colorscale.ts';
+export { heatmapLegendIcon } from './shared/grid/presentation.ts';
+export { cellTextFont } from './shared/grid/attributes.ts';
+export { supplyCellTextDefaults } from './shared/grid/defaults.ts';
+export { heatmapRenderOrder } from './shared/grid/presentation.ts';
+export { autoCellFontSize, cellLabels } from './shared/grid/text.ts';
+export type { CellText, CellTextGrid } from './shared/grid/text.ts';
+export { axisHoverText, cellColor, dataValue, zText } from './shared/grid/hover.ts';
 export { fillGaps } from './shared/contour-gaps.ts';
-export { fillGapsMaybeAsync, type ContourGapOptions } from './contour/gaps.ts';
+export { fillGapsMaybeAsync, type ContourGapOptions } from './shared/contour/gaps.ts';
 export {
   computeContourMaybeAsync,
   type ContourWorkInput,
   type ContourWorkResult,
   type ContourValueStats,
-} from './contour/compute.ts';
+} from './shared/contour/compute.ts';
 // The keyboard cell cursor of grid traces, loaded on first use (backlog S2.14).
 export { gridA11y } from './a11y-loader.ts';
 
 // The contouring shared by `histogram2dcontour` and the `contour` trace of
 // @mk7s/holochart-traces-sci (M4, E11.2): attributes, defaults, contouring (levels, constraints,
 // gap masks), colors, colorbar, legend glyph and the renderer.
-export { contourAttributes as contourCommonAttributes } from './contour/attributes.ts';
-export { supplyContourDefaults } from './contour/defaults.ts';
-export type { ContourStyleOptions } from './contour/defaults.ts';
-export { contourField, emptyContourField, levelsOf as contourLevelsOf } from './contour/field.ts';
+export { contourAttributes as contourCommonAttributes } from './shared/contour/attributes.ts';
+export { supplyContourDefaults } from './shared/contour/defaults.ts';
+export type { ContourStyleOptions } from './shared/contour/defaults.ts';
+export {
+  contourField,
+  emptyContourField,
+  levelsOf as contourLevelsOf,
+} from './shared/contour/field.ts';
 export type {
   ContourBounds,
   ContourConstraint,
   ContourField,
   ContourFieldGrid,
-} from './contour/field.ts';
-export { createContourRenderer } from './contour/renderer.ts';
-export { levelText as contourLevelText } from './contour/level-text.ts';
-export type { ContourAxisGrid, ContourCalc, ContourRendererOptions } from './contour/plot.ts';
+} from './shared/contour/field.ts';
+export { createContourRenderer } from './shared/contour/renderer.ts';
+export { levelText as contourLevelText } from './shared/contour/level-text.ts';
+export type {
+  ContourAxisGrid,
+  ContourCalc,
+  ContourRendererOptions,
+} from './shared/contour/plot.ts';
 export {
   contourColorbar,
   contourLegendIcon,
   contourMapping,
   isConstraint as isConstraintContour,
-} from './contour/style.ts';
+} from './shared/contour/style.ts';
 export { presenceField as contourPresenceField } from './shared/contour-mask.ts';
 export type { ContourLevels, ContourPath, ContourRegion } from './shared/contour.ts';
 
@@ -144,7 +152,7 @@ export {
   alignedCoordinates as alignCellCoordinates,
   heatmapZStats as cellValueStats,
   recordHeatmapZStats as recordCellValueStats,
-} from './grid/calc.ts';
+} from './shared/grid/calc.ts';
 export type {
   HeatmapCalc as CellGrid,
   HeatmapAxisCells as CellGridAxis,
@@ -152,7 +160,7 @@ export type {
   HeatmapCalcOptions as CellGridOptions,
   BoundOptions as CellBoundOptions,
   HeatmapZStats as CellValueStats,
-} from './grid/calc.ts';
+} from './shared/grid/calc.ts';
 
-export { contourGridPoints } from './grid/calc.ts';
-export { prepareContourMaybeAsync, type ContourGridResult } from './contour/grid.ts';
+export { contourGridPoints } from './shared/grid/calc.ts';
+export { prepareContourMaybeAsync, type ContourGridResult } from './shared/contour/grid.ts';

@@ -4,7 +4,7 @@ import { createChartRegistry, type AxisInfo, type CalcContext } from '@mk7s/holo
 import { setStatsWorkerUrl } from '@mk7s/holochart-traces-stats';
 import { contour } from './index.ts';
 import { calcContour } from './calc.ts';
-import * as gridCalc from '../heatmap/calc.ts';
+import * as gridCalc from '../shared/grid/calc.ts';
 function fixture(extra: Record<string, unknown> = {}) {
   const registry = createChartRegistry().register(contour);
   const { fullData, fullLayout } = supplyDefaults(

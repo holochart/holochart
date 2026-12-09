@@ -10,7 +10,7 @@ import { toRGBA, type FullTrace } from '@mk7s/holochart-core';
 import type { HoverContext, HoverPoint, HoverQuery } from '@mk7s/holochart-runtime';
 import { rgbaToCss } from '@mk7s/holochart-traces-basic';
 import { zColorMapping } from '@mk7s/holochart-traces-stats';
-import { heatmapCellHoverPoint } from '../heatmap/hover.ts';
+import { heatmapCellHoverPoint } from '../shared/grid/hover.ts';
 import type { ContourTraceCalc } from './calc.ts';
 
 /**

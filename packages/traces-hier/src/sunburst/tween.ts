@@ -13,7 +13,7 @@
  *
  * Angles are Plotly's partition angles (`x0`, `x1`), radii px; everything interpolates linearly.
  */
-import type { HierNode } from '../hierarchy/build.ts';
+import type { HierNode } from '../shared/hierarchy/build.ts';
 import type { Sector } from './geometry.ts';
 
 const TAU = Math.PI * 2;

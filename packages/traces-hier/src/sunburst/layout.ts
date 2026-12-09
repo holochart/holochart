@@ -3,14 +3,14 @@
  * (`SyncTraceModule.crossTraceLayout`). Idempotent: it recomputes everything from the calcs each time.
  *
  * 1. Colors (Plotly's sunburst `crossTraceCalc`): one id → color map for all sunbursts, see
- *    `../hierarchy/colors.ts`.
+ *    `../shared/hierarchy/colors.ts`.
  * 2. Placement (Plotly's `plot.js`): each sunburst centered in its domain, with a radius of half
  *    the domain's smaller side.
  */
 import type { FullLayout } from '@mk7s/holochart-core';
 import type { ViewportRect } from '@mk7s/holochart-render';
 import type { DomainLayoutContext, DomainTraceEntry } from '@mk7s/holochart-runtime';
-import { resolveHierarchyColors } from '../hierarchy/colors.ts';
+import { resolveHierarchyColors } from '../shared/hierarchy/colors.ts';
 import type { SunburstCalc, SunburstLayout } from './geometry.ts';
 
 /** Center and radius of a sunburst in its domain rect (container px). */

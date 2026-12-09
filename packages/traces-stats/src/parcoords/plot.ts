@@ -44,7 +44,7 @@ import {
   textFontOf,
   traceRect,
   type LineColorMapping,
-} from './common.ts';
+} from '../shared/parallel.ts';
 import { ParcoordsInteraction, type HitAxis, type ParcoordsHitGeometry } from './interaction.ts';
 import {
   axisSpacing,

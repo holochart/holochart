@@ -27,7 +27,7 @@ import type {
   TraceRenderer,
   TraceView,
 } from '@mk7s/holochart-runtime';
-import { chartOf, inkColor, rgba, textFontOf, traceRect } from '../parcoords/common.ts';
+import { chartOf, inkColor, rgba, textFontOf, traceRect } from '../shared/parallel.ts';
 import type { ParcatsCalc } from './calc.ts';
 import { ParcatsDrag } from './drag.ts';
 import { highlightOf } from './hover.ts';

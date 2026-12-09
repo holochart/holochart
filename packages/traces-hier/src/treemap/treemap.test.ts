@@ -10,18 +10,23 @@ import {
 } from '@mk7s/holochart-render';
 import type { ComponentPointerEvent, TracePlotContext } from '@mk7s/holochart-runtime';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { rectRenderer } from './renderer.ts';
+import { rectRenderer } from '../shared/hierarchy-rect/renderer.ts';
 beforeAll(() => rectRenderer.preload());
 import { labelContent } from '@mk7s/holochart-traces-basic';
-import { nodeContext, nodeHoverText } from '../hierarchy/format.ts';
-import type { NodeLabel } from '../hierarchy/view.ts';
-import { rectGeometry, type RectCalc } from './geometry.ts';
-import { rectClick, rectHoverPoints } from './hover.ts';
+import { nodeContext, nodeHoverText } from '../shared/hierarchy/format.ts';
+import type { NodeLabel } from '../shared/hierarchy/view.ts';
+import { rectGeometry, type RectCalc } from '../shared/hierarchy-rect/geometry.ts';
+import { rectClick, rectHoverPoints } from '../shared/hierarchy-rect/hover.ts';
 import { treemap } from './index.ts';
-import { segmentPolygon, tileRects } from './plot.ts';
-import { depthfadeColor, rectStyles } from './style.ts';
-import { layoutRectText, placeInRect, textSpot, wrapToFit } from './text.ts';
-import { closestEdge, planPathbarTween, planRectTween, rectKey } from './tween.ts';
+import { segmentPolygon, tileRects } from '../shared/hierarchy-rect/plot.ts';
+import { depthfadeColor, rectStyles } from '../shared/hierarchy-rect/style.ts';
+import { layoutRectText, placeInRect, textSpot, wrapToFit } from '../shared/hierarchy-rect/text.ts';
+import {
+  closestEdge,
+  planPathbarTween,
+  planRectTween,
+  rectKey,
+} from '../shared/hierarchy-rect/tween.ts';
 import { build, defaults, EVE, type Built } from './__testing__/build.ts';
 
 // troika typesets in a worker with browser globals; the view tests only need its object graph.

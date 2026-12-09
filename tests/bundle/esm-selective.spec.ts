@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { createChart } from '../../packages/holochart/src/core.ts';
+import type {} from '../../packages/holochart/src/generated/trace-entrypoints/scatter.ts';
 import { bundleAppChunks, ORIGIN, serveApp } from './esm-app.ts';
 
 declare const Holochart: { createChart: typeof createChart; traceTypes(): string[] };
@@ -60,4 +61,41 @@ test('core registers no trace, and per-chart registrations compose in a browser 
   await serveApp(page, new Map(mixed.map((chunk) => [chunk.fileName, chunk.code ?? ''])));
   await page.reload();
   expect(await page.evaluate(() => Holochart.traceTypes().sort())).toEqual(['bar', 'scatter']);
+});
+
+for (const [trace, sibling] of [
+  ['candlestick', 'ohlc'],
+  ['ohlc', 'candlestick'],
+] as const) {
+  test(`the published ${trace} entry only includes its own lazy price renderer`, async () => {
+    const output = await selective([trace]);
+    const sources = output
+      .flatMap((chunk) => chunk.moduleIds ?? [])
+      .map((path) => path.replaceAll('\\', '/'));
+    const renderer = (type: string) =>
+      sources.some((path) =>
+        new RegExp(`/traces-finance/dist/${type}-view-[^/]+\\.js$`).test(path),
+      );
+    expect(renderer(trace)).toBe(true);
+    expect(renderer(sibling)).toBe(false);
+  });
+}
+
+test('the published histogram2d entry avoids the stats barrel up front', async () => {
+  const output = await selective(['histogram2d']);
+  const chunks = new Map(output.map((chunk) => [chunk.fileName, chunk]));
+  const initial = new Set<string>();
+  const queue = output.filter((chunk) => chunk.isEntry).map((chunk) => chunk.fileName);
+  for (const name of queue) {
+    if (initial.has(name)) continue;
+    initial.add(name);
+    queue.push(...(chunks.get(name)?.imports ?? []));
+  }
+  const modules = [...initial]
+    .flatMap((name) => chunks.get(name)?.moduleIds ?? [])
+    .map((path) => path.replaceAll('\\', '/'));
+  expect(
+    modules.some((path) => /\/traces-stats\/dist\/histogram2d-module-[^/]+\.js$/.test(path)),
+  ).toBe(true);
+  expect(modules.some((path) => path.endsWith('/traces-stats/dist/index.js'))).toBe(false);
 });
