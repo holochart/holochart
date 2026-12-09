@@ -26,7 +26,11 @@ function withTimeout<T>(promise: Promise<T>, ms: number, what: string): Promise<
   });
 }
 
-async function runTest(root: HTMLElement, id: string | null): Promise<ExampleTestResult> {
+async function runTest(
+  root: HTMLElement,
+  id: string | null,
+  poster: boolean,
+): Promise<ExampleTestResult> {
   if (!id) throw new Error('Test mode requires ?example=<id>.');
   const mod = await loadExample(id);
   const { meta } = mod;
@@ -38,7 +42,8 @@ async function runTest(root: HTMLElement, id: string | null): Promise<ExampleTes
   container.style.height = `${height}px`;
   root.appendChild(container);
 
-  if (meta.tags.includes(NO_VISUAL_TEST_TAG)) return { id, meta, skipped: true, width, height };
+  if (!poster && meta.tags.includes(NO_VISUAL_TEST_TAG))
+    return { id, meta, skipped: true, width, height };
 
   setDevicePixelRatio(1);
   const handle = mod.run(container);
@@ -53,10 +58,10 @@ async function runTest(root: HTMLElement, id: string | null): Promise<ExampleTes
  * Test mode (`&test=1`): no UI chrome, container sized to `meta.size` (default 640×400), DPR
  * forced to 1, and `window.__exampleReady` for the visual suite (see test-protocol.ts).
  */
-export function startTestMode(root: HTMLElement, id: string | null): void {
+export function startTestMode(root: HTMLElement, id: string | null, poster = false): void {
   document.documentElement.classList.add('test-mode');
   window.__exampleIds = exampleIds;
-  const ready = runTest(root, id);
+  const ready = runTest(root, id, poster);
   // The suite observes the rejection; keep it from also surfacing as an unhandled rejection.
   ready.catch(() => undefined);
   window.__exampleReady = ready;

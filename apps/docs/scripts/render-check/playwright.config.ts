@@ -37,6 +37,7 @@ export default defineConfig({
     'shared-viewer.spec.ts',
     'themes.spec.ts',
     'open-data.spec.ts',
+    'doc-posters.spec.ts',
   ],
   outputDir: '../../../../test-results/docs-render',
   // Per page; the spec extends it by the number of embeds.

@@ -217,7 +217,29 @@ try {
     if (response.status() >= 400)
       viewerErrors.push(`${new URL(response.url()).pathname}: ${response.status()}`);
   });
-  await publicViewer.goto(`${publicSite}/v/?published=${published.id}`);
+  const frameAsset = '**/holochart/viewer-assets/frame.js';
+  let unblock;
+  const loading = new Promise((resolve) => {
+    unblock = resolve;
+  });
+  await publicViewer.route(frameAsset, async (route) => {
+    await loading;
+    await route.continue();
+  });
+  const poster = publicViewer.locator('img[data-holochart-poster]');
+  let previewBox;
+  try {
+    await publicViewer.goto(`${publicSite}/v/?published=${published.id}`, {
+      waitUntil: 'domcontentloaded',
+    });
+    await poster.waitFor();
+    await poster.evaluate((image) => image.decode());
+    assert.equal(await poster.getAttribute('src'), `/holochart/c/${published.id}/preview.png`);
+    assert.ok((await poster.getAttribute('alt')).trim());
+    previewBox = await publicViewer.locator('.viewer-plot').boundingBox();
+  } finally {
+    unblock();
+  }
   try {
     await publicViewer.getByRole('region', { name: 'Chart description' }).waitFor();
   } catch (error) {
@@ -226,6 +248,12 @@ try {
       cause: error,
     });
   }
+  assert.equal(
+    await poster.count(),
+    0,
+    'the public view removes its poster when the chart is ready',
+  );
+  assert.deepEqual(await publicViewer.locator('.viewer-plot').boundingBox(), previewBox);
   await publicViewer.getByRole('button', { name: 'Copy embed code' }).click();
   const code = await publicViewer.getByRole('textbox', { name: 'Iframe code' }).inputValue();
   assert.ok(code.includes(embed.href), 'copying from the public viewer must use the embed origin');

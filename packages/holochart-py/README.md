@@ -93,11 +93,12 @@ are respected unless the widget's `width` or `height` is set.
 
 ## Save a notebook with chart images
 
-In a native Python kernel, opt in with `HolochartWidget(fig, static=True)` or
-`holochart.register_renderer(default=True, static=True)` for Plotly's `fig.show()`. Run the chart
-cells again and save the notebook **with outputs**. Each output contains a live widget and
-an embedded PNG. For a GitHub preview, save without widget state or use the PNG-only display
-below. The image needs no kernel, widget manager or GPU. A
+In a native Python kernel with the exporter available, `HolochartWidget(fig)` and Plotly's
+`holochart` renderer put the live widget and a PNG poster in the same output. The PNG also
+works in HTML exports that strip raw HTML output. Rerun the chart cells and save the notebook
+**with outputs**. For a GitHub
+preview, save without widget state or use the PNG-only display below. The poster needs no
+kernel, widget manager or GPU. A
 [saved example](../../examples/notebooks/host-check/static-preview.ipynb) includes both MIME
 types without widget state.
 
@@ -112,8 +113,9 @@ pnpm exec playwright install chromium
 export HOLOCHART_EXPORT_CLI="$PWD/packages/export/dist/cli.js"
 ```
 
-Without `static=True`, live display needs neither Node nor headless Chromium. The PNG captures the
-Python figure at display time. Live zooms, selections and in-place updates do not rewrite it.
+Live display still works without the exporter. Pass `static=False` to skip snapshot generation
+even if it's installed, or `static=True` to surface export errors. The poster captures the Python
+figure at display time. Live zooms, selections and in-place updates do not rewrite it.
 To refresh the snapshot, assign the desired `chart.figure` and redisplay it, then save again.
 
 `jupyter nbconvert --to html notebook.ipynb` uses the PNG if the notebook has no saved widget

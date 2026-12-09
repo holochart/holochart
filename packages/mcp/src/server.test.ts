@@ -101,9 +101,16 @@ describe('the Holochart MCP server', () => {
   });
 
   it('renders to a PNG image and describes', async () => {
-    const { first } = await call('render_figure', { figure: { data: [{ y: [1] }] }, width: 400 });
+    const { first, result } = await call('render_figure', {
+      figure: { data: [{ y: [1] }] },
+      width: 400,
+    });
     expect(first).toMatchObject({ type: 'image', mimeType: 'image/png' });
     expect(Buffer.from(first!.data!, 'base64').toString()).toBe('png');
+    expect(result.structuredContent?.['posterHtml']).toContain(
+      `<img data-holochart-poster src="data:image/png;base64,${first!.data}"`,
+    );
+    expect(result.structuredContent?.['posterHtml']).toContain('width="400" height="500"');
     expect(renderer.render).toHaveBeenCalledWith(
       { data: [{ y: [1] }] },
       expect.objectContaining({ width: 400, height: 500, format: 'png' }),
@@ -147,7 +154,9 @@ describe('the Holochart MCP server', () => {
     expect(figure.data[0]?.type).toBe('bar');
     expect(renderer.render).toHaveBeenLastCalledWith(figure, expect.anything());
     const plain = await call('render_figure', { figure: { data: [] } });
-    expect(plain.result.structuredContent).toBe(undefined);
+    expect(plain.result.structuredContent).toEqual({
+      posterHtml: expect.stringContaining('data-holochart-poster'),
+    });
     const { json } = await call('validate_figure', { figure: spec });
     expect(json).toMatchObject({ valid: true, errors: 0 });
   });

@@ -1,4 +1,4 @@
-"""A Plotly MIME renderer that displays a live anywidget view."""
+"""A Plotly MIME renderer with a live view and optional static poster."""
 
 from typing import Any
 
@@ -15,7 +15,7 @@ class HolochartRenderer(MimetypeRenderer):  # type: ignore[misc]  # Plotly has n
         config: Options | None = None,
         width: int | None = None,
         height: int | None = None,
-        static: bool = False,
+        static: bool | None = None,
         theme: str | None = None,
     ) -> None:
         self.config = config

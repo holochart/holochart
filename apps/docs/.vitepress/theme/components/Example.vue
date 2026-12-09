@@ -21,6 +21,7 @@ import { claimLiveSlot, rebalance } from '../live-examples.ts';
 import { withBase } from 'vitepress';
 import ExampleSource from './ExampleSource.vue';
 import ExampleShare from './ExampleShare.vue';
+import docsPosters from '../doc-posters.json';
 
 type Runtime = typeof import('../example-runtime.ts');
 type Handle = import('../example-runtime.ts').ExampleHandle;
@@ -35,17 +36,21 @@ const props = defineProps<{
   bare?: boolean;
   /** Show preview and source together when the viewport is wide enough. */
   split?: boolean;
-  /** Use for live-only examples not included in gallery thumbnail generation. */
-  noPoster?: boolean;
 }>();
 
 const DEFAULT_HEIGHT = 400;
+const supplemental = computed(
+  () => (docsPosters as Record<string, { alt: string; height: number }>)[props.id],
+);
+const posterSrc = computed(() =>
+  withBase(`/gallery/${supplemental.value ? 'posters' : 'thumbs'}/${props.id}.webp`),
+);
 
 const tab = ref<'preview' | 'source'>('preview');
 const status = ref<'idle' | 'loading' | 'ready' | 'error'>('idle');
 const errorMessage = ref('');
 const meta = shallowRef<Meta | null>(null);
-const height = ref(props.height ?? DEFAULT_HEIGHT);
+const height = ref(props.height ?? supplemental.value?.height ?? DEFAULT_HEIGHT);
 const root = ref<HTMLElement | null>(null);
 const stage = ref<HTMLElement | null>(null);
 const wide = ref(false);
@@ -255,14 +260,16 @@ onBeforeUnmount(() => {
         :style="{ height: `${height}px` }"
       />
       <img
-        v-if="!noPoster && status !== 'ready'"
+        v-if="status !== 'ready'"
         class="hc-example-static-preview"
-        :src="withBase(`/gallery/thumbs/${id}.webp`)"
-        :alt="`Static preview of ${meta?.title ?? id}`"
+        data-holochart-poster
+        :src="posterSrc"
+        :alt="supplemental?.alt ?? `Static preview of ${meta?.title ?? id}`"
         @error="($event.target as HTMLImageElement).hidden = true"
       />
       <div
         v-if="status !== 'ready'"
+        v-show="status !== 'idle'"
         class="hc-example-status"
         :data-status="status"
         :role="status === 'error' ? 'alert' : 'status'"
@@ -270,12 +277,8 @@ onBeforeUnmount(() => {
         <template v-if="status === 'error'">
           <strong>Live chart unavailable.</strong> {{ errorMessage }}
           <p>
-            {{
-              noPoster
-                ? 'The complete source remains available.'
-                : 'The static preview and complete source remain available.'
-            }}
-            This chart needs WebGL2; check browser graphics support or try another browser.
+            The static preview and complete source remain available. This chart needs WebGL2; check
+            browser graphics support or try another browser.
           </p>
           <p>
             <a :href="withBase('/guides/troubleshooting#no-webgl2')">WebGL troubleshooting</a> ·
@@ -285,7 +288,7 @@ onBeforeUnmount(() => {
             >
           </p>
         </template>
-        <span v-else>Loading example…</span>
+        <span v-else-if="status === 'loading'">Loading example…</span>
       </div>
     </div>
 

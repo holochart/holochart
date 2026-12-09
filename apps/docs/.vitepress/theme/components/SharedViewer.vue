@@ -36,6 +36,7 @@ const summary = ref<{
   axes?: readonly string[];
   overview?: string;
 }>();
+const poster = ref<{ src: string; alt: string }>();
 const exporting = ref(false);
 const slidePngRetry = ref(false);
 const exportLook = ref<SlideLook>({});
@@ -70,7 +71,7 @@ const sample = {
   layout: { title: { text: 'Completed projects' } },
 };
 
-function stop() {
+function stop(keepPoster = false) {
   clearTimeout(timer);
   cleanThemeListener?.();
   cleanThemeListener = undefined;
@@ -81,6 +82,7 @@ function stop() {
   pendingDownload = undefined;
   host.value?.replaceChildren();
   summary.value = undefined;
+  if (!keepPoster) poster.value = undefined;
   exporting.value = false;
   slidePngRetry.value = false;
   currentPayload = undefined;
@@ -116,7 +118,7 @@ function show(payload: SharePayload) {
   iframe.srcdoc = sharedFrameDocument(assets, usesShared3D(figure), usesSharedGeo(figure));
   status.value = 'Drawing the chart…';
   timer = setTimeout(() => {
-    stop();
+    stop(true);
     status.value = 'The chart did not finish drawing. Try a smaller figure or check WebGL2.';
   }, 30_000);
   iframe.addEventListener(
@@ -131,11 +133,12 @@ function show(payload: SharePayload) {
             clearTimeout(timer);
             status.value = '';
             summary.value = data.description;
+            poster.value = undefined;
             if (embedded.value)
               window.parent.postMessage({ type: 'holochart:viewer-ready' }, location.origin);
             break;
           case 'error':
-            stop();
+            stop(true);
             status.value = data.message;
             break;
           case 'image': {
@@ -276,6 +279,10 @@ async function openFragment() {
         );
       const result = await response.json();
       if (attempt !== generation) return;
+      // The embed wrapper already shows this same published image. Keep its child frame from
+      // fetching a second copy. Fragment links never turn into requests for a public preview.
+      if (!embedded.value && !playground && typeof result.preview?.alt === 'string')
+        poster.value = { src: withBase(`/c/${id}/preview.png`), alt: result.preview.alt };
       payload = decodeSharePayload(result.payload);
       if (typeof result.embedUrl === 'string') publishedEmbedUrl.value = result.embedUrl;
       deckSource = publishedUrl(result.url, id);
@@ -555,7 +562,14 @@ onBeforeUnmount(() => {
     <p v-if="themeOnly && !embedded" class="viewer-notice">
       This link contains a theme, not the data for a chart. The chart below is a sample.
     </p>
-    <p v-if="status" class="viewer-notice" role="status">{{ status }}</p>
+    <p
+      v-if="status"
+      class="viewer-notice"
+      :class="{ 'viewer-drawing-with-poster': poster && status === 'Drawing the chart…' }"
+      role="status"
+    >
+      {{ status }}
+    </p>
     <p v-if="feedback" class="viewer-notice" role="status">{{ feedback }}</p>
     <section v-if="offerPublish" class="viewer-notice" aria-label="Confirm publication">
       <p>
@@ -593,6 +607,14 @@ onBeforeUnmount(() => {
         <button type="button" :disabled="publishing" @click="run">Run figure</button>
       </section>
       <div ref="host" class="viewer-plot" aria-label="Chart preview" />
+      <img
+        v-if="poster"
+        class="viewer-poster"
+        data-holochart-poster
+        :src="poster.src"
+        :alt="poster.alt"
+        @error="poster = undefined"
+      />
     </div>
     <section v-if="summary" class="viewer-summary" aria-label="Chart description">
       <h2>{{ summary.label || 'Chart description' }}</h2>
@@ -647,6 +669,7 @@ onBeforeUnmount(() => {
   cursor: default;
 }
 .viewer-content {
+  position: relative;
   display: flex;
   gap: 12px;
 }
@@ -661,6 +684,17 @@ onBeforeUnmount(() => {
   height: 100%;
   display: block;
   border: 0;
+}
+.viewer-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.viewer-content:has(.viewer-poster) .viewer-plot :deep(iframe) {
+  visibility: hidden;
 }
 .viewer-editor {
   width: min(34vw, 480px);
@@ -700,6 +734,7 @@ onBeforeUnmount(() => {
 .shared-embedded .viewer-plot {
   height: 100dvh;
 }
+.viewer-drawing-with-poster,
 .shared-embedded .viewer-notice,
 .shared-embedded .viewer-summary {
   position: absolute;

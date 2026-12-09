@@ -12,16 +12,21 @@ import { TEST_CONTAINER_ID, type ExampleTestResult } from '../../apps/sandbox/sr
 export const BOOT_TIMEOUT_MS = 30_000;
 
 /** Sandbox URL of an example in test mode (relative to the sandbox's base URL). */
-export function exampleTestUrl(id: string): string {
-  return `/?example=${encodeURIComponent(id)}&test=1`;
+export function exampleTestUrl(id: string, poster = false): string {
+  return `/?example=${encodeURIComponent(id)}&test=1${poster ? '&capture=poster' : ''}`;
 }
 
 /** Opens the example in test mode and waits for it to render; retries once if Vite reloads. */
-export async function openExample(page: Page, id: string): Promise<ExampleTestResult> {
-  const url = exampleTestUrl(id);
+export async function openExample(
+  page: Page,
+  id: string,
+  poster = false,
+): Promise<ExampleTestResult> {
+  const url = exampleTestUrl(id, poster);
   for (let attempt = 1; ; attempt++) {
-    await page.goto(url, { waitUntil: 'load' });
     try {
+      // A docs demo can start drawing before a worker or large asset lets the page emit load.
+      await page.goto(url, { waitUntil: poster ? 'commit' : 'load', timeout: BOOT_TIMEOUT_MS });
       await page.waitForFunction(() => window.__exampleReady !== undefined, undefined, {
         timeout: BOOT_TIMEOUT_MS,
       });
@@ -29,7 +34,7 @@ export async function openExample(page: Page, id: string): Promise<ExampleTestRe
     } catch (error) {
       // Vite may reload the page once after optimizing a newly discovered dependency.
       const message = error instanceof Error ? error.message : String(error);
-      const reloaded = /Execution context was destroyed|navigation/i.test(message);
+      const reloaded = /Execution context was destroyed|navigation|net::ERR_ABORTED/i.test(message);
       if (!reloaded || attempt >= 2) throw error;
     }
   }

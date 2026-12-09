@@ -1,7 +1,7 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import type { SharePayload } from '../../packages/core/src/serialize/share.ts';
 import { hasRenderTheme, validatePublication, validateRenderFigure } from './policy.ts';
-import { embedDocument, EMBED_HEADERS, oembed } from './embed.ts';
+import { describePublished, embedDocument, EMBED_HEADERS, oembed } from './embed.ts';
 import { SHARE_ID, type PublishedChart, type ShareStore } from './store.ts';
 import { SHARE_EVENTS, type ShareEvent, type ShareStats } from './stats.ts';
 import {
@@ -467,6 +467,7 @@ export function createSharingService(options: SharingOptions) {
         expiresAt: chart.expiresAt,
         url: new URL(`${base}c/${id}`, publicSite).href,
         embedUrl: new URL(`${base}e/${id}`, embedSite).href,
+        ...(chart.preview && { preview: { alt: describePublished(chart).description } }),
       });
     } catch (error) {
       if (error instanceof RenderError)

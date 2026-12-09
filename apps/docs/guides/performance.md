@@ -262,7 +262,7 @@ await stream.close(); // sends what is buffered and stops the sources
   being flooded. The chart's own description is refreshed separately, throttled while streaming.
 - Every point needs the same keys. Points of other traces need their own writer.
 
-<Example id="line/stream-writer" no-poster />
+<Example id="line/stream-writer" />
 
 ## Long lines
 

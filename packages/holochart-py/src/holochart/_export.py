@@ -6,6 +6,7 @@ import base64
 import json
 import math
 import os
+import shutil
 import subprocess
 import sys
 from collections.abc import Iterable, Sequence
@@ -22,6 +23,19 @@ _SETUP = (
     "Install @mk7s/holochart-export and its Playwright Chromium, and put the `holochart` "
     "executable on the kernel's PATH or set HOLOCHART_EXPORT_CLI to its path."
 )
+
+
+def _export_cli() -> str:
+    return os.environ.get("HOLOCHART_EXPORT_CLI") or "holochart"
+
+
+def _export_cli_available() -> bool:
+    if sys.platform in {"emscripten", "wasi"}:
+        return False
+    cli = _export_cli()
+    if cli.lower().endswith((".js", ".mjs", ".cjs")):
+        return Path(cli).is_file() and shutil.which("node") is not None
+    return shutil.which(cli) is not None
 
 
 def _encode_buffer(value: object) -> str:
@@ -104,7 +118,7 @@ def _run_export(
             "in JupyterLite."
         )
 
-    cli = os.environ.get("HOLOCHART_EXPORT_CLI") or "holochart"
+    cli = _export_cli()
     # Accept the CLI entry point directly on systems without an executable npm shim.
     command = ["node", cli] if cli.lower().endswith((".js", ".mjs", ".cjs")) else [cli]
     command += ["export", "-", "--format", fmt]

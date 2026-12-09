@@ -14,15 +14,15 @@ configuration. `render_figure` and `describe_figure` need Chromium:
 
 ## Tools
 
-| Tool                    | What it does                                                   |
-| ----------------------- | -------------------------------------------------------------- |
-| `list_chart_types`      | Every trace type, with a one-line description                  |
-| `get_schema`            | JSON Schema of a trace type, `layout`, `config` or `figure`    |
-| `search_examples`       | Gallery examples by what they show, most with a working figure |
-| `validate_figure`       | Issues with fixes (JSON Patch) and docs links; optional repair |
-| `render_figure`         | The chart as a PNG image                                       |
-| `describe_figure`       | The chart's accessible description and data tables             |
-| `convert_plotly_figure` | A Plotly figure in, a Holochart figure and a loss report out   |
+| Tool                    | What it does                                                             |
+| ----------------------- | ------------------------------------------------------------------------ |
+| `list_chart_types`      | Every trace type, with a one-line description                            |
+| `get_schema`            | JSON Schema of a trace type, `layout`, `config` or `figure`              |
+| `search_examples`       | Gallery examples by what they show, most with a working figure           |
+| `validate_figure`       | Issues with fixes (JSON Patch) and docs links; optional repair           |
+| `render_figure`         | A PNG image and a labelled HTML poster in `structuredContent.posterHtml` |
+| `describe_figure`       | The chart's accessible description and data tables                       |
+| `convert_plotly_figure` | A Plotly figure in, a Holochart figure and a loss report out             |
 
 Resources: `holochart://docs/llms.txt`, `holochart://docs/{path}` (a docs page as Markdown,
 fetched from mk7s.dev; not with `--offline`) and `holochart://examples/{id}`. Prompt:

@@ -112,39 +112,84 @@ def test_widget_snapshot_and_live_output_share_a_bundle(monkeypatch):
 
     monkeypatch.setattr(_export, "to_image", snapshot)
     fig = {"data": [{"y": [1, 2]}], "layout": {"height": 300}}
-    ordinary = holochart.HolochartWidget(fig)
+    ordinary = holochart.HolochartWidget(fig, static=False)
     chart = holochart.HolochartWidget(fig, width=500, static=True)
     try:
         assert "image/png" not in mime(ordinary)
-        assert "image/png" not in mime(chart, exclude={"image/png"})
+        assert "image/png" not in mime(chart, exclude={"image/png", "text/html"})
         assert "image/png" not in mime(chart, include={WIDGET_VIEW})
         assert calls == []
         bundle = mime(chart)
         assert bundle[WIDGET_VIEW]["model_id"] == chart.model_id
         assert base64.b64decode(bundle["image/png"]) == PNG
+        assert "text/html" not in bundle
         assert calls == [(fig, {"width": 500, "height": 300, "config": None})]
+        assert f'data:image/png;base64,{bundle["image/png"]}' in mime(chart, include=["text/html"])["text/html"]
     finally:
         chart.close()
         ordinary.close()
 
 
+def test_automatic_poster_skips_unavailable_or_broken_exporter(monkeypatch):
+    calls = []
+
+    def unavailable(*_, **__):
+        calls.append(1)
+        raise RuntimeError("Chromium is missing")
+
+    widget = holochart.HolochartWidget({"data": [{"y": [1]}]})
+    monkeypatch.setattr(_export, "to_image", unavailable)
+    try:
+        monkeypatch.setattr(_export, "_export_cli_available", lambda: False)
+        assert WIDGET_VIEW in mime(widget)
+        assert calls == []
+        monkeypatch.setattr(_export, "_export_cli_available", lambda: True)
+        bundle = mime(widget)
+        assert WIDGET_VIEW in bundle and "image/png" not in bundle and "text/html" not in bundle
+        assert calls == [1]
+    finally:
+        widget.close()
+
+
+def test_automatic_html_poster_uses_and_escapes_the_rendered_accessible_name(monkeypatch):
+    prefix = b"\x89PNG\r\n\x1a\n\0\0\0\x0dIHDR"
+    header = prefix + struct.pack(">II", 420, 300) + bytes(9)
+    packet = (
+        b"XML:com.adobe.xmp\0\0\0\0\0"
+        b'<Iptc4xmpCore:AltTextAccessibility><rdf:Alt><rdf:li xml:lang="x-default">'
+        b'Costs &amp; revenue &lt; "target"</rdf:li></rdf:Alt></Iptc4xmpCore:AltTextAccessibility>'
+    )
+    snapshot = header + struct.pack(">I", len(packet)) + b"iTXt" + packet
+    monkeypatch.setattr(_export, "_export_cli_available", lambda: True)
+    monkeypatch.setattr(_export, "to_image", lambda *_args, **_options: snapshot)
+    widget = holochart.HolochartWidget()
+    try:
+        html = mime(widget, include=["text/html"])
+        assert "image/png" not in html
+        assert 'width="420" height="300"' in html["text/html"]
+        assert 'alt="Costs &amp; revenue &lt; &quot;target&quot;"' in html["text/html"]
+    finally:
+        widget.close()
+
+
 @pytest.mark.skipif(not os.environ.get("HOLOCHART_EXPORT_CLI"), reason="requires the built export CLI and Chromium")
 def test_saved_notebook_contains_rendered_png_and_nbconvert_uses_it(tmp_path):
+    from bs4 import BeautifulSoup
     from nbclient import NotebookClient
     from nbconvert import HTMLExporter
-    from nbformat import read, write, v4
+    from nbformat import read, v4, write
     from traitlets.config import Config
 
     notebook = v4.new_notebook(cells=[
         v4.new_code_cell(
             "from holochart import HolochartWidget\n"
             "HolochartWidget({'data': [{'type': 'bar', 'y': [3, 5, 4]}]}, "
-            "width=420, height=300, static=True)"
+            "width=420, height=300)"
         ),
         v4.new_code_cell(
             "import plotly.graph_objects as go\n"
             "from holochart import register_renderer\n"
-            "register_renderer(default=True, static=True, width=420, height=300)\n"
+            "register_renderer(default=True, width=420, height=300)\n"
             "go.Figure(go.Bar(y=[3, 5, 4])).show()"
         ),
     ])
@@ -161,7 +206,11 @@ def test_saved_notebook_contains_rendered_png_and_nbconvert_uses_it(tmp_path):
         assert image.startswith(_export._PNG_HEADER)
         assert struct.unpack(">II", image[16:24]) == (420, 300)
         assert len(image) > 1000
+        assert "text/html" not in output.data
         images.append(png)
+    assert saved.cells[0].outputs[0].metadata["image/png"] == {
+        "width": 420, "height": 300, "alt": "Bar chart.",
+    }
 
     # With a saved widget state nbconvert can prefer live widgets by default. Set the
     # static priority explicitly for sharing the HTML without a widget manager.
@@ -169,5 +218,10 @@ def test_saved_notebook_contains_rendered_png_and_nbconvert_uses_it(tmp_path):
     html, _ = HTMLExporter(config=config).from_notebook_node(saved)
     assert all(f"data:image/png;base64,{png}" in html for png in images)
     saved.metadata.pop("widgets")
-    html, _ = HTMLExporter().from_notebook_node(saved)
-    assert all(f"data:image/png;base64,{png}" in html for png in images)
+    for sanitize in (False, True):
+        html, _ = HTMLExporter(sanitize_html=sanitize).from_notebook_node(saved)
+        posters = BeautifulSoup(html, "html.parser").select(".jp-RenderedImage img")
+        assert [poster["src"] for poster in posters] == [f"data:image/png;base64,{png}" for png in images]
+    html, _ = HTMLExporter(template_name="classic", sanitize_html=True).from_notebook_node(saved)
+    posters = BeautifulSoup(html, "html.parser").select(".output_png img")
+    assert posters[0]["alt"] == "Bar chart."

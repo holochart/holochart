@@ -362,15 +362,38 @@ removal. WebKit could not start on this host because the Playwright build needs 
 libraries. The local npm archive's exports, type declarations, compressed artifacts, and
 server import were verified. Strict publint and ESM type resolution passed.
 
-### PL-P3 — Posters wherever the figure is known ahead of time · P1 · M
+### PL-P3 — Posters wherever the figure is known ahead of time · P1 · M · 🟡 Local delivery verified, hosted notebook check open (2026-12-08)
 
 - [ ] Python: the renderer's notebook and HTML output include a poster when the export renderer
       is available. Static notebook output (nbviewer, GitHub) shows it even when the widget
       can't run.
-- [ ] Share links and the embed page: reuse the preview images from V4-L5 as posters.
-- [ ] Docs: every live example has a build-time poster. The docs build already creates posters
+- [x] Share links and the embed page: reuse the preview images from V4-L5 as posters.
+- [x] Docs: every live example has a build-time poster. The docs build already creates posters
       for some demos.
-- [ ] The MCP server's render tool returns the poster markup with the image.
+- [x] The MCP server's render tool returns the poster markup with the image.
+
+**Status (2026-12-08):** The direct widget and Plotly renderer now add PNG output by default
+when the native exporter is available. A real kernel saved both kinds of chart and nbconvert
+showed each PNG without widget state, including with HTML sanitization enabled. Raw HTML output
+does not take priority over PNG, because the sanitizer can discard inline poster markup. A
+notebook with saved widget state can still prefer the widget, so the Python guide documents
+the static export priority and a PNG-only publishing path. GitHub and hosted nbviewer were
+not tested with the new build. Leave that verification open.
+
+The two-origin sharing smoke test reused the published PNG on the short link and embed with
+JavaScript or WebGL2 disabled, and held the same image and plot size in the full viewer until
+the live frame signalled readiness. No sharing deployment was made.
+
+The docs gallery check found 591 distinct live Markdown example IDs. It verified 583 existing
+gallery thumbnails and eight newly captured docs-only posters for examples excluded from the
+gallery. CI now checks for uncovered literal examples. Gallery dialog and detail examples use
+the thumbnails from the checked gallery manifest. Chromium loaded both poster kinds from
+prerendered docs with JavaScript disabled. The full build process stopped during prerendering,
+so the local production build is not recorded as a clean pass.
+
+The MCP render tool returns `structuredContent.posterHtml` alongside its PNG. A real in-memory
+MCP call through the native renderer confirmed the markup embeds the same image bytes with the
+renderer’s accessible description and display dimensions.
 
 ---
 

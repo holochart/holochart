@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from base64 import b64encode
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, cast, overload
@@ -70,8 +69,9 @@ class HolochartWidget(anywidget.AnyWidget):
     Width and height override figure dimensions when set; otherwise width fills the output and
     height defaults to 450 pixels.
 
-    With `static=True`, displaying the widget also embeds a PNG of the Python figure for
-    viewers without a widget manager. This uses the optional local headless export CLI.
+    When the optional local headless exporter is available, the widget also embeds a PNG
+    poster for static notebook and HTML viewers. Pass `static=False` to skip export or
+    `static=True` to report export errors instead of falling back to the live widget.
     """
 
     _esm = _BUNDLE
@@ -107,7 +107,7 @@ class HolochartWidget(anywidget.AnyWidget):
         config: Options | None = None,
         width: int | None = None,
         height: int | None = None,
-        static: bool = False,
+        static: bool | None = None,
         theme: str | None = None,
         **kwargs: Any,
     ) -> None:
@@ -132,24 +132,40 @@ class HolochartWidget(anywidget.AnyWidget):
     def _repr_mimebundle_(self, **kwargs: Any) -> MimeBundle:  # type: ignore[override]
         bundle = cast(MimeBundle, super()._repr_mimebundle_(**kwargs))
         include, exclude = kwargs.get("include"), kwargs.get("exclude")
-        if not self._static or (include is not None and "image/png" not in include) or (
-            exclude is not None and "image/png" in exclude
-        ):
+
+        def wants(mime: str) -> bool:
+            return (include is None or mime in include) and (exclude is None or mime not in exclude)
+
+        image = wants("image/png")
+        # Security-conscious HTML exporters may discard raw <img> output instead of falling
+        # through to image/png. Keep native image MIME first unless only HTML was requested.
+        html = not image and wants("text/html")
+        if self._static is False or not (image or html):
             return bundle
 
-        from ._export import to_image
+        from ._export import _export_cli_available, to_image
+        from ._poster import poster_bundle
+
+        if self._static is None and not _export_cli_available():
+            return bundle
 
         config = self.config if self.config else None
-        layout = self.figure.get("layout") or {}
-        png = to_image(
-            self.figure, width=self.width, height=self.height or layout.get("height") or 450,
-            config=config,
-        )
-        png_data = {"image/png": b64encode(png).decode("ascii")}
+        layout = self.figure.get("layout")
+        figure_height = layout.get("height") if isinstance(layout, Mapping) else None
+        try:
+            png = to_image(
+                self.figure, width=self.width, height=self.height or figure_height or 450,
+                config=config,
+            )
+        except (RuntimeError, ValueError, TypeError):
+            if self._static is None:
+                return bundle
+            raise
+        poster, poster_metadata = poster_bundle(png, self.figure, config or {}, image=image)
         if isinstance(bundle, tuple):
             data, metadata = bundle
-            return {**data, **png_data}, metadata
-        return {**(bundle or {}), **png_data}
+            return {**data, **poster}, {**(metadata or {}), **poster_metadata}
+        return {**(bundle or {}), **poster}, poster_metadata
 
     @traitlets.validate("figure", "config")
     def _validate_figure(self, proposal: Mapping[str, Any]) -> FigureState:

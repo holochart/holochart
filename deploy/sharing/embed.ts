@@ -121,7 +121,7 @@ ${dimensions ? meta('property', 'og:image:width', String(dimensions.width)) + me
 <style>html,body{margin:0;background:#0a0a0f;color:#f2f4f8;font:14px system-ui,sans-serif}main{height:${height}px;display:grid;grid-template-rows:minmax(0,1fr) auto}section{position:relative;display:grid;place-items:center;overflow:hidden}img{height:100%;width:100%;object-fit:contain}iframe{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden}main[data-live] iframe{visibility:visible}main[data-live] #preview{display:none}footer{padding:5px 12px;text-align:right}a{color:#c4d8ff}p{padding:8px}</style>
 </head><body><main id="embed" data-viewer="${escapeHtml(viewer)}" data-height="${height}">
 <section aria-label="${escapeHtml(title)}" id="chart">
-${chart.preview ? `<img id="preview" src="${base}${options.route}/${id}/preview.png" alt="${escapeHtml(description)}">` : `<p id="preview">${escapeHtml(description)}</p>`}
+${chart.preview ? `<img id="preview" data-holochart-poster src="${base}${options.route}/${id}/preview.png" alt="${escapeHtml(description)}"${dimensions ? ` width="${dimensions.width}" height="${dimensions.height}"` : ''}>` : `<p id="preview">${escapeHtml(description)}</p>`}
 </section><footer>${options.route === 'c' ? `<a href="${escapeHtml(open)}">Open full chart viewer</a> · ` : ''}<a href="${escapeHtml(playground)}" target="_blank" rel="noopener noreferrer">Holochart · Open in playground</a>${options.reportUrl ? ` · <a href="${escapeHtml(options.reportUrl)}" target="_blank" rel="noopener noreferrer">Report this chart</a>` : ''}</footer>
 </main><script defer src="${base}viewer-assets/embed.js"></script></body></html>`;
 }

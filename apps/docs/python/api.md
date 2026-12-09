@@ -40,7 +40,7 @@ but cannot display its browser view.
 | `width`        | Positive integer or `None`                                     | Widget value overrides `figure.layout.width`; otherwise the output fills available width. |
 | `height`       | Positive integer or `None`                                     | Widget value overrides `figure.layout.height`; otherwise height is 450 pixels.            |
 | `hover_events` | `bool` (default `False`)                                       | Send `hover_data` back to Python as the pointer moves. `on_hover` turns it on.            |
-| `static`       | `bool` (default `False`)                                       | Embed a PNG alongside the live widget when displayed. Requires the local export CLI.      |
+| `static`       | `bool` or `None` (default `None`)                              | Automatically embed a PNG if the exporter is available. `False` skips it and `True` reports export failures. |
 
 `figure`, `config`, `width` and `height` synchronize with the browser view. Assign a replacement
 value to update an existing output; nested in-place mutations do not emit traitlets changes.
@@ -153,10 +153,11 @@ renderer output. The renderer's implementation class is not a top-level public e
 
 ## Static images and saved notebooks
 
-In a native kernel, set `static=True` on a widget or use
-`register_renderer(default=True, static=True)` for Plotly. Run the chart cells again and save the
-notebook with its outputs. The live chart and the PNG share one output. For a GitHub preview,
-save without widget state or use the PNG-only output below. The image needs no kernel or WebGL.
+In a native kernel with the exporter available, the widget and Plotly renderer automatically
+save a PNG poster alongside the live widget. Static HTML export can render it even when it strips
+raw HTML cell output. Rerun the chart cells and save the notebook with its outputs. For a GitHub
+preview, save without widget state or use the
+PNG-only output below. The poster needs no kernel or WebGL.
 It represents the Python figure when displayed, not later zooms or in-place changes in the live
 view.
 
@@ -169,8 +170,8 @@ pnpm exec playwright install chromium
 export HOLOCHART_EXPORT_CLI="$PWD/packages/export/dist/cli.js"
 ```
 
-An installed `holochart` CLI on the kernel's `PATH` also works. These are optional dependencies
-for generating images, not for live display or viewing a saved PNG.
+An installed `holochart` CLI on the kernel's `PATH` also works. Live display doesn't need this
+exporter. Pass `static=False` to skip it or `static=True` to report failures.
 
 ```python
 from IPython.display import Image, display

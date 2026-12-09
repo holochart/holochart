@@ -178,6 +178,7 @@ pages embedding each example. Without a manifest the page shows an empty state.
 ```sh
 pnpm gallery                  # render every example (a few minutes; 4 workers, SwiftShader)
 pnpm gallery -g "bar/"        # re-render a subset; other entries are kept, deleted examples dropped
+pnpm gallery:posters         # capture docs examples excluded from the public gallery
 pnpm gallery:check            # no browser: manifest and thumbnails match examples/ (CI)
 ```
 
@@ -188,6 +189,12 @@ only changes when an example's look does. `pnpm gallery:check` runs in the CI do
 when an example is added, removed or re-tagged, or its literal title, description, tags or size
 changed, without regenerating the gallery. It can't see pure rendering changes: when you update an
 example's visual baseline (`pnpm test:visual:update -g <id>`), also run `pnpm gallery -g <id>`.
+
+Live docs examples reuse gallery thumbnails as their initial poster. For examples that are absent
+from the gallery, `pnpm gallery:posters` captures their actual render and writes the WebP images to
+`public/gallery/posters/` and their labels and reserved heights to the theme's
+`doc-posters.json`. Commit both. The gallery check also rejects a literal docs example with
+neither kind of poster.
 
 ## Attribute reference
 

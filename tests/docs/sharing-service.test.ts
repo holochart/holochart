@@ -110,8 +110,11 @@ describe('local publishing service', () => {
     const reopen = fixture();
     const page = await reopen(url);
     expect(page.status).toBe(200);
-    expect(await page.text()).toContain(`/holochart/v/?published=${id}`);
+    const html = await page.text();
+    expect(html).toContain(`/holochart/v/?published=${id}`);
+    expect(html).toContain(`data-holochart-poster src="/holochart/c/${id}/preview.png"`);
     expect(await (await reopen(`${api}/${id}`)).json()).toMatchObject({
+      preview: { alt: 'Quarterly bars' },
       payload: {
         figure: { data: payload.figure.data, config: { untrusted: true, allowedOrigins: [] } },
       },

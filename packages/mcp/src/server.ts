@@ -25,6 +25,7 @@ import {
 import { z } from 'zod';
 import { APP_CSP, APP_MIME_TYPE, APP_URI, appHtml } from './app.ts';
 import { searchExamples, type ExampleEntry } from './examples.ts';
+import { posterHtml } from './poster.ts';
 
 /** Options for {@link createHolochartServer}. */
 export interface HolochartServerOptions {
@@ -218,7 +219,7 @@ export function createHolochartServer(options: HolochartServerOptions = {}): Mcp
     {
       title: 'Render a figure',
       description:
-        'Draw a figure in headless Chromium and return it as a PNG image, to check how it looks. Clients that support MCP Apps also show it as a live, interactive chart.',
+        'Draw a figure in headless Chromium and return a PNG image plus reusable HTML poster markup. Clients that support MCP Apps also show it as a live, interactive chart.',
       inputSchema: {
         figure: figureInput,
         width: z.number().int().min(50).max(4000).optional(),
@@ -233,16 +234,22 @@ export function createHolochartServer(options: HolochartServerOptions = {}): Mcp
       try {
         const input = figure as FigureJson;
         const expanded = await expandFigure(input);
+        const cssWidth = width ?? 800;
+        const cssHeight = height ?? 500;
         const png = await getRenderer().render(expanded, {
           format: 'png',
-          width: width ?? 800,
-          height: height ?? 500,
+          width: cssWidth,
+          height: cssHeight,
           ...(scale === undefined ? {} : { scale }),
         });
+        const data = png.toString('base64');
         return {
-          content: [{ type: 'image', data: png.toString('base64'), mimeType: 'image/png' }],
-          // An Express spec's figure, for the MCP App view (which otherwise draws the input).
-          ...(expanded === input ? {} : { structuredContent: { figure: expanded } }),
+          content: [{ type: 'image', data, mimeType: 'image/png' }],
+          structuredContent: {
+            posterHtml: posterHtml(png, data, cssWidth, cssHeight),
+            // An Express spec's figure, for the MCP App view (which otherwise draws the input).
+            ...(expanded === input ? {} : { figure: expanded }),
+          },
         };
       } catch (error) {
         return failure(error);
