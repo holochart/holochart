@@ -43,6 +43,9 @@ describe('reportFileName', () => {
 
   it('names a subpath entry point after the package and the subpath', () => {
     expect(reportFileName('@mk7s/holochart/global')).toBe('holochart-global.api.md');
+    expect(reportFileName('@mk7s/holochart/core')).toBe('holochart-entry-core.api.md');
+    expect(reportFileName('@mk7s/holochart/traces/graph')).toBe('holochart-trace-graph.api.md');
+    expect(reportFileName('@mk7s/holochart-traces-graph')).toBe('holochart-traces-graph.api.md');
   });
 });
 

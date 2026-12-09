@@ -16,6 +16,7 @@
  * size-limit in `pnpm size` (`.size-limit.ts`).
  */
 import type { SizeEntry } from './entries.ts';
+import { selectiveInitialBytes, selectiveInitialLimits } from './selective-baseline.ts';
 
 /** Id of the full ESM bundle's entry. */
 export const FULL_ESM_ID = 'full';
@@ -1516,6 +1517,16 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     cause:
       'PL-B2 measured 42.70 → 53.79 kB. The existing first-use text chunk carries the Latin subset instead of fetching the 86.91 kB full regular font chunk on every default chart. Pages that do not draw text do not download it.',
   },
+  ...Object.entries(selectiveInitialBytes).map(([id, bytes]): BudgetChange => ({
+    id,
+    from: 'new',
+    to: selectiveInitialLimits[id]!,
+    date: '2026-12-09',
+    cause:
+      id === 'traces-map'
+        ? `PL-R2 measured ${bytes} bytes minified plus gzip for the tile-map family entry. The initial chunk contains the trace and subplot registration, not the optional MapLibre renderer.`
+        : `PL-R2 measured ${bytes} bytes minified plus gzip for this selective consumer's first chunk. It includes the synchronous selected registrations and first layout primitives, excludes three, and charges existing lazy features separately from the initial chunk.`,
+  })),
 ];
 
 /** Fewest characters a cause can have and still say what grew. */
@@ -1566,7 +1577,13 @@ export function checkBudgetPolicy(
   }
   const ids = new Set<string>();
   for (const entry of entries) {
-    if (entry.limit === undefined) continue;
+    if (entry.limit === undefined) {
+      if (entry.id === 'esm-core' || entry.id.startsWith('esm-trace-'))
+        out.push(
+          `${entry.id}: measure this selective entry and add its baseline to selective-baseline.ts.`,
+        );
+      continue;
+    }
     ids.add(entry.id);
     const expected = current.get(entry.id);
     if (expected === undefined) {

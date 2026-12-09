@@ -1,3 +1,4 @@
+import { traceEntrypoints } from '../../../packages/holochart/src/generated/trace-entry-catalog.ts';
 /**
  * API reports (backlog S2.13): one `api-reports/<package>.api.md` per published package, listing
  * every export of its entry point with its signature and stability tag, so a change to the public
@@ -124,6 +125,10 @@ const SUBPATHS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     diagnostics: 'dist/diagnostics.d.ts',
   },
   '@mk7s/holochart': {
+    core: 'dist/core.d.ts',
+    ...Object.fromEntries(
+      traceEntrypoints.map((entry) => [entry.path, 'dist/' + entry.output + '.d.ts']),
+    ),
     distributions: 'dist/distributions.d.ts',
     element: 'dist/element.d.ts',
     map: 'dist/map.d.ts',
@@ -350,6 +355,8 @@ function main(): void {
     const reports = new Map<string, string>();
     for (const pkg of packages) {
       const fileName = reportFileName(pkg.name);
+      if (expected.has(fileName))
+        throw new Error(`Duplicate API report path for ${pkg.name}: ${fileName}`);
       expected.add(fileName);
       const path = join(REPORTS, fileName);
       const fresh = pkg.global

@@ -713,20 +713,38 @@ code. The full barrel and import-side-effect rules and the checks for every publ
 entry are still open. The bundle probe also found pie pulling modules from bar and table
 pulling modules from scatter, candidates for the shared code extraction in PL-R3.
 
-### PL-R2 — One import per chart type · P0 · L
+### PL-R2 — One import per chart type · P0 · L · 🟡 Selective entries verified, size target open (2026-12-09)
 
-- [ ] Subpaths on `@mk7s/holochart`: `/scatter`, `/bar`, `/pie`, `/heatmap`, `/box`,
+- [x] Subpaths on `@mk7s/holochart`: `/scatter`, `/bar`, `/pie`, `/heatmap`, `/box`,
       `/histogram`, `/candlestick`, `/treemap`, … for every registered trace type, plus `/core`
       (`createChart` with no traces) and `/all` (today's entry).
 - [ ] Generate the subpaths, their `exports` entries, API reports and size rows from the trace
       registry, so a new trace type gets them automatically (the trace scaffold in `tools/`
       writes the registration).
-- [ ] `import { createChart } from '@mk7s/holochart/core'; import '@mk7s/holochart/scatter'`
+- [x] `import { createChart } from '@mk7s/holochart/core'; import '@mk7s/holochart/scatter'`
       draws a scatter. The types narrow the figure to the registered trace types where
       TypeScript allows it.
 
 Acceptance: a line chart through `/core` and `/scatter` is ≤ 175 kB gzip initial plus three.js,
 and its entry test proves it contains no other trace family.
+
+**Status (2026-12-09):** All 50 single-trace entries register exactly one trace in a
+fresh runtime and add the required subplot component where necessary. `/core` registers
+axes and the title but no traces. `/all` points to the existing full entry. The existing
+`/graph` remains a family add-on for compatibility, and `/traces/graph` registers only the
+graph trace. Chromium drew a line without bundling another trace family. Packed
+declarations admitted scatter and rejected unregistered bar in both Bundler and Node16 modes.
+
+The trace discovery pass generates wrappers, both export maps, and side-effect marks.
+The same catalog supplies API reports and measured initial size rows. CI checks the
+generated files. A standalone plugin created with the trace scaffold is not automatically
+promoted into a workspace built-in; scaffold integration is still open.
+
+The minified initial line app is **195,481 bytes gzip** without three.js, 20,481 bytes
+over the 175,000-byte target. It includes working axes and a title. New per-entry caps
+guard the measured baselines, not the acceptance target. The older whole-workspace size
+gate still reports overages in decision-tree lazy code and the classic share and raster
+companions. It now has the previously missing tile-map package row.
 
 ### PL-R3 — Split the family packages into per-trace modules · P0 · L
 

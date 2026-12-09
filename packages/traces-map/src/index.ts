@@ -4,6 +4,9 @@ import { densitymap, densitymapbox } from './densitymap.ts';
 import { scattermap, scattermapbox } from './scattermap.ts';
 import { tileMapComponent } from './view.ts';
 
+// Needed by selective map entries without registering the whole map family.
+export { tileMapComponent } from './view.ts';
+
 export { choroplethmap, choroplethmapbox } from './choroplethmap.ts';
 export { densitymap, densitymapbox } from './densitymap.ts';
 export { scattermap, scattermapbox } from './scattermap.ts';

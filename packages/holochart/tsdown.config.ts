@@ -33,6 +33,7 @@ import { worker3DScriptPlugin } from '../../scripts/build/3d-script-worker.ts';
 import { iifeAllWorkersPlugin } from '../../scripts/build/iife-all-workers.ts';
 import { iifeAllPdfPlugin } from '../../scripts/build/iife-all-pdf.ts';
 import pkg from './package.json' with { type: 'json' };
+import { traceEntrypoints } from './src/generated/trace-entry-catalog.ts';
 
 const source = (file: string): string => fileURLToPath(new URL(file, import.meta.url));
 
@@ -169,17 +170,18 @@ const VERSION_DEFINE = { __HOLOCHART_VERSION__: JSON.stringify(pkg.version) };
  */
 export default defineConfig([
   {
-    entry: [
-      'src/index.ts',
-      'src/share.ts',
-      'src/element.ts',
-      'src/geo.ts',
-      'src/map.ts',
-      'src/graph.ts',
-      'src/decisiontree.ts',
-      'src/distributions.ts',
-      'src/plotly.ts',
-    ],
+    entry: {
+      index: 'src/index.ts',
+      core: 'src/core.ts',
+      share: 'src/share.ts',
+      element: 'src/element.ts',
+      geo: 'src/geo.ts',
+      map: 'src/map.ts',
+      graph: 'src/graph.ts',
+      distributions: 'src/distributions.ts',
+      plotly: 'src/plotly.ts',
+      ...Object.fromEntries(traceEntrypoints.map((entry) => [entry.output, entry.source])),
+    },
     format: 'esm',
     platform: 'neutral',
     target: 'es2022',

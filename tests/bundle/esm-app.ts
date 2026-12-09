@@ -35,6 +35,8 @@ export interface OutputChunk {
 
 interface AppOptions {
   share?: boolean;
+  /** Use the actual package subpaths from the selective ESM API. */
+  selective?: readonly string[];
   element?: boolean;
   /** Real gallery entry points mounted by the sharing round-trip tests. */
   gallery?: Readonly<Record<string, string>>;
@@ -64,6 +66,7 @@ export async function bundleAppChunks(
   };
   const build = await rolldown.rolldown({
     input: 'app',
+    ...(options?.selective && { cwd: resolve(ROOT, 'packages/holochart') }),
     platform: 'browser',
     logLevel: 'warn',
     plugins: [
@@ -72,6 +75,15 @@ export async function bundleAppChunks(
         resolveId: (id: string) => (id === 'app' ? id : null),
         load: (id: string) => {
           if (id !== 'app') return null;
+          if (options?.selective)
+            return (
+              'import * as core from "@mk7s/holochart/core";\n' +
+              'import { registry } from "@mk7s/holochart-runtime";\n' +
+              options.selective
+                .map((path) => 'import ' + JSON.stringify('@mk7s/holochart/' + path) + ';\n')
+                .join('') +
+              'window.Holochart = { ...core, traceTypes: () => registry.list().traces.map((trace) => trace.type) };'
+            );
           if (options?.element)
             return `import { defineHoloChart } from ${JSON.stringify(ELEMENT_ENTRY)}; defineHoloChart();`;
           return (

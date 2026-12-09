@@ -41,6 +41,10 @@ export interface ReportPackage {
  * entry point gets a report of its own: `@mk7s/holochart/global` → `holochart-global.api.md`.
  */
 export function reportFileName(packageName: string): string {
+  if (packageName === '@mk7s/holochart/core') return 'holochart-entry-core.api.md';
+  // The selective graph path and the standalone traces-graph package must not share a filename.
+  if (packageName.startsWith('@mk7s/holochart/traces/'))
+    return 'holochart-trace-' + packageName.slice('@mk7s/holochart/traces/'.length) + '.api.md';
   return `${packageName.replace(/^@[^/]+\//, '').replaceAll('/', '-')}.api.md`;
 }
 

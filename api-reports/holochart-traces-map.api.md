@@ -8,6 +8,7 @@
 ```ts
 
 import { AttrSpec } from '@mk7s/holochart-core';
+import { ComponentModule } from '@mk7s/holochart-runtime';
 import { DataArray } from '@mk7s/holochart-core';
 import { EnumeratedAttrSpec } from '@mk7s/holochart-core';
 import { FlaglistAttrSpec } from '@mk7s/holochart-core';
@@ -302,6 +303,9 @@ readonly dataset: AttrSpec<string, string | undefined>;
 readonly uirevision: AttrSpec<unknown, unknown>;
 readonly styleRules: AttrSpec<readonly StyleRule[], readonly StyleRule[] | undefined>;
 }>;
+
+// @internal
+export const tileMapComponent: ComponentModule;
 
 // @public
 export const tracesMap: readonly Registrable[];

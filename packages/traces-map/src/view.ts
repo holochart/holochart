@@ -383,6 +383,7 @@ class TileMapView implements ComponentView {
   }
 }
 
+/** Shared by the selective map entries. @internal */
 export const tileMapComponent: ComponentModule = {
   name: 'tile-map',
   order: -10,

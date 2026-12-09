@@ -14,6 +14,14 @@
 import { register } from '@mk7s/holochart-runtime';
 import { tracesDecisionTree } from '@mk7s/holochart-traces-graph';
 
+import type { DecisiontreeTrace } from '@mk7s/holochart-traces-graph';
+
+declare module '@mk7s/holochart/core' {
+  interface RegisteredTraceTypes {
+    decisiontree: DecisiontreeTrace;
+  }
+}
+
 register(...tracesDecisionTree);
 
 export {

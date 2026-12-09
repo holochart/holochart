@@ -1867,3 +1867,15 @@ small regular Latin face, so the 86.91 kB full regular font chunk loads only for
 The initial scatter and basic entries carry coverage and redraw logic, but no embedded font
 bytes. They measure 165.67 and 258.82 kB gzip against ledger-backed limits of 166.5 and 260 kB.
 The full ESM entry is 525.29 kB and keeps its 548 kB cap. These are local measurements.
+
+## Selective ESM entries (2026-12-09)
+
+PL-R2 measures one consumer app for each selective trace, including `/core` and the
+trace's registration. The rows charge the initial chunk, including axes and title but
+excluding three. Existing lazy assets still have separate feature budgets. The first
+local baseline measures 161.01 kB gzip for core alone and 195.48 kB for core plus scatter.
+The latter remains above the 175 kB acceptance target.
+
+Initial limits add 3% working room and round up to the next half-kilobyte.
+The baseline file records measured bytes; future budget changes still need a ledger line.
+The `/all` alias is covered by the existing full-entry row.

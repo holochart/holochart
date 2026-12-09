@@ -1,4 +1,6 @@
 import path from 'node:path';
+import { selectiveInitialLimits } from './selective-baseline.ts';
+import { traceEntrypoints } from '../../../packages/holochart/src/generated/trace-entry-catalog.ts';
 
 /**
  * Bundle-size budgets (plan E21.1, §5 "Size tracking"). Single source of truth for
@@ -54,6 +56,8 @@ export interface SizeEntry {
   limit?: string;
   /** What the entry re-exports (bundled by bundle.ts). */
   imports?: readonly EntryImport[];
+  /** Report the app's initial chunk only, without rebucketing existing lazy features. */
+  initialOnly?: boolean;
   /** A server-only entry. Measure its own glue with Node builtins and npm dependencies external. */
   nodeOnly?: boolean;
   /** A prebuilt file measured as-is (relative to the repo root), instead of `imports`. */
@@ -495,7 +499,35 @@ const PACKAGES: readonly SizeEntry[] = [
   { id: 'locales', name: '@mk7s/holochart-locales', imports: [{ pkg: 'locales' }] },
 ];
 
+function selectiveLimit(id: string): { limit?: string } {
+  const limit = selectiveInitialLimits[id];
+  return limit ? { limit } : {};
+}
+
 export const SIZE_ENTRIES: readonly SizeEntry[] = [
+  {
+    id: 'esm-core',
+    name: 'selective ESM core (no traces)',
+    ...selectiveLimit('esm-core'),
+    initialOnly: true,
+    imports: [{ pkg: 'holochart', entry: 'core.js', names: ['createChart'] }],
+  },
+  ...traceEntrypoints.map((trace): SizeEntry => ({
+    id: 'esm-trace-' + trace.type,
+    name: 'selective ESM core + /' + trace.path,
+    ...selectiveLimit('esm-trace-' + trace.type),
+    initialOnly: true,
+    imports: [
+      { pkg: 'holochart', entry: 'core.js', names: ['createChart'] },
+      { pkg: 'holochart', entry: trace.output + '.js' },
+    ],
+  })),
+  {
+    id: 'traces-map',
+    name: '@mk7s/holochart-traces-map',
+    ...selectiveLimit('traces-map'),
+    imports: [{ pkg: 'traces-map' }],
+  },
   {
     id: 'scatter3d-view-lazy',
     name: 'scatter3d drawing and axis clipping (lazy chunk of full)',

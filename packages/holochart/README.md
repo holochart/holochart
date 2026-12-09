@@ -7,6 +7,31 @@ every trace type, component and theme, 2D and 3D, and re-exports the whole API.
 > **Alpha.** Released as `0.1.0-alpha` on the npm `alpha` tag; APIs can change between 0.x
 > releases.
 
+## Import only the chart types you use
+
+For a smaller ESM app, start with the trace-free core and import each trace for registration.
+
+```ts
+import { createChart } from '@mk7s/holochart/core';
+import '@mk7s/holochart/scatter';
+
+const chart = createChart(document.querySelector<HTMLElement>('#chart')!, {
+  data: [{ type: 'scatter', mode: 'lines', x: [1, 2, 3], y: [2, 1, 4] }],
+});
+await chart.ready;
+```
+
+The core includes cartesian axes and the title. The trace imports register their own trace and
+any required subplot component. Add another import, such as `@mk7s/holochart/bar`, to compose
+traces. For just the graph trace use `@mk7s/holochart/traces/graph`. The existing
+`@mk7s/holochart/graph` still loads the network graph extension as a family.
+
+TypeScript narrows the core's figure data to the trace entries imported into the program.
+This is a compile-time union, not a guarantee that a lazy import has already executed.
+For the existing full registry, components, and extended trace features, use
+`@mk7s/holochart` or its `@mk7s/holochart/all` alias. Use one entry style per app; their
+registrations share a runtime registry.
+
 ## Install
 
 ```sh

@@ -14,3 +14,9 @@ for (const [resolution, config] of [
     runIn('types', 'tsc', ['-p', config, '--pretty', 'false']);
   });
 }
+
+for (const config of ['tsconfig.selective.json', 'tsconfig.selective.node16.json']) {
+  test(`selective declarations narrow trace kinds using ${config}`, () => {
+    runIn('types', 'tsc', ['-p', config, '--pretty', 'false']);
+  });
+}

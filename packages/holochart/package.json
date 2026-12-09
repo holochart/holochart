@@ -52,7 +52,107 @@
     "./dist/holochart-express.iife.min.js",
     "./dist/holochart-element.iife.min.js",
     "./dist/holochart-3d.iife.min.js",
-    "./dist/holochart-geo.iife.min.js"
+    "./dist/holochart-geo.iife.min.js",
+    "./src/core.ts",
+    "./dist/core.js",
+    "./src/generated/trace-entrypoints/bar.ts",
+    "./dist/trace-entries/bar.js",
+    "./src/generated/trace-entrypoints/bar3d.ts",
+    "./dist/trace-entries/bar3d.js",
+    "./src/generated/trace-entrypoints/barpolar.ts",
+    "./dist/trace-entries/barpolar.js",
+    "./src/generated/trace-entrypoints/beeswarm.ts",
+    "./dist/trace-entries/beeswarm.js",
+    "./src/generated/trace-entrypoints/box.ts",
+    "./dist/trace-entries/box.js",
+    "./src/generated/trace-entrypoints/candlestick.ts",
+    "./dist/trace-entries/candlestick.js",
+    "./src/generated/trace-entrypoints/chord.ts",
+    "./dist/trace-entries/chord.js",
+    "./src/generated/trace-entrypoints/choropleth.ts",
+    "./dist/trace-entries/choropleth.js",
+    "./src/generated/trace-entrypoints/choroplethmap.ts",
+    "./dist/trace-entries/choroplethmap.js",
+    "./src/generated/trace-entrypoints/choroplethmapbox.ts",
+    "./dist/trace-entries/choroplethmapbox.js",
+    "./src/generated/trace-entrypoints/cone.ts",
+    "./dist/trace-entries/cone.js",
+    "./src/generated/trace-entrypoints/contour.ts",
+    "./dist/trace-entries/contour.js",
+    "./src/generated/trace-entrypoints/densitymap.ts",
+    "./dist/trace-entries/densitymap.js",
+    "./src/generated/trace-entrypoints/densitymapbox.ts",
+    "./dist/trace-entries/densitymapbox.js",
+    "./src/generated/trace-entrypoints/funnel.ts",
+    "./dist/trace-entries/funnel.js",
+    "./src/generated/trace-entrypoints/funnelarea.ts",
+    "./dist/trace-entries/funnelarea.js",
+    "./src/generated/trace-entrypoints/graph.ts",
+    "./dist/trace-entries/graph.js",
+    "./src/generated/trace-entrypoints/graph3d.ts",
+    "./dist/trace-entries/graph3d.js",
+    "./src/generated/trace-entrypoints/heatmap.ts",
+    "./dist/trace-entries/heatmap.js",
+    "./src/generated/trace-entrypoints/histogram.ts",
+    "./dist/trace-entries/histogram.js",
+    "./src/generated/trace-entrypoints/histogram2d.ts",
+    "./dist/trace-entries/histogram2d.js",
+    "./src/generated/trace-entrypoints/histogram2dcontour.ts",
+    "./dist/trace-entries/histogram2dcontour.js",
+    "./src/generated/trace-entrypoints/horizon.ts",
+    "./dist/trace-entries/horizon.js",
+    "./src/generated/trace-entrypoints/icicle.ts",
+    "./dist/trace-entries/icicle.js",
+    "./src/generated/trace-entrypoints/image.ts",
+    "./dist/trace-entries/image.js",
+    "./src/generated/trace-entrypoints/indicator.ts",
+    "./dist/trace-entries/indicator.js",
+    "./src/generated/trace-entrypoints/isosurface.ts",
+    "./dist/trace-entries/isosurface.js",
+    "./src/generated/trace-entrypoints/mesh3d.ts",
+    "./dist/trace-entries/mesh3d.js",
+    "./src/generated/trace-entrypoints/ohlc.ts",
+    "./dist/trace-entries/ohlc.js",
+    "./src/generated/trace-entrypoints/parcats.ts",
+    "./dist/trace-entries/parcats.js",
+    "./src/generated/trace-entrypoints/parcoords.ts",
+    "./dist/trace-entries/parcoords.js",
+    "./src/generated/trace-entrypoints/pie.ts",
+    "./dist/trace-entries/pie.js",
+    "./src/generated/trace-entrypoints/ridgeline.ts",
+    "./dist/trace-entries/ridgeline.js",
+    "./src/generated/trace-entrypoints/sankey.ts",
+    "./dist/trace-entries/sankey.js",
+    "./src/generated/trace-entrypoints/scatter.ts",
+    "./dist/trace-entries/scatter.js",
+    "./src/generated/trace-entrypoints/scatter3d.ts",
+    "./dist/trace-entries/scatter3d.js",
+    "./src/generated/trace-entrypoints/scattergeo.ts",
+    "./dist/trace-entries/scattergeo.js",
+    "./src/generated/trace-entrypoints/scattermap.ts",
+    "./dist/trace-entries/scattermap.js",
+    "./src/generated/trace-entrypoints/scattermapbox.ts",
+    "./dist/trace-entries/scattermapbox.js",
+    "./src/generated/trace-entrypoints/scatterpolar.ts",
+    "./dist/trace-entries/scatterpolar.js",
+    "./src/generated/trace-entrypoints/splom.ts",
+    "./dist/trace-entries/splom.js",
+    "./src/generated/trace-entrypoints/streamtube.ts",
+    "./dist/trace-entries/streamtube.js",
+    "./src/generated/trace-entrypoints/sunburst.ts",
+    "./dist/trace-entries/sunburst.js",
+    "./src/generated/trace-entrypoints/surface.ts",
+    "./dist/trace-entries/surface.js",
+    "./src/generated/trace-entrypoints/table.ts",
+    "./dist/trace-entries/table.js",
+    "./src/generated/trace-entrypoints/treemap.ts",
+    "./dist/trace-entries/treemap.js",
+    "./src/generated/trace-entrypoints/violin.ts",
+    "./dist/trace-entries/violin.js",
+    "./src/generated/trace-entrypoints/volume.ts",
+    "./dist/trace-entries/volume.js",
+    "./src/generated/trace-entrypoints/waterfall.ts",
+    "./dist/trace-entries/waterfall.js"
   ],
   "repository": {
     "type": "git",
@@ -134,7 +234,313 @@
     "./global": {
       "types": "./global.d.ts"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./core": {
+      "source": "./src/core.ts",
+      "types": "./dist/core.d.ts",
+      "import": "./dist/core.js",
+      "default": "./dist/core.js"
+    },
+    "./all": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./bar": {
+      "source": "./src/generated/trace-entrypoints/bar.ts",
+      "types": "./dist/trace-entries/bar.d.ts",
+      "import": "./dist/trace-entries/bar.js",
+      "default": "./dist/trace-entries/bar.js"
+    },
+    "./bar3d": {
+      "source": "./src/generated/trace-entrypoints/bar3d.ts",
+      "types": "./dist/trace-entries/bar3d.d.ts",
+      "import": "./dist/trace-entries/bar3d.js",
+      "default": "./dist/trace-entries/bar3d.js"
+    },
+    "./barpolar": {
+      "source": "./src/generated/trace-entrypoints/barpolar.ts",
+      "types": "./dist/trace-entries/barpolar.d.ts",
+      "import": "./dist/trace-entries/barpolar.js",
+      "default": "./dist/trace-entries/barpolar.js"
+    },
+    "./beeswarm": {
+      "source": "./src/generated/trace-entrypoints/beeswarm.ts",
+      "types": "./dist/trace-entries/beeswarm.d.ts",
+      "import": "./dist/trace-entries/beeswarm.js",
+      "default": "./dist/trace-entries/beeswarm.js"
+    },
+    "./box": {
+      "source": "./src/generated/trace-entrypoints/box.ts",
+      "types": "./dist/trace-entries/box.d.ts",
+      "import": "./dist/trace-entries/box.js",
+      "default": "./dist/trace-entries/box.js"
+    },
+    "./candlestick": {
+      "source": "./src/generated/trace-entrypoints/candlestick.ts",
+      "types": "./dist/trace-entries/candlestick.d.ts",
+      "import": "./dist/trace-entries/candlestick.js",
+      "default": "./dist/trace-entries/candlestick.js"
+    },
+    "./chord": {
+      "source": "./src/generated/trace-entrypoints/chord.ts",
+      "types": "./dist/trace-entries/chord.d.ts",
+      "import": "./dist/trace-entries/chord.js",
+      "default": "./dist/trace-entries/chord.js"
+    },
+    "./choropleth": {
+      "source": "./src/generated/trace-entrypoints/choropleth.ts",
+      "types": "./dist/trace-entries/choropleth.d.ts",
+      "import": "./dist/trace-entries/choropleth.js",
+      "default": "./dist/trace-entries/choropleth.js"
+    },
+    "./choroplethmap": {
+      "source": "./src/generated/trace-entrypoints/choroplethmap.ts",
+      "types": "./dist/trace-entries/choroplethmap.d.ts",
+      "import": "./dist/trace-entries/choroplethmap.js",
+      "default": "./dist/trace-entries/choroplethmap.js"
+    },
+    "./choroplethmapbox": {
+      "source": "./src/generated/trace-entrypoints/choroplethmapbox.ts",
+      "types": "./dist/trace-entries/choroplethmapbox.d.ts",
+      "import": "./dist/trace-entries/choroplethmapbox.js",
+      "default": "./dist/trace-entries/choroplethmapbox.js"
+    },
+    "./cone": {
+      "source": "./src/generated/trace-entrypoints/cone.ts",
+      "types": "./dist/trace-entries/cone.d.ts",
+      "import": "./dist/trace-entries/cone.js",
+      "default": "./dist/trace-entries/cone.js"
+    },
+    "./contour": {
+      "source": "./src/generated/trace-entrypoints/contour.ts",
+      "types": "./dist/trace-entries/contour.d.ts",
+      "import": "./dist/trace-entries/contour.js",
+      "default": "./dist/trace-entries/contour.js"
+    },
+    "./densitymap": {
+      "source": "./src/generated/trace-entrypoints/densitymap.ts",
+      "types": "./dist/trace-entries/densitymap.d.ts",
+      "import": "./dist/trace-entries/densitymap.js",
+      "default": "./dist/trace-entries/densitymap.js"
+    },
+    "./densitymapbox": {
+      "source": "./src/generated/trace-entrypoints/densitymapbox.ts",
+      "types": "./dist/trace-entries/densitymapbox.d.ts",
+      "import": "./dist/trace-entries/densitymapbox.js",
+      "default": "./dist/trace-entries/densitymapbox.js"
+    },
+    "./funnel": {
+      "source": "./src/generated/trace-entrypoints/funnel.ts",
+      "types": "./dist/trace-entries/funnel.d.ts",
+      "import": "./dist/trace-entries/funnel.js",
+      "default": "./dist/trace-entries/funnel.js"
+    },
+    "./funnelarea": {
+      "source": "./src/generated/trace-entrypoints/funnelarea.ts",
+      "types": "./dist/trace-entries/funnelarea.d.ts",
+      "import": "./dist/trace-entries/funnelarea.js",
+      "default": "./dist/trace-entries/funnelarea.js"
+    },
+    "./traces/graph": {
+      "source": "./src/generated/trace-entrypoints/graph.ts",
+      "types": "./dist/trace-entries/graph.d.ts",
+      "import": "./dist/trace-entries/graph.js",
+      "default": "./dist/trace-entries/graph.js"
+    },
+    "./graph3d": {
+      "source": "./src/generated/trace-entrypoints/graph3d.ts",
+      "types": "./dist/trace-entries/graph3d.d.ts",
+      "import": "./dist/trace-entries/graph3d.js",
+      "default": "./dist/trace-entries/graph3d.js"
+    },
+    "./heatmap": {
+      "source": "./src/generated/trace-entrypoints/heatmap.ts",
+      "types": "./dist/trace-entries/heatmap.d.ts",
+      "import": "./dist/trace-entries/heatmap.js",
+      "default": "./dist/trace-entries/heatmap.js"
+    },
+    "./histogram": {
+      "source": "./src/generated/trace-entrypoints/histogram.ts",
+      "types": "./dist/trace-entries/histogram.d.ts",
+      "import": "./dist/trace-entries/histogram.js",
+      "default": "./dist/trace-entries/histogram.js"
+    },
+    "./histogram2d": {
+      "source": "./src/generated/trace-entrypoints/histogram2d.ts",
+      "types": "./dist/trace-entries/histogram2d.d.ts",
+      "import": "./dist/trace-entries/histogram2d.js",
+      "default": "./dist/trace-entries/histogram2d.js"
+    },
+    "./histogram2dcontour": {
+      "source": "./src/generated/trace-entrypoints/histogram2dcontour.ts",
+      "types": "./dist/trace-entries/histogram2dcontour.d.ts",
+      "import": "./dist/trace-entries/histogram2dcontour.js",
+      "default": "./dist/trace-entries/histogram2dcontour.js"
+    },
+    "./horizon": {
+      "source": "./src/generated/trace-entrypoints/horizon.ts",
+      "types": "./dist/trace-entries/horizon.d.ts",
+      "import": "./dist/trace-entries/horizon.js",
+      "default": "./dist/trace-entries/horizon.js"
+    },
+    "./icicle": {
+      "source": "./src/generated/trace-entrypoints/icicle.ts",
+      "types": "./dist/trace-entries/icicle.d.ts",
+      "import": "./dist/trace-entries/icicle.js",
+      "default": "./dist/trace-entries/icicle.js"
+    },
+    "./image": {
+      "source": "./src/generated/trace-entrypoints/image.ts",
+      "types": "./dist/trace-entries/image.d.ts",
+      "import": "./dist/trace-entries/image.js",
+      "default": "./dist/trace-entries/image.js"
+    },
+    "./indicator": {
+      "source": "./src/generated/trace-entrypoints/indicator.ts",
+      "types": "./dist/trace-entries/indicator.d.ts",
+      "import": "./dist/trace-entries/indicator.js",
+      "default": "./dist/trace-entries/indicator.js"
+    },
+    "./isosurface": {
+      "source": "./src/generated/trace-entrypoints/isosurface.ts",
+      "types": "./dist/trace-entries/isosurface.d.ts",
+      "import": "./dist/trace-entries/isosurface.js",
+      "default": "./dist/trace-entries/isosurface.js"
+    },
+    "./mesh3d": {
+      "source": "./src/generated/trace-entrypoints/mesh3d.ts",
+      "types": "./dist/trace-entries/mesh3d.d.ts",
+      "import": "./dist/trace-entries/mesh3d.js",
+      "default": "./dist/trace-entries/mesh3d.js"
+    },
+    "./ohlc": {
+      "source": "./src/generated/trace-entrypoints/ohlc.ts",
+      "types": "./dist/trace-entries/ohlc.d.ts",
+      "import": "./dist/trace-entries/ohlc.js",
+      "default": "./dist/trace-entries/ohlc.js"
+    },
+    "./parcats": {
+      "source": "./src/generated/trace-entrypoints/parcats.ts",
+      "types": "./dist/trace-entries/parcats.d.ts",
+      "import": "./dist/trace-entries/parcats.js",
+      "default": "./dist/trace-entries/parcats.js"
+    },
+    "./parcoords": {
+      "source": "./src/generated/trace-entrypoints/parcoords.ts",
+      "types": "./dist/trace-entries/parcoords.d.ts",
+      "import": "./dist/trace-entries/parcoords.js",
+      "default": "./dist/trace-entries/parcoords.js"
+    },
+    "./pie": {
+      "source": "./src/generated/trace-entrypoints/pie.ts",
+      "types": "./dist/trace-entries/pie.d.ts",
+      "import": "./dist/trace-entries/pie.js",
+      "default": "./dist/trace-entries/pie.js"
+    },
+    "./ridgeline": {
+      "source": "./src/generated/trace-entrypoints/ridgeline.ts",
+      "types": "./dist/trace-entries/ridgeline.d.ts",
+      "import": "./dist/trace-entries/ridgeline.js",
+      "default": "./dist/trace-entries/ridgeline.js"
+    },
+    "./sankey": {
+      "source": "./src/generated/trace-entrypoints/sankey.ts",
+      "types": "./dist/trace-entries/sankey.d.ts",
+      "import": "./dist/trace-entries/sankey.js",
+      "default": "./dist/trace-entries/sankey.js"
+    },
+    "./scatter": {
+      "source": "./src/generated/trace-entrypoints/scatter.ts",
+      "types": "./dist/trace-entries/scatter.d.ts",
+      "import": "./dist/trace-entries/scatter.js",
+      "default": "./dist/trace-entries/scatter.js"
+    },
+    "./scatter3d": {
+      "source": "./src/generated/trace-entrypoints/scatter3d.ts",
+      "types": "./dist/trace-entries/scatter3d.d.ts",
+      "import": "./dist/trace-entries/scatter3d.js",
+      "default": "./dist/trace-entries/scatter3d.js"
+    },
+    "./scattergeo": {
+      "source": "./src/generated/trace-entrypoints/scattergeo.ts",
+      "types": "./dist/trace-entries/scattergeo.d.ts",
+      "import": "./dist/trace-entries/scattergeo.js",
+      "default": "./dist/trace-entries/scattergeo.js"
+    },
+    "./scattermap": {
+      "source": "./src/generated/trace-entrypoints/scattermap.ts",
+      "types": "./dist/trace-entries/scattermap.d.ts",
+      "import": "./dist/trace-entries/scattermap.js",
+      "default": "./dist/trace-entries/scattermap.js"
+    },
+    "./scattermapbox": {
+      "source": "./src/generated/trace-entrypoints/scattermapbox.ts",
+      "types": "./dist/trace-entries/scattermapbox.d.ts",
+      "import": "./dist/trace-entries/scattermapbox.js",
+      "default": "./dist/trace-entries/scattermapbox.js"
+    },
+    "./scatterpolar": {
+      "source": "./src/generated/trace-entrypoints/scatterpolar.ts",
+      "types": "./dist/trace-entries/scatterpolar.d.ts",
+      "import": "./dist/trace-entries/scatterpolar.js",
+      "default": "./dist/trace-entries/scatterpolar.js"
+    },
+    "./splom": {
+      "source": "./src/generated/trace-entrypoints/splom.ts",
+      "types": "./dist/trace-entries/splom.d.ts",
+      "import": "./dist/trace-entries/splom.js",
+      "default": "./dist/trace-entries/splom.js"
+    },
+    "./streamtube": {
+      "source": "./src/generated/trace-entrypoints/streamtube.ts",
+      "types": "./dist/trace-entries/streamtube.d.ts",
+      "import": "./dist/trace-entries/streamtube.js",
+      "default": "./dist/trace-entries/streamtube.js"
+    },
+    "./sunburst": {
+      "source": "./src/generated/trace-entrypoints/sunburst.ts",
+      "types": "./dist/trace-entries/sunburst.d.ts",
+      "import": "./dist/trace-entries/sunburst.js",
+      "default": "./dist/trace-entries/sunburst.js"
+    },
+    "./surface": {
+      "source": "./src/generated/trace-entrypoints/surface.ts",
+      "types": "./dist/trace-entries/surface.d.ts",
+      "import": "./dist/trace-entries/surface.js",
+      "default": "./dist/trace-entries/surface.js"
+    },
+    "./table": {
+      "source": "./src/generated/trace-entrypoints/table.ts",
+      "types": "./dist/trace-entries/table.d.ts",
+      "import": "./dist/trace-entries/table.js",
+      "default": "./dist/trace-entries/table.js"
+    },
+    "./treemap": {
+      "source": "./src/generated/trace-entrypoints/treemap.ts",
+      "types": "./dist/trace-entries/treemap.d.ts",
+      "import": "./dist/trace-entries/treemap.js",
+      "default": "./dist/trace-entries/treemap.js"
+    },
+    "./violin": {
+      "source": "./src/generated/trace-entrypoints/violin.ts",
+      "types": "./dist/trace-entries/violin.d.ts",
+      "import": "./dist/trace-entries/violin.js",
+      "default": "./dist/trace-entries/violin.js"
+    },
+    "./volume": {
+      "source": "./src/generated/trace-entrypoints/volume.ts",
+      "types": "./dist/trace-entries/volume.d.ts",
+      "import": "./dist/trace-entries/volume.js",
+      "default": "./dist/trace-entries/volume.js"
+    },
+    "./waterfall": {
+      "source": "./src/generated/trace-entrypoints/waterfall.ts",
+      "types": "./dist/trace-entries/waterfall.d.ts",
+      "import": "./dist/trace-entries/waterfall.js",
+      "default": "./dist/trace-entries/waterfall.js"
+    }
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -246,7 +652,262 @@
       "./global": {
         "types": "./global.d.ts"
       },
-      "./package.json": "./package.json"
+      "./package.json": "./package.json",
+      "./core": {
+        "types": "./dist/core.d.ts",
+        "import": "./dist/core.js",
+        "default": "./dist/core.js"
+      },
+      "./all": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js",
+        "default": "./dist/index.js"
+      },
+      "./bar": {
+        "types": "./dist/trace-entries/bar.d.ts",
+        "import": "./dist/trace-entries/bar.js",
+        "default": "./dist/trace-entries/bar.js"
+      },
+      "./bar3d": {
+        "types": "./dist/trace-entries/bar3d.d.ts",
+        "import": "./dist/trace-entries/bar3d.js",
+        "default": "./dist/trace-entries/bar3d.js"
+      },
+      "./barpolar": {
+        "types": "./dist/trace-entries/barpolar.d.ts",
+        "import": "./dist/trace-entries/barpolar.js",
+        "default": "./dist/trace-entries/barpolar.js"
+      },
+      "./beeswarm": {
+        "types": "./dist/trace-entries/beeswarm.d.ts",
+        "import": "./dist/trace-entries/beeswarm.js",
+        "default": "./dist/trace-entries/beeswarm.js"
+      },
+      "./box": {
+        "types": "./dist/trace-entries/box.d.ts",
+        "import": "./dist/trace-entries/box.js",
+        "default": "./dist/trace-entries/box.js"
+      },
+      "./candlestick": {
+        "types": "./dist/trace-entries/candlestick.d.ts",
+        "import": "./dist/trace-entries/candlestick.js",
+        "default": "./dist/trace-entries/candlestick.js"
+      },
+      "./chord": {
+        "types": "./dist/trace-entries/chord.d.ts",
+        "import": "./dist/trace-entries/chord.js",
+        "default": "./dist/trace-entries/chord.js"
+      },
+      "./choropleth": {
+        "types": "./dist/trace-entries/choropleth.d.ts",
+        "import": "./dist/trace-entries/choropleth.js",
+        "default": "./dist/trace-entries/choropleth.js"
+      },
+      "./choroplethmap": {
+        "types": "./dist/trace-entries/choroplethmap.d.ts",
+        "import": "./dist/trace-entries/choroplethmap.js",
+        "default": "./dist/trace-entries/choroplethmap.js"
+      },
+      "./choroplethmapbox": {
+        "types": "./dist/trace-entries/choroplethmapbox.d.ts",
+        "import": "./dist/trace-entries/choroplethmapbox.js",
+        "default": "./dist/trace-entries/choroplethmapbox.js"
+      },
+      "./cone": {
+        "types": "./dist/trace-entries/cone.d.ts",
+        "import": "./dist/trace-entries/cone.js",
+        "default": "./dist/trace-entries/cone.js"
+      },
+      "./contour": {
+        "types": "./dist/trace-entries/contour.d.ts",
+        "import": "./dist/trace-entries/contour.js",
+        "default": "./dist/trace-entries/contour.js"
+      },
+      "./densitymap": {
+        "types": "./dist/trace-entries/densitymap.d.ts",
+        "import": "./dist/trace-entries/densitymap.js",
+        "default": "./dist/trace-entries/densitymap.js"
+      },
+      "./densitymapbox": {
+        "types": "./dist/trace-entries/densitymapbox.d.ts",
+        "import": "./dist/trace-entries/densitymapbox.js",
+        "default": "./dist/trace-entries/densitymapbox.js"
+      },
+      "./funnel": {
+        "types": "./dist/trace-entries/funnel.d.ts",
+        "import": "./dist/trace-entries/funnel.js",
+        "default": "./dist/trace-entries/funnel.js"
+      },
+      "./funnelarea": {
+        "types": "./dist/trace-entries/funnelarea.d.ts",
+        "import": "./dist/trace-entries/funnelarea.js",
+        "default": "./dist/trace-entries/funnelarea.js"
+      },
+      "./traces/graph": {
+        "types": "./dist/trace-entries/graph.d.ts",
+        "import": "./dist/trace-entries/graph.js",
+        "default": "./dist/trace-entries/graph.js"
+      },
+      "./graph3d": {
+        "types": "./dist/trace-entries/graph3d.d.ts",
+        "import": "./dist/trace-entries/graph3d.js",
+        "default": "./dist/trace-entries/graph3d.js"
+      },
+      "./heatmap": {
+        "types": "./dist/trace-entries/heatmap.d.ts",
+        "import": "./dist/trace-entries/heatmap.js",
+        "default": "./dist/trace-entries/heatmap.js"
+      },
+      "./histogram": {
+        "types": "./dist/trace-entries/histogram.d.ts",
+        "import": "./dist/trace-entries/histogram.js",
+        "default": "./dist/trace-entries/histogram.js"
+      },
+      "./histogram2d": {
+        "types": "./dist/trace-entries/histogram2d.d.ts",
+        "import": "./dist/trace-entries/histogram2d.js",
+        "default": "./dist/trace-entries/histogram2d.js"
+      },
+      "./histogram2dcontour": {
+        "types": "./dist/trace-entries/histogram2dcontour.d.ts",
+        "import": "./dist/trace-entries/histogram2dcontour.js",
+        "default": "./dist/trace-entries/histogram2dcontour.js"
+      },
+      "./horizon": {
+        "types": "./dist/trace-entries/horizon.d.ts",
+        "import": "./dist/trace-entries/horizon.js",
+        "default": "./dist/trace-entries/horizon.js"
+      },
+      "./icicle": {
+        "types": "./dist/trace-entries/icicle.d.ts",
+        "import": "./dist/trace-entries/icicle.js",
+        "default": "./dist/trace-entries/icicle.js"
+      },
+      "./image": {
+        "types": "./dist/trace-entries/image.d.ts",
+        "import": "./dist/trace-entries/image.js",
+        "default": "./dist/trace-entries/image.js"
+      },
+      "./indicator": {
+        "types": "./dist/trace-entries/indicator.d.ts",
+        "import": "./dist/trace-entries/indicator.js",
+        "default": "./dist/trace-entries/indicator.js"
+      },
+      "./isosurface": {
+        "types": "./dist/trace-entries/isosurface.d.ts",
+        "import": "./dist/trace-entries/isosurface.js",
+        "default": "./dist/trace-entries/isosurface.js"
+      },
+      "./mesh3d": {
+        "types": "./dist/trace-entries/mesh3d.d.ts",
+        "import": "./dist/trace-entries/mesh3d.js",
+        "default": "./dist/trace-entries/mesh3d.js"
+      },
+      "./ohlc": {
+        "types": "./dist/trace-entries/ohlc.d.ts",
+        "import": "./dist/trace-entries/ohlc.js",
+        "default": "./dist/trace-entries/ohlc.js"
+      },
+      "./parcats": {
+        "types": "./dist/trace-entries/parcats.d.ts",
+        "import": "./dist/trace-entries/parcats.js",
+        "default": "./dist/trace-entries/parcats.js"
+      },
+      "./parcoords": {
+        "types": "./dist/trace-entries/parcoords.d.ts",
+        "import": "./dist/trace-entries/parcoords.js",
+        "default": "./dist/trace-entries/parcoords.js"
+      },
+      "./pie": {
+        "types": "./dist/trace-entries/pie.d.ts",
+        "import": "./dist/trace-entries/pie.js",
+        "default": "./dist/trace-entries/pie.js"
+      },
+      "./ridgeline": {
+        "types": "./dist/trace-entries/ridgeline.d.ts",
+        "import": "./dist/trace-entries/ridgeline.js",
+        "default": "./dist/trace-entries/ridgeline.js"
+      },
+      "./sankey": {
+        "types": "./dist/trace-entries/sankey.d.ts",
+        "import": "./dist/trace-entries/sankey.js",
+        "default": "./dist/trace-entries/sankey.js"
+      },
+      "./scatter": {
+        "types": "./dist/trace-entries/scatter.d.ts",
+        "import": "./dist/trace-entries/scatter.js",
+        "default": "./dist/trace-entries/scatter.js"
+      },
+      "./scatter3d": {
+        "types": "./dist/trace-entries/scatter3d.d.ts",
+        "import": "./dist/trace-entries/scatter3d.js",
+        "default": "./dist/trace-entries/scatter3d.js"
+      },
+      "./scattergeo": {
+        "types": "./dist/trace-entries/scattergeo.d.ts",
+        "import": "./dist/trace-entries/scattergeo.js",
+        "default": "./dist/trace-entries/scattergeo.js"
+      },
+      "./scattermap": {
+        "types": "./dist/trace-entries/scattermap.d.ts",
+        "import": "./dist/trace-entries/scattermap.js",
+        "default": "./dist/trace-entries/scattermap.js"
+      },
+      "./scattermapbox": {
+        "types": "./dist/trace-entries/scattermapbox.d.ts",
+        "import": "./dist/trace-entries/scattermapbox.js",
+        "default": "./dist/trace-entries/scattermapbox.js"
+      },
+      "./scatterpolar": {
+        "types": "./dist/trace-entries/scatterpolar.d.ts",
+        "import": "./dist/trace-entries/scatterpolar.js",
+        "default": "./dist/trace-entries/scatterpolar.js"
+      },
+      "./splom": {
+        "types": "./dist/trace-entries/splom.d.ts",
+        "import": "./dist/trace-entries/splom.js",
+        "default": "./dist/trace-entries/splom.js"
+      },
+      "./streamtube": {
+        "types": "./dist/trace-entries/streamtube.d.ts",
+        "import": "./dist/trace-entries/streamtube.js",
+        "default": "./dist/trace-entries/streamtube.js"
+      },
+      "./sunburst": {
+        "types": "./dist/trace-entries/sunburst.d.ts",
+        "import": "./dist/trace-entries/sunburst.js",
+        "default": "./dist/trace-entries/sunburst.js"
+      },
+      "./surface": {
+        "types": "./dist/trace-entries/surface.d.ts",
+        "import": "./dist/trace-entries/surface.js",
+        "default": "./dist/trace-entries/surface.js"
+      },
+      "./table": {
+        "types": "./dist/trace-entries/table.d.ts",
+        "import": "./dist/trace-entries/table.js",
+        "default": "./dist/trace-entries/table.js"
+      },
+      "./treemap": {
+        "types": "./dist/trace-entries/treemap.d.ts",
+        "import": "./dist/trace-entries/treemap.js",
+        "default": "./dist/trace-entries/treemap.js"
+      },
+      "./violin": {
+        "types": "./dist/trace-entries/violin.d.ts",
+        "import": "./dist/trace-entries/violin.js",
+        "default": "./dist/trace-entries/violin.js"
+      },
+      "./volume": {
+        "types": "./dist/trace-entries/volume.d.ts",
+        "import": "./dist/trace-entries/volume.js",
+        "default": "./dist/trace-entries/volume.js"
+      },
+      "./waterfall": {
+        "types": "./dist/trace-entries/waterfall.d.ts",
+        "import": "./dist/trace-entries/waterfall.js",
+        "default": "./dist/trace-entries/waterfall.js"
+      }
     }
   }
 }

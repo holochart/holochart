@@ -98,7 +98,7 @@ under the workspace package `src/` trees, including generated declarations, and 
 re-exports and literal lazy imports. Test fixtures, nonliteral imports and asset loading are
 outside the source graph. Leftover specifiers appear as external or unresolved nodes.
 
-- `@mk7s/holochart` — 54 source modules
+- `@mk7s/holochart` — 105 source modules
 - `@mk7s/holochart-components` — 79 source modules
 - `@mk7s/holochart-core` — 98 source modules
 - `@mk7s/holochart-export` — 12 source modules

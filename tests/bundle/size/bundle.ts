@@ -282,6 +282,10 @@ async function main(): Promise<void> {
     writeFileSync(path.join(OUT_DIR, `${entry.id}.js`), code(initial));
     const item: ManifestEntry = { id: entry.id };
     if (notes.length) item.note = notes.join('; ');
+    if (entry.initialOnly) {
+      manifest.push(item);
+      continue;
+    }
     const { rest, parts: lazyParts } = splitLazy(lazy);
     if (rest.length) {
       writeFileSync(lazyFile(entry.id), code(rest));
