@@ -1,6 +1,7 @@
 import type { PriceCalc } from '../shared/calc.ts';
-import { lazyTraceRenderer } from '../shared/lazy-view.ts';
+import { createLazyTraceRenderer } from '@mk7s/holochart-runtime/view';
 
-export const candlestickRenderer = /* @__PURE__ */ lazyTraceRenderer<PriceCalc>('candlestick', () =>
-  import('../shared/price-view.ts').then((module) => module.candlestickRenderer),
+export const candlestickRenderer = /* @__PURE__ */ createLazyTraceRenderer<PriceCalc>(
+  'candlestick',
+  () => import('../shared/price-view.ts').then((module) => module.candlestickRenderer),
 );

@@ -1436,6 +1436,62 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     cause:
       'BW-30 fetches accessible feedback only for users of the opt-in copy and CSV buttons. Clipboard activation stays synchronous, and the classic build reuses its existing raster companion.',
   },
+  {
+    id: 'iife',
+    from: '712.5 kB',
+    to: '550 kB',
+    date: '2026-12-08',
+    cause:
+      'PL-B1 moved the statistics, scientific, hierarchy, financial and Express code out of the default script. The core including three.js measured 537.80 kB minified plus level-9 gzip. Gate the smaller core separately from the companions and the offline build.',
+  },
+  {
+    id: 'iife-all',
+    from: 'new',
+    to: '2000 kB',
+    date: '2026-12-08',
+    cause:
+      'PL-B1 measured 1953.93 kB minified plus level-9 gzip for the offline exporter and inline MCP App, with fonts, full geo data, workers and exports embedded.',
+  },
+  {
+    id: 'iife-stats',
+    from: 'new',
+    to: '68 kB',
+    date: '2026-12-08',
+    cause:
+      'PL-B1 measured 66.24 kB minified plus level-9 gzip for statistical traces and the grid and contour code shared with the scientific companion.',
+  },
+  {
+    id: 'iife-sci',
+    from: 'new',
+    to: '32.5 kB',
+    date: '2026-12-08',
+    cause:
+      'PL-B1 measured 31.19 kB minified plus level-9 gzip for scientific traces, with the shared grid and contour code external to this script.',
+  },
+  {
+    id: 'iife-hier',
+    from: 'new',
+    to: '38 kB',
+    date: '2026-12-08',
+    cause:
+      'PL-B1 measured 36.60 kB minified plus level-9 gzip for hierarchy and Sankey traces, with three.js and the chart runtime shared with core.',
+  },
+  {
+    id: 'iife-finance',
+    from: 'new',
+    to: '27 kB',
+    date: '2026-12-08',
+    cause:
+      'PL-B1 measured 25.74 kB minified plus level-9 gzip for financial traces, with the price view and streaming math still on demand.',
+  },
+  {
+    id: 'iife-express',
+    from: 'new',
+    to: '33.5 kB',
+    date: '2026-12-08',
+    cause:
+      'PL-B1 measured 32.06 kB minified plus level-9 gzip for tabular figure constructors and transforms, loaded explicitly rather than before first paint.',
+  },
 ];
 
 /** Fewest characters a cause can have and still say what grew. */

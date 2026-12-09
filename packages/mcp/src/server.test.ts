@@ -174,17 +174,15 @@ describe('the Holochart MCP server', () => {
       ui: { csp: { resourceDomains: ['https://cdn.jsdelivr.net'] } },
     });
     const html = view?.text ?? '';
-    // Booleans: a failure must not print the 2.6 MB page.
+    // Booleans: a failure must not print the inlined bundle.
     const shell = html.slice(0, html.indexOf('<script>'));
     expect(shell.startsWith('<!doctype html>') && !shell.includes('src=')).toBe(true);
     const viewScript = html.slice(html.lastIndexOf('<script>'));
     expect(
       viewScript.includes("'ui/initialize'") && viewScript.includes('ui/notifications/tool-input'),
     ).toBe(true);
-    expect(
-      /https:\/\/cdn\.jsdelivr\.net\/npm\/@mk7s\/holochart@[^/]+\/dist\/fonts\//.test(viewScript),
-    ).toBe(true);
-    expect(/'(PROTOCOL|VERSION|FONTS)'/.test(viewScript)).toBe(false);
+    expect(viewScript.includes('configureText({ useWorker: false })')).toBe(true);
+    expect(/'(PROTOCOL|VERSION)'/.test(viewScript)).toBe(false);
     // The bundle is inlined, and nothing in it ends its script element early.
     expect(html.match(/<script>/g)?.length).toBe(2);
     expect(html.match(/<\/script>/g)?.length).toBe(2);

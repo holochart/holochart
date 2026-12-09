@@ -4,10 +4,13 @@ import { defineConfig } from 'tsdown';
 import {
   ADDON_BANNER,
   ADDON_GLOBALS,
+  CLASSIC_FAMILIES,
   addonBanner,
+  classicFamilyGlobals,
   iife2DPlugin,
   iife3DAddonPlugin,
   iifeGeoAddonPlugin,
+  iifeFamilyAddonPlugin,
 } from '../../scripts/build/iife-split.ts';
 import {
   DTS_OPTIONS,
@@ -27,6 +30,8 @@ import {
   svgScriptRendererPlugin,
 } from '../../scripts/build/svg-script-export.ts';
 import { worker3DScriptPlugin } from '../../scripts/build/3d-script-worker.ts';
+import { iifeAllWorkersPlugin } from '../../scripts/build/iife-all-workers.ts';
+import { iifeAllPdfPlugin } from '../../scripts/build/iife-all-pdf.ts';
 import pkg from './package.json' with { type: 'json' };
 
 const source = (file: string): string => fileURLToPath(new URL(file, import.meta.url));
@@ -120,7 +125,7 @@ const SOURCE_CONDITIONS = {
 const VERSION_DEFINE = { __HOLOCHART_VERSION__: JSON.stringify(pkg.version) };
 
 /**
- * Three builds (ADR-015):
+ * ESM and classic deliveries (ADR-015):
  *
  * - `dist/index.js` + `dist/index.d.ts`: ESM for bundler users, the full bundle (3D included; its
  *   heavy code is in render's lazy chunks). Holochart packages and `three` (peer dependency,
@@ -134,14 +139,17 @@ const VERSION_DEFINE = { __HOLOCHART_VERSION__: JSON.stringify(pkg.version) };
  *   `dist/distributions.d.ts` (`@mk7s/holochart/distributions`, backlog V3-C2), registers the
  *   `ridgeline`, `horizon` and `beeswarm` traces of the stats package, which `dist/index.js` leaves
  *   out (`tests/bundle/esm-no-distributions.spec.ts`).
- * - `dist/holochart.iife.min.js`: self-contained, minified IIFE for `<script>` / CDN use, exposing
- *   `window.Holochart`: the 2D bundle (`src/iife.ts`, everything but the 3D package). Everything is
- *   bundled, including `three` (which no longer ships a UMD or global build). Workspace packages
+ * - `dist/holochart.iife.min.js`: the minified core IIFE for `<script>` / CDN use, exposing
+ *   `window.Holochart` with basic traces and automatically loaded family companions. The core
+ *   bundles its own `three`. Workspace packages
  *   resolve through the `source` export condition so the bundle and its sourcemap come straight
  *   from TypeScript sources, so the strip-descriptions plugin (ADR-020) runs on them here: the IIFE
  *   ships without attribute-schema descriptions. The built-in default font (TeX Gyre Heros, plan
  *   E2.18) ships as `dist/fonts/*.otf` with its license, loaded relative to the script when text
  *   first needs a face.
+ * - `dist/holochart-all.iife.min.js`: a single script for the headless exporter, inlined MCP App,
+ *   and offline embedding. It carries the built-in families and geo package, default fonts,
+ *   workers and export renderers without fetching sibling files.
  * - `dist/holochart-3d.iife.min.js`: the 3D add-on (`src/iife-3d.ts`), loaded after the main
  *   script. It bundles only the 3D package and render's 3D chunks; three.js, core, the runtime,
  *   render and traces-basic are the main script's (`scripts/build/iife-split.ts`).
@@ -175,6 +183,26 @@ export default defineConfig([
     outputOptions: { chunkFileNames },
   },
   {
+    entry: { 'holochart-all': 'src/iife-all.ts' },
+    format: 'iife',
+    globalName: 'Holochart',
+    platform: 'browser',
+    target: 'es2022',
+    minify: true,
+    sourcemap: true,
+    dts: false,
+    clean: false,
+    outputOptions: { entryFileNames: '[name].iife.min.js', sourcemapExcludeSources: true },
+    deps: { alwaysBundle: [/.*/], onlyBundle: false },
+    plugins: [
+      ...productionPlugins(),
+      scriptTraceRendererPlugin(),
+      iifeAllWorkersPlugin(),
+      iifeAllPdfPlugin(),
+    ],
+    inputOptions: SOURCE_CONDITIONS,
+  },
+  {
     entry: { 'holochart-element': 'src/iife-element.ts' },
     format: 'iife',
     platform: 'browser',
@@ -204,11 +232,8 @@ export default defineConfig([
       scriptFontFilesPlugin(),
       scriptTraceRendererPlugin(),
       scriptAssetBasePlugin(),
-      classicFeatureLoaderPlugin(),
+      classicFeatureLoaderPlugin(source('./src/iife/family-loader.ts')),
       svgScriptExportPlugin(),
-      statsScriptWorkerPlugin(),
-      financeScriptStreamPlugin(),
-      financeScriptViewPlugin(),
       basicScriptWorkerPlugin(),
       scriptWithoutTraceA11yPlugin(),
       iife2DPlugin(source('./src/iife/host.ts')),
@@ -341,7 +366,7 @@ export default defineConfig([
       iife3DAddonPlugin({
         threeModule: source('./src/iife/three.ts'),
         entry: source('./src/iife-3d.ts'),
-        globalModules: [source('./src/exports.ts'), source('./src/iife/addon-shared.ts')],
+        globalModules: [source('./src/exports-core.ts'), source('./src/iife/addon-shared.ts')],
       }),
     ],
     inputOptions: SOURCE_CONDITIONS,
@@ -368,9 +393,54 @@ export default defineConfig([
       iifeGeoAddonPlugin({
         threeModule: source('./src/iife/three.ts'),
         entry: source('./src/iife-geo.ts'),
-        globalModules: [source('./src/exports.ts'), source('./src/iife/addon-shared.ts')],
+        globalModules: [source('./src/exports-core.ts'), source('./src/iife/addon-shared.ts')],
       }),
     ],
     inputOptions: SOURCE_CONDITIONS,
   },
+  ...CLASSIC_FAMILIES.map((family) => {
+    const name = `holochart-${family}`;
+    const entry = `src/iife/${family}.ts`;
+    const globals = classicFamilyGlobals(family);
+    const versionCheck = `if(Holochart.__iife.version!==${JSON.stringify(pkg.version)})throw new Error(${JSON.stringify(`[holochart] ${name}.iife.min.js needs the core script of the same version.`)});`;
+    const dependencyCheck =
+      family === 'sci'
+        ? 'if(typeof HolochartStats!=="object"||!HolochartStats.library)throw new Error("[holochart] Load holochart-stats.iife.min.js before the scientific add-on, or use Holochart.preload.");'
+        : '';
+    return {
+      entry: { [name]: entry },
+      format: 'iife' as const,
+      globalName: `Holochart${family[0]!.toUpperCase()}${family.slice(1)}`,
+      platform: 'browser' as const,
+      target: 'es2022',
+      minify: true,
+      sourcemap: true,
+      dts: false,
+      clean: false,
+      outputOptions: {
+        entryFileNames: '[name].iife.min.js',
+        sourcemapExcludeSources: true,
+        globals: { ...globals },
+        banner: addonBanner(`${name}.iife.min.js`) + versionCheck + dependencyCheck,
+      },
+      deps: { alwaysBundle: [/.*/], onlyBundle: false as const },
+      inputOptions: SOURCE_CONDITIONS,
+      plugins: [
+        ...productionPlugins(),
+        scriptTraceRendererPlugin(),
+        scriptAssetBasePlugin(true),
+        ...(family === 'stats' ? [statsScriptWorkerPlugin()] : []),
+        ...(family === 'finance' ? [financeScriptStreamPlugin(), financeScriptViewPlugin()] : []),
+        iifeFamilyAddonPlugin(family, {
+          threeModule: source('./src/iife/three.ts'),
+          entry: source(`./${entry}`),
+          globalModules: [source('./src/exports-core.ts'), source('./src/iife/addon-shared.ts')],
+          globals,
+          ...(family === 'sci' && {
+            extraModules: { '@mk7s/holochart-traces-stats': source('./src/iife/stats-shared.ts') },
+          }),
+        }),
+      ],
+    };
+  }),
 ]);

@@ -6,6 +6,20 @@
 /** The package version, inlined by the IIFE builds (`define`). */
 declare const __HOLOCHART_VERSION__: string;
 
+declare module 'holochart:script-asset-base' {
+  export function scriptAssetURL(file: string): URL;
+}
+
+declare module 'holochart:load-classic' {
+  export function companion<T>(
+    name: string,
+    globalName: string,
+  ): {
+    provide(value: T): void;
+    load(doc?: Document): Promise<T>;
+  };
+}
+
 /**
  * Render's lazily loaded 3D chunks, bundled into the 3D add-on (a virtual module of its build:
  * render's `primitives/mesh-lazy.ts`, `primitives/lines-markers-3d.ts` and the 2.5D chunk

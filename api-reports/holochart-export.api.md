@@ -7,15 +7,15 @@
 
 ```ts
 
-import type { Buffer } from 'node:buffer';
-import type { ChartInsights } from '@mk7s/holochart';
+import { Buffer } from 'node:buffer';
+import { ChartInsights } from '@mk7s/holochart';
 import { EncodedFigure } from '@mk7s/holochart-core';
 import { FigureInput } from '@mk7s/holochart-core';
 import { Issue } from '@mk7s/holochart-core';
 import { mk7sHolochart } from '@mk7s/holochart';
 import { PatchOp } from '@mk7s/holochart-core';
 import { Registry } from '@mk7s/holochart-core';
-import type { ToImageOptions } from '@mk7s/holochart';
+import { ToImageOptions } from '@mk7s/holochart';
 
 // @public
 export function browserBundleSource(): Promise<{
@@ -207,6 +207,8 @@ export interface ValidationReport {
 
 // Warnings were encountered during analysis:
 //
-// src/agent.ts:28:43 - (ae-forgotten-export) The symbol "Holochart" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts:52:3 - (ae-forgotten-export) The symbol "Holochart" needs to be exported by the entry point index.d.ts
+
+// (No @packageDocumentation comment for this package)
 
 ```

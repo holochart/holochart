@@ -1536,7 +1536,7 @@ export { ExtremePoint }
 // @public
 export const extrudedBar: TraceModule;
 
-// @public
+// @public (undocumented)
 export const extrudedIcicle: TraceModule;
 
 // @public

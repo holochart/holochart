@@ -265,7 +265,13 @@ Sizes are **minified + gzipped**, in decimal kB (1 kB = 1000 bytes, size-limit's
 | `graph keyboard stops (…)`                                 | the graph package's accessibility chunk (graph, graph3d, chord), on first keyboard focus              | 3.8 kB   |
 | `graph layout worker client and link bundling (…)`         | loaded when a graph first lays out off the main thread (`worker`) or bundles links (`link.bundle`)    | 8.7 kB   |
 | `graph layout worker (dist/layout-worker.js)`              | the worker file itself, as shipped: every layout and the bundling, one file without imports           | 30.5 kB  |
-| `@mk7s/holochart IIFE, 2D (includes three)`                | `dist/holochart.iife.min.js` as shipped, **with** three.js: everything but 3D                         | 712.5 kB |
+| `@mk7s/holochart IIFE core (includes three)`                | `dist/holochart.iife.min.js` as shipped, with basic traces, components and themes                   | 550 kB   |
+| `@mk7s/holochart all-in-one IIFE`                           | Standalone script with inline fonts, geo data and workers for offline embedding                    | 2000 kB  |
+| `@mk7s/holochart statistics add-on IIFE`                    | Statistical traces and shared grid and contour algorithms                                        | 68 kB    |
+| `@mk7s/holochart scientific add-on IIFE`                    | Scientific traces, sharing grid and contour code with statistics                                 | 32.5 kB  |
+| `@mk7s/holochart hierarchy add-on IIFE`                     | Hierarchy and Sankey traces                                                                       | 38 kB    |
+| `@mk7s/holochart financial add-on IIFE`                     | Financial traces, with price views and streaming math still on demand                            | 27 kB    |
+| `@mk7s/holochart Express add-on IIFE`                       | Figure builders and tabular data transforms                                                       | 33.5 kB  |
 | `@mk7s/holochart 3D add-on IIFE (…)`                       | `dist/holochart-3d.iife.min.js` as shipped: the 3D package and render's 3D chunks                     | 115 kB   |
 | `@mk7s/holochart geo add-on IIFE (…)`                      | `dist/holochart-geo.iife.min.js` as shipped: the geo package and the 1:110m basemap (ADR-026)         | 140 kB   |
 | `@mk7s/holochart Share companion IIFE (…)`                 | `dist/holochart-share.iife.min.js`, fetched when a chart's Share button is opened                     | 23 kB    |
@@ -281,11 +287,12 @@ Sizes are **minified + gzipped**, in decimal kB (1 kB = 1000 bytes, size-limit's
 | `@mk7s/holochart-traces-geo`                               | `export *` of the geo package, which the full bundle never imports (ADR-026); gated by the rows above | report   |
 | `@mk7s/holochart-traces-graph`                             | `export *` of the graph package, which the full bundle never imports (ADR-029); gated by its row      | report   |
 
-The IIFE budget is the full budget plus a 200 kB allowance for the bundled three.js (about
-170–190 kB min + gzip on its own; ADR-015). Per-package entries are reported but not gated.
+The classic core budget includes the bundled three.js and is independent of the ESM budget.
+It does not include the family companions, which have their own budget rows. Per-package ESM
+entries are reported but not gated.
 
-Since M6 the script-tag build is **split** (ADR-015): `holochart.iife.min.js` is 2D only (every
-package but `traces-3d`, and without render's 3D chunks), and pages with 3D charts add
+The core `holochart.iife.min.js` automatically loads the trace families a figure needs.
+Pages using the split build with 3D charts still add
 `holochart-3d.iife.min.js` after it. The add-on bundles only the 3D package and render's 3D
 chunks (inlined); three.js, core, the runtime, render and traces-basic are the main script's
 (`scripts/build/iife-split.ts`), so its row is exactly what 3D adds to a script-tag page. The main

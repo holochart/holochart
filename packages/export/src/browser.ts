@@ -6,66 +6,38 @@ import type { ChartInsights, ImageFormat, ToImageOptions } from '@mk7s/holochart
 import type { Browser, BrowserContext } from 'playwright';
 
 const ORIGIN = 'https://holochart.invalid';
-const MAIN = 'holochart.iife.min.js';
-const ADDON = 'holochart-3d.iife.min.js';
-/** The geo add-on (ADR-026): `scattergeo`, `choropleth` and the `geo` subplot. */
-const GEO = 'holochart-geo.iife.min.js';
-const A11Y = 'holochart-a11y.iife.min.js';
-const RASTER = 'holochart-raster.iife.min.js';
-const SELECTION = 'holochart-selection.iife.min.js';
+const BUNDLE = 'holochart-all.iife.min.js';
 
 const HTML = `<!doctype html><meta charset="utf-8"><title>Holochart export</title>
-<script src="/${MAIN}"></script><script src="/${ADDON}"></script><script src="/${GEO}"></script>`;
+<script src="/${BUNDLE}"></script>`;
 const CSP =
   "default-src 'none'; script-src 'self' blob:; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src 'self' data: blob:; connect-src 'self' data: blob:";
 
 /**
- * The script-tag build (the main bundle, then the 3D and geo add-ons) as one script, with the
- * version of `@mk7s/holochart` it comes from: for pages that inline it, such as the MCP App view
- * (V3-AG11). Inlined, the geo add-on cannot find its 1:50m data files, so maps there draw at
- * `resolution: 110` only.
+ * The self-contained script-tag build and its version, for pages that inline it such as
+ * the MCP App view (V3-AG11).
  */
 export async function browserBundleSource(): Promise<{ source: string; version: string }> {
   const dir = await assetDir();
-  const readOptional = (file: string) =>
-    readFile(join(dir, file), 'utf8').catch((error: NodeJS.ErrnoException) => {
-      if (error.code !== 'ENOENT') throw error;
-      return ''; // Older bundles have the feature inline already.
-    });
-  const [main, addon, geo, a11y, raster, selection, manifest] = await Promise.all([
-    readFile(join(dir, MAIN), 'utf8'),
-    readFile(join(dir, ADDON), 'utf8'),
-    readFile(join(dir, GEO), 'utf8'),
-    readFile(join(dir, A11Y), 'utf8'),
-    readOptional(RASTER),
-    readOptional(SELECTION),
+  const [source, manifest] = await Promise.all([
+    readFile(join(dir, BUNDLE), 'utf8'),
     readFile(join(dir, '..', 'package.json'), 'utf8'),
   ]);
   const { version } = JSON.parse(manifest) as { version: string };
-  const rasterSource = raster
-    ? `\n;${raster}\n;Holochart.__iife.provideRasterExport(HolochartRaster);`
-    : '';
-  const selectionSource = selection
-    ? `\n;${selection}\n;Holochart.__iife.provideSelectionView(HolochartSelection);`
-    : '';
-  return {
-    source: `${main}\n;${addon}\n;${geo}\n;${a11y}\n;Holochart.__iife.provideA11yFeatures(HolochartA11y);${rasterSource}${selectionSource}`,
-    version,
-  };
+  return { source: source.replace(/\n\/\/# sourceMappingURL=.*$/m, ''), version };
 }
 
 async function assetDir(): Promise<string> {
-  const path = fileURLToPath(import.meta.resolve('@mk7s/holochart/holochart.iife.min.js'));
-  const dir = dirname(path);
-  await Promise.all([MAIN, ADDON, GEO].map((file) => stat(join(dir, file)))).catch(
-    (cause: unknown) => {
-      throw new Error(
-        'The Holochart browser bundle is missing. Install @mk7s/holochart or build the workspace packages.',
-        { cause },
-      );
-    },
-  );
-  return dir;
+  try {
+    const path = fileURLToPath(import.meta.resolve('@mk7s/holochart/holochart-all.iife.min.js'));
+    if (!(await stat(path)).isFile()) throw new Error('The all-in-one bundle is not a file');
+    return dirname(path);
+  } catch (cause) {
+    throw new Error(
+      'The Holochart browser bundle is missing. Install @mk7s/holochart or build the workspace packages.',
+      { cause },
+    );
+  }
 }
 
 export async function launch(
@@ -106,18 +78,8 @@ async function routeAssets(context: BrowserContext, dir: string): Promise<void> 
         body: HTML,
       });
     }
-    // These patterns allow the classic bundle's local workers and lazy export companions, and the
-    // geo add-on's 1:50m basemap data, not arbitrary disk paths. The literal '/' after fonts is
-    // the only allowed subdirectory.
-    const path = url.pathname.slice(1);
-    const font = /^fonts\/texgyreheros-[a-z]+\.otf$/.test(path);
-    const script = /^holochart(?:[.-][\w.-]+)?\.js$/.test(path);
-    const data = /^holochart-geo-(?:base|extras)-50m\.json$/.test(path);
-    if (!font && !script && !data) return route.abort();
-    const file = join(dir, path);
-    if (!(await stat(file).catch(() => null))?.isFile()) return route.fulfill({ status: 404 });
-    const contentType = font ? 'font/otf' : data ? 'application/json' : 'text/javascript';
-    return route.fulfill({ path: file, contentType });
+    if (url.pathname !== `/${BUNDLE}`) return route.abort();
+    return route.fulfill({ path: join(dir, BUNDLE), contentType: 'text/javascript' });
   });
 }
 

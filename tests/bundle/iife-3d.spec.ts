@@ -341,9 +341,7 @@ test('3D pies without the 3D add-on draw flat, with one warning', async ({ page 
   expect(warnings).toEqual([expect.stringContaining('holochart-3d.iife.min.js')]);
 });
 
-test('script build: 3D keyboard access comes with the add-on, 2D families are left out', async ({
-  page,
-}) => {
+test('script build: 3D and hierarchy keyboard access comes with each add-on', async ({ page }) => {
   const { errors } = await servePage(page, [BUNDLE, BUNDLE_3D]);
   await page.goto(`${ORIGIN}/`);
   const draw = (data: object[]) =>
@@ -372,11 +370,10 @@ test('script build: 3D keyboard access comes with the add-on, 2D families are le
   await page.keyboard.press('Shift+ArrowRight');
   await expect(live).toHaveText(/^View rotated\./);
 
-  // The 2D script leaves the 2D packages' accessibility chunks out (its size budget, S2.14): a
-  // sunburst has no stops there yet, and navigation says so.
+  // The hierarchy companion carries its own keyboard navigation alongside the trace.
   await draw([{ type: 'sunburst', labels: ['A', 'B'], parents: ['', 'A'], values: [2, 1] }]);
   await page.locator('.holochart-focus').focus();
   await page.keyboard.press('ArrowRight');
-  await expect(live).toHaveText(/^No data points to explore\./);
+  await expect(live).toHaveText(/^trace 0: A, 2, level 1, 1 of 1, children: 1\./);
   expect(errors).toEqual([]);
 });

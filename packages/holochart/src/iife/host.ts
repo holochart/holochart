@@ -34,6 +34,8 @@ export interface IIFEHost {
   readonly version: string;
   /** The three.js exports add-ons may use (`three.ts`), from the main script's three.js. */
   readonly three: typeof Three;
+  /** Resolve a companion against the core script, not the embedding page. */
+  assetURL(file: string): URL;
   /** Provide one of render's lazily loaded 3D chunks (the add-on, once, when it loads). */
   provideLazy3D<K extends keyof Lazy3DModules>(name: K, module: Lazy3DModules[K]): void;
   readonly provideShareMenu: typeof provideShareMenu;

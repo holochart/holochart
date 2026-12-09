@@ -37,6 +37,7 @@ test('IIFE exposes window.Holochart and renders with the bundled three.js', asyn
       attr: typeof hc.attr,
       createRenderRoot: typeof render?.createRenderRoot,
       expressScatter: typeof (hc.express as Record<string, unknown> | undefined)?.scatter,
+      preload: typeof hc.preload,
     };
   });
   expect(api).not.toBeNull();
@@ -46,7 +47,8 @@ test('IIFE exposes window.Holochart and renders with the bundled three.js', asyn
     createRegistry: 'function',
     attr: 'object',
     createRenderRoot: 'function',
-    expressScatter: 'function',
+    expressScatter: 'undefined',
+    preload: 'function',
   });
 
   // Exercise core (figure pipeline) and render (WebGL through the bundled three.js).

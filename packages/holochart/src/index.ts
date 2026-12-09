@@ -3,9 +3,8 @@
  * component registered into the shared registry (ADR-019), 3D scenes and traces included. For
  * smaller bundles, import `@mk7s/holochart-runtime` and register only the modules you use (E21.1).
  *
- * The script-tag build splits this bundle in two (ADR-015): `holochart.iife.min.js` is
- * `bundle-2d.ts` (everything but the 3D package), and `holochart-3d.iife.min.js` (`iife-3d.ts`)
- * adds the 3D package to it.
+ * The classic entry loads basic traces first and adds families on demand. The standalone
+ * `holochart-all.iife.min.js` entry includes this bundle and the geo package.
  */
 import { builtinComponents } from '@mk7s/holochart-components';
 import { registerBuiltinColors } from '@mk7s/holochart-core';

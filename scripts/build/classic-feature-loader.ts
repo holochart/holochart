@@ -8,16 +8,19 @@ const csv = /[\\/]runtime[\\/]src[\\/]export[\\/]csv-loader\.ts$/;
 const status = /[\\/]components[\\/]src[\\/]modebar[\\/]plot-export-status-loader\.ts$/;
 const selection = /[\\/]components[\\/]src[\\/]selections[\\/]loader\.ts$/;
 const helper = 'holochart:load-classic';
+export const CLASSIC_COMPANION = helper;
 const exportLoader = 'holochart:load-classic-raster';
 
 /** Keep optional features out of the main classic script, with no changes to the ESM split. */
-export function classicFeatureLoaderPlugin() {
+export function classicFeatureLoaderPlugin(traceLoader?: string) {
   return {
     name: 'holochart:classic-feature-loader',
     resolveId(id: string) {
       if (id === helper || id === exportLoader) return `\0${id}`;
     },
     load(id: string) {
+      if (traceLoader && /[\\/]runtime[\\/]src[\\/]pipeline[\\/]trace-modules\.ts$/.test(id))
+        return `export { loadClassicTraces as prepareTraceModules } from ${JSON.stringify(traceLoader)};`;
       if (share.test(id))
         return `
         import { companion } from '${helper}';
@@ -71,6 +74,8 @@ export function classicFeatureLoaderPlugin() {
             provide(value) { supplied = value; },
             async load(doc = document) {
               if (supplied) return supplied;
+              const installed = doc.defaultView?.[globalName];
+              if (installed) return installed;
               let pending = requests.get(doc);
               if (!pending) {
                 pending = new Promise((resolve, reject) => {

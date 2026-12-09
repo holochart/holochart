@@ -101,7 +101,19 @@ export const STARTUP_REQUESTS: Readonly<Record<RequestKey, readonly RequestEntry
   'script.line': SCRIPT,
   'script.bar': SCRIPT,
   'script.pie': SCRIPT,
-  'script.heatmap': SCRIPT,
+  'script.heatmap': [
+    ...SCRIPT,
+    entry(
+      'dist/holochart-stats.iife.min.js',
+      1,
+      'PL-B1: the scientific companion uses the shared statistical grid and contour engine.',
+    ),
+    entry(
+      'dist/holochart-sci.iife.min.js',
+      1,
+      'PL-B1: load the scientific trace renderer only for figures such as this heatmap.',
+    ),
+  ],
   'script.scatter': SCRIPT,
   'esm.line': ESM,
   'esm.bar': ESM,

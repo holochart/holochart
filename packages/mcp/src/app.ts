@@ -4,9 +4,8 @@
  * in a sandboxed iframe. Other clients show the tool's PNG.
  *
  * The view inlines the script-tag build, which the host's default content security policy allows
- * (inline scripts, no network). Text follows the CSP guide's "without blob URLs" setup: the text
- * engine runs on the main thread (`useWorker: false`) and the default font's files come from the
- * package's `dist/fonts/` on jsDelivr, the one origin {@link APP_CSP} declares. It speaks the extension's
+ * (inline scripts, no network). The script embeds the default font. Text follows the CSP guide's
+ * "without blob URLs" setup and runs on the main thread (`useWorker: false`). It speaks the extension's
  * JSON-RPC over `postMessage`: `ui/initialize`, then `ui/notifications/initialized`; it draws the
  * figure from `ui/notifications/tool-input` and reports its size with
  * `ui/notifications/size-changed`. The figure is drawn with `config.untrusted: true`.
@@ -17,10 +16,10 @@ import { browserBundleSource } from '@mk7s/holochart-export';
 export const APP_URI = 'ui://holochart/chart.html';
 /** The MCP Apps HTML profile. */
 export const APP_MIME_TYPE = 'text/html;profile=mcp-app';
-/** Where the view's fonts come from. */
+/** Where the view can load fallback fonts for glyphs outside the bundled faces. */
 export const APP_CDN = 'https://cdn.jsdelivr.net';
 
-/** The view's `_meta.ui.csp`: fonts (and troika's fallback fonts) from {@link APP_CDN}. */
+/** The view's `_meta.ui.csp`: troika's fallback fonts from {@link APP_CDN}. */
 export const APP_CSP = {
   connectDomains: [APP_CDN],
   resourceDomains: [APP_CDN],
@@ -47,17 +46,8 @@ const VIEW = String.raw`
     el.textContent = text;
     el.className = 'message';
   };
-  const fonts = 'FONTS';
   if (globalThis.Holochart) {
-    globalThis.Holochart.render.configureText({
-      useWorker: false,
-      defaultFontFaces: {
-        regular: fonts + 'texgyreheros-regular.otf',
-        bold: fonts + 'texgyreheros-bold.otf',
-        italic: fonts + 'texgyreheros-italic.otf',
-        boldItalic: fonts + 'texgyreheros-bolditalic.otf',
-      },
-    });
+    globalThis.Holochart.render.configureText({ useWorker: false });
   }
   function draw(figure) {
     if (!figure || (typeof figure !== 'object' && typeof figure !== 'string')) return;
@@ -122,10 +112,10 @@ const inlineScript = (code: string): string => code.replace(/<\/(script)/gi, '<\
 
 let html: Promise<string> | undefined;
 
-/** The view's HTML: the bundle and the view script inlined (built once, about 2.6 MB). */
+/** The view's HTML: the all-in-one bundle and the view script inlined, built once. */
 export function appHtml(version: string): Promise<string> {
   html ??= browserBundleSource().then(
-    ({ source, version: bundleVersion }) => `<!doctype html>
+    ({ source }) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -141,12 +131,10 @@ html, body { margin: 0; background: transparent; }
 <div id="chart" class="message">Waiting for the figure…</div>
 <script>${inlineScript(source)}</script>
 <script>${inlineScript(
-      VIEW.replace("'PROTOCOL'", `'${APP_PROTOCOL_VERSION}'`)
-        .replace("'VERSION'", JSON.stringify(version))
-        .replace(
-          "'FONTS'",
-          JSON.stringify(`${APP_CDN}/npm/@mk7s/holochart@${bundleVersion}/dist/fonts/`),
-        ),
+      VIEW.replace("'PROTOCOL'", `'${APP_PROTOCOL_VERSION}'`).replace(
+        "'VERSION'",
+        JSON.stringify(version),
+      ),
     )}</script>
 </body>
 </html>

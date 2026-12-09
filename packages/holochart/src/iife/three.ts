@@ -63,6 +63,7 @@ export {
   Quaternion,
   RedFormat,
   RGBADepthPacking,
+  RGBAFormat,
   ReplaceStencilOp,
   REVISION,
   Scene,

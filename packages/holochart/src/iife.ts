@@ -7,15 +7,18 @@
 import { provideLazy3D, type IIFEHost } from './iife/host.ts';
 import { provideSelectionView, provideShareMenu } from '@mk7s/holochart-components';
 import { provideA11yFeatures, provideRasterExport } from '@mk7s/holochart-runtime';
+import { scriptAssetURL } from 'holochart:script-asset-base';
 import * as three from './iife/three.ts';
 
 export * from './bundle-2d.ts';
 export * from './iife/addon-shared.ts';
+export { preload } from './iife/family-loader.ts';
 
 /** Internal: the handle add-on scripts use (`iife/host.ts`). Not public API. */
 export const __iife: IIFEHost = {
   version: __HOLOCHART_VERSION__,
   three,
+  assetURL: scriptAssetURL,
   provideLazy3D,
   provideShareMenu,
   provideA11yFeatures,

@@ -1171,16 +1171,47 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     file: 'packages/traces-graph/dist/layout-worker.js',
   },
   {
-    // Self-contained script-tag build: the full bundle plus three.js (~170-190 kB min+gz on its
-    // own). Budget = full + a three.js allowance of ~200 kB: 650 kB, raised to 690 kB for M5 by
-    // decision (M5 wave 1: ~666.8 kB on CI; the IIFE inlines every lazy chunk, so a11y summaries and
-    // tables, sankey flow and patterns count here in full). M6 splits the script tag build by
-    // decision: this script is 2D only (everything but the 3D package, which is the add-on below;
-    // ~681.5 kB locally, with the few three.js classes the add-on shares).
+    // PL-B1: the classic core with three.js, basic traces, components and themes.
     id: 'iife',
-    name: '@mk7s/holochart IIFE, 2D (includes three)',
-    limit: '712.5 kB',
+    name: '@mk7s/holochart IIFE core (includes three)',
+    limit: '550 kB',
     file: 'packages/holochart/dist/holochart.iife.min.js',
+  },
+  {
+    id: 'iife-all',
+    name: '@mk7s/holochart all-in-one IIFE',
+    limit: '2000 kB',
+    file: 'packages/holochart/dist/holochart-all.iife.min.js',
+  },
+  {
+    id: 'iife-stats',
+    name: '@mk7s/holochart statistics add-on IIFE',
+    limit: '68 kB',
+    file: 'packages/holochart/dist/holochart-stats.iife.min.js',
+  },
+  {
+    id: 'iife-sci',
+    name: '@mk7s/holochart scientific add-on IIFE',
+    limit: '32.5 kB',
+    file: 'packages/holochart/dist/holochart-sci.iife.min.js',
+  },
+  {
+    id: 'iife-hier',
+    name: '@mk7s/holochart hierarchy add-on IIFE',
+    limit: '38 kB',
+    file: 'packages/holochart/dist/holochart-hier.iife.min.js',
+  },
+  {
+    id: 'iife-finance',
+    name: '@mk7s/holochart financial add-on IIFE',
+    limit: '27 kB',
+    file: 'packages/holochart/dist/holochart-finance.iife.min.js',
+  },
+  {
+    id: 'iife-express',
+    name: '@mk7s/holochart Express add-on IIFE',
+    limit: '33.5 kB',
+    file: 'packages/holochart/dist/holochart-express.iife.min.js',
   },
   {
     // M6: the 3D add-on of the script-tag build, loaded after the IIFE above: the 3D package and

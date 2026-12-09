@@ -1,11 +1,13 @@
 /**
  * The script-tag build's split into a 2D script and a 3D add-on (ADR-015, M6):
  *
- * - `holochart.iife.min.js` (`packages/holochart/src/iife.ts`): everything but the 3D package. Its
+ * - `holochart.iife.min.js` (`packages/holochart/src/iife.ts`): the classic core. Its
  *   copy of render keeps the 3D loaders (`loadMeshModule`, `loadLinesMarkers3D`, public API), but
  *   {@link iife2DPlugin} rewrites their dynamic `import()` of the 3D chunks (which a single-file
  *   build would inline) into a lookup of the chunk the add-on provides (`iife/host.ts`), and fails
  *   the build if any 3D module ends up in the script.
+ * - The stats, sci, hier, finance and Express scripts use the same sharing and membership
+ *   checks. They must not duplicate a core package or another family's shared state.
  * - `holochart-3d.iife.min.js` (`packages/holochart/src/iife-3d.ts`): the 3D package and render's
  *   3D chunks, and nothing else. {@link iife3DAddonPlugin} maps what it shares with the main script
  *   to that script's instances ({@link ADDON_GLOBALS}): `three`, core, the runtime, traces-basic,
@@ -153,13 +155,24 @@ export function iife2DPlugin(hostModule: string) {
           `the 2D script must not contain 3D code (it belongs in holochart-3d.iife.min.js):\n  ${bundled.map(relative).join('\n  ')}`,
         );
       }
+      const families = [...this.getModuleIds()].filter((id) =>
+        /[\\/]packages[\\/](?:traces-(?:stats|sci|hier|finance)|express)[\\/]src[\\/]/.test(id),
+      );
+      if (families.length)
+        this.error(
+          `the classic core contains optional family code:\n  ${families.map(relative).join('\n  ')}`,
+        );
     },
   };
 }
 
 /** A shared package the add-on imports from (a key of {@link ADDON_GLOBALS}), if any. */
-function sharedPackage(source: string, importer: string | undefined): string | undefined {
-  if (Object.hasOwn(ADDON_GLOBALS, source)) return source;
+function sharedPackage(
+  source: string,
+  importer: string | undefined,
+  globals: Readonly<Record<string, string>>,
+): string | undefined {
+  if (Object.hasOwn(globals, source)) return source;
   if (!importer || !source.startsWith('.')) return undefined;
   const id = path.resolve(path.dirname(importer), source);
   if (!id.startsWith(RENDER_SRC + path.sep)) return undefined;
@@ -176,7 +189,12 @@ interface SharedImport {
 }
 
 /** Named value imports (and re-exports) of shared packages in one module. */
-function sharedImports(program: AstNode, importer: string, fail: (msg: string) => never) {
+function sharedImports(
+  program: AstNode,
+  importer: string,
+  globals: Readonly<Record<string, string>>,
+  fail: (msg: string) => never,
+) {
   const out: SharedImport[] = [];
   for (const node of program['body'] as AstNode[]) {
     const isImport = node.type === 'ImportDeclaration';
@@ -186,7 +204,7 @@ function sharedImports(program: AstNode, importer: string, fail: (msg: string) =
     if (!isImport && !isReexport) continue;
     if (node['importKind'] === 'type' || node['exportKind'] === 'type') continue;
     const source = (node['source'] as AstNode & { value: string }).value;
-    const pkg = sharedPackage(source, importer);
+    const pkg = sharedPackage(source, importer, globals);
     if (!pkg) continue;
     const where = `${relative(importer)}: '${source}'`;
     if (node.type === 'ExportAllDeclaration') {
@@ -254,17 +272,21 @@ interface AddonOptions {
   threeModule: string;
   entry: string;
   globalModules: readonly string[];
+  globals?: Readonly<Record<string, string>>;
+  /** Each cross-family namespace has its own explicit export list. */
+  extraModules?: Readonly<Record<string, string>>;
 }
 
 /** The shared part of the add-on plugins: shared packages external, imports checked, bundle checked. */
 function addonPlugin(spec: AddonSpec, options: AddonOptions) {
   const imports: SharedImport[] = [];
+  const globals = options.globals ?? ADDON_GLOBALS;
   return {
     name: `holochart:${spec.name}`,
     resolveId: {
       order: 'pre' as const,
       handler(source: string, importer: string | undefined) {
-        const pkg = sharedPackage(source, importer);
+        const pkg = sharedPackage(source, importer, globals);
         if (pkg) return { id: pkg, external: true };
         if (source.startsWith('@mk7s/holochart') && source !== spec.bundles) {
           throw new Error(
@@ -278,7 +300,7 @@ function addonPlugin(spec: AddonSpec, options: AddonOptions) {
       filter: { id: /\.ts$/ },
       handler(this: PluginContext, code: string, id: string) {
         const program = this.parse(code, { lang: 'ts' });
-        imports.push(...sharedImports(program, id, (msg) => this.error(msg)));
+        imports.push(...sharedImports(program, id, globals, (msg) => this.error(msg)));
         return null;
       },
     },
@@ -292,16 +314,24 @@ function addonPlugin(spec: AddonSpec, options: AddonOptions) {
         ),
       );
       const shared = options.globalModules[options.globalModules.length - 1]!;
+      const additional = new Map(
+        Object.entries(options.extraModules ?? {}).map(([pkg, file]) => [
+          pkg,
+          new Set(exportedNames(this.parse(readFileSync(file, 'utf8'), { lang: 'ts' }))),
+        ]),
+      );
       const missing: string[] = [];
       for (const { pkg, name, importer } of imports) {
         if (!exports.has(pkg)) exports.set(pkg, await mainScriptExports(pkg, options.threeModule));
         const exported = exports.get(pkg)!.has(name);
-        if (exported && (ADDON_GLOBALS[pkg] !== 'Holochart' || onGlobal.has(name))) continue;
+        const entry = additional.get(pkg);
+        if (exported && (entry?.has(name) ?? (globals[pkg] !== 'Holochart' || onGlobal.has(name))))
+          continue;
         const fix =
           pkg === 'three'
             ? `add it to ${relative(options.threeModule)}`
             : exported
-              ? `add it to ${relative(shared)}`
+              ? `add it to ${relative(options.extraModules?.[pkg] ?? shared)}`
               : `export it from ${pkg}'s index`;
         missing.push(`${relative(importer)}: '${name}' from ${pkg} (${fix})`);
       }
@@ -322,6 +352,41 @@ function addonPlugin(spec: AddonSpec, options: AddonOptions) {
       }
     },
   };
+}
+
+export const CLASSIC_FAMILIES = ['stats', 'sci', 'hier', 'finance', 'express'] as const;
+export type ClassicFamily = (typeof CLASSIC_FAMILIES)[number];
+const STATS = '@mk7s/holochart-traces-stats';
+
+export function classicFamilyGlobals(family: ClassicFamily): Readonly<Record<string, string>> {
+  return family === 'sci' ? { ...ADDON_GLOBALS, [STATS]: 'HolochartStats.library' } : ADDON_GLOBALS;
+}
+
+/** Check classic family entry points against the same boundary as the 3D and geo add-ons. */
+export function iifeFamilyAddonPlugin(family: ClassicFamily, options: AddonOptions) {
+  const folder = family === 'express' ? 'express' : `traces-${family}`;
+  const owns = (id: string): boolean => {
+    const relativeId = relative(id).replaceAll('\\', '/');
+    if (relativeId.startsWith(`packages/${folder}/src/`)) return true;
+    const part = relativeId.replace(/^packages\/holochart\/src\//, '');
+    return (
+      part === `exports-${family}.ts` ||
+      part === 'iife/family-pack.ts' ||
+      (family === 'stats' && part === 'iife/stats-shared.ts') ||
+      (family === 'sci' && part === 'view3d/scientific.ts') ||
+      (family === 'finance' && part === 'view3d/finance.ts') ||
+      (family === 'hier' && (part === 'view3d/hierarchy.ts' || part === 'view3d/domain.ts'))
+    );
+  };
+  return addonPlugin(
+    {
+      name: `iife-${family}`,
+      label: `${family} add-on`,
+      bundles: `@mk7s/holochart-${folder}`,
+      owns,
+    },
+    options,
+  );
 }
 
 /**

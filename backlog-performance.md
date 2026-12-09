@@ -399,29 +399,43 @@ renderer’s accessible description and display dimensions.
 
 ## Track B: ship fewer bytes
 
-### PL-B1 — A small default script; chart families loaded on demand · P0 · L · 🟡 Before measurement recorded (2026-12-08)
+### PL-B1 — A small default script; chart families loaded on demand · P0 · L · 🟡 Split verified, 70% transfer target open (2026-12-08)
 
-- [ ] Split `holochart.iife.min.js` into a core script (runtime, render, components, themes,
+- [x] Split `holochart.iife.min.js` into a core script (runtime, render, components, themes,
       three.js and the basic traces) and one add-on per family (`stats`, `hier`, `sci`,
       `finance`, `express`). They are built with the add-on plugin in
       `scripts/build/iife-split.ts`, which checks that each add-on contains only its own code.
-- [ ] `createChart` looks at the figure's trace types, loads the add-ons it needs from next to
+- [x] `createChart` looks at the figure's trace types, loads the add-ons it needs from next to
       the script (`companion()` in the classic feature loader), and draws when they arrive.
       `Holochart.preload(['heatmap'])` lets a page request them early.
-- [ ] Keep `holochart-all.iife.min.js` as a single self-contained file. The headless exporter
+- [x] Keep `holochart-all.iife.min.js` as a single self-contained file. The headless exporter
       and the inlined MCP App view keep using it.
-- [ ] Size rows for the core script and each add-on, with ledger entries. The core script's
+- [x] Size rows for the core script and each add-on, with ledger entries. The core script's
       budget is set from the measurement, not raised from 712.5 kB.
 
 Acceptance: a line chart page loads at most two scripts (core, plus none or one add-on) and
 transfers ≤ 70% of today's bytes, measured by PL-M1.
 
-**Status (2026-12-08):** Five first-visit Chromium runs on the pre-split classic line fixture
-all measured 619,686 transferred bytes. One network script accounted for 567,299 bytes and
-the regular font for 52,387 bytes. The 70% acceptance target on that fixture is 433,780 bytes.
-The actual default gzip sidecar measured 713,790 bytes, above the unchanged 712,500-byte limit.
-The exporter currently loads several classic scripts and the MCP App concatenates the installed
-scripts at runtime. The family split and one-file replacement for these consumers remain open.
+**Status (2026-12-08):** The classic line fixture used one network script, before and after the
+family split. In five cold Chromium runs per build it transferred 619,686 → 489,046 bytes
+(−21.1%). The new total is **55,266 bytes above** the 433,780-byte acceptance target. The
+regular font is still 52,387 bytes of that transfer. Even removing that first-frame request
+would leave 2,879 bytes to save elsewhere.
+
+The default gzip sidecar fell from 713,790 to 537,796 bytes (−24.7%) and now has a 550 kB cap.
+Each family has its own measured budget and dependency boundary. Scientific traces fetch the
+statistics companion first because they share the grid and contour code. Chromium verified
+that `preload()` deduplicates those fetches and chart updates load missing families, including
+with a custom registry. The startup request ledger passed for the line and heatmap fixtures.
+The three family delivery checks also passed in Firefox.
+
+The exporter and MCP App now load a single all-in-one script with embedded fonts, workers
+and geo data. The Chromium bundle suite covered raster, PDF and PowerPoint export, 3D,
+geo and accessibility. An inline MCP App smoke also drew a statistics chart under a CSP
+that allowed no network assets. A local npm pack contained all six new scripts. The written
+gzip sidecars passed all seven new or tightened limits. The workspace-wide size command still
+stops at the pre-existing C9 error for the missing `traces-map` package row. No release or
+production deployment was made.
 
 ### PL-B2 — The default font: smaller, one fetch, not blocking · P0 · S · 🟡 Shared fetch verified (2026-12-08)
 
