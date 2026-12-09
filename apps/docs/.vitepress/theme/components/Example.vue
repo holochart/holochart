@@ -19,6 +19,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 
 import { exampleAnchor } from '../example-anchor.ts';
 import { claimLiveSlot, rebalance } from '../live-examples.ts';
 import { withBase } from 'vitepress';
+import { galleryImageURL } from '../gallery-media.ts';
 import ExampleSource from './ExampleSource.vue';
 import ExampleShare from './ExampleShare.vue';
 import docsPosters from '../doc-posters.json';
@@ -43,7 +44,7 @@ const supplemental = computed(
   () => (docsPosters as Record<string, { alt: string; height: number }>)[props.id],
 );
 const posterSrc = computed(() =>
-  withBase(`/gallery/${supplemental.value ? 'posters' : 'thumbs'}/${props.id}.webp`),
+  galleryImageURL(`/gallery/${supplemental.value ? 'posters' : 'thumbs'}/${props.id}.webp`),
 );
 
 const tab = ref<'preview' | 'source'>('preview');

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { withBase } from 'vitepress';
+import { galleryImageURL } from '../gallery-media.ts';
 import { data } from '../data/demos.data.ts';
 const ready = ref(false);
 onMounted(() => {
@@ -59,7 +60,7 @@ const sections = computed(() => [
             }}</pre>
             <img
               v-else
-              :src="withBase('/' + entry.thumbnail)"
+              :src="galleryImageURL(entry.thumbnail)"
               :width="entry.thumbnailSize.width"
               :height="entry.thumbnailSize.height"
               alt=""

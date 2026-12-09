@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useData, withBase } from 'vitepress';
+import { galleryImageURL } from '../gallery-media.ts';
 import { exampleAnchor } from '../example-anchor.ts';
 import { data } from '../data/chart-guides.data.ts';
 const { page } = useData();
@@ -15,7 +16,7 @@ const example = computed(() => (guide.value ? data.examples[guide.value.minimal]
   >
     <a :href="`#${exampleAnchor(example.id)}`" class="hc-chart-overview-thumb"
       ><img
-        :src="withBase(`/${example.thumbnail}`)"
+        :src="galleryImageURL(example.thumbnail)"
         :alt="example.title"
         :width="example.thumbnailSize.width"
         :height="example.thumbnailSize.height"

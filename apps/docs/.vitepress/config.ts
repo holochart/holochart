@@ -24,6 +24,7 @@ import { buildSidebar, nav } from './sidebar.ts';
 import { canonicalUrl } from './site-seo.ts';
 import { sidebarAccessibilityPlugin } from './plugins/sidebar-accessibility.ts';
 import { viewerAssets } from './plugins/viewer-assets.ts';
+import { galleryMedia } from './plugins/gallery-media.ts';
 import { siteChrome } from './plugins/site-chrome.ts';
 import { cloudflareHeaders } from './plugins/cloudflare-headers.ts';
 
@@ -40,6 +41,11 @@ const parquet = openParquetAssets(base, path.join(DOCS_ROOT, '.vitepress/cache/o
 const viewer = viewerAssets(
   path.join(REPO_ROOT, 'packages/holochart/dist'),
   path.join(DOCS_ROOT, 'public'),
+  base,
+);
+const gallery = galleryMedia(
+  path.join(DOCS_ROOT, 'public'),
+  process.env['NODE_ENV'] === 'production',
   base,
 );
 const chrome = siteChrome(path.join(DOCS_ROOT, 'public'), base);
@@ -69,6 +75,7 @@ const repoUrl = 'https://github.com/holochart/holochart';
 const markdown: MarkdownOptions = {
   // The site is always dark (`appearance: 'force-dark'`); the light theme is never shown.
   theme: { light: 'github-light', dark: holochartCodeTheme },
+  config: gallery.markdown,
 };
 
 export default defineConfig({
@@ -134,6 +141,7 @@ export default defineConfig({
     },
   },
   vite: {
+    define: { __HOLOCHART_GALLERY_VERSION__: JSON.stringify(gallery.version) },
     // VitePress's Vite 5 optimizer uses esbuild; leave Troika to the regular plugin pipeline.
     optimizeDeps: {
       // Avoid reloading the dev page on first file selection or PowerPoint download.
@@ -206,6 +214,7 @@ export default defineConfig({
   async buildEnd(siteConfig) {
     await viewer.stage(siteConfig.outDir);
     await chrome.stage(siteConfig.outDir);
+    await gallery.stage(siteConfig.outDir);
     await parquet.stage(siteConfig.outDir);
     await writeFile(path.join(siteConfig.outDir, '_headers'), cloudflareHeaders(base));
     // V3-AG1: llms.txt, llms-full.txt and every page as Markdown beside its HTML.

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { withBase } from 'vitepress';
+import { galleryImageURL } from '../gallery-media.ts';
 import { data } from '../data/home.data.ts';
 import { familyById } from '../../../../../examples/_lib/families.ts';
 import {
@@ -107,7 +108,7 @@ onBeforeUnmount(() => clearTimeout(copyTimer));
           class="hc-home-preview"
         >
           <img
-            :src="withBase(`/${example.thumbnail}`)"
+            :src="galleryImageURL(example.thumbnail)"
             :alt="example.title"
             :width="example.thumbnailSize.width"
             :height="example.thumbnailSize.height"
@@ -162,7 +163,7 @@ onBeforeUnmount(() => clearTimeout(copyTimer));
           :href="withBase(`/gallery/example/${data.starter.example.id}`)"
           class="hc-home-starter-result"
           ><img
-            :src="withBase(`/${data.starter.example.thumbnail}`)"
+            :src="galleryImageURL(data.starter.example.thumbnail)"
             :alt="data.starter.example.description"
             :width="data.starter.example.thumbnailSize.width"
             :height="data.starter.example.thumbnailSize.height"
@@ -184,7 +185,7 @@ onBeforeUnmount(() => clearTimeout(copyTimer));
           :href="withBase(`/gallery/example/${example.id}`)"
           class="hc-home-collection"
           ><img
-            :src="withBase(`/${example.thumbnail}`)"
+            :src="galleryImageURL(example.thumbnail)"
             :alt="example.title"
             :width="example.thumbnailSize.width"
             :height="example.thumbnailSize.height"
@@ -208,7 +209,7 @@ onBeforeUnmount(() => clearTimeout(copyTimer));
           :href="withBase(demo.link)"
           class="hc-home-collection"
           ><img
-            :src="withBase(`/${demo.preview.thumbnail}`)"
+            :src="galleryImageURL(demo.preview.thumbnail)"
             :alt="demo.preview.title"
             :width="demo.preview.thumbnailSize.width"
             :height="demo.preview.thumbnailSize.height"

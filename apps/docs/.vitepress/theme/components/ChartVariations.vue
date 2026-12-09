@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useData, withBase } from 'vitepress';
+import { galleryImageURL } from '../gallery-media.ts';
 import { data } from '../data/chart-guides.data.ts';
 const { page } = useData();
 const variations = computed(() =>
@@ -17,7 +18,7 @@ const variations = computed(() =>
   >
     <a v-for="entry in variations" :key="entry.id" :href="withBase(`/gallery/example/${entry.id}`)">
       <img
-        :src="withBase(`/${entry.thumbnail}`)"
+        :src="galleryImageURL(entry.thumbnail)"
         :alt="entry.title"
         :width="entry.thumbnailSize.width"
         :height="entry.thumbnailSize.height"

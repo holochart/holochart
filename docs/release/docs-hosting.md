@@ -134,6 +134,9 @@ Use one, not both.
 
 - The docs site should set its canonical host to mk7s.dev (for example VitePress
   `sitemap.hostname: 'https://mk7s.dev/holochart/'`), so search engines index mk7s.dev only.
+- Gallery thumbnails and posters use a content-versioned path under `/holochart/assets/`.
+  The stable paths still work for existing links. Both paths count toward the Pages file
+  limit, so check the final count with `--stage-only` before upload.
 - Rollback: Cloudflare dashboard → the `holochart-docs` project → Deployments → pick a previous
   deployment → Rollback. The proxy needs no change.
 - `wrangler-action` installs wrangler with npm at deploy time (outside the pnpm workspace, so

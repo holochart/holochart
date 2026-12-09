@@ -473,7 +473,7 @@ instead of the embedded path. Existing image export still waits for the needed f
 The offline all-in-one script keeps all four full faces embedded. A local package archive
 contained all four subsets, the full faces, and the font license and manifest.
 
-### PL-B3 — Serve it well: compression, preload, CDN guidance · P1 · S · 🟡 Immutable renderer staged, release and live checks open (2026-12-08)
+### PL-B3 — Serve it well: compression, preload, CDN guidance · P1 · S · 🟡 Local startup caching verified, release and live checks open (2026-12-09)
 
 - [ ] Publish `.br` and `.gz` files next to every script in `dist/`, for servers that serve
       precompressed files.
@@ -512,11 +512,17 @@ Chromium then drew the full-build line page and Playground locally. The Playgrou
 37 of 37 immutable first-party startup subresources, and the line page had 53 of 61.
 All eight remaining line-page subresources were unversioned gallery thumbnails.
 
-Public HEAD requests to `/holochart/v/` and the renderer
-version pointer still returned 404. Recheck the first-party request ledger on the deployed docs
-and a published share after rollout. Stable gallery thumbnails and third-party requests still
-need separate accounting. Share records, previews and dynamic HTML remain non-immutable so
-revocation still takes effect.
+**Status update (2026-12-09):** Gallery thumbnails and posters now have content-versioned
+URLs in both Vue and Markdown. The full docs build verified byte-identical files at all 899
+legacy and versioned paths. The Pages preview staged 19,640 files against the 20,000-file
+limit, without uploading. In local Chromium, all 60 line-chart, 35 Playground and 38 3D
+directory first-party startup subresources had immutable headers. The line and Playground
+charts drew, and the full-build static sharing smoke passed.
+
+Public HEAD requests to `/holochart/v/` and the renderer version pointer still returned 404.
+Recheck the first-party request ledger on the deployed docs and a published share after
+rollout. Third-party requests fall outside our cache rules. Share records, previews and
+dynamic HTML remain non-immutable so revocation still takes effect.
 
 ### PL-B4 — Use less of three.js in 2D · P1 · M · 🟡 Renderer attribution verified (2026-12-09)
 

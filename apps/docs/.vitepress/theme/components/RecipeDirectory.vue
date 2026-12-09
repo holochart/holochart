@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import { withBase } from 'vitepress';
+import { galleryImageURL } from '../gallery-media.ts';
 import '../gallery.css';
 import { data } from '../data/recipes.data.ts';
 const ready = ref(false);
@@ -40,7 +41,7 @@ onMounted(() => {
       >
         <a :href="withBase(`/cookbook/${recipe.slug}`)" class="hc-recipe-card-link">
           <img
-            :src="withBase(`/${recipe.thumbnail}`)"
+            :src="galleryImageURL(recipe.thumbnail)"
             alt=""
             :width="recipe.thumbnailSize.width"
             :height="recipe.thumbnailSize.height"

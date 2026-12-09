@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { withBase } from 'vitepress';
+import { galleryImageURL } from '../gallery-media.ts';
 import { data, type HomeFamily } from '../data/home.data.ts';
 
 const props = defineProps<{ compact?: boolean; families?: HomeFamily[] }>();
@@ -16,7 +17,7 @@ const families = computed(() => props.families ?? data.families);
       <a v-if="compact" :href="withBase(`/gallery/${entry.family.id}/`)" class="hc-family-tile">
         <img
           v-if="entry.preview"
-          :src="withBase(`/${entry.preview.thumbnail}`)"
+          :src="galleryImageURL(entry.preview.thumbnail)"
           :alt="`${entry.family.label}: ${entry.preview.title}`"
           :width="entry.preview.thumbnailSize.width"
           :height="entry.preview.thumbnailSize.height"

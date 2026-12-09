@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { withBase } from 'vitepress';
+import { galleryImageURL } from '../gallery-media.ts';
 import { familyById, subtypeById } from '../../../../../examples/_lib/families.ts';
 import { exampleRoute, hasVerifiedLanguage } from '../gallery-state.ts';
 import type { GalleryData } from '../data/gallery.data.ts';
@@ -25,7 +26,7 @@ function follow(entry: Entry, preview: boolean | undefined, event: MouseEvent): 
     >
       <span class="hc-gallery-thumb"
         ><img
-          :src="withBase(`/${entry.thumbnail}`)"
+          :src="galleryImageURL(entry.thumbnail)"
           :width="entry.thumbnailSize.width"
           :height="entry.thumbnailSize.height"
           :alt="entry.title"
