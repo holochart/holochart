@@ -473,7 +473,7 @@ instead of the embedded path. Existing image export still waits for the needed f
 The offline all-in-one script keeps all four full faces embedded. A local package archive
 contained all four subsets, the full faces, and the font license and manifest.
 
-### PL-B3 — Serve it well: compression, preload, CDN guidance · P1 · S · 🟡 Pack and cache behavior verified, release pending (2026-12-08)
+### PL-B3 — Serve it well: compression, preload, CDN guidance · P1 · S · 🟡 Immutable renderer staged, release and live checks open (2026-12-08)
 
 - [ ] Publish `.br` and `.gz` files next to every script in `dist/`, for servers that serve
       precompressed files.
@@ -485,8 +485,8 @@ contained all four subsets, the full faces, and the font license and manifest.
 **Status (2026-12-08):** The build emits Brotli and gzip sidecars for every JavaScript file in
 `dist/`. The local `pnpm pack` archive contained 30 scripts and all 60 sidecars. Each decoded
 byte-for-byte to the corresponding original script, and adding compression did not change any
-script's checksum. This is ready for an npm release, but the archive has not been published.
-The [installation guide](apps/docs/getting-started/installation.md#load-the-chart-without-blocking-html)
+script's checksum. The current local archive after PL-B1 and PL-B2 contains 38 scripts and
+76 sidecars, all decoded and checked. This archive has not been published. The [installation guide](apps/docs/getting-started/installation.md#load-the-chart-without-blocking-html)
 shows `defer`, script and font hints, and self-hosted negotiation. The public pinned alpha.0
 script and regular font returned Brotli on jsDelivr and gzip on unpkg when Brotli was preferred.
 
@@ -496,9 +496,27 @@ icon stylesheet and thumbnails revalidated, and the third-party analytics beacon
 immutable. The public share viewer and its embed script returned 404, so they cannot yet be
 verified in production. A local Pages stage now uses the same cache rules as the production
 build. It rendered a synthetic chart with 15 immutable hashed responses and four revalidating
-viewer asset responses, and passed the static sharing smoke check. Stable URLs must gain
-content versions before gaining immutable headers. Recheck an actual deployed share chart
-after rollout.
+viewer asset responses before this follow-up.
+
+The staged viewer now uses one content-addressed directory for its frame script, renderer,
+fonts and companion files. Browsers do not fetch the version pointer during startup. The
+sharing host now inlines its bootstrap with an exact CSP hash, removing a script request.
+The stable bridge URL still revalidates for older sharing origins. The docs logo and generated
+icon stylesheet are also content-addressed.
+
+In the two-origin Chromium smoke, the frame, core and accessibility scripts all came from the
+same version and had one-year immutable headers. The staged Playground loaded 20 distinct
+startup subresources, all immutable. The tests also passed image fallback, live draw, export
+and deletion checks. The full docs build staged 18,741 Pages files without uploading.
+Chromium then drew the full-build line page and Playground locally. The Playground had
+37 of 37 immutable first-party startup subresources, and the line page had 53 of 61.
+All eight remaining line-page subresources were unversioned gallery thumbnails.
+
+Public HEAD requests to `/holochart/v/` and the renderer
+version pointer still returned 404. Recheck the first-party request ledger on the deployed docs
+and a published share after rollout. Stable gallery thumbnails and third-party requests still
+need separate accounting. Share records, previews and dynamic HTML remain non-immutable so
+revocation still takes effect.
 
 ### PL-B4 — Use less of three.js in 2D · P1 · M
 

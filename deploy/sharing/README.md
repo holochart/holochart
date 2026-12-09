@@ -56,11 +56,17 @@ node deploy/sharing/check-static.mjs --preview
 node apps/docs/scripts/check-share-browsers.mjs
 ```
 
-The first checks the static pages, their opaque-frame assets and that the upload route refuses
-requests. Use `--fixtures` on the browser checker to print two synthetic
+The first checks the static pages, immutable caching and CORS on the versioned renderer assets,
+and that the upload route refuses requests. Use `--fixtures` on the browser checker to print two synthetic
 URLs for manual testing in Safari and in messaging clients. Check the actual pasted or
 delivered link and confirm the viewer shows the expected range, rather than relying on
 the text shown in the message composer. Record application, version, URL length and outcome.
+
+The viewer, its fonts, and its relative companions use a single content-addressed
+directory under `viewer-assets/v/`. Its `version.json` pointer is for smoke checks
+and is not needed on the chart's startup path. The sharing origin puts the small
+embed bootstrap in the document with a matching CSP hash. The stable `embed.js`
+URL still revalidates for older running origins.
 
 Keep the existing Pages site for static files. On a persistent Node host, start the sharing
 origin against a **private** mounted store, behind TLS ingress. Configure the same randomly

@@ -24,6 +24,7 @@ import { buildSidebar, nav } from './sidebar.ts';
 import { canonicalUrl } from './site-seo.ts';
 import { sidebarAccessibilityPlugin } from './plugins/sidebar-accessibility.ts';
 import { viewerAssets } from './plugins/viewer-assets.ts';
+import { siteChrome } from './plugins/site-chrome.ts';
 import { cloudflareHeaders } from './plugins/cloudflare-headers.ts';
 
 const DOCS_ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -41,6 +42,7 @@ const viewer = viewerAssets(
   path.join(DOCS_ROOT, 'public'),
   base,
 );
+const chrome = siteChrome(path.join(DOCS_ROOT, 'public'), base);
 const SITE_ORIGIN = 'https://mk7s.dev';
 /**
  * Target of the "Open in sandbox" links on examples; empty hides them. Without
@@ -88,7 +90,7 @@ export default defineConfig({
   // /reference/<name>, e.g. /reference/scatter#marker.line.width (plan E19.3).
   rewrites: { 'reference/attributes/:page': 'reference/:page' },
   head: [
-    ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}logo.svg` }],
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: base + chrome.logo.slice(1) }],
     ['meta', { name: 'theme-color', content: '#0a0a0f' }],
     ['meta', { name: 'color-scheme', content: 'dark' }],
   ],
@@ -113,7 +115,7 @@ export default defineConfig({
     if (typeof entry.description === 'string') pageData.description = entry.description;
   },
   themeConfig: {
-    logo: '/logo.svg',
+    logo: chrome.logo,
     nav,
     sidebar,
     outline: { level: [2, 3] },
@@ -150,6 +152,7 @@ export default defineConfig({
       optionalGlobeEffect(path.join(REPO_ROOT, 'examples')),
       sidebarAccessibilityPlugin(),
       viewer.plugin,
+      chrome.plugin,
       parquet.plugin,
       exampleSourcesPlugin({
         examplesDir: path.join(REPO_ROOT, 'examples'),
@@ -202,6 +205,7 @@ export default defineConfig({
   },
   async buildEnd(siteConfig) {
     await viewer.stage(siteConfig.outDir);
+    await chrome.stage(siteConfig.outDir);
     await parquet.stage(siteConfig.outDir);
     await writeFile(path.join(siteConfig.outDir, '_headers'), cloudflareHeaders(base));
     // V3-AG1: llms.txt, llms-full.txt and every page as Markdown beside its HTML.

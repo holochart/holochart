@@ -149,7 +149,7 @@ export function sharedFrameDocument(assets: URL, use3D = false, useGeo = false):
     assets.password ||
     assets.hash ||
     assets.search ||
-    !/^\/(?:[\w.-]+\/)*viewer-assets\/$/.test(assets.pathname)
+    !/^\/(?:[\w.-]+\/)*viewer-assets\/(?:v\/[a-f0-9]{64}\/)?$/.test(assets.pathname)
   )
     throw new Error('Invalid viewer assets path.');
   const base = assets.href;

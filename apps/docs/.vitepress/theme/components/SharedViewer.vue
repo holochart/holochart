@@ -24,6 +24,8 @@ import { receivePlaygroundTransfer } from '../playground-transfer.ts';
 import { copySlideWithFeedback, type SlideLook } from '../slide-clipboard.ts';
 import SlideExportOptions from './SlideExportOptions.vue';
 
+declare const __HOLOCHART_VIEWER_ASSET_DIR__: string;
+
 const { playground = false } = defineProps<{ playground?: boolean }>();
 const host = ref<HTMLElement>();
 const source = ref('');
@@ -110,7 +112,7 @@ function show(payload: SharePayload) {
     port?.postMessage({ kind: 'theme', template });
   }
   cleanThemeListener = hostScheme.dispose;
-  const assets = new URL(withBase('/viewer-assets/'), location.origin);
+  const assets = new URL(withBase(__HOLOCHART_VIEWER_ASSET_DIR__), location.origin);
   const iframe = document.createElement('iframe');
   iframe.sandbox.add('allow-scripts');
   iframe.referrerPolicy = 'no-referrer';

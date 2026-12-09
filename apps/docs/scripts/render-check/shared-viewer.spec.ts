@@ -286,7 +286,14 @@ test('the classic Share button transfers an oversized chart to another origin wi
     await route.fulfill({ response });
   });
   await page.goto('v/');
-  await page.addScriptTag({ url: new URL('viewer-assets/holochart.iife.min.js', baseURL).href });
+  let directory = 'viewer-assets/';
+  if (process.env['DOCS_RENDER_SERVER'] === 'preview') {
+    const pointer = await page.request.get(new URL('viewer-assets/version.json', baseURL).href);
+    if (!pointer.ok()) throw new Error('Missing preview viewer version');
+    const { version } = await pointer.json();
+    directory += `v/${version}/`;
+  }
+  await page.addScriptTag({ url: new URL(directory + 'holochart.iife.min.js', baseURL).href });
   await page.evaluate(async () => {
     const node = document.createElement('div');
     node.style.cssText = 'width:640px;height:400px';
