@@ -399,7 +399,7 @@ renderer’s accessible description and display dimensions.
 
 ## Track B: ship fewer bytes
 
-### PL-B1 — A small default script; chart families loaded on demand · P0 · L
+### PL-B1 — A small default script; chart families loaded on demand · P0 · L · 🟡 Before measurement recorded (2026-12-08)
 
 - [ ] Split `holochart.iife.min.js` into a core script (runtime, render, components, themes,
       three.js and the basic traces) and one add-on per family (`stats`, `hier`, `sci`,
@@ -415,6 +415,13 @@ renderer’s accessible description and display dimensions.
 
 Acceptance: a line chart page loads at most two scripts (core, plus none or one add-on) and
 transfers ≤ 70% of today's bytes, measured by PL-M1.
+
+**Status (2026-12-08):** Five first-visit Chromium runs on the pre-split classic line fixture
+all measured 619,686 transferred bytes. One network script accounted for 567,299 bytes and
+the regular font for 52,387 bytes. The 70% acceptance target on that fixture is 433,780 bytes.
+The actual default gzip sidecar measured 713,790 bytes, above the unchanged 712,500-byte limit.
+The exporter currently loads several classic scripts and the MCP App concatenates the installed
+scripts at runtime. The family split and one-file replacement for these consumers remain open.
 
 ### PL-B2 — The default font: smaller, one fetch, not blocking · P0 · S · 🟡 Shared fetch verified (2026-12-08)
 
