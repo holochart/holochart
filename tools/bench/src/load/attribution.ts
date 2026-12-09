@@ -17,10 +17,17 @@ export type DecodedLines = readonly (readonly (readonly [number, number])[])[];
 
 /** Decodes the `mappings` of a source map (version 3) to generated column and source index. */
 export function decodeMappings(mappings: string): DecodedLines {
-  const lines: [number, number][][] = [];
+  return Array.from(decodeSourceMappings(mappings), (line) =>
+    line.map(([column, source]): [number, number] => [column, source]),
+  );
+}
+
+/** Stream the generated column, source index and original line of each mapped span. */
+export function* decodeSourceMappings(mappings: string): Generator<[number, number, number][]> {
   let source = 0;
+  let originalLine = 0;
   for (const line of mappings.split(';')) {
-    const segments: [number, number][] = [];
+    const segments: [number, number, number][] = [];
     let column = 0;
     for (const segment of line ? line.split(',') : []) {
       const values: number[] = [];
@@ -40,12 +47,14 @@ export function decodeMappings(mappings: string): DecodedLines {
         }
       }
       column += values[0] ?? 0;
-      if (values.length > 1) source += values[1]!;
-      segments.push([column, values.length > 1 ? source : -1]);
+      if (values.length > 1) {
+        source += values[1]!;
+        originalLine += values[2]!;
+      }
+      segments.push([column, values.length > 1 ? source : -1, originalLine]);
     }
-    lines.push(segments);
+    yield segments;
   }
-  return lines;
 }
 
 /** The source file at a 0-based generated line and column, or undefined when unmapped. */

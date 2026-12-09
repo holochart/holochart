@@ -2,7 +2,14 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { attribute, decodeMappings, packageOf, shortSource, sourceAt } from './attribution.ts';
+import {
+  attribute,
+  decodeMappings,
+  decodeSourceMappings,
+  packageOf,
+  shortSource,
+  sourceAt,
+} from './attribution.ts';
 import { checkLedger, LOAD_BUDGET, STARTUP_REQUESTS, type RequestEntry } from './policy.ts';
 import {
   checkRequests,
@@ -295,6 +302,17 @@ describe('page-load attribution', () => {
     expect(sourceAt(map, lines, 0, 99)).toBe(map.sources[1]);
     expect(sourceAt(map, lines, 1, 0)).toBeUndefined();
     expect(() => decodeMappings('A!')).toThrow();
+  });
+
+  it('tracks original lines across generated lines and leaves unmapped source indexes empty', () => {
+    expect([...decodeSourceMappings('AACE,EACA;A;AADA')]).toEqual([
+      [
+        [0, 0, 1],
+        [2, 0, 2],
+      ],
+      [[0, -1, 2]],
+      [[0, 0, 1]],
+    ]);
   });
 
   it('names packages and short paths', () => {

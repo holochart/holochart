@@ -518,16 +518,33 @@ and a published share after rollout. Stable gallery thumbnails and third-party r
 need separate accounting. Share records, previews and dynamic HTML remain non-immutable so
 revocation still takes effect.
 
-### PL-B4 — Use less of three.js in 2D · P1 · M
+### PL-B4 — Use less of three.js in 2D · P1 · M · 🟡 Renderer attribution verified (2026-12-09)
 
 three.js is 553 kB minified in the script. `WebGLRenderer` pulls in the full material, light,
 shadow and texture system, even for 2D charts that draw instanced quads and lines.
 
-- [ ] List which three.js modules the 2D path uses, and which come in only through
+- [x] List which three.js modules the 2D path uses, and which come in only through
       `WebGLRenderer`'s imports.
 - [ ] Move 3D-only imports (lights, shadows, presentation effects, `MeshStandardMaterial`) behind
       the 3D add-on, and add a check that the 2D core script does not contain them.
 - [ ] Measure the result and report it as input to PL-B5.
+
+**Status (2026-12-09):** Run `node tools/bench/src/classic-three-attribution.ts` on the built
+classic script to inventory direct imports and estimate minified byte attribution from its
+source map. On the PL-B1/PL-B2 build, three.js accounts for about 566 kB of 1,731 kB
+minified. The map attributes 361 kB to `three.module.js` and 205 kB to `three.core.js`.
+The renderer root directly imports `WebGLRenderer`. Its retained implementation includes
+the shader-chunk dictionary (157 kB), texture handling (29 kB), shadow maps (6.5 kB),
+and light handling (6.1 kB). Those blocks are not direct Holochart imports.
+
+In the same map, `AmbientLight`, `DirectionalLight`, `HemisphereLight`, `Data3DTexture`,
+`ShadowMaterial`, and the standard and physical materials are direct imports only from the
+classic add-on bridge. A separate Rolldown probe with the renderer and the same named imports
+removed 14 candidate bridge exports. That three-only bundle dropped 15,242 bytes minified but
+just 1,774 bytes Brotli. Some candidates, such as `PMREMGenerator`, also have an internal
+renderer path. The probe did not change the shipped bundle or test add-on compatibility.
+This points to the renderer itself, rather than bridge exports alone, for the larger PL-B5
+savings. Moving the add-on-only imports and verifying the actual result remain open.
 
 ### PL-B5 — Spike: a 2D renderer without three.js · P1 · L (spike M)
 
