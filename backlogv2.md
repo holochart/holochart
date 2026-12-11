@@ -633,6 +633,13 @@ and the final prototype profile. The probe now writes its report JSON beside the
 before attachment and labels the production CPU atlas accurately. GPU upload/preparation and
 the complete first-draw gate remain open; no acceptance threshold was relaxed.
 
+**Integrated recheck (2026-12-11, `88e265b`).** Two pinned Chromium/SwiftShader runs exceeded
+the 50 ms gate. Worst timer delays were 442.0 and 340.3 ms, with p95 delays of 1.0 and 1.3 ms.
+Settled first draw took 9.66 and 9.45 seconds. Both runs produced 1,902,088 triangles.
+Three.js buffer creation accounted for about 322 and 259 ms of main-thread CPU samples.
+Chart destruction occurred after the timing interval. The software-renderer result leaves
+the first-draw gate open, and the graph link-index migration remains a separate open part of B2.
+
 Prepared-mesh verification (2026-10-12): normals, expanded positions, draw indices, bounds and
 centered intensity are assembled in the worker or cooperative fallback through the optional
 pure `render/geometry` entry. The renderer validates source identities and normal settings
