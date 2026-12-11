@@ -156,9 +156,21 @@ export default defineConfig({
   vite: {
     // VitePress's Vite 5 optimizer uses esbuild; leave Troika to the regular plugin pipeline.
     optimizeDeps: {
-      // Avoid reloading the dev page on first file selection or PowerPoint download.
-      // Production still loads the file readers and writer on demand.
-      include: ['apache-arrow', '@duckdb/duckdb-wasm', '@mk7s/holochart-runtime > fflate'],
+      // Keep the dev page from reloading on first file selection, Plotly import or slide export.
+      // Production still loads these features on demand.
+      include: [
+        'apache-arrow',
+        '@duckdb/duckdb-wasm',
+        '@mk7s/holochart-runtime > fflate',
+        '@mk7s/holochart-core > d3-color',
+        '@mk7s/holochart-core > d3-format',
+        '@mk7s/holochart-core > d3-time-format',
+        'three',
+        '@mk7s/holochart-render > flatbush',
+        '@mk7s/holochart-render > earcut',
+        '@mk7s/holochart > @mk7s/holochart-traces-geo > d3-geo',
+        '@mk7s/holochart > @mk7s/holochart-traces-geo > topojson-client',
+      ],
       exclude: [
         'troika-three-text',
         'troika-three-utils',

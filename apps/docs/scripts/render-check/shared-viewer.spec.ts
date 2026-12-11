@@ -183,6 +183,32 @@ test('the JSON playground edits a chart, rewrites its hash, and opens the viewer
   await expect(page).toHaveURL(/v\/#hc1\./);
 });
 
+test('the playground imports Plotly JSON and shares the converted chart with its changes applied', async ({
+  page,
+}) => {
+  await page.goto('playground/');
+  const editor = page.getByRole('textbox', { name: 'Figure JSON' });
+  await expect(editor).toHaveValue(/Completed projects/);
+  await page.getByLabel('Input format').selectOption('plotly');
+  await editor.fill(
+    JSON.stringify({
+      data: [{ type: 'scattergl', y: [1, 2] }],
+      layout: { title: 'Imported counts', mapbox: { style: 'open-street-map' } },
+    }),
+  );
+  await page.getByRole('button', { name: 'Run figure' }).click();
+  const report = page.getByRole('region', { name: 'Plotly import report' });
+  await expect(report).toContainText('scattergl → scatter');
+  await expect(report).toContainText('layout.mapbox');
+  await expect(page.getByRole('region', { name: 'Chart description' })).toContainText(
+    'Imported counts',
+  );
+  await expect(page).toHaveURL(/playground\/#hc1\./);
+  const payload = await decodeShareFragment(new URL(page.url()).hash);
+  expect(payload.figure?.data).toEqual([{ type: 'scatter', y: [1, 2] }]);
+  expect(payload.figure?.layout).toEqual({ title: { text: 'Imported counts' } });
+});
+
 test('the playground copies and downloads 4:3 slides without giving the frame clipboard access', async ({
   page,
   context,

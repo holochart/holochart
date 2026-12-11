@@ -12,6 +12,7 @@ import {
 import packageInfo from '@mk7s/holochart/package.json';
 import { THEMES } from '@mk7s/holochart-themes';
 import {
+  checkSharedFigureLimits,
   prepareSharedFigure,
   sharedFrameDocument,
   usesShared3D,
@@ -27,6 +28,8 @@ import SlideExportOptions from './SlideExportOptions.vue';
 const { playground = false } = defineProps<{ playground?: boolean }>();
 const host = ref<HTMLElement>();
 const source = ref('');
+const sourceFormat = ref<'holochart' | 'plotly'>('holochart');
+const importReport = ref<string[]>();
 const fragment = ref('');
 const status = ref('');
 const feedback = ref('');
@@ -225,6 +228,8 @@ async function openFragment() {
   const attempt = ++generation;
   stop();
   feedback.value = '';
+  importReport.value = undefined;
+  sourceFormat.value = 'holochart';
   shareLink.value = '';
   fragment.value = location.hash;
   publishedId.value = '';
@@ -305,6 +310,7 @@ async function run() {
   const attempt = ++generation;
   stop();
   feedback.value = '';
+  importReport.value = undefined;
   shareLink.value = '';
   fragment.value = '';
   publishedId.value = '';
@@ -312,7 +318,31 @@ async function run() {
   query.delete('published');
   history.replaceState(history.state, '', `${location.pathname}${query.size ? `?${query}` : ''}`);
   try {
-    const input = JSON.parse(source.value) as FigureInput;
+    let input = JSON.parse(source.value) as FigureInput;
+    if (sourceFormat.value === 'plotly') {
+      const sourcePayload = decodeSharePayload({
+        v: 1,
+        holochart: packageInfo.version,
+        figure: input,
+      });
+      checkSharedFigureLimits(sourcePayload);
+      status.value = 'Importing the Plotly figure…';
+      const { convertPlotlyFigure } = await import('../../../../../packages/export/src/agent.ts');
+      if (attempt !== generation) return;
+      const { data, layout, config, frames, datasets } = input;
+      const { figure, report } = await convertPlotlyFigure(
+        JSON.stringify({ data, layout, config, frames, datasets }),
+      );
+      if (attempt !== generation) return;
+      input = figure as unknown as FigureInput;
+      importReport.value = [
+        ...report.renamed.map(({ path, from, to }) => `${path} — ${from} → ${to}`),
+        ...report.rewritten.map(({ path, description }) => `${path} — ${description}`),
+        ...[...report.hiddenTraces, ...report.droppedAttributes, ...report.changedValues].map(
+          ({ path, message }) => `${path} — ${message}`,
+        ),
+      ];
+    }
     const warnings: string[] = [];
     const payload = createSharePayload(input, {
       holochart: packageInfo.version,
@@ -588,12 +618,26 @@ onBeforeUnmount(() => {
     /></label>
     <div class="viewer-content">
       <section v-if="playground" class="viewer-editor" aria-label="Figure JSON editor">
+        <div class="viewer-actions">
+          <label for="shared-figure-format">Input format</label>
+          <select id="shared-figure-format" v-model="sourceFormat">
+            <option value="holochart">Holochart JSON</option>
+            <option value="plotly">Plotly JSON</option>
+          </select>
+        </div>
         <label for="shared-figure-json">Figure JSON</label>
         <textarea id="shared-figure-json" v-model="source" spellcheck="false" />
         <button type="button" :disabled="publishing" @click="run">Run figure</button>
       </section>
       <div ref="host" class="viewer-plot" aria-label="Chart preview" />
     </div>
+    <section v-if="importReport" class="viewer-summary" aria-label="Plotly import report">
+      <h2>Plotly import report</h2>
+      <ul v-if="importReport.length">
+        <li v-for="(item, i) in importReport" :key="i">{{ item }}</li>
+      </ul>
+      <p v-else>Import complete.</p>
+    </section>
     <section v-if="summary" class="viewer-summary" aria-label="Chart description">
       <h2>{{ summary.label || 'Chart description' }}</h2>
       <p>{{ summary.summary }}</p>
@@ -666,7 +710,7 @@ onBeforeUnmount(() => {
   width: min(34vw, 480px);
   display: grid;
   gap: 8px;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto auto 1fr auto;
 }
 .viewer-editor textarea {
   min-height: 160px;

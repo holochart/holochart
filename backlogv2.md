@@ -2254,17 +2254,21 @@ Acceptance: mypy strict passes and no private Plotly import remains.
 | V2-I4 | Example attribute coverage from 34% to 70%        | P1  | M    | S3.12         |
 | V2-I5 | Docs pipeline: previews, `llms.txt`, site residue | P1  | S    | SITE-22–28    |
 
-### V2-I1 — Playground with shareable links · P0 · L
+### V2-I1 — Playground with shareable links · P0 · L · 🟡 Partly done (2026-12-11)
 
-Evidence: `apps/docs/playground/index.md` is a stub; the sandbox is not deployed
-(`apps/docs/README.md:77`).
+The [docs playground](apps/docs/playground/index.md) uses V4-L2's private-link codec. It edits
+figure JSON, previews the chart in the isolated viewer and restores a shared figure from the URL.
 
-- [ ] An editor with figure JSON and JS modes, typed completion from the generated types, and
-      state in the URL.
+- [x] Figure JSON editor and URL state for the preview.
+- [ ] JS mode and typed completion from the generated types.
 - [ ] "Open in playground" and StackBlitz links on every example; bundled sample datasets.
-- [ ] A "paste a Plotly figure" mode that shows the V2-E2 loss report.
+- [x] Plotly JSON mode with a V2-E2 import report and a link carrying the converted figure.
 
 Acceptance: a bug report can link to a playground URL that reproduces it.
+
+**Local check (2026-12-11).** Pinned Chromium verified normal JSON editing and a Plotly import
+that renames `scattergl`, rewrites a legacy title and drops `layout.mapbox`. The test checks the
+report, preview and the converted figure decoded from the share link.
 
 ### V2-I2 — Versioned docs and migration tooling · P0 · M
 

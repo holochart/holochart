@@ -80,8 +80,8 @@ export function usesShared3D(figure: FigureInput): boolean {
   );
 }
 
-/** Bounds and export-safe inputs for the private-link viewer, in addition to iframe isolation. */
-export function prepareSharedFigure(payload: SharePayload): FigureInput {
+/** Check encoded inputs before a viewer or playground import decodes them. */
+export function checkSharedFigureLimits(payload: SharePayload): void {
   const data = payload.figure?.data;
   if (!Array.isArray(data)) throw new Error('This shared link contains a theme but no chart.');
   if (data.length > 96) throw new Error('This chart has too many traces for the viewer.');
@@ -125,6 +125,11 @@ export function prepareSharedFigure(payload: SharePayload): FigureInput {
     }
   }
   check({ figure: payload.figure, theme: payload.theme, view: payload.view }, '', 0);
+}
+
+/** Bounds and export-safe inputs for the private-link viewer, in addition to iframe isolation. */
+export function prepareSharedFigure(payload: SharePayload): FigureInput {
+  checkSharedFigureLimits(payload);
   const figure = shareFigure(payload)!;
   return {
     ...figure,

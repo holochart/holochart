@@ -1,6 +1,6 @@
 ---
 title: Playground
-description: Edit a Holochart figure as JSON, preview it, and make a private link.
+description: Edit Holochart JSON or import Plotly JSON, preview the figure, and make a private link.
 layout: page
 status: draft
 ---
@@ -10,6 +10,9 @@ import SharedViewer from '../.vitepress/theme/components/SharedViewer.vue';
 </script>
 
 <SharedViewer playground />
+
+For a Plotly figure, select **Plotly JSON**, paste the figure, and choose **Run figure**. The
+import report lists renamed trace types and any input Holochart drops or adjusts.
 
 Starting with a data file or spreadsheet cells? [Open data](/open/) suggests charts without
 requiring a figure specification.

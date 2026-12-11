@@ -188,8 +188,9 @@ The 80% figure counts attributes, not charts. A user wants to know whether their
       elements in, the element out, `gd.on/once/removeListener/removeAllListeners`,
       `gd.data/layout/_fullData/_fullLayout/_context`, `validate`, `Plots.resize`, `Fx`. API
       report `api-reports/holochart-plotly.api.md`; changeset `.changeset/plotly-shim.md`.
-- [ ] Blocked on V2-I1. A one-page "try it on your chart" tool in the playground (V2-I1): paste a Plotly figure,
-      see both renderings side by side and the issues `validate()` reports.
+- [ ] The [playground](apps/docs/playground/index.md) accepts Plotly JSON, shows a conversion
+      report and previews the converted chart (V2-I1). Rendering the original with Plotly
+      alongside Holochart and showing the full `validate()` diagnostics remain open.
 
 ### V3-W4 — Finish "Coming from d3" and "Coming from Chart.js" · P1 · S · ✅ Done (2026-12-06)
 
