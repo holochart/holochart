@@ -40,7 +40,9 @@ describe('fitsTexture', () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
-  it('refuses larger ones and warns once per message', () => {
+  it('refuses larger ones and warns once per message', async () => {
+    vi.resetModules();
+    const { fitsTexture } = await import('./capabilities.ts');
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     expect(fitsTexture(caps, 'test grid', 2049, 10)).toBe(false);
     expect(fitsTexture(caps, 'test grid', 2049, 10)).toBe(false);

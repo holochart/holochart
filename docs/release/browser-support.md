@@ -7,20 +7,20 @@ by hand before a release.
 
 ## Matrix
 
-"Automated" means Playwright's build of the engine, headless. Playwright's WebKit is not Safari:
+"Automated" means Playwright's build of the engine. Playwright's WebKit is not Safari:
 it shares WebCore and the WebGL implementation, not the system text stack, the touch handling of
 iOS or Safari's settings. The version columns are what was run, not minimum versions: no minimum
 versions have been established.
 
-| Browser                          | Status                | How it is tested                                                                                                                                                                               |
-| -------------------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Chrome, Edge (Chromium), desktop | Supported, tested     | Every PR: unit, visual, interaction, bundle and package suites on headless Chromium with software GL                                                                                           |
-| Firefox, desktop                 | Supported, tested     | Run by hand on macOS: interaction and bundle suites on Playwright's Firefox; [known issues](#known-issues) F1, F2. The nightly run on Linux has not passed yet ([Nightly runs](#nightly-runs)) |
-| Safari, macOS                    | Supported, not tested | Nightly: interaction and bundle suites on Playwright's WebKit, with failures open ([Nightly runs](#nightly-runs)), known issue W1; real Safari by hand                                         |
-| Safari, iOS and iPadOS           | Supported, not tested | By hand only ([checklist](#manual-pass))                                                                                                                                                       |
-| Chrome, Android                  | Supported, not tested | By hand only; touch gestures are covered on desktop Chromium with injected touch events                                                                                                        |
-| Firefox, Android                 | Not tested            |                                                                                                                                                                                                |
-| Any browser without WebGL2       | Not supported         | `tests/bundle/iife-no-webgl.spec.ts`: `newPlot` rejects with `WebGLUnavailableError`, fallback shown                                                                                           |
+| Browser                          | Status                | How it is tested                                                                                                                     |
+| -------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Chrome, Edge (Chromium), desktop | Supported, tested     | Every PR: unit, visual, interaction, bundle and package suites on headless Chromium with software GL                                 |
+| Firefox, desktop                 | Supported, tested     | [Nightly Linux interaction and bundle suites](#nightly-runs) on Playwright's Firefox. F1 and F2 track differences observed on macOS. |
+| Safari, macOS                    | Supported, not tested | The [nightly interaction and bundle suites](#nightly-runs) use Playwright's Linux WebKit. Native Safari is on the manual checklist.  |
+| Safari, iOS and iPadOS           | Supported, not tested | By hand only ([checklist](#manual-pass))                                                                                             |
+| Chrome, Android                  | Supported, not tested | By hand only; touch gestures are covered on desktop Chromium with injected touch events                                              |
+| Firefox, Android                 | Not tested            |                                                                                                                                      |
+| Any browser without WebGL2       | Not supported         | `tests/bundle/iife-no-webgl.spec.ts`: `newPlot` rejects with `WebGLUnavailableError`, fallback shown                                 |
 
 "Supported, not tested" is the project's claim (any browser with WebGL2), without a run on that
 browser to back it yet.
@@ -41,6 +41,19 @@ Counts are for the suites as they were that day, without `leak.spec.ts` (see
 The nightly workflow runs on Linux in the pinned Playwright container without a physical GPU.
 Firefox needs a virtual display for software WebGL2, so all its jobs run under `xvfb-run`.
 Linux WebKit provides WebGL2 in the same container, with the known differences below.
+
+### Nightly runs
+
+On December 11, 2026, both interaction shards and the bundle job passed for Firefox 159.0
+(Playwright build 1572) and WebKit 27.2 (build 2388) on Linux. The Firefox shared-geo leak case
+failed its allowed buffer-growth threshold on the nightly revision `93395d95`. Chromium and
+WebKit passed their nightly leak jobs. The December 9 and 10 browser workflows passed on the same
+revision. [December 11 browser workflow](https://github.com/holochart/holochart/actions/runs/48873365633).
+
+On integration revision `157fa858`, the shared-geo case passed two independent 100-round Firefox
+replays in the same pinned image. Both measured 36 live GL buffers after warmup, at midpoint and
+after the final round. This revision includes the text-buffer ownership fix with the zero-growth
+check enabled. [Engineering backlog](../../backlogv2.md#track-a-close-out-v1).
 
 ### How to run them
 
@@ -124,14 +137,13 @@ neighbourhood…", and `tests/interaction/scene-clip.spec.ts` "fragments and pic
 (all families but `text`, `errors` and `surface`) and "sorted translucent clipping…"; each reads
 a screenshot after the pointer has moved over the scene.
 
-**W3. WebKit: errors for buffers of the lost context after a restore.** three.js replaces its
-`WebGLGeometries` and `WebGLAttributes` on `webglcontextrestored`, but geometries keep the old
-instance's `dispose` listener. A geometry disposed after a restore (a flat map's fill rebuilds
-its geometry on every drag, `packages/render/src/primitives/fill.ts`) therefore also deletes its
-buffers from the lost context. WebKit logs each as `WebGL: INVALID_OPERATION: delete: object does
-not belong to this context` through `console.error`; Chromium and Firefox ignore them silently.
-The map draws and works. Tests: `tests/interaction/geo.spec.ts` context loss, `choro`, `hires`
-and `names` (the 3D variants rebuild no fill and pass).
+**W3. WebKit: teardown after context restore deletes old buffers.** Three.js replaces its
+geometry and attribute caches on `webglcontextrestored`. Existing geometry dispose listeners
+can still reference the old cache. The December 11 integration replay passed all six geo
+redraw and interaction cases in WebKit. Adding an explicit `chart.destroy()` reproduced
+`WebGL: INVALID_OPERATION: delete: object does not belong to this context` in each case, across
+both 2D and 3D and across dedicated and shared contexts. The six recovery cases run on WebKit.
+The shared-geo teardown case in `tests/interaction/geo.spec.ts` tracks the remaining failure.
 
 ## Leak test
 
@@ -140,8 +152,8 @@ covering every registered trace type), on a context of its own and on the shared
 checks that GPU resources, WebGL contexts, DOM nodes, listeners, observers and (Chromium) live
 objects return to where they were. PR CI runs 10 rounds per family (`LEAK_CYCLES=10`); the nightly
 workflow runs 100 on all three browsers. Run by hand on macOS on 2026-10-02, all 45 tests passed
-on Chromium, Firefox and WebKit, with the same counts on each. In the nightly workflow the
-Firefox leg has not passed yet ([Nightly runs](#nightly-runs)).
+on Chromium, Firefox and WebKit, with the same counts on each. See the [dated Linux runs](#nightly-runs)
+for current hosted and focused replay results.
 
 C8 removes all known leak allowances locally (2026-10-12). The current tests require zero
 persistent growth across every dedicated/shared family; the nightly 100-round jobs remain intact.

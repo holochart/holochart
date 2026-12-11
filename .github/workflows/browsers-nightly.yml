@@ -174,3 +174,12 @@ jobs:
             test-results/interaction/
           retention-days: 14
           if-no-files-found: ignore
+
+  report-failure:
+    needs: [interaction, bundle, mixed-leak, leak]
+    if: ${{ failure() && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    permissions:
+      issues: write
+    uses: ./.github/workflows/nightly-failure.yml
+    with:
+      suite: Browser and leak tests

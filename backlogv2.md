@@ -178,28 +178,43 @@ Found on the way: **both nightly workflows on `main` have been red for weeks.**
       tolerance ignored float32 rounding, and its shrinking took 826 s.
 - [x] The browser nightly failed every night since it began on 2026-10-04, and Firefox was never
       tested: headless Firefox has no WebGL in the container. Its legs now run under `xvfb-run`,
-      where a probe in the same container got WebGL2. **Not yet confirmed by a nightly run.**
-- [ ] Look at what Firefox on Linux fails once it can draw.
+      where a probe in the same container got WebGL2. Hosted December 9–11 runs confirm Firefox draws.
+- [x] Look at what Firefox on Linux fails once it can draw. See the dated replay below.
 - [ ] WebKit's seven failing interaction tests and one bundle test
-      (`docs/release/browser-support.md`, "Nightly runs").
-- [ ] Nothing reports a red nightly. Open an issue from the workflow (V2-J1).
-- [ ] The property harness prints "failed" with a replay line for passing repeats once any repeat
-      has failed (`tests/property/setup.ts`), which buries the real failure.
-- [ ] Sixteen unit tests in render and traces-graph fail only on a repeat. The nightly does not
-      run them, since they are not property tests.
+      ([browser support](docs/release/browser-support.md#nightly-runs)). The hosted interaction and
+      bundle jobs passed on December 11 with their configured skips. Re-enabled the four
+      WebKit geo redraw and interaction cases after successful pinned-image replays.
+- [x] Browser and property nightly failures on the default branch open or update a tracking
+      issue (V2-J1). The report is deduplicated per Actions run. `actionlint` and mocked create,
+      update and replay checks passed. Hosted verification is pending.
+- [x] The property harness reports only repetitions that added a failure. A regression test
+      alternates failures and passes and verifies that replay lines appear on the two failures.
+- [x] The repeat run found 19 failures in render and traces-graph. Tests now start with fresh
+      loader, atlas and warning state where needed and allocate worker-transfer buffers per run.
+      All 2,472 tests in the two packages passed with two extra repetitions.
 
-**Next unblocked follow-up (2026-12-11).** The latest Firefox interaction and bundle jobs
-passed. The 100-round shared-geo case failed on both attempts in the Firefox leak job. Its
-retry measured 1.06 live GL buffers per round against a limit of 1. The failed case can be
-replayed in the pinned Playwright container with `LEAK_CYCLES=100`, `HOLOCHART_BROWSER=firefox`,
-`xvfb-run`, and the `geo \(shared\)` filter. The same nightly revision passed the two previous
-days, so reproduce before changing resource ownership or the leak check.
+**Firefox replay (2026-12-11).** The latest Firefox interaction and bundle jobs passed. The
+100-round shared-geo leak case on `93395d95` measured 1.02 and 1.06 additional GL buffers per round
+against its allowance of 1. On integration revision `157fa858`, the existing text-buffer
+ownership fix and zero-growth check passed two 100-round replays. Each measured 36 live buffers
+after warmup, at midpoint and after the last round. The integration checkout still needs a hosted
+nightly run. Replay with `LEAK_CYCLES=100`, `HOLOCHART_BROWSER=firefox`, `xvfb-run` and the
+`geo \(shared\)` filter in the pinned Playwright image.
 [Firefox leak job](https://github.com/holochart/holochart/actions/runs/48873365633/job/150295495181).
+
+**Local verification (2026-12-11).** `pnpm verify` passed with four Vitest workers and a fixed
+fast-check seed. The pinned Linux image passed all seven geo restore cases on Chromium and
+Firefox. WebKit passed all six recovery cases twice and skipped the known teardown failure.
 
 Still open from `backlog.md`:
 
 - [ ] Destroying a chart after a context restore logs one `INVALID_OPERATION: delete` per GPU
-      object (S2.2). Needs a change in three.js, or its private listener lists.
+      object (S2.2). Explicit teardown reproduced the WebKit failure in six geo cases on December
+      11, including 3D and shared contexts. The focused shared-geo probe traced 24 buffer deletes
+      and four vertex-array deletes to geometry listeners from the lost context. The teardown
+      test retains a WebKit `fixme` until those listeners are retired safely. Disposing every
+      scene geometry at context loss cleared the focused probe. Caller-owned `addObject` geometry
+      can also be in the scene, so the production fix needs renderer-specific listener cleanup.
 - [x] Line baselines regenerated in the pinned container (S2.8), with a new one for
       `shapes/draw`. The full visual suite ran there: 859 pass. Five graph pictures moved by a
       few dozen pixels (`graph/dependencies`, `hive`, `large`, `layered-cycle`,
@@ -222,6 +237,10 @@ both over budget. The owner raised them, 157 to 159 kB and 250 to 252 kB, with l
 - [ ] `partial: core + graph` passes locally by 0.03 kB (235.97 of 236) and is expected to
       exceed its budget on CI, which reads about 0.3% higher. Trim it or raise it.
 - [ ] The full bundle is expected within about 0.4 kB of its 542 kB budget on CI.
+
+**Bundle recheck (2026-12-11).** The integration artifacts now measure 223.23 kB against 242 kB
+for core + graph, and 523.95 kB against the 531.56 kB full ESM working-room gate. Both pass
+locally. BW-08 records the three other rows above budget. Hosted calibration remains open.
 
 Acceptance: `backlog.md` has no open box outside Phase 3 that this file does not reference, and
 both nightly workflows are green.
@@ -2265,7 +2284,9 @@ disagree on minimum versions.
 - [ ] Run the manual checklist; state minimum browser versions once.
 - [ ] A hardware-GPU smoke suite on real Safari, iOS Safari and Android Chrome.
 - [ ] Clear the four browser `fixme`s; touch gestures beyond Chromium.
-- [ ] An issue opened automatically when a nightly fails.
+- [x] Default-branch browser and property nightly failures each report to one tracking issue.
+      Duplicate reporting for the same run is suppressed. The first hosted failure will verify
+      issue creation with the repository token.
 
 Acceptance: the browser support page lists tested versions with dated runs.
 
@@ -2454,8 +2475,8 @@ Use the release and docs gates in V2-G through V2-J, and V3-Y1 for the human acc
 
 **Queue review (2026-12-11).** V2-E1 supplies the first-frame and schema results for V2-E9–E13
 and V3-W3. The December 11 property nightly passed. The browser nightly passed the interaction
-and bundle jobs for Firefox and WebKit and failed the Firefox leak job on `gl.buffers per round`.
-The shared-geo leak is the next actionable V2-A3 follow-up after V2-E1.
+and bundle jobs for Firefox and WebKit. V2-A3 verified the integration branch's shared-geo leak
+fix locally and documented the reproducible WebKit teardown issue as the next browser follow-up.
 V2-C1 has a local software-renderer gate and still needs a provisioned GPU runner and hardware
 measurements. V2-B8 and V2-G2 depend on the remaining V2-B2 work. V2-A4 and V2-H1 still need
 release-owner steps. V2-I1, V2-I2, and the local portions of V2-F5 and V2-J1 can advance in the

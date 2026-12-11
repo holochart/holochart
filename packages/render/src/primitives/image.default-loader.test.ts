@@ -71,6 +71,8 @@ describe('ImagePrimitive default loader', () => {
   });
 
   it('warns on the console when the image cannot be decoded, and draws nothing', async () => {
+    vi.resetModules();
+    const { createImagePrimitive } = await import('./image.ts');
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const image = createImagePrimitive(context(), { ...BOX, source: 'bad:default-warn.png' });
     await image.ready;

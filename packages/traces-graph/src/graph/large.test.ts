@@ -78,7 +78,7 @@ const registry = createChartRegistry().register(graph);
 const IDENTITY = { scaleX: 1, scaleY: 1, offsetX: 0, offsetY: 0 };
 const FULL = { calc: true, plot: true, style: true, transform: true };
 
-function build(
+function calcInput(
   input: Record<string, unknown>,
   layout: Record<string, unknown> = {},
   config: Record<string, unknown> = {},
@@ -96,6 +96,15 @@ function build(
     yaxis: axis as unknown as AxisInfo,
   };
   const trace = fullData[0] as FullTrace;
+  return { trace, fullLayout, ctx };
+}
+
+function build(
+  input: Record<string, unknown>,
+  layout?: Record<string, unknown>,
+  config?: Record<string, unknown>,
+) {
+  const { trace, fullLayout, ctx } = calcInput(input, layout, config);
   return { trace, calc: graph.calc!(trace, ctx), fullLayout };
 }
 
@@ -718,16 +727,23 @@ describe('graph calc: bundled links', () => {
     expect(other.routes).not.toEqual(build(input(0.85)).calc.routes);
   });
 
-  it('warns once when force-directed bundling was refused, and draws the links straight', () => {
+  it('warns once when force-directed bundling was refused, and draws the links straight', async () => {
+    vi.resetModules();
+    const { calcGraph } = await import('./calc.ts');
+    const { BUNDLES, loadLayoutCode } = await import('./pending.ts');
+    await loadLayoutCode();
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const input = { arrangement: 'circular', link: { ...ring(40), bundle: { method: 'force' } } };
-    const waiting = build(input).calc;
+    const { trace, ctx } = calcInput({
+      arrangement: 'circular',
+      link: { ...ring(40), bundle: { method: 'force' } },
+    });
+    const waiting = calcGraph(trace, ctx);
     BUNDLES.set(waiting.pending!.key, { routes: [], method: 'none', refused: true });
-    const after = build(input).calc;
+    const after = calcGraph(trace, ctx);
     expect(after.pending).toBeUndefined();
     expect(after.routes).toBeUndefined();
     expect(after.bundle?.refused).toBe(true);
-    build(input);
+    calcGraph(trace, ctx);
     const said = warn.mock.calls.filter((c) => String(c[0]).includes('bundling'));
     expect(said).toHaveLength(1);
     expect(String(said[0]![0])).toContain('20,000');

@@ -1888,6 +1888,7 @@ test.describe('context loss', () => {
     __interaction: {
       chart: {
         on(name: string, fn: () => void): void;
+        destroy(): void;
         three: {
           root: { contextLost: boolean };
           renderer: { getContext(): WebGL2RenderingContext };
@@ -1939,13 +1940,7 @@ test.describe('context loss', () => {
   for (const [variant, query, where] of CASES) {
     test(`${variant} on ${where}: the map is drawn again after a restore, and works`, async ({
       page,
-      browserName,
     }) => {
-      // The 3D variants rebuild no fill geometry on a drag, so they log nothing.
-      test.fixme(
-        browserName === 'webkit' && !variant.endsWith('3d'),
-        'W3: deletes of buffers from the lost context after a restore log errors on WebKit',
-      );
       test.setTimeout(180_000);
       // The browser reports the loss and the restore on the console; nothing else may.
       expected.push(/Context (was )?(Lost|Restored)/i);
@@ -2018,6 +2013,21 @@ test.describe('context loss', () => {
       expect((await view(page)).scale).toBeGreaterThan(scale);
     });
   }
+
+  test('destroys a geo chart after context restore without resource errors', async ({
+    page,
+    browserName,
+  }) => {
+    test.fixme(
+      browserName === 'webkit',
+      'W3: teardown still deletes buffers from the lost context',
+    );
+    expected.push(/Context (was )?(Lost|Restored)/i);
+    await open(page, 'choro', { shared: '1' });
+    await loseAndRestore(page);
+    await page.evaluate(() => (window as unknown as LossWindow).__interaction.chart.destroy());
+    await expect(page.locator('canvas')).toHaveCount(0);
+  });
 });
 
 test.describe('touch', () => {

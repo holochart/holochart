@@ -3,21 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createResourceManager } from '../resources.ts';
 import type { DataTransform, Primitive } from '../types.ts';
 import { UNCLIPPED, type ExtrusionHost } from './extrusion.ts';
-import {
-  extrudeFills,
-  extrudeHeatmap,
-  extrudeRects,
-  extrusionModuleLoaded,
-} from './extrusion-loader.ts';
-import { createLazyFillPrimitive, fillPrimitiveLoaded } from './fill-loader.ts';
 import type { HeatmapPrimitive } from './heatmap.ts';
-import { meshModuleLoaded } from './mesh-loader.ts';
-
-/**
- * Lazy loading of heatmap columns and area slabs (plan E8.9), and bar-like traces' extra lifted
- * primitives. The tests run in order and share the loaders' module state (vitest isolates it per
- * file): the first tests see nothing loaded.
- */
 
 function host(trace: Record<string, unknown>) {
   const added: Primitive<unknown>[] = [];
@@ -59,6 +45,9 @@ type Ready = Primitive<unknown> & { ready: Promise<void> };
 
 describe('extrudeHeatmap', () => {
   it('loads nothing for a flat heatmap', async () => {
+    vi.resetModules();
+    const { extrudeHeatmap, extrusionModuleLoaded } = await import('./extrusion-loader.ts');
+    const { meshModuleLoaded } = await import('./mesh-loader.ts');
     const h = host({ depth: 0 });
     extrudeHeatmap(h, {}, heatmap, []);
     await Promise.resolve();
@@ -68,6 +57,8 @@ describe('extrudeHeatmap', () => {
   });
 
   it('loads the 2.5D code for a heatmap with depth, then draws its columns per view', async () => {
+    vi.resetModules();
+    const { extrudeHeatmap, extrusionModuleLoaded } = await import('./extrusion-loader.ts');
     const h = host({ depth: 30 });
     const view = {};
     extrudeHeatmap(h, view, heatmap, []);
@@ -85,6 +76,12 @@ describe('extrudeHeatmap', () => {
 
 describe('extrudeFills', () => {
   it("finds the view's fill and waits for its own code before drawing the slab", async () => {
+    vi.resetModules();
+    const { extrudeFills, extrusionModuleLoaded, loadExtrusionModule } =
+      await import('./extrusion-loader.ts');
+    const { loadMeshModule } = await import('./mesh-loader.ts');
+    const { createLazyFillPrimitive, fillPrimitiveLoaded } = await import('./fill-loader.ts');
+    await Promise.all([loadExtrusionModule(), loadMeshModule()]);
     const h = host({ depth: 12 });
     const fill = createLazyFillPrimitive(h.primitives, {
       x: [0, 1, 1],
@@ -109,7 +106,10 @@ describe('extrudeFills', () => {
 });
 
 describe('extrudeRects', () => {
-  it("lifts the host's extra primitives (connectors) with the trace's own", () => {
+  it("lifts the host's extra primitives (connectors) with the trace's own", async () => {
+    const { extrudeRects, loadExtrusionModule } = await import('./extrusion-loader.ts');
+    const { loadMeshModule } = await import('./mesh-loader.ts');
+    await Promise.all([loadExtrusionModule(), loadMeshModule()]);
     const connector = {
       object: new Object3D(),
       setTransform: vi.fn<(t: DataTransform) => void>(),

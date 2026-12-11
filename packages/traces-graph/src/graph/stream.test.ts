@@ -45,7 +45,7 @@ interface Sent {
   cancelled: boolean;
 }
 
-function harness(calc: GraphCalc, motion = true) {
+function harness(calc: GraphCalc, motion = true, Stream = LayoutStream) {
   const sent: Sent[] = [];
   const frames = new Map<number, () => void>();
   let nextFrame = 1;
@@ -102,7 +102,7 @@ function harness(calc: GraphCalc, motion = true) {
     },
     now: () => now,
   };
-  const stream = new LayoutStream(host);
+  const stream = new Stream(host);
   return {
     stream,
     host,
@@ -363,8 +363,11 @@ describe('LayoutStream', () => {
   });
 
   it('notes a layout that fails, warns once and has calc run it itself', async () => {
+    vi.resetModules();
+    const { LayoutStream } = await import('./stream.ts');
+    const { LAYOUTS } = await import('./pending.ts');
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const h = harness(calcOf(3, {}));
+    const h = harness(calcOf(3, {}), true, LayoutStream);
     h.stream.follow(h.state.calc);
     await h.flush();
     h.sent[0]!.reject(new Error('boom'));

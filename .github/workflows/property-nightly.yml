@@ -49,3 +49,12 @@ jobs:
           mapfile -t files < <(git grep -l "from 'fast-check'" -- '*.test.ts')
           echo "${#files[@]} property-test files, $((REPEATS + 1)) runs of each test, shard ${SHARD}/4"
           pnpm exec vitest run "${files[@]}" --repeats "$REPEATS" --shard "${SHARD}/4"
+
+  report-failure:
+    needs: properties
+    if: ${{ failure() && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    permissions:
+      issues: write
+    uses: ./.github/workflows/nightly-failure.yml
+    with:
+      suite: Property tests

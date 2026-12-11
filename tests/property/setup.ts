@@ -62,6 +62,7 @@ if (!installed.has(fc.installGlobalPlugin)) {
 
 beforeEach((ctx) => {
   const seed = fixedSeed ?? randomSeed();
+  const previousErrors = ctx.task.result?.errors?.length ?? 0;
   const state: TestState = {
     seed,
     loc: {
@@ -76,8 +77,10 @@ beforeEach((ctx) => {
   const replay = replayPath === undefined ? {} : { path: replayPath, endOnFailure: true };
   fc.configureGlobal({ seed, ...replay } as fc.GlobalParameters);
 
-  ctx.onTestFailed(() => {
+  ctx.onTestFailed(({ task }) => {
     if (!state.ran || state.reported) return;
+    // Vitest keeps earlier repeat failures on the task and can call this hook after a pass.
+    if ((task.result?.errors?.length ?? 0) <= previousErrors) return;
     console.error(
       `[fast-check] "${state.loc.test}" failed after running a property.\n${replayHint(state.loc, seed)}`,
     );

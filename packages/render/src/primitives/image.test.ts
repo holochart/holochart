@@ -136,6 +136,8 @@ describe('ImagePrimitive', () => {
   });
 
   it('warns once per source across primitives on failure and still resolves ready', async () => {
+    vi.resetModules();
+    const { createImagePrimitive } = await import('./image.ts');
     const warn = vi.fn();
     const load = () => Promise.reject(new Error('404'));
     const a = createImagePrimitive(context(), { ...data, source: 'missing.png' }, { load, warn });

@@ -393,16 +393,22 @@ describe('graph calc', () => {
     expect(Math.min(...ex.x!.min.map((p) => p.l))).toBe(-30);
   });
 
-  it('gives a stand-in layout no options, and survives a layout that throws', () => {
+  it('gives a stand-in layout no options, and survives a layout that throws', async () => {
+    vi.resetModules();
+    const { calcGraph } = await import('./calc.ts');
+    const { registerGraphLayout } = await import('../layout/index.ts');
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const remove = registerGraphLayout('test-broken', () => {
+    const name = 'test-broken';
+    const remove = registerGraphLayout(name, () => {
       throw new Error('no');
     });
-    const { calc } = build({
+    const { trace, fullLayout } = defaults({
       ...BASIC,
       arrangement: 'custom',
-      custom: { name: 'test-broken', options: { radius: 1 } },
+      custom: { name, options: { radius: 1 } },
     });
+    const axis = axisInfo('linear');
+    const calc = calcGraph(trace, { index: 0, fullLayout, xaxis: axis, yaxis: axis });
     remove();
     expect(calc.arrangement).toBe('circular');
     expect(Array.from(calc.x).every(Number.isFinite)).toBe(true);

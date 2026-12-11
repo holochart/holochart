@@ -389,7 +389,9 @@ describe('HeatmapPrimitive', () => {
     h.dispose();
   });
 
-  it('draws nothing, with a warning, when the grid does not fit the device', () => {
+  it('draws nothing, with a warning, when the grid does not fit the device', async () => {
+    vi.resetModules();
+    const { createHeatmapPrimitive } = await import('./heatmap.ts');
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const ctx = { ...context(), capabilities: { maxTextureSize: 2, max3DTextureSize: 2 } };
     // 6 values need 3 rows of 2.

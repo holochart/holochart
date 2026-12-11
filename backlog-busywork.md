@@ -251,6 +251,11 @@ feedback are measured separately where they load on demand. The classic export c
 2,998 of 3,000 bytes. No existing cap was raised. Chromium verified that the classic CSV
 path fetches the shared export companion once, and raster and vector export still pass.
 
+**Integration checkpoint (2026-12-11).** The existing build artifacts on the integration branch
+pass the core + graph and full ESM gates. The size gate still flags core + scatter (668 bytes
+over), basic (579 bytes over) and the classic 3D add-on (147 bytes over). This measurement applies
+to the integration branch. The separate release candidate's results are above.
+
 ### BW-09 — Fix the Python test that assumes plotly 6 encoding · S · M
 
 The Python notebook bridge workflow fails only on `python (3.10, plotly>=5,<6)`:
