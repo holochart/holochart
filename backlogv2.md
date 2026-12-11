@@ -217,8 +217,10 @@ Still open from `backlog.md`:
       pinned teardown cases pass on Chromium, Firefox and WebKit, with two repetitions on WebKit.
       API reports match for all 34 packages. Both packaged 3D worker interaction cases passed
       on retry after the bundle build finished. Scoped `pnpm verify` passed, including all 4,505
-      related unit tests. The full Chromium interaction run is pending. BW-08 records the
-      candidate's bundle measurements.
+      related unit tests. The full Chromium interaction run reported 640 passes, two skips and
+      three cases that passed on retry. Its three failures passed their focused checks after
+      the packaged scripts were built and the graph timing assertion was fixed. BW-08 records
+      the candidate's bundle measurements.
 - [x] Line baselines regenerated in the pinned container (S2.8), with a new one for
       `shapes/draw`. The full visual suite ran there: 859 pass. Five graph pictures moved by a
       few dozen pixels (`graph/dependencies`, `hive`, `large`, `layered-cycle`,
