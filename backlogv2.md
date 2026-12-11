@@ -243,6 +243,13 @@ The large-graph interaction also checked for a pending layout before calc starte
 revisions. It now waits for a pending calc or completion and still requires the pending state.
 The focused 10,000-node replay passed its frame, responsiveness and position parity assertions.
 
+**Stats scratch test (2026-12-11).** The initial candidate `pnpm verify` passed 4,504 tests and
+timed out once comparing the inputs and outputs of fifty histogram requests. The unchanged test
+used about 26 seconds on its focused replay. Native deep comparison preserves the input, output
+and retained-result assertions and reduced the focused test file's execution time to under one
+second. Both scratch-pool files passed with two extra repetitions. The consolidated verification
+run is pending.
+
 The fixes added 2.13 kB to `partial: core + scatter` and 1.28 kB to `partial: basic`, which put
 both over budget. The owner raised them, 157 to 159 kB and 250 to 252 kB, with ledger lines in
 `tests/bundle/size/policy.ts`; the measurements are in `docs/release/bundle-size.md`.
