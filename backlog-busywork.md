@@ -256,6 +256,11 @@ pass the core + graph and full ESM gates. The size gate still flags core + scatt
 over), basic (579 bytes over) and the classic 3D add-on (147 bytes over). This measurement applies
 to the integration branch. The separate release candidate's results are above.
 
+**WebKit recovery candidate (2026-12-11).** A fresh build at `c4e9202c` has the same three
+over-budget rows. Core + scatter is 700 bytes over (32 bytes larger than integration), basic is
+599 bytes over (20 bytes larger), and the classic 3D add-on is still 147 bytes over. Full ESM
+and the classic 2D script pass at 523.98 kB and 712.27 kB, respectively. Budgets are unchanged.
+
 ### BW-09 — Fix the Python test that assumes plotly 6 encoding · S · M
 
 The Python notebook bridge workflow fails only on `python (3.10, plotly>=5,<6)`:

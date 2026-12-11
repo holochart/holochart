@@ -215,7 +215,9 @@ Still open from `backlog.md`:
       candidate releases geometry used by registered viewport primitives while the context is
       lost. A unit regression covers deduplication and caller-owned scene geometry. All seven
       pinned teardown cases pass on Chromium, Firefox and WebKit, with two repetitions on WebKit.
-      Broader verification is running in the candidate worktree.
+      API reports match for all 34 packages. Both packaged 3D worker interaction cases passed
+      on retry after the bundle build finished. The full Chromium visual and interaction runs
+      and scoped `pnpm verify` are pending. BW-08 records the candidate's bundle measurements.
 - [x] Line baselines regenerated in the pinned container (S2.8), with a new one for
       `shapes/draw`. The full visual suite ran there: 859 pass. Five graph pictures moved by a
       few dozen pixels (`graph/dependencies`, `hive`, `large`, `layered-cycle`,
@@ -230,6 +232,12 @@ Still open from `backlog.md`:
       writing a value the validator rejects.
 - [ ] GEO2–GEO8 and G1–G10 "left open" lists move to V2-E17; leaks and contexts to V2-C8;
       keyboard gaps to V2-F5; translations to V2-F7; browsers to V2-J1.
+
+**Chromium comparison (2026-12-11).** The `contour/smoothing` snapshot differs from its checked-in
+baseline by 60.1% on both the integration and candidate revisions. Their rendered PNGs have
+identical SHA-256 checksums. The offline interaction run could not fetch the Parquet extension
+or the Unicode font index. With networking enabled, the Parquet case, both indicator leak cases,
+and glyph generation with and without workers passed their focused replays.
 
 The fixes added 2.13 kB to `partial: core + scatter` and 1.28 kB to `partial: basic`, which put
 both over budget. The owner raised them, 157 to 159 kB and 250 to 252 kB, with ledger lines in
