@@ -10,7 +10,8 @@ on what exists; these documents say what is planned.
 | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | [backlogv3.md](../../backlogv3.md)                      | Why pick Holochart (benchmarks, scale, the 2D↔3D continuum, catalogue, accessibility, Python) and agent readiness (tracks AG, AR). IDs `V3-*`. | Current. Each item's heading or checkboxes say what is done.                                                |
 | [backlogv2.md](../../backlogv2.md)                      | The engineering plan after the first alpha: contracts, scale, export, catalogue, interaction, frameworks, Python, docs, release. IDs `V2-*`.   | Current. Its decisions for the owner are still open unless marked.                                          |
-| `backlogv4.md`                                          | Sharing: links, embeds and the payloads behind them.                                                                                           | Draft, not committed yet. Lives at the root with the other backlogs.                                        |
+| [backlogv4.md](../../backlogv4.md)                      | Sharing, links, embeds and the payloads behind them.                                                                                           | Tracked draft. Use its checkpoints for sharing status.                                                      |
+| [backlog-performance.md](../../backlog-performance.md)  | Page-load performance, first paint and per-trace loading. IDs `PL-*`.                                                                          | Supplemental implementation backlog. Its order of work applies within the page-load track.                  |
 | [backlog-busywork.md](../../backlog-busywork.md)        | Small jobs (an hour to two days) with a medium or large payoff, from v2, v3, carried-over items and PR #57's CI. IDs `BW-*`.                   | A selection, not a plan: each item points to the v2/v3 item it comes from, which stays the source of truth. |
 | [backlog-adversarial.md](../../backlog-adversarial.md)  | An adversarial review: the strongest case against the project, with evidence and mitigation options for each finding.                          | A critique, not a plan: findings that become work go into v2, v3 or the busywork list.                      |
 | [release-criteria.md](../release/release-criteria.md)   | What has to be true before beta and before 1.0.                                                                                                | Draft for the owner to confirm; once confirmed, the only release bar.                                       |
@@ -29,7 +30,8 @@ on what exists; these documents say what is planned.
 4. **release-criteria.md**, once confirmed, over the release bars in the archived `plan.md` (M7
    exit), `backlog.md` ("shippable") and `plotly-parity-backlog.md`.
 
-A draft backlog (`backlogv4.md`) wins over nothing until it is committed and listed above.
+`backlogv4.md` is tracked as a draft. Accepted ADRs and the current engineering plan still apply
+to shared dependencies such as the custom element, untrusted figures and headless export.
 
 `backlog-busywork.md` and `backlog-adversarial.md` never win. Where a busywork entry and the v2
 or v3 item it cites disagree, the cited item is right. The adversarial review proposes; it decides

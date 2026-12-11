@@ -1,0 +1,258 @@
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { resolve } from 'node:path';
+import { parseArgs } from 'node:util';
+import { setTimeout as delay } from 'node:timers/promises';
+import { gunzipSync } from 'node:zlib';
+import { chromium, type Browser, type BrowserContext } from '@playwright/test';
+import { createServer } from 'vite';
+import { ensureVendored, resolveServed, vendorUrl } from '../bench/src/compare/libraries.ts';
+import { regressions, status, summary, type MockResult, type Status } from './report.ts';
+import type {} from './page.ts';
+
+const PLOTLY = {
+  name: 'plotly.js-dist-min',
+  version: '4.1.1',
+  integrity:
+    'sha512-4Jg6n9FKcn5WBuqHESZmueEBYOLjGlsz8ivzMCl03WCX+GAAOgIALvdONwIi54JDMq0tkxbu+vs5Yj7QSPQtgg==',
+  file: 'plotly.min.js',
+};
+const BASELINE = new URL('./baseline.json', import.meta.url);
+const HARNESS = '/tools/mock-runner/';
+const CASE_TIMEOUT = 25_000;
+
+async function runCases(
+  browser: Browser,
+  origin: string,
+  ids: readonly string[],
+  jobs: number,
+  comparisonScript: string | null,
+  out: string,
+): Promise<MockResult[]> {
+  const results: MockResult[] = [];
+  let pending = 0;
+  async function worker(): Promise<void> {
+    let context: BrowserContext | undefined;
+    try {
+      while (pending < ids.length) {
+        const batch = ids.slice(pending, pending + 20);
+        pending += batch.length;
+        for (const id of batch) {
+          if (!context) {
+            context = await browser.newContext({
+              viewport: { width: 1500, height: 875 },
+              serviceWorkers: 'block',
+            });
+            await context.route('**/*', (route) => {
+              const url = new URL(route.request().url());
+              return url.origin === origin || url.protocol === 'data:' || url.protocol === 'blob:'
+                ? route.continue()
+                : route.abort();
+            });
+          }
+          const page = context.pages()[0] ?? (await context.newPage());
+          if (page.url() === 'about:blank') {
+            await page.goto(`${origin}${HARNESS}`);
+            await page.waitForFunction(() => typeof window.drawMock === 'function');
+            if (comparisonScript) await page.addScriptTag({ path: comparisonScript });
+          }
+          const abort = new AbortController();
+          const pageErrors: string[] = [];
+          const onError = (error: Error) => pageErrors.push(error.message);
+          page.on('pageerror', onError);
+          const result: MockResult = { id, issues: [] };
+          try {
+            const draw = async () => {
+              result.issues = await page.evaluate((id) => window.loadMock(id), id);
+              return page.evaluate(
+                (compare) => window.drawMock(compare),
+                comparisonScript !== null,
+              );
+            };
+            Object.assign(
+              result,
+              await Promise.race([
+                draw(),
+                delay(CASE_TIMEOUT, undefined, { signal: abort.signal }).then(() => {
+                  throw new Error(`First draw exceeded ${CASE_TIMEOUT / 1000} seconds`);
+                }),
+              ]),
+            );
+            if (pageErrors.length && result.error === undefined)
+              result.error = pageErrors.join('\n');
+            if (comparisonScript) {
+              await page
+                .locator('main')
+                .screenshot({ path: resolve(out, `${id}.png`), timeout: 10_000 })
+                .catch((error: unknown) => {
+                  result.comparisonError = error instanceof Error ? error.message : String(error);
+                });
+            }
+          } catch (error) {
+            result.error = error instanceof Error ? error.message : String(error);
+            if (comparisonScript) result.comparisonError = result.error;
+            await context.close();
+            context = undefined;
+          } finally {
+            abort.abort();
+            page.off('pageerror', onError);
+          }
+          results.push(result);
+          if (results.length % 100 === 0)
+            console.log(`Rendered ${results.length}/${ids.length} mocks`);
+        }
+        await context?.close();
+        context = undefined;
+      }
+    } finally {
+      await context?.close();
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(jobs, ids.length) }, () => worker()));
+  return results.sort((a, b) => a.id.localeCompare(b.id, 'en'));
+}
+
+const { values } = parseArgs({
+  options: {
+    mock: { type: 'string', multiple: true },
+    jobs: { type: 'string', default: '4' },
+    out: { type: 'string', default: 'test-results/plotly-corpus' },
+    compare: { type: 'boolean' },
+    check: { type: 'boolean' },
+    'update-baseline': { type: 'boolean' },
+  },
+});
+const jobs = Number(values.jobs);
+if (!Number.isSafeInteger(jobs) || jobs < 1) throw new Error('--jobs must be a positive integer');
+if (values.compare && !values.mock) throw new Error('--compare needs at least one --mock ID');
+if ((values.check || values['update-baseline']) && values.mock)
+  throw new Error('The baseline covers all mocks');
+if (values.check && values['update-baseline'])
+  throw new Error('Choose --check or --update-baseline');
+const baseline = values.check
+  ? (JSON.parse(await readFile(BASELINE, 'utf8')) as Record<string, Status>)
+  : undefined;
+
+const archive = await readFile(
+  new URL(`./vendor/plotly-${PLOTLY.version}.json.gz`, import.meta.url),
+);
+const fixtures = JSON.parse(gunzipSync(archive).toString()) as Record<string, string>;
+const ids = [...new Set(values.mock ?? Object.keys(fixtures))].sort((a, b) =>
+  a.localeCompare(b, 'en'),
+);
+for (const id of ids) {
+  if (!Object.hasOwn(fixtures, id)) throw new Error(`Unknown mock ${id}`);
+}
+if (ids.length === 0) throw new Error('The mock archive is empty');
+let comparisonScript = null;
+if (values.compare) {
+  ensureVendored(PLOTLY);
+  comparisonScript = resolveServed(vendorUrl(PLOTLY));
+  if (!comparisonScript) throw new Error('Plotly.js browser build was not found');
+}
+const out = resolve(values.out);
+await mkdir(out, { recursive: true });
+
+const server = await createServer({
+  configFile: false,
+  root: resolve(import.meta.dirname, '../..'),
+  cacheDir: 'node_modules/.vite/plotly-corpus',
+  logLevel: 'error',
+  optimizeDeps: { entries: [`${HARNESS.slice(1)}index.html`] },
+  resolve: {
+    conditions: ['source', 'module', 'browser', 'development|production'],
+    alias: [
+      {
+        find: /^maplibre-gl$/,
+        replacement: createRequire(
+          new URL('../../packages/traces-map/package.json', import.meta.url),
+        ).resolve('maplibre-gl/dist/maplibre-gl.mjs'),
+      },
+    ],
+  },
+  server: { host: '127.0.0.1', port: 0, hmr: false, watch: null },
+  plugins: [
+    {
+      name: 'plotly-mocks',
+      configureServer(vite) {
+        vite.middlewares.use('/__mock', (req, res) => {
+          const id = decodeURIComponent(req.url?.slice(1) ?? '');
+          const json = Object.hasOwn(fixtures, id) ? fixtures[id] : undefined;
+          res.writeHead(json === undefined ? 404 : 200, { 'Content-Type': 'application/json' });
+          res.end(json);
+        });
+      },
+    },
+  ],
+});
+let browser: Browser | undefined;
+try {
+  await server.listen();
+  const address = server.httpServer?.address();
+  if (!address || typeof address === 'string')
+    throw new Error('The mock server did not open a TCP port');
+  const origin = `http://127.0.0.1:${address.port}`;
+  browser = await chromium.launch({
+    args: [
+      '--use-gl=angle',
+      '--use-angle=swiftshader',
+      '--enable-unsafe-swiftshader',
+      '--ignore-gpu-blocklist',
+    ],
+  });
+  let results = await runCases(browser, origin, ids, jobs, comparisonScript, out);
+  if (baseline) {
+    const downgraded = results.filter(
+      (result) =>
+        baseline[result.id] !== 'render-error' && result.error?.includes('First draw exceeded'),
+    );
+    if (downgraded.length) {
+      const retried = await runCases(
+        browser,
+        origin,
+        downgraded.map(({ id }) => id),
+        1,
+        null,
+        out,
+      );
+      const byId = new Map(retried.map((result) => [result.id, result]));
+      results = results.map((result) => byId.get(result.id) ?? result);
+    }
+    const failures = regressions(baseline, results);
+    if (failures.length) {
+      console.error(`Plotly corpus regressions:\n${failures.join('\n')}`);
+      process.exitCode = 1;
+    }
+  }
+  if (values['update-baseline']) {
+    const baseline = Object.fromEntries(results.map((result) => [result.id, status(result)]));
+    await writeFile(BASELINE, `${JSON.stringify(baseline, null, 2)}\n`);
+  }
+  const markdown = summary(results);
+  await writeFile(resolve(out, 'results.json'), `${JSON.stringify(results, null, 2)}\n`);
+  await writeFile(resolve(out, 'summary.md'), markdown);
+  if (comparisonScript) {
+    const sections = results.map(({ id, comparisonError }) => {
+      const image = encodeURIComponent(id);
+      if (comparisonError)
+        return `<section><h2>${image}</h2><p>Screenshot failed. See results.json.</p></section>`;
+      return `<section><h2>${image}</h2><img src="${image}.png" alt="${image}, Holochart and Plotly.js side by side"></section>`;
+    });
+    await writeFile(
+      resolve(out, 'index.html'),
+      [
+        '<!doctype html><html lang="en"><meta charset="utf-8">',
+        '<title>Plotly mock comparisons</title><h1>Plotly mock comparisons</h1>',
+        ...sections,
+        '</html>',
+      ].join('\n'),
+    );
+  }
+  console.log(markdown);
+} finally {
+  try {
+    await browser?.close();
+  } finally {
+    await server.close();
+  }
+}

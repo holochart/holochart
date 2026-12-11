@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["node", "vite/client"],
+    "paths": {
+      "maplibre-gl": ["../../packages/traces-map/node_modules/maplibre-gl/dist/maplibre-gl.d.ts"]
+    }
+  },
+  "include": ["**/*.ts"]
+}

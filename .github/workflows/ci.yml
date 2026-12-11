@@ -116,6 +116,33 @@ jobs:
       # bundling the client and server graphs for the gallery and generated reference pages.
       - run: pnpm build
 
+  plotly-corpus:
+    name: Plotly mock corpus
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+      options: --ipc=host
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm test:plotly-corpus --check
+      - name: Summarize the corpus results
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -f test-results/plotly-corpus/summary.md ]; then
+            cat test-results/plotly-corpus/summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: ${{ !cancelled() }}
+        with:
+          name: plotly-mock-corpus
+          path: test-results/plotly-corpus/
+          retention-days: 14
+          if-no-files-found: ignore
+
   visual-tests:
     name: visual (shard ${{ matrix.shard }}/2)
     runs-on: ubuntu-latest

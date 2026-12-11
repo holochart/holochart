@@ -177,8 +177,10 @@ The benchmark links point at `docs/perf/comparison.md` on GitHub, which 404s unt
 
 The 80% figure counts attributes, not charts. A user wants to know whether their chart works.
 
-- [ ] Blocked on V2-E1. Publish the V2-E1 corpus result as a percentage of plotly.js mocks that render without
-      errors and within a visual tolerance, per trace type. Update it on every release.
+- [ ] Publish the proportion of Plotly.js mocks that render without errors and within a visual
+      tolerance, per trace type. Update it on every release. V2-E1 provides the
+      [first-frame and schema results](apps/docs/reference/plotly-compat.md#figure-corpus) and a
+      side-by-side runner. Per-trace visual scoring and release reporting remain open.
 - [x] `@mk7s/holochart/plotly`: a default export shaped like the `Plotly` object
       (`Plotly.newPlot`, `Plotly.react`, `Plotly.Plots.resize`, `gd.on('plotly_click')`), so a
       migration is a change of import. List what the shim cannot cover.
@@ -1042,6 +1044,12 @@ Use V3-W1, V3-S1 and V3-S2 for comparative evidence, and preserve the related V2
 - [ ] `backlog.md:1132` — Re-run key graph numbers on an idle reference runner and record machine/load evidence.
 
 ## Suggested waves
+
+**Queue review (2026-12-11).** V3-W3 can use V2-E1's first-frame and schema-loss results. Its
+visual-tolerance measurements and V2-I1 playground integration remain open. The remaining
+V3-Y1 work needs named screen-reader platforms and human participants. V3-W1 needs the reference
+devices for published cross-machine numbers, and V3-P1 depends on the approved PyPI release in
+V2-H1. The local task coverage and grading work in V3-AG9 can proceed before any paid model run.
 
 Up to four agents per wave, as in `backlog.md`. Items in one cell are independent.
 

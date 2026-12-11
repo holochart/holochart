@@ -166,6 +166,10 @@ cheaply after.
 
 ## 7. "Plotly-compatible" is unmeasured · High
 
+**Follow-up (2026-12-11).** V2-E1 now measures the pinned 1,308-mock corpus. The results show
+successful first frames and schema losses. Per-trace visual agreement remains in V3-W3.
+[Corpus results](apps/docs/reference/plotly-compat.md#figure-corpus).
+
 **The case.** Compatibility with Plotly is the adoption story, but its measure, the share of
 plotly.js mocks that render, doesn't exist yet (V2-E1, V3-W3 blocked on it). The type Plotly
 users pick for large data, `scattergl`, isn't registered, so the users finding 2 says Holochart

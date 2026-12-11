@@ -1091,6 +1091,13 @@ Acceptance: a page, linked from every hosted endpoint, stating the limits, the p
 
 ## Suggested waves
 
+**Queue review (2026-12-11).** Track L's latest staging notes and the render handoff record local
+implementations. Public publication, hosted rendering and unfurl verification still need a durable
+origin and V4-R5 decisions. V4-L6's custom-element embed depends on V2-G1. V4-S1's clipboard
+matrix needs the named native apps. The offline reload check in V4-F1 and the broader ranking
+fixtures in V4-F2 are local follow-ups, and the share handoff in V4-F3 needs publication enabled
+for its final check.
+
 Up to four agents per wave, as in `backlog.md`. Items in one cell are independent. The first two
 waves need no server at all.
 

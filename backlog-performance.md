@@ -548,6 +548,12 @@ and its entry test proves it contains no other trace family.
 
 ## Order of work
 
+**Queue review (2026-12-11).** The fixture and local gate evidence for PL-M1 is ready for a hosted
+run. PL-M2 still needs the listed physical devices. Among the quick wins, PL-C3 needs the PL-P1
+poster for its remaining acceptance check, and PL-B2 has a measured subset to build from. The
+choice for the first-frame font affects PL-B2's full acceptance. PL-C4 and PL-C5 can proceed
+against the existing local benchmark without a device lab.
+
 1. **Measure:** PL-M1 and PL-M2, so every later item has a number to move.
 2. **Quick wins, in days each:** PL-C3 (accessibility after first paint), PL-B2 (one font
    fetch, smaller font), PL-C4 (build-time template) and PL-C5 (lazy workers). They remove a

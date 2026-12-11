@@ -188,6 +188,14 @@ Found on the way: **both nightly workflows on `main` have been red for weeks.**
 - [ ] Sixteen unit tests in render and traces-graph fail only on a repeat. The nightly does not
       run them, since they are not property tests.
 
+**Next unblocked follow-up (2026-12-11).** The latest Firefox interaction and bundle jobs
+passed. The 100-round shared-geo case failed on both attempts in the Firefox leak job. Its
+retry measured 1.06 live GL buffers per round against a limit of 1. The failed case can be
+replayed in the pinned Playwright container with `LEAK_CYCLES=100`, `HOLOCHART_BROWSER=firefox`,
+`xvfb-run`, and the `geo \(shared\)` filter. The same nightly revision passed the two previous
+days, so reproduce before changing resource ownership or the leak check.
+[Firefox leak job](https://github.com/holochart/holochart/actions/runs/48873365633/job/150295495181).
+
 Still open from `backlog.md`:
 
 - [ ] Destroying a chart after a context restore logs one `INVALID_OPERATION: delete` per GPU
@@ -1724,13 +1732,28 @@ Acceptance: a 16k-pixel-wide poster exports on a GPU with a 4096 limit.
 Evidence: the 1.0 goal is "importer renders ≥ 80% of the plotly.js mock corpus" (`plan.md:72-77`);
 `tools/mock-runner` does not exist. Without it, the ranking of V2-E9 to V2-E13 is guesswork.
 
-- [ ] Pin a Plotly.js version and vendor its mocks under a licence note.
-- [ ] A runner that imports each mock, records dropped attributes and unsupported traces, and
+- [x] Pin a Plotly.js version and vendor its mocks under a licence note.
+- [x] A runner that imports each mock, records dropped attributes and unsupported traces, and
       renders a side-by-side page.
-- [ ] Publish the coverage percentage in the docs and gate regressions in CI.
-- [ ] Re-rank V2-E9 to V2-E13 from its report.
+- [x] Publish the coverage percentage in the docs and gate regressions in CI.
+- [x] Re-rank V2-E9 to V2-E13 from its report.
 
 Acceptance: a published number, and a list of the top 20 dropped attributes by mock count.
+
+**Status (2026-12-11).** [The runner](tools/mock-runner/README.md) vendors all 1,308 upstream
+Plotly.js 4.1.1 image mocks. It uses the normal Holochart entry point with optional maps enabled,
+reports schema diagnostics and uncaught browser errors, and produces a side-by-side page for a
+selected mock. The [compatibility reference](apps/docs/reference/plotly-compat.md#figure-corpus)
+has the results and top 20 dropped attributes. The GitHub job compares each mock with its own
+baseline. Per-trace visual tolerance and playground integration remain in V3-W3.
+The full local run and the pinned Playwright CI image agreed on all 1,308 classifications.
+The new GitHub job and public docs deployment still need a hosted run.
+
+**W5 order from the corpus.** V2-E13 (28 mocks), V2-E9 (20), V2-E11 (11), V2-E12 (7), then
+V2-E10 (5). Count each mock once per story. V2-E13 covers dropped Cartesian-axis, legend and
+colorbar inputs. The other counts match unknown attributes named by their stories and the
+relevant trace families. A mock can count toward several stories. Attributes that validate but
+draw incorrectly need visual review before they can be ranked by impact.
 
 ### V2-E2 — `scattergl` and `scatterpolargl` aliases; loss-aware import · P0 · S
 
@@ -2429,6 +2452,16 @@ Use the release and docs gates in V2-G through V2-J, and V3-Y1 for the human acc
 
 ## Suggested waves
 
+**Queue review (2026-12-11).** V2-E1 supplies the first-frame and schema results for V2-E9–E13
+and V3-W3. The December 11 property nightly passed. The browser nightly passed the interaction
+and bundle jobs for Firefox and WebKit and failed the Firefox leak job on `gl.buffers per round`.
+The shared-geo leak is the next actionable V2-A3 follow-up after V2-E1.
+V2-C1 has a local software-renderer gate and still needs a provisioned GPU runner and hardware
+measurements. V2-B8 and V2-G2 depend on the remaining V2-B2 work. V2-A4 and V2-H1 still need
+release-owner steps. V2-I1, V2-I2, and the local portions of V2-F5 and V2-J1 can advance in the
+checkout. [Property nightly](https://github.com/holochart/holochart/actions/runs/48864040925)
+and [browser nightly](https://github.com/holochart/holochart/actions/runs/48873365633).
+
 Up to four agents per wave, as in `backlog.md`. Items in one cell are independent of each other.
 
 | Wave | Items                                                            | Notes                                                                |
@@ -2438,7 +2471,7 @@ Up to four agents per wave, as in `backlog.md`. Items in one cell are independen
 | W2   | V2-B2, V2-B4 + V2-B6, V2-B3, V2-A3                               | Contract changes. V2-B2 is the long pole; start it first.            |
 | W3   | V2-B8, V2-G1 then V2-G2, V2-G3, V2-C8                            | Freeze, then wrappers on the frozen surface. Candidate beta (V2-A4). |
 | W4   | V2-D1, V2-E3, V2-H1 then V2-H2, V2-I1                            | The four headline v2 features.                                       |
-| W5   | V2-E9–E13 by corpus rank, V2-F5, V2-C3, V2-D3                    | Parity depth and scale.                                              |
+| W5   | V2-E13, E9, E11, E12, E10 (corpus order), V2-F5, V2-C3, V2-D3    | Parity depth and scale.                                              |
 | W6   | V2-E4 + V2-E7, V2-E17, V2-F1 + V2-F2, V2-H3 + V2-H4              | Catalogue growth and authoring.                                      |
 | W7   | V2-F6 + V2-F7, V2-C5–C7, V2-D2 + V2-D4 + V2-D5, V2-I2–I5 + V2-J1 | Finish. V2-C9 and V2-J3–J4 run alongside every wave.                 |
 

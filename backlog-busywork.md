@@ -1091,6 +1091,12 @@ updated the version PR. It skipped both pack and publish.
 
 ## Left out, and why
 
+**Queue review (2026-12-11).** The BW-01–BW-45 entries carry implementation or disposition notes.
+Their local evidence belongs to the named candidate and still needs to carry forward to the
+selected release branch where applicable. PRs #57 and #56 both report `BLOCKED`. BW-46 therefore
+remains behind candidate selection, required GitHub checks, and npm maintainer setup. The ordered
+P0 queue is in [the engineering backlog](backlogv2.md#suggested-waves).
+
 - **Large items**, even when their payoff is large: the plotly.js corpus (V2-E1), the hosted
   render service (V4-R1), GPU binning (V3-S1), versioned docs (V2-I2).
 - **Track AG** in `backlogv3.md`: another session is working through it now.
