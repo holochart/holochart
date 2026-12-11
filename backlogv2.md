@@ -216,8 +216,9 @@ Still open from `backlog.md`:
       covers deduplication and caller-owned scene geometry. All seven
       pinned teardown cases pass on Chromium, Firefox and WebKit, with two repetitions on WebKit.
       API reports match for all 34 packages. Both packaged 3D worker interaction cases passed
-      on retry after the bundle build finished. Full Chromium interaction and the consolidated
-      `pnpm verify` run are pending. BW-08 records the candidate's bundle measurements.
+      on retry after the bundle build finished. Scoped `pnpm verify` passed, including all 4,505
+      related unit tests. The full Chromium interaction run is pending. BW-08 records the
+      candidate's bundle measurements.
 - [x] Line baselines regenerated in the pinned container (S2.8), with a new one for
       `shapes/draw`. The full visual suite ran there: 859 pass. Five graph pictures moved by a
       few dozen pixels (`graph/dependencies`, `hive`, `large`, `layered-cycle`,
@@ -248,9 +249,8 @@ The focused 10,000-node replay passed its frame, responsiveness and position par
 timed out once comparing the inputs and outputs of fifty histogram requests. The unchanged test
 used about 26 seconds on its focused replay. Native deep comparison preserves the input, output
 and retained-result assertions and reduced the focused test file's execution time to under one
-second. Both scratch-pool files passed with two extra repetitions, and the broader unit replay
-passed all 4,505 tests. Package typechecks passed after the test added its Node type reference.
-The final verification command is running.
+second. Both scratch-pool files passed with two extra repetitions. The final verification run
+passed after the test added its Node type reference.
 
 The fixes added 2.13 kB to `partial: core + scatter` and 1.28 kB to `partial: basic`, which put
 both over budget. The owner raised them, 157 to 159 kB and 250 to 252 kB, with ledger lines in
