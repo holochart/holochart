@@ -238,6 +238,9 @@ baseline by 60.1% on both the integration and candidate revisions. Their rendere
 identical SHA-256 checksums. The offline interaction run could not fetch the Parquet extension
 or the Unicode font index. With networking enabled, the Parquet case, both indicator leak cases,
 and glyph generation with and without workers passed their focused replays.
+The large-graph interaction also checked for a pending layout before calc started on both
+revisions. It now waits for a pending calc or completion and still requires the pending state.
+The focused 10,000-node replay passed its frame, responsiveness and position parity assertions.
 
 The fixes added 2.13 kB to `partial: core + scatter` and 1.28 kB to `partial: basic`, which put
 both over budget. The owner raised them, 157 to 159 kB and 250 to 252 kB, with ledger lines in

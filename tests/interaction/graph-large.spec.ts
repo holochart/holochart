@@ -115,14 +115,15 @@ test('a 10,000-node force layout is drawn while it settles and ends on the synch
   // More ticks than the default 90 for this size: software GL takes a few hundred ms for a
   // frame of 60,000 primitives, and the layout should last for several of them.
   const ask: Ask = { nodes: 10_000, links: 50_000, labels: false, ticks: 300 };
-  // Two frames after the figure was given, the chart is on screen and waits for its layout.
-  const early = await page.evaluate(async (a) => {
+  await page.evaluate((a) => (window as unknown as HookWindow).__interaction.show(a), ask);
+  // First-use loading can delay calc beyond the first two frames. Wait for the layout to
+  // become pending, or observe that the update completed without showing a pending layout.
+  const early = await page.waitForFunction(() => {
     const h = (window as unknown as HookWindow).__interaction;
-    h.show(a);
-    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-    return { pending: h.positions().pending, settled: h.settled, drawn: h.drawn };
-  }, ask);
-  expect(early).toMatchObject({ pending: true, settled: false });
+    const pending = h.chart.getCalcdata(0)?.pending !== undefined;
+    return pending || h.settled ? { pending, settled: h.settled } : undefined;
+  });
+  expect(await early.jsonValue()).toEqual({ pending: true, settled: false });
   await page.waitForFunction(
     () => (window as unknown as HookWindow).__interaction.settled,
     undefined,
