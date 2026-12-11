@@ -216,8 +216,8 @@ Still open from `backlog.md`:
       lost. A unit regression covers deduplication and caller-owned scene geometry. All seven
       pinned teardown cases pass on Chromium, Firefox and WebKit, with two repetitions on WebKit.
       API reports match for all 34 packages. Both packaged 3D worker interaction cases passed
-      on retry after the bundle build finished. The full Chromium visual and interaction runs
-      and scoped `pnpm verify` are pending. BW-08 records the candidate's bundle measurements.
+      on retry after the bundle build finished. Full Chromium interaction and the consolidated
+      `pnpm verify` run are pending. BW-08 records the candidate's bundle measurements.
 - [x] Line baselines regenerated in the pinned container (S2.8), with a new one for
       `shapes/draw`. The full visual suite ran there: 859 pass. Five graph pictures moved by a
       few dozen pixels (`graph/dependencies`, `hive`, `large`, `layered-cycle`,
@@ -236,7 +236,8 @@ Still open from `backlog.md`:
 **Chromium comparison (2026-12-11).** The `contour/smoothing` snapshot differs from its checked-in
 baseline by 60.1% on both the integration and candidate revisions. Their rendered PNGs have
 identical SHA-256 checksums. BW-29 records the intentional shared-coloraxis change and refreshes
-the baseline. The offline interaction run could not fetch the Parquet extension
+the baseline. The full visual run passed 968 cases and skipped 105. The contour was its sole
+failure and passed a separate check after regeneration. The offline interaction run could not fetch the Parquet extension
 or the Unicode font index. With networking enabled, the Parquet case, both indicator leak cases,
 and glyph generation with and without workers passed their focused replays.
 The large-graph interaction also checked for a pending layout before calc started on both
