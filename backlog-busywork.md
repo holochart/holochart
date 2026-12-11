@@ -268,7 +268,7 @@ scripts are byte-for-byte identical to the WebKit candidate's build. The full si
 two entries: core + scatter (700 bytes over) and basic (599 bytes over). The pinned Chromium
 bundle suite reports 80 passes, one skip and one Plotly alias comparison that passed on retry.
 Both packaged 3D worker-loading cases passed. API reports match for all 34 packages.
-Scoped `pnpm verify` is pending.
+Scoped `pnpm verify` passed.
 
 ### BW-09 — Fix the Python test that assumes plotly 6 encoding · S · M
 
