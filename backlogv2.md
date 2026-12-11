@@ -235,7 +235,8 @@ Still open from `backlog.md`:
 
 **Chromium comparison (2026-12-11).** The `contour/smoothing` snapshot differs from its checked-in
 baseline by 60.1% on both the integration and candidate revisions. Their rendered PNGs have
-identical SHA-256 checksums. The offline interaction run could not fetch the Parquet extension
+identical SHA-256 checksums. BW-29 records the intentional shared-coloraxis change and refreshes
+the baseline. The offline interaction run could not fetch the Parquet extension
 or the Unicode font index. With networking enabled, the Parquet case, both indicator leak cases,
 and glyph generation with and without workers passed their focused replays.
 The large-graph interaction also checked for a pending layout before calc started on both

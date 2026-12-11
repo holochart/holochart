@@ -654,6 +654,11 @@ replacing it with a trace-specific banded bar. Six cross-package tests cover all
 going first, manual limits, a hidden bar, band colors and a layout redraw without recalc. Five
 failed before the fix. The related grid and histogram test run passed all 190 tests.
 
+**Visual follow-up (2026-12-11).** The contour smoothing example now shows the shared continuous
+colorbar, and its bands use the shared axis domain. The integration and WebKit recovery candidate
+produced the same PNG. Regenerated only `contour/smoothing` in the pinned Playwright image.
+The fresh baseline passed in the same image, and all six shared-coloraxis unit tests passed.
+
 ## Cheap features with a wide reach
 
 ### BW-30 — Copy chart to clipboard; download data as CSV · M · L
