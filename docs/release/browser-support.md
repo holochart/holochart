@@ -142,8 +142,9 @@ geometry and attribute caches on `webglcontextrestored`. Existing geometry dispo
 can still reference the old cache. The December 11 integration replay passed all six geo
 redraw and interaction cases in WebKit. Adding an explicit `chart.destroy()` reproduced
 `WebGL: INVALID_OPERATION: delete: object does not belong to this context` in each case, across
-both 2D and 3D and across dedicated and shared contexts. The six recovery cases run on WebKit.
-The shared-geo teardown case in `tests/interaction/geo.spec.ts` tracks the remaining failure.
+both 2D and 3D and across dedicated and shared contexts. The cleanup now releases registered
+primitive geometry during context loss. The pinned Linux image passed all seven redraw and
+teardown cases in Chromium, Firefox and WebKit. WebKit ran all seven twice.
 
 ## Leak test
 

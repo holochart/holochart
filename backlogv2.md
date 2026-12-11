@@ -212,9 +212,10 @@ Still open from `backlog.md`:
       object (S2.2). Explicit teardown reproduced the WebKit failure in six geo cases on December
       11, including 3D and shared contexts. The focused shared-geo probe traced 24 buffer deletes
       and four vertex-array deletes to geometry listeners from the lost context. The teardown
-      test retains a WebKit `fixme` until those listeners are retired safely. Disposing every
-      scene geometry at context loss cleared the focused probe. Caller-owned `addObject` geometry
-      can also be in the scene, so the production fix needs renderer-specific listener cleanup.
+      candidate releases geometry used by registered viewport primitives while the context is
+      lost. A unit regression covers deduplication and caller-owned scene geometry. All seven
+      pinned teardown cases pass on Chromium, Firefox and WebKit, with two repetitions on WebKit.
+      Broader verification is running in the candidate worktree.
 - [x] Line baselines regenerated in the pinned container (S2.8), with a new one for
       `shapes/draw`. The full visual suite ran there: 859 pass. Five graph pictures moved by a
       few dozen pixels (`graph/dependencies`, `hive`, `large`, `layered-cycle`,

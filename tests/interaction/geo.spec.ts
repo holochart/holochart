@@ -2011,17 +2011,12 @@ test.describe('context loss', () => {
       await wheelBurst(page, await at(page, SAHARA), -100, 2);
       await oneRelayout(page);
       expect((await view(page)).scale).toBeGreaterThan(scale);
+      await page.evaluate(() => (window as unknown as LossWindow).__interaction.chart.destroy());
+      await expect(page.locator('canvas')).toHaveCount(0);
     });
   }
 
-  test('destroys a geo chart after context restore without resource errors', async ({
-    page,
-    browserName,
-  }) => {
-    test.fixme(
-      browserName === 'webkit',
-      'W3: teardown still deletes buffers from the lost context',
-    );
+  test('destroys a geo chart after context restore without resource errors', async ({ page }) => {
     expected.push(/Context (was )?(Lost|Restored)/i);
     await open(page, 'choro', { shared: '1' });
     await loseAndRestore(page);
