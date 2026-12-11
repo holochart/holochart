@@ -199,7 +199,7 @@ export default defineConfig([
       basicScriptWorkerPlugin(),
       scriptWithoutTraceA11yPlugin(),
       iife2DPlugin(source('./src/iife/host.ts')),
-      classicCompressPlugin(),
+      classicCompressPlugin('holochart.iife.min.js'),
     ],
     inputOptions: SOURCE_CONDITIONS,
     // The font files (and their license) the script loads, next to it.
@@ -330,6 +330,7 @@ export default defineConfig([
         entry: source('./src/iife-3d.ts'),
         globalModules: [source('./src/exports.ts'), source('./src/iife/addon-shared.ts')],
       }),
+      classicCompressPlugin('holochart-3d.iife.min.js'),
     ],
     inputOptions: SOURCE_CONDITIONS,
   },

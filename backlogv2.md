@@ -500,6 +500,13 @@ and a 1M-point flatbush build takes 148 ms on the main thread (`docs/perf/`).
       Layout request/response signatures remain available. Animated/dragged graph frames and
       graph link-index builds remain native migration work.
 
+      Queue review (2026-12-11): the link index is keyed by the final drawn geometry, which the
+      view computes after resolving scales and level of detail. The calc-stage node-index hook
+      runs before that information exists. A link preparation path needs to reuse the view's
+      geometry and discard results when zoom, routes or animated frames replace it. The rebuilt
+      standalone worker is at 34,957 of 35,000 bytes. A temporary second minification pass brought
+      it to 34,652 bytes. That experiment has no source change or packaged-worker checks.
+
       Local validation (2026-10-12): all 9,070 tests in 648 files pass with every coverage
       gate. The runtime-scoped 1,262-test run passes all per-module gates (99.22% lines,
       98.47% functions, 95.08% branches, 98.09% statements). Twelve Chromium checks cover

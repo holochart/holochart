@@ -261,6 +261,15 @@ over-budget rows. Core + scatter is 700 bytes over (32 bytes larger than integra
 599 bytes over (20 bytes larger), and the classic 3D add-on is still 147 bytes over. Full ESM
 and the classic 2D script pass at 523.98 kB and 712.27 kB, respectively. Budgets are unchanged.
 
+**Classic 3D follow-up (2026-12-11).** Applying the existing classic-script compression pass
+to the 3D add-on brings the built script from 121,147 to 120,199 gzipped bytes, leaving 801 bytes
+under its existing cap. The source map resolves to the TypeScript entry. The 2D and geo classic
+scripts are byte-for-byte identical to the WebKit candidate's build. The full size check now flags
+two entries: core + scatter (700 bytes over) and basic (599 bytes over). The pinned Chromium
+bundle suite reports 80 passes, one skip and one Plotly alias comparison that passed on retry.
+Both packaged 3D worker-loading cases passed. API reports match for all 34 packages.
+Scoped `pnpm verify` is pending.
+
 ### BW-09 — Fix the Python test that assumes plotly 6 encoding · S · M
 
 The Python notebook bridge workflow fails only on `python (3.10, plotly>=5,<6)`:
