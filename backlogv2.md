@@ -2267,8 +2267,9 @@ figure JSON, previews the chart in the isolated viewer and restores a shared fig
 Acceptance: a bug report can link to a playground URL that reproduces it.
 
 **Local check (2026-12-11).** Pinned Chromium verified normal JSON editing and a Plotly import
-that renames `scattergl`, rewrites a legacy title and drops `layout.mapbox`. The test checks the
-report, preview and the converted figure decoded from the share link.
+in both the dev server and the staged production preview. The import test checks the
+`scattergl` rename, legacy title rewrite and dropped `layout.mapbox` setting in the report,
+preview and decoded share link. Scoped `pnpm verify` and docs page lint passed.
 
 ### V2-I2 — Versioned docs and migration tooling · P0 · M
 
