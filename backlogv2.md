@@ -208,12 +208,12 @@ Firefox. WebKit passed all six recovery cases twice and skipped the known teardo
 
 Still open from `backlog.md`:
 
-- [ ] Destroying a chart after a context restore logs one `INVALID_OPERATION: delete` per GPU
+- [x] Destroying a chart after a context restore logs one `INVALID_OPERATION: delete` per GPU
       object (S2.2). Explicit teardown reproduced the WebKit failure in six geo cases on December
       11, including 3D and shared contexts. The focused shared-geo probe traced 24 buffer deletes
-      and four vertex-array deletes to geometry listeners from the lost context. The teardown
-      candidate releases geometry used by registered viewport primitives while the context is
-      lost. A unit regression covers deduplication and caller-owned scene geometry. All seven
+      and four vertex-array deletes to geometry listeners from the lost context. The fix releases
+      geometry used by registered viewport primitives while the context is lost. A unit regression
+      covers deduplication and caller-owned scene geometry. All seven
       pinned teardown cases pass on Chromium, Firefox and WebKit, with two repetitions on WebKit.
       API reports match for all 34 packages. Both packaged 3D worker interaction cases passed
       on retry after the bundle build finished. Full Chromium interaction and the consolidated
@@ -237,9 +237,9 @@ Still open from `backlog.md`:
 baseline by 60.1% on both the integration and candidate revisions. Their rendered PNGs have
 identical SHA-256 checksums. BW-29 records the intentional shared-coloraxis change and refreshes
 the baseline. The full visual run passed 968 cases and skipped 105. The contour was its sole
-failure and passed a separate check after regeneration. The offline interaction run could not fetch the Parquet extension
-or the Unicode font index. With networking enabled, the Parquet case, both indicator leak cases,
-and glyph generation with and without workers passed their focused replays.
+failure and passed a separate check after regeneration. The offline interaction run could not
+fetch the Parquet extension or the Unicode font index. With networking enabled, the Parquet case,
+both indicator leak cases, and glyph generation with and without workers passed their focused replays.
 The large-graph interaction also checked for a pending layout before calc started on both
 revisions. It now waits for a pending calc or completion and still requires the pending state.
 The focused 10,000-node replay passed its frame, responsiveness and position parity assertions.
@@ -248,8 +248,9 @@ The focused 10,000-node replay passed its frame, responsiveness and position par
 timed out once comparing the inputs and outputs of fifty histogram requests. The unchanged test
 used about 26 seconds on its focused replay. Native deep comparison preserves the input, output
 and retained-result assertions and reduced the focused test file's execution time to under one
-second. Both scratch-pool files passed with two extra repetitions. The consolidated verification
-run is pending.
+second. Both scratch-pool files passed with two extra repetitions, and the broader unit replay
+passed all 4,505 tests. Package typechecks passed after the test added its Node type reference.
+The final verification command is running.
 
 The fixes added 2.13 kB to `partial: core + scatter` and 1.28 kB to `partial: basic`, which put
 both over budget. The owner raised them, 157 to 159 kB and 250 to 252 kB, with ledger lines in
