@@ -127,6 +127,33 @@ describe('SVG drawing primitives', () => {
     expect(background(0, 0, 10, 10, null)).toBe('');
   });
 
+  it('culls collapsed rectangles before writing centered borders', () => {
+    const emitter = sink();
+    const rectangles: RectData = {
+      x0: [0, 4, 8, 12],
+      x1: [0, 4.00001, 10, 18],
+      y0: [0, 0, 0, 0],
+      y1: [4, 4, 0, 4],
+      fill: color,
+      borderColor: [0, 1, 0, 1],
+      cornerRadius: 0,
+      borderWidth: 1,
+      borderAlign: 'center',
+      snap: false,
+      depth: 0,
+      opacity: 1,
+      pattern: null,
+    };
+    expect(emitter.rect(rectangles, IDENTITY_TRANSFORM)).toBe(true);
+    expect(emitter.parts).toHaveLength(2);
+    expect(emitter.parts[0]).toContain('d="M21.5 95.5H28.5V100.5H21.5Z');
+    expect(emitter.parts[1]).toContain('fill="rgb(255,0,0)"');
+
+    const snapped = sink();
+    expect(snapped.rect({ ...rectangles, snap: true }, IDENTITY_TRANSFORM)).toBe(true);
+    expect(snapped.parts).toHaveLength(3);
+  });
+
   it('keeps reversed gradient endpoints and ordered hard stops with opacity', () => {
     const emitter = sink();
     const fill: FillData = {

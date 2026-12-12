@@ -247,11 +247,12 @@ export class SvgEmitter implements VectorEmitter {
           snap: data.snap,
         },
       );
+      const width = g.x1 - g.x0;
+      const height = g.y1 - g.y0;
+      // The rectangle vertex shader culls empty spans before expanding the border.
+      if (!(width > 1e-4 && height > 1e-4)) continue;
       const bw = g.borderWidth;
-      const radius = Math.max(
-        0,
-        Math.min(scalarAt(data.cornerRadius, i), (g.x1 - g.x0) / 2, (g.y1 - g.y0) / 2),
-      );
+      const radius = Math.max(0, Math.min(scalarAt(data.cornerRadius, i), width / 2, height / 2));
       const fill =
         patterns?.fill(i, this.patternOrigin.x, this.patternOrigin.y, data.opacity) ??
         itemPaint('fill', data.fill, i, data.opacity);
@@ -265,7 +266,7 @@ export class SvgEmitter implements VectorEmitter {
             g.y0 - g.outset,
             g.x1 + g.outset,
             g.y1 + g.outset,
-            radius + g.outset,
+            radius > 0 ? radius + g.outset : 0,
           );
           const inset = bw - g.outset;
           const inner = roundRect(
@@ -288,9 +289,9 @@ export class SvgEmitter implements VectorEmitter {
           radius - inset,
         );
         if (inner && fill !== 'fill="none"') this.parts.push(`<path d="${inner}" ${fill}/>`);
-      } else if (g.x1 > g.x0 && g.y1 > g.y0 && fill !== 'fill="none"') {
+      } else if (fill !== 'fill="none"') {
         this.parts.push(
-          `<rect x="${n(g.x0)}" y="${n(g.y0)}" width="${n(g.x1 - g.x0)}" height="${n(g.y1 - g.y0)}" rx="${n(radius)}" ${fill}/>`,
+          `<rect x="${n(g.x0)}" y="${n(g.y0)}" width="${n(width)}" height="${n(height)}" rx="${n(radius)}" ${fill}/>`,
         );
       }
     }

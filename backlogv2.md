@@ -1710,7 +1710,7 @@ draws. It also works from `downloadImage` and the modebar camera button. See dec
 
 - [x] Vector emitter interface that each primitive implements beside its
       GPU draw (rect, line, marker, text, fill, arc).
-- [ ] Verify the full gallery across Cartesian, pie and polar, then hierarchy, Sankey, finance
+- [x] Verify the full gallery across Cartesian, pie and polar, then hierarchy, Sankey, finance
       and tables.
 - [x] Add vector coverage for patterned and gradient fills, per-point line styles,
       padded/rounded arcs, custom/continuous-color markers and wrapped text.
@@ -1855,7 +1855,7 @@ rendered 173 charts from 171 examples, and all stayed within the 2% SVG-to-PNG l
 difference was 1.86% for `bar/pattern-print`. There were 39 charts with labeled raster layers.
 The 12 examples tagged `no-visual-test` ran separately. For the four live streams, both exports
 used the same captured figure. Eleven of those 12 met the limit. The 100,011-node
-`treemap/large` differed by 11.10% and remains the open gallery case.
+`treemap/large` differed by 11.10% before the rectangle repair below.
 
 All 39 Chromium export interaction cases passed, along with three visual baselines for labels
 and tables. The classic SVG and ESM PDF smoke tests passed on the final build. In the broader
@@ -1868,6 +1868,21 @@ The ESM and classic SVG exporters measure 9.26 kB and 9.21 kB gzipped, respectiv
 engine measures 43.05 kB against its 49 kB budget. The main classic script is 712.16 kB, and
 full ESM is 523.59 kB. Core + scatter is 296 bytes over its existing limit, and basic is 217
 bytes over.
+
+**Collapsed rectangles checkpoint (2026-12-11).** SVG now applies the rectangle vertex shader's
+empty-span threshold after pixel snapping and before drawing centered borders. Centered borders
+also keep square corners when the underlying rectangle has zero corner radius. On
+`treemap/large`, the per-pixel difference dropped from 11.10% to 0.58%. The SVG shrank from
+23,607,427 bytes to 228,330 bytes and retained vector tiles.
+
+The 39 Chromium export checks and the two packaged SVG and PDF smoke tests passed again.
+The ESM SVG exporter measures 9.27 kB gzipped and the classic companion measures 9.22 kB.
+Core + scatter and basic remain over their existing limits by 296 and 223 bytes.
+
+The final Chromium audit ran all 183 examples in the 19 families above and compared 185 charts.
+All passed the 2% limit, including the 12 previously skipped examples. The largest difference
+was 1.86% for `bar/pattern-print`. Forty-two charts used labeled raster layers. Scoped
+`pnpm verify` passed all 3,818 related tests, and the API reports are current.
 
 Acceptance: 2D gallery examples export to SVG that opens in Inkscape and Illustrator with
 editable text, within a set pixel tolerance of the PNG.
