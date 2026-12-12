@@ -13,7 +13,6 @@ import {
   type ComponentView,
   type SelectArea,
 } from '@mk7s/holochart-runtime';
-import type { CustomLayerInterface, Map as LibreMap, StyleSpecification } from 'maplibre-gl';
 import { Matrix4, Object3D, PerspectiveCamera } from 'three';
 import {
   mapIds,
@@ -23,6 +22,11 @@ import {
   resolveMapStyle,
   type MapLayout,
 } from './layout.ts';
+
+// Keep optional peer references out of the bundled public declarations.
+type CustomLayerInterface = import('maplibre-gl').CustomLayerInterface;
+type LibreMap = import('maplibre-gl').Map;
+type StyleSpecification = import('maplibre-gl').StyleSpecification;
 
 const WAIT_MS = 4500;
 const active = new WeakMap<Viewport, MapOverlay>();

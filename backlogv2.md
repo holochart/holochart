@@ -2022,11 +2022,22 @@ intercepted by a fixture, point and region hover, scatter selection, both densit
 updates, bounded tile readiness and context disposal. The full Plotly example set, public provider
 network checks, image export and dashboard stress coverage remain open.
 
-**Published types (2026-12-11).** The strict pack-and-install TypeScript fixtures fail with
-`TS2882` in both bundler and Node16 resolution. The map declaration imports the optional
-`maplibre-gl` peer even for a plain Holochart type import. Rebuilding the unchanged map source
-reproduced the same declaration byte for byte. The fixture installs Holochart without that
-optional peer.
+**Published types (2026-12-11).** The map package uses inline references for its private
+MapLibre types. The only change to the shipped declaration is the removal of the bare
+`maplibre-gl` import that caused `TS2882`. Both JavaScript builds are byte-for-byte identical,
+and API reports are current. The strict Bundler and Node16 fixtures compile with `skipLibCheck`
+disabled. The installed map package cannot resolve `maplibre-gl` in those fixtures. All 19
+tarballs passed package lint, and all eight tile-map browser tests passed in Chromium. The map
+ESM bundle measures 135.76 kB gzipped against its 142 kB budget.
+
+**Plotly example audit (2026-12-11).** The coordinate strings in the basic scatter example and
+the CSV-backed examples are the next compatibility gap. Direct calc probes confirmed that
+`scattermap` and `densitymap` drop numeric-string coordinates. The full browser acceptance also
+needs coverage for density hover, choropleth GeoJSON URLs, built-in style aliases and scatter
+polygon fills. [Scatter tutorial](https://plotly.com/javascript/scatter-tile-maps/),
+[density tutorial](https://plotly.com/javascript/tile-density-heatmaps/),
+[choropleth tutorial](https://plotly.com/javascript/tile-county-choropleth/),
+[tile layers](https://plotly.com/javascript/tile-map-layers/).
 
 ### V2-E4 — Ternary subplot and `scatterternary` · P1 · L
 

@@ -6,7 +6,9 @@ import {
   type FullTrace,
   type LayoutDefaultsContext,
 } from '@mk7s/holochart-core';
-import type { StyleSpecification } from 'maplibre-gl';
+
+// Keep the optional peer scoped to the private type so the declaration bundler can erase it.
+type StyleSpecification = import('maplibre-gl').StyleSpecification;
 
 const MAP_ID = /^map(?:[2-9]|[1-9]\d+)?$/;
 const MERCATOR_LIMIT = 85.0511287798066;
