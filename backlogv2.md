@@ -2057,6 +2057,10 @@ Six map unit tests and both strict pack-and-install TypeScript fixtures passed. 
 bundle measures 136.57 kB gzipped against its 142 kB budget. The core + scatter and basic budget
 overages remain 296 and 223 bytes. [Plotly density hover](https://github.com/plotly/plotly.js/blob/master/src/traces/densitymap/hover.js).
 
+The broader Chromium interaction run at the density-hover revision finished with 669 passes
+and two skips. One graph-worker case timed out while Playwright initialized its browser context
+and passed when rerun alone.
+
 **URL-backed GeoJSON (2026-12-11).** Choropleth maps load GeoJSON Feature and FeatureCollection
 URLs through the chart's readiness pipeline. Replacing a source cancels the old request.
 Failed or timed-out requests leave the map usable. Untrusted figures apply the existing
@@ -2085,8 +2089,21 @@ Scoped verification, nine map unit tests and both packed TypeScript fixtures pas
 bundle suite had 81 passes and one skip. The map ESM bundle measures 137.84 kB gzipped against its 142 kB budget.
 The core + scatter and basic budget overages remain 296 and 223 bytes.
 
-Scatter polygon fills are the next acceptance gap. The remaining examples also exercise
-per-sample density radii, colorbars and shared color axes.
+**Scatter polygon fills (2026-12-11).** `scattermap` and `scattermapbox` close paths with
+`fill: 'toself'` and use `fillcolor` or a half-transparent line or marker color. Each path
+between gaps becomes its own polygon. `connectgaps` joins both the line and fill across
+missing samples, and paths respect the antimeridian break. Both documented scatter fill
+examples rendered, panned and reported vertex hover in Chromium using fixture tiles.
+[Filled Area on Tile Maps](https://plotly.com/javascript/filled-area-on-map/).
+
+All 18 map scenarios passed in Chromium, Firefox and WebKit, including gap handling, restyling,
+and vertex hover after panning. Scoped verification, nine map unit tests and both packed
+TypeScript resolutions passed. The map ESM bundle measures 138.23 kB gzipped against its 142 kB
+budget. Core + scatter and basic remain 296 and 223 bytes over their budgets, respectively.
+
+Per-sample density radii are the next acceptance gap. The Light Tile example pairs a trace with
+one shared radius with a second trace using `[50, 100, 10]`. Colorbars, shared color axes and
+GeoJSON layout layers also remain open.
 [Density examples](https://plotly.com/javascript/tile-density-heatmaps/).
 
 ### V2-E4 — Ternary subplot and `scatterternary` · P1 · L

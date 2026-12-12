@@ -184,6 +184,97 @@ function pixel(png: PNG, x: number, y: number) {
   return [...png.data.subarray((y * png.width + x) * 4, (y * png.width + x) * 4 + 3)];
 }
 
+test('renders the documented open scattermap polygon and keeps vertex hover after panning', async ({
+  page,
+}) => {
+  const tile = new PNG({ width: 256, height: 256 });
+  tile.data.fill(255);
+  await page.route('https://tile.openstreetmap.org/**', (route) =>
+    route.fulfill({ body: PNG.sync.write(tile), contentType: 'image/png' }),
+  );
+  await start(page, '?polygon=example&style=open-street-map');
+  const chart = page.locator('#chart');
+  const image = PNG.sync.read(
+    await chart.screenshot({ path: test.info().outputPath('scattermap-polygon.png') }),
+  );
+  const [r, g, b] = pixel(image, 320, 210);
+  expect(r).toBe(255);
+  expect(g).toBeGreaterThanOrEqual(209);
+  expect(g).toBeLessThanOrEqual(211);
+  expect(b).toBeGreaterThanOrEqual(127);
+  expect(b).toBeLessThanOrEqual(129);
+  expect(pixel(image, 225, 210)).toEqual([255, 255, 255]);
+
+  const rect = (await chart.boundingBox())!;
+  const leftVertex = { x: rect.x + 275, y: rect.y + 144 };
+  const hovered = () =>
+    page.evaluate(
+      () => (window as unknown as { mapHarness: Harness }).mapHarness.events.hover ?? [],
+    );
+  await page.mouse.move(leftVertex.x, leftVertex.y);
+  await expect.poll(hovered).toContainEqual([0]);
+  await page.mouse.move(rect.x + 320, rect.y + 210);
+  await page.mouse.down();
+  await page.mouse.move(rect.x + 440, rect.y + 210, { steps: 12 });
+  await page.mouse.up();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => (window as unknown as { mapHarness: Harness }).mapHarness.events.relayout,
+      ),
+    )
+    .toContainEqual(expect.objectContaining({ 'map.center.lon': expect.any(Number) }));
+  await expect
+    .poll(async () => pixel(PNG.sync.read(await chart.screenshot()), 320, 210))
+    .toEqual([255, 255, 255]);
+
+  // Use a predictable camera after the gesture to check a vertex's new hit position.
+  await page.evaluate(async () => {
+    await (window as unknown as { mapHarness: Harness }).mapHarness.camera({
+      'map.center.lon': -74,
+    });
+  });
+  const before = (await hovered()).length;
+  await page.mouse.move(rect.x + 320, leftVertex.y);
+  await expect.poll(async () => (await hovered()).slice(before)).toContainEqual([0]);
+});
+
+test('splits scattermap polygons at gaps and updates their color, connectivity and visibility', async ({
+  page,
+}) => {
+  await start(page, '?polygon=split&legacy');
+  const chart = page.locator('#chart');
+  const screenshot = async () => PNG.sync.read(await chart.screenshot());
+  const restyle = (update: Record<string, unknown>) =>
+    page.evaluate(
+      (patch) => (window as unknown as { mapHarness: Harness }).mapHarness.restyle(patch),
+      update,
+    );
+  const separate = await screenshot();
+  expect(pixel(separate, 250, 210)).toEqual([2, 114, 155]);
+  expect(pixel(separate, 390, 210)).toEqual([2, 114, 155]);
+  expect(pixel(separate, 320, 210)).toEqual([255, 255, 255]);
+  expect(pixel(separate, 320, 250)).toEqual([255, 255, 255]);
+
+  await restyle({ connectgaps: true, fillcolor: '#de2610' });
+  const joined = await screenshot();
+  expect(pixel(joined, 320, 210)).toEqual([222, 38, 16]);
+  expect(pixel(joined, 320, 250)).toEqual([130, 26, 196]);
+
+  await restyle({ fill: 'none' });
+  const onlyLine = await screenshot();
+  expect(pixel(onlyLine, 320, 210)).toEqual([255, 255, 255]);
+  expect(pixel(onlyLine, 320, 250)).toEqual([130, 26, 196]);
+
+  await restyle({ fill: 'toself' });
+  await expect.poll(async () => pixel(await screenshot(), 320, 210)).toEqual([222, 38, 16]);
+  expect(pixel(await screenshot(), 320, 250)).toEqual([130, 26, 196]);
+
+  // The closing edge would cross the dateline. Leave the map center clear.
+  await restyle({ lon: [[-140, -40, 40, 140]], lat: [[-15, 15, 15, -15]] });
+  expect(pixel(await screenshot(), 320, 210)).toEqual([255, 255, 255]);
+});
+
 test('colors an inline GeoJSON region, leaves its hole open, and hovers the fill', async ({
   page,
 }) => {

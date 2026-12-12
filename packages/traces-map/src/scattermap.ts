@@ -6,9 +6,12 @@ import {
   type FullTrace,
 } from '@mk7s/holochart-core';
 import {
+  createLazyFillPrimitive,
   LinePrimitive,
   MarkerSet,
   pointInPolygon,
+  type FillGeometryInput,
+  type LazyFillPrimitive,
   type Viewport,
   type ViewportRect,
 } from '@mk7s/holochart-render';
@@ -39,6 +42,21 @@ const schema = attr.object({
     dflt: 'markers',
     editType: 'plot',
     description: 'Draw markers, lines, or both.',
+  }),
+  connectgaps: attr.boolean({
+    dflt: false,
+    editType: 'calc',
+    description: 'Connect lines and fills across missing coordinates.',
+  }),
+  fill: attr.enumerated({
+    values: ['none', 'toself'],
+    dflt: 'none',
+    editType: 'calc',
+    description: 'Close each path into a filled polygon.',
+  }),
+  fillcolor: attr.color({
+    editType: 'style',
+    description: 'Polygon color. Defaults to a half-transparent line or marker color.',
   }),
   below: attr.string({
     editType: 'none',
@@ -96,7 +114,33 @@ interface MapScatterCalc {
   x: Float64Array;
   y: Float64Array;
   starts: number[];
+  fill?: FillGeometryInput;
   view?: { viewport: Viewport; rect: ViewportRect; height: number };
+}
+
+function fillGeometry(
+  x: Float64Array,
+  y: Float64Array,
+  starts: number[],
+): FillGeometryInput | undefined {
+  const px: number[] = [],
+    py: number[] = [],
+    rings: number[] = [];
+  let start = 0;
+  for (let run = 0; run <= starts.length; run++) {
+    const end = starts[run] ?? x.length;
+    const ring = px.length;
+    for (let i = start; i < end; i++) {
+      if (!Number.isFinite(x[i]! + y[i]!)) continue;
+      px.push(x[i]!);
+      py.push(y[i]!);
+    }
+    // Closing a polygon must respect the same dateline break as its other edges.
+    if (px.length - ring >= 3 && Math.abs(px.at(-1)! - px[ring]!) <= 0.5) rings.push(ring);
+    else px.length = py.length = ring;
+    start = end;
+  }
+  if (rings.length) return { x: px, y: py, rings };
 }
 
 function calcScattermap(trace: FullTrace): MapScatterCalc {
@@ -108,14 +152,23 @@ function calcScattermap(trace: FullTrace): MapScatterCalc {
   const x = new Float64Array(n),
     y = new Float64Array(n);
   const starts: number[] = [];
+  const connectGaps = trace['connectgaps'] === true;
+  const filled = trace['fill'] === 'toself';
+  let previousX = NaN;
   for (let i = 0; i < n; i++) {
     lon[i] = toNumber(a[i]) ?? NaN;
     lat[i] = toNumber(b[i]) ?? NaN;
     [x[i], y[i]] = mercator(lon[i]!, lat[i]!);
-    // Don't draw a long line across the whole map for a route crossing the dateline.
-    if (i > 0 && Math.abs(x[i]! - x[i - 1]!) > 0.5) starts.push(i);
+    if (!Number.isFinite(x[i])) {
+      if (!connectGaps) previousX = NaN;
+      continue;
+    }
+    // Break at dateline crossings and give each fill between disconnected points its own ring.
+    if (i > 0 && (Math.abs(x[i]! - previousX) > 0.5 || (filled && Number.isNaN(previousX))))
+      starts.push(i);
+    previousX = x[i]!;
   }
-  return { lon, lat, x, y, starts };
+  return { lon, lat, x, y, starts, fill: filled ? fillGeometry(x, y, starts) : undefined };
 }
 
 function position(calc: MapScatterCalc, index: number, trace: FullTrace): HoverPoint | undefined {
@@ -149,6 +202,7 @@ const warnedBelow = new WeakSet<Viewport>();
 class ScatterMapView {
   #markers: MarkerSet | undefined;
   #line: LinePrimitive | undefined;
+  #fill: LazyFillPrimitive | undefined;
   #viewport: Viewport | undefined;
   #ctx: TracePlotContext<MapScatterCalc>;
 
@@ -167,7 +221,8 @@ class ScatterMapView {
     if (viewport !== this.#viewport) {
       if (this.#markers) ctx.remove(this.#markers);
       if (this.#line) ctx.remove(this.#line);
-      this.#markers = this.#line = undefined;
+      if (this.#fill) ctx.remove(this.#fill);
+      this.#markers = this.#line = this.#fill = undefined;
       this.#viewport = viewport;
     }
     const { calc, trace } = ctx;
@@ -178,15 +233,36 @@ class ScatterMapView {
     }
     const mode = String(trace['mode'] ?? 'markers').split('+');
     const opacity = number(trace['opacity'], 1);
+    const line = trace['line'] as Record<string, unknown> | undefined;
+    const marker = trace['marker'] as Record<string, unknown> | undefined;
+    if (calc.fill) {
+      const inherited =
+        (mode.includes('lines') && line?.['color']) ||
+        (mode.includes('markers') && marker?.['color']);
+      const [r, g, b] = color(inherited);
+      const fillColor =
+        typeof trace['fillcolor'] === 'string'
+          ? color(trace['fillcolor'])
+          : ([r, g, b, 0.5] as const);
+      const data = { ...calc.fill, color: fillColor, opacity };
+      if (!this.#fill) {
+        this.#fill = createLazyFillPrimitive(ctx.primitives, data);
+        this.#fill.object.renderOrder = -1;
+        ctx.add(this.#fill, viewport);
+      } else this.#fill.update(data);
+    } else if (this.#fill) {
+      ctx.remove(this.#fill);
+      this.#fill = undefined;
+    }
     if (mode.includes('lines')) {
-      const style = trace['line'] as Record<string, unknown> | undefined;
       const data = {
         x: calc.x,
         y: calc.y,
         starts: calc.starts,
+        connectGaps: trace['connectgaps'] === true,
         opacity,
-        color: color(style?.['color']),
-        width: number(style?.['width'], 2),
+        color: color(line?.['color']),
+        width: number(line?.['width'], 2),
       };
       if (!this.#line) {
         this.#line = new LinePrimitive(ctx.primitives, data);
@@ -197,10 +273,9 @@ class ScatterMapView {
       this.#line = undefined;
     }
     if (mode.includes('markers')) {
-      const style = trace['marker'] as Record<string, unknown> | undefined;
-      const c = style?.['color'],
-        s = style?.['size'],
-        o = style?.['opacity'];
+      const c = marker?.['color'],
+        s = marker?.['size'],
+        o = marker?.['opacity'];
       const data = {
         x: calc.x,
         y: calc.y,
@@ -230,7 +305,7 @@ class ScatterMapView {
 }
 
 /**
- * Points and lines on an opt-in MapLibre basemap.
+ * Points, lines and filled polygons on an opt-in MapLibre basemap.
  * @example
  * ```ts
  * const data = [{ type: 'scattermap', lat: [41.88], lon: [-87.63] }];
@@ -241,7 +316,7 @@ export const scattermap: SyncTraceModule<MapScatterCalc, typeof schema.children>
   categories: ['domain', 'showLegend', 'scatter-like'],
   schema,
   meta: {
-    description: 'Points and lines on a Web Mercator tile map.',
+    description: 'Points, lines and filled polygons on a Web Mercator tile map.',
     plotlyEquivalent: 'scattermap',
     docsPage: 'tile-maps',
   },
@@ -253,6 +328,9 @@ export const scattermap: SyncTraceModule<MapScatterCalc, typeof schema.children>
       'lon',
       'subplot',
       'mode',
+      'connectgaps',
+      'fill',
+      'fillcolor',
       'marker.color',
       'marker.size',
       'marker.opacity',

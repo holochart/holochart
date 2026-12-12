@@ -85,9 +85,14 @@ setMapBasemapCredentials({
 
 | Trace           | Working inputs and interactions                                                                                                                                                         |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `scattermap`    | Longitude and latitude arrays, lines and markers, CSS colors and sizes, hover, and box/lasso selection.                                                                                 |
+| `scattermap`    | Longitude and latitude arrays, lines, markers and polygon fills, CSS colors and sizes, vertex hover, and box/lasso selection.                                                           |
 | `choroplethmap` | Polygon or MultiPolygon GeoJSON, `locations`, `featureidkey`, `z` and colorscales. Hover reports the region's value and properties.                                                     |
 | `densitymap`    | Longitude and latitude, optional nonnegative `z` weights, pixel `radius`, `zmax` and colorscales. The renderer uses a half-float target when available and an 8-bit fallback otherwise. |
+
+Use `fill: 'toself'` on a scatter map to close each path into a polygon. Set `fillcolor`
+to override the half-transparent line or marker color. Missing coordinates start a new path
+unless you set `connectgaps: true`. Split polygons at the antimeridian before supplying their
+coordinates.
 
 On a density map, hover reports the closest sample's `lon`, `lat` and supplied `z` weight.
 Use the same fields in `hovertemplate`.

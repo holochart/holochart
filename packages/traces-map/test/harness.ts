@@ -55,6 +55,25 @@ const region = {
     ],
   },
 };
+const filledExample = params.get('polygon') === 'example';
+const scatterType = params.has('legacy') ? ('scattermapbox' as const) : ('scattermap' as const);
+const polygon = filledExample
+  ? {
+      type: scatterType,
+      fill: 'toself' as const,
+      lon: [-74, -70, -70, -74],
+      lat: [47, 47, 45, 45],
+      marker: { size: 10, color: 'orange' },
+    }
+  : {
+      type: scatterType,
+      mode: 'lines' as const,
+      fill: 'toself' as const,
+      fillcolor: '#02729b',
+      lon: [-6, -18, -18, -6, null, 6, 18, 18, 6],
+      lat: [7, 7, -7, -7, null, -7, -7, 7, 7],
+      line: { color: '#821ac4', width: 6 },
+    };
 const chart = createChart(document.querySelector<HTMLElement>('#chart')!, {
   data: params.has('region')
     ? [
@@ -89,14 +108,16 @@ const chart = createChart(document.querySelector<HTMLElement>('#chart')!, {
           },
         ]
       : [
-          {
-            type: params.has('legacy') ? 'scattermapbox' : 'scattermap',
-            lon: ['0', -5, 5, ''],
-            lat: ['0', 10, 10, ''],
-            mode: 'markers',
-            text: ['Origin', 'West', 'East', 'Missing coordinates'],
-            marker: { color: '#e00024', size: 18 },
-          },
+          params.has('polygon')
+            ? polygon
+            : {
+                type: scatterType,
+                lon: ['0', -5, 5, ''],
+                lat: ['0', 10, 10, ''],
+                mode: 'markers',
+                text: ['Origin', 'West', 'East', 'Missing coordinates'],
+                marker: { color: '#e00024', size: 18 },
+              },
         ],
   layout: {
     width: 640,
@@ -104,6 +125,7 @@ const chart = createChart(document.querySelector<HTMLElement>('#chart')!, {
     margin: { t: 20, b: 20, l: 20, r: 20 },
     map: {
       zoom: 2,
+      ...(filledExample && { center: { lon: -73, lat: 46 }, zoom: 5 }),
       ...(params.has('style') && { style: params.get('style') }),
       ...(params.has('tiles') && { style }),
       ...(params.has('layers') && {

@@ -13,6 +13,7 @@ import { DataArray } from '@mk7s/holochart-core';
 import { DataColumn } from '@mk7s/holochart-core';
 import { DomainTraceAttributes } from '@mk7s/holochart-core';
 import { EnumeratedAttrSpec } from '@mk7s/holochart-core';
+import { FillGeometryInput } from '@mk7s/holochart-render';
 import { FlaglistAttrSpec } from '@mk7s/holochart-core';
 import { FullTrace } from '@mk7s/holochart-core';
 import { ObjectNode } from '@mk7s/holochart-core';
@@ -177,6 +178,8 @@ export interface MapBasemapCredentials {
 // @public (undocumented)
 interface MapScatterCalc {
     // (undocumented)
+    fill?: FillGeometryInput;
+    // (undocumented)
     lat: Float64Array;
     // (undocumented)
     lon: Float64Array;
@@ -229,6 +232,9 @@ export type ScattermapboxTrace = CommonTraceAttributes & DomainTraceAttributes &
     lon?: DataColumn;
     lat?: DataColumn;
     mode?: 'lines' | 'lines+markers' | 'markers' | 'markers+lines' | 'none';
+    connectgaps?: boolean;
+    fill?: 'none' | 'toself';
+    fillcolor?: string;
     below?: string;
     marker?: ScattermapTraceMarker;
     line?: ScattermapTraceLine;
@@ -242,6 +248,9 @@ export type ScattermapTrace = CommonTraceAttributes & DomainTraceAttributes & {
     lon?: DataColumn;
     lat?: DataColumn;
     mode?: 'lines' | 'lines+markers' | 'markers' | 'markers+lines' | 'none';
+    connectgaps?: boolean;
+    fill?: 'none' | 'toself';
+    fillcolor?: string;
     below?: string;
     marker?: ScattermapTraceMarker;
     line?: ScattermapTraceLine;
@@ -376,6 +385,9 @@ readonly subplot: AttrSpec<"map" | `map${number}`, "map" | `map${number}`>;
 readonly lon: AttrSpec<DataArray, DataArray | undefined>;
 readonly lat: AttrSpec<DataArray, DataArray | undefined>;
 readonly mode: FlaglistAttrSpec<readonly ["lines", "markers"], readonly ["none"], false, true>;
+readonly connectgaps: AttrSpec<boolean, boolean>;
+readonly fill: EnumeratedAttrSpec<readonly ["none", "toself"], false, true, false>;
+readonly fillcolor: AttrSpec<string, string | undefined>;
 readonly below: AttrSpec<string, string | undefined>;
 readonly marker: ObjectNode<    {
 readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;

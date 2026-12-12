@@ -263,7 +263,7 @@ export type DensitymapboxTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
   };
 
 /**
- * Points and lines on a Web Mercator tile map.
+ * Points, lines and filled polygons on a Web Mercator tile map.
  */
 export type ScattermapTrace = CommonTraceAttributes &
   DomainTraceAttributes & {
@@ -291,6 +291,22 @@ export type ScattermapTrace = CommonTraceAttributes &
      * @defaultValue `"markers"`
      */
     mode?: 'lines' | 'markers' | 'lines+markers' | 'markers+lines' | 'none';
+    /**
+     * Connect lines and fills across missing coordinates.
+     *
+     * @defaultValue `false`
+     */
+    connectgaps?: boolean;
+    /**
+     * Close each path into a filled polygon.
+     *
+     * @defaultValue `"none"`
+     */
+    fill?: 'none' | 'toself';
+    /**
+     * Polygon color. Defaults to a half-transparent line or marker color.
+     */
+    fillcolor?: string;
     /**
      * Accepted for compatibility. Traces draw above the basemap.
      */
@@ -354,7 +370,7 @@ export interface ScattermapTraceLine {
 }
 
 /**
- * Points and lines on a Web Mercator tile map.
+ * Points, lines and filled polygons on a Web Mercator tile map.
  */
 export type ScattermapboxTrace = CommonTraceAttributes &
   DomainTraceAttributes & {
@@ -382,6 +398,22 @@ export type ScattermapboxTrace = CommonTraceAttributes &
      * @defaultValue `"markers"`
      */
     mode?: 'lines' | 'markers' | 'lines+markers' | 'markers+lines' | 'none';
+    /**
+     * Connect lines and fills across missing coordinates.
+     *
+     * @defaultValue `false`
+     */
+    connectgaps?: boolean;
+    /**
+     * Close each path into a filled polygon.
+     *
+     * @defaultValue `"none"`
+     */
+    fill?: 'none' | 'toself';
+    /**
+     * Polygon color. Defaults to a half-transparent line or marker color.
+     */
+    fillcolor?: string;
     /**
      * Accepted for compatibility. Traces draw above the basemap.
      */
