@@ -84,6 +84,10 @@ const CORE_WORKER_SHARED_MODULE = /[\\/]core[\\/](?:dist[\\/]worker\.js|src[\\/]
 /** Render's shared chunk of precision, material and uniform helpers. */
 const RENDER_SHARED_MODULE = /[\\/]render[\\/]dist[\\/]common-[\w-]+\.js$/;
 
+/** Shared drawing code that ships with the scatter-map labels when they are its only consumer. */
+const MAP_LABEL_RENDER_MODULE =
+  /[\\/]render[\\/]dist[\\/](?:text-primitive|text-[\w-]{8}|symbol-registry)\.js$/;
+
 const VIRTUAL = '\0size-entry';
 const THREE = /^three($|\/)/;
 
@@ -168,6 +172,7 @@ function splitLazy(lazy: readonly Chunk[]): { rest: Chunk[]; parts: Map<string, 
   for (const chunk of lazy) {
     const hasGlobe = chunk.moduleIds?.some((id) => lazyPartOf(id) === 'geo-globe');
     const hasStyle = chunk.moduleIds?.some((id) => lazyPartOf(id) === 'style');
+    const hasMapLabels = chunk.moduleIds?.some((id) => lazyPartOf(id) === 'map-scatter-details');
     // Render's shared primitive helpers are no part's own. In an app that draws nothing up front
     // (the runtime alone) the fill chunk is their only user, and a bundler puts them in its chunk:
     // they are then counted with it, which is where that app pays for them.
@@ -178,6 +183,7 @@ function splitLazy(lazy: readonly Chunk[]): { rest: Chunk[]; parts: Map<string, 
         !RUNTIME_WORKER_SHARED_MODULE.test(id) &&
         !CORE_WORKER_SHARED_MODULE.test(id) &&
         !RENDER_GEOMETRY_SHARED_MODULE.test(id) &&
+        !(hasMapLabels && MAP_LABEL_RENDER_MODULE.test(id)) &&
         // Core's serializer and style evaluator share the point-source helper. When core emits
         // that helper with the serializer, charge any of its surviving bytes to style.
         !(hasStyle && /[\\/]core[\\/]dist[\\/]serialize-[\w-]+\.js$/.test(id)) &&

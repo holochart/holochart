@@ -1501,6 +1501,22 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
       'The 2.49 kB tile-map overlay and basemap style load when a map opens. Deferring the renderer offsets selection styling and hit testing in the initial map entry.',
   },
   {
+    id: 'map-scatter-details-lazy',
+    from: 'new',
+    to: '13.5 kB',
+    date: '2026-12-12',
+    cause:
+      'V2-E3 loads text placement and named symbols only when requested. The bundle includes the shared text primitive when scatter-map labels are the only consumer of its drawing code.',
+  },
+  {
+    id: 'map-maki-icons-lazy',
+    from: 'new',
+    to: '60 kB',
+    date: '2026-12-12',
+    cause:
+      'The 215 CC0 Maki 8.2.0 paths shipped for V2-E3 measure 56.86 kB in the production package chunk. The paths load only when a scatter-map trace requests a named icon.',
+  },
+  {
     id: 'map-attribution-export-lazy',
     from: 'new',
     to: '0.75 kB',

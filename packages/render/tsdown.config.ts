@@ -79,21 +79,44 @@ function lazyChunk(name: string, source: string, entry: RegExp, own: RegExp) {
  * `src/picking/picker-lazy.ts`).
  */
 const [main] = libraryConfig() as [Record<string, unknown>];
+const publicEntries = {
+  index: 'src/index.ts',
+  geometry: 'src/geometry.ts',
+  picking: 'src/picking.ts',
+};
 
 export default defineConfig([
   {
     ...main,
+    dts: false,
     inputOptions: { resolve: { mainFields: ['module', 'main'] } },
     // Ship the adapted glyph atlas to consumers, independent of their bundler plugins.
     deps: {
       alwaysBundle: [/^troika-/, /^webgl-sdf-generator$/, /^bidi-js$/],
     },
-    entry: { index: 'src/index.ts', geometry: 'src/geometry.ts', picking: 'src/picking.ts' },
+    entry: {
+      ...publicEntries,
+      // Internal output boundaries keep shared state, transforms and built-in shapes from
+      // pulling in the text renderer or custom symbol registry while a consumer loads them lazily.
+      'text-primitive': 'src/primitives/text.ts',
+      'text-state': 'src/primitives/text-state.ts',
+      precision: 'src/precision.ts',
+      types: 'src/types.ts',
+      'symbol-registry': 'src/markers/symbol-registry.ts',
+      'marker-shapes': 'src/markers/symbols.ts',
+    },
     plugins: [
       ...(main['plugins'] as unknown[]),
       lazyImport(FILL_LAZY, 'fill-lazy'),
       lazyImport(PICKER_LAZY, 'picker-lazy'),
     ],
+  },
+  {
+    ...main,
+    clean: false,
+    // Bundle declarations from the public entries only. The JS split points are private.
+    entry: publicEntries,
+    dts: { ...(main['dts'] as object), emitDtsOnly: true },
   },
   // Keep the CPU copies of the line shader independent from the renderer entry's chunks.
   // Applications can then tree-shake the copies on index.js and load these on first SVG export.

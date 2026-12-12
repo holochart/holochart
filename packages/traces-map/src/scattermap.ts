@@ -1,6 +1,7 @@
 import {
   attr,
   commonTraceAttributes,
+  fontSchema,
   getIn,
   isArrayLike,
   isPlainObject,
@@ -17,6 +18,7 @@ import {
   type FillGeometryInput,
   type LazyFillPrimitive,
   type MarkerData,
+  type Primitive,
   type Viewport,
   type ViewportRect,
 } from '@mk7s/holochart-render';
@@ -33,10 +35,14 @@ import {
   resolveColorMapping,
   supplyColorscaleDefaults,
 } from '@mk7s/holochart-traces-basic';
+import { Object3D } from 'three';
 import { mapOf, mapSubplot, mercator, readMapLayout } from './layout.ts';
 import { shadedMapLayoutSchema, scatterMapColorbar, supplyShadedMapLayout } from './palette.ts';
 import { DESELECT_DIM, mapSelection, scatterSelectionStyle, selectionMarker } from './selection.ts';
 import { projectMapPoint } from './view.ts';
+import type { MapScatterDetails, MapScatterDetailsInput } from './map-scatter-details.ts';
+
+const textfont = fontSchema('Font of on-map labels. Defaults to layout.font.');
 
 const schema = attr.object({
   ...commonTraceAttributes,
@@ -44,11 +50,11 @@ const schema = attr.object({
   lon: attr.dataArray({ editType: 'calc', description: 'Point longitudes in degrees.' }),
   lat: attr.dataArray({ editType: 'calc', description: 'Point latitudes in degrees.' }),
   mode: attr.flaglist({
-    flags: ['lines', 'markers'],
+    flags: ['lines', 'markers', 'text'],
     extras: ['none'],
     dflt: 'markers',
     editType: 'plot',
-    description: 'Draw markers, lines, or both.',
+    description: 'Draw lines, markers, text, or a combination.',
   }),
   connectgaps: attr.boolean({
     dflt: false,
@@ -92,6 +98,12 @@ const schema = attr.object({
         editType: 'style',
         description: 'Per-point or shared opacity.',
       }),
+      symbol: attr.string({
+        arrayOk: true,
+        dflt: 'circle',
+        editType: 'style',
+        description: 'A Maki icon name or one icon name per point.',
+      }),
     },
     { editType: 'style', description: 'Point appearance.' },
   ),
@@ -109,7 +121,28 @@ const schema = attr.object({
     },
     { editType: 'style', description: 'Line appearance.' },
   ),
-  text: attr.string({ arrayOk: true, editType: 'none', description: 'Text for hover labels.' }),
+  text: attr.string({
+    arrayOk: true,
+    editType: 'plot',
+    description: 'Per-point or shared text for labels and hover.',
+  }),
+  textfont,
+  textposition: attr.enumerated({
+    values: [
+      'top left',
+      'top center',
+      'top right',
+      'middle left',
+      'middle center',
+      'middle right',
+      'bottom left',
+      'bottom center',
+      'bottom right',
+    ],
+    dflt: 'middle center',
+    editType: 'style',
+    description: 'Position of labels relative to the point.',
+  }),
 });
 
 function numbers(value: unknown): ArrayLike<unknown> {
@@ -118,7 +151,7 @@ function numbers(value: unknown): ArrayLike<unknown> {
   return [];
 }
 
-interface MapScatterCalc {
+export interface MapScatterCalc {
   lon: Float64Array;
   lat: Float64Array;
   x: Float64Array;
@@ -281,10 +314,43 @@ function styleSelection(
 }
 
 const warnedBelow = new WeakSet<Viewport>();
+/** Track the lazy load in chart readiness, and keep only the latest inputs while it loads. */
+class LazyMapScatterDetails implements Primitive<MapScatterDetailsInput> {
+  readonly object = new Object3D();
+  ready: Promise<void>;
+  #input?: MapScatterDetailsInput;
+  #details?: MapScatterDetails;
+
+  constructor(input: MapScatterDetailsInput) {
+    this.#input = input;
+    this.ready = import('./map-scatter-details.ts').then(
+      ({ MapScatterDetails }) => {
+        if (!this.#input) return;
+        this.#details = new MapScatterDetails();
+        return this.#details.update(this.#input);
+      },
+      () => console.warn('[holochart] Could not load map marker icons and labels.'),
+    );
+  }
+
+  update(input: MapScatterDetailsInput) {
+    this.#input = input;
+    if (this.#details) this.ready = this.#details.update(input);
+  }
+
+  setTransform() {}
+  setViewport() {}
+  dispose() {
+    this.#input = undefined;
+    this.#details?.dispose();
+  }
+}
+
 class ScatterMapView {
   #markers: MarkerSet | undefined;
   #line: LinePrimitive | undefined;
   #fill: LazyFillPrimitive | undefined;
+  #details?: LazyMapScatterDetails;
   #viewport: Viewport | undefined;
   #ctx: TracePlotContext<MapScatterCalc>;
 
@@ -354,6 +420,7 @@ class ScatterMapView {
       ctx.remove(this.#line);
       this.#line = undefined;
     }
+    let size: MarkerData['size'] | undefined;
     if (mode.includes('markers')) {
       const s = marker?.['size'],
         o = marker?.['opacity'];
@@ -372,6 +439,7 @@ class ScatterMapView {
       };
       if (ctx.selectedPoints)
         styleSelection(data, trace, ctx.selectedPoints, calc.x.length, opacity);
+      size = data.size;
       if (!this.#markers) {
         this.#markers = new MarkerSet(ctx.primitives, data);
         ctx.add(this.#markers, viewport);
@@ -379,6 +447,16 @@ class ScatterMapView {
     } else if (this.#markers) {
       ctx.remove(this.#markers);
       this.#markers = undefined;
+    }
+    const symbol = this.#markers && marker?.['symbol'];
+    const labels =
+      mode.includes('text') && trace['text']
+        ? ctx.subplotViewport(id + '-labels', { kind: '2d', rect })
+        : undefined;
+    if (this.#details || labels || (symbol && symbol !== 'circle')) {
+      const input = { ctx, viewport, labels, marker: this.#markers, symbol, size, opacity };
+      if (this.#details) this.#details.update(input);
+      else ctx.add((this.#details = new LazyMapScatterDetails(input)));
     }
   }
 
@@ -405,7 +483,7 @@ export const scattermap: SyncTraceModule<MapScatterCalc, typeof schema.children>
   },
   layoutSchema: shadedMapLayoutSchema,
   supplyLayoutDefaults: supplyShadedMapLayout,
-  supplyDefaults: (traceIn, traceOut, { coerce }) => {
+  supplyDefaults: (traceIn, traceOut, { coerce, fullLayout }) => {
     for (const key of [
       'lat',
       'lon',
@@ -417,6 +495,7 @@ export const scattermap: SyncTraceModule<MapScatterCalc, typeof schema.children>
       'marker.color',
       'marker.size',
       'marker.opacity',
+      'marker.symbol',
       'selected.marker.color',
       'selected.marker.size',
       'selected.marker.opacity',
@@ -430,7 +509,13 @@ export const scattermap: SyncTraceModule<MapScatterCalc, typeof schema.children>
     ])
       coerce(key);
 
-    if (!String(traceOut['mode']).includes('markers')) return;
+    const mode = String(traceOut['mode']);
+    if (mode.includes('text')) {
+      coerce('textposition');
+      for (const key of Object.keys(textfont.children))
+        coerce('textfont.' + key, getIn(fullLayout, 'font.' + key));
+    }
+    if (!mode.includes('markers')) return;
     const input = traceIn['marker'];
     const marker = isPlainObject(input) ? input : undefined;
     let colors = getIn(traceOut, 'marker.color');

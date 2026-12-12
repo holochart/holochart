@@ -94,6 +94,13 @@ to override the half-transparent line or marker color. Missing coordinates start
 unless you set `connectgaps: true`. Split polygons at the antimeridian before supplying their
 coordinates.
 
+Set `marker.symbol` to a [Maki icon name](https://labs.mapbox.com/maki-icons/) or an array
+of names aligned with the coordinates. Icons use the marker color, size and opacity. The
+default and unknown names draw circles. Add `text` to `mode` to display the trace's
+`text` as on-map labels. Use `textposition` to place the labels around each point and
+`textfont` to override the layout font. Sizes and label offsets stay in screen pixels as
+the map zooms and tilts.
+
 Set one `radius` for every density sample, or pass an array aligned with `lon` and `lat`.
 Missing, invalid or nonpositive entries in a radius array contribute no density. Positive
 entries are limited to 1–100 CSS pixels.

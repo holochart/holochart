@@ -2231,8 +2231,29 @@ consumers, all 19 package lint checks and the API report check passed.
 The map entry measures 141,296 bytes gzipped against its 142,000-byte budget. The existing
 core + scatter and basic budget overages remain 46 and 15 bytes.
 
-The symbol example needs named icons and marker text. Authenticated provider checks still
-need credentials. [Plotly scatter tile-map examples](https://plotly.com/javascript/scatter-tile-maps/).
+**Scatter-map icons and labels (2026-12-12).** `scattermap` and `scattermapbox` accept names
+from the local Maki 8.2 icon set and draw `text` in screen space with the configured
+`textposition` and `textfont`. The Plotly symbol example drew all three icons and labels with
+a fixture CARTO basemap, reported their coordinates on hover, panned, and exported all three
+labels as editable SVG text. The full Chromium map suite passed 37 cases. Both strict packed
+TypeScript consumers and the API report check passed.
+[Plotly scatter tile-map examples](https://plotly.com/javascript/scatter-tile-maps/).
+
+All 51 bundle size checks passed. The map entry measures 141,855 bytes gzipped against its
+142,000-byte budget. Label and icon drawing loads on demand and measures 12,468 bytes.
+The separate 56,872-byte icon catalogue loads when a named icon is requested. Core + scatter
+and basic are back under budget.
+
+**Remaining example audit (2026-12-12).** With fixture tiles, the 178 airline routes rendered,
+panned and reported endpoint hover. The 23,412-sample earthquake density example rendered and
+panned with hover disabled by the figure. The custom Positron density example rendered, panned
+and reported sample hover. All seven meteorite classes render, pan and hover, but they share a
+default color. In the Streets example, the region draws over the scatter marker and receives
+hover at the marker's location. The next checks cover those two differences and the raster
+examples. Authenticated CARTO and ArcGIS checks still need credentials.
+[Scatter examples](https://plotly.com/javascript/scatter-tile-maps/),
+[density examples](https://plotly.com/javascript/tile-density-heatmaps/),
+[choropleth examples](https://plotly.com/javascript/tile-county-choropleth/).
 
 ### V2-E4 — Ternary subplot and `scatterternary` · P1 · L
 

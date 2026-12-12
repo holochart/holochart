@@ -80,6 +80,7 @@ const region = {
 };
 const filledExample = params.get('polygon') === 'example';
 const scatterType = params.has('legacy') ? ('scattermapbox' as const) : ('scattermap' as const);
+const symbols = params.has('symbols');
 const polygon = filledExample
   ? {
       type: scatterType,
@@ -341,6 +342,20 @@ const chart = createChart(document.querySelector<HTMLElement>('#chart')!, {
                         ...(markerAxis && { coloraxis: 'coloraxis2' }),
                       }
                     : { color: '#e00024', size: 18 },
+                  ...(symbols && {
+                    mode: 'markers+text+lines' as const,
+                    lon: [0, -16, 16, ''],
+                    lat: [0, 10, 10, ''],
+                    text: ['Bus', 'Harbor', 'Airport', 'Missing coordinates'],
+                    textposition: 'bottom right' as const,
+                    textfont: { size: 20, color: '#156c39' },
+                    marker: {
+                      color: ['#e00024', '#305ed0', '#8826b3'],
+                      size: 36,
+                      symbol: ['bus', 'harbor', 'airport', 'school-JP'],
+                    },
+                    line: { color: '#444444' },
+                  }),
                   ...(params.has('markerSelection') && {
                     selectedpoints: [1],
                     selected: { marker: { color: '#146e30', opacity: 1, size: 30 } },

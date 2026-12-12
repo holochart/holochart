@@ -5,9 +5,9 @@ export {
   SYMBOL_VARIANTS,
   resolveSymbol,
   symbolName,
-  symbols,
   type SymbolDef,
 } from './symbols.ts';
+export { symbols } from './symbol-registry.ts';
 export { customMarkersReady, isCustomSymbol, type CustomSymbolDefinition } from './custom.ts';
 export {
   createMarkerMatrix,

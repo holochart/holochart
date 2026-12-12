@@ -1150,3 +1150,122 @@ test('scattermap markers use the linked layout color axis', async ({ page }) => 
   expect(pixel(reversed, 320, 210)).toEqual(red);
   expect(pixel(reversed, 292, 153)).toEqual(blue);
 });
+
+test('scattermap draws tinted Maki icons and text that follows the camera and exports', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  const remote: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('request', (request) => {
+    if (/^https?:/.test(request.url()) && !request.url().startsWith('http://127.0.0.1:'))
+      remote.push(request.url());
+  });
+  await start(page, '?symbols');
+  const chart = page.locator('#chart');
+  const shot = async () => PNG.sync.read(await chart.screenshot());
+  const count = (
+    png: PNG,
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    color: (channels: number[]) => boolean,
+  ) => {
+    let matches = 0;
+    for (let py = y; py < y + height; py++)
+      for (let px = x; px < x + width; px++) if (color(pixel(png, px, py))) matches++;
+    return matches;
+  };
+  const red = ([r, g, b]: number[]) => r! > 200 && g! < 30 && b! < 65;
+  const green = ([r, g, b]: number[]) => r! < 70 && g! > 90 && g! < 150 && b! < 100;
+  const initial = await shot();
+  const bus = count(initial, 302, 192, 36, 36, red);
+  expect(bus).toBeGreaterThan(250);
+  expect(bus).toBeLessThan(720);
+  expect(count(initial, 340, 230, 45, 25, green)).toBeGreaterThan(30);
+
+  const box = (await chart.boundingBox())!;
+  await page.mouse.move(box.x + 320, box.y + 210);
+  await expect
+    .poll(() =>
+      page.evaluate(() => (window as unknown as { mapHarness: Harness }).mapHarness.events.hover),
+    )
+    .toContainEqual([0]);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 420, box.y + 210, { steps: 8 });
+  await page.mouse.up();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => (window as unknown as { mapHarness: Harness }).mapHarness.events.relayout,
+      ),
+    )
+    .toEqual(
+      expect.arrayContaining([expect.objectContaining({ 'map.center.lon': expect.any(Number) })]),
+    );
+  await page.evaluate(async () => {
+    const harness = (window as unknown as { mapHarness: Harness }).mapHarness;
+    // Use a deterministic camera for the pixel check after the gesture settles.
+    await harness.camera({ 'map.center.lon': -15, 'map.center.lat': 0 });
+  });
+  await expect.poll(async () => count(await shot(), 425, 230, 45, 25, green)).toBeGreaterThan(30);
+
+  const encoded = await page.evaluate(async () => {
+    const harness = (window as unknown as { mapHarness: Harness }).mapHarness;
+    return harness.image({ format: 'svg', width: 640, height: 420 });
+  });
+  const svg = encoded.includes(';base64,')
+    ? Buffer.from(encoded.split(',')[1]!, 'base64').toString()
+    : decodeURIComponent(encoded.slice(encoded.indexOf(',') + 1));
+  expect(svg).toContain('>Bus</tspan>');
+  expect(svg).toContain('>Harbor</tspan>');
+  expect(svg).toContain('>Airport</tspan>');
+  expect(svg).not.toContain('Missing coordinates');
+  expect(remote).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test('legacy scattermapbox restyles marker symbols, label mode and text position', async ({
+  page,
+}) => {
+  await start(page, '?legacy');
+  const svgOf = async () => {
+    const svg = await page.evaluate(async () => {
+      const harness = (window as unknown as { mapHarness: Harness }).mapHarness;
+      return harness.image({ format: 'svg', width: 640, height: 420 });
+    });
+    return svg.includes(';base64,')
+      ? Buffer.from(svg.split(',')[1]!, 'base64').toString()
+      : decodeURIComponent(svg.slice(svg.indexOf(',') + 1));
+  };
+  await page.evaluate(async () => {
+    const harness = (window as unknown as { mapHarness: Harness }).mapHarness;
+    await harness.restyle({
+      mode: 'markers+text',
+      'marker.symbol': 'airport',
+      text: 'Terminal',
+      textposition: 'top left',
+    });
+  });
+  expect(await svgOf()).toContain('>Terminal</tspan>');
+
+  await page.evaluate(async () => {
+    const harness = (window as unknown as { mapHarness: Harness }).mapHarness;
+    await harness.restyle({ mode: 'text', textposition: 'middle center', text: 'Gate' });
+    await harness.camera({ 'map.pitch': 50, 'map.bearing': 30 });
+  });
+  const textOnly = await svgOf();
+  expect(textOnly).toContain('>Gate</tspan>');
+  expect(textOnly).not.toContain('>Terminal</tspan>');
+
+  await page.evaluate(async () => {
+    const harness = (window as unknown as { mapHarness: Harness }).mapHarness;
+    await harness.restyle({ mode: 'markers', 'marker.symbol': 'unknown-icon' });
+  });
+  const markerOnly = await svgOf();
+  expect(markerOnly).not.toContain('>Gate</tspan>');
+  expect(pixel(PNG.sync.read(await page.locator('#chart').screenshot()), 320, 210)).toEqual([
+    224, 0, 36,
+  ]);
+});

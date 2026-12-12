@@ -33,7 +33,6 @@ import {
   type TextPrimitive,
 } from '@mk7s/holochart-render';
 import {
-  getChart,
   type Chart,
   type ComponentPointerEvent,
   type HoverPoint,
@@ -43,6 +42,7 @@ import {
 } from '@mk7s/holochart-runtime';
 import { labelContent } from '@mk7s/holochart-traces-basic';
 import { Mesh } from 'three';
+import { chartOf } from '../hierarchy/view.ts';
 import type { SankeyCalc } from './calc.ts';
 import { SankeyDrag } from './drag.ts';
 import type { FlowParticles, FlowState } from './flow.ts';
@@ -77,19 +77,6 @@ const LAYER = {
   text: -9.3,
 } as const;
 const orderOf = (layer: number, index: number): number => layer + Math.min(index, 999) * 1e-4;
-
-/** The chart that owns a pointer event's target (the canvas inside the chart's element). */
-function chartOf(event: ComponentPointerEvent): Chart | undefined {
-  let node = (event.native?.target ?? null) as Node | null;
-  while (node) {
-    if (typeof HTMLElement !== 'undefined' && node instanceof HTMLElement) {
-      const chart = getChart(node);
-      if (chart) return chart;
-    }
-    node = node.parentNode;
-  }
-  return undefined;
-}
 
 /** A defaulted `textfont` → the text primitive's font and color. */
 function fontOf(container: unknown): { font: TextFont; color: RGBA } {

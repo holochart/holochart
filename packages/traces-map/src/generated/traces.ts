@@ -407,11 +407,27 @@ export type ScattermapTrace = CommonTraceAttributes &
      */
     lat?: DataColumn;
     /**
-     * Draw markers, lines, or both.
+     * Draw lines, markers, text, or a combination.
      *
      * @defaultValue `"markers"`
      */
-    mode?: 'lines' | 'markers' | 'lines+markers' | 'markers+lines' | 'none';
+    mode?:
+      | 'lines'
+      | 'markers'
+      | 'text'
+      | 'lines+markers'
+      | 'lines+text'
+      | 'markers+lines'
+      | 'markers+text'
+      | 'text+lines'
+      | 'text+markers'
+      | 'lines+markers+text'
+      | 'lines+text+markers'
+      | 'markers+lines+text'
+      | 'markers+text+lines'
+      | 'text+lines+markers'
+      | 'text+markers+lines'
+      | 'none';
     /**
      * Connect lines and fills across missing coordinates.
      *
@@ -449,9 +465,28 @@ export type ScattermapTrace = CommonTraceAttributes &
      */
     line?: ScattermapTraceLine;
     /**
-     * Text for hover labels.
+     * Per-point or shared text for labels and hover.
      */
     text?: PerPoint<string | number>;
+    /**
+     * Font of on-map labels. Defaults to layout.font.
+     */
+    textfont?: ScattermapTraceTextfont;
+    /**
+     * Position of labels relative to the point.
+     *
+     * @defaultValue `"middle center"`
+     */
+    textposition?:
+      | 'top left'
+      | 'top center'
+      | 'top right'
+      | 'middle left'
+      | 'middle center'
+      | 'middle right'
+      | 'bottom left'
+      | 'bottom center'
+      | 'bottom right';
   };
 
 /**
@@ -524,6 +559,12 @@ export interface ScattermapTraceMarker {
    * @defaultValue `1`
    */
   opacity?: PerPointNumber;
+  /**
+   * A Maki icon name or one icon name per point.
+   *
+   * @defaultValue `"circle"`
+   */
+  symbol?: PerPoint<string | number>;
 }
 
 /**
@@ -571,6 +612,69 @@ export interface ScattermapTraceLine {
 }
 
 /**
+ * Font of on-map labels. Defaults to layout.font.
+ */
+export interface ScattermapTraceTextfont {
+  /**
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
+   */
+  family?: string;
+  /**
+   * Font size in CSS pixels.
+   *
+   * Minimum: 1
+   */
+  size?: number;
+  /**
+   * Text color.
+   */
+  color?: string;
+  /**
+   * Font weight: a CSS numeric weight (1–1000), `normal` or `bold`.
+   *
+   * Range: 1 – 1000
+   */
+  weight?: number | 'normal' | 'bold';
+  /**
+   * Font style.
+   */
+  style?: 'normal' | 'italic';
+  /**
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
+   */
+  variant?:
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase';
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: 'normal' | 'word caps' | 'upper' | 'lower';
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?:
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none';
+  /**
+   * CSS `text-shadow` behind the text (`2px 2px 3px black`; only the first shadow is drawn), `none`, or `auto` for a thin halo in the contrast color of the text.
+   */
+  shadow?: string;
+}
+
+/**
  * Points, lines and filled polygons on a Web Mercator tile map.
  */
 export type ScattermapboxTrace = CommonTraceAttributes &
@@ -594,11 +698,27 @@ export type ScattermapboxTrace = CommonTraceAttributes &
      */
     lat?: DataColumn;
     /**
-     * Draw markers, lines, or both.
+     * Draw lines, markers, text, or a combination.
      *
      * @defaultValue `"markers"`
      */
-    mode?: 'lines' | 'markers' | 'lines+markers' | 'markers+lines' | 'none';
+    mode?:
+      | 'lines'
+      | 'markers'
+      | 'text'
+      | 'lines+markers'
+      | 'lines+text'
+      | 'markers+lines'
+      | 'markers+text'
+      | 'text+lines'
+      | 'text+markers'
+      | 'lines+markers+text'
+      | 'lines+text+markers'
+      | 'markers+lines+text'
+      | 'markers+text+lines'
+      | 'text+lines+markers'
+      | 'text+markers+lines'
+      | 'none';
     /**
      * Connect lines and fills across missing coordinates.
      *
@@ -636,9 +756,28 @@ export type ScattermapboxTrace = CommonTraceAttributes &
      */
     line?: ScattermapTraceLine;
     /**
-     * Text for hover labels.
+     * Per-point or shared text for labels and hover.
      */
     text?: PerPoint<string | number>;
+    /**
+     * Font of on-map labels. Defaults to layout.font.
+     */
+    textfont?: ScattermapTraceTextfont;
+    /**
+     * Position of labels relative to the point.
+     *
+     * @defaultValue `"middle center"`
+     */
+    textposition?:
+      | 'top left'
+      | 'top center'
+      | 'top right'
+      | 'middle left'
+      | 'middle center'
+      | 'middle right'
+      | 'bottom left'
+      | 'bottom center'
+      | 'bottom right';
   };
 
 /**

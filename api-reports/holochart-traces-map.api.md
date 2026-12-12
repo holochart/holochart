@@ -281,7 +281,7 @@ export type ScattermapboxTrace = CommonTraceAttributes & DomainTraceAttributes &
     subplot?: 'map' | `map${number}`;
     lon?: DataColumn;
     lat?: DataColumn;
-    mode?: 'lines' | 'lines+markers' | 'markers' | 'markers+lines' | 'none';
+    mode?: 'lines' | 'lines+markers' | 'lines+markers+text' | 'lines+text' | 'lines+text+markers' | 'markers' | 'markers+lines' | 'markers+lines+text' | 'markers+text' | 'markers+text+lines' | 'none' | 'text' | 'text+lines' | 'text+lines+markers' | 'text+markers' | 'text+markers+lines';
     connectgaps?: boolean;
     fill?: 'none' | 'toself';
     fillcolor?: string;
@@ -291,6 +291,8 @@ export type ScattermapboxTrace = CommonTraceAttributes & DomainTraceAttributes &
     unselected?: ScattermapTraceSelected;
     line?: ScattermapTraceLine;
     text?: PerPoint<number | string>;
+    textfont?: ScattermapTraceTextfont;
+    textposition?: 'bottom center' | 'bottom left' | 'bottom right' | 'middle center' | 'middle left' | 'middle right' | 'top center' | 'top left' | 'top right';
 };
 
 // @public
@@ -299,7 +301,7 @@ export type ScattermapTrace = CommonTraceAttributes & DomainTraceAttributes & {
     subplot?: 'map' | `map${number}`;
     lon?: DataColumn;
     lat?: DataColumn;
-    mode?: 'lines' | 'lines+markers' | 'markers' | 'markers+lines' | 'none';
+    mode?: 'lines' | 'lines+markers' | 'lines+markers+text' | 'lines+text' | 'lines+text+markers' | 'markers' | 'markers+lines' | 'markers+lines+text' | 'markers+text' | 'markers+text+lines' | 'none' | 'text' | 'text+lines' | 'text+lines+markers' | 'text+markers' | 'text+markers+lines';
     connectgaps?: boolean;
     fill?: 'none' | 'toself';
     fillcolor?: string;
@@ -309,6 +311,8 @@ export type ScattermapTrace = CommonTraceAttributes & DomainTraceAttributes & {
     unselected?: ScattermapTraceSelected;
     line?: ScattermapTraceLine;
     text?: PerPoint<number | string>;
+    textfont?: ScattermapTraceTextfont;
+    textposition?: 'bottom center' | 'bottom left' | 'bottom right' | 'middle center' | 'middle left' | 'middle right' | 'top center' | 'top left' | 'top right';
 };
 
 // @public
@@ -332,6 +336,7 @@ export interface ScattermapTraceMarker {
     reversescale?: boolean;
     showscale?: boolean;
     size?: PerPointNumber;
+    symbol?: PerPoint<number | string>;
 }
 
 // @public
@@ -345,6 +350,19 @@ export interface ScattermapTraceSelectedMarker {
     color?: string;
     opacity?: number;
     size?: number;
+}
+
+// @public
+export interface ScattermapTraceTextfont {
+    color?: string;
+    family?: string;
+    lineposition?: 'none' | 'over' | 'over+through' | 'over+through+under' | 'over+under' | 'over+under+through' | 'through' | 'through+over' | 'through+over+under' | 'through+under' | 'through+under+over' | 'under' | 'under+over' | 'under+over+through' | 'under+through' | 'under+through+over';
+    shadow?: string;
+    size?: number;
+    style?: 'italic' | 'normal';
+    textcase?: 'lower' | 'normal' | 'upper' | 'word caps';
+    variant?: 'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase';
+    weight?: 'bold' | 'normal' | number;
 }
 
 // @public (undocumented)
@@ -618,7 +636,7 @@ const schema: ObjectNode<    {
 readonly subplot: AttrSpec<"map" | `map${number}`, "map" | `map${number}`>;
 readonly lon: AttrSpec<DataArray, DataArray | undefined>;
 readonly lat: AttrSpec<DataArray, DataArray | undefined>;
-readonly mode: FlaglistAttrSpec<readonly ["lines", "markers"], readonly ["none"], false, true>;
+readonly mode: FlaglistAttrSpec<readonly ["lines", "markers", "text"], readonly ["none"], false, true>;
 readonly connectgaps: AttrSpec<boolean, boolean>;
 readonly fill: EnumeratedAttrSpec<readonly ["none", "toself"], false, true, false>;
 readonly fillcolor: AttrSpec<string, string | undefined>;
@@ -626,6 +644,7 @@ readonly below: AttrSpec<string, string | undefined>;
 readonly marker: ObjectNode<    {
 readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
 readonly opacity: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
+readonly symbol: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
 readonly colorscale: AttrSpec<ColorScale, ColorScale | undefined>;
 readonly autocolorscale: AttrSpec<boolean, boolean | undefined>;
 readonly reversescale: AttrSpec<boolean, boolean>;
@@ -657,6 +676,18 @@ readonly color: AttrSpec<string, string | undefined>;
 readonly width: AttrSpec<number, number>;
 }>;
 readonly text: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+readonly textfont: ObjectNode<    {
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+readonly shadow: AttrSpec<string, string | undefined>;
+readonly family: AttrSpec<string, string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+readonly color: AttrSpec<string, string | undefined>;
+readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
+readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
+}>;
+readonly textposition: EnumeratedAttrSpec<readonly ["top left", "top center", "top right", "middle left", "middle center", "middle right", "bottom left", "bottom center", "bottom right"], false, true, false>;
 readonly type: AttrSpec<string, string | undefined>;
 readonly visible: EnumeratedAttrSpec<readonly [true, false, "legendonly"], false, true, false>;
 readonly name: AttrSpec<string, string | undefined>;

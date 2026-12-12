@@ -131,6 +131,8 @@ export const LAZY_PARTS = [
   'geo-projections',
   'map-layout-layers',
   'map-overlay',
+  'map-scatter-details',
+  'map-maki-icons',
   'map-attribution-export',
   'geo-globe',
   'geo-globe-flow',
@@ -323,6 +325,16 @@ export function lazyPartOf(moduleId: string): string | undefined {
     /[\\/]traces-map[\\/](?:dist[\\/]map-export-[\w-]+\.js|src[\\/]map-export\.ts)$/.test(moduleId)
   )
     return 'map-attribution-export';
+  if (
+    /[\\/]traces-map[\\/](?:dist[\\/]map-(?:scatter-details|labels)-[\w-]+\.js|src[\\/]map-(?:scatter-details|labels)\.ts)$/.test(
+      moduleId,
+    )
+  )
+    return 'map-scatter-details';
+  if (
+    /[\\/]traces-map[\\/](?:dist[\\/]maki-icons-[\w-]+\.js|src[\\/]maki-icons\.ts)$/.test(moduleId)
+  )
+    return 'map-maki-icons';
   if (TEXT_ENGINE_MODULE.test(moduleId)) return 'text-engine';
   if (PDF_EXPORT_MODULE.test(moduleId)) return 'pdf-export';
   if (SVG_EXPORT_MODULE.test(moduleId)) return 'svg-export';
@@ -531,6 +543,20 @@ const PACKAGES: readonly SizeEntry[] = [
 ];
 
 export const SIZE_ENTRIES: readonly SizeEntry[] = [
+  {
+    id: 'map-scatter-details-lazy',
+    name: 'Scatter-map label and icon drawing (lazy chunk of tile maps)',
+    limit: '13.5 kB',
+    lazyOf: 'traces-map',
+    lazyPart: 'map-scatter-details',
+  },
+  {
+    id: 'map-maki-icons-lazy',
+    name: 'Maki icon paths (lazy chunk of tile maps)',
+    limit: '60 kB',
+    lazyOf: 'traces-map',
+    lazyPart: 'map-maki-icons',
+  },
   {
     id: 'map-attribution-export-lazy',
     name: 'Attribution painter (lazy chunk of tile maps)',

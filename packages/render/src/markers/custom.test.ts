@@ -8,7 +8,8 @@ import { MARKER_FRAGMENT, MARKER_VERTEX } from './markers.glsl.ts';
 import { createMarkers } from './markers.ts';
 import { createMarkerMatrix } from './matrix.ts';
 import { markerDefines, normalizeSymbolCode, summarizeStyle } from './specialize.ts';
-import { resolveSymbol, symbols } from './symbols.ts';
+import { resolveSymbol } from './symbols.ts';
+import { symbols } from './symbol-registry.ts';
 
 const CELL = 128;
 
@@ -93,7 +94,8 @@ describe('symbols.register', () => {
   it('resolves registered names and their variants to custom codes', async () => {
     vi.resetModules();
     const { isCustomSymbol } = await import('./custom.ts');
-    const { resolveSymbol, symbols } = await import('./symbols.ts');
+    const { resolveSymbol } = await import('./symbols.ts');
+    const { symbols } = await import('./symbol-registry.ts');
     expect(isCustomSymbol('t-pin')).toBe(false);
     expect(resolveSymbol('t-pin')).toBe(0);
     symbols.register('T-Pin', { path: PIN, anchor: [12, 22] });
