@@ -180,10 +180,11 @@ policy the way the rows above were.
 
 ## Graph layouts in a worker
 
-A [graph](/charts/graphs/graph#performance-notes) with `worker` set lays itself out in a web
-worker. Unlike the text worker, this one is a file, not a `blob:` URL: `layout-worker.js` of
-`@mk7s/holochart-traces-graph`, which Vite and webpack emit next to your own chunks. It loads
-from your own origin, so `worker-src` has to allow `'self'`:
+A [graph](/charts/graphs/graph#performance-notes) with worker layout enabled uses
+`layout-worker.js` from `@mk7s/holochart-traces-graph`. Large graphs with `config.worker`
+enabled also use `link-index-worker.js` to prepare the link-hover grid. Vite and webpack
+emit the files next to your own chunks. Both load from your origin, so allow `'self'`
+in `worker-src`.
 
 ```text
 worker-src 'self' blob:;
@@ -191,16 +192,15 @@ worker-src 'self' blob:;
 
 A policy without `worker-src` needs nothing more when `script-src` or `default-src` has
 `'self'`: browsers fall back to it. The [policy above](#a-working-policy) sets
-`worker-src blob:` alone, which blocks this worker: add `'self'`.
+`worker-src blob:` alone. Add `'self'` to allow the graph workers.
 
-If the worker cannot start (the policy blocks it, the bundler did not emit the file, as esbuild
-does not, or the page is opened from `file://`), nothing breaks: the layout runs on the main
-thread a few milliseconds at a time, with the same result, and the console has one warning that
-says why.
+If a worker cannot start, the console explains why and the work falls back to short
+slices on the main thread. This can happen when the policy blocks a file, the bundler
+doesn't emit it, or the page is opened from `file://`.
 
-To serve the file yourself, copy
-`node_modules/@mk7s/holochart-traces-graph/dist/layout-worker.js` (one file, no imports, about
-30 kB gzipped) to your site and name it before the first graph is drawn:
+To host the workers yourself, copy `layout-worker.js` and `link-index-worker.js` from
+`node_modules/@mk7s/holochart-traces-graph/dist/` to the same directory on your site.
+Set the layout worker URL before drawing the first graph.
 
 ```ts
 import { setGraphWorkerUrl } from '@mk7s/holochart/graph';
@@ -209,13 +209,13 @@ setGraphWorkerUrl('/assets/layout-worker.js');
 ```
 
 The address has to be on the page's own origin; browsers do not start a worker from another.
-The worker fetches nothing and uses neither `eval` nor `importScripts`.
+Both worker files are self-contained and use neither `eval` nor `importScripts`.
 
 ::: info Tested
-In Chromium, with the policy in a `<meta>` element: `default-src 'self'` runs the worker; the
-policy above with `worker-src blob:` falls back to the main thread; with
-`worker-src 'self' blob:` the worker runs. Firefox, Safari and a policy sent as a header were
-not tested. Vite was tested; webpack and Parcel document support for the pattern and were not.
+In Chromium with Vite, `default-src 'self'` in a `<meta>` element allows the layout worker.
+With `worker-src blob:`, the layout runs on the main thread. Adding `'self'` enables the
+worker again. A separate Chromium test loads both hosted workers under a strict same-origin
+response header. Webpack and Parcel document support for the worker URL pattern.
 :::
 
 ## Other things a policy can block

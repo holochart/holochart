@@ -501,15 +501,27 @@ and a 1M-point flatbush build takes 148 ms on the main thread (`docs/perf/`).
       coordinates, avoiding a second pair of page-side arrays. Public prewarms and the copied
       lazy client share both the worker and its host ownership.
       Protocol 3 detects older hosted workers instead of leaving the new task unanswered.
-      Layout request/response signatures remain available. Animated/dragged graph frames and
-      graph link-index builds remain native migration work.
+      Layout request/response signatures remain available.
 
-      Queue review (2026-12-11): the link index is keyed by the final drawn geometry, which the
-      view computes after resolving scales and level of detail. The calc-stage node-index hook
-      runs before that information exists. A link preparation path needs to reuse the view's
-      geometry and discard results when zoom, routes or animated frames replace it. The rebuilt
-      standalone worker is at 34,957 of 35,000 bytes. A temporary second minification pass brought
-      it to 34,652 bytes. That experiment has no source change or packaged-worker checks.
+      Graph link-index follow-up (2026-12-11): opted-in 2D graphs prepare the hover grid after
+      the view resolves scale and level of detail. The companion worker uses the runtime calc
+      host, transfers private copies of the drawn geometry and returns the packed grid. The
+      view cancels superseded jobs and uses the native index for animated or dragged frames
+      and for hover before the result arrives. Where the worker cannot start, grid preparation
+      yields between slices. Moving-frame link indexes and generic CPU-picking dispatch remain
+      open.
+
+      The packaged layout worker stays at 34,957 of 35,000 gzipped bytes. The companion is
+      2,026 of 2,200 bytes and its lazy client is 642 of 850 bytes. Combining both tasks in the
+      original file exceeded its cap even after a second minification pass. A Chromium test
+      under a strict same-origin policy loaded both packaged files, checked populated hover
+      grids before and after zoom, and verified the drawn geometry buffers remain available.
+      Both worker files are in the pnpm tarball. Scoped `pnpm verify` passed with 597 tests,
+      and the graph and worker-boundary suite passed 1,274 tests. The six graph bundle checks
+      passed. Pinned Chromium passed 34 graph visual
+      comparisons and completed 71 graph-related interaction cases. One layout test timed out
+      during browser context setup and passed on retry. The repository-wide bundle-size check
+      still reports the pre-existing core + scatter and basic overruns from BW-08.
 
       Local validation (2026-10-12): all 9,070 tests in 648 files pass with every coverage
       gate. The runtime-scoped 1,262-test run passes all per-module gates (99.22% lines,
@@ -640,7 +652,7 @@ the 50 ms gate. Worst timer delays were 442.0 and 340.3 ms, with p95 delays of 1
 Settled first draw took 9.66 and 9.45 seconds. Both runs produced 1,902,088 triangles.
 Three.js buffer creation accounted for about 322 and 259 ms of main-thread CPU samples.
 Chart destruction occurred after the timing interval. The software-renderer result leaves
-the first-draw gate open, and the graph link-index migration remains a separate open part of B2.
+the first-draw gate open.
 
 Prepared-mesh verification (2026-10-12): normals, expanded positions, draw indices, bounds and
 centered intensity are assembled in the worker or cooperative fallback through the optional
@@ -2507,8 +2519,8 @@ Use the release and docs gates in V2-G through V2-J, and V3-Y1 for the human acc
 - [ ] `backlog.md:527` — Audit untranslated 3D and hidden accessibility descriptions, toolbar and data table strings.
 - [ ] `backlog.md:531` — Decide locale-specific Portuguese and Traditional Chinese strings versus explicitly documented fallbacks.
 - [ ] `backlog.md:914` — Verify the geo/Express example baselines in the pinned Linux runner before changing any existing cross-platform policy.
-- [ ] `backlog.md:1133` — Exercise same-origin graph workers under the strict docs CSP and update policy examples.
-- [ ] `backlog.md:1180` — Verify graph examples in the pinned visual runner alongside geo and keep only reviewed deltas.
+- [x] `backlog.md:1133` — Chromium exercised both packaged graph workers under a strict same-origin CSP (V2-B2). The CSP guide documents the files and their hosting requirements.
+- [ ] `backlog.md:1180` — The pinned runner passed 34 graph visual comparisons without baseline changes. The large 10,000-node case is excluded by its example tag and passed its interaction test. Geo visual verification remains open.
 - [ ] `backlog.md:1182` — Include graph accessibility strings in the V2-F7 native-language review.
 - [ ] `backlog.md:1185` — Verify provenance and usage terms for the Les Misérables fixture before treating attribution as settled for distribution.
 - [ ] `backlog-site.md:835` — Complete human screen-reader and native 200% zoom reviews in V3-Y1. Automated accessibility checks are not a substitute.

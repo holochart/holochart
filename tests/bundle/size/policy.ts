@@ -1444,6 +1444,22 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     cause:
       'BW-30 fetches accessible feedback only for users of the opt-in copy and CSV buttons. Clipboard activation stays synchronous, and the classic build reuses its existing raster companion.',
   },
+  {
+    id: 'graph-link-index-worker',
+    from: 'new',
+    to: '2.2 kB',
+    date: '2026-12-11',
+    cause:
+      'V2-B2 link hover adds an optional 2.026 kB worker for the drawn link grid. Keeping it standalone as a companion preserves the existing graph layout worker cap and lets strict-CSP deployments host either file from the same directory.',
+  },
+  {
+    id: 'graph-link-index-lazy',
+    from: 'new',
+    to: '0.85 kB',
+    date: '2026-12-11',
+    cause:
+      'V2-B2 graph link indexing adds a 0.642 kB lazy client and task adapter, charged separately from the shared worker host. Native and small automatic graphs never fetch this chunk.',
+  },
 ];
 
 /** Fewest characters a cause can have and still say what grew. */

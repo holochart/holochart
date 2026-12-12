@@ -144,6 +144,8 @@ import {
 import { LABEL_LINE_HEIGHT, labelFont, nodeLabel } from './model.ts';
 import { collapseToggle, RING_REACH } from './options.ts';
 import { loadLayoutCode, movingRoutes } from './pending.ts';
+import { prepareGraphLinks } from './preparation.ts';
+import { LinkIndexPreparation } from './prepare-link-index.ts';
 import { ForceAnimation } from './simulate.ts';
 import { LayoutStream } from './stream.ts';
 import {
@@ -305,6 +307,7 @@ class GraphView implements TraceView<GraphCalc> {
   #frames: RectPrimitive | undefined;
   /** The links as the primitives hold them, their two halves when some are secondary, and their colors. */
   #drawn: DrawnLinks | undefined;
+  readonly #linkIndex = new LinkIndexPreparation();
   #halves: { rest: LinkGeometry; marked: LinkGeometry } | undefined;
   #linkColors: ColorInput = [0, 0, 0, 1];
   /** The scales the box rects were built for. */
@@ -470,6 +473,7 @@ class GraphView implements TraceView<GraphCalc> {
 
   dispose(): void {
     this.#disposed = true;
+    this.#linkIndex.update(undefined);
     this.#arrive();
     if (this.#timer !== undefined) clearTimeout(this.#timer);
     this.#timer = undefined;
@@ -961,6 +965,12 @@ class GraphView implements TraceView<GraphCalc> {
     const drawn = drawnLinks(calc, trace, t.scaleX, t.scaleY);
     this.#drawn = drawn;
     const { geometry } = drawn;
+    const prepareIndex =
+      drawn.stamp === 0 &&
+      prepareGraphLinks.has(calc) &&
+      ctx.fullLayout._staticPlot !== true &&
+      partHoverinfo(trace, 'link') !== 'skip';
+    this.#linkIndex.update(prepareIndex ? geometry : undefined);
     this.#linkColors = this.#colorsOf(ctx);
     this.#halves = calc.secondary ? splitGeometry(geometry, calc.secondary) : undefined;
     const rest = this.#halves?.rest ?? geometry;

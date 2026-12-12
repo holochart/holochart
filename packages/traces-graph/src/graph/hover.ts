@@ -30,7 +30,7 @@ import {
 } from '@mk7s/holochart-runtime';
 import type { GraphCalc, GraphModelCalc } from './calc.ts';
 import { frameOf, nodeScaleOf } from './frame.ts';
-import { distanceToLink, type LinkGeometry } from './geometry.ts';
+import { distanceToLink } from './geometry.ts';
 import {
   adjacencyOf,
   highlightOptions,
@@ -40,7 +40,7 @@ import {
   type GraphHit,
   type GraphPathInfo,
 } from './highlight.ts';
-import { buildLinkIndex, type LinkIndex } from './link-index.ts';
+import { LINK_INDEX_MIN, linkIndexOf } from './link-index.ts';
 import { arrowsOf, drawnLinks, type DrawnLinks } from './links.ts';
 import { lodOf } from './lod.ts';
 import { graphSpatial as spatial } from './spatial.ts';
@@ -52,22 +52,8 @@ const MIN_RADIUS = 3;
 /** A link is hit this far from its edge, in px. */
 export const LINK_REACH = 4;
 
-/** From this many links on, link hover looks only at the links near the pointer. */
-export const LINK_INDEX_MIN = 500;
-
-const LINK_INDEX = new WeakMap<LinkGeometry, LinkIndex>();
+export { LINK_INDEX_MIN } from './link-index.ts';
 const MAX_WIDTH = new WeakMap<Float32Array, number>();
-
-/**
- * The spatial index of a link geometry, built on first use. A geometry is another object when
- * the positions, the routes or what follows the zoom change, so the index never outlives what it
- * was built from.
- */
-export function linkIndexOf(geometry: LinkGeometry): LinkIndex {
-  let index = LINK_INDEX.get(geometry);
-  if (!index) LINK_INDEX.set(geometry, (index = buildLinkIndex(geometry)));
-  return index;
-}
 
 /** The width of the widest link, in px. */
 function maxWidthOf(drawn: DrawnLinks): number {

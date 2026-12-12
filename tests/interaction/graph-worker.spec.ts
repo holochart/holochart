@@ -193,6 +193,12 @@ test('uses the standalone packaged worker under a strict same-origin CSP without
   const csp =
     "default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self' ws:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'";
   await page.route('**/*', async (route) => {
+    const request = route.request();
+    if (
+      request.resourceType() !== 'document' &&
+      !/\/(?:layout|link-index)-worker\.js$/.test(new URL(request.url()).pathname)
+    )
+      return route.continue();
     const response = await route.fetch();
     await route.fulfill({
       response,
@@ -231,6 +237,86 @@ test('uses the standalone packaged worker under a strict same-origin CSP without
     `/@fs/${path.resolve(import.meta.dirname, '../../packages/traces-graph/src/worker/client.ts')}`,
   );
   expect(spatial).toEqual({ ids: [0, 2], maxHalf: 3, attached: true });
+  const links = await page.evaluate(
+    async (root) => {
+      const { createChart } = (await import(
+        /* @vite-ignore */ `${root}/holochart/src/index.ts`
+      )) as typeof import('../../packages/holochart/src/index.ts');
+      const { currentLinks } = (await import(
+        /* @vite-ignore */ `${root}/traces-graph/src/graph/links.ts`
+      )) as typeof import('../../packages/traces-graph/src/graph/links.ts');
+      const { linkIndices } = (await import(
+        /* @vite-ignore */ `${root}/traces-graph/src/graph/link-index.ts`
+      )) as typeof import('../../packages/traces-graph/src/graph/link-index.ts');
+      const container = document.body.appendChild(document.createElement('div'));
+      const count = 520;
+      const chart = createChart(container, {
+        data: [
+          {
+            type: 'graph',
+            arrangement: 'preset',
+            node: {
+              x: Array.from({ length: 2 * count }, (_, i) => (i % 2) * 10),
+              y: Array.from({ length: 2 * count }, (_, i) => (i < 2 ? 0 : 100 + (i >> 1))),
+              textposition: 'none',
+            },
+            link: {
+              source: Array.from({ length: count }, (_, i) => 2 * i),
+              target: Array.from({ length: count }, (_, i) => 2 * i + 1),
+              arrow: { end: true },
+            },
+          },
+        ],
+        layout: {
+          width: 500,
+          height: 400,
+          xaxis: { range: [-2, 12], visible: false },
+          yaxis: { visible: false },
+          showlegend: false,
+        },
+        config: { worker: true },
+      });
+      const current = () => {
+        const transform = chart.subplots.get('xy')!.transform;
+        const calc = chart.getCalcdata(
+          0,
+        ) as import('../../packages/traces-graph/src/graph/calc.ts').GraphCalc;
+        return currentLinks(calc, chart.fullData[0]!, transform.scaleX, transform.scaleY);
+      };
+      async function waitForGrid(previous?: ReturnType<typeof current>) {
+        const deadline = performance.now() + 8_000;
+        while (performance.now() < deadline) {
+          const drawn = current();
+          if (drawn && drawn !== previous && linkIndices.has(drawn.geometry)) return drawn;
+          await new Promise(requestAnimationFrame);
+        }
+        throw new Error(
+          current()
+            ? 'The chart did not adopt the grid for its drawn links'
+            : 'The test could not read the view’s current link geometry',
+        );
+      }
+      try {
+        await chart.ready;
+        const first = await waitForGrid();
+        await chart.relayout({ 'xaxis.range': [-2, 20] });
+        const zoomed = await waitForGrid(first);
+        return {
+          attached: first.geometry.x.byteLength > 0 && zoomed.geometry.y.byteLength > 0,
+          first: [...linkIndices.get(first.geometry)!.near(5, 0, 0.05, 0.05)],
+          zoomed: [...linkIndices.get(zoomed.geometry)!.near(5, 0, 0.05, 0.05)],
+        };
+      } finally {
+        chart.destroy();
+        container.remove();
+      }
+    },
+    `/@fs${path.resolve(import.meta.dirname, '../../packages')}`,
+  );
+  expect(links).toEqual({ attached: true, first: [0], zoomed: [0] });
+  expect(page.workers().some((worker) => worker.url().includes('dist/link-index-worker.js'))).toBe(
+    true,
+  );
   expect(layoutWorkers(page)).toHaveLength(1);
   expect(layoutWorkers(page)[0]).toContain('dist/layout-worker.js');
   expect(await warnings(page)).toEqual([]);

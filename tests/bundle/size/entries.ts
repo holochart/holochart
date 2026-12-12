@@ -113,6 +113,7 @@ export const LAZY_PARTS = [
   'trace-a11y',
   'graph-layout-code',
   'graph-layout-fallback',
+  'graph-link-index',
   'graph-link-bundling',
   'stats-calc',
   'stats-native-calc',
@@ -427,6 +428,12 @@ export function lazyPartOf(moduleId: string): string | undefined {
     return '3d-calc';
   if (GRAPH_LAYOUT_CODE_MODULE.test(moduleId)) return 'graph-layout-code';
   if (GRAPH_LAYOUT_FALLBACK_MODULE.test(moduleId)) return 'graph-layout-fallback';
+  if (
+    /[\\/]traces-graph[\\/](?:dist[\\/]link-index-client-[\w-]+\.js|src[\\/]worker[\\/]link-index-(?:client|task)\.ts)$/.test(
+      moduleId,
+    )
+  )
+    return 'graph-link-index';
   if (GRAPH_LINK_BUNDLING_MODULE.test(moduleId)) return 'graph-link-bundling';
   const face = FONT_MODULE.exec(moduleId)?.[1];
   return face ? `font-${face}` : undefined;
@@ -1135,6 +1142,13 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     lazyPart: 'graph-layout-fallback',
   },
   {
+    id: 'graph-link-index-lazy',
+    name: 'graph link index client (lazy chunk of core + graph)',
+    limit: '0.85 kB',
+    lazyOf: 'partial-graph',
+    lazyPart: 'graph-link-index',
+  },
+  {
     id: 'graph-link-bundling-lazy',
     name: 'graph link bundling (only with bundled links or layout fallback)',
     limit: '6 kB',
@@ -1177,6 +1191,12 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     name: 'graph layout worker (dist/layout-worker.js)',
     limit: '35 kB',
     file: 'packages/traces-graph/dist/layout-worker.js',
+  },
+  {
+    id: 'graph-link-index-worker',
+    name: 'graph link index worker (dist/link-index-worker.js)',
+    limit: '2.2 kB',
+    file: 'packages/traces-graph/dist/link-index-worker.js',
   },
   {
     // Self-contained script-tag build: the full bundle plus three.js (~170-190 kB min+gz on its
