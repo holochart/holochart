@@ -3,6 +3,7 @@ import {
   commonTraceAttributes,
   getIn,
   isPlainObject,
+  isArrayLike,
   type FullTrace,
   type FullLayout,
 } from '@mk7s/holochart-core';
@@ -25,6 +26,15 @@ import {
   supplyShadedMapLayout,
   supplyMapColorbarDefaults,
 } from './palette.ts';
+
+import {
+  DESELECT_DIM,
+  mapSelection,
+  regionCenter,
+  regionSelectionStyle,
+  selectionMarker,
+  type GeoRings,
+} from './selection.ts';
 
 const schema = attr.object({
   ...commonTraceAttributes,
@@ -51,19 +61,38 @@ const schema = attr.object({
   zmin: attr.number({ editType: ['style', 'layout'], description: 'Minimum of the color range.' }),
   zmax: attr.number({ editType: ['style', 'layout'], description: 'Maximum of the color range.' }),
   reversescale: attr.boolean({ editType: 'style', description: 'Reverse the color range.' }),
+  marker: attr.object(
+    {
+      opacity: attr.number({
+        min: 0,
+        max: 1,
+        dflt: 1,
+        arrayOk: true,
+        editType: 'style',
+        description: 'Opacity shared by regions or one per location.',
+      }),
+    },
+    { editType: 'style', description: 'Region appearance.' },
+  ),
+  selected: regionSelectionStyle,
+  unselected: regionSelectionStyle,
   below: attr.string({
     editType: 'none',
     description: 'Accepted for compatibility. Traces draw above the basemap.',
   }),
 });
 
-type Polygon = Float64Array[];
+interface Polygon {
+  rings: Float64Array[];
+  coordinates: GeoRings;
+}
 interface Region {
   id: number | string;
   index: number;
   z: number;
   properties: unknown;
   polygons: Polygon[];
+  center?: [number, number] | null;
 }
 
 interface ChoroplethCalc {
@@ -98,7 +127,9 @@ function ring(input: unknown): Float64Array | undefined {
 function polygon(input: unknown): Polygon | undefined {
   if (!Array.isArray(input) || !input.length) return;
   const rings = input.map(ring);
-  return rings.every((r) => r !== undefined) ? rings : undefined;
+  return rings.every((r) => r !== undefined)
+    ? { rings, coordinates: input as GeoRings }
+    : undefined;
 }
 
 function calcChoroplethmap(trace: FullTrace): ChoroplethCalc {
@@ -154,7 +185,7 @@ function calcChoroplethmap(trace: FullTrace): ChoroplethCalc {
     regions.push({ id, index: i, z: value, properties: feature?.['properties'], polygons: parts });
     for (const poly of parts) {
       polygons.push(rings.length);
-      for (const loop of poly) {
+      for (const loop of poly.rings) {
         rings.push(xs.length);
         for (let j = 0; j < loop.length; j += 2) {
           xs.push(loop[j]!);
@@ -182,7 +213,12 @@ function colorDomain(trace: FullTrace, calc: ChoroplethCalc) {
   return [min, max] as const;
 }
 
-function colors(trace: FullTrace, layout: FullLayout, calc: ChoroplethCalc) {
+function colors(
+  trace: FullTrace,
+  layout: FullLayout,
+  calc: ChoroplethCalc,
+  selectedPoints: readonly number[] | null | undefined,
+) {
   const {
     scale,
     cmin: min,
@@ -190,12 +226,23 @@ function colors(trace: FullTrace, layout: FullLayout, calc: ChoroplethCalc) {
   } = mapColorMapping(trace, layout, ...colorDomain(trace, calc));
   const lut = buildColorscaleLUT(scale);
   const rgba = new Float32Array(calc.polygons.length * 4);
+  const opacity = getIn(trace, 'marker.opacity');
+  const selected = selectedPoints ? new Set(selectedPoints) : undefined;
+  const on = selectionMarker(trace, 'selected')?.opacity;
+  const off = selectionMarker(trace, 'unselected')?.opacity;
   let i = 0;
   for (const region of calc.regions) {
+    const own = Number((isArrayLike(opacity) ? opacity[region.index] : opacity) ?? 1);
+    const alpha = selected
+      ? selected.has(region.index)
+        ? (on ?? own)
+        : (off ?? own * DESELECT_DIM)
+      : own;
     const t = max > min ? Math.max(0, Math.min(1, (region.z - min) / (max - min))) : 0.5;
     const offset = 4 * Math.round(t * 255);
     for (const _polygon of region.polygons) {
-      for (let ch = 0; ch < 4; ch++) rgba[i++] = lut[offset + ch]! / 255;
+      for (let ch = 0; ch < 3; ch++) rgba[i++] = lut[offset + ch]! / 255;
+      rgba[i++] = (lut[offset + 3]! * alpha) / 255;
     }
   }
   return rgba;
@@ -236,7 +283,7 @@ class ChoroplethMapView {
     }
     this.#viewport = viewport;
     const data = {
-      color: colors(trace, ctx.fullLayout, calc),
+      color: colors(trace, ctx.fullLayout, calc, ctx.selectedPoints),
       opacity: Number(trace['opacity'] ?? 1),
     };
     const geometry = { x: calc.x, y: calc.y, rings: calc.rings, polygons: calc.polygons };
@@ -279,6 +326,9 @@ export const choroplethmap: SyncTraceModule<ChoroplethCalc, typeof schema.childr
       'zmax',
       'colorscale',
       'reversescale',
+      'marker.opacity',
+      'selected.marker.opacity',
+      'unselected.marker.opacity',
       'below',
     ])
       coerce(field);
@@ -315,7 +365,7 @@ export const choroplethmap: SyncTraceModule<ChoroplethCalc, typeof schema.childr
       const item = calc.regions[i]!;
       if (
         item.polygons.some(
-          ([outer, ...holes]) =>
+          ({ rings: [outer, ...holes] }) =>
             outer &&
             pointInPolygon(x, y, outer) &&
             !holes.some((hole) => pointInPolygon(x, y, hole)),
@@ -335,9 +385,23 @@ export const choroplethmap: SyncTraceModule<ChoroplethCalc, typeof schema.childr
     }
     return [];
   },
+  selectPoints: (calc, _trace, query) => {
+    if (!calc.view) return [];
+    const contains = mapSelection(calc.view.viewport, query);
+    const selected: number[] = [];
+    for (const region of calc.regions) {
+      if (region.center === undefined)
+        region.center = regionCenter(region.polygons.map((polygon) => polygon.coordinates));
+      const point = region.center;
+      if (point && contains(...point)) selected.push(region.index);
+    }
+    return selected;
+  },
   eventData: (calc, _trace, index) => {
     const item = calc.regions.find((r) => r.index === index);
-    return item ? { location: item.id, z: item.z, properties: item.properties } : {};
+    if (!item) return {};
+    const [lon, lat] = item.center ?? [];
+    return { location: item.id, z: item.z, properties: item.properties, lon, lat };
   },
 };
 

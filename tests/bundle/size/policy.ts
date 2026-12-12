@@ -1492,6 +1492,14 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     cause:
       'The 1.84 kB map layout adapter translates raster and GeoJSON styles and supplies the default symbol marker. It loads only when a map declares layout layers.',
   },
+  {
+    id: 'map-overlay-lazy',
+    from: 'new',
+    to: '2.8 kB',
+    date: '2026-12-11',
+    cause:
+      'The 2.49 kB tile-map overlay and basemap style load when a map opens. Deferring the renderer offsets selection styling and hit testing in the initial map entry.',
+  },
 ];
 
 /** Fewest characters a cause can have and still say what grew. */

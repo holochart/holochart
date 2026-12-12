@@ -130,6 +130,7 @@ export const LAZY_PARTS = [
   'calc-host',
   'geo-projections',
   'map-layout-layers',
+  'map-overlay',
   'geo-globe',
   'geo-globe-flow',
   'geo-globe-elevation',
@@ -311,6 +312,12 @@ const GEO_DATA_MODULE =
 export function lazyPartOf(moduleId: string): string | undefined {
   if (/[\\/]traces-map[\\/](?:dist[\\/]layers-[\w-]+\.js|src[\\/]layers\.ts)$/.test(moduleId))
     return 'map-layout-layers';
+  if (
+    /[\\/]traces-map[\\/](?:dist[\\/]map-overlay-[\w-]+\.js|src[\\/]map-(?:overlay|style)\.ts)$/.test(
+      moduleId,
+    )
+  )
+    return 'map-overlay';
   if (TEXT_ENGINE_MODULE.test(moduleId)) return 'text-engine';
   if (PDF_EXPORT_MODULE.test(moduleId)) return 'pdf-export';
   if (SVG_EXPORT_MODULE.test(moduleId)) return 'svg-export';
@@ -519,6 +526,13 @@ const PACKAGES: readonly SizeEntry[] = [
 ];
 
 export const SIZE_ENTRIES: readonly SizeEntry[] = [
+  {
+    id: 'map-overlay-lazy',
+    name: 'MapLibre overlay and basemap style (lazy chunk of tile maps)',
+    limit: '2.8 kB',
+    lazyOf: 'traces-map',
+    lazyPart: 'map-overlay',
+  },
   {
     id: 'map-layout-layers-lazy',
     name: 'GeoJSON and raster layout layers (lazy chunk of tile maps)',

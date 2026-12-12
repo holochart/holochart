@@ -57,8 +57,22 @@ export const linkedMaps: core.FigureInput<holochartMap.TracesMap> = {
   data: [
     { type: 'densitymap', lon: [0], lat: [40], coloraxis: 'coloraxis2' },
     { type: 'densitymapbox', lon: [5], lat: [40], coloraxis: 'coloraxis2' },
-    { type: 'choroplethmap', locations: ['one'], z: [5], coloraxis: 'coloraxis2' },
+    {
+      type: 'choroplethmap',
+      locations: ['one'],
+      z: [5],
+      coloraxis: 'coloraxis2',
+      selectedpoints: [0],
+      selected: { marker: { opacity: 1 } },
+    },
     { type: 'choroplethmapbox', locations: ['one'], z: [20], coloraxis: 'coloraxis2' },
+    {
+      type: 'scattermapbox',
+      lon: [0, 5],
+      lat: [40, 41],
+      selectedpoints: [0],
+      unselected: { marker: { color: 'gray', opacity: 0.5, size: 8 } },
+    },
   ],
   layout: { coloraxis2: { cmin: 0, cmax: 20, colorscale: 'Viridis' } },
 };

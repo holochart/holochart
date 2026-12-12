@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { setMapBasemapCredentials } from './basemaps.ts';
 import { mapLayers } from './layers.ts';
-import { mercator, readMapLayout, resolveMapStyle } from './layout.ts';
+import { mercator, readMapLayout } from './layout.ts';
+import { resolveMapStyle } from './map-style.ts';
 
 const BASE = 'https://dashboard.example.test/widgets/';
 describe('tile map layout', () => {

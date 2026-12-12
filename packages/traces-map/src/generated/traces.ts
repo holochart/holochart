@@ -78,10 +78,52 @@ export type ChoroplethmapTrace = CommonTraceAttributes &
      */
     reversescale?: boolean;
     /**
+     * Region appearance.
+     */
+    marker?: ChoroplethmapTraceMarker;
+    /**
+     * Region style during a selection.
+     */
+    selected?: ChoroplethmapTraceSelected;
+    /**
+     * Region style during a selection.
+     */
+    unselected?: ChoroplethmapTraceSelected;
+    /**
      * Accepted for compatibility. Traces draw above the basemap.
      */
     below?: string;
   };
+
+/**
+ * Region appearance.
+ */
+export interface ChoroplethmapTraceMarker {
+  /**
+   * Opacity shared by regions or one per location.
+   *
+   * Range: 0 – 1
+   *
+   * @defaultValue `1`
+   */
+  opacity?: PerPointNumber;
+}
+
+/**
+ * Region style during a selection.
+ */
+export interface ChoroplethmapTraceSelected {
+  marker?: ChoroplethmapTraceSelectedMarker;
+}
+
+export interface ChoroplethmapTraceSelectedMarker {
+  /**
+   * Opacity of these marks during a selection.
+   *
+   * Range: 0 – 1
+   */
+  opacity?: number;
+}
 
 /**
  * GeoJSON regions colored by value on a Web Mercator tile map.
@@ -148,6 +190,18 @@ export type ChoroplethmapboxTrace = CommonTraceAttributes &
      * Reverse the color range.
      */
     reversescale?: boolean;
+    /**
+     * Region appearance.
+     */
+    marker?: ChoroplethmapTraceMarker;
+    /**
+     * Region style during a selection.
+     */
+    selected?: ChoroplethmapTraceSelected;
+    /**
+     * Region style during a selection.
+     */
+    unselected?: ChoroplethmapTraceSelected;
     /**
      * Accepted for compatibility. Traces draw above the basemap.
      */
@@ -382,6 +436,14 @@ export type ScattermapTrace = CommonTraceAttributes &
      */
     marker?: ScattermapTraceMarker;
     /**
+     * Point style during a selection.
+     */
+    selected?: ScattermapTraceSelected;
+    /**
+     * Point style during a selection.
+     */
+    unselected?: ScattermapTraceSelected;
+    /**
      * Line appearance.
      */
     line?: ScattermapTraceLine;
@@ -415,6 +477,32 @@ export interface ScattermapTraceMarker {
    * @defaultValue `1`
    */
   opacity?: PerPointNumber;
+}
+
+/**
+ * Point style during a selection.
+ */
+export interface ScattermapTraceSelected {
+  marker?: ScattermapTraceSelectedMarker;
+}
+
+export interface ScattermapTraceSelectedMarker {
+  /**
+   * Opacity of these marks during a selection.
+   *
+   * Range: 0 – 1
+   */
+  opacity?: number;
+  /**
+   * Marker color during a selection.
+   */
+  color?: string;
+  /**
+   * Marker diameter in pixels during a selection.
+   *
+   * Minimum: 0
+   */
+  size?: number;
 }
 
 /**
@@ -488,6 +576,14 @@ export type ScattermapboxTrace = CommonTraceAttributes &
      * Point appearance.
      */
     marker?: ScattermapTraceMarker;
+    /**
+     * Point style during a selection.
+     */
+    selected?: ScattermapTraceSelected;
+    /**
+     * Point style during a selection.
+     */
+    unselected?: ScattermapTraceSelected;
     /**
      * Line appearance.
      */

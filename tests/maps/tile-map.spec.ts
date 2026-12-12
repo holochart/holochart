@@ -846,9 +846,46 @@ test('untrusted figures draw inline GeoJSON and skip remote layout sources', asy
   expect(requests).toEqual([]);
 });
 
+test('destroying a chart while the map renderer loads leaves no MapLibre context', async ({
+  page,
+}) => {
+  let release!: () => void;
+  const hold = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let requestStarted!: () => void;
+  const requested = new Promise<void>((resolve) => {
+    requestStarted = resolve;
+  });
+  await page.route('**/src/map-overlay.ts', async (route) => {
+    requestStarted();
+    await hold;
+    await route.continue();
+  });
+  try {
+    await page.goto(fixture, { waitUntil: 'commit' });
+    await requested;
+    await page.waitForFunction(() => !!(window as unknown as { mapHarness?: Harness }).mapHarness);
+    expect(
+      await page.evaluate(() => (window as unknown as { mapHarness: Harness }).mapHarness.remove()),
+    ).toBe(0);
+    const loaded = page.waitForResponse((response) =>
+      new URL(response.url()).pathname.endsWith('/src/map-overlay.ts'),
+    );
+    release();
+    const response = await loaded;
+    await page.evaluate((url) => import(url).then(() => true), response.url());
+    await expect(page.locator('.maplibregl-canvas')).toHaveCount(0);
+  } finally {
+    release();
+  }
+});
+
 test('box selection reports scattermap indices in container coordinates', async ({ page }) => {
   await start(page, '?select');
-  const rect = (await page.locator('#chart').boundingBox())!;
+  const chart = page.locator('#chart');
+  const rect = (await chart.boundingBox())!;
+  const screenshot = async () => PNG.sync.read(await chart.screenshot());
   await page.mouse.move(rect.x + 295, rect.y + 192);
   await page.mouse.down();
   await page.mouse.move(rect.x + 340, rect.y + 232, { steps: 5 });
@@ -860,4 +897,105 @@ test('box selection reports scattermap indices in container coordinates', async 
       ),
     )
     .toContainEqual([0]);
+  await expect.poll(async () => pixel(await screenshot(), 292, 153)[1]).toBeGreaterThan(190);
+  expect(pixel(await screenshot(), 320, 210)).toEqual([224, 0, 36]);
+  await page.mouse.dblclick(rect.x + 300, rect.y + 200);
+  await expect.poll(async () => pixel(await screenshot(), 292, 153)).toEqual([224, 0, 36]);
+});
+
+test('scattermap styling follows initial, restyled and interactive selections', async ({
+  page,
+}) => {
+  await start(page, '?legacy&markerSelection&select');
+  const chart = page.locator('#chart');
+  const screenshot = async () => PNG.sync.read(await chart.screenshot());
+  const receive = (selectedpoints: unknown[]) =>
+    page.evaluate(
+      (points) =>
+        (window as unknown as { mapHarness: Harness }).mapHarness.restyle({
+          selectedpoints: points,
+        }),
+      selectedpoints,
+    );
+  const green = [20, 110, 48];
+  const red = [224, 0, 36];
+  const white = [255, 255, 255];
+  const initial = await screenshot();
+  expect(pixel(initial, 292, 153)).toEqual(green);
+  expect(pixel(initial, 304, 153)).toEqual(green);
+  const [r, g, b] = pixel(initial, 320, 210);
+  expect(r).toBeGreaterThan(170);
+  expect(g).toBeLessThan(185);
+  expect(b).toBeGreaterThan(190);
+  expect(pixel(initial, 330, 210)).toEqual(white);
+
+  await receive([[]]);
+  expect(pixel(await screenshot(), 292, 153)).not.toEqual(green);
+  await receive([null]);
+  expect(pixel(await screenshot(), 320, 210)).toEqual(red);
+
+  const chartBox = (await chart.boundingBox())!;
+  await page.mouse.move(chartBox.x + 295, chartBox.y + 192);
+  await page.mouse.down();
+  await page.mouse.move(chartBox.x + 340, chartBox.y + 232, { steps: 6 });
+  await page.mouse.up();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => (window as unknown as { mapHarness: Harness }).mapHarness.events.selectedSamples,
+      ),
+    )
+    .toContainEqual([expect.objectContaining({ pointNumber: 0, lon: 0, lat: 0 })]);
+  await expect.poll(async () => pixel(await screenshot(), 320, 210)).toEqual(green);
+});
+
+test('choroplethmap lasso selects region centers and styles the original location indices', async ({
+  page,
+}) => {
+  await start(page, '?region&regionSelection&lasso&legacy');
+  const chart = page.locator('#chart');
+  const screenshot = async () => PNG.sync.read(await chart.screenshot());
+  const receive = (selectedpoints: unknown[]) =>
+    page.evaluate(
+      (points) =>
+        (window as unknown as { mapHarness: Harness }).mapHarness.restyle({
+          selectedpoints: points,
+        }),
+      selectedpoints,
+    );
+  const red = [186, 49, 25];
+  const blue = [24, 113, 188];
+  const initial = await screenshot();
+  const east = pixel(initial, 420, 210);
+  expect(pixel(initial, 175, 210)).toEqual(red);
+  expect(pixel(initial, 206, 210)).toEqual([255, 255, 255]);
+
+  // The west region's selection point lies inside its hole. The lasso stays inside that hole.
+  const rect = (await chart.boundingBox())!;
+  const move = (x: number, y: number) => page.mouse.move(rect.x + x, rect.y + y, { steps: 5 });
+  await move(198, 201);
+  await page.mouse.down();
+  await move(214, 201);
+  await move(214, 219);
+  await move(198, 219);
+  await move(198, 201);
+  await page.mouse.up();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => (window as unknown as { mapHarness: Harness }).mapHarness.events.selectedSamples,
+      ),
+    )
+    .toContainEqual([{ pointNumber: 2, lon: -20, lat: 0, location: 'west', z: 1 }]);
+  const selected = await screenshot();
+  expect(pixel(selected, 175, 210)).toEqual(red);
+  expect(pixel(selected, 420, 210)[0]).toBeGreaterThan(east[0]!);
+
+  await receive([[0]]);
+  const restyled = await screenshot();
+  expect(pixel(restyled, 420, 210)).toEqual(blue);
+  expect(pixel(restyled, 175, 210)[1]).toBeGreaterThan(red[1]!);
+  await receive([null]);
+  expect(pixel(await screenshot(), 175, 210)).toEqual(red);
+  expect(pixel(await screenshot(), 420, 210)).toEqual(east);
 });

@@ -92,6 +92,9 @@ export type ChoroplethmapboxTrace = CommonTraceAttributes & DomainTraceAttribute
     zmin?: number;
     zmax?: number;
     reversescale?: boolean;
+    marker?: ChoroplethmapTraceMarker;
+    selected?: ChoroplethmapTraceSelected;
+    unselected?: ChoroplethmapTraceSelected;
     below?: string;
 };
 
@@ -110,8 +113,27 @@ export type ChoroplethmapTrace = CommonTraceAttributes & DomainTraceAttributes &
     zmin?: number;
     zmax?: number;
     reversescale?: boolean;
+    marker?: ChoroplethmapTraceMarker;
+    selected?: ChoroplethmapTraceSelected;
+    unselected?: ChoroplethmapTraceSelected;
     below?: string;
 };
+
+// @public
+export interface ChoroplethmapTraceMarker {
+    opacity?: PerPointNumber;
+}
+
+// @public
+export interface ChoroplethmapTraceSelected {
+    // (undocumented)
+    marker?: ChoroplethmapTraceSelectedMarker;
+}
+
+// @public (undocumented)
+export interface ChoroplethmapTraceSelectedMarker {
+    opacity?: number;
+}
 
 // Warning: (ae-forgotten-export) The symbol "Calc" needs to be exported by the entry point index.d.ts
 // Warning: (ae-forgotten-export) The symbol "schema$1" needs to be exported by the entry point index.d.ts
@@ -157,6 +179,9 @@ export type DensitymapTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & DomainT
     reversescale?: boolean;
     text?: PerPoint<number | string>;
 };
+
+// @public (undocumented)
+type GeoRings = readonly (readonly (readonly number[])[])[];
 
 // @public
 export const mapAttributes: ObjectNode<    {
@@ -212,10 +237,19 @@ interface MapScatterCalc {
 }
 
 // @public (undocumented)
-type Polygon = Float64Array[];
+interface Polygon {
+    // Warning: (ae-forgotten-export) The symbol "GeoRings" needs to be exported by the entry point index.d.ts
+    //
+    // (undocumented)
+    coordinates: GeoRings;
+    // (undocumented)
+    rings: Float64Array[];
+}
 
 // @public (undocumented)
 interface Region {
+    // (undocumented)
+    center?: [number, number] | null;
     // (undocumented)
     id: number | string;
     // (undocumented)
@@ -251,6 +285,8 @@ export type ScattermapboxTrace = CommonTraceAttributes & DomainTraceAttributes &
     fillcolor?: string;
     below?: string;
     marker?: ScattermapTraceMarker;
+    selected?: ScattermapTraceSelected;
+    unselected?: ScattermapTraceSelected;
     line?: ScattermapTraceLine;
     text?: PerPoint<number | string>;
 };
@@ -267,6 +303,8 @@ export type ScattermapTrace = CommonTraceAttributes & DomainTraceAttributes & {
     fillcolor?: string;
     below?: string;
     marker?: ScattermapTraceMarker;
+    selected?: ScattermapTraceSelected;
+    unselected?: ScattermapTraceSelected;
     line?: ScattermapTraceLine;
     text?: PerPoint<number | string>;
 };
@@ -282,6 +320,19 @@ export interface ScattermapTraceMarker {
     color?: PerPointColor;
     opacity?: PerPointNumber;
     size?: PerPointNumber;
+}
+
+// @public
+export interface ScattermapTraceSelected {
+    // (undocumented)
+    marker?: ScattermapTraceSelectedMarker;
+}
+
+// @public (undocumented)
+export interface ScattermapTraceSelectedMarker {
+    color?: string;
+    opacity?: number;
+    size?: number;
 }
 
 // @public (undocumented)
@@ -421,6 +472,19 @@ readonly colorscale: AttrSpec<unknown, unknown>;
 readonly zmin: AttrSpec<number, number | undefined>;
 readonly zmax: AttrSpec<number, number | undefined>;
 readonly reversescale: AttrSpec<boolean, boolean | undefined>;
+readonly marker: ObjectNode<    {
+readonly opacity: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
+}>;
+readonly selected: ObjectNode<    {
+readonly marker: ObjectNode<    {
+readonly opacity: AttrSpec<number, number | undefined>;
+}>;
+}>;
+readonly unselected: ObjectNode<    {
+readonly marker: ObjectNode<    {
+readonly opacity: AttrSpec<number, number | undefined>;
+}>;
+}>;
 readonly below: AttrSpec<string, string | undefined>;
 readonly coloraxis: AttrSpec<"coloraxis" | `coloraxis${number}`, "coloraxis" | `coloraxis${number}`>;
 readonly showscale: AttrSpec<boolean, boolean>;
@@ -551,6 +615,20 @@ readonly marker: ObjectNode<    {
 readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
 readonly opacity: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
+}>;
+readonly selected: ObjectNode<    {
+readonly marker: ObjectNode<    {
+readonly opacity: AttrSpec<number, number | undefined>;
+readonly color: AttrSpec<string, string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+}>;
+}>;
+readonly unselected: ObjectNode<    {
+readonly marker: ObjectNode<    {
+readonly opacity: AttrSpec<number, number | undefined>;
+readonly color: AttrSpec<string, string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+}>;
 }>;
 readonly line: ObjectNode<    {
 readonly color: AttrSpec<string, string | undefined>;

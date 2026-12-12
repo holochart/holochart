@@ -1,6 +1,7 @@
 import {
   attr,
   commonTraceAttributes,
+  isArrayLike,
   toNumber,
   toRGBA,
   type FullTrace,
@@ -9,9 +10,9 @@ import {
   createLazyFillPrimitive,
   LinePrimitive,
   MarkerSet,
-  pointInPolygon,
   type FillGeometryInput,
   type LazyFillPrimitive,
+  type MarkerData,
   type Viewport,
   type ViewportRect,
 } from '@mk7s/holochart-render';
@@ -30,6 +31,7 @@ import {
   supplyMapLayout,
 } from './layout.ts';
 import { projectMapPoint } from './view.ts';
+import { DESELECT_DIM, mapSelection, scatterSelectionStyle, selectionMarker } from './selection.ts';
 
 const schema = attr.object({
   ...commonTraceAttributes,
@@ -87,6 +89,8 @@ const schema = attr.object({
     },
     { editType: 'style', description: 'Point appearance.' },
   ),
+  selected: scatterSelectionStyle,
+  unselected: scatterSelectionStyle,
   line: attr.object(
     {
       color: attr.color({ editType: 'style', description: 'Line color.' }),
@@ -198,6 +202,63 @@ const fallback: NonNullable<ReturnType<typeof toRGBA>> = [0.12, 0.36, 0.72, 1];
 const color = (v: unknown) => (typeof v === 'string' ? toRGBA(v) : null) ?? fallback;
 const number = (v: unknown, dflt: number) =>
   typeof v === 'number' && Number.isFinite(v) ? v : dflt;
+/** Only expand the marker attributes that a selection actually changes. */
+function styleSelection(
+  data: Pick<MarkerData, 'color' | 'opacity' | 'size'>,
+  trace: FullTrace,
+  selectedPoints: readonly number[],
+  count: number,
+  traceOpacity: number,
+) {
+  const on = selectionMarker(trace, 'selected');
+  const off = selectionMarker(trace, 'unselected');
+  const selected = new Set(selectedPoints);
+  const at = (value: number | ArrayLike<number> | undefined, i: number, fallback: number) =>
+    isArrayLike(value) ? (value[i] ?? fallback) : (value ?? fallback);
+
+  if (
+    (!on && !off) ||
+    isArrayLike(data.opacity) ||
+    on?.opacity !== undefined ||
+    off?.opacity !== undefined
+  ) {
+    const base = data.opacity;
+    data.opacity = Float32Array.from({ length: count }, (_, i) => {
+      const opacity = at(base, i, traceOpacity);
+      const override = (selected.has(i) ? on : off)?.opacity;
+      return override === undefined
+        ? opacity * (selected.has(i) ? 1 : DESELECT_DIM)
+        : override * traceOpacity;
+    });
+  }
+
+  if (on?.size !== undefined || off?.size !== undefined) {
+    const base = data.size;
+    data.size = Float32Array.from(
+      { length: count },
+      (_, i) => (selected.has(i) ? on : off)?.size ?? at(base, i, 8),
+    );
+  }
+
+  if (on?.color || off?.color) {
+    const base = data.color ?? fallback;
+    const selectedColor = on?.color ? color(on.color) : undefined;
+    const unselectedColor = off?.color ? color(off.color) : undefined;
+    const colors = new Float32Array(count * 4);
+    for (let i = 0; i < count; i++) {
+      const start = i * 4;
+      const original =
+        base instanceof Float32Array
+          ? start + 4 <= base.length
+            ? base.subarray(start, start + 4)
+            : fallback
+          : base;
+      colors.set((selected.has(i) ? selectedColor : unselectedColor) ?? original, start);
+    }
+    data.color = colors;
+  }
+}
+
 const warnedBelow = new WeakSet<Viewport>();
 class ScatterMapView {
   #markers: MarkerSet | undefined;
@@ -289,6 +350,8 @@ class ScatterMapView {
             ? Float32Array.from(numbers(o), (n) => opacity * number(n, 1))
             : opacity * number(o, 1),
       };
+      if (ctx.selectedPoints)
+        styleSelection(data, trace, ctx.selectedPoints, calc.x.length, opacity);
       if (!this.#markers) {
         this.#markers = new MarkerSet(ctx.primitives, data);
         ctx.add(this.#markers, viewport);
@@ -334,6 +397,12 @@ export const scattermap: SyncTraceModule<MapScatterCalc, typeof schema.children>
       'marker.color',
       'marker.size',
       'marker.opacity',
+      'selected.marker.color',
+      'selected.marker.size',
+      'selected.marker.opacity',
+      'unselected.marker.color',
+      'unselected.marker.size',
+      'unselected.marker.opacity',
       'line.color',
       'line.width',
       'text',
@@ -368,21 +437,10 @@ export const scattermap: SyncTraceModule<MapScatterCalc, typeof schema.children>
   eventData: (calc, _trace, i) => ({ lon: calc.lon[i], lat: calc.lat[i] }),
   selectPoints: (calc, trace, query) => {
     if (!calc.view || !String(trace['mode'] ?? 'markers').includes('markers')) return [];
-    const q = query.pixels ?? query;
-    const points = q.polygon && Float64Array.from(q.polygon.flatMap(([x, y]) => [x, y]));
+    const contains = mapSelection(calc.view.viewport, query);
     const selected: number[] = [];
     for (let i = 0; i < calc.x.length; i++) {
-      const p = position(calc, i, trace);
-      if (!p) continue;
-      const { px: x } = p,
-        y = calc.view.height - p.py;
-      if (
-        x >= q.x[0] &&
-        x <= q.x[1] &&
-        y >= q.y[0] &&
-        y <= q.y[1] &&
-        (!points || pointInPolygon(x, y, points))
-      )
+      if (Number.isFinite(calc.x[i]! + calc.y[i]!) && contains(calc.lon[i]!, calc.lat[i]!))
         selected.push(i);
     }
     return selected;

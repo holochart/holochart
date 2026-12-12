@@ -98,6 +98,13 @@ Set one `radius` for every density sample, or pass an array aligned with `lon` a
 Missing, invalid or nonpositive entries in a radius array contribute no density. Positive
 entries are limited to 1–100 CSS pixels.
 
+Box and lasso gestures select visible scatter markers or choropleth regions. A region is
+selected when the gesture contains the center of its largest polygon. Selection events carry
+the original point or location index and its longitude and latitude. Set `selectedpoints`
+to select by index from code. An empty array applies the unselected style to every mark.
+Pass `null` to clear the selection. Scatter selection styles control marker color, size and
+opacity. Choropleth selection styles control region opacity.
+
 On a density map, hover reports the closest sample's `lon`, `lat` and supplied `z` weight.
 Use the same fields in `hovertemplate`, along with `%{radius}` for the sample radius.
 

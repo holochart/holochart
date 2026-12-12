@@ -220,6 +220,37 @@ const geojsonLayers = [
     sourceattribution: 'Remote GeoJSON fixture',
   },
 ];
+const selectingRegions = params.has('regionSelection');
+const box = (west: number, south: number, east: number, north: number) => [
+  [west, south],
+  [east, south],
+  [east, north],
+  [west, north],
+  [west, south],
+];
+const selectionRegions = {
+  type: 'FeatureCollection',
+  features: [
+    {
+      type: 'Feature',
+      id: 'east',
+      properties: { label: 'East' },
+      geometry: {
+        type: 'MultiPolygon',
+        coordinates: [[box(35, -2, 39, 2)], [box(10, -8, 26, 8)]],
+      },
+    },
+    {
+      type: 'Feature',
+      id: 'west',
+      properties: { label: 'West' },
+      geometry: {
+        type: 'Polygon',
+        coordinates: [box(-28, -8, -12, 8), box(-22, -2, -18, 2)],
+      },
+    },
+  ],
+};
 const chart = createChart(document.querySelector<HTMLElement>('#chart')!, {
   data: params.has('region')
     ? [
@@ -232,6 +263,19 @@ const chart = createChart(document.querySelector<HTMLElement>('#chart')!, {
             [0, '#02729b'],
             [1, '#02729b'],
           ],
+          ...(selectingRegions && {
+            locations: ['east', 'missing', 'west'],
+            z: [5, 100, 1],
+            geojson: params.get('geojson') ?? selectionRegions,
+            colorscale: [
+              [0, '#ba3119'],
+              [1, '#1871bc'],
+            ],
+            marker: { opacity: [0.8, 0, 1] },
+            selected: { marker: { opacity: 1 } },
+            unselected: { marker: { opacity: 0.25 } },
+            showscale: false,
+          }),
           ...(colorbars === 'region' && {
             locations: ['district', 'east', 'missing'],
             z: [1, 3, 90],
@@ -281,6 +325,11 @@ const chart = createChart(document.querySelector<HTMLElement>('#chart')!, {
                   mode: 'markers',
                   text: ['Origin', 'West', 'East', 'Missing coordinates'],
                   marker: { color: '#e00024', size: 18 },
+                  ...(params.has('markerSelection') && {
+                    selectedpoints: [1],
+                    selected: { marker: { color: '#146e30', opacity: 1, size: 30 } },
+                    unselected: { marker: { color: '#48298c', opacity: 0.4, size: 10 } },
+                  }),
                 },
           ],
   layout: {
@@ -326,6 +375,7 @@ const chart = createChart(document.querySelector<HTMLElement>('#chart')!, {
         colorbar: { ...bar, y: 1, yanchor: 'top' },
       },
     }),
+    ...(params.has('lasso') && { dragmode: 'lasso' as const }),
     ...(params.has('select') && { dragmode: 'select' as const }),
   },
   config: { untrusted: params.has('untrusted'), sharedRenderer: true, pixelRatio: 1 },
@@ -336,6 +386,7 @@ const events: Record<string, unknown[]> = {
   hover: [],
   hoveredSamples: [],
   selected: [],
+  selectedSamples: [],
 };
 chart.on('relayout', (e) => events.relayout!.push(e));
 chart.on('relayouting', (e) => events.relayouting!.push(e));
@@ -345,7 +396,18 @@ chart.on('hover', ({ points }) => {
     points.map(({ pointNumber, lon, lat, z }) => ({ pointNumber, lon, lat, z })),
   );
 });
-chart.on('selected', (e) => events.selected!.push(e.points.map(({ pointNumber }) => pointNumber)));
+chart.on('selected', ({ points }) => {
+  events.selected!.push(points.map(({ pointNumber }) => pointNumber));
+  events.selectedSamples!.push(
+    points.map(({ pointNumber, lon, lat, location, z }) => ({
+      pointNumber,
+      lon,
+      lat,
+      location,
+      z,
+    })),
+  );
+});
 Object.assign(window, {
   mapHarness: {
     ready: chart.ready,

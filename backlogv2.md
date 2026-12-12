@@ -2005,9 +2005,8 @@ ADR-027 (accepted) chooses MapLibre as an optional peer with a DOM layer. Spike 
 1M markers at 6.8 ms on an overlay canvas and found the nine-map context limit.
 
 - [x] New package `@mk7s/holochart-traces-map` with `layout.map` and the three traces.
-- [ ] Camera sync both ways; hover, selection and `relayout` events in map coordinates (V2-B6).
-      Two-way camera sync, hover on all three traces, and scatter selection are implemented.
-      Selection parity and the full documentation example set remain open.
+- [x] Two-way camera sync and `relayout` events in map coordinates (V2-B6). All three
+      traces support hover. Scatter markers and choropleth regions support selection.
 - [x] `densitymap` on a half-float render target, with a tested 8-bit fallback.
 - [x] Style and tile-provider configuration with no default third-party request.
 - [x] Accept legacy `*mapbox` trace names as aliases on `layout.map`.
@@ -2018,9 +2017,9 @@ ADR-027 (accepted) chooses MapLibre as an optional peer with a DOM layer. Spike 
 Acceptance: Plotly's tile-map documentation examples render, pan and hover.
 
 The local suite covers raster-tile requests intercepted by a fixture, point, region and density
-hover, scatter selection, both density paths, camera updates, bounded tile readiness and context
-disposal. The full Plotly example set, public provider
-network checks, image export and dashboard stress coverage remain open.
+hover, scatter and choropleth selection, both density paths, camera updates, bounded tile
+readiness and context disposal. The full Plotly example set, public provider network checks,
+image export and dashboard stress coverage remain open.
 
 **Published types (2026-12-11).** The map package uses inline references for its private
 MapLibre types. The only change to the shipped declaration is the removal of the bare
@@ -2176,8 +2175,24 @@ The map ESM bundle measures 141,822 bytes gzipped against its 142,000-byte budge
 layout-layer chunk measures 1,838 bytes against its new 2,100-byte budget. Core + scatter and
 basic remain over budget by 367 and 305 bytes, respectively.
 
-Selection parity and the full documentation example set remain open. Authenticated provider
-checks still need credentials.
+**Tile-map selection (2026-12-12).** Box and lasso gestures select scatter markers and
+choropleth regions, including their legacy aliases. Choropleth selection uses the center of the
+largest polygon and reports the original location index, longitude, latitude and region value.
+`selectedpoints`, `selected.marker` and `unselected.marker` control selection styling. An empty
+selection applies the unselected style to every mark. MapLibre's renderer and basemap styles
+load when a map opens. The tile-map ESM entry measures 140,945 bytes gzipped against its
+142,000-byte budget, and the lazy renderer measures 2,487 bytes against 2,800. Core + scatter
+and basic remain over budget by 367 and 305 bytes, respectively.
+[Plotly choroplethmap reference](https://plotly.com/javascript/reference/choroplethmap/).
+
+All 30 map cases passed in each of Chromium, Firefox and WebKit. The Chromium bundle suite
+passed 81 cases with one skip. The 24 map and bundle-policy unit tests, API reports, docs and
+schema checks, and lint for all 19 packed packages passed. The broader interaction suite is
+running. The packed webpack and Next webpack fixtures reached their 110-second subprocess
+limits and are being retried.
+
+Map image export with attribution is next. The full documentation example set and dashboard
+stress coverage remain open. Authenticated provider checks still need credentials.
 
 ### V2-E4 — Ternary subplot and `scatterternary` · P1 · L
 
