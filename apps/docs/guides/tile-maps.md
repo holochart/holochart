@@ -50,8 +50,8 @@ await chart.ready;
 ```
 
 Give the container a nonzero height. Omit `style` or use `white-bg` to make **no tile
-requests**. To add streets, pass your tile provider's MapLibre style URL or style object in
-`layout.map.style`. Inline styles and relative style URLs work too. You can also set
+requests**. Select a named basemap or pass a provider's MapLibre style URL or style object
+in `layout.map.style`. Inline styles and relative style URLs work too. You can also set
 `layout.map.layers` to raster sources with `sourcetype: 'raster'`, a `source` array of XYZ URL
 templates, and optional `sourceattribution` and `opacity`. Use your own tile service for load
 tests, heavy dashboards, or offline deployment. [MapLibre style reference](https://maplibre.org/maplibre-style-spec/).
@@ -60,6 +60,26 @@ The explicit `open-street-map` style uses the public OpenStreetMap raster servic
 attribution. Only choose it when your use meets that service's rules. It is never a fallback. The
 standard OSM service does not allow bulk downloads or offline map packs. An offline app can serve
 a local style, tiles, sprites and fonts instead. [OpenStreetMap tile usage policy](https://operations.osmfoundation.org/policies/tiles/).
+
+Set credentials in the app before creating charts. The credentials stay outside the figure.
+An alias without its required credentials displays a blank basemap and a warning.
+
+```ts
+import { setMapBasemapCredentials } from '@mk7s/holochart/map';
+
+setMapBasemapCredentials({
+  cartoKey: 'YOUR_CARTO_BROWSER_KEY',
+  arcgisToken: 'YOUR_ARCGIS_BASEMAPS_TOKEN',
+});
+```
+
+- CARTO's Voyager style serves `basic`, `streets`, `outdoors` and `carto-voyager`.
+  Positron serves `light` and `carto-positron`. Dark Matter serves `dark` and
+  `carto-darkmatter`. The three `carto-*` names also accept a `-nolabels` suffix.
+  [CARTO Basemaps API keys](https://www.carto.com/basemaps/apikey/).
+- ArcGIS Imagery Standard serves `satellite`. ArcGIS Imagery with labels serves
+  `satellite-streets`. The token needs the Basemap Styles privilege.
+  [ArcGIS basemap styles and attribution](https://developers.arcgis.com/documentation/mapping-and-location-services/mapping/basemaps/arcgis-styles/).
 
 ## Compatibility
 
@@ -86,8 +106,8 @@ A slow tile does not block `chart.ready` indefinitely.
 
 The first version is Mercator only with world copies off. Traces always draw above basemap
 layers, so Plotly's `below` ordering is not supported. If a region crosses the antimeridian,
-supply GeoJSON split at the seam. Not all Plotly style aliases, layer types, and trace
-attributes are implemented. Mixing tile maps and interactive non-map subplots, static image
+supply GeoJSON split at the seam. Tile layers added through `layout.map.layers` support
+raster sources. Mixing tile maps and interactive non-map subplots, static image
 exports, classic script tags and the Python widget are not yet verified or supported targets.
 
 Each map uses one WebGL context in addition to Holochart's rendering contexts. Set

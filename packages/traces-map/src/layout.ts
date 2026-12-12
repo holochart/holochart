@@ -6,6 +6,7 @@ import {
   type FullTrace,
   type LayoutDefaultsContext,
 } from '@mk7s/holochart-core';
+import { resolveNetworkBasemap } from './basemaps.ts';
 
 // Keep the optional peer scoped to the private type so the declaration bundler can erase it.
 type StyleSpecification = import('maplibre-gl').StyleSpecification;
@@ -50,7 +51,7 @@ export const mapAttributes = attr.subplotObject(
     style: attr.any({
       editType: 'plot',
       description:
-        'A MapLibre style object or HTTP(S) style URL. Defaults to white-bg (no tile requests).',
+        'A named basemap, MapLibre style object, or HTTP(S) style URL. Defaults to white-bg (no tile requests).',
     }),
     layers: attr.any({
       editType: 'plot',
@@ -185,6 +186,8 @@ export function resolveMapStyle(
 ): {
   style: StyleSpecification | string;
   warning?: string;
+  attribution?: string;
+  transformRequest?: (url: string) => { url: string };
 } {
   if (value === undefined || value === 'white-bg') return { style: blank() };
   if (untrusted)
@@ -222,18 +225,13 @@ export function resolveMapStyle(
       } as unknown as StyleSpecification,
     };
   }
-  if (typeof value === 'string' && /^(?:https?:\/\/|\.{1,2}\/|\/[^/])/i.test(value)) {
-    try {
-      const url = new URL(value, base);
-      if (['https:', 'http:'].includes(url.protocol) && !url.username && !url.password)
-        return { style: url.href };
-    } catch {
-      /* report below */
-    }
+  if (typeof value === 'string') {
+    const resolved = resolveNetworkBasemap(value, base);
+    if (resolved) return 'style' in resolved ? resolved : { style: blank(), ...resolved };
   }
   return {
     style: blank(),
-    warning: 'Unsupported map style. Use white-bg, a MapLibre style object, or a style URL.',
+    warning: 'Unsupported map style. Use a named basemap, MapLibre style object, or style URL.',
   };
 }
 

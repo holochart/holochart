@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { setMapBasemapCredentials } from './basemaps.ts';
 import { mercator, rasterLayers, readMapLayout, resolveMapStyle } from './layout.ts';
 
 const BASE = 'https://dashboard.example.test/widgets/';
@@ -82,5 +83,87 @@ describe('tile map layout', () => {
     });
     expect(styled.layers.at(-1)).toMatchObject({ paint: { 'raster-opacity': 0.4 } });
     expect(blank.sources).toEqual({});
+  });
+});
+
+describe('named tile basemaps', () => {
+  afterEach(() => setMapBasemapCredentials({}));
+
+  it('resolves each CARTO alias and scopes the key to HTTPS requests on its CDN', () => {
+    setMapBasemapCredentials({ cartoKey: 'demo key' });
+    const styles = {
+      basic: 'voyager',
+      streets: 'voyager',
+      outdoors: 'voyager',
+      light: 'positron',
+      dark: 'dark-matter',
+      'carto-positron': 'positron',
+      'carto-darkmatter': 'dark-matter',
+      'carto-voyager': 'voyager',
+      'carto-positron-nolabels': 'positron-nolabels',
+      'carto-darkmatter-nolabels': 'dark-matter-nolabels',
+      'carto-voyager-nolabels': 'voyager-nolabels',
+    };
+    for (const [alias, style] of Object.entries(styles)) {
+      const resolved = resolveMapStyle(alias, false, BASE);
+      expect(resolved.style).toBe(`https://basemaps.cartocdn.com/gl/${style}-gl-style/style.json`);
+      expect(resolved.attribution).toContain('OpenStreetMap');
+      expect(resolved.attribution).toContain('CARTO');
+    }
+    const transform = resolveMapStyle('dark', false, BASE).transformRequest!;
+    expect(transform('https://a.basemaps.cartocdn.com/tiles/test?filter=road').url).toBe(
+      'https://a.basemaps.cartocdn.com/tiles/test?filter=road&key=demo+key',
+    );
+    expect(transform('https://basemaps.cartocdn.com/style.json?key=other').url).toBe(
+      'https://basemaps.cartocdn.com/style.json?key=other',
+    );
+    for (const url of [
+      'https://basemaps.cartocdn.com.example.test/tiles',
+      'https://example.test/?next=https://basemaps.cartocdn.com',
+      'http://basemaps.cartocdn.com/tiles',
+      'https://basemaps.cartocdn.com:8080/tiles',
+    ]) {
+      expect(transform(url).url).toBe(url);
+    }
+    const explicit = resolveMapStyle(
+      'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json?key=explicit',
+      false,
+      BASE,
+    );
+    expect(explicit.transformRequest?.('https://a.basemaps.cartocdn.com/tiles').url).toBe(
+      'https://a.basemaps.cartocdn.com/tiles?key=explicit',
+    );
+  });
+
+  it('uses ArcGIS imagery with labels only for satellite-streets', () => {
+    setMapBasemapCredentials({ arcgisToken: 'demo / token' });
+    const endpoint =
+      'https://basemapstyles-api.arcgis.com/arcgis/rest/services/styles/v2/styles/arcgis/imagery';
+    expect(resolveMapStyle('satellite', false, BASE)).toMatchObject({
+      style: endpoint + '/standard?token=demo+%2F+token',
+      attribution: expect.stringContaining('Powered by'),
+    });
+    expect(resolveMapStyle('satellite-streets', false, BASE).style).toBe(
+      endpoint + '?token=demo+%2F+token',
+    );
+  });
+
+  it('uses a local blank basemap when a key is missing or the figure is untrusted', () => {
+    const blank = resolveMapStyle(undefined, false, BASE).style;
+    expect(resolveMapStyle('dark', false, BASE)).toMatchObject({
+      style: blank,
+      warning: expect.stringContaining('CARTO'),
+    });
+    expect(resolveMapStyle('satellite', false, BASE)).toMatchObject({
+      style: blank,
+      warning: expect.stringContaining('ArcGIS'),
+    });
+    setMapBasemapCredentials({ cartoKey: 'demo', arcgisToken: 'demo' });
+    expect(resolveMapStyle(undefined, false, BASE)).toEqual({ style: blank });
+    for (const style of ['dark', 'satellite', 'open-street-map']) {
+      const resolved = resolveMapStyle(style, true, BASE);
+      expect(resolved.style).toEqual(blank);
+      expect(resolved.transformRequest).toBeUndefined();
+    }
   });
 });

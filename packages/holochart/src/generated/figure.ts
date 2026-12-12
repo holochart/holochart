@@ -2029,7 +2029,7 @@ export interface LayoutMap {
    */
   pitch?: number;
   /**
-   * A MapLibre style object or HTTP(S) style URL. Defaults to white-bg (no tile requests).
+   * A named basemap, MapLibre style object, or HTTP(S) style URL. Defaults to white-bg (no tile requests).
    */
   style?: unknown;
   /**

@@ -2071,8 +2071,22 @@ raster fixture's tile fade disabled so the pixel check samples the finished tile
 bundle measures 137.10 kB gzipped against its 142 kB budget. The core + scatter and basic budget
 overages remain 296 and 223 bytes.
 
-Built-in basemap aliases are the next acceptance gap. The remaining examples also exercise
-scatter polygon fills, per-sample density radii, colorbars and shared color axes.
+**Named basemaps (2026-12-11).** The 13 CARTO and ArcGIS aliases resolve when selected explicitly.
+The app supplies the provider credentials through the optional map entry point. Credentials stay
+outside figures, and the default and untrusted maps still make no provider requests. All 16 map
+scenarios passed in Chromium, Firefox and WebKit. The provider fixtures verified style and tile
+requests, credential scoping and attribution. Plotly's Dark Tile example rendered its state
+polygons, reported Oklahoma's hover value and panned in Chromium with a fixture CARTO response.
+Authenticated live checks are waiting for a CARTO Basemaps key and an ArcGIS Basemap Styles token.
+[CARTO Basemaps API keys](https://www.carto.com/basemaps/apikey/).
+[ArcGIS Basemap Styles](https://developers.arcgis.com/documentation/mapping-and-location-services/mapping/basemaps/arcgis-styles/).
+
+Scoped verification, nine map unit tests and both packed TypeScript fixtures passed. The Chromium
+bundle suite had 81 passes and one skip. The map ESM bundle measures 137.84 kB gzipped against its 142 kB budget.
+The core + scatter and basic budget overages remain 296 and 223 bytes.
+
+Scatter polygon fills are the next acceptance gap. The remaining examples also exercise
+per-sample density radii, colorbars and shared color axes.
 [Density examples](https://plotly.com/javascript/tile-density-heatmaps/).
 
 ### V2-E4 — Ternary subplot and `scatterternary` · P1 · L
@@ -2670,7 +2684,7 @@ Treat the existing geo subplot and the proposed tile-map package separately. See
 - [ ] `backlog.md:880` — Add context-loss coverage with choropleth prisms and raised regions present.
 - [ ] `backlog.md:885` — Implement and verify the layout.map style and three map traces under V2-E3.
 - [ ] `backlog.md:890` — Validate the density float render target and SwiftShader fallback in tile-map CI.
-- [ ] `backlog.md:893` — Keep tile attribution visible and do not add a default key-requiring provider.
+- [x] `backlog.md:893` — Keep tile attribution visible and do not add a default key-requiring provider.
 - [ ] `backlog.md:895` — Measure multi-map context usage and document composition limits before publishing tile maps.
 - [ ] `backlog.md:897` — Cover failed and slow tile readiness/export with bounded waits in the map package.
 

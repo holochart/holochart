@@ -115,6 +115,11 @@ class MapOverlay {
   }
 
   async #open(config: ComponentDrawContext['fullConfig']) {
+    const { style, warning, attribution, transformRequest } = resolveMapStyle(
+      this.#layout.style,
+      this.#untrusted,
+      this.#chart.element.ownerDocument.baseURI,
+    );
     const mod = await import('maplibre-gl').catch(() => undefined);
     if (this.#disposed) return;
     if (!mod) {
@@ -122,11 +127,6 @@ class MapOverlay {
       this.dispose();
       return;
     }
-    const { style, warning } = resolveMapStyle(
-      this.#layout.style,
-      this.#untrusted,
-      this.#chart.element.ownerDocument.baseURI,
-    );
     if (warning) this.#warn(warning);
     this.#release = reserveWebGLContext('map');
     const map = (this.#map = new mod.Map({
@@ -137,7 +137,8 @@ class MapOverlay {
       maxZoom: 24,
       renderWorldCopies: false,
       interactive: config?.staticPlot !== true,
-      attributionControl: { compact: false },
+      attributionControl: { compact: false, customAttribution: attribution },
+      transformRequest,
       fadeDuration: 0,
       // Commit the same projection for inline styles and URLs below.
       style: { version: 8, sources: {}, layers: [] },

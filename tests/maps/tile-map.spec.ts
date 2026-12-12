@@ -97,6 +97,89 @@ test('untrusted styles make no requests for tiles or style resources', async ({ 
   expect(requests).toEqual([]);
 });
 
+test('a named CARTO basemap scopes its key to the provider and credits the tile sources', async ({
+  page,
+}) => {
+  const requests: { href: string; key: string | null }[] = [];
+  const tile = new PNG({ width: 256, height: 256 });
+  tile.data.fill(255);
+  const body = PNG.sync.write(tile);
+  await page.route(
+    (url) => url.hostname === 'basemaps.cartocdn.com' || url.hostname === 'a.basemaps.cartocdn.com',
+    async (route) => {
+      const url = new URL(route.request().url());
+      requests.push({ href: url.origin + url.pathname, key: url.searchParams.get('key') });
+      if (url.hostname === 'basemaps.cartocdn.com') {
+        await route.fulfill({
+          json: {
+            version: 8,
+            sources: {
+              sample: {
+                type: 'raster',
+                tiles: ['https://a.basemaps.cartocdn.com/sample/{z}/{x}/{y}.png'],
+                tileSize: 256,
+              },
+            },
+            layers: [{ id: 'sample', type: 'raster', source: 'sample' }],
+          },
+        });
+      } else await route.fulfill({ body, contentType: 'image/png' });
+    },
+  );
+  const localKeys: (string | null)[] = [];
+  await page.route('**/fixture-tiles/**', (route) => {
+    localKeys.push(new URL(route.request().url()).searchParams.get('key'));
+    return route.fulfill({ body, contentType: 'image/png' });
+  });
+
+  await start(page, '?providerAuth');
+  expect(requests).toEqual([]);
+  await start(page, '?providerAuth&style=dark&untrusted');
+  expect(requests).toEqual([]);
+  await start(page, '?providerAuth&style=dark&layers');
+  await expect(page.locator('.maplibregl-ctrl-attrib')).toContainText('CARTO');
+  await expect(page.locator('.maplibregl-ctrl-attrib')).toContainText('OpenStreetMap contributors');
+  await expect
+    .poll(() => requests.some(({ href }) => href.startsWith('https://a.basemaps.cartocdn.com/')))
+    .toBe(true);
+  expect(requests).toContainEqual({
+    href: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
+    key: 'fixture-carto-key',
+  });
+  expect(requests.every(({ key }) => key === 'fixture-carto-key')).toBe(true);
+  await expect.poll(() => localKeys.length).toBeGreaterThan(0);
+  expect(localKeys.every((key) => key === null)).toBe(true);
+});
+
+test('satellite-streets requests authenticated ArcGIS imagery and shows attribution', async ({
+  page,
+}) => {
+  const tokens: (string | null)[] = [];
+  await page.route(
+    (url) =>
+      url.hostname === 'basemapstyles-api.arcgis.com' &&
+      url.pathname === '/arcgis/rest/services/styles/v2/styles/arcgis/imagery',
+    async (route) => {
+      tokens.push(new URL(route.request().url()).searchParams.get('token'));
+      await route.fulfill({
+        json: {
+          version: 8,
+          sources: {},
+          layers: [
+            { id: 'background', type: 'background', paint: { 'background-color': '#334455' } },
+          ],
+        },
+      });
+    },
+  );
+  await start(page, '?style=satellite-streets');
+  expect(tokens).toEqual([]);
+  await start(page, '?providerAuth&style=satellite-streets');
+  expect(tokens).toEqual(['fixture-arcgis-token']);
+  await expect(page.locator('.maplibregl-ctrl-attrib')).toContainText('Powered by Esri');
+  await expect(page.locator('.maplibregl-ctrl-attrib')).toContainText('Earthstar Geographics');
+});
+
 function pixel(png: PNG, x: number, y: number) {
   return [...png.data.subarray((y * png.width + x) * 4, (y * png.width + x) * 4 + 3)];
 }

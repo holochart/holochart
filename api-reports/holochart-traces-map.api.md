@@ -168,6 +168,12 @@ readonly north: AttrSpec<number, number | undefined>;
 }>;
 }>;
 
+// @public
+export interface MapBasemapCredentials {
+    readonly arcgisToken?: string;
+    readonly cartoKey?: string;
+}
+
 // @public (undocumented)
 interface MapScatterCalc {
     // (undocumented)
@@ -423,6 +429,9 @@ readonly dataset: AttrSpec<string, string | undefined>;
 readonly uirevision: AttrSpec<unknown, unknown>;
 readonly styleRules: AttrSpec<readonly StyleRule[], readonly StyleRule[] | undefined>;
 }>;
+
+// @public
+export function setMapBasemapCredentials(credentials: MapBasemapCredentials): void;
 
 // @public
 export type TracesMap = ChoroplethmapTrace | ChoroplethmapboxTrace | DensitymapTrace | DensitymapboxTrace | ScattermapTrace | ScattermapboxTrace;

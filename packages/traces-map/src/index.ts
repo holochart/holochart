@@ -8,6 +8,7 @@ export { choroplethmap, choroplethmapbox } from './choroplethmap.ts';
 export { densitymap, densitymapbox } from './densitymap.ts';
 export { scattermap, scattermapbox } from './scattermap.ts';
 export { mapAttributes } from './layout.ts';
+export { setMapBasemapCredentials, type MapBasemapCredentials } from './basemaps.ts';
 
 /**
  * Optional Web Mercator subplots. The host supplies MapLibre's CSS and worker URL.

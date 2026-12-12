@@ -3,11 +3,14 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import worker from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { contextBudget } from '@mk7s/holochart-render';
 import { createChart, register } from '@mk7s/holochart-runtime';
-import { tracesMap } from '../src/index.ts';
+import { setMapBasemapCredentials, tracesMap } from '../src/index.ts';
 
 setWorkerUrl(worker);
 register(...tracesMap);
 const params = new URLSearchParams(location.search);
+if (params.has('providerAuth')) {
+  setMapBasemapCredentials({ cartoKey: 'fixture-carto-key', arcgisToken: 'fixture-arcgis-token' });
+}
 const style = {
   version: 8,
   sources: {
@@ -101,6 +104,7 @@ const chart = createChart(document.querySelector<HTMLElement>('#chart')!, {
     margin: { t: 20, b: 20, l: 20, r: 20 },
     map: {
       zoom: 2,
+      ...(params.has('style') && { style: params.get('style') }),
       ...(params.has('tiles') && { style }),
       ...(params.has('layers') && {
         layers: [
