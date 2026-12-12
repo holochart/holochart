@@ -1883,7 +1883,7 @@ export interface TraceModule<Calc = unknown, C extends Children = Children> exte
     calcAppend?(previous: Calc, trace: FullTrace, ctx: CalcContext, append: TraceAppend): Calc | PromiseLike<Calc | undefined> | undefined;
     categoryValues?(calc: Calc, trace: FullTrace, axis: 'x' | 'y', ctx: CalcContext): CategorySamples | undefined;
     cells?(trace: FullTrace): readonly TraceCellRef[];
-    colorbar?(trace: FullTrace, ctx: LegendIconContext): ColorbarSpec | null;
+    colorbar?(trace: FullTrace, ctx: LegendIconContext, calc?: Calc): ColorbarSpec | null;
     coordinateFrame?(calc: Calc, trace: FullTrace, ctx: HoverContext): CoordinateFrame | undefined;
     crossTraceCalc?(entries: readonly CrossTraceEntry<Calc>[], ctx: CrossTraceContext): Iterable<number> | void;
     crossTraceLayout?(entries: readonly DomainTraceEntry<Calc>[], ctx: DomainLayoutContext): void;

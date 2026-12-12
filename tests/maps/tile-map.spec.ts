@@ -4,6 +4,7 @@ import { PNG } from 'pngjs';
 interface Harness {
   ready: Promise<unknown>;
   events: Record<string, unknown[]>;
+  bars(): unknown[];
   camera(update: Record<string, number>): Promise<unknown>;
   restyle(update: Record<string, unknown>): Promise<unknown>;
   remove(): number;
@@ -310,6 +311,115 @@ const remoteRegion = {
     ],
   },
 };
+
+test('paints two density colorbars and hides just the requested bar', async ({ page }) => {
+  await start(page, '?colorbars=density');
+  const bars = () =>
+    page.evaluate(() => (window as unknown as { mapHarness: Harness }).mapHarness.bars());
+  expect(await bars()).toEqual([
+    expect.objectContaining({ key: 'trace0', spec: expect.objectContaining({ cmin: 0, cmax: 3 }) }),
+    expect.objectContaining({ key: 'trace1', spec: expect.objectContaining({ cmin: 0, cmax: 1 }) }),
+  ]);
+
+  const chart = page.locator('#chart');
+  const image = PNG.sync.read(
+    await chart.screenshot({ path: test.info().outputPath('density-colorbars.png') }),
+  );
+  expect(pixel(image, 558, 70)).toEqual([204, 75, 33]);
+  expect(pixel(image, 558, 350)).toEqual([2, 114, 155]);
+
+  await page.evaluate(async () => {
+    await (window as unknown as { mapHarness: Harness }).mapHarness.restyle({ showscale: false });
+  });
+  expect(await bars()).toEqual([expect.objectContaining({ key: 'trace1' })]);
+  const after = PNG.sync.read(await chart.screenshot());
+  expect(pixel(after, 558, 70)).not.toEqual([204, 75, 33]);
+  expect(pixel(after, 558, 350)).toEqual([2, 114, 155]);
+});
+
+test('the choropleth colorbar follows the visible regions after a GeoJSON URL loads', async ({
+  page,
+}) => {
+  let send: (() => Promise<void>) | undefined;
+  await page.route(
+    (url) => url.pathname === '/fixture-geojson/colorbars.json',
+    (route) => {
+      send = () =>
+        route.fulfill({
+          json: {
+            type: 'FeatureCollection',
+            features: [
+              remoteRegion,
+              {
+                type: 'Feature',
+                id: 'east',
+                geometry: {
+                  type: 'Polygon',
+                  coordinates: [
+                    [
+                      [20, -6],
+                      [30, -6],
+                      [30, 6],
+                      [20, 6],
+                      [20, -6],
+                    ],
+                  ],
+                },
+              },
+            ],
+          },
+        });
+    },
+  );
+  await page.goto(
+    fixture + '?region&legacy&colorbars=region&geojson=/fixture-geojson/colorbars.json',
+    { waitUntil: 'domcontentloaded' },
+  );
+  await expect.poll(() => Boolean(send)).toBe(true);
+  const canvas = page.locator('.maplibregl-canvas');
+  const pending = (await canvas.boundingBox())!;
+  const bars = () =>
+    page.evaluate(() => (window as unknown as { mapHarness: Harness }).mapHarness.bars());
+  expect(await bars()).toEqual([]);
+  await send!();
+  await page.evaluate(() =>
+    (window as unknown as { mapHarness: Harness }).mapHarness.ready.then(() => true),
+  );
+  expect(await bars()).toEqual([
+    expect.objectContaining({ spec: expect.objectContaining({ cmin: 1, cmax: 3 }) }),
+  ]);
+
+  const chart = page.locator('#chart');
+  const plot = (await canvas.boundingBox())!;
+  expect(plot.width).toBeLessThan(pending.width);
+  const left = plot.x - (await chart.boundingBox())!.x;
+  const center = Math.round(left + plot.width / 2);
+  const east = Math.round(center + (2048 * 25) / 360);
+  const barX = Math.round(left + 1.02 * plot.width + 10);
+  const image = PNG.sync.read(
+    await chart.screenshot({ path: test.info().outputPath('choropleth-colorbar.png') }),
+  );
+  expect(pixel(image, center, 210)).toEqual([204, 75, 33]);
+  expect(pixel(image, east, 210)).toEqual([2, 114, 155]);
+  expect(pixel(image, barX, 145)[2]).toBeGreaterThan(120);
+  expect(pixel(image, barX, 275)[0]).toBeGreaterThan(170);
+
+  await page.evaluate(async () => {
+    await (window as unknown as { mapHarness: Harness }).mapHarness.restyle({
+      zmin: 0,
+      zmax: 8,
+      reversescale: true,
+    });
+  });
+  expect(await bars()).toEqual([
+    expect.objectContaining({ spec: expect.objectContaining({ cmin: 0, cmax: 8 }) }),
+  ]);
+  const updatedWidth = (await canvas.boundingBox())!.width;
+  const updatedBarX = Math.round(left + 1.02 * updatedWidth + 10);
+  const after = PNG.sync.read(await chart.screenshot());
+  expect(pixel(after, updatedBarX, 145)[0]).toBeGreaterThan(170);
+  expect(pixel(after, updatedBarX, 275)[2]).toBeGreaterThan(120);
+});
 
 const geojsonQuery = (url: string) => `?region&geojson=${encodeURIComponent(url)}`;
 

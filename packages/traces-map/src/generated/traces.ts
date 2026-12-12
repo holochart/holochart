@@ -10,6 +10,8 @@ import type {
   PerPointNumber,
 } from '@mk7s/holochart-core';
 
+import type { Colorbar } from '@mk7s/holochart-traces-basic';
+
 /**
  * GeoJSON regions colored by value on a Web Mercator tile map.
  */
@@ -19,6 +21,16 @@ export type ChoroplethmapTrace = CommonTraceAttributes &
      * Trace type.
      */
     type: 'choroplethmap';
+    /**
+     * Show a colorbar for this trace.
+     *
+     * @defaultValue `true`
+     */
+    showscale?: boolean;
+    /**
+     * The colorbar of this colorscale.
+     */
+    colorbar?: Colorbar;
     /**
      * The layout.map, layout.map2, … subplot to draw on.
      *
@@ -74,6 +86,16 @@ export type ChoroplethmapboxTrace = CommonTraceAttributes &
      * Trace type.
      */
     type: 'choroplethmapbox';
+    /**
+     * Show a colorbar for this trace.
+     *
+     * @defaultValue `true`
+     */
+    showscale?: boolean;
+    /**
+     * The colorbar of this colorscale.
+     */
+    colorbar?: Colorbar;
     /**
      * The layout.map, layout.map2, … subplot to draw on.
      *
@@ -146,6 +168,16 @@ export type DensitymapTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
       | 'skip'
     >;
     /**
+     * Show a colorbar for this trace.
+     *
+     * @defaultValue `true`
+     */
+    showscale?: boolean;
+    /**
+     * The colorbar of this colorscale.
+     */
+    colorbar?: Colorbar;
+    /**
      * The layout.map, layout.map2, … subplot to draw on.
      *
      * @defaultValue `"map"`
@@ -216,6 +248,16 @@ export type DensitymapboxTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
       | 'none'
       | 'skip'
     >;
+    /**
+     * Show a colorbar for this trace.
+     *
+     * @defaultValue `true`
+     */
+    showscale?: boolean;
+    /**
+     * The colorbar of this colorscale.
+     */
+    colorbar?: Colorbar;
     /**
      * The layout.map, layout.map2, … subplot to draw on.
      *

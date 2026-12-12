@@ -470,8 +470,9 @@ export interface TraceModule<
    * The colorbar this trace wants (E5.3), or `null`. Traces sharing a `coloraxis` return the same
    * `coloraxis` id; the colorbar component draws one bar per coloraxis (from `layout.coloraxisN`)
    * and one per trace otherwise (from the trace's own `…colorbar` container).
+   * `calc` is available after the trace's first calc, for scales based on the rendered data.
    */
-  colorbar?(trace: FullTrace, ctx: LegendIconContext): ColorbarSpec | null;
+  colorbar?(trace: FullTrace, ctx: LegendIconContext, calc?: Calc): ColorbarSpec | null;
   /**
    * One legend item per point instead of one per trace (M2 wave 1, E9.11; Plotly's `pie-like`
    * legends): pie returns one item per label, in calc order. Items with the same `key` across

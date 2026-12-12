@@ -22,10 +22,16 @@ import {
   supplyMapLayout,
 } from './layout.ts';
 
-import { palette } from './palette.ts';
+import {
+  mapColorbar,
+  mapColorbarAttributes,
+  palette,
+  supplyMapColorbarDefaults,
+} from './palette.ts';
 
 const schema = attr.object({
   ...commonTraceAttributes,
+  ...mapColorbarAttributes,
   subplot: mapSubplot,
   locations: attr.dataArray({
     editType: 'calc',
@@ -45,8 +51,8 @@ const schema = attr.object({
     editType: 'style',
     description: 'A named colorscale or list of [stop, CSS color] pairs.',
   }),
-  zmin: attr.number({ editType: 'style', description: 'Minimum of the color range.' }),
-  zmax: attr.number({ editType: 'style', description: 'Maximum of the color range.' }),
+  zmin: attr.number({ editType: ['style', 'layout'], description: 'Minimum of the color range.' }),
+  zmax: attr.number({ editType: ['style', 'layout'], description: 'Maximum of the color range.' }),
   reversescale: attr.boolean({ editType: 'style', description: 'Reverse the color range.' }),
   below: attr.string({
     editType: 'none',
@@ -173,11 +179,16 @@ function calcChoroplethmap(trace: FullTrace): ChoroplethCalc {
   return calc;
 }
 
-function colors(trace: FullTrace, calc: ChoroplethCalc) {
-  const lut = palette(trace['colorscale'], trace['reversescale'] === true);
-  const rgba = new Float32Array(calc.polygons.length * 4);
+function colorDomain(trace: FullTrace, calc: ChoroplethCalc) {
   const min = typeof trace['zmin'] === 'number' ? trace['zmin'] : calc.lo;
   const max = typeof trace['zmax'] === 'number' ? trace['zmax'] : calc.hi;
+  return [min, max] as const;
+}
+
+function colors(trace: FullTrace, calc: ChoroplethCalc) {
+  const lut = palette(trace);
+  const rgba = new Float32Array(calc.polygons.length * 4);
+  const [min, max] = colorDomain(trace, calc);
   let i = 0;
   for (const region of calc.regions) {
     const t = max > min ? Math.max(0, Math.min(1, (region.z - min) / (max - min))) : 0.5;
@@ -267,7 +278,10 @@ export const choroplethmap: SyncTraceModule<ChoroplethCalc, typeof schema.childr
       'below',
     ])
       coerce(field);
+    supplyMapColorbarDefaults(coerce);
   },
+  colorbar: (trace, _ctx, calc) =>
+    calc?.regions.length ? mapColorbar(trace, ...colorDomain(trace, calc)) : null,
   subplotDomain: (trace, layout) => readMapLayout(layout[mapOf(trace)]).domain,
   calc: calcChoroplethmap,
   plot: {

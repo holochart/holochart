@@ -23,10 +23,16 @@ import {
   readMapLayout,
   supplyMapLayout,
 } from './layout.ts';
-import { palette } from './palette.ts';
+import {
+  mapColorbar,
+  mapColorbarAttributes,
+  palette,
+  supplyMapColorbarDefaults,
+} from './palette.ts';
 
 const schema = attr.object({
   ...commonTraceAttributes,
+  ...mapColorbarAttributes,
   hoverinfo: attr.flaglist({
     flags: ['x', 'y', 'lon', 'lat', 'z', 'text', 'name'],
     extras: ['all', 'none', 'skip'],
@@ -44,7 +50,7 @@ const schema = attr.object({
   }),
   zmax: attr.number({
     min: 0,
-    editType: 'style',
+    editType: ['style', 'layout'],
     description: 'Accumulated weight at the top of the colorscale.',
   }),
   radius: attr.number({
@@ -72,14 +78,23 @@ function calculate(trace: FullTrace) {
     y = new Float64Array(n),
     weight = new Float64Array(n);
   let intensity = 1;
+  let hasCoordinates = false;
   for (let i = 0; i < n; i++) {
     [x[i], y[i]] = mercator(toNumber(lon![i]) ?? NaN, toNumber(lat![i]) ?? NaN);
     weight[i] = values ? Math.max(0, toNumber(values[i]) ?? 0) : 1;
-    if (Number.isFinite(x[i]! + y[i]!)) intensity = Math.max(intensity, weight[i]!);
+    if (Number.isFinite(x[i]! + y[i]!)) {
+      hasCoordinates = true;
+      intensity = Math.max(intensity, weight[i]!);
+    }
   }
-  return { x, y, weight, intensity };
+  return { x, y, weight, intensity, hasCoordinates };
 }
 type Calc = ReturnType<typeof calculate>;
+
+function colorMaximum(trace: FullTrace, calc: Calc): number {
+  const max = Number(trace['zmax']);
+  return max > 0 ? max : calc.intensity;
+}
 
 const views = new WeakMap<Calc, { viewport: Viewport; height: number; index: PointIndex }>();
 
@@ -133,14 +148,13 @@ class DensityMapView {
       height: ctx.viewport.rect.height,
       index: previous?.index ?? new PointIndex(ctx.calc.x, ctx.calc.y),
     });
-    const max = Number(ctx.trace['zmax']);
     const radius = ctx.trace['radius'];
     const data = {
       ...ctx.calc,
-      intensity: max > 0 ? max : ctx.calc.intensity,
+      intensity: colorMaximum(ctx.trace, ctx.calc),
       opacity: Number(ctx.trace['opacity'] ?? 1),
       radius: isArrayLike(radius) ? radius : (toNumber(radius) ?? DEFAULT_DENSITY_RADIUS),
-      ramp: palette(ctx.trace['colorscale'], ctx.trace['reversescale'] === true),
+      ramp: palette(ctx.trace),
     };
     if (!this.#layer) {
       this.#layer = new DensityLayer(data);
@@ -180,7 +194,10 @@ export const densitymap: SyncTraceModule<Calc, typeof schema.children> = {
       'text',
     ])
       coerce(field);
+    supplyMapColorbarDefaults(coerce);
   },
+  colorbar: (trace, _ctx, calc) =>
+    calc?.hasCoordinates ? mapColorbar(trace, 0, colorMaximum(trace, calc)) : null,
   subplotDomain: (trace, layout) => readMapLayout(layout[mapOf(trace)]).domain,
   calc: calculate,
   hoverPoints: (calc, trace, query) => {

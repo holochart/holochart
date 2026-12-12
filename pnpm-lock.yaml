@@ -816,7 +816,13 @@ importers:
       '@mk7s/holochart-runtime':
         specifier: workspace:*
         version: link:../runtime
+      '@mk7s/holochart-traces-basic':
+        specifier: workspace:*
+        version: link:../traces-basic
     devDependencies:
+      '@mk7s/holochart-components':
+        specifier: workspace:*
+        version: link:../components
       '@types/three':
         specifier: 'catalog:'
         version: 0.186.0

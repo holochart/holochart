@@ -2114,7 +2114,31 @@ unit tests and the Bundler and Node16 packed TypeScript checks passed. The map E
 measures 138,575 bytes gzipped against its 142,000-byte budget. Core + scatter and basic remain
 296 and 223 bytes over their budgets, respectively.
 
-Colorbars are the next acceptance gap. Shared color axes and GeoJSON layout layers remain open.
+**Tile-map colorbars (2026-12-11).** Density maps and choropleth maps use the standard colorbar
+and show it by default. `showscale: false` hides one trace's bar. Density bars describe
+accumulated weight from zero to the trace's render maximum. Choropleth bars use the range of
+the rendered regions, including regions fetched from GeoJSON URLs, with `zmin` and `zmax`
+available as overrides. The browser fixtures cover two independently placed density bars,
+reversal, bounds changes, and margin expansion after the GeoJSON arrives.
+The documented Light Tile example drew both bars with their configured placement and separate
+domains in Chromium using a fixture CARTO response.
+
+All 22 map scenarios passed in Chromium, Firefox and WebKit. The shared colorbar visual checks
+had 33 passes and two skips. The runtime, map and colorbar unit checks passed all 1,323 tests.
+`pnpm verify` passed lint, workspace and tooling typechecks, and 231 related tests. Prettier
+flagged the fixture route formatting. The corrected scope passes Prettier, and the full
+verification rerun is still in progress.
+Package lint passed for all 19 tarballs. The strict Bundler and Node16 fixtures accepted the
+new trace attributes. The standard package run passed nine of twelve cases. The remaining
+Webpack, Next Webpack and PowerPoint cases passed separately in pinned Chromium after build
+and download issues in the combined run. All 11 repeated interaction cases passed against the
+finished bundle. The full Chromium interaction rerun is still in progress.
+
+The map ESM bundle measures 139,962 bytes gzipped against a 142,000-byte budget. The
+core + scatter entry is 296 bytes over budget. The basic entry is 228 bytes over budget, up
+five bytes from the preceding build.
+
+Shared color axes are the next acceptance gap. GeoJSON layout layers also remain open.
 [Density examples](https://plotly.com/javascript/tile-density-heatmaps/).
 
 ### V2-E4 — Ternary subplot and `scatterternary` · P1 · L

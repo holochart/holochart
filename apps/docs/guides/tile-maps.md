@@ -101,6 +101,11 @@ entries are limited to 1–100 CSS pixels.
 On a density map, hover reports the closest sample's `lon`, `lat` and supplied `z` weight.
 Use the same fields in `hovertemplate`, along with `%{radius}` for the sample radius.
 
+Density and choropleth maps use the standard colorbar. Customize its title, position, length
+and ticks through `colorbar`, or hide it with `showscale: false`. The density bar starts at
+zero and shows the scale for accumulated weight. The choropleth bar follows the regions
+that draw, with `zmin` and `zmax` available as overrides.
+
 Supply choropleth `geojson` as an inline Feature or FeatureCollection, or as an HTTP(S) URL
 to one. The chart waits for the regions to draw. In untrusted figures, GeoJSON URLs are
 checked against `config.allowedOrigins`.

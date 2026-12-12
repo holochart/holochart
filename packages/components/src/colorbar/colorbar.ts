@@ -7,7 +7,6 @@
  * (labels and titles) in the overlay, so the draw-call count does not grow with the bar count, and
  * an unchanged redraw (zoom, pan) uploads nothing.
  */
-import type { FullTrace } from '@mk7s/holochart-core';
 import type {
   ComponentDrawContext,
   ComponentLayoutContext,
@@ -28,32 +27,32 @@ import {
   colorbarMarginPush,
   layoutColorbar,
   type ColorbarScene,
-  type ModuleOf,
 } from './layout.ts';
 
 /** Draw order in the overlay: above axes and titles, below the legend. */
 const ORDER = { rects: 6, text: 7 } as const;
 
-function moduleFromTrace(trace: FullTrace): Pick<TraceModule, 'colorbar'> | undefined {
-  return trace._module as Pick<TraceModule, 'colorbar'> | undefined;
-}
-
-/** Module lookup: the registry's module (via the draw context) else the trace's own `_module`. */
-function moduleLookup(
-  ctx: Pick<ComponentDrawContext, 'traceModule'> | ComponentLayoutContext,
-): ModuleOf {
-  return (trace) => ctx.traceModule?.(trace.type) ?? moduleFromTrace(trace);
+function entriesFor(
+  ctx: Pick<ComponentDrawContext, 'fullData' | 'fullLayout' | 'traceModule' | 'calcdata'>,
+) {
+  return colorbarEntries(
+    ctx.fullData,
+    ctx.fullLayout,
+    (trace) =>
+      ctx.traceModule?.(trace.type) ?? (trace._module as Pick<TraceModule, 'colorbar'> | undefined),
+    ctx.calcdata,
+  );
 }
 
 /** Every colorbar of a figure, container px (pure given `measure`). @internal */
 export function buildColorbarScenes(
   ctx: Pick<
     ComponentDrawContext,
-    'fullLayout' | 'fullData' | 'width' | 'height' | 'plotArea' | 'traceModule'
+    'fullLayout' | 'fullData' | 'width' | 'height' | 'plotArea' | 'traceModule' | 'calcdata'
   >,
   measure: MeasureLine,
 ): ColorbarScene[] {
-  const entries = colorbarEntries(ctx.fullData, ctx.fullLayout, moduleLookup(ctx));
+  const entries = entriesFor(ctx);
   const env = {
     fullLayout: ctx.fullLayout,
     size: { width: ctx.width, height: ctx.height },
@@ -113,7 +112,7 @@ export const colorbarComponent: ComponentModule = {
   name: 'colorbar',
   order: 15,
   pushMargin(ctx: ComponentLayoutContext) {
-    const entries = colorbarEntries(ctx.fullData, ctx.fullLayout, moduleLookup(ctx));
+    const entries = entriesFor(ctx);
     if (entries.length === 0) return undefined;
     const m = ctx.fullLayout.margin;
     const plotArea = {

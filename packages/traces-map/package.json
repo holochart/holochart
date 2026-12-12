@@ -27,7 +27,8 @@
   "dependencies": {
     "@mk7s/holochart-core": "workspace:*",
     "@mk7s/holochart-render": "workspace:*",
-    "@mk7s/holochart-runtime": "workspace:*"
+    "@mk7s/holochart-runtime": "workspace:*",
+    "@mk7s/holochart-traces-basic": "workspace:*"
   },
   "peerDependencies": {
     "maplibre-gl": "^6.11.2",
@@ -39,6 +40,7 @@
     }
   },
   "devDependencies": {
+    "@mk7s/holochart-components": "workspace:*",
     "@types/three": "catalog:",
     "maplibre-gl": "^6.11.2",
     "three": "catalog:",

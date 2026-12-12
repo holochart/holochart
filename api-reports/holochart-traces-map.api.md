@@ -8,6 +8,7 @@
 ```ts
 
 import { AttrSpec } from '@mk7s/holochart-core';
+import { Colorbar } from '@mk7s/holochart-traces-basic';
 import { CommonTraceAttributes } from '@mk7s/holochart-core';
 import { DataArray } from '@mk7s/holochart-core';
 import { DataColumn } from '@mk7s/holochart-core';
@@ -39,6 +40,7 @@ function calculate(trace: FullTrace): {
     y: Float64Array<ArrayBuffer>;
     weight: Float64Array<ArrayBuffer>;
     intensity: number;
+    hasCoordinates: boolean;
 };
 
 // @public (undocumented)
@@ -78,6 +80,8 @@ export const choroplethmapbox: typeof choroplethmap;
 // @public
 export type ChoroplethmapboxTrace = CommonTraceAttributes & DomainTraceAttributes & {
     type: 'choroplethmapbox';
+    showscale?: boolean;
+    colorbar?: Colorbar;
     subplot?: 'map' | `map${number}`;
     locations?: DataColumn;
     z?: DataColumn;
@@ -93,6 +97,8 @@ export type ChoroplethmapboxTrace = CommonTraceAttributes & DomainTraceAttribute
 // @public
 export type ChoroplethmapTrace = CommonTraceAttributes & DomainTraceAttributes & {
     type: 'choroplethmap';
+    showscale?: boolean;
+    colorbar?: Colorbar;
     subplot?: 'map' | `map${number}`;
     locations?: DataColumn;
     z?: DataColumn;
@@ -118,6 +124,8 @@ export const densitymapbox: typeof densitymap;
 export type DensitymapboxTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & DomainTraceAttributes & {
     type: 'densitymapbox';
     hoverinfo?: PerPoint<'all' | 'lat' | 'lon' | 'name' | 'none' | 'skip' | 'text' | 'x' | 'y' | 'z' | `${'lat' | 'lon' | 'name' | 'text' | 'x' | 'y' | 'z'}+${string}`>;
+    showscale?: boolean;
+    colorbar?: Colorbar;
     subplot?: 'map' | `map${number}`;
     lon?: DataColumn;
     lat?: DataColumn;
@@ -133,6 +141,8 @@ export type DensitymapboxTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & Doma
 export type DensitymapTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & DomainTraceAttributes & {
     type: 'densitymap';
     hoverinfo?: PerPoint<'all' | 'lat' | 'lon' | 'name' | 'none' | 'skip' | 'text' | 'x' | 'y' | 'z' | `${'lat' | 'lon' | 'name' | 'text' | 'x' | 'y' | 'z'}+${string}`>;
+    showscale?: boolean;
+    colorbar?: Colorbar;
     subplot?: 'map' | `map${number}`;
     lon?: DataColumn;
     lat?: DataColumn;
@@ -282,6 +292,77 @@ readonly radius: AttrSpec<StyleFunction<number> | TypedArray | number | readonly
 readonly colorscale: AttrSpec<unknown, unknown>;
 readonly reversescale: AttrSpec<boolean, boolean | undefined>;
 readonly text: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+readonly showscale: AttrSpec<boolean, boolean>;
+readonly colorbar: ObjectNode<    {
+readonly orientation: EnumeratedAttrSpec<readonly ["h", "v"], false, true, false>;
+readonly thicknessmode: EnumeratedAttrSpec<readonly ["fraction", "pixels"], false, true, false>;
+readonly thickness: AttrSpec<number, number>;
+readonly lenmode: EnumeratedAttrSpec<readonly ["fraction", "pixels"], false, true, false>;
+readonly len: AttrSpec<number, number>;
+readonly x: AttrSpec<number, number | undefined>;
+readonly xref: EnumeratedAttrSpec<readonly ["container", "paper"], false, true, false>;
+readonly xanchor: EnumeratedAttrSpec<readonly ["left", "center", "right"], false, false, false>;
+readonly xpad: AttrSpec<number, number>;
+readonly y: AttrSpec<number, number | undefined>;
+readonly yref: EnumeratedAttrSpec<readonly ["container", "paper"], false, true, false>;
+readonly yanchor: EnumeratedAttrSpec<readonly ["top", "middle", "bottom"], false, false, false>;
+readonly ypad: AttrSpec<number, number>;
+readonly outlinecolor: AttrSpec<string, string>;
+readonly outlinewidth: AttrSpec<number, number>;
+readonly bordercolor: AttrSpec<string, string>;
+readonly borderwidth: AttrSpec<number, number>;
+readonly bgcolor: AttrSpec<string, string>;
+readonly tickmode: EnumeratedAttrSpec<readonly ["auto", "linear", "array", "sync"], false, false, false>;
+readonly nticks: AttrSpec<number, number>;
+readonly tick0: AttrSpec<unknown, unknown>;
+readonly dtick: AttrSpec<unknown, unknown>;
+readonly tickvals: AttrSpec<DataArray, DataArray | undefined>;
+readonly ticktext: AttrSpec<DataArray, DataArray | undefined>;
+readonly ticks: EnumeratedAttrSpec<readonly ["outside", "inside", ""], false, true, false>;
+readonly ticklen: AttrSpec<number, number>;
+readonly tickwidth: AttrSpec<number, number>;
+readonly tickcolor: AttrSpec<string, string | undefined>;
+readonly ticklabelposition: EnumeratedAttrSpec<readonly ["outside", "inside", "outside top", "inside top", "outside bottom", "inside bottom", "outside left", "inside left", "outside right", "inside right"], false, true, false>;
+readonly ticklabeloverflow: EnumeratedAttrSpec<readonly ["allow", "hide past div", "hide past domain"], false, false, false>;
+readonly ticklabelstep: AttrSpec<number, number>;
+readonly showticklabels: AttrSpec<boolean, boolean>;
+readonly tickfont: ObjectNode<    {
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+readonly shadow: AttrSpec<string, string | undefined>;
+readonly family: AttrSpec<string, string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+readonly color: AttrSpec<string, string | undefined>;
+readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
+readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
+}>;
+readonly tickangle: AttrSpec<"auto" | number, "auto" | number>;
+readonly tickformat: AttrSpec<string, string>;
+readonly tickprefix: AttrSpec<string, string>;
+readonly showtickprefix: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
+readonly ticksuffix: AttrSpec<string, string>;
+readonly showticksuffix: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
+readonly separatethousands: AttrSpec<boolean, boolean>;
+readonly exponentformat: EnumeratedAttrSpec<readonly ["none", "e", "E", "power", "SI", "B"], false, true, false>;
+readonly minexponent: AttrSpec<number, number>;
+readonly showexponent: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
+readonly title: ObjectNode<    {
+readonly text: AttrSpec<string, string>;
+readonly font: ObjectNode<    {
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+readonly shadow: AttrSpec<string, string | undefined>;
+readonly family: AttrSpec<string, string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+readonly color: AttrSpec<string, string | undefined>;
+readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
+readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
+}>;
+readonly side: EnumeratedAttrSpec<readonly ["right", "top", "bottom"], false, false, false>;
+}>;
+}>;
 readonly type: AttrSpec<string, string | undefined>;
 readonly visible: EnumeratedAttrSpec<readonly [true, false, "legendonly"], false, true, false>;
 readonly name: AttrSpec<string, string | undefined>;
@@ -336,6 +417,77 @@ readonly zmin: AttrSpec<number, number | undefined>;
 readonly zmax: AttrSpec<number, number | undefined>;
 readonly reversescale: AttrSpec<boolean, boolean | undefined>;
 readonly below: AttrSpec<string, string | undefined>;
+readonly showscale: AttrSpec<boolean, boolean>;
+readonly colorbar: ObjectNode<    {
+readonly orientation: EnumeratedAttrSpec<readonly ["h", "v"], false, true, false>;
+readonly thicknessmode: EnumeratedAttrSpec<readonly ["fraction", "pixels"], false, true, false>;
+readonly thickness: AttrSpec<number, number>;
+readonly lenmode: EnumeratedAttrSpec<readonly ["fraction", "pixels"], false, true, false>;
+readonly len: AttrSpec<number, number>;
+readonly x: AttrSpec<number, number | undefined>;
+readonly xref: EnumeratedAttrSpec<readonly ["container", "paper"], false, true, false>;
+readonly xanchor: EnumeratedAttrSpec<readonly ["left", "center", "right"], false, false, false>;
+readonly xpad: AttrSpec<number, number>;
+readonly y: AttrSpec<number, number | undefined>;
+readonly yref: EnumeratedAttrSpec<readonly ["container", "paper"], false, true, false>;
+readonly yanchor: EnumeratedAttrSpec<readonly ["top", "middle", "bottom"], false, false, false>;
+readonly ypad: AttrSpec<number, number>;
+readonly outlinecolor: AttrSpec<string, string>;
+readonly outlinewidth: AttrSpec<number, number>;
+readonly bordercolor: AttrSpec<string, string>;
+readonly borderwidth: AttrSpec<number, number>;
+readonly bgcolor: AttrSpec<string, string>;
+readonly tickmode: EnumeratedAttrSpec<readonly ["auto", "linear", "array", "sync"], false, false, false>;
+readonly nticks: AttrSpec<number, number>;
+readonly tick0: AttrSpec<unknown, unknown>;
+readonly dtick: AttrSpec<unknown, unknown>;
+readonly tickvals: AttrSpec<DataArray, DataArray | undefined>;
+readonly ticktext: AttrSpec<DataArray, DataArray | undefined>;
+readonly ticks: EnumeratedAttrSpec<readonly ["outside", "inside", ""], false, true, false>;
+readonly ticklen: AttrSpec<number, number>;
+readonly tickwidth: AttrSpec<number, number>;
+readonly tickcolor: AttrSpec<string, string | undefined>;
+readonly ticklabelposition: EnumeratedAttrSpec<readonly ["outside", "inside", "outside top", "inside top", "outside bottom", "inside bottom", "outside left", "inside left", "outside right", "inside right"], false, true, false>;
+readonly ticklabeloverflow: EnumeratedAttrSpec<readonly ["allow", "hide past div", "hide past domain"], false, false, false>;
+readonly ticklabelstep: AttrSpec<number, number>;
+readonly showticklabels: AttrSpec<boolean, boolean>;
+readonly tickfont: ObjectNode<    {
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+readonly shadow: AttrSpec<string, string | undefined>;
+readonly family: AttrSpec<string, string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+readonly color: AttrSpec<string, string | undefined>;
+readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
+readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
+}>;
+readonly tickangle: AttrSpec<"auto" | number, "auto" | number>;
+readonly tickformat: AttrSpec<string, string>;
+readonly tickprefix: AttrSpec<string, string>;
+readonly showtickprefix: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
+readonly ticksuffix: AttrSpec<string, string>;
+readonly showticksuffix: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
+readonly separatethousands: AttrSpec<boolean, boolean>;
+readonly exponentformat: EnumeratedAttrSpec<readonly ["none", "e", "E", "power", "SI", "B"], false, true, false>;
+readonly minexponent: AttrSpec<number, number>;
+readonly showexponent: EnumeratedAttrSpec<readonly ["all", "first", "last", "none"], false, true, false>;
+readonly title: ObjectNode<    {
+readonly text: AttrSpec<string, string>;
+readonly font: ObjectNode<    {
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
+readonly shadow: AttrSpec<string, string | undefined>;
+readonly family: AttrSpec<string, string | undefined>;
+readonly size: AttrSpec<number, number | undefined>;
+readonly color: AttrSpec<string, string | undefined>;
+readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
+readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
+}>;
+readonly side: EnumeratedAttrSpec<readonly ["right", "top", "bottom"], false, false, false>;
+}>;
+}>;
 readonly type: AttrSpec<string, string | undefined>;
 readonly visible: EnumeratedAttrSpec<readonly [true, false, "legendonly"], false, true, false>;
 readonly name: AttrSpec<string, string | undefined>;

@@ -408,7 +408,7 @@ export function buildAnnotationGeometries(ctx: Pick<ComponentDrawContext, 'axes'
 export function buildAxesScene(ctx: Pick<ComponentDrawContext, 'axes' | 'fullLayout' | 'height' | 'plotArea' | 'subplots' | 'width'>, measure: MeasureLine): AxesScene;
 
 // @internal
-export function buildColorbarScenes(ctx: Pick<ComponentDrawContext, 'fullData' | 'fullLayout' | 'height' | 'plotArea' | 'traceModule' | 'width'>, measure: MeasureLine): ColorbarScene[];
+export function buildColorbarScenes(ctx: Pick<ComponentDrawContext, 'calcdata' | 'fullData' | 'fullLayout' | 'height' | 'plotArea' | 'traceModule' | 'width'>, measure: MeasureLine): ColorbarScene[];
 
 // Warning: (ae-forgotten-export) The symbol "LegendSceneOptions" needs to be exported by the entry point index.d.ts
 //
@@ -456,7 +456,7 @@ export function closedPolyline(r: Pick<Ring, 'x' | 'y'>): {
 export const colorbarComponent: ComponentModule;
 
 // @internal
-export function colorbarEntries(fullData: readonly FullTrace[], fullLayout: FullLayout, moduleOf: ModuleOf): ColorbarEntry[];
+export function colorbarEntries(fullData: readonly FullTrace[], fullLayout: FullLayout, moduleOf: ModuleOf, calcdata?: (index: number) => unknown): ColorbarEntry[];
 
 // @internal
 export interface ColorbarEntry {

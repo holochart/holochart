@@ -161,6 +161,7 @@ export function colorbarEntries(
   fullData: readonly FullTrace[],
   fullLayout: FullLayout,
   moduleOf: ModuleOf,
+  calcdata?: (index: number) => unknown,
 ): ColorbarEntry[] {
   const out: ColorbarEntry[] = [];
   const seen = new Set<string>();
@@ -170,7 +171,7 @@ export function colorbarEntries(
     if (typeof module?.colorbar !== 'function') continue;
     let spec: ColorbarSpec | null;
     try {
-      spec = module.colorbar(trace, { fullLayout });
+      spec = module.colorbar(trace, { fullLayout }, calcdata?.(trace._index));
     } catch {
       continue;
     }

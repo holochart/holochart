@@ -1,6 +1,7 @@
 import { setWorkerUrl } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import worker from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
+import { colorbarComponent, colorbarEntries } from '@mk7s/holochart-components';
 import { contextBudget } from '@mk7s/holochart-render';
 import { createChart, register } from '@mk7s/holochart-runtime';
 import { setMapBasemapCredentials, tracesMap } from '../src/index.ts';
@@ -8,6 +9,22 @@ import { setMapBasemapCredentials, tracesMap } from '../src/index.ts';
 setWorkerUrl(worker);
 register(...tracesMap);
 const params = new URLSearchParams(location.search);
+const colorbars = params.get('colorbars');
+let barEntries: ReturnType<typeof colorbarEntries> = [];
+if (colorbars) {
+  register({
+    ...colorbarComponent,
+    pushMargin(ctx) {
+      barEntries = colorbarEntries(
+        ctx.fullData,
+        ctx.fullLayout,
+        (t) => ctx.traceModule?.(t.type),
+        ctx.calcdata,
+      );
+      return colorbarComponent.pushMargin?.(ctx);
+    },
+  });
+}
 if (params.has('providerAuth')) {
   setMapBasemapCredentials({ cartoKey: 'fixture-carto-key', arcgisToken: 'fixture-arcgis-token' });
 }
@@ -74,6 +91,42 @@ const polygon = filledExample
       lat: [7, 7, -7, -7, null, -7, -7, 7, 7],
       line: { color: '#821ac4', width: 6 },
     };
+const bar = {
+  x: 0.86,
+  xref: 'container',
+  xanchor: 'left',
+  yref: 'container',
+  len: 0.4,
+  thickness: 20,
+  xpad: 0,
+  ypad: 0,
+  outlinewidth: 0,
+};
+const lightDensity = [
+  {
+    type: 'densitymap',
+    lon: [10, 20, 30],
+    lat: [15, 25, 35],
+    z: [1, 3, 2],
+    radius: 50,
+    colorscale: [
+      [0, '#cc4b21'],
+      [1, '#cc4b21'],
+    ],
+    colorbar: { ...bar, y: 1, yanchor: 'top' },
+  },
+  {
+    type: 'densitymapbox',
+    lon: [-10, -20, -30],
+    lat: [15, 25, 35],
+    radius: [50, 100, 10],
+    colorscale: [
+      [0, '#02729b'],
+      [1, '#02729b'],
+    ],
+    colorbar: { ...bar, y: 0, yanchor: 'bottom' },
+  },
+];
 const chart = createChart(document.querySelector<HTMLElement>('#chart')!, {
   data: params.has('region')
     ? [
@@ -86,6 +139,15 @@ const chart = createChart(document.querySelector<HTMLElement>('#chart')!, {
             [0, '#02729b'],
             [1, '#02729b'],
           ],
+          ...(colorbars === 'region' && {
+            locations: ['district', 'east', 'missing'],
+            z: [1, 3, 90],
+            colorscale: [
+              [0, '#cc4b21'],
+              [1, '#02729b'],
+            ],
+            colorbar: { ...bar, x: 1.02, xref: 'paper', y: 0.5, yanchor: 'middle' },
+          }),
         },
       ]
     : params.has('density')
@@ -114,25 +176,28 @@ const chart = createChart(document.querySelector<HTMLElement>('#chart')!, {
             }),
           },
         ]
-      : [
-          params.has('polygon')
-            ? polygon
-            : {
-                type: scatterType,
-                lon: ['0', -5, 5, ''],
-                lat: ['0', 10, 10, ''],
-                mode: 'markers',
-                text: ['Origin', 'West', 'East', 'Missing coordinates'],
-                marker: { color: '#e00024', size: 18 },
-              },
-        ],
+      : colorbars === 'density'
+        ? lightDensity
+        : [
+            params.has('polygon')
+              ? polygon
+              : {
+                  type: scatterType,
+                  lon: ['0', -5, 5, ''],
+                  lat: ['0', 10, 10, ''],
+                  mode: 'markers',
+                  text: ['Origin', 'West', 'East', 'Missing coordinates'],
+                  marker: { color: '#e00024', size: 18 },
+                },
+          ],
   layout: {
     width: 640,
     height: 420,
-    margin: { t: 20, b: 20, l: 20, r: 20 },
+    margin: { t: 20, b: 20, l: 20, r: colorbars === 'density' ? 100 : 20 },
     map: {
       zoom: 2,
       ...(filledExample && { center: { lon: -73, lat: 46 }, zoom: 5 }),
+      ...(colorbars === 'density' && { center: { lat: 20 }, zoom: 0 }),
       ...(params.has('style') && { style: params.get('style') }),
       ...(params.has('tiles') && { style }),
       ...(params.has('layers') && {
@@ -169,6 +234,7 @@ Object.assign(window, {
   mapHarness: {
     ready: chart.ready,
     events,
+    bars: () => barEntries,
     camera: (update: Record<string, number>) => chart.relayout(update),
     restyle: (update: Record<string, unknown>) => chart.restyle(update, [0]),
     remove: () => {

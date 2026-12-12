@@ -1617,7 +1617,7 @@ interface TraceModule<Calc = unknown, C extends Children = Children> extends Cor
     // Warning: (ae-forgotten-export) The symbol "TraceCellRef" needs to be exported by the entry point share.d.ts
     cells?(trace: FullTrace): readonly TraceCellRef[];
     // Warning: (ae-forgotten-export) The symbol "ColorbarSpec" needs to be exported by the entry point share.d.ts
-    colorbar?(trace: FullTrace, ctx: LegendIconContext): ColorbarSpec | null;
+    colorbar?(trace: FullTrace, ctx: LegendIconContext, calc?: Calc): ColorbarSpec | null;
     coordinateFrame?(calc: Calc, trace: FullTrace, ctx: HoverContext): CoordinateFrame | undefined;
     // Warning: (ae-forgotten-export) The symbol "CrossTraceContext" needs to be exported by the entry point share.d.ts
     crossTraceCalc?(entries: readonly CrossTraceEntry<Calc>[], ctx: CrossTraceContext): Iterable<number> | void;
