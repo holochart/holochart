@@ -3520,9 +3520,51 @@ export interface VectorEmitter {
 }
 
 // @experimental
+export interface VectorMarkerPath {
+    // (undocumented)
+    readonly fillRule: 'evenodd' | 'nonzero';
+    // (undocumented)
+    readonly frame: {
+        readonly anchorX: number;
+        readonly anchorY: number;
+        readonly radiusScale: number;
+        readonly extent: number;
+    };
+    // (undocumented)
+    readonly path: string;
+}
+
+// @experimental
 export interface VectorMarkers {
+    readonly colorscale?: readonly [values: Float32Array, uniforms: {
+        readonly uColorscale: {
+            readonly value: null | {
+                readonly image: {
+                    readonly data: ArrayLike<number> | null;
+                };
+            };
+        };
+        readonly uCRange: {
+            readonly value: {
+                readonly x: number;
+                readonly y: number;
+            };
+        };
+        readonly uReverse: {
+            readonly value: number;
+        };
+        readonly uNanColor: {
+            readonly value: {
+                readonly x: number;
+                readonly y: number;
+                readonly z: number;
+                readonly w: number;
+            };
+        };
+    }];
     // (undocumented)
     readonly count: number;
+    readonly customPath?: (code: number) => VectorMarkerPath | undefined;
     // (undocumented)
     readonly fill: Uint8Array;
     // (undocumented)

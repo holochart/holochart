@@ -6,6 +6,18 @@ import type { TextAnchorX, TextOutline } from './primitives/text-layout.ts';
 import type { TextDecorationLines } from './primitives/text-style.ts';
 import type { DataTransform, RGBA } from './types.ts';
 
+/** A registered SVG marker path and its placement relative to the marker radius. @experimental */
+export interface VectorMarkerPath {
+  readonly path: string;
+  readonly fillRule: 'evenodd' | 'nonzero';
+  readonly frame: {
+    readonly anchorX: number;
+    readonly anchorY: number;
+    readonly radiusScale: number;
+    readonly extent: number;
+  };
+}
+
 /** Packed marker data, including the changes made by incremental patches.
  * @experimental
  */
@@ -16,6 +28,27 @@ export interface VectorMarkers {
   /** Per marker: stroke width, symbol code, opacity, clockwise rotation. */
   readonly style: Float32Array;
   readonly fill: Uint8Array;
+  /** When present, sample the renderer's lookup texture in place of the packed fill bytes. */
+  readonly colorscale?: readonly [
+    values: Float32Array,
+    uniforms: {
+      readonly uColorscale: {
+        readonly value: { readonly image: { readonly data: ArrayLike<number> | null } } | null;
+      };
+      readonly uCRange: { readonly value: { readonly x: number; readonly y: number } };
+      readonly uReverse: { readonly value: number };
+      readonly uNanColor: {
+        readonly value: {
+          readonly x: number;
+          readonly y: number;
+          readonly z: number;
+          readonly w: number;
+        };
+      };
+    },
+  ];
+  /** Resolve registered path symbols. A missing path may be an image or a glyph. */
+  readonly customPath?: (code: number) => VectorMarkerPath | undefined;
   readonly stroke: Uint8Array;
   readonly transform: DataTransform;
 }

@@ -24,6 +24,7 @@ import {
   type RectData,
   type RGBA,
   type VectorEmitter,
+  type VectorMarkerPath,
   type VectorMarkers,
   type VectorText,
 } from '@mk7s/holochart-render';
@@ -51,6 +52,50 @@ function itemPaint(key: string, colors: ColorInput, i: number, opacity = 1): str
   const rgba = [0, 0, 0, 0];
   colorAt(colors, i, rgba);
   return paint(key, rgba, opacity);
+}
+
+function markerColors([values, uniforms]: NonNullable<VectorMarkers['colorscale']>):
+  ((i: number) => RGBA) | undefined {
+  const lut = uniforms.uColorscale.value?.image.data;
+  if (!lut) return undefined;
+  const { x: lo, y: hi } = uniforms.uCRange.value;
+  const reverse = uniforms.uReverse.value > 0.5;
+  const { x, y, z, w } = uniforms.uNanColor.value;
+  const nan: RGBA = [x, y, z, w];
+  const last = lut.length / 4 - 1;
+  return (i) => {
+    const value = values[i]!;
+    if (Math.abs(value) > 1e37) return nan;
+    const t = unit((value - lo) / (hi - lo));
+    const texel = (reverse ? 1 - t : t) * last;
+    const first = Math.floor(texel);
+    const next = Math.min(first + 1, last);
+    const f = texel - first;
+    const channel = (k: number): number =>
+      (lut[first * 4 + k]! * (1 - f) + lut[next * 4 + k]! * f) / 255;
+    return [channel(0), channel(1), channel(2), channel(3)];
+  };
+}
+
+/** Canvas fills implicitly close subpaths. Make those edges available to SVG strokes as well. */
+function closedMarkerPath(path: string): string {
+  let prefix = '';
+  let measure: SVGPathElement | undefined;
+  const subpaths = path.trim().split(/(?=[Mm])/);
+  for (let i = 0; i < subpaths.length; i++) {
+    prefix += subpaths[i]!;
+    const subpath = subpaths[i]!.trimEnd();
+    if (!subpath || /[Zz]$/.test(subpath)) continue;
+    subpaths[i] = `${subpath}Z`;
+    if (subpaths[i + 1]?.startsWith('m')) {
+      // Restore the original current point. The extra segment includes move-only subpaths.
+      measure ??= document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      measure.setAttribute('d', `${prefix}h1`);
+      const end = measure.getPointAtLength(measure.getTotalLength() + 1);
+      subpaths[i] += `M${n(end.x - 1)} ${n(end.y)}`;
+    }
+  }
+  return subpaths.join('');
 }
 
 export function background(x: number, y: number, w: number, h: number, c: RGBA | null): string {
@@ -500,44 +545,77 @@ export class SvgEmitter implements VectorEmitter {
       bytes[k + 2]! / 255,
       bytes[k + 3]! / 255,
     ];
+    const paths = new Map<VectorMarkerPath, string>();
+    const scaled = data.colorscale && markerColors(data.colorscale);
+    if (data.colorscale && !scaled) return false;
     for (let i = 0; i < data.count; i++) {
       const k = i * 4;
-      const [px, py] = [data.positions[i * 3]!, data.positions[i * 3 + 1]!];
+      const px = data.positions[i * 3]!;
+      const py = data.positions[i * 3 + 1]!;
+      const pz = data.positions[i * 3 + 2]!;
       const r = data.size[i]! / 2;
-      const opacity = data.style[k + 2]!;
-      if (!(r > 0 && opacity > 0) || Math.abs(px) > 1e37 || Math.abs(py) > 1e37) continue;
+      const opacity = unit(data.style[k + 2]!);
+      if (!(r > 0 && opacity > 0) || Math.max(Math.abs(px), Math.abs(py), Math.abs(pz)) > 1e37)
+        continue;
       const x = this.x(px, data.transform);
       const y = this.y(py, data.transform);
       if (!finite(x, y)) continue;
       const code = data.style[k + 1]!;
-      const def = MARKER_SYMBOLS[code % 100];
-      if (!def || code >= 400) return false;
-      const variant = Math.floor(code / 100);
+      const def = code < 400 ? MARKER_SYMBOLS[code % 100] : undefined;
+      const path = def ? undefined : data.customPath?.(code);
+      if (!def && !path) return false;
+      const variant = def ? Math.floor(code / 100) : code % 8;
       const open = variant % 2 === 1;
       const lw = Math.max(open ? 1 : 0, data.style[k]!);
-      const fillColor = rgba(data.fill, k);
+      const fillColor = scaled ? scaled(i) : rgba(data.fill, k);
       const strokeColor = open ? fillColor : rgba(data.stroke, k);
       const angle = data.style[k + 3]!;
-      const fill = open || def.noFill ? 'fill="none"' : paint('fill', fillColor, opacity);
+      const fill = open || def?.noFill ? 'fill="none"' : paint('fill', fillColor, opacity);
+      const scale = path ? r * path.frame.radiusScale : 1;
       const stroke =
         lw > 0
-          ? `${paint('stroke', strokeColor, opacity)} stroke-width="${n(lw)}" stroke-linejoin="round" stroke-linecap="round"`
+          ? `${paint('stroke', strokeColor, opacity)} stroke-width="${n(lw / scale)}" stroke-linejoin="round" stroke-linecap="round"`
           : 'stroke="none"';
       this.parts.push(
         `<g transform="translate(${n(x)} ${n(y)})${angle ? ` rotate(${n(angle)})` : ''}">`,
       );
-      if (def.area === 'circle') this.parts.push(`<circle r="${n(r)}" ${fill} ${stroke}/>`);
-      else if (def.area) {
+      if (path) {
+        let id = paths.get(path);
+        if (!id) {
+          const d = closedMarkerPath(path.path);
+          id = `hc-marker-${this.fonts.nextId()}`;
+          paths.set(path, id);
+          this.parts.push(
+            `<defs><path id="${id}" d="${xml(d)}" fill-rule="${path.fillRule}"/></defs>`,
+          );
+        }
+        const { anchorX, anchorY, extent } = path.frame;
+        const shape = `<use xlink:href="#${id}" transform="scale(${scale}) translate(${-anchorX} ${-anchorY})"`;
+        if (!open && lw > 0 && fillColor[3] > 0 && strokeColor[3] * opacity < 1) {
+          // The renderer's fill stops at the inner edge of the stroke, even if that stroke is clear.
+          const half = extent * r + lw + 1;
+          const bounds = `x="${n(-half)}" y="${n(-half)}" width="${n(2 * half)}" height="${n(2 * half)}"`;
+          const mask = `hc-marker-mask-${this.fonts.nextId()}`;
+          this.parts.push(
+            `<defs><mask id="${mask}" maskUnits="userSpaceOnUse" ${bounds}><rect ${bounds} fill="white"/>${shape} fill="none" stroke="black" stroke-width="${n(lw / scale)}" stroke-linejoin="round"/></mask></defs>`,
+            `<g mask="url(#${mask})">${shape} ${fill}/></g>`,
+            `${shape} fill="none" ${stroke}/>`,
+          );
+        } else {
+          this.parts.push(`${shape} ${fill} ${stroke}/>`);
+        }
+      } else if (def?.area === 'circle') this.parts.push(`<circle r="${n(r)}" ${fill} ${stroke}/>`);
+      else if (def?.area) {
         const points = def.area.map(([x, y]) => `${n(x * r)},${n(-y * r)}`).join(' ');
         this.parts.push(`<polygon points="${points}" fill-rule="evenodd" ${fill} ${stroke}/>`);
       }
-      if (def.segments.length && lw > 0) {
+      if (def?.segments.length && lw > 0) {
         const d = def.segments
           .map(([ax, ay, bx, by]) => `M${n(ax * r)} ${n(-ay * r)}L${n(bx * r)} ${n(-by * r)}`)
           .join('');
         this.parts.push(`<path d="${d}" fill="none" ${stroke}/>`);
       }
-      if (variant >= 2 && !def.noDot)
+      if (variant >= 2 && !def?.noDot)
         this.parts.push(
           `<circle r="${n(Math.max(1, r * 0.2))}" ${paint('fill', strokeColor, opacity)}/>`,
         );

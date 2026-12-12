@@ -18,6 +18,38 @@ function sink(): SvgEmitter {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('SVG drawing primitives', () => {
+  it('uses clamped and reversed lookup colors, alpha and missing values for vector markers', () => {
+    const emitter = sink();
+    expect(
+      emitter.markers({
+        count: 4,
+        positions: Float32Array.of(0, 0, 0, 5, 0, 0, 10, 0, 0, 15, 0, 0),
+        size: Float32Array.of(4, 4, 4, 4),
+        style: Float32Array.of(0, 0, 0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0),
+        fill: new Uint8Array(),
+        stroke: new Uint8Array(16),
+        transform: IDENTITY_TRANSFORM,
+        colorscale: [
+          Float32Array.of(-10, 0.25, 10, 1e38),
+          {
+            uColorscale: {
+              value: { image: { data: Uint8Array.of(255, 0, 0, 255, 0, 0, 255, 0) } },
+            },
+            uCRange: { value: { x: 0, y: 1 } },
+            uReverse: { value: 1 },
+            uNanColor: { value: { x: 0, y: 1, z: 0, w: 1 } },
+          },
+        ],
+      }),
+    ).toBe(true);
+    expect(emitter.parts.filter((part) => part.startsWith('<circle'))).toEqual([
+      '<circle r="2" fill="none" stroke="none"/>',
+      '<circle r="2" fill="rgb(64,0,191)" fill-opacity="0.125" stroke="none"/>',
+      '<circle r="2" fill="rgb(255,0,0)" fill-opacity="0.5" stroke="none"/>',
+      '<circle r="2" fill="rgb(0,255,0)" fill-opacity="0.5" stroke="none"/>',
+    ]);
+  });
+
   it('breaks on gaps unless the GPU line connects them, and flips y about the viewport', () => {
     const line: LineData = {
       x: [0, 1, NaN, 2, 3],

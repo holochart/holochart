@@ -45,6 +45,26 @@ test('area/gradient retains editable linear and radial fills in SVG and PDF', as
   expect(await svgPixelDiff(page, svg, png)).toBeLessThan(0.02);
 });
 
+for (const id of [
+  'scatter/custom-symbols',
+  'scatter/colorscale',
+  'scatter/style-rules-colorscale',
+]) {
+  test(`${id} keeps editable SVG markers`, async ({ page }) => {
+    const { png, svg, pdf } = await exportExample(page, id, id === 'scatter/custom-symbols');
+    const markup = Buffer.from(svg.split(',')[1]!, 'base64').toString('utf8');
+    expect(markup).not.toContain('data-holochart-raster=');
+    if (id === 'scatter/custom-symbols') {
+      expect(markup.match(/<path id="hc-marker-/g)?.length).toBeGreaterThanOrEqual(3);
+      expect(markup).toContain('<use xlink:href="#hc-marker-');
+      expect(Buffer.from(pdf, 'base64').toString('latin1')).not.toContain('/Subtype /Image');
+    } else {
+      expect(markup).toContain('<circle ');
+    }
+    expect(await svgPixelDiff(page, svg, png)).toBeLessThan(0.02);
+  });
+}
+
 for (const id of ['treemap/basic', 'sankey/basic', 'candlestick/basic', 'table/basic']) {
   test(`${id} exports the gallery example as SVG within the PNG pixel tolerance`, async ({
     page,

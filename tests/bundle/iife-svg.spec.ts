@@ -12,6 +12,7 @@ test('the classic script loads each vector export companion only when needed', a
     const h = (
       window as unknown as { Holochart: typeof import('../../packages/holochart/src/index.ts') }
     ).Holochart;
+    h.symbols.register('export-flag', { path: 'M2 2H22L13 12L22 22H2Z' });
     const chart = await h.newPlot(
       document.getElementById('root')!,
       [
@@ -30,6 +31,12 @@ test('the classic script loads each vector export companion only when needed', a
           },
         },
         { type: 'bar', y: [0.5, 0.7, 0.3], marker: { pattern: { shape: 'x' } } },
+        {
+          type: 'scatter',
+          mode: 'markers',
+          y: [1.4, 1.6, 0.9],
+          marker: { symbol: 'export-flag', size: 13, color: [1, 3, 2], colorscale: 'Viridis' },
+        },
       ],
       { title: { text: 'Vector chart' }, width: 400, height: 300 },
     );
@@ -71,6 +78,7 @@ test('the classic script loads each vector export companion only when needed', a
   expect(svg).toContain('data:font/otf;base64,');
   expect(svg).toContain('<linearGradient id="hc-line-');
   expect(svg).toContain('<pattern id="hc-pattern-');
+  expect(svg).toContain('<use xlink:href="#hc-marker-');
   expect(svg.match(/<stop offset="0.5"/g)).toHaveLength(2);
   expect(svg).not.toContain('data-holochart-raster=');
   expect(requests.filter((url) => url.endsWith(asset))).toHaveLength(1);

@@ -1815,8 +1815,27 @@ over their limits by 730 and 630 bytes, each 26 bytes above the previous checkpo
 exporter has its own on-demand size budget. The combined decision-tree lazy subtotal was
 28.66 kB, and the decision-tree entry's remaining on-demand chunks measure 20.81 kB.
 
-The remaining marker and text cases are open. Other gallery families and editing in Inkscape
-and Illustrator remain unverified.
+**Marker checkpoint (2026-12-11).** Registered SVG symbols export as reusable paths with their
+viewBox, anchor, fill rule, rotation and marker variants. SVG masks and PDF soft masks preserve
+the inside edge of transparent and translucent outlines. Point colors use the same packed data
+and lookup texture as the renderer, including reversed domains, alpha and missing values.
+Marker batches with image sprites or `text:` glyphs use the existing raster layer.
+
+Three gallery cases and a fixture with implicit path closure, holes, and clear or translucent
+borders passed the 2% SVG-to-PNG tolerance in Chromium, Firefox and WebKit. The fixture PDFs
+had no image objects. Poppler's previews differed from the PNGs by 0.23% in Chromium and 0.29%
+in Firefox and WebKit. All 38 Chromium export cases passed across the scoped suite and isolated reruns.
+Three affected visual baselines passed without updates. The packaged browser suite passed 81
+tests with one skip, and the two packaged SVG and PDF smoke tests passed again on the final build.
+Scoped `pnpm verify` passed all 4,645 related tests. The API report check and docs page lint passed.
+
+The ESM SVG exporter is 9.23 kB gzipped and the classic SVG companion is 9.18 kB. The main
+classic script measures 712.04 kB against its 712.5 kB limit after moving marker shader
+documentation out of the shipped strings. Full ESM measures 523.57 kB. The two existing size
+failures improved. Core + scatter is 280 bytes over its limit, and basic is 204 bytes over.
+
+Editable wrapped labels are the next unblocked part of V2-D1. The wider gallery and editing in
+Inkscape and Illustrator remain open.
 
 Acceptance: 2D gallery examples export to SVG that opens in Inkscape and Illustrator with
 editable text, within a set pixel tolerance of the PNG.

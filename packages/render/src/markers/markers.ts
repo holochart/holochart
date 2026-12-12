@@ -73,7 +73,13 @@ import {
 } from './specialize.ts';
 import { HIDDEN_POSITION, rtcAxisOrigin, rtcEncodePositions, rtcOffset } from '../precision.ts';
 import { createSymbolTexture, resolveSymbol, SYMBOL_TEXTURE_KEY } from './symbols.ts';
-import { customImageCode, customMarkersReady, customShader, withCustomMarkers } from './custom.ts';
+import {
+  customImageCode,
+  customMarkerPath,
+  customMarkersReady,
+  customShader,
+  withCustomMarkers,
+} from './custom.ts';
 import type { CustomMarkerUniforms } from './custom-markers.ts';
 
 /** Symbol per marker set or per item: names (`'diamond-open'`) or Plotly numeric codes. */
@@ -215,7 +221,7 @@ interface MarkerUniforms extends CustomMarkerUniforms {
   uResolution: IUniform<Vector2>;
   uPixelRatio: IUniform<number>;
   uSymbols: IUniform<Texture | null>;
-  uColorscale: IUniform<Texture | null>;
+  uColorscale: IUniform<DataTexture | null>;
   uCRange: IUniform<Vector2>;
   uReverse: IUniform<number>;
   uNanColor: IUniform<Vector4>;
@@ -588,8 +594,7 @@ export class MarkerSet implements Primitive<MarkerData>, PickablePrimitive {
   /** @experimental */
   emitVector(emitter: VectorEmitter): boolean {
     if (this.#count === 0) return true;
-    if (this.#colorscaleMode || this.#styleSummary.anyCustom) return false;
-    const { position, size, style, fill, line } = this.#arrays;
+    const { position, size, style, fill, line, value } = this.#arrays;
     const scale = this.worldScale;
     const offset = this.worldOffset;
     return emitter.markers({
@@ -597,7 +602,9 @@ export class MarkerSet implements Primitive<MarkerData>, PickablePrimitive {
       positions: position as Float32Array,
       size: size as Float32Array,
       style: style as Float32Array,
-      fill: fill as Uint8Array,
+      fill: (fill as Uint8Array | undefined) ?? new Uint8Array(),
+      colorscale: value ? [value as Float32Array, this.#uniforms] : undefined,
+      customPath: customMarkerPath,
       stroke: line as Uint8Array,
       transform: { scaleX: scale.x, scaleY: scale.y, offsetX: offset.x, offsetY: offset.y },
     });

@@ -938,6 +938,7 @@ import { ValType } from '@mk7s/holochart-core';
 import { Valued } from '@mk7s/holochart-runtime';
 import { ValueFacts } from '@mk7s/holochart-runtime';
 import { ValueInsight } from '@mk7s/holochart-runtime';
+import { VectorMarkerPath } from '@mk7s/holochart-render';
 import { violin } from '@mk7s/holochart-traces-stats';
 import { violinAttributes } from '@mk7s/holochart-traces-stats';
 import { ViolinCalc } from '@mk7s/holochart-traces-stats';
@@ -4415,6 +4416,8 @@ export { Valued }
 export { ValueFacts }
 
 export { ValueInsight }
+
+export { VectorMarkerPath }
 
 // @public
 export const view3dAttributes: ObjectNode<    {

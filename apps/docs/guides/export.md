@@ -79,13 +79,14 @@ SVG keeps common 2D marks as paths, rectangles and circles, and standard chart l
 text. Horizontal, vertical and radial area fills keep their editable gradient stops. Hatches and
 dots on supported rectangles, areas and wedges remain editable pattern tiles. Padded and rounded
 wedge primitives keep their gaps and corners as editable paths. Lines with per-point colors or
-varying segment widths use editable outlines and gradient stops. Holochart embeds the font files
-used by the chart when it can read them and keeps an absolute font reference otherwise.
+varying segment widths use editable outlines and gradient stops. Registered SVG marker symbols
+and markers colored by a continuous scale also retain their vector geometry. Holochart embeds
+the font files used by the chart when it can read them and keeps an absolute font reference otherwise.
 The `scale` option sets the SVG's outer dimensions and the resolution of any raster layers.
 Vector layout uses the original chart dimensions.
 
-Images, heatmaps, 3D and 2.5D scenes, and DOM-rendered traces stay raster. Some styles, such as
-custom markers and some wrapped labels, also fall back to raster. These are embedded as PNG
+Images, heatmaps, 3D and 2.5D scenes, and DOM-rendered traces stay raster. Marker batches with image
+sprites or `text:` glyphs and some wrapped labels also use raster. The exporter embeds these as PNG
 layers labeled with `data-holochart-raster`, so the rest of the chart stays editable.
 
 ### Single-page PDF
