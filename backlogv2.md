@@ -2030,6 +2030,11 @@ disabled. The installed map package cannot resolve `maplibre-gl` in those fixtur
 tarballs passed package lint, and all eight tile-map browser tests passed in Chromium. The map
 ESM bundle measures 135.76 kB gzipped against its 142 kB budget.
 
+Scoped `pnpm verify` passed for both fixes, and the four map unit tests passed in a direct run.
+The standard package suite passed 11 of 12 checks. Next.js webpack reached its 110-second build
+limit twice. The isolated case passed with a temporary 210-second subprocess limit. Both strict
+TypeScript fixtures also passed against the final map tarball.
+
 **Plotly example audit (2026-12-11).** `scattermap` and `densitymap` now accept numeric-string
 coordinates, and density weights use the same conversion. Blank or invalid coordinates remain
 gaps. The basic Montreal scatter example drew and panned in Chromium and emitted its numeric
