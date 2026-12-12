@@ -15,7 +15,7 @@ import {
   MIN_DENSITY_RADIUS,
 } from './density-layer.ts';
 import { nearestGroundPoint } from './ground-hover.ts';
-import { mapOf, mapSubplot, readMapLayout } from './layout.ts';
+import { mapOf, mapSubplot, readMapLayout, shadedMapOrder } from './layout.ts';
 import {
   mapColorbar,
   mapColorbarAttributes,
@@ -145,6 +145,7 @@ class DensityMapView {
       this.#layer = new DensityLayer(data);
       ctx.add(this.#layer, viewport);
     } else this.#layer.update(data);
+    this.#layer.object.renderOrder = shadedMapOrder(-1, ctx.index);
   }
 }
 

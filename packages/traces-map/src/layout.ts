@@ -176,3 +176,7 @@ export function mercator(lon: number, lat: number): Pair {
     (1 - Math.asinh(Math.tan(r)) / Math.PI) / 2,
   ];
 }
+/** The shaded layers draw beneath scatter traces, with later traces on top within each family. */
+export function shadedMapOrder(layer: -2 | -1, index: number): number {
+  return layer + index / (index + 1);
+}

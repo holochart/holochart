@@ -16,7 +16,7 @@ import {
 } from '@mk7s/holochart-render';
 import { domainRect, type SyncTraceModule, type TracePlotContext } from '@mk7s/holochart-runtime';
 import { geojsonAssets, GeojsonRequest, geojsonUrl } from './geojson.ts';
-import { mapOf, mapSubplot, mercator, readMapLayout } from './layout.ts';
+import { mapOf, mapSubplot, mercator, readMapLayout, shadedMapOrder } from './layout.ts';
 
 import {
   mapColorbar,
@@ -293,6 +293,7 @@ class ChoroplethMapView {
     } else {
       this.#fill.update(this.#calc === calc ? data : { ...data, ...geometry });
     }
+    this.#fill.object.renderOrder = shadedMapOrder(-2, ctx.index);
     this.#calc = calc;
   }
 }
@@ -374,7 +375,8 @@ export const choroplethmap: SyncTraceModule<ChoroplethCalc, typeof schema.childr
         return [
           {
             pointIndex: item.index,
-            distance: 0,
+            // A containing region is the fallback when a nearby sample can be hovered.
+            distance: q.distance,
             px: q.cx,
             py: height - q.cy,
             hoverText: `${item.id}: ${item.z}`,

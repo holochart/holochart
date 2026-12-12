@@ -1269,3 +1269,25 @@ test('legacy scattermapbox restyles marker symbols, label mode and text position
     224, 0, 36,
   ]);
 });
+
+test('scatter-map traces use the layout palette and remain above density and region fills', async ({
+  page,
+}) => {
+  await start(page, '?traceOrder&legacy');
+  const chart = page.locator('#chart');
+  const png = PNG.sync.read(await chart.screenshot());
+  expect(pixel(png, 286, 210)).toEqual([224, 0, 36]);
+  expect(pixel(png, 354, 210)).toEqual([136, 38, 179]);
+  expect(pixel(png, 266, 238)).toEqual([2, 114, 155]);
+  expect(pixel(png, 366, 210)).not.toEqual([2, 114, 155]);
+
+  const box = (await chart.boundingBox())!;
+  const samples = () =>
+    page.evaluate(
+      () => (window as unknown as { mapHarness: Harness }).mapHarness.events.hoveredSamples,
+    );
+  await page.mouse.move(box.x + 350, box.y + 210);
+  await expect.poll(samples).toContainEqual([{ pointNumber: 0, lon: 6, lat: 0 }]);
+  await page.mouse.move(box.x + 266, box.y + 238);
+  await expect.poll(samples).toContainEqual([{ pointNumber: 0, z: 1 }]);
+});

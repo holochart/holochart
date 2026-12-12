@@ -380,6 +380,7 @@ class ScatterMapView {
       console.warn('[holochart] Map traces draw above the basemap. The below setting is ignored.');
     }
     const mode = String(trace['mode'] ?? 'markers').split('+');
+    const order = ctx.index * 3;
     const opacity = number(trace['opacity'], 1);
     const line = trace['line'] as Record<string, unknown> | undefined;
     const marker = trace['marker'] as Record<string, unknown> | undefined;
@@ -395,9 +396,9 @@ class ScatterMapView {
       const data = { ...calc.fill, color: fillColor, opacity };
       if (!this.#fill) {
         this.#fill = createLazyFillPrimitive(ctx.primitives, data);
-        this.#fill.object.renderOrder = -1;
         ctx.add(this.#fill, viewport);
       } else this.#fill.update(data);
+      this.#fill.object.renderOrder = order;
     } else if (this.#fill) {
       ctx.remove(this.#fill);
       this.#fill = undefined;
@@ -416,6 +417,7 @@ class ScatterMapView {
         this.#line = new LinePrimitive(ctx.primitives, data);
         ctx.add(this.#line, viewport);
       } else this.#line.update(data);
+      this.#line.object.renderOrder = order + 1;
     } else if (this.#line) {
       ctx.remove(this.#line);
       this.#line = undefined;
@@ -444,6 +446,7 @@ class ScatterMapView {
         this.#markers = new MarkerSet(ctx.primitives, data);
         ctx.add(this.#markers, viewport);
       } else this.#markers.update(data);
+      this.#markers.object.renderOrder = order + 2;
     } else if (this.#markers) {
       ctx.remove(this.#markers);
       this.#markers = undefined;
@@ -483,7 +486,9 @@ export const scattermap: SyncTraceModule<MapScatterCalc, typeof schema.children>
   },
   layoutSchema: shadedMapLayoutSchema,
   supplyLayoutDefaults: supplyShadedMapLayout,
-  supplyDefaults: (traceIn, traceOut, { coerce, fullLayout }) => {
+  supplyDefaults: (traceIn, traceOut, { coerce, fullLayout, defaultColor }) => {
+    const markerColor = coerce('marker.color', defaultColor);
+    coerce('line.color', typeof markerColor === 'string' ? markerColor : defaultColor);
     for (const key of [
       'lat',
       'lon',
@@ -492,7 +497,6 @@ export const scattermap: SyncTraceModule<MapScatterCalc, typeof schema.children>
       'connectgaps',
       'fill',
       'fillcolor',
-      'marker.color',
       'marker.size',
       'marker.opacity',
       'marker.symbol',
@@ -502,7 +506,6 @@ export const scattermap: SyncTraceModule<MapScatterCalc, typeof schema.children>
       'unselected.marker.color',
       'unselected.marker.size',
       'unselected.marker.opacity',
-      'line.color',
       'line.width',
       'text',
       'below',

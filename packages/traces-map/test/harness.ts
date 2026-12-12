@@ -254,6 +254,7 @@ const selectionRegions = {
     },
   ],
 };
+const traceOrder = params.has('traceOrder');
 const chart = createChart(document.querySelector<HTMLElement>('#chart')!, {
   data: params.has('region')
     ? [
@@ -363,8 +364,37 @@ const chart = createChart(document.querySelector<HTMLElement>('#chart')!, {
                   }),
                 },
           ],
+  ...(traceOrder && {
+    data: [
+      { type: scatterType, lon: [-6], lat: [0], marker: { size: 18 } },
+      { type: scatterType, lon: [6], lat: [0], marker: { size: 18 } },
+      {
+        type: 'densitymap',
+        lon: [6],
+        lat: [0],
+        radius: 30,
+        colorscale: [
+          [0, 'green'],
+          [1, 'green'],
+        ],
+        showscale: false,
+      },
+      {
+        type: 'choroplethmap',
+        locations: ['district'],
+        z: [1],
+        geojson: region,
+        colorscale: [
+          [0, '#02729b'],
+          [1, '#02729b'],
+        ],
+        showscale: false,
+      },
+    ],
+  }),
   layout: {
     width: 640,
+    ...(traceOrder && { colorway: ['#e00024', '#8826b3'] }),
     height: 420,
     margin: {
       t: 20,

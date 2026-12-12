@@ -101,6 +101,10 @@ default and unknown names draw circles. Add `text` to `mode` to display the trac
 `textfont` to override the layout font. Sizes and label offsets stay in screen pixels as
 the map zooms and tilts.
 
+Scatter maps use the layout colorway for default colors. Within each map, density draws above
+choropleth regions and scatter draws above both. Hover reports a nearby point before falling
+back to the region under the cursor.
+
 Set one `radius` for every density sample, or pass an array aligned with `lon` and `lat`.
 Missing, invalid or nonpositive entries in a radius array contribute no density. Positive
 entries are limited to 1–100 CSS pixels.

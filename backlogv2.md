@@ -2235,8 +2235,9 @@ core + scatter and basic budget overages remain 46 and 15 bytes.
 from the local Maki 8.2 icon set and draw `text` in screen space with the configured
 `textposition` and `textfont`. The Plotly symbol example drew all three icons and labels with
 a fixture CARTO basemap, reported their coordinates on hover, panned, and exported all three
-labels as editable SVG text. The full Chromium map suite passed 37 cases. Both strict packed
-TypeScript consumers and the API report check passed.
+labels as editable SVG text. The full Chromium map suite passed 37 cases. Firefox and WebKit
+passed both new cases. Scoped verification passed 4,879 related unit tests. All 12 packed
+package cases, all 19 package lint checks and the API report check passed.
 [Plotly scatter tile-map examples](https://plotly.com/javascript/scatter-tile-maps/).
 
 All 51 bundle size checks passed. The map entry measures 141,855 bytes gzipped against its
@@ -2244,16 +2245,28 @@ All 51 bundle size checks passed. The map entry measures 141,855 bytes gzipped a
 The separate 56,872-byte icon catalogue loads when a named icon is requested. Core + scatter
 and basic are back under budget.
 
-**Remaining example audit (2026-12-12).** With fixture tiles, the 178 airline routes rendered,
+**Example audit (2026-12-12).** With fixture tiles, the 178 airline routes rendered,
 panned and reported endpoint hover. The 23,412-sample earthquake density example rendered and
 panned with hover disabled by the figure. The custom Positron density example rendered, panned
-and reported sample hover. All seven meteorite classes render, pan and hover, but they share a
-default color. In the Streets example, the region draws over the scatter marker and receives
-hover at the marker's location. The next checks cover those two differences and the raster
-examples. Authenticated CARTO and ArcGIS checks still need credentials.
+and reported sample hover. The 19,282 meteorites now draw in seven distinct default colors.
+Scatter marks draw above density and choropleth layers. The Streets example verified that the
+purple marker draws above Alabama and reports hover at its location. The final Chromium map
+suite passed 38 cases, with the mixed-trace case also passing in Firefox and WebKit. Scoped
+verification, both strict TypeScript consumer checks, and all 51 size checks passed. The map
+entry measures 141,935 bytes gzipped against its 142,000-byte budget.
 [Scatter examples](https://plotly.com/javascript/scatter-tile-maps/),
 [density examples](https://plotly.com/javascript/tile-density-heatmaps/),
 [choropleth examples](https://plotly.com/javascript/tile-county-choropleth/).
+
+The OpenStreetMap, USGS, USGS plus WMS, and Dark Tiles examples rendered, panned and hovered
+with fixture tiles. Live OpenStreetMap and USGS tile requests returned images, and the WMS
+fixture received numeric bounding boxes. The published Canadian reflectivity layer
+`RADAR_1KM_RDBR` returned `InvalidLayersParameter`. The provider's current rain layer
+`RADAR_1KM_RRAI` returned a PNG from the same bounding box. The example's radar placement
+above the marks remains outside ADR-027's first-version layering. Authenticated CARTO and
+ArcGIS checks still need credentials.
+[Tile-layer examples](https://plotly.com/javascript/tile-map-layers/),
+[GeoMet radar layers](https://eccc-msc.github.io/open-data/msc-data/obs_radar/readme_radar_geomet_en/).
 
 ### V2-E4 — Ternary subplot and `scatterternary` · P1 · L
 
