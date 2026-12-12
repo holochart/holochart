@@ -2214,7 +2214,8 @@ and two Cartesian charts on one shared renderer. Six mount, update and destroy c
 the managed context count to zero each time. The final two-viewport map export uses the
 remaining two slots in the seven-context budget and releases them after capture. Chromium,
 Firefox and WebKit pass the fixture, including pixel checks for both map viewports, a
-Cartesian chart and the exported image.
+Cartesian chart and the exported image. All 33 map cases passed in Chromium, and scoped
+verification passed.
 
 The precipitation example still needs numeric marker colors and a marker colorbar. The
 symbol example needs named icons and marker text. Authenticated provider checks still
