@@ -2030,11 +2030,15 @@ disabled. The installed map package cannot resolve `maplibre-gl` in those fixtur
 tarballs passed package lint, and all eight tile-map browser tests passed in Chromium. The map
 ESM bundle measures 135.76 kB gzipped against its 142 kB budget.
 
-**Plotly example audit (2026-12-11).** The coordinate strings in the basic scatter example and
-the CSV-backed examples are the next compatibility gap. Direct calc probes confirmed that
-`scattermap` and `densitymap` drop numeric-string coordinates. The full browser acceptance also
-needs coverage for density hover, choropleth GeoJSON URLs, built-in style aliases and scatter
-polygon fills. [Scatter tutorial](https://plotly.com/javascript/scatter-tile-maps/),
+**Plotly example audit (2026-12-11).** `scattermap` and `densitymap` now accept numeric-string
+coordinates, and density weights use the same conversion. Blank or invalid coordinates remain
+gaps. The basic Montreal scatter example drew and panned in Chromium and emitted its numeric
+longitude and latitude on hover. All eight local tests passed in Chromium, Firefox and WebKit
+with mixed numeric and string inputs, including both density render paths. The map bundle
+measures 135.75 kB gzipped. The existing core + scatter and basic budget failures stayed at
+296 and 223 bytes over, respectively. The full browser acceptance still needs density hover,
+choropleth GeoJSON URLs, built-in style aliases and scatter polygon fills.
+[Scatter tutorial](https://plotly.com/javascript/scatter-tile-maps/),
 [density tutorial](https://plotly.com/javascript/tile-density-heatmaps/),
 [choropleth tutorial](https://plotly.com/javascript/tile-county-choropleth/),
 [tile layers](https://plotly.com/javascript/tile-map-layers/).

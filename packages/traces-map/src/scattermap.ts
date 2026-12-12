@@ -1,4 +1,10 @@
-import { attr, commonTraceAttributes, toRGBA, type FullTrace } from '@mk7s/holochart-core';
+import {
+  attr,
+  commonTraceAttributes,
+  toNumber,
+  toRGBA,
+  type FullTrace,
+} from '@mk7s/holochart-core';
 import {
   LinePrimitive,
   MarkerSet,
@@ -103,10 +109,8 @@ function calcScattermap(trace: FullTrace): MapScatterCalc {
     y = new Float64Array(n);
   const starts: number[] = [];
   for (let i = 0; i < n; i++) {
-    const lng = a[i],
-      phi = b[i];
-    lon[i] = typeof lng === 'number' ? lng : NaN;
-    lat[i] = typeof phi === 'number' ? phi : NaN;
+    lon[i] = toNumber(a[i]) ?? NaN;
+    lat[i] = toNumber(b[i]) ?? NaN;
     [x[i], y[i]] = mercator(lon[i]!, lat[i]!);
     // Don't draw a long line across the whole map for a route crossing the dateline.
     if (i > 0 && Math.abs(x[i]! - x[i - 1]!) > 0.5) starts.push(i);

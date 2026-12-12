@@ -1,4 +1,4 @@
-import { attr, commonTraceAttributes, type FullTrace } from '@mk7s/holochart-core';
+import { attr, commonTraceAttributes, toNumber, type FullTrace } from '@mk7s/holochart-core';
 import { domainRect, type SyncTraceModule, type TracePlotContext } from '@mk7s/holochart-runtime';
 import type { Viewport } from '@mk7s/holochart-render';
 import { DensityLayer } from './density-layer.ts';
@@ -50,14 +50,8 @@ function calculate(trace: FullTrace) {
     weight = new Float64Array(n);
   let intensity = 1;
   for (let i = 0; i < n; i++) {
-    const lng = lon![i],
-      phi = lat![i],
-      value = values ? values[i] : 1;
-    [x[i], y[i]] = mercator(
-      typeof lng === 'number' ? lng : NaN,
-      typeof phi === 'number' ? phi : NaN,
-    );
-    weight[i] = typeof value === 'number' && Number.isFinite(value) ? Math.max(0, value) : 0;
+    [x[i], y[i]] = mercator(toNumber(lon![i]) ?? NaN, toNumber(lat![i]) ?? NaN);
+    weight[i] = values ? Math.max(0, toNumber(values[i]) ?? 0) : 1;
     if (Number.isFinite(x[i]! + y[i]!)) intensity = Math.max(intensity, weight[i]!);
   }
   return { x, y, weight, intensity };

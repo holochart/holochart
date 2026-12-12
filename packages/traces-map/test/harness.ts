@@ -62,9 +62,9 @@ const chart = createChart(document.querySelector<HTMLElement>('#chart')!, {
       ? [
           {
             type: params.has('legacy') ? 'densitymapbox' : 'densitymap',
-            lon: [0, 0],
-            lat: [0, 0],
-            z: [0.35, 0.35],
+            lon: [0, '0', ''],
+            lat: [0, '0', ''],
+            z: [0.35, '0.35', 1],
             zmax: 1,
             radius: 30,
             colorscale: [
@@ -76,10 +76,10 @@ const chart = createChart(document.querySelector<HTMLElement>('#chart')!, {
       : [
           {
             type: params.has('legacy') ? 'scattermapbox' : 'scattermap',
-            lon: [0, -5, 5],
-            lat: [0, 10, 10],
+            lon: ['0', -5, 5, ''],
+            lat: ['0', 10, 10, ''],
             mode: 'markers',
-            text: ['Origin', 'West', 'East'],
+            text: ['Origin', 'West', 'East', 'Missing coordinates'],
             marker: { color: '#e00024', size: 18 },
           },
         ],
