@@ -78,7 +78,8 @@ await chart.downloadImage({ format: 'svg', filename: 'revenue' });
 SVG keeps common 2D marks as paths, rectangles and circles, and standard chart labels as editable
 text. Horizontal, vertical and radial area fills keep their editable gradient stops. Hatches and
 dots on supported rectangles, areas and wedges remain editable pattern tiles. Padded and rounded
-wedge primitives keep their gaps and corners as editable paths. Holochart embeds the font files
+wedge primitives keep their gaps and corners as editable paths. Lines with per-point colors or
+varying segment widths use editable outlines and gradient stops. Holochart embeds the font files
 used by the chart when it can read them and keeps an absolute font reference otherwise.
 The `scale` option sets the SVG's outer dimensions and the resolution of any raster layers.
 Vector layout uses the original chart dimensions.
@@ -103,7 +104,8 @@ await chart.downloadImage({
 PDF uses the same vector drawing as SVG. Supported marks stay sharp at any zoom, and text is
 searchable and selectable. Holochart embeds the default chart fonts and readable custom fonts.
 If a custom face can't be read or embedded, PDF uses an available face instead. The layers that
-SVG embeds as PNG remain raster in PDF. Patterned fills also use PNG layers in PDF.
+SVG embeds as PNG remain raster in PDF. Patterned fills and lines with translucent color
+gradients also use PNG layers in PDF.
 
 Page size is `width × height` in CSS pixels at 96 px per inch. `scale` increases the resolution of
 the raster layers without changing the physical page. For example, `scale: 2` gives those layers

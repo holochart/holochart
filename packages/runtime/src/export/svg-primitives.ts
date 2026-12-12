@@ -1,14 +1,18 @@
 import {
   MARKER_SYMBOLS,
+  LineStep,
   arcCount,
   buildColorscaleLUT,
   colorAt,
   computeArcShape,
   getDefaultFontURL,
+  lineCursor,
   rectCount,
   rectScreenGeometry,
   sampleColorscale,
   scalarAt,
+  writeLinePoint,
+  writeLineSentinel,
   type ArcData,
   type ColorInput,
   type DataTransform,
@@ -25,6 +29,7 @@ import {
 } from '@mk7s/holochart-render';
 import { encodeBase64 } from './binary.ts';
 import { svgArcPath, svgInsetArcPath } from './svg-arc.ts';
+import { pdfLineDashes, svgStyledLine, type SvgLinePoint } from './svg-line.ts';
 import { n, paint, rgb, unit } from './svg-paint.ts';
 import { svgPatterns } from './svg-pattern.ts';
 
@@ -249,48 +254,75 @@ export class SvgEmitter implements VectorEmitter {
 
   line(data: Readonly<LineData>, t: Readonly<DataTransform>, dash: readonly number[]): boolean {
     const starts = new Set(Array.from(data.starts ?? []));
-    const configured = `fill="none" stroke-linejoin="${xml(data.join)}" stroke-linecap="${xml(data.cap)}" stroke-miterlimit="${n(Math.max(1, data.miterLimit))}"${dash.length ? ` stroke-dasharray="${dash.map(n).join(' ')}"` : ''}`;
-    let points: string[] = [];
-    let first: number | undefined;
-    let prior: number | undefined;
-    const rgba = [0, 0, 0, 0];
+    const lengths = this.target === 'pdf' ? pdfLineDashes(dash) : dash;
+    const configured = `fill="none" stroke-linejoin="${xml(data.join)}" stroke-linecap="${xml(data.cap)}" stroke-miterlimit="${n(Math.max(1, data.miterLimit))}"${lengths.length ? ` stroke-dasharray="${lengths.join(' ')}"` : ''}`;
+    let points: SvgLinePoint[] = [];
+    const color = [0, 0, 0, 0];
     const check = [0, 0, 0, 0];
-    const flush = (): void => {
+    const cursor = lineCursor();
+    const origin = [0, 0, 0] as const;
+    let width = 0;
+    let styled = false;
+    const flush = (): boolean => {
       if (points.length >= 2) {
-        const width = scalarAt(data.width, first!);
-        if (width > 0)
-          this.parts.push(
-            `<path d="M${points.join('L')}" ${configured} ${paint('stroke', rgba, data.opacity)} stroke-width="${n(width)}"/>`,
+        if (styled) {
+          const supported = svgStyledLine(
+            points,
+            data,
+            lengths,
+            this.pixelRatio,
+            this.target,
+            this.parts,
+            () => this.fonts.nextId(),
           );
-      }
-      points = [];
-      first = prior = undefined;
-    };
-    for (let i = 0; i < Math.min(data.x.length, data.y.length); i++) {
-      if (starts.has(i)) flush();
-      const x = this.x(data.x[i]!, t);
-      const y = this.y(data.y[i]!, t);
-      if (!finite(x, y)) {
-        if (!data.connectGaps) flush();
-        continue;
-      }
-      if (first === undefined) {
-        first = i;
-        colorAt(data.color, i, rgba);
-      } else {
-        // SVG can keep line batches editable when each subpath has one style. A varying segment
-        // width or a vertex-color gradient within a subpath still uses the WebGL draw.
-        if (scalarAt(data.width, prior!) !== scalarAt(data.width, first)) return false;
-        if (data.color instanceof Float32Array) {
-          colorAt(data.color, i, check);
-          if (check.some((channel, j) => channel !== rgba[j])) return false;
+          if (!supported) return false;
+        } else if (width > 0) {
+          const path = points.map(({ xy }) => xy.map(n).join(' ')).join('L');
+          this.parts.push(
+            `<path d="M${path}" ${configured} ${paint('stroke', color, data.opacity)} stroke-width="${n(width)}"/>`,
+          );
         }
       }
-      prior = i;
-      points.push(`${n(x)} ${n(y)}`);
+      points = [];
+      styled = false;
+      return true;
+    };
+    const count = Math.min(data.x.length, data.y.length, data.z?.length ?? Infinity);
+    for (let i = 0; i < count; i++) {
+      if (starts.has(i)) {
+        writeLineSentinel(cursor, undefined);
+        if (!flush()) return false;
+      }
+      const x = data.x[i]!;
+      const y = data.y[i]!;
+      const step = writeLinePoint(
+        cursor,
+        undefined,
+        i,
+        x,
+        y,
+        data.z ? data.z[i]! : 0,
+        data.connectGaps === true,
+        origin,
+      );
+      if (step === LineStep.Gap && !flush()) return false;
+      if (step !== LineStep.Vertex) continue;
+      if (points.length === 0) {
+        width = scalarAt(data.width, i, 1);
+        colorAt(data.color, i, color);
+      } else if (!styled) {
+        const prior = points.at(-1)!.index;
+        styled = scalarAt(data.width, prior, 1) !== width;
+        if (!styled && data.color instanceof Float32Array) {
+          colorAt(data.color, i, check);
+          styled = check.some((channel, k) => channel !== color[k]);
+        }
+      }
+      const xy: [number, number] = [this.x(x, t), this.y(y, t)];
+      if (!finite(...xy)) return false;
+      points.push({ xy, index: i });
     }
-    flush();
-    return true;
+    return flush();
   }
 
   arc(data: Readonly<ArcData>, t: Readonly<DataTransform>): boolean {

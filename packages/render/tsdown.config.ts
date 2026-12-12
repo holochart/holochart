@@ -95,6 +95,9 @@ export default defineConfig([
       lazyImport(PICKER_LAZY, 'picker-lazy'),
     ],
   },
+  // Keep the CPU copies of the line shader independent from the renderer entry's chunks.
+  // Applications can then tree-shake the copies on index.js and load these on first SVG export.
+  { ...main, entry: { 'line-geometry': 'src/line-geometry.ts' } },
   lazyChunk('fill-lazy', 'src/primitives/fill-lazy.ts', FILL_LAZY, FILL_MODULE),
   lazyChunk('picker-lazy', 'src/picking/picker-lazy.ts', PICKER_LAZY, PICKER_MODULE),
 ]);

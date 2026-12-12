@@ -33,6 +33,27 @@ test('the classic script loads each vector export companion only when needed', a
       ],
       { title: { text: 'Vector chart' }, width: 400, height: 300 },
     );
+    h.register({
+      type: 'styledexportline',
+      categories: ['domain'],
+      schema: h.attr.object({}),
+      meta: { description: 'A line with editable per-point styles.' },
+      supplyDefaults() {},
+      plot: {
+        create(ctx) {
+          const line = new h.render.LinePrimitive(ctx.primitives, {
+            x: [12, 52, 106],
+            y: [80, 122, 90],
+            width: new Float32Array([4, 10, 4]),
+            color: new Float32Array([0.2, 0.5, 1, 1, 0.8, 0.2, 0.7, 1, 0.2, 0.8, 0.6, 1]),
+            dash: [14, 8],
+          });
+          ctx.add(line);
+          return { update() {} };
+        },
+      },
+    });
+    await chart.addTraces({ type: 'styledexportline' });
     Object.assign(window, { __svgChart: chart });
     await chart.toImage({ format: 'png' });
   });
@@ -48,7 +69,7 @@ test('the classic script loads each vector export companion only when needed', a
   expect(svg).toMatch(/<title>Vector chart[^<]*<\/title><desc>[^<]+<\/desc>/);
   expect(svg).toContain('Vector chart</tspan>');
   expect(svg).toContain('data:font/otf;base64,');
-  expect(svg).toContain('<linearGradient ');
+  expect(svg).toContain('<linearGradient id="hc-line-');
   expect(svg).toContain('<pattern id="hc-pattern-');
   expect(svg.match(/<stop offset="0.5"/g)).toHaveLength(2);
   expect(svg).not.toContain('data-holochart-raster=');

@@ -90,6 +90,7 @@ export const FONT_PARTS = ['font-regular', 'font-bold', 'font-italic', 'font-bol
 export const LAZY_PARTS = [
   'text-engine',
   'pdf-export',
+  'svg-export',
   'csv-export',
   'chart-insights',
   'modebar-export-status',
@@ -146,6 +147,9 @@ const TEXT_ENGINE_MODULE =
 
 const PDF_EXPORT_MODULE =
   /[\\/](?:runtime[\\/]dist[\\/]pdf-[\w-]+\.js|node_modules[\\/](?:brotli|dfa|fflate|fontkit|linebreak|pdfkit|png-js|restructure|svg-to-pdfkit|unicode-properties|unicode-trie)[\\/].+)$/;
+const SVG_EXPORT_MODULE =
+  /[\\/](?:runtime[\\/](?:dist[\\/]svg-[\w-]+\.js|src[\\/]export[\\/]svg(?:-[\w-]+)?\.ts)|render[\\/](?:dist[\\/]line-geometry\.js|src[\\/]line-geometry\.ts))$/;
+
 /** render's lazily loaded fill chunk (built or from sources), and earcut. */
 const FILL_MODULE =
   /[\\/](?:render[\\/](?:dist[\\/]fill-lazy\.js|src[\\/]primitives[\\/]fill(?:-lazy|-triangulate|-arrangement|\.glsl)?\.ts)|node_modules[\\/]earcut[\\/].*)$/;
@@ -306,6 +310,7 @@ const GEO_DATA_MODULE =
 export function lazyPartOf(moduleId: string): string | undefined {
   if (TEXT_ENGINE_MODULE.test(moduleId)) return 'text-engine';
   if (PDF_EXPORT_MODULE.test(moduleId)) return 'pdf-export';
+  if (SVG_EXPORT_MODULE.test(moduleId)) return 'svg-export';
   if (
     /[\\/]runtime[\\/](?:dist[\\/]insights-[\w-]+\.js|src[\\/](?:pipeline|a11y)[\\/]insights\.ts)$/.test(
       moduleId,
@@ -563,6 +568,12 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     imports: [{ pkg: 'render', entry: 'geometry.js' }],
   },
   {
+    id: 'render-line-geometry',
+    name: 'CPU line geometry (optional render subpath)',
+    limit: '0.9 kB',
+    imports: [{ pkg: 'render', entry: 'line-geometry.js' }],
+  },
+  {
     id: 'runtime-worker',
     name: 'runtime calc transport, sliced handler and private input copying (optional subpath)',
     limit: '4.25 kB',
@@ -699,6 +710,13 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     limit: '260 kB',
     lazyOf: 'partial-core-scatter',
     lazyPart: 'pdf-export',
+  },
+  {
+    id: 'svg-export-lazy',
+    name: 'SVG export (lazy chunks of core + scatter)',
+    limit: '9.4 kB',
+    lazyOf: 'partial-core-scatter',
+    lazyPart: 'svg-export',
   },
   {
     id: 'csv-export-lazy',
@@ -1253,6 +1271,12 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     name: '@mk7s/holochart selection editing companion IIFE (on demand)',
     limit: '4 kB',
     file: 'packages/holochart/dist/holochart-selection.iife.min.js',
+  },
+  {
+    id: 'iife-svg-export',
+    name: '@mk7s/holochart SVG export companion (on demand)',
+    limit: '9.25 kB',
+    file: 'packages/holochart/dist/holochart-svg-export.js',
   },
   {
     id: 'iife-pptx-export',

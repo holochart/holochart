@@ -108,7 +108,11 @@ const GLOBALS: Readonly<Record<string, Readonly<Record<string, GlobalTypes>>>> =
 
 /** Optional ESM entry points with APIs independent of their package's main entry. */
 const SUBPATHS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
-  '@mk7s/holochart-render': { geometry: 'dist/geometry.d.ts', picking: 'dist/picking.d.ts' },
+  '@mk7s/holochart-render': {
+    geometry: 'dist/geometry.d.ts',
+    'line-geometry': 'dist/line-geometry.d.ts',
+    picking: 'dist/picking.d.ts',
+  },
   '@mk7s/holochart-runtime': {
     worker: 'dist/worker.d.ts',
     view: 'dist/view.d.ts',

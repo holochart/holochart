@@ -44,7 +44,7 @@ describe('SVG drawing primitives', () => {
     expect(connected.parts[0]).toContain('d="M10 100L11 97L12 96L13 95"');
   });
 
-  it('supports packed line styles that are uniform within each path, not vertex gradients', () => {
+  it('keeps uniform subpaths as strokes and uses gradients for varying vertex colors', () => {
     const line: LineData = {
       x: [0, 1, 2, 3],
       y: [0, 1, 1, 2],
@@ -61,7 +61,13 @@ describe('SVG drawing primitives', () => {
     expect(emitter.line(line, IDENTITY_TRANSFORM, [])).toBe(true);
     expect(emitter.parts[0]).toContain('stroke="rgb(255,0,0)" stroke-width="1"');
     expect(emitter.parts[1]).toContain('stroke="rgb(0,255,0)" stroke-width="2"');
-    expect(sink().line({ ...line, starts: [] }, IDENTITY_TRANSFORM, [])).toBe(false);
+    const varying = sink();
+    expect(varying.line({ ...line, starts: [] }, IDENTITY_TRANSFORM, [])).toBe(true);
+    expect(varying.parts).toHaveLength(3);
+    expect(varying.parts[1]).toContain('<linearGradient id="hc-line-1"');
+    expect(varying.parts[1]).toContain('stop-color="rgb(255,0,0)"');
+    expect(varying.parts[1]).toContain('stop-color="rgb(0,255,0)"');
+    expect(varying.parts[1]).toContain('fill="url(#hc-line-1)"');
   });
 
   it('writes inside borders as rings so that translucent fills do not sit atop the border', () => {

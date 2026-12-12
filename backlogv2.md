@@ -1789,8 +1789,34 @@ The classic SVG companion grew from 6,616 to 6,838 gzipped bytes using `gzip -n9
 classic script measures 710,255 bytes and full ESM measures 523.98 kB. Core + scatter and basic
 remain over their limits by 704 and 604 bytes, respectively.
 
-Per-point line styles and the remaining marker and text cases are open. Other gallery families
-and editing in Inkscape and Illustrator remain unverified.
+**Line checkpoint (2026-12-11).** Lines with varying segment widths or vertex colors export as
+editable SVG paths and gradients. Segment boundaries use the renderer's join bisectors and
+cap geometry. Dashes keep their phase across segments and reset at line breaks. Uniform
+subpaths still export as a single SVG stroke.
+
+The browser fixture covers translucent colors, all join and cap styles, zero widths, zero-length
+round dots, duplicate points and explicit breaks. The Chromium SVG differed from the renderer PNG
+by 0.029% of pixels. Opaque styled lines use vector paths and native gradients in PDF and the
+Poppler render differed by 0.041%. PDF keeps the existing PNG fallback for translucent line
+gradients because PDFKit's opacity masks produced color artifacts at joins. The corresponding
+PDF preview differed from the PNG by 0.278%.
+
+Pinned Chromium passed 34 export interaction cases and nine visual baselines. The styled-line
+fixture also passed in Firefox and WebKit with the final render subpath. All four targeted
+packaged browser tests passed, including the classic companion's lazy load and line gradient.
+Scoped `pnpm verify` passed all 3,828 tests. API reports, docs page lint and lint for all 19
+published tarballs passed. The package-install suite passed 10 of 12 checks. Its two strict
+TypeScript fixtures still hit the MapLibre declaration issue recorded under V2-E3.
+
+The CPU line geometry loads through a separate render subpath for export. It measures 805 bytes
+gzipped. The ESM SVG exporter measures 8.53 kB, and the classic SVG companion grew from 6,838
+to 8,453 bytes with `gzip -n9`. Full ESM remains at 523.98 kB. Core + scatter and basic are still
+over their limits by 730 and 630 bytes, each 26 bytes above the previous checkpoint. The SVG
+exporter has its own on-demand size budget. The combined decision-tree lazy subtotal was
+28.66 kB, and the decision-tree entry's remaining on-demand chunks measure 20.81 kB.
+
+The remaining marker and text cases are open. Other gallery families and editing in Inkscape
+and Illustrator remain unverified.
 
 Acceptance: 2D gallery examples export to SVG that opens in Inkscape and Illustrator with
 editable text, within a set pixel tolerance of the PNG.
@@ -1929,6 +1955,12 @@ The eight-test local suite passes in Chromium, Firefox and WebKit. It covers ras
 intercepted by a fixture, point and region hover, scatter selection, both density paths, camera
 updates, bounded tile readiness and context disposal. The full Plotly example set, public provider
 network checks, image export and dashboard stress coverage remain open.
+
+**Published types (2026-12-11).** The strict pack-and-install TypeScript fixtures fail with
+`TS2882` in both bundler and Node16 resolution. The map declaration imports the optional
+`maplibre-gl` peer even for a plain Holochart type import. Rebuilding the unchanged map source
+reproduced the same declaration byte for byte. The fixture installs Holochart without that
+optional peer.
 
 ### V2-E4 — Ternary subplot and `scatterternary` · P1 · L
 

@@ -1460,6 +1460,30 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     cause:
       'V2-B2 graph link indexing adds a 0.642 kB lazy client and task adapter, charged separately from the shared worker host. Native and small automatic graphs never fetch this chunk.',
   },
+  {
+    id: 'render-line-geometry',
+    from: 'new',
+    to: '0.9 kB',
+    date: '2026-12-11',
+    cause:
+      'V2-D1 builds the CPU line join and dash helpers as an optional render subpath so the SVG serializer can use them without adding them to first paint. The standalone helper measures 805 bytes gzipped.',
+  },
+  {
+    id: 'svg-export-lazy',
+    from: 'new',
+    to: '9.4 kB',
+    date: '2026-12-11',
+    cause:
+      'V2-D1 uses the on-demand SVG serializer to retain variable line widths, vertex gradients and dash phase alongside the other vector primitives. The serializer and its optional line geometry measure 8.53 kB gzipped in core + scatter. The decision-tree aggregate had reached about 28.66 kB before the independently fetched SVG code had a dedicated cap.',
+  },
+  {
+    id: 'iife-svg-export',
+    from: 'new',
+    to: '9.25 kB',
+    date: '2026-12-11',
+    cause:
+      'V2-D1 adds editable styled lines to the separately fetched SVG companion. The companion grew from 6.84 to 8.45 kB gzipped, and the main classic script remains 710.26 kB in the same measurement.',
+  },
 ];
 
 /** Fewest characters a cause can have and still say what grew. */

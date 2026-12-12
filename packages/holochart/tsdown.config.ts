@@ -282,7 +282,7 @@ export default defineConfig([
     minify: true,
     dts: false,
     clean: false,
-    deps: { alwaysBundle: [/^@mk7s\/holochart-render$/] },
+    deps: { alwaysBundle: [/^@mk7s\/holochart-render(?:\/line-geometry)?$/] },
     plugins: [svgScriptRendererPlugin()],
   },
   {
