@@ -2018,8 +2018,8 @@ Acceptance: Plotly's tile-map documentation examples render, pan and hover.
 
 The local suite covers raster-tile requests intercepted by a fixture, point, region and density
 hover, scatter and choropleth selection, both density paths, camera updates, bounded tile
-readiness and context disposal. The full Plotly example set, public provider network checks
-and dashboard stress coverage remain open.
+readiness, context disposal and repeated mixed dashboards. The full Plotly example set and
+public provider network checks remain open.
 
 **Published types (2026-12-11).** The map package uses inline references for its private
 MapLibre types. The only change to the shipped declaration is the removal of the bare
@@ -2207,8 +2207,16 @@ adds a 419-byte export-only chunk against a 750-byte budget. The classic script 
 export companions stay within budget. The two existing size failures are now 46 bytes over
 for core + scatter and 15 bytes over for basic.
 
-The full documentation example set and dashboard stress coverage remain open.
-Authenticated provider checks still need credentials.
+**Mixed dashboards (2026-12-12).** A cold fixture repeatedly mounts four tile-map viewports
+and two Cartesian charts on one shared renderer. Six mount, update and destroy cycles return
+the managed context count to zero each time. The final two-viewport map export uses the
+remaining two slots in the seven-context budget and releases them after capture. Chromium,
+Firefox and WebKit pass the fixture, including pixel checks for both map viewports, a
+Cartesian chart and the exported image.
+
+The precipitation example still needs numeric marker colors and a marker colorbar. The
+symbol example needs named icons and marker text. Authenticated provider checks still
+need credentials. [Plotly scatter tile-map examples](https://plotly.com/javascript/scatter-tile-maps/).
 
 ### V2-E4 — Ternary subplot and `scatterternary` · P1 · L
 
