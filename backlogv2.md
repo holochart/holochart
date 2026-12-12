@@ -1768,8 +1768,29 @@ diagonal seams. For the bar fill-mode example, the comparison with the renderer 
 12.89% to 4.83% with the raster fallback. The fallback also improved the rendered area, pie and
 polar previews.
 
-Per-point line styles, padded or rounded arcs and the remaining marker and text cases are open.
-Other gallery families and editing in Inkscape and Illustrator remain unverified.
+**Wedge checkpoint (2026-12-11).** Padded and rounded wedge primitives export as editable
+paths. The contour uses the renderer's pad offset and clamped corner radii, including collapsed
+inner arcs and the padded inner edge of wedges wider than 180°. A separate inset fill keeps
+translucent and transparent inside borders consistent with the WebGL renderer.
+
+The browser fixture covers padded and rounded wedges, a full ring, a border that fills a thin
+gauge, a transparent border and a wedge erased by padding. The Chromium SVG and the one-page
+PDF rendered by Poppler had no pixels flagged against the fixture PNG by the export comparison.
+A separate contour probe checked the wedge and inset fill against the renderer's signed
+distance at over 1.1 million sampled points. Its seven differences were within 0.03 CSS px of
+an edge.
+
+Pinned Chromium passed 33 export tests and 9 visual baselines without baseline updates.
+Firefox and WebKit each passed 13 wedge and pattern export cases. The packaged Chromium
+suite passed 81 tests with one skip. Scoped `pnpm verify` passed all 3,816 tests, and the
+API report check and docs page lint passed.
+
+The classic SVG companion grew from 6,616 to 6,838 gzipped bytes using `gzip -n9`. The main
+classic script measures 710,255 bytes and full ESM measures 523.98 kB. Core + scatter and basic
+remain over their limits by 704 and 604 bytes, respectively.
+
+Per-point line styles and the remaining marker and text cases are open. Other gallery families
+and editing in Inkscape and Illustrator remain unverified.
 
 Acceptance: 2D gallery examples export to SVG that opens in Inkscape and Illustrator with
 editable text, within a set pixel tolerance of the PNG.

@@ -24,6 +24,7 @@ import {
   type VectorText,
 } from '@mk7s/holochart-render';
 import { encodeBase64 } from './binary.ts';
+import { svgArcPath, svgInsetArcPath } from './svg-arc.ts';
 import { n, paint, rgb, unit } from './svg-paint.ts';
 import { svgPatterns } from './svg-pattern.ts';
 
@@ -139,7 +140,6 @@ async function embedFont(href: string): Promise<string> {
 }
 
 const finite = (...values: number[]): boolean => values.every(Number.isFinite);
-const TAU = 2 * Math.PI;
 
 /** All shape conversion stays in this lazy module. A sink has one primitive's output at a time. */
 export class SvgEmitter implements VectorEmitter {
@@ -311,30 +311,20 @@ export class SvgEmitter implements VectorEmitter {
         padRadius: scalarAt(data.padRadius, i),
       });
       if (!shape) continue;
-      const { mid, half, r0, r1, h, cornerInner, cornerOuter } = shape;
-      if (h > 0 || cornerInner > 0 || cornerOuter > 0) return false;
-      const outer = arcPath(x, y, r1, mid - half, mid + half, 0);
-      const inner = r0 > 0 ? arcPath(x, y, r0, mid + half, mid - half, 1) : '';
-      const path = `M${outer}${half >= Math.PI ? `Z${inner ? `M${inner}` : ''}` : `L${inner || `${n(x)} ${n(y)}`}`}Z`;
-      const fill =
-        patterns?.fill(i, x, y, data.opacity) ?? itemPaint('fill', data.fill, i, data.opacity);
-      const stroke = itemPaint('stroke', data.borderColor, i, data.opacity);
+      const outer = svgArcPath(x, y, shape);
       const bw = scalarAt(data.borderWidth, i);
-      if (bw > 0 && stroke !== 'stroke="none"') {
-        // Clip a double-width centered stroke to the shape, matching the inside-only WebGL border.
-        const id = `hc-arc-${this.fonts.nextId()}`;
-        const clip = `<defs><clipPath id="${id}"><path d="${path}" clip-rule="evenodd"/></clipPath></defs>`;
-        const wedge = `<path d="${path}" fill-rule="evenodd"`;
-        const border = `${stroke} stroke-width="${n(2 * bw)}" clip-path="url(#${id})"`;
-        // Paint the tile on an unclipped path. A pattern and a local clip on one path can
-        // invalidate earlier layers when Chromium paints the SVG as an image.
-        this.parts.push(
-          patterns
-            ? `${wedge} ${fill}/>${clip}${wedge} fill="none" ${border}/>`
-            : `${clip}${wedge} ${fill} ${border}/>`,
-        );
-      } else {
-        this.parts.push(`<path d="${path}" fill-rule="evenodd" ${fill}/>`);
+      const inner = bw > 0 ? svgInsetArcPath(x, y, shape, bw) : outer;
+      if (bw > 0) {
+        // The shader replaces the fill in the border band, including when the border is translucent.
+        const border = itemPaint('fill', data.borderColor, i, data.opacity);
+        if (border !== 'fill="none"')
+          this.parts.push(`<path d="${outer}${inner}" fill-rule="evenodd" ${border}/>`);
+      }
+      if (inner) {
+        const fill =
+          patterns?.fill(i, x, y, data.opacity) ?? itemPaint('fill', data.fill, i, data.opacity);
+        if (fill !== 'fill="none"')
+          this.parts.push(`<path d="${inner}" fill-rule="evenodd" ${fill}/>`);
       }
     }
     return true;
@@ -567,20 +557,4 @@ function roundRect(x: number, y: number, right: number, bottom: number, radius: 
   if (r === 0) return `M${n(x)} ${n(y)}H${n(right)}V${n(bottom)}H${n(x)}Z`;
   const corner = `A${n(r)} ${n(r)} 0 0 1`;
   return `M${n(x + r)} ${n(y)}H${n(right - r)}${corner} ${n(right)} ${n(y + r)}V${n(bottom - r)}${corner} ${n(right - r)} ${n(bottom)}H${n(x + r)}${corner} ${n(x)} ${n(bottom - r)}V${n(y + r)}${corner} ${n(x + r)} ${n(y)}Z`;
-}
-
-function arcPath(
-  x: number,
-  y: number,
-  r: number,
-  start: number,
-  end: number,
-  sweep: number,
-): string {
-  const point = (a: number): string => `${n(x + r * Math.cos(a))} ${n(y - r * Math.sin(a))}`;
-  const extent = Math.abs(end - start);
-  const short = `A${n(r)} ${n(r)} 0 0 ${sweep} `;
-  if (extent >= TAU)
-    return `${point(start)}${short}${point((start + end) / 2)}${short}${point(start)}`;
-  return `${point(start)}A${n(r)} ${n(r)} 0 ${extent > Math.PI ? 1 : 0} ${sweep} ${point(end)}`;
 }

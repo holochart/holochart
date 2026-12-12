@@ -183,7 +183,7 @@ describe('SVG drawing primitives', () => {
     expect(empty.parts[0]).toContain('fill="rgb(255,0,0)" fill-opacity="0.5"');
   });
 
-  it('draws both sides of a full donut with two arcs per circle', () => {
+  it('draws the inner fill and border band of a full donut with closed circles', () => {
     const emitter = sink();
     const arc: ArcData = {
       x: [0],
@@ -205,7 +205,12 @@ describe('SVG drawing primitives', () => {
     expect(emitter.parts[0]).toContain(
       'M5 100A5 5 0 0 0 15 100A5 5 0 0 0 5 100ZM8 100A2 2 0 0 1 12 100A2 2 0 0 1 8 100Z',
     );
-    expect(emitter.parts[0]).toContain('clip-rule="evenodd"');
+    expect(emitter.parts).toHaveLength(2);
+    expect(emitter.parts[0]).toContain('fill-rule="evenodd"');
+    const inset =
+      'M6 100A4 4 0 0 0 14 100A4 4 0 0 0 6 100ZM7 100A3 3 0 0 1 13 100A3 3 0 0 1 7 100Z';
+    expect(emitter.parts[0]).toContain(inset);
+    expect(emitter.parts[1]).toContain(`d="${inset}"`);
   });
 });
 

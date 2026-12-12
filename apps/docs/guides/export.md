@@ -77,8 +77,9 @@ await chart.downloadImage({ format: 'svg', filename: 'revenue' });
 
 SVG keeps common 2D marks as paths, rectangles and circles, and standard chart labels as editable
 text. Horizontal, vertical and radial area fills keep their editable gradient stops. Hatches and
-dots on supported rectangles, areas and wedges remain editable pattern tiles. Holochart embeds the
-font files used by the chart when it can read them and keeps an absolute font reference otherwise.
+dots on supported rectangles, areas and wedges remain editable pattern tiles. Padded and rounded
+wedge primitives keep their gaps and corners as editable paths. Holochart embeds the font files
+used by the chart when it can read them and keeps an absolute font reference otherwise.
 The `scale` option sets the SVG's outer dimensions and the resolution of any raster layers.
 Vector layout uses the original chart dimensions.
 
