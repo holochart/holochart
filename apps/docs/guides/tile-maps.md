@@ -134,8 +134,13 @@ A slow tile does not block `chart.ready` indefinitely.
 The first version is Mercator only with world copies off. Traces always draw above basemap
 layers. A layout layer can use `below` with a basemap layer ID to control its position within
 the basemap. If a region crosses the antimeridian, supply GeoJSON split at the seam. Mixing tile
-maps and interactive non-map subplots, static image exports, classic script tags and the Python
-widget are not yet verified or supported targets.
+maps and interactive non-map subplots, classic script tags and the Python widget are not yet
+verified or supported targets.
+
+`chart.toImage()` redraws the map at the requested dimensions with the current camera and
+includes the basemap, chart marks and provider attribution. SVG and PDF embed the map tiles
+as a raster layer. Export waits up to 4.5 seconds for tiles to settle and includes the tiles
+that have loaded by then.
 
 Use `layout.map.layers` to add raster tiles or GeoJSON overlays. Raster sources take tile URL
 templates with `{z}`, `{x}` and `{y}`, or a WMS template with `{bbox-epsg-3857}`. For GeoJSON,

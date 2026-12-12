@@ -612,6 +612,7 @@ export interface ComponentDrawContext {
     readonly axes: ReadonlyMap<string, AxisInfo>;
     calcdata?(index: number): unknown;
     readonly chart?: Chart;
+    readonly exporting?: boolean;
     readonly fullConfig?: FullConfig;
     // (undocumented)
     readonly fullData: readonly FullTrace[];
@@ -715,6 +716,7 @@ export interface ComponentView {
     // (undocumented)
     dispose?(): void;
     drawShape?(gesture: DrawGesture): boolean | void;
+    exportPainters?(): readonly ExportPainter[];
     handlePointer?(event: ComponentPointerEvent): boolean | void;
     layoutTweens?(from: FullLayout, to: FullLayout, context?: LayoutTweenContext): readonly LayoutTween[];
     selectArea?(x: number, y: number): SelectArea | undefined;
@@ -890,6 +892,24 @@ export interface DrawGesture {
 
 // @public
 export type EasingName = `${'back' | 'bounce' | 'circle' | 'cubic' | 'elastic' | 'exp' | 'linear' | 'quad' | 'sin'}${'' | '-in' | '-in-out' | '-out'}`;
+
+// @experimental
+export interface ExportPainter {
+    // (undocumented)
+    paint(g: CanvasRenderingContext2D, rect: Readonly<{
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+    }>): Promise<void> | void;
+    readonly rect: Readonly<{
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+    }>;
+    readonly underlay?: boolean;
+}
 
 // @public
 export function extendTraces(el: HTMLElement, update: StreamUpdate, indices: TraceIndices, maxPoints?: MaxPoints): Promise<Chart>;

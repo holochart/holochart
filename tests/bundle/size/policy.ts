@@ -1500,6 +1500,14 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     cause:
       'The 2.49 kB tile-map overlay and basemap style load when a map opens. Deferring the renderer offsets selection styling and hit testing in the initial map entry.',
   },
+  {
+    id: 'map-attribution-export-lazy',
+    from: 'new',
+    to: '0.75 kB',
+    date: '2026-12-12',
+    cause:
+      'The map attribution painter wraps and draws provider credits from MapLibre only when a tile map is exported.',
+  },
 ];
 
 /** Fewest characters a cause can have and still say what grew. */

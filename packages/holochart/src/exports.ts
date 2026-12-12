@@ -413,6 +413,7 @@ export type {
   Hovermode,
   HoverPoint,
   HoverQuery,
+  ExportPainter,
   ImageFormat,
   KeyboardPoint,
   KeyboardStops,

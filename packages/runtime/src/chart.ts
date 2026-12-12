@@ -51,9 +51,8 @@ import {
 import { fallbackText, onFontsChanged, describe } from './pipeline/description.ts';
 import type { ChartInsights } from './a11y/insights.ts';
 import { schedule, cancelCalc } from './pipeline/scheduler.ts';
-import type { ToImageOptions, DownloadImageOptions, ExportPainter } from './export/types.ts';
+import type { ToImageOptions, DownloadImageOptions } from './export/types.ts';
 import { captureExport } from './pipeline/export-snapshot.ts';
-import { statePainters } from './pipeline/export-source.ts';
 import {
   addObject as addChartObject,
   clearObjects,
@@ -770,11 +769,7 @@ export type { Plan } from './pipeline/types.ts';
 export { STACK_GROUPS } from './pipeline/calc.ts';
 export { figureExportSource } from './pipeline/export-source.ts';
 
-/**
- * @internal The views of `chart` that paint into image exports (`TraceView.paintExport`,
- * ADR-030), in trace order, each with the rect of its DOM layer (else the plot area).
- */
-export function exportPainters(chart: Chart): ExportPainter[] {
-  const state = STATES.get(chart);
-  return state ? statePainters(state) : [];
+/** @internal The state of the disposable chart for image export. */
+export function exportChartState(chart: Chart): ChartState | undefined {
+  return STATES.get(chart);
 }

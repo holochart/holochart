@@ -8,7 +8,7 @@ import type {
   ComponentDrawContext,
 } from '../contracts.ts';
 import type { TraceSlot, ComponentSlot } from './types.ts';
-import { requireRoot, safely } from './mount.ts';
+import { OFFSCREEN, requireRoot, safely } from './mount.ts';
 import {
   type Viewport,
   textMeasurementCount,
@@ -214,6 +214,7 @@ export function componentContext(
     invalidate: () => root.invalidate(),
     subplotViewport: (key, options) => subplotViewport(runtime, key, options),
     chart: runtime.chart,
+    exporting: OFFSCREEN.has(runtime.chart.element),
     ...(runtime.full ? { fullConfig: runtime.full.fullConfig } : {}),
     traceModule: (type: string) => runtime.registry.getTrace(type),
     calcdata: (index: number) => calcdataOf(runtime, index),

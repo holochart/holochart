@@ -20,11 +20,12 @@ export async function renderRaster(
   try {
     chart = source.create(host, figure, scale);
     await chart.ready;
+    const painters = chart.painters?.() ?? [];
     const root = chart.three.root;
     // Read back without yielding between the draw and the canvas copy.
     root.renderNow();
     checkDrawingBuffer(root);
-    const image = await composite(source.document, root.canvas, width, chart.painters?.() ?? []);
+    const image = await composite(source.document, root.canvas, width, painters);
     const prefix = `data:image/${format};base64,`;
     const url = image.toDataURL(`image/${format}`);
     if (!url.startsWith(prefix)) throw new Error(`toImage: this browser cannot encode ${format}`);

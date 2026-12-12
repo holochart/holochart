@@ -131,6 +131,7 @@ export const LAZY_PARTS = [
   'geo-projections',
   'map-layout-layers',
   'map-overlay',
+  'map-attribution-export',
   'geo-globe',
   'geo-globe-flow',
   'geo-globe-elevation',
@@ -318,6 +319,10 @@ export function lazyPartOf(moduleId: string): string | undefined {
     )
   )
     return 'map-overlay';
+  if (
+    /[\\/]traces-map[\\/](?:dist[\\/]map-export-[\w-]+\.js|src[\\/]map-export\.ts)$/.test(moduleId)
+  )
+    return 'map-attribution-export';
   if (TEXT_ENGINE_MODULE.test(moduleId)) return 'text-engine';
   if (PDF_EXPORT_MODULE.test(moduleId)) return 'pdf-export';
   if (SVG_EXPORT_MODULE.test(moduleId)) return 'svg-export';
@@ -526,6 +531,13 @@ const PACKAGES: readonly SizeEntry[] = [
 ];
 
 export const SIZE_ENTRIES: readonly SizeEntry[] = [
+  {
+    id: 'map-attribution-export-lazy',
+    name: 'Attribution painter (lazy chunk of tile maps)',
+    limit: '0.75 kB',
+    lazyOf: 'traces-map',
+    lazyPart: 'map-attribution-export',
+  },
   {
     id: 'map-overlay-lazy',
     name: 'MapLibre overlay and basemap style (lazy chunk of tile maps)',

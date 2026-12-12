@@ -18,6 +18,7 @@ import type {
 } from '@mk7s/holochart-render';
 import type { Chart } from '../chart.ts';
 import type { CameraTarget } from '../anim/types.ts';
+import type { ExportPainter } from '../export/types.ts';
 
 /** Context for {@link TraceModule.legendIcon}. @experimental */
 export interface LegendIconContext {
@@ -187,6 +188,8 @@ export interface ComponentDrawContext {
    * optional only so contexts built by hand in tests stay valid.
    */
   readonly chart?: Chart;
+  /** True while drawing a disposable chart for image export. */
+  readonly exporting?: boolean;
   /** The defaulted config (modebar options, `staticPlot`, …). Always set by the runtime. */
   readonly fullConfig?: FullConfig;
   /**
@@ -325,6 +328,8 @@ export interface ComponentUpdatePlan {
 export interface ComponentView {
   update(ctx: ComponentDrawContext, plan: ComponentUpdatePlan): void;
   dispose?(): void;
+  /** DOM layers this view draws into image exports. */
+  exportPainters?(): readonly ExportPainter[];
   /**
    * Pointer hook (M1 wave 2): the runtime offers every pointer event to component views first —
    * topmost (last drawn) first — and only runs its own hover / zoom / pan / selection when none

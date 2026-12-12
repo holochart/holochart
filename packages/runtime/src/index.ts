@@ -161,7 +161,12 @@ export type {
 } from './anim/types.ts';
 
 // Raster export (E18.1)
-export type { DownloadImageOptions, ImageFormat, ToImageOptions } from './export/types.ts';
+export type {
+  DownloadImageOptions,
+  ExportPainter,
+  ImageFormat,
+  ToImageOptions,
+} from './export/types.ts';
 
 // Accessibility (E17.1)
 export {

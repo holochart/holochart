@@ -4,14 +4,14 @@ import { Mesh, MeshBasicMaterial, PlaneGeometry } from 'three';
 import { deferred, pipeline } from '../__testing__/pipeline.ts';
 import type { TraceSlot } from './types.ts';
 import { Group } from 'three';
-import { Chart, exportPainters } from '../chart.ts';
+import { Chart, exportChartState } from '../chart.ts';
 import { exportSource, figureExportSource, statePainters } from './export-source.ts';
 import { OFFSCREEN } from './mount.ts';
 import * as objects from './objects.ts';
 
 vi.mock('../chart.ts', () => ({
   Chart: vi.fn(function () {}),
-  exportPainters: vi.fn(() => ['painter']),
+  exportChartState: vi.fn(() => ({ traces: [], components: new Map() })),
 }));
 
 afterEach(() => {
@@ -138,8 +138,8 @@ describe('offscreen export sources', () => {
     await expect(handle.ready).resolves.toBeUndefined();
     expect(handle.three).toBe(chart.three);
     expect(handle.vectorRoot!()).toBe(root);
-    expect(handle.painters!()).toEqual(['painter']);
-    expect(exportPainters).toHaveBeenCalledWith(chart);
+    expect(handle.painters!()).toEqual([]);
+    expect(exportChartState).toHaveBeenCalledWith(chart);
     handle.destroy();
     expect(chart.destroy).toHaveBeenCalledOnce();
   });

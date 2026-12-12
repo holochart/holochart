@@ -118,6 +118,7 @@ const SOURCE_CONDITIONS = {
 };
 /** The package version, checked by the 3D add-on against the main script's (`iife/host.ts`). */
 const VERSION_DEFINE = { __HOLOCHART_VERSION__: JSON.stringify(pkg.version) };
+const CLASSIC_EXPORT_DEFINE = { __HOLOCHART_CLASSIC_EXPORT__: 'true' };
 
 /**
  * Three builds (ADR-015):
@@ -185,7 +186,7 @@ export default defineConfig([
     clean: false,
     outputOptions: { entryFileNames: '[name].iife.min.js', sourcemapExcludeSources: true },
     deps: { alwaysBundle: [/.*/], onlyBundle: false },
-    define: VERSION_DEFINE,
+    define: { ...VERSION_DEFINE, ...CLASSIC_EXPORT_DEFINE },
     plugins: [
       ...productionPlugins(),
       scriptFontFilesPlugin(),
@@ -258,6 +259,7 @@ export default defineConfig([
     dts: false,
     clean: false,
     outputOptions: { entryFileNames: '[name].iife.min.js' },
+    define: CLASSIC_EXPORT_DEFINE,
     plugins: [...productionPlugins()],
   },
   {
@@ -282,6 +284,7 @@ export default defineConfig([
     minify: true,
     dts: false,
     clean: false,
+    define: CLASSIC_EXPORT_DEFINE,
     deps: { alwaysBundle: [/^@mk7s\/holochart-render(?:\/line-geometry)?$/] },
     plugins: [svgScriptRendererPlugin()],
   },

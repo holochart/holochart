@@ -272,6 +272,7 @@ import { EnumeratedOptions } from '@mk7s/holochart-core';
 import { eraseActiveShape } from '@mk7s/holochart-components';
 import { ERRORS_URL } from '@mk7s/holochart-core';
 import { evenStops } from '@mk7s/holochart-core';
+import { ExportPainter } from '@mk7s/holochart-runtime';
 import * as express from '@mk7s/holochart-express';
 import { Extent } from '@mk7s/holochart-core';
 import { ExtremePoint } from '@mk7s/holochart-core';
@@ -1541,6 +1542,8 @@ export { eraseActiveShape }
 export { ERRORS_URL }
 
 export { evenStops }
+
+export { ExportPainter }
 
 export { express }
 

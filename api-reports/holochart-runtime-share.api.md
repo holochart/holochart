@@ -619,6 +619,7 @@ interface ComponentDrawContext {
     readonly axes: ReadonlyMap<string, AxisInfo>;
     calcdata?(index: number): unknown;
     readonly chart?: Chart;
+    readonly exporting?: boolean;
     readonly fullConfig?: FullConfig;
     // (undocumented)
     readonly fullData: readonly FullTrace[];
@@ -736,6 +737,8 @@ interface ComponentView {
     dispose?(): void;
     // Warning: (ae-forgotten-export) The symbol "DrawGesture" needs to be exported by the entry point share.d.ts
     drawShape?(gesture: DrawGesture): boolean | void;
+    // Warning: (ae-forgotten-export) The symbol "ExportPainter" needs to be exported by the entry point share.d.ts
+    exportPainters?(): readonly ExportPainter[];
     // Warning: (ae-forgotten-export) The symbol "ComponentPointerEvent" needs to be exported by the entry point share.d.ts
     handlePointer?(event: ComponentPointerEvent): boolean | void;
     // Warning: (ae-forgotten-export) The symbol "LayoutTweenContext" needs to be exported by the entry point share.d.ts
@@ -875,6 +878,24 @@ interface DrawGesture {
 
 // @experimental
 type EasingName = `${'back' | 'bounce' | 'circle' | 'cubic' | 'elastic' | 'exp' | 'linear' | 'quad' | 'sin'}${'' | '-in' | '-in-out' | '-out'}`;
+
+// @experimental
+interface ExportPainter {
+    // (undocumented)
+    paint(g: CanvasRenderingContext2D, rect: Readonly<{
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+    }>): Promise<void> | void;
+    readonly rect: Readonly<{
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+    }>;
+    readonly underlay?: boolean;
+}
 
 // @experimental
 interface FigurePatch {
@@ -1749,10 +1770,10 @@ interface ValueInsight {
 
 // Warnings were encountered during analysis:
 //
-// dist/json-[chunk].d.ts - (ae-forgotten-export) The symbol "SeriesPoint" needs to be exported by the entry point share.d.ts
-// dist/json-[chunk].d.ts - (ae-forgotten-export) The symbol "Valued" needs to be exported by the entry point share.d.ts
 // dist/json-[chunk].d.ts - (ae-forgotten-export) The symbol "FrameOptions" needs to be exported by the entry point share.d.ts
 // dist/json-[chunk].d.ts - (ae-forgotten-export) The symbol "TransitionOptions" needs to be exported by the entry point share.d.ts
+// dist/json-[chunk].d.ts - (ae-forgotten-export) The symbol "SeriesPoint" needs to be exported by the entry point share.d.ts
+// dist/json-[chunk].d.ts - (ae-forgotten-export) The symbol "Valued" needs to be exported by the entry point share.d.ts
 
 // (No @packageDocumentation comment for this package)
 

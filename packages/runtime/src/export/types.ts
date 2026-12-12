@@ -82,7 +82,7 @@ export interface ExportChart {
   };
   destroy(): void;
   vectorRoot?(): RenderRoot;
-  /** Views that paint over the frame in an export (ADR-030), in trace order. */
+  /** DOM views that paint into an export, in draw order. */
   painters?(): readonly ExportPainter[];
   /** The offscreen chart's accessible description, when requested by a document exporter. */
   describe?(): Promise<
@@ -96,8 +96,10 @@ export interface ExportChart {
   >;
 }
 
-/** A view that paints itself into an image export (`TraceView.paintExport`, ADR-030). */
+/** A layer a view paints into an image export. @experimental */
 export interface ExportPainter {
+  /** Paint behind the figure in ESM builds. By default painters draw over the figure. */
+  readonly underlay?: boolean;
   /** Container CSS px, top-left origin. */
   readonly rect: Readonly<{ x: number; y: number; width: number; height: number }>;
   paint(

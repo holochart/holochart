@@ -2018,8 +2018,8 @@ Acceptance: Plotly's tile-map documentation examples render, pan and hover.
 
 The local suite covers raster-tile requests intercepted by a fixture, point, region and density
 hover, scatter and choropleth selection, both density paths, camera updates, bounded tile
-readiness and context disposal. The full Plotly example set, public provider network checks,
-image export and dashboard stress coverage remain open.
+readiness and context disposal. The full Plotly example set, public provider network checks
+and dashboard stress coverage remain open.
 
 **Published types (2026-12-11).** The map package uses inline references for its private
 MapLibre types. The only change to the shipped declaration is the removal of the bare
@@ -2193,8 +2193,22 @@ packages passed. The packed webpack and Next webpack fixtures passed in isolatio
 210-second subprocess limit after reaching the default 110-second limit. Pinned Chromium
 downloaded and validated the packed Share-menu PowerPoint after the host run canceled it.
 
-Map image export with attribution is next. The full documentation example set and dashboard
-stress coverage remain open. Authenticated provider checks still need credentials.
+**Tile-map image export (2026-12-12).** Browser exports redraw the basemap and trace marks
+at the requested size and scale with the settled camera. They include provider attribution
+and the tiles available at the readiness deadline. SVG and PDF use a raster basemap layer.
+All 32 map cases passed in each of Chromium, Firefox and WebKit. The export fixtures cover
+a resized PNG with visible attribution, a transparent SVG, context cleanup and a tile that
+never settles. A separate PDF probe verified the panned marker, basemap and attribution in
+the rendered page. The 15 export interaction cases, 33 visual checks and 68 focused unit
+tests passed.
+
+The map entry measures 140,873 bytes gzipped against its 142,000-byte budget. Attribution
+adds a 419-byte export-only chunk against a 750-byte budget. The classic script and both
+export companions stay within budget. The two existing size failures are now 46 bytes over
+for core + scatter and 15 bytes over for basic.
+
+The full documentation example set and dashboard stress coverage remain open.
+Authenticated provider checks still need credentials.
 
 ### V2-E4 — Ternary subplot and `scatterternary` · P1 · L
 

@@ -3,7 +3,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import worker from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { colorbarComponent, colorbarEntries } from '@mk7s/holochart-components';
 import { contextBudget } from '@mk7s/holochart-render';
-import { createChart, register } from '@mk7s/holochart-runtime';
+import { createChart, register, type ToImageOptions } from '@mk7s/holochart-runtime';
 import { scatter } from '@mk7s/holochart-traces-basic';
 import { setMapBasemapCredentials, tracesMap } from '../src/index.ts';
 
@@ -411,6 +411,8 @@ chart.on('selected', ({ points }) => {
 Object.assign(window, {
   mapHarness: {
     ready: chart.ready,
+    image: (options: ToImageOptions) => chart.toImage(options),
+    mapContexts: () => contextBudget().map,
     events,
     bars: () => barEntries,
     camera: (update: Record<string, unknown>) => chart.relayout(update),

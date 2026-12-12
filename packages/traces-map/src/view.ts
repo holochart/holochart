@@ -5,6 +5,7 @@ import {
   type ComponentDrawContext,
   type ComponentModule,
   type ComponentView,
+  type ExportPainter,
   type SelectArea,
 } from '@mk7s/holochart-runtime';
 import { Object3D } from 'three';
@@ -40,6 +41,7 @@ class MapSlot {
     layout: MapLayout,
     rect: ViewportRect,
     config: ComponentDrawContext['fullConfig'],
+    exporting: boolean,
   ) {
     this.#layout = layout;
     this.#rect = rect;
@@ -68,6 +70,7 @@ class MapSlot {
           this.#layout,
           this.#rect,
           config,
+          exporting,
         );
         return this.#overlay.ready;
       })
@@ -91,6 +94,22 @@ class MapSlot {
     this.#overlay?.update(layout, rect);
   }
 
+  exportPainters(): ExportPainter[] {
+    const rect = this.#rect;
+    return [
+      {
+        rect,
+        underlay: true,
+        paint: async (g) => {
+          g.fillStyle = 'white';
+          g.fillRect(rect.x, rect.y, rect.width, rect.height);
+          await this.#overlay?.paintExport(g, rect, false);
+        },
+      },
+      { rect, paint: (g) => this.#overlay?.paintExport(g, rect, true) },
+    ];
+  }
+
   dispose() {
     this.#disposed = true;
     this.#finish();
@@ -101,6 +120,7 @@ class MapSlot {
 class TileMapView implements ComponentView {
   #overlays = new Map<string, { map: MapSlot; hold: Primitive<unknown> }>();
   #paper?: HTMLElement;
+  #paperRect?: Readonly<ViewportRect>;
   #restore?: () => void;
   #rects = new Map<string, Readonly<ViewportRect>>();
 
@@ -112,10 +132,28 @@ class TileMapView implements ComponentView {
     return undefined;
   }
 
+  exportPainters(): ExportPainter[] {
+    const rect = this.#paperRect;
+    if (!this.#paper || !rect) return [];
+    const color = this.#paper.style.backgroundColor;
+    return [
+      {
+        rect,
+        underlay: true,
+        paint(g) {
+          g.fillStyle = color;
+          g.fillRect(rect.x, rect.y, rect.width, rect.height);
+        },
+      },
+      ...Array.from(this.#overlays.values()).flatMap(({ map }) => map.exportPainters()),
+    ];
+  }
+
   update(ctx: ComponentDrawContext) {
     const { chart } = ctx;
     if (!chart || !ctx.subplotViewport) return;
     const ids = mapIds(ctx.fullData);
+    const exporting = ctx.exporting === true;
     this.#rects.clear();
     for (const [id, { map, hold }] of this.#overlays) {
       if (
@@ -137,8 +175,14 @@ class TileMapView implements ComponentView {
     const canvas = root.canvas;
     if (!this.#paper) {
       const paper = (this.#paper = chart.element.ownerDocument.createElement('div'));
-      paper.style.cssText = 'position:absolute;inset:0;pointer-events:none';
-      chart.element.insertBefore(paper, canvas);
+      if (exporting) {
+        // MapLibre measures its container with clientWidth/clientHeight.
+        paper.style.cssText = 'position:fixed;left:0;top:0;visibility:hidden;pointer-events:none';
+        (paper.ownerDocument.body ?? paper.ownerDocument.documentElement).append(paper);
+      } else {
+        paper.style.cssText = 'position:absolute;inset:0;pointer-events:none';
+        chart.element.insertBefore(paper, canvas);
+      }
       const style = canvas.style;
       const original = { position: style.position, pointerEvents: style.pointerEvents };
       style.position = 'relative';
@@ -150,6 +194,7 @@ class TileMapView implements ComponentView {
     canvas.style.pointerEvents =
       ctx.fullLayout.dragmode === 'select' || ctx.fullLayout.dragmode === 'lasso' ? 'auto' : 'none';
     this.#paper.style.backgroundColor = String(ctx.fullLayout.paper_bgcolor ?? 'transparent');
+    if (exporting) this.#paperRect = ctx.overlay.rect;
     root.setBackground(null);
     for (const id of ids) {
       const layout = readMapLayout(ctx.fullLayout[id]);
@@ -161,7 +206,16 @@ class TileMapView implements ComponentView {
         existing.map.update(layout, rect);
         continue;
       }
-      const map = new MapSlot(chart, id, viewport, this.#paper, layout, rect, ctx.fullConfig);
+      const map = new MapSlot(
+        chart,
+        id,
+        viewport,
+        this.#paper,
+        layout,
+        rect,
+        ctx.fullConfig,
+        exporting,
+      );
       const hold: Primitive<unknown> & { ready: Promise<void> } = {
         object: new Object3D(),
         update: () => {},

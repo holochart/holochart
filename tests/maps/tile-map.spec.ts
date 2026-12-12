@@ -1,8 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 import { PNG } from 'pngjs';
+import type { ToImageOptions } from '../../packages/runtime/src/export/types.ts';
 
 interface Harness {
   ready: Promise<unknown>;
+  image(options: ToImageOptions): Promise<string>;
+  mapContexts(): number;
   events: Record<string, unknown[]>;
   bars(): unknown[];
   camera(update: Record<string, unknown>): Promise<unknown>;
@@ -998,4 +1001,95 @@ test('choroplethmap lasso selects region centers and styles the original locatio
   await receive([null]);
   expect(pixel(await screenshot(), 175, 210)).toEqual(red);
   expect(pixel(await screenshot(), 420, 210)).toEqual(east);
+});
+
+test('exports the settled map camera, local tiles, markers and attribution at the requested size', async ({
+  page,
+}) => {
+  const tile = new PNG({ width: 256, height: 256 });
+  const tileColor = [184, 229, 211, 255];
+  for (let i = 0; i < tile.data.length; i += 4) tile.data.set(tileColor, i);
+  const body = PNG.sync.write(tile);
+  await page.route('**/fixture-tiles/**', (route) =>
+    route.fulfill({ body, contentType: 'image/png' }),
+  );
+  await start(page, '?tiles');
+  const pngUrl = await page.evaluate(async () => {
+    const harness = (window as unknown as { mapHarness: Harness }).mapHarness;
+    await harness.camera({ 'map.center.lon': 10, paper_bgcolor: '#123456' });
+    return harness.image({ width: 500, height: 340, scale: 2 });
+  });
+  const png = PNG.sync.read(Buffer.from(pngUrl.split(',')[1]!, 'base64'));
+  expect([png.width, png.height]).toEqual([1000, 680]);
+  expect(pixel(png, 4, 4)).toEqual([18, 52, 86]);
+  expect(pixel(png, 386, 340)).toEqual([224, 0, 36]);
+  expect(
+    Math.max(...pixel(png, 214, 480).map((channel, i) => Math.abs(channel - tileColor[i]!))),
+  ).toBeLessThanOrEqual(1);
+  let ink = 0;
+  for (let y = 612; y < 640; y++)
+    for (let x = 760; x < 960; x++) if (pixel(png, x, y).every((channel) => channel < 100)) ink++;
+  expect(ink).toBeGreaterThan(40);
+  expect(
+    await page.evaluate(() =>
+      (window as unknown as { mapHarness: Harness }).mapHarness.mapContexts(),
+    ),
+  ).toBe(1);
+  await expect(page.locator('.maplibregl-canvas')).toHaveCount(1);
+
+  const svgUrl = await page.evaluate(() =>
+    (window as unknown as { mapHarness: Harness }).mapHarness.image({
+      format: 'svg',
+      width: 500,
+      height: 340,
+      transparent: true,
+    }),
+  );
+  const markup = Buffer.from(svgUrl.split(',')[1]!, 'base64').toString();
+  const basemap =
+    /xlink:href="data:image\/png;base64,([^"]+)" data-holochart-raster="DOM subplot background"/;
+  const encoded = basemap.exec(markup)?.[1];
+  expect(encoded).toBeTruthy();
+  const layer = PNG.sync.read(Buffer.from(encoded!, 'base64'));
+  expect(layer.data[3]).toBe(0);
+  expect(
+    Math.max(...pixel(layer, 107, 240).map((channel, i) => Math.abs(channel - tileColor[i]!))),
+  ).toBeLessThanOrEqual(1);
+  expect(markup.indexOf('DOM subplot background')).toBeLessThan(
+    markup.indexOf('DOM trace overlay'),
+  );
+});
+
+test('exports chart marks when a tile request never settles', async ({ page }) => {
+  await start(page);
+  let requested = 0;
+  await page.route('**/stalled-export-tiles/**', () => {
+    requested++;
+  });
+  const pngUrl = await page.evaluate(async () => {
+    const harness = (window as unknown as { mapHarness: Harness }).mapHarness;
+    await harness.camera({
+      'map.style': {
+        version: 8,
+        sources: {
+          stalled: {
+            type: 'raster',
+            tiles: [location.origin + '/stalled-export-tiles/{z}/{x}/{y}.png'],
+            tileSize: 256,
+          },
+        },
+        layers: [{ id: 'raster', type: 'raster', source: 'stalled' }],
+      },
+    });
+    return harness.image({ width: 500, height: 340 });
+  });
+  expect(requested).toBeGreaterThan(0);
+  const png = PNG.sync.read(Buffer.from(pngUrl.split(',')[1]!, 'base64'));
+  expect(pixel(png, 250, 170)).toEqual([224, 0, 36]);
+  expect(pixel(png, 240, 260)).toEqual([255, 255, 255]);
+  expect(
+    await page.evaluate(() =>
+      (window as unknown as { mapHarness: Harness }).mapHarness.mapContexts(),
+    ),
+  ).toBe(1);
 });

@@ -1,7 +1,7 @@
 import type { ChartState } from './state.ts';
 import type { ExportPainter, ExportSource } from '../export/types.ts';
 import { isPlainObject, type FigureInput } from '@mk7s/holochart-core';
-import { type ChartOptions, Chart, exportPainters } from '../chart.ts';
+import { type ChartOptions, Chart, exportChartState } from '../chart.ts';
 import type { Size } from '../layout.ts';
 import { DEFAULT_SIZE, OFFSCREEN } from './mount.ts';
 import { chartObjects, loadObjects } from './objects.ts';
@@ -60,14 +60,17 @@ export function figureExportSource(
         },
         destroy: () => chart.destroy(),
         describe: () => chart.describe(),
-        painters: () => exportPainters(chart),
+        painters: () => {
+          const state = exportChartState(chart);
+          return state ? statePainters(state) : [];
+        },
         vectorRoot: () => chart.three.root,
       };
     },
   };
 }
 
-/** The views of `runtime` that paint into image exports, for `exportPainters` (`chart.ts`). */
+/** The DOM trace and component views of the disposable chart that paint into exports. */
 export function statePainters(runtime: ChartState): ExportPainter[] {
   const painters: ExportPainter[] = [];
   for (const slot of runtime.traces) {
@@ -75,6 +78,10 @@ export function statePainters(runtime: ChartState): ExportPainter[] {
     if (!slot || !view?.paintExport) continue;
     const rect = slot.domLayer?.rect ?? runtime.plotArea;
     painters.push({ rect: { ...rect }, paint: (g, r) => view.paintExport?.(g, r) });
+  }
+  for (const { view } of runtime.components.values()) {
+    const layers = view?.exportPainters?.();
+    if (layers) painters.push(...layers);
   }
   return painters;
 }

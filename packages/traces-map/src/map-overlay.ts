@@ -46,6 +46,7 @@ export class MapOverlay {
     layout: MapLayout,
     rect: ViewportRect,
     config: ComponentDrawContext['fullConfig'],
+    exporting: boolean,
   ) {
     this.#chart = chart;
     this.#id = id;
@@ -74,7 +75,7 @@ export class MapOverlay {
     };
     viewport.projector = projector;
     viewport.visible = false;
-    void this.#open(config).catch(() => {
+    void this.#open(config, exporting).catch(() => {
       if (this.#disposed) return;
       this.#warn(
         'MapLibre could not start. Check WebGL2, the context budget, and the maplibre-gl peer.',
@@ -83,7 +84,7 @@ export class MapOverlay {
     });
   }
 
-  async #open(config: ComponentDrawContext['fullConfig']) {
+  async #open(config: ComponentDrawContext['fullConfig'], exporting: boolean) {
     const base = this.#chart.element.ownerDocument.baseURI;
     const { style, warning, attribution, transformRequest } = resolveMapStyle(
       this.#layout.style,
@@ -111,6 +112,7 @@ export class MapOverlay {
       maxZoom: 24,
       renderWorldCopies: false,
       interactive: config?.staticPlot !== true,
+      ...(exporting ? { pixelRatio: this.#chart.three.root.pixelRatio } : {}),
       attributionControl: { compact: false, customAttribution: attribution },
       transformRequest,
       fadeDuration: 0,
@@ -242,6 +244,19 @@ export class MapOverlay {
     } finally {
       this.#applying = false;
     }
+  }
+
+  async paintExport(g: CanvasRenderingContext2D, rect: ViewportRect, attribution: boolean) {
+    const map = this.#map;
+    if (!map || this.#disposed) return;
+    if (!attribution) {
+      // Read the MapLibre buffer in the same task as its synchronous redraw.
+      map.redraw();
+      g.drawImage(map.getCanvas(), rect.x, rect.y, rect.width, rect.height);
+      return;
+    }
+    const { paintAttribution } = await import('./map-export.ts');
+    if (!this.#disposed) paintAttribution(g, rect, this.#element);
   }
 
   project(lon: number, lat: number): [number, number] | undefined {
