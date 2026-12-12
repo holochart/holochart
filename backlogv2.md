@@ -2186,10 +2186,12 @@ and basic remain over budget by 367 and 305 bytes, respectively.
 [Plotly choroplethmap reference](https://plotly.com/javascript/reference/choroplethmap/).
 
 All 30 map cases passed in each of Chromium, Firefox and WebKit. The Chromium bundle suite
-passed 81 cases with one skip. The 24 map and bundle-policy unit tests, API reports, docs and
-schema checks, and lint for all 19 packed packages passed. The broader interaction suite is
-running. The packed webpack and Next webpack fixtures reached their 110-second subprocess
-limits and are being retried.
+passed 81 cases with one skip. The interaction suite had 665 first-pass successes, five 3D
+worker tests that passed on retry, and two skips. Scoped verification, the 24 map and
+bundle-policy unit tests, API reports, docs and schema checks, and lint for all 19 packed
+packages passed. The packed webpack and Next webpack fixtures passed in isolation with a
+210-second subprocess limit after reaching the default 110-second limit. Pinned Chromium
+downloaded and validated the packed Share-menu PowerPoint after the host run canceled it.
 
 Map image export with attribution is next. The full documentation example set and dashboard
 stress coverage remain open. Authenticated provider checks still need credentials.
