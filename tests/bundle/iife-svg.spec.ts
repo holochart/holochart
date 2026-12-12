@@ -56,6 +56,11 @@ test('the classic script loads each vector export companion only when needed', a
             dash: [14, 8],
           });
           ctx.add(line);
+          ctx.add(
+            h.render.createTextPrimitive(ctx.primitives, {
+              labels: [{ text: 'Wrapped export label', x: 125, y: 100, maxWidth: 75 }],
+            }),
+          );
           return { update() {} };
         },
       },
@@ -79,6 +84,7 @@ test('the classic script loads each vector export companion only when needed', a
   expect(svg).toContain('<linearGradient id="hc-line-');
   expect(svg).toContain('<pattern id="hc-pattern-');
   expect(svg).toContain('<use xlink:href="#hc-marker-');
+  expect(svg).toMatch(/>Wrapped<\/tspan><tspan [^>]+>export label<\/tspan>/);
   expect(svg.match(/<stop offset="0.5"/g)).toHaveLength(2);
   expect(svg).not.toContain('data-holochart-raster=');
   expect(requests.filter((url) => url.endsWith(asset))).toHaveLength(1);

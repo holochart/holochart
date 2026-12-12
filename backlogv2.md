@@ -1711,12 +1711,15 @@ draws. It also works from `downloadImage` and the modebar camera button. See dec
 - [x] Vector emitter interface that each primitive implements beside its
       GPU draw (rect, line, marker, text, fill, arc).
 - [ ] Verify the full gallery across Cartesian, pie and polar, then hierarchy, Sankey, finance
-      and tables. Add vector coverage for patterned and gradient fills, per-point line styles,
+      and tables.
+- [x] Add vector coverage for patterned and gradient fills, per-point line styles,
       padded/rounded arcs, custom/continuous-color markers and wrapped text.
 - [x] Standard labels as real `<text>` with embedded or referenced fonts.
 - [x] Heatmap, image and 3D embed as raster inside the SVG, labelled in the output.
-- [ ] Expand the Chromium SVG-to-PNG comparison (Cartesian, pie, polar, heatmap and 3D) to a
-      gallery suite. Verify opening and editing in Inkscape and Illustrator.
+- [x] Expand the Chromium SVG-to-PNG comparison (Cartesian, pie, polar, heatmap and 3D) to a
+      gallery suite.
+- [x] Verify opening and editing representative SVGs in Inkscape.
+- [ ] Verify opening and editing in Illustrator.
 - [x] Load the serializer lazily in ESM and through a script companion for classic builds.
 
 **Gradient and gallery checkpoint (2026-12-11).** Horizontal, vertical and radial area fills
@@ -1834,8 +1837,37 @@ classic script measures 712.04 kB against its 712.5 kB limit after moving marker
 documentation out of the shipped strings. Full ESM measures 523.57 kB. The two existing size
 failures improved. Core + scatter is 280 bytes over its limit, and basic is 204 bytes over.
 
-Editable wrapped labels are the next unblocked part of V2-D1. The wider gallery and editing in
-Inkscape and Illustrator remain open.
+**Wrapped text checkpoint (2026-12-11).** Fixed-position labels carry their settled line breaks
+and baselines from the text renderer into SVG and PDF. Chromium, Firefox and WebKit passed the
+fixture with soft wraps, an explicit blank line, a rotated center-aligned label and right-aligned
+text. The PDFs retained selectable text, kept the font files, and rendered in Poppler within
+0.71% of their PNGs.
+
+Inkscape 1.2.2 opened the SVG and changed the fill on four text objects while preserving their
+contents. It reported limited support for embedded fonts. With the Arial fallback, the default
+label fixture's Inkscape rendering differed from Chromium's PNG by 0.78%, down from 2.65% with
+the generic fallback. It also edited labels in `scatter/text-labels`, `table/basic` and
+`polar/mixed`. Those previews differed from Chromium's PNGs by 0.21%, 0.51% and 0.08%.
+Illustrator acceptance remains open.
+
+The Chromium gallery audit enumerated 183 examples across 19 families. The standard harness
+rendered 173 charts from 171 examples, and all stayed within the 2% SVG-to-PNG limit. The largest
+difference was 1.86% for `bar/pattern-print`. There were 39 charts with labeled raster layers.
+The 12 examples tagged `no-visual-test` ran separately. For the four live streams, both exports
+used the same captured figure. Eleven of those 12 met the limit. The 100,011-node
+`treemap/large` differed by 11.10% and remains the open gallery case.
+
+All 39 Chromium export interaction cases passed, along with three visual baselines for labels
+and tables. The classic SVG and ESM PDF smoke tests passed on the final build. In the broader
+bundle suite, 79 passed and one skipped. The two failures, the classic GL alias comparison
+and the live CSV share test, passed in isolation. All 19 tarballs passed package lint. Ten
+package-install cases passed. The two strict TypeScript fixtures still hit V2-E3's optional
+MapLibre declaration issue. Scoped `pnpm verify` passed all 4,506 related tests.
+
+The ESM and classic SVG exporters measure 9.26 kB and 9.21 kB gzipped, respectively. The text
+engine measures 43.05 kB against its 49 kB budget. The main classic script is 712.16 kB, and
+full ESM is 523.59 kB. Core + scatter is 296 bytes over its existing limit, and basic is 217
+bytes over.
 
 Acceptance: 2D gallery examples export to SVG that opens in Inkscape and Illustrator with
 editable text, within a set pixel tolerance of the PNG.

@@ -626,12 +626,28 @@ export class SvgEmitter implements VectorEmitter {
 
   text(labels: readonly VectorText[]): boolean {
     for (const layout of labels) {
-      const { x, y, baseline, blockWidth, blockHeight, color, rotation, outline, decoration } =
-        layout;
-      const lines = layout.text.split('\n');
+      const {
+        x,
+        y,
+        baseline,
+        wrappedLines,
+        blockWidth,
+        blockHeight,
+        color,
+        rotation,
+        outline,
+        decoration,
+      } = layout;
       const advance = layout.fontSize * layout.lineHeight;
-      // Text that Troika wrapped to more lines must not silently overflow in the SVG.
-      if (Number.isFinite(layout.maxWidth) && blockHeight > (lines.length + 0.5) * advance)
+      const lines =
+        wrappedLines ??
+        layout.text.split('\n').map((text, i) => [text, baseline - i * advance] as const);
+      // A text engine without line metadata may have wrapped beyond the explicit line breaks.
+      if (
+        !wrappedLines &&
+        Number.isFinite(layout.maxWidth) &&
+        blockHeight > (lines.length + 0.5) * advance
+      )
         return false;
       const left =
         layout.anchorX === 'left' ? 0 : layout.anchorX === 'center' ? -blockWidth / 2 : -blockWidth;
@@ -639,7 +655,7 @@ export class SvgEmitter implements VectorEmitter {
       const dx = left + (align === 'left' ? 0 : align === 'center' ? blockWidth / 2 : blockWidth);
       const anchor = align === 'left' ? 'start' : align === 'center' ? 'middle' : 'end';
       const family = this.fonts.use(layout.font ?? getDefaultFontURL());
-      const css = `font-family="${family},sans-serif" font-size="${n(layout.fontSize)}" text-anchor="${anchor}"`;
+      const css = `font-family="${family},Arial,sans-serif" font-size="${n(layout.fontSize)}" text-anchor="${anchor}"`;
       const halo =
         outline && outline.width > 0
           ? ` ${paint('stroke', outline.color)} stroke-width="${n(outline.width * 2)}" stroke-linejoin="round" paint-order="stroke"`
@@ -654,7 +670,7 @@ export class SvgEmitter implements VectorEmitter {
             .join(' ')
         : '';
       this.parts.push(
-        `<text transform="translate(${n(this.left + x)} ${n(this.bottom - y)})${rotation ? ` rotate(${n((-rotation * 180) / Math.PI)})` : ''}" ${css} ${paint('fill', color)}${halo}${linesCss ? ` text-decoration="${linesCss}"` : ''} xml:space="preserve">${lines.map((line, i) => `<tspan x="${n(dx)}" y="${n(i * advance - baseline)}">${xml(line)}</tspan>`).join('')}</text>`,
+        `<text transform="translate(${n(this.left + x)} ${n(this.bottom - y)})${rotation ? ` rotate(${n((-rotation * 180) / Math.PI)})` : ''}" ${css} ${paint('fill', color)}${halo}${linesCss ? ` text-decoration="${linesCss}"` : ''} xml:space="preserve">${lines.map(([line, baseline]) => `<tspan x="${n(dx)}" y="${n(-baseline)}">${xml(line)}</tspan>`).join('')}</text>`,
       );
     }
     return true;

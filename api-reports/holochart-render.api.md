@@ -3608,6 +3608,7 @@ export interface VectorText {
     readonly text: string;
     // (undocumented)
     readonly textAlign: 'center' | 'left' | 'right';
+    readonly wrappedLines?: null | readonly (readonly [text: string, baseline: number])[];
     // (undocumented)
     readonly x: number;
     // (undocumented)

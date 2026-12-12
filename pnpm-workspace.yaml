@@ -37,3 +37,6 @@ catalog:
   vitepress: ^1.6.4
   typedoc: ^0.28.20
   typedoc-plugin-markdown: ^4.13.1
+
+patchedDependencies:
+  troika-three-text@0.52.5: patches/troika-three-text@0.52.5.patch

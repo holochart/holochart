@@ -495,6 +495,7 @@ export class TextPrimitive implements Primitive<TextData> {
       const { text, font, fontSize, lineHeight, maxWidth, anchorX, textAlign } = style.layout;
       labels.push({
         text,
+        wrappedLines: info.wrappedLines,
         font,
         fontSize,
         lineHeight,

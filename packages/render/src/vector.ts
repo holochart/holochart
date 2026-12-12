@@ -58,6 +58,8 @@ export interface VectorMarkers {
  */
 export interface VectorText {
   readonly text: string;
+  /** Typeset lines and their baselines in local, y-up coordinates when text soft-wraps. */
+  readonly wrappedLines?: readonly (readonly [text: string, baseline: number])[] | null;
   readonly font: string | null;
   readonly fontSize: number;
   readonly lineHeight: number;

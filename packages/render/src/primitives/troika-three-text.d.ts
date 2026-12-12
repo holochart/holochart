@@ -26,6 +26,8 @@ declare module 'troika-three-text' {
     descender: number;
     lineHeight: number;
     topBaseline: number;
+    /** From the workspace Troika patch. The tuples give each wrapped line and its local baseline. */
+    wrappedLines?: readonly (readonly [text: string, baseline: number])[] | null;
   }
 
   /** A mesh rendering one string with SDF glyphs. Layout properties trigger an async `sync()`. */
