@@ -5,6 +5,7 @@ interface Harness {
   ready: Promise<unknown>;
   events: Record<string, unknown[]>;
   camera(update: Record<string, number>): Promise<unknown>;
+  restyle(update: Record<string, unknown>): Promise<unknown>;
   remove(): number;
 }
 const fixture = '/packages/traces-map/test/harness.html';
@@ -150,9 +151,61 @@ for (const fallback of [false, true]) {
     expect(g).toBeGreaterThan(180);
     expect(g).toBeLessThan(220);
     expect(pixel(image, 410, 250)).toEqual([255, 255, 255]);
+    const rect = (await page.locator('#chart').boundingBox())!;
+    await page.mouse.move(rect.x + 320, rect.y + 210);
+    const label = page.locator('.holochart-hoverlabel').filter({ visible: true });
+    await expect(label).toContainText('z: 0.35');
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () => (window as unknown as { mapHarness: Harness }).mapHarness.events.hoveredSamples,
+        ),
+      )
+      .toContainEqual([{ pointNumber: 1, lon: 0, lat: 0, z: 0.35 }]);
     expect(errors).toEqual([]);
   });
 }
+
+test('density hover follows the camera and resolves sample fields in templates', async ({
+  page,
+}) => {
+  await start(page, '?density&template');
+  const rect = (await page.locator('#chart').boundingBox())!;
+  const x = rect.x + 320;
+  const y = rect.y + 210;
+  const label = page.locator('.holochart-hoverlabel').filter({ visible: true });
+  await page.mouse.move(x, y);
+  await expect(label).toHaveText('Origin B: 0, 0; 0.35');
+  await page.evaluate(() =>
+    (window as unknown as { mapHarness: Harness }).mapHarness.camera({
+      'map.center.lon': 19.8,
+      'map.center.lat': 12,
+      'map.zoom': 4,
+      'map.pitch': 50,
+      'map.bearing': 26,
+    }),
+  );
+  await expect
+    .poll(async () => {
+      await page.mouse.move(x + 200, y);
+      await page.mouse.move(x, y);
+      return label.allTextContents();
+    })
+    .toEqual(['Sample: 12, 20; 0.60']);
+  await page.mouse.move(x + 200, y);
+  await expect(label).toHaveCount(0);
+  await page.evaluate(() =>
+    (window as unknown as { mapHarness: Harness }).mapHarness.restyle({
+      hoverinfo: 'lon+z',
+      hovertemplate: '',
+      z: [[0.35, '0.35', 1, '0.7']],
+    }),
+  );
+  await page.mouse.move(x, y);
+  await expect(label).toContainText('lon: 20°');
+  await expect(label).toContainText('z: 0.7');
+  await expect(label).not.toContainText('lat:');
+});
 
 test('a tile that never replies does not strand chart readiness', async ({ page }) => {
   await page.route('**/fixture-tiles/**', () => new Promise<void>(() => {}));

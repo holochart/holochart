@@ -62,9 +62,13 @@ const chart = createChart(document.querySelector<HTMLElement>('#chart')!, {
       ? [
           {
             type: params.has('legacy') ? 'densitymapbox' : 'densitymap',
-            lon: [0, '0', ''],
-            lat: [0, '0', ''],
-            z: [0.35, '0.35', 1],
+            lon: [0, '0', '', '20'],
+            lat: [0, '0', '', '12'],
+            z: [0.35, '0.35', 1, '0.6'],
+            text: ['Origin A', 'Origin B', 'Gap', 'Sample'],
+            ...(params.has('template') && {
+              hovertemplate: '%{text}: %{lat}, %{lon}; %{z:.2f}<extra></extra>',
+            }),
             zmax: 1,
             radius: 30,
             colorscale: [
@@ -108,17 +112,24 @@ const events: Record<string, unknown[]> = {
   relayout: [],
   relayouting: [],
   hover: [],
+  hoveredSamples: [],
   selected: [],
 };
 chart.on('relayout', (e) => events.relayout!.push(e));
 chart.on('relayouting', (e) => events.relayouting!.push(e));
-chart.on('hover', (e) => events.hover!.push(e.points.map(({ pointNumber }) => pointNumber)));
+chart.on('hover', ({ points }) => {
+  events.hover!.push(points.map(({ pointNumber }) => pointNumber));
+  events.hoveredSamples!.push(
+    points.map(({ pointNumber, lon, lat, z }) => ({ pointNumber, lon, lat, z })),
+  );
+});
 chart.on('selected', (e) => events.selected!.push(e.points.map(({ pointNumber }) => pointNumber)));
 Object.assign(window, {
   mapHarness: {
     ready: chart.ready,
     events,
     camera: (update: Record<string, number>) => chart.relayout(update),
+    restyle: (update: Record<string, unknown>) => chart.restyle(update, [0]),
     remove: () => {
       chart.destroy();
       return contextBudget().map;

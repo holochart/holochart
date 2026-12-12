@@ -123,13 +123,29 @@ export type ChoroplethmapboxTrace = CommonTraceAttributes &
 /**
  * A weighted density surface on a Web Mercator tile map.
  */
-export type DensitymapTrace = CommonTraceAttributes &
+export type DensitymapTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
   DomainTraceAttributes & {
     /**
      * Trace type.
      */
     type: 'densitymap';
     /**
+     * Which fields hover labels show. Use `lon` and `lat` for coordinates and `z` for the sample weight. `'skip'` also turns hover events off for the trace.
+     */
+    hoverinfo?: PerPoint<
+      | 'x'
+      | 'y'
+      | 'lon'
+      | 'lat'
+      | 'z'
+      | 'text'
+      | 'name'
+      | `${'x' | 'y' | 'lon' | 'lat' | 'z' | 'text' | 'name'}+${string}`
+      | 'all'
+      | 'none'
+      | 'skip'
+    >;
+    /**
      * The layout.map, layout.map2, … subplot to draw on.
      *
      * @defaultValue `"map"`
@@ -169,18 +185,38 @@ export type DensitymapTrace = CommonTraceAttributes &
      * Reverse the colorscale.
      */
     reversescale?: boolean;
+    /**
+     * Text for hover labels.
+     */
+    text?: PerPoint<string | number>;
   };
 
 /**
  * A weighted density surface on a Web Mercator tile map.
  */
-export type DensitymapboxTrace = CommonTraceAttributes &
+export type DensitymapboxTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
   DomainTraceAttributes & {
     /**
      * Trace type.
      */
     type: 'densitymapbox';
     /**
+     * Which fields hover labels show. Use `lon` and `lat` for coordinates and `z` for the sample weight. `'skip'` also turns hover events off for the trace.
+     */
+    hoverinfo?: PerPoint<
+      | 'x'
+      | 'y'
+      | 'lon'
+      | 'lat'
+      | 'z'
+      | 'text'
+      | 'name'
+      | `${'x' | 'y' | 'lon' | 'lat' | 'z' | 'text' | 'name'}+${string}`
+      | 'all'
+      | 'none'
+      | 'skip'
+    >;
+    /**
      * The layout.map, layout.map2, … subplot to draw on.
      *
      * @defaultValue `"map"`
@@ -220,6 +256,10 @@ export type DensitymapboxTrace = CommonTraceAttributes &
      * Reverse the colorscale.
      */
     reversescale?: boolean;
+    /**
+     * Text for hover labels.
+     */
+    text?: PerPoint<string | number>;
   };
 
 /**

@@ -69,6 +69,9 @@ a local style, tiles, sprites and fonts instead. [OpenStreetMap tile usage polic
 | `choroplethmap` | Inline Polygon or MultiPolygon GeoJSON, `locations`, `featureidkey`, `z` and colorscales. Hover reports the region's value and properties.                                              |
 | `densitymap`    | Longitude and latitude, optional nonnegative `z` weights, pixel `radius`, `zmax` and colorscales. The renderer uses a half-float target when available and an 8-bit fallback otherwise. |
 
+On a density map, hover reports the closest sample's `lon`, `lat` and supplied `z` weight.
+Use the same fields in `hovertemplate`.
+
 The `scattermapbox`, `choroplethmapbox` and `densitymapbox` trace names are aliases. Use
 `layout.map` for their subplot and a MapLibre-compatible style instead of a Mapbox token or
 style URL. Additional viewports use `layout.map2` and a trace's `subplot: 'map2'`.

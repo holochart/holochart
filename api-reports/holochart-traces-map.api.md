@@ -114,8 +114,9 @@ export const densitymap: SyncTraceModule<Calc, typeof schema$1.children>;
 export const densitymapbox: typeof densitymap;
 
 // @public
-export type DensitymapboxTrace = CommonTraceAttributes & DomainTraceAttributes & {
+export type DensitymapboxTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & DomainTraceAttributes & {
     type: 'densitymapbox';
+    hoverinfo?: PerPoint<'all' | 'lat' | 'lon' | 'name' | 'none' | 'skip' | 'text' | 'x' | 'y' | 'z' | `${'lat' | 'lon' | 'name' | 'text' | 'x' | 'y' | 'z'}+${string}`>;
     subplot?: 'map' | `map${number}`;
     lon?: DataColumn;
     lat?: DataColumn;
@@ -124,11 +125,13 @@ export type DensitymapboxTrace = CommonTraceAttributes & DomainTraceAttributes &
     radius?: number;
     colorscale?: unknown;
     reversescale?: boolean;
+    text?: PerPoint<number | string>;
 };
 
 // @public
-export type DensitymapTrace = CommonTraceAttributes & DomainTraceAttributes & {
+export type DensitymapTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & DomainTraceAttributes & {
     type: 'densitymap';
+    hoverinfo?: PerPoint<'all' | 'lat' | 'lon' | 'name' | 'none' | 'skip' | 'text' | 'x' | 'y' | 'z' | `${'lat' | 'lon' | 'name' | 'text' | 'x' | 'y' | 'z'}+${string}`>;
     subplot?: 'map' | `map${number}`;
     lon?: DataColumn;
     lat?: DataColumn;
@@ -137,6 +140,7 @@ export type DensitymapTrace = CommonTraceAttributes & DomainTraceAttributes & {
     radius?: number;
     colorscale?: unknown;
     reversescale?: boolean;
+    text?: PerPoint<number | string>;
 };
 
 // @public
@@ -253,6 +257,7 @@ export interface ScattermapTraceMarker {
 
 // @public (undocumented)
 const schema$1: ObjectNode<    {
+readonly hoverinfo: FlaglistAttrSpec<readonly ["x", "y", "lon", "lat", "z", "text", "name"], readonly ["all", "none", "skip"], true, false>;
 readonly subplot: AttrSpec<"map" | `map${number}`, "map" | `map${number}`>;
 readonly lon: AttrSpec<DataArray, DataArray | undefined>;
 readonly lat: AttrSpec<DataArray, DataArray | undefined>;
@@ -261,6 +266,7 @@ readonly zmax: AttrSpec<number, number | undefined>;
 readonly radius: AttrSpec<number, number>;
 readonly colorscale: AttrSpec<unknown, unknown>;
 readonly reversescale: AttrSpec<boolean, boolean | undefined>;
+readonly text: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly type: AttrSpec<string, string | undefined>;
 readonly visible: EnumeratedAttrSpec<readonly [true, false, "legendonly"], false, true, false>;
 readonly name: AttrSpec<string, string | undefined>;
@@ -269,7 +275,6 @@ readonly showlegend: AttrSpec<boolean, boolean>;
 readonly legend: AttrSpec<"legend" | `legend${number}`, "legend" | `legend${number}`>;
 readonly legendgroup: AttrSpec<string, string>;
 readonly hovertext: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
-readonly hoverinfo: FlaglistAttrSpec<readonly ["x", "y", "z", "text", "name"], readonly ["all", "none", "skip"], true, false>;
 readonly hovertemplate: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly hoverlabel: ObjectNode<    {
 readonly bgcolor: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;

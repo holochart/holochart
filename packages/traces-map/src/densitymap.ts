@@ -1,7 +1,15 @@
-import { attr, commonTraceAttributes, toNumber, type FullTrace } from '@mk7s/holochart-core';
+import {
+  attr,
+  commonTraceAttributes,
+  isArrayLike,
+  toNumber,
+  type FullTrace,
+} from '@mk7s/holochart-core';
 import { domainRect, type SyncTraceModule, type TracePlotContext } from '@mk7s/holochart-runtime';
 import type { Viewport } from '@mk7s/holochart-render';
+import { PointIndex } from '@mk7s/holochart-render/picking';
 import { DensityLayer } from './density-layer.ts';
+import { nearestGroundPoint } from './ground-hover.ts';
 import {
   mapAttributes,
   mapOf,
@@ -14,6 +22,14 @@ import { palette } from './palette.ts';
 
 const schema = attr.object({
   ...commonTraceAttributes,
+  hoverinfo: attr.flaglist({
+    flags: ['x', 'y', 'lon', 'lat', 'z', 'text', 'name'],
+    extras: ['all', 'none', 'skip'],
+    arrayOk: true,
+    editType: 'none',
+    description:
+      "Which fields hover labels show. Use `lon` and `lat` for coordinates and `z` for the sample weight. `'skip'` also turns hover events off for the trace.",
+  }),
   subplot: mapSubplot,
   lon: attr.dataArray({ editType: 'calc', description: 'Longitudes of weighted points.' }),
   lat: attr.dataArray({ editType: 'calc', description: 'Latitudes of weighted points.' }),
@@ -38,6 +54,7 @@ const schema = attr.object({
     description: 'A named colorscale or list of [stop, color] pairs.',
   }),
   reversescale: attr.boolean({ editType: 'style', description: 'Reverse the colorscale.' }),
+  text: attr.string({ arrayOk: true, editType: 'none', description: 'Text for hover labels.' }),
 });
 
 function calculate(trace: FullTrace) {
@@ -58,6 +75,37 @@ function calculate(trace: FullTrace) {
 }
 type Calc = ReturnType<typeof calculate>;
 
+const views = new WeakMap<Calc, { viewport: Viewport; height: number; index: PointIndex }>();
+
+function valueAt(value: unknown, point: number): unknown {
+  return isArrayLike(value) ? value[point] : value;
+}
+
+function eventData(trace: FullTrace, point: number) {
+  return {
+    lon: toNumber(valueAt(trace['lon'], point)),
+    lat: toNumber(valueAt(trace['lat'], point)),
+    z: toNumber(valueAt(trace['z'], point)),
+  };
+}
+
+function label(trace: FullTrace, i: number, { lon, lat, z }: ReturnType<typeof eventData>) {
+  const info = String(valueAt(trace['hoverinfo'], i) ?? 'all').split('+');
+  const all = info.includes('all');
+  const showLon = all || info.includes('lon') || info.includes('x');
+  const showLat = all || info.includes('lat') || info.includes('y');
+  const lines: string[] = [];
+  if (showLon && showLat) lines.push(`(${lat}°, ${lon}°)`);
+  else if (showLon) lines.push(`lon: ${lon}°`);
+  else if (showLat) lines.push(`lat: ${lat}°`);
+  if (z !== undefined && (all || info.includes('z'))) lines.push(`z: ${z}`);
+  if (all || info.includes('text')) {
+    const text = valueAt(trace['hovertext'], i) || valueAt(trace['text'], i);
+    if (typeof text === 'string' && text) lines.push(text);
+  }
+  return lines.join('<br>');
+}
+
 class DensityMapView {
   #layer?: DensityLayer;
   #viewport?: Viewport;
@@ -73,6 +121,12 @@ class DensityMapView {
       this.#layer = undefined;
     }
     this.#viewport = viewport;
+    const previous = views.get(ctx.calc);
+    views.set(ctx.calc, {
+      viewport,
+      height: ctx.viewport.rect.height,
+      index: previous?.index ?? new PointIndex(ctx.calc.x, ctx.calc.y),
+    });
     const max = Number(ctx.trace['zmax']);
     const data = {
       ...ctx.calc,
@@ -116,11 +170,31 @@ export const densitymap: SyncTraceModule<Calc, typeof schema.children> = {
       'radius',
       'colorscale',
       'reversescale',
+      'text',
     ])
       coerce(field);
   },
   subplotDomain: (trace, layout) => readMapLayout(layout[mapOf(trace)]).domain,
   calc: calculate,
+  hoverPoints: (calc, trace, query) => {
+    const view = views.get(calc);
+    if (!view) return [];
+    const hit = nearestGroundPoint(view.viewport, query, calc, view.index);
+    if (!hit) return [];
+    const { pointIndex, cx, cy, distance } = hit;
+    const fields = eventData(trace, pointIndex);
+    return [
+      {
+        pointIndex,
+        distance,
+        px: cx,
+        py: view.height - cy,
+        hoverText: label(trace, pointIndex, fields),
+        fields,
+      },
+    ];
+  },
+  eventData: (_calc, trace, pointIndex) => eventData(trace, pointIndex),
   plot: {
     create: (ctx) => {
       const view = new DensityMapView();

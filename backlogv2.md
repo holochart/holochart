@@ -2006,8 +2006,8 @@ ADR-027 (accepted) chooses MapLibre as an optional peer with a DOM layer. Spike 
 
 - [x] New package `@mk7s/holochart-traces-map` with `layout.map` and the three traces.
 - [ ] Camera sync both ways; hover, selection and `relayout` events in map coordinates (V2-B6).
-      Two-way camera sync, point and region hover, and scatter selection are implemented. Full
-      interaction parity across the three traces is not verified.
+      Two-way camera sync, hover on all three traces, and scatter selection are implemented.
+      Selection parity and the full documentation example set remain open.
 - [x] `densitymap` on a half-float render target, with a tested 8-bit fallback.
 - [x] Style and tile-provider configuration with no default third-party request.
 - [x] Accept legacy `*mapbox` trace names as aliases on `layout.map`.
@@ -2017,9 +2017,9 @@ ADR-027 (accepted) chooses MapLibre as an optional peer with a DOM layer. Spike 
 
 Acceptance: Plotly's tile-map documentation examples render, pan and hover.
 
-The eight-test local suite passes in Chromium, Firefox and WebKit. It covers raster-tile requests
-intercepted by a fixture, point and region hover, scatter selection, both density paths, camera
-updates, bounded tile readiness and context disposal. The full Plotly example set, public provider
+The local suite covers raster-tile requests intercepted by a fixture, point, region and density
+hover, scatter selection, both density paths, camera updates, bounded tile readiness and context
+disposal. The full Plotly example set, public provider
 network checks, image export and dashboard stress coverage remain open.
 
 **Published types (2026-12-11).** The map package uses inline references for its private
@@ -2041,12 +2041,27 @@ gaps. The basic Montreal scatter example drew and panned in Chromium and emitted
 longitude and latitude on hover. All eight local tests passed in Chromium, Firefox and WebKit
 with mixed numeric and string inputs, including both density render paths. The map bundle
 measures 135.75 kB gzipped. The existing core + scatter and basic budget failures stayed at
-296 and 223 bytes over, respectively. The full browser acceptance still needs density hover,
-choropleth GeoJSON URLs, built-in style aliases and scatter polygon fills.
+296 and 223 bytes over, respectively. The full browser acceptance still needs choropleth
+GeoJSON URLs, built-in style aliases and scatter polygon fills.
 [Scatter tutorial](https://plotly.com/javascript/scatter-tile-maps/),
 [density tutorial](https://plotly.com/javascript/tile-density-heatmaps/),
 [choropleth tutorial](https://plotly.com/javascript/tile-county-choropleth/),
 [tile layers](https://plotly.com/javascript/tile-map-layers/).
+
+**Density hover (2026-12-11).** Density samples can be hovered in the map viewport on both the
+float and RGBA8 render paths. Hover events and templates expose the original sample index,
+numeric coordinates and the supplied weight. The search indexes points in Mercator and ranks
+candidates in CSS pixels with the current camera. It checks each sample directly when the search
+crosses the horizon. All nine map tests passed in Chromium, Firefox and WebKit, covering both
+render paths, the legacy alias, pitched camera updates, templates and restyling a sample.
+Six map unit tests and both strict pack-and-install TypeScript fixtures passed. The map ESM
+bundle measures 136.57 kB gzipped against its 142 kB budget. The core + scatter and basic budget
+overages remain 296 and 223 bytes. [Plotly density hover](https://github.com/plotly/plotly.js/blob/master/src/traces/densitymap/hover.js).
+
+The next acceptance gap is URL-backed GeoJSON, which the Basic Tile and Dark Tile choropleth
+examples both require. The density examples also use per-sample radii, colorbars and a shared
+color axis. [Choropleth examples](https://plotly.com/javascript/tile-county-choropleth/),
+[density examples](https://plotly.com/javascript/tile-density-heatmaps/).
 
 ### V2-E4 — Ternary subplot and `scatterternary` · P1 · L
 
