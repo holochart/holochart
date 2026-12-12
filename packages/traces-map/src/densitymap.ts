@@ -8,7 +8,12 @@ import {
 import { domainRect, type SyncTraceModule, type TracePlotContext } from '@mk7s/holochart-runtime';
 import type { Viewport } from '@mk7s/holochart-render';
 import { PointIndex } from '@mk7s/holochart-render/picking';
-import { DensityLayer } from './density-layer.ts';
+import {
+  DEFAULT_DENSITY_RADIUS,
+  DensityLayer,
+  MAX_DENSITY_RADIUS,
+  MIN_DENSITY_RADIUS,
+} from './density-layer.ts';
 import { nearestGroundPoint } from './ground-hover.ts';
 import {
   mapAttributes,
@@ -43,11 +48,12 @@ const schema = attr.object({
     description: 'Accumulated weight at the top of the colorscale.',
   }),
   radius: attr.number({
-    min: 1,
-    max: 100,
-    dflt: 20,
+    min: MIN_DENSITY_RADIUS,
+    max: MAX_DENSITY_RADIUS,
+    dflt: DEFAULT_DENSITY_RADIUS,
+    arrayOk: true,
     editType: 'style',
-    description: 'Radius of the density kernel, in CSS pixels.',
+    description: 'Density kernel radius in CSS pixels, shared or per sample.',
   }),
   colorscale: attr.any({
     editType: 'style',
@@ -128,11 +134,12 @@ class DensityMapView {
       index: previous?.index ?? new PointIndex(ctx.calc.x, ctx.calc.y),
     });
     const max = Number(ctx.trace['zmax']);
+    const radius = ctx.trace['radius'];
     const data = {
       ...ctx.calc,
       intensity: max > 0 ? max : ctx.calc.intensity,
       opacity: Number(ctx.trace['opacity'] ?? 1),
-      radius: Number(ctx.trace['radius'] ?? 20),
+      radius: isArrayLike(radius) ? radius : (toNumber(radius) ?? DEFAULT_DENSITY_RADIUS),
       ramp: palette(ctx.trace['colorscale'], ctx.trace['reversescale'] === true),
     };
     if (!this.#layer) {

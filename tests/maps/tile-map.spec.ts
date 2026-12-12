@@ -409,20 +409,22 @@ test('untrusted choropleth figures apply the GeoJSON origin policy before fetchi
   expect(requests).toEqual([]);
 });
 
+function useByteDensityTarget(page: Page) {
+  return page.addInitScript(() => {
+    const get = WebGL2RenderingContext.prototype.getExtension as (name: string) => unknown;
+    Object.defineProperty(WebGL2RenderingContext.prototype, 'getExtension', {
+      value(this: WebGL2RenderingContext, name: string) {
+        return name === 'EXT_color_buffer_float' ? null : get.call(this, name);
+      },
+    });
+  });
+}
+
 for (const fallback of [false, true]) {
   test(`accumulates weighted density on the ${fallback ? 'RGBA8 fallback' : 'float target'}`, async ({
     page,
   }) => {
-    if (fallback) {
-      await page.addInitScript(() => {
-        const get = WebGL2RenderingContext.prototype.getExtension as (name: string) => unknown;
-        Object.defineProperty(WebGL2RenderingContext.prototype, 'getExtension', {
-          value(this: WebGL2RenderingContext, name: string) {
-            return name === 'EXT_color_buffer_float' ? null : get.call(this, name);
-          },
-        });
-      });
-    }
+    if (fallback) await useByteDensityTarget(page);
     const errors: string[] = [];
     page.on('console', (message) => {
       if (message.type() === 'error') errors.push(message.text());
@@ -452,6 +454,64 @@ for (const fallback of [false, true]) {
       )
       .toContainEqual([{ pointNumber: 1, lon: 0, lat: 0, z: 0.35 }]);
     expect(errors).toEqual([]);
+  });
+
+  test(`keeps per-sample density radii aligned on the ${fallback ? 'RGBA8 fallback' : 'float target'}`, async ({
+    page,
+  }) => {
+    if (fallback) await useByteDensityTarget(page);
+    await start(page, fallback ? '?density&radii&legacy' : '?density&radii');
+    const chart = page.locator('#chart');
+    const screenshot = async () => PNG.sync.read(await chart.screenshot());
+    const restyle = (update: Record<string, unknown>) =>
+      page.evaluate(
+        (patch) => (window as unknown as { mapHarness: Harness }).mapHarness.restyle(patch),
+        update,
+      );
+    const clear = [255, 255, 255];
+    const initial = await screenshot();
+    expect(pixel(initial, 104, 210)[0]).toBe(0);
+    expect(pixel(initial, 129, 210)).toEqual(clear);
+    expect(pixel(initial, 246, 210)).toEqual(clear);
+    expect(pixel(initial, 426, 210)[0]).toBe(0);
+    expect(pixel(initial, 530, 210)).toEqual(clear);
+
+    await restyle({ radius: 30 });
+    const scalar = await screenshot();
+    expect(pixel(scalar, 119, 210)[0]).toBe(0);
+    expect(pixel(scalar, 426, 210)).toEqual(clear);
+    expect(pixel(scalar, 530, 210)[0]).toBe(0);
+
+    // A typed radius column keeps the data indices of skipped coordinates and zero weights.
+    await page.evaluate(() =>
+      (window as unknown as { mapHarness: Harness }).mapHarness.restyle({
+        radius: [Float32Array.of(64, -100, 60, 8, 0)],
+      }),
+    );
+    const reversed = await screenshot();
+    expect(pixel(reversed, 134, 210)[0]).toBe(0);
+    expect(pixel(reversed, 246, 210)).toEqual(clear);
+    expect(pixel(reversed, 394, 210)[0]).toBe(0);
+    expect(pixel(reversed, 426, 210)).toEqual(clear);
+    expect(pixel(reversed, 530, 210)).toEqual(clear);
+
+    await restyle({ z: [[1, 1, 1, 1, 1]] });
+    const rebuilt = await screenshot();
+    expect(pixel(rebuilt, 276, 210)[0]).toBe(0);
+    expect(pixel(rebuilt, 426, 210)).toEqual(clear);
+
+    const rect = (await chart.boundingBox())!;
+    await page.mouse.move(rect.x + 394, rect.y + 210);
+    await expect(page.locator('.holochart-hoverlabel').filter({ visible: true })).toContainText(
+      'Radius 8px',
+    );
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () => (window as unknown as { mapHarness: Harness }).mapHarness.events.hoveredSamples,
+        ),
+      )
+      .toContainEqual([{ pointNumber: 3, lon: 13, lat: 0, z: 1 }]);
   });
 }
 

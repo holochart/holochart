@@ -1,6 +1,8 @@
+import { toNumber } from '@mk7s/holochart-core';
 import type { Primitive, ViewportSize } from '@mk7s/holochart-render';
 import {
   AdditiveBlending,
+  BufferAttribute,
   BufferGeometry,
   Color,
   DataTexture,
@@ -17,14 +19,22 @@ import {
   type WebGLRenderer,
 } from 'three';
 
+export const MIN_DENSITY_RADIUS = 1;
+export const MAX_DENSITY_RADIUS = 100;
+export const DEFAULT_DENSITY_RADIUS = 20;
+
 interface DensityData {
   x: Float64Array;
   y: Float64Array;
   weight: Float64Array;
-  radius: number;
+  radius: number | ArrayLike<unknown>;
   intensity: number;
   opacity: number;
   ramp: Uint8Array;
+}
+
+function contributes(x: number, y: number, weight: number): boolean {
+  return Number.isFinite(x + y) && weight > 0;
 }
 
 const accumulate = /* glsl */ `
@@ -54,16 +64,23 @@ export class DensityLayer implements Primitive<DensityData> {
   #points = new Points(
     new BufferGeometry(),
     new ShaderMaterial({
-      uniforms: { diameter: { value: 1 }, intensity: { value: 1 } },
+      uniforms: {
+        sharedRadius: { value: DEFAULT_DENSITY_RADIUS },
+        diameterScale: { value: 1 },
+        intensity: { value: 1 },
+      },
       vertexShader: /* glsl */ `
       attribute float weight;
-      uniform float diameter;
+      attribute float pointRadius;
+      uniform float sharedRadius;
+      uniform float diameterScale;
       uniform float intensity;
       varying float value;
       void main() {
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-        gl_PointSize = diameter;
-        value = min(1.0, weight / intensity);
+        float radius = sharedRadius > 0.0 ? sharedRadius : pointRadius;
+        gl_PointSize = max(1.0, radius * diameterScale);
+        value = radius > 0.0 ? min(1.0, weight / intensity) : 0.0;
       }`,
       fragmentShader: accumulate,
       depthWrite: false,
@@ -75,7 +92,7 @@ export class DensityLayer implements Primitive<DensityData> {
   #ramp = new DataTexture(new Uint8Array(1024), 256, 1);
   #target?: WebGLRenderTarget;
   #size = { width: 1, height: 1 };
-  #radius = 20;
+  #radius: DensityData['radius'] = DEFAULT_DENSITY_RADIUS;
   #clear = new Color();
   #geometry?: Pick<DensityData, 'x' | 'y' | 'weight'>;
   readonly object = new Mesh(
@@ -94,6 +111,8 @@ export class DensityLayer implements Primitive<DensityData> {
 
   constructor(data: DensityData) {
     this.object.frustumCulled = this.#points.frustumCulled = false;
+    // Scalar radii need only a uniform and no per-sample buffer.
+    Object.assign(this.#points.material.defaultAttributeValues, { pointRadius: [0] });
     this.#ramp.minFilter = this.#ramp.magFilter = LinearFilter;
     this.#accumulation.add(this.#points);
     this.object.onBeforeRender = (renderer, _scene, camera) => {
@@ -139,12 +158,11 @@ export class DensityLayer implements Primitive<DensityData> {
     } else if (this.#target.width !== w || this.#target.height !== h) {
       this.#target.setSize(w, h);
     }
-    this.#points.material.uniforms['diameter']!.value = Math.max(1, this.#radius * scale * 2);
+    this.#points.material.uniforms['diameterScale']!.value = scale * 2;
     return this.#target;
   }
 
   update(data: Partial<DensityData>) {
-    if (data.radius !== undefined) this.#radius = data.radius;
     if (data.opacity !== undefined) this.object.material.uniforms['opacity']!.value = data.opacity;
     if (data.intensity !== undefined)
       this.#points.material.uniforms['intensity']!.value = data.intensity;
@@ -152,6 +170,18 @@ export class DensityLayer implements Primitive<DensityData> {
       (this.#ramp.image.data as Uint8Array).set(data.ramp);
       this.#ramp.needsUpdate = true;
     }
+    const geometryChanged = this.#updateGeometry(data);
+    const radius = data.radius ?? this.#radius;
+    const sharedRadius = this.#points.material.uniforms['sharedRadius']!;
+    if (typeof radius === 'number') sharedRadius.value = radius;
+    else {
+      sharedRadius.value = 0;
+      if (geometryChanged || radius !== this.#radius) this.#updatePointRadii(radius);
+    }
+    this.#radius = radius;
+  }
+
+  #updateGeometry(data: Partial<DensityData>): boolean {
     const { x, y, weight } = data;
     if (
       !x ||
@@ -159,7 +189,7 @@ export class DensityLayer implements Primitive<DensityData> {
       !weight ||
       (this.#geometry?.x === x && this.#geometry.y === y && this.#geometry.weight === weight)
     )
-      return;
+      return false;
     this.#geometry = { x, y, weight };
     const positions: number[] = [],
       values: number[] = [];
@@ -167,7 +197,7 @@ export class DensityLayer implements Primitive<DensityData> {
     const cx = first < 0 ? 0.5 : x[first]!,
       cy = first < 0 ? 0.5 : y[first]!;
     for (let i = 0; i < x.length; i++) {
-      if (Number.isFinite(x[i]! + y[i]!) && weight[i]! > 0) {
+      if (contributes(x[i]!, y[i]!, weight[i]!)) {
         positions.push(x[i]! - cx, y[i]! - cy, 0);
         values.push(weight[i]!);
       }
@@ -178,6 +208,27 @@ export class DensityLayer implements Primitive<DensityData> {
     geometry.setAttribute('weight', new Float32BufferAttribute(values, 1));
     this.#points.geometry.dispose();
     this.#points.geometry = geometry;
+    return true;
+  }
+
+  #updatePointRadii(radii: ArrayLike<unknown>) {
+    if (!this.#geometry) return;
+    const { x, y, weight } = this.#geometry;
+    const geometry = this.#points.geometry;
+    const existing = geometry.getAttribute('pointRadius');
+    const sizes =
+      existing ?? new BufferAttribute(new Float32Array(geometry.getAttribute('position').count), 1);
+    let point = 0;
+    for (let i = 0; i < x.length; i++) {
+      if (!contributes(x[i]!, y[i]!, weight[i]!)) continue;
+      const radius = toNumber(radii[i]) ?? 0;
+      sizes.setX(
+        point++,
+        radius > 0 ? Math.min(MAX_DENSITY_RADIUS, Math.max(MIN_DENSITY_RADIUS, radius)) : 0,
+      );
+    }
+    if (existing) sizes.needsUpdate = true;
+    else geometry.setAttribute('pointRadius', sizes);
   }
 
   setTransform() {}

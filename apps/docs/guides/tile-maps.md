@@ -83,19 +83,23 @@ setMapBasemapCredentials({
 
 ## Compatibility
 
-| Trace           | Working inputs and interactions                                                                                                                                                         |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `scattermap`    | Longitude and latitude arrays, lines, markers and polygon fills, CSS colors and sizes, vertex hover, and box/lasso selection.                                                           |
-| `choroplethmap` | Polygon or MultiPolygon GeoJSON, `locations`, `featureidkey`, `z` and colorscales. Hover reports the region's value and properties.                                                     |
-| `densitymap`    | Longitude and latitude, optional nonnegative `z` weights, pixel `radius`, `zmax` and colorscales. The renderer uses a half-float target when available and an 8-bit fallback otherwise. |
+| Trace           | Working inputs and interactions                                                                                                                                                                              |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `scattermap`    | Longitude and latitude arrays, lines, markers and polygon fills, CSS colors and sizes, vertex hover, and box/lasso selection.                                                                                |
+| `choroplethmap` | Polygon or MultiPolygon GeoJSON, `locations`, `featureidkey`, `z` and colorscales. Hover reports the region's value and properties.                                                                          |
+| `densitymap`    | Longitude and latitude, optional nonnegative `z` weights, shared or per-sample pixel `radius`, `zmax` and colorscales. The renderer uses a half-float target when available and an 8-bit fallback otherwise. |
 
 Use `fill: 'toself'` on a scatter map to close each path into a polygon. Set `fillcolor`
 to override the half-transparent line or marker color. Missing coordinates start a new path
 unless you set `connectgaps: true`. Split polygons at the antimeridian before supplying their
 coordinates.
 
+Set one `radius` for every density sample, or pass an array aligned with `lon` and `lat`.
+Missing, invalid or nonpositive entries in a radius array contribute no density. Positive
+entries are limited to 1–100 CSS pixels.
+
 On a density map, hover reports the closest sample's `lon`, `lat` and supplied `z` weight.
-Use the same fields in `hovertemplate`.
+Use the same fields in `hovertemplate`, along with `%{radius}` for the sample radius.
 
 Supply choropleth `geojson` as an inline Feature or FeatureCollection, or as an HTTP(S) URL
 to one. The chart waits for the regions to draw. In untrusted figures, GeoJSON URLs are

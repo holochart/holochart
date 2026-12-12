@@ -170,13 +170,13 @@ export type DensitymapTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
      */
     zmax?: number;
     /**
-     * Radius of the density kernel, in CSS pixels.
+     * Density kernel radius in CSS pixels, shared or per sample.
      *
      * Range: 1 – 100
      *
      * @defaultValue `20`
      */
-    radius?: number;
+    radius?: PerPointNumber;
     /**
      * A named colorscale or list of [stop, color] pairs.
      */
@@ -241,13 +241,13 @@ export type DensitymapboxTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
      */
     zmax?: number;
     /**
-     * Radius of the density kernel, in CSS pixels.
+     * Density kernel radius in CSS pixels, shared or per sample.
      *
      * Range: 1 – 100
      *
      * @defaultValue `20`
      */
-    radius?: number;
+    radius?: PerPointNumber;
     /**
      * A named colorscale or list of [stop, color] pairs.
      */

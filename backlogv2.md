@@ -2101,9 +2101,20 @@ and vertex hover after panning. Scoped verification, nine map unit tests and bot
 TypeScript resolutions passed. The map ESM bundle measures 138.23 kB gzipped against its 142 kB
 budget. Core + scatter and basic remain 296 and 223 bytes over their budgets, respectively.
 
-Per-sample density radii are the next acceptance gap. The Light Tile example pairs a trace with
-one shared radius with a second trace using `[50, 100, 10]`. Colorbars, shared color axes and
-GeoJSON layout layers also remain open.
+**Per-sample density radii (2026-12-11).** `densitymap` and `densitymapbox` accept a shared
+radius or a radius array in CSS pixels. Each array entry follows its original sample index
+when a coordinate or weight is skipped. A missing, invalid or nonpositive radius makes that
+sample contribute no density. Both render paths handle scalar and typed-array restyles.
+The Light Tile density traces drew their shared 50 px and varied `[50, 100, 10]` footprints
+in Chromium using a fixture CARTO response. The 100 px sample extended beyond the 50 px
+comparison, reported its coordinates on hover and panned with the basemap.
+
+All 20 map scenarios passed in Chromium, Firefox and WebKit. Scoped verification, nine map
+unit tests and the Bundler and Node16 packed TypeScript checks passed. The map ESM bundle
+measures 138,575 bytes gzipped against its 142,000-byte budget. Core + scatter and basic remain
+296 and 223 bytes over their budgets, respectively.
+
+Colorbars are the next acceptance gap. Shared color axes and GeoJSON layout layers remain open.
 [Density examples](https://plotly.com/javascript/tile-density-heatmaps/).
 
 ### V2-E4 — Ternary subplot and `scatterternary` · P1 · L
@@ -2681,7 +2692,7 @@ V2-B8, V2-E4, V2-E11–E13 and V2-F1–F5 own the related work.
 Treat the existing geo subplot and the proposed tile-map package separately. See V2-E3, V2-E17 and ADR-024–028.
 
 - [ ] `plan.md:1481` — Own MapLibre integration and context choice in V2-E3 / ADR-027.
-- [ ] `plan.md:1482` — Implement densitymap with radius and fallback under V2-E3.
+- [x] `plan.md:1482` — Implement densitymap with radius and fallback under V2-E3.
 - [ ] `backlog.md:704` — Check outstanding geo/tile ADR decisions, especially ADR-027. Preserve accepted projection and basemap decisions.
 - [ ] `backlog.md:710` — Confirm reuse terms before substituting current Plotly topojson. Retain Natural Earth in the meantime.
 - [ ] `backlog.md:740` — Verify staged 50m first draw vs. the already shipped interaction swap; preserve visual parity under ADR-025.

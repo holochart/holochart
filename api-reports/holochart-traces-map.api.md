@@ -123,7 +123,7 @@ export type DensitymapboxTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & Doma
     lat?: DataColumn;
     z?: DataColumn;
     zmax?: number;
-    radius?: number;
+    radius?: PerPointNumber;
     colorscale?: unknown;
     reversescale?: boolean;
     text?: PerPoint<number | string>;
@@ -138,7 +138,7 @@ export type DensitymapTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & DomainT
     lat?: DataColumn;
     z?: DataColumn;
     zmax?: number;
-    radius?: number;
+    radius?: PerPointNumber;
     colorscale?: unknown;
     reversescale?: boolean;
     text?: PerPoint<number | string>;
@@ -278,7 +278,7 @@ readonly lon: AttrSpec<DataArray, DataArray | undefined>;
 readonly lat: AttrSpec<DataArray, DataArray | undefined>;
 readonly z: AttrSpec<DataArray, DataArray | undefined>;
 readonly zmax: AttrSpec<number, number | undefined>;
-readonly radius: AttrSpec<number, number>;
+readonly radius: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
 readonly colorscale: AttrSpec<unknown, unknown>;
 readonly reversescale: AttrSpec<boolean, boolean | undefined>;
 readonly text: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;

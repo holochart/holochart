@@ -105,6 +105,13 @@ const chart = createChart(document.querySelector<HTMLElement>('#chart')!, {
               [0, '#004000'],
               [1, '#00ff00'],
             ],
+            ...(params.has('radii') && {
+              lon: [-38, '', -13, 13, 37],
+              lat: [0, '', 0, 0, 0],
+              z: [1, 1, 0, 1, 1],
+              radius: [10, 90, 60, 76],
+              hovertemplate: 'Radius %{radius}px<extra></extra>',
+            }),
           },
         ]
       : [
