@@ -120,6 +120,121 @@ test('colors an inline GeoJSON region, leaves its hole open, and hovers the fill
     .toContainEqual([0]);
 });
 
+const remoteRegion = {
+  type: 'Feature',
+  id: 'district',
+  geometry: {
+    type: 'Polygon',
+    coordinates: [
+      [
+        [-12, -12],
+        [12, -12],
+        [12, 12],
+        [-12, 12],
+        [-12, -12],
+      ],
+    ],
+  },
+};
+
+const geojsonQuery = (url: string) => `?region&geojson=${encodeURIComponent(url)}`;
+
+async function observeGeojsonAbort(page: Page, path: string) {
+  await page.addInitScript((path) => {
+    const fetch = window.fetch.bind(window);
+    window.fetch = (input, init) => {
+      if (typeof input === 'string' && new URL(input, location.href).pathname === path) {
+        document.documentElement.dataset['geojsonRequested'] = 'true';
+        init?.signal?.addEventListener(
+          'abort',
+          () => {
+            document.documentElement.dataset['geojsonAborted'] = 'true';
+          },
+          { once: true },
+        );
+      }
+      return fetch(input, init);
+    };
+  }, path);
+  return page.locator('html');
+}
+
+test('the legacy choropleth trace waits for its GeoJSON URL and hovers the result', async ({
+  page,
+}) => {
+  await page.route('**/fixture-geojson/district.json', (route) =>
+    route.fulfill({ json: remoteRegion }),
+  );
+  await start(page, geojsonQuery('/fixture-geojson/district.json') + '&legacy');
+  const chart = page.locator('#chart');
+  const image = PNG.sync.read(await chart.screenshot());
+  expect(pixel(image, 360, 210)).toEqual([2, 114, 155]);
+  const rect = (await chart.boundingBox())!;
+  await page.mouse.move(rect.x + 360, rect.y + 210);
+  await expect(page.locator('.holochart-hoverlabel').filter({ visible: true })).toContainText(
+    'district: 1',
+  );
+});
+
+test('a changed GeoJSON URL cancels the pending request and draws the replacement', async ({
+  page,
+}) => {
+  await page.route('**/fixture-geojson/pending.json', async () => new Promise<void>(() => {}));
+  await page.route('**/fixture-geojson/replacement.json', (route) =>
+    route.fulfill({ json: remoteRegion }),
+  );
+  const observed = await observeGeojsonAbort(page, '/fixture-geojson/pending.json');
+  await page.goto(fixture + geojsonQuery('/fixture-geojson/pending.json'));
+  await expect(observed).toHaveAttribute('data-geojson-requested', 'true');
+  await page.evaluate(async () => {
+    const harness = (window as unknown as { mapHarness: Harness }).mapHarness;
+    await harness.restyle({
+      geojson: '/fixture-geojson/replacement.json',
+    });
+    await harness.ready;
+  });
+  await expect(observed).toHaveAttribute('data-geojson-aborted', 'true');
+  const image = PNG.sync.read(await page.locator('#chart').screenshot());
+  expect(pixel(image, 360, 210)).toEqual([2, 114, 155]);
+});
+
+test('a failed GeoJSON load lets the map become ready', async ({ page }) => {
+  const warnings: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'warning') warnings.push(message.text());
+  });
+  await page.route('**/fixture-geojson/missing.json', (route) => route.fulfill({ status: 404 }));
+  await start(page, geojsonQuery('/fixture-geojson/missing.json'));
+  expect(warnings).toContain('[holochart] Could not load the GeoJSON for this choropleth map.');
+  const image = PNG.sync.read(await page.locator('#chart').screenshot());
+  expect(pixel(image, 360, 210)).toEqual([255, 255, 255]);
+});
+
+test('an unresponsive GeoJSON source has a bounded readiness wait', async ({ page }) => {
+  await page.addInitScript(() => {
+    const timeout = AbortSignal.timeout.bind(AbortSignal);
+    AbortSignal.timeout = (ms) => timeout(ms === 30_000 ? 250 : ms);
+  });
+  await page.route('**/fixture-geojson/slow.json', async () => new Promise<void>(() => {}));
+  const observed = await observeGeojsonAbort(page, '/fixture-geojson/slow.json');
+  await start(page, geojsonQuery('/fixture-geojson/slow.json'));
+  await expect(observed).toHaveAttribute('data-geojson-aborted', 'true');
+  await expect(page.locator('.maplibregl-canvas')).toBeVisible();
+});
+
+test('untrusted choropleth figures apply the GeoJSON origin policy before fetching', async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  await page.route('https://geojson.example/region.json', (route) => {
+    requests.push(route.request().url());
+    return route.fulfill({ json: remoteRegion });
+  });
+  await start(page, geojsonQuery('https://geojson.example/region.json') + '&untrusted');
+  await expect(page.locator('.maplibregl-canvas')).toBeVisible();
+  expect(requests).toEqual([]);
+});
+
 for (const fallback of [false, true]) {
   test(`accumulates weighted density on the ${fallback ? 'RGBA8 fallback' : 'float target'}`, async ({
     page,

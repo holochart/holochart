@@ -34,7 +34,7 @@ export type ChoroplethmapTrace = CommonTraceAttributes &
      */
     z?: DataColumn;
     /**
-     * An inline GeoJSON FeatureCollection or Feature.
+     * A GeoJSON FeatureCollection, Feature, or HTTP(S) URL to either.
      */
     geojson?: unknown;
     /**
@@ -89,7 +89,7 @@ export type ChoroplethmapboxTrace = CommonTraceAttributes &
      */
     z?: DataColumn;
     /**
-     * An inline GeoJSON FeatureCollection or Feature.
+     * A GeoJSON FeatureCollection, Feature, or HTTP(S) URL to either.
      */
     geojson?: unknown;
     /**

@@ -18,7 +18,15 @@ const style = {
       attribution: 'Local tile fixture',
     },
   },
-  layers: [{ id: 'raster', type: 'raster', source: 'fixture' }],
+  layers: [
+    {
+      id: 'raster',
+      type: 'raster',
+      source: 'fixture',
+      // Screenshot the tile color without a presentation fade.
+      paint: { 'raster-fade-duration': 0 },
+    },
+  ],
 };
 const region = {
   type: 'Feature',
@@ -51,7 +59,7 @@ const chart = createChart(document.querySelector<HTMLElement>('#chart')!, {
           type: params.has('legacy') ? 'choroplethmapbox' : 'choroplethmap',
           locations: ['district'],
           z: [1],
-          geojson: region,
+          geojson: params.get('geojson') ?? region,
           colorscale: [
             [0, '#02729b'],
             [1, '#02729b'],

@@ -12,6 +12,7 @@ import {
   type Viewport,
 } from '@mk7s/holochart-render';
 import { domainRect, type SyncTraceModule, type TracePlotContext } from '@mk7s/holochart-runtime';
+import { geojsonAssets, GeojsonRequest, geojsonUrl } from './geojson.ts';
 import {
   mapAttributes,
   mapOf,
@@ -33,7 +34,7 @@ const schema = attr.object({
   z: attr.dataArray({ editType: 'calc', description: 'Value of each region, in location order.' }),
   geojson: attr.any({
     editType: 'calc',
-    description: 'An inline GeoJSON FeatureCollection or Feature.',
+    description: 'A GeoJSON FeatureCollection, Feature, or HTTP(S) URL to either.',
   }),
   featureidkey: attr.string({
     editType: 'calc',
@@ -73,6 +74,8 @@ interface ChoroplethCalc {
   view?: { viewport: Viewport; height: number };
 }
 
+const waitingForGeojson = new WeakSet<ChoroplethCalc>();
+
 function ring(input: unknown): Float64Array | undefined {
   if (!Array.isArray(input) || input.length < 4) return;
   const out = new Float64Array(input.length * 2);
@@ -96,7 +99,9 @@ function polygon(input: unknown): Polygon | undefined {
 }
 
 function calcChoroplethmap(trace: FullTrace): ChoroplethCalc {
-  const input = trace['geojson'];
+  const source = trace['geojson'];
+  const url = geojsonUrl(source);
+  const input = url ? geojsonAssets.get(url) : source;
   const features =
     isPlainObject(input) &&
     input['type'] === 'FeatureCollection' &&
@@ -155,7 +160,17 @@ function calcChoroplethmap(trace: FullTrace): ChoroplethCalc {
       }
     }
   }
-  return { regions, x: Float64Array.from(xs), y: Float64Array.from(ys), rings, polygons, lo, hi };
+  const calc = {
+    regions,
+    x: Float64Array.from(xs),
+    y: Float64Array.from(ys),
+    rings,
+    polygons,
+    lo,
+    hi,
+  };
+  if (url && !input) waitingForGeojson.add(calc);
+  return calc;
 }
 
 function colors(trace: FullTrace, calc: ChoroplethCalc) {
@@ -178,9 +193,25 @@ class ChoroplethMapView {
   #fill?: LazyFillPrimitive;
   #viewport?: Viewport;
   #calc?: ChoroplethCalc;
+  #request?: GeojsonRequest;
+  #recalc?: () => void;
+
+  #loadGeojson(ctx: TracePlotContext<ChoroplethCalc>) {
+    this.#recalc = ctx.recalc;
+    const url = geojsonUrl(ctx.trace['geojson']);
+    const cached = url && geojsonAssets.has(url);
+    // Another view can finish loading between our calc and draw, while the pipeline yielded.
+    if (cached && waitingForGeojson.delete(ctx.calc)) ctx.recalc?.();
+    const pending = cached ? undefined : url;
+    if (this.#request?.href === pending) return;
+    if (this.#request) ctx.remove(this.#request);
+    this.#request = pending ? new GeojsonRequest(pending, () => this.#recalc?.()) : undefined;
+    if (this.#request) ctx.add(this.#request);
+  }
 
   update(ctx: TracePlotContext<ChoroplethCalc>) {
     if (!ctx.plotArea || !ctx.subplotViewport) return;
+    this.#loadGeojson(ctx);
     const id = mapOf(ctx.trace);
     const domain = readMapLayout(ctx.fullLayout[id]).domain;
     const rect = domainRect(ctx.plotArea, domain.x, domain.y);
@@ -205,7 +236,7 @@ class ChoroplethMapView {
 }
 
 /**
- * Draw inline GeoJSON regions on a tile map, shaded by value.
+ * Draw GeoJSON regions on a tile map, shaded by value.
  * @example
  * ```ts
  * const data = [{ type: 'choroplethmap', locations: ['district-1'], z: [12] }];

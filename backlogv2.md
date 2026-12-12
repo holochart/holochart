@@ -2041,8 +2041,7 @@ gaps. The basic Montreal scatter example drew and panned in Chromium and emitted
 longitude and latitude on hover. All eight local tests passed in Chromium, Firefox and WebKit
 with mixed numeric and string inputs, including both density render paths. The map bundle
 measures 135.75 kB gzipped. The existing core + scatter and basic budget failures stayed at
-296 and 223 bytes over, respectively. The full browser acceptance still needs choropleth
-GeoJSON URLs, built-in style aliases and scatter polygon fills.
+296 and 223 bytes over, respectively.
 [Scatter tutorial](https://plotly.com/javascript/scatter-tile-maps/),
 [density tutorial](https://plotly.com/javascript/tile-density-heatmaps/),
 [choropleth tutorial](https://plotly.com/javascript/tile-county-choropleth/),
@@ -2058,10 +2057,23 @@ Six map unit tests and both strict pack-and-install TypeScript fixtures passed. 
 bundle measures 136.57 kB gzipped against its 142 kB budget. The core + scatter and basic budget
 overages remain 296 and 223 bytes. [Plotly density hover](https://github.com/plotly/plotly.js/blob/master/src/traces/densitymap/hover.js).
 
-The next acceptance gap is URL-backed GeoJSON, which the Basic Tile and Dark Tile choropleth
-examples both require. The density examples also use per-sample radii, colorbars and a shared
-color axis. [Choropleth examples](https://plotly.com/javascript/tile-county-choropleth/),
-[density examples](https://plotly.com/javascript/tile-density-heatmaps/).
+**URL-backed GeoJSON (2026-12-11).** Choropleth maps load GeoJSON Feature and FeatureCollection
+URLs through the chart's readiness pipeline. Replacing a source cancels the old request.
+Failed or timed-out requests leave the map usable. Untrusted figures apply the existing
+GeoJSON origin policy before loading a URL. Plotly's Basic Tile example loaded its published
+GeoJSON in Chromium, reported the expected hover values for New York, Massachusetts and
+Vermont, and panned without fetching the polygons again.
+[Choropleth examples](https://plotly.com/javascript/tile-county-choropleth/).
+
+Scoped verification, six map unit tests and both packed TypeScript fixtures passed. All 14 map
+scenarios passed in Chromium, Firefox and WebKit, including targeted reruns with the local
+raster fixture's tile fade disabled so the pixel check samples the finished tile. The map ESM
+bundle measures 137.10 kB gzipped against its 142 kB budget. The core + scatter and basic budget
+overages remain 296 and 223 bytes.
+
+Built-in basemap aliases are the next acceptance gap. The remaining examples also exercise
+scatter polygon fills, per-sample density radii, colorbars and shared color axes.
+[Density examples](https://plotly.com/javascript/tile-density-heatmaps/).
 
 ### V2-E4 — Ternary subplot and `scatterternary` · P1 · L
 

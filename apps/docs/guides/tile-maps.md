@@ -66,11 +66,15 @@ a local style, tiles, sprites and fonts instead. [OpenStreetMap tile usage polic
 | Trace           | Working inputs and interactions                                                                                                                                                         |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `scattermap`    | Longitude and latitude arrays, lines and markers, CSS colors and sizes, hover, and box/lasso selection.                                                                                 |
-| `choroplethmap` | Inline Polygon or MultiPolygon GeoJSON, `locations`, `featureidkey`, `z` and colorscales. Hover reports the region's value and properties.                                              |
+| `choroplethmap` | Polygon or MultiPolygon GeoJSON, `locations`, `featureidkey`, `z` and colorscales. Hover reports the region's value and properties.                                                     |
 | `densitymap`    | Longitude and latitude, optional nonnegative `z` weights, pixel `radius`, `zmax` and colorscales. The renderer uses a half-float target when available and an 8-bit fallback otherwise. |
 
 On a density map, hover reports the closest sample's `lon`, `lat` and supplied `z` weight.
 Use the same fields in `hovertemplate`.
+
+Supply choropleth `geojson` as an inline Feature or FeatureCollection, or as an HTTP(S) URL
+to one. The chart waits for the regions to draw. In untrusted figures, GeoJSON URLs are
+checked against `config.allowedOrigins`.
 
 The `scattermapbox`, `choroplethmapbox` and `densitymapbox` trace names are aliases. Use
 `layout.map` for their subplot and a MapLibre-compatible style instead of a Mapbox token or
