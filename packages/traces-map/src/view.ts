@@ -14,14 +14,7 @@ import {
   type SelectArea,
 } from '@mk7s/holochart-runtime';
 import { Matrix4, Object3D, PerspectiveCamera } from 'three';
-import {
-  mapIds,
-  mercator,
-  rasterLayers,
-  readMapLayout,
-  resolveMapStyle,
-  type MapLayout,
-} from './layout.ts';
+import { mapIds, mercator, readMapLayout, resolveMapStyle, type MapLayout } from './layout.ts';
 
 // Keep optional peer references out of the bundled public declarations.
 type CustomLayerInterface = import('maplibre-gl').CustomLayerInterface;
@@ -36,6 +29,9 @@ const cameraKeys = (layout: MapLayout) => ({
   bearing: layout.bearing,
   pitch: layout.pitch,
 });
+
+const sameInput = (next: unknown, previous: unknown) =>
+  next === previous || JSON.stringify(next) === JSON.stringify(previous);
 
 export function projectMapPoint(viewport: Viewport, lon: number, lat: number) {
   return active.get(viewport)?.project(lon, lat);
@@ -115,12 +111,17 @@ class MapOverlay {
   }
 
   async #open(config: ComponentDrawContext['fullConfig']) {
+    const base = this.#chart.element.ownerDocument.baseURI;
     const { style, warning, attribution, transformRequest } = resolveMapStyle(
       this.#layout.style,
       this.#untrusted,
-      this.#chart.element.ownerDocument.baseURI,
+      base,
     );
-    const mod = await import('maplibre-gl').catch(() => undefined);
+    const { layers } = this.#layout;
+    const [mod, layoutLayers] = await Promise.all([
+      import('maplibre-gl').catch(() => undefined),
+      Array.isArray(layers) && layers.length ? import('./layers.ts') : undefined,
+    ]);
     if (this.#disposed) return;
     if (!mod) {
       this.#warn('Install the optional maplibre-gl peer to render tile maps.');
@@ -143,13 +144,12 @@ class MapOverlay {
       // Commit the same projection for inline styles and URLs below.
       style: { version: 8, sources: {}, layers: [] },
     }));
+    layoutLayers?.addMarkerFallback(map);
     const projection = (
       _previous: StyleSpecification | undefined,
       next: StyleSpecification,
     ): StyleSpecification => ({
-      ...(this.#untrusted
-        ? next
-        : rasterLayers(next, this.#layout.layers, this.#chart.element.ownerDocument.baseURI)),
+      ...(layoutLayers?.mapLayers(next, layers, base, this.#untrusted) ?? next),
       projection: { type: 'mercator' },
       terrain: undefined,
     });
@@ -243,8 +243,8 @@ class MapOverlay {
   follows(layout: MapLayout, untrusted: boolean) {
     return (
       this.#untrusted === untrusted &&
-      JSON.stringify([layout.style, layout.layers]) ===
-        JSON.stringify([this.#layout.style, this.#layout.layers])
+      sameInput(layout.style, this.#layout.style) &&
+      sameInput(layout.layers, this.#layout.layers)
     );
   }
 

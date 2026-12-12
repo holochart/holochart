@@ -129,6 +129,7 @@ export const LAZY_PARTS = [
   '3d-calc',
   'calc-host',
   'geo-projections',
+  'map-layout-layers',
   'geo-globe',
   'geo-globe-flow',
   'geo-globe-elevation',
@@ -308,6 +309,8 @@ const GEO_DATA_MODULE =
 
 /** The {@link LAZY_PARTS} entry a module belongs to, if any. */
 export function lazyPartOf(moduleId: string): string | undefined {
+  if (/[\\/]traces-map[\\/](?:dist[\\/]layers-[\w-]+\.js|src[\\/]layers\.ts)$/.test(moduleId))
+    return 'map-layout-layers';
   if (TEXT_ENGINE_MODULE.test(moduleId)) return 'text-engine';
   if (PDF_EXPORT_MODULE.test(moduleId)) return 'pdf-export';
   if (SVG_EXPORT_MODULE.test(moduleId)) return 'svg-export';
@@ -516,6 +519,13 @@ const PACKAGES: readonly SizeEntry[] = [
 ];
 
 export const SIZE_ENTRIES: readonly SizeEntry[] = [
+  {
+    id: 'map-layout-layers-lazy',
+    name: 'GeoJSON and raster layout layers (lazy chunk of tile maps)',
+    limit: '2.1 kB',
+    lazyOf: 'traces-map',
+    lazyPart: 'map-layout-layers',
+  },
   {
     id: 'scatter3d-view-lazy',
     name: 'scatter3d drawing and axis clipping (lazy chunk of full)',

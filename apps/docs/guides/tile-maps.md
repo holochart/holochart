@@ -125,15 +125,23 @@ Use `chart.relayout({ 'map.zoom': 12, 'map.pitch': 30 })` to drive the camera fr
 A slow tile does not block `chart.ready` indefinitely.
 
 The first version is Mercator only with world copies off. Traces always draw above basemap
-layers, so Plotly's `below` ordering is not supported. If a region crosses the antimeridian,
-supply GeoJSON split at the seam. Tile layers added through `layout.map.layers` support
-raster sources. Mixing tile maps and interactive non-map subplots, static image
-exports, classic script tags and the Python widget are not yet verified or supported targets.
+layers. A layout layer can use `below` with a basemap layer ID to control its position within
+the basemap. If a region crosses the antimeridian, supply GeoJSON split at the seam. Mixing tile
+maps and interactive non-map subplots, static image exports, classic script tags and the Python
+widget are not yet verified or supported targets.
+
+Use `layout.map.layers` to add raster tiles or GeoJSON overlays. Raster sources take tile URL
+templates with `{z}`, `{x}` and `{y}`, or a WMS template with `{bbox-epsg-3857}`. For GeoJSON,
+set `source` to inline GeoJSON or an HTTP(S) URL. Set `type` to `circle`, `line`, `fill` or
+`symbol` and customize it with the corresponding options object. Symbol layers can use the
+basemap's sprite icons. Without a sprite, the default symbol uses a local marker.
+Use `opacity`, `minzoom`, `maxzoom` and `visible` to control when a layer shows. Set
+`sourceattribution` to credit its data provider.
 
 Each map uses one WebGL context in addition to Holochart's rendering contexts. Set
 `config.sharedRenderer: true` for dashboards and destroy charts you no longer need.
-For `config.untrusted` figures, Holochart ignores **all** basemap styles and tile sources from
-the figure, even when the style is inline, because it can refer to external tiles, glyphs or
-sprites. Trusted deployments with a CSP should allow the app's map worker under `worker-src`
-and the approved style and tile hosts under `connect-src` and, where needed, `img-src`.
+With `config.untrusted`, inline GeoJSON layout layers draw on the blank basemap. Basemap
+styles, raster layers and URL-backed layout layers require a trusted figure. Deployments with a
+CSP should allow the app's map worker under `worker-src`, approved data and tile hosts under
+`connect-src`, and image hosts under `img-src` where needed.
 [Plotly tile map layers](https://plotly.com/javascript/tile-map-layers/).

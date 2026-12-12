@@ -752,6 +752,100 @@ test('Plotly-style raster layers are opt-in even when the map style is blank', a
   expect(requests).toEqual([]);
 });
 
+test('uses the projected tile bounds in a WMS raster layer request', async ({ page }) => {
+  const bounds: number[][] = [];
+  const tile = new PNG({ width: 256, height: 256 });
+  await page.route('**/fixture-tiles/wms.png?*', (route) => {
+    const value = new URL(route.request().url()).searchParams.get('BBOX');
+    if (value) bounds.push(value.split(',').map(Number));
+    return route.fulfill({ body: PNG.sync.write(tile), contentType: 'image/png' });
+  });
+  await start(page, '?layers&wms');
+  await expect(page.getByText('Raster layer fixture')).toBeVisible();
+  expect(bounds.length).toBeGreaterThan(0);
+  expect(bounds.every((box) => box.length === 4 && box.every(Number.isFinite))).toBe(true);
+  expect(bounds.some(([west, south, east, north]) => west! < east! && south! < north!)).toBe(true);
+});
+
+test('draws inline and URL-backed GeoJSON layout layers with the map camera', async ({ page }) => {
+  const requests: string[] = [];
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.route('**/fixture-geojson/layer.json', (route) => {
+    requests.push(route.request().url());
+    return route.fulfill({
+      json: {
+        type: 'Feature',
+        properties: {},
+        geometry: {
+          type: 'Polygon',
+          coordinates: [
+            [
+              [8, -6],
+              [18, -6],
+              [18, 6],
+              [8, 6],
+              [8, -6],
+            ],
+          ],
+        },
+      },
+    });
+  });
+  await start(page, '?geojsonLayers');
+  await expect(page.getByText('Inline GeoJSON fixture')).toBeVisible();
+  await expect(page.getByText('Remote GeoJSON fixture')).toBeVisible();
+  const chart = page.locator('#chart');
+  const screenshot = async () => PNG.sync.read(await chart.screenshot());
+  const image = PNG.sync.read(
+    await chart.screenshot({ path: test.info().outputPath('geojson-layout-layers.png') }),
+  );
+  expect(pixel(image, 155, 210)).toEqual([12, 149, 113]);
+  expect(pixel(image, 435, 135)).toEqual([120, 32, 160]);
+  expect(pixel(image, 462, 285)).toEqual([225, 151, 25]);
+  expect(pixel(image, 394, 210)).toEqual([183, 19, 72]);
+  expect(pixel(image, 172, 290)).toEqual([37, 28, 208]);
+  let labelPixels = 0;
+  for (let y = 302; y < 357; y++) {
+    for (let x = 128; x < 216; x++) {
+      const [red, green, blue] = pixel(image, x, y);
+      if (red! < 85 && green! < 85 && blue! > 180) labelPixels++;
+    }
+  }
+  expect(labelPixels).toBeGreaterThan(40);
+  const relayout = (patch: Record<string, unknown>) =>
+    page.evaluate(
+      (update) => (window as unknown as { mapHarness: Harness }).mapHarness.camera(update),
+      patch,
+    );
+  await relayout({ 'map.center.lon': 10 });
+  await expect.poll(async () => pixel(await screenshot(), 337, 210)).toEqual([183, 19, 72]);
+  expect(requests).toHaveLength(1);
+  await relayout({ 'map.zoom': 3 });
+  const hidden = await screenshot();
+  expect(pixel(hidden, 491, 359)).toEqual([255, 255, 255]);
+
+  await relayout({ 'map.layers[0].visible': false, 'map.zoom': 2, 'map.center.lon': 0 });
+  await expect(page.getByText('Inline GeoJSON fixture')).toHaveCount(0);
+  await expect.poll(async () => pixel(await screenshot(), 155, 210)).toEqual([255, 255, 255]);
+  expect(errors).toEqual([]);
+});
+
+test('untrusted figures draw inline GeoJSON and skip remote layout sources', async ({ page }) => {
+  const requests: string[] = [];
+  await page.route('**/fixture-geojson/layer.json', (route) => {
+    requests.push(route.request().url());
+    return route.abort();
+  });
+  await start(page, '?geojsonLayers&untrusted');
+  await expect(page.getByText('Inline GeoJSON fixture')).toBeVisible();
+  await expect(page.getByText('Remote GeoJSON fixture')).toHaveCount(0);
+  const image = PNG.sync.read(await page.locator('#chart').screenshot());
+  expect(pixel(image, 155, 210)).toEqual([12, 149, 113]);
+  expect(pixel(image, 394, 210)).toEqual([255, 255, 255]);
+  expect(requests).toEqual([]);
+});
+
 test('box selection reports scattermap indices in container coordinates', async ({ page }) => {
   await start(page, '?select');
   const rect = (await page.locator('#chart').boundingBox())!;

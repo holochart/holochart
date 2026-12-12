@@ -13,7 +13,7 @@ type StyleSpecification = import('maplibre-gl').StyleSpecification;
 
 const MAP_ID = /^map(?:[2-9]|[1-9]\d+)?$/;
 const MERCATOR_LIMIT = 85.0511287798066;
-const range = (n: unknown, min: number, max: number, otherwise = 0) =>
+export const range = (n: unknown, min: number, max: number, otherwise = 0) =>
   typeof n === 'number' && Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : otherwise;
 
 /** Schema for a Web Mercator tile subplot.
@@ -55,8 +55,7 @@ export const mapAttributes = attr.subplotObject(
     }),
     layers: attr.any({
       editType: 'plot',
-      description:
-        'Additional raster tile layers with sourcetype, source, sourceattribution and opacity.',
+      description: 'Additional raster tile and GeoJSON layers, drawn in the basemap.',
     }),
     domain: domainTraceAttributes.domain,
     bounds: attr.object(
@@ -233,55 +232,6 @@ export function resolveMapStyle(
     style: blank(),
     warning: 'Unsupported map style. Use a named basemap, MapLibre style object, or style URL.',
   };
-}
-
-/** MapLibre handles tile loading; Plotly-style raster entries become MapLibre sources/layers. */
-export function rasterLayers(
-  style: StyleSpecification,
-  input: unknown,
-  base: string,
-): StyleSpecification {
-  if (!Array.isArray(input)) return style;
-  const sources = { ...style.sources };
-  const layers = [...style.layers];
-  input.forEach((item, i) => {
-    if (
-      !isPlainObject(item) ||
-      item['visible'] === false ||
-      item['sourcetype'] !== 'raster' ||
-      !Array.isArray(item['source'])
-    )
-      return;
-    const tiles = item['source'].flatMap((value: unknown) => {
-      if (typeof value !== 'string' || !['{z}', '{x}', '{y}'].every((key) => value.includes(key)))
-        return [];
-      try {
-        // Keep the tile placeholders literal; URL serializes them in some URL components.
-        const url = new URL(value, base);
-        if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return [];
-        return [url.href.replace(/%7B([zxy])%7D/gi, '{$1}')];
-      } catch {
-        return [];
-      }
-    });
-    if (!tiles.length) return;
-    let id = `holochart-raster-${i}`;
-    while (Object.hasOwn(sources, id) || layers.some((layer) => layer.id === id)) id += '_';
-    const attribution = item['sourceattribution'];
-    sources[id] = {
-      type: 'raster',
-      tiles,
-      tileSize: 256,
-      ...(typeof attribution === 'string' && { attribution }),
-    };
-    layers.push({
-      id,
-      source: id,
-      type: 'raster',
-      paint: { 'raster-opacity': range(item['opacity'], 0, 1, 1) },
-    });
-  });
-  return { ...style, sources, layers };
 }
 
 /** Longitude/latitude in degrees → normalized Mercator. Invalid data stays a gap. */

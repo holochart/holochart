@@ -2158,9 +2158,26 @@ The map bundle measures 141,780 bytes gzipped against its 142,000-byte budget. T
 ESM bundle retains the required 3% working room. Core + scatter and basic were already over
 budget and now exceed their limits by 367 and 305 bytes, respectively.
 
-GeoJSON layout layers are the next acceptance gap. Selection parity and the full documentation
-example set remain open. Authenticated provider checks still need credentials.
 [Density examples](https://plotly.com/javascript/tile-density-heatmaps/).
+
+**GeoJSON layout layers (2026-12-11).** Map layouts accept inline GeoJSON and HTTP(S) GeoJSON
+sources with circle, line, fill and symbol styling. Layout layers follow the map camera and
+honor visibility, zoom limits, opacity, attribution and ordering within the basemap.
+Symbol layers use the basemap's sprites or a local default marker. Raster layers accept WMS
+bounding-box templates alongside XYZ tiles. Untrusted figures draw inline GeoJSON and skip
+remote layout sources. All 27 map cases passed in each of Chromium, Firefox and WebKit,
+including the four GeoJSON layer types, panning, zoom limits, a live visibility edit, and WMS
+bounding-box substitution. The Chromium bundle suite had 81 passes and one skip. All four
+packed Node and TypeScript checks passed. Scoped verification passed, including 21 related unit
+tests. The 12 bundle-policy tests, API reports, configuration schema and docs checks also passed.
+[Plotly layer reference](https://plotly.com/javascript/reference/layout/map/).
+
+The map ESM bundle measures 141,822 bytes gzipped against its 142,000-byte budget. The optional
+layout-layer chunk measures 1,838 bytes against its new 2,100-byte budget. Core + scatter and
+basic remain over budget by 367 and 305 bytes, respectively.
+
+Selection parity and the full documentation example set remain open. Authenticated provider
+checks still need credentials.
 
 ### V2-E4 — Ternary subplot and `scatterternary` · P1 · L
 

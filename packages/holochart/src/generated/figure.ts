@@ -2033,7 +2033,7 @@ export interface LayoutMap {
    */
   style?: unknown;
   /**
-   * Additional raster tile layers with sourcetype, source, sourceattribution and opacity.
+   * Additional raster tile and GeoJSON layers, drawn in the basemap.
    */
   layers?: unknown;
   /**

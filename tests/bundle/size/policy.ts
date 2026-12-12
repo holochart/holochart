@@ -1484,6 +1484,14 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     cause:
       'V2-D1 adds editable styled lines to the separately fetched SVG companion. The companion grew from 6.84 to 8.45 kB gzipped, and the main classic script remains 710.26 kB in the same measurement.',
   },
+  {
+    id: 'map-layout-layers-lazy',
+    from: 'new',
+    to: '2.1 kB',
+    date: '2026-12-11',
+    cause:
+      'The 1.84 kB map layout adapter translates raster and GeoJSON styles and supplies the default symbol marker. It loads only when a map declares layout layers.',
+  },
 ];
 
 /** Fewest characters a cause can have and still say what grew. */

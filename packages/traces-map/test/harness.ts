@@ -163,6 +163,63 @@ const sharedMaps = [
     : []),
 ];
 const mapBarTraces = sharedAxis ? sharedMaps : colorbars === 'density' ? lightDensity : undefined;
+const geojsonLayers = [
+  {
+    type: 'fill',
+    source: {
+      type: 'Polygon',
+      coordinates: [
+        [
+          [-38, -9],
+          [-20, -9],
+          [-20, 9],
+          [-38, 9],
+          [-38, -9],
+        ],
+      ],
+    },
+    color: '#0c9571',
+    fill: { outlinecolor: '#006c57' },
+    sourceattribution: 'Inline GeoJSON fixture',
+  },
+  {
+    sourcetype: 'geojson',
+    type: 'line',
+    source: {
+      type: 'LineString',
+      coordinates: [
+        [12, 13],
+        [34, 13],
+      ],
+    },
+    line: { width: 8 },
+    color: '#7820a0',
+  },
+  {
+    source: { type: 'Point', coordinates: [25, -13] },
+    circle: { radius: 9 },
+    color: '#e19719',
+    minzoom: 1,
+    maxzoom: 3,
+  },
+  {
+    type: 'symbol',
+    source: { type: 'Point', coordinates: [-26, -14] },
+    color: '#251cd0',
+    symbol: {
+      text: 'Local label',
+      textposition: 'bottom center',
+      textfont: { size: 16, color: '#251cd0', family: 'sans-serif' },
+    },
+  },
+  {
+    sourcetype: 'geojson',
+    type: 'fill',
+    source: '/fixture-geojson/layer.json',
+    color: '#b71348',
+    sourceattribution: 'Remote GeoJSON fixture',
+  },
+];
 const chart = createChart(document.querySelector<HTMLElement>('#chart')!, {
   data: params.has('region')
     ? [
@@ -241,11 +298,14 @@ const chart = createChart(document.querySelector<HTMLElement>('#chart')!, {
       ...(colorbars === 'density' && { center: { lat: 20 }, zoom: 0 }),
       ...(params.has('style') && { style: params.get('style') }),
       ...(params.has('tiles') && { style }),
+      ...(params.has('geojsonLayers') && { layers: geojsonLayers }),
       ...(params.has('layers') && {
         layers: [
           {
             sourcetype: 'raster',
-            source: [location.origin + '/fixture-tiles/{z}/{x}/{y}.png'],
+            source: params.has('wms')
+              ? location.origin + '/fixture-tiles/wms.png?BBOX={bbox-epsg-3857}'
+              : [location.origin + '/fixture-tiles/{z}/{x}/{y}.png'],
             sourceattribution: 'Raster layer fixture',
           },
         ],

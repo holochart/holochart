@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { setMapBasemapCredentials } from './basemaps.ts';
-import { mercator, rasterLayers, readMapLayout, resolveMapStyle } from './layout.ts';
+import { mapLayers } from './layers.ts';
+import { mercator, readMapLayout, resolveMapStyle } from './layout.ts';
 
 const BASE = 'https://dashboard.example.test/widgets/';
 describe('tile map layout', () => {
@@ -60,7 +61,7 @@ describe('tile map layout', () => {
   it('converts explicit Plotly raster layers, preserving tile placeholders and attribution', () => {
     const blank = resolveMapStyle(undefined, false, BASE).style;
     if (typeof blank === 'string') throw new Error('Blank style must be local');
-    const styled = rasterLayers(
+    const styled = mapLayers(
       blank,
       [
         {
@@ -72,6 +73,7 @@ describe('tile map layout', () => {
         { sourcetype: 'raster', source: ['file:///no/{z}/{x}/{y}.png'] },
       ],
       BASE,
+      false,
     );
     expect(styled.sources).toEqual({
       'holochart-raster-0': {
@@ -83,6 +85,69 @@ describe('tile map layout', () => {
     });
     expect(styled.layers.at(-1)).toMatchObject({ paint: { 'raster-opacity': 0.4 } });
     expect(blank.sources).toEqual({});
+  });
+
+  it('orders GeoJSON and WMS layers by basemap id and leaves the source style intact', () => {
+    const style = resolveMapStyle(undefined, false, BASE).style;
+    if (typeof style === 'string') throw new Error('Blank style must be local');
+    const source = { type: 'Point', coordinates: [0, 0] };
+    const styled = mapLayers(
+      style,
+      [
+        { source, below: 'background', minzoom: 2, circle: { radius: 6 }, color: 'blue' },
+        { type: 'fill', source: '../regions.geojson' },
+        { sourcetype: 'raster', source: './wms?bbox={bbox-epsg-3857}' },
+        { type: 'symbol', source: 'https://user:secret@example.test/data.geojson' },
+        { type: 'fill', source: '/hidden.geojson', visible: false },
+      ],
+      BASE,
+      false,
+    );
+    expect(styled.layers.map(({ id }) => id)).toEqual([
+      'holochart-geojson-0',
+      'background',
+      'holochart-geojson-1',
+      'holochart-raster-2',
+    ]);
+    expect(styled.layers[0]).toMatchObject({
+      type: 'circle',
+      minzoom: 2,
+      paint: { 'circle-color': 'rgb(0, 0, 255)', 'circle-radius': 6 },
+    });
+    expect(styled.sources).toEqual({
+      'holochart-geojson-0': { type: 'geojson', data: source },
+      'holochart-geojson-1': {
+        type: 'geojson',
+        data: 'https://dashboard.example.test/regions.geojson',
+      },
+      'holochart-raster-2': {
+        type: 'raster',
+        tileSize: 256,
+        tiles: ['https://dashboard.example.test/widgets/wms?bbox={bbox-epsg-3857}'],
+      },
+    });
+    expect(style.layers).toHaveLength(1);
+    expect(style.sources).toEqual({});
+  });
+
+  it('escapes attribution on untrusted inline GeoJSON layers', () => {
+    const style = resolveMapStyle(undefined, true, BASE).style;
+    if (typeof style === 'string') throw new Error('Blank style must be local');
+    const source = { type: 'Point', coordinates: [0, 0] };
+    const styled = mapLayers(
+      style,
+      [
+        {
+          source,
+          sourceattribution: 'Credit <img src=x> & contributors',
+        },
+      ],
+      BASE,
+      true,
+    );
+    expect(styled.sources['holochart-geojson-0']).toMatchObject({
+      attribution: 'Credit &lt;img src=x&gt; &amp; contributors',
+    });
   });
 });
 
