@@ -2217,8 +2217,17 @@ Firefox and WebKit pass the fixture, including pixel checks for both map viewpor
 Cartesian chart and the exported image. All 33 map cases passed in Chromium, and scoped
 verification passed.
 
-The precipitation example still needs numeric marker colors and a marker colorbar. The
-symbol example needs named icons and marker text. Authenticated provider checks still
+**Scatter-map marker colors (2026-12-12).** Scatter maps accept numeric color arrays,
+numeric strings from CSV and typed arrays, alongside ordinary CSS colors. Markers honor
+explicit color bounds, reversed scales, local colorbars and shared layout color axes. The
+published precipitation example drew its 10,000 samples and colorbar in Chromium with a
+fixture CARTO style. The same figure reported a sample on hover and emitted a camera update
+when panned. The numeric marker tests passed in Chromium, Firefox and WebKit.
+
+The map entry measures 141,296 bytes gzipped against its 142,000-byte budget. The existing
+core + scatter and basic budget overages remain 46 and 15 bytes.
+
+The symbol example needs named icons and marker text. Authenticated provider checks still
 need credentials. [Plotly scatter tile-map examples](https://plotly.com/javascript/scatter-tile-maps/).
 
 ### V2-E4 — Ternary subplot and `scatterternary` · P1 · L

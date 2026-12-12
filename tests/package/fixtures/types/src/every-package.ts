@@ -70,6 +70,7 @@ export const linkedMaps: core.FigureInput<holochartMap.TracesMap> = {
       type: 'scattermapbox',
       lon: [0, 5],
       lat: [40, 41],
+      marker: { color: ['0', 1.4], coloraxis: 'coloraxis2' },
       selectedpoints: [0],
       unselected: { marker: { color: 'gray', opacity: 0.5, size: 8 } },
     },

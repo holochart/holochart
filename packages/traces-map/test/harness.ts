@@ -12,6 +12,8 @@ register(...tracesMap);
 const params = new URLSearchParams(location.search);
 const colorbars = params.get('colorbars');
 const sharedAxis = colorbars === 'shared';
+const markerScale = colorbars === 'marker';
+const markerAxis = markerScale && params.has('linked');
 const mixed = sharedAxis && params.has('mixed');
 if (mixed) register(scatter);
 let barEntries: ReturnType<typeof colorbarEntries> = [];
@@ -324,7 +326,21 @@ const chart = createChart(document.querySelector<HTMLElement>('#chart')!, {
                   lat: ['0', 10, 10, ''],
                   mode: 'markers',
                   text: ['Origin', 'West', 'East', 'Missing coordinates'],
-                  marker: { color: '#e00024', size: 18 },
+                  marker: markerScale
+                    ? {
+                        color: ['0', '1.4', 'purple', '999'],
+                        size: 18,
+                        colorscale: [
+                          [0, '#148045'],
+                          [1, '#fe8300'],
+                        ],
+                        cmin: 0,
+                        cmax: 1.4,
+                        reversescale: true,
+                        colorbar: bar,
+                        ...(markerAxis && { coloraxis: 'coloraxis2' }),
+                      }
+                    : { color: '#e00024', size: 18 },
                   ...(params.has('markerSelection') && {
                     selectedpoints: [1],
                     selected: { marker: { color: '#146e30', opacity: 1, size: 30 } },
@@ -363,6 +379,17 @@ const chart = createChart(document.querySelector<HTMLElement>('#chart')!, {
     ...(mixed && {
       xaxis: { domain: [0.85, 0.95], range: [0, 1] },
       yaxis: { domain: [0.1, 0.2], range: [0, 1] },
+    }),
+    ...(markerAxis && {
+      coloraxis2: {
+        cmin: 0,
+        cmax: 1.4,
+        colorscale: [
+          [0, '#2a558c'],
+          [1, '#bc0923'],
+        ],
+        colorbar: bar,
+      },
     }),
     ...(sharedAxis && {
       coloraxis2: {

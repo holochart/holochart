@@ -2,6 +2,7 @@
 // Regenerate with `pnpm --filter @mk7s/holochart-schema-gen gen`.
 
 import type {
+  ColorScale,
   CommonTraceAttributes,
   DataColumn,
   DomainTraceAttributes,
@@ -458,9 +459,55 @@ export type ScattermapTrace = CommonTraceAttributes &
  */
 export interface ScattermapTraceMarker {
   /**
-   * Per-point or shared CSS color.
+   * A CSS color, per-point CSS colors, or numbers mapped through the colorscale.
    */
   color?: PerPointColor;
+  /**
+   * Colorscale for numeric `marker.color` values: a name (`'Viridis'`, `'RdBu'`, …), a list of colors, or `[position, color]` stops from 0 to 1.
+   */
+  colorscale?: ColorScale | readonly string[] | readonly (readonly (number | string)[])[];
+  /**
+   * Pick the colorscale from the sign of the color domain (Reds for ≥ 0, Blues for ≤ 0, RdBu across 0). Defaults to true unless `colorscale` is given.
+   */
+  autocolorscale?: boolean;
+  /**
+   * Reverse the colorscale (the lowest value gets the last color).
+   *
+   * @defaultValue `false`
+   */
+  reversescale?: boolean;
+  /**
+   * Compute the color domain from the numeric `marker.color` values. Defaults to false when both `cmin` and `cmax` are given.
+   */
+  cauto?: boolean;
+  /**
+   * Value mapped to the first colorscale color (with `cmax`; turns `cauto` off).
+   */
+  cmin?: number;
+  /**
+   * Value mapped to the last colorscale color (with `cmin`; turns `cauto` off).
+   */
+  cmax?: number;
+  /**
+   * With `cauto`, widen the automatic domain so it is symmetric around this value (diverging data).
+   */
+  cmid?: number;
+  /**
+   * Show a colorbar for this colorscale (drawn by the colorbar component).
+   *
+   * @defaultValue `false`
+   */
+  showscale?: boolean;
+  /**
+   * The colorbar of this colorscale.
+   */
+  colorbar?: Colorbar;
+  /**
+   * Share a colorscale and domain with other traces through `layout.coloraxis` (`'coloraxis'`, `'coloraxis2'`, …). Overrides this container's colorscale attributes.
+   *
+   * @defaultValue `"coloraxis"`
+   */
+  coloraxis?: 'coloraxis' | `coloraxis${number}`;
   /**
    * Marker diameter in pixels.
    *

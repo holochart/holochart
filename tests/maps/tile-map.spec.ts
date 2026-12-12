@@ -1093,3 +1093,60 @@ test('exports chart marks when a tile request never settles', async ({ page }) =
     ),
   ).toBe(1);
 });
+
+test('scattermap uses numeric CSV colors and displays the configured marker colorbar', async ({
+  page,
+}) => {
+  await start(page, '?colorbars=marker');
+  const chart = page.locator('#chart');
+  const screenshot = async () => PNG.sync.read(await chart.screenshot());
+  const orange = [254, 131, 0];
+  const green = [20, 128, 69];
+  const purple = [128, 0, 128];
+  const bars = () =>
+    page.evaluate(() => (window as unknown as { mapHarness: Harness }).mapHarness.bars());
+  const initial = await screenshot();
+  expect(pixel(initial, 320, 210)).toEqual(orange);
+  expect(pixel(initial, 292, 153)).toEqual(green);
+  expect(pixel(initial, 348, 153)).toEqual(purple);
+  expect(pixel(initial, 558, 210)).not.toEqual([255, 255, 255]);
+  expect(await bars()).toMatchObject([
+    { spec: { cmin: 0, cmax: 1.4, attributes: { thickness: 20 } } },
+  ]);
+
+  await page.evaluate(async () => {
+    const harness = (window as unknown as { mapHarness: Harness }).mapHarness;
+    await harness.restyle({
+      'marker.color': [Float32Array.of(1.4, 0, 1.4, 0)],
+      'marker.showscale': false,
+    });
+  });
+  const updated = await screenshot();
+  expect(pixel(updated, 320, 210)).toEqual(green);
+  expect(pixel(updated, 292, 153)).toEqual(orange);
+  expect(pixel(updated, 558, 210)).toEqual([255, 255, 255]);
+});
+
+test('scattermap markers use the linked layout color axis', async ({ page }) => {
+  await start(page, '?colorbars=marker&linked&legacy');
+  const chart = page.locator('#chart');
+  const screenshot = async () => PNG.sync.read(await chart.screenshot());
+  const blue = [42, 85, 140];
+  const red = [188, 9, 35];
+  const initial = await screenshot();
+  expect(pixel(initial, 320, 210)).toEqual(blue);
+  expect(pixel(initial, 292, 153)).toEqual(red);
+  const linked = await page.evaluate(() =>
+    (window as unknown as { mapHarness: Harness }).mapHarness.bars(),
+  );
+  expect(linked).toMatchObject([{ spec: { coloraxis: 'coloraxis2', cmin: 0, cmax: 1.4 } }]);
+
+  await page.evaluate(() =>
+    (window as unknown as { mapHarness: Harness }).mapHarness.camera({
+      'coloraxis2.reversescale': true,
+    }),
+  );
+  const reversed = await screenshot();
+  expect(pixel(reversed, 320, 210)).toEqual(red);
+  expect(pixel(reversed, 292, 153)).toEqual(blue);
+});

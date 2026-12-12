@@ -9,6 +9,8 @@
 
 import { AttrSpec } from '@mk7s/holochart-core';
 import { Colorbar } from '@mk7s/holochart-traces-basic';
+import { colorbarAttributes } from '@mk7s/holochart-traces-basic';
+import { ColorScale } from '@mk7s/holochart-core';
 import { CommonTraceAttributes } from '@mk7s/holochart-core';
 import { DataArray } from '@mk7s/holochart-core';
 import { DataColumn } from '@mk7s/holochart-core';
@@ -317,8 +319,18 @@ export interface ScattermapTraceLine {
 
 // @public
 export interface ScattermapTraceMarker {
+    autocolorscale?: boolean;
+    cauto?: boolean;
+    cmax?: number;
+    cmid?: number;
+    cmin?: number;
     color?: PerPointColor;
+    coloraxis?: 'coloraxis' | `coloraxis${number}`;
+    colorbar?: Colorbar;
+    colorscale?: ColorScale | readonly (readonly (number | string)[])[] | readonly string[];
     opacity?: PerPointNumber;
+    reversescale?: boolean;
+    showscale?: boolean;
     size?: PerPointNumber;
 }
 
@@ -612,9 +624,19 @@ readonly fill: EnumeratedAttrSpec<readonly ["none", "toself"], false, true, fals
 readonly fillcolor: AttrSpec<string, string | undefined>;
 readonly below: AttrSpec<string, string | undefined>;
 readonly marker: ObjectNode<    {
-readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
 readonly opacity: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
+readonly colorscale: AttrSpec<ColorScale, ColorScale | undefined>;
+readonly autocolorscale: AttrSpec<boolean, boolean | undefined>;
+readonly reversescale: AttrSpec<boolean, boolean>;
+readonly cauto: AttrSpec<boolean, boolean | undefined>;
+readonly cmin: AttrSpec<number, number | undefined>;
+readonly cmax: AttrSpec<number, number | undefined>;
+readonly cmid: AttrSpec<number, number | undefined>;
+readonly showscale: AttrSpec<boolean, boolean>;
+readonly colorbar: colorbarAttributes;
+readonly coloraxis: AttrSpec<string, string | undefined>;
+readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 }>;
 readonly selected: ObjectNode<    {
 readonly marker: ObjectNode<    {

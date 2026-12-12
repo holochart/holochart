@@ -1,6 +1,8 @@
 import {
   attr,
+  getIn,
   getColorscale,
+  isArrayLike,
   isPlainObject,
   toRGBA,
   type Children,
@@ -10,7 +12,7 @@ import {
   type TraceDefaultsContext,
 } from '@mk7s/holochart-core';
 import { sampleColorscale, type Colorscale } from '@mk7s/holochart-render';
-import type { ColorbarSpec } from '@mk7s/holochart-runtime';
+import type { ColorbarSpec, LegendIconContext } from '@mk7s/holochart-runtime';
 import {
   coloraxisLayoutSchema,
   colorbarAttributes,
@@ -35,7 +37,10 @@ export function supplyShadedMapLayout(
 ) {
   supplyMapLayout(input, layout, ctx);
   for (const trace of ctx.fullData) {
-    const id = trace['coloraxis'];
+    const id =
+      trace.type === 'scattermap' || trace.type === 'scattermapbox'
+        ? getIn(trace, 'marker.coloraxis')
+        : trace['coloraxis'];
     if (trace.visible === false || typeof id !== 'string') continue;
     let extent: readonly [number, number];
     switch (trace.type) {
@@ -47,6 +52,13 @@ export function supplyShadedMapLayout(
       case 'choroplethmapbox':
         extent = numericExtent((trace['z'] as ArrayLike<unknown> | undefined) ?? []);
         break;
+      case 'scattermap':
+      case 'scattermapbox': {
+        const colors = getIn(trace, 'marker.color');
+        if (!isArrayLike(colors)) continue;
+        extent = numericExtent(colors);
+        break;
+      }
       default:
         continue;
     }
@@ -107,6 +119,12 @@ function mapColorscale(trace: FullTrace): Colorscale {
   return scale.length ? scale : [[0, [0.12, 0.36, 0.72, 1]]];
 }
 
+function orderedScale(colorscale: Colorscale, reverse: boolean): Colorscale {
+  return reverse
+    ? colorscale.map(([stop, color]) => [1 - stop, color] as const).reverse()
+    : colorscale;
+}
+
 export function mapColorMapping(trace: FullTrace, layout: FullLayout, cmin: number, cmax: number) {
   const id = trace['coloraxis'];
   if (typeof id === 'string') {
@@ -114,16 +132,22 @@ export function mapColorMapping(trace: FullTrace, layout: FullLayout, cmin: numb
     const mapping = resolveColorMapping({ color: [cmin, cmax], coloraxis: id }, layout);
     if (mapping && isPlainObject(axis)) {
       const { colorscale, reversescale, cmin, cmax } = mapping;
-      const scale: Colorscale = reversescale
-        ? colorscale.map(([stop, color]) => [1 - stop, color] as const).reverse()
-        : colorscale;
+      const scale = orderedScale(colorscale, reversescale);
       return { cmin, cmax, scale, owner: axis, coloraxis: id };
     }
   }
   return { cmin, cmax, scale: mapColorscale(trace), owner: trace };
 }
 
-export function mapColorbar(mapping: ReturnType<typeof mapColorMapping>): ColorbarSpec | null {
+interface MapColorMapping {
+  readonly cmin: number;
+  readonly cmax: number;
+  readonly scale: Colorscale;
+  readonly owner: Readonly<Record<string, unknown>>;
+  readonly coloraxis?: string | undefined;
+}
+
+export function mapColorbar(mapping: MapColorMapping): ColorbarSpec | null {
   const { owner, scale, cmin, cmax, coloraxis } = mapping;
   const attributes = owner['colorbar'];
   if (owner['showscale'] !== true || !isPlainObject(attributes) || cmin > cmax) return null;
@@ -132,4 +156,23 @@ export function mapColorbar(mapping: ReturnType<typeof mapColorMapping>): Colorb
       ? [[0, rgbaToCss(sampleColorscale(scale, 128 / 255))] as const]
       : scale.map(([stop, color]) => [stop, rgbaToCss(color)] as const);
   return { colorscale, cmin, cmax, attributes, ...(coloraxis ? { coloraxis } : {}) };
+}
+
+export function scatterMapColorbar(trace: FullTrace, { fullLayout }: LegendIconContext) {
+  const marker = trace['marker'];
+  if (trace.visible !== true || !isPlainObject(marker)) return null;
+  const id = marker['coloraxis'];
+  const coloraxis = typeof id === 'string' ? id : undefined;
+  const owner = coloraxis ? fullLayout[coloraxis] : marker;
+  if (!isPlainObject(owner) || owner['showscale'] !== true) return null;
+  const mapping = resolveColorMapping(marker, fullLayout);
+  if (!mapping) return null;
+  const { cmin, cmax, colorscale, reversescale } = mapping;
+  return mapColorbar({
+    cmin,
+    cmax,
+    scale: orderedScale(colorscale, reversescale),
+    owner,
+    coloraxis,
+  });
 }

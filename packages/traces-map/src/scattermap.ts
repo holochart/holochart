@@ -1,9 +1,13 @@
 import {
   attr,
   commonTraceAttributes,
+  getIn,
   isArrayLike,
+  isPlainObject,
+  setIn,
   toNumber,
   toRGBA,
+  type FullLayout,
   type FullTrace,
 } from '@mk7s/holochart-core';
 import {
@@ -23,15 +27,16 @@ import {
   type TracePlotContext,
 } from '@mk7s/holochart-runtime';
 import {
-  mapAttributes,
-  mapOf,
-  mapSubplot,
-  mercator,
-  readMapLayout,
-  supplyMapLayout,
-} from './layout.ts';
-import { projectMapPoint } from './view.ts';
+  colorscaleAttributes,
+  mapColor,
+  numericExtent,
+  resolveColorMapping,
+  supplyColorscaleDefaults,
+} from '@mk7s/holochart-traces-basic';
+import { mapOf, mapSubplot, mercator, readMapLayout } from './layout.ts';
+import { shadedMapLayoutSchema, scatterMapColorbar, supplyShadedMapLayout } from './palette.ts';
 import { DESELECT_DIM, mapSelection, scatterSelectionStyle, selectionMarker } from './selection.ts';
+import { projectMapPoint } from './view.ts';
 
 const schema = attr.object({
   ...commonTraceAttributes,
@@ -69,8 +74,9 @@ const schema = attr.object({
       color: attr.color({
         arrayOk: true,
         editType: 'style',
-        description: 'Per-point or shared CSS color.',
+        description: 'A CSS color, per-point CSS colors, or numbers mapped through the colorscale.',
       }),
+      ...colorscaleAttributes({ colorAttr: 'marker.color', showscale: true, coloraxis: true }),
       size: attr.number({
         min: 0,
         arrayOk: true,
@@ -202,6 +208,21 @@ const fallback: NonNullable<ReturnType<typeof toRGBA>> = [0.12, 0.36, 0.72, 1];
 const color = (v: unknown) => (typeof v === 'string' ? toRGBA(v) : null) ?? fallback;
 const number = (v: unknown, dflt: number) =>
   typeof v === 'number' && Number.isFinite(v) ? v : dflt;
+
+function markerColors(marker: Readonly<Record<string, unknown>> | undefined, layout: FullLayout) {
+  const values = marker?.['color'];
+  if (!isArrayLike(values)) return color(values);
+  const mapping = resolveColorMapping(marker, layout);
+  const rgba = new Float32Array(values.length * 4);
+  for (let i = 0; i < values.length; i++) {
+    const value = values[i];
+    rgba.set(
+      mapping && typeof value === 'number' ? mapColor(value, mapping, fallback) : color(value),
+      i * 4,
+    );
+  }
+  return rgba;
+}
 /** Only expand the marker attributes that a selection actually changes. */
 function styleSelection(
   data: Pick<MarkerData, 'color' | 'opacity' | 'size'>,
@@ -334,13 +355,12 @@ class ScatterMapView {
       this.#line = undefined;
     }
     if (mode.includes('markers')) {
-      const c = marker?.['color'],
-        s = marker?.['size'],
+      const s = marker?.['size'],
         o = marker?.['opacity'];
       const data = {
         x: calc.x,
         y: calc.y,
-        color: Array.isArray(c) ? Float32Array.from(c.flatMap(color)) : color(c),
+        color: markerColors(marker, ctx.fullLayout),
         size:
           Array.isArray(s) || ArrayBuffer.isView(s)
             ? Float32Array.from(numbers(s), (n) => number(n, 8))
@@ -383,9 +403,9 @@ export const scattermap: SyncTraceModule<MapScatterCalc, typeof schema.children>
     plotlyEquivalent: 'scattermap',
     docsPage: 'tile-maps',
   },
-  layoutSchema: { map: mapAttributes },
-  supplyLayoutDefaults: supplyMapLayout,
-  supplyDefaults: (_traceIn, _traceOut, { coerce }) => {
+  layoutSchema: shadedMapLayoutSchema,
+  supplyLayoutDefaults: supplyShadedMapLayout,
+  supplyDefaults: (traceIn, traceOut, { coerce }) => {
     for (const key of [
       'lat',
       'lon',
@@ -409,7 +429,35 @@ export const scattermap: SyncTraceModule<MapScatterCalc, typeof schema.children>
       'below',
     ])
       coerce(key);
+
+    if (!String(traceOut['mode']).includes('markers')) return;
+    const input = traceIn['marker'];
+    const marker = isPlainObject(input) ? input : undefined;
+    let colors = getIn(traceOut, 'marker.color');
+    if (
+      Array.isArray(colors) &&
+      colors.some((value) => typeof value === 'string' && toNumber(value) !== undefined)
+    ) {
+      // D3 CSV examples pass numeric colors as strings. Preserve CSS colors in mixed arrays.
+      colors = colors.map((value) => toNumber(value) ?? value);
+      setIn(traceOut, 'marker.color', colors);
+    }
+    if (!isArrayLike(colors)) return;
+    const [min, max] = numericExtent(colors);
+    if (min <= max) {
+      supplyColorscaleDefaults(
+        marker,
+        (key, fallback) =>
+          coerce(
+            key,
+            key === 'marker.showscale' && isPlainObject(marker?.['colorbar']) ? true : fallback,
+          ),
+        'marker.',
+        { inTrace: true, showscale: true },
+      );
+    }
   },
+  colorbar: scatterMapColorbar,
   subplotDomain: (trace, layout) => readMapLayout(layout[mapOf(trace)]).domain,
   calc: calcScattermap,
   plot: { create: (ctx) => new ScatterMapView(ctx) },

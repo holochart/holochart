@@ -108,6 +108,11 @@ opacity. Choropleth selection styles control region opacity.
 On a density map, hover reports the closest sample's `lon`, `lat` and supplied `z` weight.
 Use the same fields in `hovertemplate`, along with `%{radius}` for the sample radius.
 
+Use numeric `marker.color` values to color scatter-map markers through a colorscale. Numeric
+strings from CSV data also work. Configure the range with `marker.cmin` and `marker.cmax`,
+and reverse the colors with `marker.reversescale`. Set `marker.showscale: true` or specify
+`marker.colorbar` to show the scale. Use `marker.coloraxis` to share a layout color axis.
+
 Density and choropleth maps use the standard colorbar. Customize its title, position, length
 and ticks through `colorbar`, or hide it with `showscale: false`. The density bar starts at
 zero and shows the scale for accumulated weight. The choropleth bar follows the regions
