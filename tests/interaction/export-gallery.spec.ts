@@ -60,3 +60,35 @@ for (const id of ['treemap/basic', 'sankey/basic', 'candlestick/basic', 'table/b
     expect(await svgPixelDiff(page, svg, png)).toBeLessThan(0.02);
   });
 }
+
+for (const id of [
+  'accessibility/patterns',
+  'area/pattern',
+  'bar/pattern-fillmode',
+  'bar/pattern-print',
+  'bar/patterns',
+  'express/bar-pattern',
+  'funnelarea/patterns',
+  'histogram/patterns',
+  'pie/patterns',
+  'polar/barpolar-patterns',
+  'sunburst/patterns',
+  'treemap/patterns',
+]) {
+  test(`${id} keeps editable SVG pattern tiles`, async ({ page, browserName }) => {
+    const withPdf = id === 'bar/pattern-fillmode';
+    const { png, svg, pdf } = await exportExample(page, id, withPdf);
+    const markup = Buffer.from(svg.split(',')[1]!, 'base64').toString('utf8');
+    expect(markup).toContain('<pattern id="hc-pattern-');
+    expect(markup).toContain('fill="url(#hc-pattern-');
+    expect(markup).not.toContain('data-holochart-raster=');
+    // Firefox antialiases the thin black hatch edges differently from its WebGL renderer.
+    const tolerance = browserName === 'firefox' && id === 'bar/pattern-print' ? 0.025 : 0.02;
+    expect(await svgPixelDiff(page, svg, png)).toBeLessThan(tolerance);
+    if (withPdf) {
+      const document = Buffer.from(pdf, 'base64').toString('latin1');
+      expect(document).toContain('/Subtype /Image');
+      expect(document).not.toMatch(/\/PatternType\s+1\b/);
+    }
+  });
+}

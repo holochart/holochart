@@ -16,6 +16,7 @@ import {
   type FillPaint,
   type FillTriangulation,
   type LineData,
+  type PatternFill,
   type RectData,
   type RGBA,
   type VectorEmitter,
@@ -23,10 +24,8 @@ import {
   type VectorText,
 } from '@mk7s/holochart-render';
 import { encodeBase64 } from './binary.ts';
-
-// The same CSS pixels as the settled figure. Fractional positions matter for text and MSAA edges.
-const n = (value: number): string => String(Number(value.toFixed(4)));
-const unit = (value: number): number => Math.max(0, Math.min(1, value));
+import { n, paint, rgb, unit } from './svg-paint.ts';
+import { svgPatterns } from './svg-pattern.ts';
 
 export function xml(text: string): string {
   // XML 1.0 allows tabs, CR and LF but rejects the remaining C0 controls.
@@ -40,17 +39,6 @@ export function xml(text: string): string {
       .replaceAll('"', '&quot;')
       .replaceAll("'", '&apos;')
   );
-}
-
-function rgb(color: Readonly<ArrayLike<number>>): string {
-  const values = [color[0]!, color[1]!, color[2]!].map((value) => Math.round(unit(value) * 255));
-  return `rgb(${values.join(',')})`;
-}
-
-function paint(key: string, c: Readonly<ArrayLike<number>>, opacity = 1): string {
-  const alpha = unit(c[3]! * opacity);
-  if (!(alpha > 0)) return `${key}="none"`;
-  return `${key}="${rgb(c)}"${alpha < 1 ? ` ${key}-opacity="${n(alpha)}"` : ''}`;
 }
 
 function itemPaint(key: string, colors: ColorInput, i: number, opacity = 1): string {
@@ -161,6 +149,7 @@ export class SvgEmitter implements VectorEmitter {
   readonly pixelRatio: number;
   readonly fonts: SvgFonts;
   readonly target: 'svg' | 'pdf';
+  readonly patternOrigin: { readonly x: number; readonly y: number };
 
   constructor(
     left: number,
@@ -168,12 +157,14 @@ export class SvgEmitter implements VectorEmitter {
     pixelRatio: number,
     fonts: SvgFonts,
     target: 'svg' | 'pdf' = 'svg',
+    patternOrigin = { x: left, y: 0 },
   ) {
     this.left = left;
     this.bottom = bottom;
     this.pixelRatio = pixelRatio;
     this.fonts = fonts;
     this.target = target;
+    this.patternOrigin = patternOrigin;
   }
 
   x(data: number, transform: Readonly<DataTransform>): number {
@@ -185,8 +176,10 @@ export class SvgEmitter implements VectorEmitter {
   }
 
   rect(data: Readonly<RectData>, t: Readonly<DataTransform>): boolean {
-    if (data.pattern) return false;
-    for (let i = 0; i < rectCount(data); i++) {
+    const count = rectCount(data);
+    const patterns = this.#patterns(data.pattern, count);
+    if (patterns === undefined) return false;
+    for (let i = 0; i < count; i++) {
       const xa = this.x(data.x0[i]!, t);
       const xb = this.x(data.x1[i]!, t);
       const ya = this.y(data.y0[i]!, t);
@@ -209,7 +202,9 @@ export class SvgEmitter implements VectorEmitter {
         0,
         Math.min(scalarAt(data.cornerRadius, i), (g.x1 - g.x0) / 2, (g.y1 - g.y0) / 2),
       );
-      const fill = itemPaint('fill', data.fill, i, data.opacity);
+      const fill =
+        patterns?.fill(i, this.patternOrigin.x, this.patternOrigin.y, data.opacity) ??
+        itemPaint('fill', data.fill, i, data.opacity);
       if (bw > 0) {
         const border = itemPaint('fill', data.borderColor, i, data.opacity);
         if (border !== 'fill="none"') {
@@ -299,8 +294,10 @@ export class SvgEmitter implements VectorEmitter {
   }
 
   arc(data: Readonly<ArcData>, t: Readonly<DataTransform>): boolean {
-    if (data.pattern) return false;
-    for (let i = 0; i < arcCount(data); i++) {
+    const count = arcCount(data);
+    const patterns = this.#patterns(data.pattern, count);
+    if (patterns === undefined) return false;
+    for (let i = 0; i < count; i++) {
       const x = this.x(data.x[i]!, t);
       const y = this.y(data.y[i]!, t);
       if (!finite(x, y)) continue;
@@ -319,14 +316,22 @@ export class SvgEmitter implements VectorEmitter {
       const outer = arcPath(x, y, r1, mid - half, mid + half, 0);
       const inner = r0 > 0 ? arcPath(x, y, r0, mid + half, mid - half, 1) : '';
       const path = `M${outer}${half >= Math.PI ? `Z${inner ? `M${inner}` : ''}` : `L${inner || `${n(x)} ${n(y)}`}`}Z`;
-      const fill = itemPaint('fill', data.fill, i, data.opacity);
+      const fill =
+        patterns?.fill(i, x, y, data.opacity) ?? itemPaint('fill', data.fill, i, data.opacity);
       const stroke = itemPaint('stroke', data.borderColor, i, data.opacity);
       const bw = scalarAt(data.borderWidth, i);
       if (bw > 0 && stroke !== 'stroke="none"') {
         // Clip a double-width centered stroke to the shape, matching the inside-only WebGL border.
         const id = `hc-arc-${this.fonts.nextId()}`;
+        const clip = `<defs><clipPath id="${id}"><path d="${path}" clip-rule="evenodd"/></clipPath></defs>`;
+        const wedge = `<path d="${path}" fill-rule="evenodd"`;
+        const border = `${stroke} stroke-width="${n(2 * bw)}" clip-path="url(#${id})"`;
+        // Paint the tile on an unclipped path. A pattern and a local clip on one path can
+        // invalidate earlier layers when Chromium paints the SVG as an image.
         this.parts.push(
-          `<defs><clipPath id="${id}"><path d="${path}" clip-rule="evenodd"/></clipPath></defs><path d="${path}" fill-rule="evenodd" ${fill} ${stroke} stroke-width="${n(2 * bw)}" clip-path="url(#${id})"/>`,
+          patterns
+            ? `${wedge} ${fill}/>${clip}${wedge} fill="none" ${border}/>`
+            : `${clip}${wedge} ${fill} ${border}/>`,
         );
       } else {
         this.parts.push(`<path d="${path}" fill-rule="evenodd" ${fill}/>`);
@@ -341,7 +346,7 @@ export class SvgEmitter implements VectorEmitter {
     geometry?: Readonly<Pick<FillTriangulation, 'positions' | 'indices'>>,
   ): boolean {
     const style = data.paint;
-    if (style?.kind === 'pattern' || data.fillRule === 'intersect') return false;
+    if (data.fillRule === 'intersect') return false;
     let gradientFill: string | undefined;
     if (style?.kind === 'gradient' && style.colorscale.length) {
       if (!geometry) return false;
@@ -352,6 +357,11 @@ export class SvgEmitter implements VectorEmitter {
     const count = Math.min(data.x.length, data.y.length);
     const rings = data.rings?.length ? data.rings : [0];
     const polygons = data.polygons ?? Array.from({ length: rings.length }, (_, i) => i);
+    const patterns = this.#patterns(
+      style?.kind === 'pattern' ? style.pattern : null,
+      polygons.length,
+    );
+    if (patterns === undefined) return false;
     for (let p = 0; p < polygons.length; p++) {
       const path: string[] = [];
       for (let r = polygons[p]!; r < (polygons[p + 1] ?? rings.length); r++) {
@@ -365,11 +375,20 @@ export class SvgEmitter implements VectorEmitter {
       }
       const rule = data.fillRule === 'nonzero' ? 'nonzero' : 'evenodd';
       if (path.length) {
-        const fill = gradientFill ?? itemPaint('fill', data.color, p, data.opacity);
+        const fill =
+          gradientFill ??
+          patterns?.fill(p, this.patternOrigin.x, this.patternOrigin.y, data.opacity ?? 1) ??
+          itemPaint('fill', data.color, p, data.opacity);
         this.parts.push(`<path d="${path.join('')}" fill-rule="${rule}" ${fill}/>`);
       }
     }
     return true;
+  }
+
+  #patterns(fill: PatternFill | null, count: number) {
+    // PDF tiling can introduce visible seams where diagonal hatches cross tile boundaries.
+    if (fill && this.target === 'pdf') return undefined;
+    return svgPatterns(fill, count, this.parts, () => this.fonts.nextId());
   }
 
   #gradient(

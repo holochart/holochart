@@ -1,4 +1,10 @@
-import type { Primitive, RenderRoot, VectorEmitter, Viewport } from '@mk7s/holochart-render';
+import {
+  patternsReady,
+  type Primitive,
+  type RenderRoot,
+  type VectorEmitter,
+  type Viewport,
+} from '@mk7s/holochart-render';
 import type { FigureInput } from '@mk7s/holochart-core';
 import type { Object3D } from 'three';
 import { checkDrawingBuffer, composite } from './canvas.ts';
@@ -101,7 +107,14 @@ function viewportMarkup(
     raster.clear();
   };
   for (const object of objects.sort((a, b) => a.renderOrder - b.renderOrder)) {
-    const sink = new SvgEmitter(rect.x, rect.y + rect.height, vectorPixelRatio, fonts, target);
+    const sink = new SvgEmitter(
+      rect.x,
+      rect.y + rect.height,
+      vectorPixelRatio,
+      fonts,
+      target,
+      vp.renderArea,
+    );
     if (!primitives.get(object)?.emitVector?.(sink)) raster.add(object);
     else if (sink.parts.length) {
       flushRaster();
@@ -131,6 +144,7 @@ export async function renderSvgDocument(
   const chart = source.create(host, figure, scale);
   try {
     await chart.ready;
+    await patternsReady();
     const root = chart.vectorRoot?.();
     if (!root) throw new Error('toImage: this renderer cannot export SVG');
     const fonts = new SvgFonts(source.document.baseURI);

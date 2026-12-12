@@ -1,6 +1,6 @@
 /**
  * CPU mirror of the pattern shader (`pattern-code.ts`, plan E8.10) — keep the two in sync; the unit
- * tests exercise this copy. Not used at runtime.
+ * tests exercise this copy. The vector exporter uses its line widths and dot radii.
  *
  * Tile geometry follows plotly.js' `Drawing.pattern` (SVG tiles, `patternUnits="userSpaceOnUse"`),
  * in CSS px with y down, tiles from the origin:

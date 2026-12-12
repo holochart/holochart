@@ -1747,9 +1747,29 @@ property had also failed on the integration base with
 cross hatch. The test now samples 161 points per axis. The failing seed and eight repeated test
 runs pass with the existing coverage tolerance.
 
-Patterned fills, per-point line styles, padded or rounded arcs and the remaining marker and
-text cases are open. Other gallery families and editing in Inkscape and Illustrator remain
-unverified.
+**Pattern checkpoint (2026-12-11).** SVG exports editable hatch and dot tiles for supported
+rectangles, filled polygons and arcs. Tile geometry follows the renderer's phase and spacing.
+Identical tiles are shared within a batch, and SVG applies primitive opacity after compositing
+the foreground and background. All 12 patterned gallery cases export with editable tiles and
+no labeled raster layers. Chromium and WebKit matched their PNGs within 2%. Firefox's
+`bar/pattern-print` case measured 2.29% at the hatch edges and text and has a 2.5% limit.
+Firefox used the 2% limit for the other fixtures. All 32 targeted Chromium export tests and
+the 12 affected Chromium visual baselines passed. The Chromium bundle suite passed 81 tests
+with one skip. The classic SVG companion also passed in Firefox and WebKit. Scoped
+`pnpm verify` passed 4,595 tests, and the API reports and docs page lint passed.
+
+The classic SVG companion measures 6,616 gzipped bytes, up from 5,866, and the main classic
+script measures 710,255 bytes, up from 710,099, using `gzip -n9`. Full ESM measures 523.99 kB.
+The two existing size-limit failures remain: core + scatter is 707 bytes over and basic is
+606 bytes over.
+
+PDF retains its raster fallback for patterned batches. Poppler's native tiling preview showed
+diagonal seams. For the bar fill-mode example, the comparison with the renderer PNG fell from
+12.89% to 4.83% with the raster fallback. The fallback also improved the rendered area, pie and
+polar previews.
+
+Per-point line styles, padded or rounded arcs and the remaining marker and text cases are open.
+Other gallery families and editing in Inkscape and Illustrator remain unverified.
 
 Acceptance: 2D gallery examples export to SVG that opens in Inkscape and Illustrator with
 editable text, within a set pixel tolerance of the PNG.

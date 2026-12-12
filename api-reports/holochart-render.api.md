@@ -2129,7 +2129,7 @@ export type PatternAttributes = Readonly<Record<string, unknown>>;
 
 // @experimental (undocumented)
 export namespace PatternCode {
-    export { PATTERN_ATTRIBUTES, ResolvedPattern, contrastOf, patternShader, resolvePattern, writeInstancePattern };
+    export { PATTERN_ATTRIBUTES, ResolvedPattern, contrastOf, patternDotRadius, patternLineWidth, patternShader, resolvePattern, writeInstancePattern };
 }
 
 // @experimental

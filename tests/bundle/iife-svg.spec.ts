@@ -29,6 +29,7 @@ test('the classic script loads each vector export companion only when needed', a
             ],
           },
         },
+        { type: 'bar', y: [0.5, 0.7, 0.3], marker: { pattern: { shape: 'x' } } },
       ],
       { title: { text: 'Vector chart' }, width: 400, height: 300 },
     );
@@ -48,6 +49,7 @@ test('the classic script loads each vector export companion only when needed', a
   expect(svg).toContain('Vector chart</tspan>');
   expect(svg).toContain('data:font/otf;base64,');
   expect(svg).toContain('<linearGradient ');
+  expect(svg).toContain('<pattern id="hc-pattern-');
   expect(svg.match(/<stop offset="0.5"/g)).toHaveLength(2);
   expect(svg).not.toContain('data-holochart-raster=');
   expect(requests.filter((url) => url.endsWith(asset))).toHaveLength(1);
@@ -70,7 +72,7 @@ test('the classic script loads each vector export companion only when needed', a
   for (const stops of bounds) {
     expect(stops.every((stop, index) => stop > (stops[index - 1] ?? 0) && stop < 1)).toBe(true);
   }
-  expect(pdf).not.toContain('/Subtype /Image');
+  expect(pdf).toContain('/Subtype /Image');
   expect(requests.filter((url) => url.endsWith(asset))).toHaveLength(1);
   expect(requests.filter((url) => url.endsWith(pdfAsset))).toHaveLength(1);
   expect(requests.filter((url) => url.endsWith(pptxAsset))).toHaveLength(0);
