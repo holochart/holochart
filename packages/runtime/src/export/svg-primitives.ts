@@ -1,16 +1,20 @@
 import {
   MARKER_SYMBOLS,
   arcCount,
+  buildColorscaleLUT,
   colorAt,
   computeArcShape,
   getDefaultFontURL,
   rectCount,
   rectScreenGeometry,
+  sampleColorscale,
   scalarAt,
   type ArcData,
   type ColorInput,
   type DataTransform,
   type FillData,
+  type FillPaint,
+  type FillTriangulation,
   type LineData,
   type RectData,
   type RGBA,
@@ -38,11 +42,15 @@ export function xml(text: string): string {
   );
 }
 
+function rgb(color: Readonly<ArrayLike<number>>): string {
+  const values = [color[0]!, color[1]!, color[2]!].map((value) => Math.round(unit(value) * 255));
+  return `rgb(${values.join(',')})`;
+}
+
 function paint(key: string, c: Readonly<ArrayLike<number>>, opacity = 1): string {
   const alpha = unit(c[3]! * opacity);
   if (!(alpha > 0)) return `${key}="none"`;
-  const rgb = [c[0]!, c[1]!, c[2]!].map((v) => Math.round(unit(v) * 255)).join(',');
-  return `${key}="rgb(${rgb})"${alpha < 1 ? ` ${key}-opacity="${n(alpha)}"` : ''}`;
+  return `${key}="${rgb(c)}"${alpha < 1 ? ` ${key}-opacity="${n(alpha)}"` : ''}`;
 }
 
 function itemPaint(key: string, colors: ColorInput, i: number, opacity = 1): string {
@@ -152,12 +160,20 @@ export class SvgEmitter implements VectorEmitter {
   readonly bottom: number;
   readonly pixelRatio: number;
   readonly fonts: SvgFonts;
+  readonly target: 'svg' | 'pdf';
 
-  constructor(left: number, bottom: number, pixelRatio: number, fonts: SvgFonts) {
+  constructor(
+    left: number,
+    bottom: number,
+    pixelRatio: number,
+    fonts: SvgFonts,
+    target: 'svg' | 'pdf' = 'svg',
+  ) {
     this.left = left;
     this.bottom = bottom;
     this.pixelRatio = pixelRatio;
     this.fonts = fonts;
+    this.target = target;
   }
 
   x(data: number, transform: Readonly<DataTransform>): number {
@@ -319,11 +335,22 @@ export class SvgEmitter implements VectorEmitter {
     return true;
   }
 
-  fill(data: Readonly<FillData>, t: Readonly<DataTransform>): boolean {
-    if (data.paint && data.paint.kind !== 'solid') return false;
-    if (data.fillRule === 'intersect') return false;
+  fill(
+    data: Readonly<FillData>,
+    t: Readonly<DataTransform>,
+    geometry?: Readonly<Pick<FillTriangulation, 'positions' | 'indices'>>,
+  ): boolean {
+    const style = data.paint;
+    if (style?.kind === 'pattern' || data.fillRule === 'intersect') return false;
+    let gradientFill: string | undefined;
+    if (style?.kind === 'gradient' && style.colorscale.length) {
+      if (!geometry) return false;
+      const gradient = this.#gradient(geometry, style, t, data.opacity ?? 1);
+      if (gradient === false) return false;
+      gradientFill = gradient;
+    }
     const count = Math.min(data.x.length, data.y.length);
-    const rings = data.rings ?? [0];
+    const rings = data.rings?.length ? data.rings : [0];
     const polygons = data.polygons ?? Array.from({ length: rings.length }, (_, i) => i);
     for (let p = 0; p < polygons.length; p++) {
       const path: string[] = [];
@@ -337,12 +364,92 @@ export class SvgEmitter implements VectorEmitter {
         if (points.length >= 3) path.push(`M${points.join('L')}Z`);
       }
       const rule = data.fillRule === 'nonzero' ? 'nonzero' : 'evenodd';
-      if (path.length)
-        this.parts.push(
-          `<path d="${path.join('')}" fill-rule="${rule}" ${itemPaint('fill', data.color, p, data.opacity)}/>`,
-        );
+      if (path.length) {
+        const fill = gradientFill ?? itemPaint('fill', data.color, p, data.opacity);
+        this.parts.push(`<path d="${path.join('')}" fill-rule="${rule}" ${fill}/>`);
+      }
     }
     return true;
+  }
+
+  #gradient(
+    { positions, indices }: Readonly<Pick<FillTriangulation, 'positions' | 'indices'>>,
+    gradient: Extract<FillPaint, { kind: 'gradient' }>,
+    transform: Readonly<DataTransform>,
+    opacity: number,
+  ): string | false {
+    if (indices.length === 0) return 'fill="none"';
+    let x0 = Infinity;
+    let y0 = Infinity;
+    let x1 = -Infinity;
+    let y1 = -Infinity;
+    for (let i = 0; i < positions.length; i += 3) {
+      const x = positions[i]!;
+      const y = positions[i + 1]!;
+      x0 = Math.min(x0, x);
+      x1 = Math.max(x1, x);
+      y0 = Math.min(y0, y);
+      y1 = Math.max(y1, y);
+    }
+
+    let element: string;
+    let geometry: string;
+    if (gradient.direction === 'radial') {
+      const left = this.x(x0, transform);
+      const top = this.y(y1, transform);
+      const width = this.x(x1, transform) - left;
+      const height = this.y(y0, transform) - top;
+      if (!finite(left, top, width, height) || width === 0 || height === 0) return false;
+      element = 'radialGradient';
+      geometry = `cx="0.5" cy="0.5" r="0.5" gradientTransform="matrix(${width} 0 0 ${height} ${left} ${top})"`;
+    } else {
+      const horizontal = gradient.direction === 'horizontal';
+      const start = Number.isFinite(gradient.start) ? gradient.start! : horizontal ? x0 : y0;
+      const stop = Number.isFinite(gradient.stop) ? gradient.stop! : horizontal ? x1 : y1;
+      if (start === stop) return paint('fill', sampleColorscale(gradient.colorscale, 0), opacity);
+      const from = horizontal ? this.x(start, transform) : this.y(start, transform);
+      const to = horizontal ? this.x(stop, transform) : this.y(stop, transform);
+      if (!finite(from, to) || from === to) return false;
+      element = 'linearGradient';
+      geometry = horizontal
+        ? `x1="${from}" x2="${to}" y1="0" y2="0"`
+        : `x1="0" x2="0" y1="${from}" y2="${to}"`;
+    }
+
+    // SVG can keep authored hard steps. PDFKit rounds to six decimal places and needs strictly
+    // increasing stitching bounds. If stops coincide there, use the renderer's sampled colors.
+    let stops = gradient.colorscale
+      .map(([offset, color]) => {
+        const position = unit(Number.isFinite(offset) ? offset : 0);
+        return [
+          this.target === 'pdf' ? Math.round(position * 1e6) / 1e6 : position,
+          color,
+        ] as const;
+      })
+      .sort(([left], [right]) => left - right);
+    if (this.target === 'pdf' && stops.some(([offset], i) => offset === stops[i - 1]?.[0])) {
+      const bytes = buildColorscaleLUT(gradient.colorscale);
+      const count = bytes.length / 4;
+      stops = Array.from({ length: count }, (_, i) => {
+        const k = i * 4;
+        const rgba: RGBA = [
+          bytes[k]! / 255,
+          bytes[k + 1]! / 255,
+          bytes[k + 2]! / 255,
+          bytes[k + 3]! / 255,
+        ];
+        return [i / (count - 1), rgba] as const;
+      });
+    }
+    const markup = stops.map(([offset, color]) => {
+      const alpha = n(unit(color[3] * opacity));
+      return `<stop offset="${offset}" stop-color="${rgb(color)}" stop-opacity="${alpha}"/>`;
+    });
+    const id = `hc-gradient-${this.fonts.nextId()}`;
+    this.parts.push(
+      `<defs><${element} id="${id}" gradientUnits="userSpaceOnUse" ${geometry}>${markup.join('')}</${element}></defs>`,
+    );
+    return `fill="url(#${id})"`;
   }
 
   markers(data: VectorMarkers): boolean {

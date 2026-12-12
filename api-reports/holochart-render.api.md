@@ -3508,8 +3508,7 @@ export type Vec3 = [number, number, number];
 export interface VectorEmitter {
     // (undocumented)
     arc(data: Readonly<ArcData>, transform: Readonly<DataTransform>): boolean;
-    // (undocumented)
-    fill(data: Readonly<FillData>, transform: Readonly<DataTransform>): boolean;
+    fill(data: Readonly<FillData>, transform: Readonly<DataTransform>, geometry?: Readonly<Pick<FillTriangulation, 'indices' | 'positions'>>): boolean;
     // (undocumented)
     line(data: Readonly<LineData>, transform: Readonly<DataTransform>, dash: readonly number[]): boolean;
     // (undocumented)

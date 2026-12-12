@@ -76,9 +76,10 @@ await chart.downloadImage({ format: 'svg', filename: 'revenue' });
 ```
 
 SVG keeps common 2D marks as paths, rectangles and circles, and standard chart labels as editable
-text. Holochart embeds the font files used by the chart when it can read them and keeps an absolute
-font reference otherwise. `scale` sets the SVG's outer dimensions and the resolution of any raster
-layers. It does not change the vector layout.
+text. Horizontal, vertical and radial area fills keep their editable gradient stops. Holochart
+embeds the font files used by the chart when it can read them and keeps an absolute font reference
+otherwise. `scale` sets the SVG's outer dimensions and the resolution of any raster layers. It
+does not change the vector layout.
 
 Images, heatmaps, 3D and 2.5D scenes, and DOM-rendered traces stay raster. Some styles, such as
 patterns, custom markers, and wrapped text, also fall back to raster. These are embedded as PNG

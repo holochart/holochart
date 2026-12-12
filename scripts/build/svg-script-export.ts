@@ -34,8 +34,8 @@ export function svgScriptRendererPlugin() {
     },
     load(source: string) {
       if (source === id) {
-        return `export const { MARKER_SYMBOLS, arcCount, colorAt, computeArcShape,
-          getDefaultFontURL, rectCount, rectScreenGeometry, scalarAt } = globalThis.Holochart.render;`;
+        return `export const { MARKER_SYMBOLS, arcCount, buildColorscaleLUT, colorAt, computeArcShape,
+          getDefaultFontURL, rectCount, rectScreenGeometry, sampleColorscale, scalarAt } = globalThis.Holochart.render;`;
       }
     },
   };

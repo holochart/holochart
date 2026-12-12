@@ -12,11 +12,26 @@ test('the classic script loads each vector export companion only when needed', a
     const h = (
       window as unknown as { Holochart: typeof import('../../packages/holochart/src/index.ts') }
     ).Holochart;
-    const chart = await h.newPlot(document.getElementById('root')!, [{ y: [1, 2, 1] }], {
-      title: { text: 'Vector chart' },
-      width: 400,
-      height: 300,
-    });
+    const chart = await h.newPlot(
+      document.getElementById('root')!,
+      [
+        {
+          type: 'scatter',
+          y: [1, 2, 1],
+          fill: 'tozeroy',
+          fillgradient: {
+            type: 'vertical',
+            colorscale: [
+              [0, 'transparent'],
+              [0.5, 'transparent'],
+              [0.5, '#5577ff'],
+              [1, '#5577ff'],
+            ],
+          },
+        },
+      ],
+      { title: { text: 'Vector chart' }, width: 400, height: 300 },
+    );
     Object.assign(window, { __svgChart: chart });
     await chart.toImage({ format: 'png' });
   });
@@ -32,6 +47,8 @@ test('the classic script loads each vector export companion only when needed', a
   expect(svg).toMatch(/<title>Vector chart[^<]*<\/title><desc>[^<]+<\/desc>/);
   expect(svg).toContain('Vector chart</tspan>');
   expect(svg).toContain('data:font/otf;base64,');
+  expect(svg).toContain('<linearGradient ');
+  expect(svg.match(/<stop offset="0.5"/g)).toHaveLength(2);
   expect(svg).not.toContain('data-holochart-raster=');
   expect(requests.filter((url) => url.endsWith(asset))).toHaveLength(1);
   expect(requests.filter((url) => url.endsWith(pdfAsset))).toHaveLength(0);
@@ -45,6 +62,14 @@ test('the classic script loads each vector export companion only when needed', a
   const pdf = Buffer.from(pdfUrl.split(',')[1]!, 'base64').toString('latin1');
   expect(pdf).toMatch(/^%PDF/);
   expect(pdf).toContain('/FontFile3');
+  expect(pdf).toContain('/ShadingType 2');
+  const bounds = [...pdf.matchAll(/\/Bounds \[([^\]]+)\]/g)].map((match) =>
+    match[1]!.trim().split(/\s+/).map(Number),
+  );
+  expect(bounds).not.toHaveLength(0);
+  for (const stops of bounds) {
+    expect(stops.every((stop, index) => stop > (stops[index - 1] ?? 0) && stop < 1)).toBe(true);
+  }
   expect(pdf).not.toContain('/Subtype /Image');
   expect(requests.filter((url) => url.endsWith(asset))).toHaveLength(1);
   expect(requests.filter((url) => url.endsWith(pdfAsset))).toHaveLength(1);

@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   IDENTITY_TRANSFORM,
+  triangulateFills,
   type ArcData,
+  type FillData,
   type LineData,
   type RectData,
 } from '@mk7s/holochart-render';
@@ -85,6 +87,100 @@ describe('SVG drawing primitives', () => {
       'd="M11 91H29V99H11Z" fill="rgb(255,0,0)" fill-opacity="0.5"',
     );
     expect(background(0, 0, 10, 10, null)).toBe('');
+  });
+
+  it('keeps reversed gradient endpoints and ordered hard stops with opacity', () => {
+    const emitter = sink();
+    const fill: FillData = {
+      x: [0, 4, 4, 0],
+      y: [0, 0, 2, 2],
+      color,
+      opacity: 0.5,
+      paint: {
+        kind: 'gradient',
+        direction: 'vertical',
+        start: 2,
+        stop: 1,
+        colorscale: [
+          [0.5, [0, 0, 1, 0.6]],
+          [0, color],
+          [0.5, [0, 1, 0, 0]],
+          [1, color],
+        ],
+      },
+    };
+    expect(emitter.fill(fill, IDENTITY_TRANSFORM, triangulateFills(fill))).toBe(true);
+    const [definition, path] = emitter.parts;
+    expect(definition).toContain('gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="98" y2="99"');
+    expect(definition).toContain(
+      '<stop offset="0.5" stop-color="rgb(0,0,255)" stop-opacity="0.3"/>' +
+        '<stop offset="0.5" stop-color="rgb(0,255,0)" stop-opacity="0"/>',
+    );
+    expect(path).toContain('fill="url(#hc-gradient-0)"');
+  });
+
+  it('shares one radial gradient across a batch and skips degenerate rings in its bounds', () => {
+    const emitter = sink();
+    const fill: FillData = {
+      x: [0, 4, 4, 0, 8, 12, 12, 8, 900],
+      y: [0, 0, 2, 2, 1, 1, 3, 3, -900],
+      rings: [0, 4, 8],
+      color,
+      paint: {
+        kind: 'gradient',
+        direction: 'radial',
+        colorscale: [
+          [0, color],
+          [1, [0, 0, 1, 1]],
+        ],
+      },
+    };
+    expect(emitter.fill(fill, { ...IDENTITY_TRANSFORM, scaleX: -2 }, triangulateFills(fill))).toBe(
+      true,
+    );
+    const [definition, ...paths] = emitter.parts;
+    expect(definition).toContain('gradientTransform="matrix(-24 0 0 3 10 97)"');
+    expect(paths).toHaveLength(2);
+    expect(paths.every((path) => path.includes('fill="url(#hc-gradient-0)"'))).toBe(true);
+  });
+
+  it('uses the first gradient color for a zero span and the normal fill for an empty scale', () => {
+    const polygon = { x: [0, 4, 4, 0], y: [0, 0, 2, 2], color, opacity: 0.5 };
+    const flat = sink();
+    expect(
+      flat.fill(
+        {
+          ...polygon,
+          paint: {
+            kind: 'gradient',
+            direction: 'horizontal',
+            start: 1,
+            stop: 1,
+            colorscale: [
+              [0, [0, 1, 0, 0.5]],
+              [1, color],
+            ],
+          },
+        },
+        IDENTITY_TRANSFORM,
+        triangulateFills(polygon),
+      ),
+    ).toBe(true);
+    expect(flat.parts).toHaveLength(1);
+    expect(flat.parts[0]).toContain('fill="rgb(0,255,0)" fill-opacity="0.25"');
+
+    const empty = sink();
+    expect(
+      empty.fill(
+        {
+          ...polygon,
+          paint: { kind: 'gradient', direction: 'horizontal', colorscale: [] },
+        },
+        IDENTITY_TRANSFORM,
+      ),
+    ).toBe(true);
+    expect(empty.parts).toHaveLength(1);
+    expect(empty.parts[0]).toContain('fill="rgb(255,0,0)" fill-opacity="0.5"');
   });
 
   it('draws both sides of a full donut with two arcs per circle', () => {

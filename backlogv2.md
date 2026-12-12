@@ -1719,6 +1719,38 @@ draws. It also works from `downloadImage` and the modebar camera button. See dec
       gallery suite. Verify opening and editing in Inkscape and Illustrator.
 - [x] Load the serializer lazily in ESM and through a script companion for classic builds.
 
+**Gradient and gallery checkpoint (2026-12-11).** Horizontal, vertical and radial area fills
+export as editable paths and gradients. The renderer passes the existing triangulation to
+the vector emitter for the drawn polygon bounds. SVG preserves authored stops, reversed
+endpoints and alpha. PDF uses native shading and samples the renderer's colorscale when
+coincident stops would produce invalid stitching bounds.
+
+Pinned Chromium passed 20 export interaction cases, including SVG-to-PNG comparisons for
+`area/gradient`, `treemap/basic`, `sankey/basic`, `candlestick/basic` and `table/basic`
+under the existing 2% pixel-difference limit. The table check verifies editable wrapped cell
+text. The same five examples passed their visual baselines. Packaged ESM passed the PDF lazy
+load check, and the classic companion passed the SVG and PDF hard-stop regression. The
+classic SVG companion grew from 5,196 to 5,866 gzipped bytes, and the main script grew by
+6 bytes to 710,099. The size check still flags core + scatter (697 bytes over) and basic
+(617 bytes over).
+
+A separate pinned Chromium audit enumerated all 140 examples in `area`, `bar`, `line`,
+`scatter`, `pie`, `polar`, `treemap`, `sunburst`, `icicle`, `sankey`, `candlestick`, `ohlc`
+and `table`. The gallery tags skipped 10 examples. The 130 rendered examples produced 132
+charts. All matched their PNGs within 2%, with the largest difference at 1.12% for
+`table/virtualized`. Of those charts, 35 used at least one labeled raster fallback,
+including `area/pattern`, `pie/patterns` and `polar/mixed`.
+
+Scoped `pnpm verify` passed all 4,536 related tests. The renderer's pattern coverage
+property had also failed on the integration base with
+`FC_SEED=-257238388`. Its grid sampled the same phase in each of four tiles and missed a thin
+cross hatch. The test now samples 161 points per axis. The failing seed and eight repeated test
+runs pass with the existing coverage tolerance.
+
+Patterned fills, per-point line styles, padded or rounded arcs and the remaining marker and
+text cases are open. Other gallery families and editing in Inkscape and Illustrator remain
+unverified.
+
 Acceptance: 2D gallery examples export to SVG that opens in Inkscape and Illustrator with
 editable text, within a set pixel tolerance of the PNG.
 

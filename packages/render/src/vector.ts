@@ -1,5 +1,5 @@
 import type { ArcData } from './primitives/arc.ts';
-import type { FillData } from './primitives/fill.ts';
+import type { FillData, FillTriangulation } from './primitives/fill.ts';
 import type { LineData } from './primitives/line.ts';
 import type { RectData } from './primitives/rect.ts';
 import type { TextAnchorX, TextOutline } from './primitives/text-layout.ts';
@@ -55,7 +55,12 @@ export interface VectorEmitter {
     dash: readonly number[],
   ): boolean;
   arc(data: Readonly<ArcData>, transform: Readonly<DataTransform>): boolean;
-  fill(data: Readonly<FillData>, transform: Readonly<DataTransform>): boolean;
+  /** Triangulated positions give gradient paints the same bounds as the rendered fill. */
+  fill(
+    data: Readonly<FillData>,
+    transform: Readonly<DataTransform>,
+    geometry?: Readonly<Pick<FillTriangulation, 'positions' | 'indices'>>,
+  ): boolean;
   markers(data: VectorMarkers): boolean;
   text(labels: readonly VectorText[]): boolean;
 }

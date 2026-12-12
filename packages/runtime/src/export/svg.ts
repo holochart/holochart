@@ -77,6 +77,7 @@ function viewportMarkup(
   width: number,
   height: number,
   vectorPixelRatio: number,
+  target: 'svg' | 'pdf',
 ): string {
   if (!vp.visible || vp.renderArea.width <= 0 || vp.renderArea.height <= 0) return '';
   const rect = vp.rect;
@@ -100,7 +101,7 @@ function viewportMarkup(
     raster.clear();
   };
   for (const object of objects.sort((a, b) => a.renderOrder - b.renderOrder)) {
-    const sink = new SvgEmitter(rect.x, rect.y + rect.height, vectorPixelRatio, fonts);
+    const sink = new SvgEmitter(rect.x, rect.y + rect.height, vectorPixelRatio, fonts, target);
     if (!primitives.get(object)?.emitVector?.(sink)) raster.add(object);
     else if (sink.parts.length) {
       flushRaster();
@@ -137,7 +138,7 @@ export async function renderSvgDocument(
     // The PDF raster scale must not change where the vector rectangle writer snaps edges.
     const vectorPixelRatio = target === 'pdf' ? 1 : root.pixelRatio;
     for (const vp of root.viewports) {
-      layers.push(viewportMarkup(root, vp, fonts, width, height, vectorPixelRatio));
+      layers.push(viewportMarkup(root, vp, fonts, width, height, vectorPixelRatio, target));
     }
     const painters = chart.painters?.() ?? [];
     if (painters.length) {
