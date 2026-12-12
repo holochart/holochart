@@ -2200,7 +2200,9 @@ All 32 map cases passed in each of Chromium, Firefox and WebKit. The export fixt
 a resized PNG with visible attribution, a transparent SVG, context cleanup and a tile that
 never settles. A separate PDF probe verified the panned marker, basemap and attribution in
 the rendered page. The 15 export interaction cases, 33 visual checks and 68 focused unit
-tests passed.
+tests passed. Scoped verification passed all 3,881 related tests after generating the MCP
+docs fixture. The API reports and all 19 package lint checks passed. The bundle run passed
+79 cases and skipped one. The controls and Plotly alias cases passed in isolation.
 
 The map entry measures 140,873 bytes gzipped against its 142,000-byte budget. Attribution
 adds a 419-byte export-only chunk against a 750-byte budget. The classic script and both
