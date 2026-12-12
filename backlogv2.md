@@ -2224,6 +2224,10 @@ published precipitation example drew its 10,000 samples and colorbar in Chromium
 fixture CARTO style. The same figure reported a sample on hover and emitted a camera update
 when panned. The numeric marker tests passed in Chromium, Firefox and WebKit.
 
+The Chromium sweep passed 34 of 35 cases. The shared color-axis case passed on an isolated
+rerun after the browser harness reloaded. Scoped verification, both strict TypeScript
+consumers, all 19 package lint checks and the API report check passed.
+
 The map entry measures 141,296 bytes gzipped against its 142,000-byte budget. The existing
 core + scatter and basic budget overages remain 46 and 15 bytes.
 
