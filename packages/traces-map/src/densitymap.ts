@@ -6,7 +6,7 @@ import {
   type FullTrace,
 } from '@mk7s/holochart-core';
 import { domainRect, type SyncTraceModule, type TracePlotContext } from '@mk7s/holochart-runtime';
-import type { Viewport } from '@mk7s/holochart-render';
+import { buildColorscaleLUT, type Viewport } from '@mk7s/holochart-render';
 import { PointIndex } from '@mk7s/holochart-render/picking';
 import {
   DEFAULT_DENSITY_RADIUS,
@@ -15,20 +15,17 @@ import {
   MIN_DENSITY_RADIUS,
 } from './density-layer.ts';
 import { nearestGroundPoint } from './ground-hover.ts';
-import {
-  mapAttributes,
-  mapOf,
-  mapSubplot,
-  mercator,
-  readMapLayout,
-  supplyMapLayout,
-} from './layout.ts';
+import { mapOf, mapSubplot, readMapLayout } from './layout.ts';
 import {
   mapColorbar,
   mapColorbarAttributes,
-  palette,
+  mapColorMapping,
+  shadedMapLayoutSchema,
+  supplyShadedMapLayout,
   supplyMapColorbarDefaults,
 } from './palette.ts';
+
+import { calculateDensity } from './density-data.ts';
 
 const schema = attr.object({
   ...commonTraceAttributes,
@@ -69,27 +66,7 @@ const schema = attr.object({
   text: attr.string({ arrayOk: true, editType: 'none', description: 'Text for hover labels.' }),
 });
 
-function calculate(trace: FullTrace) {
-  const lon = trace['lon'] as ArrayLike<unknown> | undefined,
-    lat = trace['lat'] as ArrayLike<unknown> | undefined;
-  const values = trace['z'] as ArrayLike<unknown> | undefined;
-  const n = Math.min(lon?.length ?? 0, lat?.length ?? 0);
-  const x = new Float64Array(n),
-    y = new Float64Array(n),
-    weight = new Float64Array(n);
-  let intensity = 1;
-  let hasCoordinates = false;
-  for (let i = 0; i < n; i++) {
-    [x[i], y[i]] = mercator(toNumber(lon![i]) ?? NaN, toNumber(lat![i]) ?? NaN);
-    weight[i] = values ? Math.max(0, toNumber(values[i]) ?? 0) : 1;
-    if (Number.isFinite(x[i]! + y[i]!)) {
-      hasCoordinates = true;
-      intensity = Math.max(intensity, weight[i]!);
-    }
-  }
-  return { x, y, weight, intensity, hasCoordinates };
-}
-type Calc = ReturnType<typeof calculate>;
+type Calc = ReturnType<typeof calculateDensity>;
 
 function colorMaximum(trace: FullTrace, calc: Calc): number {
   const max = Number(trace['zmax']);
@@ -149,12 +126,20 @@ class DensityMapView {
       index: previous?.index ?? new PointIndex(ctx.calc.x, ctx.calc.y),
     });
     const radius = ctx.trace['radius'];
+    const mapping = mapColorMapping(
+      ctx.trace,
+      ctx.fullLayout,
+      0,
+      colorMaximum(ctx.trace, ctx.calc),
+    );
+    const intensity = mapping.cmax > 0 ? mapping.cmax : ctx.calc.intensity;
     const data = {
       ...ctx.calc,
-      intensity: colorMaximum(ctx.trace, ctx.calc),
+      intensity,
+      range: [mapping.cmin / intensity, mapping.cmax / intensity] as const,
       opacity: Number(ctx.trace['opacity'] ?? 1),
       radius: isArrayLike(radius) ? radius : (toNumber(radius) ?? DEFAULT_DENSITY_RADIUS),
-      ramp: palette(ctx.trace),
+      ramp: buildColorscaleLUT(mapping.scale),
     };
     if (!this.#layer) {
       this.#layer = new DensityLayer(data);
@@ -174,14 +159,14 @@ export const densitymap: SyncTraceModule<Calc, typeof schema.children> = {
   type: 'densitymap',
   categories: ['domain'],
   schema,
-  layoutSchema: { map: mapAttributes },
-  supplyLayoutDefaults: supplyMapLayout,
+  layoutSchema: shadedMapLayoutSchema,
+  supplyLayoutDefaults: supplyShadedMapLayout,
   meta: {
     description: 'A weighted density surface on a Web Mercator tile map.',
     plotlyEquivalent: 'densitymap',
     docsPage: 'tile-maps',
   },
-  supplyDefaults: (_input, _out, { coerce }) => {
+  supplyDefaults: (input, _out, { coerce }) => {
     for (const field of [
       'subplot',
       'lon',
@@ -194,12 +179,14 @@ export const densitymap: SyncTraceModule<Calc, typeof schema.children> = {
       'text',
     ])
       coerce(field);
-    supplyMapColorbarDefaults(coerce);
+    supplyMapColorbarDefaults(input, coerce);
   },
-  colorbar: (trace, _ctx, calc) =>
-    calc?.hasCoordinates ? mapColorbar(trace, 0, colorMaximum(trace, calc)) : null,
+  colorbar: (trace, ctx, calc) =>
+    calc?.hasCoordinates
+      ? mapColorbar(mapColorMapping(trace, ctx.fullLayout, 0, colorMaximum(trace, calc)))
+      : null,
   subplotDomain: (trace, layout) => readMapLayout(layout[mapOf(trace)]).domain,
-  calc: calculate,
+  calc: calculateDensity,
   hoverPoints: (calc, trace, query) => {
     const view = views.get(calc);
     if (!view) return [];

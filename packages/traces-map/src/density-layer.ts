@@ -29,6 +29,7 @@ interface DensityData {
   weight: Float64Array;
   radius: number | ArrayLike<unknown>;
   intensity: number;
+  range: readonly [number, number];
   opacity: number;
   ramp: Uint8Array;
 }
@@ -51,10 +52,13 @@ const present = /* glsl */ `
 uniform sampler2D density;
 uniform sampler2D ramp;
 uniform float opacity;
+uniform vec2 colorRange;
 varying vec2 coord;
 void main() {
   float amount = clamp(texture2D(density, coord).r, 0.0, 1.0);
-  vec4 color = texture2D(ramp, vec2((amount * 255.0 + 0.5) / 256.0, 0.5));
+  float span = colorRange.y - colorRange.x;
+  float mapped = span > 0.0 ? (amount - colorRange.x) / span : 0.5;
+  vec4 color = texture2D(ramp, vec2((clamp(mapped, 0.0, 1.0) * 255.0 + 0.5) / 256.0, 0.5));
   gl_FragColor = vec4(color.rgb, color.a * opacity * smoothstep(0.0, 0.12, amount));
 }`;
 
@@ -98,7 +102,12 @@ export class DensityLayer implements Primitive<DensityData> {
   readonly object = new Mesh(
     new PlaneGeometry(2, 2),
     new ShaderMaterial({
-      uniforms: { density: { value: null }, ramp: { value: this.#ramp }, opacity: { value: 1 } },
+      uniforms: {
+        density: { value: null },
+        ramp: { value: this.#ramp },
+        opacity: { value: 1 },
+        colorRange: { value: [0, 1] },
+      },
       vertexShader: /* glsl */ `
       varying vec2 coord;
       void main() { coord = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
@@ -166,6 +175,7 @@ export class DensityLayer implements Primitive<DensityData> {
     if (data.opacity !== undefined) this.object.material.uniforms['opacity']!.value = data.opacity;
     if (data.intensity !== undefined)
       this.#points.material.uniforms['intensity']!.value = data.intensity;
+    if (data.range) this.object.material.uniforms['colorRange']!.value = data.range;
     if (data.ramp) {
       (this.#ramp.image.data as Uint8Array).set(data.ramp);
       this.#ramp.needsUpdate = true;

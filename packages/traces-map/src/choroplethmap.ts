@@ -4,8 +4,10 @@ import {
   getIn,
   isPlainObject,
   type FullTrace,
+  type FullLayout,
 } from '@mk7s/holochart-core';
 import {
+  buildColorscaleLUT,
   createLazyFillPrimitive,
   pointInPolygon,
   type LazyFillPrimitive,
@@ -13,19 +15,14 @@ import {
 } from '@mk7s/holochart-render';
 import { domainRect, type SyncTraceModule, type TracePlotContext } from '@mk7s/holochart-runtime';
 import { geojsonAssets, GeojsonRequest, geojsonUrl } from './geojson.ts';
-import {
-  mapAttributes,
-  mapOf,
-  mapSubplot,
-  mercator,
-  readMapLayout,
-  supplyMapLayout,
-} from './layout.ts';
+import { mapOf, mapSubplot, mercator, readMapLayout } from './layout.ts';
 
 import {
   mapColorbar,
   mapColorbarAttributes,
-  palette,
+  mapColorMapping,
+  shadedMapLayoutSchema,
+  supplyShadedMapLayout,
   supplyMapColorbarDefaults,
 } from './palette.ts';
 
@@ -185,10 +182,14 @@ function colorDomain(trace: FullTrace, calc: ChoroplethCalc) {
   return [min, max] as const;
 }
 
-function colors(trace: FullTrace, calc: ChoroplethCalc) {
-  const lut = palette(trace);
+function colors(trace: FullTrace, layout: FullLayout, calc: ChoroplethCalc) {
+  const {
+    scale,
+    cmin: min,
+    cmax: max,
+  } = mapColorMapping(trace, layout, ...colorDomain(trace, calc));
+  const lut = buildColorscaleLUT(scale);
   const rgba = new Float32Array(calc.polygons.length * 4);
-  const [min, max] = colorDomain(trace, calc);
   let i = 0;
   for (const region of calc.regions) {
     const t = max > min ? Math.max(0, Math.min(1, (region.z - min) / (max - min))) : 0.5;
@@ -234,7 +235,10 @@ class ChoroplethMapView {
       this.#fill = undefined;
     }
     this.#viewport = viewport;
-    const data = { color: colors(trace, calc), opacity: Number(trace['opacity'] ?? 1) };
+    const data = {
+      color: colors(trace, ctx.fullLayout, calc),
+      opacity: Number(trace['opacity'] ?? 1),
+    };
     const geometry = { x: calc.x, y: calc.y, rings: calc.rings, polygons: calc.polygons };
     if (!this.#fill) {
       this.#fill = createLazyFillPrimitive(ctx.primitives, { ...data, ...geometry });
@@ -257,14 +261,14 @@ export const choroplethmap: SyncTraceModule<ChoroplethCalc, typeof schema.childr
   type: 'choroplethmap',
   categories: ['domain'],
   schema,
-  layoutSchema: { map: mapAttributes },
-  supplyLayoutDefaults: supplyMapLayout,
+  layoutSchema: shadedMapLayoutSchema,
+  supplyLayoutDefaults: supplyShadedMapLayout,
   meta: {
     description: 'GeoJSON regions colored by value on a Web Mercator tile map.',
     plotlyEquivalent: 'choroplethmap',
     docsPage: 'tile-maps',
   },
-  supplyDefaults: (_input, _out, { coerce }) => {
+  supplyDefaults: (input, _out, { coerce }) => {
     for (const field of [
       'subplot',
       'locations',
@@ -278,10 +282,12 @@ export const choroplethmap: SyncTraceModule<ChoroplethCalc, typeof schema.childr
       'below',
     ])
       coerce(field);
-    supplyMapColorbarDefaults(coerce);
+    supplyMapColorbarDefaults(input, coerce);
   },
-  colorbar: (trace, _ctx, calc) =>
-    calc?.regions.length ? mapColorbar(trace, ...colorDomain(trace, calc)) : null,
+  colorbar: (trace, ctx, calc) =>
+    calc?.regions.length
+      ? mapColorbar(mapColorMapping(trace, ctx.fullLayout, ...colorDomain(trace, calc)))
+      : null,
   subplotDomain: (trace, layout) => readMapLayout(layout[mapOf(trace)]).domain,
   calc: calcChoroplethmap,
   plot: {

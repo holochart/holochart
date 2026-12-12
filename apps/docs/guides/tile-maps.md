@@ -106,6 +106,12 @@ and ticks through `colorbar`, or hide it with `showscale: false`. The density ba
 zero and shows the scale for accumulated weight. The choropleth bar follows the regions
 that draw, with `zmin` and `zmax` available as overrides.
 
+Set `coloraxis: 'coloraxis'` or `coloraxis: 'coloraxis2'` on multiple traces for one shared
+palette, range and colorbar. Configure them on the matching layout axis, for example
+`layout.coloraxis: { colorscale: 'Viridis', cmin: 0, cmax: 10 }`. Put `showscale: false`
+on that axis to hide its bar. Automatic bounds combine choropleth `z` values with the density
+range from zero to the largest valid sample weight, with a minimum upper bound of 1 for density.
+
 Supply choropleth `geojson` as an inline Feature or FeatureCollection, or as an HTTP(S) URL
 to one. The chart waits for the regions to draw. In untrusted figures, GeoJSON URLs are
 checked against `config.allowedOrigins`.

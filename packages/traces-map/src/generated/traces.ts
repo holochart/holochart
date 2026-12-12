@@ -22,6 +22,12 @@ export type ChoroplethmapTrace = CommonTraceAttributes &
      */
     type: 'choroplethmap';
     /**
+     * Share a colorscale, range and colorbar through a layout color axis.
+     *
+     * @defaultValue `"coloraxis"`
+     */
+    coloraxis?: 'coloraxis' | `coloraxis${number}`;
+    /**
      * Show a colorbar for this trace.
      *
      * @defaultValue `true`
@@ -86,6 +92,12 @@ export type ChoroplethmapboxTrace = CommonTraceAttributes &
      * Trace type.
      */
     type: 'choroplethmapbox';
+    /**
+     * Share a colorscale, range and colorbar through a layout color axis.
+     *
+     * @defaultValue `"coloraxis"`
+     */
+    coloraxis?: 'coloraxis' | `coloraxis${number}`;
     /**
      * Show a colorbar for this trace.
      *
@@ -168,6 +180,12 @@ export type DensitymapTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
       | 'skip'
     >;
     /**
+     * Share a colorscale, range and colorbar through a layout color axis.
+     *
+     * @defaultValue `"coloraxis"`
+     */
+    coloraxis?: 'coloraxis' | `coloraxis${number}`;
+    /**
      * Show a colorbar for this trace.
      *
      * @defaultValue `true`
@@ -248,6 +266,12 @@ export type DensitymapboxTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
       | 'none'
       | 'skip'
     >;
+    /**
+     * Share a colorscale, range and colorbar through a layout color axis.
+     *
+     * @defaultValue `"coloraxis"`
+     */
+    coloraxis?: 'coloraxis' | `coloraxis${number}`;
     /**
      * Show a colorbar for this trace.
      *

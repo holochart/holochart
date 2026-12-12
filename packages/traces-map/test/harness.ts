@@ -4,12 +4,16 @@ import worker from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { colorbarComponent, colorbarEntries } from '@mk7s/holochart-components';
 import { contextBudget } from '@mk7s/holochart-render';
 import { createChart, register } from '@mk7s/holochart-runtime';
+import { scatter } from '@mk7s/holochart-traces-basic';
 import { setMapBasemapCredentials, tracesMap } from '../src/index.ts';
 
 setWorkerUrl(worker);
 register(...tracesMap);
 const params = new URLSearchParams(location.search);
 const colorbars = params.get('colorbars');
+const sharedAxis = colorbars === 'shared';
+const mixed = sharedAxis && params.has('mixed');
+if (mixed) register(scatter);
 let barEntries: ReturnType<typeof colorbarEntries> = [];
 if (colorbars) {
   register({
@@ -127,6 +131,38 @@ const lightDensity = [
     colorbar: { ...bar, y: 0, yanchor: 'bottom' },
   },
 ];
+const sharedMaps = [
+  {
+    type: 'choroplethmapbox',
+    coloraxis: 'coloraxis2',
+    locations: ['district'],
+    geojson: region,
+    z: [8],
+    showscale: false,
+  },
+  {
+    type: 'densitymap',
+    coloraxis: 'coloraxis2',
+    lon: [-25, -25],
+    lat: [0, 0],
+    z: [3, 3],
+    radius: 50,
+    zmax: 100,
+    colorscale: 'Greens',
+  },
+  ...(mixed
+    ? [
+        {
+          type: 'scatter',
+          mode: 'markers',
+          x: [0.5],
+          y: [0.5],
+          marker: { color: [6], coloraxis: 'coloraxis2', size: 18 },
+        },
+      ]
+    : []),
+];
+const mapBarTraces = sharedAxis ? sharedMaps : colorbars === 'density' ? lightDensity : undefined;
 const chart = createChart(document.querySelector<HTMLElement>('#chart')!, {
   data: params.has('region')
     ? [
@@ -176,8 +212,8 @@ const chart = createChart(document.querySelector<HTMLElement>('#chart')!, {
             }),
           },
         ]
-      : colorbars === 'density'
-        ? lightDensity
+      : mapBarTraces
+        ? mapBarTraces
         : [
             params.has('polygon')
               ? polygon
@@ -193,7 +229,12 @@ const chart = createChart(document.querySelector<HTMLElement>('#chart')!, {
   layout: {
     width: 640,
     height: 420,
-    margin: { t: 20, b: 20, l: 20, r: colorbars === 'density' ? 100 : 20 },
+    margin: {
+      t: 20,
+      b: 20,
+      l: 20,
+      r: mapBarTraces ? 100 : 20,
+    },
     map: {
       zoom: 2,
       ...(filledExample && { center: { lon: -73, lat: 46 }, zoom: 5 }),
@@ -210,6 +251,21 @@ const chart = createChart(document.querySelector<HTMLElement>('#chart')!, {
         ],
       }),
     },
+    ...(mixed && {
+      xaxis: { domain: [0.85, 0.95], range: [0, 1] },
+      yaxis: { domain: [0.1, 0.2], range: [0, 1] },
+    }),
+    ...(sharedAxis && {
+      coloraxis2: {
+        colorscale: [
+          [0, '#d22a30'],
+          [0.45, '#d22a30'],
+          [0.55, '#295cdb'],
+          [1, '#295cdb'],
+        ],
+        colorbar: { ...bar, y: 1, yanchor: 'top' },
+      },
+    }),
     ...(params.has('select') && { dragmode: 'select' as const }),
   },
   config: { untrusted: params.has('untrusted'), sharedRenderer: true, pixelRatio: 1 },
@@ -235,7 +291,7 @@ Object.assign(window, {
     ready: chart.ready,
     events,
     bars: () => barEntries,
-    camera: (update: Record<string, number>) => chart.relayout(update),
+    camera: (update: Record<string, unknown>) => chart.relayout(update),
     restyle: (update: Record<string, unknown>) => chart.restyle(update, [0]),
     remove: () => {
       chart.destroy();

@@ -2125,20 +2125,41 @@ domains in Chromium using a fixture CARTO response.
 
 All 22 map scenarios passed in Chromium, Firefox and WebKit. The shared colorbar visual checks
 had 33 passes and two skips. The runtime, map and colorbar unit checks passed all 1,323 tests.
-`pnpm verify` passed lint, workspace and tooling typechecks, and 231 related tests. Prettier
-flagged the fixture route formatting. The corrected scope passes Prettier, and the full
-verification rerun is still in progress.
+The corrected scope passed formatting, lint, and workspace and tooling typechecks. The
+verification rerun passed 230 of 231 related tests. The core production-description build
+timed out under load and passed when rerun on its own.
 Package lint passed for all 19 tarballs. The strict Bundler and Node16 fixtures accepted the
 new trace attributes. The standard package run passed nine of twelve cases. The remaining
 Webpack, Next Webpack and PowerPoint cases passed separately in pinned Chromium after build
 and download issues in the combined run. All 11 repeated interaction cases passed against the
-finished bundle. The full Chromium interaction rerun is still in progress.
+finished bundle. The full Chromium interaction rerun finished with 670 passes and two skips.
 
 The map ESM bundle measures 139,962 bytes gzipped against a 142,000-byte budget. The
 core + scatter entry is 296 bytes over budget. The basic entry is 228 bytes over budget, up
 five bytes from the preceding build.
 
-Shared color axes are the next acceptance gap. GeoJSON layout layers also remain open.
+**Shared tile-map color axes (2026-12-11).** Density and choropleth traces and their legacy
+aliases can link to the same layout color axis. The axis supplies the shared palette,
+bounds and single colorbar. Density applies the lower bound after accumulating the samples.
+The browser fixtures cover an automatic range edit, explicit bounds, reversal and hiding the
+bar. They also verify a scatter marker linked to the same axis changes color when a map's
+data extends the range. Chromium and Firefox passed all 24 map cases. WebKit passed 23, with
+the scatter-polygon case passing on its own after a page reload interrupted the suite run.
+The final density shader passed all eight relevant cases in each browser. The nine colorbar
+visual baselines passed. Scoped verification passed formatting, lint, workspace and tooling
+typechecks, and all 3,868 related unit tests. Both strict packed TypeScript resolutions
+accepted the four linked map trace types with the optional MapLibre peer absent. Package
+lint and the API check passed.
+The standard package suite passed ten of twelve cases. Webpack passed on its own with a
+longer build timeout. The installed Share menu's PowerPoint download passed in pinned Chromium
+after the host run canceled the download.
+
+The map bundle measures 141,780 bytes gzipped against its 142,000-byte budget. The full
+ESM bundle retains the required 3% working room. Core + scatter and basic were already over
+budget and now exceed their limits by 367 and 305 bytes, respectively.
+
+GeoJSON layout layers are the next acceptance gap. Selection parity and the full documentation
+example set remain open. Authenticated provider checks still need credentials.
 [Density examples](https://plotly.com/javascript/tile-density-heatmaps/).
 
 ### V2-E4 — Ternary subplot and `scatterternary` · P1 · L

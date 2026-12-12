@@ -4,6 +4,7 @@
 import type * as holochart from '@mk7s/holochart';
 import type * as holochartGeo from '@mk7s/holochart/geo';
 import type * as holochartGraph from '@mk7s/holochart/graph';
+import type * as holochartMap from '@mk7s/holochart/map';
 import type * as holochartDecisionTree from '@mk7s/holochart/decisiontree';
 import type * as holochartDistributions from '@mk7s/holochart/distributions';
 import type * as components from '@mk7s/holochart-components';
@@ -19,6 +20,7 @@ import type * as tracesFinance from '@mk7s/holochart-traces-finance';
 import type * as tracesGeo from '@mk7s/holochart-traces-geo';
 import type * as tracesGraph from '@mk7s/holochart-traces-graph';
 import type * as tracesHier from '@mk7s/holochart-traces-hier';
+import type * as tracesMap from '@mk7s/holochart-traces-map';
 import type * as tracesSci from '@mk7s/holochart-traces-sci';
 import type * as tracesStats from '@mk7s/holochart-traces-stats';
 
@@ -46,6 +48,17 @@ export interface EveryPackage {
   tracesGeo: typeof tracesGeo.tracesGeo;
   tracesGraph: tracesGraph.GraphTrace;
   tracesHier: tracesHier.SankeyTrace;
+  tracesMap: typeof tracesMap.tracesMap;
   tracesSci: tracesSci.ContourTrace;
   tracesStats: tracesStats.BoxTrace;
 }
+
+export const linkedMaps: core.FigureInput<holochartMap.TracesMap> = {
+  data: [
+    { type: 'densitymap', lon: [0], lat: [40], coloraxis: 'coloraxis2' },
+    { type: 'densitymapbox', lon: [5], lat: [40], coloraxis: 'coloraxis2' },
+    { type: 'choroplethmap', locations: ['one'], z: [5], coloraxis: 'coloraxis2' },
+    { type: 'choroplethmapbox', locations: ['one'], z: [20], coloraxis: 'coloraxis2' },
+  ],
+  layout: { coloraxis2: { cmin: 0, cmax: 20, colorscale: 'Viridis' } },
+};

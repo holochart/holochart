@@ -29,13 +29,13 @@ import { TypedArray } from '@mk7s/holochart-core';
 import { Viewport } from '@mk7s/holochart-render';
 import { ViewportRect } from '@mk7s/holochart-render';
 
-// Warning: (ae-forgotten-export) The symbol "calculate" needs to be exported by the entry point index.d.ts
+// Warning: (ae-forgotten-export) The symbol "calculateDensity" needs to be exported by the entry point index.d.ts
 //
 // @public (undocumented)
-type Calc = ReturnType<typeof calculate>;
+type Calc = ReturnType<typeof calculateDensity>;
 
 // @public (undocumented)
-function calculate(trace: FullTrace): {
+function calculateDensity(trace: FullTrace): {
     x: Float64Array<ArrayBuffer>;
     y: Float64Array<ArrayBuffer>;
     weight: Float64Array<ArrayBuffer>;
@@ -80,6 +80,7 @@ export const choroplethmapbox: typeof choroplethmap;
 // @public
 export type ChoroplethmapboxTrace = CommonTraceAttributes & DomainTraceAttributes & {
     type: 'choroplethmapbox';
+    coloraxis?: 'coloraxis' | `coloraxis${number}`;
     showscale?: boolean;
     colorbar?: Colorbar;
     subplot?: 'map' | `map${number}`;
@@ -97,6 +98,7 @@ export type ChoroplethmapboxTrace = CommonTraceAttributes & DomainTraceAttribute
 // @public
 export type ChoroplethmapTrace = CommonTraceAttributes & DomainTraceAttributes & {
     type: 'choroplethmap';
+    coloraxis?: 'coloraxis' | `coloraxis${number}`;
     showscale?: boolean;
     colorbar?: Colorbar;
     subplot?: 'map' | `map${number}`;
@@ -124,6 +126,7 @@ export const densitymapbox: typeof densitymap;
 export type DensitymapboxTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & DomainTraceAttributes & {
     type: 'densitymapbox';
     hoverinfo?: PerPoint<'all' | 'lat' | 'lon' | 'name' | 'none' | 'skip' | 'text' | 'x' | 'y' | 'z' | `${'lat' | 'lon' | 'name' | 'text' | 'x' | 'y' | 'z'}+${string}`>;
+    coloraxis?: 'coloraxis' | `coloraxis${number}`;
     showscale?: boolean;
     colorbar?: Colorbar;
     subplot?: 'map' | `map${number}`;
@@ -141,6 +144,7 @@ export type DensitymapboxTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & Doma
 export type DensitymapTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & DomainTraceAttributes & {
     type: 'densitymap';
     hoverinfo?: PerPoint<'all' | 'lat' | 'lon' | 'name' | 'none' | 'skip' | 'text' | 'x' | 'y' | 'z' | `${'lat' | 'lon' | 'name' | 'text' | 'x' | 'y' | 'z'}+${string}`>;
+    coloraxis?: 'coloraxis' | `coloraxis${number}`;
     showscale?: boolean;
     colorbar?: Colorbar;
     subplot?: 'map' | `map${number}`;
@@ -292,6 +296,7 @@ readonly radius: AttrSpec<StyleFunction<number> | TypedArray | number | readonly
 readonly colorscale: AttrSpec<unknown, unknown>;
 readonly reversescale: AttrSpec<boolean, boolean | undefined>;
 readonly text: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+readonly coloraxis: AttrSpec<"coloraxis" | `coloraxis${number}`, "coloraxis" | `coloraxis${number}`>;
 readonly showscale: AttrSpec<boolean, boolean>;
 readonly colorbar: ObjectNode<    {
 readonly orientation: EnumeratedAttrSpec<readonly ["h", "v"], false, true, false>;
@@ -417,6 +422,7 @@ readonly zmin: AttrSpec<number, number | undefined>;
 readonly zmax: AttrSpec<number, number | undefined>;
 readonly reversescale: AttrSpec<boolean, boolean | undefined>;
 readonly below: AttrSpec<string, string | undefined>;
+readonly coloraxis: AttrSpec<"coloraxis" | `coloraxis${number}`, "coloraxis" | `coloraxis${number}`>;
 readonly showscale: AttrSpec<boolean, boolean>;
 readonly colorbar: ObjectNode<    {
 readonly orientation: EnumeratedAttrSpec<readonly ["h", "v"], false, true, false>;

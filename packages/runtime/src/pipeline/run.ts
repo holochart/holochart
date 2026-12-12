@@ -135,11 +135,28 @@ function* passes(
         (plan.edited && runtime.full?.fullConfig.strict === true)));
   const full = defaults(runtime, figure, validate, plan);
   timings?.mark('defaults');
-  yield prepareAxisConstraints(full.fullLayout);
+  const { fullData, fullLayout, fullConfig } = full;
+  const previousLayout = runtime.full?.fullLayout;
+  if (previousLayout && !plan.full) {
+    // A trace edit can move an automatic color axis shared by otherwise untouched views.
+    for (const id in fullLayout) {
+      if (!id.startsWith('coloraxis')) continue;
+      const axis = fullLayout[id] as Record<string, unknown> | undefined;
+      const previous = previousLayout[id] as Record<string, unknown> | undefined;
+      if (
+        ['_min', '_max', 'cmin', 'cmax', 'cmid', 'showscale'].some(
+          (key) => axis?.[key] !== previous?.[key],
+        )
+      ) {
+        plan.layout.add('style').add('layout');
+        break;
+      }
+    }
+  }
+  yield prepareAxisConstraints(fullLayout);
   runtime.full = full;
   runtime.hoverEntries = null;
   runtime.domainHover = null;
-  const { fullData, fullLayout, fullConfig } = full;
   // Kept across runs like Plotly (update menus and sliders follow it, E5.11).
   if (runtime.currentFrame !== null) fullLayout['_currentFrame'] = runtime.currentFrame;
 

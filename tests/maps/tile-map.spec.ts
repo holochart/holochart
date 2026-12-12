@@ -5,7 +5,7 @@ interface Harness {
   ready: Promise<unknown>;
   events: Record<string, unknown[]>;
   bars(): unknown[];
-  camera(update: Record<string, number>): Promise<unknown>;
+  camera(update: Record<string, unknown>): Promise<unknown>;
   restyle(update: Record<string, unknown>): Promise<unknown>;
   remove(): number;
 }
@@ -336,6 +336,70 @@ test('paints two density colorbars and hides just the requested bar', async ({ p
   expect(pixel(after, 558, 70)).not.toEqual([204, 75, 33]);
   expect(pixel(after, 558, 350)).toEqual([2, 114, 155]);
 });
+
+for (const mixed of [false, true]) {
+  test(`density and choropleth maps share a numbered axis ${mixed ? 'with scatter' : 'on their own'}`, async ({
+    page,
+  }) => {
+    if (mixed) await useByteDensityTarget(page);
+    await start(page, mixed ? '?colorbars=shared&mixed' : '?colorbars=shared');
+    const chart = page.locator('#chart');
+    const bars = () =>
+      page.evaluate(() => (window as unknown as { mapHarness: Harness }).mapHarness.bars());
+    const screenshot = async () => PNG.sync.read(await chart.screenshot());
+    const bounds = (cmin: number, cmax: number) => [
+      expect.objectContaining({
+        key: 'coloraxis2',
+        spec: expect.objectContaining({ coloraxis: 'coloraxis2', cmin, cmax }),
+      }),
+    ];
+    const warm = [210, 42, 48];
+    const cool = [41, 92, 219];
+    const density = (image: PNG) => pixel(image, 138, 210);
+    const marker = (image: PNG) => pixel(image, 488, 343);
+    const region = (image: PNG) => pixel(image, 280, 175);
+    const scale = (image: PNG) => pixel(image, 558, 70);
+    expect(await bars()).toEqual(bounds(0, 8));
+    const initial = await screenshot();
+    expect(density(initial)).toEqual(cool);
+    expect(region(initial)).toEqual(cool);
+    expect(scale(initial)).toEqual(cool);
+    if (mixed) expect(marker(initial)).toEqual(cool);
+
+    await page.evaluate(async () => {
+      await (window as unknown as { mapHarness: Harness }).mapHarness.restyle({ z: [[20]] });
+    });
+    expect(await bars()).toEqual(bounds(0, 20));
+    const auto = await screenshot();
+    expect(density(auto)).toEqual(warm);
+    expect(region(auto)).toEqual(cool);
+    if (mixed) expect(marker(auto)).toEqual(warm);
+
+    const relayout = (patch: Record<string, unknown>) =>
+      page.evaluate(
+        (update) => (window as unknown as { mapHarness: Harness }).mapHarness.camera(update),
+        patch,
+      );
+    await relayout({ 'coloraxis2.cmin': 5, 'coloraxis2.cmax': 8 });
+    expect(await bars()).toEqual(bounds(5, 8));
+    const shifted = await screenshot();
+    expect(density(shifted)).toEqual(warm);
+    expect(region(shifted)).toEqual(cool);
+
+    await relayout({ 'coloraxis2.reversescale': true });
+    const reversed = await screenshot();
+    expect(density(reversed)).toEqual(cool);
+    expect(region(reversed)).toEqual(warm);
+    expect(scale(reversed)).toEqual(warm);
+    if (mixed) expect(marker(reversed)).toEqual(cool);
+
+    await relayout({ 'coloraxis2.showscale': false });
+    expect(await bars()).toEqual([]);
+    const hidden = await screenshot();
+    expect(region(hidden)).toEqual(warm);
+    expect(scale(hidden)).not.toEqual(warm);
+  });
+}
 
 test('the choropleth colorbar follows the visible regions after a GeoJSON URL loads', async ({
   page,
