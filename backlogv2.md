@@ -2567,6 +2567,9 @@ The keyboard code and density renderer are loaded on demand. The initial map ent
 141.23 kB gzipped against its 142 kB budget. All size gates, 41 Chromium map tests, and ten
 headless Chromium tests passed, including navigation in the classic tile-map companion.
 Firefox and WebKit each passed both keyboard cases and both density rendering paths.
+Scoped verification passed 72 unit tests. The full Chromium interaction run passed 703 tests
+and skipped two. One graph-worker case timed out during browser context setup and passed on its
+own in 9.3 seconds.
 
 **Image pixel navigation (2026-12-12).** The grid cursor follows the visible pixels in screen
 order and uses their existing hover labels for coordinates and color. The ESM regression covers a
