@@ -139,8 +139,7 @@ and Shift+Tab returns to the previous button.
 3D canvas after a GPU pick until the pointer left, while `toImage` and `readPixels` returned
 the complete frame. On pinned WebKit 27.2 (build 2388), all 17 screenshot cases for scene
 clipping passed. The surface highlight and graph neighborhood tests each passed twice.
-The nightly suite now runs these cases in WebKit. Native Linux WebKit browsers remain on the
-manual test list.
+The nightly suite now runs these cases in WebKit. A native Linux WebKit run remains open.
 
 **W3. WebKit: teardown after context restore deletes old buffers.** Three.js replaces its
 geometry and attribute caches on `webglcontextrestored`. Existing geometry dispose listeners
