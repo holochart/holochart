@@ -1,0 +1,13 @@
+{
+  "name": "fixture-esbuild",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@mk7s/holochart": "*",
+    "@mk7s/holochart-traces-graph": "*",
+    "three": "*"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.7"
+  }
+}

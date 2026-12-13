@@ -5,7 +5,11 @@ packages:
   - examples
 
 allowBuilds:
+  '@parcel/watcher': false
+  '@swc/core': false
   esbuild: true
+  lmdb: false
+  msgpackr-extract: false
 
 catalog:
   typescript: ~6.0.3

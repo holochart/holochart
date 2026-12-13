@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { cpSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { parse } from 'yaml';
 import { ROOT, type Pack } from './packs.ts';
 
 /**
@@ -17,7 +18,18 @@ import { ROOT, type Pack } from './packs.ts';
  */
 
 /** The fixture projects (directories of `tests/package/fixtures/`). */
-export const FIXTURES = ['node-esm', 'types', 'vite', 'html', 'webpack', 'next'] as const;
+export const FIXTURES = [
+  'node-esm',
+  'types',
+  'vite',
+  'html',
+  'webpack',
+  'next',
+  'rollup',
+  'esbuild',
+  'parcel',
+  'vitest',
+] as const;
 
 /**
  * Third-party versions of the repo's lockfile: every package with a single locked version, and the
@@ -61,22 +73,47 @@ export function createFixtures(root: string, packs: readonly Pack[]): void {
   for (const name of FIXTURES) {
     cpSync(resolve(ROOT, 'tests/package/fixtures', name), join(root, name), { recursive: true });
   }
-  for (const name of ['vite', 'webpack', 'next']) {
+  for (const name of ['vite', 'webpack', 'next', 'rollup', 'esbuild', 'parcel', 'vitest']) {
     cpSync(
       resolve(ROOT, 'tests/package/fixtures/shared/worker-probe.js'),
       join(root, name, 'worker-probe.js'),
     );
   }
+  for (const name of ['rollup', 'esbuild']) {
+    cpSync(
+      resolve(ROOT, 'tests/package/fixtures/shared/worker-urls.js'),
+      join(root, name, 'worker-urls.js'),
+    );
+  }
+  cpSync(
+    resolve(ROOT, 'tests/package/fixtures/shared/worker-assertions.js'),
+    join(root, 'vitest', 'worker-assertions.js'),
+  );
   const overrides: Record<string, string> = { ...lockfilePins() };
   for (const pack of packs) overrides[pack.name] = `file:${pack.tarball}`;
+  const { '@parcel/resolver-default': parcelResolver } = JSON.parse(
+    readFileSync(join(root, 'parcel', 'package.json'), 'utf8'),
+  ) as { '@parcel/resolver-default': { packageExports: boolean } };
   writeFileSync(
     join(root, 'package.json'),
-    `${JSON.stringify({ name: 'holochart-package-fixtures', private: true }, null, 2)}\n`,
+    `${JSON.stringify(
+      {
+        name: 'holochart-package-fixtures',
+        private: true,
+        // Parcel looks for resolver options next to the workspace lockfile.
+        '@parcel/resolver-default': parcelResolver,
+      },
+      null,
+      2,
+    )}\n`,
   );
   // JSON is YAML: the workspace file of the throwaway fixture workspace.
+  const { allowBuilds } = parse(readFileSync(resolve(ROOT, 'pnpm-workspace.yaml'), 'utf8')) as {
+    allowBuilds?: Record<string, boolean>;
+  };
   writeFileSync(
     join(root, 'pnpm-workspace.yaml'),
-    `${JSON.stringify({ packages: [...FIXTURES], overrides }, null, 2)}\n`,
+    `${JSON.stringify({ packages: [...FIXTURES], overrides, allowBuilds }, null, 2)}\n`,
   );
   execFileSync(
     'pnpm',

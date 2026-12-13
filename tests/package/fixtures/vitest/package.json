@@ -1,0 +1,16 @@
+{
+  "name": "fixture-vitest-browser",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@mk7s/holochart": "*",
+    "@mk7s/holochart-traces-graph": "*",
+    "three": "*"
+  },
+  "devDependencies": {
+    "@vitest/browser-playwright": "5.0.1",
+    "playwright": "1.65.1",
+    "vite": "8.3.0",
+    "vitest": "5.0.1"
+  }
+}

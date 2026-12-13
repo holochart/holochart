@@ -2,7 +2,7 @@ import { createChart } from '@mk7s/holochart';
 import '@mk7s/holochart/graph';
 import { forceLayout, layoutInWorker } from '@mk7s/holochart-traces-graph';
 
-/** Same packed-package worker probe in Vite, webpack and Next's client bundle. */
+/** Same worker probe across the packed browser fixtures. */
 export async function runWorkerProbe() {
   const completed = [],
     warnings = [],

@@ -1,6 +1,7 @@
 import { expect, type Page, type TestInfo } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { expectWorkerResults } from './fixtures/shared/worker-assertions.js';
 import { BASE } from './server.ts';
 
 interface WorkerReport {
@@ -49,38 +50,7 @@ export async function checkFixtureWorkers(page: Page, path: string, info: TestIn
     ),
   );
   await info.attach('worker-report', { path: reportFile, contentType: 'application/json' });
-  expect(report.rows.map((row) => row.type)).toEqual([
-    'scatter',
-    'histogram2d',
-    'histogram2dcontour',
-    'contour',
-    'isosurface',
-    'volume',
-    'volume-raymarch',
-    'streamtube',
-    'graph-force',
-  ]);
-  expect(report.rows.filter((row) => !row.equal || !row.attached)).toEqual([]);
-  expect(report.rows.filter((row) => row.comparison === 'png')).toHaveLength(8);
-  expect(report.rows.find((row) => row.type === 'graph-force')?.comparison).toBe('position-bytes');
-  expect(report.graphDefault).toEqual({
-    small: { mode: 'auto', jobs: 0 },
-    large: { mode: 'auto', jobs: 1 },
-    disabled: { mode: false, jobs: 0 },
-  });
-  // Actual 'done' responses from all four transports: starting a worker is insufficient.
-  expect(report.completed).toEqual(
-    expect.arrayContaining([
-      'scatter-spatial',
-      'histogram2d',
-      'contour-field',
-      'contour-grid',
-      'iso',
-      'streamtube',
-      'graph:force',
-    ]),
-  );
+  expectWorkerResults(report, expect);
   expect(new Set(workers.filter((url) => !url.startsWith('blob:'))).size).toBeGreaterThanOrEqual(4);
-  expect(report.warnings.filter((message) => /worker|fallback/i.test(message))).toEqual([]);
   expect(errors).toEqual([]);
 }

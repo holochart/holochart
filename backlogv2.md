@@ -2634,13 +2634,18 @@ run in their frameworks" (line 25). `react()` diffing already exists in runtime.
 
 Acceptance: each wrapper's fixture mounts, updates, resizes and unmounts with no leak.
 
-### V2-G3 — Bundler fixtures and SSR recipes run for real · P0 · M
+### V2-G3 — Bundler fixtures and SSR recipes run for real · P0 · M · ✅ Done (local, 2026-12-12)
 
-Evidence: install fixtures cover only `node-esm`, `types`, `vite` and `html`
-(`tests/package/fixtures.ts:20`).
+- [x] Packed fixtures for Next.js App Router with webpack and Turbopack, standalone webpack 5,
+      Rollup, esbuild, Parcel 2, and Vitest Browser Mode.
+- [x] Exercise module workers and lazy drawing and export in each browser fixture. The shared
+      probe requires real worker results and compares output and retained input buffers.
+- [x] Verify the ESM and CommonJS import paths in Node and the Next.js static render and hydration.
 
-- [ ] Fixtures for Next.js (app router), webpack 5, Rollup, esbuild, Parcel and Jest/Vitest.
-- [ ] Worker and lazy-chunk loading verified in each (needed by V2-B2).
+**Packed verification (2026-12-12).** The Rollup, esbuild, Parcel, and Vitest fixtures passed
+against the local tarballs. Parcel 2 uses package exports from the workspace root. Rollup and
+esbuild explicitly emit the workers as chunks. The test workspace uses the repository's
+lifecycle-script decisions to install esbuild and the Parcel toolchain.
 
 Acceptance: every bundler named in the installation guide has a passing fixture.
 
