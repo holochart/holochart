@@ -284,6 +284,14 @@ V2-C3 (marker density aggregation) is P1 in v2. Here it is the headline.
       upload, draw and readback and 71 ms for direct CPU counting. On the Raphael integrated
       GPU those medians were 186 ms and 61 ms. The probe used explicit uniform bins and
       measured counts alone. Keep the CPU and worker paths while testing full-result parity.
+      **Result parity probe (2026-12-13):** WebGL2 transform feedback supplied each sample's
+      cell for an explicit 256 × 256 uniform grid. With finite-value checks in the shader, the
+      probe matched CPU cell values, ordered source indices, extents and the statistics used for
+      hover ranges on 1M and 10M Float32 pairs. At 10M, the median across three warm comparisons
+      was 338 ms with GPU classification and readback versus 246 ms on the CPU with the
+      RX 9070 XT active. With the Raphael integrated GPU, the medians were 347 ms and 269 ms.
+      Both runs still built the source index and hover data on the CPU. The GPU path missed the
+      performance criterion on both devices, so the chart keeps the native and worker paths.
 - [x] Weighted `densitymap` already accumulates kernels on the GPU. It now writes coordinates
       and weights directly into a single typed upload buffer. For 10M contributing samples with
       a shared radius, the packed attribute shrank from 160 MB to 120 MB. In three local Node
