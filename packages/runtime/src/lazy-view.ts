@@ -85,6 +85,7 @@ class LazyView<C> implements TraceView<C> {
     this.#disposed = true;
     this.#view?.dispose?.();
     this.#view = undefined;
+    if (this.#hold) this.#ctx.remove(this.#hold);
     this.#hold = undefined;
   }
   #load(): void {

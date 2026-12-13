@@ -323,6 +323,8 @@ export interface ScattermapTraceLine {
 
 // @public
 export interface ScattermapTraceMarker {
+    aggregate?: 'auto' | 'density' | false;
+    aggregatethreshold?: number;
     autocolorscale?: boolean;
     cauto?: boolean;
     cmax?: number;
@@ -645,6 +647,8 @@ readonly marker: ObjectNode<    {
 readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
 readonly opacity: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
 readonly symbol: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
+readonly aggregate: EnumeratedAttrSpec<readonly [false, "auto", "density"], false, true, false>;
+readonly aggregatethreshold: AttrSpec<number, number>;
 readonly colorscale: AttrSpec<ColorScale, ColorScale | undefined>;
 readonly autocolorscale: AttrSpec<boolean, boolean | undefined>;
 readonly reversescale: AttrSpec<boolean, boolean>;

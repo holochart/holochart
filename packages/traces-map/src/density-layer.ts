@@ -17,15 +17,19 @@ import {
   type WebGLRenderer,
 } from 'three';
 
-import { DEFAULT_DENSITY_RADIUS, MAX_DENSITY_RADIUS, densityPointRadius } from './density-data.ts';
+import {
+  DEFAULT_DENSITY_RADIUS,
+  DENSITY_PAGE_THRESHOLD,
+  MAX_DENSITY_RADIUS,
+  densityPointRadius,
+} from './density-data.ts';
 import type { DensityPages } from './density-pages.ts';
-
-const PAGE_THRESHOLD = 16_777_216;
 
 export interface DensitySites {
   x: Float64Array;
   y: Float64Array;
-  weight: Float64Array;
+  /** Undefined assigns a unit weight to every point. */
+  weight: Float64Array | undefined;
 }
 
 interface DensityData extends DensitySites {
@@ -163,7 +167,7 @@ export class DensityLayer implements Primitive<DensityData> {
           } finally {
             this.#points.geometry = geometry;
           }
-        } else if (this.#sites && this.#sites.x.length <= PAGE_THRESHOLD) {
+        } else if (this.#sites && this.#sites.x.length <= DENSITY_PAGE_THRESHOLD) {
           renderer.render(this.#accumulation, camera);
         }
       } finally {
@@ -210,17 +214,14 @@ export class DensityLayer implements Primitive<DensityData> {
     }
     const { x, y, weight } = data;
     const changed =
-      x &&
-      y &&
-      weight &&
-      (this.#sites?.x !== x || this.#sites.y !== y || this.#sites.weight !== weight);
+      x && y && (this.#sites?.x !== x || this.#sites.y !== y || this.#sites.weight !== weight);
     if (changed) this.#sites = { x, y, weight };
     const previousRadius = this.#radius;
     const radius = (this.#radius = data.radius ?? previousRadius);
     this.#points.material.uniforms['sharedRadius']!.value = typeof radius === 'number' ? radius : 0;
     const sites = this.#sites;
     if (!sites) return;
-    if (sites.x.length > PAGE_THRESHOLD) {
+    if (sites.x.length > DENSITY_PAGE_THRESHOLD) {
       if (this.#pages) this.#pages.update(sites, radius);
       else if (!this.#ready) this.#loadPages();
       return;
@@ -263,17 +264,18 @@ export class DensityLayer implements Primitive<DensityData> {
       cy = first < 0 ? 0.5 : y[first]!;
     let count = 0;
     for (let i = 0; i < x.length; i++) {
-      if (contributes(x[i]!, y[i]!, weight[i]!)) count++;
+      if (contributes(x[i]!, y[i]!, weight?.[i] ?? 1)) count++;
     }
     // Samples lie on the Mercator plane. Store weight in the third component and write the
     // upload array directly, avoiding a separate weight buffer and boxed arrays of all points.
     const samples = new Float32Array(count * 3);
     let offset = 0;
     for (let i = 0; i < x.length; i++) {
-      if (!contributes(x[i]!, y[i]!, weight[i]!)) continue;
+      const value = weight?.[i] ?? 1;
+      if (!contributes(x[i]!, y[i]!, value)) continue;
       samples[offset++] = x[i]! - cx;
       samples[offset++] = y[i]! - cy;
-      samples[offset++] = weight[i]!;
+      samples[offset++] = value;
     }
     this.#points.position.set(cx, cy, 0);
     const geometry = new BufferGeometry();
@@ -290,7 +292,7 @@ export class DensityLayer implements Primitive<DensityData> {
       existing ?? new BufferAttribute(new Float32Array(geometry.getAttribute('position').count), 1);
     let point = 0;
     for (let i = 0; i < x.length; i++) {
-      if (!contributes(x[i]!, y[i]!, weight[i]!)) continue;
+      if (!contributes(x[i]!, y[i]!, weight?.[i] ?? 1)) continue;
       sizes.setX(point++, densityPointRadius(radii[i]));
     }
     if (existing) sizes.needsUpdate = true;

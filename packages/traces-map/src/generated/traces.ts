@@ -565,6 +565,20 @@ export interface ScattermapTraceMarker {
    * @defaultValue `"circle"`
    */
   symbol?: PerPoint<string | number>;
+  /**
+   * Holochart extension. Draw unweighted GPU density with 'density', or switch between density and markers with 'auto'. Individual pointer hover and area selection are available in marker mode.
+   *
+   * @defaultValue `false`
+   */
+  aggregate?: false | 'auto' | 'density';
+  /**
+   * Estimated visible points per square CSS pixel above which auto mode draws density. It returns to markers below half this threshold. Traces above 16,777,216 points with auto stay in paged density mode.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `1`
+   */
+  aggregatethreshold?: number;
 }
 
 /**

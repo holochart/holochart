@@ -76,4 +76,18 @@ describe('density map pages', () => {
     pages.dispose();
     expect(disposed).toBe(4);
   });
+
+  it('streams unit-weight markers without a per-sample weight array', () => {
+    const pages = new DensityPages(2);
+    pages.update({ x: Float64Array.of(0, NaN, 4), y: new Float64Array(3), weight: undefined }, 4);
+    const draws: number[][] = [];
+    pages.draw(camera(-1, 6), 1, 1, (geometry, x) => {
+      draws.push([x, geometry.drawRange.count, geometry.getAttribute('position').getZ(0)]);
+    });
+    expect(draws).toEqual([
+      [0, 1, 1],
+      [4, 1, 1],
+    ]);
+    pages.dispose();
+  });
 });

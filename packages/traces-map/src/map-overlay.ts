@@ -2,6 +2,7 @@ import { reserveWebGLContext, type Viewport, type ViewportRect } from '@mk7s/hol
 import type { Chart, ComponentDrawContext } from '@mk7s/holochart-runtime';
 import { Matrix4, PerspectiveCamera } from 'three';
 import { mercator, type MapLayout } from './layout.ts';
+import { notifyMapFrame } from './map-frame.ts';
 import { resolveMapStyle } from './map-style.ts';
 import type { MapProjector } from './view.ts';
 
@@ -155,6 +156,7 @@ export class MapOverlay {
       this.#camera.projectionMatrix.copy(this.#matrix);
       this.#camera.projectionMatrixInverse.copy(this.#matrix).invert();
       this.#viewport.visible = true;
+      notifyMapFrame(this.#viewport);
       this.#chart.three.root.renderNow();
     });
     map.once('idle', () => this.#resolve());

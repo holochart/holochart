@@ -57,7 +57,7 @@ export class DensityPages {
       for (let i = start; i < end; i++) {
         const u = x[i]!,
           v = y[i]!;
-        if (!Number.isFinite(u + v) || !(weight[i]! > 0)) continue;
+        if (!Number.isFinite(u + v) || !((weight?.[i] ?? 1) > 0)) continue;
         x0 = Math.min(x0, u);
         y0 = Math.min(y0, v);
         x1 = Math.max(x1, u);
@@ -133,7 +133,7 @@ export class DensityPages {
     for (let i = page.start; i < page.end; i++) {
       const u = x[i]!,
         v = y[i]!,
-        z = weight[i]!;
+        z = weight?.[i] ?? 1;
       if (!Number.isFinite(u + v) || !(z > 0)) continue;
       slot.positions.setXYZ(count, u - cx, v - cy, z);
       if (radii) slot.radii!.setX(count, densityPointRadius(radii[i]));

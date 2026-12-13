@@ -136,6 +136,7 @@ export const LAZY_PARTS = [
   'map-descriptions',
   'map-density-view',
   'map-density-pages',
+  'map-scatter-density',
   'map-scatter-details',
   'map-maki-icons',
   'map-attribution-export',
@@ -333,7 +334,7 @@ export function lazyPartOf(moduleId: string): string | undefined {
   )
     return 'map-descriptions';
   if (
-    /[\\/]traces-map[\\/](?:dist[\\/]density-view-[\w-]+\.js|src[\\/]density-(?:view|layer)\.ts)$/.test(
+    /[\\/]traces-map[\\/](?:dist[\\/]density-(?:view|layer)-[\w-]+\.js|src[\\/]density-(?:view|layer)\.ts)$/.test(
       moduleId,
     )
   )
@@ -344,6 +345,12 @@ export function lazyPartOf(moduleId: string): string | undefined {
     )
   )
     return 'map-density-pages';
+  if (
+    /[\\/]traces-map[\\/](?:dist[\\/](?:scattermap-density|map-frame)-[\w-]+\.js|src[\\/](?:scattermap-density|map-frame)\.ts)$/.test(
+      moduleId,
+    )
+  )
+    return 'map-scatter-density';
   if (/[\\/]traces-map[\\/](?:dist[\\/]layers-[\w-]+\.js|src[\\/]layers\.ts)$/.test(moduleId))
     return 'map-layout-layers';
   if (
@@ -615,6 +622,13 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     limit: '1.5 kB',
     lazyOf: 'traces-map',
     lazyPart: 'map-density-pages',
+  },
+  {
+    id: 'map-scatter-density-lazy',
+    name: 'Scatter-map marker aggregation by camera view (lazy chunk of tile maps)',
+    limit: '1.5 kB',
+    lazyOf: 'traces-map',
+    lazyPart: 'map-scatter-density',
   },
   {
     id: 'map-scatter-details-lazy',
@@ -1484,6 +1498,12 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     name: 'Tile-map add-on for headless export (on demand)',
     limit: '83 kB',
     file: 'packages/export/dist/browser/holochart-headless-map.iife.min.js',
+  },
+  {
+    id: 'headless-map-maki',
+    name: 'Maki icon paths (headless tile maps, on demand)',
+    limit: '60 kB',
+    file: 'packages/export/dist/browser/holochart-headless-map-maki.js',
   },
   {
     id: 'headless-maplibre-entry',

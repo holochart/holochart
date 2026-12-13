@@ -15,6 +15,7 @@ import {
   MAPLIBRE_ENTRY,
   MAPLIBRE_MODULES,
   OPTIONAL_SCRIPT,
+  TILE_MAP_MAKI,
   TILE_MAP_RASTER,
   TILE_MAP_SCRIPT,
   TILE_MAP_SVG,
@@ -64,26 +65,29 @@ function graphWorkers() {
   };
 }
 
-/** Keep MapLibre's browser modules and worker imports relative to their installed distribution. */
+/** Keep optional browser assets available on the renderer's local page. */
 function tileMapAssets() {
   const require = createRequire(new URL('../traces-map/package.json', import.meta.url));
   const library = dirname(require.resolve('maplibre-gl/package.json'));
-  let rewritten = false;
+  const imports: Readonly<Record<string, readonly [string, string]>> = {
+    'map-overlay.ts': ["import('maplibre-gl').catch", MAPLIBRE_ENTRY],
+    'map-scatter-details.ts': ["import('./maki-icons.ts').catch", TILE_MAP_MAKI],
+  };
+  const rewritten = new Set<string>();
   return {
     name: 'holochart:headless-tile-map',
     transform(code: string, id: string) {
-      if (!/[\\/]traces-map[\\/]src[\\/]map-overlay\.ts$/.test(id)) return undefined;
-      const source = "import('maplibre-gl').catch";
-      if (!code.includes(source))
-        throw new Error(`The tile map loader no longer contains ${source}`);
-      rewritten = true;
-      return code.replace(
-        source,
-        `import(new URL('/${MAPLIBRE_ENTRY}', location.href).href).catch`,
-      );
+      const file = /[\\/]traces-map[\\/]src[\\/]([^\\/]+)$/.exec(id)?.[1];
+      const entry = file && imports[file];
+      if (!entry) return undefined;
+      const [source, asset] = entry;
+      if (!code.includes(source)) throw new Error(`${file} no longer contains ${source}`);
+      rewritten.add(asset);
+      return code.replace(source, `import(new URL('/${asset}', location.href).href).catch`);
     },
     buildEnd() {
-      if (!rewritten) throw new Error('The MapLibre import was not found');
+      if (rewritten.size !== Object.keys(imports).length)
+        throw new Error('A headless tile-map asset import was not found');
     },
     generateBundle(this: {
       emitFile(file: { type: 'asset'; fileName: string; source: string }): unknown;
@@ -163,6 +167,17 @@ export default defineConfig([
       banner: addonBanner(TILE_MAP_SCRIPT),
     },
     plugins: [...productionPlugins(), tileMapAssets()],
+  },
+  {
+    entry: '../traces-map/src/maki-icons.ts',
+    outDir: 'dist/browser',
+    format: 'esm',
+    platform: 'browser',
+    target: 'es2022',
+    minify: true,
+    dts: false,
+    clean: false,
+    outputOptions: { entryFileNames: TILE_MAP_MAKI },
   },
   // Tile maps paint their basemap under the figure. The ordinary classic export companions
   // omit underlay compositing, so serve these variants for headless tile maps.

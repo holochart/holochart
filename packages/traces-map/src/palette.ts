@@ -99,7 +99,7 @@ export function supplyMapColorbarDefaults(
   if (coerce('showscale')) supplyColorbarDefaults(coerce, '');
 }
 
-function mapColorscale(trace: FullTrace): Colorscale {
+export function mapColorscale(trace: Readonly<Record<string, unknown>>): Colorscale {
   const name = trace['colorscale'];
   const reverse = trace['reversescale'] === true;
   const input = Array.isArray(name)

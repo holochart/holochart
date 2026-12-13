@@ -144,7 +144,7 @@ test('the tile-map companion renders and describes all three tile traces offline
   ];
   const cases = [
     {
-      trace: { type: 'scattermap', ...points, marker: { size: 18, color: '#ff0099' } },
+      trace: { type: 'scattermap' as const, ...points, marker: { size: 18, color: '#ff0099' } },
       color: [255, 0, 153],
       kind: 'map scatter',
       columns: ['Longitude', 'Latitude'],
@@ -152,7 +152,7 @@ test('the tile-map companion renders and describes all three tile traces offline
     },
     {
       trace: {
-        type: 'choroplethmap',
+        type: 'choroplethmap' as const,
         geojson: {
           type: 'FeatureCollection',
           features: [
@@ -182,7 +182,7 @@ test('the tile-map companion renders and describes all three tile traces offline
     },
     {
       trace: {
-        type: 'densitymap',
+        type: 'densitymap' as const,
         ...points,
         z: [1],
         radius: 30,
@@ -226,8 +226,43 @@ test('the tile-map companion renders and describes all three tile traces offline
         const basemap = svg.indexOf('data-holochart-raster="DOM subplot background"');
         expect(basemap).toBeGreaterThan(0);
         expect(svg.indexOf('data-holochart-raster="subplot-map"')).toBeGreaterThan(basemap);
+        const withIcon = await renderer.render(
+          { data: [{ ...trace, name, marker: { ...trace.marker, symbol: 'airport' } }], layout },
+          dims,
+        );
+        const icon = pngjs.PNG.sync.read(withIcon);
+        expect(icon.data.equals(image.data)).toBe(false);
+        expect(icon.data.some((c, i) => i % 4 === 1 && c === 0 && icon.data[i - 1] === 255)).toBe(
+          true,
+        );
       }
     }
+    const sites = { lon: new Array(12).fill(0), lat: new Array(12).fill(0) };
+    const densityScatter = {
+      type: 'scattermap',
+      ...sites,
+      marker: { aggregate: 'density', color: '#ff0099', colorscale: ['#148045', '#148045'] },
+    };
+    const unitDensity = {
+      type: 'densitymap',
+      ...sites,
+      radius: 4,
+      zmax: 8,
+      showscale: false,
+      colorscale: [
+        [0, '#148045'],
+        [1, '#148045'],
+      ],
+    };
+    const scatterImage = pngjs.PNG.sync.read(
+      await renderer.render({ data: [densityScatter], layout }, dims),
+    );
+    const densityImage = pngjs.PNG.sync.read(
+      await renderer.render({ data: [unitDensity], layout }, dims),
+    );
+    expect(scatterImage.data.equals(densityImage.data)).toBe(true);
+    const mid = 4 * ((scatterImage.height / 2) * scatterImage.width + scatterImage.width / 2);
+    expect(scatterImage.data[mid + 1]).toBeGreaterThan(scatterImage.data[mid]!);
   } finally {
     await renderer.close();
   }

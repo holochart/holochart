@@ -4,6 +4,7 @@ import { mercator } from './layout.ts';
 export const MIN_DENSITY_RADIUS = 1;
 export const MAX_DENSITY_RADIUS = 100;
 export const DEFAULT_DENSITY_RADIUS = 20;
+export const DENSITY_PAGE_THRESHOLD = 16_777_216;
 
 export function densityPointRadius(value: unknown): number {
   const radius = toNumber(value) ?? 0;

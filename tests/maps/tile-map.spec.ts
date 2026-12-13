@@ -23,6 +23,63 @@ async function start(page: Page, search = '') {
   );
 }
 
+test('scattermap switches between GPU density and individual markers as the camera moves', async ({
+  page,
+}) => {
+  await start(page, '?aggregation');
+  const chart = page.locator('#chart');
+  const tracePixel = async () => {
+    const png = PNG.sync.read(await chart.screenshot());
+    return pixel(png, 320, 210);
+  };
+  const setCamera = (zoom: number, lon = 0) =>
+    page.evaluate(
+      ([zoom, lon]) =>
+        (window as unknown as { mapHarness: Harness }).mapHarness.camera({
+          'map.zoom': zoom,
+          'map.center.lon': lon,
+          'map.bearing': zoom === 2 ? 0 : 30,
+          'map.pitch': zoom === 2 ? 0 : 40,
+        }),
+      [zoom, lon],
+    );
+  const mode = async () => {
+    const [r, g, b] = await tracePixel();
+    return r! > g! && r! > b! ? 'marker' : g! > r! && g! > b! ? 'density' : 'blank';
+  };
+  await expect.poll(mode).toBe('density');
+  await setCamera(6, -35);
+  await expect.poll(mode).toBe('density'); // The six samples are inside the hysteresis band.
+  await setCamera(6);
+  await expect.poll(mode).toBe('marker');
+  await setCamera(6, -35);
+  await expect.poll(mode).toBe('marker');
+  await setCamera(2);
+  await expect.poll(mode).toBe('density');
+  await page.evaluate(() =>
+    (window as unknown as { mapHarness: Harness }).mapHarness.restyle({
+      'marker.aggregate': false,
+    }),
+  );
+  await expect.poll(mode).toBe('marker');
+  await page.evaluate(() =>
+    (window as unknown as { mapHarness: Harness }).mapHarness.restyle({
+      'marker.aggregate': 'auto',
+    }),
+  );
+  await expect.poll(mode).toBe('density');
+  await setCamera(6);
+  await expect.poll(mode).toBe('marker');
+  await chart.hover({ position: { x: 320, y: 210 } });
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        (window as unknown as { mapHarness: Harness }).mapHarness.events.hoveredSamples?.at(-1),
+      ),
+    )
+    .toMatchObject([{ lon: 0, lat: 0 }]);
+});
+
 for (const legacy of [false, true]) {
   test(`keyboard reaches tile-map samples and regions${legacy ? ' with legacy trace names' : ''}`, async ({
     page,

@@ -1437,6 +1437,14 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
       'V3-AG3 registers the optional tile-map traces in a private headless script. The add-on shares the main script’s renderer and trace helpers and measures 80.07 kB minified plus level-9 gzip.',
   },
   {
+    id: 'headless-map-maki',
+    from: 'new',
+    to: '60 kB',
+    date: '2026-12-13',
+    cause:
+      'V3-S1 loads the 56.87 kB gzipped Maki icon table on demand from the headless tile-map page. The separate file uses the existing ESM icon budget and keeps the tile-map entry within 83 kB.',
+  },
+  {
     id: 'headless-maplibre-entry',
     from: 'new',
     to: '155 kB',
@@ -1643,6 +1651,14 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     date: '2026-12-13',
     cause:
       'V2-F5 defers the 2,585-byte density-map draw code until a density trace creates a view. Map defaults and calculation remain synchronous and the existing readiness gate waits for the view. The initial map package measures 141,228 bytes against its unchanged 142 kB limit.',
+  },
+  {
+    id: 'map-scatter-density-lazy',
+    from: 'new',
+    to: '1.5 kB',
+    date: '2026-12-13',
+    cause:
+      'V3-S1 loads the 1.16 kB gzipped marker and density switching code only when a scatter map opts into marker aggregation. It shares the existing density renderer and paging code.',
   },
   {
     id: 'runtime-describe-data',

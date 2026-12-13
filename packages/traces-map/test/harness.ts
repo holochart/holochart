@@ -422,6 +422,25 @@ const chart = createChart(document.querySelector<HTMLElement>('#chart')!, {
       },
     ],
   }),
+  ...(params.has('aggregation') && {
+    data: [
+      {
+        type: scatterType,
+        lon: [0, 0, 35, 35, 35, 35, -35, -35, -35, -35, -35, -35],
+        lat: new Float64Array(12),
+        marker: {
+          size: 28,
+          color: '#e00024',
+          colorscale: [
+            [0, '#148045'],
+            [1, '#148045'],
+          ],
+          aggregate: 'auto' as const,
+          aggregatethreshold: 0.00004,
+        },
+      },
+    ],
+  }),
   layout: {
     width: 640,
     ...(traceOrder && { colorway: ['#e00024', '#8826b3'] }),

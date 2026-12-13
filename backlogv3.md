@@ -285,7 +285,7 @@ V2-C3 (marker density aggregation) is P1 in v2. Here it is the headline.
 - [x] Page `densitymap` GPU uploads above 16,777,216 input samples. Four reusable slots hold up
       to 64 MiB across positions, weights and per-sample radii. Contiguous blocks outside the
       camera view are skipped. The input and calculated coordinates stay in browser memory.
-- [ ] Bring automatic marker-to-density switching to `scattermap`.
+- [x] Bring automatic marker-to-density switching to `scattermap`.
 - [x] Level of detail for lines already existed (`line.simplify`, min/max per pixel column, the
       lazy `line-lod` chunk), so no new work.
 - [x] Hover on 1M+ points no longer stalls the first pan. The spatial index builds in the
@@ -343,6 +343,21 @@ the five density cases, including the paged fixture. The five Chromium headless 
 checks passed. The paging chunk measures 1.12 kB against a 1.5 kB cap. The ordinary density
 renderer measures 2.90 kB against 3 kB, and the headless tile-map add-on measures 82.91 kB
 against 83 kB. Scoped verification passed 73 unit tests. The API reports and bundle limits passed.
+
+**Scatter-map aggregation (2026-12-13).** `marker.aggregate: 'auto'` switches between GPU
+density and markers using the estimated visible point count per CSS pixel of map area. It
+returns to markers at half the configured threshold. `'density'` keeps the surface visible.
+Chromium checked the threshold in both directions while panning, zooming, rotating and
+tilting, as well as individual hover after the markers returned. A separate Chromium replay
+with 16,777,240 samples matched both zoomed views of a small unit-weight reference figure.
+The paged trace reused four 12 MiB position buffers. All 43 Chromium map cases passed. Firefox
+and WebKit passed the switching case. The packaged headless renderer matched a unit-weight
+`densitymap` and loaded Maki icons on demand. All 121 size limits passed. The tile-map ESM
+entry is 141.99 kB against its 142 kB cap, the optional switching code is 1.16 kB against
+1.5 kB, and the initial headless map script is 25.11 kB against 83 kB.
+The Chromium bundle run passed 100 cases and skipped the native slide clipboard case.
+The classic GL-alias case hit a font-loading deadline in that run and passed on a single-worker
+retry. The scatter density visual comparison passed.
 
 Local integrated GPU check (2026-12-13). The 10M density view on Linux with Radeon 610M
 and Chromium 159 panned at 57.7, 58.3 and 37.7 fps across three runs. Median wheel-zoom

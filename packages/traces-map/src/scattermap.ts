@@ -27,7 +27,10 @@ import {
   type HoverPoint,
   type SyncTraceModule,
   type TracePlotContext,
+  type TraceUpdatePlan,
+  type TraceView,
 } from '@mk7s/holochart-runtime';
+import { createLazyTraceRenderer } from '@mk7s/holochart-runtime/view';
 import {
   colorscaleAttributes,
   mapColor,
@@ -42,6 +45,7 @@ import { shadedMapLayoutSchema, scatterMapColorbar, supplyShadedMapLayout } from
 import { DESELECT_DIM, mapSelection, scatterSelectionStyle, selectionMarker } from './selection.ts';
 import { visibleMapAnchor } from './view.ts';
 import type { MapScatterDetails, MapScatterDetailsInput } from './map-scatter-details.ts';
+import type { MapDensityInput } from './scattermap-density.ts';
 
 const textfont = fontSchema('Font of on-map labels. Defaults to layout.font.');
 
@@ -105,6 +109,20 @@ const schema = attr.object({
         editType: 'style',
         description: 'A Maki icon name or one icon name per point.',
       }),
+      aggregate: attr.enumerated({
+        values: [false, 'auto', 'density'],
+        dflt: false,
+        editType: 'plot',
+        description:
+          "Holochart extension. Draw unweighted GPU density with 'density', or switch between density and markers with 'auto'. Individual pointer hover and area selection are available in marker mode.",
+      }),
+      aggregatethreshold: attr.number({
+        min: 0,
+        dflt: 1,
+        editType: 'plot',
+        description:
+          'Estimated visible points per square CSS pixel above which auto mode draws density. It returns to markers below half this threshold. Traces above 16,777,216 points with auto stay in paged density mode.',
+      }),
     },
     { editType: 'style', description: 'Point appearance.' },
   ),
@@ -147,9 +165,7 @@ const schema = attr.object({
 });
 
 function numbers(value: unknown): ArrayLike<unknown> {
-  if (Array.isArray(value) || (ArrayBuffer.isView(value) && 'length' in value))
-    return value as ArrayLike<unknown>;
-  return [];
+  return isArrayLike(value) ? value : [];
 }
 
 export interface MapScatterCalc {
@@ -321,6 +337,12 @@ function styleSelection(
 }
 
 const warnedBelow = new WeakSet<Viewport>();
+const densityMode = new WeakSet<MapScatterCalc>();
+const mapDensity = /* @__PURE__ */ createLazyTraceRenderer<MapDensityInput>(
+  'scattermap density',
+  () => import('./scattermap-density.ts').then((module) => module.scatterMapDensityRenderer),
+);
+
 /** Track the lazy load in chart readiness, and keep only the latest inputs while it loads. */
 class LazyMapScatterDetails implements Primitive<MapScatterDetailsInput> {
   readonly object = new Object3D();
@@ -358,15 +380,15 @@ class ScatterMapView {
   #line: LinePrimitive | undefined;
   #fill: LazyFillPrimitive | undefined;
   #details?: LazyMapScatterDetails;
+  #density?: TraceView<MapDensityInput>;
   #viewport: Viewport | undefined;
-  #ctx: TracePlotContext<MapScatterCalc>;
+  #ctx!: TracePlotContext<MapScatterCalc>;
 
   constructor(ctx: TracePlotContext<MapScatterCalc>) {
-    this.#ctx = ctx;
     this.update(ctx);
   }
 
-  update(ctx: TracePlotContext<MapScatterCalc>) {
+  update(ctx: TracePlotContext<MapScatterCalc>, plan?: TraceUpdatePlan) {
     this.#ctx = ctx;
     const id = mapOf(ctx.trace);
     const layout = readMapLayout(ctx.fullLayout[id]);
@@ -429,22 +451,46 @@ class ScatterMapView {
       ctx.remove(this.#line);
       this.#line = undefined;
     }
+    const drawMarkers = mode.includes('markers');
+    if (drawMarkers && marker?.['aggregate']) {
+      const densityInput: MapDensityInput = {
+        scatter: calc,
+        mapViewport: viewport,
+        showMarkers: (visible: boolean) => {
+          if (visible) densityMode.delete(calc);
+          else densityMode.add(calc);
+          this.#drawMarkers(visible);
+        },
+      };
+      const densityCtx = { ...ctx, calc: densityInput };
+      if (!this.#density) {
+        densityInput.showMarkers(false);
+        this.#density = mapDensity.create(densityCtx);
+      } else if (plan) this.#density.update(densityCtx, plan);
+    } else {
+      this.dispose();
+      this.#drawMarkers(drawMarkers);
+    }
+  }
+
+  #drawMarkers(visible: boolean) {
+    const viewport = this.#viewport!;
+    const ctx = this.#ctx;
+    const { calc, trace } = ctx;
+    const marker = trace['marker'] as Record<string, unknown> | undefined;
+    const opacity = number(trace['opacity'], 1);
     let size: MarkerData['size'] | undefined;
-    if (mode.includes('markers')) {
+    if (visible) {
       const s = marker?.['size'],
         o = marker?.['opacity'];
       const data = {
         x: calc.x,
         y: calc.y,
         color: markerColors(marker, ctx.fullLayout),
-        size:
-          Array.isArray(s) || ArrayBuffer.isView(s)
-            ? Float32Array.from(numbers(s), (n) => number(n, 8))
-            : number(s, 8),
-        opacity:
-          Array.isArray(o) || ArrayBuffer.isView(o)
-            ? Float32Array.from(numbers(o), (n) => opacity * number(n, 1))
-            : opacity * number(o, 1),
+        size: isArrayLike(s) ? Float32Array.from(s, (n) => number(n, 8)) : number(s, 8),
+        opacity: isArrayLike(o)
+          ? Float32Array.from(o, (n) => opacity * number(n, 1))
+          : opacity * number(o, 1),
       };
       if (ctx.selectedPoints)
         styleSelection(data, trace, ctx.selectedPoints, calc.x.length, opacity);
@@ -453,21 +499,27 @@ class ScatterMapView {
         this.#markers = new MarkerSet(ctx.primitives, data);
         ctx.add(this.#markers, viewport);
       } else this.#markers.update(data);
-      this.#markers.object.renderOrder = order + 2;
+      this.#markers.object.renderOrder = ctx.index * 3 + 2;
     } else if (this.#markers) {
       ctx.remove(this.#markers);
       this.#markers = undefined;
     }
     const symbol = this.#markers && marker?.['symbol'];
     const labels =
-      mode.includes('text') && trace['text']
-        ? ctx.subplotViewport(id + '-labels', { kind: '2d', rect })
+      String(trace['mode']).includes('text') && trace['text']
+        ? ctx.subplotViewport?.(mapOf(trace) + '-labels', { kind: '2d', rect: viewport.rect })
         : undefined;
     if (this.#details || labels || (symbol && symbol !== 'circle')) {
       const input = { ctx, viewport, labels, marker: this.#markers, symbol, size, opacity };
       if (this.#details) this.#details.update(input);
       else ctx.add((this.#details = new LazyMapScatterDetails(input)));
     }
+  }
+
+  dispose() {
+    this.#density?.dispose?.();
+    this.#density = undefined;
+    densityMode.delete(this.#ctx.calc);
   }
 
   hoverPointAt(index: number) {
@@ -528,6 +580,12 @@ export const scattermap: SyncTraceModule<MapScatterCalc, typeof schema.children>
         coerce('textfont.' + key, getIn(fullLayout, 'font.' + key));
     }
     if (!mode.includes('markers')) return;
+    const aggregate = coerce('marker.aggregate');
+    if (aggregate) {
+      coerce('marker.colorscale');
+      coerce('marker.reversescale');
+      if (aggregate === 'auto') coerce('marker.aggregatethreshold');
+    }
     const input = traceIn['marker'];
     const marker = isPlainObject(input) ? input : undefined;
     let colors = getIn(traceOut, 'marker.color');
@@ -562,6 +620,7 @@ export const scattermap: SyncTraceModule<MapScatterCalc, typeof schema.children>
     let best: HoverPoint | undefined;
     const rect = calc.view?.rect;
     if (
+      densityMode.has(calc) ||
       !rect ||
       q.cx === undefined ||
       q.cy === undefined ||
@@ -584,7 +643,12 @@ export const scattermap: SyncTraceModule<MapScatterCalc, typeof schema.children>
   a11y: loadMapA11y,
   eventData: (calc, _trace, i) => ({ lon: calc.lon[i], lat: calc.lat[i] }),
   selectPoints: (calc, trace, query) => {
-    if (!calc.view || !String(trace['mode'] ?? 'markers').includes('markers')) return [];
+    if (
+      densityMode.has(calc) ||
+      !calc.view ||
+      !String(trace['mode'] ?? 'markers').includes('markers')
+    )
+      return [];
     const contains = mapSelection(calc.view.viewport, query);
     const selected: number[] = [];
     for (let i = 0; i < calc.x.length; i++) {

@@ -105,6 +105,15 @@ Scatter maps use the layout colorway for default colors. Within each map, densit
 choropleth regions and scatter draws above both. Hover reports a nearby point before falling
 back to the region under the cursor.
 
+For crowded scatter maps, set `marker.aggregate: 'auto'` to draw GPU density whenever the
+estimated number of visible points per square CSS pixel exceeds `marker.aggregatethreshold`
+(default `1`). Zoom or pan until the estimate falls to half that threshold to return to markers.
+Use `'density'` to keep the density surface visible and `false` to keep individual markers.
+Density uses equal sample weights, a small screen-space kernel and `marker.colorscale` or the
+marker color. Lines and labels follow the trace's `mode`. Pointer hover and area selection on
+scatter points resume when markers return. Auto mode stays in paged density above 16,777,216
+input points.
+
 Set one `radius` for every density sample, or pass an array aligned with `lon` and `lat`.
 Missing, invalid or nonpositive entries in a radius array contribute no density. Positive
 entries are limited to 1–100 CSS pixels.
