@@ -2776,14 +2776,15 @@ Acceptance: mypy strict passes and no private Plotly import remains.
 | V2-I4 | Example attribute coverage from 34% to 70%        | P1  | M    | S3.12         |
 | V2-I5 | Docs pipeline: previews, `llms.txt`, site residue | P1  | S    | SITE-22–28    |
 
-### V2-I1 — Playground with shareable links · P0 · L · 🟡 Partly done (2026-12-11)
+### V2-I1 — Playground with shareable links · P0 · L · 🟡 Partly done (2026-12-12)
 
 The [docs playground](apps/docs/playground/index.md) uses V4-L2's private-link codec. It edits
 figure JSON, previews the chart in the isolated viewer and restores a shared figure from the URL.
 
 - [x] Figure JSON editor and URL state for the preview.
 - [ ] JS mode and typed completion from the generated types.
-- [ ] "Open in playground" and StackBlitz links on every example.
+- [x] "Open in playground" for examples that expose a live figure.
+- [x] StackBlitz handoff for gallery examples with standalone browser source.
 - [x] Bundled sample datasets in the JSON editor.
 - [x] Plotly JSON mode with a V2-E2 import report and a link carrying the converted figure.
 
@@ -2800,12 +2801,19 @@ iframe with the pinned Plotly.js 4.1.1 strict bundle served by the docs site. Pl
 on remote resources can have missing layers. Staged Chromium verified the original
 `scattergl` canvas and modebar, Holochart description, validation diagnostics and decoded
 converted share link. Firefox and WebKit also rendered the original SVG scatter fixture.
-Typed completion and example links remain open.
 
 **Bundled samples (2026-12-12).** Load synthetic flower measurements, closing prices, or
 distributions directly into the JSON editor. Each sample renders in the preview and keeps its
 data in the share link. Chromium verified the title, trace type, and number of rows after decoding
 each link on both the dev server and the staged production build.
+
+**Example handoff (2026-12-12).** The visible playground button copies the current figure into
+the JSON editor using a private link or the existing local handoff for large figures. The
+StackBlitz button sends the selected standalone JavaScript, its dependencies, and a Vite starter
+when clicked. The gallery generated standalone source for 891 browser examples. Chromium verified
+the figure handoff and intercepted a StackBlitz project submission to check its source and manifest.
+That scatter starter built and rendered locally with the packages installed from npm. Examples
+that only expose renderer-level state can be opened as source and need a different figure handoff.
 
 ### V2-I2 — Versioned docs and migration tooling · P0 · M · 🟡 Partly done (2026-12-12)
 

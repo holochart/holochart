@@ -309,13 +309,37 @@ test('the playground copies and downloads 4:3 slides without giving the frame cl
 
 test('a gallery example hands off its live chart without uploading', async ({ page }) => {
   await page.goto('gallery/example/scatter/basic');
-  await page.getByText('Share', { exact: true }).filter({ visible: true }).first().click();
   await page.getByRole('button', { name: 'Open in playground' }).click();
   await expect(page).toHaveURL(/playground\/#hc1\./);
   await expect(page.getByRole('textbox', { name: 'Figure JSON' })).toHaveValue(/lines \(120 pts\)/);
   await expect(page.getByRole('region', { name: 'Chart description' })).toContainText(
     'scatter chart with 3 traces',
   );
+});
+
+test('a gallery example opens its standalone source in StackBlitz', async ({ page, context }) => {
+  await context.route('https://stackblitz.com/**', (route) => route.fulfill({ body: 'Project' }));
+  await page.goto('gallery/example/scatter/basic');
+  const code = page.getByRole('tabpanel', { name: 'TypeScript-compatible bundle' }).locator('code');
+  await expect(code).toContainText('await example.ready');
+  const outgoing = context.waitForEvent(
+    'request',
+    (request) =>
+      new URL(request.url()).hostname === 'stackblitz.com' && request.method() === 'POST',
+  );
+  await page.getByRole('button', { name: 'Open in StackBlitz' }).click();
+  const request = await outgoing;
+  expect(new URL(request.url()).pathname).toBe('/run');
+  const form = new URLSearchParams(request.postData() ?? '');
+  expect(form.get('project[template]')).toBe('node');
+  expect(form.get('project[files][src/main.js]')?.replaceAll('\r\n', '\n')).toBe(
+    await code.textContent(),
+  );
+  const manifest = JSON.parse(form.get('project[files][package.json]') ?? '{}');
+  expect(manifest).toMatchObject({
+    scripts: { start: 'vite' },
+    dependencies: { '@mk7s/holochart': expect.any(String), three: expect.any(String) },
+  });
 });
 
 test('a gallery example exports a widescreen projector slide', async ({ page }, testInfo) => {

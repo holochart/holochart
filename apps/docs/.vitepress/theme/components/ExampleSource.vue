@@ -7,6 +7,7 @@ import {
   pythonDownload,
   type ExampleArtifacts,
 } from '../example-artifacts.ts';
+import ExampleStackBlitz from './ExampleStackBlitz.vue';
 const props = defineProps<{ id: string; entry?: ExampleArtifacts }>();
 const record = shallowRef<ExampleArtifacts | undefined>(props.entry);
 const language = ref('typescript');
@@ -145,6 +146,13 @@ onUnmounted(() => {
       <button type="button" :disabled="!source" @click="copy">
         {{ copied ? 'Copied' : 'Copy complete source' }}
       </button>
+      <ExampleStackBlitz
+        v-if="language !== 'python' && record?.standalone"
+        :title="record.title"
+        :source="source"
+        :dependencies="record.standalone.dependencies"
+        @status="error = $event"
+      />
       <a
         v-if="active"
         :href="withBase(active.file)"

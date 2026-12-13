@@ -92,47 +92,65 @@ async function share(
 </script>
 
 <template>
-  <details class="example-share">
-    <summary>Share</summary>
-    <div class="example-share-panel">
-      <p>Private links do not upload the chart and show a generic preview in other apps.</p>
-      <button type="button" :disabled="busy" @click="share('copy')">Copy private link</button>
-      <label
-        ><input v-model="countLink" type="checkbox" /> Include this action in anonymous
-        totals</label
-      >
-      <button type="button" :disabled="busy" @click="share('playground')">
-        Open in playground
-      </button>
-      <button type="button" :disabled="busy" @click="share('publish')">
-        Publish or get embed code…
-      </button>
-      <SlideExportOptions v-model="exportLook" :disabled="busy" />
-      <button type="button" :disabled="busy" @click="share('slide')">Copy for slides</button>
-      <button v-if="slidePngRetry" type="button" :disabled="busy" @click="share('slide-png')">
-        Copy slide as PNG only
-      </button>
-      <button type="button" :disabled="busy" @click="share('png')">Download PNG</button>
-      <button type="button" :disabled="busy" @click="share('svg')">Download SVG</button>
-      <button type="button" :disabled="busy" @click="share('pptx')">Download PowerPoint</button>
-      <input
-        v-if="link"
-        aria-label="Private link"
-        readonly
-        :value="link"
-        @focus="($event.target as HTMLInputElement).select()"
-      />
-      <p v-if="status" role="status">{{ status }}</p>
-    </div>
-  </details>
+  <div class="example-share-actions">
+    <button type="button" class="example-playground" :disabled="busy" @click="share('playground')">
+      Open in playground
+    </button>
+    <details class="example-share">
+      <summary>Share</summary>
+      <div class="example-share-panel">
+        <p>Private links do not upload the chart and show a generic preview in other apps.</p>
+        <button type="button" :disabled="busy" @click="share('copy')">Copy private link</button>
+        <label
+          ><input v-model="countLink" type="checkbox" /> Include this action in anonymous
+          totals</label
+        >
+        <button type="button" :disabled="busy" @click="share('publish')">
+          Publish or get embed code…
+        </button>
+        <SlideExportOptions v-model="exportLook" :disabled="busy" />
+        <button type="button" :disabled="busy" @click="share('slide')">Copy for slides</button>
+        <button v-if="slidePngRetry" type="button" :disabled="busy" @click="share('slide-png')">
+          Copy slide as PNG only
+        </button>
+        <button type="button" :disabled="busy" @click="share('png')">Download PNG</button>
+        <button type="button" :disabled="busy" @click="share('svg')">Download SVG</button>
+        <button type="button" :disabled="busy" @click="share('pptx')">Download PowerPoint</button>
+        <input
+          v-if="link"
+          aria-label="Private link"
+          readonly
+          :value="link"
+          @focus="($event.target as HTMLInputElement).select()"
+        />
+      </div>
+    </details>
+    <p v-if="status" class="example-share-status" role="status">{{ status }}</p>
+  </div>
 </template>
 
 <style scoped>
+.example-share-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0.5rem 0;
+}
+.example-playground {
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 6px;
+  padding: 5px 12px;
+  color: var(--vp-c-brand-1);
+}
+.example-share-status {
+  width: 100%;
+  margin: 0;
+}
 .example-share {
   position: relative;
   z-index: 3;
   width: max-content;
-  margin: 0.5rem 0;
 }
 .example-share summary {
   cursor: pointer;

@@ -37,6 +37,7 @@
     "@mk7s/holochart-render": "workspace:*",
     "@mk7s/holochart-runtime": "workspace:*",
     "@mk7s/holochart-themes": "workspace:*",
+    "@stackblitz/sdk": "1.11.1",
     "apache-arrow": "17.0.0",
     "three": "catalog:",
     "vue": "3.5.43"

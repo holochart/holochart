@@ -15,6 +15,10 @@ Choose **Sample data** and select **Load sample** to open a figure in the JSON e
 The flower measurements, closing prices, and distributions use generated data you can edit and
 share.
 
+On a [gallery example](/gallery/), choose **Open in playground** to edit the live figure here.
+Use **Open in StackBlitz** next to the complete JavaScript source to open that example as a Vite
+project on StackBlitz.
+
 For a Plotly figure, select **Plotly JSON**, paste the figure, and choose **Run figure**. Compare
 the original Plotly chart with the converted Holochart. The original preview loads inline data
 and images. Charts that depend on remote tiles or images may appear incomplete.
