@@ -1694,7 +1694,7 @@ export interface MirrorFrame extends AxisFrame {
 }
 
 // @internal
-export const MODEBAR_BUILTIN_BUTTONS: readonly ["toImage", "share", "copyImage", "downloadCsv", "zoom2d", "pan2d", "select2d", "lasso2d", "zoomIn2d", "zoomOut2d", "autoScale2d", "resetScale2d", "hoverClosestCartesian", "hoverCompareCartesian", "toggleSpikelines", "drawline", "drawopenpath", "drawclosedpath", "drawcircle", "drawrect", "eraseshape"];
+export const MODEBAR_BUILTIN_BUTTONS: readonly ["toImage", "share", "copyImage", "downloadCsv", "zoom2d", "pan2d", "select2d", "lasso2d", "zoomIn2d", "zoomOut2d", "autoScale2d", "resetScale2d", "hoverClosestCartesian", "hoverCompareCartesian", "toggleHover", "hoverClosest3d", "resetViews", "resetSankeyGroup", "toggleSpikelines", "drawline", "drawopenpath", "drawclosedpath", "drawcircle", "drawrect", "eraseshape"];
 
 // @internal
 export const MODEBAR_ZOOM_IN_FACTOR = 0.5;
@@ -1706,6 +1706,8 @@ export const MODEBAR_ZOOM_OUT_FACTOR = 2;
 export interface ModebarActiveState {
     readonly dragmode?: unknown;
     readonly hovermode?: unknown;
+    // (undocumented)
+    readonly sceneHover?: boolean;
     readonly spikelines?: boolean;
 }
 
@@ -1789,6 +1791,8 @@ export interface ModebarChartLike {
     readonly layout: Readonly<Record<string, unknown>>;
     // (undocumented)
     relayout(update: ModebarLayoutUpdate): Promise<unknown>;
+    // (undocumented)
+    restyle?(...args: Parameters<Chart['restyle']>): Promise<unknown>;
     // (undocumented)
     toImage?(options: {
         format: 'png';
@@ -1918,6 +1922,7 @@ export interface ModebarResolveInput {
         readonly untrusted?: unknown;
     };
     readonly hasCartesian: boolean;
+    readonly hasSankey?: boolean;
     readonly hasSelectable: boolean;
     readonly layoutModebar?: undefined | {
         readonly add?: unknown;

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import pngjs from 'pngjs';
+import type { Chart } from '../../packages/runtime/src/chart.ts';
 import { dragBetween, events, openInteraction, ranges, toPage, waitForEvent } from './helpers.ts';
 
 const { PNG } = pngjs;
@@ -167,9 +168,22 @@ test('dragging the arrow head moves the anchor (x / y); the pixel tail follows',
 test('clicking a captureevents annotation emits clickannotation', async ({ page }) => {
   const p = await toPage(page, 1, 40);
   await events(page, true);
+  await page.evaluate(() => {
+    const { chart } = (window as unknown as { __interaction: { chart: Chart } }).__interaction;
+    const clicked = new Promise((resolve) => {
+      chart.once('plotly_clickannotation', ({ index, event }) =>
+        resolve({ index, pointer: event instanceof PointerEvent }),
+      );
+    });
+    Object.assign(window, { annotationClick: clicked });
+  });
   await page.mouse.click(p.x, p.y);
   const click = await waitForEvent(page, 'clickannotation');
   expect(click.payload['index']).toBe(2);
+  const alias = await page.evaluate(
+    () => (window as unknown as { annotationClick: Promise<unknown> }).annotationClick,
+  );
+  expect(alias).toEqual({ index: 2, pointer: true });
   // plotly.js: `annotation` is the input object, `fullAnnotation` the defaulted one.
   expect(click.payload['annotation']).toEqual({
     x: 1,

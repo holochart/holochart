@@ -486,7 +486,9 @@ view is announced (the longitude and latitude in the middle of the map, and the 
 cursor on a point or a region, its subplot gets the keys; without a cursor, every geo subplot
 does.
 
-There are no modebar buttons for maps yet.
+The geo modebar offers **Zoom in**, **Zoom out** and **Reset** for the visible geo subplots.
+Use `zoomInGeo`, `zoomOutGeo` and `resetGeo` in `config.modeBarButtonsToRemove` or
+`layout.modebar.remove` to hide individual controls.
 
 ## Several maps and other subplots
 
@@ -680,9 +682,8 @@ plotly.js 4.1.1, where `fitbounds` defaults to `'locations'`). The differences:
   `dtick` that is not a positive number draws no lines.
 - **`scope: 'usa'` with another projection** than Albers USA is drawn, turned to the middle of
   its range; Plotly throws.
-- **Modebar buttons** for maps (zoom in, zoom out, reset) are not there yet. The
-  [view keys](#keyboard) are Holochart's own.
-- Tile maps (`layout.map`, `scattermap`, `choroplethmap`, `densitymap`) are not available.
+- The [view keys](#keyboard) are Holochart's own.
+- [Tile maps](/guides/tile-maps) use `layout.map` and a separate MapLibre package.
 
 The trace pages list what differs per trace:
 [scattergeo](/charts/maps/scattergeo#plotly-migration-notes) and

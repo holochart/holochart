@@ -94,6 +94,77 @@ afterEach(() => {
 });
 
 describe('modebar view', () => {
+  it('toggles 3D hover independently and resets the available subplot views', () => {
+    const chart = fakeChart({
+      modeBarButtonsToAdd: ['hoverClosest3d', 'toggleHover', 'resetViews'],
+    });
+    const resetCamera = vi.fn();
+    const resetMap = vi.fn();
+    const resetGeo = vi.fn();
+    const defaults = {
+      scene: { hovermode: 'closest' },
+      scene2: { hovermode: false },
+      _modebarButtons: [
+        [{ name: 'resetCameraLastSave3d', click: resetCamera }],
+        [{ name: 'resetViewMap', click: resetMap }],
+        [{ name: 'resetGeo', click: resetGeo }],
+      ],
+    };
+    const view = createModebarView(chart, context(chart, defaults));
+    const scene = button(view.toolbar, 'hoverClosest3d');
+    expect(scene.getAttribute('aria-pressed')).toBe('true');
+    scene.click();
+    expect(chart.relayout).toHaveBeenLastCalledWith({
+      'scene.hovermode': false,
+      'scene2.hovermode': false,
+    });
+
+    view.update(context(chart, { ...defaults, hovermode: false }));
+    button(view.toolbar, 'toggleHover').click();
+    expect(chart.relayout).toHaveBeenLastCalledWith({
+      hovermode: 'closest',
+      'scene.hovermode': 'closest',
+      'scene2.hovermode': 'closest',
+    });
+
+    button(view.toolbar, 'resetViews').click();
+    expect(chart.relayout).toHaveBeenLastCalledWith(
+      expect.objectContaining({ 'xaxis.range': [0, 10] }),
+    );
+    for (const reset of [resetCamera, resetMap, resetGeo]) expect(reset).toHaveBeenCalledTimes(1);
+  });
+
+  it('restores Sankey positions and groups for traces after reordering', () => {
+    const restyle = vi.fn(() => Promise.resolve());
+    const chart = { ...fakeChart(), restyle };
+    const left = {
+      type: 'sankey',
+      visible: true as const,
+      uid: 'left',
+      link: { source: [0], target: [1] },
+      node: { x: [0.1, 0.9], y: [0.2, 0.8], groups: [[0, 1]] },
+    };
+    const right = { ...left, uid: 'right', node: { x: [0.25, 0.75], y: [0.25, 0.75] } };
+    const view = createModebarView(chart, context(chart, {}, [left, right]));
+    view.update(context(chart, {}, [right, { ...left, node: { x: [], y: [], groups: [] } }]));
+    button(view.toolbar, 'resetSankeyGroup').click();
+    expect(restyle).toHaveBeenCalledExactlyOnceWith(
+      {
+        'node.x': [
+          [0.25, 0.75],
+          [0.1, 0.9],
+        ],
+        'node.y': [
+          [0.25, 0.75],
+          [0.2, 0.8],
+        ],
+        'node.groups': [null, [[0, 1]]],
+      },
+      [0, 1],
+      { gui: true },
+    );
+  });
+
   it('renders an accessible toolbar with the default cartesian buttons', () => {
     const chart = fakeChart();
     const view = createModebarView(chart, context(chart));

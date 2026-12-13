@@ -29,7 +29,7 @@ import {
 import {
   deepMerge,
   isPlainObject,
-  type AnyFigure,
+  type FigureInput,
   applyUirevision,
   diffFigures,
   type TraceInput,
@@ -88,7 +88,8 @@ export function updateChart(
 /** The update `react(figure)` makes, or `undefined` when nothing changed. */
 export function reactPlan(
   runtime: ChartState,
-  figure: AnyFigure,
+  figure: FigureInput,
+  notify?: true,
 ): ((plan: Plan) => void) | undefined {
   // Double-click "reset" returns to the ranges of the latest figure the app gave.
   runtime.initialAxes.clear();
@@ -105,6 +106,7 @@ export function reactPlan(
   return (plan) => {
     runtime.figure = effective;
     plan.validate = true;
+    if (notify) plan.after.push(() => runtime.events.emit('react', figure));
     if (diff.configChanged) {
       plan.full = plan.remount = true;
       return;

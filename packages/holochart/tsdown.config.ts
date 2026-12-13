@@ -53,9 +53,10 @@ function scriptFontFilesPlugin() {
   };
 }
 
-/** Use the classic table companion and inline the other trace renderers. */
+/** Use classic table and Sankey companions and inline the other trace renderers. */
 function scriptTraceRendererPlugin() {
   const table = JSON.stringify(source('./src/iife/table.ts'));
+  const sankey = JSON.stringify(source('./src/iife/sankey.ts'));
   return {
     name: 'holochart:script-trace-renderer',
     load: {
@@ -71,6 +72,13 @@ function scriptTraceRendererPlugin() {
             export const tableRenderer = createLazyTraceRenderer('table', () =>
               loadTableView().then(module => module.tableRenderer));
             export const loadTableA11y = () => loadTableView().then(module => module.tableA11y);
+          `;
+        if (family === 'sankey')
+          return `
+            import { createLazyTraceRenderer } from '@mk7s/holochart-runtime/view';
+            import { loadSankeyView } from ${sankey};
+            export const sankeyRenderer = createLazyTraceRenderer('sankey', () =>
+              loadSankeyView().then(module => module.sankeyRenderer));
           `;
         const factory =
           family === 'contour'
@@ -271,6 +279,24 @@ export default defineConfig([
     plugins: [...productionPlugins()],
   },
   {
+    entry: { 'holochart-sankey': '../../scripts/build/iife-sankey-entry.ts' },
+    format: 'iife',
+    globalName: 'HolochartSankey',
+    platform: 'browser',
+    target: 'es2022',
+    minify: true,
+    dts: false,
+    clean: false,
+    outputOptions: {
+      entryFileNames: '[name].iife.min.js',
+      globals: ADDON_GLOBALS,
+      banner: addonBanner('holochart-sankey.iife.min.js'),
+    },
+    deps: { neverBundle: Object.keys(ADDON_GLOBALS), onlyBundle: false },
+    inputOptions: SOURCE_CONDITIONS,
+    plugins: [...productionPlugins()],
+  },
+  {
     entry: { 'holochart-share': '../components/src/modebar/share-menu.ts' },
     format: 'iife',
     globalName: 'HolochartShare',
@@ -307,7 +333,10 @@ export default defineConfig([
     clean: false,
     outputOptions: { entryFileNames: '[name].iife.min.js' },
     define: CLASSIC_EXPORT_DEFINE,
-    plugins: [...productionPlugins()],
+    plugins: [
+      ...productionPlugins(),
+      classicCompressPlugin('holochart-raster.iife.min.js', { sourcemap: false }),
+    ],
   },
   {
     entry: { 'holochart-selection': '../components/src/selections/view.ts' },

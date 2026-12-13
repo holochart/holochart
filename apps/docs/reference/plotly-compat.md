@@ -848,9 +848,10 @@ here.
   `chart.on`), not on the element. See
   [Coming from Plotly](/getting-started/from-plotly#the-same-chart-side-by-side).
 - `unhover` carries an empty `points` list. Plotly sends the points that were hovered.
-- `plotly_autosize`, `plotly_react`, `plotly_update`, `plotly_beforeexport`,
-  `plotly_afterexport`, `plotly_exportfail` and `plotly_framework` are not emitted. `resize`
-  takes the place of `plotly_autosize`.
+- `plotly_autosize` follows size changes from `chart.resize()` and responsive container
+  measurements. `resize` also reports the new dimensions. `plotly_update` follows
+  `chart.updateAttributes`, alongside its `restyle` and `relayout` events. An editable shape
+  emits Holochart's `clickshape` event, with `plotly_clickshape` available as an alias.
 - A `click` listener that returns `false` cancels a sunburst, treemap or icicle drill-down. The
   drill-down is a `restyle` of `level` and emits `restyle`; Plotly animates it with `animate`.
 - A `parcoords` brush also writes the new `constraintrange` into the figure; Plotly only emits
@@ -858,8 +859,8 @@ here.
   order changed.
 - Selection events of polar subplots have no `range` or `lassoPoints`, and a histogram's lists
   one point per selected sample where Plotly lists one per bin.
-- `toImage` and `downloadImage` make PNG, JPEG and WebP images. There is no SVG export. Sliders,
-  update menus and the modebar are page elements and are not in the image.
+- `toImage` and `downloadImage` support PNG, JPEG, WebP, SVG, PDF and PPTX. Exports omit
+  page controls such as sliders, update menus and the modebar. See [Exporting images](/guides/export).
 - Promises of interrupted animations settle, rejecting with an `Error` named
   `AnimationInterrupted`. Plotly's may never settle, or reject with `undefined`. See
   [Transitions](/fundamentals/transitions-animation#differences-from-plotly).
@@ -920,7 +921,9 @@ here.
   scope files are cut at the box.
 - The graticule keeps its last meridian unless it is the first one again; Plotly drops the last
   meridian of every map.
-- There are no modebar buttons for maps yet. Tile maps (`layout.map`) are not available.
+- Geographic maps and tile maps both provide zoom and reset buttons. Tile-map figures use
+  `layout.map` and `import '@mk7s/holochart/map'`. The tile-map controls also accept the legacy
+  `*Mapbox` names. See [Tile maps](/guides/tile-maps#compatibility).
 - See [Maps](/fundamentals/maps#plotly-compatibility) for the rest.
 
 ### 3D scenes

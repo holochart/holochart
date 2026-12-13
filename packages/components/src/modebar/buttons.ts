@@ -33,6 +33,10 @@ export const MODEBAR_BUILTIN_BUTTONS = [
   'resetScale2d',
   'hoverClosestCartesian',
   'hoverCompareCartesian',
+  'toggleHover',
+  'hoverClosest3d',
+  'resetViews',
+  'resetSankeyGroup',
   'toggleSpikelines',
   'drawline',
   'drawopenpath',
@@ -131,6 +135,8 @@ export interface ModebarResolveInput {
   readonly hasCartesian: boolean;
   /** Some visible trace's module can select points (`selectPoints`). */
   readonly hasSelectable: boolean;
+  /** A visible Sankey trace whose initial node layout can be restored. */
+  readonly hasSankey?: boolean;
   /** Every cartesian axis is `fixedrange` (drops zoom/pan and the zoom group, like Plotly). */
   readonly allAxesFixed?: boolean;
   /** Groups of subplot buttons (`fullLayout._modebarButtons`), after the cartesian groups. */
@@ -177,6 +183,18 @@ const BUILTINS: Readonly<Record<ModebarBuiltinName, BuiltinSpec>> = {
     kind: 'hovermode',
     hovermode: 'x',
   },
+  toggleHover: {
+    title: 'Toggle show closest data on hover',
+    icon: modebarIcons.tooltip,
+    kind: 'toggle',
+  },
+  hoverClosest3d: {
+    title: 'Toggle show closest data on hover',
+    icon: modebarIcons.tooltip,
+    kind: 'toggle',
+  },
+  resetViews: { title: 'Reset views', icon: modebarIcons.home, kind: 'action' },
+  resetSankeyGroup: { title: 'Reset view', icon: modebarIcons.home, kind: 'action' },
   toggleSpikelines: { title: 'Toggle Spike Lines', icon: modebarIcons.spikelines, kind: 'toggle' },
   drawline: {
     title: 'Draw line',
@@ -233,48 +251,40 @@ const ALIASES: ReadonlyMap<string, readonly ModebarBuiltinName[]> = (() => {
     autoscale: ['autoScale2d'],
     resetscale: ['resetScale2d'],
     hoverclosest: ['hoverClosestCartesian'],
+    hoverclosestgl2d: ['hoverClosestCartesian'],
+    hoverclosestgeo: ['toggleHover'],
+    hoverclosestpie: ['toggleHover'],
     hovercompare: ['hoverCompareCartesian'],
     v1hovermode: ['hoverClosestCartesian', 'hoverCompareCartesian'],
+    resetview: ['resetViews'],
   };
   for (const [alias, names] of Object.entries(extra)) map.set(alias, names);
   return map;
 })();
 
 /**
- * Plotly button names (lower-cased) without a built-in implementation here. A subplot owner can
- * provide one. Otherwise removing them is silently fine and adding them warns.
+ * Plotly buttons supplied by the plot type rather than by the modebar itself.
  */
-const UNSUPPORTED = new Set(
+const SUBPLOT_ONLY = new Set(
   [
-    'sendDataToCloud',
-    'editInChartStudio',
     'zoom3d',
     'pan3d',
     'orbitRotation',
     'tableRotation',
     'resetCameraDefault3d',
     'resetCameraLastSave3d',
-    'hoverClosest3d',
     'zoomInGeo',
     'zoomOutGeo',
     'resetGeo',
-    'hoverClosestGeo',
-    'hoverClosestGl2d',
-    'hoverClosestPie',
-    'toggleHover',
-    'resetViews',
     'resetViewMapbox',
     'resetViewMap',
     'zoomInMapbox',
     'zoomOutMapbox',
     'zoomInMap',
     'zoomOutMap',
-    'resetSankeyGroup',
-    'togglehover',
-    'resetview',
-    'resetviews',
   ].map((n) => n.toLowerCase()),
 );
+const UNSUPPORTED = new Set(['senddatatocloud', 'editinchartstudio']);
 
 /** Shape-drawing buttons: added by name only, into the drag group (Plotly's `DRAW_MODES`). */
 const DRAW_BUTTONS: ReadonlySet<ModebarBuiltinName> = new Set([
@@ -354,7 +364,7 @@ export function resolveModebarButtons(input: ModebarResolveInput): ModebarButton
     removedAny.add(lower);
     const hit = ALIASES.get(lower);
     if (hit) for (const name of hit) removed.add(name);
-    else if (!UNSUPPORTED.has(lower)) removedOther.add(lower);
+    else if (!UNSUPPORTED.has(lower) && !SUBPLOT_ONLY.has(lower)) removedOther.add(lower);
   }
 
   const added = new Set<ModebarBuiltinName>();
@@ -369,7 +379,13 @@ export function resolveModebarButtons(input: ModebarResolveInput): ModebarButton
       if (hit) for (const name of hit) added.add(name);
       else if (hasSubplotButton(lower))
         continue; // A registered subplot button is already shown.
-      else if (UNSUPPORTED.has(lower)) {
+      else if (SUBPLOT_ONLY.has(lower)) {
+        warnOnce(
+          `modebar:add:${lower}`,
+          `[holochart] modebar button '${raw}' requires its subplot or trace.`,
+          warn,
+        );
+      } else if (UNSUPPORTED.has(lower)) {
         warnOnce(
           `modebar:add:${lower}`,
           `[holochart] modebar button '${raw}' is not supported yet.`,
@@ -438,6 +454,9 @@ export function resolveModebarButtons(input: ModebarResolveInput): ModebarButton
         .map((b) => ({ ...customButton(b), subplot: b })),
     );
   }
+  const viewButtons: ModebarBuiltinName[] = ['toggleHover', 'hoverClosest3d', 'resetViews'];
+  groups.push(keep(viewButtons.filter((n) => added.has(n))));
+  if (input.hasSankey) groups.push(keep(['resetSankeyGroup']));
 
   const seen = new Set<string>();
   const custom: ModebarButton[] = [];
@@ -459,6 +478,7 @@ export interface ModebarActiveState {
   readonly hovermode?: unknown;
   /** Spike lines are on (some cartesian axis has `showspikes: true`). */
   readonly spikelines?: boolean;
+  readonly sceneHover?: boolean;
 }
 
 /**
@@ -483,7 +503,10 @@ export function modebarButtonActive(
         state.hovermode === 'y unified'
       );
     case 'toggle':
-      return state.spikelines === true;
+      if (button.builtin === 'toggleHover') return state.hovermode !== false;
+      return button.builtin === 'hoverClosest3d'
+        ? state.sceneHover === true
+        : state.spikelines === true;
     default:
       return undefined;
   }

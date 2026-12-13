@@ -2,7 +2,7 @@
  * Chart events (plan §7.5). Listeners may use the Plotly names too: `'plotly_relayout'` is an
  * alias of `'relayout'`, so code ported from Plotly keeps working.
  */
-import type { FullTrace } from '@mk7s/holochart-core';
+import type { FigureInput, FullTrace } from '@mk7s/holochart-core';
 import { reportUserError, type FrameInfo } from '@mk7s/holochart-render';
 import type { AnimatingFrameEvent } from './anim/types.ts';
 import type { AxisInfo } from './contracts.ts';
@@ -113,6 +113,8 @@ export interface AnnotationEventData {
 
 /** Event payloads by name (plan §7.5). */
 export interface ChartEvents {
+  /** The chart has mounted its drawing and interaction layers. */
+  framework: undefined;
   /** The pipeline finished and the frame is drawn (after every update call). */
   afterplot: undefined;
   /** Around every rendered frame (ADR-007); the payload object is reused between frames. */
@@ -120,6 +122,13 @@ export interface ChartEvents {
   afterrender: FrameInfo;
   /** After a restyle: the edits and the trace indices they applied to. */
   restyle: { readonly update: AttributeUpdate; readonly traces: readonly number[] };
+  /** A composite `updateAttributes` call completed. */
+  update: {
+    readonly data: readonly [edits: AttributeUpdate, traces: readonly number[]];
+    readonly layout: AttributeUpdate;
+  };
+  /** A replacement figure passed to `react` has been drawn. */
+  react: FigureInput;
   /**
    * After `extendTraces` / `prependTraces` has been drawn (Plotly emits `plotly_redraw` then; it
    * has no dedicated extend event). The payload repeats the call's arguments.
@@ -134,6 +143,8 @@ export interface ChartEvents {
   relayout: AttributeUpdate;
   /** The figure size changed (container resize with `config.responsive`, or a relayout). */
   resize: { readonly width: number; readonly height: number };
+  /** A manual or responsive container measurement changed the figure size. */
+  autosize: undefined;
   /**
    * During a drag or scroll zoom / pan (throttled to animation frames): the axis ranges shown so far,
    * as `relayout` edits (`'xaxis.range[0]'`, …). A `relayout` follows when the gesture ends.
@@ -170,6 +181,13 @@ export interface ChartEvents {
   deselect: undefined;
   /** A click on an annotation with `captureevents` (E5.4). */
   clickannotation: AnnotationEventData;
+  /** A click on a shape that can be edited. */
+  clickshape: {
+    readonly index: number;
+    readonly shape: unknown;
+    readonly fullShape: object;
+    readonly event?: Event;
+  };
   /** Legend item clicked; a listener returning `false` cancels the default toggle. */
   legendclick: LegendEventData;
   legenddoubleclick: LegendEventData;
@@ -187,6 +205,12 @@ export interface ChartEvents {
   transitioned: undefined;
   /** A transition was cut short by another one (it jumps to its end state). */
   transitioninterrupted: undefined;
+  /** Image export is about to draw the figure offscreen. */
+  beforeexport: undefined;
+  /** An image was encoded or a browser download was requested. */
+  afterexport: undefined;
+  /** Image export failed. The same error rejects the export promise. */
+  exportfail: unknown;
   webglcontextlost: undefined;
   webglcontextrestored: undefined;
   /** The chart was destroyed (`chart.destroy()` / `purge(el)`). */
@@ -194,6 +218,9 @@ export interface ChartEvents {
 }
 
 export type ChartEventName = keyof ChartEvents;
+type EventWithoutPayload = {
+  [K in ChartEventName]: ChartEvents[K] extends undefined ? K : never;
+}[ChartEventName];
 
 /** An event name, or its Plotly alias (`plotly_<name>`). */
 export type ChartEventKey = ChartEventName | `plotly_${ChartEventName}`;
@@ -209,7 +236,7 @@ export type ChartListener<K extends ChartEventKey> = (
 type AnyListener = (payload: never) => unknown;
 
 function canonical(key: string): string {
-  return key.startsWith('plotly_') ? key.slice(7) : key;
+  return key.replace(/^plotly_/, '');
 }
 
 /** A typed emitter with `on`/`off`/`once`; listeners may unsubscribe during dispatch. */
@@ -243,9 +270,12 @@ export class ChartEmitter {
     if (!list) return;
     const i = list.lastIndexOf(listener as AnyListener);
     if (i < 0) return;
-    const next = [...list.slice(0, i), ...list.slice(i + 1)];
-    if (next.length > 0) this.#listeners.set(name, next);
-    else this.#listeners.delete(name);
+    if (list.length === 1) this.#listeners.delete(name);
+    else
+      this.#listeners.set(
+        name,
+        list.filter((_, index) => index !== i),
+      );
   }
 
   has(type: ChartEventName): boolean {
@@ -256,7 +286,9 @@ export class ChartEmitter {
    * Call every listener of `type`; `false` when any of them returned `false` (cancel). A listener
    * that throws does not stop the others or the chart: its error is reported (`reportError`).
    */
-  emit<K extends ChartEventName>(type: K, payload: ChartEvents[K]): boolean {
+  emit<K extends ChartEventName>(type: K, payload: ChartEvents[K]): boolean;
+  emit(type: EventWithoutPayload): boolean;
+  emit(type: ChartEventName, payload?: unknown): boolean {
     if (type === 'hover') this.hovered = (payload as PointerEventData).points;
     else if (type === 'unhover') this.hovered = [];
     const list = this.#listeners.get(type);
@@ -264,7 +296,7 @@ export class ChartEmitter {
     let proceed = true;
     for (const listener of list) {
       try {
-        if ((listener as (p: ChartEvents[K]) => unknown)(payload) === false) proceed = false;
+        if ((listener as (p: unknown) => unknown)(payload) === false) proceed = false;
       } catch (error) {
         reportUserError(error);
       }

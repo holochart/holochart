@@ -1522,6 +1522,12 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     file: 'packages/holochart/dist/holochart-table.iife.min.js',
   },
   {
+    id: 'iife-sankey',
+    name: '@mk7s/holochart Sankey trace renderer companion IIFE (on demand)',
+    limit: '13.5 kB',
+    file: 'packages/holochart/dist/holochart-sankey.iife.min.js',
+  },
+  {
     id: 'headless-optional-traces',
     name: 'Optional trace add-on for headless export (on demand)',
     limit: '135 kB',

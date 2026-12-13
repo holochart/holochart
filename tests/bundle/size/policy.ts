@@ -1413,6 +1413,14 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
       'V2-F5 loads the classic table renderer when a visible table first draws. The companion includes formatted descriptions and keyboard scrolling and measures 8.11 kB minified plus level-9 gzip. The initial classic script keeps its existing budget.',
   },
   {
+    id: 'iife-sankey',
+    from: 'new',
+    to: '13.5 kB',
+    date: '2026-12-13',
+    cause:
+      'V2-F3 defers classic Sankey drawing to a first-use companion. It includes node and link primitives, drag handling and flow particles, and measures 13.13 kB with level-9 gzip on Node 22. The initial classic script keeps its existing budget.',
+  },
+  {
     id: 'headless-optional-traces',
     from: 'new',
     to: '135 kB',

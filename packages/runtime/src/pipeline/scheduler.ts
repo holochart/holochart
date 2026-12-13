@@ -136,7 +136,7 @@ function afterDraw(runtime: ChartState, plan: Plan, waiters: Waiter[]): void {
   }
   try {
     for (const emit of plan.after) emit();
-    if (!plan.tween) runtime.events.emit('afterplot', undefined);
+    if (!plan.tween) runtime.events.emit('afterplot');
   } finally {
     settle(runtime, waiters);
   }

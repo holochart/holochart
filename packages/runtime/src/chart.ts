@@ -266,24 +266,22 @@ export class Chart {
    * const png = await chart.toImage({ width: 1200, height: 600, scale: 2 });
    * ```
    */
-  toImage(options: ToImageOptions = {}): Promise<string> {
-    if (this.#state.destroyed) return Promise.reject(destroyedError());
-    const snapshot = captureExport(this.#state);
-    return import('./export/image.ts').then((m) =>
-      m.renderImage(m.figureExportSource(...snapshot), options),
-    );
+  toImage(options?: ToImageOptions): Promise<string> {
+    return this.#image(options);
   }
 
   /**
    * {@link toImage} and save the result as `<filename>.<format>` (default `newplot.png`) through a
    * download link (Plotly's `downloadImage`). Resolves to the file name.
    */
-  downloadImage(options: DownloadImageOptions = {}): Promise<string> {
+  downloadImage(options?: DownloadImageOptions): Promise<string> {
+    return this.#image(options, true);
+  }
+
+  #image(options: DownloadImageOptions = {}, download?: true): Promise<string> {
     if (this.#state.destroyed) return Promise.reject(destroyedError());
     const snapshot = captureExport(this.#state);
-    return import('./export/image.ts').then((m) =>
-      m.downloadImage(m.figureExportSource(...snapshot), options),
-    );
+    return import('./export/image.ts').then((m) => m.chartImage(this, snapshot, options, download));
   }
 
   /**
@@ -526,7 +524,7 @@ export class Chart {
   /** Clear every selection, `layout.selections` included (emits `deselect` when there was one). */
   clearSelection(): Promise<Chart> {
     const had = clearSelection(this.#state);
-    if (had) this.#state.events.emit('deselect', undefined);
+    if (had) this.#state.events.emit('deselect');
     return schedule(this.#state, () => undefined);
   }
 
@@ -598,6 +596,9 @@ export class Chart {
       const layoutEdit = prepareLayout(this.#state, layoutUpdate);
       commitRestyle(this.#state, plan, traceEdits, traceUpdate, indices);
       commitLayout(this.#state, plan, layoutEdit);
+      plan.after.push(() =>
+        this.emit('update', { data: [traceUpdate, indices], layout: layoutEdit?.edits ?? {} }),
+      );
     });
   }
 
@@ -620,7 +621,7 @@ export class Chart {
     if (isPlainObject(figure.layout) && isPlainObject(figure.layout['transition'])) {
       return withAnimation(this.#state, (a) => a.react(figure));
     }
-    const apply = reactPlan(this.#state, figure);
+    const apply = reactPlan(this.#state, figure, true);
     return apply ? schedule(this.#state, apply) : Promise.resolve(this);
   }
 
@@ -740,7 +741,7 @@ export class Chart {
     this.#state.unsubscribeFonts = undefined;
     clearObjects(this.#state);
     unmount(this.#state);
-    this.#state.events.emit('destroy', undefined);
+    this.#state.events.emit('destroy');
     this.#state.events.clear();
     if (CHARTS.get(this.element) === this) CHARTS.delete(this.element);
   }
@@ -757,11 +758,7 @@ export class Chart {
  * await chart.restyle({ 'marker.color': 'crimson' });
  * ```
  */
-export function createChart(
-  el: HTMLElement,
-  figure: FigureInput = {},
-  options: ChartOptions = {},
-): Chart {
+export function createChart(el: HTMLElement, figure?: FigureInput, options?: ChartOptions): Chart {
   return new Chart(el, figure, options);
 }
 

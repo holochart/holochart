@@ -172,8 +172,11 @@ describe('react with layout.transition (E7.3)', () => {
   it('interpolates numbers frame by frame and ends exactly on the new figure', async () => {
     const c = await make(base([1, 2, 3]));
     const log = events(c, ANIMATION_EVENTS);
+    const reacted = vi.fn();
+    c.on('plotly_react', reacted);
     let settled = false;
-    const done = c.react(base([5, 6, 7])).then(() => (settled = true));
+    const next = base([5, 6, 7]);
+    const done = c.react(next).then(() => (settled = true));
     await flush();
     expect(log).toEqual(['transitioning']);
     // Progress 0 is drawn first: the old values.
@@ -181,11 +184,13 @@ describe('react with layout.transition (E7.3)', () => {
     await steps(5); // 80 ms of 160: halfway
     expect(Array.from(last().y as ArrayLike<number>)).toEqual([3, 4, 5]);
     expect(settled).toBe(false);
+    expect(reacted).not.toHaveBeenCalled();
     await steps(6);
     await done;
     expect(last().y).toEqual([5, 6, 7]);
     expect(c.data[0]).toEqual(base([5, 6, 7]).data[0]);
     expect(log).toEqual(['transitioning', 'transitioned']);
+    expect(reacted).toHaveBeenCalledExactlyOnceWith(next);
   });
 
   it('interpolates attributes flagged animatable in the schema (trace opacity)', async () => {

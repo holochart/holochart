@@ -378,8 +378,15 @@ export class ShapesView implements ComponentView {
       event.cursor = CURSORS[mode] ?? `${mode.slice(7)}-resize`;
       if (event.type === 'down' && event.button === 0) {
         this.#drag = { index: g.index, mode, base: g, x0: event.x, y0: event.y, dx: 0, dy: 0 };
-      } else if (event.type === 'click' && this.#canActivate(g.shape)) {
-        this.#setActive(g.index);
+      } else if (event.type === 'click') {
+        const chart = findChart(this.#ctx);
+        chart?.emit('clickshape', {
+          index: g.index,
+          shape: (chart.layout['shapes'] as unknown[] | undefined)?.[g.index],
+          fullShape: g.shape,
+          ...(event.native ? { event: event.native } : {}),
+        });
+        if (this.#canActivate(g.shape)) this.#setActive(g.index);
       }
       return true;
     }

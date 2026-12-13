@@ -6,7 +6,7 @@ function button(name: string, title: string, zoomDelta: number, ...paths: string
   return {
     name,
     title,
-    aliases: [`${name.toLowerCase()}box`],
+    aliases: zoomDelta ? [`${name.toLowerCase()}box`] : ['resetviewmapbox', 'resetview'],
     icon: { paths },
     click(chart: Chart) {
       mapModebarAction.get(chart)?.(zoomDelta);

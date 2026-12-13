@@ -168,13 +168,19 @@ function* passes(
     mount(runtime, fullConfig, size);
     plan.full = true;
   }
+  if (!previousLayout || plan.remount) runtime.events.emit('framework');
   syncAutoTemplate(runtime, layout['template'] === 'auto');
   const root = requireRoot(runtime);
   const resized = size.width !== runtime.size.width || size.height !== runtime.size.height;
   if (resized) {
     root.resize(size.width, size.height);
     runtime.size = size;
-    if (!plan.full) plan.after.push(() => runtime.events.emit('resize', { ...size }));
+    if (!plan.full) {
+      plan.after.push(() => {
+        runtime.events.emit('resize', { ...size });
+        if (plan.resize) runtime.events.emit('autosize');
+      });
+    }
   }
 
   // Trace slots: a changed module (type) starts from scratch.

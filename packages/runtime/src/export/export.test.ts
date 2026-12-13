@@ -60,6 +60,19 @@ function offscreen(): { fake: FakeRenderer; params: WebGLRendererParameters } {
 }
 
 describe('chart.toImage', () => {
+  it('reports the start, success and failure of image export with Plotly aliases', async () => {
+    const c = chart({ data: [XY] });
+    await c.ready;
+    const seen: unknown[] = [];
+    c.on('plotly_beforeexport', () => seen.push('before'));
+    c.on('plotly_afterexport', () => seen.push('after'));
+    c.on('plotly_exportfail', (error) => seen.push(error));
+    await c.toImage();
+    const failure = await c.toImage({ width: 0 }).catch((error: unknown) => error);
+    expect(failure).toBeInstanceOf(RangeError);
+    expect(seen).toEqual(['before', 'after', 'before', failure]);
+  });
+
   it('renders offscreen at the chart size by default and resolves to a PNG data URL', async () => {
     const c = chart({ data: [XY] });
     await c.ready;

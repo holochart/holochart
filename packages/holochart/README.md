@@ -86,9 +86,9 @@ jsDelivr version ranges such as `@0.1` skip pre-releases: during the alpha, pin 
 
 The main script bundles its own copy of three.js and needs no import map. Load the 3D add-on
 after it for 3D scenes and traces. The classic build also requests fonts and feature scripts as
-needed. For example, the first visible `table` trace loads `holochart-table.iife.min.js` from the
-same directory as the main script. When self-hosting, serve the companion scripts and `fonts/`
-from the same release next to the main script.
+needed. The first visible `table` or `sankey` trace loads its renderer from `holochart-table.iife.min.js`
+or `holochart-sankey.iife.min.js`. When self-hosting, serve the companion scripts and `fonts/` from
+the same release next to the main script.
 
 The add-on registers the 3D modules into the main script's registry and adds the exports of
 `@mk7s/holochart-traces-3d` (`traces3d`, …) to `window.Holochart`. It contains no three.js, core,

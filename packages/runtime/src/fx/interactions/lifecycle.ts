@@ -119,7 +119,7 @@ export function component(
   ev.altKey = e?.altKey ?? false;
   ev.ctrlKey = e?.ctrlKey ?? false;
   ev.metaKey = e?.metaKey ?? false;
-  ev.native = type === 'click' || type === 'dblclick' ? undefined : e;
+  ev.native = e;
   ev.cursor = undefined;
   return state.host.dispatch(ev, only);
 }

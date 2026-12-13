@@ -14,9 +14,31 @@
  * WebGL context when the page already has one, and any number of exports use one between them.
  */
 import { isPlainObject, type FigureInput } from '@mk7s/holochart-core';
+import type { Chart } from '../chart.ts';
+import { figureExportSource } from '../pipeline/export-source.ts';
 import { loadRasterExport } from './raster-loader.ts';
 import type { DownloadImageOptions, ExportSource, ToImageOptions } from './types.ts';
 export { figureExportSource } from '../pipeline/export-source.ts';
+
+export async function chartImage(
+  chart: Chart,
+  snapshot: Parameters<typeof figureExportSource>,
+  options: DownloadImageOptions,
+  download?: true,
+): Promise<string> {
+  chart.emit('beforeexport', undefined);
+  try {
+    const image = await (download ? downloadImage : renderImage)(
+      figureExportSource(...snapshot),
+      options,
+    );
+    chart.emit('afterexport', undefined);
+    return image;
+  } catch (error) {
+    chart.emit('exportfail', error);
+    throw error;
+  }
+}
 
 /** A positive finite size, or `undefined`. */
 function size(value: unknown, what: string): number | undefined {

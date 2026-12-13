@@ -711,7 +711,11 @@ the subplot. **Done when** the bullet is ticked and the interaction suite clicks
 
 **Status (2026-12-08):** The geo package registers zoom in, zoom out and reset. Chromium
 clicked all three on a chart with two geo subplots and all six scene controls, including both
-camera resets. V2-E3 still owns the separate tile-map buttons.
+camera resets.
+
+**Tile maps (2026-12-13).** V2-F3 added the corresponding tile-map buttons and their legacy
+Mapbox names. Chromium, Firefox and WebKit verified zoom and reset on a chart with two tile maps.
+See V2-F3 in the [engineering backlog](backlogv2.md).
 
 ### BW-34 — Summary as alt text in exported images · S · M
 

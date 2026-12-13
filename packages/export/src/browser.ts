@@ -24,6 +24,7 @@ const GEO = 'holochart-geo.iife.min.js';
 const A11Y = 'holochart-a11y.iife.min.js';
 const KEYBOARD = 'holochart-keyboard.iife.min.js';
 const TABLE = 'holochart-table.iife.min.js';
+const SANKEY = 'holochart-sankey.iife.min.js';
 const RASTER = 'holochart-raster.iife.min.js';
 const SELECTION = 'holochart-selection.iife.min.js';
 const OBJECTS = 'holochart-objects.iife.min.js';
@@ -46,7 +47,7 @@ export async function browserBundleSource(): Promise<{ source: string; version: 
       if (error.code !== 'ENOENT') throw error;
       return ''; // Older bundles have the feature inline already.
     });
-  const [main, addon, geo, a11y, keyboard, table, raster, selection, objects, manifest] =
+  const [main, addon, geo, a11y, keyboard, table, sankey, raster, selection, objects, manifest] =
     await Promise.all([
       readFile(join(dir, MAIN), 'utf8'),
       readFile(join(dir, ADDON), 'utf8'),
@@ -54,6 +55,7 @@ export async function browserBundleSource(): Promise<{ source: string; version: 
       readFile(join(dir, A11Y), 'utf8'),
       readOptional(KEYBOARD),
       readOptional(TABLE),
+      readOptional(SANKEY),
       readOptional(RASTER),
       readOptional(SELECTION),
       readOptional(OBJECTS),
@@ -72,8 +74,11 @@ export async function browserBundleSource(): Promise<{ source: string; version: 
   const tableSource = table
     ? `\n;${table}\n;Holochart.__iife.provideTableView(HolochartTable);`
     : '';
+  const sankeySource = sankey
+    ? `\n;${sankey}\n;Holochart.__iife.provideSankeyView(HolochartSankey);`
+    : '';
   return {
-    source: `${main}\n;${addon}\n;${geo}\n;${a11y}\n;Holochart.__iife.provideA11yFeatures(HolochartA11y);${keyboardSource}${tableSource}${rasterSource}${selectionSource}\n;${objects}`,
+    source: `${main}\n;${addon}\n;${geo}\n;${a11y}\n;Holochart.__iife.provideA11yFeatures(HolochartA11y);${keyboardSource}${tableSource}${sankeySource}${rasterSource}${selectionSource}\n;${objects}`,
     version,
   };
 }

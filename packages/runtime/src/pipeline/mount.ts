@@ -72,8 +72,8 @@ export function mount(runtime: ChartState, config: FullConfig, size: Size): void
       events.emit('beforerender', info);
     }),
     root.on('afterrender', (info) => events.emit('afterrender', info)),
-    root.on('contextlost', () => events.emit('webglcontextlost', undefined)),
-    root.on('contextrestored', () => events.emit('webglcontextrestored', undefined)),
+    root.on('contextlost', () => events.emit('webglcontextlost')),
+    root.on('contextrestored', () => events.emit('webglcontextrestored')),
   ];
   // Without `responsive`, a chart created in a hidden or unsized container (an inactive tab, a
   // closed dialog) still takes the container's size once, when it first has one.

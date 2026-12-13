@@ -404,6 +404,7 @@ type ChartEventName = keyof ChartEvents;
 
 // @experimental
 interface ChartEvents {
+    afterexport: undefined;
     afterplot: undefined;
     // (undocumented)
     afterrender: FrameInfo;
@@ -412,13 +413,23 @@ interface ChartEvents {
     // Warning: (ae-forgotten-export) The symbol "AnimatingFrameEvent" needs to be exported by the entry point share.d.ts
     animatingframe: AnimatingFrameEvent;
     animationinterrupted: undefined;
+    autosize: undefined;
+    beforeexport: undefined;
     beforerender: FrameInfo;
     click: PointerEventData;
     // Warning: (ae-forgotten-export) The symbol "AnnotationEventData" needs to be exported by the entry point share.d.ts
     clickannotation: AnnotationEventData;
+    clickshape: {
+        readonly index: number;
+        readonly shape: unknown;
+        readonly fullShape: object;
+        readonly event?: Event;
+    };
     deselect: undefined;
     destroy: undefined;
     doubleclick: undefined;
+    exportfail: unknown;
+    framework: undefined;
     // Warning: (ae-forgotten-export) The symbol "PointerEventData" needs to be exported by the entry point share.d.ts
     hover: PointerEventData;
     icicleclick: HierarchyClickEventData;
@@ -426,6 +437,7 @@ interface ChartEvents {
     legendclick: LegendEventData;
     // (undocumented)
     legenddoubleclick: LegendEventData;
+    react: FigureInput;
     redraw: {
         readonly kind: 'extend' | 'prepend';
         readonly update: StreamUpdate;
@@ -453,6 +465,10 @@ interface ChartEvents {
     transitioninterrupted: undefined;
     treemapclick: HierarchyClickEventData;
     unhover: PointerEventData;
+    update: {
+        readonly data: readonly [edits: AttributeUpdate, traces: readonly number[]];
+        readonly layout: AttributeUpdate;
+    };
     // (undocumented)
     webglcontextlost: undefined;
     // (undocumented)

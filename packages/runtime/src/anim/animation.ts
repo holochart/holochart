@@ -302,7 +302,10 @@ export class Animation {
       apply,
       (full) => transitionOptions(full.fullLayout['transition']),
       false,
-    ).then(() => chart);
+    ).then((finished) => {
+      if (finished) chart.emit('react', figure);
+      return chart;
+    });
   }
 
   // ---- transitions -------------------------------------------------------------------------------

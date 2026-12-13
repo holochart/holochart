@@ -283,7 +283,7 @@ export interface ComponentPointerEvent {
   altKey: boolean;
   ctrlKey: boolean;
   metaKey: boolean;
-  /** The DOM event (absent for `click` / `dblclick`, which the runtime synthesizes). */
+  /** The DOM event behind the gesture, when present. */
   native: Event | undefined;
   /**
    * Set by a component on a `move` to choose the cursor (e.g. `'pointer'`). A view that returns

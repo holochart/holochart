@@ -196,6 +196,18 @@ describe('resolveModebarButtons', () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
+  it('recognizes the legacy hover names without adding duplicate controls', () => {
+    const warn = vi.fn();
+    const groups = cartesian({
+      config: {
+        modeBarButtonsToAdd: ['hoverClosestGl2d', 'hoverClosestGeo', 'hoverClosestPie'],
+      },
+      warn,
+    });
+    expect(names(groups).slice(-2)).toEqual([['hoverClosestCartesian'], ['toggleHover']]);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
   it('removes custom buttons by name and dedupes them', () => {
     const click = vi.fn();
     const groups = cartesian({
@@ -266,7 +278,7 @@ describe('resolveModebarButtons', () => {
     expect(warn).toHaveBeenCalledTimes(4);
     const messages = warn.mock.calls.map((c) => String(c[0])).join('\n');
     expect(messages).toContain("'zoomm'");
-    expect(messages).toContain("'orbitRotation' is not supported yet");
+    expect(messages).toContain("'orbitRotation' requires its subplot or trace");
     expect(messages).toContain('`click` function');
     expect(messages).toContain("'nothing'");
     expect(messages).not.toContain('sendDataToCloud');

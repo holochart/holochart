@@ -199,6 +199,12 @@ These are added by name only: `hoverClosestCartesian`, `hoverCompareCartesian`,
 `drawcircle`, `drawrect` and `eraseshape`. Charts with 3D scenes get a group of
 [camera buttons](/fundamentals/3d-scenes#controls).
 
+Add `toggleHover` to toggle hover across the chart, `hoverClosest3d` to toggle just the 3D
+scenes, or `resetViews` to reset the Cartesian axes and the saved geo, tile-map and scene
+cameras. `hoverClosestGl2d` is an alias for `hoverClosestCartesian`. The `hoverClosestGeo`
+and `hoverClosestPie` names use the chart's hover toggle. Sankey diagrams have a
+`resetSankeyGroup` button to restore their starting node positions and groups.
+
 Names are matched without regard to case. A name that matches no button is ignored.
 
 A custom button is an object with a `name` and a `click` function. `title` is its tooltip and

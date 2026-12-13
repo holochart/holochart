@@ -408,6 +408,7 @@ export type ChartEventName = keyof ChartEvents;
 
 // @public
 export interface ChartEvents {
+    afterexport: undefined;
     afterplot: undefined;
     // (undocumented)
     afterrender: FrameInfo;
@@ -415,17 +416,28 @@ export interface ChartEvents {
     animating: undefined;
     animatingframe: AnimatingFrameEvent;
     animationinterrupted: undefined;
+    autosize: undefined;
+    beforeexport: undefined;
     beforerender: FrameInfo;
     click: PointerEventData;
     clickannotation: AnnotationEventData;
+    clickshape: {
+        readonly index: number;
+        readonly shape: unknown;
+        readonly fullShape: object;
+        readonly event?: Event;
+    };
     deselect: undefined;
     destroy: undefined;
     doubleclick: undefined;
+    exportfail: unknown;
+    framework: undefined;
     hover: PointerEventData;
     icicleclick: HierarchyClickEventData;
     legendclick: LegendEventData;
     // (undocumented)
     legenddoubleclick: LegendEventData;
+    react: FigureInput;
     redraw: {
         readonly kind: 'extend' | 'prepend';
         readonly update: StreamUpdate;
@@ -451,6 +463,10 @@ export interface ChartEvents {
     transitioninterrupted: undefined;
     treemapclick: HierarchyClickEventData;
     unhover: PointerEventData;
+    update: {
+        readonly data: readonly [edits: AttributeUpdate, traces: readonly number[]];
+        readonly layout: AttributeUpdate;
+    };
     // (undocumented)
     webglcontextlost: undefined;
     // (undocumented)

@@ -332,11 +332,11 @@ export function click(state: InteractionState, e: PointerEvent, drag: Drag): voi
     if (component(state, 'dblclick', e)) return;
     if (drag.zone === undefined) return;
     if ((s.dragmode === 'select' || s.dragmode === 'lasso') && host.clearSelection()) {
-      host.events.emit('deselect', undefined);
+      host.events.emit('deselect');
     } else if (s.doubleClick !== false) {
       host.resetView(s.doubleClick);
     }
-    host.events.emit('doubleclick', undefined);
+    host.events.emit('doubleclick');
   }
 }
 
@@ -369,7 +369,7 @@ export function emitClick(
   }
   if (!s.clickSelect || pagedSelection?.click(state, e, drag, mode)) return;
   if (!finder.count) {
-    if (drag.zone === 'plot' && host.clearSelection()) host.events.emit('deselect', undefined);
+    if (drag.zone === 'plot' && host.clearSelection()) host.events.emit('deselect');
     return;
   }
   // Click-select: the clicked points; shift toggles them in the current selection.

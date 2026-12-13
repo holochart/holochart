@@ -2515,7 +2515,7 @@ reprojection costs 89–95 ms per frame against 2.3 ms for the shader path (spik
 - [ ] Close the residue lists; CI baselines for both packages.
 - [ ] Shader projection for flat maps if rotation at 50m must be smooth (ADR-025's condition).
 - [ ] Graph worker on the shared host (V2-B2); `graph3d` animated layout.
-- [ ] Modebar buttons for geo and 3D (V2-F3).
+- [x] Modebar buttons for geo and 3D (V2-F3).
 
 Acceptance: both packages drop `@experimental` from their public traces.
 
@@ -2597,14 +2597,14 @@ build alongside the browser test suite measured 47.0, 46.3 and 50.6 fps at 760 �
 same 39,389 rows on release. A CPU profile sampled more time in the chart update pipeline
 than in scanning and aggregating the selected rows. The 60 fps target remains open.
 
-### V2-F3 — Modebar and event completeness · P1 · M · 🟡 Tile-map controls verified (2026-12-13)
+### V2-F3 — Modebar and event completeness · P1 · M · ✅ Verified locally (2026-12-13)
 
-The scene and geo packages register their own modebar groups. The tile-map package and remaining
-events still need coverage.
+The scene, geo and tile-map packages register their own modebar groups. The remaining event and
+modebar aliases have focused coverage in Chromium, Firefox and WebKit.
 
 - [x] 3D scene and geo map buttons, registered by the packages that own the subplots (BW-33).
 - [x] Tile-map zoom and reset buttons on V2-E3 subplots, including legacy Mapbox names.
-- [ ] The missing events, with `plotly_*` aliases.
+- [x] The missing events, with `plotly_*` aliases.
 
 Acceptance: only `sendDataToCloud` and `editInChartStudio` remain in the unsupported set.
 
@@ -2616,6 +2616,28 @@ control tests. Five scatter-map fixtures matched their previous screen and expor
 Scatter-map drawing now loads at first use. The initial map bundle measures 140.77 kB of
 142 kB and the new view measures 2.13 kB of 2.35 kB. All 126 size gates and 37 API reports passed.
 [Plotly MapLibre migration guide](https://plotly.com/javascript/maplibre-migration/).
+
+**Event and modebar coverage (2026-12-13).** Chart mounting, container autosize, `react`,
+combined trace and layout updates, and image export expose `plotly_*` aliases. Editable shape
+clicks expose the shape index, input shape, defaulted shape and initiating event. Captured
+annotation clicks also carry the browser event. The view controls support the legacy hover
+names and camera resets. Sankey can restore the initial node positions and groups. Only
+`sendDataToCloud` and `editInChartStudio` remain unsupported.
+
+Twenty focused Chromium interactions passed, Firefox and WebKit each passed the three click
+and Sankey cases, and eight Chromium visual fixtures matched their baselines. The classic
+Sankey view loads once on first use. PNG export matched ESM, and the inlined browser bundle also
+exported PNG without fetching the companion. Node 22 passed all 127 size gates and all 37 API
+reports. The classic main script measures 707.40 kB of 712.5 kB, the Sankey companion 13.13 kB
+of 13.5 kB, and the raster companion 2,981 bytes of 3,000. When measured with Node 26's gzip,
+core plus scatter is 20 bytes over its 163,750-byte cap. The CI size job uses Node 22, where
+the same artifact measures 163.51 kB.
+
+`pnpm verify` passed 3,971 unit tests, type checking and lint. Chromium passed all 722 runnable
+interaction cases after retries and isolated replay, with two opt-in skips. Eight cold-render
+tests ran while the classic script was being rebuilt and passed once the new artifact was ready.
+The bundle suite passed 115 cases after three isolated reruns, with one native clipboard skip.
+All 18 installed-package cases and lint for all 19 tarballs passed. Docs lint passed.
 
 ### V2-F4 — Shape legend entries; new and active selection style · P1 · S
 
@@ -3204,7 +3226,7 @@ V2-B8, V2-E4, V2-E11–E13 and V2-F1–F5 own the related work.
 - [ ] `plan.md:753` — Extend uniform text sizing to remaining funnel and hierarchy traces, with a shared cross-trace test.
 - [ ] `plan.md:785` — Resolve axis-referenced annotation tail dragging and click-to-show subplot matching.
 - [x] `plan.md:863` — Verify SPLOM linked brushing under V2-F2. Box and lasso selections in one cell highlight the same samples across the matrix, and clearing restores all cells.
-- [ ] `plan.md:868` — Verify annotation and shape click event payloads while adding the missing modebar/event aliases in V2-F3.
+- [x] `plan.md:868` — Verify annotation and shape click event payloads while adding the missing modebar/event aliases in V2-F3.
 - [ ] `plan.md:1046` — Decide a trace label overlap/culling option rather than reopening axis overlap handling.
 - [ ] `plan.md:1875` — Define which lifecycle hooks are stable under V2-B8, including mutation permissions and error handling.
 - [x] `backlog.md:314` — Verified forward and reverse Tab stops in the keyboard controls spec on Playwright 1.65.1’s WebKit project.

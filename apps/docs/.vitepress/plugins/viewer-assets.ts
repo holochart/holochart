@@ -12,6 +12,7 @@ const REQUIRED = [
   'holochart-geo-extras-50m.json',
   'holochart-a11y.iife.min.js',
   'holochart-keyboard.iife.min.js',
+  'holochart-sankey.iife.min.js',
   'holochart-svg-export.js',
   'holochart-pptx-export.js',
 ];

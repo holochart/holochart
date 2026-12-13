@@ -144,8 +144,10 @@ describe('animation of flat charts and 3D scenes', () => {
     expect(h.emit.mock.calls.map(([event]) => event)).toEqual([
       'transitioning',
       'transitioned',
+      'react',
       'transitioning',
       'transitioned',
+      'react',
     ]);
   });
 
@@ -158,7 +160,7 @@ describe('animation of flat charts and 3D scenes', () => {
     await expect(h.animation.react(deep)).resolves.toBe(h.chart);
     expect(h.figure().data).toEqual(deep.data);
     expect(h.tweens.mock.lastCall?.[2].flat).toEqual([]);
-    expect(h.emit).not.toHaveBeenCalled();
+    expect(h.emit).toHaveBeenCalledExactlyOnceWith('react', deep);
   });
 
   it('uses the target coordinates as given when its depth axis is logarithmic', async () => {
@@ -167,7 +169,7 @@ describe('animation of flat charts and 3D scenes', () => {
     await expect(h.animation.react(target)).resolves.toBe(h.chart);
     expect(h.figure().data).toEqual(deep.data);
     expect(h.tweens.mock.lastCall?.[2].flat).toEqual([]);
-    expect(h.emit).not.toHaveBeenCalled();
+    expect(h.emit).toHaveBeenCalledExactlyOnceWith('react', target);
   });
 
   it('animates the 2.5D angle even when the traces stay the same', async () => {
