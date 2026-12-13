@@ -15,6 +15,19 @@ short link. Save the delete token immediately. The service does not show it agai
 with preview rendering enabled also serves a static image. Deleting the chart removes that
 image from the service. It cannot remove copies other services have already saved.
 
+## Embed a chart in HTML
+
+From a chart's Share menu, open **Publish or get embed code…**, then choose **Copy web
+component**. Paste the snippet into your page. It contains the figure's data and loads the
+versioned Holochart scripts from jsDelivr. Copying the snippet requires no upload. If you embed
+several charts on one page, include each script once and keep a `<holo-chart>` tag for each figure.
+The snippet supports the traces supplied by the classic scripts, including the 3D and geographic
+add-ons.
+
+To copy an iframe, publish the chart and choose **Copy embed code** on the published view.
+Use the iframe where the host accepts an iframe tag. The web component needs a page that
+allows your own script tags and custom elements.
+
 ## Where a shared chart is live and where it is a picture
 
 The local stage passed two-origin browser checks for live iframes, image fallback and

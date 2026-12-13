@@ -97,7 +97,18 @@
       await chart.ready;
       const description = await chart.describe();
       const { label, summary, axes, overview } = description ?? {};
-      port.postMessage({ kind: 'ready', description: { label, summary, axes, overview } });
+      const registered = (trace) => Boolean(hc.registry.getTrace(trace?.type ?? 'scatter'));
+      const canEmbed =
+        figure.data.every(registered) &&
+        (!Array.isArray(figure.frames) ||
+          figure.frames.every(
+            (frame) => !Array.isArray(frame?.data) || frame.data.every(registered),
+          ));
+      port.postMessage({
+        kind: 'ready',
+        description: { label, summary, axes, overview },
+        canEmbed,
+      });
     } catch {
       port.postMessage({
         kind: 'error',

@@ -228,13 +228,28 @@ Acceptance: that page, with a screenshot for each service.
 - [ ] A modebar Share button, off by default for library users (`config.shareable`), on in the
       docs, the gallery, the playground and embeds. Its menu: copy link, publish, copy embed code,
       open in playground, download PNG or SVG, copy for slides (V4-S1).
-- [ ] Embed code in two forms: an iframe, and a `<holo-chart>` element (V2-G1) with the jsDelivr
+- [x] Embed code in two forms: an iframe, and a `<holo-chart>` element (V2-G1) with the jsDelivr
       script.
 - [ ] Every docs example and gallery page gets the menu. V2-I1 lists "Open in playground" links;
       this makes them the same payload as everything else.
 
 Acceptance: from any gallery page, at most three clicks give a working link, embed code or
 playground.
+
+**Web component checkpoint (2026-12-13).** The playground and chart viewer offer
+**Copy web component** before publishing. The snippet uses the saved figure and a versioned
+jsDelivr URL. It loads the geographic and 3D add-ons when the figure needs them. Chromium
+verified the gallery's three-click path, geographic script selection, and a standalone chart
+on a separate origin that blocks inline JavaScript. Its typed data, axis range and template
+survived the handoff. The browser made no publication request.
+
+Both classic lifecycle checks passed in Chromium, Firefox and WebKit. The ESM entry and
+three existing sharing regressions passed in Chromium. Scoped verification and all 67 size
+gates passed. The classic custom-element script is 979 bytes gzipped.
+
+The current snippet covers the trace types in the public classic scripts. Optional graph,
+tile-map and distribution traces still need classic companions to use this path. The browser
+test substitutes local build artifacts for the CDN. Verify the public URLs after release.
 
 ### V4-L7 — Share from Python, the CLI and the MCP server · P1 · S
 
@@ -1097,6 +1112,9 @@ origin and V4-R5 decisions. V4-L6's custom-element embed depends on V2-G1. V4-S1
 matrix needs the named native apps. The offline reload check in V4-F1 and the broader ranking
 fixtures in V4-F2 are local follow-ups, and the share handoff in V4-F3 needs publication enabled
 for its final check.
+
+**Queue update (2026-12-13).** The V2-G1 custom element and V4-L6 snippet are verified locally.
+Public jsDelivr verification follows the package release.
 
 Up to four agents per wave, as in `backlog.md`. Items in one cell are independent. The first two
 waves need no server at all.

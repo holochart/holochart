@@ -113,3 +113,33 @@ test('the classic element upgrades assigned properties, resizes and releases its
   });
   expect(errors).toEqual([]);
 });
+
+test('the figure attribute updates the existing chart and clears it when removed', async ({
+  page,
+}) => {
+  requireBuilt(BUNDLE, companion);
+  await servePage(page, [BUNDLE, companion]);
+  await page.goto(ORIGIN);
+  const result = await page.evaluate(async () => {
+    const host = document.createElement('holo-chart');
+    host.style.cssText = 'display:block;width:380px;height:280px';
+    host.setAttribute('figure', '{"data":[{"type":"bar","y":[1,2]}]}');
+    document.getElementById('root')!.append(host);
+    await Promise.resolve();
+    const chart = host.chart!;
+    await chart.ready;
+    const redrawn = new Promise<void>((resolve) =>
+      host.addEventListener('holochart-afterplot', () => resolve(), { once: true }),
+    );
+    host.setAttribute('figure', '{"data":[{"type":"bar","y":[3,4]}]}');
+    await redrawn;
+    let errors = 0;
+    host.addEventListener('holochart-error', () => errors++);
+    host.setAttribute('figure', '{');
+    const updated = host.chart === chart && JSON.stringify(chart.data[0]?.['y']) === '[3,4]';
+    host.removeAttribute('figure');
+    await Promise.resolve();
+    return { updated, errors, cleared: chart.destroyed && !host.chart };
+  });
+  expect(result).toEqual({ updated: true, errors: 1, cleared: true });
+});

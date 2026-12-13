@@ -1,4 +1,4 @@
-import { createChart } from '@mk7s/holochart-runtime';
+import { createChart, figureFromJSON } from '@mk7s/holochart-runtime';
 import { registerElement } from './element/register.ts';
 
-registerElement(createChart);
+registerElement(createChart, figureFromJSON);

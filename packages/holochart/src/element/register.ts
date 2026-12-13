@@ -63,10 +63,13 @@ const events = [
 /** Share the element lifecycle between the module and classic entries. @internal */
 export function registerElement(
   createChart: (host: HTMLElement, figure: FigureInput) => Chart,
+  figureFromJSON: (json: string) => FigureInput,
 ): void {
   if (typeof customElements === 'undefined' || customElements.get('holo-chart')) return;
 
   class ChartElement extends HTMLElement implements HoloChartElement {
+    static readonly observedAttributes = ['figure'];
+
     #figure: FigureInput | null = null;
     #config: FigureInput['config'];
     #template: Template;
@@ -113,6 +116,15 @@ export function registerElement(
 
     disconnectedCallback(): void {
       this.#destroyChart();
+    }
+
+    attributeChangedCallback(_name: string, previous: string | null, next: string | null): void {
+      if (previous === next) return;
+      try {
+        this.figure = next === null ? null : figureFromJSON(next);
+      } catch (error) {
+        this.#emit('error', error);
+      }
     }
 
     #upgrade<K extends 'figure' | 'config' | 'template'>(key: K): void {

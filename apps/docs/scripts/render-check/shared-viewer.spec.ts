@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { PNG } from 'pngjs';
 import type * as Holochart from '../../../../packages/holochart/src/index.ts';
+import type { HoloChartElement } from '../../../../packages/holochart/src/element.ts';
 import {
   createSharePayload,
   decodeShareFragment,
@@ -137,6 +138,117 @@ test('a shared map loads only its geo add-on and gets local high-resolution data
     .poll(() => [...requests].some((url) => url.endsWith('/holochart-geo-base-50m.json')))
     .toBe(true);
   expect([...requests].some((url) => url.endsWith('/holochart-3d.iife.min.js'))).toBe(false);
+  await page.getByRole('button', { name: 'Copy web component' }).click();
+  const code = page.getByRole('textbox', { name: 'Web component code' });
+  await expect(code).toHaveValue(/holochart-geo\.iife\.min\.js/);
+  await expect(code).not.toHaveValue(/holochart-3d\.iife\.min\.js/);
+});
+
+test('a private figure copies a standalone web component with its data and view', async ({
+  page,
+  context,
+}) => {
+  const title = 'North "A" & South';
+  const name = 'Sales </holo-chart><holo-chart>';
+  const { fragment } = await encodeShareFragment(
+    createSharePayload(
+      {
+        data: [{ type: 'scatter', x: new Float32Array([1, 2]), y: [4, 9], name }],
+        layout: { title: { text: title }, xaxis: { range: [0, 3] }, template: 'plotly_white' },
+      },
+      options,
+    ),
+  );
+  const uploads: string[] = [];
+  context.on('request', (request) => {
+    if (request.method() === 'POST' && new URL(request.url()).pathname.includes('/api/shares'))
+      uploads.push(request.url());
+  });
+  await page.goto(`v/#${fragment}`);
+  await page.getByRole('button', { name: 'Copy web component' }).click();
+  const markup = await page
+    .getByRole('textbox', { name: 'Web component code' })
+    .evaluate((el: HTMLTextAreaElement) => el.value);
+  expect(markup).toContain('&lt;/holo-chart&gt;&lt;holo-chart&gt;');
+  expect(markup).toContain(
+    `https://cdn.jsdelivr.net/npm/@mk7s/holochart@${options.holochart}/dist/`,
+  );
+  expect(markup).not.toContain('holochart-geo.iife');
+  expect(markup).not.toContain('holochart-3d.iife');
+
+  await context.route(
+    /^https:\/\/cdn\.jsdelivr\.net\/npm\/@mk7s\/holochart@[^/]+\/dist\//,
+    async (route) => {
+      const file = new URL(route.request().url()).pathname.split('/dist/')[1]!;
+      const asset = new URL(`../../../../packages/holochart/dist/${file}`, import.meta.url);
+      await route.fulfill({
+        path: asset.pathname,
+        headers: { 'access-control-allow-origin': '*' },
+        contentType: file.endsWith('.otf') ? 'font/otf' : 'text/javascript',
+      });
+    },
+  );
+  const hostUrl = 'https://embed.example.test/';
+  await context.route(hostUrl, (route) =>
+    route.fulfill({
+      contentType: 'text/html',
+      headers: {
+        'content-security-policy':
+          "default-src 'none'; script-src https://cdn.jsdelivr.net; style-src 'unsafe-inline'; font-src https://cdn.jsdelivr.net data: blob:; connect-src https://cdn.jsdelivr.net; worker-src blob:",
+      },
+      body: `<!doctype html><meta charset="utf-8">${markup}`,
+    }),
+  );
+  const embed = await context.newPage();
+  await embed.goto(hostUrl);
+  const element = embed.locator('holo-chart');
+  await expect(element).toHaveCount(1);
+  await expect(element).toHaveAttribute('aria-label', new RegExp(title));
+  await expect(element.locator('canvas').first()).toBeVisible();
+  const restored = await element.evaluate(async (el: HoloChartElement) => {
+    const chart = el.chart!;
+    await chart.ready;
+    return {
+      typedX: chart.data[0]?.['x'] instanceof Float32Array,
+      name: chart.data[0]?.['name'],
+      layout: chart.layout,
+      untrusted: chart.fullConfig?.untrusted,
+    };
+  });
+  expect(restored).toMatchObject({
+    typedX: true,
+    name,
+    layout: { template: 'plotly_white', xaxis: { range: [0, 3] } },
+    untrusted: true,
+  });
+  expect(uploads).toEqual([]);
+});
+
+test('the viewer explains when the classic scripts cannot embed a trace', async ({ page }) => {
+  const { fragment } = await encodeShareFragment(
+    createSharePayload(
+      {
+        data: [
+          { type: 'scatter', y: [2, 3] },
+          {
+            type: 'chord',
+            matrix: [
+              [0, 2],
+              [3, 0],
+            ],
+            labels: ['A', 'B'],
+          },
+        ],
+      },
+      options,
+    ),
+  );
+  await page.goto(`v/#${fragment}`);
+  await page.getByRole('button', { name: 'Copy web component' }).click();
+  await expect(page.getByRole('status')).toContainText(
+    'This figure includes traces that the web component scripts cannot load.',
+  );
+  await expect(page.getByRole('textbox', { name: 'Web component code' })).toHaveCount(0);
 });
 
 test('the viewer rejects external images and handles a bad hash without mounting the renderer', async ({
@@ -413,6 +525,20 @@ test('a gallery example hands off its live chart without uploading', async ({ pa
   await expect(page.getByRole('textbox', { name: 'Figure JSON' })).toHaveValue(/lines \(120 pts\)/);
   await expect(page.getByRole('region', { name: 'Chart description' })).toContainText(
     'scatter chart with 3 traces',
+  );
+});
+
+test('a gallery example reaches web component code in three clicks', async ({ page }) => {
+  await page.goto('gallery/example/scatter/basic');
+  await page
+    .locator('summary')
+    .filter({ hasText: /^Share$/ })
+    .click();
+  await page.getByRole('button', { name: 'Publish or get embed code…' }).click();
+  await expect(page).toHaveURL(/playground\/\?publish=1#hc1\./);
+  await page.getByRole('button', { name: 'Copy web component' }).click();
+  await expect(page.getByRole('textbox', { name: 'Web component code' })).toHaveValue(
+    /<holo-chart .*lines \(120 pts\).*<\/holo-chart>/,
   );
 });
 

@@ -14,6 +14,7 @@ import { THEMES } from '@mk7s/holochart-themes';
 import {
   checkSharedFigureLimits,
   prepareSharedFigure,
+  sharedElementCode,
   sharedFrameDocument,
   usesShared3D,
   usesSharedGeo,
@@ -61,6 +62,8 @@ const publishing = ref(false);
 const expiry = ref(0);
 const published = ref<{ id: string; deleteToken?: string; embedUrl?: string }>();
 const embedCode = ref('');
+const componentCode = ref('');
+let canEmbed = false;
 let currentPayload: SharePayload | undefined;
 let deckSource: string | undefined;
 let port: MessagePort | undefined;
@@ -107,6 +110,8 @@ function stop() {
   summary.value = undefined;
   exporting.value = false;
   slidePngRetry.value = false;
+  componentCode.value = '';
+  canEmbed = false;
   currentPayload = undefined;
   deckSource = undefined;
   themeOnly.value = false;
@@ -155,6 +160,7 @@ function show(payload: SharePayload) {
             clearTimeout(timer);
             status.value = '';
             summary.value = data.description;
+            canEmbed = data.canEmbed === true;
             if (embedded.value)
               window.parent.postMessage({ type: 'holochart:viewer-ready' }, location.origin);
             break;
@@ -582,6 +588,25 @@ async function copyEmbed() {
   feedback.value = copied ? 'Embed code copied.' : 'Select the embed code to copy it.';
 }
 
+async function copyComponent() {
+  const payload = currentPayload;
+  if (!payload) return;
+  if (!canEmbed) {
+    feedback.value = 'This figure includes traces that the web component scripts cannot load.';
+    return;
+  }
+  componentCode.value = sharedElementCode(payload, packageInfo.version);
+  const copied = await navigator.clipboard?.writeText(componentCode.value).then(
+    () => true,
+    () => false,
+  );
+  if (currentPayload === payload) {
+    feedback.value = copied
+      ? 'Web component code copied.'
+      : 'Select the web component code to copy it.';
+  }
+}
+
 onMounted(() => {
   const query = new URLSearchParams(location.search);
   embedded.value =
@@ -646,6 +671,9 @@ onBeforeUnmount(() => {
         <button v-if="publishedId && !published" type="button" @click="copyEmbed">
           Copy embed code
         </button>
+        <button type="button" :disabled="!summary || themeOnly" @click="copyComponent">
+          Copy web component
+        </button>
       </div>
     </header>
     <p v-if="themeOnly && !embedded" class="viewer-notice">
@@ -682,6 +710,15 @@ onBeforeUnmount(() => {
       >Iframe code
       <input readonly :value="embedCode" @focus="($event.target as HTMLInputElement).select()"
     /></label>
+    <label v-if="componentCode" class="viewer-notice viewer-component-code"
+      >Web component code
+      <textarea
+        readonly
+        rows="5"
+        :value="componentCode"
+        @focus="($event.target as HTMLTextAreaElement).select()"
+      />
+    </label>
     <div class="viewer-content" :class="{ 'viewer-compare': originalPlotly }">
       <section v-if="playground" class="viewer-editor" aria-label="Figure editor">
         <form class="viewer-actions" @submit.prevent="loadSample">
@@ -842,6 +879,17 @@ onBeforeUnmount(() => {
   background: var(--vp-c-bg-soft);
   color: var(--vp-c-text-1);
   font-family: monospace;
+}
+.viewer-component-code {
+  display: grid;
+  gap: 4px;
+}
+.viewer-component-code textarea {
+  width: 100%;
+  resize: vertical;
+  font-family: monospace;
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-1);
 }
 .viewer-notice,
 .viewer-summary,

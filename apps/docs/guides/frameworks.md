@@ -71,6 +71,10 @@ config fields, and `template` overrides `layout.template`. The element follows i
 default for dimensions omitted from the layout. Setting `figure` to `null` or removing the
 element destroys its chart. The `chart` property exposes the live chart once it has mounted.
 
+Static HTML can also use a `figure` attribute with HTML-escaped figure JSON. The attribute
+accepts the same typed-array encoding as `chartToJSON`. Changing it updates the chart, and
+removing it clears the chart. The Share menu can generate this markup for you.
+
 DOM events use the `holochart-` prefix and carry the original payload in `event.detail`.
 Call `preventDefault()` to stop cancelable chart actions such as legend toggles. Listen for
 `holochart-error` to handle failures during creation or updates.

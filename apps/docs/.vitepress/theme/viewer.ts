@@ -1,4 +1,9 @@
-import { isPlainObject, isTypedArraySpec, type FigureInput } from '@mk7s/holochart-core';
+import {
+  encodeFigure,
+  isPlainObject,
+  isTypedArraySpec,
+  type FigureInput,
+} from '@mk7s/holochart-core';
 import { shareFigure, type SharePayload, type ShareTemplate } from '@mk7s/holochart-core/share';
 
 /** A viewer override is presentation-only. It never changes the saved payload or its preview. */
@@ -144,6 +149,29 @@ export function prepareSharedFigure(payload: SharePayload): FigureInput {
       allowedOrigins: [],
     },
   };
+}
+
+/** A static embed uses the same figure and classic trace add-ons as the shared viewer. */
+export function sharedElementCode(payload: SharePayload, version: string): string {
+  const figure = prepareSharedFigure(payload);
+  const json = JSON.stringify(encodeFigure(figure))
+    .replaceAll('&', '&amp;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;');
+  const base = `https://cdn.jsdelivr.net/npm/@mk7s/holochart@${encodeURIComponent(version)}/dist/`;
+  const scripts = [
+    'holochart.iife.min.js',
+    ...(usesShared3D(figure) ? ['holochart-3d.iife.min.js'] : []),
+    ...(usesSharedGeo(figure) ? ['holochart-geo.iife.min.js'] : []),
+    'holochart-element.iife.min.js',
+  ];
+  return [
+    `<holo-chart style="display:block;width:100%;height:450px" figure="${json}"></holo-chart>`,
+    ...scripts.map(
+      (file) => `<script defer src="${base}${file}" crossorigin="anonymous"></script>`,
+    ),
+  ].join('\n');
 }
 
 function viewerAssetBase(assets: URL): string {
