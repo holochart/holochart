@@ -4,9 +4,10 @@ How often does an agent get a Holochart chart right? Each report in this folder 
 `tools/agent-eval` (backlogv3 V3-AG9), named `<date>-<model>.md`, with the raw results beside it
 as `.json`.
 
-A run asks the model for 42 charts (line, bar, scatter, histogram, box, pie and hierarchy,
-heatmap, 3D, finance and maps), each a plain-language request with a small table, under three
-conditions:
+A full run asks the model for 57 charts across 14 families. Each task gives a plain-language
+request and a small table. The families include Cartesian and polar charts, distributions,
+hierarchies, grids, 3D, finance, maps, multivariate charts, Sankey flows, and tables. A run
+uses three conditions.
 
 | Condition | What the model gets besides the request                      |
 | --------- | ------------------------------------------------------------ |
@@ -17,6 +18,10 @@ conditions:
 An answer passes when its figure (or Express spec) validates with no errors, has the right trace
 types, maps the right columns, draws in headless Chromium, and, where the task says so, its
 `insights` show the expected trend, correlation, largest part, highest point or price change.
+Column checks apply to visible traces of the requested type, including nested encodings such as
+bubble size, Sankey link values and parallel-coordinate dimensions. Grouped tasks require a
+distinct trace with the right rows for each group. Some tasks also grade specific figure
+properties, such as bar depth, projection tilt or the authored states of animation frames.
 
 A task Holochart cannot pass yet carries a `knownGap` note; reports list those separately, and
 the self-check fails when one starts passing, so the note gets removed. No task has one today.

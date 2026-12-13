@@ -16,7 +16,8 @@ import type { Column, EvalTask, InsightExpectation } from './tasks.ts';
 /** Draws a figure and returns `chart.describe()` with its insights; throws if it cannot. */
 export type Describer = (figure: FigureJson) => Promise<FigureDescription>;
 
-export type CheckName = 'answer' | 'valid' | 'types' | 'columns' | 'renders' | 'insight';
+export type CheckName =
+  'answer' | 'valid' | 'types' | 'columns' | 'properties' | 'renders' | 'insight';
 
 export interface CheckResult {
   readonly name: CheckName;
@@ -53,9 +54,23 @@ function traces(figure: FigureObject): Trace[] {
   );
 }
 
+function shownTraces(figure: FigureObject): Trace[] {
+  return traces(figure).filter(
+    (trace) => trace.visible !== false && trace.visible !== 'legendonly',
+  );
+}
+
+function valueAt(value: unknown, path: string): unknown {
+  for (const part of path.split('.')) {
+    if (typeof value !== 'object' || value === null || !Object.hasOwn(value, part)) return;
+    value = (value as Trace)[part];
+  }
+  return value;
+}
+
 /** A trace attribute's values, with `'@column'` references read from the figure's datasets. */
 function valuesOf(figure: FigureObject, trace: Trace, attr: string): unknown[] | undefined {
-  let value = trace[attr];
+  let value = valueAt(trace, attr);
   if (typeof value === 'string' && value.startsWith('@') && typeof trace['dataset'] === 'string') {
     const datasets = figure['datasets'] as Record<string, Record<string, unknown>> | undefined;
     value = datasets?.[trace['dataset']]?.[value.slice(1)];
@@ -77,17 +92,6 @@ function norm(v: unknown): string {
   return String(v ?? '');
 }
 
-/** `part` appears in `whole` in order (not necessarily next to each other). */
-function isSubsequence(part: readonly string[], whole: readonly string[]): boolean {
-  let at = 0;
-  for (const v of part) {
-    while (at < whole.length && whole[at] !== v) at++;
-    if (at === whole.length) return false;
-    at++;
-  }
-  return true;
-}
-
 function sameValues(a: readonly string[], b: readonly string[]): boolean {
   return a.length === b.length && a.every((v, i) => v === b[i]);
 }
@@ -99,7 +103,7 @@ function typeOf(trace: Trace): string {
 // --- The checks --------------------------------------------------------------------------------
 
 function typesCheck(task: EvalTask, figure: FigureObject): CheckResult {
-  const found = [...new Set(traces(figure).map(typeOf))];
+  const found = [...new Set(shownTraces(figure).map(typeOf))];
   const missing = task.expect.types.filter(
     (want) => !want.split('|').some((t) => found.includes(t)),
   );
@@ -113,29 +117,52 @@ function typesCheck(task: EvalTask, figure: FigureObject): CheckResult {
 }
 
 function columnsCheck(task: EvalTask, figure: FigureObject): CheckResult | undefined {
-  const wanted = task.expect.columns;
-  if (!wanted) return undefined;
-  const all = traces(figure);
-  const problems: string[] = [];
-  for (const [attr, column] of Object.entries(wanted)) {
-    const expected = (task.dataset.columns[column] as Column).map(norm);
-    const shown = all
-      .map((t) => valuesOf(figure, t, attr)?.map(norm))
-      .filter((v): v is string[] => v !== undefined);
-    const exact = shown.some((v) => sameValues(v, expected));
-    if (exact) continue;
-    if (task.expect.grouped) {
-      // Split by group: each trace shows part of the column, and together all of it.
-      const parts = shown.filter((v) => v.length > 0 && isSubsequence(v, expected));
-      const total = parts.reduce((n, v) => n + v.length, 0);
-      if (parts.length >= 2 && total === expected.length) continue;
-    }
-    problems.push(`${attr} does not show '${column}'`);
+  const { columns, groupBy, types } = task.expect;
+  if (!columns) return undefined;
+  const expected = Object.entries(columns).map(([attribute, column]) => ({
+    attribute,
+    values: (task.dataset.columns[column] as Column).map(norm),
+  }));
+  const acceptedTypes = new Set(types.flatMap((type) => type.split('|')));
+  const candidates = shownTraces(figure).filter((trace) => acceptedTypes.has(typeOf(trace)));
+  const matches = (trace: Trace, rows?: readonly number[]) =>
+    expected.every(({ attribute, values }) => {
+      const actual = valuesOf(figure, trace, attribute)?.map(norm);
+      return (
+        actual !== undefined && sameValues(actual, rows ? rows.map((i) => values[i]!) : values)
+      );
+    });
+  const mapping = Object.entries(columns).map(([attribute, column]) => `${attribute} ← ${column}`);
+  if (!groupBy) {
+    const pass = candidates.some((trace) => matches(trace));
+    return {
+      name: 'columns',
+      pass,
+      detail: pass ? mapping.join(', ') : `expected one matching trace with ${mapping.join(', ')}`,
+    };
+  }
+
+  // Match a distinct trace to each group so duplicated or independently sorted columns cannot
+  // stand in for the missing data. Trace order in the figure is independent of group order.
+  const groups = new Map<Column[number], number[]>();
+  (task.dataset.columns[groupBy] as Column).forEach((value, index) => {
+    const rows = groups.get(value) ?? [];
+    rows.push(index);
+    groups.set(value, rows);
+  });
+  const unmatched = [...candidates];
+  const missing: string[] = [];
+  for (const [label, rows] of groups) {
+    const index = unmatched.findIndex((trace) => matches(trace, rows));
+    if (index === -1) missing.push(String(label));
+    else unmatched.splice(index, 1);
   }
   return {
     name: 'columns',
-    pass: problems.length === 0,
-    detail: problems.length ? problems.join('; ') : Object.keys(wanted).join(', '),
+    pass: missing.length === 0,
+    detail: missing.length
+      ? `expected traces with ${mapping.join(', ')} for ${groupBy} ${missing.join(', ')}`
+      : `${mapping.join(', ')} grouped by ${groupBy}`,
   };
 }
 
@@ -290,6 +317,17 @@ export async function checkAnswer(
   out.push(typesCheck(task, figure));
   const columns = columnsCheck(task, figure);
   if (columns) out.push(columns);
+  if (task.expect.properties) {
+    const expected = Object.entries(task.expect.properties);
+    const mismatches = expected
+      .filter(([path, value]) => valueAt(figure, path) !== value)
+      .map(([path, value]) => `${path} must be ${JSON.stringify(value)}`);
+    out.push({
+      name: 'properties',
+      pass: mismatches.length === 0,
+      detail: mismatches.length ? mismatches.join(', ') : expected.map(([path]) => path).join(', '),
+    });
+  }
 
   let description: FigureDescription | undefined;
   try {

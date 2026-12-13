@@ -814,7 +814,7 @@ the chart shows. The view comes from the axes, `selectionOf` and the emitter's l
 --format json` and MCP `describe_figure` (JSON) include `insights`. Units are the axis formatting,
 not a separate field.
 
-### V3-AG9 — An eval: how often does an agent get the chart right? · P0 · L · 🟡 Partly done (2026-12-07)
+### V3-AG9 — An eval: how often does an agent get the chart right? · P0 · L · 🟡 Partly done (2026-12-12)
 
 - [ ] 200 tasks in `tools/agent-eval/`: a request in plain language and a dataset, with checks
       (validates, the trace type is right, the right columns are mapped, the summary mentions the
@@ -825,18 +825,22 @@ not a separate field.
 - [ ] Run nightly on a small subset and on demand in full; results go in `docs/agent-eval/` with
       the model and date.
 
-Harness done, with 42 of the 200 tasks; no model has been run yet (that calls the Claude API and
-costs money, so it waits for a go-ahead). `tools/agent-eval/`:
+Harness in place with 57 of 200 tasks. Paid Claude runs still need approval.
+`tools/agent-eval/`:
 
-- `tasks.ts`: 42 tasks across ten families (line, bar, scatter, histogram, box, pie and
-  hierarchy, heatmap, 3D, finance, maps). Each has a request, a table, what a right answer
+- `tasks.ts` and `specialty-tasks.ts`: 57 tasks across 14 families. Each has a request, a table, what a right answer
   contains (trace types, columns mapped to attributes, split by group or not, the expected
   insight: trend, correlation sign, largest part, highest point, price change) and a reference
   answer. Fourteen references are Express specs and two use `datasets` with `@column` references.
-  The five reasons are not covered yet.
+  Added polar charts, parallel coordinates and categories, a scatterplot matrix, Sankey flows,
+  tables and three 2D↔3D tasks. The latter cover tilted and extruded Cartesian charts and
+  authored pie animation frames.
 - `checks.ts`: `validateFigure` with no errors, trace types and columns read from the expanded
   figure (`expandFigure`, `@column` references resolved), `describe` draws at least one trace, and
   the expectation met by `insights` (V3-AG8) or, failing that, named in the summary or overview.
+  The column grader checks nested mappings on visible traces of the requested type and checks
+  that every requested group has a distinct trace with the correct rows. The property grader
+  checks specified depths, tilts and frame contents.
 - `runner.ts`: the three conditions; the MCP one runs the real server in the same process
   (`mcp-link.ts`, JSON-RPC with no client package). Up to 8 model calls per task; pass rate,
   input and output tokens, turns, tools called and the model that answered are recorded.
@@ -850,8 +854,12 @@ costs money, so it waits for a go-ahead). `tools/agent-eval/`:
 - `eval.test.ts`: a fake model through all three conditions (the MCP one validates, then
   answers), wrong answers graded by the check they fail, the insight logic, and the reports.
 
-Planned, not built: the `plotly` and `d3` conditions (the second checkbox), graded on a rendered
-image since neither has `validateFigure` or insights; and the nightly subset.
+**Offline verification (2026-12-12).** All 171 reference runs passed across the three
+conditions in headless Chromium. The 15 harness unit tests and tooling typecheck passed.
+
+Still open are 143 tasks, coverage of the remaining project claims, the Plotly and d3
+comparison conditions, and the nightly subset. The headless renderer currently loads the
+main, 3D and geo script bundles. Graph and tile-map fixtures still need headless support.
 
 Found while building it:
 

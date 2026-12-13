@@ -7,9 +7,24 @@
  * reference fails its own checks is a broken task, not a model failure.
  */
 
+import { SPECIALTY_TASKS } from './specialty-tasks.ts';
+
 /** A chart family, for the per-family pass rates. */
 export type Family =
-  'line' | 'bar' | 'scatter' | 'histogram' | 'box' | 'pie' | 'heatmap' | '3d' | 'finance' | 'map';
+  | 'line'
+  | 'bar'
+  | 'scatter'
+  | 'histogram'
+  | 'box'
+  | 'pie'
+  | 'heatmap'
+  | '3d'
+  | 'finance'
+  | 'map'
+  | 'polar'
+  | 'multivariate'
+  | 'flow'
+  | 'table';
 
 export type Column = readonly (string | number)[];
 
@@ -39,13 +54,14 @@ export type InsightExpectation =
 export interface Expectation {
   /** Trace types that must all appear; `'a|b'` accepts either. */
   readonly types: readonly string[];
-  /** Trace attribute → dataset column it must show (`{ x: 'month', y: 'revenue' }`). */
+  /** Trace attribute path → dataset column it must show (`{ 'marker.color': 'revenue' }`). */
   readonly columns?: Readonly<Record<string, string>>;
+  /** Figure property paths whose scalar values the request specifies explicitly. */
+  readonly properties?: Readonly<Record<string, string | number | boolean>>;
   /**
-   * The data is split into several traces (by a colour or group column), so each trace shows
-   * part of a column, in order, and together they show all of it.
+   * Dataset column whose distinct values must each appear as a separate trace.
    */
-  readonly grouped?: boolean;
+  readonly groupBy?: string;
   readonly insight?: InsightExpectation;
 }
 
@@ -518,7 +534,7 @@ export const TASKS: readonly EvalTask[] = [
     family: 'line',
     request: 'Draw weekly visits with one line per site.',
     dataset: visitors,
-    expect: { types: ['scatter'], columns: { x: 'week', y: 'visits' }, grouped: true },
+    expect: { types: ['scatter'], columns: { x: 'week', y: 'visits' }, groupBy: 'site' },
     reference: {
       express: 'line',
       dataset: 'visitors',
@@ -607,7 +623,7 @@ export const TASKS: readonly EvalTask[] = [
     family: 'bar',
     request: 'Grouped bar chart of sales per quarter, with a bar for each region side by side.',
     dataset: regionSales,
-    expect: { types: ['bar'], columns: { x: 'quarter', y: 'sales' }, grouped: true },
+    expect: { types: ['bar'], columns: { x: 'quarter', y: 'sales' }, groupBy: 'region' },
     reference: {
       express: 'bar',
       dataset: 'sales',
@@ -623,7 +639,7 @@ export const TASKS: readonly EvalTask[] = [
     family: 'bar',
     request: 'Stacked bar chart of gigawatts per year, stacked by energy source.',
     dataset: energy,
-    expect: { types: ['bar'], columns: { x: 'year', y: 'gigawatts' }, grouped: true },
+    expect: { types: ['bar'], columns: { x: 'year', y: 'gigawatts' }, groupBy: 'source' },
     reference: {
       express: 'bar',
       dataset: 'energy',
@@ -711,7 +727,10 @@ export const TASKS: readonly EvalTask[] = [
     request:
       'Bubble chart: GDP on x, happiness on y, bubble size by population, and the city names on hover.',
     dataset: cities,
-    expect: { types: ['scatter'], columns: { x: 'gdp', y: 'happiness' } },
+    expect: {
+      types: ['scatter'],
+      columns: { x: 'gdp', y: 'happiness', 'marker.size': 'population', text: 'city' },
+    },
     reference: {
       data: [
         {
@@ -730,7 +749,11 @@ export const TASKS: readonly EvalTask[] = [
     family: 'scatter',
     request: 'Scatter of petal width against petal length, coloured by species.',
     dataset: iris,
-    expect: { types: ['scatter'], columns: { x: 'petal_length', y: 'petal_width' }, grouped: true },
+    expect: {
+      types: ['scatter'],
+      columns: { x: 'petal_length', y: 'petal_width' },
+      groupBy: 'species',
+    },
     reference: {
       express: 'scatter',
       dataset: 'flowers',
@@ -814,7 +837,12 @@ export const TASKS: readonly EvalTask[] = [
     family: 'box',
     request: 'Compare hours of sleep for the coffee and tea groups with one box each.',
     dataset: sleep,
-    expect: { types: ['box'], columns: { y: 'hours' }, grouped: true, insight: { highest: 'Tea' } },
+    expect: {
+      types: ['box'],
+      columns: { y: 'hours' },
+      groupBy: 'group',
+      insight: { highest: 'Tea' },
+    },
     reference: {
       express: 'box',
       dataset: 'sleep',
@@ -1153,7 +1181,10 @@ export const TASKS: readonly EvalTask[] = [
     family: 'map',
     request: 'Show the capitals on a world map, sized by population.',
     dataset: capitals,
-    expect: { types: ['scattergeo'], columns: { lat: 'lat', lon: 'lon' } },
+    expect: {
+      types: ['scattergeo'],
+      columns: { lat: 'lat', lon: 'lon', 'marker.size': 'population' },
+    },
     reference: {
       data: [
         {
@@ -1217,6 +1248,7 @@ export const TASKS: readonly EvalTask[] = [
       color: 'magnitude',
     },
   },
+  ...SPECIALTY_TASKS,
 ];
 
 /** The families in the order reports list them. */
@@ -1231,4 +1263,8 @@ export const FAMILIES: readonly Family[] = [
   '3d',
   'finance',
   'map',
+  'polar',
+  'multivariate',
+  'flow',
+  'table',
 ];

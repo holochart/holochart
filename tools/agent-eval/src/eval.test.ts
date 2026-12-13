@@ -35,8 +35,8 @@ const drawn: Describer = async () => description();
 const task = (id: string): EvalTask => TASKS.find((t) => t.id === id)!;
 
 describe('agent eval tasks', () => {
-  it('has about 40 tasks across every chart family, with unique ids', () => {
-    expect(TASKS.length).toBeGreaterThanOrEqual(40);
+  it('keeps at least 57 tasks across the reported chart families, with unique ids', () => {
+    expect(TASKS.length).toBeGreaterThanOrEqual(57);
     expect(new Set(TASKS.map((t) => t.id)).size).toBe(TASKS.length);
     for (const family of FAMILIES) {
       expect(TASKS.filter((t) => t.family === family).length).toBeGreaterThanOrEqual(3);
@@ -48,8 +48,47 @@ describe('agent eval tasks', () => {
       for (const column of Object.values(t.expect.columns ?? {})) {
         expect(t.dataset.columns, `${t.id}: ${column}`).toHaveProperty(column);
       }
+      if (t.expect.groupBy) expect(t.dataset.columns, t.id).toHaveProperty(t.expect.groupBy);
     }
   });
+});
+
+describe('column check', () => {
+  const columns = async (id: string, answer: unknown) =>
+    (await checkAnswer(task(id), answer, drawn)).find((check) => check.name === 'columns');
+
+  it('requires each group once and accepts group traces in any order', async () => {
+    const { week, visits } = task('line-two-sites').dataset.columns;
+    const docs = { type: 'scatter', x: week!.slice(0, 6), y: visits!.slice(0, 6) };
+    const blog = { type: 'scatter', x: week!.slice(6), y: visits!.slice(6) };
+    expect(await columns('line-two-sites', { data: [blog, docs] })).toMatchObject({ pass: true });
+    expect(await columns('line-two-sites', { data: [docs, docs] })).toMatchObject({ pass: false });
+  });
+
+  it('grades marker sizes on the same visible trace as the required axes', async () => {
+    const { gdp, happiness, population, city } = task('scatter-bubbles').dataset.columns;
+    const scatter = { type: 'scatter', x: gdp, y: happiness, text: city };
+    const sizes = { marker: { size: population } };
+    expect(await columns('scatter-bubbles', { data: [{ ...scatter, ...sizes }] })).toMatchObject({
+      pass: true,
+    });
+    expect(
+      await columns('scatter-bubbles', {
+        data: [scatter, { ...scatter, ...sizes, visible: 'legendonly' }],
+      }),
+    ).toMatchObject({ pass: false });
+    expect(
+      await columns('scatter-bubbles', { data: [scatter, { ...scatter, ...sizes, type: 'bar' }] }),
+    ).toMatchObject({ pass: false });
+  });
+});
+
+it('fails the requested depth and tilt when a chart has the right data but stays flat', async () => {
+  const example = task('view3d-freight-bars');
+  const { week, tonnes } = example.dataset.columns;
+  const checks = await checkAnswer(example, { data: [{ type: 'bar', x: week, y: tonnes }] }, drawn);
+  expect(checks.find((check) => check.name === 'columns')).toMatchObject({ pass: true });
+  expect(checks.find((check) => check.name === 'properties')).toMatchObject({ pass: false });
 });
 
 describe('agent eval with a fake model', () => {

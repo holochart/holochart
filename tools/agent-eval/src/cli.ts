@@ -6,9 +6,9 @@
  *
  *   pnpm agent-eval --self-check
  *
- * Run a Claude model. This calls the Claude API and costs money: 41 tasks × 3 conditions is 123
- * conversations of one to eight requests each, and the `llms` condition sends llms.txt with each
- * request (cached after the first). Without `--yes` it only prints the plan.
+ * A Claude run uses one paid conversation per task and condition, with up to eight requests by
+ * default. The `llms` condition sends llms.txt, which is cached after the first request.
+ * Without `--yes` the command prints the plan.
  *
  *   pnpm add -Dw @anthropic-ai/sdk          # once; the SDK is not a dependency of the repo
  *   ant auth login                          # or set ANTHROPIC_API_KEY

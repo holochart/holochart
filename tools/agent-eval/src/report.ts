@@ -58,7 +58,7 @@ export function markdown(run: EvalRun): string {
   const lines = [
     `# Agent eval: ${run.model}, ${run.date}`,
     '',
-    `${run.tasks} tasks under ${run.conditions.length} condition(s). A task passes when its figure validates with no errors, has the right trace types and columns, renders, and, where the task says so, its insights name the expected trend or largest part.`,
+    `${run.tasks} tasks under ${run.conditions.length} condition(s). A task passes when its figure validates with no errors, uses the expected traces, columns and properties, renders, and matches any required insight.`,
     '',
     '| Condition | Pass rate | Passed | Mean input tokens | Mean output tokens | Mean turns | First failed check |',
     '| --- | --- | --- | --- | --- | --- | --- |',
