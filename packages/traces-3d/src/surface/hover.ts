@@ -12,7 +12,7 @@ import type { FullLayout, FullTrace } from '@mk7s/holochart-core';
 import { mapColor, rgbaToCss } from '@mk7s/holochart-traces-basic';
 import type { HoverContext, HoverPoint, HoverQuery } from '@mk7s/holochart-runtime';
 import { Vector3 } from 'three';
-import { sceneHoverPoint, scenePicks } from '../scene/hover.ts';
+import { sceneHoverPoint, scenePicks, type ScenePicks } from '../scene/hover.ts';
 import { sceneClip } from '../scene/clip.ts';
 import type { SceneLayout } from '../scene/layout.ts';
 import type { Scene3D } from '../scene/scene.ts';
@@ -130,26 +130,45 @@ export function surfaceHoverPoints(
   const pick = grid ? scenePicks(trace, query, ctx) : undefined;
   if (!grid || !pick) return [];
   const hit = surfaceHitAt(calc, pick.scene, query.cx!, query.cy!);
-  const k0 = pick.hits[0]!.pointIndex;
-  const i = hit ? hit.i : k0 % grid.nx;
-  const j = hit ? hit.j : Math.floor(k0 / grid.nx);
-  const k = j * grid.nx + i;
+  const k = hit ? hit.j * grid.nx + hit.i : pick.hits[0]!.pointIndex;
+  const point = surfaceHoverPoint(pick, calc, trace, k, ctx.fullLayout);
+  return point ? [point] : [];
+}
+
+/** Whether a grid position has coordinates a keyboard user can visit. */
+export function surfaceHasPoint({ grid }: SurfaceCalc, k: number): boolean {
+  if (!grid || grid.nx < 2 || grid.ny < 2 || !Number.isFinite(grid.z[k])) return false;
+  const i = k % grid.nx;
+  const j = (k - i) / grid.nx;
+  return Number.isFinite(gridX(grid, i, j)) && Number.isFinite(gridY(grid, i, j));
+}
+
+/** The same label at a grid point chosen by the pointer or the keyboard. */
+export function surfaceHoverPoint(
+  pick: ScenePicks,
+  calc: SurfaceCalc,
+  trace: FullTrace,
+  k: number,
+  fullLayout: FullLayout,
+): HoverPoint | undefined {
+  const grid = calc.grid;
+  if (!grid) return undefined;
+  const i = k % grid.nx;
+  const j = (k - i) / grid.nx;
   const p = gridPoint(grid, i, j);
-  if (!p.every(Number.isFinite)) return [];
+  if (!p.every(Number.isFinite)) return undefined;
   const axes = pick.scene.layout.axes;
   const data = (a: 0 | 1 | 2): unknown => axes[a].scale.l2d(p[a]!);
   const value = calc.color ? calc.color[k]! : p[2];
-  const mapping = surfaceColorMapping(trace, ctx.fullLayout);
-  return [
-    sceneHoverPoint(pick, trace, {
-      pointIndex: k,
-      x: p[0],
-      y: p[1],
-      z: p[2],
-      cell: [j, i],
-      values: { x: data(0), y: data(1), z: data(2) },
-      ...(mapping && Number.isFinite(value) ? { color: rgbaToCss(mapColor(value, mapping)) } : {}),
-      ...(calc.surfacecolor && calc.color ? { fields: { surfacecolor: calc.color[k] } } : {}),
-    }),
-  ];
+  const mapping = surfaceColorMapping(trace, fullLayout);
+  return sceneHoverPoint(pick, trace, {
+    pointIndex: k,
+    x: p[0],
+    y: p[1],
+    z: p[2],
+    cell: [j, i],
+    values: { x: data(0), y: data(1), z: data(2) },
+    ...(mapping && Number.isFinite(value) ? { color: rgbaToCss(mapColor(value, mapping)) } : {}),
+    ...(calc.surfacecolor && calc.color ? { fields: { surfacecolor: calc.color[k] } } : {}),
+  });
 }

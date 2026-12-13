@@ -6,7 +6,8 @@
  *   around the scene, ↑ / ↓ over it; free orbit with `dragmode: 'orbit'`, else a turntable), `+` /
  *   `-` move it in and out, `0` resets it to the first drawn view, each committed like a drag (a
  *   GUI relayout of `scene.camera`).
- * - Keyboard stops of `scatter3d`, `bar3d` and `cone`: items in data order, labelled like hover.
+ * - Keyboard stops of `scatter3d`, `bar3d`, `cone` and `surface`: items in data order,
+ *   labelled like hover.
  * - Descriptions of every 3D trace (`scatter3d`, `surface`, `bar3d`, `cone`, `streamtube`,
  *   `isosurface`, `volume`, `mesh3d`): what is drawn and the box it spans, formatted like the
  *   scene's axes (the traces show the generic line until this code is there).
@@ -43,6 +44,7 @@ import type { SceneCalc } from './scene/layout.ts';
 import type { sceneFor, Scene3D } from './scene/scene.ts';
 import type { StreamtubeCalc } from './streamtube/calc.ts';
 import type { SurfaceCalc } from './surface/calc.ts';
+import type { surfaceHasPoint, surfaceHoverPoint } from './surface/hover.ts';
 
 /** The orbit step of Shift + arrow, radians. */
 export const ORBIT_STEP = Math.PI / 12;
@@ -318,3 +320,11 @@ export const cone = (point: typeof coneHoverPoint, ...kit: SceneKit): TraceA11yP
       Number.isFinite(calc.norm[i]!) &&
       calc.norm[i]! > 0,
   );
+
+/** The scene and keyboard stops of `surface`. */
+export const surface = (
+  point: typeof surfaceHoverPoint,
+  valid: typeof surfaceHasPoint,
+  ...kit: SceneKit
+): TraceA11yParts =>
+  sceneItemParts('surface', kit, point, (calc) => calc.grid?.z.length ?? 0, valid);

@@ -95,8 +95,44 @@ test.describe('scatter3d', () => {
   });
 });
 
-test('a scene without navigable traces still takes the view keys', async ({ page }) => {
+test('surfaces announce grid values in row order and keep hover templates', async ({ page }) => {
   await openInteraction(page, 'surface/interaction');
+  await tabIntoChart(page);
+  expect(await press(page, 'ArrowRight')).toBe('plane: x: 0, y: 0, z: 0, point 1 of 441.');
+  expect(await press(page, 'ArrowRight')).toBe('plane: x: 1, y: 0, z: 0.2, point 2 of 441.');
+  expect(await press(page, 'End')).toBe('plane: x: 20, y: 20, z: 12, point 441 of 441.');
+  expect(await press(page, 'PageDown')).toBe('colored: c=0 at 0, 0, point 1 of 441.');
+});
+
+test('surface keyboard stops skip gaps', async ({ page }) => {
+  await openInteraction(page, 'surface/interaction');
+  await page.evaluate(async () => {
+    const { chart } = (
+      window as unknown as {
+        __interaction: { chart: { react(figure: object): Promise<unknown> } };
+      }
+    ).__interaction;
+    await chart.react({
+      data: [
+        {
+          type: 'surface',
+          name: 'Heights',
+          z: [
+            [1, 2, null],
+            [3, 4, 5],
+          ],
+        },
+      ],
+    });
+  });
+  await tabIntoChart(page);
+  expect(await press(page, 'ArrowRight')).toBe('Heights: x: 0, y: 0, z: 1, point 1 of 5.');
+  expect(await press(page, 'ArrowRight')).toBe('Heights: x: 1, y: 0, z: 2, point 2 of 5.');
+  expect(await press(page, 'ArrowRight')).toBe('Heights: x: 0, y: 1, z: 3, point 3 of 5.');
+});
+
+test('a scene without navigable traces still takes the view keys', async ({ page }) => {
+  await openInteraction(page, '_dev/interaction-mesh3d');
   await tabIntoChart(page);
   const start = await eye(page);
   expect(await press(page, 'Shift+ArrowLeft')).toBe('View rotated.');

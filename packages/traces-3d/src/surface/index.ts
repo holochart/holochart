@@ -28,13 +28,13 @@
  */
 import type { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { coloraxisLayoutSchema } from '@mk7s/holochart-traces-basic';
-import { sceneA11y } from '../a11y-loader.ts';
+import { lazyA11y, sceneKit } from '../a11y-loader.ts';
 import { sceneCrossTraceLayout, sceneSubplotDomain } from '../scene/layout.ts';
 import { surfaceAttributes } from './attributes.ts';
 import { calcSurface, type SurfaceCalc } from './calc.ts';
 import { surfaceColorbar } from './colors.ts';
 import { supplySurfaceDefaults, supplySurfaceLayoutDefaults } from './defaults.ts';
-import { surfaceHoverPoints } from './hover.ts';
+import { surfaceHasPoint, surfaceHoverPoint, surfaceHoverPoints } from './hover.ts';
 import { SurfaceView } from './view.ts';
 
 export const surface: SyncTraceModule<SurfaceCalc, typeof surfaceAttributes.children> = {
@@ -55,7 +55,7 @@ export const surface: SyncTraceModule<SurfaceCalc, typeof surfaceAttributes.chil
   crossTraceLayout: sceneCrossTraceLayout,
   calc: calcSurface,
   plot: { create: (ctx) => new SurfaceView(ctx) },
-  a11y: sceneA11y,
+  a11y: /* @__PURE__ */ lazyA11y('surface', surfaceHoverPoint, surfaceHasPoint, ...sceneKit),
   hoverPoints: surfaceHoverPoints,
   colorbar: (trace, ctx) => surfaceColorbar(trace, ctx.fullLayout),
 };
