@@ -7,6 +7,7 @@
  * reference fails its own checks is a broken task, not a model failure.
  */
 
+import { FIELD_TASKS } from './field-tasks.ts';
 import { SPECIALTY_TASKS } from './specialty-tasks.ts';
 
 /** A chart family, for the per-family pass rates. */
@@ -1249,6 +1250,7 @@ export const TASKS: readonly EvalTask[] = [
     },
   },
   ...SPECIALTY_TASKS,
+  ...FIELD_TASKS,
 ];
 
 /** The families in the order reports list them. */

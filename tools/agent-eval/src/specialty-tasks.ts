@@ -82,6 +82,39 @@ const channels = {
   columns: { channel: ['Search', 'Direct', 'Referral', 'Email'], visits: [411, 228, 134, 81] },
 };
 
+const staffing = {
+  name: 'warehouse_staffing',
+  columns: {
+    team: ['Warehouse', 'Fulfillment', 'Administration', 'Picking', 'Shipping'],
+    parent: ['', 'Warehouse', 'Warehouse', 'Fulfillment', 'Fulfillment'],
+    employees: [100, 60, 40, 36, 24],
+  },
+};
+
+const subscribers = {
+  name: 'subscription_funnel',
+  columns: {
+    milestone: ['Viewed plans', 'Started trial', 'Activated', 'Paid'],
+    users: [620, 245, 143, 57],
+  },
+};
+
+const returns = {
+  name: 'returns_locations',
+  columns: {
+    east_km: [0.4, 0.6, 1.2, 1.8, 2.1, 2.3, 2.5, 2.7, 3.1, 3.2, 3.7, 4.2, 4.5, 5.3],
+    north_km: [1.5, 0.7, 1.1, 1.6, 1.2, 1.7, 2.3, 2.2, 2.6, 2.5, 2.1, 3.4, 3.8, 4.7],
+  },
+};
+
+const freight = {
+  name: 'freight_loads',
+  columns: {
+    depot: ['East', 'West', 'South', 'East', 'South', 'West'],
+    tonnes: [20, 50, 32, 80, 50, 20],
+  },
+};
+
 function flow(
   id: string,
   request: string,
@@ -118,6 +151,135 @@ function table(
 }
 
 export const SPECIALTY_TASKS: readonly EvalTask[] = [
+  {
+    id: 'icicle-warehouse-headcount',
+    family: 'pie',
+    request:
+      'Draw an icicle of warehouse staffing. Team sizes are already totals that include their child teams.',
+    dataset: staffing,
+    expect: {
+      types: ['icicle'],
+      columns: { labels: 'team', parents: 'parent', values: 'employees' },
+      properties: { 'data.0.branchvalues': 'total' },
+    },
+    reference: {
+      data: [
+        {
+          type: 'icicle',
+          labels: staffing.columns.team,
+          parents: staffing.columns.parent,
+          values: staffing.columns.employees,
+          branchvalues: 'total',
+        },
+      ],
+    },
+  },
+  {
+    id: 'funnelarea-paid-conversions',
+    family: 'bar',
+    request:
+      'Make a funnel-area chart of subscriptions, with the milestone and user count written on each stage.',
+    dataset: subscribers,
+    expect: {
+      types: ['funnelarea'],
+      columns: { labels: 'milestone', values: 'users' },
+      properties: { 'data.0.textinfo': 'label+value' },
+    },
+    reference: {
+      data: [
+        {
+          type: 'funnelarea',
+          labels: subscribers.columns.milestone,
+          values: subscribers.columns.users,
+          textinfo: 'label+value',
+        },
+      ],
+    },
+  },
+  {
+    id: 'histogram2dcontour-return-locations',
+    family: 'heatmap',
+    request:
+      'Use a density contour of return locations, with east on x and north on y. Use 1 km bins from 0 to 6 on both axes, and show each bin as a share of all returns.',
+    dataset: returns,
+    expect: {
+      types: ['histogram2dcontour'],
+      columns: { x: 'east_km', y: 'north_km' },
+      properties: {
+        'data.0.xbins.start': 0,
+        'data.0.xbins.end': 6,
+        'data.0.xbins.size': 1,
+        'data.0.ybins.start': 0,
+        'data.0.ybins.end': 6,
+        'data.0.ybins.size': 1,
+        'data.0.histnorm': 'probability',
+      },
+    },
+    reference: {
+      data: [
+        {
+          type: 'histogram2dcontour',
+          x: returns.columns.east_km,
+          y: returns.columns.north_km,
+          xbins: { start: 0, end: 6, size: 1 },
+          ybins: { start: 0, end: 6, size: 1 },
+          histnorm: 'probability',
+        },
+      ],
+    },
+  },
+  {
+    id: 'parcoords-latency-brush',
+    family: 'multivariate',
+    request:
+      'Compare concurrency, requests per second, and p95 latency in that order on parallel axes. Preselect p95 latencies from 8 to 120 ms.',
+    dataset: performance,
+    expect: {
+      types: ['parcoords'],
+      columns: {
+        'dimensions.0.values': 'concurrency',
+        'dimensions.1.values': 'requests',
+        'dimensions.2.values': 'p95_ms',
+      },
+      properties: {
+        'data.0.dimensions.2.constraintrange.0': 8,
+        'data.0.dimensions.2.constraintrange.1': 120,
+      },
+    },
+    reference: {
+      data: [
+        {
+          type: 'parcoords',
+          dimensions: [
+            { label: 'Concurrency', values: performance.columns.concurrency },
+            { label: 'Requests per second', values: performance.columns.requests },
+            {
+              label: 'p95 latency (ms)',
+              values: performance.columns.p95_ms,
+              constraintrange: [8, 120],
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    id: 'histogram-freight-tonnes-per-depot',
+    family: 'histogram',
+    request:
+      'Use a histogram to sum shipment tonnage per depot. Keep every load from the table as an input row.',
+    dataset: freight,
+    expect: {
+      types: ['histogram'],
+      columns: { x: 'depot', y: 'tonnes' },
+      properties: { 'data.0.histfunc': 'sum' },
+    },
+    reference: {
+      data: [
+        { type: 'histogram', x: freight.columns.depot, y: freight.columns.tonnes, histfunc: 'sum' },
+      ],
+    },
+  },
   mapped(
     'polar-wind-direction-counts',
     'polar',
