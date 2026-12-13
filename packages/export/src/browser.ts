@@ -4,6 +4,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { ChartInsights, ImageFormat, ToImageOptions } from '@mk7s/holochart';
 import type { Browser, BrowserContext } from 'playwright';
+import { OPTIONAL_ASSETS, OPTIONAL_SCRIPT } from './browser-assets.ts';
+import type { BrowserFigure } from './figure.ts';
 
 const ORIGIN = 'https://holochart.invalid';
 const MAIN = 'holochart.iife.min.js';
@@ -105,7 +107,7 @@ export async function launch(
 }
 
 /** Serve only installed browser assets from an in-browser origin and make no outbound requests. */
-async function routeAssets(context: BrowserContext, dir: string): Promise<void> {
+async function routeAssets(context: BrowserContext, dir: string, optional: boolean): Promise<void> {
   await context.route('**/*', async (route) => {
     const url = new URL(route.request().url());
     if (url.origin !== ORIGIN || route.request().method() !== 'GET') return route.abort();
@@ -113,32 +115,45 @@ async function routeAssets(context: BrowserContext, dir: string): Promise<void> 
       return route.fulfill({
         contentType: 'text/html',
         headers: { 'content-security-policy': CSP },
-        body: HTML,
+        body: optional ? `${HTML}<script src="/${OPTIONAL_SCRIPT}"></script>` : HTML,
       });
     }
     // These patterns allow the classic bundle's local workers and lazy export companions, and the
     // geo add-on's 1:50m basemap data, not arbitrary disk paths. The literal '/' after fonts is
     // the only allowed subdirectory.
     const path = url.pathname.slice(1);
+    const companion = OPTIONAL_ASSETS.has(path);
+    if (companion && !optional) return route.abort();
     const font = /^fonts\/texgyreheros-[a-z]+\.otf$/.test(path);
     const script = /^holochart(?:[.-][\w.-]+)?\.js$/.test(path);
     const data = /^holochart-geo-(?:base|extras)-50m\.json$/.test(path);
     if (!font && !script && !data) return route.abort();
-    const file = join(dir, path);
+    const file = companion
+      ? fileURLToPath(new URL(`../dist/browser/${path}`, import.meta.url))
+      : join(dir, path);
     if (!(await stat(file).catch(() => null))?.isFile()) return route.fulfill({ status: 404 });
     const contentType = font ? 'font/otf' : data ? 'application/json' : 'text/javascript';
     return route.fulfill({ path: file, contentType });
   });
 }
 
-export async function renderInBrowser(
-  context: BrowserContext,
-  json: string | string[],
-  options: ToImageOptions & { format: ImageFormat },
-): Promise<string> {
-  await routeAssets(context, await assetDir());
+async function openPage(context: BrowserContext, optional: boolean) {
+  await routeAssets(context, await assetDir(), optional);
   const page = await context.newPage();
   await page.goto(ORIGIN, { waitUntil: 'load' });
+  return page;
+}
+
+export async function renderInBrowser(
+  context: BrowserContext,
+  figures: BrowserFigure | BrowserFigure[],
+  options: ToImageOptions & { format: ImageFormat },
+): Promise<string> {
+  const optional = Array.isArray(figures)
+    ? figures.some((figure) => figure.optional)
+    : figures.optional;
+  const json = Array.isArray(figures) ? figures.map((figure) => figure.json) : figures.json;
+  const page = await openPage(context, optional);
   return page.evaluate(
     async ({ json, options }) => {
       const h = (globalThis as unknown as { Holochart?: typeof import('@mk7s/holochart') })
@@ -182,11 +197,9 @@ export interface FigureDescription {
 /** Draw the figure offscreen and return what the chart says about itself (`chart.describe()`). */
 export async function describeInBrowser(
   context: BrowserContext,
-  json: string,
+  { json, optional }: BrowserFigure,
 ): Promise<FigureDescription> {
-  await routeAssets(context, await assetDir());
-  const page = await context.newPage();
-  await page.goto(ORIGIN, { waitUntil: 'load' });
+  const page = await openPage(context, optional);
   return page.evaluate(async (json) => {
     const h = (globalThis as unknown as { Holochart?: typeof import('@mk7s/holochart') }).Holochart;
     if (!h) throw new Error('The Holochart browser bundle did not load');

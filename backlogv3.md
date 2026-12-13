@@ -774,8 +774,14 @@ already owned headless rendering. Commands `validate` (`--fix`, `--strict`, `--n
 `render`/`export`, `describe`, `convert` and `schema`; figures are untrusted unless `--trusted`.
 Node API: `validateFigure`, `repairFigure`, `describeFigure`, `convertPlotlyFigure`,
 `createRenderer`. `describe` still uses the browser for every trace. Geo traces render and
-describe headlessly since the geo add-on script (2026-12-08); graph, decisiontree and the
-distributions traces still only validate, and `render`/`describe` reject them by name.
+describe headlessly since the geo add-on script (2026-12-08).
+
+**2026-12-13.** CLI and Node rendering and descriptions also support `graph`, `graph3d`,
+`chord`, `decisiontree`, `ridgeline`, `horizon` and `beeswarm`. The exporter loads a private
+companion for those figures and serves both graph workers from its isolated page origin.
+Chromium verified PNGs and descriptions for all seven types and loaded both worker scripts from
+that origin. The companion measured 128.84 kB gzipped against its 135 kB budget. Browser-free
+descriptions and tile-map rendering remain open.
 
 ### V3-AG4 — `@mk7s/holochart-mcp`: an MCP server · P0 · L
 

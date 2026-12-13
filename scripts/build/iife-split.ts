@@ -80,7 +80,7 @@ export const ADDON_GLOBALS: Readonly<Record<string, string>> = {
 
 /** Runs before an add-on's wrapper reads {@link ADDON_GLOBALS}: fail loudly without the main script. */
 export function addonBanner(script: string): string {
-  return `if(typeof Holochart!="object"||!Holochart||!Holochart.__iife)throw new Error("[holochart] ${script} needs holochart.iife.min.js: load it first (<script src=\\".../holochart.iife.min.js\\"></script> before this script).");`;
+  return `if(typeof Holochart!="object"||!Holochart||!Holochart.__iife)throw new Error("[holochart] ${script} needs holochart.iife.min.js loaded first.");`;
 }
 
 /** {@link addonBanner} of the 3D add-on. */

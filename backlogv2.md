@@ -1932,6 +1932,12 @@ asset server is required.
 - [ ] A container image for use as an export service.
 - [x] Used by V2-H3 for Python `write_image`.
 
+**2026-12-13.** Headless exports and descriptions now support the optional network, decision
+tree and distribution traces (V3-AG3). Graph workers use the same isolated page origin as the
+renderer. The built CLI rendered a 360 × 240 PNG and returned the graph's node and link counts
+with both display environment variables unset. The container service and browser-free SVG remain
+open.
+
 Initial acceptance: `npx --package=@mk7s/holochart-export holochart export fig.json -o fig.png`
 works on a machine with no display, once Chromium is installed.
 

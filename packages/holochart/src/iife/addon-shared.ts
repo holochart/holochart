@@ -16,6 +16,7 @@ export {
   axisCategories,
   coerceContainer,
   coerceItems,
+  colorscaleRegistryVersion,
   computeTicks,
   createScale,
   createTickFormatter,
@@ -31,10 +32,13 @@ export {
   mayContainRichText,
   reducedMotion,
   resolveWithTemplate,
+  sanitizeHref,
   richTextLabel,
   richTextToPlain,
   scaledFontSize,
   setIn,
+  suggest,
+  warnOnce,
 } from '@mk7s/holochart-core';
 export {
   calcScatter,

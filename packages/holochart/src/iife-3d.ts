@@ -21,6 +21,13 @@
  * loaded.
  */
 import { register } from '@mk7s/holochart-runtime';
+import {
+  invalidateScenePicks,
+  registerScenePickable,
+  sceneHoverPoint,
+  scenePicks,
+  unregisterScenePickable,
+} from '@mk7s/holochart-traces-3d';
 import * as traces3dExports from './exports-3d.ts';
 import { extrusion, linesMarkers3D, mesh, presentation } from 'holochart-iife:render-3d';
 import * as effects from './effects/view.ts';
@@ -33,13 +40,11 @@ function install(hc: Global): void {
   const host = hc.__iife;
   if (host.version !== __HOLOCHART_VERSION__) {
     throw new Error(
-      `[holochart] holochart-3d.iife.min.js ${__HOLOCHART_VERSION__} needs holochart.iife.min.js of the same version (loaded: ${host.version}).`,
+      `[holochart] holochart-3d.iife.min.js needs holochart.iife.min.js ${__HOLOCHART_VERSION__} (loaded ${host.version}).`,
     );
   }
   if ('traces3d' in hc) {
-    console.warn(
-      '[holochart] holochart-3d.iife.min.js is loaded twice; the second copy is ignored.',
-    );
+    console.warn('[holochart] holochart-3d.iife.min.js loaded twice.');
     return;
   }
   host.provideLazy3D('mesh', mesh);
@@ -49,6 +54,15 @@ function install(hc: Global): void {
   host.provideLazy3D('presentation', presentation);
   host.provideLazy3D('effects', effects);
   register(...traces3dExports.traces3d);
+  // Graph3d in the headless exporter shares the scene's picking state with this add-on.
+  host.trace3d = {
+    ...traces3dExports,
+    invalidateScenePicks,
+    registerScenePickable,
+    sceneHoverPoint,
+    scenePicks,
+    unregisterScenePickable,
+  };
   for (const [name, value] of Object.entries(traces3dExports)) {
     // A name the main script already has keeps its value.
     if (!(name in hc)) Object.defineProperty(hc, name, { value, enumerable: true });

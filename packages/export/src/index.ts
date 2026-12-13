@@ -7,7 +7,7 @@ import type { ImageFormat, ToImageOptions } from '@mk7s/holochart';
 import type { Browser, BrowserContext } from 'playwright';
 import { describeInBrowser, launch, renderInBrowser, type FigureDescription } from './browser.ts';
 import { expandFigure } from './agent.ts';
-import { figureJson, untrustedJson, type FigureJson } from './figure.ts';
+import { prepareBrowserFigure, type FigureJson } from './figure.ts';
 import { decodeExport, isFormat } from './formats.ts';
 
 export type { FigureJson } from './figure.ts';
@@ -80,10 +80,8 @@ export function createRenderer(options: RendererOptions = {}): HeadlessRenderer 
     return browser;
   }
 
-  const prepare = async (input: FigureJson): Promise<string> => {
-    const figure = await expandFigure(input);
-    return options.untrusted === true ? untrustedJson(figure) : figureJson(figure);
-  };
+  const prepare = async (input: FigureJson) =>
+    prepareBrowserFigure(await expandFigure(input), options.untrusted === true);
 
   /** A fresh browser context for one figure, closed afterwards, within the timeout. */
   async function inContext<T>(work: (context: BrowserContext) => Promise<T>): Promise<T> {
@@ -114,18 +112,18 @@ export function createRenderer(options: RendererOptions = {}): HeadlessRenderer 
       if (!isFormat(format)) throw new TypeError(`Unsupported export format: ${String(format)}`);
       if (Array.isArray(figure) && format !== 'pptx')
         throw new TypeError('Multiple figures need format: pptx');
-      const json = Array.isArray(figure)
+      const prepared = Array.isArray(figure)
         ? await Promise.all(figure.map(prepare))
         : await prepare(figure as FigureJson);
       const url = await inContext((context) =>
-        renderInBrowser(context, json, { ...rendering, format, imageDataOnly: false }),
+        renderInBrowser(context, prepared, { ...rendering, format, imageDataOnly: false }),
       );
       return decodeExport(url, format);
     },
     async describe(figure) {
       if (closing) throw new Error('The headless renderer is closed');
-      const json = await prepare(figure);
-      return inContext((context) => describeInBrowser(context, json));
+      const prepared = await prepare(figure);
+      return inContext((context) => describeInBrowser(context, prepared));
     },
     close() {
       closing ??=

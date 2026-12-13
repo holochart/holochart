@@ -1405,6 +1405,30 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
       'V2-F5 loads the classic table renderer when a visible table first draws. The companion includes formatted descriptions and keyboard scrolling and measures 8.11 kB minified plus level-9 gzip. The initial classic script keeps its existing budget.',
   },
   {
+    id: 'headless-optional-traces',
+    from: 'new',
+    to: '135 kB',
+    date: '2026-12-13',
+    cause:
+      'V3-AG3 registers the optional graph, decision tree and distribution traces in a private headless export script. Measured 128.84 kB minified plus level-9 gzip. Only headless figures with these traces load it.',
+  },
+  {
+    id: 'headless-graph-layout-worker',
+    from: 'new',
+    to: '35 kB',
+    date: '2026-12-13',
+    cause:
+      'V3-AG3 serves the installed standalone graph layout worker from the headless page origin. The copy without its source-map reference measures 34.93 kB and uses the graph package worker limit.',
+  },
+  {
+    id: 'headless-graph-link-index-worker',
+    from: 'new',
+    to: '2.2 kB',
+    date: '2026-12-13',
+    cause:
+      'V3-AG3 serves the installed standalone graph link index worker from the headless page origin. The copy without its source-map reference measures 1.99 kB and uses the graph package worker limit.',
+  },
+  {
     id: 'mcp',
     from: 'new',
     to: '7.5 kB',

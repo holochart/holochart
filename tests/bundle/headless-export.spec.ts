@@ -127,6 +127,76 @@ test('maps render and describe headlessly; unknown trace types fail', async ({ b
   }
 });
 
+test('optional network, decision tree and distribution traces render and describe headlessly', async ({
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'This package manages Chromium');
+  const link = { source: [0, 1], target: [1, 2] };
+  const label = ['Alpha', 'Beta', 'Gamma'];
+  const cases = [
+    {
+      trace: { type: 'graph', arrangement: 'tree', worker: true, node: { label }, link },
+      summary: '3 nodes, 2 links',
+    },
+    {
+      trace: {
+        type: 'graph3d',
+        node: { label, x: [0, 1, 3], y: [0, 1, 2], z: [0, 2, 1] },
+        link,
+      },
+      summary: '3 nodes, 2 links',
+    },
+    {
+      trace: {
+        type: 'chord',
+        matrix: [
+          [0, 2],
+          [3, 0],
+        ],
+        labels: ['Alpha', 'Beta'],
+      },
+      summary: '2 nodes, 2 links',
+    },
+    {
+      trace: { type: 'decisiontree', ids: ['a', 'b'], labels: ['A', 'B'], parents: ['', 'a'] },
+      summary: '2 nodes on 2 levels',
+    },
+    {
+      trace: { type: 'ridgeline', x: [1, 2, 3, 4, 5, 6], y: ['a', 'a', 'a', 'b', 'b', 'b'] },
+      summary: '2 rows, 6 samples',
+    },
+    {
+      trace: {
+        type: 'horizon',
+        z: [
+          [1, 2, -1, 0],
+          [2, -1, 0, 3],
+        ],
+        y: ['a', 'b'],
+      },
+      summary: '2 series over 4 points',
+    },
+    {
+      trace: { type: 'beeswarm', x: [2, 3, 4, 5, 6], marker: { colorscale: 'Viridis' } },
+      summary: '5 points',
+    },
+  ];
+  const renderer = createRenderer({ untrusted: true });
+  try {
+    for (const { trace, summary } of cases) {
+      const input = JSON.stringify({ data: [trace] });
+      const [png, description] = await Promise.all([
+        renderer.render(input, { ...dims, format: 'png' }),
+        renderer.describe(input),
+      ]);
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([dims.width, dims.height]);
+      expect(description.traces).toEqual([expect.stringContaining(summary)]);
+    }
+  } finally {
+    await renderer.close();
+  }
+});
+
 test('headless figures can embed images but cannot fetch remote URLs', async ({ browserName }) => {
   test.skip(browserName !== 'chromium', 'This package manages Chromium');
   const png = await readFile(new URL('../../examples/_lib/assets/logo.png', import.meta.url));

@@ -1371,6 +1371,24 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     file: 'packages/holochart/dist/holochart-table.iife.min.js',
   },
   {
+    id: 'headless-optional-traces',
+    name: 'Optional trace add-on for headless export (on demand)',
+    limit: '135 kB',
+    file: 'packages/export/dist/browser/holochart-headless-optional.iife.min.js',
+  },
+  {
+    id: 'headless-graph-layout-worker',
+    name: 'Headless export graph layout worker',
+    limit: '35 kB',
+    file: 'packages/export/dist/browser/holochart-headless-graph-layout-worker.js',
+  },
+  {
+    id: 'headless-graph-link-index-worker',
+    name: 'Headless export graph link index worker',
+    limit: '2.2 kB',
+    file: 'packages/export/dist/browser/holochart-headless-graph-link-index-worker.js',
+  },
+  {
     id: 'mcp',
     name: '@mk7s/holochart-mcp (Node glue only)',
     limit: '7.5 kB',

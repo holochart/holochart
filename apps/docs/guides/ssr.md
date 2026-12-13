@@ -65,8 +65,9 @@ await writeFile('figure.svg', bytes);
 ```
 
 For repeated exports, call `createRenderer()` once and `await renderer.close()` when finished.
-Each render gets a new browser context. Figures can use built-in 2D and 3D traces and embedded
-images (`data:` URLs), but the renderer does not fetch remote assets or read local asset paths.
+Each render gets a new browser context. Figures can use built-in 2D and 3D traces, the optional
+`graph`, `graph3d`, `chord`, `decisiontree`, `ridgeline`, `horizon` and `beeswarm` traces,
+and embedded images (`data:` URLs). The renderer blocks remote assets and local asset paths.
 For a terminal workflow, the same package installs the `holochart` command.
 
 ```sh

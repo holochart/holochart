@@ -2,7 +2,9 @@
 
 `@mk7s/holochart-export` renders a Holochart figure in managed headless Chromium. It reuses
 Holochart's browser exporters for PNG, JPEG, WebP, SVG, PDF and PPTX and returns a Node `Buffer`.
-No display, running web server, or in-page browser setup is needed.
+No display, running web server, or in-page browser setup is needed. The renderer loads the
+optional `graph`, `graph3d`, `chord`, `decisiontree`, `ridgeline`, `horizon` and `beeswarm`
+traces when the figure uses them.
 
 ## Install
 
