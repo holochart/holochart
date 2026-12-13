@@ -178,12 +178,12 @@ The benchmark links point at `docs/perf/comparison.md` on GitHub, which 404s unt
 The 80% figure counts attributes, not charts. A user wants to know whether their chart works.
 
 - [ ] Publish the proportion of Plotly.js mocks that render without errors and within a visual
-      tolerance, per trace type. Update it on every release. V2-E1 provides the
-      [first-frame and schema results](apps/docs/reference/plotly-compat.md#figure-corpus) and a
-      side-by-side runner. `--visual` now scores each mock and the release workflow attaches
-      Markdown and JSON reports. A smoke run verified that delayed Plotly geo and tile errors
-      stay separate from Holochart's first-frame status. The first full run with isolated
-      renderers and the first hosted release report remain pending.
+      tolerance, per trace type. Update it on every release. The December 12 pinned Chromium
+      run covered 1,308 mocks and 47 authored trace types. At a 2% pixel tolerance, 19 mocks
+      passed (1.5%), 1,105 exceeded the tolerance and 184 were unscored. The same run passed the
+      first-frame baseline and reached the first frame for 1,289 mocks. The per-trace table is
+      in the [compatibility reference](apps/docs/reference/plotly-compat.md#figure-corpus).
+      The release workflow attaches Markdown and JSON reports. The first hosted run remains open.
 - [x] `@mk7s/holochart/plotly`: a default export shaped like the `Plotly` object
       (`Plotly.newPlot`, `Plotly.react`, `Plotly.Plots.resize`, `gd.on('plotly_click')`), so a
       migration is a change of import. List what the shim cannot cover.
@@ -1064,8 +1064,9 @@ devices for published cross-machine numbers, and V3-P1 depends on the approved P
 V2-H1. The local task coverage and grading work in V3-AG9 can proceed before any paid model run.
 
 **Queue update (2026-12-12).** V3-W3 has local comparative rendering, diagnostics and release
-report wiring. The pinned full-corpus run is underway. V3-AG9's local task coverage and grading
-are the next P0 work that can proceed while it runs.
+report wiring. The pinned corpus run completed and its per-trace results are in the reference.
+V3-AG9 now covers 57 tasks with all 171 offline reference runs passing. The remaining task
+coverage and comparison graders can proceed ahead of paid runs.
 
 Up to four agents per wave, as in `backlog.md`. Items in one cell are independent.
 

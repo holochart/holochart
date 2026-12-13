@@ -730,14 +730,14 @@ includes mocks that need remote resources and mocks with unsupported trace types
 first frame can omit those traces or use defaults for unsupported values. The test covers the
 initial frame. Animation and interaction are tracked in separate suites.
 
-The December 11, 2026 run in the pinned Playwright CI image produced these results.
+The December 12, 2026 run in the pinned Playwright CI image produced these results.
 
 <!-- plotly-corpus-results:start -->
 
 - Reached the first frame without a render or uncaught browser error: **1289/1308 (98.5%)**.
 - Reached the first frame with every trace type registered: **1210/1308 (92.5%)**.
-- Reached the first frame without validation diagnostics: **1004/1308 (76.8%)**.
-- Reached the first frame with diagnostics and all trace types registered: 206.
+- Reached the first frame without validation diagnostics: **1020/1308 (78.0%)**.
+- Reached the first frame with diagnostics and all trace types registered: 190.
 - Reached the first frame with an unsupported trace type: 79.
 - Render or uncaught browser error: 19.
 
@@ -746,9 +746,7 @@ The December 11, 2026 run in the pinned Playwright CI image produced these resul
 | `data[].contour`              |    18 |
 | `layout.ternary`              |    18 |
 | `data[].marker.angleref`      |    12 |
-| `data[].textposition`         |    10 |
 | `layout.smith`                |    10 |
-| `data[].textfont`             |     9 |
 | `layout.annotations[].tag`    |     9 |
 | `data[].direction`            |     8 |
 | `data[].zmin`                 |     7 |
@@ -763,6 +761,8 @@ The December 11, 2026 run in the pinned Playwright CI image produced these resul
 | `data[].zmax`                 |     4 |
 | `layout.annotations[].xatype` |     4 |
 | `layout.annotations[].yatype` |     4 |
+| `layout.xaxis.calendar`       |     4 |
+| `layout.xaxis.insiderange`    |     4 |
 
 <!-- plotly-corpus-results:end -->
 
@@ -776,6 +776,63 @@ in both engines. It counts a match when at most 2% of pixels differ after applyi
 between engine defaults. Mixed figures contribute their whole-chart score to each trace type
 they use. The denominator includes all mocks of that type, even when a render or capture fails.
 The release workflow attaches the summary and the per-mock scores to each new Holochart release.
+
+### Visual compatibility with Plotly.js 4.1.1
+
+The December 12 run used the pinned Chromium CI image and checked 47 authored trace types.
+It scored 1,124 mocks. The other 184 include unsupported trace types, failed renders,
+and capture or dimension errors. The offline run blocks remote basemap requests.
+
+| Trace type           | Mocks | Within tolerance | Over tolerance | Unscored | Pass rate |
+| -------------------- | ----: | ---------------: | -------------: | -------: | --------: |
+| All mocks            |  1308 |               19 |           1105 |      184 |      1.5% |
+| `bar`                |   145 |                1 |            142 |        2 |      0.7% |
+| `barpolar`           |    11 |                0 |             11 |        0 |      0.0% |
+| `box`                |    41 |                0 |             41 |        0 |      0.0% |
+| `candlestick`        |    12 |                0 |             11 |        1 |      0.0% |
+| `carpet`             |    49 |                0 |              0 |       49 |      0.0% |
+| `choropleth`         |    29 |                0 |              0 |       29 |      0.0% |
+| `choroplethmap`      |     4 |                0 |              0 |        4 |      0.0% |
+| `cone`               |    20 |                0 |             20 |        0 |      0.0% |
+| `contour`            |    44 |                1 |             42 |        1 |      2.3% |
+| `contourcarpet`      |    35 |                0 |              0 |       35 |      0.0% |
+| `densitymap`         |     5 |                0 |              0 |        5 |      0.0% |
+| `funnel`             |    34 |                0 |             33 |        1 |      0.0% |
+| `funnelarea`         |    19 |                0 |             19 |        0 |      0.0% |
+| `heatmap`            |    70 |                0 |             69 |        1 |      0.0% |
+| `histogram`          |    37 |                0 |             37 |        0 |      0.0% |
+| `histogram2d`        |    10 |                0 |             10 |        0 |      0.0% |
+| `histogram2dcontour` |     9 |                0 |              9 |        0 |      0.0% |
+| `icicle`             |    15 |                0 |             15 |        0 |      0.0% |
+| `image`              |    15 |                0 |             15 |        0 |      0.0% |
+| `indicator`          |    12 |                0 |              2 |       10 |      0.0% |
+| `isosurface`         |    19 |                0 |             19 |        0 |      0.0% |
+| `mesh3d`             |    23 |                0 |             23 |        0 |      0.0% |
+| `ohlc`               |     8 |                0 |              7 |        1 |      0.0% |
+| `parcats`            |    14 |                0 |             14 |        0 |      0.0% |
+| `parcoords`          |    18 |                0 |             18 |        0 |      0.0% |
+| `pie`                |    51 |                0 |             45 |        6 |      0.0% |
+| `quiver`             |     8 |                0 |              0 |        8 |      0.0% |
+| `sankey`             |    35 |                0 |             35 |        0 |      0.0% |
+| `scatter`            |   388 |                9 |            364 |       15 |      2.3% |
+| `scatter3d`          |    51 |                0 |             48 |        3 |      0.0% |
+| `scattercarpet`      |     8 |                0 |              0 |        8 |      0.0% |
+| `scattergeo`         |    46 |                0 |              1 |       45 |      0.0% |
+| `scattergl`          |    75 |                5 |             69 |        1 |      6.7% |
+| `scattermap`         |    27 |                1 |              0 |       26 |      3.7% |
+| `scatterpolar`       |    27 |                1 |             19 |        7 |      3.7% |
+| `scatterpolargl`     |     5 |                0 |              5 |        0 |      0.0% |
+| `scattersmith`       |    11 |                0 |              0 |       11 |      0.0% |
+| `scatterternary`     |    19 |                0 |              0 |       19 |      0.0% |
+| `splom`              |    19 |                0 |             19 |        0 |      0.0% |
+| `streamtube`         |    13 |                0 |             13 |        0 |      0.0% |
+| `sunburst`           |    26 |                0 |             26 |        0 |      0.0% |
+| `surface`            |    40 |                0 |             37 |        3 |      0.0% |
+| `table`              |     5 |                0 |              4 |        1 |      0.0% |
+| `treemap`            |    28 |                0 |             28 |        0 |      0.0% |
+| `violin`             |    25 |                1 |             24 |        0 |      4.0% |
+| `volume`             |     8 |                0 |              8 |        0 |      0.0% |
+| `waterfall`          |    36 |                0 |             34 |        2 |      0.0% |
 
 ## Known deviations
 
