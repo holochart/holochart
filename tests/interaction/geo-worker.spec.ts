@@ -109,7 +109,7 @@ for (const { fallback, projection, locations } of [
             },
             config: { worker, staticPlot: true },
           });
-          const prepared = () => {
+          const prepared = (refreshHover?: () => void) => {
             const calc = chart.getCalcdata(
               0,
             ) as import('../../packages/traces-geo/src/scattergeo/calc.ts').ScattergeoCalc;
@@ -120,7 +120,7 @@ for (const { fallback, projection, locations } of [
               cy = sp.rect.y + sp.rect.height - y,
               py = 300 - cy;
             built = undefined;
-            module.hoverPoints!(
+            const points = module.hoverPoints!(
               calc,
               chart.fullData[0]!,
               { mode: 'closest', distance: 20, px, py, cx: px, cy, xl: px, yl: py },
@@ -129,18 +129,47 @@ for (const { fallback, projection, locations } of [
                 xaxis: undefined,
                 yaxis: undefined,
                 transform: { scaleX: 1, scaleY: 1, offsetX: 0, offsetY: 0 },
+                refreshHover,
               },
             );
-            return built;
+            return { built, pointIndex: points[0]?.pointIndex };
           };
           try {
             await chart.ready;
-            const first = prepared();
+            const first = prepared().built;
+            let preview;
+            if (projection === 'orthographic' && !locations) {
+              const calc = chart.getCalcdata(
+                0,
+              ) as import('../../packages/traces-geo/src/scattergeo/calc.ts').ScattergeoCalc;
+              const subplot = calc.subplot!;
+              const view = subplot.view!;
+              const rotate = (lon: number): void => {
+                view.set({ ...view.state, rotation: { ...view.state.rotation, lon } });
+                subplot.notify();
+              };
+              let staleRefreshes = 0;
+              rotate(15);
+              const firstQuery = prepared(() => staleRefreshes++);
+              rotate(25);
+              const ready = Promise.withResolvers<void>();
+              const secondQuery = prepared(ready.resolve);
+              if (secondQuery.built === undefined) await ready.promise;
+              const settled = prepared();
+              preview = {
+                first: firstQuery.built,
+                second: secondQuery.built,
+                settled: settled.built,
+                pointIndex: settled.pointIndex,
+                staleRefreshes,
+              };
+            }
             await chart.relayout({ 'geo.projection.rotation.lon': 45 });
-            const rotated = prepared();
+            const rotated = prepared().built;
             return {
               first,
               rotated,
+              preview,
               png: await chart.toImage({ format: 'png', width: 420, height: 300 }),
             };
           } finally {
@@ -153,6 +182,7 @@ for (const { fallback, projection, locations } of [
         return {
           native: { first: native.first, rotated: native.rotated },
           worker: { first: worker.first, rotated: worker.rotated },
+          preview: { native: native.preview, worker: worker.preview },
           equal: native.png === worker.png,
           attached: lon.byteLength === 80_000 && lat.byteLength === 80_000,
           warnings,
@@ -169,6 +199,22 @@ for (const { fallback, projection, locations } of [
     expect(report.stage).toBe('layout');
     expect(report.native).toEqual({ first: false, rotated: false });
     expect(report.worker, JSON.stringify(report)).toEqual({ first: true, rotated: true });
+    if (projection === 'orthographic' && !locations) {
+      expect(report.preview.native).toMatchObject({
+        first: false,
+        second: false,
+        settled: true,
+        pointIndex: expect.any(Number),
+        staleRefreshes: 0,
+      });
+      expect(report.preview.worker).toEqual({
+        first: undefined,
+        second: undefined,
+        settled: true,
+        pointIndex: report.preview.native!.pointIndex,
+        staleRefreshes: 0,
+      });
+    }
     expect(report.equal).toBe(true);
     expect(report.attached).toBe(true);
     const warnings = report.warnings.filter((message) =>

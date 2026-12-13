@@ -22,6 +22,7 @@ import type { HoverContext, HoverPoint, HoverQuery } from '@mk7s/holochart-runti
 import { scatterHoverPoints } from '@mk7s/holochart-traces-basic';
 import type { ScattergeoCalc } from './calc.ts';
 import { geoPositions, subplotFrame } from './positions.ts';
+import { geoHoverIndexReady } from './preparation.ts';
 
 function valueAt(v: unknown, i: number): unknown {
   return ArrayBuffer.isView(v) || Array.isArray(v) ? (v as ArrayLike<unknown>)[i] : v;
@@ -166,6 +167,7 @@ export function scattergeoHoverPoints(
     ? subplot.basePoint(coordinates.lon!, coordinates.lat!)
     : frame.toBase(cx, cy);
   if (!at) return [];
+  if (!geoHoverIndexReady(calc, positions, trace, ctx)) return [];
   const [xl, yl] = at;
   const found = scatterHoverPoints(
     positions.scatter,

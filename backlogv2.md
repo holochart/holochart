@@ -495,8 +495,12 @@ and a 1M-point flatbush build takes 148 ms on the main thread (`docs/perf/`).
       resolve. Rotation/rebasing produces new projected positions; an in-flight change repeats
       preparation. Affine pan/zoom retains the base positions and prepared tree. Orthographic
       clipping and lazy-loaded Mollweide use the existing Basic worker and sliced fallback.
-      Direct drag previews between pipeline passes still use the existing native cache path;
-      their refresh, graph link caches and generic CPU-picking dispatch remain open.
+      On December 13, hover after a direct view change gained the same worker preparation and
+      sliced fallback. Repeated hover on one projected frame shares the index job. A result
+      refreshes hover only if its trace and projected positions are still current. Chromium
+      passed the worker and blocked-worker cases for two successive rotations, matching the
+      source point from native picking and discarding the superseded hover refresh.
+      Moving-frame graph link caches and generic CPU-picking dispatch remain open.
 
       Graph node indices now prepare after resolved calc through the same graph worker connection
       and hosted URL as layouts. Private copies retain original coordinates; filtering hidden
