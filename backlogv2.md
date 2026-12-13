@@ -2694,7 +2694,7 @@ Acceptance: a chart inside `dir="rtl"` mirrors, with baselines to prove it.
 | V2-G5 | Plotly compatibility facade                   | P2  | M    | PC05, P:2542  |
 | V2-G6 | Arrow adapters in core                        | P2  | M    | E1.10         |
 
-### V2-G1 — `<holo-chart>` web component · P0 · M · 🟡 Verification in progress (2026-12-13)
+### V2-G1 — `<holo-chart>` web component · P0 · M · ✅ Done locally (2026-12-13)
 
 `@mk7s/holochart/element` exports `defineHoloChart()`. Plain HTML can load the optional
 `holochart-element.iife.min.js` after the main classic script. The integration guide covers both.
@@ -2708,8 +2708,11 @@ chart, responsive resize, disconnect and reconnect, and clearing the figure. The
 the shared renderer and a same-origin policy with the chart's inline styles allowed. The module
 test verified canceling a legend toggle and recovering from a rejected strict update. The installed
 tarball exposed both entry points, and importing and calling `defineHoloChart()` worked in Node.
-The classic add-on is 901 bytes gzipped. The main classic script's SHA-256 matches the build
-before the add-on. The broader package and bundle suites are in progress.
+The classic add-on is 901 bytes gzipped and the module entry is 1.28 kB. The main classic script's
+SHA-256 matches the build before the add-on. The Chromium bundle suite passed 96 cases and
+skipped one native clipboard case. The packed suite passed 14 cases on its first run. The installed
+ESM check passed after adding both entries to the published manifest. The webpack and Next.js
+fixtures passed against the final tarball with a longer build deadline. All 67 size gates passed.
 
 Acceptance: the element works in plain HTML and is the base of each wrapper in V2-G2.
 
@@ -2725,6 +2728,10 @@ run in their frameworks" (line 25). `react()` diffing already exists in runtime.
 - [ ] Wrappers join the Changesets fixed group or version on their own; decide which.
 
 Acceptance: each wrapper's fixture mounts, updates, resizes and unmounts with no leak.
+
+**Queue status (2026-12-13).** The custom-element prerequisite is complete locally.
+The wrapper packages still wait for the V2-B8 plugin API freeze and its V2-B2 prerequisite,
+as listed in the critical path below.
 
 ### V2-G3 — Bundler fixtures and SSR recipes run for real · P0 · M · ✅ Done (local, 2026-12-12)
 
