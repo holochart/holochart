@@ -513,6 +513,14 @@ remains experimental while V2-B8 is open.
       model, a terrain under a `scatter3d`. The page is `apps/docs/customization/three-objects.md`.
       The examples are `examples/three-objects/{custom-glyph,annotation-model,terrain}.ts`.
 
+**Line and mesh verification (2026-12-13).** All 15 projected-object Chromium checks and the
+placement and clipping coverage gates passed. Seven related visual comparisons passed directly.
+The `geo/antimeridian` and `geo/holes` screenshots passed on isolated reruns with a 120-second
+deadline. The package build, docs lint and all 65 size gates passed. The classic object companion
+is 4,986 bytes gzipped against its 5,000-byte cap. Core plus scatter measures 163,742 bytes
+against its 163,750-byte cap. The optional coordinate-frame seam hook is in three runtime API
+reports.
+
 ### V3-D3 — Presentation rendering: shadows, ambient occlusion · P1 · M · 🟡 Mostly done (2026-12-06)
 
 V2-K3 parks shader hooks and post-processing. This takes the narrow part that makes 3D charts
