@@ -1287,9 +1287,11 @@ changed, and know when it is done.
 - [x] Move `plan.md`, `research.md`, `backlog.md` and `backlog-site.md` to `docs/planning/archive/`
       once their open items are mapped (v2's ID map already covers most). Keep `backlogv2.md` and
       this file at the root, or move all of them together. **Done (2026-12-07):** the backlogs
-      stay at the root. `docs/planning/carried-over.md` lists every open checkbox of the archived
-      files and the v2 or v3 item that tracks it; 97 of 287 match a later item by ID, the rest
-      are marked untriaged there rather than guessed.
+      stay at the root. The first pass matched 97 of 287 rows by ID. BW-45 reviewed the other
+      190 entries and recorded 25 complete, 30 obsolete and 135 carried forward.
+      **Recheck (2026-12-13):** all 287 historical open checkboxes outside code examples match
+      rows in the [carryover ledger](docs/planning/carried-over.md). The active backlogs track
+      implementation and acceptance.
 - [x] Mark archived documents with a first line saying so, so a search hit cannot be mistaken for
       the current plan.
 

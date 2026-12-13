@@ -17,7 +17,7 @@ on what exists; these documents say what is planned.
 | [release-criteria.md](../release/release-criteria.md)   | What has to be true before beta and before 1.0.                                                                                                | Draft for the owner to confirm; once confirmed, the only release bar.                                       |
 | [plotly-parity-backlog.md](../plotly-parity-backlog.md) | Plotly.js comparability (PC01–PC30), reviewed 2026-10-02.                                                                                      | Reference. Its open items are in backlogv2's ID map.                                                        |
 | [ADRs](../adr/README.md)                                | Decisions and their reasons. A **Proposed** ADR is open; **Accepted** ones bind the code.                                                      | Current.                                                                                                    |
-| [carried-over.md](carried-over.md)                      | Every checkbox left open in the archived plans, with the v2/v3 item that cites it, or "untriaged".                                             | Frozen when the plans were archived (2026-12-07).                                                           |
+| [carried-over.md](carried-over.md)                      | Dispositions for the 287 checkboxes left open at archival, including links to current work.                                                    | Historical ledger. The active backlogs track implementation and acceptance.                                 |
 
 ## Which one wins
 
