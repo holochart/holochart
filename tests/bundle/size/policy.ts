@@ -1684,6 +1684,14 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     cause:
       'V2-G1 measures the optional classic custom element script at 901 bytes gzipped. It registers the element using the main script and adds no bytes to that script.',
   },
+  {
+    id: 'map-density-pages-lazy',
+    from: 'new',
+    to: '1.5 kB',
+    date: '2026-12-13',
+    cause:
+      'V3-S1 loads page bounds, reusable WebGL buffer slots and weighted radius packing only for density maps above 16,777,216 samples. The ordinary density view keeps its 3 kB budget.',
+  },
 ];
 
 /** Fewest characters a cause can have and still say what grew. */

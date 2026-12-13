@@ -135,6 +135,7 @@ export const LAZY_PARTS = [
   'map-keyboard',
   'map-descriptions',
   'map-density-view',
+  'map-density-pages',
   'map-scatter-details',
   'map-maki-icons',
   'map-attribution-export',
@@ -337,6 +338,12 @@ export function lazyPartOf(moduleId: string): string | undefined {
     )
   )
     return 'map-density-view';
+  if (
+    /[\\/]traces-map[\\/](?:dist[\\/]density-pages-[\w-]+\.js|src[\\/]density-pages\.ts)$/.test(
+      moduleId,
+    )
+  )
+    return 'map-density-pages';
   if (/[\\/]traces-map[\\/](?:dist[\\/]layers-[\w-]+\.js|src[\\/]layers\.ts)$/.test(moduleId))
     return 'map-layout-layers';
   if (
@@ -601,6 +608,13 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     limit: '3 kB',
     lazyOf: 'traces-map',
     lazyPart: 'map-density-view',
+  },
+  {
+    id: 'map-density-pages-lazy',
+    name: 'Tile-map density paging (large density traces)',
+    limit: '1.5 kB',
+    lazyOf: 'traces-map',
+    lazyPart: 'map-density-pages',
   },
   {
     id: 'map-scatter-details-lazy',

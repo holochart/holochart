@@ -5,6 +5,11 @@ export const MIN_DENSITY_RADIUS = 1;
 export const MAX_DENSITY_RADIUS = 100;
 export const DEFAULT_DENSITY_RADIUS = 20;
 
+export function densityPointRadius(value: unknown): number {
+  const radius = toNumber(value) ?? 0;
+  return radius > 0 ? Math.min(MAX_DENSITY_RADIUS, Math.max(MIN_DENSITY_RADIUS, radius)) : 0;
+}
+
 function samples(trace: FullTrace) {
   const lon = trace['lon'] as ArrayLike<unknown> | undefined;
   const lat = trace['lat'] as ArrayLike<unknown> | undefined;

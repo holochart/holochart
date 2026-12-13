@@ -1,4 +1,3 @@
-import { toNumber } from '@mk7s/holochart-core';
 import type { Primitive, ViewportSize } from '@mk7s/holochart-render';
 import {
   AdditiveBlending,
@@ -18,12 +17,18 @@ import {
   type WebGLRenderer,
 } from 'three';
 
-import { DEFAULT_DENSITY_RADIUS, MAX_DENSITY_RADIUS, MIN_DENSITY_RADIUS } from './density-data.ts';
+import { DEFAULT_DENSITY_RADIUS, MAX_DENSITY_RADIUS, densityPointRadius } from './density-data.ts';
+import type { DensityPages } from './density-pages.ts';
 
-interface DensityData {
+const PAGE_THRESHOLD = 16_777_216;
+
+export interface DensitySites {
   x: Float64Array;
   y: Float64Array;
   weight: Float64Array;
+}
+
+interface DensityData extends DensitySites {
   radius: number | ArrayLike<unknown>;
   intensity: number;
   range: readonly [number, number];
@@ -94,7 +99,10 @@ export class DensityLayer implements Primitive<DensityData> {
   #size = { width: 1, height: 1 };
   #radius: DensityData['radius'] = DEFAULT_DENSITY_RADIUS;
   #clear = new Color();
-  #geometry?: Pick<DensityData, 'x' | 'y' | 'weight'>;
+  #sites?: DensitySites;
+  #pages?: DensityPages;
+  #ready?: Promise<void>;
+  readonly #invalidate: () => void;
   readonly object = new Mesh(
     new PlaneGeometry(2, 2),
     new ShaderMaterial({
@@ -114,7 +122,12 @@ export class DensityLayer implements Primitive<DensityData> {
     }),
   );
 
-  constructor(data: DensityData) {
+  get ready(): Promise<void> | undefined {
+    return this.#ready;
+  }
+
+  constructor(data: DensityData, invalidate: () => void) {
+    this.#invalidate = invalidate;
     this.object.frustumCulled = this.#points.frustumCulled = false;
     // Scalar radii need only a uniform and no per-sample buffer.
     Object.assign(this.#points.material.defaultAttributeValues, { pointRadius: [0] });
@@ -133,7 +146,26 @@ export class DensityLayer implements Primitive<DensityData> {
         renderer.setClearColor(0x000000, 0);
         renderer.autoClear = false;
         renderer.clear(true, false, false);
-        renderer.render(this.#accumulation, camera);
+        if (this.#pages) {
+          const radius = typeof this.#radius === 'number' ? this.#radius : MAX_DENSITY_RADIUS;
+          const geometry = this.#points.geometry;
+          try {
+            this.#pages.draw(
+              camera,
+              1 + (2 * radius) / this.#size.width,
+              1 + (2 * radius) / this.#size.height,
+              (page, x, y) => {
+                this.#points.geometry = page;
+                this.#points.position.set(x, y, 0);
+                renderer.render(this.#accumulation, camera);
+              },
+            );
+          } finally {
+            this.#points.geometry = geometry;
+          }
+        } else if (this.#sites && this.#sites.x.length <= PAGE_THRESHOLD) {
+          renderer.render(this.#accumulation, camera);
+        }
       } finally {
         renderer.setRenderTarget(previous, face, level);
         renderer.setClearColor(this.#clear, alpha);
@@ -176,27 +208,56 @@ export class DensityLayer implements Primitive<DensityData> {
       (this.#ramp.image.data as Uint8Array).set(data.ramp);
       this.#ramp.needsUpdate = true;
     }
-    const geometryChanged = this.#updateGeometry(data);
-    const radius = data.radius ?? this.#radius;
-    const sharedRadius = this.#points.material.uniforms['sharedRadius']!;
-    if (typeof radius === 'number') sharedRadius.value = radius;
-    else {
-      sharedRadius.value = 0;
-      if (geometryChanged || radius !== this.#radius) this.#updatePointRadii(radius);
+    const { x, y, weight } = data;
+    const changed =
+      x &&
+      y &&
+      weight &&
+      (this.#sites?.x !== x || this.#sites.y !== y || this.#sites.weight !== weight);
+    if (changed) this.#sites = { x, y, weight };
+    const previousRadius = this.#radius;
+    const radius = (this.#radius = data.radius ?? previousRadius);
+    this.#points.material.uniforms['sharedRadius']!.value = typeof radius === 'number' ? radius : 0;
+    const sites = this.#sites;
+    if (!sites) return;
+    if (sites.x.length > PAGE_THRESHOLD) {
+      if (this.#pages) this.#pages.update(sites, radius);
+      else if (!this.#ready) this.#loadPages();
+      return;
     }
-    this.#radius = radius;
+    this.#dropPages();
+    if (changed) this.#updateGeometry(sites);
+    if (typeof radius !== 'number' && (changed || radius !== previousRadius))
+      this.#updatePointRadii(radius);
   }
 
-  #updateGeometry(data: Partial<DensityData>): boolean {
-    const { x, y, weight } = data;
-    if (
-      !x ||
-      !y ||
-      !weight ||
-      (this.#geometry?.x === x && this.#geometry.y === y && this.#geometry.weight === weight)
-    )
-      return false;
-    this.#geometry = { x, y, weight };
+  #loadPages() {
+    this.#points.geometry.dispose();
+    this.#points.geometry = new BufferGeometry();
+    const loading = import('./density-pages.ts')
+      .then(({ DensityPages }) => {
+        if (this.#ready !== loading) return;
+        this.#pages = new DensityPages();
+        this.#pages.update(this.#sites!, this.#radius);
+        this.#invalidate();
+      })
+      .catch((error: unknown) => {
+        if (this.#ready === loading)
+          console.error('[holochart] could not load map density pages:', error);
+      })
+      .finally(() => {
+        if (this.#ready === loading) this.#ready = undefined;
+      });
+    this.#ready = loading;
+  }
+
+  #dropPages() {
+    this.#ready = undefined;
+    this.#pages?.dispose();
+    this.#pages = undefined;
+  }
+
+  #updateGeometry({ x, y, weight }: DensitySites) {
     const first = x.findIndex((v, i) => Number.isFinite(v + y[i]!));
     const cx = first < 0 ? 0.5 : x[first]!,
       cy = first < 0 ? 0.5 : y[first]!;
@@ -219,12 +280,10 @@ export class DensityLayer implements Primitive<DensityData> {
     geometry.setAttribute('position', new BufferAttribute(samples, 3));
     this.#points.geometry.dispose();
     this.#points.geometry = geometry;
-    return true;
   }
 
   #updatePointRadii(radii: ArrayLike<unknown>) {
-    if (!this.#geometry) return;
-    const { x, y, weight } = this.#geometry;
+    const { x, y, weight } = this.#sites!;
     const geometry = this.#points.geometry;
     const existing = geometry.getAttribute('pointRadius');
     const sizes =
@@ -232,11 +291,7 @@ export class DensityLayer implements Primitive<DensityData> {
     let point = 0;
     for (let i = 0; i < x.length; i++) {
       if (!contributes(x[i]!, y[i]!, weight[i]!)) continue;
-      const radius = toNumber(radii[i]) ?? 0;
-      sizes.setX(
-        point++,
-        radius > 0 ? Math.min(MAX_DENSITY_RADIUS, Math.max(MIN_DENSITY_RADIUS, radius)) : 0,
-      );
+      sizes.setX(point++, densityPointRadius(radii[i]));
     }
     if (existing) sizes.needsUpdate = true;
     else geometry.setAttribute('pointRadius', sizes);
@@ -248,6 +303,8 @@ export class DensityLayer implements Primitive<DensityData> {
   }
 
   dispose() {
+    this.#dropPages();
+    this.#sites = undefined;
     this.#target?.dispose();
     this.#points.geometry.dispose();
     this.#points.material.dispose();

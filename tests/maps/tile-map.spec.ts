@@ -757,6 +757,113 @@ for (const fallback of [false, true]) {
   });
 }
 
+test('paged density matches weighted kernels after zoom, rotation and restyling', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await page.addInitScript(() => {
+    const uploads: number[] = [];
+    Object.defineProperty(window, 'mapDensityUploads', { value: uploads });
+    const bufferData = WebGL2RenderingContext.prototype.bufferData;
+    Object.defineProperty(WebGL2RenderingContext.prototype, 'bufferData', {
+      value(
+        this: WebGL2RenderingContext,
+        target: number,
+        data: BufferSource | number,
+        usage: number,
+        ...range: number[]
+      ) {
+        const bytes = typeof data === 'number' ? data : (data?.byteLength ?? 0);
+        if (usage === this.STREAM_DRAW && bytes >= 1024 * 1024) uploads.push(bytes);
+        Reflect.apply(bufferData, this, [target, data, usage, ...range]);
+      },
+    });
+  });
+  const chunkRequests: string[] = [];
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname.endsWith('/density-pages.ts'))
+      chunkRequests.push(request.url());
+  });
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await start(page, '?density');
+  const chart = page.locator('#chart');
+  const capture = () => chart.screenshot().then((png) => PNG.sync.read(png));
+  const camera = (lon: number, lat: number) =>
+    page.evaluate(
+      ({ lon, lat }) =>
+        (window as unknown as { mapHarness: Harness }).mapHarness.camera({
+          'map.center.lon': lon,
+          'map.center.lat': lat,
+          'map.zoom': 4,
+          'map.pitch': 35,
+          'map.bearing': 29,
+        }),
+      { lon, lat },
+    );
+  const samples = (length: number, eastRadius: number) =>
+    page.evaluate(
+      ({ length, eastRadius }) => {
+        const lon = new Float32Array(length);
+        const lat = new Float32Array(length);
+        const z = new Float32Array(length);
+        const radius = new Float32Array(length);
+        // Full blocks of contributing samples stay well outside both tested views.
+        lon.fill(-100, 1024 * 1024, length - 1);
+        z.fill(1, 1024 * 1024, length - 1);
+        radius.fill(3, 1024 * 1024, length - 1);
+        z[0] = 0.7;
+        radius[0] = 34;
+        lon[length - 1] = 130;
+        lat[length - 1] = 12;
+        z[length - 1] = 1;
+        radius[length - 1] = eastRadius;
+        return (window as unknown as { mapHarness: Harness }).mapHarness.restyle({
+          lon: [lon],
+          lat: [lat],
+          z: [z],
+          radius: [radius],
+          hoverinfo: 'skip',
+        });
+      },
+      { length, eastRadius },
+    );
+
+  await samples(2, 60);
+  await camera(0, 0);
+  const west = await capture();
+  expect(pixel(west, 320, 210)[0]).toBe(0);
+  await camera(130, 12);
+  const east = await capture();
+  expect(pixel(east, 320, 210)[0]).toBe(0);
+  expect(chunkRequests).toEqual([]);
+
+  await samples(16_777_217, 60);
+  expect(chunkRequests).toHaveLength(1);
+  expect((await capture()).data).toEqual(east.data);
+  await camera(0, 0);
+  expect((await capture()).data).toEqual(west.data);
+  await camera(130, 12);
+  expect((await capture()).data).toEqual(east.data);
+
+  await page.evaluate(() =>
+    (window as unknown as { mapHarness: Harness }).mapHarness.restyle({ radius: 14 }),
+  );
+  const narrow = await capture();
+  expect(pixel(narrow, 320, 210)[0]).toBe(0);
+  expect(pixel(narrow, 337, 210)).toEqual([255, 255, 255]);
+  expect(pixel(east, 337, 210)[0]).toBeLessThan(255);
+  await samples(2, 60);
+  expect((await capture()).data).toEqual(east.data);
+  const uploads = await page.evaluate(
+    () => (window as unknown as { mapDensityUploads: number[] }).mapDensityUploads,
+  );
+  const mib = 1024 * 1024;
+  expect(new Set(uploads)).toEqual(new Set([12 * mib, 4 * mib]));
+  expect(uploads.reduce((sum, bytes) => sum + bytes, 0)).toBeLessThanOrEqual(64 * mib);
+  expect(errors).toEqual([]);
+});
+
 test('density hover follows the camera and resolves sample fields in templates', async ({
   page,
 }) => {

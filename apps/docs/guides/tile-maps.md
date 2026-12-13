@@ -109,6 +109,11 @@ Set one `radius` for every density sample, or pass an array aligned with `lon` a
 Missing, invalid or nonpositive entries in a radius array contribute no density. Positive
 entries are limited to 1–100 CSS pixels.
 
+Above 16,777,216 input samples, a density map uploads visible blocks of points and keeps at most
+64 MiB of GPU buffers per trace for positions, weights and radii. The input and calculated points
+stay in browser memory. Keep nearby samples together in the input to help the renderer skip
+blocks outside the view.
+
 Box and lasso gestures select visible scatter markers or choropleth regions. A region is
 selected when the gesture contains the center of its largest polygon. Selection events carry
 the original point or location index and its longitude and latitude. Set `selectedpoints`

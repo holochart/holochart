@@ -46,7 +46,7 @@ class DensityMapView {
       ramp: buildColorscaleLUT(mapping.scale),
     };
     if (!this.#layer) {
-      this.#layer = new DensityLayer(data);
+      this.#layer = new DensityLayer(data, ctx.invalidate);
       ctx.add(this.#layer, viewport);
     } else this.#layer.update(data);
     this.#layer.object.renderOrder = shadedMapOrder(-1, ctx.index);
