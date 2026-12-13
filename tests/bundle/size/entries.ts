@@ -127,6 +127,7 @@ export const LAZY_PARTS = [
   'price-stream',
   'scatter3d-view',
   'basic-calc',
+  'cpu-index-preparation',
   '3d-calc',
   'calc-host',
   'geo-projections',
@@ -473,6 +474,12 @@ export function lazyPartOf(moduleId: string): string | undefined {
   if (geoData) return `geo-${geoData[1]}-${geoData[2]}m`;
   if (TRACE_A11Y_MODULE.test(moduleId)) return 'trace-a11y';
   if (
+    /[\\/]render[\\/](?:dist[\\/]cpu-index-preparation\.js|src[\\/]picking[\\/]cpu-index-preparation\.ts)$/.test(
+      moduleId,
+    )
+  )
+    return 'cpu-index-preparation';
+  if (
     /[\\/]traces-basic[\\/](?:dist[\\/]client-[\w-]+\.js|src[\\/]worker[\\/](?:client|task)\.ts)$/.test(
       moduleId,
     ) ||
@@ -691,6 +698,13 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     name: 'scatter interaction worker client and fallback (lazy chunk of full)',
     lazyOf: 'full',
     lazyPart: 'basic-calc',
+  },
+  {
+    id: 'cpu-index-preparation-lazy',
+    name: 'generic 2D picker preparation (lazy chunk of full)',
+    limit: '1.25 kB',
+    lazyOf: 'full',
+    lazyPart: 'cpu-index-preparation',
   },
   {
     id: 'basic-calc-worker',

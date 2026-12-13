@@ -2215,6 +2215,8 @@ export interface PickerHost {
 // @experimental (undocumented)
 export interface PickerOptions {
     createGpuPicker?: (renderer: GpuPickRenderer, view: GpuPickView, host?: GpuPickHost) => GpuPickerLike;
+    // @experimental
+    prepareCpuIndex?: PointIndexPreparer;
 }
 
 // @experimental
@@ -2361,6 +2363,9 @@ export interface PointIndexOptions {
     // @experimental
     prepared?: PreparedPointIndex;
 }
+
+// @experimental
+export type PointIndexPreparer = (xs: Float64Array, ys: Float64Array, signal: AbortSignal) => Promise<PreparedPointIndex>;
 
 // @experimental
 export function pointInPolygon(px: number, py: number, polygon: ArrayLike<number>): boolean;
@@ -2518,6 +2523,9 @@ export class PrismBuffers {
     // (undocumented)
     get vertexCount(): number;
 }
+
+// @internal
+export function provideCpuPointIndexPreparer(prepare: PointIndexPreparer): void;
 
 // @experimental
 export const QUAD_FRINGE = 1;

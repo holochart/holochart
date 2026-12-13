@@ -996,9 +996,14 @@ export * as render from '@mk7s/holochart-render';
 
 export { setStatsWorkerUrl } from '@mk7s/holochart-traces-stats';
 
-export { setBasicWorkerUrl } from '@mk7s/holochart-traces-basic';
+export { prepareBasicPointIndex, setBasicWorkerUrl } from '@mk7s/holochart-traces-basic';
 
-export type { RendererHandle, ThreeWebGLBackend, VectorMarkerPath } from '@mk7s/holochart-render';
+export type {
+  PointIndexPreparer,
+  RendererHandle,
+  ThreeWebGLBackend,
+  VectorMarkerPath,
+} from '@mk7s/holochart-render';
 
 export { scales } from '@mk7s/holochart-core';
 export type {

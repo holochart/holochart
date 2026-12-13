@@ -40,6 +40,7 @@ import { PatternFill } from '@mk7s/holochart-render';
 import { PerPoint } from '@mk7s/holochart-core';
 import { PerPointColor } from '@mk7s/holochart-core';
 import { PerPointNumber } from '@mk7s/holochart-core';
+import { PointIndexPreparer } from '@mk7s/holochart-render';
 import { PrimitiveValue } from '@mk7s/holochart-core';
 import { Registrable } from '@mk7s/holochart-runtime';
 import { RGBAColor } from '@mk7s/holochart-core';
@@ -1158,6 +1159,9 @@ interface Point {
     // (undocumented)
     v: number;
 }
+
+// @experimental
+export const prepareBasicPointIndex: PointIndexPreparer;
 
 // @internal
 export function prepareScatterInteraction(calc: ScatterCalc, trace: FullTrace, ctx: CalcContext, plan: TraceUpdatePlan): Promise<void> | void;

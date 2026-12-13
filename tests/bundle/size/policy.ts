@@ -621,6 +621,14 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
       'V2-B2 final-coordinate scatter interaction preparation measures 2.76 kB locally (level-9 gzip). This optional entry contains cooperative point-tree/sort/bounds/radius preparation and private-buffer transport, with worker-loss fallback and chart/URL cancellation. Native geometry calc stays synchronous; the builder loads only for requested worker preparation.',
   },
   {
+    id: 'cpu-index-preparation-lazy',
+    from: 'new',
+    to: '1.25 kB',
+    date: '2026-12-13',
+    cause:
+      'V2-B2 loads 420 gzipped bytes on the first promise-returning generic pick for a large 2D source. The code shares the existing pure point-index builder and the Basic calc worker.',
+  },
+  {
     id: 'basic-calc-worker',
     from: 'new',
     to: '6 kB',

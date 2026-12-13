@@ -480,8 +480,8 @@ and a 1M-point flatbush build takes 148 ms on the main thread (`docs/perf/`).
       style/transform-only runs; calc, cross-trace and streaming changes force fresh preparation.
       Signals and hosted URL changes cancel even while the client imports; private transfers retain
       originals for worker-loss retry. `setBasicWorkerUrl` supports strict CSP, and the IIFE loads
-      optional basic calc/worker siblings. Other trace caches and generic CPU-picking dispatch
-      remain open, as do first-draw latency and the default policy; bundler trials are verified below.
+      optional basic calc/worker siblings. The follow-ups below cover projected and generic
+      picking. First-draw latency and the default policy remain open.
 
       Projected preparation now has an explicit stage: `prepareInteractionStage: 'layout'`
       waits after autorange, automargins and cross-trace layout, before trace/component views.
@@ -503,8 +503,24 @@ and a 1M-point flatbush build takes 148 ms on the main thread (`docs/perf/`).
       source point from native picking and discarding the superseded hover refresh.
       The related Chromium interaction run passed 109 cases. Four visual comparisons,
       five classic bundle checks and all size gates passed.
-      Generic CPU-picking dispatch and graph link preparation for frames that rebuild the whole
-      geometry remain open.
+      Graph link preparation for frames that rebuild the whole geometry remains open.
+
+      Generic 2D picker follow-up (2026-12-13): promise-returning
+      picks prepare indexes for sources of at least 1M points. The full chart bundle uses the
+      existing Basic calc worker. The standalone renderer can accept that transport and otherwise
+      prepares the tree in slices. Requests for the same source version share one job. Source
+      changes, viewport removal and a synchronous pick can supersede work. A new query still uses
+      the latest transform, and synchronous picks continue to return in the calling event.
+      The picker and Basic worker unit suites passed 132 tests. Three paired Node runs on the busy
+      Linux host loaded the packaged renderer's lazy picker and queried the same 1M points. A
+      queued timer fired after a median 769 ms during synchronous picking and 69 ms during sliced
+      preparation. Median completion was 768 ms for the synchronous pick and 3.06 seconds for the
+      sliced pick. Reading the source into typed arrays still runs on the main thread.
+      Chromium, Firefox and WebKit each passed the packaged same-origin worker case and the
+      CSP-blocked fallback case. The relevant Chromium interaction and visual suites passed 19 and
+      17 cases, with one visual skip. The full Chromium bundle suite passed 103 cases with one
+      native clipboard skip. All 122 size limits passed. The ESM preparation chunk is 420 bytes
+      gzipped and reuses the existing pure point-index code.
 
       Graph node indices now prepare after resolved calc through the same graph worker connection
       and hosted URL as layouts. Private copies retain original coordinates; filtering hidden
@@ -522,8 +538,7 @@ and a 1M-point flatbush build takes 148 ms on the main thread (`docs/perf/`).
       host, transfers private copies of the drawn geometry and returns the packed grid. The
       view cancels superseded jobs and uses the native index for animated or dragged frames
       and for hover before the result arrives. Where the worker cannot start, grid preparation
-      yields between slices. Moving-frame link indexes and generic CPU-picking dispatch remain
-      open.
+      yields between slices. Link indexes for moving frames remain open.
 
       The packaged layout worker stays at 34,957 of 35,000 gzipped bytes. The companion is
       2,026 of 2,200 bytes and its lazy client is 642 of 850 bytes. Combining both tasks in the

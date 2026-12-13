@@ -3,7 +3,8 @@
  *
  * The {@link Picker} routes a container-space position to the topmost viewport under it, then:
  * - **2D viewports → CPU**: point sources (e.g. `MarkerSet`s via {@link markerPointSource}) are
- *   indexed with flatbush and queried in pixel space. Supports every mode, synchronously.
+ *   indexed with flatbush and queried in pixel space. Promise-returning picks prepare large
+ *   sources asynchronously.
  * - **3D viewports → GPU**: a per-viewport {@link GpuPicker} renders ids around the cursor and reads
  *   them back asynchronously. Handles occlusion and screen-space marker sizes.
  */
@@ -16,6 +17,7 @@ import {
   markerPointSource,
   PointPicker2D,
   type MarkerPositionsLike,
+  type PointIndexPreparer,
   type PointSource2D,
 } from './cpu-picking.ts';
 import {
@@ -63,12 +65,21 @@ export interface GpuPickerLike {
 }
 
 export interface PickerOptions {
+  /** Override the transport for large 2D sources. The standalone renderer prepares them in slices. @experimental */
+  prepareCpuIndex?: PointIndexPreparer;
   /** Factory for 3D viewports' GPU pickers. Default: `new GpuPicker(renderer, viewport)`. */
   createGpuPicker?: (
     renderer: GpuPickRenderer,
     view: GpuPickView,
     host?: GpuPickHost,
   ) => GpuPickerLike;
+}
+
+let defaultCpuIndexPreparer: PointIndexPreparer | undefined;
+
+/** Let the installed chart bundle share its calc worker with generic 2D pickers. @internal */
+export function provideCpuPointIndexPreparer(prepare: PointIndexPreparer): void {
+  defaultCpuIndexPreparer = prepare;
 }
 
 /**
@@ -102,6 +113,7 @@ interface Handle {
 export class Picker {
   readonly host: PickerHost;
   readonly #createGpu: NonNullable<PickerOptions['createGpuPicker']>;
+  readonly #prepareCpuIndex?: PointIndexPreparer;
   readonly #viewports = new Map<Viewport, ViewportPickers>();
   readonly #handles = new Map<number, Handle>();
   readonly #world = { x: 0, y: 0 };
@@ -110,6 +122,7 @@ export class Picker {
 
   constructor(host: PickerHost, options: PickerOptions = {}) {
     this.host = host;
+    this.#prepareCpuIndex = options.prepareCpuIndex ?? defaultCpuIndexPreparer;
     this.#createGpu =
       options.createGpuPicker ?? ((renderer, view, gpu) => new GpuPicker(renderer, view, gpu));
   }
@@ -186,8 +199,20 @@ export class Picker {
     y: number,
     options: PickOptions = {},
   ): Promise<PickResult[]> {
-    const sync = this.pickInSync(viewport, x, y, options);
-    if (sync) return sync;
+    if (pickRouteFor(viewport) === 'cpu') {
+      const cpu = this.#viewports.get(viewport)?.cpu;
+      const radius = options.radius ?? DEFAULT_PICK_RADIUS;
+      if (!cpu || this.#disposed || viewport.disposed || !(radius >= 0)) return [];
+      if (!Number.isFinite(x) || !Number.isFinite(y)) return [];
+      for (let work = cpu.prepareLarge(this.#prepareCpuIndex); work;) {
+        await work;
+        if (this.#disposed || viewport.disposed || this.#viewports.get(viewport)?.cpu !== cpu)
+          return [];
+        // A source may have changed while an earlier version was being prepared.
+        work = cpu.prepareLarge(this.#prepareCpuIndex);
+      }
+      return this.pickInSync(viewport, x, y, options) ?? [];
+    }
     const gpu = this.#viewports.get(viewport)?.gpu;
     if (!gpu || this.#disposed) return [];
     const results = await gpu.pick({

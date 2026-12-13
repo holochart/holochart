@@ -19,6 +19,8 @@ const PICKER_LAZY = /[\\/]src[\\/]picking[\\/]picker-lazy\.ts$/;
 const PICKER_MODULE =
   /[\\/]src[\\/]picking[\\/](?:picker|gpu-picking|cpu-picking|pick-id|pick-window|pick-hits|pick\.glsl|mesh-pick-material|object-pick-material|types)\.ts$/;
 
+const CPU_INDEX_LAZY = /[\\/]src[\\/]picking[\\/]cpu-index-preparation\.ts$/;
+
 /**
  * Main build: the dynamic `import()` of a lazy entry (`fill-loader.ts` → `./fill-lazy.ts`,
  * `picker-loader.ts` → `./picker-lazy.ts`) stays a dynamic import of the separately built file
@@ -37,24 +39,28 @@ function lazyImport(entry: RegExp, file: string) {
 }
 
 /**
- * Lazy chunk build: the chunk's own modules are bundled; every other workspace module they import
- * (the shared primitive helpers, the colorscale LUT, the transform constants, the point index)
- * comes from `./index.js`, which exports all of them, so the chunk holds no second copy of shared
- * code or state.
+ * Lazy chunk build: the chunk bundles its own modules and imports the rest from the shared render
+ * entry. The picker and fill use `index.js`. CPU index preparation only needs `picking.js`.
  */
-function sharedFromIndex(entry: RegExp, own: RegExp) {
+function sharedFromIndex(entry: RegExp, own: RegExp, sharedEntry: string) {
   return {
     name: 'holochart:lazy-shared-from-index',
     resolveId(source: string, importer: string | undefined) {
       if (!importer || !source.startsWith('.')) return null;
       const id = path.resolve(path.dirname(importer), source);
-      return entry.test(id) || own.test(id) ? null : { id: './index.js', external: true };
+      return entry.test(id) || own.test(id) ? null : { id: sharedEntry, external: true };
     },
   };
 }
 
 /** The build of one lazy chunk: `dist/<name>.js`. */
-function lazyChunk(name: string, source: string, entry: RegExp, own: RegExp) {
+function lazyChunk(
+  name: string,
+  source: string,
+  entry: RegExp,
+  own: RegExp,
+  shared = './index.js',
+) {
   return {
     entry: { [name]: source },
     format: 'esm' as const,
@@ -64,7 +70,7 @@ function lazyChunk(name: string, source: string, entry: RegExp, own: RegExp) {
     dts: false,
     // Every build writes to dist/; tsdown cleans once for all configs before building.
     clean: false,
-    plugins: [sharedFromIndex(entry, own)],
+    plugins: [sharedFromIndex(entry, own, shared)],
   };
 }
 
@@ -84,6 +90,12 @@ const publicEntries = {
   geometry: 'src/geometry.ts',
   picking: 'src/picking.ts',
 };
+const pickerLazy = lazyChunk(
+  'picker-lazy',
+  'src/picking/picker-lazy.ts',
+  PICKER_LAZY,
+  PICKER_MODULE,
+);
 
 export default defineConfig([
   {
@@ -109,6 +121,7 @@ export default defineConfig([
       ...(main['plugins'] as unknown[]),
       lazyImport(FILL_LAZY, 'fill-lazy'),
       lazyImport(PICKER_LAZY, 'picker-lazy'),
+      lazyImport(CPU_INDEX_LAZY, 'cpu-index-preparation'),
     ],
   },
   {
@@ -122,5 +135,15 @@ export default defineConfig([
   // Applications can then tree-shake the copies on index.js and load these on first SVG export.
   { ...main, entry: { 'line-geometry': 'src/line-geometry.ts' } },
   lazyChunk('fill-lazy', 'src/primitives/fill-lazy.ts', FILL_LAZY, FILL_MODULE),
-  lazyChunk('picker-lazy', 'src/picking/picker-lazy.ts', PICKER_LAZY, PICKER_MODULE),
+  {
+    ...pickerLazy,
+    plugins: [lazyImport(CPU_INDEX_LAZY, 'cpu-index-preparation'), ...pickerLazy.plugins],
+  },
+  lazyChunk(
+    'cpu-index-preparation',
+    'src/picking/cpu-index-preparation.ts',
+    CPU_INDEX_LAZY,
+    CPU_INDEX_LAZY,
+    './picking.js',
+  ),
 ]);

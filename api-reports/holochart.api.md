@@ -607,12 +607,14 @@ import { PLOTLYJS_COLORSCALES } from '@mk7s/holochart-core';
 import { PlotSchema } from '@mk7s/holochart-core';
 import { plotSchema } from '@mk7s/holochart-core';
 import { PointerEventData } from '@mk7s/holochart-runtime';
+import { PointIndexPreparer } from '@mk7s/holochart-render';
 import { PointStyleFunction } from '@mk7s/holochart-core';
 import { polarAttributes } from '@mk7s/holochart-traces-sci';
 import { polarComponent } from '@mk7s/holochart-traces-sci';
 import { PolarSubplot } from '@mk7s/holochart-traces-sci';
 import { polygonContains } from '@mk7s/holochart-runtime';
 import { positionToLinear } from '@mk7s/holochart-runtime';
+import { prepareBasicPointIndex } from '@mk7s/holochart-traces-basic';
 import { PriceCalc } from '@mk7s/holochart-traces-finance';
 import { PriceModule } from '@mk7s/holochart-traces-finance';
 import { PricesFacts } from '@mk7s/holochart-runtime';
@@ -3618,6 +3620,8 @@ export { plotSchema }
 
 export { PointerEventData }
 
+export { PointIndexPreparer }
+
 export { PointStyleFunction }
 
 export { polarAttributes }
@@ -3629,6 +3633,8 @@ export { PolarSubplot }
 export { polygonContains }
 
 export { positionToLinear }
+
+export { prepareBasicPointIndex }
 
 // @public (undocumented)
 export const prependTraces: typeof runtime.prependTraces;

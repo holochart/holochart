@@ -89,3 +89,4 @@ export {
 export type * from './generated/traces.ts';
 
 export { setBasicWorkerUrl } from './worker/shared.ts';
+export { prepareBasicPointIndex } from './worker/picker.ts';
