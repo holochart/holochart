@@ -45,7 +45,8 @@ const TEXT_WORKER: readonly RequestEntry[] = [
   entry(
     'blob:other',
     12,
-    'troika-worker-utils loads each worker module (font parser, glyph SDFs, typesetter, …) into the text worker with importScripts on a blob: URL. PL-C5.',
+    'troika-worker-utils loads eleven initializers for the font parser, font resolver, typesetter and their dependencies, plus one buffer-transfer function, with importScripts on a blob: URL. PL-C5.',
+    '2026-12-13',
   ),
 ];
 

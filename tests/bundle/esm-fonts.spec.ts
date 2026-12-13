@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import type * as Holochart from '../../packages/holochart/src/index.ts';
 import { bundleApp, ORIGIN, serveApp } from './esm-app.ts';
 
 /**
@@ -21,6 +22,20 @@ test('ESM: text draws with the default font from per-face lazy chunks', async ({
   await page.waitForFunction(() => 'Holochart' in window);
   const loadedChunks = () =>
     requests.filter((url) => url.includes('/texgyreheros-')).map((url) => new URL(url).pathname);
+
+  expect(loadedChunks()).toEqual([]);
+  expect(page.workers()).toEqual([]);
+  await page.evaluate(async () => {
+    const hc = (window as unknown as { Holochart: typeof Holochart }).Holochart;
+    const chart = hc.createChart(document.querySelector<HTMLElement>('#root')!, {
+      data: [{ x: [1, 2, 3], y: [2, 1, 3] }],
+      layout: { width: 400, height: 300, xaxis: { visible: false }, yaxis: { visible: false } },
+    });
+    await chart.ready;
+    chart.destroy();
+  });
+  expect(loadedChunks()).toEqual([]);
+  expect(page.workers()).toEqual([]);
 
   const drawn = await page.evaluate(async () => {
     /* eslint-disable @typescript-eslint/no-explicit-any -- untyped global and troika internals */
@@ -64,6 +79,21 @@ test('ESM: text draws with the default font from per-face lazy chunks', async ({
     expect.stringMatching(/^\/texgyreheros-italic-/),
     expect.stringMatching(/^\/texgyreheros-regular-/),
   ]);
+  await expect
+    .poll(() => page.workers().map((worker) => worker.url()))
+    .toEqual([expect.stringMatching(/^blob:/)]);
+  const [textWorker] = page.workers();
+  await page.evaluate(async () => {
+    const hc = (window as unknown as { Holochart: typeof Holochart }).Holochart;
+    const chart = hc.createChart(document.querySelector<HTMLElement>('#root')!, {
+      data: [{ x: [1, 2], y: [3, 4] }],
+      layout: { width: 400, height: 300, title: { text: 'Another chart' } },
+    });
+    await chart.ready;
+    chart.destroy();
+  });
+  expect(page.workers()).toEqual([textWorker]);
+  expect(loadedChunks()).toHaveLength(2);
   expect(requests.filter((url) => !url.startsWith(`${ORIGIN}/`))).toEqual([]);
   expect(errors).toEqual([]);
 });

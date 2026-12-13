@@ -548,11 +548,26 @@ in the defaults container fell from 730 to 123 KiB for line, 755 to 97 KiB for b
 directions. Scoped verification passed 5,850 unit tests, with 168 defaults tests and five
 visual checks rerun on the final implementation. All 36 API reports and 124 size gates passed.
 
-### PL-C5 — Workers and `blob:` URLs only when needed · P1 · S
+### PL-C5 — Workers and `blob:` URLs only when needed · P1 · S · ✅ Verified locally (2026-12-13)
 
-- [ ] Find the 14 `blob:` URLs created at start-up. Create worker and font blobs only when first
-      used, and share one text worker per page.
-- [ ] Calc workers start on the first calc large enough to need them, not when the script runs.
+- [x] Account for the 14 worker blobs and create worker and font blobs on first use. Charts on
+      the same page share one text worker.
+- [x] Under `worker: 'auto'`, start the calc worker when a chart first crosses its worker threshold.
+
+Three Chromium first visits each for line, bar, pie, heatmap and scatter in both classic and ESM
+delivery matched the worker request ledger. The first label creates Troika's empty support probe
+and one shared text worker. Inside that worker, `importScripts` reads eleven initializers for the
+font parser, font resolver, typesetter and their dependencies, plus one transfer function. ESM
+uses one additional font blob, read by both the CSS font loader and the worker. None of the 30
+visits loaded a calc worker.
+
+Packaged regression checks passed in Chromium, Firefox and Playwright WebKit. Importing the ESM
+bundle and drawing a chart without labels loaded no font chunks or workers. Drawing text loaded the
+two requested faces, and a second chart reused the same worker. The classic scatter fixture drew
+99,999 points in automatic mode before starting its first calc worker at 100,000 points. The
+existing CPU picking checks passed with workers allowed and blocked.
+Scoped verification passed all 17 tests. The full Chromium bundle suite passed 114 tests
+with the existing native clipboard skip.
 
 ### PL-C6 — Compile hints and code caching · P2 · S
 
