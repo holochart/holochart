@@ -22,6 +22,7 @@
  * shapes are) makes it the active shape (`layout.activeshape` style) unless
  * `config.edits.shapePosition` is on; the `eraseshape` modebar button removes it.
  */
+import { localize } from '@mk7s/holochart-core';
 import {
   createLazyFillPrimitive,
   LinePrimitive,
@@ -37,6 +38,8 @@ import type {
 import type { LabelItem } from '../axes/geometry.ts';
 import type { FullFont } from '../shared/text.ts';
 import { TextBatch } from '../shared/batches.ts';
+import { editEnabled, editHandleBox, updateEditControls } from '../shared/editing.ts';
+import type { EditablePosition } from '../shared/edit-controls.ts';
 import { findChart, fireAndForget } from '../shared/host.ts';
 import { handleLinkPointer } from '../shared/text.ts';
 import { classTransform, LayerHost, type LayerPlacement } from '../shared/layers.ts';
@@ -63,6 +66,49 @@ import {
 
 const CURSORS: Record<string, string> = { start: 'crosshair', end: 'crosshair', move: 'move' };
 
+interface ShapeHandle {
+  mode: Drag['mode'];
+  name: string;
+  x: number;
+  y: number;
+}
+
+function shapeHandles(geometry: ShapeGeometry): ShapeHandle[] {
+  const { ends, rings, shape, x, y } = geometry;
+  if (!ends) {
+    const ring = rings[0];
+    return ring?.x.length
+      ? [{ mode: 'move', name: 'Move shape', x: x.toPx(ring.x[0]!), y: y.toPx(ring.y[0]!) }]
+      : [];
+  }
+  const [x0, y0, x1, y1] = [x.toPx(ends[0]), y.toPx(ends[1]), x.toPx(ends[2]), y.toPx(ends[3])];
+  const move: ShapeHandle = {
+    mode: 'move',
+    name: 'Move shape',
+    x: (x0 + x1) / 2,
+    y: (y0 + y1) / 2,
+  };
+  if (shape.type === 'line')
+    return [
+      move,
+      { mode: 'start', name: 'Move shape start', x: x0, y: y0 },
+      { mode: 'end', name: 'Move shape end', x: x1, y: y1 },
+    ];
+  const [left, right] = [Math.min(x0, x1), Math.max(x0, x1)];
+  const [top, bottom] = [Math.min(y0, y1), Math.max(y0, y1)];
+  return [
+    move,
+    ...(
+      [
+        { mode: 'resize-nw', name: 'Resize shape from top left', x: left, y: top },
+        { mode: 'resize-ne', name: 'Resize shape from top right', x: right, y: top },
+        { mode: 'resize-sw', name: 'Resize shape from bottom left', x: left, y: bottom },
+        { mode: 'resize-se', name: 'Resize shape from bottom right', x: right, y: bottom },
+      ] as const
+    ).filter((handle) => hitShape(geometry, handle.x, handle.y) === handle.mode),
+  ];
+}
+
 /** The active shape's look (plotly.js `activeshape`): its fill (closed shapes) and opacity. */
 function activeStyle(s: FullShape, fullLayout: Record<string, unknown>): FullShape {
   const a = activeshapeOf(fullLayout);
@@ -77,6 +123,7 @@ export class ShapesView implements ComponentView {
   readonly #lines = new Map<string, { prim: LinePrimitive; key: string }>();
   readonly #texts = new Map<string, TextBatch>();
   #geoms: ShapeGeometry[] = [];
+  #editor: ReturnType<typeof updateEditControls>;
   #drag: Drag | undefined;
   /** The shape being drawn (draw `dragmode`s), not yet in `layout.shapes`. */
   #preview: FullShape | undefined;
@@ -113,6 +160,7 @@ export class ShapesView implements ComponentView {
       !s.has('calc') &&
       !s.has('ticks')
     ) {
+      this.#syncEditor();
       return;
     }
     this.#draw();
@@ -182,6 +230,26 @@ export class ShapesView implements ComponentView {
     }
     this.#upload(groups, labels);
     this.#layers.end();
+    this.#syncEditor();
+  }
+
+  #syncEditor(): void {
+    const ctx = this.#ctx;
+    const fields: EditablePosition[] = [];
+    if (!ctx.exporting && !ctx.fullConfig?.staticPlot) {
+      for (const g of this.#geoms) {
+        if (g.index < 0 || !this.#canEdit(g.shape)) continue;
+        for (const { mode, x, y, name } of shapeHandles(g)) {
+          fields.push({
+            key: `${g.index}-${mode}`,
+            name: `${localize(ctx.fullLayout, name)} ${g.index + 1}`,
+            box: editHandleBox(x, y),
+            move: (dx, dy) => this.#commit({ index: g.index, mode, base: g, x0: x, y0: y, dx, dy }),
+          });
+        }
+      }
+    }
+    this.#editor = updateEditControls(this.#editor, ctx, fields);
   }
 
   #upload(
@@ -282,13 +350,7 @@ export class ShapesView implements ComponentView {
 
   /** `config.edits.shapePosition`, or `config.editable` unless the input opts out. */
   #editsShapePosition(): boolean {
-    const cfg = this.#ctx.fullConfig as
-      { editable?: unknown; edits?: Record<string, unknown> } | undefined;
-    if (cfg?.edits?.['shapePosition'] === true) return true;
-    if (cfg?.editable !== true) return false;
-    // Defaulted `edits` are all false; only an explicit input `false` opts out of `editable`.
-    const input = findChart(this.#ctx)?.config as { edits?: Record<string, unknown> } | undefined;
-    return input?.edits?.['shapePosition'] !== false;
+    return editEnabled(this.#ctx, 'shapePosition');
   }
 
   #setActive(index: number | undefined): void {
@@ -357,7 +419,8 @@ export class ShapesView implements ComponentView {
         this.#ctx.invalidate();
       } else if (event.type === 'up' || event.type === 'leave') {
         this.#drag = undefined;
-        this.#commit(drag);
+        const pending = this.#commit(drag);
+        if (pending) fireAndForget(pending);
       }
       return event.type !== 'leave';
     }
@@ -395,7 +458,7 @@ export class ShapesView implements ComponentView {
     return false;
   }
 
-  #commit(drag: Drag): void {
+  #commit(drag: Drag): Promise<unknown> | undefined {
     const chart = findChart(this.#ctx);
     if (!chart || (drag.dx === 0 && drag.dy === 0)) {
       this.#draw();
@@ -405,12 +468,13 @@ export class ShapesView implements ComponentView {
     for (const [k, v] of Object.entries(dragOverride(drag, this.#env()))) {
       update[`shapes[${drag.index}].${k}`] = v;
     }
-    fireAndForget(chart.relayout(update, { gui: true }));
+    return chart.relayout(update, { gui: true });
   }
 
   dispose(): void {
     const ctx = this.#ctx;
     if (this.#chart) setShapeEraser(this.#chart, undefined);
+    this.#editor?.dispose();
     this.#chart = undefined;
     for (const e of this.#fills.values()) ctx.remove(e.prim);
     for (const e of this.#lines.values()) ctx.remove(e.prim);

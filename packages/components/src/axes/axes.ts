@@ -36,6 +36,7 @@ import type {
   ComponentView,
   SubplotInfo,
 } from '@mk7s/holochart-runtime';
+import { editEnabled, updateEditControls } from '../shared/editing.ts';
 import { overlayTransform, rectTransform } from '../shared/host.ts';
 import { BELOW_TRACES_ORDER, DashBatch, RectBatch, TextBatch } from '../shared/batches.ts';
 import { handleLinkPointer, oracleMeasure, type MeasureLine } from '../shared/text.ts';
@@ -90,6 +91,7 @@ export function buildAxesScene(
     'axes' | 'subplots' | 'plotArea' | 'fullLayout' | 'width' | 'height'
   >,
   measure: MeasureLine,
+  onTitle?: (axis: AxisInfo, label: LabelItem) => void,
 ): AxesScene {
   const pad = ctx.fullLayout.margin.pad;
   const over: RectItem[] = [];
@@ -137,6 +139,7 @@ export function buildAxesScene(
       height: ctx.height,
       mirrors: placement.mirrors,
       lineOverhang: placement.overhang,
+      onTitle: onTitle && ((label) => onTitle(axis, label)),
     });
     labels.push(...geo.labels);
     shifts.end(axis, geo.extent);
@@ -199,6 +202,8 @@ class AxesView implements ComponentView {
   readonly #over: RectBatch;
   readonly #text: TextBatch;
   readonly #subplots = new Map<string, SubplotBatches>();
+  #editor: ReturnType<typeof updateEditControls>;
+  #editable = false;
 
   constructor(ctx: ComponentDrawContext) {
     this.#over = new RectBatch(ctx, ctx.primitives, ctx.overlay);
@@ -207,7 +212,12 @@ class AxesView implements ComponentView {
   }
 
   update(ctx: ComponentDrawContext, plan: ComponentUpdatePlan): void {
-    if (!plan.layout && ![...plan.stages].some((s) => REDRAW_STAGES.has(s))) return;
+    if (
+      !plan.layout &&
+      ![...plan.stages].some((s) => REDRAW_STAGES.has(s)) &&
+      editEnabled(ctx, 'axisTitleText') === this.#editable
+    )
+      return;
     this.#draw(ctx);
   }
 
@@ -216,12 +226,23 @@ class AxesView implements ComponentView {
     for (const sp of ctx.subplots.values()) {
       if (sp.viewport.projector) for (const a of [sp.xaxis, sp.yaxis]) axes.delete(a.id);
     }
-    const scene = buildAxesScene({ ...ctx, axes }, oracleMeasure);
+    this.#editable = editEnabled(ctx, 'axisTitleText');
+    const titles: { axis: AxisInfo; label: LabelItem }[] = [];
+    const scene = buildAxesScene(
+      { ...ctx, axes },
+      oracleMeasure,
+      this.#editable ? (axis, label) => titles.push({ axis, label }) : undefined,
+    );
     const overlay = overlayTransform(ctx.height);
     this.#over.setTransform(overlay);
     this.#over.set(scene.over);
     this.#text.setTransform(overlay);
     this.#text.set(scene.labels);
+    this.#editor = updateEditControls(
+      this.#editor,
+      ctx,
+      titles.length ? ({ axisEditFields }) => axisEditFields(ctx, titles) : [],
+    );
 
     for (const [id, batches] of this.#subplots) {
       const sp = ctx.subplots.get(id);
@@ -272,12 +293,16 @@ class AxesView implements ComponentView {
 
   /** Links in tick labels and axis titles (E2.10). */
   handlePointer(event: ComponentPointerEvent): boolean {
-    return handleLinkPointer(event, this.#text.linkAt(event.x, event.y));
+    return (
+      handleLinkPointer(event, this.#text.linkAt(event.x, event.y)) ||
+      (this.#editor?.handlePointer(event) ?? false)
+    );
   }
 
   dispose(): void {
     // Primitives added through the context are removed and disposed by the runtime.
     this.#subplots.clear();
+    this.#editor?.dispose();
   }
 }
 

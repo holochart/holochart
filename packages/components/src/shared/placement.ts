@@ -37,6 +37,19 @@ export function anchorPoint(
   };
 }
 
+/** Move an anchor by a screen-space delta while preserving its reference frame. */
+export function shiftedAnchor(
+  a: Pick<AnchoredBox, 'x' | 'y' | 'xref' | 'yref'>,
+  ctx: { width: number; height: number; plotArea: Readonly<ViewportRect> },
+  dx: number,
+  dy: number,
+): { x: number; y: number } {
+  return {
+    x: a.x + dx / Math.max(1, a.xref === 'paper' ? ctx.plotArea.width : ctx.width),
+    y: a.y - dy / Math.max(1, a.yref === 'paper' ? ctx.plotArea.height : ctx.height),
+  };
+}
+
 /** Top-left corner of a `box`-sized box anchored as `a`, container px. @internal */
 export function anchoredOrigin(
   a: AnchoredBox,

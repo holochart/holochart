@@ -1429,6 +1429,14 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
       'PL-B4 defers classic contact shadows, ambient occlusion and their component view until a chart enables them. The companion measures 3.49 kB with level-9 gzip on Node 22. This makes room for the native light and material constructors in the existing 3D script budget.',
   },
   {
+    id: 'edit-controls-lazy',
+    from: 'new',
+    to: '3.55 kB',
+    date: '2026-12-13',
+    cause:
+      'V2-F1 loads the DOM editor, position handles, and editable-field builders on the first editable chart. The chunk measures 3.19 kB minified plus level-9 gzip on Node 22. The existing Basic bundle budget stays in place.',
+  },
+  {
     id: 'headless-optional-traces',
     from: 'new',
     to: '135 kB',

@@ -281,6 +281,8 @@ export interface AxisGeometryOptions {
   mirrors?: readonly MirrorFrame[];
   /** Extend the main axis line past both ends by this many px (to join the counter axis line). */
   lineOverhang?: number;
+  /** Receive the title's geometry when the axis draws one. */
+  onTitle?(label: LabelItem): void;
 }
 
 interface PlacedLabel {
@@ -561,6 +563,7 @@ export function axisGeometry(
           };
     const pl = place(item, box.width, box.height, placed, labels);
     bump(reach(pl, letter, cross, sgn));
+    options.onTitle?.(item);
   }
   return { rects, labels, extent: Math.max(0, extent), angle };
 }

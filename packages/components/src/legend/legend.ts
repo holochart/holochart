@@ -37,8 +37,10 @@ import type {
 import { subplotTitlePush } from '../annotations/layout.ts';
 import type { DashItem, LabelItem, RectItem } from '../axes/geometry.ts';
 import { DashBatch, RectBatch, TextBatch } from '../shared/batches.ts';
+import { editEnabled, updateEditControls } from '../shared/editing.ts';
 import { findChart, fireAndForget, overlayTransform } from '../shared/host.ts';
 import { PendingViewPrimitive } from '../shared/lazy-view.ts';
+import type { LegendEditItem } from './edit.ts';
 import {
   fadeRuns,
   handleLinkPointer,
@@ -225,10 +227,12 @@ export function legendTitleLift(
   return subplotTitlePush(fullLayout, measure)?.t ?? 0;
 }
 
-/** Options of {@link buildLegendScene}. */
+/** Options of {@link buildLegendScene}. @internal */
 export interface LegendSceneOptions {
   /** Which legend: `'legend'` (default), `'legend2'`, …. */
   id?: string;
+  /** Receive the legend title and editable trace text in container pixels before scrolling. */
+  onText?(label: LabelItem, entry?: LegendEntry): void;
 }
 
 /** The entries and boxes of legend `legend` (shared by drawing and margin pushes). */
@@ -428,6 +432,7 @@ export function buildLegendScene(
         color: faded(textColor, hidden),
         ...(item.text.runs ? { runs: fadeRuns(item.text.runs, hidden ? HIDDEN_ALPHA : 1) } : {}),
       });
+      if (e.index >= 0 && e.key === undefined) options.onText?.(scene.labels.at(-1)!, e);
     }
     scene.hits.push({
       index: e.index,
@@ -452,6 +457,7 @@ export function buildLegendScene(
       color: rgba(legend.title.font.color),
       ...(boxes.title.runs ? { runs: boxes.title.runs } : {}),
     });
+    options.onText?.(scene.labels.at(-1)!);
   }
   return scene;
 }
@@ -567,6 +573,8 @@ class OneLegend {
   /** Scrolling (content taller than `maxheight`), its code loaded with the first such legend. */
   #scroller: LegendScroller | undefined;
   #scrollWait: PendingViewPrimitive | undefined;
+  #editor: ReturnType<typeof updateEditControls>;
+  #editItems: LegendEditItem[] = [];
   #disposed = false;
 
   constructor(id: string, ctx: ComponentDrawContext, mount: Mount) {
@@ -584,6 +592,7 @@ class OneLegend {
     this.#ctx = ctx;
     const chart = findChart(ctx);
     const staticPlot = chart?.fullConfig?.staticPlot === true;
+    this.#editItems = [];
     let scene = buildLegendScene(
       ctx.fullLayout,
       ctx.fullData,
@@ -591,7 +600,12 @@ class OneLegend {
       ctx.plotArea,
       oracleMeasure,
       legendItemsFor(ctx),
-      { id: this.id },
+      {
+        id: this.id,
+        onText: editEnabled(ctx, 'legendText')
+          ? (label, entry) => this.#editItems.push({ label, entry })
+          : undefined,
+      },
     );
     this.#fullData = ctx.fullData;
     this.#fullLayout = ctx.fullLayout;
@@ -681,6 +695,7 @@ class OneLegend {
     this.#markerKey = markerKey;
     this.#transform();
     this.#syncKeys();
+    this.#syncEditor();
   }
 
   /** Move the content's primitives to `target` (the overlay, or a scrolling legend's viewport). */
@@ -712,7 +727,22 @@ class OneLegend {
   #scrolled(): void {
     this.#transform();
     this.#syncKeys();
+    this.#syncEditor();
     this.#ctx.invalidate();
+  }
+
+  #syncEditor(): void {
+    const box = this.#scene?.box;
+    const offset = this.#offset;
+    const movable = editEnabled(this.#ctx, 'legendPosition');
+    this.#editor = updateEditControls(
+      this.#editor,
+      this.#ctx,
+      box && (this.#editItems.length || movable)
+        ? ({ legendEditFields }) =>
+            legendEditFields(this.#ctx, this.id, box, this.#editItems, offset, movable)
+        : [],
+    );
   }
 
   /** Load the scrolling code, then redraw; chart readiness waits for it meanwhile. */
@@ -810,6 +840,10 @@ class OneLegend {
     const link =
       inside || !this.#scroller ? this.#text?.linkAt(event.x, event.y + this.#offset) : null;
     if (handleLinkPointer(event, link ?? null)) return true;
+    if ((inside || event.type !== 'dblclick') && this.#editor?.handlePointer(event)) {
+      if (event.type === 'dblclick') this.#clicks.cancel();
+      return true;
+    }
     if (event.type === 'leave' || !inside) return false;
     const hit = this.hitAt(event.x, event.y);
     const id = hit ? hitId(hit) : undefined;
@@ -822,7 +856,7 @@ class OneLegend {
           const legend = this.#legend;
           const chart = findChart(this.#ctx);
           const delay =
-            legend?.itemdoubleclick === false
+            legend?.itemdoubleclick === false && !this.#editor?.contains(event.x, event.y)
               ? 0
               : Number(chart?.fullConfig?.doubleClickDelay ?? 300);
           this.#clicks.click(id, delay);
@@ -888,6 +922,7 @@ class OneLegend {
     this.#disposed = true;
     this.#clicks.cancel();
     this.#keys?.destroy();
+    this.#editor?.dispose();
     this.#anchor?.remove();
     this.#disposeContent(this.#ctx);
     if (this.#scrollWait) this.#ctx.remove(this.#scrollWait);
@@ -914,9 +949,16 @@ class LegendView implements ComponentView {
 
   update(ctx: ComponentDrawContext, plan: ComponentUpdatePlan): void {
     const s = plan.stages;
-    if (!plan.layout && !s.has('legend') && !s.has('style') && !s.has('plot') && !s.has('calc')) {
+    if (
+      !plan.layout &&
+      !s.has('legend') &&
+      !s.has('style') &&
+      !s.has('plot') &&
+      !s.has('calc') &&
+      editEnabled(ctx, 'legendText') === editEnabled(this.#ctx, 'legendText') &&
+      editEnabled(ctx, 'legendPosition') === editEnabled(this.#ctx, 'legendPosition')
+    )
       return;
-    }
     this.#draw(ctx);
   }
 

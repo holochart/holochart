@@ -21,11 +21,11 @@ const image = (read: string) => [
   components('modebar/actions', 'chart.fullConfig.toImageButtonOptions'),
   components('modebar/actions', `o.${read}`),
 ];
-const annotation = (argument: string): ReadWitness[] => [
-  components('annotations/annotations', 'cfg.edits[key]'),
+const edit = (file: string, argument: string): ReadWitness[] => [
+  components('shared/editing', 'config.edits[key]'),
   {
-    file: 'packages/components/src/annotations/annotations.ts',
-    call: { name: 'canEdit', argument },
+    file: `packages/components/src/${file}.ts`,
+    call: { name: 'editEnabled', argument },
   },
 ];
 
@@ -42,10 +42,17 @@ export const CONFIG_READERS: Readonly<Record<string, readonly ReadWitness[]>> = 
   ],
   doubleClick: [runtime('fx/settings', 'config.doubleClick')],
   doubleClickDelay: [runtime('fx/settings', 'config.doubleClickDelay')],
-  editable: [components('annotations/annotations', 'cfg.editable')],
-  'edits.annotationPosition': annotation('annotationPosition'),
-  'edits.annotationTail': annotation('annotationTail'),
-  'edits.shapePosition': [components('shapes/view', 'cfg.edits.shapePosition')],
+  editable: [components('shared/editing', 'config.editable')],
+  'edits.annotationPosition': edit('annotations/annotations', 'annotationPosition'),
+  'edits.annotationTail': edit('annotations/annotations', 'annotationTail'),
+  'edits.annotationText': edit('annotations/annotations', 'annotationText'),
+  'edits.axisTitleText': edit('axes/axes', 'axisTitleText'),
+  'edits.colorbarTitleText': edit('colorbar/colorbar', 'colorbarTitleText'),
+  'edits.colorbarPosition': edit('colorbar/colorbar', 'colorbarPosition'),
+  'edits.legendText': edit('legend/legend', 'legendText'),
+  'edits.legendPosition': edit('legend/legend', 'legendPosition'),
+  'edits.shapePosition': edit('shapes/view', 'shapePosition'),
+  'edits.titleText': edit('title/title', 'titleText'),
   locale: [defaults('locale')],
   locales: [defaults('locales')],
   ariaLabel: [runtime('a11y/describe', 'input.fullConfig.ariaLabel')],

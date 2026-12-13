@@ -2546,19 +2546,37 @@ Acceptance: plotly.express documentation examples that use wide-form data port l
 | V2-F6 | Theme tokens and automatic colour scheme             | P1  | M    | E8.4          |
 | V2-F7 | Right-to-left layouts and reviewed translations      | P1  | L    | S2.15 residue |
 
-### V2-F1 — Editable mode · P1 · L
+### V2-F1 — Editable mode · P1 · L · ✅ Verified locally (2026-12-13)
 
-Evidence: of the ten `config.edits` flags only `annotationPosition`, `annotationTail` and
-`shapePosition` are read (`components/src/annotations/annotations.ts:124-129`,
-`components/src/shapes/shapes.ts:566-573`). There is no in-place text editing and no draggable
-legend or colorbar.
-
-- [ ] Draggable legend and colorbar, emitting `relayout`.
-- [ ] In-place editing of title, axis titles, legend text and annotation text through a DOM
+- [x] Draggable legends and shared colorbars, emitting `relayout`. Trace-owned colorbars emit
+      `restyle` for edits to the trace.
+- [x] In-place editing of title, axis titles, legend text and annotation text through a DOM
       overlay that keeps the DOM mirror in step.
-- [ ] Keyboard equivalents for every drag.
+- [x] Keyboard equivalents for every drag.
 
 Acceptance: every `config.edits` flag changes behaviour and has an interaction spec.
+
+**Implementation (2026-12-13).** The optional DOM controls edit figure titles, Cartesian axis
+titles, annotation text, legend trace names and colorbar titles. Legend and colorbar positions
+can be dragged or nudged. Keyboard handles cover annotation anchors and tails, shape movement,
+line endpoints and box resize. Chromium, Firefox and WebKit each passed nine focused checks,
+including pointer and keyboard entry, saving and cancellation, the flag opt-out, and updates
+to the accessible figure and axis descriptions.
+
+Scoped verification passed 5,879 unit tests. Thirteen focused unit checks also passed for
+stale drafts, queued nudges, drag cancellation, and figure-update paths. All 129 size
+gates and 37 API reports passed. With level-9 gzip on Node 22, Basic measures 256,944 bytes
+against its existing 257,000-byte limit. The on-demand editor is 3,185 bytes, and the 2D
+classic bundle is 710,515 bytes against its existing 712,500-byte limit.
+
+Chromium passed 117 bundle checks with one native clipboard skip and 18 visual comparisons.
+The complete interaction inventory had 727 first-pass results, two opt-in skips and four
+cases that passed on isolated replay.
+
+All coverage floors passed with 9,867 unit tests, one expected failure and two skips.
+Components measured 81.50% lines, 80.53% functions, 70.29% branches and 78.65% statements.
+This run excluded the Beyond Plotly inventory test file after reproducing its existing
+Mapbox-alias mismatch on the parent revision. The catalogue correction is tracked in V3-C1.
 
 ### V2-F2 — Linked charts · P1 · M · 🟡 Linked charts verified, 60 fps target open (2026-12-13)
 

@@ -19,6 +19,7 @@ import type {
 } from '@mk7s/holochart-runtime';
 import type { LabelItem, RectItem } from '../axes/geometry.ts';
 import { RectBatch, TextBatch } from '../shared/batches.ts';
+import { editEnabled, updateEditControls } from '../shared/editing.ts';
 import { overlayTransform } from '../shared/host.ts';
 import { handleLinkPointer, oracleMeasure, type MeasureLine } from '../shared/text.ts';
 import type { RGBA } from '@mk7s/holochart-render';
@@ -26,6 +27,7 @@ import {
   colorbarEntries,
   colorbarMarginPush,
   layoutColorbar,
+  type ColorbarEntry,
   type ColorbarScene,
 } from './layout.ts';
 
@@ -51,6 +53,7 @@ export function buildColorbarScenes(
     'fullLayout' | 'fullData' | 'width' | 'height' | 'plotArea' | 'traceModule' | 'calcdata'
   >,
   measure: MeasureLine,
+  onBar?: (entry: ColorbarEntry, scene: ColorbarScene) => void,
 ): ColorbarScene[] {
   const entries = entriesFor(ctx);
   const env = {
@@ -59,12 +62,19 @@ export function buildColorbarScenes(
     plotArea: ctx.plotArea,
     measure,
   };
-  return entries.map((e) => layoutColorbar(e.spec, env));
+  return entries.map((entry) => {
+    const scene = layoutColorbar(entry.spec, env);
+    onBar?.(entry, scene);
+    return scene;
+  });
 }
 
 class ColorbarView implements ComponentView {
   readonly #rects: RectBatch;
   readonly #text: TextBatch;
+  #editor: ReturnType<typeof updateEditControls>;
+  #editable = false;
+  #movable = false;
 
   constructor(ctx: ComponentDrawContext) {
     this.#rects = new RectBatch(ctx, ctx.primitives, ctx.overlay, ORDER.rects);
@@ -80,12 +90,21 @@ class ColorbarView implements ComponentView {
       s.has('style') ||
       s.has('plot') ||
       s.has('calc') ||
-      s.has('ticks');
+      s.has('ticks') ||
+      editEnabled(ctx, 'colorbarTitleText') !== this.#editable ||
+      editEnabled(ctx, 'colorbarPosition') !== this.#movable;
     if (relevant) this.#draw(ctx);
   }
 
   #draw(ctx: ComponentDrawContext): void {
-    const scenes = buildColorbarScenes(ctx, oracleMeasure);
+    this.#editable = editEnabled(ctx, 'colorbarTitleText');
+    this.#movable = editEnabled(ctx, 'colorbarPosition');
+    const bars: { entry: ColorbarEntry; scene: ColorbarScene }[] = [];
+    const scenes = buildColorbarScenes(
+      ctx,
+      oracleMeasure,
+      this.#editable || this.#movable ? (entry, scene) => bars.push({ entry, scene }) : undefined,
+    );
     const rects: RectItem[] = [];
     const borders: { color: RGBA; width: number }[] = [];
     const labels: LabelItem[] = [];
@@ -99,11 +118,25 @@ class ColorbarView implements ComponentView {
     this.#rects.set(rects, borders);
     this.#text.setTransform(t);
     this.#text.set(labels);
+    this.#editor = updateEditControls(
+      this.#editor,
+      ctx,
+      bars.length
+        ? ({ colorbarEditFields }) => colorbarEditFields(ctx, bars, this.#editable, this.#movable)
+        : [],
+    );
   }
 
   /** Links in colorbar titles and tick labels (E2.10). */
   handlePointer(event: ComponentPointerEvent): boolean {
-    return handleLinkPointer(event, this.#text.linkAt(event.x, event.y));
+    return (
+      handleLinkPointer(event, this.#text.linkAt(event.x, event.y)) ||
+      (this.#editor?.handlePointer(event) ?? false)
+    );
+  }
+
+  dispose(): void {
+    this.#editor?.dispose();
   }
 }
 

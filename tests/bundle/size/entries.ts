@@ -98,6 +98,7 @@ export const LAZY_PARTS = [
   'pie-view',
   'fill',
   'controls',
+  'edit-controls',
   'animation',
   'pipeline-debug',
   'lod',
@@ -173,6 +174,9 @@ const FILL_MODULE =
  */
 const CONTROLS_MODULE =
   /[\\/]components[\\/](?:dist[\\/]controls-[\w-]+\.js|src[\\/](?:(?:updatemenus|sliders|rangeslider|selections)[\\/]view|rangeselector[\\/](?:rangeselector|step)|updatemenus[\\/]commands|(?:rangeslider|selections)[\\/]geometry)\.ts)$/;
+
+const EDIT_CONTROLS_MODULE =
+  /[\\/]components[\\/](?:dist[\\/]edit-controls-[\w-]+\.js|src[\\/](?:shared[\\/]edit-controls|(?:annotations|axes|colorbar|legend|title)[\\/]edit)\.ts)$/;
 
 /**
  * runtime's lazily loaded animation code (transitions, frames, `animate`, easings; `src/anim/`):
@@ -458,6 +462,7 @@ export function lazyPartOf(moduleId: string): string | undefined {
   )
     return 'scatter3d-view';
   if (CONTROLS_MODULE.test(moduleId)) return 'controls';
+  if (EDIT_CONTROLS_MODULE.test(moduleId)) return 'edit-controls';
   if (ANIMATION_MODULE.test(moduleId)) return 'animation';
   if (PIPELINE_DEBUG_MODULE.test(moduleId)) return 'pipeline-debug';
   if (LOD_MODULE.test(moduleId)) return 'lod';
@@ -1033,6 +1038,13 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     limit: '8 kB',
     lazyOf: 'partial-basic',
     lazyPart: 'table-trace-view',
+  },
+  {
+    id: 'edit-controls-lazy',
+    name: 'figure edit controls (lazy chunk of basic)',
+    limit: '3.55 kB',
+    lazyOf: 'partial-basic',
+    lazyPart: 'edit-controls',
   },
   {
     id: 'pie-view-lazy',

@@ -66,8 +66,7 @@ export const configSchema = attr.object(
     }),
     editable: attr.boolean({
       dflt: false,
-      description:
-        'Enable annotation-position, arrow-tail and shape editing. Other editing is not implemented; see `edits`.',
+      description: 'Enable interactive edits. Set individual flags under `edits` to opt out.',
     }),
     edits: attr.object(
       {
@@ -75,40 +74,30 @@ export const configSchema = attr.object(
         annotationTail: attr.boolean({ dflt: false, description: 'Drag annotation arrow tails.' }),
         annotationText: attr.boolean({
           dflt: false,
-          description:
-            'Compatibility only: accepted and ignored. Annotation text editing is not implemented.',
+          description: 'Edit annotation text in place.',
         }),
         axisTitleText: attr.boolean({
           dflt: false,
-          description:
-            'Compatibility only: accepted and ignored. Axis title editing is not implemented.',
+          description: 'Edit Cartesian axis titles in place.',
         }),
         colorbarPosition: attr.boolean({
           dflt: false,
-          description:
-            'Compatibility only: accepted and ignored. Colorbar dragging is not implemented.',
+          description: 'Move colorbars with the pointer or arrow keys.',
         }),
         colorbarTitleText: attr.boolean({
           dflt: false,
-          description:
-            'Compatibility only: accepted and ignored. Colorbar title editing is not implemented.',
+          description: 'Edit colorbar titles in place.',
         }),
         legendPosition: attr.boolean({
           dflt: false,
-          description:
-            'Compatibility only: accepted and ignored. Legend dragging is not implemented.',
+          description: 'Move legends with the pointer or arrow keys.',
         }),
         legendText: attr.boolean({
           dflt: false,
-          description:
-            'Compatibility only: accepted and ignored. Legend trace-name editing is not implemented.',
+          description: 'Edit trace names and titles in the legend.',
         }),
         shapePosition: attr.boolean({ dflt: false, description: 'Drag and resize shapes.' }),
-        titleText: attr.boolean({
-          dflt: false,
-          description:
-            'Compatibility only: accepted and ignored. Figure title editing is not implemented.',
-        }),
+        titleText: attr.boolean({ dflt: false, description: 'Edit the figure title in place.' }),
       },
       { description: 'Fine-grained editability, overriding `editable` per element.' },
     ),

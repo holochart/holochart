@@ -83,7 +83,7 @@ export type Config = {
    */
   doubleClickDelay?: number;
   /**
-   * Enable annotation-position, arrow-tail and shape editing. Other editing is not implemented; see `edits`.
+   * Enable interactive edits. Set individual flags under `edits` to opt out.
    *
    * @defaultValue `false`
    */
@@ -217,37 +217,37 @@ export interface ConfigEdits {
    */
   annotationTail?: boolean;
   /**
-   * Compatibility only: accepted and ignored. Annotation text editing is not implemented.
+   * Edit annotation text in place.
    *
    * @defaultValue `false`
    */
   annotationText?: boolean;
   /**
-   * Compatibility only: accepted and ignored. Axis title editing is not implemented.
+   * Edit Cartesian axis titles in place.
    *
    * @defaultValue `false`
    */
   axisTitleText?: boolean;
   /**
-   * Compatibility only: accepted and ignored. Colorbar dragging is not implemented.
+   * Move colorbars with the pointer or arrow keys.
    *
    * @defaultValue `false`
    */
   colorbarPosition?: boolean;
   /**
-   * Compatibility only: accepted and ignored. Colorbar title editing is not implemented.
+   * Edit colorbar titles in place.
    *
    * @defaultValue `false`
    */
   colorbarTitleText?: boolean;
   /**
-   * Compatibility only: accepted and ignored. Legend dragging is not implemented.
+   * Move legends with the pointer or arrow keys.
    *
    * @defaultValue `false`
    */
   legendPosition?: boolean;
   /**
-   * Compatibility only: accepted and ignored. Legend trace-name editing is not implemented.
+   * Edit trace names and titles in the legend.
    *
    * @defaultValue `false`
    */
@@ -259,7 +259,7 @@ export interface ConfigEdits {
    */
   shapePosition?: boolean;
   /**
-   * Compatibility only: accepted and ignored. Figure title editing is not implemented.
+   * Edit the figure title in place.
    *
    * @defaultValue `false`
    */

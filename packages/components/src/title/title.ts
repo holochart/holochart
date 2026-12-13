@@ -18,6 +18,7 @@ import type {
 } from '@mk7s/holochart-runtime';
 import type { LabelItem } from '../axes/geometry.ts';
 import { TextBatch } from '../shared/batches.ts';
+import { editEnabled, updateEditControls } from '../shared/editing.ts';
 import { overlayTransform } from '../shared/host.ts';
 import {
   handleLinkPointer,
@@ -213,6 +214,8 @@ export function titleLayout(
 
 class TitleView implements ComponentView {
   readonly #text: TextBatch;
+  #editor: ReturnType<typeof updateEditControls>;
+  #label: LabelItem | undefined;
 
   constructor(ctx: ComponentDrawContext) {
     this.#text = new TextBatch(ctx, ctx.primitives, ctx.overlay);
@@ -220,19 +223,39 @@ class TitleView implements ComponentView {
   }
 
   update(ctx: ComponentDrawContext, plan: ComponentUpdatePlan): void {
-    if (!plan.layout && !plan.stages.has('plot') && !plan.stages.has('style')) return;
-    this.#draw(ctx);
+    if (plan.layout || plan.stages.has('plot') || plan.stages.has('style')) this.#draw(ctx);
+    else this.#syncEditor(ctx);
   }
 
   #draw(ctx: ComponentDrawContext): void {
     const lay = titleLayout(ctx.fullLayout, ctx, ctx.plotArea, ctx.margin, oracleMeasure);
     this.#text.setTransform(overlayTransform(ctx.height));
     this.#text.set(lay.labels);
+    this.#label = lay.labels[0];
+    this.#syncEditor(ctx);
   }
 
-  /** Links in the title (E2.10). */
+  #syncEditor(ctx: ComponentDrawContext): void {
+    const title = titleOf(ctx.fullLayout);
+    const label = this.#label;
+    this.#editor = updateEditControls(
+      this.#editor,
+      ctx,
+      label && title?.text && editEnabled(ctx, 'titleText')
+        ? ({ titleEditFields }) => titleEditFields(ctx, title.text, label)
+        : [],
+    );
+  }
+
   handlePointer(event: ComponentPointerEvent): boolean {
-    return handleLinkPointer(event, this.#text.linkAt(event.x, event.y));
+    return (
+      handleLinkPointer(event, this.#text.linkAt(event.x, event.y)) ||
+      (this.#editor?.handlePointer(event) ?? false)
+    );
+  }
+
+  dispose(): void {
+    this.#editor?.dispose();
   }
 }
 

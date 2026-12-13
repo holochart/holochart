@@ -336,6 +336,7 @@ export interface AxisGeometryOptions {
     // (undocumented)
     measure: MeasureLine;
     mirrors?: readonly MirrorFrame[];
+    onTitle?(label: LabelItem): void;
     width: number;
 }
 
@@ -405,10 +406,10 @@ export function buildAnnotationGeometries(ctx: Pick<ComponentDrawContext, 'axes'
 }): AnnotationGeometry[];
 
 // @internal
-export function buildAxesScene(ctx: Pick<ComponentDrawContext, 'axes' | 'fullLayout' | 'height' | 'plotArea' | 'subplots' | 'width'>, measure: MeasureLine): AxesScene;
+export function buildAxesScene(ctx: Pick<ComponentDrawContext, 'axes' | 'fullLayout' | 'height' | 'plotArea' | 'subplots' | 'width'>, measure: MeasureLine, onTitle?: (axis: AxisInfo, label: LabelItem) => void): AxesScene;
 
 // @internal
-export function buildColorbarScenes(ctx: Pick<ComponentDrawContext, 'calcdata' | 'fullData' | 'fullLayout' | 'height' | 'plotArea' | 'traceModule' | 'width'>, measure: MeasureLine): ColorbarScene[];
+export function buildColorbarScenes(ctx: Pick<ComponentDrawContext, 'calcdata' | 'fullData' | 'fullLayout' | 'height' | 'plotArea' | 'traceModule' | 'width'>, measure: MeasureLine, onBar?: (entry: ColorbarEntry, scene: ColorbarScene) => void): ColorbarScene[];
 
 // Warning: (ae-forgotten-export) The symbol "LegendSceneOptions" needs to be exported by the entry point index.d.ts
 //
@@ -508,6 +509,7 @@ export interface ColorbarScene {
     // (undocumented)
     labels: LabelItem[];
     rects: RectItem[];
+    title?: LabelItem;
 }
 
 // @internal
@@ -1613,9 +1615,10 @@ export interface LegendScene {
     rects: RectItem[];
 }
 
-// @public
+// @internal
 interface LegendSceneOptions {
     id?: string;
+    onText?(label: LabelItem, entry?: LegendEntry): void;
 }
 
 // Warning: (ae-forgotten-export) The symbol "ToggleTrace" needs to be exported by the entry point index.d.ts

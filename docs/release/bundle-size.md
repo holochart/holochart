@@ -241,6 +241,7 @@ Sizes are **minified + gzipped**, in decimal kB (1 kB = 1000 bytes, size-limit's
 | `default font, bold italic face (…)`                       | the bold italic face chunk                                                                               | 95 kB    |
 | `partial: basic`                                           | runtime + components + traces-basic + themes (all exports)                                               | 252 kB   |
 | `controls views (lazy chunks of basic)`                    | menus, sliders, range selector/slider, selections views                                                  | 16 kB    |
+| `figure edit controls (lazy chunk of basic)`               | text inputs and keyboard and pointer position handles, loaded with the first editable figure             | 3.55 kB  |
 | `keyboard navigation and legend keys (…)`                  | data keyboard navigation (first focus) and legend keys (two chunks)                                      | 5.7 kB   |
 | `legend scrolling (lazy chunk of basic)`                   | scrolled legend viewport, scrollbar, wheel/drag/touch/keyboard scrolling, on first overflow              | 1.8 kB   |
 | `@mk7s/holochart (full, ESM)`                              | everything the full bundle exports, 3D included                                                          | 542 kB   |

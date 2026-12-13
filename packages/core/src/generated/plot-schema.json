@@ -2689,7 +2689,7 @@
       },
       "editable": {
         "dflt": false,
-        "description": "Enable annotation-position, arrow-tail and shape editing. Other editing is not implemented; see `edits`.",
+        "description": "Enable interactive edits. Set individual flags under `edits` to opt out.",
         "valType": "boolean"
       },
       "edits": {
@@ -2707,32 +2707,32 @@
         },
         "annotationText": {
           "dflt": false,
-          "description": "Compatibility only: accepted and ignored. Annotation text editing is not implemented.",
+          "description": "Edit annotation text in place.",
           "valType": "boolean"
         },
         "axisTitleText": {
           "dflt": false,
-          "description": "Compatibility only: accepted and ignored. Axis title editing is not implemented.",
+          "description": "Edit Cartesian axis titles in place.",
           "valType": "boolean"
         },
         "colorbarPosition": {
           "dflt": false,
-          "description": "Compatibility only: accepted and ignored. Colorbar dragging is not implemented.",
+          "description": "Move colorbars with the pointer or arrow keys.",
           "valType": "boolean"
         },
         "colorbarTitleText": {
           "dflt": false,
-          "description": "Compatibility only: accepted and ignored. Colorbar title editing is not implemented.",
+          "description": "Edit colorbar titles in place.",
           "valType": "boolean"
         },
         "legendPosition": {
           "dflt": false,
-          "description": "Compatibility only: accepted and ignored. Legend dragging is not implemented.",
+          "description": "Move legends with the pointer or arrow keys.",
           "valType": "boolean"
         },
         "legendText": {
           "dflt": false,
-          "description": "Compatibility only: accepted and ignored. Legend trace-name editing is not implemented.",
+          "description": "Edit trace names and titles in the legend.",
           "valType": "boolean"
         },
         "shapePosition": {
@@ -2742,7 +2742,7 @@
         },
         "titleText": {
           "dflt": false,
-          "description": "Compatibility only: accepted and ignored. Figure title editing is not implemented.",
+          "description": "Edit the figure title in place.",
           "valType": "boolean"
         }
       },
