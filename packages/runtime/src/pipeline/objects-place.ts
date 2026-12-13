@@ -3,10 +3,11 @@
  * object, so charts that add none do not carry it (or three.js' `Raycaster`). See objects.ts.
  */
 import { Raycaster, Vector2 } from 'three';
-import type { DataTransform, Viewport } from '@mk7s/holochart-render';
+import type { DataTransform, RenderRoot, Viewport } from '@mk7s/holochart-render';
 import type { CoordinateFrame } from '../contracts.ts';
 import type { ChartState } from './state.ts';
 import type { Anchored, ObjectHit } from './objects.ts';
+import { projectObject, releaseProjection, type ProjectedObject } from './objects-project.ts';
 
 const IDENTITY: Required<DataTransform> = {
   scaleX: 1,
@@ -19,7 +20,27 @@ const IDENTITY: Required<DataTransform> = {
 
 type Placement =
   | { viewport: Viewport; transform: Readonly<DataTransform> }
-  | { viewport: Viewport; frame: CoordinateFrame };
+  | { viewport: Viewport; frame: CoordinateFrame; projected?: ProjectedObject };
+
+const projectionViewports = new WeakMap<RenderRoot, Viewport>();
+
+function projectionViewport(root: RenderRoot): Viewport {
+  let viewport = projectionViewports.get(root);
+  if (!viewport) {
+    // Draw after the existing overlay with a clean depth buffer. Native translucent
+    // backgrounds (polar) and depth from another viewport (the globe) can hide opaque glyphs.
+    viewport = root.addViewport({
+      name: 'projected objects',
+      fit: true,
+      order: Infinity,
+      clearDepth: true,
+    });
+    // This layer is queried by objectsAt. Ordinary hover still belongs to the native subplots.
+    viewport.contains = () => false;
+    projectionViewports.set(root, viewport);
+  }
+  return viewport;
+}
 
 /** The viewport and coordinates of a subplot id, if the chart has it now. */
 function placeOf(runtime: ChartState, id: string): Placement | undefined {
@@ -33,13 +54,9 @@ function placeOf(runtime: ChartState, id: string): Placement | undefined {
   const transform = viewport?.dataTransform;
   if (viewport && transform) return { viewport, transform };
 
-  // Fixed-size projected glyphs share the paper viewport so a map's depth buffer cannot hide them.
-  const overlay = root.overlay;
-  if (overlay) {
-    for (const { view } of runtime.components.values()) {
-      const frame = view?.coordinateFrame?.(id);
-      if (frame?.dimensions.length === 2) return { viewport: overlay, frame };
-    }
+  for (const { view } of runtime.components.values()) {
+    const frame = view?.coordinateFrame?.(id);
+    if (frame?.dimensions.length === 2) return { viewport: projectionViewport(root), frame };
   }
   return undefined;
 }
@@ -52,13 +69,18 @@ export function placeObject(runtime: ChartState, entry: Anchored): Placement | u
     anchor.removeFromParent();
     return undefined;
   }
+  if ('frame' in place && entry.scale === 'data') {
+    if (anchor.parent !== place.viewport.scene) place.viewport.scene.add(anchor);
+    return { ...place, projected: projectObject(entry, place.viewport, place.frame) };
+  }
+  releaseProjection(entry);
 
   const p = object.position;
   if ('frame' in place) {
     const { frame, viewport } = place;
     const [first, second] = frame.dimensions;
     const pixel: [number, number] = [0, 0];
-    if (entry.scale !== 'pixels' || !frame.toContainer({ [first!]: p.x, [second!]: p.y }, pixel)) {
+    if (!frame.toContainer({ [first!]: p.x, [second!]: p.y }, pixel)) {
       anchor.removeFromParent();
       return undefined;
     }
@@ -123,9 +145,11 @@ export function pickObjects(
     const camera = viewport.camera;
     ndc.set(((x - r.x) / r.width) * 2 - 1, 1 - ((y - r.y) / r.height) * 2);
     camera.updateMatrixWorld();
-    entry.anchor.updateMatrixWorld(true);
+    const projected = 'frame' in place ? place.projected : undefined;
+    const drawing = projected?.root ?? entry.object;
+    (projected?.root ?? entry.anchor).updateMatrixWorld(true);
     raycaster.setFromCamera(ndc, camera);
-    for (const hit of raycaster.intersectObject(entry.object, true)) {
+    for (const hit of raycaster.intersectObject(drawing, true)) {
       const p = hit.point;
       let data: number[];
       if ('frame' in place) {
@@ -137,6 +161,7 @@ export function pickObjects(
         data = [(p.x - t.offsetX) / t.scaleX, (p.y - t.offsetY) / t.scaleY];
         if (viewport.kind === '3d') data.push((p.z - (t.offsetZ ?? 0)) / (t.scaleZ ?? 1));
       }
+      hit.object = projected?.sources.get(hit.object) ?? hit.object;
       hits.push({ object: entry.object, hit, data });
     }
   }

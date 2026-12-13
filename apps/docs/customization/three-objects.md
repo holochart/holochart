@@ -23,7 +23,7 @@ const chart = createChart(el, { data, layout });
 
 const dot = new Mesh(new CircleGeometry(8), new MeshBasicMaterial({ color: 'tomato' }));
 dot.position.set(3, 42, 0); // x = 3, y = 42 on the 'xy' subplot
-const handle = chart.addObject(dot, { scale: 'pixels' }); // 8 px across at any zoom
+const handle = chart.addObject(dot, { scale: 'pixels' }); // 16 px across at any zoom
 
 dot.material.color.set('gold');
 handle.invalidate(); // draw a frame after changing the object
@@ -36,8 +36,8 @@ handle.remove(); // take it out; it is not disposed
 | ---------------------------- | ---------------------------------------------------------------------- |
 | `'xy'` (default), `'x2y'`, … | Data coordinates of a cartesian subplot: x, y, and z towards you.      |
 | `'scene'`, `'scene2'`, …     | Data coordinates of a 3D scene: x, y, z, with z up.                    |
-| `'polar'`, `'polar2'`, …     | `r`, `theta`, with `scale: 'pixels'`.                                  |
-| `'geo'`, `'geo2'`, …         | Longitude and latitude in degrees, with `scale: 'pixels'`.             |
+| `'polar'`, `'polar2'`, …     | `r`, `theta`.                                                          |
+| `'geo'`, `'geo2'`, …         | Longitude and latitude in degrees.                                     |
 | `'paper'`                    | CSS px of the whole chart, from its bottom-left corner. Nothing moves. |
 
 Positions use each axis' linear value:
@@ -62,6 +62,12 @@ position components are longitude and latitude.
 
 A 3D scene's box is 1 unit across for each unit of its aspect ratio. A model 0.1 units tall is
 about a tenth of the box's height, whatever the axes' ranges.
+
+On polar and geographic subplots, `scale: 'data'` projects every vertex of a mesh, line or
+points object with a CPU-readable `BufferGeometry`. The object's own transform and its parent
+groups place the vertices in data space. The third component orders the projected geometry in
+the overlay's CSS pixel space. Projected objects draw in a layer above the native chart.
+Use enough vertices to follow curves in the projection.
 
 ## Picking
 
@@ -113,13 +119,16 @@ The objects stay yours:
 - Destroying the chart or re-creating its renderer doesn't dispose it either.
 - Dispose of geometries and materials yourself when you are done with them.
 
-Image export draws clones of the objects. Clones share geometries and materials, so exporting
-costs no extra GPU memory.
+Image export draws clones of the objects. The clones share the supplied geometry and materials.
+Per-vertex projection uses a separate geometry owned and disposed by the chart.
 
 ## Limits
 
-- Use `scale: 'pixels'` on polar and geographic subplots. Ternary and tile-map subplots still
-  need object support. An object whose subplot is absent appears when the subplot exists.
+- A data-sized polar or geographic geometry draws when every vertex projects. Split geometry
+  at map seams and into smaller sections for views that can hide part of the object.
+  Instancing, skinning and morph targets require fixed-size objects on these subplots.
+- Ternary and tile-map subplots still need object support. An object whose subplot is absent
+  appears when the subplot exists.
 - Objects don't take part in hover labels, the legend or autorange. Give the axes a `range` if an
   object reaches beyond the data.
 - The chart doesn't promise lights for your objects. A 2D subplot has none. Use

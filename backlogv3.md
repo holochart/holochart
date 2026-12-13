@@ -476,7 +476,14 @@ remains experimental while V2-B8 is open.
       and fixed size, plus rotation, PNG export and far-side hiding on both globe projections.
       Seven existing object, map and polar visual comparisons passed, and all bundle budgets
       held.
-- [ ] Per-vertex projection for objects using `scale: 'data'` on polar and geo subplots.
+- [x] Per-vertex projection for polar and geographic meshes, lines and points using
+      `scale: 'data'`. Nested transforms work in subplot units, and picks identify the
+      caller's original object. The chart owns the projected buffers and draws opaque and
+      transparent objects over the native subplot. PNG and SVG use the same projected layer.
+      Chromium passed 90 object, polar and geographic interaction checks and seven visual
+      comparisons. Both placement modules meet the per-file coverage gates.
+- [ ] Automatically clip connected geometry across polar plot edges, globe horizons and
+      map seams. The current behavior draws geometries whose vertices all project.
 - [x] Document it and write the stub page with three examples: a custom glyph, an annotation
       model, a terrain under a `scatter3d`. The page is `apps/docs/customization/three-objects.md`.
       The examples are `examples/three-objects/{custom-glyph,annotation-model,terrain}.ts`.

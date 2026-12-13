@@ -4,17 +4,23 @@
  * covers the same through a real chart.
  */
 import {
+  BufferAttribute,
+  BufferGeometry,
   Group,
+  Line,
+  LineBasicMaterial,
   Mesh,
   MeshBasicMaterial,
   Object3D,
   OrthographicCamera,
   PerspectiveCamera,
   PlaneGeometry,
+  Points,
+  PointsMaterial,
   Scene,
   type Camera,
 } from 'three';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { DataTransform } from '@mk7s/holochart-render';
 import type { CoordinateFrame } from '../contracts.ts';
 import type { ChartState } from './state.ts';
@@ -39,12 +45,16 @@ function viewport2d(x = 0, y = 0, width = 100, height = 100): FakeViewport {
 function runtime(parts: {
   root?: boolean;
   overlay?: FakeViewport;
+  projected?: FakeViewport;
   subplots?: Record<string, { viewport: FakeViewport; transform: DataTransform }>;
   keyed?: Record<string, { viewport: FakeViewport }>;
   frames?: readonly CoordinateFrame[];
 }): ChartState {
   return {
-    root: parts.root === false ? undefined : { overlay: parts.overlay },
+    root:
+      parts.root === false
+        ? undefined
+        : { overlay: parts.overlay, addViewport: () => parts.projected ?? parts.overlay },
     subplots: new Map(Object.entries(parts.subplots ?? {})),
     keyed: new Map(Object.entries(parts.keyed ?? {})),
     components: new Map([
@@ -74,6 +84,25 @@ function anchored(object: Object3D, subplot = 'xy', scale: 'data' | 'pixels' = '
 }
 
 const TRANSFORM: DataTransform = { scaleX: 2, scaleY: 4, offsetX: 10, offsetY: 20 };
+
+function nonlinearFrame(id: string): CoordinateFrame {
+  return {
+    id,
+    kind: 'geo',
+    dimensions: ['lon', 'lat'],
+    toContainer({ lon, lat }, out) {
+      if (lon! > 10) return false;
+      out[0] = 20 + lon! ** 2;
+      out[1] = 100 - lat! * 5;
+      return true;
+    },
+    toCoordinates(x, y, out) {
+      out['lon'] = Math.sqrt(x - 20);
+      out['lat'] = (100 - y) / 5;
+      return true;
+    },
+  };
+}
 
 describe('placeObject', () => {
   it('detaches the anchor while the chart has no root or no such subplot', () => {
@@ -128,6 +157,91 @@ describe('placeObject', () => {
     placeObject(runtime({ keyed: { scene: { viewport: bare } } }), entry);
     expect(entry.anchor.parent).toBeNull();
   });
+
+  it('projects data vertices with their group transforms and releases only owned geometry', () => {
+    const viewport = viewport2d(20, 40);
+    const rt = runtime({ overlay: viewport, frames: [nonlinearFrame('geo')] });
+    const geometry = new BufferGeometry();
+    const positions = new BufferAttribute(new Float32Array([0, 0, 0, 2, 0, 0, 0, 2, 0]), 3);
+    geometry.setAttribute('position', positions).setIndex([0, 1, 2]);
+    geometry.computeVertexNormals();
+    const material = new MeshBasicMaterial();
+    const source = new Mesh(geometry, material);
+    source.position.set(1, 2, 0);
+    source.scale.set(2, 0.5, 1);
+    const group = new Group();
+    group.position.set(3, 5, 0);
+    group.add(source);
+    const entry = anchored(group, 'geo');
+
+    const [selected] = pickObjects(rt, [entry], 42, 63.5);
+    expect(selected?.object).toBe(group);
+    expect(selected?.hit.object).toBe(source);
+    expect(selected?.data).toEqual([expect.closeTo(Math.sqrt(22)), expect.closeTo(7.3)]);
+    const proxy = viewport.scene.children.find((child) => child !== entry.anchor)!;
+    const projected = proxy.children[0] as Mesh;
+    expect(projected.geometry).not.toBe(geometry);
+    expect(projected.geometry.userData['holochartReleaseOnContextLoss']).toBe(true);
+    expect(geometry.userData['holochartReleaseOnContextLoss']).toBeUndefined();
+    expect(projected.geometry.index?.array).toEqual(new Uint16Array([0, 1, 2]));
+    expect(projected.geometry.getAttribute('position').array).toEqual(
+      new Float32Array([16, 75, 0, 64, 75, 0, 16, 80, 0]),
+    );
+    expect(positions.array).toEqual(new Float32Array([0, 0, 0, 2, 0, 0, 0, 2, 0]));
+    expect(source.parent).toBe(group);
+    expect(group.parent).toBe(entry.anchor);
+
+    const disposed = vi.fn();
+    const suppliedDisposed = vi.fn();
+    projected.geometry.addEventListener('dispose', disposed);
+    geometry.addEventListener('dispose', suppliedDisposed);
+    material.addEventListener('dispose', suppliedDisposed);
+
+    // An edited vertex crosses the frame's edge. The draw hides and can reappear.
+    positions.setX(1, 4);
+    expect(pickObjects(rt, [entry], 42, 63.5)).toEqual([]);
+    expect(proxy.children).toEqual([]);
+    positions.setX(1, 2.5);
+    expect(pickObjects(rt, [entry], 42, 63.5)[0]?.hit.object).toBe(source);
+    expect(projected.geometry.getAttribute('position').getX(1)).toBe(81);
+
+    placeObject(runtime({}), entry);
+    expect(viewport.scene.children).toEqual([]);
+    expect(disposed).toHaveBeenCalledOnce();
+    expect(suppliedDisposed).not.toHaveBeenCalled();
+    expect(entry.anchor.visible).toBe(true);
+    expect(group.parent).toBe(entry.anchor);
+  });
+
+  it('projects lines and points and updates for source visibility and draw range', () => {
+    const viewport = viewport2d(20, 40);
+    const rt = runtime({ overlay: viewport, frames: [nonlinearFrame('geo')] });
+    const group = new Group();
+    const material = new LineBasicMaterial();
+    const lineGeometry = new BufferGeometry().setAttribute(
+      'position',
+      new BufferAttribute(new Float32Array([3, 6, 0, 7, 6, 0]), 3),
+    );
+    const line = new Line(lineGeometry, material);
+    const point = new Points(
+      new BufferGeometry().setAttribute(
+        'position',
+        new BufferAttribute(new Float32Array([4, 3, 0]), 3),
+      ),
+      new PointsMaterial(),
+    );
+    group.add(line, point);
+    const entry = anchored(group, 'geo');
+    expect(pickObjects(rt, [entry], 37, 70)[0]?.hit.object).toBe(line);
+    expect(pickObjects(rt, [entry], 36, 85)[0]?.hit.object).toBe(point);
+    line.visible = false;
+    point.geometry.setDrawRange(0, 0);
+    expect(pickObjects(rt, [entry], 37, 70)).toEqual([]);
+    expect(pickObjects(rt, [entry], 36, 85)).toEqual([]);
+    line.visible = true;
+    lineGeometry.getAttribute('position').setY(0, 0);
+    expect(pickObjects(rt, [entry], 29, 100)[0]?.hit.object).toBe(line);
+  });
 });
 
 describe('pickObjects', () => {
@@ -175,12 +289,20 @@ describe('pickObjects', () => {
       },
     };
     const map = viewport2d(20, 40);
-    const rt = runtime({ overlay: viewport, keyed: { geo2: { viewport: map } }, frames: [frame] });
+    const overlay = viewport2d();
+    const rt = runtime({
+      overlay,
+      projected: viewport,
+      keyed: { geo2: { viewport: map } },
+      frames: [frame],
+    });
+    expect(placeObject(rt, entry)?.viewport.contains(60, 73)).toBe(false);
     const [hit] = pickObjects(rt, [entry], 60, 73);
     expect(hit?.object).toBe(object);
     expect(hit?.data[0]).toBeCloseTo(Math.sqrt(10));
     expect(hit?.data[1]).toBeCloseTo(7 / 3);
     expect(entry.anchor.parent).toBe(viewport.scene);
+    expect(overlay.scene.children).toEqual([]);
     expect(entry.anchor.matrix.elements.slice(12, 15)).toEqual([36, 64, 0]);
     expect(object.position.toArray()).toEqual([3, 2, 0]);
 

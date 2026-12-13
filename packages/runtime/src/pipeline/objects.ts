@@ -24,9 +24,8 @@ import type { ChartState } from './state.ts';
 export interface AddObjectOptions {
   /**
    * Where the object lives. A cartesian subplot (`'xy'`, `'x2y'`), a 3D scene (`'scene'`,
-   * `'scene2'`), or `'paper'` in CSS px from the chart's bottom-left corner. With
-   * `scale: 'pixels'`, also a polar subplot (`'polar'`, `'polar2'`) or geographic subplot
-   * (`'geo'`, `'geo2'`). Default `'xy'`.
+   * `'scene2'`), a polar subplot (`'polar'`, `'polar2'`), a geographic subplot (`'geo'`, `'geo2'`),
+   * or `'paper'` in CSS px from the chart's bottom-left corner. Default `'xy'`.
    */
   subplot?: string;
   /**
@@ -34,6 +33,8 @@ export interface AddObjectOptions {
    * zoom. `'pixels'`: only its `position` is in data units; its size stays in CSS px (2D) or scene
    * units (3D). Polar positions are `[r, theta]` in linear radial units and radians (or
    * angular category indices). Geographic positions are `[longitude, latitude]` in degrees.
+   * In these subplots, `'data'` projects each vertex of a CPU-readable BufferGeometry on a
+   * mesh, line or points object. The geometry draws when all of its vertices project.
    */
   scale?: 'data' | 'pixels';
 }
