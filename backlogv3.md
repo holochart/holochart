@@ -288,7 +288,8 @@ V2-C3 (marker density aggregation) is P1 in v2. Here it is the headline.
       once. Rapid edits coalesce and superseded selections discard their results.
       Chromium verified the box, Shift-lasso and retained-shape edit with 16,777,217 points.
       A script-tag probe verified the box count at the same size. Handling paged results
-      in the existing lazy density module kept all 53 size checks within budget.
+      in the existing lazy density module kept all 53 size checks within budget. The full
+      Chromium interaction suite passed 696 tests with two skipped.
 - [ ] Add click-to-select for paged density bins.
 - The broader visual run also flagged `decisiontree/light`. The same 17,275-pixel
   difference reproduced on the pre-density commit `4c108791`.
