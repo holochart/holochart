@@ -2783,7 +2783,7 @@ figure JSON, previews the chart in the isolated viewer and restores a shared fig
 
 - [x] Figure JSON editor and URL state for the preview.
 - [x] JavaScript mode that computes and previews a shareable figure.
-- [ ] Typed completion from the generated types.
+- [x] Typed completion from the generated types.
 - [x] "Open in playground" for examples that expose a live figure.
 - [x] StackBlitz handoff for gallery examples whose dependencies are published.
 - [ ] Enable the remaining StackBlitz handoffs after the decision-tree and distribution entry points are published.
@@ -2815,8 +2815,8 @@ StackBlitz button sends the selected standalone JavaScript, its dependencies, an
 when clicked. The gallery generated standalone source for 891 browser examples. Chromium verified
 the figure handoff and intercepted a StackBlitz project submission to check its source and manifest
 in dev and in the full production docs preview.
-That scatter starter built and rendered locally with the packages installed from npm. Examples
-that only expose renderer-level state can be opened as source and need a different figure handoff.
+That scatter starter built and rendered locally with the packages installed from npm. For examples
+with several live charts, the playground opens the first figure in the preview.
 An import audit against the published alpha found 20 examples using the unpublished decision-tree
 or distribution entries. Their JavaScript downloads remain available and the source panel explains
 when the StackBlitz action will appear.
@@ -2826,6 +2826,13 @@ an opaque sandbox. The script exports a figure, which the preview and share code
 the same path as JSON. The resulting link opens as figure JSON. Chromium, Firefox and WebKit worker
 checks confirmed typed arrays round-trip and network requests are blocked. Chromium passed the
 playground tests in dev and in the production sharing stage, including errors, timeout, and recovery.
+
+**Typed completion (2026-12-12).** JavaScript mode loads Monaco and the workspace's built package
+declarations on demand. `defineFigure` gives the editor the full figure type for suggestions and
+diagnostics. Chromium accepted a generated `bar3d` suggestion in dev and in the production sharing
+stage and confirmed that JSON mode leaves the TypeScript worker unloaded. The editor uses DOMPurify
+3.5.1 through a scoped patch that replaces Monaco's vendored sanitizer import.
+[DOMPurify advisory](https://github.com/advisories/GHSA-hrxw-jjj6-2g2j).
 
 ### V2-I2 — Versioned docs and migration tooling · P0 · M · 🟡 Partly done (2026-12-12)
 
@@ -3106,8 +3113,10 @@ and [browser nightly](https://github.com/holochart/holochart/actions/runs/488733
 
 **Queue update (2026-12-12).** V2-E3's local rendering and example audit are recorded above.
 Live provider checks still need credentials or an updated overlay. V2-I2's migration tooling
-is verified locally and the immutable docs archive remains open. V2-F5's keyboard coverage
-and axe fixtures can proceed in the checkout ahead of the human screen-reader pass.
+is verified locally and the immutable docs archive remains open. V2-F5's automated keyboard
+checks are complete and the human screen-reader pass is open. V2-I1 has both editors, samples
+and example handoffs. Twenty StackBlitz handoffs wait for the next package release. The
+unblocked draft pages in V2-I3 are next.
 
 Up to four agents per wave, as in `backlog.md`. Items in one cell are independent of each other.
 

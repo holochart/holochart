@@ -156,11 +156,15 @@ export default defineConfig({
   vite: {
     // VitePress's Vite 5 optimizer uses esbuild; leave Troika to the regular plugin pipeline.
     optimizeDeps: {
-      // Keep the dev page from reloading on first file selection, Plotly import or slide export.
+      // Keep the dev page from reloading on first use of a lazily loaded tool.
       // Production still loads these features on demand.
       include: [
         'apache-arrow',
         '@duckdb/duckdb-wasm',
+        'monaco-editor/editor',
+        'monaco-editor/features/register.all',
+        'monaco-editor/languages/definitions/javascript/register',
+        'monaco-editor/languages/features/typescript/register',
         '@mk7s/holochart-runtime > fflate',
         '@mk7s/holochart-core > d3-color',
         '@mk7s/holochart-core > d3-format',

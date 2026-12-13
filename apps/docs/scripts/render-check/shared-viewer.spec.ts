@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { PNG } from 'pngjs';
 import type * as Holochart from '../../../../packages/holochart/src/index.ts';
 import {
@@ -185,6 +185,36 @@ test('the JSON playground edits a chart, rewrites its hash, and opens the viewer
   await expect(page).toHaveURL(/v\/#hc1\./);
 });
 
+async function replaceJavaScript(page: Page, code: string): Promise<void> {
+  const editor = page.locator('.playground-code-editor');
+  await editor.getByRole('textbox', { name: 'Figure JavaScript' }).focus();
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.insertText(code);
+}
+
+test('the JavaScript playground suggests the generated trace types', async ({ page }) => {
+  test.setTimeout(90_000);
+  const workerRequests: string[] = [];
+  page.on('request', (request) => {
+    if (/\/ts\.worker[^/]*\.js(?:\?|$)/.test(request.url())) workerRequests.push(request.url());
+  });
+  await page.goto('playground/');
+  await expect(page.getByRole('textbox', { name: 'Figure JSON' })).toHaveValue(
+    /Completed projects/,
+  );
+  expect(workerRequests).toHaveLength(0);
+  await page.getByLabel('Input format').selectOption('javascript');
+  const suffix = '" }] });';
+  await replaceJavaScript(page, `export default defineFigure({ data: [{ type: "${suffix}`);
+  for (const _character of suffix) await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('Control+Space');
+  const suggestion = page.getByRole('option', { name: 'bar3d, Property' });
+  await expect(suggestion).toBeVisible({ timeout: 45_000 });
+  await suggestion.click();
+  await expect(page.locator('.playground-code-editor .view-lines')).toContainText('bar3d');
+  expect(workerRequests.length).toBeGreaterThan(0);
+});
+
 test('the JavaScript playground shares computed figures and blocks script network access', async ({
   baseURL,
   context,
@@ -198,11 +228,14 @@ test('the JavaScript playground shares computed figures and blocks script networ
   });
   await page.goto('playground/');
   const description = page.getByRole('region', { name: 'Chart description' });
-  await expect(description).toContainText('Completed projects');
+  await expect(description).toContainText('Completed projects', { timeout: 15_000 });
   await page.getByLabel('Input format').selectOption('javascript');
-  const editor = page.getByRole('textbox', { name: 'Figure JavaScript' });
-  await expect(editor).toHaveValue(/export default defineFigure/);
-  await editor.fill(`
+  await expect(page.locator('.playground-code-editor .view-lines')).toContainText(/defineFigure/, {
+    timeout: 20_000,
+  });
+  await replaceJavaScript(
+    page,
+    `
 const title = await fetch(${JSON.stringify(target)}).then(
   () => 'Network available',
   () => typeof document === 'undefined' ? 'Isolated calculation' : 'DOM available',
@@ -210,9 +243,10 @@ const title = await fetch(${JSON.stringify(target)}).then(
 export default defineFigure({
   data: [{ type: 'bar', y: Float32Array.from([2, 3, 4], value => value ** 2) }],
   layout: { title: { text: title } },
-});`);
+});`,
+  );
   await page.getByRole('button', { name: 'Run figure' }).click();
-  await expect(description).toContainText('Isolated calculation');
+  await expect(description).toContainText('Isolated calculation', { timeout: 15_000 });
   await expect(page).toHaveURL(/playground\/#hc1\./);
   const payload = await decodeShareFragment(new URL(page.url()).hash);
   expect(payload.figure).toMatchObject({
@@ -224,7 +258,7 @@ export default defineFigure({
   await expect(page.getByRole('textbox', { name: 'Figure JSON' })).toHaveValue(
     /Isolated calculation/,
   );
-  await expect(description).toContainText('Isolated calculation');
+  await expect(description).toContainText('Isolated calculation', { timeout: 15_000 });
   await expect(page.getByTitle('Playground script runner')).toHaveCount(0);
 });
 
@@ -233,18 +267,17 @@ test('the JavaScript playground reports errors, stops loops, and runs the next e
 }) => {
   await page.goto('playground/');
   await page.getByLabel('Input format').selectOption('javascript');
-  const editor = page.getByRole('textbox', { name: 'Figure JavaScript' });
   const run = page.getByRole('button', { name: 'Run figure' });
-  await editor.fill('const figure = { data: [] };');
+  await replaceJavaScript(page, 'const figure = { data: [] };');
   await run.click();
   await expect(page.getByRole('status')).toContainText('Export a figure with a data array');
-  await editor.fill('while (true) {}');
+  await replaceJavaScript(page, 'while (true) {}');
   await run.click();
   await expect(page.getByRole('status')).toContainText('JavaScript stopped after 5 seconds', {
     timeout: 10_000,
   });
   await expect(page.getByTitle('Playground script runner')).toHaveCount(0);
-  await editor.fill('export default { data: [{ type: "bar", y: [3, 5] }] };');
+  await replaceJavaScript(page, 'export default { data: [{ type: "bar", y: [3, 5] }] };');
   await run.click();
   await expect(page.getByRole('region', { name: 'Chart description' })).toContainText(
     'rises from 3 (0) to 5 (1)',

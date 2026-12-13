@@ -2,7 +2,7 @@
 title: Playground
 description: Edit Holochart figures in JSON or JavaScript, import Plotly JSON, and share the preview.
 layout: page
-status: draft
+status: complete
 ---
 
 <script setup>
@@ -22,6 +22,8 @@ project on StackBlitz.
 Choose **JavaScript** to compute a figure from inline data. Use `export default` to return a figure
 with a `data` array, then select **Run figure**. The script runs in an isolated worker with network
 access disabled. A private link opens the resulting figure in the JSON editor.
+Wrap your figure in `defineFigure(...)` for suggestions and type diagnostics. Press
+<kbd>Ctrl</kbd>+<kbd>Space</kbd> to request suggestions while editing.
 
 For a Plotly figure, select **Plotly JSON**, paste the figure, and choose **Run figure**. Compare
 the original Plotly chart with the converted Holochart. The original preview loads inline data

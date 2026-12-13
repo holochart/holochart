@@ -24,6 +24,7 @@ import { countPrivateLink } from '../sharing-stats.ts';
 import { receivePlaygroundTransfer } from '../playground-transfer.ts';
 import type { PlaygroundSample } from '../playground-samples.ts';
 import { copySlideWithFeedback, type SlideLook } from '../slide-clipboard.ts';
+import PlaygroundCodeEditor from './PlaygroundCodeEditor.vue';
 import SlideExportOptions from './SlideExportOptions.vue';
 import PlotlyPreview from './PlotlyPreview.vue';
 
@@ -704,8 +705,7 @@ onBeforeUnmount(() => {
           </select>
         </div>
         <template v-if="sourceFormat === 'javascript'">
-          <label for="shared-figure-javascript">Figure JavaScript</label>
-          <textarea id="shared-figure-javascript" v-model="javascriptSource" spellcheck="false" />
+          <PlaygroundCodeEditor v-model="javascriptSource" />
           <p>
             Export a figure with <code>export default</code>. Share links contain the rendered
             figure.
