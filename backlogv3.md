@@ -907,7 +907,15 @@ The lazy Node adapter measures 374 bytes gzipped, and all size gates passed.
 **Parallel trace descriptions (2026-12-13).** Parallel coordinates and parallel categories
 also run in Node. A mixed fixture matched Chromium's JSON, including the brush selection
 column, reversed coordinate range, category display order, and weighted path counts. Both
-focused browser checks passed, including the fallback for figures that need layout.
+focused browser checks passed, including the fallback for figures that need layout. Scoped
+verification passed 267 tests against the integration base.
+
+**Optional domain trace descriptions (2026-12-13).** Chord diagrams and decision trees can
+also be described in Node. A mixed fixture with hidden chord links and decision-tree statuses
+returned identical JSON from Chromium and Node. The CLI described both with an empty browser
+install path and both display variables unset. Scoped verification, including 59 unit tests,
+all four focused browser cases, and all 65 size gates passed. The lazy Node adapter is 375
+bytes gzipped.
 
 ### V3-AG4 — `@mk7s/holochart-mcp`: an MCP server · P0 · L
 

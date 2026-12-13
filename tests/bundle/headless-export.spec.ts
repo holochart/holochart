@@ -538,6 +538,84 @@ test('parallel trace descriptions match Chromium', async ({ browserName, context
   ).resolves.toEqual(expected);
 });
 
+const optionalDescriptionFigure = {
+  data: [
+    {
+      type: 'chord',
+      name: 'Transfers',
+      directed: true,
+      matrix: [
+        [0, 2, 4],
+        [3, 0, 0],
+        [5, 0, 0],
+      ],
+      labels: ['Alpha', 'Beta', 'Gamma'],
+      domain: { x: [0, 0.48] },
+    },
+    {
+      type: 'decisiontree',
+      name: 'Predictor',
+      ids: ['root', 'yes', 'no'],
+      labels: ['Eligible?', 'Approve', 'Hold'],
+      parents: ['', 'root', 'root'],
+      status: ['', 'ok', 'stop'],
+      domain: { x: [0.52, 1] },
+    },
+  ],
+  layout: { title: { text: 'Decisions' }, hiddenlabels: ['Gamma'] },
+};
+
+test('optional chord and decision-tree descriptions match Chromium', async ({
+  browserName,
+  context,
+}) => {
+  test.skip(browserName !== 'chromium', 'This package manages Chromium');
+  const expected = await describeInBrowser(
+    context,
+    prepareBrowserFigure(optionalDescriptionFigure, true),
+  );
+  expect(expected.traces[0]).toContain('2 nodes, 2 links, total flow 5');
+  expect(expected.traces[1]).toContain('3 nodes on 2 levels');
+  expect(expected.tables[0]).toMatchObject({
+    title: 'Transfers',
+    columns: ['Source', 'Target', 'Value'],
+    total: 2,
+  });
+  expect(expected.tables[1]).toMatchObject({
+    title: 'Predictor',
+    columns: ['Node', 'Parent', 'Status', 'Condition', 'Text'],
+    rows: [
+      ['Eligible?', '', '', '', ''],
+      ['Approve', 'Eligible?', 'ok', '', ''],
+      ['Hold', 'Eligible?', 'stop', '', ''],
+    ],
+  });
+  await expect(
+    describeFigure(optionalDescriptionFigure, {
+      executablePath: 'missing-chromium',
+      untrusted: true,
+    }),
+  ).resolves.toEqual(expected);
+});
+
+test('the CLI describes optional chord and decision-tree traces without a browser', async () => {
+  const temp = await mkdtemp(join(tmpdir(), 'holochart-describe-optional-'));
+  try {
+    const input = join(temp, 'figure.json');
+    await writeFile(input, JSON.stringify(optionalDescriptionFigure));
+    const { stdout } = await exec(process.execPath, [cli, 'describe', input, '--format', 'json'], {
+      env: { ...process.env, PLAYWRIGHT_BROWSERS_PATH: temp, DISPLAY: '', WAYLAND_DISPLAY: '' },
+    });
+    const result = JSON.parse(stdout) as { traces: string[] };
+    expect(result.traces).toEqual([
+      expect.stringContaining('Directed chord diagram "Transfers"'),
+      expect.stringContaining('Decision tree "Predictor"'),
+    ]);
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
+});
+
 test('descriptions that need layout still use Chromium', async () => {
   const mixed = {
     ...dataDescriptionFigure,

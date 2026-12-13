@@ -72,6 +72,8 @@ const DATA_DESCRIPTION_TRACES = new Set([
   'sankey',
   'parcoords',
   'parcats',
+  'chord',
+  'decisiontree',
 ]);
 
 function isTileMapTrace(type: unknown): boolean {
