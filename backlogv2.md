@@ -1983,6 +1983,10 @@ baseline. Per-trace visual tolerance and playground integration remain in V3-W3.
 The full local run and the pinned Playwright CI image agreed on all 1,308 classifications.
 The new GitHub job and public docs deployment still need a hosted run.
 
+**Pinned rerun (2026-12-12).** The first-frame baseline passed for all 1,308 mock IDs.
+1,289 mocks reached a first frame and 1,020 did so without validation diagnostics. V3-W3
+adds per-trace visual results from the same run and the local playground comparison.
+
 **W5 order from the corpus.** V2-E13 (28 mocks), V2-E9 (20), V2-E11 (11), V2-E12 (7), then
 V2-E10 (5). Count each mock once per story. V2-E13 covers dropped Cartesian-axis, legend and
 colorbar inputs. The other counts match unknown attributes named by their stories and the
