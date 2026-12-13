@@ -41,6 +41,7 @@ import type {
   ComponentModule,
   ComponentPointerEvent,
   ComponentView,
+  CoordinateFrame,
   SelectArea,
 } from '@mk7s/holochart-runtime';
 import { buildPolarScene, type AxisLayer, type Strokes } from './axes.ts';
@@ -374,6 +375,11 @@ class PolarView implements ComponentView {
   #inPlot(sp: PolarSubplot, x: number, y: number): boolean {
     const [gx, gy] = sp.toGeometric(x, y);
     return sp.inside(gx, gy);
+  }
+
+  coordinateFrame(id: string): CoordinateFrame | undefined {
+    const subplot = this.#subplots.get(id);
+    return subplot && polarCoordinateFrame(subplot);
   }
 
   /**

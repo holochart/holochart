@@ -713,6 +713,8 @@ export interface ComponentUpdatePlan {
 export interface ComponentView {
     animateCamera?(camera: CameraTarget, run: CameraAnimationRun): Promise<void> | undefined;
     readonly clickThrough?: boolean;
+    // @experimental
+    coordinateFrame?(subplot: string): CoordinateFrame | undefined;
     // (undocumented)
     dispose?(): void;
     drawShape?(gesture: DrawGesture): boolean | void;

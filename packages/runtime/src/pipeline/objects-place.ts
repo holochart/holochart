@@ -4,6 +4,7 @@
  */
 import { Raycaster, Vector2 } from 'three';
 import type { DataTransform, Viewport } from '@mk7s/holochart-render';
+import type { CoordinateFrame } from '../contracts.ts';
 import type { ChartState } from './state.ts';
 import type { Anchored, ObjectHit } from './objects.ts';
 
@@ -16,11 +17,12 @@ const IDENTITY: Required<DataTransform> = {
   offsetZ: 0,
 };
 
-/** The viewport and data transform of a subplot id, if the chart has it now. */
-function placeOf(
-  runtime: ChartState,
-  id: string,
-): { viewport: Viewport; transform: Readonly<DataTransform> } | undefined {
+type Placement =
+  | { viewport: Viewport; transform: Readonly<DataTransform> }
+  | { viewport: Viewport; frame: CoordinateFrame };
+
+/** The viewport and coordinates of a subplot id, if the chart has it now. */
+function placeOf(runtime: ChartState, id: string): Placement | undefined {
   const root = runtime.root;
   if (!root) return undefined;
   if (id === 'paper')
@@ -29,33 +31,73 @@ function placeOf(
   if (cartesian) return { viewport: cartesian.viewport, transform: cartesian.transform };
   const viewport = runtime.keyed.get(id)?.viewport;
   const transform = viewport?.dataTransform;
-  return viewport && transform ? { viewport, transform } : undefined;
+  if (viewport && transform) return { viewport, transform };
+
+  // Fixed-size projected glyphs share the paper viewport so a map's depth buffer cannot hide them.
+  const overlay = root.overlay;
+  if (overlay) {
+    for (const { view } of runtime.components.values()) {
+      const frame = view?.coordinateFrame?.(id);
+      if (frame?.dimensions.length === 2) return { viewport: overlay, frame };
+    }
+  }
+  return undefined;
 }
 
 /** Hang an object's anchor in its subplot's scene and set its matrix for the coming frame. */
-export function placeObject(runtime: ChartState, entry: Anchored): void {
+export function placeObject(runtime: ChartState, entry: Anchored): Placement | undefined {
   const place = placeOf(runtime, entry.subplot);
-  const anchor = entry.anchor;
+  const { anchor, object } = entry;
   if (!place) {
     anchor.removeFromParent();
-    return;
+    return undefined;
   }
-  if (anchor.parent !== place.viewport.scene) place.viewport.scene.add(anchor);
-  const t = place.transform;
-  const sx = t.scaleX;
-  const sy = t.scaleY;
-  const sz = t.scaleZ ?? 1;
-  const ox = t.offsetX;
-  const oy = t.offsetY;
-  const oz = t.offsetZ ?? 0;
-  if (entry.scale === 'data') {
-    anchor.matrix.set(sx, 0, 0, ox, 0, sy, 0, oy, 0, 0, sz, oz, 0, 0, 0, 1);
+
+  const p = object.position;
+  if ('frame' in place) {
+    const { frame, viewport } = place;
+    const [first, second] = frame.dimensions;
+    const pixel: [number, number] = [0, 0];
+    if (entry.scale !== 'pixels' || !frame.toContainer({ [first!]: p.x, [second!]: p.y }, pixel)) {
+      anchor.removeFromParent();
+      return undefined;
+    }
+    const r = viewport.rect;
+    anchor.matrix.makeTranslation(pixel[0] - r.x - p.x, r.y + r.height - pixel[1] - p.y, 0);
   } else {
-    // world = scale·p + offset + R·S·v: the anchor moves the object's own translation `p`.
-    const p = entry.object.position;
-    anchor.matrix.makeTranslation(ox + (sx - 1) * p.x, oy + (sy - 1) * p.y, oz + (sz - 1) * p.z);
+    const { scaleX, scaleY, scaleZ = 1, offsetX, offsetY, offsetZ = 0 } = place.transform;
+    if (entry.scale === 'data') {
+      anchor.matrix.set(
+        scaleX,
+        0,
+        0,
+        offsetX,
+        0,
+        scaleY,
+        0,
+        offsetY,
+        0,
+        0,
+        scaleZ,
+        offsetZ,
+        0,
+        0,
+        0,
+        1,
+      );
+    } else {
+      // world = scale·p + offset + R·S·v: the anchor moves the object's own translation p.
+      anchor.matrix.makeTranslation(
+        offsetX + (scaleX - 1) * p.x,
+        offsetY + (scaleY - 1) * p.y,
+        offsetZ + (scaleZ - 1) * p.z,
+      );
+    }
   }
+
+  if (anchor.parent !== place.viewport.scene) place.viewport.scene.add(anchor);
   anchor.matrixWorldNeedsUpdate = true;
+  return place;
 }
 
 const raycaster = new Raycaster();
@@ -73,10 +115,9 @@ export function pickObjects(
 ): ObjectHit[] {
   const hits: ObjectHit[] = [];
   for (const entry of entries) {
-    placeObject(runtime, entry);
-    const place = placeOf(runtime, entry.subplot);
+    const place = placeObject(runtime, entry);
     if (!place) continue;
-    const { viewport, transform: t } = place;
+    const { viewport } = place;
     const r = viewport.rect;
     if (x < r.x || x > r.x + r.width || y < r.y || y > r.y + r.height) continue;
     const camera = viewport.camera;
@@ -86,8 +127,16 @@ export function pickObjects(
     raycaster.setFromCamera(ndc, camera);
     for (const hit of raycaster.intersectObject(entry.object, true)) {
       const p = hit.point;
-      const data = [(p.x - t.offsetX) / t.scaleX, (p.y - t.offsetY) / t.scaleY];
-      if (viewport.kind === '3d') data.push((p.z - (t.offsetZ ?? 0)) / (t.scaleZ ?? 1));
+      let data: number[];
+      if ('frame' in place) {
+        const coordinates: Record<string, number> = {};
+        if (!place.frame.toCoordinates(r.x + p.x, r.y + r.height - p.y, coordinates)) continue;
+        data = place.frame.dimensions.map((name) => coordinates[name]!);
+      } else {
+        const t = place.transform;
+        data = [(p.x - t.offsetX) / t.scaleX, (p.y - t.offsetY) / t.scaleY];
+        if (viewport.kind === '3d') data.push((p.z - (t.offsetZ ?? 0)) / (t.scaleZ ?? 1));
+      }
       hits.push({ object: entry.object, hit, data });
     }
   }

@@ -358,6 +358,8 @@ export interface ComponentView {
    * Plotly keeps no `layout.selections` for these subplots.
    */
   selectArea?(x: number, y: number): SelectArea | undefined;
+  /** The live coordinates of a named subplot, for data-anchored objects. @experimental */
+  coordinateFrame?(subplot: string): CoordinateFrame | undefined;
   /**
    * Camera animation (E7.5, `chart.animateCamera`): move the camera of the view's subplot
    * `run.subplot` (default: its first) to `camera` with `run`'s duration and easing, resolving

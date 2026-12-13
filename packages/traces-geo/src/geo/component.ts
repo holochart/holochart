@@ -87,6 +87,7 @@ import type {
   ComponentModule,
   ComponentPointerEvent,
   ComponentView,
+  CoordinateFrame,
   SelectArea,
 } from '@mk7s/holochart-runtime';
 import type { MultiLineString } from 'geojson';
@@ -919,6 +920,11 @@ class GeoComponentView implements ComponentView {
   #subplotAt(x: number, y: number): GeoSubplot | undefined {
     const subplots = [...this.#subplots.values()].reverse();
     return subplots.find((sp) => sp.view?.valid === true && sp.contains(x, y));
+  }
+
+  coordinateFrame(id: string): CoordinateFrame | undefined {
+    const subplot = this.#subplots.get(id);
+    return subplot && geoCoordinateFrame(subplot);
   }
 
   /**

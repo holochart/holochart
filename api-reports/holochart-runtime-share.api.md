@@ -733,6 +733,10 @@ interface ComponentView {
     // Warning: (ae-forgotten-export) The symbol "CameraAnimationRun" needs to be exported by the entry point share.d.ts
     animateCamera?(camera: CameraTarget, run: CameraAnimationRun): Promise<void> | undefined;
     readonly clickThrough?: boolean;
+    // Warning: (ae-forgotten-export) The symbol "CoordinateFrame" needs to be exported by the entry point share.d.ts
+    //
+    // @experimental
+    coordinateFrame?(subplot: string): CoordinateFrame | undefined;
     // (undocumented)
     dispose?(): void;
     // Warning: (ae-forgotten-export) The symbol "DrawGesture" needs to be exported by the entry point share.d.ts
@@ -1014,7 +1018,6 @@ interface HierarchyClickEventData extends PointerEventData {
 
 // @experimental
 interface HoverContext {
-    // Warning: (ae-forgotten-export) The symbol "CoordinateFrame" needs to be exported by the entry point share.d.ts
     readonly coordinateFrame?: CoordinateFrame;
     readonly domain?: DomainInfo;
     // (undocumented)

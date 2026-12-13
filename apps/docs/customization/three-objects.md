@@ -36,6 +36,8 @@ handle.remove(); // take it out; it is not disposed
 | ---------------------------- | ---------------------------------------------------------------------- |
 | `'xy'` (default), `'x2y'`, … | Data coordinates of a cartesian subplot: x, y, and z towards you.      |
 | `'scene'`, `'scene2'`, …     | Data coordinates of a 3D scene: x, y, z, with z up.                    |
+| `'polar'`, `'polar2'`, …     | `r`, `theta`, with `scale: 'pixels'`.                                  |
+| `'geo'`, `'geo2'`, …         | Longitude and latitude in degrees, with `scale: 'pixels'`.             |
 | `'paper'`                    | CSS px of the whole chart, from its bottom-left corner. Nothing moves. |
 
 Positions use each axis' linear value:
@@ -44,6 +46,10 @@ Positions use each axis' linear value:
 - ms since the epoch on date axes (`Date.UTC(2025, 0, 1)`);
 - the index on category axes;
 - `log10` of the value on log axes.
+
+Use the radial axis's linear value for polar `r` and radians for `theta`. On a categorical
+angular axis, use the category index for `theta`. For geographic subplots, the first two
+position components are longitude and latitude.
 
 ## How an object scales
 
@@ -112,9 +118,8 @@ costs no extra GPU memory.
 
 ## Limits
 
-- Polar, ternary, geo and map subplots aren't supported yet. Their projections are not a scale
-  plus an offset per axis. An object on one of them, or on a subplot the chart doesn't have, is
-  not drawn. It appears once that subplot exists.
+- Use `scale: 'pixels'` on polar and geographic subplots. Ternary and tile-map subplots still
+  need object support. An object whose subplot is absent appears when the subplot exists.
 - Objects don't take part in hover labels, the legend or autorange. Give the axes a `range` if an
   object reaches beyond the data.
 - The chart doesn't promise lights for your objects. A 2D subplot has none. Use

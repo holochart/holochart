@@ -461,19 +461,22 @@ between flat and tilted is a relayout, not a story.
       The docs section is `extrusion-2-5d.md#from-flat-to-deep`. The gallery manifest still
       needs `pnpm gallery -g …` once Playwright's browsers are installed.
 
-### V3-D2 — three.js objects in data space: a stable contract · P0 · M · 🟡 Cartesian, scene and paper done (2026-12-06)
+### V3-D2 — three.js objects in data space: a stable contract · P0 · M · 🟡 Partly done (2026-12-13)
 
-Evidence: `apps/docs/customization/three-objects.md` is a stub; `ChartThree` is
-`@experimental`.
-
-This is the answer to "but with d3 I can draw anything".
+`chart.addObject` supplies the data-anchored object API. The direct `ChartThree` escape hatch
+remains experimental while V2-B8 is open.
 
 - [x] A stable API to add three.js objects anchored to data coordinates, redrawn on zoom and pan,
       included in picking and export. `chart.addObject(object, { subplot, scale })` returns a
       handle with `invalidate()` and `remove()`, and `chart.objectsAt(x, y)` picks. - Subplots: cartesian (`'xy'`), 3D scenes (`'scene'`), and `'paper'`. 3D scenes publish
       their data transform as the new `Viewport.dataTransform`. - `scale: 'data' | 'pixels'`. - Objects stay the caller's and are never disposed. - Raster and SVG export draw clones. - Placement and picking load as a lazy chunk with the first object. - 6 tests in `packages/runtime/src/pipeline/objects.test.ts`.
-- [ ] Polar and geo subplots. Their projections aren't a scale plus an offset per axis, so they
-      need a per-vertex mapping. An object on them isn't drawn yet.
+- [x] Fixed-size objects on polar and geographic subplots, including the 3D globe. They
+      follow the existing coordinate frames with `scale: 'pixels'`, draw over the base layers,
+      and return the hit in the subplot's own coordinates. Chromium verified polar rotation
+      and fixed size, plus rotation, PNG export and far-side hiding on both globe projections.
+      Seven existing object, map and polar visual comparisons passed, and all bundle budgets
+      held.
+- [ ] Per-vertex projection for objects using `scale: 'data'` on polar and geo subplots.
 - [x] Document it and write the stub page with three examples: a custom glyph, an annotation
       model, a terrain under a `scatter3d`. The page is `apps/docs/customization/three-objects.md`.
       The examples are `examples/three-objects/{custom-glyph,annotation-model,terrain}.ts`.

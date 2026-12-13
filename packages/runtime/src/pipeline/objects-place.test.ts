@@ -16,6 +16,7 @@ import {
 } from 'three';
 import { describe, expect, it } from 'vitest';
 import type { DataTransform } from '@mk7s/holochart-render';
+import type { CoordinateFrame } from '../contracts.ts';
 import type { ChartState } from './state.ts';
 import type { Anchored } from './objects.ts';
 import { pickObjects, placeObject } from './objects-place.ts';
@@ -40,11 +41,20 @@ function runtime(parts: {
   overlay?: FakeViewport;
   subplots?: Record<string, { viewport: FakeViewport; transform: DataTransform }>;
   keyed?: Record<string, { viewport: FakeViewport }>;
+  frames?: readonly CoordinateFrame[];
 }): ChartState {
   return {
     root: parts.root === false ? undefined : { overlay: parts.overlay },
     subplots: new Map(Object.entries(parts.subplots ?? {})),
     keyed: new Map(Object.entries(parts.keyed ?? {})),
+    components: new Map([
+      [
+        'projection',
+        {
+          view: { coordinateFrame: (id: string) => parts.frames?.find((frame) => frame.id === id) },
+        },
+      ],
+    ]),
   } as unknown as ChartState;
 }
 
@@ -142,6 +152,41 @@ describe('pickObjects', () => {
     expect(hits[0]!.data).toHaveLength(2);
     expect(pickObjects(rt, [near], 10, 50)).toEqual([]);
     expect(pickObjects(rt, [near], 100, 150)).toEqual([]);
+  });
+
+  it('picks a projected glyph in subplot coordinates and hides it when outside the projection', () => {
+    const viewport = viewport2d(20, 40);
+    const object = square(3, 2);
+    const entry = anchored(object, 'geo2', 'pixels');
+    const frame: CoordinateFrame = {
+      id: 'geo2',
+      kind: 'geo',
+      dimensions: ['lon', 'lat'],
+      toContainer({ lon, lat }, out) {
+        if (lon! > 10) return false;
+        out[0] = 50 + lon! ** 2;
+        out[1] = 80 - lat! * 3;
+        return true;
+      },
+      toCoordinates(x, y, out) {
+        out['lon'] = Math.sqrt(x - 50);
+        out['lat'] = (80 - y) / 3;
+        return true;
+      },
+    };
+    const map = viewport2d(20, 40);
+    const rt = runtime({ overlay: viewport, keyed: { geo2: { viewport: map } }, frames: [frame] });
+    const [hit] = pickObjects(rt, [entry], 60, 73);
+    expect(hit?.object).toBe(object);
+    expect(hit?.data[0]).toBeCloseTo(Math.sqrt(10));
+    expect(hit?.data[1]).toBeCloseTo(7 / 3);
+    expect(entry.anchor.parent).toBe(viewport.scene);
+    expect(entry.anchor.matrix.elements.slice(12, 15)).toEqual([36, 64, 0]);
+    expect(object.position.toArray()).toEqual([3, 2, 0]);
+
+    object.position.x = 11;
+    expect(pickObjects(rt, [entry], 60, 73)).toEqual([]);
+    expect(entry.anchor.parent).toBeNull();
   });
 
   it('skips objects whose subplot is gone, and adds z in a 3D viewport', () => {
