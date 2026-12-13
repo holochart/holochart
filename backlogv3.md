@@ -819,9 +819,14 @@ Done. The generator is `packages/export/src/json-schema.ts` (with `tools/schema-
 `json-schema` and `core-profile`); the core profile is drawn from 889 gallery figures, and core
 `scatter` is about 6.9k tokens. Published by `gen:schema` at `<base>schema/v1/` and in
 `@mk7s/holochart-export` (`figureSchema`, `figureSchemas`). `json-schema.test.ts` validates the
-gallery with ajv; three figures are known failures: the election-2026 demo swaps box `points` and
-violin `boxpoints` (a demo bug, not a schema one), and `custom-symbols` uses a symbol object the
-schema cannot express.
+gallery with Ajv.
+
+**Gallery verification (2026-12-13).** The election box and violin figures each use their
+trace's own point-display attribute. Fresh captures passed strict JSON Schema validation and
+both visual comparisons passed without updated baselines. A local corpus covering all 891
+published examples contained 896 charts. Ajv accepted all 895 checked charts. The custom-symbol
+example still needs marker registrations outside its figure JSON, so the static schema check
+excludes that one chart.
 
 ### V3-AG3 — `holochart` CLI: validate, render, describe · P0 · L
 

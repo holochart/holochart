@@ -10,11 +10,8 @@ import { figureSchema, figureSchemas, SCHEMA_BASE_URL } from './schemas.ts';
 
 const FIGURES = path.resolve(import.meta.dirname, '../../../apps/docs/public/gallery/figures');
 
-/** Figures the schema rightly rejects, and why. */
+/** Figures that depend on registrations outside their captured JSON. */
 const KNOWN: Readonly<Record<string, string>> = {
-  // The demo swaps the two names (box has `boxpoints`, violin has `points`); validate warns too.
-  'demos/election-2026/representation-box.json': 'box `points` should be `boxpoints`',
-  'demos/election-2026/representation-violin.json': 'violin `boxpoints` should be `points`',
   // Symbols registered at run time (`registerMarkerSymbol`) are not in the static enum.
   'scatter/custom-symbols.json': 'runtime-registered marker symbols',
 };
