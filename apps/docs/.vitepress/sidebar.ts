@@ -287,6 +287,7 @@ export function buildSidebar(srcDir: string): DefaultTheme.Sidebar {
     '/roadmap': guide,
     '/changelog': guide,
     '/migration': guide,
+    '/migrations/': guide,
     '/charts/': charts,
     '/cookbook/': cookbook,
     '/demos/': demos,

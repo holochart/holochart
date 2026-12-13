@@ -2706,10 +2706,21 @@ on remote resources can have missing layers. Staged Chromium verified the origin
 converted share link. Firefox and WebKit also rendered the original SVG scatter fixture.
 Typed completion and example links remain open.
 
-### V2-I2 — Versioned docs and migration tooling · P0 · M
+### V2-I2 — Versioned docs and migration tooling · P0 · M · 🟡 Partly done (2026-12-12)
 
 - [ ] Versioned paths with a switcher; the alpha docs stay reachable.
-- [ ] A changelog-driven migration page per minor; codemods for renamed attributes.
+- [x] A changelog-driven migration page per minor and a saved-figure template codemod.
+
+**Migration tooling (2026-12-12).** The docs generator creates `/migrations/v0-1/` from the
+released changelogs and links it from the migration index. A fixture confirms that the
+0.1 alpha instructions remain at that URL after a newer minor appears. The repository codemod
+updates the old template names in saved figures and frame layouts while preserving the rest
+of the JSON file. The release guide also points to the CLI's safe schema repairs.
+Chromium followed the migration links under the default and versioned docs bases.
+
+The immutable site archive and public version switcher still need a hosting arrangement.
+The rolling deployment script enforces the Pages Free limit of 20,000 files.
+[Cloudflare Pages limits](https://developers.cloudflare.com/pages/platform/limits/#files).
 
 Acceptance: a link to a versioned page keeps working after the next release.
 
@@ -2960,6 +2971,11 @@ measurements. V2-B8 and V2-G2 depend on the remaining V2-B2 work. V2-A4 and V2-H
 release-owner steps. V2-I1, V2-I2, and the local portions of V2-F5 and V2-J1 can advance in the
 checkout. [Property nightly](https://github.com/holochart/holochart/actions/runs/48864040925)
 and [browser nightly](https://github.com/holochart/holochart/actions/runs/48873365633).
+
+**Queue update (2026-12-12).** V2-E3's local rendering and example audit are recorded above.
+Live provider checks still need credentials or an updated overlay. V2-I2's migration tooling
+is verified locally and the immutable docs archive remains open. V2-F5's keyboard coverage
+and axe fixtures can proceed in the checkout ahead of the human screen-reader pass.
 
 Up to four agents per wave, as in `backlog.md`. Items in one cell are independent of each other.
 
