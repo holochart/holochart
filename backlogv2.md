@@ -233,8 +233,12 @@ Still open from `backlog.md`:
       V2-F4 and V2-D4.
 - [ ] Declared-but-dead schema keys are V2-B7. One correction to it: `config.worker` is read, as
       the default of the graph traces' `worker` attribute.
-- [ ] Strict mode now also checks edits made by interactions. No interaction was audited for
-      writing a value the validator rejects.
+- [x] Audit writes made by interactions in strict mode. On December 13, Chromium passed 18
+      existing interaction checks after each fixture enabled `config.strict` through
+      `chart.update` and confirmed the setting. The checks covered annotation anchors and tails,
+      date range breaks and slider drags, shape drawing, editing and erasing, grouped legend
+      visibility, Sankey node dragging, and box and lasso selection edits. The event, figure
+      state and pixel assertions ran with strict mode enabled.
 - [ ] GEO2–GEO8 and G1–G10 "left open" lists move to V2-E17; leaks and contexts to V2-C8;
       keyboard gaps to V2-F5; translations to V2-F7; browsers to V2-J1.
 
