@@ -76,6 +76,8 @@ export interface SelectionEventData {
     readonly row: number;
     readonly column: number;
     readonly count: number;
+    /** The count reached the GPU texture's precision limit and is a lower bound. */
+    readonly countLimited?: boolean;
   }[];
   /** Box selections: the box in data (range) units, keyed by axis id (`{ x: [..], y: [..] }`). */
   readonly range?: Readonly<Record<string, readonly [unknown, unknown]>>;

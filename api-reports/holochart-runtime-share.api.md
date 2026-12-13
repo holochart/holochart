@@ -1345,6 +1345,7 @@ interface SelectionEventData {
         readonly row: number;
         readonly column: number;
         readonly count: number;
+        readonly countLimited?: boolean;
     }[];
     // (undocumented)
     readonly event?: Event;

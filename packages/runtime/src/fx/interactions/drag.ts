@@ -2,7 +2,7 @@ import type { InteractionState } from './state.ts';
 import { pinchFrame } from './wheel-pinch.ts';
 import { zoomBox, type DragZone, limitRange, panBy, type LinearRange } from '../geometry.ts';
 import type { AxisInfo, SubplotInfo, DrawGesture } from '../../contracts.ts';
-import { selectionQuery, computeSelection, selectionPayload, selectionShape } from './selection.ts';
+import { selectionQuery, computeSelection, emitSelection, selectionShape } from './selection.ts';
 import type { AttributeUpdate } from '../../plan.ts';
 import type { Drag } from './types.ts';
 
@@ -91,10 +91,7 @@ export function dragFrame(state: InteractionState): void {
       const query = selectionQuery(state, drag);
       if (!query) return;
       const selection = computeSelection(state, sp, query);
-      host.events.emit('selecting', {
-        ...selectionPayload(state, selection),
-        ...selectionShape(drag, query),
-      });
+      emitSelection(state, 'selecting', selection, selectionShape(drag, query));
       return;
     }
     default:
@@ -237,12 +234,17 @@ export function finishDrag(state: InteractionState, drag: Drag, e: PointerEvent)
       }
       host.select(selection);
       const selections = host.commitSelection?.(sp, query, drag.shift);
-      host.events.emit('selected', {
-        ...selectionPayload(state, selection, true),
-        ...selectionShape(drag, query),
-        ...(selections ? { selections } : {}),
-        event: e,
-      });
+      emitSelection(
+        state,
+        'selected',
+        selection,
+        {
+          ...selectionShape(drag, query),
+          ...(selections ? { selections } : {}),
+          event: e,
+        },
+        query,
+      );
       return;
     }
     default:

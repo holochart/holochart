@@ -9,7 +9,7 @@ import {
 } from '@mk7s/holochart-core';
 import { selectionsOf, selectionQuery, selectionFromQuery } from '../fx/selections.ts';
 import { entries } from './interaction.ts';
-import { buildSelectionEvent } from '../fx/selection-event.ts';
+import { cancelSelectionEvent, emitSelectionEvent } from '../fx/selection-event.ts';
 import type { SubplotInfo, SelectionQuery } from '../contracts.ts';
 import { traceAttr } from '../fx/settings.ts';
 import { schedule } from './scheduler.ts';
@@ -77,14 +77,16 @@ export function reselect(
     plan.after.push(() => {
       const resolve = (index: number) => {
         const trace = fullData[index];
-        const sp =
-          trace && runtime.subplots.get(`${String(trace['xaxis'])}${String(trace['yaxis'])}`);
-        return sp && entries(runtime, sp.id).find((e) => e.index === index);
+        const subplot = trace && `${String(trace['xaxis'])}${String(trace['yaxis'])}`;
+        return subplot ? entries(runtime, subplot).find((e) => e.index === index) : undefined;
       };
-      runtime.events.emit('selected', {
-        ...buildSelectionEvent(selected, resolve, true),
-        ...(Array.isArray(selections) ? { selections } : {}),
-      });
+      emitSelectionEvent(
+        runtime.events,
+        selected,
+        resolve,
+        Array.isArray(selections) ? { selections } : {},
+        'layout',
+      );
     });
   }
 }
@@ -158,6 +160,7 @@ export function select(
   runtime: ChartState,
   selection: ReadonlyMap<number, readonly number[]>,
 ): void {
+  cancelSelectionEvent(runtime.events);
   schedule(runtime, (plan) => {
     for (const [index, list] of selection) {
       const slot = runtime.traces[index];
@@ -170,6 +173,7 @@ export function select(
 
 /** Clear every selection; returns whether anything was selected. */
 export function clearSelection(runtime: ChartState): boolean {
+  cancelSelectionEvent(runtime.events);
   let had = dropLayoutSelections(runtime);
   const cleared: number[] = [];
   runtime.traces.forEach((slot, i) => {

@@ -2,9 +2,10 @@ import { framedSelection } from '../coordinate-frame.ts';
 import type { InteractionState } from './state.ts';
 import type { Drag } from './types.ts';
 import type { SelectionQuery, SubplotInfo } from '../../contracts.ts';
+import type { SelectionEventData } from '../../events.ts';
 import { selectBoxAxes } from '../geometry.ts';
 import { entryFor } from './hover.ts';
-import { buildSelectionEvent } from '../selection-event.ts';
+import { buildSelectionEvent, emitSelectionEvent } from '../selection-event.ts';
 import { lassoRegion } from '../selections.ts';
 
 export function selectionQuery(state: InteractionState, drag: Drag): SelectionQuery | null {
@@ -66,12 +67,18 @@ export function computeSelection(
   return out;
 }
 
-export function selectionPayload(
+export function emitSelection(
   state: InteractionState,
+  type: 'selected' | 'selecting',
   selection: ReadonlyMap<number, readonly number[]>,
-  includeBins = false,
-) {
-  return buildSelectionEvent(selection, (index) => entryFor(state, index), includeBins);
+  detail: Omit<SelectionEventData, 'points' | 'bins'>,
+  query?: SelectionQuery,
+): void {
+  const { events } = state.host;
+  const resolve = (index: number) => entryFor(state, index);
+  if (type === 'selecting')
+    events.emit(type, { ...buildSelectionEvent(selection, resolve), ...detail });
+  else emitSelectionEvent(events, selection, resolve, detail, query);
 }
 
 export function selectionShape(

@@ -88,7 +88,7 @@ test('density hover reports the visible bin count and click selects its samples'
   expect((await waitForEvent(page, 'density-hover')).payload).toEqual({});
 });
 
-test('paged density hovers the GPU count without another pointer move', async ({ page }) => {
+test('paged density hovers and selects GPU bins without a point index', async ({ page }) => {
   test.setTimeout(90_000);
   await page.evaluate(async () => {
     const hook = (window as unknown as { __interaction: { chart: Chart; events: LoggedEvent[] } })
@@ -146,6 +146,46 @@ test('paged density hovers the GPU count without another pointer move', async ({
   const zoomHover = await waitForEvent(page, 'paged-density-hover');
   expect(zoomHover.payload['count']).toBe(2);
   expect(zoomHover.payload['bin']).not.toEqual(hover.payload['bin']);
+
+  await callChart(page, 'setDragmode', 'select');
+  await events(page, true);
+  await dragBetween(page, await toPage(page, 0.02, 0.11), await toPage(page, 0.15, 0.03));
+  const box = await waitForEvent(page, 'selected');
+  const [row, column] = zoomHover.payload['bin'] as [number, number];
+  expect(box.payload.points).toEqual([]);
+  expect(box.payload['bins']).toEqual([{ curveNumber: 0, row, column, count: 2 }]);
+
+  await callChart(page, 'setDragmode', 'lasso');
+  await events(page, true);
+  await page.keyboard.down('Shift');
+  const start = await toPage(page, 0.22, 0.22);
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  for (const [x, y] of [
+    [0.43, 0.22],
+    [0.35, 0.46],
+    [0.22, 0.22],
+  ] as const) {
+    const point = await toPage(page, x, y);
+    await page.mouse.move(point.x, point.y, { steps: 6 });
+  }
+  await page.mouse.up();
+  await page.keyboard.up('Shift');
+  const lasso = await waitForEvent(page, 'selected');
+  expect(lasso.payload.points).toEqual([]);
+  expect(lasso.payload['selections']).toHaveLength(2);
+  expect(lasso.payload['bins']).toEqual([
+    { curveNumber: 0, row, column, count: 2 },
+    { curveNumber: 0, row: expect.any(Number), column: expect.any(Number), count: 3 },
+  ]);
+
+  await events(page, true);
+  await callChart(page, 'relayout', { 'selections[0].x0': 0.08 }, { gui: true });
+  const edited = await waitForEvent(page, 'selected');
+  expect(edited.payload.points).toEqual([]);
+  expect(edited.payload['bins']).toEqual([
+    { curveNumber: 0, row: expect.any(Number), column: expect.any(Number), count: 3 },
+  ]);
 });
 
 test('density box and lasso selections include counts for the selected pixels', async ({

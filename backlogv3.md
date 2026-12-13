@@ -250,7 +250,7 @@ Reason 1. Holochart is already fast at 1M points; these items make "big and live
 | V3-S4 | Hundreds of charts on one page                             | P1  | M    | V2-C8        |
 | V3-S5 | The whole chart off the main thread                        | P2  | L    | V2-C11       |
 
-### V3-S1 — 10M–100M points: GPU aggregation and level of detail · P0 · XL · 🟡 Partly done (2026-12-12)
+### V3-S1 — 10M–100M points: GPU aggregation and level of detail · P0 · XL · 🟡 Partly done (2026-12-13)
 
 V2-C3 (marker density aggregation) is P1 in v2. Here it is the headline.
 
@@ -283,10 +283,13 @@ V2-C3 (marker density aggregation) is P1 in v2. Here it is the headline.
       a two-sample box selection and a lasso spanning two occupied pixels. The 20 focused
       interaction tests and the density visual check passed. All 53 size checks passed,
       with core-plus-scatter at 163.74 kB against its 163.75 kB limit.
-- [ ] Add selection for paged density views. A local Chromium probe read a rectangular
-      region asynchronously in all three texture encodings. The remaining work is to apply
-      the selection geometry to those counts and tie asynchronous results to the committed
-      selection so superseded gestures cannot emit stale counts.
+- [x] Box and lasso on paged 2D scatter density read occupied pixels asynchronously from
+      the GPU count texture. Shift gestures combine the retained shapes and count overlap
+      once. Rapid edits coalesce and superseded selections discard their results.
+      Chromium verified the box, Shift-lasso and retained-shape edit with 16,777,217 points.
+      A script-tag probe verified the box count at the same size. Handling paged results
+      in the existing lazy density module kept all 53 size checks within budget.
+- [ ] Add click-to-select for paged density bins.
 - The broader visual run also flagged `decisiontree/light`. The same 17,275-pixel
   difference reproduced on the pre-density commit `4c108791`.
 - The full Chromium interaction run for unpaged hover passed 693 tests with 2 skipped.

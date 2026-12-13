@@ -285,6 +285,11 @@ createChart(el, {
   `pointNumber` is the bin's `[row, column]` in device pixels, starting at the bottom left.
   When the count reaches the texture's precision limit the label shows “≥” and the event
   sets `countLimited` to `true`.
+- Box and lasso gestures on a paged view read the GPU count texture asynchronously after
+  the gesture. `selected.bins` contains the counts of occupied pixels whose centers lie inside
+  the selected shapes. An appended shape combines with the earlier shapes on the subplot.
+  Each paged bin may include `countLimited: true`. Paged bins carry counts only, and
+  `selected.points` contains any source rows selected on other traces.
 - The density code is a separate chunk, loaded the first time a trace sets `marker.aggregate`.
 - Counts are exact up to 16 million points per pixel where the browser can blend into float
   textures (desktop browsers). Elsewhere they are exact up to 2,048 per pixel on half-float

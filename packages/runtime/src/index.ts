@@ -218,6 +218,7 @@ export {
   selectionsOf,
 } from './fx/selections.ts';
 export type { FullSelection } from './fx/selections.ts';
+export { providePagedSelectionEvents, type PagedSelectionEvents } from './fx/selection-event.ts';
 export { createLatestQueue } from './fx/queue.ts';
 export type { LatestQueue } from './fx/queue.ts';
 export { DRAW_DRAGMODES, fxComponent, fxLayoutAttributes, isDrawDragmode } from './fx/settings.ts';

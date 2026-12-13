@@ -81,12 +81,14 @@ import {
 } from '@mk7s/holochart-render';
 import { toRGBA, type FullTrace } from '@mk7s/holochart-core';
 import type { RGBA } from '@mk7s/holochart-render';
-import type {
-  HoverContext,
-  HoverPoint,
-  HoverQuery,
-  SelectionEventData,
-  TracePlotContext,
+import {
+  providePagedSelectionEvents,
+  type HoverContext,
+  type HoverPoint,
+  type HoverQuery,
+  type SelectionEventData,
+  type SelectionQuery,
+  type TracePlotContext,
 } from '@mk7s/holochart-runtime';
 import type { ScatterCalc } from './calc.ts';
 import { resolveColorscale } from '../shared/colorscale.ts';
@@ -94,7 +96,14 @@ import { markerOf, traceOpacity } from './style.ts';
 import { DENSITY_PAGE_THRESHOLD } from './density-loader.ts';
 import { DensityPages } from './density-pages.ts';
 import { createDensityReader, type DensityCount, type DensityRead } from './density-reader.ts';
+import {
+  densitySelection,
+  densitySelectionQueries,
+  pagedSelectionEvents,
+} from './density-selection.ts';
 import { spatialForHover } from './spatial.ts';
+
+type SelectionBin = NonNullable<SelectionEventData['bins']>[number];
 
 // ---- Estimating points in view ----------------------------------------------------------------
 
@@ -573,6 +582,8 @@ export class DensityPrimitive implements Primitive<DensityData> {
   #renderer: WebGLRenderer | undefined;
   #hoverCalc: ScatterCalc | undefined;
   #reader: ReturnType<typeof createDensityReader> | undefined;
+  #selectionRead: Promise<unknown> | undefined;
+  #selectionVersion = 0;
 
   constructor(context: PrimitiveContext, data: DensityData) {
     this.#context = context;
@@ -707,26 +718,99 @@ export class DensityPrimitive implements Primitive<DensityData> {
   }
 
   async #readBin({ x, y, frame }: DensityRead): Promise<DensityCount | undefined> {
+    const pixels = await this.#readCounts(x, y, 1, 1, frame);
+    if (!pixels) return undefined;
+    const count = pixels.countAt(0, 0);
+    return { count: Math.min(count, pixels.limit), limited: count >= pixels.limit };
+  }
+
+  /** Read the existing count texture for a committed paged selection. */
+  async selectBins(
+    queries: readonly SelectionQuery[],
+    transform: DataTransform,
+    ratio: number,
+    curveNumber: number,
+  ): Promise<SelectionEventData['bins']> {
+    const bins = this.#bins;
+    if (!bins || !this.#binnedKey) return undefined;
+    const region = densitySelection(queries, transform, ratio, bins.width, bins.height);
+    if (!region) return undefined;
+    const { x, y, width, height } = region;
+    const frame = this.#binnedKey;
+    const version = ++this.#selectionVersion;
+    // Coalesce rapid edits while an earlier GPU transfer is in flight.
+    if (this.#selectionRead) await this.#selectionRead;
+    if (version !== this.#selectionVersion || frame !== this.#binnedKey || this.#disposed)
+      return undefined;
+    const work = this.#readCounts(x, y, width, height, frame).catch(() => undefined);
+    this.#selectionRead = work;
+    const pixels = await work;
+    if (this.#selectionRead === work) this.#selectionRead = undefined;
+    if (
+      !pixels ||
+      version !== this.#selectionVersion ||
+      frame !== this.#binnedKey ||
+      this.#disposed
+    )
+      return undefined;
+    const selected: SelectionBin[] = [];
+    for (let row = y; row < y + height; row++) {
+      let covered = x;
+      for (const [start, end] of region.spans(row)) {
+        for (let column = Math.max(start, covered); column < end; column++) {
+          const value = pixels.countAt(column - x, row - y);
+          if (value <= 0) continue;
+          const count = Math.min(value, pixels.limit);
+          selected.push(
+            value >= pixels.limit
+              ? { curveNumber, row, column, count, countLimited: true }
+              : { curveNumber, row, column, count },
+          );
+        }
+        covered = Math.max(covered, end);
+      }
+    }
+    return selected;
+  }
+
+  async #readCounts(
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    frame: string,
+  ): Promise<{ countAt(column: number, row: number): number; limit: number } | undefined> {
     const renderer = this.#renderer;
     const bins = this.#bins;
-    if (!renderer || !bins || frame !== this.#binnedKey || x >= bins.width || y >= bins.height)
+    if (
+      !renderer ||
+      !bins ||
+      frame !== this.#binnedKey ||
+      x + width > bins.width ||
+      y + height > bins.height
+    )
       return undefined;
     const type = bins.texture.type;
-    const buffer =
-      type === FloatType
-        ? new Float32Array(1)
-        : type === HalfFloatType
-          ? new Uint16Array(1)
-          : new Uint8Array(1);
+    const half = type === HalfFloatType;
+    const ArrayType = type === FloatType ? Float32Array : half ? Uint16Array : Uint8Array;
+    const bytes = ArrayType.BYTES_PER_ELEMENT;
+    const gl = renderer.getContext();
+    const alignment = height > 1 ? (gl.getParameter(gl.PACK_ALIGNMENT) as number) : bytes;
+    const stride = (Math.ceil((width * bytes) / alignment) * alignment) / bytes;
+    const buffer = new ArrayType(stride * height);
     const target = renderer.getRenderTarget();
     const face = renderer.getActiveCubeFace();
     const level = renderer.getActiveMipmapLevel();
     try {
-      const result = await renderer.readRenderTargetPixelsAsync(bins, x, y, 1, 1, buffer);
-      const raw = result?.[0] ?? 0;
-      const count = type === HalfFloatType ? Math.round(DataUtils.fromHalfFloat(raw)) : raw;
-      const limit = type === FloatType ? 16_777_216 : type === HalfFloatType ? 2048 : 255;
-      return { count: Math.min(count, limit), limited: count >= limit };
+      const result = await renderer.readRenderTargetPixelsAsync(bins, x, y, width, height, buffer);
+      if (!result) return undefined;
+      return {
+        countAt: (column, row) => {
+          const raw = result[row * stride + column]!;
+          return half ? Math.round(DataUtils.fromHalfFloat(raw)) : raw;
+        },
+        limit: type === FloatType ? 16_777_216 : half ? 2048 : 255,
+      };
     } catch {
       // An implementation can reject RED readback. Restore the renderer's framebuffer.
       if (frame === this.#binnedKey && !this.#disposed && renderer.getRenderTarget() === target)
@@ -963,6 +1047,16 @@ const PIXEL_VIEWS = new WeakMap<
     readonly primitive: DensityPrimitive;
   }
 >();
+
+providePagedSelectionEvents(
+  pagedSelectionEvents((data, ctx, index, query, selections) => {
+    const calc = data as ScatterCalc;
+    const view = PIXEL_VIEWS.get(calc);
+    if (!view || calc.length <= DENSITY_PAGE_THRESHOLD) return undefined;
+    const regions = densitySelectionQueries(ctx, query, selections);
+    return view.primitive.selectBins(regions, ctx.transform, view.size.pixelRatio, index);
+  }),
+);
 
 /** Hit the visible device-pixel bin. Undefined delegates to ordinary point hover. */
 export function densityHover(

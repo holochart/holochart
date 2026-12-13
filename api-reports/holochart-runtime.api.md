@@ -1371,6 +1371,20 @@ export interface ObjectHit {
     readonly object: Object3D;
 }
 
+// @internal
+export interface PagedSelectionEvents {
+    // (undocumented)
+    cancel(events: object): void;
+    // (undocumented)
+    emit(events: {
+        emit(type: 'selected', event: SelectionEventData): boolean;
+        has(type: 'selected'): boolean;
+    }, event: SelectionEventData, query: 'layout' | SelectionQuery, selection: ReadonlyMap<number, ReadonlySet<number> | readonly number[]>, resolve: (index: number) => undefined | {
+        readonly calc: unknown;
+        readonly ctx: HoverContext;
+    }): void;
+}
+
 // @experimental
 export function parseSelectionPath(path: string, xaxis: Axis, yaxis: Axis): [number, number][] | undefined;
 
@@ -1463,6 +1477,9 @@ export interface PricesInsight {
 export function provideA11yFeatures(features: A11yFeatures): void;
 
 // @internal
+export function providePagedSelectionEvents(provider: PagedSelectionEvents): void;
+
+// @internal
 export function provideRasterExport(module: unknown): void;
 
 // @public
@@ -1527,6 +1544,7 @@ export interface SelectionEventData {
         readonly row: number;
         readonly column: number;
         readonly count: number;
+        readonly countLimited?: boolean;
     }[];
     // (undocumented)
     readonly event?: Event;
