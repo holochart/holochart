@@ -245,6 +245,57 @@ for (const geo of ['globe', 'globe3d']) {
   });
 }
 
+test('a mesh with a vertex beyond the polar edge keeps its visible faces and original pick', async ({
+  page,
+}) => {
+  await openInteraction(page, '_dev/interaction-polar');
+  await addRegion(
+    page,
+    'polar',
+    [0, 0],
+    [
+      [4, -0.3],
+      [12, -0.2],
+      [4, 0.5],
+    ],
+  );
+  const point = { x: 446, y: 200 };
+  await expect
+    .poll(() => pickedRegion(page, point))
+    .toEqual({
+      data: [expect.closeTo(7), expect.closeTo(0)],
+      original: true,
+    });
+  expect(await pickedRegion(page, { x: 503, y: 200 })).toBeUndefined();
+  await expectMagentaExport(page, point);
+  await expectMagentaSvg(page, point);
+});
+
+for (const geo of ['globe', 'globe3d']) {
+  test(`a mesh with a hidden vertex keeps its visible face in ${geo}`, async ({ page }) => {
+    await openInteraction(page, '_dev/interaction-geo', { geo });
+    await addRegion(
+      page,
+      'geo',
+      [0, 0],
+      [
+        [20, -15],
+        [110, 0],
+        [20, 15],
+      ],
+    );
+    expect((await geoProject(page, [110, 0])).hidden).toBe(true);
+    const point = await geoProject(page, [65, 0]);
+    await expect
+      .poll(() => pickedRegion(page, point))
+      .toEqual({
+        data: [expect.closeTo(65), expect.closeTo(0)],
+        original: true,
+      });
+    await expectMagentaExport(page, point);
+  });
+}
+
 test('a data-sized polar mesh follows the projected vertices in picking and export', async ({
   page,
 }) => {

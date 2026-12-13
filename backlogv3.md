@@ -493,7 +493,13 @@ remains experimental while V2-B8 is open.
       rerun. The classic script loads placement and picking with the first object. Chromium
       verified that immediate PNG export waits for the companion, and the packed package includes
       it. The main script measures 709.84 kB gzipped against a 712.5 kB cap.
-- [ ] Clip meshes at polar plot edges and globe horizons and split geometry across map seams.
+- [x] Clip mesh faces at polar plot edges and globe horizons when a face has a visible vertex.
+      Boundary vertices keep interpolated attributes and shared edges. Picks identify the caller's
+      face and preserve its barycentric coordinates. Chromium verified polar PNG/SVG and PNG on
+      both globe projections. The changed placement and clipping modules meet the per-file
+      coverage gates. All size gates passed, with the classic object companion at 4.53 kB
+      gzipped.
+- [ ] Split connected geometry at map seams.
 - [x] Document it and write the stub page with three examples: a custom glyph, an annotation
       model, a terrain under a `scatter3d`. The page is `apps/docs/customization/three-objects.md`.
       The examples are `examples/three-objects/{custom-glyph,annotation-model,terrain}.ts`.

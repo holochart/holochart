@@ -3,4 +3,4 @@
 '@mk7s/holochart': patch
 ---
 
-Keep the visible portion of data-sized three.js line segments at polar plot edges and globe horizons, including in image exports and object picking.
+Keep the visible portions of data-sized three.js lines and meshes at polar plot edges and globe horizons, including in image exports and object picking.

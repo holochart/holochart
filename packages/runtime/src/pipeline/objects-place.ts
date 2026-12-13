@@ -7,6 +7,7 @@ import type { DataTransform, RenderRoot, Viewport } from '@mk7s/holochart-render
 import type { CoordinateFrame } from '../contracts.ts';
 import type { ChartState } from './state.ts';
 import type { Anchored, ObjectHit } from './objects.ts';
+import { remapClippedMeshHit } from './objects-clip-mesh.ts';
 import { projectObject, releaseProjection, type ProjectedObject } from './objects-project.ts';
 
 const IDENTITY: Required<DataTransform> = {
@@ -163,6 +164,8 @@ export function pickObjects(
       }
       const indices = projected?.lineIndices.get(hit.object);
       if (indices && hit.index !== undefined) hit.index = indices[hit.index / 2];
+      const mesh = projected?.clippedMeshes.get(hit.object);
+      if (mesh) remapClippedMeshHit(hit, mesh);
       hit.object = projected?.sources.get(hit.object) ?? hit.object;
       hits.push({ object: entry.object, hit, data });
     }

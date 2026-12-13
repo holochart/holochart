@@ -197,10 +197,23 @@ describe('placeObject', () => {
     geometry.addEventListener('dispose', suppliedDisposed);
     material.addEventListener('dispose', suppliedDisposed);
 
-    // An edited vertex crosses the frame's edge. The draw hides and can reappear.
+    // An edited vertex crosses the frame's edge. The clipped draw keeps the original pick.
     positions.setX(1, 4);
+    expect(pickObjects(rt, [entry], 42, 63.5)[0]?.hit).toMatchObject({
+      object: source,
+      faceIndex: 0,
+    });
+    const clipped = proxy.children[0] as Mesh;
+    const clippedDisposed = vi.fn();
+    clipped.geometry.addEventListener('dispose', clippedDisposed);
+    expect(clipped).not.toBe(projected);
+    positions.setX(1, 4.5);
+    expect(pickObjects(rt, [entry], 42, 63.5)[0]?.hit.object).toBe(source);
+    expect(proxy.children).toEqual([clipped]);
+    source.position.x = 11;
     expect(pickObjects(rt, [entry], 42, 63.5)).toEqual([]);
     expect(proxy.children).toEqual([]);
+    source.position.x = 1;
     positions.setX(1, 2.5);
     expect(pickObjects(rt, [entry], 42, 63.5)[0]?.hit.object).toBe(source);
     expect(projected.geometry.getAttribute('position').getX(1)).toBe(81);
@@ -208,6 +221,7 @@ describe('placeObject', () => {
     placeObject(runtime({}), entry);
     expect(viewport.scene.children).toEqual([]);
     expect(disposed).toHaveBeenCalledOnce();
+    expect(clippedDisposed).toHaveBeenCalledOnce();
     expect(suppliedDisposed).not.toHaveBeenCalled();
     expect(entry.anchor.visible).toBe(true);
     expect(group.parent).toBe(entry.anchor);
@@ -252,6 +266,9 @@ describe('placeObject', () => {
     positions.setX(0, 3);
     positions.setX(1, 7);
     expect(pickObjects(rt, [entry], 29, 100)[0]?.hit.object).toBe(line);
+    point.geometry.setDrawRange(0, 1);
+    point.geometry.getAttribute('position').setX(0, 11);
+    expect(pickObjects(rt, [entry], 36, 85)).toEqual([]);
     entry.anchor.removeFromParent();
     expect(viewport.scene.children).toEqual([]);
   });
