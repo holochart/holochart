@@ -457,6 +457,41 @@ test('pie, funnel-area, indicator and table descriptions match Chromium', async 
   ).resolves.toEqual(expected);
 });
 
+test('hierarchy and Sankey data descriptions match Chromium', async ({ browserName, context }) => {
+  test.skip(browserName !== 'chromium', 'This package manages Chromium');
+  const hierarchy = {
+    ids: ['root', 'north', 'south', 'coast'],
+    labels: ['Budget', 'North', 'South', 'Coast'],
+    parents: ['', 'root', 'root', 'south'],
+    values: [0, 12, 5, 7],
+    maxdepth: 3,
+  };
+  const data = [
+    { type: 'treemap', name: 'Budget tiles', ...hierarchy, domain: { x: [0, 0.48], y: [0.55, 1] } },
+    {
+      type: 'sunburst',
+      name: 'Budget wedges',
+      ...hierarchy,
+      domain: { x: [0.52, 1], y: [0.55, 1] },
+    },
+    { type: 'icicle', name: 'Budget strips', ...hierarchy, domain: { x: [0, 0.48], y: [0, 0.45] } },
+    {
+      type: 'sankey',
+      name: 'Budget flows',
+      node: { label: ['Budget', 'North', 'South'] },
+      link: { source: [0, 0], target: [1, 2], value: [12, 5] },
+      domain: { x: [0.52, 1], y: [0, 0.45] },
+    },
+  ];
+  const input = { data, layout: { title: { text: 'Budget report' } } };
+  const expected = await describeInBrowser(context, prepareBrowserFigure(input, true));
+  expect(expected.tables).toHaveLength(4);
+  expect(expected.tables.map(({ title }) => title)).toEqual(data.map(({ name }) => name));
+  await expect(
+    describeFigure(input, { executablePath: 'missing-chromium', untrusted: true }),
+  ).resolves.toEqual(expected);
+});
+
 test('descriptions that need layout still use Chromium', async () => {
   const mixed = {
     ...dataDescriptionFigure,

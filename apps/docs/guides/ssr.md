@@ -81,9 +81,9 @@ npm exec -- holochart schema -o plot-schema.json
 ```
 
 The CLI accepts PNG, JPEG, WebP, SVG and PDF. `validate` and `schema` run in Node. `describe`
-can also run in Node for figures made of pie, funnel-area, indicator, table, and tile-map traces
-when their data and any GeoJSON are inline. Descriptions that depend on computed axes or a
-rendered view use Chromium.
+can also run in Node for figures made of pie, funnel-area, indicator, table, treemap, sunburst,
+icicle, Sankey and tile-map traces when their data and any GeoJSON are inline. Descriptions that
+depend on computed axes or a rendered view use Chromium.
 
 ## Reserve the space
 

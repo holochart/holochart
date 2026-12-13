@@ -23,8 +23,8 @@ test('Node CommonJS: require() loads the ESM-only packages (require(esm))', () =
   expect(runIn('node-esm', 'node', ['require.cjs'])).toContain('node-cjs: ok');
 });
 
-test('the installed holochart CLI describes tile maps and tables without Chromium', async () => {
-  const input = test.info().outputPath('tile-map.json');
+test('the installed holochart CLI describes tile maps, tables and Sankey without Chromium', async () => {
+  const input = test.info().outputPath('figure.json');
   await writeFile(
     input,
     JSON.stringify({
@@ -35,6 +35,12 @@ test('the installed holochart CLI describes tile maps and tables without Chromiu
           name: 'Audit',
           header: { values: [['Status']] },
           cells: { values: [['Ready']] },
+        },
+        {
+          type: 'sankey',
+          name: 'Handoffs',
+          node: { label: ['Receiving', 'Shipping'] },
+          link: { source: [0], target: [1], value: [2], label: ['Moved'] },
         },
       ],
     }),
@@ -57,6 +63,11 @@ test('the installed holochart CLI describes tile maps and tables without Chromiu
     tables: [
       { title: 'Cargo', columns: ['Longitude', 'Latitude', 'Weight'], rows: [['0°', '4°', '7']] },
       { title: 'Audit', columns: ['Status'], rows: [['Ready']] },
+      {
+        title: 'Handoffs',
+        columns: ['Source', 'Target', 'Value', 'Label'],
+        rows: [['Receiving', 'Shipping', '2', 'Moved']],
+      },
     ],
   });
 });

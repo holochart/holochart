@@ -875,8 +875,10 @@ can also use the Node API and CLI without Chromium. A mixed report matched Chrom
 including hidden stages, the indicator delta and the first 100 rows of a 105-row table. The
 installed CLI described a table and density map together with an empty browser install path
 and both display variables unset.
-Figures that need computed axes or a rendered view still use Chromium. The lazy Node adapter
-measures 374 bytes gzipped, and all size gates passed.
+Treemap, sunburst, icicle and Sankey also run in Node. Chromium and Node returned identical JSON
+for the four traces together, including labels and tables. Five focused Chromium checks passed
+across the tile-map and domain paths. Figures that need computed axes or a rendered view still
+use Chromium. The lazy Node adapter measures 374 bytes gzipped, and all size gates passed.
 
 ### V3-AG4 — `@mk7s/holochart-mcp`: an MCP server · P0 · L
 

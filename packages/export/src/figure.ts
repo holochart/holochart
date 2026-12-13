@@ -66,6 +66,10 @@ const DATA_DESCRIPTION_TRACES = new Set([
   'funnelarea',
   'indicator',
   'table',
+  'treemap',
+  'sunburst',
+  'icicle',
+  'sankey',
 ]);
 
 function isTileMapTrace(type: unknown): boolean {
