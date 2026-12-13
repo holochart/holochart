@@ -406,7 +406,10 @@ declare global {
   const VIRIDIS_BINS = 16;
 
   /** Up to twelve evenly spaced rows, without requiring a particular screen-space distribution. */
-  function samplePoints(xs: Float64Array, yAt: (sample: number) => number): [number, number][] {
+  function samplePoints(
+    xs: ArrayLike<number>,
+    yAt: (sample: number) => number,
+  ): [number, number][] {
     const count = Math.min(12, xs.length);
     return Array.from({ length: count }, (_, i) => {
       const sample = Math.floor(((i + 0.5) * xs.length) / count);
@@ -482,8 +485,8 @@ declare global {
     const gx = svg.append('g').attr('transform', `translate(${MARGIN.l},${MARGIN.t + innerH})`);
     const gy = svg.append('g').attr('transform', `translate(${MARGIN.l},${MARGIN.t})`);
 
-    let xs: Float64Array;
-    let ys: Float64Array;
+    let xs: ArrayLike<number>;
+    let ys: ArrayLike<number>;
     if (chart.kind === 'heatmap') {
       xs = Float64Array.of(0, chart.columns);
       ys = Float64Array.of(0, chart.rows);
@@ -504,6 +507,17 @@ declare global {
     const color = d3.scaleSequential(d3.interpolateViridis);
     const zoom = d3.zoom().scaleExtent([0.05, 5000]);
     let transform = d3.zoomIdentity;
+
+    function plotSurface(): D3 {
+      return svg
+        .append('rect')
+        .attr('x', MARGIN.l)
+        .attr('y', MARGIN.t)
+        .attr('width', innerW)
+        .attr('height', innerH)
+        .style('fill', 'none')
+        .style('pointer-events', 'all');
+    }
 
     function addHover(surface: SVGRectElement): D3Chart {
       const pointX = (i: number): number => x(xs[i]);
@@ -538,7 +552,7 @@ declare global {
         } else if (chart.kind === 'scatter') {
           nearestScatter ??= scatterGrid(xs.length, innerW, innerH, pointX, pointY);
           hit = nearestScatter(px, py, radius);
-        } else if (chart.kind === 'line') {
+        } else if (chart.kind === 'line' || chart.kind === 'stream') {
           hit = lineHit(px, py, radius);
         }
         if (hit !== undefined) el.dispatchEvent(new CustomEvent('d3-hover', { detail: hit }));
@@ -575,14 +589,7 @@ declare global {
         .attr('transform', `translate(${MARGIN.l},${MARGIN.t})`);
       const plot = clipped.append('g');
       // The zoom surface covers the plot area, behind nothing: marks get no pointer events.
-      const surface = svg
-        .append('rect')
-        .attr('x', MARGIN.l)
-        .attr('y', MARGIN.t)
-        .attr('width', innerW)
-        .attr('height', innerH)
-        .style('fill', 'none')
-        .style('pointer-events', 'all');
+      const surface = plotSurface();
 
       if (data.points) {
         const p = data.points;
@@ -613,11 +620,14 @@ declare global {
           const wx = Array.from(w.x);
           const wy = Array.from(w.y);
           return {
+            ...addHover(surface.node()),
             append(nx, ny) {
               wx.push(...nx);
               wy.push(...ny);
               wx.splice(0, nx.length);
               wy.splice(0, ny.length);
+              xs = wx;
+              ys = wy;
               x.domain([wx[0], wx.at(-1)]);
               y.domain(d3.extent(wy)).nice();
               line.x((i: number) => x(wx[i])).y((i: number) => y(wy[i]));
@@ -733,6 +743,7 @@ declare global {
       if (chart.kind === 'stream') {
         draw();
         return {
+          ...addHover(plotSurface().node()),
           append(nx, ny) {
             const n = nx.length;
             const next = new Float64Array(wx.length);
@@ -743,6 +754,8 @@ declare global {
             nextY.set(ny, wy.length - n);
             wx = next;
             wy = nextY;
+            xs = wx;
+            ys = wy;
             x.domain([wx[0], wx.at(-1)]);
             y.domain(d3.extent(wy)).nice();
             gx.call(xAxis);
@@ -754,14 +767,7 @@ declare global {
     }
 
     let scheduled = false;
-    const surface = svg
-      .append('rect')
-      .attr('x', MARGIN.l)
-      .attr('y', MARGIN.t)
-      .attr('width', innerW)
-      .attr('height', innerH)
-      .style('fill', 'none')
-      .style('pointer-events', 'all');
+    const surface = plotSurface();
     zoom.on('zoom', (event: { transform: D3 }) => {
       transform = event.transform;
       gx.call(xAxis.scale(transform.rescaleX(x)));
@@ -846,9 +852,14 @@ declare global {
     if (
       current &&
       (library === 'holochart' || library.startsWith('plotly')) &&
-      (chart.kind === 'line' || (chart.kind === 'scatter' && !chart.aggregate))
+      (chart.kind === 'line' ||
+        chart.kind === 'stream' ||
+        chart.kind === 'dashboard' ||
+        chart.kind === 'scatter')
     ) {
-      const { x, y } = (chart.kind === 'line' ? data.walk : data.points)!;
+      const { x, y } = (
+        chart.kind === 'line' || chart.kind === 'stream' ? data.walk : data.points
+      )!;
       current.hoverData = samplePoints(x, (i) => y[i]!);
     }
     if (current && chart.kind === 'candlestick' && data.ohlc) {

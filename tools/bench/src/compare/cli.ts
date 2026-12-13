@@ -24,6 +24,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 import { chromium, errors, type Browser, type Page } from '@playwright/test';
+import { PNG } from 'pngjs';
 import * as prettier from 'prettier';
 import { gpuMemoryBetween, gpuSnapshot } from './gpu-memory.ts';
 import {
@@ -211,7 +212,8 @@ async function drag(page: Page, cx: number, cy: number): Promise<void> {
   await page.mouse.down();
   const start = Date.now();
   while (Date.now() - start < DRAG_MS) {
-    const t = (Date.now() - start) / 1000;
+    // Send a nonzero first move even if a busy chart can process only one move in the interval.
+    const t = Math.max(Date.now() - start, 16) / 1000;
     await page.mouse.move(
       cx + 180 * Math.sin((2 * Math.PI * t) / 1.5),
       cy + 70 * Math.sin((2 * Math.PI * t) / 2.1),
@@ -229,6 +231,35 @@ async function wheel(page: Page, cx: number, cy: number): Promise<void> {
     await page.mouse.wheel(0, zoomIn ? -60 : 60);
     await sleep(16);
   }
+}
+
+/** Locate colored marks in the rendered 3D plot, away from axes and colorbars at its edges. */
+function sceneHoverProbes(image: Buffer): [number, number][] {
+  const { data, width, height } = PNG.sync.read(image);
+  const colored = (pixel: number) => {
+    const offset = pixel * 4;
+    const r = data[offset]!;
+    const g = data[offset + 1]!;
+    const b = data[offset + 2]!;
+    return Math.max(r, g, b) - Math.min(r, g, b) >= 45;
+  };
+  const candidates: [number, number][] = [];
+  for (let py = Math.ceil(height * 0.08); py < height * 0.92; py += 3) {
+    for (let px = Math.ceil(width * 0.1); px < width * 0.9; px += 3) {
+      const pixel = py * width + px;
+      if (
+        colored(pixel) &&
+        [pixel - 1, pixel + 1, pixel - width, pixel + width].filter(colored).length >= 2
+      ) {
+        candidates.push([px, py]);
+      }
+    }
+  }
+  const count = Math.min(12, candidates.length);
+  return Array.from(
+    { length: count },
+    (_, i) => candidates[Math.floor(((i + 0.5) * candidates.length) / count)]!,
+  );
 }
 
 /** Probe the chart's hover event at occupied pixels before the first drag changes the view. */
@@ -400,7 +431,16 @@ async function runOnce(scenario: Scenario, library: LibraryId): Promise<RunResul
     const cx = request.width / 2;
     const cy = request.height / 2;
 
-    const points = await page.evaluate(() => window.__compare!.hoverProbes());
+    const points = needs3D
+      ? sceneHoverProbes(
+          await page.screenshot({
+            clip: { x: 0, y: 0, width: request.width, height: request.height },
+            scale: 'css',
+          }),
+        )
+      : await page.evaluate(() => window.__compare!.hoverProbes());
+    if (needs3D && !points.length)
+      throw new Error('The 3D plot has no visible marks for hover probes.');
     if (points.length)
       result.hover = await measureHover(page, library, points, request.width, request.height);
 

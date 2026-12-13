@@ -371,7 +371,7 @@ export function renderMarkdown(report: CompareReport): string {
     if (hoverRows.length) {
       out.push(
         '',
-        'Hover latency measures from pointer event dispatch to the chart hover event before the drag. First response includes startup and any pointer retries. D3 fixtures emit the event after hit testing without drawing a tooltip.',
+        'Hover latency measures from pointer dispatch to the chart hover event. Probes target initial data positions, visible colored marks in 3D scenes, or the first chart on a dashboard. First response includes startup and pointer retries. D3 emits the event after hit testing without drawing a tooltip.',
         '',
         '| Library | Warm hover event latency | Warm probes answered | First hover response |',
         '| --- | --- | --- | --- |',
