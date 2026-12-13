@@ -490,7 +490,9 @@ remains experimental while V2-B8 is open.
       on both globe projections. A segment with two hidden endpoints is clipped when its
       midpoint projects. All seven targeted visual comparisons passed. The object, polar and
       geographic interaction run passed 92 tests, and its map context-restore case passed on
-      rerun. The classic script now loads placement and picking with the first object.
+      rerun. The classic script loads placement and picking with the first object. Chromium
+      verified that immediate PNG export waits for the companion, and the packed package includes
+      it. The main script measures 709.84 kB gzipped against a 712.5 kB cap.
 - [ ] Clip meshes at polar plot edges and globe horizons and split geometry across map seams.
 - [x] Document it and write the stub page with three examples: a custom glyph, an annotation
       model, a terrain under a `scatter3d`. The page is `apps/docs/customization/three-objects.md`.

@@ -241,6 +241,19 @@ describe('placeObject', () => {
     line.visible = true;
     lineGeometry.getAttribute('position').setY(0, 0);
     expect(pickObjects(rt, [entry], 29, 100)[0]?.hit.object).toBe(line);
+
+    const positions = lineGeometry.getAttribute('position');
+    positions.setX(1, 11);
+    const clipped = pickObjects(rt, [entry], 29, 100)[0]?.hit;
+    expect(clipped?.object).toBe(line);
+    expect(clipped?.index).toBe(0);
+    positions.setX(0, 12);
+    expect(pickObjects(rt, [entry], 29, 100)).toEqual([]);
+    positions.setX(0, 3);
+    positions.setX(1, 7);
+    expect(pickObjects(rt, [entry], 29, 100)[0]?.hit.object).toBe(line);
+    entry.anchor.removeFromParent();
+    expect(viewport.scene.children).toEqual([]);
   });
 });
 

@@ -1,7 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { PNG } from 'pngjs';
-import type * as Holochart from '../../packages/holochart/src/iife.ts';
+import type * as Holochart from '../../packages/holochart/src/index.ts';
+import type * as Three from '../../packages/holochart/src/iife/three.ts';
 import { BUNDLE, ORIGIN, requireBuilt, servePage } from './iife-page.ts';
+
+type Classic = typeof Holochart & { __iife: { three: typeof Three } };
 
 test('the classic object companion loads on first use and export waits for projected objects', async ({
   page,
@@ -11,7 +14,7 @@ test('the classic object companion loads on first use and export waits for proje
   const { errors, requests } = await servePage(page);
   await page.goto(ORIGIN);
   await page.evaluate(async () => {
-    const h = (window as unknown as { Holochart: typeof Holochart }).Holochart;
+    const h = (window as unknown as { Holochart: Classic }).Holochart;
     const root = document.getElementById('root')!;
     await h.newPlot(root, {
       data: [{ type: 'scatterpolar', r: [1, 2], theta: [30, 60] }],
@@ -26,7 +29,7 @@ test('the classic object companion loads on first use and export waits for proje
   expect(requests.filter((url) => url.endsWith(asset))).toEqual([]);
 
   const result = await page.evaluate(async () => {
-    const h = (window as unknown as { Holochart: typeof Holochart }).Holochart;
+    const h = (window as unknown as { Holochart: Classic }).Holochart;
     const { BufferGeometry, Float32BufferAttribute, LineBasicMaterial, LineSegments } =
       h.__iife.three;
     const chart = h.getChart(document.getElementById('root')!)!;
