@@ -3,6 +3,7 @@ import { createSharePayload, decodeSharePayload } from '../../packages/core/src/
 import {
   prepareSharedFigure,
   sharedFrameDocument,
+  supportsSharedElement,
   usesSharedGeo,
 } from '../../apps/docs/.vitepress/theme/viewer.ts';
 
@@ -93,5 +94,13 @@ describe('the private-view renderer boundary', () => {
   it('also selects the map add-on when only a saved animation frame uses it', () => {
     expect(usesSharedGeo({ data: [{ type: 'scatter' }] })).toBe(false);
     expect(usesSharedGeo({ frames: [{ data: [{ type: 'choropleth' }] }] })).toBe(true);
+  });
+
+  it('checks unsupported traces across all the web component’s saved frames', () => {
+    const hasBuiltin = (type: string) => type === 'scatter';
+    const payload = (type: 'choropleth' | 'chord') =>
+      createSharePayload({ data: [{ y: [1, 2] }], frames: [{ data: [{ type }] }] }, options);
+    expect(supportsSharedElement(payload('choropleth').figure, hasBuiltin)).toBe(true);
+    expect(supportsSharedElement(payload('chord').figure, hasBuiltin)).toBe(false);
   });
 });

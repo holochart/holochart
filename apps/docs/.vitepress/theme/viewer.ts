@@ -151,6 +151,27 @@ export function prepareSharedFigure(payload: SharePayload): FigureInput {
   };
 }
 
+/** A standalone snippet can use the built-in traces and the geographic companion. */
+export function supportsSharedElement(
+  figure: SharePayload['figure'],
+  hasBuiltin: (type: string) => boolean,
+): boolean {
+  function supported(trace: unknown): boolean {
+    if (!isPlainObject(trace)) return false;
+    const type = trace['type'] ?? 'scatter';
+    return typeof type === 'string' && (GEO_TYPES.has(type) || hasBuiltin(type));
+  }
+  return (
+    Array.isArray(figure?.data) &&
+    figure.data.every(supported) &&
+    (!Array.isArray(figure.frames) ||
+      figure.frames.every(
+        (frame) =>
+          isPlainObject(frame) && (!Array.isArray(frame['data']) || frame['data'].every(supported)),
+      ))
+  );
+}
+
 /** A static embed uses the same figure and classic trace add-ons as the shared viewer. */
 export function sharedElementCode(payload: SharePayload, version: string): string {
   const figure = prepareSharedFigure(payload);

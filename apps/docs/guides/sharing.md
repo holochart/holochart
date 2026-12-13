@@ -17,8 +17,9 @@ image from the service. It cannot remove copies other services have already save
 
 ## Embed a chart in HTML
 
-From a chart's Share menu, open **Publish or get embed code…**, then choose **Copy web
-component**. Paste the snippet into your page. It contains the figure's data and loads the
+Choose **Copy web component** in the **Share** menu on a docs example or gallery page. From
+the library's Share menu, **Publish or get embed code…** opens the playground with the same
+option. Paste the snippet into your page. It contains the figure's data and loads the
 versioned Holochart scripts from jsDelivr. Copying the snippet requires no upload. If you embed
 several charts on one page, include each script once and keep a `<holo-chart>` tag for each figure.
 The snippet supports the traces supplied by the classic scripts, including the 3D and geographic

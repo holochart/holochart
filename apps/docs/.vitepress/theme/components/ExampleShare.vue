@@ -9,13 +9,23 @@ import SlideExportOptions from './SlideExportOptions.vue';
 const props = defineProps<{ chart: () => Chart | undefined }>();
 const status = ref('');
 const link = ref('');
+const componentCode = ref('');
 const busy = ref(false);
 const countLink = ref(false);
 const slidePngRetry = ref(false);
 const exportLook = ref<SlideLook>({});
 
 async function share(
-  action: 'copy' | 'playground' | 'publish' | 'png' | 'svg' | 'pptx' | 'slide' | 'slide-png',
+  action:
+    | 'copy'
+    | 'component'
+    | 'playground'
+    | 'publish'
+    | 'png'
+    | 'svg'
+    | 'pptx'
+    | 'slide'
+    | 'slide-png',
 ) {
   if (busy.value) return;
   const chart = props.chart();
@@ -54,6 +64,31 @@ async function share(
       holochart: info.version,
       onWarning: ({ message }) => warnings.push(message),
     });
+    if (action === 'component') {
+      componentCode.value = '';
+      const [{ supportsSharedElement, sharedElementCode }, { builtins }] = await Promise.all([
+        import('../viewer.ts'),
+        import('@mk7s/holochart'),
+      ]);
+      if (
+        !supportsSharedElement(payload.figure, (type) =>
+          builtins.some((module) => 'type' in module && module.type === type),
+        )
+      ) {
+        status.value = 'A standalone web component is unavailable for this chart.';
+        return;
+      }
+      componentCode.value = sharedElementCode(payload, info.version);
+      const copied = await navigator.clipboard?.writeText(componentCode.value).then(
+        () => true,
+        () => false,
+      );
+      status.value = [
+        ...warnings,
+        copied ? 'Web component code copied.' : 'Select the web component code to copy it.',
+      ].join(' ');
+      return;
+    }
     const viewer = new URL(withBase('/v/'), location.origin);
     const result = await createShareLink(payload, viewer);
     if (warnings.length) status.value = warnings.join(' ');
@@ -108,6 +143,9 @@ async function share(
         <button type="button" :disabled="busy" @click="share('publish')">
           Publish or get embed code…
         </button>
+        <button type="button" :disabled="busy" @click="share('component')">
+          Copy web component
+        </button>
         <SlideExportOptions v-model="exportLook" :disabled="busy" />
         <button type="button" :disabled="busy" @click="share('slide')">Copy for slides</button>
         <button v-if="slidePngRetry" type="button" :disabled="busy" @click="share('slide-png')">
@@ -122,6 +160,14 @@ async function share(
           readonly
           :value="link"
           @focus="($event.target as HTMLInputElement).select()"
+        />
+        <textarea
+          v-if="componentCode"
+          aria-label="Web component code"
+          readonly
+          rows="4"
+          :value="componentCode"
+          @focus="($event.target as HTMLTextAreaElement).select()"
         />
       </div>
     </details>
@@ -179,7 +225,8 @@ async function share(
   text-align: start;
   color: var(--vp-c-brand-1);
 }
-.example-share-panel input {
+.example-share-panel input,
+.example-share-panel textarea {
   min-width: 0;
 }
 </style>

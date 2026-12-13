@@ -252,6 +252,16 @@ The current snippet covers the trace types in the public classic scripts. Option
 tile-map and distribution traces still need classic companions to use this path. The browser
 test substitutes local build artifacts for the CDN. Verify the public URLs after release.
 
+**Docs and gallery checkpoint (2026-12-13).** Share → **Copy web component** now copies the
+current example figure in two clicks, keeping the user on the same page and making no upload.
+Chromium read the generated markup back from its clipboard and verified that geographic and
+3D examples select their companion scripts. With clipboard writes blocked, the Scatter guide
+example displayed a read-only snippet that selected all its text on focus. A gallery example
+using an optional trace explained that a standalone component was unavailable. Its existing
+playground handoff still passed. Six sharing browser cases passed against the local docs dev
+server, along with scoped verification, tooling typecheck and the docs lint. The remaining
+work is the configurable modebar menu across surfaces, including hosted iframe embeds.
+
 ### V4-L7 — Share from Python, the CLI and the MCP server · P1 · S
 
 - [ ] `holochart.share(fig)` returns a fragment link; `holochart.share(fig, publish=True)` asks

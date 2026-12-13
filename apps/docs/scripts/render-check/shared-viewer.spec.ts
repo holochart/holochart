@@ -528,18 +528,57 @@ test('a gallery example hands off its live chart without uploading', async ({ pa
   );
 });
 
-test('a gallery example reaches web component code in three clicks', async ({ page }) => {
+test('a gallery example copies web component code from its Share menu', async ({
+  page,
+  context,
+}) => {
+  const uploads: string[] = [];
+  page.on('request', (request) => {
+    if (request.method() === 'POST' && new URL(request.url()).pathname.includes('/api/shares'))
+      uploads.push(request.url());
+  });
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('gallery/example/scatter/basic');
   await page
     .locator('summary')
     .filter({ hasText: /^Share$/ })
     .click();
-  await page.getByRole('button', { name: 'Publish or get embed code…' }).click();
-  await expect(page).toHaveURL(/playground\/\?publish=1#hc1\./);
   await page.getByRole('button', { name: 'Copy web component' }).click();
-  await expect(page.getByRole('textbox', { name: 'Web component code' })).toHaveValue(
-    /<holo-chart .*lines \(120 pts\).*<\/holo-chart>/,
+  const code = page.getByRole('textbox', { name: 'Web component code' });
+  await expect(code).toHaveValue(/<holo-chart .*lines \(120 pts\).*<\/holo-chart>/);
+  await expect(code).toHaveValue(/holochart-element\.iife\.min\.js/);
+  await expect
+    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .toBe(await code.inputValue());
+  await expect(page).toHaveURL(/gallery\/example\/scatter\/basic\/?$/);
+  expect(uploads).toEqual([]);
+});
+
+test('gallery web component embeds include the geographic companion when needed', async ({
+  page,
+}) => {
+  await page.goto('gallery/example/choropleth/basic');
+  await page
+    .locator('summary')
+    .filter({ hasText: /^Share$/ })
+    .click();
+  await page.getByRole('button', { name: 'Copy web component' }).click();
+  const code = page.getByRole('textbox', { name: 'Web component code' });
+  await expect(code).toHaveValue(/holochart-geo\.iife\.min\.js/);
+  await expect(code).not.toHaveValue(/holochart-3d\.iife\.min\.js/);
+});
+
+test('the gallery explains when a trace needs a different way to share', async ({ page }) => {
+  await page.goto('gallery/example/decisiontree/basic');
+  await page
+    .locator('summary')
+    .filter({ hasText: /^Share$/ })
+    .click();
+  await page.getByRole('button', { name: 'Copy web component' }).click();
+  await expect(page.getByRole('status')).toContainText(
+    'A standalone web component is unavailable for this chart.',
   );
+  await expect(page.getByRole('textbox', { name: 'Web component code' })).toHaveCount(0);
 });
 
 test('a gallery example opens its standalone source in StackBlitz', async ({ page, context }) => {
