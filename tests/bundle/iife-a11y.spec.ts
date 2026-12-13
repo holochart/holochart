@@ -5,9 +5,7 @@ import { BUNDLE, mapSources, ORIGIN, requireBuilt, servePage } from './iife-page
 const ACCESS = 'holochart-a11y.iife.min.js';
 const KEYBOARD = 'holochart-keyboard.iife.min.js';
 
-test('classic histograms, treemaps and images share the keyboard companion on demand', async ({
-  page,
-}) => {
+test('classic traces share the keyboard companion on demand', async ({ page }) => {
   requireBuilt(BUNDLE, ACCESS, KEYBOARD);
   const sources = mapSources(BUNDLE);
   expect(sources.some((file) => /traces-(finance|hier|sci|stats)\/src\/a11y\.ts$/.test(file))).toBe(
@@ -25,8 +23,22 @@ test('classic histograms, treemaps and images share the keyboard companion on de
     const image = document.createElement('div');
     image.id = 'pixels';
     image.style.cssText = root.style.cssText;
-    root.after(flow, image);
+    const gauge = document.createElement('div');
+    gauge.id = 'gauge';
+    gauge.style.cssText = root.style.cssText;
+    root.after(flow, image, gauge);
     await Promise.all([
+      hc.createChart(gauge, {
+        data: [
+          {
+            type: 'indicator',
+            mode: 'number+gauge',
+            value: 80,
+            title: { text: 'Capacity' },
+            gauge: { axis: { range: [0, 100] }, threshold: { value: 95 } },
+          },
+        ],
+      }).ready,
       hc.createChart(root, {
         data: [
           {
@@ -88,6 +100,11 @@ test('classic histograms, treemaps and images share the keyboard companion on de
   await page.keyboard.press('End');
   await expect(imageLive).toHaveText(
     'Pixels: x: 1, y: 0, z: [0, 0, 255], row 1 of 1, column 2 of 2.',
+  );
+  await page.locator('#gauge .holochart-focus').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('#gauge .holochart-live')).toHaveText(
+    'Indicator "Capacity": 80. Gauge from 0 to 100, threshold 95.',
   );
   expect(keyboardRequests()).toHaveLength(1);
   expect(errors).toEqual([]);

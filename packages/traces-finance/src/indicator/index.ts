@@ -9,6 +9,7 @@
  * Deferred: the 3D-native gauge `depth` / `material` (P2), the gauge axis `labelalias`.
  */
 import type { SyncTraceModule } from '@mk7s/holochart-runtime';
+import { lazyA11y } from '../a11y-loader.ts';
 import { indicatorAttributes } from './attributes.ts';
 import { calcIndicator, type IndicatorCalc } from './calc.ts';
 import { supplyIndicatorDefaults } from './defaults.ts';
@@ -29,6 +30,7 @@ export const indicator: SyncTraceModule<IndicatorCalc, typeof indicatorAttribute
   calc: calcIndicator,
   plot: indicatorRenderer,
   describe: describeIndicator,
+  a11y: /* @__PURE__ */ lazyA11y('indicator', describeIndicator),
 };
 
 export { indicatorAttributes } from './attributes.ts';

@@ -2473,9 +2473,9 @@ Acceptance: the attributes render as in Plotly's shape and selection examples.
 ### V2-F5 — Keyboard reach for every trace and every build · P0 · M · 🟡 Partly done (2026-12-12)
 
 - [ ] Point or region stops for `surface`, `mesh3d`, `cone`, `streamtube`, `isosurface`,
-      `volume`, `bar3d`, `splom`, `table` and `indicator`. The existing 3D view keys are
-      covered separately.
+      `volume`, `bar3d`, `splom` and `table`. The existing 3D view keys are covered separately.
 - [x] Pixel stops for `image` in ESM and the script-tag build.
+- [x] A value and gauge stop for `indicator` in ESM and the script-tag build.
 - [x] Load the existing 2D trace stops on demand in the script-tag build.
 - [x] Extend the axe sample across chart families and check every reported violation.
 - [ ] A screen-reader pass with VoiceOver and NVDA, recorded like the browser checklist.
@@ -2500,6 +2500,11 @@ script-tag regression verifies that images share the keyboard download already u
 Both passed in Chromium and WebKit. The image visual suite passed all five examples. All size
 gates passed, with the updated classic script at 712,381 bytes gzipped and its keyboard companion
 at 2,908 bytes. The range selector's forward and reverse Tab order also passed in WebKit.
+
+**Indicator navigation (2026-12-12).** Each indicator exposes one stop with its value, delta and
+gauge details, using the same text as its accessible description. Page Up and Page Down move
+between indicators. The classic script shares the existing keyboard companion, with measured
+sizes of 712,415 bytes and 3,014 bytes gzipped respectively.
 
 Acceptance: every registered trace type has a keyboard spec, and the stated WCAG 2.1 AA claim
 names what was tested.

@@ -174,6 +174,16 @@ test('funnelarea: arrows step through the stages', async ({ page }) => {
   expect(await press(page, 'ArrowUp')).toBe('Stages: Gamma, 20, 20%, point 3 of 4.');
 });
 
+test('indicator: read a gauge and move to the next indicator', async ({ page }) => {
+  await openInteraction(page, 'indicator/interaction');
+  await tabIntoChart(page);
+  expect(await press(page, 'ArrowRight')).toBe(
+    'Indicator "Angular": 100. Unchanged from 100. Gauge from 0 to 1000.',
+  );
+  await expect(labels(page)).toContainText('Unchanged from 100');
+  expect(await press(page, 'PageDown')).toBe('Indicator "Bullet": 100. Gauge from 0 to 1000.');
+});
+
 test('parcats: left and right between dimensions, up and down between categories', async ({
   page,
 }) => {
