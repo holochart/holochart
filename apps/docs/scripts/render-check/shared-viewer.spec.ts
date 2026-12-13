@@ -200,6 +200,9 @@ test('the playground imports Plotly JSON and shares the converted chart with its
   const report = page.getByRole('region', { name: 'Plotly import report' });
   await expect(report).toContainText('scattergl → scatter');
   await expect(report).toContainText('layout.mapbox');
+  await report.getByText('Validation before conversion').click();
+  await expect(report.locator('pre')).toContainText('"code": "unknown-attribute"');
+  await expect(report.locator('pre')).toContainText('"path": "layout.mapbox"');
   await expect(page.getByRole('region', { name: 'Chart description' })).toContainText(
     'Imported counts',
   );

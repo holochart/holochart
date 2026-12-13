@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { withBase } from 'vitepress';
-import { isPlainObject, type FigureInput } from '@mk7s/holochart-core';
+import { isPlainObject, type FigureInput, type Issue } from '@mk7s/holochart-core';
 import {
   createShareLink,
   createSharePayload,
@@ -30,6 +30,7 @@ const host = ref<HTMLElement>();
 const source = ref('');
 const sourceFormat = ref<'holochart' | 'plotly'>('holochart');
 const importReport = ref<string[]>();
+const importDiagnostics = ref<Issue[]>();
 const fragment = ref('');
 const status = ref('');
 const feedback = ref('');
@@ -229,6 +230,7 @@ async function openFragment() {
   stop();
   feedback.value = '';
   importReport.value = undefined;
+  importDiagnostics.value = undefined;
   sourceFormat.value = 'holochart';
   shareLink.value = '';
   fragment.value = location.hash;
@@ -311,6 +313,7 @@ async function run() {
   stop();
   feedback.value = '';
   importReport.value = undefined;
+  importDiagnostics.value = undefined;
   shareLink.value = '';
   fragment.value = '';
   publishedId.value = '';
@@ -327,14 +330,18 @@ async function run() {
       });
       checkSharedFigureLimits(sourcePayload);
       status.value = 'Importing the Plotly figure…';
-      const { convertPlotlyFigure } = await import('../../../../../packages/export/src/agent.ts');
+      const { convertPlotlyFigure, validateFigure } =
+        await import('../../../../../packages/export/src/agent.ts');
       if (attempt !== generation) return;
       const { data, layout, config, frames, datasets } = input;
-      const { figure, report } = await convertPlotlyFigure(
-        JSON.stringify({ data, layout, config, frames, datasets }),
-      );
+      const original = JSON.stringify({ data, layout, config, frames, datasets });
+      const [{ figure, report }, validation] = await Promise.all([
+        convertPlotlyFigure(original),
+        validateFigure(original),
+      ]);
       if (attempt !== generation) return;
       input = figure as unknown as FigureInput;
+      importDiagnostics.value = validation.issues;
       importReport.value = [
         ...report.renamed.map(({ path, from, to }) => `${path} — ${from} → ${to}`),
         ...report.rewritten.map(({ path, description }) => `${path} — ${description}`),
@@ -637,6 +644,11 @@ onBeforeUnmount(() => {
         <li v-for="(item, i) in importReport" :key="i">{{ item }}</li>
       </ul>
       <p v-else>Import complete.</p>
+      <details v-if="importDiagnostics">
+        <summary>Validation before conversion ({{ importDiagnostics.length }})</summary>
+        <pre v-if="importDiagnostics.length">{{ JSON.stringify(importDiagnostics, null, 2) }}</pre>
+        <p v-else>The figure passed validation.</p>
+      </details>
     </section>
     <section v-if="summary" class="viewer-summary" aria-label="Chart description">
       <h2>{{ summary.label || 'Chart description' }}</h2>
