@@ -4,7 +4,7 @@ How often does an agent get a Holochart chart right? Each report in this folder 
 `tools/agent-eval` (backlogv3 V3-AG9), named `<date>-<model>.md`, with the raw results beside it
 as `.json`.
 
-A full run asks the model for 208 charts across 15 families. Each task gives a plain-language
+A full run asks the model for 211 charts across 15 families. Each task gives a plain-language
 request and a small table. The families include Cartesian and polar charts, distributions,
 hierarchies, grids, 3D, finance, maps, multivariate charts, Sankey flows, networks, and tables. A run
 uses three conditions.
@@ -26,8 +26,9 @@ properties, such as bar depth, projection tilt, the authored states of animation
 rendering mode, streamtube seeds, brushed parallel-coordinate ranges, density aggregation,
 worker binning, accessible chart settings, error bars, axis controls, precomputed quartiles,
 hierarchy layout, Sankey placement, table formatting, map projections, and 3D camera and
-contour options. Network tasks grade node positions and link endpoints, directed chord matrices,
-and decision tree parents, statuses and card content.
+contour options. Tile-map tasks grade map position, GeoJSON geometry and joins, and density
+weights. Network tasks grade node positions and link endpoints, directed chord matrices, and
+decision tree parents, statuses and card content.
 
 A task Holochart cannot pass yet carries a `knownGap` note; reports list those separately, and
 the self-check fails when one starts passing, so the note gets removed. No task has one today.
@@ -40,8 +41,8 @@ Check the harness and the tasks with no model (free, offline apart from Chromium
 pnpm agent-eval --self-check
 ```
 
-The [Agent eval references workflow](../../.github/workflows/agent-eval.yml) runs 12 offline
-reference tasks nightly. Manual dispatch defaults to all 208 tasks and also offers the smaller
+The [Agent eval references workflow](../../.github/workflows/agent-eval.yml) runs 13 offline
+reference tasks nightly. Manual dispatch defaults to all 211 tasks and also offers the smaller
 suite. Each run uploads dated Markdown and JSON reports as workflow artifacts.
 
 The opt-in Plotly.js comparison selects the same 146 tasks across 14 chart families for every

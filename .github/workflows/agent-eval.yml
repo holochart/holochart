@@ -52,6 +52,7 @@ jobs:
               parcoords-latency-brush
               table-inventory-reorder-columns
               scattergeo-pacific-track-flat
+              choroplethmap-inline-harbor-districts
               candlestick-prices-and-volume
               scatter-work-style-rule
               scatter-work-plotly-typed-trace

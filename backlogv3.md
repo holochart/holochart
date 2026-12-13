@@ -908,12 +908,12 @@ not a separate field.
 
 ### V3-AG9 — An eval: how often does an agent get the chart right? · P0 · L · 🟡 Partly done (2026-12-13)
 
-- [x] 208 tasks in `tools/agent-eval/`: a request in plain language and a dataset, with checks
+- [x] 211 tasks in `tools/agent-eval/`: a request in plain language and a dataset, with checks
       (validates, the trace type is right, the right columns are mapped, the summary mentions the
       expected trend, renders without errors). The tasks span 15 families and include scale, 2D and
       3D, accessibility, Plotly compatibility, and agent-facing figure options.
 - [x] Add graph and optional distribution cases now that the headless exporter renders them.
-- [ ] Add tile-map cases after their headless paths can render them.
+- [x] Add tile-map cases after their headless paths can render them.
 - [x] Add an opt-in Plotly.js comparison for a set of shared tasks.
 - [x] Expand the Plotly.js comparison to the 14 chart families shared with Plotly.js.
 - [x] Add a D3 code comparison for three shared Cartesian tasks.
@@ -922,10 +922,10 @@ not a separate field.
 - [x] Run the offline reference subset nightly and the full reference suite on demand.
 - [ ] Publish measured model reports in `docs/agent-eval/` with the model and date.
 
-Harness in place with 208 tasks. Paid Claude runs still need approval.
+Harness in place with 211 tasks. Paid Claude runs still need approval.
 `tools/agent-eval/`:
 
-- `tasks.ts` and its family fixtures define 208 tasks across 15 families. Each has a request, a table, what a right answer
+- `tasks.ts` and its family fixtures define 211 tasks across 15 families. Each has a request, a table, what a right answer
   contains (trace types, columns mapped to attributes, split by group or not, the expected
   insight: trend, correlation sign, largest part, highest point, price change) and a reference
   answer. Fourteen references are Express specs and two use `datasets` with `@column` references.
@@ -973,10 +973,17 @@ beeswarms. The full offline run passed all 624 checks across 208 tasks and three
 All references validated without warnings. The 21 harness tests passed, including a negative
 check that rejects a rewired graph with the correct node positions.
 
-**Reference workflow (2026-12-12).** GitHub Actions is configured to run a 12-task subset
-nightly and the full suite on manual dispatch, with Markdown and JSON artifacts. All 36 subset
-checks passed in the pinned Playwright container with networking disabled. The hosted run is
-pending.
+**Tile-map coverage (2026-12-13).** Added offline port markers, districts joined to inline
+GeoJSON, and weighted port density with a fixed radius. The 24 harness tests passed and reject
+wrong marker positions, a wrong feature join, and replaced density weights. All 211 references
+validated without warnings and passed all 633 conditions in headless Chromium. The pinned
+Playwright container passed all 39 checks in the expanded 13-task nightly subset with networking
+disabled.
+
+**Reference workflow (2026-12-12).** GitHub Actions is configured to run a nightly subset and the
+full suite on manual dispatch, with Markdown and JSON artifacts. All 36 checks in the initial
+12-task subset passed in the pinned Playwright container with networking disabled. The hosted
+run is pending.
 
 **Plotly.js comparison (2026-12-12).** `--conditions none,plotly` selects 146 shared tasks across
 all 14 chart families. Both conditions grade the same trace types, column mappings and requested

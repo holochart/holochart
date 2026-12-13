@@ -11,6 +11,49 @@ const ports = {
   },
 };
 const portCoordinates = { lon: 'longitude', lat: 'latitude' };
+const coastMap = { style: 'white-bg', center: { lon: -121, lat: 41 }, zoom: 3 };
+const districts = {
+  name: 'harbor_district_totals',
+  columns: { district: ['east', 'west'], cargo: [32, 12] },
+};
+const districtMap = { style: 'white-bg', center: { lon: 0, lat: 0 }, zoom: 4 };
+const districtGeometry = {
+  type: 'FeatureCollection',
+  features: [
+    {
+      type: 'Feature',
+      properties: { code: 'west' },
+      geometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [-4, -2],
+            [-1, -2],
+            [-1, 2],
+            [-4, 2],
+            [-4, -2],
+          ],
+        ],
+      },
+    },
+    {
+      type: 'Feature',
+      properties: { code: 'east' },
+      geometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [1, -2],
+            [4, -2],
+            [4, 2],
+            [1, 2],
+            [1, -2],
+          ],
+        ],
+      },
+    },
+  ],
+};
 const pacificTrack = {
   name: 'pacific_voyage',
   columns: { longitude: [165, 172, 179, -175, -166], latitude: [37, 40, 43, 44, 46] },
@@ -156,6 +199,39 @@ export const GEOGRAPHIC_TASKS: readonly EvalTask[] = [
     type: 'scattergeo',
     columns: { ...portCoordinates, 'marker.size': 'vessels' },
     trace: { mode: 'markers', marker: { sizemode: 'area' } },
+  }),
+  traceFixture({
+    id: 'scattermap-offline-port-markers',
+    family: 'map',
+    request:
+      'Use a tile map with a network-free white-bg basemap. Mark each port and show just the port name on hover. Center at longitude −121 and latitude 41, with zoom 3.',
+    dataset: ports,
+    type: 'scattermap',
+    columns: { ...portCoordinates, text: 'port' },
+    trace: { mode: 'markers', hoverinfo: 'text' },
+    layout: { map: coastMap },
+  }),
+  traceFixture({
+    id: 'choroplethmap-inline-harbor-districts',
+    family: 'map',
+    request:
+      'Shade harbor districts by cargo on a white-bg tile map centered at longitude 0 and latitude 0 with zoom 4. Keep the table row order for the district codes and cargo values. Embed a GeoJSON FeatureCollection in the trace, with west first and east second, and join on properties.code. West spans longitudes −4 to −1, and east spans 1 to 4. Both span latitudes −2 to 2. Write the polygon rings in longitude-latitude order starting at the southwest corner and going counterclockwise back to the start. Use Blues.',
+    dataset: districts,
+    type: 'choroplethmap',
+    columns: { locations: 'district', z: 'cargo' },
+    trace: { geojson: districtGeometry, featureidkey: 'properties.code', colorscale: 'Blues' },
+    layout: { map: districtMap },
+  }),
+  traceFixture({
+    id: 'densitymap-weighted-port-vessels',
+    family: 'map',
+    request:
+      'Draw a heatmap on a tile map using vessel count as each port’s weight. Use a radius of 28 pixels and the Viridis color scale. Use a white-bg basemap centered at longitude −121 and latitude 41, with zoom 3.',
+    dataset: ports,
+    type: 'densitymap',
+    columns: { ...portCoordinates, z: 'vessels' },
+    trace: { radius: 28, colorscale: 'Viridis' },
+    layout: { map: coastMap },
   }),
   traceFixture({
     id: 'scatterpolar-signal-filled-radar',

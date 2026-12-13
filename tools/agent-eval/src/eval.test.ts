@@ -130,6 +130,22 @@ it('grades the dotted attribute name in a style-rule action', async () => {
   expect(await propertyCheck(wrongAction)).toMatchObject({ pass: false });
 });
 
+it.each([
+  ['scattermap-offline-port-markers', { lon: [-122.68, -122.33, -122.27, -118.27] }, 'columns'],
+  ['choroplethmap-inline-harbor-districts', { featureidkey: 'id' }, 'properties'],
+  ['densitymap-weighted-port-vessels', { z: [1, 1, 1, 1] }, 'columns'],
+] as const)('grades a wrong tile-map answer for %s', async (id, change, checkName) => {
+  const example = task(id);
+  const reference = example.reference as { data: Record<string, unknown>[] };
+  const grade = async (answer: unknown) =>
+    (await checkAnswer(example, answer, drawn)).find((check) => check.name === checkName);
+
+  expect(await grade(reference)).toMatchObject({ pass: true });
+  expect(await grade({ ...reference, data: [{ ...reference.data[0], ...change }] })).toMatchObject({
+    pass: false,
+  });
+});
+
 describe('agent eval with a fake model', () => {
   it('passes every Node-side check on every reference answer, in all three conditions', async () => {
     const run = await runEval({
