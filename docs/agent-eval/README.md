@@ -43,12 +43,14 @@ The [Agent eval references workflow](../../.github/workflows/agent-eval.yml) run
 reference tasks nightly. Manual dispatch defaults to all 200 tasks and also offers the smaller
 suite. Each run uploads dated Markdown and JSON reports as workflow artifacts.
 
-The opt-in Plotly.js comparison selects the same 13 compatible tasks for every requested
-condition. These tasks share checks for trace types, column mappings and requested settings.
-Each Plotly answer must also pass the native validator and export a PNG in Chromium using the
-pinned strict Plotly.js 4.1.1 bundle. On first use the harness fetches the pinned bundle from npm.
-The grading browser serves that bundle locally and blocks external requests.
-[Plotly.js function reference](https://plotly.com/javascript/plotlyjs-function-reference/)
+The opt-in Plotly.js comparison selects the same 146 tasks across 14 chart families for every
+requested condition. These tasks share checks for trace types, column mappings and requested
+settings. Plotly answers must pass the native validator and export a PNG in Chromium using the
+pinned strict Plotly.js 4.1.1 bundle. The first comparison fetches the pinned bundle from npm.
+The first geographic comparison also caches a world basemap with a pinned checksum. The grading
+browser serves those assets locally and blocks external requests.
+[Plotly.js function reference](https://plotly.com/javascript/plotlyjs-function-reference/),
+[Plotly.js 4.1.1 world basemap](https://github.com/plotly/plotly.js/blob/0aabc3c5cc4f1d91fd6dd3846c5353de1beb0885/dist/topojson/world_110m.json)
 
 ```bash
 pnpm agent-eval --self-check --conditions none,plotly

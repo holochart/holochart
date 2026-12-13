@@ -7,6 +7,7 @@ import { checkAnswer, extractAnswer, type Describer } from './checks.ts';
 import { claudeModel, DEFAULT_CLAUDE_MODEL } from './claude.ts';
 import { referenceModel } from './fake-model.ts';
 import type { Model } from './model.ts';
+import { PLOTLY_TASK_IDS } from './plotly-compare.ts';
 import { markdown, summarize, writeReport } from './report.ts';
 import { runEval, systemPrompt, taskPrompt } from './runner.ts';
 import { FAMILIES, TASKS, type EvalTask } from './tasks.ts';
@@ -365,6 +366,19 @@ describe('answers and prompts', () => {
       pass: false,
       checks: [{ name: 'renders', detail: 'comparison renderer result' }],
     });
+  });
+
+  it('uses only shared tasks with figure JSON and no Holochart-specific insight or config checks', () => {
+    const tasks = TASKS.filter(({ id }) => PLOTLY_TASK_IDS.has(id));
+    expect(tasks).toHaveLength(PLOTLY_TASK_IDS.size);
+    expect(new Set(tasks.map(({ family }) => family))).toEqual(new Set(FAMILIES));
+    for (const task of tasks) {
+      expect(task.reference).toMatchObject({ data: expect.any(Array) });
+      expect(task.expect.insight).toBeUndefined();
+      expect(
+        Object.keys(task.expect.properties ?? {}).some((path) => path.startsWith('config.')),
+      ).toBe(false);
+    }
   });
 
   it('names a Claude model without calling the API', () => {

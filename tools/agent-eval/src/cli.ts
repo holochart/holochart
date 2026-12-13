@@ -143,7 +143,7 @@ const progress = (run: TaskRun): void => {
 };
 
 try {
-  if (comparePlotly) plotly = await createPlotlyGrader();
+  if (comparePlotly) plotly = await createPlotlyGrader(tasks.some((task) => task.family === 'map'));
   const run = await runEval({
     model: selfCheck
       ? referenceModel({ tasks })
