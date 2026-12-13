@@ -723,7 +723,7 @@ wide medals and House seat history against the scoped production build. The four
 Open Data browser regressions passed for CSV and fragment links, spreadsheet paste, type
 corrections and whole-file totals.
 
-### V4-F3 — From a suggestion to code, a link or an embed · P1 · S
+### V4-F3 — From a suggestion to code, a link or an embed · P1 · S · 🟡 Snippet checks verified locally (2026-12-13)
 
 - [x] Copy figure JSON, JavaScript Express code, or Plotly Express Python. Code includes just the
       columns and rows used by the chart. Density uses the Holochart widget for the extra marker
@@ -732,13 +732,20 @@ corrections and whole-file totals.
       without emitting a broken URL. The UI explains that the link includes the displayed data.
 - [x] Copy a PNG for slides or download PNG or SVG.
 - [ ] Publish via Track L once its upload service is available.
-- [ ] Generated code is tested: Python snippets run in CI, JavaScript snippets typecheck.
+- [x] The Python notebook workflow executes generated Python and typechecks generated JavaScript.
 
 Acceptance: copied Python reproduces the chart in Jupyter, and a copied link opens it.
 
 **2026-12-07 progress.** Headless Chromium opened the copied link in the shared viewer and
 downloaded the chart as PNG. Representative line and density snippets typechecked as JavaScript
 and executed through Plotly Express locally. The snippet and Jupyter-host checks are not in CI yet.
+
+**Generated code (2026-12-13).** The notebook workflow now generates 11 cases covering every
+chart recipe, density, facets and whole-file totals. Node 22 typechecked the exact JavaScript
+against the built declarations. The pinned Python 3.14 notebook environment used a locally built
+wheel and a fresh kernel. Every exact snippet emitted one widget with the expected trace data.
+Chromium also ran the line, density and geographic scatter snippets in JupyterLab 4.6.4. Each
+drew a canvas without errors. The GitHub run and Track L publication remain pending.
 
 ### V4-F4 — Paste a table from a spreadsheet · P1 · S
 
@@ -1206,7 +1213,7 @@ for its final check.
 **Queue update (2026-12-13).** The V2-G1 custom element and V4-L6 menus and snippets are verified
 locally. Public jsDelivr verification follows the package release. V4-F1 offline reload is
 verified locally, and V4-F2's broader ranking review is complete. V4-F3's generated-code
-checks can proceed locally while publication is pending.
+checks are wired into CI and passed locally. Publication still depends on Track L.
 
 Up to four agents per wave, as in `backlog.md`. Items in one cell are independent. The first two
 waves need no server at all.

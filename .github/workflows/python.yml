@@ -79,6 +79,14 @@ jobs:
           echo "HOLOCHART_NOTEBOOK_KERNEL=holochart-ci" >> "$GITHUB_ENV"
           echo "HOLOCHART_NOTEBOOK_DATE=$(date -u +%F)" >> "$GITHUB_ENV"
           echo "JUPYTER_PATH=$notebook_run_root/kernel/share/jupyter" >> "$GITHUB_ENV"
+      - name: Check generated Open Data JavaScript and Python snippets
+        if: matrix.python == '3.14'
+        shell: bash
+        run: |
+          set -euo pipefail
+          snippets="$HOLOCHART_NOTEBOOK_RUN_ROOT/open-data-snippets.json"
+          node --conditions=source apps/docs/scripts/check-open-data-snippets.ts "$snippets"
+          "$HOLOCHART_NOTEBOOK_RUN_ROOT/venv/bin/python" apps/docs/scripts/check-open-data-snippets.py "$snippets" --kernel "$HOLOCHART_NOTEBOOK_KERNEL"
       - name: Verify all learning notebooks and exact gallery sources in fresh kernels
         if: matrix.python == '3.14'
         shell: bash
