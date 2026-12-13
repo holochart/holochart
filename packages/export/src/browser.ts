@@ -14,6 +14,8 @@ import {
 } from './browser-assets.ts';
 import type { BrowserFigure } from './figure.ts';
 
+type BrowserAssets = Pick<BrowserFigure, 'optional' | 'tileMap'>;
+
 const ORIGIN = 'https://holochart.invalid';
 const MAIN = 'holochart.iife.min.js';
 const ADDON = 'holochart-3d.iife.min.js';
@@ -120,7 +122,7 @@ export async function launch(
 async function routeAssets(
   context: BrowserContext,
   dir: string,
-  { optional, tileMap }: Omit<BrowserFigure, 'json'>,
+  { optional, tileMap }: BrowserAssets,
 ): Promise<void> {
   const privateAsset = (name: string): URL => new URL(`../dist/browser/${name}`, import.meta.url);
   const mapHtml = tileMap
@@ -157,7 +159,7 @@ async function routeAssets(
   });
 }
 
-async function openPage(context: BrowserContext, assets: Omit<BrowserFigure, 'json'>) {
+async function openPage(context: BrowserContext, assets: BrowserAssets) {
   await routeAssets(context, await assetDir(), assets);
   const page = await context.newPage();
   await page.goto(ORIGIN, { waitUntil: 'load' });

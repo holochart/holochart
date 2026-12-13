@@ -80,9 +80,10 @@ npm exec -- holochart describe figure.json --format json
 npm exec -- holochart schema -o plot-schema.json
 ```
 
-The CLI accepts PNG, JPEG, WebP, SVG and PDF. `validate` and `schema` run in Node. For tile-map
-figures whose data and any GeoJSON are inline, `describe` can also run without Chromium.
-Mixed figures and descriptions that depend on layout use the headless chart.
+The CLI accepts PNG, JPEG, WebP, SVG and PDF. `validate` and `schema` run in Node. `describe`
+can also run in Node for figures made of pie, funnel-area, indicator, table, and tile-map traces
+when their data and any GeoJSON are inline. Descriptions that depend on computed axes or a
+rendered view use Chromium.
 
 ## Reserve the space
 

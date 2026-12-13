@@ -869,6 +869,13 @@ fallback checks passed all three. All size gates held, including the 128.85 kB c
 companion. The full visual regression run is in progress. Other layout-independent trace
 families remain open.
 
+**Browser-free domain descriptions (2026-12-13).** Pie, funnel-area, indicator and table figures
+can also use the Node API and CLI without Chromium. A mixed report matched Chromium's JSON,
+including hidden stages, the indicator delta and the first 100 rows of a 105-row table. The
+installed CLI described a table and density map together with browser and display paths unset.
+Figures that need computed axes or a rendered view still use Chromium. The lazy Node adapter
+measures 374 bytes gzipped, and all size gates passed.
+
 ### V3-AG4 — `@mk7s/holochart-mcp`: an MCP server · P0 · L
 
 Puts the loop above inside any MCP client (Claude, IDEs, agent frameworks).

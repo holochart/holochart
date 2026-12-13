@@ -318,7 +318,7 @@ const GEO_DATA_MODULE =
 /** The {@link LAZY_PARTS} entry a module belongs to, if any. */
 export function lazyPartOf(moduleId: string): string | undefined {
   if (
-    /[\\/]export[\\/](?:dist[\\/]describe-map-data-[\w-]+\.js|src[\\/]describe-map-data\.ts)$/.test(
+    /[\\/]export[\\/](?:dist[\\/]describe-data-[\w-]+\.js|src[\\/]describe-data\.ts)$/.test(
       moduleId,
     )
   )
@@ -576,7 +576,7 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
   },
   {
     id: 'headless-map-description-data-lazy',
-    name: 'Browser-free tile-map description (lazy chunk of headless export)',
+    name: 'Browser-free figure description (lazy chunk of headless export)',
     limit: '0.75 kB',
     lazyOf: 'headless-export',
     lazyPart: 'headless-map-description-data',

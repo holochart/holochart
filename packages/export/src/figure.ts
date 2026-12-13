@@ -60,15 +60,27 @@ const TILE_MAP_TRACES = new Set([
   'densitymap',
   'densitymapbox',
 ]);
+const DATA_DESCRIPTION_TRACES = new Set([
+  ...TILE_MAP_TRACES,
+  'pie',
+  'funnelarea',
+  'indicator',
+  'table',
+]);
 
-export function isTileMapTrace(type: unknown): boolean {
+function isTileMapTrace(type: unknown): boolean {
   return typeof type === 'string' && TILE_MAP_TRACES.has(type);
+}
+
+export function hasDataDescription(type: unknown): boolean {
+  return typeof type === 'string' && DATA_DESCRIPTION_TRACES.has(type);
 }
 
 export interface BrowserFigure {
   readonly json: string;
   readonly optional: boolean;
   readonly tileMap: boolean;
+  readonly dataDescription: boolean;
 }
 
 /** Choose the browser assets while preparing the validated input JSON. */
@@ -80,5 +92,6 @@ export function prepareBrowserFigure(input: FigureJson, untrusted: boolean): Bro
     json: untrusted ? guardJson(json) : json,
     optional: types.some((type) => typeof type === 'string' && OPTIONAL_TRACES.has(type)),
     tileMap: types.some(isTileMapTrace),
+    dataDescription: types.length > 0 && types.every(hasDataDescription),
   };
 }

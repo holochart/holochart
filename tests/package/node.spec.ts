@@ -23,12 +23,20 @@ test('Node CommonJS: require() loads the ESM-only packages (require(esm))', () =
   expect(runIn('node-esm', 'node', ['require.cjs'])).toContain('node-cjs: ok');
 });
 
-test('the installed holochart CLI describes a tile map without Chromium', async () => {
+test('the installed holochart CLI describes tile maps and tables without Chromium', async () => {
   const input = test.info().outputPath('tile-map.json');
   await writeFile(
     input,
     JSON.stringify({
-      data: [{ type: 'densitymap', name: 'Cargo', lon: [0], lat: [4], z: [7] }],
+      data: [
+        { type: 'densitymap', name: 'Cargo', lon: [0], lat: [4], z: [7] },
+        {
+          type: 'table',
+          name: 'Audit',
+          header: { values: [['Status']] },
+          cells: { values: [['Ready']] },
+        },
+      ],
     }),
   );
   const cwd = fixtureDir('node-esm');
@@ -48,6 +56,7 @@ test('the installed holochart CLI describes a tile map without Chromium', async 
   expect(JSON.parse(stdout)).toMatchObject({
     tables: [
       { title: 'Cargo', columns: ['Longitude', 'Latitude', 'Weight'], rows: [['0°', '4°', '7']] },
+      { title: 'Audit', columns: ['Status'], rows: [['Ready']] },
     ],
   });
 });

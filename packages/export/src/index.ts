@@ -127,9 +127,9 @@ function makeRenderer(options: RendererOptions, describeFromData: boolean): Head
     async describe(figure) {
       if (closing) throw new Error('The headless renderer is closed');
       const prepared = await prepare(figure);
-      if (describeFromData && prepared.tileMap) {
-        const { describeMapData } = await import('./describe-map-data.ts');
-        const description = await describeMapData(prepared.json);
+      if (describeFromData && prepared.dataDescription) {
+        const { describePreparedData } = await import('./describe-data.ts');
+        const description = await describePreparedData(prepared.json);
         if (description) return description;
       }
       return inContext((context) => describeInBrowser(context, prepared));

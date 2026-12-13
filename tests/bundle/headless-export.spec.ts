@@ -389,12 +389,81 @@ test('the CLI describes tile maps without an installed browser', async () => {
   }
 });
 
+const domainDescriptionFigure = {
+  data: [
+    {
+      type: 'pie',
+      name: 'Channels',
+      hole: 0.35,
+      labels: ['North', '<b>West</b>', 'North'],
+      values: [12, 7, 5],
+      domain: { x: [0, 0.48], y: [0.55, 1] },
+    },
+    {
+      type: 'funnelarea',
+      name: 'Process',
+      labels: ['Started', 'Complete'],
+      values: [30, 13],
+      domain: { x: [0.52, 1], y: [0.55, 1] },
+    },
+    {
+      type: 'indicator',
+      name: 'Sales',
+      mode: 'number+delta',
+      value: 125,
+      delta: { reference: 100 },
+      number: { prefix: '$' },
+      domain: { x: [0, 0.48], y: [0, 0.45] },
+    },
+    {
+      type: 'table',
+      name: 'Audit',
+      header: { values: [['<b>Label</b>'], ['Amount']] },
+      cells: {
+        values: [
+          Array.from({ length: 105 }, (_, i) => `Row ${i + 1}`),
+          Array.from({ length: 105 }, (_, i) => i + 0.5),
+        ],
+        format: ['', '.2f'],
+      },
+      domain: { x: [0.52, 1], y: [0, 0.45] },
+    },
+  ],
+  layout: { title: { text: 'Report' }, hiddenlabels: ['Started'] },
+};
+
+test('pie, funnel-area, indicator and table descriptions match Chromium', async ({
+  browserName,
+  context,
+}) => {
+  test.skip(browserName !== 'chromium', 'This package manages Chromium');
+  const expected = await describeInBrowser(
+    context,
+    prepareBrowserFigure(domainDescriptionFigure, true),
+  );
+  expect(expected.tables.map(({ title, total }) => ({ title, total }))).toEqual([
+    { title: 'Channels', total: 2 },
+    { title: 'Process', total: 1 },
+    { title: 'Audit', total: 105 },
+  ]);
+  expect(expected.tables[2]?.rows).toHaveLength(100);
+  expect(expected.tables[2]?.rows[0]).toEqual(['Row 1', '0.50']);
+  expect(expected.traces[2]).toContain('$125');
+  await expect(
+    describeFigure(domainDescriptionFigure, {
+      executablePath: 'missing-chromium',
+      untrusted: true,
+    }),
+  ).resolves.toEqual(expected);
+});
+
 test('descriptions that need layout still use Chromium', async () => {
   const mixed = {
     ...dataDescriptionFigure,
     data: [...dataDescriptionFigure.data, ...figure.data],
   };
-  for (const input of [figure, mixed]) {
+  const auto = { ...domainDescriptionFigure, layout: { template: 'auto' } };
+  for (const input of [figure, mixed, auto]) {
     await expect(describeFigure(input, { executablePath: 'missing-chromium' })).rejects.toThrow(
       /Unable to launch headless Chromium/,
     );

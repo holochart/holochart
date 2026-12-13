@@ -2,16 +2,16 @@ import { isPlainObject } from '@mk7s/holochart-core';
 import { describeDataFigure } from '@mk7s/holochart-runtime/describe-data';
 import { loadRegistry } from './agent.ts';
 import type { FigureDescription } from './browser.ts';
-import { isTileMapTrace } from './figure.ts';
+import { hasDataDescription } from './figure.ts';
 
-/** A map's data can be described before drawing its camera and basemap. */
-export async function describeMapData(json: string): Promise<FigureDescription | undefined> {
+/** Describe traces whose accessibility calculations are independent of the drawn view. */
+export async function describePreparedData(json: string): Promise<FigureDescription | undefined> {
   const { data, layout } = JSON.parse(json) as { data: unknown[]; layout?: unknown };
   if (
     !data.every(
       (trace) =>
         isPlainObject(trace) &&
-        isTileMapTrace(trace['type']) &&
+        hasDataDescription(trace['type']) &&
         typeof trace['geojson'] !== 'string' &&
         trace['styleRules'] === undefined,
     )
