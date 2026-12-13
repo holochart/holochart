@@ -408,7 +408,7 @@ export function resolveModebarButtons(input: ModebarResolveInput): ModebarButton
     names.filter((n) => !removed.has(n)).map(modebarBuiltinButton);
 
   const exportButtons: ModebarBuiltinName[] = ['toImage'];
-  if (input.config?.shareable === true && input.config.untrusted !== true)
+  if (input.config?.untrusted !== true && (input.config?.shareable === true || added.has('share')))
     exportButtons.push('share');
   if (added.has('copyImage')) exportButtons.push('copyImage');
   if (added.has('downloadCsv')) exportButtons.push('downloadCsv');

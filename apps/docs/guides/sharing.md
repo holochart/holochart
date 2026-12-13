@@ -15,6 +15,15 @@ short link. Save the delete token immediately. The service does not show it agai
 with preview rendering enabled also serves a static image. Deleting the chart removes that
 image from the service. It cannot remove copies other services have already saved.
 
+## Share a live chart
+
+Open **Share** beside the chart preview in the playground or a shared viewer. You can copy
+the link, download an image, or copy the chart for slides. The playground also offers
+**Publish…**, which asks you to confirm before it uploads the chart and its data.
+
+In your own Holochart app, enable the modebar button with `config.shareable: true` or add
+`'share'` to `layout.modebar.add` on a trusted figure.
+
 ## Embed a chart in HTML
 
 Choose **Copy web component** in the **Share** menu on a docs example or gallery page. From

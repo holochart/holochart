@@ -225,12 +225,13 @@ Acceptance: that page, with a screenshot for each service.
 
 ### V4-L6 — A Share menu on every chart, with "Open in playground" · P0 · S
 
-- [ ] A modebar Share button, off by default for library users (`config.shareable`), on in the
-      docs, the gallery, the playground and embeds. Its menu: copy link, publish, copy embed code,
-      open in playground, download PNG or SVG, copy for slides (V4-S1).
+- [x] A modebar Share button, off by default for library users (`config.shareable`), on in the
+      docs and gallery. The playground, shared viewer and live iframe expose Share in the viewer
+      beside the chart. The menu offers link, playground, publishing, embed, image and slide
+      actions for the current view.
 - [x] Embed code in two forms: an iframe, and a `<holo-chart>` element (V2-G1) with the jsDelivr
       script.
-- [ ] Every docs example and gallery page gets the menu. V2-I1 lists "Open in playground" links;
+- [x] Every docs example and gallery page gets the menu. V2-I1 lists "Open in playground" links;
       this makes them the same payload as everything else.
 
 Acceptance: from any gallery page, at most three clicks give a working link, embed code or
@@ -259,8 +260,24 @@ Chromium read the generated markup back from its clipboard and verified that geo
 example displayed a read-only snippet that selected all its text on focus. A gallery example
 using an optional trace explained that a standalone component was unavailable. Its existing
 playground handoff still passed. Six sharing browser cases passed against the local docs dev
-server, along with scoped verification, tooling typecheck and the docs lint. The remaining
-work is the configurable modebar menu across surfaces, including hosted iframe embeds.
+server, along with scoped verification, tooling typecheck and the docs lint.
+
+**Modebar and viewer checkpoint (2026-12-13).** Trusted docs examples add Share without
+remounting the chart. Chromium opened the button by its accessible name, decoded the
+gallery's current figure, and verified the button still shared the new trace after an
+example replaced its figure. The docs Share menu remains available for examples that hide
+their modebar. The library modebar still requires an opt-in.
+
+The viewer owns Share outside its opaque renderer. Chromium exercised the published iframe
+shell, checked a copyable URL and both embed snippets with clipboard writes denied, and
+confirmed the renderer remains sandboxed. The private viewer exported PNG, SVG and
+PowerPoint, the playground used its native clipboard for slides, and the oversized classic
+chart reached the publication confirmation without uploading. Published hosts and public
+CDN scripts still need release verification.
+
+Scoped verification passed 388 unit tests. All 30 targeted interaction checks and five
+visual comparisons passed, along with 15 packaged browser checks and one native clipboard
+skip. All 36 API reports and 124 size gates passed.
 
 ### V4-L7 — Share from Python, the CLI and the MCP server · P1 · S
 
@@ -1135,8 +1152,8 @@ matrix needs the named native apps. The offline reload check in V4-F1 and the br
 fixtures in V4-F2 are local follow-ups, and the share handoff in V4-F3 needs publication enabled
 for its final check.
 
-**Queue update (2026-12-13).** The V2-G1 custom element and V4-L6 snippet are verified locally.
-Public jsDelivr verification follows the package release.
+**Queue update (2026-12-13).** The V2-G1 custom element and V4-L6 menus and snippets are verified
+locally. Public jsDelivr verification follows the package release.
 
 Up to four agents per wave, as in `backlog.md`. Items in one cell are independent. The first two
 waves need no server at all.

@@ -17,10 +17,15 @@ const cartesian = (over: Partial<ModebarResolveInput> = {}): ModebarButtonGroup[
 
 describe('resolveModebarButtons', () => {
   it('shows Share only on trusted charts that opt in', () => {
+    const layoutModebar = { add: ['Share'] };
     expect(names(cartesian({ config: { shareable: true } })).flat()).toContain('share');
-    expect(names(cartesian({ config: { shareable: true, untrusted: true } })).flat()).not.toContain(
-      'share',
-    );
+    expect(names(cartesian({ layoutModebar })).flat()).toContain('share');
+    expect(
+      names(cartesian({ layoutModebar, config: { shareable: true, untrusted: true } })).flat(),
+    ).not.toContain('share');
+    expect(
+      names(cartesian({ layoutModebar: { ...layoutModebar, remove: ['share'] } })).flat(),
+    ).not.toContain('share');
     expect(names(cartesian()).flat()).not.toContain('share');
   });
   it('gives the Plotly v2 cartesian defaults', () => {

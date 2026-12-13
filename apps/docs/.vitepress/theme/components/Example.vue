@@ -119,6 +119,8 @@ async function start(): Promise<void> {
     if (stale() || !stage.value) return;
     handle = mod.run(stage.value);
     await handle.ready;
+    if (stale() || !stage.value) return;
+    await rt.enableExampleSharing(stage.value);
     if (!stale()) {
       shareChart = () => stage.value && rt.getExampleChart(stage.value);
       status.value = 'ready';

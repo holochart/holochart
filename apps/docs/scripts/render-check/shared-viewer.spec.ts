@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { PNG } from 'pngjs';
+import { EMBED_HEADERS, embedDocument } from '../../../../deploy/sharing/embed.ts';
 import type * as Holochart from '../../../../packages/holochart/src/index.ts';
 import type { HoloChartElement } from '../../../../packages/holochart/src/element.ts';
 import {
@@ -18,6 +19,11 @@ const options = { holochart: '0.1.0-alpha.0' };
 test.beforeEach(async ({ context, baseURL }) => {
   if (baseURL) await useLocalViewerAssets(context, new URL(baseURL));
 });
+
+async function openShare(page: Page) {
+  await page.getByRole('button', { name: 'Share', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Share chart' })).toBeVisible();
+}
 
 test('the shared route restores a private chart, stays isolated, and downloads PNG, SVG and PowerPoint', async ({
   page,
@@ -72,6 +78,15 @@ test('the shared route restores a private chart, stays isolated, and downloads P
     });
   expect(security).toEqual({ opaque: true, denied: true });
   expect(serverRequests.some((url) => url.includes('outside.invalid'))).toBe(false);
+  await expect(
+    preview.contentFrame().getByRole('button', { name: 'Share', exact: true }),
+  ).toHaveCount(0);
+  await openShare(page);
+  const publishUrl = new URL(`playground/?publish=1#${fragment}`, baseURL);
+  await expect(page.getByRole('link', { name: 'Open playground to publish' })).toHaveAttribute(
+    'href',
+    publishUrl.pathname + publishUrl.search + publishUrl.hash,
+  );
 
   const pngEvent = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download PNG' }).click();
@@ -117,6 +132,71 @@ test('the shared route restores a private chart, stays isolated, and downloads P
   await expect(page).toHaveURL(new URL(`playground/#${fragment}`, baseURL).href);
 });
 
+test('a published iframe provides Share and keeps the renderer isolated', async ({
+  page,
+  baseURL,
+}) => {
+  const base = new URL(baseURL!);
+  const id = 'a'.repeat(43);
+  const route = new URL(`e/${id}`, base);
+  const publicUrl = new URL(`c/${id}`, base).href;
+  const payload = createSharePayload(
+    { data: [{ y: [2, 4] }], layout: { modebar: { add: ['share'] } } },
+    options,
+  );
+  await page.route(route.href, (request) =>
+    request.fulfill({
+      headers: EMBED_HEADERS,
+      body: embedDocument(
+        base.pathname,
+        base.origin,
+        id,
+        { kind: 'live', payload, createdAt: 0, deleteDigest: '' },
+        route.searchParams,
+        { route: 'e', embedOrigin: base.origin },
+      ),
+    }),
+  );
+  await page.route(new URL(`api/shares/${id}`, base).href, (request) =>
+    request.fulfill({ json: { payload, url: publicUrl, embedUrl: route.href } }),
+  );
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: () => Promise.reject(new Error('Clipboard denied')) },
+    });
+  });
+  await page.goto(route.href);
+  const viewer = page.locator('#chart iframe').contentFrame();
+  const plot = viewer.getByTitle('Interactive Holochart');
+  await expect(plot).toHaveAttribute('sandbox', 'allow-scripts');
+  await viewer.getByRole('button', { name: 'Share', exact: true }).click();
+  const dialog = viewer.getByRole('dialog', { name: 'Share chart' });
+  await dialog.getByRole('button', { name: 'Copy public link' }).click();
+  const link = dialog.getByRole('textbox', { name: 'Chart link' });
+  await expect(link).toHaveValue(publicUrl);
+  await link.focus();
+  expect(await link.evaluate((el: HTMLInputElement) => el.selectionEnd)).toBe(publicUrl.length);
+  await dialog.getByRole('button', { name: 'Copy embed code' }).click();
+  expect(await dialog.getByRole('textbox', { name: 'Iframe code' }).inputValue()).toContain(
+    route.href,
+  );
+  await dialog.getByRole('button', { name: 'Copy web component' }).click();
+  await expect(dialog.getByRole('textbox', { name: 'Web component code' })).toHaveValue(
+    /<holo-chart /,
+  );
+  const playground = dialog.getByRole('link', { name: 'Open in playground' });
+  await expect(playground).toHaveAttribute(
+    'href',
+    new URL(`playground/?published=${id}`, base).href,
+  );
+  await expect(playground).toHaveAttribute('target', '_blank');
+  await expect(plot.contentFrame().getByRole('button', { name: 'Share', exact: true })).toHaveCount(
+    0,
+  );
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(dialog).toBeHidden();
+});
+
 test('a shared map loads only its geo add-on and gets local high-resolution data', async ({
   page,
 }) => {
@@ -138,6 +218,7 @@ test('a shared map loads only its geo add-on and gets local high-resolution data
     .poll(() => [...requests].some((url) => url.endsWith('/holochart-geo-base-50m.json')))
     .toBe(true);
   expect([...requests].some((url) => url.endsWith('/holochart-3d.iife.min.js'))).toBe(false);
+  await openShare(page);
   await page.getByRole('button', { name: 'Copy web component' }).click();
   const code = page.getByRole('textbox', { name: 'Web component code' });
   await expect(code).toHaveValue(/holochart-geo\.iife\.min\.js/);
@@ -165,6 +246,7 @@ test('a private figure copies a standalone web component with its data and view'
       uploads.push(request.url());
   });
   await page.goto(`v/#${fragment}`);
+  await openShare(page);
   await page.getByRole('button', { name: 'Copy web component' }).click();
   const markup = await page
     .getByRole('textbox', { name: 'Web component code' })
@@ -244,6 +326,7 @@ test('the viewer explains when the classic scripts cannot embed a trace', async 
     ),
   );
   await page.goto(`v/#${fragment}`);
+  await openShare(page);
   await page.getByRole('button', { name: 'Copy web component' }).click();
   await expect(page.getByRole('status')).toContainText(
     'This figure includes traces that the web component scripts cannot load.',
@@ -290,6 +373,7 @@ test('the JSON playground edits a chart, rewrites its hash, and opens the viewer
     'Edited counts',
   );
   await expect(page).toHaveURL(/playground\/#hc1\./);
+  await openShare(page);
   await page.getByRole('link', { name: 'Open viewer link' }).click();
   await expect(page.getByRole('region', { name: 'Chart description' })).toContainText(
     'Edited counts',
@@ -433,6 +517,7 @@ test('the playground loads bundled sample data into shareable figures', async ({
       })
       .toEqual({ title, types: [traceType], rows });
   }
+  await openShare(page);
   await page.getByRole('link', { name: 'Open viewer link' }).click();
   await expect(preview).toContainText('Generated distributions');
 });
@@ -483,6 +568,7 @@ test('the playground copies and downloads 4:3 slides without giving the frame cl
     'sandbox',
     'allow-scripts',
   );
+  await openShare(page);
   await page.getByRole('button', { name: 'Export options', exact: true }).click();
   const exportOptions = page.getByRole('dialog', { name: 'Export options' });
   await expect(exportOptions.getByText(/PowerPoint defaults to a 16:9 slide/)).toBeVisible();
@@ -526,6 +612,42 @@ test('a gallery example hands off its live chart without uploading', async ({ pa
   await expect(page.getByRole('region', { name: 'Chart description' })).toContainText(
     'scatter chart with 3 traces',
   );
+});
+
+test('the live gallery chart has a native modebar Share button', async ({ page }) => {
+  await page.goto('gallery/example/scatter/basic');
+  const plot = page.locator('.hc-example-stage');
+  await plot.hover();
+  const button = plot
+    .getByRole('toolbar', { name: 'Chart toolbar' })
+    .getByRole('button', { name: 'Share', exact: true });
+  await button.click();
+  const share = page.getByRole('dialog', { name: 'Share chart' });
+  await expect(share.getByRole('button', { name: 'Copy private link' })).toBeEnabled();
+  const href = await share.getByRole('link', { name: 'Open in playground' }).getAttribute('href');
+  const payload = await decodeShareFragment(new URL(href!).hash);
+  expect(payload.figure?.data).toEqual(
+    expect.arrayContaining([expect.objectContaining({ name: 'lines (120 pts)' })]),
+  );
+  await share.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(button).toBeFocused();
+});
+
+test('the modebar Share button follows a changed example figure', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('gallery/example/view3d/flat-to-deep');
+  const plot = page.locator('.hc-example-stage');
+  await plot.hover();
+  const button = plot
+    .getByRole('toolbar', { name: 'Chart toolbar' })
+    .getByRole('button', { name: 'Share', exact: true });
+  await expect(button).toBeVisible();
+  await plot.getByRole('button', { name: 'Flat', exact: true }).click();
+  await button.click();
+  const share = page.getByRole('dialog', { name: 'Share chart' });
+  const href = await share.getByRole('link', { name: 'Open in playground' }).getAttribute('href');
+  const payload = await decodeShareFragment(new URL(href!).hash);
+  expect(payload.figure?.data).toEqual([expect.objectContaining({ type: 'scatter' })]);
 });
 
 test('a gallery example copies web component code from its Share menu', async ({
@@ -692,6 +814,8 @@ test('the classic Share button transfers an oversized chart to another origin wi
     /2,?000 to 2,?800/,
   );
   await expect(playground).toHaveURL('https://mk7s.dev/holochart/playground/?publish=1');
+  await expect(playground.getByRole('dialog', { name: 'Share chart' })).toBeVisible();
+  await expect(playground.getByRole('region', { name: 'Confirm publication' })).toBeVisible();
   expect(await playground.evaluate(() => window.opener === null)).toBe(true);
   expect(
     requests.every(({ method, url }) => method !== 'POST' && !url.includes('Private%20handoff')),

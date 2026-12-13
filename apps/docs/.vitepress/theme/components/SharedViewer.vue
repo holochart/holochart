@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { withBase } from 'vitepress';
 import { isPlainObject, type FigureInput, type Issue } from '@mk7s/holochart-core';
 import {
@@ -51,7 +51,10 @@ const summary = ref<{
 const exporting = ref(false);
 const slidePngRetry = ref(false);
 const exportLook = ref<SlideLook>({});
+const shareDialog = ref<HTMLDialogElement>();
+const shareOpen = ref(false);
 const shareLink = ref('');
+const linkToSelect = ref('');
 const publishedId = ref('');
 const publishedEmbedUrl = ref('');
 const embedded = ref(false);
@@ -60,9 +63,11 @@ const countLink = ref(false);
 const offerPublish = ref(false);
 const publishing = ref(false);
 const expiry = ref(0);
-const published = ref<{ id: string; deleteToken?: string; embedUrl?: string }>();
+const published = ref<{ id: string; url: string; deleteToken?: string; embedUrl?: string }>();
 const embedCode = ref('');
 const componentCode = ref('');
+const publishedViewerUrl = ref('');
+const publicLink = computed(() => published.value?.url ?? publishedViewerUrl.value);
 let canEmbed = false;
 let currentPayload: SharePayload | undefined;
 let deckSource: string | undefined;
@@ -97,6 +102,7 @@ watch(sourceFormat, (format, previous) => {
 
 function stop() {
   clearTimeout(timer);
+  shareDialog.value?.close();
   runningScript?.abort();
   runningScript = undefined;
   cleanThemeListener?.();
@@ -111,6 +117,9 @@ function stop() {
   exporting.value = false;
   slidePngRetry.value = false;
   componentCode.value = '';
+  embedCode.value = '';
+  linkToSelect.value = '';
+  offerPublish.value = false;
   canEmbed = false;
   currentPayload = undefined;
   deckSource = undefined;
@@ -161,6 +170,7 @@ function show(payload: SharePayload) {
             status.value = '';
             summary.value = data.description;
             canEmbed = data.canEmbed === true;
+            if (offerPublish.value) openShare();
             if (embedded.value)
               window.parent.postMessage({ type: 'holochart:viewer-ready' }, location.origin);
             break;
@@ -264,6 +274,7 @@ async function openFragment() {
   fragment.value = location.hash;
   publishedId.value = '';
   publishedEmbedUrl.value = '';
+  publishedViewerUrl.value = '';
   status.value = 'Opening shared chart…';
   try {
     const query = new URLSearchParams(location.search);
@@ -314,6 +325,7 @@ async function openFragment() {
       payload = decodeSharePayload(result.payload);
       if (typeof result.embedUrl === 'string') publishedEmbedUrl.value = result.embedUrl;
       deckSource = publishedUrl(result.url, id);
+      publishedViewerUrl.value = deckSource ?? new URL(withBase(`/c/${id}`), location.origin).href;
     } else payload = createSharePayload(sample, { holochart: packageInfo.version });
     if (attempt !== generation) return;
     publishedId.value = id ?? '';
@@ -331,6 +343,8 @@ async function openFragment() {
     show(payload);
     if (playground && query.get('publish') === '1') offerPublish.value = true;
     if (playground) await setPlaygroundLink(payload, attempt, false);
+    else if (fragment.value)
+      shareLink.value = new URL(withBase('/v/') + fragment.value, location.origin).href;
   } catch (error) {
     if (attempt === generation) status.value = errorText(error);
   }
@@ -430,11 +444,9 @@ async function loadSample() {
 
 function playgroundUrl() {
   const route = withBase('/playground/');
-  return !summary.value
-    ? route
-    : publishedId.value
-      ? `${route}?published=${publishedId.value}`
-      : route + fragment.value;
+  if (publishedId.value)
+    return new URL(`${route}?published=${publishedId.value}`, publishedViewerUrl.value).href;
+  return route + fragment.value;
 }
 
 async function publish() {
@@ -455,9 +467,16 @@ async function publish() {
     const result = await response.json().catch(() => ({}));
     if (!response.ok || typeof result.id !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(result.id))
       throw new Error(result.error ?? 'Publishing is not available on this host.');
-    published.value = { id: result.id, deleteToken: result.deleteToken, embedUrl: result.embedUrl };
-    if (currentPayload === payload)
-      deckSource = new URL(withBase(`/c/${result.id}`), location.origin).href;
+    const url =
+      publishedUrl(result.url, result.id) ??
+      new URL(withBase(`/c/${result.id}`), location.origin).href;
+    published.value = {
+      id: result.id,
+      url,
+      deleteToken: result.deleteToken,
+      embedUrl: result.embedUrl,
+    };
+    if (currentPayload === payload) deckSource = url;
     offerPublish.value = false;
     feedback.value = result.existing
       ? 'This chart was already published. Its owner keeps the delete token.'
@@ -553,13 +572,22 @@ async function copySlide(pngOnly = false) {
   feedback.value = copied.message;
 }
 
-async function copy() {
+function openShare() {
+  const dialog = shareDialog.value;
+  if (!dialog || dialog.open) return;
+  dialog.showModal();
+  shareOpen.value = true;
+}
+
+async function copyLink(url: string, isPublic = false) {
+  linkToSelect.value = '';
   try {
-    await navigator.clipboard.writeText(shareLink.value);
-    if (countLink.value) countPrivateLink();
-    feedback.value = 'Private link copied.';
+    await navigator.clipboard.writeText(url);
+    if (!isPublic && countLink.value) countPrivateLink();
+    feedback.value = isPublic ? 'Public link copied.' : 'Private link copied.';
   } catch {
-    feedback.value = 'Could not copy automatically. Use the viewer link to copy its URL.';
+    linkToSelect.value = url;
+    feedback.value = 'Select the link to copy its URL.';
   }
 }
 
@@ -633,92 +661,13 @@ onBeforeUnmount(() => {
   >
     <header v-if="!embedded" class="viewer-toolbar">
       <h1>{{ playground ? 'Chart playground' : themeOnly ? 'Shared theme' : 'Shared chart' }}</h1>
-      <div class="viewer-actions">
-        <a v-if="themeOnly" :href="withBase('/themes/builder/')">Build another theme</a>
-        <a v-else-if="!playground" :href="playgroundUrl()">Open in playground</a>
-        <a v-if="playground && shareLink" :href="shareLink">Open viewer link</a>
-        <button v-if="playground && shareLink" type="button" @click="copy">
-          Copy private link
-        </button>
-        <label v-if="playground && shareLink"
-          ><input v-model="countLink" type="checkbox" /> Include this action in anonymous
-          totals</label
-        >
-        <button
-          v-if="playground"
-          type="button"
-          :disabled="!summary || publishing || themeOnly"
-          @click="offerPublish = !offerPublish"
-        >
-          Publish…
-        </button>
-        <button type="button" :disabled="!summary || exporting" @click="download('png')">
-          Download PNG
-        </button>
-        <button type="button" :disabled="!summary || exporting" @click="download('svg')">
-          Download SVG
-        </button>
-        <button type="button" :disabled="!summary || exporting" @click="download('pptx')">
-          Download PowerPoint
-        </button>
-        <SlideExportOptions v-model="exportLook" :disabled="!summary || exporting" />
-        <button type="button" :disabled="!summary || exporting" @click="copySlide()">
-          Copy for slides
-        </button>
-        <button v-if="slidePngRetry" type="button" :disabled="exporting" @click="copySlide(true)">
-          Copy slide as PNG only
-        </button>
-        <button v-if="publishedId && !published" type="button" @click="copyEmbed">
-          Copy embed code
-        </button>
-        <button type="button" :disabled="!summary || themeOnly" @click="copyComponent">
-          Copy web component
-        </button>
-      </div>
+      <a v-if="themeOnly" :href="withBase('/themes/builder/')">Build another theme</a>
     </header>
     <p v-if="themeOnly && !embedded" class="viewer-notice">
       This link contains a theme, not the data for a chart. The chart below is a sample.
     </p>
     <p v-if="status" class="viewer-notice" role="status">{{ status }}</p>
-    <p v-if="feedback" class="viewer-notice" role="status">{{ feedback }}</p>
-    <section v-if="offerPublish" class="viewer-notice" aria-label="Confirm publication">
-      <p>
-        Publishing uploads the entire figure and its data. Anyone with the link can view and
-        download it.
-      </p>
-      <label for="publish-expiry">Public link expiry</label>
-      <select id="publish-expiry" v-model="expiry">
-        <option :value="0">No expiry</option>
-        <option :value="86400">One day</option>
-        <option :value="2592000">Thirty days</option>
-      </select>
-      <button type="button" :disabled="publishing" @click="publish">Upload public chart</button>
-      <button type="button" :disabled="publishing" @click="offerPublish = false">Cancel</button>
-    </section>
-    <section v-if="published" class="viewer-notice" aria-label="Published link">
-      <a :href="withBase(`/c/${published.id}`)">Open public link</a>
-      <button type="button" @click="copyEmbed">Copy embed code</button>
-      <template v-if="published.deleteToken">
-        <p>Save this delete token. It is only shown after publishing.</p>
-        <code>{{ published.deleteToken }}</code>
-        <button type="button" :disabled="publishing" @click="removePublished">
-          Delete public chart
-        </button>
-      </template>
-    </section>
-    <label v-if="embedCode" class="viewer-notice"
-      >Iframe code
-      <input readonly :value="embedCode" @focus="($event.target as HTMLInputElement).select()"
-    /></label>
-    <label v-if="componentCode" class="viewer-notice viewer-component-code"
-      >Web component code
-      <textarea
-        readonly
-        rows="5"
-        :value="componentCode"
-        @focus="($event.target as HTMLTextAreaElement).select()"
-      />
-    </label>
+    <p v-if="feedback && !shareOpen" class="viewer-notice" role="status">{{ feedback }}</p>
     <div class="viewer-content" :class="{ 'viewer-compare': originalPlotly }">
       <section v-if="playground" class="viewer-editor" aria-label="Figure editor">
         <form class="viewer-actions" @submit.prevent="loadSample">
@@ -756,7 +705,155 @@ onBeforeUnmount(() => {
       </section>
       <section class="viewer-pane">
         <h2 v-if="originalPlotly">Holochart</h2>
-        <div ref="host" class="viewer-plot" aria-label="Chart preview" />
+        <div class="viewer-preview">
+          <div ref="host" class="viewer-plot" aria-label="Chart preview" />
+          <button
+            v-if="summary"
+            type="button"
+            class="viewer-share-button"
+            aria-haspopup="dialog"
+            @click="openShare"
+          >
+            Share
+          </button>
+        </div>
+        <dialog
+          ref="shareDialog"
+          aria-label="Share chart"
+          class="viewer-share"
+          @close="shareOpen = false"
+        >
+          <div class="viewer-share-heading">
+            <h2>Share chart</h2>
+            <form method="dialog"><button type="submit" autofocus>Close</button></form>
+          </div>
+          <div class="viewer-actions">
+            <a
+              v-if="!playground && !themeOnly"
+              :href="playgroundUrl()"
+              :target="embedded ? '_blank' : undefined"
+              rel="noopener"
+              >Open in playground</a
+            >
+            <a v-if="playground && shareLink" :href="shareLink">Open viewer link</a>
+            <a
+              v-if="!playground && !themeOnly && shareLink"
+              :href="withBase('/playground/?publish=1') + fragment"
+              :target="embedded ? '_blank' : undefined"
+              rel="noopener"
+              >Open playground to publish</a
+            >
+            <button v-if="shareLink" type="button" @click="copyLink(shareLink)">
+              Copy private link
+            </button>
+            <label v-if="playground && shareLink"
+              ><input v-model="countLink" type="checkbox" /> Include this action in anonymous
+              totals</label
+            >
+            <a
+              v-if="publicLink"
+              :href="publicLink"
+              :target="embedded ? '_blank' : undefined"
+              rel="noopener"
+              >Open public link</a
+            >
+            <button v-if="publicLink" type="button" @click="copyLink(publicLink, true)">
+              Copy public link
+            </button>
+            <button v-if="publicLink" type="button" @click="copyEmbed">Copy embed code</button>
+            <button
+              v-if="playground && !themeOnly"
+              type="button"
+              :disabled="!summary || publishing"
+              @click="offerPublish = !offerPublish"
+            >
+              Publish…
+            </button>
+            <button v-if="!themeOnly" type="button" :disabled="!summary" @click="copyComponent">
+              Copy web component
+            </button>
+          </div>
+          <section v-if="offerPublish" class="viewer-share-result" aria-label="Confirm publication">
+            <p>
+              Publishing uploads the entire figure and its data. Anyone with the link can view and
+              download it.
+            </p>
+            <label for="publish-expiry">Public link expiry</label>
+            <select id="publish-expiry" v-model="expiry">
+              <option :value="0">No expiry</option>
+              <option :value="86400">One day</option>
+              <option :value="2592000">Thirty days</option>
+            </select>
+            <button type="button" :disabled="publishing" @click="publish">
+              Upload public chart
+            </button>
+            <button type="button" :disabled="publishing" @click="offerPublish = false">
+              Cancel
+            </button>
+          </section>
+          <section
+            v-if="published?.deleteToken"
+            class="viewer-share-result"
+            aria-label="Published link"
+          >
+            <p>Save this delete token. It is only shown after publishing.</p>
+            <code>{{ published.deleteToken }}</code>
+            <button type="button" :disabled="publishing" @click="removePublished">
+              Delete public chart
+            </button>
+          </section>
+          <div class="viewer-actions viewer-export-actions">
+            <button type="button" :disabled="!summary || exporting" @click="download('png')">
+              Download PNG
+            </button>
+            <button type="button" :disabled="!summary || exporting" @click="download('svg')">
+              Download SVG
+            </button>
+            <button type="button" :disabled="!summary || exporting" @click="download('pptx')">
+              Download PowerPoint
+            </button>
+            <SlideExportOptions v-model="exportLook" :disabled="!summary || exporting" />
+            <button type="button" :disabled="!summary || exporting" @click="copySlide()">
+              Copy for slides
+            </button>
+            <button
+              v-if="slidePngRetry"
+              type="button"
+              :disabled="exporting"
+              @click="copySlide(true)"
+            >
+              Copy slide as PNG only
+            </button>
+          </div>
+          <p v-if="feedback && shareOpen" class="viewer-share-result" role="status">
+            {{ feedback }}
+          </p>
+          <label v-if="linkToSelect" class="viewer-share-result">
+            Chart link
+            <input
+              readonly
+              :value="linkToSelect"
+              @focus="($event.target as HTMLInputElement).select()"
+            />
+          </label>
+          <label v-if="embedCode" class="viewer-share-result">
+            Iframe code
+            <input
+              readonly
+              :value="embedCode"
+              @focus="($event.target as HTMLInputElement).select()"
+            />
+          </label>
+          <label v-if="componentCode" class="viewer-share-result">
+            Web component code
+            <textarea
+              readonly
+              rows="5"
+              :value="componentCode"
+              @focus="($event.target as HTMLTextAreaElement).select()"
+            />
+          </label>
+        </dialog>
       </section>
       <section v-if="originalPlotly" class="viewer-pane">
         <h2>Plotly</h2>
@@ -818,6 +915,7 @@ onBeforeUnmount(() => {
   font-weight: 650;
 }
 .shared-viewer button,
+.viewer-toolbar a,
 .viewer-actions a {
   border: 1px solid var(--vp-c-divider);
   border-radius: 6px;
@@ -880,16 +978,49 @@ onBeforeUnmount(() => {
   color: var(--vp-c-text-1);
   font-family: monospace;
 }
-.viewer-component-code {
+.viewer-preview {
+  position: relative;
+}
+.viewer-share-button {
+  position: absolute;
+  inset-inline-end: 8px;
+  inset-block-end: 8px;
+}
+.viewer-share {
+  margin: auto;
+  width: min(calc(100% - 24px), 34rem);
+  max-height: calc(100% - 24px);
+  padding: 16px;
+  overflow: auto;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  color: var(--vp-c-text-1);
+  background: var(--vp-c-bg);
+}
+.viewer-share-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.viewer-export-actions,
+.viewer-share-result {
+  margin-top: 12px;
+}
+label.viewer-share-result {
   display: grid;
   gap: 4px;
 }
-.viewer-component-code textarea {
+.viewer-share-result input,
+.viewer-share-result textarea {
   width: 100%;
-  resize: vertical;
+  padding: 4px;
   font-family: monospace;
   background: var(--vp-c-bg-soft);
   color: var(--vp-c-text-1);
+}
+.viewer-share-result textarea {
+  resize: vertical;
 }
 .viewer-notice,
 .viewer-summary,
