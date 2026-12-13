@@ -109,8 +109,7 @@ export function addObject(
   const invalidate = (): void => runtime.root?.invalidate();
   const entry: Anchored = {
     object,
-    subplot: full.subplot,
-    scale: full.scale,
+    ...full,
     anchor,
     options: full,
     invalidate,
