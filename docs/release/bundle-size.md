@@ -274,6 +274,7 @@ Sizes are **minified + gzipped**, in decimal kB (1 kB = 1000 bytes, size-limit's
 | `@mk7s/holochart PowerPoint export (on demand)`            | `dist/holochart-pptx-export.js`, fetched only when exporting a PowerPoint deck                           | 10 kB    |
 | `@mk7s/holochart slide export companion IIFE (…)`          | `dist/holochart-slides.iife.min.js`, loaded by Share for export options and clipboard actions            | 3 kB     |
 | `@mk7s/holochart description and table companion IIFE (…)` | `dist/holochart-a11y.iife.min.js`, loaded when a chart needs a description, insights or table            | 7 kB     |
+| `@mk7s/holochart trace keyboard companion IIFE (…)`        | `dist/holochart-keyboard.iife.min.js`, loaded when a chart needs its trace keyboard stops                | 3.1 kB   |
 | `PDF export (lazy chunks of core + scatter)`               | Optional PDF renderer and its dependencies, not loaded with the text engine                              | 260 kB   |
 | `@mk7s/holochart-export (entire Node entry)`               | Chromium glue plus figure validation, conversion, schema and sharing, with dependencies external         | 12.5 kB  |
 | `@mk7s/holochart-mcp (Node glue only)`                     | MCP server handlers and adapters, with dependencies and generated catalog files excluded                 | 7.5 kB   |

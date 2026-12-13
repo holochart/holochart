@@ -17,17 +17,12 @@
  *
  * Every reported violation fails its test. Run the audit with `pnpm test:interaction axe.spec.ts`.
  */
-import { createRequire } from 'node:module';
 import { expect, test, type Page } from '@playwright/test';
 import type { AxeResults, ContextObject, ImpactValue, Result, RunOptions } from 'axe-core';
 import { TEST_CONTAINER_ID } from '../../apps/sandbox/src/test-protocol.ts';
+import { AXE_SCRIPT, AXE_TAGS } from '../helpers/axe.ts';
 import { openExample, parkPointer } from '../visual/harness.ts';
 import { openInteraction } from './helpers.ts';
-
-/** axe-core's browser build, injected into the page. */
-const AXE_SCRIPT = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
-
-const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'];
 
 /**
  * How an example is opened: `test` is the sandbox's test mode (`&test=1`, as the visual suite
@@ -47,14 +42,19 @@ interface Sample {
 const SAMPLES: readonly Sample[] = [
   { id: 'scatter/basic', mode: 'test', covers: 'scatter, legend, modebar' },
   { id: 'bar/grouped', mode: 'test', covers: 'bar' },
+  { id: 'candlestick/basic', mode: 'test', covers: 'price series and range slider' },
   { id: 'pie/donut', mode: 'test', covers: 'pie' },
   { id: 'heatmap/basic', mode: 'test', covers: 'heatmap, colorbar' },
+  { id: 'image/rgb', mode: 'test', covers: 'RGB image' },
   { id: 'histogram/overlay', mode: 'test', covers: 'histogram' },
   { id: 'box/grouped', mode: 'test', covers: 'box' },
   { id: 'sunburst/basic', mode: 'test', covers: 'sunburst' },
   { id: 'treemap/pathbar', mode: 'test', covers: 'treemap, path bar' },
+  { id: 'icicle/basic', mode: 'test', covers: 'icicle hierarchy' },
   { id: 'sankey/basic', mode: 'test', covers: 'sankey' },
   { id: 'parcoords/basic', mode: 'test', covers: 'parallel coordinates' },
+  { id: 'parcats/basic', mode: 'test', covers: 'parallel categories' },
+  { id: 'splom/iris', mode: 'test', covers: 'scatterplot matrix' },
   { id: 'polar/radar', mode: 'test', covers: 'polar' },
   { id: 'graph/groups', mode: 'test', covers: 'network graph, legend of groups' },
   { id: 'graph/layered', mode: 'test', covers: 'layered graph with box nodes' },
@@ -62,6 +62,8 @@ const SAMPLES: readonly Sample[] = [
   { id: 'scatter3d/basic', mode: 'test', covers: '3D scatter' },
   { id: 'surface/basic', mode: 'test', covers: 'surface' },
   { id: 'graph3d/preset', mode: 'test', covers: '3D network graph' },
+  { id: 'scattergeo/basic', mode: 'test', covers: 'geographic points' },
+  { id: 'choropleth/basic', mode: 'test', covers: 'geographic regions' },
   { id: 'table/basic', mode: 'test', covers: 'table trace' },
   { id: 'indicator/gauge', mode: 'test', covers: 'indicator' },
   { id: 'timeseries/range-slider', mode: 'test', covers: 'range slider, range selector' },
@@ -95,6 +97,7 @@ const KEYBOARD_SAMPLES: readonly Sample[] = SAMPLES.filter((s) =>
     // A node of a graph, and of a chord diagram (G10: one chunk for the graph package).
     '_dev/keyboard-graph',
     'chord/groups',
+    'choropleth/basic',
   ].includes(s.id),
 );
 
@@ -132,7 +135,7 @@ async function audit(page: Page, container: string): Promise<AxeResults> {
       };
       return axe.run(context, options);
     },
-    [container, TAGS] as const,
+    [container, AXE_TAGS] as const,
   );
 }
 

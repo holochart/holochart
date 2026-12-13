@@ -90,11 +90,11 @@ def build_assets(package: Path) -> None:
         for script in scripts
     ]
     offline_extras = ""
-    # Old bundles have these features inline already. With a split bundle, keep its companions
-    # local to the widget so raster export and selection editing still work without a CDN.
+    # Keep available classic companions local to the widget so its features work offline.
     for chunk, hook, global_name in (
         ("raster", "provideRasterExport", "HolochartRaster"),
         ("selection", "provideSelectionView", "HolochartSelection"),
+        ("keyboard", "provideTraceKeyboard", "HolochartKeyboard"),
     ):
         entry = dist / f"holochart-{chunk}.iife.min.js"
         if entry.is_file():

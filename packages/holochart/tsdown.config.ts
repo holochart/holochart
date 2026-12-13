@@ -76,25 +76,20 @@ function scriptTraceRendererPlugin() {
   };
 }
 
-/** The 2D trace packages' loaders of their accessibility chunks (`src/a11y-loader.ts`, S2.14). */
-const TRACE_A11Y_LOADER = /[\\/]traces-(?!3d[\\/])[\w-]+[\\/]src[\\/]a11y-loader\.ts$/;
+/** The loaders supplied by the classic trace keyboard companion. */
+const TRACE_A11Y_LOADER = /[\\/]traces-(?:finance|hier|sci|stats)[\\/]src[\\/]a11y-loader\.ts$/;
 
 /**
- * 2D script only: leave out the trace packages' lazily loaded accessibility chunks (the keyboard
- * stops of the hierarchy, flow, statistical, grid, polar and funnelarea traces, backlog S2.14).
- * A single-file script would inline them (about 2.9 kB min+gz), which its size budget has no room
- * for (docs/release/bundle-size.md); their loaders become no-ops, so those traces have no
- * `a11y` and keyboard navigation skips them, as before S2.14. The ESM build loads the chunks on a
- * chart's first keyboard focus, and the 3D add-on carries the 3D package's chunk. Remove this
- * plugin from the 2D script's build to ship them in it.
+ * The classic build resolves all 2D keyboard builders from one sibling script. Each trace
+ * still passes the same dependencies as its ESM loader.
  */
-function scriptWithoutTraceA11yPlugin() {
+function scriptTraceKeyboardPlugin() {
+  const loader = JSON.stringify(source('./src/iife/trace-keyboard.ts'));
   return {
-    name: 'holochart:script-without-trace-a11y',
+    name: 'holochart:script-trace-keyboard',
     load: {
       filter: { id: TRACE_A11Y_LOADER },
-      handler: () =>
-        'export const lazyA11y = () => undefined;\nexport const gridA11y = undefined;\n',
+      handler: () => `export { lazyA11y, gridA11y } from ${loader};`,
     },
   };
 }
@@ -198,7 +193,7 @@ export default defineConfig([
       financeScriptStreamPlugin(),
       financeScriptViewPlugin(),
       basicScriptWorkerPlugin(),
-      scriptWithoutTraceA11yPlugin(),
+      scriptTraceKeyboardPlugin(),
       iife2DPlugin(source('./src/iife/host.ts')),
       classicCompressPlugin('holochart.iife.min.js'),
     ],
@@ -221,6 +216,18 @@ export default defineConfig([
     },
     deps: { neverBundle: ['@mk7s/holochart-core'], onlyBundle: false },
     inputOptions: SOURCE_CONDITIONS,
+    plugins: [...productionPlugins()],
+  },
+  {
+    entry: { 'holochart-keyboard': '../../scripts/build/iife-keyboard-entry.ts' },
+    format: 'iife',
+    globalName: 'HolochartKeyboard',
+    platform: 'browser',
+    target: 'es2022',
+    minify: true,
+    dts: false,
+    clean: false,
+    outputOptions: { entryFileNames: '[name].iife.min.js' },
     plugins: [...productionPlugins()],
   },
   {

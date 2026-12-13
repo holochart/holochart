@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { PNG } from 'pngjs';
 import type { ToImageOptions } from '../../packages/runtime/src/export/types.ts';
+import { AXE_SCRIPT, AXE_TAGS } from '../helpers/axe.ts';
 
 interface Harness {
   ready: Promise<unknown>;
@@ -21,6 +22,28 @@ async function start(page: Page, search = '') {
     (window as unknown as { mapHarness: Harness }).mapHarness.ready.then(() => true),
   );
 }
+
+test('tile map chrome and attribution pass axe with a locally served basemap', async ({ page }) => {
+  const tile = new PNG({ width: 256, height: 256 });
+  tile.data.fill(255);
+  const body = PNG.sync.write(tile);
+  await page.route('**/fixture-tiles/**', (route) =>
+    route.fulfill({ body, contentType: 'image/png' }),
+  );
+  await start(page, '?tiles');
+  await expect(page.getByText('Local tile fixture')).toBeVisible();
+  await page.addScriptTag({ path: AXE_SCRIPT });
+  const results = await page.evaluate(async (tags) => {
+    const axe = (window as unknown as { axe: typeof import('axe-core') }).axe;
+    return axe.run('#chart', { runOnly: { type: 'tag', values: tags } });
+  }, AXE_TAGS);
+  await test.info().attach('axe results', {
+    body: JSON.stringify(results, null, 2),
+    contentType: 'application/json',
+  });
+  expect(results.passes.length).toBeGreaterThan(0);
+  expect(results.violations).toEqual([]);
+});
 
 test('renders a local tile and Holochart marker, hovers, pans, and releases the map context', async ({
   page,

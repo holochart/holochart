@@ -89,7 +89,7 @@ export async function servePage(
     }
     if (url.pathname === '/') {
       await route.fulfill({
-        contentType: 'text/html',
+        contentType: 'text/html; charset=utf-8',
         ...(contentSecurityPolicy && {
           headers: { 'content-security-policy': contentSecurityPolicy },
         }),

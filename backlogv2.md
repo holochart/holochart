@@ -2470,16 +2470,25 @@ Acceptance: only `sendDataToCloud` and `editInChartStudio` remain in the unsuppo
 
 Acceptance: the attributes render as in Plotly's shape and selection examples.
 
-### V2-F5 — Keyboard reach for every trace and every build · P0 · M
+### V2-F5 — Keyboard reach for every trace and every build · P0 · M · 🟡 Partly done (2026-12-12)
 
-Evidence: the script-tag build has no 2D keyboard stops; `surface`, `mesh3d`, `cone`,
-`streamtube`, `isosurface`, `volume` and `bar3d` have no point stops; `image`, `splom`, `table`
-and `indicator` are not navigable (B:481-491). WebKit has a `fixme` at
-`tests/interaction/keyboard.spec.ts:87`.
-
-- [ ] Point or region stops for each trace above; the lazy keyboard chunk in the IIFE build.
-- [ ] Extend the axe sample to every chart family and shrink its allow-list.
+- [ ] Point or region stops for `surface`, `mesh3d`, `cone`, `streamtube`, `isosurface`,
+      `volume`, `bar3d`, `image`, `splom`, `table` and `indicator`. The existing 3D view
+      keys are covered separately.
+- [x] Load the existing 2D trace stops on demand in the script-tag build.
+- [x] Extend the axe sample across chart families and check every reported violation.
 - [ ] A screen-reader pass with VoiceOver and NVDA, recorded like the browser checklist.
+
+**Classic keyboard and axe coverage (2026-12-12).** The classic script shares one 2,735-byte
+gzipped keyboard download for statistical, grid, polar, hierarchy and funnel-area stops.
+Histogram and treemap stops passed in Chromium, Firefox and WebKit. The offline Python widget
+and inline browser export include the companion. The main classic script measured 712,380 bytes
+gzipped against the existing 712,500-byte limit. All 52 size checks passed.
+
+The Chromium axe suite passed 43 checks and the local tile-map fixture passed its own audit.
+The new checks cover candlesticks, images, icicles, parallel categories, scatterplot matrices,
+geographic points and regions, and tile-map attribution. The audits cover chart DOM and
+controls. VoiceOver and NVDA sessions still need users and the named platforms.
 
 Acceptance: every registered trace type has a keyboard spec, and the stated WCAG 2.1 AA claim
 names what was tested.

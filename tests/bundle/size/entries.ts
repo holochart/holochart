@@ -1359,6 +1359,12 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     file: 'packages/holochart/dist/holochart-a11y.iife.min.js',
   },
   {
+    id: 'iife-keyboard',
+    name: '@mk7s/holochart trace keyboard companion IIFE (on demand)',
+    limit: '3.1 kB',
+    file: 'packages/holochart/dist/holochart-keyboard.iife.min.js',
+  },
+  {
     id: 'mcp',
     name: '@mk7s/holochart-mcp (Node glue only)',
     limit: '7.5 kB',

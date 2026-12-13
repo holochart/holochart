@@ -3,6 +3,66 @@ import type * as Holochart from '../../packages/holochart/src/index.ts';
 import { BUNDLE, mapSources, ORIGIN, requireBuilt, servePage } from './iife-page.ts';
 
 const ACCESS = 'holochart-a11y.iife.min.js';
+const KEYBOARD = 'holochart-keyboard.iife.min.js';
+
+test('classic histograms and treemaps share the keyboard companion on demand', async ({ page }) => {
+  requireBuilt(BUNDLE, ACCESS, KEYBOARD);
+  const sources = mapSources(BUNDLE);
+  expect(sources.some((file) => /traces-(finance|hier|sci|stats)\/src\/a11y\.ts$/.test(file))).toBe(
+    false,
+  );
+  const { errors, requests } = await servePage(page);
+  await page.goto(ORIGIN);
+  await page.evaluate(async () => {
+    const hc = (window as unknown as { Holochart: typeof Holochart }).Holochart;
+    const root = document.getElementById('root')!;
+    root.style.cssText = 'width:640px;height:400px';
+    const flow = document.createElement('div');
+    flow.id = 'hierarchy';
+    flow.style.cssText = root.style.cssText;
+    root.after(flow);
+    await Promise.all([
+      hc.createChart(root, {
+        data: [
+          {
+            type: 'histogram',
+            name: 'Orders',
+            x: [1, 1, 2, 3, 3, 3],
+            xbins: { start: 0.5, size: 1 },
+          },
+        ],
+      }).ready,
+      hc.createChart(flow, {
+        data: [
+          {
+            type: 'treemap',
+            name: 'Departments',
+            labels: ['All', 'Sales', 'Design'],
+            parents: ['', 'All', 'All'],
+            values: [5, 3, 2],
+            branchvalues: 'total',
+          },
+        ],
+      }).ready,
+    ]);
+  });
+  const keyboardRequests = () => requests.filter((url) => url.endsWith(KEYBOARD));
+  expect(keyboardRequests()).toEqual([]);
+  await page.locator('#root .holochart-focus').focus();
+  const histogramLive = page.locator('#root .holochart-live');
+  await page.keyboard.press('ArrowRight');
+  await expect(histogramLive).toHaveText('Orders: (1, 2), 1 of 3.');
+  await page.keyboard.press('ArrowRight');
+  await expect(histogramLive).toHaveText('Orders: (2, 1), 2 of 3.');
+  await page.locator('#hierarchy .holochart-focus').focus();
+  await page.keyboard.press('ArrowRight');
+  const hierarchyLive = page.locator('#hierarchy .holochart-live');
+  await expect(hierarchyLive).toContainText('All');
+  await page.keyboard.press('ArrowDown');
+  await expect(hierarchyLive).toContainText('Sales');
+  expect(keyboardRequests()).toHaveLength(1);
+  expect(errors).toEqual([]);
+});
 
 test('classic summaries, insight facts and tables share one on-demand download', async ({
   page,

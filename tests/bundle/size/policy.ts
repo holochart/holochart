@@ -1389,6 +1389,14 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
       'V4-L keeps chart descriptions, insights and the visible data table in a companion first used when their output is requested. It weighed 6.58 kB minified plus level-9 gzip. The initial classic script keeps its existing budget.',
   },
   {
+    id: 'iife-keyboard',
+    from: 'new',
+    to: '3.1 kB',
+    date: '2026-12-12',
+    cause:
+      'V2-F5 ships the classic trace keyboard builders as an on-demand companion. The built companion measures 2.73 kB minified plus level-9 gzip. The initial classic script keeps its existing budget.',
+  },
+  {
     id: 'mcp',
     from: 'new',
     to: '7.5 kB',

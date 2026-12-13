@@ -15,7 +15,7 @@ export function scriptAssetBasePlugin() {
     load(id: string) {
       if (id === `\0${SCRIPT_ASSET_BASE}`)
         return `import { SCRIPT_URL } from ${JSON.stringify(FONT_SCRIPT)};
-export function scriptAssetURL(file) { return new URL(file, SCRIPT_URL ?? document.baseURI); }`;
+export function scriptAssetURL(file, doc = document) { return new URL(file, SCRIPT_URL ?? doc.baseURI); }`;
     },
   };
 }

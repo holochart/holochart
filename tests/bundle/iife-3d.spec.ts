@@ -341,10 +341,8 @@ test('3D pies without the 3D add-on draw flat, with one warning', async ({ page 
   expect(warnings).toEqual([expect.stringContaining('holochart-3d.iife.min.js')]);
 });
 
-test('script build: 3D keyboard access comes with the add-on, 2D families are left out', async ({
-  page,
-}) => {
-  const { errors } = await servePage(page, [BUNDLE, BUNDLE_3D]);
+test('script build: 3D and 2D keyboard access use their own bundles', async ({ page }) => {
+  const { errors, requests } = await servePage(page, [BUNDLE, BUNDLE_3D]);
   await page.goto(`${ORIGIN}/`);
   const draw = (data: object[]) =>
     page.evaluate(async (traces) => {
@@ -359,24 +357,25 @@ test('script build: 3D keyboard access comes with the add-on, 2D families are le
       return ((await w.chart.describe())?.traces ?? []) as string[];
     }, data);
   const live = page.locator('.holochart-live');
+  const keyboardRequests = () =>
+    requests.filter((url) => url.endsWith('/holochart-keyboard.iife.min.js'));
 
   // The 3D chunk is inlined in the add-on: descriptions, point stops and the scene's view keys.
   const [described] = await draw([
     { type: 'scatter3d', name: 'P', x: [1, 2], y: [3, 4], z: [5, 6] },
   ]);
-  // (The test page declares no charset, so the dashes between the range ends are not compared.)
-  expect(described).toMatch(/^3D scatter 'P': 2 points; x 1.+2; y 3.+4; z 5.+6\.$/);
+  expect(described).toBe("3D scatter 'P': 2 points; x 1–2; y 3–4; z 5–6.");
   await page.locator('.holochart-focus').focus();
   await page.keyboard.press('ArrowRight');
   await expect(live).toHaveText(/^P: x: 1, y: 3, z: 5, point 1 of 2\./);
   await page.keyboard.press('Shift+ArrowRight');
   await expect(live).toHaveText(/^View rotated\./);
+  expect(keyboardRequests()).toEqual([]);
 
-  // The 2D script leaves the 2D packages' accessibility chunks out (its size budget, S2.14): a
-  // sunburst has no stops there yet, and navigation says so.
   await draw([{ type: 'sunburst', labels: ['A', 'B'], parents: ['', 'A'], values: [2, 1] }]);
   await page.locator('.holochart-focus').focus();
   await page.keyboard.press('ArrowRight');
-  await expect(live).toHaveText(/^No data points to explore\./);
+  await expect(live).toHaveText('trace 0: A, 2, level 1, 1 of 1, children: 1.');
+  expect(keyboardRequests()).toHaveLength(1);
   expect(errors).toEqual([]);
 });

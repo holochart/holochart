@@ -16,25 +16,28 @@ export function classicCompressPlugin(file: string) {
       const index = bundle[mapFile];
       if (entry?.type !== 'chunk' || index?.type !== 'asset')
         throw new Error(`The classic compression pass needs ${file} and its source map.`);
-      const result = await minify(
-        { [file]: entry.code },
-        {
-          ecma: 2022,
-          compress: { passes: 4 },
-          mangle: { toplevel: false },
-          format: { comments: 'some' },
-          sourceMap: {
-            content:
-              typeof index.source === 'string'
-                ? index.source
-                : new TextDecoder().decode(index.source),
-            filename: file,
-            url: mapFile,
+      const compress = async (code: string, map: string, rename: boolean) => {
+        const result = await minify(
+          { [file]: code },
+          {
+            ecma: 2022,
+            compress: { passes: rename ? 4 : 1 },
+            mangle: rename ? { toplevel: false } : false,
+            format: { comments: 'some' },
+            sourceMap: { content: map, filename: file, url: mapFile },
           },
-        },
-      );
-      if (!result.code || typeof result.map !== 'string')
-        throw new Error(`The classic compression pass did not produce ${file} and its source map.`);
+        );
+        if (!result.code || typeof result.map !== 'string')
+          throw new Error(
+            `The classic compression pass did not produce ${file} and its source map.`,
+          );
+        return { code: result.code, map: result.map };
+      };
+      const map =
+        typeof index.source === 'string' ? index.source : new TextDecoder().decode(index.source);
+      const renamed = await compress(entry.code, map, true);
+      // Run the final simplifications after renaming, retaining the names and chained source map.
+      const result = await compress(renamed.code, renamed.map, false);
       entry.code = result.code;
       index.source = result.map;
     },
