@@ -810,6 +810,10 @@ and returned the trace description with both display variables unset. A single o
 PowerPoint deck also rendered a graph and a tile map. Descriptions use the existing trace
 summaries. Tile-map data tables and browser-free descriptions remain open.
 
+Verification passed 72 unit tests, all 16 packed-package tests, and every size budget. The
+Chromium bundle suite passed 85 tests, skipped one native clipboard case, and reported a PNG
+mismatch in the classic Plotly aliases test. That test passed when rerun on the same build.
+
 ### V3-AG4 — `@mk7s/holochart-mcp`: an MCP server · P0 · L
 
 Puts the loop above inside any MCP client (Claude, IDEs, agent frameworks).
