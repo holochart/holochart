@@ -171,9 +171,9 @@ test('classic scatter plot matrices expose keyboard stops', async ({ page }) => 
   await page.locator('.holochart-focus').focus();
   const live = page.locator('.holochart-live');
   await page.keyboard.press('ArrowRight');
-  await expect(live).toHaveText(/^Samples: (?=.*Height: 1)(?=.*Width: 4).*point 1 of 3\.$/);
+  await expect(live).toHaveText('Samples: Height: 1, Width: 4, point 1 of 3.');
   await page.keyboard.press('End');
-  await expect(live).toHaveText(/^Samples: (?=.*Height: 3)(?=.*Width: 6).*point 3 of 3\.$/);
+  await expect(live).toHaveText('Samples: Height: 3, Width: 6, point 3 of 3.');
   expect(errors).toEqual([]);
 });
 
