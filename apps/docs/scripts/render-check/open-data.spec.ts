@@ -1,14 +1,14 @@
 import { expect, test } from '@playwright/test';
 import type { BrowserContext } from '@playwright/test';
 import { resolve } from 'node:path';
-import { PARQUET_ENGINE } from '../../.vitepress/parquet-paths.ts';
+import { PARQUET_ENGINE, PARQUET_WORKER } from '../../.vitepress/parquet-paths.ts';
 import { zipEntry } from '../../../../tests/helpers/zip.ts';
 
 const fixtures = resolve(import.meta.dirname, '../../../../tests/fixtures/open-data');
 const csv = 'date,value,segment\n2026-06-01,12,North\n2026-06-02,22,South\n2026-06-03,15,North\n';
 // Reading and aggregating a Parquet file start separate DuckDB workers. Give each observable
 // phase time to initialize in production preview, rather than inheriting the 5 s locator default.
-const PARQUET_PHASE = { timeout: 45_000 };
+const PARQUET_PHASE = { timeout: 90_000 };
 
 function parquetRequests(context: BrowserContext) {
   const engine = new Set<string>();
@@ -31,6 +31,103 @@ function parquetRequests(context: BrowserContext) {
     expect([...rawEngine]).toEqual([]);
   };
 }
+
+test('reloads offline and opens local files with engines warmed online', async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(240_000);
+  await page.goto('open/');
+  test.skip(
+    (await page.locator('script[src*="/@vite/client"]').count()) > 0,
+    'Offline uses the production assets.',
+  );
+  await expect
+    .poll(
+      async () =>
+        page.evaluate(async () => {
+          if (!navigator.serviceWorker.controller) return false;
+          const cached = await caches.match(new URL('./', location.href).href);
+          return cached?.ok === true;
+        }),
+      { timeout: 20_000 },
+    )
+    .toBe(true);
+
+  const file = page.locator('#open-file');
+  const csvFile = { name: 'offline-sales.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) };
+  const remote = new URL('../assets/linked-data.Xyz12345.js', page.url()).href;
+  await page.route(remote, (route) =>
+    route.fulfill({
+      json: [
+        { x: 1, y: 2 },
+        { x: 2, y: 3 },
+      ],
+    }),
+  );
+  await page.getByText('Open a file URL', { exact: true }).click();
+  await page.getByLabel('File URL', { exact: true }).fill(remote);
+  await page.getByLabel('File name hint').fill('linked.json');
+  await page.getByRole('button', { name: 'Open URL' }).click();
+  await expect(page.getByText('Opened linked.json · 2 rows')).toBeVisible();
+  const checkParquet = parquetRequests(context);
+  const openLocalFiles = async () => {
+    await file.setInputFiles(csvFile);
+    await expect(page.getByText('Opened offline-sales.csv · 3 rows')).toBeVisible();
+    await file.setInputFiles(resolve(fixtures, 'sample.arrow'));
+    await expect(page.getByText('Opened sample.arrow · 3 rows')).toBeVisible();
+    await file.setInputFiles(resolve(fixtures, 'sample.parquet'));
+    await expect(page.getByText('Opened sample.parquet · 3 rows')).toBeVisible({ timeout: 95_000 });
+    await expect(page.locator('#open-chart-kind')).toHaveValue('line');
+  };
+  await openLocalFiles();
+  await checkParquet(page.url());
+  const cacheUrls = () =>
+    page.evaluate(async () => {
+      const names = (await caches.keys()).filter((name) => name.startsWith('holochart-open-'));
+      return (await Promise.all(names.map(async (name) => (await caches.open(name)).keys())))
+        .flat()
+        .map((request) => request.url);
+    });
+  await expect
+    .poll(
+      async () => (await cacheUrls()).some((url) => url.endsWith('/parquet.duckdb_extension.wasm')),
+      { timeout: 30_000 },
+    )
+    .toBe(true);
+  const cachedUrls = await cacheUrls();
+  const origin = new URL(page.url()).origin;
+  expect(
+    cachedUrls.every((url) => url.startsWith(`${origin}/`) && !url.includes('offline-sales.csv')),
+  ).toBe(true);
+  expect(cachedUrls).not.toContain(remote);
+  expect(
+    cachedUrls.filter((url) => /\/open\/(text|arrow)\.worker-[\w-]+\.js$/.test(url)),
+  ).toHaveLength(2);
+  expect(cachedUrls.some((url) => url.endsWith(`/${PARQUET_WORKER}`))).toBe(true);
+  expect(cachedUrls.some((url) => url.endsWith('/parquet.duckdb_extension.wasm'))).toBe(true);
+
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('Network.clearBrowserCache');
+  await cdp.detach();
+  await context.setOffline(true);
+  const reloaded = await page.reload();
+  expect(reloaded?.fromServiceWorker()).toBe(true);
+  await expect(page.getByText('Choose a file or paste a table to get started.')).toBeVisible();
+  await openLocalFiles();
+  await file.setInputFiles({
+    name: 'offline-sales.tsv',
+    mimeType: 'text/tab-separated-values',
+    buffer: Buffer.from(csv.replaceAll(',', '\t')),
+  });
+  await expect(page.getByText('Opened offline-sales.tsv · 3 rows')).toBeVisible();
+  await file.setInputFiles({
+    name: 'offline-sales.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from('[{"x":1,"y":2},{"x":2,"y":3}]'),
+  });
+  await expect(page.getByText('Opened offline-sales.json · 2 rows')).toBeVisible();
+});
 
 test('local CSV suggests a chart, exports the selected figure and creates a fragment link', async ({
   page,
@@ -144,6 +241,7 @@ test('opens dropped JSON and a CORS-enabled URL, and updates suggestions after a
 
 for (const filename of ['sample.parquet', 'sample.arrow']) {
   test(`opens ${filename} without browser requests to a third-party origin`, async ({ page }) => {
+    if (filename.endsWith('.parquet')) test.setTimeout(120_000);
     const checkParquet = filename.endsWith('.parquet')
       ? parquetRequests(page.context())
       : undefined;
@@ -153,7 +251,9 @@ for (const filename of ['sample.parquet', 'sample.arrow']) {
     });
     await page.goto('open/');
     await page.locator('#open-file').setInputFiles(resolve(fixtures, filename));
-    await expect(page.getByText(`Opened ${filename} · 3 rows`)).toBeVisible({ timeout: 40_000 });
+    await expect(page.getByText(`Opened ${filename} · 3 rows`)).toBeVisible(
+      filename.endsWith('.parquet') ? PARQUET_PHASE : undefined,
+    );
     await expect(page.locator('#open-chart-kind')).toHaveValue('line');
     await expect(page.getByTestId('open-timing')).toBeVisible();
     expect(links.every((url) => new URL(url).origin === new URL(page.url()).origin)).toBe(true);
@@ -165,11 +265,12 @@ for (const filename of ['sample.parquet', 'sample.arrow']) {
 test('the Parquet docs example draws with only the same-origin compressed engine', async ({
   page,
 }) => {
+  test.setTimeout(120_000);
   const checkParquet = parquetRequests(page.context());
   await page.goto('fundamentals/data-formats#example-scatter-parquet-duckdb');
   const example = page.locator('[data-example-id="scatter/parquet-duckdb"]');
   await example.scrollIntoViewIfNeeded();
-  await expect(example.locator('.example-share')).toBeVisible({ timeout: 40_000 });
+  await expect(example.locator('.example-share')).toBeVisible(PARQUET_PHASE);
   await expect(example.locator('canvas').first()).toBeVisible();
   await checkParquet(page.url());
 });

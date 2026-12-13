@@ -1,7 +1,6 @@
 import * as duckdb from '@duckdb/duckdb-wasm';
-import workerUrl from '@duckdb/duckdb-wasm/dist/duckdb-browser-mvp.worker.js?url';
 import { withBase } from 'vitepress';
-import { PARQUET_ENGINE } from '../../parquet-paths.ts';
+import { PARQUET_ENGINE, PARQUET_WORKER } from '../../parquet-paths.ts';
 import { unpackDuckdbEngine } from '../../../../../examples/_lib/duckdb-engine.ts';
 import { checkWidth, Profile, sampleLimit, type OpenTable } from './model.ts';
 import type { AggregatePlan, AggregateResult } from './aggregate.ts';
@@ -16,7 +15,7 @@ async function withParquet<T>(
   action: (conn: duckdb.AsyncDuckDBConnection) => Promise<T>,
 ): Promise<T> {
   signal.throwIfAborted();
-  const worker = new Worker(workerUrl);
+  const worker = new Worker(withBase(`/${PARQUET_WORKER}`));
   const db = new duckdb.AsyncDuckDB(new duckdb.VoidLogger(), worker);
   let moduleUrl: string | undefined;
   // DuckDB-Wasm's terminate stops the worker but does not settle in-flight RPC promises.

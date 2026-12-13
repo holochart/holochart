@@ -211,6 +211,17 @@ export default defineConfig({
     ssr: {
       resolve: { conditions: ['source'], externalConditions: ['source'] },
     },
+    worker: {
+      rollupOptions: {
+        output: {
+          // These readers must be inside Open Data's service worker scope to start offline.
+          entryFileNames: ({ facadeModuleId }) =>
+            /\/open-data\/(?:text|arrow)\.worker\.ts$/.test(facadeModuleId ?? '')
+              ? 'open/[name]-[hash].js'
+              : 'assets/[name]-[hash].js',
+        },
+      },
+    },
     server: {
       // The sandbox uses 5173. This setting overrides `vitepress dev --port`, so tools that need
       // their own port (the render check) set DOCS_PORT, which must then be free.

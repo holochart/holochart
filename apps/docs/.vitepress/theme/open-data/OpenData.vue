@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import { withBase } from 'vitepress';
 import type { Chart, FigureInput } from '@mk7s/holochart';
 import packageInfo from '@mk7s/holochart/package.json';
 import { aggregateFile, fileFromUrl, openFile } from './read.ts';
 import type { AggregateResult } from './aggregate.ts';
+import { cacheOpenPage } from './offline.ts';
 import { aggregateFigure, planAggregate, rowsIncluded } from './aggregate-figure.ts';
 import { type Kind, type OpenTable } from './model.ts';
 import {
@@ -190,6 +191,7 @@ watch(
     );
   },
 );
+onMounted(() => void cacheOpenPage());
 onBeforeUnmount(() => request?.abort());
 
 function message(cause: unknown): string {
@@ -374,6 +376,7 @@ async function copyImage(pngOnly = false) {
           "
         />
         <span>CSV, TSV, JSON records, Parquet and Arrow IPC</span>
+        <span>Open each file type online once to use it after an offline reload.</span>
       </div>
       <form class="paste-zone" @submit.prevent="fromPaste(pasted)">
         <label for="open-paste"><strong>Paste spreadsheet cells</strong></label>

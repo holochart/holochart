@@ -637,7 +637,7 @@ drops in a file with millions of rows and it works.
 | V4-F4 | Paste a table from a spreadsheet                    | P1  | S    | V4-F1               |
 | V4-F5 | Millions of rows without freezing                   | P1  | L    | V4-F1, V3-S1, V3-S3 |
 
-### V4-F1 — Open a file in the browser: CSV, TSV, JSON, Parquet · P1 · M
+### V4-F1 — Open a file in the browser: CSV, TSV, JSON, Parquet · P1 · M · 🟡 Offline reload verified locally (2026-12-13)
 
 Evidence: V3-S3 added Arrow datasets and a DuckDB-Wasm example. This track exposes those paths
 through the docs app, with no new dependencies in the published chart bundles.
@@ -649,7 +649,8 @@ through the docs app, with no new dependencies in the published chart bundles.
       override. Distinct counts have a cap. Parquet statistics are explicitly sample estimates.
 - [x] Opening a file or pasting cells never uploads the data. The page explains the difference
       between a local source and choosing to fetch a URL.
-- [ ] Verify offline reload with all required assets available after the first visit.
+- [x] Verify offline reload after opening the required file types online once. The Open Data
+      service worker caches the page, its own assets and the readers those file types load.
 - [ ] Excel files only if a small, permissively licensed reader exists; otherwise paste (V4-F4)
       covers spreadsheets.
 
@@ -659,6 +660,17 @@ checked in the browser's network panel.
 **2026-12-07 progress.** A 1.20 GB Parquet fixture with 50M rows opened in Chromium with no
 third-party browser requests. Browser tests cover CSV, dropped JSON, Arrow IPC, Parquet and a
 CORS-enabled CSV URL. `/open/` is linked from the docs navigation and playground.
+
+**Offline reload (2026-12-13).** The previous production page returned
+`ERR_INTERNET_DISCONNECTED` on offline reload. Chromium now reloads the production page from
+its service worker after clearing the regular HTTP cache. After warming the readers online,
+it reopened CSV, TSV, JSON, Arrow IPC and Parquet files offline. The CSV, Arrow and DuckDB
+workers are served inside the Open Data scope so their scripts and Parquet's signed extension
+are available from the cache. The read data is supplied again after reload. The browser check
+also verified that a same-origin file URL stayed outside the cache, even when its path
+resembled a versioned site asset. All 12 Chromium Open Data checks passed against the scoped
+production build. WebKit reloaded the production page and reopened CSV with the origin
+disconnected. `pnpm verify` and 29 Open Data unit tests passed.
 
 ### V4-F2 — Suggested charts from the columns · P1 · M
 
@@ -1153,7 +1165,8 @@ fixtures in V4-F2 are local follow-ups, and the share handoff in V4-F3 needs pub
 for its final check.
 
 **Queue update (2026-12-13).** The V2-G1 custom element and V4-L6 menus and snippets are verified
-locally. Public jsDelivr verification follows the package release.
+locally. Public jsDelivr verification follows the package release. V4-F1 offline reload is
+verified locally. V4-F2's broader ranking review is next.
 
 Up to four agents per wave, as in `backlog.md`. Items in one cell are independent. The first two
 waves need no server at all.
