@@ -3,9 +3,9 @@ import type { InteractionState } from './state.ts';
 import type { Drag } from './types.ts';
 import type { SelectionQuery, SubplotInfo } from '../../contracts.ts';
 import { selectBoxAxes } from '../geometry.ts';
-import type { ChartPoint } from '../../events.ts';
 import { entryFor } from './hover.ts';
-import { buildPoint } from '../hover.ts';
+import { buildSelectionEvent } from '../selection-event.ts';
+import { lassoRegion } from '../selections.ts';
 
 export function selectionQuery(state: InteractionState, drag: Drag): SelectionQuery | null {
   const sp = drag.subplot as SubplotInfo;
@@ -18,42 +18,16 @@ export function selectionQuery(state: InteractionState, drag: Drag): SelectionQu
   if (drag.action === 'lasso') {
     if (drag.lasso.length < 6) return null;
     const polygon: [number, number][] = [];
-    let x0 = Infinity;
-    let x1 = -Infinity;
-    let y0 = Infinity;
-    let y1 = -Infinity;
     const screen: [number, number][] | undefined = sp.coordinateFrame ? [] : undefined;
-    let sx0 = Infinity,
-      sx1 = -Infinity,
-      sy0 = Infinity,
-      sy1 = -Infinity;
     for (let i = 0; i + 1 < drag.lasso.length; i += 2) {
       const x = clampX(drag.lasso[i]!),
         y = clampY(drag.lasso[i + 1]!);
-      const lx = sx.p2l(x - r.x),
-        ly = sy.p2l(bottom - y);
-      polygon.push([lx, ly]);
-      x0 = Math.min(x0, lx);
-      x1 = Math.max(x1, lx);
-      y0 = Math.min(y0, ly);
-      y1 = Math.max(y1, ly);
-      if (screen) {
-        screen.push([x, y]);
-        sx0 = Math.min(sx0, x);
-        sx1 = Math.max(sx1, x);
-        sy0 = Math.min(sy0, y);
-        sy1 = Math.max(sy1, y);
-      }
+      polygon.push([sx.p2l(x - r.x), sy.p2l(bottom - y)]);
+      screen?.push([x, y]);
     }
     state.host.layer.showLasso(drag.lasso);
-    const query: SelectionQuery = { kind: 'lasso', x: [x0, x1], y: [y0, y1], polygon };
-    if (!screen) return query;
-    return framedSelection(query, sp.coordinateFrame, {
-      kind: 'lasso',
-      x: [sx0, sx1],
-      y: [sy0, sy1],
-      polygon: screen,
-    });
+    const query = lassoRegion(polygon);
+    return screen ? framedSelection(query, sp.coordinateFrame, lassoRegion(screen)) : query;
   }
   const axes = selectBoxAxes(state.settings.selectdirection, drag.x - drag.x0, drag.y - drag.y0);
   const px0 = axes.x ? clampX(Math.min(drag.x0, drag.x)) : r.x;
@@ -92,24 +66,15 @@ export function computeSelection(
   return out;
 }
 
-export function selectionPoints(
+export function selectionPayload(
   state: InteractionState,
   selection: ReadonlyMap<number, readonly number[]>,
-): ChartPoint[] {
-  const points: ChartPoint[] = [];
-  for (const [index, list] of selection) {
-    const entry = entryFor(state, index);
-    if (!entry) continue;
-    for (const i of list) {
-      const fields = entry.module.eventData?.(entry.calc, entry.trace, i, list) ?? {};
-      points.push(buildPoint(entry, { pointIndex: i, distance: 0, px: 0, py: 0, fields }, false));
-    }
-  }
-  return points;
+  includeBins = false,
+) {
+  return buildSelectionEvent(selection, (index) => entryFor(state, index), includeBins);
 }
 
 export function selectionShape(
-  state: InteractionState,
   drag: Drag,
   query: SelectionQuery,
 ): { range?: Record<string, [unknown, unknown]>; lassoPoints?: Record<string, unknown[]> } {

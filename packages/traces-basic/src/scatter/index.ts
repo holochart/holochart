@@ -15,6 +15,7 @@ import {
 import { scatterColorbar } from './colorbar.ts';
 import { scatterCrossTraceCalc } from './cross-trace.ts';
 import { supplyScatterDefaults } from './defaults.ts';
+import { selectDensityBins } from './density-loader.ts';
 import { scatterHoverPoints, scatterLegendIcon, scatterSelectPoints } from './interaction.ts';
 import { prepareScatterInteraction } from './preparation.ts';
 import { scatterRenderer } from './plot.ts';
@@ -63,6 +64,7 @@ export const scatter: Omit<
   plot: scatterRenderer,
   hoverPoints: scatterHoverPoints,
   selectPoints: (calc, trace, query) => scatterSelectPoints(calc, trace, query),
+  selectionBins: selectDensityBins,
   legendIcon: scatterLegendIcon,
   colorbar: scatterColorbar,
   describe: describeScatter,

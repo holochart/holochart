@@ -85,6 +85,7 @@ import type {
   HoverContext,
   HoverPoint,
   HoverQuery,
+  SelectionEventData,
   TracePlotContext,
 } from '@mk7s/holochart-runtime';
 import type { ScatterCalc } from './calc.ts';
@@ -1030,6 +1031,35 @@ export function densityHover(
     hoverText: count === 1 ? '1 point' : `${count} points`,
     fields: { count },
   };
+}
+
+/** Count selected source rows by their visible density pixel. */
+export function densitySelectionBins(
+  calc: ScatterCalc,
+  selection: Iterable<number>,
+  ctx: HoverContext,
+  curveNumber: number,
+): SelectionEventData['bins'] {
+  const view = PIXEL_VIEWS.get(calc);
+  if (!view || calc.length > DENSITY_PAGE_THRESHOLD) return undefined;
+  const { width, height, pixelRatio } = view.size;
+  const columns = Math.round(width * pixelRatio);
+  const rows = Math.round(height * pixelRatio);
+  const { scaleX, scaleY, offsetX, offsetY } = ctx.transform;
+  const bins = new Map<
+    number,
+    { curveNumber: number; row: number; column: number; count: number }
+  >();
+  for (const i of selection) {
+    const column = Math.floor((calc.x[i]! * scaleX + offsetX) * pixelRatio);
+    const row = Math.floor((calc.y[i]! * scaleY + offsetY) * pixelRatio);
+    if (!(column >= 0 && row >= 0 && column < columns && row < rows)) continue;
+    const key = row * columns + column;
+    const bin = bins.get(key);
+    if (bin) bin.count++;
+    else bins.set(key, { curveNumber, row, column, count: 1 });
+  }
+  return [...bins.values()];
 }
 
 function calcDensity(calc: ScatterCalc): CalcDensity {

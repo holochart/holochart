@@ -23,6 +23,7 @@ import type {
   Primitive,
 } from '@mk7s/holochart-render';
 import type { Chart } from '../chart.ts';
+import type { SelectionEventData } from '../events.ts';
 import type {
   ComponentPointerEvent,
   LegendIconContext,
@@ -437,6 +438,14 @@ export interface TraceModule<
   hoverPoints?(calc: Calc, trace: FullTrace, query: HoverQuery, ctx: HoverContext): HoverPoint[];
   /** Indices of the points inside a box or lasso selection (E6.3). */
   selectPoints?(calc: Calc, trace: FullTrace, query: SelectionQuery, ctx: HoverContext): number[];
+  /** Group selected samples by their visible bin for a committed selection event. */
+  selectionBins?(
+    calc: Calc,
+    trace: FullTrace,
+    selection: Iterable<number>,
+    ctx: HoverContext,
+    curveNumber: number,
+  ): SelectionEventData['bins'];
   /**
    * Extra fields of point `pointIndex` in selection events (plotly.js `_module.eventData`), e.g.
    * polar `r` / `theta`. Default: none. `selection`: the indices of every point of the trace in

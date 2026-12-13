@@ -1137,8 +1137,9 @@ Acceptance: a 10M-point scatter pans at 50 fps or better and its hover returns r
 
 **Status (2026-12-12).** V3-S1 tracks the scatter implementation. Closest hover on 2D pixel
 density now reports counts for unpaged views, and clicking a bin with up to 32,768 samples
-selects its rows. Paged hover reads the count from the GPU. The box and lasso count payloads,
-paged selection, and reference-device performance checks remain open.
+selects its rows. Paged hover reads the count from the GPU. Box and lasso on unpaged density
+report the counts of selected samples per visible pixel. Paged selection and reference-device
+performance checks remain open.
 
 ### V2-C4 — Precision split for extreme zoom on long series · P1 · M
 

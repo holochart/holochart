@@ -148,6 +148,51 @@ test('paged density hovers the GPU count without another pointer move', async ({
   expect(zoomHover.payload['bin']).not.toEqual(hover.payload['bin']);
 });
 
+test('density box and lasso selections include counts for the selected pixels', async ({
+  page,
+}) => {
+  await callChart(page, 'react', {
+    data: [
+      {
+        type: 'scatter',
+        mode: 'markers',
+        marker: { aggregate: 'density' },
+        x: [2.05, 2.05, 5.2],
+        y: [47.1, 47.1, 70.1],
+      },
+    ],
+    layout: { xaxis: { range: [-1, 10] }, yaxis: { range: [-10, 100] }, dragmode: 'select' },
+  });
+  await dragBetween(page, await toPage(page, 1, 60), await toPage(page, 3, 40));
+  const box = await waitForEvent(page, 'selected');
+  expect(box.payload.points?.map(({ pointNumber }) => pointNumber)).toEqual([0, 1]);
+  expect(box.payload['bins']).toEqual([
+    { curveNumber: 0, row: expect.any(Number), column: expect.any(Number), count: 2 },
+  ]);
+
+  await callChart(page, 'setDragmode', 'lasso');
+  await events(page, true);
+  const outline = [
+    [1, 80],
+    [6, 80],
+    [6, 40],
+    [1, 40],
+    [1, 80],
+  ] as const;
+  const start = await toPage(page, ...outline[0]);
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  for (const [x, y] of outline.slice(1)) {
+    const point = await toPage(page, x, y);
+    await page.mouse.move(point.x, point.y, { steps: 6 });
+  }
+  await page.mouse.up();
+  const lasso = await waitForEvent(page, 'selected');
+  expect(lasso.payload.points?.map(({ pointNumber }) => pointNumber)).toEqual([0, 1, 2]);
+  const bins = lasso.payload['bins'] as { count: number }[];
+  expect(bins.map(({ count }) => count).sort()).toEqual([1, 2]);
+});
+
 test("hovermode 'x unified' lists every trace at the hovered x", async ({ page }) => {
   await callChart(page, 'setHovermode', 'x unified');
   const p = await toPage(page, 3, 60);

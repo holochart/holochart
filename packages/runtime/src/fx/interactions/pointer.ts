@@ -25,7 +25,7 @@ import {
 } from './hover.ts';
 import type { ChartPoint } from '../../events.ts';
 import { type Found, buildPoint } from '../hover.ts';
-import { selectionPoints } from './selection.ts';
+import { selectionPayload } from './selection.ts';
 
 export function onDown(state: InteractionState, e: PointerEvent): void {
   local(state, e);
@@ -401,5 +401,5 @@ export function emitClick(
     }
   }
   host.select(next);
-  host.events.emit('selected', { points: selectionPoints(state, next), event: e });
+  host.events.emit('selected', { ...selectionPayload(state, next, true), event: e });
 }

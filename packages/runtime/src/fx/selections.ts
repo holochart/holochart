@@ -7,7 +7,7 @@
  * values, elsewhere range values (numbers, dates, category names or fractional indices). A lasso
  * is stored as a polygon `path`, `M x,y L x,y … Z`, with `_` between date and time.
  */
-import type { AxisInfo, SelectionQuery } from '../contracts.ts';
+import type { AxisInfo, PixelSelectionRegion, SelectionQuery } from '../contracts.ts';
 
 /** A defaulted `layout.selections[i]` (see core's selections schema). @experimental */
 export interface FullSelection {
@@ -109,6 +109,21 @@ export function parseSelectionPath(
   return out.length >= 3 ? out : undefined;
 }
 
+/** The bounds and vertices of a lasso, in whichever coordinates its vertices use. */
+export function lassoRegion(polygon: readonly (readonly [number, number])[]): PixelSelectionRegion {
+  let x0 = Infinity;
+  let x1 = -Infinity;
+  let y0 = Infinity;
+  let y1 = -Infinity;
+  for (const [x, y] of polygon) {
+    x0 = Math.min(x0, x);
+    x1 = Math.max(x1, x);
+    y0 = Math.min(y0, y);
+    y1 = Math.max(y1, y);
+  }
+  return { kind: 'lasso', x: [x0, x1], y: [y0, y1], polygon };
+}
+
 /**
  * The query a selection makes on its subplot's axes: a box for a complete `rect`, a lasso for a
  * `path` polygon; `undefined` when incomplete, invalid or hidden.
@@ -123,18 +138,7 @@ export function selectionQuery(
   if (sel.type === 'path') {
     if (typeof sel.path !== 'string') return undefined;
     const polygon = parseSelectionPath(sel.path, xaxis, yaxis);
-    if (!polygon) return undefined;
-    let x0 = Infinity;
-    let x1 = -Infinity;
-    let y0 = Infinity;
-    let y1 = -Infinity;
-    for (const [x, y] of polygon) {
-      x0 = Math.min(x0, x);
-      x1 = Math.max(x1, x);
-      y0 = Math.min(y0, y);
-      y1 = Math.max(y1, y);
-    }
-    return { kind: 'lasso', x: [x0, x1], y: [y0, y1], polygon };
+    return polygon ? lassoRegion(polygon) : undefined;
   }
   const xa = positionToLinear(xaxis, sel.x0);
   const xb = positionToLinear(xaxis, sel.x1);

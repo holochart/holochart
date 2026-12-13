@@ -11,6 +11,7 @@ import type {
   HoverContext,
   HoverPoint,
   HoverQuery,
+  SelectionEventData,
   TracePlotContext,
 } from '@mk7s/holochart-runtime';
 import type { ScatterCalc } from './calc.ts';
@@ -59,6 +60,16 @@ export function hoverDensity(
   ctx: HoverContext,
 ): HoverPoint | null | undefined {
   return densityModule?.densityHover(calc, query, ctx);
+}
+
+export function selectDensityBins(
+  calc: ScatterCalc,
+  _trace: FullTrace,
+  selection: Iterable<number>,
+  ctx: HoverContext,
+  curveNumber: number,
+): SelectionEventData['bins'] {
+  return densityModule?.densitySelectionBins(calc, selection, ctx, curveNumber);
 }
 
 /** A stand-in while the density code loads: draws nothing, and `chart.ready` waits for it. */

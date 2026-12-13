@@ -268,9 +268,18 @@ V2-C3 (marker density aggregation) is P1 in v2. Here it is the headline.
       The payload includes the count, whether it reached the texture's precision limit, and
       the pixel coordinates. Chromium verified both counts and a fresh bin after zooming with
       16,777,217 points. Paged hover still builds no spatial index.
-- [ ] Add bin-count events for box and lasso gestures, and selection for paged density views.
+- [x] Box and lasso on unpaged 2D scatter density report selected counts per visible pixel in
+      `selected.bins`, alongside the source rows in `selected.points`. Chromium verified
+      a two-sample box selection and a lasso spanning two occupied pixels. The 20 focused
+      interaction tests and the density visual check passed. All 53 size checks passed,
+      with core-plus-scatter at 163.74 kB against its 163.75 kB limit.
+- [ ] Add selection for paged density views. A local Chromium probe read a rectangular
+      region asynchronously in all three texture encodings. The remaining work is to apply
+      the selection geometry to those counts and tie asynchronous results to the committed
+      selection so superseded gestures cannot emit stale counts.
 - The broader visual run also flagged `decisiontree/light`. The same 17,275-pixel
   difference reproduced on the pre-density commit `4c108791`.
+- The full Chromium interaction run for unpaged hover passed 693 tests with 2 skipped.
 - [x] Scatter density pages position buffers by visible range above 16,777,216 points. It keeps up
       to 64 MiB of GPU position buffers per trace and skips pages outside the view. The full source
       still lives in browser memory. Above this threshold, `'auto'` stays in density mode instead
@@ -278,7 +287,8 @@ V2-C3 (marker density aggregation) is P1 in v2. Here it is the headline.
       index. The explicit `scatter-100m-density` benchmark in `tools/bench` exercises the paged path.
 
 Acceptance: the V3-W1 10M scenarios run at ≥ 50 fps pan on the M-series machine and ≥ 30 fps on
-the integrated-graphics laptop; 100M runs on the M-series machine.
+the integrated-graphics laptop; 100M runs on the M-series machine. These reference-device
+checks remain open.
 
 Measured 2026-12-06 on the Linux dev machine while it was busy (load average above 40). Not the
 reference machines, so the numbers are not published:

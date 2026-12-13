@@ -1522,6 +1522,12 @@ export function selectionContains(query: SelectionQuery, x: number, y: number): 
 
 // @public
 export interface SelectionEventData {
+    readonly bins?: readonly {
+        readonly curveNumber: number;
+        readonly row: number;
+        readonly column: number;
+        readonly count: number;
+    }[];
     // (undocumented)
     readonly event?: Event;
     readonly lassoPoints?: Readonly<Record<string, readonly unknown[]>>;
@@ -1921,6 +1927,7 @@ export interface TraceModule<Calc = unknown, C extends Children = Children> exte
     readonly plot?: TraceRenderer<Calc>;
     prepareInteraction?(calc: Calc, trace: FullTrace, ctx: CalcContext, plan: TraceUpdatePlan): PromiseLike<void> | void;
     readonly prepareInteractionStage?: 'calc' | 'layout';
+    selectionBins?(calc: Calc, trace: FullTrace, selection: Iterable<number>, ctx: HoverContext, curveNumber: number): SelectionEventData['bins'];
     selectPoints?(calc: Calc, trace: FullTrace, query: SelectionQuery, ctx: HoverContext): number[];
     subplotDomain?(trace: FullTrace, fullLayout: FullLayout): undefined | {
         readonly x: readonly [number, number];

@@ -9,7 +9,7 @@ import {
 } from '@mk7s/holochart-core';
 import { selectionsOf, selectionQuery, selectionFromQuery } from '../fx/selections.ts';
 import { entries } from './interaction.ts';
-import { buildPoint } from '../fx/hover.ts';
+import { buildSelectionEvent } from '../fx/selection-event.ts';
 import type { SubplotInfo, SelectionQuery } from '../contracts.ts';
 import { traceAttr } from '../fx/settings.ts';
 import { schedule } from './scheduler.ts';
@@ -75,19 +75,14 @@ export function reselect(
   if (plan.selectionsEdited) {
     const selections = runtime.figure.layout['selections'];
     plan.after.push(() => {
-      const points = [];
-      for (const [index, set] of selected) {
+      const resolve = (index: number) => {
         const trace = fullData[index];
         const sp =
           trace && runtime.subplots.get(`${String(trace['xaxis'])}${String(trace['yaxis'])}`);
-        const entry = sp && entries(runtime, sp.id).find((e) => e.index === index);
-        if (!entry) continue;
-        for (const i of set) {
-          points.push(buildPoint(entry, { pointIndex: i, distance: 0, px: 0, py: 0 }, false));
-        }
-      }
+        return sp && entries(runtime, sp.id).find((e) => e.index === index);
+      };
       runtime.events.emit('selected', {
-        points,
+        ...buildSelectionEvent(selected, resolve, true),
         ...(Array.isArray(selections) ? { selections } : {}),
       });
     });

@@ -272,8 +272,10 @@ createChart(el, {
 - Closest hover on a 2D density view reports the count in the pixel under the pointer. Hover
   events and templates can read `count`. In an unpaged view, the event also includes
   `pointNumbers` for bins with up to 32,768 samples, and click-to-select selects those samples.
-  Box and lasso select individual points in unpaged views. Selected points are not highlighted
-  in density mode.
+  Box and lasso select individual points in unpaged views and include the selected sample count
+  per device pixel in the `selected` event's `bins` array. Each bin carries a trace index, row,
+  column, and count. The row starts at the bottom of the viewport. Selected points are not
+  highlighted in density mode.
 - Paged hover reads a single pixel asynchronously from the existing GPU count texture. Its
   `pointNumber` is the bin's `[row, column]` in device pixels, starting at the bottom left.
   When the count reaches the texture's precision limit the label shows “≥” and the event

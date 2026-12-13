@@ -70,6 +70,13 @@ export interface HierarchyClickEventData extends PointerEventData {
 /** Payload of `selecting` and `selected` (E6.3). */
 export interface SelectionEventData {
   readonly points: readonly ChartPoint[];
+  /** Selected sample counts in occupied density pixels (device pixels from the bottom left). */
+  readonly bins?: readonly {
+    readonly curveNumber: number;
+    readonly row: number;
+    readonly column: number;
+    readonly count: number;
+  }[];
   /** Box selections: the box in data (range) units, keyed by axis id (`{ x: [..], y: [..] }`). */
   readonly range?: Readonly<Record<string, readonly [unknown, unknown]>>;
   /** Lasso selections: the polygon in data (range) units, keyed by axis id. */
