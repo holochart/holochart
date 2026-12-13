@@ -4,7 +4,7 @@ How often does an agent get a Holochart chart right? Each report in this folder 
 `tools/agent-eval` (backlogv3 V3-AG9), named `<date>-<model>.md`, with the raw results beside it
 as `.json`.
 
-A full run asks the model for 69 charts across 14 families. Each task gives a plain-language
+A full run asks the model for 84 charts across 14 families. Each task gives a plain-language
 request and a small table. The families include Cartesian and polar charts, distributions,
 hierarchies, grids, 3D, finance, maps, multivariate charts, Sankey flows, and tables. A run
 uses three conditions.
@@ -22,7 +22,8 @@ Column checks apply to visible traces of the requested type, including nested en
 bubble size, Sankey link values and parallel-coordinate dimensions. Grouped tasks require a
 distinct trace with the right rows for each group. Some tasks also grade specific figure
 properties, such as bar depth, projection tilt, the authored states of animation frames, volume
-rendering mode, streamtube seeds, or brushed parallel-coordinate ranges.
+rendering mode, streamtube seeds, brushed parallel-coordinate ranges, density aggregation,
+worker binning, accessible chart settings, and axis controls.
 
 A task Holochart cannot pass yet carries a `knownGap` note; reports list those separately, and
 the self-check fails when one starts passing, so the note gets removed. No task has one today.
