@@ -130,8 +130,9 @@ export const scene = (...kit: SceneKit): TraceA11yParts => {
       const axes = sceneOf(fullLayout, trace)?.layout.axes;
       const text = (a: number, l: number): string => (axes?.[a] ? axisText(axes[a], l) : number(l));
       const [head, ...rest] = parts(calc, text);
+      const bounds = box(calc);
       const spans = (['x', 'y', 'z'] as const).flatMap((letter, a) => {
-        const e = box(calc)[letter];
+        const e = bounds[letter];
         return e ? `${letter} ${text(a, e[0])}–${text(a, e[1])}` : [];
       });
       const summary = [`${title} '${nameOf(trace['name'], index)}': ${head}`, ...spans, ...rest];
@@ -167,7 +168,7 @@ export const scene = (...kit: SceneKit): TraceA11yParts => {
       (calc) => [count(calc.length, 'point')],
       (calc) => {
         const [x, y, z] = [extent(calc.x), extent(calc.y), extent(calc.z)];
-        return { ...(x && { x }), ...(y && { y }), ...(z && { z }) };
+        return { x, y, z };
       },
     ),
     surface: describe<SurfaceCalc>('3D surface', 'Surface', ({ grid: g }, text) => {
@@ -233,7 +234,7 @@ function sceneStops(
   const pick: ScenePicks = {
     scene,
     hits: [],
-    query: { px: 0, py: height, xl: 0, yl: height, cx: 0, cy: 0, mode: 'closest', distance: 0 },
+    query: { px: 0, py: height, xl: 0, yl: height, mode: 'closest', distance: 0 },
   };
   return {
     length: order.length,
@@ -258,11 +259,9 @@ function sceneItemParts<Calc>(
   count: (calc: Calc) => number,
   valid: (calc: Calc, index: number) => boolean,
 ): TraceA11yParts {
-  const parts = scene(...kit);
   return {
-    ...parts,
     [name]: {
-      ...parts[name],
+      ...scene(...kit)[name],
       keyboardPoints(
         calc: Calc,
         trace: FullTrace,

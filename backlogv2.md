@@ -2521,8 +2521,9 @@ measured 120,227 bytes gzipped under the existing 121,000-byte cap.
 
 **Surface navigation (2026-12-12).** The cursor visits finite grid points in row order and uses
 the existing hover label, including per-point `surfacecolor` in templates. The regression covers
-missing grid values and verifies camera keys on a scene without point stops. The classic 3D
-add-on measured 120,356 bytes gzipped under the existing 121,000-byte cap.
+missing grid values and verifies camera keys on a scene without point stops. The combined ESM
+trace accessibility chunk measured 4,587 bytes gzipped against its existing 4,600-byte cap
+after removing redundant scene data from the keyboard builders.
 
 Acceptance: every registered trace type has a keyboard spec, and the stated WCAG 2.1 AA claim
 names what was tested.
