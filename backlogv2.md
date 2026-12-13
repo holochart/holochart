@@ -157,6 +157,8 @@ Fixed, with unit tests. None of it has run in CI yet.
       waterfall, funnel, graph box nodes).
 - [x] `ready`, `newPlot` and `react` never settled when a fallback font could not be fetched or
       the text worker was blocked. They now settle after at most about 10 s, with one warning.
+      On December 13 both classic-script CSP tests passed in each of Chromium, Firefox and
+      WebKit in the pinned Linux image. The browser support page now records the current behavior.
 - [x] Strict mode validates every edit, a rejected update leaves the figure as it was, and a
       multi-part update applies nothing if any part is invalid.
 - [x] `BigInt64Array` and `BigUint64Array` data; Plotly's `{ dtype, bdata, shape }` arrays on
@@ -2994,6 +2996,10 @@ timeout. The hardware and native-device passes remain open.
 **Linux WebKit GPU picking (2026-12-12).** All 17 scene clipping screenshot cases passed in the
 pinned image. Surface highlight lines and graph neighborhood dimming each passed twice. The WebKit
 skips for those scenarios are removed. See [W2](docs/release/browser-support.md#known-issues).
+
+**Classic-script text recovery (2026-12-13).** Chromium, Firefox and WebKit each passed the
+blocked-worker and blocked-font tests in the pinned Linux image. Each chart mounted, applied an
+update and logged one text warning. Native browser and GPU checks remain open.
 
 Acceptance: the browser support page lists tested versions with dated runs.
 

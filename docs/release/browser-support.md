@@ -63,6 +63,10 @@ drag-mode `touch-action` checks, and drilling into a treemap by tap. The seven m
 gesture cases use Chromium's DevTools Protocol. Native Safari and device runs remain on the
 [manual checklist](#manual-pass).
 
+On December 13, 2026, Chromium, Firefox and WebKit each passed both classic-script CSP tests
+in the pinned Playwright 1.65.1 Linux image. The tests blocked the text worker or the built-in
+font and verified that the chart mounted, accepted an update, and emitted one text warning.
+
 ### How to run them
 
 ```sh
@@ -96,10 +100,10 @@ Two tests behave differently per browser instead of skipping:
   rounded to whole pixels, Chromium fractional ones, so the pan distance is checked to a pixel
   there instead of to a hundredth.
 
-Harness fix found on the way: Playwright's WebKit sends `blob:` URLs through `page.route`, and the
-bundle tests answered them with 404, which stopped the text engine's worker and left `chart.ready`
-pending. The routes now let `blob:` through. (Product note: a chart whose text worker cannot start
-never resolves `ready`; that is not specific to a browser and is not covered by a test.)
+Playwright's WebKit sends `blob:` URLs through `page.route`. The bundle test harness lets those
+URLs through so the text worker can start. When CSP actually blocks the worker or font,
+`newPlot` and `react` settle with one warning, as checked by
+[`iife-text-csp.spec.ts`](../../tests/bundle/iife-text-csp.spec.ts).
 
 ## Known issues
 
