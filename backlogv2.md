@@ -2473,7 +2473,8 @@ Acceptance: the attributes render as in Plotly's shape and selection examples.
 ### V2-F5 — Keyboard reach for every trace and every build · P0 · M · 🟡 Partly done (2026-12-12)
 
 - [ ] Point or region stops for `surface`, `mesh3d`, `cone`, `streamtube`, `isosurface`,
-      `volume`, `bar3d`, `splom` and `table`. The existing 3D view keys are covered separately.
+      `volume`, `splom` and `table`. The existing 3D view keys are covered separately.
+- [x] Bar stops for `bar3d` in ESM and the script-tag 3D add-on.
 - [x] Pixel stops for `image` in ESM and the script-tag build.
 - [x] A value and gauge stop for `indicator` in ESM and the script-tag build.
 - [x] Load the existing 2D trace stops on demand in the script-tag build.
@@ -2505,6 +2506,11 @@ at 2,908 bytes. The range selector's forward and reverse Tab order also passed i
 gauge details, using the same text as its accessible description. Page Up and Page Down move
 between indicators. The classic script shares the existing keyboard companion, with measured
 sizes of 712,415 bytes and 3,014 bytes gzipped respectively.
+
+**3D bar navigation (2026-12-12).** The cursor visits drawable bars in data order and places the
+label at the same projected end as pointer hover. Keyboard tests cover categorical positions,
+stacked bases, and custom hover templates. The script-tag 3D add-on supplies these stops, with
+a measured 120,334 bytes gzipped under its 121,000-byte cap.
 
 Acceptance: every registered trace type has a keyboard spec, and the stated WCAG 2.1 AA claim
 names what was tested.

@@ -6,7 +6,7 @@
  *   around the scene, ↑ / ↓ over it; free orbit with `dragmode: 'orbit'`, else a turntable), `+` /
  *   `-` move it in and out, `0` resets it to the first drawn view, each committed like a drag (a
  *   GUI relayout of `scene.camera`).
- * - Keyboard stops of `scatter3d`: its points in data order, each labelled like its hover.
+ * - Keyboard stops of `scatter3d` and `bar3d`: points and bars in data order, labelled like hover.
  * - Descriptions of every 3D trace (`scatter3d`, `surface`, `bar3d`, `cone`, `streamtube`,
  *   `isosurface`, `volume`, `mesh3d`): what is drawn and the box it spans, formatted like the
  *   scene's axes (the traces show the generic line until this code is there).
@@ -21,6 +21,7 @@ import type {
   DescribeContext,
   formatPlainNumber,
   HoverContext,
+  HoverPoint,
   KeyboardStops,
   TraceA11y,
   TraceA11yParts,
@@ -28,6 +29,7 @@ import type {
   traceNameText,
 } from '@mk7s/holochart-runtime';
 import type { Bar3dCalc } from './bar3d/calc.ts';
+import type { bar3dHoverPoint } from './bar3d/hover.ts';
 import type { ConeCalc } from './cone/calc.ts';
 import type { IsoCalc } from './isosurface/calc.ts';
 import type { Mesh3dCalc } from './mesh3d/calc.ts';
@@ -35,9 +37,9 @@ import type { Scatter3dCalc } from './scatter3d/calc.ts';
 import type { scatter3dHoverPoint } from './scatter3d/index.ts';
 import type { sceneCameraPayload } from './scene/camera.ts';
 import type { applyMotion, Motion } from './scene/controls.ts';
-import type { sceneAxisHoverText } from './scene/hover.ts';
+import type { sceneAxisHoverText, ScenePicks } from './scene/hover.ts';
 import type { SceneCalc } from './scene/layout.ts';
-import type { sceneFor } from './scene/scene.ts';
+import type { sceneFor, Scene3D } from './scene/scene.ts';
 import type { StreamtubeCalc } from './streamtube/calc.ts';
 import type { SurfaceCalc } from './surface/calc.ts';
 
@@ -214,6 +216,31 @@ export const scene = (...kit: SceneKit): TraceA11yParts => {
   };
 };
 
+/** Visit drawable data in order and project each selected item through the current scene. */
+function sceneStops(
+  scene: Scene3D,
+  height: number,
+  count: number,
+  valid: (index: number) => boolean,
+  point: (pick: ScenePicks, index: number) => HoverPoint | undefined,
+): KeyboardStops {
+  const order: number[] = [];
+  for (let i = 0; i < count; i++) if (valid(i)) order.push(i);
+  // The anchor uses overlay coordinates, so the projected point is measured from the bottom.
+  const pick: ScenePicks = {
+    scene,
+    hits: [],
+    query: { px: 0, py: height, xl: 0, yl: height, cx: 0, cy: 0, mode: 'closest', distance: 0 },
+  };
+  return {
+    length: order.length,
+    at(k) {
+      const i = order[k];
+      return i === undefined ? undefined : point(pick, i);
+    },
+  };
+}
+
 /** The parts of `scatter3d`: the scene's, and its points in data order as keyboard stops. */
 export const scatter3d = (point: typeof scatter3dHoverPoint, ...kit: SceneKit): TraceA11yParts => {
   const parts = scene(...kit);
@@ -224,33 +251,47 @@ export const scatter3d = (point: typeof scatter3dHoverPoint, ...kit: SceneKit): 
       keyboardPoints(
         calc: Scatter3dCalc,
         trace: FullTrace,
-        ctx: HoverContext,
+        { fullLayout, height = 0 }: HoverContext,
       ): KeyboardStops | undefined {
-        const s = kit[0](ctx.fullLayout, trace);
+        const s = kit[0](fullLayout, trace);
         if (!s) return undefined;
-        const order: number[] = [];
-        for (let i = 0; i < calc.length; i++) {
-          if (Number.isFinite(calc.x[i]! + calc.y[i]! + calc.z[i]!)) order.push(i);
-        }
-        // Overlay px from container px: the anchor is where the point is drawn now.
-        const py = ctx.height ?? 0;
-        const query = {
-          px: 0,
-          py,
-          xl: 0,
-          yl: py,
-          cx: 0,
-          cy: 0,
-          mode: 'closest',
-          distance: 0,
-        } as const;
-        return {
-          length: order.length,
-          at: (k) =>
-            order[k] === undefined
-              ? undefined
-              : point({ scene: s, hits: [], query }, calc, trace, order[k], ctx.fullLayout, 0),
-        };
+        return sceneStops(
+          s,
+          height,
+          calc.length,
+          (i) => Number.isFinite(calc.x[i]! + calc.y[i]! + calc.z[i]!),
+          (pick, i) => point(pick, calc, trace, i, fullLayout, 0),
+        );
+      },
+    },
+  };
+};
+
+/** The parts of `bar3d`: the scene's, and its bars in data order as keyboard stops. */
+export const bar3d = (point: typeof bar3dHoverPoint, ...kit: SceneKit): TraceA11yParts => {
+  const parts = scene(...kit);
+  return {
+    ...parts,
+    bar3d: {
+      ...parts['bar3d'],
+      keyboardPoints(
+        calc: Bar3dCalc,
+        trace: FullTrace,
+        { fullLayout, height = 0 }: HoverContext,
+      ): KeyboardStops | undefined {
+        const s = kit[0](fullLayout, trace);
+        if (!s) return undefined;
+        return sceneStops(
+          s,
+          height,
+          calc.count,
+          (i) =>
+            Number.isFinite(calc.x[i]!) &&
+            Number.isFinite(calc.y[i]!) &&
+            Number.isFinite(calc.value[i]!) &&
+            Number.isFinite(Math.max(calc.bottomL[i]!, calc.topL[i]!)),
+          (pick, i) => point(pick, calc, trace, i, fullLayout),
+        );
       },
     },
   };
