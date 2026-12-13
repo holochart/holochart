@@ -35,8 +35,8 @@ const drawn: Describer = async () => description();
 const task = (id: string): EvalTask => TASKS.find((t) => t.id === id)!;
 
 describe('agent eval tasks', () => {
-  it('keeps at least 154 tasks across the reported chart families, with unique ids', () => {
-    expect(TASKS.length).toBeGreaterThanOrEqual(154);
+  it('keeps at least 178 tasks across the reported chart families, with unique ids', () => {
+    expect(TASKS.length).toBeGreaterThanOrEqual(178);
     expect(new Set(TASKS.map((t) => t.id)).size).toBe(TASKS.length);
     for (const family of FAMILIES) {
       expect(TASKS.filter((t) => t.family === family).length).toBeGreaterThanOrEqual(3);

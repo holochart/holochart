@@ -10,6 +10,7 @@
 import { CARTESIAN_TASKS } from './cartesian-tasks.ts';
 import { CONFIGURATION_TASKS } from './configuration-tasks.ts';
 import { FIELD_TASKS } from './field-tasks.ts';
+import { GEOGRAPHIC_TASKS } from './geographic-tasks.ts';
 import { HIERARCHY_AND_TABLE_TASKS } from './hierarchy-and-table-tasks.ts';
 import { SPECIALTY_TASKS } from './specialty-tasks.ts';
 import { STATISTICAL_TASKS } from './statistical-tasks.ts';
@@ -1259,6 +1260,7 @@ export const TASKS: readonly EvalTask[] = [
   ...CARTESIAN_TASKS,
   ...STATISTICAL_TASKS,
   ...HIERARCHY_AND_TABLE_TASKS,
+  ...GEOGRAPHIC_TASKS,
 ];
 
 /** The families in the order reports list them. */
