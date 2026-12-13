@@ -3,6 +3,7 @@ import { cast, fileFormat, Profile } from '../../apps/docs/.vitepress/theme/open
 import { readText, streamDelimited } from '../../apps/docs/.vitepress/theme/open-data/text.ts';
 import {
   chartInput,
+  slotAllows,
   suggest,
   type ChartKind,
 } from '../../apps/docs/.vitepress/theme/open-data/suggest.ts';
@@ -12,6 +13,8 @@ import {
   javascript,
   python,
 } from '../../apps/docs/.vitepress/theme/open-data/outputs.ts';
+import airline from '../../examples/demos/airline-globe/data/industry.json';
+import election from '../../examples/demos/election-2026/data/snapshot.json';
 
 function table(header: string[], rows: unknown[][], declaredCount = rows.length) {
   const result = new Profile(header);
@@ -222,6 +225,62 @@ describe('Open data chart rules and outputs', () => {
       const input = chartInput(data, data.columns, recipe);
       expect(figureFor(input, recipe).data?.length).toBeGreaterThan(0);
     }
+  });
+
+  it('maps a shared coordinate prefix without mixing unrelated locations', async () => {
+    const csv =
+      'start_lat,CENTROID_LAT,end_lon,Centroid_Longitude,car_hours\n' +
+      '44,45.47,-72,-73.59,1772\n' +
+      '41,45.54,-70,-73.56,986\n';
+    const data = await readText(new Blob([csv]), 'csv', () => {});
+    const [recipe] = suggest(data.columns, data.rowCount);
+    expect(recipe).toMatchObject({ kind: 'scatterGeo', axes: { lat: 'c1', lon: 'c3' } });
+    const figure = figureFor(chartInput(data, data.columns, recipe!), recipe!);
+    expect(figure.data?.[0]).toMatchObject({
+      type: 'scattergeo',
+      lat: [45.47, 45.54],
+      lon: [-73.59, -73.56],
+    });
+  });
+
+  it('uses the year for one observation per year and keeps repeated years unconnected', async () => {
+    const data = await readText(
+      new Blob([JSON.stringify(election.houseHistory)]),
+      'json',
+      () => {},
+    );
+    const [recipe] = suggest(data.columns, data.rowCount);
+    expect(recipe).toMatchObject({ kind: 'line', axes: { x: 'c0', y: 'c1' } });
+    expect(slotAllows(recipe!, 'x', data.columns[0]!)).toBe(true);
+    const figure = figureFor(chartInput(data, data.columns, recipe!), recipe!);
+    expect(figure.data?.[0]).toMatchObject({
+      mode: 'lines',
+      x: election.houseHistory.map((row) => row.year),
+      y: election.houseHistory.map((row) => row.D),
+    });
+    const repeated = table(
+      ['year', 'measurement'],
+      [
+        [2000, 10],
+        [2000, 12],
+        [2020, 13],
+      ],
+    );
+    expect(suggest(repeated.columns, repeated.rowCount)[0]?.kind).toBe('scatter');
+  });
+
+  it('compares a numeric value across distinct categories before comparing two measures', async () => {
+    const data = await readText(new Blob([JSON.stringify(airline.regions)]), 'json', () => {});
+    const choices = suggest(data.columns, data.rowCount);
+    const recipe = choices[0]!;
+    expect(recipe).toMatchObject({ kind: 'bar', axes: { x: 'c0', y: 'c1' } });
+    expect(choices.filter(({ kind }) => kind === 'bar')).toHaveLength(1);
+    expect(choices[1]?.kind).toBe('scatter');
+    const figure = figureFor(chartInput(data, data.columns, recipe), recipe);
+    expect(figure.data?.[0]).toMatchObject({
+      x: airline.regions.map((row) => row.name),
+      y: airline.regions.map((row) => row.share),
+    });
   });
 
   it('projects only visible columns and makes the large scatter a density trace', () => {

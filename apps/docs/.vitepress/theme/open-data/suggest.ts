@@ -14,8 +14,7 @@ export interface Recipe {
 
 export const PLOT_LIMIT = 6000;
 const DENSITY_ROWS = 50_000;
-const MAP_LAT = /^(lat|latitude)$/i;
-const MAP_LON = /^(lon|lng|long|longitude)$/i;
+const COORDINATE = /^(?:(.+)[ _-])?(lat|latitude|lon|lng|long|longitude)$/;
 
 const name = (column: Column | undefined) => column?.id;
 const category = (column: Column) =>
@@ -23,15 +22,51 @@ const category = (column: Column) =>
   !column.distinctCapped &&
   column.distinct >= 2 &&
   column.distinct <= 32;
+const year = (column: Column) =>
+  column.kind === 'numeric' &&
+  /^year$/i.test(column.label) &&
+  Number.isInteger(column.min) &&
+  Number.isInteger(column.max) &&
+  Number(column.min) >= 1000 &&
+  Number(column.max) <= 9999;
 
-interface Columns {
-  numeric: Column[];
-  dates: Column[];
-  categories: Column[];
-  anyCategory?: Column;
+interface Coordinates {
   lat?: Column;
   lon?: Column;
+}
+
+function coordinates(numeric: Column[]): Coordinates | undefined {
+  const pairs = new Map<string, Coordinates>();
+  for (const column of numeric) {
+    const match = COORDINATE.exec(column.label.toLowerCase());
+    if (!match) continue;
+    const prefix = match[1] ?? '';
+    const slot = match[2]!.startsWith('lat') ? 'lat' : 'lon';
+    const bound = slot === 'lat' ? 90 : 180;
+    if (!(Number(column.min) >= -bound && Number(column.max) <= bound)) continue;
+    const pair = pairs.get(prefix) ?? {};
+    pair[slot] ??= column;
+    pairs.set(prefix, pair);
+  }
+  const exact = pairs.get('');
+  return exact?.lat && exact.lon ? exact : [...pairs.values()].find(({ lat, lon }) => lat && lon);
+}
+
+interface Columns extends Coordinates {
+  numeric: Column[];
+  time?: Column;
+  categories: Column[];
+  summaryKey?: Column;
+  anyCategory?: Column;
   rowCount: number;
+}
+
+function categoryBar(
+  x: Column | undefined,
+  y: Column | undefined,
+  title: string,
+): Recipe | undefined {
+  return x && y ? { kind: 'bar', title, axes: { x: x.id, y: y.id } } : undefined;
 }
 
 /** Ordered from named geographic coordinates and time series to general distributions. */
@@ -40,8 +75,13 @@ export const RULES: readonly ((c: Columns) => Recipe | undefined)[] = [
     lat && lon
       ? { kind: 'scatterGeo', title: 'Locations on a map', axes: { lat: lat.id, lon: lon.id } }
       : undefined,
-  ({ dates: [x], numeric: [y] }) =>
-    x && y ? { kind: 'line', title: 'Trend over time', axes: { x: x.id, y: y.id } } : undefined,
+  ({ time, numeric }) => {
+    const y = numeric.find((column) => column !== time);
+    return time && y
+      ? { kind: 'line', title: 'Trend over time', axes: { x: time.id, y: y.id } }
+      : undefined;
+  },
+  ({ summaryKey, numeric: [y] }) => categoryBar(summaryKey, y, 'Values by category'),
   ({ numeric: [x, y], rowCount }) =>
     x && y
       ? {
@@ -51,8 +91,8 @@ export const RULES: readonly ((c: Columns) => Recipe | undefined)[] = [
           density: rowCount >= DENSITY_ROWS,
         }
       : undefined,
-  ({ categories: [x], numeric: [y] }) =>
-    x && y ? { kind: 'bar', title: 'Totals by category', axes: { x: x.id, y: y.id } } : undefined,
+  ({ summaryKey, categories: [x], numeric: [y] }) =>
+    summaryKey ? undefined : categoryBar(x, y, 'Totals by category'),
   ({ categories: [x], numeric: [y] }) =>
     x && y ? { kind: 'box', title: 'Spread by category', axes: { x: x.id, y: y.id } } : undefined,
   ({ numeric: [x, y, z] }) =>
@@ -88,20 +128,31 @@ export const RULES: readonly ((c: Columns) => Recipe | undefined)[] = [
 export function suggest(columns: readonly Column[], rowCount: number): Recipe[] {
   const present = columns.filter((column) => column.distinct > 0);
   const numeric = present.filter((column) => column.kind === 'numeric');
+  // Repeated numeric years may belong to different entities that would be joined by one line.
+  const time =
+    present.find((column) => column.kind === 'date') ??
+    numeric.find(
+      (column) =>
+        year(column) &&
+        !column.distinctCapped &&
+        column.distinct >= 2 &&
+        column.distinct === rowCount - column.missing,
+    );
+  const map = coordinates(numeric);
+  const first = columns[0];
+  const summaryKey =
+    !map && first && category(first) && first.distinct === rowCount ? first : undefined;
+  const inputs = {
+    numeric,
+    time,
+    categories: present.filter(category),
+    summaryKey,
+    anyCategory: present.find((column) => column.kind === 'categorical'),
+    ...map,
+    rowCount,
+  };
   return RULES.flatMap((rule) => {
-    const recipe = rule({
-      numeric,
-      dates: present.filter((column) => column.kind === 'date'),
-      categories: present.filter(category),
-      anyCategory: present.find((column) => column.kind === 'categorical'),
-      lat: numeric.find(
-        (c) => MAP_LAT.test(c.label) && Number(c.min) >= -90 && Number(c.max) <= 90,
-      ),
-      lon: numeric.find(
-        (c) => MAP_LON.test(c.label) && Number(c.min) >= -180 && Number(c.max) <= 180,
-      ),
-      rowCount,
-    });
+    const recipe = rule(inputs);
     return recipe ? [recipe] : [];
   });
 }
@@ -125,7 +176,7 @@ export function slotAllows(recipe: Recipe, slot: Slot, c: Column): boolean {
   if (categoricalSlots.has(slot)) return category(c);
   if (slot === 'value') return c.kind === 'numeric' && Number(c.min) >= 0;
   if (slot === 'x') {
-    if (recipe.kind === 'line') return c.kind === 'date';
+    if (recipe.kind === 'line') return c.kind === 'date' || year(c);
     if (recipe.kind === 'bar' || recipe.kind === 'box') return category(c);
     if (recipe.kind === 'histogram') return c.kind !== 'date';
   }

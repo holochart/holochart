@@ -672,17 +672,56 @@ resembled a versioned site asset. All 12 Chromium Open Data checks passed agains
 production build. WebKit reloaded the production page and reopened CSV with the origin
 disconnected. `pnpm verify` and 29 Open Data unit tests passed.
 
-### V4-F2 — Suggested charts from the columns · P1 · M
+### V4-F2 — Suggested charts from the columns · P1 · M · ✅ Ranking reviewed locally (2026-12-13)
 
 - [x] Ordered rules suggest line, scatter or density, bar, box, histogram, geographic scatter,
       3D scatter, and treemap. Suggestions are Express calls, and the chosen chart supports edits
       to its axes, color and facets where the trace supports them.
 - [x] The first four suggestions get lazy, live thumbnails using the shared renderer.
 - [x] The rule suite records and checks the first recommendation in 20 representative fixtures.
-- [ ] Review the ranking against a broader set of real Express and Plotly Express datasets.
+- [x] Review the ranking against a broader set of real Express and Plotly Express datasets.
 
 Acceptance: for each of 20 sample datasets, a reviewed list records that the first suggestion is
 a sensible chart.
+
+**Ranking review (2026-12-13).** Ran 10 built-in `plotly.express.data` tables from Plotly.py
+7.2.0 through the CSV reader and 10 tables from `examples/demos` through the JSON reader. The
+Dallas weather table pairs the daily dates and measurements. The SPY and QQQ table contains the
+two daily return columns used in the gallery's Express example. Every suggested recipe in the
+review produced at least one Express trace.
+
+The updated rules promote valid geographic pairs with a shared name prefix, yearly series with
+at most one record per year, and small tables keyed by a category in the first column. This
+changed the first choice for Carshare, wide medals, airline regions, House seat history and
+OpenRouter categories. The Gapminder recommendation keeps each country observation separate.
+
+| Dataset                       |   Rows | First suggestion and what it shows                                |
+| ----------------------------- | -----: | ----------------------------------------------------------------- |
+| Plotly Carshare               |    249 | Map of car-share zone centroids                                   |
+| Plotly Election               |     58 | Scatter of Coderre and Bergeron vote counts by district           |
+| Plotly Experiment             |    100 | Scatter comparing the first two experimental measurements         |
+| Plotly Gapminder              |  1,704 | Scatter showing the spread of life expectancy at each survey year |
+| Plotly Iris                   |    150 | Scatter comparing sepal length and width                          |
+| Plotly Medals, long           |      9 | Bar comparing total medals by country                             |
+| Plotly Medals, wide           |      3 | Bar comparing gold medals by country                              |
+| Plotly Stocks                 |    105 | Line showing the normalized GOOG price over time                  |
+| Plotly Tips                   |    244 | Scatter comparing the total bill and tip                          |
+| Plotly Wind                   |    128 | Bar comparing total frequency by wind direction                   |
+| Gallery Airport Hubs          |     24 | Map of airport locations                                          |
+| Gallery Airline Regions       |      6 | Bar comparing traffic share by region                             |
+| Gallery Chemical Elements     |    118 | Scatter comparing atomic number and mass                          |
+| Gallery US States             |     50 | Scatter comparing population and House seats                      |
+| Gallery House Seat History    |     15 | Line showing Democratic House seats by election year              |
+| Gallery OpenRouter Usage      |     53 | Line showing weekly token volume                                  |
+| Gallery OpenRouter Categories |     29 | Bar comparing token share by category                             |
+| Gallery Holochart Packages    |     22 | Bar comparing module counts by package                            |
+| Gallery Dallas Weather        | 31,837 | Line showing daily high temperatures over time                    |
+| Gallery SPY and QQQ Returns   |  1,253 | Scatter comparing the two funds' daily returns                    |
+
+`pnpm verify` passed. Chromium confirmed the selected chart and exported data for Carshare,
+wide medals and House seat history against the scoped production build. The four focused
+Open Data browser regressions passed for CSV and fragment links, spreadsheet paste, type
+corrections and whole-file totals.
 
 ### V4-F3 — From a suggestion to code, a link or an embed · P1 · S
 
@@ -1166,7 +1205,8 @@ for its final check.
 
 **Queue update (2026-12-13).** The V2-G1 custom element and V4-L6 menus and snippets are verified
 locally. Public jsDelivr verification follows the package release. V4-F1 offline reload is
-verified locally. V4-F2's broader ranking review is next.
+verified locally, and V4-F2's broader ranking review is complete. V4-F3's generated-code
+checks can proceed locally while publication is pending.
 
 Up to four agents per wave, as in `backlog.md`. Items in one cell are independent. The first two
 waves need no server at all.
