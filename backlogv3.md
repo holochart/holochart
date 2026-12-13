@@ -561,6 +561,8 @@ Reason 3. Built; now prove it and take it further.
 **Browser accessibility coverage (2026-12-12).** [V2-F5](backlogv2.md#track-f-interaction-theming-and-accessibility)
 records expanded axe coverage and keyboard tests for chart controls and traces. This story still
 needs screen-reader participants and sessions on the named platforms before the conformance report.
+The keyboard fixtures now cover the remaining scatter plot matrix and virtualized table traces,
+plus streamtube, isosurface and volume in the 3D add-on.
 
 ### V3-Y2 — Sonification: hear a chart · P1 · M
 

@@ -2472,7 +2472,7 @@ Acceptance: the attributes render as in Plotly's shape and selection examples.
 
 ### V2-F5 — Keyboard reach for every trace and every build · P0 · M · 🟡 Partly done (2026-12-12)
 
-- [ ] Row or cell stops for `table`.
+- [x] Cell stops for `table` in ESM and the script-tag build.
 - [x] Sample stops for `splom` in ESM and the script-tag build.
 - [x] Depth-plane stops for `isosurface` and `volume` in ESM and the script-tag 3D add-on.
 - [x] Tube stops for `streamtube` in ESM and the script-tag 3D add-on.
@@ -2552,6 +2552,15 @@ against its existing 121,000-byte cap.
 using the first populated cell. The live region uses that cell's dimension names and values
 from the existing hover label. The classic regression also covers a matrix with its diagonal
 hidden.
+
+**Table keyboard navigation (2026-12-12).** Arrow keys move between cells in display order.
+The live region announces the column header and formatted cell value. The table scrolls to
+the cursor's row and still lays out only the visible window and its measurement margin. The
+interaction regression reaches row 200 and verifies that keyboard navigation follows a column
+reorder. The classic table renderer and its accessibility features load together on first use.
+
+**Remaining.** The VoiceOver and NVDA pass still needs macOS, Windows and screen-reader users.
+Track the wider platform audit and conformance report in [V3-Y1](backlogv3.md#v3-y1--audited-with-a-published-conformance-report--p0--m).
 
 Acceptance: every registered trace type has a keyboard spec, and the stated WCAG 2.1 AA claim
 names what was tested.

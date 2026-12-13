@@ -1367,7 +1367,7 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
   {
     id: 'iife-table',
     name: '@mk7s/holochart table trace renderer companion IIFE (on demand)',
-    limit: '8 kB',
+    limit: '8.5 kB',
     file: 'packages/holochart/dist/holochart-table.iife.min.js',
   },
   {

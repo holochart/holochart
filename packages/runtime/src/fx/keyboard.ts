@@ -206,7 +206,9 @@ export class KeyboardNav {
     this.#clicked = undefined;
     if (!this.#cursor) return;
     const traces = this.#list();
+    // Rebuilding the list can drop a cursor whose trace is gone or is still loading its stops.
     const cursor = this.#cursor;
+    if (!cursor) return;
     const t = traces[cursor.trace];
     const was = this.#shown;
     if (t && !t.order && was && Array.isArray(t.stops)) {

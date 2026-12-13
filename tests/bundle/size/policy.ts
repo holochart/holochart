@@ -1399,10 +1399,10 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
   {
     id: 'iife-table',
     from: 'new',
-    to: '8 kB',
+    to: '8.5 kB',
     date: '2026-12-12',
     cause:
-      'V2-F5 loads the classic table renderer when a visible table first draws. The companion with keyboard scrolling measures 7.49 kB minified plus level-9 gzip. The initial classic script keeps its existing budget.',
+      'V2-F5 loads the classic table renderer when a visible table first draws. The companion includes formatted descriptions and keyboard scrolling and measures 8.11 kB minified plus level-9 gzip. The initial classic script keeps its existing budget.',
   },
   {
     id: 'mcp',
