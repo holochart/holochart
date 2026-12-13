@@ -533,10 +533,10 @@ remains experimental while V2-B8 is open.
 **Line and mesh verification (2026-12-13).** All 15 projected-object Chromium checks and the
 placement and clipping coverage gates passed. Seven related visual comparisons passed directly.
 The `geo/antimeridian` and `geo/holes` screenshots passed on isolated reruns with a 120-second
-deadline. The package build, docs lint and all 65 size gates passed. The classic object companion
-is 4,986 bytes gzipped against its 5,000-byte cap. Core plus scatter measures 163,742 bytes
-against its 163,750-byte cap. The optional coordinate-frame seam hook is in three runtime API
-reports.
+deadline. Scoped verification passed 3,921 unit tests. The package build, docs lint and all 65
+size gates passed. The classic object companion is 4,986 bytes gzipped against its 5,000-byte
+cap. Core plus scatter measures 163,742 bytes against its 163,750-byte cap. The optional
+coordinate-frame seam hook is in three runtime API reports.
 
 ### V3-D3 — Presentation rendering: shadows, ambient occlusion · P1 · M · 🟡 Mostly done (2026-12-06)
 
@@ -893,9 +893,11 @@ including hidden stages, the indicator delta and the first 100 rows of a 105-row
 installed CLI described a table and density map together with an empty browser install path
 and both display variables unset.
 Treemap, sunburst, icicle and Sankey also run in Node. Chromium and Node returned identical JSON
-for the four traces together, including labels and tables. Five focused Chromium checks passed
-across the tile-map and domain paths. Figures that need computed axes or a rendered view still
-use Chromium. The lazy Node adapter measures 374 bytes gzipped, and all size gates passed.
+for the four traces together, including labels and tables. The installed CLI also described
+Sankey, a table and a density map within one figure without Chromium. Scoped verification
+passed 71 unit tests. The full Chromium bundle suite passed 94 cases and skipped the native
+clipboard case. Figures that need computed axes or a rendered view still use Chromium.
+The lazy Node adapter measures 374 bytes gzipped, and all size gates passed.
 
 ### V3-AG4 — `@mk7s/holochart-mcp`: an MCP server · P0 · L
 
