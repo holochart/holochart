@@ -65,9 +65,11 @@ export function* prepareMeshGeometrySteps(
     layout.itemCount > 65535
       ? new Uint32Array(triangleCount * 3)
       : new Uint16Array(triangleCount * 3);
+  let sequentialIndex = input.expanded;
   for (let t = 0; t < triangleCount; t++) {
     const k = t * 3,
       valid = isValidTriangle(source, indices, t);
+    sequentialIndex &&= valid;
     for (let j = 0; j < 3; j++) {
       const c = input.expanded ? k + j : indices ? indices[k + j]! : k + j;
       index[k + j] = valid || j === 0 ? c : index[k]!;
@@ -110,6 +112,7 @@ export function* prepareMeshGeometrySteps(
     positions,
     normals,
     index,
+    sequentialIndex,
     bounds: [lo, hi],
     sourceIntensity,
     intensity,

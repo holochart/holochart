@@ -189,7 +189,15 @@ for (const type of [
           });
           try {
             await chart.ready;
-            return await chart.toImage({ width: 420, height: 300, format: 'png' });
+            const frames = [await chart.toImage({ width: 420, height: 300, format: 'png' })];
+            if (type === 'isosurface') {
+              for (const opacity of [0.5, 1]) {
+                await chart.restyle({ opacity }, [0]);
+                chart.three.root.renderNow();
+                frames.push(chart.three.root.canvas.toDataURL());
+              }
+            }
+            return frames;
           } finally {
             chart.destroy();
             div.remove();
@@ -199,7 +207,7 @@ for (const type of [
       },
       { url: file('packages/holochart/src/index.ts'), type },
     );
-    expect(report.actual).toBe(report.expected);
+    expect(report.actual).toEqual(report.expected);
     expect(report.warnings.filter((w) => /3D calc.*worker|worker.*fallback/i.test(w))).toEqual([]);
     expect(
       page.workers().some((worker) => worker.url().includes('traces-3d/src/worker/calc-worker.ts')),

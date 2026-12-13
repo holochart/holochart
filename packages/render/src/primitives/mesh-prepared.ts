@@ -15,6 +15,8 @@ export interface PreparedMeshGeometry {
   readonly positions: Float32Array;
   readonly normals: Float32Array;
   readonly index: MeshIndexArray;
+  /** Expanded positions already in draw order, with no collapsed triangles. */
+  readonly sequentialIndex?: boolean;
   readonly bounds: readonly [Vec3, Vec3];
   readonly sourceIntensity: ArrayLike<number> | null;
   readonly intensity: Float32Array | null;

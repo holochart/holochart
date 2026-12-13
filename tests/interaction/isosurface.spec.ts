@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import type { Chart } from '../../packages/runtime/src/chart.ts';
 import { events, openInteraction, waitForEvent } from './helpers.ts';
 import { press, tabIntoChart } from './keyboard-helpers.ts';
 
@@ -55,6 +56,23 @@ test('the label shows the nearest grid point, its value and text', async ({ page
   expect(hover.payload.points).toEqual([
     { curveNumber: 0, pointNumber: 1 + 15 + 50, x: 1, y: 3, z: 2, value: 2 },
   ]);
+});
+
+test('the worker-prepared flat surface is pickable without an index', async ({ page }) => {
+  const unindexed = await page.evaluate(async () => {
+    const { chart } = (window as unknown as { __interaction: { chart: Chart } }).__interaction;
+    await chart.react({ data: chart.data, layout: chart.layout, config: { worker: true } });
+    return chart
+      .getTraceObjects(0)
+      .some((object) => (object as { geometry?: { index: unknown } }).geometry?.index === null);
+  });
+  expect(unindexed).toBe(true);
+  expect(page.workers().some((worker) => worker.url().includes('3d/src/worker/calc-worker'))).toBe(
+    true,
+  );
+  const at = await aim(page, 0, [1.15, 2.9, 2]);
+  await page.mouse.move(at.x, at.y);
+  await expect(labels(page).first()).toContainText('p132');
 });
 
 test('hover follows the pointer across the surface', async ({ page }) => {

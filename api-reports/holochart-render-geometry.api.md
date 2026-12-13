@@ -56,6 +56,7 @@ export interface PreparedMeshGeometry {
     readonly normalScale: Vec3;
     // (undocumented)
     readonly positions: Float32Array;
+    readonly sequentialIndex?: boolean;
     // (undocumented)
     readonly shading: 'flat' | 'smooth';
     // (undocumented)

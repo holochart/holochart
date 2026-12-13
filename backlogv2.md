@@ -664,6 +664,16 @@ sampled 318 ms in Three.js buffer creation during the worker isosurface draw and
 in first-use shader work during the worker scatter draw. Both worker runs exceeded the 50 ms
 target. The worker default and ADR-011 remain open.
 
+**Expanded mesh index upload (2026-12-13).** Worker-prepared, valid expanded meshes draw their
+vertices in triangle order and allocate a WebGL index only if depth sorting needs one.
+Collapsed triangles still draw through the index. In two interleaved comparisons on the
+RX 9070 XT, the 256³ isosurface stopped uploading a 22,825,056-byte index. The PNGs matched
+across all four runs. Worst timer delays fell from 307.6 and 278.6 ms to 156.0 and 123.2 ms
+on the busy workstation. Chromium passed 24 interaction checks and 21 visual comparisons,
+including packaged workers under CSP, picking without an index and opacity changes. The
+manual latency probe and the large volume visual were skipped in those suites. The 3D add-on
+measured 120,984 bytes against its 121,000-byte budget. The first-draw target is still open.
+
 Prepared-mesh verification (2026-10-12): normals, expanded positions, draw indices, bounds and
 centered intensity are assembled in the worker or cooperative fallback through the optional
 pure `render/geometry` entry. The renderer validates source identities and normal settings
