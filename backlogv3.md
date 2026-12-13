@@ -780,8 +780,10 @@ describe headlessly since the geo add-on script (2026-12-08).
 `chord`, `decisiontree`, `ridgeline`, `horizon` and `beeswarm`. The exporter loads a private
 companion for those figures and serves both graph workers from its isolated page origin.
 Chromium verified PNGs and descriptions for all seven types and loaded both worker scripts from
-that origin. The companion measured 128.84 kB gzipped against its 135 kB budget. Browser-free
-descriptions and tile-map rendering remain open.
+that origin. The companion measured 128.85 kB gzipped against its 135 kB budget. The packed CLI
+also passed the headless graph check. Verification passed 71 unit tests, and the Chromium
+bundle suite passed 85 tests with one native clipboard case skipped. Browser-free descriptions
+and tile-map rendering remain open.
 
 ### V3-AG4 — `@mk7s/holochart-mcp`: an MCP server · P0 · L
 

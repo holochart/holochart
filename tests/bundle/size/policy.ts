@@ -1410,7 +1410,7 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     to: '135 kB',
     date: '2026-12-13',
     cause:
-      'V3-AG3 registers the optional graph, decision tree and distribution traces in a private headless export script. Measured 128.84 kB minified plus level-9 gzip. Only headless figures with these traces load it.',
+      'V3-AG3 registers the optional graph, decision tree and distribution traces in a private headless export script. Measured 128.85 kB minified plus level-9 gzip. Only headless figures with these traces load it.',
   },
   {
     id: 'headless-graph-layout-worker',
