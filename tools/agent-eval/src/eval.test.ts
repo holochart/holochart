@@ -35,8 +35,8 @@ const drawn: Describer = async () => description();
 const task = (id: string): EvalTask => TASKS.find((t) => t.id === id)!;
 
 describe('agent eval tasks', () => {
-  it('keeps at least 178 tasks across the reported chart families, with unique ids', () => {
-    expect(TASKS.length).toBeGreaterThanOrEqual(178);
+  it('keeps at least 200 tasks across the reported chart families, with unique ids', () => {
+    expect(TASKS.length).toBeGreaterThanOrEqual(200);
     expect(new Set(TASKS.map((t) => t.id)).size).toBe(TASKS.length);
     for (const family of FAMILIES) {
       expect(TASKS.filter((t) => t.family === family).length).toBeGreaterThanOrEqual(3);
@@ -45,7 +45,8 @@ describe('agent eval tasks', () => {
 
   it('names only columns its dataset has', () => {
     for (const t of TASKS) {
-      for (const column of Object.values(t.expect.columns ?? {})) {
+      const mappings = [t.expect.columns ?? {}, ...Object.values(t.expect.columnsByType ?? {})];
+      for (const column of mappings.flatMap((mapping) => Object.values(mapping))) {
         expect(t.dataset.columns, `${t.id}: ${column}`).toHaveProperty(column);
       }
       if (t.expect.groupBy) expect(t.dataset.columns, t.id).toHaveProperty(t.expect.groupBy);
@@ -81,6 +82,16 @@ describe('column check', () => {
       await columns('scatter-bubbles', { data: [scatter, { ...scatter, ...sizes, type: 'bar' }] }),
     ).toMatchObject({ pass: false });
   });
+
+  it('grades prices and volumes on their respective trace types', async () => {
+    const id = 'candlestick-prices-and-volume';
+    const { reference, dataset } = task(id);
+    expect(await columns(id, reference)).toMatchObject({ pass: true });
+    const figure = reference as { data: Record<string, unknown>[] };
+    const [candles, bars] = figure.data;
+    const wrongVolume = { ...figure, data: [candles, { ...bars, y: dataset.columns['close'] }] };
+    expect(await columns(id, wrongVolume)).toMatchObject({ pass: false });
+  });
 });
 
 it('fails the requested depth and tilt when a chart has the right data but stays flat', async () => {
@@ -89,6 +100,23 @@ it('fails the requested depth and tilt when a chart has the right data but stays
   const checks = await checkAnswer(example, { data: [{ type: 'bar', x: week, y: tonnes }] }, drawn);
   expect(checks.find((check) => check.name === 'columns')).toMatchObject({ pass: true });
   expect(checks.find((check) => check.name === 'properties')).toMatchObject({ pass: false });
+});
+
+it('grades the dotted attribute name in a style-rule action', async () => {
+  const example = task('scatter-work-style-rule');
+  const reference = example.reference as { data: Record<string, unknown>[] };
+  const propertyCheck = async (answer: unknown) =>
+    (await checkAnswer(example, answer, drawn)).find((check) => check.name === 'properties');
+  expect(await propertyCheck(reference)).toMatchObject({ pass: true });
+  const wrongAction = {
+    data: [
+      {
+        ...reference.data[0],
+        styleRules: [{ when: { y: { gt: 12 } }, set: { 'marker.size': 8 } }],
+      },
+    ],
+  };
+  expect(await propertyCheck(wrongAction)).toMatchObject({ pass: false });
 });
 
 describe('agent eval with a fake model', () => {

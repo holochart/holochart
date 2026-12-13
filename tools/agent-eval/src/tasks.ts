@@ -12,6 +12,7 @@ import { CONFIGURATION_TASKS } from './configuration-tasks.ts';
 import { FIELD_TASKS } from './field-tasks.ts';
 import { GEOGRAPHIC_TASKS } from './geographic-tasks.ts';
 import { HIERARCHY_AND_TABLE_TASKS } from './hierarchy-and-table-tasks.ts';
+import { INTEROP_TASKS } from './interop-tasks.ts';
 import { SPECIALTY_TASKS } from './specialty-tasks.ts';
 import { STATISTICAL_TASKS } from './statistical-tasks.ts';
 
@@ -62,6 +63,8 @@ export interface Expectation {
   readonly types: readonly string[];
   /** Trace attribute path → dataset column it must show (`{ 'marker.color': 'revenue' }`). */
   readonly columns?: Readonly<Record<string, string>>;
+  /** Separate column mappings for each visible trace type in a combined chart. */
+  readonly columnsByType?: Readonly<Record<string, Readonly<Record<string, string>>>>;
   /** Figure property paths whose scalar values the request specifies explicitly. */
   readonly properties?: Readonly<Record<string, string | number | boolean>>;
   /**
@@ -1261,6 +1264,7 @@ export const TASKS: readonly EvalTask[] = [
   ...STATISTICAL_TASKS,
   ...HIERARCHY_AND_TABLE_TASKS,
   ...GEOGRAPHIC_TASKS,
+  ...INTEROP_TASKS,
 ];
 
 /** The families in the order reports list them. */

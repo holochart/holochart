@@ -822,19 +822,21 @@ not a separate field.
 
 ### V3-AG9 — An eval: how often does an agent get the chart right? · P0 · L · 🟡 Partly done (2026-12-12)
 
-- [ ] 200 tasks in `tools/agent-eval/`: a request in plain language and a dataset, with checks
+- [x] 200 tasks in `tools/agent-eval/`: a request in plain language and a dataset, with checks
       (validates, the trace type is right, the right columns are mapped, the summary mentions the
-      expected trend, renders without errors). Cover every chart family and the five reasons.
+      expected trend, renders without errors). The tasks span 14 families and include scale, 2D and
+      3D, accessibility, Plotly compatibility, and agent-facing figure options.
+- [ ] Add the remaining graph and tile-map cases after their headless paths can render them.
 - [ ] Run the same tasks asking for a plotly.js figure and for d3 code, so "agents do better with
       Holochart" is a number, not a slogan.
 - [x] Conditions: no docs, `llms.txt` only, MCP server. Report pass rate, tokens and turns.
 - [ ] Run nightly on a small subset and on demand in full; results go in `docs/agent-eval/` with
       the model and date.
 
-Harness in place with 178 of 200 tasks. Paid Claude runs still need approval.
+Harness in place with 200 tasks. Paid Claude runs still need approval.
 `tools/agent-eval/`:
 
-- `tasks.ts` and its family fixtures define 178 tasks across 14 families. Each has a request, a table, what a right answer
+- `tasks.ts` and its family fixtures define 200 tasks across 14 families. Each has a request, a table, what a right answer
   contains (trace types, columns mapped to attributes, split by group or not, the expected
   insight: trend, correlation sign, largest part, highest point, price change) and a reference
   answer. Fourteen references are Express specs and two use `datasets` with `@column` references.
@@ -860,9 +862,9 @@ Harness in place with 178 of 200 tasks. Paid Claude runs still need approval.
 - `eval.test.ts`: a fake model through all three conditions (the MCP one validates, then
   answers), wrong answers graded by the check they fail, the insight logic, and the reports.
 
-**Offline verification (2026-12-12).** All 534 reference checks passed in headless Chromium
-across the three conditions, from the full 130-task run and two 24-task additions. The 15
-harness unit tests and tooling typecheck passed. The reference figures validate without warnings.
+**Offline verification (2026-12-12).** All 600 reference checks passed in one headless Chromium
+run across the three conditions. The 17 harness unit tests and tooling typecheck passed, and
+all 200 reference figures validate without warnings.
 The field cases check 3D bars, cone vectors, streamtube seeds, isosurfaces, both volume modes,
 and independent surface height and color grids. They also grade icicle totals, funnel-area
 labels, density contour bins, a parallel-axis brush, and a weighted histogram.
@@ -873,10 +875,12 @@ Statistical cases cover cumulative and normalized bins, precomputed quartiles, v
 and contour constraints and labeling. The next cases add hierarchy tiling and depth,
 Sankey placement and link styles, and table order, widths, and per-row colors. The geographic,
 polar and 3D additions grade projections, radial axes, camera settings, and mesh and surface options.
+The final additions cover OHLC and candlestick styling, price and volume on separate trace types,
+indicators, waterfalls, named data columns, frame updates, and literal style-rule attribute paths.
 
-Still open are 22 tasks, coverage of the remaining project claims, the Plotly and d3
-comparison conditions, and the nightly subset. The headless renderer currently loads the
-main, 3D and geo script bundles. Graph and tile-map fixtures still need headless support.
+The Plotly and d3 comparison conditions and the nightly subset remain open. The headless
+renderer currently loads the main, 3D and geo script bundles. Graph and tile-map fixtures still
+need headless support.
 
 Found while building it:
 
@@ -1082,8 +1086,8 @@ V2-H1. The local task coverage and grading work in V3-AG9 can proceed before any
 
 **Queue update (2026-12-12).** V3-W3 has local comparative rendering, diagnostics and release
 report wiring. The pinned corpus run completed and its per-trace results are in the reference.
-V3-AG9 now covers 178 tasks with all 534 offline reference checks passing. The remaining task
-coverage and comparison graders can proceed ahead of paid runs.
+V3-AG9 has 200 tasks with all 600 offline reference checks passing. Nightly reference checks
+and comparison graders can proceed ahead of paid runs.
 
 Up to four agents per wave, as in `backlog.md`. Items in one cell are independent.
 

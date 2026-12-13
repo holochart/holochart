@@ -61,9 +61,16 @@ function shownTraces(figure: FigureObject): Trace[] {
 }
 
 function valueAt(value: unknown, path: string): unknown {
-  for (const part of path.split('.')) {
-    if (typeof value !== 'object' || value === null || !Object.hasOwn(value, part)) return;
-    value = (value as Trace)[part];
+  const parts = path.split('.');
+  for (const [index, part] of parts.entries()) {
+    if (typeof value !== 'object' || value === null) return;
+    const object = value as Trace;
+    if (!Object.hasOwn(object, part)) {
+      // Style-rule actions contain literal attribute paths such as `marker.size`.
+      const remainder = parts.slice(index).join('.');
+      return Object.hasOwn(object, remainder) ? object[remainder] : undefined;
+    }
+    value = object[part];
   }
   return value;
 }
@@ -116,22 +123,33 @@ function typesCheck(task: EvalTask, figure: FigureObject): CheckResult {
   };
 }
 
-function columnsCheck(task: EvalTask, figure: FigureObject): CheckResult | undefined {
-  const { columns, groupBy, types } = task.expect;
-  if (!columns) return undefined;
-  const expected = Object.entries(columns).map(([attribute, column]) => ({
+function expectedColumns(task: EvalTask, columns: Readonly<Record<string, string>>) {
+  return Object.entries(columns).map(([attribute, column]) => ({
     attribute,
     values: (task.dataset.columns[column] as Column).map(norm),
   }));
+}
+
+function matchesColumns(
+  figure: FigureObject,
+  trace: Trace,
+  expected: ReturnType<typeof expectedColumns>,
+  rows?: readonly number[],
+): boolean {
+  return expected.every(({ attribute, values }) => {
+    const actual = valuesOf(figure, trace, attribute)?.map(norm);
+    return actual !== undefined && sameValues(actual, rows ? rows.map((i) => values[i]!) : values);
+  });
+}
+
+function columnsCheck(task: EvalTask, figure: FigureObject): CheckResult | undefined {
+  const { columns, groupBy, types } = task.expect;
+  if (!columns) return undefined;
+  const expected = expectedColumns(task, columns);
   const acceptedTypes = new Set(types.flatMap((type) => type.split('|')));
   const candidates = shownTraces(figure).filter((trace) => acceptedTypes.has(typeOf(trace)));
   const matches = (trace: Trace, rows?: readonly number[]) =>
-    expected.every(({ attribute, values }) => {
-      const actual = valuesOf(figure, trace, attribute)?.map(norm);
-      return (
-        actual !== undefined && sameValues(actual, rows ? rows.map((i) => values[i]!) : values)
-      );
-    });
+    matchesColumns(figure, trace, expected, rows);
   const mapping = Object.entries(columns).map(([attribute, column]) => `${attribute} ← ${column}`);
   if (!groupBy) {
     const pass = candidates.some((trace) => matches(trace));
@@ -163,6 +181,31 @@ function columnsCheck(task: EvalTask, figure: FigureObject): CheckResult | undef
     detail: missing.length
       ? `expected traces with ${mapping.join(', ')} for ${groupBy} ${missing.join(', ')}`
       : `${mapping.join(', ')} grouped by ${groupBy}`,
+  };
+}
+
+function columnsByTypeCheck(task: EvalTask, figure: FigureObject): CheckResult | undefined {
+  const requested = task.expect.columnsByType;
+  if (!requested) return undefined;
+  const visible = shownTraces(figure);
+  const missing: string[] = [];
+  for (const [type, columns] of Object.entries(requested)) {
+    const expected = expectedColumns(task, columns);
+    if (
+      !visible.some((trace) => typeOf(trace) === type && matchesColumns(figure, trace, expected))
+    ) {
+      const mapping = Object.entries(columns)
+        .map(([attr, column]) => `${attr} ← ${column}`)
+        .join(', ');
+      missing.push(`${type}: ${mapping}`);
+    }
+  }
+  return {
+    name: 'columns',
+    pass: missing.length === 0,
+    detail: missing.length
+      ? `missing ${missing.join('; ')}`
+      : `matched ${Object.keys(requested).join(', ')}`,
   };
 }
 
@@ -317,6 +360,8 @@ export async function checkAnswer(
   out.push(typesCheck(task, figure));
   const columns = columnsCheck(task, figure);
   if (columns) out.push(columns);
+  const byType = columnsByTypeCheck(task, figure);
+  if (byType) out.push(byType);
   if (task.expect.properties) {
     const expected = Object.entries(task.expect.properties);
     const mismatches = expected
