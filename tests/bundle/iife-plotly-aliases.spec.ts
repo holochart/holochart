@@ -5,7 +5,7 @@ import { BUNDLE, ORIGIN, requireBuilt, servePage } from './iife-page.ts';
 test.beforeAll(() => requireBuilt(BUNDLE));
 
 test('the classic bundle draws Plotly GL aliases without editing the figure', async ({ page }) => {
-  test.setTimeout(60_000); // Two full captures of the 100,000-point example on software GL.
+  test.setTimeout(120_000); // Two 100,000-point captures on software GL can share a busy runner.
   const { errors, warnings } = await servePage(page);
   await page.goto(`${ORIGIN}/`);
 

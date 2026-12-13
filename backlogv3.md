@@ -205,6 +205,9 @@ The 80% figure counts attributes, not charts. A user wants to know whether their
       report and full pre-conversion validation diagnostics, and previews both charts (V2-I1).
       Staged Chromium verified both renderers and the converted share link.
 
+**Classic alias check (2026-12-13).** The two 100,000-point PNG captures matched after the
+software-rendered fixture ran for 66 seconds. Its timeout is now 120 seconds.
+
 ### V3-W4 — Finish "Coming from d3" and "Coming from Chart.js" · P1 · S · ✅ Done (2026-12-06)
 
 Evidence: `apps/docs/getting-started/from-d3.md` and `from-chartjs.md` are `status: stub`.
