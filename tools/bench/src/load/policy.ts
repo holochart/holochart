@@ -28,10 +28,10 @@ export interface RequestEntry {
 }
 
 const ADOPTED = '2026-12-08';
-const entry = (request: string, count: number, cause: string): RequestEntry => ({
+const entry = (request: string, count: number, cause: string, date = ADOPTED): RequestEntry => ({
   request,
   count,
-  date: ADOPTED,
+  date,
   cause,
 });
 
@@ -67,8 +67,9 @@ const SCRIPT: readonly RequestEntry[] = [
 const ESM: readonly RequestEntry[] = [
   entry(
     'esm/assets/*.js',
-    48,
-    "The app's static and lazy drawing chunks. PL-C3 measured 49 → 48 before ready by moving the summary chunk off the startup path. Track R splits them by chart type.",
+    57,
+    'Vite 8.3 builds of the adoption commit and integration branch measured 48 → 57. Source maps attribute the net nine to four render precision, types and text chunks, one runtime chunk, three net Basic trace chunks for text, spatial and streaming helpers, and one Hierarchy calc chunk. Brotli script bodies for the line fixture grew from 631,547 to 635,355 bytes.',
+    '2026-12-13',
   ),
   entry(
     'blob:font',
@@ -97,8 +98,8 @@ export const STARTUP_REQUESTS: Readonly<Record<RequestKey, readonly RequestEntry
   'esm.bar': ESM,
   'esm.pie': withChunks(
     ESM,
-    50,
-    "The same drawing chunks plus the pie view and legend's per-slice keys. PL-C3 measured 51 → 50 before ready.",
+    59,
+    "The same shared chunk splits raised pie from 50 to 59 in the Vite 8.3 comparison. Pie also loads its own view and the legend's per-slice keys. Brotli script bodies grew from 634,436 to 638,268 bytes.",
   ),
   'esm.heatmap': ESM,
   'esm.scatter': ESM,

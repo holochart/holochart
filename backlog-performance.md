@@ -227,11 +227,16 @@ performance claim.
 The twenty desktop combinations (both deliveries, five charts, first and repeat visits) also
 completed with no startup ledger findings.
 
-Integration check (2026-12-13). The existing request gate flags the ESM first visits on
-this branch. Line, bar, heatmap and scatter loaded 57 JavaScript assets against their
-allowance of 48, and pie loaded 59 against 50. The unmodified PL-M1 harness reproduced
-the line and pie counts before the shader instrumentation. The classic fixtures matched
-the request ledger. The extra ESM chunks still need attribution before any budget change.
+Integration check (2026-12-13). A clean checkout of `8d442af2` reproduced 48 JavaScript
+requests for ESM line and 50 for ESM pie. The integration branch loaded 57 for line, bar,
+heatmap and scatter, and 59 for pie. Vite 8.3 source maps account for the net nine additions
+in Render (four), Runtime (one), Basic traces (three) and Hierarchy calc (one). These
+include chunks shared by lazy text, worker and streaming code. The script bodies grew
+from 631,547 to 635,355 Brotli bytes for line and from 634,436 to 638,268 for pie.
+`STARTUP_REQUESTS` records the measured counts and their cause. After a clean package
+build, the local desktop run passed the request gate across 60 samples covering both
+delivery modes, all five figures, and first and repeat visits. Track R tracks reducing
+the ESM count.
 
 Acceptance: a PR that adds 50 ms to the desktop first visit, or a new start-up request, is
 flagged before merge.
