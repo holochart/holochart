@@ -70,6 +70,8 @@ const DATA_DESCRIPTION_TRACES = new Set([
   'sunburst',
   'icicle',
   'sankey',
+  'parcoords',
+  'parcats',
 ]);
 
 function isTileMapTrace(type: unknown): boolean {

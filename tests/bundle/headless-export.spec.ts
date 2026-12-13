@@ -492,6 +492,52 @@ test('hierarchy and Sankey data descriptions match Chromium', async ({ browserNa
   ).resolves.toEqual(expected);
 });
 
+test('parallel trace descriptions match Chromium', async ({ browserName, context }) => {
+  test.skip(browserName !== 'chromium', 'This package manages Chromium');
+  const input = {
+    data: [
+      {
+        type: 'parcoords',
+        name: 'Regional totals',
+        dimensions: [
+          { label: 'Target', values: [2, 7, 4], range: [0, 10], constraintrange: [3, 8] },
+          { label: 'Actual', values: [3, 9, 6], range: [10, 0] },
+        ],
+        line: { color: [0, 10, 5] },
+        domain: { y: [0.55, 1] },
+      },
+      {
+        type: 'parcats',
+        name: 'Routes',
+        dimensions: [
+          { label: 'Destination', values: ['g', 'h', 'g'], displayindex: 1 },
+          { label: 'Origin', values: ['e', 'e', 'f'], displayindex: 0 },
+        ],
+        counts: [2, 3, 4],
+        line: { color: [2, 5, 3] },
+        domain: { y: [0, 0.45] },
+      },
+    ],
+    layout: { title: { text: 'Parallel report' } },
+  };
+  const expected = await describeInBrowser(context, prepareBrowserFigure(input, true));
+  expect(expected.tables[0]).toMatchObject({
+    columns: ['Target', 'Actual', 'Color value', 'Selected'],
+    rows: [
+      ['2', '3', '0', 'no'],
+      ['7', '9', '10', 'yes'],
+      ['4', '6', '5', 'yes'],
+    ],
+  });
+  expect(expected.tables[1]).toMatchObject({
+    columns: ['Origin', 'Destination', 'Count', 'Color'],
+    total: 3,
+  });
+  await expect(
+    describeFigure(input, { executablePath: 'missing-chromium', untrusted: true }),
+  ).resolves.toEqual(expected);
+});
+
 test('descriptions that need layout still use Chromium', async () => {
   const mixed = {
     ...dataDescriptionFigure,

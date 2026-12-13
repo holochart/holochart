@@ -899,6 +899,11 @@ passed 71 unit tests. The full Chromium bundle suite passed 94 cases and skipped
 clipboard case. Figures that need computed axes or a rendered view still use Chromium.
 The lazy Node adapter measures 374 bytes gzipped, and all size gates passed.
 
+**Parallel trace descriptions (2026-12-13).** Parallel coordinates and parallel categories
+also run in Node. A mixed fixture matched Chromium's JSON, including the brush selection
+column, reversed coordinate range, category display order, and weighted path counts. Both
+focused browser checks passed, including the fallback for figures that need layout.
+
 ### V3-AG4 — `@mk7s/holochart-mcp`: an MCP server · P0 · L
 
 Puts the loop above inside any MCP client (Claude, IDEs, agent frameworks).
