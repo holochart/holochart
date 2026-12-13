@@ -173,14 +173,17 @@ Found while doing it, not fixed:
 
 The benchmark links point at `docs/perf/comparison.md` on GitHub, which 404s until it is pushed.
 
-### V3-W3 — Plotly drop-in, measured: corpus pass rate and a shim · P0 · M · 🟡 Partly done (2026-12-06)
+### V3-W3 — Plotly drop-in, measured: corpus pass rate and a shim · P0 · M · 🟡 Partly done (2026-12-12)
 
 The 80% figure counts attributes, not charts. A user wants to know whether their chart works.
 
 - [ ] Publish the proportion of Plotly.js mocks that render without errors and within a visual
       tolerance, per trace type. Update it on every release. V2-E1 provides the
       [first-frame and schema results](apps/docs/reference/plotly-compat.md#figure-corpus) and a
-      side-by-side runner. Per-trace visual scoring and release reporting remain open.
+      side-by-side runner. `--visual` now scores each mock and the release workflow attaches
+      Markdown and JSON reports. A smoke run verified that delayed Plotly geo and tile errors
+      stay separate from Holochart's first-frame status. The first full run with isolated
+      renderers and the first hosted release report remain pending.
 - [x] `@mk7s/holochart/plotly`: a default export shaped like the `Plotly` object
       (`Plotly.newPlot`, `Plotly.react`, `Plotly.Plots.resize`, `gd.on('plotly_click')`), so a
       migration is a change of import. List what the shim cannot cover.
@@ -188,9 +191,9 @@ The 80% figure counts attributes, not charts. A user wants to know whether their
       elements in, the element out, `gd.on/once/removeListener/removeAllListeners`,
       `gd.data/layout/_fullData/_fullLayout/_context`, `validate`, `Plots.resize`, `Fx`. API
       report `api-reports/holochart-plotly.api.md`; changeset `.changeset/plotly-shim.md`.
-- [ ] The [playground](apps/docs/playground/index.md) accepts Plotly JSON, shows a conversion
-      report and previews the converted chart (V2-I1). Rendering the original with Plotly
-      alongside Holochart and showing the full `validate()` diagnostics remain open.
+- [x] The [playground](apps/docs/playground/index.md) accepts Plotly JSON, shows the conversion
+      report and full pre-conversion validation diagnostics, and previews both charts (V2-I1).
+      Staged Chromium verified both renderers and the converted share link.
 
 ### V3-W4 — Finish "Coming from d3" and "Coming from Chart.js" · P1 · S · ✅ Done (2026-12-06)
 
@@ -1051,6 +1054,10 @@ visual-tolerance measurements and V2-I1 playground integration remain open. The 
 V3-Y1 work needs named screen-reader platforms and human participants. V3-W1 needs the reference
 devices for published cross-machine numbers, and V3-P1 depends on the approved PyPI release in
 V2-H1. The local task coverage and grading work in V3-AG9 can proceed before any paid model run.
+
+**Queue update (2026-12-12).** V3-W3 has local comparative rendering, diagnostics and release
+report wiring. The pinned full-corpus run is underway. V3-AG9's local task coverage and grading
+are the next P0 work that can proceed while it runs.
 
 Up to four agents per wave, as in `backlog.md`. Items in one cell are independent.
 

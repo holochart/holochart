@@ -2240,6 +2240,10 @@ passed both new cases. Scoped verification passed 4,879 related unit tests. All 
 package cases, all 19 package lint checks and the API report check passed.
 [Plotly scatter tile-map examples](https://plotly.com/javascript/scatter-tile-maps/).
 
+The full Chromium interaction run passed 669 cases and skipped two. One Sankey timing case
+exceeded its 600 ms resume window by 28 ms. All three Sankey flow cases passed in the isolated
+rerun.
+
 All 51 bundle size checks passed. The map entry measures 141,855 bytes gzipped against its
 142,000-byte budget. Label and icon drawing loads on demand and measures 12,468 bytes.
 The separate 56,872-byte icon catalogue loads when a named icon is requested. Core + scatter
@@ -2693,6 +2697,14 @@ Acceptance: a bug report can link to a playground URL that reproduces it.
 in both the dev server and the staged production preview. The import test checks the
 `scattergl` rename, legacy title rewrite and dropped `layout.mapbox` setting in the report,
 preview and decoded share link. Scoped `pnpm verify` and docs page lint passed.
+
+**Plotly comparison (2026-12-12).** Plotly imports now open the original and converted charts
+side by side and show diagnostics from before conversion. The original runs in a sandboxed
+iframe with the pinned Plotly.js 4.1.1 strict bundle served by the docs site. Plots that depend
+on remote resources can have missing layers. Staged Chromium verified the original
+`scattergl` canvas and modebar, Holochart description, validation diagnostics and decoded
+converted share link. Firefox and WebKit also rendered the original SVG scatter fixture.
+Typed completion and example links remain open.
 
 ### V2-I2 — Versioned docs and migration tooling · P0 · M
 
