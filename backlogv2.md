@@ -2963,7 +2963,7 @@ The rolling deployment script enforces the Pages Free limit of 20,000 files.
 
 Acceptance: a link to a versioned page keeps working after the next release.
 
-### V2-I3 — Finish the stub and draft pages · P0 · M · 🟡 Partly done (2026-12-12)
+### V2-I3 — Finish the stub and draft pages · P0 · M · 🟡 Partly done (2026-12-13)
 
 Evidence (`status: stub` or `draft` in front matter): `migration.md`,
 `getting-started/from-d3.md`, `from-chartjs.md`, `extending/custom-trace.md`,
@@ -2975,7 +2975,8 @@ Evidence (`status: stub` or `draft` in front matter): `migration.md`,
       trace-module contract pages.
 - [x] Migration index and extrusion and 2.5D guide.
 - [ ] Component plugin guide after V2-B8.
-- [ ] Frameworks after V2-G2, SSR after V2-D3, and dashboards after V2-F2.
+- [x] SSR after V2-D3.
+- [ ] Frameworks after V2-G2 and dashboards after V2-F2.
 - [x] A docs gate that fails the build on a stub linked from navigation (BW-37).
 
 **Guide review (2026-12-12).** The migration index links released guides and identifies the
@@ -2983,6 +2984,15 @@ source-checkout changes below them. The 2.5D guide describes the Cartesian view 
 to register face-on bar extrusion in a partial bundle. Chromium rendered both pages, opened
 the 0.1 migration guide, and ran the partial example with only the bar trace registered. The
 migration and changelog tests passed. Sharing guide verification stays in [V4-L5](backlogv4.md).
+
+**SSR guide (2026-12-13).** Node 26 imported the packed ESM, built an Express figure, and
+confirmed that drawing requires the browser. Production fixtures used the guide's Next.js
+Client Component and dynamic import, and Nuxt's mounted Vue component, `<ClientOnly>` and
+`.client.vue` wrapper. Chromium checked that their server HTML reserved 400 px and that the
+charts hydrated, applied a new figure, resized with `config.responsive`, and remounted without
+errors. In Nuxt, the wrapper mounts the chart as a child so its element is ready for the mount
+hook. Docs lint passed. The component plugin, framework wrappers and dashboard guides still
+depend on their respective stories.
 
 Acceptance: no stub or draft page is reachable from the sidebar.
 
