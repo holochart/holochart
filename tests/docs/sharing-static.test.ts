@@ -36,6 +36,8 @@ describe('static sharing smoke check', () => {
       { path: 'v/', method: 'GET', body: undefined },
       { path: 'playground/', method: 'GET', body: undefined },
       { path: 'viewer-assets/frame.js', method: 'HEAD', body: undefined },
+      { path: 'viewer-assets/plotly-frame.js', method: 'HEAD', body: undefined },
+      { path: 'viewer-assets/plotly-strict.min.js', method: 'HEAD', body: undefined },
       { path: 'viewer-assets/holochart.iife.min.js', method: 'HEAD', body: undefined },
       { path: 'viewer-assets/holochart-a11y.iife.min.js', method: 'HEAD', body: undefined },
       { path: 'viewer-assets/holochart-raster.iife.min.js', method: 'HEAD', body: undefined },
