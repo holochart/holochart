@@ -329,7 +329,11 @@ declare global {
       case 'candlestick':
         return {
           data: [{ type: 'candlestick', ...(data.ohlc as object) }],
-          layout: layout2D(width, height, { xaxis: { rangeslider: { visible: false } } }),
+          // At 50,000 bars a candle is narrower than a screen pixel. Both libraries select by X.
+          layout: layout2D(width, height, {
+            hovermode: 'x',
+            xaxis: { rangeslider: { visible: false } },
+          }),
           config: CONFIG,
         };
       case 'scatter3d': {
@@ -393,12 +397,65 @@ declare global {
 
   // --- d3 charts ---------------------------------------------------------------------------
 
-  /** What a d3 chart exposes to the stream scenario. */
+  /** What a d3 fixture exposes to the stream and hover measurements. */
   interface D3Chart {
     append?(xs: Float64Array, ys: Float64Array): void;
+    hoverProbes?(): [number, number][];
   }
 
   const VIRIDIS_BINS = 16;
+
+  /** Up to twelve evenly spaced rows, without requiring a particular screen-space distribution. */
+  function samplePoints(xs: Float64Array, yAt: (sample: number) => number): [number, number][] {
+    const count = Math.min(12, xs.length);
+    return Array.from({ length: count }, (_, i) => {
+      const sample = Math.floor(((i + 0.5) * xs.length) / count);
+      return [xs[sample]!, yAt(sample)];
+    });
+  }
+
+  /** Index scatter points in unzoomed plot pixels. A zoom therefore reuses the same index. */
+  function scatterGrid(
+    size: number,
+    width: number,
+    height: number,
+    pointX: (index: number) => number,
+    pointY: (index: number) => number,
+  ): (px: number, py: number, radius: number) => number | undefined {
+    const tile = 8;
+    const cols = Math.ceil(width / tile);
+    const rows = Math.ceil(height / tile);
+    const head = new Uint32Array(cols * rows);
+    const next = new Uint32Array(size);
+    const colAt = (px: number) => Math.max(0, Math.min(cols - 1, Math.floor(px / tile)));
+    const rowAt = (py: number) => Math.max(0, Math.min(rows - 1, Math.floor(py / tile)));
+    for (let i = 0; i < size; i++) {
+      const cell = rowAt(pointY(i)) * cols + colAt(pointX(i));
+      next[i] = head[cell]!;
+      head[cell] = i + 1;
+    }
+    return (px, py, radius) => {
+      let hit: number | undefined;
+      let best = radius * radius;
+      const lastCol = colAt(px + radius);
+      const lastRow = rowAt(py + radius);
+      for (let row = rowAt(py - radius); row <= lastRow; row++) {
+        for (let col = colAt(px - radius); col <= lastCol; col++) {
+          for (let entry = head[row * cols + col]!; entry; entry = next[entry - 1]!) {
+            const i = entry - 1;
+            const dx = px - pointX(i);
+            const dy = py - pointY(i);
+            const distance = dx * dx + dy * dy;
+            if (distance <= best) {
+              hit = i;
+              best = distance;
+            }
+          }
+        }
+      }
+      return hit;
+    };
+  }
 
   function d3Chart(
     el: HTMLElement,
@@ -446,6 +503,63 @@ declare global {
 
     const color = d3.scaleSequential(d3.interpolateViridis);
     const zoom = d3.zoom().scaleExtent([0.05, 5000]);
+    let transform = d3.zoomIdentity;
+
+    function addHover(surface: SVGRectElement): D3Chart {
+      const pointX = (i: number): number => x(xs[i]);
+      const pointY = (i: number): number => y(ys[i]);
+      let nearestScatter: ReturnType<typeof scatterGrid> | undefined;
+      const lineHit = (px: number, py: number, radius: number): number | undefined => {
+        const first: number = d3.bisectLeft(xs, x.invert(px - radius));
+        const end: number = d3.bisectRight(xs, x.invert(px + radius));
+        let hit: number | undefined;
+        let best = radius * radius;
+        for (let i = first; i < end; i++) {
+          const distance = (px - pointX(i)) ** 2 + (py - pointY(i)) ** 2;
+          if (distance <= best) {
+            hit = i;
+            best = distance;
+          }
+        }
+        return hit;
+      };
+      surface.addEventListener('pointermove', (event) => {
+        if (event.buttons !== 0) return;
+        const [sx, sy] = d3.pointer(event, svg.node()) as [number, number];
+        const [px, py] = transform.invert([sx - MARGIN.l, sy - MARGIN.t]) as [number, number];
+        const radius = 5 / transform.k;
+        let hit: number | undefined;
+        if (chart.kind === 'heatmap') {
+          const col = Math.floor(x.invert(px));
+          const row = Math.floor(y.invert(py));
+          if (col >= 0 && col < chart.columns && row >= 0 && row < chart.rows) {
+            hit = row * chart.columns + col;
+          }
+        } else if (chart.kind === 'scatter') {
+          nearestScatter ??= scatterGrid(xs.length, innerW, innerH, pointX, pointY);
+          hit = nearestScatter(px, py, radius);
+        } else if (chart.kind === 'line') {
+          hit = lineHit(px, py, radius);
+        }
+        if (hit !== undefined) el.dispatchEvent(new CustomEvent('d3-hover', { detail: hit }));
+      });
+      return {
+        hoverProbes() {
+          const { left, top } = el.getBoundingClientRect();
+          const points: [number, number][] =
+            chart.kind === 'heatmap'
+              ? Array.from({ length: 12 }, (_, i) => [
+                  Math.floor(chart.columns * (0.35 + i * 0.025)) + 0.5,
+                  Math.floor(chart.rows * (i % 2 === 0 ? 0.45 : 0.55)) + 0.5,
+                ])
+              : samplePoints(xs, (i) => ys[i]!);
+          return points.map(([dataX, dataY]) => [
+            left + MARGIN.l + transform.applyX(x(dataX)),
+            top + MARGIN.t + transform.applyY(y(dataY)),
+          ]);
+        },
+      };
+    }
 
     if (variant === 'svg') {
       svg
@@ -515,12 +629,13 @@ declare global {
         }
       }
       zoom.on('zoom', (event: { transform: D3 }) => {
-        plot.attr('transform', event.transform);
-        gx.call(xAxis.scale(event.transform.rescaleX(x)));
-        gy.call(yAxis.scale(event.transform.rescaleY(y)));
+        transform = event.transform;
+        plot.attr('transform', transform);
+        gx.call(xAxis.scale(transform.rescaleX(x)));
+        gy.call(yAxis.scale(transform.rescaleY(y)));
       });
       surface.call(zoom);
-      return {};
+      return addHover(surface.node());
     }
 
     // Canvas 2D: marks on a canvas under the axes, redrawn once per frame while zooming.
@@ -534,7 +649,6 @@ declare global {
     });
     el.insertBefore(canvas, el.firstChild);
     const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
-    let transform = d3.zoomIdentity;
     let draw: () => void;
 
     if (chart.kind === 'heatmap') {
@@ -661,7 +775,7 @@ declare global {
     });
     surface.call(zoom);
     draw();
-    return {};
+    return addHover(surface.node());
   }
 
   // --- Mount and measure -------------------------------------------------------------------
@@ -735,11 +849,11 @@ declare global {
       (chart.kind === 'line' || (chart.kind === 'scatter' && !chart.aggregate))
     ) {
       const { x, y } = (chart.kind === 'line' ? data.walk : data.points)!;
-      const count = Math.min(12, x.length);
-      current.hoverData = Array.from({ length: count }, (_, i) => {
-        const sample = Math.floor(((i + 0.5) * x.length) / count);
-        return [x[sample]!, y[sample]!];
-      });
+      current.hoverData = samplePoints(x, (i) => y[i]!);
+    }
+    if (current && chart.kind === 'candlestick' && data.ohlc) {
+      const { x, open, close } = data.ohlc;
+      current.hoverData = samplePoints(x, (i) => (open[i]! + close[i]!) / 2);
     }
     return {
       generateMs,
@@ -754,7 +868,7 @@ declare global {
   function hoverProbes(): [number, number][] {
     if (!current) return [];
     const { library, el, chart, hoverData } = current;
-    if (library === 'd3-svg' || library === 'd3-canvas') return [];
+    if (library === 'd3-svg' || library === 'd3-canvas') return current.d3?.hoverProbes?.() ?? [];
     const { left, top, width, height } = el.getBoundingClientRect();
     if (chart.kind === 'heatmap')
       return Array.from({ length: 12 }, (_, i) => [

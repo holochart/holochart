@@ -231,10 +231,10 @@ async function wheel(page: Page, cx: number, cy: number): Promise<void> {
   }
 }
 
-/** Probe the built-in hover event at occupied pixels before the first drag changes the view. */
+/** Probe the chart's hover event at occupied pixels before the first drag changes the view. */
 async function measureHover(
   page: Page,
-  library: 'holochart' | 'plotly' | 'plotly-gl',
+  library: LibraryId,
   probes: readonly [number, number][],
   width: number,
   height: number,
@@ -270,6 +270,9 @@ async function measureHover(
       const chart = hc?.getChart(el);
       if (!chart) throw new Error('The Holochart instance is missing.');
       unsubscribe = chart.on('hover', hover);
+    } else if (library === 'd3-svg' || library === 'd3-canvas') {
+      el.addEventListener('d3-hover', hover);
+      unsubscribe = () => el.removeEventListener('d3-hover', hover);
     } else {
       el.on('plotly_hover', hover);
       unsubscribe = () => el.removeListener('plotly_hover', hover);
@@ -397,11 +400,9 @@ async function runOnce(scenario: Scenario, library: LibraryId): Promise<RunResul
     const cx = request.width / 2;
     const cy = request.height / 2;
 
-    if (library === 'holochart' || library === 'plotly' || library === 'plotly-gl') {
-      const points = await page.evaluate(() => window.__compare!.hoverProbes());
-      if (points.length)
-        result.hover = await measureHover(page, library, points, request.width, request.height);
-    }
+    const points = await page.evaluate(() => window.__compare!.hoverProbes());
+    if (points.length)
+      result.hover = await measureHover(page, library, points, request.width, request.height);
 
     if (scenario.interact) {
       // The chart must visibly change under the input, or its frame rate means nothing.
