@@ -2473,8 +2473,9 @@ Acceptance: the attributes render as in Plotly's shape and selection examples.
 ### V2-F5 — Keyboard reach for every trace and every build · P0 · M · 🟡 Partly done (2026-12-12)
 
 - [ ] Point or region stops for `surface`, `mesh3d`, `cone`, `streamtube`, `isosurface`,
-      `volume`, `bar3d`, `image`, `splom`, `table` and `indicator`. The existing 3D view
-      keys are covered separately.
+      `volume`, `bar3d`, `splom`, `table` and `indicator`. The existing 3D view keys are
+      covered separately.
+- [x] Pixel stops for `image` in ESM and the script-tag build.
 - [x] Load the existing 2D trace stops on demand in the script-tag build.
 - [x] Extend the axe sample across chart families and check every reported violation.
 - [ ] A screen-reader pass with VoiceOver and NVDA, recorded like the browser checklist.
@@ -2483,12 +2484,22 @@ Acceptance: the attributes render as in Plotly's shape and selection examples.
 gzipped keyboard download for statistical, grid, polar, hierarchy and funnel-area stops.
 Histogram and treemap stops passed in Chromium, Firefox and WebKit. The offline Python widget
 and inline browser export include the companion. The main classic script measured 712,380 bytes
-gzipped against the existing 712,500-byte limit. All 52 size checks passed.
+gzipped against the existing 712,500-byte limit. All 52 size checks passed. The Chromium bundle
+suite passed 82 tests with one skipped. All 12 packed-package tests passed, and all 19 packed
+packages passed lint. Python passed 54 tests with two skipped.
 
-The Chromium axe suite passed 43 checks and the local tile-map fixture passed its own audit.
+The Chromium axe suite passed 43 checks. The local tile-map fixture passed a separate audit.
 The new checks cover candlesticks, images, icicles, parallel categories, scatterplot matrices,
 geographic points and regions, and tile-map attribution. The audits cover chart DOM and
 controls. VoiceOver and NVDA sessions still need users and the named platforms.
+
+**Image pixel navigation (2026-12-12).** The grid cursor follows the visible pixels in screen
+order and uses their existing hover labels for coordinates and color. The ESM regression covers a
+cropped image with negative horizontal spacing and the default reversed vertical axis. The
+script-tag regression verifies that images share the keyboard download already used by other traces.
+Both passed in Chromium and WebKit. The image visual suite passed all five examples. All size
+gates passed, with the updated classic script at 712,381 bytes gzipped and its keyboard companion
+at 2,908 bytes. The range selector's forward and reverse Tab order also passed in WebKit.
 
 Acceptance: every registered trace type has a keyboard spec, and the stated WCAG 2.1 AA claim
 names what was tested.
@@ -2870,8 +2881,8 @@ V2-B8, V2-E4, V2-E11–E13 and V2-F1–F5 own the related work.
 - [ ] `plan.md:868` — Verify annotation and shape click event payloads while adding the missing modebar/event aliases in V2-F3.
 - [ ] `plan.md:1046` — Decide a trace label overlap/culling option rather than reopening axis overlap handling.
 - [ ] `plan.md:1875` — Define which lifecycle hooks are stable under V2-B8, including mutation permissions and error handling.
-- [ ] `backlog.md:314` — Verify range selector button keyboard tab stops on current WebKit and close any remaining V2-F5 gap.
-- [ ] `backlog.md:501` — Verify which keyboard data stays out of the lean IIFE and provide the missing reach under V2-F5 without weakening its size gates.
+- [x] `backlog.md:314` — Verified forward and reverse Tab stops in the keyboard controls spec on Playwright 1.65.1’s WebKit project.
+- [x] `backlog.md:501` — Restored the existing trace keyboard stops through an on-demand IIFE with the existing size gates.
 - [ ] `backlog.md:505` — Close the remaining point and region keyboard gaps under V2-F5. Refresh the trace inventory first because the original list predates recent work.
 
 ### Carryover for geo and tile maps

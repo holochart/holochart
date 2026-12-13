@@ -558,6 +558,10 @@ Reason 3. Built; now prove it and take it further.
 - [ ] Publish an Accessibility Conformance Report (VPAT format) for WCAG 2.2 AA.
 - [ ] Fix what they find; add their scenarios to `tests/interaction`.
 
+**Browser accessibility coverage (2026-12-12).** [V2-F5](backlogv2.md#track-f-interaction-theming-and-accessibility)
+records expanded axe coverage and keyboard tests for chart controls and traces. This story still
+needs screen-reader participants and sessions on the named platforms before the conformance report.
+
 ### V3-Y2 — Sonification: hear a chart · P1 · M
 
 - [ ] Play a series as pitch over time from the keyboard, with the summary's trend read first.

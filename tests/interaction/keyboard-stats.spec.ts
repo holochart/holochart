@@ -107,6 +107,52 @@ test('heatmap: a cell cursor, rows from the top, staying in view after a zoom', 
   expect(await press(page, 'ArrowUp')).toMatch(/^grid: x: \w, y: \d, z: \d/);
 });
 
+test('image: visit visible pixel centers in screen order with negative dx', async ({ page }) => {
+  await openInteraction(page, 'box/interaction');
+  await react(page, {
+    data: [
+      {
+        type: 'image',
+        name: 'Sample',
+        x0: 2,
+        dx: -1,
+        z: [
+          [
+            [1, 0, 0],
+            [2, 0, 0],
+            [3, 0, 0],
+          ],
+          [
+            [4, 0, 0],
+            [5, 0, 0],
+            [6, 0, 0],
+          ],
+        ],
+      },
+    ],
+    layout: {
+      width: 640,
+      height: 400,
+      xaxis: { range: [0.5, 2.5] },
+      yaxis: { scaleanchor: false },
+    },
+  });
+  await tabIntoChart(page);
+  expect(await press(page, 'ArrowRight')).toBe(
+    'Sample: x: 1, y: 0, z: [2, 0, 0], row 1 of 2, column 1 of 2.',
+  );
+  await expect(labels(page)).toContainText('z: [2, 0, 0]');
+  expect(await press(page, 'End')).toBe(
+    'Sample: x: 2, y: 0, z: [1, 0, 0], row 1 of 2, column 2 of 2.',
+  );
+  expect(await press(page, 'ArrowDown')).toBe(
+    'Sample: x: 2, y: 1, z: [4, 0, 0], row 2 of 2, column 2 of 2.',
+  );
+  expect(await press(page, 'Home')).toBe(
+    'Sample: x: 1, y: 1, z: [5, 0, 0], row 2 of 2, column 1 of 2.',
+  );
+});
+
 test('contour: the same cell cursor over the grid points', async ({ page }) => {
   await openInteraction(page, 'contour/interaction');
   await tabIntoChart(page);

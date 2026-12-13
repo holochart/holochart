@@ -5,7 +5,9 @@ import { BUNDLE, mapSources, ORIGIN, requireBuilt, servePage } from './iife-page
 const ACCESS = 'holochart-a11y.iife.min.js';
 const KEYBOARD = 'holochart-keyboard.iife.min.js';
 
-test('classic histograms and treemaps share the keyboard companion on demand', async ({ page }) => {
+test('classic histograms, treemaps and images share the keyboard companion on demand', async ({
+  page,
+}) => {
   requireBuilt(BUNDLE, ACCESS, KEYBOARD);
   const sources = mapSources(BUNDLE);
   expect(sources.some((file) => /traces-(finance|hier|sci|stats)\/src\/a11y\.ts$/.test(file))).toBe(
@@ -20,7 +22,10 @@ test('classic histograms and treemaps share the keyboard companion on demand', a
     const flow = document.createElement('div');
     flow.id = 'hierarchy';
     flow.style.cssText = root.style.cssText;
-    root.after(flow);
+    const image = document.createElement('div');
+    image.id = 'pixels';
+    image.style.cssText = root.style.cssText;
+    root.after(flow, image);
     await Promise.all([
       hc.createChart(root, {
         data: [
@@ -29,6 +34,20 @@ test('classic histograms and treemaps share the keyboard companion on demand', a
             name: 'Orders',
             x: [1, 1, 2, 3, 3, 3],
             xbins: { start: 0.5, size: 1 },
+          },
+        ],
+      }).ready,
+      hc.createChart(image, {
+        data: [
+          {
+            type: 'image',
+            name: 'Pixels',
+            z: [
+              [
+                [255, 0, 0],
+                [0, 0, 255],
+              ],
+            ],
           },
         ],
       }).ready,
@@ -60,6 +79,16 @@ test('classic histograms and treemaps share the keyboard companion on demand', a
   await expect(hierarchyLive).toContainText('All');
   await page.keyboard.press('ArrowDown');
   await expect(hierarchyLive).toContainText('Sales');
+  const imageLive = page.locator('#pixels .holochart-live');
+  await page.locator('#pixels .holochart-focus').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(imageLive).toHaveText(
+    'Pixels: x: 0, y: 0, z: [255, 0, 0], row 1 of 1, column 1 of 2.',
+  );
+  await page.keyboard.press('End');
+  await expect(imageLive).toHaveText(
+    'Pixels: x: 1, y: 0, z: [0, 0, 255], row 1 of 1, column 2 of 2.',
+  );
   expect(keyboardRequests()).toHaveLength(1);
   expect(errors).toEqual([]);
 });
