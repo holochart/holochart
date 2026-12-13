@@ -448,10 +448,11 @@ the median from preparation through GPU completion was 15.8 ms versus 5.5 ms for
 points and 192.4 ms versus 177.1 ms at 1 million segments. Early compilation remains open
 for a case with a measured first-frame win.
 
-### PL-C2 — Labels without glyph generation on the first frame · P0 · M
+### PL-C2 — Labels without glyph generation on the first frame · P0 · M · 🟡 Worker pilots measured (2026-12-13)
 
-`webgl-sdf-generator` builds distance-field glyphs on the main thread before any label can
-draw (157 ms in the profile), after the font has downloaded.
+The startup profile attributed 157 ms to distance-field glyph generation. The current
+adapter uses the CPU atlas from ADR-005 and generates its glyphs in time-sliced main-thread
+work. Troika typesets in a worker by default.
 
 - [ ] Draw the first frame's axis labels, tick labels and titles as DOM or Canvas 2D text, and
       switch to SDF text only where it is needed: 3D scenes, rotated text in WebGL layers,
@@ -459,6 +460,21 @@ draw (157 ms in the profile), after the font has downloaded.
 - [ ] Or move SDF generation to the text worker, with the first frame's glyphs prepared while
       the script runs.
 - [ ] Exports and the screen must still match (V2-D4).
+
+**Worker pilots (2026-12-13).** The classic line, bar, pie, heatmap and scatter pages
+used the same font, glyph generator and atlas in each variant. Pinned Chromium on the
+RX 9070 XT compared cold contexts in alternating order. Troika's dedicated glyph path
+grew from one to five workers and made four of five fixtures slower in the first pass
+with five samples per fixture and mode.
+
+A second pass with seven samples per fixture and mode used the existing typesetting
+worker for both jobs. The line's median first frame improved from 733 to 512 ms. Bar and
+pie were close to the baseline, while heatmap went from 536 to 644 ms and scatter from
+504 to 652 ms. In a five-sample SwiftShader pass, the shared worker improved pie from
+727 to 573 ms and slowed heatmap from 613 to 762 ms. Both worker prototypes matched the
+baseline screenshots on the GPU and the screenshots and PNG exports under SwiftShader.
+The local host was under load throughout. The default worker strategy remains open for
+a repeatable first-frame gain. A different first-frame text renderer still needs an ADR.
 
 ### PL-C3 — Accessibility work after first paint, without losing it · P0 · S · ✅ Verified locally (2026-12-13)
 
