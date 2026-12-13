@@ -282,7 +282,10 @@ V2-C3 (marker density aggregation) is P1 in v2. Here it is the headline.
       weighted-density and per-sample radius cases on float and RGBA8 targets.
       All five focused headless map checks and the 65 size gates passed. The lazy density
       renderer measures 2.57 kB against a 3 kB cap.
-- [ ] Bring scatter's paged point uploads and automatic density switching to maps.
+- [x] Page `densitymap` GPU uploads above 16,777,216 input samples. Four reusable slots hold up
+      to 64 MiB across positions, weights and per-sample radii. Contiguous blocks outside the
+      camera view are skipped. The input and calculated coordinates stay in browser memory.
+- [ ] Bring automatic marker-to-density switching to `scattermap`.
 - [x] Level of detail for lines already existed (`line.simplify`, min/max per pixel column, the
       lazy `line-lod` chunk), so no new work.
 - [x] Hover on 1M+ points no longer stalls the first pan. The spatial index builds in the
@@ -329,6 +332,17 @@ V2-C3 (marker density aggregation) is P1 in v2. Here it is the headline.
 Acceptance: the V3-W1 10M scenarios run at ≥ 50 fps pan on the M-series machine and ≥ 30 fps on
 the integrated-graphics laptop; 100M runs on the M-series machine. These reference-device
 checks remain open.
+
+**Density-map paging (2026-12-13).** A 16,777,217-row browser fixture kept weighted density and
+per-sample radii through zoom, rotation and restyling. It matched the small reference figure
+and stayed within 64 MiB of GPU buffers. Three paired Node runs with 16,777,217 contributing
+points brought median incremental RSS during layer construction from 195 MiB to 2.5 MiB.
+The Node measurement starts after allocating the inputs and ends before any WebGL upload.
+All 42 Chromium map cases passed. Firefox and WebKit in the pinned Linux image each passed
+the five density cases, including the paged fixture. The five Chromium headless tile-map
+checks passed. The paging chunk measures 1.12 kB against a 1.5 kB cap. The ordinary density
+renderer measures 2.90 kB against 3 kB, and the headless tile-map add-on measures 82.91 kB
+against 83 kB. Scoped verification passed 73 unit tests. The API reports and bundle limits passed.
 
 Local integrated GPU check (2026-12-13). The 10M density view on Linux with Radeon 610M
 and Chromium 159 panned at 57.7, 58.3 and 37.7 fps across three runs. Median wheel-zoom
@@ -553,6 +567,7 @@ Scoped verification passed 3,919 unit tests, and all 67 size checks passed. The 
 companion measures 4,963 bytes with `gzip -n9`
 against its 5,000-byte cap, and the main script is byte-identical to the preceding build.
 Three regenerated runtime API reports record the optional coordinate-frame clipping argument.
+The full Chromium bundle replay passed 100 cases and skipped one native clipboard case.
 
 ### V3-D3 — Presentation rendering: shadows, ambient occlusion · P1 · M · 🟡 Mostly done (2026-12-06)
 
