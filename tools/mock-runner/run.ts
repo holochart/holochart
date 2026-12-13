@@ -6,18 +6,11 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { gunzipSync } from 'node:zlib';
 import { chromium, type Browser, type BrowserContext } from '@playwright/test';
 import { createServer } from 'vite';
-import { ensureVendored, resolveServed, vendorUrl } from '../bench/src/compare/libraries.ts';
+import { PLOTLY_REFERENCE as PLOTLY, plotlyScript } from './reference.ts';
 import { regressions, status, summary, type MockResult, type Status } from './report.ts';
 import { scoreImages, visualSummary } from './visual.ts';
 import type {} from './page.ts';
 
-const PLOTLY = {
-  name: 'plotly.js-dist-min',
-  version: '4.1.1',
-  integrity:
-    'sha512-4Jg6n9FKcn5WBuqHESZmueEBYOLjGlsz8ivzMCl03WCX+GAAOgIALvdONwIi54JDMq0tkxbu+vs5Yj7QSPQtgg==',
-  file: 'plotly.min.js',
-};
 const BASELINE = new URL('./baseline.json', import.meta.url);
 const HARNESS = '/tools/mock-runner/';
 const CASE_TIMEOUT = 25_000;
@@ -165,9 +158,7 @@ for (const id of ids) {
 if (ids.length === 0) throw new Error('The mock archive is empty');
 let comparisonScript = null;
 if (values.compare || values.visual) {
-  ensureVendored(PLOTLY);
-  comparisonScript = resolveServed(vendorUrl(PLOTLY));
-  if (!comparisonScript) throw new Error('Plotly.js browser build was not found');
+  comparisonScript = plotlyScript(PLOTLY);
 }
 const out = resolve(values.out);
 await mkdir(out, { recursive: true });

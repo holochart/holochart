@@ -2,6 +2,7 @@ import { createReadStream } from 'node:fs';
 import { copyFile, mkdir, readdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { PLOTLY_STRICT, plotlyScript } from '../../../../tools/mock-runner/reference.ts';
 
 const REQUIRED = [
   'holochart.iife.min.js',
@@ -14,9 +15,16 @@ const REQUIRED = [
   'holochart-pptx-export.js',
 ];
 const PREFIX = 'viewer-assets/';
+const PLOTLY_SCRIPT = PLOTLY_STRICT.file;
+const PUBLIC_SCRIPTS = ['frame.js', 'embed.js', 'plotly-frame.js'];
 
 function contentType(file: string): string | undefined {
-  if (/^(?:holochart[\w.-]*|frame|embed)\.js$/.test(file)) return 'text/javascript; charset=utf-8';
+  if (
+    /^holochart[\w.-]*\.js$/.test(file) ||
+    PUBLIC_SCRIPTS.includes(file) ||
+    file === PLOTLY_SCRIPT
+  )
+    return 'text/javascript; charset=utf-8';
   if (/^holochart-geo-(?:base|extras)-50m\.json$/.test(file)) return 'application/json';
   if (/^fonts\/[\w.-]+\.otf$/.test(file)) return 'font/otf';
   if (file === 'fonts/GUST-FONT-LICENSE.txt') return 'text/plain; charset=utf-8';
@@ -36,10 +44,16 @@ export function viewerAssets(dist: string, publicDir: string, base: string) {
       res.end();
       return;
     }
-    const source =
-      file === 'frame.js' || file === 'embed.js' ? join(publicDir, PREFIX, file) : join(dist, file);
-    void stat(source)
-      .then((info) => {
+    void Promise.resolve()
+      .then(() =>
+        file === PLOTLY_SCRIPT
+          ? plotlyScript(PLOTLY_STRICT)
+          : PUBLIC_SCRIPTS.includes(file)
+            ? join(publicDir, PREFIX, file)
+            : join(dist, file),
+      )
+      .then(async (source) => [source, await stat(source)] as const)
+      .then(([source, info]) => {
         if (!info.isFile()) throw new Error('missing viewer asset');
         res.setHeader('Content-Type', mime);
         res.setHeader('Access-Control-Allow-Origin', '*');
@@ -87,6 +101,7 @@ export function viewerAssets(dist: string, publicDir: string, base: string) {
         ...(await readdir(join(dist, 'fonts'))).map((file) => `fonts/${file}`),
       ].filter(contentType);
       await Promise.all(files.map((file) => copyFile(join(dist, file), join(assets, file))));
+      await copyFile(plotlyScript(PLOTLY_STRICT), join(assets, PLOTLY_SCRIPT));
     },
   };
 }

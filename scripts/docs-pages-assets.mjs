@@ -5,6 +5,8 @@ export const LEAN_PAGE_REWRITE = '/holochart/assets/:page.lean.js /holochart/ass
 export const SHARING_PAGES = ['v/', 'playground/'];
 export const SHARING_VIEWER_SCRIPTS = [
   'frame.js',
+  'plotly-frame.js',
+  'plotly-strict.min.js',
   'holochart.iife.min.js',
   'holochart-a11y.iife.min.js',
   'holochart-raster.iife.min.js',

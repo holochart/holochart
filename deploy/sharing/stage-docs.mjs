@@ -33,7 +33,7 @@ try {
   await symlink(join(doc, 'node_modules'), join(fixture, 'node_modules'));
   for (const page of ['v/index.md', 'playground/index.md', 'guides/sharing-stats.md'])
     await cp(join(doc, page), join(fixture, page));
-  for (const asset of ['embed.js', 'frame.js'])
+  for (const asset of ['embed.js', 'frame.js', 'plotly-frame.js'])
     await cp(
       join(doc, 'public/viewer-assets', asset),
       join(fixture, 'public/viewer-assets', asset),

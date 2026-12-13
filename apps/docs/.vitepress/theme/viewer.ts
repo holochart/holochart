@@ -146,8 +146,7 @@ export function prepareSharedFigure(payload: SharePayload): FigureInput {
   };
 }
 
-/** Static frame shell. No chart data is interpolated into it or put into its asset URLs. */
-export function sharedFrameDocument(assets: URL, use3D = false, useGeo = false): string {
+function viewerAssetBase(assets: URL): string {
   if (
     (assets.protocol !== 'http:' && assets.protocol !== 'https:') ||
     assets.username ||
@@ -157,7 +156,12 @@ export function sharedFrameDocument(assets: URL, use3D = false, useGeo = false):
     !/^\/(?:[\w.-]+\/)*viewer-assets\/$/.test(assets.pathname)
   )
     throw new Error('Invalid viewer assets path.');
-  const base = assets.href;
+  return assets.href;
+}
+
+/** Static frame shell. No chart data is interpolated into it or put into its asset URLs. */
+export function sharedFrameDocument(assets: URL, use3D = false, useGeo = false): string {
+  const base = viewerAssetBase(assets);
   const policy = [
     "default-src 'none'",
     `script-src ${base}`,
@@ -178,6 +182,27 @@ ${use3D ? `<script defer src="${base}holochart-3d.iife.min.js" crossorigin="anon
 ${useGeo ? `<script defer src="${base}holochart-geo.iife.min.js" crossorigin="anonymous"></script>` : ''}
 <script defer src="${base}frame.js" crossorigin="anonymous"></script>
 </head><body><main id="plot" aria-label="Interactive chart"></main></body></html>`;
+}
+
+/** The reference frame can load its two scripts and draw inline images. */
+export function plotlyFrameDocument(assets: URL): string {
+  const base = viewerAssetBase(assets);
+  const policy = [
+    "default-src 'none'",
+    `script-src ${base}plotly-strict.min.js ${base}plotly-frame.js`,
+    'img-src data: blob:',
+    'worker-src blob:',
+    "style-src 'unsafe-inline'",
+    "base-uri 'none'",
+    "form-action 'none'",
+  ].join('; ');
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="${policy}">
+<meta name="referrer" content="no-referrer"><title>Original Plotly figure</title>
+<style>html,body,#plot{width:100%;height:100%;margin:0}</style>
+<script defer src="${base}plotly-strict.min.js" crossorigin="anonymous"></script>
+<script defer src="${base}plotly-frame.js" crossorigin="anonymous"></script>
+</head><body><main id="plot" aria-label="Original Plotly figure"></main></body></html>`;
 }
 
 /** An embed can inherit a same-origin iframe's CSS or take a cross-origin parent hint. */

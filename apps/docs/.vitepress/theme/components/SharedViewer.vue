@@ -24,6 +24,7 @@ import { countPrivateLink } from '../sharing-stats.ts';
 import { receivePlaygroundTransfer } from '../playground-transfer.ts';
 import { copySlideWithFeedback, type SlideLook } from '../slide-clipboard.ts';
 import SlideExportOptions from './SlideExportOptions.vue';
+import PlotlyPreview from './PlotlyPreview.vue';
 
 const { playground = false } = defineProps<{ playground?: boolean }>();
 const host = ref<HTMLElement>();
@@ -31,6 +32,7 @@ const source = ref('');
 const sourceFormat = ref<'holochart' | 'plotly'>('holochart');
 const importReport = ref<string[]>();
 const importDiagnostics = ref<Issue[]>();
+const originalPlotly = ref<string>();
 const fragment = ref('');
 const status = ref('');
 const feedback = ref('');
@@ -231,6 +233,7 @@ async function openFragment() {
   feedback.value = '';
   importReport.value = undefined;
   importDiagnostics.value = undefined;
+  originalPlotly.value = undefined;
   sourceFormat.value = 'holochart';
   shareLink.value = '';
   fragment.value = location.hash;
@@ -314,6 +317,7 @@ async function run() {
   feedback.value = '';
   importReport.value = undefined;
   importDiagnostics.value = undefined;
+  originalPlotly.value = undefined;
   shareLink.value = '';
   fragment.value = '';
   publishedId.value = '';
@@ -341,6 +345,7 @@ async function run() {
       ]);
       if (attempt !== generation) return;
       input = figure as unknown as FigureInput;
+      originalPlotly.value = original;
       importDiagnostics.value = validation.issues;
       importReport.value = [
         ...report.renamed.map(({ path, from, to }) => `${path} — ${from} → ${to}`),
@@ -623,7 +628,7 @@ onBeforeUnmount(() => {
       >Iframe code
       <input readonly :value="embedCode" @focus="($event.target as HTMLInputElement).select()"
     /></label>
-    <div class="viewer-content">
+    <div class="viewer-content" :class="{ 'viewer-compare': originalPlotly }">
       <section v-if="playground" class="viewer-editor" aria-label="Figure JSON editor">
         <div class="viewer-actions">
           <label for="shared-figure-format">Input format</label>
@@ -636,7 +641,16 @@ onBeforeUnmount(() => {
         <textarea id="shared-figure-json" v-model="source" spellcheck="false" />
         <button type="button" :disabled="publishing" @click="run">Run figure</button>
       </section>
-      <div ref="host" class="viewer-plot" aria-label="Chart preview" />
+      <section class="viewer-pane">
+        <h2 v-if="originalPlotly">Holochart</h2>
+        <div ref="host" class="viewer-plot" aria-label="Chart preview" />
+      </section>
+      <section v-if="originalPlotly" class="viewer-pane">
+        <h2>Plotly</h2>
+        <div class="viewer-plot viewer-plotly">
+          <PlotlyPreview :figure="originalPlotly" />
+        </div>
+      </section>
     </div>
     <section v-if="importReport" class="viewer-summary" aria-label="Plotly import report">
       <h2>Plotly import report</h2>
@@ -706,10 +720,30 @@ onBeforeUnmount(() => {
   display: flex;
   gap: 12px;
 }
-.viewer-plot {
+.viewer-pane {
   flex: 1;
   min-width: 0;
+}
+.viewer-pane h2 {
+  margin-bottom: 6px;
+  font-weight: 650;
+}
+.viewer-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.viewer-compare .viewer-editor {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+.viewer-plot {
+  position: relative;
   height: clamp(300px, 69dvh, 1100px);
+  background: var(--vp-c-bg-soft);
+}
+.viewer-plotly :deep(p) {
+  position: absolute;
+  padding: 8px;
   background: var(--vp-c-bg-soft);
 }
 .viewer-plot :deep(iframe) {
@@ -775,6 +809,9 @@ onBeforeUnmount(() => {
 @media (max-width: 690px) {
   .viewer-content {
     flex-direction: column;
+  }
+  .viewer-compare {
+    grid-template-columns: minmax(0, 1fr);
   }
   .viewer-editor {
     width: 100%;

@@ -206,6 +206,10 @@ test('the playground imports Plotly JSON and shares the converted chart with its
   await expect(page.getByRole('region', { name: 'Chart description' })).toContainText(
     'Imported counts',
   );
+  const plotly = page.getByTitle('Interactive Plotly');
+  await expect(plotly).toHaveAttribute('sandbox', 'allow-scripts');
+  await expect(plotly.contentFrame().locator('.gl-container canvas').first()).toBeAttached();
+  await expect(plotly.contentFrame().locator('.modebar')).toBeAttached();
   await expect(page).toHaveURL(/playground\/#hc1\./);
   const payload = await decodeShareFragment(new URL(page.url()).hash);
   expect(payload.figure?.data).toEqual([{ type: 'scatter', y: [1, 2] }]);
