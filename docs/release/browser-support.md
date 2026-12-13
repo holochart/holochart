@@ -135,17 +135,12 @@ checks the restored frames and remaining console output.
 The keyboard interaction test verifies that Tab reaches both buttons after the chart toolbar
 and Shift+Tab returns to the previous button.
 
-**W2. Linux WebKit: a GPU pick blanks the presented 3D canvas.** In Playwright's Linux WebKit
-(WPE), after a hover runs a GPU pick on a 3D scene, the page shows the canvas empty until the
-pointer leaves. The frame itself is right: `toImage` and `readPixels` on the default framebuffer
-both return the full scene, highlight included. Only what the page composites is missing. The
-same GL calls made by hand (render-target draw, `readPixels` into a PBO, fence) do not reproduce
-it, and macOS WebKit does not show it; whether real Linux browsers built on WebKit (GNOME Web)
-do is not known. Tests: `tests/interaction/surface.spec.ts` "highlight lines go through the
-hovered point…", `tests/interaction/graph3d.spec.ts` "hovering a node dims what is not its
-neighbourhood…", and `tests/interaction/scene-clip.spec.ts` "fragments and picks respect…"
-(all families but `text`, `errors` and `surface`) and "sorted translucent clipping…"; each reads
-a screenshot after the pointer has moved over the scene.
+**W2. Retested on Linux WebKit (2026-12-12).** An earlier Playwright WPE run showed a blank
+3D canvas after a GPU pick until the pointer left, while `toImage` and `readPixels` returned
+the complete frame. On pinned WebKit 27.2 (build 2388), all 17 screenshot cases for scene
+clipping passed. The surface highlight and graph neighborhood tests each passed twice.
+The nightly suite now runs these cases in WebKit. Native Linux WebKit browsers remain on the
+manual test list.
 
 **W3. WebKit: teardown after context restore deletes old buffers.** Three.js replaces its
 geometry and attribute caches on `webglcontextrestored`. Existing geometry dispose listeners

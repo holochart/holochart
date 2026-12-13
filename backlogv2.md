@@ -2851,7 +2851,7 @@ Acceptance: every docs PR has a preview link.
 | V2-J3 | Coverage and CI hygiene                               | P1  | S    | —           |
 | V2-J4 | Governance, support and privacy                       | P1  | S    | —           |
 
-### V2-J1 — Real browsers, devices and a second baseline platform · P0 · L
+### V2-J1 — Real browsers, devices and a second baseline platform · P0 · L · 🟡 Partly done (2026-12-12)
 
 The [browser support matrix](docs/release/browser-support.md) records the desktop browser runs
 and tracks the manual tests from B:278 and B:290. The visual baselines use Chromium with SwiftShader.
@@ -2861,8 +2861,8 @@ and tracks the manual tests from B:278 and B:290. The visual baselines use Chrom
 - [ ] A hardware-GPU smoke suite on real Safari, iOS Safari and Android Chrome.
 - [x] Run the classic 3D and context-restore cases on Linux Firefox and record touch tap coverage
       in Firefox and WebKit.
-- [ ] Clear the remaining macOS Firefox and Linux WebKit `fixme`s and verify multi-step touch on
-      devices.
+- [x] Re-enable the 3D screenshot tests in the pinned Linux WebKit suite.
+- [ ] Clear the macOS Firefox `fixme`s and verify multi-step touch on devices.
 - [x] Default-branch browser and property nightly failures each report to one tracking issue.
       Duplicate reporting for the same run is suppressed. The first hosted failure will verify
       issue creation with the repository token.
@@ -2873,6 +2873,10 @@ Firefox and WebKit each passed four touch cases. Seven multi-step gesture cases 
 Chromium's DevTools Protocol. Chromium passed all nine classic 3D tests and all six context-loss
 cases, including an isolated pass after the first restored-frame attempt hit a sandbox import
 timeout. The hardware and native-device passes remain open.
+
+**Linux WebKit GPU picking (2026-12-12).** All 17 scene clipping screenshot cases passed in the
+pinned image. Surface highlight lines and graph neighborhood dimming each passed twice. The WebKit
+skips for those scenarios are removed. See [W2](docs/release/browser-support.md#known-issues).
 
 Acceptance: the browser support page lists tested versions with dated runs.
 
