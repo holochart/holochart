@@ -152,9 +152,12 @@ for (const { fallback, projection, locations } of [
               rotate(15);
               const firstQuery = prepared(() => staleRefreshes++);
               rotate(25);
-              const ready = Promise.withResolvers<void>();
-              const secondQuery = prepared(ready.resolve);
-              if (secondQuery.built === undefined) await ready.promise;
+              let refreshLatest!: () => void;
+              const ready = new Promise<void>((resolve) => {
+                refreshLatest = resolve;
+              });
+              const secondQuery = prepared(refreshLatest);
+              if (secondQuery.built === undefined) await ready;
               const settled = prepared();
               preview = {
                 first: firstQuery.built,
