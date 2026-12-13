@@ -2472,8 +2472,10 @@ Acceptance: the attributes render as in Plotly's shape and selection examples.
 
 ### V2-F5 — Keyboard reach for every trace and every build · P0 · M · 🟡 Partly done (2026-12-12)
 
-- [ ] Point or region stops for `streamtube`, `isosurface`, `volume`, `splom` and `table`.
-      The existing 3D view keys are covered separately.
+- [ ] Row or cell stops for `table`.
+- [x] Sample stops for `splom` in ESM and the script-tag build.
+- [x] Depth-plane stops for `isosurface` and `volume` in ESM and the script-tag 3D add-on.
+- [x] Tube stops for `streamtube` in ESM and the script-tag 3D add-on.
 - [x] Vertex and triangle stops for `mesh3d` in ESM and the script-tag 3D add-on.
 - [x] Grid-point stops for `surface` in ESM and the script-tag 3D add-on.
 - [x] Vector stops for `cone` in ESM and the script-tag 3D add-on.
@@ -2545,6 +2547,11 @@ or a contributing ray-marched voxel exposes one stop. The stops reuse the existi
 including the field value and its formatting. Keyboard and hover tests cover isosurfaces,
 ray-marched volumes and stacked volumes. The classic 3D add-on measured 120,973 bytes gzipped
 against its existing 121,000-byte cap.
+
+**Scatter plot matrix navigation (2026-12-12).** The cursor visits visible samples in data order
+using the first populated cell. The live region uses that cell's dimension names and values
+from the existing hover label. The classic regression also covers a matrix with its diagonal
+hidden.
 
 Acceptance: every registered trace type has a keyboard spec, and the stated WCAG 2.1 AA claim
 names what was tested.

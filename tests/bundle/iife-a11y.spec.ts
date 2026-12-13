@@ -146,6 +146,37 @@ test('classic summaries, insight facts and tables share one on-demand download',
   expect(errors).toEqual([]);
 });
 
+test('classic scatter plot matrices expose keyboard stops', async ({ page }) => {
+  requireBuilt(BUNDLE);
+  const { errors } = await servePage(page);
+  await page.goto(ORIGIN);
+  await page.evaluate(async () => {
+    const hc = (window as unknown as { Holochart: typeof Holochart }).Holochart;
+    const root = document.getElementById('root')!;
+    root.style.cssText = 'width:640px;height:400px';
+    await hc.createChart(root, {
+      data: [
+        {
+          type: 'splom',
+          name: 'Samples',
+          diagonal: { visible: false },
+          dimensions: [
+            { label: 'Height', values: [1, 2, 3] },
+            { label: 'Width', values: [4, 5, 6] },
+          ],
+        },
+      ],
+    }).ready;
+  });
+  await page.locator('.holochart-focus').focus();
+  const live = page.locator('.holochart-live');
+  await page.keyboard.press('ArrowRight');
+  await expect(live).toHaveText(/^Samples: (?=.*Height: 1)(?=.*Width: 4).*point 1 of 3\.$/);
+  await page.keyboard.press('End');
+  await expect(live).toHaveText(/^Samples: (?=.*Height: 3)(?=.*Width: 6).*point 3 of 3\.$/);
+  expect(errors).toEqual([]);
+});
+
 test('default chart paint has an accessible name and focus loads the deferred description', async ({
   page,
 }) => {

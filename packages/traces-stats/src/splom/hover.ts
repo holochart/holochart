@@ -22,6 +22,7 @@ import {
   type HoverContext,
   type HoverPoint,
   type HoverQuery,
+  type KeyboardStops,
   type SelectionQuery,
 } from '@mk7s/holochart-runtime';
 import { markerStyle, resolveColorMapping, rgbaToCss } from '@mk7s/holochart-traces-basic';
@@ -162,8 +163,19 @@ export function splomHoverPoints(
       bestD2 = d2;
     }
   }
-  if (best < 0 || bestD > query.distance) return [];
-  const i = best;
+  return best < 0 || bestD > query.distance ? [] : [splomPoint(trace, ctx, cell, best, bestD)];
+}
+
+/** A marker's label in this cell, shared by pointer and keyboard navigation. */
+function splomPoint(
+  trace: FullTrace,
+  ctx: HoverContext,
+  cell: NonNullable<ReturnType<typeof cellColumns>>,
+  i: number,
+  distance: number,
+): HoverPoint {
+  const { x, y } = cell;
+  const t = ctx.transform;
   const dims = dimensionsOf(trace);
   const xValue = valueAt(dims[cell.xi]?.values, i);
   const yValue = valueAt(dims[cell.yi]?.values, i);
@@ -190,21 +202,40 @@ export function splomHoverPoints(
   if (trace['customdata'] !== undefined) fields['customdata'] = valueAt(trace['customdata'], i);
   if (trace['ids'] !== undefined) fields['id'] = valueAt(trace['ids'], i);
   const color = colorLookup(trace, ctx)(i);
-  return [
-    {
-      pointIndex: i,
-      distance: bestD,
-      px: x[i]! * t.scaleX + t.offsetX,
-      py: y[i]! * t.scaleY + t.offsetY,
-      x: xValue,
-      y: yValue,
-      ...(text !== undefined ? { text } : {}),
-      ...(color !== undefined ? { color } : {}),
-      // An empty label (hoverinfo without x, y and text) leaves only the name.
-      hoverText: lines.join('<br>'),
-      fields,
+  return {
+    pointIndex: i,
+    distance,
+    px: x[i]! * t.scaleX + t.offsetX,
+    py: y[i]! * t.scaleY + t.offsetY,
+    x: xValue,
+    y: yValue,
+    ...(text !== undefined ? { text } : {}),
+    ...(color !== undefined ? { color } : {}),
+    // An empty label (hoverinfo without x, y and text) leaves only the name.
+    hoverText: lines.join('<br>'),
+    fields,
+  };
+}
+
+/** The first populated matrix cell supplies one stop per sample in view. */
+export function splomKeyboardPoints(
+  calc: SplomCalc,
+  trace: FullTrace,
+  ctx: HoverContext,
+): KeyboardStops | undefined {
+  const cell = cellColumns(calc, trace, ctx);
+  if (!cell) return undefined;
+  const sorted = ([a, b]: readonly [number, number]) => [Math.min(a, b), Math.max(a, b)] as const;
+  const x = sorted(ctx.xaxis!.scale.range);
+  const y = sorted(ctx.yaxis!.scale.range);
+  const order = splomSelectPoints(calc, trace, { kind: 'rect', x, y }, ctx);
+  return {
+    length: order.length,
+    at(k) {
+      const i = order[k];
+      return i === undefined ? undefined : splomPoint(trace, ctx, cell, i, 0);
     },
-  ];
+  };
 }
 
 /** The splom module's `selectPoints`: samples inside the box or lasso of the cell. */
