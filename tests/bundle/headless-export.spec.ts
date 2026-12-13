@@ -310,84 +310,94 @@ test('the classic tile-map companion supplies keyboard stops', async ({ browserN
   await expect(page.locator('.holochart-live')).toContainText('Ports: East dock, point 2 of 2');
 });
 
-test('tile-map data descriptions match Chromium and run without an installed browser', async ({
-  browserName,
-}) => {
-  test.skip(browserName !== 'chromium', 'This package manages Chromium');
-  const results = {
-    data: [
-      {
-        type: 'scattermapbox',
-        name: 'Ports',
-        lon: [-9, -8],
-        lat: [36, 38],
-        text: ['<b>South</b>', 'North'],
-        selectedpoints: [1],
-      },
-      {
-        type: 'densitymap',
-        name: 'Cargo',
-        lon: [-9, -8],
-        lat: [36, 38],
-        z: [3, 6],
-        visible: 'legendonly',
-      },
-      {
-        type: 'choroplethmap',
-        name: 'Areas',
-        locations: ['west'],
-        z: [9],
-        geojson: {
-          type: 'Feature',
-          id: 'west',
-          geometry: {
-            type: 'Polygon',
-            coordinates: [
-              [
-                [-10, 37],
-                [-8, 37],
-                [-8, 39],
-                [-10, 39],
-                [-10, 37],
-              ],
+const dataDescriptionFigure = {
+  data: [
+    {
+      type: 'scattermapbox',
+      name: 'Ports',
+      lon: [-9, -8],
+      lat: [36, 38],
+      text: ['<b>South</b>', 'North'],
+      selectedpoints: [1],
+    },
+    {
+      type: 'densitymap',
+      name: 'Cargo',
+      lon: [-9, -8],
+      lat: [36, 38],
+      z: [3, 6],
+      visible: 'legendonly',
+    },
+    {
+      type: 'choroplethmap',
+      name: 'Areas',
+      locations: ['west'],
+      z: [9],
+      geojson: {
+        type: 'Feature',
+        id: 'west',
+        geometry: {
+          type: 'Polygon',
+          coordinates: [
+            [
+              [-10, 37],
+              [-8, 37],
+              [-8, 39],
+              [-10, 39],
+              [-10, 37],
             ],
-          },
+          ],
         },
       },
-    ],
-    layout: { title: { text: 'Harbor traffic' }, map: { center: { lon: -9, lat: 38 }, zoom: 3 } },
-  };
-  const json = JSON.stringify(results);
-  const renderer = createRenderer({ untrusted: true });
+    },
+  ],
+  layout: { title: { text: 'Harbor traffic' }, map: { center: { lon: -9, lat: 38 }, zoom: 3 } },
+};
+
+test('tile-map data descriptions match Chromium', async ({ browserName, context }) => {
+  test.skip(browserName !== 'chromium', 'This package manages Chromium');
+  const expected = await describeInBrowser(
+    context,
+    prepareBrowserFigure(dataDescriptionFigure, true),
+  );
+  expect(expected.tables).toHaveLength(3);
+  expect(expected.insights?.view).toMatchObject({
+    hiddenTraces: [{ trace: 1, name: 'Cargo' }],
+    selected: [{ trace: 0, points: [1] }],
+  });
+  await expect(
+    describeFigure(dataDescriptionFigure, { executablePath: 'missing-chromium', untrusted: true }),
+  ).resolves.toEqual(expected);
+});
+
+test('the CLI describes tile maps without an installed browser', async () => {
   const temp = await mkdtemp(join(tmpdir(), 'holochart-describe-data-'));
   try {
-    const expected = await renderer.describe(json);
-    expect(expected.tables).toHaveLength(3);
-    expect(expected.insights?.view).toMatchObject({
-      hiddenTraces: [{ trace: 1, name: 'Cargo' }],
-      selected: [{ trace: 0, points: [1] }],
-    });
-    const executablePath = join(temp, 'missing-chromium');
-    await expect(describeFigure(json, { executablePath, untrusted: true })).resolves.toEqual(
-      expected,
-    );
-    await expect(describeFigure(figure, { executablePath })).rejects.toThrow(
-      /Unable to launch headless Chromium/,
-    );
-    const mixed = JSON.stringify({ ...results, data: [...results.data, ...figure.data] });
-    await expect(describeFigure(mixed, { executablePath })).rejects.toThrow(
-      /Unable to launch headless Chromium/,
-    );
-
     const input = join(temp, 'figure.json');
-    await writeFile(input, json);
+    await writeFile(input, JSON.stringify(dataDescriptionFigure));
     const { stdout } = await exec(process.execPath, [cli, 'describe', input, '--format', 'json'], {
       env: { ...process.env, PLAYWRIGHT_BROWSERS_PATH: temp },
     });
-    expect(JSON.parse(stdout)).toEqual(expected);
+    expect(JSON.parse(stdout)).toEqual(
+      await describeFigure(dataDescriptionFigure, {
+        executablePath: join(temp, 'missing-chromium'),
+        untrusted: true,
+      }),
+    );
   } finally {
-    await renderer.close();
     await rm(temp, { recursive: true, force: true });
+  }
+});
+
+test('descriptions that need layout still use Chromium', async () => {
+  const mixed = {
+    ...dataDescriptionFigure,
+    data: [...dataDescriptionFigure.data, ...figure.data],
+  };
+  for (const input of [figure, mixed]) {
+    await expect(describeFigure(input, { executablePath: 'missing-chromium' })).rejects.toThrow(
+      /Unable to launch headless Chromium/,
+    );
   }
 });
 

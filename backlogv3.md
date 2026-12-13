@@ -831,7 +831,12 @@ browser install path and both display variables unset. Mixed chart families and 
 need layout still go through Chromium. The data description entry has a separate build, which
 keeps core plus scatter at 163,749 bytes gzipped against its 163,750-byte limit. Scoped
 verification passed 71 unit tests and all 12 focused Chromium headless checks passed, including
-the classic companion for graph figures. Other layout-independent trace families remain open.
+the classic companion for graph figures. The final bundle regression run passed 87 cases,
+skipped the native clipboard case, and timed out in two cases. The classic Plotly alias case
+passed on its own. Splitting the other case into Chromium parity, browser-free CLI, and layout
+fallback checks passed all three. All size gates held, including the 128.85 kB classic graph
+companion. The full visual regression run is in progress. Other layout-independent trace
+families remain open.
 
 ### V3-AG4 — `@mk7s/holochart-mcp`: an MCP server · P0 · L
 
