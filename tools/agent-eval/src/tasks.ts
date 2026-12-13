@@ -13,6 +13,7 @@ import { FIELD_TASKS } from './field-tasks.ts';
 import { GEOGRAPHIC_TASKS } from './geographic-tasks.ts';
 import { HIERARCHY_AND_TABLE_TASKS } from './hierarchy-and-table-tasks.ts';
 import { INTEROP_TASKS } from './interop-tasks.ts';
+import { OPTIONAL_TRACE_TASKS } from './optional-trace-tasks.ts';
 import { SPECIALTY_TASKS } from './specialty-tasks.ts';
 import { STATISTICAL_TASKS } from './statistical-tasks.ts';
 
@@ -31,6 +32,7 @@ export type Family =
   | 'polar'
   | 'multivariate'
   | 'flow'
+  | 'graph'
   | 'table';
 
 export type Column = readonly (string | number)[];
@@ -1265,6 +1267,7 @@ export const TASKS: readonly EvalTask[] = [
   ...HIERARCHY_AND_TABLE_TASKS,
   ...GEOGRAPHIC_TASKS,
   ...INTEROP_TASKS,
+  ...OPTIONAL_TRACE_TASKS,
 ];
 
 /** The families in the order reports list them. */
@@ -1282,5 +1285,6 @@ export const FAMILIES: readonly Family[] = [
   'polar',
   'multivariate',
   'flow',
+  'graph',
   'table',
 ];

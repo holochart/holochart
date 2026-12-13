@@ -107,7 +107,9 @@ export function systemPrompt(condition: Condition, llmsText = ''): string {
         'You make charts with D3.js. Answer with one JavaScript program in a final ```js code block.',
         'Include the data in the program. D3 v7 is available as the global d3.',
         'Draw the complete SVG inside #chart on an 800 × 500 page.',
-        'Give each data path a data-mark="line" attribute and each data bar a data-mark="bar" attribute.',
+        'Use path elements tagged data-mark="line" for data lines and rect elements tagged data-mark="bar" for data bars.',
+        'Use circle elements tagged data-mark="point" for scatter points and line elements tagged data-mark="error" for error bars.',
+        'Tag each legend key rect with data-mark="legend-key".',
         'Include any requested category labels as visible SVG text.',
       ].join(' ');
   }

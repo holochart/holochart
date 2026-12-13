@@ -85,6 +85,15 @@ describe('column check', () => {
     ).toMatchObject({ pass: false });
   });
 
+  it('rejects a rewired network with the expected node positions', async () => {
+    const id = 'graph-floor-plan-doors';
+    const { reference } = task(id);
+    expect(await columns(id, reference)).toMatchObject({ pass: true });
+    const figure = structuredClone(reference) as { data: { link: { target: number[] } }[] };
+    figure.data[0]!.link.target = [1, 3, 2, 3];
+    expect(await columns(id, figure)).toMatchObject({ pass: false });
+  });
+
   it('grades prices and volumes on their respective trace types', async () => {
     const id = 'candlestick-prices-and-volume';
     const { reference, dataset } = task(id);
@@ -372,7 +381,8 @@ describe('answers and prompts', () => {
   it('uses only shared tasks with figure JSON and no Holochart-specific insight or config checks', () => {
     const tasks = TASKS.filter(({ id }) => PLOTLY_TASK_IDS.has(id));
     expect(tasks).toHaveLength(PLOTLY_TASK_IDS.size);
-    expect(new Set(tasks.map(({ family }) => family))).toEqual(new Set(FAMILIES));
+    const sharedFamilies = FAMILIES.filter((family) => family !== 'graph');
+    expect(new Set(tasks.map(({ family }) => family))).toEqual(new Set(sharedFamilies));
     for (const task of tasks) {
       expect(task.reference).toMatchObject({ data: expect.any(Array) });
       expect(task.expect.insight).toBeUndefined();

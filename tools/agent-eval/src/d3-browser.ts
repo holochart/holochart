@@ -26,22 +26,48 @@ function observe() {
     }
     return true;
   }
+  function stroked(style: CSSStyleDeclaration): boolean {
+    return (
+      style.stroke !== 'none' &&
+      Number(style.strokeOpacity) > 0 &&
+      Number.parseFloat(style.strokeWidth) > 0
+    );
+  }
+  function painted(element: Element): boolean {
+    const style = getComputedStyle(element);
+    return (style.fill !== 'none' && Number(style.fillOpacity) > 0) || stroked(style);
+  }
   const lines = Array.from(
     root?.querySelectorAll<SVGPathElement>('svg path[data-mark="line"]') ?? [],
   ).filter(visible);
   const bars = Array.from(
     root?.querySelectorAll<SVGRectElement>('svg rect[data-mark="bar"]') ?? [],
   ).filter(visible);
+  const legendKeys = Array.from(
+    root?.querySelectorAll<SVGRectElement>('svg rect[data-mark="legend-key"]') ?? [],
+  ).filter(visible);
+  const points = Array.from(
+    root?.querySelectorAll<SVGCircleElement>('svg circle[data-mark="point"]') ?? [],
+  ).filter(visible);
+  const errors = Array.from(
+    root?.querySelectorAll<SVGLineElement>('svg line[data-mark="error"]') ?? [],
+  ).filter((line) => visible(line) && stroked(getComputedStyle(line)));
   const labels = Array.from(root?.querySelectorAll<SVGTextElement>('svg text') ?? [])
     .filter(visible)
     .slice(0, 100)
     .map((label) => {
-      const { y, height } = label.getBoundingClientRect();
-      return { text: label.textContent?.trim().slice(0, 100) ?? '', y: y + height / 2 };
+      const { x, y, width, height } = label.getBoundingClientRect();
+      return {
+        text: label.textContent?.trim().slice(0, 100) ?? '',
+        x: x + width / 2,
+        y: y + height / 2,
+      };
     });
   return {
     lineCount: lines.length,
     barCount: bars.length,
+    pointCount: points.length,
+    errorCount: errors.length,
     lines: lines.slice(0, 1).map((line) => {
       const style = getComputedStyle(line);
       const matrix = line.getScreenCTM();
@@ -55,10 +81,7 @@ function observe() {
           : [];
       return {
         points,
-        stroked:
-          style.stroke !== 'none' &&
-          Number(style.strokeOpacity) > 0 &&
-          Number.parseFloat(style.strokeWidth) > 0,
+        stroked: stroked(style),
         strokeWidth: Number.parseFloat(style.strokeWidth),
         dashed:
           style.strokeDasharray !== 'none' &&
@@ -70,15 +93,32 @@ function observe() {
     }),
     bars: bars.slice(0, 16).map((bar) => {
       const { x, y, width, height } = bar.getBoundingClientRect();
-      const style = getComputedStyle(bar);
+      return { x, y, width, height, painted: painted(bar), fill: getComputedStyle(bar).fill };
+    }),
+    points: points.slice(0, 16).map((point) => {
+      const { x, y, width, height } = point.getBoundingClientRect();
       return {
-        x,
-        y,
-        width,
-        height,
-        painted:
-          (style.fill !== 'none' && Number(style.fillOpacity) > 0) ||
-          (style.stroke !== 'none' && Number(style.strokeOpacity) > 0),
+        x: x + width / 2,
+        y: y + height / 2,
+        painted: width >= 2 && height >= 2 && painted(point),
+      };
+    }),
+    errors: errors.slice(0, 16).flatMap((line) => {
+      const matrix = line.getScreenCTM();
+      if (!matrix) return [];
+      const project = (x: SVGAnimatedLength, y: SVGAnimatedLength) => {
+        const point = new DOMPoint(x.baseVal.value, y.baseVal.value).matrixTransform(matrix);
+        return { x: point.x, y: point.y };
+      };
+      return [{ start: project(line.x1, line.y1), end: project(line.x2, line.y2) }];
+    }),
+    legendKeys: legendKeys.slice(0, 16).map((key) => {
+      const { x, y, width, height } = key.getBoundingClientRect();
+      return {
+        x: x + width / 2,
+        y: y + height / 2,
+        painted: width >= 2 && height >= 2 && painted(key),
+        fill: getComputedStyle(key).fill,
       };
     }),
     labels,

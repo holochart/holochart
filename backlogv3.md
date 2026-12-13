@@ -878,25 +878,26 @@ the chart shows. The view comes from the axes, `selectionOf` and the emitter's l
 --format json` and MCP `describe_figure` (JSON) include `insights`. Units are the axis formatting,
 not a separate field.
 
-### V3-AG9 — An eval: how often does an agent get the chart right? · P0 · L · 🟡 Partly done (2026-12-12)
+### V3-AG9 — An eval: how often does an agent get the chart right? · P0 · L · 🟡 Partly done (2026-12-13)
 
-- [x] 200 tasks in `tools/agent-eval/`: a request in plain language and a dataset, with checks
+- [x] 208 tasks in `tools/agent-eval/`: a request in plain language and a dataset, with checks
       (validates, the trace type is right, the right columns are mapped, the summary mentions the
-      expected trend, renders without errors). The tasks span 14 families and include scale, 2D and
+      expected trend, renders without errors). The tasks span 15 families and include scale, 2D and
       3D, accessibility, Plotly compatibility, and agent-facing figure options.
-- [ ] Add the remaining graph and tile-map cases after their headless paths can render them.
+- [x] Add graph and optional distribution cases now that the headless exporter renders them.
+- [ ] Add tile-map cases after their headless paths can render them.
 - [x] Add an opt-in Plotly.js comparison for a set of shared tasks.
-- [x] Expand the Plotly.js comparison to all 14 chart families.
+- [x] Expand the Plotly.js comparison to the 14 chart families shared with Plotly.js.
 - [x] Add a D3 code comparison for three shared Cartesian tasks.
-- [ ] Extend the D3 comparison with geometry checks for more shared tasks.
+- [x] Extend the D3 comparison with geometry checks for more shared tasks.
 - [x] Conditions: no docs, `llms.txt` only, MCP server. Report pass rate, tokens and turns.
 - [x] Run the offline reference subset nightly and the full reference suite on demand.
 - [ ] Publish measured model reports in `docs/agent-eval/` with the model and date.
 
-Harness in place with 200 tasks. Paid Claude runs still need approval.
+Harness in place with 208 tasks. Paid Claude runs still need approval.
 `tools/agent-eval/`:
 
-- `tasks.ts` and its family fixtures define 200 tasks across 14 families. Each has a request, a table, what a right answer
+- `tasks.ts` and its family fixtures define 208 tasks across 15 families. Each has a request, a table, what a right answer
   contains (trace types, columns mapped to attributes, split by group or not, the expected
   insight: trend, correlation sign, largest part, highest point, price change) and a reference
   answer. Fourteen references are Express specs and two use `datasets` with `@column` references.
@@ -938,6 +939,12 @@ polar and 3D additions grade projections, radial axes, camera settings, and mesh
 The final additions cover OHLC and candlestick styling, price and volume on separate trace types,
 indicators, waterfalls, named data columns, frame updates, and literal style-rule attribute paths.
 
+**Optional trace coverage (2026-12-13).** Added eight references for preset and worker-laid-out
+networks, 3D wiring, directed chord diagrams, decision trees, ridgelines, horizon charts and
+beeswarms. The full offline run passed all 624 checks across 208 tasks and three conditions.
+All references validated without warnings. The 21 harness tests passed, including a negative
+check that rejects a rewired graph with the correct node positions.
+
 **Reference workflow (2026-12-12).** GitHub Actions is configured to run a 12-task subset
 nightly and the full suite on manual dispatch, with Markdown and JSON artifacts. All 36 subset
 checks passed in the pinned Playwright container with networking disabled. The hosted run is
@@ -948,17 +955,21 @@ all 14 chart families. Both conditions grade the same trace types, column mappin
 settings. The Plotly condition validates with pinned strict Plotly.js 4.1.1 and exports a PNG in
 Chromium using a locally served, checksum-pinned world basemap for geographic charts. All 292
 paired reference checks and 19 harness unit tests passed. A weighted histogram with altered
-values still rendered and failed the shared column check. The default three-condition run still
-covers 200 tasks.
+values still rendered and failed the shared column check.
 
 **D3 comparison (2026-12-12).** `--conditions none,plotly,d3` compares two line charts and one
 horizontal bar chart. The D3 grader checks sampled SVG geometry, stroke styling and category
 order in a non-root Chromium sandbox inside a network-disabled Docker container. All nine
 paired reference checks passed. A step in the wrong direction, a thin dash, and misassigned
 bars each failed the relevant check. A browser request to an external origin was blocked,
-and a script with an infinite loop timed out. Broader D3 coverage needs additional geometry
-checks. Graph and tile-map fixtures still need a headless bundle path, and measured model
-reports need approval for the paid runs.
+and a script with an infinite loop timed out.
+
+**D3 comparison expansion (2026-12-13).** The shared suite now also grades vertical bars with
+a horizontal legend and scatter points with symmetric vertical error bars. All 15 reference
+checks passed across the Holochart, Plotly.js and D3 conditions. The D3 grader rejected four
+rendered variants with misassigned bar heights, a stacked legend, shifted scatter points, or
+asymmetric error spans. Tile-map fixtures need a headless bundle path. Publishing a model report
+still requires an approved paid run.
 
 Found while building it:
 

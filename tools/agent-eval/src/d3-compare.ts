@@ -12,6 +12,8 @@ export const D3_TASK_IDS: ReadonlySet<string> = new Set([
   'line-valve-hold-steps',
   'line-valve-dashes',
   'bar-queue-explicit-order',
+  'bar-queue-horizontal-legend',
+  'scatter-air-symmetric-error',
 ]);
 
 const image =
@@ -53,6 +55,29 @@ function distanceToSegment(point: Point, a: Point, b: Point): number {
   return distance(point, { x: a.x + t * dx, y: a.y + t * dy });
 }
 
+/** Fit linear scales to the visible mark bounds, allowing different plot sizes and margins. */
+function fitToMarks(
+  marks: readonly Point[],
+  sourceX: readonly number[],
+  sourceY: readonly number[],
+) {
+  const minX = Math.min(...marks.map((point) => point.x));
+  const maxX = Math.max(...marks.map((point) => point.x));
+  const minY = Math.min(...marks.map((point) => point.y));
+  const maxY = Math.max(...marks.map((point) => point.y));
+  const sourceLeft = Math.min(...sourceX);
+  const sourceBottom = Math.min(...sourceY);
+  const width = maxX - minX;
+  const height = maxY - minY;
+  const xUnit = width / (Math.max(...sourceX) - sourceLeft);
+  const yUnit = height / (Math.max(...sourceY) - sourceBottom);
+  const fit = sourceX.map((x, index) => ({
+    x: minX + (x - sourceLeft) * xUnit,
+    y: maxY - (sourceY[index]! - sourceBottom) * yUnit,
+  }));
+  return { fit, width, height, yUnit };
+}
+
 function gradeLine(task: EvalTask, geometry: D3Geometry): CheckResult[] {
   const line = geometry.lines[0];
   if (geometry.lineCount !== 1 || !line?.stroked || !line.points.length) {
@@ -60,26 +85,15 @@ function gradeLine(task: EvalTask, geometry: D3Geometry): CheckResult[] {
   }
   const sourceX = task.dataset.columns['minute']!.map(Number);
   const sourceY = task.dataset.columns['percent']!.map(Number);
-  const minX = Math.min(...line.points.map((p) => p.x));
-  const maxX = Math.max(...line.points.map((p) => p.x));
-  const minY = Math.min(...line.points.map((p) => p.y));
-  const maxY = Math.max(...line.points.map((p) => p.y));
-  const sourceLeft = Math.min(...sourceX);
-  const sourceBottom = Math.min(...sourceY);
-  const xSpan = Math.max(...sourceX) - sourceLeft;
-  const ySpan = Math.max(...sourceY) - sourceBottom;
-  const fit = sourceX.map((x, i) => ({
-    x: minX + ((x - sourceLeft) * (maxX - minX)) / xSpan,
-    y: maxY - ((sourceY[i]! - sourceBottom) * (maxY - minY)) / ySpan,
-  }));
+  const { fit, width, height } = fitToMarks(line.points, sourceX, sourceY);
   const step = task.expect.properties?.['data.0.line.shape'] === 'hv';
   const expected = step
     ? fit.flatMap((point, index) =>
         index === 0 ? [point] : [{ x: point.x, y: fit[index - 1]!.y }, point],
       )
     : fit;
-  const tolerance = Math.max(2, Math.hypot(maxX - minX, maxY - minY) * 0.003);
-  const distinctAxes = maxX - minX >= 20 && maxY - minY >= 20;
+  const tolerance = Math.max(2, Math.hypot(width, height) * 0.003);
+  const distinctAxes = width >= 20 && height >= 20;
   const matchesVertices = fit.every((point) =>
     line.points.some((sample) => distance(point, sample) <= tolerance),
   );
@@ -110,39 +124,107 @@ function gradeBars(task: EvalTask, geometry: D3Geometry): CheckResult[] {
   if (geometry.barCount !== categories.length || geometry.bars.some(({ painted }) => !painted)) {
     return [{ name: 'types', pass: false, detail: 'expected one visible SVG bar per queue' }];
   }
-  const bars = [...geometry.bars].sort((a, b) => b.y - a.y);
-  const baseline = bars[0]!.x;
-  const maxWidth = Math.max(...bars.map(({ width }) => width));
+
+  const horizontal = task.expect.properties?.['data.0.orientation'] === 'h';
+  const bars = [...geometry.bars].sort((a, b) => (horizontal ? b.y - a.y : a.x - b.x));
+  const lengths = bars.map((bar) => (horizontal ? bar.width : bar.height));
+  const baselines = bars.map((bar) => (horizontal ? bar.x : bar.y + bar.height));
+  const maxLength = Math.max(...lengths);
   const maxJobs = Math.max(...jobs);
-  const order = bars.map(
-    ({ y, height }) =>
-      geometry.labels.find(
-        (label) =>
-          categories.includes(label.text) && Math.abs(label.y - (y + height / 2)) < height / 2,
-      )?.text,
+  const order = bars.map(({ x, y, width, height }) => {
+    const breadth = horizontal ? height : width;
+    const midpoint = horizontal ? y + height / 2 : x + width / 2;
+    return geometry.labels.find(
+      (label) =>
+        categories.includes(label.text) &&
+        Math.abs((horizontal ? label.y : label.x) - midpoint) < breadth / 2,
+    )?.text;
+  });
+  const title = geometry.labels.find(
+    (label) => label.text === task.expect.properties?.['layout.legend.title.text'],
   );
+  const series = geometry.labels.find(
+    (label) => label.text === task.expect.properties?.['data.0.name'],
+  );
+  const settings = horizontal
+    ? order.every(
+        (label, index) => label === task.expect.properties?.[`layout.yaxis.categoryarray.${index}`],
+      )
+    : title !== undefined &&
+      series !== undefined &&
+      Math.abs(title.y - series.y) <= 2 &&
+      Math.abs(title.x - series.x) > 2 &&
+      geometry.legendKeys.some(
+        (key) =>
+          key.painted &&
+          key.fill === bars[0]?.fill &&
+          Math.abs(key.y - series.y) <= 6 &&
+          Math.abs(key.x - series.x) <= 60,
+      );
   return [
     { name: 'types', pass: true, detail: 'drew one SVG bar per queue' },
     {
       name: 'columns',
       pass:
-        maxWidth >= 20 &&
+        maxLength >= 20 &&
+        new Set(order).size === categories.length &&
         bars.every(
           (bar, index) =>
-            bar.height >= 2 &&
-            Math.abs(bar.x - baseline) <= 2 &&
+            (horizontal ? bar.height : bar.width) >= 2 &&
+            Math.abs(baselines[index]! - baselines[0]!) <= 2 &&
             Math.abs(
-              bar.width - (jobs[categories.indexOf(order[index] ?? '')]! / maxJobs) * maxWidth,
+              lengths[index]! -
+                (jobs[categories.indexOf(order[index] ?? '')]! / maxJobs) * maxLength,
             ) <= 2,
         ),
-      detail: 'horizontal bar lengths must match the jobs for their visible queue labels',
+      detail: 'bar lengths must match the jobs for their visible queue labels',
     },
     {
       name: 'properties',
-      pass: order.every(
-        (label, index) => label === task.expect.properties?.[`layout.yaxis.categoryarray.${index}`],
-      ),
-      detail: 'queue order from bottom to top must be Low, Normal, High',
+      pass: settings,
+      detail: horizontal
+        ? 'queue order from bottom to top must be Low, Normal, High'
+        : 'put the title Job state and the Waiting series in a horizontal legend',
+    },
+  ];
+}
+
+function gradeScatter(task: EvalTask, geometry: D3Geometry): CheckResult[] {
+  const sourceX = task.dataset.columns['distance']!.map(Number);
+  const sourceY = task.dataset.columns['concentration']!.map(Number);
+  const errors = task.dataset.columns['uncertainty']!.map(Number);
+  if (geometry.pointCount !== sourceX.length || geometry.points.some(({ painted }) => !painted)) {
+    return [
+      { name: 'types', pass: false, detail: 'expected one visible SVG point per measurement' },
+    ];
+  }
+  const points = [...geometry.points].sort((a, b) => a.x - b.x);
+  const lines = [...geometry.errors].sort((a, b) => a.start.x - b.start.x);
+  const { fit, width, height, yUnit } = fitToMarks(points, sourceX, sourceY);
+  return [
+    { name: 'types', pass: true, detail: 'drew one SVG point per measurement' },
+    {
+      name: 'columns',
+      pass:
+        width >= 20 && height >= 20 && fit.every((point, i) => distance(point, points[i]!) <= 2),
+      detail: 'point positions must match the distance and concentration columns',
+    },
+    {
+      name: 'properties',
+      pass:
+        geometry.errorCount === errors.length &&
+        lines.length === errors.length &&
+        points.every(({ x, y }, i) => {
+          const { start, end } = lines[i]!;
+          const delta = errors[i]! * yUnit;
+          return (
+            Math.abs(start.x - x) <= 2 &&
+            Math.abs(end.x - x) <= 2 &&
+            Math.abs(Math.min(start.y, end.y) - (y - delta)) <= 2 &&
+            Math.abs(Math.max(start.y, end.y) - (y + delta)) <= 2
+          );
+        }),
+      detail: 'each vertical error bar must extend one uncertainty above and below its point',
     },
   ];
 }
@@ -221,7 +303,9 @@ export async function createD3Grader() {
       const checks =
         task.family === 'bar'
           ? gradeBars(task, observation.geometry)
-          : gradeLine(task, observation.geometry);
+          : task.family === 'scatter'
+            ? gradeScatter(task, observation.geometry)
+            : gradeLine(task, observation.geometry);
       return [...checks, { name: 'renders', pass: true, detail: 'captured the D3 browser output' }];
     } catch (error) {
       return [

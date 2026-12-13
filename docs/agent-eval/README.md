@@ -4,9 +4,9 @@ How often does an agent get a Holochart chart right? Each report in this folder 
 `tools/agent-eval` (backlogv3 V3-AG9), named `<date>-<model>.md`, with the raw results beside it
 as `.json`.
 
-A full run asks the model for 200 charts across 14 families. Each task gives a plain-language
+A full run asks the model for 208 charts across 15 families. Each task gives a plain-language
 request and a small table. The families include Cartesian and polar charts, distributions,
-hierarchies, grids, 3D, finance, maps, multivariate charts, Sankey flows, and tables. A run
+hierarchies, grids, 3D, finance, maps, multivariate charts, Sankey flows, networks, and tables. A run
 uses three conditions.
 
 | Condition | What the model gets besides the request                      |
@@ -26,7 +26,8 @@ properties, such as bar depth, projection tilt, the authored states of animation
 rendering mode, streamtube seeds, brushed parallel-coordinate ranges, density aggregation,
 worker binning, accessible chart settings, error bars, axis controls, precomputed quartiles,
 hierarchy layout, Sankey placement, table formatting, map projections, and 3D camera and
-contour options.
+contour options. Network tasks grade node positions and link endpoints, directed chord matrices,
+and decision tree parents, statuses and card content.
 
 A task Holochart cannot pass yet carries a `knownGap` note; reports list those separately, and
 the self-check fails when one starts passing, so the note gets removed. No task has one today.
@@ -40,7 +41,7 @@ pnpm agent-eval --self-check
 ```
 
 The [Agent eval references workflow](../../.github/workflows/agent-eval.yml) runs 12 offline
-reference tasks nightly. Manual dispatch defaults to all 200 tasks and also offers the smaller
+reference tasks nightly. Manual dispatch defaults to all 208 tasks and also offers the smaller
 suite. Each run uploads dated Markdown and JSON reports as workflow artifacts.
 
 The opt-in Plotly.js comparison selects the same 146 tasks across 14 chart families for every
@@ -56,12 +57,13 @@ browser serves those assets locally and blocks external requests.
 pnpm agent-eval --self-check --conditions none,plotly
 ```
 
-The D3 pilot compares three shared tasks covering a step line, a dashed line and horizontal
-bars. The same requests run under every selected condition. D3 answers supply JavaScript for
-an SVG chart. The grader samples drawn paths, measures bar widths, and checks line styles and
-category order. It requires Docker, runs Chromium as a non-root user with the Chromium sandbox
-enabled, and disables container networking. The first comparison fetches the pinned D3 bundle
-and Playwright sandbox profile and uses the pinned Playwright image.
+The D3 comparison covers five shared tasks with step and dashed lines, horizontal and vertical
+bars, and a scatter plot with error bars. The same requests run under every selected condition.
+D3 answers supply JavaScript for an SVG chart. The grader checks sampled paths, bar dimensions
+against the category labels, a horizontal legend, and scatter positions and error extents.
+It requires Docker, runs Chromium as a non-root user with the Chromium sandbox enabled, and
+disables container networking. The first comparison fetches the pinned D3 bundle and Playwright
+sandbox profile and uses the pinned Playwright image.
 [Playwright Docker documentation](https://playwright.dev/docs/docker),
 [Docker none network driver](https://docs.docker.com/engine/network/drivers/none/)
 
