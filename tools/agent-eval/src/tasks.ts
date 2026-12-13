@@ -11,6 +11,7 @@ import { CARTESIAN_TASKS } from './cartesian-tasks.ts';
 import { CONFIGURATION_TASKS } from './configuration-tasks.ts';
 import { FIELD_TASKS } from './field-tasks.ts';
 import { SPECIALTY_TASKS } from './specialty-tasks.ts';
+import { STATISTICAL_TASKS } from './statistical-tasks.ts';
 
 /** A chart family, for the per-family pass rates. */
 export type Family =
@@ -1255,6 +1256,7 @@ export const TASKS: readonly EvalTask[] = [
   ...FIELD_TASKS,
   ...CONFIGURATION_TASKS,
   ...CARTESIAN_TASKS,
+  ...STATISTICAL_TASKS,
 ];
 
 /** The families in the order reports list them. */
