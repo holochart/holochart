@@ -10,6 +10,7 @@ import {
 import { FloatType, HalfFloatType, UnsignedByteType } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { calcScatter, type ScatterCalc } from './calc.ts';
+import { DENSITY_PAGE_THRESHOLD } from './density-loader.ts';
 import {
   DensityPrimitive,
   densityEncoding,
@@ -253,6 +254,32 @@ describe('scatter view with marker.aggregate (V3-S1)', () => {
     const [point] = scatter.hoverPoints!(calc, trace, query, ctx);
     expect(point).toMatchObject({ pointIndex: 0, fields: { count: length }, selects: [] });
     expect(point?.pointIndices).toBeUndefined();
+  });
+
+  it('labels a saturated GPU bin with its count limit and grid cell', async () => {
+    const trace = traceOf({ ...square(4), marker: { aggregate: 'density' } });
+    const calc = { ...calcScatter(trace, calcCtx), length: DENSITY_PAGE_THRESHOLD + 1 };
+    const { ctx, added } = plotContext(trace, calc, [0, 1]);
+    scatter.plot!.create(ctx);
+    await Promise.all(waiting(added));
+    const sample = vi
+      .spyOn(densityOf(added)!, 'sample')
+      .mockReturnValue({ count: 255, limited: true });
+    const refreshHover = vi.fn();
+    const query = {
+      px: 200.2,
+      py: 176.12,
+      cx: 220.2,
+      cy: 203.88,
+      xl: 0.5005,
+      yl: 0.4403,
+      mode: 'closest',
+      distance: 20,
+    } as const;
+    expect(scatter.hoverPoints!(calc, trace, query, { ...ctx, refreshHover })).toMatchObject([
+      { cell: [352, 400], fields: { count: 255, countLimited: true }, hoverText: '≥255 points' },
+    ]);
+    expect(sample).toHaveBeenCalledWith(400, 352, refreshHover);
   });
 
   it("switches 'auto' to markers when zooming in and back when zooming out", async () => {

@@ -1113,6 +1113,7 @@ export interface HoverContext {
     // (undocumented)
     readonly fullLayout: FullLayout;
     readonly height?: number;
+    readonly refreshHover?: () => void;
     readonly transform: Readonly<DataTransform>;
     // (undocumented)
     readonly xaxis: AxisInfo | undefined;

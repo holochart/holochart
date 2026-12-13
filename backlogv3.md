@@ -264,7 +264,13 @@ V2-C3 (marker density aggregation) is P1 in v2. Here it is the headline.
       list. Chromium verified the label, sample selection, and the return to marker hover.
       Moving fill hit-testing into the existing lazy fill chunk kept the core-plus-scatter
       bundle within its 163.75 kB limit. All 53 size entries passed.
-- [ ] Add bin-count events for box and lasso gestures, and interaction for paged density views.
+- [x] Closest hover on paged density reads one pixel from the existing GPU bins asynchronously.
+      The payload includes the count, whether it reached the texture's precision limit, and
+      the pixel coordinates. Chromium verified both counts and a fresh bin after zooming with
+      16,777,217 points. Paged hover still builds no spatial index.
+- [ ] Add bin-count events for box and lasso gestures, and selection for paged density views.
+- The broader visual run also flagged `decisiontree/light`. The same 17,275-pixel
+  difference reproduced on the pre-density commit `4c108791`.
 - [x] Scatter density pages position buffers by visible range above 16,777,216 points. It keeps up
       to 64 MiB of GPU position buffers per trace and skips pages outside the view. The full source
       still lives in browser memory. Above this threshold, `'auto'` stays in density mode instead

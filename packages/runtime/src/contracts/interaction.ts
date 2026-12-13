@@ -15,6 +15,8 @@ export interface HoverContext {
   readonly yaxis: AxisInfo | undefined;
   /** Linear → viewport px (bottom-left origin), as used for drawing. */
   readonly transform: Readonly<DataTransform>;
+  /** Ask the runtime to recheck hover after an asynchronous hit test. */
+  readonly refreshHover?: () => void;
   /** The trace's domain (M2 wave 1): set for domain traces, like {@link TracePlotContext.domain}. */
   readonly domain?: DomainInfo;
   /**

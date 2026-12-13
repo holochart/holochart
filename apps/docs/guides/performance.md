@@ -259,7 +259,7 @@ createChart(el, {
   `false`, the default, always draws markers, as Plotly does.
 - The binning runs on the GPU. Each point is a one-pixel draw into a float texture, and the
   colouring is a second pass. Pan and zoom rebin the view in the same frame; nothing is
-  precomputed for a zoom level, and nothing is read back to the CPU. Up to 16,777,216 points,
+  precomputed for a zoom level, and the drawing passes stay on the GPU. Up to 16,777,216 points,
   the positions are uploaded once. Larger density traces page positions into up to 64 MiB of GPU
   buffers per trace. Off-screen pages are skipped, so ordering the input by X or spatially
   grouping the rows can reduce uploads at closer zooms. A full view may still have to stream
@@ -269,11 +269,15 @@ createChart(el, {
   individual markers would upload the entire trace and lose the memory bound.
 - Colours come from `marker.colorscale` when it is set, else from a ramp of the marker colour.
   Per-point colours, sizes and symbols are not used while the trace is drawn as density.
-- On a 2D density view with at most 16,777,216 points, closest hover reports the count in the
-  pixel under the pointer. Hover events and templates can read `count`. For bins with up to
-  32,768 samples, the event also includes `pointNumbers`, and click-to-select selects those
-  samples. Box and lasso still select individual points. Paged density keeps drawing without
-  building an interaction index. Selected points are not highlighted in density mode.
+- Closest hover on a 2D density view reports the count in the pixel under the pointer. Hover
+  events and templates can read `count`. In an unpaged view, the event also includes
+  `pointNumbers` for bins with up to 32,768 samples, and click-to-select selects those samples.
+  Box and lasso select individual points in unpaged views. Selected points are not highlighted
+  in density mode.
+- Paged hover reads a single pixel asynchronously from the existing GPU count texture. Its
+  `pointNumber` is the bin's `[row, column]` in device pixels, starting at the bottom left.
+  When the count reaches the texture's precision limit the label shows “≥” and the event
+  sets `countLimited` to `true`.
 - The density code is a separate chunk, loaded the first time a trace sets `marker.aggregate`.
 - Counts are exact up to 16 million points per pixel where the browser can blend into float
   textures (desktop browsers). Elsewhere they are exact up to 2,048 per pixel on half-float

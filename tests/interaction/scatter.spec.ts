@@ -88,6 +88,66 @@ test('density hover reports the visible bin count and click selects its samples'
   expect((await waitForEvent(page, 'density-hover')).payload).toEqual({});
 });
 
+test('paged density hovers the GPU count without another pointer move', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.evaluate(async () => {
+    const hook = (window as unknown as { __interaction: { chart: Chart; events: LoggedEvent[] } })
+      .__interaction;
+    const coordinates = new Float64Array(16_777_217).fill(10);
+    coordinates[0] = coordinates[1] = 0.05;
+    coordinates[2] = coordinates[3] = coordinates[4] = 0.32;
+    await hook.chart.react({
+      data: [
+        {
+          type: 'scatter',
+          mode: 'markers',
+          marker: { aggregate: 'density' },
+          x: coordinates,
+          y: coordinates,
+        },
+      ],
+      layout: { xaxis: { range: [0, 1] }, yaxis: { range: [0, 1] } },
+    });
+    hook.chart.on('hover', ({ points }) => {
+      hook.events.push({
+        name: 'paged-density-hover',
+        payload: {
+          count: points[0]?.count,
+          countLimited: points[0]?.countLimited,
+          bin: points[0]?.pointNumber,
+        },
+      });
+    });
+  });
+  const label = page.locator('.holochart-hoverlabel').filter({ visible: true });
+  const first = await toPage(page, 0.05, 0.05);
+  await page.mouse.move(first.x, first.y);
+  const hover = await waitForEvent(page, 'paged-density-hover');
+  expect(hover.payload).toMatchObject({
+    count: 2,
+    countLimited: false,
+    bin: [expect.any(Number), expect.any(Number)],
+  });
+  await expect(label).toContainText('2 points');
+
+  const next = await toPage(page, 0.32, 0.32);
+  await events(page, true);
+  await page.mouse.move(next.x, next.y);
+  const nextHover = await waitForEvent(page, 'paged-density-hover');
+  expect(nextHover.payload['count']).toBe(3);
+  expect(nextHover.payload['bin']).not.toEqual(hover.payload['bin']);
+  await expect(label).toContainText('3 points');
+
+  // Keep the bin away from an exact pixel edge where the GPU rounds the projection.
+  await callChart(page, 'relayout', { 'xaxis.range': [0, 0.74], 'yaxis.range': [0, 0.74] });
+  const zoomed = await toPage(page, 0.05, 0.05);
+  await events(page, true);
+  await page.mouse.move(zoomed.x, zoomed.y);
+  const zoomHover = await waitForEvent(page, 'paged-density-hover');
+  expect(zoomHover.payload['count']).toBe(2);
+  expect(zoomHover.payload['bin']).not.toEqual(hover.payload['bin']);
+});
+
 test("hovermode 'x unified' lists every trace at the hovered x", async ({ page }) => {
   await callChart(page, 'setHovermode', 'x unified');
   const p = await toPage(page, 3, 60);

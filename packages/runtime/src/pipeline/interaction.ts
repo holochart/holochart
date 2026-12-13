@@ -216,6 +216,7 @@ export function entries(runtime: ChartState, subplotId: string): readonly HoverE
           xaxis: subplot.xaxis,
           yaxis: subplot.yaxis,
           transform: subplot.transform,
+          refreshHover: () => runtime.chart.refreshHover(),
         };
         list.push({
           index,
