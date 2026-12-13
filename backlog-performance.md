@@ -285,10 +285,8 @@ takes over when it is ready, at the same position and size.
       rendered without raster layers. Otherwise it writes lossless WebP at 1× and 2×.
 - [x] The generated HTML carries the chart's description as alternative text, so a screen reader has it
       before the script loads.
-- [ ] A visual test: the poster and the first live frame match within the visual-test
-      tolerance for the gallery's 2D examples. The SVG-versus-PNG probe for the bar example
-      and two scatter and pie controls differed by 0.064–0.120% overall. Their worst 32 px
-      windows had 38–128 differing pixels, above the existing 16-pixel visual limit.
+- [ ] A visual test showing the poster and the first live frame match within the existing
+      tolerance for the gallery's 2D examples. Grouped bars and scatter pass. Pie remains open.
 
 The pinned Chromium handoff test used the Slow 4G profile and verified a visible poster before
 the element script, identical poster and canvas bounds, and zero layout shift. Firefox and WebKit
@@ -310,6 +308,23 @@ browser checks, eight export interaction checks, five visual comparisons, 36 API
 and 124 workspace size gates passed. The raster companion measured 2,997 bytes against
 its 3,000-byte cap. The vector SVG comparison still exceeds the existing window tolerance,
 with the largest differences around labels and legend symbols.
+
+**Vector parity (2026-12-13).** SVG uses fractional text placement and snaps rectangles in the
+same bottom-up coordinates as the GPU. The fixes correct font hinting in Chromium and a
+one-pixel shift in the grouped bar legend. The grouped bar comparison improved from 411 to 89
+differing pixels, with 11 in the worst 32 px window. Scatter improved from 449 to 109, with nine
+in its worst window. Both pass the existing 16-pixel window limit and now have visual tests.
+The donut improved from 679 to 236 differing pixels, with 35 in the worst window around an
+inside percentage label. Using the SDF caret positions for SVG glyph placement still left
+35 differing pixels in that window. A 12-fixture Chromium sample included bars, scatter, pie,
+line, area, box, histogram, funnel, polar and shapes. Every PNG matched its live frame pixel
+for pixel. The two gated SVG fixtures passed, and the other ten had 17–90 differing pixels in
+their worst windows. Titles and small labels still account for most of the remaining differences.
+
+Scoped verification passed 3,869 unit tests, all 127 Node 22 size gates and 37 API reports. Chromium
+passed 115 bundle cases with one clipboard skip and 26 SVG and PDF interactions. Six visual cases
+passed with one example tagged to skip. Firefox and WebKit each passed the three focused SVG
+checks. The lazy SVG exporter measures 9.36 kB against its existing 9.4 kB limit.
 
 Acceptance: on the PL-M1 pages with a poster, the chart is visible at first paint on Slow 4G,
 and swapping in the live chart causes no layout shift.

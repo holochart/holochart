@@ -46,6 +46,7 @@ test('the CLI writes an accessible SVG poster or two WebP resolutions', async ({
     await poster(svgDir);
     const svg = await readFile(join(svgDir, 'poster.svg'), 'utf8');
     expect(svg).toMatch(/^<svg/);
+    expect(svg).toContain('text-rendering="geometricPrecision"');
     expect(svg).not.toContain('data-holochart-raster=');
     const html = await readFile(join(svgDir, 'index.html'), 'utf8');
     expect(html).toContain('<img slot="poster" src="poster.svg" width="360" height="240"');

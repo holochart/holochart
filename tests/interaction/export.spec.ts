@@ -108,6 +108,7 @@ test('exports editable SVG and preserves the layout image as a labeled raster la
   expect(url).toMatch(/^data:image\/svg\+xml;base64,/);
   const markup = Buffer.from(url.split(',')[1]!, 'base64').toString('utf8');
   expect(markup).toContain(`width="${2 * W}" height="${2 * H}" viewBox="0 0 ${W} ${H}"`);
+  expect(markup).toContain('text-rendering="geometricPrecision"');
   expect(markup).toMatch(/<text [^>]*><tspan [^>]*>Export me<\/tspan><\/text>/);
   expect(markup.includes('data:font/otf;base64,')).toBe(true);
   expect(markup).toContain('<circle ');

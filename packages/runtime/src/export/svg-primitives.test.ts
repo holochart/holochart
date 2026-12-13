@@ -154,6 +154,30 @@ describe('SVG drawing primitives', () => {
     expect(snapped.parts).toHaveLength(3);
   });
 
+  it('snaps rectangle edges in viewport coordinates before flipping the vertical axis', () => {
+    const emitter = new SvgEmitter(10.25, 100.25, 1, new SvgFonts('https://chart.example/'));
+    const rectangle: RectData = {
+      x0: [0.5],
+      x1: [12.5],
+      y0: [75.5],
+      y1: [87.5],
+      fill: color,
+      borderColor: [0, 0, 0, 0],
+      borderWidth: 0,
+      borderAlign: 'inside',
+      cornerRadius: 0,
+      depth: 0,
+      opacity: 1,
+      pattern: null,
+      snap: true,
+    };
+
+    expect(emitter.rect(rectangle, IDENTITY_TRANSFORM)).toBe(true);
+    expect(emitter.parts).toEqual([
+      '<rect x="11.25" y="12.25" width="12" height="12" rx="0" fill="rgb(255,0,0)"/>',
+    ]);
+  });
+
   it('keeps reversed gradient endpoints and ordered hard stops with opacity', () => {
     const emitter = sink();
     const fill: FillData = {

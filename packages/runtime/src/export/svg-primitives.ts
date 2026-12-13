@@ -230,25 +230,24 @@ export class SvgEmitter implements VectorEmitter {
     const patterns = this.#patterns(data.pattern, count);
     if (patterns === undefined) return false;
     for (let i = 0; i < count; i++) {
-      const xa = this.x(data.x0[i]!, t);
-      const xb = this.x(data.x1[i]!, t);
-      const ya = this.y(data.y0[i]!, t);
-      const yb = this.y(data.y1[i]!, t);
+      const xa = data.x0[i]! * t.scaleX + t.offsetX;
+      const xb = data.x1[i]! * t.scaleX + t.offsetX;
+      const ya = data.y0[i]! * t.scaleY + t.offsetY;
+      const yb = data.y1[i]! * t.scaleY + t.offsetY;
       if (!finite(xa, xb, ya, yb)) continue;
-      const g = rectScreenGeometry(
-        Math.min(xa, xb),
-        Math.min(ya, yb),
-        Math.max(xa, xb),
-        Math.max(ya, yb),
-        {
-          borderWidth: scalarAt(data.borderWidth, i),
-          borderAlign: data.borderAlign,
-          pixelRatio: this.pixelRatio,
-          snap: data.snap,
-        },
-      );
-      const width = g.x1 - g.x0;
-      const height = g.y1 - g.y0;
+      // Snap in the same bottom-up viewport coordinates as the shader before flipping to SVG.
+      const g = rectScreenGeometry(xa, ya, xb, yb, {
+        borderWidth: scalarAt(data.borderWidth, i),
+        borderAlign: data.borderAlign,
+        pixelRatio: this.pixelRatio,
+        snap: data.snap,
+      });
+      const x0 = this.left + Math.min(g.x0, g.x1);
+      const x1 = this.left + Math.max(g.x0, g.x1);
+      const y0 = this.bottom - Math.max(g.y0, g.y1);
+      const y1 = this.bottom - Math.min(g.y0, g.y1);
+      const width = x1 - x0;
+      const height = y1 - y0;
       // The rectangle vertex shader culls empty spans before expanding the border.
       if (!(width > 1e-4 && height > 1e-4)) continue;
       const bw = g.borderWidth;
@@ -262,36 +261,24 @@ export class SvgEmitter implements VectorEmitter {
           // An even-odd ring, not a filled outer rect: translucent fills must not show the border
           // beneath their interior (the WebGL shader mixes between two independent colors).
           const outer = roundRect(
-            g.x0 - g.outset,
-            g.y0 - g.outset,
-            g.x1 + g.outset,
-            g.y1 + g.outset,
+            x0 - g.outset,
+            y0 - g.outset,
+            x1 + g.outset,
+            y1 + g.outset,
             radius > 0 ? radius + g.outset : 0,
           );
           const inset = bw - g.outset;
-          const inner = roundRect(
-            g.x0 + inset,
-            g.y0 + inset,
-            g.x1 - inset,
-            g.y1 - inset,
-            radius - inset,
-          );
+          const inner = roundRect(x0 + inset, y0 + inset, x1 - inset, y1 - inset, radius - inset);
           if (outer) this.parts.push(`<path d="${outer}${inner}" fill-rule="evenodd" ${border}/>`);
           if (inner && fill !== 'fill="none"') this.parts.push(`<path d="${inner}" ${fill}/>`);
           continue;
         }
         const inset = bw - g.outset;
-        const inner = roundRect(
-          g.x0 + inset,
-          g.y0 + inset,
-          g.x1 - inset,
-          g.y1 - inset,
-          radius - inset,
-        );
+        const inner = roundRect(x0 + inset, y0 + inset, x1 - inset, y1 - inset, radius - inset);
         if (inner && fill !== 'fill="none"') this.parts.push(`<path d="${inner}" ${fill}/>`);
       } else if (fill !== 'fill="none"') {
         this.parts.push(
-          `<rect x="${n(g.x0)}" y="${n(g.y0)}" width="${n(width)}" height="${n(height)}" rx="${n(radius)}" ${fill}/>`,
+          `<rect x="${n(x0)}" y="${n(y0)}" width="${n(width)}" height="${n(height)}" rx="${n(radius)}" ${fill}/>`,
         );
       }
     }

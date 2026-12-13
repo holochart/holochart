@@ -177,7 +177,9 @@ export async function renderSvgDocument(
     const labels = description
       ? `<title>${xml(description.label)}</title><desc>${xml(description.overview || description.summary)}</desc>`
       : '';
-    const markup = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width * documentScale}" height="${height * documentScale}" viewBox="0 0 ${width} ${height}">${labels}${styles}${layers.join('')}</svg>`;
+    // SVG images otherwise hint glyphs to the pixel grid. The chart draws its text at fractional positions.
+    const textRendering = target === 'svg' ? ' text-rendering="geometricPrecision"' : '';
+    const markup = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width * documentScale}" height="${height * documentScale}" viewBox="0 0 ${width} ${height}"${textRendering}>${labels}${styles}${layers.join('')}</svg>`;
     return { markup, fonts: faces };
   } finally {
     chart.destroy();
