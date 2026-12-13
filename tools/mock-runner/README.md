@@ -21,8 +21,9 @@ run writes per-mock diagnostics to `results.json` and the rates and top 20 dropp
 
 `--visual` compares the chart rectangles from both engines with pixelmatch. A pass requires
 at most 2% differing pixels, using a per-pixel color threshold of 0.1 and ignoring detected
-antialiasing. Both engines receive the original figure, so differences in their defaults count
-toward the score. External requests are blocked. A mixed figure contributes its whole-chart
+antialiasing. Both engines receive the original figure in separate browser pages, so differences
+in their defaults count toward the score and render errors are attributed to the correct engine.
+External requests are blocked. A mixed figure contributes its whole-chart
 score once to each trace type it uses. Each pass rate includes unscored cases in the denominator.
 The raw report records the per-mock scores and errors. Holochart releases attach both reports.
 

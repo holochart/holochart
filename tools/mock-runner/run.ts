@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { setTimeout as delay } from 'node:timers/promises';
 import { gunzipSync } from 'node:zlib';
-import { chromium, type Browser, type BrowserContext } from '@playwright/test';
+import { chromium, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { createServer } from 'vite';
 import { PLOTLY_REFERENCE as PLOTLY, plotlyScript } from './reference.ts';
 import { regressions, status, summary, type MockResult, type Status } from './report.ts';
@@ -14,6 +14,76 @@ import type {} from './page.ts';
 const BASELINE = new URL('./baseline.json', import.meta.url);
 const HARNESS = '/tools/mock-runner/';
 const CASE_TIMEOUT = 25_000;
+
+async function openHarness(
+  context: BrowserContext,
+  origin: string,
+  script?: string,
+): Promise<Page> {
+  const page = await context.newPage();
+  await page.goto(`${origin}${HARNESS}`);
+  await page.waitForFunction(() => typeof window.drawMock === 'function');
+  if (script) await page.addScriptTag({ path: script });
+  return page;
+}
+
+function errorText(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+async function renderCase(
+  page: Page,
+  result: MockResult,
+  compare: boolean,
+  capture: () => boolean,
+): Promise<Buffer | undefined> {
+  const abort = new AbortController();
+  const errors: string[] = [];
+  const key = compare ? 'referenceError' : 'error';
+  const onError = (error: Error) => errors.push(error.message);
+  page.on('pageerror', onError);
+  try {
+    const draw = async () => {
+      Object.assign(
+        result,
+        await page.evaluate(({ id, compare }) => window.loadMock(id, compare), {
+          id: result.id,
+          compare,
+        }),
+      );
+      Object.assign(result, await page.evaluate((compare) => window.drawMock(compare), compare));
+    };
+    await Promise.race([
+      draw(),
+      delay(CASE_TIMEOUT, undefined, { signal: abort.signal }).then(() => {
+        throw new Error(`First draw exceeded ${CASE_TIMEOUT / 1000} seconds`);
+      }),
+    ]);
+  } catch (error) {
+    result[key] = errorText(error);
+  } finally {
+    abort.abort();
+  }
+  try {
+    if (errors.length) result[key] ??= errors.join('\n');
+    if (!capture()) return;
+    const box = await page
+      .locator(compare ? '#plotly' : '#holochart')
+      .boundingBox({ timeout: 5000 });
+    if (!box) throw new Error('Chart rectangle is missing');
+    return await page.screenshot({
+      clip: box,
+      fullPage: true,
+      animations: 'disabled',
+      timeout: 15_000,
+    });
+  } catch (error) {
+    result.comparisonError ??= errorText(error);
+  } finally {
+    if (errors.length) result[key] ??= errors.join('\n');
+    page.off('pageerror', onError);
+  }
+}
 
 async function runCases(
   browser: Browser,
@@ -33,6 +103,8 @@ async function runCases(
       while (pending < ids.length) {
         const batch = ids.slice(pending, pending + 20);
         pending += batch.length;
+        let page: Page | undefined;
+        let referencePage: Page | undefined;
         for (const id of batch) {
           if (!context) {
             context = await browser.newContext({
@@ -46,67 +118,46 @@ async function runCases(
                 : route.abort();
             });
           }
-          const page = context.pages()[0] ?? (await context.newPage());
-          if (page.url() === 'about:blank') {
-            await page.goto(`${origin}${HARNESS}`);
-            await page.waitForFunction(() => typeof window.drawMock === 'function');
-            if (comparisonScript) await page.addScriptTag({ path: comparisonScript });
-          }
-          const abort = new AbortController();
-          const pageErrors: string[] = [];
-          const onError = (error: Error) => pageErrors.push(error.message);
-          page.on('pageerror', onError);
+          page ??= await openHarness(context, origin);
           const result: MockResult = { id, issues: [] };
-          let drawingReference = false;
-          try {
-            const draw = async () => {
-              Object.assign(result, await page.evaluate((id) => window.loadMock(id), id));
-              Object.assign(result, await page.evaluate(() => window.drawMock(false)));
-              if (pageErrors.length) result.error ??= pageErrors.join('\n');
-              if (!comparisonScript) return;
-              drawingReference = true;
-              pageErrors.length = 0;
-              Object.assign(result, await page.evaluate(() => window.drawMock(true)));
-              if (pageErrors.length) result.referenceError ??= pageErrors.join('\n');
-            };
-            await Promise.race([
-              draw(),
-              delay(CASE_TIMEOUT, undefined, { signal: abort.signal }).then(() => {
-                throw new Error(`First draw exceeded ${CASE_TIMEOUT / 1000} seconds`);
-              }),
-            ]);
-            if (
-              score &&
-              (status(result) === 'clean' || status(result) === 'diagnostics') &&
-              result.referenceError === undefined
-            ) {
-              try {
-                const options = { animations: 'disabled', timeout: 10_000 } as const;
-                const actual = await page.locator('#holochart').screenshot(options);
-                const reference = await page.locator('#plotly').screenshot(options);
-                result.visual = scoreImages(actual, reference);
-              } catch (error) {
-                result.comparisonError = error instanceof Error ? error.message : String(error);
+          const eligible = () => status(result) === 'clean' || status(result) === 'diagnostics';
+          const actual = await renderCase(
+            page,
+            result,
+            false,
+            () => visualize || (score && eligible()),
+          );
+          if (result.error !== undefined) {
+            await page.close();
+            page = undefined;
+          }
+          if (comparisonScript && (visualize || (eligible() && actual))) {
+            referencePage ??= await openHarness(context, origin, comparisonScript);
+            const reference = await renderCase(
+              referencePage,
+              result,
+              true,
+              () => visualize || result.referenceError === undefined,
+            );
+            if (reference && actual) {
+              if (score && eligible() && result.referenceError === undefined) {
+                try {
+                  result.visual = scoreImages(actual, reference);
+                } catch (error) {
+                  result.comparisonError = errorText(error);
+                }
+              }
+              if (visualize) {
+                await Promise.all([
+                  writeFile(resolve(out, `${id}-holochart.png`), actual),
+                  writeFile(resolve(out, `${id}-plotly.png`), reference),
+                ]);
               }
             }
-            if (visualize) {
-              await page
-                .locator('main')
-                .screenshot({ path: resolve(out, `${id}.png`), timeout: 10_000 })
-                .catch((error: unknown) => {
-                  result.comparisonError = error instanceof Error ? error.message : String(error);
-                });
+            if (result.referenceError !== undefined) {
+              await referencePage.close();
+              referencePage = undefined;
             }
-          } catch (error) {
-            const message = error instanceof Error ? error.message : String(error);
-            if (drawingReference) result.referenceError = message;
-            else result.error = message;
-            if (visualize) result.comparisonError = message;
-            await context.close();
-            context = undefined;
-          } finally {
-            abort.abort();
-            page.off('pageerror', onError);
           }
           results.push(result);
           if (results.length % 100 === 0)
@@ -258,13 +309,17 @@ try {
       const image = encodeURIComponent(id);
       if (comparisonError)
         return `<section><h2>${image}</h2><p>Screenshot failed. See results.json.</p></section>`;
-      return `<section><h2>${image}</h2><img src="${image}.png" alt="${image}, Holochart and Plotly.js side by side"></section>`;
+      return `<section><h2>${image}</h2><div class="comparison">
+<figure><figcaption>Holochart</figcaption><img src="${image}-holochart.png" alt="${image}, Holochart"></figure>
+<figure><figcaption>Plotly.js</figcaption><img src="${image}-plotly.png" alt="${image}, Plotly.js"></figure>
+</div></section>`;
     });
     await writeFile(
       resolve(out, 'index.html'),
       [
         '<!doctype html><html lang="en"><meta charset="utf-8">',
-        '<title>Plotly mock comparisons</title><h1>Plotly mock comparisons</h1>',
+        '<title>Plotly mock comparisons</title><style>.comparison{display:flex;gap:16px;overflow:auto}figure{margin:0}</style>',
+        '<h1>Plotly mock comparisons</h1>',
         ...sections,
         '</html>',
       ].join('\n'),

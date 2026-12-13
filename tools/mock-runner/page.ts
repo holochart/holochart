@@ -22,7 +22,10 @@ interface ReferencePlotly {
 declare global {
   interface Window {
     Plotly?: ReferencePlotly;
-    loadMock(id: string): Promise<Required<Pick<MockResult, 'issues' | 'traceTypes'>>>;
+    loadMock(
+      id: string,
+      compare: boolean,
+    ): Promise<Pick<MockResult, 'issues' | 'traceTypes'> | undefined>;
     drawMock(compare: boolean): Promise<Pick<MockResult, 'error' | 'referenceError'>>;
   }
 }
@@ -30,6 +33,7 @@ declare global {
 const holochart = document.querySelector<HTMLElement>('#holochart')!;
 const plotly = document.querySelector<HTMLElement>('#plotly')!;
 const reference = document.querySelector<HTMLElement>('#reference')!;
+const actual = document.querySelector<HTMLElement>('#actual')!;
 let loadedFigure: FigureInput | undefined;
 
 function size(container: HTMLElement, figure: FigureInput): void {
@@ -44,15 +48,16 @@ function describe(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-window.loadMock = async (id) => {
-  purge(holochart);
-  holochart.textContent = '';
-  window.Plotly?.purge(plotly);
-  plotly.textContent = '';
+window.loadMock = async (id, compare) => {
+  const container = compare ? plotly : holochart;
+  if (compare) window.Plotly!.purge(container);
+  else purge(container);
+  container.textContent = '';
   const response = await fetch(`/__mock/${encodeURIComponent(id)}`);
   if (!response.ok) throw new Error(`Could not read fixture ${id}: ${response.status}`);
   const figure = (await response.json()) as FigureInput;
   loadedFigure = figure;
+  if (compare) return;
   const issues = validate(figure.data, figure.layout, registry.core, { config: figure.config }).map(
     ({ code, path, message }) => {
       const index = /^data\[(\d+)\]/.exec(path)?.[1];
@@ -72,6 +77,7 @@ window.drawMock = async (compare) => {
   const figure = loadedFigure;
   if (!figure) throw new Error('Load a fixture before drawing it');
   reference.hidden = !compare;
+  actual.hidden = compare;
   const container = compare ? plotly : holochart;
   size(container, figure);
   try {
