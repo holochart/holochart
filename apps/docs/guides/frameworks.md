@@ -79,6 +79,42 @@ DOM events use the `holochart-` prefix and carry the original payload in `event.
 Call `preventDefault()` to stop cancelable chart actions such as legend toggles. Listen for
 `holochart-error` to handle failures during creation or updates.
 
+### Defer the live chart
+
+Set `loading="lazy"` to create the chart when it approaches within 200 pixels of the
+viewport. Use `loading="interaction"` to wait for pointer input or keyboard focus within
+the element. It supplies a temporary tab stop if you leave out `tabindex`. The default
+`loading="eager"` starts as soon as the figure is available. These settings control chart
+creation. An existing chart continues to use its configured `offscreen` behavior.
+
+You can supply the figure in a direct child `<script type="application/json">` or in a JSON
+file referenced by `src`. A URL is fetched when the element starts and resolves against the
+page URL or its `<base>`. Cross-origin files must allow the page's origin through CORS. A
+`figure` property or attribute takes precedence over `src` and inline JSON, and `src` takes
+precedence over inline JSON. When generating inline JSON, escape `<` as `\u003c` inside it.
+
+```html
+<holo-chart class="chart-with-poster" loading="lazy" src="/charts/revenue/figure.json">
+  <img
+    slot="poster"
+    src="/charts/revenue/poster.svg"
+    width="640"
+    height="400"
+    alt="Quarterly revenue"
+  />
+</holo-chart>
+
+<holo-chart loading="interaction">
+  <script type="application/json">
+    { "data": [{ "type": "bar", "y": [12, 18, 15] }] }
+  </script>
+</holo-chart>
+```
+
+The ESM chart bundle and the classic main script are loaded as usual. When hosting classic
+files, include `holochart-element-startup.js` alongside the element add-on so the element can
+fetch it when needed.
+
 ### Paint a poster before the scripts load
 
 Put a direct child with `slot="poster"` inside `<holo-chart>`. A static `<img>` or `<picture>`

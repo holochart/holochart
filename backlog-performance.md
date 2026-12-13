@@ -291,17 +291,29 @@ the HTML and CSS.
 Acceptance: on the PL-M1 pages with a poster, the chart is visible at first paint on Slow 4G,
 and swapping in the live chart causes no layout shift.
 
-### PL-P2 — `<holo-chart>`: a custom element with lazy start-up · P0 · M
+### PL-P2 — `<holo-chart>`: a custom element with lazy start-up · P0 · M · 🟡 Element verified, chart-code split pending (2026-12-13)
 
-- [ ] A custom element that takes the figure inline (`<script type="application/json">`) or by
+- [x] A custom element that takes the figure inline (`<script type="application/json">`) or by
       URL, shows its poster, and starts the live chart when it scrolls near the viewport or the
       user interacts with it (`loading="lazy" | "eager" | "interaction"`).
 - [ ] It loads the chart code only when needed: through Track R's automatic loading for ESM, or
       next to the script for the script tag.
-- [ ] It works when rendered on the server: no `window` access when imported, and the poster
+- [x] It works when rendered on the server: no `window` access when imported, and the poster
       markup can be produced at build time.
-- [ ] Builds on `config.offscreen` and the `IntersectionObserver` in `RenderRoot`
+- [x] Builds on `config.offscreen` and the `IntersectionObserver` in `RenderRoot`
       (`backlogv3.md` V3-S4), which already release charts out of view.
+
+Local status (2026-12-13). The element creates the live chart near the viewport or on pointer
+input or focus. URL figures are requested at activation, and pending requests are canceled when
+superseded or detached. Figure properties and attributes retain their eager default. The
+element uses its own pre-mount observer and hands the configured offscreen policy to
+`RenderRoot` after mounting. Chromium, Firefox and WebKit verified the startup modes, inline
+and URL figures, and the poster handoff. The full Chromium bundle suite passed 112 cases
+with one native clipboard skip. The installed Node package verified server import and
+registration without a DOM. The existing classic entry is 1.47 kB gzipped under its 1.5 kB
+cap. The 124 size gates include the 902 B ESM and 869 B classic startup assets.
+The main chart code still arrives through the full ESM import or the classic main script.
+Deferring those chart bytes depends on PL-R6 and PL-B1.
 
 ### PL-P3 — Posters wherever the figure is known ahead of time · P1 · M
 

@@ -9,5 +9,5 @@ export type { HoloChartElement, HoloChartEventMap } from './element/register.ts'
  * during server rendering, is safe.
  */
 export function defineHoloChart(): void {
-  registerElement(createChart, figureFromJSON);
+  registerElement(createChart, figureFromJSON, () => import('./element/startup.ts'));
 }

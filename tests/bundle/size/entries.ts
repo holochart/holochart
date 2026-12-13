@@ -1448,6 +1448,18 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     file: 'packages/holochart/dist/holochart-element.iife.min.js',
   },
   {
+    id: 'element-startup-esm',
+    name: '@mk7s/holochart/element startup (on demand)',
+    limit: '1 kB',
+    file: 'packages/holochart/dist/element-startup.js',
+  },
+  {
+    id: 'element-startup-classic',
+    name: '@mk7s/holochart classic custom element startup (on demand)',
+    limit: '1 kB',
+    file: 'packages/holochart/dist/holochart-element-startup.js',
+  },
+  {
     id: 'iife-objects',
     name: '@mk7s/holochart data-anchored objects companion IIFE (on demand)',
     limit: '5 kB',

@@ -64,26 +64,29 @@ const events = [
 export function registerElement(
   createChart: (host: HTMLElement, figure: FigureInput) => Chart,
   figureFromJSON: (json: string) => FigureInput,
+  loadStartup: () => Promise<typeof import('./startup.ts')>,
 ): void {
   if (typeof customElements === 'undefined' || customElements.get('holo-chart')) return;
 
   class ChartElement extends HTMLElement implements HoloChartElement {
-    static readonly observedAttributes = ['figure'];
+    static readonly observedAttributes = ['figure', 'loading', 'src'];
 
-    #figure: FigureInput | null = null;
+    #figure: FigureInput | null | undefined;
+    #loaded: FigureInput | undefined;
     #config: FigureInput['config'];
     #template: Template;
     #chart: Chart | undefined;
     #scheduled = false;
     #revision = 0;
-    #hiddenPoster: Element | undefined;
-    #posterFade: Animation | undefined;
+    #poster: AbortController | undefined;
+    #startup: AbortController | undefined;
 
     get figure(): FigureInput | null {
-      return this.#figure;
+      return this.#figure === undefined ? (this.#loaded ?? null) : this.#figure;
     }
 
     set figure(value: FigureInput | null) {
+      if (this.#figure === undefined) this.#cancelWait();
       this.#figure = value;
       this.#schedule();
     }
@@ -120,8 +123,14 @@ export function registerElement(
       this.#destroyChart();
     }
 
-    attributeChangedCallback(_name: string, previous: string | null, next: string | null): void {
+    attributeChangedCallback(name: string, previous: string | null, next: string | null): void {
       if (previous === next) return;
+      if (name !== 'figure') {
+        if (name === 'src') this.#loaded = undefined;
+        this.#cancelWait();
+        this.#schedule();
+        return;
+      }
       try {
         this.figure = next === null ? null : figureFromJSON(next);
       } catch (error) {
@@ -145,8 +154,9 @@ export function registerElement(
       });
     }
 
-    #sync(): void {
-      const figure = this.#figure;
+    #sync(started = false): void {
+      const figure = this.figure;
+      if (!started && this.#prepare(figure)) return;
       if (!figure) {
         this.#destroyChart();
         return;
@@ -183,41 +193,65 @@ export function registerElement(
       }
     }
 
+    #prepare(figure: FigureInput | null): boolean {
+      const fromMarkup = this.#figure === undefined && !figure;
+      let loading = this.chart ? null : this.getAttribute('loading');
+      if (
+        fromMarkup
+          ? !this.hasAttribute('src') &&
+            !this.firstElementChild &&
+            this.ownerDocument.readyState !== 'loading'
+          : !figure || (loading !== 'lazy' && loading !== 'interaction')
+      )
+        return false;
+      if (this.#startup) return true;
+      const { signal } = (this.#startup = new AbortController());
+      if (loading === 'interaction') {
+        const activate = () => {
+          loading = null;
+        };
+        this.addEventListener('pointerdown', activate, { signal });
+        this.addEventListener('focusin', activate, { signal });
+      }
+      void loadStartup()
+        .then(({ readFigure }) => readFigure(this, loading, fromMarkup, signal))
+        .then((json) => {
+          if (signal.aborted) return;
+          if (json !== undefined) this.#loaded = figureFromJSON(json);
+          this.#cancelWait();
+          this.#sync(true);
+        })
+        .catch((error: unknown) => {
+          if (signal.aborted) return;
+          this.#cancelWait();
+          this.#emit('error', error);
+        });
+      return true;
+    }
+
+    #cancelWait(): void {
+      this.#startup?.abort();
+      this.#startup = undefined;
+    }
+
     #hidePoster(): void {
-      if (this.#hiddenPoster || this.#posterFade) return;
+      if (this.#poster) return;
       const poster = this.querySelector(':scope > [slot="poster"]:not([hidden])');
       if (!poster) return;
+      const { signal } = (this.#poster = new AbortController());
       const hide = (): void => {
-        this.#hiddenPoster = poster;
+        if (signal.aborted) return;
         poster.setAttribute('hidden', '');
+        signal.addEventListener('abort', () => poster.removeAttribute('hidden'), { once: true });
       };
-      const motion = this.ownerDocument.defaultView?.matchMedia(
-        '(prefers-reduced-motion: no-preference)',
-      );
-      if (!motion?.matches || !poster.animate) {
-        hide();
-        return;
-      }
-      const fade = (this.#posterFade = poster.animate([{ opacity: 1 }, { opacity: 0 }], {
-        duration: 150,
-        fill: 'forwards',
-      }));
-      void fade.finished.then(
-        () => {
-          if (this.#posterFade !== fade) return;
-          hide();
-          this.#posterFade = undefined;
-          fade.cancel();
-        },
-        () => undefined,
-      );
+      void loadStartup()
+        .then(({ finishPoster }) => finishPoster(poster, signal, hide))
+        .catch(hide);
     }
 
     #restorePoster(): void {
-      this.#posterFade?.cancel();
-      this.#posterFade = undefined;
-      this.#hiddenPoster?.removeAttribute('hidden');
-      this.#hiddenPoster = undefined;
+      this.#poster?.abort();
+      this.#poster = undefined;
     }
 
     #emit(event: ChartEventName | 'error', detail: unknown): boolean {
@@ -233,6 +267,7 @@ export function registerElement(
 
     #destroyChart(): void {
       this.#revision++;
+      this.#cancelWait();
       this.#chart?.destroy();
       this.#chart = undefined;
       this.#restorePoster();

@@ -4,6 +4,7 @@ import { PROFILES } from '../../tools/bench/src/load/scenarios.ts';
 import { BUNDLE, DIST_PATH, ORIGIN, requireBuilt, servePage } from './iife-page.ts';
 
 const companion = 'holochart-element.iife.min.js';
+const startup = 'holochart-element-startup.js';
 const csp = "default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'";
 
 test('the classic element upgrades assigned properties, resizes and releases its chart', async ({
@@ -119,7 +120,7 @@ test('the figure attribute updates the existing chart and clears it when removed
   page,
 }) => {
   requireBuilt(BUNDLE, companion);
-  await servePage(page, [BUNDLE, companion]);
+  const { requests } = await servePage(page, [BUNDLE, companion]);
   await page.goto(ORIGIN);
   const result = await page.evaluate(async () => {
     const host = document.createElement('holo-chart');
@@ -143,6 +144,7 @@ test('the figure attribute updates the existing chart and clears it when removed
     return { updated, errors, cleared: chart.destroyed && !host.chart };
   });
   expect(result).toEqual({ updated: true, errors: 1, cleared: true });
+  expect(requests).not.toContain(`${ORIGIN}${DIST_PATH}${startup}`);
 });
 
 for (const reducedMotion of ['reduce', 'no-preference'] as const) {
@@ -300,4 +302,128 @@ test('the poster remains visible when WebGL2 is unavailable', async ({ page }) =
     };
   });
   expect(result).toEqual({ error: 'WebGLUnavailableError', hidden: false, canvases: 0 });
+});
+
+for (const loading of ['lazy', 'interaction'] as const) {
+  test(`an element with ${loading} loading waits for its trigger`, async ({ page }) => {
+    requireBuilt(BUNDLE, companion, startup);
+    const { errors, requests } = await servePage(page, [BUNDLE, companion], csp);
+    await page.addInitScript(() => {
+      document.addEventListener('DOMContentLoaded', () => {
+        const { Holochart } = window as unknown as {
+          Holochart: typeof import('../../packages/holochart/src/index.ts');
+        };
+        Holochart.render.configureText({ useWorker: false });
+      });
+    });
+    await page.goto(ORIGIN);
+    await page.evaluate(async (loading) => {
+      const spacer = document.createElement('div');
+      spacer.style.height = '200vh';
+      const host = document.createElement('holo-chart');
+      host.style.cssText = 'display:block;width:360px;height:240px';
+      host.setAttribute('loading', 'lazy');
+      host.figure = { data: [{ type: 'bar', y: [12, 18, 15] }] };
+      document.body.append(spacer, host);
+      await new Promise<void>((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => done())),
+      );
+      host.setAttribute('loading', loading);
+    }, loading);
+    const host = page.locator('holo-chart');
+    const canvas = host.locator('canvas');
+    await expect(canvas).toHaveCount(0);
+    await host.scrollIntoViewIfNeeded();
+    if (loading === 'interaction') {
+      await expect(host).toHaveAttribute('tabindex', '0');
+      await expect(canvas).toHaveCount(0);
+      await host.focus();
+    }
+    await expect(canvas).toHaveCount(1);
+    const tabIndexWasRestored = await page.evaluate(async () => {
+      const element = document.querySelector('holo-chart')!;
+      await element.chart!.ready;
+      return !element.hasAttribute('tabindex');
+    });
+    expect(tabIndexWasRestored).toBe(true);
+    expect(requests.filter((url) => url.endsWith(startup))).toEqual([
+      `${ORIGIN}${DIST_PATH}${startup}`,
+    ]);
+    expect(errors).toEqual([]);
+  });
+}
+
+test('a registered element reads an inline figure as its HTML is parsed', async ({ page }) => {
+  requireBuilt(BUNDLE, companion, startup);
+  const { errors } = await servePage(page, [BUNDLE, companion]);
+  await page.route(ORIGIN + '/', (route) =>
+    route.fulfill({
+      contentType: 'text/html',
+      body: `<!doctype html><script src="${DIST_PATH}${BUNDLE}"></script>
+        <script src="${DIST_PATH}${companion}"></script>
+        <holo-chart style="display:block;width:360px;height:240px">
+          <script type="application/json">{"data":[{"type":"bar","y":[4,7]}]}</script>
+        </holo-chart>`,
+    }),
+  );
+  await page.goto(ORIGIN);
+  const host = page.locator('holo-chart');
+  await expect(host.locator('canvas')).toHaveCount(1);
+  const y = await page.evaluate(async () => {
+    const element = document.querySelector('holo-chart')!;
+    await element.chart!.ready;
+    return element.chart!.data[0]?.['y'];
+  });
+  expect(y).toEqual([4, 7]);
+  expect(errors).toEqual([]);
+});
+
+test('a URL figure waits for activation and discards superseded responses', async ({ page }) => {
+  requireBuilt(BUNDLE, companion, startup);
+  const { requests } = await servePage(page, [BUNDLE, companion]);
+  let releaseOld!: () => void;
+  const oldResponse = new Promise<void>((resolve) => (releaseOld = resolve));
+  await page.route('**/old.json', async (route) => {
+    await oldResponse;
+    await route.fulfill({ json: { data: [{ type: 'bar', y: [1, 2] }] } });
+  });
+  await page.route('**/latest.json', (route) =>
+    route.fulfill({ json: { data: [{ type: 'bar', y: [8, 9] }] } }),
+  );
+  await page.goto(ORIGIN);
+  await page.evaluate(() => {
+    const host = document.createElement('holo-chart');
+    host.style.cssText = 'display:block;width:360px;height:240px';
+    host.setAttribute('loading', 'interaction');
+    host.setAttribute('src', 'old.json');
+    document.body.append(host);
+  });
+  const host = page.locator('holo-chart');
+  await expect(host).toHaveAttribute('tabindex', '0');
+  expect(requests).not.toContain(ORIGIN + '/old.json');
+  try {
+    await Promise.all([page.waitForRequest('**/old.json'), host.focus()]);
+    const oldAborted = page.waitForEvent('requestfailed', {
+      predicate: (request) => request.url().endsWith('/old.json'),
+    });
+    await host.evaluate((element) => {
+      element.setAttribute('src', 'latest.json');
+      element.setAttribute('loading', 'eager');
+    });
+    await oldAborted;
+    await expect(host.locator('canvas')).toHaveCount(1);
+    releaseOld();
+    await page.waitForFunction(async () => {
+      const chart = document.querySelector('holo-chart')?.chart;
+      await chart?.ready;
+      return JSON.stringify(chart?.data[0]?.['y']) === '[8,9]';
+    });
+  } finally {
+    releaseOld();
+  }
+  await page.evaluate(async () => {
+    document.querySelector('holo-chart')!.figure = null;
+    await Promise.resolve();
+  });
+  await expect(host.locator('canvas')).toHaveCount(0);
 });

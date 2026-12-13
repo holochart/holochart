@@ -1709,6 +1709,22 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
       'V2-G1 measures the optional classic custom element script at 901 bytes gzipped. It registers the element using the main script and adds no bytes to that script.',
   },
   {
+    id: 'element-startup-esm',
+    from: 'new',
+    to: '1 kB',
+    date: '2026-12-13',
+    cause:
+      'PL-P2 loads the element viewport and interaction triggers, markup figure reader, and poster animation outside the initial ESM entry. It measures about 0.90 kB gzipped.',
+  },
+  {
+    id: 'element-startup-classic',
+    from: 'new',
+    to: '1 kB',
+    date: '2026-12-13',
+    cause:
+      'PL-P2 loads the same element startup code from beside the classic script. It measures about 0.87 kB gzipped, and the classic element retains its 1.5 kB cap.',
+  },
+  {
     id: 'map-density-pages-lazy',
     from: 'new',
     to: '1.5 kB',
