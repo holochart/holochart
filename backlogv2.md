@@ -2852,7 +2852,7 @@ The rolling deployment script enforces the Pages Free limit of 20,000 files.
 
 Acceptance: a link to a versioned page keeps working after the next release.
 
-### V2-I3 — Finish the stub and draft pages · P0 · M
+### V2-I3 — Finish the stub and draft pages · P0 · M · 🟡 Partly done (2026-12-12)
 
 Evidence (`status: stub` or `draft` in front matter): `migration.md`,
 `getting-started/from-d3.md`, `from-chartjs.md`, `extending/custom-trace.md`,
@@ -2860,9 +2860,18 @@ Evidence (`status: stub` or `draft` in front matter): `migration.md`,
 `customization/three-objects.md`, `customization/extrusion-2-5d.md`, `customization/index.md`,
 `guides/frameworks.md`, `guides/ssr.md`, `guides/dashboards.md`.
 
-- [ ] Extending pages after V2-B8; frameworks after V2-G2; SSR after V2-D3; dashboards after
-      V2-F2.
+- [x] d3 and Chart.js migration, customization overview, three.js objects, custom traces and the
+      trace-module contract pages.
+- [x] Migration index and extrusion and 2.5D guide.
+- [ ] Component plugin guide after V2-B8.
+- [ ] Frameworks after V2-G2, SSR after V2-D3, and dashboards after V2-F2.
 - [x] A docs gate that fails the build on a stub linked from navigation (BW-37).
+
+**Guide review (2026-12-12).** The migration index links released guides and identifies the
+source-checkout changes below them. The 2.5D guide describes the Cartesian view and shows how
+to register face-on bar extrusion in a partial bundle. Chromium rendered both pages, opened
+the 0.1 migration guide, and ran the partial example with only the bar trace registered. The
+migration and changelog tests passed. Sharing guide verification stays in [V4-L5](backlogv4.md).
 
 Acceptance: no stub or draft page is reachable from the sidebar.
 

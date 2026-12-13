@@ -1,7 +1,7 @@
 ---
 title: Extrusion & 2.5D
-description: Give bars physical depth with rounded edges and lighting, and show any 2D subplot in perspective with layout.view3d, with axes, hover, zoom and selection still working.
-status: draft
+description: Add depth, bevels and lighting to supported traces, and show Cartesian subplots in perspective while keeping 2D axes and interactions.
+status: complete
 ---
 
 # Extrusion & 2.5D
@@ -17,15 +17,6 @@ Two Holochart extensions turn 2D charts into 3D-styled ones without leaving the 
   keep working on that plane.
 
 <Example id="bar/depth" />
-
-::: info Status
-M6 wave 3: `depth`, `bevel` and `material` on `bar`; `layout.view3d` for cartesian subplots, with
-animated transitions and turning drags; `depth`, `bevel`, `material`, `tilt` and `perspective` on
-`pie`, `treemap` and `icicle`; `depth` on `funnel`, `waterfall`, `heatmap` (cells as columns) and
-filled `scatter` traces (areas). 2.5D is part of the full bundle (`@mk7s/holochart`), like 3D: the smaller
-`basic` bundle (runtime, components, basic traces) doesn't include it (see
-[Bundles](#bundles-and-script-tags)).
-:::
 
 ## Extruded bars: `depth`
 
@@ -440,19 +431,21 @@ With script tags, that code is in the 3D add-on: load `holochart-3d.iife.min.js`
 `holochart.iife.min.js`. Without it, `depth` and `layout.view3d` are accepted and charts draw flat,
 with one console warning that names the add-on.
 
-A partial bundle opts in the same way the full bundle does:
+Use the full bundle for `layout.view3d` in an ESM app. If you assemble a partial bundle and only
+need face-on bar extrusion, register the bar extension and its renderer with the experimental
+plugin API. Create the chart through `@mk7s/holochart-runtime` to keep the partial bundle.
 
 <!-- docs-gates: no-typecheck -->
 
 ```ts
+import { builtinComponents } from '@mk7s/holochart-components';
 import { register } from '@mk7s/holochart-runtime';
 import { withExtrusion } from '@mk7s/holochart-core';
 import { extrudeRects } from '@mk7s/holochart-render';
 import { bar, setBarExtruder } from '@mk7s/holochart-traces-basic';
-import { view3dComponent } from '@mk7s/holochart';
 
 setBarExtruder(extrudeRects);
-register(withExtrusion(bar), view3dComponent);
+register(...builtinComponents, withExtrusion(bar));
 ```
 
 ## Good to know

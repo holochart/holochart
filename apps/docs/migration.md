@@ -1,16 +1,20 @@
 ---
 title: Migration guides
 description: Step-by-step guides for upgrading between Holochart versions with breaking changes.
-status: draft
+status: complete
 ---
 
 # Migration guides
 
-Use this guide to update saved figures and JavaScript imports for the changes below.
+Choose the guide for the version you are upgrading to. Upgrade all `@mk7s/holochart*` packages
+together because they share a version.
 
 ## Release guides
 
 <!--@include: ./.vitepress/generated/migration-links.md-->
+
+The notes below describe changes in the source checkout. The release guides identify which
+changes shipped in each version.
 
 <span id="unreleased-a-new-default-look"></span>
 
@@ -81,9 +85,10 @@ it exported the name: `StripOptions`, `TimelineOptions`, `RGBA`, `Primitive` and
 
 ## Versioning
 
-Holochart follows semantic versioning. Deprecated APIs keep working for at least one minor version
-and log a console warning before they are removed. Before 1.0, a minor release (`0.x`) may contain
-breaking changes and a patch release never does.
+Holochart follows semantic versioning. A deprecated API keeps working for at least one minor
+release. Its first use per page load warns with the replacement and planned removal version.
+Before 1.0, a minor release (`0.x`) may contain breaking changes. Patch releases preserve the
+public API.
 
 ### Stable and experimental APIs
 
