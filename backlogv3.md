@@ -818,7 +818,9 @@ labels, choropleth values by location, and density coordinates and weights. Summ
 positioned points, matched regions, and contributing samples. The preview keeps up to 100 rows and
 reports the total. Chromium verified the tables through the headless API and CLI, and the map
 keyboard and accessibility checks passed. All nine tile-map evaluation runs passed. The
-description chunk measures 1.06 kB gzipped. Browser-free descriptions remain open.
+description chunk measures 1.06 kB gzipped. Scoped verification passed 71 unit tests after
+generating the MCP docs index, and the Chromium bundle suite passed 88 tests with one native
+clipboard case skipped. Browser-free descriptions remain open.
 
 ### V3-AG4 — `@mk7s/holochart-mcp`: an MCP server · P0 · L
 
