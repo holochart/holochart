@@ -866,13 +866,15 @@ the classic companion for graph figures. The final bundle regression run passed 
 skipped the native clipboard case, and timed out in two cases. The classic Plotly alias case
 passed on its own. Splitting the other case into Chromium parity, browser-free CLI, and layout
 fallback checks passed all three. All size gates held, including the 128.85 kB classic graph
-companion. The full visual regression run is in progress. Other layout-independent trace
-families remain open.
+companion. The full visual run passed 966 examples and skipped 105. Both geographic screenshot
+timeouts passed on rerun, with a 120-second deadline for `geo/holes`. `decisiontree/light` produced
+the same 17,275-pixel difference and the same image as the earlier pre-density comparison.
 
 **Browser-free domain descriptions (2026-12-13).** Pie, funnel-area, indicator and table figures
 can also use the Node API and CLI without Chromium. A mixed report matched Chromium's JSON,
 including hidden stages, the indicator delta and the first 100 rows of a 105-row table. The
-installed CLI described a table and density map together with browser and display paths unset.
+installed CLI described a table and density map together with an empty browser install path
+and both display variables unset.
 Figures that need computed axes or a rendered view still use Chromium. The lazy Node adapter
 measures 374 bytes gzipped, and all size gates passed.
 
