@@ -69,6 +69,10 @@ groups place the vertices in data space. The third component orders the projecte
 the overlay's CSS pixel space. Projected objects draw in a layer above the native chart.
 Use enough vertices to follow curves in the projection.
 
+Lines keep the visible part of a segment at a polar plot edge or a geographic horizon. The chart
+locates the edge between a visible endpoint and a hidden one. If both ends are hidden, it checks
+the midpoint and clips both ends when the midpoint projects.
+
 ## Picking
 
 `chart.objectsAt(x, y)` lists the added objects under a point, nearest first. The point is in the
@@ -124,9 +128,10 @@ Per-vertex projection uses a separate geometry owned and disposed by the chart.
 
 ## Limits
 
-- A data-sized polar or geographic geometry draws when every vertex projects. Split geometry
-  at map seams and into smaller sections for views that can hide part of the object.
-  Instancing, skinning and morph targets require fixed-size objects on these subplots.
+- Data-sized meshes and points on polar and geographic subplots draw when every vertex projects.
+  Split lines and meshes at map seams. Subdivide long line segments to show visible sections that
+  fall between the midpoint and the endpoints. Instancing, skinning and morph targets require
+  fixed-size objects on these subplots.
 - Ternary and tile-map subplots still need object support. An object whose subplot is absent
   appears when the subplot exists.
 - Objects don't take part in hover labels, the legend or autorange. Give the axes a `range` if an

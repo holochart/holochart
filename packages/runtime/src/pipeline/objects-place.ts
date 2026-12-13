@@ -161,6 +161,8 @@ export function pickObjects(
         data = [(p.x - t.offsetX) / t.scaleX, (p.y - t.offsetY) / t.scaleY];
         if (viewport.kind === '3d') data.push((p.z - (t.offsetZ ?? 0)) / (t.scaleZ ?? 1));
       }
+      const indices = projected?.lineIndices.get(hit.object);
+      if (indices && hit.index !== undefined) hit.index = indices[hit.index / 2];
       hit.object = projected?.sources.get(hit.object) ?? hit.object;
       hits.push({ object: entry.object, hit, data });
     }

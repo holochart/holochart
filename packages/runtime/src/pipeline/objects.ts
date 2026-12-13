@@ -34,7 +34,8 @@ export interface AddObjectOptions {
    * units (3D). Polar positions are `[r, theta]` in linear radial units and radians (or
    * angular category indices). Geographic positions are `[longitude, latitude]` in degrees.
    * In these subplots, `'data'` projects each vertex of a CPU-readable BufferGeometry on a
-   * mesh, line or points object. The geometry draws when all of its vertices project.
+   * mesh, line or points object. Lines can also draw the visible part of a segment when its
+   * endpoint or midpoint projects. Meshes and points draw when all of their vertices project.
    */
   scale?: 'data' | 'pixels';
 }

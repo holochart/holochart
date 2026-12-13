@@ -484,8 +484,12 @@ remains experimental while V2-B8 is open.
       transparent objects over the native subplot. PNG and SVG use the same projected layer.
       Chromium passed 90 object, polar and geographic interaction checks and seven visual
       comparisons. Both placement modules meet the per-file coverage gates.
-- [ ] Automatically clip connected geometry across polar plot edges, globe horizons and
-      map seams. The current behavior draws geometries whose vertices all project.
+- [x] Clip data-sized lines at polar plot edges and globe horizons. Indexed lines and loops
+      retain their source segment indices and interpolate vertex attributes at the boundary.
+      Chromium verified picking and PNG/SVG export at a polar edge and PNG export and rotation
+      on both globe projections. A segment with two hidden endpoints is clipped when its
+      midpoint projects.
+- [ ] Clip meshes at polar plot edges and globe horizons and split geometry across map seams.
 - [x] Document it and write the stub page with three examples: a custom glyph, an annotation
       model, a terrain under a `scatter3d`. The page is `apps/docs/customization/three-objects.md`.
       The examples are `examples/three-objects/{custom-glyph,annotation-model,terrain}.ts`.

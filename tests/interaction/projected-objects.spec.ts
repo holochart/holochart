@@ -16,6 +16,7 @@ type Position = readonly [number, number];
 
 const GLYPH = 'projected-test-glyph';
 const REGION = 'projected-test-region';
+const LINE = 'projected-test-line';
 
 async function addGlyph(page: Page, subplot: string, position: Position) {
   await page.evaluate(
@@ -118,6 +119,71 @@ async function pickedRegion(page: Page, point: Point) {
     },
     { ...point, region: REGION },
   );
+}
+
+async function addClippedLine(
+  page: Page,
+  subplot: string,
+  vertices: Position[],
+  indices?: number[],
+) {
+  await page.evaluate(
+    async ({ subplot, vertices, indices, name }) => {
+      const url = '/@id/three';
+      const { BufferAttribute, BufferGeometry, Line, LineBasicMaterial, LineSegments } =
+        (await import(url)) as Three;
+      const geometry = new BufferGeometry().setAttribute(
+        'position',
+        new BufferAttribute(new Float32Array(vertices.flatMap(([x, y]) => [x, y, 0])), 3),
+      );
+      if (indices) geometry.setIndex(indices);
+      const material = new LineBasicMaterial({ color: 0xff00ff });
+      const line = indices ? new LineSegments(geometry, material) : new Line(geometry, material);
+      line.name = name;
+      (window as unknown as InteractionWindow).__interaction.chart.addObject(line, {
+        subplot,
+        scale: 'data',
+      });
+    },
+    { subplot, vertices, indices, name: LINE },
+  );
+}
+
+function pickedLine(page: Page, point: Point) {
+  return page.evaluate(
+    ({ x, y, name }) => {
+      const { chart } = (window as unknown as InteractionWindow).__interaction;
+      const hit = chart.objectsAt(x, y).find(({ object }) => object.name === name);
+      return (
+        hit && { data: hit.data, index: hit.hit.index, original: hit.hit.object === hit.object }
+      );
+    },
+    { ...point, name: LINE },
+  );
+}
+
+async function expectMagentaLine(page: Page, point: Point, format: 'png' | 'svg') {
+  const pixels = await page.evaluate(
+    async ({ x, y, format }) => {
+      const { chart } = (window as unknown as InteractionWindow).__interaction;
+      const image = new Image();
+      image.src = await chart.toImage({ format, width: 640, height: 400 });
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = image.naturalWidth;
+      canvas.height = image.naturalHeight;
+      const context = canvas.getContext('2d')!;
+      context.drawImage(image, 0, 0);
+      return Array.from(context.getImageData(Math.round(x) - 2, Math.round(y) - 2, 5, 5).data);
+    },
+    { ...point, format },
+  );
+  expect(
+    pixels.some(
+      (red, i) => i % 4 === 0 && red - pixels[i + 1]! > 85 && pixels[i + 2]! - pixels[i + 1]! > 85,
+    ),
+    `${format} sample near (${point.x}, ${point.y}) was ${pixels.join(',')}`,
+  ).toBe(true);
 }
 
 test('a polar object keeps its size and follows the rotated angular axis', async ({ page }) => {
@@ -237,5 +303,81 @@ for (const geo of ['world', 'globe', 'globe3d']) {
     expect(Math.abs(moved.x - initial.x)).toBeGreaterThan(20);
     expect(await pickedRegion(page, initial)).toBeUndefined();
     expect((await pickedRegion(page, moved))?.original).toBe(true);
+  });
+}
+
+test('an indexed line reaches the polar plot edge and keeps its source segment index', async ({
+  page,
+}) => {
+  await openInteraction(page, '_dev/interaction-polar');
+  await addClippedLine(
+    page,
+    'polar',
+    [
+      [3, 0],
+      [14, 0],
+      [12, -1],
+      [13, -1],
+    ],
+    [2, 3, 0, 1],
+  );
+  const inside = { x: 464, y: 200 };
+  await expect
+    .poll(() => pickedLine(page, inside))
+    .toEqual({
+      data: [expect.closeTo(8), expect.closeTo(0)],
+      index: 2,
+      original: true,
+    });
+  expect(await pickedLine(page, { x: 502, y: 200 })).toBeUndefined();
+  await expectMagentaLine(page, inside, 'png');
+  await expectMagentaLine(page, inside, 'svg');
+
+  await callChart(page, 'relayout', { 'polar.radialaxis.range': [0, 16] });
+  const moved = { x: 410, y: 200 };
+  await expect
+    .poll(() => pickedLine(page, moved))
+    .toEqual({
+      data: [expect.closeTo(8), expect.closeTo(0)],
+      index: 2,
+      original: true,
+    });
+  expect(await pickedLine(page, { x: 490, y: 200 })).toBeUndefined();
+});
+
+for (const geo of ['globe', 'globe3d']) {
+  test(`partially visible lines survive the horizon in ${geo}`, async ({ page }) => {
+    await openInteraction(page, '_dev/interaction-geo', { geo });
+    const line: Position[] = [
+      [-110, 0],
+      [110, 0],
+      [20, 0],
+      [20, 18],
+    ];
+    await addClippedLine(page, 'geo', line);
+    expect((await geoProject(page, line[0]!)).hidden).toBe(true);
+    expect((await geoProject(page, line[1]!)).hidden).toBe(true);
+    const center = await geoProject(page, [0, 0]);
+    await expect
+      .poll(() => pickedLine(page, center))
+      .toEqual({
+        data: [expect.closeTo(0), expect.closeTo(0)],
+        index: 0,
+        original: true,
+      });
+    const nearEdge = await geoProject(page, [66, 0]);
+    expect((await pickedLine(page, nearEdge))?.index).toBe(0);
+    await expectMagentaLine(page, center, 'png');
+
+    await callChart(page, 'relayout', { 'geo.projection.rotation.lon': 55 });
+    const rotation = await geoProject(page, [0, 0]);
+    expect(Math.abs(rotation.x - center.x)).toBeGreaterThan(20);
+    await expect
+      .poll(() => pickedLine(page, rotation))
+      .toEqual({
+        data: [expect.closeTo(0), expect.closeTo(0)],
+        index: 0,
+        original: true,
+      });
   });
 }

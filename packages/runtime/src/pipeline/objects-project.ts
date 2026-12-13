@@ -12,6 +12,7 @@ import {
 } from 'three';
 import type { Viewport } from '@mk7s/holochart-render';
 import type { CoordinateFrame } from '../contracts.ts';
+import { clipLine, type ClippedLine } from './objects-clip-lines.ts';
 import type { Anchored } from './objects.ts';
 
 type Drawable = Mesh | Line | Points;
@@ -24,11 +25,13 @@ interface ProjectedDraw {
   readonly attributes: ReadonlyMap<string, { attribute: Attribute; version: number }>;
   readonly index: BufferAttribute | null;
   readonly indexVersion: number | undefined;
+  clipped?: ClippedLine;
 }
 
 export interface ProjectedObject {
   readonly root: Group;
   readonly sources: WeakMap<Object3D, Object3D>;
+  readonly lineIndices: WeakMap<Object3D, number[]>;
 }
 
 interface Projection extends ProjectedObject {
@@ -39,6 +42,7 @@ interface Projection extends ProjectedObject {
 const projections = new WeakMap<Anchored, Projection>();
 const transform = new Matrix4();
 const vertex = new Vector3();
+const projected = new Vector3();
 
 function drawable(node: Object3D): node is Drawable {
   const flags = node as Object3D & Record<string, unknown>;
@@ -106,6 +110,8 @@ function drawMatches(draw: ProjectedDraw, geometry: BufferGeometry): boolean {
 function erase(draw: ProjectedDraw): void {
   draw.node.removeFromParent();
   draw.node.geometry.dispose();
+  draw.clipped?.node.removeFromParent();
+  draw.clipped?.node.geometry.dispose();
 }
 
 function projectionFor(entry: Anchored, viewport: Viewport): Projection {
@@ -121,7 +127,13 @@ function projectionFor(entry: Anchored, viewport: Viewport): Projection {
     for (const draw of draws.values()) erase(draw);
     projections.delete(entry);
   };
-  const projection = { root, draws, release, sources: new WeakMap<Object3D, Object3D>() };
+  const projection = {
+    root,
+    draws,
+    release,
+    sources: new WeakMap<Object3D, Object3D>(),
+    lineIndices: new WeakMap<Object3D, number[]>(),
+  };
   projections.set(entry, projection);
   // The anchor still owns the source hierarchy. Detaching it also removes the projected
   // drawing before the viewport tears down, so shared materials stay with the caller.
@@ -156,6 +168,19 @@ export function projectObject(
   const coordinates: Record<string, number> = {};
   const px: [number, number] = [0, 0];
   const rect = viewport.rect;
+  const project = (point: Vector3, output: Vector3): boolean => {
+    coordinates[first] = point.x;
+    coordinates[second] = point.y;
+    if (
+      !frame.toContainer(coordinates, px) ||
+      !Number.isFinite(px[0]) ||
+      !Number.isFinite(px[1]) ||
+      !Number.isFinite(point.z)
+    )
+      return false;
+    output.set(px[0] - rect.x, rect.y + rect.height - px[1], point.z);
+    return true;
+  };
   const seen = new Set<Drawable>();
   entry.object.traverseVisible((source) => {
     if (!drawable(source) || Object.keys(source.geometry.morphAttributes).length) return;
@@ -172,32 +197,44 @@ export function projectObject(
     }
 
     const matrix = sourceTransform(source, entry.anchor);
+    let fullyVisible = true;
     for (let i = 0; i < positions.count; i++) {
       vertex.fromBufferAttribute(positions, i).applyMatrix4(matrix);
-      coordinates[first] = vertex.x;
-      coordinates[second] = vertex.y;
-      if (
-        !frame.toContainer(coordinates, px) ||
-        !Number.isFinite(px[0]) ||
-        !Number.isFinite(px[1]) ||
-        !Number.isFinite(vertex.z)
-      ) {
-        // Keep topology and material groups intact. A partly clipped draw needs tessellation.
-        draw.node.removeFromParent();
+      if (!project(vertex, projected)) {
+        fullyVisible = false;
+        break;
+      }
+      draw.positions.setXYZ(i, projected.x, projected.y, projected.z);
+    }
+    let node = draw.node;
+    if (fullyVisible) {
+      draw.clipped?.node.removeFromParent();
+      draw.positions.needsUpdate = true;
+      const geometry = node.geometry;
+      geometry.boundingBox = geometry.boundingSphere = null;
+      geometry.groups = source.geometry.groups.map((group) => ({ ...group }));
+      geometry.setDrawRange(source.geometry.drawRange.start, source.geometry.drawRange.count);
+      if ('isMesh' in source && geometry.hasAttribute('normal')) geometry.computeVertexNormals();
+    } else {
+      node.removeFromParent();
+      if (!('isLine' in source)) return;
+      const clipped = clipLine(source, positions, matrix, project, draw.clipped);
+      if (!draw.clipped) {
+        draw.clipped = clipped;
+        projection.sources.set(clipped.node, source);
+        projection.lineIndices.set(clipped.node, clipped.indices);
+      }
+      node = clipped.node;
+      node.frustumCulled = false;
+      if (clipped.indices.length === 0) {
+        node.removeFromParent();
         return;
       }
-      draw.positions.setXYZ(i, px[0] - rect.x, rect.y + rect.height - px[1], vertex.z);
     }
-    draw.positions.needsUpdate = true;
-    const geometry = draw.node.geometry;
-    geometry.boundingBox = geometry.boundingSphere = null;
-    geometry.groups = source.geometry.groups.map((group) => ({ ...group }));
-    geometry.setDrawRange(source.geometry.drawRange.start, source.geometry.drawRange.count);
-    if ('isMesh' in source && geometry.hasAttribute('normal')) geometry.computeVertexNormals();
-    draw.node.material = source.material;
-    draw.node.layers.mask = source.layers.mask;
-    draw.node.renderOrder = source.renderOrder;
-    if (draw.node.parent !== projection.root) projection.root.add(draw.node);
+    node.material = source.material;
+    node.layers.mask = source.layers.mask;
+    node.renderOrder = source.renderOrder;
+    if (node.parent !== projection.root) projection.root.add(node);
   });
   for (const [source, draw] of projection.draws) {
     if (seen.has(source)) continue;
