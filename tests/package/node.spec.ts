@@ -23,6 +23,35 @@ test('Node CommonJS: require() loads the ESM-only packages (require(esm))', () =
   expect(runIn('node-esm', 'node', ['require.cjs'])).toContain('node-cjs: ok');
 });
 
+test('the installed holochart CLI describes a tile map without Chromium', async () => {
+  const input = test.info().outputPath('tile-map.json');
+  await writeFile(
+    input,
+    JSON.stringify({
+      data: [{ type: 'densitymap', name: 'Cargo', lon: [0], lat: [4], z: [7] }],
+    }),
+  );
+  const cwd = fixtureDir('node-esm');
+  const { stdout } = await promisify(execFile)(
+    join(cwd, 'node_modules/.bin/holochart'),
+    ['describe', input, '--format', 'json'],
+    {
+      cwd,
+      env: {
+        ...withoutNpmConfig(process.env),
+        DISPLAY: undefined,
+        WAYLAND_DISPLAY: undefined,
+        PLAYWRIGHT_BROWSERS_PATH: test.info().outputPath('missing-browsers'),
+      },
+    },
+  );
+  expect(JSON.parse(stdout)).toMatchObject({
+    tables: [
+      { title: 'Cargo', columns: ['Longitude', 'Latitude', 'Weight'], rows: [['0°', '4°', '7']] },
+    ],
+  });
+});
+
 test('the installed holochart CLI renders and refreshes a 4:3 PowerPoint deck', async () => {
   const out = test.info().outputPath('packed-export.pptx');
   runIn('node-esm', 'holochart', [

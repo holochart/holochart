@@ -61,6 +61,10 @@ const TILE_MAP_TRACES = new Set([
   'densitymapbox',
 ]);
 
+export function isTileMapTrace(type: unknown): boolean {
+  return typeof type === 'string' && TILE_MAP_TRACES.has(type);
+}
+
 export interface BrowserFigure {
   readonly json: string;
   readonly optional: boolean;
@@ -75,6 +79,6 @@ export function prepareBrowserFigure(input: FigureJson, untrusted: boolean): Bro
   return {
     json: untrusted ? guardJson(json) : json,
     optional: types.some((type) => typeof type === 'string' && OPTIONAL_TRACES.has(type)),
-    tileMap: types.some((type) => typeof type === 'string' && TILE_MAP_TRACES.has(type)),
+    tileMap: types.some(isTileMapTrace),
   };
 }

@@ -129,6 +129,8 @@ export default defineConfig([
     deps: {
       alwaysBundle: [
         /^@mk7s\/holochart(?:\/(?:graph|decisiontree|distributions)|-traces-(?:basic|graph|stats)(?:\/.*)?)$/,
+        // The graph clients use worker transport helpers that the main script does not export.
+        '@mk7s/holochart-runtime/worker',
       ],
       neverBundle: Object.keys(globals),
       onlyBundle: false,

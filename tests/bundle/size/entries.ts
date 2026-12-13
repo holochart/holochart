@@ -93,6 +93,7 @@ export const LAZY_PARTS = [
   'svg-export',
   'csv-export',
   'chart-insights',
+  'headless-map-description-data',
   'modebar-export-status',
   'pie-view',
   'fill',
@@ -316,6 +317,12 @@ const GEO_DATA_MODULE =
 
 /** The {@link LAZY_PARTS} entry a module belongs to, if any. */
 export function lazyPartOf(moduleId: string): string | undefined {
+  if (
+    /[\\/]export[\\/](?:dist[\\/]describe-map-data-[\w-]+\.js|src[\\/]describe-map-data\.ts)$/.test(
+      moduleId,
+    )
+  )
+    return 'headless-map-description-data';
   if (/[\\/]traces-map[\\/](?:dist[\\/]keyboard-[\w-]+\.js|src[\\/]keyboard\.ts)$/.test(moduleId))
     return 'map-keyboard';
   if (
@@ -560,6 +567,20 @@ const PACKAGES: readonly SizeEntry[] = [
 ];
 
 export const SIZE_ENTRIES: readonly SizeEntry[] = [
+  {
+    id: 'runtime-describe-data',
+    name: '@mk7s/holochart-runtime/describe-data (Node description pipeline)',
+    nodeOnly: true,
+    limit: '3 kB',
+    imports: [{ pkg: 'runtime', entry: 'describe-data.js' }],
+  },
+  {
+    id: 'headless-map-description-data-lazy',
+    name: 'Browser-free tile-map description (lazy chunk of headless export)',
+    limit: '0.75 kB',
+    lazyOf: 'headless-export',
+    lazyPart: 'headless-map-description-data',
+  },
   {
     id: 'map-keyboard-lazy',
     name: 'Tile-map keyboard stops (lazy chunk of tile maps)',

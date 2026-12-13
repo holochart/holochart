@@ -1644,6 +1644,22 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     cause:
       'V2-F5 defers the 2,585-byte density-map draw code until a density trace creates a view. Map defaults and calculation remain synchronous and the existing readiness gate waits for the view. The initial map package measures 141,228 bytes against its unchanged 142 kB limit.',
   },
+  {
+    id: 'runtime-describe-data',
+    from: 'new',
+    to: '3 kB',
+    date: '2026-12-13',
+    cause:
+      'V3-AG3 exposes the runtime description pipeline without a renderer through an internal Node subpath. Its initial code measures 2,614 bytes gzipped with external packages excluded.',
+  },
+  {
+    id: 'headless-map-description-data-lazy',
+    from: 'new',
+    to: '0.75 kB',
+    date: '2026-12-13',
+    cause:
+      'V3-AG3 lazily loads the 372-byte Node adapter for tile-map descriptions. The adapter checks the input before running defaults, calculation, and description in Node.',
+  },
 ];
 
 /** Fewest characters a cause can have and still say what grew. */

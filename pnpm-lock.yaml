@@ -434,6 +434,9 @@ importers:
       '@mk7s/holochart-core':
         specifier: workspace:*
         version: link:../core
+      '@mk7s/holochart-runtime':
+        specifier: workspace:*
+        version: link:../runtime
       '@xmldom/xmldom':
         specifier: 0.9.12
         version: 0.9.12

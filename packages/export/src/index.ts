@@ -59,6 +59,10 @@ export interface HeadlessRenderer {
 
 /** Create a renderer without starting Chromium until its first export. */
 export function createRenderer(options: RendererOptions = {}): HeadlessRenderer {
+  return makeRenderer(options, false);
+}
+
+function makeRenderer(options: RendererOptions, describeFromData: boolean): HeadlessRenderer {
   const timeout = options.timeout ?? 30_000;
   if (!Number.isSafeInteger(timeout) || timeout < 1 || timeout > 2_147_483_647) {
     throw new RangeError('timeout must be a positive integer in milliseconds (up to 2147483647)');
@@ -123,6 +127,11 @@ export function createRenderer(options: RendererOptions = {}): HeadlessRenderer 
     async describe(figure) {
       if (closing) throw new Error('The headless renderer is closed');
       const prepared = await prepare(figure);
+      if (describeFromData && prepared.tileMap) {
+        const { describeMapData } = await import('./describe-map-data.ts');
+        const description = await describeMapData(prepared.json);
+        if (description) return description;
+      }
       return inContext((context) => describeInBrowser(context, prepared));
     },
     close() {
@@ -154,12 +163,12 @@ export async function render(
   }
 }
 
-/** Describe one figure (`chart.describe()` in headless Chromium) and close Chromium. */
+/** Describe a figure, using headless Chromium when its description needs a rendered chart. */
 export async function describeFigure(
   figure: FigureJson,
   options: RendererOptions = {},
 ): Promise<FigureDescription> {
-  const renderer = createRenderer(options);
+  const renderer = makeRenderer(options, true);
   try {
     return await renderer.describe(figure);
   } finally {

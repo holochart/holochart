@@ -40,6 +40,12 @@
       "default": "./dist/share.js"
     },
     "./package.json": "./package.json",
+    "./describe-data": {
+      "source": "./src/data-description.ts",
+      "types": "./dist/describe-data.d.ts",
+      "import": "./dist/describe-data.js",
+      "default": "./dist/describe-data.js"
+    },
     "./worker": {
       "source": "./src/worker/index.ts",
       "types": "./dist/worker.d.ts",
@@ -101,6 +107,11 @@
         "default": "./dist/share.js"
       },
       "./package.json": "./package.json",
+      "./describe-data": {
+        "types": "./dist/describe-data.d.ts",
+        "import": "./dist/describe-data.js",
+        "default": "./dist/describe-data.js"
+      },
       "./worker": {
         "types": "./dist/worker.d.ts",
         "import": "./dist/worker.js",

@@ -790,8 +790,9 @@ Done, in `@mk7s/holochart-export` (bin `holochart`) rather than a new `-cli` pac
 already owned headless rendering. Commands `validate` (`--fix`, `--strict`, `--no-suspicious`),
 `render`/`export`, `describe`, `convert` and `schema`; figures are untrusted unless `--trusted`.
 Node API: `validateFigure`, `repairFigure`, `describeFigure`, `convertPlotlyFigure`,
-`createRenderer`. `describe` still uses the browser for every trace. Geo traces render and
-describe headlessly since the geo add-on script (2026-12-08).
+`createRenderer`. `describeFigure` can describe figures containing only tile-map traces in Node
+when their data and any GeoJSON are inline. Geo traces render and describe headlessly since the
+geo add-on script (2026-12-08).
 
 **2026-12-13.** CLI and Node rendering and descriptions also support `graph`, `graph3d`,
 `chord`, `decisiontree`, `ridgeline`, `horizon` and `beeswarm`. The exporter loads a private
@@ -820,7 +821,17 @@ reports the total. Chromium verified the tables through the headless API and CLI
 keyboard and accessibility checks passed. All nine tile-map evaluation runs passed. The
 description chunk measures 1.06 kB gzipped. Scoped verification passed 71 unit tests after
 generating the MCP docs index, and the Chromium bundle suite passed 88 tests with one native
-clipboard case skipped. Browser-free descriptions remain open.
+clipboard case skipped.
+
+**Browser-free tile-map descriptions (2026-12-13).** The one-shot Node API and `holochart
+describe` run the same defaults, calculations and description code in Node for tile-map figures
+with inline data and GeoJSON. A mixed tile-map fixture matched Chromium's JSON, including
+selection, hidden traces, and tables. The installed CLI described a density map with an empty
+browser install path and both display variables unset. Mixed chart families and figures that
+need layout still go through Chromium. The data description entry has a separate build, which
+keeps core plus scatter at 163,749 bytes gzipped against its 163,750-byte limit. Scoped
+verification passed 71 unit tests and all 12 focused Chromium headless checks passed, including
+the classic companion for graph figures. Other layout-independent trace families remain open.
 
 ### V3-AG4 — `@mk7s/holochart-mcp`: an MCP server · P0 · L
 

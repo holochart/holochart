@@ -76,10 +76,13 @@ For a terminal workflow, the same package installs the `holochart` command.
 ```sh
 npm exec -- holochart export figure.json -o figure.png
 npm exec -- holochart validate figure.json
+npm exec -- holochart describe figure.json --format json
 npm exec -- holochart schema -o plot-schema.json
 ```
 
-The CLI accepts PNG, JPEG, WebP, SVG and PDF. `validate` and `schema` do not launch Chromium.
+The CLI accepts PNG, JPEG, WebP, SVG and PDF. `validate` and `schema` run in Node. For tile-map
+figures whose data and any GeoJSON are inline, `describe` can also run without Chromium.
+Mixed figures and descriptions that depend on layout use the headless chart.
 
 ## Reserve the space
 

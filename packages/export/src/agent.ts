@@ -1,7 +1,8 @@
 /**
  * The checks an agent, a CI job or a server runs on a figure without writing browser code
  * (backlogv3 V3-AG3): validate, repair, convert a Plotly figure. Everything here runs in Node
- * with no browser; `describeFigure` and `render` (in `index.ts`) start headless Chromium.
+ * with no browser. The export entry uses headless Chromium for rendering and for descriptions
+ * that need a rendered chart.
  *
  * Figures are untrusted by default (V3-AG12): limits apply, and links, outside URLs and custom
  * modebar markup are reported and removed. Pass `{ untrusted: false }` for a figure you wrote.
