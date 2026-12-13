@@ -7,6 +7,7 @@
  * reference fails its own checks is a broken task, not a model failure.
  */
 
+import { CARTESIAN_TASKS } from './cartesian-tasks.ts';
 import { CONFIGURATION_TASKS } from './configuration-tasks.ts';
 import { FIELD_TASKS } from './field-tasks.ts';
 import { SPECIALTY_TASKS } from './specialty-tasks.ts';
@@ -1253,6 +1254,7 @@ export const TASKS: readonly EvalTask[] = [
   ...SPECIALTY_TASKS,
   ...FIELD_TASKS,
   ...CONFIGURATION_TASKS,
+  ...CARTESIAN_TASKS,
 ];
 
 /** The families in the order reports list them. */

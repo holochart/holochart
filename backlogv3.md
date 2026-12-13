@@ -831,10 +831,10 @@ not a separate field.
 - [ ] Run nightly on a small subset and on demand in full; results go in `docs/agent-eval/` with
       the model and date.
 
-Harness in place with 84 of 200 tasks. Paid Claude runs still need approval.
+Harness in place with 106 of 200 tasks. Paid Claude runs still need approval.
 `tools/agent-eval/`:
 
-- `tasks.ts`, `specialty-tasks.ts`, `field-tasks.ts`, and `configuration-tasks.ts`: 84 tasks across 14 families. Each has a request, a table, what a right answer
+- `tasks.ts` and its family fixtures define 106 tasks across 14 families. Each has a request, a table, what a right answer
   contains (trace types, columns mapped to attributes, split by group or not, the expected
   insight: trend, correlation sign, largest part, highest point, price change) and a reference
   answer. Fourteen references are Express specs and two use `datasets` with `@column` references.
@@ -860,15 +860,16 @@ Harness in place with 84 of 200 tasks. Paid Claude runs still need approval.
 - `eval.test.ts`: a fake model through all three conditions (the MCP one validates, then
   answers), wrong answers graded by the check they fail, the insight logic, and the reports.
 
-**Offline verification (2026-12-12).** All 252 reference runs passed across the three
+**Offline verification (2026-12-12).** All 318 reference runs passed across the three
 conditions in headless Chromium. The 15 harness unit tests and tooling typecheck passed.
 The field cases check 3D bars, cone vectors, streamtube seeds, isosurfaces, both volume modes,
 and independent surface height and color grids. They also grade icicle totals, funnel-area
 labels, density contour bins, a parallel-axis brush, and a weighted histogram.
 Configuration cases cover density switching, line simplification, worker binning, chart
-accessibility settings, and Plotly-compatible axis controls.
+accessibility settings, and Plotly-compatible axis controls. Cartesian cases add area fills,
+error-bar columns, range controls, selection, annotations, and a plot-spanning shape.
 
-Still open are 116 tasks, coverage of the remaining project claims, the Plotly and d3
+Still open are 94 tasks, coverage of the remaining project claims, the Plotly and d3
 comparison conditions, and the nightly subset. The headless renderer currently loads the
 main, 3D and geo script bundles. Graph and tile-map fixtures still need headless support.
 
@@ -1076,7 +1077,7 @@ V2-H1. The local task coverage and grading work in V3-AG9 can proceed before any
 
 **Queue update (2026-12-12).** V3-W3 has local comparative rendering, diagnostics and release
 report wiring. The pinned corpus run completed and its per-trace results are in the reference.
-V3-AG9 now covers 84 tasks with all 252 offline reference runs passing. The remaining task
+V3-AG9 now covers 106 tasks with all 318 offline reference runs passing. The remaining task
 coverage and comparison graders can proceed ahead of paid runs.
 
 Up to four agents per wave, as in `backlog.md`. Items in one cell are independent.
