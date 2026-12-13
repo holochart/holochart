@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createChart, type Chart } from '../chart.ts';
+import { streamTrace } from '../stream-writer.ts';
 import type { DescribeContext, TraceModule } from '../contracts.ts';
 import {
   createDotsModule,
@@ -283,6 +284,25 @@ describe('updates', () => {
     vi.advanceTimersByTime(STREAM_THROTTLE_MS / 2);
     expect(describeCalls.length).toBe(before + 1);
     expect(mirror(s.container).querySelector(TRACE_ITEM)?.textContent).toBe('Line "A": 4 points.');
+    s.container.remove();
+  });
+
+  it('refreshes the streamed description on demand and cancels the pending rebuild', async () => {
+    const { s, c } = described();
+    await c.ready;
+    await c.describe();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const stream = streamTrace(c, 0, { schedule: () => undefined });
+    stream.push({ x: 11, y: 1 });
+    await stream.flush();
+    const trace = () => mirror(s.container).querySelector(TRACE_ITEM)?.textContent;
+    expect(trace()).toBe('Line "A": 2 points.');
+    stream.push({ x: 12, y: 2 });
+    expect((await stream.refreshSummary())?.traces).toEqual(['Line "A": 4 points.']);
+    expect(trace()).toBe('Line "A": 4 points.');
+    const refreshed = describeCalls.length;
+    vi.advanceTimersByTime(STREAM_THROTTLE_MS);
+    expect(describeCalls).toHaveLength(refreshed);
     s.container.remove();
   });
 

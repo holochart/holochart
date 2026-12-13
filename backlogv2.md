@@ -1163,6 +1163,11 @@ supported incrementally" (`scatter/line-stream.ts:437`).
 
 Acceptance: appending one bar to a 100k-candle chart costs under 2 ms.
 
+Streaming writer status (2026-12-12): V3-S2 added independent x and y range following and
+on-demand accessible summary refresh. These writer features apply to traces that already
+support `extendTraces`. The per-trace incremental calc work and candle-chart latency target
+remain here.
+
 Price append progress (2026-10-12): candlestick/OHLC end appends convert added rows only
 and reuse spare price/direction/drawn-index buffers. Direction carries the last drawn close;
 old calc views remain unchanged. Prepend, trimming, periods, category axes and unaligned columns

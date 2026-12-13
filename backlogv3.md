@@ -304,7 +304,7 @@ Follow-up, 2026-12-07, one run each on Linux / Radeon RX 9070 XT. The 10M densit
 acceptance or a smooth full view at 100M. Run the large case explicitly with
 `pnpm bench:compare --only scatter-100m-density --library holochart`.
 
-### V3-S2 — Streaming as a first-class API · P0 · L · 🟡 Partly done (2026-12-06)
+### V3-S2 — Streaming as a first-class API · P0 · L · ✅ Done (2026-12-12)
 
 Today streaming means `extendTraces` with `maxPoints` (`apps/docs/guides/performance.md:112`),
 and append without recalculation exists for prices only (`.changeset/price-append-calc.md`).
@@ -318,10 +318,19 @@ and append without recalculation exists for prices only (`.changeset/price-appen
 - [x] Adapters: `pipe()` takes an async iterable or any message source (a WebSocket and
       `EventSource` both fit), with an optional `parse`. Back-pressure: samples that arrive
       between frames are coalesced into one `extendTraces` call per frame.
-- [ ] Partly done. Axes follow the data: `window` slides the x axis in the same frame as the append. A growing
-      axis and a y-axis window are not done.
+- [x] Axes follow the data in the same frame as the append. A numeric `window` slides x.
+      The `windows` option sets x and y independently. A numeric width slides to the newest sample,
+      and `'grow'` keeps the current extent and includes each appended batch. Unit tests cover
+      date windows, reversed secondary axes, ring buffer trimming, and writers sharing an axis.
 - [x] Live accessibility: `announce` keeps a polite live region that updates at most every 15 s
-      by default, with a custom `format`. Refreshing the summary on request is not done.
+      by default, with a custom `format`. `stream.refreshSummary()` flushes buffered samples and
+      updates the accessible summary on request, canceling the scheduled refresh.
+
+The 33 focused unit tests, 11 Chromium interaction tests, four visual baselines and all 53
+size checks passed. The public API report records the two writer additions.
+
+Incremental append for additional trace types and the price-chart latency target are tracked
+in [V2-C5](backlogv2.md#v2-c5--incremental-append-beyond-scatter--p1--m).
 
 ### V3-S3 — Columnar input without copies: Arrow, Parquet, DuckDB-Wasm · P1 · L · Done (2026-12-07)
 

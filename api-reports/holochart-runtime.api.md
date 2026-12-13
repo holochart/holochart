@@ -1981,6 +1981,7 @@ export interface TraceStream {
     readonly pending: number;
     pipe(source: AsyncIterable<unknown> | MessageSource, options?: PipeOptions): StreamSubscription;
     push(point: StreamPoint): void;
+    refreshSummary(): Promise<ChartDescription | undefined>;
     readonly trace: number;
     write(points: StreamColumns | readonly StreamPoint[]): void;
     readonly written: number;
@@ -1995,6 +1996,10 @@ export interface TraceStreamOptions {
     maxPoints?: number;
     schedule?: (flush: () => void) => void;
     window?: number;
+    windows?: {
+        x?: 'grow' | number;
+        y?: 'grow' | number;
+    };
 }
 
 // @experimental

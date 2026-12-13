@@ -184,12 +184,17 @@ await stream.close(); // sends what is buffered and stops the sources
   While an append is still drawing, new points keep buffering and go out together when it is
   done, so a source that sends thousands of messages a second costs one append per frame.
 - `maxPoints` keeps a rolling window, as `extendTraces`' `maxPoints` does.
-- `window` moves the x range with every append, in the same frame as the new points.
+- A numeric `window` slides the x range to the newest point. Set `windows: { x: 10, y: 'grow' }`
+  to show the last 10 units of x and expand y to include every representable y value in each
+  batch. Set `y` to a number for a sliding y range. The chart updates both ranges in the
+  append frame. A growing range keeps its previous extent as points leave the ring buffer.
 - `pipe` parses string messages as JSON. Each message can be one point, an array of points or
   columns. Pass `{ parse }` for another format.
 - `announce` adds a polite live region to the chart. It says the newest point at most once per
   `interval` ms (15,000 by default), so a screen reader is told that the data moves without
   being flooded. The chart's own description is refreshed separately, throttled while streaming.
+  Call `await stream.refreshSummary()` to flush buffered samples and refresh the accessible
+  summary immediately.
 - Every point needs the same keys. Points of other traces need their own writer.
 
 <Example id="line/stream-writer" no-poster />
