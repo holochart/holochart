@@ -6,15 +6,21 @@
  * - `llms`: the docs index for agents, `llms.txt` (V3-AG1), in the system prompt.
  * - `mcp`: the Holochart MCP server's tools (V3-AG4), in the same process.
  *
- * The opt-in `plotly` condition asks for a Plotly.js figure on comparable tasks.
+ * The opt-in `plotly` and `d3` conditions ask for answers using those libraries.
  */
 import type { HolochartServerOptions } from '../../../packages/mcp/src/server.ts';
-import { checkAnswer, extractAnswer, type CheckResult, type Describer } from './checks.ts';
+import {
+  checkAnswer,
+  extractAnswer,
+  extractScript,
+  type CheckResult,
+  type Describer,
+} from './checks.ts';
 import { connectMcp, type McpLink } from './mcp-link.ts';
 import type { Model, ModelTurn, ToolSpec } from './model.ts';
 import { TASKS, type EvalTask, type Family } from './tasks.ts';
 
-export type Condition = 'none' | 'llms' | 'mcp' | 'plotly';
+export type Condition = 'none' | 'llms' | 'mcp' | 'plotly' | 'd3';
 export const CONDITIONS: readonly Condition[] = ['none', 'llms', 'mcp'];
 
 type Grader = (task: EvalTask, answer: unknown) => Promise<CheckResult[]>;
@@ -25,6 +31,8 @@ export interface RunOptions {
   readonly describe: Describer;
   /** Grades a Plotly.js figure in the opt-in comparison. */
   readonly plotlyGrade?: Grader;
+  /** Grades the JavaScript code for the D3 comparison. */
+  readonly d3Grade?: Grader;
   readonly tasks?: readonly EvalTask[];
   readonly conditions?: readonly Condition[];
   /** `llms.txt`, for the `llms` condition. */
@@ -94,6 +102,14 @@ export function systemPrompt(condition: Condition, llmsText = ''): string {
       return `${BASE_SYSTEM}\n\nYou have the Holochart MCP server's tools. Use them as you see fit before you answer.`;
     case 'plotly':
       return figureSystem('Plotly.js');
+    case 'd3':
+      return [
+        'You make charts with D3.js. Answer with one JavaScript program in a final ```js code block.',
+        'Include the data in the program. D3 v7 is available as the global d3.',
+        'Draw the complete SVG inside #chart on an 800 × 500 page.',
+        'Give each data path a data-mark="line" attribute and each data bar a data-mark="bar" attribute.',
+        'Include any requested category labels as visible SVG text.',
+      ].join(' ');
   }
 }
 
@@ -164,7 +180,7 @@ async function runTask(
       error: error instanceof Error ? error.message : String(error),
     };
   }
-  const answer = extractAnswer(last.text);
+  const answer = condition === 'd3' ? extractScript(last.text) : extractAnswer(last.text);
   const checks = await grade(task, answer);
   return {
     ...base,
@@ -211,6 +227,7 @@ export async function runEval(options: RunOptions): Promise<EvalRun> {
     llms: gradeHolochart,
     mcp: gradeHolochart,
     plotly: options.plotlyGrade,
+    d3: options.d3Grade,
   };
   const missing = conditions.find((condition) => !graders[condition]);
   if (missing) throw new Error(`The ${missing} condition needs a grader`);

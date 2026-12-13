@@ -2,6 +2,7 @@
  * Deterministic models for testing the harness itself (backlogv3 V3-AG9). No network, no key.
  */
 import type { Conversation, Model, ModelTurn, ToolOutcome } from './model.ts';
+import { systemPrompt } from './runner.ts';
 import { TASKS, type EvalTask } from './tasks.ts';
 
 /** About four characters a token, so reports have numbers of the right size. */
@@ -27,6 +28,8 @@ export function referenceModel(
     readonly tasks?: readonly EvalTask[];
     /** Replace the answer for some tasks, to test failures. */
     readonly answer?: (task: EvalTask) => unknown;
+    /** Render a reference program when the runner asks for D3. */
+    readonly script?: (task: EvalTask) => string;
   } = {},
 ): Model {
   const tasks = options.tasks ?? TASKS;
@@ -36,6 +39,7 @@ export function referenceModel(
       let task: EvalTask | undefined;
       let sent = tokens(system);
       const validates = tools.some((t) => t.name === 'validate_figure');
+      const script = system === systemPrompt('d3') ? options.script : undefined;
       const reply = (text: string, toolCalls: ModelTurn['toolCalls'] = []): ModelTurn => ({
         text,
         toolCalls,
@@ -50,6 +54,7 @@ export function referenceModel(
           if ('text' in input) {
             task = taskFor(input.text, tasks);
             sent += tokens(input.text);
+            if (script) return reply(['```js', script(task), '```'].join('\n'));
             const answer = options.answer ? options.answer(task) : task.reference;
             if (validates) {
               return reply('Checking the figure first.', [

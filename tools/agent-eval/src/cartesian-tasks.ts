@@ -141,7 +141,7 @@ export const CARTESIAN_TASKS: readonly EvalTask[] = [
     id: 'bar-queue-explicit-order',
     family: 'bar',
     request:
-      'Plot horizontal job totals for each queue. Set the y-axis categories in this order: Low, Normal, High.',
+      'Plot horizontal job totals for each queue. Set the y-axis categories from bottom to top: Low, Normal, High.',
     dataset: queues,
     type: 'bar',
     columns: { x: 'jobs', y: 'queue' },

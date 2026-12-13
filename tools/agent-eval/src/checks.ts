@@ -44,6 +44,11 @@ export function extractAnswer(text: string): unknown {
   return undefined;
 }
 
+/** The final fenced JavaScript block in a D3 answer. */
+export function extractScript(text: string): string | undefined {
+  return [...text.matchAll(/```(?:javascript|js)[^\S\n]*\n([\s\S]*?)```/gi)].at(-1)?.[1]?.trim();
+}
+
 // --- Reading a figure --------------------------------------------------------------------------
 
 type Trace = Record<string, unknown>;

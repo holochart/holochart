@@ -3,8 +3,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { FigureDescription } from '../../../packages/export/src/browser.ts';
-import { checkAnswer, extractAnswer, type Describer } from './checks.ts';
+import { checkAnswer, extractAnswer, extractScript, type Describer } from './checks.ts';
 import { claudeModel, DEFAULT_CLAUDE_MODEL } from './claude.ts';
+import { D3_TASK_IDS } from './d3-compare.ts';
 import { referenceModel } from './fake-model.ts';
 import type { Model } from './model.ts';
 import { PLOTLY_TASK_IDS } from './plotly-compare.ts';
@@ -379,6 +380,29 @@ describe('answers and prompts', () => {
         Object.keys(task.expect.properties ?? {}).some((path) => path.startsWith('config.')),
       ).toBe(false);
     }
+  });
+
+  it('takes the final JavaScript block and sends it to the D3 grader', async () => {
+    expect(
+      extractScript(['```js', 'draft()', '```', '```javascript', 'final()', '```'].join('\n')),
+    ).toBe('final()');
+    expect(extractScript('```json\n{"data":[]}\n```')).toBeUndefined();
+    const tasks = TASKS.filter(({ id }) => D3_TASK_IDS.has(id));
+    expect(tasks).toHaveLength(D3_TASK_IDS.size);
+    expect(tasks.every(({ id }) => PLOTLY_TASK_IDS.has(id))).toBe(true);
+    const run = await runEval({
+      model: referenceModel({ tasks, script: (task) => `render("${task.id}");` }),
+      describe: drawn,
+      tasks,
+      conditions: ['d3'],
+      d3Grade: async (task, answer) => {
+        expect(answer).toBe(`render("${task.id}");`);
+        return [{ name: 'renders', pass: true, detail: 'comparison renderer result' }];
+      },
+    });
+    expect(run.runs).toHaveLength(tasks.length);
+    expect(run.runs.every(({ pass }) => pass)).toBe(true);
+    expect(markdown(run)).toContain('D3 answers must render SVG marks');
   });
 
   it('names a Claude model without calling the API', () => {

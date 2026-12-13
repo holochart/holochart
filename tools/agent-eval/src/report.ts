@@ -58,7 +58,15 @@ export function markdown(run: EvalRun): string {
   const lines = [
     `# Agent eval: ${run.model}, ${run.date}`,
     '',
-    `${run.tasks} tasks under ${run.conditions.length} condition(s). A task passes when its figure validates with no errors, uses the expected traces, columns and properties, renders, and matches any required insight.`,
+    `${run.tasks} tasks under ${run.conditions.length} condition(s).`,
+    ...(run.conditions.some((condition) => condition !== 'd3')
+      ? [
+          'Figure answers must validate, use the expected traces, columns and properties, render, and match any required insight.',
+        ]
+      : []),
+    ...(run.conditions.includes('d3')
+      ? ['D3 answers must render SVG marks with the expected data mapping and requested settings.']
+      : []),
     '',
     '| Condition | Pass rate | Passed | Mean input tokens | Mean output tokens | Mean turns | First failed check |',
     '| --- | --- | --- | --- | --- | --- | --- |',

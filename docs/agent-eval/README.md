@@ -56,6 +56,19 @@ browser serves those assets locally and blocks external requests.
 pnpm agent-eval --self-check --conditions none,plotly
 ```
 
+The D3 pilot compares three shared tasks covering a step line, a dashed line and horizontal
+bars. The same requests run under every selected condition. D3 answers supply JavaScript for
+an SVG chart. The grader samples drawn paths, measures bar widths, and checks line styles and
+category order. It requires Docker, runs Chromium as a non-root user with the Chromium sandbox
+enabled, and disables container networking. The first comparison fetches the pinned D3 bundle
+and Playwright sandbox profile and uses the pinned Playwright image.
+[Playwright Docker documentation](https://playwright.dev/docs/docker),
+[Docker none network driver](https://docs.docker.com/engine/network/drivers/none/)
+
+```bash
+pnpm agent-eval --self-check --conditions none,plotly,d3
+```
+
 Run a Claude model. This calls the Claude API and costs money; without `--yes` it only prints
 the plan.
 

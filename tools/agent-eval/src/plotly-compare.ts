@@ -1,11 +1,9 @@
-import { createHash, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { readFile, rename, rm, writeFile } from 'node:fs/promises';
-import path from 'node:path';
+import { readFile } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
 import type { FigureObject } from '../../../packages/export/src/agent.ts';
-import { VENDOR_DIR } from '../../bench/src/compare/libraries.ts';
 import { PLOTLY_STRICT, plotlyScript } from '../../mock-runner/reference.ts';
+import { cacheAsset } from './asset-cache.ts';
 import { checkFigureStructure, type CheckResult } from './checks.ts';
 import type { EvalTask } from './tasks.ts';
 
@@ -175,28 +173,12 @@ interface PlotlyApi {
 
 /** Cache the basemap shipped with Plotly.js v4.1.1 before starting its offline browser. */
 async function worldBasemap(): Promise<Buffer> {
-  const file = path.join(VENDOR_DIR, `plotly-${PLOTLY_STRICT.version}-world_110m.json`);
-  const digest = 'e1bf51740ad28396265e52123ea7315d692f112664ab2cb0f1ea76a96fe1bb0a';
-  const cached = await readFile(file).catch((error: NodeJS.ErrnoException) => {
-    if (error.code !== 'ENOENT') throw error;
-    return undefined;
-  });
-  if (cached && createHash('sha256').update(cached).digest('hex') === digest) return cached;
-  const source =
-    'https://raw.githubusercontent.com/plotly/plotly.js/0aabc3c5cc4f1d91fd6dd3846c5353de1beb0885/dist/topojson/world_110m.json';
-  const response = await fetch(source, { signal: AbortSignal.timeout(15_000) });
-  if (!response.ok) throw new Error(`Plotly world basemap download returned ${response.status}`);
-  const data = Buffer.from(await response.arrayBuffer());
-  if (createHash('sha256').update(data).digest('hex') !== digest)
-    throw new Error('Plotly world basemap does not match the pinned digest');
-  const temp = `${file}.${randomUUID()}`;
-  try {
-    await writeFile(temp, data);
-    await rename(temp, file);
-  } finally {
-    await rm(temp, { force: true });
-  }
-  return data;
+  const file = await cacheAsset(
+    `plotly-${PLOTLY_STRICT.version}-world_110m.json`,
+    'https://raw.githubusercontent.com/plotly/plotly.js/0aabc3c5cc4f1d91fd6dd3846c5353de1beb0885/dist/topojson/world_110m.json',
+    'e1bf51740ad28396265e52123ea7315d692f112664ab2cb0f1ea76a96fe1bb0a',
+  );
+  return readFile(file);
 }
 
 /** Render JSON in the strict Plotly browser bundle with network access blocked. */

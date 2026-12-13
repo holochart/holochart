@@ -829,7 +829,8 @@ not a separate field.
 - [ ] Add the remaining graph and tile-map cases after their headless paths can render them.
 - [x] Add an opt-in Plotly.js comparison for a set of shared tasks.
 - [x] Expand the Plotly.js comparison to all 14 chart families.
-- [ ] Add a d3 code comparison.
+- [x] Add a D3 code comparison for three shared Cartesian tasks.
+- [ ] Extend the D3 comparison with geometry checks for more shared tasks.
 - [x] Conditions: no docs, `llms.txt` only, MCP server. Report pass rate, tokens and turns.
 - [x] Run the offline reference subset nightly and the full reference suite on demand.
 - [ ] Publish measured model reports in `docs/agent-eval/` with the model and date.
@@ -890,8 +891,16 @@ settings. The Plotly condition validates with pinned strict Plotly.js 4.1.1 and 
 Chromium using a locally served, checksum-pinned world basemap for geographic charts. All 292
 paired reference checks and 19 harness unit tests passed. A weighted histogram with altered
 values still rendered and failed the shared column check. The default three-condition run still
-covers 200 tasks. The d3 comparison and model measurements remain open. Graph and tile-map
-fixtures still need headless support.
+covers 200 tasks.
+
+**D3 comparison (2026-12-12).** `--conditions none,plotly,d3` compares two line charts and one
+horizontal bar chart. The D3 grader checks sampled SVG geometry, stroke styling and category
+order in a non-root Chromium sandbox inside a network-disabled Docker container. All nine
+paired reference checks passed. A step in the wrong direction, a thin dash, and misassigned
+bars each failed the relevant check. A browser request to an external origin was blocked,
+and a script with an infinite loop timed out. Broader D3 coverage needs additional geometry
+checks. Graph and tile-map fixtures still need a headless bundle path, and measured model
+reports need approval for the paid runs.
 
 Found while building it:
 
@@ -1098,8 +1107,8 @@ V2-H1. The local task coverage and grading work in V3-AG9 can proceed before any
 **Queue update (2026-12-12).** V3-W3 has local comparative rendering, diagnostics and release
 report wiring. The pinned corpus run completed and its per-trace results are in the reference.
 V3-AG9 has 200 tasks with all 600 offline reference checks passing and a locally verified
-nightly subset. Its Plotly.js comparison verified 146 shared tasks in both libraries. The d3
-comparison can proceed ahead of paid runs.
+nightly subset. The Plotly.js comparison verified 146 shared tasks and the D3 pilot verified nine
+checks across three libraries. Paid runs and headless graph and tile-map support remain open.
 
 Up to four agents per wave, as in `backlog.md`. Items in one cell are independent.
 
