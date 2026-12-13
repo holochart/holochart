@@ -1,0 +1,70 @@
+name: Agent eval references
+
+on:
+  schedule:
+    - cron: '53 5 * * *'
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: Offline reference tasks to run
+        type: choice
+        options: [full, smoke]
+        default: full
+
+concurrency:
+  group: agent-eval-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  TURBO_TELEMETRY_DISABLED: '1'
+
+jobs:
+  references:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+      options: --ipc=host
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Build packages for headless rendering
+        run: pnpm build:packages
+      - name: Grade the offline reference answers
+        shell: bash
+        env:
+          EVAL_SUITE: ${{ inputs.suite || 'smoke' }}
+        run: |
+          args=(--self-check --concurrency 3 --out "$RUNNER_TEMP/holochart-agent-eval")
+          if [[ "$EVAL_SUITE" != full ]]; then
+            tasks=(
+              line-monthly-revenue
+              bar3d-warehouse-pallets
+              view3d-traffic-pie-frames
+              scatter-survey-auto-density
+              bar-depots-readable-table
+              histogram2dcontour-pickup-hotspots
+              parcoords-latency-brush
+              table-inventory-reorder-columns
+              scattergeo-pacific-track-flat
+              candlestick-prices-and-volume
+              scatter-work-style-rule
+              scatter-work-plotly-typed-trace
+            )
+            task_list=$(IFS=,; echo "${tasks[*]}")
+            args+=(--tasks "$task_list")
+          fi
+          pnpm agent-eval "${args[@]}"
+      - name: Upload Markdown and JSON reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: agent-eval-reference-results
+          path: ${{ runner.temp }}/holochart-agent-eval/
+          if-no-files-found: ignore
+          retention-days: 14

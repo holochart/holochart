@@ -830,8 +830,8 @@ not a separate field.
 - [ ] Run the same tasks asking for a plotly.js figure and for d3 code, so "agents do better with
       Holochart" is a number, not a slogan.
 - [x] Conditions: no docs, `llms.txt` only, MCP server. Report pass rate, tokens and turns.
-- [ ] Run nightly on a small subset and on demand in full; results go in `docs/agent-eval/` with
-      the model and date.
+- [x] Run the offline reference subset nightly and the full reference suite on demand.
+- [ ] Publish measured model reports in `docs/agent-eval/` with the model and date.
 
 Harness in place with 200 tasks. Paid Claude runs still need approval.
 `tools/agent-eval/`:
@@ -878,9 +878,13 @@ polar and 3D additions grade projections, radial axes, camera settings, and mesh
 The final additions cover OHLC and candlestick styling, price and volume on separate trace types,
 indicators, waterfalls, named data columns, frame updates, and literal style-rule attribute paths.
 
-The Plotly and d3 comparison conditions and the nightly subset remain open. The headless
-renderer currently loads the main, 3D and geo script bundles. Graph and tile-map fixtures still
-need headless support.
+**Reference workflow (2026-12-12).** GitHub Actions is configured to run a 12-task subset
+nightly and the full suite on manual dispatch, with Markdown and JSON artifacts. All 36 subset
+checks passed in the pinned Playwright container with networking disabled. The hosted run is
+pending.
+
+The Plotly and d3 comparison conditions remain open. The headless renderer currently loads the
+main, 3D and geo script bundles. Graph and tile-map fixtures still need headless support.
 
 Found while building it:
 
@@ -1086,8 +1090,8 @@ V2-H1. The local task coverage and grading work in V3-AG9 can proceed before any
 
 **Queue update (2026-12-12).** V3-W3 has local comparative rendering, diagnostics and release
 report wiring. The pinned corpus run completed and its per-trace results are in the reference.
-V3-AG9 has 200 tasks with all 600 offline reference checks passing. Nightly reference checks
-and comparison graders can proceed ahead of paid runs.
+V3-AG9 has 200 tasks with all 600 offline reference checks passing and a locally verified
+nightly subset. Comparison graders can proceed ahead of paid runs.
 
 Up to four agents per wave, as in `backlog.md`. Items in one cell are independent.
 

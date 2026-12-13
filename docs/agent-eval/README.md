@@ -39,6 +39,10 @@ Check the harness and the tasks with no model (free, offline apart from Chromium
 pnpm agent-eval --self-check
 ```
 
+The [Agent eval references workflow](../../.github/workflows/agent-eval.yml) runs 12 offline
+reference tasks nightly. Manual dispatch defaults to all 200 tasks and also offers the smaller
+suite. Each run uploads dated Markdown and JSON reports as workflow artifacts.
+
 Run a Claude model. This calls the Claude API and costs money; without `--yes` it only prints
 the plan.
 
