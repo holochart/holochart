@@ -1429,6 +1429,62 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
       'V3-AG3 serves the installed standalone graph link index worker from the headless page origin. The copy without its source-map reference measures 1.99 kB and uses the graph package worker limit.',
   },
   {
+    id: 'headless-tile-map',
+    from: 'new',
+    to: '83 kB',
+    date: '2026-12-13',
+    cause:
+      'V3-AG3 registers the optional tile-map traces in a private headless script. The add-on shares the main script’s renderer and trace helpers and measures 80.07 kB minified plus level-9 gzip.',
+  },
+  {
+    id: 'headless-maplibre-entry',
+    from: 'new',
+    to: '155 kB',
+    date: '2026-12-13',
+    cause:
+      'The installed MapLibre browser entry is served only for tile-map figures. The copy without its source-map reference measures 150.09 kB gzipped.',
+  },
+  {
+    id: 'headless-maplibre-shared',
+    from: 'new',
+    to: '153 kB',
+    date: '2026-12-13',
+    cause:
+      'MapLibre’s browser module and worker import the same installed shared module from the isolated page origin. It measures 147.61 kB gzipped.',
+  },
+  {
+    id: 'headless-maplibre-worker',
+    from: 'new',
+    to: '6.4 kB',
+    date: '2026-12-13',
+    cause:
+      'The installed MapLibre worker loads from the isolated page origin for tile-map figures. It measures 6.11 kB gzipped.',
+  },
+  {
+    id: 'headless-maplibre-css',
+    from: 'new',
+    to: '11 kB',
+    date: '2026-12-13',
+    cause:
+      'The built-in MapLibre stylesheet is inlined into the headless page for tile-map figures and measures 10.55 kB gzipped.',
+  },
+  {
+    id: 'headless-map-raster',
+    from: 'new',
+    to: '3.25 kB',
+    date: '2026-12-13',
+    cause:
+      'Headless tile maps use a raster exporter with DOM underlay compositing. It measures 3.12 kB minified plus level-9 gzip.',
+  },
+  {
+    id: 'headless-map-svg',
+    from: 'new',
+    to: '9.75 kB',
+    date: '2026-12-13',
+    cause:
+      'Headless tile maps use the SVG exporter with DOM underlay compositing. It measures 9.37 kB minified plus level-9 gzip.',
+  },
+  {
     id: 'mcp',
     from: 'new',
     to: '7.5 kB',

@@ -1,12 +1,24 @@
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
 import { defineConfig } from 'tsdown';
 import { ADDON_GLOBALS, addonBanner } from '../../scripts/build/iife-split.ts';
+import { svgScriptRendererPlugin } from '../../scripts/build/svg-script-export.ts';
 import {
   DTS_OPTIONS,
   dtsWithoutMapComment,
   productionPlugins,
 } from '../../scripts/build/tsdown-preset.ts';
-import { GRAPH_WORKERS, OPTIONAL_SCRIPT } from './src/browser-assets.ts';
+import {
+  GRAPH_WORKERS,
+  MAPLIBRE_CSS,
+  MAPLIBRE_ENTRY,
+  MAPLIBRE_MODULES,
+  OPTIONAL_SCRIPT,
+  TILE_MAP_RASTER,
+  TILE_MAP_SCRIPT,
+  TILE_MAP_SVG,
+} from './src/browser-assets.ts';
 
 const globals: Record<string, string> = {
   ...ADDON_GLOBALS,
@@ -52,6 +64,49 @@ function graphWorkers() {
   };
 }
 
+/** Keep MapLibre's browser modules and worker imports relative to their installed distribution. */
+function tileMapAssets() {
+  const require = createRequire(new URL('../traces-map/package.json', import.meta.url));
+  const library = dirname(require.resolve('maplibre-gl/package.json'));
+  let rewritten = false;
+  return {
+    name: 'holochart:headless-tile-map',
+    transform(code: string, id: string) {
+      if (!/[\\/]traces-map[\\/]src[\\/]map-overlay\.ts$/.test(id)) return undefined;
+      const source = "import('maplibre-gl').catch";
+      if (!code.includes(source))
+        throw new Error(`The tile map loader no longer contains ${source}`);
+      rewritten = true;
+      return code.replace(
+        source,
+        `import(new URL('/${MAPLIBRE_ENTRY}', location.href).href).catch`,
+      );
+    },
+    buildEnd() {
+      if (!rewritten) throw new Error('The MapLibre import was not found');
+    },
+    generateBundle(this: {
+      emitFile(file: { type: 'asset'; fileName: string; source: string }): unknown;
+    }) {
+      for (const fileName of [...MAPLIBRE_MODULES, MAPLIBRE_CSS]) {
+        this.emitFile({
+          type: 'asset',
+          fileName,
+          source: readFileSync(join(library, 'dist', fileName), 'utf8').replace(
+            /\n\/\/# sourceMappingURL=.*$/m,
+            '',
+          ),
+        });
+      }
+      this.emitFile({
+        type: 'asset',
+        fileName: 'maplibre-LICENSE.txt',
+        source: readFileSync(join(library, 'LICENSE.txt'), 'utf8'),
+      });
+    },
+  };
+}
+
 export default defineConfig([
   {
     entry: { index: 'src/index.ts', cli: 'src/cli.ts' },
@@ -85,5 +140,54 @@ export default defineConfig([
       banner: addonBanner(OPTIONAL_SCRIPT),
     },
     plugins: [...productionPlugins(), graphWorkers()],
+  },
+  {
+    entry: 'src/browser-map.ts',
+    outDir: 'dist/browser',
+    format: 'iife',
+    platform: 'browser',
+    target: 'es2022',
+    minify: true,
+    dts: false,
+    deps: {
+      alwaysBundle: [/^@mk7s\/holochart(?:\/map|-traces-map|-render\/picking)$/],
+      neverBundle: Object.keys(ADDON_GLOBALS),
+      onlyBundle: false,
+    },
+    inputOptions: { resolve: { conditionNames: ['source', 'browser', 'import', 'default'] } },
+    outputOptions: {
+      entryFileNames: TILE_MAP_SCRIPT,
+      globals: ADDON_GLOBALS,
+      banner: addonBanner(TILE_MAP_SCRIPT),
+    },
+    plugins: [...productionPlugins(), tileMapAssets()],
+  },
+  // Tile maps paint their basemap under the figure. The ordinary classic export companions
+  // omit underlay compositing, so serve these variants for headless tile maps.
+  {
+    entry: '../../scripts/build/iife-raster-entry.ts',
+    outDir: 'dist/browser',
+    format: 'iife',
+    globalName: 'HolochartRaster',
+    platform: 'browser',
+    target: 'es2022',
+    minify: true,
+    dts: false,
+    clean: false,
+    outputOptions: { entryFileNames: TILE_MAP_RASTER },
+    plugins: [...productionPlugins()],
+  },
+  {
+    entry: '../runtime/src/export/svg.ts',
+    outDir: 'dist/browser',
+    format: 'esm',
+    platform: 'browser',
+    target: 'es2022',
+    minify: true,
+    dts: false,
+    clean: false,
+    deps: { alwaysBundle: [/^@mk7s\/holochart-render(?:\/line-geometry)?$/] },
+    outputOptions: { entryFileNames: TILE_MAP_SVG },
+    plugins: [svgScriptRendererPlugin()],
   },
 ]);

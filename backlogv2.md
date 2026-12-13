@@ -1959,6 +1959,11 @@ renderer. The built CLI rendered a 360 × 240 PNG and returned the graph's node 
 with both display environment variables unset. The container service and browser-free SVG remain
 open.
 
+**Tile maps (2026-12-13).** The Node exporter serves its packaged MapLibre modules and worker
+from the isolated page origin. The tile-map export companions put the basemap under the
+Holochart traces in PNG and SVG. Chromium verified the three tile-map trace types with the
+default basemap and confirmed that the renderer blocks outbound tile requests.
+
 Initial acceptance: `npx --package=@mk7s/holochart-export holochart export fig.json -o fig.png`
 works on a machine with no display, once Chromium is installed.
 

@@ -83,10 +83,12 @@ describe('convertPlotlyFigure', () => {
         { type: 'scattergl', y: [1, 2] },
         { type: 'scattermap', lat: [1], lon: [2] },
         { type: 'scatterpolargl', r: [1, 2], theta: [0, 90] },
+        { type: 'nonsense', x: [1] },
       ],
       layout: { title: 'Plotly', mapbox: { style: 'open-street-map' } },
     });
     expect(figure.data[0]).toEqual({ type: 'scatter', y: [1, 2] });
+    expect(figure.data[1]).toEqual({ type: 'scattermap', lat: [1], lon: [2] });
     expect(figure.data[2]).toMatchObject({ type: 'scatterpolar', r: [1, 2], theta: [0, 90] });
     expect(figure['layout']).toEqual({ title: { text: 'Plotly' } });
     expect(report.renamed).toEqual([
@@ -94,7 +96,7 @@ describe('convertPlotlyFigure', () => {
       { path: 'data[2].type', from: 'scatterpolargl', to: 'scatterpolar' },
     ]);
     expect(report.rewritten.map((r) => r.path)).toEqual(['layout.title']);
-    expect(report.hiddenTraces.map((t) => t.type)).toEqual(['scattermap']);
+    expect(report.hiddenTraces.map((t) => t.type)).toEqual(['nonsense']);
     expect(report.droppedAttributes.map((a) => a.path)).toEqual(['layout.mapbox']);
     expect(report.lossless).toBe(false);
   });

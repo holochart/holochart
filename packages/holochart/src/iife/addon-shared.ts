@@ -38,6 +38,7 @@ export {
   scaledFontSize,
   setIn,
   suggest,
+  toNumber,
   warnOnce,
 } from '@mk7s/holochart-core';
 export {

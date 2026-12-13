@@ -52,19 +52,29 @@ const OPTIONAL_TRACES = new Set([
   'horizon',
   'beeswarm',
 ]);
+const TILE_MAP_TRACES = new Set([
+  'scattermap',
+  'scattermapbox',
+  'choroplethmap',
+  'choroplethmapbox',
+  'densitymap',
+  'densitymapbox',
+]);
 
 export interface BrowserFigure {
   readonly json: string;
   readonly optional: boolean;
+  readonly tileMap: boolean;
 }
 
 /** Choose the browser assets while preparing the validated input JSON. */
 export function prepareBrowserFigure(input: FigureJson, untrusted: boolean): BrowserFigure {
   const figure = checkedFigure(input);
   const json = serialize(input, figure);
-  const optional = figure.data.some((trace) => {
-    const type = isPlainObject(trace) ? trace['type'] : undefined;
-    return typeof type === 'string' && OPTIONAL_TRACES.has(type);
-  });
-  return { json: untrusted ? guardJson(json) : json, optional };
+  const types = figure.data.map((trace) => (isPlainObject(trace) ? trace['type'] : undefined));
+  return {
+    json: untrusted ? guardJson(json) : json,
+    optional: types.some((type) => typeof type === 'string' && OPTIONAL_TRACES.has(type)),
+    tileMap: types.some((type) => typeof type === 'string' && TILE_MAP_TRACES.has(type)),
+  };
 }

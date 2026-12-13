@@ -67,7 +67,10 @@ await writeFile('figure.svg', bytes);
 For repeated exports, call `createRenderer()` once and `await renderer.close()` when finished.
 Each render gets a new browser context. Figures can use built-in 2D and 3D traces, the optional
 `graph`, `graph3d`, `chord`, `decisiontree`, `ridgeline`, `horizon` and `beeswarm` traces,
-and embedded images (`data:` URLs). The renderer blocks remote assets and local asset paths.
+and embedded images (`data:` URLs). `scattermap`, `choroplethmap` and `densitymap` can use the
+default `layout.map.style: 'white-bg'` basemap. The Node package provides MapLibre, its worker and
+its stylesheet for these figures. The renderer blocks remote assets, including map tiles and
+styles, and local asset paths.
 For a terminal workflow, the same package installs the `holochart` command.
 
 ```sh

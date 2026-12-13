@@ -4,7 +4,14 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { ChartInsights, ImageFormat, ToImageOptions } from '@mk7s/holochart';
 import type { Browser, BrowserContext } from 'playwright';
-import { OPTIONAL_ASSETS, OPTIONAL_SCRIPT } from './browser-assets.ts';
+import {
+  MAPLIBRE_CSS,
+  OPTIONAL_ASSETS,
+  OPTIONAL_SCRIPT,
+  TILE_MAP_ASSETS,
+  TILE_MAP_EXPORTERS,
+  TILE_MAP_SCRIPT,
+} from './browser-assets.ts';
 import type { BrowserFigure } from './figure.ts';
 
 const ORIGIN = 'https://holochart.invalid';
@@ -107,7 +114,16 @@ export async function launch(
 }
 
 /** Serve only installed browser assets from an in-browser origin and make no outbound requests. */
-async function routeAssets(context: BrowserContext, dir: string, optional: boolean): Promise<void> {
+async function routeAssets(
+  context: BrowserContext,
+  dir: string,
+  { optional, tileMap }: Omit<BrowserFigure, 'json'>,
+): Promise<void> {
+  const privateAsset = (name: string): URL => new URL(`../dist/browser/${name}`, import.meta.url);
+  const mapHtml = tileMap
+    ? `<style>${await readFile(privateAsset(MAPLIBRE_CSS), 'utf8')}</style><script src="/${TILE_MAP_SCRIPT}"></script>`
+    : '';
+  const optionalHtml = optional ? `<script src="/${OPTIONAL_SCRIPT}"></script>` : '';
   await context.route('**/*', async (route) => {
     const url = new URL(route.request().url());
     if (url.origin !== ORIGIN || route.request().method() !== 'GET') return route.abort();
@@ -115,7 +131,7 @@ async function routeAssets(context: BrowserContext, dir: string, optional: boole
       return route.fulfill({
         contentType: 'text/html',
         headers: { 'content-security-policy': CSP },
-        body: optional ? `${HTML}<script src="/${OPTIONAL_SCRIPT}"></script>` : HTML,
+        body: HTML + optionalHtml + mapHtml,
       });
     }
     // These patterns allow the classic bundle's local workers and lazy export companions, and the
@@ -123,22 +139,23 @@ async function routeAssets(context: BrowserContext, dir: string, optional: boole
     // the only allowed subdirectory.
     const path = url.pathname.slice(1);
     const companion = OPTIONAL_ASSETS.has(path);
-    if (companion && !optional) return route.abort();
+    const map = TILE_MAP_ASSETS.has(path);
+    if ((companion && !optional) || (map && !tileMap)) return route.abort();
     const font = /^fonts\/texgyreheros-[a-z]+\.otf$/.test(path);
     const script = /^holochart(?:[.-][\w.-]+)?\.js$/.test(path);
     const data = /^holochart-geo-(?:base|extras)-50m\.json$/.test(path);
-    if (!font && !script && !data) return route.abort();
-    const file = companion
-      ? fileURLToPath(new URL(`../dist/browser/${path}`, import.meta.url))
-      : join(dir, path);
+    if (!font && !script && !data && !map) return route.abort();
+    const underlayExporter = tileMap && TILE_MAP_EXPORTERS.has(path);
+    const file =
+      companion || map || underlayExporter ? fileURLToPath(privateAsset(path)) : join(dir, path);
     if (!(await stat(file).catch(() => null))?.isFile()) return route.fulfill({ status: 404 });
     const contentType = font ? 'font/otf' : data ? 'application/json' : 'text/javascript';
     return route.fulfill({ path: file, contentType });
   });
 }
 
-async function openPage(context: BrowserContext, optional: boolean) {
-  await routeAssets(context, await assetDir(), optional);
+async function openPage(context: BrowserContext, assets: Omit<BrowserFigure, 'json'>) {
+  await routeAssets(context, await assetDir(), assets);
   const page = await context.newPage();
   await page.goto(ORIGIN, { waitUntil: 'load' });
   return page;
@@ -149,11 +166,12 @@ export async function renderInBrowser(
   figures: BrowserFigure | BrowserFigure[],
   options: ToImageOptions & { format: ImageFormat },
 ): Promise<string> {
-  const optional = Array.isArray(figures)
-    ? figures.some((figure) => figure.optional)
-    : figures.optional;
+  const batch = Array.isArray(figures) ? figures : [figures];
   const json = Array.isArray(figures) ? figures.map((figure) => figure.json) : figures.json;
-  const page = await openPage(context, optional);
+  const page = await openPage(context, {
+    optional: batch.some((figure) => figure.optional),
+    tileMap: batch.some((figure) => figure.tileMap),
+  });
   return page.evaluate(
     async ({ json, options }) => {
       const h = (globalThis as unknown as { Holochart?: typeof import('@mk7s/holochart') })
@@ -197,9 +215,9 @@ export interface FigureDescription {
 /** Draw the figure offscreen and return what the chart says about itself (`chart.describe()`). */
 export async function describeInBrowser(
   context: BrowserContext,
-  { json, optional }: BrowserFigure,
+  { json, ...assets }: BrowserFigure,
 ): Promise<FigureDescription> {
-  const page = await openPage(context, optional);
+  const page = await openPage(context, assets);
   return page.evaluate(async (json) => {
     const h = (globalThis as unknown as { Holochart?: typeof import('@mk7s/holochart') }).Holochart;
     if (!h) throw new Error('The Holochart browser bundle did not load');

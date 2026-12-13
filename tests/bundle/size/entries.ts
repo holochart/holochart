@@ -1389,6 +1389,48 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     file: 'packages/export/dist/browser/holochart-headless-graph-link-index-worker.js',
   },
   {
+    id: 'headless-tile-map',
+    name: 'Tile-map add-on for headless export (on demand)',
+    limit: '83 kB',
+    file: 'packages/export/dist/browser/holochart-headless-map.iife.min.js',
+  },
+  {
+    id: 'headless-maplibre-entry',
+    name: 'Headless MapLibre browser module',
+    limit: '155 kB',
+    file: 'packages/export/dist/browser/maplibre-gl.mjs',
+  },
+  {
+    id: 'headless-maplibre-shared',
+    name: 'Headless MapLibre shared module',
+    limit: '153 kB',
+    file: 'packages/export/dist/browser/maplibre-gl-shared.mjs',
+  },
+  {
+    id: 'headless-maplibre-worker',
+    name: 'Headless MapLibre worker module',
+    limit: '6.4 kB',
+    file: 'packages/export/dist/browser/maplibre-gl-worker.mjs',
+  },
+  {
+    id: 'headless-maplibre-css',
+    name: 'Headless MapLibre stylesheet',
+    limit: '11 kB',
+    file: 'packages/export/dist/browser/maplibre-gl.css',
+  },
+  {
+    id: 'headless-map-raster',
+    name: 'Headless tile-map raster exporter',
+    limit: '3.25 kB',
+    file: 'packages/export/dist/browser/holochart-raster.iife.min.js',
+  },
+  {
+    id: 'headless-map-svg',
+    name: 'Headless tile-map SVG exporter',
+    limit: '9.75 kB',
+    file: 'packages/export/dist/browser/holochart-svg-export.js',
+  },
+  {
     id: 'mcp',
     name: '@mk7s/holochart-mcp (Node glue only)',
     limit: '7.5 kB',

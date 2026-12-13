@@ -799,8 +799,16 @@ companion for those figures and serves both graph workers from its isolated page
 Chromium verified PNGs and descriptions for all seven types and loaded both worker scripts from
 that origin. The companion measured 128.85 kB gzipped against its 135 kB budget. The packed CLI
 also passed the headless graph check. Verification passed 71 unit tests, and the Chromium
-bundle suite passed 85 tests with one native clipboard case skipped. Browser-free descriptions
-and tile-map rendering remain open.
+bundle suite passed 85 tests with one native clipboard case skipped.
+
+**Tile maps (2026-12-13).** The Node exporter and CLI render and describe `scattermap`,
+`choroplethmap` and `densitymap` with the default network-free basemap. The exporter loads
+MapLibre and its worker from its isolated origin only for figures with tile-map traces.
+Chromium verified all three trace types in PNG, the basemap layer order in SVG, and that an
+external tile server received no requests. The packed CLI rendered a 360 × 240 PNG and an SVG
+and returned the trace description with both display variables unset. A single offline
+PowerPoint deck also rendered a graph and a tile map. Descriptions use the existing trace
+summaries. Tile-map data tables and browser-free descriptions remain open.
 
 ### V3-AG4 — `@mk7s/holochart-mcp`: an MCP server · P0 · L
 

@@ -10,6 +10,7 @@
  * lights and environment classes of the mesh primitive's light rigs cost a few kB.
  */
 export {
+  AdditiveBlending,
   AlwaysStencilFunc,
   AmbientLight,
   BackSide,
@@ -32,6 +33,7 @@ export {
   FrontSide,
   GLSL3,
   Group,
+  HalfFloatType,
   HemisphereLight,
   InstancedBufferAttribute,
   InstancedBufferGeometry,
@@ -60,6 +62,7 @@ export {
   PerspectiveCamera,
   PlaneGeometry,
   PMREMGenerator,
+  Points,
   Quaternion,
   RedFormat,
   RGBADepthPacking,
@@ -73,6 +76,7 @@ export {
   SRGBColorSpace,
   Texture,
   TextureLoader,
+  UnsignedByteType,
   Vector2,
   Vector3,
   Vector4,

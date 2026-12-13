@@ -22,8 +22,8 @@ type Holochart = typeof import('@mk7s/holochart');
 let loading: Promise<{ h: Holochart; registry: Registry }> | undefined;
 
 /**
- * The full bundle's registry with the add-ons it leaves out (geo, graph, decisiontree,
- * distributions) registered too, so every built-in trace type validates. Loaded once.
+ * The full bundle's registry with its optional geographic, tile map, graph, decision tree and
+ * distribution traces registered too. Loaded once.
  */
 export function loadRegistry(): Promise<{ h: Holochart; registry: Registry }> {
   return (loading ??= (async () => {
@@ -31,6 +31,7 @@ export function loadRegistry(): Promise<{ h: Holochart; registry: Registry }> {
     // Each add-on registers itself on import; one that fails to load leaves its types unknown.
     await Promise.allSettled([
       import('@mk7s/holochart/geo'),
+      import('@mk7s/holochart/map'),
       import('@mk7s/holochart/graph'),
       import('@mk7s/holochart/decisiontree'),
       import('@mk7s/holochart/distributions'),

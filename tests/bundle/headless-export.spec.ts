@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { expect, test } from '@playwright/test';
+import pngjs from 'pngjs';
 import { createRenderer, render } from '../../packages/export/src/index.ts';
 import { zipEntry } from '../helpers/zip.ts';
 
@@ -127,6 +128,94 @@ test('maps render and describe headlessly; unknown trace types fail', async ({ b
   }
 });
 
+test('the tile-map companion renders and describes all three tile traces offline', async ({
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'This package manages Chromium');
+  const points = { lon: [0], lat: [0] };
+  const square = [
+    [-4, -4],
+    [4, -4],
+    [4, 4],
+    [-4, 4],
+    [-4, -4],
+  ];
+  const cases = [
+    {
+      trace: { type: 'scattermap', ...points, marker: { size: 18, color: '#ff0099' } },
+      color: [255, 0, 153],
+    },
+    {
+      trace: {
+        type: 'choroplethmap',
+        geojson: {
+          type: 'FeatureCollection',
+          features: [
+            {
+              type: 'Feature',
+              id: 'region',
+              geometry: { type: 'Polygon', coordinates: [square] },
+              properties: {},
+            },
+          ],
+        },
+        locations: ['region'],
+        z: [1],
+        colorscale: [
+          [0, '#15cc53'],
+          [1, '#15cc53'],
+        ],
+        showscale: false,
+      },
+      color: [21, 204, 83],
+    },
+    {
+      trace: {
+        type: 'densitymap',
+        ...points,
+        z: [1],
+        radius: 30,
+        colorscale: [
+          [0, '#0044ff'],
+          [1, '#0044ff'],
+        ],
+        showscale: false,
+      },
+      color: [0, 68, 255],
+    },
+  ];
+  const layout = {
+    margin: { l: 0, r: 0, t: 0, b: 0 },
+    showlegend: false,
+    map: { center: { lon: 0, lat: 0 }, zoom: 3, style: 'white-bg' },
+  };
+  const renderer = createRenderer({ untrusted: true });
+  try {
+    for (const { trace, color } of cases) {
+      const name = `Offline ${trace.type}`;
+      const input = JSON.stringify({ data: [{ ...trace, name }], layout });
+      const [png, description] = await Promise.all([
+        renderer.render(input, dims),
+        renderer.describe(input),
+      ]);
+      const image = pngjs.PNG.sync.read(png);
+      expect([image.width, image.height]).toEqual([dims.width, dims.height]);
+      const mid = 4 * ((image.height / 2) * image.width + image.width / 2);
+      expect([...image.data.subarray(mid, mid + 3)], trace.type).toEqual(color);
+      expect(description.traces).toEqual([expect.stringContaining(name)]);
+      expect(description.summary.toLowerCase()).toContain(trace.type);
+      if (trace.type === 'scattermap') {
+        const svg = (await renderer.render(input, { ...dims, format: 'svg' })).toString();
+        const basemap = svg.indexOf('data-holochart-raster="DOM subplot background"');
+        expect(basemap).toBeGreaterThan(0);
+        expect(svg.indexOf('data-holochart-raster="subplot-map"')).toBeGreaterThan(basemap);
+      }
+    }
+  } finally {
+    await renderer.close();
+  }
+});
+
 test('optional network, decision tree and distribution traces render and describe headlessly', async ({
   browserName,
 }) => {
@@ -231,6 +320,28 @@ test('headless figures can embed images but cannot fetch remote URLs', async ({ 
       { ...dims, format: 'svg' },
     );
     expect(inline.toString().includes('data-holochart-raster="holochart:image"')).toBe(true);
+    await renderer.render(
+      {
+        data: [{ type: 'scattermap', lon: [0], lat: [0] }],
+        layout: {
+          map: {
+            style: {
+              version: 8,
+              sources: {
+                tiles: {
+                  type: 'raster',
+                  tiles: [`http://127.0.0.1:${address.port}/tiles/{z}/{x}/{y}.png`],
+                  tileSize: 256,
+                },
+              },
+              layers: [{ id: 'tiles', type: 'raster', source: 'tiles' }],
+            },
+          },
+        },
+      },
+      dims,
+    );
+    expect(requests).toBe(0);
   } finally {
     await renderer.close();
     await new Promise<void>((resolve) => server.close(() => resolve()));

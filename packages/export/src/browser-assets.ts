@@ -8,3 +8,16 @@ export const OPTIONAL_ASSETS: ReadonlySet<string> = new Set([
   OPTIONAL_SCRIPT,
   ...Object.values(GRAPH_WORKERS),
 ]);
+
+export const TILE_MAP_SCRIPT = 'holochart-headless-map.iife.min.js';
+export const MAPLIBRE_ENTRY = 'maplibre-gl.mjs';
+export const MAPLIBRE_CSS = 'maplibre-gl.css';
+export const MAPLIBRE_MODULES = [
+  MAPLIBRE_ENTRY,
+  'maplibre-gl-shared.mjs',
+  'maplibre-gl-worker.mjs',
+] as const;
+export const TILE_MAP_ASSETS: ReadonlySet<string> = new Set([TILE_MAP_SCRIPT, ...MAPLIBRE_MODULES]);
+export const TILE_MAP_RASTER = 'holochart-raster.iife.min.js';
+export const TILE_MAP_SVG = 'holochart-svg-export.js';
+export const TILE_MAP_EXPORTERS: ReadonlySet<string> = new Set([TILE_MAP_RASTER, TILE_MAP_SVG]);
