@@ -5,6 +5,7 @@ The Python bridge is not an npm package, so changesets do not cover it. Its vers
 
 ## Unreleased
 
+- Marimo widgets use the host's theme colors for the chart background and labels.
 - The wheel includes `py.typed`. CI checks the bridge with Ruff and strict mypy and verifies
   that a project using the installed wheel can see the public Python types.
 - Published to PyPI by the release workflow after each npm release (trusted publishing, sdist

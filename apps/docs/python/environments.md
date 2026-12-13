@@ -35,11 +35,24 @@ chart on the existing canvas. Streamlit 1.68.0 drew the same two configured seri
 and paper color as native `st.plotly_chart` in separate light and dark app configurations.
 Typography differs when the host family is not registered as a chart font file.
 
+On **2026-12-13**, Dash 4.5.2 followed the page's CSS color scheme and switched from light to
+dark and back on the same canvas. [Dash CSS and JavaScript assets](https://dash.plotly.com/external-resources)
+
+Panel 1.9.4 followed the `FastListTemplate` theme, and marimo 0.26.1 followed its configured
+display theme. Both drew the requested mode with Chromium's preference set to the opposite
+mode. The marimo widget uses the host's foreground and background colors for the chart
+labels and paper. The local apps used Python 3.12.16, anywidget 0.11.0 and Chromium with software WebGL2.
+[Panel template themes](https://panel.holoviz.org/reference/templates/FastListTemplate.html),
+[marimo display configuration](https://docs.marimo.io/guides/configuration/)
+
 | Host             | Light                                                        | Dark                                                       |
 | ---------------- | ------------------------------------------------------------ | ---------------------------------------------------------- |
 | JupyterLab 4.6.7 | [Light screenshot](/python/theme-check/jupyterlab-light.png) | [Dark screenshot](/python/theme-check/jupyterlab-dark.png) |
 | Notebook 7.6.6   | [Light screenshot](/python/theme-check/notebook-7-light.png) | [Dark screenshot](/python/theme-check/notebook-7-dark.png) |
 | Streamlit 1.68.0 | [Light screenshot](/python/theme-check/streamlit-light.png)  | [Dark screenshot](/python/theme-check/streamlit-dark.png)  |
+| Dash 4.5.2       | [Light screenshot](/python/theme-check/dash-light.png)       | [Dark screenshot](/python/theme-check/dash-dark.png)       |
+| Panel 1.9.4      | [Light screenshot](/python/theme-check/panel-light.png)      | [Dark screenshot](/python/theme-check/panel-dark.png)      |
+| marimo 0.26.1    | [Light screenshot](/python/theme-check/marimo-light.png)     | [Dark screenshot](/python/theme-check/marimo-dark.png)     |
 
 ## Exact test environment
 

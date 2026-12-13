@@ -370,6 +370,43 @@ test('host theme changes keep an open widget, its zoom, and binary trace data', 
   expect(errors).toEqual([]);
 });
 
+test('marimo widgets use the host theme tokens when computed colors use color(srgb)', async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  const { errors } = await serve(page);
+  const result = await page.evaluate(async (url) => {
+    const { default: view, holochart, createModel } = await import(url);
+    const el = document.querySelector('main')!;
+    const host = document.createElement('marimo-anywidget');
+    host.className = 'dark';
+    host.style.cssText =
+      'color-scheme: dark; color: color(srgb 0.92549 0.933333 0.929412);' +
+      'background-color: color(srgb 0.0941176 0.109804 0.101961);' +
+      '--foreground: #eceeed; --background: #181c1a;';
+    document.body.append(host);
+    host.append(el);
+    const model = createModel({ figure: { data: [{ y: [4, 2, 7] }] }, theme: 'auto' });
+    const dispose = view.render({ model, el });
+    const plot = el.firstElementChild!;
+    for (let i = 0; i < 240 && !holochart.getChart(plot)?.fullLayout; i++) {
+      await new Promise(requestAnimationFrame);
+    }
+    const layout = holochart.getChart(plot).fullLayout;
+    const colors = {
+      paper: layout.paper_bgcolor,
+      font: layout.font.color,
+      axis: layout.xaxis.tickfont.color,
+    };
+    dispose();
+    return colors;
+  }, `${ORIGIN}/widget.js`);
+  expect(result.paper).toMatch(/181c1a|24,\s*28,\s*26/);
+  expect(result.font).toMatch(/eceeed|236,\s*238,\s*237/);
+  expect(result.axis).toMatch(/eceeed|236,\s*238,\s*237/);
+  expect(errors).toEqual([]);
+});
+
 test('Streamlit palettes replace graph template tokens and only scalar trace styling', async ({
   page,
 }) => {

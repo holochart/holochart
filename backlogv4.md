@@ -740,8 +740,15 @@ data app; V2-F6's `template: 'auto'` follows `prefers-color-scheme` only.
 Acceptance: a dated light and dark screenshot pair for each host on the environments page.
 The environments page records pairs for JupyterLab 4.6.7, Notebook 7.6.6 and Streamlit 1.68.0.
 The Chromium bridge test verifies the live switch retains the same chart, canvas, zoom and
-appended binary column. Keep the real-host screenshot matrix open for VS Code, Colab, marimo,
-Dash and Panel.
+appended binary column.
+
+**Local app themes (2026-12-13).** Dash 4.5.2 switched the chart from light to dark and back
+on the same canvas. Panel 1.9.4 and marimo 0.26.1 each followed their configured host themes
+with the opposite Chromium color preference. The replay exposed dim chart labels in marimo's
+dark mode. The widget now reads the host's chart background and foreground tokens, and Chromium
+verified bright labels on the marimo paper. The [environments page](apps/docs/python/environments.md#host-theme-checks)
+has all six screenshots. Six notebook browser checks and 53 Python tests passed, with three
+Python tests skipped. The desktop VS Code and signed-in Colab theme pairs remain open.
 
 ### V4-T2 — Take the host's palette and fonts · P1 · M
 

@@ -44,14 +44,21 @@ export function readHostTheme(el, streamlit, panelMode) {
   const panel =
     panelMode || ancestry.some((node) => node.matches('[class*="bk-"], [class*="pn-"]'));
   const colab = css('--colab-primary-surface-color');
+  const marimo = ancestry.some((node) => node.matches('marimo-anywidget, .marimo'));
+  // A custom property can store raw channels. Use values that resolve to standalone colors.
+  const marimoColor = (key) => {
+    const value = marimo ? css(key) : undefined;
+    return colorMode(value) ? value : undefined;
+  };
   const page =
-    tokenMode || panel || colab || ancestry.some((node) => node.matches('.dark, .light, .marimo'));
+    tokenMode || panel || colab || marimo || ancestry.some((node) => node.matches('.dark, .light'));
   const bootstrap = css('--bs-body-bg');
   const background =
     streamlit?.backgroundColor ||
     (jp !== undefined ? css('--jp-layout-color0') : undefined) ||
     (vscode ? css('--vscode-editor-background') : undefined) ||
     colab ||
+    marimoColor('--background') ||
     bootstrap ||
     (panel && css('--neutral-layer-1', '--background-color', '--bokeh-bg-color')) ||
     (page &&
@@ -63,6 +70,7 @@ export function readHostTheme(el, streamlit, panelMode) {
     (jp !== undefined ? css('--jp-ui-font-color1') : undefined) ||
     (vscode ? css('--vscode-editor-foreground', '--vscode-foreground') : undefined) ||
     (colab && css('--colab-primary-text-color')) ||
+    marimoColor('--foreground') ||
     css('--bs-body-color') ||
     (page && style.color);
   return {
