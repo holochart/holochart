@@ -9,6 +9,7 @@ import {
 } from '@mk7s/holochart-runtime';
 
 type Bins = SelectionEventData['bins'];
+type Bin = NonNullable<Bins>[number];
 
 /** Join the paged reads to the normal point event, keeping only the latest committed selection. */
 export function pagedSelectionEvents(
@@ -19,8 +20,23 @@ export function pagedSelectionEvents(
     query: SelectionQuery | 'layout',
     selections: readonly unknown[] | undefined,
   ) => Promise<Bins> | undefined,
+  pick?: (
+    calc: unknown,
+    trace: number,
+    x: number,
+    y: number,
+  ) => Promise<Bin | null | undefined> | undefined,
 ): PagedSelectionEvents {
-  const pending = new WeakMap<object, Promise<Bins[]>>();
+  const pending = new WeakMap<object, object>();
+  function latest<T>(events: object, reads: readonly Promise<T>[], commit: (values: T[]) => void) {
+    const work = Promise.all(reads);
+    pending.set(events, work);
+    void work.then((values) => {
+      if (pending.get(events) !== work) return;
+      pending.delete(events);
+      commit(values);
+    });
+  }
   return {
     emit(events, event, query, selection, resolve) {
       pending.delete(events);
@@ -35,15 +51,49 @@ export function pagedSelectionEvents(
         events.emit('selected', event);
         return;
       }
-      const work = Promise.all(reads);
-      pending.set(events, work);
-      void work.then((groups) => {
-        if (pending.get(events) !== work) return;
-        pending.delete(events);
+      latest(events, reads, (groups) => {
         const bins = [...(event.bins ?? [])];
         for (const group of groups) if (group) for (const bin of group) bins.push(bin);
         events.emit('selected', bins.length ? { ...event, bins } : event);
       });
+    },
+    click({ host, clickFinder, px, py }, event, drag, mode) {
+      const { count, found } = clickFinder;
+      const subplot = clickFinder.subplot ?? drag.subplot;
+      if (
+        mode !== 'closest' ||
+        drag.zone !== 'plot' ||
+        !subplot ||
+        (count && found[0]?.point.kind !== 'density-bin')
+      )
+        return false;
+      const entries = host.entries(subplot);
+      const reads: Promise<Bin | null | undefined>[] = [];
+      for (const entry of entries) {
+        const hoveron = entry.trace['hoveron'];
+        if (entry.skip || (typeof hoveron === 'string' && !hoveron.includes('points'))) continue;
+        const { calc, index, rect } = entry;
+        const result = pick?.(calc, index, px - rect.x, rect.y + rect.height - py);
+        if (result) reads.push(result.catch(() => undefined));
+      }
+      if (reads.length === 0) return false;
+      const { events } = host;
+      latest(events, reads, (values) => {
+        const bin = values.reverse().find((value) => value != null);
+        if (!bin) {
+          if (values.every((value) => value === null) && host.clearSelection())
+            events.emit('deselect', undefined);
+          return;
+        }
+        if (!drag.shift) {
+          const selection = new Map<number, readonly number[]>();
+          for (const entry of entries)
+            if (entry.module.selectPoints) selection.set(entry.index, []);
+          host.select(selection);
+        }
+        events.emit('selected', { points: [], bins: [bin], event });
+      });
+      return true;
     },
     cancel(events) {
       pending.delete(events);

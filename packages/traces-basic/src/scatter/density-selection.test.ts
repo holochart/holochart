@@ -1,5 +1,12 @@
+import type { FullTrace } from '@mk7s/holochart-core';
 import { describe, expect, it, vi } from 'vitest';
-import type { HoverContext, SelectionEventData, SelectionQuery } from '@mk7s/holochart-runtime';
+import type {
+  HoverContext,
+  SelectionEventData,
+  SelectionQuery,
+  SubplotInfo,
+  TraceModule,
+} from '@mk7s/holochart-runtime';
 import { densitySelection, pagedSelectionEvents } from './density-selection.ts';
 
 const transform = { scaleX: 1, scaleY: 1, offsetX: 0, offsetY: 0 };
@@ -59,13 +66,15 @@ const bin = { curveNumber: 0, row: 1, column: 2, count: 3 };
 const query: SelectionQuery = { kind: 'rect', x: [0, 1], y: [0, 1] };
 const resolve = (calc: number) => ({ calc, ctx: {} as HoverContext });
 
-function readBins() {
-  let finish!: (value: SelectionEventData['bins']) => void;
-  const read = new Promise<SelectionEventData['bins']>((done) => {
+function readResult<T>() {
+  let finish!: (value: T) => void;
+  const read = new Promise<T>((done) => {
     finish = done;
   });
   return { read, finish };
 }
+
+const readBins = () => readResult<SelectionEventData['bins']>();
 
 describe('paged density selection events', () => {
   it('emits after reading the GPU bins', async () => {
@@ -125,6 +134,66 @@ describe('paged density selection events', () => {
     expect(events.emit).toHaveBeenCalledExactlyOnceWith('selected', {
       points: [],
       bins: [current],
+    });
+  });
+
+  it('selects the top occupied pixel and drops a superseded click', async () => {
+    const stale = readResult<typeof bin | null>();
+    const low = readResult<typeof bin | null>();
+    const high = readResult<typeof bin | null>();
+    const pick = vi
+      .fn()
+      .mockReturnValueOnce(stale.read)
+      .mockReturnValueOnce(low.read)
+      .mockReturnValueOnce(high.read);
+    const provider = pagedSelectionEvents(() => undefined, pick);
+    const delivered = readResult<void>();
+    const events = {
+      emit: vi.fn(() => {
+        delivered.finish();
+        return true;
+      }),
+    };
+    const rect = { x: 10, y: 20, height: 30 };
+    const module = { selectPoints: () => [] } as unknown as TraceModule;
+    const first = { index: 0, skip: false, calc: 0, rect, module, trace: {} as FullTrace };
+    const second = { ...first, index: 1, calc: 1 };
+    const host = {
+      events,
+      select: vi.fn(),
+      clearSelection: vi.fn(() => false),
+      entries: vi.fn().mockReturnValueOnce([first]).mockReturnValueOnce([first, second]),
+    };
+    const subplot = {} as SubplotInfo;
+    const drag = { subplot, zone: 'plot', shift: false };
+    const event = {} as PointerEvent;
+    const clickFinder = { count: 0, found: [], subplot: undefined };
+    const click = (px: number, py: number) =>
+      provider.click({ host, clickFinder, px, py }, event, drag, 'closest');
+
+    expect(click(12, 46)).toBe(true);
+    expect(click(13, 45)).toBe(true);
+    expect(pick.mock.calls).toEqual([
+      [0, 0, 2, 4],
+      [0, 0, 3, 5],
+      [1, 1, 3, 5],
+    ]);
+    stale.finish(bin);
+    low.finish(bin);
+    const winner = { ...bin, curveNumber: 1 };
+    high.finish(winner);
+    await delivered.read;
+
+    expect(host.select).toHaveBeenCalledExactlyOnceWith(
+      new Map([
+        [0, []],
+        [1, []],
+      ]),
+    );
+    expect(events.emit).toHaveBeenCalledExactlyOnceWith('selected', {
+      points: [],
+      bins: [winner],
+      event,
     });
   });
 });

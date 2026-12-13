@@ -1376,6 +1376,44 @@ export interface PagedSelectionEvents {
     // (undocumented)
     cancel(events: object): void;
     // (undocumented)
+    click(state: {
+        readonly host: {
+            readonly events: {
+                emit(type: 'selected', event: SelectionEventData): boolean;
+                emit(type: 'deselect', event: undefined): boolean;
+            };
+            entries(subplot: SubplotInfo): readonly {
+                readonly index: number;
+                readonly skip: boolean;
+                readonly calc: unknown;
+                readonly trace: FullTrace;
+                readonly module: TraceModule;
+                readonly rect: {
+                    readonly x: number;
+                    readonly y: number;
+                    readonly height: number;
+                };
+            }[];
+            clearSelection(): boolean;
+            select(selection: ReadonlyMap<number, readonly number[]>): void;
+        };
+        readonly clickFinder: {
+            readonly count: number;
+            readonly found: readonly {
+                readonly point: {
+                    readonly kind?: string;
+                };
+            }[];
+            readonly subplot: SubplotInfo | undefined;
+        };
+        readonly px: number;
+        readonly py: number;
+    }, event: PointerEvent, drag: {
+        readonly subplot: SubplotInfo | undefined;
+        readonly zone: string | undefined;
+        readonly shift: boolean;
+    }, mode: string): boolean;
+    // (undocumented)
     emit(events: {
         emit(type: 'selected', event: SelectionEventData): boolean;
         has(type: 'selected'): boolean;

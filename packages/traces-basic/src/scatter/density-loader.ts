@@ -23,18 +23,6 @@ type DensityModule = typeof import('./density.ts');
 let densityModule: DensityModule | undefined;
 let densityLoading: Promise<DensityModule> | undefined;
 
-/** Load the density code once (a failed load is retried by the next trace that wants it). */
-export function loadDensity(): Promise<DensityModule> {
-  densityLoading ??= import('./density.ts').then(
-    (mod) => (densityModule = mod),
-    (error: unknown) => {
-      densityLoading = undefined;
-      throw error;
-    },
-  );
-  return densityLoading;
-}
-
 /** The trace's `marker.aggregate` (`false` when unset or not a known value). */
 export function aggregateMode(trace: FullTrace): AggregateMode {
   const value = (markerOf(trace) as { aggregate?: unknown }).aggregate;
@@ -49,7 +37,7 @@ export const DENSITY_PAGE_THRESHOLD = 16 * 1024 * 1024;
 /** The overview has no point-level index at this scale, even when configured to use a worker. */
 export function usesPagedDensity(trace: FullTrace, length: number): boolean {
   return (
-    length > DENSITY_PAGE_THRESHOLD && hasMarkers(trace['mode']) && aggregateMode(trace) !== false
+    length > DENSITY_PAGE_THRESHOLD && hasMarkers(trace['mode']) && Boolean(aggregateMode(trace))
   );
 }
 
@@ -106,12 +94,12 @@ export class MarkerDensity {
 
   /** Whether the trace aggregates at all (density may still be off at this zoom). */
   get active(): boolean {
-    return this.#waiting !== undefined || this.#controller !== undefined;
+    return Boolean(this.#waiting || this.#controller);
   }
 
   /** Whether the markers are drawn as density now (or wait for the density code). */
   get dense(): boolean {
-    return this.#waiting !== undefined || (this.#controller?.dense ?? false);
+    return Boolean(this.#waiting || this.#controller?.dense);
   }
 
   /** The density primitive, once created (for tests and inspection). */
@@ -132,7 +120,15 @@ export class MarkerDensity {
     const mod = densityModule;
     if (!mod) {
       if (!this.#waiting) {
-        const ready = loadDensity().then(
+        // Share the import between views, with the next request retrying a failed load.
+        densityLoading ??= import('./density.ts').then(
+          (loaded) => (densityModule = loaded),
+          (error: unknown) => {
+            densityLoading = undefined;
+            throw error;
+          },
+        );
+        const ready = densityLoading.then(
           () => this.#onLoad(),
           (error: unknown) => {
             console.error('[holochart] could not load marker density:', error);

@@ -290,7 +290,11 @@ V2-C3 (marker density aggregation) is P1 in v2. Here it is the headline.
       A script-tag probe verified the box count at the same size. Handling paged results
       in the existing lazy density module kept all 53 size checks within budget. The full
       Chromium interaction suite passed 696 tests with two skipped.
-- [ ] Add click-to-select for paged density bins.
+- [x] Click-to-select on a paged density pixel reports its count in `selected.bins`.
+      Chromium checked clicks before and after hover with 16,777,217 points and confirmed
+      that an empty pixel clears a retained selection. All 20 focused interaction tests and the
+      density visual check passed. The classic script returned the clicked bin with zero source
+      rows. The core-plus-scatter bundle measured 163,746 bytes against its 163,750-byte limit.
 - The broader visual run also flagged `decisiontree/light`. The same 17,275-pixel
   difference reproduced on the pre-density commit `4c108791`.
 - The full Chromium interaction run for unpaged hover passed 693 tests with 2 skipped.

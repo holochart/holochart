@@ -106,7 +106,7 @@ test('paged density hovers and selects GPU bins without a point index', async ({
           y: coordinates,
         },
       ],
-      layout: { xaxis: { range: [0, 1] }, yaxis: { range: [0, 1] } },
+      layout: { xaxis: { range: [0, 1] }, yaxis: { range: [0, 1] }, clickmode: 'event+select' },
     });
     hook.chart.on('hover', ({ points }) => {
       hook.events.push({
@@ -121,6 +121,10 @@ test('paged density hovers and selects GPU bins without a point index', async ({
   });
   const label = page.locator('.holochart-hoverlabel').filter({ visible: true });
   const first = await toPage(page, 0.05, 0.05);
+  // A click can select a paged bin before there is a completed hover read.
+  await page.mouse.click(first.x, first.y);
+  const click = await waitForEvent(page, 'selected');
+  expect(click.payload.points).toEqual([]);
   await page.mouse.move(first.x, first.y);
   const hover = await waitForEvent(page, 'paged-density-hover');
   expect(hover.payload).toMatchObject({
@@ -129,6 +133,10 @@ test('paged density hovers and selects GPU bins without a point index', async ({
     bin: [expect.any(Number), expect.any(Number)],
   });
   await expect(label).toContainText('2 points');
+  const [firstRow, firstColumn] = hover.payload['bin'] as [number, number];
+  expect(click.payload['bins']).toEqual([
+    { curveNumber: 0, row: firstRow, column: firstColumn, count: 2 },
+  ]);
 
   const next = await toPage(page, 0.32, 0.32);
   await events(page, true);
@@ -137,6 +145,12 @@ test('paged density hovers and selects GPU bins without a point index', async ({
   expect(nextHover.payload['count']).toBe(3);
   expect(nextHover.payload['bin']).not.toEqual(hover.payload['bin']);
   await expect(label).toContainText('3 points');
+  const [nextRow, nextColumn] = nextHover.payload['bin'] as [number, number];
+  await page.mouse.click(next.x, next.y);
+  expect((await waitForEvent(page, 'selected')).payload).toMatchObject({
+    points: [],
+    bins: [{ curveNumber: 0, row: nextRow, column: nextColumn, count: 3 }],
+  });
 
   // Keep the bin away from an exact pixel edge where the GPU rounds the projection.
   await callChart(page, 'relayout', { 'xaxis.range': [0, 0.74], 'yaxis.range': [0, 0.74] });
@@ -186,6 +200,12 @@ test('paged density hovers and selects GPU bins without a point index', async ({
   expect(edited.payload['bins']).toEqual([
     { curveNumber: 0, row: expect.any(Number), column: expect.any(Number), count: 3 },
   ]);
+
+  await events(page, true);
+  const empty = await toPage(page, 0.52, 0.52);
+  await page.mouse.click(empty.x, empty.y);
+  await waitForEvent(page, 'deselect');
+  expect((await events(page)).filter(({ name }) => name === 'selected')).toEqual([]);
 });
 
 test('density box and lasso selections include counts for the selected pixels', async ({

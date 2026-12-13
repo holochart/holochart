@@ -717,11 +717,32 @@ export class DensityPrimitive implements Primitive<DensityData> {
     return this.#reader.get({ x, y, frame: this.#binnedKey, refresh });
   }
 
-  async #readBin({ x, y, frame }: DensityRead): Promise<DensityCount | undefined> {
+  async #readBin({
+    x,
+    y,
+    frame,
+  }: Pick<DensityRead, 'x' | 'y' | 'frame'>): Promise<DensityCount | undefined> {
     const pixels = await this.#readCounts(x, y, 1, 1, frame);
     if (!pixels) return undefined;
     const count = pixels.countAt(0, 0);
     return { count: Math.min(count, pixels.limit), limited: count >= pixels.limit };
+  }
+
+  /** Count one selected device pixel independently of the coalesced hover reads. */
+  async selectBin(
+    column: number,
+    row: number,
+    curveNumber: number,
+  ): Promise<SelectionBin | null | undefined> {
+    const frame = this.#binnedKey;
+    if (!frame) return undefined;
+    const pixel = await this.#readBin({ x: column, y: row, frame });
+    if (!pixel || frame !== this.#binnedKey || this.#disposed) return undefined;
+    const { count, limited } = pixel;
+    if (!(count > 0)) return null;
+    return limited
+      ? { curveNumber, row, column, count, countLimited: true }
+      : { curveNumber, row, column, count };
   }
 
   /** Read the existing count texture for a committed paged selection. */
@@ -1049,13 +1070,27 @@ const PIXEL_VIEWS = new WeakMap<
 >();
 
 providePagedSelectionEvents(
-  pagedSelectionEvents((data, ctx, index, query, selections) => {
-    const calc = data as ScatterCalc;
-    const view = PIXEL_VIEWS.get(calc);
-    if (!view || calc.length <= DENSITY_PAGE_THRESHOLD) return undefined;
-    const regions = densitySelectionQueries(ctx, query, selections);
-    return view.primitive.selectBins(regions, ctx.transform, view.size.pixelRatio, index);
-  }),
+  pagedSelectionEvents(
+    (data, ctx, index, query, selections) => {
+      const calc = data as ScatterCalc;
+      const view = PIXEL_VIEWS.get(calc);
+      if (!view || calc.length <= DENSITY_PAGE_THRESHOLD) return undefined;
+      const regions = densitySelectionQueries(ctx, query, selections);
+      return view.primitive.selectBins(regions, ctx.transform, view.size.pixelRatio, index);
+    },
+    (data, index, px, py) => {
+      const calc = data as ScatterCalc;
+      const view = PIXEL_VIEWS.get(calc);
+      if (!view || calc.length <= DENSITY_PAGE_THRESHOLD) return undefined;
+      const { width, height, pixelRatio } = view.size;
+      if (px < 0 || py < 0 || px >= width || py >= height) return undefined;
+      return view.primitive.selectBin(
+        Math.floor(px * pixelRatio),
+        Math.floor(py * pixelRatio),
+        index,
+      );
+    },
+  ),
 );
 
 /** Hit the visible device-pixel bin. Undefined delegates to ordinary point hover. */

@@ -26,6 +26,7 @@ import {
 import type { ChartPoint } from '../../events.ts';
 import { type Found, buildPoint } from '../hover.ts';
 import { emitSelection } from './selection.ts';
+import { pagedSelection } from '../selection-event.ts';
 
 export function onDown(state: InteractionState, e: PointerEvent): void {
   local(state, e);
@@ -349,7 +350,6 @@ export function emitClick(
   const mode = hovermode(state);
   if (!mode || (!s.clickEvent && !s.clickSelect)) return;
   const finder = state.clickFinder;
-  finder.reset();
   finder.find(
     host.subplots(),
     state.entriesFor,
@@ -359,14 +359,16 @@ export function emitClick(
     s.hoverdistance,
     host.domainEntries?.(),
   );
-  const points: ChartPoint[] = [];
-  for (let i = 0; i < finder.count; i++) {
-    const f = finder.found[i] as Found;
-    points.push(buildPoint(f.entry, f.point, true));
+  if (s.clickEvent && finder.count) {
+    const points: ChartPoint[] = [];
+    for (let i = 0; i < finder.count; i++) {
+      const f = finder.found[i] as Found;
+      points.push(buildPoint(f.entry, f.point, true));
+    }
+    host.events.emit('click', { points, event: e });
   }
-  if (s.clickEvent && points.length > 0) host.events.emit('click', { points, event: e });
-  if (!s.clickSelect) return;
-  if (points.length === 0) {
+  if (!s.clickSelect || pagedSelection?.click(state, e, drag, mode)) return;
+  if (!finder.count) {
     if (drag.zone === 'plot' && host.clearSelection()) host.events.emit('deselect', undefined);
     return;
   }
@@ -388,8 +390,7 @@ export function emitClick(
   if (next.size === 0) return;
   if (drag.shift) {
     for (const [index, list] of next) {
-      const prev = host.selection(index) ?? [];
-      const set = new Set(prev);
+      const set = new Set(host.selection(index) ?? []);
       for (const p of list) {
         if (set.has(p)) set.delete(p);
         else set.add(p);
