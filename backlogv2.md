@@ -503,7 +503,8 @@ and a 1M-point flatbush build takes 148 ms on the main thread (`docs/perf/`).
       source point from native picking and discarding the superseded hover refresh.
       The related Chromium interaction run passed 109 cases. Four visual comparisons,
       five classic bundle checks and all size gates passed.
-      Moving-frame graph link caches and generic CPU-picking dispatch remain open.
+      Generic CPU-picking dispatch and graph link preparation for frames that rebuild the whole
+      geometry remain open.
 
       Graph node indices now prepare after resolved calc through the same graph worker connection
       and hosted URL as layouts. Private copies retain original coordinates; filtering hidden
@@ -535,6 +536,17 @@ and a 1M-point flatbush build takes 148 ms on the main thread (`docs/perf/`).
       comparisons and completed 71 graph-related interaction cases. One layout test timed out
       during browser context setup and passed on retry. The repository-wide bundle-size check
       still reports the pre-existing core + scatter and basic overruns from BW-08.
+
+      Graph drag follow-up (2026-12-13): when a drag patches a small set of edges, hover keeps
+      the existing grid and checks the moved links against their current geometry. The grid falls
+      back to a rebuild after more than 128 changed links. Tests found moved links beyond the old
+      bounds and confirmed that their old positions no longer pick. In a synthetic 25,000-link
+      test with 50 edits per run, median grid work fell from 8–17 ms to under 0.01 ms across
+      three runs. This measures the grid query and preparation, separate from drawing latency.
+      Scoped verification passed 515 tests and the visual run passed 41 comparisons with two
+      skips. Chromium passed 79 interaction cases in the broad run. The worker responsiveness
+      case timed out there and passed on its own with the same latency assertions. All 67 size
+      gates and the API checks passed. Core plus graph is 223.71 kB against its 242 kB limit.
 
       Local validation (2026-10-12): all 9,070 tests in 648 files pass with every coverage
       gate. The runtime-scoped 1,262-test run passes all per-module gates (99.22% lines,

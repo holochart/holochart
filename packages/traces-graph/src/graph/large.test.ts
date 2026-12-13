@@ -25,10 +25,11 @@ import { registerGraphLayout } from '../layout/index.ts';
 import type { LayoutResult } from '../layout/types.ts';
 import type { GraphCalc } from './calc.ts';
 import { dragKind } from './drag.ts';
-import { frameOf } from './frame.ts';
+import { frameOf, showFrame } from './frame.ts';
 import { distanceToLink } from './geometry.ts';
 import { graphHitAt, LINK_INDEX_MIN, LINK_REACH } from './hover.ts';
 import { graph } from './index.ts';
+import { linkIndexOf } from './link-index.ts';
 import { drawnLinks } from './links.ts';
 import { LOD, lodOf } from './lod.ts';
 import { SETTLE_MS } from './plot.ts';
@@ -1143,6 +1144,43 @@ describe('graph view: level of detail', () => {
 });
 
 describe('graph hover: links through the spatial index', () => {
+  it('uses the original grid across drag frames and finds moved links outside its bounds', () => {
+    const count = LINK_INDEX_MIN + 1;
+    const { calc, trace } = build({
+      node: {
+        x: Array.from({ length: count }, (_, i) => 40 * i),
+        y: Array(count).fill(0),
+        size: 6,
+      },
+      link: {
+        source: Array.from({ length: count - 1 }, (_, i) => i),
+        target: Array.from({ length: count - 1 }, (_, i) => i + 1),
+        curve: 0,
+      },
+    });
+    const hit = (x: number, y: number) =>
+      graphHitAt(calc, trace, { px: x, py: y, xl: x, yl: y, distance: 3 }, { transform: IDENTITY });
+    expect(hit(20, 0)).toMatchObject({ kind: 'link', k: 0 });
+    const original = drawnLinks(calc, trace, 1, 1).geometry;
+    const near = vi.spyOn(linkIndexOf(original), 'near');
+    const move = (node: number, to: number) => {
+      const { x, y, routes, hidden, stamp } = frameOf(calc);
+      const nextY = y.slice();
+      nextY[node] = to;
+      showFrame(calc, { x, y: nextY, routes, hidden, moved: { from: stamp, nodes: [node] } });
+    };
+
+    move(0, 100);
+    expect(hit(20, 50)).toMatchObject({ kind: 'link', k: 0 });
+    expect(hit(20, 0)).toBeUndefined();
+    expect(hit(60, 0)).toMatchObject({ kind: 'link', k: 1 });
+
+    move(count - 1, 200);
+    expect(hit(20, 50)).toMatchObject({ kind: 'link', k: 0 });
+    expect(hit((count - 1.5) * 40, 100)).toMatchObject({ kind: 'link', k: count - 2 });
+    expect(near).toHaveBeenCalledTimes(5);
+  });
+
   it('finds the link measuring every link finds, on a graph large enough for the index', () => {
     let state = 12345;
     const next = (): number => {

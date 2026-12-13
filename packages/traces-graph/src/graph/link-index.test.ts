@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { buildLinkGeometry, distanceToLink, type LinkGeometry } from './geometry.ts';
-import { buildLinkIndex, useLinkIndex } from './link-index.ts';
+import { buildLinkIndex, linkIndexOf, retainLinkIndex, useLinkIndex } from './link-index.ts';
 import { prepareLinkIndexSteps } from './link-index-build.ts';
 import { createLinkIndexHost, graphLinkIndexInWorker } from '../worker/link-index-client.ts';
 
@@ -96,6 +96,20 @@ const CASES = [
 ] as const;
 
 describe('buildLinkIndex', () => {
+  it('rebuilds the grid when too many links changed', () => {
+    const baseline = geometryOf(1500, 2000, 2, 'local');
+    const originalQuery = vi.spyOn(linkIndexOf(baseline), 'near');
+    const next = { ...baseline, x: baseline.x.map((x) => x + 1200) };
+    retainLinkIndex(
+      baseline,
+      next,
+      Array.from({ length: 129 }, (_, i) => i),
+    );
+    const expected = buildLinkIndex(next).near(1250, 300, 10, 10);
+    expect(linkIndexOf(next).near(1250, 300, 10, 10)).toEqual(expected);
+    expect(originalQuery).not.toHaveBeenCalled();
+  });
+
   it('yields within a single long route, and adopts a transferable grid in sliced fallback', async () => {
     const x = Float64Array.from({ length: 12_000 }, (_, i) => i);
     const y = Float64Array.from(x, (i) => i % 17);

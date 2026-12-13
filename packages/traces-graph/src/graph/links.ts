@@ -22,6 +22,7 @@ import {
   type LinkGeometryInput,
 } from './geometry.ts';
 import { nodePlacements } from './labels.ts';
+import { retainLinkIndex } from './link-index.ts';
 import { lodOf } from './lod.ts';
 import { arrowSizes, linkCurves, linkWidths, part } from './style.ts';
 
@@ -123,7 +124,8 @@ export function drawnLinks(
   };
   // The frame before, with a few nodes moved: only their links are placed again.
   const moved = frame.moved;
-  const patched =
+  let patched: LinkGeometry | undefined;
+  if (
     moved &&
     previous &&
     previous.trace === trace &&
@@ -133,8 +135,11 @@ export function drawnLinks(
     previous.routes === frame.routes &&
     previous.hidden === frame.hidden &&
     !geometryStale(previous.geometry, scaleX, scaleY)
-      ? patchLinkGeometry(previous.geometry, input, linksAt(model, moved.nodes))
-      : undefined;
+  ) {
+    const changed = linksAt(model, moved.nodes);
+    patched = patchLinkGeometry(previous.geometry, input, changed);
+    if (patched) retainLinkIndex(previous.geometry, patched, changed);
+  }
   const geometry = patched ?? buildLinkGeometry(input);
   const built: DrawnLinks = {
     trace,

@@ -10,10 +10,39 @@ export const LINK_INDEX_MIN = 500;
 
 export const linkIndices = new WeakMap<LinkIndexInput, LinkIndex>();
 
-/** A new drawn geometry gets its own grid, even when a drag reuses its coordinate buffers. */
+// Bound the extra exact distance checks when a series of edits changes many links.
+const MAX_MOVED_LINKS = 128;
+interface MovedLinkIndex {
+  readonly base: LinkIndex;
+  readonly links: ReadonlySet<number>;
+}
+const movedLinkIndices = new WeakMap<LinkIndexInput, MovedLinkIndex>();
+
+/** Keep an existing grid for the links a geometry patch did not change. */
+export function retainLinkIndex(
+  previous: LinkIndexInput,
+  geometry: LinkIndexInput,
+  changed: readonly number[],
+): void {
+  const inherited = movedLinkIndices.get(previous);
+  const base = inherited?.base ?? linkIndices.get(previous);
+  if (!base) return;
+  const links = new Set(inherited?.links);
+  for (const link of changed) {
+    links.add(link);
+    if (links.size > MAX_MOVED_LINKS) return;
+  }
+  movedLinkIndices.set(geometry, { base, links });
+}
+
+/** Reuse a grid for patched geometry or build one on the first query. */
 export function linkIndexOf(geometry: LinkIndexInput): LinkIndex {
   let index = linkIndices.get(geometry);
-  if (!index) linkIndices.set(geometry, (index = buildLinkIndex(geometry)));
+  if (!index) {
+    const moved = movedLinkIndices.get(geometry);
+    index = moved ? useMovedLinkIndex(moved) : buildLinkIndex(geometry);
+    linkIndices.set(geometry, index);
+  }
   return index;
 }
 
@@ -21,8 +50,8 @@ export function linkIndexOf(geometry: LinkIndexInput): LinkIndex {
 export interface LinkIndex {
   /**
    * The links with a point within the box around (`x`, `y`) that reaches `rx` and `ry` along the
-   * two axes (linear units): every such link, and maybe a few more of the cells around. Each
-   * link once, in no particular order. The array is reused by the next call.
+   * two axes (linear units): every such link, plus candidates from neighboring cells or recent
+   * geometry edits. Each link once, in no particular order. The array is reused by the next call.
    */
   near(x: number, y: number, rx: number, ry: number): Uint32Array;
   /** Cells along x and y. */
@@ -30,6 +59,27 @@ export interface LinkIndex {
   readonly rows: number;
   /** Entries in the cells, for tests and measurements. */
   readonly entries: number;
+}
+
+function useMovedLinkIndex({ base, links }: MovedLinkIndex): LinkIndex {
+  let found = new Uint32Array(0);
+  return {
+    columns: base.columns,
+    rows: base.rows,
+    entries: base.entries,
+    near(x, y, rx, ry) {
+      const candidates = base.near(x, y, rx, ry);
+      const capacity = candidates.length + links.size;
+      if (found.length < capacity) found = new Uint32Array(capacity);
+      let n = 0;
+      for (const link of candidates) {
+        if (!links.has(link)) found[n++] = link;
+      }
+      // A moved link may be outside the original grid. Hover tests its current geometry.
+      for (const link of links) found[n++] = link;
+      return found.subarray(0, n);
+    },
+  };
 }
 
 /** Build the native grid on first use, using the same algorithm as the worker. */
