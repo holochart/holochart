@@ -1,7 +1,7 @@
 /**
- * The three.js classes and constants the `holochart-3d.iife.min.js` add-on uses (ADR-015). The
- * add-on bundles no three.js of its own: its `import … from 'three'` resolve to this module of the
- * main script (`Holochart.__iife.three`), so there is one three.js per page (`instanceof`, shared
+ * The three.js classes and constants the classic add-ons use (ADR-015). The add-ons bundle no
+ * three.js of their own. Their `import … from 'three'` resolves to the main script's
+ * `Holochart.__iife.three`, so there is one three.js per page (`instanceof`, shared
  * caches and renderer state keep working).
  *
  * Only these names are shared, not the whole namespace, so the 2D script keeps tree-shaking three:
@@ -22,12 +22,14 @@ export {
   CustomBlending,
   Data3DTexture,
   DataTexture,
+  DataUtils,
   DepthTexture,
   DirectionalLight,
   DoubleSide,
   DynamicDrawUsage,
   EqualStencilFunc,
   EquirectangularReflectionMapping,
+  Float16BufferAttribute,
   Float32BufferAttribute,
   FloatType,
   FrontSide,
@@ -64,6 +66,7 @@ export {
   PMREMGenerator,
   Points,
   Quaternion,
+  Raycaster,
   RedFormat,
   RGBADepthPacking,
   ReplaceStencilOp,

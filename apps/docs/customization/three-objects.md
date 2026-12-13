@@ -84,7 +84,8 @@ chart element's CSS px, from its top-left corner. Each hit carries:
 
 The code that places and picks objects is a small chunk that loads with the first `addObject`.
 Until it has loaded (usually before the next frame), nothing is drawn and `objectsAt` returns
-an empty list. Image export waits for it.
+an empty list. Image export waits for it. If you self-host the script-tag build, serve
+`holochart-objects.iife.min.js` alongside `holochart.iife.min.js`.
 
 ```ts
 el.addEventListener('pointermove', (event) => {

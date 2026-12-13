@@ -1660,6 +1660,14 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     cause:
       'V3-AG3 lazily loads the 372-byte Node adapter for tile-map descriptions. The adapter checks the input before running defaults, calculation, and description in Node.',
   },
+  {
+    id: 'iife-objects',
+    from: 'new',
+    to: '4 kB',
+    date: '2026-12-13',
+    cause:
+      'V3-D2 projected line clipping took the main classic script from 711,568 to 712,848 gzipped bytes. The classic build now fetches placement and picking on first use, as ESM already did. The 4 kB gate measures the new companion.',
+  },
 ];
 
 /** Fewest characters a cause can have and still say what grew. */

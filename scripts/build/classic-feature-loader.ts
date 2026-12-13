@@ -7,6 +7,7 @@ const raster = /[\\/]runtime[\\/]src[\\/]export[\\/]raster-loader\.ts$/;
 const csv = /[\\/]runtime[\\/]src[\\/]export[\\/]csv-loader\.ts$/;
 const status = /[\\/]components[\\/]src[\\/]modebar[\\/]plot-export-status-loader\.ts$/;
 const selection = /[\\/]components[\\/]src[\\/]selections[\\/]loader\.ts$/;
+const objects = /[\\/]runtime[\\/]src[\\/]pipeline[\\/]objects\.ts$/;
 const helper = fileURLToPath(
   new URL('../../packages/holochart/src/iife/companion.ts', import.meta.url),
 );
@@ -17,6 +18,21 @@ const exportLoader = 'holochart:load-classic-raster';
 export function classicFeatureLoaderPlugin() {
   return {
     name: 'holochart:classic-feature-loader',
+    transform: {
+      filter: { id: objects },
+      handler(code: string) {
+        const placement = /(?<!typeof )import\('\.\/objects-place\.ts'\)/g;
+        if ([...code.matchAll(placement)].length !== 1)
+          throw new Error('Expected one object placement import for the classic companion.');
+        return {
+          code: `${code.replace(placement, (call) => '__hcLoadObjects()'.padEnd(call.length))}
+            import { companion as __hcCompanion } from ${fromHelper};
+            const __hcObjects = __hcCompanion('objects', 'HolochartObjects');
+            const __hcLoadObjects = async () => globalThis.HolochartObjects ?? __hcObjects.load();`,
+          map: null,
+        };
+      },
+    },
     resolveId(id: string) {
       if (id === exportLoader) return `\0${id}`;
     },
