@@ -965,12 +965,13 @@ class GraphView implements TraceView<GraphCalc> {
     const drawn = drawnLinks(calc, trace, t.scaleX, t.scaleY);
     this.#drawn = drawn;
     const { geometry } = drawn;
+    const moving = drawn.stamp !== 0 && !frameOf(calc).moved;
     const prepareIndex =
-      drawn.stamp === 0 &&
+      (drawn.stamp === 0 || moving) &&
       prepareGraphLinks.has(calc) &&
       ctx.fullLayout._staticPlot !== true &&
       partHoverinfo(trace, 'link') !== 'skip';
-    this.#linkIndex.update(prepareIndex ? geometry : undefined);
+    this.#linkIndex.update(prepareIndex ? geometry : undefined, prepareIndex && moving);
     this.#linkColors = this.#colorsOf(ctx);
     this.#halves = calc.secondary ? splitGeometry(geometry, calc.secondary) : undefined;
     const rest = this.#halves?.rest ?? geometry;

@@ -9,6 +9,10 @@ import {
 export const LINK_INDEX_MIN = 500;
 
 export const linkIndices = new WeakMap<LinkIndexInput, LinkIndex>();
+export const movingLinkIndices = new WeakMap<
+  LinkIndexInput,
+  (rx: number, ry: number) => LinkIndex | undefined
+>();
 
 // Bound the extra exact distance checks when a series of edits changes many links.
 const MAX_MOVED_LINKS = 128;
@@ -44,6 +48,58 @@ export function linkIndexOf(geometry: LinkIndexInput): LinkIndex {
     linkIndices.set(geometry, index);
   }
   return index;
+}
+
+/** A moving frame can scan its current links while a reference grid is being prepared. */
+export function linkIndexForHover(
+  geometry: LinkIndexInput,
+  rx: number,
+  ry: number,
+): LinkIndex | undefined {
+  const moving = movingLinkIndices.get(geometry);
+  return moving ? moving(rx, ry) : linkIndexOf(geometry);
+}
+
+/** Reuse a reference grid when the paths have the same topology and a small displacement. */
+export function expandLinkIndex(
+  reference: LinkIndexInput,
+  current: LinkIndexInput,
+  index: LinkIndex,
+  rx: number,
+  ry: number,
+): LinkIndex | undefined {
+  if (
+    reference.offsets.length !== current.offsets.length ||
+    reference.x.length !== current.x.length
+  )
+    return;
+  for (let i = 0; i < current.offsets.length; i++) {
+    if (current.offsets[i] !== reference.offsets[i]) return;
+  }
+  let dx = 0;
+  let dy = 0;
+  for (let i = 0; i < current.x.length; i++) {
+    const ax = reference.x[i]!,
+      ay = reference.y[i]!,
+      bx = current.x[i]!,
+      by = current.y[i]!;
+    const a = Number.isFinite(ax) && Number.isFinite(ay);
+    const b = Number.isFinite(bx) && Number.isFinite(by);
+    if (a !== b) return;
+    if (a) {
+      dx = Math.max(dx, Math.abs(bx - ax));
+      dy = Math.max(dy, Math.abs(by - ay));
+      if (dx > 2 * rx || dy > 2 * ry) return;
+    }
+  }
+  // A point on a segment moves by at most the largest displacement of its endpoints on each
+  // axis. Widening the reference query by that amount preserves every current candidate.
+  return {
+    columns: index.columns,
+    rows: index.rows,
+    entries: index.entries,
+    near: (x, y, xReach, yReach) => index.near(x, y, xReach + dx, yReach + dy),
+  };
 }
 
 /** The index of one geometry. */

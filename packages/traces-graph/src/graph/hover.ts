@@ -40,7 +40,7 @@ import {
   type GraphHit,
   type GraphPathInfo,
 } from './highlight.ts';
-import { LINK_INDEX_MIN, linkIndexOf } from './link-index.ts';
+import { LINK_INDEX_MIN, linkIndexForHover } from './link-index.ts';
 import { arrowsOf, drawnLinks, type DrawnLinks } from './links.ts';
 import { lodOf } from './lod.ts';
 import { graphSpatial as spatial } from './spatial.ts';
@@ -369,10 +369,15 @@ export function graphHitAt(
   };
   const sx = Math.abs(t.scaleX);
   const sy = Math.abs(t.scaleY);
+  let candidates: Uint32Array | undefined;
   if (calc.model.links >= LINK_INDEX_MIN && sx > 0 && sy > 0) {
     // Only the links of the grid cells around the pointer (`link-index.ts`).
     const reach = maxWidthOf(drawn) / 2 + limit;
-    const candidates = linkIndexOf(geometry).near(query.xl, query.yl, reach / sx, reach / sy);
+    const rx = reach / sx;
+    const ry = reach / sy;
+    candidates = linkIndexForHover(geometry, rx, ry)?.near(query.xl, query.yl, rx, ry);
+  }
+  if (candidates) {
     for (let j = 0; j < candidates.length; j++) test(candidates[j]!);
   } else {
     for (let k = 0; k < calc.model.links; k++) test(k);

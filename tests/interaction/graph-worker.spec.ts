@@ -248,6 +248,12 @@ test('uses the standalone packaged worker under a strict same-origin CSP without
       const { linkIndices } = (await import(
         /* @vite-ignore */ `${root}/traces-graph/src/graph/link-index.ts`
       )) as typeof import('../../packages/traces-graph/src/graph/link-index.ts');
+      const { showFrame } = (await import(
+        /* @vite-ignore */ `${root}/traces-graph/src/graph/frame.ts`
+      )) as typeof import('../../packages/traces-graph/src/graph/frame.ts');
+      const { graphHoverPoints } = (await import(
+        /* @vite-ignore */ `${root}/traces-graph/src/graph/hover.ts`
+      )) as typeof import('../../packages/traces-graph/src/graph/hover.ts');
       const container = document.body.appendChild(document.createElement('div'));
       const count = 520;
       const chart = createChart(container, {
@@ -296,15 +302,53 @@ test('uses the standalone packaged worker under a strict same-origin CSP without
             : 'The test could not read the view’s current link geometry',
         );
       }
+      async function move(dy: number, width: number) {
+        const calc = chart.getCalcdata(
+          0,
+        ) as import('../../packages/traces-graph/src/graph/calc.ts').GraphCalc;
+        showFrame(calc, {
+          x: calc.x,
+          y: calc.y.map((y) => y + dy),
+          hidden: calc.hidden,
+          routes: calc.routes,
+        });
+        await chart.restyle({ 'link.width': width });
+        const drawn = current();
+        if (!drawn?.stamp) throw new Error('The view did not draw the moving frame');
+        const subplot = chart.subplots.get('xy')!;
+        const { transform } = subplot;
+        const xl = 5,
+          yl = calc.y[0]! + dy;
+        const hit = graphHoverPoints(
+          calc,
+          chart.fullData[0]!,
+          {
+            mode: 'closest',
+            distance: 10,
+            xl,
+            yl,
+            px: xl * transform.scaleX + transform.offsetX,
+            py: yl * transform.scaleY + transform.offsetY,
+          },
+          { fullLayout: chart.fullLayout!, xaxis: subplot.xaxis, yaxis: subplot.yaxis, transform },
+        )[0];
+        return { hit: [hit?.kind, hit?.pointIndex], prepared: linkIndices.has(drawn.geometry) };
+      }
       try {
         await chart.ready;
         const first = await waitForGrid();
         await chart.relayout({ 'xaxis.range': [-2, 20] });
         const zoomed = await waitForGrid(first);
+        const nearby = await move(0.5, 2);
+        const distant = await move(60, 3);
+        const refreshed = await waitForGrid(zoomed);
         return {
           attached: first.geometry.x.byteLength > 0 && zoomed.geometry.y.byteLength > 0,
           first: [...linkIndices.get(first.geometry)!.near(5, 0, 0.05, 0.05)],
           zoomed: [...linkIndices.get(zoomed.geometry)!.near(5, 0, 0.05, 0.05)],
+          nearby,
+          distant,
+          refreshed: [...linkIndices.get(refreshed.geometry)!.near(5, 60, 0.05, 0.05)],
         };
       } finally {
         chart.destroy();
@@ -313,7 +357,14 @@ test('uses the standalone packaged worker under a strict same-origin CSP without
     },
     `/@fs${path.resolve(import.meta.dirname, '../../packages')}`,
   );
-  expect(links).toEqual({ attached: true, first: [0], zoomed: [0] });
+  expect(links).toEqual({
+    attached: true,
+    first: [0],
+    zoomed: [0],
+    nearby: { hit: ['link', 0], prepared: true },
+    distant: { hit: ['link', 0], prepared: false },
+    refreshed: [0],
+  });
   expect(page.workers().some((worker) => worker.url().includes('dist/link-index-worker.js'))).toBe(
     true,
   );

@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { buildLinkGeometry, distanceToLink, type LinkGeometry } from './geometry.ts';
-import { buildLinkIndex, linkIndexOf, retainLinkIndex, useLinkIndex } from './link-index.ts';
+import {
+  buildLinkIndex,
+  expandLinkIndex,
+  linkIndexOf,
+  retainLinkIndex,
+  useLinkIndex,
+} from './link-index.ts';
 import { prepareLinkIndexSteps } from './link-index-build.ts';
 import { createLinkIndexHost, graphLinkIndexInWorker } from '../worker/link-index-client.ts';
 
@@ -96,6 +102,50 @@ const CASES = [
 ] as const;
 
 describe('buildLinkIndex', () => {
+  it('finds curved links after every vertex moves on a frame with a reversed axis', () => {
+    const reference = geometryOf(400, 1500, 6, 'curved', [-2, 1.5]);
+    const moving = {
+      ...reference,
+      x: reference.x.map((x, i) => x + 3 * Math.sin(i)),
+      y: reference.y.map((y, i) => y + 4 * Math.cos(i)),
+    };
+    const transform = { scaleX: -2, scaleY: 1.5, offsetX: 13, offsetY: -4 };
+    const reach = 7;
+    const rx = reach / Math.abs(transform.scaleX),
+      ry = reach / Math.abs(transform.scaleY);
+    const grid = expandLinkIndex(reference, moving, buildLinkIndex(reference), rx, ry);
+    expect(grid).toBeDefined();
+    const next = random(12);
+    let hits = 0;
+    for (let i = 0; i < 80; i++) {
+      const k = Math.floor(next() * moving.x.length);
+      const x = moving.x[k]! + next(),
+        y = moving.y[k]! + next();
+      const px = x * transform.scaleX + transform.offsetX;
+      const py = y * transform.scaleY + transform.offsetY;
+      const exact = scan(moving, px, py, reach, transform);
+      const candidates = new Set(grid!.near(x, y, rx, ry));
+      expect(exact.within.every((link) => candidates.has(link))).toBe(true);
+      hits += exact.within.length;
+    }
+    expect(hits).toBeGreaterThan(80);
+  });
+
+  it('rejects a reference when path boundaries or a gap change', () => {
+    const reference = {
+      x: Float64Array.of(0, 1, 2, 3, 4),
+      y: Float64Array.of(0, NaN, 0, 0, 0),
+      offsets: Uint32Array.of(0, 3, 5),
+    };
+    const index = buildLinkIndex(reference);
+    expect(
+      expandLinkIndex(reference, { ...reference, offsets: Uint32Array.of(0, 2, 5) }, index, 1, 1),
+    ).toBeUndefined();
+    expect(
+      expandLinkIndex(reference, { ...reference, y: new Float64Array(5) }, index, 1, 1),
+    ).toBeUndefined();
+  });
+
   it('rebuilds the grid when too many links changed', () => {
     const baseline = geometryOf(1500, 2000, 2, 'local');
     const originalQuery = vi.spyOn(linkIndexOf(baseline), 'near');

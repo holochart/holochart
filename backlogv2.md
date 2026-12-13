@@ -387,7 +387,7 @@ in eight warning comments was refreshed; exported signatures are unchanged.
 
 Acceptance: no file under `runtime/src` exceeds about 800 lines and the API report diff is empty.
 
-### V2-B2 — Async calc contract and worker calc · P0 · XL · In progress (2026-10-11)
+### V2-B2 — Async calc contract and worker calc · P0 · XL · In progress (2026-12-13)
 
 At `v1.0`, `TraceModule.calc` returned `Calc`, not a promise; the only async hook was
 `ctx.recalc()` (`packages/runtime/src/contracts/trace.ts`). `config.worker` is declared "Run the calc
@@ -408,8 +408,8 @@ and a 1M-point flatbush build takes 148 ms on the main thread (`docs/perf/`).
       settling hands earlier callers to a newer pending calc. `toImage` waits for the offscreen
       chart's own calc and captures the figure independently of live work. Synchronous traces keep
       their original microtask/frame timing; `SyncTraceModule` preserves the narrower return type
-      for built-in modules whose calc other modules call directly. The algorithm migrations
-      below remain open. A later failed calc now invalidates the entire partial batch: even
+      for built-in modules whose calc other modules call directly. A later failed calc now
+      invalidates the entire partial batch: even
       traces that computed before the failure retry on the next update. A style-only request
       cannot reuse old geometry. Dirty traces report no calcdata while computation is pending;
       category-order second passes invalidate every affected trace before any await.
@@ -422,7 +422,8 @@ and a 1M-point flatbush build takes 148 ms on the main thread (`docs/perf/`).
       are tested; an explicitly moved input is never retried after worker loss. Progress snapshots
       preserve an algorithm's live buffers. A packaged standalone graph worker runs with
       `worker-src 'self'`, `script-src 'self'`, and no blob/eval allowance.
-- [ ] Move isosurface, volume, streamtube, 2D binning, contour and the hover index build onto it.
+- [x] Move isosurface, volume, streamtube, 2D binning, contour and the hover index build onto it.
+      The worker default and end-to-end first-draw acceptance remain open below.
 
       `histogram2d` now uses the host when `config.worker` is true, or under `auto` at 100k
       samples. The default remains false. Automatic bin sizes, shared groups, aggregation,
@@ -503,7 +504,6 @@ and a 1M-point flatbush build takes 148 ms on the main thread (`docs/perf/`).
       source point from native picking and discarding the superseded hover refresh.
       The related Chromium interaction run passed 109 cases. Four visual comparisons,
       five classic bundle checks and all size gates passed.
-      Graph link preparation for frames that rebuild the whole geometry remains open.
 
       Generic 2D picker follow-up (2026-12-13): promise-returning
       picks prepare indexes for sources of at least 1M points. The full chart bundle uses the
@@ -538,7 +538,21 @@ and a 1M-point flatbush build takes 148 ms on the main thread (`docs/perf/`).
       host, transfers private copies of the drawn geometry and returns the packed grid. The
       view cancels superseded jobs and uses the native index for animated or dragged frames
       and for hover before the result arrives. Where the worker cannot start, grid preparation
-      yields between slices. Link indexes for moving frames remain open.
+      yields between slices.
+
+      Moving graph link follow-up (2026-12-13): when a worker-enabled graph redraws all its paths,
+      hover can reuse a nearby frame’s grid. It expands the query by the largest vertex movement
+      in each axis and measures distances on the drawn paths. A large move or a topology change
+      uses a direct scan while one fresh grid is prepared. New frames share that pending request.
+      Chromium verified a nearby and a distant move with the packaged worker under strict CSP.
+      In three local Node runs over 25,000 links, median preparation and query time was
+      0.83–0.93 ms with reuse and 7.12–7.82 ms when rebuilding the grid. The measurement covers
+      index preparation and candidate lookup after geometry exists. Scoped verification passed
+      518 tests. Pinned Chromium passed 64 graph-related interaction cases and 72 visual
+      comparisons, with 11 visual skips. Two interaction cases and three visual cases needed
+      isolated reruns after a dev-server reload or startup timeout. The packaged headless check,
+      all 36 API reports and all 122 size limits passed. Core plus graph was 224.1 kB gzipped
+      against a 242 kB limit.
 
       The packaged layout worker stays at 34,957 of 35,000 gzipped bytes. The companion is
       2,026 of 2,200 bytes and its lazy client is 642 of 850 bytes. Combining both tasks in the
