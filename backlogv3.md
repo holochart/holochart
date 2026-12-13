@@ -303,6 +303,11 @@ Acceptance: the V3-W1 10M scenarios run at ≥ 50 fps pan on the M-series machin
 the integrated-graphics laptop; 100M runs on the M-series machine. These reference-device
 checks remain open.
 
+Local integrated GPU check (2026-12-13). The 10M density view on Linux with Radeon 610M
+and Chromium 159 panned at 57.7, 58.3 and 37.7 fps across three runs. Median wheel-zoom
+was 21.6 fps, and median post-drag settle was 1.06 s. These are desktop measurements taken
+while the host was busy. The raw reports are retained in the local check directory.
+
 Measured 2026-12-06 on the Linux dev machine while it was busy (load average above 40). Not the
 reference machines, so the numbers are not published:
 
