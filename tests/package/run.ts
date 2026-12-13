@@ -14,14 +14,19 @@ export function fixtureDir(name: string): string {
  * Run `command` in fixture `name` (a binary of its own `node_modules/.bin`, or `node`); throws
  * with the output when it fails, and returns the output otherwise.
  */
-export function runIn(name: string, command: string, args: readonly string[]): string {
+export function runIn(
+  name: string,
+  command: string,
+  args: readonly string[],
+  timeout = 110_000,
+): string {
   const cwd = fixtureDir(name);
   const bin = command === 'node' ? process.execPath : join(cwd, 'node_modules/.bin', command);
   const result = spawnSync(bin, args, {
     cwd,
     encoding: 'utf8',
     env: { ...withoutNpmConfig(process.env), NEXT_TELEMETRY_DISABLED: '1' },
-    timeout: 110_000,
+    timeout,
   });
   const output = `${result.stdout ?? ''}${result.stderr ?? ''}`.trim();
   if (result.error) throw result.error;
