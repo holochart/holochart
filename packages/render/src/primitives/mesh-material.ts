@@ -22,12 +22,6 @@ import {
   Color,
   DataTexture,
   MeshBasicMaterial,
-  MeshLambertMaterial,
-  MeshMatcapMaterial,
-  MeshPhongMaterial,
-  MeshPhysicalMaterial,
-  MeshStandardMaterial,
-  MeshToonMaterial,
   NearestFilter,
   RedFormat,
   SRGBColorSpace,
@@ -37,6 +31,14 @@ import {
   type Vector3,
 } from 'three';
 import { shininessFromRoughness, type MeshLighting } from './lighting.ts';
+import {
+  MeshLambertMaterial,
+  MeshMatcapMaterial,
+  MeshPhongMaterial,
+  MeshPhysicalMaterial,
+  MeshStandardMaterial,
+  MeshToonMaterial,
+} from './three-3d-constructors.ts';
 
 /** `trace.material.type`. */
 export type MeshMaterialType =

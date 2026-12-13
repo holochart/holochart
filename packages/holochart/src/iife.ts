@@ -4,7 +4,8 @@
  * and is not API: the handle `Holochart.__iife` (`iife/host.ts`) and the packages' `@internal`
  * exports the 3D code imports (`iife/addon-shared.ts`).
  */
-import { provideLazy3D, type IIFEHost } from './iife/host.ts';
+import { companion } from './iife/companion.ts';
+import { provideLazy3D, type IIFEHost, type PresentationModules } from './iife/host.ts';
 import { provideTraceKeyboard } from './iife/trace-keyboard.ts';
 import { provideTableView } from './iife/table.ts';
 import { provideSankeyView } from './iife/sankey.ts';
@@ -15,11 +16,15 @@ import * as three from './iife/three.ts';
 export * from './bundle-2d.ts';
 export * from './iife/addon-shared.ts';
 
+const presentation = companion<PresentationModules>('presentation', 'HolochartPresentation');
+
 /** Internal: the handle add-on scripts use (`iife/host.ts`). Not public API. */
 export const __iife: IIFEHost = {
   version: __HOLOCHART_VERSION__,
   three,
   provideLazy3D,
+  loadPresentation: presentation.load,
+  providePresentation: presentation.provide,
   provideShareMenu,
   provideA11yFeatures,
   provideTraceKeyboard,

@@ -14,18 +14,12 @@ declare module 'holochart:script-asset-base' {
 /**
  * Render's lazily loaded 3D chunks, bundled into the 3D add-on (a virtual module of its build:
  * render's `primitives/mesh-lazy.ts`, `primitives/lines-markers-3d.ts` and the 2.5D chunk
- * `primitives/extrusion-lazy.ts`), and the presentation effects (`effects/presentation.ts`).
+ * `primitives/extrusion-lazy.ts`).
  */
 declare module 'holochart-iife:render-3d' {
-  import type {
-    ExtrusionModule,
-    LinesMarkers3DModule,
-    MeshModule,
-    PresentationModule,
-  } from '@mk7s/holochart-render';
+  import type { ExtrusionModule, LinesMarkers3DModule, MeshModule } from '@mk7s/holochart-render';
 
   export const mesh: MeshModule;
   export const linesMarkers3D: LinesMarkers3DModule;
   export const extrusion: ExtrusionModule;
-  export const presentation: PresentationModule;
 }

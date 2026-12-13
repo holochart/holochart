@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { PNG } from 'pngjs';
+import { classic3DThreeNames, ownsClassic3DThree } from '../../scripts/build/iife-three.ts';
 import {
   BUNDLE,
   BUNDLE_3D,
@@ -16,15 +17,17 @@ import {
  * The 3D add-on of the script-tag build (ADR-015): `holochart-3d.iife.min.js`, loaded after
  * `holochart.iife.min.js`, registers the 3D scene into the main script's registry, adds the 3D
  * package's exports to `window.Holochart` and provides render's lazily loaded 3D chunks to the main
- * script's loaders — with the main script's three.js, runtime and render, never copies of its own.
+ * script's loaders. The two scripts share the Three.js base classes, runtime and renderer.
  */
-test.beforeAll(() => requireBuilt(BUNDLE, BUNDLE_3D));
+const PRESENTATION = 'holochart-presentation.iife.min.js';
+test.beforeAll(() => requireBuilt(BUNDLE, BUNDLE_3D, PRESENTATION));
 
 test('3D add-on bundles only 3D code', () => {
   const sources = mapSources(BUNDLE_3D);
   const shared = sources.filter(
     (s) =>
-      !/(?:traces-3d\/src\/|render\/src\/primitives\/|render\/src\/(?:precision|core\/dispose|effects\/presentation)\.ts$|^\.\.\/src\/(?:iife|exports)-3d\.ts$|^\.\.\/src\/(?:view3d|effects)\/view\.ts$)/.test(
+      !ownsClassic3DThree(resolve(DIST, s)) &&
+      !/(?:traces-3d\/src\/|render\/src\/primitives\/|render\/src\/(?:precision|core\/dispose)\.ts$|^\.\.\/src\/(?:iife|exports)-3d\.ts$|^\.\.\/src\/view3d\/view\.ts$)/.test(
         s,
       ),
   );
@@ -34,13 +37,20 @@ test('3D add-on bundles only 3D code', () => {
   expect(sources.some((s) => s.endsWith('render/src/primitives/mesh-shadows.ts'))).toBe(true);
   // The 2.5D view component's view (`layout.view3d`) comes with render's 2.5D chunk.
   expect(sources.some((s) => s.endsWith('src/view3d/view.ts'))).toBe(true);
-  // So do the presentation effects and the view of `layout.effects` (render's effects chunk).
-  expect(sources.some((s) => s.endsWith('render/src/effects/presentation.ts'))).toBe(true);
-  expect(sources.some((s) => s.endsWith('src/effects/view.ts'))).toBe(true);
-  // No three.js (its duplicate-instance warning lives in its core module), no render root.
+  // The presentation renderer and view load together when effects are enabled.
+  expect(sources.some((s) => s.endsWith('render/src/effects/presentation.ts'))).toBe(false);
+  expect(sources.some((s) => s.endsWith('src/effects/view.ts'))).toBe(false);
   const code = readFileSync(resolve(DIST, BUNDLE_3D), 'utf8');
   expect(code).not.toContain('Multiple instances of Three.js');
-  expect(sources.filter((s) => s.includes('/three/') || s.includes('render-root'))).toEqual([]);
+  expect(sources.some((s) => s.includes('render-root'))).toBe(false);
+
+  const main = readFileSync(resolve(DIST, BUNDLE), 'utf8');
+  for (const name of classic3DThreeNames) {
+    // The constructor sets the type flag. The renderer can still read that flag when drawing 3D.
+    const flag = new RegExp(`\\bis${name}\\s*=\\s*(?:!0|true)(?![\\w$])`);
+    expect(main).not.toMatch(flag);
+    expect(code).toMatch(flag);
+  }
 });
 
 test('3D add-on creates clipped shadow materials from the main script’s Three instance', async ({
@@ -79,14 +89,22 @@ test('3D add-on creates clipped shadow materials from the main script’s Three 
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const scene = hc.sceneFor(chart.fullLayout, chart.fullData[0]);
     let caster: any;
+    let directional: any;
     scene.viewport.scene.traverse((object: any) => {
       if (object.customDepthMaterial) caster = object;
+      if (object.isDirectionalLight) directional = object;
     });
     const depth = caster?.customDepthMaterial;
     const distance = caster?.customDistanceMaterial;
     const out = {
       depth: depth instanceof hc.__iife.three.MeshDepthMaterial,
       distance: distance instanceof hc.__iife.three.MeshDistanceMaterial,
+      standard:
+        caster?.material?.isMeshStandardMaterial &&
+        caster.material instanceof hc.__iife.three.Material,
+      light:
+        directional instanceof hc.__iife.three.Light &&
+        directional instanceof hc.__iife.three.Object3D,
       clip: depth?.defines?.HC_CLIP === '' && distance?.defines?.HC_CLIP === '',
     };
     chart.destroy();
@@ -97,7 +115,48 @@ test('3D add-on creates clipped shadow materials from the main script’s Three 
     };
     /* eslint-enable @typescript-eslint/no-explicit-any */
   });
-  expect(result).toEqual({ depth: true, distance: true, clip: true, retired: true });
+  expect(result).toEqual({
+    depth: true,
+    distance: true,
+    standard: true,
+    light: true,
+    clip: true,
+    retired: true,
+  });
+  expect(errors).toEqual([]);
+});
+
+test('the classic presentation renderer loads once when an effect is enabled', async ({ page }) => {
+  const { errors, requests } = await servePage(page, [BUNDLE, BUNDLE_3D]);
+  const presentationRequests = () => requests.filter((url) => url.endsWith(PRESENTATION));
+  await page.goto(ORIGIN);
+  await page.evaluate(async () => {
+    const hc = (
+      window as unknown as { Holochart: typeof import('../../packages/holochart/src/index.ts') }
+    ).Holochart;
+    const root = document.getElementById('root')!;
+    root.style.cssText = 'width:400px;height:320px';
+    await hc.createChart(root, {
+      data: [{ type: 'bar3d', x: [1, 2], y: [1, 1], z: [3, 4] }],
+      layout: { template: 'plotly-classic' },
+    }).ready;
+  });
+  expect(presentationRequests()).toEqual([]);
+
+  const image = await page.evaluate(async () => {
+    const hc = (
+      window as unknown as { Holochart: typeof import('../../packages/holochart/src/index.ts') }
+    ).Holochart;
+    const chart = hc.getChart(document.getElementById('root')!)!;
+    await chart.relayout({ 'effects.preset': 'presentation' });
+    const png = await chart.toImage({ format: 'png' });
+    return { png, pass: chart.three.root.viewports.some((viewport) => viewport.pass !== null) };
+  });
+  expect(image).toMatchObject({
+    png: expect.stringMatching(/^data:image\/png;base64,/),
+    pass: true,
+  });
+  expect(presentationRequests()).toHaveLength(1);
   expect(errors).toEqual([]);
 });
 

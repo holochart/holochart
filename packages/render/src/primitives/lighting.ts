@@ -22,22 +22,18 @@
  * get `π ×` since r155's physically based light units divide by π).
  */
 import {
-  AmbientLight,
   BackSide,
   BoxGeometry,
   Color,
-  DirectionalLight,
   EquirectangularReflectionMapping,
   FrontSide,
   Group,
-  HemisphereLight,
   Mesh,
   MeshBasicMaterial,
   PlaneGeometry,
   PMREMGenerator,
   Quaternion,
   Scene,
-  ShadowMaterial,
   SRGBColorSpace,
   Texture,
   TextureLoader,
@@ -49,6 +45,12 @@ import {
 import type { ThreeWebGLBackend } from '../core/renderer-backend.ts';
 import type { Vec3 } from '../precision.ts';
 import type { RGBA } from '../types.ts';
+import {
+  AmbientLight,
+  DirectionalLight,
+  HemisphereLight,
+  ShadowMaterial,
+} from './three-3d-constructors.ts';
 
 /** Plotly's `lighting` attributes (surface, mesh3d, isosurface, …). */
 export interface MeshLighting {

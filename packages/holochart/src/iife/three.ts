@@ -1,18 +1,16 @@
 /**
- * The three.js classes and constants the classic add-ons use (ADR-015). The add-ons bundle no
- * three.js of their own. Their `import … from 'three'` resolves to the main script's
- * `Holochart.__iife.three`, so there is one three.js per page (`instanceof`, shared
- * caches and renderer state keep working).
+ * The Three.js classes and constants the classic add-ons share (ADR-015).
+ * Their `import … from 'three'` resolves to the main script's `Holochart.__iife.three`.
+ * The 3D add-on's native light and material constructors extend these same classes, so
+ * `instanceof`, shared caches and renderer state work across the scripts.
  *
  * Only these names are shared, not the whole namespace, so the 2D script keeps tree-shaking three:
- * the add-on build fails (naming the missing export) when 3D code imports anything else from
- * `three`; add it here. Most are already in the 2D script (the renderer uses them); the materials,
- * lights and environment classes of the mesh primitive's light rigs cost a few kB.
+ * the add-on build checks imports against this list and the constructors it bundles itself.
+ * Shared bases such as `Material` and `Object3D` keep their identity across the scripts.
  */
 export {
   AdditiveBlending,
   AlwaysStencilFunc,
-  AmbientLight,
   BackSide,
   Box3,
   BoxGeometry,
@@ -24,10 +22,10 @@ export {
   DataTexture,
   DataUtils,
   DepthTexture,
-  DirectionalLight,
   DoubleSide,
   DynamicDrawUsage,
   EqualStencilFunc,
+  Euler,
   EquirectangularReflectionMapping,
   Float16BufferAttribute,
   Float32BufferAttribute,
@@ -36,25 +34,23 @@ export {
   GLSL3,
   Group,
   HalfFloatType,
-  HemisphereLight,
   InstancedBufferAttribute,
   InstancedBufferGeometry,
   InstancedInterleavedBuffer,
   InterleavedBufferAttribute,
   LinearFilter,
+  Light,
+  LightShadow,
   LineBasicMaterial,
   LineSegments,
+  Material,
+  MathUtils,
   Matrix4,
   Mesh,
   MeshBasicMaterial,
   MeshDepthMaterial,
   MeshDistanceMaterial,
-  MeshLambertMaterial,
-  MeshMatcapMaterial,
-  MeshPhongMaterial,
-  MeshPhysicalMaterial,
-  MeshStandardMaterial,
-  MeshToonMaterial,
+  MultiplyOperation,
   NearestFilter,
   NoBlending,
   NormalBlending,
@@ -73,10 +69,10 @@ export {
   REVISION,
   Scene,
   ShaderMaterial,
-  ShadowMaterial,
   Sphere,
   SrcColorFactor,
   SRGBColorSpace,
+  TangentSpaceNormalMap,
   Texture,
   TextureLoader,
   UnsignedByteType,

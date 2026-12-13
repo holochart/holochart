@@ -6,8 +6,9 @@
  *   {@link iife2DPlugin} rewrites their dynamic `import()` of the 3D chunks (which a single-file
  *   build would inline) into a lookup of the chunk the add-on provides (`iife/host.ts`), and fails
  *   the build if any 3D module ends up in the script.
- * - `holochart-3d.iife.min.js` (`packages/holochart/src/iife-3d.ts`): the 3D package and render's
- *   3D chunks, and nothing else. {@link iife3DAddonPlugin} maps what it shares with the main script
+ * - `holochart-3d.iife.min.js` (`packages/holochart/src/iife-3d.ts`): the 3D package, render's
+ *   3D chunks and the native light and mesh material constructors. The presentation effects
+ *   use a first-use companion. {@link iife3DAddonPlugin} maps what it shares with the main script
  *   to that script's instances ({@link ADDON_GLOBALS}): `three`, core, the runtime, traces-basic,
  *   components and render (the package, and render's own modules the 3D chunks import by relative
  *   path), so a page has one three.js, one registry and one copy of render's module state. It
@@ -24,6 +25,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { AstNode } from './strip-descriptions.ts';
+import { loadClassic3DThree, ownsClassic3DThree, resolveClassic3DThree } from './iife-three.ts';
 
 const WORKSPACE_ROOT = path.resolve(import.meta.dirname, '../..');
 const RENDER_SRC = path.join(WORKSPACE_ROOT, 'packages/render/src');
@@ -33,7 +35,7 @@ const RENDER_SRC = path.join(WORKSPACE_ROOT, 'packages/render/src');
  * with the presentation effects (`layout.effects`), which only 3D scenes and the 2.5D view use.
  */
 export const RENDER_3D_MODULE =
-  /[\\/]packages[\\/]render[\\/]src[\\/](?:effects[\\/]presentation|primitives[\\/](?:mesh(?:-lazy|-geometry|-material|-shadows|\.glsl)?|lighting(?:-model)?|transparency|lines-markers-3d|line3d(?:-math|\.glsl)?|markers3d|spheres(?:\.glsl)?|depth-sort|blend3d|extrusion(?:-lazy|-geometry|-cartesian|-domain)?|view3d(?:-camera)?))\.ts$/;
+  /[\\/]packages[\\/]render[\\/]src[\\/](?:effects[\\/]presentation|primitives[\\/](?:mesh(?:-lazy|-geometry|-material|-shadows|\.glsl)?|lighting(?:-model)?|three-3d-constructors|transparency|lines-markers-3d|line3d(?:-math|\.glsl)?|markers3d|spheres(?:\.glsl)?|depth-sort|blend3d|extrusion(?:-lazy|-geometry|-cartesian|-domain)?|view3d(?:-camera)?))\.ts$/;
 
 /**
  * render modules that the 3D chunks import but render doesn't export (so they can't come from the
@@ -47,9 +49,7 @@ const RENDER_COPIED_MODULE =
 const TRACES_3D_MODULE = /[\\/]packages[\\/]traces-3d[\\/]src[\\/]/;
 
 /**
- * The full bundle's 2.5D view (`layout.view3d`) and presentation effects (`layout.effects`):
- * only useful with render's 2.5D and 3D chunks, so the script-tag build ships their views in the
- * add-on too (their components stay in the 2D script).
+ * The full bundle's 2.5D and presentation views. Their components stay in the 2D script.
  */
 const VIEW3D_VIEW_MODULE =
   /[\\/]packages[\\/]holochart[\\/]src[\\/](?:view3d|effects)[\\/]view\.ts$/;
@@ -342,7 +342,8 @@ export function iife3DAddonPlugin(options: AddonOptions) {
         RENDER_3D_MODULE.test(id) ||
         VIEW3D_VIEW_MODULE.test(id) ||
         EXPORTS_3D_MODULE.test(id) ||
-        RENDER_COPIED_MODULE.test(id),
+        RENDER_COPIED_MODULE.test(id) ||
+        ownsClassic3DThree(id),
     },
     options,
   );
@@ -352,16 +353,28 @@ export function iife3DAddonPlugin(options: AddonOptions) {
       order: 'pre' as const,
       handler(source: string, importer: string | undefined) {
         if (source === RENDER_3D_CHUNKS) return RENDER_3D_CHUNKS_ID;
-        return base.resolveId.handler(source, importer);
+        return resolveClassic3DThree(source, importer) ?? base.resolveId.handler(source, importer);
       },
     },
     load(id: string) {
-      if (id !== RENDER_3D_CHUNKS_ID) return null;
+      if (id !== RENDER_3D_CHUNKS_ID) return loadClassic3DThree(id);
       const chunk = (file: string) => JSON.stringify(path.join(RENDER_SRC, 'primitives', file));
-      const presentation = JSON.stringify(path.join(RENDER_SRC, 'effects', 'presentation.ts'));
-      return `export * as mesh from ${chunk('mesh-lazy.ts')};\nexport * as linesMarkers3D from ${chunk('lines-markers-3d.ts')};\nexport * as extrusion from ${chunk('extrusion-lazy.ts')};\nexport * as presentation from ${presentation};\n`;
+      return `export * as mesh from ${chunk('mesh-lazy.ts')};\nexport * as linesMarkers3D from ${chunk('lines-markers-3d.ts')};\nexport * as extrusion from ${chunk('extrusion-lazy.ts')};\n`;
     },
   };
+}
+
+/** The classic presentation renderer uses the same renderer, context and Three.js as the main script. */
+export function iifePresentationPlugin(options: AddonOptions) {
+  return addonPlugin(
+    {
+      label: 'presentation companion',
+      name: 'iife-presentation',
+      bundles: '@mk7s/holochart-render',
+      owns: (id) => VIEW3D_VIEW_MODULE.test(id) || RENDER_3D_MODULE.test(id),
+    },
+    options,
+  );
 }
 
 /** The geo package's sources. */

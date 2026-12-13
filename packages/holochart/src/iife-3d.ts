@@ -11,14 +11,11 @@
  * the 3D package's public exports to `window.Holochart` (`exports-3d.ts`, the names the ESM full
  * bundle exports), and provides render's lazily loaded 3D chunks (mesh, lines and markers) to the
  * main script's loaders, and the 2.5D chunk (`layout.view3d`, `depth`: the extrusion primitive and
- * the 2.5D view, with the full bundle's 2.5D view component's view), and the presentation
- * effects with the view of `layout.effects`.
+ * the full bundle's 2.5D view). The presentation renderer and view load when an effect is enabled.
  *
- * It bundles only the 3D package and those chunks: three.js, core, the runtime, render and
- * traces-basic are the main script's (the build maps them to `Holochart.__iife` and
- * `Holochart.render`, see `tsdown.config.ts`), so there is one three.js, one registry and one copy
- * of render's state per page. A banner stops the script with an error when the main script isn't
- * loaded.
+ * It bundles the 3D package, those chunks and the Three.js light and material constructors they
+ * need. The main script supplies the shared Three.js base classes, core, the runtime, render and
+ * traces-basic. A banner requires the main script to load first.
  */
 import { register } from '@mk7s/holochart-runtime';
 import {
@@ -29,8 +26,7 @@ import {
   unregisterScenePickable,
 } from '@mk7s/holochart-traces-3d';
 import * as traces3dExports from './exports-3d.ts';
-import { extrusion, linesMarkers3D, mesh, presentation } from 'holochart-iife:render-3d';
-import * as effects from './effects/view.ts';
+import { extrusion, linesMarkers3D, mesh } from 'holochart-iife:render-3d';
 import type { IIFEHost } from './iife/host.ts';
 import * as view3d from './view3d/view.ts';
 
@@ -51,8 +47,10 @@ function install(hc: Global): void {
   host.provideLazy3D('lines-markers-3d', linesMarkers3D);
   host.provideLazy3D('extrusion', extrusion);
   host.provideLazy3D('view3d', view3d);
-  host.provideLazy3D('presentation', presentation);
-  host.provideLazy3D('effects', effects);
+  host.provideLazy3D('presentation', () =>
+    host.loadPresentation().then((module) => module.presentation),
+  );
+  host.provideLazy3D('effects', () => host.loadPresentation().then((module) => module.effects));
   register(...traces3dExports.traces3d);
   // Graph3d in the headless exporter shares the scene's picking state with this add-on.
   host.trace3d = {

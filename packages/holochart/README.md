@@ -91,11 +91,13 @@ or `holochart-sankey.iife.min.js`. When self-hosting, serve the companion script
 the same release next to the main script.
 
 The add-on registers the 3D modules into the main script's registry and adds the exports of
-`@mk7s/holochart-traces-3d` (`traces3d`, …) to `window.Holochart`. It contains no three.js, core,
-runtime or render code of its own: it uses the main script's, so load it after the main script,
-from the same version (it throws otherwise). The trade-offs:
+`@mk7s/holochart-traces-3d` (`traces3d`, …) to `window.Holochart`. It uses the main script's
+renderer and shared Three.js classes, and supplies its own light and material constructors.
+Load it after the main script from the same release. Presentation effects fetch
+`holochart-presentation.iife.min.js` on first use. The trade-offs:
 
-- The main script is large (about 2.2 MB minified, 682 kB gzipped; the add-on 31 kB gzipped).
+- The main script is about 2.2 MB minified and 707 kB gzipped. The 3D add-on is about 120 kB
+  gzipped and the presentation script adds 3.5 kB when used.
 - Its three.js is private. Do not mix three.js objects (materials, textures, `Object3D`s) created by
   a separate copy of three.js on the page with Holochart's; `instanceof` checks will fail across the
   two copies. If you need to share three.js with your own code, use the ESM build: with a bundler,

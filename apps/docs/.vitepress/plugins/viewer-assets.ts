@@ -13,6 +13,7 @@ const REQUIRED = [
   'holochart-a11y.iife.min.js',
   'holochart-keyboard.iife.min.js',
   'holochart-sankey.iife.min.js',
+  'holochart-presentation.iife.min.js',
   'holochart-svg-export.js',
   'holochart-pptx-export.js',
 ];

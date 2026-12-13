@@ -1407,8 +1407,9 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
   },
   {
     // M6: the 3D add-on of the script-tag build, loaded after the IIFE above: the 3D package and
-    // render's 3D chunks (inlined), using the main script's three.js, runtime and render (never
-    // copies of them). Measured 30.9 kB when split out (2026-09-29); 73.6 kB with M6 wave 1's
+    // render's 3D chunks (inlined), and native Three.js light and material constructors. Shared
+    // Three.js classes, runtime and render come from the main script. Measured 30.9 kB when split
+    // out (2026-09-29); 73.6 kB with M6 wave 1's
     // traces (scatter3d, surface, mesh3d, cone), 3D hover and camera motion (2026-09-30, local);
     // 96.7 kB with M6 wave 2's streamtube, isosurface, volume (incl. ray marching), bar3d and 3D
     // tubes/ribbons (2026-09-30, local); budget raised to 105 kB for wave 3 by owner decision.
@@ -1526,6 +1527,12 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     name: '@mk7s/holochart Sankey trace renderer companion IIFE (on demand)',
     limit: '13.5 kB',
     file: 'packages/holochart/dist/holochart-sankey.iife.min.js',
+  },
+  {
+    id: 'iife-presentation',
+    name: '@mk7s/holochart presentation effects companion IIFE (on demand)',
+    limit: '3.75 kB',
+    file: 'packages/holochart/dist/holochart-presentation.iife.min.js',
   },
   {
     id: 'headless-optional-traces',

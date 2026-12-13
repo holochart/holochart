@@ -1421,6 +1421,14 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
       'V2-F3 defers classic Sankey drawing to a first-use companion. It includes node and link primitives, drag handling and flow particles, and measures 13.13 kB with level-9 gzip on Node 22. The initial classic script keeps its existing budget.',
   },
   {
+    id: 'iife-presentation',
+    from: 'new',
+    to: '3.75 kB',
+    date: '2026-12-13',
+    cause:
+      'PL-B4 defers classic contact shadows, ambient occlusion and their component view until a chart enables them. The companion measures 3.49 kB with level-9 gzip on Node 22. This makes room for the native light and material constructors in the existing 3D script budget.',
+  },
+  {
     id: 'headless-optional-traces',
     from: 'new',
     to: '135 kB',

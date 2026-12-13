@@ -266,7 +266,8 @@ Sizes are **minified + gzipped**, in decimal kB (1 kB = 1000 bytes, size-limit's
 | `graph layout worker client and link bundling (…)`         | loaded when a graph first lays out off the main thread (`worker`) or bundles links (`link.bundle`)       | 8.7 kB   |
 | `graph layout worker (dist/layout-worker.js)`              | the worker file itself, as shipped: every layout and the bundling, one file without imports              | 30.5 kB  |
 | `@mk7s/holochart IIFE, 2D (includes three)`                | `dist/holochart.iife.min.js` as shipped, **with** three.js: everything but 3D                            | 712.5 kB |
-| `@mk7s/holochart 3D add-on IIFE (…)`                       | `dist/holochart-3d.iife.min.js` as shipped: the 3D package and render's 3D chunks                        | 115 kB   |
+| `@mk7s/holochart 3D add-on IIFE (…)`                       | `dist/holochart-3d.iife.min.js` as shipped: the 3D package, render's 3D chunks and native constructors   | 121 kB   |
+| `@mk7s/holochart presentation companion IIFE (…)`          | `dist/holochart-presentation.iife.min.js`, fetched for classic contact shadows or ambient occlusion      | 3.75 kB  |
 | `@mk7s/holochart geo add-on IIFE (…)`                      | `dist/holochart-geo.iife.min.js` as shipped: the geo package and the 1:110m basemap (ADR-026)            | 140 kB   |
 | `@mk7s/holochart Share companion IIFE (…)`                 | `dist/holochart-share.iife.min.js`, fetched when a chart's Share button is opened                        | 23 kB    |
 | `@mk7s/holochart raster export companion IIFE (…)`         | `dist/holochart-raster.iife.min.js`, fetched for raster/CSV export or modebar export feedback            | 3 kB     |
@@ -288,11 +289,10 @@ The IIFE budget is the full budget plus a 200 kB allowance for the bundled three
 
 Since M6 the script-tag build is **split** (ADR-015): `holochart.iife.min.js` is 2D only (every
 package but `traces-3d`, and without render's 3D chunks), and pages with 3D charts add
-`holochart-3d.iife.min.js` after it. The add-on bundles only the 3D package and render's 3D
-chunks (inlined); three.js, core, the runtime, render and traces-basic are the main script's
-(`scripts/build/iife-split.ts`), so its row is exactly what 3D adds to a script-tag page. The main
-script carries the three.js classes the add-on uses (`packages/holochart/src/iife/three.ts`, ~3.8
-kB, mostly the mesh primitive's material types and lights). The ESM full bundle keeps the 3D
+`holochart-3d.iife.min.js` after it. The add-on carries the 3D package, render's 3D primitives and
+the native Three.js light and mesh material constructors. It uses the main script's Three.js
+base classes, renderer, core, runtime and traces-basic. Contact shadows and ambient occlusion
+fetch `holochart-presentation.iife.min.js` when enabled. The ESM full bundle keeps the 3D
 package: its heavy code is in the two lazy 3D rows, loaded the first time a scene draws a mesh or
 3D lines and markers.
 

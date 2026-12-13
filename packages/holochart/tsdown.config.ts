@@ -8,6 +8,7 @@ import {
   iife2DPlugin,
   iife3DAddonPlugin,
   iifeGeoAddonPlugin,
+  iifePresentationPlugin,
 } from '../../scripts/build/iife-split.ts';
 import {
   DTS_OPTIONS,
@@ -433,6 +434,31 @@ export default defineConfig([
       classicCompressPlugin('holochart-3d.iife.min.js'),
     ],
     inputOptions: SOURCE_CONDITIONS,
+  },
+  {
+    entry: { 'holochart-presentation': '../../scripts/build/iife-presentation-entry.ts' },
+    format: 'iife',
+    globalName: 'HolochartPresentation',
+    platform: 'browser',
+    target: 'es2022',
+    minify: true,
+    dts: false,
+    clean: false,
+    outputOptions: {
+      entryFileNames: '[name].iife.min.js',
+      globals: ADDON_GLOBALS,
+      banner: addonBanner('holochart-presentation.iife.min.js'),
+    },
+    deps: { alwaysBundle: [/.*/], onlyBundle: false },
+    inputOptions: SOURCE_CONDITIONS,
+    plugins: [
+      ...productionPlugins(),
+      iifePresentationPlugin({
+        threeModule: source('./src/iife/three.ts'),
+        entry: source('../../scripts/build/iife-presentation-entry.ts'),
+        globalModules: [source('./src/exports.ts'), source('./src/iife/addon-shared.ts')],
+      }),
+    ],
   },
   {
     entry: { 'holochart-element': 'src/iife-element.ts' },
