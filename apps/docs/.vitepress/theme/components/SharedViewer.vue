@@ -22,6 +22,7 @@ import {
 } from '../viewer.ts';
 import { countPrivateLink } from '../sharing-stats.ts';
 import { receivePlaygroundTransfer } from '../playground-transfer.ts';
+import type { PlaygroundSample } from '../playground-samples.ts';
 import { copySlideWithFeedback, type SlideLook } from '../slide-clipboard.ts';
 import SlideExportOptions from './SlideExportOptions.vue';
 import PlotlyPreview from './PlotlyPreview.vue';
@@ -30,6 +31,8 @@ const { playground = false } = defineProps<{ playground?: boolean }>();
 const host = ref<HTMLElement>();
 const source = ref('');
 const sourceFormat = ref<'holochart' | 'plotly'>('holochart');
+const selectedSample = ref<PlaygroundSample | ''>('');
+const loadingSample = ref(false);
 const importReport = ref<string[]>();
 const importDiagnostics = ref<Issue[]>();
 const originalPlotly = ref<string>();
@@ -368,6 +371,24 @@ async function run() {
   }
 }
 
+async function loadSample() {
+  const sample = selectedSample.value;
+  if (!sample || loadingSample.value || publishing.value) return;
+  const before = generation;
+  loadingSample.value = true;
+  try {
+    const { playgroundSample } = await import('../playground-samples.ts');
+    if (before !== generation) return;
+    sourceFormat.value = 'holochart';
+    source.value = JSON.stringify(playgroundSample(sample), null, 2);
+    await run();
+  } catch (error) {
+    if (before === generation) status.value = errorText(error);
+  } finally {
+    loadingSample.value = false;
+  }
+}
+
 function playgroundUrl() {
   const route = withBase('/playground/');
   return !summary.value
@@ -630,6 +651,18 @@ onBeforeUnmount(() => {
     /></label>
     <div class="viewer-content" :class="{ 'viewer-compare': originalPlotly }">
       <section v-if="playground" class="viewer-editor" aria-label="Figure JSON editor">
+        <form class="viewer-actions" @submit.prevent="loadSample">
+          <label for="playground-sample">Sample data</label>
+          <select id="playground-sample" v-model="selectedSample" :disabled="loadingSample">
+            <option value="">Choose a sample</option>
+            <option value="flowers">Synthetic flower measurements</option>
+            <option value="prices">Simulated closing prices</option>
+            <option value="distributions">Generated distributions</option>
+          </select>
+          <button type="submit" :disabled="!selectedSample || loadingSample || publishing">
+            Load sample
+          </button>
+        </form>
         <div class="viewer-actions">
           <label for="shared-figure-format">Input format</label>
           <select id="shared-figure-format" v-model="sourceFormat">
@@ -756,7 +789,7 @@ onBeforeUnmount(() => {
   width: min(34vw, 480px);
   display: grid;
   gap: 8px;
-  grid-template-rows: auto auto 1fr auto;
+  grid-template-rows: auto auto auto 1fr auto;
 }
 .viewer-editor textarea {
   min-height: 160px;

@@ -7,6 +7,8 @@ import {
   decodeShareFragment,
   encodeShareFragment,
 } from '../../../../packages/core/src/serialize/share.ts';
+import type { JSONValue } from '../../../../packages/core/src/serialize/serialize.ts';
+import { isPlainObject } from '../../../../packages/core/src/util/objects.ts';
 import { zipEntry } from '../../../../tests/helpers/zip.ts';
 import { fulfillLocalViewerAsset, useLocalViewerAssets } from './preview-edge.ts';
 
@@ -181,6 +183,47 @@ test('the JSON playground edits a chart, rewrites its hash, and opens the viewer
     'Edited counts',
   );
   await expect(page).toHaveURL(/v\/#hc1\./);
+});
+
+test('the playground loads bundled sample data into shareable figures', async ({ page }) => {
+  await page.goto('playground/');
+  const editor = page.getByRole('textbox', { name: 'Figure JSON' });
+  await expect(editor).toHaveValue(/Completed projects/);
+  const format = page.getByLabel('Input format');
+  await format.selectOption('plotly');
+  const preview = page.getByRole('region', { name: 'Chart description' });
+  for (const [key, title, traceType, rows] of [
+    ['flowers', 'Synthetic flower measurements', 'scatter', 150],
+    ['prices', 'Simulated closing prices', 'scatter', 400],
+    ['distributions', 'Generated distributions', 'box', 600],
+  ] as const) {
+    await page.getByLabel('Sample data').selectOption(key);
+    await page.getByRole('button', { name: 'Load sample' }).click();
+    await expect(format).toHaveValue('holochart');
+    await expect(editor).toHaveValue(new RegExp(title));
+    await expect(preview).toContainText(title);
+    await expect
+      .poll(async () => {
+        const hash = new URL(page.url()).hash;
+        const figure = hash ? (await decodeShareFragment(hash)).figure : undefined;
+        const { data, layout } = figure ?? {};
+        const traces = Array.isArray(data)
+          ? data.filter((trace): trace is Record<string, JSONValue> => isPlainObject(trace))
+          : [];
+        const heading = isPlainObject(layout) ? layout['title'] : undefined;
+        return {
+          title: isPlainObject(heading) ? heading['text'] : undefined,
+          types: [...new Set(traces.map((trace) => trace['type']))],
+          rows: traces.reduce(
+            (count, trace) => count + (Array.isArray(trace['y']) ? trace['y'].length : 0),
+            0,
+          ),
+        };
+      })
+      .toEqual({ title, types: [traceType], rows });
+  }
+  await page.getByRole('link', { name: 'Open viewer link' }).click();
+  await expect(preview).toContainText('Generated distributions');
 });
 
 test('the playground imports Plotly JSON and shares the converted chart with its changes applied', async ({

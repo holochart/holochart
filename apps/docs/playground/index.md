@@ -11,6 +11,10 @@ import SharedViewer from '../.vitepress/theme/components/SharedViewer.vue';
 
 <SharedViewer playground />
 
+Choose **Sample data** and select **Load sample** to open a figure in the JSON editor and preview.
+The flower measurements, closing prices, and distributions use generated data you can edit and
+share.
+
 For a Plotly figure, select **Plotly JSON**, paste the figure, and choose **Run figure**. Compare
 the original Plotly chart with the converted Holochart. The original preview loads inline data
 and images. Charts that depend on remote tiles or images may appear incomplete.

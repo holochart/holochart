@@ -38,7 +38,8 @@
     "@mk7s/holochart-runtime": "workspace:*",
     "@mk7s/holochart-themes": "workspace:*",
     "apache-arrow": "17.0.0",
-    "three": "catalog:"
+    "three": "catalog:",
+    "vue": "3.5.43"
   },
   "devDependencies": {
     "@types/three": "catalog:",

@@ -2783,7 +2783,8 @@ figure JSON, previews the chart in the isolated viewer and restores a shared fig
 
 - [x] Figure JSON editor and URL state for the preview.
 - [ ] JS mode and typed completion from the generated types.
-- [ ] "Open in playground" and StackBlitz links on every example; bundled sample datasets.
+- [ ] "Open in playground" and StackBlitz links on every example.
+- [x] Bundled sample datasets in the JSON editor.
 - [x] Plotly JSON mode with a V2-E2 import report and a link carrying the converted figure.
 
 Acceptance: a bug report can link to a playground URL that reproduces it.
@@ -2800,6 +2801,11 @@ on remote resources can have missing layers. Staged Chromium verified the origin
 `scattergl` canvas and modebar, Holochart description, validation diagnostics and decoded
 converted share link. Firefox and WebKit also rendered the original SVG scatter fixture.
 Typed completion and example links remain open.
+
+**Bundled samples (2026-12-12).** Load synthetic flower measurements, closing prices, or
+distributions directly into the JSON editor. Each sample renders in the preview and keeps its
+data in the share link. Chromium verified the title, trace type, and number of rows after decoding
+each link on both the dev server and the staged production build.
 
 ### V2-I2 — Versioned docs and migration tooling · P0 · M · 🟡 Partly done (2026-12-12)
 
