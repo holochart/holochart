@@ -434,14 +434,31 @@ transferred two copies with `no-store`. It also produced a second immutable requ
 Firefox's XMLHttpRequest case, and WebKit retained two immutable transfers whether the
 raw request ran on the main thread or in the worker.
 
-### PL-B3 — Serve it well: compression, preload, CDN guidance · P1 · S
+### PL-B3 — Serve it well: compression, preload, CDN guidance · P1 · S · 🟡 Package verified, hosted sharing pending (2026-12-13)
 
-- [ ] Publish `.br` and `.gz` files next to every script in `dist/`, for servers that serve
-      precompressed files.
-- [ ] A docs section on loading: `defer`, `<link rel="preload">` for the script and font,
+- [x] Build and pack `.br` and `.gz` files next to every script in `dist/`, for servers that serve
+      precompressed files. The copies ship with the next npm release.
+- [x] A docs section on loading: `defer`, `<link rel="preload">` for the script and font,
       `preconnect` to the CDN, and which jsDelivr and unpkg URLs serve Brotli.
 - [ ] Check that every file loaded at start-up has immutable caching headers on the docs host
       and the share service.
+
+**Compression and cache audit (2026-12-13).** All 37 raw scripts kept their SHA-256 digests
+after adding Brotli and gzip copies. The main classic script is 2,225,068 bytes uncompressed,
+567,214 bytes as Brotli and 712,003 bytes as gzip. The npm tarball grew from 3.44 MB to 6.04 MB.
+Chromium loaded the same self-hosted script URL once and drew the chart with each of the three
+encodings. The [performance guide](apps/docs/guides/performance.md#serve-scripts-and-fonts)
+records both CDN URLs and the observed encodings.
+
+The live line-chart docs page returned immutable, one-year caching for all 57 hashed assets
+observed around first draw. HTML, the icon stylesheet, logo and gallery images used
+revalidation. The public shared-viewer page and its assets returned 404, so the hosted share
+cache check remains open. The local Pages configuration allows unversioned viewer scripts to
+revalidate. Immutable caching for those scripts requires versioned URLs.
+
+`pnpm verify`, docs lint, lint for the 19 packed packages, all 36 API reports and all 124 bundle
+size gates passed. The Chromium bundle suite passed 114 checks with one existing clipboard skip.
+All 18 installed-package checks passed, including byte comparisons for all 74 compressed copies.
 
 ### PL-B4 — Use less of three.js in 2D · P1 · M
 

@@ -27,6 +27,54 @@ Timing API. Those are controlled lab measurements and not substitutes for how re
 experience your page. Physical-phone and integrated-GPU laptop baselines are not yet recorded.
 [How to interpret INP](https://web.dev/articles/inp).
 
+### Serve scripts and fonts
+
+Pin the full package version in CDN URLs so browsers can reuse cached bytes. For a chart visible
+on arrival, open the CDN connection early and preload the script and the face the chart uses.
+`defer` on classic scripts lets parsing continue and preserves their order. In this example
+`chart.js` creates the chart after the Holochart script runs.
+
+```html
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link
+  rel="preload"
+  as="script"
+  href="https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1.0-alpha.0/dist/holochart.iife.min.js"
+  crossorigin
+/>
+<link
+  rel="preload"
+  as="font"
+  type="font/otf"
+  href="https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1.0-alpha.0/dist/fonts/texgyreheros-regular.otf"
+  crossorigin
+/>
+<script
+  defer
+  src="https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1.0-alpha.0/dist/holochart.iife.min.js"
+  crossorigin
+></script>
+<script defer src="./chart.js"></script>
+```
+
+Use the same URL and CORS mode for the preload and script. Font preloads use `crossorigin` even
+when hosted on the same origin. Check the Network panel for a reused preload and leave other
+faces on demand. [MDN preload guidance](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel/preload#cors-enabled_fetches).
+
+Both CDN URLs serve the script at its ordinary `.js` path and negotiate compression through
+`Accept-Encoding`. On December 13, 2026, with `Accept-Encoding: br, gzip`, jsDelivr returned
+Brotli and UNPKG returned gzip for the versioned classic script. Check `Content-Encoding` for
+the URL and CDN you use.
+[Tested jsDelivr URL](https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1.0-alpha.0/dist/holochart.iife.min.js)
+and [tested UNPKG URL](https://unpkg.com/@mk7s/holochart@0.1.0-alpha.0/dist/holochart.iife.min.js).
+
+For self-hosting, the `@mk7s/holochart` package supplies `.br` and `.gz` next to the original
+scripts in `dist/`. Configure the server to answer the ordinary `.js` URL with a supported
+representation and the matching `Content-Encoding`, JavaScript `Content-Type` and
+`Vary: Accept-Encoding` headers. Serve the original script to clients that request identity
+encoding. Give content-hashed or versioned URLs long-lived immutable caching. Allow HTML and
+unversioned entries to revalidate so clients can discover updates.
+
 ## What is fast by design
 
 - **Frames render on demand.** A chart draws a frame when something changed and is idle

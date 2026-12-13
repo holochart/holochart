@@ -1,9 +1,10 @@
 import { execFile } from 'node:child_process';
-import { readFile, writeFile } from 'node:fs/promises';
+import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
+import { brotliDecompressSync, gunzipSync } from 'node:zlib';
 import { expect, test } from '@playwright/test';
 import { zipEntry } from '../helpers/zip.ts';
 import { withoutNpmConfig } from './fixtures.ts';
@@ -21,6 +22,23 @@ test('Node ESM: every package imports, key exports and the figure pipeline work'
 
 test('Node CommonJS: require() loads the ESM-only packages (require(esm))', () => {
   expect(runIn('node-esm', 'node', ['require.cjs'])).toContain('node-cjs: ok');
+});
+
+test('the packed Holochart scripts include matching Brotli and gzip files', async () => {
+  const dist = join(fixtureDir('node-esm'), 'node_modules/@mk7s/holochart/dist');
+  const files = await readdir(dist, { recursive: true, withFileTypes: true });
+  const scripts = files.filter((file) => file.isFile() && /\.[cm]?js$/.test(file.name));
+  expect(scripts.map(({ name }) => name)).toContain('holochart.iife.min.js');
+  for (const script of scripts) {
+    const file = join(script.parentPath, script.name);
+    const [raw, br, gz] = await Promise.all([
+      readFile(file),
+      readFile(`${file}.br`),
+      readFile(`${file}.gz`),
+    ]);
+    expect(brotliDecompressSync(br).equals(raw), `${script.name}.br`).toBe(true);
+    expect(gunzipSync(gz).equals(raw), `${script.name}.gz`).toBe(true);
+  }
 });
 
 test('the installed holochart CLI describes tile maps, tables and Sankey without Chromium', async () => {

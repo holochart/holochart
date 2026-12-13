@@ -128,7 +128,7 @@
     "THIRD_PARTY_NOTICES.md"
   ],
   "scripts": {
-    "build": "tsdown",
+    "build": "tsdown && node scripts/compress-scripts.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
