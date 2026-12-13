@@ -67,6 +67,10 @@ On December 13, 2026, Chromium, Firefox and WebKit each passed both classic-scri
 in the pinned Playwright 1.65.1 Linux image. The tests blocked the text worker or the built-in
 font and verified that the chart mounted, accepted an update, and emitted one text warning.
 
+WebKit also passed the nine focused interaction checks for JPEG and WebP export, restoring geo
+charts, graph neighborhood dimming, and surface highlights. The five notebook bundle checks
+passed in the same image. These runs cover the WebKit failures first recorded on October 11.
+
 ### How to run them
 
 ```sh

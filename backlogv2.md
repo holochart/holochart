@@ -182,10 +182,11 @@ Found on the way: **both nightly workflows on `main` have been red for weeks.**
       tested: headless Firefox has no WebGL in the container. Its legs now run under `xvfb-run`,
       where a probe in the same container got WebGL2. Hosted December 9–11 runs confirm Firefox draws.
 - [x] Look at what Firefox on Linux fails once it can draw. See the dated replay below.
-- [ ] WebKit's seven failing interaction tests and one bundle test
-      ([browser support](docs/release/browser-support.md#nightly-runs)). The hosted interaction and
-      bundle jobs passed on December 11 with their configured skips. Re-enabled the four
-      WebKit geo redraw and interaction cases after successful pinned-image replays.
+- [x] Replay the seven historically failing WebKit interactions and the notebook bundle test.
+      All historical cases passed on December 13 in the pinned Linux image, along with two
+      extra context-restore cases and the four added notebook cases. See
+      [browser support](docs/release/browser-support.md#nightly-runs). A hosted run of the
+      updated branch is still needed.
 - [x] Browser and property nightly failures on the default branch open or update a tracking
       issue (V2-J1). The report is deduplicated per Actions run. `actionlint` and mocked create,
       update and replay checks passed. Hosted verification is pending.
