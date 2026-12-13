@@ -1,6 +1,6 @@
 ---
 title: Playground
-description: Edit Holochart JSON or import Plotly JSON, preview the figure, and make a private link.
+description: Edit Holochart figures in JSON or JavaScript, import Plotly JSON, and share the preview.
 layout: page
 status: draft
 ---
@@ -18,6 +18,10 @@ share.
 On a [gallery example](/gallery/), choose **Open in playground** to edit the live figure here.
 Use **Open in StackBlitz** next to the complete JavaScript source to open that example as a Vite
 project on StackBlitz.
+
+Choose **JavaScript** to compute a figure from inline data. Use `export default` to return a figure
+with a `data` array, then select **Run figure**. The script runs in an isolated worker with network
+access disabled. A private link opens the resulting figure in the JSON editor.
 
 For a Plotly figure, select **Plotly JSON**, paste the figure, and choose **Run figure**. Compare
 the original Plotly chart with the converted Holochart. The original preview loads inline data

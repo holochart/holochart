@@ -185,6 +185,72 @@ test('the JSON playground edits a chart, rewrites its hash, and opens the viewer
   await expect(page).toHaveURL(/v\/#hc1\./);
 });
 
+test('the JavaScript playground shares computed figures and blocks script network access', async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const target = new URL('playground-script-network-probe', baseURL).href;
+  let requests = 0;
+  await context.route(target, (route) => {
+    requests++;
+    return route.abort();
+  });
+  await page.goto('playground/');
+  const description = page.getByRole('region', { name: 'Chart description' });
+  await expect(description).toContainText('Completed projects');
+  await page.getByLabel('Input format').selectOption('javascript');
+  const editor = page.getByRole('textbox', { name: 'Figure JavaScript' });
+  await expect(editor).toHaveValue(/export default defineFigure/);
+  await editor.fill(`
+const title = await fetch(${JSON.stringify(target)}).then(
+  () => 'Network available',
+  () => typeof document === 'undefined' ? 'Isolated calculation' : 'DOM available',
+);
+export default defineFigure({
+  data: [{ type: 'bar', y: Float32Array.from([2, 3, 4], value => value ** 2) }],
+  layout: { title: { text: title } },
+});`);
+  await page.getByRole('button', { name: 'Run figure' }).click();
+  await expect(description).toContainText('Isolated calculation');
+  await expect(page).toHaveURL(/playground\/#hc1\./);
+  const payload = await decodeShareFragment(new URL(page.url()).hash);
+  expect(payload.figure).toMatchObject({
+    data: [{ type: 'bar', y: { dtype: 'f4' } }],
+    layout: { title: { text: 'Isolated calculation' } },
+  });
+  expect(requests).toBe(0);
+  await page.reload();
+  await expect(page.getByRole('textbox', { name: 'Figure JSON' })).toHaveValue(
+    /Isolated calculation/,
+  );
+  await expect(description).toContainText('Isolated calculation');
+  await expect(page.getByTitle('Playground script runner')).toHaveCount(0);
+});
+
+test('the JavaScript playground reports errors, stops loops, and runs the next edit', async ({
+  page,
+}) => {
+  await page.goto('playground/');
+  await page.getByLabel('Input format').selectOption('javascript');
+  const editor = page.getByRole('textbox', { name: 'Figure JavaScript' });
+  const run = page.getByRole('button', { name: 'Run figure' });
+  await editor.fill('const figure = { data: [] };');
+  await run.click();
+  await expect(page.getByRole('status')).toContainText('Export a figure with a data array');
+  await editor.fill('while (true) {}');
+  await run.click();
+  await expect(page.getByRole('status')).toContainText('JavaScript stopped after 5 seconds', {
+    timeout: 10_000,
+  });
+  await expect(page.getByTitle('Playground script runner')).toHaveCount(0);
+  await editor.fill('export default { data: [{ type: "bar", y: [3, 5] }] };');
+  await run.click();
+  await expect(page.getByRole('region', { name: 'Chart description' })).toContainText(
+    'rises from 3 (0) to 5 (1)',
+  );
+});
+
 test('the playground loads bundled sample data into shareable figures', async ({ page }) => {
   await page.goto('playground/');
   const editor = page.getByRole('textbox', { name: 'Figure JSON' });

@@ -2782,7 +2782,8 @@ The [docs playground](apps/docs/playground/index.md) uses V4-L2's private-link c
 figure JSON, previews the chart in the isolated viewer and restores a shared figure from the URL.
 
 - [x] Figure JSON editor and URL state for the preview.
-- [ ] JS mode and typed completion from the generated types.
+- [x] JavaScript mode that computes and previews a shareable figure.
+- [ ] Typed completion from the generated types.
 - [x] "Open in playground" for examples that expose a live figure.
 - [x] StackBlitz handoff for gallery examples with standalone browser source.
 - [x] Bundled sample datasets in the JSON editor.
@@ -2814,6 +2815,12 @@ when clicked. The gallery generated standalone source for 891 browser examples. 
 the figure handoff and intercepted a StackBlitz project submission to check its source and manifest.
 That scatter starter built and rendered locally with the packages installed from npm. Examples
 that only expose renderer-level state can be opened as source and need a different figure handoff.
+
+**JavaScript mode (2026-12-12).** An explicit run evaluates a module in a disposable worker in
+an opaque sandbox. The script exports a figure, which the preview and share codec handle through
+the same path as JSON. The resulting link opens as figure JSON. Chromium, Firefox and WebKit worker
+checks confirmed typed arrays round-trip and network requests are blocked. Chromium passed the
+playground tests in dev and in the production sharing stage, including errors, timeout, and recovery.
 
 ### V2-I2 — Versioned docs and migration tooling · P0 · M · 🟡 Partly done (2026-12-12)
 

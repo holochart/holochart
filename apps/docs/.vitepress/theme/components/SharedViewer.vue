@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { withBase } from 'vitepress';
 import { isPlainObject, type FigureInput, type Issue } from '@mk7s/holochart-core';
 import {
@@ -30,7 +30,8 @@ import PlotlyPreview from './PlotlyPreview.vue';
 const { playground = false } = defineProps<{ playground?: boolean }>();
 const host = ref<HTMLElement>();
 const source = ref('');
-const sourceFormat = ref<'holochart' | 'plotly'>('holochart');
+const javascriptSource = ref('');
+const sourceFormat = ref<'holochart' | 'plotly' | 'javascript'>('holochart');
 const selectedSample = ref<PlaygroundSample | ''>('');
 const loadingSample = ref(false);
 const importReport = ref<string[]>();
@@ -62,6 +63,7 @@ const embedCode = ref('');
 let currentPayload: SharePayload | undefined;
 let deckSource: string | undefined;
 let port: MessagePort | undefined;
+let runningScript: AbortController | undefined;
 const exportTypes = {
   png: 'image/png',
   svg: 'image/svg+xml',
@@ -79,8 +81,20 @@ const sample = {
   layout: { title: { text: 'Completed projects' } },
 };
 
+watch(sourceFormat, (format, previous) => {
+  if (format === 'javascript' && !javascriptSource.value) {
+    const figure =
+      previous === 'holochart' && source.value.trim()
+        ? source.value
+        : JSON.stringify(currentPayload?.figure ?? sample, null, 2);
+    javascriptSource.value = `export default defineFigure(${figure});\n`;
+  }
+});
+
 function stop() {
   clearTimeout(timer);
+  runningScript?.abort();
+  runningScript = undefined;
   cleanThemeListener?.();
   cleanThemeListener = undefined;
   copyingSlide?.abort();
@@ -238,6 +252,7 @@ async function openFragment() {
   importDiagnostics.value = undefined;
   originalPlotly.value = undefined;
   sourceFormat.value = 'holochart';
+  javascriptSource.value = '';
   shareLink.value = '';
   fragment.value = location.hash;
   publishedId.value = '';
@@ -316,6 +331,8 @@ async function openFragment() {
 
 async function run() {
   const attempt = ++generation;
+  const format = sourceFormat.value;
+  const script = javascriptSource.value;
   stop();
   feedback.value = '';
   importReport.value = undefined;
@@ -328,8 +345,21 @@ async function run() {
   query.delete('published');
   history.replaceState(history.state, '', `${location.pathname}${query.size ? `?${query}` : ''}`);
   try {
-    let input = JSON.parse(source.value) as FigureInput;
-    if (sourceFormat.value === 'plotly') {
+    let input: FigureInput;
+    if (format === 'javascript') {
+      status.value = 'Running JavaScript…';
+      const controller = new AbortController();
+      runningScript = controller;
+      try {
+        const { runPlaygroundScript } = await import('../playground-script.ts');
+        if (attempt !== generation) return;
+        input = await runPlaygroundScript(script, controller.signal);
+      } finally {
+        if (runningScript === controller) runningScript = undefined;
+      }
+      if (attempt !== generation) return;
+    } else input = JSON.parse(source.value) as FigureInput;
+    if (format === 'plotly') {
       const sourcePayload = decodeSharePayload({
         v: 1,
         holochart: packageInfo.version,
@@ -363,6 +393,7 @@ async function run() {
       holochart: packageInfo.version,
       onWarning: ({ message }) => warnings.push(message),
     });
+    if (format === 'javascript') source.value = JSON.stringify(payload.figure, null, 2);
     show(payload);
     if (warnings.length) feedback.value = warnings.join(' ');
     await setPlaygroundLink(payload, attempt, true);
@@ -380,6 +411,7 @@ async function loadSample() {
     const { playgroundSample } = await import('../playground-samples.ts');
     if (before !== generation) return;
     sourceFormat.value = 'holochart';
+    javascriptSource.value = '';
     source.value = JSON.stringify(playgroundSample(sample), null, 2);
     await run();
   } catch (error) {
@@ -650,7 +682,7 @@ onBeforeUnmount(() => {
       <input readonly :value="embedCode" @focus="($event.target as HTMLInputElement).select()"
     /></label>
     <div class="viewer-content" :class="{ 'viewer-compare': originalPlotly }">
-      <section v-if="playground" class="viewer-editor" aria-label="Figure JSON editor">
+      <section v-if="playground" class="viewer-editor" aria-label="Figure editor">
         <form class="viewer-actions" @submit.prevent="loadSample">
           <label for="playground-sample">Sample data</label>
           <select id="playground-sample" v-model="selectedSample" :disabled="loadingSample">
@@ -668,10 +700,21 @@ onBeforeUnmount(() => {
           <select id="shared-figure-format" v-model="sourceFormat">
             <option value="holochart">Holochart JSON</option>
             <option value="plotly">Plotly JSON</option>
+            <option value="javascript">JavaScript</option>
           </select>
         </div>
-        <label for="shared-figure-json">Figure JSON</label>
-        <textarea id="shared-figure-json" v-model="source" spellcheck="false" />
+        <template v-if="sourceFormat === 'javascript'">
+          <label for="shared-figure-javascript">Figure JavaScript</label>
+          <textarea id="shared-figure-javascript" v-model="javascriptSource" spellcheck="false" />
+          <p>
+            Export a figure with <code>export default</code>. Share links contain the rendered
+            figure.
+          </p>
+        </template>
+        <template v-else>
+          <label for="shared-figure-json">Figure JSON</label>
+          <textarea id="shared-figure-json" v-model="source" spellcheck="false" />
+        </template>
         <button type="button" :disabled="publishing" @click="run">Run figure</button>
       </section>
       <section class="viewer-pane">

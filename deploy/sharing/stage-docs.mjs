@@ -24,6 +24,7 @@ try {
   for (const dir of [
     'v',
     'playground',
+    'gallery',
     'guides',
     'open',
     '.vitepress/theme',
@@ -43,6 +44,10 @@ try {
     await symlink(join(doc, '.vitepress/theme', part), join(Q, 'theme', part));
   await writeFile(join(Q, 'theme/index.ts'), "export { default } from 'vitepress/theme';\n");
   await writeFile(join(fixture, 'index.md'), '# Sharing stage only\n');
+  await writeFile(
+    join(fixture, 'gallery/index.md'),
+    '# Gallery not included in this staging fixture\n',
+  );
   await writeFile(
     join(fixture, 'open/index.md'),
     '# Data browser not included in this staging fixture\n',
