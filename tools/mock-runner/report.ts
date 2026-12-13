@@ -1,9 +1,13 @@
+import type { VisualScore } from './visual.ts';
+
 export interface MockResult {
   id: string;
   issues: { code: string; path: string; message: string; traceType?: string }[];
   error?: string;
   referenceError?: string;
   comparisonError?: string;
+  traceTypes?: string[];
+  visual?: VisualScore;
 }
 
 export type Status = 'render-error' | 'unsupported-trace' | 'diagnostics' | 'clean';

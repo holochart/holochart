@@ -22,7 +22,7 @@ interface ReferencePlotly {
 declare global {
   interface Window {
     Plotly?: ReferencePlotly;
-    loadMock(id: string): Promise<MockResult['issues']>;
+    loadMock(id: string): Promise<Required<Pick<MockResult, 'issues' | 'traceTypes'>>>;
     drawMock(compare: boolean): Promise<Pick<MockResult, 'error' | 'referenceError'>>;
   }
 }
@@ -53,7 +53,7 @@ window.loadMock = async (id) => {
   if (!response.ok) throw new Error(`Could not read fixture ${id}: ${response.status}`);
   const figure = (await response.json()) as FigureInput;
   loadedFigure = figure;
-  return validate(figure.data, figure.layout, registry.core, { config: figure.config }).map(
+  const issues = validate(figure.data, figure.layout, registry.core, { config: figure.config }).map(
     ({ code, path, message }) => {
       const index = /^data\[(\d+)\]/.exec(path)?.[1];
       const trace = index === undefined ? undefined : figure.data?.[Number(index)];
@@ -62,32 +62,25 @@ window.loadMock = async (id) => {
       return index === undefined ? { code, path, message } : { code, path, message, traceType };
     },
   );
+  const traceTypes = Array.isArray(figure.data)
+    ? figure.data.map((trace) => (typeof trace?.type === 'string' ? trace.type : 'scatter'))
+    : [];
+  return { issues, traceTypes: [...new Set(traceTypes)] };
 };
 
 window.drawMock = async (compare) => {
   const figure = loadedFigure;
   if (!figure) throw new Error('Load a fixture before drawing it');
-  loadedFigure = undefined;
   reference.hidden = !compare;
-  const result: Pick<MockResult, 'error' | 'referenceError'> = {};
-  const renderHolochart = async () => {
-    size(holochart, figure);
-    try {
-      await newPlot(holochart, structuredClone(figure));
-    } catch (error) {
-      result.error = describe(error);
-      holochart.textContent = result.error;
-    }
-  };
-  const renderReference = async () => {
-    size(plotly, figure);
-    try {
-      await window.Plotly!.newPlot(plotly, structuredClone(figure));
-    } catch (error) {
-      result.referenceError = describe(error);
-      plotly.textContent = result.referenceError;
-    }
-  };
-  await Promise.all(compare ? [renderHolochart(), renderReference()] : [renderHolochart()]);
-  return result;
+  const container = compare ? plotly : holochart;
+  size(container, figure);
+  try {
+    if (compare) await window.Plotly!.newPlot(container, structuredClone(figure));
+    else await newPlot(container, structuredClone(figure));
+    return {};
+  } catch (error) {
+    const message = describe(error);
+    container.textContent = message;
+    return compare ? { referenceError: message } : { error: message };
+  }
 };

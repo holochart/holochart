@@ -10,6 +10,7 @@ are blocked so figures with remote dependencies run under the same conditions in
 pnpm exec playwright install chromium
 pnpm test:plotly-corpus
 pnpm test:plotly-corpus --check
+pnpm test:plotly-corpus --visual
 pnpm test:plotly-corpus --mock 0 --mock polar_scatter --compare
 ```
 
@@ -18,11 +19,18 @@ side. Comparison mode fetches the integrity-pinned `plotly.js-dist-min` browser 
 run writes per-mock diagnostics to `results.json` and the rates and top 20 dropped attributes to
 `summary.md`. Use `--out PATH` to put those files in a separate directory.
 
+`--visual` compares the chart rectangles from both engines with pixelmatch. A pass requires
+at most 2% differing pixels, using a per-pixel color threshold of 0.1 and ignoring detected
+antialiasing. Both engines receive the original figure, so differences in their defaults count
+toward the score. External requests are blocked. A mixed figure contributes its whole-chart
+score once to each trace type it uses. Each pass rate includes unscored cases in the denominator.
+The raw report records the per-mock scores and errors. Holochart releases attach both reports.
+
 `--check` requires the same mock IDs as `baseline.json` and fails if any mock's result gets worse.
 The classifications in descending order are a first frame without schema diagnostics, a first
 frame with diagnostics, a first frame with an unsupported trace, and a rejected first draw or an
-uncaught browser error during that draw. The
-browser does not compare pixels or exercise animation or interactions. Declared attributes with
+uncaught browser error during that draw. Visual comparison covers the first frame. Animation and
+interactions have separate suites. Declared attributes with
 incomplete drawing support can pass schema validation. Use `--update-baseline` to record an
 intentional baseline update after reviewing the full results.
 

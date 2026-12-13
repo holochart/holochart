@@ -114,10 +114,38 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+  plotly-report:
+    name: Plotly visual compatibility report
+    needs: pack
+    if: ${{ needs.pack.outputs.holochart_version != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+      options: --ipc=host
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm test:plotly-corpus --visual --out plotly-corpus
+      - name: Name and summarize the release report
+        run: |
+          mv plotly-corpus/summary.md plotly-corpus/plotly-compatibility.md
+          mv plotly-corpus/results.json plotly-corpus/plotly-compatibility.json
+          cat plotly-corpus/plotly-compatibility.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: plotly-compatibility
+          path: plotly-corpus/
+          if-no-files-found: error
+
   publish:
     name: publish to npm
-    needs: pack
-    if: ${{ needs.pack.outputs.count != '0' }}
+    needs: [pack, plotly-report]
+    if: >-
+      ${{ !cancelled() && needs.pack.result == 'success' && needs.pack.outputs.count != '0'
+        && (needs.pack.outputs.holochart_version == '' || needs.plotly-report.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     # Protect this environment with required reviewers; NPM_TOKEN is an environment secret.
@@ -145,6 +173,11 @@ jobs:
         with:
           name: release-artifacts
           path: release-artifacts/
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        if: ${{ needs.pack.outputs.holochart_version != '' }}
+        with:
+          name: plotly-compatibility
+          path: plotly-corpus/
       - name: Configure legacy npm token authentication
         if: ${{ vars.NPM_TRUSTED_PUBLISHING != 'true' }}
         env:
@@ -177,7 +210,9 @@ jobs:
             packages/holochart/CHANGELOG.md > release-notes.md || true
           prerelease=()
           case "$VERSION" in *-*) prerelease=(--prerelease) ;; esac
-          gh release create "$tag" release-artifacts/sbom.cdx.json --title "Holochart v${VERSION}" \
+          gh release create "$tag" release-artifacts/sbom.cdx.json \
+            plotly-corpus/plotly-compatibility.md plotly-corpus/plotly-compatibility.json \
+            --title "Holochart v${VERSION}" \
             --notes-file release-notes.md --verify-tag "${prerelease[@]}"
 
   pypi-build:

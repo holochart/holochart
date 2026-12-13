@@ -8,6 +8,7 @@ import { chromium, type Browser, type BrowserContext } from '@playwright/test';
 import { createServer } from 'vite';
 import { ensureVendored, resolveServed, vendorUrl } from '../bench/src/compare/libraries.ts';
 import { regressions, status, summary, type MockResult, type Status } from './report.ts';
+import { scoreImages, visualSummary } from './visual.ts';
 import type {} from './page.ts';
 
 const PLOTLY = {
@@ -28,6 +29,8 @@ async function runCases(
   jobs: number,
   comparisonScript: string | null,
   out: string,
+  visualize = false,
+  score = false,
 ): Promise<MockResult[]> {
   const results: MockResult[] = [];
   let pending = 0;
@@ -61,26 +64,39 @@ async function runCases(
           const onError = (error: Error) => pageErrors.push(error.message);
           page.on('pageerror', onError);
           const result: MockResult = { id, issues: [] };
+          let drawingReference = false;
           try {
             const draw = async () => {
-              result.issues = await page.evaluate((id) => window.loadMock(id), id);
-              return page.evaluate(
-                (compare) => window.drawMock(compare),
-                comparisonScript !== null,
-              );
+              Object.assign(result, await page.evaluate((id) => window.loadMock(id), id));
+              Object.assign(result, await page.evaluate(() => window.drawMock(false)));
+              if (pageErrors.length) result.error ??= pageErrors.join('\n');
+              if (!comparisonScript) return;
+              drawingReference = true;
+              pageErrors.length = 0;
+              Object.assign(result, await page.evaluate(() => window.drawMock(true)));
+              if (pageErrors.length) result.referenceError ??= pageErrors.join('\n');
             };
-            Object.assign(
-              result,
-              await Promise.race([
-                draw(),
-                delay(CASE_TIMEOUT, undefined, { signal: abort.signal }).then(() => {
-                  throw new Error(`First draw exceeded ${CASE_TIMEOUT / 1000} seconds`);
-                }),
-              ]),
-            );
-            if (pageErrors.length && result.error === undefined)
-              result.error = pageErrors.join('\n');
-            if (comparisonScript) {
+            await Promise.race([
+              draw(),
+              delay(CASE_TIMEOUT, undefined, { signal: abort.signal }).then(() => {
+                throw new Error(`First draw exceeded ${CASE_TIMEOUT / 1000} seconds`);
+              }),
+            ]);
+            if (
+              score &&
+              (status(result) === 'clean' || status(result) === 'diagnostics') &&
+              result.referenceError === undefined
+            ) {
+              try {
+                const options = { animations: 'disabled', timeout: 10_000 } as const;
+                const actual = await page.locator('#holochart').screenshot(options);
+                const reference = await page.locator('#plotly').screenshot(options);
+                result.visual = scoreImages(actual, reference);
+              } catch (error) {
+                result.comparisonError = error instanceof Error ? error.message : String(error);
+              }
+            }
+            if (visualize) {
               await page
                 .locator('main')
                 .screenshot({ path: resolve(out, `${id}.png`), timeout: 10_000 })
@@ -89,8 +105,10 @@ async function runCases(
                 });
             }
           } catch (error) {
-            result.error = error instanceof Error ? error.message : String(error);
-            if (comparisonScript) result.comparisonError = result.error;
+            const message = error instanceof Error ? error.message : String(error);
+            if (drawingReference) result.referenceError = message;
+            else result.error = message;
+            if (visualize) result.comparisonError = message;
             await context.close();
             context = undefined;
           } finally {
@@ -118,6 +136,7 @@ const { values } = parseArgs({
     jobs: { type: 'string', default: '4' },
     out: { type: 'string', default: 'test-results/plotly-corpus' },
     compare: { type: 'boolean' },
+    visual: { type: 'boolean' },
     check: { type: 'boolean' },
     'update-baseline': { type: 'boolean' },
   },
@@ -145,7 +164,7 @@ for (const id of ids) {
 }
 if (ids.length === 0) throw new Error('The mock archive is empty');
 let comparisonScript = null;
-if (values.compare) {
+if (values.compare || values.visual) {
   ensureVendored(PLOTLY);
   comparisonScript = resolveServed(vendorUrl(PLOTLY));
   if (!comparisonScript) throw new Error('Plotly.js browser build was not found');
@@ -200,7 +219,16 @@ try {
       '--ignore-gpu-blocklist',
     ],
   });
-  let results = await runCases(browser, origin, ids, jobs, comparisonScript, out);
+  let results = await runCases(
+    browser,
+    origin,
+    ids,
+    jobs,
+    comparisonScript,
+    out,
+    values.compare,
+    values.visual,
+  );
   if (baseline) {
     const downgraded = results.filter(
       (result) =>
@@ -212,8 +240,10 @@ try {
         origin,
         downgraded.map(({ id }) => id),
         1,
-        null,
+        comparisonScript,
         out,
+        values.compare,
+        values.visual,
       );
       const byId = new Map(retried.map((result) => [result.id, result]));
       results = results.map((result) => byId.get(result.id) ?? result);
@@ -228,10 +258,11 @@ try {
     const baseline = Object.fromEntries(results.map((result) => [result.id, status(result)]));
     await writeFile(BASELINE, `${JSON.stringify(baseline, null, 2)}\n`);
   }
-  const markdown = summary(results);
+  const markdown =
+    summary(results) + (values.visual ? '\n' + visualSummary(results, PLOTLY.version) : '');
   await writeFile(resolve(out, 'results.json'), `${JSON.stringify(results, null, 2)}\n`);
   await writeFile(resolve(out, 'summary.md'), markdown);
-  if (comparisonScript) {
+  if (values.compare) {
     const sections = results.map(({ id, comparisonError }) => {
       const image = encodeURIComponent(id);
       if (comparisonError)
