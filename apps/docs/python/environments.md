@@ -45,6 +45,10 @@ labels and paper. The local apps used Python 3.12.16, anywidget 0.11.0 and Chrom
 [Panel template themes](https://panel.holoviz.org/reference/templates/FastListTemplate.html),
 [marimo display configuration](https://docs.marimo.io/guides/configuration/)
 
+The Linux VS Code 1.149.0 desktop replay switched the open notebook from Light Modern to Dark
+Modern on the same canvas. It used Python extension 2026.10.0, Jupyter extension 2025.9.1, and
+notebook renderer 1.3.0.
+
 | Host             | Light                                                        | Dark                                                       |
 | ---------------- | ------------------------------------------------------------ | ---------------------------------------------------------- |
 | JupyterLab 4.6.7 | [Light screenshot](/python/theme-check/jupyterlab-light.png) | [Dark screenshot](/python/theme-check/jupyterlab-dark.png) |
@@ -53,6 +57,7 @@ labels and paper. The local apps used Python 3.12.16, anywidget 0.11.0 and Chrom
 | Dash 4.5.2       | [Light screenshot](/python/theme-check/dash-light.png)       | [Dark screenshot](/python/theme-check/dash-dark.png)       |
 | Panel 1.9.4      | [Light screenshot](/python/theme-check/panel-light.png)      | [Dark screenshot](/python/theme-check/panel-dark.png)      |
 | marimo 0.26.1    | [Light screenshot](/python/theme-check/marimo-light.png)     | [Dark screenshot](/python/theme-check/marimo-dark.png)     |
+| VS Code 1.149.0  | [Light screenshot](/python/theme-check/vscode-light.png)     | [Dark screenshot](/python/theme-check/vscode-dark.png)     |
 
 ## Exact test environment
 

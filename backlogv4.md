@@ -748,7 +748,11 @@ with the opposite Chromium color preference. The replay exposed dim chart labels
 dark mode. The widget now reads the host's chart background and foreground tokens, and Chromium
 verified bright labels on the marimo paper. The [environments page](apps/docs/python/environments.md#host-theme-checks)
 has all six screenshots. Six notebook browser checks and 53 Python tests passed, with three
-Python tests skipped. The desktop VS Code and signed-in Colab theme pairs remain open.
+Python tests skipped.
+
+**VS Code theme (2026-12-13).** A Linux VS Code 1.149.0 window ran the notebook in a local
+Python kernel. Switching from Light Modern to Dark Modern updated the existing chart canvas.
+Both screenshots are in the environments guide. The signed-in Colab theme pair remains open.
 
 ### V4-T2 — Take the host's palette and fonts · P1 · M
 
