@@ -23,6 +23,48 @@ async function start(page: Page, search = '') {
   );
 }
 
+for (const legacy of [false, true]) {
+  test(`keyboard reaches tile-map samples and regions${legacy ? ' with legacy trace names' : ''}`, async ({
+    page,
+  }) => {
+    await start(page, legacy ? '?keyboard&legacy' : '?keyboard');
+    await page.getByRole('application', { name: /^Chart data/ }).focus();
+    const live = page.locator('.holochart-live');
+    await page.keyboard.press('ArrowRight');
+    await expect(live).toContainText('Ports: Pier A, point 1 of 2');
+    await page.keyboard.press('ArrowRight');
+    await expect(live).toContainText('Ports: Pier B, point 2 of 2');
+    await page.keyboard.press('Enter');
+
+    await page.keyboard.press('PageDown');
+    await expect(live).toContainText('Cargo: district: 8, point 1 of 1');
+    await page.keyboard.press('Enter');
+
+    await page.keyboard.press('PageDown');
+    await expect(live).toContainText('Density: Weight: 5, point 1 of 2');
+    await page.keyboard.press('End');
+    await expect(live).toContainText('Density: Weight: 7, point 2 of 2');
+    await page.keyboard.press('Enter');
+
+    const clicks = await page.evaluate(
+      () => (window as unknown as { mapHarness: Harness }).mapHarness.events.click,
+    );
+    expect(clicks).toEqual([
+      [{ pointNumber: 2, lon: 6, lat: 0 }],
+      [{ pointNumber: 1, location: 'district', z: 8 }],
+      [{ pointNumber: 2, lon: 9, lat: 9, z: 7 }],
+    ]);
+
+    await page.evaluate(() =>
+      (window as unknown as { mapHarness: Harness }).mapHarness.camera({ 'map.center.lon': 130 }),
+    );
+    await page.keyboard.press('Home');
+    await expect(live).toContainText('Density: Weight: 11, point 1 of 1');
+    await page.keyboard.press('PageUp');
+    await expect(live).toContainText('Ports: Distant pier, point 1 of 1');
+  });
+}
+
 test('tile map chrome and attribution pass axe with a locally served basemap', async ({ page }) => {
   const tile = new PNG({ width: 256, height: 256 });
   tile.data.fill(255);

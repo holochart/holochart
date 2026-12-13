@@ -5,17 +5,19 @@ import {
   toNumber,
   type FullTrace,
 } from '@mk7s/holochart-core';
-import { domainRect, type SyncTraceModule, type TracePlotContext } from '@mk7s/holochart-runtime';
-import { buildColorscaleLUT, type Viewport } from '@mk7s/holochart-render';
-import { PointIndex } from '@mk7s/holochart-render/picking';
+import type { HoverPoint, SyncTraceModule } from '@mk7s/holochart-runtime';
+import { createLazyTraceRenderer } from '@mk7s/holochart-runtime/view';
+import type { Viewport } from '@mk7s/holochart-render';
+import type { PointIndex } from '@mk7s/holochart-render/picking';
 import {
+  calculateDensity,
   DEFAULT_DENSITY_RADIUS,
-  DensityLayer,
   MAX_DENSITY_RADIUS,
   MIN_DENSITY_RADIUS,
-} from './density-layer.ts';
+} from './density-data.ts';
 import { nearestGroundPoint } from './ground-hover.ts';
-import { mapOf, mapSubplot, readMapLayout, shadedMapOrder } from './layout.ts';
+import { loadMapKeyboard } from './keyboard-loader.ts';
+import { mapOf, mapSubplot, readMapLayout } from './layout.ts';
 import {
   mapColorbar,
   mapColorbarAttributes,
@@ -24,8 +26,6 @@ import {
   supplyShadedMapLayout,
   supplyMapColorbarDefaults,
 } from './palette.ts';
-
-import { calculateDensity } from './density-data.ts';
 
 const schema = attr.object({
   ...commonTraceAttributes,
@@ -66,20 +66,20 @@ const schema = attr.object({
   text: attr.string({ arrayOk: true, editType: 'none', description: 'Text for hover labels.' }),
 });
 
-type Calc = ReturnType<typeof calculateDensity>;
+export type Calc = ReturnType<typeof calculateDensity>;
 
-function colorMaximum(trace: FullTrace, calc: Calc): number {
+export function colorMaximum(trace: FullTrace, calc: Calc): number {
   const max = Number(trace['zmax']);
   return max > 0 ? max : calc.intensity;
 }
 
-const views = new WeakMap<Calc, { viewport: Viewport; height: number; index: PointIndex }>();
+export const views = new WeakMap<Calc, { viewport: Viewport; height: number; index: PointIndex }>();
 
 function valueAt(value: unknown, point: number): unknown {
   return isArrayLike(value) ? value[point] : value;
 }
 
-function eventData(trace: FullTrace, point: number) {
+export function eventData(trace: FullTrace, point: number) {
   return {
     lon: toNumber(valueAt(trace['lon'], point)),
     lat: toNumber(valueAt(trace['lat'], point)),
@@ -104,49 +104,15 @@ function label(trace: FullTrace, i: number, { lon, lat, z }: ReturnType<typeof e
   return lines.join('<br>');
 }
 
-class DensityMapView {
-  #layer?: DensityLayer;
-  #viewport?: Viewport;
-
-  update(ctx: TracePlotContext<Calc>) {
-    if (!ctx.plotArea || !ctx.subplotViewport) return;
-    const id = mapOf(ctx.trace);
-    const domain = readMapLayout(ctx.fullLayout[id]).domain;
-    const rect = domainRect(ctx.plotArea, domain.x, domain.y);
-    const viewport = ctx.subplotViewport(id, { kind: '2d', rect });
-    if (this.#layer && this.#viewport !== viewport) {
-      ctx.remove(this.#layer);
-      this.#layer = undefined;
-    }
-    this.#viewport = viewport;
-    const previous = views.get(ctx.calc);
-    views.set(ctx.calc, {
-      viewport,
-      height: ctx.viewport.rect.height,
-      index: previous?.index ?? new PointIndex(ctx.calc.x, ctx.calc.y),
-    });
-    const radius = ctx.trace['radius'];
-    const mapping = mapColorMapping(
-      ctx.trace,
-      ctx.fullLayout,
-      0,
-      colorMaximum(ctx.trace, ctx.calc),
-    );
-    const intensity = mapping.cmax > 0 ? mapping.cmax : ctx.calc.intensity;
-    const data = {
-      ...ctx.calc,
-      intensity,
-      range: [mapping.cmin / intensity, mapping.cmax / intensity] as const,
-      opacity: Number(ctx.trace['opacity'] ?? 1),
-      radius: isArrayLike(radius) ? radius : (toNumber(radius) ?? DEFAULT_DENSITY_RADIUS),
-      ramp: buildColorscaleLUT(mapping.scale),
-    };
-    if (!this.#layer) {
-      this.#layer = new DensityLayer(data);
-      ctx.add(this.#layer, viewport);
-    } else this.#layer.update(data);
-    this.#layer.object.renderOrder = shadedMapOrder(-1, ctx.index);
-  }
+export function samplePoint(
+  trace: FullTrace,
+  pointIndex: number,
+  px: number,
+  py: number,
+  distance = 0,
+): HoverPoint {
+  const fields = eventData(trace, pointIndex);
+  return { pointIndex, distance, px, py, hoverText: label(trace, pointIndex, fields), fields };
 }
 
 /**
@@ -194,26 +160,13 @@ export const densitymap: SyncTraceModule<Calc, typeof schema.children> = {
     const hit = nearestGroundPoint(view.viewport, query, calc, view.index);
     if (!hit) return [];
     const { pointIndex, cx, cy, distance } = hit;
-    const fields = eventData(trace, pointIndex);
-    return [
-      {
-        pointIndex,
-        distance,
-        px: cx,
-        py: view.height - cy,
-        hoverText: label(trace, pointIndex, fields),
-        fields,
-      },
-    ];
+    return [samplePoint(trace, pointIndex, cx, view.height - cy, distance)];
   },
+  a11y: loadMapKeyboard,
   eventData: (_calc, trace, pointIndex) => eventData(trace, pointIndex),
-  plot: {
-    create: (ctx) => {
-      const view = new DensityMapView();
-      view.update(ctx);
-      return view;
-    },
-  },
+  plot: /* @__PURE__ */ createLazyTraceRenderer('densitymap', () =>
+    import('./density-view.ts').then((m) => m.densityMapRenderer),
+  ),
 };
 
 /**

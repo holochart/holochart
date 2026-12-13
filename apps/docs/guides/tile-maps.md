@@ -119,6 +119,10 @@ opacity. Choropleth selection styles control region opacity.
 On a density map, hover reports the closest sample's `lon`, `lat` and supplied `z` weight.
 Use the same fields in `hovertemplate`, along with `%{radius}` for the sample radius.
 
+When the chart data area has keyboard focus, use the arrow keys to visit visible scatter points,
+choropleth region centers and contributing density samples. Page Up and Page Down switch traces, and
+Enter emits a chart click for the current stop. Each stop uses the trace's hover label.
+
 Use numeric `marker.color` values to color scatter-map markers through a colorscale. Numeric
 strings from CSV data also work. Configure the range with `marker.cmin` and `marker.cmax`,
 and reverse the colors with `marker.reversescale`. Set `marker.showscale: true` or specify

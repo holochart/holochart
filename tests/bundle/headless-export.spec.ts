@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { expect, test } from '@playwright/test';
 import pngjs from 'pngjs';
+import { describeInBrowser } from '../../packages/export/src/browser.ts';
+import { prepareBrowserFigure } from '../../packages/export/src/figure.ts';
 import { createRenderer, render } from '../../packages/export/src/index.ts';
 import { zipEntry } from '../helpers/zip.ts';
 
@@ -214,6 +216,31 @@ test('the tile-map companion renders and describes all three tile traces offline
   } finally {
     await renderer.close();
   }
+});
+
+test('the classic tile-map companion supplies keyboard stops', async ({ browserName, context }) => {
+  test.skip(browserName !== 'chromium', 'This package manages Chromium');
+  const figure = prepareBrowserFigure(
+    {
+      data: [
+        {
+          type: 'scattermap',
+          name: 'Ports',
+          lon: [0, 3],
+          lat: [0, 0],
+          text: ['West dock', 'East dock'],
+          hoverinfo: 'text',
+        },
+      ],
+      layout: { map: { zoom: 3, style: 'white-bg' } },
+    },
+    true,
+  );
+  await describeInBrowser(context, figure);
+  const page = context.pages()[0]!;
+  await page.getByRole('application', { name: /^Chart data/ }).focus();
+  await page.keyboard.press('End');
+  await expect(page.locator('.holochart-live')).toContainText('Ports: East dock, point 2 of 2');
 });
 
 test('optional network, decision tree and distribution traces render and describe headlessly', async ({

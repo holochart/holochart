@@ -19,9 +19,7 @@ import {
   type WebGLRenderer,
 } from 'three';
 
-export const MIN_DENSITY_RADIUS = 1;
-export const MAX_DENSITY_RADIUS = 100;
-export const DEFAULT_DENSITY_RADIUS = 20;
+import { DEFAULT_DENSITY_RADIUS, MAX_DENSITY_RADIUS, MIN_DENSITY_RADIUS } from './density-data.ts';
 
 interface DensityData {
   x: Float64Array;

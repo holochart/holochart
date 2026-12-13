@@ -2527,7 +2527,7 @@ Acceptance: only `sendDataToCloud` and `editInChartStudio` remain in the unsuppo
 
 Acceptance: the attributes render as in Plotly's shape and selection examples.
 
-### V2-F5 — Keyboard reach for every trace and every build · P0 · M · 🟡 Partly done (2026-12-12)
+### V2-F5 — Keyboard reach for every trace and every build · P0 · M · 🟡 Partly done (2026-12-13)
 
 - [x] Cell stops for `table` in ESM and the script-tag build.
 - [x] Sample stops for `splom` in ESM and the script-tag build.
@@ -2539,6 +2539,7 @@ Acceptance: the attributes render as in Plotly's shape and selection examples.
 - [x] Bar stops for `bar3d` in ESM and the script-tag 3D add-on.
 - [x] Pixel stops for `image` in ESM and the script-tag build.
 - [x] A value and gauge stop for `indicator` in ESM and the script-tag build.
+- [x] Tile-map stops for `scattermap`, `choroplethmap`, `densitymap` and their legacy names.
 - [x] Load the existing 2D trace stops on demand in the script-tag build.
 - [x] Extend the axe sample across chart families and check every reported violation.
 - [ ] A screen-reader pass with VoiceOver and NVDA, recorded like the browser checklist.
@@ -2557,6 +2558,15 @@ The Chromium axe suite passed 43 checks. The local tile-map fixture passed a sep
 The new checks cover candlesticks, images, icicles, parallel categories, scatterplot matrices,
 geographic points and regions, and tile-map attribution. The audits cover chart DOM and
 controls. VoiceOver and NVDA sessions still need users and the named platforms.
+
+**Tile-map navigation (2026-12-13).** The chart cursor visits scatter points, region centers,
+and contributing density samples in the map viewport. Announcements reuse hover labels and
+honor templates. Enter emits clicks with the original sample or location indices. Chromium
+verified current and legacy trace names, skipped density samples, and updated stops after a pan.
+The keyboard code and density renderer are loaded on demand. The initial map entry measures
+141.23 kB gzipped against its 142 kB budget. All size gates, 41 Chromium map tests, and ten
+headless Chromium tests passed, including navigation in the classic tile-map companion.
+Firefox and WebKit each passed both keyboard cases and both density rendering paths.
 
 **Image pixel navigation (2026-12-12).** The grid cursor follows the visible pixels in screen
 order and uses their existing hover labels for coordinates and color. The ESM regression covers a

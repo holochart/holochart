@@ -14,8 +14,14 @@ import {
   type LazyFillPrimitive,
   type Viewport,
 } from '@mk7s/holochart-render';
-import { domainRect, type SyncTraceModule, type TracePlotContext } from '@mk7s/holochart-runtime';
+import {
+  domainRect,
+  type HoverPoint,
+  type SyncTraceModule,
+  type TracePlotContext,
+} from '@mk7s/holochart-runtime';
 import { geojsonAssets, GeojsonRequest, geojsonUrl } from './geojson.ts';
+import { loadMapKeyboard } from './keyboard-loader.ts';
 import { mapOf, mapSubplot, mercator, readMapLayout, shadedMapOrder } from './layout.ts';
 
 import {
@@ -95,7 +101,24 @@ interface Region {
   center?: [number, number] | null;
 }
 
-interface ChoroplethCalc {
+export function centerOf(region: Region) {
+  return region.center === undefined
+    ? regionCenter(region.polygons.map((polygon) => polygon.coordinates))
+    : region.center;
+}
+
+export function regionPoint(region: Region, px: number, py: number, distance = 0): HoverPoint {
+  return {
+    pointIndex: region.index,
+    distance,
+    px,
+    py,
+    hoverText: `${region.id}: ${region.z}`,
+    fields: { location: region.id, z: region.z, properties: region.properties },
+  };
+}
+
+export interface ChoroplethCalc {
   regions: Region[];
   x: Float64Array;
   y: Float64Array;
@@ -372,29 +395,19 @@ export const choroplethmap: SyncTraceModule<ChoroplethCalc, typeof schema.childr
             !holes.some((hole) => pointInPolygon(x, y, hole)),
         )
       ) {
-        return [
-          {
-            pointIndex: item.index,
-            // A containing region is the fallback when a nearby sample can be hovered.
-            distance: q.distance,
-            px: q.cx,
-            py: height - q.cy,
-            hoverText: `${item.id}: ${item.z}`,
-            fields: { location: item.id, z: item.z, properties: item.properties },
-          },
-        ];
+        // A containing region is the fallback when a nearby sample can be hovered.
+        return [regionPoint(item, q.cx, height - q.cy, q.distance)];
       }
     }
     return [];
   },
+  a11y: loadMapKeyboard,
   selectPoints: (calc, _trace, query) => {
     if (!calc.view) return [];
     const contains = mapSelection(calc.view.viewport, query);
     const selected: number[] = [];
     for (const region of calc.regions) {
-      if (region.center === undefined)
-        region.center = regionCenter(region.polygons.map((polygon) => polygon.coordinates));
-      const point = region.center;
+      const point = (region.center = centerOf(region));
       if (point && contains(...point)) selected.push(region.index);
     }
     return selected;

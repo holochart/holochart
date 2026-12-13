@@ -131,6 +131,8 @@ export const LAZY_PARTS = [
   'geo-projections',
   'map-layout-layers',
   'map-overlay',
+  'map-keyboard',
+  'map-density-view',
   'map-scatter-details',
   'map-maki-icons',
   'map-attribution-export',
@@ -313,6 +315,14 @@ const GEO_DATA_MODULE =
 
 /** The {@link LAZY_PARTS} entry a module belongs to, if any. */
 export function lazyPartOf(moduleId: string): string | undefined {
+  if (/[\\/]traces-map[\\/](?:dist[\\/]keyboard-[\w-]+\.js|src[\\/]keyboard\.ts)$/.test(moduleId))
+    return 'map-keyboard';
+  if (
+    /[\\/]traces-map[\\/](?:dist[\\/]density-view-[\w-]+\.js|src[\\/]density-(?:view|layer)\.ts)$/.test(
+      moduleId,
+    )
+  )
+    return 'map-density-view';
   if (/[\\/]traces-map[\\/](?:dist[\\/]layers-[\w-]+\.js|src[\\/]layers\.ts)$/.test(moduleId))
     return 'map-layout-layers';
   if (
@@ -543,6 +553,20 @@ const PACKAGES: readonly SizeEntry[] = [
 ];
 
 export const SIZE_ENTRIES: readonly SizeEntry[] = [
+  {
+    id: 'map-keyboard-lazy',
+    name: 'Tile-map keyboard stops (lazy chunk of tile maps)',
+    limit: '0.8 kB',
+    lazyOf: 'traces-map',
+    lazyPart: 'map-keyboard',
+  },
+  {
+    id: 'map-density-view-lazy',
+    name: 'Tile-map density rendering (lazy chunk of tile maps)',
+    limit: '3 kB',
+    lazyOf: 'traces-map',
+    lazyPart: 'map-density-view',
+  },
   {
     id: 'map-scatter-details-lazy',
     name: 'Scatter-map label and icon drawing (lazy chunk of tile maps)',

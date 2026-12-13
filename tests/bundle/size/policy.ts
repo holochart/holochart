@@ -1620,6 +1620,22 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     cause:
       'The map attribution painter wraps and draws provider credits from MapLibre only when a tile map is exported.',
   },
+  {
+    id: 'map-keyboard-lazy',
+    from: 'new',
+    to: '0.8 kB',
+    date: '2026-12-13',
+    cause:
+      'V2-F5 shares the 679-byte tile-map keyboard chunk between each trace and its legacy name. It reuses the existing hover anchors and label builders.',
+  },
+  {
+    id: 'map-density-view-lazy',
+    from: 'new',
+    to: '3 kB',
+    date: '2026-12-13',
+    cause:
+      'V2-F5 defers the 2,585-byte density-map draw code until a density trace creates a view. Map defaults and calculation remain synchronous and the existing readiness gate waits for the view. The initial map package measures 141,228 bytes against its unchanged 142 kB limit.',
+  },
 ];
 
 /** Fewest characters a cause can have and still say what grew. */

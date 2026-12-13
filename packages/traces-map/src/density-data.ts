@@ -1,6 +1,10 @@
 import { toNumber, type FullTrace } from '@mk7s/holochart-core';
 import { mercator } from './layout.ts';
 
+export const MIN_DENSITY_RADIUS = 1;
+export const MAX_DENSITY_RADIUS = 100;
+export const DEFAULT_DENSITY_RADIUS = 20;
+
 function samples(trace: FullTrace) {
   const lon = trace['lon'] as ArrayLike<unknown> | undefined;
   const lat = trace['lat'] as ArrayLike<unknown> | undefined;

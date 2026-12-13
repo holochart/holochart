@@ -24,6 +24,17 @@ export function projectMapPoint(viewport: Viewport, lon: number, lat: number) {
   return (viewport.projector as MapProjector | undefined)?.projectGeographic?.(lon, lat);
 }
 
+/** The hover anchor in chart coordinates for a location inside the map viewport. */
+export function visibleMapAnchor(viewport: Viewport, height: number, lon: number, lat: number) {
+  const at = projectMapPoint(viewport, lon, lat);
+  if (!at) return;
+  const [x, y] = at;
+  const { rect } = viewport;
+  if (x >= 0 && x <= rect.width && y >= 0 && y <= rect.height) {
+    return [rect.x + x, height - rect.y - y] as const;
+  }
+}
+
 class MapSlot {
   #overlay?: MapOverlay;
   #disposed = false;

@@ -36,10 +36,11 @@ import {
   supplyColorscaleDefaults,
 } from '@mk7s/holochart-traces-basic';
 import { Object3D } from 'three';
+import { loadMapKeyboard } from './keyboard-loader.ts';
 import { mapOf, mapSubplot, mercator, readMapLayout } from './layout.ts';
 import { shadedMapLayoutSchema, scatterMapColorbar, supplyShadedMapLayout } from './palette.ts';
 import { DESELECT_DIM, mapSelection, scatterSelectionStyle, selectionMarker } from './selection.ts';
-import { projectMapPoint } from './view.ts';
+import { visibleMapAnchor } from './view.ts';
 import type { MapScatterDetails, MapScatterDetailsInput } from './map-scatter-details.ts';
 
 const textfont = fontSchema('Font of on-map labels. Defaults to layout.font.');
@@ -214,22 +215,28 @@ function calcScattermap(trace: FullTrace): MapScatterCalc {
   return { lon, lat, x, y, starts, fill: filled ? fillGeometry(x, y, starts) : undefined };
 }
 
-function position(calc: MapScatterCalc, index: number, trace: FullTrace): HoverPoint | undefined {
+export function sampleAnchor(calc: MapScatterCalc, index: number) {
   const view = calc.view;
   if (!view || !Number.isFinite(calc.x[index]! + calc.y[index]!)) return;
+  return visibleMapAnchor(view.viewport, view.height, calc.lon[index]!, calc.lat[index]!);
+}
+
+export function samplePoint(
+  calc: MapScatterCalc,
+  trace: FullTrace,
+  index: number,
+  px: number,
+  py: number,
+): HoverPoint {
   const lon = calc.lon[index]!,
     lat = calc.lat[index]!;
-  const at = projectMapPoint(view.viewport, lon, lat);
-  if (!at) return;
-  const [x, y] = at;
-  if (!(x >= 0 && y >= 0 && x <= view.rect.width && y <= view.rect.height)) return;
   const raw = trace['text'];
   const text = Array.isArray(raw) ? raw[index] : raw;
   return {
     pointIndex: index,
     distance: 0,
-    px: view.rect.x + x,
-    py: view.height - view.rect.y - y,
+    px,
+    py,
     x: lon,
     y: lat,
     ...(typeof text === 'string' && { text }),
@@ -464,7 +471,9 @@ class ScatterMapView {
   }
 
   hoverPointAt(index: number) {
-    return position(this.#ctx.calc, index, this.#ctx.trace);
+    const { calc, trace } = this.#ctx;
+    const at = sampleAnchor(calc, index);
+    return at && samplePoint(calc, trace, index, ...at);
   }
 }
 
@@ -563,13 +572,16 @@ export const scattermap: SyncTraceModule<MapScatterCalc, typeof schema.children>
     )
       return [];
     for (let i = 0; i < calc.x.length; i++) {
-      const point = position(calc, i, trace);
-      if (!point) continue;
-      const distance = Math.hypot(q.px - point.px, q.py - point.py);
-      if (distance <= (best?.distance ?? q.distance)) best = { ...point, distance };
+      const at = sampleAnchor(calc, i);
+      if (!at) continue;
+      const distance = Math.hypot(q.px - at[0], q.py - at[1]);
+      if (distance <= (best?.distance ?? q.distance)) {
+        best = { ...samplePoint(calc, trace, i, ...at), distance };
+      }
     }
     return best ? [best] : [];
   },
+  a11y: loadMapKeyboard,
   eventData: (calc, _trace, i) => ({ lon: calc.lon[i], lat: calc.lat[i] }),
   selectPoints: (calc, trace, query) => {
     if (!calc.view || !String(trace['mode'] ?? 'markers').includes('markers')) return [];

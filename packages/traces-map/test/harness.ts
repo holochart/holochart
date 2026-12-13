@@ -392,6 +392,36 @@ const chart = createChart(document.querySelector<HTMLElement>('#chart')!, {
       },
     ],
   }),
+  ...(params.has('keyboard') && {
+    data: [
+      {
+        type: scatterType,
+        name: 'Ports',
+        lon: [0, null, 6, 130],
+        lat: [0, 0, 0, 0],
+        text: ['Pier A', 'Gap', 'Pier B', 'Distant pier'],
+        hoverinfo: 'text',
+      },
+      {
+        type: params.has('legacy') ? 'choroplethmapbox' : 'choroplethmap',
+        name: 'Cargo',
+        locations: ['missing', 'district'],
+        z: [50, 8],
+        geojson: region,
+        showscale: false,
+      },
+      {
+        type: params.has('legacy') ? 'densitymapbox' : 'densitymap',
+        name: 'Density',
+        lon: [0, 5, 9, 12, 110],
+        lat: [9, 9, 9, 9, 9],
+        z: [5, 0, 7, 9, 11],
+        radius: [20, 20, 20, 0, 20],
+        hovertemplate: 'Weight: %{z}<extra></extra>',
+        showscale: false,
+      },
+    ],
+  }),
   layout: {
     width: 640,
     ...(traceOrder && { colorway: ['#e00024', '#8826b3'] }),
@@ -453,6 +483,7 @@ const chart = createChart(document.querySelector<HTMLElement>('#chart')!, {
   config: { untrusted: params.has('untrusted'), sharedRenderer: true, pixelRatio: 1 },
 });
 const events: Record<string, unknown[]> = {
+  click: [],
   relayout: [],
   relayouting: [],
   hover: [],
@@ -460,6 +491,17 @@ const events: Record<string, unknown[]> = {
   selected: [],
   selectedSamples: [],
 };
+chart.on('click', ({ points }) => {
+  events.click!.push(
+    points.map(({ pointNumber, lon, lat, location, z }) => ({
+      pointNumber,
+      lon,
+      lat,
+      location,
+      z,
+    })),
+  );
+});
 chart.on('relayout', (e) => events.relayout!.push(e));
 chart.on('relayouting', (e) => events.relayouting!.push(e));
 chart.on('hover', ({ points }) => {
