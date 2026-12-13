@@ -421,13 +421,16 @@ test('script build: 3D and 2D keyboard access use their own bundles', async ({ p
   await expect(live).toHaveText('Cells: Intensity 8, point 1 of 1.');
   expect(keyboardRequests()).toEqual([]);
 
+  const grid = {
+    x: [0, 1, 0, 1, 0, 1, 0, 1],
+    y: [0, 0, 1, 1, 0, 0, 1, 1],
+    z: [0, 0, 0, 0, 1, 1, 1, 1],
+  };
   await draw([
     {
       type: 'streamtube',
       name: 'Flow',
-      x: [0, 1, 0, 1, 0, 1, 0, 1],
-      y: [0, 0, 1, 1, 0, 0, 1, 1],
-      z: [0, 0, 0, 0, 1, 1, 1, 1],
+      ...grid,
       u: [1, 1, 1, 1, 1, 1, 1, 1],
       v: [0, 0, 0, 0, 0, 0, 0, 0],
       w: [0, 0, 0, 0, 0, 0, 0, 0],
@@ -438,6 +441,37 @@ test('script build: 3D and 2D keyboard access use their own bundles', async ({ p
   await page.locator('.holochart-focus').focus();
   await page.keyboard.press('ArrowRight');
   await expect(live).toHaveText('Flow: x: 0, y: 0.5, z: 0.5, norm: 1.00, point 1 of 1.');
+  expect(keyboardRequests()).toEqual([]);
+
+  await draw([
+    {
+      type: 'isosurface',
+      name: 'Level',
+      ...grid,
+      value: grid.z,
+      isomin: 0.5,
+      isomax: 0.5,
+      caps: { x: { show: false }, y: { show: false }, z: { show: false } },
+    },
+  ]);
+  await page.locator('.holochart-focus').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(live).toHaveText(/^Level: .*value: [01], point 1 of 1\.$/);
+
+  await draw([
+    {
+      type: 'volume',
+      name: 'Field',
+      ...grid,
+      value: grid.z,
+      render: 'raymarch',
+      opacity: 1,
+      opacityscale: 'uniform',
+    },
+  ]);
+  await page.locator('.holochart-focus').focus();
+  await page.keyboard.press('End');
+  await expect(live).toHaveText('Field: x: 0, y: 0, z: 1, value: 1, point 2 of 2.');
   expect(keyboardRequests()).toEqual([]);
 
   await draw([{ type: 'sunburst', labels: ['A', 'B'], parents: ['', 'A'], values: [2, 1] }]);

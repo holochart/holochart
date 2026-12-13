@@ -133,6 +133,14 @@ test('surface keyboard stops skip gaps', async ({ page }) => {
 
 test('a scene without navigable traces still takes the view keys', async ({ page }) => {
   await openInteraction(page, '_dev/interaction-isosurface');
+  await page.evaluate(async () => {
+    const { chart } = (
+      window as unknown as {
+        __interaction: { chart: { restyle(update: object): Promise<unknown> } };
+      }
+    ).__interaction;
+    await chart.restyle({ hoverinfo: 'skip' });
+  });
   await tabIntoChart(page);
   const start = await eye(page);
   expect(await press(page, 'Shift+ArrowLeft')).toBe('View rotated.');

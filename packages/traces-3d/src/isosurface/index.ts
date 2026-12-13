@@ -23,13 +23,13 @@ import { useIsoWorker } from './preference.ts';
  */
 import type { TraceModule } from '@mk7s/holochart-runtime';
 import { coloraxisLayoutSchema } from '@mk7s/holochart-traces-basic';
-import { sceneA11y } from '../a11y-loader.ts';
+import { lazyA11y, sceneKit } from '../a11y-loader.ts';
 import { sceneCrossTraceLayout, sceneSubplotDomain } from '../scene/layout.ts';
 import { supplyTraceColoraxisDefaults, traceColorbar } from '../mesh3d/colors.ts';
 import { isosurfaceAttributes } from './attributes.ts';
 import { isoColorValues, cachedIsoColorValues, type IsoCalc } from './calc.ts';
 import { supplyIsoDefaults } from './defaults.ts';
-import { isoHoverPoints } from './hover.ts';
+import { isoHoverPoints, isoMeshHoverItems } from './hover.ts';
 import { IsoMeshView } from './plot.ts';
 
 export const isosurface: TraceModule<IsoCalc, typeof isosurfaceAttributes.children> = {
@@ -53,7 +53,7 @@ export const isosurface: TraceModule<IsoCalc, typeof isosurfaceAttributes.childr
   crossTraceLayout: sceneCrossTraceLayout,
   calc: (trace, ctx) => calcIsoMaybeAsync(trace, ctx),
   plot: { create: (ctx) => new IsoMeshView(ctx) },
-  a11y: sceneA11y,
+  a11y: /* @__PURE__ */ lazyA11y('sceneRegions', 'isosurface', isoMeshHoverItems, ...sceneKit),
   hoverPoints: isoHoverPoints,
   eventData: (calc, _trace, i) => ({ value: calc.grid.value[i] }),
   colorbar: (trace, ctx) =>

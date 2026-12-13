@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { events, openInteraction, waitForEvent } from './helpers.ts';
+import { press, tabIntoChart } from './keyboard-helpers.ts';
 
 /**
  * `isosurface` hover on `_dev/interaction-isosurface` (plan E14.8, E20.4), after plotly.js
@@ -73,4 +74,12 @@ test('hovertemplate reads the value', async ({ page }) => {
   await page.mouse.move(at.x, at.y);
   await expect(labels(page)).toHaveCount(1);
   await expect(labels(page).first()).toHaveText('v=2 at 2,2,2');
+});
+
+test('isosurface keyboard samples follow the drawn plane and its template', async ({ page }) => {
+  await tabIntoChart(page);
+  expect(await press(page, 'ArrowRight')).toMatch(
+    /^plane: x: \d, y: \d, z: 2, value: 2, p\d\d2, point 1 of 1\.$/,
+  );
+  expect(await press(page, 'PageDown')).toMatch(/^template: v=2 at \d,\d,2, point 1 of 1\.$/);
 });

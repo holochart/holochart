@@ -2540,6 +2540,12 @@ The live region reads the existing vector-field hover label, including `norm`, `
 custom templates when configured. The combined ESM trace accessibility chunk measured 4,587
 bytes gzipped and the classic 3D add-on measured 120,672 bytes.
 
+**Isosurface and volume navigation (2026-12-12).** Each depth plane with a drawn mesh sample
+or a contributing ray-marched voxel exposes one stop. The stops reuse the existing hover label,
+including the field value and its formatting. Keyboard and hover tests cover isosurfaces,
+ray-marched volumes and stacked volumes. The classic 3D add-on measured 120,973 bytes gzipped
+against its existing 121,000-byte cap.
+
 Acceptance: every registered trace type has a keyboard spec, and the stated WCAG 2.1 AA claim
 names what was tested.
 

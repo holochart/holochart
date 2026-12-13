@@ -6,8 +6,8 @@
  *   around the scene, ↑ / ↓ over it; free orbit with `dragmode: 'orbit'`, else a turntable), `+` /
  *   `-` move it in and out, `0` resets it to the first drawn view, each committed like a drag (a
  *   GUI relayout of `scene.camera`).
- * - Keyboard stops of `scatter3d`, `bar3d`, `cone`, `surface`, `mesh3d` and `streamtube`:
- *   items in data order, labelled like hover.
+ * - Keyboard stops of 3D traces: points, bars, cones, surface samples, mesh vertices or triangles,
+ *   streamline starts and scalar-field depth samples, labelled like hover.
  * - Descriptions of every 3D trace (`scatter3d`, `surface`, `bar3d`, `cone`, `streamtube`,
  *   `isosurface`, `volume`, `mesh3d`): what is drawn and the box it spans, formatted like the
  *   scene's axes (the traces show the generic line until this code is there).
@@ -34,6 +34,7 @@ import type { bar3dHoverPoint } from './bar3d/hover.ts';
 import type { ConeCalc } from './cone/calc.ts';
 import type { coneHoverPoint } from './cone/hover.ts';
 import type { IsoCalc } from './isosurface/calc.ts';
+import type { isoMeshHoverItems } from './isosurface/hover.ts';
 import type { Mesh3dCalc } from './mesh3d/calc.ts';
 import type { meshHoverItems } from './mesh3d/hover.ts';
 import type { Scatter3dCalc } from './scatter3d/calc.ts';
@@ -48,6 +49,7 @@ import type { StreamtubeCalc } from './streamtube/calc.ts';
 import type { streamtubeHoverItems } from './streamtube/hover.ts';
 import type { SurfaceCalc } from './surface/calc.ts';
 import type { surfaceHasPoint, surfaceHoverPoint } from './surface/hover.ts';
+import type { volumeHoverItems } from './volume/raymarch-hover.ts';
 
 /** The orbit step of Shift + arrow, radians. */
 export const ORBIT_STEP = Math.PI / 12;
@@ -335,6 +337,8 @@ export const surface = (
 interface RegionItems {
   mesh3d: typeof meshHoverItems;
   streamtube: typeof streamtubeHoverItems;
+  isosurface: typeof isoMeshHoverItems;
+  volume: typeof volumeHoverItems;
 }
 
 /** The scene and keyboard stops of traces that provide their own selectable regions. */
