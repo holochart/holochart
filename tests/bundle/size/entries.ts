@@ -1396,7 +1396,7 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
   {
     id: 'iife-objects',
     name: '@mk7s/holochart data-anchored objects companion IIFE (on demand)',
-    limit: '4 kB',
+    limit: '5 kB',
     file: 'packages/holochart/dist/holochart-objects.iife.min.js',
   },
   {

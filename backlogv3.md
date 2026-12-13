@@ -488,7 +488,9 @@ remains experimental while V2-B8 is open.
       retain their source segment indices and interpolate vertex attributes at the boundary.
       Chromium verified picking and PNG/SVG export at a polar edge and PNG export and rotation
       on both globe projections. A segment with two hidden endpoints is clipped when its
-      midpoint projects.
+      midpoint projects. All seven targeted visual comparisons passed. The object, polar and
+      geographic interaction run passed 92 tests, and its map context-restore case passed on
+      rerun. The classic script now loads placement and picking with the first object.
 - [ ] Clip meshes at polar plot edges and globe horizons and split geometry across map seams.
 - [x] Document it and write the stub page with three examples: a custom glyph, an annotation
       model, a terrain under a `scatter3d`. The page is `apps/docs/customization/three-objects.md`.

@@ -1663,10 +1663,10 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
   {
     id: 'iife-objects',
     from: 'new',
-    to: '4 kB',
+    to: '5 kB',
     date: '2026-12-13',
     cause:
-      'V3-D2 projected line clipping took the main classic script from 711,568 to 712,848 gzipped bytes. The classic build now fetches placement and picking on first use, as ESM already did. The 4 kB gate measures the new companion.',
+      'V3-D2 projected line clipping took the main classic script from 711,568 to 712,848 gzipped bytes. The classic build now fetches placement and picking on first use, as ESM already did. The companion measures 3.60 kB with lines and 4.53 kB in the mesh clipping build. The initial 5 kB gate covers both.',
   },
 ];
 
