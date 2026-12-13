@@ -12,7 +12,12 @@ import {
 } from 'three';
 import type { Viewport } from '@mk7s/holochart-render';
 import type { CoordinateFrame } from '../contracts.ts';
-import { clipLine, type ClippedLine } from './objects-clip-lines.ts';
+import {
+  clipLine,
+  lineCrossesSeam,
+  type ClippedLine,
+  type FindSeam,
+} from './objects-clip-lines.ts';
 import { clipMesh, type ClippedMesh } from './objects-clip-mesh.ts';
 import type { Anchored } from './objects.ts';
 
@@ -172,6 +177,7 @@ export function projectObject(
   const projection = projectionFor(entry, viewport);
   const [first, second] = frame.dimensions as readonly [string, string];
   const coordinates: Record<string, number> = {};
+  const other: Record<string, number> = {};
   const px: [number, number] = [0, 0];
   const rect = viewport.rect;
   const project = (point: Vector3, output: Vector3): boolean => {
@@ -187,6 +193,15 @@ export function projectObject(
     output.set(px[0] - rect.x, rect.y + rect.height - px[1], point.z);
     return true;
   };
+  const findSeam: FindSeam | undefined =
+    frame.seamBetween &&
+    ((a, b) => {
+      coordinates[first] = a.x;
+      coordinates[second] = a.y;
+      other[first] = b.x;
+      other[second] = b.y;
+      return frame.seamBetween?.(coordinates, other);
+    });
   const seen = new Set<Drawable>();
   entry.object.traverseVisible((source) => {
     if (!drawable(source) || Object.keys(source.geometry.morphAttributes).length) return;
@@ -212,6 +227,8 @@ export function projectObject(
       }
       draw.positions.setXYZ(i, projected.x, projected.y, projected.z);
     }
+    if (fullyVisible && 'isLine' in source && findSeam)
+      fullyVisible = !lineCrossesSeam(source, positions, matrix, findSeam);
     let node = draw.node;
     if (fullyVisible) {
       draw.clipped?.node.removeFromParent();
@@ -225,7 +242,7 @@ export function projectObject(
     } else {
       node.removeFromParent();
       if ('isLine' in source) {
-        const clipped = clipLine(source, positions, matrix, project, draw.clipped);
+        const clipped = clipLine(source, positions, matrix, project, draw.clipped, findSeam);
         if (!draw.clipped) {
           draw.clipped = clipped;
           projection.sources.set(clipped.node, source);

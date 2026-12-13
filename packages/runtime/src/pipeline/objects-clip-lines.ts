@@ -15,12 +15,43 @@ export interface ClippedLine {
   indices: number[];
 }
 
+export type FindSeam = (first: Vector3, second: Vector3) => number | undefined;
+
+const SEAM_PAD = 1e-8;
+
 const a = new Vector3();
 const b = new Vector3();
 const probe = new Vector3();
 const middle = new Vector3();
 const projectedA = new Vector3();
 const projectedB = new Vector3();
+
+function visitSegments(
+  source: Line,
+  start: number,
+  end: number,
+  visit: (first: number, second: number) => void | boolean,
+): boolean {
+  const step = 'isLineSegments' in source ? 2 : 1;
+  for (let i = start; i + 1 < end; i += step) if (visit(i, i + 1)) return true;
+  return 'isLineLoop' in source && end - start > 1 && Boolean(visit(end - 1, start));
+}
+
+export function lineCrossesSeam(
+  source: Line,
+  positions: ClipAttribute,
+  matrix: Matrix4,
+  findSeam: FindSeam,
+): boolean {
+  const index = source.geometry.index;
+  return primitiveRanges(source, index?.count ?? positions.count).some(({ start, end }) =>
+    visitSegments(source, start, end, (first, second) => {
+      a.fromBufferAttribute(positions, index?.getX(first) ?? first).applyMatrix4(matrix);
+      b.fromBufferAttribute(positions, index?.getX(second) ?? second).applyMatrix4(matrix);
+      return finiteVertex(a) && finiteVertex(b) && findSeam(a, b) !== undefined;
+    }),
+  );
+}
 
 /** Emit the independent segments of a partially visible line without joining through hidden values. */
 export function clipLine(
@@ -29,12 +60,13 @@ export function clipLine(
   matrix: Matrix4,
   project: ProjectVertex,
   previous?: ClippedLine,
+  findSeam?: FindSeam,
 ): ClippedLine {
   const { geometry } = source;
-  const step = 'isLineSegments' in source ? 2 : 1;
-  const loop = 'isLineLoop' in source;
   const spans = primitiveRanges(source, geometry.index?.count ?? positions.count);
-  const capacity = 2 * spans.reduce((total, { start, end }) => total + Math.max(0, end - start), 0);
+  const capacity =
+    (findSeam ? 4 : 2) *
+    spans.reduce((total, { start, end }) => total + Math.max(0, end - start), 0);
   const clipped = previous ?? {
     node: new LineSegments(clipGeometry(geometry, capacity), source.material),
     indices: [],
@@ -48,23 +80,24 @@ export function clipLine(
   const output = node.geometry;
   const projected = output.getAttribute('position');
   const attributes = Object.entries(output.attributes).filter(([name]) => name !== 'position');
-  const emit = (start: number, end: number): void => {
-    const first = geometry.index?.getX(start) ?? start;
-    const second = geometry.index?.getX(end) ?? end;
-    a.fromBufferAttribute(positions, first).applyMatrix4(matrix);
-    b.fromBufferAttribute(positions, second).applyMatrix4(matrix);
-    if (!finiteVertex(a) || !finiteVertex(b)) return;
-    const visibleA = project(a, projectedA);
-    const visibleB = project(b, projectedB);
-    let from = 0;
-    let to = 1;
+  const emitSpan = (
+    start: number,
+    first: number,
+    second: number,
+    from: number,
+    to: number,
+  ): void => {
+    if (to <= from) return;
+    const visibleA = project(probe.lerpVectors(a, b, from), projectedA);
+    const visibleB = project(probe.lerpVectors(a, b, to), projectedB);
     if (visibleA !== visibleB) {
-      if (visibleA) to = clipEdge(project, a, b, 0, 1, projectedB.copy(projectedA));
-      else from = clipEdge(project, a, b, 1, 0, projectedA.copy(projectedB));
+      if (visibleA) to = clipEdge(project, a, b, from, to, projectedB.copy(projectedA));
+      else from = clipEdge(project, a, b, to, from, projectedA.copy(projectedB));
     } else if (!visibleA) {
-      if (!project(probe.lerpVectors(a, b, 0.5), middle)) return;
-      from = clipEdge(project, a, b, 0.5, 0, projectedA.copy(middle));
-      to = clipEdge(project, a, b, 0.5, 1, projectedB.copy(middle));
+      const mid = (from + to) / 2;
+      if (!project(probe.lerpVectors(a, b, mid), middle)) return;
+      from = clipEdge(project, a, b, mid, from, projectedA.copy(middle));
+      to = clipEdge(project, a, b, mid, to, projectedB.copy(middle));
     }
     const offset = indices.length * 2;
     indices.push(start);
@@ -76,12 +109,24 @@ export function clipLine(
       interpolateAttribute(input, attribute as BufferAttribute, offset + 1, first, second, to);
     }
   };
+  const emit = (start: number, end: number): void => {
+    const first = geometry.index?.getX(start) ?? start;
+    const second = geometry.index?.getX(end) ?? end;
+    a.fromBufferAttribute(positions, first).applyMatrix4(matrix);
+    b.fromBufferAttribute(positions, second).applyMatrix4(matrix);
+    if (!finiteVertex(a) || !finiteVertex(b)) return;
+    const cut = findSeam?.(a, b);
+    if (cut === undefined) emitSpan(start, first, second, 0, 1);
+    else {
+      emitSpan(start, first, second, 0, cut - SEAM_PAD);
+      emitSpan(start, first, second, cut + SEAM_PAD, 1);
+    }
+  };
   indices.length = 0;
   output.clearGroups();
   for (const { start, end, materialIndex } of spans) {
     const offset = indices.length * 2;
-    for (let i = start; i + 1 < end; i += step) emit(i, i + 1);
-    if (loop && end - start > 1) emit(end - 1, start);
+    visitSegments(source, start, end, emit);
     if (indices.length * 2 > offset)
       output.addGroup(offset, indices.length * 2 - offset, materialIndex);
   }

@@ -499,7 +499,10 @@ remains experimental while V2-B8 is open.
       both globe projections. The changed placement and clipping modules meet the per-file
       coverage gates. All size gates passed, with the classic object companion at 4.53 kB
       gzipped.
-- [ ] Split connected geometry at map seams.
+- [x] Split data-sized lines at the antimeridian of a world map, including after projection
+      rotation. Chromium verified both visible pieces, source picking, and PNG/SVG output.
+      An oblique projection case passed in unit tests.
+- [ ] Split mesh faces at map seams.
 - [x] Document it and write the stub page with three examples: a custom glyph, an annotation
       model, a terrain under a `scatter3d`. The page is `apps/docs/customization/three-objects.md`.
       The examples are `examples/three-objects/{custom-glyph,annotation-model,terrain}.ts`.

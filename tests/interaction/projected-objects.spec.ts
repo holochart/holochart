@@ -396,6 +396,45 @@ test('an indexed line reaches the polar plot edge and keeps its source segment i
   expect(await pickedLine(page, { x: 490, y: 200 })).toBeUndefined();
 });
 
+test('a geographic line splits at the map seam as the central meridian changes', async ({
+  page,
+}) => {
+  await openInteraction(page, '_dev/interaction-geo');
+  await addClippedLine(page, 'geo', [
+    [165, 0],
+    [195, 0],
+  ]);
+  const east = await geoProject(page, [175, 0]);
+  const west = await geoProject(page, [-175, 0]);
+  const center = await geoProject(page, [0, 0]);
+  await expect
+    .poll(() => pickedLine(page, east))
+    .toEqual({
+      data: [expect.closeTo(175), expect.closeTo(0)],
+      index: 0,
+      original: true,
+    });
+  expect(await pickedLine(page, west)).toEqual({
+    data: [expect.closeTo(-175), expect.closeTo(0)],
+    index: 0,
+    original: true,
+  });
+  expect(await pickedLine(page, center)).toBeUndefined();
+  await expectMagentaLine(page, east, 'png');
+  await expectMagentaLine(page, west, 'svg');
+
+  await callChart(page, 'relayout', { 'geo.projection.rotation.lon': 180 });
+  const rotated = await geoProject(page, [175, 0]);
+  expect(Math.abs(rotated.x - east.x)).toBeGreaterThan(20);
+  await expect
+    .poll(() => pickedLine(page, rotated))
+    .toEqual({
+      data: [expect.closeTo(175), expect.closeTo(0)],
+      index: 0,
+      original: true,
+    });
+});
+
 for (const geo of ['globe', 'globe3d']) {
   test(`partially visible lines survive the horizon in ${geo}`, async ({ page }) => {
     await openInteraction(page, '_dev/interaction-geo', { geo });

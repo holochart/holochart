@@ -13,7 +13,7 @@ import {
   Matrix4,
   type Vector3,
 } from 'three';
-import { clipLine } from './objects-clip-lines.ts';
+import { clipLine, lineCrossesSeam } from './objects-clip-lines.ts';
 
 function windowProject(point: Vector3, output: Vector3): boolean {
   if (Math.abs(point.x) > 1) return false;
@@ -105,5 +105,29 @@ describe('projected line clipping', () => {
     const expanded = clipLine(source, positions, new Matrix4(), windowProject, clipped);
     expect(expanded.node.geometry).not.toBe(first);
     expect(expanded.indices).toEqual([0, 1]);
+  });
+
+  it('splits a visible line into two draws at a discontinuity without losing its source index', () => {
+    const { geometry, positions } = lineGeometry([-1, 1]);
+    const source = new Line(geometry, new LineBasicMaterial());
+    const matrix = new Matrix4();
+    const findSeam = () => 0.5;
+    const project = (point: Vector3, output: Vector3) => {
+      output.copy(point);
+      if (point.x > 0) output.x -= 10;
+      return true;
+    };
+    expect(lineCrossesSeam(source, positions, matrix, findSeam)).toBe(true);
+    const clipped = clipLine(source, positions, matrix, project, undefined, findSeam);
+    const xs = clipped.node.geometry.getAttribute('position');
+    expect(clipped.indices).toEqual([0, 0]);
+    expect([0, 1, 2, 3].map((i) => xs.getX(i))).toEqual([
+      -1,
+      expect.closeTo(0),
+      expect.closeTo(-10),
+      -9,
+    ]);
+    geometry.setDrawRange(0, 1);
+    expect(lineCrossesSeam(source, positions, matrix, findSeam)).toBe(false);
   });
 });

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { geoRotation } from 'd3-geo';
 import type { SelectionQuery } from '@mk7s/holochart-runtime';
 import { Matrix4, Vector3 } from 'three';
 import { layoutFigure, hoverContext, hoverQuery } from '../scattergeo/__testing__/figure.ts';
@@ -99,4 +100,25 @@ it('globe surface coordinates match its actual camera/world placement after rota
   const clip = sp.clipRect;
   expect(output[0]).toBeCloseTo(clip.x + world.x);
   expect(output[1]).toBeCloseTo(clip.y + clip.height - world.y);
+});
+
+it('finds the map antimeridian along a data segment and follows the live rotation', () => {
+  const sp = fixture('equirectangular').subplot();
+  const mapping = geoCoordinateFrame(sp);
+  const west = { lon: 160, lat: 0 };
+  const east = { lon: 200, lat: 0 };
+  expect(mapping.seamBetween?.(west, east)).toBeCloseTo(0.5, 8);
+  expect(mapping.seamBetween?.(east, west)).toBeCloseTo(0.5, 8);
+  expect(mapping.seamBetween?.({ lon: -110, lat: 0 }, { lon: 110, lat: 0 })).toBeUndefined();
+  expect(mapping.seamBetween?.(west, west)).toBeUndefined();
+  expect(mapping.seamBetween?.(west, { lon: 550, lat: 0 })).toBeUndefined();
+
+  const rotation = { lon: 10, lat: 20, roll: 12 };
+  sp.view!.set({ rotation });
+  const cut = mapping.seamBetween?.(west, east);
+  expect(cut).not.toBeUndefined();
+  const rotate = geoRotation([-rotation.lon, -rotation.lat, rotation.roll]);
+  expect(Math.abs(rotate([west.lon + 40 * cut!, 0])[0])).toBeCloseTo(180, 5);
+  const globe = geoCoordinateFrame(fixture('orthographic').subplot());
+  expect(globe.seamBetween?.(west, east)).toBeUndefined();
 });

@@ -272,6 +272,33 @@ describe('placeObject', () => {
     entry.anchor.removeFromParent();
     expect(viewport.scene.children).toEqual([]);
   });
+
+  it('splits data lines across a projection seam even when all source vertices project', () => {
+    const viewport = viewport2d();
+    const mapping: CoordinateFrame = {
+      ...nonlinearFrame('geo'),
+      toContainer({ lon, lat }, out) {
+        out[0] = 20 + lon! * 5 + (lon! > 5 ? 20 : 0);
+        out[1] = 100 - lat! * 5;
+        return true;
+      },
+      seamBetween(from, to) {
+        if (from.lon! < 5 && to.lon! > 5) return (5 - from.lon!) / (to.lon! - from.lon!);
+      },
+    };
+    const rt = runtime({ overlay: viewport, frames: [mapping] });
+    const geometry = new BufferGeometry().setAttribute(
+      'position',
+      new BufferAttribute(new Float32Array([3, 6, 0, 7, 6, 0]), 3),
+    );
+    const line = new Line(geometry, new LineBasicMaterial());
+    const entry = anchored(line, 'geo');
+    expect(pickObjects(rt, [entry], 40, 70)[0]?.hit.index).toBe(0);
+    expect(pickObjects(rt, [entry], 70, 70)[0]?.hit.index).toBe(0);
+    expect(pickObjects(rt, [entry], 55, 70)).toEqual([]);
+    geometry.getAttribute('position').setX(1, 4.5);
+    expect(pickObjects(rt, [entry], 40, 70)[0]?.hit.object).toBe(line);
+  });
 });
 
 describe('pickObjects', () => {

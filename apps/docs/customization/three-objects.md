@@ -74,6 +74,10 @@ locates the edge between a visible endpoint and a hidden one. If both ends are h
 the midpoint and clips both ends when the midpoint projects. For meshes, the chart clips each
 face with a visible vertex. Picks still report the original face and its vertex weights.
 
+On world maps, lines split at the antimeridian of the current view. Use unwrapped longitudes
+such as 165° and 195° for a segment that crosses the map seam. The chart follows the supplied
+data coordinates between the two vertices.
+
 ## Picking
 
 `chart.objectsAt(x, y)` lists the added objects under a point, nearest first. The point is in the
@@ -131,7 +135,7 @@ Per-vertex projection uses a separate geometry owned and disposed by the chart.
 ## Limits
 
 - Data-sized point geometries on polar and geographic subplots draw when every vertex projects.
-  Split lines and meshes at map seams. Subdivide long segments and faces to show visible areas
+  Split meshes at map seams. Subdivide long segments and faces to show visible areas
   between the sampled points. Instancing, skinning and morph targets require fixed-size objects
   on these subplots.
 - Ternary and tile-map subplots still need object support. An object whose subplot is absent
