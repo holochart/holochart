@@ -1394,6 +1394,18 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     file: 'packages/holochart/dist/holochart-selection.iife.min.js',
   },
   {
+    id: 'element-esm',
+    name: '@mk7s/holochart/element ESM entry code (plus the full bundle)',
+    limit: '2 kB',
+    file: 'packages/holochart/dist/element.js',
+  },
+  {
+    id: 'iife-element',
+    name: '@mk7s/holochart custom element add-on IIFE',
+    limit: '1.5 kB',
+    file: 'packages/holochart/dist/holochart-element.iife.min.js',
+  },
+  {
     id: 'iife-objects',
     name: '@mk7s/holochart data-anchored objects companion IIFE (on demand)',
     limit: '5 kB',

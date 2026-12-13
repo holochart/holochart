@@ -17,6 +17,14 @@ for (const name of Object.keys(pkg.dependencies).filter((n) => n.startsWith('@mk
   assert.ok(Object.keys(mod).length > 0, `${name} has no exports`);
 }
 
+const element = await import('@mk7s/holochart/element');
+assert.equal(typeof element.defineHoloChart, 'function');
+element.defineHoloChart(); // Calling it while rendering in Node is a no-op.
+assert.ok(
+  readFileSync(new URL(import.meta.resolve('@mk7s/holochart/holochart-element.iife.min.js')))
+    .length,
+);
+
 // The installed CLI can inspect figures without launching Chromium.
 const exporter = await import('@mk7s/holochart-export');
 assert.equal(typeof exporter.render, 'function');

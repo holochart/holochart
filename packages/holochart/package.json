@@ -29,6 +29,7 @@
     "./src/iife.ts",
     "./src/iife-3d.ts",
     "./src/iife-geo.ts",
+    "./src/iife-element.ts",
     "./dist/index.js",
     "./dist/geo.js",
     "./dist/map.js",
@@ -38,7 +39,8 @@
     "./dist/plotly.js",
     "./dist/holochart.iife.min.js",
     "./dist/holochart-3d.iife.min.js",
-    "./dist/holochart-geo.iife.min.js"
+    "./dist/holochart-geo.iife.min.js",
+    "./dist/holochart-element.iife.min.js"
   ],
   "repository": {
     "type": "git",
@@ -61,6 +63,12 @@
       "types": "./dist/share.d.ts",
       "import": "./dist/share.js",
       "default": "./dist/share.js"
+    },
+    "./element": {
+      "source": "./src/element.ts",
+      "types": "./dist/element.d.ts",
+      "import": "./dist/element.js",
+      "default": "./dist/element.js"
     },
     "./geo": {
       "source": "./src/geo.ts",
@@ -101,6 +109,7 @@
     "./holochart.iife.min.js": "./dist/holochart.iife.min.js",
     "./holochart-3d.iife.min.js": "./dist/holochart-3d.iife.min.js",
     "./holochart-geo.iife.min.js": "./dist/holochart-geo.iife.min.js",
+    "./holochart-element.iife.min.js": "./dist/holochart-element.iife.min.js",
     "./holochart-geo-base-50m.json": "./dist/holochart-geo-base-50m.json",
     "./holochart-geo-extras-50m.json": "./dist/holochart-geo-extras-50m.json",
     "./fonts/*": "./dist/fonts/*",
@@ -168,6 +177,11 @@
         "import": "./dist/share.js",
         "default": "./dist/share.js"
       },
+      "./element": {
+        "types": "./dist/element.d.ts",
+        "import": "./dist/element.js",
+        "default": "./dist/element.js"
+      },
       "./geo": {
         "types": "./dist/geo.d.ts",
         "import": "./dist/geo.js",
@@ -201,6 +215,7 @@
       "./holochart.iife.min.js": "./dist/holochart.iife.min.js",
       "./holochart-3d.iife.min.js": "./dist/holochart-3d.iife.min.js",
       "./holochart-geo.iife.min.js": "./dist/holochart-geo.iife.min.js",
+      "./holochart-element.iife.min.js": "./dist/holochart-element.iife.min.js",
       "./holochart-geo-base-50m.json": "./dist/holochart-geo-base-50m.json",
       "./holochart-geo-extras-50m.json": "./dist/holochart-geo-extras-50m.json",
       "./fonts/*": "./dist/fonts/*",

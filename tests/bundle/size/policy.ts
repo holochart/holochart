@@ -1668,6 +1668,22 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     cause:
       'V3-D2 projected line clipping took the main classic script from 711,568 to 712,848 gzipped bytes. The classic build now fetches placement and picking on first use, as ESM already did. The companion measures 3.60 kB with lines and 4.53 kB in the mesh clipping build. The initial 5 kB gate covers both.',
   },
+  {
+    id: 'element-esm',
+    from: 'new',
+    to: '2 kB',
+    date: '2026-12-13',
+    cause:
+      'V2-G1 measures the custom element entry separately from the full chart bundle it imports. Its property, event and lifecycle adapter measured 1.29 kB gzipped in the first build.',
+  },
+  {
+    id: 'iife-element',
+    from: 'new',
+    to: '1.5 kB',
+    date: '2026-12-13',
+    cause:
+      'V2-G1 measures the optional classic custom element script at 901 bytes gzipped. It registers the element using the main script and adds no bytes to that script.',
+  },
 ];
 
 /** Fewest characters a cause can have and still say what grew. */

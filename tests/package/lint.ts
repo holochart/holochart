@@ -40,6 +40,7 @@ const ATTW_EXCLUDE: Record<string, string[]> = {
     './holochart.iife.min.js',
     './holochart-3d.iife.min.js',
     './holochart-geo.iife.min.js',
+    './holochart-element.iife.min.js',
   ],
 };
 

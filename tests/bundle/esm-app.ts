@@ -12,6 +12,7 @@ import type { Page } from '@playwright/test';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const ENTRY = resolve(ROOT, 'packages/holochart/dist/index.js');
 const SHARE_ENTRY = resolve(ROOT, 'packages/holochart/dist/share.js');
+const ELEMENT_ENTRY = resolve(ROOT, 'packages/holochart/dist/element.js');
 /** `@mk7s/holochart/geo` as built: the entry that adds the geo package (ADR-026). */
 export const GEO_ENTRY = resolve(ROOT, 'packages/holochart/dist/geo.js');
 /** `@mk7s/holochart/graph` as built: the entry that adds the graph package (ADR-029). */
@@ -33,6 +34,7 @@ export interface OutputChunk {
 }
 
 interface AppOptions {
+  element?: boolean;
   share?: boolean;
   /** Real gallery entry points mounted by the sharing round-trip tests. */
   gallery?: Readonly<Record<string, string>>;
@@ -74,6 +76,9 @@ export async function bundleAppChunks(
               (options?.share
                 ? `import * as Share from ${JSON.stringify(SHARE_ENTRY)}; window.Holochart = { ...Holochart, ...Share };`
                 : 'window.Holochart = Holochart;') +
+              (options?.element
+                ? `\nimport { defineHoloChart } from ${JSON.stringify(ELEMENT_ENTRY)}; defineHoloChart();`
+                : '') +
               Object.entries(options?.gallery ?? {})
                 .map(
                   ([name, file], i) =>

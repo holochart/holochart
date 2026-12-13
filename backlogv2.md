@@ -2694,13 +2694,22 @@ Acceptance: a chart inside `dir="rtl"` mirrors, with baselines to prove it.
 | V2-G5 | Plotly compatibility facade                   | P2  | M    | PC05, P:2542  |
 | V2-G6 | Arrow adapters in core                        | P2  | M    | E1.10         |
 
-### V2-G1 — `<holo-chart>` web component · P0 · M
+### V2-G1 — `<holo-chart>` web component · P0 · M · 🟡 Verification in progress (2026-12-13)
 
-Evidence: no wrapper package exists (`apps/docs/getting-started/installation.md:288`).
+`@mk7s/holochart/element` exports `defineHoloChart()`. Plain HTML can load the optional
+`holochart-element.iife.min.js` after the main classic script. The integration guide covers both.
 
-- [ ] A custom element with `figure`, `config` and `template` properties, events re-dispatched
+- [x] A custom element with `figure`, `config` and `template` properties, events re-dispatched
       as DOM events, resize handling, and cleanup on disconnect.
-- [ ] Works in the shared-renderer mode and under a strict CSP.
+- [x] Works in the shared-renderer mode and under the documented same-origin script CSP.
+
+Chromium, Firefox and WebKit verified assignments made before registration, an update on the same
+chart, responsive resize, disconnect and reconnect, and clearing the figure. The classic test used
+the shared renderer and a same-origin policy with the chart's inline styles allowed. The module
+test verified canceling a legend toggle and recovering from a rejected strict update. The installed
+tarball exposed both entry points, and importing and calling `defineHoloChart()` worked in Node.
+The classic add-on is 901 bytes gzipped. The main classic script's SHA-256 matches the build
+before the add-on. The broader package and bundle suites are in progress.
 
 Acceptance: the element works in plain HTML and is the base of each wrapper in V2-G2.
 

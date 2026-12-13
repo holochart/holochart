@@ -6,8 +6,8 @@ status: draft
 
 # Framework integration
 
-Holochart has no framework wrappers yet. You don't need one: a chart lives in a DOM element, and
-four calls cover a component's whole life.
+Use the custom element for a chart that manages its own mount, resize, and cleanup. The framework
+recipes below use the chart API directly.
 
 | When                  | Call                           | What it does                                                              |
 | --------------------- | ------------------------------ | ------------------------------------------------------------------------- |
@@ -25,6 +25,55 @@ make (mount, update, resize, unmount, and React's mount–unmount–mount in Str
 Chromium. The Vue component is run as written. The React, Svelte and Angular components have not
 been run inside their frameworks yet.
 :::
+
+## Web component
+
+Register `<holo-chart>` with `defineHoloChart`. It is safe to import and call on the server.
+Assign the figure as a JavaScript property so it can include typed arrays.
+
+```ts
+import { defineHoloChart, type HoloChartEventMap } from '@mk7s/holochart/element';
+
+defineHoloChart();
+const chart = document.querySelector('holo-chart')!;
+chart.figure = { data: [{ type: 'bar', y: [12, 18, 15] }] };
+chart.config = { sharedRenderer: true };
+chart.template = 'plotly_white';
+chart.addEventListener('holochart-click', (event) => {
+  const { points } = (event as HoloChartEventMap['holochart-click']).detail;
+  console.log(points);
+});
+```
+
+Set the element's display and size in your stylesheet.
+
+```css
+holo-chart {
+  display: block;
+  width: 100%;
+  height: 400px;
+}
+```
+
+With classic scripts, serve the add-on alongside the main script and its assets. The add-on
+registers the element when it loads. Assign `figure`, `config`, and `template` in your own script.
+Use the [script-tag CSP settings](./csp#the-script-tag-build) when your site sets a policy.
+
+```html
+<holo-chart id="revenue"></holo-chart>
+<script defer src="/vendor/holochart/holochart.iife.min.js"></script>
+<script defer src="/vendor/holochart/holochart-element.iife.min.js"></script>
+<script defer src="/chart.js"></script>
+```
+
+Assign a new figure to update the chart. The `config` property overrides individual top-level
+config fields, and `template` overrides `layout.template`. The element follows its container by
+default for dimensions omitted from the layout. Setting `figure` to `null` or removing the
+element destroys its chart. The `chart` property exposes the live chart once it has mounted.
+
+DOM events use the `holochart-` prefix and carry the original payload in `event.detail`.
+Call `preventDefault()` to stop cancelable chart actions such as legend toggles. Listen for
+`holochart-error` to handle failures during creation or updates.
 
 ## The rules
 
