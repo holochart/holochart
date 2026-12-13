@@ -36,7 +36,7 @@ import {
   supplyColorscaleDefaults,
 } from '@mk7s/holochart-traces-basic';
 import { Object3D } from 'three';
-import { loadMapKeyboard } from './keyboard-loader.ts';
+import { loadMapA11y } from './a11y-loader.ts';
 import { mapOf, mapSubplot, mercator, readMapLayout } from './layout.ts';
 import { shadedMapLayoutSchema, scatterMapColorbar, supplyShadedMapLayout } from './palette.ts';
 import { DESELECT_DIM, mapSelection, scatterSelectionStyle, selectionMarker } from './selection.ts';
@@ -581,7 +581,7 @@ export const scattermap: SyncTraceModule<MapScatterCalc, typeof schema.children>
     }
     return best ? [best] : [];
   },
-  a11y: loadMapKeyboard,
+  a11y: loadMapA11y,
   eventData: (calc, _trace, i) => ({ lon: calc.lon[i], lat: calc.lat[i] }),
   selectPoints: (calc, trace, query) => {
     if (!calc.view || !String(trace['mode'] ?? 'markers').includes('markers')) return [];

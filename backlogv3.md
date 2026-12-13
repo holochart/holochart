@@ -807,12 +807,18 @@ MapLibre and its worker from its isolated origin only for figures with tile-map 
 Chromium verified all three trace types in PNG, the basemap layer order in SVG, and that an
 external tile server received no requests. The packed CLI rendered a 360 × 240 PNG and an SVG
 and returned the trace description with both display variables unset. A single offline
-PowerPoint deck also rendered a graph and a tile map. Descriptions use the existing trace
-summaries. Tile-map data tables and browser-free descriptions remain open.
+PowerPoint deck also rendered a graph and a tile map.
 
 Verification passed 72 unit tests, all 16 packed-package tests, and every size budget. The
 Chromium bundle suite passed 85 tests, skipped one native clipboard case, and reported a PNG
 mismatch in the classic Plotly aliases test. That test passed when rerun on the same build.
+
+**Tile-map data tables (2026-12-13).** The chart description provides scatter coordinates and
+labels, choropleth values by location, and density coordinates and weights. Summaries count
+positioned points, matched regions, and contributing samples. The preview keeps up to 100 rows and
+reports the total. Chromium verified the tables through the headless API and CLI, and the map
+keyboard and accessibility checks passed. All nine tile-map evaluation runs passed. The
+description chunk measures 1.06 kB gzipped. Browser-free descriptions remain open.
 
 ### V3-AG4 — `@mk7s/holochart-mcp`: an MCP server · P0 · L
 

@@ -47,3 +47,16 @@ export function calculateDensity(trace: FullTrace) {
   }
   return { x, y, weight, intensity, hasCoordinates };
 }
+
+/** Whether the sample has a drawable position, weight and kernel radius. */
+export function contributesDensity(
+  calc: ReturnType<typeof calculateDensity>,
+  index: number,
+  radii: ArrayLike<unknown> | undefined,
+): boolean {
+  return (
+    Number.isFinite(calc.x[index]! + calc.y[index]!) &&
+    calc.weight[index]! > 0 &&
+    (!radii || (toNumber(radii[index]) ?? 0) > 0)
+  );
+}

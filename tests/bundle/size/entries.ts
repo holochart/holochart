@@ -132,6 +132,7 @@ export const LAZY_PARTS = [
   'map-layout-layers',
   'map-overlay',
   'map-keyboard',
+  'map-descriptions',
   'map-density-view',
   'map-scatter-details',
   'map-maki-icons',
@@ -317,6 +318,12 @@ const GEO_DATA_MODULE =
 export function lazyPartOf(moduleId: string): string | undefined {
   if (/[\\/]traces-map[\\/](?:dist[\\/]keyboard-[\w-]+\.js|src[\\/]keyboard\.ts)$/.test(moduleId))
     return 'map-keyboard';
+  if (
+    /[\\/]traces-map[\\/](?:dist[\\/]descriptions-[\w-]+\.js|src[\\/]descriptions\.ts)$/.test(
+      moduleId,
+    )
+  )
+    return 'map-descriptions';
   if (
     /[\\/]traces-map[\\/](?:dist[\\/]density-view-[\w-]+\.js|src[\\/]density-(?:view|layer)\.ts)$/.test(
       moduleId,
@@ -559,6 +566,13 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     limit: '0.8 kB',
     lazyOf: 'traces-map',
     lazyPart: 'map-keyboard',
+  },
+  {
+    id: 'map-descriptions-lazy',
+    name: 'Tile-map summaries and data tables (lazy chunk of tile maps)',
+    limit: '1.25 kB',
+    lazyOf: 'traces-map',
+    lazyPart: 'map-descriptions',
   },
   {
     id: 'map-density-view-lazy',

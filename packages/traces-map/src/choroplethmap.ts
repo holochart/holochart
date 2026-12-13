@@ -21,7 +21,7 @@ import {
   type TracePlotContext,
 } from '@mk7s/holochart-runtime';
 import { geojsonAssets, GeojsonRequest, geojsonUrl } from './geojson.ts';
-import { loadMapKeyboard } from './keyboard-loader.ts';
+import { loadMapA11y } from './a11y-loader.ts';
 import { mapOf, mapSubplot, mercator, readMapLayout, shadedMapOrder } from './layout.ts';
 
 import {
@@ -401,7 +401,7 @@ export const choroplethmap: SyncTraceModule<ChoroplethCalc, typeof schema.childr
     }
     return [];
   },
-  a11y: loadMapKeyboard,
+  a11y: loadMapA11y,
   selectPoints: (calc, _trace, query) => {
     if (!calc.view) return [];
     const contains = mapSelection(calc.view.viewport, query);

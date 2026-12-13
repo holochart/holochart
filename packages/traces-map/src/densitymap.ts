@@ -16,7 +16,7 @@ import {
   MIN_DENSITY_RADIUS,
 } from './density-data.ts';
 import { nearestGroundPoint } from './ground-hover.ts';
-import { loadMapKeyboard } from './keyboard-loader.ts';
+import { loadMapA11y } from './a11y-loader.ts';
 import { mapOf, mapSubplot, readMapLayout } from './layout.ts';
 import {
   mapColorbar,
@@ -162,7 +162,7 @@ export const densitymap: SyncTraceModule<Calc, typeof schema.children> = {
     const { pointIndex, cx, cy, distance } = hit;
     return [samplePoint(trace, pointIndex, cx, view.height - cy, distance)];
   },
-  a11y: loadMapKeyboard,
+  a11y: loadMapA11y,
   eventData: (_calc, trace, pointIndex) => eventData(trace, pointIndex),
   plot: /* @__PURE__ */ createLazyTraceRenderer('densitymap', () =>
     import('./density-view.ts').then((m) => m.densityMapRenderer),

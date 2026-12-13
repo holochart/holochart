@@ -1629,6 +1629,14 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
       'V2-F5 shares the 679-byte tile-map keyboard chunk between each trace and its legacy name. It reuses the existing hover anchors and label builders.',
   },
   {
+    id: 'map-descriptions-lazy',
+    from: 'new',
+    to: '1.25 kB',
+    date: '2026-12-13',
+    cause:
+      'V3-AG3 adds a 1,061-byte gzipped accessibility chunk with tile-map summaries and bounded data previews. The keyboard chunk keeps its existing budget and the initial map entry remains below its 142 kB limit.',
+  },
+  {
     id: 'map-density-view-lazy',
     from: 'new',
     to: '3 kB',

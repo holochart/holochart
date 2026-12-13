@@ -123,6 +123,11 @@ When the chart data area has keyboard focus, use the arrow keys to visit visible
 choropleth region centers and contributing density samples. Page Up and Page Down switch traces, and
 Enter emits a chart click for the current stop. Each stop uses the trace's hover label.
 
+`chart.describe()` and `holochart describe` include a summary and table for each tile-map trace.
+The tables show scatter coordinates and labels, choropleth values by location, or density
+coordinates and weights. The description preview reports the total row count when a table has
+more than 100 rows.
+
 Use numeric `marker.color` values to color scatter-map markers through a colorscale. Numeric
 strings from CSV data also work. Configure the range with `marker.cmin` and `marker.cmax`,
 and reverse the colors with `marker.reversescale`. Set `marker.showscale: true` or specify

@@ -1,6 +1,7 @@
-import { isArrayLike, toNumber, type FullTrace } from '@mk7s/holochart-core';
+import { isArrayLike, type FullTrace } from '@mk7s/holochart-core';
 import type { HoverPoint, KeyboardStops, TraceA11yParts } from '@mk7s/holochart-runtime';
 import { centerOf, regionPoint, type ChoroplethCalc } from './choroplethmap.ts';
+import { contributesDensity } from './density-data.ts';
 import {
   eventData,
   samplePoint as densityPoint,
@@ -64,8 +65,7 @@ const density = {
     return sampleStops(
       calc.x.length,
       (i) => {
-        if (calc.weight[i]! <= 0 || !Number.isFinite(calc.x[i]! + calc.y[i]!)) return;
-        if (radii && (toNumber(radii[i]) ?? 0) <= 0) return;
+        if (!contributesDensity(calc, i, radii)) return;
         const { lon, lat } = eventData(trace, i);
         return lon === undefined || lat === undefined
           ? undefined

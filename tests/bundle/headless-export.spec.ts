@@ -146,6 +146,9 @@ test('the tile-map companion renders and describes all three tile traces offline
     {
       trace: { type: 'scattermap', ...points, marker: { size: 18, color: '#ff0099' } },
       color: [255, 0, 153],
+      kind: 'map scatter',
+      columns: ['Longitude', 'Latitude'],
+      rows: [['0°', '0°']],
     },
     {
       trace: {
@@ -161,8 +164,8 @@ test('the tile-map companion renders and describes all three tile traces offline
             },
           ],
         },
-        locations: ['region'],
-        z: [1],
+        locations: ['region', 'unmatched'],
+        z: [1, 2],
         colorscale: [
           [0, '#15cc53'],
           [1, '#15cc53'],
@@ -170,6 +173,12 @@ test('the tile-map companion renders and describes all three tile traces offline
         showscale: false,
       },
       color: [21, 204, 83],
+      kind: 'choropleth map',
+      columns: ['Location', 'Value'],
+      rows: [
+        ['region', '1'],
+        ['unmatched', '2'],
+      ],
     },
     {
       trace: {
@@ -184,6 +193,9 @@ test('the tile-map companion renders and describes all three tile traces offline
         showscale: false,
       },
       color: [0, 68, 255],
+      kind: 'density map',
+      columns: ['Longitude', 'Latitude', 'Weight'],
+      rows: [['0°', '0°', '1']],
     },
   ];
   const layout = {
@@ -193,7 +205,7 @@ test('the tile-map companion renders and describes all three tile traces offline
   };
   const renderer = createRenderer({ untrusted: true });
   try {
-    for (const { trace, color } of cases) {
+    for (const { trace, color, kind, columns, rows } of cases) {
       const name = `Offline ${trace.type}`;
       const input = JSON.stringify({ data: [{ ...trace, name }], layout });
       const [png, description] = await Promise.all([
@@ -205,7 +217,10 @@ test('the tile-map companion renders and describes all three tile traces offline
       const mid = 4 * ((image.height / 2) * image.width + image.width / 2);
       expect([...image.data.subarray(mid, mid + 3)], trace.type).toEqual(color);
       expect(description.traces).toEqual([expect.stringContaining(name)]);
-      expect(description.summary.toLowerCase()).toContain(trace.type);
+      expect(description.summary.toLowerCase()).toContain(kind);
+      expect(description.tables).toMatchObject([
+        { title: name, columns, rows, total: rows.length },
+      ]);
       if (trace.type === 'scattermap') {
         const svg = (await renderer.render(input, { ...dims, format: 'svg' })).toString();
         const basemap = svg.indexOf('data-holochart-raster="DOM subplot background"');
@@ -213,6 +228,58 @@ test('the tile-map companion renders and describes all three tile traces offline
         expect(svg.indexOf('data-holochart-raster="subplot-map"')).toBeGreaterThan(basemap);
       }
     }
+  } finally {
+    await renderer.close();
+  }
+});
+
+test('tile-map descriptions include bounded previews and the original row count', async ({
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'This package manages Chromium');
+  const renderer = createRenderer({ untrusted: true });
+  try {
+    const description = await renderer.describe(
+      JSON.stringify({
+        data: [
+          {
+            type: 'scattermapbox',
+            name: 'Ports',
+            lon: Array.from({ length: 101 }, (_, i) => (i === 0 ? null : -i / 10)),
+            lat: new Array(101).fill(41),
+            text: Array.from({ length: 101 }, (_, i) => `<b>Pier ${i + 1}</b>`),
+          },
+          {
+            type: 'densitymapbox',
+            name: 'Cargo density',
+            lon: [0, 1, 2, 3],
+            lat: [0, 1, null, 3],
+            z: [1, 0, 2, 6],
+            radius: [20, 20, 20, 0],
+            showscale: false,
+          },
+        ],
+        layout: { map: { center: { lon: 0, lat: 20 }, zoom: 1 } },
+      }),
+    );
+    const [ports, density] = description.tables;
+    expect(ports).toMatchObject({
+      title: 'Ports',
+      caption: 'Ports (first 100 of 101 rows)',
+      columns: ['Longitude', 'Latitude', 'Text'],
+      total: 101,
+    });
+    expect(ports?.rows).toHaveLength(100);
+    expect(ports?.rows[0]).toEqual(['', '41°', 'Pier 1']);
+    expect(ports?.rows.at(-1)).toEqual(['-9.9°', '41°', 'Pier 100']);
+    expect(description.traces[0]).toContain('100 positioned points');
+    expect(description.traces[1]).toContain('1 contributing sample out of 4 samples');
+    expect(density?.rows).toEqual([
+      ['0°', '0°', '1'],
+      ['1°', '1°', '0'],
+      ['2°', '', '2'],
+      ['3°', '3°', '6'],
+    ]);
   } finally {
     await renderer.close();
   }
