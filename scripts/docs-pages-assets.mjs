@@ -10,6 +10,7 @@ export const SHARING_VIEWER_SCRIPTS = [
   'holochart.iife.min.js',
   'holochart-a11y.iife.min.js',
   'holochart-keyboard.iife.min.js',
+  'holochart-table.iife.min.js',
   'holochart-raster.iife.min.js',
   'holochart-selection.iife.min.js',
   'holochart-svg-export.js',

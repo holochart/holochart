@@ -6,6 +6,7 @@
  */
 import { provideLazy3D, type IIFEHost } from './iife/host.ts';
 import { provideTraceKeyboard } from './iife/trace-keyboard.ts';
+import { provideTableView } from './iife/table.ts';
 import { provideSelectionView, provideShareMenu } from '@mk7s/holochart-components';
 import { provideA11yFeatures, provideRasterExport } from '@mk7s/holochart-runtime';
 import * as three from './iife/three.ts';
@@ -21,6 +22,7 @@ export const __iife: IIFEHost = {
   provideShareMenu,
   provideA11yFeatures,
   provideTraceKeyboard,
+  provideTableView,
   provideRasterExport,
   provideSelectionView,
 };

@@ -4,6 +4,7 @@ import { BUNDLE, mapSources, ORIGIN, requireBuilt, servePage } from './iife-page
 
 const ACCESS = 'holochart-a11y.iife.min.js';
 const KEYBOARD = 'holochart-keyboard.iife.min.js';
+const TABLE = 'holochart-table.iife.min.js';
 
 test('classic traces share the keyboard companion on demand', async ({ page }) => {
   requireBuilt(BUNDLE, ACCESS, KEYBOARD);
@@ -201,5 +202,43 @@ test('default chart paint has an accessible name and focus loads the deferred de
   await page.locator('.holochart-focus').focus();
   await expect(page.locator('.holochart-a11y')).toContainText('Growth rises');
   expect(requests.filter((url) => url.endsWith(ACCESS))).toHaveLength(1);
+  expect(errors).toEqual([]);
+});
+
+test('classic tables let the keyboard reach cells outside the initial window', async ({ page }) => {
+  requireBuilt(BUNDLE, TABLE);
+  expect(mapSources(BUNDLE).some((file) => file.endsWith('/table-trace-view.ts'))).toBe(false);
+  const { errors, requests } = await servePage(page);
+  await page.goto(ORIGIN);
+  await page.evaluate(async () => {
+    const hc = (window as unknown as { Holochart: typeof Holochart }).Holochart;
+    const root = document.getElementById('root')!;
+    root.style.cssText = 'width:640px;height:400px';
+    await hc.createChart(root, {
+      data: [
+        {
+          type: 'table',
+          name: 'Orders',
+          header: { values: ['ID', 'Amount'] },
+          cells: {
+            values: [Array.from({ length: 40 }, (_, i) => `A${i + 1}`), [5]],
+            prefix: ['', '$'],
+          },
+        },
+      ],
+    }).ready;
+  });
+  expect(errors).toEqual([]);
+  expect(requests.filter((url) => url.endsWith(TABLE))).toHaveLength(1);
+  await page.locator('.holochart-focus').focus();
+  const live = page.locator('.holochart-live');
+  await page.keyboard.press('ArrowRight');
+  await expect(live).toHaveText('Orders: ID: A1, row 1 of 40, column 1 of 2.');
+  await page.keyboard.press('ArrowRight');
+  await expect(live).toHaveText('Orders: Amount: $5, row 1 of 40, column 2 of 2.');
+  await page.keyboard.press('End');
+  await expect(live).toContainText('row 40 of 40, column 2 of 2.');
+  await page.keyboard.press('ArrowLeft');
+  await expect(live).toHaveText('Orders: ID: A40, row 40 of 40, column 1 of 2.');
   expect(errors).toEqual([]);
 });

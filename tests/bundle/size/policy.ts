@@ -1397,6 +1397,14 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
       'V2-F5 ships the classic trace keyboard builders as an on-demand companion. The built companion measures 2.73 kB minified plus level-9 gzip. The initial classic script keeps its existing budget.',
   },
   {
+    id: 'iife-table',
+    from: 'new',
+    to: '8 kB',
+    date: '2026-12-12',
+    cause:
+      'V2-F5 loads the classic table renderer when a visible table first draws. The companion with keyboard scrolling measures 7.49 kB minified plus level-9 gzip. The initial classic script keeps its existing budget.',
+  },
+  {
     id: 'mcp',
     from: 'new',
     to: '7.5 kB',

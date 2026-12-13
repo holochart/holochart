@@ -1211,6 +1211,7 @@ export interface KeyboardStops {
     // (undocumented)
     readonly length: number;
     locate?(point: KeyboardPoint): number;
+    reveal?(i: number): void;
 }
 
 // @experimental

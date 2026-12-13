@@ -53,8 +53,9 @@ function scriptFontFilesPlugin() {
   };
 }
 
-/** A single-file script already contains trace drawing; omit its ESM loading adapters. */
+/** Use the classic table companion and inline the other trace renderers. */
 function scriptTraceRendererPlugin() {
+  const table = JSON.stringify(source('./src/iife/table.ts'));
   return {
     name: 'holochart:script-trace-renderer',
     load: {
@@ -63,14 +64,21 @@ function scriptTraceRendererPlugin() {
       },
       handler: (id: string) => {
         const family = path.basename(path.dirname(id));
+        if (family === 'table')
+          return `
+            import { createLazyTraceRenderer } from '@mk7s/holochart-runtime/view';
+            import { loadTableView } from ${table};
+            export const tableRenderer = createLazyTraceRenderer('table', () =>
+              loadTableView().then(module => module.tableRenderer));
+            export const loadTableA11y = () => loadTableView().then(module => module.tableA11y);
+          `;
         const factory =
           family === 'contour'
             ? 'createContourRenderer'
             : family === 'treemap'
               ? 'rectRenderer'
               : `${family}Renderer`;
-        const source = family === 'table' ? './table-trace-view.ts' : './plot.ts';
-        return `export { ${factory} } from ${JSON.stringify(source)};\n`;
+        return `export { ${factory} } from './plot.ts';\n`;
       },
     },
   };
@@ -228,6 +236,24 @@ export default defineConfig([
     dts: false,
     clean: false,
     outputOptions: { entryFileNames: '[name].iife.min.js' },
+    plugins: [...productionPlugins()],
+  },
+  {
+    entry: { 'holochart-table': '../../scripts/build/iife-table-entry.ts' },
+    format: 'iife',
+    globalName: 'HolochartTable',
+    platform: 'browser',
+    target: 'es2022',
+    minify: true,
+    dts: false,
+    clean: false,
+    outputOptions: {
+      entryFileNames: '[name].iife.min.js',
+      globals: ADDON_GLOBALS,
+      banner: addonBanner('holochart-table.iife.min.js'),
+    },
+    deps: { neverBundle: Object.keys(ADDON_GLOBALS), onlyBundle: false },
+    inputOptions: SOURCE_CONDITIONS,
     plugins: [...productionPlugins()],
   },
   {

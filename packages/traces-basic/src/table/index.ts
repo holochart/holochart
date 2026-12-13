@@ -7,7 +7,7 @@
  * Core's schema/defaults parts and the runtime's render and interaction parts in one object,
  * registered with `register(table)` (ADR-019).
  *
- * Like Plotly, tables have no hover labels, legend entries or selection.
+ * Like Plotly, tables have no pointer hover labels, legend entries or selection.
  *
  * Deferred: styled rich text in cells (tags are stripped until E2.10's rich text is integrated),
  * LaTeX, the column-move and scrollbar transitions (E7.3).
@@ -16,8 +16,7 @@ import type { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { tableAttributes } from './attributes.ts';
 import { calcTable, type TableCalc } from './calc.ts';
 import { supplyTableDefaults } from './defaults.ts';
-import { describeTable } from './describe.ts';
-import { tableRenderer } from './renderer.ts';
+import { loadTableA11y, tableRenderer } from './renderer.ts';
 
 export const table: SyncTraceModule<TableCalc, typeof tableAttributes.children> = {
   type: 'table',
@@ -34,7 +33,7 @@ export const table: SyncTraceModule<TableCalc, typeof tableAttributes.children> 
   supplyDefaults: supplyTableDefaults,
   calc: calcTable,
   plot: tableRenderer,
-  describe: describeTable,
+  a11y: loadTableA11y,
 };
 
 export { tableAttributes } from './attributes.ts';

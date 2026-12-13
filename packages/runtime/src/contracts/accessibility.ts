@@ -79,6 +79,8 @@ export interface KeyboardPoint extends HoverPoint {
 export interface KeyboardStops {
   readonly length: number;
   at(i: number): KeyboardPoint | undefined;
+  /** Bring stop `i` into view when the keyboard cursor moves to it, before building its label. */
+  reveal?(i: number): void;
   /**
    * For stops built on demand: where the cursor is among them, asked when the trace's stops are
    * listed again after a pipeline run. `point` is the stop the cursor was on, the object `at`

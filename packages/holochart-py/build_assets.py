@@ -95,6 +95,7 @@ def build_assets(package: Path) -> None:
         ("raster", "provideRasterExport", "HolochartRaster"),
         ("selection", "provideSelectionView", "HolochartSelection"),
         ("keyboard", "provideTraceKeyboard", "HolochartKeyboard"),
+        ("table", "provideTableView", "HolochartTable"),
     ):
         entry = dist / f"holochart-{chunk}.iife.min.js"
         if entry.is_file():

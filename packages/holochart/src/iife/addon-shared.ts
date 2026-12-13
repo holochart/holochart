@@ -28,9 +28,11 @@ export {
   LIT_MATERIAL_TYPES,
   localeOf,
   localize,
+  mayContainRichText,
   reducedMotion,
   resolveWithTemplate,
   richTextLabel,
+  richTextToPlain,
   scaledFontSize,
   setIn,
 } from '@mk7s/holochart-core';
@@ -59,3 +61,4 @@ export {
 export { axisGeometry, axisPlacement, axisTicks, buildAxesScene } from '@mk7s/holochart-components';
 
 export { createLazyTraceRenderer } from '@mk7s/holochart-runtime/view';
+export { accessibleText, countText, listText, traceNameText } from '@mk7s/holochart-runtime';

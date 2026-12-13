@@ -38,6 +38,7 @@ import {
 import {
   getChart,
   type ComponentPointerEvent,
+  type TraceA11yParts,
   type TracePlotContext,
   type TraceRenderer,
   type TraceView,
@@ -65,6 +66,8 @@ import {
   type LaidOutCell,
 } from './layout.ts';
 import { layoutRows, RowHeights, type RowWindow, type ScrollAnchor } from './rows.ts';
+import { describeTable } from './describe.ts';
+import { tableKeyboardStops, tableViewports } from './keyboard.ts';
 
 /**
  * Render orders in the overlay (like pie, below figure components in [-10, 0)): body, header,
@@ -209,6 +212,26 @@ class TableView implements TraceView<TableCalc> {
   #scrollbar: RectPrimitive | undefined;
   readonly #text = new Map<number, ColumnText>();
 
+  readonly #keyboard = {
+    anchor: (row: number, col: number) => {
+      const g = this.#geometry;
+      const column = g?.columns[col];
+      if (!g || !column || g.height <= g.headerHeight || column.width <= 0) return undefined;
+      const bodyTop = g.y + g.headerHeight;
+      const top = bodyTop + this.#rows.top(row) - g.scrollY;
+      const bodyBottom = g.y + g.height;
+      const lo = Math.min(bodyBottom, Math.max(bodyTop, top));
+      const hi = Math.min(bodyBottom, Math.max(bodyTop, top + this.#rows.height(row)));
+      return {
+        px: g.x + column.x + column.width / 2,
+        py: this.#ctx!.viewport.size.height - (lo + hi) / 2,
+      };
+    },
+    reveal: (row: number) => {
+      if (row < this.#window.first || row > this.#window.last) this.#scrollTo(this.#rows.top(row));
+    },
+  };
+
   readonly #interaction = new TableInteraction({
     geometry: () => this.#geometry,
     scrollTo: (y) => this.#scrollTo(y),
@@ -263,7 +286,9 @@ class TableView implements TraceView<TableCalc> {
       height: Math.max(0, Math.floor(rect.height)),
     };
     if (ctx.calc !== this.#calc) {
+      if (this.#calc) tableViewports.delete(this.#calc);
       this.#calc = ctx.calc;
+      tableViewports.set(ctx.calc, this.#keyboard);
       this.#pendingOrder = undefined;
       this.#drag = undefined;
       if (this.#rows.count !== ctx.calc.rowCount) {
@@ -291,6 +316,7 @@ class TableView implements TraceView<TableCalc> {
 
   dispose(): void {
     this.#disposed = true;
+    if (this.#calc) tableViewports.delete(this.#calc);
     this.#unsubscribeFonts();
     if (this.#hideTimer !== undefined) clearTimeout(this.#hideTimer);
     this.#hideTimer = undefined;
@@ -657,4 +683,8 @@ class TableView implements TraceView<TableCalc> {
 /** The table `plot` part: one {@link TableView} per visible table. */
 export const tableRenderer: TraceRenderer<TableCalc> = {
   create: (ctx) => new TableView(ctx),
+};
+
+export const tableA11y: TraceA11yParts = {
+  table: { describe: describeTable, keyboardPoints: tableKeyboardStops },
 };

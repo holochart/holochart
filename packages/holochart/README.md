@@ -62,8 +62,7 @@ For a smaller bundle, depend on `@mk7s/holochart-runtime` and register only the 
 ## Builds
 
 The package ships two builds (see
-[ADR-015](https://github.com/holochart/holochart/blob/main/docs/adr/015-tsup-js-tsc-declarations.md));
-the script-tag build comes in two files.
+[ADR-015](https://github.com/holochart/holochart/blob/main/docs/adr/015-tsup-js-tsc-declarations.md)).
 
 | File                            | Format                 | `three`                   | Use it from                    |
 | ------------------------------- | ---------------------- | ------------------------- | ------------------------------ |
@@ -85,10 +84,11 @@ the script-tag build comes in two files.
 jsDelivr version ranges such as `@0.1` skip pre-releases: during the alpha, pin the exact version
 (for example `@0.1.0-alpha.0`).
 
-The IIFE is self-contained: it bundles its own copy of three.js, because three.js no longer ships a
-UMD or global (`window.THREE`) build that a script-tag bundle could rely on. It needs no import map
-and makes no further requests (but for the default font's faces, `dist/fonts/`, on first text). It
-is the whole bundle but for 3D: add the 3D add-on after it for 3D scenes and traces.
+The main script bundles its own copy of three.js and needs no import map. Load the 3D add-on
+after it for 3D scenes and traces. The classic build also requests fonts and feature scripts as
+needed. For example, the first visible `table` trace loads `holochart-table.iife.min.js` from the
+same directory as the main script. When self-hosting, serve the companion scripts and `fonts/`
+from the same release next to the main script.
 
 The add-on registers the 3D modules into the main script's registry and adds the exports of
 `@mk7s/holochart-traces-3d` (`traces3d`, …) to `window.Holochart`. It contains no three.js, core,

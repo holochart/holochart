@@ -15,6 +15,7 @@ import type { provideSelectionView, provideShareMenu } from '@mk7s/holochart-com
 import type { provideA11yFeatures, provideRasterExport } from '@mk7s/holochart-runtime';
 import type * as Three from './three.ts';
 import type { provideTraceKeyboard } from './trace-keyboard.ts';
+import type { provideTableView } from './table.ts';
 
 /** Render's lazily loaded 3D chunks, which the 3D add-on provides to the main script. */
 export interface Lazy3DModules {
@@ -40,6 +41,7 @@ export interface IIFEHost {
   readonly provideShareMenu: typeof provideShareMenu;
   readonly provideA11yFeatures: typeof provideA11yFeatures;
   readonly provideTraceKeyboard: typeof provideTraceKeyboard;
+  readonly provideTableView: typeof provideTableView;
   readonly provideRasterExport: typeof provideRasterExport;
   readonly provideSelectionView: typeof provideSelectionView;
 }

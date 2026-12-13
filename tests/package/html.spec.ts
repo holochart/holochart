@@ -32,6 +32,22 @@ test('script tags: the IIFE and the 3D add-on draw a 2D and a 3D chart', async (
   expect(requests.filter((url) => url.endsWith('/holochart-keyboard.iife.min.js'))).toEqual([
     `${BASE}/html/node_modules/@mk7s/holochart/dist/holochart-keyboard.iife.min.js`,
   ]);
+  await page.evaluate(async () => {
+    const hc = (window as unknown as { Holochart: typeof Holochart }).Holochart;
+    const chart = hc.getChart(document.getElementById('chart2d')!)!;
+    await chart.react({
+      data: [
+        { type: 'table', name: 'Orders', header: { values: ['ID'] }, cells: { values: [[7]] } },
+      ],
+    });
+  });
+  await page.keyboard.press('Home');
+  await expect(page.locator('#chart2d .holochart-live')).toHaveText(
+    'Orders: ID: 7, row 1 of 1, column 1 of 1.',
+  );
+  expect(requests.filter((url) => url.endsWith('/holochart-table.iife.min.js'))).toEqual([
+    `${BASE}/html/node_modules/@mk7s/holochart/dist/holochart-table.iife.min.js`,
+  ]);
 });
 
 test('script tags: the installed Share menu loads the PowerPoint writer only on demand', async ({
