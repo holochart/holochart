@@ -2558,6 +2558,11 @@ The live region announces the column header and formatted cell value. The table 
 the cursor's row and still lays out only the visible window and its measurement margin. The
 interaction regression reaches row 200 and verifies that keyboard navigation follows a column
 reorder. The classic table renderer and its accessibility features load together on first use.
+The scatter plot matrix and table passed the classic keyboard checks in Chromium and WebKit,
+all nine focused Chromium interaction cases, 11 visual examples, and the two axe checks.
+The installed script-tag test also replaces a focused histogram with a table. The inline export
+announces the last cell without fetching a table script. All 53 size checks passed. The main
+classic script measured 706,093 bytes gzipped and the table companion measured 8,108 bytes.
 
 **Remaining.** The VoiceOver and NVDA pass still needs macOS, Windows and screen-reader users.
 Track the wider platform audit and conformance report in [V3-Y1](backlogv3.md#v3-y1--audited-with-a-published-conformance-report--p0--m).
