@@ -265,7 +265,24 @@ V2-C3 (marker density aggregation) is P1 in v2. Here it is the headline.
       3.5 kB min+gz, loaded only by traces that set `aggregate`. Tests in `density.test.ts`; example
       `examples/scatter/density.ts`; documented in the performance guide; changeset
       `.changeset/marker-density.md`.
-- [ ] The same aggregation for `histogram2d` and maps. Not started.
+- [ ] GPU binning for `histogram2d`. The current CPU and worker paths also return bin ranges and
+      source indices for hover and tables. A GPU path still needs equivalent results and a
+      measured win after transfer and readback.
+      A local 256 × 256 WebGL2 count probe matched all CPU bins for 1M and 10M Float32 pairs.
+      With 10M pairs, the median of three warm counts on the RX 9070 XT was 37 ms for GPU
+      upload, draw and readback and 71 ms for direct CPU counting. On the Raphael integrated
+      GPU those medians were 186 ms and 61 ms. The probe used explicit uniform bins and
+      measured counts alone. Keep the CPU and worker paths while testing full-result parity.
+- [x] Weighted `densitymap` already accumulates kernels on the GPU. It now writes coordinates
+      and weights directly into a single typed upload buffer. For 10M contributing samples with
+      a shared radius, the packed attribute shrank from 160 MB to 120 MB. In three local Node
+      runs, median peak RSS growth while constructing the layer fell from 859 MiB to 115 MiB
+      after allocating the input arrays. Those measurements cover buffer construction.
+      All 41 Chromium tile-map checks passed. Firefox and WebKit each passed the four
+      weighted-density and per-sample radius cases on float and RGBA8 targets.
+      All five focused headless map checks and the 65 size gates passed. The lazy density
+      renderer measures 2.57 kB against a 3 kB cap.
+- [ ] Bring scatter's paged point uploads and automatic density switching to maps.
 - [x] Level of detail for lines already existed (`line.simplify`, min/max per pixel column, the
       lazy `line-lod` chunk), so no new work.
 - [x] Hover on 1M+ points no longer stalls the first pan. The spatial index builds in the

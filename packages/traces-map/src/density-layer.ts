@@ -6,7 +6,6 @@ import {
   BufferGeometry,
   Color,
   DataTexture,
-  Float32BufferAttribute,
   HalfFloatType,
   LinearFilter,
   Mesh,
@@ -72,17 +71,16 @@ export class DensityLayer implements Primitive<DensityData> {
         intensity: { value: 1 },
       },
       vertexShader: /* glsl */ `
-      attribute float weight;
       attribute float pointRadius;
       uniform float sharedRadius;
       uniform float diameterScale;
       uniform float intensity;
       varying float value;
       void main() {
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy, 0.0, 1.0);
         float radius = sharedRadius > 0.0 ? sharedRadius : pointRadius;
         gl_PointSize = max(1.0, radius * diameterScale);
-        value = radius > 0.0 ? min(1.0, weight / intensity) : 0.0;
+        value = radius > 0.0 ? min(1.0, position.z / intensity) : 0.0;
       }`,
       fragmentShader: accumulate,
       depthWrite: false,
@@ -199,21 +197,26 @@ export class DensityLayer implements Primitive<DensityData> {
     )
       return false;
     this.#geometry = { x, y, weight };
-    const positions: number[] = [],
-      values: number[] = [];
     const first = x.findIndex((v, i) => Number.isFinite(v + y[i]!));
     const cx = first < 0 ? 0.5 : x[first]!,
       cy = first < 0 ? 0.5 : y[first]!;
+    let count = 0;
     for (let i = 0; i < x.length; i++) {
-      if (contributes(x[i]!, y[i]!, weight[i]!)) {
-        positions.push(x[i]! - cx, y[i]! - cy, 0);
-        values.push(weight[i]!);
-      }
+      if (contributes(x[i]!, y[i]!, weight[i]!)) count++;
+    }
+    // Samples lie on the Mercator plane. Store weight in the third component and write the
+    // upload array directly, avoiding a separate weight buffer and boxed arrays of all points.
+    const samples = new Float32Array(count * 3);
+    let offset = 0;
+    for (let i = 0; i < x.length; i++) {
+      if (!contributes(x[i]!, y[i]!, weight[i]!)) continue;
+      samples[offset++] = x[i]! - cx;
+      samples[offset++] = y[i]! - cy;
+      samples[offset++] = weight[i]!;
     }
     this.#points.position.set(cx, cy, 0);
     const geometry = new BufferGeometry();
-    geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
-    geometry.setAttribute('weight', new Float32BufferAttribute(values, 1));
+    geometry.setAttribute('position', new BufferAttribute(samples, 3));
     this.#points.geometry.dispose();
     this.#points.geometry = geometry;
     return true;
