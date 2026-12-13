@@ -2853,19 +2853,26 @@ Acceptance: every docs PR has a preview link.
 
 ### V2-J1 — Real browsers, devices and a second baseline platform · P0 · L
 
-Evidence: the manual pass on real Safari and Firefox was never run (B:278, 290). All 863 visual
-baselines are Chromium on SwiftShader in one Linux container; 90 examples are tagged
-`no-visual-test`. Firefox and WebKit run nightly for interaction and bundle only, with `fixme`
-at `tests/bundle/iife-3d.spec.ts:49, 266` and `tests/interaction/context-loss.spec.ts:140`. No
-iOS, Android or hardware GPU is tested, and `versioning.md:159` and `browser-support.md:12-13`
-disagree on minimum versions.
+The [browser support matrix](docs/release/browser-support.md) records the desktop browser runs
+and tracks the manual tests from B:278 and B:290. The visual baselines use Chromium with SwiftShader.
 
-- [ ] Run the manual checklist; state minimum browser versions once.
+- [x] Keep tested browser versions in the support matrix and link to it from the versioning guide.
+- [ ] Run the manual checklist and establish minimum versions from the results.
 - [ ] A hardware-GPU smoke suite on real Safari, iOS Safari and Android Chrome.
-- [ ] Clear the four browser `fixme`s; touch gestures beyond Chromium.
+- [x] Run the classic 3D and context-restore cases on Linux Firefox and record touch tap coverage
+      in Firefox and WebKit.
+- [ ] Clear the remaining macOS Firefox and Linux WebKit `fixme`s and verify multi-step touch on
+      devices.
 - [x] Default-branch browser and property nightly failures each report to one tracking issue.
       Duplicate reporting for the same run is suppressed. The first hosted failure will verify
       issue creation with the repository token.
+
+**Linux browser replay (2026-12-12).** All nine Firefox classic 3D tests passed. The restored-frame
+case passed after recognizing the specific Firefox shadow-map warning and checking all four frames.
+Firefox and WebKit each passed four touch cases. Seven multi-step gesture cases still use
+Chromium's DevTools Protocol. Chromium passed all nine classic 3D tests and all six context-loss
+cases, including an isolated pass after the first restored-frame attempt hit a sandbox import
+timeout. The hardware and native-device passes remain open.
 
 Acceptance: the browser support page lists tested versions with dated runs.
 

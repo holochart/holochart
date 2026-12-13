@@ -55,6 +55,14 @@ replays in the same pinned image. Both measured 36 live GL buffers after warmup,
 after the final round. This revision includes the text-buffer ownership fix with the zero-growth
 check enabled. [Engineering backlog](../../backlogv2.md#track-a-close-out-v1).
 
+On December 12, 2026, Firefox 159.0 (build 1572) passed all nine classic 3D add-on tests on
+Linux in the pinned Playwright 1.65.1 image. The context-loss replay compared all four restored
+frames and passed after accounting for Firefox's specific depth-filter warning. Firefox and
+WebKit 27.2 (build 2388) each passed four touch checks, including single and double taps, the
+drag-mode `touch-action` checks, and drilling into a treemap by tap. The seven multi-step
+gesture cases use Chromium's DevTools Protocol. Native Safari and device runs remain on the
+[manual checklist](#manual-pass).
+
 ### How to run them
 
 ```sh
@@ -95,8 +103,8 @@ never resolves `ready`; that is not specific to a browser and is not covered by 
 
 ## Known issues
 
-Real differences found by the runs above. Each is `test.fixme` for that browser only, so the
-nightly run stays meaningful; remove the annotation with the fix.
+The test annotations identify the engine and platform where the corresponding issue was
+observed.
 
 **F1. Firefox: shader link warning for the mesh program.** On Firefox (macOS, GPU) linking the
 `holochart:mesh` program logs
@@ -109,7 +117,8 @@ through `console.warn`: some variant of the fragment shader does not read a vary
 shader writes. The scene draws correctly. Seen with `mesh3d`, extruded 2.5D bars and 3D pies.
 Tests: `tests/bundle/iife-3d.spec.ts` "3D add-on draws a scene…" and "3D pies come with the 3D
 add-on" (both assert that nothing is logged), `tests/interaction/context-loss.spec.ts` "every
-chart draws the same frame…".
+chart draws the same frame…". The three tests run on Linux Firefox. Their macOS Firefox
+annotations remain in place.
 
 **F2. Firefox: shadow-map filtering warning.** A scene with `castshadow` logs
 
@@ -119,7 +128,8 @@ WebGL warning: drawElementsInstanced: Depth texture comparison requests (e.g. `L
 
 The shadows draw, and the frames before and after a context restore match. Test:
 `tests/interaction/context-loss.spec.ts` "every chart draws the same frame…" (which also sees
-Firefox's own "WebGL context was lost." warning, not matched by the test's filter).
+Firefox's own "WebGL context was lost." warning). The test permits these specific warnings and
+checks the restored frames and remaining console output.
 
 **W1. Resolved in Playwright WebKit.** Range selector buttons now have an explicit `tabindex="0"`.
 The keyboard interaction test verifies that Tab reaches both buttons after the chart toolbar
