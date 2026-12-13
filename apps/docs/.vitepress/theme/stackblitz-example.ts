@@ -1,6 +1,12 @@
 import type { Project } from '@stackblitz/sdk';
 import packageInfo from '@mk7s/holochart/package.json';
 
+export function canOpenStackBlitzExample(source: string): boolean {
+  // These opt-in entries were added after the published alpha.
+  const newerEntry = /^import\b[^\n]*['"]@mk7s\/holochart\/(?:decisiontree|distributions)['"]/m;
+  return packageInfo.version !== '0.1.0-alpha.0' || !newerEntry.test(source);
+}
+
 /** Run the same standalone module as the gallery download, using published packages. */
 export function stackBlitzExample(
   title: string,

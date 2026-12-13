@@ -408,6 +408,24 @@ test('a gallery example opens its standalone source in StackBlitz', async ({ pag
   });
 });
 
+test('a gallery example offers StackBlitz when its package entry is published', async ({
+  page,
+}) => {
+  const { version } = JSON.parse(
+    await readFile(new URL('../../../../packages/holochart/package.json', import.meta.url), 'utf8'),
+  );
+  await page.goto('gallery/example/decisiontree/basic');
+  const stackBlitz = page.getByRole('button', { name: 'Open in StackBlitz' });
+  if (version === '0.1.0-alpha.0') {
+    await expect(page.getByText('StackBlitz will be available', { exact: false })).toBeVisible();
+    await expect(stackBlitz).toHaveCount(0);
+  } else await expect(stackBlitz).toBeEnabled();
+  await expect(page.getByRole('link', { name: 'Download .js' })).toHaveAttribute(
+    'href',
+    /\/gallery\/sources\/decisiontree\/basic\.js$/,
+  );
+});
+
 test('a gallery example exports a widescreen projector slide', async ({ page }, testInfo) => {
   await page.goto('gallery/example/bar/grouped');
   await page.getByText('Share', { exact: true }).filter({ visible: true }).first().click();

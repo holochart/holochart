@@ -2785,7 +2785,8 @@ figure JSON, previews the chart in the isolated viewer and restores a shared fig
 - [x] JavaScript mode that computes and previews a shareable figure.
 - [ ] Typed completion from the generated types.
 - [x] "Open in playground" for examples that expose a live figure.
-- [x] StackBlitz handoff for gallery examples with standalone browser source.
+- [x] StackBlitz handoff for gallery examples whose dependencies are published.
+- [ ] Enable the remaining StackBlitz handoffs after the decision-tree and distribution entry points are published.
 - [x] Bundled sample datasets in the JSON editor.
 - [x] Plotly JSON mode with a V2-E2 import report and a link carrying the converted figure.
 
@@ -2812,9 +2813,13 @@ each link on both the dev server and the staged production build.
 the JSON editor using a private link or the existing local handoff for large figures. The
 StackBlitz button sends the selected standalone JavaScript, its dependencies, and a Vite starter
 when clicked. The gallery generated standalone source for 891 browser examples. Chromium verified
-the figure handoff and intercepted a StackBlitz project submission to check its source and manifest.
+the figure handoff and intercepted a StackBlitz project submission to check its source and manifest
+in dev and in the full production docs preview.
 That scatter starter built and rendered locally with the packages installed from npm. Examples
 that only expose renderer-level state can be opened as source and need a different figure handoff.
+An import audit against the published alpha found 20 examples using the unpublished decision-tree
+or distribution entries. Their JavaScript downloads remain available and the source panel explains
+when the StackBlitz action will appear.
 
 **JavaScript mode (2026-12-12).** An explicit run evaluates a module in a disposable worker in
 an opaque sandbox. The script exports a figure, which the preview and share codec handle through
