@@ -346,7 +346,7 @@ Deferring those chart bytes depends on PL-R6 and PL-B1.
 Acceptance: a line chart page loads at most two scripts (core, plus none or one add-on) and
 transfers ≤ 70% of today's bytes, measured by PL-M1.
 
-### PL-B2 — The default font: smaller, one fetch, not blocking · P0 · S
+### PL-B2 — The default font: smaller, one fetch, not blocking · P0 · S · 🟡 Browser pilot verified, default delivery open (2026-12-13)
 
 - [ ] Fetch the font once, and share the bytes between the CSS `FontFace` used for text
       measurement and the text worker. Today it is requested twice.
@@ -363,6 +363,22 @@ Format pilot (2026-12-08): the full regular face is 52,374 bytes as Brotli-compr
 chart punctuation measured 9,539 bytes Brotli or 11,181 bytes as Brotli-compressed base64, before
 the loading code. The four faces each fit individually. The one-fetch path, glyph-coverage
 fallback, and nonblocking first-frame behavior are not implemented by this pilot.
+
+Browser follow-up (2026-12-13). A real HTTP server counted the CSS `FontFace` load and
+the text worker's XMLHttpRequest. All three engines transferred the face twice with
+`Cache-Control: no-store`. Immutable same-origin caching reduced this to one transfer in
+Chromium and Firefox. WebKit still transferred it twice. A scratch prototype that supplied
+one fetched buffer to `FontFace` and used a local URL for the worker transferred one copy
+in all three. It changes how the CSS face is loaded, so the production path still needs a design
+that preserves the published font and worker CSP behavior.
+
+A FontTools 4.69.1 subset covering printable ASCII and common plot punctuation measured
+9,337–9,887 bytes per Brotli-compressed face, or 10,880–11,743 bytes as compressed base64.
+Using it as a self-hosted font drew axes, Latin punctuation and rich text in all three
+engines under the no-blob policy. The sampled Canvas text widths matched the full font,
+with 826–967 differing pixels per 540 × 360 screenshot. Glyph fallback, visual parity
+and first-frame readiness remain open. Decision 5 still governs a fallback that changes
+the default first frame.
 
 ### PL-B3 — Serve it well: compression, preload, CDN guidance · P1 · S
 
@@ -571,11 +587,12 @@ and its entry test proves it contains no other trace family.
 
 ## Order of work
 
-**Queue review (2026-12-11).** The fixture and local gate evidence for PL-M1 is ready for a hosted
-run. PL-M2 still needs the listed physical devices. Among the quick wins, PL-C3 needs the PL-P1
-poster for its remaining acceptance check, and PL-B2 has a measured subset to build from. The
-choice for the first-frame font affects PL-B2's full acceptance. PL-C4 and PL-C5 can proceed
-against the existing local benchmark without a device lab.
+**Queue review (2026-12-13).** PL-M1 still needs the hosted gate and PL-M2 needs the listed
+physical devices. PL-P1 and PL-C3 have local first-paint evidence. PL-P2's live element is
+verified and waits on PL-R6 and PL-B1 to defer the chart bundle itself. PL-B2 has local
+font transfer and subset measurements. PL-R1 and PL-R2 are in progress on the separate
+`track-r` checkout and await integration. PL-C1, PL-C4 and PL-C5 can proceed against the
+local benchmark.
 
 1. **Measure:** PL-M1 and PL-M2, so every later item has a number to move.
 2. **Quick wins, in days each:** PL-C3 (accessibility after first paint), PL-B2 (one font

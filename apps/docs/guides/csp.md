@@ -125,10 +125,11 @@ chart, and `default-src 'self'; style-src 'self' 'unsafe-inline'` is enough.
 
 ## Your own fonts
 
-A font registered with [`fonts.register`](/fundamentals/styling-themes#web-fonts) is requested twice: by
-the text engine with `XMLHttpRequest`, and by the browser as a CSS font face. Fonts served from
-your own origin are covered by `'self'`. A font on another origin needs that origin in both
-`connect-src` and `font-src` (not tested).
+The text engine requests fonts registered with [`fonts.register`](/fundamentals/styling-themes#web-fonts)
+with `XMLHttpRequest`. The browser also requests them as CSS font faces. In local tests, Chromium
+and Firefox reused an immutable same-origin response across those two consumers. WebKit
+transferred the file twice. Fonts served from your own origin are covered by `'self'`. A font
+on another origin needs that origin in both `connect-src` and `font-src`.
 
 ## Text in other scripts
 
