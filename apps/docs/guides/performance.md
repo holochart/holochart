@@ -197,7 +197,7 @@ await stream.close(); // sends what is buffered and stops the sources
   summary immediately.
 - Every point needs the same keys. Points of other traces need their own writer.
 
-<Example id="line/stream-writer" no-poster />
+<Example id="line/stream-writer" />
 
 ## Long lines
 

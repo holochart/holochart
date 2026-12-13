@@ -72,6 +72,7 @@ class HolochartWidget(anywidget.AnyWidget):
 
     With `static=True`, displaying the widget also embeds a PNG of the Python figure for
     viewers without a widget manager. This uses the optional local headless export CLI.
+    `static="auto"` embeds the PNG when local export succeeds.
     """
 
     _esm = _BUNDLE
@@ -107,7 +108,7 @@ class HolochartWidget(anywidget.AnyWidget):
         config: Options | None = None,
         width: int | None = None,
         height: int | None = None,
-        static: bool = False,
+        static: bool | Literal["auto"] = False,
         theme: str | None = None,
         **kwargs: Any,
     ) -> None:
@@ -137,14 +138,23 @@ class HolochartWidget(anywidget.AnyWidget):
         ):
             return bundle
 
-        from ._export import to_image
+        from ._export import _export_cli_available, to_image
+
+        automatic = self._static == "auto"
+        if automatic and not _export_cli_available():
+            return bundle
 
         config = self.config if self.config else None
         layout = self.figure.get("layout") or {}
-        png = to_image(
-            self.figure, width=self.width, height=self.height or layout.get("height") or 450,
-            config=config,
-        )
+        try:
+            png = to_image(
+                self.figure, width=self.width, height=self.height or layout.get("height") or 450,
+                config=config,
+            )
+        except (RuntimeError, ValueError, TypeError):
+            if automatic:
+                return bundle
+            raise
         png_data = {"image/png": b64encode(png).decode("ascii")}
         if isinstance(bundle, tuple):
             data, metadata = bundle

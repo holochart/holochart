@@ -218,31 +218,46 @@ export function createHolochartServer(options: HolochartServerOptions = {}): Mcp
     {
       title: 'Render a figure',
       description:
-        'Draw a figure in headless Chromium and return it as a PNG image, to check how it looks. Clients that support MCP Apps also show it as a live, interactive chart.',
+        'Draw a figure in headless Chromium and return it as a PNG image, to check how it looks. Request poster markup for a <holo-chart> element. Clients that support MCP Apps also show it as a live, interactive chart.',
       inputSchema: {
         figure: figureInput,
         width: z.number().int().min(50).max(4000).optional(),
         height: z.number().int().min(50).max(4000).optional(),
         scale: z.number().min(0.25).max(4).optional(),
+        poster: z.boolean().optional().describe('Include HTML for the chart’s poster slot.'),
       },
       annotations: { readOnlyHint: true, openWorldHint: false },
       // MCP Apps (V3-AG11): the view draws `figure` from the tool input; the PNG is the fallback.
       _meta: { ui: { resourceUri: APP_URI } },
     },
-    async ({ figure, width, height, scale }) => {
+    async ({ figure, width = 800, height = 500, scale, poster }) => {
       try {
         const input = figure as FigureJson;
         const expanded = await expandFigure(input);
         const png = await getRenderer().render(expanded, {
           format: 'png',
-          width: width ?? 800,
-          height: height ?? 500,
+          width,
+          height,
           ...(scale === undefined ? {} : { scale }),
         });
+        const data = png.toString('base64');
+        const structuredContent: { figure?: FigureJson; posterHtml?: string } = {};
+        // An Express spec's figure, for the MCP App view (which otherwise draws the input).
+        if (expanded !== input) structuredContent.figure = expanded;
+        if (poster) {
+          const { label, overview, summary } = await getRenderer().describe(expanded);
+          const alt = [label, overview || summary]
+            .filter(Boolean)
+            .join('. ')
+            .replaceAll('&', '&amp;')
+            .replaceAll('"', '&quot;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;');
+          structuredContent.posterHtml = `<img slot="poster" src="data:image/png;base64,${data}" width="${width}" height="${height}" alt="${alt}">`;
+        }
         return {
-          content: [{ type: 'image', data: png.toString('base64'), mimeType: 'image/png' }],
-          // An Express spec's figure, for the MCP App view (which otherwise draws the input).
-          ...(expanded === input ? {} : { structuredContent: { figure: expanded } }),
+          content: [{ type: 'image', data, mimeType: 'image/png' }],
+          ...(expanded === input && !poster ? {} : { structuredContent }),
         };
       } catch (error) {
         return failure(error);

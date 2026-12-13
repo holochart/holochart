@@ -33,6 +33,10 @@ In clients that support [MCP Apps](https://modelcontextprotocol.io/docs/extensio
 input, with the PNG as the fallback. The view inlines the script-tag build and loads only the
 default font, from `https://cdn.jsdelivr.net`.
 
+Pass `poster: true` to `render_figure` to also receive `structuredContent.posterHtml`. The
+markup is an accessible `<img slot="poster">` with the PNG embedded. Put it inside a
+`<holo-chart>` element to show the image before the live chart draws.
+
 Every figure is untrusted (`config.untrusted`): size limits apply, and links, URLs outside
 `config.allowedOrigins` and custom modebar buttons are removed.
 

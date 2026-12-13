@@ -338,15 +338,32 @@ cap. The 124 size gates include the 902 B ESM and 869 B classic startup assets.
 The main chart code still arrives through the full ESM import or the classic main script.
 Deferring those chart bytes depends on PL-R6 and PL-B1.
 
-### PL-P3 — Posters wherever the figure is known ahead of time · P1 · M
+### PL-P3 — Posters wherever the figure is known ahead of time · P1 · M · ✅ Verified locally (2026-12-13)
 
-- [ ] Python: the renderer's notebook and HTML output include a poster when the export renderer
-      is available. Static notebook output (nbviewer, GitHub) shows it even when the widget
-      can't run.
-- [ ] Share links and the embed page: reuse the preview images from V4-L5 as posters.
-- [ ] Docs: every live example has a build-time poster. The docs build already creates posters
-      for some demos.
-- [ ] The MCP server's render tool returns the poster markup with the image.
+- [x] Python: the Plotly renderer includes a PNG alongside the notebook widget when the local
+      exporter can render it. The same PNG survives saving the notebook and exporting to HTML.
+- [x] Published short links and the embed page use the V4-L5 preview PNG before the renderer
+      draws. A fragment link has no server-side figure from which to generate a preview.
+- [x] Docs: every current live embed has a build-time poster. The gallery generator now also
+      captures the eight docs demos that sit outside the gallery and visual baselines.
+- [x] MCP: `render_figure` accepts `poster: true` and returns an accessible `<img slot="poster">`
+      in `structuredContent.posterHtml`, with the same bytes as the PNG image result.
+
+The docs inventory checked 633 direct live embeds across 591 examples. The eight new WebP
+posters also passed generation in pinned Chromium. Regenerating the two locale posters uses the
+examples' versioned Unicode fallback fonts. The docs build serves the saved images as assets.
+The built pages displayed all eight images with JavaScript disabled. With scripts held, the
+streaming guide displayed its image and removed it once the live canvas was ready.
+
+The default Python Plotly renderer saved a real PNG in the same MIME bundle as the widget, and
+nbconvert included it when widget state was absent. Explicit `static=False` keeps live-only
+output. An unavailable exporter leaves the live widget usable in automatic mode. The Python
+suite passed 57 tests with one optional Streamlit skip, and Ruff and mypy passed.
+
+The packaged MCP poster decoded with JavaScript disabled. It used the same PNG at 640 × 400
+pixels, with a 320 × 200 CSS box and alt text from the figure description. All 20 headless bundle
+checks, 36 API reports and 124 size gates passed. The published preview route suite passed all
+eight checks. Scoped verification passed 67 tests, and the gallery and page checks passed.
 
 ---
 

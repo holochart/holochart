@@ -24,5 +24,7 @@ The Python bridge is not an npm package, so changesets do not cover it. Its vers
   `st_holochart` draws figures that carry Streamlit's placeholder Plotly template with plotly.py's
   default template instead.
 - Uses only Plotly's public renderer API.
-- `static=True` embeds a PNG alongside notebook widgets, including Plotly renderer outputs.
+- The Plotly renderer embeds a static PNG alongside the widget when the local export CLI and
+  Chromium can render the figure. `static=False` skips the PNG and `static=True` requires it.
+  Widgets constructed directly can request the same behavior with `static="auto"`.
   `to_image` and `write_image` use the locally installed headless export CLI.

@@ -33,14 +33,14 @@ Additional keyword arguments are forwarded to the underlying anywidget/ipywidget
 Display with `display(chart)` in a notebook cell. A normal terminal can create the Python object
 but cannot display its browser view.
 
-| Input/property | Accepted value                                                 | Behavior                                                                                  |
-| -------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `figure`       | Mapping, JSON object string, or object with `to_plotly_json()` | Serialized to a JSON-safe dictionary; an omitted figure becomes `{}`.                     |
-| `config`       | Mapping or JSON object string                                  | Serialized to a dictionary; widget config overrides matching keys in `figure.config`.     |
-| `width`        | Positive integer or `None`                                     | Widget value overrides `figure.layout.width`; otherwise the output fills available width. |
-| `height`       | Positive integer or `None`                                     | Widget value overrides `figure.layout.height`; otherwise height is 450 pixels.            |
-| `hover_events` | `bool` (default `False`)                                       | Send `hover_data` back to Python as the pointer moves. `on_hover` turns it on.            |
-| `static`       | `bool` (default `False`)                                       | Embed a PNG alongside the live widget when displayed. Requires the local export CLI.      |
+| Input/property | Accepted value                                                 | Behavior                                                                                                    |
+| -------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `figure`       | Mapping, JSON object string, or object with `to_plotly_json()` | Serialized to a JSON-safe dictionary; an omitted figure becomes `{}`.                                       |
+| `config`       | Mapping or JSON object string                                  | Serialized to a dictionary; widget config overrides matching keys in `figure.config`.                       |
+| `width`        | Positive integer or `None`                                     | Widget value overrides `figure.layout.width`; otherwise the output fills available width.                   |
+| `height`       | Positive integer or `None`                                     | Widget value overrides `figure.layout.height`; otherwise height is 450 pixels.                              |
+| `hover_events` | `bool` (default `False`)                                       | Send `hover_data` back to Python as the pointer moves. `on_hover` turns it on.                              |
+| `static`       | `bool` or `"auto"` (default `False`)                           | Embed a PNG alongside the live widget. `True` requires the local exporter. `"auto"` uses it when available. |
 
 `figure`, `config`, `width` and `height` synchronize with the browser view. Assign a replacement
 value to update an existing output; nested in-place mutations do not emit traitlets changes.
@@ -127,6 +127,7 @@ fig.show(renderer="holochart")
 
 Signature: `register_renderer(*, default=False, **kwargs)`. Requires the `[plotly]` extra.
 Supported renderer options are `config`, `width`, `height` and `static`, passed to each created widget.
+The renderer defaults to `static="auto"`.
 It installs a renderer at `plotly.io.renderers["holochart"]` and returns that renderer object.
 `default=True` also selects it as Plotly's default for subsequent `fig.show()` calls in this
 kernel. Importing `holochart` alone does not change Plotly defaults. Calling it again replaces the
@@ -153,9 +154,10 @@ renderer output. The renderer's implementation class is not a top-level public e
 
 ## Static images and saved notebooks
 
-In a native kernel, set `static=True` on a widget or use
-`register_renderer(default=True, static=True)` for Plotly. Run the chart cells again and save the
-notebook with its outputs. The live chart and the PNG share one output. For a GitHub preview,
+In a native kernel with the local exporter installed, the Plotly renderer adds a PNG to each
+widget output automatically. Use `static="auto"` on a directly constructed `HolochartWidget`
+for the same behavior. Set `static=True` to require a PNG or `static=False` for a live-only output.
+Run the chart cells again and save the notebook with its outputs. For a GitHub preview,
 save without widget state or use the PNG-only output below. The image needs no kernel or WebGL.
 It represents the Python figure when displayed, not later zooms or in-place changes in the live
 view.

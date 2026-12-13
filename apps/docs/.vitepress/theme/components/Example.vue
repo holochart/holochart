@@ -19,6 +19,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 
 import { exampleAnchor } from '../example-anchor.ts';
 import { claimLiveSlot, rebalance } from '../live-examples.ts';
 import { withBase } from 'vitepress';
+import { docsPosterPath } from '../../../../../examples/_lib/docs-posters.ts';
 import ExampleSource from './ExampleSource.vue';
 import ExampleShare from './ExampleShare.vue';
 
@@ -35,7 +36,7 @@ const props = defineProps<{
   bare?: boolean;
   /** Show preview and source together when the viewport is wide enough. */
   split?: boolean;
-  /** Use for live-only examples not included in gallery thumbnail generation. */
+  /** Use for live-only examples whose assets are unavailable during poster generation. */
   noPoster?: boolean;
 }>();
 
@@ -50,6 +51,9 @@ const root = ref<HTMLElement | null>(null);
 const stage = ref<HTMLElement | null>(null);
 const wide = ref(false);
 const sideBySide = computed(() => Boolean(props.split && wide.value && !props.bare));
+const posterUrl = computed(() =>
+  withBase(`/${docsPosterPath(props.id) ?? `gallery/thumbs/${props.id}.webp`}`),
+);
 let splitQuery: MediaQueryList | undefined;
 function syncSplit(): void {
   wide.value = splitQuery?.matches ?? false;
@@ -259,7 +263,7 @@ onBeforeUnmount(() => {
       <img
         v-if="!noPoster && status !== 'ready'"
         class="hc-example-static-preview"
-        :src="withBase(`/gallery/thumbs/${id}.webp`)"
+        :src="posterUrl"
         :alt="`Static preview of ${meta?.title ?? id}`"
         @error="($event.target as HTMLImageElement).hidden = true"
       />

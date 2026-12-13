@@ -112,6 +112,37 @@ describe('the Holochart MCP server', () => {
     expect(described.first?.text).toMatch(/^# Sales/);
   });
 
+  it('returns an accessible poster using the same PNG when requested', async () => {
+    const figure = { data: [{ type: 'bar', y: [5, 8] }] };
+    renderer.describe.mockResolvedValueOnce({
+      label: 'Sales "Q1" & <Q2>',
+      summary: 'Bar chart.',
+      overview: '',
+      axes: [],
+      traces: [],
+      tables: [],
+    });
+    const { result, first } = await call('render_figure', {
+      figure,
+      width: 320,
+      height: 200,
+      scale: 2,
+      poster: true,
+    });
+    expect(first).toMatchObject({ type: 'image', mimeType: 'image/png', data: 'cG5n' });
+    expect(renderer.render).toHaveBeenLastCalledWith(figure, {
+      format: 'png',
+      width: 320,
+      height: 200,
+      scale: 2,
+    });
+    expect(renderer.describe).toHaveBeenLastCalledWith(figure);
+    expect(result.structuredContent).toEqual({
+      posterHtml:
+        '<img slot="poster" src="data:image/png;base64,cG5n" width="320" height="200" alt="Sales &quot;Q1&quot; &amp; &lt;Q2&gt;. Bar chart.">',
+    });
+  });
+
   it('returns a private viewer link and an optional inline preview without publishing', async () => {
     const { result, json } = await call('share_chart', {
       figure: { data: [{ type: 'bar', y: [5, 8] }] },

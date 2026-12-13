@@ -6,5 +6,5 @@ const root = document.getElementById('app');
 if (!root) throw new Error('#app not found');
 
 const params = readParams();
-if (params.test) startTestMode(root, params.example);
+if (params.test) startTestMode(root, params.example, params.poster);
 else startApp(root);

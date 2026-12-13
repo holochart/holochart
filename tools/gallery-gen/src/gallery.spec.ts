@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { TEST_CONTAINER_ID } from '../../../apps/sandbox/src/test-protocol.ts';
+import { docsPosterPath } from '../../../examples/_lib/docs-posters.ts';
 import { listExampleIds } from '../../../tests/visual/examples.ts';
 import { openExample, parkPointer, screenshotExample } from '../../../tests/visual/harness.ts';
 import { classificationFor } from './classification.ts';
@@ -101,20 +102,32 @@ for (const id of exampleIds) {
     const pageErrors: string[] = [];
     page.on('pageerror', (error) => pageErrors.push(error.stack ?? error.message));
     const outputDir = testInfo.project.outputDir;
+    const poster = docsPosterPath(id);
+    if (poster) await page.emulateMedia({ reducedMotion: 'reduce' });
 
-    const result = await openExample(page, id);
+    const result = await openExample(page, id, poster !== undefined);
     const { meta } = result;
-    if (result.skipped || isExcluded(meta.tags)) {
+    if (!poster && (result.skipped || isExcluded(meta.tags))) {
       writeRecord(outputDir, { id, skipped: true });
       test.skip(true, `"${id}" is tagged ${meta.tags.filter((t) => isExcluded([t])).join(', ')}`);
       return;
     }
 
+    expect(result.skipped).toBe(false);
+    if (poster) {
+      // Match the docs' dark backdrop for demo controls and gaps between charts.
+      await page.evaluate(() => (document.documentElement.dataset['bg'] = 'dark'));
+      await page.addStyleTag({ content: '.test-mode, .test-mode body { background: var(--bg); }' });
+    }
     await parkPointer(page);
     const png = await screenshotExample(page);
-    const traceTypes = await renderedTraceTypes(page);
+    const traceTypes = poster ? [] : await renderedTraceTypes(page);
     const webp = await encodeWebp(page, png);
     expect(pageErrors, 'uncaught errors in the page').toEqual([]);
+    if (poster) {
+      writeBinary(path.join(PUBLIC_DIR, poster), webp.data);
+      return;
+    }
 
     const thumbnail = thumbnailPath(id);
     writeBinary(path.join(PUBLIC_DIR, thumbnail), webp.data);

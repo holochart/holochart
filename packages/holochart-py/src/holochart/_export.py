@@ -6,6 +6,7 @@ import base64
 import json
 import math
 import os
+import shutil
 import subprocess
 import sys
 from collections.abc import Iterable, Sequence
@@ -28,6 +29,19 @@ def _encode_buffer(value: object) -> str:
     if isinstance(value, (bytes, bytearray, memoryview)):
         return base64.b64encode(value).decode("ascii")
     raise TypeError(f"Cannot serialize {type(value).__name__} as figure JSON")
+
+
+def _export_command() -> list[str]:
+    cli = os.environ.get("HOLOCHART_EXPORT_CLI") or "holochart"
+    # Accept the CLI entry point directly on systems without an executable npm shim.
+    return ["node", cli] if cli.lower().endswith((".js", ".mjs", ".cjs")) else [cli]
+
+
+def _export_cli_available() -> bool:
+    if sys.platform in {"emscripten", "wasi"}:
+        return False
+    command = _export_command()
+    return shutil.which(command[0]) is not None and (len(command) == 1 or Path(command[1]).is_file())
 
 
 def to_image(
@@ -104,10 +118,7 @@ def _run_export(
             "in JupyterLite."
         )
 
-    cli = os.environ.get("HOLOCHART_EXPORT_CLI") or "holochart"
-    # Accept the CLI entry point directly on systems without an executable npm shim.
-    command = ["node", cli] if cli.lower().endswith((".js", ".mjs", ".cjs")) else [cli]
-    command += ["export", "-", "--format", fmt]
+    command = [*_export_command(), "export", "-", "--format", fmt]
     for flag, value in (("width", width), ("height", height), ("scale", scale)):
         if value is not None:
             if isinstance(value, bool) or not math.isfinite(value) or value <= 0 or (

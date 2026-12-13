@@ -310,7 +310,7 @@ The example generates its own Parquet file and queries it entirely in the browse
 may download the signed Parquet extension on first use. See [DuckDB-Wasm setup](https://duckdb.org/docs/current/clients/wasm/instantiation)
 and [extension loading](https://duckdb.org/docs/current/clients/wasm/extensions) for hosting options.
 
-<Example id="scatter/parquet-duckdb" no-poster />
+<Example id="scatter/parquet-duckdb" />
 
 - Holochart reads only referenced columns. A single non-null numeric chunk with a matching typed
   array is exposed as a view of Arrow's values. Multiple chunks need joining. Nulls, dictionary

@@ -1,6 +1,6 @@
 """A Plotly MIME renderer that displays a live anywidget view."""
 
-from typing import Any
+from typing import Any, Literal
 
 import plotly.io as pio
 from plotly.io.base_renderers import MimetypeRenderer
@@ -15,7 +15,7 @@ class HolochartRenderer(MimetypeRenderer):  # type: ignore[misc]  # Plotly has n
         config: Options | None = None,
         width: int | None = None,
         height: int | None = None,
-        static: bool = False,
+        static: bool | Literal["auto"] = "auto",
         theme: str | None = None,
     ) -> None:
         self.config = config

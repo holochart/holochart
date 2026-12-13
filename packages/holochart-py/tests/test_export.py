@@ -128,11 +128,39 @@ def test_widget_snapshot_and_live_output_share_a_bundle(monkeypatch):
         ordinary.close()
 
 
+def test_renderer_skips_a_missing_exporter(monkeypatch, tmp_path):
+    from holochart.renderer import HolochartRenderer
+
+    def unexpected_export(*args, **kwargs):
+        pytest.fail("A missing exporter must not be called")
+
+    monkeypatch.setenv("HOLOCHART_EXPORT_CLI", str(tmp_path / "missing-holochart"))
+    monkeypatch.setattr(_export, "to_image", unexpected_export)
+    bundle = HolochartRenderer().to_mimebundle({"data": []})
+    assert WIDGET_VIEW in bundle
+    assert "image/png" not in bundle
+
+
+def test_renderer_keeps_the_live_view_when_an_automatic_export_fails(monkeypatch):
+    from holochart.renderer import HolochartRenderer
+
+    def failed_export(*args, **kwargs):
+        raise RuntimeError("Chromium is unavailable")
+
+    monkeypatch.setattr(_export, "_export_cli_available", lambda: True)
+    monkeypatch.setattr(_export, "to_image", failed_export)
+    bundle = HolochartRenderer().to_mimebundle({"data": []})
+    assert WIDGET_VIEW in bundle
+    assert "image/png" not in bundle
+    with pytest.raises(RuntimeError, match="Chromium is unavailable"):
+        HolochartRenderer(static=True).to_mimebundle({"data": []})
+
+
 @pytest.mark.skipif(not os.environ.get("HOLOCHART_EXPORT_CLI"), reason="requires the built export CLI and Chromium")
 def test_saved_notebook_contains_rendered_png_and_nbconvert_uses_it(tmp_path):
     from nbclient import NotebookClient
     from nbconvert import HTMLExporter
-    from nbformat import read, write, v4
+    from nbformat import read, v4, write
     from traitlets.config import Config
 
     notebook = v4.new_notebook(cells=[
@@ -144,7 +172,7 @@ def test_saved_notebook_contains_rendered_png_and_nbconvert_uses_it(tmp_path):
         v4.new_code_cell(
             "import plotly.graph_objects as go\n"
             "from holochart import register_renderer\n"
-            "register_renderer(default=True, static=True, width=420, height=300)\n"
+            "register_renderer(default=True, width=420, height=300)\n"
             "go.Figure(go.Bar(y=[3, 5, 4])).show()"
         ),
     ])
