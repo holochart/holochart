@@ -244,8 +244,9 @@ on a separate origin that blocks inline JavaScript. Its typed data, axis range a
 survived the handoff. The browser made no publication request.
 
 Both classic lifecycle checks passed in Chromium, Firefox and WebKit. The ESM entry and
-three existing sharing regressions passed in Chromium. Scoped verification and all 67 size
-gates passed. The classic custom-element script is 979 bytes gzipped.
+three existing sharing regressions passed in Chromium. The full Chromium bundle suite passed
+100 cases and skipped one native clipboard case. Scoped verification and all 67 size gates
+passed. The classic custom-element script is 979 bytes gzipped.
 
 The current snippet covers the trace types in the public classic scripts. Optional graph,
 tile-map and distribution traces still need classic companions to use this path. The browser
