@@ -2489,7 +2489,9 @@ Histogram and treemap stops passed in Chromium, Firefox and WebKit. The offline 
 and inline browser export include the companion. The main classic script measured 712,380 bytes
 gzipped against the existing 712,500-byte limit. All 52 size checks passed. The Chromium bundle
 suite passed 82 tests with one skipped. All 12 packed-package tests passed, and all 19 packed
-packages passed lint. Python passed 54 tests with two skipped.
+packages passed lint. Python passed 54 tests with two skipped. The 680-case Chromium interaction
+run for this increment reported 670 passes, two skips and eight initial failures. All eight
+passed when rerun in isolation.
 
 The Chromium axe suite passed 43 checks. The local tile-map fixture passed a separate audit.
 The new checks cover candlesticks, images, icicles, parallel categories, scatterplot matrices,
@@ -2523,7 +2525,8 @@ measured 120,227 bytes gzipped under the existing 121,000-byte cap.
 the existing hover label, including per-point `surfacecolor` in templates. The regression covers
 missing grid values and verifies camera keys on a scene without point stops. The combined ESM
 trace accessibility chunk measured 4,587 bytes gzipped against its existing 4,600-byte cap
-after removing redundant scene data from the keyboard builders.
+after removing redundant scene data from the keyboard builders. The classic 3D add-on measured
+120,343 bytes against its 121,000-byte cap.
 
 Acceptance: every registered trace type has a keyboard spec, and the stated WCAG 2.1 AA claim
 names what was tested.
