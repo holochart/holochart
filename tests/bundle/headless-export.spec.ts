@@ -51,8 +51,19 @@ test('the CLI writes an accessible SVG poster or two WebP resolutions', async ({
     expect(html).toContain('<img slot="poster" src="poster.svg" width="360" height="240"');
     expect(html).toMatch(/alt="Revenue &amp; expenses[^"]*"/);
 
-    const data = [{ type: 'scatter3d', x: [0, 1], y: [0, 1], z: [0, 1] }];
-    await writeFile(input, JSON.stringify({ data, layout }));
+    const rasterFigure = {
+      data: [
+        {
+          type: 'heatmap',
+          z: [
+            [1, 7, 3],
+            [4, 2, 6],
+          ],
+        },
+      ],
+      layout,
+    };
+    await writeFile(input, JSON.stringify(rasterFigure));
     await poster(webpDir);
     expect(await readFile(join(webpDir, 'index.html'), 'utf8')).toContain(
       'srcset="poster.webp 1x, poster@2x.webp 2x" width="360" height="240"',
@@ -60,20 +71,57 @@ test('the CLI writes an accessible SVG poster or two WebP resolutions', async ({
     const webp = await Promise.all(
       ['poster.webp', 'poster@2x.webp'].map((file) => readFile(join(webpDir, file), 'base64')),
     );
-    const sizes = await page.evaluate(async (images) => {
-      return Promise.all(
-        images.map(async (bytes) => {
+    const renderer = createRenderer({ untrusted: true });
+    const png: string[] = [];
+    try {
+      for (const scale of [1, 2]) {
+        const reference = await renderer.render(rasterFigure, { ...dims, format: 'png', scale });
+        png.push(reference.toString('base64'));
+      }
+    } finally {
+      await renderer.close();
+    }
+    const { sizes, matchingPixels } = await page.evaluate(
+      async ({ webp, png }) => {
+        const read = async (src: string) => {
           const image = new Image();
-          image.src = `data:image/webp;base64,${bytes}`;
+          image.src = src;
           await image.decode();
-          return [image.naturalWidth, image.naturalHeight];
-        }),
-      );
-    }, webp);
+          return image;
+        };
+        const pixels = (image: HTMLImageElement) => {
+          const canvas = document.createElement('canvas');
+          canvas.width = image.naturalWidth;
+          canvas.height = image.naturalHeight;
+          const context = canvas.getContext('2d')!;
+          context.drawImage(image, 0, 0);
+          return context.getImageData(0, 0, canvas.width, canvas.height).data;
+        };
+        const images = await Promise.all(
+          webp.map((data) => read(`data:image/webp;base64,${data}`)),
+        );
+        const references = await Promise.all(
+          png.map((data) => read(`data:image/png;base64,${data}`)),
+        );
+        const matchingPixels = images.map((image, index) => {
+          const actual = pixels(image);
+          const expected = pixels(references[index]!);
+          return (
+            actual.length === expected.length && actual.every((value, i) => value === expected[i])
+          );
+        });
+        return {
+          sizes: images.map((image) => [image.naturalWidth, image.naturalHeight]),
+          matchingPixels,
+        };
+      },
+      { webp, png },
+    );
     expect(sizes).toEqual([
       [360, 240],
       [720, 480],
     ]);
+    expect(matchingPixels).toEqual([true, true]);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

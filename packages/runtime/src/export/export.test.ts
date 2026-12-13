@@ -83,7 +83,7 @@ describe('chart.toImage', () => {
     await c.toImage({ width: 300, height: 200, scale: 3, format: 'webp' });
     const { fake } = offscreen();
     expect(fake.calls).toContain('buffer 900x600@3');
-    expect(HTMLCanvasElement.prototype.toDataURL).toHaveBeenLastCalledWith('image/webp');
+    expect(HTMLCanvasElement.prototype.toDataURL).toHaveBeenLastCalledWith('image/webp', undefined);
     // The live chart keeps its size.
     expect(c.size).toEqual({ width: 640, height: 400 });
   });

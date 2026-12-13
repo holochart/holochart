@@ -120,7 +120,8 @@ export async function renderImage(source: ExportSource, options: ToImageOptions)
     return renderPdf(svg, width, height, options.imageDataOnly === true);
   }
   const { renderRaster } = await loadRasterExport(source.document);
-  return renderRaster(source, figure, format, width, height, scale, options.imageDataOnly);
+  const quality = format === 'webp' && options.losslessWebp ? 1 : undefined;
+  return renderRaster(source, figure, format, width, height, scale, options.imageDataOnly, quality);
 }
 
 export async function renderDeckImages(sources: readonly ExportSource[], options: ToImageOptions) {

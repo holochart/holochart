@@ -13,6 +13,7 @@ export async function renderRaster(
   height: number,
   scale: number,
   imageDataOnly: boolean | undefined,
+  quality?: number,
 ): Promise<string> {
   const host = source.document.createElement('div');
   host.style.cssText = `width:${width}px;height:${height}px;`;
@@ -26,21 +27,21 @@ export async function renderRaster(
     root.renderNow();
     checkDrawingBuffer(root);
     const image = await composite(source.document, root.canvas, width, painters);
-    const prefix = `data:image/${format};base64,`;
-    const url = image.toDataURL(`image/${format}`);
+    const mime = `image/${format}`;
+    const prefix = `data:${mime};base64,`;
+    let url = image.toDataURL(mime, quality);
     if (!url.startsWith(prefix)) throw new Error(`toImage: this browser cannot encode ${format}`);
-    let data = url.slice(prefix.length);
     const description = await chart.describe?.().catch(() => undefined);
     if (description?.label) {
       const { label, overview } = description;
       const caption = overview ? `${label} ${overview}` : label;
-      const decoded = atob(data);
+      const decoded = atob(url.slice(prefix.length));
       const bytes = new Uint8Array(decoded.length);
       for (let i = 0; i < bytes.length; i++) bytes[i] = decoded.charCodeAt(i);
       const metadata = addRasterMetadata(bytes, format, label, caption, image.width, image.height);
-      if (metadata !== bytes) data = encodeBase64(metadata);
+      if (metadata !== bytes) url = prefix + encodeBase64(metadata);
     }
-    return imageDataOnly ? data : prefix + data;
+    return imageDataOnly ? url.slice(prefix.length) : url;
   } finally {
     chart?.destroy();
   }

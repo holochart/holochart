@@ -273,7 +273,7 @@ These are individual lab observations, not field Web Vitals or device baselines.
 
 ## Track P: paint before JavaScript
 
-### PL-P1 — Posters: a picture of the chart that the live chart replaces · P0 · M · 🟡 Handoff verified, gallery parity open (2026-12-13)
+### PL-P1 — Posters: a picture of the chart that the live chart replaces · P0 · M · 🟡 Raster parity verified, vector parity open (2026-12-13)
 
 When the page has a picture of the chart, the chart is visible at first paint. The live chart
 takes over when it is ready, at the same position and size.
@@ -282,7 +282,7 @@ takes over when it is ready, at the same position and size.
       visible until the live chart draws. Give both the same box and fade only if the visitor
       allows motion. Clearing the chart or losing access to WebGL2 leaves the poster available.
 - [x] `holochart render --poster -o <new-directory>` writes a vector SVG when the chart can be
-      rendered without raster layers. Otherwise it writes WebP at 1× and 2×.
+      rendered without raster layers. Otherwise it writes lossless WebP at 1× and 2×.
 - [x] The generated HTML carries the chart's description as alternative text, so a screen reader has it
       before the script loads.
 - [ ] A visual test: the poster and the first live frame match within the visual-test
@@ -298,6 +298,18 @@ native clipboard test. All 122 size gates and 36 API reports passed. The ESM and
 entries measure 1.75 kB and 1.27 kB gzipped. The
 [integration guide](apps/docs/guides/frameworks.md#paint-a-poster-before-the-scripts-load) shows
 the HTML and CSS.
+
+**Raster parity (2026-12-13).** Chromium matched the live pixels for grouped bars, scatter,
+donut, heatmap and 3D scatter when the live page and exporter used matching font-rendering
+flags and the raster was encoded losslessly. The default WebP encoder failed the localized visual check on
+all five. In the probe the heatmap's WebP grew from 8.2 to 13.4 kB with lossless encoding,
+and the 3D scatter grew from 10.8 to 35.1 kB. The CLI now uses lossless encoding for its
+raster posters. The Chromium CLI test compared 1× and 2× heatmap posters with their
+PNG exports pixel for pixel. Scoped verification ran 3,847 unit tests. All 20 headless
+browser checks, eight export interaction checks, five visual comparisons, 36 API reports
+and 124 workspace size gates passed. The raster companion measured 2,997 bytes against
+its 3,000-byte cap. The vector SVG comparison still exceeds the existing window tolerance,
+with the largest differences around labels and legend symbols.
 
 Acceptance: on the PL-M1 pages with a poster, the chart is visible at first paint on Slow 4G,
 and swapping in the live chart causes no layout shift.

@@ -43,10 +43,9 @@ export async function writePoster(
 <img slot="poster" src="${image}"${srcset} width="${width}" height="${height}" alt="${alt}">
 </html>
 `;
-    const base = vector ? svg : await renderer.render(figure, { ...rendering, format: 'webp' });
-    const high = vector
-      ? undefined
-      : await renderer.render(figure, { ...rendering, format: 'webp', scale: 2 });
+    const raster = { ...rendering, format: 'webp', losslessWebp: true } as const;
+    const base = vector ? svg : await renderer.render(figure, raster);
+    const high = vector ? undefined : await renderer.render(figure, { ...raster, scale: 2 });
 
     // Render before creating the new directory, and publish the markup after its assets exist.
     await mkdir(directory);

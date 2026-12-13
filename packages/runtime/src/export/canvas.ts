@@ -11,14 +11,16 @@ export function checkDrawingBuffer(root: ExportChart['three']['root']): void {
     | { readonly drawingBufferWidth?: number; readonly drawingBufferHeight?: number }
     | null
     | undefined;
+  const width = gl?.drawingBufferWidth;
+  const height = gl?.drawingBufferHeight;
   if (
-    typeof gl?.drawingBufferWidth === 'number' &&
-    typeof gl.drawingBufferHeight === 'number' &&
-    (gl.drawingBufferWidth < canvas.width || gl.drawingBufferHeight < canvas.height)
+    typeof width === 'number' &&
+    typeof height === 'number' &&
+    (width < canvas.width || height < canvas.height)
   ) {
     throw new RangeError(
       `toImage: ${canvas.width}×${canvas.height} px is larger than this GPU can draw ` +
-        `(${gl.drawingBufferWidth}×${gl.drawingBufferHeight}); lower width, height or scale`,
+        `(${width}×${height}); lower width, height or scale`,
     );
   }
 }

@@ -44,6 +44,8 @@ export interface ToImageOptions {
   readonly transparent?: boolean;
   /** Resolve to the base64 data without the data URL prefix (Plotly). */
   readonly imageDataOnly?: boolean;
+  /** Use Chromium's lossless WebP encoder for static posters. @internal */
+  readonly losslessWebp?: boolean;
 }
 
 /** Options of `chart.downloadImage` / `downloadImage(el, …)`. */
