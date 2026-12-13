@@ -746,6 +746,7 @@ export interface CoordinateFrame {
     readonly id: string;
     // (undocumented)
     readonly kind: string;
+    seamBetween?(from: FrameCoordinates, to: FrameCoordinates): number | undefined;
     toContainer(coordinates: FrameCoordinates, output: [number, number]): boolean;
     toCoordinates(x: number, y: number, output: Record<string, number>): boolean;
 }
