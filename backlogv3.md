@@ -538,6 +538,11 @@ size gates passed. The classic object companion is 4,986 bytes gzipped against i
 cap. Core plus scatter measures 163,742 bytes against its 163,750-byte cap. The optional
 coordinate-frame seam hook is in three runtime API reports.
 
+The full Chromium interaction run passed 704 cases and skipped two. All eight initial failures
+passed on isolated replay with their original assertions: three airline-globe cases, playback
+pause, the ten-cycle shared-geo leak check, Sankey reduced motion, camera orbit, and restoration
+of the camera's motion-dependent pixel ratio.
+
 ### V3-D3 — Presentation rendering: shadows, ambient occlusion · P1 · M · 🟡 Mostly done (2026-12-06)
 
 V2-K3 parks shader hooks and post-processing. This takes the narrow part that makes 3D charts
