@@ -522,14 +522,31 @@ PL-M1 confirmed no startup accessibility request across all five classic-script 
 one fewer chunk per ESM fixture. The ledger now enforces the lower counts. The classic bundle
 measured 712,144 bytes with level-9 gzip, inside its unchanged 712,500-byte budget.
 
-### PL-C4 — Build-time defaults and caches · P1 · S
+### PL-C4 — Build-time defaults and caches · P1 · S · 🟡 Default allocations reduced (2026-12-13)
 
-- [ ] Build the default template (`themes/src/plotly.ts`, 32 ms in the profile) at build time,
-      as frozen data, instead of at start-up.
-- [ ] Cache parsed colors (`core/src/coerce/color.ts`) and resolved defaults that every chart
-      repeats.
-- [ ] Audit start-up allocations for the 127 ms of garbage collection: arrays copied for
-      defaults, strings built for keys.
+- [ ] Generate frozen template data at build time if further profiling shows a recurring cost.
+- [x] Cache parsed colors. Core already has bounded caches for canonical strings and RGBA values.
+- [ ] Cache resolved defaults if a measured gain justifies the invalidation and copy costs for
+      registered templates, palettes and mutable figure attributes.
+- [x] Audit startup allocations and remove avoidable work during default resolution.
+
+**Startup replay (2026-12-13).** Three cold Chromium profiles each for line, bar and heatmap,
+in both classic and ESM delivery, attributed 5.5–26.4 ms to JavaScript garbage collection.
+Classic source maps attributed at most 1.5 ms to the default template in `core/src/templates/builtin.ts`
+and 0.7 ms to the Plotly compatibility presets in `themes/src/plotly.ts`. The older template
+and garbage-collection timings did not recur. The glyph SDF generator was the largest sampled
+JavaScript allocator across the three classic fixtures.
+
+Default resolution now walks schema keys without allocating entry pairs and builds nested paths
+only for overrides. A wider pilot also skipped empty item bookkeeping, but exceeded the map
+and partial scatter bundle budgets. In 18 interleaved Node batches the values and property order
+serialized identically, including a named template item and nested font overrides. Median
+main-thread CPU per batch of 375 resolutions was 234 ms on the baseline and 235 ms on the
+smaller implementation. In three paired classic visits per figure, median sampled allocations
+in the defaults container fell from 730 to 123 KiB for line, 755 to 97 KiB for bar and 693 to
+92 KiB for heatmap. Each screenshot matched pixel for pixel. First-draw medians moved in both
+directions. Scoped verification passed 5,850 unit tests, with 168 defaults tests and five
+visual checks rerun on the final implementation. All 36 API reports and 124 size gates passed.
 
 ### PL-C5 — Workers and `blob:` URLs only when needed · P1 · S
 
