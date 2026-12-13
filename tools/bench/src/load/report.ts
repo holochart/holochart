@@ -56,6 +56,8 @@ export interface LoadSample {
   requests: Record<string, number>;
   /** Response body bytes by request, in initiation order. Null means unavailable, e.g. a blob. */
   requestBytes?: Record<string, (number | null)[]>;
+  /** WebGL2 program links on the chart's renderer by the measured frame. */
+  shaderLinks?: number;
 }
 
 export interface LoadCase {
@@ -179,6 +181,10 @@ export function validateReport(value: unknown): asserts value is LoadReport {
         ...(s?.phases ? PHASES.filter((p) => !isMs(s.phases[p])) : ['phases']),
         ...(isMs(s?.transferBytes) ? [] : ['transferBytes']),
         ...(isMs(s?.cls) ? [] : ['cls']),
+        ...(s?.shaderLinks === undefined ||
+        (Number.isSafeInteger(s.shaderLinks) && s.shaderLinks >= 0)
+          ? []
+          : ['shaderLinks']),
         ...(s?.longTasks && [s.longTasks.count, s.longTasks.totalMs, s.longTasks.maxMs].every(isMs)
           ? []
           : ['longTasks']),
@@ -394,8 +400,10 @@ export function markdown(
     'Medians in ms from navigation start. Budgets apply to the desktop profile only; a software',
     'WebGL renderer makes the drawing phases slower than a real GPU would.',
     '',
-    '| Case | HTML | Download | Parse + run | `createChart` | To `ready` | Frame | Total | Base | Change | Long tasks | CLS | Transfer | Status |',
-    '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |',
+    'Shader links count the chart renderer through the measured frame.',
+    '',
+    '| Case | HTML | Download | Parse + run | `createChart` | To `ready` | Frame | Total | Base | Change | Long tasks | CLS | Transfer | Shader links | Status |',
+    '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |',
   ];
   for (const t of timings) {
     const c = byId.get(t.id)!;
@@ -403,12 +411,13 @@ export function markdown(
     const longMax = median(c.samples.map((s) => s.longTasks.maxMs));
     const cls = Math.max(...c.samples.map((s) => s.cls));
     const transfer = median(c.samples.map((s) => s.transferBytes));
+    const shaderLinks = c.samples.flatMap((s) => s.shaderLinks ?? []);
     const change =
       t.deltaMs === null || t.delta === null
         ? '—'
         : `${t.deltaMs >= 0 ? '+' : ''}${ms(t.deltaMs)} (${(t.delta * 100).toFixed(1)}%)`;
     lines.push(
-      `| ${t.id} | ${ms(t.phases.html)} | ${ms(t.phases.download)} | ${ms(t.phases.parseRun)} | ${ms(t.phases.create)} | ${ms(t.phases.ready)} | ${ms(t.phases.frame)} | ${ms(t.phases.total)} | ${ms(t.baseTotal)} | ${change} | ${long} (max ${ms(longMax)}) | ${cls.toFixed(3)} | ${kB(transfer)} | ${t.status}: ${t.reason} |`,
+      `| ${t.id} | ${ms(t.phases.html)} | ${ms(t.phases.download)} | ${ms(t.phases.parseRun)} | ${ms(t.phases.create)} | ${ms(t.phases.ready)} | ${ms(t.phases.frame)} | ${ms(t.phases.total)} | ${ms(t.baseTotal)} | ${change} | ${long} (max ${ms(longMax)}) | ${cls.toFixed(3)} | ${kB(transfer)} | ${shaderLinks.length ? median(shaderLinks) : '—'} | ${t.status}: ${t.reason} |`,
     );
   }
   lines.push('', '#### Start-up requests', '');

@@ -16,7 +16,19 @@ import { createServer, type Server } from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { brotliCompressSync, constants } from 'node:zlib';
+import type { LoadSample } from './report.ts';
 import { FIGURES, type Delivery, type FigureId } from './scenarios.ts';
+
+declare global {
+  interface Window {
+    __pageLoad: {
+      metrics(): Pick<LoadSample, 'phases' | 'longTasks' | 'cls'>;
+      shaderLinks?: number;
+      done: boolean;
+      error: string | null;
+    };
+  }
+}
 
 /**
  * Inline at the top of every page, before Holochart: records long tasks and layout shifts from
@@ -26,6 +38,15 @@ import { FIGURES, type Delivery, type FigureId } from './scenarios.ts';
  */
 const INSTRUMENT = `<script>
 window.__pageLoad = { longTasks: [], shifts: [], done: false, error: null };
+const programLinks = new WeakMap();
+if (typeof WebGL2RenderingContext !== 'undefined') {
+  const gl = WebGL2RenderingContext.prototype;
+  const linkProgram = gl.linkProgram;
+  gl.linkProgram = function (program) {
+    programLinks.set(this, (programLinks.get(this) || 0) + 1);
+    return linkProgram.call(this, program);
+  };
+}
 window.addEventListener('error', (event) => {
   if (__pageLoad.done) return;
   if (event.message) __pageLoad.error = event.message;
@@ -93,6 +114,8 @@ __pageLoad.run = (createChart) => {
         requestAnimationFrame(() =>
           requestAnimationFrame(() => {
             performance.mark('frame');
+            const gl = chart.three?.renderer?.getContext();
+            if (gl && !gl.isContextLost()) __pageLoad.shaderLinks = programLinks.get(gl) || 0;
             __pageLoad.done = true;
           }),
         );

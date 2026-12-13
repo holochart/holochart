@@ -49,12 +49,6 @@ async function load(page: Page, url: string): Promise<void> {
   if (typeof error === 'string') throw new Error(`Page ${url}: ${error}`);
 }
 
-interface PageTimings {
-  phases: LoadSample['phases'];
-  longTasks: LoadSample['longTasks'];
-  cls: number;
-}
-
 const VIEWPORT = { viewport: { width: 800, height: 600 }, deviceScaleFactor: 1 } as const;
 
 function newContext(browser: Browser): Promise<BrowserContext> {
@@ -124,10 +118,11 @@ export async function measure(
     page.on('requestfinished', (r) => finished.add(r));
     await load(page, url);
     recording = false;
-    const { timings, readyTime } = await page.evaluate(() => {
+    const { timings, readyTime, shaderLinks } = await page.evaluate(() => {
       const timings = window.__pageLoad.metrics();
       return {
         timings,
+        shaderLinks: window.__pageLoad.shaderLinks,
         readyTime:
           performance.timeOrigin + performance.getEntriesByName('ready', 'mark')[0]!.startTime,
       };
@@ -154,7 +149,7 @@ export async function measure(
       transferBytes += bytes ?? 0;
     }
     if (errors.length) throw new Error(`Page errors in ${spec.id}: ${errors.join('; ')}`);
-    return { ...timings, transferBytes, requests: counts, requestBytes };
+    return { ...timings, transferBytes, requests: counts, requestBytes, shaderLinks };
   } finally {
     await context.close();
     if (profileDir) rmSync(profileDir, { recursive: true, force: true });
@@ -212,17 +207,5 @@ export async function webglRenderer(browser: Browser): Promise<string> {
     });
   } finally {
     await page.close();
-  }
-}
-
-declare global {
-  interface Window {
-    __pageLoad: {
-      metrics(): PageTimings;
-      longTasks: [number, number][];
-      shifts: [number, number][];
-      done: boolean;
-      error: string | null;
-    };
   }
 }

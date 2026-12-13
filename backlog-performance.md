@@ -227,6 +227,12 @@ performance claim.
 The twenty desktop combinations (both deliveries, five charts, first and repeat visits) also
 completed with no startup ledger findings.
 
+Integration check (2026-12-13). The existing request gate flags the ESM first visits on
+this branch. Line, bar, heatmap and scatter loaded 57 JavaScript assets against their
+allowance of 48, and pie loaded 59 against 50. The unmodified PL-M1 harness reproduced
+the line and pie counts before the shader instrumentation. The classic fixtures matched
+the request ledger. The extra ESM chunks still need attribution before any budget change.
+
 Acceptance: a PR that adds 50 ms to the desktop first visit, or a new start-up request, is
 flagged before merge.
 
@@ -412,16 +418,30 @@ shadow and texture system, even for 2D charts that draw instanced quads and line
 
 ## Track C: less work before the first frame
 
-### PL-C1 — Shader programs: compile fewer, compile in parallel · P0 · M
+### PL-C1 — Shader programs: compile fewer, compile in parallel · P0 · M · 🟡 Count and regression gate verified (2026-12-13)
 
 The three.js block is the largest in the profile. Part of it is SwiftShader, but compiling and
 linking shaders also costs real time on real GPUs.
 
-- [ ] Count the programs compiled for each PL-M1 chart. Remove variants that differ only in
-      defines that could be uniforms.
+- [x] Count the programs compiled for each PL-M1 chart.
+- [ ] Remove variants that differ only in defines that could be uniforms.
 - [ ] Use `KHR_parallel_shader_compile` (three.js `compileAsync`), and start compiling the
       programs a figure needs as soon as its trace types are known, before data is processed.
-- [ ] A test that fails when a basic 2D chart compiles more programs than the recorded count.
+- [x] A test that fails when a basic 2D chart compiles more programs than the recorded count.
+
+Local status (2026-12-13). PL-M1 reports WebGL program links on the chart's context through
+the first measured frame. Three first visits per fixture in Chromium with SwiftShader
+recorded line **3**, bar **2**, pie **3**, heatmap **3** and scatter **3** in both script and
+ESM delivery. The classic fixtures matched on the Radeon RX 9070 XT. The line chart gate
+passed in Chromium, Firefox and WebKit.
+
+The one-program line color prototype matched both solid and gradient renders at 1 million
+segments. On the RX 9070 XT, the median GPU draw for solid lines rose from 1.14 to 1.50 ms
+over 15 samples per mode. The separate solid program stays. Starting `compileAsync`
+before populating one line reused its compiled program at draw. Over eight runs per mode,
+the median from preparation through GPU completion was 15.8 ms versus 5.5 ms for 50
+points and 192.4 ms versus 177.1 ms at 1 million segments. Early compilation remains open
+for a case with a measured first-frame win.
 
 ### PL-C2 — Labels without glyph generation on the first frame · P0 · M
 
