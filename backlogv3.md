@@ -827,8 +827,8 @@ not a separate field.
       expected trend, renders without errors). The tasks span 14 families and include scale, 2D and
       3D, accessibility, Plotly compatibility, and agent-facing figure options.
 - [ ] Add the remaining graph and tile-map cases after their headless paths can render them.
-- [ ] Run the same tasks asking for a plotly.js figure and for d3 code, so "agents do better with
-      Holochart" is a number, not a slogan.
+- [x] Add an opt-in Plotly.js comparison for a set of shared tasks.
+- [ ] Expand the Plotly.js overlap and add a d3 code comparison.
 - [x] Conditions: no docs, `llms.txt` only, MCP server. Report pass rate, tokens and turns.
 - [x] Run the offline reference subset nightly and the full reference suite on demand.
 - [ ] Publish measured model reports in `docs/agent-eval/` with the model and date.
@@ -883,8 +883,12 @@ nightly and the full suite on manual dispatch, with Markdown and JSON artifacts.
 checks passed in the pinned Playwright container with networking disabled. The hosted run is
 pending.
 
-The Plotly and d3 comparison conditions remain open. The headless renderer currently loads the
-main, 3D and geo script bundles. Graph and tile-map fixtures still need headless support.
+**Plotly.js comparison (2026-12-12).** `--conditions none,plotly` selects 13 shared tasks and
+grades both conditions on the same trace types, column mappings and requested settings. The
+Plotly condition validates with pinned strict Plotly.js 4.1.1 and exports a PNG in a network
+isolated Chromium context. All 26 paired reference checks and 18 harness unit tests passed.
+The default three-condition run still covers 200 tasks. The d3 comparison and model measurements
+remain open. Graph and tile-map fixtures still need headless support.
 
 Found while building it:
 
@@ -1091,7 +1095,8 @@ V2-H1. The local task coverage and grading work in V3-AG9 can proceed before any
 **Queue update (2026-12-12).** V3-W3 has local comparative rendering, diagnostics and release
 report wiring. The pinned corpus run completed and its per-trace results are in the reference.
 V3-AG9 has 200 tasks with all 600 offline reference checks passing and a locally verified
-nightly subset. Comparison graders can proceed ahead of paid runs.
+nightly subset. Its Plotly.js pilot has 13 shared tasks. Further comparison coverage can proceed
+ahead of paid runs.
 
 Up to four agents per wave, as in `backlog.md`. Items in one cell are independent.
 

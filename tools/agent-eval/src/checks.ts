@@ -318,6 +318,27 @@ function message(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+/** Compare the visible trace types, column mappings, and requested figure properties. */
+export function checkFigureStructure(task: EvalTask, figure: FigureObject): CheckResult[] {
+  const out = [typesCheck(task, figure)];
+  const columns = columnsCheck(task, figure);
+  if (columns) out.push(columns);
+  const byType = columnsByTypeCheck(task, figure);
+  if (byType) out.push(byType);
+  if (task.expect.properties) {
+    const expected = Object.entries(task.expect.properties);
+    const mismatches = expected
+      .filter(([path, value]) => valueAt(figure, path) !== value)
+      .map(([path, value]) => `${path} must be ${JSON.stringify(value)}`);
+    out.push({
+      name: 'properties',
+      pass: mismatches.length === 0,
+      detail: mismatches.length ? mismatches.join(', ') : expected.map(([path]) => path).join(', '),
+    });
+  }
+  return out;
+}
+
 /**
  * Grade one answer. Checks after a failed one still run where they can, so a report shows every
  * problem; a figure that does not decode stops the figure checks.
@@ -357,22 +378,7 @@ export async function checkAnswer(
     out.push({ name: 'types', pass: false, detail: `does not decode: ${message(error)}` });
     return out;
   }
-  out.push(typesCheck(task, figure));
-  const columns = columnsCheck(task, figure);
-  if (columns) out.push(columns);
-  const byType = columnsByTypeCheck(task, figure);
-  if (byType) out.push(byType);
-  if (task.expect.properties) {
-    const expected = Object.entries(task.expect.properties);
-    const mismatches = expected
-      .filter(([path, value]) => valueAt(figure, path) !== value)
-      .map(([path, value]) => `${path} must be ${JSON.stringify(value)}`);
-    out.push({
-      name: 'properties',
-      pass: mismatches.length === 0,
-      detail: mismatches.length ? mismatches.join(', ') : expected.map(([path]) => path).join(', '),
-    });
-  }
+  out.push(...checkFigureStructure(task, figure));
 
   let description: FigureDescription | undefined;
   try {

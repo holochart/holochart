@@ -43,6 +43,17 @@ The [Agent eval references workflow](../../.github/workflows/agent-eval.yml) run
 reference tasks nightly. Manual dispatch defaults to all 200 tasks and also offers the smaller
 suite. Each run uploads dated Markdown and JSON reports as workflow artifacts.
 
+The opt-in Plotly.js comparison selects the same 13 compatible tasks for every requested
+condition. These tasks share checks for trace types, column mappings and requested settings.
+Each Plotly answer must also pass the native validator and export a PNG in Chromium using the
+pinned strict Plotly.js 4.1.1 bundle. On first use the harness fetches the pinned bundle from npm.
+The grading browser serves that bundle locally and blocks external requests.
+[Plotly.js function reference](https://plotly.com/javascript/plotlyjs-function-reference/)
+
+```bash
+pnpm agent-eval --self-check --conditions none,plotly
+```
+
 Run a Claude model. This calls the Claude API and costs money; without `--yes` it only prints
 the plan.
 

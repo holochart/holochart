@@ -1,13 +1,12 @@
 /**
  * Runs the tasks against a model under each condition and grades the answers (backlogv3 V3-AG9).
  *
- * Conditions differ only in what the model is given besides the request:
+ * The Holochart conditions vary what the model is given besides the request:
  * - `none`: nothing; what the model knows of Holochart already.
  * - `llms`: the docs index for agents, `llms.txt` (V3-AG1), in the system prompt.
  * - `mcp`: the Holochart MCP server's tools (V3-AG4), in the same process.
  *
- * Planned, not built: `plotly` and `d3`, the same requests answered with plotly.js or d3 and
- * graded on a rendered image, to compare how often an agent gets a chart right with each library.
+ * The opt-in `plotly` condition asks for a Plotly.js figure on comparable tasks.
  */
 import type { HolochartServerOptions } from '../../../packages/mcp/src/server.ts';
 import { checkAnswer, extractAnswer, type CheckResult, type Describer } from './checks.ts';
@@ -15,16 +14,17 @@ import { connectMcp, type McpLink } from './mcp-link.ts';
 import type { Model, ModelTurn, ToolSpec } from './model.ts';
 import { TASKS, type EvalTask, type Family } from './tasks.ts';
 
-export type Condition = 'none' | 'llms' | 'mcp';
+export type Condition = 'none' | 'llms' | 'mcp' | 'plotly';
 export const CONDITIONS: readonly Condition[] = ['none', 'llms', 'mcp'];
 
-/** Comparison conditions in the plan (V3-AG9) that the runner does not run yet. */
-export const PLANNED_CONDITIONS = ['plotly', 'd3'] as const;
+type Grader = (task: EvalTask, answer: unknown) => Promise<CheckResult[]>;
 
 export interface RunOptions {
   readonly model: Model;
   /** Draws each answer and returns its description; the renderer's `describe` in real runs. */
   readonly describe: Describer;
+  /** Grades a Plotly.js figure in the opt-in comparison. */
+  readonly plotlyGrade?: Grader;
   readonly tasks?: readonly EvalTask[];
   readonly conditions?: readonly Condition[];
   /** `llms.txt`, for the `llms` condition. */
@@ -73,11 +73,15 @@ export interface EvalRun {
   readonly runs: readonly TaskRun[];
 }
 
-const BASE_SYSTEM = [
-  'You make charts with Holochart, a JavaScript charting library.',
-  'Answer each request with one Holochart figure as JSON in a ```json code block, as the last thing in your reply.',
-  'The figure must contain the data it shows.',
-].join(' ');
+function figureSystem(library: 'Holochart' | 'Plotly.js'): string {
+  return [
+    `You make charts with ${library}, a JavaScript charting library.`,
+    `Answer each request with one ${library} figure as JSON in a \`\`\`json code block, as the last thing in your reply.`,
+    'The figure must contain the data it shows.',
+  ].join(' ');
+}
+
+const BASE_SYSTEM = figureSystem('Holochart');
 
 /** The system prompt for a condition. */
 export function systemPrompt(condition: Condition, llmsText = ''): string {
@@ -88,6 +92,8 @@ export function systemPrompt(condition: Condition, llmsText = ''): string {
       return `${BASE_SYSTEM}\n\nHolochart's documentation index for agents (llms.txt) follows.\n\n<llms.txt>\n${llmsText}\n</llms.txt>`;
     case 'mcp':
       return `${BASE_SYSTEM}\n\nYou have the Holochart MCP server's tools. Use them as you see fit before you answer.`;
+    case 'plotly':
+      return figureSystem('Plotly.js');
   }
 }
 
@@ -108,6 +114,7 @@ async function runTask(
   condition: Condition,
   options: RunOptions,
   link: McpLink | undefined,
+  grade: Grader,
 ): Promise<TaskRun> {
   const tools: readonly ToolSpec[] = link?.tools ?? [];
   const maxTurns = options.maxTurns ?? 8;
@@ -158,7 +165,7 @@ async function runTask(
     };
   }
   const answer = extractAnswer(last.text);
-  const checks = await checkAnswer(task, answer, options.describe);
+  const checks = await grade(task, answer);
   return {
     ...base,
     pass: checks.every((c) => c.pass),
@@ -198,13 +205,22 @@ export async function runEval(options: RunOptions): Promise<EvalRun> {
   if (conditions.includes('llms') && !options.llmsText) {
     throw new Error('The llms condition needs llmsText');
   }
+  const gradeHolochart: Grader = (task, answer) => checkAnswer(task, answer, options.describe);
+  const graders = {
+    none: gradeHolochart,
+    llms: gradeHolochart,
+    mcp: gradeHolochart,
+    plotly: options.plotlyGrade,
+  };
+  const missing = conditions.find((condition) => !graders[condition]);
+  if (missing) throw new Error(`The ${missing} condition needs a grader`);
   const runs: TaskRun[] = [];
   for (const condition of conditions) {
     const link = condition === 'mcp' ? await connectMcp(options.mcp) : undefined;
     try {
       runs.push(
         ...(await pool(tasks, options.concurrency ?? 4, async (task) => {
-          const run = await runTask(task, condition, options, link);
+          const run = await runTask(task, condition, options, link, graders[condition]!);
           options.onResult?.(run);
           return run;
         })),

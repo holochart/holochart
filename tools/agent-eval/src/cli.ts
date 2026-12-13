@@ -17,7 +17,7 @@
  * Options:
  *   --model <id>          Claude model ID (default claude-opus-5-5)
  *   --effort <level>      low | medium | high | xhigh | max (default: the model's own)
- *   --conditions <list>   none,llms,mcp (default all three)
+ *   --conditions <list>   none,llms,mcp (default all three); add plotly for comparable tasks
  *   --tasks <list>        task IDs to run (default all)
  *   --family <list>       chart families to run, e.g. line,map
  *   --max-turns <n>       model calls per task (default 8)
@@ -36,6 +36,7 @@ import { parseArgs } from 'node:util';
 import { createRenderer } from '../../../packages/export/src/index.ts';
 import { claudeModel, DEFAULT_CLAUDE_MODEL, type Effort } from './claude.ts';
 import { referenceModel } from './fake-model.ts';
+import { createPlotlyGrader, PLOTLY_TASK_IDS } from './plotly-compare.ts';
 import { markdown, writeReport } from './report.ts';
 import { CONDITIONS, runEval, type Condition, type TaskRun } from './runner.ts';
 import { FAMILIES, TASKS, type Family } from './tasks.ts';
@@ -71,16 +72,25 @@ const list = (value: string | undefined): string[] | undefined =>
     .map((s) => s.trim())
     .filter(Boolean);
 
-const conditions = (list(values.conditions) ?? CONDITIONS) as Condition[];
-for (const c of conditions) if (!CONDITIONS.includes(c)) fail(`Unknown condition '${c}'`);
+const conditions = (list(values.conditions) ?? CONDITIONS) as readonly Condition[];
+for (const c of conditions)
+  if (!CONDITIONS.includes(c) && c !== 'plotly') fail(`Unknown condition '${c}'`);
+const comparePlotly = conditions.includes('plotly');
 
 const families = list(values.family) as Family[] | undefined;
 for (const f of families ?? []) if (!FAMILIES.includes(f)) fail(`Unknown family '${f}'`);
 const ids = list(values.tasks);
-for (const id of ids ?? []) if (!TASKS.some((t) => t.id === id)) fail(`Unknown task '${id}'`);
+for (const id of ids ?? []) {
+  if (!TASKS.some((t) => t.id === id)) fail(`Unknown task '${id}'`);
+  if (comparePlotly && !PLOTLY_TASK_IDS.has(id)) fail(`Task '${id}' has no Plotly comparison`);
+}
 const tasks = TASKS.filter(
-  (t) => (!ids || ids.includes(t.id)) && (!families || families.includes(t.family)),
+  (t) =>
+    (!ids || ids.includes(t.id)) &&
+    (!families || families.includes(t.family)) &&
+    (!comparePlotly || PLOTLY_TASK_IDS.has(t.id)),
 );
+if (comparePlotly && tasks.length === 0) fail('No Plotly comparison tasks match the selection');
 
 const effort = values.effort as Effort | undefined;
 if (effort && !EFFORTS.includes(effort)) fail(`--effort is one of ${EFFORTS.join(', ')}`);
@@ -123,6 +133,7 @@ async function llmsText(): Promise<string> {
 }
 
 const renderer = createRenderer({ untrusted: true });
+let plotly: Awaited<ReturnType<typeof createPlotlyGrader>> | undefined;
 const progress = (run: TaskRun): void => {
   const failed = run.checks.find((c) => !c.pass);
   const why = run.error ?? (failed ? `${failed.name}: ${failed.detail}` : '');
@@ -132,6 +143,7 @@ const progress = (run: TaskRun): void => {
 };
 
 try {
+  if (comparePlotly) plotly = await createPlotlyGrader();
   const run = await runEval({
     model: selfCheck
       ? referenceModel({ tasks })
@@ -141,6 +153,7 @@ try {
           fallbacks: !values['no-fallbacks'],
         }),
     describe: (figure) => renderer.describe(figure),
+    ...(plotly ? { plotlyGrade: plotly.grade } : {}),
     tasks,
     conditions,
     ...(conditions.includes('llms') ? { llmsText: await llmsText() } : {}),
@@ -168,5 +181,5 @@ try {
     if (broken.length || closed.length) process.exitCode = 1;
   }
 } finally {
-  await renderer.close();
+  await Promise.all([renderer.close(), plotly?.close()]);
 }

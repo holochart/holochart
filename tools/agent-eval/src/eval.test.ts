@@ -342,6 +342,29 @@ describe('answers and prompts', () => {
     expect(systemPrompt('none')).not.toContain('llms.txt');
     expect(systemPrompt('llms', 'THE INDEX')).toContain('THE INDEX');
     expect(systemPrompt('mcp')).toContain('MCP');
+    expect(systemPrompt('plotly')).toContain('one Plotly.js figure as JSON');
+  });
+
+  it('sends a Plotly answer to the comparison grader', async () => {
+    const tasks = [task('line-valve-hold-steps')];
+    const options = { model: referenceModel({ tasks }), describe: drawn, tasks };
+    await expect(runEval({ ...options, conditions: ['plotly'] })).rejects.toThrow(
+      'The plotly condition needs a grader',
+    );
+    const run = await runEval({
+      ...options,
+      conditions: ['plotly'],
+      plotlyGrade: async (selected, answer) => {
+        expect(selected).toBe(tasks[0]);
+        expect(answer).toEqual(selected.reference);
+        return [{ name: 'renders', pass: false, detail: 'comparison renderer result' }];
+      },
+    });
+    expect(run.runs[0]).toMatchObject({
+      condition: 'plotly',
+      pass: false,
+      checks: [{ name: 'renders', detail: 'comparison renderer result' }],
+    });
   });
 
   it('names a Claude model without calling the API', () => {
