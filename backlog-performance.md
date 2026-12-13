@@ -262,20 +262,31 @@ These are individual lab observations, not field Web Vitals or device baselines.
 
 ## Track P: paint before JavaScript
 
-### PL-P1 — Posters: a picture of the chart that the live chart replaces · P0 · M
+### PL-P1 — Posters: a picture of the chart that the live chart replaces · P0 · M · 🟡 Handoff verified, gallery parity open (2026-12-13)
 
 When the page has a picture of the chart, the chart is visible at first paint. The live chart
 takes over when it is ready, at the same position and size.
 
-- [ ] A `poster` option on the container or in `config`: an image or inline SVG shown until the
-      first frame, then removed. Same box, so CLS stays 0. Cross-fade only if
-      `prefers-reduced-motion` allows it.
-- [ ] `holochart render --poster` (`packages/export`) writes the poster as SVG when the figure
-      is 2D and SVG export supports it (V2-D1), otherwise as AVIF or WebP at 1× and 2×.
-- [ ] The poster carries the chart's description as alternative text, so a screen reader has it
+- [x] `<holo-chart>` accepts a direct child with `slot="poster"`. An image or inline SVG stays
+      visible until the live chart draws. Give both the same box and fade only if the visitor
+      allows motion. Clearing the chart or losing access to WebGL2 leaves the poster available.
+- [x] `holochart render --poster -o <new-directory>` writes a vector SVG when the chart can be
+      rendered without raster layers. Otherwise it writes WebP at 1× and 2×.
+- [x] The generated HTML carries the chart's description as alternative text, so a screen reader has it
       before the script loads.
 - [ ] A visual test: the poster and the first live frame match within the visual-test
-      tolerance for the gallery's 2D examples.
+      tolerance for the gallery's 2D examples. The SVG-versus-PNG probe for the bar example
+      and two scatter and pie controls differed by 0.064–0.120% overall. Their worst 32 px
+      windows had 38–128 differing pixels, above the existing 16-pixel visual limit.
+
+The pinned Chromium handoff test used the Slow 4G profile and verified a visible poster before
+the element script, identical poster and canvas bounds, and zero layout shift. Firefox and WebKit
+also passed the handoff, motion and no-WebGL2 cases. The CLI test checked the SVG and WebP sizes
+and escaped alternative text. The full Chromium bundle suite passed 107 cases and skipped one
+native clipboard test. All 122 size gates and 36 API reports passed. The ESM and classic element
+entries measure 1.75 kB and 1.27 kB gzipped. The
+[integration guide](apps/docs/guides/frameworks.md#paint-a-poster-before-the-scripts-load) shows
+the HTML and CSS.
 
 Acceptance: on the PL-M1 pages with a poster, the chart is visible at first paint on Slow 4G,
 and swapping in the live chart causes no layout shift.
@@ -396,7 +407,7 @@ draw (157 ms in the profile), after the font has downloaded.
       the script runs.
 - [ ] Exports and the screen must still match (V2-D4).
 
-### PL-C3 — Accessibility work after first paint, without losing it · P0 · S · 🟡 Browser path verified, poster pending (2026-12-08)
+### PL-C3 — Accessibility work after first paint, without losing it · P0 · S · ✅ Verified locally (2026-12-13)
 
 The description and the accessibility add-on run before `ready` (112 ms in the profile, plus a
 request).
@@ -404,9 +415,9 @@ request).
 - [x] Build the description and load `holochart-a11y` in idle time after the first complete frame, at the
       latest one second after it. Do it at once when focus enters the chart or when the page
       asks for it.
-- [ ] The poster's alternative text (PL-P1) covers the gap. Without a poster, the container's
+- [x] The poster's alternative text (PL-P1) covers the gap. Without a poster, the container's
       `aria-label` gives the title and trace types at once. The early name is implemented. The
-      poster path is PL-P1.
+      poster's accessible name is available before registration in the Chromium handoff fixture.
 - [x] Axe and the screen-reader tests must still pass. The classic and ESM accessibility bundle
       tests passed. All 47 interaction cases passed, with three sandbox navigation failures
       passing on a same-source retry. The focused unit tests cover the idle deadline, immediate

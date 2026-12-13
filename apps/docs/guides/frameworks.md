@@ -79,6 +79,54 @@ DOM events use the `holochart-` prefix and carry the original payload in `event.
 Call `preventDefault()` to stop cancelable chart actions such as legend toggles. Listen for
 `holochart-error` to handle failures during creation or updates.
 
+### Paint a poster before the scripts load
+
+Put a direct child with `slot="poster"` inside `<holo-chart>`. A static `<img>` or `<picture>`
+can paint and expose its `alt` text before registration. An inline SVG can use `role="img"`
+and an accessible name. The element hides the poster after the first live draw, with a brief
+fade when the visitor allows motion. Removing the figure restores the poster. Reserve the same
+box for the poster and the chart.
+
+```html
+<holo-chart class="chart-with-poster" id="revenue">
+  <img
+    slot="poster"
+    src="/charts/revenue/poster.svg"
+    width="640"
+    height="400"
+    alt="Quarterly revenue. Revenue rose in the final two quarters."
+  />
+</holo-chart>
+```
+
+```css
+.chart-with-poster {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 640 / 400;
+}
+
+.chart-with-poster > [slot='poster']:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.chart-with-poster > [slot='poster'][hidden] {
+  display: none;
+}
+```
+
+Generate the assets and an HTML preview in a new directory with
+`holochart render figure.json --poster -o revenue --width 640 --height 400`. Use the `<img>` from
+`revenue/index.html` with URLs relative to the page that embeds the chart. Vector exports write
+an SVG. Figures that need raster layers write WebP images at 1× and 2× with a `srcset`.
+
 ## The rules
 
 A few things hold in every framework.
@@ -87,9 +135,9 @@ A few things hold in every framework.
 `layout.width` or `layout.height` set them. An element without a height gets the default height,
 450 px. Set the size in CSS, as the recipes do.
 
-**Leave the element's children alone.** Holochart puts its canvas, hover labels and
+**Leave the chart's generated children alone.** Holochart puts its canvas, hover labels and
 [accessibility content](./accessibility) inside the element, and sets `role` and `aria-*`
-attributes on it. Render the element empty and don't let the framework manage what is inside.
+attributes on it. Render the element empty or provide a poster child.
 
 **Replace data, don't mutate it.** `react` compares data arrays by reference, like Plotly's.
 Pushing a point onto an existing array changes nothing on screen; pass a new array, or append

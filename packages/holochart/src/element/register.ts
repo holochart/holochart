@@ -76,6 +76,8 @@ export function registerElement(
     #chart: Chart | undefined;
     #scheduled = false;
     #revision = 0;
+    #hiddenPoster: Element | undefined;
+    #posterFade: Animation | undefined;
 
     get figure(): FigureInput | null {
       return this.#figure;
@@ -160,19 +162,62 @@ export function registerElement(
       const fail = (error: unknown): void => {
         if (revision === this.#revision && this.isConnected) this.#emit('error', error);
       };
+      const drawn = (): void => {
+        if (revision === this.#revision && this.isConnected && this.chart) this.#hidePoster();
+      };
       try {
         if (this.chart) {
-          void this.chart.react(input).catch(fail);
+          void this.chart.react(input).then(drawn, fail);
           return;
         }
         const chart = (this.#chart = createChart(this, input));
         for (const event of events) {
-          chart.on(event, (payload) => this.#emit(event, payload));
+          chart.on(event, (payload) => {
+            if (event === 'destroy') this.#restorePoster();
+            return this.#emit(event, payload);
+          });
         }
-        void chart.ready.catch(fail);
+        void chart.ready.then(drawn, fail);
       } catch (error) {
         fail(error);
       }
+    }
+
+    #hidePoster(): void {
+      if (this.#hiddenPoster || this.#posterFade) return;
+      const poster = this.querySelector(':scope > [slot="poster"]:not([hidden])');
+      if (!poster) return;
+      const hide = (): void => {
+        this.#hiddenPoster = poster;
+        poster.setAttribute('hidden', '');
+      };
+      const motion = this.ownerDocument.defaultView?.matchMedia(
+        '(prefers-reduced-motion: no-preference)',
+      );
+      if (!motion?.matches || !poster.animate) {
+        hide();
+        return;
+      }
+      const fade = (this.#posterFade = poster.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: 150,
+        fill: 'forwards',
+      }));
+      void fade.finished.then(
+        () => {
+          if (this.#posterFade !== fade) return;
+          hide();
+          this.#posterFade = undefined;
+          fade.cancel();
+        },
+        () => undefined,
+      );
+    }
+
+    #restorePoster(): void {
+      this.#posterFade?.cancel();
+      this.#posterFade = undefined;
+      this.#hiddenPoster?.removeAttribute('hidden');
+      this.#hiddenPoster = undefined;
     }
 
     #emit(event: ChartEventName | 'error', detail: unknown): boolean {
@@ -190,6 +235,7 @@ export function registerElement(
       this.#revision++;
       this.#chart?.destroy();
       this.#chart = undefined;
+      this.#restorePoster();
     }
   }
 

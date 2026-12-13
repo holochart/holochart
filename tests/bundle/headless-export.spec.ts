@@ -17,6 +17,68 @@ const cli = fileURLToPath(new URL('../../packages/export/dist/cli.js', import.me
 const figure = { data: [{ x: [1, 2, 3], y: [2, 1, 3] }], layout: { title: { text: 'From Node' } } };
 const dims = { width: 360, height: 240 };
 
+test('the CLI writes an accessible SVG poster or two WebP resolutions', async ({
+  browserName,
+  page,
+}) => {
+  test.skip(browserName !== 'chromium', 'This package manages Chromium');
+  test.setTimeout(120_000);
+  const directory = await mkdtemp(join(tmpdir(), 'holochart-poster-'));
+  try {
+    const input = join(directory, 'figure.json');
+    const svgDir = join(directory, 'vector');
+    const webpDir = join(directory, 'raster');
+    const poster = (out: string) =>
+      exec(process.execPath, [
+        cli,
+        'render',
+        input,
+        '--poster',
+        '-o',
+        out,
+        '--width',
+        '360',
+        '--height',
+        '240',
+      ]);
+    const layout = { title: { text: 'Revenue & expenses' } };
+    await writeFile(input, JSON.stringify({ data: [{ type: 'bar', y: [1, 2, 3] }], layout }));
+    await poster(svgDir);
+    const svg = await readFile(join(svgDir, 'poster.svg'), 'utf8');
+    expect(svg).toMatch(/^<svg/);
+    expect(svg).not.toContain('data-holochart-raster=');
+    const html = await readFile(join(svgDir, 'index.html'), 'utf8');
+    expect(html).toContain('<img slot="poster" src="poster.svg" width="360" height="240"');
+    expect(html).toMatch(/alt="Revenue &amp; expenses[^"]*"/);
+
+    const data = [{ type: 'scatter3d', x: [0, 1], y: [0, 1], z: [0, 1] }];
+    await writeFile(input, JSON.stringify({ data, layout }));
+    await poster(webpDir);
+    expect(await readFile(join(webpDir, 'index.html'), 'utf8')).toContain(
+      'srcset="poster.webp 1x, poster@2x.webp 2x" width="360" height="240"',
+    );
+    const webp = await Promise.all(
+      ['poster.webp', 'poster@2x.webp'].map((file) => readFile(join(webpDir, file), 'base64')),
+    );
+    const sizes = await page.evaluate(async (images) => {
+      return Promise.all(
+        images.map(async (bytes) => {
+          const image = new Image();
+          image.src = `data:image/webp;base64,${bytes}`;
+          await image.decode();
+          return [image.naturalWidth, image.naturalHeight];
+        }),
+      );
+    }, webp);
+    expect(sizes).toEqual([
+      [360, 240],
+      [720, 480],
+    ]);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test('Node and the CLI export a PowerPoint deck with vector and raster pictures, alt text and notes', async ({
   browserName,
 }) => {

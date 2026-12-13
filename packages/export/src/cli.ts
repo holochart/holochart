@@ -10,6 +10,7 @@ import { descriptionMarkdown } from './describe.ts';
 import { figureJson } from './figure.ts';
 import { isFormat, MIME } from './formats.ts';
 import { describeFigure, refreshDeck, render } from './index.ts';
+import { writePoster } from './poster.ts';
 import { shareLink } from './share.ts';
 
 const HELP = `Usage: holochart <command>
@@ -36,6 +37,7 @@ Validate flags:
 Render flags:
   -o, --output <file>   Infer format from the file extension. Omit or use "-" for stdout.
   --format <format>     png (default), jpeg, webp, svg, pdf or pptx
+  --poster              Write an accessible poster and HTML into a new directory from -o
   --width <px>          Figure width in CSS pixels
   --height <px>         Figure height in CSS pixels
   --scale <factor>      Raster resolution multiplier
@@ -197,6 +199,7 @@ async function main(args: string[]): Promise<number> {
           ...sharedFlags,
           ...outputFlag,
           format: { type: 'string' },
+          poster: { type: 'boolean' },
           width: { type: 'string' },
           height: { type: 'string' },
           scale: { type: 'string' },
@@ -212,6 +215,33 @@ async function main(args: string[]): Promise<number> {
         return 0;
       }
       if (positionals.length !== 1) throw new UsageError(`${command} needs one figure path or "-"`);
+      if (values.poster) {
+        if (!values.output || values.output === '-')
+          throw new UsageError('--poster needs -o <new-directory>');
+        if (
+          values.format ||
+          values.scale ||
+          values.preset ||
+          values.projection ||
+          values['share-url']
+        )
+          throw new UsageError('--poster selects the format and scale without slide options');
+        await writePoster(
+          values.output,
+          await readInput(positionals[0]!),
+          {
+            timeout: number('timeout', values.timeout),
+            executablePath: values['executable-path'],
+            untrusted: values.trusted !== true,
+          },
+          {
+            width: number('width', values.width),
+            height: number('height', values.height),
+            transparent: values.transparent,
+          },
+        );
+        return 0;
+      }
       const ext = values.output ? extname(values.output).slice(1).toLowerCase() : '';
       const requested = values.format?.toLowerCase() ?? (ext || 'png');
       const format = requested === 'jpg' ? 'jpeg' : requested;

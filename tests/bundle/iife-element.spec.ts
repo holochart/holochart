@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { HoloChartEventMap } from '../../packages/holochart/src/element.ts';
-import { BUNDLE, ORIGIN, requireBuilt, servePage } from './iife-page.ts';
+import { PROFILES } from '../../tools/bench/src/load/scenarios.ts';
+import { BUNDLE, DIST_PATH, ORIGIN, requireBuilt, servePage } from './iife-page.ts';
 
 const companion = 'holochart-element.iife.min.js';
 const csp = "default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'";
@@ -142,4 +143,161 @@ test('the figure attribute updates the existing chart and clears it when removed
     return { updated, errors, cleared: chart.destroyed && !host.chart };
   });
   expect(result).toEqual({ updated: true, errors: 1, cleared: true });
+});
+
+for (const reducedMotion of ['reduce', 'no-preference'] as const) {
+  test(`a poster paints before the scripts and yields the same box (${reducedMotion})`, async ({
+    page,
+    browserName,
+  }) => {
+    test.setTimeout(90_000);
+    requireBuilt(BUNDLE, companion);
+    await page.emulateMedia({ reducedMotion });
+    await page.addInitScript(() => {
+      const animate = Element.prototype.animate;
+      Element.prototype.animate = function (...args) {
+        if (this.getAttribute('slot') === 'poster') this.setAttribute('data-test-faded', '');
+        return animate.apply(this, args);
+      };
+      if (PerformanceObserver.supportedEntryTypes.includes('layout-shift')) {
+        let shift = 0;
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries()) {
+            const { hadRecentInput, value } = entry as PerformanceEntry & {
+              hadRecentInput: boolean;
+              value: number;
+            };
+            if (!hadRecentInput) shift += value;
+          }
+          document.documentElement.dataset['testCls'] = String(shift);
+        }).observe({ type: 'layout-shift', buffered: true });
+      }
+    });
+    if (browserName === 'chromium' && reducedMotion === 'reduce') {
+      const cdp = await page.context().newCDPSession(page);
+      const profile = PROFILES['slow-4g'];
+      await cdp.send('Network.emulateNetworkConditions', {
+        offline: false,
+        latency: profile.latencyMs,
+        downloadThroughput: profile.downloadBps,
+        uploadThroughput: profile.uploadBps,
+      });
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate: profile.cpu });
+    }
+    const { errors } = await servePage(page, [BUNDLE, companion], csp);
+    const markup =
+      reducedMotion === 'reduce'
+        ? '<img slot="poster" src="/poster.svg" alt="Revenue bar chart" width="360" height="240">'
+        : '<svg slot="poster" role="img" aria-label="Revenue bar chart" viewBox="0 0 360 240"><rect width="360" height="240" fill="navy"/></svg>';
+    let release!: () => void;
+    const delayed = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route(`**/${companion}`, async (route) => {
+      await delayed;
+      await route.fallback();
+    });
+    await page.route(`${ORIGIN}/`, (route) =>
+      route.fulfill({
+        contentType: 'text/html',
+        headers: { 'content-security-policy': csp },
+        body: `<!doctype html><html><head>
+<style>
+  holo-chart{display:block;position:relative;width:360px;height:240px}
+  holo-chart > [slot="poster"]:not([hidden]){position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+  holo-chart > [slot="poster"][hidden]{display:none}
+</style>
+<script defer src="${DIST_PATH}${BUNDLE}"></script>
+<script defer src="/poster-fixture.js"></script>
+<script defer src="${DIST_PATH}${companion}"></script>
+</head><body>
+<holo-chart figure='{"data":[{"type":"bar","y":[12,18,15]}]}'>
+  ${markup}
+</holo-chart>
+<p id="after">Content below the chart</p>
+</body></html>`,
+      }),
+    );
+    await page.route('**/poster-fixture.js', (route) =>
+      route.fulfill({
+        contentType: 'text/javascript',
+        body: 'Holochart.render.configureText({ useWorker: false });',
+      }),
+    );
+    await page.route('**/poster.svg', (route) =>
+      route.fulfill({
+        contentType: 'image/svg+xml',
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="360" height="240"><rect width="360" height="240" fill="navy"/></svg>',
+      }),
+    );
+    await page.goto(ORIGIN, { waitUntil: 'commit' });
+    const poster = page.locator('holo-chart > [slot="poster"]');
+    const next = page.locator('#after');
+    let box;
+    let after;
+    try {
+      await expect(poster).toBeVisible();
+      await expect(page.getByRole('img', { name: 'Revenue bar chart' })).toBeVisible();
+      if (reducedMotion === 'reduce')
+        await expect
+          .poll(() => poster.evaluate((image: HTMLImageElement) => image.naturalWidth))
+          .toBe(360);
+      await expect(page.locator('canvas')).toHaveCount(0);
+      box = await poster.boundingBox();
+      after = await next.boundingBox();
+    } finally {
+      release();
+    }
+    await expect(poster).toBeHidden();
+    expect(await page.locator('holo-chart canvas').boundingBox()).toEqual(box);
+    expect(await next.boundingBox()).toEqual(after);
+    expect(Number((await page.locator('html').getAttribute('data-test-cls')) ?? '0')).toBe(0);
+    expect(await poster.getAttribute('data-test-faded')).toBe(
+      reducedMotion === 'reduce' ? null : '',
+    );
+    await page.locator('holo-chart').evaluate((element) => element.removeAttribute('figure'));
+    await expect(poster).toBeVisible();
+    await expect(page.locator('canvas')).toHaveCount(0);
+    expect(await next.boundingBox()).toEqual(after);
+    expect(errors).toEqual([]);
+  });
+}
+
+test('the poster remains visible when WebGL2 is unavailable', async ({ page }) => {
+  requireBuilt(BUNDLE, companion);
+  await page.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      kind: string,
+      options?: unknown,
+    ) {
+      return kind === 'webgl2' ? null : getContext.call(this, kind, options);
+    } as typeof getContext;
+  });
+  await servePage(page, [BUNDLE, companion]);
+  await page.goto(ORIGIN);
+  const result = await page.evaluate(async () => {
+    const chart = document.createElement('holo-chart');
+    chart.style.cssText = 'display:block;width:360px;height:240px';
+    const poster = document.createElement('img');
+    poster.slot = 'poster';
+    poster.alt = 'Revenue bar chart';
+    chart.append(poster);
+    const error = new Promise<string>((resolve) => {
+      chart.addEventListener(
+        'holochart-error',
+        (event) => resolve((event as CustomEvent<Error>).detail.name),
+        { once: true },
+      );
+    });
+    document.body.append(chart);
+    chart.figure = { data: [{ type: 'bar', y: [12, 18, 15] }] };
+    return {
+      error: await error,
+      hidden: poster.hidden,
+      canvases: chart.querySelectorAll('canvas').length,
+    };
+  });
+  expect(result).toEqual({ error: 'WebGLUnavailableError', hidden: false, canvases: 0 });
 });
