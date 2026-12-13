@@ -63,7 +63,7 @@ interface CoordinateFrame {
     readonly kind: string;
     seamBetween?(from: FrameCoordinates, to: FrameCoordinates): number | undefined;
     // Warning: (ae-forgotten-export) The symbol "FrameCoordinates" needs to be exported by the entry point view.d.ts
-    toContainer(coordinates: FrameCoordinates, output: [number, number]): boolean;
+    toContainer(coordinates: FrameCoordinates, output: [number, number], clipToViewport?: boolean): boolean;
     toCoordinates(x: number, y: number, output: Record<string, number>): boolean;
 }
 

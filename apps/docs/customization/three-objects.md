@@ -76,7 +76,7 @@ face with a visible vertex. Picks still report the original face and its vertex 
 
 On world maps, lines and mesh faces split at the antimeridian of the current view. Use unwrapped
 longitudes such as 165° and 195° across the seam. The chart follows the supplied data coordinates
-between vertices.
+between vertices and clips each piece to the subplot's visible rectangle, including in image exports.
 
 ## Picking
 

@@ -85,7 +85,7 @@ async function expectMagentaExport(page: Page, point: Point, visible = true): Pr
   else color.not.toEqual([255, 0, 255]);
 }
 
-async function expectMagentaSvg(page: Page, point: Point): Promise<void> {
+async function expectMagentaSvg(page: Page, point: Point, visible = true): Promise<void> {
   const color = await page.evaluate(async ({ x, y }) => {
     const { chart } = (window as unknown as InteractionWindow).__interaction;
     const image = new Image();
@@ -98,7 +98,8 @@ async function expectMagentaSvg(page: Page, point: Point): Promise<void> {
     context.drawImage(image, 0, 0);
     return Array.from(context.getImageData(Math.round(x), Math.round(y), 1, 1).data);
   }, point);
-  expect(color).toEqual([255, 0, 255, 255]);
+  if (visible) expect(color).toEqual([255, 0, 255, 255]);
+  else expect(color).not.toEqual([255, 0, 255, 255]);
 }
 
 async function picked(page: Page, point: Point): Promise<number[] | undefined> {
@@ -516,6 +517,7 @@ test('a geographic mesh crossing the seam also clips at the viewport edge', asyn
   await expectMagentaExport(page, east);
   await expectMagentaSvg(page, west);
   await expectMagentaExport(page, outside, false);
+  await expectMagentaSvg(page, outside, false);
 
   await callChart(page, 'relayout', { 'geo.lataxis.range': [-25, 25] });
   const exposed = await geoProject(page, [167, 16]);

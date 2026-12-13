@@ -524,8 +524,10 @@ remains experimental while V2-B8 is open.
       An oblique projection case passed in unit tests.
 - [x] Split mesh faces at the antimeridian of a world map. The two polygons retain their source
       face for picking and draw separately in PNG and SVG.
-- [ ] Handle interrupted projection cuts and mesh faces that cross both the antimeridian and
-      the viewport edge in a single face.
+- [x] Clip mesh faces that cross both the antimeridian and the viewport edge in one face.
+      A map-sized overlay clips the split pieces and keeps picks within the subplot. The
+      overlay follows changes to the subplot rectangle.
+- [ ] Handle interrupted projection cuts.
 - [x] Document it and write the stub page with three examples: a custom glyph, an annotation
       model, a terrain under a `scatter3d`. The page is `apps/docs/customization/three-objects.md`.
       The examples are `examples/three-objects/{custom-glyph,annotation-model,terrain}.ts`.
@@ -542,6 +544,15 @@ The full Chromium interaction run passed 704 cases and skipped two. All eight in
 passed on isolated replay with their original assertions: three airline-globe cases, playback
 pause, the ten-cycle shared-geo leak check, Sankey reduced motion, camera orbit, and restoration
 of the camera's motion-dependent pixel ratio.
+
+**Viewport clipping (2026-12-13).** Chromium picked the same source face on both sides of the
+antimeridian, clipped the face outside the viewport in PNG and SVG, and picked the previously
+clipped part after expanding the latitude range. The geographic, polar and projected-object run
+passed 118 cases. Five visual comparisons and five packaged object and geographic checks passed.
+Scoped verification passed 3,919 unit tests, and all 67 size checks passed. The classic object
+companion measures 4,963 bytes with `gzip -n9`
+against its 5,000-byte cap, and the main script is byte-identical to the preceding build.
+Three regenerated runtime API reports record the optional coordinate-frame clipping argument.
 
 ### V3-D3 — Presentation rendering: shadows, ambient occlusion · P1 · M · 🟡 Mostly done (2026-12-06)
 
