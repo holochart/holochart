@@ -6,6 +6,7 @@
  *   pnpm bench:compare --only scatter        scenarios whose id contains "scatter"
  *   pnpm bench:compare --library holochart   only some libraries (repeatable)
  *   pnpm bench:compare --runs 5 --note "…"
+ *   pnpm bench:compare --only heatmap-4k --only stream-1k-60s
  *
  * Needs `pnpm build:packages` first (it loads Holochart's script-tag build) and fetches the
  * pinned plotly.js and d3 builds on first use (`libraries.ts`). Runs Chrome through Playwright:
@@ -22,7 +23,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
-import { chromium, type Browser, type Page } from '@playwright/test';
+import { chromium, errors, type Browser, type Page } from '@playwright/test';
 import * as prettier from 'prettier';
 import {
   D3,
@@ -56,7 +57,7 @@ const { values: args } = parseArgs({
     runs: { type: 'string', default: '3' },
     drag: { type: 'string', default: '3000' },
     wheel: { type: 'string', default: '2000' },
-    stream: { type: 'string', default: '5000' },
+    stream: { type: 'string' },
     scroll: { type: 'string', default: '5000' },
     port: { type: 'string', default: process.env['BENCH_PORT'] ?? '5731' },
     out: { type: 'string', default: path.join(REPO_ROOT, 'docs/perf') },
@@ -69,11 +70,15 @@ const { values: args } = parseArgs({
 const RUNS = Math.max(1, Math.round(Number(args.runs)));
 const DRAG_MS = Number(args.drag);
 const WHEEL_MS = Number(args.wheel);
-const STREAM_MS = Number(args.stream);
+const STREAM_MS = Number(args.stream ?? 5000);
 const SCROLL_MS = Number(args.scroll);
 const PORT = Number(args.port);
 const BASE_URL = `http://${HOST}:${PORT}`;
 const CHANNEL = process.env['BENCH_CHANNEL'] ?? 'chrome';
+
+function streamDuration(scenario: Scenario): number {
+  return args.stream === undefined ? (scenario.streamMs ?? STREAM_MS) : STREAM_MS;
+}
 
 function chromeFlags(): string[] {
   const angle =
@@ -225,6 +230,76 @@ async function wheel(page: Page, cx: number, cy: number): Promise<void> {
   }
 }
 
+/** Probe the built-in hover event at occupied pixels before the drag changes the heatmap view. */
+async function measureHeatmapHover(
+  page: Page,
+  library: 'holochart' | 'plotly',
+  width: number,
+  height: number,
+): Promise<NonNullable<RunResult['hover']>> {
+  const tracker = await page.evaluateHandle((library) => {
+    type HoverGraphDiv = HTMLElement & {
+      on(event: 'plotly_hover', listener: () => void): void;
+      removeListener(event: 'plotly_hover', listener: () => void): void;
+    };
+    const el = document.querySelector<HoverGraphDiv>('#charts > div');
+    if (!el) throw new Error('The heatmap graph div is missing.');
+    const samplesMs: number[] = [];
+    let start: number | undefined;
+    const pointer = () => {
+      start = performance.now();
+    };
+    const hover = () => {
+      if (start !== undefined) samplesMs.push(performance.now() - start);
+      start = undefined;
+    };
+    let unsubscribe: () => void;
+    if (library === 'holochart') {
+      const hc = window.Holochart as
+        | { getChart(el: HTMLElement): { on(event: 'hover', listener: () => void): () => void } }
+        | undefined;
+      const chart = hc?.getChart(el);
+      if (!chart) throw new Error('The Holochart heatmap is missing.');
+      unsubscribe = chart.on('hover', hover);
+    } else {
+      el.on('plotly_hover', hover);
+      unsubscribe = () => el.removeListener('plotly_hover', hover);
+    }
+    el.addEventListener('pointermove', pointer, true);
+    return {
+      samplesMs,
+      stop() {
+        el.removeEventListener('pointermove', pointer, true);
+        unsubscribe();
+      },
+    };
+  }, library);
+  let attempts = 0;
+  try {
+    for (let i = 0; i < 12; i++) {
+      attempts++;
+      await page.mouse.move(width * (0.35 + i * 0.025), height * (i % 2 === 0 ? 0.45 : 0.55));
+      try {
+        const hit = await page.waitForFunction(
+          ({ tracker, attempts }) => tracker.samplesMs.length >= attempts,
+          { tracker, attempts },
+          { timeout: 1000 },
+        );
+        await hit.dispose();
+      } catch (error) {
+        // Stop after a miss so a late reply cannot be attributed to the next probe.
+        if (error instanceof errors.TimeoutError) break;
+        throw error;
+      }
+    }
+    return { attempts, samplesMs: await tracker.evaluate((state) => state.samplesMs) };
+  } finally {
+    await tracker.evaluate((state) => state.stop());
+    await tracker.dispose();
+    await page.mouse.move(width + 8, height + 8);
+  }
+}
+
 async function runOnce(scenario: Scenario, library: LibraryId): Promise<RunResult | RunFailure> {
   const browser = await launch();
   const consoleErrors: string[] = [];
@@ -278,6 +353,10 @@ async function runOnce(scenario: Scenario, library: LibraryId): Promise<RunResul
     };
     const cx = request.width / 2;
     const cy = request.height / 2;
+
+    if (scenario.chart.kind === 'heatmap' && (library === 'holochart' || library === 'plotly')) {
+      result.hover = await measureHeatmapHover(page, library, request.width, request.height);
+    }
 
     if (scenario.interact) {
       // The chart must visibly change under the input, or its frame rate means nothing.
@@ -344,9 +423,11 @@ async function runOnce(scenario: Scenario, library: LibraryId): Promise<RunResul
       );
     }
     if (scenario.chart.kind === 'stream') {
-      result.stream = await page.evaluate(
-        (ms) => (window.__compare as NonNullable<Window['__compare']>).stream(ms),
-        STREAM_MS,
+      const duration = streamDuration(scenario);
+      result.stream = await withTimeout(
+        page.evaluate((ms) => window.__compare!.stream(ms), duration),
+        duration + MOUNT_TIMEOUT_MS,
+        'The stream',
       );
     }
     const renderer = await probeRenderer(browser);
@@ -436,6 +517,9 @@ function transfer(scenarios: readonly ScenarioReport[]): TransferRow[] {
 }
 
 async function main(): Promise<void> {
+  if (!Number.isFinite(STREAM_MS) || STREAM_MS <= 0) {
+    throw new Error('--stream must be a positive number of milliseconds.');
+  }
   if (!existsSync(path.join(HOLOCHART_DIST, 'holochart.iife.min.js'))) {
     throw new Error('No Holochart script build: run `pnpm build:packages` first.');
   }
@@ -474,6 +558,7 @@ async function main(): Promise<void> {
     title: s.title,
     libraries: s.libraries.filter(wanted).map((library): LibraryRuns => ({ library, runs: [] })),
     skipped: s.skipped ?? {},
+    ...(s.chart.kind === 'stream' ? { streamMs: streamDuration(s) } : {}),
   }));
   try {
     for (let run = 1; run <= RUNS; run++) {
@@ -491,7 +576,12 @@ async function main(): Promise<void> {
                   result.drag ? `drag ${result.drag.fps.toFixed(1)} fps` : '',
                   result.dragSettleMs !== null ? `settle ${result.dragSettleMs.toFixed(0)} ms` : '',
                   result.wheel ? `wheel ${result.wheel.fps.toFixed(1)} fps` : '',
-                  result.stream ? `stream ${result.stream.frames.fps.toFixed(1)} fps` : '',
+                  result.hover
+                    ? `hover probes ${result.hover.samplesMs.length}/${result.hover.attempts}`
+                    : '',
+                  result.stream
+                    ? `stream ${result.stream.frames.fps.toFixed(1)} fps (${result.stream.samples} samples)`
+                    : '',
                   result.mount.contextsLost ? `${result.mount.contextsLost} contexts lost` : '',
                 ]
                   .filter(Boolean)

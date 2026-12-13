@@ -33,6 +33,8 @@ export interface Scenario {
   viewport?: { width: number; height: number };
   /** Scroll the page from top to bottom and record the frames (dashboards). */
   scroll?: boolean;
+  /** Default duration of this stream, when longer than the standard five seconds. */
+  streamMs?: number;
 }
 
 const ALL_2D: readonly LibraryId[] = ['holochart', 'plotly', 'plotly-gl', 'd3-svg', 'd3-canvas'];
@@ -108,6 +110,15 @@ export const SCENARIOS: readonly Scenario[] = [
     interact: true,
   },
   {
+    id: 'heatmap-4k',
+    title: 'Heatmap, 4096 × 4096 cells',
+    chart: { kind: 'heatmap', columns: 4096, rows: 4096 },
+    libraries: ['holochart', 'plotly', 'd3-canvas'],
+    skipped: { 'd3-svg': NO_SVG },
+    interact: true,
+    manual: true,
+  },
+  {
     id: 'candlestick-50k',
     title: 'Candlestick, 50,000 bars',
     chart: { kind: 'candlestick', bars: 50_000 },
@@ -162,6 +173,15 @@ export const SCENARIOS: readonly Scenario[] = [
     chart: { kind: 'stream', window: 10_000, perFrame: 20 },
     libraries: ALL_2D,
     interact: false,
+  },
+  {
+    id: 'stream-1k-60s',
+    title: 'Sustained stream, 1,000 samples per second in a 10,000-sample window',
+    chart: { kind: 'stream', window: 10_000, perSecond: 1_000 },
+    libraries: ALL_2D,
+    interact: false,
+    manual: true,
+    streamMs: 60_000,
   },
 ];
 

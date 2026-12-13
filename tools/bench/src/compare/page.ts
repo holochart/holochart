@@ -774,8 +774,7 @@ declare global {
 
   async function stream(durationMs: number): Promise<StreamResult> {
     if (!current || current.chart.kind !== 'stream') throw new Error('No streaming chart mounted.');
-    const { perFrame } = current.chart;
-    const { library, el } = current;
+    const { chart, library, el, d3 } = current;
     const norm = gaussian(random(5));
     const w = current.walk as { x: Float64Array; y: Float64Array };
     let nextX = (w.x.at(-1) as number) + 1;
@@ -785,32 +784,45 @@ declare global {
     const times: number[] = [];
     const lib = library === 'd3-svg' || library === 'd3-canvas' ? null : plotlyLike(library);
     const start = performance.now();
-    await new Promise<void>((resolve) => {
-      const tick = (now: number): void => {
-        times.push(now);
-        if (now - start >= durationMs) {
-          resolve();
-          return;
-        }
-        const xs = new Float64Array(perFrame);
-        const ys = new Float64Array(perFrame);
-        for (let i = 0; i < perFrame; i++) {
-          level += norm();
-          xs[i] = nextX++;
-          ys[i] = level;
-        }
-        const t = performance.now();
-        if (lib) {
-          void lib.extendTraces(el, { x: [Array.from(xs)], y: [Array.from(ys)] }, [0], windowSize);
-        } else {
-          current?.d3?.append?.(xs, ys);
-        }
-        appendTimes.push(performance.now() - t);
-        requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    });
-    return { frames: frameStats(times), appendMs: stats(appendTimes) };
+    let elapsed: number;
+    let samples = 0;
+    let lastAppend: unknown;
+    do {
+      const now = await nextFrame();
+      times.push(now);
+      elapsed = Math.max(0, now - start);
+      // A missed frame delays the samples due since the last one. The final frame delivers
+      // the rest up to the deadline, so slower renderers receive the same input sequence.
+      const count =
+        'perSecond' in chart
+          ? Math.floor((Math.min(elapsed, durationMs) * chart.perSecond) / 1000) - samples
+          : elapsed < durationMs
+            ? chart.perFrame
+            : 0;
+      if (count === 0) continue;
+      const xs = new Float64Array(count);
+      const ys = new Float64Array(count);
+      for (let i = 0; i < count; i++) {
+        level += norm();
+        xs[i] = nextX++;
+        ys[i] = level;
+      }
+      const t = performance.now();
+      if (lib) {
+        lastAppend = lib.extendTraces(
+          el,
+          { x: [Array.from(xs)], y: [Array.from(ys)] },
+          [0],
+          windowSize,
+        );
+      } else {
+        d3?.append?.(xs, ys);
+      }
+      appendTimes.push(performance.now() - t);
+      samples += count;
+    } while (elapsed < durationMs);
+    await lastAppend;
+    return { frames: frameStats(times), appendMs: stats(appendTimes), samples };
   }
 
   /** Scroll the page from top to bottom at a constant speed over `durationMs`, then back up. */

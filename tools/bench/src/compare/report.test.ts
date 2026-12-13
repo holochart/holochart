@@ -90,4 +90,34 @@ describe('comparison report', () => {
     expect(md).toContain('| Holochart | 2D | `holochart.iife.min.js` | 1 kB | 0 kB | 0 kB |');
     expect(md).toContain('> **Note:** A note.');
   });
+
+  it('records the stream duration and sample count while accepting older run results', () => {
+    const report = fixture();
+    const sample = run(300, 60);
+    const old = run(300, 60);
+    const appendMs = { mean: 1, p50: 1, p95: 1, max: 1 };
+    sample.stream = { frames: frames(50), appendMs, samples: 60_000 };
+    old.stream = { frames: frames(50), appendMs };
+    report.scenarios.push({
+      id: 'stream-1k-60s',
+      title: 'Sustained stream',
+      streamMs: 60_000,
+      libraries: [{ library: 'holochart', runs: [sample, old] }],
+      skipped: {},
+    });
+    expect(renderMarkdown(report)).toContain('Requested duration is 60 s.');
+    expect(renderMarkdown(report)).toContain('| 50.0 fps | 60000 |');
+  });
+
+  it('reports hover latency alongside the number of probes answered', () => {
+    const report = fixture();
+    const measured = run(300, 60);
+    measured.hover = { samplesMs: [2, 4], attempts: 2 };
+    const missed = run(300, 60);
+    missed.hover = { samplesMs: [], attempts: 1 };
+    report.scenarios[0]!.libraries[0]!.runs = [measured, missed];
+    const md = renderMarkdown(report);
+    expect(md).toContain('| Holochart | 3.0 ms | 2 / 3 |');
+    expect(md).not.toContain('| plotly.js | – | 0 / 0 |');
+  });
 });

@@ -20,7 +20,7 @@ export type ChartSpec =
   | { kind: 'scatter3d'; points: number }
   | { kind: 'surface'; size: number }
   | { kind: 'dashboard'; charts: number; points: number }
-  | { kind: 'stream'; window: number; perFrame: number };
+  | ({ kind: 'stream'; window: number } & ({ perFrame: number } | { perSecond: number }));
 
 /** What the page harness is asked to mount. */
 export interface MountRequest {
@@ -64,11 +64,13 @@ export interface FrameStats {
   longFrames: number;
 }
 
-/** A stream: points appended every animation frame. */
+/** A stream: samples offered to the library in animation-frame batches. */
 export interface StreamResult {
   frames: FrameStats;
   /** Main-thread time inside the library's append call, per frame. */
   appendMs: Stats;
+  /** Number of samples delivered during the run. Absent in older reports. */
+  samples?: number;
 }
 
 /** One measured run of one library on one scenario. */
@@ -80,6 +82,8 @@ export interface RunResult {
   wheel: FrameStats | null;
   wheelSettleMs: number | null;
   stream: StreamResult | null;
+  /** Dispatch-to-hover-event timings and probe count. Absent for scenarios with no hover probe. */
+  hover?: { samplesMs: number[]; attempts: number };
   /** Scrolling the page from top to bottom (dashboards). Absent in results saved before it. */
   scroll?: FrameStats | null;
   /** Bytes of every file the page fetched for the library (scripts, fonts, workers). */
