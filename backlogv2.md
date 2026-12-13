@@ -1058,13 +1058,27 @@ was taken on a loaded machine (`docs/perf/gpu-benchmarks.md`).
       hosted runner. It uploads both reports for 90 days, writes the job summary and updates
       one comment on same-repository PRs; fork runs retain the artifact and summary without
       write access. Workflow syntax passes `actionlint`. These changes remain local until pushed.
-- [ ] At least one non-Apple GPU and one integrated GPU measured once, by hand, and recorded.
+- [x] Measure the same hardware subset by hand on a non-Apple discrete GPU and an integrated
+      GPU. Both local runs completed on 2026-12-13.
 
 Local validation: `docs/perf/ci-benchmarks.md` links the paired v1.0/working-tree trial (7 samples
 per case, same M1 Max and SwiftShader). The base fixture installed its own dependencies and
 used the same harness; pan is 0.30 ms in both runs, while two sub-millisecond rises are flagged.
 Policy tests cover an exact 10% failing regression, noise-floor flags, invalid reports and the
-ledger. This proves the local paired path; hosted CI and real hardware runs remain unverified.
+ledger. This verifies the local paired SwiftShader path. Hosted CI remains unverified.
+
+On 2026-12-13, `pnpm bench:gpu` ran `_dev/startup-heatmap`, `heatmap/large` and
+`_dev/markers-1m` once on each GPU in the same Linux desktop. Chromium 159 confirmed each
+hardware renderer through ANGLE. Mesa's PCI-device selector chose the GPU for each run.
+[Mesa device selection](https://docs.mesa3d.org/envvars.html#envvar-DRI_PRIME)
+
+| GPU                    | 4,096² heatmap pan / zoom | 1M markers pan |
+| ---------------------- | ------------------------: | -------------: |
+| Radeon RX 9070 XT      |           60.0 / 60.0 fps |       60.0 fps |
+| Radeon 610M integrated |           60.0 / 60.0 fps |       10.1 fps |
+
+The host was busy. Raw reports remain in the local check directory. Hosted hardware runs
+still require a trusted runner and the workflow variables above.
 
 Acceptance: a PR that slows 1M-point pan by 10% fails or is flagged before merge.
 
