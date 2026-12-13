@@ -148,9 +148,10 @@ measured (`docs/spikes/`).
 Acceptance: no ADR is Proposed while its code is in a published package. Met: the one Proposed
 ADR (011) has no engine code.
 
-### V2-A3 — Close the open ship-backlog residue · P0 · L · 🟡 Partly done (2026-10-11)
+### V2-A3 — Close the open ship-backlog residue · P0 · L · 🟡 Partly done (2026-12-13)
 
-Fixed, with unit tests. None of it has run in CI yet.
+The local fixes have unit and browser coverage. Hosted verification of the integration branch
+remains open. The December 13 check found both latest nightlies on `main` green.
 
 - [x] Text-dependent trace extremes were measured before the font loaded and never again. A font
       change now reruns only the stages that measured text (bars with outside labels, histogram,
@@ -172,7 +173,7 @@ Fixed, with unit tests. None of it has run in CI yet.
 - [x] The `scatter3d` Delaunay property now checks validity exactly and excuses a Delaunay
       violation only where float arithmetic cannot decide; its wall-clock limit is a work count.
 
-Found on the way: **both nightly workflows on `main` have been red for weeks.**
+The October 11 audit found both nightly workflows on `main` failing.
 
 - [x] Property tests failed 16 of 17 nights. Four causes fixed: a matched axis kept a
       template-only `range`, so defaults were not idempotent (product bug); the radial tree let
@@ -209,7 +210,7 @@ nightly run. Replay with `LEAK_CYCLES=100`, `HOLOCHART_BROWSER=firefox`, `xvfb-r
 fast-check seed. The pinned Linux image passed all seven geo restore cases on Chromium and
 Firefox. WebKit passed all six recovery cases twice and skipped the known teardown failure.
 
-Still open from `backlog.md`:
+Follow-up from the [archived ship backlog](docs/planning/archive/backlog.md):
 
 - [x] Destroying a chart after a context restore logs one `INVALID_OPERATION: delete` per GPU
       object (S2.2). Explicit teardown reproduced the WebKit failure in six geo cases on December
@@ -230,18 +231,20 @@ Still open from `backlog.md`:
       `layered-orthogonal`), all from the font fix: node boxes and label culling now use the
       loaded font's widths. Their baselines are regenerated. The container was arm64, where the
       unchanged code matches every CI baseline; a CI run has not confirmed the new ones.
-- [ ] Shape legend entries and annotation hover labels are confirmed not drawn; they are
-      V2-F4 and V2-D4.
-- [ ] Declared-but-dead schema keys are V2-B7. One correction to it: `config.worker` is read, as
-      the default of the graph traces' `worker` attribute.
+- [x] Shape legend entries ship under V2-F4. Annotation hover labels remain open under V2-D4.
+- [x] V2-B7 implemented or documented the inactive config keys. `pnpm lint:config` checks
+      their runtime readers and compatibility notes. Worker guidance now covers the traces that
+      share the calc host.
 - [x] Audit writes made by interactions in strict mode. On December 13, Chromium passed 18
       existing interaction checks after each fixture enabled `config.strict` through
       `chart.update` and confirmed the setting. The checks covered annotation anchors and tails,
       date range breaks and slider drags, shape drawing, editing and erasing, grouped legend
       visibility, Sankey node dragging, and box and lasso selection edits. The event, figure
       state and pixel assertions ran with strict mode enabled.
-- [ ] GEO2–GEO8 and G1–G10 "left open" lists move to V2-E17; leaks and contexts to V2-C8;
-      keyboard gaps to V2-F5; translations to V2-F7; browsers to V2-J1.
+- [x] The [carryover ledger](docs/planning/carried-over.md#backlogmd) accounts for all 108 open
+      checkboxes outside Phase 3 in the historical ship backlog at `af10fa3a`. Remaining geo,
+      graph, context, keyboard, translation and browser work has current stories or carryover
+      entries.
 
 **Chromium comparison (2026-12-11).** The `contour/smoothing` snapshot differs from its checked-in
 baseline by 60.1% on both the integration and candidate revisions. Their rendered PNGs have
@@ -265,16 +268,21 @@ The fixes added 2.13 kB to `partial: core + scatter` and 1.28 kB to `partial: ba
 both over budget. The owner raised them, 157 to 159 kB and 250 to 252 kB, with ledger lines in
 `tests/bundle/size/policy.ts`; the measurements are in `docs/release/bundle-size.md`.
 
-- [ ] `partial: core + graph` passes locally by 0.03 kB (235.97 of 236) and is expected to
-      exceed its budget on CI, which reads about 0.3% higher. Trim it or raise it.
-- [ ] The full bundle is expected within about 0.4 kB of its 542 kB budget on CI.
+- [x] The integration build passed the local size gate for `partial: core + graph` at 224.1 kB
+      gzipped against its 242 kB limit.
+- [x] Full ESM passed the 531.56 kB working-room gate at 523.38 kB gzipped. All 122 local size
+      limits passed on `2f463dde`.
 
 **Bundle recheck (2026-12-11).** The integration artifacts now measure 223.23 kB against 242 kB
 for core + graph, and 523.95 kB against the 531.56 kB full ESM working-room gate. Both pass
 locally. BW-08 records the three other rows above budget. Hosted calibration remains open.
 
-Acceptance: `backlog.md` has no open box outside Phase 3 that this file does not reference, and
-both nightly workflows are green.
+**Hosted check (2026-12-13).** The latest scheduled runs for upstream `main` at `93395d95`
+passed all nine browser and leak jobs and all four property shards.
+[Browser and leak run](https://github.com/holochart/holochart/actions/runs/49017447619) and
+[property run](https://github.com/holochart/holochart/actions/runs/49012240092).
+
+- [ ] Confirm both nightlies and bundle calibration on the integration revision once it reaches CI.
 
 ### V2-A4 — Leave alpha: beta criteria, then the stable line · P0 · M · 🟡 Partly done
 
@@ -520,7 +528,8 @@ and a 1M-point flatbush build takes 148 ms on the main thread (`docs/perf/`).
       CSP-blocked fallback case. The relevant Chromium interaction and visual suites passed 19 and
       17 cases, with one visual skip. The full Chromium bundle suite passed 103 cases with one
       native clipboard skip. All 122 size limits passed. The ESM preparation chunk is 420 bytes
-      gzipped and reuses the existing pure point-index code.
+      gzipped and reuses the existing pure point-index code. Scoped verification passed 4,541
+      tests across 371 files after generating the ignored MCP docs fixtures in the worktree.
 
       Graph node indices now prepare after resolved calc through the same graph worker connection
       and hosted URL as layouts. Private copies retain original coordinates; filtering hidden
