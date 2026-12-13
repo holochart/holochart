@@ -122,3 +122,17 @@ it('finds the map antimeridian along a data segment and follows the live rotatio
   const globe = geoCoordinateFrame(fixture('orthographic').subplot());
   expect(globe.seamBetween?.(west, east)).toBeUndefined();
 });
+
+it('can project outside a viewport rectangle while retaining the projection horizon', () => {
+  const sp = fixture('equirectangular').subplot();
+  const frame = geoCoordinateFrame(sp);
+  const output: [number, number] = [0, 0];
+  const point = { lon: 175, lat: 0 };
+  sp.view!.set({ scale: 1.5 });
+  expect(frame.toContainer(point, output)).toBe(false);
+  expect(frame.toContainer(point, output, false)).toBe(true);
+  expect(sp.contains(...output)).toBe(false);
+
+  const globe = geoCoordinateFrame(fixture('orthographic').subplot());
+  expect(globe.toContainer({ lon: 170, lat: 0 }, output, false)).toBe(false);
+});

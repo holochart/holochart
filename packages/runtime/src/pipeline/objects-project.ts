@@ -31,8 +31,8 @@ interface ProjectedDraw {
   readonly attributes: ReadonlyMap<string, { attribute: Attribute; version: number }>;
   readonly index: BufferAttribute | null;
   readonly indexVersion: number | undefined;
-  clipped?: ClippedLine;
-  clippedMesh?: ClippedMesh;
+  /** A draw is tied to one source object, so its clipped output keeps that source kind. */
+  clipped?: ClippedLine | ClippedMesh;
 }
 
 export interface ProjectedObject {
@@ -118,8 +118,6 @@ function erase(draw: ProjectedDraw): void {
   draw.node.geometry.dispose();
   draw.clipped?.node.removeFromParent();
   draw.clipped?.node.geometry.dispose();
-  draw.clippedMesh?.node.removeFromParent();
-  draw.clippedMesh?.node.geometry.dispose();
 }
 
 function projectionFor(entry: Anchored, viewport: Viewport): Projection {
@@ -176,11 +174,12 @@ export function projectObject(
   const other: Record<string, number> = {};
   const px: [number, number] = [0, 0];
   const rect = viewport.rect;
+  const clip = viewport.fit;
   const project = (point: Vector3, output: Vector3): boolean => {
     coordinates[first] = point.x;
     coordinates[second] = point.y;
     if (
-      !frame.toContainer(coordinates, px) ||
+      !frame.toContainer(coordinates, px, clip) ||
       !Number.isFinite(px[0]) ||
       !Number.isFinite(px[1]) ||
       !Number.isFinite(point.z)
@@ -228,7 +227,6 @@ export function projectObject(
     let node = draw.node;
     if (fullyVisible) {
       draw.clipped?.node.removeFromParent();
-      draw.clippedMesh?.node.removeFromParent();
       draw.positions.needsUpdate = true;
       const geometry = node.geometry;
       geometry.boundingBox = geometry.boundingSphere = null;
@@ -237,21 +235,28 @@ export function projectObject(
       if ('isMesh' in source && geometry.hasAttribute('normal')) geometry.computeVertexNormals();
     } else {
       node.removeFromParent();
-      let clip: ClippedLine | ClippedMesh;
       if ('isLine' in source) {
-        clip = draw.clipped = clipLine(source, positions, matrix, project, draw.clipped, findSeam);
-      } else if ('isMesh' in source) {
-        clip = draw.clippedMesh = clipMesh(
+        draw.clipped = clipLine(
           source,
           positions,
           matrix,
           project,
-          draw.clippedMesh,
+          draw.clipped as ClippedLine | undefined,
+          findSeam,
+        );
+      } else if ('isMesh' in source) {
+        draw.clipped = clipMesh(
+          source,
+          positions,
+          matrix,
+          project,
+          draw.clipped as ClippedMesh | undefined,
           findSeam,
         );
       } else {
         return;
       }
+      const clip = draw.clipped;
       node = clip.node;
       if (!projection.sources.has(node)) projection.sources.set(node, { object: source, clip });
       node.frustumCulled = false;

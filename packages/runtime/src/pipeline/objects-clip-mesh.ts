@@ -33,10 +33,9 @@ const corner = (index: number): Corner => ({
   t: 0,
   side: 0,
 });
-const corners = [corner(0), corner(1), corner(2)] as const;
-const intersections = [corner(0), corner(0)];
-const seamCorners = [corner(0), corner(0), corner(0), corner(0)];
-const data = [new Vector3(), new Vector3(), new Vector3()] as const;
+const corners = [0, 1, 2].map(corner);
+const intersections = [0, 0, 0, 0].map(corner);
+const data = corners.map(() => new Vector3());
 const probe = new Vector3();
 
 /** Keep the visible part of each source face with at least one projectable vertex. */
@@ -121,7 +120,7 @@ export function clipMesh(
         if (cuts === 4) return true;
         // End one ring and begin the other with points on opposite sides of the seam.
         for (const side of [-1, 1]) {
-          const cut = seamCorners[cuts++]!;
+          const cut = intersections[cuts++]!;
           cut.first = before;
           cut.second = i;
           cut.side = side;
@@ -160,6 +159,7 @@ export function clipMesh(
         const visible = included[before] ? 0 : 1;
         cut.first = before;
         cut.second = i;
+        cut.side = 0;
         cut.projected.copy(corners[visible === 0 ? before : i]!.projected);
         cut.t = clipEdge(project, data[before]!, data[i]!, visible, 1 - visible, cut.projected);
         polygon.push(cut);

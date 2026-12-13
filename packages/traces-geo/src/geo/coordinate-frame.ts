@@ -61,12 +61,12 @@ export function geoCoordinateFrame(subplot: GeoSubplot): CoordinateFrame {
         out.lat = lonlat[1];
         return true;
       },
-      toContainer(value, out) {
+      toContainer(value, out, clipToViewport = true) {
         const point = subplot.view?.project(value.lon!, value.lat!);
         if (!point) return false;
         out[0] = subplot.rect.x + point[0];
         out[1] = subplot.rect.y + subplot.rect.height - point[1];
-        return subplot.contains(out[0], out[1]);
+        return !clipToViewport || subplot.contains(out[0], out[1]);
       },
       seamBetween(from, to) {
         const view = subplot.view;

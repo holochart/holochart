@@ -348,7 +348,10 @@ export default defineConfig([
     },
     deps: { neverBundle: ['three'], onlyBundle: false },
     inputOptions: SOURCE_CONDITIONS,
-    plugins: [...productionPlugins()],
+    plugins: [
+      ...productionPlugins(),
+      classicCompressPlugin('holochart-objects.iife.min.js', { sourcemap: false }),
+    ],
   },
   {
     entry: { 'holochart-pdf-export': '../runtime/src/export/pdf.ts' },

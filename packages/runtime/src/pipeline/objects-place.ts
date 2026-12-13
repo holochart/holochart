@@ -23,28 +23,32 @@ type Placement =
   | { viewport: Viewport; transform: Readonly<DataTransform> }
   | { viewport: Viewport; frame: CoordinateFrame; projected?: ProjectedObject };
 
-const projectionViewports = new WeakMap<RenderRoot, Viewport>();
+const projectionViewports = new WeakMap<RenderRoot, Map<string, Viewport>>();
 
-function projectionViewport(root: RenderRoot): Viewport {
-  let viewport = projectionViewports.get(root);
+function projectionViewport(root: RenderRoot, native?: Viewport): Viewport {
+  let overlays = projectionViewports.get(root);
+  if (!overlays) projectionViewports.set(root, (overlays = new Map()));
+  const key = native?.name ?? '';
+  let viewport = overlays.get(key);
   if (!viewport) {
     // Draw after the existing overlay with a clean depth buffer. Native translucent
     // backgrounds (polar) and depth from another viewport (the globe) can hide opaque glyphs.
     viewport = root.addViewport({
       name: 'projected objects',
-      fit: true,
+      fit: !native,
+      rect: native?.rect,
       order: Infinity,
       clearDepth: true,
     });
     // This layer is queried by objectsAt. Ordinary hover still belongs to the native subplots.
     viewport.contains = () => false;
-    projectionViewports.set(root, viewport);
-  }
+    overlays.set(key, viewport);
+  } else if (native) viewport.setRect(native.rect);
   return viewport;
 }
 
 /** The viewport and coordinates of a subplot id, if the chart has it now. */
-function placeOf(runtime: ChartState, id: string): Placement | undefined {
+function placeOf(runtime: ChartState, { subplot: id, scale }: Anchored): Placement | undefined {
   const root = runtime.root;
   if (!root) return undefined;
   if (id === 'paper')
@@ -57,14 +61,18 @@ function placeOf(runtime: ChartState, id: string): Placement | undefined {
 
   for (const { view } of runtime.components.values()) {
     const frame = view?.coordinateFrame?.(id);
-    if (frame?.dimensions.length === 2) return { viewport: projectionViewport(root), frame };
+    if (frame?.dimensions.length === 2) {
+      // Data-sized geographic objects can use the map's rectangular clip after seam splitting.
+      const native = scale === 'data' && frame.kind === 'geo' ? viewport : undefined;
+      return { viewport: projectionViewport(root, native), frame };
+    }
   }
   return undefined;
 }
 
 /** Hang an object's anchor in its subplot's scene and set its matrix for the coming frame. */
 export function placeObject(runtime: ChartState, entry: Anchored): Placement | undefined {
-  const place = placeOf(runtime, entry.subplot);
+  const place = placeOf(runtime, entry);
   const { anchor, object } = entry;
   if (!place) {
     anchor.removeFromParent();

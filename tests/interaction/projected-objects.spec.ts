@@ -71,7 +71,7 @@ function geoProject(page: Page, point: Position): Promise<Point & { hidden: bool
   }, point);
 }
 
-async function expectMagentaExport(page: Page, point: Point): Promise<void> {
+async function expectMagentaExport(page: Page, point: Point, visible = true): Promise<void> {
   const result = await page.evaluate(() =>
     (window as unknown as InteractionWindow).__interaction.chart.toImage({
       width: 640,
@@ -80,7 +80,9 @@ async function expectMagentaExport(page: Page, point: Point): Promise<void> {
   );
   const png = pngjs.PNG.sync.read(Buffer.from(result.slice(result.indexOf(',') + 1), 'base64'));
   const at = 4 * (Math.round(point.y) * png.width + Math.round(point.x));
-  expect([...png.data.subarray(at, at + 3)]).toEqual([255, 0, 255]);
+  const color = expect([...png.data.subarray(at, at + 3)]);
+  if (visible) color.toEqual([255, 0, 255]);
+  else color.not.toEqual([255, 0, 255]);
 }
 
 async function expectMagentaSvg(page: Page, point: Point): Promise<void> {
@@ -474,6 +476,52 @@ test('a geographic mesh keeps separate pickable faces on both sides of a map sea
       data: [expect.closeTo(175), expect.closeTo(0)],
       original: true,
     });
+});
+
+test('a geographic mesh crossing the seam also clips at the viewport edge', async ({ page }) => {
+  await openInteraction(page, '_dev/interaction-geo');
+  await callChart(page, 'relayout', {
+    'geo.projection.type': 'equirectangular',
+    'geo.lataxis.range': [-10, 10],
+  });
+  await addRegion(
+    page,
+    'geo',
+    [0, 0],
+    [
+      [165, -20],
+      [195, 0],
+      [165, 20],
+    ],
+  );
+  const east = await geoProject(page, [175, 0]);
+  const west = await geoProject(page, [-175, 0]);
+  const outside = await geoProject(page, [167, 16]);
+  const rect = await page.evaluate(() => {
+    const { chart } = (window as unknown as InteractionWindow).__interaction;
+    return chart.three.root.viewports.find((viewport) => viewport.name === 'subplot-geo')!.rect;
+  });
+  expect(outside.y).toBeLessThan(rect.y);
+  expect(east.y).toBeGreaterThan(rect.y);
+  expect(west.y).toBeLessThan(rect.y + rect.height);
+  await expect
+    .poll(() => pickedRegion(page, east))
+    .toEqual({ data: [expect.closeTo(175), expect.closeTo(0)], original: true });
+  expect(await pickedRegion(page, west)).toEqual({
+    data: [expect.closeTo(-175), expect.closeTo(0)],
+    original: true,
+  });
+  expect(await pickedRegion(page, outside)).toBeUndefined();
+  expect(await pickedRegion(page, await geoProject(page, [0, 0]))).toBeUndefined();
+  await expectMagentaExport(page, east);
+  await expectMagentaSvg(page, west);
+  await expectMagentaExport(page, outside, false);
+
+  await callChart(page, 'relayout', { 'geo.lataxis.range': [-25, 25] });
+  const exposed = await geoProject(page, [167, 16]);
+  await expect
+    .poll(() => pickedRegion(page, exposed))
+    .toEqual({ data: [expect.closeTo(167), expect.closeTo(16)], original: true });
 });
 
 for (const geo of ['globe', 'globe3d']) {
