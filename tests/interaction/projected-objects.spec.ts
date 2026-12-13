@@ -479,6 +479,56 @@ test('a geographic mesh keeps separate pickable faces on both sides of a map sea
     });
 });
 
+for (const { projection, a, b, c } of [
+  {
+    projection: 'guyou',
+    a: [-8, 64],
+    b: [8, 64],
+    c: [-4, 69],
+  },
+  {
+    projection: 'peirce quincuncial',
+    a: [150, 22],
+    b: [150, 32],
+    c: [144, 22],
+  },
+] satisfies { projection: string; a: Position; b: Position; c: Position }[]) {
+  test(`lines and faces stay on their own sides of an interrupted ${projection} cut`, async ({
+    page,
+  }) => {
+    await openInteraction(page, '_dev/interaction-geo');
+    await callChart(page, 'relayout', { 'geo.projection.type': projection });
+    const first = await geoProject(page, a);
+    const last = await geoProject(page, b);
+    const gap = { x: (first.x + last.x) / 2, y: (first.y + last.y) / 2 };
+    expect(first.hidden || last.hidden).toBe(false);
+    expect(Math.hypot(first.x - last.x, first.y - last.y)).toBeGreaterThan(35);
+
+    await addClippedLine(page, 'geo', [a, b]);
+    await expect.poll(() => pickedLine(page, first)).toMatchObject({ index: 0, original: true });
+    expect(await pickedLine(page, last)).toMatchObject({ index: 0, original: true });
+    expect(await pickedLine(page, gap)).toBeUndefined();
+    await expectMagentaLine(page, first, 'png');
+    await expectMagentaLine(page, last, 'svg');
+
+    await addRegion(page, 'geo', [0, 0], [a, b, c]);
+    const inside = async (t: number) =>
+      geoProject(page, [
+        a[0] + (b[0] - a[0]) * t + (c[0] - a[0]) * 0.06,
+        a[1] + (b[1] - a[1]) * t + (c[1] - a[1]) * 0.06,
+      ]);
+    const near = await inside(0.2);
+    const far = await inside(0.8);
+    await expect.poll(() => pickedRegion(page, near)).toMatchObject({ original: true });
+    expect(await pickedRegion(page, far)).toMatchObject({ original: true });
+    expect(await pickedRegion(page, gap)).toBeUndefined();
+    await expectMagentaExport(page, near);
+    await expectMagentaSvg(page, far);
+    await expectMagentaExport(page, gap, false);
+    await expectMagentaSvg(page, gap, false);
+  });
+}
+
 test('a geographic mesh crossing the seam also clips at the viewport edge', async ({ page }) => {
   await openInteraction(page, '_dev/interaction-geo');
   await callChart(page, 'relayout', {

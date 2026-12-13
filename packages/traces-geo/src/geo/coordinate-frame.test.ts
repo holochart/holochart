@@ -6,6 +6,7 @@ import { layoutFigure, hoverContext, hoverQuery } from '../scattergeo/__testing_
 import { scattergeo } from '../scattergeo/index.ts';
 import { geoCoordinateFrame } from './coordinate-frame.ts';
 import { globePoint } from './globe-frame.ts';
+import { loadProjection } from './projections.ts';
 
 function fixture(type: string) {
   return layoutFigure({
@@ -122,6 +123,41 @@ it('finds the map antimeridian along a data segment and follows the live rotatio
   const globe = geoCoordinateFrame(fixture('orthographic').subplot());
   expect(globe.seamBetween?.(west, east)).toBeUndefined();
 });
+
+it.each(['guyou', 'gringorten'])('finds the interrupted ends of the %s meridian', async (type) => {
+  await loadProjection(type);
+  const sp = fixture(type).subplot();
+  const frame = geoCoordinateFrame(sp);
+  const cut = (lat: number) => frame.seamBetween?.({ lon: -10, lat }, { lon: 10, lat });
+  expect(cut(65)).toBeCloseTo(0.5);
+  expect(cut(-65)).toBeCloseTo(0.5);
+  expect(cut(30)).toBeUndefined();
+  sp.view!.set({ rotation: { lon: 5 } });
+  expect(cut(65)).toBeCloseTo(0.75);
+  expect(cut(-65)).toBeCloseTo(0.75);
+});
+
+it.each(['peirce quincuncial', 'gringorten quincuncial'])(
+  'finds the %s cuts on the back hemisphere',
+  async (type) => {
+    await loadProjection(type);
+    const sp = fixture(type).subplot();
+    const frame = geoCoordinateFrame(sp);
+    const cut = (lon: number, from: number, to: number) =>
+      frame.seamBetween?.({ lon, lat: from }, { lon, lat: to });
+    for (const lon of [-150, 150]) {
+      const latitude = (Math.atan(0.5) * 180) / Math.PI;
+      expect(cut(lon, 20, 40)).toBeCloseTo((latitude - 20) / 20);
+      expect(cut(lon, 40, 20)).toBeCloseTo((40 - latitude) / 20);
+      expect(cut(lon, -40, -20)).toBeCloseTo((40 - latitude) / 20);
+      expect(cut(lon, -40, 40)).toBeCloseTo((40 - latitude) / 80);
+    }
+    expect(cut(30, 20, 40)).toBeUndefined();
+    expect(frame.seamBetween?.({ lon: 170, lat: 35 }, { lon: 190, lat: 35 })).toBeUndefined();
+    sp.view!.set({ rotation: { lon: 10 } });
+    expect(cut(160, 20, 40)).toBeCloseTo(((Math.atan(0.5) * 180) / Math.PI - 20) / 20);
+  },
+);
 
 it('can project outside a viewport rectangle while retaining the projection horizon', () => {
   const sp = fixture('equirectangular').subplot();

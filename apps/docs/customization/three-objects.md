@@ -135,10 +135,10 @@ Per-vertex projection uses a separate geometry owned and disposed by the chart.
 ## Limits
 
 - Data-sized point geometries on polar and geographic subplots draw when every vertex projects.
-  Subdivide long segments and faces to show visible areas between sampled points. Subdivide mesh
-  faces that cross the antimeridian and the plot edge at the same time. Interrupted projection
-  cuts require geometry split in advance. Instancing, skinning and morph targets require
-  fixed-size objects on these subplots.
+  Subdivide long segments and faces to follow the curvature between sampled points. Segments and
+  faces split at the antimeridian and at cuts in Guyou, Gringorten and both quincuncial projections.
+  Subdivide geometry that spans several cuts so each segment or face crosses one cut at most.
+  Instancing, skinning and morph targets require fixed-size objects on these subplots.
 - Ternary and tile-map subplots still need object support. An object whose subplot is absent
   appears when the subplot exists.
 - Objects don't take part in hover labels, the legend or autorange. Give the axes a `range` if an

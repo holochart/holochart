@@ -556,7 +556,17 @@ remains experimental while V2-B8 is open.
 - [x] Clip mesh faces that cross both the antimeridian and the viewport edge in one face.
       A map-sized overlay clips the split pieces and keeps picks within the subplot. The
       overlay follows changes to the subplot rectangle.
-- [ ] Handle interrupted projection cuts.
+- [x] Split lines and faces at a cut in Guyou, Gringorten and the Peirce and Gringorten
+      quincuncial projections. The cut follows the live rotation. Unit tests cover all four
+      projections. Chromium verified separate picks and PNG and SVG export on either side of
+      the Guyou and Peirce quincuncial cuts. Scoped verification passed 339 tests and all 36 API
+      reports. Pinned Chromium passed 107 interaction and 17 visual cases with one visual skip
+      after isolated reruns. Seven packaged browser checks and all 122 size limits passed, with
+      the classic object companion at 4.98 kB gzipped.
+- [ ] Split an individual line segment or mesh face across multiple cuts. A line prototype
+      kept all three pieces in a two-cut Chromium replay, and the classic object companion was
+      52 bytes over its 5 kB cap in the size run. The [object guide](apps/docs/customization/three-objects.md#limits)
+      explains how to subdivide geometry at multiple cuts.
 - [x] Document it and write the stub page with three examples: a custom glyph, an annotation
       model, a terrain under a `scatter3d`. The page is `apps/docs/customization/three-objects.md`.
       The examples are `examples/three-objects/{custom-glyph,annotation-model,terrain}.ts`.
