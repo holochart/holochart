@@ -2472,8 +2472,9 @@ Acceptance: the attributes render as in Plotly's shape and selection examples.
 
 ### V2-F5 — Keyboard reach for every trace and every build · P0 · M · 🟡 Partly done (2026-12-12)
 
-- [ ] Point or region stops for `mesh3d`, `streamtube`, `isosurface`, `volume`, `splom` and
-      `table`. The existing 3D view keys are covered separately.
+- [ ] Point or region stops for `streamtube`, `isosurface`, `volume`, `splom` and `table`.
+      The existing 3D view keys are covered separately.
+- [x] Vertex and triangle stops for `mesh3d` in ESM and the script-tag 3D add-on.
 - [x] Grid-point stops for `surface` in ESM and the script-tag 3D add-on.
 - [x] Vector stops for `cone` in ESM and the script-tag 3D add-on.
 - [x] Bar stops for `bar3d` in ESM and the script-tag 3D add-on.
@@ -2527,6 +2528,12 @@ missing grid values and verifies camera keys on a scene without point stops. The
 trace accessibility chunk measured 4,587 bytes gzipped against its existing 4,600-byte cap
 after removing redundant scene data from the keyboard builders. The classic 3D add-on measured
 120,343 bytes against its 121,000-byte cap.
+
+**Mesh navigation (2026-12-12).** The cursor follows vertices or triangle centers according to
+the trace's color granularity. It shares pointer hover labels and ignores vertices outside
+usable triangles. The 30-case keyboard and hover regression passed in Chromium, and the classic
+3D keyboard fixture passed in Chromium and WebKit. The combined ESM trace accessibility chunk
+measured 4,587 bytes gzipped and the classic 3D add-on measured 120,602 bytes.
 
 Acceptance: every registered trace type has a keyboard spec, and the stated WCAG 2.1 AA claim
 names what was tested.
