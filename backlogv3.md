@@ -1245,8 +1245,9 @@ changed, and know when it is done.
       workflow on Linux. **Done (2026-12-07):** also lists the other generated outputs (fonts,
       basemaps, docs reference) with the command that writes each.
 - [x] One short `AGENTS.md` per package: what it owns, its tests, its public-API rules. **Done:**
-      all 18 packages, `holochart-py` included; the architecture tests that guard a package are
-      named in its file.
+      the 18 packages present in the initial pass, including `holochart-py`. The architecture
+      tests that guard a package are named in its file. **Follow-up (2026-12-13):** added guides
+      for MCP and the tile-map traces and verified coverage of all 20 package directories.
 - [x] Taken from `CONTRIBUTING.md` and `ARCHITECTURE.md`, not a second copy: link where possible.
       Both now link `AGENTS.md`.
 
