@@ -9,12 +9,14 @@ import {
   type SelectArea,
 } from '@mk7s/holochart-runtime';
 import { Object3D } from 'three';
-import { mapIds, readMapLayout, type MapLayout } from './layout.ts';
+import { mapIds, range, readMapLayout, type MapLayout } from './layout.ts';
 import type { MapOverlay } from './map-overlay.ts';
+import { mapModebarAction, mapModebarButtons } from './modebar.ts';
 
 const WAIT_MS = 4500;
 const sameInput = (next: unknown, previous: unknown) =>
   next === previous || JSON.stringify(next) === JSON.stringify(previous);
+type MapCamera = Pick<MapLayout, 'center' | 'zoom' | 'bearing' | 'pitch'>;
 
 export interface MapProjector extends ViewportProjector {
   projectGeographic(lon: number, lat: number): [number, number] | undefined;
@@ -130,10 +132,17 @@ class MapSlot {
 
 class TileMapView implements ComponentView {
   #overlays = new Map<string, { map: MapSlot; hold: Primitive<unknown> }>();
+  #initial = new Map<string, MapCamera>();
+  #chart?: Chart;
   #paper?: HTMLElement;
   #paperRect?: Readonly<ViewportRect>;
   #restore?: () => void;
   #rects = new Map<string, Readonly<ViewportRect>>();
+
+  constructor(chart?: Chart) {
+    this.#chart = chart;
+    if (chart) mapModebarAction.set(chart, (delta) => this.#camera(chart, delta));
+  }
 
   selectArea(x: number, y: number): SelectArea | undefined {
     for (const [id, rect] of this.#rects) {
@@ -167,8 +176,10 @@ class TileMapView implements ComponentView {
     const exporting = ctx.exporting === true;
     this.#rects.clear();
     for (const [id, { map, hold }] of this.#overlays) {
+      const shown = ids.includes(id);
+      if (!shown) this.#initial.delete(id);
       if (
-        !ids.includes(id) ||
+        !shown ||
         !map.follows(readMapLayout(ctx.fullLayout[id]), ctx.fullConfig?.untrusted === true)
       ) {
         map.dispose();
@@ -209,6 +220,10 @@ class TileMapView implements ComponentView {
     root.setBackground(null);
     for (const id of ids) {
       const layout = readMapLayout(ctx.fullLayout[id]);
+      if (this.#chart && !this.#initial.has(id)) {
+        const { center, zoom, bearing, pitch } = layout;
+        this.#initial.set(id, { center, zoom, bearing, pitch });
+      }
       const rect = domainRect(ctx.plotArea, layout.domain.x, layout.domain.y);
       this.#rects.set(id, rect);
       const viewport = ctx.subplotViewport(id, { kind: '2d', rect, background: null });
@@ -240,7 +255,27 @@ class TileMapView implements ComponentView {
     }
   }
 
+  #camera(chart: Chart, delta: number) {
+    const edits: Record<string, unknown> = {};
+    for (const id of this.#overlays.keys()) {
+      if (delta) {
+        const { zoom } = readMapLayout(chart.fullLayout?.[id]);
+        const nextZoom = range(zoom + delta, 0, 24);
+        if (nextZoom !== zoom) edits[`${id}.zoom`] = nextZoom;
+      } else {
+        const { center, zoom, bearing, pitch } = this.#initial.get(id)!;
+        edits[`${id}.center.lon`] = center[0];
+        edits[`${id}.center.lat`] = center[1];
+        edits[`${id}.zoom`] = zoom;
+        edits[`${id}.bearing`] = bearing;
+        edits[`${id}.pitch`] = pitch;
+      }
+    }
+    if (Object.keys(edits).length) void chart.relayout(edits, { gui: true }).catch(() => {});
+  }
+
   dispose() {
+    if (this.#chart) mapModebarAction.delete(this.#chart);
     for (const { map } of this.#overlays.values()) map.dispose();
     this.#overlays.clear();
     this.#restore?.();
@@ -250,9 +285,16 @@ class TileMapView implements ComponentView {
 export const tileMapComponent: ComponentModule = {
   name: 'tile-map',
   order: -10,
+  supplyLayoutDefaults(_layoutIn, layoutOut, ctx) {
+    if (!mapIds(ctx.fullData).length) return;
+    const groups = layoutOut['_modebarButtons'];
+    layoutOut['_modebarButtons'] = Array.isArray(groups)
+      ? [...groups, ...mapModebarButtons]
+      : mapModebarButtons;
+  },
   draw: {
     create: (ctx) => {
-      const view = new TileMapView();
+      const view = new TileMapView(ctx.exporting ? undefined : ctx.chart);
       view.update(ctx);
       return view;
     },

@@ -1,7 +1,7 @@
 import { setWorkerUrl } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import worker from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
-import { colorbarComponent, colorbarEntries } from '@mk7s/holochart-components';
+import { colorbarComponent, colorbarEntries, modebarComponent } from '@mk7s/holochart-components';
 import { contextBudget } from '@mk7s/holochart-render';
 import { createChart, register, type ToImageOptions } from '@mk7s/holochart-runtime';
 import { scatter } from '@mk7s/holochart-traces-basic';
@@ -10,6 +10,8 @@ import { setMapBasemapCredentials, tracesMap } from '../src/index.ts';
 setWorkerUrl(worker);
 register(...tracesMap);
 const params = new URLSearchParams(location.search);
+const modebar = params.has('modebar');
+if (modebar) register(modebarComponent);
 const colorbars = params.get('colorbars');
 const sharedAxis = colorbars === 'shared';
 const markerScale = colorbars === 'marker';
@@ -441,6 +443,12 @@ const chart = createChart(document.querySelector<HTMLElement>('#chart')!, {
       },
     ],
   }),
+  ...(modebar && {
+    data: [
+      { type: scatterType, lon: [1], lat: [2] },
+      { type: scatterType, subplot: 'map2', lon: [-3], lat: [-4] },
+    ],
+  }),
   layout: {
     width: 640,
     ...(traceOrder && { colorway: ['#e00024', '#8826b3'] }),
@@ -453,6 +461,7 @@ const chart = createChart(document.querySelector<HTMLElement>('#chart')!, {
     },
     map: {
       zoom: 2,
+      ...(modebar && { center: { lon: 1, lat: 2 }, domain: { x: [0, 0.48], y: [0, 1] } }),
       ...(filledExample && { center: { lon: -73, lat: 46 }, zoom: 5 }),
       ...(colorbars === 'density' && { center: { lat: 20 }, zoom: 0 }),
       ...(params.has('style') && { style: params.get('style') }),
@@ -470,6 +479,16 @@ const chart = createChart(document.querySelector<HTMLElement>('#chart')!, {
         ],
       }),
     },
+    ...(modebar && {
+      map2: {
+        center: { lon: -3, lat: -4 },
+        zoom: 4,
+        bearing: 10,
+        pitch: 15,
+        domain: { x: [0.52, 1], y: [0, 1] },
+      },
+      ...(params.has('remove') && { modebar: { remove: ['ZOOMOutMapBox'] } }),
+    }),
     ...(mixed && {
       xaxis: { domain: [0.85, 0.95], range: [0, 1] },
       yaxis: { domain: [0.1, 0.2], range: [0, 1] },
@@ -499,7 +518,13 @@ const chart = createChart(document.querySelector<HTMLElement>('#chart')!, {
     ...(params.has('lasso') && { dragmode: 'lasso' as const }),
     ...(params.has('select') && { dragmode: 'select' as const }),
   },
-  config: { untrusted: params.has('untrusted'), sharedRenderer: true, pixelRatio: 1 },
+  config: {
+    untrusted: params.has('untrusted'),
+    sharedRenderer: true,
+    pixelRatio: 1,
+    ...(modebar && { displayModeBar: true, modeBarButtonsToAdd: ['zoomInMapbox'] }),
+    ...(params.has('remove') && { modeBarButtonsToRemove: ['resetViewMapbox'] }),
+  },
 });
 const events: Record<string, unknown[]> = {
   click: [],

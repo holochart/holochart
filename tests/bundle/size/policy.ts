@@ -1740,6 +1740,14 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     cause:
       'V2-F2 adds a separate entry for linked hover, range and selection. The built helper measures 1.933 kB gzipped and has no runtime imports. Allow 2.25 kB for the entry.',
   },
+  {
+    id: 'map-scatter-view-lazy',
+    from: 'new',
+    to: '2.35 kB',
+    date: '2026-12-13',
+    cause:
+      'V2-F3 loads scatter-map drawing only when a scatter map is plotted. The view measures about 2.1 kB gzipped and the map package initial bundle stays within its 142 kB budget with the new camera controls.',
+  },
 ];
 
 /** Fewest characters a cause can have and still say what grew. */

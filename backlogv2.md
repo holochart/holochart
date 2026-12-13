@@ -2597,16 +2597,25 @@ build alongside the browser test suite measured 47.0, 46.3 and 50.6 fps at 760 �
 same 39,389 rows on release. A CPU profile sampled more time in the chart update pipeline
 than in scanning and aggregating the selected rows. The 60 fps target remains open.
 
-### V2-F3 — Modebar and event completeness · P1 · M
+### V2-F3 — Modebar and event completeness · P1 · M · 🟡 Tile-map controls verified (2026-12-13)
 
 The scene and geo packages register their own modebar groups. The tile-map package and remaining
 events still need coverage.
 
 - [x] 3D scene and geo map buttons, registered by the packages that own the subplots (BW-33).
-- [ ] Tile-map buttons when the V2-E3 subplot is available.
+- [x] Tile-map zoom and reset buttons on V2-E3 subplots, including legacy Mapbox names.
 - [ ] The missing events, with `plotly_*` aliases.
 
 Acceptance: only `sendDataToCloud` and `editInChartStudio` remain in the unsupported set.
+
+**Tile-map controls (2026-12-13).** Zoom in and out move each visible map by one zoom level
+in one GUI `relayout`. Reset restores each map's initial center, zoom, bearing and pitch.
+The standard and legacy control names work with the existing modebar configuration. Chromium
+passed all 45 map cases. Firefox and WebKit each passed eight focused cases, including both
+control tests. Five scatter-map fixtures matched their previous screen and exported PNG pixels.
+Scatter-map drawing now loads at first use. The initial map bundle measures 140.77 kB of
+142 kB and the new view measures 2.13 kB of 2.35 kB. All 126 size gates and 37 API reports passed.
+[Plotly MapLibre migration guide](https://plotly.com/javascript/maplibre-migration/).
 
 ### V2-F4 — Shape legend entries; new and active selection style · P1 · S
 

@@ -168,6 +168,12 @@ style URL. Additional viewports use `layout.map2` and a trace's `subplot: 'map2'
 
 Map gestures emit `relayouting` as the camera moves and a GUI `relayout` when it settles.
 Use `chart.relayout({ 'map.zoom': 12, 'map.pitch': 30 })` to drive the camera from the app.
+
+The modebar zooms all visible tile maps one zoom level at a time. **Reset view** restores each
+map's starting center, zoom, bearing and pitch. Each button applies its camera changes through
+one `relayout`. To hide individual buttons, pass `zoomInMap`, `zoomOutMap` or `resetViewMap` to
+`config.modeBarButtonsToRemove` or `layout.modebar.remove`. The corresponding `*Mapbox` names
+also work.
 A slow tile does not block `chart.ready` indefinitely.
 
 The first version is Mercator only with world copies off. Traces always draw above basemap

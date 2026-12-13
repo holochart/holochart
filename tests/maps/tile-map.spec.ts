@@ -23,6 +23,56 @@ async function start(page: Page, search = '') {
   );
 }
 
+test('the tile-map modebar moves and resets every map camera with one relayout per action', async ({
+  page,
+}) => {
+  await start(page, '?modebar');
+  const cameraEvents = () =>
+    page.evaluate(() => (window as unknown as { mapHarness: Harness }).mapHarness.events.relayout);
+  await page.getByRole('button', { name: 'Zoom in', exact: true }).click();
+  await expect.poll(cameraEvents).toEqual([{ 'map.zoom': 3, 'map2.zoom': 5 }]);
+  await page.getByRole('button', { name: 'Zoom out', exact: true }).click();
+  await expect.poll(cameraEvents).toEqual([
+    { 'map.zoom': 3, 'map2.zoom': 5 },
+    { 'map.zoom': 2, 'map2.zoom': 4 },
+  ]);
+
+  await page.evaluate(() =>
+    (window as unknown as { mapHarness: Harness }).mapHarness.camera({
+      'map.zoom': 24,
+      'map.center.lon': 8,
+      'map.bearing': 20,
+      'map2.pitch': 25,
+      'map2.center.lat': 4,
+    }),
+  );
+  await page.getByRole('button', { name: 'Zoom in', exact: true }).click();
+  await expect.poll(async () => (await cameraEvents())?.at(-1)).toEqual({ 'map2.zoom': 5 });
+  await page.getByRole('button', { name: 'Reset view', exact: true }).focus();
+  await page.keyboard.press('Enter');
+  await expect
+    .poll(async () => (await cameraEvents())?.at(-1))
+    .toEqual({
+      'map.center.lon': 1,
+      'map.center.lat': 2,
+      'map.zoom': 2,
+      'map.bearing': 0,
+      'map.pitch': 0,
+      'map2.center.lon': -3,
+      'map2.center.lat': -4,
+      'map2.zoom': 4,
+      'map2.bearing': 10,
+      'map2.pitch': 15,
+    });
+});
+
+test('legacy tile-map modebar names add or remove the corresponding button', async ({ page }) => {
+  await start(page, '?modebar&legacy&remove');
+  await expect(page.getByRole('button', { name: 'Zoom in', exact: true })).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'Zoom out', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Reset view', exact: true })).toHaveCount(0);
+});
+
 test('scattermap switches between GPU density and individual markers as the camera moves', async ({
   page,
 }) => {

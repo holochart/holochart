@@ -138,6 +138,7 @@ export const LAZY_PARTS = [
   'map-density-view',
   'map-density-pages',
   'map-scatter-density',
+  'map-scatter-view',
   'map-scatter-details',
   'map-maki-icons',
   'map-attribution-export',
@@ -370,6 +371,12 @@ export function lazyPartOf(moduleId: string): string | undefined {
     )
   )
     return 'map-scatter-details';
+  if (
+    /[\\/]traces-map[\\/](?:dist[\\/]scattermap-view-[\w-]+\.js|src[\\/]scattermap-view\.ts)$/.test(
+      moduleId,
+    )
+  )
+    return 'map-scatter-view';
   if (
     /[\\/]traces-map[\\/](?:dist[\\/]maki-icons-[\w-]+\.js|src[\\/]maki-icons\.ts)$/.test(moduleId)
   )
@@ -643,6 +650,13 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     limit: '13.5 kB',
     lazyOf: 'traces-map',
     lazyPart: 'map-scatter-details',
+  },
+  {
+    id: 'map-scatter-view-lazy',
+    name: 'Scatter-map trace view (lazy chunk of tile maps)',
+    limit: '2.35 kB',
+    lazyOf: 'traces-map',
+    lazyPart: 'map-scatter-view',
   },
   {
     id: 'map-maki-icons-lazy',
