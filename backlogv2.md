@@ -654,6 +654,16 @@ Three.js buffer creation accounted for about 322 and 259 ms of main-thread CPU s
 Chart destruction occurred after the timing interval. The software-renderer result leaves
 the first-draw gate open.
 
+**Native GPU recheck (2026-12-13, `98304d5a`).** One paired Chromium run per fixture used an
+AMD Radeon RX 9070 XT on a busy workstation. A million scatter markers had worst timer delays
+of 557.9 ms with worker calc off and 199.4 ms with it on. Settled draw took 1.21 s and 2.21 s.
+The 256³ isosurface had worst delays of 3,247.9 ms and 247.2 ms, with settled draw at 5.03 s
+and 8.12 s. Each pair produced identical PNG bytes. The timer measures event-loop delay from
+`createChart` through the settled frame and excludes input generation. Separate CPU profiles
+sampled 318 ms in Three.js buffer creation during the worker isosurface draw and about 140 ms
+in first-use shader work during the worker scatter draw. Both worker runs exceeded the 50 ms
+target. The worker default and ADR-011 remain open.
+
 Prepared-mesh verification (2026-10-12): normals, expanded positions, draw indices, bounds and
 centered intensity are assembled in the worker or cooperative fallback through the optional
 pure `render/geometry` entry. The renderer validates source identities and normal settings
