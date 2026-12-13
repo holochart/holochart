@@ -19,9 +19,8 @@ import type {
 } from '@mk7s/holochart-runtime';
 import type { ScatterCalc } from './calc.ts';
 import { hasFill, hasLines, hasMarkers, hasText, isBubble } from './defaults.ts';
-import { usesPagedDensity } from './density-loader.ts';
+import { hoverDensity, usesPagedDensity } from './density-loader.ts';
 import { scatterFill } from './fill-loader.ts';
-import { fillMode } from './fill-mode.ts';
 import { coordinateValue } from '../shared/data.ts';
 import { markerOf, pointColor } from './style.ts';
 
@@ -189,11 +188,12 @@ export function scatterHoverPoints(
   // plotly.js `scatter/hover.js` (the fill ranks last, so in `x` / `y` / unified modes it joins
   // the points found at the pointer, with no common axis value of its own).
   if (flags.includes('points')) {
-    const point = hoverPoint(calc, trace, query, ctx);
+    const density = hoverDensity(calc, query, ctx);
+    const point = density === undefined ? hoverPoint(calc, trace, query, ctx) : density;
     if (point) return [point];
   }
   if (flags.includes('fills') && hasFill(trace)) {
-    const fill = hoverFill(calc, trace, query, ctx);
+    const fill = scatterFill()?.hoverFill(calc, trace, query, ctx);
     if (fill) return [fill];
   }
   return [];
@@ -251,60 +251,6 @@ function hoverPoint(
     ...(text !== undefined ? { text } : {}),
     ...(color !== undefined ? { color } : {}),
     fields,
-  };
-}
-
-/**
- * Hover on the filled area (Plotly `hoveron: 'fills'`): when the pointer is inside the fill (a
- * `tonext` fill excludes the area of the trace it fills to), a label naming the trace, placed at
- * the middle of the containing rings. Ranked at the query's maximum distance, so any point within
- * reach (of this or another trace) wins, as in Plotly. The point carries `pointIndex: -1` and
- * `fields.hoveron: 'fills'`; there is no data point behind it.
- */
-function hoverFill(
-  calc: ScatterCalc,
-  trace: FullTrace,
-  query: HoverQuery,
-  ctx: HoverContext,
-): HoverPoint | undefined {
-  const t = ctx.transform;
-  const code = scatterFill();
-  if (!code) return undefined;
-  const fill = code.traceFill(
-    calc,
-    trace,
-    { x: ctx.xaxis, y: ctx.yaxis },
-    { scaleX: Math.abs(t.scaleX), scaleY: Math.abs(t.scaleY) },
-  );
-  const g = fill.geometry;
-  if (!g || !code.fillContains(g, query.xl, query.yl)) return undefined;
-  const span = (axis: HoverContext['xaxis']): number => {
-    const d = axis ? Math.abs(axis.end - axis.start) : NaN;
-    return d > 0 ? d : Infinity;
-  };
-  const width = span(ctx.xaxis);
-  const height = span(ctx.yaxis);
-  const at = code.fillLabelPosition(
-    g,
-    [query.xl, query.yl],
-    (x, y) => [x * t.scaleX + t.offsetX, y * t.scaleY + t.offsetY],
-    { width, height },
-  ) ?? { x: query.px, y: query.py };
-  const fillcolor = typeof trace['fillcolor'] === 'string' ? trace['fillcolor'] : undefined;
-  const line = (trace['line'] as { color?: unknown } | undefined)?.color;
-  const color = fillcolor ?? (typeof line === 'string' ? line : undefined);
-  const scalarText =
-    typeof trace['text'] === 'string' && trace['text'] !== '' ? trace['text'] : undefined;
-  return {
-    pointIndex: -1,
-    distance: Number.isFinite(query.distance) ? query.distance : Number.MAX_VALUE,
-    px: at.x,
-    py: at.y,
-    text: scalarText ?? String(trace['name'] ?? ''),
-    // The label shows only this (no `(x, y)`: there is no data point), as Plotly does for fills.
-    hoverText: scalarText ?? String(trace['name'] ?? ''),
-    ...(color !== undefined ? { color } : {}),
-    fields: { hoveron: 'fills', fill: fillMode(trace) },
   };
 }
 

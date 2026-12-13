@@ -240,7 +240,7 @@ Reason 1. Holochart is already fast at 1M points; these items make "big and live
 | V3-S4 | Hundreds of charts on one page                             | P1  | M    | V2-C8        |
 | V3-S5 | The whole chart off the main thread                        | P2  | L    | V2-C11       |
 
-### V3-S1 — 10M–100M points: GPU aggregation and level of detail · P0 · XL · 🟡 Partly done (2026-12-07)
+### V3-S1 — 10M–100M points: GPU aggregation and level of detail · P0 · XL · 🟡 Partly done (2026-12-12)
 
 V2-C3 (marker density aggregation) is P1 in v2. Here it is the headline.
 
@@ -258,7 +258,13 @@ V2-C3 (marker density aggregation) is P1 in v2. Here it is the headline.
 - [x] Hover on 1M+ points no longer stalls the first pan. The spatial index builds in the
       background (`spatial.ts`, `backgroundIndex`), in the scatter worker since ADR-031. Until it
       is ready, hover returns nothing.
-- [ ] Hover and selection on aggregated views return bin counts. Not started.
+- [x] Closest hover on a 2D scatter density pixel reports its sample count before position
+      paging starts. For bins up to 32,768 samples, events include the source row indices and
+      click-to-select can select all of them. Crowded bins keep the count and bound the selection
+      list. Chromium verified the label, sample selection, and the return to marker hover.
+      Moving fill hit-testing into the existing lazy fill chunk kept the core-plus-scatter
+      bundle within its 163.75 kB limit. All 53 size entries passed.
+- [ ] Add bin-count events for box and lasso gestures, and interaction for paged density views.
 - [x] Scatter density pages position buffers by visible range above 16,777,216 points. It keeps up
       to 64 MiB of GPU position buffers per trace and skips pages outside the view. The full source
       still lives in browser memory. Above this threshold, `'auto'` stays in density mode instead

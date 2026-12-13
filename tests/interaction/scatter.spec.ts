@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import type { Chart } from '../../packages/runtime/src/chart.ts';
 import {
   callChart,
   dragBetween,
@@ -7,6 +8,7 @@ import {
   ranges,
   toPage,
   waitForEvent,
+  type LoggedEvent,
 } from './helpers.ts';
 
 /**
@@ -36,6 +38,54 @@ test('hover shows the hovertemplate label and emits hover with the point', async
   await page.mouse.move(empty.x, empty.y);
   await waitForEvent(page, 'unhover');
   await expect(page.locator('.holochart-hoverlabel').filter({ visible: true })).toHaveCount(0);
+});
+
+test('density hover reports the visible bin count and click selects its samples', async ({
+  page,
+}) => {
+  await page.evaluate(async () => {
+    const hook = (window as unknown as { __interaction: { chart: Chart; events: LoggedEvent[] } })
+      .__interaction;
+    await hook.chart.react({
+      data: [
+        {
+          type: 'scatter',
+          mode: 'markers',
+          marker: { aggregate: 'density' },
+          x: [2.05, 2.05, 5.2],
+          y: [47.1, 47.1, 70.1],
+        },
+      ],
+      layout: {
+        xaxis: { range: [-1, 10] },
+        yaxis: { range: [-10, 100] },
+        clickmode: 'event+select',
+      },
+    });
+    hook.chart.on('hover', ({ points }) => {
+      hook.events.push({
+        name: 'density-hover',
+        payload: { count: points[0]?.count, pointNumbers: points[0]?.pointNumbers },
+      });
+    });
+  });
+  const cluster = await toPage(page, 2.05, 47.1);
+  await page.mouse.move(cluster.x, cluster.y);
+  const hover = await waitForEvent(page, 'density-hover');
+  expect(hover.payload).toEqual({ count: 2, pointNumbers: [0, 1] });
+  await expect(page.locator('.holochart-hoverlabel').filter({ visible: true })).toContainText(
+    '2 points',
+  );
+  await page.mouse.click(cluster.x, cluster.y);
+  expect(
+    (await waitForEvent(page, 'selected')).payload.points?.map(({ pointNumber }) => pointNumber),
+  ).toEqual([0, 1]);
+
+  await callChart(page, 'restyle', { 'marker.aggregate': false }, [0]);
+  await page.mouse.move(5, 5);
+  await events(page, true);
+  await page.mouse.move(cluster.x, cluster.y);
+  expect((await waitForEvent(page, 'density-hover')).payload).toEqual({});
 });
 
 test("hovermode 'x unified' lists every trace at the hovered x", async ({ page }) => {

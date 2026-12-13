@@ -80,12 +80,18 @@ import {
 } from '@mk7s/holochart-render';
 import { toRGBA, type FullTrace } from '@mk7s/holochart-core';
 import type { RGBA } from '@mk7s/holochart-render';
-import type { TracePlotContext } from '@mk7s/holochart-runtime';
+import type {
+  HoverContext,
+  HoverPoint,
+  HoverQuery,
+  TracePlotContext,
+} from '@mk7s/holochart-runtime';
 import type { ScatterCalc } from './calc.ts';
 import { resolveColorscale } from '../shared/colorscale.ts';
 import { markerOf, traceOpacity } from './style.ts';
 import { DENSITY_PAGE_THRESHOLD } from './density-loader.ts';
 import { DensityPages } from './density-pages.ts';
+import { spatialForHover } from './spatial.ts';
 
 // ---- Estimating points in view ----------------------------------------------------------------
 
@@ -894,6 +900,58 @@ interface CalcDensity {
   positions?: DensityPositions;
 }
 const CALCS = new WeakMap<ScatterCalc, CalcDensity>();
+const PIXEL_VIEWS = new WeakMap<ScatterCalc, Readonly<ViewportSize>>();
+
+/** Hit the visible device-pixel bin. Undefined delegates to ordinary point hover. */
+export function densityHover(
+  calc: ScatterCalc,
+  query: HoverQuery,
+  ctx: HoverContext,
+): HoverPoint | null | undefined {
+  const view = PIXEL_VIEWS.get(calc);
+  if (!view || calc.length > DENSITY_PAGE_THRESHOLD || query.mode !== 'closest') return undefined;
+  const { width, height, pixelRatio } = view;
+  if (query.px < 0 || query.py < 0 || query.px >= width || query.py >= height) return null;
+  const spatial = spatialForHover(calc);
+  if (!spatial) return null;
+  const { scaleX, scaleY, offsetX, offsetY } = ctx.transform;
+  const bx = Math.floor(query.px * pixelRatio);
+  const by = Math.floor(query.py * pixelRatio);
+  const x0 = (bx / pixelRatio - offsetX) / scaleX;
+  const x1 = ((bx + 1) / pixelRatio - offsetX) / scaleX;
+  const y0 = (by / pixelRatio - offsetY) / scaleY;
+  const y1 = ((by + 1) / pixelRatio - offsetY) / scaleY;
+  // Keep click-selection below the argument limit even if a bin has many coincident points.
+  const limit = 32_768;
+  const points: number[] = [];
+  let count = 0;
+  let first = Infinity;
+  spatial.index.visitRect(x0, y0, x1, y1, (i) => {
+    const x = (calc.x[i]! * scaleX + offsetX) * pixelRatio;
+    const y = (calc.y[i]! * scaleY + offsetY) * pixelRatio;
+    if (Math.floor(x) !== bx || Math.floor(y) !== by) return;
+    count++;
+    first = Math.min(first, i);
+    if (count <= limit) points.push(i);
+  });
+  if (!count) return null;
+  const centerX = (x0 + x1) / 2;
+  const centerY = (y0 + y1) / 2;
+  const pointIndices = count <= limit ? points.sort((a, b) => a - b) : undefined;
+  return {
+    pointIndex: first,
+    ...(pointIndices ? { pointIndices } : {}),
+    selects: pointIndices ?? [],
+    px: (bx + 0.5) / pixelRatio,
+    py: (by + 0.5) / pixelRatio,
+    distance: 0,
+    x: ctx.xaxis?.scale.l2d(centerX) ?? centerX,
+    y: ctx.yaxis?.scale.l2d(centerY) ?? centerY,
+    hoverText: count === 1 ? '1 point' : `${count} points`,
+    fields: { count },
+    kind: 'density-bin',
+  };
+}
 
 function calcDensity(calc: ScatterCalc): CalcDensity {
   let entry = CALCS.get(calc);
@@ -929,6 +987,7 @@ function pointsPerPixel(ctx: TracePlotContext<ScatterCalc>): {
 export class DensityController {
   #primitive: DensityPrimitive | undefined;
   #dense = false;
+  #calc: ScatterCalc | undefined;
 
   /** Whether the trace has a density primitive (it may be hidden at this zoom). */
   get active(): boolean {
@@ -948,6 +1007,7 @@ export class DensityController {
   /** Bring the density in step with `ctx`. Returns whether the markers are drawn as density. */
   sync(ctx: TracePlotContext<ScatterCalc>, mode: AggregateMode): boolean {
     this.#dense = this.#decide(ctx, mode);
+    this.#recordPixelView(ctx, mode);
     if (this.#dense) this.#draw(ctx);
     else if (this.#primitive) this.#primitive.object.visible = false;
     return this.#dense;
@@ -957,6 +1017,7 @@ export class DensityController {
   setTransform(ctx: TracePlotContext<ScatterCalc>, mode: AggregateMode): boolean {
     const was = this.#dense;
     this.#dense = this.#decide(ctx, mode);
+    this.#recordPixelView(ctx, mode);
     if (this.#dense && !was) this.#draw(ctx);
     if (this.#primitive) {
       this.#primitive.object.visible = this.#dense;
@@ -975,6 +1036,16 @@ export class DensityController {
     if (this.#primitive) ctx.remove(this.#primitive);
     this.#primitive = undefined;
     this.#dense = false;
+    if (this.#calc) PIXEL_VIEWS.delete(this.#calc);
+    this.#calc = undefined;
+  }
+
+  #recordPixelView(ctx: TracePlotContext<ScatterCalc>, mode: AggregateMode): void {
+    if (this.#calc && this.#calc !== ctx.calc) PIXEL_VIEWS.delete(this.#calc);
+    this.#calc = ctx.calc;
+    if (this.#dense && !ctx.viewport.projector && (mode === 'density' || mode === 'auto'))
+      PIXEL_VIEWS.set(ctx.calc, ctx.viewport.size);
+    else PIXEL_VIEWS.delete(ctx.calc);
   }
 
   #decide(ctx: TracePlotContext<ScatterCalc>, mode: AggregateMode): boolean {

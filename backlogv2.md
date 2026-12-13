@@ -1135,6 +1135,11 @@ samples (`traces-stats/src/histogram2d/index.ts:8`).
 
 Acceptance: a 10M-point scatter pans at 50 fps or better and its hover returns real points.
 
+**Status (2026-12-12).** V3-S1 tracks the scatter implementation. Closest hover on 2D pixel
+density now reports counts for unpaged views, and clicking a bin with up to 32,768 samples
+selects its rows. The box and lasso count payloads, paged interaction, and reference-device
+performance checks remain open.
+
 ### V2-C4 — Precision split for extreme zoom on long series · P1 · M
 
 Evidence: "A hi/lo split for extreme zoom of very long series is deferred (E16.4, P2)"

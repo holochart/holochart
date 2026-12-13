@@ -7,7 +7,12 @@
 import { Object3D } from 'three';
 import type { FullTrace } from '@mk7s/holochart-core';
 import type { Primitive } from '@mk7s/holochart-render';
-import type { TracePlotContext } from '@mk7s/holochart-runtime';
+import type {
+  HoverContext,
+  HoverPoint,
+  HoverQuery,
+  TracePlotContext,
+} from '@mk7s/holochart-runtime';
 import type { ScatterCalc } from './calc.ts';
 import type { AggregateMode, DensityController, DensityPrimitive } from './density.ts';
 import { hasMarkers } from './defaults.ts';
@@ -45,6 +50,15 @@ export function usesPagedDensity(trace: FullTrace, length: number): boolean {
   return (
     length > DENSITY_PAGE_THRESHOLD && hasMarkers(trace['mode']) && aggregateMode(trace) !== false
   );
+}
+
+/** A density bin, no bin at the cursor, or undefined for ordinary point hover. */
+export function hoverDensity(
+  calc: ScatterCalc,
+  query: HoverQuery,
+  ctx: HoverContext,
+): HoverPoint | null | undefined {
+  return densityModule?.densityHover(calc, query, ctx);
 }
 
 /** A stand-in while the density code loads: draws nothing, and `chart.ready` waits for it. */

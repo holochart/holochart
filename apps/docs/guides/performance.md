@@ -269,9 +269,11 @@ createChart(el, {
   individual markers would upload the entire trace and lose the memory bound.
 - Colours come from `marker.colorscale` when it is set, else from a ramp of the marker colour.
   Per-point colours, sizes and symbols are not used while the trace is drawn as density.
-- Below the paging threshold, hover and selection still use individual points. The paged
-  density view does not build a point index, so per-point picking and selection are unavailable.
-  Selected points are not highlighted while the trace is drawn as density.
+- On a 2D density view with at most 16,777,216 points, closest hover reports the count in the
+  pixel under the pointer. Hover events and templates can read `count`. For bins with up to
+  32,768 samples, the event also includes `pointNumbers`, and click-to-select selects those
+  samples. Box and lasso still select individual points. Paged density keeps drawing without
+  building an interaction index. Selected points are not highlighted in density mode.
 - The density code is a separate chunk, loaded the first time a trace sets `marker.aggregate`.
 - Counts are exact up to 16 million points per pixel where the browser can blend into float
   textures (desktop browsers). Elsewhere they are exact up to 2,048 per pixel on half-float
