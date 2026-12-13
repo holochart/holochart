@@ -444,6 +444,7 @@ export interface ChartEvents {
     };
     selected: SelectionEventData;
     selecting: SelectionEventData;
+    selectionpreview: Pick<SelectionEventData, 'lassoPoints' | 'range'>;
     sunburstclick: HierarchyClickEventData;
     transitioned: undefined;
     transitioning: undefined;

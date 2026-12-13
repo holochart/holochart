@@ -1,7 +1,7 @@
 ---
 title: Dashboards
 description: Build pages with many charts without running out of WebGL contexts, using the shared renderer.
-status: draft
+status: complete
 milestone: M7
 ---
 
@@ -166,10 +166,33 @@ A chart holds its context, or its place on the shared renderer, until it is dest
 `purge(el)` (or `chart.destroy()`) when a chart leaves the page, for example in a framework's
 unmount hook. A chart that is removed from the DOM without it keeps its context alive.
 
+## Link separate charts
+
+Use `linkCharts` from `@mk7s/holochart/link` after the charts are ready. It shares pointer hover
+along x, settled x-axis ranges and selection by `ids` by default. Use `hover: 'y'` for a vertical
+comparison, `axes: ['xaxis', 'yaxis']` for linked ranges on both axes, or
+`selection: 'customdata'` for scalar row keys carried in `customdata`. Match equivalent data
+units across linked axes. Each chart can order its rows independently.
+
+```ts
+import type { Chart } from '@mk7s/holochart';
+import { linkCharts } from '@mk7s/holochart/link';
+
+declare const charts: readonly Chart[];
+const unlink = linkCharts(charts, { axes: ['xaxis'], selection: 'ids' });
+// Call unlink() when the dashboard is unmounted, then destroy its charts.
+```
+
+To recalculate summaries from a brush, read `selectionpreview` for the drag geometry and
+`selected` for the exact rows on release. The example filters three monthly summaries from
+100,000 orders. The four charts use one shared renderer. Double-click outside the selection in
+the scatter plot to clear the filter.
+
+<Example id="selections/crossfilter" />
+
+Real-time dashboards are covered by [`streamTrace`](./performance#stream-writer) and the example
+in the performance guide.
+
 ## Still to come
 
 - The grid layout helper
-- Linked interactions across charts (shared zoom, cross-filtering)
-
-Real-time dashboards are covered by [`streamTrace`](./performance#stream-writer) and the example
-above.

@@ -2560,16 +2560,42 @@ legend or colorbar.
 
 Acceptance: every `config.edits` flag changes behaviour and has an interaction spec.
 
-### V2-F2 — Linked charts · P1 · M
+### V2-F2 — Linked charts · P1 · M · 🟡 Linked charts verified, 60 fps target open (2026-12-13)
 
-Evidence: nothing links two `Chart` instances today; `guides/dashboards.md` is a draft. Plotly
-has `hoversubplots` inside one figure only, so this is where Holochart can lead.
+The earlier dashboard guide covered shared rendering. Linking two `Chart` instances required
+application code. Plotly's `hoversubplots` links panels inside one figure.
 
-- [ ] A `linkCharts` helper: shared hover, shared selection by `ids` or `customdata`, shared
+- [x] A `linkCharts` helper: shared hover, shared selection by `ids` or `customdata`, shared
       axis ranges.
-- [ ] Crossfilter example with four charts; works with the shared renderer.
+- [x] Crossfilter example with four charts; works with the shared renderer.
 
 Acceptance: brushing one chart filters three others at 60 fps on 100k rows.
+
+**Linked charts (2026-12-13).** `@mk7s/holochart/link` links pointer hover, settled axis ranges
+and selected rows by `ids` or scalar `customdata`. Chromium, Firefox and WebKit each passed
+the four interaction checks for reordered row keys, concurrent range updates, hover clearing,
+disconnect and live crossfiltering. The helper adds 1.93 kB gzipped as a separate import, and
+all 125 size gates and 37 API reports passed. The installed-package suite passed all 18 checks,
+and the Chromium bundle suite passed 114 checks with one clipboard skip. Scoped verification
+passed 3,927 unit tests. Chromium also passed the three tile-map selection cases and the four
+scatterplot matrix cases, including box and lasso selection shared across its cells.
+The full Chromium interaction inventory had 720 passes and two opt-in skips. The packaged
+graph worker check passed twice on a fresh sandbox after hot reload split its test and chart
+imports into two instances of the same module.
+The [dashboard guide](apps/docs/guides/dashboards.md#link-separate-charts) embeds a four-chart
+example that filters three summaries while brushing 100,000 orders with one renderer.
+The production guide shows its poster with JavaScript disabled and draws four live charts
+with scripts enabled. The StackBlitz handoff requires the release that includes the new subpath.
+
+In local headless Chromium on a Radeon RX 9070 XT at 760 × 520, three live drags measured
+51.3, 55.7 and 53.3 fps with idle animation frames at 60 fps. All three summaries updated
+during each drag, then converged on 39,389 selected orders on release. The initial
+point-enumerating preview measured 24.1 fps at 920 × 640. A geometry-only pilot at the same size
+measured 44.3 fps. The new `selectionpreview` event provides the geometry without constructing
+point records during the drag when no `selecting` listener is present. A replay of the final
+build alongside the browser test suite measured 47.0, 46.3 and 50.6 fps at 760 × 520, with the
+same 39,389 rows on release. A CPU profile sampled more time in the chart update pipeline
+than in scanning and aggregating the selected rows. The 60 fps target remains open.
 
 ### V2-F3 — Modebar and event completeness · P1 · M
 
@@ -3014,7 +3040,8 @@ Evidence (`status: stub` or `draft` in front matter): `migration.md`,
 - [x] Migration index and extrusion and 2.5D guide.
 - [ ] Component plugin guide after V2-B8.
 - [x] SSR after V2-D3.
-- [ ] Frameworks after V2-G2 and dashboards after V2-F2.
+- [ ] Frameworks after V2-G2.
+- [x] Dashboards after V2-F2. The guide shows linked charts and live crossfiltering.
 - [x] A docs gate that fails the build on a stub linked from navigation (BW-37).
 
 **Guide review (2026-12-12).** The migration index links released guides and identifies the
@@ -3031,6 +3058,9 @@ charts hydrated, applied a new figure, resized with `config.responsive`, and rem
 errors. In Nuxt, the wrapper mounts the chart as a child so its element is ready for the mount
 hook. Docs lint passed. The component plugin, framework wrappers and dashboard guides still
 depend on their respective stories.
+
+**Dashboard guide (2026-12-13).** V2-F2 added the linked-chart recipe and the 100,000-order
+crossfilter example. The dashboard guide is complete.
 
 Acceptance: no stub or draft page is reachable from the sidebar.
 
@@ -3164,7 +3194,7 @@ V2-B8, V2-E4, V2-E11–E13 and V2-F1–F5 own the related work.
 - [ ] `plan.md:744` — Finish mixed subplot specs with ternary after V2-E4. Verify scene, polar and domain combinations.
 - [ ] `plan.md:753` — Extend uniform text sizing to remaining funnel and hierarchy traces, with a shared cross-trace test.
 - [ ] `plan.md:785` — Resolve axis-referenced annotation tail dragging and click-to-show subplot matching.
-- [ ] `plan.md:863` — Add SPLOM linked brushing on top of the cross-trace selection already present, under V2-F2.
+- [x] `plan.md:863` — Verify SPLOM linked brushing under V2-F2. Box and lasso selections in one cell highlight the same samples across the matrix, and clearing restores all cells.
 - [ ] `plan.md:868` — Verify annotation and shape click event payloads while adding the missing modebar/event aliases in V2-F3.
 - [ ] `plan.md:1046` — Decide a trace label overlap/culling option rather than reopening axis overlap handling.
 - [ ] `plan.md:1875` — Define which lifecycle hooks are stable under V2-B8, including mutation permissions and error handling.

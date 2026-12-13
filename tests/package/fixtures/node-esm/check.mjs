@@ -20,6 +20,8 @@ for (const name of Object.keys(pkg.dependencies).filter((n) => n.startsWith('@mk
 const element = await import('@mk7s/holochart/element');
 assert.equal(typeof element.defineHoloChart, 'function');
 element.defineHoloChart(); // Calling it while rendering in Node is a no-op.
+const { linkCharts } = await import('@mk7s/holochart/link');
+linkCharts([])();
 assert.ok(
   readFileSync(new URL(import.meta.resolve('@mk7s/holochart/holochart-element.iife.min.js')))
     .length,

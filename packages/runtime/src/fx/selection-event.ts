@@ -82,8 +82,8 @@ export function buildSelectionEvent(
       points.push(buildPoint(entry, { pointIndex, distance: 0, px: 0, py: 0, fields }, false));
     }
     if (includeBins) {
-      const grouped = module.selectionBins?.(calc, trace, indices, ctx, index);
-      if (grouped) for (const bin of grouped) bins.push(bin);
+      for (const bin of module.selectionBins?.(calc, trace, indices, ctx, index) ?? [])
+        bins.push(bin);
     }
   }
   return bins.length ? { points, bins } : { points };

@@ -445,6 +445,7 @@ interface ChartEvents {
     selected: SelectionEventData;
     // Warning: (ae-forgotten-export) The symbol "SelectionEventData" needs to be exported by the entry point share.d.ts
     selecting: SelectionEventData;
+    selectionpreview: Pick<SelectionEventData, 'lassoPoints' | 'range'>;
     // Warning: (ae-forgotten-export) The symbol "HierarchyClickEventData" needs to be exported by the entry point share.d.ts
     sunburstclick: HierarchyClickEventData;
     transitioned: undefined;

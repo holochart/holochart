@@ -161,6 +161,7 @@ export default defineConfig([
     entry: [
       'src/index.ts',
       'src/share.ts',
+      'src/link.ts',
       'src/geo.ts',
       'src/map.ts',
       'src/graph.ts',

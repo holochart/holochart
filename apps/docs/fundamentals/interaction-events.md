@@ -138,6 +138,10 @@ the subplot: `selecting` events follow the drag, `selected` ends it, and traces 
 `selected` / `unselected` styles. Shift adds to the selection. Scatter traces need markers or
 text to be selected: a line alone has no points to pick.
 
+Use `selectionpreview` when you only need the box's `range` or the lasso's `lassoPoints`.
+The chart skips building the point list during the drag when no `selecting` listener is attached.
+`selected` still supplies the selected points on release.
+
 ```ts
 chart.on('selected', (event) => {
   console.log(

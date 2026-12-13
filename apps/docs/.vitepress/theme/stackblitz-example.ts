@@ -3,7 +3,8 @@ import packageInfo from '@mk7s/holochart/package.json';
 
 export function canOpenStackBlitzExample(source: string): boolean {
   // These opt-in entries were added after the published alpha.
-  const newerEntry = /^import\b[^\n]*['"]@mk7s\/holochart\/(?:decisiontree|distributions)['"]/m;
+  const newerEntry =
+    /^import\b[^\n]*['"]@mk7s\/holochart\/(?:decisiontree|distributions|link)['"]/m;
   return packageInfo.version !== '0.1.0-alpha.0' || !newerEntry.test(source);
 }
 

@@ -402,5 +402,5 @@ export function emitClick(
     }
   }
   host.select(next);
-  emitSelection(state, 'selected', next, { event: e });
+  emitSelection(state, next, { event: e });
 }

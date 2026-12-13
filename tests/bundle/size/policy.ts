@@ -1732,6 +1732,14 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     cause:
       'V3-S1 loads the 1.12 kB of page bounds, reusable WebGL buffer slots and weighted radius packing only for density maps above 16,777,216 samples. The ordinary density view keeps its 3 kB budget.',
   },
+  {
+    id: 'link-esm',
+    from: 'new',
+    to: '2.25 kB',
+    date: '2026-12-13',
+    cause:
+      'V2-F2 adds a separate entry for linked hover, range and selection. The built helper measures 1.933 kB gzipped and has no runtime imports. Allow 2.25 kB for the entry.',
+  },
 ];
 
 /** Fewest characters a cause can have and still say what grew. */

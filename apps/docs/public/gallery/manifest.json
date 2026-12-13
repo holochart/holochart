@@ -28632,6 +28632,41 @@
       "renderingDimension": "2d"
     },
     {
+      "id": "selections/crossfilter",
+      "title": "Crossfilter a dashboard with a box selection",
+      "description": "Brush 100,000 sample orders and compare the selected monthly counts, values and units.",
+      "tags": ["selections", "dashboard", "scatter", "bar"],
+      "category": "selections",
+      "traceTypes": ["bar", "scatter"],
+      "size": { "width": 760, "height": 520 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/selections/crossfilter.webp",
+      "thumbnailSize": { "width": 640, "height": 438 },
+      "primaryFamily": "basic",
+      "secondaryFamilies": ["time-series", "relationships"],
+      "chartTypes": ["bar", "line", "scatter"],
+      "contentKind": "interaction",
+      "features": ["dashboard"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/bar", "/charts/basic/line", "/charts/basic/scatter"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/selections/crossfilter.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/selections/crossfilter.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
       "id": "selections/lasso",
       "title": "Selections: lasso selection on a date axis",
       "description": "A path (lasso) selection given in layout.selections selects points of a date-axis scatter on load.",

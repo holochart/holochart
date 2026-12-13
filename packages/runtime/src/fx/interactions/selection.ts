@@ -8,13 +8,20 @@ import { entryFor } from './hover.ts';
 import { buildSelectionEvent, emitSelectionEvent } from '../selection-event.ts';
 import { lassoRegion } from '../selections.ts';
 
+const unbounded = [-Infinity, Infinity] as const;
+const ordered = (a: number, b: number): readonly [number, number] => [
+  Math.min(a, b),
+  Math.max(a, b),
+];
+
 export function selectionQuery(state: InteractionState, drag: Drag): SelectionQuery | null {
   const sp = drag.subplot as SubplotInfo;
   const r = sp.rect;
+  const right = r.x + r.width;
   const bottom = r.y + r.height;
   const sx = sp.xaxis.scale;
   const sy = sp.yaxis.scale;
-  const clampX = (x: number): number => Math.min(Math.max(x, r.x), r.x + r.width);
+  const clampX = (x: number): number => Math.min(Math.max(x, r.x), right);
   const clampY = (y: number): number => Math.min(Math.max(y, r.y), bottom);
   if (drag.action === 'lasso') {
     if (drag.lasso.length < 6) return null;
@@ -32,24 +39,20 @@ export function selectionQuery(state: InteractionState, drag: Drag): SelectionQu
   }
   const axes = selectBoxAxes(state.settings.selectdirection, drag.x - drag.x0, drag.y - drag.y0);
   const px0 = axes.x ? clampX(Math.min(drag.x0, drag.x)) : r.x;
-  const px1 = axes.x ? clampX(Math.max(drag.x0, drag.x)) : r.x + r.width;
+  const px1 = axes.x ? clampX(Math.max(drag.x0, drag.x)) : right;
   const py0 = axes.y ? clampY(Math.min(drag.y0, drag.y)) : r.y;
   const py1 = axes.y ? clampY(Math.max(drag.y0, drag.y)) : bottom;
   state.host.layer.showBox(px0, py0, px1, py1);
-  const xa = sx.p2l(px0 - r.x);
-  const xb = sx.p2l(px1 - r.x);
-  const ya = sy.p2l(bottom - py1);
-  const yb = sy.p2l(bottom - py0);
   const query: SelectionQuery = {
     kind: 'rect',
-    x: axes.x ? [Math.min(xa, xb), Math.max(xa, xb)] : [-Infinity, Infinity],
-    y: axes.y ? [Math.min(ya, yb), Math.max(ya, yb)] : [-Infinity, Infinity],
+    x: axes.x ? ordered(sx.p2l(px0 - r.x), sx.p2l(px1 - r.x)) : unbounded,
+    y: axes.y ? ordered(sy.p2l(bottom - py1), sy.p2l(bottom - py0)) : unbounded,
   };
   if (!sp.coordinateFrame) return query;
   return framedSelection(query, sp.coordinateFrame, {
     kind: 'rect',
-    x: axes.x ? [px0, px1] : [-Infinity, Infinity],
-    y: axes.y ? [py0, py1] : [-Infinity, Infinity],
+    x: axes.x ? [px0, px1] : unbounded,
+    y: axes.y ? [py0, py1] : unbounded,
   });
 }
 
@@ -67,27 +70,39 @@ export function computeSelection(
   return out;
 }
 
+export function previewSelection(state: InteractionState, drag: Drag, query: SelectionQuery): void {
+  const { events } = state.host;
+  const detail = selectionShape(drag, query);
+  if (events.has('selecting'))
+    events.emit('selecting', {
+      ...buildSelectionEvent(computeSelection(state, drag.subplot!, query), (i) =>
+        entryFor(state, i),
+      ),
+      ...detail,
+    });
+  events.emit('selectionpreview', detail);
+}
+
 export function emitSelection(
   state: InteractionState,
-  type: 'selected' | 'selecting',
   selection: ReadonlyMap<number, readonly number[]>,
   detail: Omit<SelectionEventData, 'points' | 'bins'>,
   query?: SelectionQuery,
 ): void {
-  const { events } = state.host;
-  const resolve = (index: number) => entryFor(state, index);
-  if (type === 'selecting')
-    events.emit(type, { ...buildSelectionEvent(selection, resolve), ...detail });
-  else emitSelectionEvent(events, selection, resolve, detail, query);
+  emitSelectionEvent(
+    state.host.events,
+    selection,
+    (index) => entryFor(state, index),
+    detail,
+    query,
+  );
 }
 
 export function selectionShape(
   drag: Drag,
   query: SelectionQuery,
 ): { range?: Record<string, [unknown, unknown]>; lassoPoints?: Record<string, unknown[]> } {
-  const sp = drag.subplot as SubplotInfo;
-  const xa = sp.xaxis;
-  const ya = sp.yaxis;
+  const { xaxis: xa, yaxis: ya } = drag.subplot!;
   // A select area's px (polar): no axes to report (Plotly's are internal mock axes).
   if (!xa.id) return {};
   if (query.kind === 'lasso' && query.polygon) {
@@ -98,8 +113,12 @@ export function selectionShape(
       },
     };
   }
-  const r: Record<string, [unknown, unknown]> = {};
-  if (Number.isFinite(query.x[0])) r[xa.id] = [xa.scale.l2r(query.x[0]), xa.scale.l2r(query.x[1])];
-  if (Number.isFinite(query.y[0])) r[ya.id] = [ya.scale.l2r(query.y[0]), ya.scale.l2r(query.y[1])];
-  return { range: r };
+  const range: Record<string, [unknown, unknown]> = {};
+  for (const [axis, [lo, hi]] of [
+    [xa, query.x],
+    [ya, query.y],
+  ] as const) {
+    if (Number.isFinite(lo)) range[axis.id] = [axis.scale.l2r(lo), axis.scale.l2r(hi)];
+  }
+  return { range };
 }

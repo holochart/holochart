@@ -162,6 +162,8 @@ export interface ChartEvents {
   doubleclick: undefined;
   /** Box / lasso selection in progress (E6.3), throttled to animation frames. */
   selecting: SelectionEventData;
+  /** Box / lasso geometry during a drag, without enumerating selected points. */
+  selectionpreview: Pick<SelectionEventData, 'range' | 'lassoPoints'>;
   /** Box / lasso selection finished, or a point was click-selected (`clickmode: 'select'`). */
   selected: SelectionEventData;
   /** The selection was cleared (double-click or a click on empty space in select mode). */

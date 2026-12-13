@@ -128,6 +128,7 @@ const SUBPATHS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     decisiontree: 'dist/decisiontree.d.ts',
     distributions: 'dist/distributions.d.ts',
     element: 'dist/element.d.ts',
+    link: 'dist/link.d.ts',
     map: 'dist/map.d.ts',
     plotly: 'dist/plotly.d.ts',
     share: 'dist/share.d.ts',

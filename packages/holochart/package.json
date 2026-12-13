@@ -70,6 +70,12 @@
       "import": "./dist/element.js",
       "default": "./dist/element.js"
     },
+    "./link": {
+      "source": "./src/link.ts",
+      "types": "./dist/link.d.ts",
+      "import": "./dist/link.js",
+      "default": "./dist/link.js"
+    },
     "./geo": {
       "source": "./src/geo.ts",
       "types": "./dist/geo.d.ts",
@@ -181,6 +187,11 @@
         "types": "./dist/element.d.ts",
         "import": "./dist/element.js",
         "default": "./dist/element.js"
+      },
+      "./link": {
+        "types": "./dist/link.d.ts",
+        "import": "./dist/link.js",
+        "default": "./dist/link.js"
       },
       "./geo": {
         "types": "./dist/geo.d.ts",

@@ -59,6 +59,21 @@ describe('selection', () => {
     expect(last.get(1)?.selected).toEqual([]);
   });
 
+  it('offers the brush geometry during the drag and selected points on release', async () => {
+    const c = await chart([DOTS], { dragmode: 'select' });
+    const log = record(c, 'selectionpreview', 'selected');
+    await drag(c, [cx(4), cy(60)], [cx(8), cy(40)]);
+    expect(log.map(({ name }) => name)).toEqual([
+      'selectionpreview',
+      'selectionpreview',
+      'selected',
+    ]);
+    const preview = log[1]?.payload;
+    expect(preview).not.toHaveProperty('points');
+    expect(preview).toMatchObject({ range: { x: [4, 8], y: [40, 60] } });
+    expect(log[2]?.payload).toMatchObject({ points: [{ pointNumber: 1 }] });
+  });
+
   it('shift adds to the selection; double-click deselects', async () => {
     const c = await chart([DOTS], { dragmode: 'select' });
     const log = record(c, 'deselect');
