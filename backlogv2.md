@@ -500,6 +500,8 @@ and a 1M-point flatbush build takes 148 ms on the main thread (`docs/perf/`).
       refreshes hover only if its trace and projected positions are still current. Chromium
       passed the worker and blocked-worker cases for two successive rotations, matching the
       source point from native picking and discarding the superseded hover refresh.
+      The related Chromium interaction run passed 109 cases. Four visual comparisons,
+      five classic bundle checks and all size gates passed.
       Moving-frame graph link caches and generic CPU-picking dispatch remain open.
 
       Graph node indices now prepare after resolved calc through the same graph worker connection
