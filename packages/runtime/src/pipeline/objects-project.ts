@@ -14,7 +14,7 @@ import type { Viewport } from '@mk7s/holochart-render';
 import type { CoordinateFrame } from '../contracts.ts';
 import {
   clipLine,
-  lineCrossesSeam,
+  geometryCrossesSeam,
   type ClippedLine,
   type FindSeam,
 } from './objects-clip-lines.ts';
@@ -37,9 +37,7 @@ interface ProjectedDraw {
 
 export interface ProjectedObject {
   readonly root: Group;
-  readonly sources: WeakMap<Object3D, Object3D>;
-  readonly lineIndices: WeakMap<Object3D, number[]>;
-  readonly clippedMeshes: WeakMap<Object3D, ClippedMesh>;
+  readonly sources: WeakMap<Object3D, { object: Object3D; clip?: ClippedLine | ClippedMesh }>;
 }
 
 interface Projection extends ProjectedObject {
@@ -137,13 +135,11 @@ function projectionFor(entry: Anchored, viewport: Viewport): Projection {
     for (const draw of draws.values()) erase(draw);
     projections.delete(entry);
   };
-  const projection = {
+  const projection: Projection = {
     root,
     draws,
     release,
-    sources: new WeakMap<Object3D, Object3D>(),
-    lineIndices: new WeakMap<Object3D, number[]>(),
-    clippedMeshes: new WeakMap<Object3D, ClippedMesh>(),
+    sources: new WeakMap(),
   };
   projections.set(entry, projection);
   // The anchor still owns the source hierarchy. Detaching it also removes the projected
@@ -214,7 +210,7 @@ export function projectObject(
       if (draw) erase(draw);
       draw = makeDraw(source, positions);
       projection.draws.set(source, draw);
-      projection.sources.set(draw.node, source);
+      projection.sources.set(draw.node, { object: source });
     }
 
     const matrix = sourceTransform(source, entry.anchor);
@@ -227,8 +223,8 @@ export function projectObject(
       }
       draw.positions.setXYZ(i, projected.x, projected.y, projected.z);
     }
-    if (fullyVisible && 'isLine' in source && findSeam)
-      fullyVisible = !lineCrossesSeam(source, positions, matrix, findSeam);
+    if (fullyVisible && findSeam && ('isLine' in source || 'isMesh' in source))
+      fullyVisible = !geometryCrossesSeam(source, positions, matrix, findSeam);
     let node = draw.node;
     if (fullyVisible) {
       draw.clipped?.node.removeFromParent();
@@ -241,25 +237,23 @@ export function projectObject(
       if ('isMesh' in source && geometry.hasAttribute('normal')) geometry.computeVertexNormals();
     } else {
       node.removeFromParent();
+      let clip: ClippedLine | ClippedMesh;
       if ('isLine' in source) {
-        const clipped = clipLine(source, positions, matrix, project, draw.clipped, findSeam);
-        if (!draw.clipped) {
-          draw.clipped = clipped;
-          projection.sources.set(clipped.node, source);
-          projection.lineIndices.set(clipped.node, clipped.indices);
-        }
-        node = clipped.node;
+        clip = draw.clipped = clipLine(source, positions, matrix, project, draw.clipped, findSeam);
       } else if ('isMesh' in source) {
-        const clipped = clipMesh(source, positions, matrix, project, draw.clippedMesh);
-        if (!draw.clippedMesh) {
-          draw.clippedMesh = clipped;
-          projection.sources.set(clipped.node, source);
-          projection.clippedMeshes.set(clipped.node, clipped);
-        }
-        node = clipped.node;
+        clip = draw.clippedMesh = clipMesh(
+          source,
+          positions,
+          matrix,
+          project,
+          draw.clippedMesh,
+          findSeam,
+        );
       } else {
         return;
       }
+      node = clip.node;
+      if (!projection.sources.has(node)) projection.sources.set(node, { object: source, clip });
       node.frustumCulled = false;
       if (node.geometry.drawRange.count === 0) {
         node.removeFromParent();

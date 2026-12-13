@@ -8,6 +8,7 @@ import {
   Vector3,
 } from 'three';
 import { clipMesh, remapClippedMeshHit } from './objects-clip-mesh.ts';
+import { geometryCrossesSeam } from './objects-clip-lines.ts';
 
 function frame(point: Vector3, output: Vector3): boolean {
   if (Math.abs(point.x) > 1) return false;
@@ -98,5 +99,36 @@ describe('projected mesh clipping', () => {
     remapClippedMeshHit(faceHit, clipped);
     expect(faceHit.faceIndex).toBe(1);
     expect(faceHit.face).toMatchObject({ a: 3, b: 4, c: 5 });
+  });
+
+  it('splits a face into separate projected polygons at a seam', () => {
+    const points = new Float32BufferAttribute([-1, -1, 0, 1, 0, 0, -1, 1, 0], 3);
+    const geometry = new BufferGeometry().setAttribute('position', points);
+    const mesh = new Mesh(geometry, new MeshBasicMaterial());
+    const findSeam = (a: Vector3, b: Vector3) => (a.x * b.x < 0 ? -a.x / (b.x - a.x) : undefined);
+    const project = (point: Vector3, output: Vector3) => {
+      output.copy(point);
+      if (point.x > 0) output.x -= 10;
+      return true;
+    };
+    const matrix = new Matrix4();
+    expect(geometryCrossesSeam(mesh, points, matrix, findSeam)).toBe(true);
+    const clipped = clipMesh(mesh, points, matrix, project, undefined, findSeam);
+    const output = clipped.node.geometry;
+    const position = output.getAttribute('position');
+    const indices = output.index!.array.slice(0, output.drawRange.count);
+    expect(indices).toHaveLength(9);
+    for (let i = 0; i < indices.length; i += 3) {
+      const xs = Array.from(indices.slice(i, i + 3), (index) => position.getX(index));
+      expect(xs.every((x) => x > -2) || xs.every((x) => x < -8)).toBe(true);
+    }
+    expect(clipped.faces.slice(0, 3)).toEqual(new Uint32Array([0, 0, 0]));
+    expect(geometryCrossesSeam(mesh, points, matrix.makeTranslation(3, 0, 0), findSeam)).toBe(
+      false,
+    );
+
+    const hiddenSide = (point: Vector3, output: Vector3) => point.x <= 0 && project(point, output);
+    const visible = clipMesh(mesh, points, matrix.identity(), hiddenSide, clipped, findSeam);
+    expect(visible.node.geometry.drawRange.count).toBe(6);
   });
 });

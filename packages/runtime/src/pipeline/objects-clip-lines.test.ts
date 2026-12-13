@@ -13,7 +13,7 @@ import {
   Matrix4,
   type Vector3,
 } from 'three';
-import { clipLine, lineCrossesSeam } from './objects-clip-lines.ts';
+import { clipLine, geometryCrossesSeam } from './objects-clip-lines.ts';
 
 function windowProject(point: Vector3, output: Vector3): boolean {
   if (Math.abs(point.x) > 1) return false;
@@ -117,7 +117,7 @@ describe('projected line clipping', () => {
       if (point.x > 0) output.x -= 10;
       return true;
     };
-    expect(lineCrossesSeam(source, positions, matrix, findSeam)).toBe(true);
+    expect(geometryCrossesSeam(source, positions, matrix, findSeam)).toBe(true);
     const clipped = clipLine(source, positions, matrix, project, undefined, findSeam);
     const xs = clipped.node.geometry.getAttribute('position');
     expect(clipped.indices).toEqual([0, 0]);
@@ -128,6 +128,6 @@ describe('projected line clipping', () => {
       -9,
     ]);
     geometry.setDrawRange(0, 1);
-    expect(lineCrossesSeam(source, positions, matrix, findSeam)).toBe(false);
+    expect(geometryCrossesSeam(source, positions, matrix, findSeam)).toBe(false);
   });
 });

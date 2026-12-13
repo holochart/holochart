@@ -1,4 +1,11 @@
-import { LineSegments, Vector3, type BufferAttribute, type Line, type Matrix4 } from 'three';
+import {
+  LineSegments,
+  Vector3,
+  type BufferAttribute,
+  type Line,
+  type Matrix4,
+  type Mesh,
+} from 'three';
 import {
   clipEdge,
   clipGeometry,
@@ -17,7 +24,7 @@ export interface ClippedLine {
 
 export type FindSeam = (first: Vector3, second: Vector3) => number | undefined;
 
-const SEAM_PAD = 1e-8;
+export const SEAM_PAD = 1e-8;
 
 const a = new Vector3();
 const b = new Vector3();
@@ -37,20 +44,24 @@ function visitSegments(
   return 'isLineLoop' in source && end - start > 1 && Boolean(visit(end - 1, start));
 }
 
-export function lineCrossesSeam(
-  source: Line,
+export function geometryCrossesSeam(
+  source: Line | Mesh,
   positions: ClipAttribute,
   matrix: Matrix4,
   findSeam: FindSeam,
 ): boolean {
   const index = source.geometry.index;
-  return primitiveRanges(source, index?.count ?? positions.count).some(({ start, end }) =>
-    visitSegments(source, start, end, (first, second) => {
-      a.fromBufferAttribute(positions, index?.getX(first) ?? first).applyMatrix4(matrix);
-      b.fromBufferAttribute(positions, index?.getX(second) ?? second).applyMatrix4(matrix);
-      return finiteVertex(a) && finiteVertex(b) && findSeam(a, b) !== undefined;
-    }),
-  );
+  const crosses = (first: number, second: number): boolean => {
+    a.fromBufferAttribute(positions, index?.getX(first) ?? first).applyMatrix4(matrix);
+    b.fromBufferAttribute(positions, index?.getX(second) ?? second).applyMatrix4(matrix);
+    return findSeam(a, b) !== undefined;
+  };
+  return primitiveRanges(source, index?.count ?? positions.count).some(({ start, end }) => {
+    if ('isLine' in source) return visitSegments(source, start, end, crosses);
+    for (let i = start; i + 2 < end; i += 3)
+      if (crosses(i, i + 1) || crosses(i + 1, i + 2) || crosses(i + 2, i)) return true;
+    return false;
+  });
 }
 
 /** Emit the independent segments of a partially visible line without joining through hidden values. */

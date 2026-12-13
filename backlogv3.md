@@ -502,7 +502,10 @@ remains experimental while V2-B8 is open.
 - [x] Split data-sized lines at the antimeridian of a world map, including after projection
       rotation. Chromium verified both visible pieces, source picking, and PNG/SVG output.
       An oblique projection case passed in unit tests.
-- [ ] Split mesh faces at map seams.
+- [x] Split mesh faces at the antimeridian of a world map. The two polygons retain their source
+      face for picking and draw separately in PNG and SVG.
+- [ ] Handle interrupted projection cuts and mesh faces that cross both the antimeridian and
+      the viewport edge in a single face.
 - [x] Document it and write the stub page with three examples: a custom glyph, an annotation
       model, a terrain under a `scatter3d`. The page is `apps/docs/customization/three-objects.md`.
       The examples are `examples/three-objects/{custom-glyph,annotation-model,terrain}.ts`.

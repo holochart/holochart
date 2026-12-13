@@ -162,11 +162,14 @@ export function pickObjects(
         data = [(p.x - t.offsetX) / t.scaleX, (p.y - t.offsetY) / t.scaleY];
         if (viewport.kind === '3d') data.push((p.z - (t.offsetZ ?? 0)) / (t.scaleZ ?? 1));
       }
-      const indices = projected?.lineIndices.get(hit.object);
-      if (indices && hit.index !== undefined) hit.index = indices[hit.index / 2];
-      const mesh = projected?.clippedMeshes.get(hit.object);
-      if (mesh) remapClippedMeshHit(hit, mesh);
-      hit.object = projected?.sources.get(hit.object) ?? hit.object;
+      const source = projected?.sources.get(hit.object);
+      const clip = source?.clip;
+      if (clip) {
+        if ('indices' in clip) {
+          if (hit.index !== undefined) hit.index = clip.indices[hit.index / 2];
+        } else remapClippedMeshHit(hit, clip);
+      }
+      hit.object = source?.object ?? hit.object;
       hits.push({ object: entry.object, hit, data });
     }
   }

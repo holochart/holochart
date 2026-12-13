@@ -435,6 +435,47 @@ test('a geographic line splits at the map seam as the central meridian changes',
     });
 });
 
+test('a geographic mesh keeps separate pickable faces on both sides of a map seam', async ({
+  page,
+}) => {
+  await openInteraction(page, '_dev/interaction-geo');
+  await addRegion(
+    page,
+    'geo',
+    [0, 0],
+    [
+      [165, -20],
+      [195, 0],
+      [165, 20],
+    ],
+  );
+  const east = await geoProject(page, [175, 0]);
+  const west = await geoProject(page, [-175, 0]);
+  const center = await geoProject(page, [0, 0]);
+  await expect
+    .poll(() => pickedRegion(page, east))
+    .toEqual({
+      data: [expect.closeTo(175), expect.closeTo(0)],
+      original: true,
+    });
+  expect(await pickedRegion(page, west)).toEqual({
+    data: [expect.closeTo(-175), expect.closeTo(0)],
+    original: true,
+  });
+  expect(await pickedRegion(page, center)).toBeUndefined();
+  await expectMagentaExport(page, east);
+  await expectMagentaSvg(page, west);
+
+  await callChart(page, 'relayout', { 'geo.projection.rotation.lon': 180 });
+  const rotated = await geoProject(page, [175, 0]);
+  await expect
+    .poll(() => pickedRegion(page, rotated))
+    .toEqual({
+      data: [expect.closeTo(175), expect.closeTo(0)],
+      original: true,
+    });
+});
+
 for (const geo of ['globe', 'globe3d']) {
   test(`partially visible lines survive the horizon in ${geo}`, async ({ page }) => {
     await openInteraction(page, '_dev/interaction-geo', { geo });
