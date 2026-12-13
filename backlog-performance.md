@@ -357,7 +357,7 @@ Deferring those chart bytes depends on PL-R6 and PL-B1.
 Acceptance: a line chart page loads at most two scripts (core, plus none or one add-on) and
 transfers ≤ 70% of today's bytes, measured by PL-M1.
 
-### PL-B2 — The default font: smaller, one fetch, not blocking · P0 · S · 🟡 Browser pilot verified, default delivery open (2026-12-13)
+### PL-B2 — The default font: smaller, one fetch, not blocking · P0 · S · 🟡 One-transfer pilot verified, CSP parity open (2026-12-13)
 
 - [ ] Fetch the font once, and share the bytes between the CSS `FontFace` used for text
       measurement and the text worker. Today it is requested twice.
@@ -390,6 +390,20 @@ engines under the no-blob policy. The sampled Canvas text widths matched the ful
 with 826–967 differing pixels per 540 × 360 screenshot. Glyph fallback, visual parity
 and first-frame readiness remain open. Decision 5 still governs a fallback that changes
 the default first frame.
+
+**Shared font bytes (2026-12-13).** A classic-script prototype supplied the same fetched
+buffer to the CSS face and Troika's font cache while keeping the original font URL as the
+cache key. Chromium, Firefox and WebKit each requested the regular face once with
+`Cache-Control: no-store`, both with the text worker and with main-thread typesetting.
+Sampled text widths matched in all three engines. Chromium and Firefox screenshots were
+identical. WebKit differed by 10 of 194,400 pixels in the sample.
+
+With `font-src 'none'` and `connect-src 'self'`, the current CSS face was denied in all
+three browsers. The binary prototype registered it. Preserving the font policy remains
+open for the default delivery path. Starting the existing URL loads in parallel still
+transferred two copies with `no-store`. It also produced a second immutable request in
+Firefox's XMLHttpRequest case, and WebKit retained two immutable transfers whether the
+raw request ran on the main thread or in the worker.
 
 ### PL-B3 — Serve it well: compression, preload, CDN guidance · P1 · S
 
