@@ -363,18 +363,44 @@ export function renderMarkdown(report: CompareReport): string {
       if (hover.length === 0) return [];
       const hits = hover.reduce((n, run) => n + run.samplesMs.length, 0);
       const attempts = hover.reduce((n, run) => n + run.attempts, 0);
+      const startup = median(hover.map((run) => run.firstResponseMs));
       return [
-        `| ${LIBRARY_LABELS[library]} | ${cell(summarize(runs), 'hoverMs', 'ms')} | ${hits} / ${attempts} |`,
+        `| ${LIBRARY_LABELS[library]} | ${cell(summarize(runs), 'hoverMs', 'ms')} | ${hits} / ${attempts} | ${startup === null ? '—' : `${startup.toFixed(2)} ms`} |`,
       ];
     });
     if (hoverRows.length) {
       out.push(
         '',
-        'Hover latency measures from pointer event dispatch to the built-in hover event before the drag.',
+        'Hover latency measures from pointer event dispatch to the built-in hover event before the drag. First response includes startup and any pointer retries.',
         '',
-        '| Library | Hover event latency | Probes answered |',
-        '| --- | --- | --- |',
+        '| Library | Warm hover event latency | Warm probes answered | First hover response |',
+        '| --- | --- | --- | --- |',
         ...hoverRows,
+      );
+    }
+    const gpuRows = scenario.libraries.flatMap(({ library, runs }) => {
+      const measured = runs.flatMap((run) =>
+        !isFailure(run) && run.gpuMemory ? [run.gpuMemory] : [],
+      );
+      const regions = new Set(measured.flatMap((run) => Object.keys(run)));
+      return [...regions].sort().flatMap((region) => {
+        const values = measured.flatMap((run) => (run[region] ? [run[region]] : []));
+        if (!values.some(({ beforeBytes, firstDrawBytes }) => beforeBytes || firstDrawBytes))
+          return [];
+        const mib = (bytes: number[]) => `${(median(bytes)! / 2 ** 20).toFixed(2)} MiB`;
+        return [
+          `| ${LIBRARY_LABELS[library]} | ${region} | ${mib(values.map((r) => r.beforeBytes))} | ${mib(values.map((r) => r.firstDrawBytes))} | ${mib(values.map((r) => r.firstDrawBytes - r.beforeBytes))} |`,
+        ];
+      });
+    });
+    if (gpuRows.length) {
+      out.push(
+        '',
+        'Linux DRM resident buffer memory for the browser GPU process includes its compositor and driver buffers. Change is the median difference within each run.',
+        '',
+        '| Library | DRM region | Before draw | First draw | Change |',
+        '| --- | --- | --- | --- | --- |',
+        ...gpuRows,
       );
     }
     out.push('');
@@ -383,7 +409,7 @@ export function renderMarkdown(report: CompareReport): string {
   out.push('## Not measured yet');
   out.push('');
   out.push(
-    '- Hover latency beyond the heatmap event probes, selection, and memory on the GPU.\n' +
+    '- Hover latency for chart families without event probes, selection, and GPU memory where the driver does not expose resident buffer counters.\n' +
       '- Machines other than this one: an integrated-graphics laptop and a phone (backlogv3 V3-W1).\n' +
       '- ECharts and Chart.js, which the "Why Holochart" feature matrix compares without numbers.',
   );

@@ -82,8 +82,10 @@ export interface RunResult {
   wheel: FrameStats | null;
   wheelSettleMs: number | null;
   stream: StreamResult | null;
-  /** Dispatch-to-hover-event timings and probe count. Absent for scenarios with no hover probe. */
-  hover?: { samplesMs: number[]; attempts: number };
+  /** Dispatch-to-hover-event timings after warmup. First response includes any startup retries. */
+  hover?: { samplesMs: number[]; attempts: number; firstResponseMs?: number | null };
+  /** Resident buffer bytes in the benchmark browser's GPU process, by Linux DRM memory region. */
+  gpuMemory?: Record<string, { beforeBytes: number; firstDrawBytes: number }>;
   /** Scrolling the page from top to bottom (dashboards). Absent in results saved before it. */
   scroll?: FrameStats | null;
   /** Bytes of every file the page fetched for the library (scripts, fonts, workers). */

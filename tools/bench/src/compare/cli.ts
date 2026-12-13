@@ -25,6 +25,7 @@ import { parseArgs } from 'node:util';
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 import { chromium, errors, type Browser, type Page } from '@playwright/test';
 import * as prettier from 'prettier';
+import { gpuMemoryBetween, gpuSnapshot } from './gpu-memory.ts';
 import {
   D3,
   ensureVendored,
@@ -230,10 +231,11 @@ async function wheel(page: Page, cx: number, cy: number): Promise<void> {
   }
 }
 
-/** Probe the built-in hover event at occupied pixels before the drag changes the heatmap view. */
-async function measureHeatmapHover(
+/** Probe the built-in hover event at occupied pixels before the first drag changes the view. */
+async function measureHover(
   page: Page,
-  library: 'holochart' | 'plotly',
+  library: 'holochart' | 'plotly' | 'plotly-gl',
+  probes: readonly [number, number][],
   width: number,
   height: number,
 ): Promise<NonNullable<RunResult['hover']>> {
@@ -243,14 +245,21 @@ async function measureHeatmapHover(
       removeListener(event: 'plotly_hover', listener: () => void): void;
     };
     const el = document.querySelector<HoverGraphDiv>('#charts > div');
-    if (!el) throw new Error('The heatmap graph div is missing.');
+    if (!el) throw new Error('The graph div is missing.');
     const samplesMs: number[] = [];
     let start: number | undefined;
+    let firstMove: number | undefined;
+    let firstResponseMs: number | null = null;
     const pointer = () => {
       start = performance.now();
+      firstMove ??= start;
     };
     const hover = () => {
-      if (start !== undefined) samplesMs.push(performance.now() - start);
+      if (start !== undefined) {
+        const now = performance.now();
+        samplesMs.push(now - start);
+        firstResponseMs ??= now - firstMove!;
+      }
       start = undefined;
     };
     let unsubscribe: () => void;
@@ -259,7 +268,7 @@ async function measureHeatmapHover(
         | { getChart(el: HTMLElement): { on(event: 'hover', listener: () => void): () => void } }
         | undefined;
       const chart = hc?.getChart(el);
-      if (!chart) throw new Error('The Holochart heatmap is missing.');
+      if (!chart) throw new Error('The Holochart instance is missing.');
       unsubscribe = chart.on('hover', hover);
     } else {
       el.on('plotly_hover', hover);
@@ -268,31 +277,60 @@ async function measureHeatmapHover(
     el.addEventListener('pointermove', pointer, true);
     return {
       samplesMs,
+      get firstResponseMs() {
+        return firstResponseMs;
+      },
       stop() {
         el.removeEventListener('pointermove', pointer, true);
         unsubscribe();
       },
     };
   }, library);
+  const moveTo = async ([x, y]: [number, number]) => {
+    await page.mouse.move(width + 8, height + 8);
+    await page.mouse.move(x, y);
+  };
+  const waitForHit = async (count: number, timeout: number): Promise<boolean> => {
+    try {
+      const hit = await page.waitForFunction(
+        ({ tracker, count }) => tracker.samplesMs.length >= count,
+        { tracker, count },
+        { timeout },
+      );
+      await hit.dispose();
+      return true;
+    } catch (error) {
+      if (error instanceof errors.TimeoutError) return false;
+      throw error;
+    }
+  };
   let attempts = 0;
   try {
-    for (let i = 0; i < 12; i++) {
-      attempts++;
-      await page.mouse.move(width * (0.35 + i * 0.025), height * (i % 2 === 0 ? 0.45 : 0.55));
-      try {
-        const hit = await page.waitForFunction(
-          ({ tracker, attempts }) => tracker.samplesMs.length >= attempts,
-          { tracker, attempts },
-          { timeout: 1000 },
-        );
-        await hit.dispose();
-      } catch (error) {
-        // Stop after a miss so a late reply cannot be attributed to the next probe.
-        if (error instanceof errors.TimeoutError) break;
-        throw error;
+    // Holochart builds a large spatial index on the first move. Retry input while it prepares,
+    // and keep that startup time separate from steady hover event latency for every library.
+    const deadline = performance.now() + 15_000;
+    let ready = false;
+    do {
+      await moveTo(probes[0]!);
+      ready = await waitForHit(1, 500);
+    } while (!ready && performance.now() < deadline);
+    const firstResponseMs = await tracker.evaluate((state) => {
+      state.samplesMs.length = 0;
+      return state.firstResponseMs;
+    });
+    if (ready) {
+      for (const point of probes) {
+        await moveTo(point);
+        attempts++;
+        // Stop on a warm miss so a late reply cannot be attributed to the next probe.
+        if (!(await waitForHit(attempts, 3000))) break;
       }
     }
-    return { attempts, samplesMs: await tracker.evaluate((state) => state.samplesMs) };
+    return {
+      firstResponseMs,
+      attempts,
+      samplesMs: await tracker.evaluate((state) => state.samplesMs),
+    };
   } finally {
     await tracker.evaluate((state) => state.stop());
     await tracker.dispose();
@@ -334,6 +372,7 @@ async function runOnce(scenario: Scenario, library: LibraryId): Promise<RunResul
       width: scenario.width ?? 1000,
       height: scenario.height ?? 600,
     };
+    const gpuBefore = await gpuSnapshot(browser);
     const mount = await withTimeout(
       page.evaluate(
         (r) => (window.__compare as NonNullable<Window['__compare']>).mount(r),
@@ -351,11 +390,17 @@ async function runOnce(scenario: Scenario, library: LibraryId): Promise<RunResul
       stream: null,
       fetched: [],
     };
+    if (gpuBefore) {
+      const memory = gpuMemoryBetween(gpuBefore, await gpuSnapshot(browser));
+      if (memory) result.gpuMemory = memory;
+    }
     const cx = request.width / 2;
     const cy = request.height / 2;
 
-    if (scenario.chart.kind === 'heatmap' && (library === 'holochart' || library === 'plotly')) {
-      result.hover = await measureHeatmapHover(page, library, request.width, request.height);
+    if (library === 'holochart' || library === 'plotly' || library === 'plotly-gl') {
+      const points = await page.evaluate(() => window.__compare!.hoverProbes());
+      if (points.length)
+        result.hover = await measureHover(page, library, points, request.width, request.height);
     }
 
     if (scenario.interact) {

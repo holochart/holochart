@@ -61,6 +61,24 @@ function fixture(): CompareReport {
 }
 
 describe('comparison report', () => {
+  it('shows median within-run GPU memory changes and omits unused regions', () => {
+    const first = run(250, 60);
+    const second = run(250, 60);
+    const third = run(250, 60);
+    const mib = 2 ** 20;
+    first.gpuMemory = {
+      vram: { beforeBytes: 30 * mib, firstDrawBytes: 50 * mib },
+      cpu: { beforeBytes: 0, firstDrawBytes: 0 },
+    };
+    second.gpuMemory = { vram: { beforeBytes: 10 * mib, firstDrawBytes: 30 * mib } };
+    third.gpuMemory = { vram: { beforeBytes: 40 * mib, firstDrawBytes: 35 * mib } };
+    const report = fixture();
+    report.scenarios[0]!.libraries[0]!.runs = [first, second, third];
+    const markdown = renderMarkdown(report);
+    expect(markdown).toContain('| Holochart | vram | 30.00 MiB | 35.00 MiB | 20.00 MiB |');
+    expect(markdown).not.toContain('| Holochart | cpu |');
+  });
+
   it('medians ignore missing values and average the middle pair', () => {
     expect(median([3, null, 1, 2])).toBe(2);
     expect(median([4, 1, 3, 2])).toBe(2.5);
@@ -112,12 +130,12 @@ describe('comparison report', () => {
   it('reports hover latency alongside the number of probes answered', () => {
     const report = fixture();
     const measured = run(300, 60);
-    measured.hover = { samplesMs: [2, 4], attempts: 2 };
+    measured.hover = { samplesMs: [2, 4], attempts: 2, firstResponseMs: 497.2 };
     const missed = run(300, 60);
     missed.hover = { samplesMs: [], attempts: 1 };
     report.scenarios[0]!.libraries[0]!.runs = [measured, missed];
     const md = renderMarkdown(report);
-    expect(md).toContain('| Holochart | 3.0 ms | 2 / 3 |');
+    expect(md).toContain('| Holochart | 3.0 ms | 2 / 3 | 497.20 ms |');
     expect(md).not.toContain('| plotly.js | – | 0 / 0 |');
   });
 });

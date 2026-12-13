@@ -23,6 +23,7 @@ import type {
   Stats,
   StreamResult,
 } from './types.ts';
+import type { Chart } from '../../../../packages/runtime/src/chart.ts';
 
 type Fig = {
   data: Record<string, unknown>[];
@@ -50,6 +51,7 @@ type D3 = any;
 
 interface CompareApi {
   mount(request: MountRequest): Promise<MountResult>;
+  hoverProbes(): [number, number][];
   startFrames(): void;
   stopFrames(): FrameStats;
   settle(): Promise<number>;
@@ -60,7 +62,7 @@ interface CompareApi {
 declare global {
   interface Window {
     __compare?: CompareApi;
-    Holochart?: PlotlyLike;
+    Holochart?: PlotlyLike & { getChart(el: HTMLElement): Chart | undefined };
     Plotly?: PlotlyLike;
     d3?: D3;
     gc?: () => void;
@@ -670,6 +672,7 @@ declare global {
     chart: ChartSpec;
     d3?: D3Chart;
     walk?: GeneratedData['walk'];
+    hoverData?: [number, number][];
   } | null = null;
 
   function container(width: number, height: number): HTMLElement {
@@ -726,6 +729,18 @@ declare global {
     const firstDrawMs = performance.now() - t0;
     await nextFrame();
     const after = heapMB();
+    if (
+      current &&
+      (library === 'holochart' || library.startsWith('plotly')) &&
+      (chart.kind === 'line' || (chart.kind === 'scatter' && !chart.aggregate))
+    ) {
+      const { x, y } = (chart.kind === 'line' ? data.walk : data.points)!;
+      const count = Math.min(12, x.length);
+      current.hoverData = Array.from({ length: count }, (_, i) => {
+        const sample = Math.floor(((i + 0.5) * x.length) / count);
+        return [x[sample]!, y[sample]!];
+      });
+    }
     return {
       generateMs,
       firstDrawMs,
@@ -733,6 +748,38 @@ declare global {
       contextsLost,
       webglCanvases: glContexts.filter((gl) => !gl.isContextLost()).length,
     };
+  }
+
+  /** Real data positions in the initial plot rather than empty screen positions on sparse traces. */
+  function hoverProbes(): [number, number][] {
+    if (!current) return [];
+    const { library, el, chart, hoverData } = current;
+    if (library === 'd3-svg' || library === 'd3-canvas') return [];
+    const { left, top, width, height } = el.getBoundingClientRect();
+    if (chart.kind === 'heatmap')
+      return Array.from({ length: 12 }, (_, i) => [
+        left + width * (0.35 + i * 0.025),
+        top + height * (i % 2 === 0 ? 0.45 : 0.55),
+      ]);
+    if (!hoverData) return [];
+    if (library === 'holochart') {
+      const subplot = window.Holochart?.getChart(el)?.subplots.get('xy');
+      if (!subplot) throw new Error('The Holochart subplot is missing.');
+      const { rect, transform } = subplot;
+      return hoverData.map(([x, y]) => [
+        left + rect.x + transform.offsetX + transform.scaleX * x,
+        top + rect.y + rect.height - (transform.offsetY + transform.scaleY * y),
+      ]);
+    }
+    // The pinned Plotly runner has no public data-to-pixel helper. Its live linear axes account
+    // for autorange and margins, so these probes use the same data rows as Holochart.
+    type Axis = { _offset: number; l2p(value: number): number };
+    const axes = (el as HTMLElement & { _fullLayout?: { xaxis: Axis; yaxis: Axis } })._fullLayout;
+    if (!axes) throw new Error('The Plotly subplot is missing.');
+    return hoverData.map(([x, y]) => [
+      left + axes.xaxis._offset + axes.xaxis.l2p(x),
+      top + axes.yaxis._offset + axes.yaxis.l2p(y),
+    ]);
   }
 
   let frameTimes: number[] = [];
@@ -846,5 +893,5 @@ declare global {
     return frameStats(times);
   }
 
-  window.__compare = { mount, startFrames, stopFrames, settle, stream, scroll };
+  window.__compare = { mount, hoverProbes, startFrames, stopFrames, settle, stream, scroll };
 })();
