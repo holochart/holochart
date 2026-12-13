@@ -295,8 +295,10 @@ V2-C3 (marker density aggregation) is P1 in v2. Here it is the headline.
       that an empty pixel clears a retained selection. All 20 focused interaction tests and the
       density visual check passed. The classic script returned the clicked bin with zero source
       rows. The core-plus-scatter bundle measured 163,746 bytes against its 163,750-byte limit.
-- The broader visual run also flagged `decisiontree/light`. The same 17,275-pixel
-  difference reproduced on the pre-density commit `4c108791`.
+      The full Chromium interaction run passed 695 tests and skipped two. The graph worker
+      byte-comparison case timed out during browser context setup and passed on its own.
+      The full visual run passed 968 examples and skipped 105. Its one failure, `decisiontree/light`,
+      had the same 17,275-pixel difference reproduced on pre-density commit `4c108791`.
 - The full Chromium interaction run for unpaged hover passed 693 tests with 2 skipped.
 - [x] Scatter density pages position buffers by visible range above 16,777,216 points. It keeps up
       to 64 MiB of GPU position buffers per trace and skips pages outside the view. The full source
