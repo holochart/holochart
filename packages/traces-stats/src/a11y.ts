@@ -164,10 +164,7 @@ interface ImageGrid {
   readonly yEdges: readonly [number, number];
 }
 
-interface VisibleCenters {
-  readonly length: number;
-  at(index: number): number;
-}
+type VisibleCenters = Pick<readonly number[], 'length' | 'at'>;
 
 /** Cells in view along `axis`, in screen order (`flip` −1: from the top). */
 function inView(centers: ArrayLike<number>, axis: AxisInfo, flip: 1 | -1): VisibleCenters {
@@ -187,9 +184,10 @@ function imageCenters(
   flip: 1 | -1,
 ): VisibleCenters {
   const span = end - edge;
-  if (!span || !count) return { length: 0, at: () => NaN };
-  const first = ((scale.p2l(0) - edge) / span) * count - 0.5;
-  const last = ((scale.p2l(scale.length) - edge) / span) * count - 0.5;
+  if (!span || !count) return [];
+  const [start, stop] = scale.range;
+  const first = ((start - edge) / span) * count - 0.5;
+  const last = ((stop - edge) / span) * count - 0.5;
   const lo = Math.max(0, Math.ceil(Math.min(first, last)));
   const hi = Math.min(count - 1, Math.floor(Math.max(first, last)));
   const forward = flip * (last - first) > 0;
@@ -228,7 +226,7 @@ export const grid = (): TraceA11yParts => {
         at(k) {
           if (!(k >= 0 && k < n)) return undefined;
           const c = k % columns;
-          const query = queryAt(ctx, cols.at(c), rows.at((k - c) / columns), 'closest');
+          const query = queryAt(ctx, cols.at(c)!, rows.at((k - c) / columns)!, 'closest');
           // A gap that is not hovered (`hoverongaps: false`) is still a stop: its position.
           const p: HoverPoint = hover(calc, trace, query, ctx)[0] ?? {
             pointIndex: k,

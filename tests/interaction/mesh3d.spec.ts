@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { events, openInteraction, waitForEvent } from './helpers.ts';
+import { anchor, press, tabIntoChart, trackAnchors } from './keyboard-helpers.ts';
 
 /**
  * `mesh3d` hover on `_dev/interaction-mesh3d` (plan E14.4, E20.4), after plotly.js
@@ -119,4 +120,43 @@ test('contour.show draws the level set through the hovered vertex while hovering
   await page.mouse.move(5, 5);
   await expect(labels(page)).toHaveCount(0);
   await expect.poll(() => contourSegments(page)).toBe(0);
+});
+
+test('mesh keyboard stops visit vertices and colored triangles', async ({ page }) => {
+  await trackAnchors(page);
+  await tabIntoChart(page);
+  expect(await press(page, 'ArrowRight')).toBe('vertex: x: 0, y: 0, z: 0, a, point 1 of 5.');
+  expect(await press(page, 'End')).toBe('vertex: x: 2, y: 2, z: 3, apex, point 5 of 5.');
+  expect(await press(page, 'PageDown')).toBe('cell: cell 0: 1, point 1 of 5.');
+  const actual = await anchor(page);
+  const centroid = await aim(page, 1, [2, 2 / 3, 1]);
+  expect(actual.x).toBeCloseTo(centroid.x);
+  expect(actual.y).toBeCloseTo(centroid.y);
+  expect(await press(page, 'ArrowRight')).toBe('cell: cell 1: 2, point 2 of 5.');
+});
+
+test('mesh keyboard stops exclude vertices that belong to no usable triangle', async ({ page }) => {
+  await page.evaluate(async () => {
+    const { chart } = (
+      window as unknown as {
+        __interaction: { chart: { react(figure: object): Promise<unknown> } };
+      }
+    ).__interaction;
+    await chart.react({
+      data: [
+        {
+          type: 'mesh3d',
+          name: 'Mesh',
+          x: [0, 1, 0, 8, null],
+          y: [0, 0, 1, 8, 9],
+          z: [0, 0, 0, 1, 2],
+          i: [0, 3],
+          j: [1, 4],
+          k: [2, 1],
+        },
+      ],
+    });
+  });
+  await tabIntoChart(page);
+  expect(await press(page, 'End')).toBe('Mesh: x: 0, y: 1, z: 0, point 3 of 3.');
 });

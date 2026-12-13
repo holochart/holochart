@@ -401,6 +401,26 @@ test('script build: 3D and 2D keyboard access use their own bundles', async ({ p
   await expect(live).toHaveText('Heights: x: 1, y: 1, z: 4, point 4 of 4.');
   expect(keyboardRequests()).toEqual([]);
 
+  await draw([
+    {
+      type: 'mesh3d',
+      name: 'Cells',
+      x: [0, 1, 0],
+      y: [0, 0, 1],
+      z: [0, 0, 1],
+      i: [0],
+      j: [1],
+      k: [2],
+      intensitymode: 'cell',
+      intensity: [8],
+      hovertemplate: 'Intensity %{intensity}<extra></extra>',
+    },
+  ]);
+  await page.locator('.holochart-focus').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(live).toHaveText('Cells: Intensity 8, point 1 of 1.');
+  expect(keyboardRequests()).toEqual([]);
+
   await draw([{ type: 'sunburst', labels: ['A', 'B'], parents: ['', 'A'], values: [2, 1] }]);
   await page.locator('.holochart-focus').focus();
   await page.keyboard.press('ArrowRight');

@@ -5,6 +5,7 @@ import {
   traceNameText,
   type TraceA11yParts,
 } from '@mk7s/holochart-runtime';
+import { sceneExtent } from './scene/axes.ts';
 import { sceneCameraPayload } from './scene/camera.ts';
 import { applyMotion } from './scene/controls.ts';
 import { sceneAxisHoverText } from './scene/hover.ts';
@@ -37,6 +38,7 @@ export const sceneKit = [
   countText,
   formatPlainNumber,
   traceNameText,
+  sceneExtent,
 ] as const;
 
 /**
