@@ -6,7 +6,7 @@
  *   around the scene, ↑ / ↓ over it; free orbit with `dragmode: 'orbit'`, else a turntable), `+` /
  *   `-` move it in and out, `0` resets it to the first drawn view, each committed like a drag (a
  *   GUI relayout of `scene.camera`).
- * - Keyboard stops of `scatter3d` and `bar3d`: points and bars in data order, labelled like hover.
+ * - Keyboard stops of `scatter3d`, `bar3d` and `cone`: items in data order, labelled like hover.
  * - Descriptions of every 3D trace (`scatter3d`, `surface`, `bar3d`, `cone`, `streamtube`,
  *   `isosurface`, `volume`, `mesh3d`): what is drawn and the box it spans, formatted like the
  *   scene's axes (the traces show the generic line until this code is there).
@@ -14,7 +14,7 @@
  * This file imports types only: the loaders hand over the functions it needs, so the chunk shares
  * no module with the package (an app's bundler adds no shared chunk for it).
  */
-import type { FullTrace } from '@mk7s/holochart-core';
+import type { FullLayout, FullTrace } from '@mk7s/holochart-core';
 import type {
   accessibleText,
   countText,
@@ -31,6 +31,7 @@ import type {
 import type { Bar3dCalc } from './bar3d/calc.ts';
 import type { bar3dHoverPoint } from './bar3d/hover.ts';
 import type { ConeCalc } from './cone/calc.ts';
+import type { coneHoverPoint } from './cone/hover.ts';
 import type { IsoCalc } from './isosurface/calc.ts';
 import type { Mesh3dCalc } from './mesh3d/calc.ts';
 import type { Scatter3dCalc } from './scatter3d/calc.ts';
@@ -241,15 +242,27 @@ function sceneStops(
   };
 }
 
-/** The parts of `scatter3d`: the scene's, and its points in data order as keyboard stops. */
-export const scatter3d = (point: typeof scatter3dHoverPoint, ...kit: SceneKit): TraceA11yParts => {
+/** The scene's view and description, plus the trace's indexed keyboard stops. */
+function sceneItemParts<Calc>(
+  name: string,
+  kit: SceneKit,
+  point: (
+    pick: ScenePicks,
+    calc: Calc,
+    trace: FullTrace,
+    index: number,
+    layout: FullLayout,
+  ) => HoverPoint | undefined,
+  count: (calc: Calc) => number,
+  valid: (calc: Calc, index: number) => boolean,
+): TraceA11yParts {
   const parts = scene(...kit);
   return {
     ...parts,
-    scatter3d: {
-      ...parts['scatter3d'],
+    [name]: {
+      ...parts[name],
       keyboardPoints(
-        calc: Scatter3dCalc,
+        calc: Calc,
         trace: FullTrace,
         { fullLayout, height = 0 }: HoverContext,
       ): KeyboardStops | undefined {
@@ -258,41 +271,50 @@ export const scatter3d = (point: typeof scatter3dHoverPoint, ...kit: SceneKit): 
         return sceneStops(
           s,
           height,
-          calc.length,
-          (i) => Number.isFinite(calc.x[i]! + calc.y[i]! + calc.z[i]!),
-          (pick, i) => point(pick, calc, trace, i, fullLayout, 0),
-        );
-      },
-    },
-  };
-};
-
-/** The parts of `bar3d`: the scene's, and its bars in data order as keyboard stops. */
-export const bar3d = (point: typeof bar3dHoverPoint, ...kit: SceneKit): TraceA11yParts => {
-  const parts = scene(...kit);
-  return {
-    ...parts,
-    bar3d: {
-      ...parts['bar3d'],
-      keyboardPoints(
-        calc: Bar3dCalc,
-        trace: FullTrace,
-        { fullLayout, height = 0 }: HoverContext,
-      ): KeyboardStops | undefined {
-        const s = kit[0](fullLayout, trace);
-        if (!s) return undefined;
-        return sceneStops(
-          s,
-          height,
-          calc.count,
-          (i) =>
-            Number.isFinite(calc.x[i]!) &&
-            Number.isFinite(calc.y[i]!) &&
-            Number.isFinite(calc.value[i]!) &&
-            Number.isFinite(Math.max(calc.bottomL[i]!, calc.topL[i]!)),
+          count(calc),
+          (i) => valid(calc, i),
           (pick, i) => point(pick, calc, trace, i, fullLayout),
         );
       },
     },
   };
-};
+}
+
+/** The scene and keyboard stops of `scatter3d`. */
+export const scatter3d = (point: typeof scatter3dHoverPoint, ...kit: SceneKit): TraceA11yParts =>
+  sceneItemParts(
+    'scatter3d',
+    kit,
+    point,
+    (calc) => calc.length,
+    (calc, i) => Number.isFinite(calc.x[i]! + calc.y[i]! + calc.z[i]!),
+  );
+
+/** The scene and keyboard stops of `bar3d`. */
+export const bar3d = (point: typeof bar3dHoverPoint, ...kit: SceneKit): TraceA11yParts =>
+  sceneItemParts(
+    'bar3d',
+    kit,
+    point,
+    (calc) => calc.count,
+    (calc, i) =>
+      Number.isFinite(calc.x[i]!) &&
+      Number.isFinite(calc.y[i]!) &&
+      Number.isFinite(calc.value[i]!) &&
+      Number.isFinite(Math.max(calc.bottomL[i]!, calc.topL[i]!)),
+  );
+
+/** The scene and keyboard stops of `cone`. */
+export const cone = (point: typeof coneHoverPoint, ...kit: SceneKit): TraceA11yParts =>
+  sceneItemParts(
+    'cone',
+    kit,
+    point,
+    (calc) => calc.count,
+    (calc, i) =>
+      Number.isFinite(calc.x[i]!) &&
+      Number.isFinite(calc.y[i]!) &&
+      Number.isFinite(calc.z[i]!) &&
+      Number.isFinite(calc.norm[i]!) &&
+      calc.norm[i]! > 0,
+  );
