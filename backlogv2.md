@@ -2535,6 +2535,11 @@ usable triangles. The 30-case keyboard and hover regression passed in Chromium, 
 3D keyboard fixture passed in Chromium and WebKit. The combined ESM trace accessibility chunk
 measured 4,587 bytes gzipped and the classic 3D add-on measured 120,602 bytes.
 
+**Streamtube navigation (2026-12-12).** Each drawn tube exposes a stop at its first sample.
+The live region reads the existing vector-field hover label, including `norm`, `divergence` and
+custom templates when configured. The combined ESM trace accessibility chunk measured 4,587
+bytes gzipped and the classic 3D add-on measured 120,672 bytes.
+
 Acceptance: every registered trace type has a keyboard spec, and the stated WCAG 2.1 AA claim
 names what was tested.
 

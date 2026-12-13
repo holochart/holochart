@@ -14,14 +14,14 @@
 import type { TraceModule } from '@mk7s/holochart-runtime';
 import { coloraxisLayoutSchema } from '@mk7s/holochart-traces-basic';
 import { supplyTraceColoraxisDefaults, traceColorbar } from '../mesh3d/colors.ts';
-import { sceneA11y } from '../a11y-loader.ts';
+import { lazyA11y, sceneKit } from '../a11y-loader.ts';
 import { sceneCrossTraceLayout, sceneSubplotDomain } from '../scene/layout.ts';
 import { streamtubeAttributes } from './attributes.ts';
 import type { StreamtubeCalc } from './calc.ts';
 import { calcStreamMaybeAsync, useStreamWorker } from './pending.ts';
 import { cachedStreamNormExtent, streamtubeNormExtent } from './extents.ts';
 import { supplyStreamtubeDefaults } from './defaults.ts';
-import { streamtubeHoverPoints } from './hover.ts';
+import { streamtubeHoverItems, streamtubeHoverPoints } from './hover.ts';
 import { StreamtubeView } from './plot.ts';
 
 export const streamtube: TraceModule<StreamtubeCalc, typeof streamtubeAttributes.children> = {
@@ -53,7 +53,7 @@ export const streamtube: TraceModule<StreamtubeCalc, typeof streamtubeAttributes
   crossTraceLayout: sceneCrossTraceLayout,
   calc: calcStreamMaybeAsync,
   plot: { create: (ctx) => new StreamtubeView(ctx) },
-  a11y: sceneA11y,
+  a11y: /* @__PURE__ */ lazyA11y('sceneRegions', 'streamtube', streamtubeHoverItems, ...sceneKit),
   hoverPoints: streamtubeHoverPoints,
   eventData: (calc, _trace, i) => ({ norm: calc.norm[i], divergence: calc.divergence[i] }),
   colorbar: (trace, ctx) =>

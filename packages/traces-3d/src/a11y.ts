@@ -6,8 +6,8 @@
  *   around the scene, ↑ / ↓ over it; free orbit with `dragmode: 'orbit'`, else a turntable), `+` /
  *   `-` move it in and out, `0` resets it to the first drawn view, each committed like a drag (a
  *   GUI relayout of `scene.camera`).
- * - Keyboard stops of `scatter3d`, `bar3d`, `cone`, `surface` and `mesh3d`: items in data order,
- *   labelled like hover.
+ * - Keyboard stops of `scatter3d`, `bar3d`, `cone`, `surface`, `mesh3d` and `streamtube`:
+ *   items in data order, labelled like hover.
  * - Descriptions of every 3D trace (`scatter3d`, `surface`, `bar3d`, `cone`, `streamtube`,
  *   `isosurface`, `volume`, `mesh3d`): what is drawn and the box it spans, formatted like the
  *   scene's axes (the traces show the generic line until this code is there).
@@ -45,6 +45,7 @@ import type { sceneAxisHoverText, ScenePicks } from './scene/hover.ts';
 import type { SceneCalc } from './scene/layout.ts';
 import type { sceneFor, Scene3D } from './scene/scene.ts';
 import type { StreamtubeCalc } from './streamtube/calc.ts';
+import type { streamtubeHoverItems } from './streamtube/hover.ts';
 import type { SurfaceCalc } from './surface/calc.ts';
 import type { surfaceHasPoint, surfaceHoverPoint } from './surface/hover.ts';
 
@@ -331,6 +332,14 @@ export const surface = (
 ): TraceA11yParts =>
   sceneItemParts('surface', kit, point, (calc) => calc.grid?.z.length ?? 0, valid);
 
-/** The scene and keyboard stops of `mesh3d`, following the trace's color granularity. */
-export const mesh3d = (items: typeof meshHoverItems, ...kit: SceneKit): TraceA11yParts =>
-  sceneKeyboardParts('mesh3d', kit, items);
+interface RegionItems {
+  mesh3d: typeof meshHoverItems;
+  streamtube: typeof streamtubeHoverItems;
+}
+
+/** The scene and keyboard stops of traces that provide their own selectable regions. */
+export const sceneRegions = <Kind extends keyof RegionItems>(
+  name: Kind,
+  items: RegionItems[Kind],
+  ...kit: SceneKit
+): TraceA11yParts => sceneKeyboardParts<never>(name, kit, items);

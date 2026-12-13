@@ -46,7 +46,7 @@ export const mesh3d: TraceModule<Mesh3dCalc, typeof mesh3dAttributes.children> =
   crossTraceLayout: sceneCrossTraceLayout,
   calc: calcMesh3d,
   plot: { create: (ctx) => new Mesh3dView(ctx) },
-  a11y: /* @__PURE__ */ lazyA11y('mesh3d', meshHoverItems, ...sceneKit),
+  a11y: /* @__PURE__ */ lazyA11y('sceneRegions', 'mesh3d', meshHoverItems, ...sceneKit),
   hoverPoints: mesh3dHoverPoints,
   colorbar: (trace, ctx) => traceColorbar(trace, ctx.fullLayout, intensityOf(trace)),
 };

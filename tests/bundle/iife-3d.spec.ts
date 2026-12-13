@@ -421,6 +421,25 @@ test('script build: 3D and 2D keyboard access use their own bundles', async ({ p
   await expect(live).toHaveText('Cells: Intensity 8, point 1 of 1.');
   expect(keyboardRequests()).toEqual([]);
 
+  await draw([
+    {
+      type: 'streamtube',
+      name: 'Flow',
+      x: [0, 1, 0, 1, 0, 1, 0, 1],
+      y: [0, 0, 1, 1, 0, 0, 1, 1],
+      z: [0, 0, 0, 0, 1, 1, 1, 1],
+      u: [1, 1, 1, 1, 1, 1, 1, 1],
+      v: [0, 0, 0, 0, 0, 0, 0, 0],
+      w: [0, 0, 0, 0, 0, 0, 0, 0],
+      starts: { x: [0], y: [0.5], z: [0.5] },
+      sizeref: 0.15,
+    },
+  ]);
+  await page.locator('.holochart-focus').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(live).toHaveText('Flow: x: 0, y: 0.5, z: 0.5, norm: 1.00, point 1 of 1.');
+  expect(keyboardRequests()).toEqual([]);
+
   await draw([{ type: 'sunburst', labels: ['A', 'B'], parents: ['', 'A'], values: [2, 1] }]);
   await page.locator('.holochart-focus').focus();
   await page.keyboard.press('ArrowRight');
