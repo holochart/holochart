@@ -3,6 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { beyondPlotly } from '../../apps/docs/.vitepress/theme/beyond-plotly.ts';
 import type { GalleryExample } from '../../apps/docs/.vitepress/theme/data/gallery.data.ts';
+import { renderCoverage } from '../../apps/docs/scripts/gen-plotly-compat.ts';
 import { subtypeById } from '../../examples/_lib/families.ts';
 
 const docsRoot = path.resolve('apps/docs');
@@ -23,6 +24,28 @@ describe('V3-C1 Beyond Plotly', () => {
     expect(new Set(ids).size).toBe(ids.length);
     expect([...ids].sort()).toEqual([...own].sort());
     expect(compat).toContain('(/charts/beyond-plotly/)');
+  });
+
+  it.each([
+    ['scattermapbox', 'scattermap'],
+    ['choroplethmapbox', 'choroplethmap'],
+    ['densitymapbox', 'densitymap'],
+  ])('compares the historical %s trace against %s', (alias, canonical) => {
+    const report = renderCoverage(
+      {
+        version: 'fixture',
+        traces: { [alias]: { attributes: {}, layout: {} } },
+        layout: {},
+        config: {},
+      },
+      {
+        traces: { [canonical]: { attributes: {} } },
+        layout: { attributes: {} },
+        config: { attributes: {} },
+      },
+    );
+    expect(report).toContain(`[Attributes](/reference/${canonical}). Alias of \`${canonical}\``);
+    expect(report).not.toContain(`(/reference/${alias})`);
   });
 
   it.each(beyondPlotly.map((t) => [t.id, t] as const))(

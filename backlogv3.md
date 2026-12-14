@@ -692,6 +692,14 @@ gallery front page, the charts index and sidebar, and the generated Plotly compa
 thumbnails. `tests/docs/beyond-plotly.test.ts` checks the list against the compatibility page's
 list of trace types plotly.js does not have, and that each has a guide and thumbnails.
 
+**Alias correction (2026-12-13).** The Plotly 4.1.1 compatibility page had started listing
+`scattermapbox`, `choroplethmapbox` and `densitymapbox` as Holochart-only chart types.
+The generator now resolves those legacy names to their canonical tile-map traces. The
+compatibility page and the Beyond Plotly gallery agree on the eight canonical chart types.
+All 13 catalogue tests passed, including comparisons against schemas that still list each
+legacy alias. Regeneration, docs lint and scoped verification passed. The full Node 22
+coverage run passed with 9,880 unit tests, one expected failure and two skips.
+
 ### V3-C2 — GPU-native chart types · P1 · L
 
 Types that are slow or impossible in SVG and are commonly asked for. Each goes in an opt-in

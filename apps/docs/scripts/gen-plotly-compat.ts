@@ -64,11 +64,14 @@ const MISSING_TRACE_NOTES: Readonly<Record<string, string>> = {
   contourcarpet: 'No carpet axes.',
 };
 
-// The core registry resolves these names to the corresponding built-in schemas. The generated
-// reference has one page per canonical module, not a second copy for each alias.
+// The core and tile-map registries resolve aliases to their canonical trace schemas.
+// The generated reference has one page per canonical trace.
 const TRACE_ALIASES = new Map([
   ['scattergl', 'scatter'],
   ['scatterpolargl', 'scatterpolar'],
+  ['scattermapbox', 'scattermap'],
+  ['choroplethmapbox', 'choroplethmap'],
+  ['densitymapbox', 'densitymap'],
 ]);
 
 /** The import that adds the geo package to the full bundle, which leaves it out (ADR-026). */
@@ -192,7 +195,7 @@ export function renderCoverage(plotly: PlotlySchema, ours: HolochartSchema): str
   const shared = plotlyTypes.filter((type) => ours.traces[canonical(type)] !== undefined);
   const absent = plotlyTypes.filter((type) => ours.traces[canonical(type)] === undefined);
   const own = Object.keys(ours.traces)
-    .filter((type) => plotly.traces[type] === undefined)
+    .filter((type) => canonical(type) === type && plotly.traces[type] === undefined)
     .sort();
 
   // ---- traces ----

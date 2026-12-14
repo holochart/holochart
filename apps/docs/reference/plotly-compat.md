@@ -47,7 +47,7 @@ Compared with **plotly.js 4.1.1**.
 
 A trace type or a layout key counts as supported only when every one of its Plotly attributes is, and as partial when Holochart has it but lacks or limits some of its attributes.
 
-Holochart also has trace types that plotly.js does not: [`bar3d`](/reference/bar3d), [`beeswarm`](/reference/beeswarm), [`chord`](/reference/chord), [`choroplethmapbox`](/reference/choroplethmapbox), [`decisiontree`](/reference/decisiontree), [`densitymapbox`](/reference/densitymapbox), [`graph`](/reference/graph), [`graph3d`](/reference/graph3d), [`horizon`](/reference/horizon), [`ridgeline`](/reference/ridgeline), [`scattermapbox`](/reference/scattermapbox). [Beyond Plotly](/charts/beyond-plotly/) shows what each is for.
+Holochart also has trace types that plotly.js does not: [`bar3d`](/reference/bar3d), [`beeswarm`](/reference/beeswarm), [`chord`](/reference/chord), [`decisiontree`](/reference/decisiontree), [`graph`](/reference/graph), [`graph3d`](/reference/graph3d), [`horizon`](/reference/horizon), [`ridgeline`](/reference/ridgeline). [Beyond Plotly](/charts/beyond-plotly/) shows what each is for.
 
 `chord`, `graph`, `graph3d` need `import '@mk7s/holochart/graph'`.
 
