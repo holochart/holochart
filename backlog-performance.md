@@ -724,6 +724,10 @@ and its entry test proves it contains no other trace family.
       controls are already lazy in ESM; do the same for the rest.
 - [ ] A chart with no legend and `displayModeBar: false` loads neither.
 
+**Bundle headroom (2026-12-13).** The [V2-E13 prototype](backlogv2.md#v2-e13--layout-axis-legend-and-colorbar-parity--p1--l)
+for minor-tick labels is 342 bytes over the Basic ESM limit and 344 bytes over the classic limit.
+Measure both startup entries when moving chart components to on-demand loading.
+
 ### PL-R5 — Keep validation and Plotly compatibility off the drawing path · P1 · M
 
 - [ ] Split `core` so that drawing a valid figure doesn't load the full layout schema,

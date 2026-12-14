@@ -2508,9 +2508,14 @@ failed on the base commit during an isolated replay.
 with less overhead. Its isolated replay with the original seed passed all six tests in
 42 seconds after the initial run exceeded the per-test limit.
 
-Next in the measured order is `ticklabelindex`. It and `tickson` each appear in six pinned
-Cartesian fixtures. The rest of the corpus-ranked layout work and the hierarchy transitions
-are open.
+**Minor-tick labels (2026-12-13).** The `ticklabelindex` prototype passed 125 focused tests
+and cleared all diagnostics in its six pinned fixtures. Sharing the date-format logic saved
+76 bytes in the main classic script and 129 bytes in Basic ESM. The prototype still measured
+712,844 of 712,500 bytes in classic and 257,342 of 257,000 in Basic ESM. It is held pending
+bundle headroom. The prototype is saved as a local patch.
+
+`tickson` also appears in six pinned Cartesian fixtures. The remaining corpus-ranked layout
+attributes and hierarchy transitions are open.
 
 ### V2-E15 — 3D trace completeness · P1 · M
 
