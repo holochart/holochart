@@ -17,3 +17,8 @@ Review the version and hash changes before committing. CI verifies the locks wit
 the locked Hatchling backend. Builds made outside CI still use the isolated backend by
 default. `install-wheel.py` installs only the wheel built in the current job, without
 fetching the package or its dependencies from an index.
+
+Each bridge lane measures statement and branch coverage on the installed wheel. The
+coverage floor is in `packages/holochart-py/pyproject.toml`, and the job summary shows
+the measured coverage for that Python version. Optional application integrations are
+included in the measurement even when their dependencies are absent from a bridge lane.

@@ -461,6 +461,12 @@ hover tests passing on one Chromium worker. Node 26 passed all 9,621 workspace t
 coverage floors. Actionlint passed. V2-J3's two bullets are checked, but package-wide floor
 coverage beyond the named packages remains part of the broader acceptance.
 
+**Follow-up (2026-12-13):** Added floors for all 19 TypeScript packages and a 60% branch and
+statement coverage gate for the installed Python wheel. All three supported Python CI lanes
+passed the new floor. The TypeScript floors pass against the full Node 22 and 26 baseline
+reports. Concurrent enforcing runs hit the same Core property-test timeout in both Node
+versions. The Node 22 seed passed alone, and the sequential coverage reruns are tracked in V2-J3.
+
 **17-package candidate:** Playwright discovered 637 cases across the two regular shards
 and the dedicated 3D shard. All 38 dedicated tests passed without retries. The first regular
 run found a timing assumption in the large-graph fixture: two animation frames could elapse
