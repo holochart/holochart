@@ -5,6 +5,8 @@ The Python bridge is not an npm package, so changesets do not cover it. Its vers
 
 ## Unreleased
 
+- `await widget.describe()` returns the mounted chart's accessible description and structured
+  insights, including its visible ranges, selections and hidden traces.
 - Marimo widgets use the host's theme colors for the chart background and labels.
 - The wheel includes `py.typed`. CI checks the bridge with Ruff and strict mypy and verifies
   that a project using the installed wheel can see the public Python types.

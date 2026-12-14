@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from base64 import b64encode
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
@@ -67,6 +68,9 @@ class HolochartWidget(anywidget.AnyWidget):
     - `axis_ranges`: the range shown on every 2D axis, after zooming and panning;
     - `render_info`: how long the last figure took to decode and draw in the browser.
 
+    Use `await widget.describe()` to read the accessible description and structured insights
+    from the displayed chart.
+
     Width and height override figure dimensions when set; otherwise width fills the output and
     height defaults to 450 pixels.
 
@@ -118,6 +122,8 @@ class HolochartWidget(anywidget.AnyWidget):
                 "see packages/holochart-py/README.md."
             )
         self._callbacks: dict[str, list[EventCallback]] = {name: [] for name in _EVENTS}
+        self._description_requests: dict[int, asyncio.Future[dict[str, Any]]] = {}
+        self._description_id = 0
         self._static = static
         super().__init__(
             figure={} if figure is None else figure,
@@ -193,6 +199,41 @@ class HolochartWidget(anywidget.AnyWidget):
             figure["layout"] = layout
         return share(figure, **options)
 
+    def describe(self, *, timeout: float = 10.0) -> asyncio.Future[dict[str, Any]]:
+        """Request the accessible description and `insights` of the first live notebook view.
+
+        Display the widget in a notebook first. The returned future resolves to the rendered
+        chart's description, including in-place changes and the current view. It raises
+        `TimeoutError` if the view does not respond within `timeout` seconds.
+        """
+        loop = asyncio.get_running_loop()
+        pending: asyncio.Future[dict[str, Any]] = loop.create_future()
+        self._description_id += 1
+        request_id = self._description_id
+
+        def expire() -> None:
+            if not pending.done():
+                pending.set_exception(
+                    TimeoutError(
+                        "The Holochart view did not respond. Display the widget in a live notebook first."
+                    )
+                )
+
+        expiry = loop.call_later(timeout, expire)
+        self._description_requests[request_id] = pending
+
+        def forget(_future: asyncio.Future[dict[str, Any]]) -> None:
+            expiry.cancel()
+            del self._description_requests[request_id]
+
+        pending.add_done_callback(forget)
+        try:
+            self.send({"type": "describe", "request_id": request_id})
+        except BaseException:
+            pending.cancel()
+            raise
+        return pending
+
     @property
     def selected_points(self) -> dict[int, SelectionIndices]:
         """The selected point indices by trace index (NumPy arrays when NumPy is installed)."""
@@ -231,6 +272,20 @@ class HolochartWidget(anywidget.AnyWidget):
             return
         event = content.get("event")
         if not isinstance(event, str):
+            return
+        if event == "description":
+            result = content.get("data")
+            if not isinstance(result, dict):
+                return
+            request_id = result.get("request_id")
+            pending = self._description_requests.get(request_id) if type(request_id) is int else None
+            if pending is None or pending.done():
+                return
+            value = result.get("value")
+            if isinstance(value, dict):
+                pending.set_result(value)
+            else:
+                pending.set_exception(RuntimeError(str(result.get("error") or "No chart description.")))
             return
         for callback in list(self._callbacks.get(event, [])):
             callback(content.get("data"))

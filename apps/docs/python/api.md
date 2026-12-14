@@ -98,6 +98,27 @@ chart.axis_ranges      # {'xaxis': [0.5, 2.0], 'yaxis': [-1.2, 3.4]}
 callback receives the same value as the trait. Callbacks run for every event, even a second click
 on the same point, which a trait observer would not see.
 
+## Read the rendered chart
+
+After a `HolochartWidget` has drawn in a live notebook, request its description. IPykernel 7.4
+and later can receive widget replies while a cell awaits the result.
+[IPykernel 7.4 release notes](https://github.com/ipython/ipykernel/releases/tag/v7.4.0)
+
+```python
+description = await chart.describe()
+print(description["label"])
+print(description["overview"])
+description["insights"]["view"]
+```
+
+The result includes the accessible label, summary, axes, trace descriptions and data tables.
+`insights` contains structured facts for each shown trace and the current view's ranges,
+selections, hidden traces and hovered points. If the widget is displayed more than once, the first
+live view answers. Set `timeout` in seconds if your notebook needs longer than the default 10.
+
+For kernels that queue widget replies until a cell finishes, run `pending = chart.describe()`
+in one cell and read `pending.result()` in a later cell once `pending.done()` is true.
+
 ## In-place updates {#updates}
 
 Assigning `figure` redraws the chart from the new figure. To change it in place, as Plotly's

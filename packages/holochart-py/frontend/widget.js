@@ -297,6 +297,7 @@ export function createWidget(holochart) {
       let running = false;
       let mounted = false;
       let chart;
+      let lastUpdate = Promise.resolve();
       let themePending = false;
       let authorTemplate;
       let traceColorSlots = [];
@@ -524,15 +525,50 @@ export function createWidget(holochart) {
         update();
       }
 
+      async function publishDescription(requestId) {
+        try {
+          await lastUpdate;
+          if (disposed) return;
+          const [description, insights] = await Promise.all([chart?.describe(), chart?.insights()]);
+          if (!description) throw new Error('The Holochart view has not drawn a chart.');
+          const value = jsonValue({
+            ...description,
+            tables: description.tables.map(({ row: _row, ...table }) => table),
+            insights,
+          });
+          if (!disposed) send('description', { request_id: requestId, value });
+        } catch (error) {
+          if (!disposed)
+            send('description', {
+              request_id: requestId,
+              error: error instanceof Error ? error.message : String(error),
+            });
+        }
+      }
+
       async function onMessage(message, buffers) {
         if (disposed || !message || typeof message.type !== 'string') return;
-        state.dirty = true;
-        state.snapshot = undefined;
-        // Wait for a pending render so the update lands on the chart it was meant for.
+        const describe = message.type === 'describe';
+        if (describe) {
+          // Choose the responder before awaiting anything. A second view may finish mounting
+          // while the chosen view is preparing the description.
+          const primary =
+            [...state.views].find(({ chart }) => chart && !chart.destroyed) ??
+            state.views.values().next().value;
+          if (primary !== view || !Number.isSafeInteger(message.request_id)) return;
+        } else {
+          state.dirty = true;
+          state.snapshot = undefined;
+        }
+        // Wait for a pending render so the message reaches the chart it was meant for.
         while (running && !disposed) await new Promise((resolve) => setTimeout(resolve, 0));
-        if (!mounted || disposed) return;
+        if (disposed) return;
+        if (describe) return publishDescription(message.request_id);
+        if (!mounted) return;
         try {
-          await applyUpdate(holochart, container, message, buffers ?? []);
+          const update = applyUpdate(holochart, container, message, buffers ?? []);
+          lastUpdate = update.catch(() => undefined);
+          await update;
         } catch (error) {
           status.textContent = `Holochart: ${error instanceof Error ? error.message : String(error)}`;
           status.hidden = false;

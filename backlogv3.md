@@ -795,11 +795,23 @@ plus streamtube, isosurface and volume in the 3D add-on.
 - [ ] Play a series as pitch over time from the keyboard, with the summary's trend read first.
       Lazy chunk; off unless the user asks for it.
 
-### V3-Y3 — Descriptions travel with the chart · P1 · S
+### V3-Y3 — Descriptions travel with the chart · P1 · S · ✅ Verified locally (2026-12-13)
 
 - [x] Exported PNG/JPEG/WebP carry the summary as alt text in metadata; SVG export (V2-D1) carries
       `<title>` and `<desc>`.
-- [ ] `HolochartWidget` in Python exposes `describe()` (shares V3-AG8).
+- [x] `HolochartWidget` in Python exposes `describe()` (shares V3-AG8).
+
+**Notebook verification (2026-12-13):** The widget requests the accessible description and
+structured insights from the live chart. The result includes in-place edits, the visible axis
+ranges, and selections. Packaged Chromium, Firefox and WebKit each verified a single response
+when two views were open. Python 3.10, 3.12 and 3.14 each passed 55 installed-wheel tests with
+five opt-in skips. Coverage was 62.54%, 64.04% and 64.00%, respectively.
+
+JupyterLab 4.6.4 with Python 3.14 returned the live description while the cell awaited it.
+The Python 3.10 kernel protocol check passed with the request and result in separate cells.
+The older JupyterLab browser attempt hit an IPykernel 7.3 subshell error before the description
+request. Scoped verification, Ruff, mypy and the Chromium bundle suite passed, with 121 browser
+passes and one opt-in clipboard skip.
 
 ---
 
@@ -1112,14 +1124,15 @@ An agent reading a user's dashboard wants the facts.
       typed data, with units and formatted values.
 - [x] The current view in the same form: visible ranges, selected points, hidden traces, the
       hovered point. An agent asked "what am I looking at?" can answer.
-- [ ] Exposed from the CLI, the MCP server and the Python widget.
+- [x] Exposed from the CLI, the MCP server and the Python widget.
 
-Done except the Python widget. `runtime/src/a11y/insights.ts` (`traceFacts`, loaded with the
+Done. `runtime/src/a11y/insights.ts` (`traceFacts`, loaded with the
 summary code and using its rules) turns each insight kind into JSON: every value with the text
 the chart shows. The view comes from the axes, `selectionOf` and the emitter's last `hover`
 (recorded as it is sent, so charts without hover listeners pay nothing). `holochart describe
 --format json` and MCP `describe_figure` (JSON) include `insights`. Units are the axis formatting,
-not a separate field.
+not a separate field. The Python widget returns the same `insights` structure for the current
+notebook view through `describe()` (V3-Y3).
 
 ### V3-AG9 — An eval: how often does an agent get the chart right? · P0 · L · 🟡 Partly done (2026-12-13)
 
