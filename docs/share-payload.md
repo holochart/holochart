@@ -19,8 +19,9 @@ template as the author's fallback. A consumer that implements automatic themes c
 scheme before rendering.
 
 The figure uses the same JSON encoding as `chartToJSON`. Its input layout already carries
-committed axis ranges, box/lasso selections, settled 3D camera and 2.5D tilt. Legend visibility
-is committed to trace data. Only the current animation frame indicator needs a separate field
+committed axis ranges, box/lasso selections, settled 3D camera and 2.5D tilt. A globe orbit
+updates `geo.projection.rotation`, and polar zoom updates `polar.radialaxis.range`. Legend
+visibility is committed to trace data. Only the current animation frame indicator needs a separate field
 (`view.frame`). Restoring it updates playback controls without replaying edits into the saved
 figure. A snapshot does not promise to save an unfinished pointer gesture, hover, or a camera
 in the middle of an automatic rotation.

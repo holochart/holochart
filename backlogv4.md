@@ -156,8 +156,14 @@ its payload.
 **2026-12-07 progress.** The v1 transport and the ESM snapshot/restore helpers are documented
 in [the payload contract](docs/share-payload.md). Playwright compares the restored zoomed,
 selected scatter and orbited 3D scatter against the originals at the visual-test tolerance. The
-scatter also checks hidden legend traces, the active frame indicator, and the saved theme. A
-broader pass against the gallery examples is still open.
+scatter also checks hidden legend traces, the active frame indicator, and the saved theme.
+
+**Gallery verification (2026-12-13).** The packaged ESM round-trip matrix now covers eight
+interactive gallery examples. The added cases rotate the flight-route globe and zoom the polar
+scatter with pointer gestures. The restored figures retain the changed projection rotation and
+radial range in their layouts, and both charts match their pre-share images within the existing
+visual tolerance in Chromium, Firefox and WebKit. The full Chromium bundle suite passed 120
+tests with one opt-in clipboard skip.
 
 ### V4-L2 — Links that carry the chart in the URL fragment · P0 · M
 

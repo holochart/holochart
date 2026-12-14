@@ -17,9 +17,11 @@ test.beforeAll(async () => {
     share: true,
     gallery: {
       area: 'examples/area/basic.ts',
+      globe: 'examples/scattergeo/globe-arcs.ts',
       grouped: 'examples/bar/grouped.ts',
       heatmap: 'examples/heatmap/basic.ts',
       orbit: 'examples/scatter3d/basic.ts',
+      polar: 'examples/polar/basic.ts',
       selection: 'examples/scatter/basic.ts',
       tilt: 'examples/view3d/interactive.ts',
     },
@@ -167,12 +169,28 @@ test('the settled 3D orbit is already represented by scene.camera', async ({ pag
 
 const interactiveGallery = {
   area: { layoutKey: 'xaxis', type: 'scatter' },
+  globe: { layoutKey: 'geo', type: 'scattergeo' },
   grouped: { layoutKey: 'xaxis', type: 'bar' },
   heatmap: { layoutKey: 'xaxis', type: 'heatmap' },
   orbit: { layoutKey: 'scene', type: 'scatter3d' },
+  polar: { layoutKey: 'polar', type: 'scatterpolar' },
   selection: { layoutKey: 'selections', type: 'scatter' },
   tilt: { layoutKey: 'view3d', type: 'bar' },
 } as const;
+
+const orbitDrag: [[number, number], [number, number]] = [
+  [310, 200],
+  [399, 253],
+];
+const dragByExample: Partial<Record<keyof typeof interactiveGallery, typeof orbitDrag>> = {
+  globe: orbitDrag,
+  orbit: orbitDrag,
+  polar: [
+    [290, 230],
+    [231, 258],
+  ],
+  tilt: orbitDrag,
+};
 
 for (const [example, { layoutKey, type }] of Object.entries(interactiveGallery)) {
   test(`the interactive gallery ${example} restores with matching pixels`, async ({ page }) => {
@@ -192,16 +210,12 @@ for (const [example, { layoutKey, type }] of Object.entries(interactiveGallery))
       },
       { name: example, key: layoutKey },
     );
-    const [from, to]: [[number, number], [number, number]] =
-      example === 'orbit' || example === 'tilt'
-        ? [
-            [310, 200],
-            [399, 253],
-          ]
-        : [
-            [157, 94],
-            [418, 300],
-          ];
+    const [from, to]: [[number, number], [number, number]] = dragByExample[
+      example as keyof typeof interactiveGallery
+    ] ?? [
+      [157, 94],
+      [418, 300],
+    ];
     await drag(page, from, to);
     await expect
       .poll(() => page.evaluate((key) => window.shareTest.chart.layout[key], layoutKey))
@@ -214,6 +228,23 @@ for (const [example, { layoutKey, type }] of Object.entries(interactiveGallery))
     }
     expect(firstTrace['type'] ?? 'scatter').toBe(type);
     if (example === 'area') expect(firstTrace['fill']).toBe('tozeroy');
+    if (example === 'globe') {
+      expect(payload.figure?.layout).toMatchObject({
+        geo: {
+          projection: {
+            type: 'globe3d',
+            rotation: { lon: expect.any(Number), lat: expect.any(Number) },
+          },
+        },
+      });
+      expect(payload.view).toBeUndefined();
+    }
+    if (example === 'polar') {
+      expect(payload.figure?.layout).toMatchObject({
+        polar: { radialaxis: { range: [expect.any(Number), expect.any(Number)] } },
+      });
+      expect(payload.view).toBeUndefined();
+    }
     if (example === 'selection') {
       const layout = payload.figure?.layout;
       if (!layout || typeof layout !== 'object' || Array.isArray(layout)) {
