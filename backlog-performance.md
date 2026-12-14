@@ -775,6 +775,9 @@ with two skips after replaying a graph-worker browser setup timeout. `pnpm verif
 all 322 scoped unit tests. All 134 size gates and 37 API reports passed. Python passed
 55 tests with five skips. Modebar and the remaining components are open.
 
+The config usage check also passes after its edit-control checks were updated to follow
+the legend and colorbar readers into their view modules.
+
 ### PL-R5 — Keep validation and Plotly compatibility off the drawing path · P1 · M
 
 - [ ] Split `core` so that drawing a valid figure doesn't load the full layout schema,
