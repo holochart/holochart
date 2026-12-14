@@ -12,7 +12,7 @@
  * that the container has. Like the 2.5D `depth` of the cartesian traces it is an extra that one
  * way of drawing uses: on a flat projection it is ignored, without a warning.
  *
- * Not declared (deferred): `marker.standoff`, `marker.gradient`,
+ * Not declared (deferred): `marker.gradient`,
  * `marker.line.dash`, `texttemplatefallback` and `hovertemplatefallback`. `marker.maxdisplayed` is
  * scatter's alone, as in Plotly.
  */
@@ -54,6 +54,14 @@ export const scattergeoAttributes = /* @__PURE__ */ (() => {
       editType: 'plot',
       description:
         'Reference for marker rotation. Use screen up, projected geographic north, or the incoming great-circle direction from the previous point.',
+    }),
+    standoff: attr.number({
+      arrayOk: true,
+      min: 0,
+      dflt: 0,
+      editType: 'plot',
+      description:
+        'Move each marker back from its data point by this many CSS pixels along its angle.',
     }),
   };
   return attr.object(

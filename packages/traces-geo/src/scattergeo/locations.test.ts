@@ -224,6 +224,40 @@ function markerPositions(markers: MarkerSet): [number, number][] {
 }
 
 describe('scattergeo marker directions', () => {
+  it('keeps per-marker standoff in screen pixels during a zoom preview', () => {
+    loaded();
+    const f = figure({
+      lon: [0, 20, 40],
+      lat: [0, 20, 40],
+      marker: { symbol: 'arrow', angle: [90, 0, 0], standoff: [12, 18, null] },
+    });
+    const h = plotContext(f);
+    const traceView = scattergeo.plot!.create(h.ctx);
+    const markers = layerOf<MarkerSet>(h, 'markers')!;
+    const subplot = f.subplot();
+    const offsets = () =>
+      markerPositions(markers).map(([x, y], i) => {
+        const anchor = subplot.basePoint(i * 20, i * 20)!;
+        const { scaleX, scaleY } = subplot.transform;
+        return [(anchor[0] - x) * scaleX, (anchor[1] - y) * scaleY];
+      });
+    const check = () => {
+      const [first, second, third] = offsets();
+      expect(first![0]).toBeCloseTo(12);
+      expect(first![1]).toBeCloseTo(0);
+      expect(second![0]).toBeCloseTo(0);
+      expect(second![1]).toBeCloseTo(18);
+      expect(third![0]).toBeCloseTo(0);
+      expect(third![1]).toBeCloseTo(0);
+    };
+    check();
+    const view = subplot.view!;
+    view.set({ scale: view.state.scale * 1.5 });
+    subplot.notify();
+    check();
+    traceView.dispose?.();
+  });
+
   it('follows projected north and recomputes the rotation when the view turns', () => {
     loaded();
     const f = figure({

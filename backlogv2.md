@@ -2452,6 +2452,23 @@ Chromium passed 726 interaction checks on the first run and skipped two. All sev
 failures passed on replay. The graph export pending-state assertion passed one of four isolated
 replays and also failed on the base commit during V2-E13.
 
+**Geographic marker standoff (2026-12-13).** `scattergeo` accepts a fixed or per-point pixel
+distance back from the data anchor. The marker follows that offset through zoom, including
+when its angle follows projected north or the preceding point. The three mixed standoff
+fixtures now recognize the geo attribute. They still exercise open work in other trace families.
+[Scattergeo guide](apps/docs/charts/maps/scattergeo.md#routes-on-a-flat-map)
+
+The 1,308-fixture regression gate passed with 1,030 clean first frames. Chromium, Firefox and
+WebKit verified the same screen-pixel offset before and after zoom. All ten scattergeo visual
+checks, six geo bundle checks, 130 size gates and 276 scoped unit tests passed. The geo add-on
+measures 137,531 of 140,000 bytes gzipped.
+[Plotly compatibility report](apps/docs/reference/plotly-compat.md#figure-corpus)
+
+Chromium passed 733 interaction checks and skipped two. The graph-image export assertion
+was the sole first-pass failure and passed one of four replays. The
+[V2-A3 follow-up](#v2-a3--close-the-open-ship-backlog-residue--p0--l---partly-done-2026-12-13)
+controls when that test's pending layout can finish.
+
 ### V2-E10 — Bar, funnel, waterfall and pie attribute tail · P1 · M
 
 Evidence: bar `cliponaxis: false` "is not drawn yet" (`bar/attributes.ts:240`);

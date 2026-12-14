@@ -10,8 +10,20 @@ type Position = [number, number];
 
 export interface MarkerDirections {
   readonly angle: Float32Array;
-  /** Marker-only positions with the first point of each disconnected path hidden. */
+  /** Marker-only positions for offsets and the hidden first point of each disconnected path. */
   readonly x?: Float64Array;
+  readonly y?: Float64Array;
+}
+
+export interface MarkerDirectionOptions {
+  readonly angleref?: unknown;
+  readonly angle?: unknown;
+  readonly standoff?: unknown;
+}
+
+function numberAt(values: unknown, index: number): number {
+  const value = isArrayLike(values) ? values[index] : values;
+  return typeof value === 'number' && Number.isFinite(value) ? value : 0;
 }
 
 /** Unit tangent of the projected meridian or parallel, in screen coordinates (y down). */
@@ -52,40 +64,46 @@ function incomingHeading(lon: number, lat: number, previousLon: number, previous
   return -Math.atan2(east, north) - Math.PI;
 }
 
-/** Convert geographic references to the markers' clockwise screen angles. */
+/** Convert geographic references to clockwise angles and CSS-pixel offsets to base positions. */
 export function markerDirections(
   view: GeoView,
   calc: ScattergeoCalc,
   positions: GeoPositions,
-  reference: 'north' | 'previous',
-  styleAngle: unknown,
+  { angleref, angle: styleAngle, standoff }: MarkerDirectionOptions,
 ): MarkerDirections {
   const angle = new Float32Array(calc.length);
-  const x = reference === 'previous' ? positions.x.slice() : undefined;
+  const x = angleref === 'previous' || standoff ? positions.x.slice() : undefined;
+  const y = standoff ? positions.y.slice() : undefined;
+  const { scaleX, scaleY } = view.transform;
   const project = view.projection;
   const { lon, lat } = calc;
   for (let i = 0; i < calc.length; i++) {
     if (!Number.isFinite(positions.x[i])) continue;
-    const a = lon[i]!;
-    const b = lat[i]!;
-    const origin = project([a, b]);
-    if (!origin) continue;
-    let t: number;
-    if (x) {
-      if (!Number.isFinite(positions.x[i - 1])) {
-        x[i] = NaN;
-        continue;
+    let t = numberAt(styleAngle, i) * RADIANS;
+    if (angleref === 'north' || angleref === 'previous') {
+      const a = lon[i]!;
+      const b = lat[i]!;
+      const origin = project([a, b]);
+      if (!origin) continue;
+      if (angleref === 'previous' && x) {
+        if (!Number.isFinite(positions.x[i - 1])) {
+          x[i] = NaN;
+          continue;
+        }
+        t = incomingHeading(a, b, lon[i - 1]!, lat[i - 1]!);
       }
-      t = incomingHeading(a, b, lon[i - 1]!, lat[i - 1]!);
-    } else {
-      const raw = isArrayLike(styleAngle) ? styleAngle[i] : styleAngle;
-      t = (typeof raw === 'number' ? raw : 0) * RADIANS;
+      const east = projectedDirection(project, a, b, origin, 1, 0);
+      const north = projectedDirection(project, a, b, origin, 0, 1);
+      const e = Math.cos(t);
+      const n = Math.sin(t);
+      t = Math.atan2(e * east[1] + n * north[1], e * east[0] + n * north[0]);
     }
-    const east = projectedDirection(project, a, b, origin, 1, 0);
-    const north = projectedDirection(project, a, b, origin, 0, 1);
-    const e = Math.cos(t);
-    const n = Math.sin(t);
-    angle[i] = Math.atan2(e * east[1] + n * north[1], e * east[0] + n * north[0]) / RADIANS;
+    angle[i] = t / RADIANS;
+    if (x && y) {
+      const distance = Math.max(0, numberAt(standoff, i));
+      x[i] = positions.x[i]! - (distance * Math.sin(t)) / scaleX;
+      y[i] = positions.y[i]! - (distance * Math.cos(t)) / scaleY;
+    }
   }
-  return x ? { angle, x } : { angle };
+  return { angle, ...(x ? { x } : {}), ...(y ? { y } : {}) };
 }

@@ -1261,6 +1261,14 @@ export interface ScattergeoTraceMarker {
    * @defaultValue `"up"`
    */
   angleref?: 'up' | 'north' | 'previous';
+  /**
+   * Move each marker back from its data point by this many CSS pixels along its angle.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `0`
+   */
+  standoff?: PerPointNumber;
 }
 
 /**

@@ -361,6 +361,31 @@ test('scattergeo arrows point along the incoming course and restart after gaps',
   await expectColor(page, { x: afterGap.x, y: afterGap.y + 7 }, pink, false);
 });
 
+test('scattergeo marker standoff keeps a fixed pixel distance while zooming', async ({ page }) => {
+  await open(page, 'world');
+  await callChart(page, 'react', {
+    data: [
+      {
+        type: 'scattergeo',
+        mode: 'markers',
+        lon: [0],
+        lat: [0],
+        marker: { symbol: 'arrow', size: 28, standoff: 14, color: '#e900a0' },
+      },
+    ],
+    layout: { width: 640, height: 400, geo: { fitbounds: false } },
+  });
+  const pink = [233, 0, 160];
+  const checkOffset = async () => {
+    const point = await at(page, [0, 0]);
+    await expectColor(page, { x: point.x, y: point.y + 21 }, pink);
+    await expectColor(page, { x: point.x, y: point.y + 7 }, pink, false);
+  };
+  await checkOffset();
+  await callChart(page, 'relayout', { 'geo.projection.scale': 1.5 });
+  await checkOffset();
+});
+
 test.describe('hover and click', () => {
   test.beforeEach(async ({ page }) => {
     await open(page, 'world');

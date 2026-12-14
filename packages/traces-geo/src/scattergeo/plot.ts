@@ -29,7 +29,8 @@
  *
  * The view remembers the view version and the calc its geometry was projected from.
  *
- * - A pan or a zoom keeps the version: every primitive gets the new transform and nothing else.
+ * - A pan or a zoom keeps the version: every primitive gets the new transform. Marker offsets
+ *   specified in pixels are recomputed when the scale changes.
  * - A rotation, and the rebase after a zoom settles, change the version: the points are projected
  *   again, the path is streamed again, and scatter's view gets the new positions (between
  *   pipeline passes, a trace without text has only its marker positions uploaded).
@@ -70,7 +71,11 @@ import type { ProjectedLines, ProjectedPolygons } from '../geo/types.ts';
 import type { GeoView } from '../geo/view.ts';
 import type { ScattergeoCalc } from './calc.ts';
 import { geoPath, type GeoPath } from './lines.ts';
-import { markerDirections, type MarkerDirections } from './marker-direction.ts';
+import {
+  markerDirections,
+  type MarkerDirectionOptions,
+  type MarkerDirections,
+} from './marker-direction.ts';
 import { geoPositions, type GeoPositions } from './positions.ts';
 
 /**
@@ -210,7 +215,15 @@ class ScattergeoView implements TraceView<ScattergeoCalc> {
   #off: (() => void) | undefined;
   /** What the drawn geometry was projected from: the positions (a calc at a view version)… */
   #positions: GeoPositions | undefined;
-  #directions: { trace: FullTrace; positions: GeoPositions; data: MarkerDirections } | undefined;
+  #directions:
+    | {
+        trace: FullTrace;
+        positions: GeoPositions;
+        scaleX: number | undefined;
+        scaleY: number | undefined;
+        data: MarkerDirections;
+      }
+    | undefined;
   /** …and, for the line and the fill, the path. */
   #path: GeoPath | undefined;
   /** Chart readiness waits here while the features of the trace's locations load. */
@@ -294,16 +307,30 @@ class ScattergeoView implements TraceView<ScattergeoCalc> {
     view: GeoView,
     positions: GeoPositions,
   ): MarkerDirections | undefined {
-    const marker = trace['marker'] as { angleref?: unknown; angle?: unknown } | undefined;
+    const marker = trace['marker'] as MarkerDirectionOptions | undefined;
     const ref = marker?.angleref;
-    if ((ref !== 'previous' && ref !== 'north') || !hasFlag(trace['mode'], 'markers')) {
+    if (
+      !marker ||
+      (!marker.standoff && ref !== 'previous' && ref !== 'north') ||
+      !hasFlag(trace['mode'], 'markers')
+    ) {
       this.#directions = undefined;
       return undefined;
     }
+    const transform = marker.standoff ? view.transform : undefined;
+    const scaleX = transform?.scaleX;
+    const scaleY = transform?.scaleY;
     const cached = this.#directions;
-    if (cached?.trace === trace && cached.positions === positions) return cached.data;
-    const data = markerDirections(view, calc, positions, ref, marker?.angle);
-    this.#directions = { trace, positions, data };
+    if (
+      cached?.trace === trace &&
+      cached.positions === positions &&
+      cached.scaleX === scaleX &&
+      cached.scaleY === scaleY
+    ) {
+      return cached.data;
+    }
+    const data = markerDirections(view, calc, positions, marker);
+    this.#directions = { trace, positions, scaleX, scaleY, data };
     return data;
   }
 
@@ -338,6 +365,7 @@ class ScattergeoView implements TraceView<ScattergeoCalc> {
     // Markers and text: scatter's view.
     const innerCtx = this.#innerContext(ctx, positions, transform, viewport);
     const markers = this.#markers();
+    const previousDirections = this.#directions?.data;
     const directions = this.#markerDirections(trace, calc, view, positions);
     const moveMarkers = projected && plan === MOVE && !hasFlag(trace['mode'], 'text') && markers;
     if (!this.#inner) {
@@ -356,7 +384,13 @@ class ScattergeoView implements TraceView<ScattergeoCalc> {
     if (
       !moveMarkers &&
       directions &&
-      (projected || plan.calc || plan.plot || plan.style || plan.selection || !markers)
+      (directions !== previousDirections ||
+        projected ||
+        plan.calc ||
+        plan.plot ||
+        plan.style ||
+        plan.selection ||
+        !markers)
     ) {
       this.#markers()?.update(directions);
     }

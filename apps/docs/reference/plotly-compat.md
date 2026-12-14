@@ -40,7 +40,7 @@ Compared with **plotly.js 4.1.1**.
 |                                         | Supported  | Partial | Missing | Total |
 | --------------------------------------- | ---------- | ------- | ------- | ----- |
 | Trace types                             | 0          | 41      | 6       | 47    |
-| Attributes of the 41 shared trace types | 5086 (81%) | 175     | 1018    | 6279  |
+| Attributes of the 41 shared trace types | 5087 (81%) | 175     | 1017    | 6279  |
 | Top-level layout keys                   | 60         | 13      | 15      | 88    |
 | Layout attributes                       | 1309 (77%) | 46      | 345     | 1700  |
 | Config options                          | 14         | 1       | 18      | 33    |
@@ -86,7 +86,7 @@ Holochart also has trace types that plotly.js does not: [`bar3d`](/reference/bar
 | `scatter`            | Partial | 193 (81%) | 9       | 37      | [Attributes](/reference/scatter)                                          |
 | `scatter3d`          | Partial | 248 (87%) | 9       | 29      | [Attributes](/reference/scatter3d)                                        |
 | `scattercarpet`      | Missing |           |         |         | No carpet axes.                                                           |
-| `scattergeo`         | Partial | 146 (82%) | 4       | 27      | [Attributes](/reference/scattergeo). Needs `import '@mk7s/holochart/geo'` |
+| `scattergeo`         | Partial | 147 (83%) | 4       | 26      | [Attributes](/reference/scattergeo). Needs `import '@mk7s/holochart/geo'` |
 | `scattergl`          | Partial | 178 (86%) | 4       | 24      | [Attributes](/reference/scatter). Alias of `scatter`                      |
 | `scattermap`         | Partial | 125 (79%) | 3       | 31      | [Attributes](/reference/scattermap)                                       |
 | `scatterpolar`       | Partial | 151 (82%) | 4       | 29      | [Attributes](/reference/scatterpolar)                                     |
@@ -321,13 +321,13 @@ Missing: `line.colorbar.labelalias`, `line.colorbar.tickformatstops.*` (5), `zca
 </details>
 
 <details>
-<summary><code>scattergeo</code>: 2 partial, 5 missing</summary>
+<summary><code>scattergeo</code>: 2 partial, 4 missing</summary>
 
 Partial:
 
 - `textfont.style`, `textfont.weight`: one value only, no array
 
-Missing: `marker.gradient.*` (2), `marker.line.dash`, `marker.standoff`, `textfont.shadow`
+Missing: `marker.gradient.*` (2), `marker.line.dash`, `textfont.shadow`
 
 </details>
 
