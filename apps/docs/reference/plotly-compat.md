@@ -42,7 +42,7 @@ Compared with **plotly.js 4.1.1**.
 | Trace types                             | 0          | 41      | 6       | 47    |
 | Attributes of the 41 shared trace types | 5085 (81%) | 175     | 1019    | 6279  |
 | Top-level layout keys                   | 60         | 13      | 15      | 88    |
-| Layout attributes                       | 1307 (77%) | 46      | 347     | 1700  |
+| Layout attributes                       | 1309 (77%) | 46      | 345     | 1700  |
 | Config options                          | 14         | 1       | 18      | 33    |
 
 A trace type or a layout key counts as supported only when every one of its Plotly attributes is, and as partial when Holochart has it but lacks or limits some of its attributes.
@@ -517,8 +517,8 @@ Missing: `textfont.shadow`, `xhoverformat`, `yhoverformat`
 | `uniformtext`            | Supported | 2         | 0       | 0       |                                            |
 | `updatemenus`            | Supported | 35        | 0       | 0       |                                            |
 | `width`                  | Supported | 1         | 0       | 0       |                                            |
-| `xaxis`                  | Partial   | 156       | 2       | 9       |                                            |
-| `yaxis`                  | Partial   | 124       | 2       | 9       |                                            |
+| `xaxis`                  | Partial   | 157       | 2       | 8       |                                            |
+| `yaxis`                  | Partial   | 125       | 2       | 8       |                                            |
 | `barcornerradius`        | Supported | 1         | 0       | 0       | With `bar`, `histogram` traces             |
 | `bargap`                 | Supported | 1         | 0       | 0       | With `bar`, `barpolar`, `histogram` traces |
 | `bargroupgap`            | Supported | 1         | 0       | 0       | With `bar`, `histogram` traces             |
@@ -658,26 +658,26 @@ Missing: `shapes[].label.texttemplatefallback`, `shapes[].legendgrouptitle.*` (1
 </details>
 
 <details>
-<summary><code>xaxis</code>: 2 partial, 9 missing</summary>
+<summary><code>xaxis</code>: 2 partial, 8 missing</summary>
 
 Partial:
 
 - `xaxis.exponentformat`: without `'SI extended'`
 - `xaxis.tickmode`: `sync` aligns with the overlaid axis (reserved; behaves as `auto`)
 
-Missing: `xaxis.calendar`, `xaxis.insiderange`, `xaxis.labelalias`, `xaxis.modebardisable`, `xaxis.ticklabelindex`, `xaxis.tickson`, `xaxis.uirevision`, `xaxis.unifiedhovertitle.*`, `xaxis.zerolinelayer`
+Missing: `xaxis.calendar`, `xaxis.labelalias`, `xaxis.modebardisable`, `xaxis.ticklabelindex`, `xaxis.tickson`, `xaxis.uirevision`, `xaxis.unifiedhovertitle.*`, `xaxis.zerolinelayer`
 
 </details>
 
 <details>
-<summary><code>yaxis</code>: 2 partial, 9 missing</summary>
+<summary><code>yaxis</code>: 2 partial, 8 missing</summary>
 
 Partial:
 
 - `yaxis.exponentformat`: without `'SI extended'`
 - `yaxis.tickmode`: `sync` aligns with the overlaid axis (reserved; behaves as `auto`)
 
-Missing: `yaxis.calendar`, `yaxis.insiderange`, `yaxis.labelalias`, `yaxis.modebardisable`, `yaxis.ticklabelindex`, `yaxis.tickson`, `yaxis.uirevision`, `yaxis.unifiedhovertitle.*`, `yaxis.zerolinelayer`
+Missing: `yaxis.calendar`, `yaxis.labelalias`, `yaxis.modebardisable`, `yaxis.ticklabelindex`, `yaxis.tickson`, `yaxis.uirevision`, `yaxis.unifiedhovertitle.*`, `yaxis.zerolinelayer`
 
 </details>
 
@@ -730,14 +730,14 @@ includes mocks that need remote resources and mocks with unsupported trace types
 first frame can omit those traces or use defaults for unsupported values. The test covers the
 initial frame. Animation and interaction are tracked in separate suites.
 
-The December 12, 2026 run in the pinned Playwright CI image produced these results.
+The December 13, 2026 run in the pinned Playwright CI image produced these results.
 
 <!-- plotly-corpus-results:start -->
 
 - Reached the first frame without a render or uncaught browser error: **1289/1308 (98.5%)**.
 - Reached the first frame with every trace type registered: **1210/1308 (92.5%)**.
-- Reached the first frame without validation diagnostics: **1020/1308 (78.0%)**.
-- Reached the first frame with diagnostics and all trace types registered: 190.
+- Reached the first frame without validation diagnostics: **1026/1308 (78.4%)**.
+- Reached the first frame with diagnostics and all trace types registered: 184.
 - Reached the first frame with an unsupported trace type: 79.
 - Render or uncaught browser error: 19.
 
@@ -762,7 +762,7 @@ The December 12, 2026 run in the pinned Playwright CI image produced these resul
 | `layout.annotations[].xatype` |     4 |
 | `layout.annotations[].yatype` |     4 |
 | `layout.xaxis.calendar`       |     4 |
-| `layout.xaxis.insiderange`    |     4 |
+| `layout.yaxis.tickson`        |     4 |
 
 <!-- plotly-corpus-results:end -->
 

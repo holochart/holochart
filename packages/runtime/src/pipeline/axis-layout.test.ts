@@ -2,14 +2,16 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import type { FullLayout } from '@mk7s/holochart-core';
 import type { Primitive } from '@mk7s/holochart-render';
+import { createChart, exportChartState } from '../chart.ts';
+import { setup } from '../__testing__/fakes.ts';
 import { drawnPipeline, pipeline } from '../__testing__/pipeline.ts';
+import { coverRange } from './axis-constraints.ts';
 import {
   autorange,
   componentExtremes,
   constrain,
   constraintGroupsOf,
   prepareAxisConstraints,
-  coverRange,
   linked,
   mainSubplotIds,
   matchGroupsOf,
@@ -24,6 +26,92 @@ afterEach(() => {
 });
 
 describe('axis layout stage', () => {
+  it.each([
+    [2, 8],
+    [8, 2],
+  ])('keeps the inside range [%s, %s] clear of the anchored tick labels', async (start, end) => {
+    const t = setup({
+      width: 640,
+      height: 400,
+      components: [{ name: 'axes', insideLabelDepth: () => 24 }],
+    });
+    const layout = {
+      xaxis: { insiderange: [start, end] },
+      yaxis: { ticklabelposition: 'inside' as const },
+    };
+    const chart = createChart(
+      t.container,
+      { data: [{ type: 'dots', x: [2, 8], y: [0, 1] }], layout },
+      t.options,
+    );
+    cleanups.push(() => chart.destroy());
+    await chart.ready;
+    const scale = chart.axes.get('x')!.scale;
+    expect(scale.l2p(start)).toBeCloseTo(24);
+    expect(scale.l2p(end)).toBeCloseTo(scale.length);
+    expect(chart.layout['xaxis']).toEqual(layout.xaxis);
+
+    await chart.relayout({ 'yaxis.side': 'right' });
+    expect(scale.l2p(start)).toBeCloseTo(0);
+    expect(scale.l2p(end)).toBeCloseTo(scale.length - 24);
+
+    await chart.relayout({ 'xaxis.range': [1, 9] });
+    expect(scale.range).toEqual([1, 9]);
+  });
+
+  it.each([undefined, 0, 1000])('keeps a usable range with label depth %s', async (depth) => {
+    const t = setup({
+      width: 640,
+      height: 400,
+      ...(depth === undefined
+        ? {}
+        : { components: [{ name: 'axes', insideLabelDepth: () => depth }] }),
+    });
+    const chart = createChart(
+      t.container,
+      {
+        data: [{ type: 'dots', x: [2, 8], y: [0, 1] }],
+        layout: { xaxis: { insiderange: [2, 8] }, yaxis: { ticklabelposition: 'inside' } },
+      },
+      t.options,
+    );
+    cleanups.push(() => chart.destroy());
+    await chart.ready;
+    expect(chart.axes.get('x')!.scale.range).toEqual([2, 8]);
+  });
+
+  it('respects an upper limit on a y inside range and preserves matching ranges', async () => {
+    const t = setup({
+      width: 640,
+      height: 400,
+      components: [{ name: 'axes', insideLabelDepth: () => 24 }],
+    });
+    const chart = createChart(
+      t.container,
+      {
+        data: [{ type: 'dots', x: [0, 1], y: [2, 8] }],
+        layout: {
+          yaxis: { insiderange: [2, 8], maxallowed: 8.1 },
+          yaxis2: {},
+          xaxis: { side: 'top', ticklabelposition: 'inside' },
+        },
+      },
+      t.options,
+    );
+    cleanups.push(() => chart.destroy());
+    await chart.ready;
+    expect(chart.axes.get('y')!.scale.range).toEqual([2, 8.1]);
+    await chart.relayout({ 'yaxis.matches': 'y2' });
+    const matched = [...chart.axes.get('y')!.scale.range];
+    expect(chart.axes.get('y2')!.scale.range).toEqual(matched);
+    const requested = new Map<string, [number, number]>([['y', [4, 6]]]);
+    const preview = linked(exportChartState(chart)!, requested);
+    expect(preview.get('y2')).toEqual([4, 6]);
+    expect([...requested]).toEqual([['y', [4, 6]]]);
+    await chart.relayout({ 'yaxis.insiderange': null });
+    expect(chart.axes.get('y')!.scale.range).toEqual(matched);
+  });
+
   it('covers linked ranges in their original direction and handles empty or nonfinite ranges', () => {
     expect(
       coverRange([

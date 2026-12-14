@@ -248,6 +248,10 @@ The 80% figure counts attributes, not charts. A user wants to know whether their
 **Classic alias check (2026-12-13).** The two 100,000-point PNG captures matched after the
 software-rendered fixture ran for 66 seconds. Its timeout is now 120 seconds.
 
+**First-frame follow-up (2026-12-13).** V2-E13's `insiderange` support brought the pinned
+1,308-figure corpus to 1,026 clean first frames. The complete local run passed the regression
+gate. [Plotly compatibility report](apps/docs/reference/plotly-compat.md#figure-corpus)
+
 ### V3-W4 — Finish "Coming from d3" and "Coming from Chart.js" · P1 · S · ✅ Done (2026-12-06)
 
 Evidence: `apps/docs/getting-started/from-d3.md` and `from-chartjs.md` are `status: stub`.

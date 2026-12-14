@@ -1893,6 +1893,7 @@ export const layoutSchema: ObjectNode<{
         readonly rangemode: EnumeratedAttrSpec<readonly ["normal", "tozero", "nonnegative"], false, true, false>;
         readonly fixedrange: AttrSpec<boolean, boolean>;
         readonly range: AttrSpec<[unknown, unknown], [unknown, unknown] | undefined>;
+        readonly insiderange: AttrSpec<[unknown, unknown], [unknown, unknown] | undefined>;
         readonly minallowed: AttrSpec<unknown, unknown>;
         readonly maxallowed: AttrSpec<unknown, unknown>;
         readonly rangebreaks: ItemsNode<{
@@ -2033,6 +2034,7 @@ export const layoutSchema: ObjectNode<{
         readonly rangemode: EnumeratedAttrSpec<readonly ["normal", "tozero", "nonnegative"], false, true, false>;
         readonly fixedrange: AttrSpec<boolean, boolean>;
         readonly range: AttrSpec<[unknown, unknown], [unknown, unknown] | undefined>;
+        readonly insiderange: AttrSpec<[unknown, unknown], [unknown, unknown] | undefined>;
         readonly minallowed: AttrSpec<unknown, unknown>;
         readonly maxallowed: AttrSpec<unknown, unknown>;
         readonly rangebreaks: ItemsNode<{
@@ -2253,6 +2255,7 @@ export interface LayoutXaxis {
     griddash?: string;
     gridwidth?: number;
     hoverformat?: string;
+    insiderange?: readonly unknown[];
     layer?: 'above traces' | 'below traces';
     linecolor?: string;
     linewidth?: number;
@@ -2488,6 +2491,7 @@ export interface LayoutYaxis {
     griddash?: string;
     gridwidth?: number;
     hoverformat?: string;
+    insiderange?: readonly unknown[];
     layer?: 'above traces' | 'below traces';
     linecolor?: string;
     linewidth?: number;
@@ -4102,6 +4106,7 @@ export const xaxisSchema: ObjectNode<{
     readonly rangemode: EnumeratedAttrSpec<readonly ["normal", "tozero", "nonnegative"], false, true, false>;
     readonly fixedrange: AttrSpec<boolean, boolean>;
     readonly range: AttrSpec<[unknown, unknown], [unknown, unknown] | undefined>;
+    readonly insiderange: AttrSpec<[unknown, unknown], [unknown, unknown] | undefined>;
     readonly minallowed: AttrSpec<unknown, unknown>;
     readonly maxallowed: AttrSpec<unknown, unknown>;
     readonly rangebreaks: ItemsNode<{
@@ -4244,6 +4249,7 @@ export const yaxisSchema: ObjectNode<{
     readonly rangemode: EnumeratedAttrSpec<readonly ["normal", "tozero", "nonnegative"], false, true, false>;
     readonly fixedrange: AttrSpec<boolean, boolean>;
     readonly range: AttrSpec<[unknown, unknown], [unknown, unknown] | undefined>;
+    readonly insiderange: AttrSpec<[unknown, unknown], [unknown, unknown] | undefined>;
     readonly minallowed: AttrSpec<unknown, unknown>;
     readonly maxallowed: AttrSpec<unknown, unknown>;
     readonly rangebreaks: ItemsNode<{

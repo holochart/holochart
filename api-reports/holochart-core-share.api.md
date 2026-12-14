@@ -772,6 +772,7 @@ const layoutSchema: ObjectNode<{
         readonly rangemode: EnumeratedAttrSpec<readonly ["normal", "tozero", "nonnegative"], false, true, false>;
         readonly fixedrange: AttrSpec<boolean, boolean>;
         readonly range: AttrSpec<[unknown, unknown], [unknown, unknown] | undefined>;
+        readonly insiderange: AttrSpec<[unknown, unknown], [unknown, unknown] | undefined>;
         readonly minallowed: AttrSpec<unknown, unknown>;
         readonly maxallowed: AttrSpec<unknown, unknown>;
         readonly rangebreaks: ItemsNode<{
@@ -912,6 +913,7 @@ const layoutSchema: ObjectNode<{
         readonly rangemode: EnumeratedAttrSpec<readonly ["normal", "tozero", "nonnegative"], false, true, false>;
         readonly fixedrange: AttrSpec<boolean, boolean>;
         readonly range: AttrSpec<[unknown, unknown], [unknown, unknown] | undefined>;
+        readonly insiderange: AttrSpec<[unknown, unknown], [unknown, unknown] | undefined>;
         readonly minallowed: AttrSpec<unknown, unknown>;
         readonly maxallowed: AttrSpec<unknown, unknown>;
         readonly rangebreaks: ItemsNode<{
@@ -1131,6 +1133,7 @@ interface LayoutXaxis {
     griddash?: string;
     gridwidth?: number;
     hoverformat?: string;
+    insiderange?: readonly unknown[];
     layer?: 'above traces' | 'below traces';
     linecolor?: string;
     linewidth?: number;
@@ -1378,6 +1381,7 @@ interface LayoutYaxis {
     griddash?: string;
     gridwidth?: number;
     hoverformat?: string;
+    insiderange?: readonly unknown[];
     layer?: 'above traces' | 'below traces';
     linecolor?: string;
     linewidth?: number;
@@ -1895,6 +1899,7 @@ const xaxisSchema: ObjectNode<{
     readonly rangemode: EnumeratedAttrSpec<readonly ["normal", "tozero", "nonnegative"], false, true, false>;
     readonly fixedrange: AttrSpec<boolean, boolean>;
     readonly range: AttrSpec<[unknown, unknown], [unknown, unknown] | undefined>;
+    readonly insiderange: AttrSpec<[unknown, unknown], [unknown, unknown] | undefined>;
     readonly minallowed: AttrSpec<unknown, unknown>;
     readonly maxallowed: AttrSpec<unknown, unknown>;
     readonly rangebreaks: ItemsNode<{

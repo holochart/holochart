@@ -2472,8 +2472,8 @@ Acceptance: a figure with `xcalendar: 'persian'` and a named time zone formats b
 
 ### V2-E13 — Layout, axis, legend and colorbar parity · P1 · L
 
-Evidence: absent from every engine package: `insiderange`, `tickson`, `labelalias`,
-`ticklabelindex`, `hoversubplots`, `minreducedwidth`. From B:599-610: `tickmode: 'sync'`,
+The original audit flagged `insiderange`, `tickson`, `labelalias`, `ticklabelindex`,
+`hoversubplots` and `minreducedwidth`. B:599-610 also flagged `tickmode: 'sync'`,
 colorbar `tickformatstops` and minor ticks, legend `grouped+reversed` and `maxItemWidth`,
 `layer: below traces` tick labels, `unhover` payloads, hierarchy clicks without a DOM event,
 animation of dates and categories.
@@ -2482,6 +2482,35 @@ animation of dates and categories.
 - [ ] Hierarchy `level` transitions through `animate` and `react` (sunburst, treemap, icicle).
 
 Acceptance: the top 20 dropped layout attributes in the V2-E1 report are implemented.
+
+**Inside ranges (2026-12-13).** The eight pinned fixtures that use `insiderange` now accept
+the attribute. Six render without diagnostics. The two remaining fixtures set a horizontal
+axis's `side` to `'left'` or `'right'`. The full corpus passed its regression gate and reached
+1,026 clean first frames. The six improved fixtures now have a clean baseline.
+[Plotly compatibility report](apps/docs/reference/plotly-compat.md#figure-corpus)
+
+Chromium, Firefox and WebKit verified that wider inside labels reserve more space, the padding
+follows the label side and a supplied range takes precedence. Unit tests include reversed
+ranges, a limit on the padded range and linked axes. Matched-axis layout and interaction load
+through the optional range module.
+
+The Chromium visual inventory passed 972 checks with 105 skips after rerunning 24 first-pass
+failures in a fresh sandbox. Chromium passed 123 bundle checks with one skip. All 130 size
+gates passed. The main classic script is 712,493 bytes gzipped against its 712,500-byte limit.
+Core plus scatter is 163,680 of 163,750 bytes, and the basic ESM entry is 256,971 of 257,000
+bytes. The API report and the documentation lint passed.
+
+The Chromium interaction inventory passed 732 checks with two skips after all 15 first-pass
+failures passed in a fresh sandbox. The graph export test's pending-state assertion also
+failed on the base commit during an isolated replay.
+
+`pnpm verify` passed all 6,052 unit tests. The validation property test now copies figures
+with less overhead. Its isolated replay with the original seed passed all six tests in
+42 seconds after the initial run exceeded the per-test limit.
+
+Next in the measured order is `ticklabelindex`. It and `tickson` each appear in six pinned
+Cartesian fixtures. The rest of the corpus-ranked layout work and the hierarchy transitions
+are open.
 
 ### V2-E15 — 3D trace completeness · P1 · M
 

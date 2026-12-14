@@ -640,6 +640,21 @@
           "description": "Visible range `[start, end]` in data units (numbers, dates or category names; exponents on log axes, as in Plotly). Setting it turns `autorange` off; `null` for one end autoranges that end only.",
           "valType": "info_array"
         },
+        "insiderange": {
+          "items": [
+            {
+              "dflt": null,
+              "valType": "any"
+            },
+            {
+              "dflt": null,
+              "valType": "any"
+            }
+          ],
+          "editType": "layout+ticks+plot",
+          "description": "Range `[start, end]` in data units within the area left by inside tick labels on the perpendicular axis. A supplied `range` takes precedence. Applies to non-log axes with both ends specified.",
+          "valType": "info_array"
+        },
         "minallowed": {
           "editType": "plot",
           "description": "Lowest value zoom and pan may reach, in range units (like `range`: exponents on log axes). Also caps the autorange.",
@@ -1750,6 +1765,21 @@
           "editType": "ticks+plot",
           "animatable": true,
           "description": "Visible range `[start, end]` in data units (numbers, dates or category names; exponents on log axes, as in Plotly). Setting it turns `autorange` off; `null` for one end autoranges that end only.",
+          "valType": "info_array"
+        },
+        "insiderange": {
+          "items": [
+            {
+              "dflt": null,
+              "valType": "any"
+            },
+            {
+              "dflt": null,
+              "valType": "any"
+            }
+          ],
+          "editType": "layout+ticks+plot",
+          "description": "Range `[start, end]` in data units within the area left by inside tick labels on the perpendicular axis. A supplied `range` takes precedence. Applies to non-log axes with both ends specified.",
           "valType": "info_array"
         },
         "minallowed": {

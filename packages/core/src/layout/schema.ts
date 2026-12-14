@@ -203,6 +203,7 @@ function axisSchema<const L extends 'x' | 'y'>(letter: L) {
   const other = (letter === 'x' ? 'y' : 'x') as L extends 'x' ? 'y' : 'x';
   const tickLayout: EditType = ['layout', 'ticks'];
   const rangeEdit = AXIS_EDIT;
+  const bounds = [attr.any({ dflt: null }), attr.any({ dflt: null })] as const;
   return attr.subplotObject(
     letter,
     {
@@ -280,11 +281,17 @@ function axisSchema<const L extends 'x' | 'y'>(letter: L) {
       }),
       range: attr.infoArray({
         // `null` items are kept (partial ranges, `autorange: 'min' | 'max'`).
-        items: [attr.any({ dflt: null }), attr.any({ dflt: null })],
+        items: bounds,
         editType: ['ticks', 'plot'],
         animatable: true,
         description:
           'Visible range `[start, end]` in data units (numbers, dates or category names; exponents on log axes, as in Plotly). Setting it turns `autorange` off; `null` for one end autoranges that end only.',
+      }),
+      insiderange: attr.infoArray({
+        items: bounds,
+        editType: rangeEdit,
+        description:
+          'Range `[start, end]` in data units within the area left by inside tick labels on the perpendicular axis. A supplied `range` takes precedence. Applies to non-log axes with both ends specified.',
       }),
       minallowed: attr.any({
         editType: 'plot',

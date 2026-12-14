@@ -330,6 +330,14 @@ export const axesComponent: ComponentModule = {
     );
     return marginPushOf(needs);
   },
+  insideLabelDepth(axis, size) {
+    const side = String(axis.full.side);
+    const sgn = side === 'bottom' || side === 'right' ? 1 : -1;
+    return axisGeometry(axis, { cross: 0, sgn }, axisTicks(axis), {
+      ...size,
+      measure: oracleMeasure,
+    }).insideExtent;
+  },
   draw: {
     create: (ctx) => new AxesView(ctx),
   },

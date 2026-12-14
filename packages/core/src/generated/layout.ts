@@ -700,6 +700,10 @@ export interface LayoutXaxis {
    */
   range?: readonly unknown[];
   /**
+   * Range `[start, end]` in data units within the area left by inside tick labels on the perpendicular axis. A supplied `range` takes precedence. Applies to non-log axes with both ends specified.
+   */
+  insiderange?: readonly unknown[];
+  /**
    * Lowest value zoom and pan may reach, in range units (like `range`: exponents on log axes). Also caps the autorange.
    */
   minallowed?: unknown;
@@ -1838,6 +1842,10 @@ export interface LayoutYaxis {
    * Visible range `[start, end]` in data units (numbers, dates or category names; exponents on log axes, as in Plotly). Setting it turns `autorange` off; `null` for one end autoranges that end only.
    */
   range?: readonly unknown[];
+  /**
+   * Range `[start, end]` in data units within the area left by inside tick labels on the perpendicular axis. A supplied `range` takes precedence. Applies to non-log axes with both ends specified.
+   */
+  insiderange?: readonly unknown[];
   /**
    * Lowest value zoom and pan may reach, in range units (like `range`: exponents on log axes). Also caps the autorange.
    */

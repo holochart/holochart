@@ -456,6 +456,8 @@ export interface ComponentModule extends CoreComponentModule {
   /** Draw order among components (lower first; ties keep registration order). Default 0. */
   readonly order?: number;
   pushMargin?(ctx: ComponentLayoutContext): readonly MarginPush[] | MarginPush | undefined;
+  /** Depth in pixels of an axis's inside tick labels. @internal */
+  insideLabelDepth?(axis: AxisInfo, size: { width: number; height: number }): number;
   /**
    * Autorange contributions, by axis id (`'x'`, `'y2'`), merged with the traces' extremes: e.g.
    * data-referenced shapes (Plotly's `shapes/calc_autorange.js`). Called on every autorange pass;

@@ -162,6 +162,8 @@ export type FullLayout = BaseFullLayout & {
   /** Only for a grid of more than one cell. */
   grid?: FullGrid;
   _subplots: Subplots;
+  /** Axes requesting an inside range. @internal */
+  _insideRangeAxes?: string[];
   /**
    * The chart's resolved locale (plan E17.6): `config.locale` with `separators`. Format numbers and
    * dates and translate UI strings through it (`localeOf`, `localize`). Set by supply-defaults.

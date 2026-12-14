@@ -128,6 +128,8 @@ export interface AxisGeometry {
   labels: LabelItem[];
   /** How far past `frame.cross` (outward) the outermost element reaches, in px (≥ 0). */
   extent: number;
+  /** How far into the plot the inside tick labels reach, in px. */
+  insideExtent: number;
   /** The tick-label angle in use (after `tickangle: 'auto'`). */
   angle: number;
 }
@@ -416,6 +418,7 @@ export function axisGeometry(
   const inside = position.startsWith('inside');
   const labelSgn = (inside ? -sgn : sgn) as 1 | -1;
   let labelOuter = cross + sgn * (lw + outsideTicks);
+  let insideExtent = 0;
   if (f.showticklabels) {
     const shown = major.filter((t) => t.text !== '');
     const baseFont = textFont(tickfont);
@@ -518,7 +521,9 @@ export function axisGeometry(
         }
       }
     }
-    if (!inside) labelOuter = rowsEnd;
+    if (inside) {
+      if (placed.length > 0) insideExtent = Math.max(0, labelSgn * (rowsEnd - cross));
+    } else labelOuter = rowsEnd;
   }
   for (const p of placed) {
     if (!inside) bump(reach(p, letter, cross, sgn));
@@ -565,7 +570,7 @@ export function axisGeometry(
     bump(reach(pl, letter, cross, sgn));
     options.onTitle?.(item);
   }
-  return { rects, labels, extent: Math.max(0, extent), angle };
+  return { rects, labels, extent: Math.max(0, extent), insideExtent, angle };
 }
 
 /** Grid lines, minor grid lines and the zero line of an axis across one subplot. @internal */

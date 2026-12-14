@@ -321,6 +321,7 @@ export interface AxisFrame {
 export interface AxisGeometry {
     angle: number;
     extent: number;
+    insideExtent: number;
     labels: LabelItem[];
     rects: RectItem[];
 }

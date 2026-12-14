@@ -21,13 +21,19 @@ function clone<T>(v: T): T {
   if (Array.isArray(v)) return v.map(clone) as T;
   if (!isPlainObject(v)) return v;
   const out: Record<string, unknown> = Object.getPrototypeOf(v) === null ? Object.create(null) : {};
-  for (const [k, val] of Object.entries(v)) {
-    Object.defineProperty(out, k, {
-      value: clone(val),
-      enumerable: true,
-      writable: true,
-      configurable: true,
-    });
+  for (const key of Object.keys(v)) {
+    const value = clone(v[key]);
+    // Preserve the generator's own data property without invoking the prototype setter.
+    if (key === '__proto__') {
+      Object.defineProperty(out, key, {
+        value,
+        enumerable: true,
+        writable: true,
+        configurable: true,
+      });
+    } else {
+      out[key] = value;
+    }
   }
   return out as T;
 }

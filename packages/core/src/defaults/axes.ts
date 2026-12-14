@@ -703,6 +703,11 @@ export function supplyCartesianAxes(
       if (ax.type === '-') {
         ax.type = detectType(firstData[letter].get(id), letter, ax.autotypenumbers);
       }
+      if (ax.insiderange && !ax.range && ax.type !== 'log' && !ax.insiderange.includes(null)) {
+        ax.range = ax.insiderange;
+        if (resolve('autorange', null) === undefined) ax.autorange = false;
+        (fullLayout._insideRangeAxes ??= []).push(id);
+      }
       cleanLinearTicks(ax);
       ax._id = id;
       ax._name = key;
