@@ -3180,7 +3180,7 @@ Acceptance: the OpenSSF Scorecard run has no high-severity finding. Not verified
 Hash-locked Python CI and release installs cleared the five local pinning findings. The local
 workflow checks scored 10/10 on Dangerous-Workflow, Pinned-Dependencies and Token-Permissions.
 
-### V2-J3 — Coverage and CI hygiene · P1 · S · 🟡 Floors in place, full matrix rerun pending (2026-12-13)
+### V2-J3 — Coverage and CI hygiene · P1 · S · ✅ Coverage floors verified locally (2026-12-13)
 
 Evidence: thresholds cover core, runtime, render and trace `calc*.ts` only
 (`vitest.config.ts:54-67`); components, express, themes and locales have none. The comment at
@@ -3196,10 +3196,9 @@ and requires a floor for each new source package. The existing per-module and tr
 remain. The Python matrix checks branch and statement coverage of the installed wheel at 60%
 and writes the report to the job summary. Python 3.10, 3.12 and 3.14 each passed 53 tests (five
 opt-in skips per lane), with coverage of 61.52%, 63.07% and 63.04%, respectively.
-`pnpm verify` and actionlint passed. Both sets of package floors pass against the complete Node
-22 and 26 baseline reports. The first enforcing runs each reached a single 60-second Core
-property-test timeout under concurrent load, with 9,879 other passes. The Node 22 seed passed in
-isolation. Sequential coverage reruns are pending.
+`pnpm verify` and actionlint passed. The enforcing runs met all coverage floors on Node 22 and 26.
+Node 22 passed 9,880 tests. Node 26 passed 9,879 and hit a 60-second timeout in the existing
+Core JSON Patch property. Both Node 26 timeout seeds passed when that property ran by itself.
 
 ### V2-J4 — Governance, support and privacy · P1 · S
 
