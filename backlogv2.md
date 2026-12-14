@@ -3200,7 +3200,7 @@ opt-in skips per lane), with coverage of 61.52%, 63.07% and 63.04%, respectively
 Node 22 passed 9,880 tests. Node 26 passed 9,879 and hit a 60-second timeout in the existing
 Core JSON Patch property. Both Node 26 timeout seeds passed when that property ran by itself.
 
-### V2-J4 — Governance, support and privacy · P1 · S
+### V2-J4 — Governance, support and privacy · P1 · S · ✅ Verified locally (2026-12-13)
 
 Evidence: single-owner `CODEOWNERS`; no GOVERNANCE, SUPPORT or FUNDING file; no stated telemetry
 stance. Fallback fonts are fetched from a CDN for missing glyphs (`README.md:163`), and tile maps
@@ -3212,6 +3212,13 @@ stance. Fallback fonts are fetched from a CDN for missing glyphs (`README.md:163
       each one off.
 
 Acceptance: the privacy page is linked from the README and is true under a network-blocked test.
+
+**Status (2026-12-13):** The README links to the governance, support and privacy pages. The
+privacy inventory now covers optional tile providers and their assets, 3D textures,
+`<holo-chart src>`, and fonts in live MCP charts. The tile-map tests block tile and third-party
+requests while drawing and exporting the default basemap and an untrusted style. Both cases
+passed in Chromium, Firefox and WebKit. All 46 Chromium tile-map tests passed, along with the
+packaged Chromium smoke for bundled geographic maps and untrusted 3D materials.
 
 ---
 

@@ -52,7 +52,7 @@ add their styles the same way the modebar does.
 | `connect-src blob:`         | The built-in font is turned into a `blob:` URL, and the text engine fetches fonts with `XMLHttpRequest`.                                                                                             | The same.                                                                               |
 | `font-src blob:`            | The same font is registered as a CSS font face, which Holochart measures text with.                                                                                                                  | Text is drawn, but measured with a system font, so labels can be placed a bit off.      |
 | `style-src 'unsafe-inline'` | The modebar, update menus, sliders, range selector and the legend's keyboard buttons each add a `<style>` element to the page; rich text in hover labels (`<span style="…">`) uses style attributes. | Charts draw, but these controls lose their styling: the modebar shows as plain buttons. |
-| `img-src data:`             | Only for `data:` URIs in `layout.images`, `marker.image` and the `image` trace's `source`.                                                                                                           | Those images are not drawn; a warning is logged.                                        |
+| `img-src data:`             | For inline images in `layout.images`, `marker.image`, the `image` trace's `source` and 3D textures.                                                                                                  | The affected images are missing.                                                        |
 
 When text is blocked, lines, markers, bars, grid lines and legend symbols can still appear.
 `newPlot` and `react` wait for typesetting, but resolve if the text engine doesn't respond.
@@ -145,14 +145,14 @@ text engine at a self-hosted copy of the fallback fonts instead; that route has 
 
 ## Maps
 
-[Maps](/fundamentals/maps) need **nothing more by default**. The base map (Natural Earth
+[Bundled geographic maps](/fundamentals/maps) need **nothing more by default**. The base map (Natural Earth
 coastlines, countries, lakes and rivers), the table of country names and the extra projections
 are chunks of the geo package, which your bundler emits next to your own chunks: they are loaded
 with `import()` from your origin, so `script-src 'self'` covers them, and no request leaves the
 page. A map works offline and under `connect-src 'self'`. There is no worker and no tile server.
 
 Two attributes make a map fetch from a URL you give. Both use `fetch`, so the origin has to be
-in `connect-src` unless it is your own:
+in `connect-src` if it differs from the page's origin.
 
 | Attribute                      | What is fetched                                                                                   | Directive                   |
 | ------------------------------ | ------------------------------------------------------------------------------------------------- | --------------------------- |
@@ -178,6 +178,22 @@ object, fetched by your own code, or leaving `topojsonURL` unset avoids both.
 
 These rows follow from how the package loads its data and have not been tested under a served
 policy the way the rows above were.
+
+### Tile maps
+
+The optional `map` subplot uses MapLibre and defaults to a blank `white-bg` map. Use inline
+GeoJSON for layers to keep map data local. For an online basemap or custom layers, allow the
+origins that serve the style and its data in `connect-src`, including the tile, sprite and glyph
+origins referenced by that style. Add image hosts to `img-src` where needed.
+[Connection sources](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/connect-src) ·
+[Image sources](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/img-src)
+
+Allow the MapLibre worker in `worker-src` with `'self'` for a worker you serve from the page's
+origin, or `blob:` for a build that creates the worker from a blob.
+[MapLibre CSP directives](https://maplibre.org/maplibre-gl-js/docs/#csp-directives)
+
+Untrusted figures use the blank style and skip raster and URL-backed layout layers.
+[Tile maps](./tile-maps)
 
 ## Graph layouts in a worker
 
@@ -229,8 +245,9 @@ response header. Webpack and Parcel document support for the worker URL pattern.
 - **3D textures.** URLs in `scene.lighting.environment`, `material.matcap` and
   `line.material.matcap` also need their origin in `img-src`. The `studio` and `city`
   lighting presets run locally.
-- **Image export.** `toImage` returns a `data:` URL and loads nothing. If you show the result in
-  an `<img>`, your `img-src` has to allow `data:`.
+- **Image export.** `toImage` returns a `data:` URL. Showing the result in an `<img>` needs
+  `data:` in `img-src`. An export may fetch figure images to inline them or load tiles when
+  redrawing a map.
 - **Lazy chunks.** Holochart loads parts of itself on demand (the text engine, image export,
   animation, the data of maps) with `import()`. Bundlers emit them as files next to your own chunks, so
   `script-src 'self'` covers them.

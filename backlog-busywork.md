@@ -805,6 +805,11 @@ GeoJSON in traces, frames, and templates. The packaged Chromium test blocks thir
 and verifies that a chart with text, a bundled 1:50m map, and PNG export uses only same-origin
 assets. The 54 focused tests and tooling typecheck passed.
 
+**Follow-up (2026-12-13):** The privacy page now lists tile-map assets, 3D textures, custom-element
+figure files and live MCP App fonts. The default tile map and an untrusted tile style both drew
+and exported in Chromium, Firefox and WebKit without attempting tile or third-party requests.
+The README link and the privacy page's local links resolved. See V2-J4.
+
 **Release-candidate comparison:** The older `267a53f2` candidate ships maps through ESM
 and has neither the figure origin allowlist nor the classic map add-on. Its separate
 privacy, governance, and support patch documents the existing browser-policy option

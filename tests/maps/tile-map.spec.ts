@@ -263,15 +263,35 @@ test('renders a local tile and Holochart marker, hovers, pans, and releases the 
   ).toBe(0);
 });
 
-test('untrusted styles make no requests for tiles or style resources', async ({ page }) => {
-  const requests: string[] = [];
-  page.on('request', (request) => {
-    if (request.url().includes('/fixture-tiles/')) requests.push(request.url());
+for (const [query, name] of [
+  ['', 'the default blank basemap'],
+  ['?tiles&untrusted', 'an untrusted tile style'],
+] as const) {
+  test(`${name} draws and exports without tile or third-party requests`, async ({
+    page,
+    baseURL,
+  }) => {
+    const requests: string[] = [];
+    await page.context().route(
+      (url) =>
+        /^https?:$/u.test(url.protocol) &&
+        (url.origin !== baseURL || url.pathname.startsWith('/fixture-tiles/')),
+      (route) => {
+        requests.push(route.request().url());
+        return route.abort('internetdisconnected');
+      },
+    );
+    await start(page, query);
+    await expect(page.locator('.maplibregl-canvas')).toBeVisible();
+    const pngUrl = await page.evaluate(() =>
+      (window as unknown as { mapHarness: Harness }).mapHarness.image({ format: 'png' }),
+    );
+    const image = PNG.sync.read(Buffer.from(pngUrl.split(',')[1]!, 'base64'));
+    expect(pixel(image, 320, 210)).toEqual([224, 0, 36]);
+    expect(pixel(image, 200, 300)).toEqual([255, 255, 255]);
+    expect(requests).toEqual([]);
   });
-  await start(page, '?tiles&untrusted');
-  await expect(page.locator('.maplibregl-canvas')).toBeVisible();
-  expect(requests).toEqual([]);
-});
+}
 
 test('a named CARTO basemap scopes its key to the provider and credits the tile sources', async ({
   page,
