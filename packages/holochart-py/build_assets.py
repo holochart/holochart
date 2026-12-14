@@ -94,6 +94,7 @@ def build_assets(package: Path) -> None:
     for chunk, hook, global_name in (
         ("raster", "provideRasterExport", "HolochartRaster"),
         ("selection", "provideSelectionView", "HolochartSelection"),
+        ("colorbar", "provideColorbarView", "HolochartColorbar"),
         ("keyboard", "provideTraceKeyboard", "HolochartKeyboard"),
         ("table", "provideTableView", "HolochartTable"),
     ):

@@ -11,18 +11,12 @@ import type {
   ComponentDrawContext,
   ComponentLayoutContext,
   ComponentModule,
-  ComponentPointerEvent,
-  ComponentUpdatePlan,
-  ComponentView,
   MarginPush,
   TraceModule,
 } from '@mk7s/holochart-runtime';
-import type { LabelItem, RectItem } from '../axes/geometry.ts';
-import { RectBatch, TextBatch } from '../shared/batches.ts';
-import { editEnabled, updateEditControls } from '../shared/editing.ts';
-import { overlayTransform } from '../shared/host.ts';
-import { handleLinkPointer, oracleMeasure, type MeasureLine } from '../shared/text.ts';
-import type { RGBA } from '@mk7s/holochart-render';
+import { updateEditControls } from '../shared/editing.ts';
+import { lazyRenderer } from '../shared/lazy-view.ts';
+import { oracleMeasure, type MeasureLine } from '../shared/text.ts';
 import {
   colorbarEntries,
   colorbarMarginPush,
@@ -30,9 +24,7 @@ import {
   type ColorbarEntry,
   type ColorbarScene,
 } from './layout.ts';
-
-/** Draw order in the overlay: above axes and titles, below the legend. */
-const ORDER = { rects: 6, text: 7 } as const;
+import { loadColorbarView } from './loader.ts';
 
 function entriesFor(
   ctx: Pick<ComponentDrawContext, 'fullData' | 'fullLayout' | 'traceModule' | 'calcdata'>,
@@ -69,77 +61,6 @@ export function buildColorbarScenes(
   });
 }
 
-class ColorbarView implements ComponentView {
-  readonly #rects: RectBatch;
-  readonly #text: TextBatch;
-  #editor: ReturnType<typeof updateEditControls>;
-  #editable = false;
-  #movable = false;
-
-  constructor(ctx: ComponentDrawContext) {
-    this.#rects = new RectBatch(ctx, ctx.primitives, ctx.overlay, ORDER.rects);
-    this.#text = new TextBatch(ctx, ctx.primitives, ctx.overlay, ORDER.text);
-    this.#draw(ctx);
-  }
-
-  update(ctx: ComponentDrawContext, plan: ComponentUpdatePlan): void {
-    const s = plan.stages;
-    const relevant =
-      plan.layout ||
-      s.has('colorbars') ||
-      s.has('style') ||
-      s.has('plot') ||
-      s.has('calc') ||
-      s.has('ticks') ||
-      editEnabled(ctx, 'colorbarTitleText') !== this.#editable ||
-      editEnabled(ctx, 'colorbarPosition') !== this.#movable;
-    if (relevant) this.#draw(ctx);
-  }
-
-  #draw(ctx: ComponentDrawContext): void {
-    this.#editable = editEnabled(ctx, 'colorbarTitleText');
-    this.#movable = editEnabled(ctx, 'colorbarPosition');
-    const bars: { entry: ColorbarEntry; scene: ColorbarScene }[] = [];
-    const scenes = buildColorbarScenes(
-      ctx,
-      oracleMeasure,
-      this.#editable || this.#movable ? (entry, scene) => bars.push({ entry, scene }) : undefined,
-    );
-    const rects: RectItem[] = [];
-    const borders: { color: RGBA; width: number }[] = [];
-    const labels: LabelItem[] = [];
-    for (const s of scenes) {
-      rects.push(...s.rects);
-      borders.push(...s.borders);
-      labels.push(...s.labels);
-    }
-    const t = overlayTransform(ctx.height);
-    this.#rects.setTransform(t);
-    this.#rects.set(rects, borders);
-    this.#text.setTransform(t);
-    this.#text.set(labels);
-    this.#editor = updateEditControls(
-      this.#editor,
-      ctx,
-      bars.length
-        ? ({ colorbarEditFields }) => colorbarEditFields(ctx, bars, this.#editable, this.#movable)
-        : [],
-    );
-  }
-
-  /** Links in colorbar titles and tick labels (E2.10). */
-  handlePointer(event: ComponentPointerEvent): boolean {
-    return (
-      handleLinkPointer(event, this.#text.linkAt(event.x, event.y)) ||
-      (this.#editor?.handlePointer(event) ?? false)
-    );
-  }
-
-  dispose(): void {
-    this.#editor?.dispose();
-  }
-}
-
 /** The colorbar component (`marker.colorbar`, `layout.coloraxisN.colorbar`; E5.3). */
 export const colorbarComponent: ComponentModule = {
   name: 'colorbar',
@@ -167,7 +88,14 @@ export const colorbarComponent: ComponentModule = {
     }
     return pushes;
   },
-  draw: {
-    create: (ctx) => new ColorbarView(ctx),
-  },
+  draw: lazyRenderer({
+    name: 'colorbar',
+    used: (ctx) => entriesFor(ctx).length > 0,
+    load: () =>
+      loadColorbarView().then(
+        ({ ColorbarView }) =>
+          (ctx) =>
+            new ColorbarView(ctx, buildColorbarScenes, updateEditControls),
+      ),
+  }),
 };

@@ -67,6 +67,27 @@ async function serve(page: Page) {
   return { requests, errors };
 }
 
+test('an offline notebook draws an editable colorbar from the bundled view', async ({ page }) => {
+  const { requests, errors } = await serve(page);
+  await page.evaluate(async (url) => {
+    const { holochart } = (await import(url)) as { holochart: typeof Holochart };
+    await holochart.newPlot(document.querySelector('main')!, {
+      data: [
+        {
+          type: 'heatmap',
+          z: [[1, 2]],
+          colorbar: { title: { text: 'Temperature' } },
+        },
+      ],
+      layout: { width: 360, height: 240 },
+      config: { edits: { colorbarTitleText: true } },
+    });
+  }, `${ORIGIN}/widget.js`);
+  await expect(page.getByRole('button', { name: 'Edit colorbar title trace0' })).toBeAttached();
+  expect(requests).toEqual([`${ORIGIN}/`, `${ORIGIN}/widget.js`]);
+  expect(errors).toEqual([]);
+});
+
 test('a notebook dataset keeps the aligned values buffer during decoding and plotting', async ({
   page,
 }) => {

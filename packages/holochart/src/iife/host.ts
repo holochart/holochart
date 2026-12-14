@@ -17,6 +17,7 @@ import type * as Three from './three.ts';
 import type { provideTraceKeyboard } from './trace-keyboard.ts';
 import type { provideTableView } from './table.ts';
 import type { provideSankeyView } from './sankey.ts';
+import type { provideColorbarView } from './colorbar.ts';
 
 /** Render's lazily loaded 3D chunks, which the 3D add-on provides to the main script. */
 export interface Lazy3DModules {
@@ -63,6 +64,7 @@ export interface IIFEHost {
   providePresentation(module: PresentationModules): void;
   readonly provideRasterExport: typeof provideRasterExport;
   readonly provideSelectionView: typeof provideSelectionView;
+  readonly provideColorbarView: typeof provideColorbarView;
 }
 
 const provided = new Map<keyof Lazy3DModules, unknown>();

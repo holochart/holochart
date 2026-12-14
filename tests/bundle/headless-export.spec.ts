@@ -56,6 +56,7 @@ test('the CLI writes an accessible SVG poster or two WebP resolutions', async ({
       data: [
         {
           type: 'heatmap',
+          colorbar: { title: { text: 'Poster scale' } },
           z: [
             [1, 7, 3],
             [4, 2, 6],
@@ -75,6 +76,8 @@ test('the CLI writes an accessible SVG poster or two WebP resolutions', async ({
     const renderer = createRenderer({ untrusted: true });
     const png: string[] = [];
     try {
+      const vector = await renderer.render(rasterFigure, { ...dims, format: 'svg' });
+      expect(vector.toString()).toContain('Poster scale');
       for (const scale of [1, 2]) {
         const reference = await renderer.render(rasterFigure, { ...dims, format: 'png', scale });
         png.push(reference.toString('base64'));

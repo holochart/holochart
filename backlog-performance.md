@@ -238,6 +238,12 @@ build, the local desktop run passed the request gate across 60 samples covering 
 delivery modes, all five figures, and first and repeat visits. Track R tracks reducing
 the ESM count.
 
+**Request ledger follow-up (2026-12-13).** The build at `1d7b7e52` already fetched 61 ESM
+scripts for line, bar, heatmap and scatter, and 63 for pie. Source maps attribute the four
+extra requests to axis geometry, shared editing, the lazy view helper and a chunk shared by
+annotation schema and colorbar layout. The ledger records that baseline and the single
+additional heatmap request from [PL-R4](#pl-r4--components-loaded-when-the-figure-uses-them--p1--m).
+
 Acceptance: a PR that adds 50 ms to the desktop first visit, or a new start-up request, is
 flagged before merge.
 
@@ -727,6 +733,25 @@ and its entry test proves it contains no other trace family.
 **Bundle headroom (2026-12-13).** The [V2-E13 prototype](backlogv2.md#v2-e13--layout-axis-legend-and-colorbar-parity--p1--l)
 for minor-tick labels is 342 bytes over the Basic ESM limit and 344 bytes over the classic limit.
 Measure both startup entries when moving chart components to on-demand loading.
+
+**Colorbars (2026-12-13).** ESM and the classic script load the drawing view when a figure
+first displays a colorbar. Margin layout still measures the colorbar before the first draw.
+An offline notebook embeds the view, and the headless renderer serves it locally. The Basic ESM
+startup entry fell from 256,971 to 256,866 bytes gzipped. The classic script fell from 712,493 to
+712,427 bytes gzipped. The views measure 655 bytes in a Basic app and 1,820 bytes in the classic
+build. In the Brotli page-load fixture, the line chart transferred 41 fewer ESM script bytes
+and 193 more classic script bytes. The heatmap made one additional request for its colorbar in
+each delivery mode. Both startup entries still need more room for the minor-tick label prototype.
+Legend, modebar and the remaining components are open.
+
+Chromium, Firefox and WebKit verified first-use loading for both builds. The full Chromium
+bundle suite passed 126 checks and skipped the opt-in clipboard case. The colorbar gallery
+passed 129 visual checks across the first run and replays, with nine fixture skips. The
+startup request gate passed all ten desktop first-visit cases. The ESM scatter timing was
+60 ms slower and stayed below the 10% threshold. Scoped verification passed 266 tests,
+including the request and sharing checks. Python passed 55 tests with five skips. All 132
+size gates and 37 API reports passed. The Chromium interaction run passed 728 checks and
+skipped two. All six first-run failures passed in isolated replays.
 
 ### PL-R5 — Keep validation and Plotly compatibility off the drawing path · P1 · M
 

@@ -298,7 +298,8 @@ graphs.
 
 To serve the scripts from your own origin, copy the **whole `dist` directory** of
 `@mk7s/holochart` (from `node_modules`, or from `packages/holochart/dist` after a
-[source build](#build-from-source)), so the fonts stay beside the script:
+[source build](#build-from-source)). The fonts and on-demand scripts, such as the colorbar view,
+load from the same directory as the main script.
 
 ```sh
 mkdir -p preview

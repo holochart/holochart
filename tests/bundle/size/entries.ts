@@ -98,6 +98,7 @@ export const LAZY_PARTS = [
   'pie-view',
   'fill',
   'controls',
+  'colorbar-view',
   'edit-controls',
   'animation',
   'pipeline-debug',
@@ -175,6 +176,9 @@ const FILL_MODULE =
  */
 const CONTROLS_MODULE =
   /[\\/]components[\\/](?:dist[\\/]controls-[\w-]+\.js|src[\\/](?:(?:updatemenus|sliders|rangeslider|selections)[\\/]view|rangeselector[\\/](?:rangeselector|step)|updatemenus[\\/]commands|(?:rangeslider|selections)[\\/]geometry)\.ts)$/;
+
+const COLORBAR_VIEW_MODULE =
+  /[\\/]components[\\/](?:dist[\\/]colorbar-view-[\w-]+\.js|src[\\/]colorbar[\\/]view\.ts)$/;
 
 const EDIT_CONTROLS_MODULE =
   /[\\/]components[\\/](?:dist[\\/]edit-controls-[\w-]+\.js|src[\\/](?:shared[\\/]edit-controls|(?:annotations|axes|colorbar|legend|title)[\\/]edit)\.ts)$/;
@@ -465,6 +469,7 @@ export function lazyPartOf(moduleId: string): string | undefined {
   )
     return 'scatter3d-view';
   if (CONTROLS_MODULE.test(moduleId)) return 'controls';
+  if (COLORBAR_VIEW_MODULE.test(moduleId)) return 'colorbar-view';
   if (EDIT_CONTROLS_MODULE.test(moduleId)) return 'edit-controls';
   if (ANIMATION_MODULE.test(moduleId)) return 'animation';
   if (PIPELINE_DEBUG_MODULE.test(moduleId)) return 'pipeline-debug';
@@ -1044,6 +1049,13 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     lazyPart: 'controls',
   },
   {
+    id: 'colorbar-view-lazy',
+    name: 'colorbar drawing (lazy chunk of basic)',
+    limit: '0.75 kB',
+    lazyOf: 'partial-basic',
+    lazyPart: 'colorbar-view',
+  },
+  {
     id: 'table-trace-view-lazy',
     name: 'table trace drawing, scrolling and column drag (lazy chunk of basic)',
     limit: '8 kB',
@@ -1472,6 +1484,12 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     name: '@mk7s/holochart selection editing companion IIFE (on demand)',
     limit: '4 kB',
     file: 'packages/holochart/dist/holochart-selection.iife.min.js',
+  },
+  {
+    id: 'iife-colorbar',
+    name: '@mk7s/holochart colorbar companion IIFE (on demand)',
+    limit: '2.05 kB',
+    file: 'packages/holochart/dist/holochart-colorbar.iife.min.js',
   },
   {
     id: 'element-esm',

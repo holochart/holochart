@@ -28,6 +28,7 @@ const SANKEY = 'holochart-sankey.iife.min.js';
 const PRESENTATION = 'holochart-presentation.iife.min.js';
 const RASTER = 'holochart-raster.iife.min.js';
 const SELECTION = 'holochart-selection.iife.min.js';
+const COLORBAR = 'holochart-colorbar.iife.min.js';
 const OBJECTS = 'holochart-objects.iife.min.js';
 
 const HTML = `<!doctype html><meta charset="utf-8"><title>Holochart export</title>
@@ -58,6 +59,7 @@ export async function browserBundleSource(): Promise<{ source: string; version: 
     sankey,
     raster,
     selection,
+    colorbar,
     objects,
     presentation,
     manifest,
@@ -71,6 +73,7 @@ export async function browserBundleSource(): Promise<{ source: string; version: 
     readOptional(SANKEY),
     readOptional(RASTER),
     readOptional(SELECTION),
+    readOptional(COLORBAR),
     readOptional(OBJECTS),
     readOptional(PRESENTATION),
     readFile(join(dir, '..', 'package.json'), 'utf8'),
@@ -81,6 +84,9 @@ export async function browserBundleSource(): Promise<{ source: string; version: 
     : '';
   const selectionSource = selection
     ? `\n;${selection}\n;Holochart.__iife.provideSelectionView(HolochartSelection);`
+    : '';
+  const colorbarSource = colorbar
+    ? `\n;${colorbar}\n;Holochart.__iife.provideColorbarView(HolochartColorbar);`
     : '';
   const keyboardSource = keyboard
     ? `\n;${keyboard}\n;Holochart.__iife.provideTraceKeyboard(HolochartKeyboard);`
@@ -95,7 +101,7 @@ export async function browserBundleSource(): Promise<{ source: string; version: 
     ? `\n;${presentation}\n;Holochart.__iife.providePresentation(HolochartPresentation);`
     : '';
   return {
-    source: `${main}\n;${addon}\n;${geo}\n;${a11y}\n;Holochart.__iife.provideA11yFeatures(HolochartA11y);${keyboardSource}${tableSource}${sankeySource}${rasterSource}${selectionSource}${presentationSource}\n;${objects}`,
+    source: `${main}\n;${addon}\n;${geo}\n;${a11y}\n;Holochart.__iife.provideA11yFeatures(HolochartA11y);${keyboardSource}${tableSource}${sankeySource}${rasterSource}${selectionSource}${colorbarSource}${presentationSource}\n;${objects}`,
     version,
   };
 }

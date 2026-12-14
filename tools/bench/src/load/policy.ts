@@ -68,8 +68,8 @@ const SCRIPT: readonly RequestEntry[] = [
 const ESM: readonly RequestEntry[] = [
   entry(
     'esm/assets/*.js',
-    57,
-    'Vite 8.3 builds of the adoption commit and integration branch measured 48 → 57. Source maps attribute the net nine to four render precision, types and text chunks, one runtime chunk, three net Basic trace chunks for text, spatial and streaming helpers, and one Hierarchy calc chunk. Brotli script bodies for the line fixture grew from 631,547 to 635,355 bytes.',
+    61,
+    'The pre-PL-R4 build at 1d7b7e52 adds four ESM chunks to the 57-request baseline: axis geometry, shared editing, the lazy view helper, and a chunk shared by annotation schema and colorbar layout. The line fixture fetched 639,902 Brotli bytes of script bodies.',
     '2026-12-13',
   ),
   entry(
@@ -93,16 +93,28 @@ export const STARTUP_REQUESTS: Readonly<Record<RequestKey, readonly RequestEntry
   'script.line': SCRIPT,
   'script.bar': SCRIPT,
   'script.pie': SCRIPT,
-  'script.heatmap': SCRIPT,
+  'script.heatmap': [
+    ...SCRIPT,
+    entry(
+      'dist/holochart-colorbar.iife.min.js',
+      1,
+      'PL-R4 fetches the colorbar view for the heatmap before its first frame. The classic companion transfers 1,637 Brotli bytes.',
+      '2026-12-13',
+    ),
+  ],
   'script.scatter': SCRIPT,
   'esm.line': ESM,
   'esm.bar': ESM,
   'esm.pie': withChunks(
     ESM,
-    59,
-    "The same shared chunk splits raised pie from 50 to 59 in the Vite 8.3 comparison. Pie also loads its own view and the legend's per-slice keys. Brotli script bodies grew from 634,436 to 638,268 bytes.",
+    63,
+    "Pie loads its own view and the legend's per-slice keys, plus the same four shared chunks measured on 1d7b7e52.",
   ),
-  'esm.heatmap': ESM,
+  'esm.heatmap': withChunks(
+    ESM,
+    62,
+    'PL-R4 fetches one additional ESM chunk when the heatmap draws its color scale. Vite bundled the view into 641 Brotli bytes.',
+  ),
   'esm.scatter': ESM,
 };
 

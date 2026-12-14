@@ -9,6 +9,7 @@ import { provideLazy3D, type IIFEHost, type PresentationModules } from './iife/h
 import { provideTraceKeyboard } from './iife/trace-keyboard.ts';
 import { provideTableView } from './iife/table.ts';
 import { provideSankeyView } from './iife/sankey.ts';
+import { provideColorbarView } from './iife/colorbar.ts';
 import { provideSelectionView, provideShareMenu } from '@mk7s/holochart-components';
 import { provideA11yFeatures, provideRasterExport } from '@mk7s/holochart-runtime';
 import * as three from './iife/three.ts';
@@ -32,4 +33,5 @@ export const __iife: IIFEHost = {
   provideSankeyView,
   provideRasterExport,
   provideSelectionView,
+  provideColorbarView,
 };

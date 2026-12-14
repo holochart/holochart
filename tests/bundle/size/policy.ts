@@ -1780,6 +1780,22 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     cause:
       'V2-F6 loads CSS variable resolution and colour-scheme observers when a figure uses a responsive template. The published runtime chunk measures 2.44 kB gzipped before application minification.',
   },
+  {
+    id: 'colorbar-view-lazy',
+    from: 'new',
+    to: '0.75 kB',
+    date: '2026-12-13',
+    cause:
+      'PL-R4 loads the colorbar view when a visible trace needs a scale. Layout still measures colorbars before drawing. The Basic ESM app bundles a 0.655 kB gzip view.',
+  },
+  {
+    id: 'iife-colorbar',
+    from: 'new',
+    to: '2.05 kB',
+    date: '2026-12-13',
+    cause:
+      'PL-R4 moves classic colorbar drawing to a 1.820 kB gzip companion. It uses the scene layout, editor and rendering primitives from the main script.',
+  },
 ];
 
 /** Fewest characters a cause can have and still say what grew. */
