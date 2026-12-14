@@ -741,8 +741,8 @@ startup entry fell from 256,971 to 256,866 bytes gzipped. The classic script fel
 712,427 bytes gzipped. The views measure 655 bytes in a Basic app and 1,820 bytes in the classic
 build. In the Brotli page-load fixture, the line chart transferred 41 fewer ESM script bytes
 and 193 more classic script bytes. The heatmap made one additional request for its colorbar in
-each delivery mode. Both startup entries still need more room for the minor-tick label prototype.
-Legend, modebar and the remaining components are open.
+each delivery mode. The colorbar split leaves the minor-tick label prototype over both
+startup limits.
 
 Chromium, Firefox and WebKit verified first-use loading for both builds. The full Chromium
 bundle suite passed 126 checks and skipped the opt-in clipboard case. The colorbar gallery
@@ -752,6 +752,28 @@ startup request gate passed all ten desktop first-visit cases. The ESM scatter t
 including the request and sharing checks. Python passed 55 tests with five skips. All 132
 size gates and 37 API reports passed. The Chromium interaction run passed 728 checks and
 skipped two. All six first-run failures passed in isolated replays.
+
+**Legends (2026-12-13).** The legend view loads when a figure shows a legend. Synchronous
+layout measures its margins, and the view keeps per-item keyboard actions and scrolling.
+The classic script fell from 712,427 to 707,285 bytes gzipped, and Basic ESM fell from
+256,866 to 254,373 bytes. The views cost 9,180 bytes in the classic build and 3,645 bytes
+in a Basic app. The Brotli line fixture transfers 3,961 fewer bytes in classic and 1,499
+fewer in ESM. Pie uses one extra request in each build. Its Vite test verifies that the
+PDF exporter stays off the startup path. The measurements free enough room to retry the
+[V2-E13 minor-tick label prototype](backlogv2.md#v2-e13--layout-axis-legend-and-colorbar-parity--p1--l).
+
+The request gate passed all ten desktop first visits. The paired comparison exceeded the
+desktop timing thresholds in six cases. An identical-build control also exceeded the
+thresholds in three classic cases by 84–169 ms. The timing gate still needs the reference
+runner.
+
+Chromium, Firefox and WebKit passed the Vite pie startup test and verified first-use
+loading in both builds. Chromium passed 158 gallery visual checks with ten fixture skips.
+The bundle inventory passed 129 checks after the Plotly alias PNG comparison passed on
+replay. The opt-in clipboard case was skipped. Chromium interaction passed 734 checks
+with two skips after replaying a graph-worker browser setup timeout. `pnpm verify` passed
+all 322 scoped unit tests. All 134 size gates and 37 API reports passed. Python passed
+55 tests with five skips. Modebar and the remaining components are open.
 
 ### PL-R5 — Keep validation and Plotly compatibility off the drawing path · P1 · M
 

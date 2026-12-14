@@ -99,6 +99,7 @@ export const LAZY_PARTS = [
   'fill',
   'controls',
   'colorbar-view',
+  'legend-view',
   'edit-controls',
   'animation',
   'pipeline-debug',
@@ -179,6 +180,9 @@ const CONTROLS_MODULE =
 
 const COLORBAR_VIEW_MODULE =
   /[\\/]components[\\/](?:dist[\\/]colorbar-view-[\w-]+\.js|src[\\/]colorbar[\\/]view\.ts)$/;
+
+const LEGEND_VIEW_MODULE =
+  /[\\/]components[\\/](?:dist[\\/](?:legend-view|shape-actions|toggle)-[\w-]+\.js|src[\\/]legend[\\/](?:hit|shape-actions|toggle|view)\.ts)$/;
 
 const EDIT_CONTROLS_MODULE =
   /[\\/]components[\\/](?:dist[\\/]edit-controls-[\w-]+\.js|src[\\/](?:shared[\\/]edit-controls|(?:annotations|axes|colorbar|legend|title)[\\/]edit)\.ts)$/;
@@ -470,6 +474,7 @@ export function lazyPartOf(moduleId: string): string | undefined {
     return 'scatter3d-view';
   if (CONTROLS_MODULE.test(moduleId)) return 'controls';
   if (COLORBAR_VIEW_MODULE.test(moduleId)) return 'colorbar-view';
+  if (LEGEND_VIEW_MODULE.test(moduleId)) return 'legend-view';
   if (EDIT_CONTROLS_MODULE.test(moduleId)) return 'edit-controls';
   if (ANIMATION_MODULE.test(moduleId)) return 'animation';
   if (PIPELINE_DEBUG_MODULE.test(moduleId)) return 'pipeline-debug';
@@ -1056,6 +1061,13 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     lazyPart: 'colorbar-view',
   },
   {
+    id: 'legend-view-lazy',
+    name: 'legend drawing (lazy chunk of basic)',
+    limit: '4 kB',
+    lazyOf: 'partial-basic',
+    lazyPart: 'legend-view',
+  },
+  {
     id: 'table-trace-view-lazy',
     name: 'table trace drawing, scrolling and column drag (lazy chunk of basic)',
     limit: '8 kB',
@@ -1490,6 +1502,12 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     name: '@mk7s/holochart colorbar companion IIFE (on demand)',
     limit: '2.05 kB',
     file: 'packages/holochart/dist/holochart-colorbar.iife.min.js',
+  },
+  {
+    id: 'iife-legend',
+    name: '@mk7s/holochart legend companion IIFE (on demand)',
+    limit: '10.1 kB',
+    file: 'packages/holochart/dist/holochart-legend.iife.min.js',
   },
   {
     id: 'element-esm',

@@ -19,9 +19,8 @@ const LAZY_ONLY = /[\\/]src[\\/]updatemenus[\\/]commands\.ts$/;
 function chunkFileNames(suffix: string) {
   return (chunk: { facadeModuleId: string | null; moduleIds: readonly string[] }): string => {
     const id = chunk.facadeModuleId;
-    if (id && /[\\/]src[\\/]colorbar[\\/]view\.ts$/.test(id)) {
-      return `colorbar-view-[hash]${suffix}`;
-    }
+    const overlay = id && /[\\/]src[\\/](colorbar|legend)[\\/]view\.ts$/.exec(id)?.[1];
+    if (overlay) return `${overlay}-view-[hash]${suffix}`;
     const match = id ? LAZY_VIEW.exec(id) : null;
     const component = match?.[1] ?? match?.[2];
     if (component) return `controls-${component}-[hash]${suffix}`;

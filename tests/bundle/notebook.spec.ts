@@ -67,7 +67,7 @@ async function serve(page: Page) {
   return { requests, errors };
 }
 
-test('an offline notebook draws an editable colorbar from the bundled view', async ({ page }) => {
+test('an offline notebook draws an editable colorbar and a keyboard legend', async ({ page }) => {
   const { requests, errors } = await serve(page);
   await page.evaluate(async (url) => {
     const { holochart } = (await import(url)) as { holochart: typeof Holochart };
@@ -78,12 +78,16 @@ test('an offline notebook draws an editable colorbar from the bundled view', asy
           z: [[1, 2]],
           colorbar: { title: { text: 'Temperature' } },
         },
+        { type: 'scatter', x: [0, 1], y: [0, 1], name: 'Observed' },
       ],
-      layout: { width: 360, height: 240 },
+      layout: { width: 360, height: 240, showlegend: true },
       config: { edits: { colorbarTitleText: true } },
     });
   }, `${ORIGIN}/widget.js`);
   await expect(page.getByRole('button', { name: 'Edit colorbar title trace0' })).toBeAttached();
+  await expect(
+    page.getByRole('toolbar', { name: 'Legend' }).getByRole('button', { name: 'Observed' }),
+  ).toHaveAttribute('aria-pressed', 'true');
   expect(requests).toEqual([`${ORIGIN}/`, `${ORIGIN}/widget.js`]);
   expect(errors).toEqual([]);
 });

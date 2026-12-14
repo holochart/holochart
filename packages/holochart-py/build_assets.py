@@ -95,6 +95,7 @@ def build_assets(package: Path) -> None:
         ("raster", "provideRasterExport", "HolochartRaster"),
         ("selection", "provideSelectionView", "HolochartSelection"),
         ("colorbar", "provideColorbarView", "HolochartColorbar"),
+        ("legend", "provideLegendView", "HolochartLegend"),
         ("keyboard", "provideTraceKeyboard", "HolochartKeyboard"),
         ("table", "provideTableView", "HolochartTable"),
     ):

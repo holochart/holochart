@@ -92,7 +92,15 @@ const withChunks = (entries: readonly RequestEntry[], chunks: number, cause: str
 export const STARTUP_REQUESTS: Readonly<Record<RequestKey, readonly RequestEntry[]>> = {
   'script.line': SCRIPT,
   'script.bar': SCRIPT,
-  'script.pie': SCRIPT,
+  'script.pie': [
+    ...SCRIPT,
+    entry(
+      'dist/holochart-legend.iife.min.js',
+      1,
+      'PL-R4 fetches the view for the pie legend before its first frame. The classic companion transfers 8,364 Brotli bytes.',
+      '2026-12-13',
+    ),
+  ],
   'script.heatmap': [
     ...SCRIPT,
     entry(
@@ -107,8 +115,8 @@ export const STARTUP_REQUESTS: Readonly<Record<RequestKey, readonly RequestEntry
   'esm.bar': ESM,
   'esm.pie': withChunks(
     ESM,
-    63,
-    "Pie loads its own view and the legend's per-slice keys, plus the same four shared chunks measured on 1d7b7e52.",
+    64,
+    "Pie loads its own view and the legend's per-slice keys, plus the four shared chunks measured on 1d7b7e52. PL-R4 adds one request when pie first displays its legend.",
   ),
   'esm.heatmap': withChunks(
     ESM,

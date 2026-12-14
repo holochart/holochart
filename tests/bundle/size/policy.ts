@@ -1796,6 +1796,22 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     cause:
       'PL-R4 moves classic colorbar drawing to a 1.820 kB gzip companion. It uses the scene layout, editor and rendering primitives from the main script.',
   },
+  {
+    id: 'legend-view-lazy',
+    from: 'new',
+    to: '4 kB',
+    date: '2026-12-13',
+    cause:
+      'PL-R4 loads legend drawing and toggling when a figure displays a legend. The Basic app bundles 3.645 kB gzipped for this view. Legend margins are still measured before drawing.',
+  },
+  {
+    id: 'iife-legend',
+    from: 'new',
+    to: '10.1 kB',
+    date: '2026-12-13',
+    cause:
+      'PL-R4 moves drawing, scrolling and keyboard actions to a 9.180 kB gzip companion. The main classic script falls from 712.427 to 707.285 kB gzipped.',
+  },
 ];
 
 /** Fewest characters a cause can have and still say what grew. */

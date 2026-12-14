@@ -42,10 +42,17 @@ test('the CLI writes an accessible SVG poster or two WebP resolutions', async ({
         '240',
       ]);
     const layout = { title: { text: 'Revenue & expenses' } };
-    await writeFile(input, JSON.stringify({ data: [{ type: 'bar', y: [1, 2, 3] }], layout }));
+    await writeFile(
+      input,
+      JSON.stringify({
+        data: [{ type: 'bar', y: [1, 2, 3], name: 'Poster series' }],
+        layout: { ...layout, showlegend: true },
+      }),
+    );
     await poster(svgDir);
     const svg = await readFile(join(svgDir, 'poster.svg'), 'utf8');
     expect(svg).toMatch(/^<svg/);
+    expect(svg).toContain('Poster series');
     expect(svg).toContain('text-rendering="geometricPrecision"');
     expect(svg).not.toContain('data-holochart-raster=');
     const html = await readFile(join(svgDir, 'index.html'), 'utf8');

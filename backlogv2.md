@@ -2551,8 +2551,9 @@ with less overhead. Its isolated replay with the original seed passed all six te
 **Minor-tick labels (2026-12-13).** The `ticklabelindex` prototype passed 125 focused tests
 and cleared all diagnostics in its six pinned fixtures. Sharing the date-format logic saved
 76 bytes in the main classic script and 129 bytes in Basic ESM. The prototype still measured
-712,844 of 712,500 bytes in classic and 257,342 of 257,000 in Basic ESM. It is held pending
-bundle headroom. The prototype is saved as a local patch.
+712,844 of 712,500 bytes in classic and 257,342 of 257,000 in Basic ESM. The prototype is
+saved as a local patch. The [PL-R4 legend split](backlog-performance.md#pl-r4--components-loaded-when-the-figure-uses-them--p1--m)
+frees 5,142 classic bytes and 2,493 Basic ESM bytes. Remeasure the prototype on that build.
 
 `tickson` also appears in six pinned Cartesian fixtures. The remaining corpus-ranked layout
 attributes and hierarchy transitions are open.

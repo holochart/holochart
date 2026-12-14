@@ -7,7 +7,8 @@ const raster = /[\\/]runtime[\\/]src[\\/]export[\\/]raster-loader\.ts$/;
 const csv = /[\\/]runtime[\\/]src[\\/]export[\\/]csv-loader\.ts$/;
 const status = /[\\/]components[\\/]src[\\/]modebar[\\/]plot-export-status-loader\.ts$/;
 const selection = /[\\/]components[\\/]src[\\/]selections[\\/]loader\.ts$/;
-const colorbar = /[\\/]components[\\/]src[\\/]colorbar[\\/]loader\.ts$/;
+const overlayView = /[\\/]components[\\/]src[\\/](colorbar|legend)[\\/]loader\.ts$/;
+const overlayLoaders = { colorbar: 'loadColorbarView', legend: 'loadLegendView' } as const;
 const objects = /[\\/]runtime[\\/]src[\\/]pipeline[\\/]objects\.ts$/;
 const helper = fileURLToPath(
   new URL('../../packages/holochart/src/iife/companion.ts', import.meta.url),
@@ -74,11 +75,12 @@ export function classicFeatureLoaderPlugin() {
         return `import { companion } from ${fromHelper};
         export const loader = companion('raster', 'HolochartRaster');
         export const load = loader.load;`;
-      if (colorbar.test(id)) {
+      const overlay = overlayView.exec(id)?.[1] as keyof typeof overlayLoaders | undefined;
+      if (overlay) {
         const script = fileURLToPath(
-          new URL('../../packages/holochart/src/iife/colorbar.ts', import.meta.url),
+          new URL(`../../packages/holochart/src/iife/${overlay}.ts`, import.meta.url),
         );
-        return `export { loadColorbarView } from ${JSON.stringify(script)};`;
+        return `export { ${overlayLoaders[overlay]} } from ${JSON.stringify(script)};`;
       }
       if (selection.test(id))
         return `

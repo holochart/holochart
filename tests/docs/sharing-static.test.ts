@@ -47,6 +47,7 @@ describe('static sharing smoke check', () => {
       { path: 'viewer-assets/holochart-raster.iife.min.js', method: 'HEAD', body: undefined },
       { path: 'viewer-assets/holochart-selection.iife.min.js', method: 'HEAD', body: undefined },
       { path: 'viewer-assets/holochart-colorbar.iife.min.js', method: 'HEAD', body: undefined },
+      { path: 'viewer-assets/holochart-legend.iife.min.js', method: 'HEAD', body: undefined },
       { path: 'viewer-assets/holochart-objects.iife.min.js', method: 'HEAD', body: undefined },
       { path: 'viewer-assets/holochart-svg-export.js', method: 'HEAD', body: undefined },
       { path: 'viewer-assets/holochart-pptx-export.js', method: 'HEAD', body: undefined },
