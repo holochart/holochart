@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type * as Holochart from '../../packages/holochart/src/index.ts';
-import { BUNDLE, BUNDLE_GEO, ORIGIN, requireBuilt, servePage } from './iife-page.ts';
+import { BUNDLE, BUNDLE_3D, BUNDLE_GEO, ORIGIN, requireBuilt, servePage } from './iife-page.ts';
 
 test('self-hosted charts and maps render and export with third-party requests blocked', async ({
   page,
@@ -45,5 +45,47 @@ test('self-hosted charts and maps render and export with third-party requests bl
     requests.filter((url) => /^https?:/u.test(url)).every((url) => new URL(url).origin === ORIGIN),
   ).toBe(true);
   expect(warnings.join('\n')).toMatch(/geojson.*allowedOrigins/i);
+  expect(errors).toEqual([]);
+});
+
+test('an untrusted 3D chart draws without requesting textures outside the allowlist', async ({
+  page,
+}) => {
+  requireBuilt(BUNDLE, BUNDLE_3D);
+  const { errors, requests, warnings } = await servePage(page, [BUNDLE, BUNDLE_3D]);
+  await page.goto(ORIGIN);
+  const summary = await page.evaluate(async () => {
+    const h = (window as unknown as { Holochart: typeof Holochart }).Holochart;
+    h.render.configureText({ useWorker: false });
+    const chart = await h.newPlot(document.getElementById('root')!, {
+      data: [
+        {
+          type: 'mesh3d',
+          x: [0, 1, 0],
+          y: [0, 0, 1],
+          z: [0, 0, 1],
+          i: [0],
+          j: [1],
+          k: [2],
+          material: { type: 'matcap', matcap: 'https://assets.example.test/matcap.png' },
+        },
+      ],
+      layout: {
+        width: 480,
+        height: 320,
+        scene: { lighting: { environment: 'https://assets.example.test/environment.png' } },
+      },
+      config: { untrusted: true, allowedOrigins: [], worker: false },
+    });
+    const result = (await chart.describe())?.summary;
+    chart.destroy();
+    return result;
+  });
+  expect(summary).toMatch(/3D|mesh/i);
+  expect(warnings.join('\n')).toMatch(/material\.matcap.*allowedOrigins/i);
+  expect(warnings.join('\n')).toMatch(/lighting\.environment.*allowedOrigins/i);
+  expect(requests.filter((url) => /^https?:/u.test(url) && new URL(url).origin !== ORIGIN)).toEqual(
+    [],
+  );
   expect(errors).toEqual([]);
 });

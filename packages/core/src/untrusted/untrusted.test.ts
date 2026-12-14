@@ -154,6 +154,65 @@ describe('guardUntrusted', () => {
     ]);
   });
 
+  it('checks environment textures in every scene, including templates and frames', () => {
+    const remote = 'https://textures.example.test/environment.png';
+    const lighting = { environment: remote, environmentintensity: 0.5 };
+    const figure = {
+      layout: {
+        scene: { lighting: { environment: 'studio' } },
+        scene2: { lighting },
+        scene3: { lighting: { environment: 'city' } },
+        template: { layout: { scene: { lighting } } },
+      },
+      frames: [{ layout: { scene2: { lighting } } }],
+    };
+    const { figure: out, issues } = guardUntrusted(figure, { base });
+    expect(out.layout.scene).toBe(figure.layout.scene);
+    expect(out.layout.scene3).toBe(figure.layout.scene3);
+    expect(out.layout.scene2.lighting).toEqual({ environmentintensity: 0.5 });
+    expect(out.layout.template.layout.scene.lighting).toEqual({ environmentintensity: 0.5 });
+    expect(out.frames[0]?.layout.scene2.lighting).toEqual({ environmentintensity: 0.5 });
+    expect(figure.layout.scene2.lighting.environment).toBe(remote);
+    expect(issues.map(({ code, path }) => [code, path])).toEqual([
+      ['blocked-content', 'layout.scene2.lighting.environment'],
+      ['blocked-content', 'layout.template.layout.scene.lighting.environment'],
+      ['blocked-content', 'frames[0].layout.scene2.lighting.environment'],
+    ]);
+    expect(
+      guardUntrusted(figure, { base, allowedOrigins: ['https://textures.example.test'] }).figure,
+    ).toBe(figure);
+  });
+
+  it('checks matcaps in trace materials and 3D lines while retaining allowed textures', () => {
+    const material = { type: 'matcap', matcap: '/textures/shading.png' };
+    const mesh = { type: 'mesh3d', material };
+    const line = { type: 'scatter3d', line: { width: 4, material } };
+    const embedded = {
+      type: 'bar',
+      material: { type: 'matcap', matcap: 'data:image/png;base64,AA' },
+    };
+    const figure = {
+      data: [mesh, line, embedded],
+      layout: { template: { data: { mesh3d: [mesh] } } },
+      frames: [{ data: [line] }],
+    };
+    const { figure: out, issues } = guardUntrusted(figure, { base });
+    expect(out.data).toEqual([
+      { type: 'mesh3d', material: { type: 'matcap' } },
+      { type: 'scatter3d', line: { width: 4, material: { type: 'matcap' } } },
+      embedded,
+    ]);
+    expect(out.layout.template.data.mesh3d[0]?.material).toEqual({ type: 'matcap' });
+    expect(out.frames[0]?.data[0]?.line.material).toEqual({ type: 'matcap' });
+    expect(issues.map(({ code, path }) => [code, path])).toEqual([
+      ['blocked-content', 'data[0].material.matcap'],
+      ['blocked-content', 'data[1].line.material.matcap'],
+      ['blocked-content', 'layout.template.data.mesh3d[0].material.matcap'],
+      ['blocked-content', 'frames[0].data[0].line.material.matcap'],
+    ]);
+    expect(guardUntrusted(figure, { base, allowedOrigins: ['self'] }).figure).toBe(figure);
+  });
+
   it('drops custom modebar buttons, whose icons are markup', () => {
     const figure = {
       config: {

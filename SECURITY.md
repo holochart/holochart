@@ -96,10 +96,10 @@ With it, before anything reads the figure:
 - **Limits.** More than 1,000 traces, an array of more than 10 million values, a string of more
   than 100,000 characters, nesting deeper than 32 levels, or more than 50 million values in all
   rejects the call with a `ValidationError` (code `limit-exceeded`) instead of stalling the tab.
-- **Guarded figure URLs.** `layout.images` sources, `marker.image`, custom `geojson` and
-  `config.topojsonURL` load only from `data:` URLs and the origins in `config.allowedOrigins`
-  (`'self'` for the page's own). Others are dropped with a warning. A browser policy is still
-  needed to restrict assets and application code. [Privacy and network access](PRIVACY.md)
+- **Guarded figure URLs.** Layout images, marker images, 3D environment and material textures, custom
+  `geojson` and `config.topojsonURL` load only from `data:` URLs and the origins in
+  `config.allowedOrigins` (`'self'` for the page's own). Other URLs are dropped with a warning.
+  Use a browser policy to restrict assets and application code. [Privacy and network access](PRIVACY.md)
 - **No rich-text links.** `<a href>` tags are removed from every string and their text stays.
   Strip decision-tree card `href` data as well if the app does not allow card navigation.
 - **No markup.** Custom `config.modeBarButtonsToAdd` objects are removed; built-in button names
@@ -112,16 +112,18 @@ The Holochart CLI and MCP server turn it on for every figure they are given.
 The audit behind `config.untrusted` (backlogv3 V3-AG12). A way past any of these is a
 vulnerability.
 
-| Figure input                                                                  | Where it goes                                      | Without `untrusted`                                        | With `untrusted`                 |
-| ----------------------------------------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------- | -------------------------------- |
-| Rich text (titles, labels, annotations, `text`, `hovertext`, `hovertemplate`) | WebGL text; DOM hover labels built from text nodes | Whitelisted tags only; never parsed as HTML                | Same, and no links               |
-| `<a href>` in rich text                                                       | `window.open` on click, `href` of DOM hover labels | `http:`, `https:`, `mailto:` and relative URLs, `noopener` | Removed                          |
-| `layout.images[].source`                                                      | `new Image().src` (a request)                      | Any URL                                                    | `data:` and allowed origins only |
-| `marker.image`                                                                | `new Image().src` (a request)                      | Any URL                                                    | `data:` and allowed origins only |
-| `config.topojsonURL`                                                          | `fetch` of basemap files                           | Any URL; empty (the default) uses the bundled data         | Allowed origins only             |
-| Trace `geojson` URL                                                           | `fetch` of custom map features                     | Caller-supplied URL, or use an inline GeoJSON object       | `data:` and allowed origins only |
-| `config.modeBarButtonsToAdd[].icon.svg`                                       | `innerHTML` of the modebar button                  | Inserted as markup (trusted config)                        | Removed                          |
-| `image` trace `source`                                                        | Decoded in the page                                | `data:` URIs only                                          | Same                             |
-| Accessible description and data table                                         | DOM                                                | `textContent` only                                         | Same                             |
-| `toImageButtonOptions.filename`                                               | The download's file name                           | Used as given                                              | Same                             |
-| Data arrays, strings, nesting                                                 | Memory and CPU                                     | Proportional to size                                       | Limited (see above)              |
+| Figure input                                                                  | Where it goes                                      | Without `untrusted`                                        | With `untrusted`                          |
+| ----------------------------------------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------- | ----------------------------------------- |
+| Rich text (titles, labels, annotations, `text`, `hovertext`, `hovertemplate`) | WebGL text; DOM hover labels built from text nodes | Whitelisted tags only; never parsed as HTML                | Same, and no links                        |
+| `<a href>` in rich text                                                       | `window.open` on click, `href` of DOM hover labels | `http:`, `https:`, `mailto:` and relative URLs, `noopener` | Removed                                   |
+| `layout.images[].source`                                                      | `new Image().src` (a request)                      | Any URL                                                    | `data:` and allowed origins only          |
+| `marker.image`                                                                | `new Image().src` (a request)                      | Any URL                                                    | `data:` and allowed origins only          |
+| `layout.scene*.lighting.environment`                                          | Image loader                                       | Built-in `studio` and `city` presets or a texture URL      | Presets, `data:` and allowed origins only |
+| `material.matcap` and `line.material.matcap`                                  | Image loader                                       | Texture URL                                                | `data:` and allowed origins only          |
+| `config.topojsonURL`                                                          | `fetch` of basemap files                           | Any URL; empty (the default) uses the bundled data         | Allowed origins only                      |
+| Trace `geojson` URL                                                           | `fetch` of custom map features                     | Caller-supplied URL, or use an inline GeoJSON object       | `data:` and allowed origins only          |
+| `config.modeBarButtonsToAdd[].icon.svg`                                       | `innerHTML` of the modebar button                  | Inserted as markup (trusted config)                        | Removed                                   |
+| `image` trace `source`                                                        | Decoded in the page                                | `data:` URIs only                                          | Same                                      |
+| Accessible description and data table                                         | DOM                                                | `textContent` only                                         | Same                                      |
+| `toImageButtonOptions.filename`                                               | The download's file name                           | Used as given                                              | Same                                      |
+| Data arrays, strings, nesting                                                 | Memory and CPU                                     | Proportional to size                                       | Limited (see above)                       |

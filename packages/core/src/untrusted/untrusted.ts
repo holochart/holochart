@@ -5,8 +5,8 @@
  * - **Limits.** Trace count, array and string lengths, nesting depth and the total number of
  *   values are checked first, so a hallucinated 10⁹-element array or a 100 MB string fails fast
  *   with a `ValidationError` (code `limit-exceeded`) instead of freezing the tab.
- * - **Guarded figure URLs.** `layout.images` sources, `marker.image`, custom `geojson` and
- *   `config.topojsonURL` load only from permitted URLs (see `config.allowedOrigins`).
+ * - **Guarded figure URLs.** Layout and marker images, custom map data and 3D textures load
+ *   only from permitted URLs (see `config.allowedOrigins`).
  * - **No rich-text links.** `<a href>` tags are dropped from every string (their text stays),
  *   so a figure cannot put a link under a title or a hover label.
  * - **No markup.** Custom `config.modeBarButtonsToAdd` objects (their `icon.svg` is HTML) are
@@ -14,6 +14,7 @@
  *
  * Every place a figure string reaches the DOM or a URL is listed in `SECURITY.md`.
  */
+import { subplotIdForKey } from '../schema/walk.ts';
 import { isPlainObject } from '../util/objects.ts';
 import { issueUrl, ValidationError, type Issue } from '../validate/issues.ts';
 
@@ -263,7 +264,33 @@ interface UrlGuard {
 
 const NOT_ALLOWED = 'is not loaded: its origin is not in config.allowedOrigins';
 
-/** `layout.images[].source`, and the same inside `layout.template`. */
+function guardTexture(
+  container: Record<string, unknown>,
+  key: 'environment' | 'matcap',
+  path: string,
+  urls: UrlGuard,
+): Record<string, unknown> {
+  const texture = container[key];
+  if (typeof texture !== 'string' || texture === '') return container;
+  if (key === 'environment' && (texture === 'studio' || texture === 'city')) return container;
+  if (isAllowedUrl(texture, urls.allowed, urls.base)) return container;
+  urls.issues.push(blocked(`${path}.${key}`, `the texture ${NOT_ALLOWED}`, texture));
+  const { [key]: _, ...rest } = container;
+  return rest;
+}
+
+function guardMaterial(
+  owner: Record<string, unknown>,
+  path: string,
+  urls: UrlGuard,
+): Record<string, unknown> {
+  const material = owner['material'];
+  if (!isPlainObject(material)) return owner;
+  const next = guardTexture(material, 'matcap', `${path}.material`, urls);
+  return next === material ? owner : { ...owner, material: next };
+}
+
+/** Layout images and environment textures, including those supplied by a template. */
 function guardLayout(layout: unknown, path: string, urls: UrlGuard): unknown {
   if (!isPlainObject(layout)) return layout;
   let out = layout;
@@ -281,6 +308,18 @@ function guardLayout(layout: unknown, path: string, urls: UrlGuard): unknown {
       return rest;
     });
     if (changed) out = { ...out, images: next };
+  }
+  for (const key of Object.keys(layout)) {
+    if (!subplotIdForKey(key, 'scene', 'scene')) continue;
+    const scene = layout[key];
+    if (!isPlainObject(scene)) continue;
+    const lighting = scene['lighting'];
+    if (!isPlainObject(lighting)) continue;
+    const next = guardTexture(lighting, 'environment', `${path}.${key}.lighting`, urls);
+    if (next !== lighting) {
+      if (out === layout) out = { ...out };
+      out[key] = { ...scene, lighting: next };
+    }
   }
   const template = out['template'];
   if (isPlainObject(template)) {
@@ -301,16 +340,23 @@ function guardLayout(layout: unknown, path: string, urls: UrlGuard): unknown {
   return out;
 }
 
-/** A trace's custom GeoJSON and its marker images (one URL, or one per point). */
+/** A trace's custom GeoJSON, marker images (one URL, or one per point) and material textures. */
 function guardTraces(traces: unknown, path: string, urls: UrlGuard): unknown {
   if (!Array.isArray(traces)) return traces;
   let out: unknown[] | undefined;
   traces.forEach((value: unknown, i) => {
     if (!isPlainObject(value)) return;
-    let trace = value;
+    const tracePath = `${path}[${i}]`;
+    let trace = guardMaterial(value, tracePath, urls);
+    const line = trace['line'];
+    if (isPlainObject(line)) {
+      const next = guardMaterial(line, `${tracePath}.line`, urls);
+      if (next !== line) trace = { ...trace, line: next };
+    }
+    if (trace !== value) (out ??= traces.slice())[i] = trace;
     const geojson = trace['geojson'];
     if (typeof geojson === 'string' && geojson && !isAllowedUrl(geojson, urls.allowed, urls.base)) {
-      urls.issues.push(blocked(`${path}[${i}].geojson`, `the GeoJSON ${NOT_ALLOWED}`, geojson));
+      urls.issues.push(blocked(`${tracePath}.geojson`, `the GeoJSON ${NOT_ALLOWED}`, geojson));
       const { geojson: _, ...other } = trace;
       trace = other;
       (out ??= traces.slice())[i] = trace;
@@ -324,7 +370,7 @@ function guardTraces(traces: unknown, path: string, urls: UrlGuard): unknown {
     if (typeof image === 'string' && !ok(image)) next = undefined;
     else if (Array.isArray(image) && !image.every(ok)) next = image.map((v) => (ok(v) ? v : null));
     if (next === image) return;
-    urls.issues.push(blocked(`${path}[${i}].marker.image`, `a marker image ${NOT_ALLOWED}`, image));
+    urls.issues.push(blocked(`${tracePath}.marker.image`, `a marker image ${NOT_ALLOWED}`, image));
     const { image: _, ...rest } = marker;
     (out ??= traces.slice())[i] = {
       ...trace,

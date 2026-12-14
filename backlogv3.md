@@ -1281,12 +1281,20 @@ A figure written by a model, or by a page a model read, must not be able to harm
 
 Done. The audit is the table in `SECURITY.md`. `config.untrusted` and `config.allowedOrigins`
 (`guardUntrusted` in core, applied by the runtime): limits of 1,000 traces, 10M-element arrays,
-100k-character strings, nesting 32 and 50M values; `<a>` links stripped; `layout.images` sources,
-`marker.image` and `topojsonURL` outside the allowlist dropped; custom modebar buttons dropped
+100k-character strings, nesting 32 and 50M values; `<a>` links stripped; figure images, custom
+map data and 3D textures outside the allowlist dropped; custom modebar buttons dropped
 (their icon is set with `innerHTML`). Code `blocked-content`, or `limit-exceeded` as a
 `ValidationError`. Fuzzing: `core/src/__testing__/agent-properties.test.ts` (picked up by the
 nightly property workflow) and a pipeline property in `runtime/src/chart.untrusted.test.ts`.
 Font assets are not fetched from figure strings; `datasets` URLs wait for V3-AG6.
+
+**Texture audit (2026-12-13).** The origin guard now covers environment textures in all numbered
+scenes and matcaps in trace and line materials, including inline templates and animation frames.
+It retains the built-in `studio` and `city` lighting and permitted textures. Scoped verification
+passed 5,897 unit tests. The packaged network-denial checks passed in Chromium, Firefox and WebKit.
+The full Chromium bundle suite passed 118 tests with one opt-in clipboard skip, and four existing
+material examples passed visual comparison. All 129 size gates and 37 API reports passed, with
+the main classic script at 710,794 bytes gzipped against its 712,500-byte budget.
 
 ---
 
