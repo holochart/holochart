@@ -1255,6 +1255,12 @@ export interface ScattergeoTraceMarker {
    * Marker outline.
    */
   line?: ScatterTraceMarkerLine;
+  /**
+   * Reference for marker rotation. Use screen up, projected geographic north, or the incoming great-circle direction from the previous point.
+   *
+   * @defaultValue `"up"`
+   */
+  angleref?: 'up' | 'north' | 'previous';
 }
 
 /**

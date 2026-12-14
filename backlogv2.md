@@ -2425,15 +2425,32 @@ Acceptance: Plotly's quiver examples render unchanged.
 
 ### V2-E9 — Scatter-family attribute tail · P1 · M
 
-Evidence: "Not yet declared (deferred): `marker.gradient`, `marker.angleref`, `marker.standoff`,
-`line.backoff` and `scattermode: 'group'`" (`traces-basic/src/scatter/attributes.ts:10`); the
-same gaps repeat in `scattergeo`, `scatterpolar` and `splom`. Scatter has no `cliponaxis`,
-`xhoverformat` or `yhoverformat`.
+The original audit flagged `marker.gradient`, `marker.angleref`, `marker.standoff`,
+`line.backoff`, `scattermode: 'group'`, `cliponaxis`, `xhoverformat` and `yhoverformat`.
+Several gaps also affect `scattergeo`, `scatterpolar` and `splom`.
 
 - [ ] Implement once in the shared marker and line code; enable in all four traces.
 - [ ] `scatterpolar` `fillpattern`; `scattergeo` `marker.line.dash`.
 
 Acceptance: the V2-E1 report shows none of these attributes dropped.
+
+**Geographic marker directions (2026-12-13).** `scattergeo` accepts `marker.angleref: 'up' |
+'north' | 'previous'`. Geographic north follows the current projection. The previous-point
+reference uses the incoming great-circle course and hides the first marker in each run. The
+change lives in the optional geo package. It clears all diagnostics from four pinned
+`scattergeo` fixtures and removes the geo `marker.angleref` diagnostic from three mixed
+fixtures. The Cartesian, polar and scatterplot-matrix cases remain open.
+[Scattergeo guide](apps/docs/charts/maps/scattergeo.md#routes-on-a-flat-map)
+
+The 1,308-fixture corpus passed the regression gate with 1,030 clean first frames. Chromium,
+Firefox and WebKit verified that markers follow the incoming course across straight segments
+and restart after gaps. All ten scattergeo visual checks, six geo bundle checks, 130 size gates
+and 275 scoped unit tests passed. The geo add-on measures 137,351 of 140,000 bytes gzipped.
+[Plotly compatibility report](apps/docs/reference/plotly-compat.md#figure-corpus)
+
+Chromium passed 726 interaction checks on the first run and skipped two. All seven initial
+failures passed on replay. The graph export pending-state assertion passed one of four isolated
+replays and also failed on the base commit during V2-E13.
 
 ### V2-E10 — Bar, funnel, waterfall and pie attribute tail · P1 · M
 

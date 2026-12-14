@@ -968,6 +968,7 @@ readonly time: AttrSpec<number, number | undefined>;
 }>;
 readonly connectgaps: AttrSpec<boolean, boolean>;
 readonly marker: ObjectNode<    {
+angleref: EnumeratedAttrSpec<readonly ["up", "north", "previous"], false, true, false>;
 size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
 sizemode: EnumeratedAttrSpec<readonly ["diameter", "area"], false, true, false>;
 sizeref: AttrSpec<number, number>;
@@ -1092,6 +1093,7 @@ export interface ScattergeoTraceMarker {
     aggregatesize?: number;
     aggregatethreshold?: number;
     angle?: PerPointNumber;
+    angleref?: 'north' | 'previous' | 'up';
     autocolorscale?: boolean;
     cauto?: boolean;
     cmax?: number;

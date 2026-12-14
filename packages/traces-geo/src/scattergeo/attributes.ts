@@ -12,7 +12,7 @@
  * that the container has. Like the 2.5D `depth` of the cartesian traces it is an extra that one
  * way of drawing uses: on a flat projection it is ignored, without a warning.
  *
- * Not declared (deferred): `marker.angleref`, `marker.standoff`, `marker.gradient`,
+ * Not declared (deferred): `marker.standoff`, `marker.gradient`,
  * `marker.line.dash`, `texttemplatefallback` and `hovertemplatefallback`. `marker.maxdisplayed` is
  * scatter's alone, as in Plotly.
  */
@@ -46,6 +46,16 @@ export const geoHoverinfo = /* @__PURE__ */ (() =>
 export const scattergeoAttributes = /* @__PURE__ */ (() => {
   // Everything of scatter's marker but `maxdisplayed`, which Plotly's scattergeo does not have.
   const { maxdisplayed: _maxdisplayed, ...marker } = S.marker.children;
+  const geoMarker = {
+    ...marker,
+    angleref: attr.enumerated({
+      values: ['up', 'north', 'previous'],
+      dflt: 'up',
+      editType: 'plot',
+      description:
+        'Reference for marker rotation. Use screen up, projected geographic north, or the incoming great-circle direction from the previous point.',
+    }),
+  };
   return attr.object(
     {
       lon: attr.dataArray({
@@ -184,7 +194,7 @@ export const scattergeoAttributes = /* @__PURE__ */ (() => {
         description:
           'Connect lines across missing (`null`, `NaN`) points instead of breaking them.',
       }),
-      marker: attr.object(marker, {
+      marker: attr.object(geoMarker, {
         editType: 'calc',
         description: 'Marker style (`mode` `markers`).',
       }),

@@ -97,6 +97,7 @@ export function supplyScattergeoDefaults(
       OWN_DEFAULTS,
     ),
   );
+  if (String(traceOut['mode']).includes('markers')) ctx.coerce('marker.angleref');
   // Holochart's own, and so not among scatter's line defaults: the height of the arcs on a globe.
   if (
     String(traceOut['mode'] ?? '')

@@ -67,8 +67,10 @@ import { GEO_ORDER, geoTraceOrder } from '../geo/order.ts';
 import { projectedFillRule, projectLines, projectPolygons } from '../geo/sink.ts';
 import type { GeoSubplot } from '../geo/subplot.ts';
 import type { ProjectedLines, ProjectedPolygons } from '../geo/types.ts';
+import type { GeoView } from '../geo/view.ts';
 import type { ScattergeoCalc } from './calc.ts';
 import { geoPath, type GeoPath } from './lines.ts';
+import { markerDirections, type MarkerDirections } from './marker-direction.ts';
 import { geoPositions, type GeoPositions } from './positions.ts';
 
 /**
@@ -208,6 +210,7 @@ class ScattergeoView implements TraceView<ScattergeoCalc> {
   #off: (() => void) | undefined;
   /** What the drawn geometry was projected from: the positions (a calc at a view version)… */
   #positions: GeoPositions | undefined;
+  #directions: { trace: FullTrace; positions: GeoPositions; data: MarkerDirections } | undefined;
   /** …and, for the line and the fill, the path. */
   #path: GeoPath | undefined;
   /** Chart readiness waits here while the features of the trace's locations load. */
@@ -285,6 +288,25 @@ class ScattergeoView implements TraceView<ScattergeoCalc> {
     return undefined;
   }
 
+  #markerDirections(
+    trace: FullTrace,
+    calc: ScattergeoCalc,
+    view: GeoView,
+    positions: GeoPositions,
+  ): MarkerDirections | undefined {
+    const marker = trace['marker'] as { angleref?: unknown; angle?: unknown } | undefined;
+    const ref = marker?.angleref;
+    if ((ref !== 'previous' && ref !== 'north') || !hasFlag(trace['mode'], 'markers')) {
+      this.#directions = undefined;
+      return undefined;
+    }
+    const cached = this.#directions;
+    if (cached?.trace === trace && cached.positions === positions) return cached.data;
+    const data = markerDirections(view, calc, positions, ref, marker?.angle);
+    this.#directions = { trace, positions, data };
+    return data;
+  }
+
   /**
    * Bring the primitives up to date. `pass` is false for a change notification between pipeline
    * passes: the viewport is then the one of the last pass (asking the runtime for it again would
@@ -316,18 +338,27 @@ class ScattergeoView implements TraceView<ScattergeoCalc> {
     // Markers and text: scatter's view.
     const innerCtx = this.#innerContext(ctx, positions, transform, viewport);
     const markers = this.#markers();
+    const directions = this.#markerDirections(trace, calc, view, positions);
+    const moveMarkers = projected && plan === MOVE && !hasFlag(trace['mode'], 'text') && markers;
     if (!this.#inner) {
       this.#inner = scatterRenderer.create(innerCtx);
-    } else if (projected && plan === MOVE && markers && !hasFlag(trace['mode'], 'text')) {
+    } else if (moveMarkers) {
       // A rotation preview moved the markers and changed nothing else about them: upload their
-      // positions only. Scatter's view would also resolve and upload every marker's style again
+      // positions and any projected angles. Scatter's view would resolve every marker style again
       // (three times the work for 100,000 plain markers, far more with a color per point).
-      markers.update({ x: positions.x, y: positions.y });
+      moveMarkers.update({ x: positions.x, y: positions.y, ...directions });
       this.#inner.update(innerCtx, MOVE);
     } else if (projected || plan.calc || plan.plot) {
       this.#inner.update(innerCtx, { ...FULL, ...(plan.selection ? { selection: true } : {}) });
     } else {
       this.#inner.update(innerCtx, plan);
+    }
+    if (
+      !moveMarkers &&
+      directions &&
+      (projected || plan.calc || plan.plot || plan.style || plan.selection || !markers)
+    ) {
+      this.#markers()?.update(directions);
     }
     for (const [p, given] of this.#innerPrimitives) {
       const r = p.object.renderOrder;
@@ -497,6 +528,7 @@ class ScattergeoView implements TraceView<ScattergeoCalc> {
     this.#line = undefined;
     this.#fill = undefined;
     this.#positions = undefined;
+    this.#directions = undefined;
     this.#path = undefined;
   }
 
@@ -509,6 +541,7 @@ class ScattergeoView implements TraceView<ScattergeoCalc> {
     this.#off?.();
     this.#off = undefined;
     this.#subplot = undefined;
+    this.#directions = undefined;
     this.#inner?.dispose?.();
   }
 }

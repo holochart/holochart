@@ -134,6 +134,11 @@ chooses the meridian in the middle, and so where the cut is:
 
 <ExampleLink id="scattergeo/routes" />
 
+Set `marker: { symbol: 'arrow', angleref: 'previous' }` to point each marker along its incoming
+great-circle segment. The first marker in each run is hidden. Use `marker.angleref: 'north'`
+for angles relative to geographic north on the projected map, or keep the default `'up'`
+for angles relative to the top of the chart.
+
 ### Bubble map
 
 `marker.size` takes a number per point, and `sizemode: 'area'` with `sizeref` makes the area of a

@@ -332,6 +332,35 @@ test.afterEach(() => {
   expect(problems.filter((p) => !expected.some((re) => re.test(p)))).toEqual([]);
 });
 
+test('scattergeo arrows point along the incoming course and restart after gaps', async ({
+  page,
+}) => {
+  await open(page, 'world');
+  await callChart(page, 'react', {
+    data: [
+      {
+        type: 'scattergeo',
+        mode: 'markers',
+        lon: [0, 30, 30, null, -45],
+        lat: [0, 0, 25, null, 0],
+        marker: { symbol: 'arrow', angleref: 'previous', size: 28, color: '#e900a0' },
+      },
+    ],
+    layout: { width: 640, height: 400, geo: { fitbounds: false } },
+  });
+  const pink = [233, 0, 160];
+  const first = await at(page, [0, 0]);
+  const east = await at(page, [30, 0]);
+  const north = await at(page, [30, 25]);
+  const afterGap = await at(page, [-45, 0]);
+  await expectColor(page, { x: east.x - 7, y: east.y }, pink);
+  await expectColor(page, { x: north.x, y: north.y + 7 }, pink);
+  await expectColor(page, { x: east.x + 7, y: east.y }, pink, false);
+  await expectColor(page, { x: north.x, y: north.y - 7 }, pink, false);
+  await expectColor(page, { x: first.x, y: first.y + 7 }, pink, false);
+  await expectColor(page, { x: afterGap.x, y: afterGap.y + 7 }, pink, false);
+});
+
 test.describe('hover and click', () => {
   test.beforeEach(async ({ page }) => {
     await open(page, 'world');

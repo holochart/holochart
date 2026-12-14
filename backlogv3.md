@@ -252,6 +252,11 @@ software-rendered fixture ran for 66 seconds. Its timeout is now 120 seconds.
 1,308-figure corpus to 1,026 clean first frames. The complete local run passed the regression
 gate. [Plotly compatibility report](apps/docs/reference/plotly-compat.md#figure-corpus)
 
+**Geographic marker directions (2026-12-13).** V2-E9's `scattergeo` update brought the corpus
+to 1,030 clean first frames. Four standalone geo fixtures cleared their validation diagnostics.
+The complete corpus passed its regression gate.
+[Plotly compatibility report](apps/docs/reference/plotly-compat.md#figure-corpus)
+
 ### V3-W4 — Finish "Coming from d3" and "Coming from Chart.js" · P1 · S · ✅ Done (2026-12-06)
 
 Evidence: `apps/docs/getting-started/from-d3.md` and `from-chartjs.md` are `status: stub`.

@@ -40,7 +40,7 @@ Compared with **plotly.js 4.1.1**.
 |                                         | Supported  | Partial | Missing | Total |
 | --------------------------------------- | ---------- | ------- | ------- | ----- |
 | Trace types                             | 0          | 41      | 6       | 47    |
-| Attributes of the 41 shared trace types | 5085 (81%) | 175     | 1019    | 6279  |
+| Attributes of the 41 shared trace types | 5086 (81%) | 175     | 1018    | 6279  |
 | Top-level layout keys                   | 60         | 13      | 15      | 88    |
 | Layout attributes                       | 1309 (77%) | 46      | 345     | 1700  |
 | Config options                          | 14         | 1       | 18      | 33    |
@@ -86,7 +86,7 @@ Holochart also has trace types that plotly.js does not: [`bar3d`](/reference/bar
 | `scatter`            | Partial | 193 (81%) | 9       | 37      | [Attributes](/reference/scatter)                                          |
 | `scatter3d`          | Partial | 248 (87%) | 9       | 29      | [Attributes](/reference/scatter3d)                                        |
 | `scattercarpet`      | Missing |           |         |         | No carpet axes.                                                           |
-| `scattergeo`         | Partial | 145 (82%) | 4       | 28      | [Attributes](/reference/scattergeo). Needs `import '@mk7s/holochart/geo'` |
+| `scattergeo`         | Partial | 146 (82%) | 4       | 27      | [Attributes](/reference/scattergeo). Needs `import '@mk7s/holochart/geo'` |
 | `scattergl`          | Partial | 178 (86%) | 4       | 24      | [Attributes](/reference/scatter). Alias of `scatter`                      |
 | `scattermap`         | Partial | 125 (79%) | 3       | 31      | [Attributes](/reference/scattermap)                                       |
 | `scatterpolar`       | Partial | 151 (82%) | 4       | 29      | [Attributes](/reference/scatterpolar)                                     |
@@ -321,13 +321,13 @@ Missing: `line.colorbar.labelalias`, `line.colorbar.tickformatstops.*` (5), `zca
 </details>
 
 <details>
-<summary><code>scattergeo</code>: 2 partial, 6 missing</summary>
+<summary><code>scattergeo</code>: 2 partial, 5 missing</summary>
 
 Partial:
 
 - `textfont.style`, `textfont.weight`: one value only, no array
 
-Missing: `marker.angleref`, `marker.gradient.*` (2), `marker.line.dash`, `marker.standoff`, `textfont.shadow`
+Missing: `marker.gradient.*` (2), `marker.line.dash`, `marker.standoff`, `textfont.shadow`
 
 </details>
 
@@ -736,8 +736,8 @@ The December 13, 2026 run in the pinned Playwright CI image produced these resul
 
 - Reached the first frame without a render or uncaught browser error: **1289/1308 (98.5%)**.
 - Reached the first frame with every trace type registered: **1210/1308 (92.5%)**.
-- Reached the first frame without validation diagnostics: **1026/1308 (78.4%)**.
-- Reached the first frame with diagnostics and all trace types registered: 184.
+- Reached the first frame without validation diagnostics: **1030/1308 (78.7%)**.
+- Reached the first frame with diagnostics and all trace types registered: 180.
 - Reached the first frame with an unsupported trace type: 79.
 - Render or uncaught browser error: 19.
 
@@ -745,10 +745,10 @@ The December 13, 2026 run in the pinned Playwright CI image produced these resul
 | ----------------------------- | ----: |
 | `data[].contour`              |    18 |
 | `layout.ternary`              |    18 |
-| `data[].marker.angleref`      |    12 |
 | `layout.smith`                |    10 |
 | `layout.annotations[].tag`    |     9 |
 | `data[].direction`            |     8 |
+| `data[].marker.angleref`      |     8 |
 | `data[].zmin`                 |     7 |
 | `layout.xaxis.ticklabelindex` |     6 |
 | `layout.shapes[].fill`        |     5 |
