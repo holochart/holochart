@@ -2778,19 +2778,33 @@ Track the wider platform audit and conformance report in [V3-Y1](backlogv3.md#v3
 Acceptance: every registered trace type has a keyboard spec, and the stated WCAG 2.1 AA claim
 names what was tested.
 
-### V2-F6 — Theme tokens and automatic colour scheme · P1 · M
+### V2-F6 — Theme tokens and automatic colour scheme · P1 · M · ✅ Verified locally (2026-12-13)
 
-Evidence: no CSS-variable tokens, no `watchColorScheme`
-(`apps/docs/customization/themes-templates.md:278-282`); `defineTheme` takes built-in names only
-(`packages/themes/src/index.ts:101`). ADR-021 keeps dark as the default; this item does not
-reopen that.
+ADR-021 keeps dark as the default.
 
-- [ ] Templates that read CSS custom properties from the host element and update on change.
+- [x] Templates that read CSS custom properties from the host element and update on change.
 - [x] `template: 'auto'` following `prefers-color-scheme`, with a light and dark pair (BW-31).
-- [ ] `defineTheme` for user themes, with the contrast tests available as a helper.
+- [x] `defineTheme` for user themes, with the contrast tests available as a helper.
 - [x] Remove the deprecated `holochart-dark` alias (ADR-021).
 
 Acceptance: toggling the page's colour scheme restyles a chart without a `relayout` call.
+
+**Implementation (2026-12-13).** Inline and registered templates can use standalone CSS
+`var(--name)` references in layout and trace defaults. A chart reads computed values from
+its host, including inherited properties, and redraws when those values change. Image export
+captures the resolved colours. Animation targets use the same defaults, and the untrusted
+figure guard screens resource URLs after CSS substitution. The authored template is preserved
+in the figure. The guide shows `defineTheme(name, template)` and `themeContrast()` with host
+tokens. [Themes and templates](apps/docs/customization/themes-templates.md)
+
+**Verification.** `pnpm verify` passed with 5,794 unit tests. Chromium passed 123 bundle tests,
+with one native clipboard skip. Firefox and WebKit each passed the ESM and classic host-theme
+tests. The visual suite finished with 972 passes and 105 skips after replaying 51 first-pass
+failures against a fresh sandbox server.
+The existing `'auto'` interaction test and 57 focused unit tests passed. All 130 size gates
+and 37 API checks passed. Gzip sizes were 163,744 bytes for core plus scatter (163,750-byte
+limit), 256,944 bytes for Basic (257,000-byte limit), 1,617 bytes for the optional browser
+theme chunk and 711,952 bytes for the main classic bundle (712,500-byte limit).
 
 ### V2-F7 — Right-to-left layouts and reviewed translations · P1 · L
 

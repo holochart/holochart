@@ -699,6 +699,11 @@ ticked, with an interaction test that flips the scheme.
 preference. Chromium verified light → dark → light without a `relayout` call, with explicit
 layout overrides and axis ranges intact. Choosing an explicit template stops the updates.
 
+**Host CSS (2026-12-13).** V2-F6 adds live CSS custom properties to templates. Tests in the
+packaged ESM and classic builds check inherited tokens, colour-scheme changes, preserved axis
+ranges and the resolved background in a PNG export. The Chromium interaction test still
+passes the original `'auto'` scenario. See [V2-F6 in the engineering backlog](backlogv2.md).
+
 ### BW-32 — Wide-form input in Express · M · L
 
 V2-E18: Plotly Express accepts wide data (`y=['a', 'b', 'c']`) in its cartesian builders, and a

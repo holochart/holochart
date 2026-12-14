@@ -105,8 +105,6 @@ export function mount(runtime: ChartState, config: FullConfig, size: Size): void
 
 /** Tear everything down; a step that throws is logged and the rest still runs (S1.8). */
 export function unmount(runtime: ChartState): void {
-  safely(() => runtime.autoTemplate?.off());
-  runtime.autoTemplate = undefined;
   // Added objects are the caller's: off the viewports before those dispose their scenes.
   detachObjects(runtime);
   retireNativeScratch(runtime);

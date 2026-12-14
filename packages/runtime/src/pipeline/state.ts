@@ -48,6 +48,13 @@ export class ChartState {
   rootListeners: (() => void)[] = [];
   observer: ResizeObserver | null = null;
   declare autoTemplate: { query: MediaQueryList; off(): void } | undefined;
+  declare cssTemplate:
+    | {
+        off(): void;
+        exportLayout(): Figure['layout'];
+        values: ReadonlyMap<string, string>;
+      }
+    | undefined;
   observed: Size = { width: -1, height: -1 };
   /** The observer only waits for a hidden container's first size (`responsive` is off). */
   untilSized = false;

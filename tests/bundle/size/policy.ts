@@ -1772,6 +1772,14 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     cause:
       'V2-F3 loads scatter-map drawing only when a scatter map is plotted. The view measures about 2.1 kB gzipped and the map package initial bundle stays within its 142 kB budget with the new camera controls.',
   },
+  {
+    id: 'host-template-lazy',
+    from: 'new',
+    to: '2.2 kB',
+    date: '2026-12-13',
+    cause:
+      'V2-F6 loads CSS variable resolution and colour-scheme observers when a figure uses a responsive template. The published runtime chunk measures 2.44 kB gzipped before application minification.',
+  },
 ];
 
 /** Fewest characters a cause can have and still say what grew. */

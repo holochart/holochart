@@ -19,9 +19,9 @@ it('leaves ordinary layouts alone and uses the dark fallback without browser pre
   expect(withAutoTemplate(state, { layout: { template: 'auto' } })).toEqual({
     layout: { template: 'holochart' },
   });
-  syncAutoTemplate(state, true);
+  syncAutoTemplate(state, true, vi.fn());
   expect(state.autoTemplate).toBeUndefined();
-  syncAutoTemplate(state, false);
+  syncAutoTemplate(state, false, vi.fn());
 });
 
 it('redraws through the scheduler and disposes exactly one media listener on opt-out', async () => {

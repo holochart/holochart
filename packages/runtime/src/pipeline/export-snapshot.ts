@@ -11,14 +11,13 @@ export function captureExport(runtime: ChartState): Parameters<typeof figureExpo
     if (selection === undefined || !isPlainObject(trace)) return trace;
     return { ...trace, selectedpoints: selection === null ? null : [...selection] };
   });
+  const snapshot = Object.fromEntries(
+    Object.entries(figure).filter(([, value]) => value !== undefined),
+  );
+  snapshot['data'] = data;
+  snapshot['layout'] = runtime.cssTemplate?.exportLayout() ?? figure.layout;
   return [
-    {
-      data,
-      layout: figure.layout,
-      ...(figure.config === undefined ? {} : { config: figure.config }),
-      ...(figure.frames === undefined ? {} : { frames: figure.frames }),
-      ...(figure.datasets === undefined ? {} : { datasets: figure.datasets }),
-    } as FigureInput,
+    snapshot as FigureInput,
     runtime.chart.element.ownerDocument,
     { ...runtime.options, registry: runtime.registry },
     runtime.size,

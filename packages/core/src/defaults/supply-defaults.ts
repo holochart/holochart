@@ -47,6 +47,8 @@ export interface SupplyDefaultsOptions {
   onIssue?: (issue: Issue) => void;
   /** Skip validation (e.g. on hot update paths where input was already validated). */
   validate?: boolean;
+  /** A template the caller has already resolved. @internal */
+  resolvedTemplate?: Template | null;
 }
 
 /** Output of {@link supplyDefaults}. */
@@ -215,7 +217,10 @@ export function supplyDefaults(
         });
   reportIssues(issues, fullConfig.strict, registry, options.onIssue);
 
-  const { template } = resolveTemplate(layoutIn['template'], registry);
+  const template =
+    options.resolvedTemplate === undefined
+      ? resolveTemplate(layoutIn['template'], registry).template
+      : options.resolvedTemplate;
   const tLayout = isPlainObject(template?.layout) ? template.layout : undefined;
   const schema = registry.getLayoutSchema();
 

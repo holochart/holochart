@@ -101,6 +101,7 @@ export const LAZY_PARTS = [
   'edit-controls',
   'animation',
   'pipeline-debug',
+  'host-template',
   'lod',
   'markers',
   'style',
@@ -188,6 +189,8 @@ const ANIMATION_MODULE =
 /** Runtime pipeline diagnostics, loaded only with config.debug (V2-B7). */
 const PIPELINE_DEBUG_MODULE =
   /[\\/]runtime[\\/](?:dist[\\/]debug-[\w-]+\.js|src[\\/]pipeline[\\/]debug\.ts)$/;
+const HOST_TEMPLATE_MODULE =
+  /[\\/]runtime[\\/](?:dist[\\/]auto-template-[\w-]+\.js|src[\\/]pipeline[\\/](?:auto-template|template-css)\.ts)$/;
 
 /**
  * traces-basic's lazily loaded line level of detail (the min/max pyramid of big lines, E16.2):
@@ -465,6 +468,7 @@ export function lazyPartOf(moduleId: string): string | undefined {
   if (EDIT_CONTROLS_MODULE.test(moduleId)) return 'edit-controls';
   if (ANIMATION_MODULE.test(moduleId)) return 'animation';
   if (PIPELINE_DEBUG_MODULE.test(moduleId)) return 'pipeline-debug';
+  if (HOST_TEMPLATE_MODULE.test(moduleId)) return 'host-template';
   if (LOD_MODULE.test(moduleId)) return 'lod';
   if (MARKERS_MODULE.test(moduleId)) return 'markers';
   if (STYLE_MODULE.test(moduleId)) return 'style';
@@ -1019,6 +1023,13 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
       { pkg: 'traces-basic' },
       { pkg: 'themes' },
     ],
+  },
+  {
+    id: 'host-template-lazy',
+    name: 'automatic colour scheme and CSS variables (lazy chunk of basic)',
+    limit: '2.2 kB',
+    lazyOf: 'partial-basic',
+    lazyPart: 'host-template',
   },
   {
     // Plan E21.6: the views of the update menus, sliders, range selector, range slider and

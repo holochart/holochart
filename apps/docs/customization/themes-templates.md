@@ -281,9 +281,53 @@ runtime alone (a partial bundle), register the other built-in themes you use:
 `register(...builtinThemes)` or `register(defineTheme('ggplot2'))` from
 `@mk7s/holochart-themes`. The full bundle registers all of them.
 
+### CSS custom properties from the host
+
+Use a standalone `var(--name)` or `var(--name, fallback)` as a layout or trace default in a template.
+Holochart reads the property's computed value on the chart element, including inherited values.
+An unset property uses its fallback. A reference with neither a value nor a fallback is omitted
+from the template, so the normal chart defaults apply.
+
+```css
+.chart-panel {
+  --chart-paper: #f5f6f7;
+  --chart-ink: #273240;
+}
+
+@media (prefers-color-scheme: dark) {
+  .chart-panel {
+    --chart-paper: #131820;
+    --chart-ink: #e5edf6;
+  }
+}
+```
+
+```ts
+import { createChart, register } from '@mk7s/holochart';
+import { defineTheme, themeContrast } from '@mk7s/holochart-themes';
+
+register(
+  defineTheme('panel', {
+    layout: {
+      paper_bgcolor: 'var(--chart-paper, #ffffff)',
+      font: { color: 'var(--chart-ink, #202630)' },
+    },
+  }),
+);
+
+const chart = createChart(el, { data, layout: { template: 'panel' } });
+await chart.ready;
+const resolvedTheme = chart.fullLayout?.template;
+if (resolvedTheme) console.log(themeContrast(resolvedTheme));
+```
+
+Use `.chart-panel` on the chart element or an ancestor. Holochart checks for new values when
+attributes on either element change, a document stylesheet loads or its DOM changes, the window
+resizes, or the system colour scheme changes. The authored template stays in the figure, and
+image export uses the colors the live chart resolved.
+
 ## Not yet available
 
-- Reading your app's CSS variables (`'var(--brand-500)'` in a template) is planned (plan E8.4).
 - Bloom and the other post-processing effects `neon` is meant to show off are planned (E8.12).
 
 See also [Styling & themes](/fundamentals/styling-themes) and

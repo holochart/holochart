@@ -203,6 +203,27 @@ describe('react with layout.transition (E7.3)', () => {
     expect(c.fullData[0]!['opacity']).toBe(0.5);
   });
 
+  it.each([false, true])(
+    'retains the host template color throughout a data transition (untrusted=%s)',
+    async (untrusted) => {
+      t.container.style.setProperty('--accent', '#123456');
+      const template = { data: { blobs: [{ marker: { color: 'var(--accent)' } }] } };
+      const themed = (y: number[]) => {
+        const figure = base(y);
+        return { ...figure, layout: { ...figure.layout, template }, config: { untrusted } };
+      };
+      const c = await make(themed([1, 2, 3]));
+      expect(last().color).toBe('rgb(18, 52, 86)');
+      const done = c.react(themed([5, 6, 7]));
+      await flush();
+      await steps(5);
+      expect(Array.from(last().y as ArrayLike<number>)).toEqual([3, 4, 5]);
+      expect(last().color).toBe('rgb(18, 52, 86)');
+      await steps(6);
+      await done;
+    },
+  );
+
   it('eases with the easing given', async () => {
     const c = await make(base([0, 0, 0]));
     const next: FigureInput = { ...base([8, 8, 8]) };

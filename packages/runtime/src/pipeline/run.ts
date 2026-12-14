@@ -3,7 +3,8 @@ import type { ChartState } from './state.ts';
 import {
   type AnyFigure,
   type SupplyDefaultsResult,
-  isPlainObject,
+  type Template,
+  resolveTemplate,
   supplyDefaults,
   toRGBA,
   type FullTrace,
@@ -33,7 +34,8 @@ import { prepareInteractions } from './interactions.ts';
 import { finishCalc } from './pending-calc.ts';
 import { traceFailure } from './failure.ts';
 import { nativeScratch } from './native-scratch.ts';
-import { syncAutoTemplate, withAutoTemplate } from './auto-template.ts';
+import { hasVariables } from './template-candidates.ts';
+import { schedule } from './scheduler.ts';
 
 /**
  * Edited trace paths, with `styleRules` edits planned as the attributes the rules set (E8.5).
@@ -54,14 +56,19 @@ export function defaults(
   figure: AnyFigure,
   validate: boolean,
   plan?: Plan,
+  resolvedTemplate?: Template | null,
 ): SupplyDefaultsResult {
   const core = runtime.registry.core;
   const style = runtime.style;
-  figure = withAutoTemplate(runtime, figure);
-  if (!style) return supplyDefaults(figure, core, { validate });
-  const full = supplyDefaults(style.withStyleFunctions(figure, core), core, { validate });
+  const options = { validate, resolvedTemplate };
+  figure = templates?.applyBrowserDefaults(runtime, figure, options, guard) ?? figure;
+  const full = supplyDefaults(
+    style ? style.withStyleFunctions(figure, core) : figure,
+    core,
+    options,
+  );
   const tweened = plan?.tween ? plan.tweened : undefined;
-  style.applyStyleRules(full, core, {
+  style?.applyStyleRules(full, core, {
     skip: tweened && ((i, path) => tweened.get(i)?.[path] !== undefined),
   });
   return full;
@@ -108,6 +115,9 @@ async function loadGuard(): Promise<Guard> {
   return (guard ??= (await import('@mk7s/holochart-core/untrusted')).guardUntrusted);
 }
 
+type HostTemplates = typeof import('./auto-template.ts');
+let templates: HostTemplates | undefined;
+
 function* passes(
   runtime: ChartState,
   plan: Plan,
@@ -115,15 +125,29 @@ function* passes(
   timings?: PipelineTimings,
 ): Generator<unknown, void, unknown> {
   const registry = runtime.registry;
-  let figure: AnyFigure = runtime.figure;
+  let figure = runtime.figure;
+  let check: Guard | undefined;
   // Check the snapshot before installing defaults, deriving styles or drawing anything. If a
   // newer edit cancels this first load, finishCalc discards the suspended pass.
   if (isUntrusted(figure)) {
-    const check = guard ?? ((yield loadGuard()) as Guard);
+    check = guard ?? ((yield loadGuard()) as Guard);
     const guarded = check(figure);
     for (const issue of guarded.issues) registry.core.warnOnce(issue);
     figure = guarded.figure;
   }
+  const { layout } = figure;
+  const spec = layout['template'];
+  const auto = spec === 'auto';
+  const template = auto ? undefined : resolveTemplate(spec, registry.core).template;
+  const host =
+    template === undefined || hasVariables(template)
+      ? (templates ??= (yield import('./auto-template.ts')) as HostTemplates).browserTemplate(
+          runtime,
+          figure,
+          template,
+          check,
+        )
+      : undefined;
   runtime.altered = plan.rangesAltered;
   const validate =
     plan.full ||
@@ -133,7 +157,13 @@ function* passes(
         [...plan.traces.values()].some((s) => s.has('calc')) ||
         // Strict mode checks every edit before it is applied (a config change runs in full).
         (plan.edited && runtime.full?.fullConfig.strict === true)));
-  const full = defaults(runtime, figure, validate, plan);
+  const full = defaults(
+    runtime,
+    host?.figure ?? figure,
+    validate,
+    plan,
+    host?.template ?? template,
+  );
   timings?.mark('defaults');
   const { fullData, fullLayout, fullConfig } = full;
   const previousLayout = runtime.full?.fullLayout;
@@ -161,7 +191,6 @@ function* passes(
   if (runtime.currentFrame !== null) fullLayout['_currentFrame'] = runtime.currentFrame;
 
   // Measure before (re)mounting: an old canvas must not decide the new size.
-  const layout = isPlainObject(figure.layout) ? figure.layout : {};
   const size = resolveFigureSize(layout, fullLayout, container(runtime));
   if (plan.remount || !runtime.root) {
     unmount(runtime);
@@ -169,7 +198,7 @@ function* passes(
     plan.full = true;
   }
   if (!previousLayout || plan.remount) runtime.events.emit('framework');
-  syncAutoTemplate(runtime, layout['template'] === 'auto');
+  templates?.syncTemplates(runtime, auto, host, schedule);
   const root = requireRoot(runtime);
   const resized = size.width !== runtime.size.width || size.height !== runtime.size.height;
   if (resized) {
