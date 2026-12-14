@@ -2553,7 +2553,15 @@ and cleared all diagnostics in its six pinned fixtures. Sharing the date-format 
 76 bytes in the main classic script and 129 bytes in Basic ESM. The prototype still measured
 712,844 of 712,500 bytes in classic and 257,342 of 257,000 in Basic ESM. The prototype is
 saved as a local patch. The [PL-R4 legend split](backlog-performance.md#pl-r4--components-loaded-when-the-figure-uses-them--p1--m)
-frees 5,142 classic bytes and 2,493 Basic ESM bytes. Remeasure the prototype on that build.
+freed 5,142 classic bytes and 2,493 Basic ESM bytes.
+
+**Minor-tick label draft (2026-12-14).** The draft on `codex-minor-tick-labels` matched
+Plotly's label text and anchor values in 25 cases. All six pinned fixtures cleared their
+diagnostics, bringing the trial run to 1,036 clean first frames out of 1,308. The relayout
+and SVG check passed in Chromium, Firefox and WebKit. The classic entry measured 707,648
+bytes gzipped. The Share companion exceeded its 23,000-byte cap by 2 bytes, and the
+schema-generator test found a mismatch in the inferred and generated `ticklabelindex`
+input types. The draft is awaiting both fixes.
 
 `tickson` also appears in six pinned Cartesian fixtures. The remaining corpus-ranked layout
 attributes and hierarchy transitions are open.
