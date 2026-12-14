@@ -277,6 +277,12 @@ both over budget. The owner raised them, 157 to 159 kB and 250 to 252 kB, with l
 for core + graph, and 523.95 kB against the 531.56 kB full ESM working-room gate. Both pass
 locally. BW-08 records the three other rows above budget. Hosted calibration remains open.
 
+**Graph image export (2026-12-13).** The pending-layout assertion failed on the base revision and
+during the V2-E9 browser run. The test now holds the real worker's first layout request until the
+image export starts. It still compares the PNG with the settled chart.
+The updated case passed six isolated Chromium repetitions and two each in Firefox and WebKit.
+All seven cases in the Chromium large-graph file passed together.
+
 **Hosted check (2026-12-13).** The latest scheduled runs for upstream `main` at `93395d95`
 passed all nine browser and leak jobs and all four property shards.
 [Browser and leak run](https://github.com/holochart/holochart/actions/runs/49017447619) and
