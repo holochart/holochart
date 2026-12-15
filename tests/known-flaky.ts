@@ -30,28 +30,7 @@ export interface KnownFlaky {
 /** Extra attempts Vitest gives a listed test. */
 export const VITEST_RETRIES = 2;
 
-export const KNOWN_FLAKY: readonly KnownFlaky[] = [
-  {
-    runner: 'vitest',
-    file: 'packages/holochart/src/geo.test.ts',
-    title: '@mk7s/holochart/geo > the main entry alone leaves the geo package out',
-    reason:
-      'Cold-imports the whole bundle from TypeScript sources; under a full parallel `pnpm test` ' +
-      'on a busy machine that passes the 30 s test timeout.',
-    check: 'Passes in a few seconds alone: `pnpm test packages/holochart/src/geo.test.ts`.',
-    since: '2026-12-07',
-  },
-  {
-    runner: 'vitest',
-    file: 'packages/holochart/src/graph.test.ts',
-    title: '@mk7s/holochart/graph > the main entry alone leaves the graph package out',
-    reason:
-      'Cold-imports the whole bundle from TypeScript sources; under a full parallel `pnpm test` ' +
-      'on a busy machine that passes the 30 s test timeout.',
-    check: 'Passes in a few seconds alone: `pnpm test packages/holochart/src/graph.test.ts`.',
-    since: '2026-12-07',
-  },
-];
+export const KNOWN_FLAKY: readonly KnownFlaky[] = [];
 
 /**
  * The entry for a test, if it is listed. `file` is relative to the repository root or absolute
@@ -61,9 +40,10 @@ export function knownFlaky(
   runner: KnownFlaky['runner'],
   file: string,
   title: string,
+  list: readonly KnownFlaky[] = KNOWN_FLAKY,
 ): KnownFlaky | undefined {
   const normalized = file.split('\\').join('/');
-  return KNOWN_FLAKY.find(
+  return list.find(
     (entry) =>
       entry.runner === runner &&
       entry.title === title &&

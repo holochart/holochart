@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { KNOWN_FLAKY, flakyNote, knownFlaky } from './known-flaky.ts';
+import { KNOWN_FLAKY, flakyNote, knownFlaky, type KnownFlaky } from './known-flaky.ts';
 
 const ROOT = new URL('../', import.meta.url);
 
@@ -29,18 +29,26 @@ describe('known-flaky list', () => {
   });
 
   it('matches by runner, file (either separator) and exact title', () => {
-    const [entry] = KNOWN_FLAKY;
-    if (!entry) return;
-    expect(knownFlaky(entry.runner, entry.file, entry.title)).toBe(entry);
-    expect(knownFlaky(entry.runner, entry.file.split('/').join('\\'), entry.title)).toBe(entry);
-    expect(knownFlaky(entry.runner, `/home/x/repo/${entry.file}`, entry.title)).toBe(entry);
+    // A fixture entry, so the matcher stays tested while the real list is empty.
+    const entry: KnownFlaky = {
+      runner: 'vitest',
+      file: 'packages/example/src/example.test.ts',
+      title: 'example > waits on a slow import',
+      reason: 'Fixture only: stands for a test that times out under load.',
+      check: 'Fixture only: passes alone with `pnpm test packages/example`.',
+      since: '2026-12-15',
+    };
+    const list = [entry];
+    expect(knownFlaky(entry.runner, entry.file, entry.title, list)).toBe(entry);
+    expect(knownFlaky(entry.runner, entry.file.split('/').join('\\'), entry.title, list)).toBe(
+      entry,
+    );
+    expect(knownFlaky(entry.runner, `/home/x/repo/${entry.file}`, entry.title, list)).toBe(entry);
     expect(
-      knownFlaky(entry.runner, `/home/x/repo/other-${entry.file}`, entry.title),
+      knownFlaky(entry.runner, `/home/x/repo/other-${entry.file}`, entry.title, list),
     ).toBeUndefined();
-    expect(knownFlaky(entry.runner, entry.file, `${entry.title} (other)`)).toBeUndefined();
-    expect(
-      knownFlaky(entry.runner === 'vitest' ? 'playwright' : 'vitest', entry.file, entry.title),
-    ).toBeUndefined();
+    expect(knownFlaky(entry.runner, entry.file, `${entry.title} (other)`, list)).toBeUndefined();
+    expect(knownFlaky('playwright', entry.file, entry.title, list)).toBeUndefined();
     expect(flakyNote(entry)).toContain(entry.check);
   });
 });
