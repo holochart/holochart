@@ -285,7 +285,7 @@ function addonPlugin(spec: AddonSpec, options: AddonOptions) {
     async buildEnd(this: PluginContext, error?: Error) {
       if (error) return;
       const exports = new Map<string, Set<string>>();
-      // The properties of `window.Holochart`: the named exports of the main script's lists.
+      // The properties of `window.Holochart`: the named exports of the main script's lists (`export *` is not followed: list each module).
       const onGlobal = new Set(
         options.globalModules.flatMap((file) =>
           exportedNames(this.parse(readFileSync(file, 'utf8'), { lang: 'ts' })),
@@ -328,7 +328,7 @@ function addonPlugin(spec: AddonSpec, options: AddonOptions) {
  * rolldown plugin of the 3D add-on (see the module comment). `threeModule`: absolute path of
  * `packages/holochart/src/iife/three.ts` (the three.js names the main script shares); `entry`:
  * absolute path of the add-on entry; `globalModules`: absolute paths of the modules whose named
- * exports are the properties of `window.Holochart` (the public list, `exports.ts`, and the
+ * exports are the properties of `window.Holochart` (the public lists, `api.ts` and `exports.ts`, and the
  * `@internal` names shared with the add-on, `iife/addon-shared.ts`, which is the last one).
  */
 export function iife3DAddonPlugin(options: AddonOptions) {

@@ -89,6 +89,11 @@ names are `@mk7s/holochart` and `@mk7s/holochart-*`
 `three` is a peer dependency of every package that touches it
 ([ADR-003](docs/adr/003-three-peer-dependency.md)).
 
+How the packages depend on each other, the imports across trace families that are left, and the
+full bundle's per-type entries (`@mk7s/holochart/core` with `@mk7s/holochart/<type>`) are in the
+generated [module dependency graph](docs/architecture/module-graph.md); the rules it is checked
+against are in [tests/architecture/import-boundaries.ts](tests/architecture/import-boundaries.ts).
+
 ## Rendering pipeline
 
 See [plan.md section 4.2](docs/planning/archive/plan.md#42-the-rendering-pipeline).

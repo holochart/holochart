@@ -1,4 +1,5 @@
 import path from 'node:path';
+import bundleEntries from '../../../packages/holochart/src/generated/entries.json' with { type: 'json' };
 
 /**
  * Bundle-size budgets (plan E21.1, §5 "Size tracking"). Single source of truth for
@@ -43,6 +44,8 @@ export interface EntryImport {
   entry?: string;
   /** Names a typical app imports. Omitted: the whole package (`export *`). */
   names?: readonly string[];
+  /** Imported for its side effects only (`import '…'`), as a registering entry is. */
+  sideEffect?: boolean;
 }
 
 export interface SizeEntry {
@@ -62,6 +65,8 @@ export interface SizeEntry {
   lazyOf?: string;
   /** With `lazyOf`: measure this part of the lazy chunks ({@link LAZY_PARTS}) instead. */
   lazyPart?: string;
+  /** Write the initial chunk only: its lazy chunks are other rows' ({@link subpathRows}). */
+  initialOnly?: boolean;
 }
 
 /** The built-in default font's faces (TeX Gyre Heros as `data:` URL modules, one chunk each). */
@@ -1259,7 +1264,33 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     nodeOnly: true,
     imports: [{ pkg: 'mcp' }],
   },
+  ...subpathRows(),
 ];
+
+/**
+ * Backlog PL-R2: `@mk7s/holochart/core` (the chart API with the components and themes, no trace)
+ * and, for every trace type the full bundle registers, `/core` with that type's entry
+ * (`import '@mk7s/holochart/<type>'`), from the entry manifest `tools/schema-gen` writes from
+ * the full bundle's registry. Measured and reported, not gated yet: each needs a measured budget
+ * and a ledger line before it gets a `limit`.
+ */
+function subpathRows(): SizeEntry[] {
+  const core: EntryImport = { pkg: 'holochart', entry: 'core.js', names: ['createChart'] };
+  return [
+    {
+      id: 'subpath-core',
+      name: '@mk7s/holochart/core (no trace)',
+      imports: [core],
+      initialOnly: true,
+    },
+    ...bundleEntries.types.map(({ type }) => ({
+      id: `subpath-${type}`,
+      name: `@mk7s/holochart/core + /${type}`,
+      imports: [core, { pkg: 'holochart', entry: `traces/${type}.js`, sideEffect: true }],
+      initialOnly: true,
+    })),
+  ];
+}
 
 /**
  * Plan E2.18: the built-in default font (TeX Gyre Heros), one lazy chunk per face, loaded the first

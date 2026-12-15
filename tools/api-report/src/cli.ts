@@ -15,8 +15,9 @@
  * the stability tags, and the result is written or compared. The reports depend only on the built
  * declarations and the pinned API Extractor, so regenerating is deterministic.
  *
- * Two things are not API Extractor's: the report of `@mk7s/holochart/global` (the members of
- * `window.Holochart`, read with the compiler: `GLOBALS`), and a check that the full bundle's export
+ * Three things are not API Extractor's: the report of `@mk7s/holochart/global` (the members of
+ * `window.Holochart`, read with the compiler: `GLOBALS`), the report of the full bundle's
+ * per-type entries, which export nothing (`TYPE_ENTRIES`, read from the built files), and a check that the full bundle's export
  * list matches the tags of the packages it lists (`FULL_BUNDLE`), which fails both commands.
  *
  * API Extractor bundles its own TypeScript (ADR-015 "Alternatives"). Keep that engine aligned
@@ -43,6 +44,7 @@ import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 import ts from 'typescript';
 import {
+  entriesReport,
   finishReport,
   globalReport,
   listedBundleProblems,
@@ -52,6 +54,7 @@ import {
   type GlobalMember,
   type ListedBundle,
   type ReportPackage,
+  type TypeEntry,
 } from './report.ts';
 
 const ROOT = resolve(import.meta.dirname, '../../..');
@@ -106,6 +109,48 @@ const GLOBALS: Readonly<Record<string, Readonly<Record<string, GlobalTypes>>>> =
   },
 };
 
+/**
+ * Report files named otherwise than {@link reportFileName} would: `@mk7s/holochart/core` would
+ * take the core package's file.
+ */
+const REPORT_FILES: Readonly<Record<string, string>> = {
+  '@mk7s/holochart/core': 'holochart-entry-core.api.md',
+};
+
+const fileNameOf = (name: string): string => REPORT_FILES[name] ?? reportFileName(name);
+
+/** The full bundle's per-type entries (`@mk7s/holochart/<type>`, backlog PL-R2): one report. */
+const TYPE_ENTRIES = {
+  name: '@mk7s/holochart/<type>',
+  file: 'holochart-entries.api.md',
+  dir: join(ROOT, 'packages/holochart'),
+  manifest: 'src/generated/entries.json',
+};
+
+/** What each built per-type entry registers and adds to `CoreTraceTypes`. */
+function typeEntries(): TypeEntry[] {
+  const manifest = JSON.parse(
+    readFileSync(join(TYPE_ENTRIES.dir, TYPE_ENTRIES.manifest), 'utf8'),
+  ) as { types: { type: string }[] };
+  return manifest.types.map(({ type }) => {
+    const js = join(TYPE_ENTRIES.dir, `dist/traces/${type}.js`);
+    const dts = join(TYPE_ENTRIES.dir, `dist/traces/${type}.d.ts`);
+    if (!existsSync(js) || !existsSync(dts)) {
+      throw new Error(`${relative(ROOT, js)} is missing: build packages first.`);
+    }
+    const code = readFileSync(js, 'utf8');
+    const registers = /^register\(([^)]*)\);$/m.exec(code)?.[1]?.split(', ') ?? [];
+    const augmented = /interface CoreTraceTypes \{([^}]*)\}/.exec(readFileSync(dts, 'utf8'))?.[1];
+    const traceTypes = [...(augmented ?? '').matchAll(/^\s*(\w+):/gm)].map((m) => m[1]!);
+    return {
+      subpath: `@mk7s/holochart/${type}`,
+      registers,
+      installsBarExtruder: /^installBarExtruder\(\);$/m.test(code),
+      traceTypes,
+    };
+  });
+}
+
 /** Optional ESM entry points with APIs independent of their package's main entry. */
 const SUBPATHS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   '@mk7s/holochart-render': { geometry: 'dist/geometry.d.ts', picking: 'dist/picking.d.ts' },
@@ -121,6 +166,7 @@ const SUBPATHS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     diagnostics: 'dist/diagnostics.d.ts',
   },
   '@mk7s/holochart': {
+    core: 'dist/core.d.ts',
     decisiontree: 'dist/decisiontree.d.ts',
     distributions: 'dist/distributions.d.ts',
     map: 'dist/map.d.ts',
@@ -342,19 +388,31 @@ function main(): void {
     if (!check) mkdirSync(REPORTS, { recursive: true });
     const expected = new Set<string>();
     const reports = new Map<string, string>();
-    for (const pkg of packages) {
-      const fileName = reportFileName(pkg.name);
+    const jobs: { name: string; fileName: string; make: () => string }[] = [
+      ...packages.map((pkg) => ({
+        name: pkg.name,
+        fileName: fileNameOf(pkg.name),
+        make: () =>
+          pkg.global
+            ? globalReport(
+                pkg.name,
+                pkg.global.variable,
+                pkg.global.signatures,
+                globalMembers({ ...pkg, global: pkg.global }),
+              )
+            : finishReport(extract(pkg, tempDir), pkg, experimental),
+      })),
+      {
+        name: TYPE_ENTRIES.name,
+        fileName: TYPE_ENTRIES.file,
+        make: () => entriesReport(TYPE_ENTRIES.name, typeEntries()),
+      },
+    ];
+    for (const { name, fileName, make } of jobs) {
       expected.add(fileName);
       const path = join(REPORTS, fileName);
-      const fresh = pkg.global
-        ? globalReport(
-            pkg.name,
-            pkg.global.variable,
-            pkg.global.signatures,
-            globalMembers({ ...pkg, global: pkg.global }),
-          )
-        : finishReport(extract(pkg, tempDir), pkg, experimental);
-      reports.set(pkg.name, fresh);
+      const fresh = make();
+      reports.set(name, fresh);
       const committed = existsSync(path) ? readFileSync(path, 'utf8') : undefined;
       if (committed === fresh) continue;
       if (!check) {

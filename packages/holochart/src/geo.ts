@@ -13,7 +13,18 @@
  */
 import { register } from '@mk7s/holochart-runtime';
 import { tracesGeo } from '@mk7s/holochart-traces-geo';
+// The module augmented below: in the program wherever this entry is (an augmentation adds none).
+import type {} from './core.ts';
+import type { TraceTypes } from './generated/figure.ts';
 
 register(...tracesGeo);
 
 export * from '@mk7s/holochart-traces-geo';
+
+// With `@mk7s/holochart/core`, these trace types join its figures (`CoreFigure`, backlog PL-R2).
+declare module '@mk7s/holochart/core' {
+  interface CoreTraceTypes {
+    choropleth: TraceTypes['choropleth'];
+    scattergeo: TraceTypes['scattergeo'];
+  }
+}

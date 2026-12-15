@@ -124,6 +124,37 @@ export function dtsWithoutMapComment() {
   };
 }
 
+/**
+ * Removes the bare imports of packages (`import "maplibre-gl";`) from bundled declarations.
+ * rolldown-plugin-dts leaves one behind when every name a module imported from a package was a
+ * type it dropped: it says nothing about types, but a consumer's `tsc` still has to resolve it,
+ * and fails (TS2882) when the package is an optional peer dependency it didn't install, as
+ * `maplibre-gl` is for `@mk7s/holochart-traces-map`. Relative imports stay: those are chunks of the
+ * same build, which can hold module augmentations.
+ */
+export function stripBareImports(code: string): string {
+  return code.replace(/^import\s*(["'])(?![./])[^"'\n]+\1;?[ \t]*\r?\n/gm, '');
+}
+
+/**
+ * Applies {@link stripBareImports} to the bundled declarations. Add it to every build that emits
+ * declarations.
+ */
+export function dtsWithoutBareImports() {
+  return {
+    name: 'holochart:dts-without-bare-imports',
+    generateBundle(
+      _options: unknown,
+      bundle: Record<string, { type: string; fileName: string; code?: string }>,
+    ): void {
+      for (const chunk of Object.values(bundle)) {
+        if (chunk.type !== 'chunk' || !chunk.fileName.endsWith('.d.ts') || !chunk.code) continue;
+        chunk.code = stripBareImports(chunk.code);
+      }
+    },
+  };
+}
+
 /** The slice of an output chunk the plugins below read (rolldown is not resolvable from here). */
 interface OutputChunk {
   type: string;
@@ -192,6 +223,7 @@ export function libraryConfig(options: LibraryConfigOptions = {}): Record<string
       ...productionPlugins(),
       dtsWithoutInternalMembers(),
       dtsWithoutMapComment(),
+      dtsWithoutBareImports(),
       ...(productionData ? [productionData.plugin(true)] : []),
     ],
     ...(productionData ? { outputOptions: { chunkFileNames: productionData.chunkFileNames } } : {}),

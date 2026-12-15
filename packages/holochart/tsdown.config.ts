@@ -12,6 +12,7 @@ import {
 import {
   DTS_OPTIONS,
   dtsWithoutInternalMembers,
+  dtsWithoutBareImports,
   dtsWithoutMapComment,
   productionPlugins,
 } from '../../scripts/build/tsdown-preset.ts';
@@ -28,6 +29,7 @@ import {
 } from '../../scripts/build/svg-script-export.ts';
 import { worker3DScriptPlugin } from '../../scripts/build/3d-script-worker.ts';
 import pkg from './package.json' with { type: 'json' };
+import entries from './src/generated/entries.json' with { type: 'json' };
 
 const source = (file: string): string => fileURLToPath(new URL(file, import.meta.url));
 
@@ -104,12 +106,13 @@ const VIEW3D_VIEW = /[\\/]src[\\/]view3d[\\/]view\.ts$/;
 
 /**
  * ESM chunk names: the 2.5D view's lazily loaded view is `view3d-<hash>.js`, so apps (and the size
- * report, `tests/bundle/size/entries.ts`) can tell it apart; other chunks keep rolldown's.
+ * report, `tests/bundle/size/entries.ts`) can tell it apart. The extended trace modules the full
+ * bundle shares with the per-type entries (`src/view3d/index.ts`) are `extruded-<hash>.js`; other
+ * chunks keep rolldown's names.
  */
-function chunkFileNames(chunk: { facadeModuleId: string | null }): string {
-  return chunk.facadeModuleId && VIEW3D_VIEW.test(chunk.facadeModuleId)
-    ? 'view3d-[hash].js'
-    : '[name]-[hash].js';
+function chunkFileNames(chunk: { name: string; facadeModuleId: string | null }): string {
+  if (chunk.facadeModuleId && VIEW3D_VIEW.test(chunk.facadeModuleId)) return 'view3d-[hash].js';
+  return chunk.name === 'view3d' ? 'extruded-[hash].js' : '[name]-[hash].js';
 }
 
 /** Workspace packages resolve through the `source` export condition in the IIFE builds. */
@@ -133,7 +136,9 @@ const VERSION_DEFINE = { __HOLOCHART_VERSION__: JSON.stringify(pkg.version) };
  *   trace alone (`tests/bundle/esm-no-decisiontree.spec.ts`). A fifth, `dist/distributions.js` +
  *   `dist/distributions.d.ts` (`@mk7s/holochart/distributions`, backlog V3-C2), registers the
  *   `ridgeline`, `horizon` and `beeswarm` traces of the stats package, which `dist/index.js` leaves
- *   out (`tests/bundle/esm-no-distributions.spec.ts`).
+ *   out (`tests/bundle/esm-no-distributions.spec.ts`). Then `dist/core.js` (`@mk7s/holochart/core`:
+ *   the chart API without traces) and one `dist/traces/<type>.js` per trace type the full bundle
+ *   registers (`@mk7s/holochart/<type>`, backlog PL-R2), generated from its registry.
  * - `dist/holochart.iife.min.js`: self-contained, minified IIFE for `<script>` / CDN use, exposing
  *   `window.Holochart`: the 2D bundle (`src/iife.ts`, everything but the 3D package). Everything is
  *   bundled, including `three` (which no longer ships a UMD or global build). Workspace packages
@@ -152,25 +157,39 @@ const VERSION_DEFINE = { __HOLOCHART_VERSION__: JSON.stringify(pkg.version) };
  * The IIFE sourcemaps map to file names and lines but leave out `sourcesContent` (10 MB of
  * TypeScript sources, most of the package's unpacked size); the ESM build's maps keep theirs.
  */
+/**
+ * The ESM entries: the full bundle and the family subpaths written by hand, then `/core` and one
+ * entry per trace type (`dist/traces/<type>.js`, backlog PL-R2), from the manifest
+ * `tools/schema-gen` writes from the full bundle's registry (`src/generated/entries.json`).
+ */
+const ESM_ENTRIES: Record<string, string> = {
+  index: 'src/index.ts',
+  share: 'src/share.ts',
+  geo: 'src/geo.ts',
+  map: 'src/map.ts',
+  graph: 'src/graph.ts',
+  decisiontree: 'src/decisiontree.ts',
+  distributions: 'src/distributions.ts',
+  plotly: 'src/plotly.ts',
+  [entries.core.dist]: entries.core.source,
+  ...Object.fromEntries(entries.types.map((t) => [`traces/${t.type}`, t.source])),
+};
+
 export default defineConfig([
   {
-    entry: [
-      'src/index.ts',
-      'src/share.ts',
-      'src/geo.ts',
-      'src/map.ts',
-      'src/graph.ts',
-      'src/decisiontree.ts',
-      'src/distributions.ts',
-      'src/plotly.ts',
-    ],
+    entry: ESM_ENTRIES,
     format: 'esm',
     platform: 'neutral',
     target: 'es2022',
     sourcemap: true,
     dts: DTS_OPTIONS,
     clean: true,
-    plugins: [...productionPlugins(), dtsWithoutInternalMembers(), dtsWithoutMapComment()],
+    plugins: [
+      ...productionPlugins(),
+      dtsWithoutInternalMembers(),
+      dtsWithoutMapComment(),
+      dtsWithoutBareImports(),
+    ],
     outputOptions: { chunkFileNames },
   },
   {
@@ -328,7 +347,11 @@ export default defineConfig([
       iife3DAddonPlugin({
         threeModule: source('./src/iife/three.ts'),
         entry: source('./src/iife-3d.ts'),
-        globalModules: [source('./src/exports.ts'), source('./src/iife/addon-shared.ts')],
+        globalModules: [
+          source('./src/api.ts'),
+          source('./src/exports.ts'),
+          source('./src/iife/addon-shared.ts'),
+        ],
       }),
     ],
     inputOptions: SOURCE_CONDITIONS,
@@ -355,7 +378,11 @@ export default defineConfig([
       iifeGeoAddonPlugin({
         threeModule: source('./src/iife/three.ts'),
         entry: source('./src/iife-geo.ts'),
-        globalModules: [source('./src/exports.ts'), source('./src/iife/addon-shared.ts')],
+        globalModules: [
+          source('./src/api.ts'),
+          source('./src/exports.ts'),
+          source('./src/iife/addon-shared.ts'),
+        ],
       }),
     ],
     inputOptions: SOURCE_CONDITIONS,

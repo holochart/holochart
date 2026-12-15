@@ -13,6 +13,9 @@
  */
 import { register } from '@mk7s/holochart-runtime';
 import { tracesDistributions } from '@mk7s/holochart-traces-stats';
+// The module augmented below: in the program wherever this entry is (an augmentation adds none).
+import type {} from './core.ts';
+import type { TraceTypes } from './generated/figure.ts';
 
 register(...tracesDistributions);
 
@@ -42,3 +45,12 @@ export {
   type RidgelineTrace,
   type RidgelineTraceLine,
 } from '@mk7s/holochart-traces-stats';
+
+// With `@mk7s/holochart/core`, these trace types join its figures (`CoreFigure`, backlog PL-R2).
+declare module '@mk7s/holochart/core' {
+  interface CoreTraceTypes {
+    beeswarm: TraceTypes['beeswarm'];
+    horizon: TraceTypes['horizon'];
+    ridgeline: TraceTypes['ridgeline'];
+  }
+}

@@ -1,5 +1,9 @@
 import { defineConfig } from 'tsdown';
-import { DTS_OPTIONS, dtsWithoutMapComment } from '../../scripts/build/tsdown-preset.ts';
+import {
+  DTS_OPTIONS,
+  dtsWithoutBareImports,
+  dtsWithoutMapComment,
+} from '../../scripts/build/tsdown-preset.ts';
 
 export default defineConfig({
   entry: { index: 'src/index.ts', cli: 'src/cli.ts' },
@@ -9,5 +13,5 @@ export default defineConfig({
   fixedExtension: false,
   sourcemap: true,
   dts: DTS_OPTIONS,
-  plugins: [dtsWithoutMapComment()],
+  plugins: [dtsWithoutMapComment(), dtsWithoutBareImports()],
 });

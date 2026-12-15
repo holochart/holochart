@@ -15,7 +15,13 @@ describe('generated files', async () => {
   const files = await generateAll();
 
   it('produces core, trace package and full bundle types, and plot-schema.json', () => {
-    expect(Object.keys(files).sort()).toEqual([
+    const entries =
+      /^packages\/holochart\/(?:src\/generated\/entries(?:\/|\.json$)|package\.json$)/;
+    expect(
+      Object.keys(files)
+        .filter((f) => !entries.test(f))
+        .sort(),
+    ).toEqual([
       'packages/core/src/generated/config.ts',
       'packages/core/src/generated/layout.ts',
       'packages/core/src/generated/plot-schema.json',
@@ -31,6 +37,34 @@ describe('generated files', async () => {
       'packages/traces-sci/src/generated/traces.ts',
       'packages/traces-stats/src/generated/traces.ts',
     ]);
+  });
+
+  it('writes one entry per trace type of the full bundle, its manifest and its exports', () => {
+    const manifest = JSON.parse(files['packages/holochart/src/generated/entries.json']!) as {
+      types: { type: string; source: string }[];
+    };
+    const types = manifest.types.map((t) => t.type);
+    expect(types).toContain('scatter');
+    expect(types).toContain('scatter3d');
+    // Trace types the full bundle leaves out keep their family entries (`/geo`, `/graph`, …).
+    expect(types).not.toContain('scattergeo');
+    for (const { type, source } of manifest.types) {
+      expect(files[`packages/holochart/${source.slice(2)}`]).toMatch(
+        new RegExp(`interface CoreTraceTypes \\{\\s*${type}: TraceTypes\\['${type}'\\];`),
+      );
+    }
+    const pkg = JSON.parse(files['packages/holochart/package.json']!) as {
+      exports: Record<string, unknown>;
+      publishConfig: { exports: Record<string, unknown> };
+    };
+    for (const subpath of ['./core', './all', ...types.map((t) => `./${t}`)]) {
+      expect(pkg.exports).toHaveProperty([subpath]);
+      expect(pkg.publishConfig.exports).toHaveProperty([subpath]);
+    }
+    // The 2.5D modules are the full bundle's own, from its `view3d/`.
+    expect(files['packages/holochart/src/generated/entries/bar.ts']).toMatch(
+      /installBarExtruder\(\);\nregister\(extrudedBar\);/,
+    );
   });
 
   it('types every trace type of the full bundle', () => {

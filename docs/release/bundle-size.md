@@ -2,6 +2,37 @@
 
 Plan E21.1 and §5 ("Size tracking"). Budgets are checked in CI by the `bundle size` job.
 
+## Sizes of `/core` and the per-type entries (PL-R2, 2026-12-08)
+
+`@mk7s/holochart/core` and one `@mk7s/holochart/<type>` entry per trace type of the full bundle
+are measured as `subpath-core` and `subpath-<type>` (`import { createChart } from
+'@mk7s/holochart/core'` plus the type entry). They are reported, not gated: each gets a budget
+and a ledger line once the numbers are agreed. Measured locally (minified, gzip level 9, three
+external):
+
+| Entry                     |   Size    |
+| ------------------------- | :-------: |
+| partial: core + scatter   | 164.42 kB |
+| `/core` (no trace)        | 205.34 kB |
+| `/core` + `/table`        | 211.71 kB |
+| `/core` + `/pie`          | 221.00 kB |
+| `/core` + `/bar`          | 229.02 kB |
+| `/core` + `/scatter`      | 234.86 kB |
+| `/core` + `/candlestick`  | 238.52 kB |
+| `/core` + `/scatter3d`    | 249.12 kB |
+| `/core` + `/histogram`    | 256.85 kB |
+| `/core` + `/heatmap`      | 271.41 kB |
+| `/core` + `/scatterpolar` | 293.50 kB |
+| `@mk7s/holochart` (full)  | 524.20 kB |
+
+`/core` registers every component, theme and named color, as the full bundle does: `/core` +
+`/scatter` is 70.4 kB more than the runtime with the scatter trace alone. PL-R2's target of
+175 kB for `/core` + `/scatter` waits for PL-R4 (components loaded when used) and PL-R5
+(validation off the drawing path). The entries
+bring no other trace family (`tests/architecture/entry-content.test.ts`). Making the 2.5D
+helpers in `src/view3d/index.ts` free of side effects (`#__NO_SIDE_EFFECTS__`) took 43 kB of
+`traces-sci` and `traces-stats` out of `/core` + `/scatter` (278.30 → 234.86 kB).
+
 ## First alpha CI calibration (2026-10-09)
 
 PR #39's Linux CI measured the full ESM bundle at 540.009 kB, compared with 538.05 kB

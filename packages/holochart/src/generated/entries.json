@@ -1,0 +1,187 @@
+{
+  "core": {
+    "subpath": "./core",
+    "source": "./src/core.ts",
+    "dist": "core"
+  },
+  "all": {
+    "subpath": "./all"
+  },
+  "types": [
+    {
+      "type": "bar",
+      "family": "@mk7s/holochart-traces-basic",
+      "source": "./src/generated/entries/bar.ts"
+    },
+    {
+      "type": "bar3d",
+      "family": "@mk7s/holochart-traces-3d",
+      "source": "./src/generated/entries/bar3d.ts"
+    },
+    {
+      "type": "barpolar",
+      "family": "@mk7s/holochart-traces-sci",
+      "source": "./src/generated/entries/barpolar.ts"
+    },
+    {
+      "type": "box",
+      "family": "@mk7s/holochart-traces-stats",
+      "source": "./src/generated/entries/box.ts"
+    },
+    {
+      "type": "candlestick",
+      "family": "@mk7s/holochart-traces-finance",
+      "source": "./src/generated/entries/candlestick.ts"
+    },
+    {
+      "type": "cone",
+      "family": "@mk7s/holochart-traces-3d",
+      "source": "./src/generated/entries/cone.ts"
+    },
+    {
+      "type": "contour",
+      "family": "@mk7s/holochart-traces-sci",
+      "source": "./src/generated/entries/contour.ts"
+    },
+    {
+      "type": "funnel",
+      "family": "@mk7s/holochart-traces-finance",
+      "source": "./src/generated/entries/funnel.ts"
+    },
+    {
+      "type": "funnelarea",
+      "family": "@mk7s/holochart-traces-finance",
+      "source": "./src/generated/entries/funnelarea.ts"
+    },
+    {
+      "type": "heatmap",
+      "family": "@mk7s/holochart-traces-sci",
+      "source": "./src/generated/entries/heatmap.ts"
+    },
+    {
+      "type": "histogram",
+      "family": "@mk7s/holochart-traces-stats",
+      "source": "./src/generated/entries/histogram.ts"
+    },
+    {
+      "type": "histogram2d",
+      "family": "@mk7s/holochart-traces-stats",
+      "source": "./src/generated/entries/histogram2d.ts"
+    },
+    {
+      "type": "histogram2dcontour",
+      "family": "@mk7s/holochart-traces-stats",
+      "source": "./src/generated/entries/histogram2dcontour.ts"
+    },
+    {
+      "type": "icicle",
+      "family": "@mk7s/holochart-traces-hier",
+      "source": "./src/generated/entries/icicle.ts"
+    },
+    {
+      "type": "image",
+      "family": "@mk7s/holochart-traces-sci",
+      "source": "./src/generated/entries/image.ts"
+    },
+    {
+      "type": "indicator",
+      "family": "@mk7s/holochart-traces-finance",
+      "source": "./src/generated/entries/indicator.ts"
+    },
+    {
+      "type": "isosurface",
+      "family": "@mk7s/holochart-traces-3d",
+      "source": "./src/generated/entries/isosurface.ts"
+    },
+    {
+      "type": "mesh3d",
+      "family": "@mk7s/holochart-traces-3d",
+      "source": "./src/generated/entries/mesh3d.ts"
+    },
+    {
+      "type": "ohlc",
+      "family": "@mk7s/holochart-traces-finance",
+      "source": "./src/generated/entries/ohlc.ts"
+    },
+    {
+      "type": "parcats",
+      "family": "@mk7s/holochart-traces-stats",
+      "source": "./src/generated/entries/parcats.ts"
+    },
+    {
+      "type": "parcoords",
+      "family": "@mk7s/holochart-traces-stats",
+      "source": "./src/generated/entries/parcoords.ts"
+    },
+    {
+      "type": "pie",
+      "family": "@mk7s/holochart-traces-basic",
+      "source": "./src/generated/entries/pie.ts"
+    },
+    {
+      "type": "sankey",
+      "family": "@mk7s/holochart-traces-hier",
+      "source": "./src/generated/entries/sankey.ts"
+    },
+    {
+      "type": "scatter",
+      "family": "@mk7s/holochart-traces-basic",
+      "source": "./src/generated/entries/scatter.ts"
+    },
+    {
+      "type": "scatter3d",
+      "family": "@mk7s/holochart-traces-3d",
+      "source": "./src/generated/entries/scatter3d.ts"
+    },
+    {
+      "type": "scatterpolar",
+      "family": "@mk7s/holochart-traces-sci",
+      "source": "./src/generated/entries/scatterpolar.ts"
+    },
+    {
+      "type": "splom",
+      "family": "@mk7s/holochart-traces-stats",
+      "source": "./src/generated/entries/splom.ts"
+    },
+    {
+      "type": "streamtube",
+      "family": "@mk7s/holochart-traces-3d",
+      "source": "./src/generated/entries/streamtube.ts"
+    },
+    {
+      "type": "sunburst",
+      "family": "@mk7s/holochart-traces-hier",
+      "source": "./src/generated/entries/sunburst.ts"
+    },
+    {
+      "type": "surface",
+      "family": "@mk7s/holochart-traces-3d",
+      "source": "./src/generated/entries/surface.ts"
+    },
+    {
+      "type": "table",
+      "family": "@mk7s/holochart-traces-basic",
+      "source": "./src/generated/entries/table.ts"
+    },
+    {
+      "type": "treemap",
+      "family": "@mk7s/holochart-traces-hier",
+      "source": "./src/generated/entries/treemap.ts"
+    },
+    {
+      "type": "violin",
+      "family": "@mk7s/holochart-traces-stats",
+      "source": "./src/generated/entries/violin.ts"
+    },
+    {
+      "type": "volume",
+      "family": "@mk7s/holochart-traces-3d",
+      "source": "./src/generated/entries/volume.ts"
+    },
+    {
+      "type": "waterfall",
+      "family": "@mk7s/holochart-traces-finance",
+      "source": "./src/generated/entries/waterfall.ts"
+    }
+  ]
+}
