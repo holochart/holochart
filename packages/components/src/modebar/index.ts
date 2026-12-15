@@ -44,15 +44,10 @@ export type {
 } from './buttons.ts';
 export { isModebarIcon, modebarIcons } from './icons.ts';
 export type { ModebarIcon } from './icons.ts';
-export {
-  createModebarView,
-  modebarComponent,
-  modebarLayoutSchema,
-  supplyModebarDefaults,
-} from './modebar.ts';
+export { modebarComponent, modebarLayoutSchema, supplyModebarDefaults } from './modebar.ts';
 export type {
   ModebarChartLike,
   ModebarView,
   ModebarViewContext,
   ModebarViewOptions,
-} from './modebar.ts';
+} from './view.ts';

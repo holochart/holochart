@@ -2,12 +2,10 @@
  * Component views whose code loads on first use (plan E21.6, like render's lazy fill primitive and
  * the SDF text engine).
  *
- * The update menus, sliders, range selector, range slider and selection outlines draw DOM controls
- * or outlines that most figures never show. Their schemas, defaults and margin pushes stay in the
- * package entry (validation, `supplyDefaults` and layout need them synchronously); only the code
+ * Optional components draw legends, controls or overlays that some figures never show. Their
+ * schemas, defaults and margin pushes stay in the package entry for validation and layout. The code
  * that draws and handles events sits behind a dynamic `import()`, fetched the first time a figure
- * actually uses the component. Bundlers that split code emit it as its own chunk; single-file
- * builds (the IIFE) inline it, and the import resolves on the next microtask.
+ * actually uses the component. Single-file builds inline it.
  *
  * ## Readiness
  *
@@ -125,7 +123,8 @@ export function lazyRenderer(options: LazyViewOptions): LazyComponentRenderer {
       return factory !== null;
     },
     preload: () => load().then(() => undefined),
-    create: (ctx) => (factory ? factory(ctx) : new LazyView(ctx, options.used, load)),
+    create: (ctx) =>
+      factory && options.used(ctx) ? factory(ctx) : new LazyView(ctx, options.used, load),
   };
 }
 
@@ -207,6 +206,10 @@ class LazyView implements ComponentView {
   #attach(create: ComponentViewFactory, pending: PendingViewPrimitive): void {
     if (this.#disposed || this.#pending !== pending) return;
     const ctx = this.#ctx;
+    if (!this.#used(ctx)) {
+      this.#release(pending);
+      return;
+    }
     const element = findChart(ctx)?.element;
     const before = element ? new Set(element.childNodes) : undefined;
     try {

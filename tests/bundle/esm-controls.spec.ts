@@ -67,17 +67,36 @@ test('ESM: each control loads its view from its own chunk when a figure uses it'
   expect(menus.order.indexOf('hc-menus')).toBeLessThan(menus.order.indexOf('hc-modebar'));
   expect(controls()).toEqual(['controls-shared', 'controls-updatemenus']);
 
-  const range = await draw({
-    xaxis: {
-      rangeslider: { visible: true },
-      rangeselector: { buttons: [{ step: 'month', count: 1 }, { step: 'all' }] },
-    },
+  const sliders = await draw({
+    sliders: [
+      {
+        steps: [
+          { label: 'One', method: 'skip' },
+          { label: 'Two', method: 'skip' },
+        ],
+      },
+    ],
   });
-  expect(range.rangeButtons).toBe(2);
+  expect(sliders.sliders).toBe(1);
+  expect(controls()).toEqual(['controls-shared', 'controls-sliders', 'controls-updatemenus']);
+
+  const selector = await draw({
+    xaxis: { rangeselector: { buttons: [{ step: 'month', count: 1 }, { step: 'all' }] } },
+  });
+  expect(selector.rangeButtons).toBe(2);
+  expect(controls()).toEqual([
+    'controls-rangeselector',
+    'controls-shared',
+    'controls-sliders',
+    'controls-updatemenus',
+  ]);
+
+  await draw({ xaxis: { rangeslider: { visible: true } } });
   expect(controls()).toEqual([
     'controls-rangeselector',
     'controls-rangeslider',
     'controls-shared',
+    'controls-sliders',
     'controls-updatemenus',
   ]);
 

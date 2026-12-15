@@ -104,3 +104,9 @@ export function supplyAnnotationDefaults(
     a.captureevents ??= typeof a.hovertext === 'string' && a.hovertext !== '';
   }
 }
+
+/** The defaulted annotations of a layout. @internal */
+export function annotationsOf(fullLayout: Record<string, unknown>): FullAnnotation[] {
+  const list = fullLayout['annotations'];
+  return Array.isArray(list) ? (list as FullAnnotation[]) : [];
+}

@@ -8,6 +8,8 @@ import { libraryConfig } from '../../scripts/build/tsdown-preset.ts';
 const LAZY_VIEW =
   /[\\/]src[\\/](?:(updatemenus|sliders|rangeslider|selections)[\\/]view|rangeselector[\\/](rangeselector))\.ts$/;
 /** Modules only those views import (the API commands of update menus and sliders). */
+const OPTIONAL_VIEW =
+  /[\\/]src[\\/](legend|colorbar|modebar|annotations|images|shapes)[\\/]view\.ts$/;
 const LAZY_ONLY = /[\\/]src[\\/]updatemenus[\\/]commands\.ts$/;
 
 /**
@@ -21,6 +23,8 @@ function chunkFileNames(suffix: string) {
     const match = chunk.facadeModuleId ? LAZY_VIEW.exec(chunk.facadeModuleId) : null;
     const component = match?.[1] ?? match?.[2];
     if (component) return `controls-${component}-[hash]${suffix}`;
+    const name = chunk.facadeModuleId && OPTIONAL_VIEW.exec(chunk.facadeModuleId)?.[1];
+    if (name) return `component-${name}-[hash]${suffix}`;
     const lazyOnly =
       chunk.moduleIds.length > 0 && chunk.moduleIds.every((id) => LAZY_ONLY.test(id));
     return lazyOnly ? `controls-shared-[hash]${suffix}` : `[name]-[hash]${suffix}`;

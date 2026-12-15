@@ -6,6 +6,7 @@
  * module state (vitest isolates it per file), so each lazily loaded component is checked unused
  * before it is used.
  */
+import type { FigureInput } from '@mk7s/holochart-core';
 import type { FrameScheduler } from '@mk7s/holochart-render';
 import {
   createChart,
@@ -64,10 +65,11 @@ function chart(
   components: readonly ComponentModule[],
   layout: Record<string, unknown>,
   data: Record<string, unknown>[] = [],
+  config?: FigureInput['config'],
 ): Chart {
   const c = createChart(
     container,
-    { data, layout },
+    { data, layout, ...(config ? { config } : {}) },
     {
       registry: createChartRegistry().register(...components),
       renderRoot: { scheduler, createRenderer: fakeRenderer },
@@ -199,13 +201,13 @@ describe('the lazily loaded components', () => {
     modebarComponent,
     rangeselectorComponent,
   ];
-  const lazy = all.filter((m) => m !== modebarComponent);
-
-  it('load no view for a figure without them', async () => {
-    const c = chart(all, { xaxis: { rangeslider: { visible: false } } });
+  it('loads no view for a figure without controls and with the modebar disabled', async () => {
+    const c = chart(all, { xaxis: { rangeslider: { visible: false } } }, [], {
+      displayModeBar: false,
+    });
     await c.ready;
-    expect(lazy.map(loaded)).toEqual([false, false, false, false, false]);
-    expect(c.element.querySelector('.hc-modebar')).not.toBeNull();
+    expect(all.filter(loaded)).toEqual([]);
+    expect(c.element.querySelector('.hc-modebar')).toBeNull();
   });
 
   it('draw update menus and sliders by chart.ready, before the modebar in the tab order', async () => {

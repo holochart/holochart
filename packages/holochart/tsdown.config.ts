@@ -89,6 +89,25 @@ function scriptTraceRendererPlugin() {
   };
 }
 
+/** The classic scripts already contain these views; create them synchronously. */
+function scriptComponentRendererPlugin() {
+  return {
+    name: 'holochart:script-component-renderer',
+    load: {
+      filter: {
+        id: /[\\/]components[\\/]src[\\/](legend|colorbar|modebar|annotations)[\\/]renderer\.ts$/,
+      },
+      handler(id: string) {
+        const name = path.basename(path.dirname(id));
+        const capitalized = name[0]!.toUpperCase() + name.slice(1);
+        const factory =
+          name === 'modebar' ? 'createModebarComponentView' : `create${capitalized}View`;
+        return `import { ${factory} } from './view.ts';\nexport const ${name}Renderer = { create: ${factory} };\n`;
+      },
+    },
+  };
+}
+
 /** The 2D trace packages' loaders of their accessibility chunks (`src/a11y-loader.ts`, S2.14). */
 const TRACE_A11Y_LOADER = /[\\/]traces-(?!3d[\\/])[\w-]+[\\/]src[\\/]a11y-loader\.ts$/;
 
@@ -206,6 +225,7 @@ export default defineConfig([
     plugins: [
       ...productionPlugins(),
       scriptTraceRendererPlugin(),
+      scriptComponentRendererPlugin(),
       scriptFontFilesPlugin(true),
       iifeAllWorkersPlugin(),
       iifeAllPdfPlugin(),
@@ -241,6 +261,7 @@ export default defineConfig([
       ...productionPlugins(),
       scriptFontFilesPlugin(),
       scriptTraceRendererPlugin(),
+      scriptComponentRendererPlugin(),
       scriptAssetBasePlugin(),
       classicFeatureLoaderPlugin(source('./src/iife/family-loader.ts')),
       svgScriptExportPlugin(),

@@ -9,13 +9,8 @@ import {
 } from '@mk7s/holochart-core';
 import { modebarDownloadImage, type ModebarAxisLike } from './actions.ts';
 import { watchPlotExport } from './plot-export-status.ts';
-import {
-  createModebarView,
-  modebarComponent,
-  supplyModebarDefaults,
-  type ModebarChartLike,
-  type ModebarViewContext,
-} from './modebar.ts';
+import { modebarComponent, supplyModebarDefaults } from './modebar.ts';
+import { createModebarView, type ModebarChartLike, type ModebarViewContext } from './view.ts';
 
 function axis(name: string, range: [number, number]): ModebarAxisLike {
   return { name, full: {}, scale: { range, l2r: (l) => l } };

@@ -29,7 +29,13 @@ import {
   type FullTrace,
 } from '@mk7s/holochart-core';
 import type { RGBA, ViewportRect } from '@mk7s/holochart-render';
-import type { ColorbarSpec, MarginPush, TraceModule } from '@mk7s/holochart-runtime';
+import type {
+  ColorbarSpec,
+  ComponentDrawContext,
+  ComponentLayoutContext,
+  MarginPush,
+  TraceModule,
+} from '@mk7s/holochart-runtime';
 import {
   axisGeometry,
   axisTicks,
@@ -150,6 +156,17 @@ export interface ColorbarEntry {
  * @internal
  */
 export type ModuleOf = (trace: FullTrace) => Pick<TraceModule, 'colorbar'> | undefined;
+
+function moduleFromTrace(trace: FullTrace): Pick<TraceModule, 'colorbar'> | undefined {
+  return trace._module as Pick<TraceModule, 'colorbar'> | undefined;
+}
+
+/** Module lookup: the registry's module (via the draw context) else the trace's own `_module`. */
+export function moduleLookup(
+  ctx: Pick<ComponentDrawContext, 'traceModule'> | ComponentLayoutContext,
+): ModuleOf {
+  return (trace) => ctx.traceModule?.(trace.type) ?? moduleFromTrace(trace);
+}
 
 /**
  * The colorbars to draw: each visible trace's module `colorbar` hook, one bar per color axis (the
