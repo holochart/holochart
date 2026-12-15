@@ -6,7 +6,20 @@ import type { TextAnchorX, TextOutline } from './primitives/text-layout.ts';
 import type { TextDecorationLines } from './primitives/text-style.ts';
 import type { DataTransform, RGBA } from './types.ts';
 
-/** A registered SVG marker path and its placement relative to the marker radius. @experimental */
+/**
+ * A registered SVG marker path and its placement relative to the marker radius.
+ *
+ * @example
+ * ```ts
+ * const pin: VectorMarkerPath = {
+ *   path: 'M12 2C8 2 5 5 5 9c0 5 7 13 7 13s7-8 7-13c0-4-3-7-7-7z',
+ *   fillRule: 'nonzero',
+ *   // A 24 × 24 viewBox anchored at its center spans the marker diameter.
+ *   frame: { anchorX: 12, anchorY: 12, radiusScale: 1 / 12, extent: 1 },
+ * };
+ * ```
+ * @experimental
+ */
 export interface VectorMarkerPath {
   readonly path: string;
   readonly fillRule: 'evenodd' | 'nonzero';

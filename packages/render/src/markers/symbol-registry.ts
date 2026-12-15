@@ -16,6 +16,14 @@ import { isBuiltinSymbolName } from './symbols.ts';
  * validated before the name existed has already fallen back to `circle`. Registering a name again
  * replaces its shape in every chart. The path is turned into a signed distance field
  * asynchronously (by lazily loaded code); charts wait for it before `ready` resolves.
+ *
+ * @example
+ * ```ts
+ * import { symbols } from '@mk7s/holochart';
+ *
+ * symbols.register('pin', { path: 'M12 2C8 2 5 5 5 9c0 5 7 13 7 13s7-8 7-13c0-4-3-7-7-7z' });
+ * const trace = { type: 'scatter', y: [1, 2], marker: { symbol: 'pin-open', size: 18 } };
+ * ```
  * @public
  */
 export const symbols = {

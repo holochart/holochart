@@ -1,9 +1,25 @@
 import type { Chart, ChartPoint } from '@mk7s/holochart-runtime';
 
-/** A Cartesian layout axis, such as `xaxis` or `yaxis2`. */
+/**
+ * A Cartesian layout axis, such as `xaxis` or `yaxis2`.
+ *
+ * @example
+ * ```ts
+ * const axes: LinkedAxis[] = ['xaxis', 'yaxis2'];
+ * linkCharts(charts, { axes });
+ * ```
+ */
 export type LinkedAxis = 'xaxis' | 'yaxis' | `xaxis${number}` | `yaxis${number}`;
 
-/** Choose which interactions are shared among the charts. */
+/**
+ * Choose which interactions are shared among the charts.
+ *
+ * @example
+ * ```ts
+ * const options: LinkChartsOptions = { hover: 'x', axes: ['xaxis'], selection: 'customdata' };
+ * linkCharts(charts, options);
+ * ```
+ */
 export interface LinkChartsOptions {
   /** Share hover along this coordinate. The default is `x`. */
   hover?: 'x' | 'y' | false;
@@ -74,6 +90,15 @@ function selectedKeys(points: readonly ChartPoint[], field: SelectionField): Set
  * Connect charts with comparable axes and row keys. Hover follows the pointer's data coordinate;
  * selection highlights matching rows in the other charts, regardless of their order. The returned
  * function disconnects the group. Destroyed charts also leave the group automatically.
+ *
+ * @example
+ * ```ts
+ * import { linkCharts } from '@mk7s/holochart/link';
+ *
+ * const unlink = linkCharts([top, bottom], { axes: ['xaxis'], selection: 'ids' });
+ * // Later, to stop sharing hover, ranges and selection:
+ * unlink();
+ * ```
  */
 export function linkCharts(charts: readonly Chart[], options: LinkChartsOptions = {}): () => void {
   const { axes = ['xaxis'], hover = 'x', selection = 'ids', onError } = options;

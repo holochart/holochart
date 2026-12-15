@@ -13,7 +13,16 @@ import { PointIndex } from './point-index.ts';
 import type { PreparedPointIndex } from './prepared-point-index.ts';
 import type { PickMode, PickResult } from './types.ts';
 
-/** Build a packed index for immutable coordinates owned by the CPU picker. @experimental */
+/**
+ * Build a packed index for immutable coordinates owned by the CPU picker.
+ *
+ * @example
+ * ```ts
+ * // Build the index off the main thread, and give up when the picker aborts.
+ * const prepare: PointIndexPreparer = (xs, ys, signal) => worker.buildIndex(xs, ys, { signal });
+ * ```
+ * @experimental
+ */
 export type PointIndexPreparer = (
   xs: Float64Array,
   ys: Float64Array,

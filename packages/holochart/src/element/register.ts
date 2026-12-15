@@ -3,7 +3,16 @@ import type { FigureInput } from '@mk7s/holochart-core';
 
 type Template = NonNullable<FigureInput['layout']>['template'];
 
-/** A chart hosted by the `<holo-chart>` custom element. */
+/**
+ * A chart hosted by the `<holo-chart>` custom element.
+ *
+ * @example
+ * ```ts
+ * const el = document.querySelector('holo-chart')!;
+ * el.figure = { data: [{ type: 'scatter', y: [1, 3, 2] }] };
+ * el.config = { displayModeBar: false };
+ * ```
+ */
 export interface HoloChartElement extends HTMLElement {
   /** The input figure. Set this to null to clear the chart. */
   figure: FigureInput | null;
@@ -15,7 +24,16 @@ export interface HoloChartElement extends HTMLElement {
   readonly chart: Chart | undefined;
 }
 
-/** DOM events dispatched by `<holo-chart>`. Their detail carries the chart event payload. */
+/**
+ * DOM events dispatched by `<holo-chart>`. Their detail carries the chart event payload.
+ *
+ * @example
+ * ```ts
+ * const el = document.querySelector('holo-chart')!;
+ * el.addEventListener('holochart-click', (event) => console.log(event.detail.points));
+ * el.addEventListener('holochart-error', (event) => console.error(event.detail));
+ * ```
+ */
 export type HoloChartEventMap = {
   [K in ChartEventName as `holochart-${K}`]: CustomEvent<ChartEvents[K]>;
 } & { 'holochart-error': CustomEvent<unknown> };

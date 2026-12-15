@@ -98,7 +98,20 @@ export interface ExportChart {
   >;
 }
 
-/** A layer a view paints into an image export. @experimental */
+/**
+ * A layer a view paints into an image export.
+ *
+ * @example
+ * ```ts
+ * const watermark: ExportPainter = {
+ *   rect: { x: 0, y: 0, width: 120, height: 24 },
+ *   paint(g, rect) {
+ *     g.fillText('Draft', rect.x + 8, rect.y + 16);
+ *   },
+ * };
+ * ```
+ * @experimental
+ */
 export interface ExportPainter {
   /** Paint behind the figure in ESM builds. By default painters draw over the figure. */
   readonly underlay?: boolean;

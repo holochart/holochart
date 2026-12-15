@@ -1,4 +1,12 @@
-/** Provider credentials for the optional tile-map basemaps. */
+/**
+ * Provider credentials for the optional tile-map basemaps.
+ *
+ * @example
+ * ```ts
+ * const credentials: MapBasemapCredentials = { cartoKey: import.meta.env.VITE_CARTO_KEY };
+ * setMapBasemapCredentials(credentials);
+ * ```
+ */
 export interface MapBasemapCredentials {
   /** Browser API key issued by CARTO Basemaps. */
   readonly cartoKey?: string;
@@ -12,6 +20,11 @@ let arcgisToken: string | undefined;
 /**
  * Set the app's credentials before creating a chart with a named tile basemap.
  * The credentials are kept outside the figure and omitted from serialized figures.
+ *
+ * @example
+ * ```ts
+ * setMapBasemapCredentials({ arcgisToken: 'your-arcgis-token' });
+ * ```
  */
 export function setMapBasemapCredentials(credentials: MapBasemapCredentials): void {
   cartoKey = credentials.cartoKey?.trim();
