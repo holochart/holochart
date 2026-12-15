@@ -40,7 +40,6 @@ export {
   InterleavedBufferAttribute,
   LinearFilter,
   Light,
-  LightShadow,
   LineBasicMaterial,
   LineSegments,
   Material,
@@ -82,3 +81,14 @@ export {
   WebGLRenderTarget,
   ZeroFactor,
 } from 'three';
+
+import * as three from 'three';
+
+/**
+ * `LightShadow` is a class export of the three this script bundles, but the three 0.180
+ * declarations (the bottom of the peer range) export only its type, so a plain re-export fails the
+ * `three (min)` typecheck. Reading it off the namespace keeps the runtime export that the classic
+ * 3D add-on's shadows extend.
+ */
+export const LightShadow: unknown = (three as unknown as { readonly LightShadow: unknown })
+  .LightShadow;
