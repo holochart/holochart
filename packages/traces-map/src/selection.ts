@@ -13,7 +13,12 @@ const opacity = attr.number({
 });
 
 export const regionSelectionStyle = attr.object(
-  { marker: attr.object({ opacity }, { editType: 'style' }) },
+  {
+    marker: attr.object(
+      { opacity },
+      { editType: 'style', description: 'Region marker style during a selection.' },
+    ),
+  },
   { editType: 'style', description: 'Region style during a selection.' },
 );
 
@@ -29,7 +34,7 @@ export const scatterSelectionStyle = attr.object(
           description: 'Marker diameter in pixels during a selection.',
         }),
       },
-      { editType: 'style' },
+      { editType: 'style', description: 'Marker style during a selection.' },
     ),
   },
   { editType: 'style', description: 'Point style during a selection.' },

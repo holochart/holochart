@@ -114,9 +114,15 @@ export interface ChoroplethmapTraceMarker {
  * Region style during a selection.
  */
 export interface ChoroplethmapTraceSelected {
+  /**
+   * Region marker style during a selection.
+   */
   marker?: ChoroplethmapTraceSelectedMarker;
 }
 
+/**
+ * Region marker style during a selection.
+ */
 export interface ChoroplethmapTraceSelectedMarker {
   /**
    * Opacity of these marks during a selection.
@@ -585,9 +591,15 @@ export interface ScattermapTraceMarker {
  * Point style during a selection.
  */
 export interface ScattermapTraceSelected {
+  /**
+   * Marker style during a selection.
+   */
   marker?: ScattermapTraceSelectedMarker;
 }
 
+/**
+ * Marker style during a selection.
+ */
 export interface ScattermapTraceSelectedMarker {
   /**
    * Opacity of these marks during a selection.
