@@ -883,8 +883,9 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     // scatter without fills doesn't load it. Raised to 157 kB for M5 by decision (M5 wave 1: locales
     // plumbing, style/a11y hooks: 152.1 kB on CI). Raised to 159 kB on 2026-10-11 (ledger in
     // policy.ts: the bug fixes of backlogv2 V2-A3, 155.18 → 157.31 kB locally). Raised to
-    // 163.75 kB on 2026-10-19 (ledger: the runtime's DOM layer for traces, ADR-030).
-    limit: '163.75 kB',
+    // 163.75 kB on 2026-10-19 (ledger: the runtime's DOM layer for traces, ADR-030), and to 164 kB
+    // on 2026-12-15 (ledger: linear text parsers, LAND-2).
+    limit: '164 kB',
     imports: [
       { pkg: 'runtime', names: ['createChart', 'register'] },
       { pkg: 'traces-basic', names: ['scatter'] },
@@ -1482,7 +1483,7 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
   {
     id: 'iife-share',
     name: '@mk7s/holochart Share companion IIFE (on demand)',
-    limit: '23 kB',
+    limit: '23.25 kB',
     file: 'packages/holochart/dist/holochart-share.iife.min.js',
   },
   {

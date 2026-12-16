@@ -1812,6 +1812,22 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     cause:
       'PL-R4 moves drawing, scrolling and keyboard actions to a 9.180 kB gzip companion. The main classic script falls from 712.427 to 707.285 kB gzipped.',
   },
+  {
+    id: 'partial-core-scatter',
+    from: '163.75 kB',
+    to: '164 kB',
+    date: '2026-12-15',
+    cause:
+      'LAND-2 removes polynomial-time regular expressions that code scanning flagged on figure text (hover templates and <extra>, rich-text tags, number cleaning, subplot keys, dash and shadow lengths): crafted strings of 20,000 characters took 0.3 to 2.4 s each. The linear versions, already reduced from 87 B, add 37 B gzipped (164.04 to 164.07 kB measured locally); CI measured 163.74 of 163.75 kB before. Not lazy: they parse every figure.',
+  },
+  {
+    id: 'iife-share',
+    from: '23 kB',
+    to: '23.25 kB',
+    date: '2026-12-15',
+    cause:
+      'The same linear parsers (LAND-2), in the core validation and untrusted-figure guard the Share companion carries: 27 B gzipped (23.02 kB measured locally); CI measured 22.99 of 23 kB before.',
+  },
 ];
 
 /** Fewest characters a cause can have and still say what grew. */
