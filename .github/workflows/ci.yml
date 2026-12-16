@@ -204,7 +204,8 @@ jobs:
     name: docs pages render
     needs: docs
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # 301 tests take 19 to 29 minutes; at 30 a slow runner cancelled #64 and two Dependabot PRs.
+    timeout-minutes: 45
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
       options: --ipc=host
