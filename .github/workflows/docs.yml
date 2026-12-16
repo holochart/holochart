@@ -5,7 +5,9 @@ name: Docs
 # folder, so https://holochart-docs.pages.dev/holochart/… mirrors the final URLs, and a
 # path-preserving proxy (deploy/cloudflare/) serves them at https://mk7s.dev/holochart/.
 # Same-repository PRs use isolated Pages preview branches and the docs-preview environment.
-# Maintainer setup: docs/release/docs-hosting.md.
+# Nothing deploys until the deploy is switched on: set the repository variable DOCS_DEPLOY_ENABLED
+# to `true` once the Cloudflare credentials are in both environments. Until then the job is skipped
+# instead of failing on every push and PR. Maintainer setup: docs/release/docs-hosting.md.
 
 on:
   push:
@@ -29,6 +31,7 @@ jobs:
     name: deploy docs
     if: >-
       github.repository == 'holochart/holochart' &&
+      vars.DOCS_DEPLOY_ENABLED == 'true' &&
       (github.event_name == 'pull_request'
         && github.event.pull_request.head.repo.full_name == github.repository
         && github.actor != 'dependabot[bot]'
