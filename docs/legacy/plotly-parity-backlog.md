@@ -1,3 +1,5 @@
+> **Archived (2026-12-15): not the current plan.** Kept for history and for the story IDs that code and commits cite. Current work is in [backlog.md](../../backlog.md); see the [legacy index](README.md).
+
 # Holochart backlog for Plotly.js comparability
 
 Reviewed October 2, 2026 against checkout **44953a7** and the working tree. This backlog
@@ -33,10 +35,10 @@ thresholds below are recommendations, not measurements of current parity.
 >   misses are in backlogv2 V2-C2.
 >
 > The remaining items are ordered, with everything else that is planned, in
-> [backlogv2.md](../backlogv2.md); its ID map says where each PC item went.
+> [backlogv2.md](backlogv2.md); its ID map says where each PC item went.
 
-This document orders **remaining work**. It complements [plan.md](planning/archive/plan.md) and the existing
-[ship backlog](planning/archive/backlog.md); their story IDs are reused below. Completed implementations should
+This document orders **remaining work**. It complements [plan.md](plan.md) and the existing
+[ship backlog](backlog.md); their story IDs are reused below. Completed implementations should
 not be rebuilt because an older checkbox remains open. No implementation, release, or external
 issue creation is part of this review.
 
@@ -44,15 +46,15 @@ issue creation is part of this review.
 
 | Area                  | Current evidence                                                                                                                                                                                                                                                                                                                                                                              | Product implication                                                                                                                                                 |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Chart breadth         | The live full-bundle registry contains 35 trace types: 34 names shared with Plotly's current catalogue and Holochart's bar3d. See [generated figure types](../packages/holochart/src/generated/figure.ts) and [bundle registration](../packages/holochart/src/index.ts).                                                                                                                      | Basic, distribution, finance, hierarchy, polar, and 3D implementations already exist. Trace count alone does not establish attribute or behavioral parity.          |
-| Migration             | Direct defaults probes return invisible, unregistered traces for scattergl and scatterpolargl. Their equivalents are metadata, not aliases. The [compatibility page](../apps/docs/reference/plotly-compat.md) and [migration guide](../apps/docs/getting-started/from-plotly.md) remain stubs.                                                                                                | Common existing figures can lose traces on import. There is no published, tested compatibility percentage.                                                          |
-| Public API            | [Functional functions](../packages/runtime/src/api.ts) accept HTMLElement and resolve to Chart. Plotly accepts element IDs too, and exposes figure data on the graph element.                                                                                                                                                                                                                 | Similar function names do not make existing integrations work unchanged. A compatibility facade needs an explicit contract.                                         |
-| Schema and behavior   | [Schema generation](../tools/schema-gen/src/generate.ts) writes the core JSON schema using an empty registry; its traces object is empty. The runtime registry and generated TypeScript types are populated. [tickmode sync](../packages/core/src/layout/schema.ts) is accepted but behaves as auto; [shape legends](../packages/components/src/shapes/schema.ts) are declared but not drawn. | A schema-key comparison would both miss implemented traces and overstate implemented attributes unless its input and status model are corrected.                    |
-| Reliability           | [RenderRoot](../packages/render/src/core/render-root.ts) owns one WebGL context per figure; [raster export](../packages/runtime/src/export/image.ts) creates another chart. Browser suites currently use Chromium with SwiftShader.                                                                                                                                                           | Large dashboards, concurrent exports, and actual browser/GPU combinations need dedicated validation. A universal context limit cannot be assumed.                   |
-| Export and typography | [ImageFormat](../packages/runtime/src/export/types.ts) allows PNG, JPEG, and WebP. LaTeX remains explicitly unsupported in the [text guide](../apps/docs/fundamentals/hover-text-templates.md).                                                                                                                                                                                               | Scientific and publication workflows need SVG and mathematical text.                                                                                                |
-| Accessibility         | DOM summaries, a table view, keyboard navigation, reduced motion, and touch handling exist. [Keyboard navigation](../packages/runtime/src/fx/keyboard.ts) excludes several families; only pie currently provides the domain keyboardPoints hook.                                                                                                                                              | Extend and audit the existing system instead of adding a second accessibility layer.                                                                                |
-| Performance           | A real-GPU benchmark exists. Its [September 30 report](perf/gpu-benchmarks.md) records 695 ms heatmap first draw against a 100 ms target and 262 ms surface first draw against 50 ms. The [CI benchmark job](../.github/workflows/ci.yml) is disabled.                                                                                                                                        | Performance is promising but not yet a reproducible advantage over Plotly. Those older numbers are one heavily loaded M1 Max run, not current cross-device results. |
-| Distribution          | Generated public types, package fixtures, package linting, ESM/CDN builds, and alpha prerelease mode exist. [Release documentation](release/releasing.md) still describes first-publication setup; package versions are 0.0.0.                                                                                                                                                                | Complete and verify the public installation path. npm account configuration and registry publication were not inspected in this review.                             |
+| Chart breadth         | The live full-bundle registry contains 35 trace types: 34 names shared with Plotly's current catalogue and Holochart's bar3d. See [generated figure types](../../packages/holochart/src/generated/figure.ts) and [bundle registration](../../packages/holochart/src/index.ts).                                                                                                                      | Basic, distribution, finance, hierarchy, polar, and 3D implementations already exist. Trace count alone does not establish attribute or behavioral parity.          |
+| Migration             | Direct defaults probes return invisible, unregistered traces for scattergl and scatterpolargl. Their equivalents are metadata, not aliases. The [compatibility page](../../apps/docs/reference/plotly-compat.md) and [migration guide](../../apps/docs/getting-started/from-plotly.md) remain stubs.                                                                                                | Common existing figures can lose traces on import. There is no published, tested compatibility percentage.                                                          |
+| Public API            | [Functional functions](../../packages/runtime/src/api.ts) accept HTMLElement and resolve to Chart. Plotly accepts element IDs too, and exposes figure data on the graph element.                                                                                                                                                                                                                 | Similar function names do not make existing integrations work unchanged. A compatibility facade needs an explicit contract.                                         |
+| Schema and behavior   | [Schema generation](../../tools/schema-gen/src/generate.ts) writes the core JSON schema using an empty registry; its traces object is empty. The runtime registry and generated TypeScript types are populated. [tickmode sync](../../packages/core/src/layout/schema.ts) is accepted but behaves as auto; [shape legends](../../packages/components/src/shapes/schema.ts) are declared but not drawn. | A schema-key comparison would both miss implemented traces and overstate implemented attributes unless its input and status model are corrected.                    |
+| Reliability           | [RenderRoot](../../packages/render/src/core/render-root.ts) owns one WebGL context per figure; [raster export](../../packages/runtime/src/export/image.ts) creates another chart. Browser suites currently use Chromium with SwiftShader.                                                                                                                                                           | Large dashboards, concurrent exports, and actual browser/GPU combinations need dedicated validation. A universal context limit cannot be assumed.                   |
+| Export and typography | [ImageFormat](../../packages/runtime/src/export/types.ts) allows PNG, JPEG, and WebP. LaTeX remains explicitly unsupported in the [text guide](../../apps/docs/fundamentals/hover-text-templates.md).                                                                                                                                                                                               | Scientific and publication workflows need SVG and mathematical text.                                                                                                |
+| Accessibility         | DOM summaries, a table view, keyboard navigation, reduced motion, and touch handling exist. [Keyboard navigation](../../packages/runtime/src/fx/keyboard.ts) excludes several families; only pie currently provides the domain keyboardPoints hook.                                                                                                                                              | Extend and audit the existing system instead of adding a second accessibility layer.                                                                                |
+| Performance           | A real-GPU benchmark exists. Its [September 30 report](../perf/gpu-benchmarks.md) records 695 ms heatmap first draw against a 100 ms target and 262 ms surface first draw against 50 ms. The [CI benchmark job](../../.github/workflows/ci.yml) is disabled.                                                                                                                                        | Performance is promising but not yet a reproducible advantage over Plotly. Those older numbers are one heavily loaded M1 Max run, not current cross-device results. |
+| Distribution          | Generated public types, package fixtures, package linting, ESM/CDN builds, and alpha prerelease mode exist. [Release documentation](../release/releasing.md) still describes first-publication setup; package versions are 0.0.0.                                                                                                                                                                | Complete and verify the public installation path. npm account configuration and registry publication were not inspected in this review.                             |
 
 For the functional comparison, use Plotly's
 [function reference](https://plotly.com/javascript/plotlyjs-function-reference/).
@@ -69,7 +71,7 @@ gap. This is a name inventory, not a claim that every existing implementation is
 
 - **Unit suite:** pnpm test completed with **4,852 passed and 1 failed across 335 files**.
   The doubles property in
-  [delaunay.test.ts](../packages/traces-3d/src/scatter3d/delaunay.test.ts) failed. A targeted
+  [delaunay.test.ts](../../packages/traces-3d/src/scatter3d/delaunay.test.ts) failed. A targeted
   replay reproduced the same assertion; PC01 captures it.
 - **Workspace types:** pnpm typecheck passed all **18 tasks**, with 16 results from the Turbo
   cache and two executed. This does not replace a fresh packed-package check.
@@ -177,15 +179,15 @@ template. Existing Holochart screenshots alone cannot detect compatibility diffe
 **Owner:** Core and migration. **Size:** M. **Dependencies:** PC02.
 **Reuses:** S3.1, E18.4.
 
-[Registry lookup](../packages/core/src/registry/registry.ts) uses exact trace names;
-[supplyTrace](../packages/core/src/defaults/supply-defaults.ts) hides unregistered types.
+[Registry lookup](../../packages/core/src/registry/registry.ts) uses exact trace names;
+[supplyTrace](../../packages/core/src/defaults/supply-defaults.ts) hides unregistered types.
 Existing JSON decoding already handles Plotly-style typed arrays and should be reused.
 
 - Map scattergl to scatter and scatterpolargl to scatterpolar, including their template data.
   Preserve trace IDs, customdata, frames, axes, and explicit styling; return path-specific
   diagnostics for unsupported attributes and traces.
 - Test real Plotly JSON and plotly.py encoded arrays through
-  [figureFromJSON](../packages/runtime/src/json.ts). Strict import rejects data loss; permissive
+  [figureFromJSON](../../packages/runtime/src/json.ts). Strict import rejects data loss; permissive
   import returns a conversion report instead of silently presenting an incomplete chart.
 - Keep conversion separate from native parity reporting. Add migration fixtures for missing
   packages in partial bundles and for figures containing both supported and unsupported traces.
@@ -276,7 +278,7 @@ application environments.
 **Owner:** Runtime interaction. **Size:** L. **Dependencies:** PC03, PC05.
 **Reuses:** S3.2, E5, E6, E7.
 
-[unhover](../packages/runtime/src/fx/interaction.ts) currently emits an empty points list.
+[unhover](../../packages/runtime/src/fx/interaction.ts) currently emits an empty points list.
 Existing selection, streaming, and animation systems should be checked against the target
 contract before adding more interaction modes.
 
@@ -535,7 +537,7 @@ and edits options to identify the remaining promised behavior.
 **Dependencies:** PC08, PC17, PC18. **Reuses:** E18.5, E23.
 
 Express already accepts rows, columns, and Arrow-like tables in
-[table.ts](../packages/express/src/data/table.ts). Extend it based on actual authoring gaps.
+[table.ts](../../packages/express/src/data/table.ts). Extend it based on actual authoring gaps.
 
 - Add wide-form multi-series input with predictable labels, grouping, facets, and animation
   behavior; retain typed-array and Arrow-like support and test missing values.
@@ -578,7 +580,7 @@ accumulating while later work proceeds.
 
 ## Work that should not distract from comparability
 
-Defer new HDR/video-studio work from [research.md](planning/archive/research.md), WebGPU, extra 2.5D effects,
+Defer new HDR/video-studio work from [research.md](research.md), WebGPU, extra 2.5D effects,
 custom shader/postprocessing features, and new Holochart-only chart families until the initial
 production gate is met. Existing extrusion, 3D materials, themes, and Express remain strengths
 to preserve and demonstrate.

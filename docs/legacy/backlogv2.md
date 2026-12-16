@@ -1,3 +1,5 @@
+> **Archived (2026-12-15): not the current plan.** Kept for history and for the story IDs that code and commits cite. Current work is in [backlog.md](../../backlog.md); see the [legacy index](README.md).
+
 # Holochart v2 backlog
 
 The work that takes Holochart from the first alpha to a second-generation release: a wider chart
@@ -186,7 +188,7 @@ The October 11 audit found both nightly workflows on `main` failing.
 - [x] Replay the seven historically failing WebKit interactions and the notebook bundle test.
       All historical cases passed on December 13 in the pinned Linux image, along with two
       extra context-restore cases and the four added notebook cases. See
-      [browser support](docs/release/browser-support.md#nightly-runs). A hosted run of the
+      [browser support](../release/browser-support.md#nightly-runs). A hosted run of the
       updated branch is still needed.
 - [x] Browser and property nightly failures on the default branch open or update a tracking
       issue (V2-J1). The report is deduplicated per Actions run. `actionlint` and mocked create,
@@ -210,7 +212,7 @@ nightly run. Replay with `LEAK_CYCLES=100`, `HOLOCHART_BROWSER=firefox`, `xvfb-r
 fast-check seed. The pinned Linux image passed all seven geo restore cases on Chromium and
 Firefox. WebKit passed all six recovery cases twice and skipped the known teardown failure.
 
-Follow-up from the [archived ship backlog](docs/planning/archive/backlog.md):
+Follow-up from the [archived ship backlog](backlog.md):
 
 - [x] Destroying a chart after a context restore logs one `INVALID_OPERATION: delete` per GPU
       object (S2.2). Explicit teardown reproduced the WebKit failure in six geo cases on December
@@ -241,7 +243,7 @@ Follow-up from the [archived ship backlog](docs/planning/archive/backlog.md):
       date range breaks and slider drags, shape drawing, editing and erasing, grouped legend
       visibility, Sankey node dragging, and box and lasso selection edits. The event, figure
       state and pixel assertions ran with strict mode enabled.
-- [x] The [carryover ledger](docs/planning/carried-over.md#backlogmd) accounts for all 108 open
+- [x] The [carryover ledger](carried-over.md#backlogmd) accounts for all 108 open
       checkboxes outside Phase 3 in the historical ship backlog at `af10fa3a`. Remaining geo,
       graph, context, keyboard, translation and browser work has current stories or carryover
       entries.
@@ -711,7 +713,7 @@ shader initialization (about 1,109 ms sampled) and GPU buffer creation (about 38
 main-thread mesh assembly is about 4.6 ms. Two async shader-preparation prototypes measured
 317.4 and 332 ms worst delay but also fail. Successive unpaired runs can share driver cache
 state, so those differences are not attributed causally; the prototypes were removed.
-The [recheck audit](docs/perf/b2-first-draw-recheck-2026-10-12.json) preserves all three reports
+The [recheck audit](../perf/b2-first-draw-recheck-2026-10-12.json) preserves all three reports
 and the final prototype profile. The probe now writes its report JSON beside the CPU profile
 before attachment and labels the production CPU atlas accurately. GPU upload/preparation and
 the complete first-draw gate remain open; no acceptance threshold was relaxed.
@@ -1190,7 +1192,7 @@ follow-up; solid lines 2.1–2.6× `Line2` against 2×.
       totals. Surface is 35.4/50 ms added (met locally); heatmap is 171.7/100 ms (unmet).
       Missing or incompatible baselines yield an unmeasured target, not a pass.
 
-The [dated C2 audit](docs/perf/c2-first-draw-2026-10-12.md) retains raw before/after samples,
+The [dated C2 audit](../perf/c2-first-draw-2026-10-12.md) retains raw before/after samples,
 profiles, old absolute-target results and the revised definitions. The complete historical GPU
 report carries the dated note without changing its samples. The isolated line runner measures
 solid at 2.56× `Line2` (original 2× target still unmet) and dashed at 2.67× (3× met).
@@ -1280,7 +1282,7 @@ updates still use their full paths. Randomized reference tests and six repeated 
 comparisons against full `react()` pass, with reuse asserted. The 168 focused finance/runtime
 tests, finance/examples/tests typechecks and lint pass.
 
-The [price audit](docs/perf/c5-price-append-2026-10-12.json) records a calc-only 100k-candle
+The [price audit](../perf/c5-price-append-2026-10-12.json) records a calc-only 100k-candle
 probe, explicitly excluding other chart stages. It does not satisfy the chart's 2 ms acceptance.
 The first-use streaming boundary now removes that main-script overage: ordinary price calc
 stays synchronous, the first append may await the math chunk, and warm appends stay synchronous.
@@ -1320,7 +1322,7 @@ All 9,202 unit tests in 678 files pass with the coverage gates. All 22 package t
 tooling checks, 22 API reports, builds, lint, formatting and size gates pass. Twelve repeated
 fixed/auto-axis canvas comparisons, sixteen script checks and five worker-companion pixel
 comparisons pass. Main IIFE is 699,998/700,000 bytes; existing caps are unchanged. The
-[price audit](docs/perf/c5-price-append-2026-10-12.json) keeps raw timings and verification logs.
+[price audit](../perf/c5-price-append-2026-10-12.json) keeps raw timings and verification logs.
 
 ### V2-C6 — 3D performance and clipping · P1 · L · In progress (2026-10-12)
 
@@ -1346,7 +1348,7 @@ Bar3d's Three-material adapter now clips at the instanced position, rather than 
 template. Mesh hover-contour segments also intersect the box in float64, preserving NaN gaps.
 Five browser cases verify visible fragments and hover/pick rejection outside the box, then
 repeat after axis reversal and at a `1e12` coordinate origin, including Three standard bars.
-The [clipping audit](docs/perf/c6-mesh-clipping-2026-10-12.json) records the checks.
+The [clipping audit](../perf/c6-mesh-clipping-2026-10-12.json) records the checks.
 
 Verification: all 9,162 unit tests in 669 files pass with the existing coverage gates; both
 new helpers have 100% coverage in all four metrics. Eighteen Chromium interaction checks and
@@ -1372,7 +1374,7 @@ independently trimmed caster, at ordinary and `1e12` origins. The old behavior i
 by clipping only the visible pass: 25,872–34,123 pixels differ from the reference. Corrected
 frames differ by 209 pixels at the cut/rasterized boundaries, within the fixed 500-pixel
 comparison limit (channel difference greater than eight, on a 500 × 500 frame). The
-[shadow audit](docs/perf/c6-shadow-clipping-2026-10-12.json) retains all eight comparisons.
+[shadow audit](../perf/c6-shadow-clipping-2026-10-12.json) retains all eight comparisons.
 
 Verification: all 9,167 unit tests in 670 files pass with every coverage gate; shadow ownership
 has 100% coverage in all four metrics. Nine source clipping checks, nine script-tag checks,
@@ -1403,7 +1405,7 @@ Seventeen axis/pick checks pass for normal/reversed ranges and origins 0 and 10�
 checks pass for translucent markers after resize with both camera projections. Thirteen
 scatter3d visual comparisons pass (two interaction/performance examples intentionally skip);
 only the reviewed sphere and text baselines change to show clipping at the box edges.
-The projection baseline remains unchanged. The [scatter clipping audit](docs/perf/c6-scatter-clipping-2026-10-12.json)
+The projection baseline remains unchanged. The [scatter clipping audit](../perf/c6-scatter-clipping-2026-10-12.json)
 records the verification and remaining C6 work. All 9,179 unit tests in 672 files and
 configured coverage gates pass; the runtime readiness adapter has 100/90/95/100% coverage
 (lines/functions/branches/statements). The source interaction run passes 35 checks; its one
@@ -1428,7 +1430,7 @@ Native browser checks pass for DPR 1/2, both camera projections, attenuation, si
 cropped footprints, all line topologies, indexed IDs, object-level re-registration and
 occlusion. Moving-pointer picks and nine script regressions pass. All unit/coverage gates,
 22 package typechecks, tooling, render/examples/tests, lint, formatting, API reports and size
-gates pass; the [native picking audit](docs/perf/c6-native-picking-2026-10-12.json) records
+gates pass; the [native picking audit](../perf/c6-native-picking-2026-10-12.json) records
 the earlier concurrent-load timeout and isolated passing recheck. The exported shader literal
 report changes; interfaces retain their signatures. Private adapter classification was added
 to the optional lazy picker build. Graph3d's dated cap grows 230.25→230.75 kB after trims;
@@ -1448,7 +1450,7 @@ replacement/view disposal remove listeners, clear timers and release leases.
 The browser check passes camera-flight restoration, opt-out, mid-flight DPR updates and
 overlapping two-scene flights with different caps. Animation/interruption/auto-rotation
 regressions pass, along with nine script checks and three unchanged idle visual baselines.
-The [adaptive audit](docs/perf/c6-adaptive-resolution-2026-10-12.json) records verification.
+The [adaptive audit](../perf/c6-adaptive-resolution-2026-10-12.json) records verification.
 All 9,187 tests in 674 files and configured coverage gates pass; both dedicated/shared scene
 teardown checks pass after three warm-ups and two measured rounds. All 22 package typechecks
 pass, alongside render/3D/test checks, lint, generated types and 22 API reports. An unused
@@ -1473,7 +1475,7 @@ checks pass. All size gates pass, with a dated add-on cap adjustment 116→116.5
 116.29 kB result; full ESM 522.58/528.65 kB, graph3d 230.96/231.25 and main IIFE 699.99/700
 retain their caps. All 9,190 unit tests in 675 files and configured coverage gates pass;
 the bounds helper has 100% coverage in all four metrics. The
-[instance audit](docs/perf/c6-instance-culling-2026-10-12.json) records final verification.
+[instance audit](../perf/c6-instance-culling-2026-10-12.json) records final verification.
 Whole-trace culling does not cull individual instances within
 a partially visible trace; marker/line and huge-mesh chunk culling, LOD and FPS acceptance remain open.
 
@@ -1513,7 +1515,7 @@ The initial 24-family shared smoke sweep passes 23 cases and identifies SPLOM's 
 buffers. After the matrix fix, Cartesian, SPLOM and lit 3D pass ten rounds. Final Cartesian and
 SPLOM fifty-round checks pass exact GPU/context/DOM/listener/live-instance checks and the
 48 kB-per-round heap budget. Used heap grows 31–33 kB per round; baseline-heap acceptance remains
-unproven. The [dated audit](docs/perf/c8-buffer-leaks-2026-10-12.json) retains raw counter snapshots.
+unproven. The [dated audit](../perf/c8-buffer-leaks-2026-10-12.json) retains raw counter snapshots.
 The nightly 100-round job remains intact. L1/L1b, the glyph-generator context, combined context
 budget, typed-array pools and complete mixed-dashboard acceptance remain open.
 
@@ -1537,7 +1539,7 @@ Three 0.180.0 source and a real minimum-peer texture/frame/restoration probe.
 All 49 family/coverage cases have passing resource results: 45 together, and indicator/geo's
 four cases unchanged on an isolated one-worker recheck. The initial run's geo warm-ups timed out
 under 107–176 load on ten cores; indicator logged failed-fetch page errors. Those failures remain
-in the [dated ownership audit](docs/perf/c8-texture-leaks-2026-10-12.json). Cartesian dedicated/shared
+in the [dated ownership audit](../perf/c8-texture-leaks-2026-10-12.json). Cartesian dedicated/shared
 and lit 3D pass ten rounds; restoration preserves frames and teardown, and purging one dedicated
 and one shared chart leaves the other charts' frames intact. The full 9,112-test suite in 654
 files passes every coverage gate. Ownership coverage passes all four 90% metrics; render/tooling
@@ -1569,7 +1571,7 @@ The adapter's four coverage metrics exceed 90%. Lazy text is 43.59/49 kB and the
 697.37/700 kB; all size gates pass without budget changes. Full initial ESM remains 528.10 kB.
 The full 9,117-test suite in 656 files passes all coverage gates; render/tooling types,
 lint, formatting, 16 package builds and all 21 API reports pass (only one generated warning line
-number changes). See the [dated glyph audit](docs/perf/c8-cpu-glyphs-2026-10-12.json). CPU first-draw latency,
+number changes). See the [dated glyph audit](../perf/c8-cpu-glyphs-2026-10-12.json). CPU first-draw latency,
 other-browser results, combined chart/map context accounting, pools and baseline-heap acceptance
 remain to be measured or implemented; C8 remains in progress.
 
@@ -1596,7 +1598,7 @@ tests in 657 files and all coverage gates. All 22 package and tooling typechecks
 21 API reports, lint, formatting and size gates pass. The five new exports are experimental.
 Full initial ESM is 528.448 kB within the unchanged 545 kB budget and 528.65 kB working-room
 gate. Four affected partial caps have dated 0.25 kB ledger adjustments after counter consolidation. The
-[dated budget audit](docs/perf/c8-context-budget-2026-10-12.json) retains raw results.
+[dated budget audit](../perf/c8-context-budget-2026-10-12.json) retains raw results.
 Unrelated WebGL clients must reserve explicitly, integrations must use one render-module
 instance, and a future tile-map package must adopt the same boundary. The policy does not
 guarantee a browser's context capacity. Buffer pools, other-browser verification, CPU text
@@ -1618,7 +1620,7 @@ These paths also run in the sliced main-thread fallback. A fifty-request allocat
 records six histogram scratch allocations with 294 reuses, five iso allocations with 245 reuses,
 and three streamtube allocations with 147 reuses. Every completed request has zero borrowed
 arrays; disposing each handler leaves zero cached bytes. Inputs and first outputs are preserved.
-The [dated pool audit](docs/perf/c8-calc-pools-2026-10-12.json) is reproducible with
+The [dated pool audit](../perf/c8-calc-pools-2026-10-12.json) is reproducible with
 `node --conditions=source tools/bench/src/calc-pool.ts`; it measures allocations, not browser
 timings or total heap. Default synchronous native calcs still allocate independently, so pool
 adoption remains in progress. C8's fifty-cycle mixed-dashboard baseline heap is also unproven.
@@ -1645,7 +1647,7 @@ audit records fifty jobs per path with no further scratch allocations after warm
 histogram arrays/294 reuses, five iso arrays/245 reuses, eight stream arrays/392 reuses, and
 four gap arrays/196 reuses. Inputs and first outputs are preserved; disposal leaves zero cached
 bytes. Result arrays and unpooled input conversions still allocate independently. See the
-[native pool audit](docs/perf/c8-native-calc-pools-2026-10-12.json), reproducible with
+[native pool audit](../perf/c8-native-calc-pools-2026-10-12.json), reproducible with
 `node --conditions=source tools/bench/src/native-calc-pool.ts`.
 
 Histogram module calc now awaits its on-demand binning math, while direct pure helpers remain
@@ -1674,7 +1676,7 @@ allowance. The local check takes 12.7 minutes and is opt-in with `MIXED_LEAK_CHE
 Chromium nightly job runs it once, retains samples on success and failure, and preserves the
 existing hundred-cycle family jobs.
 
-The [mixed-dashboard audit](docs/perf/c8-mixed-dashboard-2026-10-12.json) preserves the initial
+The [mixed-dashboard audit](../perf/c8-mixed-dashboard-2026-10-12.json) preserves the initial
 full run's raw samples and its stricter five-cycle heap assertion failure, the interrupted
 DevTools-handle rerun, and the final passing endpoint/census check. The initial full run ends
 149,476 bytes below its last warmed sample despite an earlier 18,232-byte peak above the warm-up
@@ -2100,10 +2102,10 @@ Evidence: the 1.0 goal is "importer renders ≥ 80% of the plotly.js mock corpus
 
 Acceptance: a published number, and a list of the top 20 dropped attributes by mock count.
 
-**Status (2026-12-11).** [The runner](tools/mock-runner/README.md) vendors all 1,308 upstream
+**Status (2026-12-11).** [The runner](../../tools/mock-runner/README.md) vendors all 1,308 upstream
 Plotly.js 4.1.1 image mocks. It uses the normal Holochart entry point with optional maps enabled,
 reports schema diagnostics and uncaught browser errors, and produces a side-by-side page for a
-selected mock. The [compatibility reference](apps/docs/reference/plotly-compat.md#figure-corpus)
+selected mock. The [compatibility reference](../../apps/docs/reference/plotly-compat.md#figure-corpus)
 has the results and top 20 dropped attributes. The GitHub job compares each mock with its own
 baseline. Per-trace visual tolerance and playground integration remain in V3-W3.
 The full local run and the pinned Playwright CI image agreed on all 1,308 classifications.
@@ -2142,7 +2144,7 @@ ADR-027 (accepted) chooses MapLibre as an optional peer with a DOM layer. Spike 
 - [x] Accept legacy `*mapbox` trace names as aliases on `layout.map`.
 - [x] Its own visual harness; a second WebGL library behaves differently under SwiftShader
       (B:925).
-- [x] [First version limits](apps/docs/guides/tile-maps.md): Mercator only, `below` ordering not supported.
+- [x] [First version limits](../../apps/docs/guides/tile-maps.md): Mercator only, `below` ordering not supported.
 
 Acceptance: Plotly's tile-map documentation examples render, pan and hover.
 
@@ -2446,13 +2448,13 @@ reference uses the incoming great-circle course and hides the first marker in ea
 change lives in the optional geo package. It clears all diagnostics from four pinned
 `scattergeo` fixtures and removes the geo `marker.angleref` diagnostic from three mixed
 fixtures. The Cartesian, polar and scatterplot-matrix cases remain open.
-[Scattergeo guide](apps/docs/charts/maps/scattergeo.md#routes-on-a-flat-map)
+[Scattergeo guide](../../apps/docs/charts/maps/scattergeo.md#routes-on-a-flat-map)
 
 The 1,308-fixture corpus passed the regression gate with 1,030 clean first frames. Chromium,
 Firefox and WebKit verified that markers follow the incoming course across straight segments
 and restart after gaps. All ten scattergeo visual checks, six geo bundle checks, 130 size gates
 and 275 scoped unit tests passed. The geo add-on measures 137,351 of 140,000 bytes gzipped.
-[Plotly compatibility report](apps/docs/reference/plotly-compat.md#figure-corpus)
+[Plotly compatibility report](../../apps/docs/reference/plotly-compat.md#figure-corpus)
 
 Chromium passed 726 interaction checks on the first run and skipped two. All seven initial
 failures passed on replay. The graph export pending-state assertion passed one of four isolated
@@ -2462,13 +2464,13 @@ replays and also failed on the base commit during V2-E13.
 distance back from the data anchor. The marker follows that offset through zoom, including
 when its angle follows projected north or the preceding point. The three mixed standoff
 fixtures now recognize the geo attribute. They still exercise open work in other trace families.
-[Scattergeo guide](apps/docs/charts/maps/scattergeo.md#routes-on-a-flat-map)
+[Scattergeo guide](../../apps/docs/charts/maps/scattergeo.md#routes-on-a-flat-map)
 
 The 1,308-fixture regression gate passed with 1,030 clean first frames. Chromium, Firefox and
 WebKit verified the same screen-pixel offset before and after zoom. All ten scattergeo visual
 checks, six geo bundle checks, 130 size gates and 276 scoped unit tests passed. The geo add-on
 measures 137,531 of 140,000 bytes gzipped.
-[Plotly compatibility report](apps/docs/reference/plotly-compat.md#figure-corpus)
+[Plotly compatibility report](../../apps/docs/reference/plotly-compat.md#figure-corpus)
 
 Chromium passed 733 interaction checks and skipped two. The graph-image export assertion
 was the sole first-pass failure and passed one of four replays. The
@@ -2527,7 +2529,7 @@ Acceptance: the top 20 dropped layout attributes in the V2-E1 report are impleme
 the attribute. Six render without diagnostics. The two remaining fixtures set a horizontal
 axis's `side` to `'left'` or `'right'`. The full corpus passed its regression gate and reached
 1,026 clean first frames. The six improved fixtures now have a clean baseline.
-[Plotly compatibility report](apps/docs/reference/plotly-compat.md#figure-corpus)
+[Plotly compatibility report](../../apps/docs/reference/plotly-compat.md#figure-corpus)
 
 Chromium, Firefox and WebKit verified that wider inside labels reserve more space, the padding
 follows the label side and a supplied range takes precedence. Unit tests include reversed
@@ -2683,7 +2685,7 @@ scatterplot matrix cases, including box and lasso selection shared across its ce
 The full Chromium interaction inventory had 720 passes and two opt-in skips. The packaged
 graph worker check passed twice on a fresh sandbox after hot reload split its test and chart
 imports into two instances of the same module.
-The [dashboard guide](apps/docs/guides/dashboards.md#link-separate-charts) embeds a four-chart
+The [dashboard guide](../../apps/docs/guides/dashboards.md#link-separate-charts) embeds a four-chart
 example that filters three summaries while brushing 100,000 orders with one renderer.
 The production guide shows its poster with JavaScript disabled and draws four live charts
 with scripts enabled. The StackBlitz handoff requires the release that includes the new subpath.
@@ -2743,7 +2745,7 @@ All 18 installed-package cases and lint for all 19 tarballs passed. Docs lint pa
 ### V2-F4 — Shape legend entries; new and active selection style · P1 · S
 
 - [x] Draw shape legend entries and add both selection style containers. The
-      [shape legends and selections example](examples/legends/shape-selections.ts) shows
+      [shape legends and selections example](../../examples/legends/shape-selections.ts) shows
       grouped entries, the drag outline, and the active fill.
 
 Acceptance: the attributes render as in Plotly's shape and selection examples.
@@ -2878,7 +2880,7 @@ its host, including inherited properties, and redraws when those values change. 
 captures the resolved colours. Animation targets use the same defaults, and the untrusted
 figure guard screens resource URLs after CSS substitution. The authored template is preserved
 in the figure. The guide shows `defineTheme(name, template)` and `themeContrast()` with host
-tokens. [Themes and templates](apps/docs/customization/themes-templates.md)
+tokens. [Themes and templates](../../apps/docs/customization/themes-templates.md)
 
 **Verification.** `pnpm verify` passed with 5,794 unit tests. Chromium passed 123 bundle tests,
 with one native clipboard skip. Firefox and WebKit each passed the ESM and classic host-theme
@@ -3099,7 +3101,7 @@ Acceptance: mypy strict passes and no private Plotly import remains.
 
 ### V2-I1 — Playground with shareable links · P0 · L · 🟡 Partly done (2026-12-12)
 
-The [docs playground](apps/docs/playground/index.md) uses V4-L2's private-link codec. It edits
+The [docs playground](../../apps/docs/playground/index.md) uses V4-L2's private-link codec. It edits
 figure JSON, previews the chart in the isolated viewer and restores a shared figure from the URL.
 
 - [x] Figure JSON editor and URL state for the preview.
@@ -3235,7 +3237,7 @@ Acceptance: every docs PR has a preview link.
 
 ### V2-J1 — Real browsers, devices and a second baseline platform · P0 · L · 🟡 Partly done (2026-12-12)
 
-The [browser support matrix](docs/release/browser-support.md) records the desktop browser runs
+The [browser support matrix](../release/browser-support.md) records the desktop browser runs
 and tracks the manual tests from B:278 and B:290. The visual baselines use Chromium with SwiftShader.
 
 - [x] Keep tested browser versions in the support matrix and link to it from the versioning guide.
@@ -3258,7 +3260,7 @@ timeout. The hardware and native-device passes remain open.
 
 **Linux WebKit GPU picking (2026-12-12).** All 17 scene clipping screenshot cases passed in the
 pinned image. Surface highlight lines and graph neighborhood dimming each passed twice. The WebKit
-skips for those scenarios are removed. See [W2](docs/release/browser-support.md#known-issues).
+skips for those scenarios are removed. See [W2](../release/browser-support.md#known-issues).
 
 **Classic-script text recovery (2026-12-13).** Chromium, Firefox and WebKit each passed the
 blocked-worker and blocked-font tests in the pinned Linux image. Each chart mounted, applied an
@@ -3337,7 +3339,7 @@ Recorded so they are neither lost nor started early. All are P2.
 
 ## Reviewed carryover from the older plans
 
-These are scoped follow-ups from the [carried-over ledger](docs/planning/carried-over.md). The
+These are scoped follow-ups from the [carried-over ledger](carried-over.md). The
 source IDs identify the historical rows. Where an existing story already owns the work, use this
 checklist as its acceptance detail, not as a second feature commitment.
 

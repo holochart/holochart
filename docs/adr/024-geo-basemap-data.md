@@ -139,7 +139,7 @@ which is the extras chunk.
 
 ## References
 
-- `backlog.md`, "Before 1.0, epic: geographic charts", decision 1
+- `docs/legacy/backlog.md`, "Before 1.0, epic: geographic charts", decision 1
 - [bundle-size.md, "Geo candidates, measured for GEO1"](../release/bundle-size.md#geo-candidates-measured-for-geo1-2026-10-03)
   and `docs/spikes/scripts/geo-sizes.mjs`
 - [ADR-006](006-d3-micro-libraries.md), [ADR-026](026-geo-packages-and-bundles.md)

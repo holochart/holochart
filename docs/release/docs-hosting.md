@@ -56,6 +56,9 @@ browser ── https://mk7s.dev/holochart/guide/ ──► proxy on mk7s.dev (Wo
 `main` and manual runs on `main`, using the `docs` environment. Pull requests to `main` from a
 branch in this repository use `docs-preview` and a separate `pr-<number>` Pages branch.
 
+The deploy job is **skipped** until the repository variable `DOCS_DEPLOY_ENABLED` is `true`
+(maintainer setup, step 5). Delete the variable, or set anything else, to pause deploys.
+
 1. Fails before building if `CLOUDFLARE_API_TOKEN` or `CLOUDFLARE_ACCOUNT_ID` is missing.
 2. Builds the packages and `pnpm --filter @mk7s/holochart-docs build`.
 3. Stages `apps/docs/.vitepress/dist` as `holochart/` inside the deploy folder, so
@@ -104,21 +107,23 @@ Use one, not both.
 4. **GitHub environments** (Settings → Environments): restrict `docs` to `main` and allow
    `refs/pull/*/merge` for `docs-preview`. In each environment set `CLOUDFLARE_API_TOKEN` (step 3)
    and `CLOUDFLARE_ACCOUNT_ID` (step 1). If using a different project, set
-   `CLOUDFLARE_PAGES_PROJECT`. Verify production from a `main` deploy and preview from a
-   same-repository PR. Neither environment should supply Worker-route credentials.
-5. **Proxy, option A (Worker):** with an account that can edit Workers and Workers Routes on the
+   `CLOUDFLARE_PAGES_PROJECT`. Neither environment should supply Worker-route credentials.
+5. **Switch the deploy on:** Settings → Secrets and variables → Actions → Variables, set
+   `DOCS_DEPLOY_ENABLED` = `true`. Verify production from a `main` deploy and preview from a
+   same-repository PR.
+6. **Proxy, option A (Worker):** with an account that can edit Workers and Workers Routes on the
    mk7s.dev zone (a separate, local token or `wrangler login`; not the CI token):
    ```sh
    cd deploy/cloudflare
    npx wrangler deploy        # creates holochart-docs-proxy and the mk7s.dev/holochart* route
    ```
    The `mk7s.dev` DNS record must be proxied (orange cloud), which it is for a Pages custom domain.
-6. **Proxy, option B (Pages Function):** in the mk7s.dev project, copy
+7. **Proxy, option B (Pages Function):** in the mk7s.dev project, copy
    `deploy/cloudflare/functions/holochart/[[path]].js` to `functions/holochart/[[path]].js` and
    copy `deploy/cloudflare/proxy.js` and `deploy/cloudflare/sharing.js` to the project root (next
    to `functions/`), then deploy mk7s.dev as usual. Make sure mk7s.dev has no `holochart/` static
    folder or `_redirects` rule that would shadow the function.
-7. **Verify:**
+8. **Verify:**
    ```sh
    curl -sI https://mk7s.dev/holochart | grep -i location          # → https://mk7s.dev/holochart/
    curl -sI https://mk7s.dev/holochart/ | grep -iE '^(HTTP|x-robots)'  # 200, no X-Robots-Tag

@@ -1,5 +1,5 @@
 /**
- * PL-M1 (`backlog-performance.md`): how long a page takes from navigation to a drawn chart, for
+ * PL-M1 (`docs/legacy/backlog-performance.md`): how long a page takes from navigation to a drawn chart, for
  * the script-tag build and an ESM app built with Vite. Measures the built packages, so run
  * `pnpm build:packages` first.
  *

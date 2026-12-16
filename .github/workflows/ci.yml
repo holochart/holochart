@@ -204,7 +204,8 @@ jobs:
     name: docs pages render
     needs: docs
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # 301 tests take 19 to 29 minutes; at 30 a slow runner cancelled #64 and two Dependabot PRs.
+    timeout-minutes: 45
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
       options: --ipc=host
@@ -254,7 +255,8 @@ jobs:
   interaction:
     name: interaction (${{ matrix.name }})
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # A shard takes 17 to 26 minutes; on a slow runner shard 2 reached test 298 of 344 at 30.
+    timeout-minutes: 45
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
       options: --ipc=host
@@ -597,7 +599,7 @@ jobs:
             if (mine) await github.rest.issues.updateComment({ owner, repo, comment_id: mine.id, body });
             else await github.rest.issues.createComment({ owner, repo, issue_number, body });
 
-  # PL-M1 (backlog-performance.md): navigation to a drawn chart, for the script tag and an ESM app
+  # PL-M1 (docs/legacy/backlog-performance.md): navigation to a drawn chart, for the script tag and an ESM app
   # built with Vite. Base and head are built and measured on one runner with the head's harness;
   # desktop cases are gated by the budget in tools/bench/src/load/policy.ts, and every run checks
   # the first visit's start-up requests against the ledger there.

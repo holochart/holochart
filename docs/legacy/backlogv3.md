@@ -1,3 +1,5 @@
+> **Archived (2026-12-15): not the current plan.** Kept for history and for the story IDs that code and commits cite. Current work is in [backlog.md](../../backlog.md); see the [legacy index](README.md).
+
 # Holochart v3 backlog
 
 Two goals. First, give people a reason to pick Holochart over plotly.js or d3, and prove each
@@ -232,7 +234,7 @@ The 80% figure counts attributes, not charts. A user wants to know whether their
       run covered 1,308 mocks and 47 authored trace types. At a 2% pixel tolerance, 19 mocks
       passed (1.5%), 1,105 exceeded the tolerance and 184 were unscored. The same run passed the
       first-frame baseline and reached the first frame for 1,289 mocks. The per-trace table is
-      in the [compatibility reference](apps/docs/reference/plotly-compat.md#figure-corpus).
+      in the [compatibility reference](../../apps/docs/reference/plotly-compat.md#figure-corpus).
       The release workflow attaches Markdown and JSON reports. The first hosted run remains open.
 - [x] `@mk7s/holochart/plotly`: a default export shaped like the `Plotly` object
       (`Plotly.newPlot`, `Plotly.react`, `Plotly.Plots.resize`, `gd.on('plotly_click')`), so a
@@ -241,7 +243,7 @@ The 80% figure counts attributes, not charts. A user wants to know whether their
       elements in, the element out, `gd.on/once/removeListener/removeAllListeners`,
       `gd.data/layout/_fullData/_fullLayout/_context`, `validate`, `Plots.resize`, `Fx`. API
       report `api-reports/holochart-plotly.api.md`; changeset `.changeset/plotly-shim.md`.
-- [x] The [playground](apps/docs/playground/index.md) accepts Plotly JSON, shows the conversion
+- [x] The [playground](../../apps/docs/playground/index.md) accepts Plotly JSON, shows the conversion
       report and full pre-conversion validation diagnostics, and previews both charts (V2-I1).
       Staged Chromium verified both renderers and the converted share link.
 
@@ -250,12 +252,12 @@ software-rendered fixture ran for 66 seconds. Its timeout is now 120 seconds.
 
 **First-frame follow-up (2026-12-13).** V2-E13's `insiderange` support brought the pinned
 1,308-figure corpus to 1,026 clean first frames. The complete local run passed the regression
-gate. [Plotly compatibility report](apps/docs/reference/plotly-compat.md#figure-corpus)
+gate. [Plotly compatibility report](../../apps/docs/reference/plotly-compat.md#figure-corpus)
 
 **Geographic marker directions (2026-12-13).** V2-E9's `scattergeo` update brought the corpus
 to 1,030 clean first frames. Four standalone geo fixtures cleared their validation diagnostics.
 The complete corpus passed its regression gate.
-[Plotly compatibility report](apps/docs/reference/plotly-compat.md#figure-corpus)
+[Plotly compatibility report](../../apps/docs/reference/plotly-compat.md#figure-corpus)
 
 ### V3-W4 — Finish "Coming from d3" and "Coming from Chart.js" · P1 · S · ✅ Done (2026-12-06)
 
@@ -508,7 +510,7 @@ Calc already runs in a worker for several traces. Moving rendering to an `Offscr
 (V2-C11) keeps a busy app responsive. Start after V3-W1 shows main-thread time is the limit.
 
 Gate measured 2026-12-06. The answer is no for rendering and yes for one piece of JavaScript.
-Details in [ADR-031](docs/adr/031-rendering-stays-on-the-main-thread.md), accepted.
+Details in [ADR-031](../adr/031-rendering-stays-on-the-main-thread.md), accepted.
 
 - CPU profiles of 3 s drags (`tools/bench --profile`): the main thread is 69–86% idle at
   1M points, and GL calls stay under 1% everywhere.
@@ -622,7 +624,7 @@ remains experimental while V2-B8 is open.
       the classic object companion at 4.98 kB gzipped.
 - [ ] Split an individual line segment or mesh face across multiple cuts. A line prototype
       kept all three pieces in a two-cut Chromium replay, and the classic object companion was
-      52 bytes over its 5 kB cap in the size run. The [object guide](apps/docs/customization/three-objects.md#limits)
+      52 bytes over its 5 kB cap in the size run. The [object guide](../../apps/docs/customization/three-objects.md#limits)
       explains how to subdivide geometry at multiple cuts.
 - [x] Document it and write the stub page with three examples: a custom glyph, an annotation
       model, a terrain under a `scatter3d`. The page is `apps/docs/customization/three-objects.md`.
@@ -1357,7 +1359,7 @@ changed, and know when it is done.
       stay at the root. The first pass matched 97 of 287 rows by ID. BW-45 reviewed the other
       190 entries and recorded 25 complete, 30 obsolete and 135 carried forward.
       **Recheck (2026-12-13):** all 287 historical open checkboxes outside code examples match
-      rows in the [carryover ledger](docs/planning/carried-over.md). The active backlogs track
+      rows in the [carryover ledger](carried-over.md). The active backlogs track
       implementation and acceptance.
 - [x] Mark archived documents with a first line saying so, so a search hit cannot be mistaken for
       the current plan.
@@ -1402,7 +1404,7 @@ files.
 
 ## Reviewed carryover from the older plans
 
-These are scoped follow-ups from the [carried-over ledger](docs/planning/carried-over.md). The
+These are scoped follow-ups from the [carried-over ledger](carried-over.md). The
 source IDs identify the historical rows. Where an existing story already owns the work, use this
 checklist as its acceptance detail, not as a second feature commitment.
 

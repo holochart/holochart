@@ -9,9 +9,9 @@ package has its own `AGENTS.md` with what it owns, its tests and its public-API 
 
 - **Node 22 or newer** (`.nvmrc` pins 22) and **pnpm 11** (`packageManager`: `pnpm@11.15.1`, via
   `corepack enable`). Setup: [CONTRIBUTING.md § Prerequisites](CONTRIBUTING.md#prerequisites-and-setup).
-- **The current plan** is in [docs/planning/README.md](docs/planning/README.md), which lists every
-  planning document and says which one wins. Files under `docs/planning/archive/` are history:
-  don't take an open checkbox there as work to do.
+- **The current plan** is [backlog.md](backlog.md), the only backlog. Read its rules before you
+  pick up work, and don't create another one. Files under `docs/legacy/` are history: don't take an
+  open checkbox there as work to do.
 - **How the code fits together:** [ARCHITECTURE.md](ARCHITECTURE.md) (figure model, pipeline,
   trace module contract, ADR index under `docs/adr/`).
 
@@ -130,8 +130,8 @@ is also added by name to `packages/holochart/src/exports.ts` (or `exports-3d.ts`
 
 ## Several agents at once: waves and worktrees
 
-Backlogs group independent items into waves of up to four agents (see "Suggested waves" in the
-current backlog). Items in one wave don't touch the same files.
+Work can run in waves of up to four agents. Items in one wave don't touch the same files; pick them
+from [backlog.md](backlog.md) in its order of work.
 
 - **One worktree per agent**, under `.claude/worktrees/<name>` on its own branch
   (`git worktree add .claude/worktrees/<name> -b <branch>`). Never work in another agent's
@@ -160,5 +160,5 @@ worktree's files never show up in another checkout's checks or searches.
 
 - `pnpm verify` is green and you ran the browser suites it printed.
 - A changeset, updated API reports and baselines are committed with the change if it needs them.
-- The backlog item's checkboxes and notes say what was done and what wasn't.
+- The story in [backlog.md](backlog.md) is deleted if it is finished, or cut down to what is left.
 - Commit messages and PR titles follow [Conventional Commits](CONTRIBUTING.md#branching-and-commits).

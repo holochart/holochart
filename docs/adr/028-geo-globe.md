@@ -143,7 +143,7 @@ thing with depth, lighting and no shader hook.
 
 ## References
 
-- `backlog.md`, GEO8; [spike F](../spikes/f-geo-projection.md), "What it means for GEO2, GEO5
+- `docs/legacy/backlog.md`, GEO8; [spike F](../spikes/f-geo-projection.md), "What it means for GEO2, GEO5
   and GEO8"
 - [ADR-010](010-cpu-spatial-hover-gpu-picking-3d.md), [ADR-025](025-geo-projection-pipeline.md),
   [ADR-026](026-geo-packages-and-bundles.md)

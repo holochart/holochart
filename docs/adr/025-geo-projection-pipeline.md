@@ -146,6 +146,6 @@ Not measured. It would blur lines under zoom and does nothing for trace geometry
 
 - [Spike F: reprojecting a world basemap on every frame](../spikes/f-geo-projection.md),
   `examples/_spikes/f-geo-projection.ts`
-- `backlog.md`, "Before 1.0, epic: geographic charts", decision 2
+- `docs/legacy/backlog.md`, "Before 1.0, epic: geographic charts", decision 2
 - [ADR-006](006-d3-micro-libraries.md), [ADR-008](008-pixel-space-orthographic-2d-camera.md),
   [ADR-011](011-calc-in-web-worker.md), [ADR-024](024-geo-basemap-data.md)

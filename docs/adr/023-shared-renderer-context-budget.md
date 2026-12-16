@@ -141,7 +141,7 @@ be exactly the chart's size, which defeats one buffer for charts of different si
 
 ## References
 
-- `plan.md` E2.16, risk R5; `backlog.md` S2.1; `docs/plotly-parity-backlog.md` PC07
+- `docs/legacy/plan.md` E2.16, risk R5; `docs/legacy/backlog.md` S2.1; `docs/legacy/plotly-parity-backlog.md` PC07
 - [ADR-004](004-one-webgl-context-per-figure.md), [ADR-010](010-cpu-spatial-hover-gpu-picking-3d.md)
 - `tests/interaction/dashboard.spec.ts`: 40 charts drawing, hovering and exporting within the
   budget, pixel-equal to a dedicated context
