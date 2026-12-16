@@ -1,3 +1,5 @@
+import { levelText } from './level-text.ts';
+export { levelText } from './level-text.ts';
 /**
  * The contour renderer shared by `histogram2dcontour` (plan E10.3) and `contour` (E11.2): per
  * `contours.coloring`,
@@ -21,7 +23,6 @@
  * (and the line gaps under them) are placed in px, so they are re-placed after a zoom.
  */
 import {
-  formatNumber,
   localeOf,
   toRGBA,
   type FullTrace,
@@ -242,13 +243,6 @@ export function fillData(calc: ContourCalc, mapping: ZColorMapping, opacity: num
  * chart's, plan E17.6; default en-US).
  * @internal
  */
-export function levelText(level: number, labelformat: unknown, locale?: Locale): string {
-  const format = typeof labelformat === 'string' && labelformat !== '' ? labelformat : undefined;
-  return formatNumber(level, {
-    ...(format ? { tickformat: format } : {}),
-    ...(locale ? { locale } : {}),
-  });
-}
 
 /** One contour line: its level and linear coordinates. */
 interface LinePiece {

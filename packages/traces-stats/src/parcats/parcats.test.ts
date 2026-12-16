@@ -13,7 +13,9 @@ import {
   type HoverContext,
   type TracePlotContext,
 } from '@mk7s/holochart-runtime';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { parcatsRenderer } from './renderer.ts';
+beforeAll(() => parcatsRenderer.preload());
 import { categoryValues, displayPositions, type ParcatsCalc } from './calc.ts';
 import { ParcatsDrag, pressTarget, restylePayload, type ParcatsDragHost } from './drag.ts';
 import { highlightOf } from './hover.ts';

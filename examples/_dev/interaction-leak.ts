@@ -13,6 +13,7 @@ import { placed, uvSphere } from '../_lib/mesh3d-data.ts';
 import { tornado } from '../_lib/streamtube-data.ts';
 import type { ExampleHandle, ExampleMeta } from '../_lib/types.ts';
 import { cubeGrid, sinc3 } from '../_lib/volume-data.ts';
+import { mixedDashboardCycle } from '../_lib/leak-dashboard.ts';
 
 /**
  * Leak test page (backlog S2.6, plan E20.6): one figure per chart family, each in two variants, so
@@ -690,6 +691,7 @@ export interface LeakHook {
    * rounds, `purge(el)` on odd ones. Returns the chart's renderer as it is after the teardown.
    */
   cycle(family: string, shared: boolean, round: number): Promise<Chart['three']['renderer']>;
+  mixedCycle(round: number): ReturnType<typeof mixedDashboardCycle>;
   /**
    * Prototypes of what a chart is made of, for a census of live instances after a forced GC
    * (Chromium's `Runtime.queryObjects`).
@@ -703,6 +705,7 @@ export interface LeakHook {
 declare global {
   interface Window {
     __leak?: LeakHook;
+    __prototypes?: Record<string, object>;
   }
 }
 
@@ -780,6 +783,7 @@ export function run(el: HTMLElement): ExampleHandle {
       cell.remove();
       return renderer;
     },
+    mixedCycle: (round) => mixedDashboardCycle(stage, FAMILIES, round),
     async anchor() {
       if (anchored) return anchored.chart;
       const cell = mount();

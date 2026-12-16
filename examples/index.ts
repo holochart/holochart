@@ -43,7 +43,8 @@ export const exampleIds: readonly string[] = Object.keys(examples);
 
 /** Loads an example module by id; rejects with a descriptive error for unknown or malformed ones. */
 export async function loadExample(id: string): Promise<ExampleModule> {
-  const load = examples[id];
+  // Own ids only: an id such as `constructor` must not reach Object.prototype.
+  const load = Object.hasOwn(examples, id) ? examples[id] : undefined;
   if (!load) throw new Error(`Unknown example "${id}".`);
   const mod = await load();
   if (typeof mod.run !== 'function' || typeof mod.meta !== 'object' || mod.meta === null) {

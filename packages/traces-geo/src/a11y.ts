@@ -1,6 +1,6 @@
 /**
  * Accessibility of the geo traces that loads with the chart's first keyboard focus (backlog S2.14,
- * GEO6; `TraceModule.a11y`, `a11y-loader.ts`).
+ * GEO6; `SyncTraceModule.a11y`, `a11y-loader.ts`).
  *
  * ## Keyboard stops
  *

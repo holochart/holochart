@@ -148,11 +148,7 @@ export function simpleSlot(minDiff: number, halfWidth: number): PriceSlot {
 }
 
 /** Whether two slots place bars identically. */
-export function sameSlot(a: PriceSlot, b: PriceSlot): boolean {
-  return (
-    a.dPos === b.dPos && a.bPos === b.bPos && a.halfWidth === b.halfWidth && a.wHover === b.wHover
-  );
-}
+export { sameSlot } from './slot.ts';
 
 /**
  * Positions, prices and directions of a trace. The direction follows Plotly: close above open
@@ -192,7 +188,14 @@ export function calcPrices(trace: FullTrace, ctx: CalcContext): PriceCalc {
     const p = pos[i]!;
     const o = open[i]!;
     const c = close[i]!;
-    if (![p, o, high[i]!, low[i]!, c].every(Number.isFinite)) continue;
+    if (
+      !Number.isFinite(p) ||
+      !Number.isFinite(o) ||
+      !Number.isFinite(high[i]) ||
+      !Number.isFinite(low[i]) ||
+      !Number.isFinite(c)
+    )
+      continue;
     if (c === o) {
       if (!Number.isNaN(previousClose) && c !== previousClose) up = c > previousClose;
     } else up = c > o;
@@ -227,25 +230,34 @@ export function calcPrices(trace: FullTrace, ctx: CalcContext): PriceCalc {
  * lows and highs with the 5% padding, `padded: true`).
  */
 export function priceExtremes(calc: PriceCalc): TraceExtremes {
-  let x0 = Infinity;
-  let x1 = -Infinity;
-  for (let i = 0; i < calc.length; i++) {
-    const p = calc.pos[i]!;
-    if (p < x0) x0 = p;
-    if (p > x1) x1 = p;
-  }
-  let y0 = Infinity;
-  let y1 = -Infinity;
-  for (const values of [calc.low, calc.high]) {
-    for (let i = 0; i < calc.length; i++) {
-      const v = values[i]!;
-      if (v < y0) y0 = v;
-      if (v > y1) y1 = v;
-    }
-  }
+  const [x0, x1, y0, y1] = PRICE_RANGES.get(calc) ?? priceRanges(calc);
   const pad = calc.slot.dPos;
   return {
-    x: x0 <= x1 ? linearExtremes([x0 - pad, x1 + pad]) : { min: [], max: [] },
-    y: y0 <= y1 ? linearExtremes([y0, y1], 0, { padded: true }) : { min: [], max: [] },
+    x: linearExtremes([x0 - pad, x1 + pad]),
+    y: linearExtremes([y0, y1], 0, { padded: true }),
   };
+}
+
+/** Raw ranges of appended calcs only; values do not retain previous calc objects. */
+export const PRICE_RANGES = new WeakMap<PriceCalc, PriceRanges>();
+export type PriceRanges = [number, number, number, number];
+
+/** Include every position/low/high, including prices of bars that are not drawn. */
+export function priceRanges(
+  calc: PriceCalc,
+  start = 0,
+  ranges: PriceRanges = [Infinity, -Infinity, Infinity, -Infinity],
+): PriceRanges {
+  const columns = [calc.pos, calc.low, calc.high];
+  for (let column = 0; column < 3; column++) {
+    const offset = column ? 2 : 0;
+    const max = offset + 1;
+    const values = columns[column]!;
+    for (let i = start; i < calc.length; i++) {
+      const v = values[i]!;
+      if (v < ranges[offset]) ranges[offset] = v;
+      if (v > ranges[max]!) ranges[max] = v;
+    }
+  }
+  return ranges;
 }

@@ -62,8 +62,7 @@ For a smaller bundle, depend on `@mk7s/holochart-runtime` and register only the 
 ## Builds
 
 The package ships two builds (see
-[ADR-015](https://github.com/holochart/holochart/blob/main/docs/adr/015-tsup-js-tsc-declarations.md));
-the script-tag build comes in two files.
+[ADR-015](https://github.com/holochart/holochart/blob/main/docs/adr/015-tsup-js-tsc-declarations.md)).
 
 | File                            | Format                 | `three`                   | Use it from                    |
 | ------------------------------- | ---------------------- | ------------------------- | ------------------------------ |
@@ -85,17 +84,20 @@ the script-tag build comes in two files.
 jsDelivr version ranges such as `@0.1` skip pre-releases: during the alpha, pin the exact version
 (for example `@0.1.0-alpha.0`).
 
-The IIFE is self-contained: it bundles its own copy of three.js, because three.js no longer ships a
-UMD or global (`window.THREE`) build that a script-tag bundle could rely on. It needs no import map
-and makes no further requests (but for the default font's faces, `dist/fonts/`, on first text). It
-is the whole bundle but for 3D: add the 3D add-on after it for 3D scenes and traces.
+The main script bundles its own copy of three.js and needs no import map. Load the 3D add-on
+after it for 3D scenes and traces. The classic build also requests fonts and feature scripts as
+needed. The first visible `table` or `sankey` trace loads its renderer from `holochart-table.iife.min.js`
+or `holochart-sankey.iife.min.js`. When self-hosting, serve the companion scripts and `fonts/` from
+the same release next to the main script.
 
 The add-on registers the 3D modules into the main script's registry and adds the exports of
-`@mk7s/holochart-traces-3d` (`traces3d`, …) to `window.Holochart`. It contains no three.js, core,
-runtime or render code of its own: it uses the main script's, so load it after the main script,
-from the same version (it throws otherwise). The trade-offs:
+`@mk7s/holochart-traces-3d` (`traces3d`, …) to `window.Holochart`. It uses the main script's
+renderer and shared Three.js classes, and supplies its own light and material constructors.
+Load it after the main script from the same release. Presentation effects fetch
+`holochart-presentation.iife.min.js` on first use. The trade-offs:
 
-- The main script is large (about 2.2 MB minified, 682 kB gzipped; the add-on 31 kB gzipped).
+- The main script is about 2.2 MB minified and 707 kB gzipped. The 3D add-on is about 120 kB
+  gzipped and the presentation script adds 3.5 kB when used.
 - Its three.js is private. Do not mix three.js objects (materials, textures, `Object3D`s) created by
   a separate copy of three.js on the page with Holochart's; `instanceof` checks will fail across the
   two copies. If you need to share three.js with your own code, use the ESM build: with a bundler,

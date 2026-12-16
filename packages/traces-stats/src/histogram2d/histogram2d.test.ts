@@ -1,3 +1,4 @@
+import { calcHistogram2d } from './calc.ts';
 import {
   createScale,
   supplyDefaults,
@@ -103,7 +104,7 @@ function setup(data: Record<string, unknown>[], layout: Record<string, unknown> 
 
 function calcOf(data: Record<string, unknown>[], layout: Record<string, unknown> = {}) {
   const s = setup(data, layout);
-  const calcs = s.fullData.map((t, i) => histogram2d.calc!(t, s.ctx(i)));
+  const calcs = s.fullData.map((t, i) => calcHistogram2d(t, s.ctx(i)));
   return { ...s, calcs, calc: calcs[0]! };
 }
 
@@ -406,7 +407,7 @@ describe('histogram2d colorbar', () => {
     const x = [1, 2, 2, 3, 3, 3];
     const s = setup([{ x, y: x }]);
     expect(histogram2d.colorbar!(s.fullData[0]!, { fullLayout: s.fullLayout })).toBeNull();
-    const calc = histogram2d.calc!(s.fullData[0]!, s.ctx(0));
+    const calc = calcHistogram2d(s.fullData[0]!, s.ctx(0));
     expect(recordedZExtent(s.fullData[0]!)).toEqual(calc.zExtent);
     const spec = histogram2d.colorbar!(s.fullData[0]!, { fullLayout: s.fullLayout });
     expect(spec).not.toBeNull();

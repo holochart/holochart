@@ -19,14 +19,21 @@
  * Keep this interface stable: the runtime and every trace build on it. Additions are fine.
  */
 import type { FullAxis } from '../defaults/types.ts';
+import type { NumericScaleModule } from './registry.ts';
 import type { BreakMap } from './breaks.ts';
 
 /** @experimental */
-export type AxisType = 'linear' | 'log' | 'date' | 'category' | 'multicategory';
+export type NativeAxisType = 'linear' | 'log' | 'date' | 'category' | 'multicategory';
+/** @experimental */
+export type BuiltinAxisType = NativeAxisType | 'symlog' | 'sqrt' | 'logit';
+/** @experimental */
+export type AxisType = BuiltinAxisType | (string & {});
 
 /** @internal */
 export interface ScaleOptions {
   type: AxisType;
+  /** Captured definition used by derived raw scales after registry changes. @internal */
+  definition?: Readonly<NumericScaleModule>;
   /** Initial range in linear space. Default [0, 1]. */
   range?: readonly [number, number];
   /** Axis length in CSS px. Default 1. */
@@ -44,8 +51,8 @@ export interface ScaleOptions {
    */
   onWarning?: (message: string) => void;
   /**
-   * Range breaks (`createBreakMap`) of a `date` or `linear` axis: linear space becomes the
-   * compressed space (see above). Ignored on other types.
+   * Range breaks (`createBreakMap`) of a date, linear or registered numeric axis: linear space becomes the
+   * compressed space (see above). Numeric-plugin bounds and widths are supplied in data units.
    */
   breaks?: BreakMap;
 }
@@ -53,6 +60,8 @@ export interface ScaleOptions {
 /** @experimental */
 export interface Scale {
   readonly type: AxisType;
+  /** Captured numeric plugin definition; undefined for the native mappings. */
+  readonly definition?: Readonly<NumericScaleModule>;
   /** Data value → linear coordinate; NaN when not representable (≤ 0 on log, unknown category). */
   d2l(value: unknown): number;
   /** Fast path for whole data arrays (typed arrays stay allocation-free when `out` is given). */
@@ -90,7 +99,7 @@ export interface Scale {
   readonly categories: readonly string[];
   /** `[group, item]` categories of a `multicategory` axis; empty for other types. */
   readonly multicategories: readonly (readonly [string, string])[];
-  /** Range breaks of a `date` / `linear` axis (linear space is compressed); else undefined. */
+  /** Range breaks (linear space is compressed); undefined when no breaks apply. */
   readonly breaks: BreakMap | undefined;
 }
 

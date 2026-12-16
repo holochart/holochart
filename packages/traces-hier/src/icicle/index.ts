@@ -12,19 +12,19 @@
  *
  * Deferred: transitions of `level` changes made by `animate` / `react`.
  */
-import type { TraceModule } from '@mk7s/holochart-runtime';
+import type { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { coloraxisLayoutSchema } from '@mk7s/holochart-traces-basic';
 import { hierarchyColorbar } from '../hierarchy/colors.ts';
 import { describeHierarchy } from '../hierarchy/describe.ts';
 import { calcRects, type RectCalc } from '../treemap/geometry.ts';
 import { rectA11y, rectHoverPoints } from '../treemap/hover.ts';
 import { rectCrossTraceLayout } from '../treemap/layout.ts';
-import { rectRenderer } from '../treemap/plot.ts';
+import { rectRenderer } from '../treemap/renderer.ts';
 import { icicleAttributes, icicleLayoutAttributes } from './attributes.ts';
 import { supplyIcicleDefaults, supplyIcicleLayoutDefaults } from './defaults.ts';
 import { icicleCells } from './partition.ts';
 
-export const icicle: TraceModule<RectCalc, typeof icicleAttributes.children> = {
+export const icicle: SyncTraceModule<RectCalc, typeof icicleAttributes.children> = {
   type: 'icicle',
   categories: ['domain', 'icicle'],
   schema: icicleAttributes,

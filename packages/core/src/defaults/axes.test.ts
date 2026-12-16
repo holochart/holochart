@@ -14,6 +14,25 @@ const run = (figure: AnyFigure) => supplyDefaults(figure, fixtureRegistry(), qui
 const xaxis = (figure: AnyFigure): FullAxis => run(figure).fullLayout.xaxis as FullAxis;
 const yaxis = (figure: AnyFigure): FullAxis => run(figure).fullLayout.yaxis as FullAxis;
 
+describe('insiderange defaults', () => {
+  it('uses complete inside ranges when there is no explicit range', () => {
+    const insiderange = ['2024-02-01', '2024-05-01'];
+    const { fullLayout } = run({ layout: { xaxis: { type: 'date', insiderange } } });
+    expect(fullLayout.xaxis).toMatchObject({ range: insiderange, autorange: false });
+    expect(fullLayout._insideRangeAxes).toEqual(['x']);
+  });
+
+  it.each([
+    { range: [3, 5], insiderange: [0, 10] },
+    { type: 'log', insiderange: [0, 10] },
+    { insiderange: [null, 10] },
+  ])('keeps the usual range defaults for %j', (xaxis) => {
+    const { fullLayout } = run({ layout: { xaxis } });
+    expect(fullLayout._insideRangeAxes).toBeUndefined();
+    expect(fullLayout.xaxis?.range).toEqual('range' in xaxis ? xaxis.range : undefined);
+  });
+});
+
 describe('autoType (Plotly rules)', () => {
   it('detects multicategory from two-level arrays unless disabled', () => {
     expect(
@@ -65,6 +84,34 @@ describe('autoType (Plotly rules)', () => {
     expect(autoType(long)).toBe('category');
     const dates = Array.from({ length: 5000 }, (_, i) => new Date(i * 86_400_000));
     expect(autoType(dates)).toBe('date');
+  });
+  it('types huge native numeric matrices without flattening or spreading their rows', () => {
+    const row = new Float64Array(200_000);
+    expect(autoType([row, row], { noMultiCategory: true })).toBe('linear');
+    expect(autoType([row, row])).toBe('multicategory');
+    expect(
+      autoType([new Float32Array([NaN, Infinity]), null, new Int32Array([1, 2])], {
+        noMultiCategory: true,
+      }),
+    ).toBe('linear');
+    expect(autoType([new BigInt64Array([1n, 2n])], { noMultiCategory: true })).toBe('linear');
+  });
+  it('flattens huge ordinary rows without exceeding the argument limit', () => {
+    const row = Array.from({ length: 200_000 }, () => '2024-01-01');
+    expect(autoType([row], { noMultiCategory: true })).toBe('date');
+    expect(autoType([row, row])).toBe('multicategory');
+  });
+  it('keeps mixed matrix and custom typed-iterator detection unchanged', () => {
+    const numeric = new Float64Array([1]);
+    expect(autoType([numeric, ['a', 'b', 'c']], { noMultiCategory: true })).toBe('category');
+    Object.defineProperty(numeric, Symbol.iterator, {
+      value: function* () {
+        yield '2024-01-01';
+        yield '2024-02-01';
+        yield '2024-03-01';
+      },
+    });
+    expect(autoType([numeric], { noMultiCategory: true })).toBe('date');
   });
 });
 

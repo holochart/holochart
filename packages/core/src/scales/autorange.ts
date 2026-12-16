@@ -17,8 +17,9 @@
  * - results are always finite with distinct ends, where Plotly can return NaN or an empty range
  *   for contradictory options.
  */
+import { isArrayLike } from '../data/array-like.ts';
 import { EPOCH_2000, ONEDAY, incrementMonth } from './date-math.ts';
-import { cleanNumber } from './scale.ts';
+import { cleanNumber } from './factory.ts';
 import type { AxisExtremes, Autorange, ExtremePoint, Scale } from './types.ts';
 
 /** Plotly's `FP_SAFE`: data beyond this magnitude is treated as junk (it would overflow pads). */
@@ -152,9 +153,10 @@ export function findExtremes(
     scale.type === 'category' || scale.type === 'multicategory' ? scale.d2lArray(values) : values;
   const toC = (v: unknown): number => {
     if (typeof v === 'number') return v;
-    return isLog ? cleanNumber(v) : scale.d2l(v);
+    return isLog || scale.definition ? cleanNumber(v) : scale.d2l(v);
   };
-  const c2l = (c: number): number => (isLog ? (c > 0 ? Math.log10(c) : NaN) : c);
+  const c2l = (c: number): number =>
+    scale.definition ? scale.d2l(c) : isLog ? (c > 0 ? Math.log10(c) : NaN) : c;
 
   const addItem = (c: number, i: number): void => {
     if (!Number.isFinite(c)) return;
@@ -254,10 +256,6 @@ interface AxisView {
 
 function isSet(v: unknown): boolean {
   return v !== undefined && v !== null;
-}
-
-function isArrayLike(v: unknown): v is ArrayLike<unknown> {
-  return Array.isArray(v) || (ArrayBuffer.isView(v) && !(v instanceof DataView));
 }
 
 /** `axis.range` in linear space; NaN for missing (`null`) or invalid ends. */

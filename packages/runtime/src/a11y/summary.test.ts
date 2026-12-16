@@ -209,6 +209,121 @@ describe('other insights (E17.2)', () => {
       'Heat: values range from 1 to 9. The highest value, 9, is at b, r2; the lowest, 1, at a, r1. Highest average by row: r2 (6.5); by column: b (5.5).',
     );
   });
+  it('keeps grid averages and tie order with gaps and non-finite values (property)', () => {
+    fc.assert(
+      fc.property(
+        fc.array(
+          fc.oneof(
+            fc.integer({ min: -20, max: 20 }),
+            fc.constant(NaN),
+            fc.constant(Infinity),
+            fc.constant(-Infinity),
+          ),
+          { minLength: 12, maxLength: 12 },
+        ),
+        (values) => {
+          const grid: TraceInsight = {
+            kind: 'grid',
+            nx: 4,
+            ny: 3,
+            z: new Float64Array(values),
+            xText: (i) => `c${i}`,
+            yText: (j) => `r${j}`,
+            formatValue: String,
+          };
+          const text = say(grid, 'Heat');
+          if (!values.some(Number.isFinite)) {
+            expect(text).toBe('Heat has no values.');
+            return;
+          }
+          const mean = (v: number[]) => {
+            const finite = v.filter(Number.isFinite);
+            return finite.length ? finite.reduce((a, b) => a + b, 0) / finite.length : -Infinity;
+          };
+          const rows = [0, 1, 2].map((j) => mean(values.slice(j * 4, j * 4 + 4))),
+            columns = [0, 1, 2, 3].map((i) => mean([values[i]!, values[4 + i]!, values[8 + i]!]));
+          const row = rows.indexOf(Math.max(...rows)),
+            column = columns.indexOf(Math.max(...columns));
+          expect(text).toContain(
+            `Highest average by row: r${row} (${rows[row]}); by column: c${column} (${columns[column]}).`,
+          );
+          expect(say(grid, 'Heat')).toBe(text);
+        },
+      ),
+    );
+  });
+  it('matches complete calc statistics against a scan, including overflow and tie order (property)', () => {
+    fc.assert(
+      fc.property(
+        fc.array(
+          fc.oneof(
+            fc.integer({ min: -20, max: 20 }),
+            fc.constant(-0),
+            fc.constant(1e308),
+            fc.constant(-1e308),
+          ),
+          { minLength: 12, maxLength: 12 },
+        ),
+        (values) => {
+          const grid = {
+            kind: 'grid' as const,
+            nx: 4,
+            ny: 3,
+            z: new Float64Array(values),
+            xText: (i: number) => `c${i}`,
+            yText: (j: number) => `r${j}`,
+            formatValue: String,
+          };
+          const expected = say(grid, 'Heat');
+          const accelerated = {
+            ...grid,
+            z: new Float64Array(values),
+            statistics: {
+              finite: 12,
+              minAt: values.indexOf(Math.min(...values)),
+              maxAt: values.indexOf(Math.max(...values)),
+            },
+          };
+          expect(say(accelerated, 'Heat')).toBe(expected);
+          expect(say(accelerated, 'Heat')).toBe(expected);
+        },
+      ),
+    );
+  });
+  it('falls back for incomplete statistics, invalid extrema and incompatible dimensions', () => {
+    const values = [1, 2, 3, 4];
+    const grid = {
+      kind: 'grid' as const,
+      nx: 2,
+      ny: 2,
+      z: values,
+      xText: String,
+      yText: String,
+      formatValue: String,
+    };
+    const expected = say(grid, 'Heat');
+    for (const statistics of [
+      { finite: 3, minAt: 0, maxAt: 3 },
+      { finite: 4, minAt: -1, maxAt: 3 },
+      { finite: 4, minAt: 0.5, maxAt: 3 },
+      { finite: 4, minAt: 0, maxAt: 4 },
+    ])
+      expect(say({ ...grid, z: new Float64Array(values), statistics }, 'Heat')).toBe(expected);
+    expect(
+      say(
+        {
+          ...grid,
+          z: new Float64Array([...values, 5]),
+          statistics: { finite: 4, minAt: 0, maxAt: 3 },
+        },
+        'Heat',
+      ),
+    ).toBe(expected);
+    const gaps = { ...grid, z: [NaN, 2, 3, 4] };
+    expect(
+      say({ ...gaps, z: gaps.z.slice(), statistics: { finite: 4, minAt: 0, maxAt: 3 } }, 'Heat'),
+    ).toBe(say(gaps, 'Heat'));
+  });
 
   it('describes the change of prices from the first open to the last close', () => {
     const prices: TraceInsight = {

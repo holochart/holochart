@@ -42,7 +42,8 @@ export interface TickLabelLayout {
 const DEG = Math.PI / 180;
 
 function stripTags(line: string): string {
-  return line.replace(/<[^>]*>/g, '');
+  // `[^<>]`, not `[^>]`: a run of `<` with no `>` would be rescanned from every `<`.
+  return line.replace(/<[^<>]*>/g, '');
 }
 
 /**

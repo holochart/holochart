@@ -1,0 +1,598 @@
+{
+  "date": "2026-10-12",
+  "scope": "Shared-renderer buffer ownership and fifty-cycle heap checks; dedicated texture-listener leaks and mixed-dashboard acceptance remain open.",
+  "renderer": "Chromium configured with ANGLE/SwiftShader",
+  "source": "2f42238 with uncommitted Track B/C work",
+  "commands": {
+    "smoke": "LEAK_CYCLES=2 pnpm exec playwright test -c tests/interaction/playwright.config.ts leak.spec.ts -g \"\\(shared\\)\"",
+    "tenRounds": "LEAK_CYCLES=10 pnpm exec playwright test -c tests/interaction/playwright.config.ts leak.spec.ts -g \"splom \\(shared\\)|cartesian \\(shared\\)|scene \\(shared\\)\"",
+    "fiftyRounds": "LEAK_CYCLES=50 pnpm exec playwright test -c tests/interaction/playwright.config.ts leak.spec.ts -g \"splom \\(shared\\)|cartesian \\(shared\\)\""
+  },
+  "initialSweep": {
+    "cases": 24,
+    "passed": 23,
+    "failed": "splom/shared: two 160-byte column buffers left per cycle; diagnostic identified columns instead of text attributes."
+  },
+  "afterMatrixFix": {
+    "tenRoundCasesPassed": 3
+  },
+  "finalFiftyRoundChecks": [
+    {
+      "title": "cartesian (shared): 50 create/update/destroy rounds leak nothing",
+      "project": "chromium-swiftshader",
+      "status": "passed",
+      "durationMs": 77922,
+      "annotations": [
+        {
+          "type": "heap",
+          "description": "32968 bytes per round (33459140 \u2192 35107520)"
+        }
+      ],
+      "resources": {
+        "cycles": 50,
+        "start": {
+          "counts": {
+            "dom": 1103,
+            "listeners.button:click": 5,
+            "listeners.canvas:pointercancel": 1,
+            "listeners.canvas:pointerdown": 1,
+            "listeners.canvas:pointerleave": 1,
+            "listeners.canvas:pointermove": 1,
+            "listeners.canvas:pointerup": 1,
+            "listeners.canvas:wheel": 1,
+            "listeners.div:keydown": 1,
+            "listeners.fonts:loadingdone": 1,
+            "listeners.media:change": 2,
+            "listeners.select:change": 2,
+            "listeners.window:__playwright_global_listeners_check__": 1,
+            "listeners.window:auxclick": 1,
+            "listeners.window:beforeunload": 1,
+            "listeners.window:click": 1,
+            "listeners.window:contextmenu": 1,
+            "listeners.window:dblclick": 1,
+            "listeners.window:error": 1,
+            "listeners.window:keydown": 1,
+            "listeners.window:mousedown": 1,
+            "listeners.window:mousemove": 1,
+            "listeners.window:mouseup": 1,
+            "listeners.window:pointerdown": 1,
+            "listeners.window:pointerup": 1,
+            "listeners.window:popstate": 1,
+            "listeners.window:touchcancel": 1,
+            "listeners.window:touchend": 1,
+            "listeners.window:touchstart": 1,
+            "listeners.window:unhandledrejection": 1,
+            "observers.ResizeObserver": 0,
+            "observers.MutationObserver": 1,
+            "observers.IntersectionObserver": 1,
+            "contexts": 2,
+            "memory.geometries": 6,
+            "memory.textures": 2,
+            "memory.programs": 3,
+            "gl.buffers": 36,
+            "gl.textures": 6,
+            "gl.programs": 3,
+            "gl.shaders": 0,
+            "gl.framebuffers": 3,
+            "gl.renderbuffers": 0,
+            "gl.vertexArrays": 6,
+            "live.object3d": 78,
+            "live.geometry": 43,
+            "live.material": 37,
+            "live.texture": 24,
+            "live.renderTarget": 3,
+            "live.canvas": 4,
+            "live.element": 1137,
+            "live.chart": 1,
+            "live.renderer": 1,
+            "destroyed.contextsKept": 0,
+            "destroyed.geometries": 0,
+            "destroyed.textures": 0,
+            "destroyed.programs": 0
+          },
+          "used": 33459140
+        },
+        "middle": {
+          "counts": {
+            "dom": 1103,
+            "listeners.button:click": 5,
+            "listeners.canvas:pointercancel": 1,
+            "listeners.canvas:pointerdown": 1,
+            "listeners.canvas:pointerleave": 1,
+            "listeners.canvas:pointermove": 1,
+            "listeners.canvas:pointerup": 1,
+            "listeners.canvas:wheel": 1,
+            "listeners.div:keydown": 1,
+            "listeners.fonts:loadingdone": 1,
+            "listeners.media:change": 2,
+            "listeners.select:change": 2,
+            "listeners.window:__playwright_global_listeners_check__": 1,
+            "listeners.window:auxclick": 1,
+            "listeners.window:beforeunload": 1,
+            "listeners.window:click": 1,
+            "listeners.window:contextmenu": 1,
+            "listeners.window:dblclick": 1,
+            "listeners.window:error": 1,
+            "listeners.window:keydown": 1,
+            "listeners.window:mousedown": 1,
+            "listeners.window:mousemove": 1,
+            "listeners.window:mouseup": 1,
+            "listeners.window:pointerdown": 1,
+            "listeners.window:pointerup": 1,
+            "listeners.window:popstate": 1,
+            "listeners.window:touchcancel": 1,
+            "listeners.window:touchend": 1,
+            "listeners.window:touchstart": 1,
+            "listeners.window:unhandledrejection": 1,
+            "observers.ResizeObserver": 0,
+            "observers.MutationObserver": 1,
+            "observers.IntersectionObserver": 1,
+            "contexts": 2,
+            "memory.geometries": 6,
+            "memory.textures": 2,
+            "memory.programs": 3,
+            "gl.buffers": 36,
+            "gl.textures": 6,
+            "gl.programs": 3,
+            "gl.shaders": 0,
+            "gl.framebuffers": 3,
+            "gl.renderbuffers": 0,
+            "gl.vertexArrays": 6,
+            "live.object3d": 78,
+            "live.geometry": 43,
+            "live.material": 37,
+            "live.texture": 24,
+            "live.renderTarget": 3,
+            "live.canvas": 4,
+            "live.element": 1137,
+            "live.chart": 1,
+            "live.renderer": 1,
+            "destroyed.contextsKept": 0,
+            "destroyed.geometries": 0,
+            "destroyed.textures": 0,
+            "destroyed.programs": 0
+          },
+          "used": 35089200
+        },
+        "end": {
+          "counts": {
+            "dom": 1103,
+            "listeners.button:click": 5,
+            "listeners.canvas:pointercancel": 1,
+            "listeners.canvas:pointerdown": 1,
+            "listeners.canvas:pointerleave": 1,
+            "listeners.canvas:pointermove": 1,
+            "listeners.canvas:pointerup": 1,
+            "listeners.canvas:wheel": 1,
+            "listeners.div:keydown": 1,
+            "listeners.fonts:loadingdone": 1,
+            "listeners.media:change": 2,
+            "listeners.select:change": 2,
+            "listeners.window:__playwright_global_listeners_check__": 1,
+            "listeners.window:auxclick": 1,
+            "listeners.window:beforeunload": 1,
+            "listeners.window:click": 1,
+            "listeners.window:contextmenu": 1,
+            "listeners.window:dblclick": 1,
+            "listeners.window:error": 1,
+            "listeners.window:keydown": 1,
+            "listeners.window:mousedown": 1,
+            "listeners.window:mousemove": 1,
+            "listeners.window:mouseup": 1,
+            "listeners.window:pointerdown": 1,
+            "listeners.window:pointerup": 1,
+            "listeners.window:popstate": 1,
+            "listeners.window:touchcancel": 1,
+            "listeners.window:touchend": 1,
+            "listeners.window:touchstart": 1,
+            "listeners.window:unhandledrejection": 1,
+            "observers.ResizeObserver": 0,
+            "observers.MutationObserver": 1,
+            "observers.IntersectionObserver": 1,
+            "contexts": 2,
+            "memory.geometries": 6,
+            "memory.textures": 2,
+            "memory.programs": 3,
+            "gl.buffers": 36,
+            "gl.textures": 6,
+            "gl.programs": 3,
+            "gl.shaders": 0,
+            "gl.framebuffers": 3,
+            "gl.renderbuffers": 0,
+            "gl.vertexArrays": 6,
+            "live.object3d": 78,
+            "live.geometry": 43,
+            "live.material": 37,
+            "live.texture": 24,
+            "live.renderTarget": 3,
+            "live.canvas": 4,
+            "live.element": 1137,
+            "live.chart": 1,
+            "live.renderer": 1,
+            "destroyed.contextsKept": 0,
+            "destroyed.geometries": 0,
+            "destroyed.textures": 0,
+            "destroyed.programs": 0
+          },
+          "used": 35107520
+        }
+      }
+    },
+    {
+      "title": "splom (shared): 50 create/update/destroy rounds leak nothing",
+      "project": "chromium-swiftshader",
+      "status": "passed",
+      "durationMs": 23243,
+      "annotations": [
+        {
+          "type": "heap",
+          "description": "31027 bytes per round (31416044 \u2192 32967416)"
+        }
+      ],
+      "resources": {
+        "cycles": 50,
+        "start": {
+          "counts": {
+            "dom": 1102,
+            "listeners.button:click": 5,
+            "listeners.canvas:pointercancel": 1,
+            "listeners.canvas:pointerdown": 1,
+            "listeners.canvas:pointerleave": 1,
+            "listeners.canvas:pointermove": 1,
+            "listeners.canvas:pointerup": 1,
+            "listeners.canvas:wheel": 1,
+            "listeners.div:keydown": 1,
+            "listeners.fonts:loadingdone": 1,
+            "listeners.media:change": 2,
+            "listeners.select:change": 2,
+            "listeners.window:__playwright_global_listeners_check__": 1,
+            "listeners.window:auxclick": 1,
+            "listeners.window:beforeunload": 1,
+            "listeners.window:click": 1,
+            "listeners.window:contextmenu": 1,
+            "listeners.window:dblclick": 1,
+            "listeners.window:error": 1,
+            "listeners.window:keydown": 1,
+            "listeners.window:mousedown": 1,
+            "listeners.window:mousemove": 1,
+            "listeners.window:mouseup": 1,
+            "listeners.window:pointerdown": 1,
+            "listeners.window:pointerup": 1,
+            "listeners.window:popstate": 1,
+            "listeners.window:touchcancel": 1,
+            "listeners.window:touchend": 1,
+            "listeners.window:touchstart": 1,
+            "listeners.window:unhandledrejection": 1,
+            "observers.ResizeObserver": 0,
+            "observers.MutationObserver": 1,
+            "observers.IntersectionObserver": 1,
+            "contexts": 2,
+            "memory.geometries": 6,
+            "memory.textures": 2,
+            "memory.programs": 3,
+            "gl.buffers": 36,
+            "gl.textures": 6,
+            "gl.programs": 3,
+            "gl.shaders": 0,
+            "gl.framebuffers": 3,
+            "gl.renderbuffers": 0,
+            "gl.vertexArrays": 6,
+            "live.object3d": 78,
+            "live.geometry": 43,
+            "live.material": 37,
+            "live.texture": 24,
+            "live.renderTarget": 3,
+            "live.canvas": 4,
+            "live.element": 1136,
+            "live.chart": 1,
+            "live.renderer": 1,
+            "destroyed.contextsKept": 0,
+            "destroyed.geometries": 0,
+            "destroyed.textures": 0,
+            "destroyed.programs": 0
+          },
+          "used": 31416044
+        },
+        "middle": {
+          "counts": {
+            "dom": 1102,
+            "listeners.button:click": 5,
+            "listeners.canvas:pointercancel": 1,
+            "listeners.canvas:pointerdown": 1,
+            "listeners.canvas:pointerleave": 1,
+            "listeners.canvas:pointermove": 1,
+            "listeners.canvas:pointerup": 1,
+            "listeners.canvas:wheel": 1,
+            "listeners.div:keydown": 1,
+            "listeners.fonts:loadingdone": 1,
+            "listeners.media:change": 2,
+            "listeners.select:change": 2,
+            "listeners.window:__playwright_global_listeners_check__": 1,
+            "listeners.window:auxclick": 1,
+            "listeners.window:beforeunload": 1,
+            "listeners.window:click": 1,
+            "listeners.window:contextmenu": 1,
+            "listeners.window:dblclick": 1,
+            "listeners.window:error": 1,
+            "listeners.window:keydown": 1,
+            "listeners.window:mousedown": 1,
+            "listeners.window:mousemove": 1,
+            "listeners.window:mouseup": 1,
+            "listeners.window:pointerdown": 1,
+            "listeners.window:pointerup": 1,
+            "listeners.window:popstate": 1,
+            "listeners.window:touchcancel": 1,
+            "listeners.window:touchend": 1,
+            "listeners.window:touchstart": 1,
+            "listeners.window:unhandledrejection": 1,
+            "observers.ResizeObserver": 0,
+            "observers.MutationObserver": 1,
+            "observers.IntersectionObserver": 1,
+            "contexts": 2,
+            "memory.geometries": 6,
+            "memory.textures": 2,
+            "memory.programs": 3,
+            "gl.buffers": 36,
+            "gl.textures": 6,
+            "gl.programs": 3,
+            "gl.shaders": 0,
+            "gl.framebuffers": 3,
+            "gl.renderbuffers": 0,
+            "gl.vertexArrays": 6,
+            "live.object3d": 78,
+            "live.geometry": 43,
+            "live.material": 37,
+            "live.texture": 24,
+            "live.renderTarget": 3,
+            "live.canvas": 4,
+            "live.element": 1136,
+            "live.chart": 1,
+            "live.renderer": 1,
+            "destroyed.contextsKept": 0,
+            "destroyed.geometries": 0,
+            "destroyed.textures": 0,
+            "destroyed.programs": 0
+          },
+          "used": 33052588
+        },
+        "end": {
+          "counts": {
+            "dom": 1102,
+            "listeners.button:click": 5,
+            "listeners.canvas:pointercancel": 1,
+            "listeners.canvas:pointerdown": 1,
+            "listeners.canvas:pointerleave": 1,
+            "listeners.canvas:pointermove": 1,
+            "listeners.canvas:pointerup": 1,
+            "listeners.canvas:wheel": 1,
+            "listeners.div:keydown": 1,
+            "listeners.fonts:loadingdone": 1,
+            "listeners.media:change": 2,
+            "listeners.select:change": 2,
+            "listeners.window:__playwright_global_listeners_check__": 1,
+            "listeners.window:auxclick": 1,
+            "listeners.window:beforeunload": 1,
+            "listeners.window:click": 1,
+            "listeners.window:contextmenu": 1,
+            "listeners.window:dblclick": 1,
+            "listeners.window:error": 1,
+            "listeners.window:keydown": 1,
+            "listeners.window:mousedown": 1,
+            "listeners.window:mousemove": 1,
+            "listeners.window:mouseup": 1,
+            "listeners.window:pointerdown": 1,
+            "listeners.window:pointerup": 1,
+            "listeners.window:popstate": 1,
+            "listeners.window:touchcancel": 1,
+            "listeners.window:touchend": 1,
+            "listeners.window:touchstart": 1,
+            "listeners.window:unhandledrejection": 1,
+            "observers.ResizeObserver": 0,
+            "observers.MutationObserver": 1,
+            "observers.IntersectionObserver": 1,
+            "contexts": 2,
+            "memory.geometries": 6,
+            "memory.textures": 2,
+            "memory.programs": 3,
+            "gl.buffers": 36,
+            "gl.textures": 6,
+            "gl.programs": 3,
+            "gl.shaders": 0,
+            "gl.framebuffers": 3,
+            "gl.renderbuffers": 0,
+            "gl.vertexArrays": 6,
+            "live.object3d": 78,
+            "live.geometry": 43,
+            "live.material": 37,
+            "live.texture": 24,
+            "live.renderTarget": 3,
+            "live.canvas": 4,
+            "live.element": 1136,
+            "live.chart": 1,
+            "live.renderer": 1,
+            "destroyed.contextsKept": 0,
+            "destroyed.geometries": 0,
+            "destroyed.textures": 0,
+            "destroyed.programs": 0
+          },
+          "used": 32967416
+        }
+      }
+    }
+  ],
+  "verification": {
+    "fullSuiteCheckpoint": {
+      "tests": 9101,
+      "files": 653,
+      "coverageGates": "passed"
+    },
+    "finalAdapterFocusedTests": {
+      "tests": 300,
+      "files": 22
+    },
+    "apiReports": 21,
+    "bundleKB": {
+      "fullInitial": 527.615,
+      "fullWorkingRoomLimit": 528.65,
+      "script": 699.304,
+      "scriptLimit": 699.5,
+      "lazyTextEngine": 46.073
+    },
+    "visualChecks": {
+      "passed": 7,
+      "skipped": 2
+    },
+    "finalChangedCoverage": {
+      "tests": 300,
+      "files": 22,
+      "metrics": {
+        "total": {
+          "lines": {
+            "total": 237,
+            "covered": 232,
+            "skipped": 0,
+            "pct": 97.89
+          },
+          "statements": {
+            "total": 273,
+            "covered": 262,
+            "skipped": 0,
+            "pct": 95.97
+          },
+          "functions": {
+            "total": 59,
+            "covered": 58,
+            "skipped": 0,
+            "pct": 98.3
+          },
+          "branches": {
+            "total": 116,
+            "covered": 106,
+            "skipped": 0,
+            "pct": 91.37
+          },
+          "branchesTrue": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "/Users/sanjee/projects/holochart/packages/render/src/markers/matrix.ts": {
+          "lines": {
+            "total": 206,
+            "covered": 201,
+            "skipped": 0,
+            "pct": 97.57
+          },
+          "functions": {
+            "total": 46,
+            "covered": 45,
+            "skipped": 0,
+            "pct": 97.82
+          },
+          "statements": {
+            "total": 235,
+            "covered": 224,
+            "skipped": 0,
+            "pct": 95.31
+          },
+          "branches": {
+            "total": 102,
+            "covered": 92,
+            "skipped": 0,
+            "pct": 90.19
+          }
+        },
+        "/Users/sanjee/projects/holochart/packages/render/src/primitives/text-buffers.ts": {
+          "lines": {
+            "total": 10,
+            "covered": 10,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 3,
+            "covered": 3,
+            "skipped": 0,
+            "pct": 100
+          },
+          "statements": {
+            "total": 13,
+            "covered": 13,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 8,
+            "covered": 8,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "/Users/sanjee/projects/holochart/packages/render/src/primitives/text-engine.ts": {
+          "lines": {
+            "total": 17,
+            "covered": 17,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 8,
+            "covered": 8,
+            "skipped": 0,
+            "pct": 100
+          },
+          "statements": {
+            "total": 21,
+            "covered": 21,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "/Users/sanjee/projects/holochart/packages/render/src/primitives/text-runtime.ts": {
+          "lines": {
+            "total": 4,
+            "covered": 4,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 2,
+            "covered": 2,
+            "skipped": 0,
+            "pct": 100
+          },
+          "statements": {
+            "total": 4,
+            "covered": 4,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      }
+    },
+    "finalEmptyMatrixBrowser": {
+      "family": "splom/shared",
+      "cycles": 10,
+      "passed": true
+    }
+  },
+  "notes": [
+    "The final empty-matrix ownership cleanup adds a unit case after the full-suite checkpoint; focused coverage and a SPLOM browser rerun verify it.",
+    "Heap budget success does not prove baseline heap: the fifty-round checks grow 31027\u201332968 bytes per cycle.",
+    "Seven scatter/SPLOM/mixed-subplot visual baselines pass; two interaction/performance examples are explicitly excluded."
+  ]
+}

@@ -7,9 +7,12 @@
  *   pnpm bench:gpu --runs 5 --dpr 2        more runs, retina pixel ratio
  *   pnpm bench:gpu --note "…"              add a note to the report (e.g. what else was running)
  *   pnpm bench:gpu --only heatmap --profile  also print where each mount spends its CPU time
+ *   pnpm bench:gpu --only startup --only heatmap --mount-only --interleave
  *
  * Options: `--runs N` (3), `--duration MS` per sweep (3000), `--warmup MS` (500), `--dpr N` (1),
  * `--port N` for the sandbox dev server (5721, or BENCH_PORT), `--out DIR` (docs/perf).
+ * Repeat `--only` for several filters. `--mount-only` omits sweeps; `--interleave` alternates
+ * scenario order each round. `--profile` also persists separate CPU-profile rows in the JSON.
  *
  * Starts the sandbox's Vite dev server (like the visual and interaction suites), launches
  * Playwright's headless Chromium with hardware GL, checks with `WEBGL_debug_renderer_info` that
@@ -25,7 +28,7 @@ import { parseArgs } from 'node:util';
 import { chromium, type Browser } from '@playwright/test';
 import * as prettier from 'prettier';
 import { openExample } from '../../../tests/visual/harness.ts';
-import { formatProfile, startProfile } from './profile.ts';
+import { formatProfile, startProfile, type ProfileResult } from './profile.ts';
 import { evaluate, renderMarkdown, type Machine, type Report } from './report.ts';
 import { SCENARIOS, type Scenario } from './scenarios.ts';
 import type { RunOptions, RunResult } from './types.ts';
@@ -38,7 +41,7 @@ const SOFTWARE_GL = /swiftshader|llvmpipe|softpipe|software|basic render/i;
 
 const { values: args } = parseArgs({
   options: {
-    only: { type: 'string' },
+    only: { type: 'string', multiple: true },
     runs: { type: 'string', default: '3' },
     duration: { type: 'string', default: '3000' },
     warmup: { type: 'string', default: '500' },
@@ -47,6 +50,8 @@ const { values: args } = parseArgs({
     out: { type: 'string', default: path.join(REPO_ROOT, 'docs/perf') },
     note: { type: 'string', multiple: true, default: [] },
     profile: { type: 'boolean', default: false },
+    'mount-only': { type: 'boolean', default: false },
+    interleave: { type: 'boolean', default: false },
   },
 });
 
@@ -160,7 +165,11 @@ const RELOADED = /Execution context was destroyed|navigation/i;
  * One measurement of `scenario` in a fresh browser; retried when Vite reloads the page. With
  * `profile`, the mount alone runs under the CPU profiler and its breakdown is printed.
  */
-async function runOnce(scenario: Scenario, profile = false): Promise<RunResult> {
+async function runOnce(
+  scenario: Scenario,
+  profile = false,
+  recordProfile?: (result: ProfileResult) => void,
+): Promise<RunResult> {
   const options: RunOptions = {
     example: scenario.example,
     drive: scenario.drive,
@@ -169,7 +178,7 @@ async function runOnce(scenario: Scenario, profile = false): Promise<RunResult> 
     ...(scenario.perfGlobal ? { perfGlobal: scenario.perfGlobal } : {}),
     warmupMs: WARMUP_MS,
     durationMs: DURATION_MS,
-    ...(profile ? { mountOnly: true } : {}),
+    ...(profile || args['mount-only'] ? { mountOnly: true } : {}),
   };
   for (let attempt = 1; ; attempt++) {
     const browser = await launch();
@@ -200,7 +209,11 @@ async function runOnce(scenario: Scenario, profile = false): Promise<RunResult> 
         if (!bench) throw new Error('The benchmark harness did not load.');
         return bench.run(o);
       }, options);
-      if (stopProfile) console.log(formatProfile(await stopProfile()));
+      if (stopProfile) {
+        const recorded = await stopProfile();
+        recordProfile?.(recorded);
+        console.log(formatProfile(recorded));
+      }
       assertHardware(result.renderer);
       return result;
     } catch (error) {
@@ -253,7 +266,9 @@ function summaryLine(result: RunResult): string {
 }
 
 async function main(): Promise<void> {
-  const scenarios = SCENARIOS.filter((s) => !args.only || s.example.includes(args.only));
+  const scenarios = SCENARIOS.filter(
+    (s) => !args.only?.length || args.only.some((filter) => s.example.includes(filter)),
+  );
   if (scenarios.length === 0) throw new Error(`No scenario matches "${args.only}".`);
 
   const loadBefore = os.loadavg();
@@ -291,19 +306,34 @@ async function main(): Promise<void> {
     notes: [],
     scenarios: [],
   };
+  const profiles: { example: string; scope: string; result: ProfileResult }[] = [];
   try {
     await waitForServer(server);
-    for (const scenario of scenarios) {
-      const runs: RunResult[] = [];
+    report.scenarios = scenarios.map((scenario) => ({ scenario, runs: [] }));
+    const measure = async (item: Report['scenarios'][number], run: number) => {
+      const result = await runOnce(item.scenario);
+      console.log(`${item.scenario.example} [${run}/${RUNS}] ${summaryLine(result)}`);
+      item.runs.push(result);
+    };
+    if (args.interleave) {
       for (let i = 1; i <= RUNS; i++) {
-        const result = await runOnce(scenario);
-        console.log(`${scenario.example} [${i}/${RUNS}] ${summaryLine(result)}`);
-        runs.push(result);
+        const order = i % 2 ? report.scenarios : [...report.scenarios].reverse();
+        for (const item of order) await measure(item, i);
       }
-      report.scenarios.push({ scenario, runs });
+    } else {
+      for (const item of report.scenarios) for (let i = 1; i <= RUNS; i++) await measure(item, i);
+    }
+    // Profile only after timed rounds, keeping sampling overhead out of those comparisons.
+    for (const scenario of scenarios) {
       if (args.profile) {
         console.log(`${scenario.example}: profiled mount (an extra run, not in the report)`);
-        await runOnce(scenario, true);
+        await runOnce(scenario, true, (result) =>
+          profiles.push({
+            example: scenario.example,
+            scope: 'run() through ready + gl.finish; includes data generation; diagnostic only',
+            result,
+          }),
+        );
       }
     }
   } finally {
@@ -331,12 +361,20 @@ async function main(): Promise<void> {
     );
   }
   if (args.only) report.notes.push(`Partial run: only examples matching "${args.only}".`);
+  if (args['mount-only'])
+    report.notes.push('First-draw-only run: pan/zoom targets are not measured.');
+  if (args.profile)
+    report.notes.push(
+      'CPU profiles are extra diagnostic runs; their slower timings are excluded from medians. Raw profiles include data generation.',
+    );
+  if (args.interleave)
+    report.notes.push('Scenarios interleaved by round, reversing order on alternate rounds.');
 
   const outDir = path.resolve(args.out);
   mkdirSync(outDir, { recursive: true });
   const jsonFile = path.join(outDir, 'gpu-benchmarks.json');
   const mdFile = path.join(outDir, 'gpu-benchmarks.md');
-  const json = { ...report, targets: evaluate(report) };
+  const json = { ...report, targets: evaluate(report), ...(profiles.length ? { profiles } : {}) };
   const format = async (source: string, file: string): Promise<string> =>
     prettier.format(source, { ...(await prettier.resolveConfig(file)), filepath: file });
   writeFileSync(jsonFile, await format(JSON.stringify(json), jsonFile));

@@ -8,10 +8,11 @@ import { defineConfig } from '@playwright/test';
  * consumer, a strict `tsc --noEmit` project (`bundler` and `node16` resolution), a Vite app and a
  * plain HTML page with the script-tag build, the last two in headless Chromium with software GL
  * (SwiftShader), like the bundle smoke test.
+ * The worker trials also build webpack and Next's Webpack/Turbopack client bundles.
  *
  * Run with `pnpm test:package`, which builds the packages first. Set `HOLOCHART_PACKS` to a
- * directory of tarballs from `pnpm pack` to install those instead of packing, and
- * `PACKAGE_KEEP=1` to keep the fixture directory for debugging.
+ * complete directory of tarballs matching the workspace versions to install those without
+ * repacking. Set `PACKAGE_KEEP=1` to keep the fixture directory for debugging.
  */
 const CI = Boolean(process.env.CI);
 
@@ -23,7 +24,9 @@ export default defineConfig({
   timeout: 120_000,
   forbidOnly: CI,
   retries: 0,
-  reporter: CI ? [['list'], ['github']] : [['list']],
+  reporter: CI
+    ? [['list'], ['github'], ['../flaky/playwright-reporter.ts']]
+    : [['list'], ['../flaky/playwright-reporter.ts']],
   use: {
     browserName: 'chromium',
     launchOptions: {

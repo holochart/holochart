@@ -7,6 +7,7 @@ import { familyById, subtypeById } from '../../../../../examples/_lib/families.t
 import { familyRoute } from '../gallery-state.ts';
 import { pythonDownload } from '../example-artifacts.ts';
 import Example from './Example.vue';
+import ExampleStackBlitz from './ExampleStackBlitz.vue';
 import GalleryCard from './GalleryCard.vue';
 
 type Entry = GalleryData['examples'][number];
@@ -219,8 +220,16 @@ const sandboxHref = computed(() => {
         </div>
         <div class="hc-source-actions">
           <button v-if="active" type="button" :disabled="!source" @click="copy">
-            {{ copied ? 'Copied' : 'Copy complete source' }}</button
-          ><a
+            {{ copied ? 'Copied' : 'Copy complete source' }}
+          </button>
+          <ExampleStackBlitz
+            v-if="active?.language !== 'python' && entry.standalone"
+            :title="entry.title"
+            :source="source"
+            :dependencies="entry.standalone.dependencies"
+            @status="sourceError = $event"
+          />
+          <a
             v-if="active"
             :href="withBase(`/${active.file}`)"
             :download="`${entry.id.replaceAll('/', '-')}.${active.language === 'python' ? 'py' : 'js'}`"

@@ -1,0 +1,72 @@
+/**
+ * Drawing: one GPU primitive per layer, never one object per point. The stems are one
+ * `LinePrimitive` (every stem a separate polyline, one draw call) and the heads one `MarkerSet`
+ * (instanced, one draw call). Geometry is uploaded in linear coordinates; zoom and pan only change
+ * the transform uniforms (`plan.transform`), so they cost nothing per point.
+ */
+import {
+  toRGBA,
+  type TracePlotContext,
+  type TraceUpdatePlan,
+  type TraceView,
+} from '@mk7s/holochart';
+import { createMarkers, LinePrimitive, type MarkerSet, type RGBA } from '@mk7s/holochart-render';
+import type { __PASCAL__Calc } from './calc.ts';
+
+const GREY: RGBA = [0.5, 0.5, 0.5, 1];
+
+function color(value: unknown): RGBA {
+  return toRGBA(String(value ?? '')) ?? GREY;
+}
+
+/** Stems as two-point polylines; `starts` lists where each one after the first begins. */
+function stems(c: __PASCAL__Calc): { x: Float64Array; y: Float64Array; starts: Uint32Array } {
+  const x = new Float64Array(c.length * 2);
+  const y = new Float64Array(c.length * 2);
+  const starts = new Uint32Array(Math.max(0, c.length - 1));
+  for (let i = 0; i < c.length; i++) {
+    x[2 * i] = x[2 * i + 1] = c.x[i]!;
+    y[2 * i] = c.base;
+    y[2 * i + 1] = c.y[i]!;
+    if (i > 0) starts[i - 1] = 2 * i;
+  }
+  return { x, y, starts };
+}
+
+class __PASCAL__View implements TraceView<__PASCAL__Calc> {
+  readonly #stems: LinePrimitive;
+  readonly #heads: MarkerSet;
+
+  constructor(ctx: TracePlotContext<__PASCAL__Calc>) {
+    // `ctx.add` hands the primitives to the runtime: it disposes them with the view.
+    this.#stems = new LinePrimitive(ctx.primitives);
+    this.#heads = createMarkers(ctx.primitives);
+    ctx.add(this.#stems);
+    ctx.add(this.#heads);
+    this.update(ctx, { calc: true, plot: true, style: true, transform: true });
+  }
+
+  update(ctx: TracePlotContext<__PASCAL__Calc>, plan: TraceUpdatePlan): void {
+    const { calc: c, trace } = ctx;
+    const marker = trace['marker'] as { color?: string; size?: number };
+    const stem = trace['stem'] as { color?: string; width?: number };
+    const opacity = Number(trace['opacity'] ?? 1);
+    if (plan.calc) {
+      this.#stems.update(stems(c));
+      this.#heads.update({ x: c.x, y: c.y });
+    }
+    if (plan.style) {
+      this.#stems.update({ color: color(stem.color), width: stem.width ?? 2, opacity });
+      this.#heads.update({ color: color(marker.color), size: marker.size ?? 10, opacity });
+    }
+    if (plan.transform || plan.calc) {
+      this.#stems.setTransform(ctx.transform);
+      this.#heads.setTransform(ctx.transform);
+    }
+    ctx.invalidate();
+  }
+}
+
+export const renderer = {
+  create: (ctx: TracePlotContext<__PASCAL__Calc>): TraceView<__PASCAL__Calc> => new __PASCAL__View(ctx),
+};

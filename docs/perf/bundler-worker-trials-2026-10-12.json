@@ -1,0 +1,324 @@
+{
+  "date": "2026-10-12",
+  "scope": "Packed-package production bundler trials; modest fixture data, not a first-draw latency benchmark",
+  "environment": {
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "browser": "Chromium / ANGLE SwiftShader",
+    "packages": "16 local tarballs installed outside the workspace",
+    "versions": {
+      "vite": "8.3.0",
+      "webpack": "5.111.1",
+      "webpack-cli": "7.2.3",
+      "next": "16.4.0",
+      "react": "19.3.0",
+      "react-dom": "19.3.0"
+    }
+  },
+  "reports": [
+    {
+      "title": "packed Next turbopack workers: native/export parity and attached inputs",
+      "rows": [
+        {
+          "type": "scatter",
+          "comparison": "png",
+          "equal": true,
+          "attached": true
+        },
+        {
+          "type": "histogram2d",
+          "comparison": "png",
+          "equal": true,
+          "attached": true
+        },
+        {
+          "type": "histogram2dcontour",
+          "comparison": "png",
+          "equal": true,
+          "attached": true
+        },
+        {
+          "type": "contour",
+          "comparison": "png",
+          "equal": true,
+          "attached": true
+        },
+        {
+          "type": "isosurface",
+          "comparison": "png",
+          "equal": true,
+          "attached": true
+        },
+        {
+          "type": "volume",
+          "comparison": "png",
+          "equal": true,
+          "attached": true
+        },
+        {
+          "type": "volume-raymarch",
+          "comparison": "png",
+          "equal": true,
+          "attached": true
+        },
+        {
+          "type": "streamtube",
+          "comparison": "png",
+          "equal": true,
+          "attached": true
+        },
+        {
+          "type": "graph-force",
+          "comparison": "position-bytes",
+          "equal": true,
+          "attached": true
+        }
+      ],
+      "completed": [
+        "scatter-spatial",
+        "histogram2d",
+        "contour-field",
+        "contour-grid",
+        "iso",
+        "streamtube",
+        "graph:force"
+      ],
+      "warnings": ["[holochart] data[0].showscale: unknown attribute 'showscale'"],
+      "workers": [
+        "/next/out/_next/static/chunks/turbopack-worker-1hrsqshz0gfey.js#params=%5B%5B%22%2Fnext%2Fout%2F_next%2Fstatic%2Fchunks%2Fturbopack-0_6r7hlhp3nrp.js%22%2C%22%2Fnext%2Fout%2F_next%2Fstatic%2Fchunks%2Fturbopack-1e5krq8pie14c.js%22%2C%22%2Fnext%2Fout%2F_next%2Fstatic%2Fchunks%2F1d5rbkioh1_qi.js%22%5D%2C%22%22%2C%22%2Fnext%2Fout%2F_next%2F%22%2Cnull%2Cnull%5D",
+        "/next/out/_next/static/chunks/turbopack-worker-1hrsqshz0gfey.js#params=%5B%5B%22%2Fnext%2Fout%2F_next%2Fstatic%2Fchunks%2Fturbopack-0_6r7hlhp3nrp.js%22%2C%22%2Fnext%2Fout%2F_next%2Fstatic%2Fchunks%2Fturbopack-079a5xfb_i4bo.js%22%2C%22%2Fnext%2Fout%2F_next%2Fstatic%2Fchunks%2F2rcbox0tmy_3u.js%22%5D%2C%22%22%2C%22%2Fnext%2Fout%2F_next%2F%22%2Cnull%2Cnull%5D",
+        "/next/out/_next/static/chunks/turbopack-worker-1hrsqshz0gfey.js#params=%5B%5B%22%2Fnext%2Fout%2F_next%2Fstatic%2Fchunks%2Fturbopack-0_6r7hlhp3nrp.js%22%2C%22%2Fnext%2Fout%2F_next%2Fstatic%2Fchunks%2Fturbopack-0_nn67h-xwq2u.js%22%2C%22%2Fnext%2Fout%2F_next%2Fstatic%2Fchunks%2F10r1duh-xtzte.js%22%5D%2C%22%22%2C%22%2Fnext%2Fout%2F_next%2F%22%2Cnull%2Cnull%5D",
+        "/next/out/_next/static/chunks/turbopack-worker-1hrsqshz0gfey.js#params=%5B%5B%22%2Fnext%2Fout%2F_next%2Fstatic%2Fchunks%2Fturbopack-0_6r7hlhp3nrp.js%22%2C%22%2Fnext%2Fout%2F_next%2Fstatic%2Fchunks%2Fturbopack-1t-zpiq1kfob5.js%22%2C%22%2Fnext%2Fout%2F_next%2Fstatic%2Fchunks%2F1xmcezbqzy6be.js%22%5D%2C%22%22%2C%22%2Fnext%2Fout%2F_next%2F%22%2Cnull%2Cnull%5D"
+      ],
+      "node": "v26.8.1"
+    },
+    {
+      "title": "packed Next webpack workers: native/export parity and attached inputs",
+      "rows": [
+        {
+          "type": "scatter",
+          "comparison": "png",
+          "equal": true,
+          "attached": true
+        },
+        {
+          "type": "histogram2d",
+          "comparison": "png",
+          "equal": true,
+          "attached": true
+        },
+        {
+          "type": "histogram2dcontour",
+          "comparison": "png",
+          "equal": true,
+          "attached": true
+        },
+        {
+          "type": "contour",
+          "comparison": "png",
+          "equal": true,
+          "attached": true
+        },
+        {
+          "type": "isosurface",
+          "comparison": "png",
+          "equal": true,
+          "attached": true
+        },
+        {
+          "type": "volume",
+          "comparison": "png",
+          "equal": true,
+          "attached": true
+        },
+        {
+          "type": "volume-raymarch",
+          "comparison": "png",
+          "equal": true,
+          "attached": true
+        },
+        {
+          "type": "streamtube",
+          "comparison": "png",
+          "equal": true,
+          "attached": true
+        },
+        {
+          "type": "graph-force",
+          "comparison": "position-bytes",
+          "equal": true,
+          "attached": true
+        }
+      ],
+      "completed": [
+        "scatter-spatial",
+        "histogram2d",
+        "contour-field",
+        "contour-grid",
+        "iso",
+        "streamtube",
+        "graph:force"
+      ],
+      "warnings": ["[holochart] data[0].showscale: unknown attribute 'showscale'"],
+      "workers": [
+        "/next/out/_next/static/chunks/5016.8f64c68bf9f24cac.js",
+        "/next/out/_next/static/chunks/6141.ece547bb779df975.js",
+        "/next/out/_next/static/chunks/9703.645beaed0a72e329.js",
+        "/next/out/_next/static/chunks/2063.cecdd7818339a78d.js"
+      ],
+      "node": "v26.8.1"
+    },
+    {
+      "title": "packed webpack workers: native/export parity and attached inputs",
+      "rows": [
+        {
+          "type": "scatter",
+          "comparison": "png",
+          "equal": true,
+          "attached": true
+        },
+        {
+          "type": "histogram2d",
+          "comparison": "png",
+          "equal": true,
+          "attached": true
+        },
+        {
+          "type": "histogram2dcontour",
+          "comparison": "png",
+          "equal": true,
+          "attached": true
+        },
+        {
+          "type": "contour",
+          "comparison": "png",
+          "equal": true,
+          "attached": true
+        },
+        {
+          "type": "isosurface",
+          "comparison": "png",
+          "equal": true,
+          "attached": true
+        },
+        {
+          "type": "volume",
+          "comparison": "png",
+          "equal": true,
+          "attached": true
+        },
+        {
+          "type": "volume-raymarch",
+          "comparison": "png",
+          "equal": true,
+          "attached": true
+        },
+        {
+          "type": "streamtube",
+          "comparison": "png",
+          "equal": true,
+          "attached": true
+        },
+        {
+          "type": "graph-force",
+          "comparison": "position-bytes",
+          "equal": true,
+          "attached": true
+        }
+      ],
+      "completed": [
+        "scatter-spatial",
+        "histogram2d",
+        "contour-field",
+        "contour-grid",
+        "iso",
+        "streamtube",
+        "graph:force"
+      ],
+      "warnings": ["[holochart] data[0].showscale: unknown attribute 'showscale'"],
+      "workers": [
+        "/webpack/dist/4656.main.js",
+        "/webpack/dist/957.main.js",
+        "/webpack/dist/5325.main.js",
+        "/webpack/dist/7949.main.js"
+      ],
+      "node": "v26.8.1"
+    },
+    {
+      "title": "packed Vite workers: native/export parity and attached inputs",
+      "rows": [
+        {
+          "type": "scatter",
+          "comparison": "png",
+          "equal": true,
+          "attached": true
+        },
+        {
+          "type": "histogram2d",
+          "comparison": "png",
+          "equal": true,
+          "attached": true
+        },
+        {
+          "type": "histogram2dcontour",
+          "comparison": "png",
+          "equal": true,
+          "attached": true
+        },
+        {
+          "type": "contour",
+          "comparison": "png",
+          "equal": true,
+          "attached": true
+        },
+        {
+          "type": "isosurface",
+          "comparison": "png",
+          "equal": true,
+          "attached": true
+        },
+        {
+          "type": "volume",
+          "comparison": "png",
+          "equal": true,
+          "attached": true
+        },
+        {
+          "type": "volume-raymarch",
+          "comparison": "png",
+          "equal": true,
+          "attached": true
+        },
+        {
+          "type": "streamtube",
+          "comparison": "png",
+          "equal": true,
+          "attached": true
+        },
+        {
+          "type": "graph-force",
+          "comparison": "position-bytes",
+          "equal": true,
+          "attached": true
+        }
+      ],
+      "completed": [
+        "scatter-spatial",
+        "histogram2d",
+        "contour-field",
+        "contour-grid",
+        "iso",
+        "streamtube",
+        "graph:force"
+      ],
+      "warnings": ["[holochart] data[0].showscale: unknown attribute 'showscale'"],
+      "workers": [
+        "blob:/0af7231d-082c-4de8-9754-a52f97fe5b41",
+        "/vite/dist/assets/calc-worker-CxEh0clS.js",
+        "/vite/dist/assets/calc-worker-DdKhH4UA.js",
+        "/vite/dist/assets/calc-worker-CrFf5R28.js",
+        "/vite/dist/assets/layout-worker-BTqlvApl.js"
+      ],
+      "node": "v26.8.1"
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { fileURLToPath } from 'node:url';
 
 /**
  * Charts created in the same tick share the text engine's glyph atlas, `_dev/interaction-text-atlas`.
@@ -14,6 +15,7 @@ import { expect, test, type Page } from '@playwright/test';
  */
 const EXAMPLE = '_dev/interaction-text-atlas';
 const COUNT = 6;
+const ENGINE_URL = `/@fs${fileURLToPath(new URL('../../packages/render/src/primitives/text-engine.ts', import.meta.url))}`;
 
 interface Hook {
   charts: { three: { root: { shared: boolean; renderNow(): void } } }[];
@@ -23,6 +25,7 @@ interface Hook {
 declare global {
   interface Window {
     __textAtlas?: Hook;
+    __textContexts?: string[];
   }
 }
 
@@ -42,11 +45,29 @@ function shown(page: Page): Promise<Buffer[]> {
 }
 
 test('charts created together show every glyph without another redraw', async ({ page }) => {
+  await page.addInitScript(() => {
+    const contexts = (window.__textContexts = [] as string[]);
+    const seen = new WeakSet<object>();
+    const native = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      ...args: Parameters<typeof native>
+    ) {
+      const context = native.apply(this, args);
+      if (context && /^(webgl2?|experimental-webgl)$/.test(args[0]) && !seen.has(context)) {
+        seen.add(context);
+        contexts.push(args[0]);
+      }
+      return context;
+    } as typeof native;
+  });
   await open(page);
   // Both kinds of render root are in play: four with a context of their own, two on the shared one.
   expect(
     await page.evaluate(() => window.__textAtlas!.charts.map((c) => c.three.root.shared)),
   ).toEqual([false, false, false, false, true, true]);
+  // Four dedicated chart renderers plus one shared renderer; text creates no GL context.
+  expect(await page.evaluate(() => window.__textContexts)).toEqual(Array(5).fill('webgl2'));
 
   const before = await shown(page);
   await page.evaluate(async () => {
@@ -58,3 +79,37 @@ test('charts created together show every glyph without another redraw', async ({
   const changed = before.flatMap((image, i) => (image.equals(after[i] as Buffer) ? [] : [i]));
   expect(changed, 'charts whose text changed when drawn again').toEqual([]);
 });
+
+for (const workers of [true, false]) {
+  test(`CPU glyph generation with workers ${workers ? 'enabled' : 'unavailable'}`, async ({
+    page,
+  }) => {
+    if (!workers)
+      await page.addInitScript(() => {
+        window.Worker = class {
+          constructor() {
+            throw new Error('Workers unavailable in this embedding');
+          }
+        } as unknown as typeof Worker;
+      });
+    await open(page);
+    const result = await page.evaluate(async (url) => {
+      const { loadTextEngine } = await import(url);
+      const engine = await loadTextEngine();
+      const text = new engine.Text();
+      text.text = 'Worker atlas';
+      text.sdfGlyphSize = 128; // A separate atlas: these glyphs cannot reuse the first test's cache.
+      text.gpuAccelerateSDF = false;
+      await new Promise<void>((resolve) => text.sync(resolve));
+      const image = text.textRenderInfo.sdfTexture.image;
+      const result = {
+        bytes: image.data instanceof Uint8Array,
+        nonempty: image.data.some((value: number) => value > 0),
+        dataTexture: text.textRenderInfo.sdfTexture.isDataTexture,
+      };
+      text.dispose();
+      return result;
+    }, ENGINE_URL);
+    expect(result).toEqual({ bytes: true, nonempty: true, dataTexture: true });
+  });
+}

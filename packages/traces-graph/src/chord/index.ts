@@ -11,7 +11,7 @@
  * The legend is per item, as a pie's (`legendItems`, `layout.hiddenlabels`): one item per group,
  * or per node for a trace without groups, which has `showlegend` off by default.
  */
-import { accessibleText, type TraceModule } from '@mk7s/holochart-runtime';
+import { accessibleText, type SyncTraceModule } from '@mk7s/holochart-runtime';
 import { pieLayoutAttributes } from '@mk7s/holochart-traces-basic';
 import { lazyA11y } from '../a11y-loader.ts';
 import { chordAttributes } from './attributes.ts';
@@ -22,7 +22,7 @@ import { chordHoverPoints, hoverLabel, hoverModel, toHoverPoint } from './hover.
 import { chordLegendIcon, chordLegendItems } from './legend.ts';
 import { chordRenderer } from './plot.ts';
 
-export const chord: TraceModule<ChordCalc, typeof chordAttributes.children> = {
+export const chord: SyncTraceModule<ChordCalc, typeof chordAttributes.children> = {
   type: 'chord',
   // `pie-like`: the legend has one item per group or node, so one chord with groups shows its
   // legend (core counts such a trace as two entries).

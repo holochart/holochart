@@ -143,11 +143,16 @@ export function calcStreamtube(trace: FullTrace, ctx: CalcContext): StreamtubeCa
   }
   const maxdisplayed = Number(trace['maxdisplayed']);
   const streams = grid
-    ? integrateStreams(grid, startPoints, {
-        maxLength: maxdisplayed,
-        // Non-finite starts don't widen the box (they draw nothing).
-        bounds: streamBounds(grid, startPoints),
-      })
+    ? integrateStreams(
+        grid,
+        startPoints,
+        {
+          maxLength: maxdisplayed,
+          // Non-finite starts don't widen the box (they draw nothing).
+          bounds: streamBounds(grid, startPoints),
+        },
+        ctx.scratch,
+      )
     : EMPTY_STREAMS;
   const sizeref = Number(trace['sizeref']);
   const { radius, tubeScale } = streamTubeRadii(

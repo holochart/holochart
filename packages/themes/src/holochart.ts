@@ -1,8 +1,7 @@
 /**
  * Holochart's own themes (plan E8.1, ADR-021): `holochart` (the default look), `plotly-classic`
- * (Plotly's look), `high-contrast`, `high-contrast-dark` (E17.5) and `neon`, plus the deprecated
- * `holochart-dark` alias. Design
- * notes are in the docs (customization/themes-templates.md).
+ * (Plotly's look), `high-contrast`, `high-contrast-dark` (E17.5) and `neon`.
+ * Design notes are in the docs (customization/themes-templates.md).
  */
 import { holochartTemplate, plotlyClassicTemplate, type Template } from '@mk7s/holochart-core';
 import { bothAxes, colorbarDefaults, even, type Stops } from './shared.ts';
@@ -24,14 +23,6 @@ export const holochart: Template = holochartTemplate;
  * The same object as core's `plotlyClassicTemplate`.
  */
 export const plotlyClassic: Template = plotlyClassicTemplate;
-
-/**
- * Former dark variant of the default look, superseded by `holochart` (which is dark). An alias
- * of {@link holochart}, kept so figures that name it still resolve.
- *
- * @deprecated Use `holochart` (the default); removed before 1.0.
- */
-export const holochartDark: Template = holochartTemplate;
 
 const HC_INK = '#000000';
 

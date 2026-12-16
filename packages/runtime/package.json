@@ -32,7 +32,32 @@
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     },
-    "./package.json": "./package.json"
+    "./share": {
+      "source": "./src/share.ts",
+      "types": "./dist/share.d.ts",
+      "development": "./dist/share.development.js",
+      "import": "./dist/share.js",
+      "default": "./dist/share.js"
+    },
+    "./package.json": "./package.json",
+    "./describe-data": {
+      "source": "./src/data-description.ts",
+      "types": "./dist/describe-data.d.ts",
+      "import": "./dist/describe-data.js",
+      "default": "./dist/describe-data.js"
+    },
+    "./worker": {
+      "source": "./src/worker/index.ts",
+      "types": "./dist/worker.d.ts",
+      "import": "./dist/worker.js",
+      "default": "./dist/worker.js"
+    },
+    "./view": {
+      "source": "./src/lazy-view.ts",
+      "types": "./dist/view.d.ts",
+      "import": "./dist/view.js",
+      "default": "./dist/view.js"
+    }
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -45,7 +70,10 @@
   },
   "dependencies": {
     "@mk7s/holochart-core": "workspace:*",
-    "@mk7s/holochart-render": "workspace:*"
+    "@mk7s/holochart-render": "workspace:*",
+    "fflate": "0.8.3",
+    "pdfkit": "~0.21.0",
+    "svg-to-pdfkit": "~0.1.8"
   },
   "peerDependencies": {
     "three": ">=0.180.0 <0.187.0",
@@ -72,7 +100,28 @@
         "import": "./dist/index.js",
         "default": "./dist/index.js"
       },
-      "./package.json": "./package.json"
+      "./share": {
+        "types": "./dist/share.d.ts",
+        "development": "./dist/share.development.js",
+        "import": "./dist/share.js",
+        "default": "./dist/share.js"
+      },
+      "./package.json": "./package.json",
+      "./describe-data": {
+        "types": "./dist/describe-data.d.ts",
+        "import": "./dist/describe-data.js",
+        "default": "./dist/describe-data.js"
+      },
+      "./worker": {
+        "types": "./dist/worker.d.ts",
+        "import": "./dist/worker.js",
+        "default": "./dist/worker.js"
+      },
+      "./view": {
+        "types": "./dist/view.d.ts",
+        "import": "./dist/view.js",
+        "default": "./dist/view.js"
+      }
     }
   }
 }

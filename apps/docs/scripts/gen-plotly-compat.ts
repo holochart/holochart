@@ -54,8 +54,6 @@ export interface HolochartSchema {
  * cannot say why a type is absent.
  */
 const MISSING_TRACE_NOTES: Readonly<Record<string, string>> = {
-  scattergl: 'Use `scatter`: every Holochart trace is drawn on the GPU.',
-  scatterpolargl: 'Use `scatterpolar`: every Holochart trace is drawn on the GPU.',
   scattermap: 'No tile maps (`layout.map`).',
   choroplethmap: 'No tile maps (`layout.map`).',
   densitymap: 'No tile maps (`layout.map`).',
@@ -65,6 +63,16 @@ const MISSING_TRACE_NOTES: Readonly<Record<string, string>> = {
   scattercarpet: 'No carpet axes.',
   contourcarpet: 'No carpet axes.',
 };
+
+// The core and tile-map registries resolve aliases to their canonical trace schemas.
+// The generated reference has one page per canonical trace.
+const TRACE_ALIASES = new Map([
+  ['scattergl', 'scatter'],
+  ['scatterpolargl', 'scatterpolar'],
+  ['scattermapbox', 'scattermap'],
+  ['choroplethmapbox', 'choroplethmap'],
+  ['densitymapbox', 'densitymap'],
+]);
 
 /** The import that adds the geo package to the full bundle, which leaves it out (ADR-026). */
 const GEO_IMPORT = "Needs `import '@mk7s/holochart/geo'`";
@@ -183,16 +191,17 @@ function counts(t: Tally): string {
 /** The generated part of the page, as Markdown (unformatted). */
 export function renderCoverage(plotly: PlotlySchema, ours: HolochartSchema): string {
   const plotlyTypes = Object.keys(plotly.traces).sort();
-  const shared = plotlyTypes.filter((type) => ours.traces[type] !== undefined);
-  const absent = plotlyTypes.filter((type) => ours.traces[type] === undefined);
+  const canonical = (type: string) => TRACE_ALIASES.get(type) ?? type;
+  const shared = plotlyTypes.filter((type) => ours.traces[canonical(type)] !== undefined);
+  const absent = plotlyTypes.filter((type) => ours.traces[canonical(type)] === undefined);
   const own = Object.keys(ours.traces)
-    .filter((type) => plotly.traces[type] === undefined)
+    .filter((type) => canonical(type) === type && plotly.traces[type] === undefined)
     .sort();
 
   // ---- traces ----
   const traceFindings = new Map<string, Finding[]>();
   for (const type of shared) {
-    const attributes = ours.traces[type]?.attributes;
+    const attributes = ours.traces[canonical(type)]?.attributes;
     traceFindings.set(
       type,
       settle(
@@ -326,7 +335,8 @@ export function renderCoverage(plotly: PlotlySchema, ours: HolochartSchema): str
   if (own.length > 0) {
     out.push(
       `Holochart also has ${own.length === 1 ? 'a trace type' : 'trace types'} that plotly.js ` +
-        `does not: ${own.map((type) => `[${code(type)}](/reference/${type})`).join(', ')}.`,
+        `does not: ${own.map((type) => `[${code(type)}](/reference/${type})`).join(', ')}. ` +
+        '[Beyond Plotly](/charts/beyond-plotly/) shows what each is for.',
       '',
     );
     // What an own type needs on top of the full bundle, said once per import.
@@ -356,7 +366,12 @@ export function renderCoverage(plotly: PlotlySchema, ours: HolochartSchema): str
           `${t.supported} (${percent(t)})`,
           t.partial,
           t.missing,
-          [`[Attributes](/reference/${type})`, TRACE_NOTES[type]].filter(Boolean).join('. '),
+          [
+            `[Attributes](/reference/${canonical(type)})`,
+            TRACE_ALIASES.has(type) ? `Alias of ${code(canonical(type))}` : TRACE_NOTES[type],
+          ]
+            .filter(Boolean)
+            .join('. '),
         ];
       }),
     ),

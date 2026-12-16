@@ -5,7 +5,7 @@
  *
  * Deferred: `xhoverformat` / `yhoverformat` (the axes' `hoverformat` applies), `marker.gradient`.
  */
-import { attr } from '@mk7s/holochart-core';
+import { attr, scales } from '@mk7s/holochart-core';
 import { scatterAttributes } from '@mk7s/holochart-traces-basic';
 
 const scatterMarker = scatterAttributes.children.marker.children;
@@ -57,7 +57,8 @@ export const splomAttributes = attr.object(
         axis: attr.object(
           {
             type: attr.enumerated({
-              values: ['linear', 'log', 'date', 'category'],
+              values: ['linear', 'log', 'date', 'category', 'symlog', 'sqrt', 'logit'],
+              accepts: (value) => scales.has(value),
               editType: 'calc',
               description:
                 "Default `type` of the dimension's axes. Without it the type is detected from `values`.",

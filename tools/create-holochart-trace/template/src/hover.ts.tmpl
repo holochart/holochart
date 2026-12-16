@@ -1,0 +1,76 @@
+/**
+ * Hover and selection on the CPU, from the calc arrays: the GPU never has to be read back. A
+ * linear scan is fine for thousands of points; index the points (a grid or a k-d tree built in
+ * `prepareInteraction`) for millions.
+ */
+import type {
+  FullTrace,
+  HoverContext,
+  HoverPoint,
+  HoverQuery,
+  SelectionQuery,
+} from '@mk7s/holochart';
+import type { __PASCAL__Calc } from './calc.ts';
+
+/** Linear coordinates → viewport px, as the view draws them. */
+function toPx(ctx: HoverContext, xl: number, yl: number): [number, number] {
+  const t = ctx.transform;
+  return [xl * t.scaleX + t.offsetX, yl * t.scaleY + t.offsetY];
+}
+
+export function hoverPoints(
+  c: __PASCAL__Calc,
+  trace: FullTrace,
+  query: HoverQuery,
+  ctx: HoverContext,
+): HoverPoint[] {
+  let best = -1;
+  let bestDistance = query.distance;
+  for (let i = 0; i < c.length; i++) {
+    const [px, py] = toPx(ctx, c.x[i]!, c.y[i]!);
+    if (!Number.isFinite(px) || !Number.isFinite(py)) continue;
+    // `x` / `y` hover modes rank by the distance along that axis only.
+    const d =
+      query.mode === 'x'
+        ? Math.abs(px - query.px)
+        : query.mode === 'y'
+          ? Math.abs(py - query.py)
+          : Math.hypot(px - query.px, py - query.py);
+    if (d <= bestDistance) {
+      best = i;
+      bestDistance = d;
+    }
+  }
+  if (best < 0) return [];
+  const [px, py] = toPx(ctx, c.x[best]!, c.y[best]!);
+  const x = (trace['x'] as ArrayLike<unknown>)[best];
+  const y = (trace['y'] as ArrayLike<unknown>)[best];
+  const color = (trace['marker'] as { color?: string } | undefined)?.color;
+  return [{ pointIndex: best, distance: bestDistance, px, py, x, y, color }];
+}
+
+/** Box and lasso selection, in linear coordinates: the points whose heads are inside. */
+export function selectPoints(c: __PASCAL__Calc, _trace: FullTrace, query: SelectionQuery): number[] {
+  const [x0, x1] = [Math.min(...query.x), Math.max(...query.x)];
+  const [y0, y1] = [Math.min(...query.y), Math.max(...query.y)];
+  const out: number[] = [];
+  for (let i = 0; i < c.length; i++) {
+    const x = c.x[i]!;
+    const y = c.y[i]!;
+    if (x < x0 || x > x1 || y < y0 || y > y1) continue;
+    if (query.kind === 'lasso' && query.polygon && !inside(query.polygon, x, y)) continue;
+    out.push(i);
+  }
+  return out;
+}
+
+/** Even-odd point-in-polygon test. */
+function inside(polygon: readonly (readonly [number, number])[], x: number, y: number): boolean {
+  let hit = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const [xi, yi] = polygon[i]!;
+    const [xj, yj] = polygon[j]!;
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) hit = !hit;
+  }
+  return hit;
+}

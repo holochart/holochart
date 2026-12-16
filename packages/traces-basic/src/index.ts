@@ -9,6 +9,17 @@ import { scatter } from './scatter/index.ts';
 import { table } from './table/index.ts';
 
 export * from './scatter/index.ts';
+// Scattergeo reuses these parts without registering the Cartesian trace and its stacking code.
+export { calcScatter } from './scatter/calc.ts';
+export { scatterColorbar } from './scatter/colorbar.ts';
+export { supplyScatterDefaults } from './scatter/defaults.ts';
+export {
+  scatterHoverPoints,
+  scatterLegendIcon,
+  scatterSelectPoints,
+} from './scatter/interaction.ts';
+export { scatterRenderer } from './scatter/plot.ts';
+export { prepareScatterInteraction } from './scatter/preparation.ts';
 export * from './bar/index.ts';
 export * from './pie/index.ts';
 export * from './table/index.ts';
@@ -24,6 +35,7 @@ export {
   colorscaleInterpolation,
   resolveColorscale,
   rgbaToCss,
+  supplyColoraxisDefaults,
   supplyColorbarDefaults,
   supplyColorscaleDefaults,
 } from './shared/colorscale.ts';
@@ -75,3 +87,6 @@ export {
  * their union, generated from the attribute schemas by `tools/schema-gen`.
  */
 export type * from './generated/traces.ts';
+
+export { setBasicWorkerUrl } from './worker/shared.ts';
+export { prepareBasicPointIndex } from './worker/picker.ts';

@@ -4,7 +4,14 @@
  * time a figure has selections (`shared/lazy-view.ts`); see there for the behaviour.
  */
 import { toRGBA } from '@mk7s/holochart-core';
-import { LinePrimitive, type RGBA, type Viewport } from '@mk7s/holochart-render';
+import {
+  createLazyFillPrimitive,
+  LinePrimitive,
+  resolveDashPattern,
+  type LazyFillPrimitive,
+  type RGBA,
+  type Viewport,
+} from '@mk7s/holochart-render';
 import {
   selectionsOf,
   type ComponentDrawContext,
@@ -14,6 +21,7 @@ import {
   type SubplotInfo,
 } from '@mk7s/holochart-runtime';
 import { findChart, fireAndForget } from '../shared/host.ts';
+import { ensureStyle } from '../shared/dom.ts';
 import {
   dragOutline,
   hitSelection,
@@ -25,6 +33,10 @@ import {
 
 /** Draw order inside a subplot viewport: above every trace. */
 const OUTLINE_ORDER = 1e9;
+
+const PREVIEW_STYLE =
+  '.holochart-fx .holochart-dragoverlay path{stroke:var(--hc-selection-stroke,#444);' +
+  'stroke-width:var(--hc-selection-width,1);stroke-dasharray:var(--hc-selection-dash,3,3)}';
 
 interface Placed {
   readonly sel: FullSelection & {
@@ -46,12 +58,20 @@ interface Drag {
 
 const CURSORS: Record<string, string> = { move: 'move' };
 
+function activeStyle(
+  ctx: ComponentDrawContext,
+): { fillcolor?: string; opacity?: number } | undefined {
+  return ctx.fullLayout['activeselection'] as { fillcolor?: string; opacity?: number } | undefined;
+}
+
 /** Draws the outlines of a chart's selections and handles their editing. */
 export class SelectionsView implements ComponentView {
   #ctx: ComponentDrawContext;
   /** The default outline color on a background (the shapes' `contrastColor`). */
   readonly #contrast: (css: unknown) => string;
   readonly #lines = new Map<string, { prim: LinePrimitive; viewport: Viewport; key: string }>();
+  #fill: { prim: LazyFillPrimitive; viewport: Viewport; key: string } | undefined;
+  #preview: HTMLElement | undefined;
   #placed: Placed[] = [];
   #drag: Drag | undefined;
   /** `_index` of the active selection (clicked). */
@@ -64,12 +84,46 @@ export class SelectionsView implements ComponentView {
   constructor(ctx: ComponentDrawContext, contrast: (css: unknown) => string) {
     this.#ctx = ctx;
     this.#contrast = contrast;
+    this.#stylePreview();
     this.#draw();
   }
 
   update(ctx: ComponentDrawContext): void {
     this.#ctx = ctx;
+    this.#stylePreview();
     this.#draw();
+  }
+
+  #stylePreview(): void {
+    const ctx = this.#ctx;
+    const style = ctx.fullLayout['newselection'] as
+      { line?: { color?: string; width?: number; dash?: string } } | undefined;
+    const line = ctx.fullLayout['_selectionPreview'] && this.#editing() ? style?.line : undefined;
+    const overlay = line
+      ? findChart(ctx)?.element.querySelector<HTMLElement>(':scope > .holochart-fx')
+      : undefined;
+    if (this.#preview !== overlay) this.#clearPreview();
+    if (!line || !overlay) return;
+    ensureStyle(overlay, 'hc-selection-preview-style', PREVIEW_STYLE);
+    this.#preview = overlay;
+    const width = line.width ?? 1;
+    overlay.style.setProperty(
+      '--hc-selection-stroke',
+      line.color ?? this.#contrast(ctx.fullLayout.plot_bgcolor),
+    );
+    overlay.style.setProperty('--hc-selection-width', String(width));
+    overlay.style.setProperty(
+      '--hc-selection-dash',
+      resolveDashPattern(line.dash ?? 'dot', width).join(',') || 'none',
+    );
+  }
+
+  #clearPreview(): void {
+    const style = this.#preview?.style;
+    style?.removeProperty('--hc-selection-stroke');
+    style?.removeProperty('--hc-selection-width');
+    style?.removeProperty('--hc-selection-dash');
+    this.#preview = undefined;
   }
 
   #draw(): void {
@@ -107,9 +161,9 @@ export class SelectionsView implements ComponentView {
         x,
         y,
         color,
-        width: active ? width + 1 : width,
-        dash: active ? 'solid' : (line.dash ?? 'dot'),
-        opacity: typeof p.sel.opacity === 'number' ? p.sel.opacity : 0.7,
+        width,
+        dash: line.dash ?? 'dot',
+        opacity: active ? (activeStyle(ctx)?.opacity ?? 0.5) : (p.sel.opacity ?? 0.7),
         cap: 'butt' as const,
         join: 'miter' as const,
       };
@@ -138,6 +192,41 @@ export class SelectionsView implements ComponentView {
       if (!entry.viewport.disposed) ctx.remove(entry.prim);
       this.#lines.delete(key);
     }
+    this.#drawFill(placed.find((p) => p.outline.index === this.#active));
+  }
+
+  #drawFill(p: Placed | undefined): void {
+    const ctx = this.#ctx;
+    const style = activeStyle(ctx);
+    const color = style?.fillcolor ? toRGBA(style.fillcolor) : null;
+    const opacity = style?.opacity ?? 0.5;
+    const viewport = p?.subplot.viewport;
+    if (this.#fill && (!color?.[3] || !opacity || this.#fill.viewport !== viewport)) {
+      if (!this.#fill.viewport.disposed) ctx.remove(this.#fill.prim);
+      this.#fill = undefined;
+    }
+    if (!p || !viewport || !color?.[3] || !opacity) return;
+    const { x, y } = p.outline;
+    const key = JSON.stringify([x, y, color, opacity]);
+    if (this.#fill?.key !== key) {
+      const data = {
+        x: Float64Array.from(x),
+        y: Float64Array.from(y),
+        color,
+        opacity,
+        fillRule: 'evenodd' as const,
+      };
+      if (this.#fill) {
+        this.#fill.prim.update(data);
+        this.#fill.key = key;
+      } else {
+        const prim = createLazyFillPrimitive(ctx.primitives, data);
+        prim.object.renderOrder = OUTLINE_ORDER - 1;
+        ctx.add(prim, viewport);
+        this.#fill = { prim, viewport, key };
+      }
+    }
+    this.#fill?.prim.setTransform(p.subplot.transform);
   }
 
   /** Selections are edited in the select drag modes only (elsewhere they are just drawn). */
@@ -221,7 +310,9 @@ export class SelectionsView implements ComponentView {
   }
 
   dispose(): void {
+    this.#clearPreview();
     // Primitives added through the context are removed and disposed by the runtime.
     this.#lines.clear();
+    this.#fill = undefined;
   }
 }

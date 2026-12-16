@@ -17,6 +17,7 @@ import {
   type WebGLRenderer,
 } from 'three';
 import { describe, expect, it, vi } from 'vitest';
+import { prepareMeshGeometrySteps } from '../geometry/prepare.ts';
 import { createResourceManager } from '../resources.ts';
 import type { PrimitiveContext } from '../types.ts';
 import { createLightRig } from './lighting.ts';
@@ -379,6 +380,38 @@ describe('MeshPrimitive transparency (E2.14)', () => {
     // Opaque again: the original order comes back.
     p.update({ opacity: 1 });
     expect([...index.array]).toEqual([0, 1, 2, 3, 4, 5]);
+  });
+
+  it('allocates an index for a prepared expanded mesh only when it needs sorting', () => {
+    const steps = prepareMeshGeometrySteps({
+      positions: STACK,
+      indices: null,
+      shading: 'flat',
+      expanded: true,
+      faceEpsilon: 0,
+      vertexEpsilon: 0,
+    });
+    let result = steps.next();
+    while (!result.done) result = steps.next();
+    const prepared = result.value;
+    const p = new MeshPrimitive(context(), {
+      positions: STACK,
+      shading: 'flat',
+      lighting: { facenormalsepsilon: 0, vertexnormalsepsilon: 0 },
+      prepared,
+    });
+    expect(prepared.sequentialIndex).toBe(true);
+    frame(p, camera(-5));
+    expect(p.object.geometry.index).toBeNull();
+
+    p.update({ opacity: 0.5 });
+    frame(p, camera(-5));
+    const index = p.object.geometry.getIndex()!;
+    expect([...index.array]).toEqual([3, 4, 5, 0, 1, 2]);
+    expect([...prepared.index]).toEqual([0, 1, 2, 3, 4, 5]);
+    p.update({ opacity: 1 });
+    expect([...index.array]).toEqual([...prepared.index]);
+    p.dispose();
   });
 
   it('leaves opaque meshes and sortTriangles: false alone', () => {

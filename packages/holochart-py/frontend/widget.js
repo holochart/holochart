@@ -1,4 +1,281 @@
-/** A view owns its chart; updates are serialized and coalesce while a render is pending. */
+/* global widgetTemplate, readHostTheme, watchHostTheme, streamlitTraceColors */
+/**
+ * The notebook view (anywidget's `render`), shared by every Python host: Jupyter, marimo, Panel,
+ * and the Streamlit and Dash components, which drive it through a small model adapter (`host.js`).
+ *
+ * - A view owns its chart; updates are serialized and coalesce while a render is pending.
+ * - NumPy columns arrive as `{ dtype, bdata, shape }` with `bdata` a binary buffer (a DataView
+ *   from the widget manager), never as JSON numbers.
+ * - Clicks, hovers (when `hover_events` is on), selections and axis ranges go back to Python as
+ *   synced traits and as `msg:custom` events, so callbacks fire on every click.
+ * - Python's `restyle`, `relayout`, `extend_traces` and `prepend_traces` arrive as custom
+ *   messages and are applied to every view of the model.
+ */
+
+/** Selections carry at most this many points with their values; indices are always complete. */
+const MAX_POINTS = 1000;
+/** Fields of a chart point that go to Python, when present. */
+const POINT_FIELDS = [
+  'x',
+  'y',
+  'z',
+  'lat',
+  'lon',
+  'label',
+  'value',
+  'customdata',
+  'text',
+  'hovertext',
+];
+
+/** Per model: its live views, and the figure to start new views from once updates were applied. */
+const shared = new WeakMap();
+
+function modelState(model) {
+  let state = shared.get(model);
+  if (!state) {
+    state = { views: new Set(), snapshot: undefined, dirty: false };
+    shared.set(model, state);
+  }
+  return state;
+}
+
+/** A binary buffer as the ArrayBuffer `figureFromJSON` accepts for general Plotly specs. */
+function arrayBuffer(view) {
+  if (view instanceof ArrayBuffer) return view;
+  const { buffer, byteOffset, byteLength } = view;
+  return byteOffset === 0 && byteLength === buffer.byteLength
+    ? buffer
+    : buffer.slice(byteOffset, byteOffset + byteLength);
+}
+
+const littleEndian = new Uint8Array(new Uint16Array([1]).buffer)[0] === 1;
+const nativeTypes = {
+  f8: Float64Array,
+  f4: Float32Array,
+  i4: Int32Array,
+  u4: Uint32Array,
+  i2: Int16Array,
+  u2: Uint16Array,
+  i1: Int8Array,
+  u1: Uint8Array,
+};
+
+/** Python's one-dimensional little-endian numeric buffers can be used directly by the chart. */
+function binaryColumn(spec, data) {
+  if (data instanceof ArrayBuffer || ArrayBuffer.isView(data)) {
+    const bytes = data instanceof ArrayBuffer ? new Uint8Array(data) : data;
+    const ctor = Object.hasOwn(nativeTypes, spec.dtype) ? nativeTypes[spec.dtype] : undefined;
+    const size = ctor?.BYTES_PER_ELEMENT;
+    if (littleEndian && spec.shape === undefined && size && bytes.byteLength % size === 0) {
+      if (bytes.byteOffset % size === 0) {
+        return new ctor(bytes.buffer, bytes.byteOffset, bytes.byteLength / size);
+      }
+      return new ctor(arrayBuffer(bytes)); // This host delivered a misaligned view.
+    }
+    return { ...spec, bdata: arrayBuffer(bytes) };
+  }
+  return { ...spec, bdata: data };
+}
+
+/**
+ * Resolve binary `bdata` and `{ buffer: i }` references to data arrays when possible, otherwise
+ * supply `figureFromJSON` an ArrayBuffer. The model's state is not modified.
+ */
+export function withBuffers(value, buffers = []) {
+  if (Array.isArray(value)) return value.map((item) => withBuffers(item, buffers));
+  if (value === null || typeof value !== 'object') return value;
+  if (ArrayBuffer.isView(value) || value instanceof ArrayBuffer) return value;
+  if (typeof value.dtype === 'string') {
+    if (typeof value.buffer === 'number' && buffers[value.buffer] !== undefined) {
+      const { buffer, ...spec } = value;
+      return binaryColumn(spec, buffers[buffer]);
+    }
+    if (value.bdata !== undefined && typeof value.bdata !== 'string') {
+      return binaryColumn(value, value.bdata);
+    }
+  }
+  return Object.fromEntries(
+    Object.keys(value).map((key) => [key, withBuffers(value[key], buffers)]),
+  );
+}
+
+function jsonValue(value) {
+  if (value === undefined) return null;
+  if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+  if (typeof value === 'bigint') return Number(value);
+  if (value instanceof Date) return value.toISOString();
+  if (ArrayBuffer.isView(value)) return Array.from(value, jsonValue);
+  if (Array.isArray(value)) return value.map(jsonValue);
+  if (value !== null && typeof value === 'object') {
+    const out = {};
+    for (const key of Object.keys(value)) out[key] = jsonValue(value[key]);
+    return out;
+  }
+  return value;
+}
+
+/** A chart point as plain JSON, like Plotly's `clickData.points[i]`. */
+export function pointJSON(point) {
+  const out = { curveNumber: point.curveNumber, pointNumber: jsonValue(point.pointNumber) };
+  if (point.pointNumbers) out.pointNumbers = Array.from(point.pointNumbers);
+  for (const key of POINT_FIELDS) if (point[key] !== undefined) out[key] = jsonValue(point[key]);
+  return out;
+}
+
+/**
+ * A selection as `selected_data` (at most MAX_POINTS points, with the total and the box or lasso)
+ * and its indices per trace as Int32Arrays, complete however many points were selected.
+ */
+export function selectionJSON(event) {
+  const indices = new Map();
+  for (const point of event.points) {
+    const numbers = point.pointNumbers ?? [point.pointNumber];
+    let list = indices.get(point.curveNumber);
+    if (!list) indices.set(point.curveNumber, (list = []));
+    for (const n of numbers) if (typeof n === 'number') list.push(n);
+  }
+  const data = {
+    points: event.points.slice(0, MAX_POINTS).map(pointJSON),
+    point_count: event.points.length,
+  };
+  if (event.range) data.range = jsonValue(event.range);
+  if (event.lassoPoints) data.lassoPoints = jsonValue(event.lassoPoints);
+  const byTrace = {};
+  for (const [curve, list] of indices) byTrace[String(curve)] = Int32Array.from(list);
+  return { data, indices: byTrace };
+}
+
+/** The shown range of every 2D axis, from the solved layout: `{ xaxis: [a, b], … }`. */
+export function axisRanges(chart) {
+  const layout = chart?.fullLayout;
+  const out = {};
+  if (!layout) return out;
+  for (const key of Object.keys(layout)) {
+    if (!/^[xy]axis\d*$/.test(key)) continue;
+    const range = layout[key]?.range;
+    if (Array.isArray(range) && range.length === 2) out[key] = jsonValue(range);
+  }
+  return out;
+}
+
+function sameRanges(a, b) {
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
+/** Apply one Python update message to a chart element. */
+async function applyUpdate(holochart, el, message, buffers) {
+  const update = withBuffers(message.update ?? {}, buffers);
+  // Decode typed-array specs anywhere in the update (figureFromJSON accepts any figure object).
+  const decoded = holochart.figureFromJSON({ update }).update;
+  switch (message.type) {
+    case 'restyle':
+      return holochart.restyle(el, decoded, message.traces ?? undefined);
+    case 'relayout':
+      return holochart.relayout(el, decoded);
+    case 'extend':
+      return holochart.extendTraces(el, decoded, message.traces, message.maxPoints ?? undefined);
+    case 'prepend':
+      return holochart.prependTraces(el, decoded, message.traces, message.maxPoints ?? undefined);
+    default:
+      return undefined;
+  }
+}
+
+/** A copy of a chart's current input figure, to start later views from. */
+function snapshotOf(chart) {
+  try {
+    return structuredClone({ data: chart.data, layout: chart.layout, frames: chart.frames });
+  } catch {
+    return undefined;
+  }
+}
+
+/** Report mode (`holochart.report(fig)`): the engine's own validation issues for the figure. */
+function renderIssues(holochart, figure, list, model) {
+  const issues = holochart.validate(
+    figure.data ?? [],
+    figure.layout ?? {},
+    holochart.registry.core,
+    {
+      config: figure.config,
+    },
+  );
+  // plotly.py adds its whole default template; Holochart uses its own look, so those paths are
+  // counted, not listed.
+  const template = issues.filter((issue) => issue.path.startsWith('layout.template'));
+  const rest = issues.filter((issue) => !issue.path.startsWith('layout.template'));
+  list.replaceChildren();
+  const heading = document.createElement('p');
+  heading.textContent =
+    rest.length === 0
+      ? 'Holochart understands every attribute of this figure.'
+      : `${rest.length} attribute${rest.length === 1 ? '' : 's'} Holochart does not draw as Plotly does:`;
+  list.append(heading);
+  const ul = document.createElement('ul');
+  for (const issue of rest.slice(0, 200)) {
+    const li = document.createElement('li');
+    const code = document.createElement('code');
+    code.textContent = issue.path;
+    li.append(
+      code,
+      ` ${issue.message}${issue.suggestion ? ` (did you mean ${issue.suggestion}?)` : ''}`,
+    );
+    ul.append(li);
+  }
+  if (rest.length > 0) list.append(ul);
+  if (template.length > 0) {
+    const note = document.createElement('p');
+    note.textContent = `${template.length} template attribute${template.length === 1 ? '' : 's'} ignored (Holochart keeps its own default look).`;
+    list.append(note);
+  }
+  model.set?.(
+    'issues',
+    rest.map((issue) => ({
+      path: issue.path,
+      message: issue.message,
+      code: issue.code,
+      severity: issue.severity,
+      ...(issue.suggestion ? { suggestion: issue.suggestion } : {}),
+    })),
+  );
+  model.set?.('ignored_template_attributes', template.length);
+  model.save_changes?.();
+
+  const report = model.get('_report');
+  if (report?.issue_url && report.fields) {
+    list.append(issueLink(report, rest));
+  }
+}
+
+/**
+ * A link to a prefilled "Plotly difference" issue. Opening it sends nothing: GitHub shows the
+ * form, and the user reviews and submits it.
+ */
+export function issueLink(report, issues, userAgent = globalThis.navigator?.userAgent ?? '') {
+  const fields = { ...report.fields };
+  if (issues.length > 0) {
+    const listed = issues
+      .slice(0, 40)
+      .map((issue) => `- \`${issue.path}\` ${issue.message}`)
+      .join('\n');
+    fields['holochart-behavior'] = `${listed}\n\n${fields['holochart-behavior'] ?? ''}`;
+  }
+  if (userAgent) fields.environment = userAgent;
+  const p = document.createElement('p');
+  const a = document.createElement('a');
+  a.href = `${report.issue_url}?${new URLSearchParams(fields)}`;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  a.textContent = 'Report a difference on GitHub';
+  p.append(
+    a,
+    ' (opens a prefilled issue: the figure without its data arrays, versions and the list above;',
+    ' nothing is sent until you submit it).',
+  );
+  return p;
+}
+
 export function createWidget(holochart) {
   return {
     render({ model, el }) {
@@ -7,19 +284,173 @@ export function createWidget(holochart) {
       status.setAttribute('role', 'alert');
       status.hidden = true;
       el.append(container, status);
+      const reportMode = model.get('_view') === 'report';
+      const issueList = reportMode ? document.createElement('div') : undefined;
+      if (issueList) {
+        issueList.className = 'holochart-report';
+        el.append(issueList);
+      }
 
+      const state = modelState(model);
       let disposed = false;
       let pending = false;
       let running = false;
       let mounted = false;
+      let chart;
+      let lastUpdate = Promise.resolve();
+      let themePending = false;
+      let authorTemplate;
+      let traceColorSlots = [];
+      let themeKey;
+      let changingTheme = false;
+      function resolveTheme() {
+        const streamlit = model.get('streamlit_theme');
+        return widgetTemplate(
+          holochart,
+          authorTemplate,
+          model.get('theme') ?? 'default',
+          readHostTheme(el, streamlit, model.get('panel_mode')),
+          streamlit,
+          model.get('streamlit_palettes'),
+        );
+      }
+      const unwatchTheme = watchHostTheme(el, updateTheme);
+      let unsubscribe = [];
+      let ranges = {};
+      let hoverFrame = 0;
+      let hoverEvent;
+      const view = {
+        get chart() {
+          return chart;
+        },
+        el: container,
+      };
+      state.views.add(view);
+
+      function send(event, data) {
+        model.send?.({ event, data });
+      }
+
+      function publishRanges() {
+        if (!chart || disposed) return;
+        const next = axisRanges(chart);
+        if (sameRanges(next, ranges)) return;
+        ranges = next;
+        model.set?.('axis_ranges', next);
+        model.save_changes?.();
+      }
+
+      function flushHover() {
+        hoverFrame = 0;
+        if (disposed || !hoverEvent) return;
+        const data = { points: hoverEvent.points.slice(0, MAX_POINTS).map(pointJSON) };
+        hoverEvent = undefined;
+        model.set?.('hover_data', data);
+        model.save_changes?.();
+        send('hover', data);
+      }
+
+      function subscribe() {
+        for (const off of unsubscribe) off();
+        unsubscribe = [];
+        if (!chart || typeof chart.on !== 'function' || !model.set) return;
+        const on = (type, listener) => unsubscribe.push(chart.on(type, listener));
+        on('click', (event) => {
+          const data = { points: event.points.map(pointJSON) };
+          model.set('click_data', data);
+          model.save_changes?.();
+          send('click', data);
+        });
+        on('hover', (event) => {
+          if (!model.get('hover_events')) return;
+          hoverEvent = event;
+          if (!hoverFrame) hoverFrame = requestAnimationFrame(flushHover);
+        });
+        on('selected', (event) => {
+          const { data, indices } = selectionJSON(event);
+          model.set('selected_data', data);
+          model.set('_selected_indices', indices);
+          model.save_changes?.();
+          send('selection', data);
+        });
+        on('deselect', () => {
+          model.set('selected_data', null);
+          model.set('_selected_indices', {});
+          model.save_changes?.();
+          send('selection', null);
+        });
+        on('relayout', (update) => {
+          if (changingTheme) return;
+          const data = jsonValue(update);
+          model.set('relayout_data', data);
+          publishRanges();
+          model.save_changes?.();
+          send('relayout', data);
+        });
+        on('afterplot', publishRanges);
+      }
+
+      function startFigure() {
+        // A later view of a model that Python has updated in place starts from a live view's
+        // chart, or from the copy kept when the last view closed.
+        if (state.dirty) {
+          for (const other of state.views) {
+            if (other !== view && other.chart && !other.chart.destroyed) {
+              const copy = snapshotOf(other.chart);
+              if (copy) return copy;
+            }
+          }
+          if (state.snapshot) return state.snapshot;
+        }
+        return holochart.figureFromJSON(withBuffers(model.get('figure')));
+      }
 
       async function drain() {
         running = true;
-        while (pending && !disposed) {
+        while ((pending || themePending) && !disposed) {
+          const themeOnly = !pending && mounted;
           pending = false;
+          themePending = false;
+          const started = performance.now();
           try {
+            if (themeOnly) {
+              const { template, colors } = resolveTheme();
+              const key = JSON.stringify([template, colors]);
+              if (themeKey !== key) {
+                changingTheme = true;
+                try {
+                  // Update the mounted chart. Do not re-decode binary arrays, overwrite live
+                  // traces, rerun Streamlit, or reset the user's range.
+                  const work = [
+                    chart.relayout({
+                      template:
+                        template === null || template === false
+                          ? 'none'
+                          : (template ?? holochart.registry.core.defaultTemplate ?? 'none'),
+                    }),
+                  ];
+                  for (const slot of traceColorSlots) {
+                    const value = colors?.[slot.slot] ?? slot.value;
+                    if (value === slot.value) continue;
+                    const current = slot.path
+                      .split('.')
+                      .reduce((v, k) => v?.[k], chart.data[slot.index]);
+                    if (current !== slot.value) continue; // an explicit edit wins
+                    work.push(chart.restyle({ [slot.path]: value }, [slot.index]));
+                    slot.value = value;
+                  }
+                  await Promise.all(work);
+                  themeKey = key;
+                } finally {
+                  changingTheme = false;
+                }
+              }
+              continue;
+            }
             // figureFromJSON handles Plotly 6+'s {dtype, bdata, shape} NumPy encoding.
-            const figure = holochart.figureFromJSON(model.get('figure'));
+            const figure = mounted
+              ? holochart.figureFromJSON(withBuffers(model.get('figure')))
+              : startFigure();
             const width = model.get('width') ?? figure.layout?.width;
             const height = model.get('height') ?? figure.layout?.height ?? 450;
             container.style.width = width == null ? '100%' : `${width}px`;
@@ -29,19 +460,43 @@ export function createWidget(holochart) {
               ...(width == null ? {} : { width }),
               height,
             };
-            figure.config = { ...figure.config, ...model.get('config') };
+            figure.config = { shareable: true, ...figure.config, ...model.get('config') };
+            // Validate the author's figure before imposing the host's template.
+            if (issueList) renderIssues(holochart, figure, issueList, model);
+            authorTemplate = model.get('figure')?.layout?.template;
+            const { template, colors } = resolveTheme();
+            themeKey = JSON.stringify([template, colors]);
+            figure.layout.template = template;
+            traceColorSlots = [];
+            if (colors) {
+              const { traces, slots } = streamlitTraceColors(figure.data, colors);
+              figure.data = traces;
+              traceColorSlots = slots;
+            }
             if (mounted) {
-              await holochart.react(container, figure);
+              chart = (await holochart.react(container, figure)) ?? chart;
             } else {
-              await holochart.newPlot(container, figure);
+              chart = await holochart.newPlot(container, figure);
               mounted = true;
+              if (!disposed) subscribe();
             }
             if (!disposed) {
               status.hidden = true;
               status.textContent = '';
+              publishRanges();
+              // How long decoding and the first frame took, and when it was drawn (epoch ms,
+              // for timing a figure from Python's side on the same machine).
+              model.set?.('render_info', {
+                ms: Math.round((performance.now() - started) * 10) / 10,
+                drawn_at: Date.now(),
+              });
+              model.save_changes?.();
             }
           } catch (error) {
             holochart.purge(container);
+            for (const off of unsubscribe) off();
+            unsubscribe = [];
+            chart = undefined;
             mounted = false;
             if (!disposed) {
               status.textContent = `Holochart: ${error instanceof Error ? error.message : String(error)}`;
@@ -58,16 +513,99 @@ export function createWidget(holochart) {
         if (!running) void drain();
       }
 
-      const events = ['change:figure', 'change:config', 'change:width', 'change:height'];
+      function updateTheme() {
+        if (disposed) return;
+        themePending = true;
+        if (!running) void drain();
+      }
+
+      function figureChanged() {
+        state.dirty = false;
+        state.snapshot = undefined;
+        update();
+      }
+
+      async function publishDescription(requestId) {
+        try {
+          await lastUpdate;
+          if (disposed) return;
+          const [description, insights] = await Promise.all([chart?.describe(), chart?.insights()]);
+          if (!description) throw new Error('The Holochart view has not drawn a chart.');
+          const value = jsonValue({
+            ...description,
+            tables: description.tables.map(({ row: _row, ...table }) => table),
+            insights,
+          });
+          if (!disposed) send('description', { request_id: requestId, value });
+        } catch (error) {
+          if (!disposed)
+            send('description', {
+              request_id: requestId,
+              error: error instanceof Error ? error.message : String(error),
+            });
+        }
+      }
+
+      async function onMessage(message, buffers) {
+        if (disposed || !message || typeof message.type !== 'string') return;
+        const describe = message.type === 'describe';
+        if (describe) {
+          // Choose the responder before awaiting anything. A second view may finish mounting
+          // while the chosen view is preparing the description.
+          const primary =
+            [...state.views].find(({ chart }) => chart && !chart.destroyed) ??
+            state.views.values().next().value;
+          if (primary !== view || !Number.isSafeInteger(message.request_id)) return;
+        } else {
+          state.dirty = true;
+          state.snapshot = undefined;
+        }
+        // Wait for a pending render so the message reaches the chart it was meant for.
+        while (running && !disposed) await new Promise((resolve) => setTimeout(resolve, 0));
+        if (disposed) return;
+        if (describe) return publishDescription(message.request_id);
+        if (!mounted) return;
+        try {
+          const update = applyUpdate(holochart, container, message, buffers ?? []);
+          lastUpdate = update.catch(() => undefined);
+          await update;
+        } catch (error) {
+          status.textContent = `Holochart: ${error instanceof Error ? error.message : String(error)}`;
+          status.hidden = false;
+        }
+      }
+
+      const events = ['change:config', 'change:width', 'change:height'];
       for (const event of events) model.on(event, update);
+      const themeEvents = [
+        'change:theme',
+        'change:streamlit_theme',
+        'change:streamlit_palettes',
+        'change:panel_mode',
+      ];
+      for (const event of themeEvents) model.on(event, updateTheme);
+      model.on('change:figure', figureChanged);
+      model.on('msg:custom', onMessage);
       update();
 
       return () => {
         disposed = true;
+        if (hoverFrame) cancelAnimationFrame(hoverFrame);
+        for (const off of unsubscribe) off();
+        unsubscribe = [];
+        state.views.delete(view);
+        if (state.dirty && state.views.size === 0 && chart && !chart.destroyed) {
+          state.snapshot = snapshotOf(chart);
+        }
+        unwatchTheme();
         for (const event of events) model.off(event, update);
+        for (const event of themeEvents) model.off(event, updateTheme);
+        model.off('change:figure', figureChanged);
+        model.off('msg:custom', onMessage);
         holochart.purge(container);
         container.remove();
         status.remove();
+        issueList?.remove();
       };
     },
   };

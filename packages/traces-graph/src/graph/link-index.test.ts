@@ -1,6 +1,14 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { buildLinkGeometry, distanceToLink, type LinkGeometry } from './geometry.ts';
-import { buildLinkIndex } from './link-index.ts';
+import {
+  buildLinkIndex,
+  expandLinkIndex,
+  linkIndexOf,
+  retainLinkIndex,
+  useLinkIndex,
+} from './link-index.ts';
+import { prepareLinkIndexSteps } from './link-index-build.ts';
+import { createLinkIndexHost, graphLinkIndexInWorker } from '../worker/link-index-client.ts';
 
 /** A seeded generator of numbers in [0, 1). */
 function random(seed: number): () => number {
@@ -94,6 +102,95 @@ const CASES = [
 ] as const;
 
 describe('buildLinkIndex', () => {
+  it('finds curved links after every vertex moves on a frame with a reversed axis', () => {
+    const reference = geometryOf(400, 1500, 6, 'curved', [-2, 1.5]);
+    const moving = {
+      ...reference,
+      x: reference.x.map((x, i) => x + 3 * Math.sin(i)),
+      y: reference.y.map((y, i) => y + 4 * Math.cos(i)),
+    };
+    const transform = { scaleX: -2, scaleY: 1.5, offsetX: 13, offsetY: -4 };
+    const reach = 7;
+    const rx = reach / Math.abs(transform.scaleX),
+      ry = reach / Math.abs(transform.scaleY);
+    const grid = expandLinkIndex(reference, moving, buildLinkIndex(reference), rx, ry);
+    expect(grid).toBeDefined();
+    const next = random(12);
+    let hits = 0;
+    for (let i = 0; i < 80; i++) {
+      const k = Math.floor(next() * moving.x.length);
+      const x = moving.x[k]! + next(),
+        y = moving.y[k]! + next();
+      const px = x * transform.scaleX + transform.offsetX;
+      const py = y * transform.scaleY + transform.offsetY;
+      const exact = scan(moving, px, py, reach, transform);
+      const candidates = new Set(grid!.near(x, y, rx, ry));
+      expect(exact.within.every((link) => candidates.has(link))).toBe(true);
+      hits += exact.within.length;
+    }
+    expect(hits).toBeGreaterThan(80);
+  });
+
+  it('rejects a reference when path boundaries or a gap change', () => {
+    const reference = {
+      x: Float64Array.of(0, 1, 2, 3, 4),
+      y: Float64Array.of(0, NaN, 0, 0, 0),
+      offsets: Uint32Array.of(0, 3, 5),
+    };
+    const index = buildLinkIndex(reference);
+    expect(
+      expandLinkIndex(reference, { ...reference, offsets: Uint32Array.of(0, 2, 5) }, index, 1, 1),
+    ).toBeUndefined();
+    expect(
+      expandLinkIndex(reference, { ...reference, y: new Float64Array(5) }, index, 1, 1),
+    ).toBeUndefined();
+  });
+
+  it('rebuilds the grid when too many links changed', () => {
+    const baseline = geometryOf(1500, 2000, 2, 'local');
+    const originalQuery = vi.spyOn(linkIndexOf(baseline), 'near');
+    const next = { ...baseline, x: baseline.x.map((x) => x + 1200) };
+    retainLinkIndex(
+      baseline,
+      next,
+      Array.from({ length: 129 }, (_, i) => i),
+    );
+    const expected = buildLinkIndex(next).near(1250, 300, 10, 10);
+    expect(linkIndexOf(next).near(1250, 300, 10, 10)).toEqual(expected);
+    expect(originalQuery).not.toHaveBeenCalled();
+  });
+
+  it('yields within a single long route, and adopts a transferable grid in sliced fallback', async () => {
+    const x = Float64Array.from({ length: 12_000 }, (_, i) => i);
+    const y = Float64Array.from(x, (i) => i % 17);
+    const geometry = { x, y, offsets: new Uint32Array([0, x.length]) };
+    const steps = prepareLinkIndexSteps(geometry);
+    let yields = 0;
+    for (const _ of steps) yields++;
+    expect(yields).toBeGreaterThan(5);
+    const worker = createLinkIndexHost(undefined, () => {
+      throw new Error('worker blocked in this test');
+    });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const grid = await graphLinkIndexInWorker(geometry, new AbortController().signal, worker);
+      expect(worker.thread).toBe('main');
+      expect(x.byteLength).toBe(96_000);
+      const adopted = useLinkIndex(structuredClone(grid), 1);
+      expect([...adopted.near(4800, 4800 % 17, 1, 1)]).toEqual([0]);
+      expect(adopted.near(-500, 0, 1, 1)).toHaveLength(0);
+
+      const abort = new AbortController();
+      const pending = graphLinkIndexInWorker(geometry, abort.signal, worker);
+      abort.abort();
+      await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+      expect(worker.pending).toBe(0);
+    } finally {
+      worker.dispose();
+      warn.mockRestore();
+    }
+  });
+
   for (const [name, nodes, links, shape, scale] of CASES) {
     it(`finds every link within reach of a point, as measuring each does: ${name}`, () => {
       const geometry = geometryOf(nodes, links, 7, shape, scale);

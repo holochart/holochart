@@ -1,0 +1,112 @@
+{
+  "date": "2026-10-12",
+  "scope": "V2-C6 mesh-based visible/pick axis-box clipping; C6 remains incomplete",
+  "environment": "macOS M1 Max, Playwright Chromium SwiftShader",
+  "implemented": [
+    "mesh3d visible/pick fragments and hover-contour segment clipping",
+    "streamtube visible/pick fragments",
+    "cone visible/pick fragments with RTC bounds",
+    "bar3d Plotly/Three-material visible and pick fragments with RTC bounds"
+  ],
+  "browserCases": ["mesh3d", "cone", "streamtube", "bar3d", "bar3d-standard"],
+  "invariants": [
+    "outside fragments disappear and do not hover; inside fragments remain visible and hoverable",
+    "range-only updates, axis reversal and 1e12 coordinate origins preserve clipping",
+    "visible/pick uniforms share origin-relative bounds",
+    "clip-bound updates do not rewrite instance attributes",
+    "Three bars clip at the placed instance rather than the unit template",
+    "hover-contour pairs stay disconnected and retain float64 precision"
+  ],
+  "verification": {
+    "fullUnit": {
+      "tests": 9162,
+      "files": 669,
+      "result": "passed with all coverage gates"
+    },
+    "helpersCoverage": {
+      "mesh3d/clip-contour.ts": {
+        "lines": {
+          "total": 26,
+          "covered": 26,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 1,
+          "covered": 1,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 30,
+          "covered": 30,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 12,
+          "covered": 12,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "scene/clip.ts": {
+        "lines": {
+          "total": 11,
+          "covered": 11,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 3,
+          "covered": 3,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 14,
+          "covered": 14,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 6,
+          "covered": 6,
+          "skipped": 0,
+          "pct": 100
+        }
+      }
+    },
+    "interaction": {
+      "cases": 18,
+      "result": "passed",
+      "log": "[WebServer] (node:38359) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)\n[WebServer] (node:38368) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)\n\nRunning 18 tests using 1 worker\n\n(node:38387) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n  \u2713   1 [chromium-swiftshader] \u203a tests/interaction/bar3d.spec.ts:48:1 \u203a a bar shows its position and height, and its base when it has one (4.5s)\n  \u2713   2 [chromium-swiftshader] \u203a tests/interaction/bar3d.spec.ts:77:1 \u203a stacked bars start on the bar below; hoverinfo all adds the text (3.1s)\n  \u2713   3 [chromium-swiftshader] \u203a tests/interaction/bar3d.spec.ts:102:1 \u203a hovertemplate reads base, top and text (2.7s)\n  \u2713   4 [chromium-swiftshader] \u203a tests/interaction/bar3d.spec.ts:109:1 \u203a a tube line hovers the point it was built around (2.3s)\n  \u2713   5 [chromium-swiftshader] \u203a tests/interaction/cone.spec.ts:41:1 \u203a the default label shows the position and the norm; events carry the vector and norm (2.2s)\n  \u2713   6 [chromium-swiftshader] \u203a tests/interaction/cone.spec.ts:57:1 \u203a hoverinfo 'all' adds u, v, w before the norm, then the text (2.7s)\n  \u2713   7 [chromium-swiftshader] \u203a tests/interaction/cone.spec.ts:75:1 \u203a hovertemplate reads u, v, w and norm (2.1s)\n  \u2713   8 [chromium-swiftshader] \u203a tests/interaction/mesh3d.spec.ts:75:1 \u203a hovering a triangle labels its nearest vertex: x, y, z and text (3.3s)\n  \u2713   9 [chromium-swiftshader] \u203a tests/interaction/mesh3d.spec.ts:94:1 \u203a with cell intensity, hover reports the triangle (3.2s)\n  \u2713  10 [chromium-swiftshader] \u203a tests/interaction/mesh3d.spec.ts:110:1 \u203a contour.show draws the level set through the hovered vertex while hovering (3.0s)\n  \u2713  11 [chromium-swiftshader] \u203a tests/interaction/scene-clip.spec.ts:11:3 \u203a mesh3d: fragments and picks respect fixed/reversed axis bounds after relayout (1.8s)\n  \u2713  12 [chromium-swiftshader] \u203a tests/interaction/scene-clip.spec.ts:11:3 \u203a cone: fragments and picks respect fixed/reversed axis bounds after relayout (2.1s)\n  \u2713  13 [chromium-swiftshader] \u203a tests/interaction/scene-clip.spec.ts:11:3 \u203a streamtube: fragments and picks respect fixed/reversed axis bounds after relayout (3.1s)\n  \u2713  14 [chromium-swiftshader] \u203a tests/interaction/scene-clip.spec.ts:11:3 \u203a bar3d: fragments and picks respect fixed/reversed axis bounds after relayout (5.7s)\n  \u2713  15 [chromium-swiftshader] \u203a tests/interaction/scene-clip.spec.ts:11:3 \u203a bar3d-standard: fragments and picks respect fixed/reversed axis bounds after relayout (5.1s)\n  \u2713  16 [chromium-swiftshader] \u203a tests/interaction/streamtube.spec.ts:42:1 \u203a the default label shows the sample position and the norm; events carry the tube fields (5.8s)\n  \u2713  17 [chromium-swiftshader] \u203a tests/interaction/streamtube.spec.ts:68:1 \u203a hoverinfo 'all' adds u, v, w, norm and divergence, then the text (6.6s)\n  \u2713  18 [chromium-swiftshader] \u203a tests/interaction/streamtube.spec.ts:93:1 \u203a hovertemplate reads tubeu, norm and divergence (4.7s)\n\n  18 passed (1.5m)\n"
+    },
+    "visual": {
+      "cases": 26,
+      "result": "passed unchanged baselines",
+      "log": "[WebServer] (node:38320) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)\n[WebServer] (node:38325) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)\n\nRunning 26 tests using 1 worker\n\n(node:38357) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n  \u2713   1 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a bar3d/colorscale (3.3s)\n  \u2713   2 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a bar3d/materials (3.8s)\n  \u2713   3 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a bar3d/matrix (2.1s)\n  \u2713   4 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a bar3d/numeric-grid (1.7s)\n  \u2713   5 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a bar3d/stacked (2.2s)\n  \u2713   6 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a cone/abc-flow (2.2s)\n  \u2713   7 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a cone/anchor (2.0s)\n  \u2713   8 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a cone/basic (2.2s)\n  \u2713   9 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a cone/colorscale (2.2s)\n  \u2713  10 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a cone/sizemode (2.0s)\n  \u2713  11 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a mesh3d/alpha-shape (2.0s)\n  \u2713  12 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a mesh3d/basic (1.9s)\n  \u2713  13 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a mesh3d/colors (1.8s)\n  \u2713  14 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a mesh3d/contour (2.3s)\n  \u2713  15 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a mesh3d/convex-hull (1.9s)\n  \u2713  16 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a mesh3d/delaunay (2.0s)\n  \u2713  17 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a mesh3d/flatshading (5.1s)\n  \u2713  18 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a mesh3d/intensity (8.6s)\n  \u2713  19 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a mesh3d/lighting (4.7s)\n  \u2713  20 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a mesh3d/materials (9.4s)\n  \u2713  21 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a mesh3d/transparency (2.6s)\n  \u2713  22 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a streamtube/basic (3.9s)\n  \u2713  23 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a streamtube/colorscale (2.8s)\n  \u2713  24 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a streamtube/maxdisplayed (2.0s)\n  \u2713  25 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a streamtube/sizeref (2.0s)\n  \u2713  26 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a streamtube/starts (2.0s)\n\n  26 passed (1.5m)\n"
+    },
+    "types": "22 forced package checks plus examples/tests passed",
+    "builds": 16,
+    "apiReports": "21 unchanged reports",
+    "lint": "changed production/tests/fixture files passed",
+    "sizes": {
+      "fullInitialESM_kB": 528.49,
+      "workingRoomGate_kB": 528.65,
+      "iife_kB": 699.05,
+      "iifeCap_kB": 700,
+      "addon3D_kB": 113.47,
+      "addonCap_kB": 115,
+      "budgetsRaised": false
+    }
+  },
+  "remaining": [
+    "all scatter3d render/pick paths and projections",
+    "shadow-depth clipping",
+    "culling, mesh LOD and adaptive pixel ratio",
+    "generic Points/Line GPU picking",
+    "2M-triangle integrated-GPU orbit >=30 fps",
+    "other-browser clipping verification"
+  ]
+}

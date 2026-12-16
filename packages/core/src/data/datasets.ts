@@ -9,7 +9,9 @@
  * ```
  *
  * {@link resolveDataRefs} swaps each `'@column'` for the column itself, by reference, before
- * validation and coercion see the trace.
+ * validation and coercion see the trace. On the same attributes it decodes Plotly's JSON form of a
+ * typed array (`{ dtype, bdata, shape? }`, what plotly.py ≥ 6 writes), so trace defaults and calc
+ * only meet arrays; a column may be given in that form too.
  *
  * A string is a reference only where it could not mean anything else (see {@link isColumnRef}):
  * on an attribute that takes per-point arrays, and only when the string is not a valid value of
@@ -23,9 +25,11 @@ import { coerceValue, isArrayLike } from '../coerce/coerce.ts';
 import type { FigureInput } from '../defaults/types.ts';
 import { isAttr, isItemsNode, isObjectNode, resolveChild } from '../schema/walk.ts';
 import type { AttrSpec, ObjectNode } from '../schema/types.ts';
+import { isTypedArraySpec, typedArrayFromSpec } from '../serialize/typed-array.ts';
 import { isPlainObject } from '../util/objects.ts';
 import type { Issue } from '../validate/issues.ts';
 import { suggest } from '../validate/suggest.ts';
+import { arrowColumn, isArrowDataset, type ArrowDataset } from './arrow.ts';
 
 /** Result of {@link resolveDataRefs}. @internal */
 export interface ResolvedTrace {
@@ -54,6 +58,11 @@ export function isColumnRef(v: unknown, spec: AttrSpec): v is `@${string}` {
   return spec.arrayOk === true && !coerceValue(spec, v).ok;
 }
 
+/** Whether `spec` takes an array of values: a `data_array`, or a per-point (`arrayOk`) attribute. */
+function takesArray(spec: AttrSpec): boolean {
+  return spec.valType === 'data_array' || spec.arrayOk === true;
+}
+
 function childPath(base: string, key: string | number): string {
   return typeof key === 'number' ? `${base}[${key}]` : base === '' ? key : `${base}.${key}`;
 }
@@ -68,6 +77,8 @@ function quoteList(names: readonly string[], max = 8): string {
 interface Ctx {
   /** Resolved columns, or `undefined` when the trace has no usable dataset. */
   readonly columns: Readonly<Record<string, unknown>> | undefined;
+  readonly arrow: ArrowDataset | undefined;
+  readonly revision: unknown;
   readonly datasetName: string | undefined;
   /**
    * Why references cannot resolve when `columns` is undefined: `'none'` (no `dataset` on the
@@ -84,8 +95,8 @@ interface Ctx {
  */
 function resolveRef(v: `@${string}`, path: string, ctx: Ctx): unknown {
   const name = v.slice(1);
-  const { columns, datasetName } = ctx;
-  if (columns === undefined || datasetName === undefined) {
+  const { arrow, columns, datasetName } = ctx;
+  if ((columns === undefined && arrow === undefined) || datasetName === undefined) {
     if (ctx.missing === 'none') {
       ctx.issues.push({
         path,
@@ -98,8 +109,11 @@ function resolveRef(v: `@${string}`, path: string, ctx: Ctx): unknown {
     }
     return undefined;
   }
-  if (!Object.hasOwn(columns, name)) {
-    const names = Object.keys(columns);
+  const hasColumn = arrow
+    ? arrow.schema.fields.some((f) => f.name === name)
+    : Object.hasOwn(columns!, name);
+  if (!hasColumn) {
+    const names = arrow ? arrow.schema.fields.map((f) => f.name) : Object.keys(columns!);
     const suggestion = suggest(name, names);
     ctx.issues.push({
       path,
@@ -115,13 +129,14 @@ function resolveRef(v: `@${string}`, path: string, ctx: Ctx): unknown {
     });
     return undefined;
   }
-  const column = columns[name];
+  const given = arrow ? arrowColumn(arrow, name, ctx.revision) : columns?.[name];
+  const column = isTypedArraySpec(given) ? (typedArrayFromSpec(given) ?? given) : given;
   if (!isArrayLike(column)) {
     ctx.issues.push({
       path,
       message: `column '${name}' of dataset '${datasetName}' is not an array`,
       value: v,
-      expected: 'an Array or typed array column',
+      expected: 'an Array, typed array or readable Arrow column',
       code: 'invalid-value',
       severity: 'error',
     });
@@ -147,9 +162,13 @@ function resolveObject(
     const v = obj[key];
     let next: unknown = v;
     if (isAttr(child)) {
-      if (!isColumnRef(v, child)) continue;
-      const r = resolveRef(v, childPath(path, key), ctx);
-      next = r === undefined ? DROP : r;
+      if (isColumnRef(v, child)) {
+        const r = resolveRef(v, childPath(path, key), ctx);
+        next = r === undefined ? DROP : r;
+      } else if (takesArray(child) && isTypedArraySpec(v)) {
+        // A spec that cannot be decoded stays: validation reports it as an invalid value.
+        next = typedArrayFromSpec(v) ?? v;
+      } else continue;
     } else if (isObjectNode(child)) {
       if (!isPlainObject(v)) continue;
       next = resolveObject(v, child, childPath(path, key), ctx);
@@ -207,6 +226,7 @@ function resolveItems(
  * @param schema - The trace type's full schema (`registry.getTraceSchema(type)`).
  * @param datasets - `figure.datasets`.
  * @param path - Path prefix for issues, e.g. `data[0]`.
+ * @param revision - `layout.datarevision`, which invalidates cached Arrow projections.
  *
  * @example
  * ```ts
@@ -225,10 +245,12 @@ export function resolveDataRefs(
   schema: ObjectNode,
   datasets: FigureInput['datasets'],
   path: string,
+  revision?: unknown,
 ): ResolvedTrace {
   const issues: Issue[] = [];
   const name: unknown = trace['dataset'];
   let columns: Readonly<Record<string, unknown>> | undefined;
+  let arrow: ArrowDataset | undefined;
   let missing: Ctx['missing'] = 'none';
 
   if (name !== undefined && name !== null) {
@@ -237,12 +259,14 @@ export function resolveDataRefs(
       // `datasets` comes from untyped user input: check its shape rather than trust the type.
       const all: unknown = datasets;
       const table = isPlainObject(all) && Object.hasOwn(all, name) ? all[name] : undefined;
-      if (isPlainObject(table)) {
+      if (isArrowDataset(table)) {
+        arrow = table;
+      } else if (isPlainObject(table)) {
         columns = table;
       } else if (table !== undefined) {
         issues.push({
           path: `datasets.${name}`,
-          message: `dataset '${name}' must be an object of columns`,
+          message: `dataset '${name}' must be an object of columns or an Arrow table`,
           value: table,
           expected: 'an object such as { date: [...], revenue: Float64Array }',
           code: 'invalid-container',
@@ -269,6 +293,8 @@ export function resolveDataRefs(
 
   const ctx: Ctx = {
     columns,
+    arrow,
+    revision,
     datasetName: typeof name === 'string' ? name : undefined,
     missing,
     issues,

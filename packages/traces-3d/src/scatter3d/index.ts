@@ -5,14 +5,15 @@
  */
 import type { FullLayout, FullTrace } from '@mk7s/holochart-core';
 import type { PickResult } from '@mk7s/holochart-render';
-import type { HoverPoint, TraceModule } from '@mk7s/holochart-runtime';
+import type { HoverPoint, SyncTraceModule } from '@mk7s/holochart-runtime';
 import {
   coloraxisLayoutSchema,
   mapColor,
   markerColorbar,
   resolveColorMapping,
   rgbaToCss,
-  scatter,
+  scatterLegendIcon,
+  supplyColoraxisDefaults,
 } from '@mk7s/holochart-traces-basic';
 import { scenePicks, sceneHoverPoint, type ScenePicks } from '../scene/hover.ts';
 import { lazyA11y, sceneKit } from '../a11y-loader.ts';
@@ -122,8 +123,8 @@ export function scatter3dHoverPoint(
 function scatter3dHoverPoints(
   calc: Scatter3dCalc,
   trace: FullTrace,
-  query: Parameters<NonNullable<TraceModule['hoverPoints']>>[2],
-  ctx: Parameters<NonNullable<TraceModule['hoverPoints']>>[3],
+  query: Parameters<NonNullable<SyncTraceModule['hoverPoints']>>[2],
+  ctx: Parameters<NonNullable<SyncTraceModule['hoverPoints']>>[3],
 ): HoverPoint[] {
   const pick = scenePicks(trace, query, ctx);
   if (!pick) return [];
@@ -134,7 +135,7 @@ function scatter3dHoverPoints(
   return point ? [point] : [];
 }
 
-export const scatter3d: TraceModule<Scatter3dCalc, typeof scatter3dAttributes.children> = {
+export const scatter3d: SyncTraceModule<Scatter3dCalc, typeof scatter3dAttributes.children> = {
   type: 'scatter3d',
   categories: ['gl3d', 'symbols', 'showLegend'],
   schema: scatter3dAttributes,
@@ -148,7 +149,7 @@ export const scatter3d: TraceModule<Scatter3dCalc, typeof scatter3dAttributes.ch
   animatable: ['x', 'y', 'z', 'marker.color', 'marker.size', 'line.color', 'line.width'],
   supplyDefaults: supplyScatter3dDefaults,
   // Color axes (`marker.coloraxis`): scatter's layout defaults collect their domains.
-  ...(scatter.supplyLayoutDefaults ? { supplyLayoutDefaults: scatter.supplyLayoutDefaults } : {}),
+  supplyLayoutDefaults: supplyColoraxisDefaults,
   touchAction: 'none',
   subplotDomain: sceneSubplotDomain,
   crossTraceLayout: sceneCrossTraceLayout,
@@ -156,7 +157,7 @@ export const scatter3d: TraceModule<Scatter3dCalc, typeof scatter3dAttributes.ch
   plot: scatter3dRenderer,
   a11y: lazyA11y('scatter3d', scatter3dHoverPoint, ...sceneKit),
   hoverPoints: scatter3dHoverPoints,
-  legendIcon: (trace, ctx) => scatter.legendIcon!(legendTrace(trace, ctx?.fullLayout), ctx),
+  legendIcon: (trace, ctx) => scatterLegendIcon(legendTrace(trace, ctx?.fullLayout), ctx),
   colorbar: (trace, ctx) =>
     markerColorbar(trace, ctx.fullLayout, 'marker') ??
     markerColorbar(trace, ctx.fullLayout, 'line'),

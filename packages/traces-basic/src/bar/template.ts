@@ -16,7 +16,8 @@ import {
   type Locale,
 } from '@mk7s/holochart-core';
 
-const VARIABLE = /%\{([^}:|]+)(?:([:|])([^}]*))?\}/g;
+// No `{` inside: an unclosed `%{` would otherwise rescan the rest of the text from each one.
+const VARIABLE = /%\{([^{}:|]+)(?:([:|])([^{}]*))?\}/g;
 
 /** Values and default labels for one bar. */
 export interface TemplateScope {

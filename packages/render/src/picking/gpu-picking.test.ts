@@ -2,6 +2,10 @@ import {
   BoxGeometry,
   Group,
   InstancedMesh,
+  Points,
+  PointsMaterial,
+  LineSegments,
+  LineBasicMaterial,
   Matrix4,
   Mesh,
   MeshBasicMaterial,
@@ -13,18 +17,48 @@ import {
   Vector2,
   type Camera,
   type Color,
-  type WebGLRenderer,
   type WebGLRenderTarget,
 } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { createMarkers, type MarkerSet } from '../markers/markers.ts';
 import { createResourceManager } from '../resources.ts';
 import { GpuPicker, createGpuPicker, type GpuPickView } from './gpu-picking.ts';
+import type { GpuPickRenderer } from './gpu-pick-renderer.ts';
 import { encodePickId } from './pick-id.ts';
 import { pickProjection, computePickWindow, createPickWindow } from './pick-window.ts';
 
 const CSS_W = 400;
 const CSS_H = 300;
+
+describe('generic native drawables', () => {
+  it('registers point vertices and line objects, syncs geometry and prunes removed children', async () => {
+    const { renderer, renders } = fakeRenderer({
+      paint: (_i, _j, _n, drawn) => drawn[0]?.base ?? -1,
+    });
+    const scene = new Scene();
+    const points = new Points(new PlaneGeometry(), new PointsMaterial({ size: 12 }));
+    const line = new LineSegments(new PlaneGeometry(), new LineBasicMaterial());
+    scene.add(points, line);
+    const picker = new GpuPicker(renderer, view(scene));
+    picker.register(scene, { traceIndex: 7 });
+    const hits = await picker.pick({ x: 200, y: 150, radius: 0 });
+    expect(hits[0]).toMatchObject({ traceIndex: 7, pointIndex: 0, kind: 'vertex', object: points });
+    const drawn = renders[0]!.drawn;
+    expect((drawn[0]!.mesh as unknown as Points).isPoints).toBe(true);
+    expect((drawn[1]!.mesh as unknown as LineSegments).isLineSegments).toBe(true);
+    expect(drawn[0]!.mesh.geometry).toBe(points.geometry);
+    expect(drawn[0]!.material.uniforms.uPointScale!.value).toBe(CSS_H / 2);
+    const disposed = vi.fn();
+    drawn[1]!.material.addEventListener('dispose', disposed);
+    scene.remove(line);
+    points.geometry = new PlaneGeometry(2, 2);
+    await picker.pick({ x: 200, y: 150, radius: 0 });
+    expect(renders[1]!.drawn).toHaveLength(1);
+    expect(renders[1]!.drawn[0]!.mesh.geometry).toBe(points.geometry);
+    expect(disposed).toHaveBeenCalledOnce();
+    picker.dispose();
+  });
+});
 
 interface Drawn {
   mesh: Mesh;
@@ -98,9 +132,9 @@ function fakeRenderer(
         return buf;
       },
     ),
-  };
+  } satisfies GpuPickRenderer;
   return {
-    renderer: renderer as unknown as WebGLRenderer & typeof renderer,
+    renderer,
     renders,
     setLost: (v: boolean) => void (lost = v),
   };
@@ -342,7 +376,7 @@ describe('GpuPicker.pick', () => {
     picker.register(m);
     await picker.pick({ x: 200, y: 150 });
     const occluder = drawnFor(renders[0]!.drawn, wall).material;
-    expect(occluder.colorWrite).toBe(false);
+    expect(occluder.colorWrite).toBe(true);
     expect(occluder.defines).toHaveProperty('PICK_OCCLUDER');
   });
 

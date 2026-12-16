@@ -1,0 +1,16 @@
+
+Running 9 tests using 1 worker
+
+(node:16305) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [chromium-swiftshader] › tests/bundle/iife-3d.spec.ts:23:1 › 3D add-on bundles only 3D code (6ms)
+  ✓  2 [chromium-swiftshader] › tests/bundle/iife-3d.spec.ts:43:1 › 3D add-on creates clipped shadow materials from the main script’s Three instance (1.9s)
+  ✓  3 [chromium-swiftshader] › tests/bundle/iife-3d.spec.ts:101:1 › 3D add-on draws a scene with the main script’s three.js and render (1.2s)
+  ✓  4 [chromium-swiftshader] › tests/bundle/iife-3d.spec.ts:237:1 › 3D add-on fails loudly without the main script, and loads once (197ms)
+  ✓  5 [chromium-swiftshader] › tests/bundle/iife-3d.spec.ts:276:1 › 2.5D view and extruded bars come with the 3D add-on (1.4s)
+  ✓  6 [chromium-swiftshader] › tests/bundle/iife-3d.spec.ts:289:1 › 2.5D without the 3D add-on draws flat, with one warning (730ms)
+  ✓  7 [chromium-swiftshader] › tests/bundle/iife-3d.spec.ts:321:1 › 3D pies come with the 3D add-on (243ms)
+  ✓  8 [chromium-swiftshader] › tests/bundle/iife-3d.spec.ts:333:1 › 3D pies without the 3D add-on draw flat, with one warning (451ms)
+  ✓  9 [chromium-swiftshader] › tests/bundle/iife-3d.spec.ts:341:1 › script build: 3D keyboard access comes with the add-on, 2D families are left out (2.3s)
+
+  9 passed (9.2s)

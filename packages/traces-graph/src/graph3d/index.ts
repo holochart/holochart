@@ -15,7 +15,7 @@
  * for hidden axes (core's `axisHints`, which the scene's defaults honor).
  */
 import type { FullTrace, TraceAxisHints } from '@mk7s/holochart-core';
-import type { DescribeContext, TraceDescription, TraceModule } from '@mk7s/holochart-runtime';
+import type { DescribeContext, TraceDescription, SyncTraceModule } from '@mk7s/holochart-runtime';
 import {
   sceneA11y,
   sceneCrossTraceLayout,
@@ -55,7 +55,7 @@ export function describeGraph3d(ctx: DescribeContext<Graph3dCalc>): TraceDescrip
   };
 }
 
-export const graph3d: TraceModule<Graph3dCalc, typeof graph3dAttributes.children> = {
+export const graph3d: SyncTraceModule<Graph3dCalc, typeof graph3dAttributes.children> = {
   type: 'graph3d',
   // `pie-like`: one legend item per group, as for the 2D trace.
   categories: ['gl3d', 'symbols', 'showLegend', 'pie-like'],

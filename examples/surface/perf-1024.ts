@@ -2,11 +2,11 @@ import { createChart, sceneFor } from '@mk7s/holochart';
 import type { ExampleHandle, ExampleMeta } from '../_lib/types.ts';
 
 /**
- * A 1024 × 1024 surface (plan E14.3 target: a 1024² grid built in < 50 ms): the heights go to the
+ * A 1024 × 1024 surface (C2 target: a 1024² grid adds < 50 ms above 2×2 startup): the heights go to the
  * GPU as one float texture and the surface is built in the vertex shader (no vertex buffers, no
  * normals on the CPU). "Rebuild" sends new heights of the same size (`restyle`: calc, texture
  * rewrite, next frame) and shows how long it took; "Orbit" turns the camera every frame.
- * `pnpm bench:gpu --only surface/perf-1024` measures it.
+ * `pnpm bench:gpu --only surface` measures it.
  */
 export const meta: ExampleMeta = {
   title: 'Surface: 1024² grid (benchmark)',

@@ -67,17 +67,45 @@ export function evaluate(report: Report): TargetResult[] {
   for (const { scenario, runs } of report.scenarios) {
     for (const target of scenario.targets) {
       if (target.metric === 'firstDraw') {
-        const measured = med(runs, firstDraw);
+        const absolute = med(runs, firstDraw);
         const recorded = runs.every((r) => r.firstDrawMs !== null);
+        const baselineRuns = target.baseline
+          ? report.scenarios.find((item) => item.scenario.example === target.baseline)?.runs
+          : undefined;
+        const baseline = baselineRuns ? med(baselineRuns, firstDraw) : null;
+        const sameCanvas =
+          baselineRuns?.length &&
+          runs.every((r) =>
+            baselineRuns.every(
+              (b) =>
+                r.canvas.width === b.canvas.width &&
+                r.canvas.height === b.canvas.height &&
+                r.canvas.dpr === b.canvas.dpr,
+            ),
+          );
+        const comparable =
+          recorded &&
+          baselineRuns?.length &&
+          baselineRuns.every((r) => r.firstDrawMs !== null) &&
+          sameCanvas;
+        const measured = target.baseline
+          ? comparable && absolute !== null && baseline !== null
+            ? absolute - baseline
+            : null
+          : absolute;
         out.push({
           target,
           example: scenario.example,
           measured,
           unit: 'ms',
           met: measured === null ? null : measured < target.value,
-          basis: recorded
-            ? 'createChart → ready + gl.finish'
-            : 'run() → ready + gl.finish (includes data generation)',
+          basis: target.baseline
+            ? measured === null
+              ? `requires recorded createChart timing and matching canvas for ${target.baseline}`
+              : `added time: ${absolute!.toFixed(1)} ms total − ${baseline!.toFixed(1)} ms ${target.baseline}`
+            : recorded
+              ? 'createChart → ready + gl.finish'
+              : 'run() → ready + gl.finish (includes data generation)',
         });
       } else {
         const sweep = target.metric === 'panFps' ? 'pan' : 'zoom';

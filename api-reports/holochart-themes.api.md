@@ -9,11 +9,33 @@
 
 import { Template } from '@mk7s/holochart-core';
 
+// @public (undocumented)
+export interface BrandThemeOptions {
+    // (undocumented)
+    readonly background?: string;
+    // (undocumented)
+    readonly colors: readonly string[];
+    // (undocumented)
+    readonly font?: string;
+}
+
+// @public
+export function buildBrandThemes(input: BrandThemeOptions): {
+    light: Template;
+    dark: Template;
+};
+
 // @public
 export const builtinThemes: readonly ThemeModule[];
 
 // @public
+export function contrastRatio(a: string, b: string): number;
+
+// @public
 export function defineTheme(name: ThemeName): ThemeModule;
+
+// @public (undocumented)
+export function defineTheme(name: string, template: Template): ThemeModule;
 
 // @public
 export const ggplot2: Template;
@@ -29,9 +51,6 @@ export const highContrastDark: Template;
 
 // @public
 export const holochart: Template;
-
-// @public @deprecated
-export const holochartDark: Template;
 
 // @public
 export const neon: Template;
@@ -64,6 +83,12 @@ export const simple_white: Template;
 export const THEME_NAMES: ThemeName[];
 
 // @public
+export function themeContrast(template: Template): {
+    text: number | undefined;
+    marks: number | undefined;
+};
+
+// @public
 export interface ThemeModule {
     // (undocumented)
     readonly kind: 'template';
@@ -78,9 +103,18 @@ export type ThemeName = keyof typeof THEMES;
 
 // @public
 export const THEMES: {
+    readonly editorial: Template;
+    readonly 'editorial-dark': Template;
+    readonly print: Template;
+    readonly 'print-dark': Template;
+    readonly slide: Template;
+    readonly 'slide-dark': Template;
+    readonly terminal: Template;
+    readonly 'terminal-dark': Template;
+    readonly 'color-vision': Template;
+    readonly 'color-vision-dark': Template;
     readonly holochart: Template;
     readonly 'plotly-classic': Template;
-    readonly 'holochart-dark': Template;
     readonly plotly: Template;
     readonly plotly_white: Template;
     readonly plotly_dark: Template;

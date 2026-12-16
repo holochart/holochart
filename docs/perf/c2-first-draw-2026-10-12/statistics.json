@@ -1,0 +1,2501 @@
+{
+  "machine": {
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+    "browser": "Chromium 153.0.8010.12 (Playwright, headless)",
+    "os": "macOS 26.6.2 (Darwin 25.6.0, arm64)",
+    "cpu": "Apple M1 Max (10 cores)",
+    "memoryGB": 64,
+    "loadBefore": [17.1162109375, 19.6845703125, 22.41748046875],
+    "loadAfter": [18.19091796875, 19.7548828125, 22.3779296875],
+    "commit": "2f42238 (with uncommitted changes)",
+    "date": "2026-10-12T19:41:01Z"
+  },
+  "settings": {
+    "runs": 5,
+    "warmupMs": 500,
+    "durationMs": 3000,
+    "dpr": 1,
+    "flags": [
+      "--use-angle=metal",
+      "--enable-gpu",
+      "--ignore-gpu-blocklist",
+      "--disable-renderer-backgrounding",
+      "--disable-background-timer-throttling",
+      "--disable-backgrounding-occluded-windows"
+    ]
+  },
+  "notes": [
+    "V2-C2 exact calc extrema/finite-count summary hint; no approximation or skipped accessible content.",
+    "The machine was busy (1-minute load average up to 18.2 on 10 cores): frame times and first draws are pessimistic. Rerun on an idle machine.",
+    "Partial run: only examples matching \"heatmap\".",
+    "First-draw-only run: pan/zoom targets are not measured.",
+    "CPU profiles are extra diagnostic runs; their slower timings are excluded from medians. Raw profiles include data generation.",
+    "Scenarios interleaved by round, reversing order on alternate rounds."
+  ],
+  "scenarios": [
+    {
+      "scenario": {
+        "example": "_dev/startup-heatmap",
+        "label": "First-draw startup baseline: 2 × 2 heatmap",
+        "drive": { "kind": "none" },
+        "perfGlobal": "__startupPerf",
+        "targets": []
+      },
+      "runs": [
+        {
+          "example": "_dev/startup-heatmap",
+          "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "canvas": { "width": 800, "height": 600, "dpr": 1 },
+          "mountMs": 224.19999980926514,
+          "firstDrawMs": 223.40000009536743,
+          "generateMs": 0,
+          "finishMs": 0,
+          "heapMB": 53.5,
+          "pan": null,
+          "zoom": null
+        },
+        {
+          "example": "_dev/startup-heatmap",
+          "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "canvas": { "width": 800, "height": 600, "dpr": 1 },
+          "mountMs": 141.90000009536743,
+          "firstDrawMs": 141.70000004768372,
+          "generateMs": 0,
+          "finishMs": 0,
+          "heapMB": 53.5,
+          "pan": null,
+          "zoom": null
+        },
+        {
+          "example": "_dev/startup-heatmap",
+          "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "canvas": { "width": 800, "height": 600, "dpr": 1 },
+          "mountMs": 148,
+          "firstDrawMs": 147.69999980926514,
+          "generateMs": 0,
+          "finishMs": 0,
+          "heapMB": 53.5,
+          "pan": null,
+          "zoom": null
+        },
+        {
+          "example": "_dev/startup-heatmap",
+          "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "canvas": { "width": 800, "height": 600, "dpr": 1 },
+          "mountMs": 153.29999995231628,
+          "firstDrawMs": 153,
+          "generateMs": 0,
+          "finishMs": 0,
+          "heapMB": 53.5,
+          "pan": null,
+          "zoom": null
+        },
+        {
+          "example": "_dev/startup-heatmap",
+          "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "canvas": { "width": 800, "height": 600, "dpr": 1 },
+          "mountMs": 164.09999990463257,
+          "firstDrawMs": 163.79999995231628,
+          "generateMs": 0,
+          "finishMs": 0,
+          "heapMB": 53.5,
+          "pan": null,
+          "zoom": null
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "example": "heatmap/large",
+        "label": "Heatmap, 4096 × 4096",
+        "drive": { "kind": "ranges" },
+        "pan": { "axes": ["x", "y"], "window": 0.125 },
+        "zoom": { "axes": ["x", "y"], "min": 0.00390625 },
+        "perfGlobal": "__heatmapPerf",
+        "targets": [
+          {
+            "story": "E11.1",
+            "goal": "4096² grid adds < 100 ms above 2×2 heatmap startup (C2, 2026-10-12)",
+            "metric": "firstDraw",
+            "value": 100,
+            "baseline": "_dev/startup-heatmap"
+          },
+          {
+            "story": "E11.1",
+            "goal": "pan at 60 fps",
+            "metric": "panFps",
+            "value": 60
+          },
+          {
+            "story": "E11.1",
+            "goal": "zoom at 60 fps",
+            "metric": "zoomFps",
+            "value": 60
+          }
+        ]
+      },
+      "runs": [
+        {
+          "example": "heatmap/large",
+          "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "canvas": { "width": 800, "height": 600, "dpr": 1 },
+          "mountMs": 1130.9000000953674,
+          "firstDrawMs": 378.39999985694885,
+          "generateMs": 752.2999999523163,
+          "finishMs": 0,
+          "heapMB": 342,
+          "pan": null,
+          "zoom": null
+        },
+        {
+          "example": "heatmap/large",
+          "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "canvas": { "width": 800, "height": 600, "dpr": 1 },
+          "mountMs": 1015.3000001907349,
+          "firstDrawMs": 284.2999999523163,
+          "generateMs": 730.7000000476837,
+          "finishMs": 0,
+          "heapMB": 322,
+          "pan": null,
+          "zoom": null
+        },
+        {
+          "example": "heatmap/large",
+          "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "canvas": { "width": 800, "height": 600, "dpr": 1 },
+          "mountMs": 1056.5,
+          "firstDrawMs": 315.59999990463257,
+          "generateMs": 740.4000000953674,
+          "finishMs": 0,
+          "heapMB": 322,
+          "pan": null,
+          "zoom": null
+        },
+        {
+          "example": "heatmap/large",
+          "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "canvas": { "width": 800, "height": 600, "dpr": 1 },
+          "mountMs": 1024.2999999523163,
+          "firstDrawMs": 290.10000014305115,
+          "generateMs": 734,
+          "finishMs": 0,
+          "heapMB": 322,
+          "pan": null,
+          "zoom": null
+        },
+        {
+          "example": "heatmap/large",
+          "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+          "canvas": { "width": 800, "height": 600, "dpr": 1 },
+          "mountMs": 1061.0999999046326,
+          "firstDrawMs": 310.60000014305115,
+          "generateMs": 750.1999998092651,
+          "finishMs": 0,
+          "heapMB": 322,
+          "pan": null,
+          "zoom": null
+        }
+      ]
+    }
+  ],
+  "targets": [
+    {
+      "target": {
+        "story": "E11.1",
+        "goal": "4096² grid adds < 100 ms above 2×2 heatmap startup (C2, 2026-10-12)",
+        "metric": "firstDraw",
+        "value": 100,
+        "baseline": "_dev/startup-heatmap"
+      },
+      "example": "heatmap/large",
+      "measured": 157.60000014305115,
+      "unit": "ms",
+      "met": false,
+      "basis": "added time: 310.6 ms total − 153.0 ms _dev/startup-heatmap"
+    },
+    {
+      "target": {
+        "story": "E11.1",
+        "goal": "pan at 60 fps",
+        "metric": "panFps",
+        "value": 60
+      },
+      "example": "heatmap/large",
+      "measured": null,
+      "unit": "fps",
+      "met": null
+    },
+    {
+      "target": {
+        "story": "E11.1",
+        "goal": "zoom at 60 fps",
+        "metric": "zoomFps",
+        "value": 60
+      },
+      "example": "heatmap/large",
+      "measured": null,
+      "unit": "fps",
+      "met": null
+    }
+  ],
+  "profiles": [
+    {
+      "example": "_dev/startup-heatmap",
+      "scope": "run() through ready + gl.finish; includes data generation; diagnostic only",
+      "result": {
+        "totalMs": 154.4410000000002,
+        "rows": [
+          { "name": "(program)", "selfMs": 17.215 },
+          {
+            "name": "onFirstUse (deps/three.module-QRKsfiPz.js:45921)",
+            "selfMs": 13.662
+          },
+          {
+            "name": "width (primitives/text-metrics.ts:226)",
+            "selfMs": 7.572000000000002
+          },
+          {
+            "name": "getContext (deps/three.module-QRKsfiPz.js:51246)",
+            "selfMs": 6.447999999999999
+          },
+          { "name": "(garbage collector)", "selfMs": 5.884000000000001 },
+          {
+            "name": "WebGLRenderer.setSize (deps/three.module-QRKsfiPz.js:51456)",
+            "selfMs": 3.4290000000000003
+          },
+          {
+            "name": "transaction (deps/troika-three-text.js:455)",
+            "selfMs": 3.0570000000000004
+          },
+          {
+            "name": "withWebGLContext (deps/troika-three-text.js:417)",
+            "selfMs": 2.961
+          },
+          {
+            "name": "countText (a11y/text.ts:65)",
+            "selfMs": 2.6899999999999995
+          },
+          {
+            "name": "getExtension (deps/three.module-QRKsfiPz.js:44328)",
+            "selfMs": 2.634
+          },
+          {
+            "name": "drawableURL (primitives/text-fonts.ts:403)",
+            "selfMs": 1.9680000000000004
+          },
+          {
+            "name": "supplyCartesianAxes (defaults/axes.ts:447)",
+            "selfMs": 1.6660000000000001
+          },
+          {
+            "name": "coerceInto (defaults/container.ts:31)",
+            "selfMs": 1.3030000000000004
+          },
+          {
+            "name": "(anonymous) (deps/troika-three-text.js:731)",
+            "selfMs": 1.2899999999999998
+          },
+          { "name": "plotTrace (pipeline/views.ts:11)", "selfMs": 1.185 },
+          {
+            "name": "WebGLRenderer.forceContextLoss (deps/three.module-QRKsfiPz.js:51409)",
+            "selfMs": 0.9990000000000001
+          },
+          { "name": "axisGeometry (axes/geometry.ts:178)", "selfMs": 0.972 },
+          {
+            "name": "supplyDefaults (defaults/supply-defaults.ts:153)",
+            "selfMs": 0.936
+          },
+          { "name": "container (pipeline/mount.ts:12)", "selfMs": 0.919 },
+          { "name": "Chart (src/chart.ts:45)", "selfMs": 0.913 },
+          { "name": "push (colorbar/layout.ts:145)", "selfMs": 0.864 },
+          { "name": "axis (defaults/constraints.ts:163)", "selfMs": 0.81 },
+          { "name": "#render (core/render-root.ts:323)", "selfMs": 0.796 },
+          {
+            "name": "initGLContext (deps/three.module-QRKsfiPz.js:51285)",
+            "selfMs": 0.775
+          },
+          {
+            "name": "WebGLRenderer.render (deps/three.module-QRKsfiPz.js:51996)",
+            "selfMs": 0.771
+          },
+          { "name": "coerceValue (coerce/coerce.ts:127)", "selfMs": 0.752 },
+          { "name": "plotContext (pipeline/views.ts:40)", "selfMs": 0.711 },
+          {
+            "name": "passes (pipeline/run.ts:52)",
+            "selfMs": 0.6970000000000001
+          },
+          { "name": "drawComponents (pipeline/views.ts:117)", "selfMs": 0.669 },
+          {
+            "name": "measureWidth (primitives/text-metrics.ts:315)",
+            "selfMs": 0.644
+          },
+          {
+            "name": "WebGLRenderer (deps/three.module-QRKsfiPz.js:51042)",
+            "selfMs": 0.625
+          },
+          {
+            "name": "setMaterial (deps/three.module-QRKsfiPz.js:47819)",
+            "selfMs": 0.607
+          },
+          {
+            "name": "WebGLState (deps/three.module-QRKsfiPz.js:47414)",
+            "selfMs": 0.547
+          },
+          { "name": "buildAxesScene (axes/axes.ts:26)", "selfMs": 0.542 },
+          {
+            "name": "setProgram (deps/three.module-QRKsfiPz.js:52328)",
+            "selfMs": 0.541
+          },
+          { "name": "tickOptions (scales/format.ts:126)", "selfMs": 0.529 },
+          { "name": "axisMarginNeeds (axes/margins.ts:9)", "selfMs": 0.527 },
+          { "name": "labelBounds (axes/geometry.ts:33)", "selfMs": 0.523 },
+          {
+            "name": "forEachPathCommand (deps/troika-three-text.js:335)",
+            "selfMs": 0.522
+          },
+          {
+            "name": "recordedZExtent (histogram2d/colorscale.ts:148)",
+            "selfMs": 0.463
+          },
+          { "name": "#renderText (a11y/mirror.ts:142)", "selfMs": 0.46 },
+          {
+            "name": "createBuffer (deps/three.module-QRKsfiPz.js:42033)",
+            "selfMs": 0.44400000000000006
+          },
+          { "name": "RenderRoot (core/render-root.ts:63)", "selfMs": 0.435 },
+          {
+            "name": "_prepareForRender (deps/troika-three-text.js:6562)",
+            "selfMs": 0.433
+          },
+          {
+            "name": "build (colorbar/layout.ts:260)",
+            "selfMs": 0.42800000000000005
+          },
+          { "name": "update (a11y/mirror.ts:64)", "selfMs": 0.42 },
+          { "name": "createObjectURL", "selfMs": 0.41200000000000003 },
+          {
+            "name": "getParameters (deps/three.module-QRKsfiPz.js:46085)",
+            "selfMs": 0.405
+          },
+          { "name": "getIn (path/path.ts:81)", "selfMs": 0.402 },
+          { "name": "calcHeatmapGrid (grid/calc.ts:538)", "selfMs": 0.402 },
+          {
+            "name": "Object3D (deps/three.module-QRKsfiPz.js:9245)",
+            "selfMs": 0.4
+          },
+          { "name": "color (deps/d3-color.js:202)", "selfMs": 0.396 },
+          { "name": "describeChart (a11y/describe.ts:17)", "selfMs": 0.395 },
+          {
+            "name": "WebGLRenderer.renderBufferDirect (deps/three.module-QRKsfiPz.js:51786)",
+            "selfMs": 0.392
+          },
+          {
+            "name": "getProgram (deps/three.module-QRKsfiPz.js:52227)",
+            "selfMs": 0.392
+          },
+          { "name": "run (src/page.ts:235)", "selfMs": 0.391 },
+          { "name": "update (primitives/rect.ts:267)", "selfMs": 0.389 },
+          { "name": "(anonymous) (axes/geometry.ts:280)", "selfMs": 0.388 },
+          {
+            "name": "_prepareForRender (deps/troika-three-text.js:6299)",
+            "selfMs": 0.376
+          },
+          { "name": "ticksOf (scales/ticks.ts:451)", "selfMs": 0.372 },
+          {
+            "name": "uploadTexture (deps/three.module-QRKsfiPz.js:48548)",
+            "selfMs": 0.369
+          },
+          {
+            "name": "HeatmapPrimitive (primitives/heatmap.ts:365)",
+            "selfMs": 0.332
+          },
+          { "name": "grid (a11y/summary.ts:483)", "selfMs": 0.325 },
+          { "name": "(anonymous) (shared/batches.ts:71)", "selfMs": 0.32 },
+          { "name": "describeTrace (a11y/describe.ts:142)", "selfMs": 0.32 },
+          {
+            "name": "buildColorscaleLUT (colorscale/lut.ts:73)",
+            "selfMs": 0.319
+          },
+          { "name": "gradientRects (colorbar/layout.ts:136)", "selfMs": 0.318 },
+          {
+            "name": "BufferAttribute (deps/three.module-QRKsfiPz.js:12749)",
+            "selfMs": 0.315
+          },
+          {
+            "name": "upgradeShaders (deps/troika-three-text.js:1873)",
+            "selfMs": 0.314
+          },
+          {
+            "name": "renderScene (deps/three.module-QRKsfiPz.js:52125)",
+            "selfMs": 0.312
+          },
+          {
+            "name": "(anonymous) (deps/troika-three-text.js:374)",
+            "selfMs": 0.306
+          },
+          { "name": "destroy (src/chart.ts:461)", "selfMs": 0.305 },
+          {
+            "name": "WebGLShader (deps/three.module-QRKsfiPz.js:45429)",
+            "selfMs": 0.304
+          },
+          {
+            "name": "loadTextEngine (primitives/text-engine.ts:14)",
+            "selfMs": 0.30200000000000005
+          },
+          {
+            "name": "validate (validate/validate.ts:255)",
+            "selfMs": 0.29600000000000004
+          },
+          {
+            "name": "tickSpec (scales/format.ts:472)",
+            "selfMs": 0.29000000000000004
+          },
+          {
+            "name": "WebGLUniforms (deps/three.module-QRKsfiPz.js:45392)",
+            "selfMs": 0.28800000000000003
+          },
+          {
+            "name": "GlyphsGeometry (deps/troika-three-text.js:5487)",
+            "selfMs": 0.28800000000000003
+          },
+          {
+            "name": "WebGLTextures (deps/three.module-QRKsfiPz.js:48143)",
+            "selfMs": 0.286
+          },
+          {
+            "name": "WebGLShadowMap (deps/three.module-QRKsfiPz.js:47119)",
+            "selfMs": 0.28500000000000003
+          },
+          {
+            "name": "acquireProgram (deps/three.module-QRKsfiPz.js:46439)",
+            "selfMs": 0.28500000000000003
+          },
+          {
+            "name": "loadSummary (pipeline/description.ts:53)",
+            "selfMs": 0.28500000000000003
+          },
+          {
+            "name": "rendererName (src/page.ts:25)",
+            "selfMs": 0.28500000000000003
+          },
+          {
+            "name": "draw (legend/legend.ts:455)",
+            "selfMs": 0.28400000000000003
+          },
+          {
+            "name": "renderObject (deps/three.module-QRKsfiPz.js:52210)",
+            "selfMs": 0.28300000000000003
+          },
+          {
+            "name": "spanCenter (primitives/rect.ts:118)",
+            "selfMs": 0.28200000000000003
+          },
+          {
+            "name": "setup (deps/three.module-QRKsfiPz.js:42887)",
+            "selfMs": 0.281
+          },
+          { "name": "sync (deps/troika-three-text.js:6161)", "selfMs": 0.28 },
+          {
+            "name": "unrollLoops (deps/three.module-QRKsfiPz.js:45562)",
+            "selfMs": 0.278
+          },
+          { "name": "addEventListener", "selfMs": 0.277 },
+          {
+            "name": "RegExp: ^[ \\t]*#include +<([\\w\\d./]+)>",
+            "selfMs": 0.277
+          },
+          { "name": "create (modebar/modebar.ts:448)", "selfMs": 0.276 },
+          { "name": "(anonymous) (validate/validate.ts:267)", "selfMs": 0.273 },
+          {
+            "name": "setTexture2D (deps/three.module-QRKsfiPz.js:48387)",
+            "selfMs": 0.273
+          },
+          { "name": "load (fonts/default-font-files.ts:7)", "selfMs": 0.272 },
+          {
+            "name": "unitWidth (primitives/text-metrics.ts:290)",
+            "selfMs": 0.272
+          },
+          { "name": "mount (pipeline/mount.ts:22)", "selfMs": 0.269 },
+          { "name": "rgb_formatRgb (deps/d3-color.js:259)", "selfMs": 0.268 },
+          {
+            "name": "supportsWorkers (deps/troika-three-text.js:158)",
+            "selfMs": 0.268
+          },
+          {
+            "name": "worker.onmessage (deps/troika-three-text.js:274)",
+            "selfMs": 0.268
+          },
+          { "name": "layoutTickLabels (scales/labels.ts:38)", "selfMs": 0.266 },
+          {
+            "name": "(anonymous) (deps/troika-three-text.js:1)",
+            "selfMs": 0.266
+          },
+          { "name": "runPasses (pipeline/run.ts:45)", "selfMs": 0.264 },
+          { "name": "sizeColorbar (colorbar/layout.ts:215)", "selfMs": 0.264 },
+          { "name": "sync (modebar/modebar.ts:388)", "selfMs": 0.261 },
+          {
+            "name": "WebGLProgram (deps/three.module-QRKsfiPz.js:45635)",
+            "selfMs": 0.261
+          },
+          {
+            "name": "(anonymous) (deps/troika-three-text.js:6546)",
+            "selfMs": 0.26
+          },
+          { "name": "resolveAxisRange (src/axes.ts:104)", "selfMs": 0.257 },
+          {
+            "name": "placeSubplots (pipeline/axis-layout.ts:65)",
+            "selfMs": 0.256
+          },
+          { "name": "place (axes/geometry.ts:153)", "selfMs": 0.256 },
+          { "name": "lines (axes/geometry.ts:458)", "selfMs": 0.254 },
+          {
+            "name": "batch.onBeforeRender (primitives/text.ts:375)",
+            "selfMs": 0.254
+          },
+          { "name": "#draw (axes/axes.ts:145)", "selfMs": 0.252 },
+          { "name": "textFont (shared/text.ts:75)", "selfMs": 0.251 },
+          {
+            "name": "(anonymous) (deps/troika-three-text.js:755)",
+            "selfMs": 0.25
+          },
+          { "name": "accessibleText (a11y/text.ts:26)", "selfMs": 0.241 },
+          {
+            "name": "update (deps/three.module-QRKsfiPz.js:44598)",
+            "selfMs": 0.231
+          },
+          {
+            "name": "setComponents (deps/three.module-QRKsfiPz.js:15241)",
+            "selfMs": 0.228
+          },
+          { "name": "pushMargin (legend/legend.ts:814)", "selfMs": 0.227 },
+          { "name": "build (modebar/modebar.ts:330)", "selfMs": 0.227 },
+          { "name": "normalizedStops (colorscale/lut.ts:20)", "selfMs": 0.22 },
+          {
+            "name": "extrudeHeatmap (primitives/extrusion-loader.ts:58)",
+            "selfMs": 0.22
+          },
+          { "name": "numericRound (scales/format.ts:345)", "selfMs": 0.219 },
+          {
+            "name": "ShaderMaterial (deps/three.module-QRKsfiPz.js:26764)",
+            "selfMs": 0.212
+          },
+          {
+            "name": "clone (deps/three.module-QRKsfiPz.js:4167)",
+            "selfMs": 0.208
+          },
+          { "name": "createElement", "selfMs": 0.207 },
+          {
+            "name": "(anonymous) (primitives/text-fonts.ts:75)",
+            "selfMs": 0.206
+          },
+          { "name": "mergeFormat (locale/locale.ts:115)", "selfMs": 0.204 },
+          { "name": "dispose (primitives/text.ts:274)", "selfMs": 0.202 },
+          { "name": "fullField (modebar/actions.ts:16)", "selfMs": 0.2 },
+          {
+            "name": "SRGBToLinear (deps/three.module-QRKsfiPz.js:5526)",
+            "selfMs": 0.198
+          },
+          { "name": "isObjectNode (schema/walk.ts:11)", "selfMs": 0.19 },
+          {
+            "name": "resolveTextLabel (primitives/text-layout.ts:146)",
+            "selfMs": 0.184
+          },
+          { "name": "run (_dev/startup-heatmap.ts:15)", "selfMs": 0.179 },
+          { "name": "requestAnimationFrame", "selfMs": 0.178 },
+          { "name": "RegExp: ^\\s*|\\s*$", "selfMs": 0.177 },
+          { "name": "setShaders (primitives/pattern.ts:42)", "selfMs": 0.176 },
+          {
+            "name": "parseFontFamilyList (primitives/text-fonts.ts:65)",
+            "selfMs": 0.175
+          },
+          { "name": "#draw (shapes/shapes.ts:320)", "selfMs": 0.175 },
+          {
+            "name": "WebGLRenderer.dispose (deps/three.module-QRKsfiPz.js:51727)",
+            "selfMs": 0.175
+          },
+          { "name": "invalidate (core/render-root.ts:169)", "selfMs": 0.174 },
+          {
+            "name": "supplyTrace (defaults/supply-defaults.ts:76)",
+            "selfMs": 0.174
+          },
+          {
+            "name": "onGeometryDispose (deps/three.module-QRKsfiPz.js:44356)",
+            "selfMs": 0.174
+          },
+          {
+            "name": "onTextureDispose (deps/three.module-QRKsfiPz.js:48288)",
+            "selfMs": 0.171
+          },
+          { "name": "settle (pipeline/settle.ts:11)", "selfMs": 0.169 },
+          { "name": "styledText (shared/text.ts:24)", "selfMs": 0.168 },
+          {
+            "name": "WebGLRenderer.setPixelRatio (deps/three.module-QRKsfiPz.js:51433)",
+            "selfMs": 0.167
+          },
+          {
+            "name": "SingleUniform (deps/three.module-QRKsfiPz.js:45333)",
+            "selfMs": 0.167
+          },
+          {
+            "name": "push (deps/three.module-QRKsfiPz.js:46566)",
+            "selfMs": 0.165
+          },
+          {
+            "name": "updateMatrix (deps/three.module-QRKsfiPz.js:10023)",
+            "selfMs": 0.165
+          },
+          { "name": "remove", "selfMs": 0.164 },
+          {
+            "name": "setAttribute (deps/troika-three-text.js:464)",
+            "selfMs": 0.163
+          },
+          {
+            "name": "(anonymous) (defaults/supply-defaults.ts:239)",
+            "selfMs": 0.162
+          },
+          { "name": "createMember (primitives/text.ts:434)", "selfMs": 0.162 },
+          { "name": "checkAttr (validate/validate.ts:26)", "selfMs": 0.161 },
+          { "name": "clampi (deps/d3-color.js:266)", "selfMs": 0.161 },
+          { "name": "expandColor (primitives/common.ts:68)", "selfMs": 0.158 },
+          { "name": "#claim (a11y/mirror.ts:135)", "selfMs": 0.158 },
+          {
+            "name": "WebGLProgram.getUniforms (deps/three.module-QRKsfiPz.js:45960)",
+            "selfMs": 0.157
+          },
+          {
+            "name": "applyMatrix4 (deps/three.module-QRKsfiPz.js:12519)",
+            "selfMs": 0.157
+          },
+          { "name": "overlayTransform (shared/host.ts:2)", "selfMs": 0.156 },
+          { "name": "linearExtremes (src/axes.ts:165)", "selfMs": 0.155 },
+          { "name": "AxesView (axes/axes.ts:136)", "selfMs": 0.155 },
+          {
+            "name": "RegExp: uniform\\s+(bool|float|vec[234]|mat[34])\\s+uTroikaPositionOffset\\b",
+            "selfMs": 0.155
+          },
+          { "name": "ensureStyle (shared/dom.ts:13)", "selfMs": 0.154 },
+          {
+            "name": "(anonymous) (deps/troika-three-text.js:729)",
+            "selfMs": 0.154
+          },
+          {
+            "name": "disableAll (deps/three.module-QRKsfiPz.js:9167)",
+            "selfMs": 0.153
+          },
+          {
+            "name": "bindVertexArrayObject (deps/three.module-QRKsfiPz.js:42906)",
+            "selfMs": 0.153
+          },
+          {
+            "name": "setAttribute (deps/three.module-QRKsfiPz.js:13990)",
+            "selfMs": 0.153
+          },
+          {
+            "name": "(anonymous) (deps/troika-three-text.js:769)",
+            "selfMs": 0.153
+          },
+          {
+            "name": "(anonymous) (deps/troika-three-text.js:286)",
+            "selfMs": 0.152
+          },
+          {
+            "name": "addCSSFontFace (primitives/text-fonts.ts:492)",
+            "selfMs": 0.15
+          },
+          {
+            "name": "Vector4 (deps/three.module-QRKsfiPz.js:6375)",
+            "selfMs": 0.15
+          },
+          { "name": "setIn (path/path.ts:98)", "selfMs": 0.149 },
+          {
+            "name": "generate$1 (deps/troika-three-text.js:712)",
+            "selfMs": 0.149
+          },
+          { "name": "replaceChildren", "selfMs": 0.148 },
+          {
+            "name": "addUniform (deps/three.module-QRKsfiPz.js:45366)",
+            "selfMs": 0.147
+          },
+          {
+            "name": "WebGLCapabilities (deps/three.module-QRKsfiPz.js:43210)",
+            "selfMs": 0.146
+          },
+          { "name": "(anonymous) (core/render-root.ts:260)", "selfMs": 0.146 },
+          { "name": "drain (pipeline/scheduler.ts:51)", "selfMs": 0.145 },
+          {
+            "name": "(anonymous) (defaults/supply-defaults.ts:217)",
+            "selfMs": 0.145
+          },
+          { "name": "TextPrimitive (primitives/text.ts:125)", "selfMs": 0.145 },
+          {
+            "name": "RectPrimitive.object.onBeforeRender (primitives/rect.ts:252)",
+            "selfMs": 0.145
+          },
+          {
+            "name": "updateMatrixWorld (deps/troika-three-text.js:6537)",
+            "selfMs": 0.145
+          },
+          {
+            "name": "callWorker (deps/troika-three-text.js:285)",
+            "selfMs": 0.145
+          },
+          {
+            "name": "createTickFormatter (scales/format.ts:733)",
+            "selfMs": 0.144
+          },
+          {
+            "name": "getBindingState (deps/three.module-QRKsfiPz.js:42912)",
+            "selfMs": 0.144
+          },
+          {
+            "name": "onBeforeCompile (deps/troika-three-text.js:1744)",
+            "selfMs": 0.144
+          },
+          {
+            "name": "injectIntoShaderCode (deps/troika-three-text.js:1943)",
+            "selfMs": 0.144
+          },
+          { "name": "attr (primitives/rect.ts:340)", "selfMs": 0.143 },
+          {
+            "name": "getBackground (deps/three.module-QRKsfiPz.js:42745)",
+            "selfMs": 0.143
+          },
+          {
+            "name": "applyMatrix4 (deps/three.module-QRKsfiPz.js:4356)",
+            "selfMs": 0.143
+          },
+          { "name": "(anonymous) (pipeline/views.ts:110)", "selfMs": 0.143 },
+          {
+            "name": "supplyCellTextDefaults (histogram2d/defaults.ts:48)",
+            "selfMs": 0.142
+          },
+          { "name": "resume (pipeline/pending-calc.ts:3)", "selfMs": 0.142 },
+          {
+            "name": "AnnotationsView (annotations/annotations.ts:142)",
+            "selfMs": 0.142
+          },
+          { "name": "#removeText (heatmap/plot.ts:107)", "selfMs": 0.142 },
+          { "name": "summarizeTrace (a11y/summary.ts:111)", "selfMs": 0.142 },
+          { "name": "need (scales/labels.ts:66)", "selfMs": 0.141 },
+          {
+            "name": "multiply (deps/three.module-QRKsfiPz.js:5117)",
+            "selfMs": 0.141
+          },
+          {
+            "name": "upload (deps/three.module-QRKsfiPz.js:45414)",
+            "selfMs": 0.141
+          },
+          { "name": "sameArray (shared/batches.ts:15)", "selfMs": 0.141 },
+          {
+            "name": "resolveFontFace (primitives/text-fonts.ts:192)",
+            "selfMs": 0.141
+          },
+          { "name": "defaults (pipeline/run.ts:24)", "selfMs": 0.14 },
+          {
+            "name": "effectiveTransform (src/precision.ts:67)",
+            "selfMs": 0.14
+          },
+          { "name": "claimPositionedHost (shared/dom.ts:33)", "selfMs": 0.14 },
+          {
+            "name": "updateMatrixWorld (deps/three.module-QRKsfiPz.js:10046)",
+            "selfMs": 0.14
+          },
+          { "name": "RegExp: <[^>]*>", "selfMs": 0.14 },
+          {
+            "name": "concatExtremes (scales/autorange.ts:171)",
+            "selfMs": 0.139
+          },
+          { "name": "fullColorbar (colorbar/layout.ts:69)", "selfMs": 0.139 },
+          { "name": "lerp (colorbar/layout.ts:118)", "selfMs": 0.139 },
+          { "name": "update (shared/lazy-view.ts:80)", "selfMs": 0.139 },
+          { "name": "RegExp: ^(['\"])(.*)\\1$", "selfMs": 0.139 },
+          {
+            "name": "setUniform (deps/troika-three-text.js:458)",
+            "selfMs": 0.139
+          },
+          {
+            "name": "setFromPoints (deps/three.module-QRKsfiPz.js:12135)",
+            "selfMs": 0.139
+          },
+          {
+            "name": "WebGLPrograms (deps/three.module-QRKsfiPz.js:46055)",
+            "selfMs": 0.138
+          },
+          { "name": "Interaction (fx/interaction.ts:10)", "selfMs": 0.138 },
+          {
+            "name": "normalizeLocaleName (locale/locale.ts:54)",
+            "selfMs": 0.138
+          },
+          { "name": "(anonymous) (locale/locale.ts:18)", "selfMs": 0.138 },
+          { "name": "extras (shared/text.ts:64)", "selfMs": 0.138 },
+          { "name": "toTick (scales/ticks.ts:261)", "selfMs": 0.138 },
+          { "name": "afterDraw (pipeline/scheduler.ts:119)", "selfMs": 0.138 },
+          { "name": "isAttr (schema/walk.ts:7)", "selfMs": 0.138 },
+          {
+            "name": "scaledFontSize (layout/font-attributes.ts:34)",
+            "selfMs": 0.138
+          },
+          {
+            "name": "update (deps/three.module-QRKsfiPz.js:42100)",
+            "selfMs": 0.138
+          },
+          {
+            "name": "updateAttributeData (deps/troika-three-text.js:5602)",
+            "selfMs": 0.138
+          },
+          {
+            "name": "(anonymous) (deps/troika-three-text.js:6190)",
+            "selfMs": 0.138
+          },
+          {
+            "name": "canonicalDefault (coerce/coerce.ts:204)",
+            "selfMs": 0.137
+          },
+          {
+            "name": "supplyAxisConstraints (defaults/constraints.ts:158)",
+            "selfMs": 0.137
+          },
+          {
+            "name": "setValueT1 (deps/three.module-QRKsfiPz.js:45119)",
+            "selfMs": 0.137
+          },
+          {
+            "name": "renderObjects (deps/three.module-QRKsfiPz.js:52200)",
+            "selfMs": 0.137
+          },
+          { "name": "(anonymous) (pipeline/run.ts:110)", "selfMs": 0.137 },
+          { "name": "update (primitives/text.ts:225)", "selfMs": 0.137 },
+          {
+            "name": "layoutKey (primitives/text-layout.ts:39)",
+            "selfMs": 0.137
+          },
+          {
+            "name": "toAbsoluteURL (deps/troika-three-text.js:5375)",
+            "selfMs": 0.137
+          },
+          {
+            "name": "copy (deps/three.module-QRKsfiPz.js:16289)",
+            "selfMs": 0.136
+          },
+          {
+            "name": "dependentDefaults (defaults/axes.ts:243)",
+            "selfMs": 0.136
+          },
+          { "name": "formatNumber (scales/format.ts:607)", "selfMs": 0.136 },
+          {
+            "name": "(anonymous) (pipeline/axis-layout.ts:82)",
+            "selfMs": 0.136
+          },
+          {
+            "name": "buildColorbarScenes (colorbar/colorbar.ts:18)",
+            "selfMs": 0.136
+          },
+          { "name": "ShapesView (shapes/shapes.ts:282)", "selfMs": 0.136 },
+          {
+            "name": "resolveIncludes (deps/three.module-QRKsfiPz.js:45546)",
+            "selfMs": 0.136
+          },
+          { "name": "(anonymous) (a11y/describe.ts:24)", "selfMs": 0.136 },
+          {
+            "name": "BufferGeometry (deps/three.module-QRKsfiPz.js:13790)",
+            "selfMs": 0.136
+          },
+          {
+            "name": "projectObject (deps/three.module-QRKsfiPz.js:52080)",
+            "selfMs": 0.136
+          },
+          {
+            "name": "refreshMaterialUniforms (deps/three.module-QRKsfiPz.js:50048)",
+            "selfMs": 0.136
+          },
+          { "name": "toggle", "selfMs": 0.136 },
+          {
+            "name": "deleteVertexArrayObject (deps/three.module-QRKsfiPz.js:42909)",
+            "selfMs": 0.136
+          },
+          { "name": "#draw (scene/component.ts:67)", "selfMs": 0.135 },
+          {
+            "name": "replaceLightNums (deps/three.module-QRKsfiPz.js:45538)",
+            "selfMs": 0.135
+          },
+          {
+            "name": "get alphaTest (deps/three.module-QRKsfiPz.js:15890)",
+            "selfMs": 0.135
+          },
+          {
+            "name": "(anonymous) (deps/troika-three-text.js:226)",
+            "selfMs": 0.135
+          },
+          {
+            "name": "(anonymous) (deps/troika-three-text.js:5229)",
+            "selfMs": 0.135
+          },
+          { "name": "evaluate", "selfMs": 0.134 },
+          { "name": "setAttribute", "selfMs": 0.134 },
+          { "name": "refresh (modebar/modebar.ts:363)", "selfMs": 0.134 },
+          {
+            "name": "(anonymous) (deps/troika-three-text.js:201)",
+            "selfMs": 0.134
+          },
+          {
+            "name": "applyNormalMatrix (deps/three.module-QRKsfiPz.js:12969)",
+            "selfMs": 0.134
+          },
+          { "name": "(anonymous) (src/chart.ts:75)", "selfMs": 0.134 },
+          { "name": "inRange (axes/geometry.ts:148)", "selfMs": 0.134 },
+          {
+            "name": "setValueM4 (deps/three.module-QRKsfiPz.js:45003)",
+            "selfMs": 0.134
+          },
+          {
+            "name": "get image (deps/three.module-QRKsfiPz.js:6091)",
+            "selfMs": 0.134
+          },
+          { "name": "unmount (pipeline/mount.ts:92)", "selfMs": 0.134 },
+          { "name": "(anonymous) (src/events.ts:12)", "selfMs": 0.134 },
+          { "name": "Viewport (core/viewport.ts:89)", "selfMs": 0.133 },
+          { "name": "Viewport (core/viewport.ts:122)", "selfMs": 0.133 },
+          { "name": "append", "selfMs": 0.133 },
+          {
+            "name": "coerceContainer (defaults/supply-defaults.ts:105)",
+            "selfMs": 0.133
+          },
+          { "name": "resolveMargins (src/layout.ts:76)", "selfMs": 0.133 },
+          { "name": "marks (axes/geometry.ts:226)", "selfMs": 0.133 },
+          {
+            "name": "zColorMapping (histogram2d/colorscale.ts:250)",
+            "selfMs": 0.133
+          },
+          {
+            "name": "refreshInteraction (interactions/lifecycle.ts:26)",
+            "selfMs": 0.133
+          },
+          {
+            "name": "WebGLShaderStage (deps/three.module-QRKsfiPz.js:46046)",
+            "selfMs": 0.133
+          },
+          {
+            "name": "getDimensions (deps/three.module-QRKsfiPz.js:49129)",
+            "selfMs": 0.133
+          },
+          {
+            "name": "determinantAffine (deps/three.module-QRKsfiPz.js:8338)",
+            "selfMs": 0.133
+          },
+          { "name": "describe (pipeline/description.ts:29)", "selfMs": 0.133 },
+          {
+            "name": "WebGLRenderer.setClearColor (deps/three.module-QRKsfiPz.js:51626)",
+            "selfMs": 0.133
+          },
+          {
+            "name": "derive (deps/troika-three-text.js:1760)",
+            "selfMs": 0.133
+          },
+          {
+            "name": "get material (deps/troika-three-text.js:6245)",
+            "selfMs": 0.133
+          },
+          {
+            "name": "RegExp: uniform\\s+(bool|float|vec[234]|mat[34])\\s+uTroikaFillOpacity\\b",
+            "selfMs": 0.133
+          },
+          {
+            "name": "releaseStatesOfGeometry (deps/three.module-QRKsfiPz.js:43110)",
+            "selfMs": 0.133
+          },
+          {
+            "name": "set needsUpdate (deps/three.module-QRKsfiPz.js:6290)",
+            "selfMs": 0.133
+          },
+          {
+            "name": "coerceContainer (defaults/container.ts:58)",
+            "selfMs": 0.132
+          },
+          {
+            "name": "traceTouchAction (pipeline/interaction.ts:129)",
+            "selfMs": 0.132
+          },
+          {
+            "name": "supplyHeatmapDefaults (heatmap/defaults.ts:84)",
+            "selfMs": 0.132
+          },
+          {
+            "name": "supplyUpdatemenuDefaults (updatemenus/schema.ts:175)",
+            "selfMs": 0.132
+          },
+          {
+            "name": "slidersMarginPushes (sliders/sliders.ts:10)",
+            "selfMs": 0.132
+          },
+          {
+            "name": "autorange (pipeline/axis-layout.ts:133)",
+            "selfMs": 0.132
+          },
+          {
+            "name": "decompose (deps/three.module-QRKsfiPz.js:8601)",
+            "selfMs": 0.132
+          },
+          {
+            "name": "UniformsCache (deps/three.module-QRKsfiPz.js:46628)",
+            "selfMs": 0.132
+          },
+          { "name": "Text (deps/troika-three-text.js:5887)", "selfMs": 0.132 },
+          {
+            "name": "syncWhenFontsReady (primitives/text.ts:350)",
+            "selfMs": 0.132
+          },
+          {
+            "name": "assign (deps/troika-three-text.js:5370)",
+            "selfMs": 0.132
+          },
+          {
+            "name": "DerivedMaterial (deps/troika-three-text.js:1757)",
+            "selfMs": 0.132
+          },
+          {
+            "name": "releaseStatesOfProgram (deps/three.module-QRKsfiPz.js:43126)",
+            "selfMs": 0.132
+          },
+          {
+            "name": "createTexture (deps/three.module-QRKsfiPz.js:47637)",
+            "selfMs": 0.131
+          },
+          { "name": "axisTicks (axes/geometry.ts:118)", "selfMs": 0.131 },
+          { "name": "missingFonts (primitives/text.ts:336)", "selfMs": 0.131 },
+          { "name": "appendChild", "selfMs": 0.131 },
+          { "name": "(anonymous) (modebar/modebar.ts:416)", "selfMs": 0.131 },
+          {
+            "name": "expandScalar (primitives/common.ts:112)",
+            "selfMs": 0.131
+          },
+          { "name": "applyPaint (primitives/text.ts:714)", "selfMs": 0.131 },
+          {
+            "name": "getWorker (deps/troika-three-text.js:269)",
+            "selfMs": 0.131
+          },
+          {
+            "name": "pickFont (primitives/text-layout.ts:148)",
+            "selfMs": 0.131
+          },
+          { "name": "(anonymous)", "selfMs": 0.13 },
+          {
+            "name": "startupBaseline (_lib/startup-baseline.ts:3)",
+            "selfMs": 0.13
+          },
+          { "name": "createBreakMap (scales/breaks.ts:18)", "selfMs": 0.13 },
+          { "name": "computeTicks (scales/ticks.ts:390)", "selfMs": 0.13 },
+          {
+            "name": "getDefaultFontMetricsOracle (primitives/text-metrics.ts:417)",
+            "selfMs": 0.13
+          },
+          { "name": "pushMargin (colorbar/colorbar.ts:69)", "selfMs": 0.13 },
+          { "name": "axisCells (grid/calc.ts:497)", "selfMs": 0.13 },
+          {
+            "name": "colorbarMarginPush (colorbar/layout.ts:458)",
+            "selfMs": 0.13
+          },
+          { "name": "matchMedia", "selfMs": 0.13 },
+          { "name": "TitleView (title/title.ts:167)", "selfMs": 0.13 },
+          {
+            "name": "setupLights (deps/three.module-QRKsfiPz.js:47051)",
+            "selfMs": 0.13
+          },
+          {
+            "name": "getTextureCacheKey (deps/three.module-QRKsfiPz.js:48369)",
+            "selfMs": 0.13
+          },
+          {
+            "name": "face.loading.face.source.then.face.loading (primitives/text-fonts.ts:375)",
+            "selfMs": 0.13
+          },
+          {
+            "name": "loadTextEngine.then.attaching (primitives/text.ts:315)",
+            "selfMs": 0.13
+          },
+          {
+            "name": "updatePositions (primitives/text.ts:448)",
+            "selfMs": 0.13
+          },
+          {
+            "name": "isSupported (deps/troika-three-text.js:808)",
+            "selfMs": 0.13
+          },
+          {
+            "name": "computeLabelPlacement (primitives/text-layout.ts:308)",
+            "selfMs": 0.13
+          },
+          { "name": "pushMargin (title/title.ts:191)", "selfMs": 0.129 },
+          {
+            "name": "pushMargin (annotations/annotations.ts:354)",
+            "selfMs": 0.129
+          },
+          {
+            "name": "marginsFor (pipeline/axis-layout.ts:32)",
+            "selfMs": 0.129
+          },
+          {
+            "name": "zColorbar (histogram2d/colorscale.ts:274)",
+            "selfMs": 0.129
+          },
+          { "name": "OneLegend (legend/legend.ts:446)", "selfMs": 0.129 },
+          { "name": "#draw (legend/legend.ts:734)", "selfMs": 0.129 },
+          {
+            "name": "update (deps/three.module-QRKsfiPz.js:44378)",
+            "selfMs": 0.129
+          },
+          { "name": "atob", "selfMs": 0.129 },
+          {
+            "name": "MeshBasicMaterial (deps/three.module-QRKsfiPz.js:17334)",
+            "selfMs": 0.129
+          },
+          {
+            "name": "resolveTextLabelMembers (primitives/text-layout.ts:92)",
+            "selfMs": 0.129
+          },
+          {
+            "name": "(anonymous) (deps/troika-three-text.js:6613)",
+            "selfMs": 0.129
+          },
+          {
+            "name": "(anonymous) (deps/troika-three-text.js:5283)",
+            "selfMs": 0.129
+          },
+          {
+            "name": "InteractionState (interactions/state.ts:70)",
+            "selfMs": 0.128
+          },
+          { "name": "isPlainObject (util/objects.ts:6)", "selfMs": 0.128 },
+          { "name": "PolarView (polar/component.ts:158)", "selfMs": 0.128 },
+          { "name": "richTextLabel (text/richtext.ts:496)", "selfMs": 0.128 },
+          { "name": "iconElement (modebar/modebar.ts:109)", "selfMs": 0.128 },
+          {
+            "name": "WebGLRenderState (deps/three.module-QRKsfiPz.js:47031)",
+            "selfMs": 0.128
+          },
+          {
+            "name": "setClearColor (deps/three.module-QRKsfiPz.js:42864)",
+            "selfMs": 0.128
+          },
+          {
+            "name": "set needsUpdate (deps/three.module-QRKsfiPz.js:5680)",
+            "selfMs": 0.128
+          },
+          {
+            "name": "dispatchEvent (deps/three.module-QRKsfiPz.js:1900)",
+            "selfMs": 0.128
+          },
+          {
+            "name": "bindTexture (deps/three.module-QRKsfiPz.js:47885)",
+            "selfMs": 0.128
+          },
+          { "name": "(anonymous) (pipeline/mount.ts:119)", "selfMs": 0.128 },
+          { "name": "(anonymous) (src/registry.ts:86)", "selfMs": 0.127 },
+          { "name": "titleLayout (title/title.ts:91)", "selfMs": 0.127 },
+          { "name": "set (shared/batches.ts:215)", "selfMs": 0.127 },
+          { "name": "addPath (modebar/modebar.ts:122)", "selfMs": 0.127 },
+          {
+            "name": "setupLightsView (deps/three.module-QRKsfiPz.js:47054)",
+            "selfMs": 0.127
+          },
+          { "name": "collect (pipeline/settle.ts:58)", "selfMs": 0.127 },
+          { "name": "renderAreaFor (core/viewport.ts:71)", "selfMs": 0.126 },
+          { "name": "syncAxes (pipeline/axis-state.ts:47)", "selfMs": 0.126 },
+          { "name": "autoTickRound (scales/format.ts:358)", "selfMs": 0.126 },
+          { "name": "extremes (shapes/shapes.ts:627)", "selfMs": 0.126 },
+          {
+            "name": "Material (deps/three.module-QRKsfiPz.js:15477)",
+            "selfMs": 0.126
+          },
+          {
+            "name": "parseUniform (deps/three.module-QRKsfiPz.js:45370)",
+            "selfMs": 0.126
+          },
+          { "name": "set (deps/troika-three-text.js:6451)", "selfMs": 0.126 },
+          { "name": "normalizeAngle (coerce/coerce.ts:44)", "selfMs": 0.126 },
+          {
+            "name": "setFromRotationMatrix (deps/three.module-QRKsfiPz.js:8932)",
+            "selfMs": 0.126
+          },
+          {
+            "name": "Frustum (deps/three.module-QRKsfiPz.js:18700)",
+            "selfMs": 0.125
+          },
+          {
+            "name": "clone (deps/three.module-QRKsfiPz.js:16280)",
+            "selfMs": 0.125
+          },
+          { "name": "AxisShifts (axes/placement.ts:141)", "selfMs": 0.125 },
+          { "name": "sync (scene/camera-motion.ts:61)", "selfMs": 0.125 },
+          { "name": "flush (core/loop.ts:99)", "selfMs": 0.125 },
+          {
+            "name": "setFromBufferAttribute (deps/three.module-QRKsfiPz.js:12123)",
+            "selfMs": 0.125
+          },
+          { "name": "pick (primitives/text-layout.ts:147)", "selfMs": 0.125 },
+          {
+            "name": "remove (deps/three.module-QRKsfiPz.js:42092)",
+            "selfMs": 0.125
+          },
+          {
+            "name": "getLayoutSchema (registry/registry.ts:64)",
+            "selfMs": 0.124
+          },
+          { "name": "parsePath (path/path.ts:23)", "selfMs": 0.124 },
+          {
+            "name": "get viewports (core/render-root.ts:154)",
+            "selfMs": 0.124
+          },
+          { "name": "RegExp: \\b(position|normal|uv)\\b", "selfMs": 0.124 },
+          {
+            "name": "uniformToVarying (deps/troika-three-text.js:6777)",
+            "selfMs": 0.124
+          },
+          { "name": "autoTicks (scales/format.ts:252)", "selfMs": 0.123 },
+          { "name": "ImagesView (images/images.ts:70)", "selfMs": 0.123 },
+          { "name": "resolveChild (schema/walk.ts:33)", "selfMs": 0.123 },
+          { "name": "beforeRender (primitives/text.ts:592)", "selfMs": 0.123 },
+          { "name": "packRects (primitives/rect.ts:82)", "selfMs": 0.122 },
+          {
+            "name": "getUnlitUniformColorSpace (deps/three.module-QRKsfiPz.js:26710)",
+            "selfMs": 0.122
+          },
+          {
+            "name": "batchedColorChannel (primitives/text-layout.ts:340)",
+            "selfMs": 0.122
+          },
+          {
+            "name": "createBatchedTextMaterial (deps/troika-three-text.js:6682)",
+            "selfMs": 0.122
+          },
+          { "name": "resolveDataRefs (data/datasets.ts:189)", "selfMs": 0.121 },
+          { "name": "tickFirst (scales/ticks.ts:59)", "selfMs": 0.121 },
+          {
+            "name": "(anonymous) (primitives/text-fonts.ts:66)",
+            "selfMs": 0.121
+          },
+          { "name": "toSegments (path/path.ts:70)", "selfMs": 0.121 },
+          {
+            "name": "setup (deps/three.module-QRKsfiPz.js:46775)",
+            "selfMs": 0.121
+          },
+          {
+            "name": "hasOutline (deps/troika-three-text.js:6554)",
+            "selfMs": 0.121
+          },
+          {
+            "name": "clone (deps/three.module-QRKsfiPz.js:5397)",
+            "selfMs": 0.121
+          },
+          { "name": "bestFace (primitives/text-fonts.ts:426)", "selfMs": 0.12 },
+          { "name": "crossTraceCalc (pipeline/calc.ts:18)", "selfMs": 0.12 },
+          { "name": "add (core/viewport.ts:215)", "selfMs": 0.12 },
+          {
+            "name": "WebGLRenderer.clear (deps/three.module-QRKsfiPz.js:51653)",
+            "selfMs": 0.12
+          },
+          { "name": "(anonymous) (pipeline/views.ts:181)", "selfMs": 0.12 },
+          {
+            "name": "setValueV3f (deps/three.module-QRKsfiPz.js:44937)",
+            "selfMs": 0.117
+          },
+          { "name": "list (a11y/mirror.ts:153)", "selfMs": 0.116 },
+          { "name": "(anonymous) (primitives/text.ts:630)", "selfMs": 0.116 },
+          { "name": "setViewport (primitives/text.ts:269)", "selfMs": 0.103 },
+          { "name": "numFormat (scales/format.ts:774)", "selfMs": 0.102 },
+          { "name": "createElementNS", "selfMs": 0.083 },
+          {
+            "name": "cloneUniforms (deps/three.module-QRKsfiPz.js:26664)",
+            "selfMs": 0.022
+          },
+          {
+            "name": "(anonymous) (deps/troika-three-text.js:791)",
+            "selfMs": 0.015
+          },
+          {
+            "name": "fromArray (deps/three.module-QRKsfiPz.js:5367)",
+            "selfMs": 0.008
+          }
+        ]
+      }
+    },
+    {
+      "example": "heatmap/large",
+      "scope": "run() through ready + gl.finish; includes data generation; diagnostic only",
+      "result": {
+        "totalMs": 1102.3809999999867,
+        "rows": [
+          {
+            "name": "field (heatmap/large.ts:29)",
+            "selfMs": 679.7999999999901
+          },
+          {
+            "name": "copyRows (grid/calc.ts:272)",
+            "selfMs": 49.265000000000065
+          },
+          { "name": "(program)", "selfMs": 45.71500000000004 },
+          { "name": "run (heatmap/large.ts:44)", "selfMs": 39.89700000000004 },
+          {
+            "name": "packHeatmapValues (primitives/heatmap.ts:276)",
+            "selfMs": 37.04400000000001
+          },
+          { "name": "scanGrid (a11y/summary.ts:411)", "selfMs": 35.015 },
+          { "name": "(garbage collector)", "selfMs": 32.68299999999999 },
+          {
+            "name": "texSubImage2D (deps/three.module-QRKsfiPz.js:47930)",
+            "selfMs": 26.909
+          },
+          {
+            "name": "onFirstUse (deps/three.module-QRKsfiPz.js:45921)",
+            "selfMs": 16.157000000000004
+          },
+          {
+            "name": "withWebGLContext (deps/troika-three-text.js:417)",
+            "selfMs": 6.850999999999999
+          },
+          { "name": "container (pipeline/mount.ts:12)", "selfMs": 6.781 },
+          {
+            "name": "width (primitives/text-metrics.ts:226)",
+            "selfMs": 6.4099999999999975
+          },
+          {
+            "name": "getContext (deps/three.module-QRKsfiPz.js:51246)",
+            "selfMs": 6.186
+          },
+          {
+            "name": "WebGLRenderer.setSize (deps/three.module-QRKsfiPz.js:51456)",
+            "selfMs": 2.958
+          },
+          {
+            "name": "countText (a11y/text.ts:65)",
+            "selfMs": 2.857999999999999
+          },
+          {
+            "name": "transaction (deps/troika-three-text.js:455)",
+            "selfMs": 2.788
+          },
+          {
+            "name": "drawableURL (primitives/text-fonts.ts:403)",
+            "selfMs": 2.7150000000000003
+          },
+          {
+            "name": "calcHeatmapGrid (grid/calc.ts:538)",
+            "selfMs": 2.4080000000000004
+          },
+          {
+            "name": "getExtension (deps/three.module-QRKsfiPz.js:44328)",
+            "selfMs": 2.302
+          },
+          {
+            "name": "WebGLRenderer.forceContextLoss (deps/three.module-QRKsfiPz.js:51409)",
+            "selfMs": 1.774
+          },
+          {
+            "name": "supplyDefaults (defaults/supply-defaults.ts:153)",
+            "selfMs": 1.5139999999999998
+          },
+          {
+            "name": "(anonymous) (deps/troika-three-text.js:731)",
+            "selfMs": 1.3439999999999999
+          },
+          {
+            "name": "passes (pipeline/run.ts:52)",
+            "selfMs": 1.1520000000000001
+          },
+          {
+            "name": "supplyCartesianAxes (defaults/axes.ts:447)",
+            "selfMs": 1.066
+          },
+          { "name": "update (primitives/rect.ts:267)", "selfMs": 0.938 },
+          { "name": "load (fonts/default-font-files.ts:7)", "selfMs": 0.921 },
+          { "name": "coerceInto (defaults/container.ts:31)", "selfMs": 0.92 },
+          {
+            "name": "addCSSFontFace (primitives/text-fonts.ts:492)",
+            "selfMs": 0.8210000000000001
+          },
+          {
+            "name": "WebGLRenderer.renderBufferDirect (deps/three.module-QRKsfiPz.js:51786)",
+            "selfMs": 0.6920000000000001
+          },
+          {
+            "name": "WebGLState (deps/three.module-QRKsfiPz.js:47414)",
+            "selfMs": 0.689
+          },
+          {
+            "name": "setProgram (deps/three.module-QRKsfiPz.js:52328)",
+            "selfMs": 0.67
+          },
+          { "name": "drawComponents (pipeline/views.ts:117)", "selfMs": 0.662 },
+          { "name": "createObjectURL", "selfMs": 0.657 },
+          { "name": "axisMarginNeeds (axes/margins.ts:9)", "selfMs": 0.634 },
+          { "name": "coerceValue (coerce/coerce.ts:127)", "selfMs": 0.562 },
+          { "name": "walkPath (schema/walk.ts:68)", "selfMs": 0.553 },
+          {
+            "name": "(anonymous) (deps/troika-three-text.js:286)",
+            "selfMs": 0.547
+          },
+          { "name": "Chart (src/chart.ts:45)", "selfMs": 0.539 },
+          { "name": "labelBounds (axes/geometry.ts:33)", "selfMs": 0.537 },
+          { "name": "tickSpec (scales/format.ts:472)", "selfMs": 0.535 },
+          {
+            "name": "colorbarMarginPush (colorbar/layout.ts:458)",
+            "selfMs": 0.535
+          },
+          {
+            "name": "updateMatrixWorld (deps/three.module-QRKsfiPz.js:10046)",
+            "selfMs": 0.5349999999999999
+          },
+          {
+            "name": "uniformToVarying (deps/troika-three-text.js:6777)",
+            "selfMs": 0.53
+          },
+          {
+            "name": "uploadTexture (deps/three.module-QRKsfiPz.js:48548)",
+            "selfMs": 0.528
+          },
+          {
+            "name": "initGLContext (deps/three.module-QRKsfiPz.js:51285)",
+            "selfMs": 0.526
+          },
+          { "name": "isValidZ (heatmap/defaults.ts:24)", "selfMs": 0.516 },
+          { "name": "#render (core/render-root.ts:323)", "selfMs": 0.516 },
+          {
+            "name": "Object3D (deps/three.module-QRKsfiPz.js:9245)",
+            "selfMs": 0.515
+          },
+          {
+            "name": "WebGLRenderer.render (deps/three.module-QRKsfiPz.js:51996)",
+            "selfMs": 0.514
+          },
+          {
+            "name": "linearEdges (grid/calc.ts:228)",
+            "selfMs": 0.48100000000000004
+          },
+          { "name": "lerp (colorbar/layout.ts:118)", "selfMs": 0.479 },
+          { "name": "gradientRects (colorbar/layout.ts:136)", "selfMs": 0.472 },
+          { "name": "createBreakMap (scales/breaks.ts:18)", "selfMs": 0.47 },
+          {
+            "name": "axisGeometry (axes/geometry.ts:178)",
+            "selfMs": 0.4600000000000001
+          },
+          {
+            "name": "ensureStyle (shared/dom.ts:13)",
+            "selfMs": 0.45799999999999996
+          },
+          { "name": "set (shared/batches.ts:63)", "selfMs": 0.437 },
+          { "name": "build (colorbar/layout.ts:260)", "selfMs": 0.434 },
+          {
+            "name": "(anonymous) (a11y/describe.ts:24)",
+            "selfMs": 0.43100000000000005
+          },
+          { "name": "(anonymous)", "selfMs": 0.43 },
+          { "name": "#draw (axes/axes.ts:145)", "selfMs": 0.42300000000000004 },
+          {
+            "name": "num (scales/format.ts:112)",
+            "selfMs": 0.42200000000000004
+          },
+          {
+            "name": "layout (core/viewport.ts:254)",
+            "selfMs": 0.41400000000000003
+          },
+          {
+            "name": "measurementFace (primitives/text-fonts.ts:452)",
+            "selfMs": 0.41000000000000003
+          },
+          {
+            "name": "pendingText (pipeline/settle.ts:56)",
+            "selfMs": 0.40900000000000003
+          },
+          {
+            "name": "(anonymous) (deps/troika-three-text.js:6579)",
+            "selfMs": 0.40700000000000003
+          },
+          { "name": "sync (deps/troika-three-text.js:6161)", "selfMs": 0.404 },
+          { "name": "buildAxesScene (axes/axes.ts:26)", "selfMs": 0.403 },
+          {
+            "name": "resolveTextLabel (primitives/text-layout.ts:146)",
+            "selfMs": 0.399
+          },
+          {
+            "name": "WebGLRenderer (deps/three.module-QRKsfiPz.js:51042)",
+            "selfMs": 0.397
+          },
+          {
+            "name": "WebGLShader (deps/three.module-QRKsfiPz.js:45429)",
+            "selfMs": 0.395
+          },
+          {
+            "name": "describeHeatmap (heatmap/describe.ts:9)",
+            "selfMs": 0.394
+          },
+          { "name": "mount (pipeline/mount.ts:22)", "selfMs": 0.392 },
+          { "name": "set (shared/batches.ts:215)", "selfMs": 0.392 },
+          { "name": "ticksOf (scales/ticks.ts:451)", "selfMs": 0.391 },
+          {
+            "name": "HeatmapPrimitive (primitives/heatmap.ts:365)",
+            "selfMs": 0.391
+          },
+          { "name": "createElementNS", "selfMs": 0.39 },
+          {
+            "name": "shadowOutline (primitives/text-layout.ts:218)",
+            "selfMs": 0.39
+          },
+          {
+            "name": "acquireProgram (deps/three.module-QRKsfiPz.js:46439)",
+            "selfMs": 0.387
+          },
+          { "name": "formatLinear (scales/format.ts:797)", "selfMs": 0.386 },
+          {
+            "name": "loadSummary (pipeline/description.ts:53)",
+            "selfMs": 0.379
+          },
+          {
+            "name": "renderObject (deps/three.module-QRKsfiPz.js:52210)",
+            "selfMs": 0.376
+          },
+          { "name": "runPasses (pipeline/run.ts:45)", "selfMs": 0.37 },
+          { "name": "#tick (core/loop.ts:123)", "selfMs": 0.368 },
+          {
+            "name": "withTexture (deps/troika-three-text.js:487)",
+            "selfMs": 0.36200000000000004
+          },
+          {
+            "name": "updateMatrix (deps/three.module-QRKsfiPz.js:10023)",
+            "selfMs": 0.354
+          },
+          {
+            "name": "isUniformEdges (primitives/heatmap.ts:60)",
+            "selfMs": 0.352
+          },
+          { "name": "replaceChildren", "selfMs": 0.33499999999999996 },
+          {
+            "name": "createHeatmapAxis (primitives/heatmap.ts:76)",
+            "selfMs": 0.32500000000000007
+          },
+          {
+            "name": "writeValues (primitives/heatmap.ts:485)",
+            "selfMs": 0.321
+          },
+          { "name": "axisCells (grid/calc.ts:497)", "selfMs": 0.32 },
+          {
+            "name": "(anonymous) (deps/troika-three-text.js:755)",
+            "selfMs": 0.309
+          },
+          { "name": "grid (a11y/summary.ts:483)", "selfMs": 0.305 },
+          { "name": "rendererName (src/page.ts:25)", "selfMs": 0.303 },
+          {
+            "name": "(anonymous) (deps/troika-three-text.js:5514)",
+            "selfMs": 0.301
+          },
+          { "name": "usesStyles (src/plan.ts:157)", "selfMs": 0.298 },
+          {
+            "name": "Mesh (deps/three.module-QRKsfiPz.js:17575)",
+            "selfMs": 0.29200000000000004
+          },
+          {
+            "name": "setUniform (deps/troika-three-text.js:458)",
+            "selfMs": 0.28800000000000003
+          },
+          {
+            "name": "_prepareForRender (deps/troika-three-text.js:6562)",
+            "selfMs": 0.28700000000000003
+          },
+          {
+            "name": "upgradeShaders (deps/troika-three-text.js:1873)",
+            "selfMs": 0.28700000000000003
+          },
+          {
+            "name": "(anonymous) (deps/troika-three-text.js:6631)",
+            "selfMs": 0.28400000000000003
+          },
+          {
+            "name": "resolveFxSettings (fx/settings.ts:151)",
+            "selfMs": 0.28300000000000003
+          },
+          {
+            "name": "initTexture (deps/three.module-QRKsfiPz.js:48470)",
+            "selfMs": 0.28300000000000003
+          },
+          {
+            "name": "update (deps/three.module-QRKsfiPz.js:42100)",
+            "selfMs": 0.28200000000000003
+          },
+          { "name": "autorange (scales/autorange.ts:262)", "selfMs": 0.279 },
+          {
+            "name": "loadTextEngine (primitives/text-engine.ts:14)",
+            "selfMs": 0.279
+          },
+          {
+            "name": "dependentDefaults (defaults/axes.ts:243)",
+            "selfMs": 0.279
+          },
+          {
+            "name": "onBeforeCompile (deps/troika-three-text.js:1744)",
+            "selfMs": 0.279
+          },
+          { "name": "sizeColorbar (colorbar/layout.ts:215)", "selfMs": 0.278 },
+          {
+            "name": "WebGLUniforms (deps/three.module-QRKsfiPz.js:45392)",
+            "selfMs": 0.277
+          },
+          { "name": "drawn (primitives/text-metrics.ts:311)", "selfMs": 0.276 },
+          {
+            "name": "autorange (pipeline/axis-layout.ts:133)",
+            "selfMs": 0.276
+          },
+          {
+            "name": "expandByPoint (deps/three.module-QRKsfiPz.js:12236)",
+            "selfMs": 0.276
+          },
+          {
+            "name": "removeEventListener (deps/three.module-QRKsfiPz.js:1886)",
+            "selfMs": 0.276
+          },
+          { "name": "formatNumber (scales/format.ts:607)", "selfMs": 0.274 },
+          {
+            "name": "upload (deps/three.module-QRKsfiPz.js:45414)",
+            "selfMs": 0.274
+          },
+          {
+            "name": "generateIntoFramebuffer (deps/troika-three-text.js:748)",
+            "selfMs": 0.274
+          },
+          {
+            "name": "forEachPathCommand (deps/troika-three-text.js:335)",
+            "selfMs": 0.274
+          },
+          { "name": "titleLayout (title/title.ts:91)", "selfMs": 0.272 },
+          { "name": "iconElement (modebar/modebar.ts:109)", "selfMs": 0.272 },
+          {
+            "name": "syncWhenFontsReady (primitives/text.ts:350)",
+            "selfMs": 0.272
+          },
+          {
+            "name": "setAttribute (deps/troika-three-text.js:464)",
+            "selfMs": 0.271
+          },
+          {
+            "name": "(anonymous) (deps/troika-three-text.js:5229)",
+            "selfMs": 0.271
+          },
+          {
+            "name": "(anonymous) (deps/troika-three-text.js:5285)",
+            "selfMs": 0.27
+          },
+          { "name": "update (a11y/mirror.ts:64)", "selfMs": 0.269 },
+          { "name": "accessibleText (a11y/text.ts:26)", "selfMs": 0.268 },
+          { "name": "run (src/page.ts:235)", "selfMs": 0.267 },
+          { "name": "RenderRoot (core/render-root.ts:63)", "selfMs": 0.267 },
+          {
+            "name": "resolveTextLabelMembers (primitives/text-layout.ts:92)",
+            "selfMs": 0.267
+          },
+          {
+            "name": "supplyHeatmapDefaults (heatmap/defaults.ts:84)",
+            "selfMs": 0.266
+          },
+          { "name": "layoutTickLabels (scales/labels.ts:38)", "selfMs": 0.266 },
+          { "name": "attr (primitives/rect.ts:340)", "selfMs": 0.266 },
+          { "name": "afterDraw (pipeline/scheduler.ts:119)", "selfMs": 0.266 },
+          {
+            "name": "worker.onmessage (deps/troika-three-text.js:274)",
+            "selfMs": 0.266
+          },
+          {
+            "name": "WebGLTextures (deps/three.module-QRKsfiPz.js:48143)",
+            "selfMs": 0.265
+          },
+          { "name": "isArrayLike (data/array-like.ts:2)", "selfMs": 0.264 },
+          { "name": "sync (modebar/modebar.ts:388)", "selfMs": 0.264 },
+          {
+            "name": "getProgram (deps/three.module-QRKsfiPz.js:52227)",
+            "selfMs": 0.264
+          },
+          {
+            "name": "setTexture2D (deps/three.module-QRKsfiPz.js:48387)",
+            "selfMs": 0.263
+          },
+          { "name": "computeTicks (scales/ticks.ts:390)", "selfMs": 0.262 },
+          { "name": "tickOptions (scales/format.ts:126)", "selfMs": 0.262 },
+          {
+            "name": "getKeyForOptions (deps/troika-three-text.js:1962)",
+            "selfMs": 0.262
+          },
+          {
+            "name": "unitWidth (primitives/text-metrics.ts:290)",
+            "selfMs": 0.26
+          },
+          { "name": "linearExtremes (src/axes.ts:165)", "selfMs": 0.26 },
+          {
+            "name": "setMaterial (deps/three.module-QRKsfiPz.js:47819)",
+            "selfMs": 0.259
+          },
+          {
+            "name": "coerceAtPath (defaults/container.ts:127)",
+            "selfMs": 0.258
+          },
+          {
+            "name": "setupLights (deps/three.module-QRKsfiPz.js:47051)",
+            "selfMs": 0.258
+          },
+          { "name": "marks (axes/geometry.ts:226)", "selfMs": 0.257 },
+          { "name": "(anonymous) (axes/geometry.ts:280)", "selfMs": 0.257 },
+          { "name": "matrixGrid (grid/calc.ts:398)", "selfMs": 0.257 },
+          { "name": "reindex (grid/calc.ts:440)", "selfMs": 0.257 },
+          { "name": "#update (scene/camera-motion.ts:191)", "selfMs": 0.257 },
+          { "name": "create (modebar/modebar.ts:448)", "selfMs": 0.257 },
+          {
+            "name": "(anonymous) (deps/troika-three-text.js:1)",
+            "selfMs": 0.257
+          },
+          { "name": "l2c (pipeline/axis-state.ts:129)", "selfMs": 0.256 },
+          {
+            "name": "get (deps/three.module-QRKsfiPz.js:47078)",
+            "selfMs": 0.256
+          },
+          {
+            "name": "createBuffer (deps/three.module-QRKsfiPz.js:42033)",
+            "selfMs": 0.255
+          },
+          {
+            "name": "derive (deps/troika-three-text.js:1760)",
+            "selfMs": 0.255
+          },
+          {
+            "name": "getDefaultFontMetricsOracle (primitives/text-metrics.ts:417)",
+            "selfMs": 0.254
+          },
+          { "name": "decimals (scales/ticks.ts:8)", "selfMs": 0.253 },
+          {
+            "name": "getProgramCacheKey (deps/three.module-QRKsfiPz.js:46304)",
+            "selfMs": 0.253
+          },
+          {
+            "name": "setValueT1 (deps/three.module-QRKsfiPz.js:45119)",
+            "selfMs": 0.253
+          },
+          { "name": "placeAll (primitives/text.ts:498)", "selfMs": 0.253 },
+          {
+            "name": "remove (deps/three.module-QRKsfiPz.js:42092)",
+            "selfMs": 0.253
+          },
+          {
+            "name": "traceTouchAction (pipeline/interaction.ts:129)",
+            "selfMs": 0.251
+          },
+          {
+            "name": "zDomain (histogram2d/colorscale.ts:208)",
+            "selfMs": 0.251
+          },
+          { "name": "numFormat (scales/format.ts:774)", "selfMs": 0.247 },
+          {
+            "name": "onBeforeRender (deps/troika-three-text.js:6214)",
+            "selfMs": 0.247
+          },
+          { "name": "color (deps/d3-color.js:202)", "selfMs": 0.243 },
+          {
+            "name": "createColorscaleTexture (colorscale/lut.ts:101)",
+            "selfMs": 0.24
+          },
+          {
+            "name": "renderInstances (deps/three.module-QRKsfiPz.js:44443)",
+            "selfMs": 0.24
+          },
+          {
+            "name": "getParameters (deps/three.module-QRKsfiPz.js:46085)",
+            "selfMs": 0.24
+          },
+          { "name": "get destroyed (src/chart.ts:178)", "selfMs": 0.231 },
+          {
+            "name": "addEventListener (deps/three.module-QRKsfiPz.js:1862)",
+            "selfMs": 0.222
+          },
+          { "name": "atob", "selfMs": 0.208 },
+          { "name": "(anonymous) (pipeline/calc.ts:20)", "selfMs": 0.201 },
+          {
+            "name": "(anonymous) (deps/troika-three-text.js:6730)",
+            "selfMs": 0.2
+          },
+          {
+            "name": "createModebarView (modebar/modebar.ts:160)",
+            "selfMs": 0.195
+          },
+          { "name": "describe (pipeline/mount.ts:53)", "selfMs": 0.19 },
+          { "name": "RectPrimitive (primitives/rect.ts:226)", "selfMs": 0.187 },
+          {
+            "name": "(anonymous) (primitives/text-fonts.ts:66)",
+            "selfMs": 0.184
+          },
+          { "name": "describeChart (a11y/describe.ts:17)", "selfMs": 0.182 },
+          {
+            "name": "expandShaderIncludes (deps/troika-three-text.js:1646)",
+            "selfMs": 0.178
+          },
+          {
+            "name": "resolveFontFace (primitives/text-fonts.ts:192)",
+            "selfMs": 0.176
+          },
+          { "name": "setAttribute", "selfMs": 0.175 },
+          {
+            "name": "(anonymous) (deps/troika-three-text.js:6644)",
+            "selfMs": 0.173
+          },
+          { "name": "resolveObject (data/datasets.ts:109)", "selfMs": 0.171 },
+          { "name": "(anonymous) (validate/validate.ts:267)", "selfMs": 0.165 },
+          { "name": "makeBoundArray (grid/calc.ts:190)", "selfMs": 0.165 },
+          {
+            "name": "bindTexture (deps/three.module-QRKsfiPz.js:47885)",
+            "selfMs": 0.165
+          },
+          { "name": "autoTicks (scales/format.ts:252)", "selfMs": 0.165 },
+          {
+            "name": "compose (deps/three.module-QRKsfiPz.js:8562)",
+            "selfMs": 0.161
+          },
+          {
+            "name": "copy (deps/three.module-QRKsfiPz.js:3575)",
+            "selfMs": 0.161
+          },
+          {
+            "name": "refreshMaterialUniforms (deps/three.module-QRKsfiPz.js:50048)",
+            "selfMs": 0.161
+          },
+          { "name": "dispose (heatmap/large.ts:142)", "selfMs": 0.161 },
+          {
+            "name": "anchoredMarginPush (shared/placement.ts:27)",
+            "selfMs": 0.16
+          },
+          {
+            "name": "WebGLCapabilities (deps/three.module-QRKsfiPz.js:43210)",
+            "selfMs": 0.159
+          },
+          { "name": "inheritFont (shared/text.ts:53)", "selfMs": 0.159 },
+          {
+            "name": "bindVertexArrayObject (deps/three.module-QRKsfiPz.js:42906)",
+            "selfMs": 0.159
+          },
+          {
+            "name": "RectPrimitive.object.onBeforeRender (primitives/rect.ts:252)",
+            "selfMs": 0.156
+          },
+          { "name": "(anonymous) (a11y/mirror.ts:176)", "selfMs": 0.156 },
+          {
+            "name": "packHeatmapEdges (primitives/heatmap.ts:300)",
+            "selfMs": 0.155
+          },
+          {
+            "name": "WebGLRenderer.clear (deps/three.module-QRKsfiPz.js:51653)",
+            "selfMs": 0.155
+          },
+          { "name": "serialize", "selfMs": 0.155 },
+          {
+            "name": "lineWidth (primitives/text-metrics.ts:305)",
+            "selfMs": 0.152
+          },
+          { "name": "toString", "selfMs": 0.151 },
+          {
+            "name": "normalizeFontWeight (primitives/text-fonts.ts:50)",
+            "selfMs": 0.151
+          },
+          { "name": "coerceFlaglist (coerce/coerce.ts:52)", "selfMs": 0.151 },
+          { "name": "TextPrimitive (primitives/text.ts:125)", "selfMs": 0.15 },
+          {
+            "name": "normalizeFontStyle (primitives/text-fonts.ts:57)",
+            "selfMs": 0.15
+          },
+          { "name": "#renderTables (a11y/mirror.ts:174)", "selfMs": 0.15 },
+          { "name": "(anonymous) (scales/labels.ts:76)", "selfMs": 0.149 },
+          {
+            "name": "setFromBufferAttribute (deps/three.module-QRKsfiPz.js:12123)",
+            "selfMs": 0.149
+          },
+          {
+            "name": "updateBuffer (deps/three.module-QRKsfiPz.js:42062)",
+            "selfMs": 0.149
+          },
+          {
+            "name": "sortAxisCategories (pipeline/axis-state.ts:13)",
+            "selfMs": 0.149
+          },
+          {
+            "name": "applyTransformUniforms (primitives/common.ts:18)",
+            "selfMs": 0.148
+          },
+          {
+            "name": "push (deps/three.module-QRKsfiPz.js:46566)",
+            "selfMs": 0.148
+          },
+          {
+            "name": "update (deps/three.module-QRKsfiPz.js:45995)",
+            "selfMs": 0.148
+          },
+          {
+            "name": "setFont (primitives/text-metrics.ts:217)",
+            "selfMs": 0.147
+          },
+          {
+            "name": "createTextPrimitive (primitives/text.ts:736)",
+            "selfMs": 0.147
+          },
+          { "name": "setTransform (primitives/text.ts:262)", "selfMs": 0.147 },
+          {
+            "name": "notifyFontChange (primitives/text-fonts.ts:518)",
+            "selfMs": 0.147
+          },
+          { "name": "end (axes/placement.ts:182)", "selfMs": 0.147 },
+          {
+            "name": "hasOutline (deps/troika-three-text.js:6554)",
+            "selfMs": 0.146
+          },
+          { "name": "dispose (core/viewport.ts:302)", "selfMs": 0.146 },
+          { "name": "add (core/viewport.ts:215)", "selfMs": 0.145 },
+          { "name": "nextFrame (src/page.ts:2)", "selfMs": 0.145 },
+          {
+            "name": "getProgramCacheKeyParameters (deps/three.module-QRKsfiPz.js:46323)",
+            "selfMs": 0.144
+          },
+          { "name": "list (a11y/mirror.ts:153)", "selfMs": 0.144 },
+          {
+            "name": "syncInstancePattern (primitives/pattern.ts:54)",
+            "selfMs": 0.143
+          },
+          { "name": "update (primitives/text.ts:225)", "selfMs": 0.143 },
+          {
+            "name": "parseUniform (deps/three.module-QRKsfiPz.js:45370)",
+            "selfMs": 0.142
+          },
+          {
+            "name": "face.loading.face.source.then.face.loading (primitives/text-fonts.ts:375)",
+            "selfMs": 0.142
+          },
+          {
+            "name": "DataTexture (deps/three.module-QRKsfiPz.js:18114)",
+            "selfMs": 0.142
+          },
+          {
+            "name": "createTexture (deps/three.module-QRKsfiPz.js:47637)",
+            "selfMs": 0.141
+          },
+          { "name": "cleanTick (scales/ticks.ts:18)", "selfMs": 0.141 },
+          { "name": "createElement", "selfMs": 0.14 },
+          {
+            "name": "pushMargin (rangeslider/rangeslider.ts:22)",
+            "selfMs": 0.14
+          },
+          { "name": "#sync (heatmap/plot.ts:90)", "selfMs": 0.139 },
+          { "name": "dataRange (scales/format.ts:354)", "selfMs": 0.139 },
+          {
+            "name": "generate$1 (deps/troika-three-text.js:712)",
+            "selfMs": 0.139
+          },
+          {
+            "name": "replaceClippingPlaneNums (deps/three.module-QRKsfiPz.js:45542)",
+            "selfMs": 0.139
+          },
+          { "name": "RegExp: \\s+", "selfMs": 0.139 },
+          {
+            "name": "zColorMapping (histogram2d/colorscale.ts:250)",
+            "selfMs": 0.138
+          },
+          { "name": "lines (axes/geometry.ts:458)", "selfMs": 0.138 },
+          {
+            "name": "anchoredOrigin (shared/placement.ts:13)",
+            "selfMs": 0.138
+          },
+          { "name": "formatValue (scales/format.ts:954)", "selfMs": 0.137 },
+          {
+            "name": "setClear (deps/three.module-QRKsfiPz.js:47430)",
+            "selfMs": 0.137
+          },
+          {
+            "name": "_updateBounds (deps/troika-three-text.js:5553)",
+            "selfMs": 0.137
+          },
+          {
+            "name": "withTextureFramebuffer (deps/troika-three-text.js:504)",
+            "selfMs": 0.137
+          },
+          {
+            "name": "copy (deps/three.module-QRKsfiPz.js:16289)",
+            "selfMs": 0.136
+          },
+          { "name": "setViewport (primitives/text.ts:269)", "selfMs": 0.136 },
+          {
+            "name": "setValueV3f (deps/three.module-QRKsfiPz.js:44937)",
+            "selfMs": 0.136
+          },
+          { "name": "applyPaint (primitives/text.ts:714)", "selfMs": 0.136 },
+          { "name": "rect (axes/geometry.ts:190)", "selfMs": 0.136 },
+          {
+            "name": "updateBounds (deps/troika-three-text.js:6544)",
+            "selfMs": 0.136
+          },
+          {
+            "name": "setTexData (deps/troika-three-text.js:6573)",
+            "selfMs": 0.136
+          },
+          {
+            "name": "WebGLBindingStates (deps/three.module-QRKsfiPz.js:42881)",
+            "selfMs": 0.135
+          },
+          { "name": "A11yMirror (a11y/mirror.ts:25)", "selfMs": 0.135 },
+          {
+            "name": "RegExp: ^rgb\\(\\s*([+-]?\\d+)\\s*,\\s*([+-]?\\d+)\\s*,\\s*([+-]?\\d+)\\s*\\)$",
+            "selfMs": 0.135
+          },
+          { "name": "emit (core/emitter.ts:30)", "selfMs": 0.135 },
+          { "name": "update (heatmap/plot.ts:62)", "selfMs": 0.135 },
+          {
+            "name": "zColorbar (histogram2d/colorscale.ts:274)",
+            "selfMs": 0.135
+          },
+          {
+            "name": "(anonymous) (deps/troika-three-text.js:5241)",
+            "selfMs": 0.135
+          },
+          {
+            "name": "WebGLShadowMap (deps/three.module-QRKsfiPz.js:47119)",
+            "selfMs": 0.134
+          },
+          { "name": "defaults (pipeline/run.ts:24)", "selfMs": 0.134 },
+          { "name": "checkObject (validate/validate.ts:97)", "selfMs": 0.134 },
+          {
+            "name": "supplyLayoutDefaults (legend/legend.ts:811)",
+            "selfMs": 0.134
+          },
+          {
+            "name": "builtinFaceFor (primitives/text-fonts.ts:304)",
+            "selfMs": 0.134
+          },
+          {
+            "name": "buildColorscaleLUT (colorscale/lut.ts:73)",
+            "selfMs": 0.134
+          },
+          { "name": "Batch (shared/batches.ts:26)", "selfMs": 0.134 },
+          { "name": "#draw (legend/legend.ts:734)", "selfMs": 0.134 },
+          { "name": "LegendView (legend/legend.ts:723)", "selfMs": 0.134 },
+          { "name": "invalidate (core/render-root.ts:112)", "selfMs": 0.134 },
+          {
+            "name": "resizeImage (deps/three.module-QRKsfiPz.js:48158)",
+            "selfMs": 0.134
+          },
+          {
+            "name": "(anonymous) (primitives/text-fonts.ts:75)",
+            "selfMs": 0.134
+          },
+          {
+            "name": "addText (deps/troika-three-text.js:6513)",
+            "selfMs": 0.134
+          },
+          { "name": "get memory", "selfMs": 0.134 },
+          {
+            "name": "WebGLShaderCache (deps/three.module-QRKsfiPz.js:45991)",
+            "selfMs": 0.133
+          },
+          {
+            "name": "Camera (deps/three.module-QRKsfiPz.js:32789)",
+            "selfMs": 0.133
+          },
+          {
+            "name": "getLayoutSchema (registry/registry.ts:64)",
+            "selfMs": 0.133
+          },
+          { "name": "tickLabelAnchor (axes/geometry.ts:77)", "selfMs": 0.133 },
+          { "name": "#watch (scene/camera-motion.ts:232)", "selfMs": 0.133 },
+          {
+            "name": "componentContext (pipeline/views.ts:141)",
+            "selfMs": 0.133
+          },
+          { "name": "str (scales/format.ts:109)", "selfMs": 0.133 },
+          { "name": "#draw (shapes/shapes.ts:320)", "selfMs": 0.133 },
+          { "name": "unmount (pipeline/mount.ts:92)", "selfMs": 0.133 },
+          {
+            "name": "./heatmap/large.ts (examples/index.ts:3)",
+            "selfMs": 0.132
+          },
+          {
+            "name": "copy (deps/three.module-QRKsfiPz.js:26963)",
+            "selfMs": 0.132
+          },
+          { "name": "pushMargin (legend/legend.ts:814)", "selfMs": 0.132 },
+          { "name": "(anonymous) (pipeline/run.ts:110)", "selfMs": 0.132 },
+          { "name": "startValue (grid/calc.ts:254)", "selfMs": 0.132 },
+          {
+            "name": "setup (deps/three.module-QRKsfiPz.js:42887)",
+            "selfMs": 0.132
+          },
+          { "name": "linearRound (scales/format.ts:330)", "selfMs": 0.132 },
+          { "name": "createMember (primitives/text.ts:434)", "selfMs": 0.132 },
+          { "name": "applyLayout (primitives/text.ts:698)", "selfMs": 0.132 },
+          {
+            "name": "#unsubscribe (scene/camera-motion.ts:263)",
+            "selfMs": 0.132
+          },
+          {
+            "name": "readGpuCapabilities (src/capabilities.ts:10)",
+            "selfMs": 0.131
+          },
+          { "name": "resize (core/render-root.ts:229)", "selfMs": 0.131 },
+          { "name": "(anonymous) (locale/locale.ts:26)", "selfMs": 0.131 },
+          {
+            "name": "supplyAxisConstraints (defaults/constraints.ts:158)",
+            "selfMs": 0.131
+          },
+          {
+            "name": "measureWidth (primitives/text-metrics.ts:315)",
+            "selfMs": 0.131
+          },
+          { "name": "splitSubplotId (src/layout.ts:145)", "selfMs": 0.131 },
+          { "name": "packStyle (primitives/rect.ts:359)", "selfMs": 0.131 },
+          {
+            "name": "resolveIncludes (deps/three.module-QRKsfiPz.js:45546)",
+            "selfMs": 0.131
+          },
+          {
+            "name": "stringifyFunction (deps/troika-three-text.js:264)",
+            "selfMs": 0.131
+          },
+          { "name": "sameArray (shared/batches.ts:15)", "selfMs": 0.131 },
+          {
+            "name": "toAbsoluteURL (deps/troika-three-text.js:5375)",
+            "selfMs": 0.131
+          },
+          {
+            "name": "(anonymous) (deps/troika-three-text.js:725)",
+            "selfMs": 0.131
+          },
+          { "name": "RegExp: \\bMAP_UV\\b", "selfMs": 0.131 },
+          {
+            "name": "setTest (deps/three.module-QRKsfiPz.js:47543)",
+            "selfMs": 0.131
+          },
+          {
+            "name": "prepareInteractions (pipeline/interactions.ts:2)",
+            "selfMs": 0.131
+          },
+          { "name": "sync (scene/camera-motion.ts:61)", "selfMs": 0.131 },
+          {
+            "name": "applyClipRect (deps/troika-three-text.js:5589)",
+            "selfMs": 0.131
+          },
+          { "name": "requestAnimationFrame", "selfMs": 0.131 },
+          { "name": "(anonymous) (core/emitter.ts:21)", "selfMs": 0.131 },
+          { "name": "addViewport (core/render-root.ts:199)", "selfMs": 0.13 },
+          { "name": "hasExtra (coerce/coerce.ts:28)", "selfMs": 0.13 },
+          {
+            "name": "supplyTrace (defaults/supply-defaults.ts:76)",
+            "selfMs": 0.13
+          },
+          { "name": "styledText (shared/text.ts:24)", "selfMs": 0.13 },
+          { "name": "calcHeatmap (heatmap/calc.ts:30)", "selfMs": 0.13 },
+          {
+            "name": "concatExtremes (scales/autorange.ts:171)",
+            "selfMs": 0.13
+          },
+          { "name": "plotContext (pipeline/views.ts:40)", "selfMs": 0.13 },
+          { "name": "add (pipeline/views.ts:56)", "selfMs": 0.13 },
+          { "name": "PolarView (polar/component.ts:158)", "selfMs": 0.13 },
+          { "name": "draw (legend/legend.ts:455)", "selfMs": 0.13 },
+          { "name": "#retarget (legend/legend.ts:553)", "selfMs": 0.13 },
+          { "name": "appendChild", "selfMs": 0.13 },
+          { "name": "now (core/loop.ts:20)", "selfMs": 0.13 },
+          { "name": "cell (heatmap/describe.ts:28)", "selfMs": 0.13 },
+          { "name": "requireRoot (pipeline/mount.ts:18)", "selfMs": 0.13 },
+          {
+            "name": "translate (deps/three.module-QRKsfiPz.js:14133)",
+            "selfMs": 0.13
+          },
+          { "name": "AxisShifts (axes/placement.ts:138)", "selfMs": 0.13 },
+          { "name": "spanCenter (primitives/rect.ts:118)", "selfMs": 0.13 },
+          {
+            "name": "GlyphsGeometry (deps/troika-three-text.js:5487)",
+            "selfMs": 0.13
+          },
+          {
+            "name": "getTextRenderInfo (deps/troika-three-text.js:5181)",
+            "selfMs": 0.13
+          },
+          {
+            "name": "fetchAttributeLocations (deps/three.module-QRKsfiPz.js:45517)",
+            "selfMs": 0.13
+          },
+          { "name": "destroy (fx/labels.ts:385)", "selfMs": 0.13 },
+          { "name": "Viewport (core/viewport.ts:122)", "selfMs": 0.129 },
+          { "name": "checkAttr (validate/validate.ts:26)", "selfMs": 0.129 },
+          { "name": "resolveLocale (locale/locale.ts:147)", "selfMs": 0.129 },
+          {
+            "name": "generateUUID (deps/three.module-QRKsfiPz.js:2179)",
+            "selfMs": 0.129
+          },
+          { "name": "resolveAxisRange (src/axes.ts:104)", "selfMs": 0.129 },
+          {
+            "name": "extrudeHeatmap (primitives/extrusion-loader.ts:58)",
+            "selfMs": 0.129
+          },
+          { "name": "setTransform (shared/batches.ts:33)", "selfMs": 0.129 },
+          { "name": "#draw (images/images.ts:81)", "selfMs": 0.129 },
+          { "name": "addPath (modebar/modebar.ts:122)", "selfMs": 0.129 },
+          { "name": "touchActionFor (fx/gestures.ts:67)", "selfMs": 0.129 },
+          {
+            "name": "get (deps/three.module-QRKsfiPz.js:44371)",
+            "selfMs": 0.129
+          },
+          {
+            "name": "addUniform (deps/three.module-QRKsfiPz.js:45366)",
+            "selfMs": 0.129
+          },
+          { "name": "numericRound (scales/format.ts:345)", "selfMs": 0.129 },
+          {
+            "name": "BatchedText (deps/troika-three-text.js:6477)",
+            "selfMs": 0.129
+          },
+          { "name": "(anonymous) (primitives/text.ts:629)", "selfMs": 0.129 },
+          { "name": "colorbarAxis (colorbar/layout.ts:186)", "selfMs": 0.129 },
+          { "name": "best (a11y/summary.ts:504)", "selfMs": 0.129 },
+          {
+            "name": "openRequests.<computed> (deps/troika-three-text.js:288)",
+            "selfMs": 0.129
+          },
+          {
+            "name": "update (deps/three.module-QRKsfiPz.js:44378)",
+            "selfMs": 0.129
+          },
+          { "name": "remove", "selfMs": 0.129 },
+          { "name": "clampi (deps/d3-color.js:266)", "selfMs": 0.128 },
+          {
+            "name": "fillLegendDefaults (legend/schema.ts:230)",
+            "selfMs": 0.128
+          },
+          { "name": "widgetInk (shared/dom-colors.ts:45)", "selfMs": 0.128 },
+          { "name": "autoTickRound (scales/format.ts:358)", "selfMs": 0.128 },
+          { "name": "cloneScale (axes/geometry.ts:136)", "selfMs": 0.128 },
+          { "name": "pushMargin (title/title.ts:191)", "selfMs": 0.128 },
+          { "name": "colorbar (heatmap/index.ts:42)", "selfMs": 0.128 },
+          {
+            "name": "pushMargin (updatemenus/updatemenus.ts:30)",
+            "selfMs": 0.128
+          },
+          {
+            "name": "layoutSubplots (pipeline/axis-layout.ts:13)",
+            "selfMs": 0.128
+          },
+          { "name": "(anonymous) (grid/calc.ts:229)", "selfMs": 0.128 },
+          {
+            "name": "resolveColorscale (shared/colorscale.ts:51)",
+            "selfMs": 0.128
+          },
+          { "name": "l2c (colorbar/layout.ts:279)", "selfMs": 0.128 },
+          { "name": "normalizedStops (colorscale/lut.ts:20)", "selfMs": 0.128 },
+          { "name": "sampleSorted (colorscale/lut.ts:44)", "selfMs": 0.128 },
+          { "name": "SceneView (scene/component.ts:59)", "selfMs": 0.128 },
+          {
+            "name": "WebGLRenderer.setClearColor (deps/three.module-QRKsfiPz.js:51626)",
+            "selfMs": 0.128
+          },
+          {
+            "name": "generateVertexExtensions (deps/three.module-QRKsfiPz.js:45505)",
+            "selfMs": 0.128
+          },
+          { "name": "#syncKeys (legend/legend.ts:602)", "selfMs": 0.128 },
+          {
+            "name": "assignLabelSlots (primitives/text-layout.ts:237)",
+            "selfMs": 0.128
+          },
+          {
+            "name": "Sphere (deps/three.module-QRKsfiPz.js:13483)",
+            "selfMs": 0.128
+          },
+          {
+            "name": "fromArray (deps/three.module-QRKsfiPz.js:5367)",
+            "selfMs": 0.128
+          },
+          { "name": "formatPlainNumber (a11y/text.ts:54)", "selfMs": 0.128 },
+          {
+            "name": "releaseStatesOfGeometry (deps/three.module-QRKsfiPz.js:43110)",
+            "selfMs": 0.128
+          },
+          { "name": "createChart (src/chart.ts:484)", "selfMs": 0.127 },
+          { "name": "validate (validate/validate.ts:255)", "selfMs": 0.127 },
+          {
+            "name": "(anonymous) (defaults/supply-defaults.ts:239)",
+            "selfMs": 0.127
+          },
+          { "name": "(anonymous) (pipeline/run.ts:239)", "selfMs": 0.127 },
+          {
+            "name": "heatmapPrimitiveData (heatmap/plot.ts:20)",
+            "selfMs": 0.127
+          },
+          {
+            "name": "labelFontRequest (primitives/text-layout.ts:59)",
+            "selfMs": 0.127
+          },
+          { "name": "findChart (shared/host.ts:32)", "selfMs": 0.127 },
+          { "name": "#draw (annotations/annotations.ts:157)", "selfMs": 0.127 },
+          {
+            "name": "WebGLRenderer.setRenderTarget (deps/three.module-QRKsfiPz.js:52555)",
+            "selfMs": 0.127
+          },
+          {
+            "name": "renderScene (deps/three.module-QRKsfiPz.js:52125)",
+            "selfMs": 0.127
+          },
+          {
+            "name": "WebGLProgram.getUniforms (deps/three.module-QRKsfiPz.js:45960)",
+            "selfMs": 0.127
+          },
+          {
+            "name": "textureNeedsGenerateMipmaps (deps/three.module-QRKsfiPz.js:48180)",
+            "selfMs": 0.127
+          },
+          { "name": "mergeFormat (locale/locale.ts:115)", "selfMs": 0.127 },
+          { "name": "yt (heatmap/describe.ts:18)", "selfMs": 0.127 },
+          {
+            "name": "supportsWorkers (deps/troika-three-text.js:158)",
+            "selfMs": 0.127
+          },
+          { "name": "(anonymous) (pipeline/mount.ts:98)", "selfMs": 0.127 },
+          { "name": "remove (core/viewport.ts:226)", "selfMs": 0.127 },
+          {
+            "name": "canonicalDefault (coerce/coerce.ts:204)",
+            "selfMs": 0.126
+          },
+          {
+            "name": "mountInteraction (interactions/lifecycle.ts:160)",
+            "selfMs": 0.126
+          },
+          {
+            "name": "coerceContainer (defaults/container.ts:58)",
+            "selfMs": 0.126
+          },
+          {
+            "name": "coerceContainer (defaults/supply-defaults.ts:105)",
+            "selfMs": 0.126
+          },
+          {
+            "name": "createTickFormatter (scales/format.ts:733)",
+            "selfMs": 0.126
+          },
+          {
+            "name": "rangeselectorMarginPushes (rangeselector/component.ts:9)",
+            "selfMs": 0.126
+          },
+          { "name": "(anonymous) (pipeline/run.ts:198)", "selfMs": 0.126 },
+          {
+            "name": "createUnitQuadTemplate (primitives/common.ts:168)",
+            "selfMs": 0.126
+          },
+          { "name": "(anonymous) (colorbar/colorbar.ts:29)", "selfMs": 0.126 },
+          { "name": "claimPositionedHost (shared/dom.ts:33)", "selfMs": 0.126 },
+          {
+            "name": "modebarAxisFixed (modebar/actions.ts:24)",
+            "selfMs": 0.126
+          },
+          { "name": "modebarStyle (modebar/modebar.ts:138)", "selfMs": 0.126 },
+          {
+            "name": "(anonymous) (deps/troika-three-text.js:302)",
+            "selfMs": 0.126
+          },
+          {
+            "name": "srgbToLinear (primitives/text-layout.ts:321)",
+            "selfMs": 0.126
+          },
+          { "name": "attachEngine (primitives/text.ts:303)", "selfMs": 0.125 },
+          {
+            "name": "unrollLoops (deps/three.module-QRKsfiPz.js:45562)",
+            "selfMs": 0.125
+          },
+          { "name": "Text (deps/troika-three-text.js:5887)", "selfMs": 0.125 },
+          {
+            "name": "compileShader (deps/troika-three-text.js:439)",
+            "selfMs": 0.125
+          },
+          {
+            "name": "batch.onBeforeRender (primitives/text.ts:375)",
+            "selfMs": 0.125
+          },
+          {
+            "name": "WebGLRenderer.getContext (deps/three.module-QRKsfiPz.js:51395)",
+            "selfMs": 0.125
+          },
+          {
+            "name": "refreshUniformsCommon (deps/three.module-QRKsfiPz.js:50083)",
+            "selfMs": 0.125
+          },
+          {
+            "name": "createRenderRoot (core/render-root.ts:426)",
+            "selfMs": 0.124
+          },
+          { "name": "pushMargin (colorbar/colorbar.ts:69)", "selfMs": 0.124 },
+          { "name": "ShapesView (shapes/shapes.ts:282)", "selfMs": 0.124 },
+          {
+            "name": "_getMatrix (deps/three.module-QRKsfiPz.js:5467)",
+            "selfMs": 0.124
+          },
+          {
+            "name": "needsUpdate (deps/three.module-QRKsfiPz.js:42958)",
+            "selfMs": 0.124
+          },
+          {
+            "name": "createBatchedTextMaterial (deps/troika-three-text.js:6682)",
+            "selfMs": 0.124
+          },
+          { "name": "(anonymous) (core/render-root.ts:267)", "selfMs": 0.124 },
+          { "name": "#relayout (core/render-root.ts:312)", "selfMs": 0.123 },
+          {
+            "name": "cssFontFamily (primitives/text-fonts.ts:72)",
+            "selfMs": 0.123
+          },
+          {
+            "name": "updateMatrixWorld (deps/three.module-QRKsfiPz.js:32855)",
+            "selfMs": 0.123
+          },
+          {
+            "name": "rawTickFormatter (scales/format.ts:770)",
+            "selfMs": 0.123
+          },
+          { "name": "HoverLayer (fx/labels.ts:33)", "selfMs": 0.122 },
+          { "name": "isBigIntArray (data/arrays.ts:11)", "selfMs": 0.122 },
+          {
+            "name": "createDerivedMaterial (deps/troika-three-text.js:6534)",
+            "selfMs": 0.122
+          },
+          { "name": "(anonymous) (pipeline/views.ts:179)", "selfMs": 0.122 },
+          {
+            "name": "getTemplateGeometry (deps/troika-three-text.js:5448)",
+            "selfMs": 0.121
+          },
+          { "name": "pushMargin (axes/axes.ts:231)", "selfMs": 0.12 },
+          { "name": "bestFace (primitives/text-fonts.ts:426)", "selfMs": 0.12 },
+          { "name": "push (colorbar/layout.ts:145)", "selfMs": 0.12 },
+          {
+            "name": "(anonymous) (deps/troika-three-text.js:6546)",
+            "selfMs": 0.12
+          },
+          {
+            "name": "invert (deps/three.module-QRKsfiPz.js:5194)",
+            "selfMs": 0.119
+          },
+          {
+            "name": "_prepareForRender (deps/troika-three-text.js:6299)",
+            "selfMs": 0.114
+          },
+          {
+            "name": "warmUpSDFCanvas (deps/troika-three-text.js:5069)",
+            "selfMs": 0.108
+          },
+          {
+            "name": "updateMorphTargets (deps/three.module-QRKsfiPz.js:17639)",
+            "selfMs": 0.107
+          },
+          {
+            "name": "cloneUniforms (deps/three.module-QRKsfiPz.js:26664)",
+            "selfMs": 0.02
+          },
+          {
+            "name": "isThreeObject (deps/three.module-QRKsfiPz.js:26702)",
+            "selfMs": 0.018
+          }
+        ]
+      }
+    }
+  ]
+}

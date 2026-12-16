@@ -32,7 +32,34 @@
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     },
-    "./package.json": "./package.json"
+    "./diagnostics": {
+      "source": "./src/validate/diagnostics.ts",
+      "types": "./dist/diagnostics.d.ts",
+      "development": "./dist/diagnostics.development.js",
+      "import": "./dist/diagnostics.js",
+      "default": "./dist/diagnostics.js"
+    },
+    "./share": {
+      "source": "./src/serialize/share.ts",
+      "types": "./dist/share.d.ts",
+      "development": "./dist/share.development.js",
+      "import": "./dist/share.js",
+      "default": "./dist/share.js"
+    },
+    "./package.json": "./package.json",
+    "./untrusted": {
+      "source": "./src/untrusted/untrusted.ts",
+      "types": "./dist/untrusted.d.ts",
+      "development": "./dist/untrusted.development.js",
+      "import": "./dist/untrusted.js",
+      "default": "./dist/untrusted.js"
+    },
+    "./worker": {
+      "source": "./src/worker.ts",
+      "types": "./dist/worker.d.ts",
+      "import": "./dist/worker.js",
+      "default": "./dist/worker.js"
+    }
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -52,6 +79,7 @@
     "d3-array": "catalog:"
   },
   "devDependencies": {
+    "apache-arrow": "17.0.0",
     "@types/d3-color": "catalog:",
     "tsdown": "catalog:",
     "typescript": "catalog:",
@@ -70,7 +98,30 @@
         "import": "./dist/index.js",
         "default": "./dist/index.js"
       },
-      "./package.json": "./package.json"
+      "./diagnostics": {
+        "types": "./dist/diagnostics.d.ts",
+        "development": "./dist/diagnostics.development.js",
+        "import": "./dist/diagnostics.js",
+        "default": "./dist/diagnostics.js"
+      },
+      "./share": {
+        "types": "./dist/share.d.ts",
+        "development": "./dist/share.development.js",
+        "import": "./dist/share.js",
+        "default": "./dist/share.js"
+      },
+      "./package.json": "./package.json",
+      "./untrusted": {
+        "types": "./dist/untrusted.d.ts",
+        "development": "./dist/untrusted.development.js",
+        "import": "./dist/untrusted.js",
+        "default": "./dist/untrusted.js"
+      },
+      "./worker": {
+        "types": "./dist/worker.d.ts",
+        "import": "./dist/worker.js",
+        "default": "./dist/worker.js"
+      }
     }
   }
 }

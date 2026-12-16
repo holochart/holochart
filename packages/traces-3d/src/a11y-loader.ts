@@ -5,6 +5,7 @@ import {
   traceNameText,
   type TraceA11yParts,
 } from '@mk7s/holochart-runtime';
+import { sceneExtent } from './scene/axes.ts';
 import { sceneCameraPayload } from './scene/camera.ts';
 import { applyMotion } from './scene/controls.ts';
 import { sceneAxisHoverText } from './scene/hover.ts';
@@ -16,7 +17,7 @@ type Builders = {
 };
 
 /**
- * `TraceModule.a11y` of a trace of this package (backlog S2.14): loads the package's
+ * `SyncTraceModule.a11y` of a trace of this package (backlog S2.14): loads the package's
  * accessibility chunk on first use and builds the trace's parts from the functions they need.
  * Those are handed over, not imported by the chunk, so the chunk shares no module with the
  * package: an app's bundler adds no shared chunk for it, and a bundle with one trace of the
@@ -37,10 +38,11 @@ export const sceneKit = [
   countText,
   formatPlainNumber,
   traceNameText,
+  sceneExtent,
 ] as const;
 
 /**
- * `TraceModule.a11y` of the 3D traces: their scene's view keys and their descriptions.
+ * `SyncTraceModule.a11y` of the 3D traces: their scene's view keys and their descriptions.
  * @experimental
  */
 export const sceneA11y = /* @__PURE__ */ lazyA11y('scene', ...sceneKit);

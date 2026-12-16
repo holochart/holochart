@@ -18,6 +18,7 @@ import * as core from '../../packages/core/src/index.ts';
 import * as runtime from '../../packages/runtime/src/index.ts';
 import * as tracesBasic from '../../packages/traces-basic/src/index.ts';
 import { basicTraces } from '../../packages/traces-basic/src/index.ts';
+import { statsTraces, tracesDistributions } from '../../packages/traces-stats/src/index.ts';
 import {
   StripDescriptionsError,
   WORKSPACE_ROOT,
@@ -44,13 +45,14 @@ const requireFromVite = createRequire(
 const rolldownUrl = pathToFileURL(requireFromVite.resolve('rolldown')).href;
 const parseAstUrl = pathToFileURL(requireFromVite.resolve('rolldown/parseAst')).href;
 
-let parse: (code: string) => AstNode;
+type ParseLanguage = 'ts' | 'js';
+let parse: (code: string, lang?: ParseLanguage) => AstNode;
 let rd: Rolldown;
 beforeAll(async () => {
   const mod = (await import(parseAstUrl)) as {
-    parseAst(code: string, options: { lang: 'ts' }): AstNode;
+    parseAst(code: string, options: { lang: ParseLanguage }): AstNode;
   };
-  parse = (code) => mod.parseAst(code, { lang: 'ts' });
+  parse = (code, lang = 'ts') => mod.parseAst(code, { lang });
   rd = (await import(rolldownUrl)) as Rolldown;
 });
 
@@ -149,19 +151,36 @@ const WINDOW = 24;
  * Every `WINDOW`-long slice of the string literals and template text in `code`. Comments are left
  * out: unminified builds keep JSDoc, which may quote attribute names the way descriptions do.
  */
-function windowsOf(code: string): Set<string> {
+function windowsOf(
+  code: string,
+  lang: ParseLanguage = 'ts',
+  onImport?: (specifier: string) => void,
+): Set<string> {
   const strings: string[] = [];
   const visit = (node: unknown): void => {
     if (Array.isArray(node)) return node.forEach(visit);
     if (typeof node !== 'object' || node === null) return;
     const n = node as Record<string, unknown>;
+    if (
+      onImport &&
+      [
+        'ImportDeclaration',
+        'ImportExpression',
+        'ExportNamedDeclaration',
+        'ExportAllDeclaration',
+      ].includes(String(n['type']))
+    ) {
+      const source = n['source'] as AstNode | undefined;
+      if (source?.type === 'Literal' && typeof source['value'] === 'string')
+        onImport(source['value']);
+    }
     if (n['type'] === 'Literal' && typeof n['value'] === 'string') strings.push(n['value']);
     if (n['type'] === 'TemplateElement') {
       strings.push(String((n['value'] as { cooked?: string; raw: string }).cooked ?? ''));
     }
     for (const [key, value] of Object.entries(n)) if (key !== 'parent') visit(value);
   };
-  visit(parse(code));
+  visit(parse(code, lang));
   const out = new Set<string>();
   for (const s of strings) {
     for (let i = 0; i + WINDOW <= s.length; i++) out.add(s.slice(i, i + WINDOW));
@@ -169,13 +188,20 @@ function windowsOf(code: string): Set<string> {
   return out;
 }
 
+it('scans valid JavaScript setters with default arguments in compiled bundles', () => {
+  const marker = 'setter default argument marker';
+  const literals = windowsOf(`({ set image(value = ${JSON.stringify(marker)}) {} });`, 'js');
+  expect(literals.has(marker.slice(0, WINDOW))).toBe(true);
+});
+
 /**
  * Text that ships on purpose and overlaps descriptions: trace `meta.description` (part of
- * `registry.list()`), and option values that only feed templated descriptions (a few bytes; the
- * plugin cannot tell them from data).
+ * `registry.list()`; the IIFE bundles the stats traces too, and violin's "kernel density estimate"
+ * overlaps scatter's `aggregate`), and option values that only feed templated descriptions (a few
+ * bytes; the plugin cannot tell them from data).
  */
 const KEPT = [
-  ...basicTraces.flatMap((m) => {
+  ...[...basicTraces, ...statsTraces, ...tracesDistributions].flatMap((m) => {
     const d = (m as { meta?: { description?: string } }).meta?.description;
     return d ? [d] : [];
   }),
@@ -224,7 +250,8 @@ const DESCRIPTIONS: Record<string, string[]> = (() => {
 })();
 const ALL_DESCRIPTIONS = [...new Set(Object.values(DESCRIPTIONS).flat())];
 
-async function bundlePackage(dir: string, strip: boolean): Promise<string> {
+/** The package's chunks: each is its own module, so each is parsed on its own. */
+async function bundlePackage(dir: string, strip: boolean): Promise<string[]> {
   const build = await rd.rolldown({
     input: path.join(WORKSPACE_ROOT, 'packages', dir, 'src/index.ts'),
     platform: 'neutral',
@@ -235,7 +262,7 @@ async function bundlePackage(dir: string, strip: boolean): Promise<string> {
   });
   try {
     const { output } = await build.generate({ format: 'es' });
-    return output.map((c) => c.code ?? '').join('\n');
+    return output.map((c) => c.code ?? '');
   } finally {
     await build.close();
   }
@@ -256,8 +283,9 @@ describe('workspace packages', () => {
     '%s: the production bundle has no descriptions, the unstripped one has them',
     async (dir) => {
       const own = DESCRIPTIONS[dir] ?? [];
-      const stripped = windowsOf(await bundlePackage(dir, true));
-      const kept = windowsOf(await bundlePackage(dir, false));
+      const windows = (chunks: string[]) => new Set(chunks.flatMap((c) => [...windowsOf(c)]));
+      const stripped = windows(await bundlePackage(dir, true));
+      const kept = windows(await bundlePackage(dir, false));
       expect(own.filter((d) => occurs(d, stripped))).toEqual([]);
       // Short templated descriptions (`Marker style of ${which} bars.`) have no literal slice.
       expect(own.filter((d) => occurs(d, kept)).length).toBeGreaterThan(own.length * 0.85);
@@ -275,10 +303,25 @@ const devBuilt = PACKAGES_WITH_SCHEMAS.every((dir) =>
 describe.skipIf(!devBuilt)('built dist/', () => {
   const read = (rel: string): string => readFileSync(path.join(WORKSPACE_ROOT, rel), 'utf8');
 
+  /** Only shipped chunks reachable from this build, not all production and development siblings. */
+  function builtWindows(entry: string): Set<string> {
+    const pending = new Set([entry]);
+    const result = new Set<string>();
+    for (const file of pending) {
+      const windows = windowsOf(read(file), 'js', (specifier) => {
+        if (specifier.startsWith('./') && /\.[cm]?js$/.test(specifier)) {
+          pending.add(path.join(path.dirname(file), specifier));
+        }
+      });
+      for (const window of windows) result.add(window);
+    }
+    return result;
+  }
+
   it.each(PACKAGES_WITH_SCHEMAS)('%s: index.js is stripped, index.development.js is not', (dir) => {
     const own = DESCRIPTIONS[dir] ?? [];
-    const prod = windowsOf(read(`packages/${dir}/dist/index.js`));
-    const dev = windowsOf(read(`packages/${dir}/dist/index.development.js`));
+    const prod = builtWindows(`packages/${dir}/dist/index.js`);
+    const dev = builtWindows(`packages/${dir}/dist/index.development.js`);
     expect(own.filter((d) => occurs(d, prod))).toEqual([]);
     expect(own.filter((d) => occurs(d, dev)).length).toBeGreaterThan(own.length * 0.85);
   });
@@ -303,7 +346,8 @@ describe.skipIf(!devBuilt)('built dist/', () => {
     (file) => {
       const built = path.join(WORKSPACE_ROOT, 'packages/holochart/dist', file);
       if (!existsSync(built)) return;
-      const iife = windowsOf(readFileSync(built, 'utf8'));
+      // Three 0.180 uses default setter arguments, which are valid JavaScript, not TypeScript.
+      const iife = windowsOf(readFileSync(built, 'utf8'), 'js');
       expect(ALL_DESCRIPTIONS.filter((d) => occurs(d, iife))).toEqual([]);
     },
   );

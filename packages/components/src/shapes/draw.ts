@@ -22,7 +22,10 @@ export const newshapeAttributes = attr.object(
   {
     visible: shapeItemAttributes.visible,
     showlegend: shapeItemAttributes.showlegend,
+    name: attr.string({ description: 'Legend name for newly drawn shapes.' }),
+    legend: shapeItemAttributes.legend,
     legendgroup: shapeItemAttributes.legendgroup,
+    legendrank: shapeItemAttributes.legendrank,
     line: attr.object(
       {
         color: attr.color({
@@ -104,7 +107,10 @@ export const activeshapeAttributes = attr.object(
 export interface FullNewShape {
   visible: boolean | 'legendonly';
   showlegend: boolean;
+  name?: string;
+  legend?: string;
   legendgroup: string;
+  legendrank?: number;
   line: { color: string; width: number; dash: string };
   fillcolor: string;
   fillrule: 'evenodd' | 'nonzero';
@@ -316,6 +322,11 @@ export function outlineShape(
     visible: style.visible,
     showlegend: style.showlegend,
     legendgroup: style.legendgroup,
+    ...(style.name ? { name: style.name } : {}),
+    ...(style.legend && style.legend !== 'legend' ? { legend: style.legend } : {}),
+    ...(style.legendrank !== undefined && style.legendrank !== 1000
+      ? { legendrank: style.legendrank }
+      : {}),
     xref,
     yref,
     layer: style.layer,
@@ -391,6 +402,12 @@ export function setShapeEraser(chart: object, erase: (() => boolean) | undefined
  * Remove the active shape of `chart` (the `eraseshape` modebar button; plotly.js
  * `eraseActiveShape`): one GUI `relayout` of `shapes` without it. Returns whether a shape was
  * active. Click an `editable` shape (drawn shapes are) to make it active.
+ *
+ * @example
+ * ```ts
+ * // A "Delete" button of your own, next to the chart:
+ * button.addEventListener('click', () => eraseActiveShape(chart));
+ * ```
  */
 export function eraseActiveShape(chart: object): boolean {
   return erasers.get(chart)?.() ?? false;

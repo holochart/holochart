@@ -1,6 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it, vi } from 'vitest';
-import { cleanNumber, createScale, dateToMs, isTwoLevel } from './scale.ts';
+import { cleanNumber, createScale, dateToMs, isTwoLevel, isBuiltinScale } from './scale.ts';
 import type { AxisType } from './types.ts';
 
 const DAY = 86_400_000;
@@ -331,5 +331,22 @@ describe('log d2lArray (property-test regression)', () => {
     expect(s.d2l(Infinity)).toBeNaN();
     expect(s.d2lArray([Infinity, 10])[0]).toBeNaN();
     expect(s.d2lArray([Infinity, 10])[1]).toBe(1);
+  });
+});
+
+describe('built-in scale transport identity', () => {
+  it('accepts factory mappings after range and viewport changes', () => {
+    const scale = createScale({ type: 'linear' });
+    scale.setRange(2, 4);
+    scale.setLength(200);
+    expect(isBuiltinScale(scale)).toBe(true);
+    expect(isBuiltinScale({ ...scale })).toBe(false);
+  });
+  it('rejects changed mapping functions and type', () => {
+    for (const key of ['d2l', 'd2lArray', 'l2d', 'r2l', 'l2r', 'type'] as const) {
+      const scale = createScale({ type: 'linear' });
+      Object.assign(scale, { [key]: key === 'type' ? 'date' : () => 0 });
+      expect(isBuiltinScale(scale)).toBe(false);
+    }
   });
 });

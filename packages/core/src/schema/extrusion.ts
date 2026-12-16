@@ -124,6 +124,7 @@ export const extrusionAttributes = /* @__PURE__ */ (() => ({
   depth: attr.any({
     dflt: 0,
     editType: 'plot',
+    animatable: true,
     description:
       "Extrusion toward the viewer (Holochart extension, 2.5D): CSS px, a percentage of each shape's width (`'60%'`), or one number per item. 0 (default) draws the trace flat. Seen in perspective with `layout.view3d`; in the flat view extruded shapes are lit from the front.",
   }),

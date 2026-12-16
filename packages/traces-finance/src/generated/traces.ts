@@ -357,7 +357,7 @@ export type BaseFunnelTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
      */
     constraintext?: 'inside' | 'outside' | 'both' | 'none';
     /**
-     * Clip labels to the plot area. `false` is not drawn yet: labels are always clipped to the subplot.
+     * Labels are always clipped to the subplot. Compatibility only: `false` is accepted and ignored.
      *
      * @defaultValue `true`
      */
@@ -461,13 +461,13 @@ export interface FunnelTraceMarker {
    */
   cmid?: number;
   /**
-   * Show a colorbar for this colorscale (drawn by the colorbar component, plan E5.3).
+   * Show a colorbar for this colorscale (drawn by the colorbar component).
    *
    * @defaultValue `false`
    */
   showscale?: boolean;
   /**
-   * The colorbar of this colorscale (plan E5.3).
+   * The colorbar of this colorscale.
    */
   colorbar?: Colorbar;
   /**
@@ -1780,7 +1780,7 @@ export type BaseWaterfallTrace = Omit<CommonTraceAttributes, 'hoverinfo'> &
      */
     constraintext?: 'inside' | 'outside' | 'both' | 'none';
     /**
-     * Clip labels to the plot area. `false` is not drawn yet: labels are always clipped to the subplot.
+     * Labels are always clipped to the subplot. Compatibility only: `false` is accepted and ignored.
      *
      * @defaultValue `true`
      */

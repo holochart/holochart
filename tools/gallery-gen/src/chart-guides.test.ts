@@ -12,7 +12,7 @@ const catalog = buildChartGuideCatalog(docsRoot, manifest.examples);
 describe('compact chart guides and actual launch coverage', () => {
   it('preserves one canonical live embed and real linked variations on all public guides', () => {
     const known = new Set(listExampleIds(path.join(REPO_ROOT, 'examples')));
-    expect(Object.keys(catalog.guides)).toHaveLength(47);
+    expect(Object.keys(catalog.guides)).toHaveLength(51);
     for (const [file, guide] of Object.entries(catalog.guides)) {
       const source = readFileSync(path.join(docsRoot, file), 'utf8');
       expect([...source.matchAll(/<Example\b/g)], file).toHaveLength(1);

@@ -636,10 +636,6 @@ describe('indicator description', () => {
       trace: t,
       calc: calcIndicator(t),
       index: 0,
-      fullLayout: {} as never,
-      xaxis: undefined,
-      yaxis: undefined,
-      maxRows: 100,
     });
     expect(d).toMatchObject({
       kind: 'indicator',

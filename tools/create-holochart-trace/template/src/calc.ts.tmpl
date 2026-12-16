@@ -1,0 +1,50 @@
+/**
+ * Calc: the defaulted trace → plain typed arrays in the axes' linear coordinates. Pure and
+ * synchronous here; return a promise (and observe `ctx.signal`) when the work is heavy.
+ */
+import type { CalcContext, FullTrace, TraceExtremes } from '@mk7s/holochart';
+
+export interface __PASCAL__Calc {
+  /** Points, in linear axis coordinates (dates, logs and categories already converted). */
+  readonly x: Float64Array;
+  readonly y: Float64Array;
+  /** Where the stems start, linear. */
+  readonly base: number;
+  readonly length: number;
+}
+
+export function calc(trace: FullTrace, ctx: CalcContext): __PASCAL__Calc {
+  const length = Number(trace['_length'] ?? 0);
+  const column = (key: string): ArrayLike<unknown> =>
+    Array.prototype.slice.call((trace[key] as ArrayLike<unknown> | undefined) ?? [], 0, length);
+  // Without axes (a hand-built context in a test) values are taken as plain numbers.
+  const x = ctx.xaxis
+    ? ctx.xaxis.scale.d2lArray(column('x'))
+    : Float64Array.from(column('x'), Number);
+  const y = ctx.yaxis
+    ? ctx.yaxis.scale.d2lArray(column('y'))
+    : Float64Array.from(column('y'), Number);
+  const base = ctx.yaxis ? ctx.yaxis.scale.d2l(trace['base']) : Number(trace['base']);
+  return { x, y, base, length };
+}
+
+/** What the trace adds to autorange: every point and the base, padded by the head radius. */
+export function extremes(c: __PASCAL__Calc, trace: FullTrace): TraceExtremes {
+  const pad = Number((trace['marker'] as { size?: number } | undefined)?.size ?? 10) / 2;
+  const range = (values: Float64Array, extra?: number) => {
+    let min = extra ?? Infinity;
+    let max = extra ?? -Infinity;
+    for (const v of values) {
+      if (!Number.isFinite(v)) continue;
+      if (v < min) min = v;
+      if (v > max) max = v;
+    }
+    return min > max
+      ? { min: [], max: [] }
+      : {
+          min: [{ l: min, padPx: pad, extrapad: true }],
+          max: [{ l: max, padPx: pad, extrapad: true }],
+        };
+  };
+  return { x: range(c.x), y: range(c.y, Number.isFinite(c.base) ? c.base : undefined) };
+}

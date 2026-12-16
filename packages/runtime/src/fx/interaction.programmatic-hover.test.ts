@@ -136,6 +136,30 @@ describe('a position in data units', () => {
 });
 
 describe('points by trace and index', () => {
+  it('highlights the resolved view point and clears it when the pointer takes over', async () => {
+    const dots = createDotsModule(createLog());
+    const point = { pointIndex: 1, distance: 0, px: cx(5), py: cy(50), x: 5, y: 50 };
+    const hoverPointAt = vi.fn(() => point);
+    const highlightHover = vi.fn();
+    const highlightDots: typeof dots = {
+      ...dots,
+      type: 'highlight-dots',
+      plot: {
+        create(ctx) {
+          return { ...dots.plot!.create(ctx), hoverPointAt, highlightHover };
+        },
+      },
+    };
+    t.registry.register(highlightDots);
+    const c = await chart([{ ...DOTS, type: 'highlight-dots' }]);
+    c.hover([{ curveNumber: 0, pointNumber: 1, kind: 'node' }]);
+    expect(hoverPointAt).toHaveBeenCalledWith(1, 'node');
+    expect(highlightHover).toHaveBeenLastCalledWith(point);
+    fire(c, 'pointermove', cx(0) + 3, cy(0) - 3);
+    frame();
+    expect(highlightHover).toHaveBeenLastCalledWith(undefined);
+  });
+
   it('skips traces and points that do not exist', async () => {
     const c = await chart([DOTS]);
     const log = record(c, 'hover');

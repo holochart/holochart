@@ -15,6 +15,23 @@ export interface FixtureResult {
  * both charts drew something (not a blank canvas).
  */
 export async function checkFixturePage(page: Page, path: string): Promise<string[]> {
+  await page.addInitScript(() => {
+    const contexts: string[] = [];
+    Object.assign(window, { __fixtureContexts: contexts });
+    const seen = new WeakSet<object>();
+    const native = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      ...args: Parameters<typeof native>
+    ) {
+      const context = native.apply(this, args);
+      if (context && /^(webgl2?|experimental-webgl)$/.test(args[0]) && !seen.has(context)) {
+        seen.add(context);
+        contexts.push(args[0]);
+      }
+      return context;
+    } as typeof native;
+  });
   const errors: string[] = [];
   const requests: string[] = [];
   page.on('pageerror', (err) => errors.push(err.message));
@@ -40,6 +57,12 @@ export async function checkFixturePage(page: Page, path: string): Promise<string
   });
   expect(result.viewports2d).toBeGreaterThan(0);
   expect(result.viewports3d).toBeGreaterThan(0);
+  expect(
+    await page.evaluate(
+      () => (window as unknown as { __fixtureContexts: string[] }).__fixtureContexts,
+    ),
+    'only the two chart renderers allocate GL contexts in the published consumer',
+  ).toEqual(['webgl2', 'webgl2']);
 
   for (const id of ['chart2d', 'chart3d']) {
     const png = PNG.sync.read(await page.locator(`#${id}`).screenshot());

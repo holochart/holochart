@@ -17,6 +17,7 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import ts from 'typescript';
 import { chartFamilies, exampleOverrides, subtypeById } from '../../../examples/_lib/catalog.ts';
+import { docsPosterIds, docsPosterPath } from '../../../examples/_lib/docs-posters.ts';
 import { classificationFor } from './classification.ts';
 import { listExampleIds } from '../../../tests/visual/examples.ts';
 import {
@@ -316,6 +317,12 @@ function main(): void {
     ...checkGallery(manifest.examples, examples, listThumbnails()),
     ...checkClassification(manifest),
   ];
+  for (const id of docsPosterIds) {
+    const poster = docsPosterPath(id)!;
+    if (!examples.has(id)) problems.push(`${poster}: the example is gone.`);
+    if (!existsSync(path.join(PUBLIC_DIR, poster)))
+      problems.push(`${id}: missing poster ${poster}.`);
+  }
   for (const p of problems) console.error(`error  ${p}`);
   const computed = [...examples.values()].filter((m) => !m).length;
   const internal = [...examples.keys()].filter(isInternalExample).length;

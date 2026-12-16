@@ -1,0 +1,245 @@
+{
+  "date": "2026-10-12",
+  "runtime": "v26.8.1",
+  "worker": false,
+  "cacheLimit": {
+    "bytes": 4194304,
+    "arrays": 128,
+    "per": "chart native pool"
+  },
+  "measurements": [
+    {
+      "name": "native histogram2d",
+      "jobs": 50,
+      "first": {
+        "cachedBytes": 25560,
+        "cachedArrays": 6,
+        "borrowedArrays": 0,
+        "allocations": 6,
+        "reuses": 0
+      },
+      "last": {
+        "cachedBytes": 25560,
+        "cachedArrays": 6,
+        "borrowedArrays": 0,
+        "allocations": 6,
+        "reuses": 294
+      },
+      "disposed": {
+        "cachedBytes": 0,
+        "cachedArrays": 0,
+        "borrowedArrays": 0,
+        "allocations": 6,
+        "reuses": 294
+      },
+      "firstOutputPreserved": true
+    },
+    {
+      "name": "native iso",
+      "jobs": 50,
+      "first": {
+        "cachedBytes": 45056,
+        "cachedArrays": 5,
+        "borrowedArrays": 0,
+        "allocations": 5,
+        "reuses": 0
+      },
+      "last": {
+        "cachedBytes": 45056,
+        "cachedArrays": 5,
+        "borrowedArrays": 0,
+        "allocations": 5,
+        "reuses": 245
+      },
+      "disposed": {
+        "cachedBytes": 0,
+        "cachedArrays": 0,
+        "borrowedArrays": 0,
+        "allocations": 5,
+        "reuses": 245
+      },
+      "firstOutputPreserved": true
+    },
+    {
+      "name": "native streamtube",
+      "jobs": 50,
+      "first": {
+        "cachedBytes": 24744,
+        "cachedArrays": 8,
+        "borrowedArrays": 0,
+        "allocations": 8,
+        "reuses": 0
+      },
+      "last": {
+        "cachedBytes": 24744,
+        "cachedArrays": 8,
+        "borrowedArrays": 0,
+        "allocations": 8,
+        "reuses": 392
+      },
+      "disposed": {
+        "cachedBytes": 0,
+        "cachedArrays": 0,
+        "borrowedArrays": 0,
+        "allocations": 8,
+        "reuses": 392
+      },
+      "firstOutputPreserved": true
+    },
+    {
+      "name": "native contour gaps",
+      "jobs": 50,
+      "first": {
+        "cachedBytes": 260,
+        "cachedArrays": 4,
+        "borrowedArrays": 0,
+        "allocations": 4,
+        "reuses": 0
+      },
+      "last": {
+        "cachedBytes": 260,
+        "cachedArrays": 4,
+        "borrowedArrays": 0,
+        "allocations": 4,
+        "reuses": 196
+      },
+      "disposed": {
+        "cachedBytes": 0,
+        "cachedArrays": 0,
+        "borrowedArrays": 0,
+        "allocations": 4,
+        "reuses": 196
+      },
+      "firstOutputPreserved": true
+    }
+  ],
+  "callerInputPreserved": true,
+  "limitations": [
+    "allocation counts only; not a timing or total-heap benchmark",
+    "result arrays and unpooled input conversions still allocate independently"
+  ],
+  "sizes": {
+    "partial-core-scatter": {
+      "file": "tests/bundle/size/dist/partial-core-scatter.js",
+      "gzip_bytes": 163036
+    },
+    "partial-basic": {
+      "file": "tests/bundle/size/dist/partial-basic.js",
+      "gzip_bytes": 256752
+    },
+    "partial-geo": {
+      "file": "tests/bundle/size/dist/partial-geo.js",
+      "gzip_bytes": 213591
+    },
+    "partial-graph": {
+      "file": "tests/bundle/size/dist/partial-graph.js",
+      "gzip_bytes": 241847
+    },
+    "partial-graph3d": {
+      "file": "tests/bundle/size/dist/partial-graph3d.js",
+      "gzip_bytes": 229276
+    },
+    "full": {
+      "file": "tests/bundle/size/dist/full.js",
+      "gzip_bytes": 528113
+    },
+    "native-binning": {
+      "file": "tests/bundle/size/dist/full.lazy.stats-native-calc.js",
+      "gzip_bytes": 1551
+    },
+    "iife": {
+      "file": "packages/holochart/dist/holochart.iife.min.js",
+      "gzip_bytes": 699049
+    }
+  },
+  "size_changes": [
+    {
+      "id": "partial-core-scatter",
+      "from": "163 kB",
+      "to": "163.25 kB"
+    },
+    {
+      "id": "partial-basic",
+      "from": "256.75 kB",
+      "to": "257 kB"
+    },
+    {
+      "id": "partial-geo",
+      "from": "213.5 kB",
+      "to": "213.75 kB"
+    },
+    {
+      "id": "partial-graph",
+      "from": "241.75 kB",
+      "to": "242 kB"
+    },
+    {
+      "id": "partial-graph3d",
+      "from": "229.25 kB",
+      "to": "229.5 kB"
+    }
+  ],
+  "new_lazy_gate": {
+    "id": "stats-native-calc-lazy",
+    "limit_bytes": 2000,
+    "measured_bytes": 1551
+  },
+  "working_room_gate_bytes": 528650,
+  "implementation": {
+    "ownership": "chart-owned pool loaded when CalcContext.withScratch first runs; output buffers excluded from reuse",
+    "max_cached_bytes": 4194304,
+    "max_cached_arrays": 128,
+    "dispose": "pool retired on chart teardown, including late imports; retired pools reject late async results",
+    "native_paths": [
+      "histogram aggregation/CSR",
+      "contour gap masks/order",
+      "iso growable columns/indices",
+      "streamtube growable columns/RK4"
+    ],
+    "standalone_pure_helpers": "remain synchronous",
+    "histogram_module_calc": "native binning loads on demand and is awaited by chart readiness"
+  },
+  "browser": {
+    "passed": 23,
+    "skipped": 1,
+    "skipped_reason": "opt-in 256\u00b3 responsiveness profile",
+    "scope": "Chromium SwiftShader; hosted CSP workers, source/IIFE native-vs-worker first draw and export parity",
+    "log": "[WebServer] (node:58704) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)\n[WebServer] (node:58719) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)\n\nRunning 24 tests using 1 worker\n\n(node:58745) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n  \u2713   1 [chromium-swiftshader] \u203a tests/interaction/3d-worker.spec.ts:18:3 \u203a packaged 3D worker runs isosurface under strict CSP with private buffers and matching bytes (2.3s)\n  \u2713   2 [chromium-swiftshader] \u203a tests/interaction/3d-worker.spec.ts:18:3 \u203a packaged 3D worker runs streamtube under strict CSP with private buffers and matching bytes (1.2s)\n  \u2713   3 [chromium-swiftshader] \u203a tests/interaction/3d-worker.spec.ts:127:3 \u203a Vite worker first draw and export match synchronous isosurface pixels (12.4s)\n  \u2713   4 [chromium-swiftshader] \u203a tests/interaction/3d-worker.spec.ts:127:3 \u203a Vite worker first draw and export match synchronous isosurface-smooth pixels (9.6s)\n  \u2713   5 [chromium-swiftshader] \u203a tests/interaction/3d-worker.spec.ts:127:3 \u203a Vite worker first draw and export match synchronous volume-isosurfaces pixels (11.8s)\n  \u2713   6 [chromium-swiftshader] \u203a tests/interaction/3d-worker.spec.ts:127:3 \u203a Vite worker first draw and export match synchronous volume-smooth pixels (11.9s)\n  \u2713   7 [chromium-swiftshader] \u203a tests/interaction/3d-worker.spec.ts:127:3 \u203a Vite worker first draw and export match synchronous volume-raymarch pixels (8.2s)\n  \u2713   8 [chromium-swiftshader] \u203a tests/interaction/3d-worker.spec.ts:127:3 \u203a Vite worker first draw and export match synchronous streamtube pixels (7.8s)\n  \u2713   9 [chromium-swiftshader] \u203a tests/interaction/3d-worker.spec.ts:211:3 \u203a the 3D IIFE add-on loads isosurface calc and worker only on request (9.0s)\n  \u2713  10 [chromium-swiftshader] \u203a tests/interaction/3d-worker.spec.ts:211:3 \u203a the 3D IIFE add-on loads streamtube calc and worker only on request (7.1s)\n  -  11 [chromium-swiftshader] \u203a tests/interaction/3d-worker.spec.ts:286:1 \u203a profiles input delay during a representative 256\u00b3 isosurface first draw\n  \u2713  12 [chromium-swiftshader] \u203a tests/interaction/stats-worker.spec.ts:20:3 \u203a packaged histogram2d worker runs under same-origin CSP and preserves calc bytes and source data (957ms)\n  \u2713  13 [chromium-swiftshader] \u203a tests/interaction/stats-worker.spec.ts:20:3 \u203a packaged histogram2dcontour worker runs under same-origin CSP and preserves calc bytes and source data (903ms)\n  \u2713  14 [chromium-swiftshader] \u203a tests/interaction/stats-worker.spec.ts:91:1 \u203a packaged raw contour grid preparation runs under same-origin CSP with original typed rows attached (898ms)\n  \u2713  15 [chromium-swiftshader] \u203a tests/interaction/stats-worker.spec.ts:185:3 \u203a source Vite worker and synchronous first draw/export produce identical histogram2d pixels (7.0s)\n  \u2713  16 [chromium-swiftshader] \u203a tests/interaction/stats-worker.spec.ts:185:3 \u203a source Vite worker and synchronous first draw/export produce identical histogram2dcontour pixels (22.9s)\n  \u2713  17 [chromium-swiftshader] \u203a tests/interaction/stats-worker.spec.ts:185:3 \u203a source Vite worker and synchronous first draw/export produce identical contour pixels (9.8s)\n  \u2713  18 [chromium-swiftshader] \u203a tests/interaction/stats-worker.spec.ts:185:3 \u203a source Vite worker and synchronous first draw/export produce identical contour-connected pixels (7.8s)\n  \u2713  19 [chromium-swiftshader] \u203a tests/interaction/stats-worker.spec.ts:185:3 \u203a source Vite worker and synchronous first draw/export produce identical scatter pixels (32.8s)\n  \u2713  20 [chromium-swiftshader] \u203a tests/interaction/stats-worker.spec.ts:255:3 \u203a IIFE starts its sibling standalone worker and exports the same histogram2d pixels (3.7s)\n  \u2713  21 [chromium-swiftshader] \u203a tests/interaction/stats-worker.spec.ts:255:3 \u203a IIFE starts its sibling standalone worker and exports the same histogram2dcontour pixels (4.3s)\n  \u2713  22 [chromium-swiftshader] \u203a tests/interaction/stats-worker.spec.ts:255:3 \u203a IIFE starts its sibling standalone worker and exports the same contour pixels (3.7s)\n  \u2713  23 [chromium-swiftshader] \u203a tests/interaction/stats-worker.spec.ts:255:3 \u203a IIFE starts its sibling standalone worker and exports the same contour-connected pixels (3.6s)\n  \u2713  24 [chromium-swiftshader] \u203a tests/interaction/stats-worker.spec.ts:255:3 \u203a IIFE starts its sibling standalone worker and exports the same scatter pixels (2.6s)\n\n  1 skipped\n  23 passed (3.1m)\n"
+  },
+  "lifecycle_recheck": {
+    "tests": "native pool admission, abort-before-publication, rejected loader retirement, chart restyle and teardown, initialization retry, late-load destroy",
+    "coverage": "native-scratch.ts and native-pool.ts 100% all four metrics",
+    "log": "\n RUN  v5.0.1 /Users/sanjee/projects/holochart\n      Coverage enabled with v8\n\n\n Test Files  6 passed (6)\n      Tests  13 passed (13)\n   Start at  18:34:38\n   Duration  3.06s (transform 56%, tests 23%, import 11%, environment 8%, setup 1%, worker 1%)\n\n  Transform  transforming modules took 5.50s \u00b7 56% of tracked time, re-done on every run\n             persist transforms across runs with fsModuleCache: true\n             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns\n\n % Coverage report from v8\n-------------------|---------|----------|---------|---------|-------------------\nFile               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s \n-------------------|---------|----------|---------|---------|-------------------\n-------------------|---------|----------|---------|---------|-------------------\n\n=============================== Coverage summary ===============================\nStatements   : 100% ( 24/24 )\nBranches     : 100% ( 8/8 )\nFunctions    : 100% ( 8/8 )\nLines        : 100% ( 20/20 )\n================================================================================\n"
+  },
+  "verification": {
+    "builds": 16,
+    "package_types": 22,
+    "tooling_types": "pass",
+    "api_reports": 21,
+    "api_changes": "CalcContext scratch/withScratch, type-only CalcScratch/CalcArray/CalcArrayConstructor exports and additive shared native-helper options",
+    "size": "all gates pass after five partial ledger entries and one new native binning gate",
+    "lint": "pass",
+    "formatting": "pass",
+    "full_coverage_run": " Test Files  667 passed (667)\n      Tests  9152 passed (9152)\nStatements   : 90.83% ( 80578/88709 )\nBranches     : 84.23% ( 50703/60193 )\nFunctions    : 91.06% ( 10501/11531 )\nLines        : 92.27% ( 69325/75126 )",
+    "all_coverage_gates": "pass"
+  },
+  "remaining": [
+    "fifty-cycle mixed-dashboard baseline heap",
+    "Firefox/WebKit verification",
+    "cold/warm browser timing impact"
+  ],
+  "coverage": {
+    "native-scratch.ts": {
+      "lines": 100,
+      "functions": 100,
+      "branches": 100,
+      "statements": 100
+    },
+    "native-pool.ts": {
+      "lines": 100,
+      "functions": 100,
+      "branches": 100,
+      "statements": 100
+    }
+  }
+}

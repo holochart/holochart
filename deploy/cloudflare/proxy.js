@@ -35,7 +35,11 @@ export async function proxyDocs(request, docsOrigin = DEFAULT_DOCS_ORIGIN, fetch
 
   const upstream = new URL(docsOrigin);
   const target = new URL(url.pathname + url.search, upstream);
-  const response = await fetchImpl(new Request(target, request), { redirect: 'manual' });
+  const outbound = new Request(target, request);
+  // Pages needs neither the incoming host nor the edge's client IP. In particular, Cloudflare
+  // rejects requests to Pages from non-Worker proxy runtimes that supply CF-Connecting-IP.
+  for (const header of ['host', 'cf-connecting-ip']) outbound.headers.delete(header);
+  const response = await fetchImpl(outbound, { redirect: 'manual' });
 
   const headers = new Headers(response.headers);
   for (const name of DROP_RESPONSE_HEADERS) headers.delete(name);

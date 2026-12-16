@@ -4,17 +4,17 @@
  * with period alignment, a range slider by default, one hover label with all four prices (or split
  * labels) and box / lasso selection. Registered with `register(ohlc)` (ADR-019).
  */
-import type { TraceModule } from '@mk7s/holochart-runtime';
-import { priceExtremes, type PriceCalc } from '../shared/calc.ts';
+import { priceExtremes } from '../shared/calc.ts';
 import { describePrices } from '../shared/describe.ts';
 import { priceHoverPoints, priceSelectPoints } from '../shared/hover.ts';
 import { ohlcLegendIcon } from '../shared/legend.ts';
 import { ohlcAttributes } from './attributes.ts';
 import { calcOhlc, crossTraceCalcOhlc } from './calc.ts';
+import { appendPrices, type PriceModule } from '../shared/stream-loader.ts';
 import { supplyOhlcDefaults } from './defaults.ts';
-import { ohlcRenderer } from './plot.ts';
+import { ohlcRenderer } from './renderer.ts';
 
-export const ohlc: TraceModule<PriceCalc, typeof ohlcAttributes.children> = {
+export const ohlc: PriceModule<typeof ohlcAttributes.children> = {
   type: 'ohlc',
   categories: ['cartesian', 'showLegend'],
   schema: ohlcAttributes,
@@ -26,6 +26,7 @@ export const ohlc: TraceModule<PriceCalc, typeof ohlcAttributes.children> = {
   },
   supplyDefaults: supplyOhlcDefaults,
   calc: calcOhlc,
+  calcAppend: appendPrices,
   crossTraceCalc: (entries) => crossTraceCalcOhlc(entries),
   extremes: (calc) => priceExtremes(calc),
   plot: ohlcRenderer,

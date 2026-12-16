@@ -23,6 +23,7 @@
  *   instances rewritten back to front (by box center) when the view changes.
  * - **Picking** (E2.13): a `PickablePrimitive` whose ids are bar indices (`pickKind: 'point'`).
  */
+import { instanceBounds } from '../shared/instance-bounds.ts';
 import {
   effectiveTransform,
   loadMeshModule,
@@ -60,12 +61,15 @@ import {
   type Material,
   type WebGLRenderer,
 } from 'three';
+import { applySceneClip, setSceneClipDefine, type SceneClip } from '../scene/clip.ts';
 
 /** Instance sizes at least this large mark gaps (hidden bars). */
 const HIDDEN = 3.0e38;
 
 /** What {@link Bar3DPrimitive} draws. */
 export interface Bar3DData {
+  /** Axis bounds in linear coordinates; null/absent leaves the primitive unclipped. */
+  clip?: SceneClip | null;
   /** Min corner (linear coordinates) and size (linear units, ≥ 0) of each bar, `count` each. */
   x: ArrayLike<number>;
   y: ArrayLike<number>;
@@ -229,7 +233,8 @@ function instanceThreeMaterial(material: Material, uniforms: BarUniforms): void 
         .replace(
           '#include <begin_vertex>',
           'vec3 transformed = aPos + position * aSize;\nvBox = mix(position, vec3(0.5), abs(normal));',
-        );
+        )
+        .replace('vHcLocal = position;', 'vHcLocal = transformed;');
     shader.fragmentShader =
       `varying vec3 vBox;\n${EDGE_DECL}\n` +
       shader.fragmentShader.replace(
@@ -342,7 +347,7 @@ export class Bar3DPrimitive implements Primitive<Bar3DData>, PickablePrimitive {
     this.object = new Mesh(this.#geometry);
     this.object.name = 'holochart:bar3d';
     this.object.visible = false;
-    this.object.frustumCulled = false;
+    this.object.frustumCulled = true;
     this.object.onBeforeRender = (renderer, _scene, camera) => this.#beforeRender(renderer, camera);
     if (data) this.update(data);
     this.#ready = loadMeshModule().then(
@@ -444,6 +449,7 @@ export class Bar3DPrimitive implements Primitive<Bar3DData>, PickablePrimitive {
       material,
       prepare: (state: Readonly<PickRenderState>): void => {
         uniforms.uPickBase.value = state.base;
+        setSceneClipDefine(material, this.#d.clip != null);
         const source = this.#material;
         material.depthTest = true;
         material.depthWrite = source?.depthWrite ?? true;
@@ -576,6 +582,7 @@ export class Bar3DPrimitive implements Primitive<Bar3DData>, PickablePrimitive {
     this.#source = { aPos: pos, aSize: size, color, aIndex: index };
     this.#centers = centers;
     this.#geometry.instanceCount = n;
+    instanceBounds(this.#geometry, pos, size, n);
     this.#sorted = false;
     this.#sortedView[0] = NaN;
     this.#order = null;
@@ -607,6 +614,7 @@ export class Bar3DPrimitive implements Primitive<Bar3DData>, PickablePrimitive {
   #updateUniforms(): void {
     const d = this.#d;
     const u = this.#uniforms;
+    applySceneClip(d.clip, this.#origin, u);
     const opacity = Math.min(1, Math.max(0, d.opacity));
     u.uOpacity.value = opacity;
     const l = this.#mod?.resolveMeshLighting(d.lighting);
@@ -627,6 +635,7 @@ export class Bar3DPrimitive implements Primitive<Bar3DData>, PickablePrimitive {
     this.#translucent = translucent;
     const m = this.#material;
     if (!m) return;
+    setSceneClipDefine(m, d.clip != null);
     m.transparent = translucent;
     m.depthWrite = !translucent;
     const side = translucent ? FrontSide : DoubleSide;

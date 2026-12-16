@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { fillGaps } from './contour-gaps.ts';
+import { fillGaps as nativeFillGaps } from './contour-gaps.ts';
+import { fillGapsSteps } from './contour-gaps-steps.ts';
+import { completeSteps } from './steps.ts';
+import fc from 'fast-check';
 
-describe('fillGaps', () => {
+describe.each([
+  ['native', nativeFillGaps],
+  [
+    'cooperative',
+    (z: ArrayLike<number>, nx: number, ny: number) => completeSteps(fillGapsSteps(z, nx, ny)),
+  ],
+] as const)('%s fillGaps', (_name, fillGaps) => {
   it('returns finite grids unchanged (as a copy)', () => {
     const z = [1, 2, 3, 4];
     const out = fillGaps(z, 2, 2);
@@ -48,4 +57,30 @@ describe('fillGaps', () => {
     const z = [1, Infinity, 1, 1] as ArrayLike<number>;
     expect(Array.from(fillGaps(z, 2, 2))).toEqual([1, 1, 1, 1]);
   });
+});
+
+it('matches every value of native gap filling on random and large disconnected gaps', () => {
+  fc.assert(
+    fc.property(
+      fc.integer({ min: 2, max: 18 }),
+      fc.integer({ min: 2, max: 18 }),
+      fc.array(fc.integer({ min: -5, max: 5 }), { minLength: 400, maxLength: 400 }),
+      (nx, ny, values) => {
+        const z = Float64Array.from(values.slice(0, nx * ny), (v) => (v === 0 ? NaN : v));
+        expect(completeSteps(fillGapsSteps(z, nx, ny))).toEqual(nativeFillGaps(z, nx, ny));
+      },
+    ),
+    { numRuns: 100 },
+  );
+  const n = 128,
+    z = Float64Array.from({ length: n * n }, (_, i) => (i % n < 3 || i % n > n - 4 ? i % n : NaN));
+  const steps = fillGapsSteps(z, n, n);
+  let result = steps.next(),
+    yields = 0;
+  while (!result.done) {
+    yields++;
+    result = steps.next();
+  }
+  expect(yields).toBeGreaterThan(10);
+  expect(result.value).toEqual(nativeFillGaps(z, n, n));
 });

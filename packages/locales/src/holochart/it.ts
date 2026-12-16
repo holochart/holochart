@@ -6,6 +6,9 @@
  */
 export const holochartIt: Readonly<Record<string, string>> = {
   // UI labels.
+  'Copy chart image': 'Copia immagine del grafico',
+  'Download plotted data as CSV': 'Scarica i dati del grafico come CSV',
+  Share: 'Condividi',
   Legend: 'Legenda',
   'Chart data: arrow keys move between points, + and - zoom':
     'Dati del grafico: tasti freccia per spostarsi tra i punti, + e - per lo zoom',

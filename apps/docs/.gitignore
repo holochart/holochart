@@ -10,5 +10,6 @@ reference/attributes/
 public/plot-schema.json
 # TypeDoc API reference (scripts/gen-api.ts, plan E19.7)
 reference/api/
-# Changelog body (scripts/gen-changelog.ts), included by changelog.md
+# Changelog and migration guides (scripts/gen-changelog.ts)
 .vitepress/generated/
+migrations/

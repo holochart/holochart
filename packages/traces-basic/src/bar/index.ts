@@ -4,7 +4,7 @@
  * `register(bar)` (ADR-019).
  */
 import type { FullLayout, LayoutDefaultsContext } from '@mk7s/holochart-core';
-import type { TraceModule } from '@mk7s/holochart-runtime';
+import type { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { coloraxisLayoutSchema, supplyColoraxisDefaults } from '../shared/colorscale.ts';
 import { barAttributes, barLayoutAttributes } from './attributes.ts';
 import {
@@ -21,7 +21,7 @@ import { barRenderer } from './plot.ts';
 import { barLegendIcon } from './style.ts';
 import { describeBar } from './describe.ts';
 
-export const bar: TraceModule<BarCalc, typeof barAttributes.children> = {
+export const bar: SyncTraceModule<BarCalc, typeof barAttributes.children> = {
   type: 'bar',
   categories: ['cartesian', 'bar-like', 'showLegend', 'errorBarsOK'],
   schema: barAttributes,

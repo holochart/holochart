@@ -1,6 +1,6 @@
 import { getColorway, getIn, toRGBA, type Template } from '@mk7s/holochart-core';
 import { describe, expect, it } from 'vitest';
-import { THEMES } from './index.ts';
+import { buildBrandThemes, defineTheme, themeContrast, THEMES } from './index.ts';
 
 /**
  * WCAG 2.2 contrast of the high-contrast themes (plan E17.5): text at AAA (7:1), axis lines and
@@ -79,5 +79,52 @@ describe('contrast ratios (E17.5)', () => {
     const safe = getColorway('Safe')!;
     expect(safe.some((c) => contrast(c, '#ffffff') < 3)).toBe(true);
     expect(safe.some((c) => contrast(c, '#000000') < 3)).toBe(true);
+  });
+});
+
+describe('designed and brand themes', () => {
+  it.each([
+    'editorial',
+    'editorial-dark',
+    'print',
+    'print-dark',
+    'slide',
+    'slide-dark',
+    'terminal',
+    'terminal-dark',
+    'color-vision',
+    'color-vision-dark',
+  ] as const)('%s has AA text and plot marks above 3:1', (name) => {
+    const scores = themeContrast(THEMES[name]);
+    expect(scores.text).toBeGreaterThanOrEqual(4.5);
+    expect(scores.marks).toBeGreaterThanOrEqual(3);
+  });
+
+  it.each(['#ffffff', '#171717', '#747474', '#f2e7c4', '#120024'])(
+    'derives two readable brand variants from %s',
+    (background) => {
+      const { light, dark } = buildBrandThemes({
+        colors: [background, '#ffff00', '#000000'],
+        background,
+      });
+      expect([light.layout?.['paper_bgcolor'], dark.layout?.['paper_bgcolor']]).toContain(
+        background,
+      );
+      for (const template of [light, dark]) {
+        expect(themeContrast(template).text).toBeGreaterThanOrEqual(4.5);
+        expect(themeContrast(template).marks).toBeGreaterThanOrEqual(3);
+        const sequential = getIn(template, 'layout.colorscale.sequential') as unknown[];
+        const diverging = getIn(template, 'layout.colorscale.diverging') as unknown[];
+        expect(sequential).toHaveLength(4);
+        expect(diverging).toHaveLength(5);
+        expect(defineTheme('brand', template).template).toBe(template);
+      }
+    },
+  );
+
+  it('rejects unbounded or invalid brand inputs', () => {
+    expect(() => buildBrandThemes({ colors: [] })).toThrow();
+    expect(() => buildBrandThemes({ colors: ['url(https://outside.invalid)'] })).toThrow();
+    expect(() => buildBrandThemes({ colors: ['#000000'], font: '"]; color: red' })).toThrow();
   });
 });

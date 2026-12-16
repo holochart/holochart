@@ -18,7 +18,7 @@
  * any trace's, and type them; computed positions hide the axes and lock them to one scale.
  */
 import type { FullTrace, TraceAxisHints } from '@mk7s/holochart-core';
-import type { TraceModule } from '@mk7s/holochart-runtime';
+import type { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { coloraxisLayoutSchema, pieLayoutAttributes } from '@mk7s/holochart-traces-basic';
 import { graphKit, lazyA11y } from '../a11y-loader.ts';
 import { graphAttributes } from './attributes.ts';
@@ -38,6 +38,7 @@ import { drawnLinks } from './links.ts';
 import { equalScales, realAxisOf } from './options.ts';
 import { graphRenderer } from './plot.ts';
 import { part } from './style.ts';
+import { prepareGraphInteraction } from './preparation.ts';
 
 /**
  * The graph's `axisHints`: see the module comment. A computed arrangement with a real axis (a
@@ -58,7 +59,7 @@ export function graphAxisHints(trace: FullTrace): TraceAxisHints {
   };
 }
 
-export const graph: TraceModule<GraphCalc, typeof graphAttributes.children> = {
+export const graph: SyncTraceModule<GraphCalc, typeof graphAttributes.children> = {
   type: 'graph',
   // `pie-like`: the legend has one item per group, so one graph with groups shows its legend
   // (core counts such a trace as two entries). A graph without groups defaults `showlegend` off.
@@ -78,6 +79,7 @@ export const graph: TraceModule<GraphCalc, typeof graphAttributes.children> = {
   supplyLayoutDefaults: supplyGraphLayoutDefaults,
   axisHints: graphAxisHints,
   calc: calcGraph,
+  prepareInteraction: prepareGraphInteraction,
   extremes: (calc, trace) => graphExtremes(calc, trace),
   plot: graphRenderer,
   // Node drags start sideways on touch; a swipe that starts vertically scrolls the page (E6.6).

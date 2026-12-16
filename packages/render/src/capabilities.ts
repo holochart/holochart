@@ -10,7 +10,6 @@
  * WebGL 2 guarantees; only linear filtering (`OES_texture_float_linear`) and rendering to them
  * (`EXT_color_buffer_float`) are optional, and nothing uses either.
  */
-import type { WebGLRenderer } from 'three';
 
 export interface GpuCapabilities {
   /** Largest width or height of a 2D texture, in texels (`MAX_TEXTURE_SIZE`). */
@@ -28,10 +27,14 @@ export const ASSUMED_GPU_CAPABILITIES: GpuCapabilities = {
   max3DTextureSize: 2048,
 };
 
+/** Capability query surface; concrete contexts are interpreted by the backend. */
+export interface GpuCapabilitySource {
+  readonly capabilities?: { readonly maxTextureSize?: number };
+  getContext?(): unknown;
+}
+
 /** Ask the renderer's context for its limits (a lost context answers null: the assumption). */
-export function readGpuCapabilities(
-  renderer: Partial<Pick<WebGLRenderer, 'capabilities' | 'getContext'>>,
-): GpuCapabilities {
+export function readGpuCapabilities(renderer: GpuCapabilitySource): GpuCapabilities {
   const gl = renderer.getContext?.() as Partial<WebGL2RenderingContext> | undefined;
   const max3d = gl?.getParameter?.(gl.MAX_3D_TEXTURE_SIZE!) as number | null | undefined;
   return {

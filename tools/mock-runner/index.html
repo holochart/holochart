@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Plotly mock comparison</title>
+    <style>
+      body {
+        margin: 0;
+        font:
+          16px system-ui,
+          sans-serif;
+      }
+      main {
+        display: flex;
+        gap: 16px;
+        width: max-content;
+        padding: 12px;
+      }
+      h2 {
+        margin: 0 0 8px;
+        font-size: 16px;
+      }
+      .chart {
+        width: 700px;
+        height: 450px;
+      }
+      section[hidden] {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section id="actual">
+        <h2>Holochart</h2>
+        <div id="holochart" class="chart"></div>
+      </section>
+      <section id="reference" hidden>
+        <h2>Plotly.js 4.1.1</h2>
+        <div id="plotly" class="chart"></div>
+      </section>
+    </main>
+    <script type="module" src="./page.ts"></script>
+  </body>
+</html>

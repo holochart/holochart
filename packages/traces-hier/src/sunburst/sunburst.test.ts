@@ -9,7 +9,9 @@ import {
 import { supplyDefaults } from '@mk7s/holochart-core';
 import { createChartRegistry, type TracePlotContext } from '@mk7s/holochart-runtime';
 import { scatter } from '@mk7s/holochart-traces-basic';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { sunburstRenderer } from './renderer.ts';
+beforeAll(() => sunburstRenderer.preload());
 import { layoutSectors, sectorAt, sunburstGeometry, type SunburstCalc } from './geometry.ts';
 import { sectorHoverPoint, sunburstClick, sunburstHoverPoints } from './hover.ts';
 import { NODE_TEMPLATE, sunburst as sunburstParts } from '../a11y.ts';

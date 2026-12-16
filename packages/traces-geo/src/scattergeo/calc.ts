@@ -11,7 +11,7 @@
  */
 import { isArrayLike, type FullTrace } from '@mk7s/holochart-core';
 import type { CalcContext } from '@mk7s/holochart-runtime';
-import { scatter, type ScatterCalc } from '@mk7s/holochart-traces-basic';
+import { calcScatter, type ScatterCalc } from '@mk7s/holochart-traces-basic';
 import type { GeoCalc } from '../geo/cross-trace.ts';
 import { locationsOf, type LocatedFeature, type LocationsResult } from '../geo/locations.ts';
 
@@ -79,7 +79,7 @@ export function calcScattergeo(trace: FullTrace, ctx: CalcContext): ScattergeoCa
     }
   }
   // Scatter's calc resolves marker sizes (`sizeref`, `sizemode`, …).
-  const base = scatter.calc!({ ...trace, x: lon, y: lat, _length: length } as FullTrace, {
+  const base = calcScatter({ ...trace, x: lon, y: lat, _length: length } as FullTrace, {
     fullLayout: ctx.fullLayout,
     index: ctx.index,
     xaxis: undefined,

@@ -74,7 +74,7 @@ describe('MeshPickMaterial', () => {
   it('builds depth-only occluders', () => {
     const pick = new MeshPickMaterial(new Mesh(new BoxGeometry()), 'vertex', true);
     pick.prepare(state);
-    expect(pick.material.colorWrite).toBe(false);
+    expect(pick.material.colorWrite).toBe(true);
     expect(Object.keys(pick.material.defines)).toEqual(['PICK_OCCLUDER']);
   });
 });

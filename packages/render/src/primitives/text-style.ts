@@ -164,7 +164,7 @@ const NAMED_COLORS: Readonly<Record<string, readonly [number, number, number, nu
 };
 
 const HEX = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
-const FUNC = /^rgba?\(\s*([^)]*)\)$/i;
+const FUNC = /^rgba?\(([^)]*)\)$/i;
 
 /** One `rgb()` channel: a number 0–255 or a percentage. */
 function channel(token: string): number {
@@ -203,7 +203,7 @@ export function parseShadowColor(input: string): RGBA | null {
       Number.parseInt(a, 16) / 255,
     ];
   }
-  const args = FUNC.exec(s)?.[1];
+  const args = FUNC.exec(s)?.[1]?.trim();
   if (args !== undefined) {
     const [rgb = '', a] = args.split('/');
     const parts = rgb
@@ -256,7 +256,7 @@ function splitTopLevel(value: string, separator: RegExp): string[] {
   return out;
 }
 
-const LENGTH = /^([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)(px|em|rem)?$/i;
+const LENGTH = /^([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)(px|em|rem)?$/i;
 
 /** The color with the most contrast to `color`: white for dark colors, black for light ones. */
 export function textContrastColor(color: RGBA): RGBA {

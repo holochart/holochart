@@ -6,6 +6,8 @@
   "scripts": {
     "gen": "node --conditions=source src/cli.ts",
     "docs": "node --conditions=source src/docs/cli.ts",
+    "json-schema": "node --conditions=source src/json-schema-cli.ts",
+    "core-profile": "node --conditions=source src/core-profile-gen.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {

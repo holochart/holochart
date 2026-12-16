@@ -123,7 +123,7 @@ describe('LightRig attached to a renderer', () => {
     const renderer = fakeRenderer();
     const scene = new Scene();
     const rig = createLightRig({ directional: [{}] });
-    rig.attach(renderer, scene);
+    rig.attach({ backend: 'three-webgl', renderer }, scene);
     expect(renderer.shadowMap.enabled).toBe(false);
     expect(scene.environment).toBeNull();
     expect(scene.environmentIntensity).toBe(1);
@@ -161,7 +161,7 @@ describe('LightRig attached to a renderer', () => {
     expect(requests).toHaveLength(0);
     expect(rig.environment).toBeNull();
 
-    rig.attach(renderer, scene, invalidate);
+    rig.attach({ backend: 'three-webgl', renderer }, scene, invalidate);
     expect(requests.map((r) => r.url)).toEqual(['room.jpg']);
     const first = requests[0]!;
     expect(scene.environment).toBe(first.texture);
@@ -202,7 +202,7 @@ describe('LightRig attached to a renderer', () => {
     const scene = new Scene();
     const rig = createLightRig({ environment: 'room.jpg' });
     // No `invalidate` callback: the image arriving is then nobody's business.
-    rig.attach(fakeRenderer(), scene);
+    rig.attach({ backend: 'three-webgl', renderer: fakeRenderer() }, scene);
     const { texture, finish } = requests[0]!;
     finish();
     const freed = vi.fn<() => void>();

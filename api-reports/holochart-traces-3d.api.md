@@ -8,6 +8,7 @@
 ```ts
 
 import { AttrSpec } from '@mk7s/holochart-core';
+import { CalcScratch } from '@mk7s/holochart-runtime';
 import { Colorbar } from '@mk7s/holochart-traces-basic';
 import { colorbarAttributes } from '@mk7s/holochart-traces-basic';
 import { ColorScale } from '@mk7s/holochart-core';
@@ -18,6 +19,8 @@ import { DataColumn } from '@mk7s/holochart-core';
 import { DataTransform } from '@mk7s/holochart-render';
 import { DomainLayoutContext } from '@mk7s/holochart-runtime';
 import { DomainTraceEntry } from '@mk7s/holochart-runtime';
+import { EnumeratedAttrSpec } from '@mk7s/holochart-core';
+import { FlaglistAttrSpec } from '@mk7s/holochart-core';
 import { FullLayout } from '@mk7s/holochart-core';
 import { FullTrace } from '@mk7s/holochart-core';
 import { HoverContext } from '@mk7s/holochart-runtime';
@@ -45,7 +48,9 @@ import { Scene } from 'three';
 import { SchemaNode } from '@mk7s/holochart-core';
 import { StyleFunction } from '@mk7s/holochart-core';
 import { SubplotViewportOptions } from '@mk7s/holochart-runtime';
+import { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { TemplatedItemChildren } from '@mk7s/holochart-core';
+import { ThreeWebGLBackend } from '@mk7s/holochart-render';
 import { TraceA11yParts } from '@mk7s/holochart-runtime';
 import { TraceDefaultsContext } from '@mk7s/holochart-core';
 import { TraceModule } from '@mk7s/holochart-runtime';
@@ -53,7 +58,6 @@ import { TypedArray } from '@mk7s/holochart-core';
 import { Vec3 } from '@mk7s/holochart-render';
 import { Viewport } from '@mk7s/holochart-render';
 import { ViewportRect } from '@mk7s/holochart-render';
-import { WebGLRenderer } from 'three';
 
 // @experimental
 export function acquireScene(ctx: SceneContext, id: string, layout?: SceneLayout): Scene3D | undefined;
@@ -62,7 +66,7 @@ export function acquireScene(ctx: SceneContext, id: string, layout?: SceneLayout
 export function autorotateCamera(camera: SceneCamera, axis: 'x' | 'y' | 'z', degrees: number): SceneCamera;
 
 // @public (undocumented)
-export const bar3d: TraceModule<Bar3dCalc, typeof bar3dAttributes.children>;
+export const bar3d: SyncTraceModule<Bar3dCalc, typeof bar3dAttributes.children>;
 
 // @experimental
 export const bar3dAttributes: ObjectNode<    {
@@ -70,7 +74,7 @@ readonly xhoverformat: AttrSpec<string, string>;
 readonly yhoverformat: AttrSpec<string, string>;
 readonly zhoverformat: AttrSpec<string, string>;
 readonly material: ObjectNode<    {
-readonly type: AttrSpec<"basic" | "flat" | "lambert" | "matcap" | "phong" | "physical" | "plotly" | "standard" | "toon", "basic" | "flat" | "lambert" | "matcap" | "phong" | "physical" | "plotly" | "standard" | "toon">;
+readonly type: EnumeratedAttrSpec<readonly ["plotly", "flat", "basic", "lambert", "phong", "standard", "physical", "toon", "matcap"], false, true, false>;
 readonly roughness: AttrSpec<number, number | undefined>;
 readonly metalness: AttrSpec<number, number | undefined>;
 readonly shininess: AttrSpec<number, number | undefined>;
@@ -108,7 +112,7 @@ readonly width: AttrSpec<StyleFunction<number> | TypedArray | number | readonly 
 readonly depth: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
 readonly stackgroup: AttrSpec<string, string>;
 readonly text: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
-readonly hoverinfo: AttrSpec<"all" | "base" | "name" | "none" | "skip" | "text" | "x" | "y" | "z" | StyleFunction<"all" | "base" | "name" | "none" | "skip" | "text" | "x" | "y" | "z" | `base+${string}` | `name+${string}` | `text+${string}` | `x+${string}` | `y+${string}` | `z+${string}`> | `base+${string}` | `name+${string}` | `text+${string}` | `x+${string}` | `y+${string}` | `z+${string}` | readonly ("all" | "base" | "name" | "none" | "skip" | "text" | "x" | "y" | "z" | `base+${string}` | `name+${string}` | `text+${string}` | `x+${string}` | `y+${string}` | `z+${string}`)[], "all" | "base" | "name" | "none" | "skip" | "text" | "x" | "y" | "z" | `base+${string}` | `name+${string}` | `text+${string}` | `x+${string}` | `y+${string}` | `z+${string}` | readonly ("all" | "base" | "name" | "none" | "skip" | "text" | "x" | "y" | "z" | `base+${string}` | `name+${string}` | `text+${string}` | `x+${string}` | `y+${string}` | `z+${string}`)[]>;
+readonly hoverinfo: FlaglistAttrSpec<readonly ["x", "y", "z", "base", "text", "name"], readonly ["all", "none", "skip"], true, true>;
 readonly marker: ObjectNode<    {
 readonly opacity: AttrSpec<number, number>;
 readonly line: ObjectNode<    {
@@ -273,7 +277,7 @@ export interface CameraVectorInput {
 }
 
 // @public (undocumented)
-export const cone: TraceModule<ConeCalc, typeof coneAttributes.children>;
+export const cone: SyncTraceModule<ConeCalc, typeof coneAttributes.children>;
 
 // @experimental
 export const coneAttributes: ObjectNode<    {
@@ -306,11 +310,11 @@ readonly z: AttrSpec<DataArray, DataArray | undefined>;
 readonly u: AttrSpec<DataArray, DataArray | undefined>;
 readonly v: AttrSpec<DataArray, DataArray | undefined>;
 readonly w: AttrSpec<DataArray, DataArray | undefined>;
-readonly sizemode: AttrSpec<"absolute" | "raw" | "scaled", "absolute" | "raw" | "scaled">;
+readonly sizemode: EnumeratedAttrSpec<readonly ["scaled", "absolute", "raw"], false, true, false>;
 readonly sizeref: AttrSpec<number, number | undefined>;
-readonly anchor: AttrSpec<"center" | "cm" | "tail" | "tip", "center" | "cm" | "tail" | "tip">;
+readonly anchor: EnumeratedAttrSpec<readonly ["tip", "tail", "cm", "center"], false, true, false>;
 readonly text: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
-readonly hoverinfo: AttrSpec<"all" | "name" | "none" | "norm" | "skip" | "text" | "u" | "v" | "w" | "x" | "y" | "z" | StyleFunction<"all" | "name" | "none" | "norm" | "skip" | "text" | "u" | "v" | "w" | "x" | "y" | "z" | `name+${string}` | `norm+${string}` | `text+${string}` | `u+${string}` | `v+${string}` | `w+${string}` | `x+${string}` | `y+${string}` | `z+${string}`> | `name+${string}` | `norm+${string}` | `text+${string}` | `u+${string}` | `v+${string}` | `w+${string}` | `x+${string}` | `y+${string}` | `z+${string}` | readonly ("all" | "name" | "none" | "norm" | "skip" | "text" | "u" | "v" | "w" | "x" | "y" | "z" | `name+${string}` | `norm+${string}` | `text+${string}` | `u+${string}` | `v+${string}` | `w+${string}` | `x+${string}` | `y+${string}` | `z+${string}`)[], "all" | "name" | "none" | "norm" | "skip" | "text" | "u" | "v" | "w" | "x" | "y" | "z" | `name+${string}` | `norm+${string}` | `text+${string}` | `u+${string}` | `v+${string}` | `w+${string}` | `x+${string}` | `y+${string}` | `z+${string}` | readonly ("all" | "name" | "none" | "norm" | "skip" | "text" | "u" | "v" | "w" | "x" | "y" | "z" | `name+${string}` | `norm+${string}` | `text+${string}` | `u+${string}` | `v+${string}` | `w+${string}` | `x+${string}` | `y+${string}` | `z+${string}`)[]>;
+readonly hoverinfo: FlaglistAttrSpec<readonly ["x", "y", "z", "u", "v", "w", "norm", "text", "name"], readonly ["all", "none", "skip"], true, true>;
 }>;
 
 // @experimental (undocumented)
@@ -408,7 +412,7 @@ interface ErrorBar3d {
 // Warning: (ae-forgotten-export) The symbol "StreamOptions" needs to be exported by the entry point index.d.ts
 //
 // @internal
-export function integrateStreams(grid: StreamGrid, starts: Float64Array, options: StreamOptions): StreamSet;
+export function integrateStreams(grid: StreamGrid, starts: Float64Array, options: StreamOptions, scratch?: CalcScratch): StreamSet;
 
 // @experimental
 export function interpolateCamera(from: SceneCamera, to: SceneCamera, t: number): SceneCamera;
@@ -471,7 +475,7 @@ yhoverformat: AttrSpec<string, string>;
 zhoverformat: AttrSpec<string, string>;
 valuehoverformat: AttrSpec<string, string>;
 material: ObjectNode<    {
-readonly type: AttrSpec<"basic" | "flat" | "lambert" | "matcap" | "phong" | "physical" | "plotly" | "standard" | "toon", "basic" | "flat" | "lambert" | "matcap" | "phong" | "physical" | "plotly" | "standard" | "toon">;
+readonly type: EnumeratedAttrSpec<readonly ["plotly", "flat", "basic", "lambert", "phong", "standard", "physical", "toon", "matcap"], false, true, false>;
 readonly roughness: AttrSpec<number, number | undefined>;
 readonly metalness: AttrSpec<number, number | undefined>;
 readonly shininess: AttrSpec<number, number | undefined>;
@@ -522,7 +526,7 @@ surface: ObjectNode<    {
 readonly show: AttrSpec<boolean, boolean>;
 readonly count: AttrSpec<number, number>;
 readonly fill: AttrSpec<number, number>;
-readonly pattern: AttrSpec<"A" | "B" | "C" | "D" | "E" | "all" | "even" | "odd" | `A+${string}` | `B+${string}` | `C+${string}` | `D+${string}` | `E+${string}`, "A" | "B" | "C" | "D" | "E" | "all" | "even" | "odd" | `A+${string}` | `B+${string}` | `C+${string}` | `D+${string}` | `E+${string}`>;
+readonly pattern: FlaglistAttrSpec<readonly ["A", "B", "C", "D", "E"], readonly ["all", "odd", "even"], false, true>;
 }>;
 spaceframe: ObjectNode<    {
 readonly show: AttrSpec<boolean, boolean>;
@@ -703,7 +707,7 @@ readonly xhoverformat: AttrSpec<string, string>;
 readonly yhoverformat: AttrSpec<string, string>;
 readonly zhoverformat: AttrSpec<string, string>;
 readonly material: ObjectNode<    {
-readonly type: AttrSpec<"basic" | "flat" | "lambert" | "matcap" | "phong" | "physical" | "plotly" | "standard" | "toon", "basic" | "flat" | "lambert" | "matcap" | "phong" | "physical" | "plotly" | "standard" | "toon">;
+readonly type: EnumeratedAttrSpec<readonly ["plotly", "flat", "basic", "lambert", "phong", "standard", "physical", "toon", "matcap"], false, true, false>;
 readonly roughness: AttrSpec<number, number | undefined>;
 readonly metalness: AttrSpec<number, number | undefined>;
 readonly shininess: AttrSpec<number, number | undefined>;
@@ -756,10 +760,10 @@ readonly i: AttrSpec<DataArray, DataArray | undefined>;
 readonly j: AttrSpec<DataArray, DataArray | undefined>;
 readonly k: AttrSpec<DataArray, DataArray | undefined>;
 readonly text: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
-readonly delaunayaxis: AttrSpec<"x" | "y" | "z", "x" | "y" | "z">;
+readonly delaunayaxis: EnumeratedAttrSpec<readonly ["x", "y", "z"], false, true, false>;
 readonly alphahull: AttrSpec<number, number>;
 readonly intensity: AttrSpec<DataArray, DataArray | undefined>;
-readonly intensitymode: AttrSpec<"cell" | "vertex", "cell" | "vertex">;
+readonly intensitymode: EnumeratedAttrSpec<readonly ["vertex", "cell"], false, true, false>;
 readonly color: AttrSpec<string, string | undefined>;
 readonly vertexcolor: AttrSpec<DataArray, DataArray | undefined>;
 readonly facecolor: AttrSpec<DataArray, DataArray | undefined>;
@@ -858,7 +862,7 @@ export function resolveCameraTarget(current: SceneCamera, target: CameraTargetIn
 export function sampleStreamGrid(grid: StreamGrid, x: number, y: number, z: number, out: Float64Array, jacobian?: Float64Array): void;
 
 // @public (undocumented)
-export const scatter3d: TraceModule<Scatter3dCalc, typeof scatter3dAttributes.children>;
+export const scatter3d: SyncTraceModule<Scatter3dCalc, typeof scatter3dAttributes.children>;
 
 // @internal
 export const SCATTER3D_DASHES: readonly ["dash", "dashdot", "dot", "longdash", "longdashdot", "solid"];
@@ -872,16 +876,16 @@ readonly scene: AttrSpec<"scene" | `scene${number}`, "scene" | `scene${number}`>
 readonly x: AttrSpec<DataArray, DataArray | undefined>;
 readonly y: AttrSpec<DataArray, DataArray | undefined>;
 readonly z: AttrSpec<DataArray, DataArray | undefined>;
-readonly mode: AttrSpec<"lines" | "markers" | "none" | "text" | `lines+${string}` | `markers+${string}` | `text+${string}`, "lines" | "markers" | "none" | "text" | `lines+${string}` | `markers+${string}` | `text+${string}`>;
+readonly mode: FlaglistAttrSpec<readonly ["lines", "markers", "text"], readonly ["none"], false, true>;
 readonly text: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
 readonly texttemplate: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
-readonly textposition: AttrSpec<PrimitiveValue | StyleFunction<PrimitiveValue> | readonly PrimitiveValue[], PrimitiveValue | readonly PrimitiveValue[]>;
+readonly textposition: EnumeratedAttrSpec<readonly PrimitiveValue[], true, true, false>;
 readonly textfont: ObjectNode<    {
 readonly family: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
 readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
 }>;
 readonly xhoverformat: AttrSpec<string, string>;
 readonly yhoverformat: AttrSpec<string, string>;
@@ -889,7 +893,7 @@ readonly zhoverformat: AttrSpec<string, string>;
 readonly connectgaps: AttrSpec<boolean, boolean>;
 readonly line: ObjectNode<    {
 readonly material: ObjectNode<    {
-readonly type: AttrSpec<"basic" | "flat" | "lambert" | "matcap" | "phong" | "physical" | "plotly" | "standard" | "toon", "basic" | "flat" | "lambert" | "matcap" | "phong" | "physical" | "plotly" | "standard" | "toon">;
+readonly type: EnumeratedAttrSpec<readonly ["plotly", "flat", "basic", "lambert", "phong", "standard", "physical", "toon", "matcap"], false, true, false>;
 readonly roughness: AttrSpec<number, number | undefined>;
 readonly metalness: AttrSpec<number, number | undefined>;
 readonly shininess: AttrSpec<number, number | undefined>;
@@ -919,11 +923,11 @@ readonly y: AttrSpec<number, number>;
 readonly z: AttrSpec<number, number>;
 }>;
 readonly width: AttrSpec<number, number>;
-readonly dash: AttrSpec<"dash" | "dashdot" | "dot" | "longdash" | "longdashdot" | "solid", "dash" | "dashdot" | "dot" | "longdash" | "longdashdot" | "solid">;
-readonly render: AttrSpec<"ribbon" | "screen" | "tube", "ribbon" | "screen" | "tube">;
+readonly dash: EnumeratedAttrSpec<readonly ["dash", "dashdot", "dot", "longdash", "longdashdot", "solid"], false, true, false>;
+readonly render: EnumeratedAttrSpec<readonly ["screen", "tube", "ribbon"], false, true, false>;
 readonly radius: AttrSpec<number, number>;
 readonly ribbon: ObjectNode<    {
-readonly axis: AttrSpec<"x" | "y" | "z", "x" | "y" | "z">;
+readonly axis: EnumeratedAttrSpec<readonly ["x", "y", "z"], false, true, false>;
 readonly width: AttrSpec<number, number | undefined>;
 }>;
 readonly colorscale: AttrSpec<ColorScale, ColorScale | undefined>;
@@ -940,10 +944,10 @@ readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, rea
 }>;
 readonly marker: ObjectNode<    {
 readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
-readonly sizemode: AttrSpec<"area" | "diameter", "area" | "diameter">;
+readonly sizemode: EnumeratedAttrSpec<readonly ["diameter", "area"], false, true, false>;
 readonly sizeref: AttrSpec<number, number>;
 readonly sizemin: AttrSpec<number, number>;
-readonly symbol: AttrSpec<"circle" | "circle-open" | "cross" | "diamond" | "diamond-open" | "square" | "square-open" | "x" | StyleFunction<"circle" | "circle-open" | "cross" | "diamond" | "diamond-open" | "square" | "square-open" | "x"> | readonly ("circle" | "circle-open" | "cross" | "diamond" | "diamond-open" | "square" | "square-open" | "x")[], "circle" | "circle-open" | "cross" | "diamond" | "diamond-open" | "square" | "square-open" | "x" | readonly ("circle" | "circle-open" | "cross" | "diamond" | "diamond-open" | "square" | "square-open" | "x")[]>;
+readonly symbol: EnumeratedAttrSpec<readonly ["circle", "circle-open", "cross", "diamond", "diamond-open", "square", "square-open", "x"], true, true, false>;
 readonly opacity: AttrSpec<number, number | undefined>;
 readonly line: ObjectNode<    {
 readonly width: AttrSpec<number, number | undefined>;
@@ -957,7 +961,7 @@ readonly cmid: AttrSpec<number, number | undefined>;
 readonly coloraxis: AttrSpec<string, string | undefined>;
 readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 }>;
-readonly render: AttrSpec<"sphere" | "sprite", "sphere" | "sprite">;
+readonly render: EnumeratedAttrSpec<readonly ["sprite", "sphere"], false, true, false>;
 readonly colorscale: AttrSpec<ColorScale, ColorScale | undefined>;
 readonly autocolorscale: AttrSpec<boolean, boolean | undefined>;
 readonly reversescale: AttrSpec<boolean, boolean>;
@@ -970,7 +974,7 @@ readonly colorbar: colorbarAttributes;
 readonly coloraxis: AttrSpec<string, string | undefined>;
 readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 }>;
-readonly surfaceaxis: AttrSpec<-1 | 0 | 1 | 2, -1 | 0 | 1 | 2>;
+readonly surfaceaxis: EnumeratedAttrSpec<readonly [-1, 0, 1, 2], false, true, false>;
 readonly surfacecolor: AttrSpec<string, string | undefined>;
 readonly projection: ObjectNode<    {
 readonly x: ObjectNode<    {
@@ -1271,10 +1275,10 @@ readonly y: AttrSpec<number, number>;
 readonly z: AttrSpec<number, number>;
 }>;
 readonly projection: ObjectNode<    {
-readonly type: AttrSpec<"orthographic" | "perspective", "orthographic" | "perspective">;
+readonly type: EnumeratedAttrSpec<readonly ["perspective", "orthographic"], false, true, false>;
 }>;
 }>;
-readonly aspectmode: AttrSpec<"auto" | "cube" | "data" | "manual", "auto" | "cube" | "data" | "manual">;
+readonly aspectmode: EnumeratedAttrSpec<readonly ["auto", "cube", "data", "manual"], false, true, false>;
 readonly aspectratio: ObjectNode<    {
 readonly x: AttrSpec<number, number | undefined>;
 readonly y: AttrSpec<number, number | undefined>;
@@ -1286,14 +1290,14 @@ readonly title: ObjectNode<    {
 readonly text: AttrSpec<string, string | undefined>;
 readonly font: ObjectNode<    {
 readonly color: AttrSpec<string, string | undefined>;
-readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", "all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase" | undefined>;
-readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", "lower" | "normal" | "upper" | "word caps" | undefined>;
-readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
 readonly shadow: AttrSpec<string, string | undefined>;
 readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<number, number | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
 }>;
 }>;
 readonly showbackground: AttrSpec<boolean, boolean>;
@@ -1303,7 +1307,7 @@ readonly showspikes: AttrSpec<boolean, boolean>;
 readonly spikesides: AttrSpec<boolean, boolean>;
 readonly spikethickness: AttrSpec<number, number>;
 readonly spikecolor: AttrSpec<string, string | undefined>;
-readonly type: AttrSpec<"-" | "category" | "date" | "linear" | "log", "-" | "category" | "date" | "linear" | "log">;
+readonly type: EnumeratedAttrSpec<readonly ["-", "linear", "log", "date", "category", "symlog", "sqrt", "logit"], false, true, true>;
 }>;
 readonly yaxis: ObjectNode<    {
 readonly hoverformat: AttrSpec<string, string>;
@@ -1311,14 +1315,14 @@ readonly title: ObjectNode<    {
 readonly text: AttrSpec<string, string | undefined>;
 readonly font: ObjectNode<    {
 readonly color: AttrSpec<string, string | undefined>;
-readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", "all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase" | undefined>;
-readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", "lower" | "normal" | "upper" | "word caps" | undefined>;
-readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
 readonly shadow: AttrSpec<string, string | undefined>;
 readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<number, number | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
 }>;
 }>;
 readonly showbackground: AttrSpec<boolean, boolean>;
@@ -1328,7 +1332,7 @@ readonly showspikes: AttrSpec<boolean, boolean>;
 readonly spikesides: AttrSpec<boolean, boolean>;
 readonly spikethickness: AttrSpec<number, number>;
 readonly spikecolor: AttrSpec<string, string | undefined>;
-readonly type: AttrSpec<"-" | "category" | "date" | "linear" | "log", "-" | "category" | "date" | "linear" | "log">;
+readonly type: EnumeratedAttrSpec<readonly ["-", "linear", "log", "date", "category", "symlog", "sqrt", "logit"], false, true, true>;
 }>;
 readonly zaxis: ObjectNode<    {
 readonly hoverformat: AttrSpec<string, string>;
@@ -1336,14 +1340,14 @@ readonly title: ObjectNode<    {
 readonly text: AttrSpec<string, string | undefined>;
 readonly font: ObjectNode<    {
 readonly color: AttrSpec<string, string | undefined>;
-readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", "all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase" | undefined>;
-readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", "lower" | "normal" | "upper" | "word caps" | undefined>;
-readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
 readonly shadow: AttrSpec<string, string | undefined>;
 readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<number, number | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
 }>;
 }>;
 readonly showbackground: AttrSpec<boolean, boolean>;
@@ -1353,10 +1357,11 @@ readonly showspikes: AttrSpec<boolean, boolean>;
 readonly spikesides: AttrSpec<boolean, boolean>;
 readonly spikethickness: AttrSpec<number, number>;
 readonly spikecolor: AttrSpec<string, string | undefined>;
-readonly type: AttrSpec<"-" | "category" | "date" | "linear" | "log", "-" | "category" | "date" | "linear" | "log">;
+readonly type: EnumeratedAttrSpec<readonly ["-", "linear", "log", "date", "category", "symlog", "sqrt", "logit"], false, true, true>;
 }>;
-readonly dragmode: AttrSpec<"orbit" | "pan" | "turntable" | "zoom" | false, "orbit" | "pan" | "turntable" | "zoom" | false | undefined>;
-readonly hovermode: AttrSpec<"closest" | false, "closest" | false>;
+readonly dragmode: EnumeratedAttrSpec<readonly ["orbit", "turntable", "zoom", "pan", false], false, false, false>;
+readonly hovermode: EnumeratedAttrSpec<readonly ["closest", false], false, true, false>;
+readonly motionPixelRatio: AttrSpec<number, number>;
 readonly uirevision: AttrSpec<unknown, unknown>;
 readonly annotations: ItemsNode<    {
 readonly x: AttrSpec<unknown, unknown>;
@@ -1379,7 +1384,7 @@ readonly x: AttrSpec<number, number | undefined>;
 readonly y: AttrSpec<number, number | undefined>;
 readonly z: AttrSpec<number, number | undefined>;
 }>;
-readonly space: AttrSpec<"camera" | "clip" | "scene", "camera" | "clip" | "scene">;
+readonly space: EnumeratedAttrSpec<readonly ["scene", "camera", "clip"], false, true, false>;
 readonly castshadow: AttrSpec<boolean, boolean>;
 } & TemplatedItemChildren>;
 readonly hemisphere: ObjectNode<    {
@@ -1398,7 +1403,7 @@ readonly opacity: AttrSpec<number, number>;
 }>;
 readonly autorotate: ObjectNode<    {
 readonly speed: AttrSpec<number, number | undefined>;
-readonly axis: AttrSpec<"x" | "y" | "z", "x" | "y" | "z">;
+readonly axis: EnumeratedAttrSpec<readonly ["x", "y", "z"], false, true, false>;
 readonly time: AttrSpec<number, number | undefined>;
 }>;
 }>;
@@ -1406,7 +1411,7 @@ readonly time: AttrSpec<number, number | undefined>;
 // @internal
 export const sceneAutorotateAttributes: ObjectNode<    {
 readonly speed: AttrSpec<number, number | undefined>;
-readonly axis: AttrSpec<"x" | "y" | "z", "x" | "y" | "z">;
+readonly axis: EnumeratedAttrSpec<readonly ["x", "y", "z"], false, true, false>;
 readonly time: AttrSpec<number, number | undefined>;
 }>;
 
@@ -1428,14 +1433,14 @@ readonly title: ObjectNode<    {
 readonly text: AttrSpec<string, string | undefined>;
 readonly font: ObjectNode<    {
 readonly color: AttrSpec<string, string | undefined>;
-readonly variant: AttrSpec<"all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase", "all-petite-caps" | "all-small-caps" | "normal" | "petite-caps" | "small-caps" | "unicase" | undefined>;
-readonly textcase: AttrSpec<"lower" | "normal" | "upper" | "word caps", "lower" | "normal" | "upper" | "word caps" | undefined>;
-readonly lineposition: AttrSpec<"none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}`, "none" | "over" | "through" | "under" | `over+${string}` | `through+${string}` | `under+${string}` | undefined>;
+readonly variant: EnumeratedAttrSpec<readonly ["normal", "small-caps", "all-small-caps", "all-petite-caps", "petite-caps", "unicase"], false, false, false>;
+readonly textcase: EnumeratedAttrSpec<readonly ["normal", "word caps", "upper", "lower"], false, false, false>;
+readonly lineposition: FlaglistAttrSpec<readonly ["under", "over", "through"], readonly ["none"], false, false>;
 readonly shadow: AttrSpec<string, string | undefined>;
 readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<number, number | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", "italic" | "normal" | undefined>;
+readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
 }>;
 }>;
 readonly showbackground: AttrSpec<boolean, boolean>;
@@ -1445,7 +1450,7 @@ readonly showspikes: AttrSpec<boolean, boolean>;
 readonly spikesides: AttrSpec<boolean, boolean>;
 readonly spikethickness: AttrSpec<number, number>;
 readonly spikecolor: AttrSpec<string, string | undefined>;
-readonly type: AttrSpec<"-" | "category" | "date" | "linear" | "log", "-" | "category" | "date" | "linear" | "log">;
+readonly type: EnumeratedAttrSpec<readonly ["-", "linear", "log", "date", "category", "symlog", "sqrt", "logit"], false, true, true>;
 }>;
 
 // @internal
@@ -1569,7 +1574,7 @@ export class SceneLighting {
     restore(): void;
     get rig(): LightRig | null;
     get spec(): LightingSpec | null;
-    sync(full: Readonly<Record<string, unknown>>, aspect: Readonly<Vec3>, renderer: WebGLRenderer | null | undefined, invalidate?: () => void): void;
+    sync(full: Readonly<Record<string, unknown>>, aspect: Readonly<Vec3>, renderer: ThreeWebGLBackend | null | undefined, invalidate?: () => void): void;
     use(mesh: LightRigUser): () => void;
 }
 
@@ -1620,7 +1625,7 @@ readonly x: AttrSpec<number, number | undefined>;
 readonly y: AttrSpec<number, number | undefined>;
 readonly z: AttrSpec<number, number | undefined>;
 }>;
-readonly space: AttrSpec<"camera" | "clip" | "scene", "camera" | "clip" | "scene">;
+readonly space: EnumeratedAttrSpec<readonly ["scene", "camera", "clip"], false, true, false>;
 readonly castshadow: AttrSpec<boolean, boolean>;
 } & TemplatedItemChildren>;
 readonly hemisphere: ObjectNode<    {
@@ -1641,7 +1646,7 @@ readonly opacity: AttrSpec<number, number>;
 // @experimental
 export const sceneMaterialAttributes: {
     material: ObjectNode<    {
-    readonly type: AttrSpec<"basic" | "flat" | "lambert" | "matcap" | "phong" | "physical" | "plotly" | "standard" | "toon", "basic" | "flat" | "lambert" | "matcap" | "phong" | "physical" | "plotly" | "standard" | "toon">;
+    readonly type: EnumeratedAttrSpec<readonly ["plotly", "flat", "basic", "lambert", "phong", "standard", "physical", "toon", "matcap"], false, true, false>;
     readonly roughness: AttrSpec<number, number | undefined>;
     readonly metalness: AttrSpec<number, number | undefined>;
     readonly shininess: AttrSpec<number, number | undefined>;
@@ -1719,6 +1724,9 @@ export interface ScreenPoint {
     y: number;
 }
 
+// @experimental
+export function set3DWorkerUrl(url: URL | null | string): void;
+
 // @public
 function stackBar3d(entries: readonly DomainTraceEntry<SceneCalc>[], fullLayout: FullLayout, sceneId: string): void;
 
@@ -1777,7 +1785,7 @@ readonly uhoverformat: AttrSpec<string, string>;
 readonly vhoverformat: AttrSpec<string, string>;
 readonly whoverformat: AttrSpec<string, string>;
 readonly material: ObjectNode<    {
-readonly type: AttrSpec<"basic" | "flat" | "lambert" | "matcap" | "phong" | "physical" | "plotly" | "standard" | "toon", "basic" | "flat" | "lambert" | "matcap" | "phong" | "physical" | "plotly" | "standard" | "toon">;
+readonly type: EnumeratedAttrSpec<readonly ["plotly", "flat", "basic", "lambert", "phong", "standard", "physical", "toon", "matcap"], false, true, false>;
 readonly roughness: AttrSpec<number, number | undefined>;
 readonly metalness: AttrSpec<number, number | undefined>;
 readonly shininess: AttrSpec<number, number | undefined>;
@@ -1831,7 +1839,7 @@ readonly z: AttrSpec<DataArray, DataArray | undefined>;
 readonly maxdisplayed: AttrSpec<number, number>;
 readonly sizeref: AttrSpec<number, number>;
 readonly text: AttrSpec<string, string>;
-readonly hoverinfo: AttrSpec<"all" | "divergence" | "name" | "none" | "norm" | "skip" | "text" | "u" | "v" | "w" | "x" | "y" | "z" | `divergence+${string}` | `name+${string}` | `norm+${string}` | `text+${string}` | `u+${string}` | `v+${string}` | `w+${string}` | `x+${string}` | `y+${string}` | `z+${string}`, "all" | "divergence" | "name" | "none" | "norm" | "skip" | "text" | "u" | "v" | "w" | "x" | "y" | "z" | `divergence+${string}` | `name+${string}` | `norm+${string}` | `text+${string}` | `u+${string}` | `v+${string}` | `w+${string}` | `x+${string}` | `y+${string}` | `z+${string}`>;
+readonly hoverinfo: FlaglistAttrSpec<readonly ["x", "y", "z", "u", "v", "w", "norm", "divergence", "text", "name"], readonly ["all", "none", "skip"], false, true>;
 }>;
 
 // @experimental (undocumented)
@@ -1927,7 +1935,7 @@ export interface StreamtubeTraceStarts {
 export function supplySceneLightingDefaults(ctx: TraceDefaultsContext): void;
 
 // @public (undocumented)
-export const surface: TraceModule<SurfaceCalc, typeof surfaceAttributes.children>;
+export const surface: SyncTraceModule<SurfaceCalc, typeof surfaceAttributes.children>;
 
 // @experimental
 export const surfaceAttributes: ObjectNode<    {
@@ -1941,7 +1949,7 @@ readonly xhoverformat: AttrSpec<string, string>;
 readonly yhoverformat: AttrSpec<string, string>;
 readonly zhoverformat: AttrSpec<string, string>;
 readonly material: ObjectNode<    {
-readonly type: AttrSpec<"basic" | "flat" | "lambert" | "matcap" | "phong" | "physical" | "plotly" | "standard" | "toon", "basic" | "flat" | "lambert" | "matcap" | "phong" | "physical" | "plotly" | "standard" | "toon">;
+readonly type: EnumeratedAttrSpec<readonly ["plotly", "flat", "basic", "lambert", "phong", "standard", "physical", "toon", "matcap"], false, true, false>;
 readonly roughness: AttrSpec<number, number | undefined>;
 readonly metalness: AttrSpec<number, number | undefined>;
 readonly shininess: AttrSpec<number, number | undefined>;
@@ -2230,7 +2238,7 @@ export const volume: TraceModule<IsoCalc, typeof volumeAttributes.children>;
 // @experimental
 export const volumeAttributes: ObjectNode<    {
 readonly opacityscale: AttrSpec<unknown, unknown>;
-readonly render: AttrSpec<"isosurfaces" | "raymarch", "isosurfaces" | "raymarch">;
+readonly render: EnumeratedAttrSpec<readonly ["isosurfaces", "raymarch"], false, true, false>;
 readonly raymarch: ObjectNode<    {
 readonly step: AttrSpec<number, number>;
 readonly shading: AttrSpec<boolean, boolean>;
@@ -2240,7 +2248,7 @@ readonly yhoverformat: AttrSpec<string, string>;
 readonly zhoverformat: AttrSpec<string, string>;
 readonly valuehoverformat: AttrSpec<string, string>;
 readonly material: ObjectNode<    {
-readonly type: AttrSpec<"basic" | "flat" | "lambert" | "matcap" | "phong" | "physical" | "plotly" | "standard" | "toon", "basic" | "flat" | "lambert" | "matcap" | "phong" | "physical" | "plotly" | "standard" | "toon">;
+readonly type: EnumeratedAttrSpec<readonly ["plotly", "flat", "basic", "lambert", "phong", "standard", "physical", "toon", "matcap"], false, true, false>;
 readonly roughness: AttrSpec<number, number | undefined>;
 readonly metalness: AttrSpec<number, number | undefined>;
 readonly shininess: AttrSpec<number, number | undefined>;
@@ -2291,7 +2299,7 @@ readonly surface: ObjectNode<    {
 readonly show: AttrSpec<boolean, boolean>;
 readonly count: AttrSpec<number, number>;
 readonly fill: AttrSpec<number, number>;
-readonly pattern: AttrSpec<"A" | "B" | "C" | "D" | "E" | "all" | "even" | "odd" | `A+${string}` | `B+${string}` | `C+${string}` | `D+${string}` | `E+${string}`, "A" | "B" | "C" | "D" | "E" | "all" | "even" | "odd" | `A+${string}` | `B+${string}` | `C+${string}` | `D+${string}` | `E+${string}`>;
+readonly pattern: FlaglistAttrSpec<readonly ["A", "B", "C", "D", "E"], readonly ["all", "odd", "even"], false, true>;
 }>;
 readonly spaceframe: ObjectNode<    {
 readonly show: AttrSpec<boolean, boolean>;

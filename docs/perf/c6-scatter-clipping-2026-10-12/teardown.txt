@@ -1,0 +1,13 @@
+[WebServer] (node:69155) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:69168) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:69184) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [chromium-swiftshader] › tests/interaction/leak.spec.ts:206:5 › scene (dedicated): 2 create/update/destroy rounds leak nothing (31.4s)
+  ✓  2 [chromium-swiftshader] › tests/interaction/leak.spec.ts:206:5 › scene (shared): 2 create/update/destroy rounds leak nothing (25.6s)
+
+  2 passed (58.5s)

@@ -1,6 +1,6 @@
 /**
  * CPU mirror of the pattern shader (`pattern-code.ts`, plan E8.10) — keep the two in sync; the unit
- * tests exercise this copy. Not used at runtime.
+ * tests exercise this copy. The vector exporter uses its line widths and dot radii.
  *
  * Tile geometry follows plotly.js' `Drawing.pattern` (SVG tiles, `patternUnits="userSpaceOnUse"`),
  * in CSS px with y down, tiles from the origin:
@@ -19,12 +19,26 @@
  * turning into a full-intensity pixel), and area-preserving for dots smaller than a pixel.
  */
 
-/** Width in CSS px of the lines of a line shape (code 1–6, see `PATTERN_SHAPES`). */
+/**
+ * Width in CSS px of the lines of a line shape (code 1–6, see `PATTERN_SHAPES`).
+ *
+ * @example
+ * ```ts
+ * patternLineWidth(1, 8, 0.25); // 2: a quarter of an 8 px tile
+ * ```
+ */
 export function patternLineWidth(shape: number, size: number, solidity: number): number {
   return shape === 3 || shape === 6 ? size * (1 - Math.sqrt(1 - solidity)) : solidity * size;
 }
 
-/** Radius in CSS px of the dots of the `.` shape. */
+/**
+ * Radius in CSS px of the dots of the `.` shape.
+ *
+ * @example
+ * ```ts
+ * patternDotRadius(8, 0.3); // the radius whose dot covers 30% of an 8 px tile
+ * ```
+ */
 export function patternDotRadius(size: number, solidity: number): number {
   const q = Math.PI / 4;
   return solidity < q

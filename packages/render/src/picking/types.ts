@@ -9,7 +9,7 @@ import type { Viewport } from '../core/viewport.ts';
  * What a hit refers to:
  * - `point`: a data point (2D point source or instanced marker),
  * - `instance`: an instance of a user `InstancedMesh`,
- * - `vertex`: a mesh vertex (the provoking vertex of the triangle under the cursor),
+ * - `vertex`: a mesh vertex, native point vertex, or a line segment's provoking endpoint,
  * - `triangle`: a triangle of a non-indexed mesh,
  * - `object`: the object as a whole (`pointIndex` is -1).
  */
@@ -28,7 +28,7 @@ export interface PickResult {
   distance: number;
   /** What `pointIndex` counts. */
   kind: PickElementKind;
-  /** 3D only: the three.js mesh that was hit (for a marker set, its instanced mesh). */
+  /** 3D only: the three.js drawable that was hit (for a marker set, its instanced mesh). */
   object?: Object3D;
   /** The viewport the pick was routed to (set by {@link Picker}). */
   viewport?: Viewport;

@@ -17,6 +17,7 @@
     "@mk7s/holochart-traces-geo": "*",
     "@mk7s/holochart-traces-graph": "*",
     "@mk7s/holochart-traces-hier": "*",
+    "@mk7s/holochart-traces-map": "*",
     "@mk7s/holochart-traces-sci": "*",
     "@mk7s/holochart-traces-stats": "*",
     "three": "*"

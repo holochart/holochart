@@ -86,6 +86,13 @@ An explicit `layout.template` **replaces** the default instead of building on it
 `template: 'plotly_dark'` is plotly.py's dark theme with Plotly's margins and legend, not
 `holochart` plus `plotly_dark`. To build on the default look, name it: `'holochart+presentation'`.
 
+### Follow the system color scheme
+
+Set `layout: { template: 'auto' }` to use `plotly-classic` in light mode and `holochart` in
+dark mode. The chart restyles when its document's `prefers-color-scheme` changes. Explicit
+layout and trace settings still win. Exports without a browser color preference use `holochart`.
+The default for figures that omit `template` is unchanged.
+
 ## Built-in themes
 
 Every chart below is the same figure, the **theme sampler** (bars, a line, markers mapped
@@ -132,9 +139,8 @@ subplots), with only `layout.template` changed. Each one is also a visual regres
 | `neon`               | Neon hues on near-black, with glowing title text.                                            |
 | `high-contrast-dark` | `high-contrast` on black: white text, yellow titles, a bright colorway (7:1 or more).        |
 
-`holochart-dark`, the dark variant from before the default look was dark, still resolves as a
-**deprecated** alias of `holochart`. Use `holochart` (or leave `layout.template` unset); the alias
-is removed before 1.0.
+Use `holochart` (or leave `layout.template` unset) in figures that previously named the
+removed `holochart-dark` alias.
 
 The Plotly themes reproduce plotly.py's template values for everything Holochart draws today:
 backgrounds, font colors, colorways, the automatic colorscales (`layout.colorscale`), axis grid,
@@ -275,10 +281,53 @@ runtime alone (a partial bundle), register the other built-in themes you use:
 `register(...builtinThemes)` or `register(defineTheme('ggplot2'))` from
 `@mk7s/holochart-themes`. The full bundle registers all of them.
 
+### CSS custom properties from the host
+
+Use a standalone `var(--name)` or `var(--name, fallback)` as a layout or trace default in a template.
+Holochart reads the property's computed value on the chart element, including inherited values.
+An unset property uses its fallback. A reference with neither a value nor a fallback is omitted
+from the template, so the normal chart defaults apply.
+
+```css
+.chart-panel {
+  --chart-paper: #f5f6f7;
+  --chart-ink: #273240;
+}
+
+@media (prefers-color-scheme: dark) {
+  .chart-panel {
+    --chart-paper: #131820;
+    --chart-ink: #e5edf6;
+  }
+}
+```
+
+```ts
+import { createChart, register } from '@mk7s/holochart';
+import { defineTheme, themeContrast } from '@mk7s/holochart-themes';
+
+register(
+  defineTheme('panel', {
+    layout: {
+      paper_bgcolor: 'var(--chart-paper, #ffffff)',
+      font: { color: 'var(--chart-ink, #202630)' },
+    },
+  }),
+);
+
+const chart = createChart(el, { data, layout: { template: 'panel' } });
+await chart.ready;
+const resolvedTheme = chart.fullLayout?.template;
+if (resolvedTheme) console.log(themeContrast(resolvedTheme));
+```
+
+Use `.chart-panel` on the chart element or an ancestor. Holochart checks for new values when
+attributes on either element change, a document stylesheet loads or its DOM changes, the window
+resizes, or the system colour scheme changes. The authored template stays in the figure, and
+image export uses the colors the live chart resolved.
+
 ## Not yet available
 
-- Following your app's CSS variables and dark mode (`'var(--brand-500)'` in a template,
-  `config.watchColorScheme`) is planned (plan E8.4).
 - Bloom and the other post-processing effects `neon` is meant to show off are planned (E8.12).
 
 See also [Styling & themes](/fundamentals/styling-themes) and

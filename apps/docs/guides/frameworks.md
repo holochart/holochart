@@ -6,8 +6,8 @@ status: draft
 
 # Framework integration
 
-Holochart has no framework wrappers yet. You don't need one: a chart lives in a DOM element, and
-four calls cover a component's whole life.
+Use the custom element for a chart that manages its own mount, resize, and cleanup. The framework
+recipes below use the chart API directly.
 
 | When                  | Call                           | What it does                                                              |
 | --------------------- | ------------------------------ | ------------------------------------------------------------------------- |
@@ -26,6 +26,143 @@ Chromium. The Vue component is run as written. The React, Svelte and Angular com
 been run inside their frameworks yet.
 :::
 
+## Web component
+
+Register `<holo-chart>` with `defineHoloChart`. It is safe to import and call on the server.
+Assign the figure as a JavaScript property so it can include typed arrays.
+
+```ts
+import { defineHoloChart, type HoloChartEventMap } from '@mk7s/holochart/element';
+
+defineHoloChart();
+const chart = document.querySelector('holo-chart')!;
+chart.figure = { data: [{ type: 'bar', y: [12, 18, 15] }] };
+chart.config = { sharedRenderer: true };
+chart.template = 'plotly_white';
+chart.addEventListener('holochart-click', (event) => {
+  const { points } = (event as HoloChartEventMap['holochart-click']).detail;
+  console.log(points);
+});
+```
+
+Set the element's display and size in your stylesheet.
+
+```css
+holo-chart {
+  display: block;
+  width: 100%;
+  height: 400px;
+}
+```
+
+With classic scripts, serve the add-on alongside the main script and its assets. The add-on
+registers the element when it loads. Assign `figure`, `config`, and `template` in your own script.
+Use the [script-tag CSP settings](./csp#the-script-tag-build) when your site sets a policy.
+
+```html
+<holo-chart id="revenue"></holo-chart>
+<script defer src="/vendor/holochart/holochart.iife.min.js"></script>
+<script defer src="/vendor/holochart/holochart-element.iife.min.js"></script>
+<script defer src="/chart.js"></script>
+```
+
+Assign a new figure to update the chart. The `config` property overrides individual top-level
+config fields, and `template` overrides `layout.template`. The element follows its container by
+default for dimensions omitted from the layout. Setting `figure` to `null` or removing the
+element destroys its chart. The `chart` property exposes the live chart once it has mounted.
+
+Static HTML can also use a `figure` attribute with HTML-escaped figure JSON. The attribute
+accepts the same typed-array encoding as `chartToJSON`. Changing it updates the chart, and
+removing it clears the chart. The Share menu can generate this markup for you.
+
+DOM events use the `holochart-` prefix and carry the original payload in `event.detail`.
+Call `preventDefault()` to stop cancelable chart actions such as legend toggles. Listen for
+`holochart-error` to handle failures during creation or updates.
+
+### Defer the live chart
+
+Set `loading="lazy"` to create the chart when it approaches within 200 pixels of the
+viewport. Use `loading="interaction"` to wait for pointer input or keyboard focus within
+the element. It supplies a temporary tab stop if you leave out `tabindex`. The default
+`loading="eager"` starts as soon as the figure is available. These settings control chart
+creation. An existing chart continues to use its configured `offscreen` behavior.
+
+You can supply the figure in a direct child `<script type="application/json">` or in a JSON
+file referenced by `src`. A URL is fetched when the element starts and resolves against the
+page URL or its `<base>`. Cross-origin files must allow the page's origin through CORS. A
+`figure` property or attribute takes precedence over `src` and inline JSON, and `src` takes
+precedence over inline JSON. When generating inline JSON, escape `<` as `\u003c` inside it.
+
+```html
+<holo-chart class="chart-with-poster" loading="lazy" src="/charts/revenue/figure.json">
+  <img
+    slot="poster"
+    src="/charts/revenue/poster.svg"
+    width="640"
+    height="400"
+    alt="Quarterly revenue"
+  />
+</holo-chart>
+
+<holo-chart loading="interaction">
+  <script type="application/json">
+    { "data": [{ "type": "bar", "y": [12, 18, 15] }] }
+  </script>
+</holo-chart>
+```
+
+The ESM chart bundle and the classic main script are loaded as usual. When hosting classic
+files, include `holochart-element-startup.js` alongside the element add-on so the element can
+fetch it when needed.
+
+### Paint a poster before the scripts load
+
+Put a direct child with `slot="poster"` inside `<holo-chart>`. A static `<img>` or `<picture>`
+can paint and expose its `alt` text before registration. An inline SVG can use `role="img"`
+and an accessible name. The element hides the poster after the first live draw, with a brief
+fade when the visitor allows motion. Removing the figure restores the poster. Reserve the same
+box for the poster and the chart.
+
+```html
+<holo-chart class="chart-with-poster" id="revenue">
+  <img
+    slot="poster"
+    src="/charts/revenue/poster.svg"
+    width="640"
+    height="400"
+    alt="Quarterly revenue. Revenue rose in the final two quarters."
+  />
+</holo-chart>
+```
+
+```css
+.chart-with-poster {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 640 / 400;
+}
+
+.chart-with-poster > [slot='poster']:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.chart-with-poster > [slot='poster'][hidden] {
+  display: none;
+}
+```
+
+Generate the assets and an HTML preview in a new directory with
+`holochart render figure.json --poster -o revenue --width 640 --height 400`. Use the `<img>` from
+`revenue/index.html` with URLs relative to the page that embeds the chart. Vector exports write
+an SVG. Figures that need raster layers write WebP images at 1× and 2× with a `srcset`.
+
 ## The rules
 
 A few things hold in every framework.
@@ -34,9 +171,9 @@ A few things hold in every framework.
 `layout.width` or `layout.height` set them. An element without a height gets the default height,
 450 px. Set the size in CSS, as the recipes do.
 
-**Leave the element's children alone.** Holochart puts its canvas, hover labels and
+**Leave the chart's generated children alone.** Holochart puts its canvas, hover labels and
 [accessibility content](./accessibility) inside the element, and sets `role` and `aria-*`
-attributes on it. Render the element empty and don't let the framework manage what is inside.
+attributes on it. Render the element empty or provide a poster child.
 
 **Replace data, don't mutate it.** `react` compares data arrays by reference, like Plotly's.
 Pushing a point onto an existing array changes nothing on screen; pass a new array, or append

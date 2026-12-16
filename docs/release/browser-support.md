@@ -7,20 +7,20 @@ by hand before a release.
 
 ## Matrix
 
-"Automated" means Playwright's build of the engine, headless. Playwright's WebKit is not Safari:
+"Automated" means Playwright's build of the engine. Playwright's WebKit is not Safari:
 it shares WebCore and the WebGL implementation, not the system text stack, the touch handling of
 iOS or Safari's settings. The version columns are what was run, not minimum versions: no minimum
 versions have been established.
 
-| Browser                          | Status                | How it is tested                                                                                     |
-| -------------------------------- | --------------------- | ---------------------------------------------------------------------------------------------------- |
-| Chrome, Edge (Chromium), desktop | Supported, tested     | Every PR: unit, visual, interaction, bundle and package suites on headless Chromium with software GL |
-| Firefox, desktop                 | Supported, tested     | Nightly: interaction and bundle suites on Playwright's Firefox; [known issues](#known-issues) F1, F2 |
-| Safari, macOS                    | Supported, not tested | Nightly: interaction and bundle suites on Playwright's WebKit, known issue W1; real Safari by hand   |
-| Safari, iOS and iPadOS           | Supported, not tested | By hand only ([checklist](#manual-pass))                                                             |
-| Chrome, Android                  | Supported, not tested | By hand only; touch gestures are covered on desktop Chromium with injected touch events              |
-| Firefox, Android                 | Not tested            |                                                                                                      |
-| Any browser without WebGL2       | Not supported         | `tests/bundle/iife-no-webgl.spec.ts`: `newPlot` rejects with `WebGLUnavailableError`, fallback shown |
+| Browser                          | Status                | How it is tested                                                                                                                     |
+| -------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Chrome, Edge (Chromium), desktop | Supported, tested     | Every PR: unit, visual, interaction, bundle and package suites on headless Chromium with software GL                                 |
+| Firefox, desktop                 | Supported, tested     | [Nightly Linux interaction and bundle suites](#nightly-runs) on Playwright's Firefox. F1 and F2 track differences observed on macOS. |
+| Safari, macOS                    | Supported, not tested | The [nightly interaction and bundle suites](#nightly-runs) use Playwright's Linux WebKit. Native Safari is on the manual checklist.  |
+| Safari, iOS and iPadOS           | Supported, not tested | By hand only ([checklist](#manual-pass))                                                                                             |
+| Chrome, Android                  | Supported, not tested | By hand only; touch gestures are covered on desktop Chromium with injected touch events                                              |
+| Firefox, Android                 | Not tested            |                                                                                                                                      |
+| Any browser without WebGL2       | Not supported         | `tests/bundle/iife-no-webgl.spec.ts`: `newPlot` rejects with `WebGLUnavailableError`, fallback shown                                 |
 
 "Supported, not tested" is the project's claim (any browser with WebGL2), without a run on that
 browser to back it yet.
@@ -41,6 +41,35 @@ Counts are for the suites as they were that day, without `leak.spec.ts` (see
 The nightly workflow runs on Linux in the pinned Playwright container without a physical GPU.
 Firefox needs a virtual display for software WebGL2, so all its jobs run under `xvfb-run`.
 Linux WebKit provides WebGL2 in the same container, with the known differences below.
+
+### Nightly runs
+
+On December 11, 2026, both interaction shards and the bundle job passed for Firefox 159.0
+(Playwright build 1572) and WebKit 27.2 (build 2388) on Linux. The Firefox shared-geo leak case
+failed its allowed buffer-growth threshold on the nightly revision `93395d95`. Chromium and
+WebKit passed their nightly leak jobs. The December 9 and 10 browser workflows passed on the same
+revision. [December 11 browser workflow](https://github.com/holochart/holochart/actions/runs/48873365633).
+
+On integration revision `157fa858`, the shared-geo case passed two independent 100-round Firefox
+replays in the same pinned image. Both measured 36 live GL buffers after warmup, at midpoint and
+after the final round. This revision includes the text-buffer ownership fix with the zero-growth
+check enabled. [Engineering backlog](../../backlogv2.md#track-a-close-out-v1).
+
+On December 12, 2026, Firefox 159.0 (build 1572) passed all nine classic 3D add-on tests on
+Linux in the pinned Playwright 1.65.1 image. The context-loss replay compared all four restored
+frames and passed after accounting for Firefox's specific depth-filter warning. Firefox and
+WebKit 27.2 (build 2388) each passed four touch checks, including single and double taps, the
+drag-mode `touch-action` checks, and drilling into a treemap by tap. The seven multi-step
+gesture cases use Chromium's DevTools Protocol. Native Safari and device runs remain on the
+[manual checklist](#manual-pass).
+
+On December 13, 2026, Chromium, Firefox and WebKit each passed both classic-script CSP tests
+in the pinned Playwright 1.65.1 Linux image. The tests blocked the text worker or the built-in
+font and verified that the chart mounted, accepted an update, and emitted one text warning.
+
+WebKit also passed the nine focused interaction checks for JPEG and WebP export, restoring geo
+charts, graph neighborhood dimming, and surface highlights. The five notebook bundle checks
+passed in the same image. These runs cover the WebKit failures first recorded on October 11.
 
 ### How to run them
 
@@ -75,15 +104,15 @@ Two tests behave differently per browser instead of skipping:
   rounded to whole pixels, Chromium fractional ones, so the pan distance is checked to a pixel
   there instead of to a hundredth.
 
-Harness fix found on the way: Playwright's WebKit sends `blob:` URLs through `page.route`, and the
-bundle tests answered them with 404, which stopped the text engine's worker and left `chart.ready`
-pending. The routes now let `blob:` through. (Product note: a chart whose text worker cannot start
-never resolves `ready`; that is not specific to a browser and is not covered by a test.)
+Playwright's WebKit sends `blob:` URLs through `page.route`. The bundle test harness lets those
+URLs through so the text worker can start. When CSP actually blocks the worker or font,
+`newPlot` and `react` settle with one warning, as checked by
+[`iife-text-csp.spec.ts`](../../tests/bundle/iife-text-csp.spec.ts).
 
 ## Known issues
 
-Real differences found by the runs above. Each is `test.fixme` for that browser only, so the
-nightly run stays meaningful; remove the annotation with the fix.
+The test annotations identify the engine and platform where the corresponding issue was
+observed.
 
 **F1. Firefox: shader link warning for the mesh program.** On Firefox (macOS, GPU) linking the
 `holochart:mesh` program logs
@@ -96,7 +125,8 @@ through `console.warn`: some variant of the fragment shader does not read a vary
 shader writes. The scene draws correctly. Seen with `mesh3d`, extruded 2.5D bars and 3D pies.
 Tests: `tests/bundle/iife-3d.spec.ts` "3D add-on draws a scene…" and "3D pies come with the 3D
 add-on" (both assert that nothing is logged), `tests/interaction/context-loss.spec.ts` "every
-chart draws the same frame…".
+chart draws the same frame…". The three tests run on Linux Firefox. Their macOS Firefox
+annotations remain in place.
 
 **F2. Firefox: shadow-map filtering warning.** A scene with `castshadow` logs
 
@@ -106,34 +136,109 @@ WebGL warning: drawElementsInstanced: Depth texture comparison requests (e.g. `L
 
 The shadows draw, and the frames before and after a context restore match. Test:
 `tests/interaction/context-loss.spec.ts` "every chart draws the same frame…" (which also sees
-Firefox's own "WebGL context was lost." warning, not matched by the test's filter).
+Firefox's own "WebGL context was lost." warning). The test permits these specific warnings and
+checks the restored frames and remaining console output.
 
-**W1. WebKit: range selector buttons are not tab stops.** The range selector's `<button>`s have
-no `tabindex`. WebKit, like Safari with its default settings, only tabs to buttons that have one,
-which the legend, modebar, update menus and sliders set. Tab therefore leaves the chart after the
-toolbar instead of reaching "3m" and "All". Test: `tests/interaction/keyboard.spec.ts` "controls
-are reachable in the documented tab order" (focus order ends at the toolbar; the next stop is
-outside the chart).
+**W1. Resolved in Playwright WebKit.** Range selector buttons now have an explicit `tabindex="0"`.
+The keyboard interaction test verifies that Tab reaches both buttons after the chart toolbar
+and Shift+Tab returns to the previous button.
+
+**W2. Retested on Linux WebKit (2026-12-12).** An earlier Playwright WPE run showed a blank
+3D canvas after a GPU pick until the pointer left, while `toImage` and `readPixels` returned
+the complete frame. On pinned WebKit 27.2 (build 2388), all 17 screenshot cases for scene
+clipping passed. The surface highlight and graph neighborhood tests each passed twice.
+The nightly suite now runs these cases in WebKit. A native Linux WebKit run remains open.
+
+**W3. WebKit: teardown after context restore deletes old buffers.** Three.js replaces its
+geometry and attribute caches on `webglcontextrestored`. Existing geometry dispose listeners
+can still reference the old cache. The December 11 integration replay passed all six geo
+redraw and interaction cases in WebKit. Adding an explicit `chart.destroy()` reproduced
+`WebGL: INVALID_OPERATION: delete: object does not belong to this context` in each case, across
+both 2D and 3D and across dedicated and shared contexts. The cleanup now releases registered
+primitive geometry during context loss. The pinned Linux image passed all seven redraw and
+teardown cases in Chromium, Firefox and WebKit. WebKit ran all seven twice.
 
 ## Leak test
 
-`tests/interaction/leak.spec.ts` creates, updates and destroys every chart family (22 families
+`tests/interaction/leak.spec.ts` creates, updates and destroys every chart family (24 families
 covering every registered trace type), on a context of its own and on the shared renderer, and
 checks that GPU resources, WebGL contexts, DOM nodes, listeners, observers and (Chromium) live
 objects return to where they were. PR CI runs 10 rounds per family (`LEAK_CYCLES=10`); the nightly
-workflow runs 100 on all three browsers. All 45 tests pass on Chromium, Firefox and WebKit, with
-the same counts on each.
+workflow runs 100 on all three browsers. Run by hand on macOS on 2026-10-02, all 45 tests passed
+on Chromium, Firefox and WebKit, with the same counts on each. See the [dated Linux runs](#nightly-runs)
+for current hosted and focused replay results.
 
-Leaks it found that are still open are in the spec's `KNOWN_LEAKS`, as the exact growth per round
-the test expects until they are fixed:
+C8 removes all known leak allowances locally (2026-10-12). The current tests require zero
+persistent growth across every dedicated/shared family; the nightly 100-round jobs remain intact.
 
-- **L1.** Each destroyed chart with its own context leaves a `dispose` listener on the page-wide
-  glyph atlas texture, which keeps that chart's lost WebGL context and canvas in memory (about
-  25 kB per chart). **L1b:** a 3D scene with lit materials does the same through three's DFG
-  lookup texture, which keeps the whole renderer.
-- **L2.** On any renderer, a text batch that changes length orphans one small GL buffer (troika's
-  `BatchedText`). It goes with the context on a dedicated chart and accumulates on the shared
-  renderer.
+- **L1/L1b fixed locally.** Each native renderer records the texture callback installed when
+  its allocation initializes. Teardown invokes only its own callback, preserving the page-wide
+  glyph atlas and lighting lookup textures used by other renderers. Context restoration drops
+  obsolete callbacks and watches the new native properties map. Programs remaining after native
+  teardown are destroyed in that retiring renderer's context. Caller texture-disposal listeners
+  are not broadcast during renderer teardown. The backend hook is checked against the
+  [minimum-peer initialization sequence](https://raw.githubusercontent.com/mrdoob/three.js/r180/src/renderers/webgl/WebGLTextures.js)
+  and a real Three 0.180.0 texture/frame/restoration probe.
+- **L2 fixed locally (2026-10-12).** Holochart's lazy text adapter disposes glyph geometry
+  before replacing or deleting an uploaded attribute. The old buffer remains reachable by
+  three's cleanup handler, including when a batch becomes empty. A separate SPLOM leak left
+  columns absent from the final drawn cell allocated; final cleanup now includes all shared
+  columns, and one registered geometry retains ownership across replacements until redraw
+  or teardown. The shared-mode buffer allowances have been removed.
+
+Fifty Cartesian and SPLOM create/update/destroy cycles pass exact resource/context/DOM/listener
+and live-instance checks and the 48 kB-per-cycle heap budget. Used heap still grows about
+31–33 kB per cycle; this is a budget pass, not proof of return to baseline heap. The lit 3D
+case passes ten rounds. The [dated buffer audit](../perf/c8-buffer-leaks-2026-10-12.json)
+retains raw start/middle/end counters. The nightly 100-round jobs are retained; these local
+checks do not establish their hosted or cross-browser results. The
+[texture-ownership audit](../perf/c8-texture-leaks-2026-10-12.json) retains the all-family initial
+run and unchanged isolated rechecks, including four initial timing/fetch failures. All 49 cases
+have passing results. C8's combined context budget, buffer pools and complete
+mixed-dashboard baseline-heap acceptance remain open. A final fifty-cycle dedicated Cartesian
+check also returns all measured resource/live-instance counters to their starting values;
+its used heap grows 21.9 kB per cycle, within the 48 kB budget. This is additional local cleanup
+proof, not a claim of baseline heap or hosted nightly success.
+
+C8 also removes the glyph-generation context locally (2026-10-12). The adapted lazy Troika
+engine writes SDF bytes to an unpremultiplied data atlas, uploaded through chart renderers.
+Six charts allocate five WebGL2 contexts; installed Vite and script-tag fixtures allocate only
+their two chart contexts. Worker and unavailable-worker generation, 28 existing visual baselines,
+and chart-context restoration pass in Chromium SwiftShader. The
+[glyph audit](../perf/c8-cpu-glyphs-2026-10-12.json) records the checks. CPU first-draw timing
+and Firefox/WebKit results remain unverified; these results do not establish a unified map budget.
+
+C8's managed map/chart budget is now seven contexts (2026-10-12). Default and custom native
+chart renderers, shared pools and participating maps use one reservation ledger; CPU text uses
+no context and exports reuse shared rendering. Four offline MapLibre maps and four charts draw
+in seven actual contexts, refuse overflow without changing pixels or losing contexts, reuse a
+removed map's slot, and return both live contexts and reservations to zero on teardown. The
+forty-chart dashboard also passes at five contexts. The
+[budget audit](../perf/c8-context-budget-2026-10-12.json) records six local Chromium checks.
+The MapLibre spike uses the reservation API; unrelated libraries and future tile-map packages
+must participate explicitly and share the same render-module instance. This is a managed SDK
+limit, not a guarantee of native browser capacity. Pools, cross-browser results and fifty-cycle
+mixed-dashboard baseline heap remain open.
+
+C8's native-calc mixed-dashboard acceptance now passes locally in Chromium SwiftShader
+(2026-10-12): fifty cycles create six chart families and two offline MapLibre maps concurrently,
+update every chart, then alternate teardown order and `destroy`/`purge`. Each dashboard uses
+seven managed contexts and returns to zero. Destroyed renderer resource counts are zero;
+DOM, listeners, observers and the live-instance census (including maps) match the warmed
+baseline at every five-cycle checkpoint. Final post-GC main-thread heap is no greater than
+the last warmed sample, with no byte tolerance. Intermediate heap readings are retained;
+they are diagnostic rather than a promise that compiler/cache fluctuations never rise before
+the fifty-cycle endpoint.
+
+Run `MIXED_LEAK_CHECK=1 pnpm exec playwright test -c tests/interaction/playwright.config.ts mixed-leak.spec.ts --workers=1`.
+The check takes about thirteen minutes locally and runs in a separate Chromium nightly job.
+It saves `mixed-dashboard-baseline.json` on passing and failing local runs; the nightly job
+uploads the samples and reports on both outcomes. The
+[mixed-dashboard audit](../perf/c8-mixed-dashboard-2026-10-12.json) retains the initial raw
+samples and subsequent verification, including the initial stricter intermediate-heap failure
+and a DevTools cleanup error. The probe now prunes its dead weak-reference entries and
+releases prototype/query-array handles together. Hosted results, other browsers, worker-mode
+mixed dashboards and CPU timing remain unverified.
 
 ## Manual pass
 

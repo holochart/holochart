@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { events, openInteraction, waitForEvent } from './helpers.ts';
+import { press, tabIntoChart } from './keyboard-helpers.ts';
 
 /**
  * `volume` hover on `_dev/interaction-volume` (plan E14.7, E20.4): a ray-marched volume hovers
@@ -68,4 +69,15 @@ test('raymarch: off the ball, no label; hover comes back on it', async ({ page }
   await page.mouse.move(on.x, on.y);
   await expect(labels(page)).toHaveCount(1);
   await expect(labels(page).first()).toContainText('y: 0.2');
+});
+
+test('volume keyboard samples cover nonempty depth planes in both render modes', async ({
+  page,
+}) => {
+  await tabIntoChart(page);
+  expect(await press(page, 'ArrowRight')).toMatch(
+    /^raymarch: .*z: −0\.4, value: .*, point 1 of 5\.$/,
+  );
+  expect(await press(page, 'End')).toMatch(/^raymarch: .*z: 0\.4, value: .*, point 5 of 5\.$/);
+  expect(await press(page, 'PageDown')).toMatch(/^isosurfaces: .*value: .*, point 1 of \d+\.$/);
 });

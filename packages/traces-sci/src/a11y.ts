@@ -1,6 +1,6 @@
 /**
  * Keyboard stops of the polar traces (backlog S2.14), loaded with the chart's first keyboard focus
- * (`TraceModule.a11y`, `a11y-loader.ts`): the points of a `scatterpolar` trace inside its subplot
+ * (`SyncTraceModule.a11y`, `a11y-loader.ts`): the points of a `scatterpolar` trace inside its subplot
  * and the bars of a `barpolar` trace, in data order (← / ↑ the previous, → / ↓ the next), each
  * the hover point the trace gives where the point or the middle of the bar is drawn. `heatmap`
  * and `contour` get their cell cursor from `@mk7s/holochart-traces-stats` (`gridA11y`).

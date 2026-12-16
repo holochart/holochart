@@ -8,7 +8,7 @@ import {
   type MarkerData,
   type PrimitiveContext,
 } from '@mk7s/holochart-render';
-import { createChartRegistry, type TraceModule } from '@mk7s/holochart-runtime';
+import { createChartRegistry, type SyncTraceModule } from '@mk7s/holochart-runtime';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   calcErrorBars,
@@ -23,7 +23,7 @@ import {
 } from './index.ts';
 
 // A minimal trace type carrying only error bars, defaulted the way scatter will do it.
-const errorTrace: TraceModule = {
+const errorTrace: SyncTraceModule = {
   type: 'errortest',
   categories: [],
   schema: attr.object({ error_x: errorBarAttributes('x'), error_y: errorBarAttributes('y') }),

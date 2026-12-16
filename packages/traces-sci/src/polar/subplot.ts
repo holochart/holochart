@@ -25,6 +25,7 @@ import {
   autorange,
   computeTicks,
   createScale,
+  scales,
   createTickFormatter,
   formatNumber,
   type AxisExtremes,
@@ -122,7 +123,7 @@ export function radialScaleOf(polar: Container | undefined): Scale {
   const auto = axis['autorange'];
   const reversed = typeof auto === 'string' && auto.includes('reversed');
   return createScale({
-    type: type === 'log' || type === 'date' || type === 'category' ? type : 'linear',
+    type: scales.has(type) ? type : 'linear',
     categories: (axis['_categories'] as string[] | undefined) ?? [],
     range: reversed ? [1, 0] : [0, 1],
   });

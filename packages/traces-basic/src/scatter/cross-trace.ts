@@ -16,7 +16,7 @@
  * ## Changed report
  *
  * The runtime reruns this for the whole subplot when any scatter trace on it was recalculated, and
- * redraws only the traces it returns (see `TraceModule.crossTraceCalc`): others keep their update
+ * redraws only the traces it returns (see `SyncTraceModule.crossTraceCalc`): others keep their update
  * plan, including the streaming `plan.append`. A calc is *fresh* when `calc` / `calcAppend` made
  * it this pass (it has no `link` yet: only this function sets one); else it is the calc the
  * previous run mutated, and it is compared with what it held then. A trace is reported when:
@@ -39,7 +39,7 @@ import { traceRenderOrder } from '../shared/render-order.ts';
 import { sameValues, stackAreas, type AreaStackInput } from '../shared/stack/index.ts';
 import type { ScatterCalc, ScatterLink, ScatterStack } from './calc.ts';
 import { stackGroupOptions, type StackGroupOptions } from './defaults.ts';
-import { linksToPrevious } from './fill.ts';
+import { linksToPrevious } from './fill-mode.ts';
 
 function groupOf(entry: CrossTraceEntry<ScatterCalc>): string {
   const g = entry.trace['stackgroup'];

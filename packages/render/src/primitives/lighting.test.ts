@@ -244,7 +244,7 @@ describe('LightRig', () => {
       environment: env,
       environmentIntensity: 0.5,
     });
-    rig.attach(renderer, scene);
+    rig.attach({ backend: 'three-webgl', renderer }, scene);
     expect(renderer.shadowMap.enabled).toBe(true);
     expect(scene.environment).toBe(env);
     expect(scene.environmentIntensity).toBe(0.5);
@@ -259,7 +259,7 @@ describe('LightRig', () => {
     const rig = createLightRig({ environment: env });
     // Not attached: nothing to restore.
     rig.restore();
-    rig.attach(renderer, scene);
+    rig.attach({ backend: 'three-webgl', renderer }, scene);
     rig.restore();
     expect(scene.environment).toBe(env);
     expect(dispose).not.toHaveBeenCalled();

@@ -1,3 +1,5 @@
+import { isArrayLike } from '../data/array-like.ts';
+import { createScale } from './scale.ts';
 /**
  * Axis label formatting (plan E3.3, E3.5, E3.7): a port of the label half of Plotly's `axes.js`
  * (`tickText`, `numFormat`, `formatDate`, `formatLog`, `autoTickRound`, `getTickFormat`).
@@ -198,10 +200,6 @@ function num(v: unknown, dflt: number, min = -Infinity): number {
 
 function oneOf<T extends string>(v: unknown, values: readonly T[], dflt: T): T {
   return values.includes(v as T) ? (v as T) : dflt;
-}
-
-function isArrayLike(v: unknown): v is ArrayLike<unknown> {
-  return Array.isArray(v) || (ArrayBuffer.isView(v) && !(v instanceof DataView));
 }
 
 /**
@@ -637,6 +635,14 @@ export function tickSpec(scale: Scale, axis: FullAxis, options: TickSpecOptions 
       ...options,
       range: r === undefined ? undefined : rawRange(breaks, r),
       dayOfWeekBreaks: options.dayOfWeekBreaks ?? breaks.hasDayOfWeek,
+    });
+  }
+  if (scale.definition) {
+    const range = options.range ?? scale.range;
+    const dataRange: [number, number] = [Number(scale.l2d(range[0])), Number(scale.l2d(range[1]))];
+    return tickSpec(createScale({ type: 'linear', range: dataRange, length: scale.length }), axis, {
+      ...options,
+      range: dataRange,
     });
   }
   const o = tickOptions(axis);
@@ -1149,6 +1155,8 @@ function rawTickFormatter(scale: Scale, axis: FullAxis, spec: TickSpec): TickFor
       let out: TickLabel;
       if (type === 'date') out = { text: formatDate(x, hover, extra) };
       else if (type === 'log') out = formatLog(x, extra, hideexp);
+      else if (scale.definition)
+        out = { text: formatLinear(Number(scale.l2d(x)), hover, extra, hideexp) };
       else if (type === 'category') out = { text: scale.categories[Math.round(x)] ?? '' };
       else if (type === 'multicategory') {
         const [group = '', item = ''] = scale.multicategories[Math.round(x)] ?? [];

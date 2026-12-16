@@ -1,6 +1,6 @@
 /**
  * Value-based category orders (plan E3.6): `categoryorder: '<aggregate> ascending|descending'`
- * with `total`, `sum`, `min`, `max`, `mean` or `median`, following plotly.js
+ * with `total`, `sum`, `min`, `max`, `mean`, `median` or `geometric mean`, following plotly.js
  * `sortAxisCategoriesByValue` (`src/plots/plots.js`).
  *
  * Plotly sorts after a first calc: every visible trace on the axis reports, per point, the index of
@@ -20,14 +20,25 @@
  * - A category with no value for `min`/`max`/`mean`/`median` goes last in both directions, in trace
  *   order. (In Plotly its aggregate is `NaN`, `undefined` or 0 depending on the trace type, and a
  *   `NaN` comparison leaves the result up to the engine's sort.)
- * - `geometric mean` is not supported (not in the `categoryorder` schema).
+ * - `geometric mean` uses finite non-negative values: zero gives 0; any negative value makes
+ *   that category undefined (last in both directions). Log-space accumulation avoids product
+ *   overflow/underflow; empty categories are undefined.
  */
 import type { CategoryValues } from './categories.ts';
 
 /** The aggregates of the value-based `categoryorder`s. @internal */
-export type CategoryAggregate = 'total' | 'sum' | 'min' | 'max' | 'mean' | 'median';
+export type CategoryAggregate =
+  'total' | 'sum' | 'min' | 'max' | 'mean' | 'median' | 'geometric mean';
 
-const AGGREGATES: ReadonlySet<string> = new Set(['total', 'sum', 'min', 'max', 'mean', 'median']);
+const AGGREGATES: ReadonlySet<string> = new Set([
+  'total',
+  'sum',
+  'min',
+  'max',
+  'mean',
+  'median',
+  'geometric mean',
+]);
 
 /** A value-based `categoryorder`, split into its aggregate and direction. @internal */
 export interface ValueCategoryOrder {
@@ -42,10 +53,10 @@ export interface ValueCategoryOrder {
  */
 export function valueCategoryOrder(order: string | undefined): ValueCategoryOrder | undefined {
   if (order === undefined) return undefined;
-  const [aggregate, direction, extra] = order.split(' ');
-  if (extra !== undefined || aggregate === undefined || !AGGREGATES.has(aggregate)) {
-    return undefined;
-  }
+  const separator = order.lastIndexOf(' ');
+  const aggregate = order.slice(0, separator);
+  const direction = order.slice(separator + 1);
+  if (!AGGREGATES.has(aggregate)) return undefined;
   if (direction !== 'ascending' && direction !== 'descending') return undefined;
   return { aggregate: aggregate as CategoryAggregate, descending: direction === 'descending' };
 }
@@ -114,6 +125,9 @@ export function aggregateCategoryValues(
 ): number {
   let sum = 0;
   let count = 0;
+  const geometric = aggregate === 'geometric mean';
+  let logs = 0;
+  let correction = 0;
   let min = Infinity;
   let max = -Infinity;
   const finite: number[] = [];
@@ -124,6 +138,13 @@ export function aggregateCategoryValues(
     if (v < min) min = v;
     if (v > max) max = v;
     if (aggregate === 'median') finite.push(v);
+    else if (geometric && v > 0) {
+      // Compensated log-space accumulation avoids product overflow and underflow.
+      const term = Math.log(v) - correction;
+      const next = logs + term;
+      correction = next - logs - term;
+      logs = next;
+    }
   }
   if (aggregate === 'total' || aggregate === 'sum') return sum;
   if (count === 0) return NaN;
@@ -134,6 +155,11 @@ export function aggregateCategoryValues(
       return max;
     case 'mean':
       return sum / count;
+    case 'geometric mean':
+      if (min < 0) return NaN;
+      if (min === 0) return 0;
+      // Rounding at extreme magnitudes must keep the result within the finite samples.
+      return Math.max(min, Math.min(max, Math.exp(logs / count)));
     default:
       return numericMedian(finite);
   }

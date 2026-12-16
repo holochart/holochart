@@ -1,0 +1,14 @@
+[WebServer] (node:16224) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:16234) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:16257) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [chromium-swiftshader] › tests/visual/visual.spec.ts:105:3 › scatter3d/basic (3.8s)
+  ✓  2 [chromium-swiftshader] › tests/visual/visual.spec.ts:105:3 › scatter3d/spheres (2.1s)
+  ✓  3 [chromium-swiftshader] › tests/visual/visual.spec.ts:105:3 › scatter3d/text (2.3s)
+
+  3 passed (10.2s)

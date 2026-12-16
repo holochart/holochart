@@ -11,10 +11,16 @@ import type { Page } from '@playwright/test';
  */
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const ENTRY = resolve(ROOT, 'packages/holochart/dist/index.js');
+const SHARE_ENTRY = resolve(ROOT, 'packages/holochart/dist/share.js');
+const ELEMENT_ENTRY = resolve(ROOT, 'packages/holochart/dist/element.js');
 /** `@mk7s/holochart/geo` as built: the entry that adds the geo package (ADR-026). */
 export const GEO_ENTRY = resolve(ROOT, 'packages/holochart/dist/geo.js');
 /** `@mk7s/holochart/graph` as built: the entry that adds the graph package (ADR-029). */
 export const GRAPH_ENTRY = resolve(ROOT, 'packages/holochart/dist/graph.js');
+/** `@mk7s/holochart/decisiontree` as built: the entry that adds the decision tree (ADR-030). */
+export const DECISION_TREE_ENTRY = resolve(ROOT, 'packages/holochart/dist/decisiontree.js');
+/** `@mk7s/holochart/distributions` as built: ridgeline, horizon and beeswarm (backlog V3-C2). */
+export const DISTRIBUTIONS_ENTRY = resolve(ROOT, 'packages/holochart/dist/distributions.js');
 export const ORIGIN = 'http://holochart.test';
 
 export interface OutputChunk {
@@ -22,22 +28,33 @@ export interface OutputChunk {
   fileName: string;
   code?: string;
   isEntry?: boolean;
+  imports?: string[];
   /** The modules bundled into the chunk (absolute paths; virtual modules start with `\0`). */
   moduleIds?: string[];
 }
 
+interface AppOptions {
+  element?: boolean;
+  share?: boolean;
+  /** Real gallery entry points mounted by the sharing round-trip tests. */
+  gallery?: Readonly<Record<string, string>>;
+}
+
 /** Bundle the full ESM build (three included) into chunks, in memory: file name → code. */
-export async function bundleApp(): Promise<Map<string, string>> {
-  const output = await bundleAppChunks();
+export async function bundleApp(options?: AppOptions): Promise<Map<string, string>> {
+  const output = await bundleAppChunks([], options);
   return new Map(output.map((c) => [c.fileName, c.code ?? '']));
 }
 
 /**
  * The chunks of an app that imports the full ESM build (three included), with the modules each
  * chunk was made of. `addOns`: built entries the app imports after it for their side effects
- * ({@link GEO_ENTRY}, {@link GRAPH_ENTRY}).
+ * ({@link GEO_ENTRY}, {@link GRAPH_ENTRY}, {@link DECISION_TREE_ENTRY}, {@link DISTRIBUTIONS_ENTRY}).
  */
-export async function bundleAppChunks(addOns: readonly string[] = []): Promise<OutputChunk[]> {
+export async function bundleAppChunks(
+  addOns: readonly string[] = [],
+  options?: AppOptions,
+): Promise<OutputChunk[]> {
   const vite = realpathSync(fileURLToPath(import.meta.resolve('vite')));
   const rolldown = (await import(pathToFileURL(createRequire(vite).resolve('rolldown')).href)) as {
     rolldown(options: Record<string, unknown>): Promise<{
@@ -55,7 +72,19 @@ export async function bundleAppChunks(addOns: readonly string[] = []): Promise<O
         resolveId: (id: string) => (id === 'app' ? id : null),
         load: (id: string) =>
           id === 'app'
-            ? `import * as Holochart from ${JSON.stringify(ENTRY)}; window.Holochart = Holochart;` +
+            ? `import * as Holochart from ${JSON.stringify(ENTRY)};\n` +
+              (options?.share
+                ? `import * as Share from ${JSON.stringify(SHARE_ENTRY)}; window.Holochart = { ...Holochart, ...Share };`
+                : 'window.Holochart = Holochart;') +
+              (options?.element
+                ? `\nimport { defineHoloChart } from ${JSON.stringify(ELEMENT_ENTRY)}; defineHoloChart();`
+                : '') +
+              Object.entries(options?.gallery ?? {})
+                .map(
+                  ([name, file], i) =>
+                    `\nimport { run as run${i} } from ${JSON.stringify(resolve(ROOT, file))}; (window.gallery ??= {})[${JSON.stringify(name)}] = run${i};`,
+                )
+                .join('') +
               addOns.map((file) => `\nimport ${JSON.stringify(file)};`).join('')
             : null,
       },

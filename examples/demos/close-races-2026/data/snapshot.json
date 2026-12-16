@@ -1,0 +1,4066 @@
+{
+  "retrieved": "2026-10-28",
+  "senate": [
+    {
+      "code": "NE",
+      "name": "Nebraska",
+      "office": "Senate",
+      "special": false,
+      "holder": "R",
+      "open": false,
+      "dem": null,
+      "rep": "Pete Ricketts",
+      "ind": "Dan Osborn",
+      "ratings": {
+        "cook": "Likely R",
+        "sabato": "Lean R",
+        "inside": "Lean R"
+      },
+      "avg": {
+        "D": 0.0,
+        "R": 46.3,
+        "I": 46.5,
+        "source": "Silver Bulletin",
+        "date": "2026-10-27"
+      },
+      "trend": [
+        {
+          "month": "2026-08",
+          "D": 0.0,
+          "R": 47.0,
+          "I": 47.0
+        },
+        {
+          "month": "2026-09",
+          "D": 0.0,
+          "R": 44.3,
+          "I": 44.3
+        },
+        {
+          "month": "2026-10",
+          "D": 0.0,
+          "R": 45.9,
+          "I": 45.9
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "Echelon Insights (R)",
+          "end": "2026-10-23",
+          "n": 407,
+          "pop": "LV",
+          "moe": 6.3,
+          "D": 0.0,
+          "R": 47.0,
+          "I": 46.0
+        },
+        {
+          "pollster": "GBAO (D)",
+          "end": "2026-10-22",
+          "n": 800,
+          "pop": "LV",
+          "moe": 3.5,
+          "D": 0.0,
+          "R": 45.0,
+          "I": 46.0
+        },
+        {
+          "pollster": "Impact Research (D)",
+          "end": "2026-10-20",
+          "n": 600,
+          "pop": "LV",
+          "moe": 4.0,
+          "D": 0.0,
+          "R": 49.0,
+          "I": 47.0
+        },
+        {
+          "pollster": "Concord Public Opinion Partners (D)",
+          "end": "2026-10-18",
+          "n": 500,
+          "pop": "LV",
+          "moe": 4.4,
+          "D": 0.0,
+          "R": 41.0,
+          "I": 48.0
+        },
+        {
+          "pollster": "National Public Affairs (R)",
+          "end": "2026-10-18",
+          "n": 598,
+          "pop": "LV",
+          "moe": 4.0,
+          "D": 0.0,
+          "R": 46.0,
+          "I": 43.0
+        },
+        {
+          "pollster": "National Public Affairs (R)",
+          "end": "2026-10-05",
+          "n": 800,
+          "pop": "LV",
+          "moe": 4.0,
+          "D": 0.0,
+          "R": 46.0,
+          "I": 43.0
+        },
+        {
+          "pollster": "YouGov",
+          "end": "2026-10-03",
+          "n": 1809,
+          "pop": "LV",
+          "moe": 3.3,
+          "D": 0.0,
+          "R": 47.0,
+          "I": 48.0
+        },
+        {
+          "pollster": "co/efficient (R)",
+          "end": "2026-09-30",
+          "n": 1113,
+          "pop": "LV",
+          "moe": 2.92,
+          "D": 0.0,
+          "R": 45.0,
+          "I": 40.0
+        }
+      ],
+      "money": {
+        "date": "2026-10-14",
+        "dem": {
+          "raised": 11029845,
+          "cash": 1953183
+        },
+        "rep": {
+          "raised": 14546959,
+          "cash": 1218139
+        }
+      },
+      "prev": {
+        "year": 2024,
+        "D": 37.42,
+        "R": 62.58
+      },
+      "pres2024": 20.46,
+      "forecast": {
+        "source": "Polymarket, Oct 28",
+        "pD": 28.5
+      }
+    },
+    {
+      "code": "IA",
+      "name": "Iowa",
+      "office": "Senate",
+      "special": false,
+      "holder": "R",
+      "open": true,
+      "dem": "Josh Turek",
+      "rep": "Ashley Hinson",
+      "ind": null,
+      "ratings": {
+        "cook": "Tossup",
+        "sabato": "Tossup",
+        "inside": "Tilt R"
+      },
+      "avg": {
+        "D": 46.6,
+        "R": 45.7,
+        "source": "Silver Bulletin",
+        "date": "2026-10-27"
+      },
+      "trend": [
+        {
+          "month": "2026-06",
+          "D": 46.6,
+          "R": 46.2
+        },
+        {
+          "month": "2026-08",
+          "D": 46.5,
+          "R": 45.0
+        },
+        {
+          "month": "2026-09",
+          "D": 46.2,
+          "R": 45.0
+        },
+        {
+          "month": "2026-10",
+          "D": 45.6,
+          "R": 45.8
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "Echelon Insights (R)",
+          "end": "2026-10-23",
+          "n": 403,
+          "pop": "LV",
+          "moe": 6.5,
+          "D": 45.0,
+          "R": 43.0
+        },
+        {
+          "pollster": "InsiderAdvantage (R)",
+          "end": "2026-10-22",
+          "n": 1200,
+          "pop": "LV",
+          "moe": 2.8,
+          "D": 45.0,
+          "R": 47.0
+        },
+        {
+          "pollster": "co/efficient (R)",
+          "end": "2026-10-19",
+          "n": 863,
+          "pop": "LV",
+          "moe": 3.3,
+          "D": 45.0,
+          "R": 48.0
+        },
+        {
+          "pollster": "Trafalgar Group (R)",
+          "end": "2026-10-15",
+          "n": 1094,
+          "pop": "LV",
+          "moe": 2.9,
+          "D": 44.0,
+          "R": 46.0
+        },
+        {
+          "pollster": "GS Strategy Group (R)/ New River Strategies (D)",
+          "end": "2026-10-13",
+          "n": 602,
+          "pop": "LV",
+          "moe": null,
+          "D": 46.0,
+          "R": 44.0
+        },
+        {
+          "pollster": "NPA Polling",
+          "end": "2026-10-12",
+          "n": 678,
+          "pop": "LV",
+          "moe": 3.8,
+          "D": 44.0,
+          "R": 47.0
+        },
+        {
+          "pollster": "YouGov",
+          "end": "2026-10-12",
+          "n": 2245,
+          "pop": "LV",
+          "moe": 3.1,
+          "D": 47.0,
+          "R": 46.0
+        },
+        {
+          "pollster": "Marist University",
+          "end": "2026-10-11",
+          "n": null,
+          "pop": "LV",
+          "moe": 6.6,
+          "D": 48.0,
+          "R": 45.0
+        }
+      ],
+      "money": {
+        "date": "2026-10-14",
+        "dem": {
+          "raised": 24290521,
+          "cash": 3072851
+        },
+        "rep": {
+          "raised": 14147973,
+          "cash": 2172989
+        }
+      },
+      "prev": {
+        "year": 2020,
+        "D": 45.15,
+        "R": 51.74
+      },
+      "pres2024": 13.21,
+      "forecast": {
+        "source": "Polymarket, Oct 28",
+        "pD": 43.5
+      }
+    },
+    {
+      "code": "KS",
+      "name": "Kansas",
+      "office": "Senate",
+      "special": false,
+      "holder": "R",
+      "open": false,
+      "dem": "Adam Hamilton",
+      "rep": "Roger Marshall",
+      "ind": null,
+      "ratings": {
+        "cook": "Tossup",
+        "sabato": "Tossup",
+        "inside": "Tilt R"
+      },
+      "avg": {
+        "D": 46.8,
+        "R": 45.9,
+        "source": "Silver Bulletin",
+        "date": "2026-10-27"
+      },
+      "trend": [
+        {
+          "month": "2026-07",
+          "D": 43.0,
+          "R": 47.0
+        },
+        {
+          "month": "2026-08",
+          "D": 44.5,
+          "R": 44.5
+        },
+        {
+          "month": "2026-09",
+          "D": 45.8,
+          "R": 46.0
+        },
+        {
+          "month": "2026-10",
+          "D": 46.3,
+          "R": 45.2
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "RedBox Research (D)",
+          "end": "2026-10-23",
+          "n": 1301,
+          "pop": "LV",
+          "moe": 3.2,
+          "D": 45.0,
+          "R": 46.0
+        },
+        {
+          "pollster": "InsiderAdvantage (R)",
+          "end": "2026-10-14",
+          "n": 1200,
+          "pop": "LV",
+          "moe": 2.8,
+          "D": 47.0,
+          "R": 48.0
+        },
+        {
+          "pollster": "InsiderAdvantage (R)",
+          "end": "2026-10-10",
+          "n": 1200,
+          "pop": "LV",
+          "moe": 2.8,
+          "D": 48.0,
+          "R": 47.0
+        },
+        {
+          "pollster": "GBAO (D)",
+          "end": "2026-10-04",
+          "n": 600,
+          "pop": "LV",
+          "moe": 4.0,
+          "D": 46.0,
+          "R": 41.0
+        },
+        {
+          "pollster": "YouGov",
+          "end": "2026-10-04",
+          "n": 2255,
+          "pop": "LV",
+          "moe": 3.2,
+          "D": 48.0,
+          "R": 45.0
+        },
+        {
+          "pollster": "Trafalgar Group (R)",
+          "end": "2026-10-01",
+          "n": 1095,
+          "pop": "LV",
+          "moe": 2.9,
+          "D": 44.0,
+          "R": 44.0
+        },
+        {
+          "pollster": "New York Times/Siena University",
+          "end": "2026-09-30",
+          "n": 605,
+          "pop": "LV",
+          "moe": 4.6,
+          "D": 45.0,
+          "R": 45.0
+        },
+        {
+          "pollster": "Emerson College",
+          "end": "2026-09-16",
+          "n": 750,
+          "pop": "LV",
+          "moe": 3.6,
+          "D": 45.0,
+          "R": 43.0
+        }
+      ],
+      "money": {
+        "date": "2026-10-14",
+        "dem": {
+          "raised": 19175044,
+          "cash": 2874364
+        },
+        "rep": {
+          "raised": 7546611,
+          "cash": 809806
+        }
+      },
+      "prev": {
+        "year": 2020,
+        "D": 41.79,
+        "R": 53.22
+      },
+      "pres2024": 16.12,
+      "forecast": {
+        "source": "Polymarket, Oct 28",
+        "pD": 39.5
+      }
+    },
+    {
+      "code": "SC",
+      "name": "South Carolina",
+      "office": "Senate",
+      "special": false,
+      "holder": "R",
+      "open": false,
+      "dem": "Annie Andrews",
+      "rep": "Darline Graham",
+      "ind": null,
+      "ratings": {
+        "cook": "Lean R",
+        "sabato": "Lean R",
+        "inside": "Lean R"
+      },
+      "avg": {
+        "D": 45.3,
+        "R": 46.8,
+        "source": "Silver Bulletin",
+        "date": "2026-10-26"
+      },
+      "trend": [
+        {
+          "month": "2026-08",
+          "D": 41.7,
+          "R": 45.0
+        },
+        {
+          "month": "2026-09",
+          "D": 43.2,
+          "R": 45.5
+        },
+        {
+          "month": "2026-10",
+          "D": 44.2,
+          "R": 46.4
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "The Citadel",
+          "end": "2026-10-25",
+          "n": 890,
+          "pop": "LV",
+          "moe": 3.4,
+          "D": 39.0,
+          "R": 43.0
+        },
+        {
+          "pollster": "Targoz Media Research",
+          "end": "2026-10-25",
+          "n": 895,
+          "pop": "LV",
+          "moe": 2.8,
+          "D": 46.0,
+          "R": 47.0
+        },
+        {
+          "pollster": "Impact Research (D)",
+          "end": "2026-10-21",
+          "n": 800,
+          "pop": "LV",
+          "moe": 3.5,
+          "D": 45.0,
+          "R": 44.0
+        },
+        {
+          "pollster": "Trafalgar Group (R)",
+          "end": "2026-10-18",
+          "n": 1095,
+          "pop": "LV",
+          "moe": 2.9,
+          "D": 46.0,
+          "R": 49.0
+        },
+        {
+          "pollster": "Rasmussen Reports (R)",
+          "end": "2026-10-08",
+          "n": 837,
+          "pop": "LV",
+          "moe": 3.0,
+          "D": 45.0,
+          "R": 49.0
+        },
+        {
+          "pollster": "InsiderAdvantage (R)",
+          "end": "2026-09-29",
+          "n": 1200,
+          "pop": "LV",
+          "moe": 2.8,
+          "D": 45.0,
+          "R": 46.0
+        },
+        {
+          "pollster": "Trafalgar Group (R)",
+          "end": "2026-09-25",
+          "n": 1087,
+          "pop": "LV",
+          "moe": 2.9,
+          "D": 42.0,
+          "R": 43.0
+        },
+        {
+          "pollster": "Rasmussen Reports (R)",
+          "end": "2026-09-14",
+          "n": 1006,
+          "pop": "LV",
+          "moe": 3.0,
+          "D": 43.0,
+          "R": 48.0
+        }
+      ],
+      "money": {
+        "date": "2026-10-14",
+        "dem": {
+          "raised": 24216841,
+          "cash": 1709466
+        },
+        "rep": {
+          "raised": 1917646,
+          "cash": 634430
+        }
+      },
+      "prev": {
+        "year": 2020,
+        "D": 44.17,
+        "R": 54.44
+      },
+      "pres2024": 17.87,
+      "forecast": {
+        "source": "Polymarket, Oct 28",
+        "pD": 26.0
+      }
+    },
+    {
+      "code": "ME",
+      "name": "Maine",
+      "office": "Senate",
+      "special": false,
+      "holder": "R",
+      "open": false,
+      "dem": "Troy Jackson",
+      "rep": "Susan Collins",
+      "ind": null,
+      "ratings": {
+        "cook": "Tossup",
+        "sabato": "Tossup",
+        "inside": "Tossup"
+      },
+      "avg": {
+        "D": 49.0,
+        "R": 47.1,
+        "source": "Silver Bulletin",
+        "date": "2026-10-27"
+      },
+      "trend": [
+        {
+          "month": "2026-07",
+          "D": 48.3,
+          "R": 46.0
+        },
+        {
+          "month": "2026-08",
+          "D": 49.7,
+          "R": 44.7
+        },
+        {
+          "month": "2026-09",
+          "D": 47.7,
+          "R": 46.3
+        },
+        {
+          "month": "2026-10",
+          "D": 49.1,
+          "R": 47.0
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "Marist University",
+          "end": "2026-10-25",
+          "n": null,
+          "pop": "LV",
+          "moe": 6.6,
+          "D": 49.0,
+          "R": 47.0
+        },
+        {
+          "pollster": "Trafalgar Group (R)",
+          "end": "2026-10-23",
+          "n": 1077,
+          "pop": "LV",
+          "moe": 2.9,
+          "D": 47.0,
+          "R": 47.0
+        },
+        {
+          "pollster": "Echelon Insights (R)",
+          "end": "2026-10-23",
+          "n": 413,
+          "pop": "LV",
+          "moe": 6.3,
+          "D": 51.0,
+          "R": 44.0
+        },
+        {
+          "pollster": "Beacon Research (D)/ Shaw & Co. Research (R)",
+          "end": "2026-10-20",
+          "n": 1514,
+          "pop": "LV",
+          "moe": 2.5,
+          "D": 49.0,
+          "R": 49.0
+        },
+        {
+          "pollster": "InsiderAdvantage (R)",
+          "end": "2026-10-14",
+          "n": 1200,
+          "pop": "LV",
+          "moe": 2.8,
+          "D": 49.0,
+          "R": 47.0
+        },
+        {
+          "pollster": "Suffolk University",
+          "end": "2026-10-11",
+          "n": 500,
+          "pop": "LV",
+          "moe": 4.4,
+          "D": 49.0,
+          "R": 47.0
+        },
+        {
+          "pollster": "Rasmussen Reports (R)",
+          "end": "2026-10-08",
+          "n": 804,
+          "pop": "LV",
+          "moe": 3.0,
+          "D": 49.0,
+          "R": 47.0
+        },
+        {
+          "pollster": "The Washington Post/SSPG",
+          "end": "2026-10-05",
+          "n": 800,
+          "pop": "LV",
+          "moe": 3.6,
+          "D": 50.0,
+          "R": 46.0
+        }
+      ],
+      "money": {
+        "date": "2026-10-14",
+        "dem": {
+          "raised": 26872874,
+          "cash": 1596871
+        },
+        "rep": {
+          "raised": 25225468,
+          "cash": 2689883
+        }
+      },
+      "prev": {
+        "year": 2020,
+        "D": 42.39,
+        "R": 50.98
+      },
+      "pres2024": -6.94,
+      "forecast": {
+        "source": "Polymarket, Oct 28",
+        "pD": 63.5
+      }
+    },
+    {
+      "code": "TX",
+      "name": "Texas",
+      "office": "Senate",
+      "special": false,
+      "holder": "R",
+      "open": true,
+      "dem": "James Talarico",
+      "rep": "Ken Paxton",
+      "ind": null,
+      "ratings": {
+        "cook": "Tossup",
+        "sabato": "Tossup",
+        "inside": "Tossup"
+      },
+      "avg": {
+        "D": 48.7,
+        "R": 46.1,
+        "source": "Silver Bulletin",
+        "date": "2026-10-27"
+      },
+      "trend": [
+        {
+          "month": "2026-06",
+          "D": 45.5,
+          "R": 46.0
+        },
+        {
+          "month": "2026-07",
+          "D": 47.6,
+          "R": 44.2
+        },
+        {
+          "month": "2026-08",
+          "D": 46.5,
+          "R": 44.5
+        },
+        {
+          "month": "2026-09",
+          "D": 47.7,
+          "R": 45.2
+        },
+        {
+          "month": "2026-10",
+          "D": 48.8,
+          "R": 46.2
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "Rasmussen Reports",
+          "end": "2026-10-21",
+          "n": 965,
+          "pop": "LV",
+          "moe": 3.0,
+          "D": 45.0,
+          "R": 45.0
+        },
+        {
+          "pollster": "ActiVote",
+          "end": "2026-10-21",
+          "n": 400,
+          "pop": "LV",
+          "moe": 4.9,
+          "D": 51.0,
+          "R": 49.0
+        },
+        {
+          "pollster": "Univision/YouGov",
+          "end": "2026-10-21",
+          "n": 1000,
+          "pop": "RV",
+          "moe": 3.8,
+          "D": 50.0,
+          "R": 45.0
+        },
+        {
+          "pollster": "Verasight/VoteHub",
+          "end": "2026-10-20",
+          "n": 509,
+          "pop": "LV",
+          "moe": 4.3,
+          "D": 48.0,
+          "R": 45.0
+        },
+        {
+          "pollster": "Emerson College",
+          "end": "2026-10-19",
+          "n": 1000,
+          "pop": "LV",
+          "moe": 3.0,
+          "D": 49.0,
+          "R": 48.0
+        },
+        {
+          "pollster": "Beacon Research (D)/ Shaw & Co. Research (R)",
+          "end": "2026-10-19",
+          "n": 1398,
+          "pop": "LV",
+          "moe": 2.5,
+          "D": 49.0,
+          "R": 49.0
+        },
+        {
+          "pollster": "Texas Public Opinion Research (D)",
+          "end": "2026-10-18",
+          "n": 969,
+          "pop": "LV",
+          "moe": 3.9,
+          "D": 51.0,
+          "R": 47.0
+        },
+        {
+          "pollster": "Pollfinity Research",
+          "end": "2026-10-18",
+          "n": 278,
+          "pop": "RV",
+          "moe": 6.5,
+          "D": 48.0,
+          "R": 43.0
+        }
+      ],
+      "money": {
+        "date": "2026-10-14",
+        "dem": {
+          "raised": 146349912,
+          "cash": 9922857
+        },
+        "rep": {
+          "raised": 22327474,
+          "cash": 4784408
+        }
+      },
+      "prev": {
+        "year": 2020,
+        "D": 43.87,
+        "R": 53.51
+      },
+      "pres2024": 13.68,
+      "forecast": {
+        "source": "Polymarket, Oct 28",
+        "pD": 67.5
+      }
+    },
+    {
+      "code": "AK",
+      "name": "Alaska",
+      "office": "Senate",
+      "special": false,
+      "holder": "R",
+      "open": false,
+      "dem": "Mary Peltola",
+      "rep": "Dan S. Sullivan",
+      "ind": null,
+      "ratings": {
+        "cook": "Tossup",
+        "sabato": "Lean D (flip)",
+        "inside": "Tossup"
+      },
+      "avg": {
+        "D": 47.6,
+        "R": 44.8,
+        "source": "Silver Bulletin",
+        "date": "2026-10-08"
+      },
+      "trend": [
+        {
+          "month": "2026-06",
+          "D": 47.0,
+          "R": 45.5
+        },
+        {
+          "month": "2026-08",
+          "D": 49.0,
+          "R": 46.3
+        },
+        {
+          "month": "2026-09",
+          "D": 45.2,
+          "R": 44.2
+        },
+        {
+          "month": "2026-10",
+          "D": 48.0,
+          "R": 44.4
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "Data for Progress (D)",
+          "end": "2026-10-16",
+          "n": 694,
+          "pop": "LV",
+          "moe": 4.0,
+          "D": 47.0,
+          "R": 44.0
+        },
+        {
+          "pollster": "Public Policy Polling (D)",
+          "end": "2026-10-15",
+          "n": 578,
+          "pop": "RV",
+          "moe": null,
+          "D": 48.0,
+          "R": 47.0
+        },
+        {
+          "pollster": "InsiderAdvantage (R)",
+          "end": "2026-10-10",
+          "n": 1200,
+          "pop": "LV",
+          "moe": 2.8,
+          "D": 48.0,
+          "R": 43.0
+        },
+        {
+          "pollster": "Alaska Survey Research",
+          "end": "2026-10-03",
+          "n": 1512,
+          "pop": "LV",
+          "moe": 3.0,
+          "D": 47.0,
+          "R": 45.0
+        },
+        {
+          "pollster": "New York Times/Siena University",
+          "end": "2026-10-01",
+          "n": 504,
+          "pop": "LV",
+          "moe": 5.1,
+          "D": 50.0,
+          "R": 43.0
+        },
+        {
+          "pollster": "Quantus Insights (R)",
+          "end": "2026-09-30",
+          "n": 758,
+          "pop": "LV",
+          "moe": 4.0,
+          "D": 46.0,
+          "R": 46.0
+        },
+        {
+          "pollster": "Trafalgar Group (R)",
+          "end": "2026-09-24",
+          "n": 1079,
+          "pop": "LV",
+          "moe": 2.9,
+          "D": 46.0,
+          "R": 47.0
+        },
+        {
+          "pollster": "co/efficient (R)",
+          "end": "2026-09-17",
+          "n": 799,
+          "pop": "LV",
+          "moe": 3.5,
+          "D": 46.0,
+          "R": 48.0
+        }
+      ],
+      "money": {
+        "date": "2026-10-14",
+        "dem": {
+          "raised": 36887509,
+          "cash": 4102126
+        },
+        "rep": {
+          "raised": 14107205,
+          "cash": 2839758
+        }
+      },
+      "prev": {
+        "year": 2020,
+        "D": 41.19,
+        "R": 53.9
+      },
+      "pres2024": 13.13,
+      "forecast": {
+        "source": "Polymarket, Oct 28",
+        "pD": 74.5
+      }
+    },
+    {
+      "code": "MI",
+      "name": "Michigan",
+      "office": "Senate",
+      "special": false,
+      "holder": "D",
+      "open": true,
+      "dem": "Abdul El-Sayed",
+      "rep": "Mike Rogers",
+      "ind": null,
+      "ratings": {
+        "cook": "Tossup",
+        "sabato": "Lean D",
+        "inside": "Tilt D"
+      },
+      "avg": {
+        "D": 48.3,
+        "R": 45.3,
+        "source": "Silver Bulletin",
+        "date": "2026-10-21"
+      },
+      "trend": [
+        {
+          "month": "2026-06",
+          "D": 46.0,
+          "R": 43.0
+        },
+        {
+          "month": "2026-07",
+          "D": 42.0,
+          "R": 45.5
+        },
+        {
+          "month": "2026-08",
+          "D": 48.1,
+          "R": 44.8
+        },
+        {
+          "month": "2026-09",
+          "D": 46.9,
+          "R": 44.1
+        },
+        {
+          "month": "2026-10",
+          "D": 47.9,
+          "R": 45.2
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "RedBox Research (D)",
+          "end": "2026-10-23",
+          "n": 2696,
+          "pop": "LV",
+          "moe": 3.5,
+          "D": 49.0,
+          "R": 44.0
+        },
+        {
+          "pollster": "InsiderAdvantage (R)",
+          "end": "2026-10-22",
+          "n": 1200,
+          "pop": "LV",
+          "moe": 2.8,
+          "D": 47.0,
+          "R": 46.0
+        },
+        {
+          "pollster": "Glengariff Group",
+          "end": "2026-10-22",
+          "n": 600,
+          "pop": "LV",
+          "moe": 4.0,
+          "D": 51.0,
+          "R": 45.0
+        },
+        {
+          "pollster": "Michigan State University/YouGov",
+          "end": "2026-10-19",
+          "n": 836,
+          "pop": "LV",
+          "moe": 4.4,
+          "D": 48.0,
+          "R": 46.0
+        },
+        {
+          "pollster": "Marist University",
+          "end": "2026-10-18",
+          "n": null,
+          "pop": "LV",
+          "moe": 4.3,
+          "D": 50.0,
+          "R": 48.0
+        },
+        {
+          "pollster": "Rasmussen Reports (R)",
+          "end": "2026-10-14",
+          "n": 798,
+          "pop": "LV",
+          "moe": 3.0,
+          "D": 46.0,
+          "R": 44.0
+        },
+        {
+          "pollster": "InsiderAdvantage (R)",
+          "end": "2026-10-10",
+          "n": 1200,
+          "pop": "LV",
+          "moe": 2.8,
+          "D": 48.0,
+          "R": 46.0
+        },
+        {
+          "pollster": "The Tyson Group (R)",
+          "end": "2026-10-08",
+          "n": 600,
+          "pop": "LV",
+          "moe": null,
+          "D": 44.0,
+          "R": 46.0
+        }
+      ],
+      "money": {
+        "date": "2026-10-14",
+        "dem": {
+          "raised": 53830872,
+          "cash": 2734029
+        },
+        "rep": {
+          "raised": 23016439,
+          "cash": 3902506
+        }
+      },
+      "prev": {
+        "year": 2020,
+        "D": 49.9,
+        "R": 48.22
+      },
+      "pres2024": 1.42,
+      "forecast": {
+        "source": "Polymarket, Oct 28",
+        "pD": 69.5
+      }
+    },
+    {
+      "code": "OH",
+      "name": "Ohio",
+      "office": "Senate",
+      "special": true,
+      "holder": "R",
+      "open": false,
+      "dem": "Sherrod Brown",
+      "rep": "Jon Husted",
+      "ind": null,
+      "ratings": {
+        "cook": "Tossup",
+        "sabato": "Tossup",
+        "inside": "Tossup"
+      },
+      "avg": {
+        "D": 48.2,
+        "R": 45.1,
+        "source": "Silver Bulletin",
+        "date": "2026-10-27"
+      },
+      "trend": [
+        {
+          "month": "2026-06",
+          "D": 48.5,
+          "R": 45.5
+        },
+        {
+          "month": "2026-08",
+          "D": 50.7,
+          "R": 44.7
+        },
+        {
+          "month": "2026-09",
+          "D": 47.0,
+          "R": 43.7
+        },
+        {
+          "month": "2026-10",
+          "D": 48.2,
+          "R": 45.3
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "RedBox Research (D)",
+          "end": "2026-10-23",
+          "n": 2998,
+          "pop": "LV",
+          "moe": 4.6,
+          "D": 47.0,
+          "R": 44.0
+        },
+        {
+          "pollster": "Echelon Insights (R)",
+          "end": "2026-10-23",
+          "n": 508,
+          "pop": "LV",
+          "moe": 5.2,
+          "D": 47.0,
+          "R": 47.0
+        },
+        {
+          "pollster": "InsiderAdvantage (R)",
+          "end": "2026-10-22",
+          "n": 1200,
+          "pop": "LV",
+          "moe": 2.8,
+          "D": 47.0,
+          "R": 44.0
+        },
+        {
+          "pollster": "Verasight/VoteHub",
+          "end": "2026-10-20",
+          "n": 531,
+          "pop": "LV",
+          "moe": 4.2,
+          "D": 48.0,
+          "R": 44.0
+        },
+        {
+          "pollster": "Beacon Research (D)/ Shaw & Co. Research (R)",
+          "end": "2026-10-19",
+          "n": 1592,
+          "pop": "LV",
+          "moe": 2.0,
+          "D": 52.0,
+          "R": 47.0
+        },
+        {
+          "pollster": "Marist University",
+          "end": "2026-10-18",
+          "n": null,
+          "pop": "LV",
+          "moe": 4.5,
+          "D": 48.0,
+          "R": 44.0
+        },
+        {
+          "pollster": "ActiVote",
+          "end": "2026-10-18",
+          "n": 400,
+          "pop": "LV",
+          "moe": 4.9,
+          "D": 50.0,
+          "R": 50.0
+        },
+        {
+          "pollster": "Rasmussen Reports (R)",
+          "end": "2026-10-14",
+          "n": 901,
+          "pop": "LV",
+          "moe": 3.0,
+          "D": 47.0,
+          "R": 49.0
+        }
+      ],
+      "money": {
+        "date": "2026-10-14",
+        "dem": {
+          "raised": 68409200,
+          "cash": 4452803
+        },
+        "rep": {
+          "raised": 19894786,
+          "cash": 4239097
+        }
+      },
+      "prev": {
+        "year": 2022,
+        "D": 46.92,
+        "R": 53.03
+      },
+      "pres2024": 11.21,
+      "forecast": {
+        "source": "Polymarket, Oct 28",
+        "pD": 69.0
+      }
+    },
+    {
+      "code": "MN",
+      "name": "Minnesota",
+      "office": "Senate",
+      "special": false,
+      "holder": "D",
+      "open": true,
+      "dem": "Peggy Flanagan",
+      "rep": "Michele Tafoya",
+      "ind": null,
+      "ratings": {
+        "cook": "Lean D",
+        "sabato": "Lean D",
+        "inside": "Lean D"
+      },
+      "avg": {
+        "D": 47.7,
+        "R": 43.1,
+        "source": "Silver Bulletin",
+        "date": "2026-10-19"
+      },
+      "trend": [
+        {
+          "month": "2026-08",
+          "D": 48.0,
+          "R": 43.0
+        },
+        {
+          "month": "2026-09",
+          "D": 43.8,
+          "R": 42.2
+        },
+        {
+          "month": "2026-10",
+          "D": 47.7,
+          "R": 43.6
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "Rasmussen Reports (R)",
+          "end": "2026-10-21",
+          "n": 1182,
+          "pop": "LV",
+          "moe": 3.0,
+          "D": 48.0,
+          "R": 45.0
+        },
+        {
+          "pollster": "Trafalgar Group (R)",
+          "end": "2026-10-15",
+          "n": 1079,
+          "pop": "LV",
+          "moe": 2.9,
+          "D": 48.0,
+          "R": 45.0
+        },
+        {
+          "pollster": "KSTP/SurveyUSA",
+          "end": "2026-10-12",
+          "n": 718,
+          "pop": "LV",
+          "moe": 4.2,
+          "D": 45.0,
+          "R": 42.0
+        },
+        {
+          "pollster": "Mason-Dixon Polling & Strategy",
+          "end": "2026-10-07",
+          "n": 800,
+          "pop": "LV",
+          "moe": 3.5,
+          "D": 47.0,
+          "R": 43.0
+        },
+        {
+          "pollster": "Rasmussen Reports (R)",
+          "end": "2026-10-07",
+          "n": 856,
+          "pop": "LV",
+          "moe": 3.0,
+          "D": 48.0,
+          "R": 45.0
+        },
+        {
+          "pollster": "Morning Consult",
+          "end": "2026-10-07",
+          "n": 1000,
+          "pop": "RV",
+          "moe": 3.1,
+          "D": 45.0,
+          "R": 41.0
+        },
+        {
+          "pollster": "GQR (D)",
+          "end": "2026-10-04",
+          "n": 800,
+          "pop": "LV",
+          "moe": 3.5,
+          "D": 53.0,
+          "R": 44.0
+        },
+        {
+          "pollster": "Big Data Poll (R)",
+          "end": "2026-09-30",
+          "n": 622,
+          "pop": "LV",
+          "moe": 4.0,
+          "D": 40.0,
+          "R": 38.0
+        }
+      ],
+      "money": {
+        "date": "2026-10-14",
+        "dem": {
+          "raised": 11563963,
+          "cash": 993214
+        },
+        "rep": {
+          "raised": 12501786,
+          "cash": 2819387
+        }
+      },
+      "prev": {
+        "year": 2020,
+        "D": 48.74,
+        "R": 43.5
+      },
+      "pres2024": -4.24,
+      "forecast": {
+        "source": "Polymarket, Oct 28",
+        "pD": 89.0
+      }
+    },
+    {
+      "code": "FL",
+      "name": "Florida",
+      "office": "Senate",
+      "special": true,
+      "holder": "R",
+      "open": false,
+      "dem": "Angie Nixon",
+      "rep": "Ashley Moody",
+      "ind": null,
+      "ratings": {
+        "cook": "Solid R",
+        "sabato": "Likely R",
+        "inside": "Likely R"
+      },
+      "avg": {
+        "D": 43.1,
+        "R": 49.2,
+        "source": "Silver Bulletin",
+        "date": "2026-10-25"
+      },
+      "trend": [
+        {
+          "month": "2026-07",
+          "D": 42.0,
+          "R": 50.0
+        },
+        {
+          "month": "2026-09",
+          "D": 44.0,
+          "R": 48.3
+        },
+        {
+          "month": "2026-10",
+          "D": 43.2,
+          "R": 50.2
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "ActiVote",
+          "end": "2026-10-27",
+          "n": 400,
+          "pop": "LV",
+          "moe": 4.9,
+          "D": 47.0,
+          "R": 53.0
+        },
+        {
+          "pollster": "RedBox Research (D)",
+          "end": "2026-10-23",
+          "n": 4832,
+          "pop": "LV",
+          "moe": 2.5,
+          "D": 43.0,
+          "R": 50.0
+        },
+        {
+          "pollster": "Echelon Insights (R)",
+          "end": "2026-10-23",
+          "n": 515,
+          "pop": "LV",
+          "moe": 5.0,
+          "D": 43.0,
+          "R": 51.0
+        },
+        {
+          "pollster": "co/efficient (R)",
+          "end": "2026-10-20",
+          "n": 1014,
+          "pop": "LV",
+          "moe": 3.1,
+          "D": 40.0,
+          "R": 48.0
+        },
+        {
+          "pollster": "University of North Florida",
+          "end": "2026-10-19",
+          "n": 1471,
+          "pop": "LV",
+          "moe": 2.8,
+          "D": 45.0,
+          "R": 49.0
+        },
+        {
+          "pollster": "Univision/YouGov",
+          "end": "2026-10-15",
+          "n": 825,
+          "pop": "RV",
+          "moe": 4.0,
+          "D": 42.0,
+          "R": 51.0
+        },
+        {
+          "pollster": "ActiVote",
+          "end": "2026-10-15",
+          "n": 400,
+          "pop": "LV",
+          "moe": 4.9,
+          "D": 47.0,
+          "R": 53.0
+        },
+        {
+          "pollster": "MDW Communications",
+          "end": "2026-10-10",
+          "n": 2351,
+          "pop": "LV",
+          "moe": 2.8,
+          "D": 42.0,
+          "R": 48.0
+        }
+      ],
+      "money": {
+        "date": "2026-10-14",
+        "dem": {
+          "raised": 11319380,
+          "cash": 3266795
+        },
+        "rep": {
+          "raised": 14524032,
+          "cash": 816355
+        }
+      },
+      "prev": {
+        "year": 2022,
+        "D": 41.27,
+        "R": 57.68
+      },
+      "pres2024": 13.1,
+      "forecast": {
+        "source": "Polymarket, Oct 28",
+        "pD": 9.0
+      }
+    },
+    {
+      "code": "NH",
+      "name": "New Hampshire",
+      "office": "Senate",
+      "special": false,
+      "holder": "D",
+      "open": true,
+      "dem": "Chris Pappas",
+      "rep": "John E. Sununu",
+      "ind": null,
+      "ratings": {
+        "cook": "Lean D",
+        "sabato": "Likely D",
+        "inside": "Tilt D"
+      },
+      "avg": {
+        "D": 49.6,
+        "R": 42.3,
+        "source": "Silver Bulletin",
+        "date": "2026-10-22"
+      },
+      "trend": [
+        {
+          "month": "2026-06",
+          "D": 45.7,
+          "R": 42.3
+        },
+        {
+          "month": "2026-08",
+          "D": 42.3,
+          "R": 41.0
+        },
+        {
+          "month": "2026-09",
+          "D": 48.1,
+          "R": 41.7
+        },
+        {
+          "month": "2026-10",
+          "D": 50.0,
+          "R": 43.8
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "Rasmussen Reports (R)",
+          "end": "2026-10-23",
+          "n": 970,
+          "pop": "LV",
+          "moe": 3.0,
+          "D": 50.0,
+          "R": 44.0
+        },
+        {
+          "pollster": "Saint Anselm College",
+          "end": "2026-10-20",
+          "n": 1672,
+          "pop": "LV",
+          "moe": 2.4,
+          "D": 50.0,
+          "R": 43.0
+        },
+        {
+          "pollster": "National Public Affairs (R)",
+          "end": "2026-10-12",
+          "n": 600,
+          "pop": "LV",
+          "moe": 4.0,
+          "D": 50.0,
+          "R": 45.0
+        },
+        {
+          "pollster": "YouGov",
+          "end": "2026-10-05",
+          "n": 1520,
+          "pop": "LV",
+          "moe": 3.9,
+          "D": 51.0,
+          "R": 43.0
+        },
+        {
+          "pollster": "Rasmussen Reports (R)",
+          "end": "2026-10-04",
+          "n": 979,
+          "pop": "LV",
+          "moe": 3.0,
+          "D": 49.0,
+          "R": 44.0
+        },
+        {
+          "pollster": "Saint Anselm College",
+          "end": "2026-09-29",
+          "n": 1042,
+          "pop": "LV",
+          "moe": 3.0,
+          "D": 51.0,
+          "R": 44.0
+        },
+        {
+          "pollster": "Trafalgar Group (R)",
+          "end": "2026-09-27",
+          "n": 1082,
+          "pop": "LV",
+          "moe": 2.9,
+          "D": 47.0,
+          "R": 41.0
+        },
+        {
+          "pollster": "New York Times/Siena University",
+          "end": "2026-09-22",
+          "n": 613,
+          "pop": "LV",
+          "moe": 4.9,
+          "D": 50.0,
+          "R": 45.0
+        }
+      ],
+      "money": {
+        "date": "2026-10-14",
+        "dem": {
+          "raised": 23703648,
+          "cash": 1984366
+        },
+        "rep": {
+          "raised": 5681528,
+          "cash": 1711396
+        }
+      },
+      "prev": {
+        "year": 2020,
+        "D": 56.63,
+        "R": 40.99
+      },
+      "pres2024": -2.78,
+      "forecast": {
+        "source": "Polymarket, Oct 28",
+        "pD": 89.9
+      }
+    },
+    {
+      "code": "GA",
+      "name": "Georgia",
+      "office": "Senate",
+      "special": false,
+      "holder": "D",
+      "open": false,
+      "dem": "Jon Ossoff",
+      "rep": "Mike Collins",
+      "ind": null,
+      "ratings": {
+        "cook": "Likely D",
+        "sabato": "Likely D",
+        "inside": "Lean D"
+      },
+      "avg": {
+        "D": 51.3,
+        "R": 42.4,
+        "source": "Silver Bulletin",
+        "date": "2026-10-20"
+      },
+      "trend": [
+        {
+          "month": "2026-06",
+          "D": 51.5,
+          "R": 43.0
+        },
+        {
+          "month": "2026-07",
+          "D": 52.0,
+          "R": 43.0
+        },
+        {
+          "month": "2026-08",
+          "D": 50.0,
+          "R": 43.0
+        },
+        {
+          "month": "2026-09",
+          "D": 50.3,
+          "R": 42.3
+        },
+        {
+          "month": "2026-10",
+          "D": 52.0,
+          "R": 42.8
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "Echelon Insights (R)",
+          "end": "2026-10-23",
+          "n": 508,
+          "pop": "LV",
+          "moe": 5.2,
+          "D": 55.0,
+          "R": 40.0
+        },
+        {
+          "pollster": "ActiVote",
+          "end": "2026-10-20",
+          "n": 400,
+          "pop": "LV",
+          "moe": 4.9,
+          "D": 54.0,
+          "R": 46.0
+        },
+        {
+          "pollster": "Quantus Insights (R)",
+          "end": "2026-10-17",
+          "n": 755,
+          "pop": "LV",
+          "moe": 3.8,
+          "D": 52.0,
+          "R": 45.0
+        },
+        {
+          "pollster": "University of Georgia School of Public and International Affairs",
+          "end": "2026-10-15",
+          "n": 1000,
+          "pop": "LV",
+          "moe": 3.1,
+          "D": 48.0,
+          "R": 40.0
+        },
+        {
+          "pollster": "Trafalgar Group (R)",
+          "end": "2026-10-09",
+          "n": 1101,
+          "pop": "LV",
+          "moe": 2.9,
+          "D": 51.0,
+          "R": 43.0
+        },
+        {
+          "pollster": "InsiderAdvantage (R)",
+          "end": "2026-09-23",
+          "n": 1200,
+          "pop": "LV",
+          "moe": 4.0,
+          "D": 50.0,
+          "R": 42.0
+        },
+        {
+          "pollster": "Big Data Poll (R)",
+          "end": "2026-09-23",
+          "n": 678,
+          "pop": "LV",
+          "moe": 4.0,
+          "D": 52.0,
+          "R": 41.0
+        },
+        {
+          "pollster": "YouGov",
+          "end": "2026-09-18",
+          "n": 3301,
+          "pop": "LV",
+          "moe": 2.8,
+          "D": 52.0,
+          "R": 42.0
+        }
+      ],
+      "money": {
+        "date": "2026-10-14",
+        "dem": {
+          "raised": 136610982,
+          "cash": 15134336
+        },
+        "rep": {
+          "raised": 10679277,
+          "cash": 1103682
+        }
+      },
+      "prev": {
+        "year": 2020,
+        "D": 50.61,
+        "R": 49.39
+      },
+      "pres2024": 2.2,
+      "forecast": {
+        "source": "Polymarket, Oct 28",
+        "pD": 95.9
+      }
+    },
+    {
+      "code": "NC",
+      "name": "North Carolina",
+      "office": "Senate",
+      "special": false,
+      "holder": "R",
+      "open": true,
+      "dem": "Roy Cooper",
+      "rep": "Michael Whatley",
+      "ind": null,
+      "ratings": {
+        "cook": "Likely D (flip)",
+        "sabato": "Likely D (flip)",
+        "inside": "Lean D (flip)"
+      },
+      "avg": {
+        "D": 51.7,
+        "R": 41.9,
+        "source": "Silver Bulletin",
+        "date": "2026-10-26"
+      },
+      "trend": [
+        {
+          "month": "2026-06",
+          "D": 49.0,
+          "R": 38.5
+        },
+        {
+          "month": "2026-07",
+          "D": 51.3,
+          "R": 43.3
+        },
+        {
+          "month": "2026-08",
+          "D": 50.2,
+          "R": 41.2
+        },
+        {
+          "month": "2026-09",
+          "D": 49.1,
+          "R": 39.7
+        },
+        {
+          "month": "2026-10",
+          "D": 51.5,
+          "R": 41.0
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "Quantus Insights (R)",
+          "end": "2026-10-25",
+          "n": 722,
+          "pop": "LV",
+          "moe": 4.0,
+          "D": 51.0,
+          "R": 43.0
+        },
+        {
+          "pollster": "Harper Polling (R)",
+          "end": "2026-10-20",
+          "n": 600,
+          "pop": "LV",
+          "moe": 4.0,
+          "D": 49.0,
+          "R": 39.0
+        },
+        {
+          "pollster": "ActiVote",
+          "end": "2026-10-20",
+          "n": 400,
+          "pop": "LV",
+          "moe": 4.9,
+          "D": 57.0,
+          "R": 43.0
+        },
+        {
+          "pollster": "SurveyUSA",
+          "end": "2026-10-11",
+          "n": 643,
+          "pop": "LV",
+          "moe": 5.0,
+          "D": 54.0,
+          "R": 40.0
+        },
+        {
+          "pollster": "Trafalgar Group (R)",
+          "end": "2026-10-10",
+          "n": 1091,
+          "pop": "LV",
+          "moe": 2.9,
+          "D": 49.0,
+          "R": 41.0
+        },
+        {
+          "pollster": "Elon University/YouGov",
+          "end": "2026-10-08",
+          "n": 561,
+          "pop": "LV",
+          "moe": 4.9,
+          "D": 52.0,
+          "R": 39.0
+        },
+        {
+          "pollster": "Change Research (D)",
+          "end": "2026-10-07",
+          "n": 829,
+          "pop": "LV",
+          "moe": 3.7,
+          "D": 50.0,
+          "R": 40.0
+        },
+        {
+          "pollster": "East Carolina University",
+          "end": "2026-10-03",
+          "n": 810,
+          "pop": "LV",
+          "moe": 4.0,
+          "D": 50.0,
+          "R": 43.0
+        }
+      ],
+      "money": {
+        "date": "2026-10-14",
+        "dem": {
+          "raised": 49585341,
+          "cash": 9088860
+        },
+        "rep": {
+          "raised": 13668468,
+          "cash": 902238
+        }
+      },
+      "prev": {
+        "year": 2020,
+        "D": 46.94,
+        "R": 48.69
+      },
+      "pres2024": 3.21,
+      "forecast": {
+        "source": "Polymarket, Oct 28",
+        "pD": 97.2
+      }
+    },
+    {
+      "code": "MS",
+      "name": "Mississippi",
+      "office": "Senate",
+      "special": false,
+      "holder": "R",
+      "open": false,
+      "dem": "Scott Colom",
+      "rep": "Cindy Hyde-Smith",
+      "ind": "Ty Pinkins",
+      "ratings": {
+        "cook": "Likely R",
+        "sabato": "Likely R",
+        "inside": "Solid R"
+      },
+      "avg": null,
+      "trend": [
+        {
+          "month": "2026-08",
+          "D": 38.0,
+          "R": 44.0
+        },
+        {
+          "month": "2026-10",
+          "D": 40.0,
+          "R": 43.0
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "Change Research (D)",
+          "end": "2026-10-22",
+          "n": 842,
+          "pop": "LV",
+          "moe": 3.5,
+          "D": 40.0,
+          "R": 43.0
+        },
+        {
+          "pollster": "Data for Progress (D)",
+          "end": "2026-08-15",
+          "n": 1018,
+          "pop": "LV",
+          "moe": 3.0,
+          "D": 38.0,
+          "R": 44.0
+        }
+      ],
+      "money": {
+        "date": "2026-10-14",
+        "dem": {
+          "raised": 104311,
+          "cash": 4863
+        },
+        "rep": {
+          "raised": 6279659,
+          "cash": 1395724
+        }
+      },
+      "prev": {
+        "year": 2020,
+        "D": 44.13,
+        "R": 54.11
+      },
+      "pres2024": 22.89,
+      "forecast": null
+    }
+  ],
+  "governors": [
+    {
+      "code": "AK",
+      "name": "Alaska",
+      "office": "Governor",
+      "special": false,
+      "holder": "R",
+      "open": true,
+      "dem": "Jonathan Kreiss-Tomkins",
+      "rep": "Bernadette Wilson",
+      "ind": null,
+      "ratings": {
+        "cook": "Lean D",
+        "sabato": "Lean D",
+        "inside": "Toss-up"
+      },
+      "avg": null,
+      "trend": [
+        {
+          "month": "2026-09",
+          "D": 55.0,
+          "R": 45.0
+        },
+        {
+          "month": "2026-10",
+          "D": 53.4,
+          "R": 46.6
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "Alaska Survey Research",
+          "end": "2026-10-25",
+          "n": 1068,
+          "pop": "LV",
+          "moe": 3.5,
+          "D": 53.0,
+          "R": 47.0
+        },
+        {
+          "pollster": "Alaska Survey Research",
+          "end": "2026-10-18",
+          "n": 1568,
+          "pop": "LV",
+          "moe": 3.0,
+          "D": 55.0,
+          "R": 45.0
+        },
+        {
+          "pollster": "Data for Progress (D)",
+          "end": "2026-10-16",
+          "n": 629,
+          "pop": "LV",
+          "moe": 4.0,
+          "D": 53.0,
+          "R": 47.0
+        },
+        {
+          "pollster": "Alaska Survey Research",
+          "end": "2026-10-03",
+          "n": 1512,
+          "pop": "LV",
+          "moe": 3.0,
+          "D": 54.0,
+          "R": 46.0
+        },
+        {
+          "pollster": "New York Times/Siena University",
+          "end": "2026-10-01",
+          "n": 504,
+          "pop": "LV",
+          "moe": 5.1,
+          "D": 52.0,
+          "R": 48.0
+        }
+      ],
+      "money": null,
+      "prev": {
+        "year": 2022,
+        "D": 24.21,
+        "R": 50.29
+      },
+      "pres2024": 13.13,
+      "forecast": null
+    },
+    {
+      "code": "AZ",
+      "name": "Arizona",
+      "office": "Governor",
+      "special": false,
+      "holder": "D",
+      "open": false,
+      "dem": "Katie Hobbs",
+      "rep": "Andy Biggs",
+      "ind": null,
+      "ratings": {
+        "cook": "Lean D",
+        "sabato": "Likely D",
+        "inside": "Tilt D"
+      },
+      "avg": {
+        "D": 50.6,
+        "R": 43.8,
+        "source": "Decision Desk HQ",
+        "date": "2026-10-23"
+      },
+      "trend": [
+        {
+          "month": "2026-07",
+          "D": 52.0,
+          "R": 46.0
+        },
+        {
+          "month": "2026-08",
+          "D": 45.5,
+          "R": 39.8
+        },
+        {
+          "month": "2026-09",
+          "D": 48.0,
+          "R": 38.5
+        },
+        {
+          "month": "2026-10",
+          "D": 49.9,
+          "R": 41.7
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "HighGround, Inc.",
+          "end": "2026-10-25",
+          "n": 400,
+          "pop": "LV",
+          "moe": 4.9,
+          "D": 52.0,
+          "R": 39.0
+        },
+        {
+          "pollster": "RedBox Research (D)",
+          "end": "2026-10-23",
+          "n": 2686,
+          "pop": "LV",
+          "moe": 3.7,
+          "D": 47.0,
+          "R": 42.0
+        },
+        {
+          "pollster": "GrayHouse (R)",
+          "end": "2026-10-20",
+          "n": 550,
+          "pop": "LV",
+          "moe": 4.2,
+          "D": 51.0,
+          "R": 45.0
+        },
+        {
+          "pollster": "HighGround, Inc.",
+          "end": "2026-10-08",
+          "n": 400,
+          "pop": "LV",
+          "moe": 4.9,
+          "D": 51.0,
+          "R": 34.0
+        },
+        {
+          "pollster": "GrayHouse (R)",
+          "end": "2026-10-08",
+          "n": 550,
+          "pop": "LV",
+          "moe": 4.2,
+          "D": 50.0,
+          "R": 44.0
+        }
+      ],
+      "money": null,
+      "prev": {
+        "year": 2022,
+        "D": 50.32,
+        "R": 49.65
+      },
+      "pres2024": 5.53,
+      "forecast": null
+    },
+    {
+      "code": "FL",
+      "name": "Florida",
+      "office": "Governor",
+      "special": false,
+      "holder": "R",
+      "open": true,
+      "dem": "David Jolly",
+      "rep": "Byron Donalds",
+      "ind": null,
+      "ratings": {
+        "cook": "Lean R",
+        "sabato": "Lean R",
+        "inside": "Lean R"
+      },
+      "avg": {
+        "D": 42.6,
+        "R": 49.1,
+        "source": "Decision Desk HQ",
+        "date": "2026-10-26"
+      },
+      "trend": [
+        {
+          "month": "2026-07",
+          "D": 38.7,
+          "R": 42.7
+        },
+        {
+          "month": "2026-08",
+          "D": 46.0,
+          "R": 45.0
+        },
+        {
+          "month": "2026-09",
+          "D": 44.2,
+          "R": 46.2
+        },
+        {
+          "month": "2026-10",
+          "D": 43.8,
+          "R": 48.9
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "RedBox Research",
+          "end": "2026-10-23",
+          "n": 4832,
+          "pop": "LV",
+          "moe": 2.5,
+          "D": 44.0,
+          "R": 49.0
+        },
+        {
+          "pollster": "Echelon Insights (R)",
+          "end": "2026-10-23",
+          "n": 515,
+          "pop": "LV",
+          "moe": 5.0,
+          "D": 44.0,
+          "R": 50.0
+        },
+        {
+          "pollster": "co/efficient (R)",
+          "end": "2026-10-20",
+          "n": 1014,
+          "pop": "LV",
+          "moe": 3.1,
+          "D": 40.0,
+          "R": 49.0
+        },
+        {
+          "pollster": "University of North Florida",
+          "end": "2026-10-19",
+          "n": 1471,
+          "pop": "LV",
+          "moe": 2.8,
+          "D": 47.0,
+          "R": 49.0
+        },
+        {
+          "pollster": "ActiVote",
+          "end": "2026-10-19",
+          "n": 400,
+          "pop": "LV",
+          "moe": 4.9,
+          "D": 48.0,
+          "R": 52.0
+        }
+      ],
+      "money": null,
+      "prev": {
+        "year": 2022,
+        "D": 39.97,
+        "R": 59.37
+      },
+      "pres2024": 13.1,
+      "forecast": null
+    },
+    {
+      "code": "GA",
+      "name": "Georgia",
+      "office": "Governor",
+      "special": false,
+      "holder": "R",
+      "open": true,
+      "dem": "Keisha Lance Bottoms",
+      "rep": "Rick Jackson",
+      "ind": null,
+      "ratings": {
+        "cook": "Toss-up",
+        "sabato": "Toss-up",
+        "inside": "Toss-up"
+      },
+      "avg": {
+        "D": 46.8,
+        "R": 48.9,
+        "source": "Decision Desk HQ",
+        "date": "2026-10-21"
+      },
+      "trend": [
+        {
+          "month": "2026-06",
+          "D": 49.3,
+          "R": 42.7
+        },
+        {
+          "month": "2026-07",
+          "D": 49.5,
+          "R": 45.0
+        },
+        {
+          "month": "2026-08",
+          "D": 46.0,
+          "R": 45.5
+        },
+        {
+          "month": "2026-09",
+          "D": 45.5,
+          "R": 47.8
+        },
+        {
+          "month": "2026-10",
+          "D": 47.3,
+          "R": 48.5
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "Echelon Insights (R)",
+          "end": "2026-10-23",
+          "n": 508,
+          "pop": "LV",
+          "moe": 5.2,
+          "D": 49.0,
+          "R": 48.0
+        },
+        {
+          "pollster": "ActiVote",
+          "end": "2026-10-20",
+          "n": 400,
+          "pop": "LV",
+          "moe": 4.9,
+          "D": 48.5,
+          "R": 51.5
+        },
+        {
+          "pollster": "Quantus Insights (R)",
+          "end": "2026-10-17",
+          "n": 755,
+          "pop": "LV",
+          "moe": 3.8,
+          "D": 47.0,
+          "R": 48.0
+        },
+        {
+          "pollster": "University of Georgia",
+          "end": "2026-10-15",
+          "n": 1000,
+          "pop": "LV",
+          "moe": 3.1,
+          "D": 45.0,
+          "R": 46.0
+        },
+        {
+          "pollster": "InsiderAdvantage (R)",
+          "end": "2026-10-13",
+          "n": 800,
+          "pop": "LV",
+          "moe": 3.5,
+          "D": 47.0,
+          "R": 49.0
+        }
+      ],
+      "money": null,
+      "prev": {
+        "year": 2022,
+        "D": 45.88,
+        "R": 53.41
+      },
+      "pres2024": 2.2,
+      "forecast": null
+    },
+    {
+      "code": "IA",
+      "name": "Iowa",
+      "office": "Governor",
+      "special": false,
+      "holder": "R",
+      "open": true,
+      "dem": "Rob Sand",
+      "rep": "Zach Lahn",
+      "ind": null,
+      "ratings": {
+        "cook": "Lean D",
+        "sabato": "Lean D",
+        "inside": "Tilt D"
+      },
+      "avg": {
+        "D": 51.6,
+        "R": 44.0,
+        "source": "Decision Desk HQ",
+        "date": "2026-10-21"
+      },
+      "trend": [
+        {
+          "month": "2026-06",
+          "D": 49.7,
+          "R": 44.7
+        },
+        {
+          "month": "2026-08",
+          "D": 48.0,
+          "R": 43.5
+        },
+        {
+          "month": "2026-09",
+          "D": 50.2,
+          "R": 43.2
+        },
+        {
+          "month": "2026-10",
+          "D": 51.2,
+          "R": 43.9
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "Echelon Insights (R)",
+          "end": "2026-10-23",
+          "n": 403,
+          "pop": "LV",
+          "moe": 6.5,
+          "D": 50.0,
+          "R": 46.0
+        },
+        {
+          "pollster": "co/efficient (R)",
+          "end": "2026-10-19",
+          "n": 678,
+          "pop": "LV",
+          "moe": 3.3,
+          "D": 49.0,
+          "R": 45.0
+        },
+        {
+          "pollster": "GS Strategy Group (R)/ New River Strategies (D)",
+          "end": "2026-10-13",
+          "n": 602,
+          "pop": "LV",
+          "moe": null,
+          "D": 54.0,
+          "R": 43.0
+        },
+        {
+          "pollster": "NPA Polling",
+          "end": "2026-10-12",
+          "n": 678,
+          "pop": "LV",
+          "moe": 3.8,
+          "D": 50.0,
+          "R": 45.0
+        },
+        {
+          "pollster": "YouGov",
+          "end": "2026-10-12",
+          "n": 2245,
+          "pop": "LV",
+          "moe": 3.1,
+          "D": 50.0,
+          "R": 44.0
+        }
+      ],
+      "money": null,
+      "prev": {
+        "year": 2022,
+        "D": 39.53,
+        "R": 58.04
+      },
+      "pres2024": 13.21,
+      "forecast": null
+    },
+    {
+      "code": "KS",
+      "name": "Kansas",
+      "office": "Governor",
+      "special": false,
+      "holder": "D",
+      "open": true,
+      "dem": "Cindy Holscher",
+      "rep": "Ty Masterson",
+      "ind": null,
+      "ratings": {
+        "cook": "Toss-up",
+        "sabato": "Lean R",
+        "inside": "Tilt R"
+      },
+      "avg": {
+        "D": 45.5,
+        "R": 47.7,
+        "source": "Decision Desk HQ",
+        "date": "2026-10-23"
+      },
+      "trend": [
+        {
+          "month": "2026-08",
+          "D": 47.0,
+          "R": 46.0
+        },
+        {
+          "month": "2026-09",
+          "D": 45.0,
+          "R": 49.2
+        },
+        {
+          "month": "2026-10",
+          "D": 45.5,
+          "R": 47.0
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "Global Strategy Group (D)",
+          "end": "2026-10-21",
+          "n": 600,
+          "pop": "LV",
+          "moe": 4.0,
+          "D": 47.0,
+          "R": 47.0
+        },
+        {
+          "pollster": "YouGov",
+          "end": "2026-10-04",
+          "n": 2255,
+          "pop": "LV",
+          "moe": 3.2,
+          "D": 44.0,
+          "R": 47.0
+        },
+        {
+          "pollster": "New York Times/Siena University",
+          "end": "2026-09-30",
+          "n": 605,
+          "pop": "LV",
+          "moe": 2.1,
+          "D": 44.0,
+          "R": 49.0
+        },
+        {
+          "pollster": "Emerson College",
+          "end": "2026-09-16",
+          "n": 750,
+          "pop": "LV",
+          "moe": 3.6,
+          "D": 44.0,
+          "R": 51.0
+        },
+        {
+          "pollster": "Global Strategy Group (D)",
+          "end": "2026-09-16",
+          "n": 800,
+          "pop": "LV",
+          "moe": 3.5,
+          "D": 49.0,
+          "R": 46.0
+        }
+      ],
+      "money": null,
+      "prev": {
+        "year": 2022,
+        "D": 49.54,
+        "R": 47.33
+      },
+      "pres2024": 16.12,
+      "forecast": null
+    },
+    {
+      "code": "MI",
+      "name": "Michigan",
+      "office": "Governor",
+      "special": false,
+      "holder": "D",
+      "open": true,
+      "dem": "Jocelyn Benson",
+      "rep": "John James",
+      "ind": null,
+      "ratings": {
+        "cook": "Lean D",
+        "sabato": "Likely D",
+        "inside": "Tilt D"
+      },
+      "avg": {
+        "D": 51.2,
+        "R": 43.9,
+        "source": "Decision Desk HQ",
+        "date": "2026-10-21"
+      },
+      "trend": [
+        {
+          "month": "2026-06",
+          "D": 51.0,
+          "R": 40.0
+        },
+        {
+          "month": "2026-07",
+          "D": 45.7,
+          "R": 40.3
+        },
+        {
+          "month": "2026-08",
+          "D": 50.8,
+          "R": 43.0
+        },
+        {
+          "month": "2026-09",
+          "D": 49.1,
+          "R": 41.5
+        },
+        {
+          "month": "2026-10",
+          "D": 49.7,
+          "R": 42.3
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "Glengariff Group",
+          "end": "2026-10-22",
+          "n": 600,
+          "pop": "LV",
+          "moe": 4.0,
+          "D": 51.0,
+          "R": 45.0
+        },
+        {
+          "pollster": "Michigan State University/YouGov",
+          "end": "2026-10-19",
+          "n": 836,
+          "pop": "LV",
+          "moe": 4.4,
+          "D": 52.0,
+          "R": 40.0
+        },
+        {
+          "pollster": "Marist University",
+          "end": "2026-10-18",
+          "n": null,
+          "pop": "LV",
+          "moe": 4.3,
+          "D": 51.0,
+          "R": 45.0
+        },
+        {
+          "pollster": "YouGov",
+          "end": "2026-10-04",
+          "n": 3949,
+          "pop": "LV",
+          "moe": 2.5,
+          "D": 48.0,
+          "R": 45.0
+        },
+        {
+          "pollster": "Mitchell Research & Communications",
+          "end": "2026-10-01",
+          "n": 682,
+          "pop": "LV",
+          "moe": 3.8,
+          "D": 46.0,
+          "R": 39.0
+        }
+      ],
+      "money": null,
+      "prev": {
+        "year": 2022,
+        "D": 54.47,
+        "R": 43.94
+      },
+      "pres2024": 1.42,
+      "forecast": null
+    },
+    {
+      "code": "NE",
+      "name": "Nebraska",
+      "office": "Governor",
+      "special": false,
+      "holder": "R",
+      "open": false,
+      "dem": "Lynne Walz",
+      "rep": "Jim Pillen",
+      "ind": null,
+      "ratings": {
+        "cook": "Lean R",
+        "sabato": "Likely R",
+        "inside": "Likely R"
+      },
+      "avg": {
+        "D": 40.5,
+        "R": 43.4,
+        "source": "Decision Desk HQ",
+        "date": "2026-10-26"
+      },
+      "trend": [
+        {
+          "month": "2026-09",
+          "D": 36.0,
+          "R": 39.5
+        },
+        {
+          "month": "2026-10",
+          "D": 41.3,
+          "R": 43.7
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "Echelon Insights (R)",
+          "end": "2026-10-23",
+          "n": 407,
+          "pop": "LV",
+          "moe": 6.3,
+          "D": 40.0,
+          "R": 47.0
+        },
+        {
+          "pollster": "Concord Public Opinion Partners (D)",
+          "end": "2026-10-18",
+          "n": 500,
+          "pop": "LV",
+          "moe": 4.4,
+          "D": 43.0,
+          "R": 40.0
+        },
+        {
+          "pollster": "National Public Affairs (R)",
+          "end": "2026-10-18",
+          "n": 598,
+          "pop": "LV",
+          "moe": 4.0,
+          "D": 41.0,
+          "R": 47.0
+        },
+        {
+          "pollster": "Global Strategy Group (D)",
+          "end": "2026-10-18",
+          "n": 800,
+          "pop": "LV",
+          "moe": 3.5,
+          "D": 39.0,
+          "R": 40.0
+        },
+        {
+          "pollster": "Public Policy Polling (D)",
+          "end": "2026-10-14",
+          "n": 571,
+          "pop": "RV",
+          "moe": 4.1,
+          "D": 43.0,
+          "R": 44.0
+        }
+      ],
+      "money": null,
+      "prev": {
+        "year": 2022,
+        "D": 35.98,
+        "R": 59.22
+      },
+      "pres2024": 20.46,
+      "forecast": null
+    },
+    {
+      "code": "NV",
+      "name": "Nevada",
+      "office": "Governor",
+      "special": false,
+      "holder": "R",
+      "open": false,
+      "dem": "Aaron Ford",
+      "rep": "Joe Lombardo",
+      "ind": null,
+      "ratings": {
+        "cook": "Toss-up",
+        "sabato": "Toss-up",
+        "inside": "Tilt R"
+      },
+      "avg": {
+        "D": 43.5,
+        "R": 44.8,
+        "source": "Decision Desk HQ",
+        "date": "2026-10-27"
+      },
+      "trend": [
+        {
+          "month": "2026-06",
+          "D": 42.0,
+          "R": 51.0
+        },
+        {
+          "month": "2026-07",
+          "D": 42.3,
+          "R": 48.7
+        },
+        {
+          "month": "2026-09",
+          "D": 42.0,
+          "R": 42.3
+        },
+        {
+          "month": "2026-10",
+          "D": 47.3,
+          "R": 45.3
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "Hart Research (D)",
+          "end": "2026-10-25",
+          "n": 950,
+          "pop": "LV",
+          "moe": 3.5,
+          "D": 49.0,
+          "R": 45.0
+        },
+        {
+          "pollster": "RedBox Research (D)",
+          "end": "2026-10-23",
+          "n": 1407,
+          "pop": "LV",
+          "moe": 3.6,
+          "D": 46.0,
+          "R": 43.0
+        },
+        {
+          "pollster": "Global Strategy Group (D)",
+          "end": "2026-10-13",
+          "n": 700,
+          "pop": "LV",
+          "moe": 3.7,
+          "D": 47.0,
+          "R": 48.0
+        },
+        {
+          "pollster": "Concord Public Opinion Partners (D)",
+          "end": "2026-09-30",
+          "n": 565,
+          "pop": "LV",
+          "moe": 4.1,
+          "D": 42.0,
+          "R": 43.0
+        },
+        {
+          "pollster": "Noble Predictive Insights",
+          "end": "2026-09-26",
+          "n": 708,
+          "pop": "LV",
+          "moe": 3.7,
+          "D": 40.0,
+          "R": 42.0
+        }
+      ],
+      "money": null,
+      "prev": {
+        "year": 2022,
+        "D": 47.3,
+        "R": 48.81
+      },
+      "pres2024": 3.1,
+      "forecast": null
+    },
+    {
+      "code": "OH",
+      "name": "Ohio",
+      "office": "Governor",
+      "special": false,
+      "holder": "R",
+      "open": true,
+      "dem": "Amy Acton",
+      "rep": "Vivek Ramaswamy",
+      "ind": null,
+      "ratings": {
+        "cook": "Lean D",
+        "sabato": "Lean D",
+        "inside": "Toss-up"
+      },
+      "avg": {
+        "D": 47.7,
+        "R": 44.8,
+        "source": "Decision Desk HQ",
+        "date": "2026-10-27"
+      },
+      "trend": [
+        {
+          "month": "2026-06",
+          "D": 47.8,
+          "R": 46.0
+        },
+        {
+          "month": "2026-08",
+          "D": 47.0,
+          "R": 47.0
+        },
+        {
+          "month": "2026-09",
+          "D": 48.0,
+          "R": 44.0
+        },
+        {
+          "month": "2026-10",
+          "D": 48.2,
+          "R": 45.3
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "RedBox Research (D)",
+          "end": "2026-10-23",
+          "n": 2998,
+          "pop": "LV",
+          "moe": 4.6,
+          "D": 48.0,
+          "R": 44.0
+        },
+        {
+          "pollster": "Echelon Insights (R)",
+          "end": "2026-10-23",
+          "n": 508,
+          "pop": "LV",
+          "moe": 5.2,
+          "D": 45.0,
+          "R": 47.0
+        },
+        {
+          "pollster": "Verasight/VoteHub",
+          "end": "2026-10-20",
+          "n": 531,
+          "pop": "LV",
+          "moe": 4.2,
+          "D": 46.0,
+          "R": 45.0
+        },
+        {
+          "pollster": "Beacon Research (D)/ Shaw & Co. Research (R)",
+          "end": "2026-10-19",
+          "n": 1592,
+          "pop": "LV",
+          "moe": 2.0,
+          "D": 50.0,
+          "R": 48.0
+        },
+        {
+          "pollster": "ActiVote",
+          "end": "2026-10-19",
+          "n": 400,
+          "pop": "LV",
+          "moe": 4.9,
+          "D": 49.0,
+          "R": 51.0
+        }
+      ],
+      "money": null,
+      "prev": {
+        "year": 2022,
+        "D": 37.38,
+        "R": 62.41
+      },
+      "pres2024": 11.21,
+      "forecast": null
+    },
+    {
+      "code": "OR",
+      "name": "Oregon",
+      "office": "Governor",
+      "special": false,
+      "holder": "D",
+      "open": false,
+      "dem": "Tina Kotek",
+      "rep": "Christine Drazan",
+      "ind": null,
+      "ratings": {
+        "cook": "Lean D",
+        "sabato": "Lean D",
+        "inside": "Lean D"
+      },
+      "avg": {
+        "D": 45.9,
+        "R": 43.9,
+        "source": "Silver Bulletin",
+        "date": "2026-10-08"
+      },
+      "trend": [
+        {
+          "month": "2026-06",
+          "D": 44.0,
+          "R": 48.0
+        },
+        {
+          "month": "2026-09",
+          "D": 44.5,
+          "R": 46.0
+        },
+        {
+          "month": "2026-10",
+          "D": 46.0,
+          "R": 43.0
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "GBAO (D)",
+          "end": "2026-10-04",
+          "n": 800,
+          "pop": "LV",
+          "moe": 3.5,
+          "D": 46.0,
+          "R": 42.0
+        },
+        {
+          "pollster": "DHM Research",
+          "end": "2026-10-01",
+          "n": 549,
+          "pop": "LV",
+          "moe": 4.0,
+          "D": 46.0,
+          "R": 44.0
+        },
+        {
+          "pollster": "DHM Research",
+          "end": "2026-09-27",
+          "n": 915,
+          "pop": "LV",
+          "moe": 3.2,
+          "D": 46.0,
+          "R": 47.0
+        },
+        {
+          "pollster": "DHM Research",
+          "end": "2026-09-09",
+          "n": 600,
+          "pop": "LV",
+          "moe": 4.0,
+          "D": 43.0,
+          "R": 45.0
+        },
+        {
+          "pollster": "Public Opinion Strategies (R)",
+          "end": "2026-06-24",
+          "n": 600,
+          "pop": "RV",
+          "moe": 4.0,
+          "D": 44.0,
+          "R": 48.0
+        }
+      ],
+      "money": null,
+      "prev": {
+        "year": 2022,
+        "D": 46.96,
+        "R": 43.54
+      },
+      "pres2024": -14.3,
+      "forecast": null
+    },
+    {
+      "code": "TX",
+      "name": "Texas",
+      "office": "Governor",
+      "special": false,
+      "holder": "R",
+      "open": false,
+      "dem": "Gina Hinojosa",
+      "rep": "Greg Abbott",
+      "ind": null,
+      "ratings": {
+        "cook": "Lean R",
+        "sabato": "Lean R",
+        "inside": "Lean R"
+      },
+      "avg": {
+        "D": 46.4,
+        "R": 49.0,
+        "source": "Decision Desk HQ",
+        "date": "2026-10-27"
+      },
+      "trend": [
+        {
+          "month": "2026-06",
+          "D": 42.0,
+          "R": 50.0
+        },
+        {
+          "month": "2026-07",
+          "D": 45.0,
+          "R": 47.8
+        },
+        {
+          "month": "2026-08",
+          "D": 44.2,
+          "R": 47.8
+        },
+        {
+          "month": "2026-09",
+          "D": 45.5,
+          "R": 48.4
+        },
+        {
+          "month": "2026-10",
+          "D": 47.0,
+          "R": 48.8
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "ActiVote",
+          "end": "2026-10-21",
+          "n": 400,
+          "pop": "LV",
+          "moe": 4.9,
+          "D": 48.0,
+          "R": 53.0
+        },
+        {
+          "pollster": "Univision/YouGov",
+          "end": "2026-10-21",
+          "n": 1000,
+          "pop": "RV",
+          "moe": 3.8,
+          "D": 46.0,
+          "R": 48.0
+        },
+        {
+          "pollster": "Verasight/VoteHub",
+          "end": "2026-10-20",
+          "n": 509,
+          "pop": "LV",
+          "moe": 4.3,
+          "D": 46.0,
+          "R": 48.0
+        },
+        {
+          "pollster": "Emerson College",
+          "end": "2026-10-19",
+          "n": 1000,
+          "pop": "LV",
+          "moe": 3.0,
+          "D": 45.0,
+          "R": 49.0
+        },
+        {
+          "pollster": "Beacon Research (D)/ Shaw & Co. Research (R)",
+          "end": "2026-10-19",
+          "n": 1398,
+          "pop": "LV",
+          "moe": 2.5,
+          "D": 47.0,
+          "R": 52.0
+        }
+      ],
+      "money": null,
+      "prev": {
+        "year": 2022,
+        "D": 43.86,
+        "R": 54.75
+      },
+      "pres2024": 13.68,
+      "forecast": null
+    },
+    {
+      "code": "WI",
+      "name": "Wisconsin",
+      "office": "Governor",
+      "special": false,
+      "holder": "D",
+      "open": true,
+      "dem": "David Crowley",
+      "rep": "Tom Tiffany",
+      "ind": null,
+      "ratings": {
+        "cook": "Toss-up",
+        "sabato": "Lean D",
+        "inside": "Toss-up"
+      },
+      "avg": {
+        "D": 46.8,
+        "R": 43.2,
+        "source": "Decision Desk HQ",
+        "date": "2026-10-17"
+      },
+      "trend": [
+        {
+          "month": "2026-07",
+          "D": 46.0,
+          "R": 43.0
+        },
+        {
+          "month": "2026-08",
+          "D": 47.8,
+          "R": 43.8
+        },
+        {
+          "month": "2026-09",
+          "D": 49.0,
+          "R": 46.0
+        },
+        {
+          "month": "2026-10",
+          "D": 47.5,
+          "R": 43.0
+        }
+      ],
+      "polls": [
+        {
+          "pollster": "YouGov",
+          "end": "2026-10-09",
+          "n": 1715,
+          "pop": "A",
+          "moe": null,
+          "D": 46.0,
+          "R": 42.0
+        },
+        {
+          "pollster": "Z to A Research (D)",
+          "end": "2026-10-01",
+          "n": 662,
+          "pop": "LV",
+          "moe": null,
+          "D": 49.0,
+          "R": 44.0
+        },
+        {
+          "pollster": "Marquette University",
+          "end": "2026-09-23",
+          "n": 692,
+          "pop": "LV",
+          "moe": 4.8,
+          "D": 49.0,
+          "R": 46.0
+        },
+        {
+          "pollster": "Marquette University",
+          "end": "2026-08-20",
+          "n": 738,
+          "pop": "LV",
+          "moe": 4.5,
+          "D": 49.0,
+          "R": 44.0
+        },
+        {
+          "pollster": "TIPP Insights (R)",
+          "end": "2026-08-18",
+          "n": 1199,
+          "pop": "LV",
+          "moe": 3.1,
+          "D": 47.0,
+          "R": 43.0
+        }
+      ],
+      "money": null,
+      "prev": {
+        "year": 2022,
+        "D": 51.15,
+        "R": 47.75
+      },
+      "pres2024": 0.86,
+      "forecast": null
+    }
+  ],
+  "houseRatings": {
+    "source": "Cook Political Report",
+    "date": "2026-10-23",
+    "counts": {
+      "Solid D": 186,
+      "Likely D": 18,
+      "Lean D": 16,
+      "Toss-up": 17,
+      "Lean R": 17,
+      "Likely R": 13,
+      "Solid R": 168
+    }
+  },
+  "houseDistricts": [
+    {
+      "code": "CA-22",
+      "state": "CA",
+      "holder": "R",
+      "incumbent": "David Valadao",
+      "dem": "Randy Villegas",
+      "rep": "David Valadao",
+      "cook": "Toss-up",
+      "house2024": 6.8,
+      "pres2024": 1.8
+    },
+    {
+      "code": "FL-14",
+      "state": "FL",
+      "holder": "D",
+      "incumbent": "Kathy Castor",
+      "dem": "Kathy Castor",
+      "rep": "Mike Beltran",
+      "cook": "Toss-up",
+      "house2024": -15.3,
+      "pres2024": 10.5
+    },
+    {
+      "code": "FL-22",
+      "state": "FL",
+      "holder": null,
+      "incumbent": null,
+      "dem": "Pia Dandiya",
+      "rep": "Casey Askar",
+      "cook": "Toss-up",
+      "house2024": null,
+      "pres2024": 10.2
+    },
+    {
+      "code": "IA-02",
+      "state": "IA",
+      "holder": "R",
+      "incumbent": null,
+      "dem": "Lindsay James",
+      "rep": "Joe Mitchell",
+      "cook": "Toss-up",
+      "house2024": 15.6,
+      "pres2024": 9.9
+    },
+    {
+      "code": "KY-06",
+      "state": "KY",
+      "holder": "R",
+      "incumbent": null,
+      "dem": "Zach Dembo",
+      "rep": "Ralph Alvarado",
+      "cook": "Toss-up",
+      "house2024": 26.8,
+      "pres2024": 15.0
+    },
+    {
+      "code": "MI-04",
+      "state": "MI",
+      "holder": "R",
+      "incumbent": "Bill Huizenga",
+      "dem": "Sean McCann",
+      "rep": "Bill Huizenga",
+      "cook": "Toss-up",
+      "house2024": 11.7,
+      "pres2024": 5.5
+    },
+    {
+      "code": "MI-07",
+      "state": "MI",
+      "holder": "R",
+      "incumbent": "Tom Barrett",
+      "dem": "William Lawrence",
+      "rep": "Tom Barrett",
+      "cook": "Toss-up",
+      "house2024": 3.7,
+      "pres2024": 1.2
+    },
+    {
+      "code": "MI-10",
+      "state": "MI",
+      "holder": "R",
+      "incumbent": null,
+      "dem": "Christina Hines",
+      "rep": "Mike Bouchard Jr.",
+      "cook": "Toss-up",
+      "house2024": 6.1,
+      "pres2024": 6.5
+    },
+    {
+      "code": "MT-01",
+      "state": "MT",
+      "holder": "R",
+      "incumbent": null,
+      "dem": "Sam Forstag",
+      "rep": "Aaron Flint",
+      "cook": "Toss-up",
+      "house2024": 7.7,
+      "pres2024": 11.5
+    },
+    {
+      "code": "NC-01",
+      "state": "NC",
+      "holder": "D",
+      "incumbent": "Don Davis",
+      "dem": "Don Davis",
+      "rep": "Laurie Buckhout",
+      "cook": "Toss-up",
+      "house2024": -1.7,
+      "pres2024": 11.5
+    },
+    {
+      "code": "NY-17",
+      "state": "NY",
+      "holder": "R",
+      "incumbent": "Mike Lawler",
+      "dem": "Cait Conley",
+      "rep": "Mike Lawler",
+      "cook": "Toss-up",
+      "house2024": 6.3,
+      "pres2024": -0.5
+    },
+    {
+      "code": "OH-07",
+      "state": "OH",
+      "holder": "R",
+      "incumbent": "Max Miller",
+      "dem": "Brian Poindexter",
+      "rep": "Max Miller",
+      "cook": "Toss-up",
+      "house2024": 15.0,
+      "pres2024": 11.0
+    },
+    {
+      "code": "OH-09",
+      "state": "OH",
+      "holder": "D",
+      "incumbent": "Marcy Kaptur",
+      "dem": "Marcy Kaptur",
+      "rep": "Derek Merrin",
+      "cook": "Toss-up",
+      "house2024": -0.7,
+      "pres2024": 10.5
+    },
+    {
+      "code": "PA-08",
+      "state": "PA",
+      "holder": "R",
+      "incumbent": "Rob Bresnahan",
+      "dem": "Paige Cognetti",
+      "rep": "Rob Bresnahan",
+      "cook": "Toss-up",
+      "house2024": 1.6,
+      "pres2024": 8.4
+    },
+    {
+      "code": "TX-15",
+      "state": "TX",
+      "holder": "R",
+      "incumbent": "Monica De La Cruz",
+      "dem": "Bobby Pulido",
+      "rep": "Monica De La Cruz",
+      "cook": "Toss-up",
+      "house2024": 14.2,
+      "pres2024": 17.8
+    },
+    {
+      "code": "TX-35",
+      "state": "TX",
+      "holder": "D",
+      "incumbent": null,
+      "dem": "Johnny Garcia",
+      "rep": "Carlos De La Cruz",
+      "cook": "Toss-up",
+      "house2024": null,
+      "pres2024": 10.4
+    },
+    {
+      "code": "VA-01",
+      "state": "VA",
+      "holder": "R",
+      "incumbent": "Rob Wittman",
+      "dem": "Shannon Taylor",
+      "rep": "Rob Wittman",
+      "cook": "Toss-up",
+      "house2024": 12.8,
+      "pres2024": 4.9
+    },
+    {
+      "code": "AK-AL",
+      "state": "AK",
+      "holder": "R",
+      "incumbent": "Nick Begich III",
+      "dem": "Eric Hafner",
+      "rep": "Nick Begich III",
+      "cook": "Lean R",
+      "house2024": 2.4,
+      "pres2024": 13.1
+    },
+    {
+      "code": "AL-02",
+      "state": "AL",
+      "holder": "D",
+      "incumbent": "Shomari Figures",
+      "dem": "Shomari Figures",
+      "rep": "Rhett Marques",
+      "cook": "Lean R",
+      "house2024": -9.2,
+      "pres2024": 14.3
+    },
+    {
+      "code": "AZ-02",
+      "state": "AZ",
+      "holder": "R",
+      "incumbent": "Eli Crane",
+      "dem": "Jonathan Nez",
+      "rep": "Eli Crane",
+      "cook": "Lean R",
+      "house2024": 9.0,
+      "pres2024": 14.9
+    },
+    {
+      "code": "CO-04",
+      "state": "CO",
+      "holder": "R",
+      "incumbent": "Lauren Boebert",
+      "dem": "Eileen Laubacher",
+      "rep": "Lauren Boebert",
+      "cook": "Lean R",
+      "house2024": 11.6,
+      "pres2024": 18.2
+    },
+    {
+      "code": "CO-05",
+      "state": "CO",
+      "holder": "R",
+      "incumbent": "Jeff Crank",
+      "dem": "Jessica Killin",
+      "rep": "Jeff Crank",
+      "cook": "Lean R",
+      "house2024": 13.8,
+      "pres2024": 9.0
+    },
+    {
+      "code": "FL-13",
+      "state": "FL",
+      "holder": "R",
+      "incumbent": "Anna Paulina Luna",
+      "dem": "Leela Gray",
+      "rep": "Anna Paulina Luna",
+      "cook": "Lean R",
+      "house2024": 9.6,
+      "pres2024": 13.3
+    },
+    {
+      "code": "FL-27",
+      "state": "FL",
+      "holder": "R",
+      "incumbent": "Mar\u00eda Elvira Salazar",
+      "dem": "Eliott Rodriguez",
+      "rep": "Mar\u00eda Elvira Salazar",
+      "cook": "Lean R",
+      "house2024": 20.8,
+      "pres2024": 14.5
+    },
+    {
+      "code": "ME-02",
+      "state": "ME",
+      "holder": "D",
+      "incumbent": null,
+      "dem": "Matthew Dunlap",
+      "rep": "Paul LePage",
+      "cook": "Lean R",
+      "house2024": -0.7,
+      "pres2024": 9.0
+    },
+    {
+      "code": "MN-01",
+      "state": "MN",
+      "holder": "R",
+      "incumbent": "Brad Finstad",
+      "dem": "Jake Johnson",
+      "rep": "Brad Finstad",
+      "cook": "Lean R",
+      "house2024": 17.1,
+      "pres2024": 12.0
+    },
+    {
+      "code": "NV-02",
+      "state": "NV",
+      "holder": "R",
+      "incumbent": null,
+      "dem": "Teresa Benitez-Thompson",
+      "rep": "David Flippo",
+      "cook": "Lean R",
+      "house2024": 18.9,
+      "pres2024": 13.9
+    },
+    {
+      "code": "NY-21",
+      "state": "NY",
+      "holder": "R",
+      "incumbent": null,
+      "dem": "Blake Gendebien",
+      "rep": "Anthony Constantino",
+      "cook": "Lean R",
+      "house2024": 24.0,
+      "pres2024": 20.6
+    },
+    {
+      "code": "OH-10",
+      "state": "OH",
+      "holder": "R",
+      "incumbent": "Mike Turner",
+      "dem": "Kristina Knickerbocker",
+      "rep": "Mike Turner",
+      "cook": "Lean R",
+      "house2024": 18.4,
+      "pres2024": 7.7
+    },
+    {
+      "code": "OH-15",
+      "state": "OH",
+      "holder": "R",
+      "incumbent": "Mike Carey",
+      "dem": "Don Leonard",
+      "rep": "Mike Carey",
+      "cook": "Lean R",
+      "house2024": 13.0,
+      "pres2024": 10.0
+    },
+    {
+      "code": "PA-01",
+      "state": "PA",
+      "holder": "R",
+      "incumbent": "Brian Fitzpatrick",
+      "dem": "Bob Harvie",
+      "rep": "Brian Fitzpatrick",
+      "cook": "Lean R",
+      "house2024": 12.8,
+      "pres2024": -0.3
+    },
+    {
+      "code": "SC-01",
+      "state": "SC",
+      "holder": "R",
+      "incumbent": null,
+      "dem": "Nancy Lacore",
+      "rep": "Jenny Costa Honeycutt",
+      "cook": "Lean R",
+      "house2024": 16.6,
+      "pres2024": 13.0
+    },
+    {
+      "code": "TX-23",
+      "state": "TX",
+      "holder": "R",
+      "incumbent": null,
+      "dem": "Katy Padilla Stout",
+      "rep": "Brandon Herrera",
+      "cook": "Lean R",
+      "house2024": 24.6,
+      "pres2024": 14.8
+    },
+    {
+      "code": "WI-01",
+      "state": "WI",
+      "holder": "R",
+      "incumbent": "Bryan Steil",
+      "dem": "Mitchell Berman",
+      "rep": "Bryan Steil",
+      "cook": "Lean R",
+      "house2024": 10.2,
+      "pres2024": 4.5
+    },
+    {
+      "code": "AZ-01",
+      "state": "AZ",
+      "holder": "R",
+      "incumbent": null,
+      "dem": "Amish Shah",
+      "rep": "Jay Feely",
+      "cook": "Lean D",
+      "house2024": 3.8,
+      "pres2024": 3.1
+    },
+    {
+      "code": "AZ-06",
+      "state": "AZ",
+      "holder": "R",
+      "incumbent": "Juan Ciscomani",
+      "dem": "JoAnna Mendoza",
+      "rep": "Juan Ciscomani",
+      "cook": "Lean D",
+      "house2024": 2.5,
+      "pres2024": 0.7
+    },
+    {
+      "code": "CA-48",
+      "state": "CA",
+      "holder": "R",
+      "incumbent": null,
+      "dem": "Marni von Wilpert",
+      "rep": "Jim Desmond",
+      "cook": "Lean D",
+      "house2024": 18.6,
+      "pres2024": -3.3
+    },
+    {
+      "code": "CO-08",
+      "state": "CO",
+      "holder": "R",
+      "incumbent": "Gabe Evans",
+      "dem": "Manny Rutinel",
+      "rep": "Gabe Evans",
+      "cook": "Lean D",
+      "house2024": 0.7,
+      "pres2024": 1.8
+    },
+    {
+      "code": "FL-25",
+      "state": "FL",
+      "holder": "D",
+      "incumbent": "Jared Moskowitz",
+      "dem": "Jared Moskowitz",
+      "rep": "Scott Singer",
+      "cook": "Lean D",
+      "house2024": -9.0,
+      "pres2024": 9.1
+    },
+    {
+      "code": "IA-01",
+      "state": "IA",
+      "holder": "R",
+      "incumbent": "Mariannette Miller-Meeks",
+      "dem": "Christina Bohannan",
+      "rep": "Mariannette Miller-Meeks",
+      "cook": "Lean D",
+      "house2024": 0.2,
+      "pres2024": 8.4
+    },
+    {
+      "code": "IA-03",
+      "state": "IA",
+      "holder": "R",
+      "incumbent": "Zach Nunn",
+      "dem": "Sarah Trone Garriott",
+      "rep": "Zach Nunn",
+      "cook": "Lean D",
+      "house2024": 3.8,
+      "pres2024": 4.4
+    },
+    {
+      "code": "NC-11",
+      "state": "NC",
+      "holder": "R",
+      "incumbent": null,
+      "dem": "Jamie Ager",
+      "rep": "Jennifer Balkcom",
+      "cook": "Lean D",
+      "house2024": 13.5,
+      "pres2024": 9.5
+    },
+    {
+      "code": "NJ-07",
+      "state": "NJ",
+      "holder": "R",
+      "incumbent": "Thomas Kean Jr.",
+      "dem": "Rebecca Bennett",
+      "rep": "Thomas Kean Jr.",
+      "cook": "Lean D",
+      "house2024": 5.4,
+      "pres2024": 1.1
+    },
+    {
+      "code": "NM-02",
+      "state": "NM",
+      "holder": "D",
+      "incumbent": "Gabe Vasquez",
+      "dem": "Gabe Vasquez",
+      "rep": "Greg Cunningham",
+      "cook": "Lean D",
+      "house2024": -4.2,
+      "pres2024": 1.8
+    },
+    {
+      "code": "PA-07",
+      "state": "PA",
+      "holder": "R",
+      "incumbent": "Ryan Mackenzie",
+      "dem": "Bob Brooks",
+      "rep": "Ryan Mackenzie",
+      "cook": "Lean D",
+      "house2024": 1.0,
+      "pres2024": 3.2
+    },
+    {
+      "code": "PA-10",
+      "state": "PA",
+      "holder": "R",
+      "incumbent": "Scott Perry",
+      "dem": "Janelle Stelson",
+      "rep": "Scott Perry",
+      "cook": "Lean D",
+      "house2024": 1.3,
+      "pres2024": 5.2
+    },
+    {
+      "code": "TX-34",
+      "state": "TX",
+      "holder": "D",
+      "incumbent": "Vicente Gonzalez",
+      "dem": "Vicente Gonzalez",
+      "rep": "Eric Flores",
+      "cook": "Lean D",
+      "house2024": -2.6,
+      "pres2024": 10.1
+    },
+    {
+      "code": "VA-02",
+      "state": "VA",
+      "holder": "R",
+      "incumbent": "Jen Kiggans",
+      "dem": "Elaine Luria",
+      "rep": "Jen Kiggans",
+      "cook": "Lean D",
+      "house2024": 3.8,
+      "pres2024": 0.2
+    },
+    {
+      "code": "WA-03",
+      "state": "WA",
+      "holder": "D",
+      "incumbent": "Marie Gluesenkamp Perez",
+      "dem": "Marie Gluesenkamp Perez",
+      "rep": "John Braun",
+      "cook": "Lean D",
+      "house2024": -3.9,
+      "pres2024": 3.3
+    },
+    {
+      "code": "WI-03",
+      "state": "WI",
+      "holder": "R",
+      "incumbent": "Derrick Van Orden",
+      "dem": "Rebecca Cooke",
+      "rep": "Derrick Van Orden",
+      "cook": "Lean D",
+      "house2024": 2.7,
+      "pres2024": 7.3
+    }
+  ],
+  "house2024Closest": [
+    {
+      "code": "CA-13",
+      "party": "D",
+      "votes": 187,
+      "points": 0.09
+    },
+    {
+      "code": "IA-01",
+      "party": "R",
+      "votes": 799,
+      "points": 0.19
+    },
+    {
+      "code": "CA-45",
+      "party": "D",
+      "votes": 653,
+      "points": 0.21
+    },
+    {
+      "code": "OH-09",
+      "party": "D",
+      "votes": 2382,
+      "points": 0.63
+    },
+    {
+      "code": "ME-02",
+      "party": "D",
+      "votes": 2706,
+      "points": 0.69
+    },
+    {
+      "code": "CO-08",
+      "party": "R",
+      "votes": 2449,
+      "points": 0.73
+    },
+    {
+      "code": "PA-07",
+      "party": "R",
+      "votes": 4062,
+      "points": 1.01
+    },
+    {
+      "code": "PA-10",
+      "party": "R",
+      "votes": 5133,
+      "points": 1.26
+    },
+    {
+      "code": "PA-08",
+      "party": "R",
+      "votes": 6252,
+      "points": 1.62
+    },
+    {
+      "code": "NC-01",
+      "party": "D",
+      "votes": 6307,
+      "points": 1.68
+    },
+    {
+      "code": "NE-02",
+      "party": "R",
+      "votes": 5829,
+      "points": 1.85
+    },
+    {
+      "code": "OH-13",
+      "party": "D",
+      "votes": 8542,
+      "points": 2.21
+    },
+    {
+      "code": "NY-19",
+      "party": "D",
+      "votes": 8357,
+      "points": 2.22
+    },
+    {
+      "code": "NY-04",
+      "party": "D",
+      "votes": 8625,
+      "points": 2.29
+    },
+    {
+      "code": "AK-AL",
+      "party": "R",
+      "votes": 7876,
+      "points": 2.45
+    }
+  ],
+  "genericBallot": {
+    "source": "Silver Bulletin",
+    "points": [
+      {
+        "date": "2026-01-01",
+        "D": 47.1,
+        "R": 42.3
+      },
+      {
+        "date": "2026-01-15",
+        "D": 47.0,
+        "R": 42.0
+      },
+      {
+        "date": "2026-02-01",
+        "D": 47.7,
+        "R": 42.1
+      },
+      {
+        "date": "2026-02-15",
+        "D": 47.7,
+        "R": 42.3
+      },
+      {
+        "date": "2026-03-01",
+        "D": 48.0,
+        "R": 42.5
+      },
+      {
+        "date": "2026-03-15",
+        "D": 47.8,
+        "R": 42.8
+      },
+      {
+        "date": "2026-04-01",
+        "D": 48.0,
+        "R": 42.5
+      },
+      {
+        "date": "2026-04-15",
+        "D": 48.0,
+        "R": 42.3
+      },
+      {
+        "date": "2026-05-01",
+        "D": 48.2,
+        "R": 42.3
+      },
+      {
+        "date": "2026-05-15",
+        "D": 48.2,
+        "R": 41.9
+      },
+      {
+        "date": "2026-06-01",
+        "D": 48.6,
+        "R": 41.5
+      },
+      {
+        "date": "2026-06-15",
+        "D": 48.0,
+        "R": 41.7
+      },
+      {
+        "date": "2026-07-01",
+        "D": 48.1,
+        "R": 41.9
+      },
+      {
+        "date": "2026-07-15",
+        "D": 48.0,
+        "R": 41.9
+      },
+      {
+        "date": "2026-08-01",
+        "D": 48.4,
+        "R": 41.9
+      },
+      {
+        "date": "2026-08-15",
+        "D": 48.2,
+        "R": 41.5
+      },
+      {
+        "date": "2026-09-01",
+        "D": 48.3,
+        "R": 41.6
+      },
+      {
+        "date": "2026-09-15",
+        "D": 49.1,
+        "R": 41.7
+      },
+      {
+        "date": "2026-10-01",
+        "D": 50.0,
+        "R": 41.1
+      },
+      {
+        "date": "2026-10-15",
+        "D": 50.0,
+        "R": 41.1
+      },
+      {
+        "date": "2026-10-27",
+        "D": 51.0,
+        "R": 42.2
+      }
+    ]
+  }
+}

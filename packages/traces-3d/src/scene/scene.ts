@@ -74,6 +74,8 @@ export class Scene3D {
     this.id = id;
     this.viewport = viewport;
     this.layout = layout;
+    // `chart.addObject(object, { subplot: id })` anchors objects with it.
+    viewport.dataTransform = layout.transform;
     this.#layoutCamera = cameraOf(full['camera']);
     this.camera = copyCamera(this.#layoutCamera);
     this.initial = {
@@ -98,6 +100,7 @@ export class Scene3D {
     const full = fullLayout[this.id] as Record<string, unknown>;
     if (layout && layout !== this.layout) {
       this.layout = layout;
+      this.viewport.dataTransform = layout.transform;
       if (this.#committedZoom !== 1) {
         this.orthoZoom /= this.#committedZoom;
         this.#committedZoom = 1;

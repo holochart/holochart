@@ -4,14 +4,18 @@
  * the `holochart-docs` Pages project. Deploy with `npx wrangler deploy` from this directory; see
  * docs/release/docs-hosting.md.
  */
-import { proxyDocs } from './proxy.js';
+import { serveHolochart } from './sharing.js';
 
 export default {
   /**
    * @param {Request} request
-   * @param {{ DOCS_ORIGIN?: string }} env
+   * @param {import('./sharing.js').SharingEnv} env
+   * @param {{waitUntil: (task: Promise<unknown>) => void}} ctx
    */
-  fetch(request, env) {
-    return proxyDocs(request, env.DOCS_ORIGIN || undefined);
+  fetch(request, env, ctx) {
+    return serveHolochart(request, env, fetch, {
+      cache: /** @type {CacheStorage & {default?: Cache}} */ (caches).default,
+      waitUntil: (task) => ctx.waitUntil(task),
+    });
   },
 };

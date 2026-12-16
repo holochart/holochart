@@ -11,6 +11,7 @@ import {
   createResourceManager,
   createTextPrimitive,
   dedicatedContextCount,
+  reserveWebGLContext,
   GpuPicker,
   LinePrimitive,
   MarkerSet,
@@ -1056,69 +1057,91 @@ async function createInstance(
   mode: Mode,
   extra: InstanceOptions = {},
 ): Promise<Instance> {
+  const releaseMapContext = reserveWebGLContext('map');
   const container = document.createElement('div');
   container.style.cssText = 'position:absolute;inset:0';
   parent.appendChild(container);
-  const map = new maplibre.Map({
-    container,
-    style: offlineStyle(basemap, data, { globe: options.globe, native: mode === 'native' }),
-    center: extra.center ?? [SITE.lon, SITE.lat],
-    zoom: extra.zoom ?? 1.5,
-    maxPitch: 85,
-    fadeDuration: 0,
-    renderWorldCopies: true,
-    attributionControl: { compact: false, customAttribution: 'Basemap: Natural Earth' },
-    canvasContextAttributes: {
-      antialias: options.aa,
-      preserveDrawingBuffer: extra.preserveDrawingBuffer ?? false,
-    },
-  });
-  stage = 'map load';
-  const loaded = await Promise.race([map.once('load').then(() => true), timeout(15000, false)]);
-  if (!loaded) throw new Error('MapLibre did not fire `load` within 15 s (worker not started?)');
-  const gl = map.getCanvas().getContext('webgl2');
-  if (!gl) throw new Error('The map canvas has no WebGL2 context');
+  let cleanupMap: MapLibreMap | null = null;
+  let cleanupHosted: HostedLayer | null = null;
+  let cleanupOverlay: OverlayLayer | null = null;
+  try {
+    const map = (cleanupMap = new maplibre.Map({
+      container,
+      style: offlineStyle(basemap, data, { globe: options.globe, native: mode === 'native' }),
+      center: extra.center ?? [SITE.lon, SITE.lat],
+      zoom: extra.zoom ?? 1.5,
+      maxPitch: 85,
+      fadeDuration: 0,
+      renderWorldCopies: true,
+      attributionControl: { compact: false, customAttribution: 'Basemap: Natural Earth' },
+      canvasContextAttributes: {
+        antialias: options.aa,
+        preserveDrawingBuffer: extra.preserveDrawingBuffer ?? false,
+      },
+    }));
+    map.once('remove', releaseMapContext);
+    stage = 'map load';
+    const loaded = await Promise.race([map.once('load').then(() => true), timeout(15000, false)]);
+    if (!loaded) throw new Error('MapLibre did not fire `load` within 15 s (worker not started?)');
+    const gl = map.getCanvas().getContext('webgl2');
+    if (!gl) throw new Error('The map canvas has no WebGL2 context');
 
-  const log = newDrawLog();
-  const hosted =
-    mode === 'custom' || mode === 'both' ? createHostedLayer(map, data, options, log) : null;
-  hosted?.add();
-  const overlay =
-    mode === 'overlay' || mode === 'both' ? createOverlayLayer(map, data, options, log) : null;
-  const overlayGl = (): WebGL2RenderingContext | null =>
-    overlay ? (overlay.root.renderer.getContext() as WebGL2RenderingContext) : null;
+    const log = newDrawLog();
+    const hosted = (cleanupHosted =
+      mode === 'custom' || mode === 'both' ? createHostedLayer(map, data, options, log) : null);
+    hosted?.add();
+    const overlay = (cleanupOverlay =
+      mode === 'overlay' || mode === 'both' ? createOverlayLayer(map, data, options, log) : null);
+    const overlayGl = (): WebGL2RenderingContext | null =>
+      overlay ? (overlay.root.three.renderer.getContext() as WebGL2RenderingContext) : null;
 
-  const instance: Instance = {
-    map,
-    gl,
-    log,
-    hosted,
-    overlay,
-    container,
-    drawSync() {
-      map.redraw();
-      if (overlay && options.sync === 'raf') overlay.draw();
-    },
-    syncGpu() {
-      syncGL(gl);
-      const other = overlayGl();
-      if (other) syncGL(other);
-    },
-    destroy() {
-      overlay?.destroy();
-      hosted?.remove();
-      map.remove();
-      container.remove();
-    },
-  };
-  stage = 'first idle';
-  await waitIdle(map, 5000);
-  stage = 'text ready';
-  const texts = [overlay?.parts.text, hosted?.parts?.text].filter((t) => !!t);
-  await Promise.race([Promise.all(texts.map((t) => t.ready)), timeout(5000, null)]);
-  stage = 'first frame';
-  instance.drawSync();
-  return instance;
+    const instance: Instance = {
+      map,
+      gl,
+      log,
+      hosted,
+      overlay,
+      container,
+      drawSync() {
+        map.redraw();
+        if (overlay && options.sync === 'raf') overlay.draw();
+      },
+      syncGpu() {
+        syncGL(gl);
+        const other = overlayGl();
+        if (other) syncGL(other);
+      },
+      destroy() {
+        overlay?.destroy();
+        hosted?.remove();
+        map.remove();
+        container.remove();
+      },
+    };
+    stage = 'first idle';
+    await waitIdle(map, 5000);
+    stage = 'text ready';
+    const texts = [overlay?.parts.text, hosted?.parts?.text].filter((t) => !!t);
+    await Promise.race([Promise.all(texts.map((t) => t.ready)), timeout(5000, null)]);
+    stage = 'first frame';
+    instance.drawSync();
+    return instance;
+  } catch (error) {
+    for (const dispose of [
+      () => cleanupOverlay?.destroy(),
+      () => cleanupHosted?.remove(),
+      () => cleanupMap?.remove(),
+    ]) {
+      try {
+        dispose();
+      } catch (cleanupError) {
+        console.warn('Map initialization cleanup failed', cleanupError);
+      }
+    }
+    container.remove();
+    releaseMapContext();
+    throw error;
+  }
 }
 
 // ---- readback and the red/blue reference measurement -----------------------------------------
@@ -1152,7 +1175,7 @@ function readGl(gl: WebGL2RenderingContext): Pixels {
 
 function readOverlay(overlay: OverlayLayer): Pixels {
   const root = overlay.root;
-  if (!root.shared) return readGl(root.renderer.getContext() as WebGL2RenderingContext);
+  if (!root.shared) return readGl(root.three.renderer.getContext() as WebGL2RenderingContext);
   const context = root.canvas.getContext('2d')!;
   const image = context.getImageData(0, 0, root.canvas.width, root.canvas.height);
   return {
@@ -1565,7 +1588,8 @@ async function perfTest(instance: Instance, page: SpikePage): Promise<void> {
   }
   await waitIdle(map, 3000);
   if (hosted) hosted.diag.resetMs = hosted.diag.drawMs = hosted.diag.frames = 0;
-  const overlayGl = overlay && !overlay.root.shared ? overlay.root.renderer.getContext() : null;
+  const overlayGl =
+    overlay && !overlay.root.shared ? overlay.root.three.renderer.getContext() : null;
   if (overlay && overlayGl) overlay.gpuTimer = createGpuTimer(overlayGl as WebGL2RenderingContext);
   const run = await runFrames(
     4000,
@@ -2172,7 +2196,7 @@ async function lossTest(instance: Instance, data: Dataset, page: SpikePage): Pro
   // The overlay's own context goes and comes back: the map must not notice.
   if (overlay && !overlay.root.shared) {
     const root = overlay.root;
-    const ext = root.renderer.getContext().getExtension('WEBGL_lose_context');
+    const ext = root.three.renderer.getContext().getExtension('WEBGL_lose_context');
     const wasLost = new Promise<boolean>((resolve) => {
       const off = root.on('contextlost', () => {
         off();
@@ -2357,7 +2381,7 @@ async function diagTest(instance: Instance, data: Dataset, page: SpikePage): Pro
     result['mapSamples'] = gl.getParameter(gl.SAMPLES) as number;
   }
   if (instance.overlay && !instance.overlay.root.shared) {
-    const other = instance.overlay.root.renderer.getContext();
+    const other = instance.overlay.root.three.renderer.getContext();
     result['overlayContextAttributes'] = other.getContextAttributes();
     result['overlaySamples'] = other.getParameter(other.SAMPLES) as number;
   }

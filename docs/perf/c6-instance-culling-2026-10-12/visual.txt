@@ -1,0 +1,21 @@
+[WebServer] (node:34269) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:34274) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 10 tests using 1 worker
+
+(node:34290) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [chromium-swiftshader] › tests/visual/visual.spec.ts:105:3 › bar3d/colorscale (2.7s)
+  ✓   2 [chromium-swiftshader] › tests/visual/visual.spec.ts:105:3 › bar3d/materials (3.9s)
+  ✓   3 [chromium-swiftshader] › tests/visual/visual.spec.ts:105:3 › bar3d/matrix (1.9s)
+  ✓   4 [chromium-swiftshader] › tests/visual/visual.spec.ts:105:3 › bar3d/numeric-grid (1.7s)
+  ✓   5 [chromium-swiftshader] › tests/visual/visual.spec.ts:105:3 › bar3d/stacked (1.8s)
+  ✓   6 [chromium-swiftshader] › tests/visual/visual.spec.ts:105:3 › cone/abc-flow (2.3s)
+  ✓   7 [chromium-swiftshader] › tests/visual/visual.spec.ts:105:3 › cone/anchor (2.1s)
+  ✓   8 [chromium-swiftshader] › tests/visual/visual.spec.ts:105:3 › cone/basic (2.3s)
+  ✓   9 [chromium-swiftshader] › tests/visual/visual.spec.ts:105:3 › cone/colorscale (2.1s)
+  ✓  10 [chromium-swiftshader] › tests/visual/visual.spec.ts:105:3 › cone/sizemode (1.9s)
+
+  10 passed (24.3s)

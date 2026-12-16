@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 
 /**
@@ -184,4 +185,190 @@ test.describe('the graph layout worker', () => {
     const again = await layout(page, SMALL);
     expect(again.thread).toBe('worker');
   });
+});
+
+test('uses the standalone packaged worker under a strict same-origin CSP without blob workers', async ({
+  page,
+}) => {
+  const csp =
+    "default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self' ws:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'";
+  await page.route('**/*', async (route) => {
+    const request = route.request();
+    if (
+      request.resourceType() !== 'document' &&
+      !/\/(?:layout|link-index)-worker\.js$/.test(new URL(request.url()).pathname)
+    )
+      return route.continue();
+    const response = await route.fetch();
+    await route.fulfill({
+      response,
+      headers: { ...response.headers(), 'content-security-policy': csp },
+    });
+  });
+  await open(page);
+  const file = `/@fs/${path.resolve(import.meta.dirname, '../../packages/traces-graph/dist/layout-worker.js')}`;
+  await page.evaluate(
+    (url) => (window as unknown as HookWindow).__graphWorker.workerUrl(url),
+    file,
+  );
+  const result = await layout(page, { ...SMALL, compare: true, draw: false });
+  expect(result.thread).toBe('worker');
+  expect(result.equalsMain).toBe(true);
+  const spatial = await page.evaluate(
+    async (url) => {
+      const { graphSpatialInWorker } = (await import(
+        /* @vite-ignore */ url
+      )) as typeof import('../../packages/traces-graph/src/worker/client.ts');
+      const x = new Float64Array([1, 2, 3]),
+        y = new Float64Array([4, 5, 6]);
+      const prepared = await graphSpatialInWorker({
+        x,
+        y,
+        hidden: new Uint8Array([0, 1, 0]),
+        halfWidth: new Float64Array([2, 999, 3]),
+        halfHeight: new Float64Array([1, 999, 1]),
+      });
+      return {
+        ids: Array.from(prepared.points.ids),
+        maxHalf: prepared.maxHalf,
+        attached: x.byteLength === 24 && y.byteLength === 24,
+      };
+    },
+    `/@fs/${path.resolve(import.meta.dirname, '../../packages/traces-graph/src/worker/client.ts')}`,
+  );
+  expect(spatial).toEqual({ ids: [0, 2], maxHalf: 3, attached: true });
+  const links = await page.evaluate(
+    async (root) => {
+      const { createChart } = (await import(
+        /* @vite-ignore */ `${root}/holochart/src/index.ts`
+      )) as typeof import('../../packages/holochart/src/index.ts');
+      const { currentLinks } = (await import(
+        /* @vite-ignore */ `${root}/traces-graph/src/graph/links.ts`
+      )) as typeof import('../../packages/traces-graph/src/graph/links.ts');
+      const { linkIndices } = (await import(
+        /* @vite-ignore */ `${root}/traces-graph/src/graph/link-index.ts`
+      )) as typeof import('../../packages/traces-graph/src/graph/link-index.ts');
+      const { showFrame } = (await import(
+        /* @vite-ignore */ `${root}/traces-graph/src/graph/frame.ts`
+      )) as typeof import('../../packages/traces-graph/src/graph/frame.ts');
+      const { graphHoverPoints } = (await import(
+        /* @vite-ignore */ `${root}/traces-graph/src/graph/hover.ts`
+      )) as typeof import('../../packages/traces-graph/src/graph/hover.ts');
+      const container = document.body.appendChild(document.createElement('div'));
+      const count = 520;
+      const chart = createChart(container, {
+        data: [
+          {
+            type: 'graph',
+            arrangement: 'preset',
+            node: {
+              x: Array.from({ length: 2 * count }, (_, i) => (i % 2) * 10),
+              y: Array.from({ length: 2 * count }, (_, i) => (i < 2 ? 0 : 100 + (i >> 1))),
+              textposition: 'none',
+            },
+            link: {
+              source: Array.from({ length: count }, (_, i) => 2 * i),
+              target: Array.from({ length: count }, (_, i) => 2 * i + 1),
+              arrow: { end: true },
+            },
+          },
+        ],
+        layout: {
+          width: 500,
+          height: 400,
+          xaxis: { range: [-2, 12], visible: false },
+          yaxis: { visible: false },
+          showlegend: false,
+        },
+        config: { worker: true },
+      });
+      const current = () => {
+        const transform = chart.subplots.get('xy')!.transform;
+        const calc = chart.getCalcdata(
+          0,
+        ) as import('../../packages/traces-graph/src/graph/calc.ts').GraphCalc;
+        return currentLinks(calc, chart.fullData[0]!, transform.scaleX, transform.scaleY);
+      };
+      async function waitForGrid(previous?: ReturnType<typeof current>) {
+        const deadline = performance.now() + 8_000;
+        while (performance.now() < deadline) {
+          const drawn = current();
+          if (drawn && drawn !== previous && linkIndices.has(drawn.geometry)) return drawn;
+          await new Promise(requestAnimationFrame);
+        }
+        throw new Error(
+          current()
+            ? 'The chart did not adopt the grid for its drawn links'
+            : 'The test could not read the view’s current link geometry',
+        );
+      }
+      async function move(dy: number, width: number) {
+        const calc = chart.getCalcdata(
+          0,
+        ) as import('../../packages/traces-graph/src/graph/calc.ts').GraphCalc;
+        showFrame(calc, {
+          x: calc.x,
+          y: calc.y.map((y) => y + dy),
+          hidden: calc.hidden,
+          routes: calc.routes,
+        });
+        await chart.restyle({ 'link.width': width });
+        const drawn = current();
+        if (!drawn?.stamp) throw new Error('The view did not draw the moving frame');
+        const subplot = chart.subplots.get('xy')!;
+        const { transform } = subplot;
+        const xl = 5,
+          yl = calc.y[0]! + dy;
+        const hit = graphHoverPoints(
+          calc,
+          chart.fullData[0]!,
+          {
+            mode: 'closest',
+            distance: 10,
+            xl,
+            yl,
+            px: xl * transform.scaleX + transform.offsetX,
+            py: yl * transform.scaleY + transform.offsetY,
+          },
+          { fullLayout: chart.fullLayout!, xaxis: subplot.xaxis, yaxis: subplot.yaxis, transform },
+        )[0];
+        return { hit: [hit?.kind, hit?.pointIndex], prepared: linkIndices.has(drawn.geometry) };
+      }
+      try {
+        await chart.ready;
+        const first = await waitForGrid();
+        await chart.relayout({ 'xaxis.range': [-2, 20] });
+        const zoomed = await waitForGrid(first);
+        const nearby = await move(0.5, 2);
+        const distant = await move(60, 3);
+        const refreshed = await waitForGrid(zoomed);
+        return {
+          attached: first.geometry.x.byteLength > 0 && zoomed.geometry.y.byteLength > 0,
+          first: [...linkIndices.get(first.geometry)!.near(5, 0, 0.05, 0.05)],
+          zoomed: [...linkIndices.get(zoomed.geometry)!.near(5, 0, 0.05, 0.05)],
+          nearby,
+          distant,
+          refreshed: [...linkIndices.get(refreshed.geometry)!.near(5, 60, 0.05, 0.05)],
+        };
+      } finally {
+        chart.destroy();
+        container.remove();
+      }
+    },
+    `/@fs${path.resolve(import.meta.dirname, '../../packages')}`,
+  );
+  expect(links).toEqual({
+    attached: true,
+    first: [0],
+    zoomed: [0],
+    nearby: { hit: ['link', 0], prepared: true },
+    distant: { hit: ['link', 0], prepared: false },
+    refreshed: [0],
+  });
+  expect(page.workers().some((worker) => worker.url().includes('dist/link-index-worker.js'))).toBe(
+    true,
+  );
+  expect(layoutWorkers(page)).toHaveLength(1);
+  expect(layoutWorkers(page)[0]).toContain('dist/layout-worker.js');
+  expect(await warnings(page)).toEqual([]);
 });

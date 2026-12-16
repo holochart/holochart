@@ -130,13 +130,13 @@ export type ChoroplethTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & {
    */
   reversescale?: boolean;
   /**
-   * Show a colorbar for this colorscale (drawn by the colorbar component, plan E5.3).
+   * Show a colorbar for this colorscale (drawn by the colorbar component).
    *
    * @defaultValue `true`
    */
   showscale?: boolean;
   /**
-   * The colorbar of this colorscale (plan E5.3).
+   * The colorbar of this colorscale.
    */
   colorbar?: Colorbar;
   /**
@@ -403,6 +403,64 @@ export interface ScattergeoTraceLine {
    * @defaultValue `0.15`
    */
   lift?: number;
+  /**
+   * On a 3D globe, particles streaming along every segment of the line from its first point to its second, with fading trails (backlog V3-C2, a Holochart extra). Off unless `line.flow` is set (`flow: {}` turns them on); ignored on a flat projection. They pass behind the globe with their arcs, and hold still under `prefers-reduced-motion: reduce` (or `config.a11y.reducedMotion`).
+   */
+  flow?: ScattergeoTraceLineFlow;
+}
+
+/**
+ * On a 3D globe, particles streaming along every segment of the line from its first point to its second, with fading trails (backlog V3-C2, a Holochart extra). Off unless `line.flow` is set (`flow: {}` turns them on); ignored on a flat projection. They pass behind the globe with their arcs, and hold still under `prefers-reduced-motion: reduce` (or `config.a11y.reducedMotion`).
+ */
+export interface ScattergeoTraceLineFlow {
+  /**
+   * Particles on each segment of the line; 0 draws none.
+   *
+   * Range: 0 – 64
+   *
+   * @defaultValue `3`
+   */
+  count?: number;
+  /**
+   * Particle speed along the arcs, in degrees of the globe per second (a route across the Atlantic takes about two seconds); 0 holds them still.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `30`
+   */
+  speed?: number;
+  /**
+   * Particle diameter in CSS px.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `4`
+   */
+  size?: number;
+  /**
+   * Dots fading behind each particle, so it reads as a streak along its arc; 0 draws the particle alone.
+   *
+   * Range: 0 – 16
+   *
+   * @defaultValue `6`
+   */
+  trail?: number;
+  /**
+   * Particle color. Default: `line.color`.
+   */
+  color?: string;
+  /**
+   * Particle opacity.
+   *
+   * Range: 0 – 1
+   *
+   * @defaultValue `1`
+   */
+  opacity?: number;
+  /**
+   * Freeze the particles where they are this many seconds into the animation: a still frame, e.g. for image export and visual tests. Default: the particles move.
+   */
+  time?: number;
 }
 
 /**
@@ -444,13 +502,13 @@ export interface ScattergeoTraceMarker {
    */
   cmid?: number;
   /**
-   * Show a colorbar for this colorscale (drawn by the colorbar component, plan E5.3).
+   * Show a colorbar for this colorscale (drawn by the colorbar component).
    *
    * @defaultValue `false`
    */
   showscale?: boolean;
   /**
-   * The colorbar of this colorscale (plan E5.3).
+   * The colorbar of this colorscale.
    */
   colorbar?: Colorbar;
   /**
@@ -1172,9 +1230,45 @@ export interface ScattergeoTraceMarker {
    */
   angle?: PerPointNumber;
   /**
+   * Holochart extension. Draw the markers as point density instead: the number of points under each pixel, binned on the GPU and coloured on a log scale from one point to the densest pixel in view. `'auto'` switches between density and markers as zooming changes the points per pixel (see `aggregatethreshold`); `'density'` always aggregates; `'hexbin'` always aggregates into hexagons of `aggregatesize`; `'kde'` draws a 2D kernel density estimate, the counts smoothed by a Gaussian of `aggregatesize` px on the GPU and coloured on a linear scale; `false` (the default) always draws markers. Colours come from `colorscale` when set, else from a ramp of the marker colour. Cartesian scatter above 16,777,216 points pages its GPU positions, keeps `'auto'` in density mode, and does not pick individual points.
+   *
+   * @defaultValue `false`
+   */
+  aggregate?: 'auto' | 'density' | 'hexbin' | 'kde' | false;
+  /**
+   * Holochart extension. With `aggregate: 'hexbin'`, the hexagons' radius (centre to corner) in CSS px; with `aggregate: 'kde'`, the Gaussian kernel's standard deviation (the bandwidth) in CSS px. Either keeps its size on screen as you zoom, so zooming in resolves finer detail in data units.
+   *
+   * Minimum: 2
+   *
+   * @defaultValue `10`
+   */
+  aggregatesize?: number;
+  /**
+   * Holochart extension. With `aggregate: 'auto'`, points in view per CSS px of plot area above which markers are drawn as density. Zooming back in switches to markers below half this value, except in paged Cartesian scatter.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `1`
+   */
+  aggregatethreshold?: number;
+  /**
    * Marker outline.
    */
   line?: ScatterTraceMarkerLine;
+  /**
+   * Reference for marker rotation. Use screen up, projected geographic north, or the incoming great-circle direction from the previous point.
+   *
+   * @defaultValue `"up"`
+   */
+  angleref?: 'up' | 'north' | 'previous';
+  /**
+   * Move each marker back from its data point by this many CSS pixels along its angle.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `0`
+   */
+  standoff?: PerPointNumber;
 }
 
 /**

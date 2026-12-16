@@ -80,6 +80,17 @@ import type { FullGeoLayout, GeoScope } from './types.ts';
 
 type Pair = readonly [number, number];
 
+// Their projected outline is not centered on the projected equator. A full-world view needs
+// the sphere's own outline and the offset that d3's fit computes for it.
+const ASYMMETRIC_WORLD = new Set([
+  'albers',
+  'bonne',
+  'collignon',
+  'conic equal area',
+  'conic equidistant',
+  'hill',
+]);
+
 /**
  * Which of Plotly's three interactions a map has (`createGeoZoom` in plotly.js `zoom.js`):
  * `'scoped'` pans and zooms, `'clipped'` rotates in longitude and latitude, `'unclipped'` rotates
@@ -555,16 +566,23 @@ export class GeoView {
       near(lonRange[1], rotation.lon + 90) &&
       near(latRange[0], rotation.lat - 90) &&
       near(latRange[1], rotation.lat + 90);
-    const rangeBox: GeoGeometryObjects = hemisphere
-      ? { type: 'Sphere' }
-      : makeRangeBox(lonRange, latRange);
+    const wholeOutline =
+      !scoped &&
+      !fitted &&
+      ASYMMETRIC_WORLD.has(type) &&
+      near(lonRange[0], rotation.lon - 180) &&
+      near(lonRange[1], rotation.lon + 180) &&
+      near(latRange[0], rotation.lat - 90) &&
+      near(latRange[1], rotation.lat + 90);
+    const rangeBox: GeoGeometryObjects =
+      hemisphere || wholeOutline ? { type: 'Sphere' } : makeRangeBox(lonRange, latRange);
     const extent: [[number, number], [number, number]] = [
       [0, 0],
       [width, height],
     ];
     projection.fitExtent(extent, rangeBox);
     let b = projectedBounds(projection, rangeBox);
-    if (!hemisphere && !isFit(projection, b) && width > 0 && height > 0) {
+    if (!hemisphere && !wholeOutline && !isFit(projection, b) && width > 0 && height > 0) {
       // Plotly's range box of a clipped world map has its sides `half - CLIP_PAD` from the
       // rotation's centre, and the clip circle has that radius: at `rotation.lat` 0 they touch, at
       // one point each. d3 then finds the circle inside the box (the fit Plotly means), or misses
@@ -601,16 +619,21 @@ export class GeoView {
     const maxscale = finite(projLayout.maxscale) ? Math.max(0, projLayout.maxscale) : Infinity;
     this.scaleExtent = [Math.min(minscale, maxscale), Math.max(minscale, maxscale)];
 
-    // The middle of the bounds becomes the translate point, so `center` is drawn there.
+    // Keep an explicit center (including one written back by a pan) at the midpoint.
+    // Only the default center keeps the offset that fits the full asymmetric outline.
     const mid: [number, number] = [(b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2];
     this.bounds = { x0: b[0][0], y0: height - b[1][1], x1: b[1][0], y1: height - b[0][1] };
     this.midPoint = [mid[0], height - mid[1]];
-    projection.scale(fitScale * scale).translate(mid);
+    let translate = mid;
+    if (wholeOutline && near(center.lon, rotation.lon) && near(center.lat, rotation.lat)) {
+      const [x, y] = projection.translate();
+      translate = [mid[0] + (x - mid[0]) * scale, mid[1] + (y - mid[1]) * scale];
+    }
+    projection.scale(fitScale * scale).translate(translate);
 
     // Albers USA has no `center`: move the translate point so that `layout.center` is drawn in the
     // middle. Where the composite clips the centre away (a pan left the country), the projection
     // of the contiguous states places it, which is also what `invert` used to find that centre.
-    let translate = mid;
     if (this.#lower48) {
       const lonlat: [number, number] = [center.lon, center.lat];
       const at = projection(lonlat) ?? this.#lower48.scale(fitScale * scale).translate(mid)(lonlat);

@@ -32,10 +32,12 @@ import type {
   TraceView,
 } from '@mk7s/holochart-runtime';
 import { sceneMeshLighting } from '../scene/lighting-attributes.ts';
+import { sceneClip } from '../scene/clip.ts';
 import { sceneOf } from '../scene/layout-defaults.ts';
 import { registerScenePickable, unregisterScenePickable } from '../scene/pick.ts';
 import { acquireScene, type Scene3D } from '../scene/scene.ts';
 import type { Mesh3dCalc } from './calc.ts';
+import { clipContour } from './clip-contour.ts';
 import { cssColors, numbersOf, traceColorMapping } from './colors.ts';
 import {
   contourField,
@@ -154,6 +156,7 @@ export class Mesh3dView implements TraceView<Mesh3dCalc> {
       ctx.add(this.#mesh, scene.viewport);
       this.#offRig = scene.useLightRig(this.#mesh);
     } else if (full || plan?.style) this.#mesh.update(this.#meshData(calc));
+    else this.#mesh.update({ clip: sceneClip(scene.layout) });
     this.#mesh.object.renderOrder = ctx.index;
     this.#mesh.setTransform(scene.transform);
     registerScenePickable(scene, this.#mesh, ctx.index);
@@ -205,6 +208,7 @@ export class Mesh3dView implements TraceView<Mesh3dCalc> {
     return {
       positions,
       origin,
+      clip: sceneClip(this.#scene!.layout),
       indices: calc.triangles,
       normals: null,
       normalScale: [...calc.dataScale],
@@ -256,7 +260,10 @@ export class Mesh3dView implements TraceView<Mesh3dCalc> {
     };
     if (hit) {
       this.#field ??= contourField(this.#ctx.trace, calc);
-      line = isoSegments(calc, this.#field, contourLevel(this.#field, calc, hit));
+      line = clipContour(
+        isoSegments(calc, this.#field, contourLevel(this.#field, calc, hit)),
+        sceneClip(scene.layout),
+      );
     }
     this.#contour.update({ ...line, color: style.color, width: style.width });
     this.#contour.setTransform(scene.transform);

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { circularLayout } from './circular.ts';
 import { gridLayout } from './grid.ts';
-import { GRAPH_ARRANGEMENTS, registerGraphLayout, resolveGraphLayout } from './index.ts';
+import { GRAPH_ARRANGEMENTS, resolveGraphLayout } from './index.ts';
 import { degrees, maxExtent, nodeOrder } from './order.ts';
 import { presetLayout } from './preset.ts';
 import type { GraphLayout, LayoutGraph } from './types.ts';
@@ -173,7 +173,9 @@ describe('the layout table', () => {
     expect(GRAPH_ARRANGEMENTS).toContain('custom');
   });
 
-  it('runs a registered layout for custom, until it is removed', () => {
+  it('runs a registered layout for custom, until it is removed', async () => {
+    vi.resetModules();
+    const { registerGraphLayout, resolveGraphLayout } = await import('./index.ts');
     const layout: GraphLayout<{ at: number }> = (g, o) => ({
       x: new Float64Array(g.nodes).fill(o.at),
       y: new Float64Array(g.nodes),
@@ -196,7 +198,10 @@ describe('the layout table', () => {
     expect(warn).toHaveBeenCalledTimes(1);
   });
 
-  it('falls back to circular for a missing layout, warning once per name', () => {
+  it('falls back to circular for a missing layout, warning once per name', async () => {
+    vi.resetModules();
+    const { resolveGraphLayout } = await import('./index.ts');
+    const { circularLayout } = await import('./circular.ts');
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const missing = resolveGraphLayout('custom', 'test-nobody');
     expect(missing).toMatchObject({

@@ -172,8 +172,11 @@ describe('react with layout.transition (E7.3)', () => {
   it('interpolates numbers frame by frame and ends exactly on the new figure', async () => {
     const c = await make(base([1, 2, 3]));
     const log = events(c, ANIMATION_EVENTS);
+    const reacted = vi.fn();
+    c.on('plotly_react', reacted);
     let settled = false;
-    const done = c.react(base([5, 6, 7])).then(() => (settled = true));
+    const next = base([5, 6, 7]);
+    const done = c.react(next).then(() => (settled = true));
     await flush();
     expect(log).toEqual(['transitioning']);
     // Progress 0 is drawn first: the old values.
@@ -181,11 +184,13 @@ describe('react with layout.transition (E7.3)', () => {
     await steps(5); // 80 ms of 160: halfway
     expect(Array.from(last().y as ArrayLike<number>)).toEqual([3, 4, 5]);
     expect(settled).toBe(false);
+    expect(reacted).not.toHaveBeenCalled();
     await steps(6);
     await done;
     expect(last().y).toEqual([5, 6, 7]);
     expect(c.data[0]).toEqual(base([5, 6, 7]).data[0]);
     expect(log).toEqual(['transitioning', 'transitioned']);
+    expect(reacted).toHaveBeenCalledExactlyOnceWith(next);
   });
 
   it('interpolates attributes flagged animatable in the schema (trace opacity)', async () => {
@@ -197,6 +202,27 @@ describe('react with layout.transition (E7.3)', () => {
     await steps(10);
     expect(c.fullData[0]!['opacity']).toBe(0.5);
   });
+
+  it.each([false, true])(
+    'retains the host template color throughout a data transition (untrusted=%s)',
+    async (untrusted) => {
+      t.container.style.setProperty('--accent', '#123456');
+      const template = { data: { blobs: [{ marker: { color: 'var(--accent)' } }] } };
+      const themed = (y: number[]) => {
+        const figure = base(y);
+        return { ...figure, layout: { ...figure.layout, template }, config: { untrusted } };
+      };
+      const c = await make(themed([1, 2, 3]));
+      expect(last().color).toBe('rgb(18, 52, 86)');
+      const done = c.react(themed([5, 6, 7]));
+      await flush();
+      await steps(5);
+      expect(Array.from(last().y as ArrayLike<number>)).toEqual([3, 4, 5]);
+      expect(last().color).toBe('rgb(18, 52, 86)');
+      await steps(6);
+      await done;
+    },
+  );
 
   it('eases with the easing given', async () => {
     const c = await make(base([0, 0, 0]));
@@ -273,6 +299,31 @@ describe('react with layout.transition (E7.3)', () => {
     expect(c.fullLayout!['yaxis']).toMatchObject({ range: [0, 20] });
     await steps(10);
     expect(c.fullLayout!['yaxis']).toMatchObject({ range: [0, 10] });
+  });
+
+  it('starts an axis range that an interrupted transition still held from where it jumped', async () => {
+    const figure = (y: number[], range: number[], ordering?: 'traces first') => ({
+      data: [{ type: 'blobs', x: [0, 1], y }],
+      layout: {
+        transition: { duration: 160, easing: 'linear' as const, ...(ordering ? { ordering } : {}) },
+        yaxis: { range },
+      },
+    });
+    const c = await make(figure([1, 2], [0, 20]));
+    // 'traces first': the range stays at 0–20 while the traces move…
+    void c.react(figure([5, 6], [0, 10], 'traces first'));
+    await flush();
+    await steps(5);
+    expect(c.fullLayout!['yaxis']).toMatchObject({ range: [0, 20] });
+    // …and a new transition interrupts before it moved: the range was never drawn at 0–10, but
+    // the input jumped there, so the new transition starts from 0–10, not from the drawn 0–20.
+    const done = c.react(figure([5, 6], [0, 30]));
+    await flush();
+    await steps(5);
+    expect(c.fullLayout!['yaxis']).toMatchObject({ range: [0, 20] });
+    await steps(15);
+    await done;
+    expect(c.fullLayout!['yaxis']).toMatchObject({ range: [0, 30] });
   });
 
   it('snaps with prefers-reduced-motion, and without animatable changes emits nothing', async () => {
@@ -413,6 +464,39 @@ describe('frames and animate (E7.4)', () => {
     await done;
     expect(log).toEqual(['transitioned', 'animated']);
     expect(last().y).toEqual([3, 3]);
+  });
+
+  it('a new animation ends one whose last frame is still settling, with animated first', async () => {
+    const c = await make(figure());
+    const log = events(c, ['animated', 'animating']);
+    const slow = {
+      frame: { duration: 160 },
+      transition: { duration: 160, easing: 'linear' as const },
+    };
+    const first = c.animate(['c'], slow);
+    await flush();
+    await steps(9);
+    // As above: the frame's time is up, its transition's last pass has not drawn yet.
+    t.scheduler.step();
+    t.scheduler.step();
+    expect(log).toEqual(['animating']);
+    const second = c.animate(['a'], fast);
+    await flush();
+    expect(log.slice(0, 3)).toEqual(['animating', 'animated', 'animating']);
+    await steps(10);
+    await Promise.all([first, second]);
+    expect(log.at(-1)).toBe('animated');
+    expect(last().y).toEqual([1, 1]);
+  });
+
+  it('addFrames takes no frames as nothing to add, and rejects anything but a list', async () => {
+    const c = await make(figure());
+    await c.addFrames(null as never);
+    expect(c.frames).toHaveLength(3);
+    await expect(c.addFrames({ name: 'x' } as never)).rejects.toThrow(
+      'addFrames failure: frameList must be an Array of frame definitions',
+    );
+    expect(c.frames).toHaveLength(3);
   });
 
   it('names a group with a string, frames with a list; reverse; unknown names reject', async () => {

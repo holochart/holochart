@@ -55,6 +55,7 @@ vi.mock('@mk7s/holochart-render', async (importOriginal) => {
 function fakeRenderer(): WebGLRenderer {
   const noop = (): void => {};
   return {
+    isWebGLRenderer: true,
     domElement: document.createElement('canvas'),
     autoClear: true,
     info: { autoReset: true, reset: noop },

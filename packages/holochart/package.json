@@ -20,15 +20,27 @@
   "sideEffects": [
     "./src/index.ts",
     "./src/geo.ts",
+    "./src/map.ts",
     "./src/graph.ts",
+    "./src/decisiontree.ts",
+    "./src/distributions.ts",
+    "./src/plotly.ts",
     "./src/bundle-2d.ts",
     "./src/iife.ts",
     "./src/iife-3d.ts",
+    "./src/iife-geo.ts",
+    "./src/iife-element.ts",
     "./dist/index.js",
     "./dist/geo.js",
+    "./dist/map.js",
     "./dist/graph.js",
+    "./dist/decisiontree.js",
+    "./dist/distributions.js",
+    "./dist/plotly.js",
     "./dist/holochart.iife.min.js",
-    "./dist/holochart-3d.iife.min.js"
+    "./dist/holochart-3d.iife.min.js",
+    "./dist/holochart-geo.iife.min.js",
+    "./dist/holochart-element.iife.min.js"
   ],
   "repository": {
     "type": "git",
@@ -46,11 +58,35 @@
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     },
+    "./share": {
+      "source": "./src/share.ts",
+      "types": "./dist/share.d.ts",
+      "import": "./dist/share.js",
+      "default": "./dist/share.js"
+    },
+    "./element": {
+      "source": "./src/element.ts",
+      "types": "./dist/element.d.ts",
+      "import": "./dist/element.js",
+      "default": "./dist/element.js"
+    },
+    "./link": {
+      "source": "./src/link.ts",
+      "types": "./dist/link.d.ts",
+      "import": "./dist/link.js",
+      "default": "./dist/link.js"
+    },
     "./geo": {
       "source": "./src/geo.ts",
       "types": "./dist/geo.d.ts",
       "import": "./dist/geo.js",
       "default": "./dist/geo.js"
+    },
+    "./map": {
+      "source": "./src/map.ts",
+      "types": "./dist/map.d.ts",
+      "import": "./dist/map.js",
+      "default": "./dist/map.js"
     },
     "./graph": {
       "source": "./src/graph.ts",
@@ -58,8 +94,30 @@
       "import": "./dist/graph.js",
       "default": "./dist/graph.js"
     },
+    "./decisiontree": {
+      "source": "./src/decisiontree.ts",
+      "types": "./dist/decisiontree.d.ts",
+      "import": "./dist/decisiontree.js",
+      "default": "./dist/decisiontree.js"
+    },
+    "./distributions": {
+      "source": "./src/distributions.ts",
+      "types": "./dist/distributions.d.ts",
+      "import": "./dist/distributions.js",
+      "default": "./dist/distributions.js"
+    },
+    "./plotly": {
+      "source": "./src/plotly.ts",
+      "types": "./dist/plotly.d.ts",
+      "import": "./dist/plotly.js",
+      "default": "./dist/plotly.js"
+    },
     "./holochart.iife.min.js": "./dist/holochart.iife.min.js",
     "./holochart-3d.iife.min.js": "./dist/holochart-3d.iife.min.js",
+    "./holochart-geo.iife.min.js": "./dist/holochart-geo.iife.min.js",
+    "./holochart-element.iife.min.js": "./dist/holochart-element.iife.min.js",
+    "./holochart-geo-base-50m.json": "./dist/holochart-geo-base-50m.json",
+    "./holochart-geo-extras-50m.json": "./dist/holochart-geo-extras-50m.json",
     "./fonts/*": "./dist/fonts/*",
     "./global": {
       "types": "./global.d.ts"
@@ -76,7 +134,7 @@
     "THIRD_PARTY_NOTICES.md"
   ],
   "scripts": {
-    "build": "tsdown",
+    "build": "tsdown && node scripts/compress-scripts.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
@@ -92,6 +150,7 @@
     "@mk7s/holochart-traces-geo": "workspace:*",
     "@mk7s/holochart-traces-graph": "workspace:*",
     "@mk7s/holochart-traces-hier": "workspace:*",
+    "@mk7s/holochart-traces-map": "workspace:*",
     "@mk7s/holochart-traces-sci": "workspace:*",
     "@mk7s/holochart-traces-stats": "workspace:*"
   },
@@ -119,18 +178,57 @@
         "import": "./dist/index.js",
         "default": "./dist/index.js"
       },
+      "./share": {
+        "types": "./dist/share.d.ts",
+        "import": "./dist/share.js",
+        "default": "./dist/share.js"
+      },
+      "./element": {
+        "types": "./dist/element.d.ts",
+        "import": "./dist/element.js",
+        "default": "./dist/element.js"
+      },
+      "./link": {
+        "types": "./dist/link.d.ts",
+        "import": "./dist/link.js",
+        "default": "./dist/link.js"
+      },
       "./geo": {
         "types": "./dist/geo.d.ts",
         "import": "./dist/geo.js",
         "default": "./dist/geo.js"
+      },
+      "./map": {
+        "types": "./dist/map.d.ts",
+        "import": "./dist/map.js",
+        "default": "./dist/map.js"
       },
       "./graph": {
         "types": "./dist/graph.d.ts",
         "import": "./dist/graph.js",
         "default": "./dist/graph.js"
       },
+      "./decisiontree": {
+        "types": "./dist/decisiontree.d.ts",
+        "import": "./dist/decisiontree.js",
+        "default": "./dist/decisiontree.js"
+      },
+      "./distributions": {
+        "types": "./dist/distributions.d.ts",
+        "import": "./dist/distributions.js",
+        "default": "./dist/distributions.js"
+      },
+      "./plotly": {
+        "types": "./dist/plotly.d.ts",
+        "import": "./dist/plotly.js",
+        "default": "./dist/plotly.js"
+      },
       "./holochart.iife.min.js": "./dist/holochart.iife.min.js",
       "./holochart-3d.iife.min.js": "./dist/holochart-3d.iife.min.js",
+      "./holochart-geo.iife.min.js": "./dist/holochart-geo.iife.min.js",
+      "./holochart-element.iife.min.js": "./dist/holochart-element.iife.min.js",
+      "./holochart-geo-base-50m.json": "./dist/holochart-geo-base-50m.json",
+      "./holochart-geo-extras-50m.json": "./dist/holochart-geo-extras-50m.json",
       "./fonts/*": "./dist/fonts/*",
       "./global": {
         "types": "./global.d.ts"

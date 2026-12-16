@@ -125,6 +125,13 @@ function coerceMarker(
     supplyColorscaleDefaults(markerIn, ctx.coerce, 'marker.', { inTrace: true, showscale: true });
   }
   ctx.coerce('marker.maxdisplayed');
+  const aggregate = ctx.coerce('marker.aggregate');
+  if (aggregate === 'auto') ctx.coerce('marker.aggregatethreshold');
+  if (aggregate === 'hexbin' || aggregate === 'kde') ctx.coerce('marker.aggregatesize');
+  // Density colours follow a colorscale even when the marker colour is a single colour.
+  if (aggregate && markerIn?.['colorscale'] !== undefined && !hasColorscale(markerIn)) {
+    ctx.coerce('marker.colorscale');
+  }
 
   // A line with a different color than the markers outlines them (Plotly).
   let mlc = DEFAULT_LINE;
@@ -329,6 +336,7 @@ function coerceText(ctx: TraceDefaultsContext): void {
 /**
  * Supply scatter defaults. Sets `_length` (the point count) for calc. Attributes of modes that are
  * off are not coerced, so they don't show in `fullData` (Plotly semantics).
+ * @internal
  */
 export function supplyScatterDefaults(
   traceIn: Readonly<Record<string, unknown>>,

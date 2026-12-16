@@ -8,6 +8,7 @@
  */
 
 // Contracts (E22.1, E22.3)
+export type { CalcScratch, CalcArray, CalcArrayConstructor } from './worker/array-pool.ts';
 export type {
   AxisInfo,
   CalcContext,
@@ -38,6 +39,8 @@ export type {
   LegendIconContext,
   LegendItem,
   LayoutTween,
+  LayoutTweenContext,
+  FlatMorph,
   TraceDescription,
   TraceInsight,
   SeriesInsight,
@@ -62,6 +65,7 @@ export type {
   TraceCellRef,
   TraceExtremes,
   TraceModule,
+  SyncTraceModule,
   TracePlotContext,
   TraceRenderer,
   TraceUpdatePlan,
@@ -91,6 +95,19 @@ export type {
 // Chart (E7.1, E4.1, E4.3)
 export { Chart, createChart, getChart, STACK_GROUPS } from './chart.ts';
 export { WebGLUnavailableError } from './fallback.ts';
+// Streaming writer (V3-S2)
+export { streamTrace } from './stream-writer.ts';
+export type { AddObjectOptions, ChartObject, ObjectHit } from './pipeline/objects.ts';
+export type {
+  MessageSource,
+  PipeOptions,
+  StreamColumns,
+  StreamMessage,
+  StreamPoint,
+  StreamSubscription,
+  TraceStream,
+  TraceStreamOptions,
+} from './stream-writer.ts';
 export type { ChartOptions, ChartThree, FigurePatch } from './chart.ts';
 export {
   addFrames,
@@ -144,7 +161,12 @@ export type {
 } from './anim/types.ts';
 
 // Raster export (E18.1)
-export type { DownloadImageOptions, ImageFormat, ToImageOptions } from './export/types.ts';
+export type {
+  DownloadImageOptions,
+  ExportPainter,
+  ImageFormat,
+  ToImageOptions,
+} from './export/types.ts';
 
 // Accessibility (E17.1)
 export {
@@ -157,6 +179,26 @@ export {
 } from './a11y/text.ts';
 export { MAX_TABLE_ROWS } from './a11y/describe.ts';
 export type { ChartDescription, DescribedTable } from './a11y/describe.ts';
+export type {
+  BinsFacts,
+  BoxesFacts,
+  ChartInsights,
+  ChartView,
+  GridCell,
+  GridFacts,
+  HoveredPoint,
+  PricesFacts,
+  SeriesFacts,
+  SeriesPoint,
+  SharesFacts,
+  TraceFacts,
+  TraceInsights,
+  Valued,
+  ValueFacts,
+} from './a11y/insights.ts';
+
+// Rich text as DOM, for traces that draw DOM (ADR-030)
+export { appendRichText } from './fx/richtext.ts';
 
 // JSON (E18.3)
 export { chartToJSON, figureFromJSON, fromJSON } from './json.ts';
@@ -176,6 +218,7 @@ export {
   selectionsOf,
 } from './fx/selections.ts';
 export type { FullSelection } from './fx/selections.ts';
+export { providePagedSelectionEvents, type PagedSelectionEvents } from './fx/selection-event.ts';
 export { createLatestQueue } from './fx/queue.ts';
 export type { LatestQueue } from './fx/queue.ts';
 export { DRAW_DRAGMODES, fxComponent, fxLayoutAttributes, isDrawDragmode } from './fx/settings.ts';
@@ -197,3 +240,12 @@ export type {
   StreamUpdate,
   TraceIndices,
 } from './plan.ts';
+
+export type { RendererHandle, ThreeWebGLBackend } from '@mk7s/holochart-render';
+
+export { coordinateSelectionContains } from './fx/coordinate-frame.ts';
+
+export type { CoordinateFrame, FrameCoordinates, PixelSelectionRegion } from './contracts.ts';
+export { provideA11yFeatures } from './a11y/features.ts';
+export type { A11yFeatures } from './a11y/features.ts';
+export { provideRasterExport } from './export/raster-loader.ts';

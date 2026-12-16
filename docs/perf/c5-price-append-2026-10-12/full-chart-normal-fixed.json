@@ -1,0 +1,148 @@
+{
+  "date": "2026-10-13T04:02:17.327Z",
+  "options": {
+    "count": 100000,
+    "samples": 20,
+    "type": "candlestick",
+    "autorange": false,
+    "diagnostics": false
+  },
+  "scope": "Full extendTraces call through chart readiness; includes defaults, calc, extremes, layout and drawing. Debug phase timings include suspended waits. No GPU timer or gl.finish is used.",
+  "conditions": {
+    "viewport": [640, 400],
+    "dpr": 1,
+    "rangeslider": false,
+    "interactive": true,
+    "debug": false,
+    "backend": "native"
+  },
+  "machine": {
+    "cpu": "Apple M1 Max",
+    "os": "darwin",
+    "arch": "arm64",
+    "browser": "153.0.8010.12",
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)"
+  },
+  "summary": {
+    "callMs": {
+      "median": 0.09999990463256836,
+      "p95": 0.10000014305114746,
+      "max": 0.10000014305114746
+    },
+    "readyMs": {
+      "median": 83.79999995231628,
+      "p95": 97.59999990463257,
+      "max": 114.20000004768372
+    },
+    "under2ms": false
+  },
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+  "first": {
+    "callMs": 1,
+    "readyMs": 135.5,
+    "passes": []
+  },
+  "warm": [
+    {
+      "callMs": 0.10000014305114746,
+      "readyMs": 114.20000004768372,
+      "passes": []
+    },
+    {
+      "callMs": 0.09999990463256836,
+      "readyMs": 97.59999990463257,
+      "passes": []
+    },
+    {
+      "callMs": 0,
+      "readyMs": 89.80000019073486,
+      "passes": []
+    },
+    {
+      "callMs": 0,
+      "readyMs": 88.5,
+      "passes": []
+    },
+    {
+      "callMs": 0.10000014305114746,
+      "readyMs": 83.70000004768372,
+      "passes": []
+    },
+    {
+      "callMs": 0.09999990463256836,
+      "readyMs": 87,
+      "passes": []
+    },
+    {
+      "callMs": 0,
+      "readyMs": 76.79999995231628,
+      "passes": []
+    },
+    {
+      "callMs": 0,
+      "readyMs": 84,
+      "passes": []
+    },
+    {
+      "callMs": 0,
+      "readyMs": 78,
+      "passes": []
+    },
+    {
+      "callMs": 0.09999990463256836,
+      "readyMs": 83.5,
+      "passes": []
+    },
+    {
+      "callMs": 0,
+      "readyMs": 76.89999985694885,
+      "passes": []
+    },
+    {
+      "callMs": 0.10000014305114746,
+      "readyMs": 81.79999995231628,
+      "passes": []
+    },
+    {
+      "callMs": 0,
+      "readyMs": 83.79999995231628,
+      "passes": []
+    },
+    {
+      "callMs": 0.10000014305114746,
+      "readyMs": 78.10000014305115,
+      "passes": []
+    },
+    {
+      "callMs": 0,
+      "readyMs": 83.09999990463257,
+      "passes": []
+    },
+    {
+      "callMs": 0.10000014305114746,
+      "readyMs": 77.40000009536743,
+      "passes": []
+    },
+    {
+      "callMs": 0,
+      "readyMs": 82.70000004768372,
+      "passes": []
+    },
+    {
+      "callMs": 0.10000014305114746,
+      "readyMs": 84.20000004768372,
+      "passes": []
+    },
+    {
+      "callMs": 0.09999990463256836,
+      "readyMs": 85.89999985694885,
+      "passes": []
+    },
+    {
+      "callMs": 0,
+      "readyMs": 97.39999985694885,
+      "passes": []
+    }
+  ],
+  "length": 100021
+}

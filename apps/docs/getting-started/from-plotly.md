@@ -66,6 +66,30 @@ Holochart.purge(el);
 With a script tag, `window.Holochart` takes the place of `window.Plotly`; see
 [Installation](./installation#use-a-script-tag-cdn).
 
+### Or change only the import
+
+`@mk7s/holochart/plotly` is a `Plotly` object with plotly.js's calling conventions, for code you
+would rather not touch:
+
+```ts
+// import Plotly from 'plotly.js-dist-min';
+import Plotly from '@mk7s/holochart/plotly';
+
+const config = { responsive: true };
+const gd = await Plotly.newPlot('chart', data, layout, config);
+gd.on('plotly_click', (event: { points: { x: unknown }[] }) => console.log(event.points[0]?.x));
+await Plotly.relayout(gd, { 'xaxis.range': [0, 5] });
+Plotly.Plots.resize(gd);
+```
+
+It takes an element or its id, resolves to the element, and gives the element Plotly's `on`,
+`once`, `removeListener` and `removeAllListeners`, and read-only `data`, `layout`, `_fullData`,
+`_fullLayout` and `_context`. It also has `Plotly.validate`, `Plotly.Plots.resize` and
+`Plotly.Fx`. It registers the full bundle, as `import '@mk7s/holochart'` does. What it cannot
+change is the rest of this page: the figure differences, the [missing features](#what-is-missing)
+and the [default look](#default-look). Other private members of the graph div, such as
+`gd._fullLayout._size` set by code, are not there.
+
 Three things changed:
 
 - **The element is an element.** Plotly also accepts the element's `id` as a string. Holochart
@@ -119,9 +143,9 @@ Differences:
 
 ## What to change in the figure
 
-- **`scattergl` and `scatterpolargl`**: rename them to `scatter` and `scatterpolar`. Every
-  Holochart trace is drawn on the GPU, so there is no separate WebGL trace type. A trace with an
-  unknown type is hidden, with a warning in the console that names the nearest type.
+- **`scattergl` and `scatterpolargl`**: leave them as they are. Holochart draws them with
+  `scatter` and `scatterpolar`. The console groups unsupported trace types and ignored
+  attributes into one warning for the imported figure.
 - **`Date` objects**: Holochart shows a `Date` at its UTC time; Plotly shows it at the browser's
   local time. Date strings without a UTC offset are read the same way in both, without a time
   zone; Holochart converts a string with an offset (`Z`, `+01:00`) to UTC. If your data are

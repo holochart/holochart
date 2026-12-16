@@ -10,7 +10,7 @@ type Builders = {
 };
 
 /**
- * `TraceModule.a11y` of a trace of this package (backlog S2.14, G10): loads the package's
+ * `SyncTraceModule.a11y` of a trace of this package (backlog S2.14, G10): loads the package's
  * accessibility chunk on first use and builds the trace's parts from the functions they need.
  * Those are handed over, not imported by the chunk, so the chunk shares no module with the
  * package: an app's bundler adds no shared chunk for it, and a bundle with one trace of the

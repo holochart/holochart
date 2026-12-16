@@ -11,7 +11,10 @@
  * anchor at GL's origin, so viewport, scissor and `gl_FragCoord` maths are the same as on a
  * dedicated canvas.
  */
-import type { WebGLRenderer, WebGLRendererParameters } from 'three';
+import type { RendererDriver, RendererFactory, RendererParameters } from './renderer-driver.ts';
+import { ownRendererTextures } from './texture-ownership.ts';
+import { disposeSafely } from './dispose.ts';
+import { createBudgetedRenderer } from './context-budget.ts';
 
 /**
  * How many roots get a context of their own under `shared: 'auto'` before later ones share.
@@ -20,7 +23,7 @@ import type { WebGLRenderer, WebGLRendererParameters } from 'three';
  */
 export const MAX_DEDICATED_CONTEXTS = 4;
 
-export type RendererFactory = (parameters: WebGLRendererParameters) => WebGLRenderer;
+export type { RendererFactory } from './renderer-driver.ts';
 
 /** What a shared renderer needs to know about a root that draws through it. */
 export interface SharedClient {
@@ -30,17 +33,7 @@ export interface SharedClient {
   contextRestored(): void;
 }
 
-let dedicated = 0;
-
-/** Live roots that own a WebGL context (those created with holochart's default renderer). */
-export function dedicatedContextCount(): number {
-  return dedicated;
-}
-
-/** @internal */
-export function trackDedicatedContext(delta: 1 | -1): void {
-  dedicated = Math.max(0, dedicated + delta);
-}
+export { dedicatedContextCount } from './context-budget.ts';
 
 const presenting = new WeakMap<object, HTMLCanvasElement>();
 
@@ -49,26 +42,34 @@ const presenting = new WeakMap<object, HTMLCanvasElement>();
  * `renderer.domElement` otherwise. Use it instead of `renderer.domElement` for anything that needs
  * the visible element (visibility observers, layout).
  */
-export function presentedCanvas(renderer: Pick<WebGLRenderer, 'domElement'>): HTMLCanvasElement {
+export function presentedCanvas(renderer: {
+  readonly domElement: HTMLCanvasElement;
+}): HTMLCanvasElement {
   return presenting.get(renderer) ?? renderer.domElement;
 }
 
 export class SharedRenderer {
-  readonly renderer: WebGLRenderer;
+  readonly renderer: RendererDriver;
   /** The renderer's own canvas; never in the document. */
   readonly canvas: HTMLCanvasElement;
 
   readonly #clients = new Set<SharedClient>();
   readonly #onEmpty: () => void;
+  readonly #releaseContext: () => void;
   // Drawing-buffer size (device px) and pixel ratio last given to the renderer.
   #width = 0;
   #height = 0;
   #pixelRatio = 0;
 
-  constructor(renderer: WebGLRenderer, onEmpty: () => void) {
-    this.renderer = renderer;
+  constructor(
+    renderer: RendererDriver,
+    onEmpty: () => void,
+    releaseContext: () => void = () => {},
+  ) {
+    this.renderer = ownRendererTextures(renderer);
     this.canvas = renderer.domElement;
     this.#onEmpty = onEmpty;
+    this.#releaseContext = releaseContext;
     renderer.autoClear = false;
     renderer.info.autoReset = false;
     this.canvas.addEventListener('webglcontextlost', this.#onContextLost, false);
@@ -91,17 +92,16 @@ export class SharedRenderer {
     this.canvas.removeEventListener('webglcontextlost', this.#onContextLost, false);
     this.canvas.removeEventListener('webglcontextrestored', this.#onContextRestored, false);
     const renderer = this.renderer;
-    try {
+    disposeSafely(() => {
       renderer.renderLists.dispose();
       renderer.dispose();
-    } catch (error) {
-      console.warn('[holochart] disposing GPU resources failed:', error);
-    }
+    });
     try {
       renderer.forceContextLoss();
     } catch {
       // Extension unavailable; the context is released on GC.
     }
+    this.#releaseContext();
   }
 
   /**
@@ -157,7 +157,7 @@ const pools = new WeakMap<RendererFactory, Map<string, SharedRenderer>>();
  * client is removed. Throws what the factory throws (no WebGL2).
  */
 export function acquireSharedRenderer(
-  parameters: WebGLRendererParameters,
+  parameters: RendererParameters,
   factory: RendererFactory,
 ): SharedRenderer {
   let pool = pools.get(factory);
@@ -166,7 +166,8 @@ export function acquireSharedRenderer(
   let shared = pool.get(key);
   if (!shared) {
     const members = pool;
-    shared = new SharedRenderer(factory(parameters), () => members.delete(key));
+    const allocation = createBudgetedRenderer(factory, parameters, 'shared');
+    shared = new SharedRenderer(allocation.renderer, () => members.delete(key), allocation.release);
     pool.set(key, shared);
   }
   return shared;

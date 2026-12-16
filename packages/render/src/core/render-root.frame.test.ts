@@ -2,14 +2,22 @@
 import { Object3D, type WebGLRenderer } from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Primitive } from '../types.ts';
-import { createRenderRoot, type RenderRootOptions } from './render-root.ts';
+import { createRenderRoot as makeRoot, type RenderRootOptions } from './render-root.ts';
 import { createFakeScheduler } from './test-utils.ts';
+
+const roots: ReturnType<typeof makeRoot>[] = [];
+function createRenderRoot(container: HTMLElement, options: RenderRootOptions) {
+  const root = makeRoot(container, options);
+  roots.push(root);
+  return root;
+}
 
 /** Records the renderer calls the root makes; no WebGL involved (as in render-root.test.ts). */
 function createFakeRenderer() {
   const canvas = document.createElement('canvas');
   const calls: string[] = [];
   const renderer = {
+    isWebGLRenderer: true,
     domElement: canvas,
     autoClear: true,
     info: { autoReset: true, reset: vi.fn() },
@@ -84,6 +92,7 @@ beforeEach(() => {
   vi.stubGlobal('ResizeObserver', FakeResizeObserver);
 });
 afterEach(() => {
+  for (const root of roots.splice(0)) root.destroy();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   document.body.innerHTML = '';

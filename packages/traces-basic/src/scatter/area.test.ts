@@ -9,7 +9,8 @@ import {
   type HoverQuery,
   type SubplotInfo,
 } from '@mk7s/holochart-runtime';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { loadScatterFill } from './fill-loader.ts';
 import { bubbleSizeref } from './bubble.ts';
 import { calcScatter, markerDiameters, type ScatterCalc } from './calc.ts';
 import { calcScatterAppend } from './calc-stream.ts';
@@ -298,6 +299,7 @@ describe('scatter extremes with fills (Plotly calcAxisExpansion)', () => {
 });
 
 describe('scatter hover on fills and stacks', () => {
+  beforeAll(loadScatterFill);
   const hoverCtx = (fullLayout: FullLayout, ctx: CalcContext): HoverContext => ({
     fullLayout,
     xaxis: ctx.xaxis,

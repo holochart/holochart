@@ -20,6 +20,11 @@ their own license files ship with them. The self-contained CDN build
 | [d3-geo](https://github.com/d3/d3-geo), [d3-geo-projection](https://github.com/d3/d3-geo-projection)                                                                                                                                                                                       | ISC     | traces-geo (map projections)                                                        |
 | [topojson-client](https://github.com/topojson/topojson-client)                                                                                                                                                                                                                             | ISC     | traces-geo (basemap decoding)                                                       |
 
+The optional PDF export companion uses [PDFKit](https://github.com/foliojs/pdfkit) and
+[SVG-to-PDFKit](https://github.com/alafr/SVG-to-PDFKit) (MIT). Its browser bundle also includes
+fontkit, restructure, linebreak, png-js, brotli, dfa, unicode-properties, unicode-trie,
+and fflate (MIT). The original license notices are shipped in those npm packages.
+
 ## Bundled data and ported code
 
 Holochart implements the Plotly figure format, and parts of its behavior follow plotly.js closely

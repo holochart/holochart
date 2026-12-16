@@ -11,7 +11,7 @@ import {
   type FullLayout,
   type FullTrace,
 } from '@mk7s/holochart-core';
-import type { DomainTraceEntry, TraceModule, TracePlotContext } from '@mk7s/holochart-runtime';
+import type { DomainTraceEntry, SyncTraceModule, TracePlotContext } from '@mk7s/holochart-runtime';
 import { geoCrossTraceLayout, type GeoCalc } from '../../geo/cross-trace.ts';
 import { geoOf } from '../../geo/layout-defaults.ts';
 import type { GeoSubplot } from '../../geo/subplot.ts';
@@ -51,7 +51,7 @@ export function layoutFigure(
   const calcs: (ChoroplethCalc | undefined)[] = [];
   const entries: DomainTraceEntry<GeoCalc>[] = [];
   fullData.forEach((trace, index) => {
-    const module = trace._module as TraceModule<GeoCalc> | undefined;
+    const module = trace._module as SyncTraceModule<GeoCalc> | undefined;
     if (trace.visible !== true || !module?.calc) {
       calcs.push(undefined);
       return;

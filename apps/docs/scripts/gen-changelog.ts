@@ -9,8 +9,8 @@
  *   (docs/release/releasing.md), so the files of all packages are merged: one entry per text, with
  *   the packages that carry it.
  *
- * Output: `.vitepress/generated/changelog.md` (gitignored), which `changelog.md` pulls in with a
- * VitePress `@include`. Runs before `dev` and `build` as part of `pnpm run gen`.
+ * Generates the changelog, the migration index and one migration page per released minor.
+ * Runs before `dev` and `build` as part of `pnpm run gen`.
  *
  * Usage: `node scripts/gen-changelog.ts`.
  */
@@ -25,6 +25,8 @@ const REPO_ROOT = path.resolve(DOCS_ROOT, '../..');
 const CHANGESET_DIR = path.join(REPO_ROOT, '.changeset');
 const PACKAGES_DIR = path.join(REPO_ROOT, 'packages');
 const OUT_FILE = path.join(DOCS_ROOT, '.vitepress/generated/changelog.md');
+const MIGRATION_INDEX = path.join(DOCS_ROOT, '.vitepress/generated/migration-links.md');
+const MIGRATION_DIR = path.join(DOCS_ROOT, 'migrations');
 
 export type BumpType = 'major' | 'minor' | 'patch';
 const BUMP_ORDER: readonly BumpType[] = ['major', 'minor', 'patch'];
@@ -269,6 +271,56 @@ export function renderChangelog(input: ChangelogInput): string {
   return lines.join('\n');
 }
 
+/** Migration guides retain one stable route for all releases in the same minor. */
+export function renderMigrations(
+  releases: readonly Release[],
+  allPackages: readonly string[],
+): ReadonlyMap<string, string> {
+  const byMinor = new Map<string, Release[]>();
+  for (const release of [...releases].sort((a, b) => compareVersionsDesc(a.version, b.version))) {
+    const version = parseVersion(release.version);
+    if (!version) continue;
+    const minor = version.core.slice(0, 2).join('.');
+    const versions = byMinor.get(minor) ?? [];
+    versions.push(release);
+    byMinor.set(minor, versions);
+  }
+  const migrations = new Map<string, string>();
+  for (const [minor, versions] of byMinor) {
+    const notes = versions.flatMap(({ version, entries }) => {
+      const relevant = entries.filter(
+        (entry) => entry.type === 'major' || /^(?:BREAKING|Migration):/m.test(entry.summary),
+      );
+      return relevant.length > 0
+        ? [`## ${version}`, '', ...renderEntries(relevant, allPackages)]
+        : [];
+    });
+    migrations.set(
+      minor,
+      [
+        '---',
+        `title: Migrate to Holochart ${minor}`,
+        `description: Breaking changes and migration steps for Holochart ${minor}.`,
+        'status: complete',
+        '---',
+        '',
+        `# Migrate to Holochart ${minor}`,
+        '',
+        'See the [changelog](/changelog) for the full release notes.',
+        '',
+        '<div v-pre>',
+        '',
+        ...(notes.length > 0
+          ? notes
+          : ['The changelog contains no migration notes for this minor.', '']),
+        '</div>',
+        '',
+      ].join('\n'),
+    );
+  }
+  return migrations;
+}
+
 async function readPendingChangesets(dir: string): Promise<Changeset[]> {
   if (!existsSync(dir)) return [];
   const out: Changeset[] = [];
@@ -306,10 +358,11 @@ async function main(): Promise<void> {
   const releases = mergeChangelogs(await readPackageChangelogs(PACKAGES_DIR));
   const config = await readJson<{ fixed?: string[][] }>(path.join(CHANGESET_DIR, 'config.json'));
   const pre = await readJson<{ mode?: string; tag?: string }>(path.join(CHANGESET_DIR, 'pre.json'));
+  const allPackages = config?.fixed?.[0] ?? [];
   const body = renderChangelog({
     pending: pendingEntries(changesets),
     releases,
-    allPackages: config?.fixed?.[0] ?? [],
+    allPackages,
     ...(pre?.mode === 'pre' && pre.tag ? { preTag: pre.tag } : {}),
   });
   // `v-pre`: a changeset may contain `{{`, which Vue would otherwise read as an expression.
@@ -324,8 +377,31 @@ async function main(): Promise<void> {
     '',
   ].join('\n');
   const prettierConfig = await prettier.resolveConfig(OUT_FILE);
-  await mkdir(path.dirname(OUT_FILE), { recursive: true });
-  await writeFile(OUT_FILE, await prettier.format(page, { ...prettierConfig, filepath: OUT_FILE }));
+  const migrations = [...renderMigrations(releases, allPackages)].map(([minor, source]) => ({
+    minor,
+    slug: `v${minor.replace('.', '-')}`,
+    source,
+  }));
+  const links = migrations.map(({ minor, slug }) => `- [Holochart ${minor}](/migrations/${slug}/)`);
+  const pages: [string, string][] = [
+    [OUT_FILE, page],
+    [
+      MIGRATION_INDEX,
+      links.length
+        ? `${links.join('\n')}\n`
+        : 'Release guides appear here as versions are published.\n',
+    ],
+    ...migrations.map(({ slug, source }): [string, string] => [
+      path.join(MIGRATION_DIR, slug, 'index.md'),
+      source,
+    ]),
+  ];
+  await Promise.all(
+    pages.map(async ([filepath, source]) => {
+      await mkdir(path.dirname(filepath), { recursive: true });
+      await writeFile(filepath, await prettier.format(source, { ...prettierConfig, filepath }));
+    }),
+  );
   console.log(
     `Changelog → ${path.relative(REPO_ROOT, OUT_FILE)}: ${changesets.length} unreleased ` +
       `changesets, ${releases.length} released versions.`,

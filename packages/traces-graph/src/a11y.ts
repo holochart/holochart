@@ -1,6 +1,6 @@
 /**
  * Keyboard stops of the graph traces (backlog G10, S2.14), loaded with the chart's first keyboard
- * focus (`TraceModule.a11y`, `a11y-loader.ts`): every stop is the hover point of a drawn node or
+ * focus (`SyncTraceModule.a11y`, `a11y-loader.ts`): every stop is the hover point of a drawn node or
  * link, so its label and announcement read what hovering it shows.
  *
  * One rule holds for every arrangement, as for sankey and the hierarchies: **↓ goes along a link,
@@ -807,7 +807,11 @@ export const chord = (
       const ring = nodes.map((_, k) => k);
       return [
         ...nodes.flatMap((node, k) => {
-          const first = from(node.i)[0];
+          // A target-only arc enters the flow at its first incoming ribbon.
+          const outgoing = from(node.i)[0];
+          const incoming =
+            outgoing === undefined ? ribbons.findIndex((r) => r.link.target === node.i) : -1;
+          const first = outgoing ?? (incoming < 0 ? undefined : n + incoming);
           const link = first === undefined || list ? undefined : ribbons[first - n]!.link;
           return stop({ kind: 'node', i: k }, k, ring, undefined, first, (at) =>
             sentence(

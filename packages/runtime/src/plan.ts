@@ -180,17 +180,22 @@ export function planTraceEdit(
   traceIndex: number,
   registry: Registry,
   full?: { fullData: readonly FullTrace[]; fullLayout: FullLayout },
+  debug = false,
 ): Set<Stage> {
   const changes: Change[] = [];
   for (const path of paths) changes.push({ target: 'trace', type, path, traceIndex });
-  return planUpdate(changes, { registry, ...(full ?? {}) });
+  return planUpdate(changes, { registry, ...(full ?? {}), debug });
 }
 
 /** Declared stages for layout edits. */
-export function planLayoutEdit(paths: Iterable<string>, registry: Registry): Set<Stage> {
+export function planLayoutEdit(
+  paths: Iterable<string>,
+  registry: Registry,
+  debug = false,
+): Set<Stage> {
   const changes: Change[] = [];
   for (const path of paths) changes.push({ target: 'layout', path });
-  return planUpdate(changes, { registry });
+  return planUpdate(changes, { registry, debug });
 }
 
 // ---- Conditional styling (E8.5, E8.6) -----------------------------------------------------------

@@ -1125,7 +1125,7 @@ describe('scattergeo legend, colorbar and description', () => {
   });
 });
 
-describe('scattergeo keyboard stops (TraceModule.a11y)', () => {
+describe('scattergeo keyboard stops (SyncTraceModule.a11y)', () => {
   it('visits the points on the map in data order', async () => {
     const f = figure(
       {
@@ -1166,7 +1166,7 @@ describe('scattergeo keyboard stops (TraceModule.a11y)', () => {
   });
 });
 
-describe('scattergeo view keys (TraceModule.a11y, GEO6)', () => {
+describe('scattergeo view keys (SyncTraceModule.a11y, GEO6)', () => {
   const keys = async (f: LaidOutFigure, index = 0) => {
     const parts = (await scattergeo.a11y!())['scattergeo']!;
     const trace = f.fullData[index]!;

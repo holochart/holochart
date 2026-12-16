@@ -1,0 +1,242 @@
+{
+  "spike": "b-lines",
+  "params": "mode=perf&scale=1&reps=3",
+  "dpr": 1,
+  "gl": "metal",
+  "wallSeconds": 54.7,
+  "peakBrowserRssMB": 663,
+  "aborted": null,
+  "status": "done",
+  "results": {
+    "LinePrimitive (solid)": {
+      "build": {
+        "n": 3,
+        "median": 66.6,
+        "min": 52.1,
+        "max": 247.1,
+        "mean": 121.93,
+        "p95": 229.05
+      },
+      "firstBuild": 247.1,
+      "fps": {
+        "n": 3,
+        "median": 115.4,
+        "min": 104.6,
+        "max": 115.8,
+        "mean": 111.93,
+        "p95": 115.76
+      },
+      "frameP95": {
+        "n": 3,
+        "median": 10.3,
+        "min": 10.3,
+        "max": 10.5,
+        "mean": 10.37,
+        "p95": 10.48
+      },
+      "cpuPerFrame": {
+        "n": 3,
+        "median": 0.2,
+        "min": 0.1,
+        "max": 0.2,
+        "mean": 0.17,
+        "p95": 0.2
+      },
+      "gpuPerFrame": {
+        "n": 3,
+        "median": 6.82,
+        "min": 6.82,
+        "max": 6.9,
+        "mean": 6.85,
+        "p95": 6.89
+      },
+      "syncedFrame": {
+        "n": 3,
+        "median": 8.2,
+        "min": 8.15,
+        "max": 8.2,
+        "mean": 8.18,
+        "p95": 8.2
+      },
+      "geometryMB": 26.7,
+      "drawCalls": 10
+    },
+    "Line2 (solid)": {
+      "build": {
+        "n": 3,
+        "median": 65.8,
+        "min": 57.1,
+        "max": 219.3,
+        "mean": 114.07,
+        "p95": 203.95
+      },
+      "firstBuild": 219.3,
+      "fps": {
+        "n": 3,
+        "median": 267.2,
+        "min": 262.6,
+        "max": 267.6,
+        "mean": 265.8,
+        "p95": 267.56
+      },
+      "frameP95": {
+        "n": 3,
+        "median": 4.2,
+        "min": 4.2,
+        "max": 4.4,
+        "mean": 4.27,
+        "p95": 4.38
+      },
+      "cpuPerFrame": {
+        "n": 3,
+        "median": 0.1,
+        "min": 0.1,
+        "max": 0.1,
+        "mean": 0.1,
+        "p95": 0.1
+      },
+      "gpuPerFrame": {
+        "n": 3,
+        "median": 2.66,
+        "min": 2.66,
+        "max": 2.67,
+        "mean": 2.66,
+        "p95": 2.67
+      },
+      "syncedFrame": {
+        "n": 3,
+        "median": 3.6,
+        "min": 3.6,
+        "max": 3.6,
+        "mean": 3.6,
+        "p95": 3.6
+      },
+      "geometryMB": 22.9,
+      "drawCalls": 10
+    },
+    "LinePrimitive (dash)": {
+      "build": {
+        "n": 3,
+        "median": 125.8,
+        "min": 123.1,
+        "max": 143,
+        "mean": 130.63,
+        "p95": 141.28
+      },
+      "firstBuild": 143,
+      "fps": {
+        "n": 3,
+        "median": 114.5,
+        "min": 113.2,
+        "max": 114.7,
+        "mean": 114.13,
+        "p95": 114.68
+      },
+      "frameP95": {
+        "n": 3,
+        "median": 10.7,
+        "min": 10.64,
+        "max": 11,
+        "mean": 10.78,
+        "p95": 10.97
+      },
+      "cpuPerFrame": {
+        "n": 3,
+        "median": 0.2,
+        "min": 0.2,
+        "max": 0.2,
+        "mean": 0.2,
+        "p95": 0.2
+      },
+      "gpuPerFrame": {
+        "n": 3,
+        "median": 7,
+        "min": 6.93,
+        "max": 7.01,
+        "mean": 6.98,
+        "p95": 7.01
+      },
+      "syncedFrame": {
+        "n": 3,
+        "median": 8.3,
+        "min": 8.3,
+        "max": 8.3,
+        "mean": 8.3,
+        "p95": 8.3
+      },
+      "geometryMB": 26.7,
+      "drawCalls": 10
+    },
+    "Line2 (dashed)": {
+      "build": {
+        "n": 3,
+        "median": 80.7,
+        "min": 73.3,
+        "max": 144.5,
+        "mean": 99.5,
+        "p95": 138.12
+      },
+      "firstBuild": 144.5,
+      "fps": {
+        "n": 3,
+        "median": 268.2,
+        "min": 267.7,
+        "max": 272.3,
+        "mean": 269.4,
+        "p95": 271.89
+      },
+      "frameP95": {
+        "n": 3,
+        "median": 4.2,
+        "min": 4.1,
+        "max": 4.3,
+        "mean": 4.2,
+        "p95": 4.29
+      },
+      "cpuPerFrame": {
+        "n": 3,
+        "median": 0.1,
+        "min": 0.1,
+        "max": 0.1,
+        "mean": 0.1,
+        "p95": 0.1
+      },
+      "gpuPerFrame": {
+        "n": 3,
+        "median": 2.62,
+        "min": 2.61,
+        "max": 2.62,
+        "mean": 2.62,
+        "p95": 2.62
+      },
+      "syncedFrame": {
+        "n": 3,
+        "median": 3.5,
+        "min": 3.5,
+        "max": 3.5,
+        "mean": 3.5,
+        "p95": 3.5
+      },
+      "geometryMB": 30.5,
+      "drawCalls": 10
+    }
+  },
+  "env": {
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
+    "platform": "MacIntel",
+    "glVendor": "Google Inc. (Apple)",
+    "glRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+    "glVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "timerQuery": true,
+    "maxTextureSize": 16384,
+    "devicePixelRatio": 1,
+    "hardwareConcurrency": 10,
+    "screen": "1280×900",
+    "canvasCss": "1024×640",
+    "canvasDevice": "1024×640",
+    "refreshHz": 60,
+    "scale": 1
+  },
+  "readout": "LinePrimitive (solid): build 66.6 ms (52.1–247.1, n=3) · pan 115.4 fps (104.6–115.8, n=3) · p95 10.3 ms (10.3–10.5, n=3) · CPU 0.2 ms (0.1–0.2, n=3) · GPU 6.82 ms (6.82–6.9, n=3) · synced 8.2 ms (8.15–8.2, n=3) · 26.7 MB geometry · 10 draw calls\nLine2 (solid): build 65.8 ms (57.1–219.3, n=3) · pan 267.2 fps (262.6–267.6, n=3) · p95 4.2 ms (4.2–4.4, n=3) · CPU 0.1 ms (0.1–0.1, n=3) · GPU 2.66 ms (2.66–2.67, n=3) · synced 3.6 ms (3.6–3.6, n=3) · 22.9 MB geometry · 10 draw calls\nLinePrimitive (dash): build 125.8 ms (123.1–143, n=3) · pan 114.5 fps (113.2–114.7, n=3) · p95 10.7 ms (10.64–11, n=3) · CPU 0.2 ms (0.2–0.2, n=3) · GPU 7 ms (6.93–7.01, n=3) · synced 8.3 ms (8.3–8.3, n=3) · 26.7 MB geometry · 10 draw calls\nLine2 (dashed): build 80.7 ms (73.3–144.5, n=3) · pan 268.2 fps (267.7–272.3, n=3) · p95 4.2 ms (4.1–4.3, n=3) · CPU 0.1 ms (0.1–0.1, n=3) · GPU 2.62 ms (2.61–2.62, n=3) · synced 3.5 ms (3.5–3.5, n=3) · 30.5 MB geometry · 10 draw calls\nDONE\n",
+  "console": ["debug: [vite] connecting...", "debug: [vite] connected."]
+}

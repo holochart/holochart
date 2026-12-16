@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Holochart packaged PowerPoint export fixture</title>
+  </head>
+  <body>
+    <div id="chart" style="width: 640px; height: 400px"></div>
+    <script src="node_modules/@mk7s/holochart/dist/holochart.iife.min.js"></script>
+    <script>
+      Holochart.createChart(document.getElementById('chart'), {
+        data: [{ type: 'bar', y: [2, 4, 3] }],
+        layout: { title: { text: 'Packed browser chart' } },
+        config: { shareable: true, displayModeBar: true },
+      });
+    </script>
+  </body>
+</html>

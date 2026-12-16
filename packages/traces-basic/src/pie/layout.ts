@@ -1,6 +1,6 @@
 /**
  * `pie` cross-trace layout (plan E9.11, E4.5): what spans pies and depends on the solved layout,
- * run by the runtime after every layout pass (`TraceModule.crossTraceLayout`). Idempotent: it
+ * run by the runtime after every layout pass (`SyncTraceModule.crossTraceLayout`). Idempotent: it
  * recomputes everything from the calcs' own data each time.
  *
  * 1. Colors (Plotly's pie `crossTraceCalc`): one label → color map for all pies. Explicit

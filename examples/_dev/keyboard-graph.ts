@@ -179,7 +179,7 @@ export function run(el: HTMLElement): ExampleHandle {
     ...(locale === null ? {} : { locale }),
   };
   const figure = (name: string): Figure => {
-    const variant = (VARIANTS[name] ?? VARIANTS['network']!)();
+    const variant = (Object.hasOwn(VARIANTS, name) ? VARIANTS[name]! : VARIANTS['network']!)();
     return {
       data: variant.data,
       layout: { margin: { l: 20, r: 20, t: 20, b: 20 }, showlegend: false, ...variant.layout },

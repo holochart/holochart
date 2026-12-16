@@ -26,6 +26,7 @@ import type { Primitive } from '@mk7s/holochart-render';
 import type { Chart } from '@mk7s/holochart-runtime';
 import { Object3D } from 'three';
 import { loadBasemap, peekBasemap, type BasemapOptions } from '../basemap/index.ts';
+import { warnMissingBasemap } from './basemap-warning.ts';
 import { needsBasemapExtras } from './base-layers.ts';
 import { locate, type LocationsRequest, type LocationsResult } from './locations.ts';
 import type { BasemapLayers, FullGeoLayout } from './types.ts';
@@ -258,13 +259,7 @@ export function locationData(
             // Without its extras a basemap is not in the loader's cache: keep what came.
             state.basemaps.set(basemapKey, loaded);
           }),
-        (error) => {
-          console.warn(
-            `[holochart] the 1:${resolution}m basemap could not be loaded; traces given by ` +
-              '`locations` are not drawn.',
-            error,
-          );
-        },
+        (error) => warnMissingBasemap(resolution, error),
       ),
     );
   }

@@ -22,7 +22,7 @@ export function describeHeatmap(ctx: DescribeContext<HeatmapCalc>): TraceDescrip
   const yt = (j: number): string =>
     axisHoverText(ctx.yaxis, calc.y.centers[j]!, trace['yhoverformat']);
   // From calc: a description is rebuilt after every run, and a pass over 16.7M cells takes 40 ms.
-  const { maxAt: best, finite: total } = heatmapZStats(calc.z);
+  const { minAt, maxAt: best, finite: total } = heatmapZStats(calc.z);
   let summary = `Heatmap "${name}": ${calc.nx} × ${calc.ny} cells.`;
   if (best >= 0) {
     const [lo, hi] = calc.zExtent;
@@ -58,6 +58,7 @@ export function describeHeatmap(ctx: DescribeContext<HeatmapCalc>): TraceDescrip
       nx: calc.nx,
       ny: calc.ny,
       z: calc.z,
+      statistics: typeof minAt === 'number' ? { finite: total, minAt, maxAt: best } : undefined,
       xText: xt,
       yText: yt,
       formatValue: formatPlainNumber,

@@ -66,3 +66,5 @@ export type * as MeshLazy from './mesh-lazy.ts';
 export type * as LinesMarkers3DLazy from './lines-markers-3d.ts';
 export type * as ExtrusionLazy from './extrusion-lazy.ts';
 export type * as PatternCode from './pattern-code.ts';
+
+export type { PreparedMeshGeometry } from './mesh-prepared.ts';

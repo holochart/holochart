@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest';
 import type { FullAxis } from '../defaults/types.ts';
 import { createScale } from './scale.ts';
 import { computeTicks, expandRange } from './ticks.ts';
-import type { AxisType, Tick } from './types.ts';
+import type { AxisType, NativeAxisType, Tick } from './types.ts';
 
-const RANGES: Record<Exclude<AxisType, 'multicategory'>, [number, number]> = {
+const RANGES: Record<Exclude<NativeAxisType, 'multicategory'>, [number, number]> = {
   linear: [-1e12, 1e12],
   log: [-300, 300],
   // Years ~ -2000 … 9000: inside what Date and the ISO formatter handle.

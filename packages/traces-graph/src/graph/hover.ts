@@ -19,7 +19,6 @@
  * selection highlights a path (`highlight.ts`), `path`.
  */
 import { formatNumber, isArrayLike, type FullTrace } from '@mk7s/holochart-core';
-import { PointIndex } from '@mk7s/holochart-render';
 import {
   formatTemplate,
   selectionContains,
@@ -31,7 +30,7 @@ import {
 } from '@mk7s/holochart-runtime';
 import type { GraphCalc, GraphModelCalc } from './calc.ts';
 import { frameOf, nodeScaleOf } from './frame.ts';
-import { distanceToLink, type LinkGeometry } from './geometry.ts';
+import { distanceToLink } from './geometry.ts';
 import {
   adjacencyOf,
   highlightOptions,
@@ -41,9 +40,10 @@ import {
   type GraphHit,
   type GraphPathInfo,
 } from './highlight.ts';
-import { buildLinkIndex, type LinkIndex } from './link-index.ts';
+import { LINK_INDEX_MIN, linkIndexForHover } from './link-index.ts';
 import { arrowsOf, drawnLinks, type DrawnLinks } from './links.ts';
 import { lodOf } from './lod.ts';
+import { graphSpatial as spatial } from './spatial.ts';
 import { nodeLabel, type GraphModel } from './model.ts';
 import { linkCss, nodeCss, part } from './style.ts';
 
@@ -52,23 +52,8 @@ const MIN_RADIUS = 3;
 /** A link is hit this far from its edge, in px. */
 export const LINK_REACH = 4;
 
-/** From this many links on, link hover looks only at the links near the pointer. */
-export const LINK_INDEX_MIN = 500;
-
-const SPATIAL = new WeakMap<GraphCalc, { index: PointIndex; maxHalf: number; stamp: number }>();
-const LINK_INDEX = new WeakMap<LinkGeometry, LinkIndex>();
+export { LINK_INDEX_MIN } from './link-index.ts';
 const MAX_WIDTH = new WeakMap<Float32Array, number>();
-
-/**
- * The spatial index of a link geometry, built on first use. A geometry is another object when
- * the positions, the routes or what follows the zoom change, so the index never outlives what it
- * was built from.
- */
-export function linkIndexOf(geometry: LinkGeometry): LinkIndex {
-  let index = LINK_INDEX.get(geometry);
-  if (!index) LINK_INDEX.set(geometry, (index = buildLinkIndex(geometry)));
-  return index;
-}
 
 /** The width of the widest link, in px. */
 function maxWidthOf(drawn: DrawnLinks): number {
@@ -80,36 +65,6 @@ function maxWidthOf(drawn: DrawnLinks): number {
     MAX_WIDTH.set(drawn.widths, max);
   }
   return max;
-}
-
-/**
- * The spatial index of the drawn nodes (linear coordinates), built on first use and again for
- * another frame of the calc (`frame.ts`), so that the nodes are found where they are drawn.
- */
-function spatial(calc: GraphCalc): { index: PointIndex; maxHalf: number } {
-  const frame = frameOf(calc);
-  let s = SPATIAL.get(calc);
-  if (s && s.stamp === frame.stamp) return s;
-  const { model } = calc;
-  let x = frame.x;
-  let y = frame.y;
-  let maxHalf = 0;
-  let copied = false;
-  for (let i = 0; i < calc.length; i++) {
-    if (frame.hidden[i] === 1) {
-      if (!copied) {
-        x = Float64Array.from(x);
-        y = Float64Array.from(y);
-        copied = true;
-      }
-      x[i] = y[i] = NaN;
-      continue;
-    }
-    maxHalf = Math.max(maxHalf, model.halfWidth[i]!, model.halfHeight[i]!);
-  }
-  s = { index: new PointIndex(x, y), maxHalf, stamp: frame.stamp };
-  SPATIAL.set(calc, s);
-  return s;
 }
 
 /** Hover state of nodes or links: `'all'`, `'none'` or `'skip'`. */
@@ -414,10 +369,15 @@ export function graphHitAt(
   };
   const sx = Math.abs(t.scaleX);
   const sy = Math.abs(t.scaleY);
+  let candidates: Uint32Array | undefined;
   if (calc.model.links >= LINK_INDEX_MIN && sx > 0 && sy > 0) {
     // Only the links of the grid cells around the pointer (`link-index.ts`).
     const reach = maxWidthOf(drawn) / 2 + limit;
-    const candidates = linkIndexOf(geometry).near(query.xl, query.yl, reach / sx, reach / sy);
+    const rx = reach / sx;
+    const ry = reach / sy;
+    candidates = linkIndexForHover(geometry, rx, ry)?.near(query.xl, query.yl, rx, ry);
+  }
+  if (candidates) {
     for (let j = 0; j < candidates.length; j++) test(candidates[j]!);
   } else {
     for (let k = 0; k < calc.model.links; k++) test(k);

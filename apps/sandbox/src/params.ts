@@ -6,6 +6,7 @@ export type SizeSetting = 'fit' | 'meta';
 export interface SandboxParams {
   example: string | null;
   test: boolean;
+  poster: boolean;
   dpr: DprSetting;
   bg: BackgroundSetting;
   size: SizeSetting;
@@ -18,7 +19,8 @@ export function readParams(search: string = window.location.search): SandboxPara
   const dpr = q.get('dpr');
   return {
     example: q.get('example'),
-    test: q.get('test') === '1' || q.get('test') === 'true',
+    test: q.get('test') === '1' || q.get('test') === 'true' || q.get('test') === 'poster',
+    poster: q.get('test') === 'poster',
     dpr: DPR_VALUES.includes(dpr as DprSetting) ? (dpr as DprSetting) : 'auto',
     bg: q.get('bg') === 'dark' ? 'dark' : 'light',
     size: q.get('size') === 'meta' ? 'meta' : 'fit',
@@ -29,7 +31,7 @@ export function readParams(search: string = window.location.search): SandboxPara
 export function writeParams(params: SandboxParams): string {
   const q = new URLSearchParams();
   if (params.example) q.set('example', params.example);
-  if (params.test) q.set('test', '1');
+  if (params.test) q.set('test', params.poster ? 'poster' : '1');
   if (params.dpr !== 'auto') q.set('dpr', params.dpr);
   if (params.bg !== 'light') q.set('bg', params.bg);
   if (params.size !== 'fit') q.set('size', params.size);

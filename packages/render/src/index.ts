@@ -11,6 +11,7 @@
  */
 
 export * from './types.ts';
+export type * from './vector.ts';
 export * from './resources.ts';
 export * from './capabilities.ts';
 export * from './primitives/index.ts';
@@ -19,3 +20,4 @@ export * from './colorscale/index.ts';
 export * from './markers/index.ts';
 export * from './picking/index.ts';
 export * from './primitives/image.ts';
+export * from './effects/presentation-loader.ts';

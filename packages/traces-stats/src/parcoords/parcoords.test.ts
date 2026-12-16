@@ -11,7 +11,9 @@ import {
   type ComponentPointerEvent,
   type TracePlotContext,
 } from '@mk7s/holochart-runtime';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { parcoordsRenderer } from './renderer.ts';
+beforeAll(() => parcoordsRenderer.preload());
 import { BrushGesture, brushCursor, ordinalZone, regionAt, type BrushAxis } from './brush.ts';
 import { calcParcoords, fixExtent, type ParcoordsCalc } from './calc.ts';
 import { lineColorMapping } from './common.ts';

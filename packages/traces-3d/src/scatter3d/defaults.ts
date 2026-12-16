@@ -15,14 +15,8 @@ import { hasColorscale, supplyColorscaleDefaults } from '@mk7s/holochart-traces-
 
 type Container = Readonly<Record<string, unknown>>;
 
-function hasFlag(mode: unknown, flag: string): boolean {
-  return typeof mode === 'string' && mode.split('+').includes(flag);
-}
-
-/** Whether a defaulted `mode` draws markers / lines / text. */
-export const hasMarkers3d = (mode: unknown): boolean => hasFlag(mode, 'markers');
-export const hasLines3d = (mode: unknown): boolean => hasFlag(mode, 'lines');
-export const hasText3d = (mode: unknown): boolean => hasFlag(mode, 'text');
+import { hasMarkers3d, hasLines3d, hasText3d } from './mode.ts';
+export { hasMarkers3d, hasLines3d, hasText3d } from './mode.ts';
 
 function objectAt(v: unknown, key: string): Container | undefined {
   if (v === null || typeof v !== 'object') return undefined;

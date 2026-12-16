@@ -1,0 +1,48 @@
+name: Record a nightly failure
+
+on:
+  workflow_call:
+    inputs:
+      suite:
+        required: true
+        type: string
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open or update the tracking issue
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        env:
+          NIGHTLY_SUITE: ${{ inputs.suite }}
+        with:
+          script: |
+            const suite = process.env.NIGHTLY_SUITE;
+            const marker = `<!-- holochart-nightly:${suite} -->`;
+            const runMarker = `<!-- holochart-nightly-run:${context.runId} -->`;
+            const { owner, repo } = context.repo;
+            const run = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+            const body = `${runMarker}\n[${suite} nightly](${run}) failed on \`${context.sha.slice(0, 7)}\`.`;
+            const issues = await github.paginate(github.rest.issues.listForRepo, {
+              owner, repo, state: 'open', creator: 'github-actions[bot]', per_page: 100,
+            });
+            const issue = issues.find((entry) => !entry.pull_request && entry.body?.includes(marker));
+            if (!issue) {
+              await github.rest.issues.create({
+                owner, repo,
+                title: `${suite} nightly failures`,
+                body: `${marker}\n${body}\n\nClose this issue once the nightly is green again.`,
+              });
+              return;
+            }
+            if (issue.body.includes(runMarker)) return;
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner, repo, issue_number: issue.number, per_page: 100,
+            });
+            if (comments.some((comment) =>
+              comment.user?.login === 'github-actions[bot]' && comment.body?.includes(runMarker)
+            )) return;
+            await github.rest.issues.createComment({ owner, repo, issue_number: issue.number, body });

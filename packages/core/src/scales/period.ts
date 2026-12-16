@@ -22,7 +22,7 @@ import {
   monthStep,
 } from './date-math.ts';
 import type { BreakMap } from './breaks.ts';
-import { cleanNumber, dateToMs } from './scale.ts';
+import { cleanNumber, dateToMs } from './factory.ts';
 
 /** Where a point sits within its period. @internal */
 export type PeriodAlignment = 'start' | 'middle' | 'end';

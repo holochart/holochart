@@ -9,7 +9,7 @@
  * Like Plotly, parcats has no legend entry. Deferred: the drag transitions, raising hovered bands,
  * the band and path strokes.
  */
-import { accessibleText, type TraceModule } from '@mk7s/holochart-runtime';
+import { accessibleText, type SyncTraceModule } from '@mk7s/holochart-runtime';
 import { lineColorbar } from '../parcoords/common.ts';
 import { parcatsAttributes } from './attributes.ts';
 import { calcParcats, type ParcatsCalc } from './calc.ts';
@@ -19,9 +19,9 @@ import { lazyA11y } from '../a11y-loader.ts';
 import { traceRect } from '../parcoords/common.ts';
 import { DIM_WIDTH, layoutFor } from './layout.ts';
 import { parcatsHoverPoints } from './hover.ts';
-import { parcatsRenderer } from './plot.ts';
+import { parcatsRenderer } from './renderer.ts';
 
-export const parcats: TraceModule<ParcatsCalc, typeof parcatsAttributes.children> = {
+export const parcats: SyncTraceModule<ParcatsCalc, typeof parcatsAttributes.children> = {
   type: 'parcats',
   categories: ['domain', 'noOpacity'],
   // Categories drag vertically, dimensions sideways (E6.6).

@@ -1,0 +1,348 @@
+{
+  "date": "2026-10-12",
+  "scope": "C5 price append calc, first-use loading and raw-range accumulation; full-chart acceptance remains unmet",
+  "implementation": {
+    "conversion": "only added price rows converted;spare typed buffers retain old views;consumed stream ownership removed to prevent branched reuse mutating prior output",
+    "directions": "Append math carries the previous drawn close and direction; ordinary calc remains inline and synchronous.",
+    "spacing": "exact distinctMinDiff still scans retained positions",
+    "eligibility": "end append,no trim,no periods,matching axis types,allprice columns and explicitx aligned;other edits fullcalc",
+    "rendering": "Existing full geometry and cross-trace layout paths remain.",
+    "extremes": "First append scans the previous calc. Later appends extend cached unpadded ranges from the tail only. Autorange uses current slot padding; valid low/high values of missing bars still contribute. Ordinary calcs stay uncached. The main cache is passed explicitly to optional math for classic-script builds."
+  },
+  "verified": {
+    "focusedTests": 168,
+    "propertyCases": "40 randomized sequences per trace with gaps/unsorted positions/continuity;oldcalc preserved",
+    "browser": "6 repeated canvas pixel comparisons pass;buffer reuse asserted;full react matches",
+    "types": "finance/examples/tests pass;lint passes",
+    "benchmark": {
+      "scope": "calcAppend only; excludes defaults,extremes,cross-trace,layout,geometry,GPU and rendering",
+      "bars": 100000,
+      "iterations": 50,
+      "firstMs": 2.3420409999999947,
+      "medianMs": 0.47962499999999864,
+      "p95Ms": 1.9621669999999654,
+      "maxMs": 2.09537499999999
+    }
+  },
+  "unmet": [
+    "prepend/trimming/period/category incremental support",
+    "full100k-candle append<2ms acceptance",
+    "otherC5 traces",
+    "incremental geometry, style and GPU-buffer updates; current full 100k-candle readiness median is 83.8 ms, not under 2 ms"
+  ],
+  "budget": "All existing size caps remain unchanged. New optional math gates: ESM 1.1 kB and script companion 3.9 kB.",
+  "next": "Retain price geometry and update only appended body/segment/style buffer ranges; then address exact spacing scans and the remaining C5 traces.",
+  "evidenceDirectory": "docs/perf/c5-price-append-2026-10-12",
+  "loadingBoundary": {
+    "ordinaryCalc": "synchronous, including first use",
+    "firstAppend": "may await native dynamic import; concurrent imports share module loading",
+    "warmAppend": "synchronous after math loads",
+    "cancellation": "checks the calc signal before buffer mutation; browser destroy settles while module response is held",
+    "failure": "propagates import failures; no rejected promise is retained by the loader",
+    "publicType": "experimental PriceModule keeps calc synchronous and permits async calcAppend",
+    "classicScriptAsset": "holochart-finance-stream.js beside the main script; shares script URL resolution with the font and 2D worker loaders",
+    "unitTests": 9200,
+    "unitFiles": 678,
+    "coverageGates": "all pass",
+    "loaderCoverage": {
+      "lines": 100,
+      "functions": 100,
+      "branches": 100,
+      "statements": 100
+    },
+    "browser": {
+      "pricePixelComparisons": 6,
+      "loadingAndCancellation": 3,
+      "existingScriptChecks": 13,
+      "workerPixelComparisons": 5
+    },
+    "benchmark": {
+      "scope": "calcAppend only; excludes defaults,extremes,cross-trace,layout,geometry,GPU and rendering",
+      "bars": 100000,
+      "iterations": 50,
+      "firstMs": 4.21124999999995,
+      "medianMs": 0.9817500000000337,
+      "p95Ms": 1.2491249999999354,
+      "maxMs": 1.6927090000000362
+    },
+    "sizesGzipBytes": {
+      "mainIife": 699995,
+      "fullInitialEsm": 522779,
+      "priceMathEsm": 1001,
+      "priceMathScript": 3638,
+      "addon3d": 116289
+    },
+    "verification": {
+      "packageTypechecks": 22,
+      "toolingTypechecks": "pass",
+      "packageBuilds": 16,
+      "apiReports": 22,
+      "apiReportsMatch": true,
+      "allSizeGates": "pass",
+      "lint": "pass",
+      "formatting": "pass"
+    }
+  },
+  "rangeAccumulation": {
+    "unitTests": 9202,
+    "unitFiles": 678,
+    "coverageGates": "all pass",
+    "pricePixelComparisons": 12,
+    "scriptBrowserChecks": 16,
+    "workerPixelComparisons": 5,
+    "sizesGzipBytes": {
+      "mainIife": 699998,
+      "fullInitialEsm": 522811,
+      "priceMathEsm": 1036,
+      "priceMathScript": 3739,
+      "addon3d": 116289
+    },
+    "packageTypechecks": 22,
+    "toolingTypechecks": "pass",
+    "apiReports": 22,
+    "apiReportsMatch": true,
+    "sizeGates": "all pass",
+    "probe": "pnpm bench:prices",
+    "benchmarks": {
+      "before": {
+        "file": "docs/perf/c5-price-append-2026-10-12/full-chart-before.json",
+        "summary": {
+          "callMs": {
+            "median": 0.09999990463256836,
+            "p95": 0.10000014305114746,
+            "max": 0.10000014305114746
+          },
+          "readyMs": {
+            "median": 92.20000004768372,
+            "p95": 125,
+            "max": 125
+          },
+          "under2ms": false
+        },
+        "first": {
+          "callMs": 1.2000000476837158,
+          "readyMs": 139.40000009536743,
+          "passes": [
+            {
+              "status": "complete",
+              "total": 126.59999990463257,
+              "phases": {
+                "defaults": 0.7999999523162842,
+                "mount and axes": 0.20000004768371582,
+                "calc": 6.299999952316284,
+                "cross-trace and category calc": 0.09999990463256836,
+                "interaction preparation": 0,
+                "extremes and layout": 1.1000001430511475,
+                "layout interaction preparation": 0,
+                "trace views": 117.5,
+                "components": 0.5,
+                "remaining": 0.09999990463256836
+              }
+            }
+          ]
+        },
+        "conditions": {
+          "viewport": [640, 400],
+          "dpr": 1,
+          "rangeslider": false,
+          "interactive": true,
+          "debug": true,
+          "backend": "native"
+        },
+        "machine": {
+          "cpu": "Apple M1 Max",
+          "os": "darwin",
+          "arch": "arm64",
+          "browser": "153.0.8010.12",
+          "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)"
+        },
+        "diagnosticPhaseMediansMs": {
+          "defaults": 0.6499998569488525,
+          "mount and axes": 0.20000004768371582,
+          "calc": 0.40000009536743164,
+          "cross-trace and category calc": 0.0,
+          "interaction preparation": 0.0,
+          "extremes and layout": 0.5,
+          "layout interaction preparation": 0.0,
+          "trace views": 77.70000004768372,
+          "components": 0.5,
+          "remaining": 0.04999995231628418
+        }
+      },
+      "after": {
+        "file": "docs/perf/c5-price-append-2026-10-12/full-chart-after.json",
+        "summary": {
+          "callMs": {
+            "median": 0.09999990463256836,
+            "p95": 0.10000014305114746,
+            "max": 0.10000014305114746
+          },
+          "readyMs": {
+            "median": 82.29999995231628,
+            "p95": 101.79999995231628,
+            "max": 101.79999995231628
+          },
+          "under2ms": false
+        },
+        "first": {
+          "callMs": 1.0999999046325684,
+          "readyMs": 121,
+          "passes": [
+            {
+              "status": "complete",
+              "total": 110,
+              "phases": {
+                "defaults": 0.5999999046325684,
+                "mount and axes": 0.3000001907348633,
+                "calc": 7.099999904632568,
+                "cross-trace and category calc": 0,
+                "interaction preparation": 0,
+                "extremes and layout": 0.20000004768371582,
+                "layout interaction preparation": 0,
+                "trace views": 101.09999990463257,
+                "components": 0.6000001430511475,
+                "remaining": 0.09999990463256836
+              }
+            }
+          ]
+        },
+        "conditions": {
+          "viewport": [640, 400],
+          "dpr": 1,
+          "rangeslider": false,
+          "interactive": true,
+          "debug": true,
+          "backend": "native"
+        },
+        "machine": {
+          "cpu": "Apple M1 Max",
+          "os": "darwin",
+          "arch": "arm64",
+          "browser": "153.0.8010.12",
+          "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)"
+        },
+        "diagnosticPhaseMediansMs": {
+          "defaults": 0.6000001430511475,
+          "mount and axes": 0.19999992847442627,
+          "calc": 0.40000009536743164,
+          "cross-trace and category calc": 0.0,
+          "interaction preparation": 0.0,
+          "extremes and layout": 0.20000004768371582,
+          "layout interaction preparation": 0.0,
+          "trace views": 72.29999995231628,
+          "components": 0.40000009536743164,
+          "remaining": 0.0
+        }
+      },
+      "normal-fixed": {
+        "file": "docs/perf/c5-price-append-2026-10-12/full-chart-normal-fixed.json",
+        "summary": {
+          "callMs": {
+            "median": 0.09999990463256836,
+            "p95": 0.10000014305114746,
+            "max": 0.10000014305114746
+          },
+          "readyMs": {
+            "median": 83.79999995231628,
+            "p95": 97.59999990463257,
+            "max": 114.20000004768372
+          },
+          "under2ms": false
+        },
+        "first": {
+          "callMs": 1,
+          "readyMs": 135.5,
+          "passes": []
+        },
+        "conditions": {
+          "viewport": [640, 400],
+          "dpr": 1,
+          "rangeslider": false,
+          "interactive": true,
+          "debug": false,
+          "backend": "native"
+        },
+        "machine": {
+          "cpu": "Apple M1 Max",
+          "os": "darwin",
+          "arch": "arm64",
+          "browser": "153.0.8010.12",
+          "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)"
+        }
+      },
+      "normal-auto": {
+        "file": "docs/perf/c5-price-append-2026-10-12/full-chart-normal-auto.json",
+        "summary": {
+          "callMs": {
+            "median": 0,
+            "p95": 0.09999990463256836,
+            "max": 0.09999990463256836
+          },
+          "readyMs": {
+            "median": 83,
+            "p95": 105.5,
+            "max": 105.5
+          },
+          "under2ms": false
+        },
+        "first": {
+          "callMs": 1.0999999046325684,
+          "readyMs": 125.5,
+          "passes": []
+        },
+        "conditions": {
+          "viewport": [640, 400],
+          "dpr": 1,
+          "rangeslider": false,
+          "interactive": true,
+          "debug": false,
+          "backend": "native"
+        },
+        "machine": {
+          "cpu": "Apple M1 Max",
+          "os": "darwin",
+          "arch": "arm64",
+          "browser": "153.0.8010.12",
+          "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)"
+        }
+      },
+      "normal-ohlc": {
+        "file": "docs/perf/c5-price-append-2026-10-12/full-chart-normal-ohlc.json",
+        "summary": {
+          "callMs": {
+            "median": 0.09999990463256836,
+            "p95": 0.10000014305114746,
+            "max": 0.10000014305114746
+          },
+          "readyMs": {
+            "median": 117.70000004768372,
+            "p95": 124.90000009536743,
+            "max": 124.90000009536743
+          },
+          "under2ms": false
+        },
+        "first": {
+          "callMs": 1.0999999046325684,
+          "readyMs": 139,
+          "passes": []
+        },
+        "conditions": {
+          "viewport": [640, 400],
+          "dpr": 1,
+          "rangeslider": false,
+          "interactive": true,
+          "debug": false,
+          "backend": "native"
+        },
+        "machine": {
+          "cpu": "Apple M1 Max",
+          "os": "darwin",
+          "arch": "arm64",
+          "browser": "153.0.8010.12",
+          "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)"
+        }
+      }
+    },
+    "comparisonLimit": "Diagnostic before/after runs are sequential local runs, not a paired regression verdict. Debug-disabled runs separately measure the ordinary full-chart path. Timings include the frame flush but no GPU timer or gl.finish."
+  }
+}

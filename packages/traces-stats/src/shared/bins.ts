@@ -40,7 +40,7 @@ import {
   type FullLayout,
   type FullTrace,
   type Scale,
-} from '@mk7s/holochart-core';
+} from '@mk7s/holochart-core/worker';
 
 const ONESEC = 1000;
 const ONEMIN = 60 * ONESEC;

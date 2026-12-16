@@ -11,7 +11,7 @@
  * grouping nodes with a box or lasso selection, animated snapping, and extruded ribbons in a 2.5D
  * view (E13.5c; there is no 2.5D view yet).
  */
-import type { TraceModule } from '@mk7s/holochart-runtime';
+import type { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { sankeyAttributes } from './attributes.ts';
 import { calcSankey, type SankeyCalc } from './calc.ts';
 import { supplySankeyDefaults } from './defaults.ts';
@@ -19,9 +19,9 @@ import { describeSankey } from './describe.ts';
 import { lazyA11y } from '../a11y-loader.ts';
 import { hoverLabels, sankeyHoverPoints, toHoverPoints, traceRect } from './hover.ts';
 import { modelFor } from './model.ts';
-import { sankeyRenderer } from './plot.ts';
+import { sankeyRenderer } from './renderer.ts';
 
-export const sankey: TraceModule<SankeyCalc, typeof sankeyAttributes.children> = {
+export const sankey: SyncTraceModule<SankeyCalc, typeof sankeyAttributes.children> = {
   type: 'sankey',
   categories: ['domain', 'noOpacity'],
   // Node drags start sideways on touch; vertical swipes scroll the page (E6.6).

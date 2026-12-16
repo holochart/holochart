@@ -6,7 +6,7 @@ import { textures } from './custom-markers.ts';
 import { MARKER_FRAGMENT, MARKER_VERTEX } from './markers.glsl.ts';
 import { createMarkers } from './markers.ts';
 import { createMarkerMatrix, MARKER_MATRIX_VERTEX } from './matrix.ts';
-import { symbols } from './symbols.ts';
+import { symbols } from './symbol-registry.ts';
 
 const CELL = 128;
 

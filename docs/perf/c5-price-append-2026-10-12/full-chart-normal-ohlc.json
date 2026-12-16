@@ -1,0 +1,98 @@
+{
+  "date": "2026-10-13T04:02:25.402Z",
+  "options": {
+    "count": 100000,
+    "samples": 10,
+    "type": "ohlc",
+    "autorange": false,
+    "diagnostics": false
+  },
+  "scope": "Full extendTraces call through chart readiness; includes defaults, calc, extremes, layout and drawing. Debug phase timings include suspended waits. No GPU timer or gl.finish is used.",
+  "conditions": {
+    "viewport": [640, 400],
+    "dpr": 1,
+    "rangeslider": false,
+    "interactive": true,
+    "debug": false,
+    "backend": "native"
+  },
+  "machine": {
+    "cpu": "Apple M1 Max",
+    "os": "darwin",
+    "arch": "arm64",
+    "browser": "153.0.8010.12",
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)"
+  },
+  "summary": {
+    "callMs": {
+      "median": 0.09999990463256836,
+      "p95": 0.10000014305114746,
+      "max": 0.10000014305114746
+    },
+    "readyMs": {
+      "median": 117.70000004768372,
+      "p95": 124.90000009536743,
+      "max": 124.90000009536743
+    },
+    "under2ms": false
+  },
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+  "first": {
+    "callMs": 1.0999999046325684,
+    "readyMs": 139,
+    "passes": []
+  },
+  "warm": [
+    {
+      "callMs": 0,
+      "readyMs": 122.29999995231628,
+      "passes": []
+    },
+    {
+      "callMs": 0.09999990463256836,
+      "readyMs": 112.5,
+      "passes": []
+    },
+    {
+      "callMs": 0.10000014305114746,
+      "readyMs": 124.90000009536743,
+      "passes": []
+    },
+    {
+      "callMs": 0.09999990463256836,
+      "readyMs": 117.5,
+      "passes": []
+    },
+    {
+      "callMs": 0,
+      "readyMs": 114.39999985694885,
+      "passes": []
+    },
+    {
+      "callMs": 0.09999990463256836,
+      "readyMs": 124.90000009536743,
+      "passes": []
+    },
+    {
+      "callMs": 0.10000014305114746,
+      "readyMs": 118.60000014305115,
+      "passes": []
+    },
+    {
+      "callMs": 0.09999990463256836,
+      "readyMs": 110,
+      "passes": []
+    },
+    {
+      "callMs": 0,
+      "readyMs": 117.70000004768372,
+      "passes": []
+    },
+    {
+      "callMs": 0.09999990463256836,
+      "readyMs": 108.79999995231628,
+      "passes": []
+    }
+  ],
+  "length": 100011
+}

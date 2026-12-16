@@ -9,7 +9,7 @@
  * - {@link contourColorRange} is the z interval the colorscale spans for each `contours.coloring`,
  *   and {@link bandValue} the z value whose color fills the band above a level.
  */
-import { autoTicks, expandRange } from '@mk7s/holochart-core';
+import { autoTicks, expandRange } from '@mk7s/holochart-core/worker';
 
 /** Plotly draws at most this many contour levels (`empty_pathinfo.js`). */
 export const MAX_CONTOUR_LEVELS = 1000;

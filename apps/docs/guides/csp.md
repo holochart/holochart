@@ -12,6 +12,22 @@ What it does need comes from text rendering: chart text is typeset by
 [troika-three-text](https://github.com/protectwise/troika/tree/main/packages/troika-three-text),
 which starts a web worker from a `blob:` URL and loads font files itself.
 
+::: tip No chart text under your policy?
+If your policy's `script-src` (or `worker-src`) does not allow `blob:`, the text worker cannot
+load and charts draw without any text. Turn the worker off before the first chart is created, and
+text is typeset on the main thread:
+
+```ts
+import { configureText } from '@mk7s/holochart';
+
+configureText({ useWorker: false });
+```
+
+Adding `'unsafe-eval'` does not help: the worker loads its code with `importScripts` from `blob:`
+URLs, which only `blob:` in `script-src` allows. See [Without blob URLs](#without-blob-urls) to
+drop the remaining `blob:` sources as well.
+:::
+
 ## A working policy
 
 For the npm packages built with a bundler, with every default left as it is:
@@ -26,9 +42,10 @@ Content-Security-Policy:
   style-src 'self' 'unsafe-inline'
 ```
 
-Add `img-src 'self' data:` if your figures use `data:` images, and
+Add `img-src 'self' data:` if your figures use `data:` images,
 `https://cdn.jsdelivr.net` to `connect-src` if your charts show text outside the Latin script
-(see [below](#text-in-other-scripts)).
+(see [below](#text-in-other-scripts)), and `'self'` to `worker-src` if a graph trace sets
+`worker` (see [Graph layouts in a worker](#graph-layouts-in-a-worker)).
 
 ::: info Tested
 The policy above and the [stricter one](#without-blob-urls) below were tested on a page served
@@ -36,29 +53,32 @@ with the policy as a `Content-Security-Policy` header, in Chromium and Firefox. 
 chart with a title, axes, a legend, text labels, an annotation, the modebar and a hover label
 with rich text, exported it as an image, and reported no violation. Each row of the table below
 was tested in Chromium by leaving that directive out; the `img-src` row with `layout.images`,
-and a 3D scene under the policy above. Safari was not tested.
+and a 3D scene under the policy above.
+
+Not tested: Safari, with either policy; and update menus, sliders and the range selector, which
+add their styles the same way the modebar does.
 :::
 
 ## What each directive is for
 
-| Directive                   | Why Holochart needs it                                                                                                                                    | If it is missing                                                                        |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `script-src blob:`          | The text engine typesets in a web worker. The worker is created from a `blob:` URL and loads its code with `importScripts` from `blob:` URLs.             | No text is drawn, and the promises of `newPlot` and `react` don't settle.               |
-| `worker-src blob:`          | The same worker. Browsers fall back to `script-src` when a policy has no `worker-src`, so this matters when your policy sets `worker-src` itself.         | The same.                                                                               |
-| `connect-src blob:`         | The built-in font is turned into a `blob:` URL, and the text engine fetches fonts with `XMLHttpRequest`.                                                  | The same.                                                                               |
-| `font-src blob:`            | The same font is registered as a CSS font face, which Holochart measures text with.                                                                       | Text is drawn, but measured with a system font, so labels can be placed a bit off.      |
-| `style-src 'unsafe-inline'` | The modebar, legend, sliders and range selector add `<style>` elements to the page; rich text in hover labels (`<span style="…">`) uses style attributes. | Charts draw, but these controls lose their styling: the modebar shows as plain buttons. |
-| `img-src data:`             | Only for `data:` URIs in `layout.images`, `marker.image` and the `image` trace's `source`.                                                                | Those images are not drawn; a warning is logged.                                        |
+| Directive                   | Why Holochart needs it                                                                                                                                                                               | If it is missing                                                                        |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `script-src blob:`          | The text engine typesets in a web worker. The worker is created from a `blob:` URL and loads its code with `importScripts` from `blob:` URLs.                                                        | Text may be missing. Drawing settles after a bounded wait and logs a warning.           |
+| `worker-src blob:`          | The same worker. Browsers fall back to `script-src` when a policy has no `worker-src`, so this matters when your policy sets `worker-src` itself.                                                    | The same.                                                                               |
+| `connect-src blob:`         | The built-in font is turned into a `blob:` URL, and the text engine fetches fonts with `XMLHttpRequest`.                                                                                             | The same.                                                                               |
+| `font-src blob:`            | The same font is registered as a CSS font face, which Holochart measures text with.                                                                                                                  | Text is drawn, but measured with a system font, so labels can be placed a bit off.      |
+| `style-src 'unsafe-inline'` | The modebar, update menus, sliders, range selector and the legend's keyboard buttons each add a `<style>` element to the page; rich text in hover labels (`<span style="…">`) uses style attributes. | Charts draw, but these controls lose their styling: the modebar shows as plain buttons. |
+| `img-src data:`             | For inline images in `layout.images`, `marker.image`, the `image` trace's `source` and 3D textures.                                                                                                  | The affected images are missing.                                                        |
 
-Where the table says no text is drawn, the rest of the chart is: lines, markers, bars, grid
-lines and legend symbols appear, without titles, tick labels or legend names. Because
-`newPlot` waits for the text of the first frame, its promise stays pending. The browser logs the
-blocked worker and font in the console; requests blocked inside the worker (a missing
-`script-src blob:` or `connect-src blob:`) show up as `importScripts` or "Failure loading font"
-errors instead of CSP reports.
+When text is blocked, lines, markers, bars, grid lines and legend symbols can still appear.
+`newPlot` and `react` wait for typesetting, but resolve if the text engine doesn't respond.
+Holochart warns once, and the browser may also log the blocked request. Requests blocked inside
+the worker (a missing `script-src blob:` or `connect-src blob:`) can appear as `importScripts`
+or "Failure loading font" errors instead of CSP reports on the page.
 
-`data:` is not needed for fonts. The built-in font ships as base64 inside the JavaScript bundle
-and is converted to a `blob:` URL in the page; nothing is loaded from a `data:` URL.
+`data:` is not needed for fonts, in `font-src` or in `connect-src`. The built-in font ships as
+base64 inside the JavaScript bundle and is converted to a `blob:` URL in the page; nothing is
+loaded from a `data:` URL.
 
 ## Without blob URLs
 
@@ -70,9 +90,9 @@ Copy the four `.otf` files and `GUST-FONT-LICENSE.txt` from
 chart is created:
 
 ```ts
-import { render } from '@mk7s/holochart';
+import { configureText } from '@mk7s/holochart';
 
-render.configureText({
+configureText({
   useWorker: false,
   defaultFontFaces: {
     regular: '/fonts/texgyreheros-regular.otf',
@@ -116,15 +136,16 @@ Content-Security-Policy:
   style-src 'self' 'unsafe-inline'
 ```
 
-or turn it off with `Holochart.render.configureText({ useWorker: false })` before the first
+or turn it off with `Holochart.configureText({ useWorker: false })` before the first
 chart, and `default-src 'self'; style-src 'self' 'unsafe-inline'` is enough.
 
 ## Your own fonts
 
-A font registered with [`fonts.register`](/fundamentals/styling-themes#web-fonts) is requested twice: by
-the text engine with `XMLHttpRequest`, and by the browser as a CSS font face. Fonts served from
-your own origin are covered by `'self'`. A font on another origin needs that origin in both
-`connect-src` and `font-src` (not tested).
+The text engine requests fonts registered with [`fonts.register`](/fundamentals/styling-themes#web-fonts)
+with `XMLHttpRequest`. The browser also requests them as CSS font faces. In local tests, Chromium
+and Firefox reused an immutable same-origin response across those two consumers. WebKit
+transferred the file twice. Fonts served from your own origin are covered by `'self'`. A font
+on another origin needs that origin in both `connect-src` and `font-src`.
 
 ## Text in other scripts
 
@@ -135,19 +156,19 @@ as above.
 
 Either add `https://cdn.jsdelivr.net` to `connect-src`, or avoid the download: register a font
 that has the script and use it in the figure, as described in
-[Locales](/fundamentals/locales). `render.configureText({ unicodeFontsURL })` points the
+[Locales](/fundamentals/locales). `configureText({ unicodeFontsURL })` points the
 text engine at a self-hosted copy of the fallback fonts instead; that route has not been tested.
 
 ## Maps
 
-[Maps](/fundamentals/maps) need **nothing more by default**. The base map (Natural Earth
+[Bundled geographic maps](/fundamentals/maps) need **nothing more by default**. The base map (Natural Earth
 coastlines, countries, lakes and rivers), the table of country names and the extra projections
 are chunks of the geo package, which your bundler emits next to your own chunks: they are loaded
 with `import()` from your origin, so `script-src 'self'` covers them, and no request leaves the
 page. A map works offline and under `connect-src 'self'`. There is no worker and no tile server.
 
 Two attributes make a map fetch from a URL you give. Both use `fetch`, so the origin has to be
-in `connect-src` unless it is your own:
+in `connect-src` if it differs from the page's origin.
 
 | Attribute                      | What is fetched                                                                                   | Directive                   |
 | ------------------------------ | ------------------------------------------------------------------------------------------------- | --------------------------- |
@@ -174,12 +195,29 @@ object, fetched by your own code, or leaving `topojsonURL` unset avoids both.
 These rows follow from how the package loads its data and have not been tested under a served
 policy the way the rows above were.
 
+### Tile maps
+
+The optional `map` subplot uses MapLibre and defaults to a blank `white-bg` map. Use inline
+GeoJSON for layers to keep map data local. For an online basemap or custom layers, allow the
+origins that serve the style and its data in `connect-src`, including the tile, sprite and glyph
+origins referenced by that style. Add image hosts to `img-src` where needed.
+[Connection sources](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/connect-src) ·
+[Image sources](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/img-src)
+
+Allow the MapLibre worker in `worker-src` with `'self'` for a worker you serve from the page's
+origin, or `blob:` for a build that creates the worker from a blob.
+[MapLibre CSP directives](https://maplibre.org/maplibre-gl-js/docs/#csp-directives)
+
+Untrusted figures use the blank style and skip raster and URL-backed layout layers.
+[Tile maps](./tile-maps)
+
 ## Graph layouts in a worker
 
-A [graph](/charts/graphs/graph#performance-notes) with `worker` set lays itself out in a web
-worker. Unlike the text worker, this one is a file, not a `blob:` URL: `layout-worker.js` of
-`@mk7s/holochart-traces-graph`, which Vite and webpack emit next to your own chunks. It loads
-from your own origin, so `worker-src` has to allow `'self'`:
+A [graph](/charts/graphs/graph#performance-notes) with worker layout enabled uses
+`layout-worker.js` from `@mk7s/holochart-traces-graph`. Large graphs with `config.worker`
+enabled also use `link-index-worker.js` to prepare the link-hover grid. Vite and webpack
+emit the files next to your own chunks. Both load from your origin, so allow `'self'`
+in `worker-src`.
 
 ```text
 worker-src 'self' blob:;
@@ -187,16 +225,15 @@ worker-src 'self' blob:;
 
 A policy without `worker-src` needs nothing more when `script-src` or `default-src` has
 `'self'`: browsers fall back to it. The [policy above](#a-working-policy) sets
-`worker-src blob:` alone, which blocks this worker: add `'self'`.
+`worker-src blob:` alone. Add `'self'` to allow the graph workers.
 
-If the worker cannot start (the policy blocks it, the bundler did not emit the file, as esbuild
-does not, or the page is opened from `file://`), nothing breaks: the layout runs on the main
-thread a few milliseconds at a time, with the same result, and the console has one warning that
-says why.
+If a worker cannot start, the console explains why and the work falls back to short
+slices on the main thread. This can happen when the policy blocks a file, the bundler
+doesn't emit it, or the page is opened from `file://`.
 
-To serve the file yourself, copy
-`node_modules/@mk7s/holochart-traces-graph/dist/layout-worker.js` (one file, no imports, about
-30 kB gzipped) to your site and name it before the first graph is drawn:
+To host the workers yourself, copy `layout-worker.js` and `link-index-worker.js` from
+`node_modules/@mk7s/holochart-traces-graph/dist/` to the same directory on your site.
+Set the layout worker URL before drawing the first graph.
 
 ```ts
 import { setGraphWorkerUrl } from '@mk7s/holochart/graph';
@@ -205,23 +242,53 @@ setGraphWorkerUrl('/assets/layout-worker.js');
 ```
 
 The address has to be on the page's own origin; browsers do not start a worker from another.
-The worker fetches nothing and uses neither `eval` nor `importScripts`.
+Both worker files are self-contained and use neither `eval` nor `importScripts`.
 
 ::: info Tested
-In Chromium, with the policy in a `<meta>` element: `default-src 'self'` runs the worker; the
-policy above with `worker-src blob:` falls back to the main thread; with
-`worker-src 'self' blob:` the worker runs. Firefox, Safari and a policy sent as a header were
-not tested. Vite was tested; webpack and Parcel document support for the pattern and were not.
+In Chromium with Vite, `default-src 'self'` in a `<meta>` element allows the layout worker.
+With `worker-src blob:`, the layout runs on the main thread. Adding `'self'` enables the
+worker again. A separate Chromium test loads both hosted workers under a strict same-origin
+response header. Webpack and Parcel document support for the worker URL pattern.
 :::
 
 ## Other things a policy can block
 
 - **Images.** `layout.images` and `marker.image` load from the URLs you give them, so `img-src`
-  has to allow those origins.
-- **Image export.** `toImage` returns a `data:` URL and loads nothing. If you show the result in
-  an `<img>`, your `img-src` has to allow `data:`.
+  has to allow those origins. For a figure you did not write (a model's, a user's), set
+  `config.untrusted` and list the origins in `config.allowedOrigins` as well: Holochart then
+  drops the other URLs before the browser sees them, and the policy is a second line. See
+  [Figures from a model](#figures-from-a-model).
+- **3D textures.** URLs in `scene.lighting.environment`, `material.matcap` and
+  `line.material.matcap` also need their origin in `img-src`. The `studio` and `city`
+  lighting presets run locally.
+- **Image export.** `toImage` returns a `data:` URL. Showing the result in an `<img>` needs
+  `data:` in `img-src`. An export may fetch figure images to inline them or load tiles when
+  redrawing a map.
 - **Lazy chunks.** Holochart loads parts of itself on demand (the text engine, image export,
   animation, the data of maps) with `import()`. Bundlers emit them as files next to your own chunks, so
   `script-src 'self'` covers them.
+
+## Figures from a model
+
+A Content Security Policy limits what the page can load; it does not know which figure asked.
+When a figure comes from a language model or another source you do not control, turn on
+`config.untrusted` last, so the figure's own config cannot turn it off:
+
+```ts
+import { createChart } from '@mk7s/holochart';
+
+createChart(el, {
+  ...figure,
+  config: { ...figure.config, untrusted: true, allowedOrigins: ['https://cdn.example.com'] },
+});
+```
+
+Holochart then loads figure images, 3D textures, custom `geojson` and `config.topojsonURL`
+only from `data:` URLs and the origins listed (`'self'` for the page's own). It removes
+`<a href>` links from text, drops custom modebar buttons, and rejects a figure past its size limits
+with a `ValidationError`
+(code [`limit-exceeded`](../reference/errors#limit-exceeded)). What it removed is reported as
+warnings of code [`blocked-content`](../reference/errors#blocked-content). The full list of
+places a figure reaches the page is in the repository's `SECURITY.md`.
 
 See also [Troubleshooting](./troubleshooting#fonts-and-text).

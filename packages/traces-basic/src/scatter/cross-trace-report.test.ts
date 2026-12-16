@@ -1,3 +1,5 @@
+import { hasPreparedSpatial, spatial } from './spatial.ts';
+import { setBasicWorkerUrl } from '../worker/shared.ts';
 // @vitest-environment jsdom
 /**
  * Scatter's cross-trace changed report (E7.2 / E16.3) through the whole pipeline: `createChart`
@@ -11,17 +13,18 @@ import {
   createChartRegistry,
   type Chart,
   type ChartOptions,
-  type TraceModule,
+  type SyncTraceModule,
   type TraceUpdatePlan,
 } from '@mk7s/holochart-runtime';
 import type { WebGLRenderer } from 'three';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ScatterCalc } from './calc.ts';
 import { scatter } from './index.ts';
 
 function fakeRenderer(): WebGLRenderer {
   const noop = (): void => {};
   return {
+    isWebGLRenderer: true,
     domElement: document.createElement('canvas'),
     autoClear: true,
     info: { autoReset: true, reset: noop },
@@ -53,8 +56,8 @@ const scheduler: FrameScheduler = {
 let updates: { index: number; plan: TraceUpdatePlan }[] = [];
 
 /** The scatter module with views that record their update plans. */
-const recorded: TraceModule<ScatterCalc> = {
-  ...(scatter as TraceModule<ScatterCalc>),
+const recorded: SyncTraceModule<ScatterCalc> = {
+  ...(scatter as SyncTraceModule<ScatterCalc>),
   plot: {
     create(ctx) {
       const view = scatter.plot!.create(ctx as never);
@@ -84,7 +87,7 @@ beforeEach(() => {
   Object.defineProperty(container, 'clientHeight', { value: 400 });
   document.body.appendChild(container);
   options = {
-    registry: createChartRegistry().register(recorded as TraceModule),
+    registry: createChartRegistry().register(recorded as SyncTraceModule),
     renderRoot: { scheduler, createRenderer: fakeRenderer },
   };
   updates = [];
@@ -221,4 +224,31 @@ describe('scatter crossTraceCalc changed report', () => {
     expect(calcOf(c, 3).link?.previous).toBeUndefined();
     expect(calcOf(c, 3).link?.first).toBe(true);
   });
+});
+
+it('worker preparation indexes final stacked coordinates and rebuilds streamed/edited traces', async () => {
+  vi.stubGlobal('Worker', undefined);
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  try {
+    const c = chart({
+      data: [
+        { x: X, y: [1, 1, 1], stackgroup: 'a' },
+        { x: X, y: [2, 2, 2], stackgroup: 'a' },
+        { x: X, y: [5, 6, 7], mode: 'markers' },
+      ],
+      config: { worker: true, staticPlot: true },
+    });
+    await c.ready;
+    expect(hasPreparedSpatial(calcOf(c, 1))).toBe(true);
+    expect(spatial(calcOf(c, 1)).bounds).toEqual([0, 3, 2, 3]);
+    await c.restyle({ y: [[7, 7, 7]] }, [0]);
+    expect(spatial(calcOf(c, 1)).bounds).toEqual([0, 9, 2, 9]);
+    await c.extendTraces({ x: [[3]], y: [[8]] }, [2]);
+    expect(hasPreparedSpatial(calcOf(c, 2))).toBe(true);
+    expect(spatial(calcOf(c, 2)).index.withinRect(3, 8, 3, 8)).toEqual([3]);
+  } finally {
+    setBasicWorkerUrl(null);
+    vi.unstubAllGlobals();
+    warn.mockRestore();
+  }
 });

@@ -1,0 +1,27 @@
+/**
+ * A gallery example in the shape Holochart's `examples/` folder uses (`meta` + `run`), so the
+ * trace can be proposed for the gallery: copy this file to `examples/__TYPE__/basic.ts` in the
+ * Holochart repository and run `pnpm gallery -g __TYPE__/` there for its thumbnail.
+ */
+import { createChart } from '@mk7s/holochart';
+import { register__PASCAL__ } from '../src/index.ts';
+import { figure } from './figure.ts';
+
+export const meta = {
+  title: '__TITLE__: basic',
+  description:
+    'A stem from zero to each monthly change, with a dot on top; negative months hang below.',
+  tags: ['__TYPE__', 'chart', 'basic', 'plugin'],
+};
+
+export function run(el: HTMLElement) {
+  register__PASCAL__();
+  const chart = createChart(el, figure);
+  return {
+    ready: chart.ready,
+    get renderer() {
+      return chart.three.renderer;
+    },
+    dispose: () => chart.destroy(),
+  };
+}

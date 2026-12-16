@@ -310,8 +310,8 @@ reference: [`sector`](/reference/layout#polar.sector), [`hole`](/reference/layou
 
 - Attribute names and defaults match Plotly's `scatterpolar`: `r`, `theta`, `r0` / `dr`,
   `theta0` / `dtheta`, `thetaunit`, `subplot`, the scatter modes, markers, lines, text and fills,
-  and the `layout.polar` subplot with its axes. There is no separate `scatterpolargl` trace:
-  change the type to `scatterpolar`, whose markers are drawn on the GPU already.
+  and the `layout.polar` subplot with its axes. `scatterpolargl` is accepted as an alias for
+  `scatterpolar`, whose markers are drawn on the GPU already.
 - Lines are shaped like Plotly's: splines are Catmull-Rom curves in screen space, and straight
   segments are chords between the points (not arcs), so a two-point line at the same radius cuts
   across the circle.

@@ -156,7 +156,8 @@ needs a major). While deprecated:
 
 ## Runtimes
 
-- Browsers with WebGL 2 and ES2022 (current Chrome, Edge, Firefox, Safari 16.4+).
+- Browsers need WebGL 2 and ES2022. See the [browser support matrix](browser-support.md) for the
+  versions tested on each platform.
 - Node.js ≥ 22 for the headless, renderer-free parts (`@mk7s/holochart-core`) and for tooling.
   The packages are ESM-only; their `default` export condition lets Node 22's `require(esm)` and
   tools that only know `default` load them.

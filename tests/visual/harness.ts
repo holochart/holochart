@@ -12,13 +12,17 @@ import { TEST_CONTAINER_ID, type ExampleTestResult } from '../../apps/sandbox/sr
 export const BOOT_TIMEOUT_MS = 30_000;
 
 /** Sandbox URL of an example in test mode (relative to the sandbox's base URL). */
-export function exampleTestUrl(id: string): string {
-  return `/?example=${encodeURIComponent(id)}&test=1`;
+export function exampleTestUrl(id: string, poster = false): string {
+  return `/?example=${encodeURIComponent(id)}&test=${poster ? 'poster' : '1'}`;
 }
 
 /** Opens the example in test mode and waits for it to render; retries once if Vite reloads. */
-export async function openExample(page: Page, id: string): Promise<ExampleTestResult> {
-  const url = exampleTestUrl(id);
+export async function openExample(
+  page: Page,
+  id: string,
+  poster = false,
+): Promise<ExampleTestResult> {
+  const url = exampleTestUrl(id, poster);
   for (let attempt = 1; ; attempt++) {
     await page.goto(url, { waitUntil: 'load' });
     try {

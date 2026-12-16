@@ -1,0 +1,180 @@
+{
+  "date": "2026-10-12",
+  "scope": "C6 clipped MeshPrimitive directional and point-light shadow passes; C6 remains incomplete",
+  "environment": "macOS M1 Max, Chromium SwiftShader",
+  "implementation": {
+    "allocation": "Only clipped shadow casters allocate depth/distance overrides. Existing overrides are preserved.",
+    "uniforms": "Visible and shadow passes share RTC-relative bounds.",
+    "retirement": "Disable clipping/casting and mesh disposal retire owned materials; failing dispose listeners do not block other cleanup.",
+    "packaging": "Private helper stays in 3D add-on; stateless core disposer may be copied; Three classes/constants use main-script internal bridge."
+  },
+  "comparisonCriterion": {
+    "frame": [500, 500],
+    "channelDifferenceGreaterThan": 8,
+    "correctedMaximumDifferingPixelsExclusive": 500,
+    "oldShadowNegativeControlMinimumPixelsExclusive": 500,
+    "unclippedGeometryNegativeControlMinimumPixelsExclusive": 5000
+  },
+  "comparisons": [
+    {
+      "light": "directional",
+      "material": "flat",
+      "samples": [
+        {
+          "origin": 0,
+          "clippedVsReference": 209,
+          "unclippedVsReference": 43502,
+          "oldShadowVsReference": 25872
+        },
+        {
+          "origin": 1000000000000,
+          "clippedVsReference": 209,
+          "unclippedVsReference": 43502,
+          "oldShadowVsReference": 25872
+        }
+      ]
+    },
+    {
+      "light": "directional",
+      "material": "standard",
+      "samples": [
+        {
+          "origin": 0,
+          "clippedVsReference": 209,
+          "unclippedVsReference": 43502,
+          "oldShadowVsReference": 25872
+        },
+        {
+          "origin": 1000000000000,
+          "clippedVsReference": 209,
+          "unclippedVsReference": 43502,
+          "oldShadowVsReference": 25872
+        }
+      ]
+    },
+    {
+      "light": "point",
+      "material": "standard",
+      "samples": [
+        {
+          "origin": 0,
+          "clippedVsReference": 209,
+          "unclippedVsReference": 49548,
+          "oldShadowVsReference": 34123
+        },
+        {
+          "origin": 1000000000000,
+          "clippedVsReference": 209,
+          "unclippedVsReference": 49548,
+          "oldShadowVsReference": 34123
+        }
+      ]
+    },
+    {
+      "light": "point",
+      "material": "flat",
+      "samples": [
+        {
+          "origin": 0,
+          "clippedVsReference": 209,
+          "unclippedVsReference": 49548,
+          "oldShadowVsReference": 34123
+        },
+        {
+          "origin": 1000000000000,
+          "clippedVsReference": 209,
+          "unclippedVsReference": 49548,
+          "oldShadowVsReference": 34123
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "unit": {
+      "tests": 9167,
+      "files": 670,
+      "result": "passed all coverage gates"
+    },
+    "ownerCoverage": {
+      "lines": {
+        "total": 23,
+        "covered": 23,
+        "skipped": 0,
+        "pct": 100
+      },
+      "functions": {
+        "total": 6,
+        "covered": 6,
+        "skipped": 0,
+        "pct": 100
+      },
+      "statements": {
+        "total": 26,
+        "covered": 26,
+        "skipped": 0,
+        "pct": 100
+      },
+      "branches": {
+        "total": 10,
+        "covered": 10,
+        "skipped": 0,
+        "pct": 100
+      }
+    },
+    "sourceBrowser": {
+      "cases": 9,
+      "result": "passed",
+      "log": "[WebServer] (node:63994) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)\n[WebServer] (node:64013) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)\n\nRunning 9 tests using 1 worker\n\n(node:64046) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n  \u2713  1 [chromium-swiftshader] \u203a tests/interaction/scene-clip.spec.ts:11:3 \u203a mesh3d: fragments and picks respect fixed/reversed axis bounds after relayout (8.4s)\n  \u2713  2 [chromium-swiftshader] \u203a tests/interaction/scene-clip.spec.ts:11:3 \u203a cone: fragments and picks respect fixed/reversed axis bounds after relayout (3.2s)\n  \u2713  3 [chromium-swiftshader] \u203a tests/interaction/scene-clip.spec.ts:11:3 \u203a streamtube: fragments and picks respect fixed/reversed axis bounds after relayout (4.9s)\n  \u2713  4 [chromium-swiftshader] \u203a tests/interaction/scene-clip.spec.ts:11:3 \u203a bar3d: fragments and picks respect fixed/reversed axis bounds after relayout (4.2s)\n  \u2713  5 [chromium-swiftshader] \u203a tests/interaction/scene-clip.spec.ts:11:3 \u203a bar3d-standard: fragments and picks respect fixed/reversed axis bounds after relayout (4.7s)\n  \u2713  6 [chromium-swiftshader] \u203a tests/interaction/shadow-clip.spec.ts:27:5 \u203a directional/flat: clipped shadows match a pre-trimmed caster at normal and RTC origins (9.4s)\n  \u2713  7 [chromium-swiftshader] \u203a tests/interaction/shadow-clip.spec.ts:27:5 \u203a directional/standard: clipped shadows match a pre-trimmed caster at normal and RTC origins (3.8s)\n  \u2713  8 [chromium-swiftshader] \u203a tests/interaction/shadow-clip.spec.ts:27:5 \u203a point/flat: clipped shadows match a pre-trimmed caster at normal and RTC origins (3.1s)\n  \u2713  9 [chromium-swiftshader] \u203a tests/interaction/shadow-clip.spec.ts:27:5 \u203a point/standard: clipped shadows match a pre-trimmed caster at normal and RTC origins (4.3s)\n\n  9 passed (50.8s)\n"
+    },
+    "iifeBrowser": {
+      "cases": 9,
+      "result": "passed",
+      "log": "\nRunning 9 tests using 1 worker\n\n(node:65175) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n  \u2713  1 [chromium-swiftshader] \u203a tests/bundle/iife-3d.spec.ts:23:1 \u203a 3D add-on bundles only 3D code (9ms)\n  \u2713  2 [chromium-swiftshader] \u203a tests/bundle/iife-3d.spec.ts:43:1 \u203a 3D add-on creates clipped shadow materials from the main script\u2019s Three instance (1.8s)\n  \u2713  3 [chromium-swiftshader] \u203a tests/bundle/iife-3d.spec.ts:101:1 \u203a 3D add-on draws a scene with the main script\u2019s three.js and render (956ms)\n  \u2713  4 [chromium-swiftshader] \u203a tests/bundle/iife-3d.spec.ts:237:1 \u203a 3D add-on fails loudly without the main script, and loads once (218ms)\n  \u2713  5 [chromium-swiftshader] \u203a tests/bundle/iife-3d.spec.ts:276:1 \u203a 2.5D view and extruded bars come with the 3D add-on (1.1s)\n  \u2713  6 [chromium-swiftshader] \u203a tests/bundle/iife-3d.spec.ts:289:1 \u203a 2.5D without the 3D add-on draws flat, with one warning (600ms)\n  \u2713  7 [chromium-swiftshader] \u203a tests/bundle/iife-3d.spec.ts:321:1 \u203a 3D pies come with the 3D add-on (523ms)\n  \u2713  8 [chromium-swiftshader] \u203a tests/bundle/iife-3d.spec.ts:333:1 \u203a 3D pies without the 3D add-on draw flat, with one warning (354ms)\n  \u2713  9 [chromium-swiftshader] \u203a tests/bundle/iife-3d.spec.ts:341:1 \u203a script build: 3D keyboard access comes with the add-on, 2D families are left out (2.3s)\n\n  9 passed (8.6s)\n"
+    },
+    "litSceneLifetime": {
+      "modes": ["dedicated", "shared"],
+      "measuredRounds": 2,
+      "warmupRounds": 3,
+      "result": "passed exact resource and retained-instance checks",
+      "log": "[WebServer] (node:70461) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)\n[WebServer] (node:70467) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)\n\nRunning 2 tests using 1 worker\n\n(node:70489) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n  \u2713  1 [chromium-swiftshader] \u203a tests/interaction/leak.spec.ts:206:5 \u203a scene (dedicated): 2 create/update/destroy rounds leak nothing (28.1s)\n  \u2713  2 [chromium-swiftshader] \u203a tests/interaction/leak.spec.ts:206:5 \u203a scene (shared): 2 create/update/destroy rounds leak nothing (23.4s)\n\n  2 passed (53.1s)\n"
+    },
+    "visual": {
+      "cases": 3,
+      "result": "passed existing unchanged baselines",
+      "log": "[WebServer] (node:70493) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)\n[WebServer] (node:70500) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)\n\nRunning 3 tests using 1 worker\n\n(node:70521) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n  \u2713  1 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a _dev/scene-lighting (3.8s)\n  \u2713  2 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a mesh3d/lighting (2.0s)\n  \u2713  3 [chromium-swiftshader] \u203a tests/visual/visual.spec.ts:105:3 \u203a surface/lighting (2.8s)\n\n  3 passed (10.4s)\n"
+    },
+    "types": "22 forced package checks, examples/tests/tooling passed",
+    "builds": 16,
+    "api": "21 reports match. Public signatures unchanged; core-worker warnings refreshed hashed declaration paths only.",
+    "sizes_kB": {
+      "fullInitial": 528.53,
+      "workingRoomGate": 528.65,
+      "iife": 699.07,
+      "iifeCap": 700,
+      "addon3D": 113.74,
+      "addonCap": 115,
+      "lazyMesh": 11.25,
+      "lazyMeshCap": 11.7,
+      "budgetsRaised": false
+    },
+    "lint": "changed files passed",
+    "format": "changed files passed",
+    "retainedArtifactsRun": {
+      "cases": 4,
+      "result": "passed",
+      "log": "[WebServer] (node:72202) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)\n[WebServer] (node:72208) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)\n\nRunning 4 tests using 1 worker\n\n(node:72223) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n  \u2713  1 [chromium-swiftshader] \u203a tests/interaction/shadow-clip.spec.ts:27:5 \u203a directional/flat: clipped shadows match a pre-trimmed caster at normal and RTC origins (4.3s)\n  \u2713  2 [chromium-swiftshader] \u203a tests/interaction/shadow-clip.spec.ts:27:5 \u203a directional/standard: clipped shadows match a pre-trimmed caster at normal and RTC origins (3.5s)\n  \u2713  3 [chromium-swiftshader] \u203a tests/interaction/shadow-clip.spec.ts:27:5 \u203a point/flat: clipped shadows match a pre-trimmed caster at normal and RTC origins (2.7s)\n  \u2713  4 [chromium-swiftshader] \u203a tests/interaction/shadow-clip.spec.ts:27:5 \u203a point/standard: clipped shadows match a pre-trimmed caster at normal and RTC origins (3.4s)\n\n  4 passed (15.5s)\n"
+    }
+  },
+  "remaining": [
+    "scatter3d clipping across all rendering/picking paths",
+    "caller-owned custom shadow overrides are responsible for their own clipping",
+    "other-browser and hosted results",
+    "C6 culling, LOD, adaptive pixel ratio, generic Points/Line GPU picking and integrated-GPU frame-rate gate"
+  ],
+  "referenceImages": [
+    "docs/perf/c6-shadow-clipping-2026-10-12/directional-clipped.png",
+    "docs/perf/c6-shadow-clipping-2026-10-12/directional-reference.png",
+    "docs/perf/c6-shadow-clipping-2026-10-12/point-clipped.png",
+    "docs/perf/c6-shadow-clipping-2026-10-12/point-reference.png"
+  ]
+}

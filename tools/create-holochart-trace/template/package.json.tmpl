@@ -1,0 +1,34 @@
+{
+  "name": "__PACKAGE__",
+  "version": "0.1.0",
+  "description": "A __TITLE__ trace for Holochart.",
+  "type": "module",
+  "keywords": ["holochart", "holochart-trace", "__TYPE__", "chart", "webgl"],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "sideEffects": false,
+  "scripts": {
+    "dev": "vite example",
+    "build": "tsdown src/index.ts --dts --format esm --external @mk7s/holochart --external @mk7s/holochart-render",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "@mk7s/holochart": "__HOLOCHART_RANGE__",
+    "@mk7s/holochart-render": "__HOLOCHART_RANGE__"
+  },
+  "devDependencies": {
+    "@mk7s/holochart": "__HOLOCHART_RANGE__",
+    "@mk7s/holochart-render": "__HOLOCHART_RANGE__",
+    "three": "__THREE_RANGE__",
+    "tsdown": "__TSDOWN_RANGE__",
+    "typescript": "__TYPESCRIPT_RANGE__",
+    "vite": "__VITE_RANGE__",
+    "vitest": "__VITEST_RANGE__"
+  }
+}

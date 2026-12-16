@@ -335,9 +335,37 @@ describe('transitions: ordering and component tweens (E7.3, E7.5)', () => {
     expect(c.fullLayout!['yaxis']).toMatchObject({ range: [0, 10] });
     expect(c.layout['dial']).toBe(0);
   });
+
+  it('starts held traces from where an interrupted transition jumped them (frame sequences)', async () => {
+    const c = await make(figure([1, 2, 3], 0, [0, 10], 'layout first'));
+    void c.react(figure([5, 6, 7], 0, [0, 20], 'layout first')).catch(() => undefined);
+    await flush();
+    await steps(5);
+    expect(y()).toEqual([1, 2, 3]);
+    // The next update interrupts: the held traces jump to [5, 6, 7] and hold there, not at the
+    // [1, 2, 3] still drawn. Before, every interrupted step put them back, so a frame sequence
+    // whose frames move an axis range held its traces at the first frame until the last.
+    const second = c.react(figure([9, 9, 9], 0, [0, 30], 'layout first'));
+    await flush();
+    await steps(5);
+    expect(y()).toEqual([5, 6, 7]);
+    expect(Array.from(c.data[0]!['y'] as ArrayLike<number>)).toEqual([5, 6, 7]);
+    await steps(6);
+    await second;
+    expect(last().y).toEqual([9, 9, 9]);
+  });
 });
 
 describe('transitions that cannot finish (E7.3)', () => {
+  it('rejects a frame animation when that frame fails the pipeline', async () => {
+    const c = await make({
+      data: [blob([1, 2, 3])],
+      layout: layout(),
+      frames: [{ name: 'broken', data: [{ symbol: 'broken', y: [5, 6, 7] }] }],
+    });
+    await expect(c.animate(['broken'])).rejects.toThrow('blobs: cannot calc a broken trace');
+  });
+
   it("settles react's promise when the chart is destroyed mid-transition", async () => {
     const c = await make({ data: [blob([1, 2, 3])], layout: layout() });
     const log = events(c);
@@ -357,5 +385,27 @@ describe('transitions that cannot finish (E7.3)', () => {
     const failed = c.react({ data: [blob([5, 6, 7], { symbol: 'broken' })], layout: layout() });
     await expect(failed).rejects.toThrow('blobs: cannot calc a broken trace');
     console.log('AFTER FAILURE', JSON.stringify(c.data[0]));
+  });
+
+  it('rejects animate when a frame cannot be drawn, and the chart animates again after', async () => {
+    const c = await make({
+      data: [blob([1, 2, 3])],
+      layout: layout(),
+      frames: [
+        { name: 'bad', data: [{ symbol: 'broken' }] },
+        { name: 'good', data: [{ y: [4, 5, 6], symbol: 'circle' }] },
+      ],
+    });
+    // Catch at once: the rejection comes while the frames step.
+    const failed = c.animate(['bad'], { frame: { duration: 32 }, transition: TRANSITION }).then(
+      () => undefined,
+      (error: Error) => error,
+    );
+    await steps(2);
+    expect((await failed)?.message).toContain('blobs: cannot calc a broken trace');
+    const good = c.animate(['good'], { frame: { duration: 32 }, transition: TRANSITION });
+    await steps(15);
+    await good;
+    expect(y()).toEqual([4, 5, 6]);
   });
 });

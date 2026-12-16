@@ -24,8 +24,9 @@
  * instead would pick whatever system font matches, which differs from what is drawn and across
  * platforms.
  */
-import { reportUserError } from '../core/report.ts';
 import { DEFAULT_FONT_FILES } from '../fonts/default-font-files.ts';
+import { appDefaultFont, notifyFontChangeListeners } from './text-state.ts';
+export { getDefaultFontURL, subscribeFontChanges } from './text-state.ts';
 
 /** CSS font weight: a number in 1–1000, or the `normal` (400) / `bold` (700) keywords. @public */
 export type TextFontWeight = number | 'normal' | 'bold';
@@ -118,7 +119,6 @@ export interface ResolvedFontFace {
 }
 
 const registry = new Map<string, Face[]>();
-const listeners = new Set<() => void>();
 /** Memo of {@link measurementFace}, cleared on every font change (registration, load). */
 const measurementFaces = new Map<string, MeasurementFace>();
 
@@ -401,11 +401,6 @@ export interface DefaultFontFace {
   url: string | undefined;
 }
 
-interface DefaultFontState {
-  url: string;
-  cssFace: FontFace | null;
-}
-
 /** One face of the built-in default font and its loading state. */
 interface BuiltinFace {
   weight: number;
@@ -423,7 +418,6 @@ interface BuiltinFace {
   objectURL: string | null;
 }
 
-let defaultFont: DefaultFontState | null = null;
 let builtinFaces: BuiltinFace[] = createBuiltinFaces(null);
 let fontErrorReported = false;
 
@@ -468,13 +462,13 @@ function createBuiltinFaces(faces: FontFamilyFaces | null): BuiltinFace[] {
  * and font-change subscribers are notified when it has loaded.
  */
 export function setDefaultFontURL(url: string | null): void {
-  if ((defaultFont?.url ?? null) === url) return;
-  if (defaultFont?.cssFace && typeof document !== 'undefined') {
-    document.fonts?.delete(defaultFont.cssFace);
+  if ((appDefaultFont.face?.url ?? null) === url) return;
+  if (appDefaultFont.face?.cssFace && typeof document !== 'undefined') {
+    document.fonts?.delete(appDefaultFont.face.cssFace);
   }
   // troika draws every weight and style of an unregistered family with this one file (it never
   // synthesizes bold or italic), so one upright 400 face describes it exactly.
-  defaultFont =
+  appDefaultFont.face =
     url === null
       ? null
       : {
@@ -490,11 +484,6 @@ export function setDefaultFontURL(url: string | null): void {
           ),
         };
   notifyFontChange();
-}
-
-/** The app's default font URL, or `undefined` when the built-in default font applies. */
-export function getDefaultFontURL(): string | undefined {
-  return defaultFont?.url;
 }
 
 /**
@@ -519,7 +508,7 @@ function releaseBuiltinFace(face: BuiltinFace): void {
 
 /** The built-in face that draws a request, or `undefined` when a registered or app font does. */
 function builtinFaceFor(family: string, weight?: TextFontWeight, style?: TextFontStyle) {
-  if (defaultFont || resolveFontFace(family, weight, style)) return undefined;
+  if (appDefaultFont.face || resolveFontFace(family, weight, style)) return undefined;
   return bestFace(builtinFaces, normalizeFontWeight(weight), normalizeFontStyle(style));
 }
 
@@ -553,7 +542,7 @@ export function resolveDrawnFontURL(
 ): string | undefined {
   const registered = resolveFontFace(family, weight, style);
   if (registered) return registered.url;
-  if (defaultFont) return undefined;
+  if (appDefaultFont.face) return undefined;
   const w = normalizeFontWeight(weight);
   const s = normalizeFontStyle(style);
   const best = bestFace(builtinFaces, w, s);
@@ -574,7 +563,8 @@ export function resolveDrawnFontURL(
  */
 export function defaultFontFacesPending(retryFailed = false): boolean {
   return (
-    !defaultFont && builtinFaces.some((face) => face.url === null && (retryFailed || !face.failed))
+    !appDefaultFont.face &&
+    builtinFaces.some((face) => face.url === null && (retryFailed || !face.failed))
   );
 }
 
@@ -725,7 +715,7 @@ export function measurementFace(face: Omit<TextFont, 'size'>): MeasurementFace {
       style: registered.style,
       source: 'registered',
     };
-  } else if (defaultFont || !builtin) {
+  } else if (appDefaultFont.face || !builtin) {
     // No built-in face at all (an empty `defaultFontFaces`) behaves like troika's default font.
     out = {
       family: `${DEFAULT_FONT_CSS_FAMILY}, ${requested}`,
@@ -775,24 +765,9 @@ function addCSSFontFace(
   }
 }
 
-/**
- * Subscribe to font changes (registrations, CSS font faces finishing loading). Used by the default
- * font metrics oracle to drop measurements taken with a fallback font. Returns an unsubscribe.
- */
-export function subscribeFontChanges(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-
 function notifyFontChange(): void {
   measurementFaces.clear();
-  for (const listener of listeners) {
-    try {
-      listener();
-    } catch (error) {
-      reportUserError(error);
-    }
-  }
+  notifyFontChangeListeners();
 }
 
 function loadCSSFontFace(face: RegisteredFontFace, entry: Face): void {

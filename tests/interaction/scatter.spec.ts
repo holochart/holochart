@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import type { Chart } from '../../packages/runtime/src/chart.ts';
 import {
   callChart,
   dragBetween,
@@ -7,6 +8,7 @@ import {
   ranges,
   toPage,
   waitForEvent,
+  type LoggedEvent,
 } from './helpers.ts';
 
 /**
@@ -36,6 +38,219 @@ test('hover shows the hovertemplate label and emits hover with the point', async
   await page.mouse.move(empty.x, empty.y);
   await waitForEvent(page, 'unhover');
   await expect(page.locator('.holochart-hoverlabel').filter({ visible: true })).toHaveCount(0);
+});
+
+test('density hover reports the visible bin count and click selects its samples', async ({
+  page,
+}) => {
+  await page.evaluate(async () => {
+    const hook = (window as unknown as { __interaction: { chart: Chart; events: LoggedEvent[] } })
+      .__interaction;
+    await hook.chart.react({
+      data: [
+        {
+          type: 'scatter',
+          mode: 'markers',
+          marker: { aggregate: 'density' },
+          x: [2.05, 2.05, 5.2],
+          y: [47.1, 47.1, 70.1],
+        },
+      ],
+      layout: {
+        xaxis: { range: [-1, 10] },
+        yaxis: { range: [-10, 100] },
+        clickmode: 'event+select',
+      },
+    });
+    hook.chart.on('hover', ({ points }) => {
+      hook.events.push({
+        name: 'density-hover',
+        payload: { count: points[0]?.count, pointNumbers: points[0]?.pointNumbers },
+      });
+    });
+  });
+  const cluster = await toPage(page, 2.05, 47.1);
+  await page.mouse.move(cluster.x, cluster.y);
+  const hover = await waitForEvent(page, 'density-hover');
+  expect(hover.payload).toEqual({ count: 2, pointNumbers: [0, 1] });
+  await expect(page.locator('.holochart-hoverlabel').filter({ visible: true })).toContainText(
+    '2 points',
+  );
+  await page.mouse.click(cluster.x, cluster.y);
+  expect(
+    (await waitForEvent(page, 'selected')).payload.points?.map(({ pointNumber }) => pointNumber),
+  ).toEqual([0, 1]);
+
+  await callChart(page, 'restyle', { 'marker.aggregate': false }, [0]);
+  await page.mouse.move(5, 5);
+  await events(page, true);
+  await page.mouse.move(cluster.x, cluster.y);
+  expect((await waitForEvent(page, 'density-hover')).payload).toEqual({});
+});
+
+test('paged density hovers and selects GPU bins without a point index', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.evaluate(async () => {
+    const hook = (window as unknown as { __interaction: { chart: Chart; events: LoggedEvent[] } })
+      .__interaction;
+    const coordinates = new Float64Array(16_777_217).fill(10);
+    coordinates[0] = coordinates[1] = 0.05;
+    coordinates[2] = coordinates[3] = coordinates[4] = 0.32;
+    await hook.chart.react({
+      data: [
+        {
+          type: 'scatter',
+          mode: 'markers',
+          marker: { aggregate: 'density' },
+          x: coordinates,
+          y: coordinates,
+        },
+      ],
+      layout: { xaxis: { range: [0, 1] }, yaxis: { range: [0, 1] }, clickmode: 'event+select' },
+    });
+    hook.chart.on('hover', ({ points }) => {
+      hook.events.push({
+        name: 'paged-density-hover',
+        payload: {
+          count: points[0]?.count,
+          countLimited: points[0]?.countLimited,
+          bin: points[0]?.pointNumber,
+        },
+      });
+    });
+  });
+  const label = page.locator('.holochart-hoverlabel').filter({ visible: true });
+  const first = await toPage(page, 0.05, 0.05);
+  // A click can select a paged bin before there is a completed hover read.
+  await page.mouse.click(first.x, first.y);
+  const click = await waitForEvent(page, 'selected');
+  expect(click.payload.points).toEqual([]);
+  await page.mouse.move(first.x, first.y);
+  const hover = await waitForEvent(page, 'paged-density-hover');
+  expect(hover.payload).toMatchObject({
+    count: 2,
+    countLimited: false,
+    bin: [expect.any(Number), expect.any(Number)],
+  });
+  await expect(label).toContainText('2 points');
+  const [firstRow, firstColumn] = hover.payload['bin'] as [number, number];
+  expect(click.payload['bins']).toEqual([
+    { curveNumber: 0, row: firstRow, column: firstColumn, count: 2 },
+  ]);
+
+  const next = await toPage(page, 0.32, 0.32);
+  await events(page, true);
+  await page.mouse.move(next.x, next.y);
+  const nextHover = await waitForEvent(page, 'paged-density-hover');
+  expect(nextHover.payload['count']).toBe(3);
+  expect(nextHover.payload['bin']).not.toEqual(hover.payload['bin']);
+  await expect(label).toContainText('3 points');
+  const [nextRow, nextColumn] = nextHover.payload['bin'] as [number, number];
+  await page.mouse.click(next.x, next.y);
+  expect((await waitForEvent(page, 'selected')).payload).toMatchObject({
+    points: [],
+    bins: [{ curveNumber: 0, row: nextRow, column: nextColumn, count: 3 }],
+  });
+
+  // Keep the bin away from an exact pixel edge where the GPU rounds the projection.
+  await callChart(page, 'relayout', { 'xaxis.range': [0, 0.74], 'yaxis.range': [0, 0.74] });
+  const zoomed = await toPage(page, 0.05, 0.05);
+  await events(page, true);
+  await page.mouse.move(zoomed.x, zoomed.y);
+  const zoomHover = await waitForEvent(page, 'paged-density-hover');
+  expect(zoomHover.payload['count']).toBe(2);
+  expect(zoomHover.payload['bin']).not.toEqual(hover.payload['bin']);
+
+  await callChart(page, 'setDragmode', 'select');
+  await events(page, true);
+  await dragBetween(page, await toPage(page, 0.02, 0.11), await toPage(page, 0.15, 0.03));
+  const box = await waitForEvent(page, 'selected');
+  const [row, column] = zoomHover.payload['bin'] as [number, number];
+  expect(box.payload.points).toEqual([]);
+  expect(box.payload['bins']).toEqual([{ curveNumber: 0, row, column, count: 2 }]);
+
+  await callChart(page, 'setDragmode', 'lasso');
+  await events(page, true);
+  await page.keyboard.down('Shift');
+  const start = await toPage(page, 0.22, 0.22);
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  for (const [x, y] of [
+    [0.43, 0.22],
+    [0.35, 0.46],
+    [0.22, 0.22],
+  ] as const) {
+    const point = await toPage(page, x, y);
+    await page.mouse.move(point.x, point.y, { steps: 6 });
+  }
+  await page.mouse.up();
+  await page.keyboard.up('Shift');
+  const lasso = await waitForEvent(page, 'selected');
+  expect(lasso.payload.points).toEqual([]);
+  expect(lasso.payload['selections']).toHaveLength(2);
+  expect(lasso.payload['bins']).toEqual([
+    { curveNumber: 0, row, column, count: 2 },
+    { curveNumber: 0, row: expect.any(Number), column: expect.any(Number), count: 3 },
+  ]);
+
+  await events(page, true);
+  await callChart(page, 'relayout', { 'selections[0].x0': 0.08 }, { gui: true });
+  const edited = await waitForEvent(page, 'selected');
+  expect(edited.payload.points).toEqual([]);
+  expect(edited.payload['bins']).toEqual([
+    { curveNumber: 0, row: expect.any(Number), column: expect.any(Number), count: 3 },
+  ]);
+
+  await events(page, true);
+  const empty = await toPage(page, 0.52, 0.52);
+  await page.mouse.click(empty.x, empty.y);
+  await waitForEvent(page, 'deselect');
+  expect((await events(page)).filter(({ name }) => name === 'selected')).toEqual([]);
+});
+
+test('density box and lasso selections include counts for the selected pixels', async ({
+  page,
+}) => {
+  await callChart(page, 'react', {
+    data: [
+      {
+        type: 'scatter',
+        mode: 'markers',
+        marker: { aggregate: 'density' },
+        x: [2.05, 2.05, 5.2],
+        y: [47.1, 47.1, 70.1],
+      },
+    ],
+    layout: { xaxis: { range: [-1, 10] }, yaxis: { range: [-10, 100] }, dragmode: 'select' },
+  });
+  await dragBetween(page, await toPage(page, 1, 60), await toPage(page, 3, 40));
+  const box = await waitForEvent(page, 'selected');
+  expect(box.payload.points?.map(({ pointNumber }) => pointNumber)).toEqual([0, 1]);
+  expect(box.payload['bins']).toEqual([
+    { curveNumber: 0, row: expect.any(Number), column: expect.any(Number), count: 2 },
+  ]);
+
+  await callChart(page, 'setDragmode', 'lasso');
+  await events(page, true);
+  const outline = [
+    [1, 80],
+    [6, 80],
+    [6, 40],
+    [1, 40],
+    [1, 80],
+  ] as const;
+  const start = await toPage(page, ...outline[0]);
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  for (const [x, y] of outline.slice(1)) {
+    const point = await toPage(page, x, y);
+    await page.mouse.move(point.x, point.y, { steps: 6 });
+  }
+  await page.mouse.up();
+  const lasso = await waitForEvent(page, 'selected');
+  expect(lasso.payload.points?.map(({ pointNumber }) => pointNumber)).toEqual([0, 1, 2]);
+  const bins = lasso.payload['bins'] as { count: number }[];
+  expect(bins.map(({ count }) => count).sort()).toEqual([1, 2]);
 });
 
 test("hovermode 'x unified' lists every trace at the hovered x", async ({ page }) => {

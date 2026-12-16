@@ -22,33 +22,35 @@
  * get `π ×` since r155's physically based light units divide by π).
  */
 import {
-  AmbientLight,
   BackSide,
   BoxGeometry,
   Color,
-  DirectionalLight,
   EquirectangularReflectionMapping,
   FrontSide,
   Group,
-  HemisphereLight,
   Mesh,
   MeshBasicMaterial,
   PlaneGeometry,
   PMREMGenerator,
   Quaternion,
   Scene,
-  ShadowMaterial,
   SRGBColorSpace,
   Texture,
   TextureLoader,
   Vector3,
   Vector4,
   type Camera,
-  type WebGLRenderer,
   type WebGLRenderTarget,
 } from 'three';
+import type { ThreeWebGLBackend } from '../core/renderer-backend.ts';
 import type { Vec3 } from '../precision.ts';
 import type { RGBA } from '../types.ts';
+import {
+  AmbientLight,
+  DirectionalLight,
+  HemisphereLight,
+  ShadowMaterial,
+} from './three-3d-constructors.ts';
 
 /** Plotly's `lighting` attributes (surface, mesh3d, isosurface, …). */
 export interface MeshLighting {
@@ -385,7 +387,7 @@ export class LightRig {
   #hemi = new HemisphereLight();
   #lights: DirectionalLight[] = [];
   #ground: Mesh<PlaneGeometry, ShadowMaterial> | null = null;
-  #renderer: WebGLRenderer | null = null;
+  #renderer: ThreeWebGLBackend | null = null;
   #scene: Scene | null = null;
   #envTarget: WebGLRenderTarget | null = null;
   #envTexture: Texture | null = null;
@@ -476,7 +478,7 @@ export class LightRig {
    * Bind to the renderer and scene: enables shadow maps when a light casts shadows and sets the
    * scene's environment. `invalidate` is called when an environment image has loaded.
    */
-  attach(renderer: WebGLRenderer, scene: Scene, invalidate?: () => void): void {
+  attach(renderer: ThreeWebGLBackend, scene: Scene, invalidate?: () => void): void {
     this.#renderer = renderer;
     this.#scene = scene;
     if (invalidate) this.#invalidate = invalidate;
@@ -513,7 +515,7 @@ export class LightRig {
   }
 
   #applyRenderer(): void {
-    const renderer = this.#renderer!;
+    const renderer = this.#renderer!.renderer;
     if (this.#lights.some((l) => l.castShadow)) renderer.shadowMap.enabled = true;
     this.#clearEnvironment();
     const env = this.#spec.environment;

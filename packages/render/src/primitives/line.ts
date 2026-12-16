@@ -40,6 +40,7 @@
  * stream is rebuilt once with slack, so a steady stream re-uploads everything only every few
  * hundred frames.
  */
+import type { VectorEmitter } from '../vector.ts';
 import {
   BufferGeometry,
   DynamicDrawUsage,
@@ -507,6 +508,11 @@ export class LinePrimitive implements Primitive<LineData> {
     if (b.boundHead === head) return;
     b.boundHead = head;
     setStreamAttributes(b, head);
+  }
+
+  /** @experimental */
+  emitVector(emitter: VectorEmitter): boolean {
+    return emitter.line(this.data, this.transform, this.dashPattern);
   }
 
   setTransform(transform: DataTransform): void {

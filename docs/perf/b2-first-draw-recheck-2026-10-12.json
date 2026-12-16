@@ -1,0 +1,27 @@
+{
+  "date": "2026-10-12",
+  "scope": "B2 representative256\u00b3 first-draw input-delay acceptance;fails50ms",
+  "baselineCurrent": {
+    "elapsedMs": 5018.5,
+    "worstTimerDelayMs": 1084.4,
+    "p95Ms": 0.6,
+    "triangles": 1902088,
+    "vertices": 5706264
+  },
+  "prototypeTrials": [
+    {
+      "kind": "async mesh shader compilation",
+      "elapsedMs": 3789.8,
+      "worstMs": 317.4
+    },
+    {
+      "kind": "async compile after initial uniforms/defines",
+      "elapsedMs": 3920.8,
+      "worstMs": 332
+    }
+  ],
+  "interpretation": "Unpaired successive runs can share driver cache state, so apparent improvement is not attributed causally. Both trials still fail50ms and are removed from production. Largest profile blocks remain Three first-use shader initialization and createBuffer;main-thread mesh assembly about4.6ms in current baseline.",
+  "nextWork": "True cooperative GPU buffer upload/preparation or shader warmup must preserve complete first-draw scope,cancellation,context restoration and exports. OffscreenCanvas remains conditional C11 and is not accepted here.",
+  "probeChange": "Report JSON now persists beside cpuprofile before attachment;SDF labels distinguish production CPU atlas and explicit Troika CPU override.",
+  "evidenceDirectory": "docs/perf/b2-first-draw-recheck-2026-10-12"
+}

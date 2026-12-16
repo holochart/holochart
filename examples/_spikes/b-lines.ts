@@ -367,7 +367,7 @@ async function perf(
       div.style.cssText = 'position:absolute;inset:0';
       page.host.appendChild(div);
       const root = createRenderRoot(div, { background: [1, 1, 1, 1], overlay: false });
-      const gl = root.renderer.getContext() as WebGL2RenderingContext;
+      const gl = root.three.renderer.getContext() as WebGL2RenderingContext;
       if (!page.record.env) page.record.env = await collectEnv(gl, root.canvas);
       const vp = root.addViewport({ rect: { x: 0, y: 0, ...root.size } });
       // Warm the shader program so build time measures data work, not compilation.
@@ -448,7 +448,7 @@ async function main(page: SpikePage, disposers: (() => void)[]): Promise<void> {
     return root.canvas.toDataURL('image/png');
   };
   disposers.push(() => delete window.__spikeCapture);
-  page.record.env = await collectEnv(root.renderer.getContext(), root.canvas);
+  page.record.env = await collectEnv(root.three.renderer.getContext(), root.canvas);
   page.log(`Left: LinePrimitive · Right: Line2 · DPR ${root.pixelRatio}`);
 }
 

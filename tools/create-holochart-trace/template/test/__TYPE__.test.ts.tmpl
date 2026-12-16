@@ -1,0 +1,89 @@
+/**
+ * Unit tests that need no GPU: calc, autorange, hover, selection and the accessible description
+ * all run on plain arrays. Check the drawing itself in the example (`pnpm dev`).
+ */
+import type { CalcContext, FullTrace, HoverContext } from '@mk7s/holochart';
+import { describe as group, expect, it } from 'vitest';
+import { __TYPE__Module, register__PASCAL__ } from '../src/index.ts';
+import { calc, extremes } from '../src/calc.ts';
+import { describe } from '../src/describe.ts';
+import { hoverPoints, selectPoints } from '../src/hover.ts';
+
+const trace = {
+  type: '__TYPE__',
+  name: 'Sales',
+  x: [1, 2, 3, 4],
+  y: [5, -2, 8, 3],
+  base: 0,
+  _length: 4,
+  marker: { color: '#e4572e', size: 10 },
+  stem: { color: '#e4572e', width: 2 },
+} as unknown as FullTrace;
+const calcContext = {
+  fullLayout: {},
+  index: 0,
+  xaxis: undefined,
+  yaxis: undefined,
+} as unknown as CalcContext;
+// Identity transform: viewport px equal linear coordinates.
+const hoverContext = {
+  fullLayout: {},
+  xaxis: undefined,
+  yaxis: undefined,
+  transform: { scaleX: 1, scaleY: 1, offsetX: 0, offsetY: 0 },
+} as unknown as HoverContext;
+
+group('__TYPE__', () => {
+  const c = calc(trace, calcContext);
+
+  it('turns the data into linear coordinates', () => {
+    expect([...c.x]).toEqual([1, 2, 3, 4]);
+    expect([...c.y]).toEqual([5, -2, 8, 3]);
+    expect(c.base).toBe(0);
+  });
+
+  it('autoranges over the points and the base', () => {
+    const e = extremes(c, trace);
+    expect(e.x?.min[0]?.l).toBe(1);
+    expect(e.x?.max[0]?.l).toBe(4);
+    expect(e.y?.min[0]?.l).toBe(-2);
+    expect(e.y?.max[0]?.l).toBe(8);
+  });
+
+  it('hovers the nearest head', () => {
+    const query = { px: 3.1, py: 7.5, xl: 3.1, yl: 7.5, mode: 'closest', distance: 20 } as const;
+    const [hit] = hoverPoints(c, trace, query, hoverContext);
+    expect(hit?.pointIndex).toBe(2);
+    expect(hit?.y).toBe(8);
+  });
+
+  it('selects the heads inside a box', () => {
+    const query = { kind: 'rect', x: [1.5, 4.5], y: [0, 10] } as const;
+    expect(selectPoints(c, trace, query)).toEqual([2, 3]);
+  });
+
+  it('describes itself for screen readers', () => {
+    const d = describe({
+      trace,
+      calc: c,
+      index: 0,
+      fullLayout: {},
+      xaxis: undefined,
+      yaxis: undefined,
+      maxRows: 100,
+    } as never);
+    expect(d.summary).toContain('4 points');
+    expect(d.summary).toContain('Highest 8 at 3');
+    expect(d.table?.rows).toHaveLength(4);
+  });
+
+  it('is a cartesian trace module with a schema', () => {
+    expect(__TYPE__Module.type).toBe('__TYPE__');
+    expect(__TYPE__Module.categories).toContain('cartesian');
+    expect(Object.keys(__TYPE__Module.schema.children)).toEqual(['x', 'y', 'base', 'marker', 'stem']);
+    expect(() => {
+      register__PASCAL__();
+      register__PASCAL__();
+    }).not.toThrow();
+  });
+});

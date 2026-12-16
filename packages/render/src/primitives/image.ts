@@ -180,6 +180,7 @@ export class ImagePrimitive implements Primitive<ImageQuadData> {
     // resource manager instead of allocating per-image buffers; released (not disposed) on dispose.
     const quad = context.resources.acquire(UNIT_QUAD_KEY, createUnitQuadTemplate);
     this.object = new Mesh(quad, this.material);
+    this.object.name = 'holochart:image';
     // The quad is placed in the shader, so three's bounds are meaningless.
     this.object.frustumCulled = false;
     this.object.visible = false;

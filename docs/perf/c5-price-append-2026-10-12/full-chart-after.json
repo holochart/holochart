@@ -1,0 +1,284 @@
+{
+  "date": "2026-10-13T03:54:42.270Z",
+  "options": {
+    "count": 100000,
+    "samples": 10,
+    "type": "candlestick",
+    "autorange": false
+  },
+  "scope": "Full extendTraces call through chart readiness; includes defaults, calc, extremes, layout and drawing. Debug phase timings include suspended waits. No GPU timer or gl.finish is used.",
+  "conditions": {
+    "viewport": [640, 400],
+    "dpr": 1,
+    "rangeslider": false,
+    "interactive": true,
+    "debug": true,
+    "backend": "native"
+  },
+  "machine": {
+    "cpu": "Apple M1 Max",
+    "os": "darwin",
+    "arch": "arm64",
+    "browser": "153.0.8010.12",
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)"
+  },
+  "summary": {
+    "callMs": {
+      "median": 0.09999990463256836,
+      "p95": 0.10000014305114746,
+      "max": 0.10000014305114746
+    },
+    "readyMs": {
+      "median": 82.29999995231628,
+      "p95": 101.79999995231628,
+      "max": 101.79999995231628
+    },
+    "under2ms": false
+  },
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+  "first": {
+    "callMs": 1.0999999046325684,
+    "readyMs": 121,
+    "passes": [
+      {
+        "status": "complete",
+        "total": 110,
+        "phases": {
+          "defaults": 0.5999999046325684,
+          "mount and axes": 0.3000001907348633,
+          "calc": 7.099999904632568,
+          "cross-trace and category calc": 0,
+          "interaction preparation": 0,
+          "extremes and layout": 0.20000004768371582,
+          "layout interaction preparation": 0,
+          "trace views": 101.09999990463257,
+          "components": 0.6000001430511475,
+          "remaining": 0.09999990463256836
+        }
+      }
+    ]
+  },
+  "warm": [
+    {
+      "callMs": 0.09999990463256836,
+      "readyMs": 101.79999995231628,
+      "passes": [
+        {
+          "status": "complete",
+          "total": 94.5,
+          "phases": {
+            "defaults": 0.7999999523162842,
+            "mount and axes": 0.20000004768371582,
+            "calc": 1.1000001430511475,
+            "cross-trace and category calc": 0,
+            "interaction preparation": 0,
+            "extremes and layout": 0.2999999523162842,
+            "layout interaction preparation": 0,
+            "trace views": 91.59999990463257,
+            "components": 0.5,
+            "remaining": 0
+          }
+        }
+      ]
+    },
+    {
+      "callMs": 0.10000014305114746,
+      "readyMs": 88.60000014305115,
+      "passes": [
+        {
+          "status": "complete",
+          "total": 81.5,
+          "phases": {
+            "defaults": 0.6000001430511475,
+            "mount and axes": 0.19999980926513672,
+            "calc": 0.5,
+            "cross-trace and category calc": 0,
+            "interaction preparation": 0,
+            "extremes and layout": 0.20000004768371582,
+            "layout interaction preparation": 0,
+            "trace views": 79.60000014305115,
+            "components": 0.39999985694885254,
+            "remaining": 0
+          }
+        }
+      ]
+    },
+    {
+      "callMs": 0,
+      "readyMs": 79.79999995231628,
+      "passes": [
+        {
+          "status": "complete",
+          "total": 74.89999985694885,
+          "phases": {
+            "defaults": 0.7999999523162842,
+            "mount and axes": 0.09999990463256836,
+            "calc": 0.9000000953674316,
+            "cross-trace and category calc": 0,
+            "interaction preparation": 0,
+            "extremes and layout": 0.20000004768371582,
+            "layout interaction preparation": 0,
+            "trace views": 72.5,
+            "components": 0.2999999523162842,
+            "remaining": 0.09999990463256836
+          }
+        }
+      ]
+    },
+    {
+      "callMs": 0,
+      "readyMs": 85.90000009536743,
+      "passes": [
+        {
+          "status": "complete",
+          "total": 78.60000014305115,
+          "phases": {
+            "defaults": 0.40000009536743164,
+            "mount and axes": 0.20000004768371582,
+            "calc": 1.8999998569488525,
+            "cross-trace and category calc": 0,
+            "interaction preparation": 0,
+            "extremes and layout": 0.20000004768371582,
+            "layout interaction preparation": 0,
+            "trace views": 74.90000009536743,
+            "components": 0.8999998569488525,
+            "remaining": 0.10000014305114746
+          }
+        }
+      ]
+    },
+    {
+      "callMs": 0.09999990463256836,
+      "readyMs": 75.19999980926514,
+      "passes": [
+        {
+          "status": "complete",
+          "total": 70,
+          "phases": {
+            "defaults": 0.7000000476837158,
+            "mount and axes": 0.19999980926513672,
+            "calc": 0.40000009536743164,
+            "cross-trace and category calc": 0,
+            "interaction preparation": 0,
+            "extremes and layout": 0.20000004768371582,
+            "layout interaction preparation": 0,
+            "trace views": 68.09999990463257,
+            "components": 0.40000009536743164,
+            "remaining": 0
+          }
+        }
+      ]
+    },
+    {
+      "callMs": 0,
+      "readyMs": 82.29999995231628,
+      "passes": [
+        {
+          "status": "complete",
+          "total": 75.20000004768372,
+          "phases": {
+            "defaults": 0.5999999046325684,
+            "mount and axes": 0.20000004768371582,
+            "calc": 0.40000009536743164,
+            "cross-trace and category calc": 0,
+            "interaction preparation": 0,
+            "extremes and layout": 0,
+            "layout interaction preparation": 0,
+            "trace views": 72.89999985694885,
+            "components": 1,
+            "remaining": 0.10000014305114746
+          }
+        }
+      ]
+    },
+    {
+      "callMs": 0.09999990463256836,
+      "readyMs": 83,
+      "passes": [
+        {
+          "status": "complete",
+          "total": 72.40000009536743,
+          "phases": {
+            "defaults": 0.7000000476837158,
+            "mount and axes": 2.200000047683716,
+            "calc": 0.2999999523162842,
+            "cross-trace and category calc": 0.09999990463256836,
+            "interaction preparation": 0,
+            "extremes and layout": 0.10000014305114746,
+            "layout interaction preparation": 0,
+            "trace views": 68.59999990463257,
+            "components": 0.40000009536743164,
+            "remaining": 0
+          }
+        }
+      ]
+    },
+    {
+      "callMs": 0.10000014305114746,
+      "readyMs": 78.90000009536743,
+      "passes": [
+        {
+          "status": "complete",
+          "total": 73.59999990463257,
+          "phases": {
+            "defaults": 0.5,
+            "mount and axes": 0.19999980926513672,
+            "calc": 0.3000001907348633,
+            "cross-trace and category calc": 0,
+            "interaction preparation": 0,
+            "extremes and layout": 0.09999990463256836,
+            "layout interaction preparation": 0,
+            "trace views": 72.09999990463257,
+            "components": 0.40000009536743164,
+            "remaining": 0
+          }
+        }
+      ]
+    },
+    {
+      "callMs": 0.09999990463256836,
+      "readyMs": 78.39999985694885,
+      "passes": [
+        {
+          "status": "complete",
+          "total": 73.20000004768372,
+          "phases": {
+            "defaults": 0.6000001430511475,
+            "mount and axes": 0.09999990463256836,
+            "calc": 0.40000009536743164,
+            "cross-trace and category calc": 0,
+            "interaction preparation": 0,
+            "extremes and layout": 0.20000004768371582,
+            "layout interaction preparation": 0,
+            "trace views": 71.59999990463257,
+            "components": 0.20000004768371582,
+            "remaining": 0.09999990463256836
+          }
+        }
+      ]
+    },
+    {
+      "callMs": 0,
+      "readyMs": 81.70000004768372,
+      "passes": [
+        {
+          "status": "complete",
+          "total": 72,
+          "phases": {
+            "defaults": 0.5,
+            "mount and axes": 0.20000004768371582,
+            "calc": 0.2999999523162842,
+            "cross-trace and category calc": 0,
+            "interaction preparation": 0,
+            "extremes and layout": 0.09999990463256836,
+            "layout interaction preparation": 0,
+            "trace views": 70.10000014305115,
+            "components": 0.7999999523162842,
+            "remaining": 0
+          }
+        }
+      ]
+    }
+  ],
+  "length": 100011
+}

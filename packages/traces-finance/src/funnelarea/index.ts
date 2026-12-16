@@ -10,7 +10,7 @@
  *
  * Deferred: the extruded 3D pyramid (`depth` / `shape`, P2), label links.
  */
-import { type DescribeContext, type TraceModule } from '@mk7s/holochart-runtime';
+import { type DescribeContext, type SyncTraceModule } from '@mk7s/holochart-runtime';
 import {
   accessibleText,
   countText,
@@ -66,7 +66,7 @@ function describeFunnelarea(ctx: DescribeContext<FunnelareaCalc>): TraceDescript
   };
 }
 
-export const funnelarea: TraceModule<FunnelareaCalc, typeof funnelareaAttributes.children> = {
+export const funnelarea: SyncTraceModule<FunnelareaCalc, typeof funnelareaAttributes.children> = {
   type: 'funnelarea',
   categories: ['domain', 'pie-like', 'funnelarea', 'showLegend'],
   schema: funnelareaAttributes,

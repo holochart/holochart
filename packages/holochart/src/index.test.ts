@@ -20,6 +20,19 @@ describe('@mk7s/holochart bundle', () => {
     expect(Holochart.builtins).toContain(Holochart.extrudedScatter);
   });
 
+  it('resolves Plotly GL aliases to the same modules and schemas', () => {
+    const { registry } = Holochart;
+    for (const [alias, canonical] of [
+      ['scattergl', 'scatter'],
+      ['scatterpolargl', 'scatterpolar'],
+    ] as const) {
+      expect(registry.getTrace(canonical)).toBeDefined();
+      expect(registry.getTrace(alias)).toBe(registry.getTrace(canonical));
+      expect(registry.core.getTraceSchema(alias)).toBe(registry.core.getTraceSchema(canonical));
+      expect(registry.core.traceTypes()).not.toContain(alias);
+    }
+  });
+
   it('exposes the object and functional APIs, core, and a namespaced render layer', () => {
     for (const fn of [
       Holochart.createChart,
@@ -40,6 +53,13 @@ describe('@mk7s/holochart bundle', () => {
       expect(typeof fn).toBe('function');
     }
     expect(typeof Holochart.render.createRenderRoot).toBe('function');
+  });
+
+  it('exports the shape helpers, eraseActiveShape included', () => {
+    expect(Holochart.addShape).toBe(components.addShape);
+    expect(Holochart.eraseActiveShape).toBe(components.eraseActiveShape);
+    // No shapes view has registered an eraser for this object: nothing is active.
+    expect(Holochart.eraseActiveShape({})).toBe(false);
   });
 
   it('lists its exports: package values unchanged, the shared plumbing left out', () => {
@@ -67,6 +87,10 @@ describe('@mk7s/holochart bundle', () => {
     // Every value of the bundle is a package's, a namespace, or the bundle's own.
     const own = [
       'builtins',
+      'configureText',
+      'effectsAttributes',
+      'effectsComponent',
+      'effectsEnabled',
       'express',
       'extrudedBar',
       'extrudedIcicle',
@@ -100,6 +124,12 @@ describe('@mk7s/holochart bundle', () => {
     ]) {
       expect(bundle, name).not.toHaveProperty(name);
     }
+  });
+
+  it('exports configureText, the one a page with a strict CSP needs before its first chart', () => {
+    // The render layer's own function, not a copy: it configures the text engine charts use.
+    expect(Holochart.configureText).toBe(Holochart.render.configureText);
+    expect(typeof Holochart.configureText).toBe('function');
   });
 
   it('exports the error classes a caller can catch', () => {

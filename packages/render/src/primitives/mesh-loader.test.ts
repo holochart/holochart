@@ -2,13 +2,6 @@ import { Mesh } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { createResourceManager } from '../resources.ts';
 import type { PrimitiveContext } from '../types.ts';
-import { createLazyMeshPrimitive, loadMeshModule, meshModuleLoaded } from './mesh-loader.ts';
-import { MeshPrimitive } from './mesh.ts';
-
-/**
- * Lazy mesh primitive (plan E2.11). The tests run in order and share the loader's module state
- * (vitest isolates it per file): the first test sees the mesh code not loaded yet.
- */
 
 function context(): PrimitiveContext & { invalidate: ReturnType<typeof vi.fn<() => void>> } {
   return { resources: createResourceManager(), invalidate: vi.fn<() => void>() };
@@ -18,6 +11,9 @@ const TRIANGLE = { positions: new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]) };
 
 describe('LazyMeshPrimitive', () => {
   it('loads the mesh code on first use, and ready covers the load', async () => {
+    vi.resetModules();
+    const { createLazyMeshPrimitive, loadMeshModule, meshModuleLoaded } =
+      await import('./mesh-loader.ts');
     expect(meshModuleLoaded()).toBeNull();
     const ctx = context();
     const p = createLazyMeshPrimitive(ctx, TRIANGLE);
@@ -31,7 +27,7 @@ describe('LazyMeshPrimitive', () => {
     p.setTransform({ scaleX: 2, scaleY: 1, scaleZ: 1, offsetX: 1, offsetY: 0, offsetZ: 0 });
     p.setViewport({ width: 300, height: 200, pixelRatio: 2 });
     p.update({ opacity: 0.5 });
-    const { createLightRig } = await loadMeshModule();
+    const { createLightRig, MeshPrimitive } = await loadMeshModule();
     const rig = createLightRig();
     p.setLightRig(rig);
 
@@ -51,7 +47,9 @@ describe('LazyMeshPrimitive', () => {
     expect(ctx.invalidate).toHaveBeenCalled();
   });
 
-  it('draws at once when the code has loaded; dispose releases the mesh', () => {
+  it('draws at once when the code has loaded; dispose releases the mesh', async () => {
+    const { createLazyMeshPrimitive, loadMeshModule } = await import('./mesh-loader.ts');
+    await loadMeshModule();
     const ctx = context();
     const p = createLazyMeshPrimitive(ctx, { ...TRIANGLE, intensity: [0, 1, 2] });
     expect(p.mesh).not.toBeNull();

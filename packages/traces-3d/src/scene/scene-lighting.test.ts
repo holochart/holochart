@@ -1,5 +1,5 @@
 import { loadMeshModule, type LightRig } from '@mk7s/holochart-render';
-import { PerspectiveCamera, Scene } from 'three';
+import { PerspectiveCamera, Scene, type WebGLRenderer } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { SceneLighting } from './scene-lighting.ts';
 
@@ -56,6 +56,21 @@ describe('SceneLighting', () => {
     expect(rig.object.parent).toBeNull();
     expect(viewport.scene.children).toHaveLength(0);
     expect(given.at(-1)).toBeNull();
+  });
+
+  it('reattaches only when the native renderer changes, not when its wrapper changes', async () => {
+    const { lighting, mesh } = setup();
+    lighting.use(mesh);
+    await flush();
+    const attach = vi.spyOn(lighting.rig!, 'attach');
+    const renderer = { shadowMap: { enabled: false } } as unknown as WebGLRenderer;
+    lighting.sync({}, [1, 1, 1], { backend: 'three-webgl', renderer });
+    lighting.sync({}, [1, 1, 1], { backend: 'three-webgl', renderer });
+    expect(attach).toHaveBeenCalledOnce();
+    const other = { shadowMap: { enabled: false } } as unknown as WebGLRenderer;
+    lighting.sync({}, [1, 1, 1], { backend: 'three-webgl', renderer: other });
+    expect(attach).toHaveBeenCalledTimes(2);
+    lighting.dispose();
   });
 
   it('restore: has the rig draw its environment again', async () => {

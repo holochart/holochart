@@ -190,7 +190,7 @@ function buildMulti(host: HTMLElement, data: PanelData[]): Setup {
 }
 
 function gl(root: RenderRoot): WebGL2RenderingContext {
-  return root.renderer.getContext() as WebGL2RenderingContext;
+  return root.three.renderer.getContext() as WebGL2RenderingContext;
 }
 
 function applyAll(setup: Setup, phase: number): void {
@@ -226,9 +226,12 @@ async function compare(page: SpikePage, data: PanelData[], reps: number): Promis
       for (const root of setup.roots) root.renderNow();
       for (const root of setup.roots) syncGL(gl(root));
       build.push(performance.now() - t0);
-      programs = setup.roots.reduce((n, root) => n + root.renderer.info.programs!.length, 0);
-      geometries = setup.roots.reduce((n, root) => n + root.renderer.info.memory.geometries, 0);
-      textures = setup.roots.reduce((n, root) => n + root.renderer.info.memory.textures, 0);
+      programs = setup.roots.reduce((n, root) => n + root.three.renderer.info.programs!.length, 0);
+      geometries = setup.roots.reduce(
+        (n, root) => n + root.three.renderer.info.memory.geometries,
+        0,
+      );
+      textures = setup.roots.reduce((n, root) => n + root.three.renderer.info.memory.textures, 0);
       await settleHeap();
       const h1 = heapMB();
       if (h0 !== null && h1 !== null) heap.push(h1 - h0);

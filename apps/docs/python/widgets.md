@@ -27,7 +27,8 @@ it uses the `[plotly]` extra. Run these cells in order in the selected notebook 
 
 <!--@include: ../.vitepress/generated/notebooks/widgets.md-->
 
-`figure` and `config` are synchronized traits. The bridge copies input into JSON-safe state;
+`figure` and `config` are synchronized traits. The bridge copies input into widget state (numeric
+columns as binary buffers, the rest as JSON);
 mutating an original dictionary or editing `chart.figure["data"][0]` in place does not emit a
 trait change. Build a replacement and assign it. Config assignment replaces the widget's config
 dictionary; it is then merged over any figure config in the browser.
@@ -59,9 +60,11 @@ The creation cell removes the previous Python callback, closes its controls and 
 clears the output before creating another panel. This makes repeated execution deliberate.
 The chart is inside one `VBox` alongside the slider; Python owns the observer.
 
-Browser hover/selection events and browser-driven axis/layout changes do **not** synchronize
-back to Python. This example demonstrates Python-to-browser control, not Holochart selection
-callbacks or browser-to-Python linked views.
+This example drives the chart from Python. The other direction works too: clicks, hovers,
+selections and zooms come back as traits and callbacks (`chart.on_selection(...)`,
+`chart.selected_points`, `chart.axis_ranges`), and `restyle`, `relayout` and `extend_traces`
+change a chart in place without replacing its figure. See the
+[API reference](/python/api#events).
 
 Continue with [NumPy heatmaps](/python/notebooks/heatmap-field),
 [environment verification](/python/environments), or [troubleshooting](/python/troubleshooting).

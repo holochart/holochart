@@ -10,7 +10,7 @@
  * Waterfalls lay out on their own (Plotly): they never share slots with bars or funnels.
  */
 import type { FullLayout, LayoutDefaultsContext } from '@mk7s/holochart-core';
-import type { TraceModule } from '@mk7s/holochart-runtime';
+import type { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { barCategoryValues, barExtremes, barSelectPoints } from '@mk7s/holochart-traces-basic';
 import { describeBarLike, describeFormatters } from '../bars/describe.ts';
 import { waterfallAttributes, waterfallLayoutAttributes } from './attributes.ts';
@@ -25,7 +25,7 @@ import { waterfallHoverPoints } from './hover.ts';
 import { waterfallRenderer } from './plot.ts';
 import { waterfallBarTrace, waterfallLegendIcon } from './style.ts';
 
-export const waterfall: TraceModule<WaterfallCalc, typeof waterfallAttributes.children> = {
+export const waterfall: SyncTraceModule<WaterfallCalc, typeof waterfallAttributes.children> = {
   type: 'waterfall',
   categories: ['cartesian', 'waterfall', 'showLegend'],
   schema: waterfallAttributes,

@@ -164,8 +164,44 @@ export function supplySceneLayoutDefaults(
       (t) => t.visible !== false && isSceneTrace(t) && sceneOf(t) === id,
     );
     supplyScene(id, i, ids.length, input, template, out, layoutOut, traces, dragmode, hovermode);
+    // `layout.effects.preset` (V3-D3): its light rig, unless the scene or the template sets one.
+    // As the input (neither sets `lighting`): a template's arrays (`directional`) would not apply.
+    const preset = presetLighting(layoutIn);
+    if (preset && out['lighting'] === undefined) supplySceneLightingLayout(preset, undefined, out);
     supplySceneAnnotations(input, template, tLayout, out, layoutOut);
   });
+}
+
+/**
+ * The light rig of a `layout.effects.preset` (V3-D3), as a scene input: `presentation` a
+ * studio environment with a key light, `print` matte light without reflections.
+ */
+function presetLighting(layoutIn: Readonly<Record<string, unknown>>): Container | undefined {
+  const effects = layoutIn['effects'];
+  const preset = isPlainObject(effects) ? effects['preset'] : undefined;
+  // Intensities are Plotly's units (1: Plotly's default light at full color). A key light from
+  // the front left and above: tops brightest, the two visible sides apart.
+  if (preset === 'presentation') {
+    return {
+      lighting: {
+        ambient: { intensity: 0.65 },
+        hemisphere: { skycolor: '#ffffff', groundcolor: '#808080', intensity: 0.25 },
+        directional: [{ position: { x: 0.4, y: -1.6, z: 1.8 }, intensity: 0.85 }],
+        environment: 'studio',
+        environmentintensity: 0.45,
+      },
+    };
+  }
+  if (preset === 'print') {
+    return {
+      lighting: {
+        ambient: { intensity: 0.8 },
+        hemisphere: { skycolor: '#ffffff', groundcolor: '#a0a0a0', intensity: 0.15 },
+        directional: [{ position: { x: 0.4, y: -1.6, z: 1.8 }, intensity: 0.6 }],
+      },
+    };
+  }
+  return undefined;
 }
 
 function supplyScene(
@@ -252,6 +288,7 @@ function supplyScene(
   }
   coerce('dragmode', dragmode);
   coerce('hovermode', layoutHovermode);
+  coerce('motionPixelRatio');
   // Holochart extensions (E8.7, E7.5): lights only when given; auto-rotation off unless given.
   supplySceneLightingLayout(input, template, out);
   supplySceneAutorotate(input, template, out);

@@ -9,7 +9,9 @@ import {
   type Viewport,
 } from '@mk7s/holochart-render';
 import type { ComponentPointerEvent, TracePlotContext } from '@mk7s/holochart-runtime';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { rectRenderer } from './renderer.ts';
+beforeAll(() => rectRenderer.preload());
 import { labelContent } from '@mk7s/holochart-traces-basic';
 import { nodeContext, nodeHoverText } from '../hierarchy/format.ts';
 import type { NodeLabel } from '../hierarchy/view.ts';

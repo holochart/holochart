@@ -1,0 +1,27 @@
+
+Running 16 tests using 3 workers
+
+(node:2787) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2788) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2789) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [chromium-swiftshader] › tests/bundle/iife-3d.spec.ts:23:1 › 3D add-on bundles only 3D code (11ms)
+  ✓   2 [chromium-swiftshader] › tests/bundle/iife.spec.ts:24:1 › IIFE exposes window.Holochart and renders with the bundled three.js (732ms)
+  ✓   5 [chromium-swiftshader] › tests/bundle/iife.spec.ts:111:1 › IIFE is the 2D bundle: no 3D code, and 3D loads only with the add-on (227ms)
+  ✓   3 [chromium-swiftshader] › tests/bundle/iife-price-stream.spec.ts:4:3 › script candlestick appends load the shipped companion only on first use (3.2s)
+  ✓   6 [chromium-swiftshader] › tests/bundle/iife.spec.ts:150:1 › IIFE draws text with the shipped default font, loading only the faces it uses (3.8s)
+  ✓   4 [chromium-swiftshader] › tests/bundle/iife-3d.spec.ts:43:1 › 3D add-on creates clipped shadow materials from the main script’s Three instance (5.7s)
+  ✓   7 [chromium-swiftshader] › tests/bundle/iife-price-stream.spec.ts:4:3 › script ohlc appends load the shipped companion only on first use (2.8s)
+  ✓   9 [chromium-swiftshader] › tests/bundle/iife-3d.spec.ts:101:1 › 3D add-on draws a scene with the main script’s three.js and render (2.9s)
+  ✓  11 [chromium-swiftshader] › tests/bundle/iife-3d.spec.ts:237:1 › 3D add-on fails loudly without the main script, and loads once (258ms)
+  ✓  10 [chromium-swiftshader] › tests/bundle/iife-price-stream.spec.ts:38:1 › destroy settles while first price-stream loading is held (3.1s)
+  ✓   8 [chromium-swiftshader] › tests/bundle/iife.spec.ts:236:1 › IIFE draws the controls whose views load on first use (inlined) (4.6s)
+  ✓  12 [chromium-swiftshader] › tests/bundle/iife-3d.spec.ts:276:1 › 2.5D view and extruded bars come with the 3D add-on (2.6s)
+  ✓  13 [chromium-swiftshader] › tests/bundle/iife-3d.spec.ts:289:1 › 2.5D without the 3D add-on draws flat, with one warning (1.6s)
+  ✓  14 [chromium-swiftshader] › tests/bundle/iife-3d.spec.ts:321:1 › 3D pies come with the 3D add-on (1.6s)
+  ✓  15 [chromium-swiftshader] › tests/bundle/iife-3d.spec.ts:333:1 › 3D pies without the 3D add-on draw flat, with one warning (630ms)
+  ✓  16 [chromium-swiftshader] › tests/bundle/iife-3d.spec.ts:341:1 › script build: 3D keyboard access comes with the add-on, 2D families are left out (6.6s)
+
+  16 passed (23.7s)

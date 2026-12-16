@@ -3,3 +3,4 @@ __pycache__/
 .venv/
 *.egg-info/
 src/holochart/static/
+src/holochart/_version.py

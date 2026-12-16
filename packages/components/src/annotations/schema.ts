@@ -23,8 +23,14 @@ export { annotationItemAttributes };
 export const annotationsAttributes = attr.items(annotationItemAttributes, {
   itemName: 'annotation',
   editType: ANN_EDIT,
-  description: 'Text annotations with optional arrows (plan E5.4).',
+  description: 'Text annotations with optional arrows.',
 });
+
+/** The defaulted annotations of a layout. @internal */
+export function annotationsOf(fullLayout: Record<string, unknown>): FullAnnotation[] {
+  const list = fullLayout['annotations'];
+  return Array.isArray(list) ? (list as FullAnnotation[]) : [];
+}
 
 /** A defaulted annotation. @internal */
 export interface FullAnnotation {

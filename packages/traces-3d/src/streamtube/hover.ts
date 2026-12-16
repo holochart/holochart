@@ -10,11 +10,17 @@
  * `%{tubev}`, `%{tubew}`, `%{norm}`, `%{divergence}` (and `%{u}`, `%{v}`, `%{w}`); events report
  * them too.
  */
-import type { FullTrace } from '@mk7s/holochart-core';
+import type { FullLayout, FullTrace } from '@mk7s/holochart-core';
 import type { HoverContext, HoverPoint, HoverQuery } from '@mk7s/holochart-runtime';
 import { mapColor, rgbaToCss } from '@mk7s/holochart-traces-basic';
 import { traceColorMapping } from '../mesh3d/colors.ts';
-import { sceneAxisHoverText, sceneHoverPoint, sceneHoverText, scenePicks } from '../scene/hover.ts';
+import {
+  sceneAxisHoverText,
+  sceneHoverPoint,
+  sceneHoverText,
+  scenePicks,
+  type ScenePicks,
+} from '../scene/hover.ts';
 import type { Scene3D } from '../scene/scene.ts';
 import type { StreamtubeCalc } from './calc.ts';
 import { TUBE_FACETS } from './tube.ts';
@@ -74,8 +80,32 @@ export function streamtubeHoverPoints(
     query.cx ?? 0,
     query.cy ?? 0,
   );
-  if (i < 0) return [];
-  const [ax, ay, az] = scene.layout.axes;
+  return i < 0 ? [] : [streamtubeHoverPoint(pick, calc, trace, i, ctx.fullLayout)];
+}
+
+/** Select each drawn tube by its first sample, so a tube takes one keyboard stop. */
+export function streamtubeHoverItems(
+  calc: StreamtubeCalc,
+  trace: FullTrace,
+  fullLayout: FullLayout,
+) {
+  const offsets = calc.streams.offsets;
+  return [
+    offsets.length - 1,
+    (i: number) => offsets[i + 1]! - offsets[i]! >= 2,
+    (pick: ScenePicks, i: number) =>
+      streamtubeHoverPoint(pick, calc, trace, offsets[i]!, fullLayout),
+  ] as const;
+}
+
+function streamtubeHoverPoint(
+  pick: ScenePicks,
+  calc: StreamtubeCalc,
+  trace: FullTrace,
+  i: number,
+  fullLayout: FullLayout,
+): HoverPoint {
+  const [ax, ay, az] = pick.scene.layout.axes;
   const u = calc.u[i]!;
   const v = calc.v[i]!;
   const w = calc.w[i]!;
@@ -94,7 +124,7 @@ export function streamtubeHoverPoints(
     y: ay.scale.l2d(calc.y[i]!),
     z: az.scale.l2d(calc.z[i]!),
   };
-  const mapping = traceColorMapping(trace, ctx.fullLayout, [calc.normMin, calc.normMax]);
+  const mapping = traceColorMapping(trace, fullLayout, [calc.normMin, calc.normMax]);
   const point = sceneHoverPoint(pick, trace, {
     pointIndex: i,
     x: calc.x[i]!,
@@ -127,11 +157,9 @@ export function streamtubeHoverPoints(
   const text = trace['hovertext'] || trace['text'];
   if (flags.has('text') && typeof text === 'string' && text !== '') extra.push(text);
   const position = point.labels as { x: string; y: string; z: string };
-  return [
-    {
-      ...point,
-      labels: { ...point.labels, ...labels },
-      hoverText: sceneHoverText(position, flags, undefined, extra.join('<br>')),
-    },
-  ];
+  return {
+    ...point,
+    labels: { ...point.labels, ...labels },
+    hoverText: sceneHoverText(position, flags, undefined, extra.join('<br>')),
+  };
 }

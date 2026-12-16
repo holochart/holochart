@@ -23,6 +23,18 @@
 /** Distance (normalized units) within which a point counts as on a facet's hyperplane. */
 const EPSILON = 1e-10;
 
+/** Derive triangles from scaled positions according to Plotly's `alphahull` and `delaunayaxis`. */
+export function derivedTriangles(
+  alphahull: number,
+  axis: 'x' | 'y' | 'z',
+  p: readonly [ArrayLike<number>, ArrayLike<number>, ArrayLike<number>],
+): Uint32Array {
+  if (alphahull === 0) return convexHull(p[0], p[1], p[2]);
+  if (alphahull > 0) return alphaShape(alphahull, p[0], p[1], p[2]);
+  const d = ['x', 'y', 'z'].indexOf(axis);
+  return delaunay2D(p[(d + 1) % 3]!, p[(d + 2) % 3]!);
+}
+
 /** A facet (d vertices) of the d-dimensional hull. */
 interface Facet {
   readonly v: number[];

@@ -11,9 +11,11 @@ const manifest = JSON.parse(
 const entries = buildDemoDirectory(docsRoot, manifest.examples);
 
 describe('curated complete demo reports and reusable starters', () => {
-  it('preserves all eleven original destinations with actual static previews and data notes', () => {
+  it('preserves the original destinations and adds the election report with real previews and notes', () => {
     expect(new Set(entries.map((entry) => entry.route))).toEqual(
       new Set([
+        '/demos/close-races-2026',
+        '/demos/election-2026',
         '/demos/science-basics',
         '/demos/dallas-weather',
         '/demos/live-weather',
@@ -25,10 +27,14 @@ describe('curated complete demo reports and reusable starters', () => {
         '/demos/tirzepatide',
         '/demos/thc-gummies',
         '/demos/usc-texas',
+        '/demos/taxi-trips',
+        '/demos/bar-race-3d',
+        '/demos/market-wall',
       ]),
     );
     for (const entry of entries) {
-      expect(entry.thumbnail).toMatch(/^gallery\/thumbs\/.+\.webp$/);
+      if (entry.previewKind === 'ascii') expect(entry.ascii?.trim()).toBeTruthy();
+      else expect(entry.thumbnail).toMatch(/^gallery\/thumbs\/.+\.webp$/);
       expect(entry.title).toBeTruthy();
       expect(entry.notesRoute).toContain('#');
       expect(entry.familyLinks.length).toBeGreaterThan(1);
@@ -36,7 +42,7 @@ describe('curated complete demo reports and reusable starters', () => {
     }
   });
   it('separates bundled reports from the on-request live app without inventing forecast imagery', () => {
-    expect(entries.filter((entry) => entry.dataMode === 'bundled')).toHaveLength(10);
+    expect(entries.filter((entry) => entry.dataMode === 'bundled')).toHaveLength(12);
     const live = entries.filter((entry) => entry.dataMode === 'live');
     expect(live.map((entry) => entry.slug)).toEqual(['live-weather']);
     expect(live[0]?.previewKind).toBe('technique');
@@ -50,7 +56,7 @@ describe('curated complete demo reports and reusable starters', () => {
     );
   });
   it('rejects broken evidence, wrong report previews and non-reusable demo starters', () => {
-    const choice = demoChoices[0]!;
+    const choice = demoChoices.find((entry) => entry.slug === 'science-basics')!;
     const build = (changed: Partial<typeof choice>) =>
       buildDemoDirectory(docsRoot, manifest.examples, [{ ...choice, ...changed }]);
     expect(() => build({ previewId: 'missing/source' })).toThrow(
@@ -68,7 +74,33 @@ describe('curated complete demo reports and reusable starters', () => {
     );
     expect(() => build({ families: ['maps'] })).toThrow(/Unsupported curated demo family/);
   });
+  it('lists the three V3-W5 showcases with text-art previews, source and transcript sections', () => {
+    const showcases = entries.filter((entry) => entry.dataMode === 'showcase');
+    expect(showcases.map((entry) => entry.slug)).toEqual([
+      'taxi-trips',
+      'bar-race-3d',
+      'market-wall',
+    ]);
+    for (const entry of showcases) {
+      expect(entry.previewKind).toBe('ascii');
+      expect(entry.previewId).toBe(`demos/${entry.slug}/app`);
+      const page = readFileSync(path.join(docsRoot, `demos/${entry.slug}.md`), 'utf8');
+      expect(page).toContain('{#source-and-transcript}');
+      expect(page).toMatch(/github\.com\/holochart\/holochart\/blob\/main\/examples\/demos\//);
+      expect(page).toContain('pageClass: hc-demo hc-ascii');
+    }
+    const choice = demoChoices.find((entry) => entry.slug === 'taxi-trips')!;
+    expect(() =>
+      buildDemoDirectory(docsRoot, manifest.examples, [{ ...choice, ascii: ' ' }]),
+    ).toThrow(/need their art/);
+    expect(() =>
+      buildDemoDirectory(docsRoot, manifest.examples, [{ ...choice, previewKind: 'report' }]),
+    ).toThrow(/text-art preview/);
+  });
   it('retains research source tiers and dated snapshot limitations in visible directory metadata', () => {
+    expect(entries.find((entry) => entry.slug === 'election-2026')?.provenance).toMatch(
+      /hypothetical scenarios are labeled separately. No forecasts/,
+    );
     expect(entries.find((entry) => entry.slug === 'tirzepatide')?.provenance).toMatch(
       /abstracts, registries and labels/,
     );

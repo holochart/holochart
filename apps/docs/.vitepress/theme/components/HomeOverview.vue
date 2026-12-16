@@ -76,7 +76,7 @@ onBeforeUnmount(() => clearTimeout(copyTimer));
             >
             <p>
               {{ installStatus(releaseState.npm) }}.<br />
-              <a :href="withBase('/getting-started/installation#build-from-source-today')"
+              <a :href="withBase('/getting-started/installation#install-from-npm')"
                 >Setup details</a
               >
             </p>
@@ -89,6 +89,9 @@ onBeforeUnmount(() => clearTimeout(copyTimer));
           Plotly-compatible figure syntax, with
           <a :href="withBase('/reference/plotly-compat')">documented coverage and limits</a>.
           Interactive charts require WebGL2.
+          <a :href="withBase('/getting-started/why-holochart')"
+            >Why Holochart, and when to use something else →</a
+          >
         </p>
       </div>
       <div

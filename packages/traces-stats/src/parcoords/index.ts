@@ -12,7 +12,7 @@
  * Deferred: `line.coloraxis`, `dimensiondefaults` templates, the snap and axis-drop transitions
  * (E7.3).
  */
-import { accessibleText, formatPlainNumber, type TraceModule } from '@mk7s/holochart-runtime';
+import { accessibleText, formatPlainNumber, type SyncTraceModule } from '@mk7s/holochart-runtime';
 import { parcoordsAttributes } from './attributes.ts';
 import { calcParcoords, type ParcoordsCalc } from './calc.ts';
 import { lineColorbar, traceRect } from './common.ts';
@@ -20,9 +20,9 @@ import { supplyParcoordsDefaults } from './defaults.ts';
 import { lazyA11y } from '../a11y-loader.ts';
 import { layoutAxes, unitToY } from './layout.ts';
 import { describeParcoords } from './describe.ts';
-import { parcoordsRenderer } from './plot.ts';
+import { parcoordsRenderer } from './renderer.ts';
 
-export const parcoords: TraceModule<ParcoordsCalc, typeof parcoordsAttributes.children> = {
+export const parcoords: SyncTraceModule<ParcoordsCalc, typeof parcoordsAttributes.children> = {
   type: 'parcoords',
   categories: ['domain', 'noOpacity'],
   // Brushes (along the axes) and axis drags go in any direction (E6.6).

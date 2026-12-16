@@ -61,6 +61,25 @@ One mechanism, exact for anything drawn. Rejected because it cannot express `x`/
 (nearest point along an axis rather than under the cursor), needs an extra render pass per hover,
 and has async readback latency even for simple 2D charts.
 
+## Native Three drawables (C6, 2026-10-12)
+
+Generic GPU picking preserves the native topology of `Points`, `Line`, `LineSegments` and
+`LineLoop`. Proxies share source geometry and world matrices. Points default to vertex IDs;
+lines default to object IDs. Explicit vertex mode reports a line segment's provoking endpoint,
+including a loop's closing segment. Indexed geometry keeps original vertex indices.
+Triangle mode on these drawables resolves to vertex mode; instance mode resolves to object.
+
+Point size mirrors `PointsMaterial.size`, renderer pixel ratio and, for perspective attenuation,
+the full renderer height and camera-space depth. Cropping the pick camera does not change the
+footprint. Lines use their native GL width and retain the platform's supported width limits.
+Both paths copy material depth state, visibility and transparent ordering. An occluder writes
+background color as well as depth, clearing any prior pick ID when drawn later.
+
+As with generic meshes, custom shader silhouettes require a `PickablePrimitive` adapter.
+Point maps/alpha masks and dashed-line gaps are not reproduced by the generic geometry pass.
+The browser fixture compares native point pixels and picks and exercises native line topologies
+and occlusion; these checks establish behavior rather than GPU latency.
+
 ## References
 
 - `plan.md` §5 (Spatial index row), §6 ADR table, E2.13, E6.1

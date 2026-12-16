@@ -1,17 +1,16 @@
 /**
- * The three.js classes and constants the `holochart-3d.iife.min.js` add-on uses (ADR-015). The
- * add-on bundles no three.js of its own: its `import … from 'three'` resolve to this module of the
- * main script (`Holochart.__iife.three`), so there is one three.js per page (`instanceof`, shared
- * caches and renderer state keep working).
+ * The Three.js classes and constants the classic add-ons share (ADR-015).
+ * Their `import … from 'three'` resolves to the main script's `Holochart.__iife.three`.
+ * The 3D add-on's native light and material constructors extend these same classes, so
+ * `instanceof`, shared caches and renderer state work across the scripts.
  *
  * Only these names are shared, not the whole namespace, so the 2D script keeps tree-shaking three:
- * the add-on build fails (naming the missing export) when 3D code imports anything else from
- * `three`; add it here. Most are already in the 2D script (the renderer uses them); the materials,
- * lights and environment classes of the mesh primitive's light rigs cost a few kB.
+ * the add-on build checks imports against this list and the constructors it bundles itself.
+ * Shared bases such as `Material` and `Object3D` keep their identity across the scripts.
  */
 export {
+  AdditiveBlending,
   AlwaysStencilFunc,
-  AmbientLight,
   BackSide,
   Box3,
   BoxGeometry,
@@ -21,33 +20,36 @@ export {
   CustomBlending,
   Data3DTexture,
   DataTexture,
-  DirectionalLight,
+  DataUtils,
+  DepthTexture,
   DoubleSide,
   DynamicDrawUsage,
   EqualStencilFunc,
+  Euler,
   EquirectangularReflectionMapping,
+  Float16BufferAttribute,
   Float32BufferAttribute,
   FloatType,
   FrontSide,
   GLSL3,
   Group,
-  HemisphereLight,
+  HalfFloatType,
   InstancedBufferAttribute,
   InstancedBufferGeometry,
   InstancedInterleavedBuffer,
   InterleavedBufferAttribute,
   LinearFilter,
+  Light,
   LineBasicMaterial,
   LineSegments,
+  Material,
+  MathUtils,
   Matrix4,
   Mesh,
   MeshBasicMaterial,
-  MeshLambertMaterial,
-  MeshMatcapMaterial,
-  MeshPhongMaterial,
-  MeshPhysicalMaterial,
-  MeshStandardMaterial,
-  MeshToonMaterial,
+  MeshDepthMaterial,
+  MeshDistanceMaterial,
+  MultiplyOperation,
   NearestFilter,
   NoBlending,
   NormalBlending,
@@ -57,19 +59,36 @@ export {
   PerspectiveCamera,
   PlaneGeometry,
   PMREMGenerator,
+  Points,
   Quaternion,
+  Raycaster,
   RedFormat,
+  RGBADepthPacking,
   ReplaceStencilOp,
   REVISION,
   Scene,
   ShaderMaterial,
-  ShadowMaterial,
   Sphere,
+  SrcColorFactor,
   SRGBColorSpace,
+  TangentSpaceNormalMap,
   Texture,
   TextureLoader,
+  UnsignedByteType,
   Vector2,
   Vector3,
   Vector4,
+  WebGLRenderTarget,
   ZeroFactor,
 } from 'three';
+
+import * as three from 'three';
+
+/**
+ * `LightShadow` is a class export of the three this script bundles, but the three 0.180
+ * declarations (the bottom of the peer range) export only its type, so a plain re-export fails the
+ * `three (min)` typecheck. Reading it off the namespace keeps the runtime export that the classic
+ * 3D add-on's shadows extend.
+ */
+export const LightShadow: unknown = (three as unknown as { readonly LightShadow: unknown })
+  .LightShadow;

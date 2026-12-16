@@ -1,31 +1,44 @@
 /**
- * Raster export (plan E18.1): `toImage` / `downloadImage`, loaded on demand (a dynamic `import()`
+ * Image export (plan E18.1 and V2-D1): `toImage` / `downloadImage`, loaded on demand (a dynamic `import()`
  * from the chart), so pages that never export don't download it.
  *
  * The image is not a screenshot of the live canvas. Like Plotly, the figure is drawn again by an
  * offscreen chart — a detached element with its own canvas — laid out at the requested width ×
  * height and rendered at `scale` pixels per CSS px. That chart is static (no hover labels,
  * selection outlines or modebar, which are DOM and never part of the WebGL frame) and is read back
- * once `ready` says every text label, font and layout image is in, and then destroyed. The live
+ * once `ready` says every text label, font and layout image is in, and then destroyed. Traces that
+ * draw DOM (ADR-030) paint themselves over the frame on a 2D canvas first (`paintExport`). The live
  * chart is not touched, so nothing flickers and hover, zoom and pending updates carry on.
  *
  * The offscreen chart draws through the shared renderer (ADR-023), so an export does not take a
  * WebGL context when the page already has one, and any number of exports use one between them.
  */
 import { isPlainObject, type FigureInput } from '@mk7s/holochart-core';
-import type {
-  DownloadImageOptions,
-  ExportChart,
-  ExportSource,
-  ImageFormat,
-  ToImageOptions,
-} from './types.ts';
+import type { Chart } from '../chart.ts';
+import { figureExportSource } from '../pipeline/export-source.ts';
+import { loadRasterExport } from './raster-loader.ts';
+import type { DownloadImageOptions, ExportSource, ToImageOptions } from './types.ts';
+export { figureExportSource } from '../pipeline/export-source.ts';
 
-const MIME: Readonly<Record<ImageFormat, string>> = {
-  png: 'image/png',
-  jpeg: 'image/jpeg',
-  webp: 'image/webp',
-};
+export async function chartImage(
+  chart: Chart,
+  snapshot: Parameters<typeof figureExportSource>,
+  options: DownloadImageOptions,
+  download?: true,
+): Promise<string> {
+  chart.emit('beforeexport', undefined);
+  try {
+    const image = await (download ? downloadImage : renderImage)(
+      figureExportSource(...snapshot),
+      options,
+    );
+    chart.emit('afterexport', undefined);
+    return image;
+  } catch (error) {
+    chart.emit('exportfail', error);
+    throw error;
+  }
+}
 
 /** A positive finite size, or `undefined`. */
 function size(value: unknown, what: string): number | undefined {
@@ -42,9 +55,23 @@ function exportFigure(
   width: number,
   height: number,
   transparent: boolean,
+  projection: number,
 ): FigureInput {
   const input = isPlainObject(figure.layout) ? figure.layout : {};
   const layout: Record<string, unknown> = { ...input, width, height };
+  if (projection) {
+    const title = input['title'];
+    layout['template'] = 'slide';
+    layout['effects'] = {
+      ...(isPlainObject(input['effects']) && input['effects']),
+      preset: 'presentation',
+    };
+    layout['font'] = { size: projection };
+    layout['title'] = {
+      ...(isPlainObject(title) ? title : { text: title }),
+      font: { size: projection + 8 },
+    };
+  }
   if (transparent) {
     layout['paper_bgcolor'] = 'rgba(0,0,0,0)';
     // The default look paints the plot area in the paper color; keep only a background the
@@ -69,42 +96,60 @@ function exportFigure(
  */
 export async function renderImage(source: ExportSource, options: ToImageOptions): Promise<string> {
   const format = options.format ?? 'png';
-  const mime = MIME[format];
-  if (!mime) throw new Error(`toImage: unsupported format '${String(format)}' (png, jpeg or webp)`);
-  const width = size(options.width, 'width') ?? source.width;
-  const height = size(options.height, 'height') ?? source.height;
+  if (format === 'pptx') return renderDeckImages([source], options);
+  if (
+    format !== 'png' &&
+    format !== 'jpeg' &&
+    format !== 'webp' &&
+    format !== 'svg' &&
+    format !== 'pdf'
+  ) {
+    throw new Error(
+      `toImage: unsupported format '${String(format)}' (png, jpeg, webp, svg, pdf or pptx)`,
+    );
+  }
+  const preset = options.preset;
+  const slideWidth = preset === 'slide-16:9' ? 1920 : preset === 'slide-4:3' ? 1440 : 0;
+  const width = size(options.width, 'width') ?? (slideWidth || source.width);
+  const height = size(options.height, 'height') ?? (slideWidth ? 1080 : source.height);
   const scale = options.scale ?? 1;
   if (typeof scale !== 'number' || !Number.isFinite(scale) || scale <= 0) {
     throw new RangeError(`toImage: scale must be a positive number (got ${String(scale)})`);
   }
   const transparent = options.transparent === true && format !== 'jpeg';
-  const host = source.document.createElement('div');
-  host.style.cssText = `width:${width}px;height:${height}px;`;
-  let chart: ExportChart | undefined;
-  try {
-    chart = source.create(host, exportFigure(source.figure, width, height, transparent), scale);
-    await chart.ready;
-    const root = chart.three.root;
-    // Draw now and read back in the same task (the buffer is also preserved).
-    root.renderNow();
-    const canvas = root.canvas;
-    // Browsers silently shrink a drawing buffer larger than the GPU allows: fail instead of
-    // returning a cropped image.
-    const gl = root.renderer.getContext?.();
-    if (gl && (gl.drawingBufferWidth < canvas.width || gl.drawingBufferHeight < canvas.height)) {
-      throw new RangeError(
-        `toImage: ${canvas.width}×${canvas.height} px is larger than this GPU can draw ` +
-          `(${gl.drawingBufferWidth}×${gl.drawingBufferHeight}); lower width, height or scale`,
-      );
-    }
-    const url = canvas.toDataURL(mime);
-    if (!url.startsWith(`data:${mime}`)) {
-      throw new Error(`toImage: this browser cannot encode ${format}`);
-    }
-    return options.imageDataOnly ? url.slice(url.indexOf(',') + 1) : url;
-  } finally {
-    chart?.destroy();
+  const figure = exportFigure(
+    source.figure,
+    width,
+    height,
+    transparent,
+    slideWidth ? (options.projection === 'large' ? 32 : 24) : 0,
+  );
+  if (format === 'svg') {
+    const { renderSvg } = await import('./svg.ts');
+    return renderSvg(source, figure, {
+      width,
+      height,
+      scale,
+      imageDataOnly: options.imageDataOnly === true,
+    });
   }
+  if (format === 'pdf') {
+    const [{ renderSvgDocument }, { renderPdf }] = await Promise.all([
+      import('./svg.ts'),
+      import('./pdf.ts'),
+    ]);
+    const svg = await renderSvgDocument(source, figure, { width, height, scale }, 'pdf');
+    return renderPdf(svg, width, height, options.imageDataOnly === true);
+  }
+  const { renderRaster } = await loadRasterExport(source.document);
+  const quality = format === 'webp' && options.losslessWebp ? 1 : undefined;
+  return renderRaster(source, figure, format, width, height, scale, options.imageDataOnly, quality);
+}
+
+export async function renderDeckImages(sources: readonly ExportSource[], options: ToImageOptions) {
+  if (options.format !== 'pptx') throw new Error('An array of figures needs format: pptx');
+  const { renderDeck } = await import('./pptx.ts');
+  return renderDeck(sources, options, renderImage);
 }
 
 /**

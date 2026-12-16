@@ -28,6 +28,13 @@ From tabular data, [Express](/express/mappings#3d-charts) builds `scatter3d` fig
 `hx.scatter3d` and `hx.line3d` (Plotly Express's `px.scatter_3d` and `px.line_3d`). Every 3D
 example is in the [gallery](/gallery/) (filter "3D-native").
 
+## From flat to deep
+
+A 2D chart can turn into a 3D scene in one transition: a `scatter` morphs into a `scatter3d` of
+the same points, a flat heatmap tilts back while its cells rise into columns, and the reverse
+flattens a scene back onto its 2D chart. The gallery's "From flat to deep" examples show each;
+[Extrusion & 2.5D](/customization/extrusion-2-5d#from-flat-to-deep) covers how to set them up.
+
 ## Scene basics
 
 A 3D trace draws in `layout.scene` unless it names another (`scene: 'scene2'`). The
@@ -83,22 +90,23 @@ for the method; CI renders with software GL and can't measure them):
 
 <InstallStatus ecosystem="javascript" />
 
-Follow the [browser bundles from source](/getting-started/installation#browser-bundles-from-source)
-setup to build and copy the scripts plus fonts into a local HTTP-served directory.
-The paths below refer to that directory; keep both scripts from the same build.
-
 `@mk7s/holochart` includes the 3D scene and traces. The script-tag build is split: the main
 `holochart.iife.min.js` is 2D only, and the 3D add-on `holochart-3d.iife.min.js`, loaded after it,
-registers the scene and every 3D trace into `window.Holochart` using the main script's three.js:
+registers the scene and every 3D trace into `window.Holochart` using the main script's three.js.
+Load both from the CDN, at the same exact version:
 
 ```html
-<script src="./holochart.iife.min.js"></script>
-<script src="./holochart-3d.iife.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1.0-alpha.0/dist/holochart.iife.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1.0-alpha.0/dist/holochart-3d.iife.min.js"></script>
 ```
 
-With the source workspace and partial bundles, register the 3D package yourself:
-`register(...traces3d)` from `@mk7s/holochart-traces-3d` (the list includes the scene). See
-[Installation](/getting-started/installation#use-a-script-tag-cdn).
+See [Use a script tag](/getting-started/installation#use-a-script-tag) for a complete page. To
+serve the two scripts and their fonts from your own origin, see
+[Host the scripts yourself](/getting-started/installation#host-the-scripts-yourself).
+
+With partial bundles, register the 3D package yourself: `register(...traces3d)` from
+`@mk7s/holochart-traces-3d` (the list includes the scene). See
+[Smaller bundles](/getting-started/installation#smaller-bundles-with-partial-packages).
 
 ## Differences from Plotly
 

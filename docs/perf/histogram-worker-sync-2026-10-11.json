@@ -1,0 +1,49 @@
+{
+  "date": "2026-10-12T04:25:42.511Z",
+  "kind": "Node synchronous auto-binning comparison",
+  "base": "v1.0",
+  "head": "working-tree",
+  "node": "v26.8.1",
+  "platform": "darwin",
+  "arch": "arm64",
+  "report": [
+    {
+      "samples": 100000,
+      "legacy": [
+        25.170208000000002, 23.148124999999936, 24.698041999999987, 24.349916000000007,
+        21.269916999999964, 21.942916999999852, 22.391666000000214
+      ],
+      "current": [
+        24.447708000000034, 28.691541999999913, 28.722624999999994, 20.37525000000005,
+        21.04925000000003, 25.468166999999994, 22.814624999999978
+      ],
+      "medianLegacy": 23.148124999999936,
+      "medianCurrent": 24.447708000000034
+    },
+    {
+      "samples": 1000000,
+      "legacy": [
+        273.65208399999983, 239.81674999999996, 231.60800000000017, 235.7160840000006,
+        230.55783299999985, 227.17533299999923, 228.4165409999996
+      ],
+      "current": [
+        246.78737499999988, 229.32966599999963, 233.92591700000048, 228.61808399999973,
+        228.30449999999928, 234.36629099999936, 269.21241700000064
+      ],
+      "medianLegacy": 231.60800000000017,
+      "medianCurrent": 233.92591700000048
+    }
+  ],
+  "baseCommit": "2f42238bce0e36dae8cff585367b0c696c68594e",
+  "scope": "Native histogram2d calc including automatic bin sizing. Archived v1.0 stats sources and working-tree sources share unchanged core scales. Alternating order; two warmups and seven timed samples per path; fresh groups/scales per sample. Data preparation, worker startup, input latency, rendering and export are excluded.",
+  "cpu": "Apple M1 Max",
+  "dataset": {
+    "type": "histogram2d",
+    "x": "i % 117",
+    "y": "(i * 7) % 43",
+    "z": "i % 11 - 4",
+    "arrays": "Float64Array",
+    "histfunc": "count (default)",
+    "bins": "automatic in both directions"
+  }
+}

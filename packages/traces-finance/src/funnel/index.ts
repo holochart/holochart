@@ -10,7 +10,7 @@
  * Funnels lay out on their own (Plotly): they never share slots with bars or waterfalls.
  */
 import type { FullLayout, LayoutDefaultsContext } from '@mk7s/holochart-core';
-import type { TraceModule } from '@mk7s/holochart-runtime';
+import type { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { bar, barCategoryValues, barExtremes, barSelectPoints } from '@mk7s/holochart-traces-basic';
 import { describeBarLike, describeFormatters } from '../bars/describe.ts';
 import { formatPercent } from '../bars/text.ts';
@@ -21,7 +21,7 @@ import { funnelHoverPoints } from './hover.ts';
 import { funnelRenderer } from './plot.ts';
 import { funnelBarTrace } from './style.ts';
 
-export const funnel: TraceModule<FunnelCalc, typeof funnelAttributes.children> = {
+export const funnel: SyncTraceModule<FunnelCalc, typeof funnelAttributes.children> = {
   type: 'funnel',
   categories: ['cartesian', 'funnel', 'showLegend'],
   schema: funnelAttributes,

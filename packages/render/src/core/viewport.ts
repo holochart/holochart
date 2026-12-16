@@ -21,7 +21,8 @@
  * plane. render's lazily loaded 2.5D module (`view3d.ts`) provides it.
  */
 import { OrthographicCamera, PerspectiveCamera, Scene, type Material, type Object3D } from 'three';
-import type { Primitive, RGBA, ViewportSize } from '../types.ts';
+import type { DataTransform, Primitive, RGBA, ViewportSize } from '../types.ts';
+import type { ThreeWebGLBackend } from './renderer-backend.ts';
 
 /** Rectangle in CSS px. Top-left origin unless stated otherwise. */
 export interface ViewportRect {
@@ -66,6 +67,18 @@ export interface ViewportOptions {
 }
 
 /** Hooks a viewport needs from its render root. */
+/**
+ * A custom way to draw a viewport (see {@link Viewport.pass}): the root sets the renderer's
+ * viewport and scissor to `rect` (GL px, bottom-left origin) and calls `render` instead of
+ * rendering the scene, with three.js' renderer behind the tagged {@link ThreeWebGLBackend}. It must
+ * leave the render target as it found it.
+ * @experimental
+ */
+export interface ViewportPass {
+  render(backend: ThreeWebGLBackend, viewport: Viewport, rect: Readonly<ViewportRect>): void;
+  dispose(): void;
+}
+
 export interface ViewportHost {
   invalidate(): void;
   readonly canvasWidth: number;
@@ -175,6 +188,17 @@ export class Viewport {
   visible = true;
   background: RGBA | null;
   clearDepth: boolean;
+  /**
+   * Linear data coordinates → this viewport's world units, set by the subplot that owns the
+   * viewport (a 3D scene sets its own); `null` when it has no affine data space. Read by
+   * `chart.addObject` to anchor objects in data. @experimental
+   */
+  dataTransform: Readonly<DataTransform> | null = null;
+  /**
+   * Draws this viewport in place of a plain `renderer.render(scene, camera)` (presentation
+   * effects, V3-D3), or `null`. @experimental
+   */
+  pass: ViewportPass | null = null;
 
   readonly #host: ViewportHost;
   readonly #primitives = new Set<Primitive<unknown>>();
@@ -407,6 +431,8 @@ export class Viewport {
   dispose(): void {
     if (this.#disposed) return;
     this.#disposed = true;
+    this.pass?.dispose();
+    this.pass = null;
     for (const p of this.#primitives) {
       this.scene.remove(p.object);
       p.dispose();

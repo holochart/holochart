@@ -14,3 +14,5 @@ export * from './format.ts';
 export * from './convert-coords.ts';
 export * from './constraints.ts';
 export * from './breaks.ts';
+
+export * from './registry.ts';

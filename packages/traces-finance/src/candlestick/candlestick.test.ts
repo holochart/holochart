@@ -2,12 +2,15 @@ import { holochartTemplate } from '@mk7s/holochart-core';
 import { LinePrimitive, RectPrimitive } from '@mk7s/holochart-render';
 import type { CrossTraceEntry } from '@mk7s/holochart-runtime';
 import * as fc from 'fast-check';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { calcOf, daily, figure, plotCtx } from '../__testing__/figure.ts';
 import type { PriceCalc } from '../shared/calc.ts';
 import { candleGeometry } from './plot.ts';
 import { candleSlots, crossTraceCalcCandlestick } from './calc.ts';
 import { candlestick } from './index.ts';
+import { candlestickRenderer } from './renderer.ts';
+
+beforeAll(() => candlestickRenderer.preload());
 
 const DAY = 86_400_000;
 const DATES = { x: { type: 'date' as const } };

@@ -1,8 +1,10 @@
 # ADR-029: Network graphs are one cartesian `graph` trace with our own layouts, in their own package
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-10-11, by the owner). Accepting the design does not settle the
+  experimental contract additions listed under Negative; the plugin API freeze still has to keep
+  or replace each one (backlogv2 V2-B8).
 - **Date:** 2026-10-06
-- **Deciders:** G1, with what G2–G10 found while building it; the owner accepts or rejects
+- **Deciders:** G1, with what G2–G10 found while building it; accepted by the owner
 - **Related stories:** backlog G1–G10; [ADR-006](006-d3-micro-libraries.md),
   [ADR-011](011-calc-in-web-worker.md), [ADR-019](019-runtime-package.md),
   [ADR-026](026-geo-packages-and-bundles.md)
@@ -63,10 +65,11 @@ width, dash, arrow, curve, … }`, shaped like sankey's so the same data feeds b
   radial trees and the dendrogram. An app can bring another engine (elkjs, d3-force, Graphviz on
   a server) two ways: compute positions and use `'preset'`, or register a function with
   `registerGraphLayout(name, layout)` and use `arrangement: 'custom'`.
-- **A layout may arrive after calc.** Calc is synchronous, and by default it runs the layout. A
-  trace can ask for it to run in the package's layout worker instead (`worker: 'auto' | true`,
-  or `config.worker` for every graph; off by default, as [ADR-011](011-calc-in-web-worker.md)
-  is not accepted). Calc then returns at once with a cheap placement marked as pending, the view
+- **A layout may arrive after calc.** Small graphs run their layout synchronously. By default a
+  large graph uses the package's layout worker above the thresholds in
+  [ADR-011](011-calc-in-web-worker.md#graph-layout-default-decision-2026-12-08). Explicit trace
+  or chart worker settings override that default. When a layout runs in a worker, calc returns
+  at once with a cheap placement marked as pending, the view
   asks the worker and draws the positions it reports once per frame, and when the result is
   there calc runs a second time and finds it. `chart.ready` and image export wait for it. The
   result is the one the main thread would have computed, bit for bit, because the layouts are

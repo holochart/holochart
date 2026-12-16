@@ -1,12 +1,15 @@
 import { holochartTemplate, plotlyClassicTemplate } from '@mk7s/holochart-core';
 import { LinePrimitive } from '@mk7s/holochart-render';
 import type { CrossTraceEntry } from '@mk7s/holochart-runtime';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { calcOf, daily, figure, plotCtx } from '../__testing__/figure.ts';
 import type { PriceCalc } from '../shared/calc.ts';
 import { crossTraceCalcOhlc } from './calc.ts';
 import { ohlc } from './index.ts';
 import { ohlcSegments } from './plot.ts';
+import { ohlcRenderer } from './renderer.ts';
+
+beforeAll(() => ohlcRenderer.preload());
 
 const DAY = 86_400_000;
 const ROWS = [

@@ -1,0 +1,54 @@
+{
+  "date": "2026-10-12",
+  "scope": "C6 adaptive scene pixel ratio; culling/LOD and integrated-GPU FPS acceptance remain incomplete",
+  "environment": "macOS M1 Max, Chromium SwiftShader; functional behavior, not timing acceptance",
+  "behavior": {
+    "default": "scene.motionPixelRatio 1 while camera changes;0 disables adaptation",
+    "idle": "150ms after latest camera movement restores the latest requested ratio",
+    "ownership": "RenderRoot.limitPixelRatio experimental leases compose minimum caps; separate shared-renderer figures retain independent ratios",
+    "updates": "camera snapshot updated in place; unchanged camera syncs skip adaptation; orthographic zoom/projection changes tracked",
+    "cleanup": "scene removal,cap change,root replacement and view disposal remove listeners,clear timers and release leases;destroyed roots accept inert release functions",
+    "limits": "pixel ratio applies to whole figure, including mixed subplots; it reduces fill work and does not replace geometry LOD"
+  },
+  "verified": {
+    "focusedSceneTests": 108,
+    "leaseLifecycleTests": 15,
+    "cameraBrowser": 4,
+    "multiScene": "overlapping300/900ms flights with caps1/0.75 restore requested1.5",
+    "visuals": "3 unchanged scatter3d baselines",
+    "scriptTests": 9,
+    "api": "22 reports match; additive scene option and experimental root method",
+    "builds": 16,
+    "sizeGates": "all pass",
+    "types": "22 forced package typechecks and tooling pass;render/3D/tests also pass",
+    "lint": "pass",
+    "teardown": {
+      "passed": 2,
+      "modes": ["dedicated", "shared"],
+      "warmups": 3,
+      "rounds": 2
+    },
+    "fullCoverage": {
+      "tests": 9187,
+      "files": 674,
+      "allConfiguredGates": "pass",
+      "qualityController": {
+        "lines": 100,
+        "functions": 83.33,
+        "branches": 95.45,
+        "statements": 100
+      },
+      "note": "An unused placeholder callback was removed afterward;15 focused lifecycle tests pass after cleanup."
+    }
+  },
+  "sizesKB": {
+    "fullInitial": 522.12,
+    "graph3d": 230.97,
+    "mainIIFE": 699.99,
+    "addon3D": 115.89
+  },
+  "capChange": "graph3d230.75\u2192231.25 dated after measured217-byteoverage;fullworkingroom528.65/main700/addon116unchanged",
+  "pending": [],
+  "remainingC6": ["frustum culling", "mesh LOD", "2M-triangle integratedGPU30fps acceptance"],
+  "evidenceDirectory": "docs/perf/c6-adaptive-resolution-2026-10-12"
+}

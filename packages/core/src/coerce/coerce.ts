@@ -1,3 +1,5 @@
+import { isArrayLike } from '../data/array-like.ts';
+export { isArrayLike } from '../data/array-like.ts';
 /**
  * Per-`valType` coercion (plan E1.3).
  *
@@ -12,9 +14,12 @@
  *   `clamp: true`, in which case they are clamped and a note is attached.
  * - Per-point arrays (`arrayOk`) and data arrays are kept by reference — validating or copying
  *   millions of points here would defeat zero-copy ingestion; the calc stage handles bad points.
+ *   The two forms that are not arrays the later stages can read are converted here
+ *   (`inputDataArray`): Plotly's `{ dtype, bdata }` encoding and 64-bit integer arrays.
  */
 import type { AttrSpec, PrimitiveValue } from '../schema/types.ts';
 import { getColorway } from '../colors/registry.ts';
+import { inputDataArray } from '../data/arrays.ts';
 import { canonicalColor } from './color.ts';
 
 /**
@@ -27,11 +32,6 @@ const INVALID: CoerceResult = Object.freeze({ ok: false });
 
 function valid(value: unknown, note?: string): CoerceResult {
   return note === undefined ? { ok: true, value } : { ok: true, value, note };
-}
-
-/** True for plain arrays and typed arrays (not `DataView`). @internal */
-export function isArrayLike(v: unknown): v is ArrayLike<unknown> {
-  return Array.isArray(v) || (ArrayBuffer.isView(v) && !(v instanceof DataView));
 }
 
 /** Parse a finite number from a number or numeric string. @internal */
@@ -153,6 +153,9 @@ function coerceInfoArray(spec: AttrSpec, v: unknown): CoerceResult {
  * @internal
  */
 export function coerceValue(spec: AttrSpec, v: unknown): CoerceResult {
+  // Where an array is accepted, so are Plotly's `{ dtype, bdata }` encoding and 64-bit integer
+  // arrays (as plotly.js decodes specs when coercing `data_array` and `arrayOk` attributes).
+  if (spec.valType === 'data_array' || spec.arrayOk === true) v = inputDataArray(v);
   switch (spec.valType) {
     case 'number':
       return coerceNumeric(spec, v, false);

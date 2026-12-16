@@ -19,17 +19,30 @@ from a laptop.
    and runs `changeset pack`. It asks npm which versions are unpublished, packs them
    (`workspace:*` becomes the exact version) and picks each one's dist-tag. The job then runs
    `publint` and `arethetypeswrong` on those tarballs (`tests/package/lint.ts`, as the CI
-   `package checks` job does), and its summary lists the publish plan. Unreleased `0.0.0`
-   placeholders are dropped (`.github/scripts/publish-plan.ts`). If nothing is left, the run ends
-   here.
+   `package checks` job does). The pre-approval checks verify each archive's SHA-256 against
+   the publish plan before using it. For the Node export tools and MCP server the job also
+   installs the plan's tarballs into a clean npm consumer, resolves dependencies outside the plan
+   from the public registry, and checks the installed entry points. When the export tarball
+   declares `refreshDeck`, the check runs that API and `holochart refresh` on an unlinked deck.
+   That verifies the installed parser and CLI without launching a browser. The summary lists
+   the publish plan and omits unreleased `0.0.0` placeholders (`.github/scripts/publish-plan.ts`).
+   If nothing is left, the run ends here. For a nonempty plan, the pack job includes
+   `sbom.cdx.json` in the release artifact.
+   It describes the npm runtime dependency tree resolved from the exact planned archives and
+   checks the archive digests before the publish job can start.
+   When the plan includes a new `@mk7s/holochart` version, the Plotly report job compares
+   the pinned mock corpus in Chromium before the publish job starts.
 5. **Approve.** The `publish to npm` job targets the `npm` environment and waits for a required
    reviewer. It fails immediately if it has no npm credentials: neither the `NPM_TOKEN` secret nor
    `NPM_TRUSTED_PUBLISHING=true`.
 6. **Publish.** `changeset publish --from-pack-dir` publishes the exact tarballs from step 4,
    with npm provenance, under the plan's dist-tag (in pre mode, the pre tag, e.g. `alpha`). It
    creates git tags (`@mk7s/holochart-core@0.1.0-alpha.0`, …), and the job pushes them. The job
-   then creates a GitHub release for `@mk7s/holochart@<version>` from that version's section of
+   creates a GitHub release when the plan publishes a new `@mk7s/holochart` version, using its
    `packages/holochart/CHANGELOG.md`, marked as a prerelease for `-alpha` and similar versions.
+   It attaches the CycloneDX SBOM, the per-trace Plotly compatibility summary and the
+   per-mock results.
+   A tools-only release neither recreates the chart's GitHub release nor runs the PyPI build.
 7. **Afterwards.** The same push to `main` also runs the docs deploy (docs.yml). jsDelivr and unpkg
    serve the new version automatically, for example
    `https://cdn.jsdelivr.net/npm/@mk7s/holochart@<version>/dist/holochart.iife.min.js` and its 3D
@@ -74,15 +87,29 @@ pushes to `main` don't show a failing run in the meantime.
      and write access to the `@mk7s` scope (packages and org), allowed to bypass 2FA for
      publishing, with an expiry you'll track. Store it as the `npm` environment secret
      `NPM_TOKEN` (step 3).
-   - **Trusted publishing** (OIDC, no long-lived token, recommended once the packages exist). On
-     npmjs.com, for each of the 16 packages: Settings → Trusted publishing → GitHub Actions, with
-     organization/user `holochart`, repository `holochart`, workflow `release.yml` and environment
-     `npm`. Then set the repository variable `NPM_TRUSTED_PUBLISHING` = `true`. The workflow then
-     writes no `.npmrc`, and pnpm exchanges the job's OIDC token (`id-token: write`) for a
-     short-lived npm token. Delete the `NPM_TOKEN` secret and revoke the token. Finally, set each
-     package's publishing access to "Require two-factor authentication and disallow tokens".
-     npm's CLI-side requirements are npm ≥ 11.5.1 and Node ≥ 22.14. If pnpm's own exchange
-     fails, the fallback is `setup` with Node 24.
+   - **Trusted publishing** (OIDC, no long-lived token, recommended once the packages exist).
+     Near an approved release, set up a trusted publisher for every published package in the
+     release plan. Use npmjs.com → package Settings → Trusted publishing → GitHub Actions, with
+     organization/user `holochart`, repository `holochart`, workflow `release.yml`, environment
+     `npm`, and direct publish enabled. A new trust binding expires if no successful publish
+     validates it within two days. See [npm's trusted publisher setup](https://docs.npmjs.com/trusted-publishers/).
+     Trust can only be configured after a package exists in the registry. Release new package
+     names through the approved first-publish path before moving the entire release plan to OIDC.
+     In OIDC mode the pack job checks the actual plan against npm and lists missing public names
+     before it requests approval for the publish job. This cannot check the publisher bindings.
+     [npm staged publishing](https://docs.npmjs.com/staged-publishing/) can bootstrap a new name
+     with a public placeholder while maintainers review the actual version with 2FA.
+     For an existing package, a signed-in maintainer can use
+     `npm trust github <package> --repo holochart/holochart --file release.yml --env npm --allow-publish`.
+     See [the npm trust command](https://docs.npmjs.com/cli/v12/commands/npm-trust/) for permissions.
+     Set the repository variable `NPM_TRUSTED_PUBLISHING` to `true` before starting the Release
+     workflow. Both token steps are skipped in this mode, so the release does not inject
+     `NPM_TOKEN` or write token credentials. Check the publish job and verify each package version
+     in npm. `npm whoami` cannot validate OIDC. Only after that successful release, remove the
+     environment secret, revoke the old token at npm, and change the package settings to require
+     2FA and disallow tokens. If trusted publishing fails during migration, leave the token in
+     place while correcting the publisher configuration. npm's CLI requires npm ≥ 11.5.1 and
+     Node ≥ 22.14. Use Node 24 if an npm CLI fallback is needed.
 3. **GitHub environment `npm`** (Settings → Environments → New environment):
    - Required reviewers: the maintainers who may approve a publish. Consider "Prevent
      self-review".
@@ -91,14 +118,42 @@ pushes to `main` don't show a failing run in the meantime.
      repository secret), so that it is only released after approval.
 4. **Actions settings** (Settings → Actions → General → Workflow permissions): enable "Allow
    GitHub Actions to create and approve pull requests", or the version PR cannot be opened.
-5. **Optional `RELEASE_PR_TOKEN` secret** (repository): a fine-grained PAT or GitHub App token with
-   Contents and Pull requests write on this repo. PRs opened with the default `GITHUB_TOKEN` don't
-   trigger CI, so without it you'll need to push an empty commit (or close and reopen the PR) to
-   get checks on the version PR.
+5. **Optional `RELEASE_PR_TOKEN` secret** (repository). Use a fine-grained PAT or GitHub App token
+   with Contents and Pull requests write on this repo if version PR checks should start
+   automatically. Without it, a PR created or updated with `GITHUB_TOKEN` can show
+   **Approve workflows to run**. A maintainer with write access can start those checks from the
+   PR. This is CI approval, not npm publish approval.
+   [GitHub workflow trigger rules](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow)
 6. **Rulesets.** If tags or `main` are protected by rulesets, allow `github-actions[bot]` to create
    `@mk7s/*` tags and the `changeset-release/main` branch.
 7. **Switch releases on:** Settings → Secrets and variables → Actions → Variables →
    `RELEASE_ENABLED` = `true`. Delete it (or set anything else) to pause releases.
+8. **PyPI (holochart-py), optional.** After npm publishes, the `pypi-build` job builds the
+   Python bridge from the `@mk7s/holochart` tarball just published (`release_build.py`: version
+   0.1.0-alpha.N becomes 0.1.0aN, sdist and a wheel from the sdist, `twine check`, an install in a
+   fresh environment with `smoke_installed.py`), and `pypi-publish` uploads both with trusted
+   publishing. To switch it on:
+   - On pypi.org, add a **pending trusted publisher** for the project `holochart-py`: owner
+     `holochart`, repository `holochart`, workflow `release.yml`, environment `pypi`. The first
+     publish creates the project; no token is ever stored.
+   - Create the GitHub environment `pypi` with the same reviewers and branch rule as `npm`.
+   - Set the repository variable `PYPI_PUBLISHING` = `true`.
+
+   Without the variable the PyPI jobs are skipped and npm releases are unaffected. CI's Python
+   workflow runs the same build from a freshly packed tarball on every push, without uploading.
+
+### If a version PR shows no checks
+
+First confirm the PR includes the intended source changes and package versions. A successful
+local rehearsal is not evidence for an older PR. Look for **Approve workflows to run** before
+changing the branch. GitHub can show no required checks even when the Actions runs for the PR's
+head commit have conclusion `action_required`.
+
+If there is no approval prompt or queued run, CI also accepts manual dispatch on the version
+branch. A maintainer can start it with `gh workflow run ci.yml --ref changeset-release/main`.
+Confirm that the run is checking the current PR head and that the required checks are green
+before merging. This does not approve or start an npm publish.
+[GitHub manual run instructions](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)
 
 ## First release (0.1.0-alpha.0)
 
@@ -156,6 +211,12 @@ package going `0.0.0 → 0.1.0-alpha.0`. In order:
 13. Further alphas: merge changesets as usual. Each version PR gives `0.1.0-alpha.1`,
     `-alpha.2`, …
 14. Before the first stable release, leave pre mode (next section).
+
+## Release page-load check
+
+Capture this release's physical-device navigation timings using the
+[page-load runbook](../perf/page-load-release.md). Keep the release artifacts, raw samples, and
+device and network metadata together. If a device is unavailable, leave its measurements blank.
 
 ## Pre mode
 

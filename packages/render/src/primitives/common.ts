@@ -15,7 +15,6 @@ import {
   Vector3,
   Vector4,
   type IUniform,
-  type WebGLRenderer,
 } from 'three';
 import type {
   ColorInput,
@@ -81,11 +80,13 @@ export function applyViewportUniforms(uniforms: ViewportUniforms, size: Viewport
   uniforms.uPixelRatio.value = size.pixelRatio > 0 ? size.pixelRatio : 1;
 }
 
-/** The subset of `WebGLRenderer` that {@link syncViewportUniforms} reads (fakeable in tests). */
-export type ViewportSource = Pick<
-  WebGLRenderer,
-  'getCurrentViewport' | 'getPixelRatio' | 'getRenderTarget'
->;
+/** Drawing-surface state read by screen-space primitives, independent of renderer class. */
+export interface ViewportSource {
+  getCurrentViewport(target: Vector4): Vector4;
+  getPixelRatio(): number;
+  /** Only null/non-null is inspected; target implementations remain backend-owned. */
+  getRenderTarget(): object | null;
+}
 
 const currentViewport = new Vector4();
 

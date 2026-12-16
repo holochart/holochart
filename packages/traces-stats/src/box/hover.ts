@@ -326,7 +326,7 @@ export function boxHoverPoints(
 
 export { axesOf as hoverAxes };
 
-/** `TraceModule.a11y` of `box` and `violin`: the statistics of each box as keyboard stops. */
+/** `SyncTraceModule.a11y` of `box` and `violin`: the statistics of each box as keyboard stops. */
 export const boxA11y = /* @__PURE__ */ lazyA11y(
   'boxes',
   axesOf,

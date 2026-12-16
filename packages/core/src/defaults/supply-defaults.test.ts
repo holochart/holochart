@@ -2,6 +2,7 @@ import fc from 'fast-check';
 import { describe, expect, it, vi } from 'vitest';
 import { fixtureRegistry } from '../__fixtures__/modules.ts';
 import { DEFAULT_COLORWAY } from '../layout/schema.ts';
+import { createScale } from '../scales/scale.ts';
 import { stripInternal } from '../util/objects.ts';
 import { ValidationError } from '../validate/issues.ts';
 import { autoType } from './axes.ts';
@@ -296,7 +297,76 @@ describe('supplyDefaults: datasets (E1.6)', () => {
   });
 });
 
+describe('supplyDefaults: other forms of data arrays', () => {
+  const F8_1_2 = 'AAAAAAAA8D8AAAAAAAAAQA==';
+
+  it("decodes Plotly's { dtype, bdata } typed arrays in traces and in the layout", () => {
+    const input = {
+      x: { dtype: 'f8', bdata: F8_1_2 },
+      y: { dtype: 'i1', bdata: 'AwQ=' },
+      mode: 'markers',
+      marker: { size: { dtype: 'u1', bdata: 'BQY=' } },
+    };
+    const figure = {
+      data: [input],
+      layout: { xaxis: { tickvals: { dtype: 'f8', bdata: F8_1_2 }, ticktext: ['a', 'b'] } },
+    };
+    const first = run(figure);
+    expect(first.issues).toEqual([]);
+    const trace = first.fullData[0]!;
+    expect(trace.visible).toBe(true);
+    expect(trace['x']).toEqual(Float64Array.of(1, 2));
+    expect(trace['y']).toEqual(Int8Array.of(3, 4));
+    expect((trace['marker'] as Record<string, unknown>)['size']).toEqual(Uint8Array.of(5, 6));
+    expect((first.fullLayout['xaxis'] as Record<string, unknown>)['tickvals']).toEqual(
+      Float64Array.of(1, 2),
+    );
+    // The figure is not changed, and supplying it again gives the same arrays.
+    expect(trace._input).toBe(input);
+    expect(input.x).toEqual({ dtype: 'f8', bdata: F8_1_2 });
+    const second = run(figure);
+    expect(second.fullData[0]!['x']).toBe(trace['x']);
+    expect(second.fullData[0]!['y']).toBe(trace['y']);
+  });
+
+  it('reports a spec that cannot be decoded and leaves the attribute unset', () => {
+    const { issues, fullData } = run({ data: [{ x: { dtype: 'f8', bdata: 'AAAA' }, y: [1] }] });
+    expect(issues.map((i) => [i.path, i.code])).toEqual([['data[0].x', 'invalid-value']]);
+    expect(fullData[0]?.['x']).toBeUndefined();
+  });
+
+  it('gives 64-bit integer arrays to the scales as doubles', () => {
+    const { fullData, issues } = run({
+      data: [{ x: BigInt64Array.of(1n, 2n, 3n), y: BigUint64Array.of(4n, 5n, 6n) }],
+    });
+    expect(issues).toEqual([]);
+    const x = fullData[0]!['x'] as ArrayLike<unknown>;
+    expect(x).toEqual(Float64Array.of(1, 2, 3));
+    expect(fullData[0]!['y']).toEqual(Float64Array.of(4, 5, 6));
+    // This is where a BigInt64Array used to throw ("Cannot mix BigInt and other types").
+    const scale = createScale({ type: 'linear', range: [0, 4], length: 400 });
+    expect(Array.from(scale.d2lArray(x))).toEqual([1, 2, 3]);
+  });
+});
+
 describe('supplyDefaults: config & validation', () => {
+  it('rejects the removed text renderer selector while keeping explicit compatibility config', () => {
+    const result = run({
+      config: {
+        textRenderer: 'dom',
+        displaylogo: false,
+        hoverRenderer: 'dom',
+        edits: { titleText: true },
+      },
+    });
+    expect(result.issues).toMatchObject([
+      { path: 'config.textRenderer', code: 'unknown-attribute' },
+    ]);
+    expect(result.fullConfig).not.toHaveProperty('textRenderer');
+    expect(result.fullConfig.edits.titleText).toBe(true);
+    expect(() => run({ config: { strict: true, textRenderer: 'webgl' } })).toThrow(ValidationError);
+  });
+
   it('fills config defaults', () => {
     const { fullConfig } = run({ config: { responsive: true } });
     expect(fullConfig.responsive).toBe(true);
@@ -318,16 +388,42 @@ describe('supplyDefaults: config & validation', () => {
     expect(issues).toEqual([]);
   });
 
-  it('reports issues; warns once per path by default', () => {
+  it('reports ordinary issues once per path by default', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const registry = fixtureRegistry();
-    const figure = { data: [{ y: [1], mode: 'line', marker: { colr: 'red' } }] };
+    const figure = { data: [{ y: [1], mode: 'line', opacity: 7 }] };
     const { issues } = supplyDefaults(figure, registry);
     supplyDefaults(figure, registry);
-    expect(issues.map((i) => i.path)).toEqual(['data[0].mode', 'data[0].marker.colr']);
+    expect(issues.map((i) => i.path)).toEqual(['data[0].mode', 'data[0].opacity']);
     expect(warn).toHaveBeenCalledTimes(2);
-    expect(warn.mock.calls[1]?.[0]).toContain("did you mean 'color'?");
     warn.mockRestore();
+  });
+
+  it('groups hidden traces and dropped attributes without losing structured issues', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const registry = fixtureRegistry();
+      const figure = {
+        data: [{ type: 'scattergl', y: [1], marker: { colr: 'red' } }, { type: 'scattermap' }],
+        layout: { mapbox: { style: 'streets' } },
+      };
+      const { fullData, issues } = supplyDefaults(figure, registry);
+      expect(fullData[0]?.type).toBe('scatter');
+      expect(fullData[0]?._input).toBe(figure.data[0]);
+      expect(fullData[1]?.visible).toBe(false);
+      expect(figure.data[0]?.type).toBe('scattergl');
+      expect(warn).toHaveBeenCalledTimes(1);
+      for (const path of ['data[0].marker.colr', 'data[1].type', 'layout.mapbox']) {
+        expect(issues.some((issue) => issue.path === path)).toBe(true);
+        expect(warn.mock.calls[0]?.[0]).toContain(path);
+      }
+      const onIssue = vi.fn();
+      supplyDefaults(figure, registry, { onIssue });
+      expect(onIssue.mock.calls.map(([issue]) => issue)).toEqual(issues);
+      expect(warn).toHaveBeenCalledTimes(1);
+    } finally {
+      warn.mockRestore();
+    }
   });
 
   it('strict mode throws on the first error', () => {

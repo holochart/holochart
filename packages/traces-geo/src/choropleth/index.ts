@@ -1,3 +1,4 @@
+import { geoCoordinateFrame } from '../geo/coordinate-frame.ts';
 /**
  * The `choropleth` trace module (backlog GEO4, plan E15.3): the regions that `locations` name
  * (countries, US states, or the features of a `geojson`) filled with the colors of their `z`
@@ -6,7 +7,7 @@
  * object (ADR-019).
  */
 import type { FullLayout, LayoutDefaultsContext } from '@mk7s/holochart-core';
-import type { TraceModule } from '@mk7s/holochart-runtime';
+import type { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { coloraxisLayoutSchema } from '@mk7s/holochart-traces-basic';
 import { lazyA11y, viewKit } from '../a11y-loader.ts';
 import { geoCrossTraceLayout } from '../geo/cross-trace.ts';
@@ -27,7 +28,7 @@ import { choroplethAnchor, choroplethHoverPoint, choroplethHoverPoints } from '.
 import { choroplethRenderer } from './plot.ts';
 import { choroplethSelectPoints } from './select.ts';
 
-export const choropleth: TraceModule<ChoroplethCalc, typeof choroplethAttributes.children> = {
+export const choropleth: SyncTraceModule<ChoroplethCalc, typeof choroplethAttributes.children> = {
   type: 'choropleth',
   categories: ['geo', 'showLegend'],
   // The map takes drags (pan, rotate) and pinches (zoom) in every direction.
@@ -53,6 +54,7 @@ export const choropleth: TraceModule<ChoroplethCalc, typeof choroplethAttributes
   calc: calcChoropleth,
   crossTraceLayout: geoCrossTraceLayout,
   plot: choroplethRenderer,
+  coordinateFrame: (calc) => (calc.subplot ? geoCoordinateFrame(calc.subplot) : undefined),
   hoverPoints: choroplethHoverPoints,
   a11y: /* @__PURE__ */ lazyA11y('choropleth', choroplethHoverPoint, choroplethAnchor, ...viewKit),
   selectPoints: choroplethSelectPoints,

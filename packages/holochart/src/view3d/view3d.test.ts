@@ -15,11 +15,13 @@ import {
 import { bar, scatter } from '@mk7s/holochart-traces-basic';
 import type { WebGLRenderer } from 'three';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { effectsComponent } from '../effects/component.ts';
 import { extrudedBar, extrudedScatter, view3dComponent, withView3D } from './index.ts';
 
 function fakeRenderer(): WebGLRenderer {
   const noop = (): void => {};
   return {
+    isWebGLRenderer: true,
     domElement: document.createElement('canvas'),
     autoClear: true,
     info: { autoReset: true, reset: noop },
@@ -73,7 +75,7 @@ const viewports = (c: Chart): string[] => c.three.root.viewports.map((v: Viewpor
 describe('the 2.5D modules of the full bundle', () => {
   it('replace bar by its extruded version and add the view3d component', () => {
     const list = withView3D([scatter, bar]);
-    expect(list).toEqual([extrudedScatter, extrudedBar, view3dComponent]);
+    expect(list).toEqual([extrudedScatter, extrudedBar, view3dComponent, effectsComponent]);
     expect(Object.keys(extrudedBar.schema.children)).toContain('depth');
   });
 });

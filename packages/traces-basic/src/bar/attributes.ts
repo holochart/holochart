@@ -4,8 +4,8 @@
  *
  * Error bars (`error_x` / `error_y`) come from the shared error-bar module (E9.7). Period
  * alignment (`xperiod`…) follows scatter's (E3.5), `marker.pattern` the shared pattern fills
- * (E8.10). Deferred: `marker.colorbar` (E5.3: `showscale` is declared, the colorbar component
- * draws it), `marker.pattern.path` (custom SVG tiles).
+ * (E8.10). `marker.colorbar` configures the shared colorbar component (E5.3).
+ * Deferred: `marker.pattern.path` (custom SVG tiles).
  */
 import { attr } from '@mk7s/holochart-core';
 import { colorscaleAttributes } from '../shared/colorscale.ts';
@@ -237,7 +237,7 @@ export const barAttributes = /* @__PURE__ */ (() =>
         dflt: true,
         editType: 'plot',
         description:
-          'Clip labels to the plot area. `false` is not drawn yet: labels are always clipped to the subplot.',
+          'Labels are always clipped to the subplot. Compatibility only: `false` is accepted and ignored.',
       }),
       marker: attr.object(
         {

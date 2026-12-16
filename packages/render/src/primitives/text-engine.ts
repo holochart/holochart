@@ -10,8 +10,8 @@
  * that split code (Vite, rolldown, webpack, esbuild with `splitting`) emit troika as its own chunk;
  * single-file builds (the IIFE) inline it, and the import then resolves on the next microtask.
  *
- * Only this module and `text.ts` touch troika at runtime, and both only through
- * {@link loadTextEngine}; everything else imports troika for types (`import type`), which is
+ * `text-runtime.ts` loads troika and installs the batch-buffer ownership fix. Text primitives
+ * access it through {@link loadTextEngine}; everything else imports troika for types (`import type`), which is
  * erased. Layout never waits for the engine: the metrics oracle (`text-metrics.ts`) measures
  * synchronously with canvas and the CSS faces from `text-fonts.ts`, neither of which imports troika.
  */
@@ -38,18 +38,20 @@ export function loadedTextEngine(): TextEngine | null {
  */
 export function loadTextEngine(): Promise<TextEngine> {
   if (engine) return Promise.resolve(engine);
-  loading ??= import('troika-three-text').then(
-    (mod) => {
-      if (queuedConfig) mod.configureTextBuilder(queuedConfig);
-      queuedConfig = null;
-      engine = mod;
-      return mod;
-    },
-    (error: unknown) => {
-      loading = null;
-      throw error;
-    },
-  );
+  loading ??= import('./text-runtime.ts')
+    .then(({ loadTextRuntime }) => loadTextRuntime())
+    .then(
+      (mod) => {
+        if (queuedConfig) mod.configureTextBuilder(queuedConfig);
+        queuedConfig = null;
+        engine = mod;
+        return mod;
+      },
+      (error: unknown) => {
+        loading = null;
+        throw error;
+      },
+    );
   return loading;
 }
 

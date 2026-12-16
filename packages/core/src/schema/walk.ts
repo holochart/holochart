@@ -20,16 +20,16 @@ export function isItemsNode(node: SchemaNode | undefined): node is ItemsNode {
   return node?.kind === 'items';
 }
 
-const SUFFIX = /^(.*?)([2-9]|[1-9]\d+)$/;
-
 /**
  * Split a container key into its family key and subplot number, e.g. `'xaxis2'` → `['xaxis', 2]`.
  * Keys without a numeric suffix return number 1.
  * @internal
  */
 export function splitSubplotKey(key: string): [family: string, n: number] {
-  const m = SUFFIX.exec(key);
-  return m ? [m[1] as string, Number(m[2])] : [key, 1];
+  // Not `/^(.*?)([2-9]|[1-9]\d+)$/`, which is quadratic on a long run of digits: the number
+  // starts after the last non-digit and any zeros.
+  const n = /^(?:.*[^\d\n\r\u2028\u2029])?0*([1-9]\d*)$/.exec(key)?.[1];
+  return n && n !== '1' ? [key.slice(0, -n.length), Number(n)] : [key, 1];
 }
 
 /**

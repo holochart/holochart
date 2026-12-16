@@ -181,6 +181,25 @@ describe('Line3D (no GPU)', () => {
     line.dispose();
   });
 
+  it('keeps world-anchored dashes at the same vertices when a model turns', () => {
+    const line = new Line3D(context(), { ...helix(20), dash: 'dot' }, { dashSpace: 'world' });
+    line.setViewport({ width: 480, height: 320, pixelRatio: 1 });
+    const camera = new PerspectiveCamera(45, 480 / 320, 0.1, 100);
+    camera.position.set(0, 0, 5);
+    camera.updateMatrixWorld();
+    line.object.scale.setScalar(2.5);
+    line.object.updateMatrixWorld();
+    line.syncCamera(camera);
+    const dist = buffer(line, 'aDist').array as Float32Array;
+    const phase = Array.from(dist.subarray(0, 32));
+    expect(phase.some((v) => v > 0)).toBe(true);
+    line.object.rotation.set(0.3, 0.8, 0.2);
+    line.object.updateMatrixWorld();
+    line.syncCamera(camera);
+    Array.from(dist.subarray(0, 32)).forEach((v, i) => expect(v).toBeCloseTo(phase[i]!, 6));
+    line.dispose();
+  });
+
   it('pick material: PICKING shaders, shared data uniforms, own resolution / viewport / base', () => {
     const line = new Line3D(context(), helix(8));
     line.setViewport({ width: 640, height: 480, pixelRatio: 2 });

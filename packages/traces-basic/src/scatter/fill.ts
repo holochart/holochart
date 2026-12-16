@@ -24,8 +24,8 @@
  */
 import type { FillRule } from '@mk7s/holochart-render';
 
-/** Plotly `fill`. */
-export type FillMode = 'none' | 'tozeroy' | 'tozerox' | 'tonexty' | 'tonextx' | 'toself' | 'tonext';
+import { linksToPrevious, type FillMode } from './fill-mode.ts';
+export { linksToPrevious, type FillMode } from './fill-mode.ts';
 
 /** A drawn path: linear coordinates with a NaN vertex between segments (see `line-path.ts`). */
 export interface PathXY {
@@ -46,11 +46,6 @@ export interface FillGeometry {
 export function fillDirection(mode: string): 'x' | 'y' | '' {
   const last = mode.charAt(mode.length - 1);
   return mode !== 'none' && (last === 'x' || last === 'y') ? last : '';
-}
-
-/** Whether `mode` links to the previous trace (`tonext`, `tonextx`, `tonexty`). */
-export function linksToPrevious(mode: unknown): boolean {
-  return mode === 'tonext' || mode === 'tonextx' || mode === 'tonexty';
 }
 
 /** `[start, end)` vertex ranges of the finite runs of a path. */

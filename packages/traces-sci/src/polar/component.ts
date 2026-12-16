@@ -1,3 +1,4 @@
+import { polarCoordinateFrame } from './coordinate-frame.ts';
 /**
  * The polar axes component (plan E11.4): draws every polar subplot's background, grids, axis
  * lines, ticks, labels and radial title (see `axes.ts`), and runs its interactions, following
@@ -40,6 +41,7 @@ import type {
   ComponentModule,
   ComponentPointerEvent,
   ComponentView,
+  CoordinateFrame,
   SelectArea,
 } from '@mk7s/holochart-runtime';
 import { buildPolarScene, type AxisLayer, type Strokes } from './axes.ts';
@@ -375,13 +377,19 @@ class PolarView implements ComponentView {
     return sp.inside(gx, gy);
   }
 
+  coordinateFrame(id: string): CoordinateFrame | undefined {
+    const subplot = this.#subplots.get(id);
+    return subplot && polarCoordinateFrame(subplot);
+  }
+
   /**
    * Box / lasso selection starts in a subplot's plot area and is clamped to its box (the sector's
    * bounding box: plotly.js' mock cartesian axes); see `select.ts`.
    */
   selectArea(x: number, y: number): SelectArea | undefined {
     for (const sp of [...this.#subplots.values()].reverse()) {
-      if (this.#inPlot(sp, x, y)) return { id: sp.id, rect: sp.placement.box };
+      if (this.#inPlot(sp, x, y))
+        return { id: sp.id, rect: sp.placement.box, coordinateFrame: polarCoordinateFrame(sp) };
     }
     return undefined;
   }

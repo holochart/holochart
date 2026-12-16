@@ -131,6 +131,7 @@ export {
 export type { Ring, ShapeAxis, ShapeDim, ShapeEnv, ShapeGeometry } from './shapes/geometry.ts';
 export { addHline, addHrect, addShape, addVline, addVrect } from './shapes/helpers.ts';
 export type { ShapeOptions } from './shapes/helpers.ts';
+export { eraseActiveShape } from './shapes/draw.ts';
 // Renamed: core exports `parsePath` / `PathSegment` for attribute paths.
 export {
   ellipsePoints,
@@ -168,6 +169,7 @@ export type { AnchoredBox } from './shared/placement.ts';
 
 // Modebar (E5.8)
 export * from './modebar/index.ts';
+export { provideShareMenu } from './modebar/share-menu-loader.ts';
 
 // Update menus (E5.10)
 export * from './updatemenus/index.ts';
@@ -181,6 +183,7 @@ export * from './rangeselector/index.ts';
 
 // Selections as layout objects (E5.12)
 export * from './selections/index.ts';
+export { provideSelectionView } from './selections/loader.ts';
 
 // Shared
 export { componentsReady } from './shared/ready.ts';

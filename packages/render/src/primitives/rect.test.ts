@@ -263,4 +263,73 @@ describe('RectPrimitive', () => {
     prim.dispose();
     expect(resources.stats()).toEqual([]);
   });
+
+  it('retains packed prefix bytes and writes only the appended coordinates and styles', () => {
+    const { prim } = create(3);
+    const attrs = () => (prim.object.geometry as import('three').BufferGeometry).attributes;
+    const before = Object.fromEntries(
+      Object.entries(attrs()).map(([name, attr]) => [name, Array.from(attr.array)]),
+    );
+    for (const attr of Object.values(attrs()))
+      (attr as import('three').BufferAttribute).clearUpdateRanges();
+    const guard = (values: number[]) =>
+      new Proxy(new Float64Array(values), {
+        get(target, key) {
+          if (typeof key === 'string' && /^\d+$/.test(key) && Number(key) < 3)
+            throw new Error('Retained coordinates must not be read');
+          return Reflect.get(target, key, target);
+        },
+      });
+    prim.update(
+      {
+        x0: guard([0, 0, 0, 10]),
+        x1: guard([1, 1, 1, 11]),
+        y0: guard([0, 0, 0, 2]),
+        y1: guard([1, 1, 1, 4]),
+        fill: new Float32Array([1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0.5]),
+        borderWidth: new Float32Array([0, 0, 0, 2]),
+      },
+      3,
+    );
+    expect(prim.instanceCount).toBe(4);
+    for (const name of ['iRect', 'iZ', 'iFill', 'iBorderColor', 'iStyle']) {
+      const attr = attrs()[name] as import('three').InstancedBufferAttribute;
+      expect(Array.from(attr.array.subarray(0, 3 * attr.itemSize))).toEqual(
+        before[name]!.slice(0, 3 * attr.itemSize),
+      );
+      expect(attr.updateRanges).toEqual([{ start: 3 * attr.itemSize, count: attr.itemSize }]);
+    }
+    expect(Array.from(attrs()['iRect']!.array.subarray(12, 16))).toEqual([9.5, 1.5, 10.5, 3.5]);
+    expect(Array.from(attrs()['iFill']!.array.subarray(12, 16))).toEqual([0, 1, 0, 0.5]);
+    expect(Array.from(attrs()['iStyle']!.array.subarray(6, 8))).toEqual([2, 0]);
+    prim.dispose();
+  });
+
+  it('copies retained attributes during growth and preserves queued ranges before a frame uploads', () => {
+    const { prim, resources } = create(16);
+    const data = (count: number) => ({
+      x0: new Float64Array(count),
+      x1: new Float64Array(count).fill(1),
+      y0: new Float64Array(count),
+      y1: new Float64Array(count).fill(1),
+    });
+    prim.update(data(17), 16);
+    const geometry = prim.object.geometry as import('three').BufferGeometry;
+    const attr = geometry.getAttribute('iRect') as import('three').InstancedBufferAttribute;
+    expect(Array.from(attr.array.subarray(0, 4))).toEqual([-0.5, -0.5, 0.5, 0.5]);
+    prim.update(data(18), 17);
+    expect(prim.object.geometry).toBe(geometry);
+    expect(attr.updateRanges).toEqual([
+      { start: 0, count: 64 },
+      { start: 64, count: 4 },
+      { start: 68, count: 4 },
+    ]);
+    expect(Array.from(attr.array.subarray(68, 72))).toEqual([-0.5, -0.5, 0.5, 0.5]);
+    expect(resources.stats().map((s) => s.refs)).toEqual([1]);
+    prim.update(data(19), 99);
+    expect(attr.updateRanges).toEqual([{ start: 0, count: 76 }]);
+    prim.dispose();
+    prim.update(data(20), 19);
+    expect(resources.stats()).toEqual([]);
+  });
 });

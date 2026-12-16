@@ -21,6 +21,11 @@ export const configSchema = attr.object(
       dflt: 'hover',
       description: 'Show the modebar always (`true`), never (`false`) or on hover.',
     }),
+    shareable: attr.boolean({
+      dflt: false,
+      description:
+        'Show the Share button for copying a chart URL, opening the Holochart playground, and exporting images.',
+    }),
     modeBarButtonsToRemove: attr.infoArray({
       items: attr.string(),
       freeLength: true,
@@ -33,7 +38,7 @@ export const configSchema = attr.object(
     }),
     displaylogo: attr.boolean({
       dflt: true,
-      description: 'Accepted for Plotly compatibility and ignored: the modebar has no logo.',
+      description: 'Compatibility only: accepted and ignored; the modebar has no logo.',
     }),
     scrollZoom: attr.flaglist({
       flags: ['cartesian', 'scene', 'geo', 'map'],
@@ -61,20 +66,38 @@ export const configSchema = attr.object(
     }),
     editable: attr.boolean({
       dflt: false,
-      description: 'Make titles, legend, annotations and shapes editable in place (E6.7).',
+      description: 'Enable interactive edits. Set individual flags under `edits` to opt out.',
     }),
     edits: attr.object(
       {
         annotationPosition: attr.boolean({ dflt: false, description: 'Drag annotations.' }),
         annotationTail: attr.boolean({ dflt: false, description: 'Drag annotation arrow tails.' }),
-        annotationText: attr.boolean({ dflt: false, description: 'Edit annotation text.' }),
-        axisTitleText: attr.boolean({ dflt: false, description: 'Edit axis titles.' }),
-        colorbarPosition: attr.boolean({ dflt: false, description: 'Drag colorbars.' }),
-        colorbarTitleText: attr.boolean({ dflt: false, description: 'Edit colorbar titles.' }),
-        legendPosition: attr.boolean({ dflt: false, description: 'Drag the legend.' }),
-        legendText: attr.boolean({ dflt: false, description: 'Edit trace names in the legend.' }),
+        annotationText: attr.boolean({
+          dflt: false,
+          description: 'Edit annotation text in place.',
+        }),
+        axisTitleText: attr.boolean({
+          dflt: false,
+          description: 'Edit Cartesian axis titles in place.',
+        }),
+        colorbarPosition: attr.boolean({
+          dflt: false,
+          description: 'Move colorbars with the pointer or arrow keys.',
+        }),
+        colorbarTitleText: attr.boolean({
+          dflt: false,
+          description: 'Edit colorbar titles in place.',
+        }),
+        legendPosition: attr.boolean({
+          dflt: false,
+          description: 'Move legends with the pointer or arrow keys.',
+        }),
+        legendText: attr.boolean({
+          dflt: false,
+          description: 'Edit trace names and titles in the legend.',
+        }),
         shapePosition: attr.boolean({ dflt: false, description: 'Drag and resize shapes.' }),
-        titleText: attr.boolean({ dflt: false, description: 'Edit the figure title.' }),
+        titleText: attr.boolean({ dflt: false, description: 'Edit the figure title in place.' }),
       },
       { description: 'Fine-grained editability, overriding `editable` per element.' },
     ),
@@ -92,44 +115,44 @@ export const configSchema = attr.object(
     ariaLabel: attr.string({
       dflt: '',
       description:
-        'The chart\'s accessible name (`aria-label`), read by screen readers. Empty: `layout.meta.description` when set, else the figure title followed by an automatic summary ("Line chart with 3 traces"). Holochart only (plan E17.1).',
+        'The chart\'s accessible name (`aria-label`), read by screen readers. Empty: `layout.meta.description` when set, else the figure title followed by an automatic summary ("Line chart with 3 traces"). Holochart only.',
     }),
     a11y: attr.object(
       {
         summaries: attr.boolean({
           dflt: true,
           description:
-            'Add generated summaries of trends and extremes ("Revenue rises from 1.2M in Jan to 3.4M in Dec") to what screen readers get. Their code loads after the first draw. Holochart only (plan E17.2).',
+            'Add generated summaries of trends and extremes ("Revenue rises from 1.2M in Jan to 3.4M in Dec") to what screen readers get. Their code loads after the first draw. Holochart only.',
         }),
         dataTable: attr.enumerated({
           values: ['hidden', 'visible', false],
           dflt: 'hidden',
           description:
-            "The traces' data tables: `'hidden'` for screen readers only (first 100 rows), `'visible'` shown below the chart with every row (virtualized), `false` none. Holochart only (plan E17.3).",
+            "The traces' data tables: `'hidden'` for screen readers only (first 100 rows), `'visible'` shown below the chart with every row (virtualized), `false` none. Holochart only.",
         }),
         patterns: attr.boolean({
           dflt: false,
           description:
-            'Give bars, histograms, polar bars, filled areas (`fillpattern`) and pie slices a distinct pattern each, as an encoding redundant with color, unless the trace or template sets one. Holochart only (plan E17.5).',
+            'Give bars, histograms, polar bars, filled areas (`fillpattern`) and pie slices a distinct pattern each, as an encoding redundant with color, unless the trace or template sets one. Holochart only.',
         }),
         reducedMotion: attr.enumerated({
           values: ['auto', true, false],
           dflt: 'auto',
           description:
-            "Snap transitions and drill-down tweens instead of animating them: `'auto'` when the user's system asks for reduced motion (the `prefers-reduced-motion` media query), `true` always, `false` never. Holochart only (plan E17.5).",
+            "Snap transitions and drill-down tweens instead of animating them: `'auto'` when the user's system asks for reduced motion (the `prefers-reduced-motion` media query), `true` always, `false` never. Holochart only.",
         }),
         keyboard: attr.boolean({
           dflt: true,
           description:
-            'Keyboard access: Tab reaches the plot area (the arrows step through the data, `+` / `-` zoom) and the legend items. Holochart only (plan E6.5, E17.4).',
+            'Keyboard access: Tab reaches the plot area (the arrows step through the data, `+` / `-` zoom) and the legend items. Holochart only.',
         }),
       },
-      { description: 'Accessibility options (plan E17). Holochart only.' },
+      { description: 'Accessibility options. Holochart only.' },
     ),
     toImageButtonOptions: attr.object(
       {
         format: attr.enumerated({
-          values: ['png', 'jpeg', 'webp'],
+          values: ['png', 'jpeg', 'webp', 'svg', 'pdf'],
           dflt: 'png',
           description: 'Image format.',
         }),
@@ -173,26 +196,27 @@ export const configSchema = attr.object(
       description:
         'Draw through one WebGL context shared by every chart on the page instead of a context per chart (browsers keep about 16, fewer on mobile). `auto` gives the first 4 charts a context of their own and shares for the rest. `false` always takes a context.',
     }),
+    offscreen: attr.enumerated({
+      values: ['release', 'pause', 'draw'],
+      dflt: 'release',
+      description:
+        'What a chart does while it is scrolled out of view (with a margin of a quarter of the viewport). `release` draws no frames until it is back in view and, after 10 s out of view, frees the GPU memory of its geometry, which is uploaded again when it next draws. `pause` only holds the frames. `draw` keeps drawing. The canvas keeps its last frame either way.',
+    }),
     worker: attr.enumerated({
       values: [true, false, 'auto'],
       dflt: false,
       description:
-        'Run the calc stage in a Web Worker (ADR-011). `auto` switches on above a data-size threshold.',
+        'Default execution preference for traces with worker support: graph layout, histogram/contour grids, isosurface/volume preparation, streamtube integration and scatter interaction indexes. `auto` switches on above each algorithm’s data-size threshold; other traces remain on the main thread. When this setting is omitted, the 2D graph trace uses its own `auto` default. Whatever the setting, the hover index of a scatter trace of 1,000,000 points or more is built in a worker on first hover (in slices on the main thread where no worker can be created).',
     }),
     hoverRenderer: attr.enumerated({
       values: ['dom'],
       dflt: 'dom',
       description:
-        'How hover labels render. Only `dom` (positioned HTML over the canvas) exists in M1; a WebGL label renderer is planned (E5.7).',
+        'Compatibility only: accepted and ignored. Hover labels always use positioned HTML over the canvas (`dom`).',
     }),
     renderHover: attr.fn({
       description:
-        'Custom hover label: `(points) => HTMLElement | null`. Return `null`/`undefined` to use the built-in label. Not serializable (ADR-012).',
-    }),
-    textRenderer: attr.enumerated({
-      values: ['webgl', 'dom'],
-      dflt: 'webgl',
-      description: 'Render text as WebGL SDF glyphs or as a DOM overlay (ADR-005).',
+        'Custom hover label: `(points) => HTMLElement | null`. Return `null`/`undefined` to use the built-in label. A function, so it is not serializable.',
     }),
     strict: attr.boolean({
       dflt: false,
@@ -202,6 +226,18 @@ export const configSchema = attr.object(
     debug: attr.boolean({
       dflt: false,
       description: 'Log update plans and pipeline timings to the console.',
+    }),
+    untrusted: attr.boolean({
+      dflt: false,
+      description:
+        'Treat the figure as untrusted input, such as one a model wrote: check figure-supplied URLs against `allowedOrigins`, remove links in text and custom modebar icons, and limit trace count, array and string lengths and nesting. Set it after any config that came with the figure, so the figure cannot turn it off.',
+    }),
+    allowedOrigins: attr.infoArray({
+      items: attr.string(),
+      freeLength: true,
+      dflt: [],
+      description:
+        "With `untrusted`: origins Holochart can load figure images, 3D textures and custom map data from (`'https://cdn.example.com'`, or `'self'` for the page's own). `data:` URLs need no entry.",
     }),
   },
   { editType: 'plot', description: 'Chart configuration (non-visual behavior).' },

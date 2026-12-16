@@ -76,6 +76,8 @@ export interface ResolvedTemplate {
  * names, `null`/`false` for no template, or `undefined` for the registry's default template.
  */
 export function resolveTemplate(spec: unknown, source: TemplateSource): ResolvedTemplate {
+  // Without a host (plain schema/defaults calls), auto is the ordinary dark Holochart template.
+  if (spec === 'auto') return { template: source.getTemplate('holochart') ?? null, missing: [] };
   if (spec === undefined) {
     const name = source.defaultTemplate;
     return {

@@ -1,0 +1,4762 @@
+{
+  "retrieved": "2026-10-28",
+  "senate": [
+    {
+      "state": "Nebraska",
+      "postal": "NE",
+      "special": false,
+      "incumbent": {
+        "name": "Pete Ricketts",
+        "party": "R",
+        "running": true
+      },
+      "openSeat": false,
+      "incumbentNote": "No Democratic nominee on the ballot; independent Dan Osborn is the main opponent. Polls/averages for NE use key \"I\" (Osborn) instead of \"D\".",
+      "candidates": {
+        "D": null,
+        "R": "Pete Ricketts",
+        "others": [
+          {
+            "name": "Dan Osborn",
+            "party": "I",
+            "note": "main challenger; no Democratic nominee on ballot (Democratic nominee Cindy Burbank withdrew after nomination, per Wikipedia)"
+          }
+        ]
+      },
+      "ratings": {
+        "cook": {
+          "rating": "Likely R",
+          "asOf": "2026-10-20"
+        },
+        "sabato": {
+          "rating": "Lean R",
+          "asOf": "2026-10-14"
+        },
+        "insideElections": {
+          "rating": "Lean R",
+          "asOf": "2026-10-15"
+        },
+        "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_election_in_Nebraska (Predictions table)",
+        "allListed": {
+          "The Cook Political Report": {
+            "rating": "Likely R",
+            "asOf": "2026-10-20"
+          },
+          "Decision Desk HQ": {
+            "rating": "Lean R",
+            "asOf": "2026-10-26"
+          },
+          "The Economist": {
+            "rating": "Lean R",
+            "asOf": "2026-10-21"
+          },
+          "FiftyPlusOne": {
+            "rating": "Likely R",
+            "asOf": "2026-10-22"
+          },
+          "Fox News": {
+            "rating": "Likely R",
+            "asOf": "2026-10-20"
+          },
+          "Inside Elections": {
+            "rating": "Lean R",
+            "asOf": "2026-10-15"
+          },
+          "MS NOW": {
+            "rating": "Likely R",
+            "asOf": "2026-10-12"
+          },
+          "NBC News": {
+            "rating": "Likely R",
+            "asOf": "2026-10-22"
+          },
+          "RealClearPolitics": {
+            "rating": "Tossup",
+            "asOf": "2026-10-25"
+          },
+          "Sabato's Crystal Ball": {
+            "rating": "Lean R",
+            "asOf": "2026-10-14"
+          },
+          "Silver Bulletin": {
+            "rating": "Lean R",
+            "asOf": "2026-10-22"
+          },
+          "Split Ticket": {
+            "rating": "Lean R",
+            "asOf": "2026-10-22"
+          }
+        }
+      },
+      "currentAverage": {
+        "source": "Silver Bulletin (as transcribed in Wikipedia \"Aggregate polls\" table)",
+        "I": 46.5,
+        "R": 46.3,
+        "pollsThrough": "through October 23, 2026",
+        "updated": "2026-10-27"
+      },
+      "otherAverages": [
+        {
+          "source": "270toWin",
+          "I": 44.3,
+          "R": 46.3,
+          "datesAdministered": "September 24 – October 23, 2026",
+          "updated": "October 27, 2026"
+        },
+        {
+          "source": "Decision Desk HQ",
+          "I": 46.3,
+          "R": 47.0,
+          "datesAdministered": "through October 23, 2026",
+          "updated": "October 27, 2026"
+        },
+        {
+          "source": "FiftyPlusOne",
+          "I": 46.1,
+          "R": 46.4,
+          "datesAdministered": "through October 23, 2026",
+          "updated": "October 27, 2026"
+        },
+        {
+          "source": "Silver Bulletin",
+          "I": 46.5,
+          "R": 46.3,
+          "datesAdministered": "through October 23, 2026",
+          "updated": "October 27, 2026"
+        }
+      ],
+      "trend": {
+        "method": "Plain monthly mean of head-to-head polls listed on Wikipedia, one entry per poll (likely-voter version preferred, else first-listed variant), bucketed by field end date; includes partisan/sponsored polls and pre-nomination hypothetical match-ups of these two candidates; not an aggregator average.",
+        "points": [
+          {
+            "month": "2026-06",
+            "I": null,
+            "R": null,
+            "nPolls": 0
+          },
+          {
+            "month": "2026-07",
+            "I": null,
+            "R": null,
+            "nPolls": 0
+          },
+          {
+            "month": "2026-08",
+            "I": 47.0,
+            "R": 47.0,
+            "nPolls": 1
+          },
+          {
+            "month": "2026-09",
+            "I": 44.3,
+            "R": 44.3,
+            "nPolls": 3
+          },
+          {
+            "month": "2026-10",
+            "I": 45.9,
+            "R": 45.9,
+            "nPolls": 7
+          }
+        ]
+      },
+      "polls": [
+        {
+          "pollster": "Echelon Insights (R)",
+          "dates": "October 16–23, 2026",
+          "endDate": "2026-10-23",
+          "sampleSize": 407,
+          "population": "LV",
+          "moe": 6.3,
+          "I": 46.0,
+          "R": 47.0
+        },
+        {
+          "pollster": "GBAO (D)",
+          "dates": "October 18–22, 2026",
+          "endDate": "2026-10-22",
+          "sampleSize": 800,
+          "population": "LV",
+          "moe": 3.5,
+          "I": 46.0,
+          "R": 45.0
+        },
+        {
+          "pollster": "Impact Research (D)",
+          "dates": "October 14–20, 2026",
+          "endDate": "2026-10-20",
+          "sampleSize": 600,
+          "population": "LV",
+          "moe": 4.0,
+          "I": 47.0,
+          "R": 49.0
+        },
+        {
+          "pollster": "Concord Public Opinion Partners (D)",
+          "dates": "October 15–18, 2026",
+          "endDate": "2026-10-18",
+          "sampleSize": 500,
+          "population": "LV",
+          "moe": 4.4,
+          "I": 48.0,
+          "R": 41.0
+        },
+        {
+          "pollster": "National Public Affairs (R)",
+          "dates": "October 15–18, 2026",
+          "endDate": "2026-10-18",
+          "sampleSize": 598,
+          "population": "LV",
+          "moe": 4.0,
+          "I": 43.0,
+          "R": 46.0
+        },
+        {
+          "pollster": "National Public Affairs (R)",
+          "dates": "October 2–5, 2026",
+          "endDate": "2026-10-05",
+          "sampleSize": 800,
+          "population": "LV",
+          "moe": 4.0,
+          "I": 43.0,
+          "R": 46.0
+        },
+        {
+          "pollster": "YouGov",
+          "dates": "September 24 – October 3, 2026",
+          "endDate": "2026-10-03",
+          "sampleSize": 1809,
+          "population": "LV",
+          "moe": 3.3,
+          "I": 48.0,
+          "R": 47.0
+        },
+        {
+          "pollster": "co/efficient (R)",
+          "dates": "September 28–30, 2026",
+          "endDate": "2026-09-30",
+          "sampleSize": 1113,
+          "population": "LV",
+          "moe": 2.92,
+          "I": 40.0,
+          "R": 45.0
+        }
+      ],
+      "money": {
+        "source": "FEC via Wikipedia \"Fundraising\" table (campaign finance reports as of October 14, 2026, i.e. FEC pre-general report coverage end)",
+        "asOf": "2026-10-14",
+        "candidates": [
+          {
+            "candidate": "Pete Ricketts (R)",
+            "totalRaised": 14546959,
+            "totalSpent": 13815790,
+            "cashOnHand": 1218139
+          },
+          {
+            "candidate": "Dan Osborn (I)",
+            "totalRaised": 11029845,
+            "totalSpent": 9139828,
+            "cashOnHand": 1953183
+          }
+        ]
+      },
+      "previousResult": {
+        "year": 2024,
+        "D": 37.42,
+        "R": 62.58,
+        "note": "2024 special election for this seat (Ricketts vs. Preston Love Jr.)",
+        "source": "https://en.wikipedia.org/wiki/2024_United_States_Senate_special_election_in_Nebraska"
+      },
+      "pres2024": {
+        "D": 38.86,
+        "R": 59.32,
+        "marginRminusD": 20.46,
+        "source": "https://en.wikipedia.org/wiki/2024_United_States_presidential_election_in_Nebraska"
+      },
+      "forecast": {
+        "polymarket": {
+          "source": "Polymarket (gamma-api.polymarket.com, event slug nebraska-senate-election-winner; \"Yes\" outcome price = implied probability)",
+          "url": "https://polymarket.com/event/nebraska-senate-election-winner",
+          "retrieved": "2026-10-28T11:10:28Z",
+          "prices": {
+            "Pete Ricketts (R)": 0.715,
+            "Independent": 0.285
+          }
+        },
+        "kalshi": {
+          "source": "Kalshi public API (api.elections.kalshi.com, event SENATENE-26; last traded \"Yes\" price in $ = implied probability; sides may not sum to 1)",
+          "url": "https://kalshi.com/markets/senatene",
+          "retrieved": "2026-10-28T11:10:45Z",
+          "prices": {
+            "Pete Ricketts": 0.71,
+            "Dan Osborn": 0.29
+          }
+        },
+        "silverBulletin": null,
+        "silverBulletinNote": "Silver Bulletin Senate model probabilities are paywalled (page updated Oct 27, 2026); not retrieved.",
+        "raceToTheWH": null,
+        "economist": null
+      },
+      "sources": [
+        {
+          "what": "nominees, ratings, polls, aggregates, fundraising",
+          "url": "https://en.wikipedia.org/wiki/2026_United_States_Senate_election_in_Nebraska",
+          "revisionId": 1382333605,
+          "retrieved": "2026-10-28"
+        }
+      ]
+    },
+    {
+      "state": "Iowa",
+      "postal": "IA",
+      "special": false,
+      "incumbent": {
+        "name": "Joni Ernst",
+        "party": "R",
+        "running": false
+      },
+      "openSeat": true,
+      "incumbentNote": "Ernst retired (open seat).",
+      "candidates": {
+        "D": "Josh Turek",
+        "R": "Ashley Hinson",
+        "others": [
+          {
+            "name": "Thomas Laehn",
+            "party": "L"
+          }
+        ]
+      },
+      "ratings": {
+        "cook": {
+          "rating": "Tossup",
+          "asOf": "2026-10-20"
+        },
+        "sabato": {
+          "rating": "Tossup",
+          "asOf": "2026-10-27"
+        },
+        "insideElections": {
+          "rating": "Tilt R",
+          "asOf": "2026-10-15"
+        },
+        "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_election_in_Iowa (Predictions table)",
+        "allListed": {
+          "ABC News": {
+            "rating": "Tossup",
+            "asOf": "2026-10-26"
+          },
+          "CBS News": {
+            "rating": "Lean R",
+            "asOf": "2026-10-17"
+          },
+          "The Cook Political Report": {
+            "rating": "Tossup",
+            "asOf": "2026-10-20"
+          },
+          "Decision Desk HQ": {
+            "rating": "Tossup",
+            "asOf": "2026-10-22"
+          },
+          "The Economist": {
+            "rating": "Lean R",
+            "asOf": "2026-10-21"
+          },
+          "FiftyPlusOne": {
+            "rating": "Tossup",
+            "asOf": "2026-10-22"
+          },
+          "Fox News": {
+            "rating": "Tossup",
+            "asOf": "2026-10-20"
+          },
+          "Inside Elections": {
+            "rating": "Tilt R",
+            "asOf": "2026-10-15"
+          },
+          "MS NOW": {
+            "rating": "Lean R",
+            "asOf": "2026-10-12"
+          },
+          "NBC News": {
+            "rating": "Tossup",
+            "asOf": "2026-10-22"
+          },
+          "RealClearPolitics": {
+            "rating": "Tossup",
+            "asOf": "2026-10-25"
+          },
+          "Sabato's Crystal Ball": {
+            "rating": "Tossup",
+            "asOf": "2026-10-27"
+          },
+          "Silver Bulletin": {
+            "rating": "Tossup",
+            "asOf": "2026-10-25"
+          },
+          "Split Ticket": {
+            "rating": "Tossup",
+            "asOf": "2026-10-22"
+          }
+        }
+      },
+      "currentAverage": {
+        "source": "Silver Bulletin (as transcribed in Wikipedia \"Aggregate polls\" table)",
+        "D": 46.6,
+        "R": 45.7,
+        "pollsThrough": "through October 23, 2026",
+        "updated": "2026-10-27"
+      },
+      "otherAverages": [
+        {
+          "source": "270toWin",
+          "D": 45.0,
+          "R": 45.8,
+          "datesAdministered": "October 9–23, 2026",
+          "updated": "October 27, 2026"
+        },
+        {
+          "source": "Decision Desk HQ",
+          "D": 45.6,
+          "R": 45.8,
+          "datesAdministered": "through October 23, 2026",
+          "updated": "October 27, 2026"
+        },
+        {
+          "source": "FiftyPlusOne",
+          "D": 46.1,
+          "R": 45.5,
+          "datesAdministered": "through October 23, 2026",
+          "updated": "October 28, 2026"
+        },
+        {
+          "source": "RealClearPolitics",
+          "D": 45.5,
+          "R": 46.1,
+          "datesAdministered": "September 29 – October 22, 2026",
+          "updated": "October 23, 2026"
+        },
+        {
+          "source": "Silver Bulletin",
+          "D": 46.6,
+          "R": 45.7,
+          "datesAdministered": "through October 23, 2026",
+          "updated": "October 27, 2026"
+        }
+      ],
+      "trend": {
+        "method": "Plain monthly mean of head-to-head polls listed on Wikipedia, one entry per poll (likely-voter version preferred, else first-listed variant), bucketed by field end date; includes partisan/sponsored polls and pre-nomination hypothetical match-ups of these two candidates; not an aggregator average.",
+        "points": [
+          {
+            "month": "2026-06",
+            "D": 46.6,
+            "R": 46.2,
+            "nPolls": 5
+          },
+          {
+            "month": "2026-07",
+            "D": null,
+            "R": null,
+            "nPolls": 0
+          },
+          {
+            "month": "2026-08",
+            "D": 46.5,
+            "R": 45.0,
+            "nPolls": 4
+          },
+          {
+            "month": "2026-09",
+            "D": 46.2,
+            "R": 45.0,
+            "nPolls": 9
+          },
+          {
+            "month": "2026-10",
+            "D": 45.6,
+            "R": 45.8,
+            "nPolls": 12
+          }
+        ]
+      },
+      "polls": [
+        {
+          "pollster": "Echelon Insights (R)",
+          "dates": "October 16–23, 2026",
+          "endDate": "2026-10-23",
+          "sampleSize": 403,
+          "population": "LV",
+          "moe": 6.5,
+          "D": 45.0,
+          "R": 43.0
+        },
+        {
+          "pollster": "InsiderAdvantage (R)",
+          "dates": "October 21–22, 2026",
+          "endDate": "2026-10-22",
+          "sampleSize": 1200,
+          "population": "LV",
+          "moe": 2.8,
+          "D": 45.0,
+          "R": 47.0
+        },
+        {
+          "pollster": "co/efficient (R)",
+          "dates": "October 15–19, 2026",
+          "endDate": "2026-10-19",
+          "sampleSize": 863,
+          "population": "LV",
+          "moe": 3.3,
+          "D": 45.0,
+          "R": 48.0
+        },
+        {
+          "pollster": "Trafalgar Group (R)",
+          "dates": "October 13–15, 2026",
+          "endDate": "2026-10-15",
+          "sampleSize": 1094,
+          "population": "LV",
+          "moe": 2.9,
+          "D": 44.0,
+          "R": 46.0
+        },
+        {
+          "pollster": "GS Strategy Group (R)/ New River Strategies (D)",
+          "dates": "October 9–13, 2026",
+          "endDate": "2026-10-13",
+          "sampleSize": 602,
+          "population": "LV",
+          "moe": null,
+          "D": 46.0,
+          "R": 44.0
+        },
+        {
+          "pollster": "NPA Polling",
+          "dates": "October 8–12, 2026",
+          "endDate": "2026-10-12",
+          "sampleSize": 678,
+          "population": "LV",
+          "moe": 3.8,
+          "D": 44.0,
+          "R": 47.0
+        },
+        {
+          "pollster": "YouGov",
+          "dates": "October 6–12, 2026",
+          "endDate": "2026-10-12",
+          "sampleSize": 2245,
+          "population": "LV",
+          "moe": 3.1,
+          "D": 47.0,
+          "R": 46.0
+        },
+        {
+          "pollster": "Marist University",
+          "dates": "October 8–11, 2026",
+          "endDate": "2026-10-11",
+          "sampleSize": null,
+          "population": "LV",
+          "moe": 6.6,
+          "D": 48.0,
+          "R": 45.0
+        }
+      ],
+      "money": {
+        "source": "FEC via Wikipedia \"Fundraising\" table (campaign finance reports as of October 14, 2026, i.e. FEC pre-general report coverage end)",
+        "asOf": "2026-10-14",
+        "candidates": [
+          {
+            "candidate": "Ashley Hinson (R)",
+            "totalRaised": 14147973,
+            "totalSpent": 13903059,
+            "cashOnHand": 2172989
+          },
+          {
+            "candidate": "Josh Turek (D)",
+            "totalRaised": 24290521,
+            "totalSpent": 21217670,
+            "cashOnHand": 3072851
+          },
+          {
+            "candidate": "Thomas Laehn (L)",
+            "totalRaised": 83667,
+            "totalSpent": 74632,
+            "cashOnHand": 9035
+          }
+        ],
+        "fecApiCrossCheck": "Major-party totals matched the FEC API (/v1/candidates/totals, cycle 2026, coverage end 2026-10-14) to within whole-dollar rounding; retrieved 2026-10-28"
+      },
+      "previousResult": {
+        "year": 2020,
+        "D": 45.15,
+        "R": 51.74,
+        "source": "https://en.wikipedia.org/wiki/2020_United_States_Senate_election_in_Iowa"
+      },
+      "pres2024": {
+        "D": 42.52,
+        "R": 55.73,
+        "marginRminusD": 13.21,
+        "source": "https://en.wikipedia.org/wiki/2024_United_States_presidential_election_in_Iowa"
+      },
+      "forecast": {
+        "polymarket": {
+          "source": "Polymarket (gamma-api.polymarket.com, event slug iowa-senate-election-winner; \"Yes\" outcome price = implied probability)",
+          "url": "https://polymarket.com/event/iowa-senate-election-winner",
+          "retrieved": "2026-10-28T11:10:28Z",
+          "prices": {
+            "Josh Turek (D)": 0.435,
+            "Ashley Hinson (R)": 0.565
+          }
+        },
+        "kalshi": {
+          "source": "Kalshi public API (api.elections.kalshi.com, event SENATEIA-26; last traded \"Yes\" price in $ = implied probability; sides may not sum to 1)",
+          "url": "https://kalshi.com/markets/senateia",
+          "retrieved": "2026-10-28T11:10:45Z",
+          "prices": {
+            "Ashley Hinson": 0.57,
+            "Josh Turek": 0.44
+          }
+        },
+        "silverBulletin": null,
+        "silverBulletinNote": "Silver Bulletin Senate model probabilities are paywalled (page updated Oct 27, 2026); not retrieved.",
+        "raceToTheWH": null,
+        "economist": null
+      },
+      "sources": [
+        {
+          "what": "nominees, ratings, polls, aggregates, fundraising",
+          "url": "https://en.wikipedia.org/wiki/2026_United_States_Senate_election_in_Iowa",
+          "revisionId": 1382373851,
+          "retrieved": "2026-10-28"
+        }
+      ]
+    },
+    {
+      "state": "Kansas",
+      "postal": "KS",
+      "special": false,
+      "incumbent": {
+        "name": "Roger Marshall",
+        "party": "R",
+        "running": true
+      },
+      "openSeat": false,
+      "incumbentNote": null,
+      "candidates": {
+        "D": "Adam Hamilton",
+        "R": "Roger Marshall",
+        "others": [
+          {
+            "name": "David Graham",
+            "party": "L"
+          }
+        ]
+      },
+      "ratings": {
+        "cook": {
+          "rating": "Tossup",
+          "asOf": "2026-10-20"
+        },
+        "sabato": {
+          "rating": "Tossup",
+          "asOf": "2026-10-14"
+        },
+        "insideElections": {
+          "rating": "Tilt R",
+          "asOf": "2026-10-15"
+        },
+        "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_election_in_Kansas (Predictions table)",
+        "allListed": {
+          "ABC News": {
+            "rating": "Tossup",
+            "asOf": "2026-10-26"
+          },
+          "CBS News": {
+            "rating": "Lean R",
+            "asOf": "2026-10-17"
+          },
+          "The Cook Political Report": {
+            "rating": "Tossup",
+            "asOf": "2026-10-20"
+          },
+          "Decision Desk HQ": {
+            "rating": "Lean R",
+            "asOf": "2026-10-22"
+          },
+          "The Economist": {
+            "rating": "Tossup",
+            "asOf": "2026-10-21"
+          },
+          "FiftyPlusOne": {
+            "rating": "Tossup",
+            "asOf": "2026-10-22"
+          },
+          "Fox News": {
+            "rating": "Lean R",
+            "asOf": "2026-10-20"
+          },
+          "Inside Elections": {
+            "rating": "Tilt R",
+            "asOf": "2026-10-15"
+          },
+          "MS NOW": {
+            "rating": "Lean R",
+            "asOf": "2026-10-12"
+          },
+          "NBC News": {
+            "rating": "Tossup",
+            "asOf": "2026-10-22"
+          },
+          "RealClearPolitics": {
+            "rating": "Tossup",
+            "asOf": "2026-10-12"
+          },
+          "Sabato's Crystal Ball": {
+            "rating": "Tossup",
+            "asOf": "2026-10-14"
+          },
+          "Silver Bulletin": {
+            "rating": "Tossup",
+            "asOf": "2026-10-22"
+          },
+          "Split Ticket": {
+            "rating": "Lean R",
+            "asOf": "2026-10-22"
+          }
+        }
+      },
+      "currentAverage": {
+        "source": "Silver Bulletin (as transcribed in Wikipedia \"Aggregate polls\" table)",
+        "D": 46.8,
+        "R": 45.9,
+        "pollsThrough": "through October 14, 2026",
+        "updated": "2026-10-27"
+      },
+      "otherAverages": [
+        {
+          "source": "270toWin",
+          "D": 46.0,
+          "R": 45.0,
+          "datesAdministered": "September 15 – October 14, 2026",
+          "updated": "October 22, 2026"
+        },
+        {
+          "source": "Decision Desk HQ",
+          "D": 46.0,
+          "R": 46.0,
+          "datesAdministered": "through October 23, 2026",
+          "updated": "October 27, 2026"
+        },
+        {
+          "source": "FiftyPlusOne",
+          "D": 45.9,
+          "R": 45.6,
+          "datesAdministered": "through October 23, 2026",
+          "updated": "October 26, 2026"
+        },
+        {
+          "source": "RealClearPolitics",
+          "D": 45.7,
+          "R": 46.0,
+          "datesAdministered": "September 8 – October 14, 2026",
+          "updated": "October 15, 2026"
+        },
+        {
+          "source": "Silver Bulletin",
+          "D": 46.8,
+          "R": 45.9,
+          "datesAdministered": "through October 14, 2026",
+          "updated": "October 27, 2026"
+        }
+      ],
+      "trend": {
+        "method": "Plain monthly mean of head-to-head polls listed on Wikipedia, one entry per poll (likely-voter version preferred, else first-listed variant), bucketed by field end date; includes partisan/sponsored polls and pre-nomination hypothetical match-ups of these two candidates; not an aggregator average.",
+        "points": [
+          {
+            "month": "2026-06",
+            "D": null,
+            "R": null,
+            "nPolls": 0
+          },
+          {
+            "month": "2026-07",
+            "D": 43.0,
+            "R": 47.0,
+            "nPolls": 1
+          },
+          {
+            "month": "2026-08",
+            "D": 44.5,
+            "R": 44.5,
+            "nPolls": 2
+          },
+          {
+            "month": "2026-09",
+            "D": 45.8,
+            "R": 46.0,
+            "nPolls": 4
+          },
+          {
+            "month": "2026-10",
+            "D": 46.3,
+            "R": 45.2,
+            "nPolls": 6
+          }
+        ]
+      },
+      "polls": [
+        {
+          "pollster": "RedBox Research (D)",
+          "dates": "October 20–23, 2026",
+          "endDate": "2026-10-23",
+          "sampleSize": 1301,
+          "population": "LV",
+          "moe": 3.2,
+          "D": 45.0,
+          "R": 46.0
+        },
+        {
+          "pollster": "InsiderAdvantage (R)",
+          "dates": "October 13–14, 2026",
+          "endDate": "2026-10-14",
+          "sampleSize": 1200,
+          "population": "LV",
+          "moe": 2.8,
+          "D": 47.0,
+          "R": 48.0
+        },
+        {
+          "pollster": "InsiderAdvantage (R)",
+          "dates": "October 9–10, 2026",
+          "endDate": "2026-10-10",
+          "sampleSize": 1200,
+          "population": "LV",
+          "moe": 2.8,
+          "D": 48.0,
+          "R": 47.0
+        },
+        {
+          "pollster": "GBAO (D)",
+          "dates": "September 30 – October 4, 2026",
+          "endDate": "2026-10-04",
+          "sampleSize": 600,
+          "population": "LV",
+          "moe": 4.0,
+          "D": 46.0,
+          "R": 41.0
+        },
+        {
+          "pollster": "YouGov",
+          "dates": "September 24 – October 4, 2026",
+          "endDate": "2026-10-04",
+          "sampleSize": 2255,
+          "population": "LV",
+          "moe": 3.2,
+          "D": 48.0,
+          "R": 45.0
+        },
+        {
+          "pollster": "Trafalgar Group (R)",
+          "dates": "September 29 – October 1, 2026",
+          "endDate": "2026-10-01",
+          "sampleSize": 1095,
+          "population": "LV",
+          "moe": 2.9,
+          "D": 44.0,
+          "R": 44.0
+        },
+        {
+          "pollster": "New York Times/Siena University",
+          "dates": "September 22–30, 2026",
+          "endDate": "2026-09-30",
+          "sampleSize": 605,
+          "population": "LV",
+          "moe": 4.6,
+          "D": 45.0,
+          "R": 45.0
+        },
+        {
+          "pollster": "Emerson College",
+          "dates": "September 15–16, 2026",
+          "endDate": "2026-09-16",
+          "sampleSize": 750,
+          "population": "LV",
+          "moe": 3.6,
+          "D": 45.0,
+          "R": 43.0
+        }
+      ],
+      "money": {
+        "source": "FEC via Wikipedia \"Fundraising\" table (campaign finance reports as of October 14, 2026, i.e. FEC pre-general report coverage end)",
+        "asOf": "2026-10-14",
+        "candidates": [
+          {
+            "candidate": "Roger Marshall (R)",
+            "totalRaised": 7546611,
+            "totalSpent": 6946763,
+            "cashOnHand": 809806
+          },
+          {
+            "candidate": "Adam Hamilton (D)",
+            "totalRaised": 19175044,
+            "totalSpent": 16300681,
+            "cashOnHand": 2874364
+          }
+        ],
+        "fecApiCrossCheck": "Major-party totals matched the FEC API (/v1/candidates/totals, cycle 2026, coverage end 2026-10-14) to within whole-dollar rounding; retrieved 2026-10-28"
+      },
+      "previousResult": {
+        "year": 2020,
+        "D": 41.79,
+        "R": 53.22,
+        "source": "https://en.wikipedia.org/wiki/2020_United_States_Senate_election_in_Kansas"
+      },
+      "pres2024": {
+        "D": 41.04,
+        "R": 57.16,
+        "marginRminusD": 16.12,
+        "source": "https://en.wikipedia.org/wiki/2024_United_States_presidential_election_in_Kansas"
+      },
+      "forecast": {
+        "polymarket": {
+          "source": "Polymarket (gamma-api.polymarket.com, event slug kansas-senate-election-winner; \"Yes\" outcome price = implied probability)",
+          "url": "https://polymarket.com/event/kansas-senate-election-winner",
+          "retrieved": "2026-10-28T11:10:28Z",
+          "prices": {
+            "Adam Hamilton (D)": 0.395,
+            "Roger Marshall (R)": 0.605
+          }
+        },
+        "kalshi": {
+          "source": "Kalshi public API (api.elections.kalshi.com, event SENATEKS-26; last traded \"Yes\" price in $ = implied probability; sides may not sum to 1)",
+          "url": "https://kalshi.com/markets/senateks",
+          "retrieved": "2026-10-28T11:10:45Z",
+          "prices": {
+            "Roger Marshall": 0.61,
+            "Adam Hamilton": 0.39
+          }
+        },
+        "silverBulletin": null,
+        "silverBulletinNote": "Silver Bulletin Senate model probabilities are paywalled (page updated Oct 27, 2026); not retrieved.",
+        "raceToTheWH": null,
+        "economist": null
+      },
+      "sources": [
+        {
+          "what": "nominees, ratings, polls, aggregates, fundraising",
+          "url": "https://en.wikipedia.org/wiki/2026_United_States_Senate_election_in_Kansas",
+          "revisionId": 1382369941,
+          "retrieved": "2026-10-28"
+        }
+      ]
+    },
+    {
+      "state": "South Carolina",
+      "postal": "SC",
+      "special": false,
+      "incumbent": {
+        "name": "Darline Graham",
+        "party": "R",
+        "running": true
+      },
+      "openSeat": false,
+      "incumbentNote": "Lindsey Graham (renominated June 9, 2026) died July 11, 2026; Gov. McMaster appointed his sister Darline Graham (sworn in July 14); she won the Aug 25 special GOP primary runoff over Ralph Norman (52.5%) per Wikipedia. Prediction markets list her as \"Darline Graham Nordone\".",
+      "candidates": {
+        "D": "Annie Andrews",
+        "R": "Darline Graham",
+        "others": []
+      },
+      "ratings": {
+        "cook": {
+          "rating": "Lean R",
+          "asOf": "2026-10-20"
+        },
+        "sabato": {
+          "rating": "Lean R",
+          "asOf": "2026-10-27"
+        },
+        "insideElections": {
+          "rating": "Lean R",
+          "asOf": "2026-10-15"
+        },
+        "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_election_in_South_Carolina (Predictions table)",
+        "allListed": {
+          "The Cook Political Report": {
+            "rating": "Lean R",
+            "asOf": "2026-10-20"
+          },
+          "Decision Desk HQ": {
+            "rating": "Lean R",
+            "asOf": "2026-10-22"
+          },
+          "The Economist": {
+            "rating": "Lean R",
+            "asOf": "2026-10-21"
+          },
+          "FiftyPlusOne": {
+            "rating": "Lean R",
+            "asOf": "2026-10-22"
+          },
+          "Fox News": {
+            "rating": "Lean R",
+            "asOf": "2026-10-27"
+          },
+          "Inside Elections": {
+            "rating": "Lean R",
+            "asOf": "2026-10-15"
+          },
+          "MS NOW": {
+            "rating": "Likely R",
+            "asOf": "2026-10-12"
+          },
+          "NBC News": {
+            "rating": "Lean R",
+            "asOf": "2026-10-22"
+          },
+          "RealClearPolitics": {
+            "rating": "Tossup",
+            "asOf": "2026-10-25"
+          },
+          "Sabato's Crystal Ball": {
+            "rating": "Lean R",
+            "asOf": "2026-10-27"
+          },
+          "Silver Bulletin": {
+            "rating": "Lean R",
+            "asOf": "2026-10-22"
+          },
+          "Split Ticket": {
+            "rating": "Lean R",
+            "asOf": "2026-10-27"
+          }
+        }
+      },
+      "currentAverage": {
+        "source": "Silver Bulletin (as transcribed in Wikipedia \"Aggregate polls\" table)",
+        "D": 45.3,
+        "R": 46.8,
+        "pollsThrough": "through October 25, 2026",
+        "updated": "2026-10-26"
+      },
+      "otherAverages": [
+        {
+          "source": "270toWin",
+          "D": 45.7,
+          "R": 47.3,
+          "datesAdministered": "September 28 – October 25, 2026",
+          "updated": "October 27, 2026"
+        },
+        {
+          "source": "Decision Desk HQ",
+          "D": 43.6,
+          "R": 44.9,
+          "datesAdministered": "through October 25, 2026",
+          "updated": "October 27, 2026"
+        },
+        {
+          "source": "FiftyPlusOne",
+          "D": 43.9,
+          "R": 44.7,
+          "datesAdministered": "through October 25, 2026",
+          "updated": "October 27, 2026"
+        },
+        {
+          "source": "RealClearPolitics",
+          "D": 45.3,
+          "R": 48.0,
+          "datesAdministered": "September 28 – October 18, 2026",
+          "updated": "October 19, 2026"
+        },
+        {
+          "source": "Silver Bulletin",
+          "D": 45.3,
+          "R": 46.8,
+          "datesAdministered": "through October 25, 2026",
+          "updated": "October 26, 2026"
+        }
+      ],
+      "trend": {
+        "method": "Plain monthly mean of head-to-head polls listed on Wikipedia, one entry per poll (likely-voter version preferred, else first-listed variant), bucketed by field end date; includes partisan/sponsored polls and pre-nomination hypothetical match-ups of these two candidates; not an aggregator average.",
+        "points": [
+          {
+            "month": "2026-06",
+            "D": null,
+            "R": null,
+            "nPolls": 0
+          },
+          {
+            "month": "2026-07",
+            "D": null,
+            "R": null,
+            "nPolls": 0
+          },
+          {
+            "month": "2026-08",
+            "D": 41.7,
+            "R": 45.0,
+            "nPolls": 3
+          },
+          {
+            "month": "2026-09",
+            "D": 43.2,
+            "R": 45.5,
+            "nPolls": 4
+          },
+          {
+            "month": "2026-10",
+            "D": 44.2,
+            "R": 46.4,
+            "nPolls": 5
+          }
+        ]
+      },
+      "polls": [
+        {
+          "pollster": "The Citadel",
+          "dates": "October 14–25, 2026",
+          "endDate": "2026-10-25",
+          "sampleSize": 890,
+          "population": "LV",
+          "moe": 3.4,
+          "D": 39.0,
+          "R": 43.0
+        },
+        {
+          "pollster": "Targoz Media Research",
+          "dates": "October 16–25, 2026",
+          "endDate": "2026-10-25",
+          "sampleSize": 895,
+          "population": "LV",
+          "moe": 2.8,
+          "D": 46.0,
+          "R": 47.0
+        },
+        {
+          "pollster": "Impact Research (D)",
+          "dates": "October 15–21, 2026",
+          "endDate": "2026-10-21",
+          "sampleSize": 800,
+          "population": "LV",
+          "moe": 3.5,
+          "D": 45.0,
+          "R": 44.0
+        },
+        {
+          "pollster": "Trafalgar Group (R)",
+          "dates": "October 16–18, 2026",
+          "endDate": "2026-10-18",
+          "sampleSize": 1095,
+          "population": "LV",
+          "moe": 2.9,
+          "D": 46.0,
+          "R": 49.0
+        },
+        {
+          "pollster": "Rasmussen Reports (R)",
+          "dates": "October 5–8, 2026",
+          "endDate": "2026-10-08",
+          "sampleSize": 837,
+          "population": "LV",
+          "moe": 3.0,
+          "D": 45.0,
+          "R": 49.0
+        },
+        {
+          "pollster": "InsiderAdvantage (R)",
+          "dates": "September 28–29, 2026",
+          "endDate": "2026-09-29",
+          "sampleSize": 1200,
+          "population": "LV",
+          "moe": 2.8,
+          "D": 45.0,
+          "R": 46.0
+        },
+        {
+          "pollster": "Trafalgar Group (R)",
+          "dates": "September 23–25, 2026",
+          "endDate": "2026-09-25",
+          "sampleSize": 1087,
+          "population": "LV",
+          "moe": 2.9,
+          "D": 42.0,
+          "R": 43.0
+        },
+        {
+          "pollster": "Rasmussen Reports (R)",
+          "dates": "September 14, 2026",
+          "endDate": "2026-09-14",
+          "sampleSize": 1006,
+          "population": "LV",
+          "moe": 3.0,
+          "D": 43.0,
+          "R": 48.0
+        }
+      ],
+      "money": {
+        "source": "FEC via Wikipedia \"Fundraising\" table (campaign finance reports as of October 14, 2026, i.e. FEC pre-general report coverage end)",
+        "asOf": "2026-10-14",
+        "candidates": [
+          {
+            "candidate": "Darline Graham (R)",
+            "totalRaised": 1917646,
+            "totalSpent": 1283216,
+            "cashOnHand": 634430
+          },
+          {
+            "candidate": "Annie Andrews (D)",
+            "totalRaised": 24216841,
+            "totalSpent": 22507375,
+            "cashOnHand": 1709466
+          }
+        ]
+      },
+      "previousResult": {
+        "year": 2020,
+        "D": 44.17,
+        "R": 54.44,
+        "note": "2020: Lindsey Graham vs. Jaime Harrison",
+        "source": "https://en.wikipedia.org/wiki/2020_United_States_Senate_election_in_South_Carolina"
+      },
+      "pres2024": {
+        "D": 40.36,
+        "R": 58.23,
+        "marginRminusD": 17.87,
+        "source": "https://en.wikipedia.org/wiki/2024_United_States_presidential_election_in_South_Carolina"
+      },
+      "forecast": {
+        "polymarket": {
+          "source": "Polymarket (gamma-api.polymarket.com, event slug south-carolina-senate-election-winner; \"Yes\" outcome price = implied probability)",
+          "url": "https://polymarket.com/event/south-carolina-senate-election-winner",
+          "retrieved": "2026-10-28T11:10:28Z",
+          "prices": {
+            "Annie Andrews (D)": 0.26,
+            "Darline Graham Nordone (R)": 0.74
+          }
+        },
+        "kalshi": {
+          "source": "Kalshi public API (api.elections.kalshi.com, event SENATESC-26; last traded \"Yes\" price in $ = implied probability; sides may not sum to 1)",
+          "url": "https://kalshi.com/markets/senatesc",
+          "retrieved": "2026-10-28T11:10:45Z",
+          "prices": {
+            "Darline Graham": 0.75,
+            "Annie Andrews": 0.25
+          }
+        },
+        "silverBulletin": null,
+        "silverBulletinNote": "Silver Bulletin Senate model probabilities are paywalled (page updated Oct 27, 2026); not retrieved.",
+        "raceToTheWH": null,
+        "economist": null
+      },
+      "sources": [
+        {
+          "what": "nominees, ratings, polls, aggregates, fundraising",
+          "url": "https://en.wikipedia.org/wiki/2026_United_States_Senate_election_in_South_Carolina",
+          "revisionId": 1382376146,
+          "retrieved": "2026-10-28"
+        }
+      ]
+    },
+    {
+      "state": "Maine",
+      "postal": "ME",
+      "special": false,
+      "incumbent": {
+        "name": "Susan Collins",
+        "party": "R",
+        "running": true
+      },
+      "openSeat": false,
+      "incumbentNote": "Democratic primary winner Graham Platner withdrew July 10, 2026; Troy Jackson chosen at a July 25 nominating convention.",
+      "candidates": {
+        "D": "Troy Jackson",
+        "R": "Susan Collins",
+        "others": []
+      },
+      "ratings": {
+        "cook": {
+          "rating": "Tossup",
+          "asOf": "2026-10-20"
+        },
+        "sabato": {
+          "rating": "Tossup",
+          "asOf": "2026-10-14"
+        },
+        "insideElections": {
+          "rating": "Tossup",
+          "asOf": "2026-10-15"
+        },
+        "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_election_in_Maine (Predictions table)",
+        "allListed": {
+          "ABC News": {
+            "rating": "Tossup",
+            "asOf": "2026-10-26"
+          },
+          "CBS News": {
+            "rating": "Tossup",
+            "asOf": "2026-10-17"
+          },
+          "The Cook Political Report": {
+            "rating": "Tossup",
+            "asOf": "2026-10-20"
+          },
+          "Decision Desk HQ": {
+            "rating": "Tossup",
+            "asOf": "2026-10-22"
+          },
+          "The Economist": {
+            "rating": "Lean D (flip)",
+            "asOf": "2026-10-21"
+          },
+          "FiftyPlusOne": {
+            "rating": "Lean D (flip)",
+            "asOf": "2026-10-22"
+          },
+          "Fox News": {
+            "rating": "Tossup",
+            "asOf": "2026-10-20"
+          },
+          "Inside Elections": {
+            "rating": "Tossup",
+            "asOf": "2026-10-15"
+          },
+          "MS NOW": {
+            "rating": "Tossup",
+            "asOf": "2026-10-12"
+          },
+          "NBC News": {
+            "rating": "Lean D (flip)",
+            "asOf": "2026-10-22"
+          },
+          "RealClearPolitics": {
+            "rating": "Tossup",
+            "asOf": "2026-10-12"
+          },
+          "Sabato's Crystal Ball": {
+            "rating": "Tossup",
+            "asOf": "2026-10-14"
+          },
+          "Silver Bulletin": {
+            "rating": "Lean D (flip)",
+            "asOf": "2026-10-22"
+          },
+          "Split Ticket": {
+            "rating": "Lean D (flip)",
+            "asOf": "2026-10-22"
+          }
+        }
+      },
+      "currentAverage": {
+        "source": "Silver Bulletin (as transcribed in Wikipedia \"Aggregate polls\" table)",
+        "D": 49.0,
+        "R": 47.1,
+        "pollsThrough": "through October 25, 2026",
+        "updated": "2026-10-27"
+      },
+      "otherAverages": [
+        {
+          "source": "270toWin",
+          "D": 48.6,
+          "R": 47.4,
+          "datesAdministered": "October 8–25, 2026",
+          "updated": "October 27, 2026"
+        },
+        {
+          "source": "Decision Desk HQ",
+          "D": 49.5,
+          "R": 47.2,
+          "datesAdministered": "through October 25, 2026",
+          "updated": "October 27, 2026"
+        },
+        {
+          "source": "FiftyPlusOne",
+          "D": 49.5,
+          "R": 46.5,
+          "datesAdministered": "through October 25, 2026",
+          "updated": "October 27, 2026"
+        },
+        {
+          "source": "RealClearPolitics",
+          "D": 48.7,
+          "R": 47.5,
+          "datesAdministered": "September 23 – October 25, 2026",
+          "updated": "October 27, 2026"
+        },
+        {
+          "source": "Silver Bulletin",
+          "D": 49.0,
+          "R": 47.1,
+          "datesAdministered": "through October 25, 2026",
+          "updated": "October 27, 2026"
+        }
+      ],
+      "trend": {
+        "method": "Plain monthly mean of head-to-head polls listed on Wikipedia, one entry per poll (likely-voter version preferred, else first-listed variant), bucketed by field end date; includes partisan/sponsored polls and pre-nomination hypothetical match-ups of these two candidates; not an aggregator average.",
+        "points": [
+          {
+            "month": "2026-06",
+            "D": null,
+            "R": null,
+            "nPolls": 0
+          },
+          {
+            "month": "2026-07",
+            "D": 48.3,
+            "R": 46.0,
+            "nPolls": 3
+          },
+          {
+            "month": "2026-08",
+            "D": 49.7,
+            "R": 44.7,
+            "nPolls": 3
+          },
+          {
+            "month": "2026-09",
+            "D": 47.7,
+            "R": 46.3,
+            "nPolls": 11
+          },
+          {
+            "month": "2026-10",
+            "D": 49.1,
+            "R": 47.0,
+            "nPolls": 11
+          }
+        ]
+      },
+      "polls": [
+        {
+          "pollster": "Marist University",
+          "dates": "October 22–25, 2026",
+          "endDate": "2026-10-25",
+          "sampleSize": null,
+          "population": "LV",
+          "moe": 6.6,
+          "D": 49.0,
+          "R": 47.0
+        },
+        {
+          "pollster": "Trafalgar Group (R)",
+          "dates": "October 21–23, 2026",
+          "endDate": "2026-10-23",
+          "sampleSize": 1077,
+          "population": "LV",
+          "moe": 2.9,
+          "D": 47.0,
+          "R": 47.0
+        },
+        {
+          "pollster": "Echelon Insights (R)",
+          "dates": "October 16–23, 2026",
+          "endDate": "2026-10-23",
+          "sampleSize": 413,
+          "population": "LV",
+          "moe": 6.3,
+          "D": 51.0,
+          "R": 44.0
+        },
+        {
+          "pollster": "Beacon Research (D)/ Shaw & Co. Research (R)",
+          "dates": "October 16–20, 2026",
+          "endDate": "2026-10-20",
+          "sampleSize": 1514,
+          "population": "LV",
+          "moe": 2.5,
+          "D": 49.0,
+          "R": 49.0
+        },
+        {
+          "pollster": "InsiderAdvantage (R)",
+          "dates": "October 13–14, 2026",
+          "endDate": "2026-10-14",
+          "sampleSize": 1200,
+          "population": "LV",
+          "moe": 2.8,
+          "D": 49.0,
+          "R": 47.0
+        },
+        {
+          "pollster": "Suffolk University",
+          "dates": "October 8–11, 2026",
+          "endDate": "2026-10-11",
+          "sampleSize": 500,
+          "population": "LV",
+          "moe": 4.4,
+          "D": 49.0,
+          "R": 47.0
+        },
+        {
+          "pollster": "Rasmussen Reports (R)",
+          "dates": "October 5–8, 2026",
+          "endDate": "2026-10-08",
+          "sampleSize": 804,
+          "population": "LV",
+          "moe": 3.0,
+          "D": 49.0,
+          "R": 47.0
+        },
+        {
+          "pollster": "The Washington Post/SSPG",
+          "dates": "September 30 – October 5, 2026",
+          "endDate": "2026-10-05",
+          "sampleSize": 800,
+          "population": "LV",
+          "moe": 3.6,
+          "D": 50.0,
+          "R": 46.0
+        }
+      ],
+      "money": {
+        "source": "FEC via Wikipedia \"Fundraising\" table (campaign finance reports as of October 14, 2026, i.e. FEC pre-general report coverage end)",
+        "asOf": "2026-10-14",
+        "candidates": [
+          {
+            "candidate": "Susan Collins (R)",
+            "totalRaised": 25225468,
+            "totalSpent": 23830778,
+            "cashOnHand": 2689883
+          },
+          {
+            "candidate": "Troy Jackson (D)",
+            "totalRaised": 26872874,
+            "totalSpent": 25276003,
+            "cashOnHand": 1596871
+          }
+        ],
+        "fecApiCrossCheck": "Major-party totals matched the FEC API (/v1/candidates/totals, cycle 2026, coverage end 2026-10-14) to within whole-dollar rounding; retrieved 2026-10-28"
+      },
+      "previousResult": {
+        "year": 2020,
+        "D": 42.39,
+        "R": 50.98,
+        "source": "https://en.wikipedia.org/wiki/2020_United_States_Senate_election_in_Maine"
+      },
+      "pres2024": {
+        "D": 52.4,
+        "R": 45.46,
+        "marginRminusD": -6.94,
+        "source": "https://en.wikipedia.org/wiki/2024_United_States_presidential_election_in_Maine"
+      },
+      "forecast": {
+        "polymarket": {
+          "source": "Polymarket (gamma-api.polymarket.com, event slug maine-senate-election-winner; \"Yes\" outcome price = implied probability)",
+          "url": "https://polymarket.com/event/maine-senate-election-winner",
+          "retrieved": "2026-10-28T11:10:28Z",
+          "prices": {
+            "Troy Jackson (D)": 0.635,
+            "Susan Collins (R)": 0.365
+          }
+        },
+        "kalshi": {
+          "source": "Kalshi public API (api.elections.kalshi.com, event SENATEME-26; last traded \"Yes\" price in $ = implied probability; sides may not sum to 1)",
+          "url": "https://kalshi.com/markets/senateme",
+          "retrieved": "2026-10-28T11:10:45Z",
+          "prices": {
+            "Susan Collins": 0.4,
+            "Troy Jackson": 0.61
+          }
+        },
+        "silverBulletin": null,
+        "silverBulletinNote": "Silver Bulletin Senate model probabilities are paywalled (page updated Oct 27, 2026); not retrieved.",
+        "raceToTheWH": null,
+        "economist": null
+      },
+      "sources": [
+        {
+          "what": "nominees, ratings, polls, aggregates, fundraising",
+          "url": "https://en.wikipedia.org/wiki/2026_United_States_Senate_election_in_Maine",
+          "revisionId": 1382307509,
+          "retrieved": "2026-10-28"
+        }
+      ]
+    },
+    {
+      "state": "Texas",
+      "postal": "TX",
+      "special": false,
+      "incumbent": {
+        "name": "John Cornyn",
+        "party": "R",
+        "running": false
+      },
+      "openSeat": true,
+      "incumbentNote": "Cornyn sought re-election but lost the Republican primary runoff to Ken Paxton (incumbent not on ballot).",
+      "candidates": {
+        "D": "James Talarico",
+        "R": "Ken Paxton",
+        "others": [
+          {
+            "name": "Ted Brown",
+            "party": "L"
+          }
+        ]
+      },
+      "ratings": {
+        "cook": {
+          "rating": "Tossup",
+          "asOf": "2026-10-20"
+        },
+        "sabato": {
+          "rating": "Tossup",
+          "asOf": "2026-10-14"
+        },
+        "insideElections": {
+          "rating": "Tossup",
+          "asOf": "2026-10-15"
+        },
+        "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_election_in_Texas (Predictions table)",
+        "allListed": {
+          "ABC News": {
+            "rating": "Tossup",
+            "asOf": "2026-10-26"
+          },
+          "CBS News": {
+            "rating": "Tossup",
+            "asOf": "2026-10-17"
+          },
+          "The Cook Political Report": {
+            "rating": "Tossup",
+            "asOf": "2026-10-20"
+          },
+          "Decision Desk HQ": {
+            "rating": "Tossup",
+            "asOf": "2026-10-22"
+          },
+          "The Economist": {
+            "rating": "Tossup",
+            "asOf": "2026-10-21"
+          },
+          "FiftyPlusOne": {
+            "rating": "Tossup",
+            "asOf": "2026-10-22"
+          },
+          "Fox News": {
+            "rating": "Tossup",
+            "asOf": "2026-10-20"
+          },
+          "Inside Elections": {
+            "rating": "Tossup",
+            "asOf": "2026-10-15"
+          },
+          "MS NOW": {
+            "rating": "Tossup",
+            "asOf": "2026-10-12"
+          },
+          "NBC News": {
+            "rating": "Tossup",
+            "asOf": "2026-10-22"
+          },
+          "RealClearPolitics": {
+            "rating": "Tossup",
+            "asOf": "2026-10-12"
+          },
+          "Sabato's Crystal Ball": {
+            "rating": "Tossup",
+            "asOf": "2026-10-14"
+          },
+          "Silver Bulletin": {
+            "rating": "Lean D (flip)",
+            "asOf": "2026-10-22"
+          },
+          "Split Ticket": {
+            "rating": "Lean D (flip)",
+            "asOf": "2026-10-22"
+          }
+        }
+      },
+      "currentAverage": {
+        "source": "Silver Bulletin (as transcribed in Wikipedia \"Aggregate polls\" table)",
+        "D": 48.7,
+        "R": 46.1,
+        "pollsThrough": "through October 21, 2026",
+        "updated": "2026-10-27"
+      },
+      "otherAverages": [
+        {
+          "source": "270toWin",
+          "D": 49.6,
+          "R": 46.7,
+          "datesAdministered": "October 9–21, 2026",
+          "updated": "October 27, 2026"
+        },
+        {
+          "source": "Decision Desk HQ",
+          "D": 48.0,
+          "R": 44.9,
+          "datesAdministered": "through October 21, 2026",
+          "updated": "October 27, 2026"
+        },
+        {
+          "source": "FiftyPlusOne",
+          "D": 49.0,
+          "R": 46.2,
+          "datesAdministered": "through October 21, 2026",
+          "updated": "October 27, 2026"
+        },
+        {
+          "source": "RealClearPolitics",
+          "D": 48.5,
+          "R": 46.7,
+          "datesAdministered": "October 8–19, 2026",
+          "updated": "October 27, 2026"
+        },
+        {
+          "source": "The Texas Tribune",
+          "D": 48.9,
+          "R": 46.6,
+          "datesAdministered": "through October 21, 2026",
+          "updated": "October 23, 2026"
+        },
+        {
+          "source": "Silver Bulletin",
+          "D": 48.7,
+          "R": 46.1,
+          "datesAdministered": "through October 21, 2026",
+          "updated": "October 27, 2026"
+        }
+      ],
+      "trend": {
+        "method": "Plain monthly mean of head-to-head polls listed on Wikipedia, one entry per poll (likely-voter version preferred, else first-listed variant), bucketed by field end date; includes partisan/sponsored polls and pre-nomination hypothetical match-ups of these two candidates; not an aggregator average.",
+        "points": [
+          {
+            "month": "2026-06",
+            "D": 45.5,
+            "R": 46.0,
+            "nPolls": 6
+          },
+          {
+            "month": "2026-07",
+            "D": 47.6,
+            "R": 44.2,
+            "nPolls": 5
+          },
+          {
+            "month": "2026-08",
+            "D": 46.5,
+            "R": 44.5,
+            "nPolls": 4
+          },
+          {
+            "month": "2026-09",
+            "D": 47.7,
+            "R": 45.2,
+            "nPolls": 19
+          },
+          {
+            "month": "2026-10",
+            "D": 48.8,
+            "R": 46.2,
+            "nPolls": 19
+          }
+        ]
+      },
+      "polls": [
+        {
+          "pollster": "Rasmussen Reports",
+          "dates": "October 20–21, 2026",
+          "endDate": "2026-10-21",
+          "sampleSize": 965,
+          "population": "LV",
+          "moe": 3.0,
+          "D": 45.0,
+          "R": 45.0
+        },
+        {
+          "pollster": "ActiVote",
+          "dates": "October 17–21, 2026",
+          "endDate": "2026-10-21",
+          "sampleSize": 400,
+          "population": "LV",
+          "moe": 4.9,
+          "D": 51.0,
+          "R": 49.0
+        },
+        {
+          "pollster": "Univision/YouGov",
+          "dates": "October 13–21, 2026",
+          "endDate": "2026-10-21",
+          "sampleSize": 1000,
+          "population": "RV",
+          "moe": 3.8,
+          "D": 50.0,
+          "R": 45.0
+        },
+        {
+          "pollster": "Verasight/VoteHub",
+          "dates": "October 1–20, 2026",
+          "endDate": "2026-10-20",
+          "sampleSize": 509,
+          "population": "LV",
+          "moe": 4.3,
+          "D": 48.0,
+          "R": 45.0
+        },
+        {
+          "pollster": "Emerson College",
+          "dates": "October 17–19, 2026",
+          "endDate": "2026-10-19",
+          "sampleSize": 1000,
+          "population": "LV",
+          "moe": 3.0,
+          "D": 49.0,
+          "R": 48.0
+        },
+        {
+          "pollster": "Beacon Research (D)/ Shaw & Co. Research (R)",
+          "dates": "October 15–19, 2026",
+          "endDate": "2026-10-19",
+          "sampleSize": 1398,
+          "population": "LV",
+          "moe": 2.5,
+          "D": 49.0,
+          "R": 49.0
+        },
+        {
+          "pollster": "Texas Public Opinion Research (D)",
+          "dates": "October 15–18, 2026",
+          "endDate": "2026-10-18",
+          "sampleSize": 969,
+          "population": "LV",
+          "moe": 3.9,
+          "D": 51.0,
+          "R": 47.0
+        },
+        {
+          "pollster": "Pollfinity Research",
+          "dates": "October 15–18, 2026",
+          "endDate": "2026-10-18",
+          "sampleSize": 278,
+          "population": "RV",
+          "moe": 6.5,
+          "D": 48.0,
+          "R": 43.0
+        }
+      ],
+      "money": {
+        "source": "FEC via Wikipedia \"Fundraising\" table (campaign finance reports as of October 14, 2026, i.e. FEC pre-general report coverage end)",
+        "asOf": "2026-10-14",
+        "candidates": [
+          {
+            "candidate": "Ken Paxton (R)",
+            "totalRaised": 22327474,
+            "totalSpent": 17543066,
+            "cashOnHand": 4784408
+          },
+          {
+            "candidate": "James Talarico (D)",
+            "totalRaised": 146349912,
+            "totalSpent": 136427055,
+            "cashOnHand": 9922857
+          },
+          {
+            "candidate": "Ted Brown (L)",
+            "totalRaised": 14257,
+            "totalSpent": 13037,
+            "cashOnHand": 1288
+          }
+        ],
+        "fecApiCrossCheck": "Major-party totals matched the FEC API (/v1/candidates/totals, cycle 2026, coverage end 2026-10-14) to within whole-dollar rounding; retrieved 2026-10-28"
+      },
+      "previousResult": {
+        "year": 2020,
+        "D": 43.87,
+        "R": 53.51,
+        "source": "https://en.wikipedia.org/wiki/2020_United_States_Senate_election_in_Texas"
+      },
+      "pres2024": {
+        "D": 42.46,
+        "R": 56.14,
+        "marginRminusD": 13.68,
+        "source": "https://en.wikipedia.org/wiki/2024_United_States_presidential_election_in_Texas"
+      },
+      "forecast": {
+        "polymarket": {
+          "source": "Polymarket (gamma-api.polymarket.com, event slug texas-senate-election-winner; \"Yes\" outcome price = implied probability)",
+          "url": "https://polymarket.com/event/texas-senate-election-winner",
+          "retrieved": "2026-10-28T11:10:28Z",
+          "prices": {
+            "James Talarico (D)": 0.675,
+            "Ken Paxton (R)": 0.325
+          }
+        },
+        "kalshi": {
+          "source": "Kalshi public API (api.elections.kalshi.com, event SENATETX-26; last traded \"Yes\" price in $ = implied probability; sides may not sum to 1)",
+          "url": "https://kalshi.com/markets/senatetx",
+          "retrieved": "2026-10-28T11:10:45Z",
+          "prices": {
+            "Ken Paxton": 0.35,
+            "James Talarico": 0.66
+          }
+        },
+        "silverBulletin": null,
+        "silverBulletinNote": "Silver Bulletin Senate model probabilities are paywalled (page updated Oct 27, 2026); not retrieved.",
+        "raceToTheWH": null,
+        "economist": null
+      },
+      "sources": [
+        {
+          "what": "nominees, ratings, polls, aggregates, fundraising",
+          "url": "https://en.wikipedia.org/wiki/2026_United_States_Senate_election_in_Texas",
+          "revisionId": 1382347189,
+          "retrieved": "2026-10-28"
+        }
+      ]
+    },
+    {
+      "state": "Alaska",
+      "postal": "AK",
+      "special": false,
+      "incumbent": {
+        "name": "Dan S. Sullivan",
+        "party": "R",
+        "running": true
+      },
+      "openSeat": false,
+      "incumbentNote": "Alaska uses a top-4 primary and ranked-choice general; poll figures here are first-choice (first-past-the-post table) numbers, not final RCV rounds.",
+      "candidates": {
+        "D": "Mary Peltola",
+        "R": "Dan S. Sullivan",
+        "others": [
+          {
+            "name": "Dan J. Sullivan Jr.",
+            "party": "R",
+            "note": "second Republican on top-4 ballot (same-name candidate)"
+          },
+          {
+            "name": "Gerald Heikes",
+            "party": "R"
+          }
+        ]
+      },
+      "ratings": {
+        "cook": {
+          "rating": "Tossup",
+          "asOf": "2026-10-20"
+        },
+        "sabato": {
+          "rating": "Lean D (flip)",
+          "asOf": "2026-10-14"
+        },
+        "insideElections": {
+          "rating": "Tossup",
+          "asOf": "2026-10-15"
+        },
+        "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_election_in_Alaska (Predictions table)",
+        "allListed": {
+          "ABC News": {
+            "rating": "Tossup",
+            "asOf": "2026-10-26"
+          },
+          "CBS News": {
+            "rating": "Tossup",
+            "asOf": "2026-10-17"
+          },
+          "The Cook Political Report": {
+            "rating": "Tossup",
+            "asOf": "2026-10-20"
+          },
+          "Decision Desk HQ": {
+            "rating": "Lean D (flip)",
+            "asOf": "2026-10-22"
+          },
+          "The Economist": {
+            "rating": "Tossup",
+            "asOf": "2026-10-21"
+          },
+          "FiftyPlusOne": {
+            "rating": "Lean D (flip)",
+            "asOf": "2026-10-22"
+          },
+          "Fox News": {
+            "rating": "Tossup",
+            "asOf": "2026-10-20"
+          },
+          "Inside Elections": {
+            "rating": "Tossup",
+            "asOf": "2026-10-15"
+          },
+          "MS NOW": {
+            "rating": "Tossup",
+            "asOf": "2026-10-12"
+          },
+          "NBC News": {
+            "rating": "Tossup",
+            "asOf": "2026-10-22"
+          },
+          "RealClearPolitics": {
+            "rating": "Tossup",
+            "asOf": "2026-10-12"
+          },
+          "Sabato's Crystal Ball": {
+            "rating": "Lean D (flip)",
+            "asOf": "2026-10-14"
+          },
+          "Silver Bulletin": {
+            "rating": "Lean D (flip)",
+            "asOf": "2026-10-22"
+          },
+          "Split Ticket": {
+            "rating": "Lean D (flip)",
+            "asOf": "2026-10-22"
+          }
+        }
+      },
+      "currentAverage": {
+        "source": "Silver Bulletin (as transcribed in Wikipedia \"Aggregate polls\" table)",
+        "D": 47.6,
+        "R": 44.8,
+        "pollsThrough": "through October 3, 2026",
+        "updated": "2026-10-08"
+      },
+      "otherAverages": [
+        {
+          "source": "Decision Desk HQ",
+          "D": 49.0,
+          "R": 46.6,
+          "datesAdministered": "through October 10, 2026",
+          "updated": "October 12, 2026"
+        },
+        {
+          "source": "FiftyPlusOne",
+          "D": 48.8,
+          "R": 46.0,
+          "datesAdministered": "through October 10, 2026",
+          "updated": "October 11, 2026"
+        },
+        {
+          "source": "RealClearPolitics",
+          "D": 49.5,
+          "R": 47.0,
+          "datesAdministered": "September 14 – October 10, 2026",
+          "updated": "October 12, 2026"
+        },
+        {
+          "source": "Silver Bulletin",
+          "D": 47.6,
+          "R": 44.8,
+          "datesAdministered": "through October 3, 2026",
+          "updated": "October 8, 2026"
+        }
+      ],
+      "trend": {
+        "method": "Plain monthly mean of head-to-head polls listed on Wikipedia, one entry per poll (likely-voter version preferred, else first-listed variant), bucketed by field end date; includes partisan/sponsored polls and pre-nomination hypothetical match-ups of these two candidates; not an aggregator average.",
+        "points": [
+          {
+            "month": "2026-06",
+            "D": 47.0,
+            "R": 45.5,
+            "nPolls": 2
+          },
+          {
+            "month": "2026-07",
+            "D": null,
+            "R": null,
+            "nPolls": 0
+          },
+          {
+            "month": "2026-08",
+            "D": 49.0,
+            "R": 46.3,
+            "nPolls": 3
+          },
+          {
+            "month": "2026-09",
+            "D": 45.2,
+            "R": 44.2,
+            "nPolls": 6
+          },
+          {
+            "month": "2026-10",
+            "D": 48.0,
+            "R": 44.4,
+            "nPolls": 5
+          }
+        ]
+      },
+      "polls": [
+        {
+          "pollster": "Data for Progress (D)",
+          "dates": "October 8–16, 2026",
+          "endDate": "2026-10-16",
+          "sampleSize": 694,
+          "population": "LV",
+          "moe": 4.0,
+          "D": 47.0,
+          "R": 44.0
+        },
+        {
+          "pollster": "Public Policy Polling (D)",
+          "dates": "October 14–15, 2026",
+          "endDate": "2026-10-15",
+          "sampleSize": 578,
+          "population": "RV",
+          "moe": null,
+          "D": 48.0,
+          "R": 47.0
+        },
+        {
+          "pollster": "InsiderAdvantage (R)",
+          "dates": "October 9–10, 2026",
+          "endDate": "2026-10-10",
+          "sampleSize": 1200,
+          "population": "LV",
+          "moe": 2.8,
+          "D": 48.0,
+          "R": 43.0
+        },
+        {
+          "pollster": "Alaska Survey Research",
+          "dates": "October 1–3, 2026",
+          "endDate": "2026-10-03",
+          "sampleSize": 1512,
+          "population": "LV",
+          "moe": 3.0,
+          "D": 47.0,
+          "R": 45.0
+        },
+        {
+          "pollster": "New York Times/Siena University",
+          "dates": "September 24 – October 1, 2026",
+          "endDate": "2026-10-01",
+          "sampleSize": 504,
+          "population": "LV",
+          "moe": 5.1,
+          "D": 50.0,
+          "R": 43.0
+        },
+        {
+          "pollster": "Quantus Insights (R)",
+          "dates": "September 28–30, 2026",
+          "endDate": "2026-09-30",
+          "sampleSize": 758,
+          "population": "LV",
+          "moe": 4.0,
+          "D": 46.0,
+          "R": 46.0
+        },
+        {
+          "pollster": "Trafalgar Group (R)",
+          "dates": "September 22–24, 2026",
+          "endDate": "2026-09-24",
+          "sampleSize": 1079,
+          "population": "LV",
+          "moe": 2.9,
+          "D": 46.0,
+          "R": 47.0
+        },
+        {
+          "pollster": "co/efficient (R)",
+          "dates": "September 14–17, 2026",
+          "endDate": "2026-09-17",
+          "sampleSize": 799,
+          "population": "LV",
+          "moe": 3.5,
+          "D": 46.0,
+          "R": 48.0
+        }
+      ],
+      "money": {
+        "source": "FEC via Wikipedia \"Fundraising\" table (campaign finance reports as of October 14, 2026, i.e. FEC pre-general report coverage end)",
+        "asOf": "2026-10-14",
+        "candidates": [
+          {
+            "candidate": "Dan S. Sullivan (R)",
+            "totalRaised": 14107205,
+            "totalSpent": 11999191,
+            "cashOnHand": 2839758
+          },
+          {
+            "candidate": "Mary Peltola (D)",
+            "totalRaised": 36887509,
+            "totalSpent": 32785383,
+            "cashOnHand": 4102126
+          },
+          {
+            "candidate": "Daniel J. Sullivan Jr. (R)",
+            "totalRaised": 30556,
+            "totalSpent": 28654,
+            "cashOnHand": 1902
+          }
+        ]
+      },
+      "previousResult": {
+        "year": 2020,
+        "D": 41.19,
+        "R": 53.9,
+        "note": "2020 D-column is Al Gross, an independent who held the Democratic nomination",
+        "source": "https://en.wikipedia.org/wiki/2020_United_States_Senate_election_in_Alaska"
+      },
+      "pres2024": {
+        "D": 41.41,
+        "R": 54.54,
+        "marginRminusD": 13.13,
+        "source": "https://en.wikipedia.org/wiki/2024_United_States_presidential_election_in_Alaska"
+      },
+      "forecast": {
+        "polymarket": {
+          "source": "Polymarket (gamma-api.polymarket.com, event slug alaska-senate-election-winner; \"Yes\" outcome price = implied probability)",
+          "url": "https://polymarket.com/event/alaska-senate-election-winner",
+          "retrieved": "2026-10-28T11:10:28Z",
+          "prices": {
+            "Sen. Dan Sullivan": 0.255,
+            "Mary Peltola": 0.745
+          }
+        },
+        "kalshi": {
+          "source": "Kalshi public API (api.elections.kalshi.com, event SENATEAK-26; last traded \"Yes\" price in $ = implied probability; sides may not sum to 1)",
+          "url": "https://kalshi.com/markets/senateak",
+          "retrieved": "2026-10-28T11:10:45Z",
+          "prices": {
+            "Republican party": 0.27,
+            "Democratic party": 0.74
+          }
+        },
+        "silverBulletin": null,
+        "silverBulletinNote": "Silver Bulletin Senate model probabilities are paywalled (page updated Oct 27, 2026); not retrieved.",
+        "raceToTheWH": null,
+        "economist": null
+      },
+      "sources": [
+        {
+          "what": "nominees, ratings, polls, aggregates, fundraising",
+          "url": "https://en.wikipedia.org/wiki/2026_United_States_Senate_election_in_Alaska",
+          "revisionId": 1382336526,
+          "retrieved": "2026-10-28"
+        }
+      ]
+    },
+    {
+      "state": "Michigan",
+      "postal": "MI",
+      "special": false,
+      "incumbent": {
+        "name": "Gary Peters",
+        "party": "D",
+        "running": false
+      },
+      "openSeat": true,
+      "incumbentNote": "Peters retired (open seat).",
+      "candidates": {
+        "D": "Abdul El-Sayed",
+        "R": "Mike Rogers",
+        "others": []
+      },
+      "ratings": {
+        "cook": {
+          "rating": "Tossup",
+          "asOf": "2026-10-20"
+        },
+        "sabato": {
+          "rating": "Lean D",
+          "asOf": "2026-10-14"
+        },
+        "insideElections": {
+          "rating": "Tilt D",
+          "asOf": "2026-10-15"
+        },
+        "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_election_in_Michigan (Predictions table)",
+        "allListed": {
+          "ABC News": {
+            "rating": "Lean D",
+            "asOf": "2026-10-26"
+          },
+          "CBS News": {
+            "rating": "Tossup",
+            "asOf": "2026-10-17"
+          },
+          "The Cook Political Report": {
+            "rating": "Tossup",
+            "asOf": "2026-10-20"
+          },
+          "Decision Desk HQ": {
+            "rating": "Lean D",
+            "asOf": "2026-10-22"
+          },
+          "The Economist": {
+            "rating": "Lean D",
+            "asOf": "2026-10-21"
+          },
+          "FiftyPlusOne": {
+            "rating": "Lean D",
+            "asOf": "2026-10-22"
+          },
+          "Fox News": {
+            "rating": "Tossup",
+            "asOf": "2026-10-20"
+          },
+          "Inside Elections": {
+            "rating": "Tilt D",
+            "asOf": "2026-10-15"
+          },
+          "MS NOW": {
+            "rating": "Tossup",
+            "asOf": "2026-10-12"
+          },
+          "NBC News": {
+            "rating": "Lean D",
+            "asOf": "2026-10-22"
+          },
+          "RealClearPolitics": {
+            "rating": "Tossup",
+            "asOf": "2026-10-12"
+          },
+          "Sabato's Crystal Ball": {
+            "rating": "Lean D",
+            "asOf": "2026-10-14"
+          },
+          "Silver Bulletin": {
+            "rating": "Likely D",
+            "asOf": "2026-10-22"
+          },
+          "Split Ticket": {
+            "rating": "Lean D",
+            "asOf": "2026-10-22"
+          }
+        }
+      },
+      "currentAverage": {
+        "source": "Silver Bulletin (as transcribed in Wikipedia \"Aggregate polls\" table)",
+        "D": 48.3,
+        "R": 45.3,
+        "pollsThrough": "through October 18, 2026",
+        "updated": "2026-10-21"
+      },
+      "otherAverages": [
+        {
+          "source": "270toWin",
+          "D": 48.0,
+          "R": 44.5,
+          "datesAdministered": "September 20 – October 10, 2026",
+          "updated": "October 21, 2026"
+        },
+        {
+          "source": "Decision Desk HQ",
+          "D": 48.3,
+          "R": 46.1,
+          "datesAdministered": "through October 18, 2026",
+          "updated": "October 21, 2026"
+        },
+        {
+          "source": "FiftyPlusOne",
+          "D": 47.8,
+          "R": 44.6,
+          "datesAdministered": "through October 18, 2026",
+          "updated": "October 21, 2026"
+        },
+        {
+          "source": "RealClearPolitics",
+          "D": 48.0,
+          "R": 46.0,
+          "datesAdministered": "September 24 – October 18, 2026",
+          "updated": "October 21, 2026"
+        },
+        {
+          "source": "Silver Bulletin",
+          "D": 48.3,
+          "R": 45.3,
+          "datesAdministered": "through October 18, 2026",
+          "updated": "October 21, 2026"
+        }
+      ],
+      "trend": {
+        "method": "Plain monthly mean of head-to-head polls listed on Wikipedia, one entry per poll (likely-voter version preferred, else first-listed variant), bucketed by field end date; includes partisan/sponsored polls and pre-nomination hypothetical match-ups of these two candidates; not an aggregator average.",
+        "points": [
+          {
+            "month": "2026-06",
+            "D": 46.0,
+            "R": 43.0,
+            "nPolls": 5
+          },
+          {
+            "month": "2026-07",
+            "D": 42.0,
+            "R": 45.5,
+            "nPolls": 4
+          },
+          {
+            "month": "2026-08",
+            "D": 48.1,
+            "R": 44.8,
+            "nPolls": 8
+          },
+          {
+            "month": "2026-09",
+            "D": 46.9,
+            "R": 44.1,
+            "nPolls": 18
+          },
+          {
+            "month": "2026-10",
+            "D": 47.9,
+            "R": 45.2,
+            "nPolls": 12
+          }
+        ]
+      },
+      "polls": [
+        {
+          "pollster": "RedBox Research (D)",
+          "dates": "October 20–23, 2026",
+          "endDate": "2026-10-23",
+          "sampleSize": 2696,
+          "population": "LV",
+          "moe": 3.5,
+          "D": 49.0,
+          "R": 44.0
+        },
+        {
+          "pollster": "InsiderAdvantage (R)",
+          "dates": "October 21–22, 2026",
+          "endDate": "2026-10-22",
+          "sampleSize": 1200,
+          "population": "LV",
+          "moe": 2.8,
+          "D": 47.0,
+          "R": 46.0
+        },
+        {
+          "pollster": "Glengariff Group",
+          "dates": "October 19–22, 2026",
+          "endDate": "2026-10-22",
+          "sampleSize": 600,
+          "population": "LV",
+          "moe": 4.0,
+          "D": 51.0,
+          "R": 45.0
+        },
+        {
+          "pollster": "Michigan State University/YouGov",
+          "dates": "October 2–19, 2026",
+          "endDate": "2026-10-19",
+          "sampleSize": 836,
+          "population": "LV",
+          "moe": 4.4,
+          "D": 48.0,
+          "R": 46.0
+        },
+        {
+          "pollster": "Marist University",
+          "dates": "October 15–18, 2026",
+          "endDate": "2026-10-18",
+          "sampleSize": null,
+          "population": "LV",
+          "moe": 4.3,
+          "D": 50.0,
+          "R": 48.0
+        },
+        {
+          "pollster": "Rasmussen Reports (R)",
+          "dates": "October 12–14, 2026",
+          "endDate": "2026-10-14",
+          "sampleSize": 798,
+          "population": "LV",
+          "moe": 3.0,
+          "D": 46.0,
+          "R": 44.0
+        },
+        {
+          "pollster": "InsiderAdvantage (R)",
+          "dates": "October 9–10, 2026",
+          "endDate": "2026-10-10",
+          "sampleSize": 1200,
+          "population": "LV",
+          "moe": 2.8,
+          "D": 48.0,
+          "R": 46.0
+        },
+        {
+          "pollster": "The Tyson Group (R)",
+          "dates": "October 6–8, 2026",
+          "endDate": "2026-10-08",
+          "sampleSize": 600,
+          "population": "LV",
+          "moe": null,
+          "D": 44.0,
+          "R": 46.0
+        }
+      ],
+      "money": {
+        "source": "FEC via Wikipedia \"Fundraising\" table (campaign finance reports as of October 14, 2026, i.e. FEC pre-general report coverage end)",
+        "asOf": "2026-10-14",
+        "candidates": [
+          {
+            "candidate": "Abdul El-Sayed (D)",
+            "totalRaised": 53830872,
+            "totalSpent": 51096843,
+            "cashOnHand": 2734029
+          },
+          {
+            "candidate": "Mike Rogers (R)",
+            "totalRaised": 23016439,
+            "totalSpent": 19369637,
+            "cashOnHand": 3902506
+          }
+        ]
+      },
+      "previousResult": {
+        "year": 2020,
+        "D": 49.9,
+        "R": 48.22,
+        "source": "https://en.wikipedia.org/wiki/2020_United_States_Senate_election_in_Michigan"
+      },
+      "pres2024": {
+        "D": 48.31,
+        "R": 49.73,
+        "marginRminusD": 1.42,
+        "source": "https://en.wikipedia.org/wiki/2024_United_States_presidential_election_in_Michigan"
+      },
+      "forecast": {
+        "polymarket": {
+          "source": "Polymarket (gamma-api.polymarket.com, event slug michigan-senate-election-winner; \"Yes\" outcome price = implied probability)",
+          "url": "https://polymarket.com/event/michigan-senate-election-winner",
+          "retrieved": "2026-10-28T11:10:28Z",
+          "prices": {
+            "Abdul El-Sayed (D)": 0.695,
+            "Mike Rogers (R)": 0.305
+          }
+        },
+        "kalshi": {
+          "source": "Kalshi public API (api.elections.kalshi.com, event SENATEMI-26; last traded \"Yes\" price in $ = implied probability; sides may not sum to 1)",
+          "url": "https://kalshi.com/markets/senatemi",
+          "retrieved": "2026-10-28T11:10:45Z",
+          "prices": {
+            "Mike Rogers": 0.32,
+            "Abdul El-Sayed": 0.69
+          }
+        },
+        "silverBulletin": null,
+        "silverBulletinNote": "Silver Bulletin Senate model probabilities are paywalled (page updated Oct 27, 2026); not retrieved.",
+        "raceToTheWH": null,
+        "economist": null
+      },
+      "sources": [
+        {
+          "what": "nominees, ratings, polls, aggregates, fundraising",
+          "url": "https://en.wikipedia.org/wiki/2026_United_States_Senate_election_in_Michigan",
+          "revisionId": 1382283084,
+          "retrieved": "2026-10-28"
+        }
+      ]
+    },
+    {
+      "state": "Ohio",
+      "postal": "OH",
+      "special": true,
+      "incumbent": {
+        "name": "Jon Husted",
+        "party": "R",
+        "running": true
+      },
+      "openSeat": false,
+      "incumbentNote": "Special election for the remainder of JD Vance's term; Husted was appointed in January 2025.",
+      "candidates": {
+        "D": "Sherrod Brown",
+        "R": "Jon Husted",
+        "others": []
+      },
+      "ratings": {
+        "cook": {
+          "rating": "Tossup",
+          "asOf": "2026-10-20"
+        },
+        "sabato": {
+          "rating": "Tossup",
+          "asOf": "2026-10-14"
+        },
+        "insideElections": {
+          "rating": "Tossup",
+          "asOf": "2026-10-15"
+        },
+        "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_special_election_in_Ohio (Predictions table)",
+        "allListed": {
+          "ABC News": {
+            "rating": "Tossup",
+            "asOf": "2026-10-26"
+          },
+          "CBS News": {
+            "rating": "Tossup",
+            "asOf": "2026-10-17"
+          },
+          "The Cook Political Report": {
+            "rating": "Tossup",
+            "asOf": "2026-10-20"
+          },
+          "Decision Desk HQ": {
+            "rating": "Tossup",
+            "asOf": "2026-10-22"
+          },
+          "The Economist": {
+            "rating": "Lean D (flip)",
+            "asOf": "2026-10-23"
+          },
+          "FiftyPlusOne": {
+            "rating": "Lean D (flip)",
+            "asOf": "2026-10-22"
+          },
+          "Fox News": {
+            "rating": "Lean D (flip)",
+            "asOf": "2026-10-27"
+          },
+          "Inside Elections": {
+            "rating": "Tossup",
+            "asOf": "2026-10-15"
+          },
+          "MS NOW": {
+            "rating": "Tossup",
+            "asOf": "2026-10-12"
+          },
+          "NBC News": {
+            "rating": "Tossup",
+            "asOf": "2026-10-22"
+          },
+          "RealClearPolitics": {
+            "rating": "Tossup",
+            "asOf": "2026-10-12"
+          },
+          "Sabato's Crystal Ball": {
+            "rating": "Tossup",
+            "asOf": "2026-10-14"
+          },
+          "Silver Bulletin": {
+            "rating": "Lean D (flip)",
+            "asOf": "2026-10-22"
+          },
+          "Split Ticket": {
+            "rating": "Lean D (flip)",
+            "asOf": "2026-10-22"
+          }
+        }
+      },
+      "currentAverage": {
+        "source": "Silver Bulletin (as transcribed in Wikipedia \"Aggregate polls\" table)",
+        "D": 48.2,
+        "R": 45.1,
+        "pollsThrough": "through October 23, 2026",
+        "updated": "2026-10-27"
+      },
+      "otherAverages": [
+        {
+          "source": "270toWin",
+          "D": 48.5,
+          "R": 44.8,
+          "datesAdministered": "October 9–23, 2026",
+          "updated": "October 27, 2026"
+        },
+        {
+          "source": "Decision Desk HQ",
+          "D": 48.0,
+          "R": 44.5,
+          "datesAdministered": "through October 23, 2026",
+          "updated": "October 27, 2026"
+        },
+        {
+          "source": "FiftyPlusOne",
+          "D": 48.2,
+          "R": 44.9,
+          "datesAdministered": "through October 23, 2026",
+          "updated": "October 28, 2026"
+        },
+        {
+          "source": "RealClearPolitics",
+          "D": 48.2,
+          "R": 44.9,
+          "datesAdministered": "September 22 – October 22, 2026",
+          "updated": "October 25, 2026"
+        },
+        {
+          "source": "Silver Bulletin",
+          "D": 48.2,
+          "R": 45.1,
+          "datesAdministered": "through October 23, 2026",
+          "updated": "October 27, 2026"
+        }
+      ],
+      "trend": {
+        "method": "Plain monthly mean of head-to-head polls listed on Wikipedia, one entry per poll (likely-voter version preferred, else first-listed variant), bucketed by field end date; includes partisan/sponsored polls and pre-nomination hypothetical match-ups of these two candidates; not an aggregator average.",
+        "points": [
+          {
+            "month": "2026-06",
+            "D": 48.5,
+            "R": 45.5,
+            "nPolls": 4
+          },
+          {
+            "month": "2026-07",
+            "D": null,
+            "R": null,
+            "nPolls": 0
+          },
+          {
+            "month": "2026-08",
+            "D": 50.7,
+            "R": 44.7,
+            "nPolls": 3
+          },
+          {
+            "month": "2026-09",
+            "D": 47.0,
+            "R": 43.7,
+            "nPolls": 10
+          },
+          {
+            "month": "2026-10",
+            "D": 48.2,
+            "R": 45.3,
+            "nPolls": 13
+          }
+        ]
+      },
+      "polls": [
+        {
+          "pollster": "RedBox Research (D)",
+          "dates": "October 20–23, 2026",
+          "endDate": "2026-10-23",
+          "sampleSize": 2998,
+          "population": "LV",
+          "moe": 4.6,
+          "D": 47.0,
+          "R": 44.0
+        },
+        {
+          "pollster": "Echelon Insights (R)",
+          "dates": "October 16–23, 2026",
+          "endDate": "2026-10-23",
+          "sampleSize": 508,
+          "population": "LV",
+          "moe": 5.2,
+          "D": 47.0,
+          "R": 47.0
+        },
+        {
+          "pollster": "InsiderAdvantage (R)",
+          "dates": "October 21–22, 2026",
+          "endDate": "2026-10-22",
+          "sampleSize": 1200,
+          "population": "LV",
+          "moe": 2.8,
+          "D": 47.0,
+          "R": 44.0
+        },
+        {
+          "pollster": "Verasight/VoteHub",
+          "dates": "October 1–20, 2026",
+          "endDate": "2026-10-20",
+          "sampleSize": 531,
+          "population": "LV",
+          "moe": 4.2,
+          "D": 48.0,
+          "R": 44.0
+        },
+        {
+          "pollster": "Beacon Research (D)/ Shaw & Co. Research (R)",
+          "dates": "October 15–19, 2026",
+          "endDate": "2026-10-19",
+          "sampleSize": 1592,
+          "population": "LV",
+          "moe": 2.0,
+          "D": 52.0,
+          "R": 47.0
+        },
+        {
+          "pollster": "Marist University",
+          "dates": "October 15–18, 2026",
+          "endDate": "2026-10-18",
+          "sampleSize": null,
+          "population": "LV",
+          "moe": 4.5,
+          "D": 48.0,
+          "R": 44.0
+        },
+        {
+          "pollster": "ActiVote",
+          "dates": "September 26 – October 18, 2026",
+          "endDate": "2026-10-18",
+          "sampleSize": 400,
+          "population": "LV",
+          "moe": 4.9,
+          "D": 50.0,
+          "R": 50.0
+        },
+        {
+          "pollster": "Rasmussen Reports (R)",
+          "dates": "October 12–14, 2026",
+          "endDate": "2026-10-14",
+          "sampleSize": 901,
+          "population": "LV",
+          "moe": 3.0,
+          "D": 47.0,
+          "R": 49.0
+        }
+      ],
+      "money": {
+        "source": "FEC via Wikipedia \"Fundraising\" table (campaign finance reports as of October 14, 2026, i.e. FEC pre-general report coverage end)",
+        "asOf": "2026-10-14",
+        "candidates": [
+          {
+            "candidate": "Jon Husted (R)",
+            "totalRaised": 19894786,
+            "totalSpent": 15655689,
+            "cashOnHand": 4239097
+          },
+          {
+            "candidate": "Sherrod Brown (D)",
+            "totalRaised": 68409200,
+            "totalSpent": 63956397,
+            "cashOnHand": 4452803
+          },
+          {
+            "candidate": "William Redpath (L)",
+            "totalRaised": 55256,
+            "totalSpent": 47000,
+            "cashOnHand": 8255
+          },
+          {
+            "candidate": "Greg Levy (I)",
+            "totalRaised": 132712,
+            "totalSpent": 107925,
+            "cashOnHand": 26916
+          }
+        ]
+      },
+      "previousResult": {
+        "year": 2022,
+        "D": 46.92,
+        "R": 53.03,
+        "note": "2022 regular election for this seat (Vance vs. Ryan); Vance resigned Jan 10, 2025, Husted appointed",
+        "source": "https://en.wikipedia.org/wiki/2022_United_States_Senate_election_in_Ohio"
+      },
+      "pres2024": {
+        "D": 43.93,
+        "R": 55.14,
+        "marginRminusD": 11.21,
+        "source": "https://en.wikipedia.org/wiki/2024_United_States_presidential_election_in_Ohio"
+      },
+      "forecast": {
+        "polymarket": {
+          "source": "Polymarket (gamma-api.polymarket.com, event slug ohio-senate-election-winner; \"Yes\" outcome price = implied probability)",
+          "url": "https://polymarket.com/event/ohio-senate-election-winner",
+          "retrieved": "2026-10-28T11:10:28Z",
+          "prices": {
+            "Sherrod Brown (D)": 0.69,
+            "Jon Husted (R)": 0.31
+          }
+        },
+        "kalshi": {
+          "source": "Kalshi public API (api.elections.kalshi.com, event SENATEOHS-26; last traded \"Yes\" price in $ = implied probability; sides may not sum to 1)",
+          "url": "https://kalshi.com/markets/senateohs",
+          "retrieved": "2026-10-28T11:10:56Z",
+          "prices": {
+            "Jon Husted": 0.34,
+            "Sherrod Brown": 0.67
+          }
+        },
+        "silverBulletin": null,
+        "silverBulletinNote": "Silver Bulletin Senate model probabilities are paywalled (page updated Oct 27, 2026); not retrieved.",
+        "raceToTheWH": null,
+        "economist": null
+      },
+      "sources": [
+        {
+          "what": "nominees, ratings, polls, aggregates, fundraising",
+          "url": "https://en.wikipedia.org/wiki/2026_United_States_Senate_special_election_in_Ohio",
+          "revisionId": 1382374596,
+          "retrieved": "2026-10-28"
+        }
+      ]
+    },
+    {
+      "state": "Minnesota",
+      "postal": "MN",
+      "special": false,
+      "incumbent": {
+        "name": "Tina Smith",
+        "party": "D",
+        "running": false
+      },
+      "openSeat": true,
+      "incumbentNote": "Smith retired (open seat).",
+      "candidates": {
+        "D": "Peggy Flanagan",
+        "R": "Michele Tafoya",
+        "others": []
+      },
+      "ratings": {
+        "cook": {
+          "rating": "Lean D",
+          "asOf": "2026-10-20"
+        },
+        "sabato": {
+          "rating": "Lean D",
+          "asOf": "2026-10-14"
+        },
+        "insideElections": {
+          "rating": "Lean D",
+          "asOf": "2026-10-15"
+        },
+        "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_election_in_Minnesota (Predictions table)",
+        "allListed": {
+          "The Cook Political Report": {
+            "rating": "Lean D",
+            "asOf": "2026-10-20"
+          },
+          "Decision Desk HQ": {
+            "rating": "Likely D",
+            "asOf": "2026-10-22"
+          },
+          "The Economist": {
+            "rating": "Lean D",
+            "asOf": "2026-10-21"
+          },
+          "FiftyPlusOne": {
+            "rating": "Likely D",
+            "asOf": "2026-10-22"
+          },
+          "Fox News": {
+            "rating": "Likely D",
+            "asOf": "2026-10-20"
+          },
+          "Inside Elections": {
+            "rating": "Lean D",
+            "asOf": "2026-10-15"
+          },
+          "MS NOW": {
+            "rating": "Lean D",
+            "asOf": "2026-10-12"
+          },
+          "NBC News": {
+            "rating": "Likely D",
+            "asOf": "2026-10-22"
+          },
+          "RealClearPolitics": {
+            "rating": "Tossup",
+            "asOf": "2026-10-12"
+          },
+          "Sabato's Crystal Ball": {
+            "rating": "Lean D",
+            "asOf": "2026-10-14"
+          },
+          "Silver Bulletin": {
+            "rating": "Likely D",
+            "asOf": "2026-10-22"
+          },
+          "Split Ticket": {
+            "rating": "Likely D",
+            "asOf": "2026-10-22"
+          }
+        }
+      },
+      "currentAverage": {
+        "source": "Silver Bulletin (as transcribed in Wikipedia \"Aggregate polls\" table)",
+        "D": 47.7,
+        "R": 43.1,
+        "pollsThrough": "through October 15, 2026",
+        "updated": "2026-10-19"
+      },
+      "otherAverages": [
+        {
+          "source": "270toWin",
+          "D": 44.8,
+          "R": 43.3,
+          "datesAdministered": "September 11–30, 2026",
+          "updated": "September 30, 2026"
+        },
+        {
+          "source": "Decision Desk HQ",
+          "D": 46.6,
+          "R": 42.9,
+          "datesAdministered": "through October 15, 2026",
+          "updated": "October 19, 2026"
+        },
+        {
+          "source": "FiftyPlusOne",
+          "D": 46.5,
+          "R": 42.7,
+          "datesAdministered": "through October 15, 2026",
+          "updated": "October 19, 2026"
+        },
+        {
+          "source": "RealClearPolitics",
+          "D": 46.4,
+          "R": 43.6,
+          "datesAdministered": "September 28 – October 15, 2026",
+          "updated": "October 19, 2026"
+        },
+        {
+          "source": "Silver Bulletin",
+          "D": 47.7,
+          "R": 43.1,
+          "datesAdministered": "through October 15, 2026",
+          "updated": "October 19, 2026"
+        }
+      ],
+      "trend": {
+        "method": "Plain monthly mean of head-to-head polls listed on Wikipedia, one entry per poll (likely-voter version preferred, else first-listed variant), bucketed by field end date; includes partisan/sponsored polls and pre-nomination hypothetical match-ups of these two candidates; not an aggregator average.",
+        "points": [
+          {
+            "month": "2026-06",
+            "D": null,
+            "R": null,
+            "nPolls": 0
+          },
+          {
+            "month": "2026-07",
+            "D": null,
+            "R": null,
+            "nPolls": 0
+          },
+          {
+            "month": "2026-08",
+            "D": 48.0,
+            "R": 43.0,
+            "nPolls": 2
+          },
+          {
+            "month": "2026-09",
+            "D": 43.8,
+            "R": 42.2,
+            "nPolls": 6
+          },
+          {
+            "month": "2026-10",
+            "D": 47.7,
+            "R": 43.6,
+            "nPolls": 7
+          }
+        ]
+      },
+      "polls": [
+        {
+          "pollster": "Rasmussen Reports (R)",
+          "dates": "October 20–21, 2026",
+          "endDate": "2026-10-21",
+          "sampleSize": 1182,
+          "population": "LV",
+          "moe": 3.0,
+          "D": 48.0,
+          "R": 45.0
+        },
+        {
+          "pollster": "Trafalgar Group (R)",
+          "dates": "October 13–15, 2026",
+          "endDate": "2026-10-15",
+          "sampleSize": 1079,
+          "population": "LV",
+          "moe": 2.9,
+          "D": 48.0,
+          "R": 45.0
+        },
+        {
+          "pollster": "KSTP/SurveyUSA",
+          "dates": "October 8–12, 2026",
+          "endDate": "2026-10-12",
+          "sampleSize": 718,
+          "population": "LV",
+          "moe": 4.2,
+          "D": 45.0,
+          "R": 42.0
+        },
+        {
+          "pollster": "Mason-Dixon Polling & Strategy",
+          "dates": "October 5–7, 2026",
+          "endDate": "2026-10-07",
+          "sampleSize": 800,
+          "population": "LV",
+          "moe": 3.5,
+          "D": 47.0,
+          "R": 43.0
+        },
+        {
+          "pollster": "Rasmussen Reports (R)",
+          "dates": "October 5–7, 2026",
+          "endDate": "2026-10-07",
+          "sampleSize": 856,
+          "population": "LV",
+          "moe": 3.0,
+          "D": 48.0,
+          "R": 45.0
+        },
+        {
+          "pollster": "Morning Consult",
+          "dates": "October 2–7, 2026",
+          "endDate": "2026-10-07",
+          "sampleSize": 1000,
+          "population": "RV",
+          "moe": 3.1,
+          "D": 45.0,
+          "R": 41.0
+        },
+        {
+          "pollster": "GQR (D)",
+          "dates": "October 1–4, 2026",
+          "endDate": "2026-10-04",
+          "sampleSize": 800,
+          "population": "LV",
+          "moe": 3.5,
+          "D": 53.0,
+          "R": 44.0
+        },
+        {
+          "pollster": "Big Data Poll (R)",
+          "dates": "September 29–30, 2026",
+          "endDate": "2026-09-30",
+          "sampleSize": 622,
+          "population": "LV",
+          "moe": 4.0,
+          "D": 40.0,
+          "R": 38.0
+        }
+      ],
+      "money": {
+        "source": "FEC via Wikipedia \"Fundraising\" table (campaign finance reports as of October 14, 2026, i.e. FEC pre-general report coverage end)",
+        "asOf": "2026-10-14",
+        "candidates": [
+          {
+            "candidate": "Peggy Flanagan (DFL)",
+            "totalRaised": 11563963,
+            "totalSpent": 10570749,
+            "cashOnHand": 993214
+          },
+          {
+            "candidate": "Michele Tafoya (R)",
+            "totalRaised": 12501786,
+            "totalSpent": 9682730,
+            "cashOnHand": 2819387
+          }
+        ]
+      },
+      "previousResult": {
+        "year": 2020,
+        "D": 48.74,
+        "R": 43.5,
+        "source": "https://en.wikipedia.org/wiki/2020_United_States_Senate_election_in_Minnesota"
+      },
+      "pres2024": {
+        "D": 50.92,
+        "R": 46.68,
+        "marginRminusD": -4.24,
+        "source": "https://en.wikipedia.org/wiki/2024_United_States_presidential_election_in_Minnesota"
+      },
+      "forecast": {
+        "polymarket": {
+          "source": "Polymarket (gamma-api.polymarket.com, event slug minnesota-senate-election-winner; \"Yes\" outcome price = implied probability)",
+          "url": "https://polymarket.com/event/minnesota-senate-election-winner",
+          "retrieved": "2026-10-28T11:10:28Z",
+          "prices": {
+            "Peggy Flanagan (D)": 0.89,
+            "Michele Tafoya (R)": 0.11
+          }
+        },
+        "kalshi": {
+          "source": "Kalshi public API (api.elections.kalshi.com, event SENATEMN-26; last traded \"Yes\" price in $ = implied probability; sides may not sum to 1)",
+          "url": "https://kalshi.com/markets/senatemn",
+          "retrieved": "2026-10-28T11:10:45Z",
+          "prices": {
+            "Michele Tafoya": 0.12,
+            "Peggy Flanagan": 0.88
+          }
+        },
+        "silverBulletin": null,
+        "silverBulletinNote": "Silver Bulletin Senate model probabilities are paywalled (page updated Oct 27, 2026); not retrieved.",
+        "raceToTheWH": null,
+        "economist": null
+      },
+      "sources": [
+        {
+          "what": "nominees, ratings, polls, aggregates, fundraising",
+          "url": "https://en.wikipedia.org/wiki/2026_United_States_Senate_election_in_Minnesota",
+          "revisionId": 1382177967,
+          "retrieved": "2026-10-28"
+        }
+      ]
+    },
+    {
+      "state": "Florida",
+      "postal": "FL",
+      "special": true,
+      "incumbent": {
+        "name": "Ashley Moody",
+        "party": "R",
+        "running": true
+      },
+      "openSeat": false,
+      "incumbentNote": "Special election for the remainder of Marco Rubio's term; Moody was appointed in January 2025.",
+      "candidates": {
+        "D": "Angie Nixon",
+        "R": "Ashley Moody",
+        "others": []
+      },
+      "ratings": {
+        "cook": {
+          "rating": "Solid R",
+          "asOf": "2026-10-20"
+        },
+        "sabato": {
+          "rating": "Likely R",
+          "asOf": "2026-10-27"
+        },
+        "insideElections": {
+          "rating": "Likely R",
+          "asOf": "2026-10-15"
+        },
+        "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_special_election_in_Florida (Predictions table)",
+        "allListed": {
+          "The Cook Political Report": {
+            "rating": "Solid R",
+            "asOf": "2026-10-20"
+          },
+          "Decision Desk HQ": {
+            "rating": "Likely R",
+            "asOf": "2026-10-22"
+          },
+          "The Economist": {
+            "rating": "Likely R",
+            "asOf": "2026-10-21"
+          },
+          "FiftyPlusOne": {
+            "rating": "Likely R",
+            "asOf": "2026-10-26"
+          },
+          "Fox News": {
+            "rating": "Solid R",
+            "asOf": "2026-10-20"
+          },
+          "Inside Elections": {
+            "rating": "Likely R",
+            "asOf": "2026-10-15"
+          },
+          "MS NOW": {
+            "rating": "Likely R",
+            "asOf": "2026-10-12"
+          },
+          "NBC News": {
+            "rating": "Likely R",
+            "asOf": "2026-10-22"
+          },
+          "RealClearPolitics": {
+            "rating": "Lean R",
+            "asOf": "2026-10-12"
+          },
+          "Sabato's Crystal Ball": {
+            "rating": "Likely R",
+            "asOf": "2026-10-27"
+          },
+          "Silver Bulletin": {
+            "rating": "Likely R",
+            "asOf": "2026-10-22"
+          },
+          "Split Ticket": {
+            "rating": "Likely R",
+            "asOf": "2026-10-22"
+          }
+        }
+      },
+      "currentAverage": {
+        "source": "Silver Bulletin (as transcribed in Wikipedia \"Aggregate polls\" table)",
+        "D": 43.1,
+        "R": 49.2,
+        "pollsThrough": "through October 20, 2026",
+        "updated": "2026-10-25"
+      },
+      "otherAverages": [
+        {
+          "source": "270toWin",
+          "D": 43.0,
+          "R": 50.0,
+          "datesAdministered": "September 27 – October 20, 2026",
+          "updated": "October 22, 2026"
+        },
+        {
+          "source": "Decision Desk HQ",
+          "D": 42.5,
+          "R": 49.2,
+          "datesAdministered": "through October 20, 2026",
+          "updated": "October 26, 2026"
+        },
+        {
+          "source": "FiftyPlusOne",
+          "D": 43.0,
+          "R": 49.4,
+          "datesAdministered": "through October 23, 2026",
+          "updated": "October 26, 2026"
+        },
+        {
+          "source": "RealClearPolitics",
+          "D": 42.2,
+          "R": 49.5,
+          "datesAdministered": "September 28 – October 20, 2026",
+          "updated": "October 22, 2026"
+        },
+        {
+          "source": "Silver Bulletin",
+          "D": 43.1,
+          "R": 49.2,
+          "datesAdministered": "through October 20, 2026",
+          "updated": "October 25, 2026"
+        }
+      ],
+      "trend": {
+        "method": "Plain monthly mean of head-to-head polls listed on Wikipedia, one entry per poll (likely-voter version preferred, else first-listed variant), bucketed by field end date; includes partisan/sponsored polls and pre-nomination hypothetical match-ups of these two candidates; not an aggregator average.",
+        "points": [
+          {
+            "month": "2026-06",
+            "D": null,
+            "R": null,
+            "nPolls": 0
+          },
+          {
+            "month": "2026-07",
+            "D": 42.0,
+            "R": 50.0,
+            "nPolls": 1
+          },
+          {
+            "month": "2026-08",
+            "D": null,
+            "R": null,
+            "nPolls": 0
+          },
+          {
+            "month": "2026-09",
+            "D": 44.0,
+            "R": 48.3,
+            "nPolls": 6
+          },
+          {
+            "month": "2026-10",
+            "D": 43.2,
+            "R": 50.2,
+            "nPolls": 13
+          }
+        ]
+      },
+      "polls": [
+        {
+          "pollster": "ActiVote",
+          "dates": "October 17–27, 2026",
+          "endDate": "2026-10-27",
+          "sampleSize": 400,
+          "population": "LV",
+          "moe": 4.9,
+          "D": 47.0,
+          "R": 53.0
+        },
+        {
+          "pollster": "RedBox Research (D)",
+          "dates": "October 20–23, 2026",
+          "endDate": "2026-10-23",
+          "sampleSize": 4832,
+          "population": "LV",
+          "moe": 2.5,
+          "D": 43.0,
+          "R": 50.0
+        },
+        {
+          "pollster": "Echelon Insights (R)",
+          "dates": "October 16–23, 2026",
+          "endDate": "2026-10-23",
+          "sampleSize": 515,
+          "population": "LV",
+          "moe": 5.0,
+          "D": 43.0,
+          "R": 51.0
+        },
+        {
+          "pollster": "co/efficient (R)",
+          "dates": "October 18–20, 2026",
+          "endDate": "2026-10-20",
+          "sampleSize": 1014,
+          "population": "LV",
+          "moe": 3.1,
+          "D": 40.0,
+          "R": 48.0
+        },
+        {
+          "pollster": "University of North Florida",
+          "dates": "October 12–19, 2026",
+          "endDate": "2026-10-19",
+          "sampleSize": 1471,
+          "population": "LV",
+          "moe": 2.8,
+          "D": 45.0,
+          "R": 49.0
+        },
+        {
+          "pollster": "Univision/YouGov",
+          "dates": "October 2–15, 2026",
+          "endDate": "2026-10-15",
+          "sampleSize": 825,
+          "population": "RV",
+          "moe": 4.0,
+          "D": 42.0,
+          "R": 51.0
+        },
+        {
+          "pollster": "ActiVote",
+          "dates": "September 27 – October 15, 2026",
+          "endDate": "2026-10-15",
+          "sampleSize": 400,
+          "population": "LV",
+          "moe": 4.9,
+          "D": 47.0,
+          "R": 53.0
+        },
+        {
+          "pollster": "MDW Communications",
+          "dates": "October 4–10, 2026",
+          "endDate": "2026-10-10",
+          "sampleSize": 2351,
+          "population": "LV",
+          "moe": 2.8,
+          "D": 42.0,
+          "R": 48.0
+        }
+      ],
+      "money": {
+        "source": "FEC via Wikipedia \"Fundraising\" table (campaign finance reports as of October 14, 2026, i.e. FEC pre-general report coverage end)",
+        "asOf": "2026-10-14",
+        "candidates": [
+          {
+            "candidate": "Ashley Moody (R)",
+            "totalRaised": 14524032,
+            "totalSpent": 13707677,
+            "cashOnHand": 816355
+          },
+          {
+            "candidate": "Angie Nixon (D)",
+            "totalRaised": 11319380,
+            "totalSpent": 8052586,
+            "cashOnHand": 3266795
+          }
+        ]
+      },
+      "previousResult": {
+        "year": 2022,
+        "D": 41.27,
+        "R": 57.68,
+        "note": "2022 regular election for this seat (Rubio vs. Demings); Rubio resigned Jan 20, 2025, Moody appointed",
+        "source": "https://en.wikipedia.org/wiki/2022_United_States_Senate_election_in_Florida"
+      },
+      "pres2024": {
+        "D": 42.99,
+        "R": 56.09,
+        "marginRminusD": 13.1,
+        "source": "https://en.wikipedia.org/wiki/2024_United_States_presidential_election_in_Florida"
+      },
+      "forecast": {
+        "polymarket": {
+          "source": "Polymarket (gamma-api.polymarket.com, event slug florida-senate-election-winner; \"Yes\" outcome price = implied probability)",
+          "url": "https://polymarket.com/event/florida-senate-election-winner",
+          "retrieved": "2026-10-28T11:10:28Z",
+          "prices": {
+            "Angie Nixon (D)": 0.09,
+            "Ashley Moody (R)": 0.91
+          }
+        },
+        "kalshi": {
+          "source": "Kalshi public API (api.elections.kalshi.com, event SENATEFLS-26; last traded \"Yes\" price in $ = implied probability; sides may not sum to 1)",
+          "url": "https://kalshi.com/markets/senatefls",
+          "retrieved": "2026-10-28T11:10:56Z",
+          "prices": {
+            "Ashley Moody": 0.902,
+            "Angie Nixon": 0.11
+          }
+        },
+        "silverBulletin": null,
+        "silverBulletinNote": "Silver Bulletin Senate model probabilities are paywalled (page updated Oct 27, 2026); not retrieved.",
+        "raceToTheWH": null,
+        "economist": null
+      },
+      "sources": [
+        {
+          "what": "nominees, ratings, polls, aggregates, fundraising",
+          "url": "https://en.wikipedia.org/wiki/2026_United_States_Senate_special_election_in_Florida",
+          "revisionId": 1382328181,
+          "retrieved": "2026-10-28"
+        }
+      ]
+    },
+    {
+      "state": "New Hampshire",
+      "postal": "NH",
+      "special": false,
+      "incumbent": {
+        "name": "Jeanne Shaheen",
+        "party": "D",
+        "running": false
+      },
+      "openSeat": true,
+      "incumbentNote": "Shaheen retired (open seat).",
+      "candidates": {
+        "D": "Chris Pappas",
+        "R": "John E. Sununu",
+        "others": []
+      },
+      "ratings": {
+        "cook": {
+          "rating": "Lean D",
+          "asOf": "2026-10-20"
+        },
+        "sabato": {
+          "rating": "Likely D",
+          "asOf": "2026-10-14"
+        },
+        "insideElections": {
+          "rating": "Tilt D",
+          "asOf": "2026-10-15"
+        },
+        "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_election_in_New_Hampshire (Predictions table)",
+        "allListed": {
+          "CBS News": {
+            "rating": "Lean D",
+            "asOf": "2026-10-17"
+          },
+          "The Cook Political Report": {
+            "rating": "Lean D",
+            "asOf": "2026-10-20"
+          },
+          "Decision Desk HQ": {
+            "rating": "Likely D",
+            "asOf": "2026-10-22"
+          },
+          "The Economist": {
+            "rating": "Likely D",
+            "asOf": "2026-10-21"
+          },
+          "FiftyPlusOne": {
+            "rating": "Likely D",
+            "asOf": "2026-10-22"
+          },
+          "Fox News": {
+            "rating": "Lean D",
+            "asOf": "2026-10-20"
+          },
+          "Inside Elections": {
+            "rating": "Tilt D",
+            "asOf": "2026-10-15"
+          },
+          "MS NOW": {
+            "rating": "Lean D",
+            "asOf": "2026-10-12"
+          },
+          "NBC News": {
+            "rating": "Lean D",
+            "asOf": "2026-10-22"
+          },
+          "RealClearPolitics": {
+            "rating": "Lean D",
+            "asOf": "2026-10-12"
+          },
+          "Sabato's Crystal Ball": {
+            "rating": "Likely D",
+            "asOf": "2026-10-14"
+          },
+          "Silver Bulletin": {
+            "rating": "Likely D",
+            "asOf": "2026-10-22"
+          },
+          "Split Ticket": {
+            "rating": "Likely D",
+            "asOf": "2026-10-22"
+          }
+        }
+      },
+      "currentAverage": {
+        "source": "Silver Bulletin (as transcribed in Wikipedia \"Aggregate polls\" table)",
+        "D": 49.6,
+        "R": 42.3,
+        "pollsThrough": "through October 20, 2026",
+        "updated": "2026-10-22"
+      },
+      "otherAverages": [
+        {
+          "source": "270toWin",
+          "D": 49.7,
+          "R": 42.8,
+          "datesAdministered": "September 15 – October 20, 2026",
+          "updated": "October 22, 2026"
+        },
+        {
+          "source": "Decision Desk HQ",
+          "D": 51.1,
+          "R": 43.8,
+          "datesAdministered": "through October 20, 2026",
+          "updated": "October 22, 2026"
+        },
+        {
+          "source": "FiftyPlusOne",
+          "D": 50.0,
+          "R": 43.1,
+          "datesAdministered": "through October 20, 2026",
+          "updated": "October 22, 2026"
+        },
+        {
+          "source": "RealClearPolitics",
+          "D": 49.5,
+          "R": 43.0,
+          "datesAdministered": "September 15 – October 20, 2026",
+          "updated": "October 22, 2026"
+        },
+        {
+          "source": "Silver Bulletin",
+          "D": 49.6,
+          "R": 42.3,
+          "datesAdministered": "through October 20, 2026",
+          "updated": "October 22, 2026"
+        }
+      ],
+      "trend": {
+        "method": "Plain monthly mean of head-to-head polls listed on Wikipedia, one entry per poll (likely-voter version preferred, else first-listed variant), bucketed by field end date; includes partisan/sponsored polls and pre-nomination hypothetical match-ups of these two candidates; not an aggregator average.",
+        "points": [
+          {
+            "month": "2026-06",
+            "D": 45.7,
+            "R": 42.3,
+            "nPolls": 3
+          },
+          {
+            "month": "2026-07",
+            "D": null,
+            "R": null,
+            "nPolls": 0
+          },
+          {
+            "month": "2026-08",
+            "D": 42.3,
+            "R": 41.0,
+            "nPolls": 3
+          },
+          {
+            "month": "2026-09",
+            "D": 48.1,
+            "R": 41.7,
+            "nPolls": 7
+          },
+          {
+            "month": "2026-10",
+            "D": 50.0,
+            "R": 43.8,
+            "nPolls": 5
+          }
+        ]
+      },
+      "polls": [
+        {
+          "pollster": "Rasmussen Reports (R)",
+          "dates": "October 20–23, 2026",
+          "endDate": "2026-10-23",
+          "sampleSize": 970,
+          "population": "LV",
+          "moe": 3.0,
+          "D": 50.0,
+          "R": 44.0
+        },
+        {
+          "pollster": "Saint Anselm College",
+          "dates": "October 19–20, 2026",
+          "endDate": "2026-10-20",
+          "sampleSize": 1672,
+          "population": "LV",
+          "moe": 2.4,
+          "D": 50.0,
+          "R": 43.0
+        },
+        {
+          "pollster": "National Public Affairs (R)",
+          "dates": "October 8–12, 2026",
+          "endDate": "2026-10-12",
+          "sampleSize": 600,
+          "population": "LV",
+          "moe": 4.0,
+          "D": 50.0,
+          "R": 45.0
+        },
+        {
+          "pollster": "YouGov",
+          "dates": "September 28 – October 5, 2026",
+          "endDate": "2026-10-05",
+          "sampleSize": 1520,
+          "population": "LV",
+          "moe": 3.9,
+          "D": 51.0,
+          "R": 43.0
+        },
+        {
+          "pollster": "Rasmussen Reports (R)",
+          "dates": "October 2–4, 2026",
+          "endDate": "2026-10-04",
+          "sampleSize": 979,
+          "population": "LV",
+          "moe": 3.0,
+          "D": 49.0,
+          "R": 44.0
+        },
+        {
+          "pollster": "Saint Anselm College",
+          "dates": "September 28–29, 2026",
+          "endDate": "2026-09-29",
+          "sampleSize": 1042,
+          "population": "LV",
+          "moe": 3.0,
+          "D": 51.0,
+          "R": 44.0
+        },
+        {
+          "pollster": "Trafalgar Group (R)",
+          "dates": "September 26–27, 2026",
+          "endDate": "2026-09-27",
+          "sampleSize": 1082,
+          "population": "LV",
+          "moe": 2.9,
+          "D": 47.0,
+          "R": 41.0
+        },
+        {
+          "pollster": "New York Times/Siena University",
+          "dates": "September 15–22, 2026",
+          "endDate": "2026-09-22",
+          "sampleSize": 613,
+          "population": "LV",
+          "moe": 4.9,
+          "D": 50.0,
+          "R": 45.0
+        }
+      ],
+      "money": {
+        "source": "FEC via Wikipedia \"Fundraising\" table (campaign finance reports as of October 14, 2026, i.e. FEC pre-general report coverage end)",
+        "asOf": "2026-10-14",
+        "candidates": [
+          {
+            "candidate": "Chris Pappas (D)",
+            "totalRaised": 23703648,
+            "totalSpent": 22126867,
+            "cashOnHand": 1984366
+          },
+          {
+            "candidate": "John E. Sununu (R)",
+            "totalRaised": 5681528,
+            "totalSpent": 3936991,
+            "cashOnHand": 1711396
+          }
+        ]
+      },
+      "previousResult": {
+        "year": 2020,
+        "D": 56.63,
+        "R": 40.99,
+        "source": "https://en.wikipedia.org/wiki/2020_United_States_Senate_election_in_New_Hampshire"
+      },
+      "pres2024": {
+        "D": 50.65,
+        "R": 47.87,
+        "marginRminusD": -2.78,
+        "source": "https://en.wikipedia.org/wiki/2024_United_States_presidential_election_in_New_Hampshire"
+      },
+      "forecast": {
+        "polymarket": {
+          "source": "Polymarket (gamma-api.polymarket.com, event slug new-hampshire-senate-election-winner; \"Yes\" outcome price = implied probability)",
+          "url": "https://polymarket.com/event/new-hampshire-senate-election-winner",
+          "retrieved": "2026-10-28T11:10:28Z",
+          "prices": {
+            "Chris Pappas (D)": 0.895,
+            "John E. Sununu (R)": 0.1
+          }
+        },
+        "kalshi": {
+          "source": "Kalshi public API (api.elections.kalshi.com, event SENATENH-26; last traded \"Yes\" price in $ = implied probability; sides may not sum to 1)",
+          "url": "https://kalshi.com/markets/senatenh",
+          "retrieved": "2026-10-28T11:10:45Z",
+          "prices": {
+            "John E. Sununu": 0.13,
+            "Chris Pappas": 0.89
+          }
+        },
+        "silverBulletin": null,
+        "silverBulletinNote": "Silver Bulletin Senate model probabilities are paywalled (page updated Oct 27, 2026); not retrieved.",
+        "raceToTheWH": null,
+        "economist": null
+      },
+      "sources": [
+        {
+          "what": "nominees, ratings, polls, aggregates, fundraising",
+          "url": "https://en.wikipedia.org/wiki/2026_United_States_Senate_election_in_New_Hampshire",
+          "revisionId": 1382247288,
+          "retrieved": "2026-10-28"
+        }
+      ]
+    },
+    {
+      "state": "Georgia",
+      "postal": "GA",
+      "special": false,
+      "incumbent": {
+        "name": "Jon Ossoff",
+        "party": "D",
+        "running": true
+      },
+      "openSeat": false,
+      "incumbentNote": null,
+      "candidates": {
+        "D": "Jon Ossoff",
+        "R": "Mike Collins",
+        "others": []
+      },
+      "ratings": {
+        "cook": {
+          "rating": "Likely D",
+          "asOf": "2026-10-20"
+        },
+        "sabato": {
+          "rating": "Likely D",
+          "asOf": "2026-10-14"
+        },
+        "insideElections": {
+          "rating": "Lean D",
+          "asOf": "2026-10-15"
+        },
+        "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_election_in_Georgia (Predictions table)",
+        "allListed": {
+          "CBS News": {
+            "rating": "Lean D",
+            "asOf": "2026-10-17"
+          },
+          "The Cook Political Report": {
+            "rating": "Likely D",
+            "asOf": "2026-10-20"
+          },
+          "Decision Desk HQ": {
+            "rating": "Likely D",
+            "asOf": "2026-10-22"
+          },
+          "The Economist": {
+            "rating": "Likely D",
+            "asOf": "2026-10-21"
+          },
+          "FiftyPlusOne": {
+            "rating": "Safe D",
+            "asOf": "2026-10-22"
+          },
+          "Fox News": {
+            "rating": "Likely D",
+            "asOf": "2026-10-20"
+          },
+          "Inside Elections": {
+            "rating": "Lean D",
+            "asOf": "2026-10-15"
+          },
+          "MS NOW": {
+            "rating": "Lean D",
+            "asOf": "2026-10-12"
+          },
+          "NBC News": {
+            "rating": "Likely D",
+            "asOf": "2026-10-22"
+          },
+          "RealClearPolitics": {
+            "rating": "Likely D",
+            "asOf": "2026-10-25"
+          },
+          "Sabato's Crystal Ball": {
+            "rating": "Likely D",
+            "asOf": "2026-10-14"
+          },
+          "Silver Bulletin": {
+            "rating": "Solid D",
+            "asOf": "2026-10-22"
+          },
+          "Split Ticket": {
+            "rating": "Safe D",
+            "asOf": "2026-10-22"
+          }
+        }
+      },
+      "currentAverage": {
+        "source": "Silver Bulletin (as transcribed in Wikipedia \"Aggregate polls\" table)",
+        "D": 51.3,
+        "R": 42.4,
+        "pollsThrough": "through October 17, 2026",
+        "updated": "2026-10-20"
+      },
+      "otherAverages": [
+        {
+          "source": "270toWin",
+          "D": 52.0,
+          "R": 43.6,
+          "datesAdministered": "September 15 – October 20, 2026",
+          "updated": "October 21, 2026"
+        },
+        {
+          "source": "Decision Desk HQ",
+          "D": 51.5,
+          "R": 43.7,
+          "datesAdministered": "through October 20, 2026",
+          "updated": "October 21, 2026"
+        },
+        {
+          "source": "FiftyPlusOne",
+          "D": 51.7,
+          "R": 43.1,
+          "datesAdministered": "through October 20, 2026",
+          "updated": "October 21, 2026"
+        },
+        {
+          "source": "RealClearPolitics",
+          "D": 52.0,
+          "R": 43.4,
+          "datesAdministered": "September 15 – October 17, 2026",
+          "updated": "October 20, 2026"
+        },
+        {
+          "source": "Silver Bulletin",
+          "D": 51.3,
+          "R": 42.4,
+          "datesAdministered": "through October 17, 2026",
+          "updated": "October 20, 2026"
+        }
+      ],
+      "trend": {
+        "method": "Plain monthly mean of head-to-head polls listed on Wikipedia, one entry per poll (likely-voter version preferred, else first-listed variant), bucketed by field end date; includes partisan/sponsored polls and pre-nomination hypothetical match-ups of these two candidates; not an aggregator average.",
+        "points": [
+          {
+            "month": "2026-06",
+            "D": 51.5,
+            "R": 43.0,
+            "nPolls": 2
+          },
+          {
+            "month": "2026-07",
+            "D": 52.0,
+            "R": 43.0,
+            "nPolls": 1
+          },
+          {
+            "month": "2026-08",
+            "D": 50.0,
+            "R": 43.0,
+            "nPolls": 1
+          },
+          {
+            "month": "2026-09",
+            "D": 50.3,
+            "R": 42.3,
+            "nPolls": 6
+          },
+          {
+            "month": "2026-10",
+            "D": 52.0,
+            "R": 42.8,
+            "nPolls": 5
+          }
+        ]
+      },
+      "polls": [
+        {
+          "pollster": "Echelon Insights (R)",
+          "dates": "October 16–23, 2026",
+          "endDate": "2026-10-23",
+          "sampleSize": 508,
+          "population": "LV",
+          "moe": 5.2,
+          "D": 55.0,
+          "R": 40.0
+        },
+        {
+          "pollster": "ActiVote",
+          "dates": "October 6–20, 2026",
+          "endDate": "2026-10-20",
+          "sampleSize": 400,
+          "population": "LV",
+          "moe": 4.9,
+          "D": 54.0,
+          "R": 46.0
+        },
+        {
+          "pollster": "Quantus Insights (R)",
+          "dates": "October 15–17, 2026",
+          "endDate": "2026-10-17",
+          "sampleSize": 755,
+          "population": "LV",
+          "moe": 3.8,
+          "D": 52.0,
+          "R": 45.0
+        },
+        {
+          "pollster": "University of Georgia School of Public and International Affairs",
+          "dates": "October 7–15, 2026",
+          "endDate": "2026-10-15",
+          "sampleSize": 1000,
+          "population": "LV",
+          "moe": 3.1,
+          "D": 48.0,
+          "R": 40.0
+        },
+        {
+          "pollster": "Trafalgar Group (R)",
+          "dates": "October 7–9, 2026",
+          "endDate": "2026-10-09",
+          "sampleSize": 1101,
+          "population": "LV",
+          "moe": 2.9,
+          "D": 51.0,
+          "R": 43.0
+        },
+        {
+          "pollster": "InsiderAdvantage (R)",
+          "dates": "September 22–23, 2026",
+          "endDate": "2026-09-23",
+          "sampleSize": 1200,
+          "population": "LV",
+          "moe": 4.0,
+          "D": 50.0,
+          "R": 42.0
+        },
+        {
+          "pollster": "Big Data Poll (R)",
+          "dates": "September 21–23, 2026",
+          "endDate": "2026-09-23",
+          "sampleSize": 678,
+          "population": "LV",
+          "moe": 4.0,
+          "D": 52.0,
+          "R": 41.0
+        },
+        {
+          "pollster": "YouGov",
+          "dates": "September 15–18, 2026",
+          "endDate": "2026-09-18",
+          "sampleSize": 3301,
+          "population": "LV",
+          "moe": 2.8,
+          "D": 52.0,
+          "R": 42.0
+        }
+      ],
+      "money": {
+        "source": "FEC via Wikipedia \"Fundraising\" table (campaign finance reports as of October 14, 2026, i.e. FEC pre-general report coverage end)",
+        "asOf": "2026-10-14",
+        "candidates": [
+          {
+            "candidate": "Jon Ossoff (D)",
+            "totalRaised": 136610982,
+            "totalSpent": 125808380,
+            "cashOnHand": 15134336
+          },
+          {
+            "candidate": "Mike Collins (R)",
+            "totalRaised": 10679277,
+            "totalSpent": 10178766,
+            "cashOnHand": 1103682
+          }
+        ]
+      },
+      "previousResult": {
+        "year": 2020,
+        "D": 50.61,
+        "R": 49.39,
+        "note": "January 5, 2021 runoff (first round Nov 3, 2020: Perdue 49.73, Ossoff 47.95)",
+        "source": "https://en.wikipedia.org/wiki/2020–21_United_States_Senate_election_in_Georgia"
+      },
+      "pres2024": {
+        "D": 48.53,
+        "R": 50.73,
+        "marginRminusD": 2.2,
+        "source": "https://en.wikipedia.org/wiki/2024_United_States_presidential_election_in_Georgia"
+      },
+      "forecast": {
+        "polymarket": {
+          "source": "Polymarket (gamma-api.polymarket.com, event slug georgia-senate-election-winner; \"Yes\" outcome price = implied probability)",
+          "url": "https://polymarket.com/event/georgia-senate-election-winner",
+          "retrieved": "2026-10-28T11:10:28Z",
+          "prices": {
+            "Jon Ossoff (D)": 0.959,
+            "Mike Collins (R)": 0.0405
+          }
+        },
+        "kalshi": {
+          "source": "Kalshi public API (api.elections.kalshi.com, event SENATEGA-26; last traded \"Yes\" price in $ = implied probability; sides may not sum to 1)",
+          "url": "https://kalshi.com/markets/senatega",
+          "retrieved": "2026-10-28T11:10:45Z",
+          "prices": {
+            "Mike Collins": 0.052,
+            "Jon Ossoff": 0.95
+          }
+        },
+        "silverBulletin": null,
+        "silverBulletinNote": "Silver Bulletin Senate model probabilities are paywalled (page updated Oct 27, 2026); not retrieved.",
+        "raceToTheWH": null,
+        "economist": null
+      },
+      "sources": [
+        {
+          "what": "nominees, ratings, polls, aggregates, fundraising",
+          "url": "https://en.wikipedia.org/wiki/2026_United_States_Senate_election_in_Georgia",
+          "revisionId": 1382267810,
+          "retrieved": "2026-10-28"
+        }
+      ]
+    },
+    {
+      "state": "North Carolina",
+      "postal": "NC",
+      "special": false,
+      "incumbent": {
+        "name": "Thom Tillis",
+        "party": "R",
+        "running": false
+      },
+      "openSeat": true,
+      "incumbentNote": "Tillis retired (open seat).",
+      "candidates": {
+        "D": "Roy Cooper",
+        "R": "Michael Whatley",
+        "others": []
+      },
+      "ratings": {
+        "cook": {
+          "rating": "Likely D (flip)",
+          "asOf": "2026-10-20"
+        },
+        "sabato": {
+          "rating": "Likely D (flip)",
+          "asOf": "2026-10-27"
+        },
+        "insideElections": {
+          "rating": "Lean D (flip)",
+          "asOf": "2026-10-15"
+        },
+        "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_election_in_North_Carolina (Predictions table)",
+        "allListed": {
+          "CBS News": {
+            "rating": "Lean D (flip)",
+            "asOf": "2026-10-17"
+          },
+          "The Cook Political Report": {
+            "rating": "Likely D (flip)",
+            "asOf": "2026-10-20"
+          },
+          "Decision Desk HQ": {
+            "rating": "Likely D (flip)",
+            "asOf": "2026-10-22"
+          },
+          "The Economist": {
+            "rating": "Likely D (flip)",
+            "asOf": "2026-10-21"
+          },
+          "FiftyPlusOne": {
+            "rating": "Likely D (flip)",
+            "asOf": "2026-10-22"
+          },
+          "Fox News": {
+            "rating": "Likely D (flip)",
+            "asOf": "2026-10-20"
+          },
+          "Inside Elections": {
+            "rating": "Lean D (flip)",
+            "asOf": "2026-10-15"
+          },
+          "MS NOW": {
+            "rating": "Lean D (flip)",
+            "asOf": "2026-10-12"
+          },
+          "NBC News": {
+            "rating": "Likely D (flip)",
+            "asOf": "2026-10-22"
+          },
+          "RealClearPolitics": {
+            "rating": "Likely D (flip)",
+            "asOf": "2026-10-12"
+          },
+          "Sabato's Crystal Ball": {
+            "rating": "Likely D (flip)",
+            "asOf": "2026-10-27"
+          },
+          "Silver Bulletin": {
+            "rating": "Solid D (flip)",
+            "asOf": "2026-10-22"
+          },
+          "Split Ticket": {
+            "rating": "Safe D (flip)",
+            "asOf": "2026-10-22"
+          }
+        }
+      },
+      "currentAverage": {
+        "source": "Silver Bulletin (as transcribed in Wikipedia \"Aggregate polls\" table)",
+        "D": 51.7,
+        "R": 41.9,
+        "pollsThrough": "through October 25, 2026",
+        "updated": "2026-10-26"
+      },
+      "otherAverages": [
+        {
+          "source": "270toWin",
+          "D": 52.7,
+          "R": 41.3,
+          "datesAdministered": "September 29 – October 25, 2026",
+          "updated": "Octobe 26, 2026"
+        },
+        {
+          "source": "Decision Desk HQ",
+          "D": 51.4,
+          "R": 41.9,
+          "datesAdministered": "through October 25, 2026",
+          "updated": "October 26, 2026"
+        },
+        {
+          "source": "FiftyPlusOne",
+          "D": 51.6,
+          "R": 41.9,
+          "datesAdministered": "through October 25, 2026",
+          "updated": "October 26, 2026"
+        },
+        {
+          "source": "RealClearPolitics",
+          "D": 50.8,
+          "R": 40.5,
+          "datesAdministered": "September 27 – October 25, 2026",
+          "updated": "October 26, 2026"
+        },
+        {
+          "source": "Silver Bulletin",
+          "D": 51.7,
+          "R": 41.9,
+          "datesAdministered": "through October 25, 2026",
+          "updated": "October 26, 2026"
+        }
+      ],
+      "trend": {
+        "method": "Plain monthly mean of head-to-head polls listed on Wikipedia, one entry per poll (likely-voter version preferred, else first-listed variant), bucketed by field end date; includes partisan/sponsored polls and pre-nomination hypothetical match-ups of these two candidates; not an aggregator average.",
+        "points": [
+          {
+            "month": "2026-06",
+            "D": 49.0,
+            "R": 38.5,
+            "nPolls": 2
+          },
+          {
+            "month": "2026-07",
+            "D": 51.3,
+            "R": 43.3,
+            "nPolls": 3
+          },
+          {
+            "month": "2026-08",
+            "D": 50.2,
+            "R": 41.2,
+            "nPolls": 5
+          },
+          {
+            "month": "2026-09",
+            "D": 49.1,
+            "R": 39.7,
+            "nPolls": 11
+          },
+          {
+            "month": "2026-10",
+            "D": 51.5,
+            "R": 41.0,
+            "nPolls": 8
+          }
+        ]
+      },
+      "polls": [
+        {
+          "pollster": "Quantus Insights (R)",
+          "dates": "October 24–25, 2026",
+          "endDate": "2026-10-25",
+          "sampleSize": 722,
+          "population": "LV",
+          "moe": 4.0,
+          "D": 51.0,
+          "R": 43.0
+        },
+        {
+          "pollster": "Harper Polling (R)",
+          "dates": "October 18–20, 2026",
+          "endDate": "2026-10-20",
+          "sampleSize": 600,
+          "population": "LV",
+          "moe": 4.0,
+          "D": 49.0,
+          "R": 39.0
+        },
+        {
+          "pollster": "ActiVote",
+          "dates": "October 8–20, 2026",
+          "endDate": "2026-10-20",
+          "sampleSize": 400,
+          "population": "LV",
+          "moe": 4.9,
+          "D": 57.0,
+          "R": 43.0
+        },
+        {
+          "pollster": "SurveyUSA",
+          "dates": "October 7–11, 2026",
+          "endDate": "2026-10-11",
+          "sampleSize": 643,
+          "population": "LV",
+          "moe": 5.0,
+          "D": 54.0,
+          "R": 40.0
+        },
+        {
+          "pollster": "Trafalgar Group (R)",
+          "dates": "October 8–10, 2026",
+          "endDate": "2026-10-10",
+          "sampleSize": 1091,
+          "population": "LV",
+          "moe": 2.9,
+          "D": 49.0,
+          "R": 41.0
+        },
+        {
+          "pollster": "Elon University/YouGov",
+          "dates": "September 29 – October 8, 2026",
+          "endDate": "2026-10-08",
+          "sampleSize": 561,
+          "population": "LV",
+          "moe": 4.9,
+          "D": 52.0,
+          "R": 39.0
+        },
+        {
+          "pollster": "Change Research (D)",
+          "dates": "October 1–7, 2026",
+          "endDate": "2026-10-07",
+          "sampleSize": 829,
+          "population": "LV",
+          "moe": 3.7,
+          "D": 50.0,
+          "R": 40.0
+        },
+        {
+          "pollster": "East Carolina University",
+          "dates": "September 30 – October 3, 2026",
+          "endDate": "2026-10-03",
+          "sampleSize": 810,
+          "population": "LV",
+          "moe": 4.0,
+          "D": 50.0,
+          "R": 43.0
+        }
+      ],
+      "money": {
+        "source": "FEC via Wikipedia \"Fundraising\" table (campaign finance reports as of October 14, 2026, i.e. FEC pre-general report coverage end)",
+        "asOf": "2026-10-14",
+        "candidates": [
+          {
+            "candidate": "Roy Cooper (D)",
+            "totalRaised": 49585341,
+            "totalSpent": 40496482,
+            "cashOnHand": 9088860
+          },
+          {
+            "candidate": "Michael Whatley (R)",
+            "totalRaised": 13668468,
+            "totalSpent": 12766229,
+            "cashOnHand": 902238
+          },
+          {
+            "candidate": "Michael Dublin (G)",
+            "totalRaised": 28231,
+            "totalSpent": 26976,
+            "cashOnHand": 2996
+          },
+          {
+            "candidate": "Shannon Bray (L)",
+            "totalRaised": 0,
+            "totalSpent": 0,
+            "cashOnHand": 0
+          }
+        ]
+      },
+      "previousResult": {
+        "year": 2020,
+        "D": 46.94,
+        "R": 48.69,
+        "source": "https://en.wikipedia.org/wiki/2020_United_States_Senate_election_in_North_Carolina"
+      },
+      "pres2024": {
+        "D": 47.65,
+        "R": 50.86,
+        "marginRminusD": 3.21,
+        "source": "https://en.wikipedia.org/wiki/2024_United_States_presidential_election_in_North_Carolina"
+      },
+      "forecast": {
+        "polymarket": {
+          "source": "Polymarket (gamma-api.polymarket.com, event slug north-carolina-senate-election-winner; \"Yes\" outcome price = implied probability)",
+          "url": "https://polymarket.com/event/north-carolina-senate-election-winner",
+          "retrieved": "2026-10-28T11:10:28Z",
+          "prices": {
+            "Roy Cooper (D)": 0.971,
+            "Michael Whatley (R)": 0.028
+          }
+        },
+        "kalshi": {
+          "source": "Kalshi public API (api.elections.kalshi.com, event SENATENC-26; last traded \"Yes\" price in $ = implied probability; sides may not sum to 1)",
+          "url": "https://kalshi.com/markets/senatenc",
+          "retrieved": "2026-10-28T11:10:45Z",
+          "prices": {
+            "Michael Whatley": 0.036,
+            "Roy Cooper": 0.965
+          }
+        },
+        "silverBulletin": null,
+        "silverBulletinNote": "Silver Bulletin Senate model probabilities are paywalled (page updated Oct 27, 2026); not retrieved.",
+        "raceToTheWH": null,
+        "economist": null
+      },
+      "sources": [
+        {
+          "what": "nominees, ratings, polls, aggregates, fundraising",
+          "url": "https://en.wikipedia.org/wiki/2026_United_States_Senate_election_in_North_Carolina",
+          "revisionId": 1382345721,
+          "retrieved": "2026-10-28"
+        }
+      ]
+    },
+    {
+      "state": "Mississippi",
+      "postal": "MS",
+      "special": false,
+      "incumbent": {
+        "name": "Cindy Hyde-Smith",
+        "party": "R",
+        "running": true
+      },
+      "openSeat": false,
+      "incumbentNote": null,
+      "candidates": {
+        "D": "Scott Colom",
+        "R": "Cindy Hyde-Smith",
+        "others": [
+          {
+            "name": "Ty Pinkins",
+            "party": "I"
+          }
+        ]
+      },
+      "ratings": {
+        "cook": {
+          "rating": "Likely R",
+          "asOf": "2026-10-20"
+        },
+        "sabato": {
+          "rating": "Likely R",
+          "asOf": "2026-10-14"
+        },
+        "insideElections": {
+          "rating": "Solid R",
+          "asOf": "2026-10-15"
+        },
+        "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_election_in_Mississippi (Predictions table)",
+        "allListed": {
+          "The Cook Political Report": {
+            "rating": "Likely R",
+            "asOf": "2026-10-20"
+          },
+          "Decision Desk HQ": {
+            "rating": "Likely R",
+            "asOf": "2026-10-22"
+          },
+          "The Economist": {
+            "rating": "Likely R",
+            "asOf": "2026-10-21"
+          },
+          "FiftyPlusOne": {
+            "rating": "Safe R",
+            "asOf": "2026-10-22"
+          },
+          "Fox News": {
+            "rating": "Likely R",
+            "asOf": "2026-10-27"
+          },
+          "Inside Elections": {
+            "rating": "Solid R",
+            "asOf": "2026-10-15"
+          },
+          "NBC News": {
+            "rating": "Likely R",
+            "asOf": "2026-10-22"
+          },
+          "RealClearPolitics": {
+            "rating": "Likely R",
+            "asOf": "2026-10-26"
+          },
+          "Sabato's Crystal Ball": {
+            "rating": "Likely R",
+            "asOf": "2026-10-14"
+          },
+          "Silver Bulletin": {
+            "rating": "Solid R",
+            "asOf": "2026-10-22"
+          },
+          "Split Ticket": {
+            "rating": "Safe R",
+            "asOf": "2026-10-22"
+          }
+        }
+      },
+      "currentAverage": null,
+      "otherAverages": [],
+      "trend": {
+        "method": "Plain monthly mean of head-to-head polls listed on Wikipedia, one entry per poll (likely-voter version preferred, else first-listed variant), bucketed by field end date; includes partisan/sponsored polls and pre-nomination hypothetical match-ups of these two candidates; not an aggregator average.",
+        "points": [
+          {
+            "month": "2026-06",
+            "D": null,
+            "R": null,
+            "nPolls": 0
+          },
+          {
+            "month": "2026-07",
+            "D": null,
+            "R": null,
+            "nPolls": 0
+          },
+          {
+            "month": "2026-08",
+            "D": 38.0,
+            "R": 44.0,
+            "nPolls": 1
+          },
+          {
+            "month": "2026-09",
+            "D": null,
+            "R": null,
+            "nPolls": 0
+          },
+          {
+            "month": "2026-10",
+            "D": 40.0,
+            "R": 43.0,
+            "nPolls": 1
+          }
+        ]
+      },
+      "polls": [
+        {
+          "pollster": "Change Research (D)",
+          "dates": "October 21–22, 2026",
+          "endDate": "2026-10-22",
+          "sampleSize": 842,
+          "population": "LV",
+          "moe": 3.5,
+          "D": 40.0,
+          "R": 43.0
+        },
+        {
+          "pollster": "Data for Progress (D)",
+          "dates": "August 5–15, 2026",
+          "endDate": "2026-08-15",
+          "sampleSize": 1018,
+          "population": "LV",
+          "moe": 3.0,
+          "D": 38.0,
+          "R": 44.0
+        }
+      ],
+      "money": {
+        "source": "FEC via Wikipedia \"Fundraising\" table (campaign finance reports as of October 14, 2026, i.e. FEC pre-general report coverage end)",
+        "asOf": "2026-10-14",
+        "candidates": [
+          {
+            "candidate": "Cindy Hyde-Smith (R)",
+            "totalRaised": 6279659,
+            "totalSpent": 5045478,
+            "cashOnHand": 1395724
+          },
+          {
+            "candidate": "Scott Colom (D)",
+            "totalRaised": 4400890,
+            "totalSpent": 3382173,
+            "cashOnHand": 1018717
+          },
+          {
+            "candidate": "Ty Pinkins (I)",
+            "totalRaised": 104311,
+            "totalSpent": 105063,
+            "cashOnHand": 4863
+          }
+        ]
+      },
+      "previousResult": {
+        "year": 2020,
+        "D": 44.13,
+        "R": 54.11,
+        "source": "https://en.wikipedia.org/wiki/2020_United_States_Senate_election_in_Mississippi"
+      },
+      "pres2024": {
+        "D": 38.0,
+        "R": 60.89,
+        "marginRminusD": 22.89,
+        "source": "https://en.wikipedia.org/wiki/2024_United_States_presidential_election_in_Mississippi"
+      },
+      "forecast": {
+        "polymarket": {
+          "source": "Polymarket (gamma-api.polymarket.com, event slug mississippi-senate-election-winner; \"Yes\" outcome price = implied probability)",
+          "url": "https://polymarket.com/event/mississippi-senate-election-winner",
+          "retrieved": "2026-10-28T11:10:28Z",
+          "prices": {
+            "Scott Colom (D)": 0.135,
+            "Cindy Hyde-Smith (R)": 0.865
+          }
+        },
+        "kalshi": {
+          "source": "Kalshi public API (api.elections.kalshi.com, event SENATEMS-26; last traded \"Yes\" price in $ = implied probability; sides may not sum to 1)",
+          "url": "https://kalshi.com/markets/senatems",
+          "retrieved": "2026-10-28T11:10:45Z",
+          "prices": {
+            "Cindy Hyde-Smith": 0.88,
+            "Scott Colom": 0.12
+          }
+        },
+        "silverBulletin": null,
+        "silverBulletinNote": "Silver Bulletin Senate model probabilities are paywalled (page updated Oct 27, 2026); not retrieved.",
+        "raceToTheWH": null,
+        "economist": null
+      },
+      "sources": [
+        {
+          "what": "nominees, ratings, polls, aggregates, fundraising",
+          "url": "https://en.wikipedia.org/wiki/2026_United_States_Senate_election_in_Mississippi",
+          "revisionId": 1382314180,
+          "retrieved": "2026-10-28"
+        }
+      ]
+    }
+  ],
+  "genericBallot": {
+    "source": "Silver Bulletin generic congressional ballot average (daily model series from the Datawrapper chart embedded at https://www.natesilver.net/p/generic-ballot-average-2026-nate-silver-bulletin-congress-polls, dataset https://datawrapper.dwcdn.net/rfiFi/4714/dataset.csv; page shows \"Updated October 26, 2026\")",
+    "retrieved": "2026-10-28T11:14:06Z",
+    "cadence": "1st and 15th of each month, plus latest model date",
+    "points": [
+      {
+        "date": "2026-01-01",
+        "D": 47.1,
+        "R": 42.3
+      },
+      {
+        "date": "2026-01-15",
+        "D": 47.0,
+        "R": 42.0
+      },
+      {
+        "date": "2026-02-01",
+        "D": 47.7,
+        "R": 42.1
+      },
+      {
+        "date": "2026-02-15",
+        "D": 47.7,
+        "R": 42.3
+      },
+      {
+        "date": "2026-03-01",
+        "D": 48.0,
+        "R": 42.5
+      },
+      {
+        "date": "2026-03-15",
+        "D": 47.8,
+        "R": 42.8
+      },
+      {
+        "date": "2026-04-01",
+        "D": 48.0,
+        "R": 42.5
+      },
+      {
+        "date": "2026-04-15",
+        "D": 48.0,
+        "R": 42.3
+      },
+      {
+        "date": "2026-05-01",
+        "D": 48.2,
+        "R": 42.3
+      },
+      {
+        "date": "2026-05-15",
+        "D": 48.2,
+        "R": 41.9
+      },
+      {
+        "date": "2026-06-01",
+        "D": 48.6,
+        "R": 41.5
+      },
+      {
+        "date": "2026-06-15",
+        "D": 48.0,
+        "R": 41.7
+      },
+      {
+        "date": "2026-07-01",
+        "D": 48.1,
+        "R": 41.9
+      },
+      {
+        "date": "2026-07-15",
+        "D": 48.0,
+        "R": 41.9
+      },
+      {
+        "date": "2026-08-01",
+        "D": 48.4,
+        "R": 41.9
+      },
+      {
+        "date": "2026-08-15",
+        "D": 48.2,
+        "R": 41.5
+      },
+      {
+        "date": "2026-09-01",
+        "D": 48.3,
+        "R": 41.6
+      },
+      {
+        "date": "2026-09-15",
+        "D": 49.1,
+        "R": 41.7
+      },
+      {
+        "date": "2026-10-01",
+        "D": 50.0,
+        "R": 41.1
+      },
+      {
+        "date": "2026-10-15",
+        "D": 50.0,
+        "R": 41.1
+      },
+      {
+        "date": "2026-10-27",
+        "D": 51.0,
+        "R": 42.2
+      }
+    ],
+    "crossCheck": {
+      "note": "Wikipedia 2026 House elections page aggregate table (updated Oct 27, 2026) lists Silver Bulletin R 42.2 / D 51.0, matching the latest point; other aggregators there: DDHQ D 50.8/R 43.0, FiftyPlusOne D 52.2/R 43.4, NBC D 52.0/R 43.0, RCP D 51.6/R 43.3 (Oct 9-26).",
+      "url": "https://en.wikipedia.org/wiki/2026_United_States_House_of_Representatives_elections"
+    }
+  },
+  "notes": [
+    "Scope: all 2026 Senate races Cook rates Toss-up/Lean/Likely as of Oct 20, 2026 (AK, GA, IA, KS, ME, MI, MN, MS, NE, NH, NC, OH, SC, TX), plus the Florida special, which Cook rates Solid R but Sabato, Inside Elections, and Silver Bulletin rate Likely R. The array is sorted by closeness of the Silver Bulletin average, and MS (no average) is last.",
+    "Primary data source: English Wikipedia race pages, retrieved 2026-10-28 (~11:05-11:20 UTC) and pinned by revisionId in each race's sources. Ratings, aggregator averages, polls, and fundraising were machine-parsed from those pages' wikitext tables and spot-checked by hand against the raw wikitext. Wikipedia is a secondary transcription, so re-check against the primary sources before publishing.",
+    "Ratings: Cook (dated Oct 20), Sabato (Oct 14, or Oct 27 for IA/NC/SC/FL), and Inside Elections (Oct 15) come from each page's Predictions table. Cook's own site returned 403. Cook's Oct 20 changes (MN Likely D to Lean D, SC Likely R to Lean R, MS Solid R to Likely R) and the Oct 6 changes (KS to Toss-up, NH to Lean D, NC to Likely D) were cross-checked against 270toWin and political.org coverage. Inside Elections uses 'Tilt' categories.",
+    "currentAverage is always Silver Bulletin as listed in Wikipedia's 'Aggregate polls' table. otherAverages carries 270toWin, DDHQ, FiftyPlusOne, RCP, etc. Averages do not include undecided/other, so D+R < 100. Alaska's Silver Bulletin figure is stale (updated Oct 8); its RCP/DDHQ rows were updated Oct 11-12. Mississippi has no aggregator average on Wikipedia, so its average is null.",
+    "trend values are NOT aggregator averages. They are plain monthly means computed here from the polls listed on Wikipedia: one entry per poll (LV version preferred, otherwise the first-listed variant), bucketed by field end date, partisan and sponsored polls included. Months with no polls are null. Some early-summer entries are pre-primary hypothetical match-ups (for example MI June-July, before El-Sayed was the nominee, and ME July). Maine's series starts in July, since Jackson became nominee July 25 after Platner withdrew. MS has only two polls since June.",
+    "polls: the 8 most recent distinct polls since June 1, 2026 for every race (MS has only 2). When a pollster published several versions (LV/RV, with/without leaners or third parties), the LV version is used, and among LV versions the first-listed one. Pollster labels keep Wikipedia's partisan tags, e.g. '(R)', '(D)'. sampleSize is null where Wikipedia lists '–' or TBA (e.g. Marist LV subsamples). moe is null where not listed.",
+    "Nebraska: there is no Democratic nominee. Polls, trend, and averages use key 'I' for independent Dan Osborn instead of 'D'.",
+    "Alaska: poll numbers are first-choice (first-past-the-post table) figures. The ballot has two Republicans named Dan Sullivan (incumbent Dan S. Sullivan and Dan J. Sullivan Jr.). Wikipedia also has a separate RCV-round table, not used here.",
+    "South Carolina: per Wikipedia, Sen. Lindsey Graham died July 11, 2026, and his sister Darline Graham was appointed and sworn in July 14 and won the Aug 25 special GOP runoff. Polymarket lists her as 'Darline Graham Nordone'. These are unusual facts, so verify them independently before publishing.",
+    "Texas: Cornyn lost the GOP primary runoff to Ken Paxton (Wikipedia says 63.8% for Paxton). Maine: Democratic nominee Graham Platner withdrew July 10 and Troy Jackson was chosen at the July 25 convention.",
+    "Fundraising: cumulative 2025-26 cycle receipts (totalRaised), disbursements, and cash on hand through Oct 14, 2026 (FEC pre-general report coverage), from Wikipedia's FEC-sourced tables. ME, TX, IA, and KS were cross-checked against the FEC API and matched. The other states could not be checked because the FEC DEMO_KEY rate limit was hit. Wikipedia tables omit some minor candidates.",
+    "previousResult: the last regular or special general election for the same seat. GA is the Jan 2021 runoff, OH and FL use 2022 (the seats now up in specials), and NE uses the 2024 special. AK 2020's 'D' is Al Gross, an independent who held the Democratic nomination. pres2024 margins are computed from Wikipedia infobox percentages (R% minus D%).",
+    "Forecasts: Polymarket prices were fetched 2026-10-28T11:10:28Z and Kalshi last-trade prices 2026-10-28T11:10:45-56Z, both via public APIs. These are market prices, not model probabilities, and Kalshi sides can sum to slightly more than 1. Silver Bulletin, Race to the WH, and Economist race-level probabilities were not retrieved (Silver Bulletin is paywalled, the others were not findable as text) and are null. A Newsweek snippet quoted Silver Bulletin figures (e.g. Brown 73.9% in OH, Jackson 70.6% in ME, Talarico 60.7% in TX) but its date was unclear, so those figures were omitted.",
+    "Generic ballot: daily Silver Bulletin model series (dem/rep columns) from the Datawrapper dataset behind natesilver.net's generic ballot page, sampled on the 1st and 15th of each month plus the latest date (2026-10-27: D 51.0, R 42.2). This matches Wikipedia's Oct 27 transcription. Values are rounded to 0.1. Other aggregators differ by about 1 point (see crossCheck).",
+    "Nothing here is estimated or invented. null means not found."
+  ]
+}

@@ -17,6 +17,8 @@ import { DynamicDrawUsage, InstancedBufferAttribute, type Mesh, type ShaderMater
 import type { RGBA } from '../types.ts';
 import type { PatternAttributes, PatternFill } from './pattern.ts';
 
+export { patternDotRadius, patternLineWidth } from './pattern-coverage.ts';
+
 /** Pattern attributes (per instance, or per vertex for fills), 4 floats each. */
 export const PATTERN_ATTRIBUTES = ['iPatStyle', 'iPatFg', 'iPatBg'] as const;
 

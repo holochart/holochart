@@ -34,6 +34,12 @@ const run = (figure: AnyFigure, r = registry()) => supplyDefaults(figure, r, qui
 const marker = (t: unknown) => (t as { marker: Record<string, unknown> }).marker;
 
 describe('template resolution & composition', () => {
+  it('uses the dark template for auto when there is no host media query', () => {
+    const r = registry().registerTemplate('holochart', dark).setDefaultTemplate('presentation');
+    expect(resolveTemplate('auto', r)).toEqual({ template: dark, missing: [] });
+    expect(validate([], { template: 'auto' }, r)).toEqual([]);
+  });
+
   it('resolves names, compositions, objects, null and the registry default', () => {
     const r = registry();
     expect(resolveTemplate('dark', r).template).toBe(dark);

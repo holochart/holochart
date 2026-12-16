@@ -14,7 +14,7 @@ import {
   type ObjectNode,
   type TraceDefaultsContext,
 } from '@mk7s/holochart-core';
-import { scatter } from '@mk7s/holochart-traces-basic';
+import { supplyScatterDefaults } from '@mk7s/holochart-traces-basic';
 import { scattergeoAttributes } from './attributes.ts';
 
 /**
@@ -87,7 +87,7 @@ export function supplyScattergeoDefaults(
   traceOut['_length'] = len;
   // Scatter reads the point count from `x` / `y`: give it arrays of the geo length.
   const points = new Array<undefined>(len);
-  scatter.supplyDefaults(
+  supplyScatterDefaults(
     traceIn,
     traceOut,
     restrictedContext(
@@ -97,11 +97,24 @@ export function supplyScattergeoDefaults(
       OWN_DEFAULTS,
     ),
   );
+  if (String(traceOut['mode']).includes('markers')) {
+    ctx.coerce('marker.angleref');
+    ctx.coerce('marker.standoff');
+  }
   // Holochart's own, and so not among scatter's line defaults: the height of the arcs on a globe.
   if (
     String(traceOut['mode'] ?? '')
       .split('+')
       .includes('lines')
-  )
+  ) {
     ctx.coerce('line.lift');
+    // Flow particles (V3-C2): coerced only when given, so they stay off.
+    const flow = ((traceIn['line'] ?? {}) as Record<string, unknown>)['flow'];
+    if (flow !== null && typeof flow === 'object') {
+      for (const key of ['count', 'speed', 'size', 'trail', 'opacity', 'time']) {
+        ctx.coerce(`line.flow.${key}`);
+      }
+      ctx.coerce('line.flow.color', (traceOut['line'] as { color?: string } | undefined)?.color);
+    }
+  }
 }

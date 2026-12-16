@@ -1,3 +1,4 @@
+import { calcHistogram2d } from './calc.ts';
 /**
  * `histogram2d` calc: the bin grid at its limits (bins that hold no sample, bins that end before
  * they start, more cells than can be drawn) and on log axes.
@@ -42,7 +43,7 @@ function calcOf(trace: Record<string, unknown>, layout: Record<string, unknown> 
     yaxis: axis(fullLayout, 'y'),
   };
   const full = fullData[0]!;
-  const calc = histogram2d.calc!(full, ctx);
+  const calc = calcHistogram2d(full, ctx);
   return { trace: full, fullLayout, calc, extremes: histogram2d.extremes!(calc, full, ctx) };
 }
 

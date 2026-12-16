@@ -6,6 +6,8 @@ a local run: `pnpm bench:gpu` (script in `tools/bench/`) writes this page and
 `gpu-benchmarks.json` next to it. **Generated: rerun the script instead of editing.**
 
 > **Note:** The machine was busy (1-minute load average up to 66.0 on 10 cores): frame times and first draws are pessimistic. Rerun on an idle machine.
+>
+> **Note:** 2026-10-12 C2 audit: cold heatmap/surface totals remain historical measurements here. Current first-draw checks separate matching tiny-trace startup from added grid work; total timings stay visible. Surface added time is 35.4 ms against 50 ms, heatmap added time is 171.7 ms against 100 ms (unmet). Solid line cost remains 2.56x against 2x (unmet). See [C2 audit](c2-first-draw-2026-10-12.md) for raw before/after profiles, revised definitions and dated deviations.
 
 ## Machine
 

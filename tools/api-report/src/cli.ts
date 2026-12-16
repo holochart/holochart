@@ -19,10 +19,9 @@
  * `window.Holochart`, read with the compiler: `GLOBALS`), and a check that the full bundle's export
  * list matches the tags of the packages it lists (`FULL_BUNDLE`), which fails both commands.
  *
- * API Extractor bundles its own TypeScript (5.9, ADR-015 "Alternatives"), older than the
- * repo's. It only has to parse declaration files, which TypeScript 6 writes in syntax 5.9 reads;
- * its "newer TypeScript" notice is printed once. Compiler errors it reports are printed, since
- * they would mean a declaration it could not read.
+ * API Extractor bundles its own TypeScript (ADR-015 "Alternatives"). Keep that engine aligned
+ * with the workspace compiler so it can parse the declarations the build emits. The CLI logs
+ * the mismatch notice once if the engine falls behind, and forwards compiler errors.
  */
 import {
   Extractor,
@@ -107,6 +106,35 @@ const GLOBALS: Readonly<Record<string, Readonly<Record<string, GlobalTypes>>>> =
   },
 };
 
+/** Optional ESM entry points with APIs independent of their package's main entry. */
+const SUBPATHS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  '@mk7s/holochart-render': {
+    geometry: 'dist/geometry.d.ts',
+    'line-geometry': 'dist/line-geometry.d.ts',
+    picking: 'dist/picking.d.ts',
+  },
+  '@mk7s/holochart-runtime': {
+    worker: 'dist/worker.d.ts',
+    view: 'dist/view.d.ts',
+    share: 'dist/share.d.ts',
+  },
+  '@mk7s/holochart-core': {
+    worker: 'dist/worker.d.ts',
+    share: 'dist/share.d.ts',
+    untrusted: 'dist/untrusted.d.ts',
+    diagnostics: 'dist/diagnostics.d.ts',
+  },
+  '@mk7s/holochart': {
+    decisiontree: 'dist/decisiontree.d.ts',
+    distributions: 'dist/distributions.d.ts',
+    element: 'dist/element.d.ts',
+    link: 'dist/link.d.ts',
+    map: 'dist/map.d.ts',
+    plotly: 'dist/plotly.d.ts',
+    share: 'dist/share.d.ts',
+  },
+};
+
 /**
  * The full bundle lists its exports by name (`packages/holochart/src/exports.ts`,
  * `exports-3d.ts`): everything the packages below export but their `@internal` plumbing. The
@@ -128,6 +156,7 @@ const FULL_BUNDLE: ListedBundle = {
   ],
   // How a partial bundle wires 2.5D bars; the full bundle does it itself.
   except: ['setBarExtruder', 'BarExtruder'],
+  subpaths: { '@mk7s/holochart-traces-stats': ['@mk7s/holochart/distributions'] },
 };
 
 /** What reading declarations needs of the compiler (as API Extractor is configured below). */
@@ -185,6 +214,18 @@ function publishedPackages(): Package[] {
       stability,
       publicNames: publicNames(readFileSync(entryPoint(dir), 'utf8')),
     });
+    for (const [subpath, file] of Object.entries(SUBPATHS[manifest.name] ?? {})) {
+      const subEntry = join(dir, file);
+      if (!existsSync(subEntry))
+        throw new Error(`${relative(ROOT, subEntry)} is missing: build packages first.`);
+      packages.push({
+        name: `${manifest.name}/${subpath}`,
+        dir,
+        entry: subEntry,
+        stability: 'experimental',
+        publicNames: publicNames(readFileSync(subEntry, 'utf8')),
+      });
+    }
     for (const [subpath, global] of Object.entries(GLOBALS[manifest.name] ?? {})) {
       packages.push({
         name: `${manifest.name}/${subpath}`,
@@ -370,7 +411,9 @@ function main(): void {
   if (unlisted.length > 0) {
     console.error(
       `\n${FULL_BUNDLE.name} and the packages it lists disagree (see api-reports/README.md):\n` +
-        unlisted.map((problem) => `  - ${problem}`).join('\n'),
+        unlisted.map((problem) => `  - ${problem}`).join('\n') +
+        '\nThe export lists are packages/holochart/src/exports.ts and exports-3d.ts; after fixing ' +
+        'them, run `pnpm api:report`.',
     );
     process.exitCode = 1;
   }

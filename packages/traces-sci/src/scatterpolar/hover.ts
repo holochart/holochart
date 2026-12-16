@@ -79,8 +79,11 @@ export function scatterpolarHoverPoints(
   // Domain queries are in overlay px from the bottom: `py + cy` is the figure height.
   const height = query.cy !== undefined ? query.py + query.cy : 0;
   const transform = subplotTransform(subplot, height);
-  const gx = query.px - transform.offsetX;
-  const gy = query.py - transform.offsetY;
+  const coordinates = query.frame?.id === subplot.id ? query.coordinates : undefined;
+  const radius = coordinates ? subplot.r2px(coordinates.r!) : 0;
+  const angle = coordinates ? subplot.c2g(coordinates.theta!) : 0;
+  const gx = coordinates ? radius * Math.cos(angle) : query.px - transform.offsetX;
+  const gy = coordinates ? radius * Math.sin(angle) : query.py - transform.offsetY;
   const flags = String(trace['hoveron'] ?? 'points').split('+');
   if (flags.includes('points')) {
     const found = scatter.hoverPoints!(

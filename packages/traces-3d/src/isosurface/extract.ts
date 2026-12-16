@@ -1,3 +1,4 @@
+import type { CalcScratch } from '@mk7s/holochart-runtime';
 /**
  * Isosurface extraction of `isosurface` and `volume` (plan E14.7, E14.8): a port of plotly.js
  * `isosurface/convert.js` `generateIsoMeshes`, so Plotly figures draw the same triangles.
@@ -100,10 +101,17 @@ const MAX_PASS = 3;
 
 /** A growable float64 column. */
 class Column {
-  data = new Float64Array(1024);
+  data: Float64Array;
+  readonly #scratch: CalcScratch | undefined;
+  constructor(scratch?: CalcScratch) {
+    this.#scratch = scratch;
+    this.data = scratch?.array(Float64Array, 1024, false) ?? new Float64Array(1024);
+  }
   push(v: number, at: number): void {
     if (at >= this.data.length) {
-      const next = new Float64Array(this.data.length * 2);
+      const next =
+        this.#scratch?.array(Float64Array, this.data.length * 2, false) ??
+        new Float64Array(this.data.length * 2);
       next.set(this.data);
       this.data = next;
     }
@@ -121,7 +129,11 @@ function between(a: XYZV, b: XYZV, r: number): XYZV {
 }
 
 /** Extract the iso mesh of `grid` (see the module comment). */
-export function extractIsoMesh(grid: IsoGrid, options: IsoMeshOptions): IsoMesh {
+export function extractIsoMesh(
+  grid: IsoGrid,
+  options: IsoMeshOptions,
+  scratch?: CalcScratch,
+): IsoMesh {
   const width = grid.xs.length;
   const height = grid.ys.length;
   const depth = grid.zs.length;
@@ -131,9 +143,9 @@ export function extractIsoMesh(grid: IsoGrid, options: IsoMeshOptions): IsoMesh 
   const vMin = options.isomin;
   const vMax = options.isomax;
 
-  const cols = [new Column(), new Column(), new Column(), new Column()];
+  const cols = [new Column(scratch), new Column(scratch), new Column(scratch), new Column(scratch)];
   let numVertices = 0;
-  let tri = new Uint32Array(3072);
+  let tri = scratch?.array(Uint32Array, 3072, false) ?? new Uint32Array(3072);
   let numFaces = 0;
   let groupStart = 0;
   /** Vertex of each grid point (-1: not added yet; the spaceframe's shared corners). */
@@ -159,7 +171,9 @@ export function extractIsoMesh(grid: IsoGrid, options: IsoMeshOptions): IsoMesh 
   }
 
   function gridPointVertex(q: number): number {
-    gridVertex ??= new Int32Array(grid.len).fill(-1);
+    gridVertex ??= (scratch?.array(Int32Array, grid.len, false) ?? new Int32Array(grid.len)).fill(
+      -1,
+    );
     let v = gridVertex[q]!;
     if (v < 0) gridVertex[q] = v = addVertex(point(q));
     return v;
@@ -176,7 +190,8 @@ export function extractIsoMesh(grid: IsoGrid, options: IsoMeshOptions): IsoMesh 
 
   function addFace(a: number, b: number, c: number): void {
     if (numFaces * 3 + 3 > tri.length) {
-      const next = new Uint32Array(tri.length * 2);
+      const next =
+        scratch?.array(Uint32Array, tri.length * 2, false) ?? new Uint32Array(tri.length * 2);
       next.set(tri);
       tri = next;
     }

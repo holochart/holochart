@@ -9,13 +9,7 @@ import {
   type LayoutInput,
   type TraceInput,
 } from '@mk7s/holochart-core';
-import {
-  createChart,
-  figureExportSource,
-  getChart,
-  type Chart,
-  type ChartOptions,
-} from './chart.ts';
+import { createChart, getChart, type Chart, type ChartOptions } from './chart.ts';
 import type {
   AnimateTarget,
   AnimationOptions,
@@ -236,7 +230,8 @@ function isElement(value: unknown): value is HTMLElement {
 
 /**
  * Plotly's `toImage`: render the chart in `el` — or a figure object (`{ data, layout, config }`),
- * drawn offscreen without a chart on the page — to an image. Resolves to a data URL. See
+ * drawn offscreen without a chart on the page — to an image. An array with `format: 'pptx'`
+ * makes one slide per figure. Resolves to a data URL. See
  * {@link Chart.toImage} for the options (`format`, `width`, `height`, `scale`, `transparent`).
  *
  * @example
@@ -246,14 +241,23 @@ function isElement(value: unknown): value is HTMLElement {
  * ```
  */
 export function toImage(
-  target: HTMLElement | FigureInput,
+  target: HTMLElement | FigureInput | readonly FigureInput[],
   options: ToImageOptions = {},
   chartOptions?: ChartOptions,
 ): Promise<string> {
   return call(() => {
     if (isElement(target)) return chartIn(target, 'toImage').toImage(options);
-    const source = figureExportSource(target, document, chartOptions);
-    return import('./export/image.ts').then((m) => m.renderImage(source, options));
+    if (Array.isArray(target)) {
+      return import('./export/image.ts').then((m) =>
+        m.renderDeckImages(
+          target.map((figure: FigureInput) => m.figureExportSource(figure, document, chartOptions)),
+          options,
+        ),
+      );
+    }
+    return import('./export/image.ts').then((m) =>
+      m.renderImage(m.figureExportSource(target as FigureInput, document, chartOptions), options),
+    );
   });
 }
 
@@ -268,7 +272,8 @@ export function downloadImage(
 ): Promise<string> {
   return call(() => {
     if (isElement(target)) return chartIn(target, 'downloadImage').downloadImage(options);
-    const source = figureExportSource(target, document, chartOptions);
-    return import('./export/image.ts').then((m) => m.downloadImage(source, options));
+    return import('./export/image.ts').then((m) =>
+      m.downloadImage(m.figureExportSource(target, document, chartOptions), options),
+    );
   });
 }

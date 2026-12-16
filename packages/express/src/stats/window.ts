@@ -75,7 +75,8 @@ const MS: Record<string, number> = {
 
 /** A pandas fixed-frequency offset (`'7D'`, `'1.5h'`, `'min'`) in ms. */
 export function offsetMs(text: string): number {
-  const match = /^\s*(\d+(?:\.\d+)?)?\s*(D|h|H|min|T|s|S|ms|L)\s*$/.exec(text);
+  // Trimmed first: `^\s*(\d+)?\s*` is ambiguous (quadratic) when the number is left out.
+  const match = /^(\d+(?:\.\d+)?)?\s*(D|h|H|min|T|s|S|ms|L)$/.exec(text.trim());
   const unit = match?.[2];
   if (!match || unit === undefined) {
     throw new Error(

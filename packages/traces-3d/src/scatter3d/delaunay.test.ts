@@ -1,6 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { delaunayTriangles } from './delaunay.ts';
+import { delaunayTriangles, type DelaunayStats } from './delaunay.ts';
 
 type Pt = [number, number];
 
@@ -66,10 +66,27 @@ function hullArea2Exact(pts: Pt[]): bigint {
 }
 
 /**
- * How far p is inside the circumcircle of the CCW triangle (a, b, c), relative to its scale:
- * > 0 inside, < 0 outside.
+ * The in-circle determinant of the CCW triangle (a, b, c) and p, exact (scaled by 2^320): > 0 with
+ * p inside the circumcircle, < 0 outside, 0 on it.
  */
-function inCircumcircle(a: Pt, b: Pt, c: Pt, p: Pt): number {
+function inCircleExact(a: Pt, b: Pt, c: Pt, p: Pt): bigint {
+  const [px, py] = [exact(p[0]), exact(p[1])];
+  const [ax, ay] = [exact(a[0]) - px, exact(a[1]) - py];
+  const [bx, by] = [exact(b[0]) - px, exact(b[1]) - py];
+  const [cx, cy] = [exact(c[0]) - px, exact(c[1]) - py];
+  const a2 = ax * ax + ay * ay;
+  const b2 = bx * bx + by * by;
+  const c2 = cx * cx + cy * cy;
+  return ax * (by * c2 - b2 * cy) - ay * (bx * c2 - b2 * cx) + a2 * (bx * cy - by * cx);
+}
+
+/**
+ * The same determinant in float64, computed as the triangulation computes it (coordinates
+ * relative to p), and its permanent: the same sum with every term's absolute value. The rounding
+ * error of the determinant is a few 2^-53 of the permanent (Shewchuk's bound for this sum is
+ * (10 + 96ε)ε with ε = 2^-53), whatever the scale of the points.
+ */
+function inCircleFloat(a: Pt, b: Pt, c: Pt, p: Pt): { det: number; permanent: number } {
   const ax = a[0] - p[0];
   const ay = a[1] - p[1];
   const bx = b[0] - p[0];
@@ -80,24 +97,64 @@ function inCircumcircle(a: Pt, b: Pt, c: Pt, p: Pt): number {
   const b2 = bx * bx + by * by;
   const c2 = cx * cx + cy * cy;
   const det = ax * (by * c2 - b2 * cy) - ay * (bx * c2 - b2 * cx) + a2 * (bx * cy - by * cx);
-  const scale = Math.max(a2, b2, c2) ** 2;
-  return scale === 0 ? 0 : det / scale;
+  const permanent =
+    (Math.abs(bx * cy) + Math.abs(by * cx)) * a2 +
+    (Math.abs(ax * cy) + Math.abs(ay * cx)) * b2 +
+    (Math.abs(ax * by) + Math.abs(ay * bx)) * c2;
+  return { det, permanent };
 }
 
-function circleDeterminant(a: Pt, b: Pt, c: Pt, p: Pt): bigint {
-  const x = exact(p[0]);
-  const y = exact(p[1]);
-  const [ax, ay] = [exact(a[0]) - x, exact(a[1]) - y];
-  const [bx, by] = [exact(b[0]) - x, exact(b[1]) - y];
-  const [cx, cy] = [exact(c[0]) - x, exact(c[1]) - y];
-  return (
-    (ax * ax + ay * ay) * (bx * cy - by * cx) +
-    (bx * bx + by * by) * (cx * ay - cy * ax) +
-    (cx * cx + cy * cy) * (ax * by - ay * bx)
-  );
+/**
+ * A float in-circle determinant within this fraction of its permanent (16ε, above the rounding
+ * bound of about 10ε) may have the wrong sign: there the triangulation needs its exact fallback.
+ */
+const IN_CIRCLE_ROUNDING = 2 ** -49;
+
+/** p strictly inside the circumcircle of the CCW triangle (a, b, c), decided exactly. */
+function insideCircumcircle(a: Pt, b: Pt, c: Pt, p: Pt): boolean {
+  return inCircleExact(a, b, c, p) > 0n;
 }
 
-/** Checks the triangulation of `pts` (finite, possibly duplicated) against its invariants. */
+/**
+ * Whether the float in-circle test can go wrong on these four points: their determinant is not 0
+ * (on a common circle either answer gives a Delaunay triangulation) but within rounding of it,
+ * relative to the permanent, for at least one choice of the point the others are measured from.
+ */
+function inCircleUnreliable(a: Pt, b: Pt, c: Pt, d: Pt): boolean {
+  const views: [Pt, Pt, Pt, Pt][] = [
+    [a, b, c, d],
+    [b, c, d, a],
+    [c, d, a, b],
+    [d, a, b, c],
+  ];
+  const floats = views.map((v) => inCircleFloat(...v));
+  if (floats.every((f) => Math.abs(f.det) > 2 * IN_CIRCLE_ROUNDING * f.permanent)) return false;
+  const det = inCircleExact(a, b, c, d);
+  if (det === 0n) return false;
+  const size = Number(det < 0n ? -det : det) / 2 ** 320;
+  return floats.some((f) => size <= IN_CIRCLE_ROUNDING * f.permanent);
+}
+
+/** Whether any four of the points make the float in-circle test unreliable. */
+function hasUnreliableInCircle(pts: Pt[]): boolean {
+  const n = pts.length;
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {
+      for (let k = j + 1; k < n; k++) {
+        for (let l = k + 1; l < n; l++) {
+          if (inCircleUnreliable(pts[i]!, pts[j]!, pts[k]!, pts[l]!)) return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
+/**
+ * Checks the triangulation of `pts` (finite, possibly duplicated) against its invariants, all
+ * exactly: counter-clockwise triangles that tile the convex hull, use every point once, and have
+ * empty circumcircles (the in-circle test falls back to exact arithmetic, so no input is excused).
+ */
 function checkTriangulation(pts: Pt[], tri: Uint32Array): void {
   expect(tri.length % 3).toBe(0);
   const first = new Map<string, number>();
@@ -125,7 +182,7 @@ function checkTriangulation(pts: Pt[], tri: Uint32Array): void {
     expect(a > 0n).toBe(true);
     area += a;
     for (const p of distinct) {
-      expect(inCircumcircle(pts[i]!, pts[j]!, pts[k]!, p)).toBeLessThan(1e-9);
+      expect(insideCircumcircle(pts[i]!, pts[j]!, pts[k]!, p), 'not Delaunay').toBe(false);
     }
   }
   // Every distinct point is a vertex, and the triangles tile the hull.
@@ -151,7 +208,7 @@ describe('delaunayTriangles', () => {
     checkTriangulation(pts, tri);
     for (const [a, b, c] of triangles(tri)) {
       for (const p of pts)
-        expect(circleDeterminant(pts[a]!, pts[b]!, pts[c]!, p)).toBeLessThanOrEqual(0n);
+        expect(inCircleExact(pts[a]!, pts[b]!, pts[c]!, p)).toBeLessThanOrEqual(0n);
     }
   });
 
@@ -304,7 +361,50 @@ describe('delaunayTriangles', () => {
     );
   });
 
-  it('random points: Delaunay, CCW, covering the hull (doubles, with non-finite entries)', () => {
+  it('random points: exactly Delaunay on a lattice in general position, at any power-of-two scale', () => {
+    // Coordinate differences below 2^12 keep every product of the float in-circle test exact (the
+    // determinant stays below 2^53), so there is nothing to excuse: no point may be inside a
+    // circumcircle. Unlike the small grid above, few of these points are collinear or co-circular.
+    const cell = fc.integer({ min: -2047, max: 2047 });
+    fc.assert(
+      fc.property(
+        fc.array(fc.tuple(cell, cell), { minLength: 3, maxLength: 60, size: 'max' }),
+        fc.integer({ min: -30, max: 30 }),
+        (cells, power) => {
+          const pts: Pt[] = cells.map(([i, j]) => [i * 2 ** power, j * 2 ** power]);
+          const tri = delaunayTriangles(
+            pts.map((p) => p[0]),
+            pts.map((p) => p[1]),
+          );
+          checkTriangulation(pts, tri);
+        },
+      ),
+      { numRuns: 300 },
+    );
+  });
+
+  it('random points: Delaunay on doubles in general position (rounded in-circle arithmetic)', () => {
+    // 27-bit coordinates: the float in-circle test rounds, but four of these points are almost
+    // never within its rounding of a common circle, so the check below is as strict as the exact
+    // one in practice (the arbitrary doubles of the next test mostly hold such a quadruple from
+    // about 10 points up, which excuses them).
+    const cell = fc.integer({ min: -(2 ** 26), max: 2 ** 26 }).map((i) => i / 2 ** 13);
+    fc.assert(
+      fc.property(
+        fc.array(fc.tuple(cell, cell), { minLength: 3, maxLength: 60, size: 'max' }),
+        (pts) => {
+          const tri = delaunayTriangles(
+            pts.map((p) => p[0]),
+            pts.map((p) => p[1]),
+          );
+          checkTriangulation(pts, tri);
+        },
+      ),
+      { numRuns: 300 },
+    );
+  });
+
+  it('random points: valid and Delaunay (doubles, with non-finite entries)', () => {
     const coord = fc.oneof(
       {
         weight: 20,
@@ -338,7 +438,41 @@ describe('delaunayTriangles', () => {
     );
   });
 
-  it('performance: 50k random points, 2n − h − 2 triangles', () => {
+  it('stays Delaunay where the float in-circle test answers wrongly (FC_SEED=330387662)', () => {
+    // The counterexample of that seed. Three points within 2e-5 of (−1000, 0) make a triangle
+    // 1e-8 of the data's size; tested against (0, −49.97…), 1000 away, its in-circle determinant
+    // is 1e-17 of its terms and the float test answers wrongly. A float-only test flipped to a
+    // sliver (1, 0, 5) whose circumcircle held points 4 and 6; the exact fallback does not.
+    const pts: Pt[] = [
+      [0, -49.97322957496018],
+      [-999.9999723657158, -0.000001000686015828478],
+      [-999.9999831634032, 0],
+      [0, -49.973427241195],
+      [0.000010132693716968788, 0],
+      [-999.9999923264223, 0],
+      [0, 0],
+    ];
+    const tri = delaunayTriangles(
+      pts.map((p) => p[0]),
+      pts.map((p) => p[1]),
+    );
+    expect(tri.length / 3).toBe(6);
+    expect(inCircleUnreliable(pts[5]!, pts[2]!, pts[1]!, pts[0]!)).toBe(true);
+    checkTriangulation(pts, tri);
+    // The reliability check is not vacuous: points in general position have no such quadruple.
+    expect(hasUnreliableInCircle(pts)).toBe(true);
+    expect(
+      hasUnreliableInCircle([
+        [0, 0],
+        [3.5, 0.25],
+        [1.25, 2.75],
+        [-2.5, 1.5],
+        [0.75, -3.25],
+      ]),
+    ).toBe(false);
+  });
+
+  it('complexity: 50k random points, 2n − h − 2 triangles, a bounded amount of work per point', () => {
     let seed = 12345;
     const rand = (): number => {
       seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -351,10 +485,19 @@ describe('delaunayTriangles', () => {
       u[i] = rand();
       v[i] = rand();
     }
-    const t0 = performance.now();
-    const tri = delaunayTriangles(u, v);
-    const ms = performance.now() - t0;
-    expect(ms).toBeLessThan(1000);
+    // Work counts instead of a wall-clock limit (this took ~50 ms against a limit of 1 s, and
+    // still timed out on a busy machine): they are the same on every run. Measured: 10.8 edge
+    // checks, 4.4 flips and 3.7 hull steps per point, growing by about a tenth per 4× the points
+    // (the sweep is O(n log n)). A hull hash that stops working costs √n ≈ 224 hull steps per
+    // point, and a sweep order that does, a walk for every point.
+    const stats: DelaunayStats = { edgeChecks: 0, flips: 0, hullSteps: 0, missed: 0, walkSteps: 0 };
+    const tri = delaunayTriangles(u, v, undefined, stats);
+    expect(stats.edgeChecks).toBeGreaterThan(3 * n);
+    expect(stats.edgeChecks).toBeLessThan(16 * n);
+    expect(stats.flips).toBeLessThan(7 * n);
+    expect(stats.hullSteps).toBeLessThan(6 * n);
+    expect(stats.missed).toBeLessThan(n / 1000);
+    expect(stats.walkSteps).toBeLessThan(n / 100);
 
     const pts: Pt[] = Array.from(u, (x, i) => [x, v[i]!]);
     let area = 0;

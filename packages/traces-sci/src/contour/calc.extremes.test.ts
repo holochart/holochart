@@ -29,6 +29,7 @@ function setup(trace: Record<string, unknown>) {
   };
   const t = fullData[0]!;
   const calc = contour.calc!(t, ctx);
+  if ('then' in calc) throw new Error('Default contour calc must remain synchronous');
   return {
     trace: t,
     fullLayout,

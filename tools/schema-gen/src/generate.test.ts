@@ -27,6 +27,7 @@ describe('generated files', async () => {
       'packages/traces-geo/src/generated/traces.ts',
       'packages/traces-graph/src/generated/traces.ts',
       'packages/traces-hier/src/generated/traces.ts',
+      'packages/traces-map/src/generated/traces.ts',
       'packages/traces-sci/src/generated/traces.ts',
       'packages/traces-stats/src/generated/traces.ts',
     ]);

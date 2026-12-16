@@ -1,0 +1,129 @@
+{
+  "date": "2026-10-12",
+  "scope": "C6 scatter3d axis-box clipping and C9 lazy drawing boundary; Track B/C remain incomplete",
+  "environment": "macOS M1 Max, Chromium SwiftShader; functional checks, not GPU timing evidence",
+  "implementation": {
+    "paths": [
+      "sprites",
+      "spheres",
+      "screen lines",
+      "dashed lines",
+      "tubes",
+      "ribbons",
+      "text",
+      "error bars",
+      "projections",
+      "surface fills"
+    ],
+    "fragmentBounds": "Reconstruct scene-world coordinates from fragment depth and the active GL viewport/camera; spheres use actual hit depth.",
+    "pickBounds": "The same shader wrapper binds GPU-pick materials and reconstructs coordinates using cropped pick cameras.",
+    "updates": "Scene aspect bounds update after range changes; tube/ribbon meshes use world-space MeshPrimitive bounds.",
+    "ownership": "Weak material/primitive bindings preserve and restore installed callbacks; asynchronous text materials bind after readiness.",
+    "drawingBoundary": "Scatter3d view and clipping load on demand alongside line/marker primitives. Runtime /view shares readiness among 3D, stats, hierarchy and finance.",
+    "scriptBridge": "Direct import and local value alias avoid an undefined external re-export binding in the classic add-on. Shared-export unit guard includes runtime /view.",
+    "projectionWalls": "Projection sprites clip along the two axes on their wall; their fixed wall axis is exempt so camera-facing quads remain complete. Distinct defines separate wall shader programs."
+  },
+  "verified": {
+    "axisCases": {
+      "passed": 17,
+      "spec": "tests/interaction/scene-clip.spec.ts",
+      "origins": [0, 1000000000000],
+      "ranges": ["normal", "reversed"],
+      "boundaryCameras": ["orthographic", "perspective"]
+    },
+    "resizeTranslucentCases": {
+      "passed": 2,
+      "paths": ["sprite", "sphere"],
+      "cameras": ["orthographic", "perspective"]
+    },
+    "scriptCases": {
+      "passed": 9,
+      "spec": "tests/bundle/iife-3d.spec.ts"
+    },
+    "types": "22 forced package checks; tooling and examples pass before alias fix; 3D recheck passes after fix",
+    "api": "22 reports match, including new experimental runtime /view entry",
+    "builds": 16,
+    "sizeGates": "all pass",
+    "visuals": {
+      "passed": 13,
+      "skipped": 2,
+      "baselineChanges": [
+        "scatter3d/spheres: geometry crossing axis bounds is clipped",
+        "scatter3d/text: labels crossing axis bounds are clipped"
+      ],
+      "projectionBaseline": "unchanged and passes after wall-axis correction"
+    },
+    "fullCoverage": {
+      "tests": 9179,
+      "files": 672,
+      "allConfiguredGates": "pass",
+      "total": {
+        "lines": 92.28,
+        "functions": 91.19,
+        "branches": 84.22,
+        "statements": 90.83
+      },
+      "runtimeLazyView": {
+        "lines": 100,
+        "functions": 90,
+        "branches": 95,
+        "statements": 100
+      },
+      "scatterClip": {
+        "lines": 98.85,
+        "functions": 100,
+        "branches": 85.71,
+        "statements": 97.97
+      }
+    },
+    "correctedBoundaryAndResizeCases": {
+      "passed": 4,
+      "outsideCriterion": "ray misses entire clip box, including the perspective sphere front surface"
+    },
+    "sourceInteractions": {
+      "fullRunPassed": 35,
+      "fullRunFailed": 1,
+      "failedProbeCorrectedInSeparateRun": true,
+      "families": [
+        "scatter3d hover/click/spikes/legend/annotations",
+        "camera orbit/zoom/pan/reset/touch",
+        "camera animation/interruption",
+        "axis clipping"
+      ]
+    },
+    "sceneTeardown": {
+      "passed": 2,
+      "modes": ["dedicated", "shared"],
+      "warmups": 3,
+      "measuredRounds": 2,
+      "spec": "tests/interaction/leak.spec.ts"
+    }
+  },
+  "sizesKB": {
+    "fullInitial": 521.32,
+    "scatterView": 9.58,
+    "graph3d": 230.12,
+    "mainIIFE": 699.47,
+    "addon3D": 115.53
+  },
+  "capsKB": {
+    "fullWorkingRoom": 528.65,
+    "fullCeiling": 560,
+    "scatterView": 10.25,
+    "graph3d": 230.25,
+    "mainIIFE": 700,
+    "addon3D": 116
+  },
+  "capChanges": "New view gate; graph3d 229.5\u2192230.25 and addon 115\u2192116 are dated in the append-only size ledger after dependency/loading trims.",
+  "pending": [],
+  "remaining": [
+    "culling",
+    "mesh LOD",
+    "adaptive pixel ratio",
+    "generic Points/Line picking",
+    "real-GPU FPS acceptance",
+    "other-browser verification"
+  ],
+  "probeCorrection": "Initial full source run passed 35/36. The perspective sphere outside probe projected at center depth could hit valid front-surface fragments. The corrected outside ray projects past the near box face and misses the whole clip volume.",
+  "evidenceDirectory": "docs/perf/c6-scatter-clipping-2026-10-12/"
+}

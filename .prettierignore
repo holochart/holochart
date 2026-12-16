@@ -3,8 +3,11 @@ coverage
 pnpm-lock.yaml
 packages/holochart-py/src/holochart/static/
 packages/holochart-py/THIRD_PARTY_NOTICES.md
-plan.md
+docs/planning/archive/
 tests/visual/__baselines__
+
+# Benchmark measurements are preserved as captured.
+docs/perf/
 # Generated docs (apps/docs/.gitignore)
 apps/docs/.vitepress/dist
 apps/docs/.vitepress/cache
@@ -38,3 +41,6 @@ apps/docs/.vitepress/rollback/
 apps/docs/.vitepress/generated/
 **/.pytest_cache/
 **/__pycache__/
+
+# The JSON Schema core profile, written by tools/schema-gen (core-profile-gen.ts)
+packages/export/src/core-profile.json

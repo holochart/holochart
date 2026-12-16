@@ -3,10 +3,8 @@ import type { WebGLRenderer } from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   acquireSharedRenderer,
-  dedicatedContextCount,
   presentedCanvas,
   SharedRenderer,
-  trackDedicatedContext,
   type SharedClient,
 } from './shared-renderer.ts';
 
@@ -213,22 +211,5 @@ describe('acquireSharedRenderer', () => {
     const next = acquireSharedRenderer({ antialias: true }, factory);
     expect(next).not.toBe(smooth);
     expect(factory).toHaveBeenCalledTimes(4);
-  });
-});
-
-describe('dedicated context count', () => {
-  it('counts roots with their own context and never goes below zero', () => {
-    const before = dedicatedContextCount();
-    trackDedicatedContext(1);
-    trackDedicatedContext(1);
-    expect(dedicatedContextCount()).toBe(before + 2);
-    trackDedicatedContext(-1);
-    trackDedicatedContext(-1);
-    expect(dedicatedContextCount()).toBe(before);
-    for (let i = 0; i <= before; i++) trackDedicatedContext(-1);
-    expect(dedicatedContextCount()).toBe(0);
-    // Leave the module as it was found.
-    for (let i = 0; i < before; i++) trackDedicatedContext(1);
-    expect(dedicatedContextCount()).toBe(before);
   });
 });

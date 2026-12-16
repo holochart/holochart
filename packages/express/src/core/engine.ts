@@ -8,7 +8,7 @@
 import { deepMerge } from '@mk7s/holochart-core';
 import { isMissing, plainValue } from '../data/table.ts';
 import type { ExpressFigure } from '../options.ts';
-import type { Args, ColumnKey } from './args.ts';
+import { formatVariable, type Args, type ColumnKey } from './args.ts';
 import { animationControls, fixAnimationRanges } from './animation.ts';
 import type { Config, GroupData, Grouper, TraceSpec } from './config.ts';
 import { configureAxes, layoutGrid, type Grid, type GridPlan } from './grid.ts';
@@ -40,6 +40,14 @@ const STYLE_OPTION: Record<string, { map: string; column: ColumnKey }> = {
 
 function makeMapping(args: Args, grouper: Grouper, continuousColor: boolean): Mapping {
   switch (grouper.variable) {
+    case 'wideSeries':
+      return {
+        grouper,
+        column: args.wide?.variable,
+        showInTraceName: true,
+        valMap: new Map(),
+        sequence: [],
+      };
     case 'animationFrame':
     case 'lineGroup':
       return {
@@ -304,7 +312,7 @@ function traceKwargs(
       const column = invertLabel(args, label);
       const how = column === undefined ? undefined : args.hoverFormats.get(column);
       if (how === false) continue;
-      lines.push(`${label}=${typeof how === 'string' ? value.replace('}', `${how}}`) : value}`);
+      lines.push(`${label}=${typeof how === 'string' ? formatVariable(value, how) : value}`);
     }
     patch['hovertemplate'] = `${header}${lines.join('<br>')}<extra></extra>`;
   }
@@ -348,6 +356,10 @@ export function buildFigure(args: Args, config: Config): ExpressFigure {
     args.cols.color !== undefined &&
     table.type(args.cols.color) === 'numeric';
   const mappings = config.groupers.map((g) => makeMapping(args, g, continuous));
+  // Explicit color still styles its own groups, but each wide series stays a separate trace.
+  if (args.wide && args.cols.color !== undefined && args.cols.color !== args.wide.variable) {
+    mappings.unshift(makeMapping(args, { variable: 'wideSeries' }, continuous));
+  }
 
   // Orders: `categoryOrders` first (all listed values), then first appearance (px).
   const orders = new Map<string, unknown[]>();

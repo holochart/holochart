@@ -1,0 +1,62 @@
+{
+  "date": "2026-10-12",
+  "scope": "C6 whole-trace frustum culling for shader-instanced cones and3D bars; full C6 incomplete",
+  "environment": "macOS M1 Max, Chromium SwiftShader; functional checks, not FPS acceptance",
+  "implementation": {
+    "baseline": "MeshPrimitive already uses geometry bounds and Three frustum culling; cone/bar disabled it because unit-template bounds excluded shader instance expansion",
+    "bounds": "Private RTC-local Box3/Sphere includes visible bar sizes and conservative cone anchor/radial envelope under nonuniform/reversed scale; hidden vectors/zero heights skipped",
+    "updates": "bar bounds rebuilt with instance buffers;cone bounds update on data,size,anchor andscale changes;unchanged transforms skip rescans",
+    "precision": "sphere radius padded1e-7 relatively for floating boundary comparisons;float64 origins remain in object transform",
+    "degenerate": "zero/nonfinite cone axis scales disable culling conservatively",
+    "picking": "proxy geometry shares instance bounds and source world matrix/frustum flag",
+    "sorting": "bounds independent of instance reorder"
+  },
+  "verified": {
+    "unitFocused": {
+      "tests": 43,
+      "files": 5,
+      "includes": "exact cone template vertices across anchors,reversed/aniso scales;hidden/zero instances;data/scale updates"
+    },
+    "browserClipAndPick": 21,
+    "rtcCulling": "both cone/bar return zero off-camera draw callbacks then resume inside, origins0/1e12,opaque/translucent",
+    "visuals": 10,
+    "scriptTests": 9,
+    "builds": 16,
+    "api": "22 reports match unchanged signatures",
+    "sizeGates": "all pass",
+    "types": "22 forced package typechecks,tooling/tests/examples and3D pass",
+    "lint": "pass",
+    "teardown": {
+      "passed": 2,
+      "modes": ["dedicated", "shared"],
+      "warmups": 3,
+      "rounds": 2
+    },
+    "fullCoverage": {
+      "tests": 9190,
+      "files": 675,
+      "allConfiguredGates": "pass",
+      "instanceBounds": {
+        "lines": 100,
+        "functions": 100,
+        "branches": 100,
+        "statements": 100
+      }
+    }
+  },
+  "sizesKB": {
+    "fullInitial": 522.58,
+    "graph3d": 230.96,
+    "mainIIFE": 699.99,
+    "addon3D": 116.29
+  },
+  "budgetChange": "addon116\u2192116.5kB dated for measured289-byteoverage;fullworkingroom528.65,graph3d231.25,main700unchanged",
+  "pending": [],
+  "limitations": [
+    "whole-trace bounds do not cull individual instances inside partially visible traces",
+    "cones use conservative radial envelopes",
+    "markers/lines and huge-mesh chunk culling remain",
+    "mesh LOD and2M-triangle integratedGPU30fps acceptance unverified"
+  ],
+  "evidenceDirectory": "docs/perf/c6-instance-culling-2026-10-12"
+}

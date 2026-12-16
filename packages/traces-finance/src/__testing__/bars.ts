@@ -17,7 +17,7 @@ import {
   type CalcContext,
   type CrossTraceContext,
   type SubplotInfo,
-  type TraceModule,
+  type SyncTraceModule,
   type TracePlotContext,
 } from '@mk7s/holochart-runtime';
 import { bar, scatter } from '@mk7s/holochart-traces-basic';
@@ -52,7 +52,7 @@ export function calcAll(
   const yaxis = axis(fullLayout, 'y', axes.y);
   const calcs: unknown[] = fullData.map((trace, index) => {
     const module = registry.core.getModule(trace.type) as
-      { calc?: TraceModule['calc'] } | undefined;
+      { calc?: SyncTraceModule['calc'] } | undefined;
     const ctx: CalcContext = { fullLayout, index, xaxis, yaxis };
     return trace.visible === true ? module?.calc?.(trace, ctx) : undefined;
   });

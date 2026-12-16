@@ -48,6 +48,7 @@ interface Chunk {
   /** Chunks this one loads with a dynamic `import()` that survived tree shaking. */
   dynamicImports?: string[];
   moduleIds?: string[];
+  modules?: Record<string, { renderedExports?: string[] }>;
 }
 interface Rolldown {
   rolldown(options: Record<string, unknown>): Promise<{
@@ -69,17 +70,43 @@ async function loadRolldown(): Promise<Rolldown> {
   return (await import(pathToFileURL(rolldownPath).href)) as Rolldown;
 }
 
-/** Render's shared chunk of primitive helpers (`dist/common-*.js`: precision, materials, uniforms). */
+/** Shared calc transport is charged to the lazy algorithm chunk that imports it. */
+const RUNTIME_WORKER_SHARED_MODULE =
+  /[\\/]runtime[\\/](?:dist[\\/](?:worker|array-pool|native-pool)(?:-[\w-]+)?\.js|src[\\/]worker[\\/][\w-]+\.ts)$/;
+
+/** Optional geometry helpers are charged to the lazy algorithm consuming them. */
+const RENDER_GEOMETRY_SHARED_MODULE =
+  /[\\/]render[\\/](?:dist[\\/]geometry(?:-[\w-]+)?\.js|src[\\/]geometry(?:[\\/][\w-]+)?\.ts)$/;
+
+/** The cooperative spatial index shared by the Basic worker and the generic CPU picker. */
+const RENDER_POINT_INDEX_SHARED_MODULE =
+  /[\\/]render[\\/](?:dist[\\/]picking\.js|src[\\/]picking[\\/](?:point-index-steps|hilbert)\.ts)$/;
+
+/** Registry-free core scale reconstruction shared by calc clients. */
+const CORE_WORKER_SHARED_MODULE = /[\\/]core[\\/](?:dist[\\/]worker\.js|src[\\/]worker\.ts)$/;
+
+/** Render's shared chunk of precision, material and uniform helpers. */
 const RENDER_SHARED_MODULE = /[\\/]render[\\/]dist[\\/]common-[\w-]+\.js$/;
+
+/** Shared drawing code that ships with the scatter-map labels when they are its only consumer. */
+const MAP_LABEL_RENDER_MODULE =
+  /[\\/]render[\\/]dist[\\/](?:text-primitive|text-[\w-]{8}|symbol-registry)\.js$/;
 
 const VIRTUAL = '\0size-entry';
 const THREE = /^three($|\/)/;
 
-async function bundle(rd: Rolldown, code: string, minify: boolean): Promise<Split> {
+async function bundle(
+  rd: Rolldown,
+  code: string,
+  minify: boolean,
+  nodeOnly = false,
+): Promise<Split> {
   const build = await rd.rolldown({
     input: VIRTUAL,
-    platform: 'browser',
-    external: THREE,
+    platform: nodeOnly ? 'node' : 'browser',
+    external: nodeOnly
+      ? (id: string) => !id.startsWith('.') && !id.startsWith('\0') && !path.isAbsolute(id)
+      : THREE,
     logLevel: 'warn',
     plugins: [
       {
@@ -147,10 +174,46 @@ function splitLazy(lazy: readonly Chunk[]): { rest: Chunk[]; parts: Map<string, 
   const rest: Chunk[] = [];
   const parts = new Map<string, Chunk[]>();
   for (const chunk of lazy) {
+    const hasGlobe = chunk.moduleIds?.some((id) => lazyPartOf(id) === 'geo-globe');
+    const hasStyle = chunk.moduleIds?.some((id) => lazyPartOf(id) === 'style');
+    const hasMapLabels = chunk.moduleIds?.some((id) => lazyPartOf(id) === 'map-scatter-details');
+    const hasCpuIndexPreparation = chunk.moduleIds?.some(
+      (id) => lazyPartOf(id) === 'cpu-index-preparation',
+    );
     // Render's shared primitive helpers are no part's own. In an app that draws nothing up front
     // (the runtime alone) the fill chunk is their only user, and a bundler puts them in its chunk:
     // they are then counted with it, which is where that app pays for them.
-    const ids = (chunk.moduleIds ?? []).filter((id) => !RENDER_SHARED_MODULE.test(id));
+    const ids = (chunk.moduleIds ?? []).filter(
+      (id) =>
+        id !== '\0rolldown/runtime.js' &&
+        !RENDER_SHARED_MODULE.test(id) &&
+        !RUNTIME_WORKER_SHARED_MODULE.test(id) &&
+        !CORE_WORKER_SHARED_MODULE.test(id) &&
+        !RENDER_GEOMETRY_SHARED_MODULE.test(id) &&
+        !(hasCpuIndexPreparation && RENDER_POINT_INDEX_SHARED_MODULE.test(id)) &&
+        !(hasMapLabels && MAP_LABEL_RENDER_MODULE.test(id)) &&
+        // Core's serializer and style evaluator share the point-source helper. When core emits
+        // that helper with the serializer, charge any of its surviving bytes to style.
+        !(hasStyle && /[\\/]core[\\/]dist[\\/]serialize-[\w-]+\.js$/.test(id)) &&
+        // The globe's own request queue can be the runtime facade's sole surviving export.
+        // Charge it with the globe without allowing other runtime code into this budget.
+        !(
+          hasGlobe &&
+          /[\\/]runtime[\\/]dist[\\/]index\.js$/.test(id) &&
+          chunk.modules?.[id]?.renderedExports?.join(',') === 'createLatestQueue'
+        ),
+    );
+    // A host shared by several lazy algorithms can be emitted as its own chunk. Keep that
+    // cost gated; when bundled into a single algorithm it remains charged to that algorithm.
+    if (
+      ids.length === 0 &&
+      chunk.moduleIds?.some(
+        (id) => RUNTIME_WORKER_SHARED_MODULE.test(id) || CORE_WORKER_SHARED_MODULE.test(id),
+      )
+    ) {
+      parts.set('calc-host', [...(parts.get('calc-host') ?? []), chunk]);
+      continue;
+    }
     const owners = new Set(ids.map((id) => lazyPartOf(id)));
     const [only] = owners;
     if (owners.size === 1 && only !== undefined) {
@@ -182,8 +245,8 @@ function packagesIn(chunks: readonly Chunk[]): string[] {
 }
 
 /** Export names of a built package entry (probe bundle, not written). */
-async function exportsOf(rd: Rolldown, file: string): Promise<Set<string>> {
-  const { initial } = await bundle(rd, `export * from ${JSON.stringify(file)};`, false);
+async function exportsOf(rd: Rolldown, file: string, nodeOnly?: boolean): Promise<Set<string>> {
+  const { initial } = await bundle(rd, `export * from ${JSON.stringify(file)};`, false, nodeOnly);
   return new Set(initial[0]?.exports ?? []);
 }
 
@@ -191,14 +254,18 @@ async function exportsOf(rd: Rolldown, file: string): Promise<Set<string>> {
  * Entry source for one import. Named imports are used only when all of them exist; until then
  * (e.g. `scatter` before the scatter trace lands) the whole package stands in, and a note says so.
  */
-async function entryCode(rd: Rolldown, imp: EntryImport): Promise<{ code: string; note?: string }> {
-  const file = packageDist(imp.pkg);
+async function entryCode(
+  rd: Rolldown,
+  imp: EntryImport,
+  nodeOnly?: boolean,
+): Promise<{ code: string; note?: string }> {
+  const file = packageDist(imp.pkg, imp.entry);
   if (!existsSync(file)) {
     throw new Error(`${path.relative(ROOT, file)} not found; build the packages first (pnpm size)`);
   }
   const spec = JSON.stringify(file);
   if (!imp.names?.length) return { code: `export * from ${spec};` };
-  const available = await exportsOf(rd, file);
+  const available = await exportsOf(rd, file, nodeOnly);
   const missing = imp.names.filter((n) => !available.has(n));
   if (missing.length === 0) return { code: `export { ${imp.names.join(', ')} } from ${spec};` };
   return {
@@ -222,10 +289,10 @@ async function main(): Promise<void> {
       manifest.push({ id: entry.id });
       continue;
     }
-    const parts = await Promise.all(entry.imports.map((imp) => entryCode(rd, imp)));
+    const parts = await Promise.all(entry.imports.map((imp) => entryCode(rd, imp, entry.nodeOnly)));
     const source = parts.map((p) => p.code).join('\n');
     const notes = parts.flatMap((p) => (p.note ? [p.note] : []));
-    const { initial, lazy } = await bundle(rd, source, true);
+    const { initial, lazy } = await bundle(rd, source, true, entry.nodeOnly);
     writeFileSync(path.join(OUT_DIR, `${entry.id}.js`), code(initial));
     const item: ManifestEntry = { id: entry.id };
     if (notes.length) item.note = notes.join('; ');

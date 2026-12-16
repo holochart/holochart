@@ -13,6 +13,10 @@ describe('valueCategoryOrder', () => {
       aggregate: 'total',
       descending: true,
     });
+    expect(valueCategoryOrder('geometric mean descending')).toEqual({
+      aggregate: 'geometric mean',
+      descending: true,
+    });
     expect(valueCategoryOrder('median ascending')).toEqual({
       aggregate: 'median',
       descending: false,
@@ -24,7 +28,9 @@ describe('valueCategoryOrder', () => {
       'category ascending',
       'total',
       'total up',
-      'geometric mean ascending',
+      'geometric median ascending',
+      'geometric mean  ascending',
+      'geometric mean ascending extra',
     ]) {
       expect(valueCategoryOrder(o)).toBeUndefined();
     }
@@ -69,6 +75,19 @@ describe('aggregateCategoryValues', () => {
     expect(aggregateCategoryValues('max', v)).toBe(10);
     expect(aggregateCategoryValues('mean', v)).toBe(17 / 4);
     expect(aggregateCategoryValues('median', v)).toBe(3);
+  });
+
+  it('takes geometric means without overflow, underflow or losing invalid categories', () => {
+    const gm = (v?: readonly number[]) => aggregateCategoryValues('geometric mean', v);
+    expect(gm([1, 4, NaN, Infinity])).toBeCloseTo(2, 12);
+    expect(gm([1e300, 1e-300])).toBeCloseTo(1, 12);
+    expect(gm([Number.MAX_VALUE, Number.MAX_VALUE])).toBe(Number.MAX_VALUE);
+    expect(gm([Number.MIN_VALUE, Number.MIN_VALUE])).toBe(Number.MIN_VALUE);
+    expect(gm([0, 10])).toBe(0);
+    expect(gm([0, -1])).toBeNaN();
+    expect(gm([-1, -2])).toBeNaN();
+    expect(gm([NaN, -Infinity])).toBeNaN();
+    expect(gm()).toBeNaN();
   });
 
   it('takes a numeric median (not Plotly’s string sort)', () => {
@@ -132,6 +151,31 @@ describe('sortCategoriesByValue', () => {
     const list = ['p', 'q', 'r', 's'];
     expect(sortCategoriesByValue(list, 'total ascending', tied)).toEqual(['p', 'r', 'q', 's']);
     expect(sortCategoriesByValue(list, 'total descending', tied)).toEqual(['q', 's', 'p', 'r']);
+  });
+
+  it('sorts geometric means with stable ties and invalid categories last in either direction', () => {
+    const values = new Map([
+      ['a', [1, 4]],
+      ['b', [2]],
+      ['zero', [0, 9]],
+      ['negative', [-1, 2]],
+      ['empty', []],
+    ]);
+    const categories = [...values.keys()];
+    expect(sortCategoriesByValue(categories, 'geometric mean ascending', values)).toEqual([
+      'zero',
+      'a',
+      'b',
+      'negative',
+      'empty',
+    ]);
+    expect(sortCategoriesByValue(categories, 'geometric mean descending', values)).toEqual([
+      'a',
+      'b',
+      'zero',
+      'negative',
+      'empty',
+    ]);
   });
 
   it('orders infinite sums without NaN comparisons', () => {

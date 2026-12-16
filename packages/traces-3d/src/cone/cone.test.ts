@@ -181,6 +181,15 @@ describe('cone primitive', () => {
     expect([...inst['aVec']!.subarray(0, 9)]).toEqual([1, 0, 0, 0, 0, 0, 1, 0, 0]);
     expect([...inst['aIndex']!.subarray(0, 3)]).toEqual([0, 1, 2]);
     expect(cones.object.geometry).toMatchObject({ instanceCount: 3 });
+    expect(cones.object.frustumCulled).toBe(true);
+    expect(cones.object.geometry.boundingBox!.max.x).toBeLessThan(10);
+    const radius = cones.object.geometry.boundingSphere!.radius;
+    cones.update({ scale: 4 });
+    expect(cones.object.geometry.boundingSphere!.radius).toBeGreaterThan(radius);
+    cones.setTransform({ scaleX: 0, scaleY: 1, offsetX: 0, offsetY: 0 });
+    expect(cones.object.frustumCulled).toBe(false);
+    cones.setTransform({ scaleX: -2, scaleY: 1, offsetX: 0, offsetY: 0 });
+    expect(cones.object.frustumCulled).toBe(true);
     cones.dispose();
   });
 

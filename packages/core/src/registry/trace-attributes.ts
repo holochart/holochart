@@ -36,12 +36,12 @@ export const commonTraceAttributes = {
     dflt: 'legend',
     editType: ['legend', 'layout'],
     description:
-      "The legend this trace's item is shown in: `'legend'` (`layout.legend`), `'legend2'` (`layout.legend2`), ….",
+      "The legend this item is shown in: `'legend'` (`layout.legend`), `'legend2'` (`layout.legend2`), ….",
   }),
   legendgroup: attr.string({
     dflt: '',
     editType: 'legend',
-    description: 'Traces in the same legend group toggle together.',
+    description: 'Traces and shapes in the same legend group toggle together.',
   }),
   hovertext: attr.string({
     arrayOk: true,
@@ -116,7 +116,7 @@ export const commonTraceAttributes = {
     dflt: 1000,
     editType: 'legend',
     description:
-      'Sort key for legend entries: lower ranks come first (top, or left). Ties keep trace order; traces default to 1000.',
+      'Sort key for legend entries: lower ranks come first. At equal ranks, shapes follow traces and each keeps input order.',
   }),
   legendwidth: attr.number({
     min: 0,
@@ -195,7 +195,7 @@ export const commonTraceAttributes = {
     // The runtime plans the stages of the attributes the rules set instead (`styleRulePaths`).
     editType: 'calc',
     description:
-      "Conditional per-point styling as JSON (plan E8.5): `[{ when: { y: { gt: 10 } }, set: { 'marker.color': 'gold' } }]`. `when` tests fields of the point (`'y'`, `'customdata[1]'`, `'pointNumber'`, …) with `eq`, `ne`, `gt`, `gte`, `lt`, `lte`, `in`, `nin`, `between`, `regex`, `and`, `or` and `not`; `set` gives per-point (`arrayOk`) attributes a value on the matching points. Later rules win; other points keep the trace's own value.",
+      "Conditional per-point styling as JSON: `[{ when: { y: { gt: 10 } }, set: { 'marker.color': 'gold' } }]`. `when` tests fields of the point (`'y'`, `'customdata[1]'`, `'pointNumber'`, …) with `eq`, `ne`, `gt`, `gte`, `lt`, `lte`, `in`, `nin`, `between`, `regex`, `and`, `or` and `not`; `set` gives per-point (`arrayOk`) attributes a value on the matching points. Later rules win; other points keep the trace's own value.",
   }) as AttrSpec<readonly StyleRule[], readonly StyleRule[] | undefined>,
 } as const;
 

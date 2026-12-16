@@ -581,6 +581,7 @@ describe('graph calc by arrangement', () => {
     const n = SIMULATE_MAX_NODES + 1;
     const large = build({
       arrangement: 'force',
+      worker: false,
       force: { simulate: true, ticks: 1 },
       node: { size: new Array<number>(n).fill(4) },
     });

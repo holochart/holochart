@@ -3,13 +3,6 @@ import { describe, expect, it, vi } from 'vitest';
 import { createResourceManager } from '../resources.ts';
 import type { Primitive } from '../types.ts';
 import type { ExtrusionHost } from './extrusion.ts';
-import { extrudeRects, extrusionModuleLoaded, loadExtrusionModule } from './extrusion-loader.ts';
-import { meshModuleLoaded } from './mesh-loader.ts';
-
-/**
- * Lazy loading of the 2.5D code (plan E8.9). The tests run in order and share the loaders' module
- * state (vitest isolates it per file): the first tests see nothing loaded.
- */
 
 function host(trace: Record<string, unknown>) {
   const added: Primitive<unknown>[] = [];
@@ -33,6 +26,9 @@ const DATA = {
 
 describe('extrudeRects', () => {
   it('loads nothing for flat traces', async () => {
+    vi.resetModules();
+    const { extrudeRects, extrusionModuleLoaded } = await import('./extrusion-loader.ts');
+    const { meshModuleLoaded } = await import('./mesh-loader.ts');
     const h = host({ depth: 0 });
     const rects = { object: new Object3D() };
     extrudeRects(h, rects, DATA, []);
@@ -44,6 +40,10 @@ describe('extrudeRects', () => {
   });
 
   it('loads the 2.5D and mesh code for a trace with depth; ready covers the load', async () => {
+    vi.resetModules();
+    const { extrudeRects, extrusionModuleLoaded, loadExtrusionModule } =
+      await import('./extrusion-loader.ts');
+    const { meshModuleLoaded } = await import('./mesh-loader.ts');
     const h = host({ depth: 20 });
     const rects = { object: new Object3D() };
     extrudeRects(h, rects, DATA, []);

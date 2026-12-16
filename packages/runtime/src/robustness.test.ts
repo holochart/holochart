@@ -11,6 +11,7 @@ import { createChart, getChart, type Chart } from './chart.ts';
 import type { ComponentModule, TraceModule } from './contracts.ts';
 import type { ChartEventName } from './events.ts';
 import { WebGLUnavailableError } from './fallback.ts';
+import { ContextBudgetError } from '@mk7s/holochart-render';
 import { createDotsModule, setup, type TestSetup } from './__testing__/fakes.ts';
 
 const MARGIN = { l: 40, r: 20, t: 30, b: 50 };
@@ -214,6 +215,28 @@ describe('without WebGL2 (S1.8)', () => {
       },
     };
   }
+
+  it('preserves a context-budget error without displaying the WebGL-unavailable fallback', () => {
+    const s = setup();
+    const error = new ContextBudgetError('chart');
+    expect(() =>
+      createChart(
+        s.container,
+        { data: [DOTS] },
+        {
+          ...s.options,
+          renderRoot: {
+            ...s.options.renderRoot,
+            createRenderer: () => {
+              throw error;
+            },
+          },
+        },
+      ),
+    ).toThrow(error);
+    expect(getChart(s.container)).toBeUndefined();
+    expect(s.container.children).toHaveLength(0);
+  });
 
   it('throws WebGLUnavailableError, shows the note and description, and is not registered', () => {
     const f = failing();

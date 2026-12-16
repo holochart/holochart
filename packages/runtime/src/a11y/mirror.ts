@@ -36,6 +36,7 @@
  */
 import type { FullLayout } from '@mk7s/holochart-core';
 import type { ChartDescription, DescribedTable } from './describe.ts';
+import { loadDataTable, type A11yFeatures } from './features.ts';
 import type { DataTableView } from './table-view.ts';
 import { VISUALLY_HIDDEN } from './text.ts';
 
@@ -46,6 +47,8 @@ export type A11yChange = 'content' | 'range' | 'stream' | 'none';
 export const RANGE_DEBOUNCE_MS = 300;
 /** Longest a streaming chart's description lags behind the data. */
 export const STREAM_THROTTLE_MS = 500;
+/** Full first description starts no later than this, even without an idle frame. */
+const FIRST_DESCRIPTION_MS = 1_000;
 
 type Managed = 'role' | 'aria-label' | 'aria-describedby';
 
@@ -57,6 +60,8 @@ export interface A11yMirrorOptions {
   readonly interactive: boolean;
   /** The current description, or `undefined` before the first pipeline run. */
   readonly describe: () => ChartDescription | undefined;
+  /** Cheap name, available with the first draw. The full mirror waits until after paint. */
+  readonly initialLabel?: () => string | undefined;
   /** `config.a11y.dataTable`. Default: `'hidden'`. */
   readonly dataTable?: 'hidden' | 'visible' | false;
   /** The layout and width (CSS px) the visible tables are styled and sized after. */
@@ -77,9 +82,11 @@ export class A11yMirror {
   #timerKind: A11yChange | undefined;
   #key = '';
   #destroyed = false;
+  #described = false;
+  #cancelInitial?: () => void;
   /** The visible tables (`dataTable: 'visible'`) and their code, once loaded. */
   #view: DataTableView | undefined;
-  #tableCode: typeof import('./table-view.ts') | undefined;
+  #tableCode: Pick<A11yFeatures, 'DataTableView' | 'tableStyle'> | undefined;
   #viewLoad: Promise<void> | undefined;
 
   constructor(el: HTMLElement, options: A11yMirrorOptions) {
@@ -100,6 +107,7 @@ export class A11yMirror {
     this.#tables = tables;
     this.#claim('role', options.interactive ? 'figure' : 'img');
     this.#claim('aria-describedby', text.id);
+    if (options.initialLabel) el.addEventListener('focusin', this.#onFocus);
   }
 
   /**
@@ -108,6 +116,11 @@ export class A11yMirror {
    */
   invalidate(change: A11yChange): void {
     if (this.#destroyed || change === 'none') return;
+    if (!this.#described && this.#options.initialLabel) {
+      const name = this.#options.initialLabel();
+      if (name) this.#claim('aria-label', name);
+      return;
+    }
     if (change === 'content') {
       this.update();
       return;
@@ -122,12 +135,19 @@ export class A11yMirror {
     this.#defer('range', RANGE_DEBOUNCE_MS);
   }
 
+  /** Called when the chart's first complete frame, including its text, has settled. */
+  afterInitialPaint(): void {
+    if (!this.#described && this.#options.initialLabel) this.#deferInitial();
+  }
+
   /** Rebuild now (cancels a pending deferred rebuild). */
-  update(): void {
+  update(description?: ChartDescription): void {
     if (this.#destroyed) return;
     this.#cancel();
-    const description = this.#options.describe();
+    description ??= this.#options.describe();
     if (!description) return;
+    this.#described = true;
+    this.#cancelInitial?.();
     this.#claim('aria-label', description.label);
     const mode = this.#options.dataTable ?? 'hidden';
     // The visible tables re-render the rows in view: data past the hidden rows may have changed.
@@ -146,6 +166,11 @@ export class A11yMirror {
     this.#renderTables(mode === 'hidden' ? description.tables : []);
   }
 
+  /** An explicit read can populate the first mirror without waiting for idle. */
+  showInitial(description: ChartDescription | undefined): void {
+    if (!this.#described && description) this.update(description);
+  }
+
   /** The visible tables (their code loads on first use). */
   #showTables(tables: readonly DescribedTable[]): void {
     const code = this.#tableCode;
@@ -155,7 +180,7 @@ export class A11yMirror {
       this.#view.update(tables, code.tableStyle(figure?.layout), figure?.width ?? 0);
       return;
     }
-    this.#viewLoad ??= import('./table-view.ts').then(
+    this.#viewLoad ??= loadDataTable().then(
       (m) => {
         this.#tableCode = m;
         // Show the latest description, not the one that started the load.
@@ -180,11 +205,54 @@ export class A11yMirror {
     if (this.#destroyed) return;
     this.#destroyed = true;
     this.#cancel();
+    this.#cancelInitial?.();
+    this.#el.removeEventListener('focusin', this.#onFocus);
     for (const name of this.#owned) this.#el.removeAttribute(name);
     this.#owned.clear();
     this.root.remove();
     this.#view?.destroy();
     this.#view = undefined;
+  }
+
+  #onFocus = (): void => {
+    if (!this.#described) this.#hydrate();
+  };
+
+  #hydrate(): void {
+    this.#cancelInitial?.();
+    try {
+      this.update();
+    } catch (error) {
+      console.warn('holochart: updating the accessible description failed', error);
+    }
+  }
+
+  #deferInitial(): void {
+    if (this.#destroyed || this.#cancelInitial) return;
+    const view = this.#el.ownerDocument.defaultView;
+    const run = () => this.#hydrate();
+    const deadline = setTimeout(run, FIRST_DESCRIPTION_MS);
+    let frame: number | undefined;
+    let idle: number | undefined;
+    let task: ReturnType<typeof setTimeout> | undefined;
+    // Two frame callbacks leave a rendering opportunity before the idle task is queued.
+    if (view?.requestAnimationFrame) {
+      frame = view.requestAnimationFrame(() => {
+        frame = view.requestAnimationFrame(() => {
+          if (view.requestIdleCallback) idle = view.requestIdleCallback(run);
+          else task = setTimeout(run, 0);
+        });
+      });
+    } else {
+      task = setTimeout(run, 0);
+    }
+    this.#cancelInitial = () => {
+      clearTimeout(deadline);
+      clearTimeout(task);
+      if (frame !== undefined) view?.cancelAnimationFrame(frame);
+      if (idle !== undefined) view?.cancelIdleCallback?.(idle);
+      this.#cancelInitial = undefined;
+    };
   }
 
   #defer(kind: A11yChange, ms: number): void {

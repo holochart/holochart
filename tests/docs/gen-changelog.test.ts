@@ -6,6 +6,7 @@ import {
   parseChangeset,
   pendingEntries,
   renderChangelog,
+  renderMigrations,
 } from '../../apps/docs/scripts/gen-changelog.ts';
 
 /** A package changelog as `changeset version` writes it (`@changesets/changelog-git`). */
@@ -78,6 +79,41 @@ describe('parseChangeset', () => {
   it('skips empty changesets and files without frontmatter', () => {
     expect(parseChangeset('empty', '---\n---\n\nNothing released.\n')).toBeUndefined();
     expect(parseChangeset('readme', '# Changesets\n')).toBeUndefined();
+  });
+});
+
+describe('migration guides', () => {
+  it('keeps one page per minor and preserves the alpha notes when a later minor ships', () => {
+    const alpha = {
+      version: '0.1.0-alpha.0',
+      entries: [
+        {
+          type: 'minor' as const,
+          summary: 'BREAKING: Replace the old serializer.\n\nMigration: Call `chartToJSON(chart)`.',
+          packages: ['@mk7s/holochart'],
+        },
+      ],
+    };
+    const patch = {
+      version: '0.1.1',
+      entries: [
+        { type: 'patch' as const, summary: 'Adjust hover spacing.', packages: ['@mk7s/holochart'] },
+      ],
+    };
+    const beta = {
+      version: '0.2.0-beta.0',
+      entries: [
+        { type: 'minor' as const, summary: 'A new example.', packages: ['@mk7s/holochart'] },
+      ],
+    };
+    const first = renderMigrations([alpha], ['@mk7s/holochart']);
+    const later = renderMigrations([alpha, patch, beta], ['@mk7s/holochart']);
+    expect([...later.keys()]).toEqual(['0.2', '0.1']);
+    expect(later.get('0.1')).toBe(first.get('0.1'));
+    expect(later.get('0.1')).toContain('## 0.1.0-alpha.0');
+    expect(later.get('0.1')).toContain('Call `chartToJSON(chart)`.');
+    expect(later.get('0.1')).not.toContain('Adjust hover spacing');
+    expect(later.get('0.2')).toContain('no migration notes');
   });
 });
 

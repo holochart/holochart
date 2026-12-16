@@ -1,10 +1,10 @@
-import type { BufferGeometry, InstancedBufferAttribute } from 'three';
+import type { BufferAttribute, BufferGeometry, InstancedBufferAttribute } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { HIDDEN_POSITION } from '../precision.ts';
 import { createResourceManager } from '../resources.ts';
 import type { PrimitiveContext } from '../types.ts';
 import { MARKER_VERTEX } from './markers.glsl.ts';
-import { createMarkerMatrix, MARKER_MATRIX_VERTEX } from './matrix.ts';
+import { createMarkerMatrix, MARKER_MATRIX_VERTEX, type MarkerMatrixCell } from './matrix.ts';
 
 const HIDDEN = Math.fround(HIDDEN_POSITION);
 
@@ -178,5 +178,89 @@ describe('MarkerMatrix', () => {
     expect(() => cell.update({ x: 1 })).toThrow();
     expect(() => m.createCell(0, 0)).toThrow();
     expect(ctx.resources.stats().filter((s) => s.refs > 0)).toEqual([]);
+  });
+});
+
+/** Model three's geometry cleanup: an uploaded attribute can be freed only while attached. */
+function uploadCell(cell: MarkerMatrixCell, buffers: Set<BufferAttribute>): void {
+  const geometry = cell.geometry;
+  for (const attribute of Object.values(geometry.attributes))
+    buffers.add(attribute as BufferAttribute);
+  const index = geometry.getIndex();
+  if (index) buffers.add(index);
+  const release = () => {
+    for (const attribute of Object.values(geometry.attributes))
+      buffers.delete(attribute as BufferAttribute);
+    const index = geometry.getIndex();
+    if (index) buffers.delete(index);
+    geometry.removeEventListener('dispose', release);
+  };
+  geometry.addEventListener('dispose', release);
+  cell.object.onBeforeRender(
+    {
+      getCurrentViewport: (v: { set(...n: number[]): void }) => v.set(0, 0, 10, 10),
+      getRenderTarget: () => null,
+      getPixelRatio: () => 1,
+    } as never,
+    null as never,
+    null as never,
+    null as never,
+    null as never,
+    null as never,
+  );
+}
+
+describe('matrix GPU buffer ownership (C8)', () => {
+  it('frees columns the final drawn cell does not reference', () => {
+    const matrix = createMarkerMatrix(context(), columns(3, 4));
+    const cells = [0, 1, 2].map((i) => matrix.createCell(i, i));
+    const buffers = new Set<BufferAttribute>();
+    for (const cell of cells) uploadCell(cell, buffers);
+    cells[1]!.dispose();
+    cells[2]!.dispose();
+    expect(buffers.has(matrix.column(1).attribute)).toBe(true);
+    cells[0]!.dispose();
+    expect(buffers.size).toBe(0);
+    matrix.dispose();
+  });
+
+  it('frees uploaded buffers when replacement geometries never draw', () => {
+    const matrix = createMarkerMatrix(context(), columns(3, 4));
+    const cell = matrix.createCell(1, 2);
+    const buffers = new Set<BufferAttribute>();
+    uploadCell(cell, buffers);
+    const old = cell.geometry;
+    const dispose = vi.spyOn(old, 'dispose');
+    matrix.setColumns(columns(3, 8));
+    matrix.setColumns(columns(3, 12));
+    expect(dispose).not.toHaveBeenCalled();
+    matrix.dispose();
+    expect(dispose).toHaveBeenCalledTimes(1);
+    expect(buffers.size).toBe(0);
+  });
+
+  it('releases the parked owner when its final cell is removed before redraw', () => {
+    const matrix = createMarkerMatrix(context(), columns(3, 4));
+    const cell = matrix.createCell(1, 2);
+    const buffers = new Set<BufferAttribute>();
+    uploadCell(cell, buffers);
+    matrix.setColumns(columns(3, 8));
+    cell.dispose();
+    expect(buffers.size).toBe(0);
+    matrix.dispose();
+  });
+
+  it('hands retained buffers to a new draw and releases retired columns', () => {
+    const matrix = createMarkerMatrix(context(), columns(3, 4));
+    const cell = matrix.createCell(1, 2);
+    const buffers = new Set<BufferAttribute>();
+    uploadCell(cell, buffers);
+    const oldColumn = matrix.column(1).attribute;
+    matrix.setColumns(columns(3, 8));
+    uploadCell(cell, buffers);
+    expect(buffers.has(oldColumn)).toBe(false);
+    expect(buffers.has(matrix.column(1).attribute)).toBe(true);
+    matrix.dispose();
+    expect(buffers.size).toBe(0);
   });
 });

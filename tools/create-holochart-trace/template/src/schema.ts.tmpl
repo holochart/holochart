@@ -1,0 +1,47 @@
+/**
+ * The `__TYPE__` trace's attributes: the single source of truth for validation, defaults, the
+ * generated reference and the editor types. Each attribute says what a change to it costs
+ * (`editType`): `'calc'` reruns `calc`, `'plot'` redraws, `'style'` only restyles.
+ */
+import { attr, type FullTrace, type TraceDefaultsContext } from '@mk7s/holochart';
+
+export const schema = attr.object({
+  x: attr.dataArray({ editType: 'calc', description: 'Positions along the x axis.' }),
+  y: attr.dataArray({
+    editType: 'calc',
+    description: 'Values along the y axis: each stem runs from `base` to its `y`.',
+  }),
+  base: attr.number({
+    dflt: 0,
+    editType: 'calc',
+    description: 'Where every stem starts, in y data units.',
+  }),
+  marker: attr.object({
+    color: attr.color({
+      editType: 'style',
+      description: "Head color. Default: the trace's color from the colorway.",
+    }),
+    size: attr.number({ min: 0, dflt: 10, editType: 'style', description: 'Head diameter, px.' }),
+  }),
+  stem: attr.object({
+    color: attr.color({ editType: 'style', description: 'Stem color. Default: `marker.color`.' }),
+    width: attr.number({ min: 0, dflt: 2, editType: 'style', description: 'Stem width, px.' }),
+  }),
+});
+
+/** Fill `out` from `input`: every attribute the trace reads is coerced here, once. */
+export function supplyDefaults(
+  _input: Readonly<Record<string, unknown>>,
+  out: FullTrace,
+  ctx: TraceDefaultsContext,
+): void {
+  const x = ctx.coerce<ArrayLike<unknown> | undefined>('x');
+  const y = ctx.coerce<ArrayLike<unknown> | undefined>('y');
+  ctx.coerce('base');
+  const color = ctx.coerce<string>('marker.color', ctx.defaultColor);
+  ctx.coerce('marker.size');
+  ctx.coerce('stem.color', color);
+  ctx.coerce('stem.width');
+  // The point count the runtime reports and the legend uses.
+  out['_length'] = Math.min(x?.length ?? 0, y?.length ?? 0);
+}

@@ -88,7 +88,7 @@ time. A dimension set in `layout` never follows the element. See
 | `scrollZoom`       | `'scene+geo+map'`  | Which subplots zoom with the mouse wheel                         |
 | `doubleClick`      | `'reset+autosize'` | What a double-click on the plot area does                        |
 | `doubleClickDelay` | `300`              | The longest time between the two clicks of a double-click, in ms |
-| `editable`         | `false`            | Let users drag annotations and shapes                            |
+| `editable`         | `false`            | Enable interactive text and position editing                     |
 | `renderHover`      | none               | A function that builds the hover label                           |
 
 ### `staticPlot`
@@ -131,29 +131,38 @@ case. In a 3D scene, a double-click returns the camera to its first view unless 
 
 ### `editable` and `edits`
 
-`editable: true` lets users drag annotations and shapes. `edits` turns the parts on one by one,
-or switches a part off while `editable` is on:
+`editable: true` enables every edit below. Set an individual flag under `edits` to `true`
+to enable it on its own, or to `false` to opt out while `editable` is on.
 
 | `edits` key          | What users can do                                                                                              |
 | -------------------- | -------------------------------------------------------------------------------------------------------------- |
 | `annotationPosition` | Drag the text of an annotation without an arrow, or the head of an arrow, to move the annotation's `x` and `y` |
 | `annotationTail`     | Drag the text of an annotation with an arrow, to move the arrow's tail (`ax` and `ay`)                         |
+| `annotationText`     | Edit the text of an annotation                                                                                 |
+| `axisTitleText`      | Edit a Cartesian axis title                                                                                    |
+| `colorbarPosition`   | Move a colorbar                                                                                                |
+| `colorbarTitleText`  | Edit a colorbar title                                                                                          |
+| `legendPosition`     | Move a legend                                                                                                  |
+| `legendText`         | Rename a trace or edit a legend title                                                                          |
 | `shapePosition`      | Move and resize shapes; see [Shapes](/fundamentals/shapes-images#editing)                                      |
+| `titleText`          | Edit the chart title                                                                                           |
 
 ```ts
-// Shapes can be dragged, annotations cannot.
+// Enable shape editing on its own.
 createChart(el, {
   data,
   layout,
-  config: { editable: true, edits: { annotationPosition: false, annotationTail: false } },
+  config: { edits: { shapePosition: true } },
 });
 ```
 
-Each drag emits a `relayout` event with the new values.
+Double-click a visible label to edit it. You can also Tab to its edit control and press Enter.
+Enter saves, Escape cancels, and Shift+Enter inserts a line break. To move or resize from the
+keyboard, Tab to the corresponding handle and use the arrow keys. Hold Shift to move ten
+pixels at a time.
 
-Holochart does not support editing text in place or dragging the legend and colorbars. The
-other `edits` keys of Plotly (`annotationText`, `axisTitleText`, `titleText`, `legendText`,
-`colorbarTitleText`, `legendPosition`, `colorbarPosition`) are accepted and have no effect.
+Edits to layout values emit `relayout`. Renaming a trace or editing a trace's own colorbar
+emits `restyle`. A colorbar on a shared color axis is a layout value.
 
 ### `renderHover`
 
@@ -198,6 +207,12 @@ These are added by name only: `hoverClosestCartesian`, `hoverCompareCartesian`,
 `toggleSpikelines`, and the drawing buttons `drawline`, `drawopenpath`, `drawclosedpath`,
 `drawcircle`, `drawrect` and `eraseshape`. Charts with 3D scenes get a group of
 [camera buttons](/fundamentals/3d-scenes#controls).
+
+Add `toggleHover` to toggle hover across the chart, `hoverClosest3d` to toggle just the 3D
+scenes, or `resetViews` to reset the Cartesian axes and the saved geo, tile-map and scene
+cameras. `hoverClosestGl2d` is an alias for `hoverClosestCartesian`. The `hoverClosestGeo`
+and `hoverClosestPie` names use the chart's hover toggle. Sankey diagrams have a
+`resetSankeyGroup` button to restore their starting node positions and groups.
 
 Names are matched without regard to case. A name that matches no button is ignored.
 
@@ -356,18 +371,26 @@ for (const issue of issues) console.warn(`${issue.path}: ${issue.message}`);
 [Errors and warnings](/reference/errors) lists everything that warns and everything that
 rejects.
 
+## Debugging updates
+
+Set `config.debug: true` to log requested attribute update plans, the batched pipeline plan and
+phase timings to `console.debug`. Timing code loads on demand for ESM bundles. Timings are
+wall-clock milliseconds and include waiting for asynchronous calc; they exclude the diagnostic
+module load, later text/font settling and GPU frame rendering. Failed and cancelled passes are
+labelled separately. Set the option back to false to stop logging.
+
 ## Options without effect
 
-These options are in the schema, so they are accepted without a warning, and nothing reads them:
+These options are retained for compatibility, with no effect as their schema descriptions state:
 
-| Option          | Note                                                                        |
-| --------------- | --------------------------------------------------------------------------- |
-| `displaylogo`   | For Plotly compatibility. The modebar has no logo                           |
-| `worker`        | The calc stage does not run in a Web Worker                                 |
-| `textRenderer`  | Chart text is drawn with WebGL. `'dom'` does not change that                |
-| `hoverRenderer` | Its only value is `'dom'`: hover labels are HTML elements over the canvas   |
-| `debug`         | Nothing is logged                                                           |
-| `edits`         | Every key except `annotationPosition`, `annotationTail` and `shapePosition` |
+| Option          | Note                                                                  |
+| --------------- | --------------------------------------------------------------------- |
+| `displaylogo`   | The modebar has no logo                                               |
+| `hoverRenderer` | Its only value is `dom`; hover labels always use HTML over the canvas |
+
+The unused `textRenderer` selector has been removed. Chart text uses WebGL SDF glyphs; passing
+`textRenderer` now warns as an unknown attribute, or rejects in strict mode. `worker` applies to
+traces with worker support; it does not move every trace's calc off the main thread.
 
 ## Plotly options that are missing
 

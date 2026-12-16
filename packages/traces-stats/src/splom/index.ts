@@ -5,13 +5,13 @@
  * selection) in one object, registered with `register(splom)` (ADR-019).
  */
 import type { FullTrace } from '@mk7s/holochart-core';
-import type { TraceModule } from '@mk7s/holochart-runtime';
+import type { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { coloraxisLayoutSchema, scatter } from '@mk7s/holochart-traces-basic';
 import { splomAttributes } from './attributes.ts';
 import { calcSplom, splomExtremes, type SplomCalc } from './calc.ts';
 import { cellsOf, dimensionOfAxis, dimensionsOf, supplySplomDefaults } from './defaults.ts';
 import { describeSplom } from './describe.ts';
-import { splomHoverPoints, splomSelectPoints } from './hover.ts';
+import { splomHoverPoints, splomKeyboardPoints, splomSelectPoints } from './hover.ts';
 import { splomRenderer } from './plot.ts';
 
 /** Scatter's marker-only view of a splom trace (legend glyph, colorbar). */
@@ -19,7 +19,7 @@ function asMarkers(trace: FullTrace): FullTrace {
   return { ...trace, mode: 'markers' };
 }
 
-export const splom: TraceModule<SplomCalc, typeof splomAttributes.children> = {
+export const splom: SyncTraceModule<SplomCalc, typeof splomAttributes.children> = {
   type: 'splom',
   categories: ['symbols', 'showLegend'],
   schema: splomAttributes,
@@ -44,6 +44,7 @@ export const splom: TraceModule<SplomCalc, typeof splomAttributes.children> = {
   extremes: (calc, trace) => splomExtremes(calc, trace),
   plot: splomRenderer,
   hoverPoints: splomHoverPoints,
+  keyboardPoints: splomKeyboardPoints,
   selectPoints: splomSelectPoints,
   legendIcon: (trace, ctx) =>
     (scatter.legendIcon as NonNullable<typeof scatter.legendIcon>)(asMarkers(trace), ctx),

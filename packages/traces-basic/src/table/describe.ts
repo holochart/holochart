@@ -5,6 +5,7 @@
  * `ctx.maxRows` rows are built up front, so describing a 100k-row table stays cheap; `total` tells
  * the runtime how many there are and `row` formats any other on demand (E17.3).
  */
+import type { FullTrace } from '@mk7s/holochart-core';
 import {
   accessibleText,
   countText,
@@ -27,21 +28,30 @@ function plain(content: CellText): string {
     .trim();
 }
 
+export function tableCellLabel(
+  trace: FullTrace,
+  calc: TableCalc,
+  col: number,
+  row: number,
+): string {
+  return plain(cellText(blockOf(trace, 'cells'), cellValue(calc, 'cells', col, row), col, row));
+}
+
+export function tableColumnLabel(trace: FullTrace, calc: TableCalc, col: number): string {
+  const header = blockOf(trace, 'header');
+  const parts: string[] = [];
+  for (let r = 0; r < calc.headerRows; r++) {
+    const text = plain(cellText(header, cellValue(calc, 'header', col, r), col, r));
+    if (text) parts.push(text);
+  }
+  return parts.join(' ') || `Column ${col + 1}`;
+}
+
 /** The `table` trace's description: a summary and the table itself. */
 export function describeTable(ctx: DescribeContext<TableCalc>): TraceDescription {
   const { trace, calc } = ctx;
-  const header = blockOf(trace, 'header');
-  const cells = blockOf(trace, 'cells');
-  const columns = calc.order.map((col) => {
-    const parts: string[] = [];
-    for (let r = 0; r < calc.headerRows; r++) {
-      const text = plain(cellText(header, cellValue(calc, 'header', col, r), col, r));
-      if (text) parts.push(text);
-    }
-    return parts.join(' ') || `Column ${col + 1}`;
-  });
-  const row = (r: number): string[] =>
-    calc.order.map((col) => plain(cellText(cells, cellValue(calc, 'cells', col, r), col, r)));
+  const columns = calc.order.map((col) => tableColumnLabel(trace, calc, col));
+  const row = (r: number): string[] => calc.order.map((col) => tableCellLabel(trace, calc, col, r));
   const shown = Math.max(0, Math.min(calc.rowCount, ctx.maxRows));
   const rows: string[][] = [];
   for (let r = 0; r < shown; r++) rows.push(row(r));

@@ -1,3 +1,5 @@
+import { subplots, type SubplotModule } from './registry.ts';
+
 /**
  * `makeSubplots` (plan E4.4): a subplot grid computed up front, like Python's
  * `plotly.subplots.make_subplots`. Pure: it returns layout axes (and title annotations) to spread
@@ -12,20 +14,29 @@
  *   cell. One axis has one domain, so cells of different extents that share (`sharedX: 'rows'` or
  *   `'all'`, likewise for y) get one axis per extent, linked to the first one with `matches`
  *   (E3.9) as in Python. A spanning cell in a shared column (row) keeps its own, unlinked axis.
- * - Only `'xy'` and `'domain'` cells are supported; other subplot types throw an error naming the
- *   plan story that adds them.
+ * - Placement is provided by the subplot registry. Named-container families have independent
+ *   numbering; rendering modules still need to be registered with the chart.
  */
 
 /** Subplot types a {@link SubplotSpec} can name. */
 export type SubplotType =
-  'xy' | 'domain' | 'scene' | 'polar' | 'ternary' | 'geo' | 'map' | 'mapbox' | 'smith';
+  | 'xy'
+  | 'domain'
+  | 'scene'
+  | 'polar'
+  | 'ternary'
+  | 'geo'
+  | 'map'
+  | 'mapbox'
+  | 'smith'
+  | (string & {});
 
 /** The subplot types {@link makeSubplots} can build today. */
-export type SupportedSubplotType = 'xy' | 'domain';
+export type SupportedSubplotType = SubplotType;
 
 /** One cell of `specs`: the subplot in that cell (`null` for an empty cell). */
 export interface SubplotSpec {
-  /** Subplot type (default `'xy'`): cartesian axes, or a `domain` area for pie-like traces. */
+  /** Registered subplot family (default xy); domain cells position pie-like traces. */
   type?: SubplotType;
   /** Number of columns the subplot spans to the right (default 1). */
   colspan?: number;
@@ -111,6 +122,8 @@ export interface SubplotCell {
   rowspan: number;
   colspan: number;
   type: SupportedSubplotType;
+  /** Named layout container of a registered family (scene2, polar, geo, etc.). */
+  id?: string;
   /** The subplot's area (padding included), as plot-area fractions. */
   domain: { x: Extent; y: Extent };
   /** X axis id (`'x'`, `'x2'`, …) of an `'xy'` subplot. */
@@ -128,7 +141,19 @@ export interface PlaceOptions {
 }
 
 /** What {@link MakeSubplotsResult.place} sets on a trace. */
-export interface PlacedTrace {
+export interface PlacedTrace<T extends object = object> {
+  scene?: 'scene' | `scene${number}`;
+  subplot?: T extends { type: `${string}polar` }
+    ? 'polar' | `polar${number}`
+    : T extends { type: `${string}ternary` }
+      ? 'ternary' | `ternary${number}`
+      : T extends { type: `${string}smith` }
+        ? 'smith' | `smith${number}`
+        : T extends { type: `${string}map` }
+          ? 'map' | `map${number}`
+          : string;
+  geo?: 'geo' | `geo${number}`;
+  [key: string]: unknown;
   xaxis?: 'x' | `x${number}`;
   yaxis?: 'y' | `y${number}`;
   domain?: { x: Extent; y: Extent; [key: string]: unknown };
@@ -152,19 +177,8 @@ export interface MakeSubplotsResult {
     row: number,
     col: number,
     options?: PlaceOptions,
-  ): T & PlacedTrace;
+  ): T & PlacedTrace<T>;
 }
-
-/** Subplot types that exist in Plotly but not yet here, with the plan story that adds them. */
-const UNSUPPORTED: Readonly<Record<string, string>> = {
-  scene: 'milestone M6 (3D scenes, plan E14.1)',
-  polar: 'milestone M4 (polar subplots, plan E11.4)',
-  ternary: 'milestone M7 (ternary subplots, plan E11.6)',
-  geo: 'milestone M8 (geo subplots, plan E15.1)',
-  map: 'milestone M8 (tile maps, plan E15.5)',
-  mapbox: 'milestone M8 (tile maps, plan E15.5)',
-  smith: 'a later release (Smith charts are not in the plan yet)',
-};
 
 const PREFIX = 'makeSubplots';
 
@@ -272,7 +286,7 @@ interface Group {
  * the bottom (`'bottom-left'`). Axes are numbered in row-major order from row 1: each `'xy'` cell
  * gets the next `xN`/`yN` pair (a secondary y axis takes the next y id), with x anchored to its y
  * and y to its x. `specs` can span cells (`colspan`, `rowspan`; the covered cells must be `null`),
- * pad them (`l`, `r`, `t`, `b`), leave them empty (`null`) or make them `'domain'` cells.
+ * pad them (`l`, `r`, `t`, `b`), leave them empty (`null`) or use another registered family.
  *
  * Cells of the same extent share one axis rather than Python's `matches`-linked axes:
  * `sharedX: true | 'columns'` gives each column one x axis, drawn under its bottom-most subplot;
@@ -334,6 +348,7 @@ export function makeSubplots(options: MakeSubplotsOptions = {}): MakeSubplotsRes
     new Array<string | undefined>(cols).fill(undefined),
   );
   const secondary = new Set<SubplotCell>();
+  const families = new Map<SubplotCell, Readonly<SubplotModule>>();
   for (let r = 1; r <= rows; r++) {
     for (let c = 1; c <= cols; c++) {
       const raw = specs ? specs[r - 1]?.[c - 1] : {};
@@ -343,20 +358,16 @@ export function makeSubplots(options: MakeSubplotsOptions = {}): MakeSubplotsRes
         fail(`${where} must be an object or null.`);
       const spec = raw;
       const type = spec.type ?? 'xy';
-      if (type !== 'xy' && type !== 'domain') {
-        const when = UNSUPPORTED[type];
-        if (when !== undefined) {
-          fail(
-            `${where}: '${type}' subplots are not supported until ${when}. Supported types: 'xy', 'domain'.`,
-          );
-        }
-        fail(`${where}: unknown subplot type '${String(type)}'. Supported types: 'xy', 'domain'.`);
-      }
+      const family = subplots.get(type);
+      if (!family)
+        fail(
+          `${where}: unregistered subplot type '${String(type)}'. Registered types: ${subplots.names().join(', ')}.`,
+        );
       const colspan = positiveInt(`${where}.colspan`, spec.colspan, 1);
       const rowspan = positiveInt(`${where}.rowspan`, spec.rowspan, 1);
       if (c + colspan - 1 > cols) fail(`${where}: colspan ${colspan} runs past column ${cols}.`);
       if (r + rowspan - 1 > rows) fail(`${where}: rowspan ${rowspan} runs past row ${rows}.`);
-      if (spec.secondaryY === true && type !== 'xy') {
+      if (spec.secondaryY === true && family.kind !== 'cartesian') {
         fail(`${where}: secondaryY needs an 'xy' subplot (got '${type}').`);
       }
       for (let rr = r; rr < r + rowspan; rr++) {
@@ -390,12 +401,15 @@ export function makeSubplots(options: MakeSubplotsOptions = {}): MakeSubplotsRes
         type,
         domain: { x: [clamp01(x0), clamp01(x1)], y: [clamp01(y0), clamp01(y1)] },
       };
+      families.set(cell, family);
       if (spec.secondaryY === true) secondary.add(cell);
       (cells[r - 1] as (SubplotCell | null)[])[c - 1] = cell;
     }
   }
 
-  const xyCells = cells.flat().filter((c): c is SubplotCell => c !== null && c.type === 'xy');
+  const xyCells = cells
+    .flat()
+    .filter((c): c is SubplotCell => c !== null && families.get(c)?.kind === 'cartesian');
   const xGroups = shareGroups('x', xyCells, sharedX);
   const yGroups = shareGroups('y', xyCells, sharedY);
 
@@ -435,6 +449,19 @@ export function makeSubplots(options: MakeSubplotsOptions = {}): MakeSubplotsRes
   const sortedLayout: Record<string, unknown> = {};
   for (const k of keys) sortedLayout[k] = layout[k];
 
+  const numbering = new Map<string, number>();
+  for (const row of cells)
+    for (const cell of row) {
+      if (!cell) continue;
+      const family = families.get(cell)!;
+      if (family.kind !== 'container') continue;
+      const key = family.layoutKey!;
+      const n = (numbering.get(key) ?? 0) + 1;
+      numbering.set(key, n);
+      cell.id = n === 1 ? key : `${key}${n}`;
+      sortedLayout[cell.id] = { domain: { x: [...cell.domain.x], y: [...cell.domain.y] } };
+    }
+
   const titles = options.subplotTitles;
   if (titles !== undefined) {
     const subplotsInOrder = cells.flat().filter((c): c is SubplotCell => c !== null);
@@ -467,7 +494,7 @@ export function makeSubplots(options: MakeSubplotsOptions = {}): MakeSubplotsRes
     row: number,
     col: number,
     opts: PlaceOptions = {},
-  ): T & PlacedTrace => {
+  ): T & PlacedTrace<T> => {
     if (!Number.isInteger(row) || row < 1 || row > rows) {
       fail(`place: row must be an integer from 1 to ${rows} (got ${String(row)}).`);
     }
@@ -483,7 +510,13 @@ export function makeSubplots(options: MakeSubplotsOptions = {}): MakeSubplotsRes
           : `place: the cell at row ${row}, col ${col} is covered by the span of the subplot at (row, col) = (${by}); place the trace there.`,
       );
     }
-    if (cell.type === 'domain') {
+    const family = families.get(cell)!;
+    if (family.kind === 'container') {
+      if (opts.secondaryY === true)
+        fail(`place: '${cell.type}' subplots have no secondary y axis.`);
+      return { ...trace, [family.traceKey!]: cell.id } as T & PlacedTrace<T>;
+    }
+    if (family.kind === 'domain') {
       if (opts.secondaryY === true) {
         fail(
           `place: the cell at row ${row}, col ${col} is a 'domain' subplot, which has no secondary y axis.`,
@@ -495,7 +528,7 @@ export function makeSubplots(options: MakeSubplotsOptions = {}): MakeSubplotsRes
       return {
         ...trace,
         domain: { ...base, x: [...cell.domain.x], y: [...cell.domain.y] },
-      } as T & PlacedTrace;
+      } as T & PlacedTrace<T>;
     }
     if (opts.secondaryY === true && cell.secondaryYaxis === undefined) {
       fail(
@@ -506,7 +539,7 @@ export function makeSubplots(options: MakeSubplotsOptions = {}): MakeSubplotsRes
       ...trace,
       xaxis: cell.xaxis,
       yaxis: opts.secondaryY === true ? cell.secondaryYaxis : cell.yaxis,
-    } as T & PlacedTrace;
+    } as T & PlacedTrace<T>;
   };
 
   return { layout: sortedLayout, cells, place };

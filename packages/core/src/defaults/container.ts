@@ -56,13 +56,14 @@ function coerceInto(
   template: Record<string, unknown> | undefined,
   overrides: Readonly<Record<string, unknown>> | undefined,
   prefix: string,
-  opts: CoerceContainerOptions,
+  opts?: CoerceContainerOptions,
 ): void {
-  for (const [key, child] of Object.entries(node.children)) {
-    if (prefix === '' && (opts.skip?.has(key) === true || (opts.only && !opts.only.has(key)))) {
-      continue;
-    }
-    const rel = prefix === '' ? key : `${prefix}.${key}`;
+  const children = node.children;
+  for (const key in children) {
+    if (!Object.hasOwn(children, key)) continue;
+    if (opts?.skip?.has(key) || (opts?.only && !opts.only.has(key))) continue;
+    const child = children[key]!;
+    const rel = prefix ? `${prefix}.${key}` : key;
     if (child.kind === 'attr') {
       const dflt = overrides && Object.hasOwn(overrides, rel) ? overrides[rel] : child.dflt;
       const value = resolveWithTemplate(child, input?.[key], template?.[key], dflt);
@@ -79,8 +80,7 @@ function coerceInto(
         out,
         asObject(template?.[key]),
         overrides,
-        rel,
-        opts,
+        overrides ? rel : '',
       );
     } else {
       output[key] = coerceItems(

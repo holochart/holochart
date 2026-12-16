@@ -84,6 +84,8 @@ export class MarkerMatrix {
   #uploads = 0;
   readonly #cells = new Set<MarkerMatrixCell>();
   #disposed = false;
+  readonly #drawnGeometries = new Set<InstancedBufferGeometry>();
+  #parkedGeometry: InstancedBufferGeometry | undefined;
 
   constructor(
     context: PrimitiveContext,
@@ -187,6 +189,7 @@ export class MarkerMatrix {
     if (this.#disposed) return;
     for (const cell of [...this.#cells]) cell.dispose();
     this.#disposed = true;
+    if (this.#parkedGeometry) this.#releaseGeometry(this.#parkedGeometry, false);
     this.#style.dispose();
     this.#columns = [];
   }
@@ -199,12 +202,44 @@ export class MarkerMatrix {
     count: () => this.#count,
     options: () => this.#options,
     context: () => this.#context,
-    liveAttributes: () => this.#liveAttributes(),
+    geometryDrawn: (geometry) => {
+      this.#drawnGeometries.add(geometry);
+      if (this.#parkedGeometry) this.#releaseGeometry(this.#parkedGeometry, true);
+    },
+    releaseGeometry: (geometry, keepShared) => this.#releaseGeometry(geometry, keepShared),
     removeCell: (cell) => {
       this.#cells.delete(cell);
+      if (this.#cells.size === 0 && this.#parkedGeometry)
+        this.#releaseGeometry(this.#parkedGeometry, false);
     },
     otherDrawnCell: (cell) => [...this.#cells].some((c) => c !== cell && c.drawn),
   };
+
+  /** Keep one registered geometry until a new draw can take ownership of retained buffers. */
+  #releaseGeometry(geometry: InstancedBufferGeometry, keepShared: boolean): void {
+    const drawn = this.#drawnGeometries.has(geometry);
+    if (keepShared && drawn && this.#drawnGeometries.size === 1) {
+      this.#parkedGeometry = geometry;
+      return;
+    }
+    const live = this.#liveAttributes();
+    if (keepShared) {
+      for (const name of Object.keys(geometry.attributes)) {
+        if (live.has(geometry.getAttribute(name) as BufferAttribute))
+          geometry.deleteAttribute(name);
+      }
+      const index = geometry.getIndex();
+      if (index && live.has(index)) geometry.setIndex(null);
+    } else if (drawn) {
+      // The final cell may reference only one or two of many uploaded columns. All shared
+      // attributes must be reachable by three's disposal handler; these slots are never drawn.
+      let i = 0;
+      for (const attribute of live) geometry.setAttribute(`__matrixBuffer${i++}`, attribute);
+    }
+    this.#drawnGeometries.delete(geometry);
+    if (this.#parkedGeometry === geometry) this.#parkedGeometry = undefined;
+    geometry.dispose();
+  }
 
   #liveAttributes(): Set<BufferAttribute> {
     const live = new Set<BufferAttribute>();
@@ -236,7 +271,8 @@ interface MatrixInternals {
   count(): number;
   options(): MarkerSetOptions;
   context(): PrimitiveContext;
-  liveAttributes(): Set<BufferAttribute>;
+  geometryDrawn(geometry: InstancedBufferGeometry): void;
+  releaseGeometry(geometry: InstancedBufferGeometry, keepShared: boolean): void;
   removeCell(cell: MarkerMatrixCell): void;
   otherDrawnCell(cell: MarkerMatrixCell): boolean;
 }
@@ -312,6 +348,7 @@ export class MarkerMatrixCell implements Primitive<MarkerMatrixCellData> {
     this.object.frustumCulled = false;
     this.object.onBeforeRender = (renderer) => {
       this.#drawn = true;
+      this.#m.geometryDrawn(this.object.geometry);
       syncViewportUniforms(this.#uniforms, renderer);
       this.#syncDefines();
     };
@@ -370,7 +407,8 @@ export class MarkerMatrixCell implements Primitive<MarkerMatrixCellData> {
       return;
     }
     this.object.geometry = next;
-    this.#release(old, true);
+    this.#drawn = false;
+    this.#m.releaseGeometry(old, true);
   }
 
   dispose(): void {
@@ -378,7 +416,7 @@ export class MarkerMatrixCell implements Primitive<MarkerMatrixCellData> {
     this.#disposed = true;
     this.object.removeFromParent();
     // Free the shared buffers with the last drawn cell (a cell never drawn holds none).
-    this.#release(this.object.geometry, this.#m.otherDrawnCell(this));
+    this.#m.releaseGeometry(this.object.geometry, this.#m.otherDrawnCell(this));
     this.material.dispose();
     this.#m.removeCell(this);
   }
@@ -407,24 +445,6 @@ export class MarkerMatrixCell implements Primitive<MarkerMatrixCellData> {
       g.instanceCount = 0;
     }
     return g;
-  }
-
-  /**
-   * Dispose a geometry this cell no longer uses. With `keepShared`, attributes still in use by the
-   * matrix are detached first so disposing it does not free their GPU buffers (retired ones are
-   * freed).
-   */
-  #release(geometry: InstancedBufferGeometry, keepShared: boolean): void {
-    if (keepShared) {
-      const live = this.#m.liveAttributes();
-      for (const name of Object.keys(geometry.attributes)) {
-        const a = geometry.getAttribute(name) as BufferAttribute;
-        if (live.has(a)) geometry.deleteAttribute(name);
-      }
-      const index = geometry.getIndex();
-      if (index && live.has(index)) geometry.setIndex(null);
-    }
-    geometry.dispose();
   }
 
   #syncDefines(): void {

@@ -16,7 +16,6 @@ import {
   createLazyMeshPrimitive,
   type LazyMeshPrimitive,
   type MeshInput,
-  type Vec3,
 } from '@mk7s/holochart-render';
 import type { TracePlotContext, TraceUpdatePlan, TraceView } from '@mk7s/holochart-runtime';
 import { opacityscaleTable } from '../surface/primitive.ts';
@@ -27,29 +26,8 @@ import { registerScenePickable, unregisterScenePickable } from '../scene/pick.ts
 import { acquireScene, type Scene3D } from '../scene/scene.ts';
 import { traceColorMapping } from '../mesh3d/colors.ts';
 import type { IsoCalc } from './calc.ts';
-import type { IsoMesh } from './extract.ts';
 
 type Ctx = TracePlotContext<IsoCalc>;
-
-/** Positions relative to the mesh's box center (the primitive's float64 origin). */
-export function isoPositions(mesh: IsoMesh): { positions: Float32Array; origin: Vec3 } {
-  const cols = [mesh.x, mesh.y, mesh.z];
-  const origin = cols.map((c) => {
-    let lo = Infinity;
-    let hi = -Infinity;
-    for (let i = 0; i < mesh.count; i++) {
-      const v = c[i]!;
-      if (v < lo) lo = v;
-      if (v > hi) hi = v;
-    }
-    return lo <= hi ? (lo + hi) / 2 : 0;
-  }) as Vec3;
-  const positions = new Float32Array(mesh.count * 3);
-  for (let i = 0; i < mesh.count; i++) {
-    for (let a = 0; a < 3; a++) positions[i * 3 + a] = cols[a]![i]! - origin[a]!;
-  }
-  return { positions, origin };
-}
 
 /**
  * Per-vertex alpha of a volume's `opacityscale` (null without one), as gl-mesh3d draws it: the
@@ -75,7 +53,8 @@ export function isoOpacityscaleAlpha(
   return out;
 }
 
-const POSITIONS = new WeakMap<IsoMesh, { positions: Float32Array; origin: Vec3 }>();
+import { isoPositionsFor, isoGeometryFor } from './positions.ts';
+export { isoPositions } from './positions.ts';
 
 /** The mesh primitive's data for a trace and its calc (`geometry`: include the positions). */
 export function isoMeshInput(
@@ -94,9 +73,14 @@ export function isoMeshInput(
   const opacity = Number(trace['opacity']);
   let geo: Partial<MeshInput> = {};
   if (geometry) {
-    let p = POSITIONS.get(mesh);
-    if (!p) POSITIONS.set(mesh, (p = isoPositions(mesh)));
-    geo = { ...p, indices: mesh.triangles, normals: null, normalScale: [...calc.dataScale] };
+    const p = isoPositionsFor(mesh);
+    geo = {
+      ...p,
+      prepared: isoGeometryFor(mesh) ?? null,
+      indices: mesh.triangles,
+      normals: null,
+      normalScale: [...calc.dataScale],
+    };
   }
   return {
     ...geo,

@@ -196,7 +196,7 @@ export function run(el: HTMLElement): ExampleHandle {
   );
 
   return {
-    renderer: root.renderer,
+    renderer: root.three.renderer,
     ready: ready.then(() => undefined),
     dispose() {
       stop();

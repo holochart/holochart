@@ -22,7 +22,7 @@
  * `hovertemplate` gets `%{location}`, `%{z}`, `%{text}`, `%{ct}` and, for a feature of the
  * trace's `geojson`, its `%{properties.<key>}`.
  */
-import type { FullLayout, FullTrace } from '@mk7s/holochart-core';
+import { localize, type FullLayout, type FullTrace } from '@mk7s/holochart-core';
 import type { HoverContext, HoverPoint, HoverQuery } from '@mk7s/holochart-runtime';
 import { geoLabel } from '../scattergeo/hover.ts';
 import { subplotFrame } from '../scattergeo/positions.ts';
@@ -106,6 +106,14 @@ export function choroplethHoverPoint(
   const lines: string[] = [];
   if (hasName && hasLocation) lines.push(loc);
   if (parts.includes('z')) lines.push(zLabel);
+  const elevation = fields['elevation'];
+  if (
+    parts === FLAGS &&
+    typeof elevation === 'number' &&
+    (globeRegionsOf(calc)?.height(i) ?? 0) > 0
+  ) {
+    lines.push(`${localize(fullLayout, 'Elevation:')} ${geoLabel(fullLayout, elevation)}`);
+  }
   if (parts.includes('text') && text !== undefined) lines.push(text);
 
   const color = choroplethCssColor(z, choroplethColorMapping(trace, fullLayout));
@@ -173,7 +181,12 @@ export function choroplethHoverPoints(
   }
   const regions = choroplethRegions(calc);
   if (!regions) return [];
-  const [x, y] = subplotFrame(subplot, height).toBase(cx, cy);
+  const coordinates = query.frame?.id === subplot.id ? query.coordinates : undefined;
+  const at = coordinates
+    ? subplot.basePoint(coordinates.lon!, coordinates.lat!)
+    : subplotFrame(subplot, height).toBase(cx, cy);
+  if (!at) return [];
+  const [x, y] = at;
   const region = regionAt(regions, x, y);
   if (region < 0) return [];
   const i = regions.drawn.index[region] as number;

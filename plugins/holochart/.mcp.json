@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "holochart": { "command": "npx", "args": ["-y", "@mk7s/holochart-mcp"] }
+  }
+}

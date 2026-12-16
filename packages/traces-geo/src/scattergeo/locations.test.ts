@@ -223,6 +223,103 @@ function markerPositions(markers: MarkerSet): [number, number][] {
   return out;
 }
 
+describe('scattergeo marker directions', () => {
+  it('keeps per-marker standoff in screen pixels during a zoom preview', () => {
+    loaded();
+    const f = figure({
+      lon: [0, 20, 40],
+      lat: [0, 20, 40],
+      marker: { symbol: 'arrow', angle: [90, 0, 0], standoff: [12, 18, null] },
+    });
+    const h = plotContext(f);
+    const traceView = scattergeo.plot!.create(h.ctx);
+    const markers = layerOf<MarkerSet>(h, 'markers')!;
+    const subplot = f.subplot();
+    const offsets = () =>
+      markerPositions(markers).map(([x, y], i) => {
+        const anchor = subplot.basePoint(i * 20, i * 20)!;
+        const { scaleX, scaleY } = subplot.transform;
+        return [(anchor[0] - x) * scaleX, (anchor[1] - y) * scaleY];
+      });
+    const check = () => {
+      const [first, second, third] = offsets();
+      expect(first![0]).toBeCloseTo(12);
+      expect(first![1]).toBeCloseTo(0);
+      expect(second![0]).toBeCloseTo(0);
+      expect(second![1]).toBeCloseTo(18);
+      expect(third![0]).toBeCloseTo(0);
+      expect(third![1]).toBeCloseTo(0);
+    };
+    check();
+    const view = subplot.view!;
+    view.set({ scale: view.state.scale * 1.5 });
+    subplot.notify();
+    check();
+    traceView.dispose?.();
+  });
+
+  it('follows projected north and recomputes the rotation when the view turns', () => {
+    loaded();
+    const f = figure({
+      lon: [0, 0],
+      lat: [0, 0],
+      marker: { symbol: 'arrow', angleref: 'north', angle: [0, -90] },
+    });
+    const h = plotContext(f);
+    const traceView = scattergeo.plot!.create(h.ctx);
+    const markers = layerOf<MarkerSet>(h, 'markers')!;
+    const markerAngle = (i: number) => markers.object.geometry.getAttribute('aStyle').getW(i);
+    expect(markerAngle(0)).toBeCloseTo(0);
+    expect(markerAngle(1)).toBeCloseTo(90);
+
+    const subplot = f.subplot();
+    subplot.view!.set({ rotation: { roll: 30 } });
+    subplot.notify();
+    const center = containerPoint(subplot, 0, 0);
+    const north = containerPoint(subplot, 0, 1e-5);
+    const rotated = (Math.atan2(north[0] - center[0], center[1] - north[1]) * 180) / Math.PI;
+    expect(Math.abs(rotated)).toBeCloseTo(30);
+    expect(markerAngle(0)).toBeCloseTo(rotated);
+    traceView.dispose?.();
+  });
+
+  it('follows the incoming course and hides the first marker after a gap', () => {
+    loaded();
+    const f = figure({
+      lon: [0, 20, 20, null, 30, 40],
+      lat: [0, 0, 20, null, 0, 0],
+      marker: { symbol: 'arrow', angleref: 'previous' },
+    });
+    const h = plotContext(f);
+    const traceView = scattergeo.plot!.create(h.ctx);
+    const markers = layerOf<MarkerSet>(h, 'markers')!;
+    const markerAngle = (i: number) => markers.object.geometry.getAttribute('aStyle').getW(i);
+    expect(markerPositions(markers).map(([x]) => Number.isFinite(x))).toEqual([
+      false,
+      true,
+      true,
+      false,
+      false,
+      true,
+    ]);
+    expect(markerAngle(1)).toBeCloseTo(90);
+    expect(markerAngle(2)).toBeCloseTo(0);
+
+    const up = { ...h.ctx.trace, marker: { symbol: 'arrow', angleref: 'up', angle: 45 } };
+    traceView.update({ ...h.ctx, trace: up }, PASS);
+    expect(markerPositions(markers).map(([x]) => Number.isFinite(x))).toEqual([
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+    ]);
+    expect(markerAngle(1)).toBeCloseTo(45);
+    traceView.dispose?.();
+  });
+});
+
 describe('scattergeo locations: where they are drawn', () => {
   it('draws at the points of the matched features; unmatched locations are gaps', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -572,6 +669,7 @@ describe('scattergeo locations: a basemap that arrives late (the view)', () => {
 
 function fakeRenderer(): WebGLRenderer {
   return {
+    isWebGLRenderer: true,
     domElement: document.createElement('canvas'),
     autoClear: true,
     info: { autoReset: true, reset: vi.fn() },

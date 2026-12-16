@@ -11,8 +11,10 @@
  */
 import { SIZE_ENTRIES, measuredFile } from './tests/bundle/size/entries.ts';
 import { assertBudgetPolicy } from './tests/bundle/size/policy.ts';
+import { assertPublishedPackageBudgets } from './tests/bundle/size/packages.ts';
 
 assertBudgetPolicy(SIZE_ENTRIES);
+assertPublishedPackageBudgets();
 
 export default SIZE_ENTRIES.map((entry) => ({
   name: entry.name,

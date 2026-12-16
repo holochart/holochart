@@ -19,8 +19,9 @@ streets or imagery). They are planned.
 
 <InstallStatus ecosystem="javascript" />
 
-Use these imports in the [built source workspace](/getting-started/installation#build-from-source-today).
-The workspace install already supplies the runtime, extension package and three.js.
+These imports work with the packages
+[installed from npm](/getting-started/installation#install-from-npm). No source checkout is
+needed.
 
 Maps live in `@mk7s/holochart-traces-geo`. Like the graph package, it is not registered by the full bundle, so that apps without a map do not download map code.
 
@@ -329,6 +330,20 @@ What the third dimension adds:
 
   <Example id="scattergeo/globe-arcs" />
 
+- **Lines can flow.** `line.flow` streams particles with fading trails along every run of a line
+  (each part between gaps) from its first point to its last: a flow map is one trace of
+  NaN-separated origin–destination pairs. `count` particles ride each run at `speed` degrees of
+  arc per second, so a long haul takes longer than a short hop; `size`, `trail`, `color` and
+  `opacity` style them. They pass behind the globe with their arcs. Every particle of a trace is
+  one instance of one draw; a frame moves them on the CPU (a binary search per particle on its
+  arc) and uploads their positions: 8,000 dots (a thousand particles with their trails) take about
+  0.3 ms a frame to place on a laptop. The
+  clock stops off screen and under `prefers-reduced-motion` (or `config.a11y.reducedMotion`), and
+  `line.flow.time` freezes it at a given second for exports and visual tests. `flow: {}` turns
+  the particles on with the defaults.
+
+  <Example id="scattergeo/globe-flows" />
+
 - **Regions can stand up.** A choropleth's `elevation` gives each location a second value, drawn
   as the height of a prism rising from the sphere; `elevationscale` is the height of the largest
   one in globe radii (default 0.25). Hover picks what is drawn: a prism is hit on its walls and
@@ -336,7 +351,8 @@ What the third dimension adds:
 
   <Example id="choropleth/globe" />
 
-`line.lift`, `elevation` and `elevationscale` are Holochart's own and are ignored on a flat map.
+`line.lift`, `line.flow`, `elevation` and `elevationscale` are Holochart's own and are ignored on a
+flat map.
 
 What to know:
 
@@ -470,7 +486,9 @@ view is announced (the longitude and latitude in the middle of the map, and the 
 cursor on a point or a region, its subplot gets the keys; without a cursor, every geo subplot
 does.
 
-There are no modebar buttons for maps yet.
+The geo modebar offers **Zoom in**, **Zoom out** and **Reset** for the visible geo subplots.
+Use `zoomInGeo`, `zoomOutGeo` and `resetGeo` in `config.modeBarButtonsToRemove` or
+`layout.modebar.remove` to hide individual controls.
 
 ## Several maps and other subplots
 
@@ -664,9 +682,8 @@ plotly.js 4.1.1, where `fitbounds` defaults to `'locations'`). The differences:
   `dtick` that is not a positive number draws no lines.
 - **`scope: 'usa'` with another projection** than Albers USA is drawn, turned to the middle of
   its range; Plotly throws.
-- **Modebar buttons** for maps (zoom in, zoom out, reset) are not there yet. The
-  [view keys](#keyboard) are Holochart's own.
-- Tile maps (`layout.map`, `scattermap`, `choroplethmap`, `densitymap`) are not available.
+- The [view keys](#keyboard) are Holochart's own.
+- [Tile maps](/guides/tile-maps) use `layout.map` and a separate MapLibre package.
 
 The trace pages list what differs per trace:
 [scattergeo](/charts/maps/scattergeo#plotly-migration-notes) and

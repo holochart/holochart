@@ -9,7 +9,7 @@ import { vi, type Mock } from 'vitest';
 import type { ChartOptions } from '../chart.ts';
 import type {
   ComponentModule,
-  TraceModule,
+  SyncTraceModule,
   TracePlotContext,
   TraceUpdatePlan,
 } from '../contracts.ts';
@@ -22,6 +22,7 @@ type Fn = Mock<(...args: never[]) => unknown>;
 /** The subset of `WebGLRenderer` a render root touches, recording calls. */
 export interface FakeRenderer {
   renderer: {
+    isWebGLRenderer: boolean;
     domElement: HTMLCanvasElement;
     info: { autoReset: boolean; reset: Fn };
     setClearColor: Fn;
@@ -37,6 +38,7 @@ export function createFakeRenderer(): FakeRenderer {
   const canvas = document.createElement('canvas');
   const calls: string[] = [];
   const renderer = {
+    isWebGLRenderer: true,
     domElement: canvas,
     autoClear: true,
     info: { autoReset: true, reset: vi.fn() },
@@ -154,8 +156,8 @@ export function createDotsModule(
      */
     crossReport?: (indices: readonly number[]) => Iterable<number> | undefined;
   } = {},
-): TraceModule<DotsCalc> {
-  const module: TraceModule<DotsCalc> = {
+): SyncTraceModule<DotsCalc> {
+  const module: SyncTraceModule<DotsCalc> = {
     type: 'dots',
     categories: ['cartesian', 'showLegend'],
     schema: dotsSchema,

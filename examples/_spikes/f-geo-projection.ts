@@ -2813,7 +2813,7 @@ async function firstDraw(page: SpikePage, base: Config, reps: number): Promise<v
     page.host.appendChild(div);
     const t1 = now();
     const root = createRenderRoot(div, { background: OCEAN, overlay: false });
-    const gl = root.renderer.getContext() as WebGL2RenderingContext;
+    const gl = root.three.renderer.getContext() as WebGL2RenderingContext;
     const size = { width: root.size.width, height: root.size.height };
     const vp = root.addViewport({ rect: { x: 0, y: 0, ...size } });
     const t2 = now();
@@ -2949,7 +2949,7 @@ async function main(page: SpikePage, disposers: (() => void)[]): Promise<void> {
   const configs = sweep ? sweepConfigs(sweep, base) : [base];
   const root = createRenderRoot(page.host, { background: OCEAN, overlay: false });
   disposers.push(() => root.destroy());
-  const gl = root.renderer.getContext() as WebGL2RenderingContext;
+  const gl = root.three.renderer.getContext() as WebGL2RenderingContext;
   page.record.env = await collectEnv(gl, root.canvas);
   const size = { width: root.size.width, height: root.size.height };
   const vp = root.addViewport({ rect: { x: 0, y: 0, ...size } });

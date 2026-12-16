@@ -15,7 +15,7 @@ import {
   zColorbar,
 } from '@mk7s/holochart-traces-stats';
 import { coloraxisLayoutSchema } from '@mk7s/holochart-traces-basic';
-import type { TraceModule } from '@mk7s/holochart-runtime';
+import type { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { heatmapAttributes } from './attributes.ts';
 import { calcHeatmap, heatmapCategoryValues, heatmapExtremes, type HeatmapCalc } from './calc.ts';
 import { supplyHeatmapDefaults } from './defaults.ts';
@@ -23,7 +23,7 @@ import { describeHeatmap } from './describe.ts';
 import { heatmapHoverPoints } from './hover.ts';
 import { heatmapRenderer } from './plot.ts';
 
-export const heatmap: TraceModule<HeatmapCalc, typeof heatmapAttributes.children> = {
+export const heatmap: SyncTraceModule<HeatmapCalc, typeof heatmapAttributes.children> = {
   type: 'heatmap',
   categories: ['cartesian', '2dMap', 'showLegend'],
   schema: heatmapAttributes,

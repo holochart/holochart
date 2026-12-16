@@ -12,6 +12,7 @@
  * - Each line is drawn over a background line 2 px wider in the plot background color, as Plotly
  *   does, so it stays visible over traces of its own color.
  */
+import { showsSpikes } from './interactions/spikes-loader.ts';
 import { toRGBA, type FullLayout } from '@mk7s/holochart-core';
 import type { AxisInfo, HoverPoint, SubplotInfo } from '../contracts.ts';
 import type { Rect } from './geometry.ts';
@@ -159,11 +160,6 @@ export function spikeDistanceOf(f: Found, cx: number, cy: number): number {
 
 function axisOf(entry: HoverEntry, letter: 'x' | 'y'): AxisInfo | undefined {
   return letter === 'x' ? entry.subplot?.xaxis : entry.subplot?.yaxis;
-}
-
-/** Whether an axis draws spikes. */
-export function showsSpikes(axis: AxisInfo | undefined): boolean {
-  return (axis?.full as { showspikes?: unknown } | undefined)?.showspikes === true;
 }
 
 /**

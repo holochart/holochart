@@ -1,0 +1,1036 @@
+{
+  "date": "2026-10-12",
+  "environment": "macOS M1 Max, Playwright Chromium SwiftShader",
+  "criterion": "After fifty mixed dashboard cycles, post-GC heap must be no greater than the last warmed baseline sample; resource and live-instance counts must match at every five-cycle checkpoint. No per-cycle byte allowance.",
+  "initialDiagnostic": {
+    "result": "failed stricter intermediate heap assertion after five cycles",
+    "assertion": "Every five-cycle sample <= maximum of ten warmup samples",
+    "failureBytes": 18232,
+    "finalEndpointBytes": 43583288,
+    "lastBaselineBytes": 43732764,
+    "report": {
+      "browser": "chromium",
+      "cycles": 50,
+      "baseline": [
+        {
+          "resources": {
+            "contexts": 0,
+            "dom": 1076,
+            "listeners": {
+              "button:click": 5,
+              "fonts:loadingdone": 1,
+              "select:change": 2,
+              "window:__playwright_global_listeners_check__": 1,
+              "window:auxclick": 1,
+              "window:beforeunload": 1,
+              "window:click": 1,
+              "window:contextmenu": 1,
+              "window:dblclick": 1,
+              "window:error": 1,
+              "window:keydown": 1,
+              "window:mousedown": 1,
+              "window:mousemove": 1,
+              "window:mouseup": 1,
+              "window:pointerdown": 1,
+              "window:pointerup": 1,
+              "window:popstate": 1,
+              "window:touchcancel": 1,
+              "window:touchend": 1,
+              "window:touchstart": 1,
+              "window:unhandledrejection": 1
+            },
+            "observers": {
+              "ResizeObserver": 0,
+              "MutationObserver": 1,
+              "IntersectionObserver": 0
+            }
+          },
+          "heap": {
+            "used": 43469088,
+            "census": {
+              "object3d": 50,
+              "geometry": 26,
+              "material": 20,
+              "texture": 22,
+              "renderTarget": 3,
+              "canvas": 1,
+              "element": 1108,
+              "chart": 0,
+              "renderer": 0
+            }
+          }
+        },
+        {
+          "resources": {
+            "contexts": 0,
+            "dom": 1076,
+            "listeners": {
+              "button:click": 5,
+              "fonts:loadingdone": 1,
+              "select:change": 2,
+              "window:__playwright_global_listeners_check__": 1,
+              "window:auxclick": 1,
+              "window:beforeunload": 1,
+              "window:click": 1,
+              "window:contextmenu": 1,
+              "window:dblclick": 1,
+              "window:error": 1,
+              "window:keydown": 1,
+              "window:mousedown": 1,
+              "window:mousemove": 1,
+              "window:mouseup": 1,
+              "window:pointerdown": 1,
+              "window:pointerup": 1,
+              "window:popstate": 1,
+              "window:touchcancel": 1,
+              "window:touchend": 1,
+              "window:touchstart": 1,
+              "window:unhandledrejection": 1
+            },
+            "observers": {
+              "ResizeObserver": 0,
+              "MutationObserver": 1,
+              "IntersectionObserver": 0
+            }
+          },
+          "heap": {
+            "used": 43497420,
+            "census": {
+              "object3d": 50,
+              "geometry": 26,
+              "material": 20,
+              "texture": 22,
+              "renderTarget": 3,
+              "canvas": 1,
+              "element": 1108,
+              "chart": 0,
+              "renderer": 0
+            }
+          }
+        },
+        {
+          "resources": {
+            "contexts": 0,
+            "dom": 1076,
+            "listeners": {
+              "button:click": 5,
+              "fonts:loadingdone": 1,
+              "select:change": 2,
+              "window:__playwright_global_listeners_check__": 1,
+              "window:auxclick": 1,
+              "window:beforeunload": 1,
+              "window:click": 1,
+              "window:contextmenu": 1,
+              "window:dblclick": 1,
+              "window:error": 1,
+              "window:keydown": 1,
+              "window:mousedown": 1,
+              "window:mousemove": 1,
+              "window:mouseup": 1,
+              "window:pointerdown": 1,
+              "window:pointerup": 1,
+              "window:popstate": 1,
+              "window:touchcancel": 1,
+              "window:touchend": 1,
+              "window:touchstart": 1,
+              "window:unhandledrejection": 1
+            },
+            "observers": {
+              "ResizeObserver": 0,
+              "MutationObserver": 1,
+              "IntersectionObserver": 0
+            }
+          },
+          "heap": {
+            "used": 43507796,
+            "census": {
+              "object3d": 50,
+              "geometry": 26,
+              "material": 20,
+              "texture": 22,
+              "renderTarget": 3,
+              "canvas": 1,
+              "element": 1108,
+              "chart": 0,
+              "renderer": 0
+            }
+          }
+        },
+        {
+          "resources": {
+            "contexts": 0,
+            "dom": 1076,
+            "listeners": {
+              "button:click": 5,
+              "fonts:loadingdone": 1,
+              "select:change": 2,
+              "window:__playwright_global_listeners_check__": 1,
+              "window:auxclick": 1,
+              "window:beforeunload": 1,
+              "window:click": 1,
+              "window:contextmenu": 1,
+              "window:dblclick": 1,
+              "window:error": 1,
+              "window:keydown": 1,
+              "window:mousedown": 1,
+              "window:mousemove": 1,
+              "window:mouseup": 1,
+              "window:pointerdown": 1,
+              "window:pointerup": 1,
+              "window:popstate": 1,
+              "window:touchcancel": 1,
+              "window:touchend": 1,
+              "window:touchstart": 1,
+              "window:unhandledrejection": 1
+            },
+            "observers": {
+              "ResizeObserver": 0,
+              "MutationObserver": 1,
+              "IntersectionObserver": 0
+            }
+          },
+          "heap": {
+            "used": 43512472,
+            "census": {
+              "object3d": 50,
+              "geometry": 26,
+              "material": 20,
+              "texture": 22,
+              "renderTarget": 3,
+              "canvas": 1,
+              "element": 1108,
+              "chart": 0,
+              "renderer": 0
+            }
+          }
+        },
+        {
+          "resources": {
+            "contexts": 0,
+            "dom": 1076,
+            "listeners": {
+              "button:click": 5,
+              "fonts:loadingdone": 1,
+              "select:change": 2,
+              "window:__playwright_global_listeners_check__": 1,
+              "window:auxclick": 1,
+              "window:beforeunload": 1,
+              "window:click": 1,
+              "window:contextmenu": 1,
+              "window:dblclick": 1,
+              "window:error": 1,
+              "window:keydown": 1,
+              "window:mousedown": 1,
+              "window:mousemove": 1,
+              "window:mouseup": 1,
+              "window:pointerdown": 1,
+              "window:pointerup": 1,
+              "window:popstate": 1,
+              "window:touchcancel": 1,
+              "window:touchend": 1,
+              "window:touchstart": 1,
+              "window:unhandledrejection": 1
+            },
+            "observers": {
+              "ResizeObserver": 0,
+              "MutationObserver": 1,
+              "IntersectionObserver": 0
+            }
+          },
+          "heap": {
+            "used": 43702368,
+            "census": {
+              "object3d": 50,
+              "geometry": 26,
+              "material": 20,
+              "texture": 22,
+              "renderTarget": 3,
+              "canvas": 1,
+              "element": 1108,
+              "chart": 0,
+              "renderer": 0
+            }
+          }
+        },
+        {
+          "resources": {
+            "contexts": 0,
+            "dom": 1076,
+            "listeners": {
+              "button:click": 5,
+              "fonts:loadingdone": 1,
+              "select:change": 2,
+              "window:__playwright_global_listeners_check__": 1,
+              "window:auxclick": 1,
+              "window:beforeunload": 1,
+              "window:click": 1,
+              "window:contextmenu": 1,
+              "window:dblclick": 1,
+              "window:error": 1,
+              "window:keydown": 1,
+              "window:mousedown": 1,
+              "window:mousemove": 1,
+              "window:mouseup": 1,
+              "window:pointerdown": 1,
+              "window:pointerup": 1,
+              "window:popstate": 1,
+              "window:touchcancel": 1,
+              "window:touchend": 1,
+              "window:touchstart": 1,
+              "window:unhandledrejection": 1
+            },
+            "observers": {
+              "ResizeObserver": 0,
+              "MutationObserver": 1,
+              "IntersectionObserver": 0
+            }
+          },
+          "heap": {
+            "used": 43707284,
+            "census": {
+              "object3d": 50,
+              "geometry": 26,
+              "material": 20,
+              "texture": 22,
+              "renderTarget": 3,
+              "canvas": 1,
+              "element": 1108,
+              "chart": 0,
+              "renderer": 0
+            }
+          }
+        },
+        {
+          "resources": {
+            "contexts": 0,
+            "dom": 1076,
+            "listeners": {
+              "button:click": 5,
+              "fonts:loadingdone": 1,
+              "select:change": 2,
+              "window:__playwright_global_listeners_check__": 1,
+              "window:auxclick": 1,
+              "window:beforeunload": 1,
+              "window:click": 1,
+              "window:contextmenu": 1,
+              "window:dblclick": 1,
+              "window:error": 1,
+              "window:keydown": 1,
+              "window:mousedown": 1,
+              "window:mousemove": 1,
+              "window:mouseup": 1,
+              "window:pointerdown": 1,
+              "window:pointerup": 1,
+              "window:popstate": 1,
+              "window:touchcancel": 1,
+              "window:touchend": 1,
+              "window:touchstart": 1,
+              "window:unhandledrejection": 1
+            },
+            "observers": {
+              "ResizeObserver": 0,
+              "MutationObserver": 1,
+              "IntersectionObserver": 0
+            }
+          },
+          "heap": {
+            "used": 43719572,
+            "census": {
+              "object3d": 50,
+              "geometry": 26,
+              "material": 20,
+              "texture": 22,
+              "renderTarget": 3,
+              "canvas": 1,
+              "element": 1108,
+              "chart": 0,
+              "renderer": 0
+            }
+          }
+        },
+        {
+          "resources": {
+            "contexts": 0,
+            "dom": 1076,
+            "listeners": {
+              "button:click": 5,
+              "fonts:loadingdone": 1,
+              "select:change": 2,
+              "window:__playwright_global_listeners_check__": 1,
+              "window:auxclick": 1,
+              "window:beforeunload": 1,
+              "window:click": 1,
+              "window:contextmenu": 1,
+              "window:dblclick": 1,
+              "window:error": 1,
+              "window:keydown": 1,
+              "window:mousedown": 1,
+              "window:mousemove": 1,
+              "window:mouseup": 1,
+              "window:pointerdown": 1,
+              "window:pointerup": 1,
+              "window:popstate": 1,
+              "window:touchcancel": 1,
+              "window:touchend": 1,
+              "window:touchstart": 1,
+              "window:unhandledrejection": 1
+            },
+            "observers": {
+              "ResizeObserver": 0,
+              "MutationObserver": 1,
+              "IntersectionObserver": 0
+            }
+          },
+          "heap": {
+            "used": 43721168,
+            "census": {
+              "object3d": 50,
+              "geometry": 26,
+              "material": 20,
+              "texture": 22,
+              "renderTarget": 3,
+              "canvas": 1,
+              "element": 1108,
+              "chart": 0,
+              "renderer": 0
+            }
+          }
+        },
+        {
+          "resources": {
+            "contexts": 0,
+            "dom": 1076,
+            "listeners": {
+              "button:click": 5,
+              "fonts:loadingdone": 1,
+              "select:change": 2,
+              "window:__playwright_global_listeners_check__": 1,
+              "window:auxclick": 1,
+              "window:beforeunload": 1,
+              "window:click": 1,
+              "window:contextmenu": 1,
+              "window:dblclick": 1,
+              "window:error": 1,
+              "window:keydown": 1,
+              "window:mousedown": 1,
+              "window:mousemove": 1,
+              "window:mouseup": 1,
+              "window:pointerdown": 1,
+              "window:pointerup": 1,
+              "window:popstate": 1,
+              "window:touchcancel": 1,
+              "window:touchend": 1,
+              "window:touchstart": 1,
+              "window:unhandledrejection": 1
+            },
+            "observers": {
+              "ResizeObserver": 0,
+              "MutationObserver": 1,
+              "IntersectionObserver": 0
+            }
+          },
+          "heap": {
+            "used": 43730064,
+            "census": {
+              "object3d": 50,
+              "geometry": 26,
+              "material": 20,
+              "texture": 22,
+              "renderTarget": 3,
+              "canvas": 1,
+              "element": 1108,
+              "chart": 0,
+              "renderer": 0
+            }
+          }
+        },
+        {
+          "resources": {
+            "contexts": 0,
+            "dom": 1076,
+            "listeners": {
+              "button:click": 5,
+              "fonts:loadingdone": 1,
+              "select:change": 2,
+              "window:__playwright_global_listeners_check__": 1,
+              "window:auxclick": 1,
+              "window:beforeunload": 1,
+              "window:click": 1,
+              "window:contextmenu": 1,
+              "window:dblclick": 1,
+              "window:error": 1,
+              "window:keydown": 1,
+              "window:mousedown": 1,
+              "window:mousemove": 1,
+              "window:mouseup": 1,
+              "window:pointerdown": 1,
+              "window:pointerup": 1,
+              "window:popstate": 1,
+              "window:touchcancel": 1,
+              "window:touchend": 1,
+              "window:touchstart": 1,
+              "window:unhandledrejection": 1
+            },
+            "observers": {
+              "ResizeObserver": 0,
+              "MutationObserver": 1,
+              "IntersectionObserver": 0
+            }
+          },
+          "heap": {
+            "used": 43732764,
+            "census": {
+              "object3d": 50,
+              "geometry": 26,
+              "material": 20,
+              "texture": 22,
+              "renderTarget": 3,
+              "canvas": 1,
+              "element": 1108,
+              "chart": 0,
+              "renderer": 0
+            }
+          }
+        }
+      ],
+      "after": [
+        {
+          "cycles": 5,
+          "resources": {
+            "contexts": 0,
+            "dom": 1076,
+            "listeners": {
+              "button:click": 5,
+              "fonts:loadingdone": 1,
+              "select:change": 2,
+              "window:__playwright_global_listeners_check__": 1,
+              "window:auxclick": 1,
+              "window:beforeunload": 1,
+              "window:click": 1,
+              "window:contextmenu": 1,
+              "window:dblclick": 1,
+              "window:error": 1,
+              "window:keydown": 1,
+              "window:mousedown": 1,
+              "window:mousemove": 1,
+              "window:mouseup": 1,
+              "window:pointerdown": 1,
+              "window:pointerup": 1,
+              "window:popstate": 1,
+              "window:touchcancel": 1,
+              "window:touchend": 1,
+              "window:touchstart": 1,
+              "window:unhandledrejection": 1
+            },
+            "observers": {
+              "ResizeObserver": 0,
+              "MutationObserver": 1,
+              "IntersectionObserver": 0
+            }
+          },
+          "heap": {
+            "used": 43750996,
+            "census": {
+              "object3d": 50,
+              "geometry": 26,
+              "material": 20,
+              "texture": 22,
+              "renderTarget": 3,
+              "canvas": 1,
+              "element": 1108,
+              "chart": 0,
+              "renderer": 0
+            }
+          }
+        },
+        {
+          "cycles": 10,
+          "resources": {
+            "contexts": 0,
+            "dom": 1076,
+            "listeners": {
+              "button:click": 5,
+              "fonts:loadingdone": 1,
+              "select:change": 2,
+              "window:__playwright_global_listeners_check__": 1,
+              "window:auxclick": 1,
+              "window:beforeunload": 1,
+              "window:click": 1,
+              "window:contextmenu": 1,
+              "window:dblclick": 1,
+              "window:error": 1,
+              "window:keydown": 1,
+              "window:mousedown": 1,
+              "window:mousemove": 1,
+              "window:mouseup": 1,
+              "window:pointerdown": 1,
+              "window:pointerup": 1,
+              "window:popstate": 1,
+              "window:touchcancel": 1,
+              "window:touchend": 1,
+              "window:touchstart": 1,
+              "window:unhandledrejection": 1
+            },
+            "observers": {
+              "ResizeObserver": 0,
+              "MutationObserver": 1,
+              "IntersectionObserver": 0
+            }
+          },
+          "heap": {
+            "used": 43558492,
+            "census": {
+              "object3d": 50,
+              "geometry": 26,
+              "material": 20,
+              "texture": 22,
+              "renderTarget": 3,
+              "canvas": 1,
+              "element": 1108,
+              "chart": 0,
+              "renderer": 0
+            }
+          }
+        },
+        {
+          "cycles": 15,
+          "resources": {
+            "contexts": 0,
+            "dom": 1076,
+            "listeners": {
+              "button:click": 5,
+              "fonts:loadingdone": 1,
+              "select:change": 2,
+              "window:__playwright_global_listeners_check__": 1,
+              "window:auxclick": 1,
+              "window:beforeunload": 1,
+              "window:click": 1,
+              "window:contextmenu": 1,
+              "window:dblclick": 1,
+              "window:error": 1,
+              "window:keydown": 1,
+              "window:mousedown": 1,
+              "window:mousemove": 1,
+              "window:mouseup": 1,
+              "window:pointerdown": 1,
+              "window:pointerup": 1,
+              "window:popstate": 1,
+              "window:touchcancel": 1,
+              "window:touchend": 1,
+              "window:touchstart": 1,
+              "window:unhandledrejection": 1
+            },
+            "observers": {
+              "ResizeObserver": 0,
+              "MutationObserver": 1,
+              "IntersectionObserver": 0
+            }
+          },
+          "heap": {
+            "used": 43554596,
+            "census": {
+              "object3d": 50,
+              "geometry": 26,
+              "material": 20,
+              "texture": 22,
+              "renderTarget": 3,
+              "canvas": 1,
+              "element": 1108,
+              "chart": 0,
+              "renderer": 0
+            }
+          }
+        },
+        {
+          "cycles": 20,
+          "resources": {
+            "contexts": 0,
+            "dom": 1076,
+            "listeners": {
+              "button:click": 5,
+              "fonts:loadingdone": 1,
+              "select:change": 2,
+              "window:__playwright_global_listeners_check__": 1,
+              "window:auxclick": 1,
+              "window:beforeunload": 1,
+              "window:click": 1,
+              "window:contextmenu": 1,
+              "window:dblclick": 1,
+              "window:error": 1,
+              "window:keydown": 1,
+              "window:mousedown": 1,
+              "window:mousemove": 1,
+              "window:mouseup": 1,
+              "window:pointerdown": 1,
+              "window:pointerup": 1,
+              "window:popstate": 1,
+              "window:touchcancel": 1,
+              "window:touchend": 1,
+              "window:touchstart": 1,
+              "window:unhandledrejection": 1
+            },
+            "observers": {
+              "ResizeObserver": 0,
+              "MutationObserver": 1,
+              "IntersectionObserver": 0
+            }
+          },
+          "heap": {
+            "used": 43540944,
+            "census": {
+              "object3d": 50,
+              "geometry": 26,
+              "material": 20,
+              "texture": 22,
+              "renderTarget": 3,
+              "canvas": 1,
+              "element": 1108,
+              "chart": 0,
+              "renderer": 0
+            }
+          }
+        },
+        {
+          "cycles": 25,
+          "resources": {
+            "contexts": 0,
+            "dom": 1076,
+            "listeners": {
+              "button:click": 5,
+              "fonts:loadingdone": 1,
+              "select:change": 2,
+              "window:__playwright_global_listeners_check__": 1,
+              "window:auxclick": 1,
+              "window:beforeunload": 1,
+              "window:click": 1,
+              "window:contextmenu": 1,
+              "window:dblclick": 1,
+              "window:error": 1,
+              "window:keydown": 1,
+              "window:mousedown": 1,
+              "window:mousemove": 1,
+              "window:mouseup": 1,
+              "window:pointerdown": 1,
+              "window:pointerup": 1,
+              "window:popstate": 1,
+              "window:touchcancel": 1,
+              "window:touchend": 1,
+              "window:touchstart": 1,
+              "window:unhandledrejection": 1
+            },
+            "observers": {
+              "ResizeObserver": 0,
+              "MutationObserver": 1,
+              "IntersectionObserver": 0
+            }
+          },
+          "heap": {
+            "used": 43540320,
+            "census": {
+              "object3d": 50,
+              "geometry": 26,
+              "material": 20,
+              "texture": 22,
+              "renderTarget": 3,
+              "canvas": 1,
+              "element": 1108,
+              "chart": 0,
+              "renderer": 0
+            }
+          }
+        },
+        {
+          "cycles": 30,
+          "resources": {
+            "contexts": 0,
+            "dom": 1076,
+            "listeners": {
+              "button:click": 5,
+              "fonts:loadingdone": 1,
+              "select:change": 2,
+              "window:__playwright_global_listeners_check__": 1,
+              "window:auxclick": 1,
+              "window:beforeunload": 1,
+              "window:click": 1,
+              "window:contextmenu": 1,
+              "window:dblclick": 1,
+              "window:error": 1,
+              "window:keydown": 1,
+              "window:mousedown": 1,
+              "window:mousemove": 1,
+              "window:mouseup": 1,
+              "window:pointerdown": 1,
+              "window:pointerup": 1,
+              "window:popstate": 1,
+              "window:touchcancel": 1,
+              "window:touchend": 1,
+              "window:touchstart": 1,
+              "window:unhandledrejection": 1
+            },
+            "observers": {
+              "ResizeObserver": 0,
+              "MutationObserver": 1,
+              "IntersectionObserver": 0
+            }
+          },
+          "heap": {
+            "used": 43540560,
+            "census": {
+              "object3d": 50,
+              "geometry": 26,
+              "material": 20,
+              "texture": 22,
+              "renderTarget": 3,
+              "canvas": 1,
+              "element": 1108,
+              "chart": 0,
+              "renderer": 0
+            }
+          }
+        },
+        {
+          "cycles": 35,
+          "resources": {
+            "contexts": 0,
+            "dom": 1076,
+            "listeners": {
+              "button:click": 5,
+              "fonts:loadingdone": 1,
+              "select:change": 2,
+              "window:__playwright_global_listeners_check__": 1,
+              "window:auxclick": 1,
+              "window:beforeunload": 1,
+              "window:click": 1,
+              "window:contextmenu": 1,
+              "window:dblclick": 1,
+              "window:error": 1,
+              "window:keydown": 1,
+              "window:mousedown": 1,
+              "window:mousemove": 1,
+              "window:mouseup": 1,
+              "window:pointerdown": 1,
+              "window:pointerup": 1,
+              "window:popstate": 1,
+              "window:touchcancel": 1,
+              "window:touchend": 1,
+              "window:touchstart": 1,
+              "window:unhandledrejection": 1
+            },
+            "observers": {
+              "ResizeObserver": 0,
+              "MutationObserver": 1,
+              "IntersectionObserver": 0
+            }
+          },
+          "heap": {
+            "used": 43577956,
+            "census": {
+              "object3d": 50,
+              "geometry": 26,
+              "material": 20,
+              "texture": 22,
+              "renderTarget": 3,
+              "canvas": 1,
+              "element": 1108,
+              "chart": 0,
+              "renderer": 0
+            }
+          }
+        },
+        {
+          "cycles": 40,
+          "resources": {
+            "contexts": 0,
+            "dom": 1076,
+            "listeners": {
+              "button:click": 5,
+              "fonts:loadingdone": 1,
+              "select:change": 2,
+              "window:__playwright_global_listeners_check__": 1,
+              "window:auxclick": 1,
+              "window:beforeunload": 1,
+              "window:click": 1,
+              "window:contextmenu": 1,
+              "window:dblclick": 1,
+              "window:error": 1,
+              "window:keydown": 1,
+              "window:mousedown": 1,
+              "window:mousemove": 1,
+              "window:mouseup": 1,
+              "window:pointerdown": 1,
+              "window:pointerup": 1,
+              "window:popstate": 1,
+              "window:touchcancel": 1,
+              "window:touchend": 1,
+              "window:touchstart": 1,
+              "window:unhandledrejection": 1
+            },
+            "observers": {
+              "ResizeObserver": 0,
+              "MutationObserver": 1,
+              "IntersectionObserver": 0
+            }
+          },
+          "heap": {
+            "used": 43565212,
+            "census": {
+              "object3d": 50,
+              "geometry": 26,
+              "material": 20,
+              "texture": 22,
+              "renderTarget": 3,
+              "canvas": 1,
+              "element": 1108,
+              "chart": 0,
+              "renderer": 0
+            }
+          }
+        },
+        {
+          "cycles": 45,
+          "resources": {
+            "contexts": 0,
+            "dom": 1076,
+            "listeners": {
+              "button:click": 5,
+              "fonts:loadingdone": 1,
+              "select:change": 2,
+              "window:__playwright_global_listeners_check__": 1,
+              "window:auxclick": 1,
+              "window:beforeunload": 1,
+              "window:click": 1,
+              "window:contextmenu": 1,
+              "window:dblclick": 1,
+              "window:error": 1,
+              "window:keydown": 1,
+              "window:mousedown": 1,
+              "window:mousemove": 1,
+              "window:mouseup": 1,
+              "window:pointerdown": 1,
+              "window:pointerup": 1,
+              "window:popstate": 1,
+              "window:touchcancel": 1,
+              "window:touchend": 1,
+              "window:touchstart": 1,
+              "window:unhandledrejection": 1
+            },
+            "observers": {
+              "ResizeObserver": 0,
+              "MutationObserver": 1,
+              "IntersectionObserver": 0
+            }
+          },
+          "heap": {
+            "used": 43549592,
+            "census": {
+              "object3d": 50,
+              "geometry": 26,
+              "material": 20,
+              "texture": 22,
+              "renderTarget": 3,
+              "canvas": 1,
+              "element": 1108,
+              "chart": 0,
+              "renderer": 0
+            }
+          }
+        },
+        {
+          "cycles": 50,
+          "resources": {
+            "contexts": 0,
+            "dom": 1076,
+            "listeners": {
+              "button:click": 5,
+              "fonts:loadingdone": 1,
+              "select:change": 2,
+              "window:__playwright_global_listeners_check__": 1,
+              "window:auxclick": 1,
+              "window:beforeunload": 1,
+              "window:click": 1,
+              "window:contextmenu": 1,
+              "window:dblclick": 1,
+              "window:error": 1,
+              "window:keydown": 1,
+              "window:mousedown": 1,
+              "window:mousemove": 1,
+              "window:mouseup": 1,
+              "window:pointerdown": 1,
+              "window:pointerup": 1,
+              "window:popstate": 1,
+              "window:touchcancel": 1,
+              "window:touchend": 1,
+              "window:touchstart": 1,
+              "window:unhandledrejection": 1
+            },
+            "observers": {
+              "ResizeObserver": 0,
+              "MutationObserver": 1,
+              "IntersectionObserver": 0
+            }
+          },
+          "heap": {
+            "used": 43583288,
+            "census": {
+              "object3d": 50,
+              "geometry": 26,
+              "material": 20,
+              "texture": 22,
+              "renderTarget": 3,
+              "canvas": 1,
+              "element": 1108,
+              "chart": 0,
+              "renderer": 0
+            }
+          }
+        }
+      ],
+      "errors": []
+    }
+  },
+  "finalVerification": {
+    "result": "passed",
+    "command": "MIXED_LEAK_CHECK=1 pnpm exec playwright test -c tests/interaction/playwright.config.ts mixed-leak.spec.ts --workers=1",
+    "durationMinutes": 12.7,
+    "cycles": 50,
+    "chartMounts": 300,
+    "mapMounts": 100,
+    "warmupCycles": 14,
+    "nativeCalcWorker": false,
+    "contextsPerDashboard": 7,
+    "contextsAfterEveryPurge": 0,
+    "destroyedRendererResources": {
+      "geometries": 0,
+      "textures": 0,
+      "programs": 0
+    },
+    "census": "All ten five-cycle samples equal the last warmed baseline, including MapLibre Map instances.",
+    "heap": "Final post-GC main-thread heap <= last warmed baseline; no byte tolerance.",
+    "log": "[WebServer] (node:97513) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)\n[WebServer] (node:97521) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)\n\nRunning 1 test using 1 worker\n\n(node:97558) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n  \u2713  1 [chromium-swiftshader] \u203a tests/interaction/mixed-leak.spec.ts:4:1 \u203a C8: fifty mixed-dashboard cycles return to warmed heap and context baseline (12.6m)\n\n  Slow test file: [chromium-swiftshader] \u203a tests/interaction/mixed-leak.spec.ts (12.6m)\n  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel\n  1 passed (12.7m)\n",
+    "sampleRetention": "Local list reporter discarded the successful trace; raw samples retained above are from the initial full run. The spec now saves mixed-dashboard-baseline.json independently of tracing for future local and nightly runs.",
+    "remaining": "Other browsers, hosted nightly results, worker-mode mixed dashboards and CPU timing are not established by this native-calc Chromium check."
+  },
+  "rerunMeasurementFailure": {
+    "result": "Stopped during warm-up, no fifty-cycle conclusion",
+    "error": "Runtime.releaseObject: Cannot find context with specified id",
+    "correction": "Release every prototype and query array through one Runtime.releaseObjectGroup in finally."
+  },
+  "regressionVerification": {
+    "command": "LEAK_CYCLES=2 pnpm exec playwright test -c tests/interaction/playwright.config.ts leak.spec.ts --grep 'cartesian |density |scene \\(shared\\)|volumes \\(shared\\)|families cover' --workers=1",
+    "result": "7 passed, 1.9 minutes",
+    "cases": [
+      "cartesian dedicated",
+      "cartesian shared",
+      "density dedicated",
+      "density shared",
+      "scene shared",
+      "volumes shared",
+      "all registered trace families covered"
+    ],
+    "roundsPerFamily": 2,
+    "warmupPerFamily": 3,
+    "types": "examples and tests typechecks passed",
+    "lint": "changed source/spec files and nightly workflow passed",
+    "sdkSourceChanges": "none in this checkpoint"
+  }
+}

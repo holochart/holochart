@@ -32,7 +32,7 @@ const PROJECTIONS: readonly { type: string; center?: { lat: number } }[] = [
   { type: 'orthographic' },
   { type: 'mollweide' },
   { type: 'azimuthal equal area' },
-  { type: 'conic equal area', center: { lat: 34 } },
+  { type: 'conic equal area' },
   { type: 'winkel tripel' },
 ];
 

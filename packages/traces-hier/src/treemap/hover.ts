@@ -156,7 +156,7 @@ export function rectClick(
   };
 }
 
-/** `TraceModule.a11y` of `treemap` and `icicle`: their tiles as keyboard stops along the tree. */
+/** `SyncTraceModule.a11y` of `treemap` and `icicle`: their tiles as keyboard stops along the tree. */
 export const rectA11y = /* @__PURE__ */ lazyA11y(
   'rects',
   rectGeometry,

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { events, openInteraction, waitForEvent } from './helpers.ts';
+import { anchor, press, tabIntoChart, trackAnchors } from './keyboard-helpers.ts';
 
 /**
  * `streamtube` hover on `_dev/interaction-streamtube` (plan E14.6, E20.4), after plotly.js
@@ -99,4 +100,20 @@ test('hovertemplate reads tubeu, norm and divergence', async ({ page }) => {
   const point = hover.payload.points![0] as unknown as Record<string, number>;
   const u = point['tubeu']!.toFixed(2);
   await expect(labels(page).first()).toHaveText(`${u}|${u}|0.50`);
+});
+
+test('each streamtube has one keyboard stop at its start', async ({ page }) => {
+  await trackAnchors(page);
+  await tabIntoChart(page);
+  expect(await press(page, 'ArrowRight')).toMatch(
+    /^default: x: 0(?:\.0+)?, y: 0, z: 0, norm: 1\.00, point 1 of 1\.$/,
+  );
+  const actual = await anchor(page);
+  const start = await aim(page, 0, 0);
+  expect(actual.x).toBeCloseTo(start.x);
+  expect(actual.y).toBeCloseTo(start.y);
+  expect(await press(page, 'PageDown')).toMatch(
+    /^all: .*u: 1(?:\.0+)?, v: 0, w: 0, norm: 1\.00, divergence: 0\.500, flow, point 1 of 1\.$/,
+  );
+  expect(await press(page, 'PageDown')).toBe('template: 1.00|1.00|0.50, point 1 of 1.');
 });

@@ -42,7 +42,9 @@ import {
   subscribeFontChanges,
   type TextFont,
 } from './text-fonts.ts';
+import { recordTextMeasurement } from './text-state.ts';
 import { resolveTextTransform } from './text-style.ts';
+export { textMeasurementCount } from './text-state.ts';
 
 /** Default line height as a multiple of the font size (shared with the text primitive). */
 export const TEXT_DEFAULT_LINE_HEIGHT = 1.2;
@@ -298,6 +300,8 @@ export function createFontMetricsOracle(options: FontMetricsOracleOptions = {}):
    * that changes what is drawn never serves a stale entry even without {@link clear}.
    */
   const resolve = (font: TextFace): [TextFace, string] => {
+    // Every method resolves its face first, so this counts each measurement asked for.
+    recordTextMeasurement();
     const face = resolveFace ? resolveFace(font) : font;
     return [face, textFaceKey(face)];
   };

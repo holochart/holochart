@@ -1,7 +1,7 @@
 ---
 title: Extrusion & 2.5D
-description: Give bars physical depth with rounded edges and lighting, and show any 2D subplot in perspective with layout.view3d, with axes, hover, zoom and selection still working.
-status: draft
+description: Add depth, bevels and lighting to supported traces, and show Cartesian subplots in perspective while keeping 2D axes and interactions.
+status: complete
 ---
 
 # Extrusion & 2.5D
@@ -17,15 +17,6 @@ Two Holochart extensions turn 2D charts into 3D-styled ones without leaving the 
   keep working on that plane.
 
 <Example id="bar/depth" />
-
-::: info Status
-M6 wave 3: `depth`, `bevel` and `material` on `bar`; `layout.view3d` for cartesian subplots, with
-animated transitions and turning drags; `depth`, `bevel`, `material`, `tilt` and `perspective` on
-`pie`, `treemap` and `icicle`; `depth` on `funnel`, `waterfall`, `heatmap` (cells as columns) and
-filled `scatter` traces (areas). 2.5D is part of the full bundle (`@mk7s/holochart`), like 3D: the smaller
-`basic` bundle (runtime, components, basic traces) doesn't include it (see
-[Bundles](#bundles-and-script-tags)).
-:::
 
 ## Extruded bars: `depth`
 
@@ -258,6 +249,82 @@ await chart.animate(['3d'], {
 `relayout` changes the view at once (like Plotly's `relayout`, it doesn't animate). Under
 `prefers-reduced-motion` (or `config.a11y.reducedMotion`), transitions snap.
 
+## From flat to deep
+
+A chart can move between flat, 2.5D and 3D in one transition, so a viewer sees that the 3D
+chart is the same data as the flat one.
+
+### Shapes rise as the view tilts
+
+`depth` animates like any other number: px, or a percentage (`0` counts as `'0%'`). The 2.5D
+view and `depth` move together, so in one `animate` call a flat heatmap tilts back while its
+cells rise into columns.
+
+```ts
+await chart.addFrames([
+  { name: 'flat', data: [{ depth: 0 }], layout: { view3d: { enabled: false } } },
+  {
+    name: 'deep',
+    data: [{ depth: 70 }],
+    layout: { view3d: { enabled: true, tilt: 35, rotation: -20 } },
+  },
+]);
+await chart.animate(['deep']);
+```
+
+<Example id="view3d/heatmap-rise" />
+
+### A 2D chart that turns into a 3D scene
+
+When a transition replaces a `scatter` with a `scatter3d` of the same points (`react` with a
+`layout.transition`, or a frame), Holochart morphs one into the other:
+
+1. The 3D scene starts looking straight down. It is framed so its plot area shows the 2D chart's x
+   and y ranges, and every z is flattened to the middle of the z range. The points stay where the
+   2D chart drew them.
+2. The camera orbits to the scene's own view (`scene.camera`). The aspect ratio and the x and y
+   ranges move to the scene's own, and the points rise to their z.
+
+Going back runs the same steps in reverse, then swaps the 2D chart in.
+
+```ts
+import type { Figure } from '@mk7s/holochart';
+
+declare const x: number[], y: number[], z: number[]; // the same points in both charts
+
+const flat: Figure = {
+  data: [{ type: 'scatter', mode: 'markers', x, y }],
+  layout: { transition: { duration: 1200, easing: 'cubic-in-out' } },
+};
+const deep: Figure = {
+  data: [{ type: 'scatter3d', mode: 'markers', x, y, z }],
+  layout: {
+    scene: { camera: { eye: { x: 1.5, y: -1.5, z: 0.9 } } },
+    transition: { duration: 1200, easing: 'cubic-in-out' },
+  },
+};
+await chart.react(deep); // and chart.react(flat) to go back
+```
+
+<Example id="view3d/flat-to-deep" />
+
+Lines morph too. Seen from above, this path is a circle. From the side, it is a helix:
+
+<Example id="view3d/line-to-helix" />
+
+A trace morphs when:
+
+- it has the same number of points in both figures;
+- its x, y and z are numbers;
+- the 2D axes and the scene's z axis are linear.
+
+Other traces swap without a morph. Hover, click and the accessible description follow the figure
+that is drawn: the 3D scene from the first frame of the way in, and the 2D chart once the way back
+has finished. Under reduced motion, the swap happens at once.
+
+The [3D gallery](/gallery/3d/) has these examples together, under "From flat to deep", with the
+[animated tilt](#animated-transitions) of bars and of [pies](#pies-treemaps-and-icicles-depth-and-tilt).
+
 ## Pies, treemaps and icicles: `depth` and `tilt`
 
 Domain traces — `pie`, `treemap` and `icicle` — take `depth`, `bevel` and `material` too, and a
@@ -364,19 +431,21 @@ With script tags, that code is in the 3D add-on: load `holochart-3d.iife.min.js`
 `holochart.iife.min.js`. Without it, `depth` and `layout.view3d` are accepted and charts draw flat,
 with one console warning that names the add-on.
 
-A partial bundle opts in the same way the full bundle does:
+Use the full bundle for `layout.view3d` in an ESM app. If you assemble a partial bundle and only
+need face-on bar extrusion, register the bar extension and its renderer with the experimental
+plugin API. Create the chart through `@mk7s/holochart-runtime` to keep the partial bundle.
 
 <!-- docs-gates: no-typecheck -->
 
 ```ts
+import { builtinComponents } from '@mk7s/holochart-components';
 import { register } from '@mk7s/holochart-runtime';
 import { withExtrusion } from '@mk7s/holochart-core';
 import { extrudeRects } from '@mk7s/holochart-render';
 import { bar, setBarExtruder } from '@mk7s/holochart-traces-basic';
-import { view3dComponent } from '@mk7s/holochart';
 
 setBarExtruder(extrudeRects);
-register(withExtrusion(bar), view3dComponent);
+register(...builtinComponents, withExtrusion(bar));
 ```
 
 ## Good to know

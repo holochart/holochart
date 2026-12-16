@@ -17,7 +17,13 @@ describe('custom marker symbols in the scatter schema (E8.11)', () => {
     const data = [{ y: [1, 2], mode: 'markers', marker: { symbol: 'scatter-test-tri-open' } }];
     const before = validate(data, {}, registry.core);
     expect(before.map((i) => i.path)).toEqual(['data[0].marker.symbol']);
-    expect(marker(supplyDefaults({ data }, registry.core).fullData[0]!)['symbol']).toBe('circle');
+    // Capture the expected warning locally instead of forwarding it as the test worker closes.
+    const warnings: string[] = [];
+    const defaults = supplyDefaults({ data }, registry.core, {
+      onIssue: (issue) => warnings.push(issue.path),
+    });
+    expect(warnings).toEqual(['data[0].marker.symbol']);
+    expect(marker(defaults.fullData[0]!)['symbol']).toBe('circle');
 
     symbols.register('scatter-test-tri', { path: PATH });
     expect(validate(data, {}, registry.core)).toEqual([]);

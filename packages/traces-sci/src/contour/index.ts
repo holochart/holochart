@@ -24,7 +24,7 @@ import {
 } from '@mk7s/holochart-traces-stats';
 import { heatmapCellTexts } from '../heatmap/text.ts';
 import { contourAttributes } from './attributes.ts';
-import { calcContour, contourExtremes, type ContourTraceCalc } from './calc.ts';
+import { calcContourMaybeAsync, contourExtremes, type ContourTraceCalc } from './calc.ts';
 import { supplyContourTraceDefaults } from './defaults.ts';
 import { describeContour } from './describe.ts';
 import { contourHoverPoints } from './hover.ts';
@@ -51,7 +51,7 @@ export const contour: TraceModule<ContourTraceCalc, typeof contourAttributes.chi
   },
   supplyDefaults: supplyContourTraceDefaults,
   supplyLayoutDefaults: supplyContourLayoutDefaults,
-  calc: calcContour,
+  calc: calcContourMaybeAsync,
   extremes: contourExtremes,
   plot: createContourRenderer<ContourTraceCalc>({
     cellTexts: (ctx, mapping) =>

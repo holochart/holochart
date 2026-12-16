@@ -1,0 +1,68 @@
+{
+  "date": "2026-10-12",
+  "scope": "C6 generic native Points/Line GPU picking; Track B/C remain incomplete",
+  "environment": "macOS M1 Max, Chromium SwiftShader; functional validation, not GPU latency evidence",
+  "implementation": {
+    "topology": ["Points", "Line", "LineSegments", "LineLoop"],
+    "geometry": "Proxies clone without children and share geometry; material is independently owned. Geometry replacement and hidden/removed children synchronize on each pick.",
+    "ids": "Points default to vertex; lines default to object. Explicit vertex reports provoking endpoint; indexed points retain original vertex IDs. Triangle falls back to vertex, instance to object.",
+    "size": "Points mirror CSS size times DPR and full renderer height for perspective attenuation; orthographic size remains fixed. Lines scale source width by DPR for offscreen target.",
+    "crop": "Point proxies disable cropped-frustum culling so raster footprints can overlap with centers outside the window.",
+    "depth": "Native material depth state and transparency are mirrored. Generic occluders write background ID and depth, clearing an earlier pickable when drawn later.",
+    "packaging": "Private adapter belongs to both public and lazy picker builds. Shared shader uses PICK_POINTS define; mesh base handle shares setup/state."
+  },
+  "verified": {
+    "unitFocused": {
+      "tests": 124,
+      "files": 14,
+      "includes": "native material lifecycle/topology, generic proxy updates/pruning and isolated statistical pool test"
+    },
+    "browser": "native footprints at DPR1/2, perspective/orthographic, attenuation on/off, one-point geometry, occlusion, line topology/loop closing edge, indexed IDs and object-level reregistration pass",
+    "movingPointerRegression": "pass",
+    "scriptTests": 9,
+    "typechecks": "22 forced packages and tooling; render/examples/tests rechecked after material refactor",
+    "lint": "pass",
+    "builds": 16,
+    "api": "22 reports match; render report refreshes exported MESH_PICK_VERTEX shader literal",
+    "sizeGates": "all pass",
+    "fullCoverage": {
+      "tests": 9183,
+      "files": 673,
+      "allConfiguredGates": "pass",
+      "nativeAdapter": {
+        "lines": 100,
+        "functions": 100,
+        "branches": 94.73,
+        "statements": 100
+      },
+      "total": {
+        "lines": 92.3,
+        "functions": 91.2,
+        "branches": 84.23,
+        "statements": 90.86
+      }
+    }
+  },
+  "sizesKB": {
+    "fullInitial": 521.7,
+    "geo": 213.63,
+    "graph3d": 230.52,
+    "mainIIFE": 699.89,
+    "addon3D": 115.53
+  },
+  "budgetChange": "Graph3d 230.25\u2192230.75 kB dated after trims from first 230.60. Main IIFE first700.34\u2192699.89/700; geo first213.97\u2192213.63/213.75. Full working room unchanged528.65.",
+  "initialFullRun": "9182 passed, one statistical fifty-request pool test timed out at30s with concurrent typechecking. Same test passed in isolated focused run; final coverage passed without concurrent typechecking.",
+  "pending": [],
+  "limitations": [
+    "custom shader silhouettes, point maps/alpha masks and dashed line gaps require primitive-specific pick shaders",
+    "line width follows platform native GL limits",
+    "other-browser and real-GPU performance verification pending"
+  ],
+  "remainingC6": [
+    "culling",
+    "mesh LOD",
+    "adaptive pixel ratio",
+    "2M-triangle integrated-GPU30fps acceptance"
+  ],
+  "evidenceDirectory": "docs/perf/c6-native-picking-2026-10-12"
+}

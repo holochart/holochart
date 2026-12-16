@@ -1,6 +1,6 @@
 /**
  * Treemap and icicle cross-trace layout (plan E13.3, E13.4, E4.5), run by the runtime after every
- * layout pass (`TraceModule.crossTraceLayout`). Idempotent: it recomputes everything from the
+ * layout pass (`SyncTraceModule.crossTraceLayout`). Idempotent: it recomputes everything from the
  * calcs each time.
  *
  * 1. Colors (Plotly's `crossTraceCalc`): one id → color map for all traces of the type, see

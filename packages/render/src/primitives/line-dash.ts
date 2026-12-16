@@ -71,7 +71,7 @@ function parseDashList(
   const diag = Math.sqrt((viewport.width ** 2 + viewport.height ** 2) / 2);
   const out: number[] = [];
   for (const token of tokens) {
-    const m = /^([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)(px|%)?$/i.exec(token);
+    const m = /^([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)(px|%)?$/i.exec(token);
     if (!m) return undefined;
     const v = Number(m[1]);
     out.push(m[2] === '%' ? (v / 100) * diag : v);

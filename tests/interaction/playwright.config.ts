@@ -22,6 +22,22 @@ import { browserProject } from '../browsers.ts';
 const PORT = Number(process.env.INTERACTION_PORT ?? 5198);
 const HOST = '127.0.0.1';
 const CI = Boolean(process.env.CI);
+const SUITE = process.env.INTERACTION_SUITE ?? 'all';
+if (!['all', 'regular', 'hover3d'].includes(SUITE))
+  throw new Error(`Invalid interaction suite: ${SUITE}`);
+// Keep live GPU picking for native 3D traces on its own runner. Mixed dashboard, context-loss,
+// keyboard and 2.5D scenarios stay with the regular suite.
+const HOVER_3D = [
+  'bar3d',
+  'cone',
+  'graph3d',
+  'isosurface',
+  'mesh3d',
+  'scatter3d',
+  'streamtube',
+  'surface',
+  'volume',
+].map((name) => `**/${name}.spec.ts`);
 
 const CHROMIUM_ARGS = [
   '--use-gl=angle',
@@ -36,7 +52,8 @@ const CHROMIUM_ARGS = [
 
 export default defineConfig({
   testDir: '.',
-  testMatch: '**/*.spec.ts',
+  testMatch: SUITE === 'hover3d' ? HOVER_3D : '**/*.spec.ts',
+  testIgnore: SUITE === 'regular' ? HOVER_3D : undefined,
   outputDir: '../../test-results/interaction',
   timeout: 60_000,
   expect: { timeout: 10_000 },
@@ -51,8 +68,9 @@ export default defineConfig({
         ['github'],
         ['html', { open: 'never', outputFolder: '../../playwright-report/interaction' }],
         ['json', { outputFile: '../../playwright-report/interaction.json' }],
+        ['../flaky/playwright-reporter.ts'],
       ]
-    : [['list']],
+    : [['list'], ['../flaky/playwright-reporter.ts']],
   use: {
     baseURL: `http://${HOST}:${PORT}`,
     viewport: { width: 1280, height: 800 },
