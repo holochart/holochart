@@ -128,11 +128,10 @@ export interface ChoroplethmapTraceMarker {
 
 // @public
 export interface ChoroplethmapTraceSelected {
-    // (undocumented)
     marker?: ChoroplethmapTraceSelectedMarker;
 }
 
-// @public (undocumented)
+// @public
 export interface ChoroplethmapTraceSelectedMarker {
     opacity?: number;
 }
@@ -343,11 +342,10 @@ export interface ScattermapTraceMarker {
 
 // @public
 export interface ScattermapTraceSelected {
-    // (undocumented)
     marker?: ScattermapTraceSelectedMarker;
 }
 
-// @public (undocumented)
+// @public
 export interface ScattermapTraceSelectedMarker {
     color?: string;
     opacity?: number;
