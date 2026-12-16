@@ -8,7 +8,7 @@
 import { deepMerge } from '@mk7s/holochart-core';
 import { isMissing, plainValue } from '../data/table.ts';
 import type { ExpressFigure } from '../options.ts';
-import type { Args, ColumnKey } from './args.ts';
+import { formatVariable, type Args, type ColumnKey } from './args.ts';
 import { animationControls, fixAnimationRanges } from './animation.ts';
 import type { Config, GroupData, Grouper, TraceSpec } from './config.ts';
 import { configureAxes, layoutGrid, type Grid, type GridPlan } from './grid.ts';
@@ -312,7 +312,7 @@ function traceKwargs(
       const column = invertLabel(args, label);
       const how = column === undefined ? undefined : args.hoverFormats.get(column);
       if (how === false) continue;
-      lines.push(`${label}=${typeof how === 'string' ? value.replace('}', `${how}}`) : value}`);
+      lines.push(`${label}=${typeof how === 'string' ? formatVariable(value, how) : value}`);
     }
     patch['hovertemplate'] = `${header}${lines.join('<br>')}<extra></extra>`;
   }

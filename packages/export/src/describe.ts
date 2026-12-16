@@ -1,9 +1,9 @@
 /** A chart's description as Markdown (backlogv3 V3-AG3: `holochart describe`). */
 import type { FigureDescription } from './browser.ts';
 
-/** Escape a table cell: pipes and line breaks would end it. */
+/** Escape a table cell: pipes and line breaks would end it, and a backslash would escape a pipe. */
 function cell(value: string): string {
-  return value.replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+  return value.replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
 }
 
 /** The description as Markdown: name, summary, overview, axes, traces, then each data table. */

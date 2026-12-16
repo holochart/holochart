@@ -272,3 +272,11 @@ export function prepare(
     continuousScale,
   };
 }
+
+/**
+ * A template variable with a `hoverData` format: `'%{x}'` and `':.2f'` → `'%{x:.2f}'`. The format
+ * goes before the variable's closing brace.
+ */
+export function formatVariable(variable: string, format: string): string {
+  return variable.endsWith('}') ? `${variable.slice(0, -1)}${format}}` : variable;
+}

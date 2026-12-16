@@ -121,13 +121,16 @@ describe('descriptionMarkdown', () => {
             title: 'Revenue',
             caption: 'Revenue',
             columns: ['x', 'y'],
-            rows: [['a|b', '1']],
+            rows: [
+              ['a|b', '1'],
+              ['c\\|d', 'e\nf'],
+            ],
             total: 1,
           },
         ],
       }),
     ).toBe(
-      '# Sales\n\nBar chart with 1 trace.\n\n## Axes\n\n- x: Month\n\n## Traces\n\n- Revenue: 2 bars.\n\n## Revenue\n\n| x | y |\n| --- | --- |\n| a\\|b | 1 |\n',
+      '# Sales\n\nBar chart with 1 trace.\n\n## Axes\n\n- x: Month\n\n## Traces\n\n- Revenue: 2 bars.\n\n## Revenue\n\n| x | y |\n| --- | --- |\n| a\\|b | 1 |\n| c\\\\\\|d | e f |\n',
     );
   });
 });
