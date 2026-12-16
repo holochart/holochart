@@ -73,7 +73,7 @@ jobs:
         run: pnpm build:packages
       - name: Restore Vitest's persistent transform cache
         id: vitest-cache
-        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: node_modules/.vitest-cache
           key: vitest-v1-${{ runner.os }}-${{ runner.arch }}-node${{ matrix.node }}-${{ hashFiles('pnpm-lock.yaml', 'vitest.config.ts') }}-${{ github.sha }}
@@ -84,7 +84,7 @@ jobs:
         run: node scripts/coverage-job-summary.mjs >> "$GITHUB_STEP_SUMMARY"
       - name: Save Vitest's persistent transform cache
         if: ${{ !cancelled() && steps.vitest-cache.outcome == 'success' && steps.vitest-cache.outputs.cache-hit != 'true' }}
-        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: node_modules/.vitest-cache
           key: ${{ steps.vitest-cache.outputs.cache-primary-key }}
@@ -585,7 +585,7 @@ jobs:
           if [ -f performance-results/performance.md ]; then cat performance-results/performance.md >> "$GITHUB_STEP_SUMMARY"; fi
       - name: Comment performance deltas on same-repository PRs
         if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
-        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
             const fs = require('node:fs');
@@ -653,7 +653,7 @@ jobs:
           if [ -f page-load-results/page-load.md ]; then cat page-load-results/page-load.md >> "$GITHUB_STEP_SUMMARY"; fi
       - name: Comment page-load results on same-repository PRs
         if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
-        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
             const fs = require('node:fs');
