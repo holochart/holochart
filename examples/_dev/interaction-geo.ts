@@ -315,7 +315,9 @@ export function run(el: HTMLElement): ExampleHandle {
     ...(locale === null ? {} : { locale }),
   };
   const figureOf = (variantName: string): Figure => {
-    const variant = (VARIANTS[variantName] ?? VARIANTS['world']!)();
+    const variant = (
+      Object.hasOwn(VARIANTS, variantName) ? VARIANTS[variantName]! : VARIANTS['world']!
+    )();
     return {
       data: variant.data,
       layout: {
