@@ -146,6 +146,33 @@ describe('simpleBinding (Plotly hasSimpleAPICommandBindings)', () => {
     expect(simpleBinding([{ args: ['a', 1] }], 1)).toBeUndefined();
   });
 
+  it('compares data bindings by their sets of traces', () => {
+    // Trace 0 is among [2, 0], but that command sets two values, so it is not simple either.
+    const superset = [
+      { method: 'restyle', args: ['marker.color', 'red', [0]] },
+      { method: 'restyle', args: ['marker.color', 'blue', [2, 0]] },
+    ];
+    expect(simpleBinding(superset, 3)).toBeUndefined();
+    const everyThenOne = simpleBinding(
+      [
+        { method: 'restyle', args: ['mode', 'lines'] },
+        { method: 'restyle', args: ['mode', 'markers', [1]] },
+      ],
+      3,
+    );
+    expect(everyThenOne?.lookup.get('markers')).toBe(1);
+    const oneThenEvery = [
+      { method: 'restyle', args: ['mode', 'lines', [1]] },
+      { method: 'restyle', args: ['mode', 'markers'] },
+    ];
+    expect(simpleBinding(oneThenEvery, 3)).toBeUndefined();
+    const otherTraces = [
+      { method: 'restyle', args: ['mode', 'lines', [0]] },
+      { method: 'restyle', args: ['mode', 'markers', [1]] },
+    ];
+    expect(simpleBinding(otherTraces, 3)).toBeUndefined();
+  });
+
   it('skips hidden items', () => {
     const b = simpleBinding([undefined, { method: 'restyle', args: ['mode', 'lines'] }], 1);
     expect(b?.lookup.get('lines')).toBe(1);
