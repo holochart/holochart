@@ -307,7 +307,9 @@ test('static catalogs create no WebGL contexts and previews dispose each context
   page,
   browser,
 }, testInfo) => {
-  test.setTimeout(120_000);
+  // 16 rounds, Chromium's context limit. Under SwiftShader on CI a round takes 8 to 11 s (closing
+  // waits for a busy main thread), so 120 s ran out at round 13.
+  test.setTimeout(240_000);
   await trackContexts(page);
   await page.goto('gallery/all/');
   await ready(page);

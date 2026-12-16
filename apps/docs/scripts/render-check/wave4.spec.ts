@@ -54,10 +54,10 @@ for (const [slug, id, python] of recipes)
     await expect(source.getByRole('tab', { name: 'JavaScript', exact: true })).toBeVisible();
     await source.getByRole('tab', { name: 'JavaScript', exact: true }).click();
     await expect(source.getByRole('tabpanel')).toHaveAttribute('aria-busy', 'false');
-    const exported = await readFile(
-      path.join(root, 'apps/docs/public/gallery/sources', `${id}.js`),
-      'utf8',
-    );
+    // From the server, not public/: the CI job checks a built site and has no generated sources.
+    const published = await request.get(`gallery/sources/${id}.js`);
+    expect(published.ok()).toBe(true);
+    const exported = await published.text();
     await expect(source.locator('pre code')).toHaveText(exported);
     const download = source.getByRole('link', { name: 'Download .js', exact: true });
     const response = await request.get((await download.getAttribute('href'))!);

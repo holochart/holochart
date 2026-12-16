@@ -228,6 +228,7 @@ test('a shared map loads only its geo add-on and gets local high-resolution data
 test('a private figure copies a standalone web component with its data and view', async ({
   page,
   context,
+  baseURL,
 }) => {
   const title = 'North "A" & South';
   const name = 'Sales </holo-chart><holo-chart>';
@@ -262,9 +263,11 @@ test('a private figure copies a standalone web component with its data and view'
     /^https:\/\/cdn\.jsdelivr\.net\/npm\/@mk7s\/holochart@[^/]+\/dist\//,
     async (route) => {
       const file = new URL(route.request().url()).pathname.split('/dist/')[1]!;
-      const asset = new URL(`../../../../packages/holochart/dist/${file}`, import.meta.url);
+      // The docs server's copy of the package's dist/ (a built site has no packages/*/dist).
+      const asset = await context.request.get(new URL(`viewer-assets/${file}`, baseURL).href);
       await route.fulfill({
-        path: asset.pathname,
+        body: await asset.body(),
+        status: asset.status(),
         headers: { 'access-control-allow-origin': '*' },
         contentType: file.endsWith('.otf') ? 'font/otf' : 'text/javascript',
       });
