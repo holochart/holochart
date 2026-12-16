@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BUDGETS, checkBudgets, type BudgetChange, type CaseId } from './policy.ts';
+import { BUDGET_CHANGES, BUDGETS, checkBudgets, type BudgetChange, type CaseId } from './policy.ts';
 import { compare, markdown, median, validateReport, type CiReport } from './report.ts';
 
 function report(time = 20): CiReport {
@@ -35,9 +35,12 @@ describe('performance budget ledger', () => {
       cause:
         'A measured new clipping stage adds 4 ms to 1M-point pan on the same SwiftShader runner.',
     };
-    expect(checkBudgets(budgets, [entry])).toEqual([]);
-    expect(checkBudgets(budgets, [{ ...entry, from: 0.2, cause: 'decision' }])).toHaveLength(2);
-    expect(checkBudgets(budgets, [{ ...entry, to: NaN, date: 'today' }])).toHaveLength(2);
+    const ledger = (change: BudgetChange) => [...BUDGET_CHANGES, change];
+    expect(checkBudgets(budgets, ledger(entry))).toEqual([]);
+    expect(checkBudgets(budgets, ledger({ ...entry, from: 0.2, cause: 'decision' }))).toHaveLength(
+      2,
+    );
+    expect(checkBudgets(budgets, ledger({ ...entry, to: NaN, date: 'today' }))).toHaveLength(2);
   });
 });
 describe('same-machine performance comparison', () => {
@@ -48,9 +51,13 @@ describe('same-machine performance comparison', () => {
     head.cases[0]!.samples[0] = 1000;
     expect(compare(head, report()).every((c) => c.status === 'pass')).toBe(true);
   });
-  it('fails at a 10% regression and flags sub-millisecond changes', () => {
-    expect(compare(report(22), report(20)).every((c) => c.status === 'fail')).toBe(true);
-    expect(compare(report(1.1), report(1)).every((c) => c.status === 'warn')).toBe(true);
+  it('fails at the budget of each case and flags sub-millisecond changes', () => {
+    // 10% by default; histogram2d allows 20% (see BUDGET_CHANGES).
+    const at10 = compare(report(22), report(20));
+    for (const c of at10) expect(c.status).toBe(BUDGETS[c.id] <= 0.1 ? 'fail' : 'pass');
+    expect(at10.some((c) => c.status === 'pass')).toBe(true);
+    expect(compare(report(24), report(20)).every((c) => c.status === 'fail')).toBe(true);
+    expect(compare(report(1.25), report(1)).every((c) => c.status === 'warn')).toBe(true);
     expect(compare(report(19), report(20)).every((c) => c.status === 'pass')).toBe(true);
   });
   it('never compares different machines or missing baselines', () => {
