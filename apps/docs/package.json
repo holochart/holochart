@@ -22,7 +22,7 @@
     "lint:pages": "node scripts/lint-pages.ts",
     "quality": "node --conditions=source scripts/quality.ts",
     "audit:site": "node scripts/site-audit.ts",
-    "check:render": "playwright test -c scripts/render-check/playwright.config.ts",
+    "check:render": "NODE_OPTIONS=--conditions=source playwright test -c scripts/render-check/playwright.config.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "check:site": "python3 ../../examples/notebooks/generate.py --check && node ../../tools/gallery-gen/src/export-sources.ts --check && node scripts/site-check.ts && pnpm run check:discovery",
     "check:discovery": "node scripts/discovery-check.ts"
