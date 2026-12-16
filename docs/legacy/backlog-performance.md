@@ -1,3 +1,5 @@
+> **Archived (2026-12-15): not the current plan.** Kept for history and for the story IDs that code and commits cite. Current work is in [backlog.md](../../backlog.md); see the [legacy index](README.md).
+
 # Holochart backlog: charts that load instantly
 
 This backlog is about one thing: when a page with a Holochart chart loads, the chart should be
@@ -257,7 +259,7 @@ flagged before merge.
 
 `pnpm bench:load:devices` exports the PL-M1 fixtures for a device browser, with a local JSON
 capture after each chart draws. Both script-tag and ESM captures were verified in Chromium. The
-[release runbook](docs/perf/page-load-release.md) records the collection protocol and required
+[release runbook](../perf/page-load-release.md) records the collection protocol and required
 device and network metadata. No physical Android was attached, and an integrated GPU in the
 available desktop does not establish the laptop result. Both physical-device rows remain open.
 
@@ -300,7 +302,7 @@ also passed the handoff, motion and no-WebGL2 cases. The CLI test checked the SV
 and escaped alternative text. The full Chromium bundle suite passed 107 cases and skipped one
 native clipboard test. All 122 size gates and 36 API reports passed. The ESM and classic element
 entries measure 1.75 kB and 1.27 kB gzipped. The
-[integration guide](apps/docs/guides/frameworks.md#paint-a-poster-before-the-scripts-load) shows
+[integration guide](../../apps/docs/guides/frameworks.md#paint-a-poster-before-the-scripts-load) shows
 the HTML and CSS.
 
 **Raster parity (2026-12-13).** Chromium matched the live pixels for grouped bars, scatter,
@@ -468,7 +470,7 @@ raw request ran on the main thread or in the worker.
 after adding Brotli and gzip copies. The main classic script is 2,225,068 bytes uncompressed,
 567,214 bytes as Brotli and 712,003 bytes as gzip. The npm tarball grew from 3.44 MB to 6.04 MB.
 Chromium loaded the same self-hosted script URL once and drew the chart with each of the three
-encodings. The [performance guide](apps/docs/guides/performance.md#serve-scripts-and-fonts)
+encodings. The [performance guide](../../apps/docs/guides/performance.md#serve-scripts-and-fonts)
 records both CDN URLs and the observed encodings.
 
 The live line-chart docs page returned immutable, one-year caching for all 57 hashed assets

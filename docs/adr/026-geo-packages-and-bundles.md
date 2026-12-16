@@ -131,7 +131,7 @@ into the initial code if the lazy load proves awkward.
 
 ## References
 
-- `backlog.md`, "Before 1.0, epic: geographic charts", decision 3
+- `docs/legacy/backlog.md`, "Before 1.0, epic: geographic charts", decision 3
 - [bundle-size.md](../release/bundle-size.md), "Budget policy" and "Geo candidates, measured for
   GEO1"; `tests/bundle/size/policy.ts`
 - [ADR-006](006-d3-micro-libraries.md), [ADR-015](015-tsup-js-tsc-declarations.md),

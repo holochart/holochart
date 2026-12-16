@@ -1,3 +1,5 @@
+> **Archived (2026-12-15): not the current plan.** Kept for history and for the story IDs that code and commits cite. Current work is in [backlog.md](../../backlog.md); see the [legacy index](README.md).
+
 # Holochart v4 backlog: sharing
 
 One goal: make every Holochart chart easy to share, and make every shared chart bring someone
@@ -154,7 +156,7 @@ Acceptance: a chart someone has zoomed, orbited and selected in restores to the 
 its payload.
 
 **2026-12-07 progress.** The v1 transport and the ESM snapshot/restore helpers are documented
-in [the payload contract](docs/share-payload.md). Playwright compares the restored zoomed,
+in [the payload contract](../share-payload.md). Playwright compares the restored zoomed,
 selected scatter and orbited 3D scatter against the originals at the visual-test tolerance. The
 scatter also checks hidden legend traces, the active frame indicator, and the saved theme.
 
@@ -326,7 +328,7 @@ This records the local implementation and tests. It does not mark external rollo
 | L2    | Isolated viewer and JSON playground, binary round trips, image export                                                                                                 | Hosted route, Safari and actual messaging-client limits                                              |
 | L3    | Explicit upload consent, immutable store, expiry, one-time delete token, report-link configuration and tombstones                                                     | Public storage/CDN and real reporting destination                                                    |
 | L4    | Interactive iframe, resize protocol, CSP, theme and static/accessible fallback. Chromium third-party iframe and no-JS image passed                                    | Public secondary origin, finer per-trace loading beyond the 2D/3D boundary and first-draw budget     |
-| L5    | Published Open Graph/Twitter tags with local renders and summaries, discoverable oEmbed, generic fragment card and [verification matrix](apps/docs/guides/sharing.md) | Iframely/Embedly approval and dated external service screenshots                                     |
+| L5    | Published Open Graph/Twitter tags with local renders and summaries, discoverable oEmbed, generic fragment card and [verification matrix](../../apps/docs/guides/sharing.md) | Iframely/Embedly approval and dated external service screenshots                                     |
 | L6    | Opt-in chart modebar, standard docs/gallery examples, playground handoff, iframe copy and image downloads                                                             | Web-component code depends on V2-G1. Copy for slides depends on V4-S1                                |
 | L7    | Python/notebook, CLI and MCP share links, with explicit Python publication consent and optional inline MCP PNG                                                        | Hosted publishing from Python and broader notebook-host checks                                       |
 | L8    | Bounded, allowlisted browser CSV/JSON polling prototype, tested on changing data and failures                                                                         | Public activation waits for demand. Parquet and re-rendering the published preview are not connected |
@@ -340,7 +342,7 @@ the embed document. No public deployment or external service verification was pe
 The classic Share companion is about 21.5 kB minified and gzipped, loaded only on demand. The local
 base script measured about 720.1 kB against its 712.5 kB budget. That budget was not changed.
 
-Run the reference service with [the local sharing instructions](deploy/sharing/README.md).
+Run the reference service with [the local sharing instructions](../../deploy/sharing/README.md).
 
 ### Track L verification and staging follow-up (Dec 7, 2026)
 
@@ -378,7 +380,7 @@ Offline notebook builds supply it locally, and the packaged tests exercise both 
 The static viewer preview has no public upload service and uses `noindex`. The main
 `mk7s.dev` deployment was not changed. Public publishing needs a durable HTTPS render/storage
 origin, a monitored abuse destination, and the V4-R5 cost check. The
-[local preview baseline](docs/perf/share-preview-baseline-2026-12-07.md) covers three figure
+[local preview baseline](../perf/share-preview-baseline-2026-12-07.md) covers three figure
 types. One local three-bar fixture
 took 1.05–1.69 s to publish, stored 30,656 bytes including its 22,687-byte PNG, and reused that PNG
 for both no-JS and no-WebGL2 fallbacks. This is not a hosted cost estimate.
@@ -462,13 +464,13 @@ passed without changing routes. The sharing service remains off on the productio
 The L4 smoke recorded 2.88 MB of cold response bodies through the loopback adapter, which
 decompresses upstream assets. The fixture's persisted record was 30,656 bytes, including a
 22,687-byte PNG. These are V4-R5 inputs, not an estimate of production transfer or cost.
-The [deployment handoff](deploy/sharing/README.md#public-staging-handoff) lists the owner decisions
+The [deployment handoff](../../deploy/sharing/README.md#public-staging-handoff) lists the owner decisions
 needed before any public write route is enabled.
 
 Full ESM is back under the unchanged C9 gate at **525,824 / 531,560 bytes**. Classic 2D,
 core + scatter, graph, graph3d and the base globe chunk also pass. Basic, geo and decision tree
 still fail the pre-existing partial-bundle gates. The
-[size ledger](docs/release/bundle-size.md#follow-up-for-the-sharing-roll-out) records each result.
+[size ledger](../release/bundle-size.md#follow-up-for-the-sharing-roll-out) records each result.
 
 ### Track L bundle fix and staging verification, Dec 8, 2026
 
@@ -492,8 +494,8 @@ changed. The Worker build passed a dry run.
 The full `pnpm size` gate passes with no existing budget increases. All 93 rows passed on Node
 26, and Node 22 also passed when checking the same artifacts. The working-room ESM entry is
 521,397 / 531,560 bytes. Basic, geo and decision tree are now all below their limits. The
-[size ledger](docs/release/bundle-size.md#all-sharing-bundle-gates-pass) records the exact bytes.
-The [staging handoff](deploy/sharing/README.md#public-staging-handoff) includes a read-only checker
+[size ledger](../release/bundle-size.md#all-sharing-bundle-gates-pass) records the exact bytes.
+The [staging handoff](../../deploy/sharing/README.md#public-staging-handoff) includes a read-only checker
 for the six deployed routes before and after deletion.
 
 All 66 packaged browser checks, ten docs viewer checks, 1,020 focused unit checks and 11 Python
@@ -547,7 +549,7 @@ as did the 31-package API report check. No production route or upload service wa
 | L8    | The packaged allowlisted CSV test passed.                                                                                                                                                                                                                                                                                   | Wait for embed demand. Parquet, preview refresh and public polling remain off.                                                    |
 | L9    | The two-origin smoke again matched the displayed counts to the private UTC totals.                                                                                                                                                                                                                                          | Verify logging and counters on the chosen host.                                                                                   |
 
-The [sharing handoff](deploy/sharing/README.md#public-staging-handoff) now separates the full
+The [sharing handoff](../../deploy/sharing/README.md#public-staging-handoff) now separates the full
 static docs rollout from hosted publication. The full docs publisher can stage the complete
 upload without credentials, and adds a `noindex` header when targeting a preview branch.
 The full build produced 24,690 files. The Pages upload now has 19,573 files by mapping 5,117
@@ -837,7 +839,7 @@ appended binary column.
 on the same canvas. Panel 1.9.4 and marimo 0.26.1 each followed their configured host themes
 with the opposite Chromium color preference. The replay exposed dim chart labels in marimo's
 dark mode. The widget now reads the host's chart background and foreground tokens, and Chromium
-verified bright labels on the marimo paper. The [environments page](apps/docs/python/environments.md#host-theme-checks)
+verified bright labels on the marimo paper. The [environments page](../../apps/docs/python/environments.md#host-theme-checks)
 has all six screenshots. Six notebook browser checks and 53 Python tests passed, with three
 Python tests skipped.
 
@@ -933,7 +935,7 @@ from the production-mode Pages artifact. The opaque frame renders only and the t
 owns the clipboard permission. All 78 size limits still pass, including the on-demand Share
 companion at **22,941 / 23,000 bytes** and the unchanged **712,008-byte** classic entry.
 The first V4-L6 slide action is in place. The receiving-app paste matrix in the
-[export guide](apps/docs/guides/export.md#copy-for-slides) is still open.
+[export guide](../../apps/docs/guides/export.md#copy-for-slides) is still open.
 
 **Google Slides receiving check, Dec 8, 2026.** Chrome 157 on Linux sent the original SVG and
 PNG produced by Copy for slides through the browser automation clipboard to a private test deck.

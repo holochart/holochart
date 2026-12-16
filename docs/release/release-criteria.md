@@ -1,14 +1,14 @@
 # Release criteria
 
 > **Status: draft for the owner to confirm (2026-10-11).** It merges the three bars that existed
-> before it: the "shippable" table in [backlog.md](../planning/archive/backlog.md), the M7 exit criteria in
-> [plan.md](../planning/archive/plan.md) and the release gates in
-> [plotly-parity-backlog.md](../plotly-parity-backlog.md). Where they disagreed, the choice made
+> before it: the "shippable" table in [backlog.md](../legacy/backlog.md), the M7 exit criteria in
+> [plan.md](../legacy/plan.md) and the release gates in
+> [plotly-parity-backlog.md](../legacy/plotly-parity-backlog.md). Where they disagreed, the choice made
 > here is marked **Choice**. Once confirmed, this page is the only bar; the other three are
 > history.
 
-What has to be true before a release line starts. IDs are from
-[backlogv2.md](../../backlogv2.md). "Met" was checked on 2026-10-11.
+What has to be true before a release line starts. IDs are from the
+archived [backlogv2.md](../legacy/backlogv2.md). "Met" was checked on 2026-10-11.
 
 ## Alpha (`0.1.0-alpha.N`): where the project is
 

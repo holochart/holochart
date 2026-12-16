@@ -1,3 +1,5 @@
+> **Archived (2026-12-15): not the current plan.** Kept for history and for the story IDs that code and commits cite. Current work is in [backlog.md](../../backlog.md); see the [legacy index](README.md).
+
 # Holochart: an adversarial review
 
 The strongest case against Holochart as it stands, put the way a skeptical adopter, a competitor
@@ -7,7 +9,7 @@ PR #57's CI run 47986669774, `docs/perf/comparison.md`, GitHub, npm and PyPI on 
 
 This is a critique, not a plan. Where a finding turns into work, put it in `backlogv2.md`,
 `backlogv3.md` or [backlog-busywork.md](backlog-busywork.md); the
-[planning index](docs/planning/README.md) says which wins. The review argues one side on purpose;
+[planning index](README.md) says which wins. The review argues one side on purpose;
 [What holds up](#what-holds-up) gives the other.
 
 ## Summary
@@ -168,7 +170,7 @@ cheaply after.
 
 **Follow-up (2026-12-11).** V2-E1 now measures the pinned 1,308-mock corpus. The results show
 successful first frames and schema losses. Per-trace visual agreement remains in V3-W3.
-[Corpus results](apps/docs/reference/plotly-compat.md#figure-corpus).
+[Corpus results](../../apps/docs/reference/plotly-compat.md#figure-corpus).
 
 **The case.** Compatibility with Plotly is the adoption story, but its measure, the share of
 plotly.js mocks that render, doesn't exist yet (V2-E1, V3-W3 blocked on it). The type Plotly

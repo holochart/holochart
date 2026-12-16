@@ -159,7 +159,7 @@ switching a figure between layouts should be one attribute.
 
 ## References
 
-- `backlog.md`, "epic: network graphs"
+- `docs/legacy/backlog.md`, "epic: network graphs"
 - `packages/traces-graph/src/layout/types.ts` (the layout contract)
 - `packages/core/src/defaults/axes.ts` (the `image` and `funnel` axis defaults the hook
   generalises)

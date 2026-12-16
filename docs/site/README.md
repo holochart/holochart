@@ -103,5 +103,5 @@ pnpm --filter @mk7s/holochart-docs build
 
 Wave 2 adds the homepage mosaic, both onboarding paths, seven downloadable notebooks, eleven
 family routes, dedicated example pages, and verified language facets. The broader twelve-notebook
-and twenty-four Python-example launch targets remain in Wave 3 of `backlog-site.md`. Human
+and twenty-four Python-example launch targets remain in Wave 3 of `docs/legacy/backlog-site.md`. Human
 first-use timings are still unmeasured; layout and execution checks do not replace that criterion.

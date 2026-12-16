@@ -1,14 +1,16 @@
+> **Archived (2026-12-15): not the current plan.** Kept for history and for the story IDs that code and commits cite. Current work is in [backlog.md](../../backlog.md); see the [legacy index](README.md).
+
 # Holochart busywork backlog: small jobs, large payoffs
 
 Jobs that take an hour to two days and pay back as much as a feature: they unblock a release,
 remove a failure an agent or contributor hits every day, or close a gap a user notices. Written
 2026-12-07 against `a7ba92b` (`npm-release-preflight`, PR #57), from the open items of
 `backlogv2.md` and `backlogv3.md`, the untriaged list in
-[docs/planning/carried-over.md](docs/planning/carried-over.md), PR #57's CI run 47986669774, and
+[docs/planning/carried-over.md](carried-over.md), PR #57's CI run 47986669774, and
 a sweep of the repository.
 
 This file collects; it doesn't replace. Where an item comes from v2 or v3, that item stays the
-source of truth: do the work there and tick it there. The [planning index](docs/planning/README.md)
+source of truth: do the work there and tick it there. The [planning index](README.md)
 says which document wins.
 
 **Effort**: XS under an hour, S a few hours, M one or two days, for one agent or person.
@@ -165,7 +167,7 @@ rendered Express wide-form thumbnail. Its existing pixel baseline passed unchang
 Examples have no baseline (beeswarm, decisiontree, the 2026 election demos and others), and some
 were reported to differ. Download the run's `visual-diff-report` artifact and copy its `__actual__` PNGs into
 `tests/visual/__baselines__/` after looking through them
-([CONTRIBUTING.md § Visual regression tests](CONTRIBUTING.md#visual-regression-tests)). Look at the
+([CONTRIBUTING.md § Visual regression tests](../../CONTRIBUTING.md#visual-regression-tests)). Look at the
 diffs before accepting them. **Done when** both visual shards pass.
 
 **Status (2026-12-08, BW-46 prerequisite):** GitHub run `47986669774` contains 100 distinct missing
@@ -518,7 +520,7 @@ remount charts grow without bound. `tests/interaction/leak.spec.ts` measures bot
 **Status (2026-12-08):** Already fixed by V2-C8. The texture-ownership fix detaches only the
 retiring renderer's listeners. The text-batch fix disposes GPU geometry before replacing its
 attributes. The leak spec's allowance list is empty, and all 49 local Chromium cases have
-passing results across the [original run and focused rechecks](docs/perf/c8-texture-leaks-2026-10-12.json).
+passing results across the [original run and focused rechecks](../perf/c8-texture-leaks-2026-10-12.json).
 A fresh 10-round Chromium sweep passed 44 cases on the first run. The other five were
 interrupted by Vite navigation or a dynamic import during setup and all passed on focused
 rechecks without changing the leak assertions. This is local acceptance, not a pass of the
@@ -615,7 +617,7 @@ V2-F4 (P1, S): draw legend entries for shapes with `showlegend`, and add the `ne
 
 **Status (2026-12-08):** Shapes now have keyboard- and pointer-operable legend entries, including
 shared groups with traces. Dragging previews the configured outline, and activating a selection
-uses the configured fill and opacity. The [gallery example](examples/legends/shape-selections.ts)
+uses the configured fill and opacity. The [gallery example](../../examples/legends/shape-selections.ts)
 demonstrates both. Packaged Chromium tests cover the interaction and verify offline notebook
 rendering. The gallery visual passed, both the npm tarball and Python wheel include the offline
 companion, and all 56 installed Python tests passed. All 83 bundle budgets passed without raising
@@ -936,7 +938,7 @@ their exact tips under `refs/holochart/archive/bw44/`. No remote refs were chang
 obsolete or still open is unknown. Mark each one, and move the still-open ones into v2 or v3. This
 file already took the cheap ones. **Done when** no row says untriaged.
 
-**Status (2026-12-08):** Reviewed all 190 rows in the [carried-over ledger](docs/planning/carried-over.md).
+**Status (2026-12-08):** Reviewed all 190 rows in the [carried-over ledger](carried-over.md).
 Each open row links to its checklist in v2 or v3, and the duplicate dendrogram requests share
 one deliverable. A completed local implementation is not counted as a deployment.
 
@@ -1127,7 +1129,7 @@ After merging it, verify
 that Changesets regenerates [version PR #56](https://github.com/holochart/holochart/pull/56)
 with the coordinated package versions and export package. The current version PR has no
 reported checks. If the regenerated PR has none, use the maintainer trigger in
-the [release runbook](docs/release/releasing.md#maintainer-setup-one-time). Review the pack job
+the [release runbook](../release/releasing.md#maintainer-setup-one-time). Review the pack job
 and use the protected first-publish path for the missing name. Configure trusted publishers
 near the next approved release, verify a non-empty publish with token setup skipped, and
 only then remove the GitHub secret and revoke the old npm token. The last Release run only

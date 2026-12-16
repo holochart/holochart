@@ -157,7 +157,7 @@ Out of scope by the epic's decision 4.
 
 - [Spike G: a Holochart layer over MapLibre GL](../spikes/g-maplibre.md),
   `examples/_spikes/g-maplibre.ts`
-- `backlog.md`, "Before 1.0, epic: geographic charts", decision 4 and GEO9
+- `docs/legacy/backlog.md`, "Before 1.0, epic: geographic charts", decision 4 and GEO9
 - [ADR-004](004-one-webgl-context-per-figure.md),
   [ADR-008](008-pixel-space-orthographic-2d-camera.md),
   [ADR-010](010-cpu-spatial-hover-gpu-picking-3d.md),

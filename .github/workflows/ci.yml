@@ -597,7 +597,7 @@ jobs:
             if (mine) await github.rest.issues.updateComment({ owner, repo, comment_id: mine.id, body });
             else await github.rest.issues.createComment({ owner, repo, issue_number, body });
 
-  # PL-M1 (backlog-performance.md): navigation to a drawn chart, for the script tag and an ESM app
+  # PL-M1 (docs/legacy/backlog-performance.md): navigation to a drawn chart, for the script tag and an ESM app
   # built with Vite. Base and head are built and measured on one runner with the head's harness;
   # desktop cases are gated by the budget in tools/bench/src/load/policy.ts, and every run checks
   # the first visit's start-up requests against the ledger there.

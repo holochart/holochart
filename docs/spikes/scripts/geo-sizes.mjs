@@ -1,4 +1,4 @@
-// GEO1 (backlog.md, "epic: geographic charts"): sizes of the candidate dependencies and basemap data
+// GEO1 (docs/legacy/backlog.md, "epic: geographic charts"): sizes of the candidate dependencies and basemap data
 // for the geo package, measured the way `pnpm size` measures Holochart's own bundles
 // (tests/bundle/size/bundle.ts): bundled with rolldown, tree-shaken, minified, then gzip level 9.
 // The results are recorded in docs/release/bundle-size.md ("Geo candidates, measured for GEO1").

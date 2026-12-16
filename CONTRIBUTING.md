@@ -5,7 +5,7 @@ Thanks for helping build Holochart. The project is in alpha (`0.1.0-alpha.0` is 
 wins; please fix the document in the same PR.
 
 Background reading: [README.md](README.md), [ARCHITECTURE.md](ARCHITECTURE.md),
-the [planning index](docs/planning/README.md), the ADRs in [docs/adr/](docs/adr/), and the release docs in
+the [backlog](backlog.md), the ADRs in [docs/adr/](docs/adr/), and the release docs in
 [docs/release/](docs/release/README.md).
 
 Coding agents start at [AGENTS.md](AGENTS.md): which checks to run for which change, the files
@@ -120,7 +120,7 @@ artifacts must stay self-contained and free of render-side dependencies.
 The default full ESM bundle must retain at least 3% working room before a v2 minor ships.
 Find savings before raising budgets. Every limit change needs a measured cause in
 `tests/bundle/size/policy.ts`; the 560 kB ceiling changes only through an ADR. See
-[Bundle sizes](docs/release/bundle-size.md) and Track C9 in `backlogv2.md`.
+[Bundle sizes](docs/release/bundle-size.md) and V2-C9 in `docs/legacy/backlogv2.md`.
 
 ### Unit tests
 

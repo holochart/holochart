@@ -53,7 +53,7 @@ revision. [December 11 browser workflow](https://github.com/holochart/holochart/
 On integration revision `157fa858`, the shared-geo case passed two independent 100-round Firefox
 replays in the same pinned image. Both measured 36 live GL buffers after warmup, at midpoint and
 after the final round. This revision includes the text-buffer ownership fix with the zero-growth
-check enabled. [Engineering backlog](../../backlogv2.md#track-a-close-out-v1).
+check enabled. [Engineering backlog](../legacy/backlogv2.md#track-a-close-out-v1).
 
 On December 12, 2026, Firefox 159.0 (build 1572) passed all nine classic 3D add-on tests on
 Linux in the pinned Playwright 1.65.1 image. The context-loss replay compared all four restored
