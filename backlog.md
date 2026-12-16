@@ -131,14 +131,15 @@ Every check on PR #63 passed and it merged on 2026-12-16 (`b3b78934`). What that
 
 **P0 · S · agent, except the owner line** · Was: adversarial 1 and 4
 
-#62 and #63 are merged into `npm-release-preflight`. Left: merge #57 into `main` once its required
-checks pass, then rebase the four Dependabot PRs on the new `main` and merge the ones that pass.
-#56 (version packages) regenerates after #57; merging it versions the packages, and publishing
-then waits for `RELEASE_ENABLED` and the `npm` environment's approval: owner's call (REL stories).
+#62 and #63 merged into `npm-release-preflight`, and #57 merged it into `main` on 2026-12-16
+(`d38aa4f7`). Left: the four Dependabot PRs (#58 to #61) were asked to rebase on the new `main`;
+merge the ones that pass. #56 (version packages) regenerates from `main`'s changesets; merging it
+versions the packages, and publishing then waits for `RELEASE_ENABLED` and the `npm` environment's
+approval: owner's call (REL stories).
 
-- **Owner:** `deploy docs` fails on every PR and push to `main`: the `docs` and `docs-preview`
-  environments have no `CLOUDFLARE_API_TOKEN` or `CLOUDFLARE_ACCOUNT_ID`
-  (`docs/release/docs-hosting.md`).
+- **Owner:** the docs deploy is skipped until the repository variable `DOCS_DEPLOY_ENABLED` is
+  `true`. Before setting it, put `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in the `docs`
+  and `docs-preview` environments (`docs/release/docs-hosting.md`, maintainer setup).
 
 ### LAND-4 — Stop this from happening again
 
