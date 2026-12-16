@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -44,8 +45,27 @@ const shared = new Map([
   ['math/Vector2.js', 'Vector2'],
 ]);
 
+/**
+ * three exports `LightShadow` from 0.186. Built against an older three (the `three (min)` CI leg;
+ * releases bundle the catalog's three), the add-on bundles `LightShadow` itself, with the Three.js
+ * sources it needs that the main script does not share.
+ */
+const sharesLightShadow = /\bLightShadow\b/.test(
+  readFileSync(path.join(threeSource, 'Three.Core.js'), 'utf8'),
+);
+if (!sharesLightShadow) {
+  shared.delete('lights/LightShadow.js');
+  // LightShadow and its math need more constants than the main script shares; they are values.
+  shared.delete('constants.js');
+}
+
+const threeFile = (id: string): string => path.relative(threeSource, id).split(path.sep).join('/');
+
 export function ownsClassic3DThree(id: string): boolean {
-  return bundled.has(path.normalize(id));
+  const file = path.normalize(id);
+  if (bundled.has(file)) return true;
+  if (sharesLightShadow || !file.startsWith(threeSource + path.sep)) return false;
+  return !shared.has(threeFile(file));
 }
 
 /** Bundle just the 3D constructors. Resolve their bases and shared state through the main script. */
@@ -55,8 +75,11 @@ export function resolveClassic3DThree(source: string, importer: string | undefin
   if (id === constructorModule) return addonThree;
   if (!ownsClassic3DThree(importer)) return undefined;
   if (bundled.has(id)) return id;
-  const file = path.relative(threeSource, id).split(path.sep).join('/');
-  if (shared.has(file) || file === 'math/MathUtils.js') return sharedPrefix + file;
+  const file = threeFile(id);
+  if (shared.has(file) || (sharesLightShadow && file === 'math/MathUtils.js')) {
+    return sharedPrefix + file;
+  }
+  if (!sharesLightShadow) return id;
   throw new Error(`The classic 3D add-on has an unshared Three.js dependency: ${file}`);
 }
 
