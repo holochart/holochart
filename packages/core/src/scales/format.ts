@@ -738,13 +738,18 @@ function parseTick0(scale: Scale, tick0: unknown, dtick: Dtick): number | undefi
  * @internal
  */
 export function numSeparate(value: string, separators = '.,', separatethousands = false): string {
-  const thousandsRe = /(\d+)(\d{3})/;
   const thousands = separators.charAt(1);
   const parts = value.split('.');
   let x1 = parts[0] as string;
   const x2 = parts.length > 1 ? separators.charAt(0) + (parts[1] as string) : '';
   if (thousands && (parts.length > 1 || x1.length > 4 || separatethousands)) {
-    while (thousandsRe.test(x1)) x1 = x1.replace(thousandsRe, `$1${thousands}$2`);
+    // Group each run of digits by three from the right, in one linear pass per run.
+    x1 = x1.replace(/\d{4,}/g, (run) => {
+      const groups: string[] = [];
+      for (let end = run.length; end > 0; end -= 3)
+        groups.unshift(run.slice(Math.max(0, end - 3), end));
+      return groups.join(thousands);
+    });
   }
   return x1 + x2;
 }

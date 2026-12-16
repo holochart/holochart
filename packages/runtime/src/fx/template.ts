@@ -61,7 +61,8 @@ export interface TemplateOptions {
   readonly locale?: Locale;
 }
 
-const VARIABLE = /%\{([^}]*)\}/g;
+// `[^{}]`, not `[^}]`: an unclosed `%{` would otherwise rescan the rest of the text from each one.
+const VARIABLE = /%\{([^{}]*)\}/g;
 
 function segments(path: string): readonly PathSegment[] | undefined {
   try {
@@ -183,7 +184,14 @@ export function formatTemplate(
  * @experimental
  */
 export function splitExtra(text: string): { text: string; extra: string | undefined } {
-  const m = /<extra>([\s\S]*?)<\/extra>/i.exec(text);
-  if (!m) return { text, extra: undefined };
-  return { text: text.slice(0, m.index) + text.slice(m.index + m[0].length), extra: m[1] ?? '' };
+  // Two searches, not `/<extra>([\s\S]*?)<\/extra>/`: that rescans to the end from every
+  // unclosed `<extra>`. If the first `<extra>` has no closing tag after it, no later one has.
+  const open = /<extra>/gi;
+  if (!open.exec(text)) return { text, extra: undefined };
+  const start = open.lastIndex - '<extra>'.length;
+  const close = /<\/extra>/gi;
+  close.lastIndex = open.lastIndex;
+  if (!close.exec(text)) return { text, extra: undefined };
+  const extra = text.slice(open.lastIndex, close.lastIndex - '</extra>'.length);
+  return { text: text.slice(0, start) + text.slice(close.lastIndex), extra };
 }

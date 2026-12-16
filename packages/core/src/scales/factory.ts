@@ -21,7 +21,18 @@ import type { BreakMap } from './breaks.ts';
 import type { AxisType, Scale, ScaleOptions } from './types.ts';
 
 // Leading/trailing quotes, %, $, # and whitespace, and embedded commas/spaces (Plotly's `JUNK`).
-const JUNK = /^['"%,$#\s]+|[, ]|['"%,$#\s]+$/g;
+// Trimmed with loops, not one alternation: a trailing `[…]+$` retried at every position of a long
+// run of whitespace that does not reach the end takes quadratic time.
+const JUNK_EDGE = /['"%,$#\s]/;
+const JUNK_INNER = /[, ]/g;
+
+function stripJunk(v: string): string {
+  let start = 0;
+  let end = v.length;
+  while (start < end && JUNK_EDGE.test(v.charAt(start))) start++;
+  while (end > start && JUNK_EDGE.test(v.charAt(end - 1))) end--;
+  return v.slice(start, end).replace(JUNK_INNER, '');
+}
 const YEAR_ONLY = /^\s*(-?\d{4})\s*$/;
 
 /**
@@ -32,7 +43,7 @@ const YEAR_ONLY = /^\s*(-?\d{4})\s*$/;
 export function cleanNumber(v: unknown): number {
   if (typeof v === 'number') return Number.isFinite(v) ? v : NaN;
   if (typeof v !== 'string') return NaN;
-  const s = v.replace(JUNK, '');
+  const s = stripJunk(v);
   if (s === '') return NaN;
   const n = Number(s);
   return Number.isFinite(n) ? n : NaN;

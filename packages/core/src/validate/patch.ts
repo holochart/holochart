@@ -95,7 +95,9 @@ function remove(doc: unknown, pointer: string): unknown {
   if (Array.isArray(parent)) return parent.splice(arrayIndex(parent, key, false), 1)[0];
   if (!hasOwn(parent, key)) throw new Error(`no value at '${pointer}'`);
   const value = parent[key];
-  delete parent[key];
+  // Own keys only (checked above): an own `__proto__` from JSON.parse is removed like any other
+  // key, and the prototype is never reached.
+  Reflect.deleteProperty(parent, key);
   return value;
 }
 

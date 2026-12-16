@@ -38,6 +38,13 @@ describe('JSON Pointers and patches', () => {
     applyPatch(doc, [{ op: 'add', path: '/__proto__', value: { polluted: true } }]);
     expect(({} as Record<string, unknown>)['polluted']).toBeUndefined();
     expect(Object.getPrototypeOf(doc)).toBe(Object.prototype);
+    // An own `__proto__` key (as JSON.parse makes one) is removed; an inherited one is missing.
+    const parsed = JSON.parse('{"__proto__": {"polluted": true}, "a": 1}') as object;
+    applyPatch(parsed, [{ op: 'remove', path: '/__proto__' }]);
+    expect(Object.keys(parsed)).toEqual(['a']);
+    expect(Object.getPrototypeOf(parsed)).toBe(Object.prototype);
+    expect(() => applyPatch({}, [{ op: 'remove', path: '/__proto__' }])).toThrow();
+    expect(Object.prototype).not.toHaveProperty('polluted');
   });
 });
 

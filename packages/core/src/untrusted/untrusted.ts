@@ -206,7 +206,9 @@ function normalize(origin: string): string {
   }
 }
 
-const LINK = /<\/?a(?:\s[^>]*)?>/gi;
+// `[^<>]` like rich text's own tag split: text with a nested `<` is not a tag there either, and
+// `[^>]` would rescan the rest of the text from every unclosed `<a `.
+const LINK = /<\/?a(?:\s[^<>]*)?>/gi;
 
 function blocked(path: string, message: string, value: unknown): Issue {
   return {
