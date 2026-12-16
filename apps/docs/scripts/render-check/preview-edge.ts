@@ -31,9 +31,15 @@ export async function fulfillLocalViewerAsset(route: Route, base: URL): Promise<
   const request = route.request();
   if (!isLocalPreview(base) || !new URL(request.url()).pathname.startsWith(viewerAssets))
     return false;
-  const response = await serveHolochart(new Request(request.url(), { method: request.method() }), {
-    DOCS_ORIGIN: base.origin,
-  });
+  // Node's fetch asks for Brotli, which `vitepress preview` produces on the fly: 4 s for the main
+  // script and 9 s for Plotly locally, more on CI. The browser gets plain bytes either way.
+  const response = await serveHolochart(
+    new Request(request.url(), {
+      method: request.method(),
+      headers: { 'accept-encoding': 'identity' },
+    }),
+    { DOCS_ORIGIN: base.origin },
+  );
   await fulfill(route, response);
   return true;
 }
@@ -57,6 +63,18 @@ export async function useLocalPreviewEdge(
   temporaryDirectory: string,
 ): Promise<void> {
   if (!isLocalPreview(base)) return;
+  // `vitepress preview` sends the gzipped DuckDB engine with no Content-Type, so it Brotli-compresses
+  // the 8.7 MB as text, on the fly: 20 s locally, past the example's 45 s on CI. That measures the
+  // preview server, not the page, so ask for the file as stored.
+  await page.context().route(
+    (url) => url.origin === base.origin && url.pathname.endsWith('.wasm-gzip'),
+    async (route) =>
+      route.fulfill({
+        response: await route.fetch({
+          headers: { ...route.request().headers(), 'accept-encoding': 'identity' },
+        }),
+      }),
+  );
   if (file === 'playground/index.md' || file === 'v/index.md') {
     await useLocalViewerAssets(page.context(), base);
   } else if (file === 'guides/sharing-stats.md') {
