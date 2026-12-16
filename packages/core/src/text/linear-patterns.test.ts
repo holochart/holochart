@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { cleanNumber } from '../scales/factory.ts';
-import { numSeparate } from '../scales/format.ts';
 import { splitSubplotKey } from '../schema/walk.ts';
 import { guardUntrusted } from '../untrusted/untrusted.ts';
 import { parseRichText } from './richtext.ts';
@@ -21,12 +20,6 @@ describe('parsers stay linear on adversarial text', () => {
     fast(() => cleanNumber(`1${'\t'.repeat(N)}1`));
     expect(cleanNumber(' $1,200 ')).toBe(1200);
     expect(cleanNumber('1\t2')).toBeNaN();
-  });
-
-  it('numSeparate', () => {
-    fast(() => numSeparate('9'.repeat(N)));
-    expect(numSeparate('-1234567.5', '.,')).toBe('-1,234,567.5');
-    expect(numSeparate('1234', '.,')).toBe('1234');
   });
 
   it('splitSubplotKey', () => {

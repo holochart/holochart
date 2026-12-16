@@ -20,23 +20,16 @@ export function isItemsNode(node: SchemaNode | undefined): node is ItemsNode {
   return node?.kind === 'items';
 }
 
-const isDigit = (code: number): boolean => code >= 48 && code <= 57;
-
 /**
  * Split a container key into its family key and subplot number, e.g. `'xaxis2'` → `['xaxis', 2]`.
  * Keys without a numeric suffix return number 1.
  * @internal
  */
 export function splitSubplotKey(key: string): [family: string, n: number] {
-  // A scan, not `/^(.*?)([2-9]|[1-9]\d+)$/`, which is quadratic on a long run of digits.
-  let start = key.length;
-  while (start > 0 && isDigit(key.charCodeAt(start - 1))) start--;
-  while (start < key.length && key.charAt(start) === '0') start++;
-  const digits = key.slice(start);
-  const family = key.slice(0, start);
-  // `.` in the old pattern stopped at line breaks; keep such keys whole.
-  if (digits === '' || digits === '1' || /[\n\r\u2028\u2029]/.test(family)) return [key, 1];
-  return [family, Number(digits)];
+  // Not `/^(.*?)([2-9]|[1-9]\d+)$/`, which is quadratic on a long run of digits: the number
+  // starts after the last non-digit and any zeros.
+  const n = /^(?:.*[^\d\n\r\u2028\u2029])?0*([1-9]\d*)$/.exec(key)?.[1];
+  return n && n !== '1' ? [key.slice(0, -n.length), Number(n)] : [key, 1];
 }
 
 /**

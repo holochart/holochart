@@ -186,12 +186,12 @@ export function formatTemplate(
 export function splitExtra(text: string): { text: string; extra: string | undefined } {
   // Two searches, not `/<extra>([\s\S]*?)<\/extra>/`: that rescans to the end from every
   // unclosed `<extra>`. If the first `<extra>` has no closing tag after it, no later one has.
-  const open = /<extra>/gi;
-  if (!open.exec(text)) return { text, extra: undefined };
-  const start = open.lastIndex - '<extra>'.length;
-  const close = /<\/extra>/gi;
-  close.lastIndex = open.lastIndex;
-  if (!close.exec(text)) return { text, extra: undefined };
-  const extra = text.slice(open.lastIndex, close.lastIndex - '</extra>'.length);
-  return { text: text.slice(0, start) + text.slice(close.lastIndex), extra };
+  const open = /<extra>/i.exec(text);
+  const rest = open ? text.slice(open.index + 7) : '';
+  const close = /<\/extra>/i.exec(rest);
+  if (!open || !close) return { text, extra: undefined };
+  return {
+    text: text.slice(0, open.index) + rest.slice(close.index + 8),
+    extra: rest.slice(0, close.index),
+  };
 }
