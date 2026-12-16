@@ -34,11 +34,13 @@ import { negotiateUniformText, releaseUniformText } from '@mk7s/holochart-traces
 import type {
   Chart,
   ComponentPointerEvent,
+  HoverPoint,
   TracePlotContext,
   TraceRenderer,
   TraceView,
 } from '@mk7s/holochart-runtime';
 import type { HierNode } from '../hierarchy/build.ts';
+import { nodeContext } from '../hierarchy/format.ts';
 import type { UniformTextPass } from '../hierarchy/text.ts';
 import {
   canAnimate,
@@ -60,9 +62,10 @@ import {
   rectGeometry,
   type RectCalc,
   type RectGeometry,
+  type RectHit,
   type RectLayout,
 } from './geometry.ts';
-import { rectClick } from './hover.ts';
+import { rectClick, rectHoverPoint } from './hover.ts';
 import { ensureRectLayout } from './layout.ts';
 import { hoveredStyle, rectStyles, type RectStyle } from './style.ts';
 import { layoutRectText, padsOf, textSpot } from './text.ts';
@@ -397,17 +400,46 @@ class RectView implements TraceView<RectCalc> {
     return true;
   }
 
-  /** The treemap tile or segment to outline at container `(x, y)` (Plotly's `_hovered`). */
+  hoverPointAt(index: number): HoverPoint | undefined {
+    const ctx = this.#ctx;
+    const geometry = this.#geometry;
+    const hit = this.#indexedHit(index);
+    if (!ctx?.calc.hierarchy || !ctx.calc.layout || !geometry || !hit) return undefined;
+    return rectHoverPoint(
+      ctx.trace,
+      hit,
+      nodeContext(ctx.calc.hierarchy, geometry.entry, ctx.fullLayout),
+      ctx.calc.layout,
+    );
+  }
+
+  highlightHover(point: HoverPoint | undefined): void {
+    this.#setHover(this.#outlineIndex(point && this.#indexedHit(point.pointIndex)));
+  }
+
+  #indexedHit(index: number): RectHit | undefined {
+    if (this.#clock.running) return undefined;
+    const rect = this.#geometry?.tiles.find((r) => !r.hidden && r.node.i === index);
+    return rect && rect.node.generated !== 'multiple'
+      ? { node: rect.node, rect, onPathbar: false }
+      : undefined;
+  }
+
+  /** The tile or segment to outline at container `(x, y)`. */
   #hoverIndex(x: number, y: number): number | undefined {
     const ctx = this.#ctx;
     const geometry = this.#geometry;
     const layout = ctx?.calc.layout;
-    if (!ctx || !geometry || !layout || ctx.trace.type !== 'treemap' || this.#clock.running) {
+    if (!ctx || !geometry || !layout || this.#clock.running) {
       return undefined;
     }
     if (this.#chart?.interaction.hovermode === false) return undefined;
-    const hit = rectAt(geometry, x - layout.x, y - layout.y);
-    if (!hit || hit.node.generated === 'multiple') return undefined;
+    return this.#outlineIndex(rectAt(geometry, x - layout.x, y - layout.y));
+  }
+
+  #outlineIndex(hit: RectHit | undefined): number | undefined {
+    const geometry = this.#geometry;
+    if (!geometry || !hit || hit.node.generated === 'multiple') return undefined;
     return hit.onPathbar
       ? -1 - geometry.pathbar.indexOf(hit.rect as (typeof geometry.pathbar)[number])
       : geometry.tiles.indexOf(hit.rect as (typeof geometry.tiles)[number]);

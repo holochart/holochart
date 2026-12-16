@@ -20,6 +20,7 @@
  * material through the `custom.ts` listeners. The textures are module-level and shared by every
  * chart (three.js uploads them per renderer).
  */
+import type { VectorMarkerPath } from '../vector.ts';
 import {
   type IUniform,
   type Texture,
@@ -191,8 +192,12 @@ export function textures(): { sdf: DataTexture; images: DataTexture; meta: DataT
   return { sdf: sdfAtlas.texture, images: imageAtlas.texture, meta: metaTexture };
 }
 
+/** The source paths of populated SDF slots. @internal */
+export const vectorSymbols: VectorMarkerPath[] = [];
+
 /** Rasterize `def` into SDF slot `slot` (replacing what was there). */
 export function setSymbol(slot: number, def: SymbolInput): void {
+  const { path, fillRule = 'nonzero' } = def;
   const viewBox = parseViewBox(def.viewBox);
   if (!viewBox) throw new TypeError(`invalid viewBox ${String(def.viewBox)}`);
   const frame = symbolFrame(viewBox, def.anchor);
@@ -206,7 +211,7 @@ export function setSymbol(slot: number, def: SymbolInput): void {
     SDF_CELL / 2 - frame.anchorY * frame.scale,
   );
   ctx.fillStyle = '#fff';
-  ctx.fill(new Path2D(def.path), def.fillRule ?? 'nonzero');
+  ctx.fill(new Path2D(path), fillRule);
   const rgba = ctx.getImageData(0, 0, SDF_CELL, SDF_CELL).data;
   const coverage = new Float32Array(SDF_CELL * SDF_CELL);
   for (let i = 0; i < coverage.length; i++) coverage[i] = rgba[i * 4 + 3]! / 255;
@@ -214,6 +219,7 @@ export function setSymbol(slot: number, def: SymbolInput): void {
   sdfAtlas = ensureSlot(sdfAtlas, slot);
   writeCell(sdfAtlas, slot, encodeSdf(distances, SDF_CELL / (2 * frame.cellHalf)));
   setMeta(0, slot, [frame.extent, frame.cellHalf, 1, 0]);
+  vectorSymbols[slot] = { path, fillRule, frame };
   notify();
 }
 

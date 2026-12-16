@@ -108,6 +108,8 @@ export interface SymbolFrame {
   cellHalf: number;
   /** Canvas transform from viewBox units to cell pixels: `px = (x − anchorX) · scale + CELL / 2`. */
   scale: number;
+  /** Marker radius units per viewBox unit. */
+  radiusScale: number;
   anchorX: number;
   anchorY: number;
 }
@@ -147,7 +149,14 @@ export function symbolFrame(
   const unit = 2 / Math.max(w, h);
   const extent = unit * Math.max(anchorX - x, x + w - anchorX, anchorY - y, y + h - anchorY);
   const cellHalf = extent + SDF_SPREAD;
-  return { extent, cellHalf, scale: (unit * SDF_CELL) / (2 * cellHalf), anchorX, anchorY };
+  return {
+    extent,
+    cellHalf,
+    scale: (unit * SDF_CELL) / (2 * cellHalf),
+    radiusScale: unit,
+    anchorX,
+    anchorY,
+  };
 }
 
 /**

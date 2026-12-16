@@ -134,6 +134,12 @@ chooses the meridian in the middle, and so where the cut is:
 
 <ExampleLink id="scattergeo/routes" />
 
+Set `marker: { symbol: 'arrow', angleref: 'previous' }` to point each marker along its incoming
+great-circle segment. The first marker in each run is hidden. Use `marker.angleref: 'north'`
+for angles relative to geographic north on the projected map, or keep the default `'up'`
+for angles relative to the top of the chart. Set `marker.standoff` to move a marker back from its
+data point by a fixed number of CSS pixels, even as the map zooms.
+
 ### Bubble map
 
 `marker.size` takes a number per point, and `sizemode: 'area'` with `sizeref` makes the area of a
@@ -339,6 +345,6 @@ reference: [`projection`](/reference/layout#geo.projection),
 - `geo.fitbounds` defaults to `'locations'`, as in plotly.js 4. A figure written for an older
   Plotly, where the default was `false`, shows the area of its data instead of the whole world:
   set `fitbounds: false`.
-- Not supported yet: `marker.angleref`, `marker.standoff`, `marker.gradient`,
-  `marker.line.dash`, `textfont.shadow`, `texttemplatefallback` and `hovertemplatefallback`.
-  `textfont.style` and `textfont.weight` take one value, not an array.
+- Open compatibility gaps include `marker.gradient`, `marker.line.dash`, `textfont.shadow`,
+  `texttemplatefallback` and `hovertemplatefallback`.
+  `textfont.style` and `textfont.weight` each take a single value.

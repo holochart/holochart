@@ -15,22 +15,14 @@
  * the trace name beside a hover label) comes back as "incomplete" from the color-contrast rule
  * for the same reason; incomplete checks do not fail a test and are attached to its report.
  *
- * Any violation fails its test unless `ALLOWED` lists that rule, example and element, with the
- * reason. `AXE_STRICT=1` ignores the list, to see the known violations too:
- *
- *   AXE_STRICT=1 pnpm test:interaction axe.spec.ts
+ * Every reported violation fails its test. Run the audit with `pnpm test:interaction axe.spec.ts`.
  */
-import { createRequire } from 'node:module';
 import { expect, test, type Page } from '@playwright/test';
 import type { AxeResults, ContextObject, ImpactValue, Result, RunOptions } from 'axe-core';
 import { TEST_CONTAINER_ID } from '../../apps/sandbox/src/test-protocol.ts';
+import { AXE_SCRIPT, AXE_TAGS } from '../helpers/axe.ts';
 import { openExample, parkPointer } from '../visual/harness.ts';
 import { openInteraction } from './helpers.ts';
-
-/** axe-core's browser build, injected into the page. */
-const AXE_SCRIPT = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
-
-const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'];
 
 /**
  * How an example is opened: `test` is the sandbox's test mode (`&test=1`, as the visual suite
@@ -50,14 +42,19 @@ interface Sample {
 const SAMPLES: readonly Sample[] = [
   { id: 'scatter/basic', mode: 'test', covers: 'scatter, legend, modebar' },
   { id: 'bar/grouped', mode: 'test', covers: 'bar' },
+  { id: 'candlestick/basic', mode: 'test', covers: 'price series and range slider' },
   { id: 'pie/donut', mode: 'test', covers: 'pie' },
   { id: 'heatmap/basic', mode: 'test', covers: 'heatmap, colorbar' },
+  { id: 'image/rgb', mode: 'test', covers: 'RGB image' },
   { id: 'histogram/overlay', mode: 'test', covers: 'histogram' },
   { id: 'box/grouped', mode: 'test', covers: 'box' },
   { id: 'sunburst/basic', mode: 'test', covers: 'sunburst' },
   { id: 'treemap/pathbar', mode: 'test', covers: 'treemap, path bar' },
+  { id: 'icicle/basic', mode: 'test', covers: 'icicle hierarchy' },
   { id: 'sankey/basic', mode: 'test', covers: 'sankey' },
   { id: 'parcoords/basic', mode: 'test', covers: 'parallel coordinates' },
+  { id: 'parcats/basic', mode: 'test', covers: 'parallel categories' },
+  { id: 'splom/iris', mode: 'test', covers: 'scatterplot matrix' },
   { id: 'polar/radar', mode: 'test', covers: 'polar' },
   { id: 'graph/groups', mode: 'test', covers: 'network graph, legend of groups' },
   { id: 'graph/layered', mode: 'test', covers: 'layered graph with box nodes' },
@@ -65,6 +62,8 @@ const SAMPLES: readonly Sample[] = [
   { id: 'scatter3d/basic', mode: 'test', covers: '3D scatter' },
   { id: 'surface/basic', mode: 'test', covers: 'surface' },
   { id: 'graph3d/preset', mode: 'test', covers: '3D network graph' },
+  { id: 'scattergeo/basic', mode: 'test', covers: 'geographic points' },
+  { id: 'choropleth/basic', mode: 'test', covers: 'geographic regions' },
   { id: 'table/basic', mode: 'test', covers: 'table trace' },
   { id: 'indicator/gauge', mode: 'test', covers: 'indicator' },
   { id: 'timeseries/range-slider', mode: 'test', covers: 'range slider, range selector' },
@@ -98,53 +97,9 @@ const KEYBOARD_SAMPLES: readonly Sample[] = SAMPLES.filter((s) =>
     // A node of a graph, and of a chord diagram (G10: one chunk for the graph package).
     '_dev/keyboard-graph',
     'chord/groups',
+    'choropleth/basic',
   ].includes(s.id),
 );
-
-interface Allowed {
-  /** axe rule id. */
-  rule: string;
-  /** Example id. */
-  example: string;
-  /** The failing element: a part of its axe target (CSS selector). Other elements still fail. */
-  target: string;
-  reason: string;
-}
-
-/**
- * Known violations, which need a change in the library (not in this file). Remove an entry with
- * the fix; do not add one for something a test can avoid.
- */
-const ALLOWED: readonly Allowed[] = [
-  // The built-in template's range selector (packages/core/src/templates/builtin.ts): 9 px text
-  // #a4a7b5 on the pressed button's `activecolor` #3e3e4c is 4.39:1, under AA's 4.5:1.
-  {
-    rule: 'color-contrast',
-    example: 'timeseries/range-slider',
-    target: '.hc-rangeselector-btn--active',
-    reason: 'built-in template: range selector text on activecolor is 4.39:1',
-  },
-  {
-    rule: 'color-contrast',
-    example: '_dev/keyboard-navigation',
-    target: '.hc-rangeselector-btn--active',
-    reason: 'built-in template: range selector text on activecolor is 4.39:1',
-  },
-  // Hover labels take the trace color as background and pick white or #444 for the text
-  // (Plotly's rule, `contrastColor` in packages/runtime/src/fx/hover.ts): white on the plotly
-  // theme's first colorway color #636efa is 4.08:1.
-  {
-    rule: 'color-contrast',
-    example: 'themes/plotly',
-    target: '.holochart-hoverlabel-text',
-    reason: 'hover label text color (white or #444) on the trace color is 4.08:1',
-  },
-];
-
-function allowedFor(rule: string, example: string, target: string): Allowed | undefined {
-  if (process.env.AXE_STRICT) return undefined;
-  return ALLOWED.find((a) => a.rule === rule && a.example === example && target.includes(a.target));
-}
 
 /** Open the example and wait for its first frame; returns the selector of its container. */
 async function open(page: Page, sample: Sample): Promise<string> {
@@ -180,7 +135,7 @@ async function audit(page: Page, container: string): Promise<AxeResults> {
       };
       return axe.run(context, options);
     },
-    [container, TAGS] as const,
+    [container, AXE_TAGS] as const,
   );
 }
 
@@ -220,7 +175,7 @@ function describeViolations(violations: readonly Result[]): string {
     .join('\n\n');
 }
 
-/** Fail on violations that `ALLOWED` does not list; attach the full result to the report. */
+/** Fail on every violation; attach the full result to the report. */
 async function expectNoViolations(
   page: Page,
   container: string,
@@ -230,19 +185,7 @@ async function expectNoViolations(
   const results = await audit(page, container);
   // Something must have been checked: a missing or empty container would pass vacuously.
   expect(results.passes.length, 'rules axe could check and that passed').toBeGreaterThan(10);
-  const allowed: string[] = [];
-  const unexpected: Result[] = [];
-  for (const violation of results.violations) {
-    const nodes = violation.nodes.filter((node) => {
-      const entry = allowedFor(violation.id, example, targetOf(node));
-      if (entry) allowed.push(`${violation.id} at ${targetOf(node)}: ${entry.reason}`);
-      return !entry;
-    });
-    if (nodes.length > 0) unexpected.push({ ...violation, nodes });
-  }
-  for (const description of allowed) {
-    test.info().annotations.push({ type: 'axe allowed', description });
-  }
+  const unexpected = results.violations;
   await test.info().attach(`axe: ${state}`, {
     contentType: 'application/json',
     body: JSON.stringify(
@@ -250,7 +193,6 @@ async function expectNoViolations(
         example,
         state,
         violations: results.violations,
-        allowed,
         incomplete: results.incomplete,
         passes: results.passes.map((p) => p.id),
       },

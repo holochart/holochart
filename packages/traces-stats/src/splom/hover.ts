@@ -22,6 +22,7 @@ import {
   type HoverContext,
   type HoverPoint,
   type HoverQuery,
+  type KeyboardStops,
   type SelectionQuery,
 } from '@mk7s/holochart-runtime';
 import { markerStyle, resolveColorMapping, rgbaToCss } from '@mk7s/holochart-traces-basic';
@@ -44,24 +45,6 @@ function cellColumns(
   const x = calc.columns[xi];
   const y = calc.columns[yi];
   return x && y ? { xi, yi, x, y } : undefined;
-}
-
-function radiusAt(calc: SplomCalc, i: number): number {
-  const s = calc.markerSize;
-  return (typeof s === 'number' ? s : (s[i] ?? 0)) / 2;
-}
-
-/** Plotly's `dxy` for `closest`: distance to the marker edge, ranking points under the pointer. */
-function closestDistance(dpx: number, r: number): number {
-  const rad = Math.max(MIN_RADIUS, r);
-  return Math.max(dpx - rad, 1 - MIN_RADIUS / rad);
-}
-
-/** Plotly's `dx` / `dy` for `x` / `y` hovermodes. */
-function axisDistance(dRaw: number, r: number): number {
-  const rad = Math.max(MIN_RADIUS, r);
-  const kink = 1 - 1 / rad;
-  return dRaw < rad ? (kink * dRaw) / rad : dRaw - rad + kink;
 }
 
 function valueAt(v: unknown, i: number): unknown {
@@ -113,15 +96,8 @@ function colorLookup(trace: FullTrace, ctx: HoverContext): ColorLookup {
 }
 
 /** The label name of a dimension: its label, else its axis id. */
-function dimensionName(trace: FullTrace, i: number, axisId: string): string {
-  const label = dimensionsOf(trace)[i]?.label;
+function dimensionName(label: unknown, axisId: string): string {
   return typeof label === 'string' && label !== '' ? label : axisId;
-}
-
-function hoverFlags(trace: FullTrace): Set<string> {
-  const v = trace['hoverinfo'];
-  const s = typeof v === 'string' && v !== '' ? v : 'all';
-  return s === 'all' ? new Set(['x', 'y', 'z', 'text', 'name']) : new Set(s.split('+'));
 }
 
 /** The splom module's `hoverPoints`: the sample nearest the pointer in the hovered cell. */
@@ -132,11 +108,12 @@ export function splomHoverPoints(
   ctx: HoverContext,
 ): HoverPoint[] {
   const cell = cellColumns(calc, trace, ctx);
-  if (!cell || calc.length === 0) return [];
+  if (!cell) return [];
   const t = ctx.transform;
   const sx = Math.abs(t.scaleX) || 1;
   const sy = Math.abs(t.scaleY) || 1;
   const { x, y } = cell;
+  const size = calc.markerSize;
   let best = -1;
   let bestD = Infinity;
   let bestD2 = Infinity;
@@ -146,14 +123,16 @@ export function splomHoverPoints(
     if (!Number.isFinite(xv) || !Number.isFinite(yv)) continue;
     const dx = Math.abs(xv - query.xl) * sx;
     const dy = Math.abs(yv - query.yl) * sy;
+    const radius = Math.max(MIN_RADIUS, (typeof size === 'number' ? size : (size[i] ?? 0)) / 2);
     let d: number;
     let d2: number;
     if (query.mode === 'closest') {
       d2 = Math.hypot(dx, dy);
-      d = closestDistance(d2, radiusAt(calc, i));
+      d = Math.max(d2 - radius, 1 - MIN_RADIUS / radius);
     } else {
       const along = query.mode === 'x' ? dx : dy;
-      d = axisDistance(along, radiusAt(calc, i));
+      const kink = 1 - 1 / radius;
+      d = along < radius ? (kink * along) / radius : along - radius + kink;
       d2 = query.mode === 'x' ? dy : dx;
     }
     if (d < bestD || (d === bestD && d2 < bestD2)) {
@@ -162,25 +141,34 @@ export function splomHoverPoints(
       bestD2 = d2;
     }
   }
-  if (best < 0 || bestD > query.distance) return [];
-  const i = best;
-  const dims = dimensionsOf(trace);
-  const xValue = valueAt(dims[cell.xi]?.values, i);
-  const yValue = valueAt(dims[cell.yi]?.values, i);
+  return best < 0 || bestD > query.distance ? [] : [splomPoint(trace, ctx, cell, best, bestD)];
+}
+
+/** A marker's label in this cell, shared by pointer and keyboard navigation. */
+function splomPoint(
+  trace: FullTrace,
+  ctx: HoverContext,
+  cell: NonNullable<ReturnType<typeof cellColumns>>,
+  i: number,
+  distance: number,
+): HoverPoint {
+  const { x, y } = cell;
+  const t = ctx.transform;
+  const dimensions = dimensionsOf(trace);
+  const xd = dimensions[cell.xi];
+  const yd = dimensions[cell.yi];
   const text = stringAt(trace['hovertext'], i) ?? stringAt(trace['text'], i);
-  const flags = hoverFlags(trace);
+  const info = trace['hoverinfo'];
+  const flags =
+    typeof info === 'string' && info && info !== 'all' ? info.split('+') : ['x', 'y', 'text'];
   const lines: string[] = [];
-  if (flags.has('x') && ctx.xaxis) {
-    lines.push(
-      `${dimensionName(trace, cell.xi, ctx.xaxis.id)}: ${formatAxisValue(ctx.xaxis, x[i]!)}`,
-    );
+  if (flags.includes('x')) {
+    lines.push(`${dimensionName(xd?.label, ctx.xaxis!.id)}: ${formatAxisValue(ctx.xaxis!, x[i]!)}`);
   }
-  if (flags.has('y') && ctx.yaxis) {
-    lines.push(
-      `${dimensionName(trace, cell.yi, ctx.yaxis.id)}: ${formatAxisValue(ctx.yaxis, y[i]!)}`,
-    );
+  if (flags.includes('y')) {
+    lines.push(`${dimensionName(yd?.label, ctx.yaxis!.id)}: ${formatAxisValue(ctx.yaxis!, y[i]!)}`);
   }
-  if (flags.has('text') && text !== undefined) lines.push(text);
+  if (flags.includes('text') && text !== undefined) lines.push(text);
   const marker = trace['marker'] as Record<string, unknown> | undefined;
   const fields: Record<string, unknown> = {
     'marker.size': valueAt(marker?.['size'], i),
@@ -190,21 +178,41 @@ export function splomHoverPoints(
   if (trace['customdata'] !== undefined) fields['customdata'] = valueAt(trace['customdata'], i);
   if (trace['ids'] !== undefined) fields['id'] = valueAt(trace['ids'], i);
   const color = colorLookup(trace, ctx)(i);
-  return [
-    {
-      pointIndex: i,
-      distance: bestD,
-      px: x[i]! * t.scaleX + t.offsetX,
-      py: y[i]! * t.scaleY + t.offsetY,
-      x: xValue,
-      y: yValue,
-      ...(text !== undefined ? { text } : {}),
-      ...(color !== undefined ? { color } : {}),
-      // An empty label (hoverinfo without x, y and text) leaves only the name.
-      hoverText: lines.join('<br>'),
-      fields,
+  return {
+    pointIndex: i,
+    distance,
+    px: x[i]! * t.scaleX + t.offsetX,
+    py: y[i]! * t.scaleY + t.offsetY,
+    x: valueAt(xd?.values, i),
+    y: valueAt(yd?.values, i),
+    ...(text !== undefined ? { text } : {}),
+    ...(color !== undefined ? { color } : {}),
+    // An empty label (hoverinfo without x, y and text) leaves only the name.
+    hoverText: lines.join('<br>'),
+    fields,
+  };
+}
+
+/** The first populated matrix cell supplies one stop per sample in view. */
+export function splomKeyboardPoints(
+  calc: SplomCalc,
+  trace: FullTrace,
+  ctx: HoverContext,
+): KeyboardStops | undefined {
+  const cell = cellColumns(calc, trace, ctx);
+  if (!cell) return undefined;
+  const sorted = (range: readonly [number, number]) =>
+    range[0] <= range[1] ? range : ([range[1], range[0]] as const);
+  const x = sorted(ctx.xaxis!.scale.range);
+  const y = sorted(ctx.yaxis!.scale.range);
+  const order = splomSelectPoints(calc, trace, { kind: 'rect', x, y }, ctx);
+  return {
+    length: order.length,
+    at(k) {
+      const i = order[k];
+      return i === undefined ? undefined : splomPoint(trace, ctx, cell, i, 0);
     },
-  ];
+  };
 }
 
 /** The splom module's `selectPoints`: samples inside the box or lasso of the cell. */

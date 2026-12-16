@@ -11,7 +11,14 @@
  * three.js, one registry, one render root implementation and one copy of render's module state.
  */
 import type * as Render from '@mk7s/holochart-render';
+import type { provideSelectionView, provideShareMenu } from '@mk7s/holochart-components';
+import type { provideA11yFeatures, provideRasterExport } from '@mk7s/holochart-runtime';
 import type * as Three from './three.ts';
+import type { provideTraceKeyboard } from './trace-keyboard.ts';
+import type { provideTableView } from './table.ts';
+import type { provideSankeyView } from './sankey.ts';
+import type { provideColorbarView } from './colorbar.ts';
+import type { provideLegendView } from './legend.ts';
 
 /** Render's lazily loaded 3D chunks, which the 3D add-on provides to the main script. */
 export interface Lazy3DModules {
@@ -27,13 +34,39 @@ export interface Lazy3DModules {
   effects: typeof import('../effects/view.ts');
 }
 
+export type PresentationModules = Pick<Lazy3DModules, 'effects' | 'presentation'>;
+
 export interface IIFEHost {
   /** The package version the main script was built from; the add-on must match it. */
   readonly version: string;
   /** The three.js exports add-ons may use (`three.ts`), from the main script's three.js. */
   readonly three: typeof Three;
   /** Provide one of render's lazily loaded 3D chunks (the add-on, once, when it loads). */
-  provideLazy3D<K extends keyof Lazy3DModules>(name: K, module: Lazy3DModules[K]): void;
+  provideLazy3D<K extends keyof Lazy3DModules>(
+    name: K,
+    module: Lazy3DModules[K] | (() => Promise<Lazy3DModules[K]>),
+  ): void;
+  /** The 3D scene contract shared with the private headless graph add-on. */
+  trace3d?: typeof import('../exports-3d.ts') &
+    Pick<
+      typeof import('@mk7s/holochart-traces-3d'),
+      | 'invalidateScenePicks'
+      | 'registerScenePickable'
+      | 'sceneHoverPoint'
+      | 'scenePicks'
+      | 'unregisterScenePickable'
+    >;
+  readonly provideShareMenu: typeof provideShareMenu;
+  readonly provideA11yFeatures: typeof provideA11yFeatures;
+  readonly provideTraceKeyboard: typeof provideTraceKeyboard;
+  readonly provideTableView: typeof provideTableView;
+  readonly provideSankeyView: typeof provideSankeyView;
+  loadPresentation(): Promise<PresentationModules>;
+  providePresentation(module: PresentationModules): void;
+  readonly provideRasterExport: typeof provideRasterExport;
+  readonly provideSelectionView: typeof provideSelectionView;
+  readonly provideColorbarView: typeof provideColorbarView;
+  readonly provideLegendView: typeof provideLegendView;
 }
 
 const provided = new Map<keyof Lazy3DModules, unknown>();
@@ -41,7 +74,7 @@ const provided = new Map<keyof Lazy3DModules, unknown>();
 /** See {@link IIFEHost.provideLazy3D}. */
 export function provideLazy3D<K extends keyof Lazy3DModules>(
   name: K,
-  module: Lazy3DModules[K],
+  module: Lazy3DModules[K] | (() => Promise<Lazy3DModules[K]>),
 ): void {
   provided.set(name, module);
 }
@@ -53,7 +86,9 @@ export function provideLazy3D<K extends keyof Lazy3DModules>(
  * the 3D add-on provided, or a rejection that says to load the add-on.
  */
 export function lazy3D<K extends keyof Lazy3DModules>(name: K): Promise<Lazy3DModules[K]> {
-  const module = provided.get(name) as Lazy3DModules[K] | undefined;
+  const module = provided.get(name) as
+    Lazy3DModules[K] | (() => Promise<Lazy3DModules[K]>) | undefined;
+  if (typeof module === 'function') return module();
   if (module) return Promise.resolve(module);
   return Promise.reject(
     new Error(

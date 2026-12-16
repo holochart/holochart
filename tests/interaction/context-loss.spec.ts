@@ -144,13 +144,21 @@ test('every chart draws the same frame after its context is lost and restored', 
   page,
   browserName,
 }) => {
-  // Known issues (docs/release/browser-support.md, F1 and F2): the frames match on Firefox, but
-  // it logs the mesh program's link warning and, for the shadow map, "Depth texture comparison
-  // requests (e.g. `LINEAR`) Filtering, but behavior is implementation-defined".
-  test.fixme(browserName === 'firefox', 'F1, F2: shader and shadow-map warnings on Firefox');
+  // The mesh program's shader link warning is still open on macOS Firefox (F1).
+  test.fixme(
+    browserName === 'firefox' && process.platform === 'darwin',
+    'F1: mesh shader link warning on macOS Firefox',
+  );
   const errors: string[] = [];
   page.on('console', (message) => {
-    if (message.type() === 'error' || message.type() === 'warning') errors.push(message.text());
+    const type = message.type();
+    const log = message.text();
+    // Firefox reports the platform-dependent shadow filter before and after restore (F2).
+    const depthComparisonWarning =
+      browserName === 'firefox' &&
+      log.includes('WebGL warning: drawElementsInstanced: Depth texture comparison requests') &&
+      log.includes('Filtering, but behavior is implementation-defined');
+    if (type === 'error' || (type === 'warning' && !depthComparisonWarning)) errors.push(log);
   });
   await capture(page, 'before');
   await lose(page);
@@ -173,7 +181,9 @@ test('every chart draws the same frame after its context is lost and restored', 
     }),
   );
   for (const colors of blank) expect(colors).toBeGreaterThan(20);
-  expect(errors.filter((e) => !/Context (Lost|Restored)/i.test(e))).toEqual([]);
+  expect(
+    errors.filter((e) => !/Context (Lost|Restored)|WebGL context was lost\./i.test(e)),
+  ).toEqual([]);
 });
 
 test('charts know the GPU limits of their context, before and after a restore', async ({

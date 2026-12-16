@@ -48,6 +48,12 @@ export function settle(runtime: ChartState, waiters: Waiter[], seen?: Set<Promis
   if (!runtime.destroyed) runtime.root?.flush();
   // A follow-up run is queued (a component asked for another pass): resolve after it.
   const follow = runtime.plan !== null && !runtime.destroyed;
+  if (
+    !runtime.destroyed &&
+    (!follow || waiters.some((w) => (w.passes ?? 0) >= MAX_SETTLE_PASSES))
+  ) {
+    runtime.a11y?.afterInitialPaint();
+  }
   for (const w of waiters) {
     const passes = w.passes ?? 0;
     if (follow && passes < MAX_SETTLE_PASSES) {

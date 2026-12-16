@@ -79,7 +79,7 @@ export interface StreamHost {
   /** Have calc run again (`TracePlotContext.recalc`). */
   recalc(): void;
   /** The worker's client and the bundling (`loadLayoutCode`). */
-  load(): Promise<StreamCode>;
+  load(bundle: boolean): Promise<StreamCode>;
   requestFrame(callback: () => void): number;
   cancelFrame(id: number): void;
   now(): number;
@@ -245,7 +245,7 @@ export class LayoutStream {
     }
     let info: LayoutRunInfo | undefined;
     const ready = host
-      .load()
+      .load(pending.bundle !== undefined)
       .then((code) => {
         if (request.cancelled) return undefined;
         const worker = code.graphLayoutWorker();

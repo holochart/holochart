@@ -15,7 +15,7 @@ import { supplyPieDefaults, supplyPieLayoutDefaults } from './defaults.ts';
 import { pieHoverPoints, pieKeyboardPoints } from './hover.ts';
 import { crossTraceLayoutPie } from './layout.ts';
 import { pieLegendIcon, pieLegendItems } from './legend.ts';
-import { pieRenderer } from './plot.ts';
+import { pieRenderer } from './renderer.ts';
 import { describePie } from './describe.ts';
 
 export const pie: SyncTraceModule<PieCalc, typeof pieAttributes.children> = {

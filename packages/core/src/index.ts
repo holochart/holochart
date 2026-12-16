@@ -13,7 +13,9 @@ export type {
   ColorlistOptions,
   ColorscaleOptions,
   DataArrayOptions,
+  EnumeratedAttrSpec,
   EnumeratedOptions,
+  FlaglistAttrSpec,
   FlaglistOptions,
   FunctionOptions,
   InfoArrayOptions,
@@ -71,6 +73,7 @@ export type { JSONSchemaNode, PlotSchema } from './schema/json.ts';
 export type * from './generated/layout.ts';
 export type * from './generated/config.ts';
 export type * from './generated/trace-attributes.ts';
+export type { ArrowDataset, ArrowDatasetVector } from './data/arrow.ts';
 
 // Attribute paths
 export { getIn, parsePath, setIn, stringifyPath } from './path/path.ts';
@@ -88,11 +91,17 @@ export {
 export type { CoerceResult } from './coerce/coerce.ts';
 export { canonicalColor, isValidColor, toRGBA, toRGBAArray } from './coerce/color.ts';
 export type { RGBAColor } from './coerce/color.ts';
-export { validate } from './validate/validate.ts';
-export type { ValidateOptions } from './validate/validate.ts';
-export { formatIssue, ValidationError } from './validate/issues.ts';
+export { validateSchema as validate } from './validate/validate.ts';
+export type { ValidateSchemaOptions as ValidateOptions } from './validate/validate.ts';
+export {
+  ChartError,
+  ERRORS_URL,
+  formatIssue,
+  issueUrl,
+  ValidationError,
+} from './validate/issues.ts';
 export { HolochartError } from './errors.ts';
-export type { Issue, IssueCode } from './validate/issues.ts';
+export type { Issue, IssueCode, IssueFix, PatchOp } from './validate/issues.ts';
 export { editDistance, suggest } from './validate/suggest.ts';
 export { tracePackage } from './validate/trace-packages.ts';
 export { deprecate, warnOnce, type WarnFunction } from './util/warn.ts';

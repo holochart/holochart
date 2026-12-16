@@ -54,14 +54,20 @@ function refreshDeferredColors(fullLayout: FullLayout): void {
 /** gl-mesh3d's color for a missing per-vertex / per-face color. */
 const MISSING: readonly number[] = [0.5, 0.5, 0.5, 1];
 
+function meshNumber(x: unknown): number {
+  return typeof x === 'number' ? x : typeof x === 'string' && x.trim() !== '' ? +x : NaN;
+}
+
+/** One numeric data value, or NaN for a missing or non-numeric entry. */
+export function meshNumberAt(v: unknown, i: number): number {
+  return meshNumber(isArrayLike(v) ? v[i] : undefined);
+}
+
 /** Numbers of a data array (non-numbers → NaN), `n` of them. */
 export function numbersOf(v: unknown, n = isArrayLike(v) ? v.length : 0): Float64Array {
   const out = new Float64Array(n);
   const a = isArrayLike(v) ? (v as ArrayLike<unknown>) : [];
-  for (let i = 0; i < n; i++) {
-    const x = a[i];
-    out[i] = typeof x === 'number' ? x : typeof x === 'string' && x.trim() !== '' ? +x : NaN;
-  }
+  for (let i = 0; i < n; i++) out[i] = meshNumber(a[i]);
   return out;
 }
 

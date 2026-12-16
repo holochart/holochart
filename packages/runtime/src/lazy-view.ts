@@ -3,6 +3,7 @@ import { Object3D } from 'three';
 import type { Primitive } from '@mk7s/holochart-render';
 import type {
   ComponentPointerEvent,
+  HoverPoint,
   TracePlotContext,
   TraceRenderer,
   TraceUpdatePlan,
@@ -70,11 +71,21 @@ class LazyView<C> implements TraceView<C> {
   handlePointer(event: ComponentPointerEvent): boolean | void {
     return this.#view?.handlePointer?.(event);
   }
+  get hoverPointAt(): TraceView<C>['hoverPointAt'] {
+    return this.#view?.hoverPointAt?.bind(this.#view);
+  }
+  highlightHover(point: HoverPoint | undefined): void {
+    this.#view?.highlightHover?.(point);
+  }
+  get paintExport(): TraceView<C>['paintExport'] {
+    return this.#view?.paintExport?.bind(this.#view);
+  }
   dispose(): void {
     if (this.#disposed) return;
     this.#disposed = true;
     this.#view?.dispose?.();
     this.#view = undefined;
+    if (this.#hold) this.#ctx.remove(this.#hold);
     this.#hold = undefined;
   }
   #load(): void {

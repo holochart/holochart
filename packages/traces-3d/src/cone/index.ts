@@ -8,13 +8,13 @@
 import type { FullTrace } from '@mk7s/holochart-core';
 import type { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { coloraxisLayoutSchema } from '@mk7s/holochart-traces-basic';
-import { sceneA11y } from '../a11y-loader.ts';
+import { lazyA11y, sceneKit } from '../a11y-loader.ts';
 import { sceneCrossTraceLayout, sceneSubplotDomain } from '../scene/layout.ts';
 import { numbersOf, supplyTraceColoraxisDefaults, traceColorbar } from '../mesh3d/colors.ts';
 import { coneAttributes } from './attributes.ts';
 import { calcCone, type ConeCalc } from './calc.ts';
 import { supplyConeDefaults } from './defaults.ts';
-import { coneHoverPoints } from './hover.ts';
+import { coneHoverPoint, coneHoverPoints } from './hover.ts';
 import { ConeView } from './plot.ts';
 
 const NORMS = new WeakMap<
@@ -65,7 +65,7 @@ export const cone: SyncTraceModule<ConeCalc, typeof coneAttributes.children> = {
   crossTraceLayout: sceneCrossTraceLayout,
   calc: calcCone,
   plot: { create: (ctx) => new ConeView(ctx) },
-  a11y: sceneA11y,
+  a11y: /* @__PURE__ */ lazyA11y('cone', coneHoverPoint, ...sceneKit),
   hoverPoints: coneHoverPoints,
   eventData: (calc, _trace, i) => ({ norm: calc.norm[i] }),
   colorbar: (trace, ctx) => traceColorbar(trace, ctx.fullLayout, coneNormExtent(trace)),

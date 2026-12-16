@@ -42,7 +42,7 @@
  * simulation that is still running has it at that moment. Without motion it draws the new calc at
  * once.
  */
-import type { ComponentPointerEvent, TracePlotContext } from '@mk7s/holochart-runtime';
+import type { ComponentPointerEvent, HoverPoint, TracePlotContext } from '@mk7s/holochart-runtime';
 import type { ForceRun } from '../layout/force/index.ts';
 import type { GraphCalc } from './calc.ts';
 import {
@@ -443,6 +443,18 @@ export class GraphInteraction {
     const hit = graphHitAt(ctx.calc, ctx.trace, { ...at, distance: LINK_REACH }, ctx, links);
     if (!hit) return undefined;
     return hit.kind === 'node' ? { kind: 'node', i: hit.i } : { kind: 'link', k: hit.k };
+  }
+
+  highlightHover(point: HoverPoint | undefined): void {
+    if (!point) return this.#setHover(undefined);
+    const { model } = this.#host.ctx().calc;
+    const i = point.pointIndex;
+    if (point.kind === 'link') {
+      const k = model.linkIndex.indexOf(i);
+      this.#setHover(k < 0 ? undefined : { kind: 'link', k });
+    } else {
+      this.#setHover(i >= 0 && i < model.nodes ? { kind: 'node', i } : undefined);
+    }
   }
 
   #setHover(hit: GraphHit | undefined): void {

@@ -98,6 +98,9 @@ render.
 separate dark variant has no purpose). Figures and examples that name it keep resolving, without
 an "unknown template" warning; it is removed before 1.0.
 
+**2026-12-08 follow-up:** The alias and its deprecated export have been removed. Use
+`layout.template: 'holochart'` and the named `holochart` export.
+
 **Precedence (plan §8).** Unchanged: the default template is layer 2. Any value the user sets in
 the layout or a trace wins; an explicit `layout.template` replaces the default (it is not composed
 with it), exactly as in Plotly, where `layout.template` replaces `plotly.io.templates.default`.

@@ -218,7 +218,7 @@ export class FillPrimitive implements Primitive<FillData> {
 
   /** @experimental */
   emitVector(emitter: VectorEmitter): boolean {
-    return emitter.fill(this.data, this.transform);
+    return emitter.fill(this.data, this.transform, this.tri);
   }
 
   setTransform(transform: DataTransform): void {

@@ -202,6 +202,10 @@ export class SubplotSlot implements SubplotInfo {
     this.rect = rect;
     this.transform = dataTransform(xaxis.scale, yaxis.scale);
   }
+
+  updateTransform(): void {
+    this.transform = dataTransform(this.xaxis.scale, this.yaxis.scale);
+  }
 }
 
 /**

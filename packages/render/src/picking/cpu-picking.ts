@@ -10,7 +10,26 @@
  * differently, and makes zooming free.
  */
 import { PointIndex } from './point-index.ts';
+import type { PreparedPointIndex } from './prepared-point-index.ts';
 import type { PickMode, PickResult } from './types.ts';
+
+/**
+ * Build a packed index for immutable coordinates owned by the CPU picker.
+ *
+ * @example
+ * ```ts
+ * // Build the index off the main thread, and give up when the picker aborts.
+ * const prepare: PointIndexPreparer = (xs, ys, signal) => worker.buildIndex(xs, ys, { signal });
+ * ```
+ * @experimental
+ */
+export type PointIndexPreparer = (
+  xs: Float64Array,
+  ys: Float64Array,
+  signal: AbortSignal,
+) => Promise<PreparedPointIndex>;
+
+const ASYNC_INDEX_MIN = 1_000_000;
 
 /**
  * A 2D point set the CPU picker can index. Coordinates live in the source's own space and map to
@@ -163,6 +182,7 @@ interface SourceEntry {
   xs: Float64Array;
   ys: Float64Array;
   index: PointIndex | null;
+  preparing?: { version: number; controller: AbortController; ready: Promise<void> };
 }
 
 /** Source-space interval `[lo, hi]` for the world interval `[w - r, w + r]`, or null if empty. */
@@ -239,14 +259,59 @@ export class PointPicker2D {
     const entry =
       typeof target === 'number' ? this.#entries.get(target) : this.#bySource.get(target);
     if (!entry) return false;
+    entry.preparing?.controller.abort();
     this.#entries.delete(entry.id);
     this.#bySource.delete(entry.source);
     return true;
   }
 
   clear(): void {
+    for (const entry of this.#entries.values()) entry.preparing?.controller.abort();
     this.#entries.clear();
     this.#bySource.clear();
+  }
+
+  /** Prepare uncached large sources for a promise-returning viewport pick. @internal */
+  prepareLarge(prepare?: PointIndexPreparer): Promise<unknown> | undefined {
+    const work: Promise<void>[] = [];
+    for (const entry of this.#entries.values()) {
+      const { count, version } = entry.source;
+      if (count < ASYNC_INDEX_MIN || (entry.version === version && entry.index?.built)) continue;
+      if (entry.preparing?.version !== version) {
+        entry.preparing?.controller.abort();
+        const controller = new AbortController();
+        const ready = this.#prepareEntry(entry, count, version, controller.signal, prepare).finally(
+          () => {
+            if (entry.preparing?.controller === controller) entry.preparing = undefined;
+          },
+        );
+        entry.preparing = { version, controller, ready };
+      }
+      work.push(entry.preparing.ready);
+    }
+    return work.length ? Promise.all(work) : undefined;
+  }
+
+  async #prepareEntry(
+    entry: SourceEntry,
+    count: number,
+    version: number,
+    signal: AbortSignal,
+    prepare?: PointIndexPreparer,
+  ): Promise<void> {
+    const { prepareCpuIndex } = await import('./cpu-index-preparation.ts');
+    if (signal.aborted || entry.source.version !== version) return;
+    // Keep this snapshot separate from arrays a synchronous pick can reuse while work is pending.
+    const xs = new Float64Array(count),
+      ys = new Float64Array(count);
+    entry.source.readPositions(xs, ys);
+    const index = await prepareCpuIndex(xs, ys, signal, prepare);
+    if (!index || signal.aborted || entry.source.version !== version) return;
+    entry.xs = xs;
+    entry.ys = ys;
+    entry.index = index;
+    entry.version = version;
+    entry.count = count;
   }
 
   /**
@@ -269,6 +334,7 @@ export class PointPicker2D {
 
   #ensure(entry: SourceEntry): PointIndex | null {
     const source = entry.source;
+    entry.preparing?.controller.abort();
     if (entry.version === source.version && entry.index) return entry.index;
     const n = Math.max(0, source.count);
     if (entry.xs.length < n) {

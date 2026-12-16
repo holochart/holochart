@@ -1,10 +1,15 @@
 import { ignoreRejection } from './errors.ts';
 import type { ChartState } from './state.ts';
 import type { Plan } from './types.ts';
-import type { FullLayout, FullTrace, LayoutSelection } from '@mk7s/holochart-core';
+import {
+  isArrayLike,
+  type FullLayout,
+  type FullTrace,
+  type LayoutSelection,
+} from '@mk7s/holochart-core';
 import { selectionsOf, selectionQuery, selectionFromQuery } from '../fx/selections.ts';
 import { entries } from './interaction.ts';
-import { buildPoint } from '../fx/hover.ts';
+import { cancelSelectionEvent, emitSelectionEvent } from '../fx/selection-event.ts';
 import type { SubplotInfo, SelectionQuery } from '../contracts.ts';
 import { traceAttr } from '../fx/settings.ts';
 import { schedule } from './scheduler.ts';
@@ -70,21 +75,18 @@ export function reselect(
   if (plan.selectionsEdited) {
     const selections = runtime.figure.layout['selections'];
     plan.after.push(() => {
-      const points = [];
-      for (const [index, set] of selected) {
+      const resolve = (index: number) => {
         const trace = fullData[index];
-        const sp =
-          trace && runtime.subplots.get(`${String(trace['xaxis'])}${String(trace['yaxis'])}`);
-        const entry = sp && entries(runtime, sp.id).find((e) => e.index === index);
-        if (!entry) continue;
-        for (const i of set) {
-          points.push(buildPoint(entry, { pointIndex: i, distance: 0, px: 0, py: 0 }, false));
-        }
-      }
-      runtime.events.emit('selected', {
-        points,
-        ...(Array.isArray(selections) ? { selections } : {}),
-      });
+        const subplot = trace && `${String(trace['xaxis'])}${String(trace['yaxis'])}`;
+        return subplot ? entries(runtime, subplot).find((e) => e.index === index) : undefined;
+      };
+      emitSelectionEvent(
+        runtime.events,
+        selected,
+        resolve,
+        Array.isArray(selections) ? { selections } : {},
+        'layout',
+      );
     });
   }
 }
@@ -117,6 +119,7 @@ export function commitSelection(
   if (runtime.areas.has(sp)) return undefined;
   const sel = selectionFromQuery(query, sp.xaxis, sp.yaxis);
   if (!sel) return undefined;
+  Object.assign(sel, runtime.full?.fullLayout['newselection']);
   const current = runtime.figure.layout['selections'];
   const list = shift && Array.isArray(current) ? [...(current as unknown[]), sel] : [sel];
   runtime.chart
@@ -139,10 +142,7 @@ export function selectionOf(runtime: ChartState, index: number): readonly number
   if (slot && slot.selection !== undefined) return slot.selection;
   const trace = runtime.full?.fullData[index];
   const v = trace ? traceAttr(trace, runtime.figure.data[index], 'selectedpoints') : undefined;
-  if (Array.isArray(v) || (ArrayBuffer.isView(v) && !(v instanceof DataView))) {
-    return Array.from(v as ArrayLike<number>, Number);
-  }
-  return null;
+  return isArrayLike(v) ? Array.from(v, Number) : null;
 }
 
 /** The input `selectedpoints` changed (restyle / react): it wins over the interactive selection. */
@@ -160,6 +160,7 @@ export function select(
   runtime: ChartState,
   selection: ReadonlyMap<number, readonly number[]>,
 ): void {
+  cancelSelectionEvent(runtime.events);
   schedule(runtime, (plan) => {
     for (const [index, list] of selection) {
       const slot = runtime.traces[index];
@@ -172,6 +173,7 @@ export function select(
 
 /** Clear every selection; returns whether anything was selected. */
 export function clearSelection(runtime: ChartState): boolean {
+  cancelSelectionEvent(runtime.events);
   let had = dropLayoutSelections(runtime);
   const cleared: number[] = [];
   runtime.traces.forEach((slot, i) => {

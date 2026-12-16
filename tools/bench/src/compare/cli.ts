@@ -6,6 +6,7 @@
  *   pnpm bench:compare --only scatter        scenarios whose id contains "scatter"
  *   pnpm bench:compare --library holochart   only some libraries (repeatable)
  *   pnpm bench:compare --runs 5 --note "…"
+ *   pnpm bench:compare --only heatmap-4k --only stream-1k-60s
  *
  * Needs `pnpm build:packages` first (it loads Holochart's script-tag build) and fetches the
  * pinned plotly.js and d3 builds on first use (`libraries.ts`). Runs Chrome through Playwright:
@@ -22,8 +23,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
-import { chromium, type Browser, type Page } from '@playwright/test';
+import { chromium, errors, type Browser, type Page } from '@playwright/test';
+import { PNG } from 'pngjs';
 import * as prettier from 'prettier';
+import { gpuMemoryBetween, gpuSnapshot } from './gpu-memory.ts';
 import {
   D3,
   ensureVendored,
@@ -56,7 +59,7 @@ const { values: args } = parseArgs({
     runs: { type: 'string', default: '3' },
     drag: { type: 'string', default: '3000' },
     wheel: { type: 'string', default: '2000' },
-    stream: { type: 'string', default: '5000' },
+    stream: { type: 'string' },
     scroll: { type: 'string', default: '5000' },
     port: { type: 'string', default: process.env['BENCH_PORT'] ?? '5731' },
     out: { type: 'string', default: path.join(REPO_ROOT, 'docs/perf') },
@@ -69,11 +72,15 @@ const { values: args } = parseArgs({
 const RUNS = Math.max(1, Math.round(Number(args.runs)));
 const DRAG_MS = Number(args.drag);
 const WHEEL_MS = Number(args.wheel);
-const STREAM_MS = Number(args.stream);
+const STREAM_MS = Number(args.stream ?? 5000);
 const SCROLL_MS = Number(args.scroll);
 const PORT = Number(args.port);
 const BASE_URL = `http://${HOST}:${PORT}`;
 const CHANNEL = process.env['BENCH_CHANNEL'] ?? 'chrome';
+
+function streamDuration(scenario: Scenario): number {
+  return args.stream === undefined ? (scenario.streamMs ?? STREAM_MS) : STREAM_MS;
+}
 
 function chromeFlags(): string[] {
   const angle =
@@ -183,13 +190,18 @@ async function probeRenderer(browser: Browser): Promise<string> {
   }
 }
 
-function withTimeout<T>(promise: Promise<T>, ms: number, what: string): Promise<T> {
-  return Promise.race([
-    promise,
-    new Promise<T>((_, reject) =>
-      setTimeout(() => reject(new Error(`${what} took longer than ${ms / 1000} s`)), ms),
-    ),
-  ]);
+async function withTimeout<T>(promise: Promise<T>, ms: number, what: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<T>((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`${what} took longer than ${ms / 1000} s`)), ms);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
@@ -200,7 +212,8 @@ async function drag(page: Page, cx: number, cy: number): Promise<void> {
   await page.mouse.down();
   const start = Date.now();
   while (Date.now() - start < DRAG_MS) {
-    const t = (Date.now() - start) / 1000;
+    // Send a nonzero first move even if a busy chart can process only one move in the interval.
+    const t = Math.max(Date.now() - start, 16) / 1000;
     await page.mouse.move(
       cx + 180 * Math.sin((2 * Math.PI * t) / 1.5),
       cy + 70 * Math.sin((2 * Math.PI * t) / 2.1),
@@ -217,6 +230,145 @@ async function wheel(page: Page, cx: number, cy: number): Promise<void> {
     const zoomIn = Date.now() - start < WHEEL_MS / 2;
     await page.mouse.wheel(0, zoomIn ? -60 : 60);
     await sleep(16);
+  }
+}
+
+/** Locate colored marks in the rendered 3D plot, away from axes and colorbars at its edges. */
+function sceneHoverProbes(image: Buffer): [number, number][] {
+  const { data, width, height } = PNG.sync.read(image);
+  const colored = (pixel: number) => {
+    const offset = pixel * 4;
+    const r = data[offset]!;
+    const g = data[offset + 1]!;
+    const b = data[offset + 2]!;
+    return Math.max(r, g, b) - Math.min(r, g, b) >= 45;
+  };
+  const candidates: [number, number][] = [];
+  for (let py = Math.ceil(height * 0.08); py < height * 0.92; py += 3) {
+    for (let px = Math.ceil(width * 0.1); px < width * 0.9; px += 3) {
+      const pixel = py * width + px;
+      if (
+        colored(pixel) &&
+        [pixel - 1, pixel + 1, pixel - width, pixel + width].filter(colored).length >= 2
+      ) {
+        candidates.push([px, py]);
+      }
+    }
+  }
+  const count = Math.min(12, candidates.length);
+  return Array.from(
+    { length: count },
+    (_, i) => candidates[Math.floor(((i + 0.5) * candidates.length) / count)]!,
+  );
+}
+
+/** Probe the chart's hover event at occupied pixels before the first drag changes the view. */
+async function measureHover(
+  page: Page,
+  library: LibraryId,
+  probes: readonly [number, number][],
+  width: number,
+  height: number,
+): Promise<NonNullable<RunResult['hover']>> {
+  const tracker = await page.evaluateHandle((library) => {
+    type HoverGraphDiv = HTMLElement & {
+      on(event: 'plotly_hover', listener: () => void): void;
+      removeListener(event: 'plotly_hover', listener: () => void): void;
+    };
+    const el = document.querySelector<HoverGraphDiv>('#charts > div');
+    if (!el) throw new Error('The graph div is missing.');
+    const samplesMs: number[] = [];
+    let start: number | undefined;
+    let firstMove: number | undefined;
+    let firstResponseMs: number | null = null;
+    const pointer = () => {
+      start = performance.now();
+      firstMove ??= start;
+    };
+    const hover = () => {
+      if (start !== undefined) {
+        const now = performance.now();
+        samplesMs.push(now - start);
+        firstResponseMs ??= now - firstMove!;
+      }
+      start = undefined;
+    };
+    let unsubscribe: () => void;
+    if (library === 'holochart') {
+      const hc = window.Holochart as
+        | { getChart(el: HTMLElement): { on(event: 'hover', listener: () => void): () => void } }
+        | undefined;
+      const chart = hc?.getChart(el);
+      if (!chart) throw new Error('The Holochart instance is missing.');
+      unsubscribe = chart.on('hover', hover);
+    } else if (library === 'd3-svg' || library === 'd3-canvas') {
+      el.addEventListener('d3-hover', hover);
+      unsubscribe = () => el.removeEventListener('d3-hover', hover);
+    } else {
+      el.on('plotly_hover', hover);
+      unsubscribe = () => el.removeListener('plotly_hover', hover);
+    }
+    el.addEventListener('pointermove', pointer, true);
+    return {
+      samplesMs,
+      get firstResponseMs() {
+        return firstResponseMs;
+      },
+      stop() {
+        el.removeEventListener('pointermove', pointer, true);
+        unsubscribe();
+      },
+    };
+  }, library);
+  const moveTo = async ([x, y]: [number, number]) => {
+    await page.mouse.move(width + 8, height + 8);
+    await page.mouse.move(x, y);
+  };
+  const waitForHit = async (count: number, timeout: number): Promise<boolean> => {
+    try {
+      const hit = await page.waitForFunction(
+        ({ tracker, count }) => tracker.samplesMs.length >= count,
+        { tracker, count },
+        { timeout },
+      );
+      await hit.dispose();
+      return true;
+    } catch (error) {
+      if (error instanceof errors.TimeoutError) return false;
+      throw error;
+    }
+  };
+  let attempts = 0;
+  try {
+    // Holochart builds a large spatial index on the first move. Retry input while it prepares,
+    // and keep that startup time separate from steady hover event latency for every library.
+    const deadline = performance.now() + 15_000;
+    let ready = false;
+    do {
+      await moveTo(probes[0]!);
+      ready = await waitForHit(1, 500);
+    } while (!ready && performance.now() < deadline);
+    const firstResponseMs = await tracker.evaluate((state) => {
+      state.samplesMs.length = 0;
+      return state.firstResponseMs;
+    });
+    if (ready) {
+      for (const point of probes) {
+        await moveTo(point);
+        attempts++;
+        // Stop on a warm miss so a late reply cannot be attributed to the next probe.
+        if (!(await waitForHit(attempts, 3000))) break;
+      }
+    }
+    return {
+      firstResponseMs,
+      attempts,
+      samplesMs: await tracker.evaluate((state) => state.samplesMs),
+    };
+  } finally {
+    await tracker.evaluate((state) => state.stop());
+    await tracker.dispose();
+    await page.mouse.move(width + 8, height + 8);
   }
 }
 
@@ -254,6 +406,7 @@ async function runOnce(scenario: Scenario, library: LibraryId): Promise<RunResul
       width: scenario.width ?? 1000,
       height: scenario.height ?? 600,
     };
+    const gpuBefore = await gpuSnapshot(browser);
     const mount = await withTimeout(
       page.evaluate(
         (r) => (window.__compare as NonNullable<Window['__compare']>).mount(r),
@@ -271,8 +424,25 @@ async function runOnce(scenario: Scenario, library: LibraryId): Promise<RunResul
       stream: null,
       fetched: [],
     };
+    if (gpuBefore) {
+      const memory = gpuMemoryBetween(gpuBefore, await gpuSnapshot(browser));
+      if (memory) result.gpuMemory = memory;
+    }
     const cx = request.width / 2;
     const cy = request.height / 2;
+
+    const points = needs3D
+      ? sceneHoverProbes(
+          await page.screenshot({
+            clip: { x: 0, y: 0, width: request.width, height: request.height },
+            scale: 'css',
+          }),
+        )
+      : await page.evaluate(() => window.__compare!.hoverProbes());
+    if (needs3D && !points.length)
+      throw new Error('The 3D plot has no visible marks for hover probes.');
+    if (points.length)
+      result.hover = await measureHover(page, library, points, request.width, request.height);
 
     if (scenario.interact) {
       // The chart must visibly change under the input, or its frame rate means nothing.
@@ -339,9 +509,11 @@ async function runOnce(scenario: Scenario, library: LibraryId): Promise<RunResul
       );
     }
     if (scenario.chart.kind === 'stream') {
-      result.stream = await page.evaluate(
-        (ms) => (window.__compare as NonNullable<Window['__compare']>).stream(ms),
-        STREAM_MS,
+      const duration = streamDuration(scenario);
+      result.stream = await withTimeout(
+        page.evaluate((ms) => window.__compare!.stream(ms), duration),
+        duration + MOUNT_TIMEOUT_MS,
+        'The stream',
       );
     }
     const renderer = await probeRenderer(browser);
@@ -431,14 +603,19 @@ function transfer(scenarios: readonly ScenarioReport[]): TransferRow[] {
 }
 
 async function main(): Promise<void> {
+  if (!Number.isFinite(STREAM_MS) || STREAM_MS <= 0) {
+    throw new Error('--stream must be a positive number of milliseconds.');
+  }
   if (!existsSync(path.join(HOLOCHART_DIST, 'holochart.iife.min.js'))) {
     throw new Error('No Holochart script build: run `pnpm build:packages` first.');
   }
   ensureVendored(PLOTLY);
   ensureVendored(D3);
 
-  const scenarios = SCENARIOS.filter(
-    (s) => !args.only?.length || args.only.some((f) => s.id.includes(f)),
+  const scenarios = SCENARIOS.filter((s) =>
+    s.manual
+      ? args.only?.includes(s.id)
+      : !args.only?.length || args.only.some((f) => s.id.includes(f)),
   );
   if (scenarios.length === 0) throw new Error(`No scenario matches "${args.only}".`);
   const wanted = (lib: LibraryId): boolean => !args.library?.length || args.library.includes(lib);
@@ -467,6 +644,7 @@ async function main(): Promise<void> {
     title: s.title,
     libraries: s.libraries.filter(wanted).map((library): LibraryRuns => ({ library, runs: [] })),
     skipped: s.skipped ?? {},
+    ...(s.chart.kind === 'stream' ? { streamMs: streamDuration(s) } : {}),
   }));
   try {
     for (let run = 1; run <= RUNS; run++) {
@@ -484,7 +662,12 @@ async function main(): Promise<void> {
                   result.drag ? `drag ${result.drag.fps.toFixed(1)} fps` : '',
                   result.dragSettleMs !== null ? `settle ${result.dragSettleMs.toFixed(0)} ms` : '',
                   result.wheel ? `wheel ${result.wheel.fps.toFixed(1)} fps` : '',
-                  result.stream ? `stream ${result.stream.frames.fps.toFixed(1)} fps` : '',
+                  result.hover
+                    ? `hover probes ${result.hover.samplesMs.length}/${result.hover.attempts}`
+                    : '',
+                  result.stream
+                    ? `stream ${result.stream.frames.fps.toFixed(1)} fps (${result.stream.samples} samples)`
+                    : '',
                   result.mount.contextsLost ? `${result.mount.contextsLost} contexts lost` : '',
                 ]
                   .filter(Boolean)

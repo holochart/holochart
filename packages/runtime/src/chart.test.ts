@@ -38,6 +38,7 @@ describe('first draw', () => {
   it('runs the pipeline once and draws one frame after ready', async () => {
     const c = chart({ data: [XY, { ...XY, y: [5, 6] }] });
     expect(t.log.calc).toEqual([]);
+    expect(c.fullData).toEqual([]);
     await c.ready;
     expect(t.log.calc).toEqual([0, 1]);
     expect(t.log.create).toEqual([0, 1]);
@@ -342,15 +343,36 @@ describe('events', () => {
     const c = chart({ data: [XY] });
     await c.ready;
     const seen: string[] = [];
+    const updated = vi.fn();
     c.on('restyle', (e) => seen.push(`restyle ${e.traces.join()}`));
     c.on('plotly_relayout', (e) => seen.push(`relayout ${Object.keys(e).join()}`));
+    c.on('plotly_update', updated);
     const off = c.on('afterplot', () => seen.push(`afterplot ${t.frames()}`));
     await c.updateAttributes({ color: 'red' }, { 'xaxis.range': [0, 1] });
     expect(seen).toEqual(['restyle 0', 'relayout xaxis.range,xaxis.autorange', 'afterplot 2']);
+    expect(updated).toHaveBeenCalledExactlyOnceWith({
+      data: [{ color: 'red' }, [0]],
+      layout: { 'xaxis.range': [0, 1], 'xaxis.autorange': false },
+    });
     off();
     c.off('restyle');
     await c.restyle({ color: 'blue' });
     expect(seen).toHaveLength(3);
+    expect(updated).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports mounting and a replacement figure through the Plotly aliases', async () => {
+    const c = chart({ data: [XY] });
+    const seen: string[] = [];
+    const reacted = vi.fn();
+    c.on('plotly_framework', () => seen.push('framework'));
+    c.on('afterplot', () => seen.push('afterplot'));
+    c.on('plotly_react', reacted);
+    await c.ready;
+    const next = { data: [{ ...XY, y: [20, 30] }], config: { staticPlot: true } };
+    await c.react(next);
+    expect(seen).toEqual(['framework', 'afterplot', 'framework', 'afterplot']);
+    expect(reacted).toHaveBeenCalledExactlyOnceWith(next);
   });
 
   it('forwards render loop events', async () => {
@@ -377,6 +399,9 @@ describe('lifecycle', () => {
     expect(t.container.querySelector('canvas')).toBeNull();
     expect(getChart(t.container)).toBeUndefined();
     await expect(c.restyle({ color: 'red' })).rejects.toThrow(/destroyed/);
+    await expect(c.react({ data: [] })).rejects.toThrow(/destroyed/);
+    await expect(c.downloadImage()).rejects.toThrow(/destroyed/);
+    expect(c.objectsAt(10, 10)).toEqual([]);
   });
 
   it('replaces a chart already in the element', async () => {
@@ -393,10 +418,13 @@ describe('lifecycle', () => {
     const c = chart({ data: [XY], config: { responsive: true } });
     await c.ready;
     const resized = vi.fn();
+    const autosized = vi.fn();
     c.on('resize', resized);
+    c.on('plotly_autosize', autosized);
     Object.defineProperty(t.container, 'clientWidth', { value: 320, configurable: true });
     FakeResizeObserver.instances[0]?.fire(320, 400);
     await vi.waitFor(() => expect(resized).toHaveBeenCalledWith({ width: 320, height: 400 }));
+    expect(autosized).toHaveBeenCalledExactlyOnceWith(undefined);
     expect(c.size.width).toBe(320);
     c.destroy();
     expect(FakeResizeObserver.instances[0]?.disconnected).toBe(true);

@@ -6,6 +6,7 @@
  * defaults as in Plotly). Registered with `register(image)` (ADR-019).
  */
 import type { SyncTraceModule } from '@mk7s/holochart-runtime';
+import { gridA11y } from '@mk7s/holochart-traces-stats';
 import { imageAttributes } from './attributes.ts';
 import { calcImage, imageExtremes, type ImageCalc } from './calc.ts';
 import { supplyImageDefaults } from './defaults.ts';
@@ -28,6 +29,7 @@ export const image: SyncTraceModule<ImageCalc, typeof imageAttributes.children> 
   extremes: imageExtremes,
   plot: imageRenderer,
   hoverPoints: imageHoverPoints,
+  a11y: gridA11y,
   describe: describeImage,
 };
 

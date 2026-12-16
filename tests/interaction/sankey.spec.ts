@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import type { Chart } from '../../packages/runtime/src/chart.ts';
 import { dragBetween, events, openInteraction, waitForEvent } from './helpers.ts';
 
 /**
@@ -65,10 +66,10 @@ async function nodePositions(page: Page): Promise<{ x: number[]; y: number[] }> 
   return page.evaluate(() => {
     const node = (
       window as unknown as {
-        __interaction: { chart: { fullData: readonly { node: { x: number[]; y: number[] } }[] } };
+        __interaction: { chart: { fullData: readonly { node: { x?: number[]; y?: number[] } }[] } };
       }
     ).__interaction.chart.fullData[0]!.node;
-    return { x: [...node.x], y: [...node.y] };
+    return { x: [...(node.x ?? [])], y: [...(node.y ?? [])] };
   });
 }
 
@@ -159,6 +160,28 @@ test.describe('sankey interaction', () => {
     // …at the drop height (300 − 60 of 300 px), B pushed above it.
     expect(y[0]).toBeCloseTo(240 / 300, 2);
     expect(y[1]!).toBeLessThan(y[0]!);
+  });
+
+  test('the modebar restores the node positions that preceded a drag', async ({ page }) => {
+    await page.evaluate(() => {
+      const { chart } = (window as unknown as { __interaction: { chart: Chart } }).__interaction;
+      return chart
+        .react({ data: chart.data, layout: chart.layout, config: { displayModeBar: true } })
+        .then(() => undefined);
+    });
+    const starts = await nodePositions(page);
+    const box = await canvasBox(page);
+    await dragBetween(page, at(box, 70, 144), at(box, 150, 300), 10);
+    expect(await nodePositions(page)).not.toEqual(starts);
+    await restyle(page, { 'node.groups': [[[0, 1]]] });
+    await page.locator('button[data-button="resetSankeyGroup"]').click();
+    await expect.poll(() => nodePositions(page)).toEqual(starts);
+    expect(
+      await page.evaluate(() => {
+        const { chart } = (window as unknown as { __interaction: { chart: Chart } }).__interaction;
+        return (chart.fullData[0]?.['node'] as { groups?: unknown[] }).groups ?? [];
+      }),
+    ).toEqual([]);
   });
 
   test('perpendicular drags stay in the column; fixed nodes do not move', async ({ page }) => {

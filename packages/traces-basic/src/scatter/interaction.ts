@@ -19,8 +19,8 @@ import type {
 } from '@mk7s/holochart-runtime';
 import type { ScatterCalc } from './calc.ts';
 import { hasFill, hasLines, hasMarkers, hasText, isBubble } from './defaults.ts';
-import { fillContains, fillLabelPosition } from './fill.ts';
-import { fillMode, traceFill } from './fill-trace.ts';
+import { hoverDensity, usesPagedDensity } from './density-loader.ts';
+import { scatterFill } from './fill-loader.ts';
 import { coordinateValue } from '../shared/data.ts';
 import { markerOf, pointColor } from './style.ts';
 
@@ -75,6 +75,7 @@ function hoverClosest(calc: ScatterCalc, q: HoverQuery, sx: number, sy: number):
   // A huge trace's index may still be building in the background: no hover until it is ready.
   const s = spatialForHover(calc);
   if (!s) return undefined;
+  const pad = Math.max(s.maxRadius, MIN_RADIUS) + 1;
   const [bx0, by0, bx1, by1] = s.bounds;
   if (!(bx0 <= bx1)) return undefined;
   const evaluate = (candidates: readonly number[]): Hit | undefined => {
@@ -86,7 +87,7 @@ function hoverClosest(calc: ScatterCalc, q: HoverQuery, sx: number, sy: number):
     return best && best.d <= q.distance ? best : undefined;
   };
   if (Number.isFinite(q.distance)) {
-    const r = q.distance + Math.max(s.maxRadius, MIN_RADIUS) + 1;
+    const r = q.distance + pad;
     return evaluate(rectCandidates(s, q, sx, sy, r, r));
   }
   // No distance limit: grow the search until the best hit is provably the nearest overall
@@ -96,7 +97,6 @@ function hoverClosest(calc: ScatterCalc, q: HoverQuery, sx: number, sy: number):
     Math.max(Math.abs(by0 - q.yl), Math.abs(by1 - q.yl)) * sy,
   );
   for (let r = 16; ; r *= 2) {
-    const pad = Math.max(s.maxRadius, MIN_RADIUS) + 1;
     const best = evaluate(rectCandidates(s, q, sx, sy, r + pad, r + pad));
     if ((best && best.d <= r - pad) || r >= farthest) return best;
   }
@@ -111,12 +111,13 @@ function hoverAxis(
   sy: number,
 ): Hit | undefined {
   const s = spatial(calc);
-  const along = letter === 'x' ? calc.x : calc.y;
-  const across = letter === 'x' ? calc.y : calc.x;
-  const scale = letter === 'x' ? sx : sy;
-  const crossScale = letter === 'x' ? sy : sx;
-  const target = letter === 'x' ? q.xl : q.yl;
-  const crossTarget = letter === 'x' ? q.yl : q.xl;
+  const horizontal = letter === 'x';
+  const along = horizontal ? calc.x : calc.y;
+  const across = horizontal ? calc.y : calc.x;
+  const scale = horizontal ? sx : sy;
+  const crossScale = horizontal ? sy : sx;
+  const target = horizontal ? q.xl : q.yl;
+  const crossTarget = horizontal ? q.yl : q.xl;
   let best: Hit | undefined;
   const visit = (i: number): void => {
     const a = along[i]!;
@@ -126,7 +127,7 @@ function hoverAxis(
     best = consider(best, i, d, Math.abs(c - crossTarget) * crossScale);
   };
   const reach = (Number.isFinite(q.distance) ? q.distance : Infinity) + s.maxRadius + 1;
-  const sorted = letter === 'x' ? s.xSorted : s.ySorted;
+  const sorted = horizontal ? s.xSorted : s.ySorted;
   if (sorted) {
     // Binary search the first point at or after the pointer, then walk out both ways while
     // points can still beat the best (distance grows monotonically along a sorted axis).
@@ -149,10 +150,9 @@ function hoverAxis(
     for (let i = lo - 1; i >= 0 && limit(i); i--) visit(i);
   } else if (Number.isFinite(reach)) {
     const r = reach / scale;
-    const hits =
-      letter === 'x'
-        ? s.index.withinRect(target - r, -Infinity, target + r, Infinity)
-        : s.index.withinRect(-Infinity, target - r, Infinity, target + r);
+    const hits = horizontal
+      ? s.index.withinRect(target - r, -Infinity, target + r, Infinity)
+      : s.index.withinRect(-Infinity, target - r, Infinity, target + r);
     for (const i of hits) visit(i);
   } else {
     for (let i = 0; i < calc.length; i++) visit(i);
@@ -173,6 +173,7 @@ function valueAt(v: unknown, i: number): unknown {
  * Hover hit-test (plan E6.1): the point nearest the pointer — by px distance to the marker edge
  * (`closest`) or along the hover axis (`x`, `y`) — within `query.distance`. Returns at most one
  * point: unified labels are assembled by the runtime across traces.
+ * @internal
  */
 export function scatterHoverPoints(
   calc: ScatterCalc,
@@ -182,16 +183,16 @@ export function scatterHoverPoints(
 ): HoverPoint[] {
   if (calc.length === 0) return [];
   const hoveron = typeof trace['hoveron'] === 'string' ? trace['hoveron'] : 'points';
-  const flags = hoveron.split('+');
   // Plotly: points first; the fill only when no point is close enough. In every hovermode, as
   // plotly.js `scatter/hover.js` (the fill ranks last, so in `x` / `y` / unified modes it joins
   // the points found at the pointer, with no common axis value of its own).
-  if (flags.includes('points')) {
-    const point = hoverPoint(calc, trace, query, ctx);
+  if (hoveron.includes('points')) {
+    const density = hoverDensity(calc, query, ctx);
+    const point = density === undefined ? hoverPoint(calc, trace, query, ctx) : density;
     if (point) return [point];
   }
-  if (flags.includes('fills') && hasFill(trace)) {
-    const fill = hoverFill(calc, trace, query, ctx);
+  if (hoveron.includes('fills') && hasFill(trace)) {
+    const fill = scatterFill()?.hoverFill(calc, trace, query, ctx);
     if (fill) return [fill];
   }
   return [];
@@ -206,6 +207,7 @@ function hoverPoint(
 ): HoverPoint | undefined {
   const mode = trace['mode'];
   if (!hasMarkers(mode) && !hasLines(mode) && !hasText(mode)) return undefined;
+  if (usesPagedDensity(trace, calc.length)) return undefined;
   const t = ctx.transform;
   const sx = Math.abs(t.scaleX) || 1;
   const sy = Math.abs(t.scaleY) || 1;
@@ -252,60 +254,9 @@ function hoverPoint(
 }
 
 /**
- * Hover on the filled area (Plotly `hoveron: 'fills'`): when the pointer is inside the fill (a
- * `tonext` fill excludes the area of the trace it fills to), a label naming the trace, placed at
- * the middle of the containing rings. Ranked at the query's maximum distance, so any point within
- * reach (of this or another trace) wins, as in Plotly. The point carries `pointIndex: -1` and
- * `fields.hoveron: 'fills'`; there is no data point behind it.
- */
-function hoverFill(
-  calc: ScatterCalc,
-  trace: FullTrace,
-  query: HoverQuery,
-  ctx: HoverContext,
-): HoverPoint | undefined {
-  const t = ctx.transform;
-  const fill = traceFill(
-    calc,
-    trace,
-    { x: ctx.xaxis, y: ctx.yaxis },
-    { scaleX: Math.abs(t.scaleX), scaleY: Math.abs(t.scaleY) },
-  );
-  const g = fill.geometry;
-  if (!g || !fillContains(g, query.xl, query.yl)) return undefined;
-  const span = (axis: HoverContext['xaxis']): number => {
-    const d = axis ? Math.abs(axis.end - axis.start) : NaN;
-    return d > 0 ? d : Infinity;
-  };
-  const width = span(ctx.xaxis);
-  const height = span(ctx.yaxis);
-  const at = fillLabelPosition(
-    g,
-    [query.xl, query.yl],
-    (x, y) => [x * t.scaleX + t.offsetX, y * t.scaleY + t.offsetY],
-    { width, height },
-  ) ?? { x: query.px, y: query.py };
-  const fillcolor = typeof trace['fillcolor'] === 'string' ? trace['fillcolor'] : undefined;
-  const line = (trace['line'] as { color?: unknown } | undefined)?.color;
-  const color = fillcolor ?? (typeof line === 'string' ? line : undefined);
-  const scalarText =
-    typeof trace['text'] === 'string' && trace['text'] !== '' ? trace['text'] : undefined;
-  return {
-    pointIndex: -1,
-    distance: Number.isFinite(query.distance) ? query.distance : Number.MAX_VALUE,
-    px: at.x,
-    py: at.y,
-    text: scalarText ?? String(trace['name'] ?? ''),
-    // The label shows only this (no `(x, y)`: there is no data point), as Plotly does for fills.
-    hoverText: scalarText ?? String(trace['name'] ?? ''),
-    ...(color !== undefined ? { color } : {}),
-    fields: { hoveron: 'fills', fill: fillMode(trace) },
-  };
-}
-
-/**
  * Box / lasso selection (plan E6.3) in linear coordinates. Like Plotly, only traces that draw
  * markers or text are selectable: a bare line has no points to pick.
+ * @internal
  */
 export function scatterSelectPoints(
   calc: ScatterCalc,
@@ -313,15 +264,15 @@ export function scatterSelectPoints(
   query: SelectionQuery,
 ): number[] {
   const mode = trace['mode'];
-  if (calc.length === 0 || (!hasMarkers(mode) && !hasText(mode))) return [];
+  if (
+    calc.length === 0 ||
+    (!hasMarkers(mode) && !hasText(mode)) ||
+    usesPagedDensity(trace, calc.length)
+  )
+    return [];
   const { index } = spatial(calc);
   if (query.kind === 'lasso' && query.polygon && query.polygon.length >= 3) {
-    const flat = new Float64Array(query.polygon.length * 2);
-    query.polygon.forEach(([x, y], k) => {
-      flat[2 * k] = x;
-      flat[2 * k + 1] = y;
-    });
-    return index.withinPolygon(flat);
+    return index.withinPolygon(query.polygon.flat());
   }
   return index.withinRect(query.x[0], query.y[0], query.x[1], query.y[1]);
 }
@@ -354,6 +305,7 @@ function mean(v: unknown, fallback: number): number {
  * Legend glyph (plan E5.2), as Plotly's legend style: the first point's symbol and color, the mean
  * marker size clamped to 2–16 px (bubbles: 12), outline width ≤ 2 px, line width ≤ 10 px.
  * Text-only traces show a marker in the text color until the contract has a text glyph.
+ * @internal
  */
 export function scatterLegendIcon(trace: FullTrace, ctx?: LegendIconContext): LegendGlyph {
   const mode = trace['mode'];

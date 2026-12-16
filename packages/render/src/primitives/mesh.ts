@@ -602,16 +602,11 @@ export class MeshPrimitive implements Primitive<MeshData>, PickablePrimitive {
       geometry.setAttribute('position', new BufferAttribute(prepared.positions, 3));
       geometry.setAttribute('normal', new BufferAttribute(prepared.normals, 3));
       this.#baseIndex = prepared.index;
-      geometry.setIndex(new BufferAttribute(prepared.index.slice(), 1));
+      // A valid expanded mesh already has one vertex per triangle corner in draw order.
+      if (!prepared.sequentialIndex)
+        geometry.setIndex(new BufferAttribute(prepared.index.slice(), 1));
       const box = new Box3(new Vector3(...prepared.bounds[0]), new Vector3(...prepared.bounds[1]));
-      geometry.boundingBox = box;
-      geometry.boundingSphere = box.getBoundingSphere(new Sphere());
-      this.#centroids = null;
-      this.#order = null;
-      this.#sortedView[0] = NaN;
-      this.#geometry.dispose();
-      this.#geometry = geometry;
-      this.object.geometry = geometry;
+      this.#replaceGeometry(geometry, box);
       return;
     }
     const geometry = new BufferGeometry();
@@ -667,6 +662,10 @@ export class MeshPrimitive implements Primitive<MeshData>, PickablePrimitive {
       }
     }
     if (box.isEmpty()) box.set(p.set(0, 0, 0), p.clone());
+    this.#replaceGeometry(geometry, box);
+  }
+
+  #replaceGeometry(geometry: BufferGeometry, box: Box3): void {
     geometry.boundingBox = box;
     geometry.boundingSphere = box.getBoundingSphere(new Sphere());
     this.#centroids = null;
@@ -947,7 +946,11 @@ export class MeshPrimitive implements Primitive<MeshData>, PickablePrimitive {
       (t) => base[t * 3] !== base[t * 3 + 1] || base[t * 3] !== base[t * 3 + 2],
     );
     this.#order = sortTrianglesByDepth(this.#centroids, e, this.#order ?? undefined);
-    const index = this.#geometry.getIndex()!;
+    let index = this.#geometry.getIndex();
+    if (!index) {
+      index = new BufferAttribute(base.slice(), 1);
+      this.#geometry.setIndex(index);
+    }
     reorderTriangles(base, this.#order, index.array as Uint32Array);
     index.needsUpdate = true;
   }

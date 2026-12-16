@@ -1,38 +1,25 @@
 ---
 title: Customization
 description: The customization cascade, from theme defaults to custom traces, and which layer to use when.
-status: stub
-milestone: M2
+status: complete
 ---
 
 # Customization
 
-Holochart's styling works as a cascade. Each layer overrides the one above it, so you can start
-with a theme and reach for more control only where you need it. This section will get one page
-per layer, with a runnable example each.
+Start with a theme if you want a consistent look across charts. Override only the attributes
+that need to differ. For example, set `layout.font` for the figure and `marker.color` for a
+single trace, leaving the rest of the theme intact.
 
-1. **Library defaults**: the `dflt` value of each attribute in the schema.
-2. **Theme or template**: `holochart` (the default look) unless you set `layout.template`, such as
-   `'plotly_dark'` or an object with layout and per-trace-type defaults. See
-   [Themes & templates](/customization/themes-templates).
-3. **Layout-level defaults**: `layout.colorway`, `layout.font`, `layout.hoverlabel`.
-4. **Trace attributes**: `{ marker: { color: 'red', size: 8 } }`.
-5. **Per-point arrays**: `{ marker: { color: [...], size: [...] } }`. See
-   [Per-point styling](/customization/per-point-styling).
-6. **Style rules**: serializable conditions such as
-   `styleRules: [{ when: { y: { gt: 10 } }, set: { 'marker.color': 'gold' } }]`.
-7. **Style functions**: `{ marker: { color: (d, i) => (d.y > 10 ? 'gold' : 'gray') } }`. Not
-   serializable.
-8. **Material overrides**: `{ material: { type: 'standard', metalness: 0.4 } }`. See
-   [Materials & lighting](/customization/materials-lighting).
-9. **Shader hooks**: GLSL injected at named points in a trace's shaders.
-10. **Render hooks and scene access**: `chart.on('beforerender', ...)` and `chart.three.scene`.
-    See [Adding your own three.js objects](/customization/three-objects).
-11. **Custom traces and components**: `register(myTraceModule)`. See
-    [Writing a custom trace](/extending/custom-trace).
+- [Themes & templates](/customization/themes-templates) explains how to set shared defaults for
+  charts and trace types.
+- [Per-point styling](/customization/per-point-styling) shows how to give individual markers
+  different colors or sizes. Use [conditional style rules](/fundamentals/conditional-styling)
+  instead when the rule should travel with the figure as JSON.
+- [Custom markers](/customization/custom-markers) and
+  [patterns and textures](/customization/markers-patterns) cover custom shapes and fill treatments.
+- [Materials and lighting](/customization/materials-lighting) and
+  [extrusion and 2.5D](/customization/extrusion-2-5d) describe which traces support depth,
+  materials and a tilted plot view.
 
-Holochart also adds **3D-native** options: any 2D trace can take `depth` and `material`
-(with `castshadow`), and any 2D subplot can be shown in perspective with `layout.view3d`. See
-[Extrusion & 2.5D](/customization/extrusion-2-5d) (bars today).
-
-See also [Custom markers, patterns & textures](/customization/markers-patterns).
+If figure attributes cannot express what you need, [add a three.js object to an existing chart](/customization/three-objects).
+Use [a custom trace module](/extending/custom-trace) when the data itself needs a new renderer.

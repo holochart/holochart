@@ -3,8 +3,6 @@ import {
   type FullLayout,
   type FullTrace,
   type AxisExtremes,
-  type ConstraintAxisState,
-  enforceConstraints,
   type ConstraintGroup,
 } from '@mk7s/holochart-core';
 import {
@@ -22,12 +20,12 @@ import { SubplotSlot, type AxisSlot } from './axis-state.ts';
 import type { ViewportRect } from '@mk7s/holochart-render';
 import { disposeView } from './views.ts';
 import { extremesOn } from '../multi-subplot.ts';
-import { resolveAxisRange, reportedRange, dataTransform } from '../axes.ts';
+import { resolveAxisRange, setAxisRange } from '../axes.ts';
 import type { LinearRange } from '../fx/geometry.ts';
 
 /**
  * Margins, plot area, axis spans and subplot viewports (E4.1, E4.3). Ranges and transforms come
- * after calc, in {@link #autorange}.
+ * after calc, in {@link autorange} and {@link automargin}.
  */
 export function layoutSubplots(
   runtime: ChartState,
@@ -97,10 +95,12 @@ export function automargin(
       Math.abs(next.t - m.t),
       Math.abs(next.b - m.b),
     );
-    if (moved < 0.5) return;
+    if (moved < 0.5) break;
     placeSubplots(runtime, fullLayout, next, size);
     autorange(runtime, fullData);
   }
+  optionalRanges?.extendInsideRanges(runtime, size);
+  for (const subplot of runtime.subplots.values()) subplot.updateTransform();
 }
 
 /** Plot area, axis spans and subplot viewports for given margins. */
@@ -196,43 +196,39 @@ export function autorange(runtime: ChartState, fullData: readonly FullTrace[]): 
     }
     return extremes;
   };
-  const ranges = new Map<string, [number, number]>();
-  const matchGroups = matchGroupsOf(fullLayout);
-  const grouped = new Set<string>();
-  for (const group of matchGroups) {
-    const members = group.map((id) => runtime.axes.get(id)).filter((a) => a !== undefined);
-    if (members.length === 0) continue;
-    const all = members.flatMap(extremesOf);
-    const own = members.map((a) => resolveAxisRange(a.full, a.scale, all));
-    // One range for the group (Plotly copies the last autoranged one; the union keeps every
-    // member's padding). An axis with a fixed range fixes the group (defaults synced them).
-    const fixed = members.findIndex((a) => a.full.autorange === false);
-    const shared = fixed >= 0 ? (own[fixed] as [number, number]) : coverRange(own);
-    for (const a of members) {
-      ranges.set(a.id, [shared[0], shared[1]]);
-      grouped.add(a.id);
-    }
-  }
+  const ranges =
+    optionalRanges?.matchedRanges(runtime, extremesOf) ?? new Map<string, [number, number]>();
   for (const axis of runtime.axes.values()) {
-    if (grouped.has(axis.id)) continue;
+    if (ranges.has(axis.id)) continue;
     ranges.set(axis.id, resolveAxisRange(axis.full, axis.scale, extremesOf(axis)));
   }
   const domainsMoved = constrain(runtime, ranges, runtime.altered, true);
   for (const axis of runtime.axes.values()) {
     const r = ranges.get(axis.id);
-    if (!r) continue;
-    axis.scale.setRange(r[0], r[1]);
-    // Like Plotly, the range in use is readable from fullLayout (linear coordinates; raw values
-    // on axes with range breaks).
-    axis.full.range = reportedRange(axis.scale, r[0], r[1]);
+    if (r) setAxisRange(axis, r);
   }
   if (domainsMoved && fullLayout) {
     // A `constrain: 'domain'` constraint moved axes: re-place them and their subplots.
     placeSubplots(runtime, fullLayout, runtime.margins, runtime.size);
   }
-  for (const sp of runtime.subplots.values()) {
-    sp.transform = dataTransform(sp.xaxis.scale, sp.yaxis.scale);
-  }
+}
+
+let optionalRanges: typeof import('./axis-constraints.ts') | undefined;
+
+/** Load optional range layout before exposing the axes that use it. */
+export function prepareAxisConstraints(layout: FullLayout): Promise<void> | undefined {
+  if (
+    optionalRanges ||
+    !(
+      layout._insideRangeAxes ||
+      layout._axisMatchGroups?.length ||
+      layout._axisConstraintGroups?.length
+    )
+  )
+    return;
+  return import('./axis-constraints.ts').then((module) => {
+    optionalRanges = module;
+  });
 }
 
 /**
@@ -259,57 +255,9 @@ export function constrain(
     }
   }
   if (groups.length === 0) return moved;
-  const area = runtime.plotArea;
-  const states = new Map<string, ConstraintAxisState>();
-  for (const group of groups) {
-    const ids = Object.keys(group);
-    const anyAltered = ids.some((id) => altered.has(id));
-    for (const id of ids) {
-      const axis = runtime.axes.get(id);
-      const range = ranges.get(id) ?? axis?.scale.range;
-      if (!axis || !range) continue;
-      // Layout: from the input domain (constraints may shrink it again); previews: as placed.
-      const domain = domains ? axis.inputDomain : axis.domain;
-      const span = domainSpan(area, axis.letter, domain);
-      states.set(id, {
-        range: [range[0], range[1]],
-        domain,
-        length: Math.abs(span.end - span.start),
-        constrain: axis.full.constrain === 'domain' ? 'domain' : 'range',
-        constraintoward: String(
-          axis.full.constraintoward ?? (axis.letter === 'x' ? 'center' : 'middle'),
-        ),
-        shrinkable: anyAltered && !altered.has(id),
-      });
-    }
-  }
-  const result = enforceConstraints(groups, states, { width: area.width, height: area.height });
-  for (const [id, r] of result.ranges) ranges.set(id, [r[0], r[1]]);
-  // A constrained axis may belong to a match group: its partners follow.
-  for (const group of matchGroupsOf(fullLayout)) {
-    const source = group.find((id) => result.ranges.has(id));
-    const r = source === undefined ? undefined : ranges.get(source);
-    if (r) for (const id of group) ranges.set(id, [r[0], r[1]]);
-  }
-  if (domains && result.domains.size > 0) {
-    for (const [id, d] of result.domains) {
-      const axis = runtime.axes.get(id);
-      if (!axis) continue;
-      axis.domain = [d[0], d[1]];
-      (axis.full as { domain: unknown }).domain = [d[0], d[1]];
-      moved = true;
-    }
-    // Overlaying axes share the domain of the axis they overlay.
-    for (const axis of runtime.axes.values()) {
-      const o = (axis.full as { overlaying?: unknown }).overlaying;
-      const base = typeof o === 'string' ? runtime.axes.get(o) : undefined;
-      if (base && base !== axis && base.domain !== base.inputDomain) {
-        axis.domain = base.domain;
-        (axis.full as { domain: unknown }).domain = [...base.domain];
-      }
-    }
-  }
-  return moved;
+  return (
+    (optionalRanges?.constrainGroups(runtime, groups, ranges, altered, domains) ?? false) || moved
+  );
 }
 
 /**
@@ -320,19 +268,8 @@ export function constrain(
 export function linked(
   runtime: ChartState,
   ranges: ReadonlyMap<string, LinearRange>,
-): Map<string, LinearRange> {
-  const fullLayout = runtime.full?.fullLayout;
-  const out = new Map<string, [number, number]>();
-  for (const [id, r] of ranges) out.set(id, [r[0], r[1]]);
-  if (!fullLayout) return out;
-  for (const group of matchGroupsOf(fullLayout)) {
-    const source = group.find((id) => ranges.has(id));
-    const r = source === undefined ? undefined : ranges.get(source);
-    if (r) for (const id of group) if (!out.has(id)) out.set(id, [r[0], r[1]]);
-  }
-  const altered = new Set(out.keys());
-  if (constraintGroupsOf(fullLayout).length > 0) constrain(runtime, out, altered, false);
-  return out;
+): ReadonlyMap<string, LinearRange> {
+  return optionalRanges?.linkedRanges(runtime, ranges) ?? ranges;
 }
 
 /** Layout passes at most per pipeline run (automargin, E4.2). */
@@ -340,30 +277,12 @@ export const AUTOMARGIN_PASSES = 3;
 
 /** `matches` groups of a defaulted layout (E3.9), as lists of axis ids. */
 export function matchGroupsOf(fullLayout: FullLayout | undefined): string[][] {
-  const groups = (fullLayout as { _axisMatchGroups?: readonly Readonly<Record<string, unknown>>[] })
-    ?._axisMatchGroups;
-  return Array.isArray(groups) ? groups.map((g) => Object.keys(g)) : [];
+  return fullLayout?._axisMatchGroups?.map(Object.keys) ?? [];
 }
 
 /** `scaleanchor` / `matches` constraint groups of a defaulted layout (E3.9). */
 export function constraintGroupsOf(fullLayout: FullLayout | undefined): readonly ConstraintGroup[] {
-  const groups = (fullLayout as { _axisConstraintGroups?: readonly ConstraintGroup[] })
-    ?._axisConstraintGroups;
-  return Array.isArray(groups) ? groups : [];
-}
-
-/** The smallest range covering every range in `list`, in the direction of the first one. */
-export function coverRange(list: readonly (readonly [number, number])[]): [number, number] {
-  let lo = Infinity;
-  let hi = -Infinity;
-  for (const [a, b] of list) {
-    lo = Math.min(lo, a, b);
-    hi = Math.max(hi, a, b);
-  }
-  const first = list[0];
-  if (!first || !Number.isFinite(lo) || !Number.isFinite(hi))
-    return first ? [first[0], first[1]] : [0, 1];
-  return first[0] > first[1] ? [hi, lo] : [lo, hi];
+  return fullLayout?._axisConstraintGroups ?? [];
 }
 
 /**

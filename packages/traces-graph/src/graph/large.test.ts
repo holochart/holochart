@@ -25,10 +25,11 @@ import { registerGraphLayout } from '../layout/index.ts';
 import type { LayoutResult } from '../layout/types.ts';
 import type { GraphCalc } from './calc.ts';
 import { dragKind } from './drag.ts';
-import { frameOf } from './frame.ts';
+import { frameOf, showFrame } from './frame.ts';
 import { distanceToLink } from './geometry.ts';
 import { graphHitAt, LINK_INDEX_MIN, LINK_REACH } from './hover.ts';
 import { graph } from './index.ts';
+import { linkIndexOf } from './link-index.ts';
 import { drawnLinks } from './links.ts';
 import { LOD, lodOf } from './lod.ts';
 import { SETTLE_MS } from './plot.ts';
@@ -78,7 +79,7 @@ const registry = createChartRegistry().register(graph);
 const IDENTITY = { scaleX: 1, scaleY: 1, offsetX: 0, offsetY: 0 };
 const FULL = { calc: true, plot: true, style: true, transform: true };
 
-function build(
+function calcInput(
   input: Record<string, unknown>,
   layout: Record<string, unknown> = {},
   config: Record<string, unknown> = {},
@@ -96,6 +97,15 @@ function build(
     yaxis: axis as unknown as AxisInfo,
   };
   const trace = fullData[0] as FullTrace;
+  return { trace, fullLayout, ctx };
+}
+
+function build(
+  input: Record<string, unknown>,
+  layout?: Record<string, unknown>,
+  config?: Record<string, unknown>,
+) {
+  const { trace, fullLayout, ctx } = calcInput(input, layout, config);
   return { trace, calc: graph.calc!(trace, ctx), fullLayout };
 }
 
@@ -170,7 +180,7 @@ function ring(n: number, step = 7) {
 
 /** Do what the view does for a calc that waits: run the request on the main thread, keep it. */
 async function answer(pending: GraphPending): Promise<LayoutResult> {
-  const code = await loadLayoutCode();
+  const code = await loadLayoutCode(pending.bundle !== undefined);
   let bundle: { method: 'hierarchical' | 'force' | 'none'; refused: boolean } | undefined;
   const result = await code
     .graphLayoutWorker()
@@ -206,8 +216,9 @@ const sameRoutes = (a: GraphCalc['routes'], b: GraphCalc['routes']): void => {
 describe('graph defaults: worker, lod, link.bundle', () => {
   const NET = { node: { label: ['a', 'b', 'c'] }, link: { source: [0, 1], target: [1, 2] } };
 
-  it('worker defaults to config.worker, which is false', () => {
-    expect(build(NET).trace['worker']).toBe(false);
+  it('worker defaults to auto but respects explicit trace and chart settings', () => {
+    expect(build(NET).trace['worker']).toBe('auto');
+    expect(build(NET, {}, { worker: false }).trace['worker']).toBe(false);
     expect(build(NET, {}, { worker: 'auto' }).trace['worker']).toBe('auto');
     expect(build(NET, {}, { worker: true }).trace['worker']).toBe(true);
     // The trace's own value wins.
@@ -334,12 +345,11 @@ describe('graph calc: a layout off the main thread', () => {
     expect(Array.from(calc.x)).toEqual(start.x);
   });
 
-  it("'auto' sends a force layout off from 1,000 nodes, and not below", () => {
+  it('sends force layouts to the worker by default from 1,000 nodes, and not below', () => {
     const big = { arrangement: 'force', link: ring(WORKER_FORCE_NODES), force: { ticks: 2 } };
     const off = build({
       ...big,
       node: { size: new Array(WORKER_FORCE_NODES).fill(6) },
-      worker: 'auto',
     }).calc;
     expect(off.pending?.what).toBe('layout');
     const small = build({
@@ -347,12 +357,15 @@ describe('graph calc: a layout off the main thread', () => {
       link: ring(WORKER_FORCE_NODES - 1),
       force: { ticks: 2 },
       node: { size: new Array(WORKER_FORCE_NODES - 1).fill(6) },
-      worker: 'auto',
     }).calc;
     expect(small.pending).toBeUndefined();
     expect(small.force).toBeDefined();
-    // And never with `false`, the default.
-    const never = build({ ...big, node: { size: new Array(WORKER_FORCE_NODES).fill(6) } }).calc;
+    // And never with explicit `false`.
+    const never = build({
+      ...big,
+      node: { size: new Array(WORKER_FORCE_NODES).fill(6) },
+      worker: false,
+    }).calc;
     expect(never.pending).toBeUndefined();
   });
 
@@ -715,16 +728,23 @@ describe('graph calc: bundled links', () => {
     expect(other.routes).not.toEqual(build(input(0.85)).calc.routes);
   });
 
-  it('warns once when force-directed bundling was refused, and draws the links straight', () => {
+  it('warns once when force-directed bundling was refused, and draws the links straight', async () => {
+    vi.resetModules();
+    const { calcGraph } = await import('./calc.ts');
+    const { BUNDLES, loadLayoutCode } = await import('./pending.ts');
+    await loadLayoutCode();
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const input = { arrangement: 'circular', link: { ...ring(40), bundle: { method: 'force' } } };
-    const waiting = build(input).calc;
+    const { trace, ctx } = calcInput({
+      arrangement: 'circular',
+      link: { ...ring(40), bundle: { method: 'force' } },
+    });
+    const waiting = calcGraph(trace, ctx);
     BUNDLES.set(waiting.pending!.key, { routes: [], method: 'none', refused: true });
-    const after = build(input).calc;
+    const after = calcGraph(trace, ctx);
     expect(after.pending).toBeUndefined();
     expect(after.routes).toBeUndefined();
     expect(after.bundle?.refused).toBe(true);
-    build(input);
+    calcGraph(trace, ctx);
     const said = warn.mock.calls.filter((c) => String(c[0]).includes('bundling'));
     expect(said).toHaveLength(1);
     expect(String(said[0]![0])).toContain('20,000');
@@ -1124,6 +1144,43 @@ describe('graph view: level of detail', () => {
 });
 
 describe('graph hover: links through the spatial index', () => {
+  it('uses the original grid across drag frames and finds moved links outside its bounds', () => {
+    const count = LINK_INDEX_MIN + 1;
+    const { calc, trace } = build({
+      node: {
+        x: Array.from({ length: count }, (_, i) => 40 * i),
+        y: Array(count).fill(0),
+        size: 6,
+      },
+      link: {
+        source: Array.from({ length: count - 1 }, (_, i) => i),
+        target: Array.from({ length: count - 1 }, (_, i) => i + 1),
+        curve: 0,
+      },
+    });
+    const hit = (x: number, y: number) =>
+      graphHitAt(calc, trace, { px: x, py: y, xl: x, yl: y, distance: 3 }, { transform: IDENTITY });
+    expect(hit(20, 0)).toMatchObject({ kind: 'link', k: 0 });
+    const original = drawnLinks(calc, trace, 1, 1).geometry;
+    const near = vi.spyOn(linkIndexOf(original), 'near');
+    const move = (node: number, to: number) => {
+      const { x, y, routes, hidden, stamp } = frameOf(calc);
+      const nextY = y.slice();
+      nextY[node] = to;
+      showFrame(calc, { x, y: nextY, routes, hidden, moved: { from: stamp, nodes: [node] } });
+    };
+
+    move(0, 100);
+    expect(hit(20, 50)).toMatchObject({ kind: 'link', k: 0 });
+    expect(hit(20, 0)).toBeUndefined();
+    expect(hit(60, 0)).toMatchObject({ kind: 'link', k: 1 });
+
+    move(count - 1, 200);
+    expect(hit(20, 50)).toMatchObject({ kind: 'link', k: 0 });
+    expect(hit((count - 1.5) * 40, 100)).toMatchObject({ kind: 'link', k: count - 2 });
+    expect(near).toHaveBeenCalledTimes(5);
+  });
+
   it('finds the link measuring every link finds, on a graph large enough for the index', () => {
     let state = 12345;
     const next = (): number => {

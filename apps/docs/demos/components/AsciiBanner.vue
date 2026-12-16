@@ -99,7 +99,9 @@ const SHOWCASES = [
     <pre class="hc-term-art" aria-hidden="true">{{ art }}</pre>
     <div class="hc-term-lines">
       <p v-for="line in lines ?? []" :key="line"><span aria-hidden="true">&gt; </span>{{ line }}</p>
-      <p class="hc-term-cursor" aria-hidden="true"><span>&gt; </span><span class="hc-term-caret">█</span></p>
+      <p class="hc-term-cursor" aria-hidden="true">
+        <span>&gt; </span><span class="hc-term-caret">█</span>
+      </p>
     </div>
     <nav class="hc-term-nav" aria-label="Showcases">
       <a

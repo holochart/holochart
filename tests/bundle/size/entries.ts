@@ -88,10 +88,22 @@ export const FONT_PARTS = ['font-regular', 'font-bold', 'font-italic', 'font-bol
  * `dist/layout-code-*.js`) and the {@link FONT_PARTS}.
  */
 export const LAZY_PARTS = [
+  'text-engine',
+  'pdf-export',
+  'svg-export',
+  'csv-export',
+  'chart-insights',
+  'headless-map-description-data',
+  'modebar-export-status',
+  'pie-view',
   'fill',
   'controls',
+  'colorbar-view',
+  'legend-view',
+  'edit-controls',
   'animation',
   'pipeline-debug',
+  'host-template',
   'lod',
   'markers',
   'style',
@@ -106,19 +118,37 @@ export const LAZY_PARTS = [
   'view3d',
   'trace-a11y',
   'graph-layout-code',
+  'graph-layout-fallback',
+  'graph-link-index',
+  'graph-link-bundling',
   'stats-calc',
   'stats-native-calc',
   'contour-view',
   'parallel-view',
   'hierarchy-view',
   'indicator-view',
+  'table-trace-view',
   'price-stream',
   'scatter3d-view',
   'basic-calc',
+  'cpu-index-preparation',
   '3d-calc',
   'calc-host',
   'geo-projections',
+  'map-layout-layers',
+  'map-overlay',
+  'map-keyboard',
+  'map-descriptions',
+  'map-density-view',
+  'map-density-pages',
+  'map-scatter-density',
+  'map-scatter-view',
+  'map-scatter-details',
+  'map-maki-icons',
+  'map-attribution-export',
   'geo-globe',
+  'geo-globe-flow',
+  'geo-globe-elevation',
   'geo-country-names',
   'geo-base-110m',
   'geo-extras-110m',
@@ -128,6 +158,15 @@ export const LAZY_PARTS = [
 ] as const;
 
 const FONT_MODULE = /[\\/]texgyreheros-(regular|bold|italic|bolditalic)(?:-[\w-]+)?\.(?:js|ts)$/;
+
+const TEXT_ENGINE_MODULE =
+  /[\\/]render[\\/]dist[\\/](?:text-runtime|text-decoration|troika-three-text\.esm)-[\w-]+\.js$/;
+
+const PDF_EXPORT_MODULE =
+  /[\\/](?:runtime[\\/]dist[\\/]pdf-[\w-]+\.js|node_modules[\\/](?:brotli|dfa|fflate|fontkit|linebreak|pdfkit|png-js|restructure|svg-to-pdfkit|unicode-properties|unicode-trie)[\\/].+)$/;
+const SVG_EXPORT_MODULE =
+  /[\\/](?:runtime[\\/](?:dist[\\/]svg-[\w-]+\.js|src[\\/]export[\\/]svg(?:-[\w-]+)?\.ts)|render[\\/](?:dist[\\/]line-geometry\.js|src[\\/]line-geometry\.ts))$/;
+
 /** render's lazily loaded fill chunk (built or from sources), and earcut. */
 const FILL_MODULE =
   /[\\/](?:render[\\/](?:dist[\\/]fill-lazy\.js|src[\\/]primitives[\\/]fill(?:-lazy|-triangulate|-arrangement|\.glsl)?\.ts)|node_modules[\\/]earcut[\\/].*)$/;
@@ -139,6 +178,15 @@ const FILL_MODULE =
 const CONTROLS_MODULE =
   /[\\/]components[\\/](?:dist[\\/]controls-[\w-]+\.js|src[\\/](?:(?:updatemenus|sliders|rangeslider|selections)[\\/]view|rangeselector[\\/](?:rangeselector|step)|updatemenus[\\/]commands|(?:rangeslider|selections)[\\/]geometry)\.ts)$/;
 
+const COLORBAR_VIEW_MODULE =
+  /[\\/]components[\\/](?:dist[\\/]colorbar-view-[\w-]+\.js|src[\\/]colorbar[\\/]view\.ts)$/;
+
+const LEGEND_VIEW_MODULE =
+  /[\\/]components[\\/](?:dist[\\/](?:legend-view|shape-actions|toggle)-[\w-]+\.js|src[\\/]legend[\\/](?:hit|shape-actions|toggle|view)\.ts)$/;
+
+const EDIT_CONTROLS_MODULE =
+  /[\\/]components[\\/](?:dist[\\/]edit-controls-[\w-]+\.js|src[\\/](?:shared[\\/]edit-controls|(?:annotations|axes|colorbar|legend|title)[\\/]edit)\.ts)$/;
+
 /**
  * runtime's lazily loaded animation code (transitions, frames, `animate`, easings; `src/anim/`):
  * built (`dist/animation-*.js`), or from sources (`types.ts` is type-only).
@@ -149,6 +197,8 @@ const ANIMATION_MODULE =
 /** Runtime pipeline diagnostics, loaded only with config.debug (V2-B7). */
 const PIPELINE_DEBUG_MODULE =
   /[\\/]runtime[\\/](?:dist[\\/]debug-[\w-]+\.js|src[\\/]pipeline[\\/]debug\.ts)$/;
+const HOST_TEMPLATE_MODULE =
+  /[\\/]runtime[\\/](?:dist[\\/]auto-template-[\w-]+\.js|src[\\/]pipeline[\\/](?:auto-template|template-css)\.ts)$/;
 
 /**
  * traces-basic's lazily loaded line level of detail (the min/max pyramid of big lines, E16.2):
@@ -255,7 +305,11 @@ const TRACE_A11Y_MODULE = /[\\/]traces-[\w-]+[\\/](?:dist[\\/]a11y-[\w-]+\.js|sr
  * off the main thread or bundles links: built (`dist/layout-code-*.js`), or from sources.
  */
 const GRAPH_LAYOUT_CODE_MODULE =
-  /[\\/]traces-graph[\\/](?:dist[\\/]layout-code-[\w-]+\.js|src[\\/](?:graph[\\/](layout-code|prepare-spatial)|worker[\\/](?:client|handler|graph-handler|spatial-task|layouts|protocol)|layout[\\/]bundle[\\/][\w-]+)\.ts)$/;
+  /[\\/]traces-graph[\\/](?:dist[\\/]layout-code-[\w-]+\.js|src[\\/](?:graph[\\/](layout-code|prepare-spatial)|worker[\\/](?:client|protocol)|layout[\\/]bundle[\\/][\w-]+)\.ts)$/;
+const GRAPH_LAYOUT_FALLBACK_MODULE =
+  /[\\/]traces-graph[\\/](?:dist[\\/]graph-handler-[\w-]+\.js|src[\\/]worker[\\/](?:handler|graph-handler|layouts)\.ts)$/;
+const GRAPH_LINK_BUNDLING_MODULE =
+  /[\\/]traces-graph[\\/](?:dist[\\/](?:bundle|layout-bundling)-[\w-]+\.js|src[\\/](?:graph[\\/]layout-bundling|layout[\\/]bundle[\\/][\w-]+)\.ts)$/;
 
 /**
  * traces-geo's lazily loaded extra projections (ADR-026: the 68 Plotly projection types `d3-geo`
@@ -269,6 +323,10 @@ const GEO_PROJECTIONS_MODULE =
  */
 const GEO_GLOBE_MODULE =
   /[\\/]traces-geo[\\/](?:dist[\\/]globe-[\w-]+\.js|src[\\/]geo[\\/]globe[\\/][\w-]+\.ts)$/;
+const GEO_GLOBE_FLOW_MODULE =
+  /[\\/]traces-geo[\\/](?:dist[\\/]globe-flow-[\w-]+\.js|src[\\/]scattergeo[\\/]globe-flow\.ts)$/;
+const GEO_GLOBE_ELEVATION_MODULE =
+  /[\\/]traces-geo[\\/](?:dist[\\/]prisms-[\w-]+\.js|src[\\/]geo[\\/]globe[\\/]prisms\.ts)$/;
 /** traces-geo's country-name table (`locationmode: 'country names'`), loaded on first use. */
 const GEO_COUNTRY_NAMES_MODULE =
   /[\\/]traces-geo[\\/](?:dist[\\/]country-names\.js|src[\\/]geo[\\/]country-names\.ts)$/;
@@ -278,6 +336,99 @@ const GEO_DATA_MODULE =
 
 /** The {@link LAZY_PARTS} entry a module belongs to, if any. */
 export function lazyPartOf(moduleId: string): string | undefined {
+  if (
+    /[\\/]export[\\/](?:dist[\\/]describe-data-[\w-]+\.js|src[\\/]describe-data\.ts)$/.test(
+      moduleId,
+    )
+  )
+    return 'headless-map-description-data';
+  if (/[\\/]traces-map[\\/](?:dist[\\/]keyboard-[\w-]+\.js|src[\\/]keyboard\.ts)$/.test(moduleId))
+    return 'map-keyboard';
+  if (
+    /[\\/]traces-map[\\/](?:dist[\\/]descriptions-[\w-]+\.js|src[\\/]descriptions\.ts)$/.test(
+      moduleId,
+    )
+  )
+    return 'map-descriptions';
+  if (
+    /[\\/]traces-map[\\/](?:dist[\\/]density-(?:view|layer)-[\w-]+\.js|src[\\/]density-(?:view|layer)\.ts)$/.test(
+      moduleId,
+    )
+  )
+    return 'map-density-view';
+  if (
+    /[\\/]traces-map[\\/](?:dist[\\/]density-pages-[\w-]+\.js|src[\\/]density-pages\.ts)$/.test(
+      moduleId,
+    )
+  )
+    return 'map-density-pages';
+  if (
+    /[\\/]traces-map[\\/](?:dist[\\/](?:scattermap-density|map-frame)-[\w-]+\.js|src[\\/](?:scattermap-density|map-frame)\.ts)$/.test(
+      moduleId,
+    )
+  )
+    return 'map-scatter-density';
+  if (/[\\/]traces-map[\\/](?:dist[\\/]layers-[\w-]+\.js|src[\\/]layers\.ts)$/.test(moduleId))
+    return 'map-layout-layers';
+  if (
+    /[\\/]traces-map[\\/](?:dist[\\/]map-overlay-[\w-]+\.js|src[\\/]map-(?:overlay|style)\.ts)$/.test(
+      moduleId,
+    )
+  )
+    return 'map-overlay';
+  if (
+    /[\\/]traces-map[\\/](?:dist[\\/]map-export-[\w-]+\.js|src[\\/]map-export\.ts)$/.test(moduleId)
+  )
+    return 'map-attribution-export';
+  if (
+    /[\\/]traces-map[\\/](?:dist[\\/]map-(?:scatter-details|labels)-[\w-]+\.js|src[\\/]map-(?:scatter-details|labels)\.ts)$/.test(
+      moduleId,
+    )
+  )
+    return 'map-scatter-details';
+  if (
+    /[\\/]traces-map[\\/](?:dist[\\/]scattermap-view-[\w-]+\.js|src[\\/]scattermap-view\.ts)$/.test(
+      moduleId,
+    )
+  )
+    return 'map-scatter-view';
+  if (
+    /[\\/]traces-map[\\/](?:dist[\\/]maki-icons-[\w-]+\.js|src[\\/]maki-icons\.ts)$/.test(moduleId)
+  )
+    return 'map-maki-icons';
+  if (TEXT_ENGINE_MODULE.test(moduleId)) return 'text-engine';
+  if (PDF_EXPORT_MODULE.test(moduleId)) return 'pdf-export';
+  if (SVG_EXPORT_MODULE.test(moduleId)) return 'svg-export';
+  if (
+    /[\\/]runtime[\\/](?:dist[\\/]insights-[\w-]+\.js|src[\\/](?:pipeline|a11y)[\\/]insights\.ts)$/.test(
+      moduleId,
+    )
+  )
+    return 'chart-insights';
+  if (
+    /[\\/]components[\\/](?:dist[\\/]plot-export-status-[\w-]+\.js|src[\\/]modebar[\\/]plot-export-status\.ts)$/.test(
+      moduleId,
+    )
+  )
+    return 'modebar-export-status';
+  if (
+    /[\\/]traces-basic[\\/](?:dist[\\/]pie-view-[\w-]+\.js|src[\\/]pie[\\/]plot\.ts)$/.test(
+      moduleId,
+    )
+  )
+    return 'pie-view';
+  if (
+    /[\\/]runtime[\\/](?:dist[\\/]csv-[\w-]+\.js|src[\\/]export[\\/]csv(?:-loader|-save)?\.ts)$/.test(
+      moduleId,
+    )
+  )
+    return 'csv-export';
+  if (
+    /[\\/]traces-basic[\\/](?:dist[\\/]table-trace-view-[\w-]+\.js|src[\\/]table[\\/](?:table-trace-view|clip|interaction|rows)\.ts)$/.test(
+      moduleId,
+    )
+  )
+    return 'table-trace-view';
   if (
     /[\\/]traces-stats[\\/](?:dist[\\/]native-calc(?:-[\w-]+)?\.js|src[\\/]histogram2d[\\/](?:native-calc|calc|binning)\.ts)$/.test(
       moduleId,
@@ -322,8 +473,12 @@ export function lazyPartOf(moduleId: string): string | undefined {
   )
     return 'scatter3d-view';
   if (CONTROLS_MODULE.test(moduleId)) return 'controls';
+  if (COLORBAR_VIEW_MODULE.test(moduleId)) return 'colorbar-view';
+  if (LEGEND_VIEW_MODULE.test(moduleId)) return 'legend-view';
+  if (EDIT_CONTROLS_MODULE.test(moduleId)) return 'edit-controls';
   if (ANIMATION_MODULE.test(moduleId)) return 'animation';
   if (PIPELINE_DEBUG_MODULE.test(moduleId)) return 'pipeline-debug';
+  if (HOST_TEMPLATE_MODULE.test(moduleId)) return 'host-template';
   if (LOD_MODULE.test(moduleId)) return 'lod';
   if (MARKERS_MODULE.test(moduleId)) return 'markers';
   if (STYLE_MODULE.test(moduleId)) return 'style';
@@ -337,16 +492,27 @@ export function lazyPartOf(moduleId: string): string | undefined {
   if (EXTRUSION_MODULE.test(moduleId)) return 'extrusion';
   if (VIEW3D_MODULE.test(moduleId)) return 'view3d';
   if (GEO_PROJECTIONS_MODULE.test(moduleId)) return 'geo-projections';
+  if (GEO_GLOBE_FLOW_MODULE.test(moduleId)) return 'geo-globe-flow';
+  if (GEO_GLOBE_ELEVATION_MODULE.test(moduleId)) return 'geo-globe-elevation';
   if (GEO_GLOBE_MODULE.test(moduleId)) return 'geo-globe';
   if (GEO_COUNTRY_NAMES_MODULE.test(moduleId)) return 'geo-country-names';
   const geoData = GEO_DATA_MODULE.exec(moduleId);
   if (geoData) return `geo-${geoData[1]}-${geoData[2]}m`;
   if (TRACE_A11Y_MODULE.test(moduleId)) return 'trace-a11y';
   if (
+    /[\\/]render[\\/](?:dist[\\/]cpu-index-preparation\.js|src[\\/]picking[\\/]cpu-index-preparation\.ts)$/.test(
+      moduleId,
+    )
+  )
+    return 'cpu-index-preparation';
+  if (
     /[\\/]traces-basic[\\/](?:dist[\\/]client-[\w-]+\.js|src[\\/]worker[\\/](?:client|task)\.ts)$/.test(
       moduleId,
     ) ||
     /[\\/]render[\\/](?:dist[\\/]picking\.js|src[\\/]picking[\\/](?:point-index-steps|hilbert)\.ts)$/.test(
+      moduleId,
+    ) ||
+    /[\\/]traces-graph[\\/](?:dist[\\/]spatial-task-[\w-]+\.js|src[\\/]worker[\\/]spatial-task\.ts)$/.test(
       moduleId,
     )
   )
@@ -364,6 +530,14 @@ export function lazyPartOf(moduleId: string): string | undefined {
   )
     return '3d-calc';
   if (GRAPH_LAYOUT_CODE_MODULE.test(moduleId)) return 'graph-layout-code';
+  if (GRAPH_LAYOUT_FALLBACK_MODULE.test(moduleId)) return 'graph-layout-fallback';
+  if (
+    /[\\/]traces-graph[\\/](?:dist[\\/]link-index-client-[\w-]+\.js|src[\\/]worker[\\/]link-index-(?:client|task)\.ts)$/.test(
+      moduleId,
+    )
+  )
+    return 'graph-link-index';
+  if (GRAPH_LINK_BUNDLING_MODULE.test(moduleId)) return 'graph-link-bundling';
   const face = FONT_MODULE.exec(moduleId)?.[1];
   return face ? `font-${face}` : undefined;
 }
@@ -376,6 +550,13 @@ const PACKAGES: readonly SizeEntry[] = [
     name: '@mk7s/holochart-export (Node glue only)',
     nodeOnly: true,
     limit: '4 kB',
+    imports: [{ pkg: 'export', names: ['createRenderer', 'render', 'describeFigure'] }],
+  },
+  {
+    id: 'export-tools',
+    name: '@mk7s/holochart-export (entire Node entry)',
+    nodeOnly: true,
+    limit: '12.5 kB',
     imports: [{ pkg: 'export' }],
   },
   { id: 'render', name: '@mk7s/holochart-render', imports: [{ pkg: 'render' }] },
@@ -418,6 +599,14 @@ const PACKAGES: readonly SizeEntry[] = [
     name: '@mk7s/holochart-traces-graph',
     imports: [{ pkg: 'traces-graph' }],
   },
+  // Tile maps: the map traces and the MapLibre subplot glue. MapLibre itself (about 298 kB) is a
+  // lazy chunk, loaded when the first map draws. New after C9, so it has a budget.
+  {
+    id: 'traces-map',
+    name: '@mk7s/holochart-traces-map',
+    limit: '142 kB',
+    imports: [{ pkg: 'traces-map' }],
+  },
   { id: 'themes', name: '@mk7s/holochart-themes', imports: [{ pkg: 'themes' }] },
   { id: 'express', name: '@mk7s/holochart-express', imports: [{ pkg: 'express' }] },
   // Report-only (M5 wave 0): every locale module at once; never in `basic` or the full bundle.
@@ -425,6 +614,97 @@ const PACKAGES: readonly SizeEntry[] = [
 ];
 
 export const SIZE_ENTRIES: readonly SizeEntry[] = [
+  {
+    id: 'runtime-describe-data',
+    name: '@mk7s/holochart-runtime/describe-data (Node description pipeline)',
+    nodeOnly: true,
+    limit: '3 kB',
+    imports: [{ pkg: 'runtime', entry: 'describe-data.js' }],
+  },
+  {
+    id: 'headless-map-description-data-lazy',
+    name: 'Browser-free figure description (lazy chunk of headless export)',
+    limit: '0.75 kB',
+    lazyOf: 'headless-export',
+    lazyPart: 'headless-map-description-data',
+  },
+  {
+    id: 'map-keyboard-lazy',
+    name: 'Tile-map keyboard stops (lazy chunk of tile maps)',
+    limit: '0.8 kB',
+    lazyOf: 'traces-map',
+    lazyPart: 'map-keyboard',
+  },
+  {
+    id: 'map-descriptions-lazy',
+    name: 'Tile-map summaries and data tables (lazy chunk of tile maps)',
+    limit: '1.25 kB',
+    lazyOf: 'traces-map',
+    lazyPart: 'map-descriptions',
+  },
+  {
+    id: 'map-density-view-lazy',
+    name: 'Tile-map density rendering (lazy chunk of tile maps)',
+    limit: '3 kB',
+    lazyOf: 'traces-map',
+    lazyPart: 'map-density-view',
+  },
+  {
+    id: 'map-density-pages-lazy',
+    name: 'Tile-map density paging (large density traces)',
+    limit: '1.5 kB',
+    lazyOf: 'traces-map',
+    lazyPart: 'map-density-pages',
+  },
+  {
+    id: 'map-scatter-density-lazy',
+    name: 'Scatter-map marker aggregation by camera view (lazy chunk of tile maps)',
+    limit: '1.5 kB',
+    lazyOf: 'traces-map',
+    lazyPart: 'map-scatter-density',
+  },
+  {
+    id: 'map-scatter-details-lazy',
+    name: 'Scatter-map label and icon drawing (lazy chunk of tile maps)',
+    limit: '13.5 kB',
+    lazyOf: 'traces-map',
+    lazyPart: 'map-scatter-details',
+  },
+  {
+    id: 'map-scatter-view-lazy',
+    name: 'Scatter-map trace view (lazy chunk of tile maps)',
+    limit: '2.35 kB',
+    lazyOf: 'traces-map',
+    lazyPart: 'map-scatter-view',
+  },
+  {
+    id: 'map-maki-icons-lazy',
+    name: 'Maki icon paths (lazy chunk of tile maps)',
+    limit: '60 kB',
+    lazyOf: 'traces-map',
+    lazyPart: 'map-maki-icons',
+  },
+  {
+    id: 'map-attribution-export-lazy',
+    name: 'Attribution painter (lazy chunk of tile maps)',
+    limit: '0.75 kB',
+    lazyOf: 'traces-map',
+    lazyPart: 'map-attribution-export',
+  },
+  {
+    id: 'map-overlay-lazy',
+    name: 'MapLibre overlay and basemap style (lazy chunk of tile maps)',
+    limit: '2.8 kB',
+    lazyOf: 'traces-map',
+    lazyPart: 'map-overlay',
+  },
+  {
+    id: 'map-layout-layers-lazy',
+    name: 'GeoJSON and raster layout layers (lazy chunk of tile maps)',
+    limit: '2.1 kB',
+    lazyOf: 'traces-map',
+    lazyPart: 'map-layout-layers',
+  },
   {
     id: 'scatter3d-view-lazy',
     name: 'scatter3d drawing and axis clipping (lazy chunk of full)',
@@ -453,6 +733,13 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     lazyPart: 'basic-calc',
   },
   {
+    id: 'cpu-index-preparation-lazy',
+    name: 'generic 2D picker preparation (lazy chunk of full)',
+    limit: '1.25 kB',
+    lazyOf: 'full',
+    lazyPart: 'cpu-index-preparation',
+  },
+  {
     id: 'basic-calc-worker',
     limit: '6 kB',
     name: 'standalone scatter interaction calc worker',
@@ -475,6 +762,12 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     name: 'pure cooperative mesh assembly (optional render subpath)',
     limit: '1.8 kB',
     imports: [{ pkg: 'render', entry: 'geometry.js' }],
+  },
+  {
+    id: 'render-line-geometry',
+    name: 'CPU line geometry (optional render subpath)',
+    limit: '0.9 kB',
+    imports: [{ pkg: 'render', entry: 'line-geometry.js' }],
   },
   {
     id: 'runtime-worker',
@@ -590,8 +883,9 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     // scatter without fills doesn't load it. Raised to 157 kB for M5 by decision (M5 wave 1: locales
     // plumbing, style/a11y hooks: 152.1 kB on CI). Raised to 159 kB on 2026-10-11 (ledger in
     // policy.ts: the bug fixes of backlogv2 V2-A3, 155.18 → 157.31 kB locally). Raised to
-    // 163.75 kB on 2026-10-19 (ledger: the runtime's DOM layer for traces, ADR-030).
-    limit: '163.75 kB',
+    // 163.75 kB on 2026-10-19 (ledger: the runtime's DOM layer for traces, ADR-030), and to 164 kB
+    // on 2026-12-15 (ledger: linear text parsers, LAND-2).
+    limit: '164 kB',
     imports: [
       { pkg: 'runtime', names: ['createChart', 'register'] },
       { pkg: 'traces-basic', names: ['scatter'] },
@@ -605,6 +899,35 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     name: 'text engine (lazy chunk of core + scatter)',
     limit: '49 kB',
     lazyOf: 'partial-core-scatter',
+    lazyPart: 'text-engine',
+  },
+  {
+    id: 'pdf-export-lazy',
+    name: 'PDF export (lazy chunks of core + scatter)',
+    limit: '260 kB',
+    lazyOf: 'partial-core-scatter',
+    lazyPart: 'pdf-export',
+  },
+  {
+    id: 'svg-export-lazy',
+    name: 'SVG export (lazy chunks of core + scatter)',
+    limit: '9.4 kB',
+    lazyOf: 'partial-core-scatter',
+    lazyPart: 'svg-export',
+  },
+  {
+    id: 'csv-export-lazy',
+    name: 'CSV export (lazy chunk of core + scatter)',
+    limit: '2 kB',
+    lazyOf: 'partial-core-scatter',
+    lazyPart: 'csv-export',
+  },
+  {
+    id: 'chart-insights-lazy',
+    name: 'Structured chart insights (lazy chunks of core + scatter)',
+    limit: '4 kB',
+    lazyOf: 'partial-core-scatter',
+    lazyPart: 'chart-insights',
   },
   {
     // Plan E21.6: the fill primitive, earcut and the exact fill-rule code, loaded with a dynamic
@@ -713,6 +1036,13 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     ],
   },
   {
+    id: 'host-template-lazy',
+    name: 'automatic colour scheme and CSS variables (lazy chunk of basic)',
+    limit: '2.2 kB',
+    lazyOf: 'partial-basic',
+    lazyPart: 'host-template',
+  },
+  {
     // Plan E21.6: the views of the update menus, sliders, range selector, range slider and
     // selection outlines (DOM controls and outlines most figures never show), each loaded with a
     // dynamic import() the first time a figure uses that component; one chunk per component,
@@ -723,6 +1053,48 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     limit: '16 kB',
     lazyOf: 'partial-basic',
     lazyPart: 'controls',
+  },
+  {
+    id: 'colorbar-view-lazy',
+    name: 'colorbar drawing (lazy chunk of basic)',
+    limit: '0.75 kB',
+    lazyOf: 'partial-basic',
+    lazyPart: 'colorbar-view',
+  },
+  {
+    id: 'legend-view-lazy',
+    name: 'legend drawing (lazy chunk of basic)',
+    limit: '4 kB',
+    lazyOf: 'partial-basic',
+    lazyPart: 'legend-view',
+  },
+  {
+    id: 'table-trace-view-lazy',
+    name: 'table trace drawing, scrolling and column drag (lazy chunk of basic)',
+    limit: '8 kB',
+    lazyOf: 'partial-basic',
+    lazyPart: 'table-trace-view',
+  },
+  {
+    id: 'edit-controls-lazy',
+    name: 'figure edit controls (lazy chunk of basic)',
+    limit: '3.55 kB',
+    lazyOf: 'partial-basic',
+    lazyPart: 'edit-controls',
+  },
+  {
+    id: 'pie-view-lazy',
+    name: 'Pie drawing (lazy chunk of basic)',
+    limit: '6 kB',
+    lazyOf: 'partial-basic',
+    lazyPart: 'pie-view',
+  },
+  {
+    id: 'modebar-export-status-lazy',
+    name: 'Modebar export feedback (lazy chunk of basic)',
+    limit: '1 kB',
+    lazyOf: 'partial-basic',
+    lazyPart: 'modebar-export-status',
   },
   {
     // Plan E6.5 / E17.4 (M5 wave 2): keyboard navigation of the data (loaded on the chart's first
@@ -876,6 +1248,20 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     lazyPart: 'geo-globe',
   },
   {
+    id: 'geo-globe-flow-lazy',
+    name: '3D globe flow particles (only with line.flow)',
+    limit: '2 kB',
+    lazyOf: 'partial-geo',
+    lazyPart: 'geo-globe-flow',
+  },
+  {
+    id: 'geo-globe-elevation-lazy',
+    name: '3D globe prisms (only for elevated choropleths)',
+    limit: '1.2 kB',
+    lazyOf: 'partial-geo',
+    lazyPart: 'geo-globe-elevation',
+  },
+  {
     // The table behind `locationmode: 'country names'`, loaded the first time a trace uses it.
     id: 'geo-country-names-lazy',
     name: 'country names (lazy chunk of core + geo)',
@@ -965,6 +1351,12 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     ],
   },
   {
+    id: 'decisiontree-lazy',
+    name: 'decision-tree entry (remaining on-demand chunks)',
+    limit: '28 kB',
+    lazyOf: 'partial-decisiontree',
+  },
+  {
     // G10: keyboard stops of the graph package (`graph`, `graph3d` and `chord`: one chunk, which
     // imports nothing), loaded on a chart's first keyboard focus: the links at each node, the
     // order of a node's links around it, the tree and rank walks, and the sentences they
@@ -977,17 +1369,34 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     lazyPart: 'trace-a11y',
   },
   {
-    // G7: what a `graph` trace loads the first time one of its layouts runs off the main thread
-    // (`worker`) or its links are bundled (`link.bundle`): the client of the layout worker, the
-    // handler and the protocol it runs on the main thread when no worker can be started, and
-    // hierarchical and force-directed bundling. One chunk, `dist/layout-code-*.js`, which shares
-    // the layouts with the initial chunk. A chart that neither bundles nor uses the worker (the
-    // defaults) never loads it. Measured 8.24 kB (2026-10-06); budget = measured + about 5 %.
+    // G7: client and protocol first loaded when layout or interaction preparation needs a worker.
+    // Scheduling limits and the standalone worker retain their original budgets.
     id: 'graph-layout-code-lazy',
-    name: 'graph layout worker client and link bundling (lazy chunk of core + graph)',
+    name: 'graph layout worker client (lazy chunk of core + graph)',
     limit: '9 kB',
     lazyOf: 'partial-graph',
     lazyPart: 'graph-layout-code',
+  },
+  {
+    id: 'graph-layout-fallback-lazy',
+    name: 'graph main-thread layout fallback (only when a worker is unavailable)',
+    limit: '4.5 kB',
+    lazyOf: 'partial-graph',
+    lazyPart: 'graph-layout-fallback',
+  },
+  {
+    id: 'graph-link-index-lazy',
+    name: 'graph link index client (lazy chunk of core + graph)',
+    limit: '0.85 kB',
+    lazyOf: 'partial-graph',
+    lazyPart: 'graph-link-index',
+  },
+  {
+    id: 'graph-link-bundling-lazy',
+    name: 'graph link bundling (only with bundled links or layout fallback)',
+    limit: '6 kB',
+    lazyOf: 'partial-graph',
+    lazyPart: 'graph-link-bundling',
   },
   {
     id: 'graph-spatial-helpers-lazy',
@@ -1027,6 +1436,12 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     file: 'packages/traces-graph/dist/layout-worker.js',
   },
   {
+    id: 'graph-link-index-worker',
+    name: 'graph link index worker (dist/link-index-worker.js)',
+    limit: '2.2 kB',
+    file: 'packages/traces-graph/dist/link-index-worker.js',
+  },
+  {
     // Self-contained script-tag build: the full bundle plus three.js (~170-190 kB min+gz on its
     // own). Budget = full + a three.js allowance of ~200 kB: 650 kB, raised to 690 kB for M5 by
     // decision (M5 wave 1: ~666.8 kB on CI; the IIFE inlines every lazy chunk, so a11y summaries and
@@ -1040,8 +1455,9 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
   },
   {
     // M6: the 3D add-on of the script-tag build, loaded after the IIFE above: the 3D package and
-    // render's 3D chunks (inlined), using the main script's three.js, runtime and render (never
-    // copies of them). Measured 30.9 kB when split out (2026-09-29); 73.6 kB with M6 wave 1's
+    // render's 3D chunks (inlined), and native Three.js light and material constructors. Shared
+    // Three.js classes, runtime and render come from the main script. Measured 30.9 kB when split
+    // out (2026-09-29); 73.6 kB with M6 wave 1's
     // traces (scatter3d, surface, mesh3d, cone), 3D hover and camera motion (2026-09-30, local);
     // 96.7 kB with M6 wave 2's streamtube, isosurface, volume (incl. ray marching), bar3d and 3D
     // tubes/ribbons (2026-09-30, local); budget raised to 105 kB for wave 3 by owner decision.
@@ -1052,6 +1468,204 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     name: '@mk7s/holochart 3D add-on IIFE (after the IIFE)',
     limit: '121 kB',
     file: 'packages/holochart/dist/holochart-3d.iife.min.js',
+  },
+  {
+    // ADR-026: the geo add-on of the script-tag build, loaded after the IIFE above: the geo package
+    // with its lazy code inlined (extra projections, country names, the globe) and the 1:110m
+    // basemap, using the main script's three.js, runtime and render. The 1:50m data is two JSON
+    // files next to it, fetched on demand (the same data as the ESM 1:50m rows above). Measured
+    // 136.09 kB (2026-12-08, local).
+    id: 'iife-geo',
+    name: '@mk7s/holochart geo add-on IIFE (after the IIFE)',
+    limit: '140 kB',
+    file: 'packages/holochart/dist/holochart-geo.iife.min.js',
+  },
+  {
+    id: 'iife-share',
+    name: '@mk7s/holochart Share companion IIFE (on demand)',
+    limit: '23.25 kB',
+    file: 'packages/holochart/dist/holochart-share.iife.min.js',
+  },
+  {
+    id: 'iife-raster-export',
+    name: '@mk7s/holochart raster export companion IIFE (on demand)',
+    limit: '3 kB',
+    file: 'packages/holochart/dist/holochart-raster.iife.min.js',
+  },
+  {
+    id: 'iife-selection',
+    name: '@mk7s/holochart selection editing companion IIFE (on demand)',
+    limit: '4 kB',
+    file: 'packages/holochart/dist/holochart-selection.iife.min.js',
+  },
+  {
+    id: 'iife-colorbar',
+    name: '@mk7s/holochart colorbar companion IIFE (on demand)',
+    limit: '2.05 kB',
+    file: 'packages/holochart/dist/holochart-colorbar.iife.min.js',
+  },
+  {
+    id: 'iife-legend',
+    name: '@mk7s/holochart legend companion IIFE (on demand)',
+    limit: '10.1 kB',
+    file: 'packages/holochart/dist/holochart-legend.iife.min.js',
+  },
+  {
+    id: 'element-esm',
+    name: '@mk7s/holochart/element ESM entry code (plus the full bundle)',
+    limit: '2 kB',
+    file: 'packages/holochart/dist/element.js',
+  },
+  {
+    id: 'link-esm',
+    name: '@mk7s/holochart/link ESM entry',
+    limit: '2.25 kB',
+    file: 'packages/holochart/dist/link.js',
+  },
+  {
+    id: 'iife-element',
+    name: '@mk7s/holochart custom element add-on IIFE',
+    limit: '1.5 kB',
+    file: 'packages/holochart/dist/holochart-element.iife.min.js',
+  },
+  {
+    id: 'element-startup-esm',
+    name: '@mk7s/holochart/element startup (on demand)',
+    limit: '1 kB',
+    file: 'packages/holochart/dist/element-startup.js',
+  },
+  {
+    id: 'element-startup-classic',
+    name: '@mk7s/holochart classic custom element startup (on demand)',
+    limit: '1 kB',
+    file: 'packages/holochart/dist/holochart-element-startup.js',
+  },
+  {
+    id: 'iife-objects',
+    name: '@mk7s/holochart data-anchored objects companion IIFE (on demand)',
+    limit: '5 kB',
+    file: 'packages/holochart/dist/holochart-objects.iife.min.js',
+  },
+  {
+    id: 'iife-svg-export',
+    name: '@mk7s/holochart SVG export companion (on demand)',
+    limit: '9.25 kB',
+    file: 'packages/holochart/dist/holochart-svg-export.js',
+  },
+  {
+    id: 'iife-pptx-export',
+    name: '@mk7s/holochart PowerPoint export (on demand)',
+    limit: '10 kB',
+    file: 'packages/holochart/dist/holochart-pptx-export.js',
+  },
+  {
+    id: 'iife-slides',
+    name: '@mk7s/holochart slide export companion IIFE (on demand)',
+    limit: '3 kB',
+    file: 'packages/holochart/dist/holochart-slides.iife.min.js',
+  },
+  {
+    id: 'iife-a11y',
+    name: '@mk7s/holochart description and table companion IIFE (on demand)',
+    limit: '7 kB',
+    file: 'packages/holochart/dist/holochart-a11y.iife.min.js',
+  },
+  {
+    id: 'iife-keyboard',
+    name: '@mk7s/holochart trace keyboard companion IIFE (on demand)',
+    limit: '3.1 kB',
+    file: 'packages/holochart/dist/holochart-keyboard.iife.min.js',
+  },
+  {
+    id: 'iife-table',
+    name: '@mk7s/holochart table trace renderer companion IIFE (on demand)',
+    limit: '8.5 kB',
+    file: 'packages/holochart/dist/holochart-table.iife.min.js',
+  },
+  {
+    id: 'iife-sankey',
+    name: '@mk7s/holochart Sankey trace renderer companion IIFE (on demand)',
+    limit: '13.5 kB',
+    file: 'packages/holochart/dist/holochart-sankey.iife.min.js',
+  },
+  {
+    id: 'iife-presentation',
+    name: '@mk7s/holochart presentation effects companion IIFE (on demand)',
+    limit: '3.75 kB',
+    file: 'packages/holochart/dist/holochart-presentation.iife.min.js',
+  },
+  {
+    id: 'headless-optional-traces',
+    name: 'Optional trace add-on for headless export (on demand)',
+    limit: '135 kB',
+    file: 'packages/export/dist/browser/holochart-headless-optional.iife.min.js',
+  },
+  {
+    id: 'headless-graph-layout-worker',
+    name: 'Headless export graph layout worker',
+    limit: '35 kB',
+    file: 'packages/export/dist/browser/holochart-headless-graph-layout-worker.js',
+  },
+  {
+    id: 'headless-graph-link-index-worker',
+    name: 'Headless export graph link index worker',
+    limit: '2.2 kB',
+    file: 'packages/export/dist/browser/holochart-headless-graph-link-index-worker.js',
+  },
+  {
+    id: 'headless-tile-map',
+    name: 'Tile-map add-on for headless export (on demand)',
+    limit: '83 kB',
+    file: 'packages/export/dist/browser/holochart-headless-map.iife.min.js',
+  },
+  {
+    id: 'headless-map-maki',
+    name: 'Maki icon paths (headless tile maps, on demand)',
+    limit: '60 kB',
+    file: 'packages/export/dist/browser/holochart-headless-map-maki.js',
+  },
+  {
+    id: 'headless-maplibre-entry',
+    name: 'Headless MapLibre browser module',
+    limit: '155 kB',
+    file: 'packages/export/dist/browser/maplibre-gl.mjs',
+  },
+  {
+    id: 'headless-maplibre-shared',
+    name: 'Headless MapLibre shared module',
+    limit: '153 kB',
+    file: 'packages/export/dist/browser/maplibre-gl-shared.mjs',
+  },
+  {
+    id: 'headless-maplibre-worker',
+    name: 'Headless MapLibre worker module',
+    limit: '6.4 kB',
+    file: 'packages/export/dist/browser/maplibre-gl-worker.mjs',
+  },
+  {
+    id: 'headless-maplibre-css',
+    name: 'Headless MapLibre stylesheet',
+    limit: '11 kB',
+    file: 'packages/export/dist/browser/maplibre-gl.css',
+  },
+  {
+    id: 'headless-map-raster',
+    name: 'Headless tile-map raster exporter',
+    limit: '3.25 kB',
+    file: 'packages/export/dist/browser/holochart-raster.iife.min.js',
+  },
+  {
+    id: 'headless-map-svg',
+    name: 'Headless tile-map SVG exporter',
+    limit: '9.75 kB',
+    file: 'packages/export/dist/browser/holochart-svg-export.js',
+  },
+  {
+    id: 'mcp',
+    name: '@mk7s/holochart-mcp (Node glue only)',
+    limit: '7.5 kB',
+    nodeOnly: true,
+    imports: [{ pkg: 'mcp' }],
   },
 ];
 

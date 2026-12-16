@@ -203,6 +203,7 @@ function axisSchema<const L extends 'x' | 'y'>(letter: L) {
   const other = (letter === 'x' ? 'y' : 'x') as L extends 'x' ? 'y' : 'x';
   const tickLayout: EditType = ['layout', 'ticks'];
   const rangeEdit = AXIS_EDIT;
+  const bounds = [attr.any({ dflt: null }), attr.any({ dflt: null })] as const;
   return attr.subplotObject(
     letter,
     {
@@ -280,11 +281,17 @@ function axisSchema<const L extends 'x' | 'y'>(letter: L) {
       }),
       range: attr.infoArray({
         // `null` items are kept (partial ranges, `autorange: 'min' | 'max'`).
-        items: [attr.any({ dflt: null }), attr.any({ dflt: null })],
+        items: bounds,
         editType: ['ticks', 'plot'],
         animatable: true,
         description:
           'Visible range `[start, end]` in data units (numbers, dates or category names; exponents on log axes, as in Plotly). Setting it turns `autorange` off; `null` for one end autoranges that end only.',
+      }),
+      insiderange: attr.infoArray({
+        items: bounds,
+        editType: rangeEdit,
+        description:
+          'Range `[start, end]` in data units within the area left by inside tick labels on the perpendicular axis. A supplied `range` takes precedence. Applies to non-log axes with both ends specified.',
       }),
       minallowed: attr.any({
         editType: 'plot',
@@ -980,6 +987,20 @@ export const xaxisSchema = attr.subplotObject(
 /** Cartesian y-axis schema (plan E3). @experimental */
 export const yaxisSchema = axisSchema('y');
 
+const selectionLine = attr.object(
+  {
+    color: attr.color({
+      description: 'Outline color. Defaults to a color contrasting with the plot.',
+    }),
+    width: attr.number({ min: 1, dflt: 1, description: 'Outline width in CSS pixels.' }),
+    dash: attr.string({
+      dflt: 'dot',
+      description: 'Outline dash style, such as `solid`, `dot`, `dash`, or a CSS pixel list.',
+    }),
+  },
+  { description: 'Outline style.' },
+);
+
 /**
  * `layout.selections[]` (plan E5.12, Plotly 2.13+): box and lasso selections kept as layout
  * objects. Box and lasso drags add one (`relayout` of `selections`); selections given in the
@@ -1017,21 +1038,7 @@ export const selectionsSchema = attr.items(
         'Polygon of a `path` selection, SVG-like in data units: `M x,y L x,y … Z` (also `H`, `V` and relative commands). Dates use `_` between date and time (`2024-01-05_12:00`).',
     }),
     opacity: attr.number({ min: 0, max: 1, dflt: 0.7, description: 'Opacity of the outline.' }),
-    line: attr.object(
-      {
-        color: attr.color({
-          description:
-            'Outline color. Default: a color contrasting with `plot_bgcolor` (white on dark, `#444` on light).',
-        }),
-        width: attr.number({ min: 1, dflt: 1, description: 'Outline width, px.' }),
-        dash: attr.string({
-          dflt: 'dot',
-          description:
-            "Dash style: `solid`, `dot`, `dash`, `longdash`, `dashdot`, `longdashdot` or a px list (`'5px,10px'`).",
-        }),
-      },
-      { description: 'Outline style.' },
-    ),
+    line: selectionLine,
   },
   {
     itemName: 'selection',

@@ -14,6 +14,25 @@ const run = (figure: AnyFigure) => supplyDefaults(figure, fixtureRegistry(), qui
 const xaxis = (figure: AnyFigure): FullAxis => run(figure).fullLayout.xaxis as FullAxis;
 const yaxis = (figure: AnyFigure): FullAxis => run(figure).fullLayout.yaxis as FullAxis;
 
+describe('insiderange defaults', () => {
+  it('uses complete inside ranges when there is no explicit range', () => {
+    const insiderange = ['2024-02-01', '2024-05-01'];
+    const { fullLayout } = run({ layout: { xaxis: { type: 'date', insiderange } } });
+    expect(fullLayout.xaxis).toMatchObject({ range: insiderange, autorange: false });
+    expect(fullLayout._insideRangeAxes).toEqual(['x']);
+  });
+
+  it.each([
+    { range: [3, 5], insiderange: [0, 10] },
+    { type: 'log', insiderange: [0, 10] },
+    { insiderange: [null, 10] },
+  ])('keeps the usual range defaults for %j', (xaxis) => {
+    const { fullLayout } = run({ layout: { xaxis } });
+    expect(fullLayout._insideRangeAxes).toBeUndefined();
+    expect(fullLayout.xaxis?.range).toEqual('range' in xaxis ? xaxis.range : undefined);
+  });
+});
+
 describe('autoType (Plotly rules)', () => {
   it('detects multicategory from two-level arrays unless disabled', () => {
     expect(

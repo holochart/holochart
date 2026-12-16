@@ -1,0 +1,16 @@
+{
+  "name": "fixture-parcel",
+  "private": true,
+  "browserslist": "Chrome >= 120",
+  "@parcel/resolver-default": {
+    "packageExports": true
+  },
+  "dependencies": {
+    "@mk7s/holochart": "*",
+    "@mk7s/holochart-traces-graph": "*",
+    "three": "*"
+  },
+  "devDependencies": {
+    "parcel": "2.16.4"
+  }
+}

@@ -76,6 +76,14 @@ export const BUDGETS_AT_ADOPTION: Readonly<Record<string, string>> = {
  */
 export const BUDGET_CHANGES: readonly BudgetChange[] = [
   {
+    id: 'decisiontree-lazy',
+    from: 'new',
+    to: '28 kB',
+    date: '2026-12-08',
+    cause:
+      'BW-24 loads decision-tree cards at first draw and keeps their Canvas2D painter on demand for export. The initial decision-tree entry fell from 120.10 to 112.90 kB. The remaining on-demand chunks, including those renderers and runtime helpers not already measured separately, total about 26.4 kB gzipped. Their new 28 kB gate leaves all existing budgets unchanged.',
+  },
+  {
     id: 'headless-export',
     from: 'new',
     to: '4 kB',
@@ -613,6 +621,14 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
       'V2-B2 final-coordinate scatter interaction preparation measures 2.76 kB locally (level-9 gzip). This optional entry contains cooperative point-tree/sort/bounds/radius preparation and private-buffer transport, with worker-loss fallback and chart/URL cancellation. Native geometry calc stays synchronous; the builder loads only for requested worker preparation.',
   },
   {
+    id: 'cpu-index-preparation-lazy',
+    from: 'new',
+    to: '1.25 kB',
+    date: '2026-12-13',
+    cause:
+      'V2-B2 loads 420 gzipped bytes on the first promise-returning generic pick for a large 2D source. The code shares the existing pure point-index builder and the Basic calc worker.',
+  },
+  {
     id: 'basic-calc-worker',
     from: 'new',
     to: '6 kB',
@@ -949,6 +965,14 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
       'C9 indicator gauge/number layout and drawing load on first use. The deferred view measures 4.816 kB locally (level-9 gzip). Initial full ESM falls 531.788 → 527.144 kB (4.644 kB recovered); separate compression and the adapter add 0.172 kB when the indicator view loads. Calc/defaults/descriptions stay initial. The IIFE uses the synchronous factory and stays 698.542/699 kB. Overall recovery is 20.691 kB with 3.28% headroom against the unchanged 545 kB budget; the 560 kB ceiling remains unchanged.',
   },
   {
+    id: 'table-trace-view-lazy',
+    from: 'new',
+    to: '8 kB',
+    date: '2026-12-08',
+    cause:
+      'The table trace loads its drawing, scrolling and column drag code only when a visible table is used. Its schema, calc and accessible description stay synchronous. Charge the first-use download separately without changing the initial basic cap.',
+  },
+  {
     id: 'full-headroom',
     from: 'new',
     to: '528.65 kB',
@@ -1275,6 +1299,534 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     date: '2026-12-06',
     cause:
       'Track D 3D code: 116.73 → 120.43 kB locally. The V3-D1 scene morph planning (`scene/morph.ts`), V3-D2 scene objects, and the V3-D3 presentation effects (contact shadows and SSAO shaders and passes, and the 2.5D effects view), which moved here from the 2D script so pages without 3D do not load them. This is the add-on that only 3D pages load.',
+  },
+  {
+    id: 'geo-globe-elevation-lazy',
+    from: 'new',
+    to: '1.2 kB',
+    date: '2026-12-08',
+    cause:
+      'V4-L bundle verification: prism geometry now loads only for a choropleth with positive elevation. The base globe limit remains unchanged and now excludes the optional feature.',
+  },
+  {
+    id: 'graph-link-bundling-lazy',
+    from: 'new',
+    to: '6 kB',
+    date: '2026-12-08',
+    cause:
+      'V4-L bundle verification: ordinary off-thread graph layouts no longer download the local hierarchical and force-directed bundlers. Preserve the layout-client limit and measure the deferred graph bundlers separately.',
+  },
+  {
+    id: 'graph-layout-fallback-lazy',
+    from: 'new',
+    to: '4.5 kB',
+    date: '2026-12-08',
+    cause:
+      'V4-L bundle verification: a graph with a working browser layout worker does not fetch the main-thread handler. Keep the fallback gated separately and keep the standalone worker limit unchanged.',
+  },
+  {
+    id: 'geo-globe-flow-lazy',
+    from: 'new',
+    to: '2 kB',
+    date: '2026-12-08',
+    cause:
+      'V4-L bundle verification: particle animation for scattergeo on a 3D globe now loads only when line.flow is enabled. Measure this separately while keeping the existing globe and initial-entry limits.',
+  },
+  {
+    id: 'iife-geo',
+    from: 'new',
+    to: '140 kB',
+    date: '2026-12-08',
+    cause:
+      'ADR-026 / V2-G4: the geo add-on script, so script-tag pages and the headless exporter (which loads only the script-tag build) can draw scattergeo and choropleth. Measured 136.09 kB minified plus level-9 gzip: the geo package, d3-geo, d3-geo-projection, topojson-client, the country-names table and the 1:110m basemap (about 41 kB of it), inlined because a classic script cannot load lazy chunks. The 1:50m data stays in two JSON files next to the script, fetched on demand. three.js, core, the runtime and render come from the main script; the main script and the 3D add-on budgets are unchanged.',
+  },
+  {
+    id: 'traces-map',
+    from: 'new',
+    to: '142 kB',
+    date: '2026-12-08',
+    cause:
+      'Tile maps (@mk7s/holochart-traces-map): scattermap, choroplethmap and densitymap, with their mapbox aliases and the MapLibre subplot. Measured 135.5 kB minified plus level-9 gzip for the whole package entry, including core, runtime and render; MapLibre (about 298 kB) is a lazy chunk loaded when the first map draws. Budget = measured plus about 5%. No other budget changes.',
+  },
+  {
+    id: 'iife-share',
+    from: 'new',
+    to: '23 kB',
+    date: '2026-12-08',
+    cause:
+      'V4-L keeps the Share dialog and payload codec out of the initial classic script. This separately measured companion is fetched on the first Share click and weighed 21.48 kB minified plus level-9 gzip.',
+  },
+  {
+    id: 'iife-raster-export',
+    from: 'new',
+    to: '3 kB',
+    date: '2026-12-08',
+    cause:
+      'BW-34 keeps the canvas export and PNG, JPEG and WebP metadata writers out of the initial classic script. The companion is loaded on the first raster export and inlined for offline notebook widgets.',
+  },
+  {
+    id: 'iife-selection',
+    from: 'new',
+    to: '4 kB',
+    date: '2026-12-08',
+    cause:
+      'BW-27 defers the classic selection view until a chart has a box or lasso selection. It uses the runtime and rendering primitives already present in the main script.',
+  },
+  {
+    id: 'iife-pptx-export',
+    from: 'new',
+    to: '10 kB',
+    date: '2026-12-08',
+    cause:
+      'V4-S2 keeps the OOXML picture deck writer and ZIP compressor in a companion loaded only for PPTX.',
+  },
+  {
+    id: 'iife-slides',
+    from: 'new',
+    to: '3 kB',
+    date: '2026-12-08',
+    cause:
+      'V4-S5 keeps the slide selector and clipboard UI in a companion loaded by Share, so the initial classic script and the Share codec keep their existing limits.',
+  },
+  {
+    id: 'iife-a11y',
+    from: 'new',
+    to: '7 kB',
+    date: '2026-12-08',
+    cause:
+      'V4-L keeps chart descriptions, insights and the visible data table in a companion first used when their output is requested. It weighed 6.58 kB minified plus level-9 gzip. The initial classic script keeps its existing budget.',
+  },
+  {
+    id: 'iife-keyboard',
+    from: 'new',
+    to: '3.1 kB',
+    date: '2026-12-12',
+    cause:
+      'V2-F5 ships the classic trace keyboard builders as an on-demand companion. The built companion measures 2.73 kB minified plus level-9 gzip. The initial classic script keeps its existing budget.',
+  },
+  {
+    id: 'iife-table',
+    from: 'new',
+    to: '8.5 kB',
+    date: '2026-12-12',
+    cause:
+      'V2-F5 loads the classic table renderer when a visible table first draws. The companion includes formatted descriptions and keyboard scrolling and measures 8.11 kB minified plus level-9 gzip. The initial classic script keeps its existing budget.',
+  },
+  {
+    id: 'iife-sankey',
+    from: 'new',
+    to: '13.5 kB',
+    date: '2026-12-13',
+    cause:
+      'V2-F3 defers classic Sankey drawing to a first-use companion. It includes node and link primitives, drag handling and flow particles, and measures 13.13 kB with level-9 gzip on Node 22. The initial classic script keeps its existing budget.',
+  },
+  {
+    id: 'iife-presentation',
+    from: 'new',
+    to: '3.75 kB',
+    date: '2026-12-13',
+    cause:
+      'PL-B4 defers classic contact shadows, ambient occlusion and their component view until a chart enables them. The companion measures 3.49 kB with level-9 gzip on Node 22. This makes room for the native light and material constructors in the existing 3D script budget.',
+  },
+  {
+    id: 'edit-controls-lazy',
+    from: 'new',
+    to: '3.55 kB',
+    date: '2026-12-13',
+    cause:
+      'V2-F1 loads the DOM editor, position handles, and editable-field builders on the first editable chart. The chunk measures 3.19 kB minified plus level-9 gzip on Node 22. The existing Basic bundle budget stays in place.',
+  },
+  {
+    id: 'headless-optional-traces',
+    from: 'new',
+    to: '135 kB',
+    date: '2026-12-13',
+    cause:
+      'V3-AG3 registers the optional graph, decision tree and distribution traces in a private headless export script. Measured 128.85 kB minified plus level-9 gzip. Only headless figures with these traces load it.',
+  },
+  {
+    id: 'headless-graph-layout-worker',
+    from: 'new',
+    to: '35 kB',
+    date: '2026-12-13',
+    cause:
+      'V3-AG3 serves the installed standalone graph layout worker from the headless page origin. The copy without its source-map reference measures 34.93 kB and uses the graph package worker limit.',
+  },
+  {
+    id: 'headless-graph-link-index-worker',
+    from: 'new',
+    to: '2.2 kB',
+    date: '2026-12-13',
+    cause:
+      'V3-AG3 serves the installed standalone graph link index worker from the headless page origin. The copy without its source-map reference measures 1.99 kB and uses the graph package worker limit.',
+  },
+  {
+    id: 'headless-tile-map',
+    from: 'new',
+    to: '83 kB',
+    date: '2026-12-13',
+    cause:
+      'V3-AG3 registers the optional tile-map traces in a private headless script. The add-on shares the main script’s renderer and trace helpers and measures 80.07 kB minified plus level-9 gzip.',
+  },
+  {
+    id: 'headless-map-maki',
+    from: 'new',
+    to: '60 kB',
+    date: '2026-12-13',
+    cause:
+      'V3-S1 loads the 56.87 kB gzipped Maki icon table on demand from the headless tile-map page. The separate file uses the existing ESM icon budget and keeps the tile-map entry within 83 kB.',
+  },
+  {
+    id: 'headless-maplibre-entry',
+    from: 'new',
+    to: '155 kB',
+    date: '2026-12-13',
+    cause:
+      'The installed MapLibre browser entry is served only for tile-map figures. The copy without its source-map reference measures 150.09 kB gzipped.',
+  },
+  {
+    id: 'headless-maplibre-shared',
+    from: 'new',
+    to: '153 kB',
+    date: '2026-12-13',
+    cause:
+      'MapLibre’s browser module and worker import the same installed shared module from the isolated page origin. It measures 147.61 kB gzipped.',
+  },
+  {
+    id: 'headless-maplibre-worker',
+    from: 'new',
+    to: '6.4 kB',
+    date: '2026-12-13',
+    cause:
+      'The installed MapLibre worker loads from the isolated page origin for tile-map figures. It measures 6.11 kB gzipped.',
+  },
+  {
+    id: 'headless-maplibre-css',
+    from: 'new',
+    to: '11 kB',
+    date: '2026-12-13',
+    cause:
+      'The built-in MapLibre stylesheet is inlined into the headless page for tile-map figures and measures 10.55 kB gzipped.',
+  },
+  {
+    id: 'headless-map-raster',
+    from: 'new',
+    to: '3.25 kB',
+    date: '2026-12-13',
+    cause:
+      'Headless tile maps use a raster exporter with DOM underlay compositing. It measures 3.12 kB minified plus level-9 gzip.',
+  },
+  {
+    id: 'headless-map-svg',
+    from: 'new',
+    to: '9.75 kB',
+    date: '2026-12-13',
+    cause:
+      'Headless tile maps use the SVG exporter with DOM underlay compositing. It measures 9.37 kB minified plus level-9 gzip.',
+  },
+  {
+    id: 'mcp',
+    from: 'new',
+    to: '7.5 kB',
+    date: '2026-12-08',
+    cause:
+      'V4-L7 uses the separately published Node MCP server. Its public export bundles 6.61 kB of handlers and adapters, excluding installed runtime dependencies and generated catalog files. Browser entry points never load it.',
+  },
+  {
+    id: 'export-tools',
+    from: 'new',
+    to: '12.5 kB',
+    date: '2026-12-08',
+    cause:
+      'The full server export entry now includes local validation, schema, conversion and share helpers as well as Chromium integration, for V3-AG3 and V4-L7. Measured 11.16 kB excluding installed dependencies. The named Chromium rendering API still has its own unchanged 4 kB gate.',
+  },
+  {
+    id: 'pdf-export-lazy',
+    from: 'new',
+    to: '260 kB',
+    date: '2026-12-08',
+    cause:
+      'The on-demand PDF renderer and its dependencies weighed 253.05 kB. Gate their actual cost separately from the unchanged 49 kB text-engine gate. These bytes are requested only on PDF export, not on first text or chart draw.',
+  },
+  {
+    id: 'csv-export-lazy',
+    from: 'new',
+    to: '2 kB',
+    date: '2026-12-08',
+    cause:
+      'BW-30 loads the CSV row reader and encoder only on demand. The classic build fetches the encoder from its existing raster companion and retains the same 3 kB companion cap.',
+  },
+  {
+    id: 'chart-insights-lazy',
+    from: 'new',
+    to: '4 kB',
+    date: '2026-12-08',
+    cause:
+      'BW-08 defers building the structured current view until Chart.insights is called. Measure the view and facts modules separately from the unchanged summary and visible data table budgets.',
+  },
+  {
+    id: 'pie-view-lazy',
+    from: 'new',
+    to: '6 kB',
+    date: '2026-12-08',
+    cause:
+      'BW-08 keeps pie schemas, calculation and hover synchronous while fetching only the drawing code for a chart that uses pie. The classic script still includes the renderer.',
+  },
+  {
+    id: 'modebar-export-status-lazy',
+    from: 'new',
+    to: '1 kB',
+    date: '2026-12-08',
+    cause:
+      'BW-30 fetches accessible feedback only for users of the opt-in copy and CSV buttons. Clipboard activation stays synchronous, and the classic build reuses its existing raster companion.',
+  },
+  {
+    id: 'graph-link-index-worker',
+    from: 'new',
+    to: '2.2 kB',
+    date: '2026-12-11',
+    cause:
+      'V2-B2 link hover adds an optional 2.026 kB worker for the drawn link grid. Keeping it standalone as a companion preserves the existing graph layout worker cap and lets strict-CSP deployments host either file from the same directory.',
+  },
+  {
+    id: 'graph-link-index-lazy',
+    from: 'new',
+    to: '0.85 kB',
+    date: '2026-12-11',
+    cause:
+      'V2-B2 graph link indexing adds a 0.642 kB lazy client and task adapter, charged separately from the shared worker host. Native and small automatic graphs never fetch this chunk.',
+  },
+  {
+    id: 'render-line-geometry',
+    from: 'new',
+    to: '0.9 kB',
+    date: '2026-12-11',
+    cause:
+      'V2-D1 builds the CPU line join and dash helpers as an optional render subpath so the SVG serializer can use them without adding them to first paint. The standalone helper measures 805 bytes gzipped.',
+  },
+  {
+    id: 'svg-export-lazy',
+    from: 'new',
+    to: '9.4 kB',
+    date: '2026-12-11',
+    cause:
+      'V2-D1 uses the on-demand SVG serializer to retain variable line widths, vertex gradients and dash phase alongside the other vector primitives. The serializer and its optional line geometry measure 8.53 kB gzipped in core + scatter. The decision-tree aggregate had reached about 28.66 kB before the independently fetched SVG code had a dedicated cap.',
+  },
+  {
+    id: 'iife-svg-export',
+    from: 'new',
+    to: '9.25 kB',
+    date: '2026-12-11',
+    cause:
+      'V2-D1 adds editable styled lines to the separately fetched SVG companion. The companion grew from 6.84 to 8.45 kB gzipped, and the main classic script remains 710.26 kB in the same measurement.',
+  },
+  {
+    id: 'map-layout-layers-lazy',
+    from: 'new',
+    to: '2.1 kB',
+    date: '2026-12-11',
+    cause:
+      'The 1.84 kB map layout adapter translates raster and GeoJSON styles and supplies the default symbol marker. It loads only when a map declares layout layers.',
+  },
+  {
+    id: 'map-overlay-lazy',
+    from: 'new',
+    to: '2.8 kB',
+    date: '2026-12-11',
+    cause:
+      'The 2.49 kB tile-map overlay and basemap style load when a map opens. Deferring the renderer offsets selection styling and hit testing in the initial map entry.',
+  },
+  {
+    id: 'map-scatter-details-lazy',
+    from: 'new',
+    to: '13.5 kB',
+    date: '2026-12-12',
+    cause:
+      'V2-E3 loads text placement and named symbols only when requested. The bundle includes the shared text primitive when scatter-map labels are the only consumer of its drawing code.',
+  },
+  {
+    id: 'map-maki-icons-lazy',
+    from: 'new',
+    to: '60 kB',
+    date: '2026-12-12',
+    cause:
+      'The 215 CC0 Maki 8.2.0 paths shipped for V2-E3 measure 56.86 kB in the production package chunk. The paths load only when a scatter-map trace requests a named icon.',
+  },
+  {
+    id: 'map-attribution-export-lazy',
+    from: 'new',
+    to: '0.75 kB',
+    date: '2026-12-12',
+    cause:
+      'The map attribution painter wraps and draws provider credits from MapLibre only when a tile map is exported.',
+  },
+  {
+    id: 'map-keyboard-lazy',
+    from: 'new',
+    to: '0.8 kB',
+    date: '2026-12-13',
+    cause:
+      'V2-F5 shares the 679-byte tile-map keyboard chunk between each trace and its legacy name. It reuses the existing hover anchors and label builders.',
+  },
+  {
+    id: 'map-descriptions-lazy',
+    from: 'new',
+    to: '1.25 kB',
+    date: '2026-12-13',
+    cause:
+      'V3-AG3 adds a 1,061-byte gzipped accessibility chunk with tile-map summaries and bounded data previews. The keyboard chunk keeps its existing budget and the initial map entry remains below its 142 kB limit.',
+  },
+  {
+    id: 'map-density-view-lazy',
+    from: 'new',
+    to: '3 kB',
+    date: '2026-12-13',
+    cause:
+      'V2-F5 defers the 2,585-byte density-map draw code until a density trace creates a view. Map defaults and calculation remain synchronous and the existing readiness gate waits for the view. The initial map package measures 141,228 bytes against its unchanged 142 kB limit.',
+  },
+  {
+    id: 'map-scatter-density-lazy',
+    from: 'new',
+    to: '1.5 kB',
+    date: '2026-12-13',
+    cause:
+      'V3-S1 loads the 1.16 kB gzipped marker and density switching code only when a scatter map opts into marker aggregation. It shares the existing density renderer and paging code.',
+  },
+  {
+    id: 'runtime-describe-data',
+    from: 'new',
+    to: '3 kB',
+    date: '2026-12-13',
+    cause:
+      'V3-AG3 exposes the runtime description pipeline without a renderer through an internal Node subpath. Its initial code measures 2,614 bytes gzipped with external packages excluded.',
+  },
+  {
+    id: 'headless-map-description-data-lazy',
+    from: 'new',
+    to: '0.75 kB',
+    date: '2026-12-13',
+    cause:
+      'V3-AG3 lazily loads the 372-byte Node adapter for tile-map descriptions. The adapter checks the input before running defaults, calculation, and description in Node.',
+  },
+  {
+    id: 'iife-objects',
+    from: 'new',
+    to: '5 kB',
+    date: '2026-12-13',
+    cause:
+      'V3-D2 projected line clipping took the main classic script from 711,568 to 712,848 gzipped bytes. The classic build now fetches placement and picking on first use, as ESM already did. The companion measures 3.60 kB with lines and 4.53 kB in the mesh clipping build. The initial 5 kB gate covers both.',
+  },
+  {
+    id: 'element-esm',
+    from: 'new',
+    to: '2 kB',
+    date: '2026-12-13',
+    cause:
+      'V2-G1 measures the custom element entry separately from the full chart bundle it imports. Its property, event and lifecycle adapter measured 1.29 kB gzipped in the first build.',
+  },
+  {
+    id: 'iife-element',
+    from: 'new',
+    to: '1.5 kB',
+    date: '2026-12-13',
+    cause:
+      'V2-G1 measures the optional classic custom element script at 901 bytes gzipped. It registers the element using the main script and adds no bytes to that script.',
+  },
+  {
+    id: 'element-startup-esm',
+    from: 'new',
+    to: '1 kB',
+    date: '2026-12-13',
+    cause:
+      'PL-P2 loads the element viewport and interaction triggers, markup figure reader, and poster animation outside the initial ESM entry. It measures about 0.90 kB gzipped.',
+  },
+  {
+    id: 'element-startup-classic',
+    from: 'new',
+    to: '1 kB',
+    date: '2026-12-13',
+    cause:
+      'PL-P2 loads the same element startup code from beside the classic script. It measures about 0.87 kB gzipped, and the classic element retains its 1.5 kB cap.',
+  },
+  {
+    id: 'map-density-pages-lazy',
+    from: 'new',
+    to: '1.5 kB',
+    date: '2026-12-13',
+    cause:
+      'V3-S1 loads the 1.12 kB of page bounds, reusable WebGL buffer slots and weighted radius packing only for density maps above 16,777,216 samples. The ordinary density view keeps its 3 kB budget.',
+  },
+  {
+    id: 'link-esm',
+    from: 'new',
+    to: '2.25 kB',
+    date: '2026-12-13',
+    cause:
+      'V2-F2 adds a separate entry for linked hover, range and selection. The built helper measures 1.933 kB gzipped and has no runtime imports. Allow 2.25 kB for the entry.',
+  },
+  {
+    id: 'map-scatter-view-lazy',
+    from: 'new',
+    to: '2.35 kB',
+    date: '2026-12-13',
+    cause:
+      'V2-F3 loads scatter-map drawing only when a scatter map is plotted. The view measures about 2.1 kB gzipped and the map package initial bundle stays within its 142 kB budget with the new camera controls.',
+  },
+  {
+    id: 'host-template-lazy',
+    from: 'new',
+    to: '2.2 kB',
+    date: '2026-12-13',
+    cause:
+      'V2-F6 loads CSS variable resolution and colour-scheme observers when a figure uses a responsive template. The published runtime chunk measures 2.44 kB gzipped before application minification.',
+  },
+  {
+    id: 'colorbar-view-lazy',
+    from: 'new',
+    to: '0.75 kB',
+    date: '2026-12-13',
+    cause:
+      'PL-R4 loads the colorbar view when a visible trace needs a scale. Layout still measures colorbars before drawing. The Basic ESM app bundles a 0.655 kB gzip view.',
+  },
+  {
+    id: 'iife-colorbar',
+    from: 'new',
+    to: '2.05 kB',
+    date: '2026-12-13',
+    cause:
+      'PL-R4 moves classic colorbar drawing to a 1.820 kB gzip companion. It uses the scene layout, editor and rendering primitives from the main script.',
+  },
+  {
+    id: 'legend-view-lazy',
+    from: 'new',
+    to: '4 kB',
+    date: '2026-12-13',
+    cause:
+      'PL-R4 loads legend drawing and toggling when a figure displays a legend. The Basic app bundles 3.645 kB gzipped for this view. Legend margins are still measured before drawing.',
+  },
+  {
+    id: 'iife-legend',
+    from: 'new',
+    to: '10.1 kB',
+    date: '2026-12-13',
+    cause:
+      'PL-R4 moves drawing, scrolling and keyboard actions to a 9.180 kB gzip companion. The main classic script falls from 712.427 to 707.285 kB gzipped.',
+  },
+  {
+    id: 'partial-core-scatter',
+    from: '163.75 kB',
+    to: '164 kB',
+    date: '2026-12-15',
+    cause:
+      'LAND-2 removes polynomial-time regular expressions that code scanning flagged on figure text (hover templates and <extra>, rich-text tags, number cleaning, subplot keys, dash and shadow lengths): crafted strings of 20,000 characters took 0.3 to 2.4 s each. The linear versions, already reduced from 87 B, add 37 B gzipped (164.04 to 164.07 kB measured locally); CI measured 163.74 of 163.75 kB before. Not lazy: they parse every figure.',
+  },
+  {
+    id: 'iife-share',
+    from: '23 kB',
+    to: '23.25 kB',
+    date: '2026-12-15',
+    cause:
+      'The same linear parsers (LAND-2), in the core validation and untrusted-figure guard the Share companion carries: 27 B gzipped (23.02 kB measured locally); CI measured 22.99 of 23 kB before.',
   },
 ];
 

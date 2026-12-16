@@ -12,7 +12,8 @@ import {
   markerColorbar,
   resolveColorMapping,
   rgbaToCss,
-  scatter,
+  scatterLegendIcon,
+  supplyColoraxisDefaults,
 } from '@mk7s/holochart-traces-basic';
 import { scenePicks, sceneHoverPoint, type ScenePicks } from '../scene/hover.ts';
 import { lazyA11y, sceneKit } from '../a11y-loader.ts';
@@ -148,7 +149,7 @@ export const scatter3d: SyncTraceModule<Scatter3dCalc, typeof scatter3dAttribute
   animatable: ['x', 'y', 'z', 'marker.color', 'marker.size', 'line.color', 'line.width'],
   supplyDefaults: supplyScatter3dDefaults,
   // Color axes (`marker.coloraxis`): scatter's layout defaults collect their domains.
-  ...(scatter.supplyLayoutDefaults ? { supplyLayoutDefaults: scatter.supplyLayoutDefaults } : {}),
+  supplyLayoutDefaults: supplyColoraxisDefaults,
   touchAction: 'none',
   subplotDomain: sceneSubplotDomain,
   crossTraceLayout: sceneCrossTraceLayout,
@@ -156,7 +157,7 @@ export const scatter3d: SyncTraceModule<Scatter3dCalc, typeof scatter3dAttribute
   plot: scatter3dRenderer,
   a11y: lazyA11y('scatter3d', scatter3dHoverPoint, ...sceneKit),
   hoverPoints: scatter3dHoverPoints,
-  legendIcon: (trace, ctx) => scatter.legendIcon!(legendTrace(trace, ctx?.fullLayout), ctx),
+  legendIcon: (trace, ctx) => scatterLegendIcon(legendTrace(trace, ctx?.fullLayout), ctx),
   colorbar: (trace, ctx) =>
     markerColorbar(trace, ctx.fullLayout, 'marker') ??
     markerColorbar(trace, ctx.fullLayout, 'line'),

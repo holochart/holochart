@@ -151,8 +151,16 @@ export function run(el: HTMLElement): ExampleHandle {
   const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
   /** The race, then a tilt into 3D at the end. Replaying flattens first. */
   const race = async (): Promise<void> => {
-    await chart.animate(['flat'], { ...TILT, frame: { duration: 600, redraw: false }, transition: { duration: 600, easing: 'cubic-in-out' } });
-    await chart.animate(['w0'], { mode: 'immediate', frame: { duration: 0, redraw: false }, transition: { duration: 0 } });
+    await chart.animate(['flat'], {
+      ...TILT,
+      frame: { duration: 600, redraw: false },
+      transition: { duration: 600, easing: 'cubic-in-out' },
+    });
+    await chart.animate(['w0'], {
+      mode: 'immediate',
+      frame: { duration: 0, redraw: false },
+      transition: { duration: 0 },
+    });
     await wait(500);
     if (disposed) return;
     await chart.animate(

@@ -7,10 +7,15 @@
  */
 import { parentPort } from 'node:worker_threads';
 import { createGraphHandler } from '../graph-handler.ts';
+import { graphSpatialTasks } from '../spatial-task.ts';
 import { LAYOUT_PROTOCOL } from '../protocol.ts';
 
 if (!parentPort) throw new Error('node-worker.mjs runs in a worker thread');
 const port = parentPort;
-const handler = createGraphHandler((response, transfer) => port.postMessage(response, transfer));
+const handler = createGraphHandler(
+  (response, transfer) => port.postMessage(response, transfer),
+  {},
+  () => graphSpatialTasks,
+);
 port.on('message', (message) => void handler.handle(message));
 port.postMessage({ type: 'ready', protocol: LAYOUT_PROTOCOL });

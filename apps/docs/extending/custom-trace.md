@@ -126,7 +126,7 @@ The primitives come from `@mk7s/holochart-render`:
 | ------------------------------------------------- | --------------------------------------------------------------- |
 | `createMarkers`                                   | Instanced symbols with per-point size, color, outline and angle |
 | `LinePrimitive`                                   | Thick polylines with joins, caps, dashes and per-point color    |
-| `createRectPrimitive`                             | Rectangles with borders and rounded corners: bars, cells       |
+| `createRectPrimitive`                             | Rectangles with borders and rounded corners: bars, cells        |
 | `createArcPrimitive`                              | Ring sectors: pie, donut and gauge wedges                       |
 | `createLazyFillPrimitive`                         | Filled polygons with holes, loaded on first use                 |
 | `createHeatmapPrimitive`, `createRasterPrimitive` | Grids of values or pixels as one texture                        |

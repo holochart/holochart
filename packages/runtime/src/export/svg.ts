@@ -1,7 +1,13 @@
-import type { Primitive, RenderRoot, VectorEmitter, Viewport } from '@mk7s/holochart-render';
+import {
+  patternsReady,
+  type Primitive,
+  type RenderRoot,
+  type VectorEmitter,
+  type Viewport,
+} from '@mk7s/holochart-render';
 import type { FigureInput } from '@mk7s/holochart-core';
 import type { Object3D } from 'three';
-import { checkDrawingBuffer, composite } from './canvas.ts';
+import { checkDrawingBuffer, composite, exportUnderlays } from './canvas.ts';
 import { encodeBase64 } from './binary.ts';
 import {
   SvgEmitter,
@@ -77,6 +83,7 @@ function viewportMarkup(
   width: number,
   height: number,
   vectorPixelRatio: number,
+  target: 'svg' | 'pdf',
 ): string {
   if (!vp.visible || vp.renderArea.width <= 0 || vp.renderArea.height <= 0) return '';
   const rect = vp.rect;
@@ -100,7 +107,14 @@ function viewportMarkup(
     raster.clear();
   };
   for (const object of objects.sort((a, b) => a.renderOrder - b.renderOrder)) {
-    const sink = new SvgEmitter(rect.x, rect.y + rect.height, vectorPixelRatio, fonts);
+    const sink = new SvgEmitter(
+      rect.x,
+      rect.y + rect.height,
+      vectorPixelRatio,
+      fonts,
+      target,
+      vp.renderArea,
+    );
     if (!primitives.get(object)?.emitVector?.(sink)) raster.add(object);
     else if (sink.parts.length) {
       flushRaster();
@@ -130,25 +144,42 @@ export async function renderSvgDocument(
   const chart = source.create(host, figure, scale);
   try {
     await chart.ready;
+    await patternsReady();
     const root = chart.vectorRoot?.();
     if (!root) throw new Error('toImage: this renderer cannot export SVG');
     const fonts = new SvgFonts(source.document.baseURI);
     const layers = [background(0, 0, width, height, root.background)];
+    const painters = chart.painters?.() ?? [];
+    let overlays = painters;
+    if (exportUnderlays) {
+      const underlays = painters.filter((painter) => painter.underlay);
+      if (underlays.length) {
+        const underlay = await composite(source.document, root.canvas, width, underlays, true);
+        layers.push(image(png(underlay), 'DOM subplot background', width, height));
+        overlays = painters.filter((painter) => !painter.underlay);
+      }
+    }
     // The PDF raster scale must not change where the vector rectangle writer snaps edges.
     const vectorPixelRatio = target === 'pdf' ? 1 : root.pixelRatio;
     for (const vp of root.viewports) {
-      layers.push(viewportMarkup(root, vp, fonts, width, height, vectorPixelRatio));
+      layers.push(viewportMarkup(root, vp, fonts, width, height, vectorPixelRatio, target));
     }
-    const painters = chart.painters?.() ?? [];
-    if (painters.length) {
-      const overlay = await composite(source.document, root.canvas, width, painters, true);
+    if (overlays.length) {
+      const overlay = await composite(source.document, root.canvas, width, overlays, true);
       layers.push(image(png(overlay), 'DOM trace overlay', width, height));
     }
     const faces = await fonts.resolve();
     const styles = target === 'svg' ? svgFontStyles(faces) : '';
     // PDF consumes the fonts directly and uses `scale` only for the raster layers.
     const documentScale = target === 'svg' ? scale : 1;
-    const markup = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width * documentScale}" height="${height * documentScale}" viewBox="0 0 ${width} ${height}">${styles}${layers.join('')}</svg>`;
+    const description =
+      target === 'svg' ? await chart.describe?.().catch(() => undefined) : undefined;
+    const labels = description
+      ? `<title>${xml(description.label)}</title><desc>${xml(description.overview || description.summary)}</desc>`
+      : '';
+    // SVG images otherwise hint glyphs to the pixel grid. The chart draws its text at fractional positions.
+    const textRendering = target === 'svg' ? ' text-rendering="geometricPrecision"' : '';
+    const markup = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width * documentScale}" height="${height * documentScale}" viewBox="0 0 ${width} ${height}"${textRendering}>${labels}${styles}${layers.join('')}</svg>`;
     return { markup, fonts: faces };
   } finally {
     chart.destroy();

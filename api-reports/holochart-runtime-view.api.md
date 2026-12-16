@@ -61,8 +61,9 @@ interface CoordinateFrame {
     readonly id: string;
     // (undocumented)
     readonly kind: string;
+    seamBetween?(from: FrameCoordinates, to: FrameCoordinates): number | undefined;
     // Warning: (ae-forgotten-export) The symbol "FrameCoordinates" needs to be exported by the entry point view.d.ts
-    toContainer(coordinates: FrameCoordinates, output: [number, number]): boolean;
+    toContainer(coordinates: FrameCoordinates, output: [number, number], clipToViewport?: boolean): boolean;
     toCoordinates(x: number, y: number, output: Record<string, number>): boolean;
 }
 
@@ -80,6 +81,33 @@ interface DomainInfo {
 
 // @experimental
 type FrameCoordinates = Readonly<Record<string, number>>;
+
+// @experimental
+interface HoverPoint {
+    readonly cell?: readonly [number, number];
+    readonly color?: string;
+    readonly distance: number;
+    readonly extra?: string;
+    readonly extraText?: string;
+    readonly fields?: Readonly<Record<string, unknown>>;
+    readonly hoverText?: string;
+    readonly kind?: string;
+    readonly labels?: Readonly<Record<string, string>>;
+    readonly multi?: boolean;
+    readonly pointIndex: number;
+    readonly pointIndices?: readonly number[];
+    readonly px: number;
+    // (undocumented)
+    readonly py: number;
+    readonly selects?: readonly number[];
+    readonly showName?: boolean;
+    readonly spikeDistance?: number;
+    // (undocumented)
+    readonly text?: string;
+    readonly x?: unknown;
+    // (undocumented)
+    readonly y?: unknown;
+}
 
 // @experimental
 export interface LazyTraceRenderer<C> extends TraceRenderer<C> {
@@ -182,6 +210,9 @@ interface TraceView<Calc = unknown> {
     dispose?(): void;
     // Warning: (ae-forgotten-export) The symbol "ComponentPointerEvent" needs to be exported by the entry point view.d.ts
     handlePointer?(event: ComponentPointerEvent): boolean | void;
+    highlightHover?(point: HoverPoint | undefined): void;
+    // Warning: (ae-forgotten-export) The symbol "HoverPoint" needs to be exported by the entry point view.d.ts
+    hoverPointAt?(index: number, kind?: string): HoverPoint | undefined;
     // @experimental
     paintExport?(g: CanvasRenderingContext2D, rect: Readonly<ViewportRect>): Promise<void> | void;
     // Warning: (ae-forgotten-export) The symbol "TraceUpdatePlan" needs to be exported by the entry point view.d.ts

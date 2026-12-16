@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import { TEST_CONTAINER_ID } from '../../apps/sandbox/src/test-protocol.ts';
 import { openExample } from '../visual/harness.ts';
-import { dragBetween, events, openInteraction, waitForEvent } from './helpers.ts';
+import { callChart, dragBetween, events, openInteraction, waitForEvent } from './helpers.ts';
+import { labels, press, tabIntoChart } from './keyboard-helpers.ts';
 
 /**
  * Table pointer scenarios on `table/interaction` (plan E9.13, E20.4): the wheel and a drag over the
@@ -65,6 +66,25 @@ test.describe('table interaction', () => {
   test.beforeEach(async ({ page }) => {
     await openInteraction(page, EXAMPLE);
     await events(page, true);
+  });
+
+  test('keyboard follows cells through scrolling and column reorder', async ({ page }) => {
+    const box = await canvasBox(page);
+    const before = await region(page, box, BODY);
+    await tabIntoChart(page);
+    await press(page, 'ArrowRight');
+    expect(await press(page, 'PageDown')).toContain('Id: row1, row 1 of 200, column 1 of 3.');
+    expect(await press(page, 'ArrowRight')).toContain('Value: 0, row 1 of 200, column 2 of 3.');
+    expect(await press(page, 'ArrowDown')).toContain('Value: 37, row 2 of 200, column 2 of 3.');
+    expect(await press(page, 'End')).toContain('Flag: no, row 200 of 200, column 3 of 3.');
+    await expect(labels(page)).toContainText('Flag: no');
+    await page.keyboard.press('Escape');
+    expect((await region(page, box, BODY)).equals(before)).toBe(false);
+    await callChart(page, 'restyle', { columnorder: [[2, 1, 0]] }, [1]);
+    await press(page, 'ArrowRight');
+    await press(page, 'PageDown');
+    expect(await press(page, 'Home')).toContain('Flag: yes, row 1 of 200, column 1 of 3.');
+    expect(await press(page, 'ArrowDown')).toContain('Flag: no, row 2 of 200, column 1 of 3.');
   });
 
   test('the wheel scrolls the rows over the table and zooms the plot elsewhere', async ({

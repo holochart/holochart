@@ -35,6 +35,7 @@ import type {
 } from '@mk7s/holochart-runtime';
 import type { LabelItem } from '../axes/geometry.ts';
 import { TextBatch } from '../shared/batches.ts';
+import { editEnabled, updateEditControls } from '../shared/editing.ts';
 import { findChart, fireAndForget, overlayTransform } from '../shared/host.ts';
 import { handleLinkPointer, oracleMeasure, type MeasureLine } from '../shared/text.ts';
 import {
@@ -50,7 +51,14 @@ import {
   type DragOffset,
   type Point,
 } from './layout.ts';
-import { annotationsAttributes, supplyAnnotationDefaults, type FullAnnotation } from './schema.ts';
+import {
+  annotationsAttributes,
+  annotationsOf,
+  supplyAnnotationDefaults,
+  type FullAnnotation,
+} from './schema.ts';
+
+export { annotationsOf } from './schema.ts';
 
 /** Draw order in the overlay: above traces, axes, colorbars and the legend. */
 const ORDER = { fill: 30, lines: 31, text: 32 } as const;
@@ -63,12 +71,6 @@ export interface AnnotationBatches {
   fill: { x: number[]; y: number[]; rings: number[]; polygons: number[]; color: number[] };
   lines: { x: number[]; y: number[]; starts: number[]; color: number[]; width: number[] };
   labels: LabelItem[];
-}
-
-/** The defaulted annotations of a layout. @internal */
-export function annotationsOf(fullLayout: Record<string, unknown>): FullAnnotation[] {
-  const list = fullLayout['annotations'];
-  return Array.isArray(list) ? (list as FullAnnotation[]) : [];
 }
 
 /**
@@ -115,18 +117,6 @@ export function annotationBatches(geoms: readonly AnnotationGeometry[]): Annotat
     if (g.label) out.labels.push(g.label);
   }
   return out;
-}
-
-type EditKey = 'annotationPosition' | 'annotationTail';
-
-/** `config.edits[key]`, falling back to `config.editable` (Plotly semantics). */
-function canEdit(ctx: ComponentDrawContext, key: EditKey): boolean {
-  const cfg = ctx.fullConfig as { editable?: unknown; edits?: Record<string, unknown> } | undefined;
-  if (cfg?.edits?.[key] === true) return true;
-  if (cfg?.editable !== true) return false;
-  // Defaulted `edits` are all false; only an explicit input `false` opts out of `editable`.
-  const input = findChart(ctx)?.config as { edits?: Record<string, unknown> } | undefined;
-  return input?.edits?.[key] !== false;
 }
 
 interface Drag {
@@ -182,6 +172,7 @@ class AnnotationsView implements ComponentView {
   #lines: LinePrimitive | undefined;
   #linesKey = '';
   #geoms: AnnotationGeometry[] = [];
+  #editor: ReturnType<typeof updateEditControls>;
   #drag: Drag | undefined;
   readonly #off: (() => void) | undefined;
 
@@ -197,6 +188,7 @@ class AnnotationsView implements ComponentView {
     this.#ctx = ctx;
     const s = plan.stages;
     if (!plan.layout && !s.has('plot') && !s.has('style') && !s.has('calc') && !s.has('ticks')) {
+      this.#syncEditor();
       return;
     }
     this.#draw();
@@ -265,6 +257,27 @@ class AnnotationsView implements ComponentView {
 
     this.#text.setTransform(t);
     this.#text.set(b.labels);
+    this.#syncEditor();
+  }
+
+  #syncEditor(): void {
+    const ctx = this.#ctx;
+    const text = editEnabled(ctx, 'annotationText');
+    const position = editEnabled(ctx, 'annotationPosition');
+    const tail = editEnabled(ctx, 'annotationTail');
+    this.#editor = updateEditControls(
+      this.#editor,
+      ctx,
+      this.#geoms.length && (text || position || tail)
+        ? ({ annotationEditFields }) =>
+            annotationEditFields(
+              ctx,
+              this.#geoms,
+              { text, position, tail },
+              (index, kind, dx, dy) => this.#commit({ index, kind, x0: 0, y0: 0, dx, dy }),
+            )
+        : [],
+    );
   }
 
   /** The topmost annotation under a point and which part was hit. */
@@ -292,13 +305,15 @@ class AnnotationsView implements ComponentView {
         this.#ctx.invalidate();
       } else if (event.type === 'up' || event.type === 'leave') {
         this.#drag = undefined;
-        this.#commit(drag);
+        const pending = this.#commit(drag);
+        if (pending) fireAndForget(pending);
       }
       return event.type !== 'leave';
     }
     if (event.type === 'leave') return false;
     // Links in annotation text (E2.10) take the event before click / drag handling.
     if (handleLinkPointer(event, this.#text.linkAt(event.x, event.y))) return true;
+    if (this.#editor?.handlePointer(event)) return true;
     const hit = this.#hit(event.x, event.y);
     if (!hit) return false;
     const a = this.#full(hit.g.index);
@@ -307,8 +322,8 @@ class AnnotationsView implements ComponentView {
     let kind: Drag['kind'] | undefined;
     if (a._index >= 0) {
       if (hit.part === 'head' || !arrow) {
-        if (canEdit(this.#ctx, 'annotationPosition')) kind = 'position';
-      } else if (canEdit(this.#ctx, 'annotationTail')) kind = 'tail';
+        if (editEnabled(this.#ctx, 'annotationPosition')) kind = 'position';
+      } else if (editEnabled(this.#ctx, 'annotationTail')) kind = 'tail';
     }
     const capture = a.captureevents === true || kind !== undefined;
     if (!capture) return false;
@@ -342,7 +357,7 @@ class AnnotationsView implements ComponentView {
     });
   }
 
-  #commit(drag: Drag): void {
+  #commit(drag: Drag): Promise<unknown> | undefined {
     const chart = findChart(this.#ctx);
     const a = this.#full(drag.index);
     if (!chart || !a || (drag.dx === 0 && drag.dy === 0)) {
@@ -374,7 +389,7 @@ class AnnotationsView implements ComponentView {
         }
       }
     }
-    fireAndForget(chart.relayout(update, { gui: true }));
+    return chart.relayout(update, { gui: true });
   }
 
   /** `clicktoshow`: toggle annotations whose `xclick`/`yclick` (or `x`/`y`) match the click. */
@@ -393,6 +408,7 @@ class AnnotationsView implements ComponentView {
 
   dispose(): void {
     this.#off?.();
+    this.#editor?.dispose();
   }
 }
 

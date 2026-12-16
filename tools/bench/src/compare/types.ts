@@ -8,14 +8,19 @@ export type LibraryId = 'holochart' | 'plotly' | 'plotly-gl' | 'd3-svg' | 'd3-ca
 
 /** The chart built for a scenario. Every library builds the same chart from the same data. */
 export type ChartSpec =
-  | { kind: 'scatter'; points: number; /** Holochart only: `marker.aggregate: 'auto'`. */ aggregate?: boolean }
+  | {
+      kind: 'scatter';
+      points: number;
+      /** Holochart only: `marker.aggregate: 'auto'`. */ aggregate?: boolean;
+      /** X-sorted columns to exercise visible-range paging. */ paged?: boolean;
+    }
   | { kind: 'line'; points: number }
   | { kind: 'heatmap'; columns: number; rows: number }
   | { kind: 'candlestick'; bars: number }
   | { kind: 'scatter3d'; points: number }
   | { kind: 'surface'; size: number }
   | { kind: 'dashboard'; charts: number; points: number }
-  | { kind: 'stream'; window: number; perFrame: number };
+  | ({ kind: 'stream'; window: number } & ({ perFrame: number } | { perSecond: number }));
 
 /** What the page harness is asked to mount. */
 export interface MountRequest {
@@ -59,11 +64,13 @@ export interface FrameStats {
   longFrames: number;
 }
 
-/** A stream: points appended every animation frame. */
+/** A stream: samples offered to the library in animation-frame batches. */
 export interface StreamResult {
   frames: FrameStats;
   /** Main-thread time inside the library's append call, per frame. */
   appendMs: Stats;
+  /** Number of samples delivered during the run. Absent in older reports. */
+  samples?: number;
 }
 
 /** One measured run of one library on one scenario. */
@@ -75,6 +82,10 @@ export interface RunResult {
   wheel: FrameStats | null;
   wheelSettleMs: number | null;
   stream: StreamResult | null;
+  /** Dispatch-to-hover-event timings after warmup. First response includes any startup retries. */
+  hover?: { samplesMs: number[]; attempts: number; firstResponseMs?: number | null };
+  /** Resident buffer bytes in the benchmark browser's GPU process, by Linux DRM memory region. */
+  gpuMemory?: Record<string, { beforeBytes: number; firstDrawBytes: number }>;
   /** Scrolling the page from top to bottom (dashboards). Absent in results saved before it. */
   scroll?: FrameStats | null;
   /** Bytes of every file the page fetched for the library (scripts, fonts, workers). */

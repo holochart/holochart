@@ -392,6 +392,19 @@ describe('Enter on a stop', () => {
 });
 
 describe('stops built on demand', () => {
+  it('clears the cursor when an update hides its trace', async () => {
+    t.registry.register(netModule());
+    const c = await chart([NET]);
+    await focus(c);
+    press(c, 'End');
+    expect(said(c)).toBe('N: c, point 3 of 3.');
+    await c.restyle({ visible: false });
+    expect(labels(c)).toEqual([]);
+    await c.restyle({ visible: true });
+    press(c, 'ArrowRight');
+    expect(said(c)).toBe('N: a, point 1 of 3.');
+  });
+
   it('keep the cursor on its stop through an update when they say where it is', async () => {
     t.registry.register(netModule());
     const c = await chart([NET]);

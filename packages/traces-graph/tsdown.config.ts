@@ -15,36 +15,36 @@ interface OutputChunk {
  * it and serve it by itself (`setGraphWorkerUrl`, for a strict Content Security Policy), and a
  * bare import of a package would not load in a worker without a bundler at all.
  */
-const standalone = {
-  name: 'holochart:standalone-worker',
-  generateBundle(
-    this: { emitFile(file: { type: 'asset'; fileName: string; source: string }): unknown },
-    _options: unknown,
-    bundle: Record<string, OutputChunk>,
-  ): void {
-    // The file is a script for `new Worker(url)`, with nothing to import: its declarations say
-    // so, so that the `./layout-worker.js` export resolves to types (the package lint checks).
-    this.emitFile({
-      type: 'asset',
-      fileName: 'layout-worker.d.ts',
-      source:
-        '/** The layout worker of `graph` traces: a script for `new Worker(url)`. */\nexport {};\n',
-    });
-    for (const chunk of Object.values(bundle)) {
-      if (chunk.type !== 'chunk') continue;
-      const imports = [...(chunk.imports ?? []), ...(chunk.dynamicImports ?? [])];
-      if (imports.length > 0) {
-        throw new Error(
-          `${chunk.fileName} must stand alone, but imports ${imports.join(', ')}: keep ` +
-            'src/worker/handler.ts and the layouts free of package and lazy imports.',
-        );
+function standalone(layout: boolean) {
+  return {
+    name: 'holochart:standalone-worker',
+    generateBundle(
+      this: { emitFile(file: { type: 'asset'; fileName: string; source: string }): unknown },
+      _options: unknown,
+      bundle: Record<string, OutputChunk>,
+    ): void {
+      // The file is a script for `new Worker(url)`, with nothing to import: its declarations say
+      // so, so that the `./layout-worker.js` export resolves to types (the package lint checks).
+      if (layout)
+        this.emitFile({
+          type: 'asset',
+          fileName: 'layout-worker.d.ts',
+          source:
+            '/** The layout worker of `graph` traces: a script for `new Worker(url)`. */\nexport {};\n',
+        });
+      for (const chunk of Object.values(bundle)) {
+        if (chunk.type !== 'chunk') continue;
+        const imports = [...(chunk.imports ?? []), ...(chunk.dynamicImports ?? [])];
+        if (imports.length > 0) {
+          throw new Error(
+            `${chunk.fileName} must stand alone, but imports ${imports.join(', ')}: keep ` +
+              'src/worker/handler.ts and the layouts free of package and lazy imports.',
+          );
+        }
       }
-    }
-  },
-};
-
-const WORKER_SOURCE = "new URL('./layout-worker.ts', import.meta.url)";
-const WORKER_BUILT = "new URL('./layout-worker.js', import.meta.url)";
+    },
+  };
+}
 
 /**
  * Points the client at the worker file as built. `src/worker/client.ts` names
@@ -52,26 +52,29 @@ const WORKER_BUILT = "new URL('./layout-worker.js', import.meta.url)";
  * the `source` export condition) finds the file; in `dist/` the file is `layout-worker.js`. The
  * build fails when the expression is not found, so a reworded client cannot ship a dead URL.
  */
-function workerUrl(): {
+function workerUrl(
+  worker: string,
+  client: string,
+): {
   name: string;
   transform(code: string, id: string): string | undefined;
   buildEnd(): void;
 } {
   let rewritten = false;
+  const source = `new URL('./${worker}.ts', import.meta.url)`;
+  const built = `new URL('./${worker}.js', import.meta.url)`;
   return {
     name: 'holochart:worker-url',
     transform(code, id) {
       // The client, and its copy in the lazy chunk ({@link lazyLayoutCode}).
-      if (!/[\\/]src[\\/]worker[\\/]client\.ts(\?lazy)?$/.test(id)) return undefined;
-      if (!code.includes(WORKER_SOURCE)) return undefined;
+      if (id.split(/[\\/]/).at(-1)?.split('?')[0] !== client) return undefined;
+      if (!code.includes(source)) return undefined;
       rewritten = true;
-      return code.replace(WORKER_SOURCE, WORKER_BUILT);
+      return code.replace(source, built);
     },
     buildEnd() {
       if (!rewritten) {
-        throw new Error(
-          `src/worker/client.ts no longer contains ${WORKER_SOURCE}: nothing to rewrite.`,
-        );
+        throw new Error(`src/worker/${client} no longer contains ${source}: nothing to rewrite.`);
       }
     },
   };
@@ -81,9 +84,9 @@ function workerUrl(): {
 const LAZY = '?lazy';
 /** The modules the copy is made of: the client, the handler, the protocol and the bundling. */
 const LAYOUT_CODE =
-  /[\\/]src[\\/](worker[\\/](client|handler|graph-handler|spatial-task|layouts|protocol)|layout[\\/]bundle[\\/][^\\/]+|graph[\\/](layout-code|prepare-spatial))\.ts$/;
+  /[\\/]src[\\/](worker[\\/](client|handler|graph-handler|layouts|protocol)|layout[\\/]bundle[\\/][^\\/]+|graph[\\/](layout-code|layout-bundling|prepare-spatial))\.ts$/;
 /** The `import()` of `src/graph/pending.ts` (not the `typeof import(…)` next to it). */
-const LAZY_IMPORT = /(?<!typeof )import\('\.\/layout-code\.ts'\)/;
+const LAZY_IMPORT = /(?<!typeof )import\('\.\/(layout-code|layout-bundling)\.ts'\)/;
 
 /** The slice of rolldown's plugin context {@link lazyLayoutCode} uses. */
 interface ResolveContext {
@@ -133,7 +136,10 @@ function lazyLayoutCode(): {
         return undefined;
       }
       pointed = true;
-      return code.replace(LAZY_IMPORT, `import('./layout-code.ts${LAZY}')`);
+      return code.replace(
+        new RegExp(LAZY_IMPORT.source, 'g'),
+        (_call, entry) => `import('./${entry}.ts${LAZY}')`,
+      );
     },
     async resolveId(source, importer) {
       if (source.endsWith(LAZY)) {
@@ -180,7 +186,12 @@ function lazyLayoutCode(): {
 export default defineConfig([
   ...libraryConfig({ development: true }).map((config) => ({
     ...config,
-    plugins: [...((config.plugins as unknown[] | undefined) ?? []), lazyLayoutCode(), workerUrl()],
+    plugins: [
+      ...((config.plugins as unknown[] | undefined) ?? []),
+      lazyLayoutCode(),
+      workerUrl('layout-worker', 'client.ts'),
+      workerUrl('link-index-worker', 'link-index-client.ts'),
+    ],
   })),
   {
     noExternal: [/^@mk7s\/holochart-runtime\/worker$/, /^@mk7s\/holochart-render\/picking$/],
@@ -193,6 +204,18 @@ export default defineConfig([
     dts: false,
     // The library build above cleans dist/ once for all the configs.
     clean: false,
-    plugins: [standalone],
+    plugins: [standalone(true)],
+  },
+  {
+    noExternal: [/^@mk7s\/holochart-runtime\/worker$/],
+    entry: { 'link-index-worker': 'src/worker/link-index-worker.ts' },
+    format: 'esm',
+    platform: 'neutral',
+    target: 'es2022',
+    sourcemap: true,
+    minify: true,
+    dts: false,
+    clean: false,
+    plugins: [standalone(false)],
   },
 ]);

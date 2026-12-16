@@ -19,6 +19,7 @@ import {
   valueCategoryOrder,
 } from '@mk7s/holochart-core';
 import type { DataTransform } from '@mk7s/holochart-render';
+import type { AxisInfo } from './contracts.ts';
 
 /** The axis type in use: `'-'` (not yet detected, e.g. no data) behaves as `'linear'`. */
 export function axisTypeOf(full: Pick<FullAxis, 'type'>): AxisType {
@@ -151,6 +152,15 @@ export function reportedRange(scale: Scale, r0: number, r1: number): [number, nu
   return b ? [b.toRaw(r0), b.toRaw(r1)] : [r0, r1];
 }
 
+/** Set the linear scale range and report it in layout's range coordinates. */
+export function setAxisRange(
+  { scale, full }: Pick<AxisInfo, 'scale' | 'full'>,
+  [start, end]: readonly [number, number],
+): void {
+  scale.setRange(start, end);
+  full.range = reportedRange(scale, start, end);
+}
+
 /**
  * The range an axis shows, in linear coordinates. Core's `autorange` owns the rules (plan E3.2):
  * a valid fixed `range` when `autorange` is false, otherwise the tightest padded range over the
@@ -162,6 +172,19 @@ export function resolveAxisRange(
   extremes: readonly AxisExtremes[],
 ): [number, number] {
   return autorange(extremes, scale, full);
+}
+
+/** `minallowed` / `maxallowed` in linear coordinates. */
+export function axisLimits({
+  full,
+  scale,
+}: Pick<AxisInfo, 'full' | 'scale'>): readonly [number | undefined, number | undefined] {
+  const toL = (value: unknown): number | undefined => {
+    if (value == null) return undefined;
+    const l = scale.r2l(value);
+    return Number.isFinite(l) ? l : undefined;
+  };
+  return [toL(full.minallowed), toL(full.maxallowed)];
 }
 
 /**

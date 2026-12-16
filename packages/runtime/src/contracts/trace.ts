@@ -23,6 +23,7 @@ import type {
   Primitive,
 } from '@mk7s/holochart-render';
 import type { Chart } from '../chart.ts';
+import type { SelectionEventData } from '../events.ts';
 import type {
   ComponentPointerEvent,
   LegendIconContext,
@@ -237,6 +238,10 @@ export interface TraceView<Calc = unknown> {
    * with `ctx.domain` / `ctx.subplot.rect` from the last `update`.
    */
   handlePointer?(event: ComponentPointerEvent): boolean | void;
+  /** Resolve an explicitly indexed hover on a trace whose points are not plain x/y arrays. */
+  hoverPointAt?(index: number, kind?: string): HoverPoint | undefined;
+  /** Highlight the keyboard or API hover using this view's pointer-hover styling. */
+  highlightHover?(point: HoverPoint | undefined): void;
   /**
    * Paint what the view draws outside the WebGL frame (its {@link TracePlotContext.domLayer}) into
    * an image export (ADR-030). `g` holds the exported frame already, in container CSS px (the
@@ -433,6 +438,14 @@ export interface TraceModule<
   hoverPoints?(calc: Calc, trace: FullTrace, query: HoverQuery, ctx: HoverContext): HoverPoint[];
   /** Indices of the points inside a box or lasso selection (E6.3). */
   selectPoints?(calc: Calc, trace: FullTrace, query: SelectionQuery, ctx: HoverContext): number[];
+  /** Group selected samples by their visible bin for a committed selection event. */
+  selectionBins?(
+    calc: Calc,
+    trace: FullTrace,
+    selection: Iterable<number>,
+    ctx: HoverContext,
+    curveNumber: number,
+  ): SelectionEventData['bins'];
   /**
    * Extra fields of point `pointIndex` in selection events (plotly.js `_module.eventData`), e.g.
    * polar `r` / `theta`. Default: none. `selection`: the indices of every point of the trace in
@@ -466,8 +479,9 @@ export interface TraceModule<
    * The colorbar this trace wants (E5.3), or `null`. Traces sharing a `coloraxis` return the same
    * `coloraxis` id; the colorbar component draws one bar per coloraxis (from `layout.coloraxisN`)
    * and one per trace otherwise (from the trace's own `…colorbar` container).
+   * `calc` is available after the trace's first calc, for scales based on the rendered data.
    */
-  colorbar?(trace: FullTrace, ctx: LegendIconContext): ColorbarSpec | null;
+  colorbar?(trace: FullTrace, ctx: LegendIconContext, calc?: Calc): ColorbarSpec | null;
   /**
    * One legend item per point instead of one per trace (M2 wave 1, E9.11; Plotly's `pie-like`
    * legends): pie returns one item per label, in calc order. Items with the same `key` across

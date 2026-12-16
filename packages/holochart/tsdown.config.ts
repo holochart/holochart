@@ -4,8 +4,11 @@ import { defineConfig } from 'tsdown';
 import {
   ADDON_BANNER,
   ADDON_GLOBALS,
+  addonBanner,
   iife2DPlugin,
   iife3DAddonPlugin,
+  iifeGeoAddonPlugin,
+  iifePresentationPlugin,
 } from '../../scripts/build/iife-split.ts';
 import {
   DTS_OPTIONS,
@@ -18,6 +21,8 @@ import { statsScriptWorkerPlugin } from '../../scripts/build/stats-script-worker
 import { financeScriptStreamPlugin } from '../../scripts/build/finance-script-stream.ts';
 import { financeScriptViewPlugin } from '../../scripts/build/finance-script-view.ts';
 import { scriptAssetBasePlugin } from '../../scripts/build/script-asset-base.ts';
+import { classicFeatureLoaderPlugin } from '../../scripts/build/classic-feature-loader.ts';
+import { classicCompressPlugin } from '../../scripts/build/classic-compress.ts';
 import {
   svgScriptExportPlugin,
   svgScriptRendererPlugin,
@@ -49,47 +54,59 @@ function scriptFontFilesPlugin() {
   };
 }
 
-/** A single-file script already contains trace drawing; omit its ESM loading adapters. */
+/** Use classic table and Sankey companions and inline the other trace renderers. */
 function scriptTraceRendererPlugin() {
+  const table = JSON.stringify(source('./src/iife/table.ts'));
+  const sankey = JSON.stringify(source('./src/iife/sankey.ts'));
   return {
     name: 'holochart:script-trace-renderer',
     load: {
       filter: {
-        id: /[\\/]traces-(?:stats[\\/]src[\\/](?:contour|parcoords|parcats)|hier[\\/]src[\\/](?:treemap|sunburst|sankey)|finance[\\/]src[\\/]indicator)[\\/]renderer\.ts$/,
+        id: /[\\/]traces-(?:stats[\\/]src[\\/](?:contour|parcoords|parcats)|hier[\\/]src[\\/](?:treemap|sunburst|sankey)|finance[\\/]src[\\/]indicator|basic[\\/]src[\\/](?:table|pie))[\\/]renderer\.ts$/,
       },
       handler: (id: string) => {
         const family = path.basename(path.dirname(id));
+        if (family === 'table')
+          return `
+            import { createLazyTraceRenderer } from '@mk7s/holochart-runtime/view';
+            import { loadTableView } from ${table};
+            export const tableRenderer = createLazyTraceRenderer('table', () =>
+              loadTableView().then(module => module.tableRenderer));
+            export const loadTableA11y = () => loadTableView().then(module => module.tableA11y);
+          `;
+        if (family === 'sankey')
+          return `
+            import { createLazyTraceRenderer } from '@mk7s/holochart-runtime/view';
+            import { loadSankeyView } from ${sankey};
+            export const sankeyRenderer = createLazyTraceRenderer('sankey', () =>
+              loadSankeyView().then(module => module.sankeyRenderer));
+          `;
         const factory =
           family === 'contour'
             ? 'createContourRenderer'
             : family === 'treemap'
               ? 'rectRenderer'
               : `${family}Renderer`;
-        return `export { ${factory} } from "./plot.ts";\n`;
+        return `export { ${factory} } from './plot.ts';\n`;
       },
     },
   };
 }
 
-/** The 2D trace packages' loaders of their accessibility chunks (`src/a11y-loader.ts`, S2.14). */
-const TRACE_A11Y_LOADER = /[\\/]traces-(?!3d[\\/])[\w-]+[\\/]src[\\/]a11y-loader\.ts$/;
+/** The loaders supplied by the classic trace keyboard companion. */
+const TRACE_A11Y_LOADER = /[\\/]traces-(?:finance|hier|sci|stats)[\\/]src[\\/]a11y-loader\.ts$/;
 
 /**
- * 2D script only: leave out the trace packages' lazily loaded accessibility chunks (the keyboard
- * stops of the hierarchy, flow, statistical, grid, polar and funnelarea traces, backlog S2.14).
- * A single-file script would inline them (about 2.9 kB min+gz), which its size budget has no room
- * for (docs/release/bundle-size.md); their loaders become no-ops, so those traces have no
- * `a11y` and keyboard navigation skips them, as before S2.14. The ESM build loads the chunks on a
- * chart's first keyboard focus, and the 3D add-on carries the 3D package's chunk. Remove this
- * plugin from the 2D script's build to ship them in it.
+ * The classic build resolves all 2D keyboard builders from one sibling script. Each trace
+ * still passes the same dependencies as its ESM loader.
  */
-function scriptWithoutTraceA11yPlugin() {
+function scriptTraceKeyboardPlugin() {
+  const loader = JSON.stringify(source('./src/iife/trace-keyboard.ts'));
   return {
-    name: 'holochart:script-without-trace-a11y',
+    name: 'holochart:script-trace-keyboard',
     load: {
       filter: { id: TRACE_A11Y_LOADER },
-      handler: () =>
-        'export const lazyA11y = () => undefined;\nexport const gridA11y = undefined;\n',
+      handler: () => `export { lazyA11y, gridA11y } from ${loader};`,
     },
   };
 }
@@ -113,6 +130,7 @@ const SOURCE_CONDITIONS = {
 };
 /** The package version, checked by the 3D add-on against the main script's (`iife/host.ts`). */
 const VERSION_DEFINE = { __HOLOCHART_VERSION__: JSON.stringify(pkg.version) };
+const CLASSIC_EXPORT_DEFINE = { __HOLOCHART_CLASSIC_EXPORT__: 'true' };
 
 /**
  * Three builds (ADR-015):
@@ -140,6 +158,9 @@ const VERSION_DEFINE = { __HOLOCHART_VERSION__: JSON.stringify(pkg.version) };
  * - `dist/holochart-3d.iife.min.js`: the 3D add-on (`src/iife-3d.ts`), loaded after the main
  *   script. It bundles only the 3D package and render's 3D chunks; three.js, core, the runtime,
  *   render and traces-basic are the main script's (`scripts/build/iife-split.ts`).
+ * - `dist/holochart-geo.iife.min.js`: the geo add-on (`src/iife-geo.ts`, ADR-026), loaded after the
+ *   main script like the 3D one: the geo package with its lazy code and the 1:110m basemap. The
+ *   1:50m data is two files next to it, `dist/holochart-geo-{base,extras}-50m.json`.
  *
  * The IIFE sourcemaps map to file names and lines but leave out `sourcesContent` (10 MB of
  * TypeScript sources, most of the package's unpacked size); the ESM build's maps keep theirs.
@@ -148,7 +169,10 @@ export default defineConfig([
   {
     entry: [
       'src/index.ts',
+      'src/share.ts',
+      'src/link.ts',
       'src/geo.ts',
+      'src/map.ts',
       'src/graph.ts',
       'src/decisiontree.ts',
       'src/distributions.ts',
@@ -164,6 +188,19 @@ export default defineConfig([
     outputOptions: { chunkFileNames },
   },
   {
+    entry: 'src/element.ts',
+    format: 'esm',
+    platform: 'neutral',
+    target: 'es2022',
+    minify: true,
+    sourcemap: true,
+    dts: DTS_OPTIONS,
+    clean: false,
+    deps: { neverBundle: ['@mk7s/holochart', '@mk7s/holochart-runtime'], onlyBundle: false },
+    plugins: [...productionPlugins(), dtsWithoutInternalMembers(), dtsWithoutMapComment()],
+    outputOptions: { chunkFileNames: 'element-[name].js' },
+  },
+  {
     entry: { holochart: 'src/iife.ts' },
     format: 'iife',
     globalName: 'Holochart',
@@ -175,23 +212,182 @@ export default defineConfig([
     clean: false,
     outputOptions: { entryFileNames: '[name].iife.min.js', sourcemapExcludeSources: true },
     deps: { alwaysBundle: [/.*/], onlyBundle: false },
-    define: VERSION_DEFINE,
+    define: { ...VERSION_DEFINE, ...CLASSIC_EXPORT_DEFINE },
     plugins: [
       ...productionPlugins(),
       scriptFontFilesPlugin(),
       scriptTraceRendererPlugin(),
       scriptAssetBasePlugin(),
+      classicFeatureLoaderPlugin(),
       svgScriptExportPlugin(),
       statsScriptWorkerPlugin(),
       financeScriptStreamPlugin(),
       financeScriptViewPlugin(),
       basicScriptWorkerPlugin(),
-      scriptWithoutTraceA11yPlugin(),
+      scriptTraceKeyboardPlugin(),
       iife2DPlugin(source('./src/iife/host.ts')),
+      classicCompressPlugin('holochart.iife.min.js'),
     ],
     inputOptions: SOURCE_CONDITIONS,
     // The font files (and their license) the script loads, next to it.
     copy: [{ from: '../render/fonts/*', to: 'dist/fonts' }],
+  },
+  {
+    entry: { 'holochart-a11y': '../runtime/src/a11y/classic-features.ts' },
+    format: 'iife',
+    globalName: 'HolochartA11y',
+    platform: 'browser',
+    target: 'es2022',
+    minify: true,
+    dts: false,
+    clean: false,
+    outputOptions: {
+      entryFileNames: '[name].iife.min.js',
+      globals: { '@mk7s/holochart-core': 'Holochart' },
+    },
+    deps: { neverBundle: ['@mk7s/holochart-core'], onlyBundle: false },
+    inputOptions: SOURCE_CONDITIONS,
+    plugins: [...productionPlugins()],
+  },
+  {
+    entry: { 'holochart-keyboard': '../../scripts/build/iife-keyboard-entry.ts' },
+    format: 'iife',
+    globalName: 'HolochartKeyboard',
+    platform: 'browser',
+    target: 'es2022',
+    minify: true,
+    dts: false,
+    clean: false,
+    outputOptions: { entryFileNames: '[name].iife.min.js' },
+    plugins: [...productionPlugins()],
+  },
+  {
+    entry: { 'holochart-table': '../../scripts/build/iife-table-entry.ts' },
+    format: 'iife',
+    globalName: 'HolochartTable',
+    platform: 'browser',
+    target: 'es2022',
+    minify: true,
+    dts: false,
+    clean: false,
+    outputOptions: {
+      entryFileNames: '[name].iife.min.js',
+      globals: ADDON_GLOBALS,
+      banner: addonBanner('holochart-table.iife.min.js'),
+    },
+    deps: { neverBundle: Object.keys(ADDON_GLOBALS), onlyBundle: false },
+    inputOptions: SOURCE_CONDITIONS,
+    plugins: [...productionPlugins()],
+  },
+  {
+    entry: { 'holochart-sankey': '../../scripts/build/iife-sankey-entry.ts' },
+    format: 'iife',
+    globalName: 'HolochartSankey',
+    platform: 'browser',
+    target: 'es2022',
+    minify: true,
+    dts: false,
+    clean: false,
+    outputOptions: {
+      entryFileNames: '[name].iife.min.js',
+      globals: ADDON_GLOBALS,
+      banner: addonBanner('holochart-sankey.iife.min.js'),
+    },
+    deps: { neverBundle: Object.keys(ADDON_GLOBALS), onlyBundle: false },
+    inputOptions: SOURCE_CONDITIONS,
+    plugins: [...productionPlugins()],
+  },
+  {
+    entry: { 'holochart-share': '../components/src/modebar/share-menu.ts' },
+    format: 'iife',
+    globalName: 'HolochartShare',
+    platform: 'browser',
+    target: 'es2022',
+    minify: true,
+    dts: false,
+    clean: false,
+    outputOptions: { entryFileNames: '[name].iife.min.js' },
+    deps: { alwaysBundle: [/.*/], onlyBundle: false },
+    inputOptions: SOURCE_CONDITIONS,
+    plugins: [...productionPlugins(), scriptAssetBasePlugin(), classicFeatureLoaderPlugin()],
+  },
+  {
+    entry: { 'holochart-slides': '../components/src/modebar/slide-controls.ts' },
+    format: 'iife',
+    globalName: 'HolochartSlides',
+    platform: 'browser',
+    target: 'es2022',
+    minify: true,
+    dts: false,
+    clean: false,
+    outputOptions: { entryFileNames: '[name].iife.min.js' },
+    plugins: [...productionPlugins()],
+  },
+  {
+    entry: { 'holochart-raster': '../../scripts/build/iife-raster-entry.ts' },
+    format: 'iife',
+    globalName: 'HolochartRaster',
+    platform: 'browser',
+    target: 'es2022',
+    minify: true,
+    dts: false,
+    clean: false,
+    outputOptions: { entryFileNames: '[name].iife.min.js' },
+    define: CLASSIC_EXPORT_DEFINE,
+    plugins: [
+      ...productionPlugins(),
+      classicCompressPlugin('holochart-raster.iife.min.js', { sourcemap: false }),
+    ],
+  },
+  {
+    entry: { 'holochart-selection': '../components/src/selections/view.ts' },
+    format: 'iife',
+    globalName: 'HolochartSelection',
+    platform: 'browser',
+    target: 'es2022',
+    minify: true,
+    dts: false,
+    clean: false,
+    outputOptions: { entryFileNames: '[name].iife.min.js', globals: { ...ADDON_GLOBALS } },
+    deps: { neverBundle: Object.keys(ADDON_GLOBALS), onlyBundle: false },
+    inputOptions: SOURCE_CONDITIONS,
+    plugins: [...productionPlugins()],
+  },
+  {
+    entry: { 'holochart-colorbar': '../components/src/colorbar/view.ts' },
+    format: 'iife',
+    globalName: 'HolochartColorbar',
+    platform: 'browser',
+    target: 'es2022',
+    minify: true,
+    dts: false,
+    clean: false,
+    outputOptions: {
+      entryFileNames: '[name].iife.min.js',
+      globals: ADDON_GLOBALS,
+      banner: addonBanner('holochart-colorbar.iife.min.js'),
+    },
+    deps: { neverBundle: Object.keys(ADDON_GLOBALS), onlyBundle: false },
+    inputOptions: SOURCE_CONDITIONS,
+    plugins: [...productionPlugins()],
+  },
+  {
+    entry: { 'holochart-legend': '../components/src/legend/view.ts' },
+    format: 'iife',
+    globalName: 'HolochartLegend',
+    platform: 'browser',
+    target: 'es2022',
+    minify: true,
+    dts: false,
+    clean: false,
+    outputOptions: {
+      entryFileNames: '[name].iife.min.js',
+      globals: ADDON_GLOBALS,
+      banner: addonBanner('holochart-legend.iife.min.js'),
+    },
+    deps: { neverBundle: Object.keys(ADDON_GLOBALS), onlyBundle: false },
+    inputOptions: SOURCE_CONDITIONS,
+    plugins: [...productionPlugins()],
   },
   {
     entry: { 'holochart-svg-export': '../runtime/src/export/svg.ts' },
@@ -201,11 +397,43 @@ export default defineConfig([
     minify: true,
     dts: false,
     clean: false,
-    deps: { alwaysBundle: [/^@mk7s\/holochart-render$/] },
+    define: CLASSIC_EXPORT_DEFINE,
+    deps: { alwaysBundle: [/^@mk7s\/holochart-render(?:\/line-geometry)?$/] },
     plugins: [svgScriptRendererPlugin()],
   },
   {
+    entry: { 'holochart-objects': '../runtime/src/pipeline/objects-place.ts' },
+    format: 'iife',
+    globalName: 'HolochartObjects',
+    platform: 'browser',
+    target: 'es2022',
+    minify: true,
+    dts: false,
+    clean: false,
+    outputOptions: {
+      entryFileNames: '[name].iife.min.js',
+      globals: { three: ADDON_GLOBALS['three']! },
+      banner: addonBanner('holochart-objects.iife.min.js'),
+    },
+    deps: { neverBundle: ['three'], onlyBundle: false },
+    inputOptions: SOURCE_CONDITIONS,
+    plugins: [
+      ...productionPlugins(),
+      classicCompressPlugin('holochart-objects.iife.min.js', { sourcemap: false }),
+    ],
+  },
+  {
     entry: { 'holochart-pdf-export': '../runtime/src/export/pdf.ts' },
+    format: 'esm',
+    platform: 'browser',
+    target: 'es2022',
+    minify: true,
+    dts: false,
+    clean: false,
+    deps: { alwaysBundle: [/.*/], onlyBundle: false },
+  },
+  {
+    entry: { 'holochart-pptx-export': '../runtime/src/export/pptx.ts' },
     format: 'esm',
     platform: 'browser',
     target: 'es2022',
@@ -237,6 +465,88 @@ export default defineConfig([
       iife3DAddonPlugin({
         threeModule: source('./src/iife/three.ts'),
         entry: source('./src/iife-3d.ts'),
+        globalModules: [source('./src/exports.ts'), source('./src/iife/addon-shared.ts')],
+      }),
+      classicCompressPlugin('holochart-3d.iife.min.js'),
+    ],
+    inputOptions: SOURCE_CONDITIONS,
+  },
+  {
+    entry: { 'holochart-presentation': '../../scripts/build/iife-presentation-entry.ts' },
+    format: 'iife',
+    globalName: 'HolochartPresentation',
+    platform: 'browser',
+    target: 'es2022',
+    minify: true,
+    dts: false,
+    clean: false,
+    outputOptions: {
+      entryFileNames: '[name].iife.min.js',
+      globals: ADDON_GLOBALS,
+      banner: addonBanner('holochart-presentation.iife.min.js'),
+    },
+    deps: { alwaysBundle: [/.*/], onlyBundle: false },
+    inputOptions: SOURCE_CONDITIONS,
+    plugins: [
+      ...productionPlugins(),
+      iifePresentationPlugin({
+        threeModule: source('./src/iife/three.ts'),
+        entry: source('../../scripts/build/iife-presentation-entry.ts'),
+        globalModules: [source('./src/exports.ts'), source('./src/iife/addon-shared.ts')],
+      }),
+    ],
+  },
+  {
+    entry: { 'holochart-element': 'src/iife-element.ts' },
+    format: 'iife',
+    platform: 'browser',
+    target: 'es2022',
+    minify: true,
+    dts: false,
+    clean: false,
+    outputOptions: {
+      entryFileNames: '[name].iife.min.js',
+      globals: ADDON_GLOBALS,
+      banner: addonBanner('holochart-element.iife.min.js'),
+    },
+    deps: { neverBundle: Object.keys(ADDON_GLOBALS), onlyBundle: false },
+    inputOptions: SOURCE_CONDITIONS,
+    plugins: [
+      ...productionPlugins(),
+      classicCompressPlugin('holochart-element.iife.min.js', { sourcemap: false }),
+    ],
+  },
+  {
+    entry: { 'holochart-element-startup': 'src/element/startup.ts' },
+    format: 'esm',
+    platform: 'browser',
+    target: 'es2022',
+    minify: true,
+    dts: false,
+    clean: false,
+  },
+  {
+    entry: { 'holochart-geo': 'src/iife-geo.ts' },
+    format: 'iife',
+    platform: 'browser',
+    target: 'es2022',
+    minify: true,
+    sourcemap: true,
+    dts: false,
+    clean: false,
+    outputOptions: {
+      entryFileNames: '[name].iife.min.js',
+      sourcemapExcludeSources: true,
+      globals: { ...ADDON_GLOBALS },
+      banner: addonBanner('holochart-geo.iife.min.js'),
+    },
+    deps: { alwaysBundle: [/.*/], onlyBundle: false },
+    define: VERSION_DEFINE,
+    plugins: [
+      ...productionPlugins(),
+      iifeGeoAddonPlugin({
+        threeModule: source('./src/iife/three.ts'),
+        entry: source('./src/iife-geo.ts'),
         globalModules: [source('./src/exports.ts'), source('./src/iife/addon-shared.ts')],
       }),
     ],

@@ -6,8 +6,14 @@
  * card is clipped to its box, so a line that wraps differently from the browser never spills out.
  */
 import type { DecisionNode } from './calc.ts';
-import { ARROW, type DecisionTreeLayout, type EdgeGeometry } from './layout.ts';
-import { cardStroke, edgeColor, type CardMetrics, type TreeColors } from './theme.ts';
+import {
+  ARROW,
+  centerOffset,
+  startScroll,
+  type DecisionTreeLayout,
+  type EdgeGeometry,
+} from './layout.ts';
+import { CARD_SPACING, cardStroke, edgeColor, type CardMetrics, type TreeColors } from './theme.ts';
 
 export interface PaintInput {
   readonly nodes: readonly DecisionNode[];
@@ -103,7 +109,7 @@ function paintCard(g: G, node: DecisionNode, i: number, input: PaintInput): void
 
   // Head: id, kind and badge on one line.
   const mid = cy + m.headHeight / 2;
-  g.font = font(m.idFont, family, 'bold');
+  g.font = font(m.font, family, 'bold');
   g.fillStyle = colors.text;
   g.fillText(node.label, left, mid);
   let hx = left + g.measureText(node.label).width + 6;
@@ -136,11 +142,11 @@ function paintCard(g: G, node: DecisionNode, i: number, input: PaintInput): void
     lines(node.text, m.font, m.lineHeight, colors.text);
   }
   if (node.detail) {
-    cy += m.detailGap;
+    cy += CARD_SPACING.detailGap;
     lines(node.detail, m.smallFont, m.smallLineHeight, colors.muted);
   }
   if (node.progressText || node.href) {
-    cy += m.rowGap;
+    cy += CARD_SPACING.rowGap;
     g.font = font(m.smallFont, family);
     g.fillStyle = colors.text;
     const lead = node.progressText ? `${node.progressText}${node.href ? ' · ' : ''}` : '';
@@ -155,31 +161,31 @@ function paintCard(g: G, node: DecisionNode, i: number, input: PaintInput): void
     cy += m.smallLineHeight;
   }
   if (node.note) {
-    cy += m.rowGap;
+    cy += CARD_SPACING.rowGap;
     const top = cy;
     g.font = font(m.smallFont, family);
     g.fillStyle = colors.text;
     const note = wrapLines(
       (s) => g.measureText(s).width,
       plain(node.note),
-      inner - m.noteIndent,
-      m.noteLines,
+      inner - CARD_SPACING.noteIndent,
+      CARD_SPACING.noteLines,
     );
     for (const line of note) {
-      g.fillText(line, left + m.noteIndent, cy + m.smallLineHeight / 2);
+      g.fillText(line, left + CARD_SPACING.noteIndent, cy + m.smallLineHeight / 2);
       cy += m.smallLineHeight;
     }
     g.globalAlpha = stroke.opacity * 0.6;
     g.fillStyle = stroke.color;
-    g.fillRect(left, top, m.noteBar, cy - top);
+    g.fillRect(left, top, CARD_SPACING.noteBar, cy - top);
     g.globalAlpha = stroke.opacity;
   }
   if (Number.isFinite(node.progress)) {
-    cy += m.rowGap + 2;
+    cy += CARD_SPACING.rowGap + 2;
     g.fillStyle = colors.status.waiting;
-    g.fillRect(left, cy, inner, m.progressHeight);
+    g.fillRect(left, cy, inner, CARD_SPACING.progressHeight);
     g.fillStyle = stroke.color;
-    g.fillRect(left, cy, inner * node.progress, m.progressHeight);
+    g.fillRect(left, cy, inner * node.progress, CARD_SPACING.progressHeight);
   }
   g.restore();
 }
@@ -236,4 +242,25 @@ function paintEdge(g: G, e: EdgeGeometry, input: PaintInput): void {
 export function paintDecisionTree(g: G, input: PaintInput): void {
   for (const e of input.edges) paintEdge(g, e, input);
   input.nodes.forEach((node, i) => paintCard(g, node, i, input));
+}
+
+/** Paint the part of the layout visible in the scrolled DOM viewport (or its offscreen twin). */
+export function paintDecisionTreeView(
+  g: G,
+  drawn: Omit<PaintInput, 'plain' | 'x' | 'y'>,
+  plain: PaintInput['plain'],
+  rect: { x: number; y: number },
+  root: HTMLElement | undefined,
+  width: number,
+): void {
+  const { layout, nodes } = drawn;
+  // A disconnected chart cannot scroll; export the same first view a reader would see.
+  const left = root?.isConnected
+    ? root.scrollLeft
+    : layout.width > width
+      ? startScroll(nodes, layout, width)
+      : 0;
+  const x = rect.x + centerOffset(layout, width) - left;
+  const y = rect.y - (root?.scrollTop ?? 0);
+  paintDecisionTree(g, { ...drawn, x, y, plain });
 }

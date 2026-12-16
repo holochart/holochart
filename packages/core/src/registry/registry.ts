@@ -33,6 +33,10 @@ export function createRegistry(): Registry {
   let defaultTemplate: string | undefined;
   const locales = createLocaleStore();
 
+  const getModule = (type: string): CoreTraceModule | undefined =>
+    modules.get(type) ??
+    (/^scatter(polar)?gl$/.test(type) ? modules.get(type.slice(0, -2)) : undefined);
+
   const invalidate = (): void => {
     traceSchemas.clear();
     layout = undefined;
@@ -51,15 +55,15 @@ export function createRegistry(): Registry {
       return registry;
     },
 
-    getModule: (type) => modules.get(type),
+    getModule,
     traceTypes: () => [...modules.keys()],
     components: () => [...components.values()],
 
     getTraceSchema(type) {
-      const cached = traceSchemas.get(type);
-      if (cached) return cached;
-      const mod = modules.get(type);
+      const mod = getModule(type);
       if (!mod) return undefined;
+      const cached = traceSchemas.get(mod.type);
+      if (cached) return cached;
       const children: Children = {
         ...commonTraceAttributes,
         ...(mod.categories.includes('cartesian') ? cartesianTraceAttributes : {}),
@@ -71,7 +75,7 @@ export function createRegistry(): Registry {
         description: mod.schema.description ?? mod.meta.description,
         children,
       };
-      traceSchemas.set(type, node);
+      traceSchemas.set(mod.type, node);
       return node;
     },
 

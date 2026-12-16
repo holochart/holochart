@@ -246,7 +246,9 @@
     "fillrule": "evenodd",
     "editable": false,
     "showlegend": false,
+    "legend": "legend",
     "legendgroup": "",
+    "legendrank": 1000,
     "label": {
      "text": "",
      "texttemplate": "",
@@ -272,7 +274,9 @@
   "newshape": {
    "visible": true,
    "showlegend": false,
+   "legend": "legend",
    "legendgroup": "",
+   "legendrank": 1000,
    "line": {
     "width": 4,
     "dash": "solid",
@@ -359,6 +363,16 @@
     "captureevents": false
    }
   ],
+  "newselection": {
+   "line": {
+    "width": 1,
+    "dash": "dot"
+   }
+  },
+  "activeselection": {
+   "fillcolor": "rgba(0, 0, 0, 0)",
+   "opacity": 0.5
+  },
   "updatemenus": [],
   "sliders": [],
   "modebar": {

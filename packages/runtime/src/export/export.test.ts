@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { WebGLRenderer, WebGLRendererParameters } from 'three';
 import { downloadImage, toImage } from '../api.ts';
 import { createChart, type Chart } from '../chart.ts';
+import { renderImage } from './image.ts';
+import type { ExportSource } from './types.ts';
 import {
   createFakeRenderer,
   setup,
@@ -58,6 +60,19 @@ function offscreen(): { fake: FakeRenderer; params: WebGLRendererParameters } {
 }
 
 describe('chart.toImage', () => {
+  it('reports the start, success and failure of image export with Plotly aliases', async () => {
+    const c = chart({ data: [XY] });
+    await c.ready;
+    const seen: unknown[] = [];
+    c.on('plotly_beforeexport', () => seen.push('before'));
+    c.on('plotly_afterexport', () => seen.push('after'));
+    c.on('plotly_exportfail', (error) => seen.push(error));
+    await c.toImage();
+    const failure = await c.toImage({ width: 0 }).catch((error: unknown) => error);
+    expect(failure).toBeInstanceOf(RangeError);
+    expect(seen).toEqual(['before', 'after', 'before', failure]);
+  });
+
   it('renders offscreen at the chart size by default and resolves to a PNG data URL', async () => {
     const c = chart({ data: [XY] });
     await c.ready;
@@ -81,9 +96,47 @@ describe('chart.toImage', () => {
     await c.toImage({ width: 300, height: 200, scale: 3, format: 'webp' });
     const { fake } = offscreen();
     expect(fake.calls).toContain('buffer 900x600@3');
-    expect(HTMLCanvasElement.prototype.toDataURL).toHaveBeenLastCalledWith('image/webp');
+    expect(HTMLCanvasElement.prototype.toDataURL).toHaveBeenLastCalledWith('image/webp', undefined);
     // The live chart keeps its size.
     expect(c.size).toEqual({ width: 640, height: 400 });
+  });
+
+  it('pairs slide dimensions, font sizing and presentation lighting offscreen only', async () => {
+    const layout = Object.freeze({
+      template: 'plotly_dark',
+      title: { text: 'Revenue' },
+      font: { size: 12 },
+      effects: { preset: 'print' },
+    } as const);
+    const canvas = document.createElement('canvas');
+    const create = vi.fn<ExportSource['create']>(() => ({
+      ready: Promise.resolve(),
+      three: { root: { renderNow: () => {}, canvas, renderer: {} } },
+      destroy: () => {},
+    }));
+    const source = { figure: { data: [XY], layout }, width: 640, height: 400, document, create };
+    await renderImage(source, { preset: 'slide-16:9' });
+    expect(create.mock.lastCall?.[1].layout).toMatchObject({
+      template: 'slide',
+      width: 1920,
+      height: 1080,
+      font: { size: 24 },
+      effects: { preset: 'presentation' },
+      title: { text: 'Revenue', font: { size: 32 } },
+    });
+    await renderImage(source, { preset: 'slide-4:3', projection: 'large', scale: 2 });
+    expect(create.mock.lastCall?.[1].layout).toMatchObject({
+      template: 'slide',
+      width: 1440,
+      height: 1080,
+      font: { size: 32 },
+      title: { font: { size: 40 } },
+    });
+    expect(create.mock.lastCall?.[2]).toBe(2);
+    await renderImage(source, { preset: 'slide-16:9', width: 960, height: 540 });
+    expect(create.mock.lastCall?.[1].layout).toMatchObject({ width: 960, height: 540 });
+    await renderImage(source, { projection: 'large' });
+    expect(create.mock.lastCall?.[1].layout).toMatchObject({ ...layout, width: 640, height: 400 });
   });
 
   it('drops the backgrounds with transparent (not for jpeg)', async () => {

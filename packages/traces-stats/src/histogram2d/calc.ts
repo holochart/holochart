@@ -8,7 +8,7 @@ export type { Histogram2dCalc, Histogram2dAxisBins, Bin2dOptions } from './binni
 /** The histogram2d `calc`: bin, aggregate, and record the value extent for the colorbar. */
 export function calcHistogram2d(trace: FullTrace, ctx: CalcContext): Histogram2dCalc {
   const calc = binSamples2d(trace, ctx);
-  if (Number.isFinite(calc.zExtent[0])) recordZExtent(trace, calc.zExtent);
+  if (Number.isFinite(calc.zExtent[0])) recordZExtent(trace, calc.zExtent, ctx.fullLayout);
   return calc;
 }
 

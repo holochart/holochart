@@ -664,6 +664,17 @@ describe('geoComponent: the lazy basemap', () => {
     expect(warn).toHaveBeenCalledTimes(1);
   });
 
+  it('warns once when the view and a trace by location both need the failed basemap', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const c = create({ showcountries: true }, { data: [{ type: 'located' }] });
+    await vi.waitFor(() => expect(loadBasemap).toHaveBeenCalledTimes(2));
+    loads.get(requestKey(110, 'world'))!.reject(new Error('offline'));
+    await c.ready;
+    expect(drawn(c).map((l) => l.name)).not.toContain('countries');
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0]![0]).toContain('its layers and traces');
+  });
+
   it('draws what a load without its extras brought, and does not ask again', async () => {
     const c = create({ showland: true, showlakes: true });
     await vi.waitFor(() => expect(loads.size).toBe(1));

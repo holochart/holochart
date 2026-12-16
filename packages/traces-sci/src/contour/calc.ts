@@ -114,7 +114,7 @@ export function calcContourMaybeAsync(
     return pending.then(({ grid, computed }) => {
       ctx.signal?.throwIfAborted();
       return computed
-        ? finishContourResult(grid, trace, grid.x, grid.y, computed)
+        ? finishContourResult(grid, trace, grid.x, grid.y, computed, ctx.fullLayout)
         : emptyContourCalc();
     });
   const deferValues = ctx.worker === true || ctx.worker === 'auto';
@@ -136,7 +136,8 @@ export function calcContourMaybeAsync(
     trace['connectgaps'] !== true,
     ctx,
   );
-  const finish = (result: ContourWorkResult) => finishContourResult(grid, trace, x, y, result);
+  const finish = (result: ContourWorkResult) =>
+    finishContourResult(grid, trace, x, y, result, ctx.fullLayout);
   return 'then' in computed
     ? computed.then((result) => {
         ctx.signal?.throwIfAborted();
@@ -161,12 +162,19 @@ function finishContourGrid(
   const zExtent = extentOf(zFilled);
   if (!Number.isFinite(zExtent[0])) return emptyContourCalc();
   const field = contourField({ z: zFilled, nx, ny, xc, yc, zExtent, presence }, trace);
-  return finishContourResult(grid, trace, x, y, {
-    field,
-    extent: zExtent,
-    filledStats: heatmapZStats(zFilled),
-    rawStats: heatmapZStats(grid.z),
-  });
+  return finishContourResult(
+    grid,
+    trace,
+    x,
+    y,
+    {
+      field,
+      extent: zExtent,
+      filledStats: heatmapZStats(zFilled),
+      rawStats: heatmapZStats(grid.z),
+    },
+    ctx.fullLayout,
+  );
 }
 
 function finishContourResult(
@@ -175,10 +183,15 @@ function finishContourResult(
   x: HeatmapAxisCells,
   y: HeatmapAxisCells,
   result: ContourWorkResult,
+  fullLayout: CalcContext['fullLayout'],
 ): ContourTraceCalc {
   const { field, extent: zExtent } = result;
   if (!Number.isFinite(zExtent[0])) return emptyContourCalc();
-  recordZExtent(trace, colorExtent(trace, zExtent, field.levels));
+  recordZExtent(
+    trace,
+    trace['coloraxis'] ? zExtent : colorExtent(trace, zExtent, field.levels),
+    fullLayout,
+  );
   // Gaps drawn as holes stay gaps for hover and the heatmap coloring.
   const hover = field.mask ? grid.z : field.zFilled;
   const stats = field.mask ? result.rawStats : result.filledStats;

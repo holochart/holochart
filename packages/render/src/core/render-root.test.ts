@@ -6,7 +6,7 @@ import { createFakeScheduler } from './test-utils.ts';
 import type { RendererDriver } from './renderer-driver.ts';
 import { contextBudget } from './context-budget.ts';
 import type { Primitive } from '../types.ts';
-import { Object3D, Texture, type Color, type Vector2 } from 'three';
+import { BufferGeometry, Mesh, Object3D, Texture, type Color, type Vector2 } from 'three';
 import { FillPrimitive } from '../primitives/fill.ts';
 
 const roots: ReturnType<typeof makeRoot>[] = [];
@@ -339,6 +339,30 @@ describe('RenderRoot', () => {
     fill.dispose();
     canvas.dispatchEvent(new Event('webglcontextlost'));
     expect(dispose).toHaveBeenCalledTimes(2); // Context loss and explicit disposal only.
+  });
+
+  it('releases registered geometry once and leaves caller-owned scene geometry alone', () => {
+    const { root, canvas } = setup();
+    const geometry = new BufferGeometry();
+    const dispose = vi.fn();
+    geometry.addEventListener('dispose', dispose);
+    const object = new Object3D();
+    object.add(new Mesh(geometry), new Mesh(geometry));
+    root.overlay!.add({
+      object,
+      setViewport: vi.fn(),
+      setTransform: vi.fn(),
+      update: vi.fn(),
+      dispose: vi.fn(),
+    });
+    const callerMesh = new Mesh();
+    const callerDispose = vi.fn();
+    callerMesh.geometry.addEventListener('dispose', callerDispose);
+    root.overlay!.scene.add(callerMesh);
+
+    canvas.dispatchEvent(new Event('webglcontextlost'));
+    expect(dispose).toHaveBeenCalledTimes(1);
+    expect(callerDispose).not.toHaveBeenCalled();
   });
 
   it('caps the automatic pixel ratio at maxPixelRatio (default 2)', () => {

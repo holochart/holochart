@@ -53,7 +53,9 @@ export function buildDemoDirectory(
     if (ascii && (choice.dataMode !== 'showcase' || !choice.ascii?.trim()))
       throw new Error('Text-art previews are for showcases and need their art: ' + choice.slug);
     if (choice.dataMode === 'showcase' && !ascii)
-      throw new Error('Showcases are live and animated, so they use a text-art preview: ' + choice.slug);
+      throw new Error(
+        'Showcases are live and animated, so they use a text-art preview: ' + choice.slug,
+      );
     const preview = ascii ? undefined : byId.get(choice.previewId);
     if (!ascii && (!preview || !existsSync(path.join(docsRoot, 'public', preview.thumbnail))))
       throw new Error('Curated demo thumbnail missing: ' + choice.previewId);

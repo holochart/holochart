@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import pngjs from 'pngjs';
+import type { Chart } from '../../packages/runtime/src/chart.ts';
 import { dragBetween, events, openInteraction, ranges, toPage, waitForEvent } from './helpers.ts';
 
 const { PNG } = pngjs;
@@ -55,6 +56,32 @@ async function count(page: Page, name: string): Promise<number> {
 
 test.beforeEach(async ({ page }) => {
   await openInteraction(page, EXAMPLE);
+});
+
+test('clicking an editable shape reports its input, defaults and pointer event', async ({
+  page,
+}) => {
+  await page.evaluate(() => {
+    const { chart } = (window as unknown as { __interaction: { chart: Chart } }).__interaction;
+    const clicked = new Promise((resolve) => {
+      chart.once('plotly_clickshape', ({ index, shape, fullShape, event }) =>
+        resolve({ index, shape, fullShape, pointer: event instanceof PointerEvent }),
+      );
+    });
+    Object.assign(window, { shapeClick: clicked });
+  });
+  const p = await toPage(page, 2, 70);
+  await page.mouse.click(p.x, p.y);
+  const click = await page.evaluate(
+    () => (window as unknown as { shapeClick: Promise<unknown> }).shapeClick,
+  );
+  expect(click).toMatchObject({
+    index: 0,
+    shape: await inputShape(page, 0),
+    fullShape: { type: 'rect', xref: 'x', yref: 'y', visible: true },
+    pointer: true,
+  });
+  expect(await count(page, 'relayout')).toBe(0);
 });
 
 test('dragging inside a rect moves it with one relayout', async ({ page }) => {

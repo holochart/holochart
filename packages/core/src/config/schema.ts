@@ -21,6 +21,11 @@ export const configSchema = attr.object(
       dflt: 'hover',
       description: 'Show the modebar always (`true`), never (`false`) or on hover.',
     }),
+    shareable: attr.boolean({
+      dflt: false,
+      description:
+        'Show the Share button for copying a chart URL, opening the Holochart playground, and exporting images.',
+    }),
     modeBarButtonsToRemove: attr.infoArray({
       items: attr.string(),
       freeLength: true,
@@ -61,8 +66,7 @@ export const configSchema = attr.object(
     }),
     editable: attr.boolean({
       dflt: false,
-      description:
-        'Enable annotation-position, arrow-tail and shape editing. Other editing is not implemented; see `edits`.',
+      description: 'Enable interactive edits. Set individual flags under `edits` to opt out.',
     }),
     edits: attr.object(
       {
@@ -70,40 +74,30 @@ export const configSchema = attr.object(
         annotationTail: attr.boolean({ dflt: false, description: 'Drag annotation arrow tails.' }),
         annotationText: attr.boolean({
           dflt: false,
-          description:
-            'Compatibility only: accepted and ignored. Annotation text editing is not implemented.',
+          description: 'Edit annotation text in place.',
         }),
         axisTitleText: attr.boolean({
           dflt: false,
-          description:
-            'Compatibility only: accepted and ignored. Axis title editing is not implemented.',
+          description: 'Edit Cartesian axis titles in place.',
         }),
         colorbarPosition: attr.boolean({
           dflt: false,
-          description:
-            'Compatibility only: accepted and ignored. Colorbar dragging is not implemented.',
+          description: 'Move colorbars with the pointer or arrow keys.',
         }),
         colorbarTitleText: attr.boolean({
           dflt: false,
-          description:
-            'Compatibility only: accepted and ignored. Colorbar title editing is not implemented.',
+          description: 'Edit colorbar titles in place.',
         }),
         legendPosition: attr.boolean({
           dflt: false,
-          description:
-            'Compatibility only: accepted and ignored. Legend dragging is not implemented.',
+          description: 'Move legends with the pointer or arrow keys.',
         }),
         legendText: attr.boolean({
           dflt: false,
-          description:
-            'Compatibility only: accepted and ignored. Legend trace-name editing is not implemented.',
+          description: 'Edit trace names and titles in the legend.',
         }),
         shapePosition: attr.boolean({ dflt: false, description: 'Drag and resize shapes.' }),
-        titleText: attr.boolean({
-          dflt: false,
-          description:
-            'Compatibility only: accepted and ignored. Figure title editing is not implemented.',
-        }),
+        titleText: attr.boolean({ dflt: false, description: 'Edit the figure title in place.' }),
       },
       { description: 'Fine-grained editability, overriding `editable` per element.' },
     ),
@@ -212,7 +206,7 @@ export const configSchema = attr.object(
       values: [true, false, 'auto'],
       dflt: false,
       description:
-        'Default execution preference for traces with worker support: graph layout, histogram/contour grids, isosurface/volume preparation, streamtube integration and scatter interaction indexes. `auto` switches on above each algorithm’s data-size threshold; other traces remain on the main thread. Whatever the setting, the hover index of a scatter trace of 1,000,000 points or more is built in a worker on first hover (in slices on the main thread where no worker can be created).',
+        'Default execution preference for traces with worker support: graph layout, histogram/contour grids, isosurface/volume preparation, streamtube integration and scatter interaction indexes. `auto` switches on above each algorithm’s data-size threshold; other traces remain on the main thread. When this setting is omitted, the 2D graph trace uses its own `auto` default. Whatever the setting, the hover index of a scatter trace of 1,000,000 points or more is built in a worker on first hover (in slices on the main thread where no worker can be created).',
     }),
     hoverRenderer: attr.enumerated({
       values: ['dom'],
@@ -232,6 +226,18 @@ export const configSchema = attr.object(
     debug: attr.boolean({
       dflt: false,
       description: 'Log update plans and pipeline timings to the console.',
+    }),
+    untrusted: attr.boolean({
+      dflt: false,
+      description:
+        'Treat the figure as untrusted input, such as one a model wrote: check figure-supplied URLs against `allowedOrigins`, remove links in text and custom modebar icons, and limit trace count, array and string lengths and nesting. Set it after any config that came with the figure, so the figure cannot turn it off.',
+    }),
+    allowedOrigins: attr.infoArray({
+      items: attr.string(),
+      freeLength: true,
+      dflt: [],
+      description:
+        "With `untrusted`: origins Holochart can load figure images, 3D textures and custom map data from (`'https://cdn.example.com'`, or `'self'` for the page's own). `data:` URLs need no entry.",
     }),
   },
   { editType: 'plot', description: 'Chart configuration (non-visual behavior).' },

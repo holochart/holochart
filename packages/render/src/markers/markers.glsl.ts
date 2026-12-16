@@ -12,6 +12,18 @@
  * (no symbol-table fetches, constant shape branches), `NO_ROTATION` skips the rotation, `NO_STROKE`
  * skips all stroke math. `MARKER_DISCARD` keeps the fully-transparent `discard` (needed only when
  * the material writes depth). All combinations render the same pixels as the generic program.
+ *
+ * The picking pass rejects markers whose rotated quad cannot reach its small window before
+ * sampling textures. The conservative bound allows a stroke of at least 1 px and a √2 rotation
+ * factor. Both passes clip markers behind the camera.
+ *
+ * The quad extends to where coverage reaches zero. `aa` is one device pixel in CSS units since
+ * the quad is screen-aligned even in 3D. Fills fade 0.5 aa past their edge. Strokes are drawn at
+ * least 0.5 aa wide from their center and then fade over 0.5 aa. The geometry's Chebyshev radius
+ * bounds the square quad and another 0.01 px guards rasterization at the boundary.
+ *
+ * Transparent black leaves the destination unchanged under blending. It keeps the visible
+ * fragment shader discard-free when depth writes are disabled, which tile-based GPUs render faster.
  */
 import { PICK_ENCODE_GLSL } from '../picking/pick.glsl.ts';
 import { MARKER_SYMBOLS, SYMBOL_COUNT, SYMBOL_TEXTURE_WIDTH } from './symbols.ts';
@@ -65,9 +77,6 @@ flat out uint vPickId;
 
 void main() {
 #ifdef PICKING
-  // Pick pass only: the window is a tiny part of the view, so reject instances whose (rotated)
-  // quad cannot reach it before any texture fetch. Conservative: stroke >= 1 px, sqrt(2) for
-  // rotation. Behind-camera instances (w <= 0) are clipped away in the visible pass too.
   {
     vec4 c0 = projectionMatrix * modelViewMatrix * vec4(aPos * uScale + uOffset, 1.0);
     float reach = 1.4143 * (0.5 * aSize * MAX_SYMBOL_EXTENT + 0.5 * max(aStyle.x, 1.0) + 1.0);
@@ -122,10 +131,6 @@ void main() {
   fill = aFill;
 #endif
 
-  // Quad half-extent: just past where coverage reaches zero. One device pixel is aa CSS px; fills
-  // fade out 0.5 aa beyond their edge, strokes are drawn at least 0.5 aa wide (strokeCov) and fade
-  // over another 0.5 aa. Extent is the Chebyshev radius of the geometry, so the square quad holds
-  // everything within that Euclidean distance. 0.01 px guards rasterization at the boundary.
   float aa = 1.0 / uPixelRatio;
   float strokeReach = lw > 0.0 ? max(0.5 * lw, 0.5 * aa) : 0.0;
   float halfExtent = r * extent + strokeReach + 0.5 * aa + 0.01;
@@ -269,8 +274,6 @@ void main() {
 #else
   float hw = vShape.y;
 #endif
-  // One device pixel in CSS px. The quad is screen-aligned and screen-sized (also in 3D), so this
-  // equals the derivative-based width exactly and needs no dFdx/dFdy.
   float aa = 1.0 / uPixelRatio;
 
   vec2 p = vLocal / r;
@@ -319,8 +322,6 @@ void main() {
 #ifdef MARKER_DISCARD
     discard;
 #else
-    // Transparent black blends to exactly the destination (color and alpha), like a discard, but
-    // keeps the fragment shader discard-free, which tile-based GPUs render faster.
     fragColor = vec4(0.0);
     return;
 #endif

@@ -16,6 +16,8 @@ import { CommonTraceAttributes } from '@mk7s/holochart-core';
 import { DataArray } from '@mk7s/holochart-core';
 import { DataColumn } from '@mk7s/holochart-core';
 import { DomainTraceAttributes } from '@mk7s/holochart-core';
+import { EnumeratedAttrSpec } from '@mk7s/holochart-core';
+import { FlaglistAttrSpec } from '@mk7s/holochart-core';
 import { ObjectNode } from '@mk7s/holochart-core';
 import { PerPoint } from '@mk7s/holochart-core';
 import { PerPointColor } from '@mk7s/holochart-core';
@@ -145,21 +147,21 @@ export interface ChordArc {
 
 // @experimental
 export const chordAttributes: ObjectNode<    {
-readonly hoverinfo: AttrSpec<"all" | "none" | "skip", "all" | "none" | "skip">;
+readonly hoverinfo: FlaglistAttrSpec<readonly [], readonly ["all", "none", "skip"], false, true>;
 readonly matrix: AttrSpec<DataArray, DataArray | undefined>;
 readonly labels: AttrSpec<DataArray, DataArray | undefined>;
 readonly directed: AttrSpec<boolean, boolean>;
-readonly sort: AttrSpec<"group" | "input" | "value", "group" | "input" | "value">;
+readonly sort: EnumeratedAttrSpec<readonly ["input", "value", "group"], false, true, false>;
 readonly rotation: AttrSpec<number, number>;
-readonly direction: AttrSpec<"clockwise" | "counterclockwise", "clockwise" | "counterclockwise">;
+readonly direction: EnumeratedAttrSpec<readonly ["clockwise", "counterclockwise"], false, true, false>;
 readonly padangle: AttrSpec<number, number>;
-readonly textorientation: AttrSpec<"auto" | "none" | "radial" | "tangential", "auto" | "none" | "radial" | "tangential">;
+readonly textorientation: EnumeratedAttrSpec<readonly ["auto", "radial", "tangential", "none"], false, true, false>;
 readonly textfont: ObjectNode<    {
 readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<number, number | undefined>;
 readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
+readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
 readonly shadow: AttrSpec<string, string>;
 }>;
 readonly valueformat: AttrSpec<string, string>;
@@ -174,7 +176,7 @@ readonly line: ObjectNode<    {
 readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly width: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
 }>;
-readonly hoverinfo: AttrSpec<"all" | "none" | "skip", "all" | "none" | "skip">;
+readonly hoverinfo: EnumeratedAttrSpec<readonly ["all", "none", "skip"], false, true, false>;
 readonly hovertemplate: AttrSpec<string, string | undefined>;
 }>;
 readonly link: ObjectNode<    {
@@ -183,15 +185,15 @@ readonly target: AttrSpec<DataArray, DataArray | undefined>;
 readonly value: AttrSpec<DataArray, DataArray | undefined>;
 readonly label: AttrSpec<DataArray, DataArray | undefined>;
 readonly customdata: AttrSpec<DataArray, DataArray | undefined>;
-readonly sort: AttrSpec<"input" | "position" | "value", "input" | "position" | "value">;
+readonly sort: EnumeratedAttrSpec<readonly ["position", "value", "input"], false, true, false>;
 readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
-readonly colorsource: AttrSpec<"gradient" | "source" | "target", "gradient" | "source" | "target">;
+readonly colorsource: EnumeratedAttrSpec<readonly ["source", "target", "gradient"], false, true, false>;
 readonly opacity: AttrSpec<number, number>;
 readonly hovercolor: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly gap: AttrSpec<number, number>;
 readonly targetgap: AttrSpec<number, number | undefined>;
 readonly arrowlen: AttrSpec<number, number>;
-readonly hoverinfo: AttrSpec<"all" | "none" | "skip", "all" | "none" | "skip">;
+readonly hoverinfo: EnumeratedAttrSpec<readonly ["all", "none", "skip"], false, true, false>;
 readonly hovertemplate: AttrSpec<string, string | undefined>;
 }>;
 readonly groups: ObjectNode<    {
@@ -205,7 +207,7 @@ readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<number, number | undefined>;
 readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
+readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
 readonly shadow: AttrSpec<string, string>;
 }>;
 }>;
@@ -757,17 +759,17 @@ export type Graph3dArrangement = (typeof GRAPH3D_ARRANGEMENTS)[number];
 // @experimental
 export const graph3dAttributes: ObjectNode<    {
 readonly scene: AttrSpec<"scene" | `scene${number}`, "scene" | `scene${number}`>;
-readonly arrangement: AttrSpec<"custom" | "force" | "layered" | "preset", ("custom" | "force" | "layered" | "preset") | undefined>;
+readonly arrangement: EnumeratedAttrSpec<readonly ["preset", "force", "layered", "custom"], false, false, false>;
 readonly custom: ObjectNode<    {
 readonly name: AttrSpec<string, string | undefined>;
 readonly options: AttrSpec<unknown, unknown>;
 }>;
 readonly labels: AttrSpec<DataArray, DataArray | undefined>;
 readonly parents: AttrSpec<DataArray, DataArray | undefined>;
-readonly hoverinfo: AttrSpec<"all" | "none" | "skip", "all" | "none" | "skip">;
+readonly hoverinfo: FlaglistAttrSpec<readonly [], readonly ["all", "none", "skip"], false, true>;
 readonly node: ObjectNode<    {
-readonly render: AttrSpec<"sphere" | "sprite", "sphere" | "sprite">;
-readonly symbol: AttrSpec<((string & {}) | PrimitiveValue) | StyleFunction<(string & {}) | PrimitiveValue> | readonly ((string & {}) | PrimitiveValue)[], ((string & {}) | PrimitiveValue) | readonly ((string & {}) | PrimitiveValue)[]>;
+readonly render: EnumeratedAttrSpec<readonly ["sphere", "sprite"], false, true, false>;
+readonly symbol: EnumeratedAttrSpec<readonly PrimitiveValue[], true, true, true>;
 readonly group: AttrSpec<DataArray, DataArray | undefined>;
 readonly customdata: AttrSpec<DataArray, DataArray | undefined>;
 readonly opacity: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
@@ -775,16 +777,16 @@ readonly line: ObjectNode<    {
 readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly width: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
 }>;
-readonly textposition: AttrSpec<"auto" | "bottom center" | "bottom left" | "bottom right" | "middle center" | "middle left" | "middle right" | "none" | "top center" | "top left" | "top right", "auto" | "bottom center" | "bottom left" | "bottom right" | "middle center" | "middle left" | "middle right" | "none" | "top center" | "top left" | "top right">;
+readonly textposition: EnumeratedAttrSpec<readonly ["auto", "top left", "top center", "top right", "middle left", "middle center", "middle right", "bottom left", "bottom center", "bottom right", "none"], false, true, false>;
 readonly textfont: ObjectNode<    {
 readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<number, number | undefined>;
 readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
+readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
 readonly shadow: AttrSpec<string, string | undefined>;
 }>;
-readonly hoverinfo: AttrSpec<"all" | "none" | "skip", "all" | "none" | "skip">;
+readonly hoverinfo: EnumeratedAttrSpec<readonly ["all", "none", "skip"], false, true, false>;
 readonly hovertemplate: AttrSpec<string, string | undefined>;
 readonly colorscale: AttrSpec<ColorScale, ColorScale | undefined>;
 readonly autocolorscale: AttrSpec<boolean, boolean | undefined>;
@@ -801,7 +803,7 @@ readonly x: AttrSpec<DataArray, DataArray | undefined>;
 readonly y: AttrSpec<DataArray, DataArray | undefined>;
 readonly z: AttrSpec<DataArray, DataArray | undefined>;
 readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
-readonly sizeby: AttrSpec<"degree" | "indegree" | "none" | "outdegree", "degree" | "indegree" | "none" | "outdegree">;
+readonly sizeby: EnumeratedAttrSpec<readonly ["none", "degree", "indegree", "outdegree"], false, true, false>;
 readonly sizerange: AttrSpec<[number, number], [number, number]>;
 readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 }>;
@@ -812,11 +814,11 @@ readonly value: AttrSpec<DataArray, DataArray | undefined>;
 readonly label: AttrSpec<DataArray, DataArray | undefined>;
 readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly width: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
-readonly widthby: AttrSpec<"none" | "value", "none" | "value">;
+readonly widthby: EnumeratedAttrSpec<readonly ["none", "value"], false, true, false>;
 readonly widthrange: AttrSpec<[number, number], [number, number]>;
 readonly curve: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
 readonly dash: AttrSpec<string, string>;
-readonly render: AttrSpec<"auto" | "line" | "tube", "auto" | "line" | "tube">;
+readonly render: EnumeratedAttrSpec<readonly ["auto", "line", "tube"], false, true, false>;
 readonly arrow: ObjectNode<    {
 readonly end: AttrSpec<boolean, boolean>;
 readonly start: AttrSpec<boolean, boolean>;
@@ -824,17 +826,17 @@ readonly size: AttrSpec<number, number>;
 }>;
 readonly opacity: AttrSpec<number, number>;
 readonly customdata: AttrSpec<DataArray, DataArray | undefined>;
-readonly hoverinfo: AttrSpec<"all" | "none" | "skip", "all" | "none" | "skip">;
+readonly hoverinfo: EnumeratedAttrSpec<readonly ["all", "none", "skip"], false, true, false>;
 readonly hovertemplate: AttrSpec<string, string | undefined>;
 }>;
 readonly force: ObjectNode<Omit<{
-readonly algorithm: AttrSpec<"forceatlas2" | "spring", "forceatlas2" | "spring">;
+readonly algorithm: EnumeratedAttrSpec<readonly ["spring", "forceatlas2"], false, true, false>;
 readonly simulate: AttrSpec<boolean, boolean>;
 readonly seed: AttrSpec<number, number>;
 readonly ticks: AttrSpec<number, number | undefined>;
 readonly linkdistance: AttrSpec<number, number>;
 readonly linkstrength: AttrSpec<number, number | undefined>;
-readonly linkweight: AttrSpec<"distance" | "none" | "strength", "distance" | "none" | "strength">;
+readonly linkweight: EnumeratedAttrSpec<readonly ["strength", "distance", "none"], false, true, false>;
 readonly charge: AttrSpec<number, number>;
 readonly gravity: AttrSpec<number, number | undefined>;
 readonly collide: AttrSpec<boolean, boolean>;
@@ -849,20 +851,20 @@ readonly alpha: AttrSpec<number, number>;
 }>;
 }, "simulate" | "start">>;
 readonly highlight: ObjectNode<    {
-readonly mode: AttrSpec<"neighbors" | "none" | `neighbors+${string}`, "neighbors" | "none" | `neighbors+${string}`>;
+readonly mode: FlaglistAttrSpec<readonly ["neighbors"], readonly ["none"], false, true>;
 readonly hops: AttrSpec<number, number>;
-readonly direction: AttrSpec<"both" | "in" | "out", "both" | "in" | "out">;
+readonly direction: EnumeratedAttrSpec<readonly ["both", "out", "in"], false, true, false>;
 readonly dim: AttrSpec<number, number>;
 readonly color: AttrSpec<string, string | undefined>;
 readonly nodes: AttrSpec<DataArray, DataArray | undefined>;
 readonly path: AttrSpec<[number, number], [number, number] | undefined>;
-readonly pathweight: AttrSpec<"hops" | "value", "hops" | "value">;
+readonly pathweight: EnumeratedAttrSpec<readonly ["hops", "value"], false, true, false>;
 readonly pathdirected: AttrSpec<boolean, boolean | undefined>;
 }>;
 readonly layered: ObjectNode<    {
-readonly axis: AttrSpec<"x" | "y" | "z", "x" | "y" | "z">;
+readonly axis: EnumeratedAttrSpec<readonly ["x", "y", "z"], false, true, false>;
 readonly ranksep: AttrSpec<number, number>;
-readonly ranker: AttrSpec<"longest-path" | "network-simplex" | "tight-tree", "longest-path" | "network-simplex" | "tight-tree">;
+readonly ranker: EnumeratedAttrSpec<readonly ["network-simplex", "tight-tree", "longest-path"], false, true, false>;
 readonly showplanes: AttrSpec<boolean, boolean>;
 readonly planecolor: AttrSpec<string, string | undefined>;
 }>;
@@ -1021,21 +1023,21 @@ export type GraphArrangement = (typeof GRAPH_ARRANGEMENTS)[number];
 
 // @experimental
 export const graphAttributes: ObjectNode<    {
-readonly arrangement: AttrSpec<"arc" | "circular" | "custom" | "dendrogram" | "force" | "grid" | "hive" | "layered" | "preset" | "radial" | "tree", ("arc" | "circular" | "custom" | "dendrogram" | "force" | "grid" | "hive" | "layered" | "preset" | "radial" | "tree") | undefined>;
+readonly arrangement: EnumeratedAttrSpec<readonly ["preset", "force", "layered", "tree", "radial", "dendrogram", "circular", "grid", "arc", "hive", "custom"], false, false, false>;
 readonly custom: ObjectNode<    {
 readonly name: AttrSpec<string, string | undefined>;
 readonly options: AttrSpec<unknown, unknown>;
 }>;
-readonly worker: AttrSpec<"auto" | boolean, "auto" | boolean>;
-readonly lod: AttrSpec<"auto" | boolean, "auto" | boolean>;
+readonly worker: EnumeratedAttrSpec<readonly ["auto", true, false], false, true, false>;
+readonly lod: EnumeratedAttrSpec<readonly ["auto", true, false], false, true, false>;
 readonly force: ObjectNode<    {
-readonly algorithm: AttrSpec<"forceatlas2" | "spring", "forceatlas2" | "spring">;
+readonly algorithm: EnumeratedAttrSpec<readonly ["spring", "forceatlas2"], false, true, false>;
 readonly simulate: AttrSpec<boolean, boolean>;
 readonly seed: AttrSpec<number, number>;
 readonly ticks: AttrSpec<number, number | undefined>;
 readonly linkdistance: AttrSpec<number, number>;
 readonly linkstrength: AttrSpec<number, number | undefined>;
-readonly linkweight: AttrSpec<"distance" | "none" | "strength", "distance" | "none" | "strength">;
+readonly linkweight: EnumeratedAttrSpec<readonly ["strength", "distance", "none"], false, true, false>;
 readonly charge: AttrSpec<number, number>;
 readonly gravity: AttrSpec<number, number | undefined>;
 readonly collide: AttrSpec<boolean, boolean>;
@@ -1050,19 +1052,19 @@ readonly alpha: AttrSpec<number, number>;
 }>;
 }>;
 readonly layered: ObjectNode<    {
-readonly rankdir: AttrSpec<"BT" | "LR" | "RL" | "TB", "BT" | "LR" | "RL" | "TB">;
+readonly rankdir: EnumeratedAttrSpec<readonly ["TB", "BT", "LR", "RL"], false, true, false>;
 readonly ranksep: AttrSpec<number, number>;
 readonly nodesep: AttrSpec<number, number>;
 readonly edgesep: AttrSpec<number, number>;
-readonly ranker: AttrSpec<"longest-path" | "network-simplex" | "tight-tree", "longest-path" | "network-simplex" | "tight-tree">;
-readonly routing: AttrSpec<"orthogonal" | "polyline" | "spline", "orthogonal" | "polyline" | "spline">;
+readonly ranker: EnumeratedAttrSpec<readonly ["network-simplex", "tight-tree", "longest-path"], false, true, false>;
+readonly routing: EnumeratedAttrSpec<readonly ["spline", "polyline", "orthogonal"], false, true, false>;
 readonly clusters: AttrSpec<boolean, boolean>;
 readonly clusterpadding: AttrSpec<number, number>;
 readonly aspect: AttrSpec<number, number | undefined>;
 }>;
 readonly tree: ObjectNode<    {
-readonly orientation: AttrSpec<"BT" | "LR" | "RL" | "TB", ("BT" | "LR" | "RL" | "TB") | undefined>;
-readonly links: AttrSpec<"curved" | "elbow" | "straight", ("curved" | "elbow" | "straight") | undefined>;
+readonly orientation: EnumeratedAttrSpec<readonly ["TB", "BT", "LR", "RL"], false, false, false>;
+readonly links: EnumeratedAttrSpec<readonly ["straight", "curved", "elbow"], false, false, false>;
 readonly nodesep: AttrSpec<number, number | undefined>;
 readonly subtreesep: AttrSpec<number, number | undefined>;
 readonly ranksep: AttrSpec<number, number | undefined>;
@@ -1070,33 +1072,33 @@ readonly sector: ObjectNode<    {
 readonly start: AttrSpec<number, number>;
 readonly span: AttrSpec<number, number>;
 }>;
-readonly sort: AttrSpec<"input" | "size" | "value", "input" | "size" | "value">;
-readonly sortorder: AttrSpec<"ascending" | "descending", "ascending" | "descending">;
+readonly sort: EnumeratedAttrSpec<readonly ["input", "size", "value"], false, true, false>;
+readonly sortorder: EnumeratedAttrSpec<readonly ["descending", "ascending"], false, true, false>;
 readonly collapsed: AttrSpec<DataArray, DataArray | undefined>;
 readonly collapsible: AttrSpec<boolean, boolean>;
 }>;
 readonly arc: ObjectNode<    {
-readonly orientation: AttrSpec<"h" | "v", "h" | "v">;
-readonly order: AttrSpec<"barycenter" | "degree" | "group" | "input", ("barycenter" | "degree" | "group" | "input") | undefined>;
+readonly orientation: EnumeratedAttrSpec<readonly ["h", "v"], false, true, false>;
+readonly order: EnumeratedAttrSpec<readonly ["input", "group", "degree", "barycenter"], false, false, false>;
 readonly nodesep: AttrSpec<number, number>;
 readonly groupsep: AttrSpec<number, number>;
-readonly sides: AttrSpec<"above" | "below" | "direction", "above" | "below" | "direction">;
+readonly sides: EnumeratedAttrSpec<readonly ["above", "below", "direction"], false, true, false>;
 readonly maxheight: AttrSpec<number, number | undefined>;
 readonly loopsize: AttrSpec<number, number>;
 }>;
 readonly hive: ObjectNode<    {
 readonly axes: AttrSpec<number, number>;
-readonly assign: AttrSpec<"degree" | "direction", "degree" | "direction">;
+readonly assign: EnumeratedAttrSpec<readonly ["degree", "direction"], false, true, false>;
 readonly startangle: AttrSpec<number, number>;
 readonly innerradius: AttrSpec<number, number>;
 readonly outerradius: AttrSpec<number, number>;
-readonly position: AttrSpec<"degree" | "value", "degree" | "value">;
+readonly position: EnumeratedAttrSpec<readonly ["degree", "value"], false, true, false>;
 }>;
 readonly labels: AttrSpec<DataArray, DataArray | undefined>;
 readonly parents: AttrSpec<DataArray, DataArray | undefined>;
-readonly hoverinfo: AttrSpec<"all" | "none" | "skip", "all" | "none" | "skip">;
+readonly hoverinfo: FlaglistAttrSpec<readonly [], readonly ["all", "none", "skip"], false, true>;
 readonly node: ObjectNode<    {
-readonly symbol: AttrSpec<((string & {}) | PrimitiveValue) | StyleFunction<(string & {}) | PrimitiveValue> | readonly ((string & {}) | PrimitiveValue)[], ((string & {}) | PrimitiveValue) | readonly ((string & {}) | PrimitiveValue)[]>;
+readonly symbol: EnumeratedAttrSpec<readonly PrimitiveValue[], true, true, true>;
 readonly group: AttrSpec<DataArray, DataArray | undefined>;
 readonly value: AttrSpec<DataArray, DataArray | undefined>;
 readonly customdata: AttrSpec<DataArray, DataArray | undefined>;
@@ -1105,18 +1107,18 @@ readonly line: ObjectNode<    {
 readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly width: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
 }>;
-readonly shape: AttrSpec<"box" | "marker", "box" | "marker">;
-readonly textposition: AttrSpec<"auto" | "bottom center" | "bottom left" | "bottom right" | "middle center" | "middle left" | "middle right" | "none" | "top center" | "top left" | "top right", "auto" | "bottom center" | "bottom left" | "bottom right" | "middle center" | "middle left" | "middle right" | "none" | "top center" | "top left" | "top right">;
+readonly shape: EnumeratedAttrSpec<readonly ["marker", "box"], false, true, false>;
+readonly textposition: EnumeratedAttrSpec<readonly ["auto", "top left", "top center", "top right", "middle left", "middle center", "middle right", "bottom left", "bottom center", "bottom right", "none"], false, true, false>;
 readonly textfont: ObjectNode<    {
 readonly family: AttrSpec<string, string | undefined>;
 readonly size: AttrSpec<number, number | undefined>;
 readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: AttrSpec<"italic" | "normal", ("italic" | "normal") | undefined>;
+readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
 readonly shadow: AttrSpec<string, string | undefined>;
 }>;
 readonly draggable: AttrSpec<boolean, boolean | undefined>;
-readonly hoverinfo: AttrSpec<"all" | "none" | "skip", "all" | "none" | "skip">;
+readonly hoverinfo: EnumeratedAttrSpec<readonly ["all", "none", "skip"], false, true, false>;
 readonly hovertemplate: AttrSpec<string, string | undefined>;
 readonly colorscale: AttrSpec<ColorScale, ColorScale | undefined>;
 readonly autocolorscale: AttrSpec<boolean, boolean | undefined>;
@@ -1132,7 +1134,7 @@ readonly label: AttrSpec<DataArray, DataArray | undefined>;
 readonly x: AttrSpec<DataArray, DataArray | undefined>;
 readonly y: AttrSpec<DataArray, DataArray | undefined>;
 readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
-readonly sizeby: AttrSpec<"degree" | "indegree" | "none" | "outdegree", "degree" | "indegree" | "none" | "outdegree">;
+readonly sizeby: EnumeratedAttrSpec<readonly ["none", "degree", "indegree", "outdegree"], false, true, false>;
 readonly sizerange: AttrSpec<[number, number], [number, number]>;
 readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 }>;
@@ -1143,7 +1145,7 @@ readonly value: AttrSpec<DataArray, DataArray | undefined>;
 readonly label: AttrSpec<DataArray, DataArray | undefined>;
 readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly width: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
-readonly widthby: AttrSpec<"none" | "value", "none" | "value">;
+readonly widthby: EnumeratedAttrSpec<readonly ["none", "value"], false, true, false>;
 readonly widthrange: AttrSpec<[number, number], [number, number]>;
 readonly dash: AttrSpec<string, string>;
 readonly secondary: ObjectNode<    {
@@ -1159,23 +1161,23 @@ readonly size: AttrSpec<number, number>;
 }>;
 readonly opacity: AttrSpec<number, number>;
 readonly bundle: ObjectNode<    {
-readonly method: AttrSpec<"auto" | "force" | "hierarchical" | "none", "auto" | "force" | "hierarchical" | "none">;
+readonly method: EnumeratedAttrSpec<readonly ["none", "auto", "hierarchical", "force"], false, true, false>;
 readonly strength: AttrSpec<number, number>;
 readonly compatibility: AttrSpec<number, number>;
 }>;
 readonly customdata: AttrSpec<DataArray, DataArray | undefined>;
-readonly hoverinfo: AttrSpec<"all" | "none" | "skip", "all" | "none" | "skip">;
+readonly hoverinfo: EnumeratedAttrSpec<readonly ["all", "none", "skip"], false, true, false>;
 readonly hovertemplate: AttrSpec<string, string | undefined>;
 }>;
 readonly highlight: ObjectNode<    {
-readonly mode: AttrSpec<"neighbors" | "none" | "path" | `neighbors+${string}` | `path+${string}`, "neighbors" | "none" | "path" | `neighbors+${string}` | `path+${string}`>;
+readonly mode: FlaglistAttrSpec<readonly ["neighbors", "path"], readonly ["none"], false, true>;
 readonly hops: AttrSpec<number, number>;
-readonly direction: AttrSpec<"both" | "in" | "out", "both" | "in" | "out">;
+readonly direction: EnumeratedAttrSpec<readonly ["both", "out", "in"], false, true, false>;
 readonly dim: AttrSpec<number, number>;
 readonly color: AttrSpec<string, string | undefined>;
 readonly nodes: AttrSpec<DataArray, DataArray | undefined>;
 readonly path: AttrSpec<[number, number], [number, number] | undefined>;
-readonly pathweight: AttrSpec<"hops" | "value", "hops" | "value">;
+readonly pathweight: EnumeratedAttrSpec<readonly ["hops", "value"], false, true, false>;
 readonly pathdirected: AttrSpec<boolean, boolean | undefined>;
 }>;
 readonly selected: ObjectNode<    {

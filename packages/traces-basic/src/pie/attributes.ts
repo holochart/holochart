@@ -3,7 +3,7 @@
  * `layout_attributes.js`. `domain` comes from the registry (the trace is in the `domain`
  * category); `name`, `opacity`, `hovertext`, `customdata`, … are common trace attributes.
  *
- * `marker.pattern` is the shared pattern fill (E8.10).
+ * `marker.pattern` is the shared pattern fill (E8.10). Slice labels support `layout.uniformtext`.
  * Deferred: `marker.pattern.path`, `automargin` (outside labels pushing the margins),
  * `texttemplatefallback` / `hovertemplatefallback`, per-slice `showlegend` / `legend` /
  * `legendrank` arrays, and the font `variant` / `textcase` / `lineposition` / `shadow` fields.

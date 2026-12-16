@@ -128,6 +128,8 @@ export type {
   ColorscaleStops,
   CommonTraceAttributes,
   Config,
+  ArrowDataset,
+  ArrowDatasetVector,
   ConfigA11y,
   ConfigEdits,
   ConfigToImageButtonOptions,
@@ -351,6 +353,21 @@ export type {
   CameraVector,
   CanonicalEvent,
   ChartDescription,
+  ChartInsights,
+  ChartView,
+  HoveredPoint,
+  TraceFacts,
+  TraceInsights,
+  SeriesFacts,
+  SeriesPoint,
+  SharesFacts,
+  BoxesFacts,
+  BinsFacts,
+  GridFacts,
+  GridCell,
+  PricesFacts,
+  ValueFacts,
+  Valued,
   ChartEventKey,
   ChartEventName,
   ChartEvents,
@@ -396,6 +413,7 @@ export type {
   Hovermode,
   HoverPoint,
   HoverQuery,
+  ExportPainter,
   ImageFormat,
   KeyboardPoint,
   KeyboardStops,
@@ -506,9 +524,9 @@ export const extendTraces = runtime.extendTraces;
 export const prependTraces = runtime.prependTraces;
 export const fromJSON = runtime.fromJSON;
 export const chartToJSON = runtime.chartToJSON;
-/** Plotly's `toImage`: render the chart in `el`, or a figure drawn offscreen, to a data URL. */
+/** Render a chart or figure to a data URL, or an array of figures to a PPTX deck. */
 export const toImage: (
-  target: HTMLElement | Figure,
+  target: HTMLElement | Figure | readonly Figure[],
   options?: ToImageOptions,
   chartOptions?: ChartOptions,
 ) => Promise<string> = runtime.toImage;
@@ -963,6 +981,12 @@ export * as express from '@mk7s/holochart-express';
 /** Web fonts for chart text (plan E8.3): `fonts.register('Inter', { regular, bold, … })`. */
 export { fonts } from '@mk7s/holochart-render';
 /**
+ * Global text settings, applied before the first chart draws text: `configureText({ useWorker:
+ * false })` under a Content Security Policy without `blob:` scripts (docs: guides/csp).
+ */
+export { configureText } from '@mk7s/holochart-render';
+export type { TextConfig } from '@mk7s/holochart-render';
+/**
  * Custom marker symbols (plan E8.11): `symbols.register('pin', { path: 'M…' })` makes `'pin'` (and
  * `'pin-open'`, …) a `marker.symbol` value.
  */
@@ -978,9 +1002,14 @@ export * as render from '@mk7s/holochart-render';
 
 export { setStatsWorkerUrl } from '@mk7s/holochart-traces-stats';
 
-export { setBasicWorkerUrl } from '@mk7s/holochart-traces-basic';
+export { prepareBasicPointIndex, setBasicWorkerUrl } from '@mk7s/holochart-traces-basic';
 
-export type { RendererHandle, ThreeWebGLBackend } from '@mk7s/holochart-render';
+export type {
+  PointIndexPreparer,
+  RendererHandle,
+  ThreeWebGLBackend,
+  VectorMarkerPath,
+} from '@mk7s/holochart-render';
 
 export { scales } from '@mk7s/holochart-core';
 export type {
@@ -993,6 +1022,10 @@ export type {
 
 export { subplots } from '@mk7s/holochart-core';
 export type { SubplotModule, SubplotRegistry } from '@mk7s/holochart-core';
+
+// Issue metadata. Explicit repair and figure guards live in their own packages.
+export { ChartError, ERRORS_URL, issueUrl } from '@mk7s/holochart-core';
+export type { IssueFix, PatchOp } from '@mk7s/holochart-core';
 
 export { coordinateSelectionContains } from '@mk7s/holochart-runtime';
 export type {

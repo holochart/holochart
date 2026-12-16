@@ -7,7 +7,7 @@
  * values, elsewhere range values (numbers, dates, category names or fractional indices). A lasso
  * is stored as a polygon `path`, `M x,y L x,y … Z`, with `_` between date and time.
  */
-import type { AxisInfo, SelectionQuery } from '../contracts.ts';
+import type { AxisInfo, PixelSelectionRegion, SelectionQuery } from '../contracts.ts';
 
 /** A defaulted `layout.selections[i]` (see core's selections schema). @experimental */
 export interface FullSelection {
@@ -45,8 +45,6 @@ function pathValue(v: number | string): string {
   return typeof v === 'string' ? v.replace(' ', '_') : String(v);
 }
 
-const COMMAND = /[MLHVZmlhvz]/;
-
 /**
  * Parse a selection polygon (`M x,y L x,y … Z`, also `H` / `V` and the relative commands for
  * numeric axes) into linear coordinates. Each `M` starts a new ring; only the first ring is used
@@ -58,7 +56,7 @@ export function parseSelectionPath(
   xaxis: Axis,
   yaxis: Axis,
 ): [number, number][] | undefined {
-  const tokens = path.trim().split(/(?=[MLHVZmlhvz])/);
+  const tokens = path.trim().split(/(?=[MLHVZ])/i);
   const out: [number, number][] = [];
   let cx = NaN;
   let cy = NaN;
@@ -67,39 +65,33 @@ export function parseSelectionPath(
     const t = token.trim();
     if (t === '') continue;
     const cmd = t.charAt(0);
-    if (!COMMAND.test(cmd)) return undefined;
+    const upper = cmd.toUpperCase();
+    if (!'MLHVZ'.includes(upper)) return undefined;
     const args = t
       .slice(1)
       .trim()
       .split(/[\s,]+/)
       .filter((a) => a !== '');
-    const upper = cmd.toUpperCase();
     const relative = cmd !== upper;
     if (upper === 'Z') continue;
     if (upper === 'M') {
       rings++;
       if (rings > 1) break;
     }
-    const step = upper === 'H' || upper === 'V' ? 1 : 2;
+    const horizontal = upper === 'H';
+    const vertical = upper === 'V';
+    const step = horizontal || vertical ? 1 : 2;
     for (let i = 0; i + step <= args.length; i += step) {
-      let x = cx;
-      let y = cy;
-      if (upper === 'H' || upper === 'V') {
-        const v = upper === 'H' ? xaxis : yaxis;
-        const l = relative ? Number(args[i]) : positionToLinear(v, args[i]);
-        if (upper === 'H') x = relative ? cx + l : l;
-        else y = relative ? cy + l : l;
-      } else if (relative) {
-        x = cx + Number(args[i]);
-        y = cy + Number(args[i + 1]);
-      } else {
-        x = positionToLinear(xaxis, args[i]);
-        y = positionToLinear(yaxis, args[i + 1]);
+      if (!vertical) {
+        const value = args[i];
+        cx = relative ? cx + Number(value) : positionToLinear(xaxis, value);
       }
-      if (!Number.isFinite(x) || !Number.isFinite(y)) return undefined;
-      cx = x;
-      cy = y;
-      out.push([x, y]);
+      if (!horizontal) {
+        const value = args[i + step - 1];
+        cy = relative ? cy + Number(value) : positionToLinear(yaxis, value);
+      }
+      if (!Number.isFinite(cx) || !Number.isFinite(cy)) return undefined;
+      out.push([cx, cy]);
     }
   }
   // A closing vertex equal to the first adds nothing.
@@ -107,6 +99,21 @@ export function parseSelectionPath(
   const last = out[out.length - 1];
   if (out.length > 1 && first && last && first[0] === last[0] && first[1] === last[1]) out.pop();
   return out.length >= 3 ? out : undefined;
+}
+
+/** The bounds and vertices of a lasso, in whichever coordinates its vertices use. */
+export function lassoRegion(polygon: readonly (readonly [number, number])[]): PixelSelectionRegion {
+  let x0 = Infinity;
+  let x1 = -Infinity;
+  let y0 = Infinity;
+  let y1 = -Infinity;
+  for (const [x, y] of polygon) {
+    x0 = Math.min(x0, x);
+    x1 = Math.max(x1, x);
+    y0 = Math.min(y0, y);
+    y1 = Math.max(y1, y);
+  }
+  return { kind: 'lasso', x: [x0, x1], y: [y0, y1], polygon };
 }
 
 /**
@@ -123,18 +130,7 @@ export function selectionQuery(
   if (sel.type === 'path') {
     if (typeof sel.path !== 'string') return undefined;
     const polygon = parseSelectionPath(sel.path, xaxis, yaxis);
-    if (!polygon) return undefined;
-    let x0 = Infinity;
-    let x1 = -Infinity;
-    let y0 = Infinity;
-    let y1 = -Infinity;
-    for (const [x, y] of polygon) {
-      x0 = Math.min(x0, x);
-      x1 = Math.max(x1, x);
-      y0 = Math.min(y0, y);
-      y1 = Math.max(y1, y);
-    }
-    return { kind: 'lasso', x: [x0, x1], y: [y0, y1], polygon };
+    return polygon ? lassoRegion(polygon) : undefined;
   }
   const xa = positionToLinear(xaxis, sel.x0);
   const xb = positionToLinear(xaxis, sel.x1);

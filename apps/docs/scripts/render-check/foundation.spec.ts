@@ -56,7 +56,7 @@ test('gallery keeps legacy query/hash links and restores filters on browser hist
   await page.locator('.hc-gallery').evaluate((el) => {
     (el as HTMLElement).dataset.historyMarker = 'mounted';
   });
-  const dialog = page.locator('dialog');
+  const dialog = page.locator('dialog.hc-gallery-dialog');
   await expect(dialog).toBeVisible();
   await expect(dialog.locator('figure')).toHaveAttribute('data-example-id', 'scatter/basic');
   await expect(page.getByRole('searchbox')).toHaveValue('basic');

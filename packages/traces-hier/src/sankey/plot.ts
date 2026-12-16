@@ -33,15 +33,16 @@ import {
   type TextPrimitive,
 } from '@mk7s/holochart-render';
 import {
-  getChart,
   type Chart,
   type ComponentPointerEvent,
+  type HoverPoint,
   type TracePlotContext,
   type TraceRenderer,
   type TraceView,
 } from '@mk7s/holochart-runtime';
 import { labelContent } from '@mk7s/holochart-traces-basic';
 import { Mesh } from 'three';
+import { chartOf } from '../hierarchy/view.ts';
 import type { SankeyCalc } from './calc.ts';
 import { SankeyDrag } from './drag.ts';
 import type { FlowParticles, FlowState } from './flow.ts';
@@ -49,7 +50,9 @@ import {
   eventPoint,
   highlightOf,
   hitTest,
+  hoverLabels,
   partHoverinfo,
+  toHoverPoints,
   traceRect,
   type SankeyHit,
 } from './hover.ts';
@@ -74,19 +77,6 @@ const LAYER = {
   text: -9.3,
 } as const;
 const orderOf = (layer: number, index: number): number => layer + Math.min(index, 999) * 1e-4;
-
-/** The chart that owns a pointer event's target (the canvas inside the chart's element). */
-function chartOf(event: ComponentPointerEvent): Chart | undefined {
-  let node = (event.native?.target ?? null) as Node | null;
-  while (node) {
-    if (typeof HTMLElement !== 'undefined' && node instanceof HTMLElement) {
-      const chart = getChart(node);
-      if (chart) return chart;
-    }
-    node = node.parentNode;
-  }
-  return undefined;
-}
 
 /** A defaulted `textfont` → the text primitive's font and color. */
 function fontOf(container: unknown): { font: TextFont; color: RGBA } {
@@ -262,6 +252,29 @@ class SankeyView implements TraceView<SankeyCalc> {
     this.#setHover(hit);
     // Hover labels come from `hoverPoints`: never consume a plain move.
     return false;
+  }
+
+  hoverPointAt(index: number, kind?: string): HoverPoint | undefined {
+    const model = this.#model;
+    const ctx = this.#ctx;
+    const hit = this.#indexedHit(index, kind);
+    if (!model || !ctx || !hit) return undefined;
+    return toHoverPoints(hoverLabels(model, hit, 'closest'), ctx.viewport.size.height)[0];
+  }
+
+  highlightHover(point: HoverPoint | undefined): void {
+    this.#setHover(point && this.#indexedHit(point.pointIndex, point.kind));
+  }
+
+  #indexedHit(index: number, kind?: string): SankeyHit | undefined {
+    const model = this.#model;
+    if (!model) return undefined;
+    const type = kind === 'link' ? 'link' : 'node';
+    const i =
+      type === 'link'
+        ? model.links.findIndex((box) => box.link.index === index)
+        : model.nodes.findIndex((box) => box.node.index === index);
+    return i < 0 ? undefined : { kind: type, i };
   }
 
   #setHover(hit: SankeyHit | undefined): void {

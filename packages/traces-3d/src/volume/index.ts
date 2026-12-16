@@ -17,7 +17,7 @@ import { useIsoWorker } from '../isosurface/preference.ts';
  */
 import type { TraceModule } from '@mk7s/holochart-runtime';
 import { coloraxisLayoutSchema } from '@mk7s/holochart-traces-basic';
-import { sceneA11y } from '../a11y-loader.ts';
+import { lazyA11y, sceneKit } from '../a11y-loader.ts';
 import { sceneCrossTraceLayout, sceneSubplotDomain } from '../scene/layout.ts';
 import { supplyTraceColoraxisDefaults, traceColorbar } from '../mesh3d/colors.ts';
 import { isoColorValues, cachedIsoColorValues, type IsoCalc } from '../isosurface/calc.ts';
@@ -25,7 +25,7 @@ import { isoHoverPoints } from '../isosurface/hover.ts';
 import { volumeAttributes } from './attributes.ts';
 import { supplyVolumeDefaults } from './defaults.ts';
 import { VolumeView } from './plot.ts';
-import { rayMarchHoverPoints } from './raymarch-hover.ts';
+import { rayMarchHoverPoints, volumeHoverItems } from './raymarch-hover.ts';
 
 export const volume: TraceModule<IsoCalc, typeof volumeAttributes.children> = {
   type: 'volume',
@@ -48,7 +48,7 @@ export const volume: TraceModule<IsoCalc, typeof volumeAttributes.children> = {
   crossTraceLayout: sceneCrossTraceLayout,
   calc: (trace, ctx) => calcIsoMaybeAsync(trace, ctx, trace['render'] !== 'raymarch'),
   plot: { create: (ctx) => new VolumeView(ctx) },
-  a11y: sceneA11y,
+  a11y: /* @__PURE__ */ lazyA11y('sceneRegions', 'volume', volumeHoverItems, ...sceneKit),
   hoverPoints: (calc, trace, query, ctx) =>
     trace['render'] === 'raymarch'
       ? rayMarchHoverPoints(calc, trace, query, ctx)

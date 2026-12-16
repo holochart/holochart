@@ -9,7 +9,7 @@ export function svgScriptExportPlugin() {
     name: 'holochart:script-svg-export',
     transform(code: string, id: string) {
       if (!SVG_FROM_IMAGE.test(id)) return;
-      for (const name of ['svg', 'pdf']) {
+      for (const name of ['svg', 'pdf', 'pptx']) {
         const boundary = new RegExp(`import\\(['"]\\./${name}\\.ts['"]\\)`, 'g');
         if (!boundary.test(code))
           throw new Error(`${name.toUpperCase()} export dynamic import changed`);
@@ -30,12 +30,15 @@ export function svgScriptRendererPlugin() {
   return {
     name: 'holochart:script-svg-renderer',
     resolveId(source: string) {
-      if (source === '@mk7s/holochart-render') return id;
+      if (source === '@mk7s/holochart-render' || source === '@mk7s/holochart-render/line-geometry')
+        return id;
     },
     load(source: string) {
       if (source === id) {
-        return `export const { MARKER_SYMBOLS, arcCount, colorAt, computeArcShape,
-          getDefaultFontURL, rectCount, rectScreenGeometry, scalarAt } = globalThis.Holochart.render;`;
+        return `export const { END_BEVEL, END_BUTT, END_ROUND, END_SQUARE, LineStep, MARKER_SYMBOLS, OWN_EPS,
+          arcCount, buildColorscaleLUT, colorAt, computeArcShape, computeSegmentFrame, dashDistance, dashPeriod,
+          getDefaultFontURL, lineCursor, patternsReady, quadReach, rectCount, rectScreenGeometry,
+          sampleColorscale, scalarAt, withPatterns, writeLinePoint, writeLineSentinel } = globalThis.Holochart.render;`;
       }
     },
   };

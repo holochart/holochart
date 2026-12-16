@@ -63,18 +63,20 @@
 
       window.addEventListener('message', (event) => {
         const message = event.data;
-        if (message?.type !== 'streamlit:render') return;
+        if (event.source !== window.parent || message?.type !== 'streamlit:render') return;
         const args = message.args ?? {};
-        const figure = figureFrom(args);
         const values = {
           config: args.config ?? {},
+          theme: args.theme ?? 'default',
+          streamlit_theme: message.theme ?? {},
+          streamlit_palettes: args.theme_palettes ?? {},
           width: args.width ?? null,
           height: args.height ?? null,
           hover_events: Boolean(args.hover_events),
         };
         if (!model) {
           model = createModel(
-            { figure, ...values },
+            { figure: figureFrom(args), ...values },
             {
               // Clicks, selections and zooms rerun the script; axis_ranges alone does not.
               onSave(keys, m) {
@@ -90,7 +92,7 @@
           // A rerun with the same figure keeps the chart (and its zoom); a new figure redraws.
           if (args.figure_key !== figureKey) {
             figureKey = args.figure_key;
-            model.update({ figure });
+            model.update({ figure: figureFrom(args) });
           }
           // Each rerun sends a new config object: redraw only when it changed.
           const { config, ...rest } = values;

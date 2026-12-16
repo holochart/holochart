@@ -585,6 +585,8 @@ describe('splom in a chart', () => {
 
   it('describes the matrix for assistive technology', async () => {
     const { c } = await chartOf(figure);
+    // The full description waits until after first paint (PL-C3); focus fills it at once.
+    c.element.dispatchEvent(new FocusEvent('focusin'));
     const text = c.element.textContent ?? '';
     expect(text).toContain('Scatter plot matrix');
     expect(text).toContain('4 samples of 3 dimensions');

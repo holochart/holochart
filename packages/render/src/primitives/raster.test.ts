@@ -30,7 +30,9 @@ const texture = (r: ReturnType<typeof createRasterPrimitive>) =>
 const vec3 = (v: unknown) => (v as Vector3).toArray();
 
 describe('device limits', () => {
-  it('draws nothing, with a warning, for pixels larger than a texture can be', () => {
+  it('draws nothing, with a warning, for pixels larger than a texture can be', async () => {
+    vi.resetModules();
+    const { createRasterPrimitive } = await import('./raster.ts');
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const ctx = { ...context(), capabilities: { maxTextureSize: 1, max3DTextureSize: 1 } };
     const r = createRasterPrimitive(ctx, { pixels: PIXELS, x0: 0, x1: 2, y0: 0, y1: 1 });

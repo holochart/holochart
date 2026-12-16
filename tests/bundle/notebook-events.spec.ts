@@ -178,6 +178,11 @@ test('binary columns render, and clicks, hovers, selections and zooms reach the 
     await page.evaluate(() => window.bridge.sent.map((m) => (m as { event: string }).event)),
   ).toContain('click');
 
+  // The pointer move preceding the click also queues hover for a later frame. Let it land
+  // before explicitly hovering another point, so the two inputs cannot race each other.
+  await expect
+    .poll(() => page.evaluate(() => window.bridge.model.get('hover_data')))
+    .toMatchObject({ points: [{ pointNumber: 1, y: 20 }] });
   await page.evaluate(() => {
     const chart = window.bridge.hc.getChart(window.bridge.host.firstElementChild as HTMLElement)!;
     chart.hover([{ curveNumber: 0, pointNumber: 2 }]);
@@ -281,6 +286,65 @@ test('in-place updates with binary buffers reach the chart and later views', asy
       }),
     )
     .toEqual([7]);
+  expect(errors).toEqual([]);
+});
+
+test('a description request returns one JSON snapshot of the updated live chart', async ({
+  page,
+}) => {
+  const errors = await serve(page);
+  await mount(page, { config: { displayModeBar: false, a11y: { dataTable: 'visible' } } });
+  await page.evaluate(async () => {
+    const { model, render, hc } = window.bridge;
+    const el = document.createElement('div');
+    document.querySelector('main')!.append(el);
+    render(model, el);
+    await hc.getChart(el.firstElementChild as HTMLElement)?.ready;
+    model.message({
+      type: 'relayout',
+      update: { 'title.text': 'Notebook values', 'xaxis.range': [1.5, 2.5] },
+    });
+    model.message({ type: 'restyle', traces: [0], update: { selectedpoints: [[1]] } });
+    model.message({ type: 'describe', request_id: 47 });
+  });
+  const replies = () =>
+    page.evaluate(() =>
+      window.bridge.sent.filter(
+        (message) => (message as { event?: string }).event === 'description',
+      ),
+    );
+  await expect.poll(replies).toEqual([
+    {
+      event: 'description',
+      data: {
+        request_id: 47,
+        value: expect.objectContaining({
+          label: expect.stringContaining('Notebook values'),
+          summary: expect.stringMatching(/scatter/i),
+          tables: expect.arrayContaining([
+            expect.objectContaining({ rows: expect.any(Array), total: 3 }),
+          ]),
+          insights: expect.objectContaining({
+            traces: expect.arrayContaining([expect.objectContaining({ trace: 0 })]),
+            view: expect.objectContaining({
+              axes: expect.arrayContaining([
+                expect.objectContaining({ id: 'x', range: [1.5, 2.5] }),
+              ]),
+              selected: [{ trace: 0, points: [1] }],
+            }),
+          }),
+        }),
+      },
+    },
+  ]);
+  expect(
+    await page.evaluate(() => {
+      const reply = window.bridge.sent.find(
+        (message) => (message as { event?: string }).event === 'description',
+      ) as { data: { value: { tables: Record<string, unknown>[] } } };
+      return reply.data.value.tables.every((table) => !Object.hasOwn(table, 'row'));
+    }),
+  ).toBe(true);
   expect(errors).toEqual([]);
 });
 

@@ -8,7 +8,6 @@ import {
   GraphLayoutWorker,
   graphLayoutWorker,
   isLayoutAbort,
-  layoutInWorker,
   setGraphWorkerUrl,
   type LayoutProgress,
   type LayoutRunInfo,
@@ -472,6 +471,8 @@ describe('without a worker', () => {
 
 describe('the shared worker of the page', () => {
   it('falls back where there is no Worker (Node), saying so once on the console', async () => {
+    vi.resetModules();
+    const { graphLayoutWorker, layoutInWorker, setGraphWorkerUrl } = await import('./client.ts');
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     setGraphWorkerUrl(null);
     const result = await layoutInWorker(graph, 'force', options);

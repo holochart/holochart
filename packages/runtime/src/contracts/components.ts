@@ -18,6 +18,7 @@ import type {
 } from '@mk7s/holochart-render';
 import type { Chart } from '../chart.ts';
 import type { CameraTarget } from '../anim/types.ts';
+import type { ExportPainter } from '../export/types.ts';
 
 /** Context for {@link TraceModule.legendIcon}. @experimental */
 export interface LegendIconContext {
@@ -187,6 +188,8 @@ export interface ComponentDrawContext {
    * optional only so contexts built by hand in tests stay valid.
    */
   readonly chart?: Chart;
+  /** True while drawing a disposable chart for image export. */
+  readonly exporting?: boolean;
   /** The defaulted config (modebar options, `staticPlot`, …). Always set by the runtime. */
   readonly fullConfig?: FullConfig;
   /**
@@ -280,7 +283,7 @@ export interface ComponentPointerEvent {
   altKey: boolean;
   ctrlKey: boolean;
   metaKey: boolean;
-  /** The DOM event (absent for `click` / `dblclick`, which the runtime synthesizes). */
+  /** The DOM event behind the gesture, when present. */
   native: Event | undefined;
   /**
    * Set by a component on a `move` to choose the cursor (e.g. `'pointer'`). A view that returns
@@ -325,6 +328,8 @@ export interface ComponentUpdatePlan {
 export interface ComponentView {
   update(ctx: ComponentDrawContext, plan: ComponentUpdatePlan): void;
   dispose?(): void;
+  /** DOM layers this view draws into image exports. */
+  exportPainters?(): readonly ExportPainter[];
   /**
    * Pointer hook (M1 wave 2): the runtime offers every pointer event to component views first —
    * topmost (last drawn) first — and only runs its own hover / zoom / pan / selection when none
@@ -353,6 +358,8 @@ export interface ComponentView {
    * Plotly keeps no `layout.selections` for these subplots.
    */
   selectArea?(x: number, y: number): SelectArea | undefined;
+  /** The live coordinates of a named subplot, for data-anchored objects. @experimental */
+  coordinateFrame?(subplot: string): CoordinateFrame | undefined;
   /**
    * Camera animation (E7.5, `chart.animateCamera`): move the camera of the view's subplot
    * `run.subplot` (default: its first) to `camera` with `run`'s duration and easing, resolving
@@ -449,6 +456,8 @@ export interface ComponentModule extends CoreComponentModule {
   /** Draw order among components (lower first; ties keep registration order). Default 0. */
   readonly order?: number;
   pushMargin?(ctx: ComponentLayoutContext): readonly MarginPush[] | MarginPush | undefined;
+  /** Depth in pixels of an axis's inside tick labels. @internal */
+  insideLabelDepth?(axis: AxisInfo, size: { width: number; height: number }): number;
   /**
    * Autorange contributions, by axis id (`'x'`, `'y2'`), merged with the traces' extremes: e.g.
    * data-referenced shapes (Plotly's `shapes/calc_autorange.js`). Called on every autorange pass;

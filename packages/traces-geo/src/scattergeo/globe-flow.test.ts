@@ -3,7 +3,7 @@
  * `scattergeo` line, in one 3D marker set under the globe.
  */
 import { loadLinesMarkers3D, type Markers3D, type Viewport } from '@mk7s/holochart-render';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadGlobe } from '../geo/globe-loader.ts';
 import { layoutFigure, plotContext, type LaidOutFigure } from './__testing__/figure.ts';
 import { flowStyle, measureRuns, pointAlong, type FlowRuns } from './globe-flow.ts';
@@ -82,10 +82,12 @@ describe('line.flow on a globe', () => {
     const f = figure({ line: { flow: { count: 4, trail: 2, time: 1 } } });
     const h = plotContext(f, 0, { real: true });
     scattergeo.plot!.create(h.ctx);
-    // Let the lazy chunks load and the view draw again.
-    for (let i = 0; i < 5; i++) await new Promise((r) => setTimeout(r, 0));
-    const markers = [...h.added.keys()].filter((p) => p instanceof m3d.Markers3D) as Markers3D[];
-    expect(markers).toHaveLength(1);
+    // Wait for the draw triggered by the lazy imports, not a fixed number of event-loop turns.
+    const markers = await vi.waitFor(() => {
+      const found = [...h.added.keys()].filter((p): p is Markers3D => p instanceof m3d.Markers3D);
+      expect(found).toHaveLength(1);
+      return found;
+    });
     const viewport = h.viewports.get('geo-globe') as unknown as Viewport;
     expect(h.added.get(markers[0]!)).toBe(viewport);
     // Parented under the globe, as the line is.

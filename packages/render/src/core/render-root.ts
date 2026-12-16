@@ -588,11 +588,7 @@ export class RenderRoot implements ViewportHost {
       // A viewport pass (presentation effects) needs three.js' WebGL renderer.
       const pass = vp.pass;
       if (pass && (renderer as { isWebGLRenderer?: boolean }).isWebGLRenderer) {
-        pass.render(
-          { backend: 'three-webgl', renderer: renderer as unknown as NativeRenderer },
-          vp,
-          gl,
-        );
+        pass.render(this.three, vp, gl);
       } else renderer.render(vp.scene, vp.camera);
     }
     renderer.setScissorTest(false);
@@ -660,11 +656,17 @@ export class RenderRoot implements ViewportHost {
     // three.js calls preventDefault() itself, which is what allows the context to be restored.
     this.#contextLost = true;
     this.#syncPaused();
-    // Three replaces its buffer cache on restore but leaves the old geometry dispose listeners
-    // attached. Clean up the owned, dynamically resized geometries while deleting the lost GL
-    // handles is still a no-op. Their CPU attributes stay intact for the next upload.
+    // Three replaces its buffer cache on restore while geometries retain the old dispose
+    // listeners. Release the registered primitives' buffers while the context is lost. Their
+    // CPU attributes stay intact for the next upload. Geometry added directly to the scene
+    // keeps its caller-managed lifecycle unless it explicitly opts into release on loss.
     const geometries = new Set<BufferGeometry>();
     for (const viewport of this.#viewports) {
+      for (const primitive of viewport.primitives) {
+        primitive.object.traverse((object: Object3D & { geometry?: BufferGeometry }) => {
+          if (object.geometry?.isBufferGeometry) geometries.add(object.geometry);
+        });
+      }
       viewport.scene.traverse((object: Object3D & { geometry?: BufferGeometry }) => {
         const geometry = object.geometry;
         if (geometry?.isBufferGeometry && geometry.userData['holochartReleaseOnContextLoss']) {

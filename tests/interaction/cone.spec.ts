@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { events, openInteraction, waitForEvent } from './helpers.ts';
+import { press, tabIntoChart } from './keyboard-helpers.ts';
 
 /**
  * `cone` hover on `_dev/interaction-cone` (plan E14.5, E20.4), after plotly.js `cone/convert.js`
@@ -77,4 +78,43 @@ test('hovertemplate reads u, v, w and norm', async ({ page }) => {
   await page.mouse.move(at.x, at.y);
   await expect(labels(page)).toHaveCount(1);
   await expect(labels(page).first()).toHaveText('1/0/0 |1.00| 0');
+});
+
+test('cone keyboard stops read the norm, components and custom hover text', async ({ page }) => {
+  await tabIntoChart(page);
+  expect(await press(page, 'ArrowRight')).toBe(
+    'default: x: 0, y: 0, z: 0, norm: 1.00, point 1 of 3.',
+  );
+  expect(await press(page, 'End')).toBe('default: x: 4, y: 0, z: 0, norm: 3.00, point 3 of 3.');
+  expect(await press(page, 'PageDown')).toBe(
+    'all: x: 0, y: 0, z: 0, u: 1, v: 0, w: 0, norm: 1.00, first, point 1 of 3.',
+  );
+  expect(await press(page, 'PageDown')).toBe('template: 1/0/0 |1.00| 0, point 1 of 3.');
+});
+
+test('cone keyboard stops skip missing and zero vectors', async ({ page }) => {
+  await page.evaluate(async () => {
+    const { chart } = (
+      window as unknown as {
+        __interaction: { chart: { react(figure: object): Promise<unknown> } };
+      }
+    ).__interaction;
+    await chart.react({
+      data: [
+        {
+          type: 'cone',
+          name: 'Wind',
+          x: [0, 1, 2, 3],
+          y: [0, 0, 0, 0],
+          z: [0, 0, 0, 0],
+          u: [1, 0, null, 2],
+          v: [0, 0, 1, 0],
+          w: [0, 0, 0, 0],
+        },
+      ],
+    });
+  });
+  await tabIntoChart(page);
+  expect(await press(page, 'ArrowRight')).toBe('Wind: x: 0, y: 0, z: 0, norm: 1.00, point 1 of 2.');
+  expect(await press(page, 'ArrowRight')).toBe('Wind: x: 3, y: 0, z: 0, norm: 2.00, point 2 of 2.');
 });

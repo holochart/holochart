@@ -30,7 +30,7 @@ export default async function teardown(config: FullConfig): Promise<void> {
         .map((f) => JSON.parse(readFileSync(path.join(dir, f), 'utf8')) as GalleryRecord)
     : [];
   if (records.length === 0) {
-    console.log('gallery: no records (did every test fail?); manifest left unchanged.');
+    console.log('gallery: no thumbnail records; manifest left unchanged.');
     return;
   }
   const manifest = migrateManifest(

@@ -23,7 +23,7 @@ import { entrySubplots, isMultiSubplot } from '../multi-subplot.ts';
 import { traceAttr, type FxSettings } from '../fx/settings.ts';
 import { domainOf } from './calc.ts';
 import { linked, componentExtremes } from './axis-layout.ts';
-import { reportedRange, dataTransform, resolveAxisRange } from '../axes.ts';
+import { axisLimits, setAxisRange, resolveAxisRange } from '../axes.ts';
 import { plotContext, componentContext } from './views.ts';
 import { TRANSFORM_ONLY, TICKS_ONLY } from './update-plan.ts';
 import { schedule } from './scheduler.ts';
@@ -146,7 +146,7 @@ export function interactionHost(
     fullLayout: () => runtime.full?.fullLayout,
     traceCount: () => runtime.full?.fullData.length ?? 0,
     isFixed: (axis) => isFixed(runtime, axis),
-    limits: (axis) => limits(runtime, axis),
+    limits: axisLimits,
     dispatch: (event, only) => dispatchPointer(runtime, event, only),
     drawShape: (gesture) => {
       for (const slot of runtime.componentOrder)
@@ -216,6 +216,7 @@ export function entries(runtime: ChartState, subplotId: string): readonly HoverE
           xaxis: subplot.xaxis,
           yaxis: subplot.yaxis,
           transform: subplot.transform,
+          refreshHover: () => runtime.chart.refreshHover(),
         };
         list.push({
           index,
@@ -226,6 +227,7 @@ export function entries(runtime: ChartState, subplotId: string): readonly HoverE
           subplot,
           rect: subplot.rect,
           ctx: withCoordinateFrame(context, module.coordinateFrame?.(slot.calc, trace, context)),
+          slot,
           skip: traceAttr(trace, input, 'hoverinfo') === 'skip',
         });
         map.set(subplot.id, list);
@@ -273,6 +275,7 @@ export function domainEntries(runtime: ChartState): DomainHover {
         subplot: undefined,
         rect,
         ctx: withCoordinateFrame(context, module.coordinateFrame?.(slot.calc, trace, context)),
+        slot,
         skip: traceAttr(trace, input, 'hoverinfo') === 'skip',
       });
     });
@@ -330,19 +333,6 @@ export function isFixed(runtime: ChartState, axis: AxisInfo): boolean {
   return axis.full.fixedrange === true;
 }
 
-/** `minallowed` / `maxallowed` in linear coordinates. */
-export function limits(
-  runtime: ChartState,
-  axis: AxisInfo,
-): readonly [number | undefined, number | undefined] {
-  const toL = (v: unknown): number | undefined => {
-    if (v === undefined || v === null) return undefined;
-    const l = axis.scale.r2l(v);
-    return Number.isFinite(l) ? l : undefined;
-  };
-  return [toL(axis.full.minallowed), toL(axis.full.maxallowed)];
-}
-
 /**
  * Show new axis ranges now, without a pipeline run (drag / wheel previews, plan E6.2): scales and
  * transforms change, traces get transform-only updates (uniforms), components redraw ticks. The
@@ -356,15 +346,13 @@ export function previewRanges(
   const root = runtime.root;
   if (!full || !root) return;
   const ranges = linked(runtime, requested);
-  for (const [id, [r0, r1]] of ranges) {
+  for (const [id, range] of ranges) {
     const axis = runtime.axes.get(id);
-    if (!axis) continue;
-    axis.scale.setRange(r0, r1);
-    axis.full.range = reportedRange(axis.scale, r0, r1);
+    if (axis) setAxisRange(axis, range);
   }
   for (const sp of runtime.subplots.values()) {
     if (!ranges.has(sp.xaxis.id) && !ranges.has(sp.yaxis.id)) continue;
-    sp.transform = dataTransform(sp.xaxis.scale, sp.yaxis.scale);
+    sp.updateTransform();
     full.fullData.forEach((trace, i) => {
       const slot = runtime.traces[i];
       if (!slot?.view || slot.viewport !== sp.viewport) return;

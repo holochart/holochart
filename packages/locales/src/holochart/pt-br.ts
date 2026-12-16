@@ -7,6 +7,9 @@
  */
 export const holochartPtBR: Readonly<Record<string, string>> = {
   // UI labels.
+  'Copy chart image': 'Copiar imagem do gráfico',
+  'Download plotted data as CSV': 'Baixar dados do gráfico em CSV',
+  Share: 'Compartilhar',
   Legend: 'Legenda',
   'Chart data: arrow keys move between points, + and - zoom':
     'Dados do gráfico: teclas de seta para mover entre os pontos, + e - para ajustar o zoom',

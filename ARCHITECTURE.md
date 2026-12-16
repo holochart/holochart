@@ -1,15 +1,18 @@
 # Holochart Architecture
 
 This is a summary of the architecture. The original design, with every epic and story, is in
-[plan.md](plan.md) (sections 3 to 6). Decisions and their reasoning are recorded as ADRs in
+[plan.md](docs/planning/archive/plan.md) (sections 3 to 6; archived, see the
+[planning index](docs/planning/README.md)). Decisions and their reasoning are recorded as ADRs in
 [docs/adr/](docs/adr/); the index is at the end of this file.
+Working rules for coding agents (checks, generated files, package boundaries) are in
+[AGENTS.md](AGENTS.md) and each package's `AGENTS.md`.
 
 Holochart is in alpha: `0.1.0-alpha.0` is on npm. Everything below describes code that exists
 unless a row or sentence says "planned"; planned work is ordered in [backlogv2.md](backlogv2.md).
 
 ## Guiding principles
 
-Summarized from [plan.md section 3](plan.md#3-guiding-principles):
+Summarized from [plan.md section 3](docs/planning/archive/plan.md#3-guiding-principles):
 
 1. **Schema is the source of truth.** Each attribute is declared once (type, default, validation,
    edit type, description); TS types, validators, defaults, and docs are generated from it.
@@ -47,7 +50,7 @@ accessors such as `(d, i) => color` are allowed but marked non-serializable, wit
 
 ## Monorepo layout
 
-See [plan.md section 4.1](plan.md#41-monorepo-layout). pnpm workspaces plus Turborepo; package
+See [plan.md section 4.1](docs/planning/archive/plan.md#41-monorepo-layout). pnpm workspaces plus Turborepo; package
 names are `@mk7s/holochart` and `@mk7s/holochart-*`
 ([ADR-017](docs/adr/017-mk7s-npm-scope.md)).
 
@@ -88,7 +91,7 @@ names are `@mk7s/holochart` and `@mk7s/holochart-*`
 
 ## Rendering pipeline
 
-See [plan.md section 4.2](plan.md#42-the-rendering-pipeline).
+See [plan.md section 4.2](docs/planning/archive/plan.md#42-the-rendering-pipeline).
 
 ```mermaid
 flowchart LR
@@ -161,7 +164,7 @@ slices. Graph layout uses that host; the other algorithm migrations remain open 
 
 ## Coordinate systems
 
-See [plan.md section 4.3](plan.md#43-coordinate-systems).
+See [plan.md section 4.3](docs/planning/archive/plan.md#43-coordinate-systems).
 
 | Space              | Description                                                      | Used by                              |
 | ------------------ | ---------------------------------------------------------------- | ------------------------------------ |
@@ -203,7 +206,7 @@ change in any release until the plugin API is frozen (backlogv2 V2-B8).
 
 ## Technology stack
 
-See [plan.md section 5](plan.md#5-technology-stack).
+See [plan.md section 5](docs/planning/archive/plan.md#5-technology-stack).
 
 | Concern         | Choice                                                                                                                                                                                            |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

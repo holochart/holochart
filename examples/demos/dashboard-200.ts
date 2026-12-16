@@ -64,20 +64,17 @@ export function run(el: HTMLElement): ExampleHandle {
       y[k] = price;
     }
     prices.push(price);
-    const chart = createChart(
-      cell,
-      {
-        data: [{ type: 'scatter', mode: 'lines', x, y, line: { width: 1.5 }, hoverinfo: 'y' }],
-        layout: {
-          title: { text: `Ticker ${String(i + 1).padStart(3, '0')}`, font: { size: 12 } },
-          margin: { l: 36, r: 8, t: 26, b: 20 },
-          showlegend: false,
-          xaxis: { showticklabels: false },
-          yaxis: { tickfont: { size: 9 } },
-        },
-        config: { responsive: true, displayModeBar: false },
+    const chart = createChart(cell, {
+      data: [{ type: 'scatter', mode: 'lines', x, y, line: { width: 1.5 }, hoverinfo: 'y' }],
+      layout: {
+        title: { text: `Ticker ${String(i + 1).padStart(3, '0')}`, font: { size: 12 } },
+        margin: { l: 36, r: 8, t: 26, b: 20 },
+        showlegend: false,
+        xaxis: { showticklabels: false },
+        yaxis: { tickfont: { size: 9 } },
       },
-    );
+      config: { responsive: true, displayModeBar: false },
+    });
     chart.on('afterrender', () => (lastDraw[i] = performance.now()));
     charts.push(chart);
     streams.push(streamTrace(chart, 0, { maxPoints: POINTS }));

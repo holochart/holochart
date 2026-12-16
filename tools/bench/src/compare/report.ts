@@ -35,6 +35,8 @@ export interface ScenarioReport {
   title: string;
   libraries: LibraryRuns[];
   skipped: Partial<Record<LibraryId, string>>;
+  /** Requested stream duration, including any scenario or command-line override. */
+  streamMs?: number;
 }
 
 export interface CompareReport {
@@ -59,7 +61,9 @@ export interface Summary {
   dragSettleMs: number | null;
   wheelFps: number | null;
   wheelSettleMs: number | null;
+  hoverMs: number | null;
   streamFps: number | null;
+  streamSamples: number | null;
   appendMs: number | null;
   scrollFps: number | null;
   scrollP95Ms: number | null;
@@ -94,7 +98,9 @@ export function summarize(runs: readonly (RunResult | RunFailure)[]): Summary {
     dragSettleMs: median(ok.map((r) => r.dragSettleMs)),
     wheelFps: median(ok.map((r) => r.wheel?.fps)),
     wheelSettleMs: median(ok.map((r) => r.wheelSettleMs)),
+    hoverMs: median(ok.map((r) => median(r.hover?.samplesMs ?? []))),
     streamFps: median(ok.map((r) => r.stream?.frames.fps)),
+    streamSamples: median(ok.map((r) => r.stream?.samples)),
     appendMs: median(ok.map((r) => r.stream?.appendMs.p50)),
     scrollFps: median(ok.map((r) => r.scroll?.fps)),
     scrollP95Ms: median(ok.map((r) => r.scroll?.frameMs.p95)),
@@ -125,6 +131,7 @@ const METRICS: readonly Metric[] = [
     gap: 30,
   },
   { key: 'wheelFps', label: 'wheel-zoom fps', better: 'higher', unit: 'fps', ratio: 1.05, gap: 3 },
+  { key: 'hoverMs', label: 'hover event latency', better: 'lower', unit: 'ms', ratio: 1.1, gap: 1 },
   {
     key: 'wheelSettleMs',
     label: 'settle after wheel',
@@ -252,7 +259,7 @@ export function renderMarkdown(report: CompareReport): string {
     out.push(`| ${LIBRARY_LABELS[id]} | ${report.versions[id]} |`);
   }
   out.push(
-    `| Runs | ${report.settings.runs} per library and scenario (medians below), each in a fresh browser; drag ${report.settings.dragMs} ms, wheel ${report.settings.wheelMs} ms, stream ${report.settings.streamMs} ms |`,
+    `| Runs | ${report.settings.runs} per library and scenario (medians below), each in a fresh browser; drag ${report.settings.dragMs} ms, wheel ${report.settings.wheelMs} ms, default stream ${report.settings.streamMs} ms |`,
   );
   out.push('');
 
@@ -301,14 +308,17 @@ export function renderMarkdown(report: CompareReport): string {
   for (const scenario of report.scenarios) {
     out.push(`### ${scenario.title}`);
     out.push('');
-    const stream = scenario.libraries.some((l) =>
-      l.runs.some((r) => !isFailure(r) && r.stream !== null),
-    );
+    const stream =
+      scenario.streamMs !== undefined ||
+      scenario.libraries.some((l) => l.runs.some((r) => !isFailure(r) && r.stream !== null));
     const dashboard = scenario.id.startsWith('dashboard');
     if (stream) {
+      if (scenario.streamMs !== undefined) {
+        out.push(`Requested duration is ${scenario.streamMs / 1000} s.`, '');
+      }
       out.push(
-        '| Library | First draw | Streaming fps | Append call p50 | JS heap |',
-        '| --- | --- | --- | --- | --- |',
+        '| Library | First draw | Streaming fps | Samples | Append call p50 | JS heap |',
+        '| --- | --- | --- | --- | --- | --- |',
       );
     } else if (dashboard) {
       out.push(
@@ -325,14 +335,14 @@ export function renderMarkdown(report: CompareReport): string {
       const s = summarize(lib.runs);
       const name = LIBRARY_LABELS[lib.library];
       if (s.ok === 0) {
-        const cols = stream ? 4 : dashboard ? 4 : 6;
+        const cols = stream ? 5 : dashboard ? 4 : 6;
         out.push(`| ${name} | did not finish: ${s.error ?? 'no result'} ${'| '.repeat(cols - 1)}|`);
         continue;
       }
       const flag = s.failed ? ` (${s.failed} of ${s.ok + s.failed} runs failed)` : '';
       if (stream) {
         out.push(
-          `| ${name}${flag} | ${cell(s, 'firstDrawMs', 'ms')} | ${cell(s, 'streamFps', 'fps')} | ${cell(s, 'appendMs', 'ms')} | ${cell(s, 'heapMB', 'MB')} |`,
+          `| ${name}${flag} | ${cell(s, 'firstDrawMs', 'ms')} | ${cell(s, 'streamFps', 'fps')} | ${cell(s, 'streamSamples', '')} | ${cell(s, 'appendMs', 'ms')} | ${cell(s, 'heapMB', 'MB')} |`,
         );
       } else if (dashboard) {
         out.push(
@@ -348,13 +358,58 @@ export function renderMarkdown(report: CompareReport): string {
       out.push('');
       out.push(`Not run: ${LIBRARY_LABELS[lib as LibraryId]}. ${reason}`);
     }
+    const hoverRows = scenario.libraries.flatMap(({ library, runs }) => {
+      const hover = runs.flatMap((run) => (!isFailure(run) && run.hover ? [run.hover] : []));
+      if (hover.length === 0) return [];
+      const hits = hover.reduce((n, run) => n + run.samplesMs.length, 0);
+      const attempts = hover.reduce((n, run) => n + run.attempts, 0);
+      const startup = median(hover.map((run) => run.firstResponseMs));
+      return [
+        `| ${LIBRARY_LABELS[library]} | ${cell(summarize(runs), 'hoverMs', 'ms')} | ${hits} / ${attempts} | ${startup === null ? '—' : `${startup.toFixed(2)} ms`} |`,
+      ];
+    });
+    if (hoverRows.length) {
+      out.push(
+        '',
+        'Hover latency measures from pointer dispatch to the chart hover event. Probes target initial data positions, visible colored marks in 3D scenes, or the first chart on a dashboard. First response includes startup and pointer retries. D3 emits the event after hit testing without drawing a tooltip.',
+        '',
+        '| Library | Warm hover event latency | Warm probes answered | First hover response |',
+        '| --- | --- | --- | --- |',
+        ...hoverRows,
+      );
+    }
+    const gpuRows = scenario.libraries.flatMap(({ library, runs }) => {
+      const measured = runs.flatMap((run) =>
+        !isFailure(run) && run.gpuMemory ? [run.gpuMemory] : [],
+      );
+      const regions = new Set(measured.flatMap((run) => Object.keys(run)));
+      return [...regions].sort().flatMap((region) => {
+        const values = measured.flatMap((run) => (run[region] ? [run[region]] : []));
+        if (!values.some(({ beforeBytes, firstDrawBytes }) => beforeBytes || firstDrawBytes))
+          return [];
+        const mib = (bytes: number[]) => `${(median(bytes)! / 2 ** 20).toFixed(2)} MiB`;
+        return [
+          `| ${LIBRARY_LABELS[library]} | ${region} | ${mib(values.map((r) => r.beforeBytes))} | ${mib(values.map((r) => r.firstDrawBytes))} | ${mib(values.map((r) => r.firstDrawBytes - r.beforeBytes))} |`,
+        ];
+      });
+    });
+    if (gpuRows.length) {
+      out.push(
+        '',
+        'Linux DRM resident buffer memory for the browser GPU process includes its compositor and driver buffers. Change is the median difference within each run.',
+        '',
+        '| Library | DRM region | Before draw | First draw | Change |',
+        '| --- | --- | --- | --- | --- |',
+        ...gpuRows,
+      );
+    }
     out.push('');
   }
 
   out.push('## Not measured yet');
   out.push('');
   out.push(
-    '- Hover latency, selection, and memory on the GPU.\n' +
+    '- Hover latency for chart families without event probes, selection, and GPU memory where the driver does not expose resident buffer counters.\n' +
       '- Machines other than this one: an integrated-graphics laptop and a phone (backlogv3 V3-W1).\n' +
       '- ECharts and Chart.js, which the "Why Holochart" feature matrix compares without numbers.',
   );

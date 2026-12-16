@@ -64,4 +64,4 @@ numbers below are not version numbers: all packages share one version, which sta
 
 Projected maps, network graphs and the Python bridge were planned for after 1.0 and were built
 ahead of it. The original plan, with every epic and story, is in
-[plan.md](https://github.com/holochart/holochart/blob/main/plan.md).
+[plan.md](https://github.com/holochart/holochart/blob/main/docs/planning/archive/plan.md).

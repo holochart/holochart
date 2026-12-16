@@ -6,6 +6,7 @@ export const MIME = {
   webp: 'image/webp',
   svg: 'image/svg+xml',
   pdf: 'application/pdf',
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
 } satisfies Record<ImageFormat, string>;
 
 export function isFormat(value: string): value is ImageFormat {

@@ -20,13 +20,13 @@ Not published to `docs/perf`.
 
 **Main thread during a drag, default config (`worker: false`).**
 
-| Scenario            | Drag fps | Idle | Holochart JS | Native WebGL calls |
-| ------------------- | -------- | ---- | ------------ | ------------------ |
-| heatmap, 1000²      | 58       | 86%  | 6%           | < 1%               |
-| line, 1M            | 58       | 77%  | 13%          | ~1.4%              |
-| scatter, 1M         | 58       | 69%  | 20%          | < 1%               |
-| scatter, 10M        | 55       | 1%   | 89%          | < 1%               |
-| scatter, 10M, `aggregate: 'auto'` | 58 | 1% | 90%    | < 1%               |
+| Scenario                          | Drag fps | Idle | Holochart JS | Native WebGL calls |
+| --------------------------------- | -------- | ---- | ------------ | ------------------ |
+| heatmap, 1000²                    | 58       | 86%  | 6%           | < 1%               |
+| line, 1M                          | 58       | 77%  | 13%          | ~1.4%              |
+| scatter, 1M                       | 58       | 69%  | 20%          | < 1%               |
+| scatter, 10M                      | 55       | 1%   | 89%          | < 1%               |
+| scatter, 10M, `aggregate: 'auto'` | 58       | 1%   | 90%          | < 1%               |
 
 At 10M points, 2.9 s of the 3.2 s goes to one thing. That is the hover index
 (`render/src/picking/point-index-steps.ts`, `hilbert.ts`, flatbush), built in 8 ms slices on
@@ -52,6 +52,7 @@ so the drop needs a rerun before anyone relies on it.
    `ownerDocument`. It would also keep only rendering work off the page, which the table
    shows is already small. V3-S5 stays parked, and is reopened only if a profile shows GL
    submission above about 25% of a frame.
+
 2. **Move the remaining heavy JavaScript to the workers that already exist.** The one hot spot
    measured is the hover index of traces of 1M points or more. Build it in the scatter worker
    whenever workers are available, independently of whether the calc runs there. Fall back to

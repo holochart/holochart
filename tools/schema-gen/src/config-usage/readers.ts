@@ -21,11 +21,11 @@ const image = (read: string) => [
   components('modebar/actions', 'chart.fullConfig.toImageButtonOptions'),
   components('modebar/actions', `o.${read}`),
 ];
-const annotation = (argument: string): ReadWitness[] => [
-  components('annotations/annotations', 'cfg.edits[key]'),
+const edit = (file: string, argument: string): ReadWitness[] => [
+  components('shared/editing', 'config.edits[key]'),
   {
-    file: 'packages/components/src/annotations/annotations.ts',
-    call: { name: 'canEdit', argument },
+    file: `packages/components/src/${file}.ts`,
+    call: { name: 'editEnabled', argument },
   },
 ];
 
@@ -33,6 +33,7 @@ export const CONFIG_READERS: Readonly<Record<string, readonly ReadWitness[]>> = 
   responsive: [mount('responsive')],
   staticPlot: [mount('staticPlot')],
   displayModeBar: [components('modebar/modebar', 'config.displayModeBar')],
+  shareable: [components('modebar/buttons', 'input.config.shareable')],
   modeBarButtonsToRemove: [components('modebar/buttons', 'input.config.modeBarButtonsToRemove')],
   modeBarButtonsToAdd: [components('modebar/buttons', 'input.config.modeBarButtonsToAdd')],
   scrollZoom: [runtime('fx/settings', 'config.scrollZoom')],
@@ -41,10 +42,17 @@ export const CONFIG_READERS: Readonly<Record<string, readonly ReadWitness[]>> = 
   ],
   doubleClick: [runtime('fx/settings', 'config.doubleClick')],
   doubleClickDelay: [runtime('fx/settings', 'config.doubleClickDelay')],
-  editable: [components('annotations/annotations', 'cfg.editable')],
-  'edits.annotationPosition': annotation('annotationPosition'),
-  'edits.annotationTail': annotation('annotationTail'),
-  'edits.shapePosition': [components('shapes/shapes', 'cfg.edits.shapePosition')],
+  editable: [components('shared/editing', 'config.editable')],
+  'edits.annotationPosition': edit('annotations/annotations', 'annotationPosition'),
+  'edits.annotationTail': edit('annotations/annotations', 'annotationTail'),
+  'edits.annotationText': edit('annotations/annotations', 'annotationText'),
+  'edits.axisTitleText': edit('axes/axes', 'axisTitleText'),
+  'edits.colorbarTitleText': edit('colorbar/view', 'colorbarTitleText'),
+  'edits.colorbarPosition': edit('colorbar/view', 'colorbarPosition'),
+  'edits.legendText': edit('legend/view', 'legendText'),
+  'edits.legendPosition': edit('legend/view', 'legendPosition'),
+  'edits.shapePosition': edit('shapes/view', 'shapePosition'),
+  'edits.titleText': edit('title/title', 'titleText'),
   locale: [defaults('locale')],
   locales: [defaults('locales')],
   ariaLabel: [runtime('a11y/describe', 'input.fullConfig.ariaLabel')],
@@ -67,6 +75,10 @@ export const CONFIG_READERS: Readonly<Record<string, readonly ReadWitness[]>> = 
   worker: [runtime('pipeline/run', 'runtime.full.fullConfig.worker')],
   renderHover: [runtime('pipeline/interaction', 'runtime.figure.config.renderHover')],
   strict: [defaults('strict')],
+  untrusted: [runtime('pipeline/run', 'figure.config.untrusted')],
+  allowedOrigins: [
+    { file: 'packages/core/src/untrusted/untrusted.ts', read: 'config.allowedOrigins' },
+  ],
   debug: [
     runtime('pipeline/update-plan', 'config.debug'),
     {

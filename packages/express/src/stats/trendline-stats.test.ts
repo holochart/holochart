@@ -226,6 +226,11 @@ describe('rolling / expanding (pandas)', () => {
     expect(offsetMs('12h')).toBe(12 * 3_600_000);
     expect(offsetMs('min')).toBe(60_000);
     expect(() => offsetMs('1M')).toThrow(/fixed time span/);
+    expect(offsetMs(' 1.5 h ')).toBe(1.5 * 3_600_000);
+    // Linear on whitespace without a number (code scanning `js/polynomial-redos`).
+    const start = performance.now();
+    expect(() => offsetMs(`${' '.repeat(100_000)}x`)).toThrow(/fixed time span/);
+    expect(performance.now() - start).toBeLessThan(1000);
     expect(() => rolling([1], { window: '2D' })).toThrow(/dates/);
   });
 

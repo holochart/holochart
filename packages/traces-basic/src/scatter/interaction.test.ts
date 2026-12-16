@@ -6,7 +6,10 @@ import {
   type HoverQuery,
 } from '@mk7s/holochart-runtime';
 import { describe, expect, it } from 'vitest';
+import { DENSITY_PAGE_THRESHOLD } from './density-loader.ts';
 import { scatter, type ScatterCalc } from './index.ts';
+import { scatterSelectPoints } from './interaction.ts';
+import { prepareScatterInteraction } from './preparation.ts';
 import { backgroundIndex, BACKGROUND_INDEX_MIN } from './spatial.ts';
 
 const registry = createChartRegistry().register(scatter);
@@ -39,6 +42,27 @@ function query(
 }
 
 describe('scatter hover over a huge trace (V3-S1)', () => {
+  it('does not build a full point index for the paged density view', () => {
+    const { trace, calc, ctx } = setup({
+      x: [0, 1],
+      y: [0, 1],
+      mode: 'markers',
+      marker: { aggregate: 'auto' },
+    });
+    const paged = { ...calc, length: DENSITY_PAGE_THRESHOLD + 1 };
+    expect(
+      prepareScatterInteraction(
+        paged,
+        trace,
+        { worker: true, fullLayout: ctx.fullLayout, xaxis: ctx.xaxis, yaxis: ctx.yaxis, index: 0 },
+        { calc: true, plot: true, style: true, transform: true },
+      ),
+    ).toBeUndefined();
+    expect(scatter.hoverPoints!(paged, trace, query(0, 0), ctx)).toEqual([]);
+    expect(scatter.hoverPoints!(paged, trace, query(0, 0, 'x'), ctx)).toEqual([]);
+    expect(scatterSelectPoints(paged, trace, { kind: 'rect', x: [0, 2], y: [0, 2] })).toEqual([]);
+    expect(backgroundIndex(paged)).toBeUndefined();
+  });
   it('builds the index in the background instead of blocking the first hover', async () => {
     const n = BACKGROUND_INDEX_MIN;
     const x = Float64Array.from({ length: n }, (_, i) => i % 1000);

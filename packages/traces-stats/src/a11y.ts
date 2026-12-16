@@ -7,9 +7,9 @@
  *   along the position axis like bars.
  * - `box`, `violin`: one stop per box, showing and announcing every statistic of it (max, q3,
  *   median, q1, min, with fences and the mean when drawn), visited along the position axis.
- * - Grids ({@link grid}: `heatmap`, `contour`, `histogram2d`, `histogram2dcontour`): a cell
- *   cursor over the cells in view. ← / → move along the row, ↑ / ↓ along the column, Home / End
- *   to the ends of the row. The cells are built on demand, so a grid of millions costs nothing.
+ * - Grids ({@link grid}: `heatmap`, `contour`, `histogram2d`, `histogram2dcontour`, `image`):
+ *   a cursor over the cells in view. ← / → move along the row, ↑ / ↓ along the column, Home / End
+ *   to the ends of the row. Stops are calculated as the cursor visits them.
  * - `parcoords`: a line × axis cursor. ← / → move along a line from axis to axis, ↑ / ↓ to the
  *   previous / next line on the same axis; the label sits on the axis at the line's value (a
  *   dimension without a label is named with {@link DIMENSION_TEMPLATE}).
@@ -156,13 +156,45 @@ interface GridCalc {
   readonly y: { readonly centers: ArrayLike<number> };
 }
 
+/** The regular grid of an image, already linearized by its calc. */
+interface ImageGrid {
+  readonly w: number;
+  readonly h: number;
+  readonly xEdges: readonly [number, number];
+  readonly yEdges: readonly [number, number];
+}
+
+type VisibleCenters = Pick<readonly number[], 'length' | 'at'>;
+
 /** Cells in view along `axis`, in screen order (`flip` −1: from the top). */
-function inView(centers: ArrayLike<number>, axis: AxisInfo, flip: 1 | -1): number[] {
+function inView(centers: ArrayLike<number>, axis: AxisInfo, flip: 1 | -1): VisibleCenters {
   const px = Array.from(centers, (l) => axis.scale.l2p(l));
-  return px
+  const sorted = px
     .map((_, i) => i)
     .filter((i) => px[i]! >= 0 && px[i]! <= axis.scale.length)
     .sort((a, b) => flip * (px[a]! - px[b]!));
+  return { length: sorted.length, at: (i) => centers[sorted[i]!]! };
+}
+
+/** Clip to the visible pixel centers without allocating an array for either axis. */
+function imageCenters(
+  [edge, end]: readonly [number, number],
+  count: number,
+  { scale }: AxisInfo,
+  flip: 1 | -1,
+): VisibleCenters {
+  const span = end - edge;
+  if (!span || !count) return [];
+  const [start, stop] = scale.range;
+  const first = ((start - edge) / span) * count - 0.5;
+  const last = ((stop - edge) / span) * count - 0.5;
+  const lo = Math.max(0, Math.ceil(Math.min(first, last)));
+  const hi = Math.min(count - 1, Math.floor(Math.max(first, last)));
+  const forward = flip * (last - first) > 0;
+  return {
+    length: lo <= hi ? hi - lo + 1 : 0,
+    at: (i) => edge + (((forward ? lo + i : hi - i) + 0.5) * span) / count,
+  };
 }
 
 /**
@@ -171,12 +203,22 @@ function inView(centers: ArrayLike<number>, axis: AxisInfo, flip: 1 | -1): numbe
  */
 export const grid = (): TraceA11yParts => {
   const part = {
-    keyboardPoints(calc: GridCalc, trace: FullTrace, ctx: HoverContext): KeyboardStops | undefined {
+    keyboardPoints(
+      calc: GridCalc | ImageGrid,
+      trace: FullTrace,
+      ctx: HoverContext,
+    ): KeyboardStops | undefined {
       const hover = (trace._module as SyncTraceModule | undefined)?.hoverPoints;
       const { xaxis, yaxis } = ctx;
       if (!hover || !xaxis || !yaxis) return undefined;
-      const cols = inView(calc.x.centers, xaxis, 1);
-      const rows = inView(calc.y.centers, yaxis, -1);
+      const cols =
+        'xEdges' in calc
+          ? imageCenters(calc.xEdges, calc.w, xaxis, 1)
+          : inView(calc.x.centers, xaxis, 1);
+      const rows =
+        'yEdges' in calc
+          ? imageCenters(calc.yEdges, calc.h, yaxis, -1)
+          : inView(calc.y.centers, yaxis, -1);
       const columns = cols.length;
       const n = columns * rows.length;
       return {
@@ -184,12 +226,7 @@ export const grid = (): TraceA11yParts => {
         at(k) {
           if (!(k >= 0 && k < n)) return undefined;
           const c = k % columns;
-          const query = queryAt(
-            ctx,
-            calc.x.centers[cols[c]!]!,
-            calc.y.centers[rows[(k - c) / columns]!]!,
-            'closest',
-          );
+          const query = queryAt(ctx, cols.at(c)!, rows.at((k - c) / columns)!, 'closest');
           // A gap that is not hovered (`hoverongaps: false`) is still a stop: its position.
           const p: HoverPoint = hover(calc, trace, query, ctx)[0] ?? {
             pointIndex: k,
@@ -204,7 +241,7 @@ export const grid = (): TraceA11yParts => {
       };
     },
   };
-  return { heatmap: part, contour: part, histogram2d: part, histogram2dcontour: part };
+  return { heatmap: part, contour: part, histogram2d: part, histogram2dcontour: part, image: part };
 };
 
 /** The parts of `parcoords`. */

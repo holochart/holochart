@@ -34,6 +34,7 @@ import holochart  # noqa: E402
 assert "site-packages" in Path(holochart.__file__).resolve().parts, (
     f"imported {holochart.__file__}, not the installed wheel"
 )
+assert (Path(holochart.__file__).parent / "py.typed").is_file(), "wheel is missing py.typed"
 if expected:
     assert holochart.__version__ == expected, (holochart.__version__, expected)
 

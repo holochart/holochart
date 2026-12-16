@@ -10,6 +10,7 @@
  * - anything else (strings, dates, categories, mismatched types) cannot interpolate and snaps.
  */
 import {
+  isArrayLike,
   forEachAttr,
   getIn,
   getNodeAtPath,
@@ -46,9 +47,7 @@ function isNumber(v: unknown): v is number {
 }
 
 /** A plain or typed array (not a `DataView`). */
-export function isArrayLike(v: unknown): v is ArrayLike<unknown> {
-  return Array.isArray(v) || (ArrayBuffer.isView(v) && !(v instanceof DataView));
-}
+export { isArrayLike };
 
 /** The number of a percentage string (`'60%'` → 60), with 0 as 0 %. */
 function percent(v: unknown): number | undefined {

@@ -157,6 +157,8 @@ describe('label helpers', () => {
     expect(contrastColor('#000000')).toBe('#fff');
     expect(contrastColor('#ffffff')).toBe('#444');
     expect(contrastColor('rgba(0,0,0,0.1)')).toBe('#444');
+    expect(contrastColor('#636efa')).toBe('#000');
+    expect(contrastColor('rgba(255,255,255,0.1)', '#15151d')).toBe('#fff');
   });
 
   it('resolves hoverlabel per point from the trace, then the layout', () => {

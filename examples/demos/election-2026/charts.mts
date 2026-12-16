@@ -428,12 +428,10 @@ export function figure(id: DemoId, narrow = false, choice = '', wins = 13): Spec
         text: regionStates(r).map((s) => s.name),
         marker: { color: COLOR[r], size: 4 },
         line: { color: COLOR[r] },
-        boxpoints: 'all',
-        points: 'all',
         jitter: 0.25,
         ...(id === 'representation-violin'
-          ? { box: { visible: true }, meanline: { visible: true }, spanmode: 'hard' }
-          : {}),
+          ? { points: 'all', box: { visible: true }, meanline: { visible: true }, spanmode: 'hard' }
+          : { boxpoints: 'all' }),
         hovertemplate: '%{text}<br>%{y:.1f}k people / seat<extra></extra>',
       }));
       layout['yaxis'] = titleAxis('Apportionment persons / House seat (thousands)', {

@@ -72,7 +72,10 @@ const sections = computed(() => [
             </div>
           </a>
           <p class="hc-demo-mode">{{ entry.dataLabel }}</p>
-          <p v-if="entry.previewKind === 'technique' && entry.dataMode === 'live'" class="hc-demo-preview-note">
+          <p
+            v-if="entry.previewKind === 'technique' && entry.dataMode === 'live'"
+            class="hc-demo-preview-note"
+          >
             Preview: a reusable line chart, not a fetched forecast.
           </p>
           <p class="hc-demo-families">

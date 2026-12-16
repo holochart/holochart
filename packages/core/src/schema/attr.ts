@@ -141,12 +141,37 @@ export interface ItemsOptions extends NodeMeta {
   readonly itemName: string;
 }
 
-type EnumValue<O> =
-  | (O extends { values: readonly (infer V)[] } ? V : never)
-  | (O extends { accepts: (value: unknown) => boolean } ? string & {} : never);
-type FlagValue<O> = O extends { flags: readonly (infer F extends string)[] }
-  ? F | `${F}+${string}`
-  : string;
+// Keep literal choices as ordered tuples in inferred declarations. TypeScript otherwise prints
+// structurally identical unions in whichever order it first encountered their members.
+type ChoiceOptions<A extends boolean> = A extends true ? { arrayOk: true } : { arrayOk?: false };
+type Choice<T, A extends boolean, D extends boolean> = AttrSpec<
+  ArrayOk<T, ChoiceOptions<A>> | Accessor<ArrayOk<T, ChoiceOptions<A>>, ChoiceOptions<A>>,
+  ArrayOk<T, ChoiceOptions<A>> | (D extends true ? never : undefined)
+>;
+type HasArray<O> = O extends { arrayOk: true } ? true : false;
+type AcceptsCustom<O> = O extends { accepts: (value: unknown) => boolean } ? true : false;
+type EnumChoice<V extends readonly PrimitiveValue[], C extends boolean> =
+  V[number] | (C extends true ? string & {} : never);
+type FlagChoice<F extends readonly string[], E extends readonly PrimitiveValue[]> =
+  F[number] | `${F[number]}+${string}` | E[number];
+type ExtraChoices<O> = O extends { extras: infer E extends readonly PrimitiveValue[] } ? E : [];
+
+/** An enumerated attribute whose declared values stay ordered in declarations. @internal */
+export type EnumeratedAttrSpec<
+  Values extends readonly PrimitiveValue[],
+  PerPoint extends boolean,
+  Defaulted extends boolean,
+  Custom extends boolean,
+> = Choice<EnumChoice<Values, Custom>, PerPoint, Defaulted>;
+
+/** A flag-list attribute whose declared flags and extras stay ordered in declarations. @internal */
+export type FlaglistAttrSpec<
+  Flags extends readonly string[],
+  Extra extends readonly PrimitiveValue[],
+  PerPoint extends boolean,
+  Defaulted extends boolean,
+> = Choice<FlagChoice<Flags, Extra>, PerPoint, Defaulted>;
+
 type SubplotValue<O> = O extends { dflt: infer D extends string } ? D | `${D}${number}` : string;
 type InfoItems<O> = O extends { items: infer I }
   ? I extends readonly AttrSpec[]
@@ -202,14 +227,16 @@ function boolean<const O extends BooleanOptions = BooleanOptions & { dflt?: unde
 }
 
 /** One of a fixed set of values. */
-function enumerated<const O extends EnumeratedOptions>(opts: O): Attr<ArrayOk<EnumValue<O>, O>, O> {
+function enumerated<const O extends EnumeratedOptions>(
+  opts: O,
+): EnumeratedAttrSpec<O['values'], HasArray<O>, HasDflt<O>, AcceptsCustom<O>> {
   return leaf('enumerated', opts);
 }
 
 /** A `+`-joined combination of flags (`'lines+markers'`), or one of `extras` alone. */
 function flaglist<const O extends FlaglistOptions>(
   opts: O,
-): Attr<ArrayOk<FlagValue<O> | Extras<O>, O>, O> {
+): FlaglistAttrSpec<O['flags'], ExtraChoices<O>, HasArray<O>, HasDflt<O>> {
   return leaf('flaglist', opts);
 }
 
@@ -346,11 +373,11 @@ export interface AttrBuilders {
   /** One of a fixed set of values. */
   readonly enumerated: <const O extends EnumeratedOptions>(
     opts: O,
-  ) => Attr<ArrayOk<EnumValue<O>, O>, O>;
+  ) => EnumeratedAttrSpec<O['values'], HasArray<O>, HasDflt<O>, AcceptsCustom<O>>;
   /** A `+`-joined combination of flags (`'lines+markers'`), or one of `extras` alone. */
   readonly flaglist: <const O extends FlaglistOptions>(
     opts: O,
-  ) => Attr<ArrayOk<FlagValue<O> | Extras<O>, O>, O>;
+  ) => FlaglistAttrSpec<O['flags'], ExtraChoices<O>, HasArray<O>, HasDflt<O>>;
   /** Any CSS color. Stored in the full output as canonical `rgb()`/`rgba()`. */
   readonly color: <const O extends ColorOptions = ColorOptions & { dflt?: undefined }>(
     opts?: O,

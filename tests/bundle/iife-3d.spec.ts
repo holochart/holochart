@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { PNG } from 'pngjs';
+import { classic3DThreeNames, ownsClassic3DThree } from '../../scripts/build/iife-three.ts';
 import {
   BUNDLE,
   BUNDLE_3D,
@@ -16,14 +17,16 @@ import {
  * The 3D add-on of the script-tag build (ADR-015): `holochart-3d.iife.min.js`, loaded after
  * `holochart.iife.min.js`, registers the 3D scene into the main script's registry, adds the 3D
  * package's exports to `window.Holochart` and provides render's lazily loaded 3D chunks to the main
- * script's loaders — with the main script's three.js, runtime and render, never copies of its own.
+ * script's loaders. The two scripts share the Three.js base classes, runtime and renderer.
  */
-test.beforeAll(() => requireBuilt(BUNDLE, BUNDLE_3D));
+const PRESENTATION = 'holochart-presentation.iife.min.js';
+test.beforeAll(() => requireBuilt(BUNDLE, BUNDLE_3D, PRESENTATION));
 
 test('3D add-on bundles only 3D code', () => {
   const sources = mapSources(BUNDLE_3D);
   const shared = sources.filter(
     (s) =>
+      !ownsClassic3DThree(resolve(DIST, s)) &&
       !/(?:traces-3d\/src\/|render\/src\/primitives\/|render\/src\/(?:precision|core\/dispose)\.ts$|^\.\.\/src\/(?:iife|exports)-3d\.ts$|^\.\.\/src\/view3d\/view\.ts$)/.test(
         s,
       ),
@@ -34,10 +37,20 @@ test('3D add-on bundles only 3D code', () => {
   expect(sources.some((s) => s.endsWith('render/src/primitives/mesh-shadows.ts'))).toBe(true);
   // The 2.5D view component's view (`layout.view3d`) comes with render's 2.5D chunk.
   expect(sources.some((s) => s.endsWith('src/view3d/view.ts'))).toBe(true);
-  // No three.js (its duplicate-instance warning lives in its core module), no render root.
+  // The presentation renderer and view load together when effects are enabled.
+  expect(sources.some((s) => s.endsWith('render/src/effects/presentation.ts'))).toBe(false);
+  expect(sources.some((s) => s.endsWith('src/effects/view.ts'))).toBe(false);
   const code = readFileSync(resolve(DIST, BUNDLE_3D), 'utf8');
   expect(code).not.toContain('Multiple instances of Three.js');
-  expect(sources.filter((s) => s.includes('/three/') || s.includes('render-root'))).toEqual([]);
+  expect(sources.some((s) => s.includes('render-root'))).toBe(false);
+
+  const main = readFileSync(resolve(DIST, BUNDLE), 'utf8');
+  for (const name of classic3DThreeNames) {
+    // The constructor sets the type flag. The renderer can still read that flag when drawing 3D.
+    const flag = new RegExp(`\\bis${name}\\s*=\\s*(?:!0|true)(?![\\w$])`);
+    expect(main).not.toMatch(flag);
+    expect(code).toMatch(flag);
+  }
 });
 
 test('3D add-on creates clipped shadow materials from the main script’s Three instance', async ({
@@ -76,14 +89,22 @@ test('3D add-on creates clipped shadow materials from the main script’s Three 
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const scene = hc.sceneFor(chart.fullLayout, chart.fullData[0]);
     let caster: any;
+    let directional: any;
     scene.viewport.scene.traverse((object: any) => {
       if (object.customDepthMaterial) caster = object;
+      if (object.isDirectionalLight) directional = object;
     });
     const depth = caster?.customDepthMaterial;
     const distance = caster?.customDistanceMaterial;
     const out = {
       depth: depth instanceof hc.__iife.three.MeshDepthMaterial,
       distance: distance instanceof hc.__iife.three.MeshDistanceMaterial,
+      standard:
+        caster?.material?.isMeshStandardMaterial &&
+        caster.material instanceof hc.__iife.three.Material,
+      light:
+        directional instanceof hc.__iife.three.Light &&
+        directional instanceof hc.__iife.three.Object3D,
       clip: depth?.defines?.HC_CLIP === '' && distance?.defines?.HC_CLIP === '',
     };
     chart.destroy();
@@ -94,7 +115,48 @@ test('3D add-on creates clipped shadow materials from the main script’s Three 
     };
     /* eslint-enable @typescript-eslint/no-explicit-any */
   });
-  expect(result).toEqual({ depth: true, distance: true, clip: true, retired: true });
+  expect(result).toEqual({
+    depth: true,
+    distance: true,
+    standard: true,
+    light: true,
+    clip: true,
+    retired: true,
+  });
+  expect(errors).toEqual([]);
+});
+
+test('the classic presentation renderer loads once when an effect is enabled', async ({ page }) => {
+  const { errors, requests } = await servePage(page, [BUNDLE, BUNDLE_3D]);
+  const presentationRequests = () => requests.filter((url) => url.endsWith(PRESENTATION));
+  await page.goto(ORIGIN);
+  await page.evaluate(async () => {
+    const hc = (
+      window as unknown as { Holochart: typeof import('../../packages/holochart/src/index.ts') }
+    ).Holochart;
+    const root = document.getElementById('root')!;
+    root.style.cssText = 'width:400px;height:320px';
+    await hc.createChart(root, {
+      data: [{ type: 'bar3d', x: [1, 2], y: [1, 1], z: [3, 4] }],
+      layout: { template: 'plotly-classic' },
+    }).ready;
+  });
+  expect(presentationRequests()).toEqual([]);
+
+  const image = await page.evaluate(async () => {
+    const hc = (
+      window as unknown as { Holochart: typeof import('../../packages/holochart/src/index.ts') }
+    ).Holochart;
+    const chart = hc.getChart(document.getElementById('root')!)!;
+    await chart.relayout({ 'effects.preset': 'presentation' });
+    const png = await chart.toImage({ format: 'png' });
+    return { png, pass: chart.three.root.viewports.some((viewport) => viewport.pass !== null) };
+  });
+  expect(image).toMatchObject({
+    png: expect.stringMatching(/^data:image\/png;base64,/),
+    pass: true,
+  });
+  expect(presentationRequests()).toHaveLength(1);
   expect(errors).toEqual([]);
 });
 
@@ -105,7 +167,10 @@ test('3D add-on draws a scene with the main script’s three.js and render', asy
   // Known issue (docs/release/browser-support.md, F1): Firefox logs the driver's link warning for
   // the `holochart:mesh` program ("Output of vertex shader ... not read by fragment shader"), which
   // three reports with console.warn. The scene draws.
-  test.fixme(browserName === 'firefox', 'F1: mesh shader link warning on Firefox');
+  test.fixme(
+    browserName === 'firefox' && process.platform === 'darwin',
+    'F1: mesh shader link warning on macOS Firefox',
+  );
   const { errors, warnings, requests } = await servePage(page, [BUNDLE, BUNDLE_3D]);
   await page.goto(`${ORIGIN}/`);
 
@@ -322,7 +387,10 @@ test('3D pies come with the 3D add-on', async ({ page, browserName }) => {
   // Known issue (docs/release/browser-support.md, F1): Firefox logs the driver's link warning for
   // the `holochart:mesh` program ("Output of vertex shader ... not read by fragment shader"), which
   // three reports with console.warn. The scene draws.
-  test.fixme(browserName === 'firefox', 'F1: mesh shader link warning on Firefox');
+  test.fixme(
+    browserName === 'firefox' && process.platform === 'darwin',
+    'F1: mesh shader link warning on macOS Firefox',
+  );
   const { errors, warnings } = await servePage(page, [BUNDLE, BUNDLE_3D]);
   await page.goto(`${ORIGIN}/`);
   expect(await drawPie25D(page)).toEqual({ extruded: true, flatSlices: false });
@@ -338,10 +406,8 @@ test('3D pies without the 3D add-on draw flat, with one warning', async ({ page 
   expect(warnings).toEqual([expect.stringContaining('holochart-3d.iife.min.js')]);
 });
 
-test('script build: 3D keyboard access comes with the add-on, 2D families are left out', async ({
-  page,
-}) => {
-  const { errors } = await servePage(page, [BUNDLE, BUNDLE_3D]);
+test('script build: 3D and 2D keyboard access use their own bundles', async ({ page }) => {
+  const { errors, requests } = await servePage(page, [BUNDLE, BUNDLE_3D]);
   await page.goto(`${ORIGIN}/`);
   const draw = (data: object[]) =>
     page.evaluate(async (traces) => {
@@ -356,24 +422,127 @@ test('script build: 3D keyboard access comes with the add-on, 2D families are le
       return ((await w.chart.describe())?.traces ?? []) as string[];
     }, data);
   const live = page.locator('.holochart-live');
+  const keyboardRequests = () =>
+    requests.filter((url) => url.endsWith('/holochart-keyboard.iife.min.js'));
 
   // The 3D chunk is inlined in the add-on: descriptions, point stops and the scene's view keys.
   const [described] = await draw([
     { type: 'scatter3d', name: 'P', x: [1, 2], y: [3, 4], z: [5, 6] },
   ]);
-  // (The test page declares no charset, so the dashes between the range ends are not compared.)
-  expect(described).toMatch(/^3D scatter 'P': 2 points; x 1.+2; y 3.+4; z 5.+6\.$/);
+  expect(described).toBe("3D scatter 'P': 2 points; x 1–2; y 3–4; z 5–6.");
   await page.locator('.holochart-focus').focus();
   await page.keyboard.press('ArrowRight');
   await expect(live).toHaveText(/^P: x: 1, y: 3, z: 5, point 1 of 2\./);
   await page.keyboard.press('Shift+ArrowRight');
   await expect(live).toHaveText(/^View rotated\./);
+  expect(keyboardRequests()).toEqual([]);
 
-  // The 2D script leaves the 2D packages' accessibility chunks out (its size budget, S2.14): a
-  // sunburst has no stops there yet, and navigation says so.
+  await draw([
+    { type: 'bar3d', name: 'Bars', x: ['A', 'B'], y: ['G', 'G'], z: [3, 5], base: [0, 2] },
+  ]);
+  await page.locator('.holochart-focus').focus();
+  await page.keyboard.press('End');
+  await expect(live).toHaveText('Bars: x: B, y: G, z: 5, base: 2, point 2 of 2.');
+  expect(keyboardRequests()).toEqual([]);
+
+  await draw([{ type: 'cone', name: 'Wind', x: [1], y: [2], z: [3], u: [2], v: [0], w: [0] }]);
+  await page.locator('.holochart-focus').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(live).toHaveText('Wind: x: 1, y: 2, z: 3, norm: 2.00, point 1 of 1.');
+  expect(keyboardRequests()).toEqual([]);
+
+  await draw([
+    {
+      type: 'surface',
+      name: 'Heights',
+      z: [
+        [1, 2],
+        [3, 4],
+      ],
+    },
+  ]);
+  await page.locator('.holochart-focus').focus();
+  await page.keyboard.press('End');
+  await expect(live).toHaveText('Heights: x: 1, y: 1, z: 4, point 4 of 4.');
+  expect(keyboardRequests()).toEqual([]);
+
+  await draw([
+    {
+      type: 'mesh3d',
+      name: 'Cells',
+      x: [0, 1, 0],
+      y: [0, 0, 1],
+      z: [0, 0, 1],
+      i: [0],
+      j: [1],
+      k: [2],
+      intensitymode: 'cell',
+      intensity: [8],
+      hovertemplate: 'Intensity %{intensity}<extra></extra>',
+    },
+  ]);
+  await page.locator('.holochart-focus').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(live).toHaveText('Cells: Intensity 8, point 1 of 1.');
+  expect(keyboardRequests()).toEqual([]);
+
+  const grid = {
+    x: [0, 1, 0, 1, 0, 1, 0, 1],
+    y: [0, 0, 1, 1, 0, 0, 1, 1],
+    z: [0, 0, 0, 0, 1, 1, 1, 1],
+  };
+  await draw([
+    {
+      type: 'streamtube',
+      name: 'Flow',
+      ...grid,
+      u: [1, 1, 1, 1, 1, 1, 1, 1],
+      v: [0, 0, 0, 0, 0, 0, 0, 0],
+      w: [0, 0, 0, 0, 0, 0, 0, 0],
+      starts: { x: [0], y: [0.5], z: [0.5] },
+      sizeref: 0.15,
+    },
+  ]);
+  await page.locator('.holochart-focus').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(live).toHaveText('Flow: x: 0, y: 0.5, z: 0.5, norm: 1.00, point 1 of 1.');
+  expect(keyboardRequests()).toEqual([]);
+
+  await draw([
+    {
+      type: 'isosurface',
+      name: 'Level',
+      ...grid,
+      value: grid.z,
+      isomin: 0.5,
+      isomax: 0.5,
+      caps: { x: { show: false }, y: { show: false }, z: { show: false } },
+    },
+  ]);
+  await page.locator('.holochart-focus').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(live).toHaveText(/^Level: .*value: [01], point 1 of 1\.$/);
+
+  await draw([
+    {
+      type: 'volume',
+      name: 'Field',
+      ...grid,
+      value: grid.z,
+      render: 'raymarch',
+      opacity: 1,
+      opacityscale: 'uniform',
+    },
+  ]);
+  await page.locator('.holochart-focus').focus();
+  await page.keyboard.press('End');
+  await expect(live).toHaveText('Field: x: 0, y: 0, z: 1, value: 1, point 2 of 2.');
+  expect(keyboardRequests()).toEqual([]);
+
   await draw([{ type: 'sunburst', labels: ['A', 'B'], parents: ['', 'A'], values: [2, 1] }]);
   await page.locator('.holochart-focus').focus();
   await page.keyboard.press('ArrowRight');
-  await expect(live).toHaveText(/^No data points to explore\./);
+  await expect(live).toHaveText('trace 0: A, 2, level 1, 1 of 1, children: 1.');
+  expect(keyboardRequests()).toHaveLength(1);
   expect(errors).toEqual([]);
 });

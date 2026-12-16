@@ -56,11 +56,18 @@ import {
 } from '../shared/rich-text.ts';
 import { drawnSeries, type ScatterCalc } from './calc.ts';
 import type { LineLod, LodView, LodWindow } from './line-lod.ts';
-import { windowChange } from './calc-stream.ts';
-import { fillStyle, traceFill, type TraceFill } from './fill-trace.ts';
+import { windowChange } from './stream-window.ts';
+import type { TraceFill } from './fill-trace.ts';
+import { scatterFill } from './fill-loader.ts';
 import { hasLines, hasMarkers, hasText } from './defaults.ts';
-import { buildLinePath, needsRebuild, pathDependsOnScale, type LineShape } from './line-path.ts';
-import { LinePathStream } from './line-stream.ts';
+import {
+  buildLinePath,
+  needsRebuild,
+  pathDependsOnScale,
+  type LinePathOptions,
+  type LineShape,
+} from './line-path.ts';
+import type { LinePathStream } from './line-stream.ts';
 import { aggregateMode, MarkerDensity } from './density-loader.ts';
 import { lineStyle, markerStyle, traceOpacity } from './style.ts';
 import { lineCount, plainText, textPlacement, TEXT_LINE_HEIGHT } from './text-position.ts';
@@ -435,7 +442,8 @@ class ScatterView implements TraceView<ScatterCalc> {
   /** The context last drawn (the line is redrawn with it once the pyramid code loads). */
   #lineCtx: TracePlotContext<ScatterCalc> | undefined;
   /** The line's vertex path, kept incrementally while streaming (E7.2). */
-  #path = new LinePathStream();
+  #path: LinePathStream | undefined;
+  #pathOptions: LinePathOptions | undefined;
   /** Scales the line path was built for, when it depends on them (spline, decimation). */
   #lineScales: { scaleX: number; scaleY: number; spline: boolean } | undefined;
   #markers: MarkerSet | undefined;
@@ -483,7 +491,7 @@ class ScatterView implements TraceView<ScatterCalc> {
       (streamed && previous !== undefined && streamed.previous === previous
         ? streamed.append
         : undefined);
-    if (append && this.#append(ctx, append)) {
+    if (append && this.#append(ctx, append, previous)) {
       if (plan.transform) this.#setTransform(ctx);
       return;
     }
@@ -500,17 +508,18 @@ class ScatterView implements TraceView<ScatterCalc> {
     const { trace, calc } = ctx;
     const t = ctx.transform;
     const axes = { x: ctx.xaxis, y: ctx.yaxis };
-    const fill = traceFill(calc, trace, axes, {
+    const code = scatterFill();
+    const fill = code?.traceFill(calc, trace, axes, {
       scaleX: Math.abs(t.scaleX),
       scaleY: Math.abs(t.scaleY),
     });
-    const geometry = fill.geometry;
-    if (!geometry) {
+    const geometry = fill?.geometry;
+    if (!geometry || !code) {
       this.#fill = this.#drop(ctx, this.#fill);
       this.#fillBuilt = undefined;
       return;
     }
-    const style = fillStyle(trace, axes, ctx.fullLayout.plot_bgcolor);
+    const style = code.fillStyle(trace, axes, ctx.fullLayout.plot_bgcolor);
     if (!this.#fill) {
       this.#fill = this.#add(
         ctx,
@@ -558,7 +567,11 @@ class ScatterView implements TraceView<ScatterCalc> {
    * rarely streamed). Returns false when the change needs a full sync (primitives to create or
    * remove, `maxdisplayed`, an active selection).
    */
-  #append(ctx: TracePlotContext<ScatterCalc>, append: TraceAppend): boolean {
+  #append(
+    ctx: TracePlotContext<ScatterCalc>,
+    append: TraceAppend,
+    previous: ScatterCalc | undefined,
+  ): boolean {
     const { trace, calc } = ctx;
     const mode = trace['mode'];
     if (calc.length === 0 || (ctx.selectedPoints ?? null) !== null) return false;
@@ -586,10 +599,21 @@ class ScatterView implements TraceView<ScatterCalc> {
       const stale =
         built !== undefined &&
         needsRebuild(built, { scaleX: opts.scaleX, scaleY: opts.scaleY }, { spline: built.spline });
-      const retain = stale ? undefined : this.#path.edit(calc.x, calc.y, change);
-      if (retain) line.splice(this.#path.x, this.#path.y, retain);
-      else line.update(stale ? this.#linePath(ctx) : { x: this.#path.x, y: this.#path.y });
-      this.#noteLineScales();
+      const link = calc.appendOf;
+      const old = this.#pathOptions;
+      if (!stale && old && link && link.previous === previous) {
+        // Reconstruct the path state from the last drawn window once, on the first stream edit.
+        if (!this.#path) {
+          const series = drawnSeries(link.previous);
+          this.#path = link.createLinePath();
+          this.#path.rebuild(series.x, series.y, old);
+        }
+        const path = this.#path;
+        const retain = path.edit(calc.x, calc.y, change);
+        if (retain) line.splice(path.x, path.y, retain);
+        else line.update({ x: path.x, y: path.y });
+        this.#noteLineScales(old, path.decimated);
+      } else line.update(this.#linePath(ctx));
     }
 
     const markers = this.#markers;
@@ -716,9 +740,11 @@ class ScatterView implements TraceView<ScatterCalc> {
   /** Style-only update: colors, widths, opacities, selection. Geometry is untouched. */
   #restyle(ctx: TracePlotContext<ScatterCalc>): void {
     const { trace, calc } = ctx;
-    this.#fill?.update(
-      fillStyle(trace, { x: ctx.xaxis, y: ctx.yaxis }, ctx.fullLayout.plot_bgcolor),
-    );
+    const code = scatterFill();
+    if (this.#fill && code)
+      this.#fill.update(
+        code.fillStyle(trace, { x: ctx.xaxis, y: ctx.yaxis }, ctx.fullLayout.plot_bgcolor),
+      );
     for (const letter of ['x', 'y'] as const) {
       this.#errors[letter]?.update({ style: errorBarStyle(trace, letter) });
     }
@@ -775,11 +801,11 @@ class ScatterView implements TraceView<ScatterCalc> {
   }
 
   #linePath(ctx: TracePlotContext<ScatterCalc>): { x: Float64Array; y: Float64Array } {
+    this.#path = undefined;
     const lod = this.#lodOf(ctx);
     if (lod) {
       this.#lineScales = undefined;
-      // The streaming path state is stale from here on (and would hold a copy of the line).
-      if (this.#path.options) this.#path = new LinePathStream();
+      this.#pathOptions = undefined;
       const path = lod.path(lodView(ctx));
       this.#lodWindow = path.window;
       const opts = lineOptions(ctx.trace, ctx.transform);
@@ -790,14 +816,15 @@ class ScatterView implements TraceView<ScatterCalc> {
     }
     this.#lodWindow = undefined;
     const series = drawnSeries(ctx.calc);
-    this.#path.rebuild(series.x, series.y, lineOptions(ctx.trace, ctx.transform));
-    this.#noteLineScales();
-    return { x: this.#path.x, y: this.#path.y };
+    const opts = (this.#pathOptions = lineOptions(ctx.trace, ctx.transform));
+    const path = buildLinePath(series.x, series.y, opts);
+    this.#noteLineScales(opts, path.decimated);
+    return { x: path.x, y: path.y };
   }
 
   /**
    * The pyramid the line draws through, (re)built for a new calc or `connectgaps`, or `undefined`
-   * (the line is then built whole by `LinePathStream`): not wanted, x not monotonic, or its code
+   * (the line is then built from the source points): not wanted, x not monotonic, or its code
    * still loading — the line is redrawn through it once loaded.
    */
   #lodOf(ctx: TracePlotContext<ScatterCalc>): LineLod | undefined {
@@ -829,16 +856,14 @@ class ScatterView implements TraceView<ScatterCalc> {
   }
 
   /** Remember the scales the path was built for when its shape depends on them. */
-  #noteLineScales(): void {
-    const opts = this.#path.options;
-    this.#lineScales =
-      opts && pathDependsOnScale(opts, this.#path.decimated)
-        ? {
-            scaleX: opts.scaleX,
-            scaleY: opts.scaleY,
-            spline: opts.shape === 'spline' && opts.smoothing > 0,
-          }
-        : undefined;
+  #noteLineScales(opts: LinePathOptions, decimated: boolean): void {
+    this.#lineScales = pathDependsOnScale(opts, decimated)
+      ? {
+          scaleX: opts.scaleX,
+          scaleY: opts.scaleY,
+          spline: opts.shape === 'spline' && opts.smoothing > 0,
+        }
+      : undefined;
   }
 
   #labels(ctx: TracePlotContext<ScatterCalc>): TextLabel[] {
@@ -871,7 +896,7 @@ class ScatterView implements TraceView<ScatterCalc> {
   }
 }
 
-/** The scatter `plot` part: creates one view per visible trace. */
+/** The scatter `plot` part: creates one view per visible trace. @internal */
 export const scatterRenderer: TraceRenderer<ScatterCalc> = {
   create: (ctx) => new ScatterView(ctx),
 };

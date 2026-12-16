@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { callChart, dragBetween, events, openInteraction, waitForEvent } from './helpers.ts';
+import { labels, press, tabIntoChart } from './keyboard-helpers.ts';
 
 /**
  * Scatter plot matrix pointer scenarios on `splom/interaction` (plan E10.9, E20.4): one splom
@@ -161,4 +162,14 @@ test("zooming a cell zooms its column's x axis and its row's y axis", async ({ p
   const top = await cellToPage(page, 'x2y', 5, 1);
   const bottom = await cellToPage(page, 'x2y3', 5, 12);
   expect(Math.abs(top.x - bottom.x)).toBeLessThan(0.5);
+});
+
+test('keyboard navigation visits each visible sample once in the matrix', async ({ page }) => {
+  await tabIntoChart(page);
+  expect(await press(page, 'ArrowRight')).toMatch(/^samples: .*point 1 of 6\.$/);
+  await expect(labels(page)).toHaveCount(1);
+  expect(await press(page, 'ArrowRight')).toMatch(/^samples: .*point 2 of 6\.$/);
+  expect(await press(page, 'End')).toMatch(/^samples: .*point 6 of 6\.$/);
+  const hovers = (await events(page)).filter((event) => event.name === 'hover');
+  expect(hovers.map((event) => event.payload.points?.[0]?.pointNumber)).toEqual([0, 1, 5]);
 });

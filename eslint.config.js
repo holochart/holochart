@@ -137,9 +137,11 @@ export default defineConfig(
     'tests/visual/__diff__/**',
     'apps/docs/.vitepress/dist/**',
     'apps/docs/.vitepress/cache/**',
+    'apps/docs/.vitepress/.temp/**',
     'apps/docs/public/gallery/sources/**',
     'apps/docs/public/gallery/artifacts/**',
     'apps/bench/results/**',
+    'tools/bench/.vendor/**',
   ]),
   js.configs.recommended,
   tseslint.configs.recommended,
@@ -161,6 +163,11 @@ export default defineConfig(
     // Node-side code: configs, tooling, tests, scripts.
     files: ['*.{js,ts}', 'tools/**/*.{js,ts}', 'tests/**/*.{js,ts}', '**/*.config.{js,ts}'],
     languageOptions: { globals: { ...globals.node } },
+  },
+  {
+    // build_assets.py concatenates the theme helper script before the Python widget module.
+    files: ['packages/holochart-py/frontend/theme.js'],
+    languageOptions: { sourceType: 'script' },
   },
   {
     files: ['packages/*/src/**/*.ts'],

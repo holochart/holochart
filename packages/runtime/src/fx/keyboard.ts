@@ -206,7 +206,9 @@ export class KeyboardNav {
     this.#clicked = undefined;
     if (!this.#cursor) return;
     const traces = this.#list();
+    // Rebuilding the list can drop a cursor whose trace is gone or is still loading its stops.
     const cursor = this.#cursor;
+    if (!cursor) return;
     const t = traces[cursor.trace];
     const was = this.#shown;
     if (t && !t.order && was && Array.isArray(t.stops)) {
@@ -355,12 +357,14 @@ export class KeyboardNav {
     return { pointIndex: item, distance: 0, px, py, x, y };
   }
 
-  #found(): Found | undefined {
+  #found(reveal = false): Found | undefined {
     const cursor = this.#cursor;
     const t = cursor && this.#list()[cursor.trace];
     if (!cursor || !t) return undefined;
     const item = t.order ? t.order[cursor.item] : cursor.item;
-    const point = item === undefined ? undefined : this.#point(t, item);
+    if (item === undefined) return undefined;
+    if (reveal) t.stops?.reveal?.(item);
+    const point = this.#point(t, item);
     return point && { entry: t.entry, point };
   }
 
@@ -476,7 +480,7 @@ export class KeyboardNav {
 
   /** Show the cursor's label (emits `hover`), and announce it unless it says `unless`. */
   #show(speak: boolean, unless?: string): void {
-    const found = this.#found();
+    const found = this.#found(speak);
     if (!found) return;
     const { entry, point } = found;
     this.#shown = point;

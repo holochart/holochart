@@ -39,7 +39,7 @@ import { traceRenderOrder } from '../shared/render-order.ts';
 import { sameValues, stackAreas, type AreaStackInput } from '../shared/stack/index.ts';
 import type { ScatterCalc, ScatterLink, ScatterStack } from './calc.ts';
 import { stackGroupOptions, type StackGroupOptions } from './defaults.ts';
-import { linksToPrevious } from './fill.ts';
+import { linksToPrevious } from './fill-mode.ts';
 
 function groupOf(entry: CrossTraceEntry<ScatterCalc>): string {
   const g = entry.trace['stackgroup'];

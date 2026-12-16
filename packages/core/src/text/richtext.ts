@@ -200,8 +200,11 @@ const KNOWN_TAGS: ReadonlySet<string> = new Set<RichTextTag>([
 
 /** A `<…>` without nested angle brackets (Plotly's `SPLIT_TAGS`). */
 const SPLIT_TAGS = /(<[^<>]*>)/;
-/** Tag name, then the rest (attributes, or a self-closing slash). */
-const ONE_TAG = /^<(\/?)([^\s/>]*)([\s\S]*)>$/;
+/**
+ * Tag name, then the rest (attributes, or a self-closing slash), which starts at the first space
+ * or slash. Splitting there keeps the match linear; a tag from {@link SPLIT_TAGS} has no inner `>`.
+ */
+const ONE_TAG = /^<(\/?)([^\s/>]*)([\s/][^>]*)?>$/;
 
 /** Quoted attribute value (`name="…"` or `name='…'`), entity-decoded, or `undefined`. */
 function attribute(attrs: string, name: string): string | undefined {
@@ -306,7 +309,7 @@ export function parseRichText(text: string, options: RichTextParseOptions = {}):
     // split() with a capture group alternates text (even) and tags (odd).
     const m = p % 2 === 1 ? ONE_TAG.exec(part) : null;
     const name = m ? (m[2] as string).toLowerCase() : '';
-    const rest = m ? (m[3] as string) : '';
+    const rest = m?.[3] ?? '';
     const selfClosing = /^\s*\/\s*$/.test(rest);
     const wellFormed = m !== null && (rest === '' || selfClosing || /^\s/.test(rest));
     if (wellFormed && name === 'br') {

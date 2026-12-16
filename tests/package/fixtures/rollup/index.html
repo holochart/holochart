@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Rollup worker fixture</title>
+  </head>
+  <body>
+    <script type="module">
+      import { runWorkerProbe } from './dist/worker-probe.js';
+      window.holochartWorkerFixture = runWorkerProbe();
+    </script>
+  </body>
+</html>

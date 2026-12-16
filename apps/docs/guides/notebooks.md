@@ -81,8 +81,8 @@ layout take precedence over these defaults; explicit widget dimensions override 
 
 The wheel and sdist include the 2D IIFE, matching 3D add-on and four default font faces, so
 rendering supported charts needs no npm installation or CDN requests. Characters missing from
-the default font can still trigger Unicode fallback downloads. The bridge requires WebGL2 and
-a widget manager; static notebook exports are not supported.
+the default font can still trigger Unicode fallback downloads. Live display requires WebGL2 and
+a widget manager. For read-only notebooks, [save a PNG alongside the widget](/python/api#static-images-and-saved-notebooks).
 
 The bridge supports the same attributes as the browser bundle; the
 [Plotly compatibility table](/reference/plotly-compat) describes that coverage. It does not

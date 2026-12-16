@@ -8,7 +8,7 @@ import type {
   ComponentDrawContext,
 } from '../contracts.ts';
 import type { TraceSlot, ComponentSlot } from './types.ts';
-import { requireRoot, safely } from './mount.ts';
+import { OFFSCREEN, requireRoot, safely } from './mount.ts';
 import {
   type Viewport,
   textMeasurementCount,
@@ -26,6 +26,7 @@ import { calcdataOf } from './run.ts';
 
 import { fullAutorange } from './interaction.ts';
 import { createDomLayer } from '../fx/dom-layer.ts';
+import { traceFailure } from './failure.ts';
 
 export function plotTrace(
   runtime: ChartState,
@@ -51,14 +52,18 @@ export function plotTrace(
   if (slot.view && slot.viewport !== viewport) disposeView(runtime, slot);
   const ctx = plotContext(runtime, index, trace, slot, subplot, viewport);
   const measured = textMeasurementCount();
-  if (!slot.view) {
-    slot.viewport = viewport;
-    slot.view = renderer.create(ctx);
-    slot.textPlot = textMeasurementCount() !== measured;
-  } else if (tp.calc || tp.plot || tp.style || tp.transform || tp.selection === true) {
-    slot.view.update(ctx, tp);
-    // A view that only moved or restyled may have kept the text it laid out before.
-    slot.textPlot = (!tp.plot && slot.textPlot === true) || textMeasurementCount() !== measured;
+  try {
+    if (!slot.view) {
+      slot.viewport = viewport;
+      slot.view = renderer.create(ctx);
+      slot.textPlot = textMeasurementCount() !== measured;
+    } else if (tp.calc || tp.plot || tp.style || tp.transform || tp.selection === true) {
+      slot.view.update(ctx, tp);
+      // A view that only moved or restyled may have kept the text it laid out before.
+      slot.textPlot = (!tp.plot && slot.textPlot === true) || textMeasurementCount() !== measured;
+    }
+  } catch (error) {
+    throw traceFailure(error, index, trace.type, 'render');
   }
 }
 
@@ -209,6 +214,7 @@ export function componentContext(
     invalidate: () => root.invalidate(),
     subplotViewport: (key, options) => subplotViewport(runtime, key, options),
     chart: runtime.chart,
+    exporting: OFFSCREEN.has(runtime.chart.element),
     ...(runtime.full ? { fullConfig: runtime.full.fullConfig } : {}),
     traceModule: (type: string) => runtime.registry.getTrace(type),
     calcdata: (index: number) => calcdataOf(runtime, index),

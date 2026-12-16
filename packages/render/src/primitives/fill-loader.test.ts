@@ -2,20 +2,8 @@ import { Mesh, ShaderMaterial } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { createResourceManager } from '../resources.ts';
 import type { PrimitiveContext } from '../types.ts';
-import { FillPrimitive } from './fill.ts';
-import {
-  createLazyFillPrimitive,
-  fillPrimitiveLoaded,
-  loadFillTriangulation,
-  preloadFillPrimitive,
-  type LazyFillPrimitive,
-} from './fill-loader.ts';
-import { triangulateFills } from './fill-triangulate.ts';
-
-/**
- * Lazy fill primitive (plan E21.6). The tests run in order and share the loader's module state
- * (vitest isolates it per file): the first test sees the fill code not loaded yet.
- */
+import type { FillPrimitive } from './fill.ts';
+import type { LazyFillPrimitive } from './fill-loader.ts';
 
 function context(): PrimitiveContext & { invalidate: ReturnType<typeof vi.fn<() => void>> } {
   return { resources: createResourceManager(), invalidate: vi.fn<() => void>() };
@@ -35,6 +23,9 @@ function triangles(p: LazyFillPrimitive): number {
 
 describe('LazyFillPrimitive', () => {
   it('loads the fill code on first use, and ready covers the load', async () => {
+    vi.resetModules();
+    const { createLazyFillPrimitive, fillPrimitiveLoaded } = await import('./fill-loader.ts');
+    const { FillPrimitive } = await import('./fill.ts');
     expect(fillPrimitiveLoaded()).toBe(false);
     const ctx = context();
     const p = createLazyFillPrimitive(ctx, SQUARE);
@@ -78,6 +69,8 @@ describe('LazyFillPrimitive', () => {
   });
 
   it('draws at once once the code has loaded, and forwards updates', async () => {
+    const { createLazyFillPrimitive, preloadFillPrimitive } = await import('./fill-loader.ts');
+    await preloadFillPrimitive();
     const p = createLazyFillPrimitive(context(), SQUARE);
     expect(p.fill).not.toBeNull();
     expect(p.object.visible).toBe(true);
@@ -94,11 +87,15 @@ describe('LazyFillPrimitive', () => {
   });
 
   it('preloads', async () => {
+    vi.resetModules();
+    const { fillPrimitiveLoaded, preloadFillPrimitive } = await import('./fill-loader.ts');
     await expect(preloadFillPrimitive()).resolves.toBeUndefined();
     expect(fillPrimitiveLoaded()).toBe(true);
   });
 
   it('hands out the triangulation of the fill chunk', async () => {
+    const { loadFillTriangulation } = await import('./fill-loader.ts');
+    const { triangulateFills } = await import('./fill-triangulate.ts');
     const triangulate = await loadFillTriangulation();
     expect(triangulate).toBe(triangulateFills);
     const tri = triangulate({ x: SQUARE.x, y: SQUARE.y });

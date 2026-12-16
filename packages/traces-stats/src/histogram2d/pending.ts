@@ -24,7 +24,8 @@ export function calcHistogram2dMaybeAsync(
     ctx.signal?.throwIfAborted();
     const calc = await histogramInWorker(trace, ctx);
     ctx.signal?.throwIfAborted();
-    if (recordExtent && Number.isFinite(calc.zExtent[0])) recordZExtent(trace, calc.zExtent);
+    if (recordExtent && Number.isFinite(calc.zExtent[0]))
+      recordZExtent(trace, calc.zExtent, ctx.fullLayout);
     return calc;
   });
 }

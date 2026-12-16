@@ -2,19 +2,14 @@ import type { DataTexture } from 'three';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createResourceManager } from '../resources.ts';
 import type { PrimitiveContext } from '../types.ts';
-import {
-  CUSTOM_CODE_BASE,
-  CUSTOM_IMAGE_KIND,
-  customMarkersReady,
-  customShader,
-  isCustomSymbol,
-} from './custom.ts';
+import { CUSTOM_CODE_BASE, CUSTOM_IMAGE_KIND, customShader, isCustomSymbol } from './custom.ts';
 import { isMask, premultiply, textures } from './custom-markers.ts';
 import { MARKER_FRAGMENT, MARKER_VERTEX } from './markers.glsl.ts';
 import { createMarkers } from './markers.ts';
 import { createMarkerMatrix } from './matrix.ts';
 import { markerDefines, normalizeSymbolCode, summarizeStyle } from './specialize.ts';
-import { resolveSymbol, symbols } from './symbols.ts';
+import { resolveSymbol } from './symbols.ts';
+import { symbols } from './symbol-registry.ts';
 
 const CELL = 128;
 
@@ -80,6 +75,7 @@ beforeAll(() => {
   vi.stubGlobal('OffscreenCanvas', FakeCanvas);
   vi.stubGlobal('Path2D', class {});
   vi.stubGlobal('Image', FakeImage);
+  symbols.register('t-pin', { path: PIN });
 });
 afterAll(() => {
   vi.unstubAllGlobals();
@@ -95,7 +91,11 @@ describe('symbols.register', () => {
     expect(() => symbols.register('nopath', {} as never)).toThrow(TypeError);
   });
 
-  it('resolves registered names and their variants to custom codes', () => {
+  it('resolves registered names and their variants to custom codes', async () => {
+    vi.resetModules();
+    const { isCustomSymbol } = await import('./custom.ts');
+    const { resolveSymbol } = await import('./symbols.ts');
+    const { symbols } = await import('./symbol-registry.ts');
     expect(isCustomSymbol('t-pin')).toBe(false);
     expect(resolveSymbol('t-pin')).toBe(0);
     symbols.register('T-Pin', { path: PIN, anchor: [12, 22] });
@@ -214,6 +214,9 @@ describe('MarkerSet with custom symbols and images', () => {
   });
 
   it('resolves ready even when an image fails to load', async () => {
+    vi.resetModules();
+    const { createMarkers } = await import('./markers.ts');
+    const { customMarkersReady } = await import('./custom.ts');
     const m = createMarkers(context(), { x: [0], y: [0], image: 'bad:missing.png' });
     await expect(m.ready).resolves.toBeUndefined();
     await expect(customMarkersReady()).resolves.toBeUndefined();

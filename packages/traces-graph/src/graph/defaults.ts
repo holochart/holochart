@@ -35,7 +35,7 @@ import {
 import {
   hasColorscale,
   numericExtent,
-  scatter,
+  supplyColoraxisDefaults,
   supplyColorscaleDefaults,
 } from '@mk7s/holochart-traces-basic';
 import { givenNodeCount, isTreeInput } from './model.ts';
@@ -215,7 +215,7 @@ export function supplyGraphDefaults(
   const shape = ctx.coerce('node.shape', arrangement === 'layered' && labelled ? 'box' : 'marker');
   supplyArrangementDefaults(arrangement, ctx, { grouped, box: shape === 'box' });
   // A registered layout is a function of the page: it cannot run in the worker.
-  if (arrangement !== 'custom') ctx.coerce('worker', fullLayout._worker ?? false);
+  if (arrangement !== 'custom') ctx.coerce('worker', fullLayout._worker ?? 'auto');
   ctx.coerce('lod');
 
   // A dendrogram's nodes are points on a scale.
@@ -299,7 +299,7 @@ export function supplyGraphLayoutDefaults(
   type = 'graph',
 ): void {
   ctx.coerce('hiddenlabels');
-  scatter.supplyLayoutDefaults?.(layoutIn, layoutOut, ctx);
+  supplyColoraxisDefaults(layoutIn, layoutOut, ctx);
   for (const trace of ctx.fullData) {
     if (trace.visible === false || trace.type !== type) continue;
     const node = container(trace, 'node');

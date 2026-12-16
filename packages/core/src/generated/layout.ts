@@ -700,6 +700,10 @@ export interface LayoutXaxis {
    */
   range?: readonly unknown[];
   /**
+   * Range `[start, end]` in data units within the area left by inside tick labels on the perpendicular axis. A supplied `range` takes precedence. Applies to non-log axes with both ends specified.
+   */
+  insiderange?: readonly unknown[];
+  /**
    * Lowest value zoom and pan may reach, in range units (like `range`: exponents on log axes). Also caps the autorange.
    */
   minallowed?: unknown;
@@ -1839,6 +1843,10 @@ export interface LayoutYaxis {
    */
   range?: readonly unknown[];
   /**
+   * Range `[start, end]` in data units within the area left by inside tick labels on the perpendicular axis. A supplied `range` takes precedence. Applies to non-log axes with both ends specified.
+   */
+  insiderange?: readonly unknown[];
+  /**
    * Lowest value zoom and pan may reach, in range units (like `range`: exponents on log axes). Also caps the autorange.
    */
   minallowed?: unknown;
@@ -2707,11 +2715,11 @@ export interface LayoutSelection {
  */
 export interface LayoutSelectionLine {
   /**
-   * Outline color. Default: a color contrasting with `plot_bgcolor` (white on dark, `#444` on light).
+   * Outline color. Defaults to a color contrasting with the plot.
    */
   color?: string;
   /**
-   * Outline width, px.
+   * Outline width in CSS pixels.
    *
    * Minimum: 1
    *
@@ -2719,7 +2727,7 @@ export interface LayoutSelectionLine {
    */
   width?: number;
   /**
-   * Dash style: `solid`, `dot`, `dash`, `longdash`, `dashdot`, `longdashdot` or a px list (`'5px,10px'`).
+   * Outline dash style, such as `solid`, `dot`, `dash`, or a CSS pixel list.
    *
    * @defaultValue `"dot"`
    */

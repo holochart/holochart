@@ -16,10 +16,17 @@ import type { DragZone } from '../geometry.ts';
 import { range, startRanges, finishDrag, drawGesture } from './drag.ts';
 import { isDrawDragmode, type FxSettings } from '../settings.ts';
 import { isTap, isPageScroll, isDoubleTap } from '../gestures.ts';
-import { clearHover, hoverAt, hovermode } from './hover.ts';
+import {
+  clearHover,
+  dropProgrammaticHover,
+  hoverAt,
+  hovermode,
+  syncHoverHighlight,
+} from './hover.ts';
 import type { ChartPoint } from '../../events.ts';
 import { type Found, buildPoint } from '../hover.ts';
-import { selectionPoints } from './selection.ts';
+import { emitSelection } from './selection.ts';
+import { pagedSelection } from '../selection-event.ts';
 
 export function onDown(state: InteractionState, e: PointerEvent): void {
   local(state, e);
@@ -145,6 +152,7 @@ export function onMove(state: InteractionState, e: PointerEvent): void {
   }
   // Plain move: components first, then hover. Fingers only hover by tapping.
   if (e.pointerType === 'touch') return;
+  dropProgrammaticHover(state);
   if (component(state, 'move', e)) {
     setCursor(state, state.cev.cursor ?? '');
     if (state.finder.count > 0) clearHover(state, e);
@@ -243,7 +251,8 @@ export function onLeave(state: InteractionState, e: PointerEvent): void {
   setCursor(state, '');
   // A programmatic hover (`chart.hover`) is not the pointer's: leaving keeps it (a move over
   // the plot replaces it).
-  if (!state.programmatic) clearHover(state, e);
+  if (state.programmatic) syncHoverHighlight(state);
+  else clearHover(state, e);
 }
 
 /**
@@ -323,11 +332,11 @@ export function click(state: InteractionState, e: PointerEvent, drag: Drag): voi
     if (component(state, 'dblclick', e)) return;
     if (drag.zone === undefined) return;
     if ((s.dragmode === 'select' || s.dragmode === 'lasso') && host.clearSelection()) {
-      host.events.emit('deselect', undefined);
+      host.events.emit('deselect');
     } else if (s.doubleClick !== false) {
       host.resetView(s.doubleClick);
     }
-    host.events.emit('doubleclick', undefined);
+    host.events.emit('doubleclick');
   }
 }
 
@@ -341,7 +350,6 @@ export function emitClick(
   const mode = hovermode(state);
   if (!mode || (!s.clickEvent && !s.clickSelect)) return;
   const finder = state.clickFinder;
-  finder.reset();
   finder.find(
     host.subplots(),
     state.entriesFor,
@@ -351,15 +359,17 @@ export function emitClick(
     s.hoverdistance,
     host.domainEntries?.(),
   );
-  const points: ChartPoint[] = [];
-  for (let i = 0; i < finder.count; i++) {
-    const f = finder.found[i] as Found;
-    points.push(buildPoint(f.entry, f.point, true));
+  if (s.clickEvent && finder.count) {
+    const points: ChartPoint[] = [];
+    for (let i = 0; i < finder.count; i++) {
+      const f = finder.found[i] as Found;
+      points.push(buildPoint(f.entry, f.point, true));
+    }
+    host.events.emit('click', { points, event: e });
   }
-  if (s.clickEvent && points.length > 0) host.events.emit('click', { points, event: e });
-  if (!s.clickSelect) return;
-  if (points.length === 0) {
-    if (drag.zone === 'plot' && host.clearSelection()) host.events.emit('deselect', undefined);
+  if (!s.clickSelect || pagedSelection?.click(state, e, drag, mode)) return;
+  if (!finder.count) {
+    if (drag.zone === 'plot' && host.clearSelection()) host.events.emit('deselect');
     return;
   }
   // Click-select: the clicked points; shift toggles them in the current selection.
@@ -380,8 +390,7 @@ export function emitClick(
   if (next.size === 0) return;
   if (drag.shift) {
     for (const [index, list] of next) {
-      const prev = host.selection(index) ?? [];
-      const set = new Set(prev);
+      const set = new Set(host.selection(index) ?? []);
       for (const p of list) {
         if (set.has(p)) set.delete(p);
         else set.add(p);
@@ -393,5 +402,5 @@ export function emitClick(
     }
   }
   host.select(next);
-  host.events.emit('selected', { points: selectionPoints(state, next), event: e });
+  emitSelection(state, next, { event: e });
 }

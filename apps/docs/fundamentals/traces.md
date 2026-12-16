@@ -32,15 +32,16 @@ Some chart types are not trace types of their own. A line chart is a `scatter` t
 trace with an array of marker sizes. The [chart types](/charts/) overview lists which trace type
 draws each chart.
 
-A trace whose `type` is not registered is hidden. The rest of the chart draws, and the console
-gets one warning, which suggests the nearest registered type when there is one:
+A trace whose `type` is not registered is hidden. The rest of the chart draws. The console
+groups import losses in one warning and suggests the nearest registered type when there is one:
 
 ```text
-[holochart] data[0].type: unknown trace type 'scattergl'; did you mean 'scatter'? (the trace is hidden)
+[holochart] Ignored input:
+data[0].type: unknown trace type 'scater'; did you mean 'scatter'? (the trace is hidden)
 ```
 
-Plotly's `scattergl` and `scatterpolargl` are `scatter` and `scatterpolar` in Holochart, since
-every trace is drawn on the GPU. See
+Plotly's `scattergl` and `scatterpolargl` can be used unchanged. Holochart draws them as `scatter`
+and `scatterpolar`. See
 [Troubleshooting](/guides/troubleshooting#unknown-trace-type) for the other causes.
 
 In TypeScript, `Data` is the union of every trace type, discriminated on `type`, so a typed

@@ -11,6 +11,9 @@
  */
 export const holochartKo: Readonly<Record<string, string>> = {
   // UI labels.
+  'Copy chart image': '차트 이미지 복사',
+  'Download plotted data as CSV': '차트 데이터를 CSV로 다운로드',
+  Share: '공유',
   Legend: '범례',
   'Chart data: arrow keys move between points, + and - zoom':
     '차트 데이터: 화살표 키로 점 사이를 이동하고 +와 -로 확대/축소합니다',

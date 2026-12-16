@@ -10,7 +10,7 @@
  * 1. **Bin**: every point is one 1-px `POINTS` vertex, projected with the chart's own camera and
  *    data transform into a float render target the size of the GL viewport, with additive
  *    blending: texel = number of points in that device pixel. Positions are RTC-encoded float32
- *    deltas (ADR-008), uploaded once per calc; pan and zoom only change uniforms.
+ *    deltas (ADR-008), uploaded once per calc when small enough, and paged by view otherwise.
  * 2. **Max**: every texel of the bin target is a vertex drawn into a 1×1 target with `MAX`
  *    blending (empty texels are moved off-screen first), so the largest count stays on the GPU.
  * 3. **Colour**: a quad over the viewport reads its texel with `texelFetch(gl_FragCoord)` and maps
@@ -38,6 +38,7 @@ import {
   BufferAttribute,
   BufferGeometry,
   CustomBlending,
+  DataUtils,
   FloatType,
   GLSL3,
   HalfFloatType,
@@ -80,10 +81,29 @@ import {
 } from '@mk7s/holochart-render';
 import { toRGBA, type FullTrace } from '@mk7s/holochart-core';
 import type { RGBA } from '@mk7s/holochart-render';
-import type { TracePlotContext } from '@mk7s/holochart-runtime';
+import {
+  providePagedSelectionEvents,
+  type HoverContext,
+  type HoverPoint,
+  type HoverQuery,
+  type SelectionEventData,
+  type SelectionQuery,
+  type TracePlotContext,
+} from '@mk7s/holochart-runtime';
 import type { ScatterCalc } from './calc.ts';
 import { resolveColorscale } from '../shared/colorscale.ts';
 import { markerOf, traceOpacity } from './style.ts';
+import { DENSITY_PAGE_THRESHOLD } from './density-loader.ts';
+import { DensityPages } from './density-pages.ts';
+import { createDensityReader, type DensityCount, type DensityRead } from './density-reader.ts';
+import {
+  densitySelection,
+  densitySelectionQueries,
+  pagedSelectionEvents,
+} from './density-selection.ts';
+import { spatialForHover } from './spatial.ts';
+
+type SelectionBin = NonNullable<SelectionEventData['bins']>[number];
 
 // ---- Estimating points in view ----------------------------------------------------------------
 
@@ -516,6 +536,8 @@ export class DensityPrimitive implements Primitive<DensityData> {
   };
   readonly #binMaterial: ShaderMaterial;
   readonly #binGeometry = new BufferGeometry();
+  readonly #binPoints: Points;
+  #pages: DensityPages | undefined;
   readonly #binScene = new Scene();
   readonly #maxUniforms = {
     uDensity: { value: null as WebGLRenderTarget['texture'] | null },
@@ -557,6 +579,11 @@ export class DensityPrimitive implements Primitive<DensityData> {
   #binnedKey = '';
   #dataVersion = 0;
   #disposed = false;
+  #renderer: WebGLRenderer | undefined;
+  #hoverCalc: ScatterCalc | undefined;
+  #reader: ReturnType<typeof createDensityReader> | undefined;
+  #selectionRead: Promise<unknown> | undefined;
+  #selectionVersion = 0;
 
   constructor(context: PrimitiveContext, data: DensityData) {
     this.#context = context;
@@ -569,9 +596,9 @@ export class DensityPrimitive implements Primitive<DensityData> {
       uniforms: this.#binUniforms,
     });
     blending(this.#binMaterial, AddEquation);
-    const points = new Points(this.#binGeometry, this.#binMaterial);
-    points.frustumCulled = false;
-    this.#binScene.add(points);
+    this.#binPoints = new Points(this.#binGeometry, this.#binMaterial);
+    this.#binPoints.frustumCulled = false;
+    this.#binScene.add(this.#binPoints);
 
     this.#maxMaterial = new ShaderMaterial({
       glslVersion: GLSL3,
@@ -652,6 +679,9 @@ export class DensityPrimitive implements Primitive<DensityData> {
   dispose(): void {
     if (this.#disposed) return;
     this.#disposed = true;
+    this.recordHoverView(undefined);
+    this.#reader?.dispose();
+    this.#renderer = undefined;
     this.object.removeFromParent();
     this.#bins?.dispose();
     this.#max?.dispose();
@@ -662,6 +692,7 @@ export class DensityPrimitive implements Primitive<DensityData> {
     this.#lut?.release();
     this.#lut = undefined;
     this.#binGeometry.dispose();
+    this.#pages?.dispose();
     this.#maxGeometry.dispose();
     this.#binMaterial.dispose();
     this.#maxMaterial.dispose();
@@ -669,10 +700,154 @@ export class DensityPrimitive implements Primitive<DensityData> {
     this.#context.resources.release(UNIT_QUAD_KEY);
   }
 
+  /** Register just the live view of pixel bins. Dispose clears retained calcs too. */
+  recordHoverView(calc: ScatterCalc | undefined, size?: Readonly<ViewportSize>): void {
+    const previous = this.#hoverCalc;
+    if (previous && previous !== calc) {
+      if (PIXEL_VIEWS.get(previous)?.primitive === this) PIXEL_VIEWS.delete(previous);
+      this.#reader?.cancel();
+    }
+    this.#hoverCalc = calc;
+    if (calc && size) PIXEL_VIEWS.set(calc, { primitive: this, size });
+  }
+
+  sample(x: number, y: number, refresh: () => void): DensityCount | undefined {
+    if (!this.#renderer || !this.#binnedKey) return undefined;
+    this.#reader ??= createDensityReader((request) => this.#readBin(request));
+    return this.#reader.get({ x, y, frame: this.#binnedKey, refresh });
+  }
+
+  async #readBin({
+    x,
+    y,
+    frame,
+  }: Pick<DensityRead, 'x' | 'y' | 'frame'>): Promise<DensityCount | undefined> {
+    const pixels = await this.#readCounts(x, y, 1, 1, frame);
+    if (!pixels) return undefined;
+    const count = pixels.countAt(0, 0);
+    return { count: Math.min(count, pixels.limit), limited: count >= pixels.limit };
+  }
+
+  /** Count one selected device pixel independently of the coalesced hover reads. */
+  async selectBin(
+    column: number,
+    row: number,
+    curveNumber: number,
+  ): Promise<SelectionBin | null | undefined> {
+    const frame = this.#binnedKey;
+    if (!frame) return undefined;
+    const pixel = await this.#readBin({ x: column, y: row, frame });
+    if (!pixel || frame !== this.#binnedKey || this.#disposed) return undefined;
+    const { count, limited } = pixel;
+    if (!(count > 0)) return null;
+    return limited
+      ? { curveNumber, row, column, count, countLimited: true }
+      : { curveNumber, row, column, count };
+  }
+
+  /** Read the existing count texture for a committed paged selection. */
+  async selectBins(
+    queries: readonly SelectionQuery[],
+    transform: DataTransform,
+    ratio: number,
+    curveNumber: number,
+  ): Promise<SelectionEventData['bins']> {
+    const bins = this.#bins;
+    if (!bins || !this.#binnedKey) return undefined;
+    const region = densitySelection(queries, transform, ratio, bins.width, bins.height);
+    if (!region) return undefined;
+    const { x, y, width, height } = region;
+    const frame = this.#binnedKey;
+    const version = ++this.#selectionVersion;
+    // Coalesce rapid edits while an earlier GPU transfer is in flight.
+    if (this.#selectionRead) await this.#selectionRead;
+    if (version !== this.#selectionVersion || frame !== this.#binnedKey || this.#disposed)
+      return undefined;
+    const work = this.#readCounts(x, y, width, height, frame).catch(() => undefined);
+    this.#selectionRead = work;
+    const pixels = await work;
+    if (this.#selectionRead === work) this.#selectionRead = undefined;
+    if (
+      !pixels ||
+      version !== this.#selectionVersion ||
+      frame !== this.#binnedKey ||
+      this.#disposed
+    )
+      return undefined;
+    const selected: SelectionBin[] = [];
+    for (let row = y; row < y + height; row++) {
+      let covered = x;
+      for (const [start, end] of region.spans(row)) {
+        for (let column = Math.max(start, covered); column < end; column++) {
+          const value = pixels.countAt(column - x, row - y);
+          if (value <= 0) continue;
+          const count = Math.min(value, pixels.limit);
+          selected.push(
+            value >= pixels.limit
+              ? { curveNumber, row, column, count, countLimited: true }
+              : { curveNumber, row, column, count },
+          );
+        }
+        covered = Math.max(covered, end);
+      }
+    }
+    return selected;
+  }
+
+  async #readCounts(
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    frame: string,
+  ): Promise<{ countAt(column: number, row: number): number; limit: number } | undefined> {
+    const renderer = this.#renderer;
+    const bins = this.#bins;
+    if (
+      !renderer ||
+      !bins ||
+      frame !== this.#binnedKey ||
+      x + width > bins.width ||
+      y + height > bins.height
+    )
+      return undefined;
+    const type = bins.texture.type;
+    const half = type === HalfFloatType;
+    const ArrayType = type === FloatType ? Float32Array : half ? Uint16Array : Uint8Array;
+    const bytes = ArrayType.BYTES_PER_ELEMENT;
+    const gl = renderer.getContext();
+    const alignment = height > 1 ? (gl.getParameter(gl.PACK_ALIGNMENT) as number) : bytes;
+    const stride = (Math.ceil((width * bytes) / alignment) * alignment) / bytes;
+    const buffer = new ArrayType(stride * height);
+    const target = renderer.getRenderTarget();
+    const face = renderer.getActiveCubeFace();
+    const level = renderer.getActiveMipmapLevel();
+    try {
+      const result = await renderer.readRenderTargetPixelsAsync(bins, x, y, width, height, buffer);
+      if (!result) return undefined;
+      return {
+        countAt: (column, row) => {
+          const raw = result[row * stride + column]!;
+          return half ? Math.round(DataUtils.fromHalfFloat(raw)) : raw;
+        },
+        limit: type === FloatType ? 16_777_216 : half ? 2048 : 255,
+      };
+    } catch {
+      // An implementation can reject RED readback. Restore the renderer's framebuffer.
+      if (frame === this.#binnedKey && !this.#disposed && renderer.getRenderTarget() === target)
+        renderer.setRenderTarget(target, face, level);
+      return undefined;
+    }
+  }
+
   #writePositions(): void {
     const { xy, count } = this.#data.positions;
     this.#binGeometry.dispose();
-    this.#binGeometry.setAttribute('position', new BufferAttribute(xy, 2));
+    this.#binGeometry.deleteAttribute('position');
+    this.#binPoints.geometry = this.#binGeometry;
+    this.#pages?.dispose();
+    this.#pages = count > DENSITY_PAGE_THRESHOLD ? new DensityPages(xy) : undefined;
+    if (!this.#pages) this.#binGeometry.setAttribute('position', new BufferAttribute(xy, 2));
     this.#binGeometry.setDrawRange(0, count);
     // xy pairs have no z, so three would compute NaN bounds; the points are never culled anyway.
     this.#binGeometry.boundingSphere = new Sphere(new Vector3(), Infinity);
@@ -699,6 +874,7 @@ export class DensityPrimitive implements Primitive<DensityData> {
 
   /** Bin and reduce for this draw's viewport and camera, unless they are what was binned last. */
   #beforeRender(renderer: WebGLRenderer, camera: Camera): void {
+    this.#renderer = renderer;
     const u = this.#colorUniforms;
     syncViewportUniforms(u, renderer);
     const vp = u.uViewport.value;
@@ -781,7 +957,21 @@ export class DensityPrimitive implements Primitive<DensityData> {
       this.#binUniforms.uUnit.value = encoding.unit;
       renderer.setRenderTarget(this.#bins);
       renderer.clear(true, false, false);
-      if (this.#data.positions.count > 0) renderer.render(this.#binScene, camera);
+      if (this.#pages) {
+        // Include the clipped edge of a hexagon and a pixel of allowance for roundoff.
+        const edge = 2 * hex + 1;
+        this.#pages.draw(
+          camera,
+          s,
+          o,
+          1 + (2 * edge) / viewWidth,
+          1 + (2 * edge) / viewHeight,
+          (geometry) => {
+            this.#binPoints.geometry = geometry;
+            renderer.render(this.#binScene, camera);
+          },
+        );
+      } else if (this.#data.positions.count > 0) renderer.render(this.#binScene, camera);
 
       if (sigma > 0) {
         const b = this.#blurUniforms;
@@ -871,6 +1061,135 @@ interface CalcDensity {
   positions?: DensityPositions;
 }
 const CALCS = new WeakMap<ScatterCalc, CalcDensity>();
+const PIXEL_VIEWS = new WeakMap<
+  ScatterCalc,
+  {
+    readonly size: Readonly<ViewportSize>;
+    readonly primitive: DensityPrimitive;
+  }
+>();
+
+providePagedSelectionEvents(
+  pagedSelectionEvents(
+    (data, ctx, index, query, selections) => {
+      const calc = data as ScatterCalc;
+      const view = PIXEL_VIEWS.get(calc);
+      if (!view || calc.length <= DENSITY_PAGE_THRESHOLD) return undefined;
+      const regions = densitySelectionQueries(ctx, query, selections);
+      return view.primitive.selectBins(regions, ctx.transform, view.size.pixelRatio, index);
+    },
+    (data, index, px, py) => {
+      const calc = data as ScatterCalc;
+      const view = PIXEL_VIEWS.get(calc);
+      if (!view || calc.length <= DENSITY_PAGE_THRESHOLD) return undefined;
+      const { width, height, pixelRatio } = view.size;
+      if (px < 0 || py < 0 || px >= width || py >= height) return undefined;
+      return view.primitive.selectBin(
+        Math.floor(px * pixelRatio),
+        Math.floor(py * pixelRatio),
+        index,
+      );
+    },
+  ),
+);
+
+/** Hit the visible device-pixel bin. Undefined delegates to ordinary point hover. */
+export function densityHover(
+  calc: ScatterCalc,
+  query: HoverQuery,
+  ctx: HoverContext,
+): HoverPoint | null | undefined {
+  const view = PIXEL_VIEWS.get(calc);
+  if (!view || query.mode !== 'closest') return undefined;
+  const { width, height, pixelRatio } = view.size;
+  if (query.px < 0 || query.py < 0 || query.px >= width || query.py >= height) return null;
+  const { scaleX, scaleY, offsetX, offsetY } = ctx.transform;
+  const bx = Math.floor(query.px * pixelRatio);
+  const by = Math.floor(query.py * pixelRatio);
+  const x0 = (bx / pixelRatio - offsetX) / scaleX;
+  const x1 = ((bx + 1) / pixelRatio - offsetX) / scaleX;
+  const y0 = (by / pixelRatio - offsetY) / scaleY;
+  const y1 = ((by + 1) / pixelRatio - offsetY) / scaleY;
+  const centerX = (x0 + x1) / 2;
+  const centerY = (y0 + y1) / 2;
+  const bin = {
+    px: (bx + 0.5) / pixelRatio,
+    py: (by + 0.5) / pixelRatio,
+    distance: 0,
+    x: ctx.xaxis?.scale.l2d(centerX) ?? centerX,
+    y: ctx.yaxis?.scale.l2d(centerY) ?? centerY,
+    kind: 'density-bin',
+  };
+  if (calc.length > DENSITY_PAGE_THRESHOLD) {
+    const refresh = ctx.refreshHover;
+    const pixel =
+      refresh && query.cx !== undefined ? view.primitive.sample(bx, by, refresh) : undefined;
+    if (!pixel?.count) return null;
+    const { count, limited } = pixel;
+    return {
+      ...bin,
+      pointIndex: by * Math.ceil(width * pixelRatio) + bx,
+      cell: [by, bx],
+      selects: [],
+      hoverText: limited ? `≥${count} points` : count === 1 ? '1 point' : `${count} points`,
+      fields: { count, countLimited: limited },
+    };
+  }
+  const spatial = spatialForHover(calc);
+  if (!spatial) return null;
+  // Keep click-selection below the argument limit even if a bin has many coincident points.
+  const limit = 32_768;
+  const points: number[] = [];
+  let count = 0;
+  let first = Infinity;
+  spatial.index.visitRect(x0, y0, x1, y1, (i) => {
+    const x = (calc.x[i]! * scaleX + offsetX) * pixelRatio;
+    const y = (calc.y[i]! * scaleY + offsetY) * pixelRatio;
+    if (Math.floor(x) !== bx || Math.floor(y) !== by) return;
+    count++;
+    first = Math.min(first, i);
+    if (count <= limit) points.push(i);
+  });
+  if (!count) return null;
+  const pointIndices = count <= limit ? points.sort((a, b) => a - b) : undefined;
+  return {
+    ...bin,
+    pointIndex: first,
+    ...(pointIndices ? { pointIndices } : {}),
+    selects: pointIndices ?? [],
+    hoverText: count === 1 ? '1 point' : `${count} points`,
+    fields: { count },
+  };
+}
+
+/** Count selected source rows by their visible density pixel. */
+export function densitySelectionBins(
+  calc: ScatterCalc,
+  selection: Iterable<number>,
+  ctx: HoverContext,
+  curveNumber: number,
+): SelectionEventData['bins'] {
+  const view = PIXEL_VIEWS.get(calc);
+  if (!view || calc.length > DENSITY_PAGE_THRESHOLD) return undefined;
+  const { width, height, pixelRatio } = view.size;
+  const columns = Math.round(width * pixelRatio);
+  const rows = Math.round(height * pixelRatio);
+  const { scaleX, scaleY, offsetX, offsetY } = ctx.transform;
+  const bins = new Map<
+    number,
+    { curveNumber: number; row: number; column: number; count: number }
+  >();
+  for (const i of selection) {
+    const column = Math.floor((calc.x[i]! * scaleX + offsetX) * pixelRatio);
+    const row = Math.floor((calc.y[i]! * scaleY + offsetY) * pixelRatio);
+    if (!(column >= 0 && row >= 0 && column < columns && row < rows)) continue;
+    const key = row * columns + column;
+    const bin = bins.get(key);
+    if (bin) bin.count++;
+    else bins.set(key, { curveNumber, row, column, count: 1 });
+  }
+  return [...bins.values()];
+}
 
 function calcDensity(calc: ScatterCalc): CalcDensity {
   let entry = CALCS.get(calc);
@@ -927,6 +1246,7 @@ export class DensityController {
     this.#dense = this.#decide(ctx, mode);
     if (this.#dense) this.#draw(ctx);
     else if (this.#primitive) this.#primitive.object.visible = false;
+    this.#recordPixelView(ctx, mode);
     return this.#dense;
   }
 
@@ -939,6 +1259,7 @@ export class DensityController {
       this.#primitive.object.visible = this.#dense;
       this.#primitive.setTransform(ctx.transform);
     }
+    this.#recordPixelView(ctx, mode);
     return this.#dense !== was;
   }
 
@@ -954,8 +1275,17 @@ export class DensityController {
     this.#dense = false;
   }
 
+  #recordPixelView(ctx: TracePlotContext<ScatterCalc>, mode: AggregateMode): void {
+    if (this.#dense && !ctx.viewport.projector && (mode === 'density' || mode === 'auto'))
+      this.#primitive?.recordHoverView(ctx.calc, ctx.viewport.size);
+    else this.#primitive?.recordHoverView(undefined);
+  }
+
   #decide(ctx: TracePlotContext<ScatterCalc>, mode: AggregateMode): boolean {
     if (mode !== 'auto') return wantsDensity(mode, 0, 0, 0, this.#dense);
+    // The ordinary marker path would upload the entire trace, including off-screen points.
+    // Stay in the bounded-memory density view above the paging threshold.
+    if (ctx.calc.length > DENSITY_PAGE_THRESHOLD) return true;
     const threshold = (markerOf(ctx.trace) as { aggregatethreshold?: unknown }).aggregatethreshold;
     const { inView, pixels } = pointsPerPixel(ctx);
     return wantsDensity(

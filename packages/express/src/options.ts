@@ -188,9 +188,9 @@ export interface MarginalOptions {
 
 /** `x` / `y` columns and the orientation. */
 export interface XYOptions {
-  /** Column of x values. */
+  /** Column of x values, or (in wide-form builders) a list of column names to plot as series. */
   readonly x?: ColumnRef;
-  /** Column of y values. */
+  /** Column of y values, or (in wide-form builders) a list of column names to plot as series. */
   readonly y?: ColumnRef;
   /**
    * `'v'` or `'h'`. Default as px: `'h'` when only the value column of a horizontal chart is

@@ -7,7 +7,11 @@
   "bin": {
     "create-holochart-trace": "./index.mjs"
   },
-  "files": ["index.mjs", "index.d.mts", "template"],
+  "files": [
+    "index.mjs",
+    "index.d.mts",
+    "template"
+  ],
   "engines": {
     "node": ">=22"
   }

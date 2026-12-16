@@ -26,14 +26,18 @@ window.__ciBench = {
     const results: { id: CaseId; samples: number[] }[] = [];
     let renderer = '';
     let chart: Chart | undefined;
-    async function measure(id: CaseId, work: (i: number) => unknown | PromiseLike<unknown>) {
+    async function measure(
+      id: CaseId,
+      work: (i: number) => unknown | PromiseLike<unknown>,
+      { warmup = 2, count = samples } = {},
+    ) {
       const values: number[] = [];
-      for (let i = 0; i < samples + 2; i++) {
+      for (let i = 0; i < count + warmup; i++) {
         await frame();
         const before = performance.now();
         await work(i);
         const elapsed = performance.now() - before;
-        if (i >= 2) values.push(Math.max(elapsed, 0.001));
+        if (i >= warmup) values.push(Math.max(elapsed, 0.001));
       }
       results.push({ id, samples: values });
     }
@@ -102,8 +106,13 @@ window.__ciBench = {
             xaxis: chart.axes.get('x'),
             yaxis: chart.axes.get('y'),
           };
-          await measure('histogram2d.calc.100k', () =>
-            histogram2d.calc!(chart!.fullData[0]!, histContext),
+          // A 5 ms case that garbage collection and JIT tiering move by 40% at 2 warm-ups and 7
+          // samples (first samples 14 to 18 ms, then 4 to 6 ms). More of both are cheap here; the
+          // 1M-point cases redraw between samples and keep the defaults.
+          await measure(
+            'histogram2d.calc.100k',
+            () => histogram2d.calc!(chart!.fullData[0]!, histContext),
+            { warmup: 8, count: Math.max(samples, 21) },
           );
         } else {
           await measure('scatter.pan.1m', (i) =>

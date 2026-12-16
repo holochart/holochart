@@ -8,6 +8,7 @@ import { expect, test, type Page } from '@playwright/test';
 import pixelmatch from 'pixelmatch';
 import pngjs from 'pngjs';
 import { openInteraction } from './helpers.ts';
+import { decodePng, svgPixelDiff } from './export-images.ts';
 
 const { PNG } = pngjs;
 const EXAMPLE = '_dev/export-image';
@@ -39,11 +40,6 @@ function toImage(page: Page, options: ExportOptions = {}): Promise<string> {
   );
 }
 
-function decodePng(url: string) {
-  expect(url.startsWith('data:image/png;base64,')).toBe(true);
-  return PNG.sync.read(Buffer.from(url.slice(url.indexOf(',') + 1), 'base64'));
-}
-
 /** Decode any data URL in the page: its pixel size. */
 function imageSize(page: Page, url: string): Promise<{ width: number; height: number }> {
   return page.evaluate(async (src) => {
@@ -52,26 +48,6 @@ function imageSize(page: Page, url: string): Promise<{ width: number; height: nu
     await img.decode();
     return { width: img.naturalWidth, height: img.naturalHeight };
   }, url);
-}
-
-async function svgPixelDiff(page: Page, svg: string, pngUrl: string): Promise<number> {
-  const png = decodePng(pngUrl);
-  const raster = await page.evaluate(async (src) => {
-    const img = new Image();
-    img.src = src;
-    await img.decode();
-    const canvas = document.createElement('canvas');
-    canvas.width = img.naturalWidth;
-    canvas.height = img.naturalHeight;
-    canvas.getContext('2d')!.drawImage(img, 0, 0);
-    return canvas.toDataURL();
-  }, svg);
-  const other = decodePng(raster);
-  expect([other.width, other.height]).toEqual([png.width, png.height]);
-  const diff = pixelmatch(png.data, other.data, undefined, png.width, png.height, {
-    threshold: 0.1,
-  });
-  return diff / (png.width * png.height);
 }
 
 test.beforeEach(async ({ page }) => {
@@ -132,6 +108,7 @@ test('exports editable SVG and preserves the layout image as a labeled raster la
   expect(url).toMatch(/^data:image\/svg\+xml;base64,/);
   const markup = Buffer.from(url.split(',')[1]!, 'base64').toString('utf8');
   expect(markup).toContain(`width="${2 * W}" height="${2 * H}" viewBox="0 0 ${W} ${H}"`);
+  expect(markup).toContain('text-rendering="geometricPrecision"');
   expect(markup).toMatch(/<text [^>]*><tspan [^>]*>Export me<\/tspan><\/text>/);
   expect(markup.includes('data:font/otf;base64,')).toBe(true);
   expect(markup).toContain('<circle ');

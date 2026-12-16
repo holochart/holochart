@@ -17,6 +17,16 @@ for (const name of Object.keys(pkg.dependencies).filter((n) => n.startsWith('@mk
   assert.ok(Object.keys(mod).length > 0, `${name} has no exports`);
 }
 
+const element = await import('@mk7s/holochart/element');
+assert.equal(typeof element.defineHoloChart, 'function');
+element.defineHoloChart(); // Calling it while rendering in Node is a no-op.
+const { linkCharts } = await import('@mk7s/holochart/link');
+linkCharts([])();
+assert.ok(
+  readFileSync(new URL(import.meta.resolve('@mk7s/holochart/holochart-element.iife.min.js')))
+    .length,
+);
+
 // The installed CLI can inspect figures without launching Chromium.
 const exporter = await import('@mk7s/holochart-export');
 assert.equal(typeof exporter.render, 'function');
@@ -24,15 +34,22 @@ assert.equal(typeof exporter.createRenderer, 'function');
 const exporterManifest = import.meta.resolve('@mk7s/holochart-export/package.json');
 const { bin } = JSON.parse(readFileSync(new URL(exporterManifest), 'utf8'));
 const cli = fileURLToPath(new URL(bin.holochart, exporterManifest));
+// Playwright and the runner can set competing color flags, which adds a Node warning to stderr.
+const cliEnv = { ...process.env };
+delete cliEnv.NO_COLOR;
+delete cliEnv.FORCE_COLOR;
 const validation = spawnSync(process.execPath, [cli, 'validate', '-'], {
   input: '{"data":[{"type":"scatter","y":[1,2]}]}',
   encoding: 'utf8',
+  env: cliEnv,
 });
 assert.equal(validation.status, 0, validation.stderr);
-assert.equal(validation.stdout, 'Figure is valid.\n');
+assert.equal(validation.stdout, '', 'human diagnostics do not contaminate stdout');
+assert.equal(validation.stderr, 'Figure is valid.\n');
 const schema = spawnSync(process.execPath, [cli, 'schema'], {
   encoding: 'utf8',
   maxBuffer: 8 * 1024 * 1024,
+  env: cliEnv,
 });
 assert.equal(schema.status, 0, schema.stderr);
 assert.ok(JSON.parse(schema.stdout).traces.scatter.attributes.x);

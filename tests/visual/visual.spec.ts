@@ -197,9 +197,13 @@ for (const id of exampleIds) {
 
     expect(pageErrors, 'uncaught errors in the page').toEqual([]);
     if (comparison && gated && !isUpdateMode(testInfo)) {
-      expect(comparison.pass, `"${id}" differs from its baseline: ${comparison.message}`).toBe(
-        true,
-      );
+      expect(
+        comparison.pass,
+        `"${id}" differs from its baseline: ${comparison.message}. ` +
+          `Look at ${path.relative(ROOT, diffPath)} and ${path.relative(ROOT, actualPath)}. ` +
+          `If the change is intended, run \`pnpm test:visual:update -g ${id}\` on Linux ` +
+          '(CI or its container; CONTRIBUTING.md, "Visual regression tests") and commit the PNG.',
+      ).toBe(true);
     }
   });
 }

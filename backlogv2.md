@@ -148,15 +148,18 @@ measured (`docs/spikes/`).
 Acceptance: no ADR is Proposed while its code is in a published package. Met: the one Proposed
 ADR (011) has no engine code.
 
-### V2-A3 — Close the open ship-backlog residue · P0 · L · 🟡 Partly done (2026-10-11)
+### V2-A3 — Close the open ship-backlog residue · P0 · L · 🟡 Partly done (2026-12-13)
 
-Fixed, with unit tests. None of it has run in CI yet.
+The local fixes have unit and browser coverage. Hosted verification of the integration branch
+remains open. The December 13 check found both latest nightlies on `main` green.
 
 - [x] Text-dependent trace extremes were measured before the font loaded and never again. A font
       change now reruns only the stages that measured text (bars with outside labels, histogram,
       waterfall, funnel, graph box nodes).
 - [x] `ready`, `newPlot` and `react` never settled when a fallback font could not be fetched or
       the text worker was blocked. They now settle after at most about 10 s, with one warning.
+      On December 13 both classic-script CSP tests passed in each of Chromium, Firefox and
+      WebKit in the pinned Linux image. The browser support page now records the current behavior.
 - [x] Strict mode validates every edit, a rejected update leaves the figure as it was, and a
       multi-part update applies nothing if any part is invalid.
 - [x] `BigInt64Array` and `BigUint64Array` data; Plotly's `{ dtype, bdata, shape }` arrays on
@@ -170,7 +173,7 @@ Fixed, with unit tests. None of it has run in CI yet.
 - [x] The `scatter3d` Delaunay property now checks validity exactly and excuses a Delaunay
       violation only where float arithmetic cannot decide; its wall-clock limit is a work count.
 
-Found on the way: **both nightly workflows on `main` have been red for weeks.**
+The October 11 audit found both nightly workflows on `main` failing.
 
 - [x] Property tests failed 16 of 17 nights. Four causes fixed: a matched axis kept a
       template-only `range`, so defaults were not idempotent (product bug); the radial tree let
@@ -178,45 +181,114 @@ Found on the way: **both nightly workflows on `main` have been red for weeks.**
       tolerance ignored float32 rounding, and its shrinking took 826 s.
 - [x] The browser nightly failed every night since it began on 2026-10-04, and Firefox was never
       tested: headless Firefox has no WebGL in the container. Its legs now run under `xvfb-run`,
-      where a probe in the same container got WebGL2. **Not yet confirmed by a nightly run.**
-- [ ] Look at what Firefox on Linux fails once it can draw.
-- [ ] WebKit's seven failing interaction tests and one bundle test
-      (`docs/release/browser-support.md`, "Nightly runs").
-- [ ] Nothing reports a red nightly. Open an issue from the workflow (V2-J1).
-- [ ] The property harness prints "failed" with a replay line for passing repeats once any repeat
-      has failed (`tests/property/setup.ts`), which buries the real failure.
-- [ ] Sixteen unit tests in render and traces-graph fail only on a repeat. The nightly does not
-      run them, since they are not property tests.
+      where a probe in the same container got WebGL2. Hosted December 9–11 runs confirm Firefox draws.
+- [x] Look at what Firefox on Linux fails once it can draw. See the dated replay below.
+- [x] Replay the seven historically failing WebKit interactions and the notebook bundle test.
+      All historical cases passed on December 13 in the pinned Linux image, along with two
+      extra context-restore cases and the four added notebook cases. See
+      [browser support](docs/release/browser-support.md#nightly-runs). A hosted run of the
+      updated branch is still needed.
+- [x] Browser and property nightly failures on the default branch open or update a tracking
+      issue (V2-J1). The report is deduplicated per Actions run. `actionlint` and mocked create,
+      update and replay checks passed. Hosted verification is pending.
+- [x] The property harness reports only repetitions that added a failure. A regression test
+      alternates failures and passes and verifies that replay lines appear on the two failures.
+- [x] The repeat run found 19 failures in render and traces-graph. Tests now start with fresh
+      loader, atlas and warning state where needed and allocate worker-transfer buffers per run.
+      All 2,472 tests in the two packages passed with two extra repetitions.
 
-Still open from `backlog.md`:
+**Firefox replay (2026-12-11).** The latest Firefox interaction and bundle jobs passed. The
+100-round shared-geo leak case on `93395d95` measured 1.02 and 1.06 additional GL buffers per round
+against its allowance of 1. On integration revision `157fa858`, the existing text-buffer
+ownership fix and zero-growth check passed two 100-round replays. Each measured 36 live buffers
+after warmup, at midpoint and after the last round. The integration checkout still needs a hosted
+nightly run. Replay with `LEAK_CYCLES=100`, `HOLOCHART_BROWSER=firefox`, `xvfb-run` and the
+`geo \(shared\)` filter in the pinned Playwright image.
+[Firefox leak job](https://github.com/holochart/holochart/actions/runs/48873365633/job/150295495181).
 
-- [ ] Destroying a chart after a context restore logs one `INVALID_OPERATION: delete` per GPU
-      object (S2.2). Needs a change in three.js, or its private listener lists.
+**Local verification (2026-12-11).** `pnpm verify` passed with four Vitest workers and a fixed
+fast-check seed. The pinned Linux image passed all seven geo restore cases on Chromium and
+Firefox. WebKit passed all six recovery cases twice and skipped the known teardown failure.
+
+Follow-up from the [archived ship backlog](docs/planning/archive/backlog.md):
+
+- [x] Destroying a chart after a context restore logs one `INVALID_OPERATION: delete` per GPU
+      object (S2.2). Explicit teardown reproduced the WebKit failure in six geo cases on December
+      11, including 3D and shared contexts. The focused shared-geo probe traced 24 buffer deletes
+      and four vertex-array deletes to geometry listeners from the lost context. The fix releases
+      geometry used by registered viewport primitives while the context is lost. A unit regression
+      covers deduplication and caller-owned scene geometry. All seven
+      pinned teardown cases pass on Chromium, Firefox and WebKit, with two repetitions on WebKit.
+      API reports match for all 34 packages. Both packaged 3D worker interaction cases passed
+      on retry after the bundle build finished. Scoped `pnpm verify` passed, including all 4,505
+      related unit tests. The full Chromium interaction run reported 640 passes, two skips and
+      three cases that passed on retry. Its three failures passed their focused checks after
+      the packaged scripts were built and the graph timing assertion was fixed. BW-08 records
+      the candidate's bundle measurements.
 - [x] Line baselines regenerated in the pinned container (S2.8), with a new one for
       `shapes/draw`. The full visual suite ran there: 859 pass. Five graph pictures moved by a
       few dozen pixels (`graph/dependencies`, `hive`, `large`, `layered-cycle`,
       `layered-orthogonal`), all from the font fix: node boxes and label culling now use the
       loaded font's widths. Their baselines are regenerated. The container was arm64, where the
       unchanged code matches every CI baseline; a CI run has not confirmed the new ones.
-- [ ] Shape legend entries and annotation hover labels are confirmed not drawn; they are
-      V2-F4 and V2-D4.
-- [ ] Declared-but-dead schema keys are V2-B7. One correction to it: `config.worker` is read, as
-      the default of the graph traces' `worker` attribute.
-- [ ] Strict mode now also checks edits made by interactions. No interaction was audited for
-      writing a value the validator rejects.
-- [ ] GEO2–GEO8 and G1–G10 "left open" lists move to V2-E17; leaks and contexts to V2-C8;
-      keyboard gaps to V2-F5; translations to V2-F7; browsers to V2-J1.
+- [x] Shape legend entries ship under V2-F4. Annotation hover labels remain open under V2-D4.
+- [x] V2-B7 implemented or documented the inactive config keys. `pnpm lint:config` checks
+      their runtime readers and compatibility notes. Worker guidance now covers the traces that
+      share the calc host.
+- [x] Audit writes made by interactions in strict mode. On December 13, Chromium passed 18
+      existing interaction checks after each fixture enabled `config.strict` through
+      `chart.update` and confirmed the setting. The checks covered annotation anchors and tails,
+      date range breaks and slider drags, shape drawing, editing and erasing, grouped legend
+      visibility, Sankey node dragging, and box and lasso selection edits. The event, figure
+      state and pixel assertions ran with strict mode enabled.
+- [x] The [carryover ledger](docs/planning/carried-over.md#backlogmd) accounts for all 108 open
+      checkboxes outside Phase 3 in the historical ship backlog at `af10fa3a`. Remaining geo,
+      graph, context, keyboard, translation and browser work has current stories or carryover
+      entries.
+
+**Chromium comparison (2026-12-11).** The `contour/smoothing` snapshot differs from its checked-in
+baseline by 60.1% on both the integration and candidate revisions. Their rendered PNGs have
+identical SHA-256 checksums. BW-29 records the intentional shared-coloraxis change and refreshes
+the baseline. The full visual run passed 968 cases and skipped 105. The contour was its sole
+failure and passed a separate check after regeneration. The offline interaction run could not
+fetch the Parquet extension or the Unicode font index. With networking enabled, the Parquet case,
+both indicator leak cases, and glyph generation with and without workers passed their focused replays.
+The large-graph interaction also checked for a pending layout before calc started on both
+revisions. It now waits for a pending calc or completion and still requires the pending state.
+The focused 10,000-node replay passed its frame, responsiveness and position parity assertions.
+
+**Stats scratch test (2026-12-11).** The initial candidate `pnpm verify` passed 4,504 tests and
+timed out once comparing the inputs and outputs of fifty histogram requests. The unchanged test
+used about 26 seconds on its focused replay. Native deep comparison preserves the input, output
+and retained-result assertions and reduced the focused test file's execution time to under one
+second. Both scratch-pool files passed with two extra repetitions. The final verification run
+passed after the test added its Node type reference.
 
 The fixes added 2.13 kB to `partial: core + scatter` and 1.28 kB to `partial: basic`, which put
 both over budget. The owner raised them, 157 to 159 kB and 250 to 252 kB, with ledger lines in
 `tests/bundle/size/policy.ts`; the measurements are in `docs/release/bundle-size.md`.
 
-- [ ] `partial: core + graph` passes locally by 0.03 kB (235.97 of 236) and is expected to
-      exceed its budget on CI, which reads about 0.3% higher. Trim it or raise it.
-- [ ] The full bundle is expected within about 0.4 kB of its 542 kB budget on CI.
+- [x] The integration build passed the local size gate for `partial: core + graph` at 224.1 kB
+      gzipped against its 242 kB limit.
+- [x] Full ESM passed the 531.56 kB working-room gate at 523.38 kB gzipped. All 122 local size
+      limits passed on `2f463dde`.
 
-Acceptance: `backlog.md` has no open box outside Phase 3 that this file does not reference, and
-both nightly workflows are green.
+**Bundle recheck (2026-12-11).** The integration artifacts now measure 223.23 kB against 242 kB
+for core + graph, and 523.95 kB against the 531.56 kB full ESM working-room gate. Both pass
+locally. BW-08 records the three other rows above budget. Hosted calibration remains open.
+
+**Graph image export (2026-12-13).** The pending-layout assertion failed on the base revision and
+during the V2-E9 browser run. The test now holds the real worker's first layout request until the
+image export starts. It still compares the PNG with the settled chart.
+The updated case passed six isolated Chromium repetitions and two each in Firefox and WebKit.
+All seven cases in the Chromium large-graph file passed together.
+
+**Hosted check (2026-12-13).** The latest scheduled runs for upstream `main` at `93395d95`
+passed all nine browser and leak jobs and all four property shards.
+[Browser and leak run](https://github.com/holochart/holochart/actions/runs/49017447619) and
+[property run](https://github.com/holochart/holochart/actions/runs/49012240092).
+
+- [ ] Confirm both nightlies and bundle calibration on the integration revision once it reaches CI.
 
 ### V2-A4 — Leave alpha: beta criteria, then the stable line · P0 · M · 🟡 Partly done
 
@@ -329,7 +401,7 @@ in eight warning comments was refreshed; exported signatures are unchanged.
 
 Acceptance: no file under `runtime/src` exceeds about 800 lines and the API report diff is empty.
 
-### V2-B2 — Async calc contract and worker calc · P0 · XL · In progress (2026-10-11)
+### V2-B2 — Async calc contract and worker calc · P0 · XL · In progress (2026-12-13)
 
 At `v1.0`, `TraceModule.calc` returned `Calc`, not a promise; the only async hook was
 `ctx.recalc()` (`packages/runtime/src/contracts/trace.ts`). `config.worker` is declared "Run the calc
@@ -350,8 +422,8 @@ and a 1M-point flatbush build takes 148 ms on the main thread (`docs/perf/`).
       settling hands earlier callers to a newer pending calc. `toImage` waits for the offscreen
       chart's own calc and captures the figure independently of live work. Synchronous traces keep
       their original microtask/frame timing; `SyncTraceModule` preserves the narrower return type
-      for built-in modules whose calc other modules call directly. The algorithm migrations
-      below remain open. A later failed calc now invalidates the entire partial batch: even
+      for built-in modules whose calc other modules call directly. A later failed calc now
+      invalidates the entire partial batch: even
       traces that computed before the failure retry on the next update. A style-only request
       cannot reuse old geometry. Dirty traces report no calcdata while computation is pending;
       category-order second passes invalidate every affected trace before any await.
@@ -364,7 +436,8 @@ and a 1M-point flatbush build takes 148 ms on the main thread (`docs/perf/`).
       are tested; an explicitly moved input is never retried after worker loss. Progress snapshots
       preserve an algorithm's live buffers. A packaged standalone graph worker runs with
       `worker-src 'self'`, `script-src 'self'`, and no blob/eval allowance.
-- [ ] Move isosurface, volume, streamtube, 2D binning, contour and the hover index build onto it.
+- [x] Move isosurface, volume, streamtube, 2D binning, contour and the hover index build onto it.
+      The worker default and end-to-end first-draw acceptance remain open below.
 
       `histogram2d` now uses the host when `config.worker` is true, or under `auto` at 100k
       samples. The default remains false. Automatic bin sizes, shared groups, aggregation,
@@ -422,8 +495,8 @@ and a 1M-point flatbush build takes 148 ms on the main thread (`docs/perf/`).
       style/transform-only runs; calc, cross-trace and streaming changes force fresh preparation.
       Signals and hosted URL changes cancel even while the client imports; private transfers retain
       originals for worker-loss retry. `setBasicWorkerUrl` supports strict CSP, and the IIFE loads
-      optional basic calc/worker siblings. Other trace caches and generic CPU-picking dispatch
-      remain open, as do first-draw latency and the default policy; bundler trials are verified below.
+      optional basic calc/worker siblings. The follow-ups below cover projected and generic
+      picking. First-draw latency and the default policy remain open.
 
       Projected preparation now has an explicit stage: `prepareInteractionStage: 'layout'`
       waits after autorange, automargins and cross-trace layout, before trace/component views.
@@ -438,8 +511,31 @@ and a 1M-point flatbush build takes 148 ms on the main thread (`docs/perf/`).
       resolve. Rotation/rebasing produces new projected positions; an in-flight change repeats
       preparation. Affine pan/zoom retains the base positions and prepared tree. Orthographic
       clipping and lazy-loaded Mollweide use the existing Basic worker and sliced fallback.
-      Direct drag previews between pipeline passes still use the existing native cache path;
-      their refresh, graph link caches and generic CPU-picking dispatch remain open.
+      On December 13, hover after a direct view change gained the same worker preparation and
+      sliced fallback. Repeated hover on one projected frame shares the index job. A result
+      refreshes hover only if its trace and projected positions are still current. Chromium
+      passed the worker and blocked-worker cases for two successive rotations, matching the
+      source point from native picking and discarding the superseded hover refresh.
+      The related Chromium interaction run passed 109 cases. Four visual comparisons,
+      five classic bundle checks and all size gates passed.
+
+      Generic 2D picker follow-up (2026-12-13): promise-returning
+      picks prepare indexes for sources of at least 1M points. The full chart bundle uses the
+      existing Basic calc worker. The standalone renderer can accept that transport and otherwise
+      prepares the tree in slices. Requests for the same source version share one job. Source
+      changes, viewport removal and a synchronous pick can supersede work. A new query still uses
+      the latest transform, and synchronous picks continue to return in the calling event.
+      The picker and Basic worker unit suites passed 132 tests. Three paired Node runs on the busy
+      Linux host loaded the packaged renderer's lazy picker and queried the same 1M points. A
+      queued timer fired after a median 769 ms during synchronous picking and 69 ms during sliced
+      preparation. Median completion was 768 ms for the synchronous pick and 3.06 seconds for the
+      sliced pick. Reading the source into typed arrays still runs on the main thread.
+      Chromium, Firefox and WebKit each passed the packaged same-origin worker case and the
+      CSP-blocked fallback case. The relevant Chromium interaction and visual suites passed 19 and
+      17 cases, with one visual skip. The full Chromium bundle suite passed 103 cases with one
+      native clipboard skip. All 122 size limits passed. The ESM preparation chunk is 420 bytes
+      gzipped and reuses the existing pure point-index code. Scoped verification passed 4,541
+      tests across 371 files after generating the ignored MCP docs fixtures in the worktree.
 
       Graph node indices now prepare after resolved calc through the same graph worker connection
       and hosted URL as layouts. Private copies retain original coordinates; filtering hidden
@@ -450,8 +546,51 @@ and a 1M-point flatbush build takes 148 ms on the main thread (`docs/perf/`).
       coordinates, avoiding a second pair of page-side arrays. Public prewarms and the copied
       lazy client share both the worker and its host ownership.
       Protocol 3 detects older hosted workers instead of leaving the new task unanswered.
-      Layout request/response signatures remain available. Animated/dragged graph frames and
-      graph link-index builds remain native migration work.
+      Layout request/response signatures remain available.
+
+      Graph link-index follow-up (2026-12-11): opted-in 2D graphs prepare the hover grid after
+      the view resolves scale and level of detail. The companion worker uses the runtime calc
+      host, transfers private copies of the drawn geometry and returns the packed grid. The
+      view cancels superseded jobs and uses the native index for animated or dragged frames
+      and for hover before the result arrives. Where the worker cannot start, grid preparation
+      yields between slices.
+
+      Moving graph link follow-up (2026-12-13): when a worker-enabled graph redraws all its paths,
+      hover can reuse a nearby frame’s grid. It expands the query by the largest vertex movement
+      in each axis and measures distances on the drawn paths. A large move or a topology change
+      uses a direct scan while one fresh grid is prepared. New frames share that pending request.
+      Chromium verified a nearby and a distant move with the packaged worker under strict CSP.
+      In three local Node runs over 25,000 links, median preparation and query time was
+      0.83–0.93 ms with reuse and 7.12–7.82 ms when rebuilding the grid. The measurement covers
+      index preparation and candidate lookup after geometry exists. Scoped verification passed
+      518 tests. Pinned Chromium passed 64 graph-related interaction cases and 72 visual
+      comparisons, with 11 visual skips. Two interaction cases and three visual cases needed
+      isolated reruns after a dev-server reload or startup timeout. The packaged headless check,
+      all 36 API reports and all 122 size limits passed. Core plus graph was 224.1 kB gzipped
+      against a 242 kB limit.
+
+      The packaged layout worker stays at 34,957 of 35,000 gzipped bytes. The companion is
+      2,026 of 2,200 bytes and its lazy client is 642 of 850 bytes. Combining both tasks in the
+      original file exceeded its cap even after a second minification pass. A Chromium test
+      under a strict same-origin policy loaded both packaged files, checked populated hover
+      grids before and after zoom, and verified the drawn geometry buffers remain available.
+      Both worker files are in the pnpm tarball. Scoped `pnpm verify` passed with 597 tests,
+      and the graph and worker-boundary suite passed 1,274 tests. The six graph bundle checks
+      passed. Pinned Chromium passed 34 graph visual
+      comparisons and completed 71 graph-related interaction cases. One layout test timed out
+      during browser context setup and passed on retry. The repository-wide bundle-size check
+      still reports the pre-existing core + scatter and basic overruns from BW-08.
+
+      Graph drag follow-up (2026-12-13): when a drag patches a small set of edges, hover keeps
+      the existing grid and checks the moved links against their current geometry. The grid falls
+      back to a rebuild after more than 128 changed links. Tests found moved links beyond the old
+      bounds and confirmed that their old positions no longer pick. In a synthetic 25,000-link
+      test with 50 edits per run, median grid work fell from 8–17 ms to under 0.01 ms across
+      three runs. This measures the grid query and preparation, separate from drawing latency.
+      Scoped verification passed 515 tests and the visual run passed 41 comparisons with two
+      skips. Chromium passed 79 interaction cases in the broad run. The worker responsiveness
+      case timed out there and passed on its own with the same latency assertions. All 67 size
+      gates and the API checks passed. Core plus graph is 223.71 kB against its 242 kB limit.
 
       Local validation (2026-10-12): all 9,070 tests in 648 files pass with every coverage
       gate. The runtime-scoped 1,262-test run passes all per-module gates (99.22% lines,
@@ -576,6 +715,33 @@ The [recheck audit](docs/perf/b2-first-draw-recheck-2026-10-12.json) preserves a
 and the final prototype profile. The probe now writes its report JSON beside the CPU profile
 before attachment and labels the production CPU atlas accurately. GPU upload/preparation and
 the complete first-draw gate remain open; no acceptance threshold was relaxed.
+
+**Integrated recheck (2026-12-11, `88e265b`).** Two pinned Chromium/SwiftShader runs exceeded
+the 50 ms gate. Worst timer delays were 442.0 and 340.3 ms, with p95 delays of 1.0 and 1.3 ms.
+Settled first draw took 9.66 and 9.45 seconds. Both runs produced 1,902,088 triangles.
+Three.js buffer creation accounted for about 322 and 259 ms of main-thread CPU samples.
+Chart destruction occurred after the timing interval. The software-renderer result leaves
+the first-draw gate open.
+
+**Native GPU recheck (2026-12-13, `98304d5a`).** One paired Chromium run per fixture used an
+AMD Radeon RX 9070 XT on a busy workstation. A million scatter markers had worst timer delays
+of 557.9 ms with worker calc off and 199.4 ms with it on. Settled draw took 1.21 s and 2.21 s.
+The 256³ isosurface had worst delays of 3,247.9 ms and 247.2 ms, with settled draw at 5.03 s
+and 8.12 s. Each pair produced identical PNG bytes. The timer measures event-loop delay from
+`createChart` through the settled frame and excludes input generation. Separate CPU profiles
+sampled 318 ms in Three.js buffer creation during the worker isosurface draw and about 140 ms
+in first-use shader work during the worker scatter draw. Both worker runs exceeded the 50 ms
+target. The worker default and ADR-011 remain open.
+
+**Expanded mesh index upload (2026-12-13).** Worker-prepared, valid expanded meshes draw their
+vertices in triangle order and allocate a WebGL index only if depth sorting needs one.
+Collapsed triangles still draw through the index. In two interleaved comparisons on the
+RX 9070 XT, the 256³ isosurface stopped uploading a 22,825,056-byte index. The PNGs matched
+across all four runs. Worst timer delays fell from 307.6 and 278.6 ms to 156.0 and 123.2 ms
+on the busy workstation. Chromium passed 24 interaction checks and 21 visual comparisons,
+including packaged workers under CSP, picking without an index and opacity changes. The
+manual latency probe and the large volume visual were skipped in those suites. The 3D add-on
+measured 120,984 bytes against its 121,000-byte budget. The first-draw target is still open.
 
 Prepared-mesh verification (2026-10-12): normals, expanded positions, draw indices, bounds and
 centered intensity are assembled in the worker or cooperative fallback through the optional
@@ -981,13 +1147,27 @@ was taken on a loaded machine (`docs/perf/gpu-benchmarks.md`).
       hosted runner. It uploads both reports for 90 days, writes the job summary and updates
       one comment on same-repository PRs; fork runs retain the artifact and summary without
       write access. Workflow syntax passes `actionlint`. These changes remain local until pushed.
-- [ ] At least one non-Apple GPU and one integrated GPU measured once, by hand, and recorded.
+- [x] Measure the same hardware subset by hand on a non-Apple discrete GPU and an integrated
+      GPU. Both local runs completed on 2026-12-13.
 
 Local validation: `docs/perf/ci-benchmarks.md` links the paired v1.0/working-tree trial (7 samples
 per case, same M1 Max and SwiftShader). The base fixture installed its own dependencies and
 used the same harness; pan is 0.30 ms in both runs, while two sub-millisecond rises are flagged.
 Policy tests cover an exact 10% failing regression, noise-floor flags, invalid reports and the
-ledger. This proves the local paired path; hosted CI and real hardware runs remain unverified.
+ledger. This verifies the local paired SwiftShader path. Hosted CI remains unverified.
+
+On 2026-12-13, `pnpm bench:gpu` ran `_dev/startup-heatmap`, `heatmap/large` and
+`_dev/markers-1m` once on each GPU in the same Linux desktop. Chromium 159 confirmed each
+hardware renderer through ANGLE. Mesa's PCI-device selector chose the GPU for each run.
+[Mesa device selection](https://docs.mesa3d.org/envvars.html#envvar-DRI_PRIME)
+
+| GPU                    | 4,096² heatmap pan / zoom | 1M markers pan |
+| ---------------------- | ------------------------: | -------------: |
+| Radeon RX 9070 XT      |           60.0 / 60.0 fps |       60.0 fps |
+| Radeon 610M integrated |           60.0 / 60.0 fps |       10.1 fps |
+
+The host was busy. Raw reports remain in the local check directory. Hosted hardware runs
+still require a trusted runner and the workflow variables above.
 
 Acceptance: a PR that slows 1M-point pan by 10% fails or is flagged before merge.
 
@@ -1058,6 +1238,13 @@ samples (`traces-stats/src/histogram2d/index.ts:8`).
 
 Acceptance: a 10M-point scatter pans at 50 fps or better and its hover returns real points.
 
+**Status (2026-12-13).** V3-S1 tracks the scatter implementation. Closest hover on 2D pixel
+density now reports counts for unpaged views, and clicking a bin with up to 32,768 samples
+selects its rows. Paged hover reads the count from the GPU. Box and lasso report selected
+pixel counts for both unpaged and paged density. Clicking a paged bin now reports its count
+through the same `selected.bins` payload. Reference-device performance checks and GPU binning
+for the two histogram traces remain open.
+
 ### V2-C4 — Precision split for extreme zoom on long series · P1 · M
 
 Evidence: "A hi/lo split for extreme zoom of very long series is deferred (E16.4, P2)"
@@ -1079,6 +1266,11 @@ supported incrementally" (`scatter/line-stream.ts:437`).
 - [ ] A streaming example per trace and a benchmark in V2-C1.
 
 Acceptance: appending one bar to a 100k-candle chart costs under 2 ms.
+
+Streaming writer status (2026-12-12): V3-S2 added independent x and y range following and
+on-demand accessible summary refresh. These writer features apply to traces that already
+support `extendTraces`. The per-trace incremental calc work and candle-chart latency target
+remain here.
 
 Price append progress (2026-10-12): candlestick/OHLC end appends convert added rows only
 and reuse spare price/direction/drawn-index buffers. Direction carries the last drawn close;
@@ -1633,14 +1825,179 @@ draws. It also works from `downloadImage` and the modebar camera button. See dec
 
 - [x] Vector emitter interface that each primitive implements beside its
       GPU draw (rect, line, marker, text, fill, arc).
-- [ ] Verify the full gallery across Cartesian, pie and polar, then hierarchy, Sankey, finance
-      and tables. Add vector coverage for patterned and gradient fills, per-point line styles,
+- [x] Verify the full gallery across Cartesian, pie and polar, then hierarchy, Sankey, finance
+      and tables.
+- [x] Add vector coverage for patterned and gradient fills, per-point line styles,
       padded/rounded arcs, custom/continuous-color markers and wrapped text.
 - [x] Standard labels as real `<text>` with embedded or referenced fonts.
 - [x] Heatmap, image and 3D embed as raster inside the SVG, labelled in the output.
-- [ ] Expand the Chromium SVG-to-PNG comparison (Cartesian, pie, polar, heatmap and 3D) to a
-      gallery suite. Verify opening and editing in Inkscape and Illustrator.
+- [x] Expand the Chromium SVG-to-PNG comparison (Cartesian, pie, polar, heatmap and 3D) to a
+      gallery suite.
+- [x] Verify opening and editing representative SVGs in Inkscape.
+- [ ] Verify opening and editing in Illustrator.
 - [x] Load the serializer lazily in ESM and through a script companion for classic builds.
+
+**Gradient and gallery checkpoint (2026-12-11).** Horizontal, vertical and radial area fills
+export as editable paths and gradients. The renderer passes the existing triangulation to
+the vector emitter for the drawn polygon bounds. SVG preserves authored stops, reversed
+endpoints and alpha. PDF uses native shading and samples the renderer's colorscale when
+coincident stops would produce invalid stitching bounds.
+
+Pinned Chromium passed 20 export interaction cases, including SVG-to-PNG comparisons for
+`area/gradient`, `treemap/basic`, `sankey/basic`, `candlestick/basic` and `table/basic`
+under the existing 2% pixel-difference limit. The table check verifies editable wrapped cell
+text. The same five examples passed their visual baselines. Packaged ESM passed the PDF lazy
+load check, and the classic companion passed the SVG and PDF hard-stop regression. The
+classic SVG companion grew from 5,196 to 5,866 gzipped bytes, and the main script grew by
+6 bytes to 710,099. The size check still flags core + scatter (697 bytes over) and basic
+(617 bytes over).
+
+A separate pinned Chromium audit enumerated all 140 examples in `area`, `bar`, `line`,
+`scatter`, `pie`, `polar`, `treemap`, `sunburst`, `icicle`, `sankey`, `candlestick`, `ohlc`
+and `table`. The gallery tags skipped 10 examples. The 130 rendered examples produced 132
+charts. All matched their PNGs within 2%, with the largest difference at 1.12% for
+`table/virtualized`. Of those charts, 35 used at least one labeled raster fallback,
+including `area/pattern`, `pie/patterns` and `polar/mixed`.
+
+Scoped `pnpm verify` passed all 4,536 related tests. The renderer's pattern coverage
+property had also failed on the integration base with
+`FC_SEED=-257238388`. Its grid sampled the same phase in each of four tiles and missed a thin
+cross hatch. The test now samples 161 points per axis. The failing seed and eight repeated test
+runs pass with the existing coverage tolerance.
+
+**Pattern checkpoint (2026-12-11).** SVG exports editable hatch and dot tiles for supported
+rectangles, filled polygons and arcs. Tile geometry follows the renderer's phase and spacing.
+Identical tiles are shared within a batch, and SVG applies primitive opacity after compositing
+the foreground and background. All 12 patterned gallery cases export with editable tiles and
+no labeled raster layers. Chromium and WebKit matched their PNGs within 2%. Firefox's
+`bar/pattern-print` case measured 2.29% at the hatch edges and text and has a 2.5% limit.
+Firefox used the 2% limit for the other fixtures. All 32 targeted Chromium export tests and
+the 12 affected Chromium visual baselines passed. The Chromium bundle suite passed 81 tests
+with one skip. The classic SVG companion also passed in Firefox and WebKit. Scoped
+`pnpm verify` passed 4,595 tests, and the API reports and docs page lint passed.
+
+The classic SVG companion measures 6,616 gzipped bytes, up from 5,866, and the main classic
+script measures 710,255 bytes, up from 710,099, using `gzip -n9`. Full ESM measures 523.99 kB.
+The two existing size-limit failures remain: core + scatter is 707 bytes over and basic is
+606 bytes over.
+
+PDF retains its raster fallback for patterned batches. Poppler's native tiling preview showed
+diagonal seams. For the bar fill-mode example, the comparison with the renderer PNG fell from
+12.89% to 4.83% with the raster fallback. The fallback also improved the rendered area, pie and
+polar previews.
+
+**Wedge checkpoint (2026-12-11).** Padded and rounded wedge primitives export as editable
+paths. The contour uses the renderer's pad offset and clamped corner radii, including collapsed
+inner arcs and the padded inner edge of wedges wider than 180°. A separate inset fill keeps
+translucent and transparent inside borders consistent with the WebGL renderer.
+
+The browser fixture covers padded and rounded wedges, a full ring, a border that fills a thin
+gauge, a transparent border and a wedge erased by padding. The Chromium SVG and the one-page
+PDF rendered by Poppler had no pixels flagged against the fixture PNG by the export comparison.
+A separate contour probe checked the wedge and inset fill against the renderer's signed
+distance at over 1.1 million sampled points. Its seven differences were within 0.03 CSS px of
+an edge.
+
+Pinned Chromium passed 33 export tests and 9 visual baselines without baseline updates.
+Firefox and WebKit each passed 13 wedge and pattern export cases. The packaged Chromium
+suite passed 81 tests with one skip. Scoped `pnpm verify` passed all 3,816 tests, and the
+API report check and docs page lint passed.
+
+The classic SVG companion grew from 6,616 to 6,838 gzipped bytes using `gzip -n9`. The main
+classic script measures 710,255 bytes and full ESM measures 523.98 kB. Core + scatter and basic
+remain over their limits by 704 and 604 bytes, respectively.
+
+**Line checkpoint (2026-12-11).** Lines with varying segment widths or vertex colors export as
+editable SVG paths and gradients. Segment boundaries use the renderer's join bisectors and
+cap geometry. Dashes keep their phase across segments and reset at line breaks. Uniform
+subpaths still export as a single SVG stroke.
+
+The browser fixture covers translucent colors, all join and cap styles, zero widths, zero-length
+round dots, duplicate points and explicit breaks. The Chromium SVG differed from the renderer PNG
+by 0.029% of pixels. Opaque styled lines use vector paths and native gradients in PDF and the
+Poppler render differed by 0.041%. PDF keeps the existing PNG fallback for translucent line
+gradients because PDFKit's opacity masks produced color artifacts at joins. The corresponding
+PDF preview differed from the PNG by 0.278%.
+
+Pinned Chromium passed 34 export interaction cases and nine visual baselines. The styled-line
+fixture also passed in Firefox and WebKit with the final render subpath. All four targeted
+packaged browser tests passed, including the classic companion's lazy load and line gradient.
+Scoped `pnpm verify` passed all 3,828 tests. API reports, docs page lint and lint for all 19
+published tarballs passed. The package-install suite passed 10 of 12 checks. Its two strict
+TypeScript fixtures still hit the MapLibre declaration issue recorded under V2-E3.
+
+The CPU line geometry loads through a separate render subpath for export. It measures 805 bytes
+gzipped. The ESM SVG exporter measures 8.53 kB, and the classic SVG companion grew from 6,838
+to 8,453 bytes with `gzip -n9`. Full ESM remains at 523.98 kB. Core + scatter and basic are still
+over their limits by 730 and 630 bytes, each 26 bytes above the previous checkpoint. The SVG
+exporter has its own on-demand size budget. The combined decision-tree lazy subtotal was
+28.66 kB, and the decision-tree entry's remaining on-demand chunks measure 20.81 kB.
+
+**Marker checkpoint (2026-12-11).** Registered SVG symbols export as reusable paths with their
+viewBox, anchor, fill rule, rotation and marker variants. SVG masks and PDF soft masks preserve
+the inside edge of transparent and translucent outlines. Point colors use the same packed data
+and lookup texture as the renderer, including reversed domains, alpha and missing values.
+Marker batches with image sprites or `text:` glyphs use the existing raster layer.
+
+Three gallery cases and a fixture with implicit path closure, holes, and clear or translucent
+borders passed the 2% SVG-to-PNG tolerance in Chromium, Firefox and WebKit. The fixture PDFs
+had no image objects. Poppler's previews differed from the PNGs by 0.23% in Chromium and 0.29%
+in Firefox and WebKit. All 38 Chromium export cases passed across the scoped suite and isolated reruns.
+Three affected visual baselines passed without updates. The packaged browser suite passed 81
+tests with one skip, and the two packaged SVG and PDF smoke tests passed again on the final build.
+Scoped `pnpm verify` passed all 4,645 related tests. The API report check and docs page lint passed.
+
+The ESM SVG exporter is 9.23 kB gzipped and the classic SVG companion is 9.18 kB. The main
+classic script measures 712.04 kB against its 712.5 kB limit after moving marker shader
+documentation out of the shipped strings. Full ESM measures 523.57 kB. The two existing size
+failures improved. Core + scatter is 280 bytes over its limit, and basic is 204 bytes over.
+
+**Wrapped text checkpoint (2026-12-11).** Fixed-position labels carry their settled line breaks
+and baselines from the text renderer into SVG and PDF. Chromium, Firefox and WebKit passed the
+fixture with soft wraps, an explicit blank line, a rotated center-aligned label and right-aligned
+text. The PDFs retained selectable text, kept the font files, and rendered in Poppler within
+0.71% of their PNGs.
+
+Inkscape 1.2.2 opened the SVG and changed the fill on four text objects while preserving their
+contents. It reported limited support for embedded fonts. With the Arial fallback, the default
+label fixture's Inkscape rendering differed from Chromium's PNG by 0.78%, down from 2.65% with
+the generic fallback. It also edited labels in `scatter/text-labels`, `table/basic` and
+`polar/mixed`. Those previews differed from Chromium's PNGs by 0.21%, 0.51% and 0.08%.
+Illustrator acceptance remains open.
+
+The Chromium gallery audit enumerated 183 examples across 19 families. The standard harness
+rendered 173 charts from 171 examples, and all stayed within the 2% SVG-to-PNG limit. The largest
+difference was 1.86% for `bar/pattern-print`. There were 39 charts with labeled raster layers.
+The 12 examples tagged `no-visual-test` ran separately. For the four live streams, both exports
+used the same captured figure. Eleven of those 12 met the limit. The 100,011-node
+`treemap/large` differed by 11.10% before the rectangle repair below.
+
+All 39 Chromium export interaction cases passed, along with three visual baselines for labels
+and tables. The classic SVG and ESM PDF smoke tests passed on the final build. In the broader
+bundle suite, 79 passed and one skipped. The two failures, the classic GL alias comparison
+and the live CSV share test, passed in isolation. All 19 tarballs passed package lint. Ten
+package-install cases passed. The two strict TypeScript fixtures still hit V2-E3's optional
+MapLibre declaration issue. Scoped `pnpm verify` passed all 4,506 related tests.
+
+The ESM and classic SVG exporters measure 9.26 kB and 9.21 kB gzipped, respectively. The text
+engine measures 43.05 kB against its 49 kB budget. The main classic script is 712.16 kB, and
+full ESM is 523.59 kB. Core + scatter is 296 bytes over its existing limit, and basic is 217
+bytes over.
+
+**Collapsed rectangles checkpoint (2026-12-11).** SVG now applies the rectangle vertex shader's
+empty-span threshold after pixel snapping and before drawing centered borders. Centered borders
+also keep square corners when the underlying rectangle has zero corner radius. On
+`treemap/large`, the per-pixel difference dropped from 11.10% to 0.58%. The SVG shrank from
+23,607,427 bytes to 228,330 bytes and retained vector tiles.
+
+The 39 Chromium export checks and the two packaged SVG and PDF smoke tests passed again.
+The ESM SVG exporter measures 9.27 kB gzipped and the classic companion measures 9.22 kB.
+Core + scatter and basic remain over their existing limits by 296 and 223 bytes.
+
+The final Chromium audit ran all 183 examples in the 19 families above and compared 185 charts.
+All passed the 2% limit, including the 12 previously skipped examples. The largest difference
+was 1.86% for `bar/pattern-print`. Forty-two charts used labeled raster layers. Scoped
+`pnpm verify` passed all 3,818 related tests, and the API reports are current.
 
 Acceptance: 2D gallery examples export to SVG that opens in Inkscape and Illustrator with
 editable text, within a set pixel tolerance of the PNG.
@@ -1663,7 +2020,18 @@ asset server is required.
 - [x] A `holochart` CLI: `export`, `validate`, `schema`.
 - [ ] Browser-free SVG once V2-D1 has no DOM dependency.
 - [ ] A container image for use as an export service.
-- [ ] Used by V2-H3 for Python `write_image`.
+- [x] Used by V2-H3 for Python `write_image`.
+
+**2026-12-13.** Headless exports and descriptions now support the optional network, decision
+tree and distribution traces (V3-AG3). Graph workers use the same isolated page origin as the
+renderer. The built CLI rendered a 360 × 240 PNG and returned the graph's node and link counts
+with both display environment variables unset. The container service and browser-free SVG remain
+open.
+
+**Tile maps (2026-12-13).** The Node exporter serves its packaged MapLibre modules and worker
+from the isolated page origin. The tile-map export companions put the basemap under the
+Holochart traces in PNG and SVG. Chromium verified the three tile-map trace types with the
+default basemap and confirmed that the renderer blocks outbound tile requests.
 
 Initial acceptance: `npx --package=@mk7s/holochart-export holochart export fig.json -o fig.png`
 works on a machine with no display, once Chromium is installed.
@@ -1684,11 +2052,12 @@ Acceptance: an export taken with a hover label showing contains that label.
 
 ### V2-D5 — Large images, clipboard and data export · P1 · M
 
-Evidence: export fails above the GPU's drawing-buffer size (`runtime/src/export/image.ts:93-98`);
-clipboard copy is listed as unsupported in the export guide.
+Evidence: export fails above the GPU's drawing-buffer size (`runtime/src/export/image.ts:93-98`).
+V4-S1 copies slide-sized images via Share, and BW-30 adds the general PNG and CSV actions.
 
 - [ ] Tiled rendering for images beyond the buffer limit.
-- [ ] Copy image to clipboard; download the plotted data as CSV; modebar buttons for both.
+- [x] Copy an image to the clipboard and download plotted data as CSV, with opt-in modebar
+      buttons for both. Verified in Chromium, Firefox and WebKit (BW-30).
 
 Acceptance: a 16k-pixel-wide poster exports on a GPU with a 4096 limit.
 
@@ -1723,40 +2092,315 @@ Acceptance: a 16k-pixel-wide poster exports on a GPU with a 4096 limit.
 Evidence: the 1.0 goal is "importer renders ≥ 80% of the plotly.js mock corpus" (`plan.md:72-77`);
 `tools/mock-runner` does not exist. Without it, the ranking of V2-E9 to V2-E13 is guesswork.
 
-- [ ] Pin a Plotly.js version and vendor its mocks under a licence note.
-- [ ] A runner that imports each mock, records dropped attributes and unsupported traces, and
+- [x] Pin a Plotly.js version and vendor its mocks under a licence note.
+- [x] A runner that imports each mock, records dropped attributes and unsupported traces, and
       renders a side-by-side page.
-- [ ] Publish the coverage percentage in the docs and gate regressions in CI.
-- [ ] Re-rank V2-E9 to V2-E13 from its report.
+- [x] Publish the coverage percentage in the docs and gate regressions in CI.
+- [x] Re-rank V2-E9 to V2-E13 from its report.
 
 Acceptance: a published number, and a list of the top 20 dropped attributes by mock count.
+
+**Status (2026-12-11).** [The runner](tools/mock-runner/README.md) vendors all 1,308 upstream
+Plotly.js 4.1.1 image mocks. It uses the normal Holochart entry point with optional maps enabled,
+reports schema diagnostics and uncaught browser errors, and produces a side-by-side page for a
+selected mock. The [compatibility reference](apps/docs/reference/plotly-compat.md#figure-corpus)
+has the results and top 20 dropped attributes. The GitHub job compares each mock with its own
+baseline. Per-trace visual tolerance and playground integration remain in V3-W3.
+The full local run and the pinned Playwright CI image agreed on all 1,308 classifications.
+The new GitHub job and public docs deployment still need a hosted run.
+
+**Pinned rerun (2026-12-12).** The first-frame baseline passed for all 1,308 mock IDs.
+1,289 mocks reached a first frame and 1,020 did so without validation diagnostics. V3-W3
+adds per-trace visual results from the same run and the local playground comparison.
+
+**W5 order from the corpus.** V2-E13 (28 mocks), V2-E9 (20), V2-E11 (11), V2-E12 (7), then
+V2-E10 (5). Count each mock once per story. V2-E13 covers dropped Cartesian-axis, legend and
+colorbar inputs. The other counts match unknown attributes named by their stories and the
+relevant trace families. A mock can count toward several stories. Attributes that validate but
+draw incorrectly need visual review before they can be ranked by impact.
 
 ### V2-E2 — `scattergl` and `scatterpolargl` aliases; loss-aware import · P0 · S
 
 Evidence: neither name is registered; `scattergl` appears only as template data
 (`packages/themes/src/shared.ts:114`). Plotly figures using them lose those traces.
 
-- [ ] Register both as aliases of the GPU-drawn `scatter` and `scatterpolar`.
-- [ ] One warning per figure listing every dropped trace type and attribute.
+- [x] Register both as aliases of the GPU-drawn `scatter` and `scatterpolar`.
+- [x] One warning per figure listing every dropped trace type and attribute.
 
 Acceptance: a `scattergl` figure from Plotly's docs renders with no change to its JSON.
 
-### V2-E3 — Tile maps: `scattermap`, `choroplethmap`, `densitymap` · P0 · XL
+### V2-E3 — Tile maps: `scattermap`, `choroplethmap`, `densitymap` · P0 · XL · In progress (2026-12-08)
 
-Evidence: GEO9 is 0 of 6 (B:865-878); no tile provider exists in `traces-geo`. ADR-027
-(Proposed) chooses MapLibre as an optional peer with a DOM layer; spike G measured 1M markers at
-6.8 ms on an overlay canvas and found the nine-map context limit.
+ADR-027 (accepted) chooses MapLibre as an optional peer with a DOM layer. Spike G measured
+1M markers at 6.8 ms on an overlay canvas and found the nine-map context limit.
 
-- [ ] New package `@mk7s/holochart-traces-map` with `layout.map` and the three traces.
-- [ ] Camera sync both ways; hover, selection and `relayout` events in map coordinates (V2-B6).
-- [ ] `densitymap` on a float render target, with a SwiftShader-safe fallback.
-- [ ] Style and tile-provider configuration with no default third-party request.
-- [ ] Accept legacy `*mapbox` trace names as aliases.
-- [ ] Its own visual harness; a second WebGL library behaves differently under SwiftShader
+- [x] New package `@mk7s/holochart-traces-map` with `layout.map` and the three traces.
+- [x] Two-way camera sync and `relayout` events in map coordinates (V2-B6). All three
+      traces support hover. Scatter markers and choropleth regions support selection.
+- [x] `densitymap` on a half-float render target, with a tested 8-bit fallback.
+- [x] Style and tile-provider configuration with no default third-party request.
+- [x] Accept legacy `*mapbox` trace names as aliases on `layout.map`.
+- [x] Its own visual harness; a second WebGL library behaves differently under SwiftShader
       (B:925).
-- [ ] First version limits, stated in the docs: Mercator only, `below` ignored (ADR-027:78-81).
+- [x] [First version limits](apps/docs/guides/tile-maps.md): Mercator only, `below` ordering not supported.
 
 Acceptance: Plotly's tile-map documentation examples render, pan and hover.
+
+The local suite covers raster-tile requests intercepted by a fixture, point, region and density
+hover, scatter and choropleth selection, both density paths, camera updates, bounded tile
+readiness, context disposal and repeated mixed dashboards. The full Plotly example set and
+public provider network checks remain open.
+
+**Published types (2026-12-11).** The map package uses inline references for its private
+MapLibre types. The only change to the shipped declaration is the removal of the bare
+`maplibre-gl` import that caused `TS2882`. Both JavaScript builds are byte-for-byte identical,
+and API reports are current. The strict Bundler and Node16 fixtures compile with `skipLibCheck`
+disabled. The installed map package cannot resolve `maplibre-gl` in those fixtures. All 19
+tarballs passed package lint, and all eight tile-map browser tests passed in Chromium. The map
+ESM bundle measures 135.76 kB gzipped against its 142 kB budget.
+
+Scoped `pnpm verify` passed for both fixes, and the four map unit tests passed in a direct run.
+The standard package suite passed 11 of 12 checks. Next.js webpack reached its 110-second build
+limit twice. The isolated case passed with a temporary 210-second subprocess limit. Both strict
+TypeScript fixtures also passed against the final map tarball.
+
+**Plotly example audit (2026-12-11).** `scattermap` and `densitymap` now accept numeric-string
+coordinates, and density weights use the same conversion. Blank or invalid coordinates remain
+gaps. The basic Montreal scatter example drew and panned in Chromium and emitted its numeric
+longitude and latitude on hover. All eight local tests passed in Chromium, Firefox and WebKit
+with mixed numeric and string inputs, including both density render paths. The map bundle
+measures 135.75 kB gzipped. The existing core + scatter and basic budget failures stayed at
+296 and 223 bytes over, respectively.
+[Scatter tutorial](https://plotly.com/javascript/scatter-tile-maps/),
+[density tutorial](https://plotly.com/javascript/tile-density-heatmaps/),
+[choropleth tutorial](https://plotly.com/javascript/tile-county-choropleth/),
+[tile layers](https://plotly.com/javascript/tile-map-layers/).
+
+**Density hover (2026-12-11).** Density samples can be hovered in the map viewport on both the
+float and RGBA8 render paths. Hover events and templates expose the original sample index,
+numeric coordinates and the supplied weight. The search indexes points in Mercator and ranks
+candidates in CSS pixels with the current camera. It checks each sample directly when the search
+crosses the horizon. All nine map tests passed in Chromium, Firefox and WebKit, covering both
+render paths, the legacy alias, pitched camera updates, templates and restyling a sample.
+Six map unit tests and both strict pack-and-install TypeScript fixtures passed. The map ESM
+bundle measures 136.57 kB gzipped against its 142 kB budget. The core + scatter and basic budget
+overages remain 296 and 223 bytes. [Plotly density hover](https://github.com/plotly/plotly.js/blob/master/src/traces/densitymap/hover.js).
+
+The broader Chromium interaction run at the density-hover revision finished with 669 passes
+and two skips. One graph-worker case timed out while Playwright initialized its browser context
+and passed when rerun alone.
+
+**URL-backed GeoJSON (2026-12-11).** Choropleth maps load GeoJSON Feature and FeatureCollection
+URLs through the chart's readiness pipeline. Replacing a source cancels the old request.
+Failed or timed-out requests leave the map usable. Untrusted figures apply the existing
+GeoJSON origin policy before loading a URL. Plotly's Basic Tile example loaded its published
+GeoJSON in Chromium, reported the expected hover values for New York, Massachusetts and
+Vermont, and panned without fetching the polygons again.
+[Choropleth examples](https://plotly.com/javascript/tile-county-choropleth/).
+
+Scoped verification, six map unit tests and both packed TypeScript fixtures passed. All 14 map
+scenarios passed in Chromium, Firefox and WebKit, including targeted reruns with the local
+raster fixture's tile fade disabled so the pixel check samples the finished tile. The map ESM
+bundle measures 137.10 kB gzipped against its 142 kB budget. The core + scatter and basic budget
+overages remain 296 and 223 bytes.
+
+**Named basemaps (2026-12-11).** The 13 CARTO and ArcGIS aliases resolve when selected explicitly.
+The app supplies the provider credentials through the optional map entry point. Credentials stay
+outside figures, and the default and untrusted maps still make no provider requests. All 16 map
+scenarios passed in Chromium, Firefox and WebKit. The provider fixtures verified style and tile
+requests, credential scoping and attribution. Plotly's Dark Tile example rendered its state
+polygons, reported Oklahoma's hover value and panned in Chromium with a fixture CARTO response.
+Authenticated live checks are waiting for a CARTO Basemaps key and an ArcGIS Basemap Styles token.
+[CARTO Basemaps API keys](https://www.carto.com/basemaps/apikey/).
+[ArcGIS Basemap Styles](https://developers.arcgis.com/documentation/mapping-and-location-services/mapping/basemaps/arcgis-styles/).
+
+Scoped verification, nine map unit tests and both packed TypeScript fixtures passed. The Chromium
+bundle suite had 81 passes and one skip. The map ESM bundle measures 137.84 kB gzipped against its 142 kB budget.
+The core + scatter and basic budget overages remain 296 and 223 bytes.
+
+**Scatter polygon fills (2026-12-11).** `scattermap` and `scattermapbox` close paths with
+`fill: 'toself'` and use `fillcolor` or a half-transparent line or marker color. Each path
+between gaps becomes its own polygon. `connectgaps` joins both the line and fill across
+missing samples, and paths respect the antimeridian break. Both documented scatter fill
+examples rendered, panned and reported vertex hover in Chromium using fixture tiles.
+[Filled Area on Tile Maps](https://plotly.com/javascript/filled-area-on-map/).
+
+All 18 map scenarios passed in Chromium, Firefox and WebKit, including gap handling, restyling,
+and vertex hover after panning. Scoped verification, nine map unit tests and both packed
+TypeScript resolutions passed. The map ESM bundle measures 138.23 kB gzipped against its 142 kB
+budget. Core + scatter and basic remain 296 and 223 bytes over their budgets, respectively.
+
+**Per-sample density radii (2026-12-11).** `densitymap` and `densitymapbox` accept a shared
+radius or a radius array in CSS pixels. Each array entry follows its original sample index
+when a coordinate or weight is skipped. A missing, invalid or nonpositive radius makes that
+sample contribute no density. Both render paths handle scalar and typed-array restyles.
+The Light Tile density traces drew their shared 50 px and varied `[50, 100, 10]` footprints
+in Chromium using a fixture CARTO response. The 100 px sample extended beyond the 50 px
+comparison, reported its coordinates on hover and panned with the basemap.
+
+All 20 map scenarios passed in Chromium, Firefox and WebKit. Scoped verification, nine map
+unit tests and the Bundler and Node16 packed TypeScript checks passed. The map ESM bundle
+measures 138,575 bytes gzipped against its 142,000-byte budget. Core + scatter and basic remain
+296 and 223 bytes over their budgets, respectively.
+
+**Tile-map colorbars (2026-12-11).** Density maps and choropleth maps use the standard colorbar
+and show it by default. `showscale: false` hides one trace's bar. Density bars describe
+accumulated weight from zero to the trace's render maximum. Choropleth bars use the range of
+the rendered regions, including regions fetched from GeoJSON URLs, with `zmin` and `zmax`
+available as overrides. The browser fixtures cover two independently placed density bars,
+reversal, bounds changes, and margin expansion after the GeoJSON arrives.
+The documented Light Tile example drew both bars with their configured placement and separate
+domains in Chromium using a fixture CARTO response.
+
+All 22 map scenarios passed in Chromium, Firefox and WebKit. The shared colorbar visual checks
+had 33 passes and two skips. The runtime, map and colorbar unit checks passed all 1,323 tests.
+The corrected scope passed formatting, lint, and workspace and tooling typechecks. The
+verification rerun passed 230 of 231 related tests. The core production-description build
+timed out under load and passed when rerun on its own.
+Package lint passed for all 19 tarballs. The strict Bundler and Node16 fixtures accepted the
+new trace attributes. The standard package run passed nine of twelve cases. The remaining
+Webpack, Next Webpack and PowerPoint cases passed separately in pinned Chromium after build
+and download issues in the combined run. All 11 repeated interaction cases passed against the
+finished bundle. The full Chromium interaction rerun finished with 670 passes and two skips.
+
+The map ESM bundle measures 139,962 bytes gzipped against a 142,000-byte budget. The
+core + scatter entry is 296 bytes over budget. The basic entry is 228 bytes over budget, up
+five bytes from the preceding build.
+
+**Shared tile-map color axes (2026-12-11).** Density and choropleth traces and their legacy
+aliases can link to the same layout color axis. The axis supplies the shared palette,
+bounds and single colorbar. Density applies the lower bound after accumulating the samples.
+The browser fixtures cover an automatic range edit, explicit bounds, reversal and hiding the
+bar. They also verify a scatter marker linked to the same axis changes color when a map's
+data extends the range. Chromium and Firefox passed all 24 map cases. WebKit passed 23, with
+the scatter-polygon case passing on its own after a page reload interrupted the suite run.
+The final density shader passed all eight relevant cases in each browser. The nine colorbar
+visual baselines passed. Scoped verification passed formatting, lint, workspace and tooling
+typechecks, and all 3,868 related unit tests. Both strict packed TypeScript resolutions
+accepted the four linked map trace types with the optional MapLibre peer absent. Package
+lint and the API check passed.
+The standard package suite passed ten of twelve cases. Webpack passed on its own with a
+longer build timeout. The installed Share menu's PowerPoint download passed in pinned Chromium
+after the host run canceled the download.
+
+The map bundle measures 141,780 bytes gzipped against its 142,000-byte budget. The full
+ESM bundle retains the required 3% working room. Core + scatter and basic were already over
+budget and now exceed their limits by 367 and 305 bytes, respectively.
+
+[Density examples](https://plotly.com/javascript/tile-density-heatmaps/).
+
+**GeoJSON layout layers (2026-12-11).** Map layouts accept inline GeoJSON and HTTP(S) GeoJSON
+sources with circle, line, fill and symbol styling. Layout layers follow the map camera and
+honor visibility, zoom limits, opacity, attribution and ordering within the basemap.
+Symbol layers use the basemap's sprites or a local default marker. Raster layers accept WMS
+bounding-box templates alongside XYZ tiles. Untrusted figures draw inline GeoJSON and skip
+remote layout sources. All 27 map cases passed in each of Chromium, Firefox and WebKit,
+including the four GeoJSON layer types, panning, zoom limits, a live visibility edit, and WMS
+bounding-box substitution. The Chromium bundle suite had 81 passes and one skip. All four
+packed Node and TypeScript checks passed. Scoped verification passed, including 21 related unit
+tests. The 12 bundle-policy tests, API reports, configuration schema and docs checks also passed.
+[Plotly layer reference](https://plotly.com/javascript/reference/layout/map/).
+
+The map ESM bundle measures 141,822 bytes gzipped against its 142,000-byte budget. The optional
+layout-layer chunk measures 1,838 bytes against its new 2,100-byte budget. Core + scatter and
+basic remain over budget by 367 and 305 bytes, respectively.
+
+**Tile-map selection (2026-12-12).** Box and lasso gestures select scatter markers and
+choropleth regions, including their legacy aliases. Choropleth selection uses the center of the
+largest polygon and reports the original location index, longitude, latitude and region value.
+`selectedpoints`, `selected.marker` and `unselected.marker` control selection styling. An empty
+selection applies the unselected style to every mark. MapLibre's renderer and basemap styles
+load when a map opens. The tile-map ESM entry measures 140,945 bytes gzipped against its
+142,000-byte budget, and the lazy renderer measures 2,487 bytes against 2,800. Core + scatter
+and basic remain over budget by 367 and 305 bytes, respectively.
+[Plotly choroplethmap reference](https://plotly.com/javascript/reference/choroplethmap/).
+
+All 30 map cases passed in each of Chromium, Firefox and WebKit. The Chromium bundle suite
+passed 81 cases with one skip. The interaction suite had 665 first-pass successes, five 3D
+worker tests that passed on retry, and two skips. Scoped verification, the 24 map and
+bundle-policy unit tests, API reports, docs and schema checks, and lint for all 19 packed
+packages passed. The packed webpack and Next webpack fixtures passed in isolation with a
+210-second subprocess limit after reaching the default 110-second limit. Pinned Chromium
+downloaded and validated the packed Share-menu PowerPoint after the host run canceled it.
+
+**Tile-map image export (2026-12-12).** Browser exports redraw the basemap and trace marks
+at the requested size and scale with the settled camera. They include provider attribution
+and the tiles available at the readiness deadline. SVG and PDF use a raster basemap layer.
+All 32 map cases passed in each of Chromium, Firefox and WebKit. The export fixtures cover
+a resized PNG with visible attribution, a transparent SVG, context cleanup and a tile that
+never settles. A separate PDF probe verified the panned marker, basemap and attribution in
+the rendered page. The 15 export interaction cases, 33 visual checks and 68 focused unit
+tests passed. Scoped verification passed all 3,881 related tests after generating the MCP
+docs fixture. The API reports and all 19 package lint checks passed. The bundle run passed
+79 cases and skipped one. The controls and Plotly alias cases passed in isolation.
+
+The map entry measures 140,873 bytes gzipped against its 142,000-byte budget. Attribution
+adds a 419-byte export-only chunk against a 750-byte budget. The classic script and both
+export companions stay within budget. The two existing size failures are now 46 bytes over
+for core + scatter and 15 bytes over for basic.
+
+**Mixed dashboards (2026-12-12).** A cold fixture repeatedly mounts four tile-map viewports
+and two Cartesian charts on one shared renderer. Six mount, update and destroy cycles return
+the managed context count to zero each time. The final two-viewport map export uses the
+remaining two slots in the seven-context budget and releases them after capture. Chromium,
+Firefox and WebKit pass the fixture, including pixel checks for both map viewports, a
+Cartesian chart and the exported image. All 33 map cases passed in Chromium, and scoped
+verification passed.
+
+**Scatter-map marker colors (2026-12-12).** Scatter maps accept numeric color arrays,
+numeric strings from CSV and typed arrays, alongside ordinary CSS colors. Markers honor
+explicit color bounds, reversed scales, local colorbars and shared layout color axes. The
+published precipitation example drew its 10,000 samples and colorbar in Chromium with a
+fixture CARTO style. The same figure reported a sample on hover and emitted a camera update
+when panned. The numeric marker tests passed in Chromium, Firefox and WebKit.
+
+The Chromium sweep passed 34 of 35 cases. The shared color-axis case passed on an isolated
+rerun after the browser harness reloaded. Scoped verification, both strict TypeScript
+consumers, all 19 package lint checks and the API report check passed.
+
+The map entry measures 141,296 bytes gzipped against its 142,000-byte budget. The existing
+core + scatter and basic budget overages remain 46 and 15 bytes.
+
+**Scatter-map icons and labels (2026-12-12).** `scattermap` and `scattermapbox` accept names
+from the local Maki 8.2 icon set and draw `text` in screen space with the configured
+`textposition` and `textfont`. The Plotly symbol example drew all three icons and labels with
+a fixture CARTO basemap, reported their coordinates on hover, panned, and exported all three
+labels as editable SVG text. The full Chromium map suite passed 37 cases. Firefox and WebKit
+passed both new cases. Scoped verification passed 4,879 related unit tests. All 12 packed
+package cases, all 19 package lint checks and the API report check passed.
+[Plotly scatter tile-map examples](https://plotly.com/javascript/scatter-tile-maps/).
+
+The full Chromium interaction run passed 669 cases and skipped two. One Sankey timing case
+exceeded its 600 ms resume window by 28 ms. All three Sankey flow cases passed in the isolated
+rerun.
+
+All 51 bundle size checks passed. The map entry measures 141,855 bytes gzipped against its
+142,000-byte budget. Label and icon drawing loads on demand and measures 12,468 bytes.
+The separate 56,872-byte icon catalogue loads when a named icon is requested. Core + scatter
+and basic are back under budget.
+
+**Example audit (2026-12-12).** With fixture tiles, the 178 airline routes rendered,
+panned and reported endpoint hover. The 23,412-sample earthquake density example rendered and
+panned with hover disabled by the figure. The custom Positron density example rendered, panned
+and reported sample hover. The 19,282 meteorites now draw in seven distinct default colors.
+Scatter marks draw above density and choropleth layers. The Streets example verified that the
+purple marker draws above Alabama and reports hover at its location. The final Chromium map
+suite passed 38 cases, with the mixed-trace case also passing in Firefox and WebKit. Scoped
+verification, both strict TypeScript consumer checks, and all 51 size checks passed. The map
+entry measures 141,935 bytes gzipped against its 142,000-byte budget.
+[Scatter examples](https://plotly.com/javascript/scatter-tile-maps/),
+[density examples](https://plotly.com/javascript/tile-density-heatmaps/),
+[choropleth examples](https://plotly.com/javascript/tile-county-choropleth/).
+
+The OpenStreetMap, USGS, USGS plus WMS, and Dark Tiles examples rendered, panned and hovered
+with fixture tiles. Live OpenStreetMap and USGS tile requests returned images, and the WMS
+fixture received numeric bounding boxes. The published Canadian reflectivity layer
+`RADAR_1KM_RDBR` returned `InvalidLayersParameter`. The provider's current rain layer
+`RADAR_1KM_RRAI` returned a PNG from the same bounding box. The example's radar placement
+above the marks remains outside ADR-027's first-version layering. Authenticated CARTO and
+ArcGIS checks still need credentials.
+[Tile-layer examples](https://plotly.com/javascript/tile-map-layers/),
+[GeoMet radar layers](https://eccc-msc.github.io/open-data/msc-data/obs_radar/readme_radar_geomet_en/).
 
 ### V2-E4 — Ternary subplot and `scatterternary` · P1 · L
 
@@ -1787,15 +2431,49 @@ Acceptance: Plotly's quiver examples render unchanged.
 
 ### V2-E9 — Scatter-family attribute tail · P1 · M
 
-Evidence: "Not yet declared (deferred): `marker.gradient`, `marker.angleref`, `marker.standoff`,
-`line.backoff` and `scattermode: 'group'`" (`traces-basic/src/scatter/attributes.ts:10`); the
-same gaps repeat in `scattergeo`, `scatterpolar` and `splom`. Scatter has no `cliponaxis`,
-`xhoverformat` or `yhoverformat`.
+The original audit flagged `marker.gradient`, `marker.angleref`, `marker.standoff`,
+`line.backoff`, `scattermode: 'group'`, `cliponaxis`, `xhoverformat` and `yhoverformat`.
+Several gaps also affect `scattergeo`, `scatterpolar` and `splom`.
 
 - [ ] Implement once in the shared marker and line code; enable in all four traces.
 - [ ] `scatterpolar` `fillpattern`; `scattergeo` `marker.line.dash`.
 
 Acceptance: the V2-E1 report shows none of these attributes dropped.
+
+**Geographic marker directions (2026-12-13).** `scattergeo` accepts `marker.angleref: 'up' |
+'north' | 'previous'`. Geographic north follows the current projection. The previous-point
+reference uses the incoming great-circle course and hides the first marker in each run. The
+change lives in the optional geo package. It clears all diagnostics from four pinned
+`scattergeo` fixtures and removes the geo `marker.angleref` diagnostic from three mixed
+fixtures. The Cartesian, polar and scatterplot-matrix cases remain open.
+[Scattergeo guide](apps/docs/charts/maps/scattergeo.md#routes-on-a-flat-map)
+
+The 1,308-fixture corpus passed the regression gate with 1,030 clean first frames. Chromium,
+Firefox and WebKit verified that markers follow the incoming course across straight segments
+and restart after gaps. All ten scattergeo visual checks, six geo bundle checks, 130 size gates
+and 275 scoped unit tests passed. The geo add-on measures 137,351 of 140,000 bytes gzipped.
+[Plotly compatibility report](apps/docs/reference/plotly-compat.md#figure-corpus)
+
+Chromium passed 726 interaction checks on the first run and skipped two. All seven initial
+failures passed on replay. The graph export pending-state assertion passed one of four isolated
+replays and also failed on the base commit during V2-E13.
+
+**Geographic marker standoff (2026-12-13).** `scattergeo` accepts a fixed or per-point pixel
+distance back from the data anchor. The marker follows that offset through zoom, including
+when its angle follows projected north or the preceding point. The three mixed standoff
+fixtures now recognize the geo attribute. They still exercise open work in other trace families.
+[Scattergeo guide](apps/docs/charts/maps/scattergeo.md#routes-on-a-flat-map)
+
+The 1,308-fixture regression gate passed with 1,030 clean first frames. Chromium, Firefox and
+WebKit verified the same screen-pixel offset before and after zoom. All ten scattergeo visual
+checks, six geo bundle checks, 130 size gates and 276 scoped unit tests passed. The geo add-on
+measures 137,531 of 140,000 bytes gzipped.
+[Plotly compatibility report](apps/docs/reference/plotly-compat.md#figure-corpus)
+
+Chromium passed 733 interaction checks and skipped two. The graph-image export assertion
+was the sole first-pass failure and passed one of four replays. The
+[V2-A3 follow-up](#v2-a3--close-the-open-ship-backlog-residue--p0--l---partly-done-2026-12-13)
+controls when that test's pending layout can finish.
 
 ### V2-E10 — Bar, funnel, waterfall and pie attribute tail · P1 · M
 
@@ -1805,7 +2483,7 @@ hover formats (`funnel/attributes.ts:8`, `waterfall/attributes.ts:9`); pie lacks
 per-slice legend attributes (`pie/attributes.ts:7`); error-bar `traceref` has no effect.
 
 - [ ] Each attribute implemented or marked compatibility-only (V2-B7).
-- [ ] Remove deferral notes that are already stale (`bar` `marker.colorbar`, pie `uniformtext`).
+- [x] Remove deferral notes that are already stale (`bar` `marker.colorbar`, pie `uniformtext`).
 
 Acceptance: as V2-E9.
 
@@ -1834,8 +2512,8 @@ Acceptance: a figure with `xcalendar: 'persian'` and a named time zone formats b
 
 ### V2-E13 — Layout, axis, legend and colorbar parity · P1 · L
 
-Evidence: absent from every engine package: `insiderange`, `tickson`, `labelalias`,
-`ticklabelindex`, `hoversubplots`, `minreducedwidth`. From B:599-610: `tickmode: 'sync'`,
+The original audit flagged `insiderange`, `tickson`, `labelalias`, `ticklabelindex`,
+`hoversubplots` and `minreducedwidth`. B:599-610 also flagged `tickmode: 'sync'`,
 colorbar `tickformatstops` and minor ticks, legend `grouped+reversed` and `maxItemWidth`,
 `layer: below traces` tick labels, `unhover` payloads, hierarchy clicks without a DOM event,
 animation of dates and categories.
@@ -1844,6 +2522,49 @@ animation of dates and categories.
 - [ ] Hierarchy `level` transitions through `animate` and `react` (sunburst, treemap, icicle).
 
 Acceptance: the top 20 dropped layout attributes in the V2-E1 report are implemented.
+
+**Inside ranges (2026-12-13).** The eight pinned fixtures that use `insiderange` now accept
+the attribute. Six render without diagnostics. The two remaining fixtures set a horizontal
+axis's `side` to `'left'` or `'right'`. The full corpus passed its regression gate and reached
+1,026 clean first frames. The six improved fixtures now have a clean baseline.
+[Plotly compatibility report](apps/docs/reference/plotly-compat.md#figure-corpus)
+
+Chromium, Firefox and WebKit verified that wider inside labels reserve more space, the padding
+follows the label side and a supplied range takes precedence. Unit tests include reversed
+ranges, a limit on the padded range and linked axes. Matched-axis layout and interaction load
+through the optional range module.
+
+The Chromium visual inventory passed 972 checks with 105 skips after rerunning 24 first-pass
+failures in a fresh sandbox. Chromium passed 123 bundle checks with one skip. All 130 size
+gates passed. The main classic script is 712,493 bytes gzipped against its 712,500-byte limit.
+Core plus scatter is 163,680 of 163,750 bytes, and the basic ESM entry is 256,971 of 257,000
+bytes. The API report and the documentation lint passed.
+
+The Chromium interaction inventory passed 732 checks with two skips after all 15 first-pass
+failures passed in a fresh sandbox. The graph export test's pending-state assertion also
+failed on the base commit during an isolated replay.
+
+`pnpm verify` passed all 6,052 unit tests. The validation property test now copies figures
+with less overhead. Its isolated replay with the original seed passed all six tests in
+42 seconds after the initial run exceeded the per-test limit.
+
+**Minor-tick labels (2026-12-13).** The `ticklabelindex` prototype passed 125 focused tests
+and cleared all diagnostics in its six pinned fixtures. Sharing the date-format logic saved
+76 bytes in the main classic script and 129 bytes in Basic ESM. The prototype still measured
+712,844 of 712,500 bytes in classic and 257,342 of 257,000 in Basic ESM. The prototype is
+saved as a local patch. The [PL-R4 legend split](backlog-performance.md#pl-r4--components-loaded-when-the-figure-uses-them--p1--m)
+freed 5,142 classic bytes and 2,493 Basic ESM bytes.
+
+**Minor-tick label draft (2026-12-14).** The draft on `codex-minor-tick-labels` matched
+Plotly's label text and anchor values in 25 cases. All six pinned fixtures cleared their
+diagnostics, bringing the trial run to 1,036 clean first frames out of 1,308. The relayout
+and SVG check passed in Chromium, Firefox and WebKit. The classic entry measured 707,648
+bytes gzipped. The Share companion exceeded its 23,000-byte cap by 2 bytes, and the
+schema-generator test found a mismatch in the inferred and generated `ticklabelindex`
+input types. The draft is awaiting both fixes.
+
+`tickson` also appears in six pinned Cartesian fixtures. The remaining corpus-ranked layout
+attributes and hierarchy transitions are open.
 
 ### V2-E15 — 3D trace completeness · P1 · M
 
@@ -1877,7 +2598,7 @@ reprojection costs 89–95 ms per frame against 2.3 ms for the shader path (spik
 - [ ] Close the residue lists; CI baselines for both packages.
 - [ ] Shader projection for flat maps if rotation at 50m must be smooth (ADR-025's condition).
 - [ ] Graph worker on the shared host (V2-B2); `graph3d` animated layout.
-- [ ] Modebar buttons for geo and 3D (V2-F3).
+- [x] Modebar buttons for geo and 3D (V2-F3).
 
 Acceptance: both packages drop `@experimental` from their public traces.
 
@@ -1888,7 +2609,7 @@ tile-map builders; `ff` holds only `distplot`; "rolling: center is not supported
 window", "ewm: sum is not implemented with adjust=false" (`express/src/stats/window.ts:187, 381`);
 "imshow: binaryFormat … is not supported" (`express/src/charts/imshow.ts:444`).
 
-- [ ] Wide-form input across the cartesian builders.
+- [x] Wide-form input across the cartesian builders (BW-32).
 - [ ] Builders for each new family in this track as it lands.
 - [ ] The three thrown limits above.
 
@@ -1908,78 +2629,265 @@ Acceptance: plotly.express documentation examples that use wide-form data port l
 | V2-F6 | Theme tokens and automatic colour scheme             | P1  | M    | E8.4          |
 | V2-F7 | Right-to-left layouts and reviewed translations      | P1  | L    | S2.15 residue |
 
-### V2-F1 — Editable mode · P1 · L
+### V2-F1 — Editable mode · P1 · L · ✅ Verified locally (2026-12-13)
 
-Evidence: of the ten `config.edits` flags only `annotationPosition`, `annotationTail` and
-`shapePosition` are read (`components/src/annotations/annotations.ts:124-129`,
-`components/src/shapes/shapes.ts:566-573`). There is no in-place text editing and no draggable
-legend or colorbar.
-
-- [ ] Draggable legend and colorbar, emitting `relayout`.
-- [ ] In-place editing of title, axis titles, legend text and annotation text through a DOM
+- [x] Draggable legends and shared colorbars, emitting `relayout`. Trace-owned colorbars emit
+      `restyle` for edits to the trace.
+- [x] In-place editing of title, axis titles, legend text and annotation text through a DOM
       overlay that keeps the DOM mirror in step.
-- [ ] Keyboard equivalents for every drag.
+- [x] Keyboard equivalents for every drag.
 
 Acceptance: every `config.edits` flag changes behaviour and has an interaction spec.
 
-### V2-F2 — Linked charts · P1 · M
+**Implementation (2026-12-13).** The optional DOM controls edit figure titles, Cartesian axis
+titles, annotation text, legend trace names and colorbar titles. Legend and colorbar positions
+can be dragged or nudged. Keyboard handles cover annotation anchors and tails, shape movement,
+line endpoints and box resize. Chromium, Firefox and WebKit each passed nine focused checks,
+including pointer and keyboard entry, saving and cancellation, the flag opt-out, and updates
+to the accessible figure and axis descriptions.
 
-Evidence: nothing links two `Chart` instances today; `guides/dashboards.md` is a draft. Plotly
-has `hoversubplots` inside one figure only, so this is where Holochart can lead.
+Scoped verification passed 5,879 unit tests. Thirteen focused unit checks also passed for
+stale drafts, queued nudges, drag cancellation, and figure-update paths. All 129 size
+gates and 37 API reports passed. With level-9 gzip on Node 22, Basic measures 256,944 bytes
+against its existing 257,000-byte limit. The on-demand editor is 3,185 bytes, and the 2D
+classic bundle is 710,515 bytes against its existing 712,500-byte limit.
 
-- [ ] A `linkCharts` helper: shared hover, shared selection by `ids` or `customdata`, shared
+Chromium passed 117 bundle checks with one native clipboard skip and 18 visual comparisons.
+The complete interaction inventory had 727 first-pass results, two opt-in skips and four
+cases that passed on isolated replay.
+
+All coverage floors passed with 9,867 unit tests, one expected failure and two skips.
+Components measured 81.50% lines, 80.53% functions, 70.29% branches and 78.65% statements.
+This run excluded the Beyond Plotly inventory test file after reproducing its existing
+Mapbox-alias mismatch on the parent revision. The catalogue correction is tracked in V3-C1.
+
+### V2-F2 — Linked charts · P1 · M · 🟡 Linked charts verified, 60 fps target open (2026-12-13)
+
+The earlier dashboard guide covered shared rendering. Linking two `Chart` instances required
+application code. Plotly's `hoversubplots` links panels inside one figure.
+
+- [x] A `linkCharts` helper: shared hover, shared selection by `ids` or `customdata`, shared
       axis ranges.
-- [ ] Crossfilter example with four charts; works with the shared renderer.
+- [x] Crossfilter example with four charts; works with the shared renderer.
 
 Acceptance: brushing one chart filters three others at 60 fps on 100k rows.
 
-### V2-F3 — Modebar and event completeness · P1 · M
+**Linked charts (2026-12-13).** `@mk7s/holochart/link` links pointer hover, settled axis ranges
+and selected rows by `ids` or scalar `customdata`. Chromium, Firefox and WebKit each passed
+the four interaction checks for reordered row keys, concurrent range updates, hover clearing,
+disconnect and live crossfiltering. The helper adds 1.93 kB gzipped as a separate import, and
+all 125 size gates and 37 API reports passed. The installed-package suite passed all 18 checks,
+and the Chromium bundle suite passed 114 checks with one clipboard skip. Scoped verification
+passed 3,927 unit tests. Chromium also passed the three tile-map selection cases and the four
+scatterplot matrix cases, including box and lasso selection shared across its cells.
+The full Chromium interaction inventory had 720 passes and two opt-in skips. The packaged
+graph worker check passed twice on a fresh sandbox after hot reload split its test and chart
+imports into two instances of the same module.
+The [dashboard guide](apps/docs/guides/dashboards.md#link-separate-charts) embeds a four-chart
+example that filters three summaries while brushing 100,000 orders with one renderer.
+The production guide shows its poster with JavaScript disabled and draws four live charts
+with scripts enabled. The StackBlitz handoff requires the release that includes the new subpath.
 
-Evidence: 27 Plotly button names warn as unsupported, including every 3D, geo and map button
-(`packages/components/src/modebar/buttons.ts:236-262`). `ChartEvents` has no `buttonclicked`,
-slider or `beforehover` events (`packages/runtime/src/events.ts:106-182`).
+In local headless Chromium on a Radeon RX 9070 XT at 760 × 520, three live drags measured
+51.3, 55.7 and 53.3 fps with idle animation frames at 60 fps. All three summaries updated
+during each drag, then converged on 39,389 selected orders on release. The initial
+point-enumerating preview measured 24.1 fps at 920 × 640. A geometry-only pilot at the same size
+measured 44.3 fps. The new `selectionpreview` event provides the geometry without constructing
+point records during the drag when no `selecting` listener is present. A replay of the final
+build alongside the browser test suite measured 47.0, 46.3 and 50.6 fps at 760 × 520, with the
+same 39,389 rows on release. A CPU profile sampled more time in the chart update pipeline
+than in scanning and aggregating the selected rows. The 60 fps target remains open.
 
-- [ ] 3D, geo and map buttons, registered by the package that owns the subplot.
-- [ ] The missing events, with `plotly_*` aliases.
+### V2-F3 — Modebar and event completeness · P1 · M · ✅ Verified locally (2026-12-13)
+
+The scene, geo and tile-map packages register their own modebar groups. The remaining event and
+modebar aliases have focused coverage in Chromium, Firefox and WebKit.
+
+- [x] 3D scene and geo map buttons, registered by the packages that own the subplots (BW-33).
+- [x] Tile-map zoom and reset buttons on V2-E3 subplots, including legacy Mapbox names.
+- [x] The missing events, with `plotly_*` aliases.
 
 Acceptance: only `sendDataToCloud` and `editInChartStudio` remain in the unsupported set.
 
+**Tile-map controls (2026-12-13).** Zoom in and out move each visible map by one zoom level
+in one GUI `relayout`. Reset restores each map's initial center, zoom, bearing and pitch.
+The standard and legacy control names work with the existing modebar configuration. Chromium
+passed all 45 map cases. Firefox and WebKit each passed eight focused cases, including both
+control tests. Five scatter-map fixtures matched their previous screen and exported PNG pixels.
+Scatter-map drawing now loads at first use. The initial map bundle measures 140.77 kB of
+142 kB and the new view measures 2.13 kB of 2.35 kB. All 126 size gates and 37 API reports passed.
+[Plotly MapLibre migration guide](https://plotly.com/javascript/maplibre-migration/).
+
+**Event and modebar coverage (2026-12-13).** Chart mounting, container autosize, `react`,
+combined trace and layout updates, and image export expose `plotly_*` aliases. Editable shape
+clicks expose the shape index, input shape, defaulted shape and initiating event. Captured
+annotation clicks also carry the browser event. The view controls support the legacy hover
+names and camera resets. Sankey can restore the initial node positions and groups. Only
+`sendDataToCloud` and `editInChartStudio` remain unsupported.
+
+Twenty focused Chromium interactions passed, Firefox and WebKit each passed the three click
+and Sankey cases, and eight Chromium visual fixtures matched their baselines. The classic
+Sankey view loads once on first use. PNG export matched ESM, and the inlined browser bundle also
+exported PNG without fetching the companion. Node 22 passed all 127 size gates and all 37 API
+reports. The classic main script measures 707.40 kB of 712.5 kB, the Sankey companion 13.13 kB
+of 13.5 kB, and the raster companion 2,981 bytes of 3,000. When measured with Node 26's gzip,
+core plus scatter is 20 bytes over its 163,750-byte cap. The CI size job uses Node 22, where
+the same artifact measures 163.51 kB.
+
+`pnpm verify` passed 3,971 unit tests, type checking and lint. Chromium passed all 722 runnable
+interaction cases after retries and isolated replay, with two opt-in skips. Eight cold-render
+tests ran while the classic script was being rebuilt and passed once the new artifact was ready.
+The bundle suite passed 115 cases after three isolated reruns, with one native clipboard skip.
+All 18 installed-package cases and lint for all 19 tarballs passed. Docs lint passed.
+
 ### V2-F4 — Shape legend entries; new and active selection style · P1 · S
 
-Evidence: "Legend entry for this shape (declared; not drawn yet)"
-(`components/src/shapes/schema.ts:99, 101`); `newselection` and `activeselection` are absent.
-
-- [ ] Draw shape legend entries; add both selection style containers.
+- [x] Draw shape legend entries and add both selection style containers. The
+      [shape legends and selections example](examples/legends/shape-selections.ts) shows
+      grouped entries, the drag outline, and the active fill.
 
 Acceptance: the attributes render as in Plotly's shape and selection examples.
 
-### V2-F5 — Keyboard reach for every trace and every build · P0 · M
+### V2-F5 — Keyboard reach for every trace and every build · P0 · M · 🟡 Partly done (2026-12-13)
 
-Evidence: the script-tag build has no 2D keyboard stops; `surface`, `mesh3d`, `cone`,
-`streamtube`, `isosurface`, `volume` and `bar3d` have no point stops; `image`, `splom`, `table`
-and `indicator` are not navigable (B:481-491). WebKit has a `fixme` at
-`tests/interaction/keyboard.spec.ts:87`.
-
-- [ ] Point or region stops for each trace above; the lazy keyboard chunk in the IIFE build.
-- [ ] Extend the axe sample to every chart family and shrink its allow-list.
+- [x] Cell stops for `table` in ESM and the script-tag build.
+- [x] Sample stops for `splom` in ESM and the script-tag build.
+- [x] Depth-plane stops for `isosurface` and `volume` in ESM and the script-tag 3D add-on.
+- [x] Tube stops for `streamtube` in ESM and the script-tag 3D add-on.
+- [x] Vertex and triangle stops for `mesh3d` in ESM and the script-tag 3D add-on.
+- [x] Grid-point stops for `surface` in ESM and the script-tag 3D add-on.
+- [x] Vector stops for `cone` in ESM and the script-tag 3D add-on.
+- [x] Bar stops for `bar3d` in ESM and the script-tag 3D add-on.
+- [x] Pixel stops for `image` in ESM and the script-tag build.
+- [x] A value and gauge stop for `indicator` in ESM and the script-tag build.
+- [x] Tile-map stops for `scattermap`, `choroplethmap`, `densitymap` and their legacy names.
+- [x] Load the existing 2D trace stops on demand in the script-tag build.
+- [x] Extend the axe sample across chart families and check every reported violation.
 - [ ] A screen-reader pass with VoiceOver and NVDA, recorded like the browser checklist.
+
+**Classic keyboard and axe coverage (2026-12-12).** The classic script shares one 2,735-byte
+gzipped keyboard download for statistical, grid, polar, hierarchy and funnel-area stops.
+Histogram and treemap stops passed in Chromium, Firefox and WebKit. The offline Python widget
+and inline browser export include the companion. The main classic script measured 712,380 bytes
+gzipped against the existing 712,500-byte limit. All 52 size checks passed. The Chromium bundle
+suite passed 82 tests with one skipped. All 12 packed-package tests passed, and all 19 packed
+packages passed lint. Python passed 54 tests with two skipped. The 680-case Chromium interaction
+run for this increment reported 670 passes, two skips and eight initial failures. All eight
+passed when rerun in isolation.
+
+The Chromium axe suite passed 43 checks. The local tile-map fixture passed a separate audit.
+The new checks cover candlesticks, images, icicles, parallel categories, scatterplot matrices,
+geographic points and regions, and tile-map attribution. The audits cover chart DOM and
+controls. VoiceOver and NVDA sessions still need users and the named platforms.
+
+**Tile-map navigation (2026-12-13).** The chart cursor visits scatter points, region centers,
+and contributing density samples in the map viewport. Announcements reuse hover labels and
+honor templates. Enter emits clicks with the original sample or location indices. Chromium
+verified current and legacy trace names, skipped density samples, and updated stops after a pan.
+The keyboard code and density renderer are loaded on demand. The initial map entry measures
+141.23 kB gzipped against its 142 kB budget. All size gates, 41 Chromium map tests, and ten
+headless Chromium tests passed, including navigation in the classic tile-map companion.
+Firefox and WebKit each passed both keyboard cases and both density rendering paths.
+Scoped verification passed 72 unit tests. The full Chromium interaction run passed 703 tests
+and skipped two. One graph-worker case timed out during browser context setup and passed on its
+own in 9.3 seconds.
+
+**Image pixel navigation (2026-12-12).** The grid cursor follows the visible pixels in screen
+order and uses their existing hover labels for coordinates and color. The ESM regression covers a
+cropped image with negative horizontal spacing and the default reversed vertical axis. The
+script-tag regression verifies that images share the keyboard download already used by other traces.
+Both passed in Chromium and WebKit. The image visual suite passed all five examples. All size
+gates passed, with the updated classic script at 712,381 bytes gzipped and its keyboard companion
+at 2,908 bytes. The range selector's forward and reverse Tab order also passed in WebKit.
+
+**Indicator navigation (2026-12-12).** Each indicator exposes one stop with its value, delta and
+gauge details, using the same text as its accessible description. Page Up and Page Down move
+between indicators. The classic script shares the existing keyboard companion, with measured
+sizes of 712,415 bytes and 3,014 bytes gzipped respectively.
+
+**3D bar navigation (2026-12-12).** The cursor visits drawable bars in data order and places the
+label at the same projected end as pointer hover. Keyboard tests cover categorical positions,
+stacked bases, and custom hover templates. The script-tag 3D add-on supplies these stops, with
+a measured 120,334 bytes gzipped under its 121,000-byte cap.
+
+**Cone navigation (2026-12-12).** Keyboard stops announce each cone's position and norm, with
+vector components and custom hover text when configured. Missing and zero vectors are skipped.
+The shared scene cursor preserves the bar and scatter keyboard behavior. The classic 3D add-on
+measured 120,227 bytes gzipped under the existing 121,000-byte cap.
+
+**Surface navigation (2026-12-12).** The cursor visits finite grid points in row order and uses
+the existing hover label, including per-point `surfacecolor` in templates. The regression covers
+missing grid values and verifies camera keys on a scene without point stops. The combined ESM
+trace accessibility chunk measured 4,587 bytes gzipped against its existing 4,600-byte cap
+after removing redundant scene data from the keyboard builders. The classic 3D add-on measured
+120,343 bytes against its 121,000-byte cap.
+
+**Mesh navigation (2026-12-12).** The cursor follows vertices or triangle centers according to
+the trace's color granularity. It shares pointer hover labels and ignores vertices outside
+usable triangles. The 30-case keyboard and hover regression passed in Chromium, and the classic
+3D keyboard fixture passed in Chromium and WebKit. The combined ESM trace accessibility chunk
+measured 4,587 bytes gzipped and the classic 3D add-on measured 120,602 bytes.
+
+**Streamtube navigation (2026-12-12).** Each drawn tube exposes a stop at its first sample.
+The live region reads the existing vector-field hover label, including `norm`, `divergence` and
+custom templates when configured. The combined ESM trace accessibility chunk measured 4,587
+bytes gzipped and the classic 3D add-on measured 120,672 bytes.
+
+**Isosurface and volume navigation (2026-12-12).** Each depth plane with a drawn mesh sample
+or a contributing ray-marched voxel exposes one stop. The stops reuse the existing hover label,
+including the field value and its formatting. Keyboard and hover tests cover isosurfaces,
+ray-marched volumes and stacked volumes. The classic 3D add-on measured 120,973 bytes gzipped
+against its existing 121,000-byte cap.
+
+**Scatter plot matrix navigation (2026-12-12).** The cursor visits visible samples in data order
+using the first populated cell. The live region uses that cell's dimension names and values
+from the existing hover label. The classic regression also covers a matrix with its diagonal
+hidden.
+
+**Table keyboard navigation (2026-12-12).** Arrow keys move between cells in display order.
+The live region announces the column header and formatted cell value. The table scrolls to
+the cursor's row and still lays out only the visible window and its measurement margin. The
+interaction regression reaches row 200 and verifies that keyboard navigation follows a column
+reorder. The classic table renderer and its accessibility features load together on first use.
+The scatter plot matrix and table passed the classic keyboard checks in Chromium and WebKit,
+all nine focused Chromium interaction cases, 11 visual examples, and the two axe checks.
+The installed script-tag test also replaces a focused histogram with a table. The inline export
+announces the last cell without fetching a table script. All 53 size checks passed. The main
+classic script measured 706,093 bytes gzipped and the table companion measured 8,108 bytes.
+
+**Remaining.** The VoiceOver and NVDA pass still needs macOS, Windows and screen-reader users.
+Track the wider platform audit and conformance report in [V3-Y1](backlogv3.md#v3-y1--audited-with-a-published-conformance-report--p0--m).
 
 Acceptance: every registered trace type has a keyboard spec, and the stated WCAG 2.1 AA claim
 names what was tested.
 
-### V2-F6 — Theme tokens and automatic colour scheme · P1 · M
+### V2-F6 — Theme tokens and automatic colour scheme · P1 · M · ✅ Verified locally (2026-12-13)
 
-Evidence: no CSS-variable tokens, no `watchColorScheme`
-(`apps/docs/customization/themes-templates.md:278-282`); `defineTheme` takes built-in names only
-(`packages/themes/src/index.ts:101`). ADR-021 keeps dark as the default; this item does not
-reopen that.
+ADR-021 keeps dark as the default.
 
-- [ ] Templates that read CSS custom properties from the host element and update on change.
-- [ ] `template: 'auto'` following `prefers-color-scheme`, with a light and dark pair.
-- [ ] `defineTheme` for user themes, with the contrast tests available as a helper.
-- [ ] Remove the deprecated `holochart-dark` alias (ADR-021:97).
+- [x] Templates that read CSS custom properties from the host element and update on change.
+- [x] `template: 'auto'` following `prefers-color-scheme`, with a light and dark pair (BW-31).
+- [x] `defineTheme` for user themes, with the contrast tests available as a helper.
+- [x] Remove the deprecated `holochart-dark` alias (ADR-021).
 
 Acceptance: toggling the page's colour scheme restyles a chart without a `relayout` call.
+
+**Implementation (2026-12-13).** Inline and registered templates can use standalone CSS
+`var(--name)` references in layout and trace defaults. A chart reads computed values from
+its host, including inherited properties, and redraws when those values change. Image export
+captures the resolved colours. Animation targets use the same defaults, and the untrusted
+figure guard screens resource URLs after CSS substitution. The authored template is preserved
+in the figure. The guide shows `defineTheme(name, template)` and `themeContrast()` with host
+tokens. [Themes and templates](apps/docs/customization/themes-templates.md)
+
+**Verification.** `pnpm verify` passed with 5,794 unit tests. Chromium passed 123 bundle tests,
+with one native clipboard skip. Firefox and WebKit each passed the ESM and classic host-theme
+tests. The visual suite finished with 972 passes and 105 skips after replaying 51 first-pass
+failures against a fresh sandbox server.
+The existing `'auto'` interaction test and 57 focused unit tests passed. All 130 size gates
+and 37 API checks passed. Gzip sizes were 163,744 bytes for core plus scatter (163,750-byte
+limit), 256,944 bytes for Basic (257,000-byte limit), 1,617 bytes for the optional browser
+theme chunk and 711,952 bytes for the main classic bundle (712,500-byte limit).
 
 ### V2-F7 — Right-to-left layouts and reviewed translations · P1 · L
 
@@ -2008,13 +2916,25 @@ Acceptance: a chart inside `dir="rtl"` mirrors, with baselines to prove it.
 | V2-G5 | Plotly compatibility facade                   | P2  | M    | PC05, P:2542  |
 | V2-G6 | Arrow adapters in core                        | P2  | M    | E1.10         |
 
-### V2-G1 — `<holo-chart>` web component · P0 · M
+### V2-G1 — `<holo-chart>` web component · P0 · M · ✅ Done locally (2026-12-13)
 
-Evidence: no wrapper package exists (`apps/docs/getting-started/installation.md:288`).
+`@mk7s/holochart/element` exports `defineHoloChart()`. Plain HTML can load the optional
+`holochart-element.iife.min.js` after the main classic script. The integration guide covers both.
 
-- [ ] A custom element with `figure`, `config` and `template` properties, events re-dispatched
+- [x] A custom element with `figure`, `config` and `template` properties, events re-dispatched
       as DOM events, resize handling, and cleanup on disconnect.
-- [ ] Works in the shared-renderer mode and under a strict CSP.
+- [x] Works in the shared-renderer mode and under the documented same-origin script CSP.
+
+Chromium, Firefox and WebKit verified assignments made before registration, an update on the same
+chart, responsive resize, disconnect and reconnect, and clearing the figure. The classic test used
+the shared renderer and a same-origin policy with the chart's inline styles allowed. The module
+test verified canceling a legend toggle and recovering from a rejected strict update. The installed
+tarball exposed both entry points, and importing and calling `defineHoloChart()` worked in Node.
+The classic add-on is 901 bytes gzipped and the module entry is 1.28 kB. The main classic script's
+SHA-256 matches the build before the add-on. The Chromium bundle suite passed 96 cases and
+skipped one native clipboard case. The packed suite passed 14 cases on its first run. The installed
+ESM check passed after adding both entries to the published manifest. The webpack and Next.js
+fixtures passed against the final tarball with a longer build deadline. All 67 size gates passed.
 
 Acceptance: the element works in plain HTML and is the base of each wrapper in V2-G2.
 
@@ -2031,13 +2951,22 @@ run in their frameworks" (line 25). `react()` diffing already exists in runtime.
 
 Acceptance: each wrapper's fixture mounts, updates, resizes and unmounts with no leak.
 
-### V2-G3 — Bundler fixtures and SSR recipes run for real · P0 · M
+**Queue status (2026-12-13).** The custom-element prerequisite is complete locally.
+The wrapper packages still wait for the V2-B8 plugin API freeze and its V2-B2 prerequisite,
+as listed in the critical path below.
 
-Evidence: install fixtures cover only `node-esm`, `types`, `vite` and `html`
-(`tests/package/fixtures.ts:20`).
+### V2-G3 — Bundler fixtures and SSR recipes run for real · P0 · M · ✅ Done (local, 2026-12-12)
 
-- [ ] Fixtures for Next.js (app router), webpack 5, Rollup, esbuild, Parcel and Jest/Vitest.
-- [ ] Worker and lazy-chunk loading verified in each (needed by V2-B2).
+- [x] Packed fixtures for Next.js App Router with webpack and Turbopack, standalone webpack 5,
+      Rollup, esbuild, Parcel 2, and Vitest Browser Mode.
+- [x] Exercise module workers and lazy drawing and export in each browser fixture. The shared
+      probe requires real worker results and compares output and retained input buffers.
+- [x] Verify the ESM and CommonJS import paths in Node and the Next.js static render and hydration.
+
+**Packed verification (2026-12-12).** The Rollup, esbuild, Parcel, and Vitest fixtures passed
+against the local tarballs. Parcel 2 uses package exports from the workspace root. Rollup and
+esbuild explicitly emit the workers as chunks. The test workspace uses the repository's
+lifecycle-script decisions to install esbuild and the Parcel toolchain.
 
 Acceptance: every bundler named in the installation guide has a passing fixture.
 
@@ -2046,7 +2975,12 @@ Acceptance: every bundler named in the installation guide has a passing fixture.
 Evidence: geo and graph are not in either IIFE build; prebuilt variant bundles were deferred
 (`docs/release/bundle-size.md:1125-1127`).
 
-- [ ] Add-on IIFE files for geo, graph and map, on the 3D add-on's pattern.
+- [ ] Add-on IIFE files for geo, graph and map, on the 3D add-on's pattern. Geo done
+      (2026-12-08): `holochart-geo.iife.min.js` (`src/iife-geo.ts`, `iifeGeoAddonPlugin` in
+      `scripts/build/iife-split.ts`), 136.1 kB min + gzip against a new 140 kB row, with the
+      1:110m basemap inlined and the 1:50m data as `holochart-geo-{base,extras}-50m.json` next to
+      it (`traces-geo/src/basemap/chunks.script.ts`). The headless exporter loads it;
+      `tests/bundle/iife-geo.spec.ts`. Graph and map are not built.
 - [ ] Named variants (basic, cartesian, finance, full) with budgets.
 
 Acceptance: a single HTML file draws a choropleth from a CDN.
@@ -2117,22 +3051,27 @@ reaches the chart without JSON encoding.
 
 ### V2-H3 — Full catalogue and static output from Python · P1 · L
 
-Evidence: geo and graph are not in the wheel (`README.md:66`); static and nbconvert export are
-unsupported (line 67); there is no `to_html` or `write_image`. The wheel inlines about 3.2 MB.
+Original evidence: geo and graph were absent from the wheel, and notebook output was widget-only.
+The wheel inlines about 3.2 MB.
 
 - [ ] Geo, graph and map as lazily loaded assets, not inlined.
-- [ ] `to_html` (standalone and CDN modes); `write_image` through V2-D3.
-- [ ] A static PNG fallback mime type so notebooks render on GitHub and in nbconvert.
+- [ ] `to_html` (standalone and CDN modes).
+- [x] `to_image` and `write_image` through V2-D3.
+- [x] Opt-in static PNG MIME output alongside the widget, verified in a saved notebook and
+      nbconvert. See `examples/notebooks/host-check/static-preview.ipynb`.
 
 Acceptance: a saved notebook shows its charts as images where widgets cannot run.
 
 ### V2-H4 — More notebook hosts · P1 · M
 
-Evidence: JupyterLab 4.6 and Notebook 7.6 are verified; VS Code, Colab, Binder and JupyterLite
-are not (`apps/docs/python/environments.md:22-27`). SITE-26's launcher buttons wait on this.
+Original evidence: only JupyterLab 4.6 and Notebook 7.6 had verified live checks. SITE-26's
+launcher buttons wait on reproducible hosted checks. See `apps/docs/python/environments.md`.
 
-- [ ] Verify or fix each host and marimo; record GPU and widget-manager caveats.
-- [ ] Run the real-host check on more than the 3.14 leg.
+- [x] Verify the VS Code desktop and JupyterLite widget smoke tests; document GPU and
+      widget-manager caveats. Dated results are in `examples/notebooks/host-check/README.md`.
+- [ ] Finish the hosted Colab and Binder checks. The signed-out Colab check stopped at sign-in.
+      The marimo app path is covered separately by V3-P2.
+- [x] Run live JupyterLab and Notebook smoke checks on 3.12 as well as the full 3.14 leg.
 
 Acceptance: the environments page lists each host as verified, with a dated run.
 
@@ -2141,9 +3080,8 @@ Acceptance: the environments page lists each host as verified, with a dated run.
 Evidence: imports the private `plotly.io._base_renderers` (`src/holochart/renderer.py:4`); no
 `py.typed`, ruff or mypy; 10 pytest functions.
 
-- [ ] Public Plotly API only; type hints with `py.typed`; ruff and mypy in CI. **Done
-      (2026-12-07):** public `plotly.io.base_renderers` only; 38 pytest functions. Open: `py.typed`,
-      ruff and mypy.
+- [x] Public Plotly API only, type hints with `py.typed`, and Ruff and strict mypy in CI
+      (BW-42, 2026-12-08). The wheel exposes the public types to a separate consumer.
 
 Acceptance: mypy strict passes and no private Plotly import remains.
 
@@ -2159,26 +3097,83 @@ Acceptance: mypy strict passes and no private Plotly import remains.
 | V2-I4 | Example attribute coverage from 34% to 70%        | P1  | M    | S3.12         |
 | V2-I5 | Docs pipeline: previews, `llms.txt`, site residue | P1  | S    | SITE-22–28    |
 
-### V2-I1 — Playground with shareable links · P0 · L
+### V2-I1 — Playground with shareable links · P0 · L · 🟡 Partly done (2026-12-12)
 
-Evidence: `apps/docs/playground/index.md` is a stub; the sandbox is not deployed
-(`apps/docs/README.md:77`).
+The [docs playground](apps/docs/playground/index.md) uses V4-L2's private-link codec. It edits
+figure JSON, previews the chart in the isolated viewer and restores a shared figure from the URL.
 
-- [ ] An editor with figure JSON and JS modes, typed completion from the generated types, and
-      state in the URL.
-- [ ] "Open in playground" and StackBlitz links on every example; bundled sample datasets.
-- [ ] A "paste a Plotly figure" mode that shows the V2-E2 loss report.
+- [x] Figure JSON editor and URL state for the preview.
+- [x] JavaScript mode that computes and previews a shareable figure.
+- [x] Typed completion from the generated types.
+- [x] "Open in playground" for examples that expose a live figure.
+- [x] StackBlitz handoff for gallery examples whose dependencies are published.
+- [ ] Enable the remaining StackBlitz handoffs after the decision-tree and distribution entry points are published.
+- [x] Bundled sample datasets in the JSON editor.
+- [x] Plotly JSON mode with a V2-E2 import report and a link carrying the converted figure.
 
 Acceptance: a bug report can link to a playground URL that reproduces it.
 
-### V2-I2 — Versioned docs and migration tooling · P0 · M
+**Local check (2026-12-11).** Pinned Chromium verified normal JSON editing and a Plotly import
+in both the dev server and the staged production preview. The import test checks the
+`scattergl` rename, legacy title rewrite and dropped `layout.mapbox` setting in the report,
+preview and decoded share link. Scoped `pnpm verify` and docs page lint passed.
+
+**Plotly comparison (2026-12-12).** Plotly imports now open the original and converted charts
+side by side and show diagnostics from before conversion. The original runs in a sandboxed
+iframe with the pinned Plotly.js 4.1.1 strict bundle served by the docs site. Plots that depend
+on remote resources can have missing layers. Staged Chromium verified the original
+`scattergl` canvas and modebar, Holochart description, validation diagnostics and decoded
+converted share link. Firefox and WebKit also rendered the original SVG scatter fixture.
+
+**Bundled samples (2026-12-12).** Load synthetic flower measurements, closing prices, or
+distributions directly into the JSON editor. Each sample renders in the preview and keeps its
+data in the share link. Chromium verified the title, trace type, and number of rows after decoding
+each link on both the dev server and the staged production build.
+
+**Example handoff (2026-12-12).** The visible playground button copies the current figure into
+the JSON editor using a private link or the existing local handoff for large figures. The
+StackBlitz button sends the selected standalone JavaScript, its dependencies, and a Vite starter
+when clicked. The gallery generated standalone source for 891 browser examples. Chromium verified
+the figure handoff and intercepted a StackBlitz project submission to check its source and manifest
+in dev and in the full production docs preview.
+That scatter starter built and rendered locally with the packages installed from npm. For examples
+with several live charts, the playground opens the first figure in the preview.
+An import audit against the published alpha found 20 examples using the unpublished decision-tree
+or distribution entries. Their JavaScript downloads remain available and the source panel explains
+when the StackBlitz action will appear.
+
+**JavaScript mode (2026-12-12).** An explicit run evaluates a module in a disposable worker in
+an opaque sandbox. The script exports a figure, which the preview and share codec handle through
+the same path as JSON. The resulting link opens as figure JSON. Chromium, Firefox and WebKit worker
+checks confirmed typed arrays round-trip and network requests are blocked. Chromium passed the
+playground tests in dev and in the production sharing stage, including errors, timeout, and recovery.
+
+**Typed completion (2026-12-12).** JavaScript mode loads Monaco and the workspace's built package
+declarations on demand. `defineFigure` gives the editor the full figure type for suggestions and
+diagnostics. Chromium accepted a generated `bar3d` suggestion in dev and in the production sharing
+stage and confirmed that JSON mode leaves the TypeScript worker unloaded. The editor uses DOMPurify
+3.5.1 through a scoped patch that replaces Monaco's vendored sanitizer import.
+[DOMPurify advisory](https://github.com/advisories/GHSA-hrxw-jjj6-2g2j).
+
+### V2-I2 — Versioned docs and migration tooling · P0 · M · 🟡 Partly done (2026-12-12)
 
 - [ ] Versioned paths with a switcher; the alpha docs stay reachable.
-- [ ] A changelog-driven migration page per minor; codemods for renamed attributes.
+- [x] A changelog-driven migration page per minor and a saved-figure template codemod.
+
+**Migration tooling (2026-12-12).** The docs generator creates `/migrations/v0-1/` from the
+released changelogs and links it from the migration index. A fixture confirms that the
+0.1 alpha instructions remain at that URL after a newer minor appears. The repository codemod
+updates the old template names in saved figures and frame layouts while preserving the rest
+of the JSON file. The release guide also points to the CLI's safe schema repairs.
+Chromium followed the migration links under the default and versioned docs bases.
+
+The immutable site archive and public version switcher still need a hosting arrangement.
+The rolling deployment script enforces the Pages Free limit of 20,000 files.
+[Cloudflare Pages limits](https://developers.cloudflare.com/pages/platform/limits/#files).
 
 Acceptance: a link to a versioned page keeps working after the next release.
 
-### V2-I3 — Finish the stub and draft pages · P0 · M
+### V2-I3 — Finish the stub and draft pages · P0 · M · 🟡 Partly done (2026-12-13)
 
 Evidence (`status: stub` or `draft` in front matter): `migration.md`,
 `getting-started/from-d3.md`, `from-chartjs.md`, `extending/custom-trace.md`,
@@ -2186,9 +3181,32 @@ Evidence (`status: stub` or `draft` in front matter): `migration.md`,
 `customization/three-objects.md`, `customization/extrusion-2-5d.md`, `customization/index.md`,
 `guides/frameworks.md`, `guides/ssr.md`, `guides/dashboards.md`.
 
-- [ ] Extending pages after V2-B8; frameworks after V2-G2; SSR after V2-D3; dashboards after
-      V2-F2.
-- [ ] A docs gate that fails the build on a stub linked from navigation.
+- [x] d3 and Chart.js migration, customization overview, three.js objects, custom traces and the
+      trace-module contract pages.
+- [x] Migration index and extrusion and 2.5D guide.
+- [ ] Component plugin guide after V2-B8.
+- [x] SSR after V2-D3.
+- [ ] Frameworks after V2-G2.
+- [x] Dashboards after V2-F2. The guide shows linked charts and live crossfiltering.
+- [x] A docs gate that fails the build on a stub linked from navigation (BW-37).
+
+**Guide review (2026-12-12).** The migration index links released guides and identifies the
+source-checkout changes below them. The 2.5D guide describes the Cartesian view and shows how
+to register face-on bar extrusion in a partial bundle. Chromium rendered both pages, opened
+the 0.1 migration guide, and ran the partial example with only the bar trace registered. The
+migration and changelog tests passed. Sharing guide verification stays in [V4-L5](backlogv4.md).
+
+**SSR guide (2026-12-13).** Node 26 imported the packed ESM, built an Express figure, and
+confirmed that drawing requires the browser. Production fixtures used the guide's Next.js
+Client Component and dynamic import, and Nuxt's mounted Vue component, `<ClientOnly>` and
+`.client.vue` wrapper. Chromium checked that their server HTML reserved 400 px and that the
+charts hydrated, applied a new figure, resized with `config.responsive`, and remounted without
+errors. In Nuxt, the wrapper mounts the chart as a child so its element is ready for the mount
+hook. Docs lint passed. The component plugin, framework wrappers and dashboard guides still
+depend on their respective stories.
+
+**Dashboard guide (2026-12-13).** V2-F2 added the linked-chart recipe and the 100,000-order
+crossfilter example. The dashboard guide is complete.
 
 Acceptance: no stub or draft page is reachable from the sidebar.
 
@@ -2197,6 +3215,10 @@ Acceptance: no stub or draft page is reachable from the sidebar.
 - [ ] PR preview deployments; `docs.yml` fails loudly when deploy secrets are missing.
 - [ ] `llms.txt` and a machine-readable attribute index (E19).
 - [ ] SITE-22, 23, 25, 27 and 28 stay in `backlog-site.md`; this item tracks them as a gate.
+
+The missing-credential guard and staging checks pass locally. The rebuilt PR preview passed
+browser checks in local Cloudflare Pages. The hosted checkbox stays open until a PR deploys
+and returns a preview link from the repository's `docs-preview` environment.
 
 Acceptance: every docs PR has a preview link.
 
@@ -2211,19 +3233,36 @@ Acceptance: every docs PR has a preview link.
 | V2-J3 | Coverage and CI hygiene                               | P1  | S    | —           |
 | V2-J4 | Governance, support and privacy                       | P1  | S    | —           |
 
-### V2-J1 — Real browsers, devices and a second baseline platform · P0 · L
+### V2-J1 — Real browsers, devices and a second baseline platform · P0 · L · 🟡 Partly done (2026-12-12)
 
-Evidence: the manual pass on real Safari and Firefox was never run (B:278, 290). All 863 visual
-baselines are Chromium on SwiftShader in one Linux container; 90 examples are tagged
-`no-visual-test`. Firefox and WebKit run nightly for interaction and bundle only, with `fixme`
-at `tests/bundle/iife-3d.spec.ts:49, 266` and `tests/interaction/context-loss.spec.ts:140`. No
-iOS, Android or hardware GPU is tested, and `versioning.md:159` and `browser-support.md:12-13`
-disagree on minimum versions.
+The [browser support matrix](docs/release/browser-support.md) records the desktop browser runs
+and tracks the manual tests from B:278 and B:290. The visual baselines use Chromium with SwiftShader.
 
-- [ ] Run the manual checklist; state minimum browser versions once.
+- [x] Keep tested browser versions in the support matrix and link to it from the versioning guide.
+- [ ] Run the manual checklist and establish minimum versions from the results.
 - [ ] A hardware-GPU smoke suite on real Safari, iOS Safari and Android Chrome.
-- [ ] Clear the four browser `fixme`s; touch gestures beyond Chromium.
-- [ ] An issue opened automatically when a nightly fails.
+- [x] Run the classic 3D and context-restore cases on Linux Firefox and record touch tap coverage
+      in Firefox and WebKit.
+- [x] Re-enable the 3D screenshot tests in the pinned Linux WebKit suite.
+- [ ] Clear the macOS Firefox `fixme`s and verify multi-step touch on devices.
+- [x] Default-branch browser and property nightly failures each report to one tracking issue.
+      Duplicate reporting for the same run is suppressed. The first hosted failure will verify
+      issue creation with the repository token.
+
+**Linux browser replay (2026-12-12).** All nine Firefox classic 3D tests passed. The restored-frame
+case passed after recognizing the specific Firefox shadow-map warning and checking all four frames.
+Firefox and WebKit each passed four touch cases. Seven multi-step gesture cases still use
+Chromium's DevTools Protocol. Chromium passed all nine classic 3D tests and all six context-loss
+cases, including an isolated pass after the first restored-frame attempt hit a sandbox import
+timeout. The hardware and native-device passes remain open.
+
+**Linux WebKit GPU picking (2026-12-12).** All 17 scene clipping screenshot cases passed in the
+pinned image. Surface highlight lines and graph neighborhood dimming each passed twice. The WebKit
+skips for those scenarios are removed. See [W2](docs/release/browser-support.md#known-issues).
+
+**Classic-script text recovery (2026-12-13).** Chromium, Firefox and WebKit each passed the
+blocked-worker and blocked-font tests in the pinned Linux image. Each chart mounted, applied an
+update and logged one text warning. Native browser and GPU checks remain open.
 
 Acceptance: the browser support page lists tested versions with dated runs.
 
@@ -2231,34 +3270,52 @@ Acceptance: the browser support page lists tested versions with dated runs.
 
 Evidence: no CodeQL, OSV, audit or SBOM step exists under `.github/`; actions are pinned by tag.
 
-- [ ] CodeQL, dependency review on PRs, an SBOM attached to each release.
-- [ ] Actions pinned by commit SHA; least-privilege `permissions` on every workflow.
+- [x] CodeQL, dependency review on PRs, an SBOM attached to each GitHub release (BW-17, local).
+- [x] Actions pinned by commit SHA and least-privilege `permissions` on every workflow.
 
-Acceptance: the OpenSSF Scorecard run has no high-severity finding.
+Acceptance: the OpenSSF Scorecard run has no high-severity finding. Not verified on GitHub yet.
+Hash-locked Python CI and release installs cleared the five local pinning findings. The local
+workflow checks scored 10/10 on Dangerous-Workflow, Pinned-Dependencies and Token-Permissions.
 
-### V2-J3 — Coverage and CI hygiene · P1 · S
+### V2-J3 — Coverage and CI hygiene · P1 · S · ✅ Coverage floors verified locally (2026-12-13)
 
 Evidence: thresholds cover core, runtime, render and trace `calc*.ts` only
 (`vitest.config.ts:54-67`); components, express, themes and locales have none. The comment at
 `.github/workflows/ci.yml:170` gives a stale spec count. 3D hover specs flake under CPU load.
 
-- [ ] Thresholds for components and express; a published coverage summary.
-- [ ] Isolate the 3D hover specs in their own shard.
+- [x] Thresholds for components and express; a published coverage summary (BW-18).
+- [x] Isolate the 3D hover specs in their own shard (BW-18).
 
 Acceptance: every package under `packages/` has a coverage threshold.
 
-### V2-J4 — Governance, support and privacy · P1 · S
+**Status (2026-12-13):** Vitest enforces whole-package floors for all 19 TypeScript packages
+and requires a floor for each new source package. The existing per-module and trace-calc gates
+remain. The Python matrix checks branch and statement coverage of the installed wheel at 60%
+and writes the report to the job summary. Python 3.10, 3.12 and 3.14 each passed 53 tests (five
+opt-in skips per lane), with coverage of 61.52%, 63.07% and 63.04%, respectively.
+`pnpm verify` and actionlint passed. The enforcing runs met all coverage floors on Node 22 and 26.
+Node 22 passed 9,880 tests. Node 26 passed 9,879 and hit a 60-second timeout in the existing
+Core JSON Patch property. Both Node 26 timeout seeds passed when that property ran by itself.
+
+### V2-J4 — Governance, support and privacy · P1 · S · ✅ Verified locally (2026-12-13)
 
 Evidence: single-owner `CODEOWNERS`; no GOVERNANCE, SUPPORT or FUNDING file; no stated telemetry
 stance. Fallback fonts are fetched from a CDN for missing glyphs (`README.md:163`), and tile maps
 (V2-E3) will add third-party requests.
 
-- [ ] GOVERNANCE and SUPPORT pages; a release cadence; the 6-month previous-major window from
+- [x] GOVERNANCE and SUPPORT pages; a release cadence; the 6-month previous-major window from
       `versioning.md:111-114` restated where users look.
-- [ ] A privacy page: no telemetry, every network request the library can make, and how to turn
+- [x] A privacy page: no telemetry, every network request the library can make, and how to turn
       each one off.
 
 Acceptance: the privacy page is linked from the README and is true under a network-blocked test.
+
+**Status (2026-12-13):** The README links to the governance, support and privacy pages. The
+privacy inventory now covers optional tile providers and their assets, 3D textures,
+`<holo-chart src>`, and fonts in live MCP charts. The tile-map tests block tile and third-party
+requests while drawing and exporting the default basemap and an untrusted style. Both cases
+passed in Chromium, Firefox and WebKit. All 46 Chromium tile-map tests passed, along with the
+packaged Chromium smoke for bundled geographic maps and untrusted 3D materials.
 
 ---
 
@@ -2278,7 +3335,152 @@ Recorded so they are neither lost nor started early. All are P2.
 
 ---
 
+## Reviewed carryover from the older plans
+
+These are scoped follow-ups from the [carried-over ledger](docs/planning/carried-over.md). The
+source IDs identify the historical rows. Where an existing story already owns the work, use this
+checklist as its acceptance detail, not as a second feature commitment.
+
+### Carryover for schema and interactions
+
+V2-B8, V2-E4, V2-E11–E13 and V2-F1–F5 own the related work.
+
+- [ ] `plan.md:575` — Finish gradient and pattern support for shape fills, not just solid shapes or trace fill gradients.
+- [ ] `plan.md:592` — Finish or explicitly reject the remaining text-font variants and line positioning across renderers.
+- [ ] `plan.md:601` — Settle the optional LaTeX text path, including renderer and export behavior.
+- [ ] `plan.md:670` — Complete axis tick synchronization on overlaid axes. Other tick modes are not reopened.
+- [ ] `plan.md:674` — Audit and close the uncovered axis tick-label mode, position, overflow, step and shift cases.
+- [ ] `plan.md:683` — Verify tick label draw order for axes below traces and fix it if still layered above them.
+- [ ] `plan.md:688` — Keep configurable display time zones in V2-E12. Verify output around DST while retaining UTC internally.
+- [ ] `plan.md:716` — Add or explicitly defer spike labels on the axis.
+- [ ] `plan.md:744` — Finish mixed subplot specs with ternary after V2-E4. Verify scene, polar and domain combinations.
+- [ ] `plan.md:753` — Extend uniform text sizing to remaining funnel and hierarchy traces, with a shared cross-trace test.
+- [ ] `plan.md:785` — Resolve axis-referenced annotation tail dragging and click-to-show subplot matching.
+- [x] `plan.md:863` — Verify SPLOM linked brushing under V2-F2. Box and lasso selections in one cell highlight the same samples across the matrix, and clearing restores all cells.
+- [x] `plan.md:868` — Verify annotation and shape click event payloads while adding the missing modebar/event aliases in V2-F3.
+- [ ] `plan.md:1046` — Decide a trace label overlap/culling option rather than reopening axis overlap handling.
+- [ ] `plan.md:1875` — Define which lifecycle hooks are stable under V2-B8, including mutation permissions and error handling.
+- [x] `backlog.md:314` — Verified forward and reverse Tab stops in the keyboard controls spec on Playwright 1.65.1’s WebKit project.
+- [x] `backlog.md:501` — Restored the existing trace keyboard stops through an on-demand IIFE with the existing size gates.
+- [ ] `backlog.md:505` — Close the remaining point and region keyboard gaps under V2-F5. Refresh the trace inventory first because the original list predates recent work.
+
+### Carryover for geo and tile maps
+
+Treat the existing geo subplot and the proposed tile-map package separately. See V2-E3, V2-E17 and ADR-024–028.
+
+- [ ] `plan.md:1481` — Own MapLibre integration and context choice in V2-E3 / ADR-027.
+- [x] `plan.md:1482` — Implement densitymap with radius and fallback under V2-E3.
+- [ ] `backlog.md:704` — Check outstanding geo/tile ADR decisions, especially ADR-027. Preserve accepted projection and basemap decisions.
+- [ ] `backlog.md:710` — Confirm reuse terms before substituting current Plotly topojson. Retain Natural Earth in the meantime.
+- [ ] `backlog.md:740` — Verify staged 50m first draw vs. the already shipped interaction swap; preserve visual parity under ADR-025.
+- [ ] `backlog.md:742` — Re-measure 50m payload size and simplification error, and decide whether the old 235 kB target still applies.
+- [ ] `backlog.md:761` — Keep the unimplemented scattergeo marker and hover-template attributes in the parity tail.
+- [ ] `backlog.md:763` — Measure long geo line rotation and evaluate simplification without losing visible topology.
+- [ ] `backlog.md:780` — Evaluate coarse copies or worker projection for large user GeoJSON rather than assuming Natural Earth timings apply.
+- [ ] `backlog.md:807` — Audit default fit for the named cropped projections against the supported projection examples.
+- [ ] `backlog.md:811` — Verify translucent fills at the Craig/Wiechel rim before changing their tessellation.
+- [ ] `backlog.md:827` — Add a noncolor choropleth encoding example or make the supported label alternative explicit in the conformance evidence.
+- [ ] `backlog.md:834` — Measure the heavy 50m globe leak case before adjusting its fixtures or hosted suite timeout.
+- [ ] `backlog.md:868` — Evaluate flat-to-globe transitions with predictable picking and context usage under the existing 3D transition design.
+- [ ] `backlog.md:875` — Check globe-frame clipping for tall arcs and prisms at scale 1, including combined extents.
+- [ ] `backlog.md:877` — Decide supported globe tilt, perspective and lighting options without conflating orthographic and satellite projections.
+- [ ] `backlog.md:878` — Fix dashed graticule phase during globe rotation or record the accepted raster limitation.
+- [ ] `backlog.md:879` — Verify user-facing globe hover labeling for prism elevation, not just the elevation event payload.
+- [ ] `backlog.md:880` — Add context-loss coverage with choropleth prisms and raised regions present.
+- [ ] `backlog.md:885` — Implement and verify the layout.map style and three map traces under V2-E3.
+- [ ] `backlog.md:890` — Validate the density float render target and SwiftShader fallback in tile-map CI.
+- [x] `backlog.md:893` — Keep tile attribution visible and do not add a default key-requiring provider.
+- [ ] `backlog.md:895` — Measure multi-map context usage and document composition limits before publishing tile maps.
+- [ ] `backlog.md:897` — Cover failed and slow tile readiness/export with bounded waits in the map package.
+
+### Carryover for graph layout and interaction
+
+V2-E17 owns stabilization. Keep performance evidence specific to the layout and host.
+
+- [ ] `backlog.md:1011` — Decide per-link dash and arrowhead variation with performance expectations.
+- [ ] `backlog.md:1012` — Correct or document node-boundary clipping for noncircular symbols and arrowheads.
+- [ ] `backlog.md:1014` — Decide whether hidden groups influence graph layout and autorange. Lock the resulting behavior with a test.
+- [ ] `backlog.md:1015` — Confirm ADR-029's default graph drag mode, including mixed charts with cartesian traces.
+- [ ] `backlog.md:1035` — Evaluate collision bounds that account for noncircular nodes without undermining large-graph performance.
+- [ ] `backlog.md:1054` — Decide cluster nesting and link routing through group frames, and bound the allowed empty rank space.
+- [ ] `backlog.md:1056` — Evaluate rank balancing after network simplex against the graph layout corpus.
+- [ ] `backlog.md:1057` — Benchmark large cyclic layered graphs separately from DAGs and cap dummy-node growth or document the practical size limit.
+- [ ] `backlog.md:1071` — Define repeated keyboard/pointer input during fold animation and test whether final intent is preserved.
+- [ ] `backlog.md:1089` — Verify force parameter changes after manual node moves and document or fix frozen positions.
+- [ ] `backlog.md:1091` — Decide which non-force arrangements can support free dragging without silently replacing their layout.
+- [ ] `backlog.md:1103` — Inventory graph3d simulation, worker, LOD, bundling, drag and selection gaps under V2-E17.
+- [ ] `backlog.md:1105` — Add or explicitly defer crossing reduction for graph3d layered layout.
+- [ ] `backlog.md:1106` — Check graph3d node sizing during camera flight and settle the pixel/data sizing contract.
+- [ ] `backlog.md:1126` — Review graph worker defaults only against execution in supported hosts, including strict CSP.
+- [ ] `backlog.md:1129` — Compare large graph simulation budgets against the old loaded-machine 50k-node/200k-link measurement.
+- [ ] `backlog.md:1131` — Keep or revise the link-bundling cap after a representative worker profiling pass.
+- [ ] `backlog.md:1145` — BW-24 fixed target-only keyboard navigation. Chord ribbon gradient resolution and link outlines remain open.
+- [ ] `backlog.md:1160` — Specify and implement facets and animation frames for cartesian Express graph builders and check graph3d separately.
+- [ ] `backlog.md:1183` — Decide whether the commit-graph lane algorithm belongs outside the preset example. Keep current demo data deterministic.
+
+### Carryover for verification release and docs
+
+Use the release and docs gates in V2-G through V2-J, and V3-Y1 for the human accessibility audit.
+
+- [ ] `plan.md:417` — Add or retire the sandbox's per-chart theme and wireframe toggles. DPR and background controls are already covered.
+- [ ] `plan.md:629` — Give the sandbox a per-chart live-resource panel or document the supported inspection workflow.
+- [ ] `plan.md:1014` — Audit the customization pages and add runnable examples for any cascade layer still missing one.
+- [ ] `plan.md:1015` — Add the missing branded chart recreation examples to the design cookbook, or publish a narrower supported set.
+- [ ] `plan.md:1602` — Extend round-trip coverage from sampled figures to every serializable gallery example. Identify imperative-only cases explicitly.
+- [ ] `plan.md:1628` — Release holochart-py after the npm prerequisite and approved PyPI publication, tracked by V2-H1.
+- [ ] `plan.md:1706` — Deploy and verify release-versioned docs routes and the latest release alias under V2-I2.
+- [ ] `plan.md:1708` — Add the published docs version selector once versioned releases are served.
+- [ ] `plan.md:1714` — Inventory seeded example helpers and datasets. Consolidate omissions without changing published example baselines unnecessarily.
+- [ ] `plan.md:1721` — Add per-attribute backlinks from the generated reference to example usage. Existing per-trace links are sufficient for covered pages.
+- [ ] `plan.md:1722` — Publish and verify generated plot-schema.json and figure JSON Schema as release assets, coordinated with V3-AG2.
+- [ ] `plan.md:1727` — Keep the current page checks and add a browser pass that actually runs the documented examples and fails on rendering errors.
+- [ ] `plan.md:1749` — Finish registry-generated reference additions and copy-name UI where missing.
+- [ ] `plan.md:1753` — Compare the onboarding and migration tutorials with the original list and fill verified gaps.
+- [ ] `plan.md:1754` — Extract and run tutorial code blocks in CI, with explicit exclusions for snippets that need external services.
+- [ ] `plan.md:1760` — Keep internal link checks hard and evaluate a maintained dictionary for spellcheck plus external-link health.
+- [ ] `plan.md:1764` — Verify generated llms.txt and llms-full.txt at the deployed docs paths. Keep content and publishing under V3-AG1.
+- [ ] `plan.md:1810` — Record the SwiftShader geometry/interpolation caveat in the current visual-baseline workflow if it is not already documented there.
+- [ ] `plan.md:1813` — Expand axe coverage across all chart families and use the V3-Y1 audit for browser and keyboard evidence.
+- [ ] `plan.md:1824` — Finish the approved script-tag variants and verify them from public CDN URLs in V2-G4. The old four-file names were a proposal, not a release contract.
+- [ ] `backlog.md:296` — Record the named real-device Safari/iOS and Firefox manual browser pass under V2-J1.
+- [ ] `backlog.md:312` — Recheck Firefox's shader and shadow warnings on the supported browser matrix and file underlying issues if reproducible.
+- [ ] `backlog.md:386` — Regression-test chart readiness and text fallback under restrictive CSP. Do not infer readiness from a drawn chart.
+- [ ] `backlog.md:389` — Run the framework and SSR recipes in their actual hosts under V2-G3, not just typechecking.
+- [ ] `backlog.md:392` — Reconcile the CSP guide with policies verified by actual builds, including text workers, fonts and inline styles.
+- [ ] `backlog.md:465` — Audit internal declaration stripping and avoid making presently leaked declarations part of the stability promise.
+- [ ] `backlog.md:470` — Track the remaining leaked internal types under V2-B3/V2-B8 with a fresh count, not the archived 123 as a current number.
+- [ ] `backlog.md:472` — Review experimental-to-stable API classification before the plugin freeze.
+- [ ] `backlog.md:475` — Keep chart.three.root experimental until the renderer-neutral contract explicitly covers it. Verify guidance uses the supported access path.
+- [ ] `backlog.md:509` — Re-run strict axe and eliminate or document verified contrast exceptions, under V2-F5/V3-Y1.
+- [ ] `backlog.md:526` — Schedule native-language review for Italian, Portuguese, German, French and Spanish.
+- [ ] `backlog.md:527` — Audit untranslated 3D and hidden accessibility descriptions, toolbar and data table strings.
+- [ ] `backlog.md:531` — Decide locale-specific Portuguese and Traditional Chinese strings versus explicitly documented fallbacks.
+- [ ] `backlog.md:914` — Verify the geo/Express example baselines in the pinned Linux runner before changing any existing cross-platform policy.
+- [x] `backlog.md:1133` — Chromium exercised both packaged graph workers under a strict same-origin CSP (V2-B2). The CSP guide documents the files and their hosting requirements.
+- [ ] `backlog.md:1180` — The pinned runner passed 34 graph visual comparisons without baseline changes. The large 10,000-node case is excluded by its example tag and passed its interaction test. Geo visual verification remains open.
+- [ ] `backlog.md:1182` — Include graph accessibility strings in the V2-F7 native-language review.
+- [ ] `backlog.md:1185` — Verify provenance and usage terms for the Les Misérables fixture before treating attribution as settled for distribution.
+- [ ] `backlog-site.md:835` — Complete human screen-reader and native 200% zoom reviews in V3-Y1. Automated accessibility checks are not a substitute.
+- [ ] `backlog-site.md:842` — Record user-task results, current release-state checks, contributor guidance and ownership before site signoff.
+
 ## Suggested waves
+
+**Queue review (2026-12-11).** V2-E1 supplies the first-frame and schema results for V2-E9–E13
+and V3-W3. The December 11 property nightly passed. The browser nightly passed the interaction
+and bundle jobs for Firefox and WebKit. V2-A3 verified the integration branch's shared-geo leak
+fix locally and documented the reproducible WebKit teardown issue as the next browser follow-up.
+V2-C1 has a local software-renderer gate and still needs a provisioned GPU runner and hardware
+measurements. V2-B8 and V2-G2 depend on the remaining V2-B2 work. V2-A4 and V2-H1 still need
+release-owner steps. V2-I1, V2-I2, and the local portions of V2-F5 and V2-J1 can advance in the
+checkout. [Property nightly](https://github.com/holochart/holochart/actions/runs/48864040925)
+and [browser nightly](https://github.com/holochart/holochart/actions/runs/48873365633).
+
+**Queue update (2026-12-12).** V2-E3's local rendering and example audit are recorded above.
+Live provider checks still need credentials or an updated overlay. V2-I2's migration tooling
+is verified locally and the immutable docs archive remains open. V2-F5's automated keyboard
+checks are complete and the human screen-reader pass is open. V2-I1 has both editors, samples
+and example handoffs. Twenty StackBlitz handoffs wait for the next package release. The
+unblocked draft pages in V2-I3 are next.
 
 Up to four agents per wave, as in `backlog.md`. Items in one cell are independent of each other.
 
@@ -2289,7 +3491,7 @@ Up to four agents per wave, as in `backlog.md`. Items in one cell are independen
 | W2   | V2-B2, V2-B4 + V2-B6, V2-B3, V2-A3                               | Contract changes. V2-B2 is the long pole; start it first.            |
 | W3   | V2-B8, V2-G1 then V2-G2, V2-G3, V2-C8                            | Freeze, then wrappers on the frozen surface. Candidate beta (V2-A4). |
 | W4   | V2-D1, V2-E3, V2-H1 then V2-H2, V2-I1                            | The four headline v2 features.                                       |
-| W5   | V2-E9–E13 by corpus rank, V2-F5, V2-C3, V2-D3                    | Parity depth and scale.                                              |
+| W5   | V2-E13, E9, E11, E12, E10 (corpus order), V2-F5, V2-C3, V2-D3    | Parity depth and scale.                                              |
 | W6   | V2-E4 + V2-E7, V2-E17, V2-F1 + V2-F2, V2-H3 + V2-H4              | Catalogue growth and authoring.                                      |
 | W7   | V2-F6 + V2-F7, V2-C5–C7, V2-D2 + V2-D4 + V2-D5, V2-I2–I5 + V2-J1 | Finish. V2-C9 and V2-J3–J4 run alongside every wave.                 |
 

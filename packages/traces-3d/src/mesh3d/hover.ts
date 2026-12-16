@@ -12,10 +12,10 @@
  */
 import type { FullTrace } from '@mk7s/holochart-core';
 import type { HoverContext, HoverPoint, HoverQuery } from '@mk7s/holochart-runtime';
-import { sceneHoverPoint, sceneHoverText, scenePicks } from '../scene/hover.ts';
+import { sceneHoverPoint, sceneHoverText, scenePicks, type ScenePicks } from '../scene/hover.ts';
 import type { Scene3D } from '../scene/scene.ts';
 import type { Mesh3dCalc } from './calc.ts';
-import { numbersOf } from './colors.ts';
+import { meshNumberAt, numbersOf } from './colors.ts';
 
 /** Whether the trace is colored per triangle (the mesh then picks triangles). */
 export function cellColored(trace: Readonly<Record<string, unknown>>): boolean {
@@ -50,6 +50,33 @@ function trianglesAround(calc: Mesh3dCalc): { start: Uint32Array; list: Uint32Ar
   return hit;
 }
 
+/** A triangle can be hovered only when all three vertices have positions. */
+function finiteTriangle(calc: Mesh3dCalc, a: number, b: number, c: number): boolean {
+  const finite = (i: number) =>
+    Number.isFinite(calc.x[i]!) && Number.isFinite(calc.y[i]!) && Number.isFinite(calc.z[i]!);
+  return finite(a) && finite(b) && finite(c);
+}
+
+/** Selectable triangles or their vertices, in data order, and the label each one shows. */
+export function meshHoverItems(calc: Mesh3dCalc, trace: FullTrace) {
+  const cells = cellColored(trace);
+  const triangles = calc.triangles;
+  const present = new Uint8Array(cells ? triangles.length / 3 : calc.count);
+  for (let k = 0; k < triangles.length; k += 3) {
+    const a = triangles[k]!;
+    const b = triangles[k + 1]!;
+    const c = triangles[k + 2]!;
+    if (!finiteTriangle(calc, a, b, c)) continue;
+    if (cells) present[k / 3] = 1;
+    else present[a] = present[b] = present[c] = 1;
+  }
+  return [
+    present.length,
+    (i: number) => Boolean(present[i]),
+    (pick: ScenePicks, i: number) => mesh3dHoverPoint(pick, calc, trace, i, cells),
+  ] as const;
+}
+
 /** Screen position (container px) and NDC depth of vertex `i`. */
 function screen(scene: Scene3D, calc: Mesh3dCalc, i: number) {
   const w = scene.toWorld(calc.x[i]!, calc.y[i]!, calc.z[i]!);
@@ -68,9 +95,13 @@ export function nearestVertex(
   cy: number,
 ): number {
   const t = calc.triangles;
+  const valid = candidates.filter((tri) => {
+    const k = tri * 3;
+    return finiteTriangle(calc, t[k]!, t[k + 1]!, t[k + 2]!);
+  });
   let containing: number[] = [];
   let depth = Infinity;
-  for (const tri of candidates) {
+  for (const tri of valid) {
     const [a, b, c] = [0, 1, 2].map((k) => screen(scene, calc, t[tri * 3 + k]!));
     const area = (b!.x - a!.x) * (c!.y - a!.y) - (b!.y - a!.y) * (c!.x - a!.x);
     if (!(area !== 0)) continue;
@@ -81,7 +112,7 @@ export function nearestVertex(
     const z = l1 * a!.depth + l2 * b!.depth + l3 * c!.depth;
     if (z < depth) [depth, containing] = [z, [tri]];
   }
-  const tris = containing.length > 0 ? containing : candidates;
+  const tris = containing.length > 0 ? containing : valid;
   let best = -1;
   let bestDist = Infinity;
   for (const tri of tris) {
@@ -211,6 +242,18 @@ export function mesh3dHoverPoints(
     return [];
   }
   notify?.(hit);
+  return [mesh3dHoverPoint(pick, calc, trace, i, cells)];
+}
+
+/** The same label at a vertex or triangle selected by the pointer or keyboard. */
+function mesh3dHoverPoint(
+  pick: ScenePicks,
+  calc: Mesh3dCalc,
+  trace: FullTrace,
+  i: number,
+  cells: boolean,
+): HoverPoint {
+  const t = calc.triangles;
   let x: number;
   let y: number;
   let z: number;
@@ -223,7 +266,7 @@ export function mesh3dHoverPoints(
   const intensity = trace['intensity'];
   const color = meshHoverColor(trace);
   const fields: Record<string, unknown> =
-    intensity !== undefined ? { intensity: numbersOf(intensity, i + 1)[i] } : {};
+    intensity !== undefined ? { intensity: meshNumberAt(intensity, i) } : {};
   const point = sceneHoverPoint(pick, trace, {
     pointIndex: i,
     x,
@@ -245,13 +288,11 @@ export function mesh3dHoverPoints(
       : ['x', 'y', 'z', 'text', 'name'],
   );
   const labels = point.labels as { x: string; y: string; z: string };
-  return [
-    {
-      ...point,
-      ...(typeof text === 'string' && text !== '' ? { text } : {}),
-      hoverText: sceneHoverText(labels, flags, text),
-    },
-  ];
+  return {
+    ...point,
+    ...(typeof text === 'string' && text !== '' ? { text } : {}),
+    hoverText: sceneHoverText(labels, flags, text),
+  };
 }
 
 function perPoint(v: unknown, i: number): unknown {

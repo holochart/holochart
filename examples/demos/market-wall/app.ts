@@ -30,12 +30,54 @@ export const meta: ExampleMeta = {
 const SECTORS = ['Compute', 'Health', 'Energy', 'Finance', 'Retail', 'Industry'] as const;
 /** Made-up tickers: none is a real listing. */
 const NAMES = [
-  'QBIT', 'NVLX', 'CRSR', 'DATM', 'SYNQ', 'PXEL', 'LUMN', 'OCTA',
-  'GENO', 'MEDX', 'CURA', 'VITL', 'BIOQ', 'NRVA', 'HELX', 'PLSE',
-  'SOLR', 'WNDY', 'GRDX', 'FUSN', 'PTRL', 'VOLT', 'HYDR', 'CRBN',
-  'LEDG', 'VLTX', 'CRDT', 'BNKR', 'SWFT', 'MINT', 'YLDX', 'ASST',
-  'CART', 'BRND', 'MRKT', 'SHPX', 'DLVR', 'FRSH', 'STYL', 'GRCR',
-  'FORG', 'ROBO', 'RAIL', 'AERO', 'MACH', 'STEL', 'BLDR', 'PORT',
+  'QBIT',
+  'NVLX',
+  'CRSR',
+  'DATM',
+  'SYNQ',
+  'PXEL',
+  'LUMN',
+  'OCTA',
+  'GENO',
+  'MEDX',
+  'CURA',
+  'VITL',
+  'BIOQ',
+  'NRVA',
+  'HELX',
+  'PLSE',
+  'SOLR',
+  'WNDY',
+  'GRDX',
+  'FUSN',
+  'PTRL',
+  'VOLT',
+  'HYDR',
+  'CRBN',
+  'LEDG',
+  'VLTX',
+  'CRDT',
+  'BNKR',
+  'SWFT',
+  'MINT',
+  'YLDX',
+  'ASST',
+  'CART',
+  'BRND',
+  'MRKT',
+  'SHPX',
+  'DLVR',
+  'FRSH',
+  'STYL',
+  'GRCR',
+  'FORG',
+  'ROBO',
+  'RAIL',
+  'AERO',
+  'MACH',
+  'STEL',
+  'BLDR',
+  'PORT',
 ];
 const TICK_MS = 250;
 /** Ticks per candle: one candle (a simulated minute) every 2 s. */
@@ -157,12 +199,15 @@ export function run(el: HTMLElement): ExampleHandle {
     layout: {
       title: { text: 'Market map · size: market value · colour: change today', font: { size: 12 } },
       margin: { l: 4, r: 4, t: 28, b: 4 },
-      meta: { description: 'Treemap of 48 simulated tickers in 6 sectors, coloured by change today.' },
+      meta: {
+        description: 'Treemap of 48 simulated tickers in 6 sectors, coloured by change today.',
+      },
     },
     config,
   });
 
-  const indexValue = (): number => tickers.reduce((s, t) => s + t.price / t.open, 0) * (100 / tickers.length);
+  const indexValue = (): number =>
+    tickers.reduce((s, t) => s + t.price / t.open, 0) * (100 / tickers.length);
   const index = createChart(indexEl, {
     data: [
       {
@@ -189,7 +234,8 @@ export function run(el: HTMLElement): ExampleHandle {
     const card = doc.createElement('div');
     card.style.cssText = 'display:flex;flex-direction:column;height:118px';
     const label = doc.createElement('div');
-    label.style.cssText = 'display:flex;justify-content:space-between;font:11px ui-monospace,monospace';
+    label.style.cssText =
+      'display:flex;justify-content:space-between;font:11px ui-monospace,monospace';
     const host = doc.createElement('div');
     host.style.cssText = 'flex:1;min-height:0';
     card.append(label, host);
@@ -276,7 +322,10 @@ export function run(el: HTMLElement): ExampleHandle {
       { label: 'Index', chart: index },
       ...cards.slice(0, 6).map((c, i) => ({ label: `Card ${tickers[i]!.name}`, chart: c.chart })),
     ],
-    { summary: 'Screen-reader transcript: what describe() says (map, index and the first six cards)' },
+    {
+      summary:
+        'Screen-reader transcript: what describe() says (map, index and the first six cards)',
+    },
   );
 
   return {

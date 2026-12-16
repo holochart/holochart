@@ -161,6 +161,7 @@ export function colorbarEntries(
   fullData: readonly FullTrace[],
   fullLayout: FullLayout,
   moduleOf: ModuleOf,
+  calcdata?: (index: number) => unknown,
 ): ColorbarEntry[] {
   const out: ColorbarEntry[] = [];
   const seen = new Set<string>();
@@ -170,7 +171,7 @@ export function colorbarEntries(
     if (typeof module?.colorbar !== 'function') continue;
     let spec: ColorbarSpec | null;
     try {
-      spec = module.colorbar(trace, { fullLayout });
+      spec = module.colorbar(trace, { fullLayout }, calcdata?.(trace._index));
     } catch {
       continue;
     }
@@ -194,6 +195,8 @@ export interface ColorbarScene {
   /** Border per rect (same order as `rects`; transparent / 0 where none). */
   borders: { color: RGBA; width: number }[];
   labels: LabelItem[];
+  /** The positioned title, when visible. */
+  title?: LabelItem;
 }
 
 function lerp(a: RGBA, b: RGBA, f: number): RGBA {
@@ -465,7 +468,7 @@ function sizeColorbar(spec: ColorbarSpec, cb: FullColorbar, env: ColorbarEnv): S
       y1: box.top + box.height,
       color: rgba(cb.bgcolor),
     };
-    return { box, bar, rects, borders, labels };
+    return { box, bar, rects, borders, labels, title: hasTitle ? labels.at(-1) : undefined };
   };
   // Measure once at the origin: sizes do not depend on where the box goes.
   const probe = build(0, 0);

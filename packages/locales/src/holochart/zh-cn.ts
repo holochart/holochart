@@ -10,6 +10,9 @@
  */
 export const holochartZhCN: Readonly<Record<string, string>> = {
   // UI labels.
+  'Copy chart image': '复制图表图像',
+  'Download plotted data as CSV': '将绘图数据下载为 CSV',
+  Share: '分享',
   Legend: '图例',
   'Chart data: arrow keys move between points, + and - zoom':
     '图表数据：按方向键在数据点之间移动，按 + 和 - 缩放',

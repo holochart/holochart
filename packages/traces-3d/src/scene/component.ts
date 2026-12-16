@@ -15,7 +15,12 @@
  * rest after the gesture, one GUI `relayout` commits it (Plotly's payload: `'scene.camera'`, and
  * `'scene.aspectratio'` / `'scene.aspectmode': 'manual'` after an orthographic zoom).
  */
-import { isPlainObject, reducedMotion, type FullLayout, type FullTrace } from '@mk7s/holochart-core';
+import {
+  isPlainObject,
+  reducedMotion,
+  type FullLayout,
+  type FullTrace,
+} from '@mk7s/holochart-core';
 import type {
   CameraAnimationRun,
   CameraTarget,
@@ -443,7 +448,12 @@ export const sceneComponent: ComponentModule = {
   layoutSchema: sceneLayoutSchema,
   supplyLayoutDefaults(layoutIn, layoutOut, ctx) {
     supplySceneLayoutDefaults(layoutIn, layoutOut, ctx);
-    if (sceneIds(layoutOut).length > 0) layoutOut['_modebarButtons'] = sceneModebarButtons;
+    if (sceneIds(layoutOut).length > 0) {
+      const groups = layoutOut['_modebarButtons'];
+      layoutOut['_modebarButtons'] = Array.isArray(groups)
+        ? [...groups, ...sceneModebarButtons]
+        : sceneModebarButtons;
+    }
   },
   draw: {
     create: (ctx) => new SceneView(ctx),

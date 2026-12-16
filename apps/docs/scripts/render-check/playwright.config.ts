@@ -13,6 +13,7 @@ import { defineConfig } from '@playwright/test';
  * demand, so a broken example fails only its own pages. `DOCS_RENDER_SERVER=preview` checks the
  * built site instead (`pnpm --filter @mk7s/holochart-docs build` first), which also covers the
  * production bundle. `DOCS_PORT` sets the port (default 5181), `HOLOCHART_DOCS_BASE` the base.
+ * Set `DOCS_RENDER_BASE_URL` to test an already running deployment, including the docs base path.
  */
 const PORT = Number(process.env['DOCS_PORT'] ?? 5181);
 const HOST = '127.0.0.1';
@@ -20,6 +21,8 @@ const CI = Boolean(process.env['CI']);
 const PREVIEW = process.env['DOCS_RENDER_SERVER'] === 'preview';
 const BASE_NAME = (process.env['HOLOCHART_DOCS_BASE'] ?? '/holochart/').replace(/^\/+|\/+$/g, '');
 const BASE = BASE_NAME ? `/${BASE_NAME}/` : '/';
+const DEPLOYMENT = process.env['DOCS_RENDER_BASE_URL'];
+const baseURL = DEPLOYMENT ? `${DEPLOYMENT.replace(/\/+$/, '')}/` : `http://${HOST}:${PORT}${BASE}`;
 
 export default defineConfig({
   testDir: '.',
@@ -31,6 +34,9 @@ export default defineConfig({
     'wave3.spec.ts',
     'wave3-content.spec.ts',
     'wave4.spec.ts',
+    'shared-viewer.spec.ts',
+    'themes.spec.ts',
+    'open-data.spec.ts',
   ],
   outputDir: '../../../../test-results/docs-render',
   // Per page; the spec extends it by the number of embeds.
@@ -44,7 +50,7 @@ export default defineConfig({
   workers: CI ? 2 : 4,
   reporter: CI ? [['list'], ['github']] : [['list']],
   use: {
-    baseURL: `http://${HOST}:${PORT}${BASE}`,
+    baseURL,
     browserName: 'chromium',
     viewport: { width: 1280, height: 800 },
     locale: 'en-US',
@@ -61,17 +67,19 @@ export default defineConfig({
     },
   },
   projects: [{ name: 'chromium-swiftshader' }],
-  webServer: {
-    command: PREVIEW
-      ? `pnpm exec vitepress preview --port ${PORT}`
-      : `pnpm run gen && node ../../tools/gallery-gen/src/smoke-sources.ts choropleth/basic && pnpm exec vitepress dev --host ${HOST}`,
-    cwd: '../..',
-    // The docs config reads the dev server's port from DOCS_PORT (`--port` can't override it).
-    env: { DOCS_PORT: String(PORT) },
-    url: `http://${HOST}:${PORT}${BASE}`,
-    reuseExistingServer: !CI,
-    timeout: 240_000,
-    stdout: 'ignore',
-    stderr: 'pipe',
-  },
+  webServer: DEPLOYMENT
+    ? undefined
+    : {
+        command: PREVIEW
+          ? `pnpm exec vitepress preview --port ${PORT}`
+          : `pnpm run gen && node ../../tools/gallery-gen/src/smoke-sources.ts choropleth/basic && pnpm exec vitepress dev --host ${HOST}`,
+        cwd: '../..',
+        // The docs config reads the dev server's port from DOCS_PORT (`--port` can't override it).
+        env: { DOCS_PORT: String(PORT) },
+        url: baseURL,
+        reuseExistingServer: !CI,
+        timeout: 240_000,
+        stdout: 'ignore',
+        stderr: 'pipe',
+      },
 });

@@ -110,6 +110,7 @@ import {
   getChart,
   type Chart,
   type ComponentPointerEvent,
+  type HoverPoint,
   type TracePlotContext,
   type TraceRenderer,
   type TraceUpdatePlan,
@@ -122,7 +123,7 @@ import { pinnedNodes } from './drag.ts';
 import { frameOf, nodeScaleOf, showFrame, type GraphFrame } from './frame.ts';
 import { splitGeometry, type LinkGeometry } from './geometry.ts';
 import { EMPHASIS_LABELS_MAX, emphasizedOrder, type Emphasis } from './highlight.ts';
-import { nodeAt } from './hover.ts';
+import { nodeAt, nodeHoverPoint, partHoverinfo } from './hover.ts';
 import { GraphInteraction } from './interact.ts';
 import { cullLabels, LABEL_GAP, labelPriority, nodePlacements } from './labels.ts';
 import { currentLinks, drawnLinks, type DrawnLinks } from './links.ts';
@@ -143,6 +144,8 @@ import {
 import { LABEL_LINE_HEIGHT, labelFont, nodeLabel } from './model.ts';
 import { collapseToggle, RING_REACH } from './options.ts';
 import { loadLayoutCode, movingRoutes } from './pending.ts';
+import { prepareGraphLinks } from './preparation.ts';
+import { LinkIndexPreparation } from './prepare-link-index.ts';
 import { ForceAnimation } from './simulate.ts';
 import { LayoutStream } from './stream.ts';
 import {
@@ -304,6 +307,7 @@ class GraphView implements TraceView<GraphCalc> {
   #frames: RectPrimitive | undefined;
   /** The links as the primitives hold them, their two halves when some are secondary, and their colors. */
   #drawn: DrawnLinks | undefined;
+  readonly #linkIndex = new LinkIndexPreparation();
   #halves: { rest: LinkGeometry; marked: LinkGeometry } | undefined;
   #linkColors: ColorInput = [0, 0, 0, 1];
   /** The scales the box rects were built for. */
@@ -469,6 +473,7 @@ class GraphView implements TraceView<GraphCalc> {
 
   dispose(): void {
     this.#disposed = true;
+    this.#linkIndex.update(undefined);
     this.#arrive();
     if (this.#timer !== undefined) clearTimeout(this.#timer);
     this.#timer = undefined;
@@ -476,6 +481,29 @@ class GraphView implements TraceView<GraphCalc> {
     this.#animation.stop();
     this.#stopFold();
     this.#interaction.dispose();
+  }
+
+  hoverPointAt(index: number, kind?: string): HoverPoint | undefined {
+    const { calc, trace, transform, fullLayout, subplot } = this.#ctx;
+    if (
+      kind === 'link' ||
+      !Number.isInteger(index) ||
+      index < 0 ||
+      index >= calc.model.nodes ||
+      frameOf(calc).hidden?.[index] === 1 ||
+      partHoverinfo(trace, 'node') === 'skip'
+    )
+      return undefined;
+    return nodeHoverPoint(calc, trace, index, {
+      transform,
+      fullLayout,
+      xaxis: subplot?.xaxis,
+      yaxis: subplot?.yaxis,
+    });
+  }
+
+  highlightHover(point: HoverPoint | undefined): void {
+    this.#interaction.highlightHover(point);
   }
 
   /**
@@ -937,6 +965,13 @@ class GraphView implements TraceView<GraphCalc> {
     const drawn = drawnLinks(calc, trace, t.scaleX, t.scaleY);
     this.#drawn = drawn;
     const { geometry } = drawn;
+    const moving = drawn.stamp !== 0 && !frameOf(calc).moved;
+    const prepareIndex =
+      (drawn.stamp === 0 || moving) &&
+      prepareGraphLinks.has(calc) &&
+      ctx.fullLayout._staticPlot !== true &&
+      partHoverinfo(trace, 'link') !== 'skip';
+    this.#linkIndex.update(prepareIndex ? geometry : undefined, prepareIndex && moving);
     this.#linkColors = this.#colorsOf(ctx);
     this.#halves = calc.secondary ? splitGeometry(geometry, calc.secondary) : undefined;
     const rest = this.#halves?.rest ?? geometry;

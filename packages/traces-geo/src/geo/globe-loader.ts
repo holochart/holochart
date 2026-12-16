@@ -12,7 +12,7 @@
 import { loadFillTriangulation } from '@mk7s/holochart-render';
 import { projectPolygons } from './sink.ts';
 
-/** The globe's lazy chunk: `buildSphereMesh`, `buildSphereLines`, `buildArcs`, `buildPrisms`, … */
+/** The globe's lazy geometry chunk, including sphere meshes, lines and arcs. */
 export type GlobeModule = typeof import('./globe/index.ts');
 
 /** The chunk once it has loaded. A failed load leaves both of these unset. */

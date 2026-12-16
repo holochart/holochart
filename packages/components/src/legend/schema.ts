@@ -22,6 +22,7 @@ import {
   type LayoutDefaultsContext,
 } from '@mk7s/holochart-core';
 import { inheritFont, type FullFont } from '../shared/text.ts';
+import { legendShapes } from './shapes.ts';
 
 const LEGEND_EDIT = ['legend', 'layout'] as const;
 
@@ -212,6 +213,10 @@ export function supplyLegendDefaults(
     const id = legendIdOf(t);
     if (t.visible !== false && !ids.includes(id)) ids.push(id);
   }
+  for (const shape of legendShapes(layoutOut)) {
+    const id = shape.legend ?? 'legend';
+    if (shape.visible !== false && shape.showlegend && !ids.includes(id)) ids.push(id);
+  }
   layoutOut[LEGENDS] = ids;
   const tLayout = ctx.template?.layout;
   for (const id of ids) {
@@ -259,9 +264,15 @@ export function fillLegendDefaults(
   title.font = inheritFont(title.font, legend.font);
   title.side ??= h ? 'left' : 'top';
   if (legend.traceorder === undefined) {
-    const grouped = fullData.some(
-      (t) => typeof t['legendgroup'] === 'string' && t['legendgroup'] !== '',
-    );
+    const grouped =
+      fullData.some((t) => typeof t['legendgroup'] === 'string' && t['legendgroup'] !== '') ||
+      legendShapes(layoutOut).some(
+        (s) =>
+          s.showlegend &&
+          s.visible !== false &&
+          (s.legend ?? 'legend') === id &&
+          Boolean(s.legendgroup),
+      );
     legend.traceorder = grouped ? 'grouped' : 'normal';
   }
 }

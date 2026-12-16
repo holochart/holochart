@@ -11,6 +11,7 @@ from urllib.parse import urlencode
 import traitlets
 
 from . import __version__, npm_version
+from ._types import FigureInput
 from .widget import HolochartWidget
 
 ISSUES_URL = "https://github.com/holochart/holochart/issues/new"
@@ -54,11 +55,11 @@ class HolochartReport(HolochartWidget):
     """
 
     _view = traitlets.Unicode("report").tag(sync=True)
-    issues = traitlets.List(read_only=True).tag(sync=True)
+    issues: traitlets.List[dict[str, str]] = traitlets.List(read_only=True).tag(sync=True)
     ignored_template_attributes = traitlets.Int(0, read_only=True).tag(sync=True)
     _report = traitlets.Dict().tag(sync=True)
 
-    def __init__(self, figure=None, **kwargs):
+    def __init__(self, figure: FigureInput | None = None, **kwargs: Any) -> None:
         super().__init__(figure, **kwargs)
         self._report = {
             "issue_url": ISSUES_URL,

@@ -71,21 +71,23 @@ describe('routes as flat arrays', () => {
 
 describe('a result as it is posted', () => {
   /** What a tree layout returns: arrays, two lists of routes and plain values. */
-  const result = {
-    x: Float64Array.of(0, 10, 20),
-    y: Float64Array.of(0, -5, -5),
-    hidden: Uint8Array.of(0, 0, 1),
-    parent: Int32Array.of(-1, 0, 0),
-    routes: [spline(0, 0, 0, -2, 10, -3, 10, -5), undefined],
-    parentRoutes: [undefined, spline(0, 0, 0, -2, 10, -3, 10, -5), undefined],
-    heights: 'level',
-    valueAxis: { axis: 'y', offset: 0, scale: -5 },
-    clusters: [{ group: 0, x0: 0, y0: 0, x1: 1, y1: 1 }],
-    span: 12.5,
-    z: undefined,
-  } as unknown as LayoutResult;
+  const layoutResult = () =>
+    ({
+      x: Float64Array.of(0, 10, 20),
+      y: Float64Array.of(0, -5, -5),
+      hidden: Uint8Array.of(0, 0, 1),
+      parent: Int32Array.of(-1, 0, 0),
+      routes: [spline(0, 0, 0, -2, 10, -3, 10, -5), undefined],
+      parentRoutes: [undefined, spline(0, 0, 0, -2, 10, -3, 10, -5), undefined],
+      heights: 'level',
+      valueAxis: { axis: 'y', offset: 0, scale: -5 },
+      clusters: [{ group: 0, x0: 0, y0: 0, x1: 1, y1: 1 }],
+      span: 12.5,
+      z: undefined,
+    }) as unknown as LayoutResult;
 
   it('keeps every property through encode and decode', () => {
+    const result = layoutResult();
     const encoded = encodeResult(result);
     expect(Object.keys(encoded.routes).sort()).toEqual(['parentRoutes', 'routes']);
     expect(encoded.fields).not.toHaveProperty('z');
@@ -94,6 +96,7 @@ describe('a result as it is posted', () => {
   });
 
   it('transfers each buffer once, and arrives whole on the other side', () => {
+    const result = layoutResult();
     const encoded = encodeResult(result);
     const transfer = resultTransferables(encoded);
     // x, y, hidden, parent and three arrays for each of the two route lists.

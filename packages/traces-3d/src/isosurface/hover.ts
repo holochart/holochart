@@ -10,8 +10,9 @@
  * the nearest grid value. Ray-marched volumes hover through a CPU ray cast instead
  * (`volume/raymarch-hover.ts`), and share {@link isoGridHoverPoint}.
  */
-import { formatNumber, type FullTrace } from '@mk7s/holochart-core';
+import { formatNumber, type FullLayout, type FullTrace } from '@mk7s/holochart-core';
 import type { HoverContext, HoverPoint, HoverQuery } from '@mk7s/holochart-runtime';
+import type { Vec3 } from '@mk7s/holochart-render';
 import { mapColor, rgbaToCss } from '@mk7s/holochart-traces-basic';
 import { sceneHoverPoint, sceneHoverText, scenePicks, type ScenePicks } from '../scene/hover.ts';
 import type { Scene3D } from '../scene/scene.ts';
@@ -77,6 +78,35 @@ export function isoGridHoverPoint(
     labels: { ...point.labels, value: valueLabel },
     hoverText: sceneHoverText(labels, flags, undefined, extra.join('<br>')),
   };
+}
+
+/** Keyboard stops at the depths that have a sample. */
+export function depthHoverItems(
+  byDepth: readonly (Vec3 | undefined)[],
+  calc: IsoCalc,
+  trace: FullTrace,
+  fullLayout: FullLayout,
+) {
+  return [
+    byDepth.length,
+    (k: number) => byDepth[k] !== undefined,
+    (pick: ScenePicks, k: number) =>
+      isoGridHoverPoint(pick, trace, calc, { fullLayout }, byDepth[k]!) ?? undefined,
+  ] as const;
+}
+
+/** One sample per grid depth reached by the drawn mesh. */
+export function isoMeshHoverItems(calc: IsoCalc, trace: FullTrace, fullLayout: FullLayout) {
+  const { grid, mesh } = calc;
+  const byDepth = new Array<Vec3 | undefined>(grid.zs.length);
+  if (mesh?.triangles.length) {
+    for (let i = 0; i < mesh.count; i++) {
+      const z = mesh.z[i]!;
+      const k = nearestGridIndex(grid, 2, z);
+      byDepth[k] ??= [mesh.x[i]!, mesh.y[i]!, z];
+    }
+  }
+  return depthHoverItems(byDepth, calc, trace, fullLayout);
 }
 
 /** Screen position (container px) of mesh vertex `v`. */

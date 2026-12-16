@@ -185,7 +185,11 @@ for (const fixture of [...fixtures, ...extraFixtures]) {
     expect(report.cold).toBe(report.warm);
     if (family !== 'contour') {
       // Classic scripts must be served verbatim; Vite's ESM rewrite removes their global.
-      for (const file of ['holochart.iife.min.js', 'holochart-3d.iife.min.js']) {
+      for (const file of [
+        'holochart.iife.min.js',
+        'holochart-3d.iife.min.js',
+        'holochart-sankey.iife.min.js',
+      ]) {
         await page.route(`**/packages/holochart/dist/${file}`, (route) =>
           route.fulfill({
             contentType: 'application/javascript; charset=utf-8',

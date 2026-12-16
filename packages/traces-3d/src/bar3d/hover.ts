@@ -6,11 +6,17 @@
  * bar below it in a stack), then
  * its `text`. `hovertemplate` gets `%{base}` and `%{top}` too, and events report them.
  */
-import type { FullTrace } from '@mk7s/holochart-core';
+import type { FullLayout, FullTrace } from '@mk7s/holochart-core';
 import type { HoverContext, HoverPoint, HoverQuery } from '@mk7s/holochart-runtime';
 import { resolveColorMapping, rgbaToCss } from '@mk7s/holochart-traces-basic';
 import type { SceneAxis } from '../scene/layout.ts';
-import { sceneAxisHoverText, sceneHoverPoint, sceneHoverText, scenePicks } from '../scene/hover.ts';
+import {
+  sceneAxisHoverText,
+  sceneHoverPoint,
+  sceneHoverText,
+  scenePicks,
+  type ScenePicks,
+} from '../scene/hover.ts';
 import type { Bar3dCalc } from './calc.ts';
 import { bar3dColorAt } from './plot.ts';
 
@@ -46,12 +52,23 @@ export function bar3dHoverPoints(
   if (!pick || !hit) return [];
   const i = hit.pointIndex;
   if (!(i >= 0 && i < calc.count) || !Number.isFinite(calc.value[i]!)) return [];
+  return [bar3dHoverPoint(pick, calc, trace, i, ctx.fullLayout)];
+}
+
+/** The same label at a bar picked by the pointer or selected by the keyboard. */
+export function bar3dHoverPoint(
+  pick: ScenePicks,
+  calc: Bar3dCalc,
+  trace: FullTrace,
+  i: number,
+  fullLayout: FullLayout,
+): HoverPoint {
   const az = pick.scene.layout.axes[2];
   const value = calc.value[i]!;
   const base = calc.bottom[i]!;
   const top = calc.top[i]!;
   const marker = (trace['marker'] ?? {}) as Record<string, unknown>;
-  const rgba = bar3dColorAt(marker, i, resolveColorMapping(marker, ctx.fullLayout));
+  const rgba = bar3dColorAt(marker, i, resolveColorMapping(marker, fullLayout));
   const topL = calc.topL[i]!;
   const point = sceneHoverPoint(pick, trace, {
     pointIndex: i,
@@ -71,11 +88,9 @@ export function bar3dHoverPoints(
   const extra = flags.has('base') && base !== 0 ? `base: ${labels.base}` : '';
   // Plotly: `hovertext || text` (an empty `hovertext` falls back to `text`).
   const text = perPoint(trace['hovertext'], i) || perPoint(trace['text'], i);
-  return [
-    {
-      ...point,
-      labels,
-      hoverText: sceneHoverText(labels, flags, text, extra),
-    },
-  ];
+  return {
+    ...point,
+    labels,
+    hoverText: sceneHoverText(labels, flags, text, extra),
+  };
 }

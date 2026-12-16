@@ -176,12 +176,18 @@ export function zExtentKey(trace: FullTrace): string {
 const MAX_EXTENTS = 512;
 const extents = new Map<string, readonly [number, number]>();
 
-/** Record the finite extent of a trace's aggregated values (called by calc). @internal */
-export function recordZExtent(trace: FullTrace, extent: readonly [number, number]): void {
+/** Record a calc extent and contribute it to the same axis used by marker colors. @internal */
+export function recordZExtent(
+  trace: FullTrace,
+  extent: readonly [number, number],
+  layout?: FullLayout,
+): void {
   const key = zExtentKey(trace);
   extents.delete(key);
   extents.set(key, extent);
   if (extents.size > MAX_EXTENTS) extents.delete(extents.keys().next().value!);
+  const axis = layout && axisOf(trace, layout);
+  if (axis) widenExtent(axis, extent);
 }
 
 /** The extent calc recorded for `trace`, if it ran. */
@@ -200,13 +206,10 @@ const Z_TRACE_TYPES: ReadonlySet<string> = /* @__PURE__ */ new Set([
   'contour',
 ]);
 
-/** Private layout key: per color axis, the extent keys of the traces of this package on it. */
-const AXIS_TRACES_KEY = '_zExtentKeys';
-
 /**
- * Layout defaults for the color axes histogram2d / histogram2dcontour traces reference: coerce each
- * axis (Plotly `colorAxisDefaults`) and remember which traces feed it, so their shared automatic
- * domain can be read once calc has run ({@link zDomain}).
+ * Coerce the shared axes used by grid colors and restore the last calc extent for each trace.
+ * New calc results widen these same bounds. Marker colors can then read them without depending
+ * on the grid trace packages.
  * @internal
  */
 export function supplyZColoraxisDefaults(
@@ -214,33 +217,33 @@ export function supplyZColoraxisDefaults(
   layoutOut: FullLayout,
   ctx: LayoutDefaultsContext,
 ): void {
-  const byAxis = new Map<string, string[]>();
+  const axes = new Set<string>();
   for (const trace of ctx.fullData) {
     if (trace.visible === false) continue;
     if (!Z_TRACE_TYPES.has(trace.type)) continue;
     const id = trace['coloraxis'];
     if (typeof id !== 'string') continue;
-    const keys = byAxis.get(id) ?? [];
-    keys.push(zExtentKey(trace));
-    byAxis.set(id, keys);
-  }
-  for (const [id, keys] of byAxis) {
-    const input = layoutIn[id];
-    // The layout axis may already have been coerced by another module (scatter, bar): coercing
-    // again is idempotent.
-    supplyColorscaleDefaults(
-      input !== null && typeof input === 'object' ? (input as Record<string, unknown>) : undefined,
-      ctx.coerce,
-      `${id}.`,
-      { inTrace: false, showscale: true },
-    );
-    const out = layoutOut[id];
-    if (out !== null && typeof out === 'object') {
-      const prev = (out as Record<string, unknown>)[AXIS_TRACES_KEY];
-      const all = Array.isArray(prev) ? [...(prev as string[]), ...keys] : keys;
-      Object.assign(out, { [AXIS_TRACES_KEY]: all });
+    if (!axes.has(id)) {
+      axes.add(id);
+      const input = layoutIn[id];
+      supplyColorscaleDefaults(
+        input !== null && typeof input === 'object'
+          ? (input as Record<string, unknown>)
+          : undefined,
+        ctx.coerce,
+        `${id}.`,
+        { inTrace: false, showscale: true },
+      );
     }
+    const axis = axisOf(trace, layoutOut);
+    const extent = recordedZExtent(trace);
+    if (axis && extent) widenExtent(axis, extent);
   }
+}
+
+function widenExtent(axis: Record<string, unknown>, [min, max]: readonly [number, number]): void {
+  axis['_min'] = Math.min(numeric(axis['_min']) ? axis['_min'] : Infinity, min);
+  axis['_max'] = Math.max(numeric(axis['_max']) ? axis['_max'] : -Infinity, max);
 }
 
 function axisOf(trace: FullTrace, fullLayout: FullLayout): Record<string, unknown> | undefined {
@@ -267,15 +270,8 @@ export function zDomain(
   let hi = -Infinity;
   const own = ownExtent ?? recordedZExtent(trace);
   if (own) [lo, hi] = [own[0], own[1]];
-  const keys = axis?.[AXIS_TRACES_KEY];
-  if (Array.isArray(keys)) {
-    for (const key of keys as string[]) {
-      const e = extents.get(key);
-      if (!e) continue;
-      lo = Math.min(lo, e[0]);
-      hi = Math.max(hi, e[1]);
-    }
-  }
+  if (numeric(axis?.['_min'])) lo = Math.min(lo, axis['_min']);
+  if (numeric(axis?.['_max'])) hi = Math.max(hi, axis['_max']);
   const auto = source[`${letter}auto`] !== false;
   const minIn = source[`${letter}min`];
   const maxIn = source[`${letter}max`];
@@ -298,6 +294,8 @@ export interface ZColorMapping {
   readonly zmin: number;
   readonly zmax: number;
   readonly reversescale: boolean;
+  /** Use the axis domain even when the trace would normally rescale its colors to local levels. */
+  readonly shared?: true;
 }
 
 function autoScale(min: number, max: number, fullLayout: FullLayout): Colorscale {
@@ -317,7 +315,8 @@ export function zColorMapping(
   fullLayout: FullLayout,
   ownExtent?: readonly [number, number],
 ): ZColorMapping {
-  const source = axisOf(trace, fullLayout) ?? trace;
+  const axis = axisOf(trace, fullLayout);
+  const source = axis ?? trace;
   const [zmin, zmax] = zDomain(trace, fullLayout, ownExtent);
   let scale = resolveColorscale(source['colorscale']);
   if (source['autocolorscale'] === true || !scale) scale = autoScale(zmin, zmax, fullLayout);
@@ -327,6 +326,7 @@ export function zColorMapping(
     zmin,
     zmax,
     reversescale: source['reversescale'] === true,
+    ...(axis ? { shared: true } : {}),
   };
 }
 

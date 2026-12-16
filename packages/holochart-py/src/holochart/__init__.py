@@ -1,5 +1,21 @@
 """Holochart's Python bridge: GPU charts in notebooks and data apps."""
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any, Literal, overload
+
+from ._theme import set_theme as set_theme
+from ._types import FigureInput
+
+if TYPE_CHECKING:
+    from ._export import to_image as to_image
+    from ._export import to_pptx as to_pptx
+    from ._export import write_image as write_image
+    from ._share import PublishedLink
+    from .renderer import HolochartRenderer
+    from .report import HolochartReport as HolochartReport
+    from .widget import HolochartWidget as HolochartWidget
+
 try:
     from ._version import __version__, npm_version
 except ImportError:  # a source checkout that build_assets.py has not staged
@@ -12,10 +28,13 @@ _js_dist = [
     {"relative_package_path": "static/widget.js", "namespace": "holochart", "dynamic": True},
 ]
 
-__all__ = ["HolochartReport", "HolochartWidget", "__version__", "register_renderer", "report"]
+__all__ = [
+    "HolochartReport", "HolochartWidget", "__version__", "npm_version", "register_renderer", "report",
+    "set_theme", "share", "to_image", "to_pptx", "write_image",
+]
 
 
-def __getattr__(name):
+def __getattr__(name: str) -> Any:
     # The widget (and anywidget) load on first use, so importing holochart stays cheap; the
     # Plotly hook imports holochart.renderer whenever Plotly is imported.
     if name == "HolochartWidget":
@@ -26,10 +45,14 @@ def __getattr__(name):
         from .report import HolochartReport
 
         return HolochartReport
+    if name in {"to_image", "to_pptx", "write_image"}:
+        from . import _export
+
+        return getattr(_export, name)
     raise AttributeError(f"module 'holochart' has no attribute {name!r}")
 
 
-def register_renderer(*, default=False, **kwargs):
+def register_renderer(*, default: bool = False, **kwargs: Any) -> HolochartRenderer:
     """Register Plotly's 'holochart' renderer; optionally select it for fig.show()."""
     try:
         from .renderer import register_renderer as register
@@ -42,7 +65,22 @@ def register_renderer(*, default=False, **kwargs):
     return register(default=default, **kwargs)
 
 
-def report(fig, **kwargs):
+@overload
+def share(fig: FigureInput, *, publish: Literal[True], **kwargs: Any) -> PublishedLink: ...
+
+
+@overload
+def share(fig: FigureInput, *, publish: bool = False, **kwargs: Any) -> str: ...
+
+
+def share(fig: FigureInput, **kwargs: Any) -> str:
+    """Return a private viewer link. Pass publish=True to request a public link."""
+    from ._share import share as make_link
+
+    return make_link(fig, **kwargs)
+
+
+def report(fig: FigureInput, **kwargs: Any) -> HolochartReport:
     """Show `fig` with Holochart next to what Holochart does not draw as Plotly does.
 
     The report lists every attribute the bundled engine rejects or ignores, and links to a

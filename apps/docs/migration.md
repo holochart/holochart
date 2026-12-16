@@ -1,31 +1,55 @@
 ---
 title: Migration guides
 description: Step-by-step guides for upgrading between Holochart versions with breaking changes.
-status: stub
-milestone: M7
+status: complete
 ---
 
 # Migration guides
 
-This page will collect a guide for every release with breaking changes, with before-and-after code
-and codemods where feasible.
+Choose the guide for the version you are upgrading to. Upgrade all `@mk7s/holochart*` packages
+together because they share a version.
 
-## Unreleased: a new default look
+## Release guides
+
+<!--@include: ./.vitepress/generated/migration-links.md-->
+
+The notes below describe changes in the source checkout. The release guides identify which
+changes shipped in each version.
+
+<span id="unreleased-a-new-default-look"></span>
+
+## Default theme
 
 Charts without `layout.template` now use Holochart's own dark, dense `holochart` template instead
 of Plotly's look. The theme that used to be called `holochart` (Plotly's look spelled out) is now
-`plotly-classic`, and `holochart-dark` is a deprecated alias of the new `holochart`, removed
-before 1.0.
+`plotly-classic`. Replace the removed `holochart-dark` alias with `holochart` in saved figures
+and replace JavaScript imports of `holochartDark` with `holochart`.
 
 - To keep the previous look everywhere, call `setDefaultTemplate('plotly-classic')` once, before
   creating charts, or set `layout.template: 'plotly-classic'` per figure.
 - Figures that set `template: 'holochart'` to get the white look: change it to
   `'plotly-classic'`.
-- Figure JSON is unaffected: `chartToJSON` exports your figure, not the template.
+- A saved figure without `layout.template` uses the new default when loaded.
+
+From a Holochart source checkout, migrate saved figure templates with the repository codemod.
+It writes a new file when you redirect its output.
+
+```sh
+node scripts/migrate-figure.ts old-figure.json > updated-figure.json
+```
+
+This updates `holochart-dark` in the layout and in frame overrides. Add
+`--legacy-white-template` for a saved figure that uses `holochart` to select the old white
+look. Pass the original saved file when you use this flag.
+
+Use `holochart validate updated-figure.json` to check the result. The CLI's
+`validate --fix` applies documented safe schema repairs and writes the repaired figure.
 
 See [Coming from Plotly](/getting-started/from-plotly#default-look) for what differs.
 
-## Unreleased: a curated export list
+<span id="unreleased-a-curated-export-list"></span>
+
+## Curated exports
 
 `@mk7s/holochart` now exports a list of names instead of everything its packages export. The chart
 API, typed figures, the trace and component modules, themes, errors, the documented helpers and
@@ -61,9 +85,10 @@ it exported the name: `StripOptions`, `TimelineOptions`, `RGBA`, `Primitive` and
 
 ## Versioning
 
-Holochart follows semantic versioning. Deprecated APIs keep working for at least one minor version
-and log a console warning before they are removed. Before 1.0, a minor release (`0.x`) may contain
-breaking changes and a patch release never does.
+Holochart follows semantic versioning. A deprecated API keeps working for at least one minor
+release. Its first use per page load warns with the replacement and planned removal version.
+Before 1.0, a minor release (`0.x`) may contain breaking changes. Patch releases preserve the
+public API.
 
 ### Stable and experimental APIs
 

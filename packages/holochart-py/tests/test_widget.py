@@ -1,7 +1,9 @@
+import asyncio
 import base64
 import builtins
 import datetime
 import json
+from importlib.metadata import version
 
 import numpy as np
 import plotly.graph_objects as go
@@ -40,15 +42,20 @@ def test_dates_and_missing_values_are_json_safe_and_arrays_binary():
 def test_plotly_encoded_arrays_and_frames_are_preserved():
     figure = go.Figure(go.Scatter(x=np.array([1, 2], dtype="int32"), y=[3, 4]))
     figure.frames = [go.Frame(data=[go.Scatter(y=[5, 6])], name="next")]
-    widget = HolochartWidget(figure.to_json())
-    expected = json.loads(figure.to_json())
-    # Plotly's base64 arrays are sent as their bytes, not as text.
-    x = widget.figure["data"][0].pop("x")
-    expected_x = expected["data"][0].pop("x")
-    assert x["dtype"] == expected_x["dtype"].lstrip("<")
-    assert bytes(x["bdata"]) == base64.b64decode(expected_x["bdata"])
+    serialized = figure.to_json()
+    widget = HolochartWidget(serialized)
+    expected = json.loads(serialized)
+    expected_x = expected["data"][0]["x"]
+    if int(version("plotly").split(".", 1)[0]) < 6:
+        # Plotly 5 serializes NumPy columns as plain JSON arrays.
+        assert expected_x == [1, 2]
+    else:
+        # Plotly 6+ uses base64 on input. The widget should send bytes, not text.
+        assert expected_x["dtype"].lstrip("<") == "i4"
+        expected_x["dtype"] = "i4"
+        expected_x["bdata"] = base64.b64decode(expected_x["bdata"])
     assert widget.figure == expected
-    assert widget.figure["frames"][0]["name"] == "next"
+    assert widget.figure["frames"][0] == {"data": [{"type": "scatter", "y": [5, 6]}], "name": "next"}
     widget.close()
 
 
@@ -67,6 +74,61 @@ def test_assignments_normalize_and_notify_and_do_not_share_state():
     assert widget.get_state()["config"] == {"displayModeBar": False}
     widget.close()
     other.close()
+
+
+def test_describe_matches_concurrent_replies_to_their_requests(monkeypatch):
+    widget = HolochartWidget()
+    requests = []
+    monkeypatch.setattr(widget, "send", requests.append)
+
+    async def describe_both():
+        first = widget.describe()
+        second = widget.describe()
+        assert [request["type"] for request in requests] == ["describe", "describe"]
+        first_id, second_id = [request["request_id"] for request in requests]
+        assert first_id != second_id
+        for request_id, label in [(second_id, "second"), (first_id, "first"), (first_id, "duplicate")]:
+            widget._handle_event(
+                widget,
+                {"event": "description", "data": {"request_id": request_id, "value": {"label": label}}},
+                [],
+            )
+        return await asyncio.gather(first, second)
+
+    try:
+        assert asyncio.run(describe_both()) == [{"label": "first"}, {"label": "second"}]
+        assert widget._description_requests == {}
+    finally:
+        widget.close()
+
+
+def test_describe_expires_and_reports_render_errors(monkeypatch):
+    widget = HolochartWidget()
+    monkeypatch.setattr(widget, "send", lambda _: None)
+
+    def reply_with_error(request):
+        widget._handle_event(
+            widget,
+            {
+                "event": "description",
+                "data": {"request_id": request["request_id"], "error": "The chart could not draw."},
+            },
+            [],
+        )
+
+    async def describe(timeout=10):
+        return await widget.describe(timeout=timeout)
+
+    try:
+        with pytest.raises(TimeoutError, match="live notebook"):
+            asyncio.run(describe(timeout=0))
+        assert widget._description_requests == {}
+        monkeypatch.setattr(widget, "send", reply_with_error)
+        with pytest.raises(RuntimeError, match="could not draw"):
+            asyncio.run(describe())
+        assert widget._description_requests == {}
+    finally:
+        widget.close()
 
 
 @pytest.mark.parametrize("value", [[], 42, '"not an object"'])

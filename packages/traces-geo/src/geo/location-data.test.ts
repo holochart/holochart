@@ -227,7 +227,7 @@ describe('locationData: the basemap', () => {
     expect(chart.resize).toHaveBeenCalledTimes(1);
     expect(warn).toHaveBeenCalledTimes(1);
     expect(warn.mock.calls[0]![0]).toBe(
-      '[holochart] the 1:110m basemap could not be loaded; traces given by `locations` are not drawn.',
+      '[holochart] the 1:110m basemap could not be loaded; its layers and traces located by its features are not drawn.',
     );
     for (let pass = 0; pass < 3; pass++) {
       const next = locationData([req], layoutOf(), chart);

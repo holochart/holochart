@@ -42,7 +42,11 @@ function cartesian(t: FullTrace): string | undefined {
 }
 
 /** The pair of a flat and a 3D trace, if they morph (both visible, same numeric points). */
-function pair(flat: FullTrace | undefined, deep: FullTrace | undefined, trace: number): FlatPair | undefined {
+function pair(
+  flat: FullTrace | undefined,
+  deep: FullTrace | undefined,
+  trace: number,
+): FlatPair | undefined {
   if (!flat || !deep || flat.visible !== true || deep.visible !== true) return undefined;
   const scene = deep['scene'];
   const xy = cartesian(flat);
@@ -72,8 +76,7 @@ export function flatPairs(
     let j = order ? order[i] : i;
     if (j === undefined && !kept.has(i)) j = i;
     const was = j === undefined ? undefined : before[j];
-    const p =
-      direction === 'in' ? pair(was, to, i) : pair(to, was, j === undefined ? -1 : j);
+    const p = direction === 'in' ? pair(was, to, i) : pair(to, was, j === undefined ? -1 : j);
     if (p) out.push(p);
   });
   return out;

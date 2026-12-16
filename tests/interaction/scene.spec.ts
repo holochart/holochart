@@ -224,6 +224,14 @@ test('modebar: 3D drag buttons set every scene’s dragmode; reset buttons resto
     'aria-pressed',
     'true',
   );
+  await page.click('button[data-button="tableRotation"]');
+  await expect
+    .poll(async () => (await events(page)).at(-1)?.payload)
+    .toMatchObject({ 'scene.dragmode': 'turntable', dragmode: 'zoom' });
+  await page.click('button[data-button="zoom3d"]');
+  await expect
+    .poll(async () => (await events(page)).at(-1)?.payload)
+    .toMatchObject({ 'scene.dragmode': 'zoom', dragmode: 'zoom' });
   await page.click('button[data-button="pan3d"]');
   await expect
     .poll(async () => (await events(page)).at(-1)?.payload)

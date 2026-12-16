@@ -23,15 +23,20 @@ import type { ChartState } from './state.ts';
 /** Options of `chart.addObject`. */
 export interface AddObjectOptions {
   /**
-   * Where the object lives: a cartesian subplot (`'xy'`, `'x2y'`), a 3D scene (`'scene'`,
-   * `'scene2'`), or `'paper'`: the whole chart, in CSS px from its bottom-left corner. Default
-   * `'xy'`.
+   * Where the object lives. A cartesian subplot (`'xy'`, `'x2y'`), a 3D scene (`'scene'`,
+   * `'scene2'`), a polar subplot (`'polar'`, `'polar2'`), a geographic subplot (`'geo'`, `'geo2'`),
+   * or `'paper'` in CSS px from the chart's bottom-left corner. Default `'xy'`.
    */
   subplot?: string;
   /**
    * `'data'` (default): the object's units are data units on every axis, so it stretches with
    * zoom. `'pixels'`: only its `position` is in data units; its size stays in CSS px (2D) or scene
-   * units (3D).
+   * units (3D). Polar positions are `[r, theta]` in linear radial units and radians (or
+   * angular category indices). Geographic positions are `[longitude, latitude]` in degrees.
+   * In these subplots, `'data'` projects each vertex of a CPU-readable BufferGeometry on a
+   * mesh, line or points object. Lines can also draw the visible part of a segment when its
+   * endpoint or midpoint projects. Meshes keep the visible part of each face with a projectable
+   * vertex. Point geometries draw when all of their vertices project.
    */
   scale?: 'data' | 'pixels';
 }
@@ -54,7 +59,10 @@ export interface ObjectHit {
   readonly object: Object3D;
   /** three.js' intersection, in the viewport's world units. */
   readonly hit: Intersection;
-  /** The hit point in data coordinates of the object's subplot (`[x, y]`, or `[x, y, z]` in 3D). */
+  /**
+   * The hit point in the subplot's coordinate order. Cartesian: `[x, y]` or `[x, y, z]`.
+   * Polar: `[r, theta]`. Geographic: `[longitude, latitude]`.
+   */
   readonly data: number[];
 }
 
@@ -101,8 +109,7 @@ export function addObject(
   const invalidate = (): void => runtime.root?.invalidate();
   const entry: Anchored = {
     object,
-    subplot: full.subplot,
-    scale: full.scale,
+    ...full,
     anchor,
     options: full,
     invalidate,

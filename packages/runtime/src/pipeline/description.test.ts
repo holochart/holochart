@@ -4,6 +4,7 @@ import { pipeline } from '../__testing__/pipeline.ts';
 import { createDotsModule } from '../__testing__/fakes.ts';
 import { defaults } from './run.ts';
 import { describe, fallbackText, loadSummary, onFontsChanged } from './description.ts';
+import { insights } from './insights.ts';
 import { schedule } from './scheduler.ts';
 import type { A11yMirror } from '../a11y/mirror.ts';
 import type { TraceSlot } from './types.ts';
@@ -36,6 +37,18 @@ suite('description stage', () => {
       },
     } as unknown as NonNullable<typeof state.style>;
     expect(fallbackText(state)).toEqual([]);
+  });
+
+  it('does not evaluate a style or expose attacker-controlled text before untrusted input is guarded', () => {
+    const { state } = pipeline({
+      layout: { title: { text: 'Private draft' } },
+      config: { untrusted: true },
+    });
+    expect(fallbackText(state)).toEqual([]);
+  });
+
+  it('does not load chart insights before defaults', async () => {
+    await expect(insights(pipeline().state, [])).resolves.toBeUndefined();
   });
 
   it('continues describing a chart when the generated summary chunk fails to load', async () => {

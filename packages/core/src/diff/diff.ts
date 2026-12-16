@@ -24,6 +24,7 @@
  * cannot show a change. The update API should hand `react` new objects (the usual immutability
  * contract of React/Vue) or bump `datarevision` for in-place data edits.
  */
+import { isArrowDataset } from '../data/arrow.ts';
 import { isColumnRef } from '../data/datasets.ts';
 import type { AnyFigure, FigureInput } from '../defaults/types.ts';
 import { planUpdate, type Change, type PlanOptions, type Stage } from '../edit/plan.ts';
@@ -190,7 +191,8 @@ function diffDatasets(
       continue;
     }
     if (ta === tb) continue;
-    if (!isPlainObject(ta) || !isPlainObject(tb)) {
+    // A decoded Arrow table is opaque to the diff (including plain-object adapters).
+    if (!isPlainObject(ta) || !isPlainObject(tb) || isArrowDataset(ta) || isArrowDataset(tb)) {
       out.set(name, 'all');
       continue;
     }

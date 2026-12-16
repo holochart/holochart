@@ -12,6 +12,7 @@ import {
   hoverFoundInteraction,
 } from './interactions/hover.ts';
 import type { Found } from './hover.ts';
+import { prepareSpikes } from './interactions/spikes-loader.ts';
 
 /**
  * Pointer interaction for 2D charts (plan E6.1–E6.4, E6.6): hover, click and double-click, box
@@ -72,6 +73,10 @@ export class Interaction {
     mountInteraction(this.#state);
   }
 
+  prepareSpikes(): Promise<void> | undefined {
+    return prepareSpikes(this.#state);
+  }
+
   destroy(): void {
     return destroyInteraction(this.#state);
   }
@@ -91,7 +96,11 @@ export class Interaction {
    */
   hover(
     target:
-      | readonly { readonly curveNumber: number; readonly pointNumber: number }[]
+      | readonly {
+          readonly curveNumber: number;
+          readonly pointNumber: number;
+          readonly kind?: string;
+        }[]
       | { readonly xval?: unknown; readonly yval?: unknown; readonly subplot?: string },
   ): void {
     return hoverInteraction(this.#state, target);

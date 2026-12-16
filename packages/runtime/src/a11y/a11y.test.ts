@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createChart, type Chart } from '../chart.ts';
+import { streamTrace } from '../stream-writer.ts';
 import type { DescribeContext, TraceModule } from '../contracts.ts';
 import {
   createDotsModule,
@@ -98,6 +99,8 @@ describe('ARIA attributes', () => {
     const el = t.container;
     expect(el.getAttribute('role')).toBe('figure');
     expect(el.getAttribute('aria-label')).toBe('Sales 2024. Dots chart with 2 traces.');
+    expect(describedBy()).toBe('');
+    await c.describe();
     expect(describedBy()).toContain('Dots chart with 2 traces.');
     // The canvas and the hover layer are hidden from assistive technology.
     expect(el.querySelector('canvas')?.getAttribute('aria-hidden')).toBe('true');
@@ -174,6 +177,7 @@ describe('hidden description', () => {
       },
     });
     await c.ready;
+    await c.describe();
     const m = mirror();
     expect(m.querySelector('p')?.textContent).toBe('Dots chart.');
     const axes = [...m.querySelectorAll(AXIS_ITEM)].map((li) => li.textContent);
@@ -194,6 +198,7 @@ describe('hidden description', () => {
     s.registry.register(describedModule({ rows: 1000 }));
     const c = chart({ data: [{ ...XY, type: 'described', name: 'Rev' }] }, s);
     await c.ready;
+    await c.describe();
     const m = mirror(s.container);
     expect(m.querySelector('p')?.textContent).toBe('Line chart.');
     expect(m.querySelector(TRACE_ITEM)?.textContent).toBe('Line "Rev": 2 points.');
@@ -216,6 +221,7 @@ describe('hidden description', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const c = chart({ data: [{ ...XY, type: 'described' }] }, s);
     await c.ready;
+    await c.describe();
     expect(mirror(s.container).querySelector(TRACE_ITEM)?.textContent).toBe(
       'Described trace "trace 0".',
     );
@@ -235,6 +241,7 @@ describe('updates', () => {
   it('rebuilds right away on data and layout changes', async () => {
     const { s, c } = described();
     await c.ready;
+    await c.describe();
     expect(describeCalls).toHaveLength(1);
     await c.restyle({ name: 'B' });
     expect(mirror(s.container).querySelector(TRACE_ITEM)?.textContent).toBe('Line "B": 2 points.');
@@ -248,6 +255,7 @@ describe('updates', () => {
   it('debounces axis range changes', async () => {
     const { s, c } = described();
     await c.ready;
+    await c.describe();
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const before = describeCalls.length;
     await c.relayout({ 'xaxis.range': [0, 5] });
@@ -266,6 +274,7 @@ describe('updates', () => {
   it('throttles streaming appends', async () => {
     const { s, c } = described();
     await c.ready;
+    await c.describe();
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const before = describeCalls.length;
     await c.extendTraces({ x: [[11]], y: [[1]] }, [0]);
@@ -278,9 +287,29 @@ describe('updates', () => {
     s.container.remove();
   });
 
+  it('refreshes the streamed description on demand and cancels the pending rebuild', async () => {
+    const { s, c } = described();
+    await c.ready;
+    await c.describe();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const stream = streamTrace(c, 0, { schedule: () => undefined });
+    stream.push({ x: 11, y: 1 });
+    await stream.flush();
+    const trace = () => mirror(s.container).querySelector(TRACE_ITEM)?.textContent;
+    expect(trace()).toBe('Line "A": 2 points.');
+    stream.push({ x: 12, y: 2 });
+    expect((await stream.refreshSummary())?.traces).toEqual(['Line "A": 4 points.']);
+    expect(trace()).toBe('Line "A": 4 points.');
+    const refreshed = describeCalls.length;
+    vi.advanceTimersByTime(STREAM_THROTTLE_MS);
+    expect(describeCalls).toHaveLength(refreshed);
+    s.container.remove();
+  });
+
   it('never rebuilds for hover, selection or interaction modes', async () => {
     const { s, c } = described();
     await c.ready;
+    await c.describe();
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const before = describeCalls.length;
     c.hover([{ curveNumber: 0, pointNumber: 0 }]);
@@ -296,6 +325,7 @@ describe('updates', () => {
   it('leaves the DOM alone when the text did not change', async () => {
     const { s, c } = described();
     await c.ready;
+    await c.describe();
     const li = mirror(s.container).querySelector(TRACE_ITEM);
     await c.restyle({ color: 'red' });
     expect(mirror(s.container).querySelector(TRACE_ITEM)).toBe(li);
@@ -305,6 +335,7 @@ describe('updates', () => {
   it('stops pending rebuilds on destroy', async () => {
     const { s, c } = described();
     await c.ready;
+    await c.describe();
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     await c.relayout({ 'xaxis.range': [0, 5] });
     const before = describeCalls.length;

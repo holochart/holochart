@@ -308,13 +308,16 @@ export function run(el: HTMLElement): ExampleHandle {
   if (locale === 'de') register(de);
   const config: Record<string, unknown> = {
     ...(query.get('static') === '1' ? { staticPlot: true } : {}),
+    ...(query.get('modebar') === '1' ? { displayModeBar: true } : {}),
     ...(scroll === null ? {} : { scrollZoom: scroll === 'false' ? false : scroll }),
     ...(query.get('shared') === '1' ? { sharedRenderer: true } : {}),
     ...(query.get('table') === '1' ? { a11y: { dataTable: 'visible' } } : {}),
     ...(locale === null ? {} : { locale }),
   };
   const figureOf = (variantName: string): Figure => {
-    const variant = (VARIANTS[variantName] ?? VARIANTS['world']!)();
+    const variant = (
+      Object.hasOwn(VARIANTS, variantName) ? VARIANTS[variantName]! : VARIANTS['world']!
+    )();
     return {
       data: variant.data,
       layout: {

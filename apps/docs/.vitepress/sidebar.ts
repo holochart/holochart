@@ -109,11 +109,15 @@ export function buildSidebar(srcDir: string): DefaultTheme.Sidebar {
         'accessibility',
         'dashboards',
         'export',
+        'tile-maps',
+        'sharing',
+        'sharing-stats',
         'frameworks',
         'notebooks',
         'typescript',
         'ssr',
         'csp',
+        'ai-agents',
         'troubleshooting',
       ]),
     },
@@ -134,7 +138,7 @@ export function buildSidebar(srcDir: string): DefaultTheme.Sidebar {
     {
       text: 'Extending Holochart',
       collapsed: true,
-      items: pages('extending/', ['custom-trace', 'component-plugin', 'trace-module-contract']),
+      items: pages('extending/', ['custom-trace', 'trace-module-contract']),
     },
     {
       text: 'Project',
@@ -283,6 +287,7 @@ export function buildSidebar(srcDir: string): DefaultTheme.Sidebar {
     '/roadmap': guide,
     '/changelog': guide,
     '/migration': guide,
+    '/migrations/': guide,
     '/charts/': charts,
     '/cookbook/': cookbook,
     '/demos/': demos,
@@ -305,6 +310,8 @@ export const nav: DefaultTheme.NavItem[] = [
   {
     text: 'More',
     items: [
+      { text: 'Open data', link: '/open/' },
+      { text: 'Themes', link: '/themes/' },
       { text: 'Playground', link: '/playground/' },
       { text: 'Roadmap · 0.x alpha', link: '/roadmap' },
       { text: 'Changelog', link: '/changelog' },

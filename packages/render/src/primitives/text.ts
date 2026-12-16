@@ -185,7 +185,11 @@ export interface TextPrimitiveOptions {
   poolSize?: number;
 }
 
-/** Global text-rendering configuration (wraps troika's `configureTextBuilder`). */
+/**
+ * Global text-rendering configuration (wraps troika's `configureTextBuilder`).
+ *
+ * @public
+ */
 export interface TextConfig {
   /**
    * One font file (TTF/OTF/WOFF, not WOFF2) for every family that is not registered, at every
@@ -207,7 +211,11 @@ export interface TextConfig {
    * drawn font lacks (e.g. Cyrillic or CJK with the built-in default font).
    */
   unicodeFontsURL?: string;
-  /** Typeset in a web worker (default true). Disable under CSPs that forbid blob workers. */
+  /**
+   * Typeset in a web worker (default true). The worker loads its code from `blob:` URLs, so set
+   * this to `false` under a Content Security Policy whose `script-src` (or `worker-src`) does not
+   * allow `blob:`; text is then typeset on the main thread.
+   */
   useWorker?: boolean;
   /** SDF glyph resolution, a power of two (default 64). */
   sdfGlyphSize?: number;
@@ -217,6 +225,13 @@ export interface TextConfig {
  * Configure text rendering globally. Must run before the first label is typeset (troika ignores
  * later calls and warns). Does not load the text engine: before it has loaded, the configuration is
  * kept and applied when it loads.
+ *
+ * @example
+ * ```ts
+ * // A page whose Content Security Policy does not allow blob: scripts: typeset on the main thread.
+ * configureText({ useWorker: false });
+ * ```
+ * @public
  */
 export function configureText(config: TextConfig): void {
   const out: TroikaTextBuilderConfig = {};
@@ -318,7 +333,8 @@ function reportStalledTypesetting(): void {
   console.warn(
     `[holochart] text was not typeset within ${TYPESET_TIMEOUT / 1000} s and may be missing. ` +
       'The text worker or a font could not be loaded: a Content Security Policy that blocks ' +
-      'blob: workers or fonts (see configureText({ useWorker, defaultFontFaces })), or a ' +
+      'blob: scripts or fonts (call configureText({ useWorker: false }) before the first chart ' +
+      'to typeset without the worker; see also configureText({ defaultFontFaces })), or a ' +
       'character the font lacks whose fallback font is fetched from a CDN that cannot be ' +
       'reached (see configureText({ unicodeFontsURL }) and registerFont).',
   );
@@ -495,6 +511,7 @@ export class TextPrimitive implements Primitive<TextData> {
       const { text, font, fontSize, lineHeight, maxWidth, anchorX, textAlign } = style.layout;
       labels.push({
         text,
+        wrappedLines: info.wrappedLines,
         font,
         fontSize,
         lineHeight,

@@ -5,6 +5,7 @@ import { type RenderRoot, createRenderRoot, ContextBudgetError } from '@mk7s/hol
 import type { FullConfig } from '@mk7s/holochart-core';
 import { WebGLUnavailableError } from '../fallback.ts';
 import { A11yMirror } from '../a11y/mirror.ts';
+import { initialChartLabel } from '../a11y/describe.ts';
 import { describe } from './description.ts';
 import { interactionHost, clickTrace } from './interaction.ts';
 import { HoverLayer } from '../fx/labels.ts';
@@ -57,6 +58,7 @@ export function mount(runtime: ChartState, config: FullConfig, size: Size): void
   if (!offscreen) {
     runtime.a11y = new A11yMirror(runtime.chart.element, {
       interactive: config.staticPlot !== true,
+      initialLabel: () => runtime.full && initialChartLabel(runtime.full),
       describe: () => describe(runtime),
       dataTable: config.a11y.dataTable,
       figure: () => ({ layout: runtime.full?.fullLayout, width: runtime.size.width }),
@@ -70,8 +72,8 @@ export function mount(runtime: ChartState, config: FullConfig, size: Size): void
       events.emit('beforerender', info);
     }),
     root.on('afterrender', (info) => events.emit('afterrender', info)),
-    root.on('contextlost', () => events.emit('webglcontextlost', undefined)),
-    root.on('contextrestored', () => events.emit('webglcontextrestored', undefined)),
+    root.on('contextlost', () => events.emit('webglcontextlost')),
+    root.on('contextrestored', () => events.emit('webglcontextrestored')),
   ];
   // Without `responsive`, a chart created in a hidden or unsized container (an inactive tab, a
   // closed dialog) still takes the container's size once, when it first has one.

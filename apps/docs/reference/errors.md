@@ -63,6 +63,7 @@ from everything else.
 | ----------------------- | --------------------------------------------------- | --------------------------------------------------------- |
 | `HolochartError`        | Base class.                                         |                                                           |
 | `ValidationError`       | `config.strict` is on and the figure has a problem. | `issue`: `path`, `message`, `code`, `value`, `suggestion` |
+| `ChartError`            | A trace's calc or drawing threw after validation.   | `issue` (code `calc-failed` or `render-failed`), `cause`  |
 | `WebGLUnavailableError` | No WebGL2 context could be created.                 | `cause`: the renderer's own error                         |
 
 Argument errors use the built-in `RangeError` and `Error`.
@@ -94,3 +95,118 @@ the warning names the package:
 ```
 
 For any other name it suggests the nearest registered type.
+
+## Issues and their fixes
+
+`validate(data, layout, registry, { config })` returns every problem as an `Issue`, and so does
+`onIssue`. A `ValidationError` or a `ChartError` carries one in `error.issue`, so one handler
+covers all three:
+
+| Field        | What it holds                                                                             |
+| ------------ | ----------------------------------------------------------------------------------------- |
+| `path`       | Where the problem is: `data[0].marker.size`, `layout.xaxis2.range`, `config.scrollZoom`.  |
+| `code`       | One of the codes below.                                                                   |
+| `severity`   | `error` (the value was rejected) or `warning` (the value was used, or is probably wrong). |
+| `message`    | The problem in words, with what the chart does about it.                                  |
+| `value`      | The value as given.                                                                       |
+| `expected`   | What would have been accepted, when that can be said.                                     |
+| `suggestion` | The nearest valid name, for a misspelled attribute, trace type or template.               |
+| `fix`        | A change that resolves the issue, where one exists: `{ patch, description, safe }`.       |
+| `url`        | This page, at the code's anchor: `…/reference/errors#unknown-attribute`.                  |
+
+`fix.patch` is a [JSON Patch](https://www.rfc-editor.org/rfc/rfc6902) on the figure
+`{ data, layout, config }`, with JSON Pointer paths (`/data/0/marker/size`). `fix.safe` is `true`
+when the patch only makes explicit what the chart does anyway (drop an attribute it ignores,
+write a clamped value, fix the letter case of a name) and `false` when it is a guess (the nearest
+enum value, a renamed attribute).
+
+`repairFigure` applies the fixes for you and returns a repaired copy:
+
+```ts
+import { repairFigure, type RepairableFigure } from '@mk7s/holochart-core/diagnostics';
+import type { Registry } from '@mk7s/holochart-core';
+
+declare const input: RepairableFigure, registry: Registry; // the figure and the chart's registry
+
+const { figure, fixed, patch, remaining } = repairFigure(input, registry);
+// Only safe fixes by default; `{ fixes: 'all' }` applies the guesses too.
+```
+
+`patch` is every change as one JSON Patch on the original figure; `remaining` is what validation
+still reports. To check the data too, import `validate` from `@mk7s/holochart-core/diagnostics` and pass
+`{ suspicious: true }`. The default chart bundle exposes schema validation only.
+
+### `unknown-attribute` {#unknown-attribute}
+
+The attribute does not exist where it was written, so the chart ignores it. The `suggestion` is
+the nearest attribute name; the fix renames the key to it (a guess), or removes the key when
+nothing is near or the right key is already there (safe). An attribute of a package that is not
+registered (`layout.geo` without the geo package) has no fix: register the package.
+
+### `invalid-value` {#invalid-value}
+
+The value has the wrong type, is not one of the allowed values, or is out of range for an
+attribute that does not clamp. The chart uses the default. For an enumerated or flag value the
+fix replaces it with the nearest allowed one (`'line'` → `'lines'`; safe when only the letter case
+differs); otherwise it removes the value, which keeps what the chart draws.
+
+### `out-of-range` {#out-of-range}
+
+A number outside the attribute's range, for an attribute that clamps. The chart uses the clamped
+value; the fix writes that value into the figure.
+
+### `invalid-container` {#invalid-container}
+
+A value that should be an object or an array is not (`marker: 5`, `annotations: {}`, a trace that
+is not an object). The chart ignores it; the fix removes it.
+
+### `unknown-trace-type` {#unknown-trace-type}
+
+The trace's `type` is not registered, so the trace is hidden. For one of Holochart's own types the
+message names the package to register ([below](#unknown-trace-types)); for any other name the fix
+replaces it with the nearest registered type (a guess).
+
+### `unknown-template` {#unknown-template}
+
+`layout.template` names a template that is not registered. The fix uses the nearest registered
+name (a guess).
+
+### `deprecated` {#deprecated}
+
+The attribute still works, but will be removed; the message names what to use instead.
+
+### `suspicious` {#suspicious}
+
+A figure that is valid but probably does not show what was meant. Reported only by
+`validate(…, { suspicious: true })`, which reads the data:
+
+- a log axis with data at or below zero (those points are left out);
+- numbers on an axis with `type: 'category'` (spaced evenly, not by size);
+- a trace with no point inside a fixed `range` of its axis;
+- a trace whose data is all empty or not numbers, or with `opacity: 0`;
+- a pie, funnel area, sunburst, treemap or icicle with negative values.
+
+Where a layout setting causes it, the fix removes the setting (a guess: the data may be what is
+wrong).
+
+### `calc-failed` {#calc-failed}
+
+A trace's calc stage threw after the figure validated: the call that drew rejects with a
+`ChartError` whose `issue.path` is the trace (`data[2]`) and whose `cause` is the original error.
+Usually malformed data that validation does not read, such as a matrix with rows of different
+lengths; otherwise a bug worth reporting.
+
+### `render-failed` {#render-failed}
+
+A trace's view threw while drawing, reported like `calc-failed`.
+
+### `limit-exceeded` {#limit-exceeded}
+
+With `config.untrusted`, the figure has more traces, a longer array or string, deeper nesting or
+more values in all than the limits allow. The call rejects with a `ValidationError` before
+anything is drawn. See [Figures from a model](../guides/csp#figures-from-a-model).
+
+### `blocked-content` {#blocked-content}
+
+With `config.untrusted`, a link, a URL outside `config.allowedOrigins`, or a custom modebar button
+was removed from the figure. A warning: the rest of the chart draws.

@@ -58,6 +58,9 @@ import {
   type ModebarButtonGroup,
 } from './buttons.ts';
 import type { ModebarIcon } from './icons.ts';
+import { loadShareMenu } from './share-menu-loader.ts';
+import { copyChartPng } from './plot-clipboard.ts';
+import { loadPlotExportStatus } from './plot-export-status-loader.ts';
 
 // ---- Layout attributes ------------------------------------------------------------------------
 
@@ -212,10 +215,13 @@ export interface ModebarChartLike {
   readonly element: HTMLElement;
   /** The user's input layout (for "Reset axes"). */
   readonly layout: Readonly<Record<string, unknown>>;
+  restyle?(...args: Parameters<Chart['restyle']>): Promise<unknown>;
   readonly fullConfig:
     | {
         readonly displayModeBar?: unknown;
         readonly staticPlot?: unknown;
+        readonly shareable?: unknown;
+        readonly untrusted?: unknown;
         readonly modeBarButtonsToRemove?: unknown;
         readonly modeBarButtonsToAdd?: unknown;
         readonly toImageButtonOptions?: ModebarImageOptions;
@@ -226,6 +232,40 @@ export interface ModebarChartLike {
   relayout(update: ModebarLayoutUpdate): Promise<unknown>;
   /** Raster export (E18.1), for the camera button. */
   downloadImage(options: ModebarDownloadRequest): Promise<unknown>;
+  toImage?(options: { format: 'png' }): Promise<string>;
+  downloadCsv?(): Promise<string>;
+}
+
+function sceneHoverModes(layout: Readonly<Record<string, unknown>>): [string, unknown][] {
+  return Object.entries(layout).flatMap(([id, scene]) =>
+    /^scene(?:[2-9]|[1-9]\d+)?$/.test(id) && isPlainObject(scene) ? [[id, scene['hovermode']]] : [],
+  );
+}
+
+interface SankeyHome {
+  readonly index: number;
+  readonly uid: unknown;
+  readonly source: unknown;
+  readonly target: unknown;
+  readonly node: Readonly<Record<string, unknown>> | undefined;
+}
+
+function sankeyHomes(data: readonly FullTrace[], previous: readonly SankeyHome[]): SankeyHome[] {
+  const remaining = previous.slice();
+  const homes: SankeyHome[] = [];
+  data.forEach((trace, index) => {
+    if (trace.type !== 'sankey' || trace.visible !== true) return;
+    const link = trace['link'] as Record<string, unknown> | undefined;
+    const source = link?.['source'];
+    const target = link?.['target'];
+    const uid = trace['uid'];
+    const i = remaining.findIndex(
+      (h) => h.uid === uid && h.source === source && h.target === target,
+    );
+    const node = i < 0 ? (trace['node'] as SankeyHome['node']) : remaining.splice(i, 1)[0]?.node;
+    homes.push({ index, uid, source, target, node });
+  });
+  return homes;
 }
 
 /** What the view reads from the component draw context. @internal */
@@ -298,6 +338,8 @@ export function createModebarView<Ctx extends ModebarViewContext>(
   let releaseHost: (() => void) | undefined;
   let unshield: (() => void) | undefined;
   let disposed = false;
+  let closeShare: (() => void) | undefined;
+  let sankey: SankeyHome[] = [];
 
   const warned = new Set<string>();
   const warn = (message: string): void => {
@@ -339,9 +381,41 @@ export function createModebarView<Ctx extends ModebarViewContext>(
     }
     const fl = last.fullLayout;
     switch (button.builtin) {
+      case 'share': {
+        const target = chart;
+        const opener =
+          event.target instanceof Element
+            ? (event.target.closest('button') ?? undefined)
+            : undefined;
+        void loadShareMenu(target.element.ownerDocument)
+          .then((openChartShare) => {
+            if (disposed || !target.element.isConnected) return;
+            closeShare?.();
+            closeShare = openChartShare(target as unknown as Chart, opener);
+          })
+          .catch(reportUserError);
+        return;
+      }
       case 'toImage':
         void modebarDownloadImage(chart);
         return;
+      case 'copyImage':
+      case 'downloadCsv': {
+        const target = chart;
+        const bar = toolbar;
+        const doc = target.element.ownerDocument;
+        const copy = button.builtin === 'copyImage';
+        const work = copy
+          ? target.toImage && copyChartPng(doc, () => target.toImage!({ format: 'png' }))
+          : target.downloadCsv?.();
+        if (!bar || !work) return;
+        // The clipboard write starts in the click handler. Feedback may load later.
+        void work.catch(() => {});
+        void loadPlotExportStatus(doc)
+          .then((m) => m.watchPlotExport(bar, work, copy))
+          .catch(reportUserError);
+        return;
+      }
       case 'zoom2d':
       case 'pan2d':
       case 'select2d':
@@ -360,6 +434,19 @@ export function createModebarView<Ctx extends ModebarViewContext>(
       case 'hoverCompareCartesian':
         if (fl.hovermode !== button.hovermode) relayout({ hovermode: button.hovermode });
         return;
+      case 'toggleHover':
+      case 'hoverClosest3d': {
+        const sceneModes = sceneHoverModes(fl);
+        const all = button.builtin === 'toggleHover';
+        const enabled = all
+          ? fl.hovermode !== false
+          : sceneModes.some(([, mode]) => mode !== false);
+        const mode = enabled ? false : 'closest';
+        const edits = Object.fromEntries(sceneModes.map(([id]) => [`${id}.hovermode`, mode]));
+        if (all) edits['hovermode'] = mode;
+        relayout(edits);
+        return;
+      }
       case 'zoomIn2d':
         relayout(modebarZoomUpdate(axes(), MODEBAR_ZOOM_IN_FACTOR));
         return;
@@ -371,6 +458,35 @@ export function createModebarView<Ctx extends ModebarViewContext>(
         return;
       case 'resetScale2d':
         relayout(modebarResetUpdate(axes(), resetState ?? new Map(), chart.layout));
+        return;
+      case 'resetViews':
+        relayout(modebarResetUpdate(axes(), resetState ?? new Map(), chart.layout));
+        for (const group of resolveModebarButtons({
+          hasCartesian: false,
+          hasSelectable: false,
+          subplotGroups: fl['_modebarButtons'],
+        })) {
+          for (const reset of group) {
+            if (['resetCameraLastSave3d', 'resetGeo', 'resetViewMap'].includes(reset.name)) {
+              run(reset, event);
+            }
+          }
+        }
+        return;
+      case 'resetSankeyGroup':
+        if (chart.restyle) {
+          fireAndForget(
+            chart.restyle(
+              {
+                'node.x': sankey.map(({ node }) => node?.['x'] ?? null),
+                'node.y': sankey.map(({ node }) => node?.['y'] ?? null),
+                'node.groups': sankey.map(({ node }) => node?.['groups'] ?? null),
+              },
+              sankey.map(({ index }) => index),
+              { gui: true },
+            ),
+          );
+        }
         return;
       case 'toggleSpikelines': {
         const update = modebarSpikelinesUpdate(axes());
@@ -519,6 +635,9 @@ export function createModebarView<Ctx extends ModebarViewContext>(
       dragmode: c.fullLayout.dragmode,
       hovermode: c.fullLayout.hovermode,
       spikelines: modebarSpikelinesState(c.axes.values()).on,
+      sceneHover:
+        buttons.some(({ button }) => button.builtin === 'hoverClosest3d') &&
+        sceneHoverModes(c.fullLayout).some(([, mode]) => mode !== false),
     };
     for (const { el, button } of buttons) {
       const pressed = button.subplot?.pressed;
@@ -547,11 +666,13 @@ export function createModebarView<Ctx extends ModebarViewContext>(
     chart.element.classList.toggle(HOST_HOVER, display === 'hover');
 
     const axisList = [...c.axes.values()];
+    sankey = sankeyHomes(c.fullData, sankey);
     const groups = resolveModebarButtons({
       config,
       layoutModebar: isPlainObject(c.fullLayout['modebar']) ? c.fullLayout['modebar'] : undefined,
       hasCartesian: axisList.length > 0,
       hasSelectable: hasSelectable(c.fullData),
+      hasSankey: sankey.length > 0,
       allAxesFixed: axisList.length > 0 && axisList.every(modebarAxisFixed),
       subplotGroups: c.fullLayout['_modebarButtons'],
       warn,
@@ -574,6 +695,7 @@ export function createModebarView<Ctx extends ModebarViewContext>(
   return {
     update: (c) => sync(c),
     dispose() {
+      closeShare?.();
       unmount();
       disposed = true;
     },

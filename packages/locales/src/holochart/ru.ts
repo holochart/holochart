@@ -13,6 +13,9 @@
  */
 export const holochartRu: Readonly<Record<string, string>> = {
   // UI labels.
+  'Copy chart image': 'Копировать изображение графика',
+  'Download plotted data as CSV': 'Скачать данные графика в формате CSV',
+  Share: 'Поделиться',
   Legend: 'Легенда',
   'Chart data: arrow keys move between points, + and - zoom':
     'Данные графика: для перехода между точками используйте стрелки, для изменения масштаба — клавиши + и -',

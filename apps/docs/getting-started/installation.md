@@ -37,6 +37,16 @@ createChart(document.getElementById('chart')!, {
 All 16 packages are published at the same version, so the
 [partial packages](#smaller-bundles-with-partial-packages) install the same way.
 
+The Rollup fixture shows how to resolve browser dependencies, handle CommonJS modules, and emit
+Holochart's module workers as separate chunks.
+[Fixture config](https://github.com/holochart/holochart/blob/main/tests/package/fixtures/rollup/rollup.config.js),
+[worker URL helper](https://github.com/holochart/holochart/blob/main/tests/package/fixtures/shared/worker-urls.js),
+[Rollup file URLs](https://rollupjs.org/plugin-development/#file-urls).
+
+With Parcel 2, enable package exports in the project root's `package.json` so subpaths such as
+`@mk7s/holochart/graph` resolve. In a workspace, put this setting next to the lockfile.
+[Parcel dependency resolution](https://parceljs.org/features/dependency-resolution/#enabling-package-exports).
+
 <span id="build-from-source-today"></span>
 
 ## Build from source
@@ -288,7 +298,8 @@ graphs.
 
 To serve the scripts from your own origin, copy the **whole `dist` directory** of
 `@mk7s/holochart` (from `node_modules`, or from `packages/holochart/dist` after a
-[source build](#build-from-source)), so the fonts stay beside the script:
+[source build](#build-from-source)). The fonts and on-demand scripts, such as the colorbar and
+legend views, load from the same directory as the main script.
 
 ```sh
 mkdir -p preview

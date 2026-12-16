@@ -6,6 +6,7 @@
  */
 import { createGraphHandler, type GraphWorkerResponse } from './graph-handler.ts';
 import { LAYOUT_PROTOCOL } from './protocol.ts';
+import { graphSpatialTasks } from './spatial-task.ts';
 
 /** What this file uses of the worker's global scope (the project's `lib` has the page's only). */
 interface WorkerScope {
@@ -14,6 +15,10 @@ interface WorkerScope {
 }
 
 const scope = globalThis as unknown as WorkerScope;
-const handler = createGraphHandler((response, transfer) => scope.postMessage(response, transfer));
+const handler = createGraphHandler(
+  (response, transfer) => scope.postMessage(response, transfer),
+  {},
+  () => graphSpatialTasks,
+);
 scope.onmessage = (event) => void handler.handle(event.data);
 scope.postMessage({ type: 'ready', protocol: LAYOUT_PROTOCOL }, []);

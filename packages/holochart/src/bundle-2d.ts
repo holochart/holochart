@@ -6,8 +6,10 @@
  */
 import { builtinComponents } from '@mk7s/holochart-components';
 import { registerBuiltinColors } from '@mk7s/holochart-core';
+import { provideCpuPointIndexPreparer } from '@mk7s/holochart-render';
 import * as runtime from '@mk7s/holochart-runtime';
 import { builtinThemes } from '@mk7s/holochart-themes';
+import { prepareBasicPointIndex } from '@mk7s/holochart-traces-basic';
 import { traces2d } from './traces-2d.ts';
 import { withView3D } from './view3d/index.ts';
 
@@ -23,5 +25,6 @@ export const builtins: readonly runtime.Registrable[] = withView3D([
 runtime.register(...builtins, ...builtinThemes);
 // Every named palette and colorscale of plan E8.2 (partial bundles opt in; see core `colors`).
 registerBuiltinColors();
+provideCpuPointIndexPreparer(prepareBasicPointIndex);
 
 export * from './exports.ts';

@@ -14,13 +14,16 @@
  * masks values inside a break to NaN (Plotly's `maskBreaks`), `r2l` compresses without masking,
  * and `l2d` / `l2r` expand back to raw values.
  */
+import { isArrayLike as isArrayLikeValue } from '../data/array-like.ts';
 import { formatDate, isValidDate, parseDate } from '../data/dates.ts';
 import type { NumericScaleModule } from './registry.ts';
 import type { BreakMap } from './breaks.ts';
 import type { AxisType, Scale, ScaleOptions } from './types.ts';
 
 // Leading/trailing quotes, %, $, # and whitespace, and embedded commas/spaces (Plotly's `JUNK`).
-const JUNK = /^['"%,$#\s]+|[, ]|['"%,$#\s]+$/g;
+// The trailing run is tried only where a run starts (the lookbehind): retried inside a long run
+// that does not reach the end, `[…]+$` took quadratic time.
+const JUNK = /^['"%,$#\s]+|(?<!['"%,$#\s])['"%,$#\s]+$|[, ]/g;
 const YEAR_ONLY = /^\s*(-?\d{4})\s*$/;
 
 /**
@@ -88,10 +91,6 @@ function pairKey(group: unknown, item: unknown): string {
 
 function isValidCategory(v: unknown): boolean {
   return v !== null && v !== undefined && v !== '';
-}
-
-function isArrayLikeValue(v: unknown): v is ArrayLike<unknown> {
-  return Array.isArray(v) || (ArrayBuffer.isView(v) && !(v instanceof DataView));
 }
 
 /** True for multicategory data given as two rows `[[groups], [items]]`. @internal */

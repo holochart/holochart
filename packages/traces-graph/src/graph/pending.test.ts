@@ -227,16 +227,16 @@ describe('what is kept', () => {
 });
 
 describe('the layout code', () => {
-  it('is one lazy module with the client of the worker and the bundling', async () => {
+  it('loads the layout client without loading link bundling unless requested', async () => {
     const code = await loadLayoutCode();
-    expect(typeof code.bundleLinks).toBe('function');
     expect(typeof code.graphLayoutWorker).toBe('function');
-    expect(await loadLayoutCode()).toBe(code);
-    expect(bundlerNow()).toBe(code.bundleLinks);
+    expect(bundlerNow()).toBeUndefined();
+    expect(await loadLayoutCode(true)).toBe(code);
+    expect(typeof bundlerNow()).toBe('function');
   });
 
   it('makes hierarchical bundles again for other positions, and no others', async () => {
-    await loadLayoutCode();
+    await loadLayoutCode(true);
     // Two groups of two nodes, one link from each node of the first to one of the second.
     const graph = {
       source: Int32Array.of(0, 1),

@@ -8,7 +8,7 @@
  *
  * or `"types": ["@mk7s/holochart/global"]` in `tsconfig.json` / `jsconfig.json`.
  *
- * The main script exposes the 2D bundle: every export of `@mk7s/holochart` but the 3D package's.
+ * The main script exposes the 2D bundle, without the 3D package.
  * Those (`traces3d`, …) are added by the 3D add-on (`dist/holochart-3d.iife.min.js`), so they are
  * optional here. Type-only exports (`Figure`, …) are imported from `@mk7s/holochart` as usual.
  *

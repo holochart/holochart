@@ -281,3 +281,24 @@ prewarming through the public entry and then preparing through a trace still use
 Graph protocol 3 rejects older hosted workers, which must be replaced with the new standalone
 file to use the new task. The public layout request/response APIs retain their signatures.
 Animated/dragged frames and graph link indices still use native cache builds.
+
+## Graph layout default decision (2026-12-08)
+
+Use `worker: 'auto'` for the 2D `graph` trace when neither the trace nor `config.worker`
+specifies a preference. An explicit setting on the trace takes priority, followed by the
+explicit chart setting. Keep the chart-wide default for other traces unchanged.
+
+Use the existing thresholds. Force layouts can use the worker from 1,000 nodes or 5,000 links,
+layered layouts from 3,000 nodes or 6,000 links, and force-directed bundling from 1,000 links.
+Small graphs do not pay for worker startup. Preset and custom arrangements do not send a layout
+to the worker. If the worker asset is unavailable or blocked by CSP, the same deterministic
+algorithm runs cooperatively on the main thread. Set `worker: false` to opt out.
+
+The packed webpack browser trial received a real `graph:force` completion with bit-identical
+positions and attached input buffers, without a fallback warning. The packed default-path check
+received one completion for 1,000 nodes, none for 32 nodes, and none with `config.worker: false`.
+Parcel 2.16.4 and Rollup 4.70.0 also ran the explicit same-origin worker asset under strict CSP in
+Chromium, Firefox and Playwright WebKit. Parcel 2 needed its
+[package exports option](https://parceljs.org/features/dependency-resolution/#enabling-package-exports)
+to resolve the worker-related package subpaths. Native Safari was not tested. This decision is
+for graph layout only and does not accept the broader worker-pool proposal above.

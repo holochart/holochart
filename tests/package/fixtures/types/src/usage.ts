@@ -5,6 +5,7 @@ import {
   createChart,
   express,
   register as registerFull,
+  toImage,
   type Chart,
   type Data,
   type Figure,
@@ -15,6 +16,10 @@ import { de } from '@mk7s/holochart-locales';
 import { createChart as createPartialChart, register } from '@mk7s/holochart-runtime';
 import { bar, scatter, type BaseBarTrace, type TracesBasic } from '@mk7s/holochart-traces-basic';
 import * as THREE from 'three';
+
+export function slides(figures: readonly Figure[]): Promise<string> {
+  return toImage(figures, { format: 'pptx', preset: 'slide-4:3', projection: 'large' });
+}
 
 export async function fullBundle(el: HTMLElement): Promise<Chart> {
   const chart = createChart(el, {

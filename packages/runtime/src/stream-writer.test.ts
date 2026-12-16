@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import type { FullTrace } from '@mk7s/holochart-core';
+import type { FigureInput, FullTrace } from '@mk7s/holochart-core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createChart, type Chart } from './chart.ts';
 import type { TraceModule } from './contracts.ts';
@@ -27,8 +27,10 @@ function streamingSetup() {
 let s: ReturnType<typeof streamingSetup>;
 let charts: Chart[] = [];
 
-async function chart(): Promise<Chart> {
-  const c = createChart(s.container, { data: [{ type: 'sdots', x: [0], y: [0] }] }, s.options);
+async function chart(
+  figure: FigureInput = { data: [{ type: 'sdots', x: [0], y: [0] }] },
+): Promise<Chart> {
+  const c = createChart(s.container, figure, s.options);
   charts.push(c);
   await c.ready;
   return c;
@@ -111,6 +113,68 @@ describe('streamTrace (V3-S2)', () => {
     await stream.flush();
     await c.ready;
     expect((c.layout['xaxis'] as { range: number[] }).range).toEqual([20, 30]);
+  });
+
+  it('slides the trace’s date and reversed secondary y axes in the append frame', async () => {
+    const c = await chart({
+      data: [{ type: 'sdots', x: ['2026-01-01'], y: [10], yaxis: 'y2' }],
+      layout: { xaxis: { type: 'date' }, yaxis2: { range: [10, 0] } },
+    });
+    const frames: unknown[] = [];
+    c.on('afterplot', () =>
+      frames.push({ x: c.axes.get('x')?.scale.range, y2: c.axes.get('y2')?.scale.range }),
+    );
+    const stream = streamTrace(c, 0, {
+      window: 1,
+      windows: { x: 86_400_000, y: 4 },
+      schedule: () => undefined,
+    });
+    stream.write({ x: ['2026-01-03', '2026-01-04'], y: [100, 20] });
+    await stream.flush();
+    expect(frames).toEqual([{ x: [Date.UTC(2026, 0, 3), Date.UTC(2026, 0, 4)], y2: [20, 16] }]);
+    expect(c.layout['xaxis']).toMatchObject({ range: ['2026-01-03', '2026-01-04'] });
+  });
+
+  it('expands across a full batch and does not shrink as rows leave the ring buffer', async () => {
+    const c = await chart({
+      data: [{ type: 'sdots', x: [0, 5], y: [0, 10] }],
+      layout: { xaxis: { range: [0, 5] }, yaxis: { range: [10, 0] } },
+    });
+    const stream = streamTrace(c, 0, {
+      maxPoints: 1,
+      windows: { x: 'grow', y: 'grow' },
+      schedule: () => undefined,
+    });
+    stream.write({ x: [-7, 13, NaN, 2], y: [24, -5, NaN, 3] });
+    await stream.flush();
+    expect(xs(c)).toEqual([2]);
+    expect(c.axes.get('x')?.scale.range).toEqual([-7, 13]);
+    expect(c.axes.get('y')?.scale.range).toEqual([24, -5]);
+    stream.push({ x: 1, y: 2 });
+    await stream.flush();
+    expect(c.axes.get('x')?.scale.range).toEqual([-7, 13]);
+    expect(c.axes.get('y')?.scale.range).toEqual([24, -5]);
+  });
+
+  it('keeps the initial autorange and combines two writers growing a shared axis', async () => {
+    const c = await chart({
+      data: [
+        { type: 'sdots', x: [-20, 20], y: [0, 1] },
+        { type: 'sdots', x: [-20, 20], y: [2, 3] },
+      ],
+    });
+    const initial = [...c.axes.get('x')!.scale.range];
+    const options = { maxPoints: 1, windows: { x: 'grow' as const }, schedule: () => undefined };
+    const a = streamTrace(c, 0, options);
+    const b = streamTrace(c, 1, options);
+    a.push({ x: 1, y: 1 });
+    b.push({ x: 1, y: 2 });
+    await Promise.all([a.flush(), b.flush()]);
+    expect(c.axes.get('x')?.scale.range).toEqual(initial);
+    a.push({ x: -90, y: 3 });
+    b.push({ x: 80, y: 4 });
+    await Promise.all([a.flush(), b.flush()]);
+    expect(c.axes.get('x')?.scale.range).toEqual([-90, 80]);
   });
 
   it('rejects points whose keys change', async () => {

@@ -95,6 +95,10 @@ Without a [`range`](/reference/layout#xaxis.range), an axis fits its data (`auto
   `clipmin` / `clipmax` bound it, and `include` names values it must contain.
 - `minallowed` / `maxallowed` on the axis stop zoom and pan there, and cap the fitted range.
   `fixedrange: true` turns zoom and pan off for the axis.
+- `insiderange: [start, end]` fits an interval in the area left by the perpendicular axis's
+  inside tick labels. For example, set `xaxis.insiderange` with
+  `yaxis.ticklabelposition: 'inside'` to keep the y-axis labels clear of that x interval.
+  An explicit `range` takes precedence. This setting supports non-log axes with both ends specified.
 
 ### Ticks, grid and lines
 

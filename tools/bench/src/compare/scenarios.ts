@@ -25,17 +25,22 @@ export interface Scenario {
   skipped?: Partial<Record<LibraryId, string>>;
   /** Drag in the plot (pan in 2D, orbit in 3D), then wheel-zoom. */
   interact: boolean;
+  /** A stress case that runs only when named exactly in `--only`. */
+  manual?: boolean;
   width?: number;
   height?: number;
   /** Viewport for the page, when larger than the default (dashboards). */
   viewport?: { width: number; height: number };
   /** Scroll the page from top to bottom and record the frames (dashboards). */
   scroll?: boolean;
+  /** Default duration of this stream, when longer than the standard five seconds. */
+  streamMs?: number;
 }
 
 const ALL_2D: readonly LibraryId[] = ['holochart', 'plotly', 'plotly-gl', 'd3-svg', 'd3-canvas'];
 const NO_SVG = 'One SVG element per point does not finish at this size.';
-const HOLOCHART_ONLY = 'A Holochart extension (GPU point density); the plain scatter-10m row compares libraries.';
+const HOLOCHART_ONLY =
+  'A Holochart extension (GPU point density); the plain scatter-10m row compares libraries.';
 
 export const SCENARIOS: readonly Scenario[] = [
   {
@@ -82,6 +87,14 @@ export const SCENARIOS: readonly Scenario[] = [
     interact: true,
   },
   {
+    id: 'scatter-100m-density',
+    title: 'Scatter, 100,000,000 points in X order (paged GPU density, Holochart only)',
+    chart: { kind: 'scatter', points: 100_000_000, aggregate: true, paged: true },
+    libraries: ['holochart'],
+    interact: true,
+    manual: true,
+  },
+  {
     id: 'line-1m',
     title: 'Line, 1,000,000 samples',
     chart: { kind: 'line', points: 1_000_000 },
@@ -95,6 +108,15 @@ export const SCENARIOS: readonly Scenario[] = [
     libraries: ['holochart', 'plotly', 'd3-canvas'],
     skipped: { 'd3-svg': NO_SVG },
     interact: true,
+  },
+  {
+    id: 'heatmap-4k',
+    title: 'Heatmap, 4096 × 4096 cells',
+    chart: { kind: 'heatmap', columns: 4096, rows: 4096 },
+    libraries: ['holochart', 'plotly', 'd3-canvas'],
+    skipped: { 'd3-svg': NO_SVG },
+    interact: true,
+    manual: true,
   },
   {
     id: 'candlestick-50k',
@@ -151,6 +173,15 @@ export const SCENARIOS: readonly Scenario[] = [
     chart: { kind: 'stream', window: 10_000, perFrame: 20 },
     libraries: ALL_2D,
     interact: false,
+  },
+  {
+    id: 'stream-1k-60s',
+    title: 'Sustained stream, 1,000 samples per second in a 10,000-sample window',
+    chart: { kind: 'stream', window: 10_000, perSecond: 1_000 },
+    libraries: ALL_2D,
+    interact: false,
+    manual: true,
+    streamMs: 60_000,
   },
 ];
 

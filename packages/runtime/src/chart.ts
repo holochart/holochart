@@ -1,4 +1,4 @@
-import type { RendererHandle, ThreeWebGLBackend } from '@mk7s/holochart-render';
+import type { RendererHandle } from '@mk7s/holochart-render';
 import {
   recordTraceGui,
   restyleInto,
@@ -17,13 +17,9 @@ import { SELECTION_EDIT_PATH } from './pipeline/update-plan.ts';
 import { isPlainObject } from '@mk7s/holochart-core';
 import { animate as withAnimation } from './pipeline/animation.ts';
 import type { ChartRegistry } from './registry.ts';
-import {
-  type RenderRootOptions,
-  type RenderRoot,
-  type Viewport,
-  subscribeFontChanges,
-} from '@mk7s/holochart-render';
-import type { Scene, Object3D } from 'three';
+import { type Viewport, subscribeFontChanges } from '@mk7s/holochart-render';
+import type { Object3D } from 'three';
+import type { ChartOptions, ChartThree, FigurePatch } from './chart-types.ts';
 import { ChartState } from './pipeline/state.ts';
 import {
   type FigureInput,
@@ -53,9 +49,10 @@ import {
   requireRoot,
 } from './pipeline/mount.ts';
 import { fallbackText, onFontsChanged, describe } from './pipeline/description.ts';
+import type { ChartInsights } from './a11y/insights.ts';
 import { schedule, cancelCalc } from './pipeline/scheduler.ts';
-import type { ToImageOptions, DownloadImageOptions, ExportPainter } from './export/types.ts';
-import { exportSource, statePainters } from './pipeline/export-source.ts';
+import type { ToImageOptions, DownloadImageOptions } from './export/types.ts';
+import { captureExport } from './pipeline/export-snapshot.ts';
 import {
   addObject as addChartObject,
   clearObjects,
@@ -144,52 +141,7 @@ import { animateCameraChart } from './pipeline/animation.ts';
  * to what it was before them.
  */
 
-/** Options for {@link createChart} that are not part of the figure. */
-export interface ChartOptions {
-  /** Registry to resolve trace types and components from. Default: the shared `registry`. */
-  registry?: ChartRegistry;
-  /**
-   * Low-level render-root options (tests inject a fake renderer and frame scheduler here). A
-   * `pixelRatio` here wins over `config.pixelRatio` (image export renders at its `scale`).
-   */
-  renderRoot?: Pick<
-    RenderRootOptions,
-    'createRenderer' | 'scheduler' | 'preserveDrawingBuffer' | 'pixelRatio'
-  >;
-}
-
-/** A partial figure for {@link Chart.update}: merged into the current figure. */
-export interface FigurePatch {
-  /** Per-trace patches, matched to `options.traces` (or to trace `i` for `data[i]`). */
-  data?: readonly (Readonly<Record<string, unknown>> | null | undefined)[];
-  layout?: Readonly<Record<string, unknown>>;
-  /** Changing config re-creates the chart's renderer. */
-  config?: Readonly<Record<string, unknown>>;
-}
-
-/**
- * Escape hatches into three.js (plan §7.2, E8.13). `renderer` and `scene` are three.js objects;
- * the members typed by the render package (`root`, `overlay`, `viewports`, `subplot`) are
- * experimental like that package.
- */
-export interface ChartThree extends ThreeWebGLBackend {
-  /**
-   * The renderer that draws this chart. With `config.sharedRenderer` it also draws other charts,
-   * and its `domElement` is not this chart's canvas: use `root.canvas`.
-   */
-  readonly backend: 'three-webgl';
-  readonly renderer: ThreeWebGLBackend['renderer'];
-  /** The render root: render loop, viewports, resources. @experimental */
-  readonly root: RenderRoot;
-  /** The overlay viewport's scene (paper-space, drawn last): add custom objects here. */
-  readonly scene: Scene;
-  /** The overlay viewport. @experimental */
-  readonly overlay: Viewport;
-  /** Every viewport, in draw order. @experimental */
-  readonly viewports: readonly Viewport[];
-  /** The viewport of a cartesian subplot (`'xy'`, `'x2y2'`). @experimental */
-  subplot(id: string): Viewport | undefined;
-}
+export type { ChartOptions, ChartThree, FigurePatch } from './chart-types.ts';
 
 const CHARTS = new WeakMap<HTMLElement, Chart>();
 const STATES = new WeakMap<Chart, ChartState>();
@@ -301,7 +253,7 @@ export class Chart {
   }
 
   /**
-   * Export the chart as a PNG, JPEG, WebP, SVG or PDF data URL (Plotly's `toImage`). The figure is laid
+   * Export the chart as a PNG, JPEG, WebP, SVG, PDF or single-slide PPTX data URL. The figure is laid
    * out again at `width` × `height` (default: the chart's size) and
    * drawn offscreen at `scale` pixels per CSS px — not a screenshot of the canvas, and the live
    * chart is untouched. Includes everything drawn in WebGL (traces, axes, text, legend,
@@ -314,20 +266,33 @@ export class Chart {
    * const png = await chart.toImage({ width: 1200, height: 600, scale: 2 });
    * ```
    */
-  toImage(options: ToImageOptions = {}): Promise<string> {
-    if (this.#state.destroyed) return Promise.reject(destroyedError());
-    const source = exportSource(this.#state);
-    return import('./export/image.ts').then((m) => m.renderImage(source, options));
+  toImage(options?: ToImageOptions): Promise<string> {
+    return this.#image(options);
   }
 
   /**
    * {@link toImage} and save the result as `<filename>.<format>` (default `newplot.png`) through a
    * download link (Plotly's `downloadImage`). Resolves to the file name.
    */
-  downloadImage(options: DownloadImageOptions = {}): Promise<string> {
+  downloadImage(options?: DownloadImageOptions): Promise<string> {
+    return this.#image(options, true);
+  }
+
+  #image(options: DownloadImageOptions = {}, download?: true): Promise<string> {
     if (this.#state.destroyed) return Promise.reject(destroyedError());
-    const source = exportSource(this.#state);
-    return import('./export/image.ts').then((m) => m.downloadImage(source, options));
+    const snapshot = captureExport(this.#state);
+    return import('./export/image.ts').then((m) => m.chartImage(this, snapshot, options, download));
+  }
+
+  /**
+   * Download the plotted trace tables as CSV, independent of the accessibility table setting.
+   * @example
+   * ```ts
+   * await chart.downloadCsv('revenue');
+   * ```
+   */
+  downloadCsv(filename?: string): Promise<string> {
+    return import('./export/csv.ts').then((m) => m.downloadCsv(this.#state, filename));
   }
 
   /**
@@ -336,7 +301,9 @@ export class Chart {
    * mirror shows. `undefined` before the first draw.
    */
   get description(): ChartDescription | undefined {
-    return describe(this.#state);
+    const description = describe(this.#state);
+    this.#state.a11y?.showInitial(description);
+    return description;
   }
 
   /**
@@ -345,11 +312,23 @@ export class Chart {
    * the first draw anyway. `undefined` before the first draw.
    */
   async describe(): Promise<ChartDescription | undefined> {
-    const first = describe(this.#state);
+    const first = this.description;
     await this.#state.summaryLoad;
     await this.#state.partsLoad;
     await this.#state.a11y?.tablesReady;
     return this.#state.summaryLoad || this.#state.partsLoad ? describe(this.#state) : first;
+  }
+
+  /**
+   * What the chart shows, as data (backlogv3 V3-AG8): each shown trace's trend, extremes, shares,
+   * distribution or correlation, every value with the text the chart shows for it, and the
+   * current view (axis ranges, hidden traces, selections, hovered points). Plain JSON, for an
+   * agent asked "what am I looking at?". `undefined` before the first draw.
+   * @experimental
+   */
+  insights(): Promise<ChartInsights | undefined> {
+    const { hovered } = this.#state.events;
+    return import('./pipeline/insights.ts').then((m) => m.insights(this.#state, hovered));
   }
 
   /** Traces after defaults (as of the last pipeline run). */
@@ -485,10 +464,15 @@ export class Chart {
   /**
    * Show hover labels and emit `hover` programmatically (Plotly `Fx.hover`): points by trace and
    * index, or a position in data units (`{ xval, yval, subplot? }`) resolved with `hovermode`.
+   * Use `kind: 'link'` to address a Sankey link by its index instead of a node.
    */
   hover(
     target:
-      | readonly { readonly curveNumber: number; readonly pointNumber: number }[]
+      | readonly {
+          readonly curveNumber: number;
+          readonly pointNumber: number;
+          readonly kind?: string;
+        }[]
       | { readonly xval?: unknown; readonly yval?: unknown; readonly subplot?: string },
   ): void {
     this.#state.fx?.hover(target);
@@ -540,7 +524,7 @@ export class Chart {
   /** Clear every selection, `layout.selections` included (emits `deselect` when there was one). */
   clearSelection(): Promise<Chart> {
     const had = clearSelection(this.#state);
-    if (had) this.#state.events.emit('deselect', undefined);
+    if (had) this.#state.events.emit('deselect');
     return schedule(this.#state, () => undefined);
   }
 
@@ -612,6 +596,9 @@ export class Chart {
       const layoutEdit = prepareLayout(this.#state, layoutUpdate);
       commitRestyle(this.#state, plan, traceEdits, traceUpdate, indices);
       commitLayout(this.#state, plan, layoutEdit);
+      plan.after.push(() =>
+        this.emit('update', { data: [traceUpdate, indices], layout: layoutEdit?.edits ?? {} }),
+      );
     });
   }
 
@@ -634,7 +621,7 @@ export class Chart {
     if (isPlainObject(figure.layout) && isPlainObject(figure.layout['transition'])) {
       return withAnimation(this.#state, (a) => a.react(figure));
     }
-    const apply = reactPlan(this.#state, figure);
+    const apply = reactPlan(this.#state, figure, true);
     return apply ? schedule(this.#state, apply) : Promise.resolve(this);
   }
 
@@ -754,7 +741,7 @@ export class Chart {
     this.#state.unsubscribeFonts = undefined;
     clearObjects(this.#state);
     unmount(this.#state);
-    this.#state.events.emit('destroy', undefined);
+    this.#state.events.emit('destroy');
     this.#state.events.clear();
     if (CHARTS.get(this.element) === this) CHARTS.delete(this.element);
   }
@@ -771,11 +758,7 @@ export class Chart {
  * await chart.restyle({ 'marker.color': 'crimson' });
  * ```
  */
-export function createChart(
-  el: HTMLElement,
-  figure: FigureInput = {},
-  options: ChartOptions = {},
-): Chart {
+export function createChart(el: HTMLElement, figure?: FigureInput, options?: ChartOptions): Chart {
   return new Chart(el, figure, options);
 }
 
@@ -783,11 +766,7 @@ export type { Plan } from './pipeline/types.ts';
 export { STACK_GROUPS } from './pipeline/calc.ts';
 export { figureExportSource } from './pipeline/export-source.ts';
 
-/**
- * @internal The views of `chart` that paint into image exports (`TraceView.paintExport`,
- * ADR-030), in trace order, each with the rect of its DOM layer (else the plot area).
- */
-export function exportPainters(chart: Chart): ExportPainter[] {
-  const state = STATES.get(chart);
-  return state ? statePainters(state) : [];
+/** @internal Read the runtime state for image export or an explicit stream summary refresh. */
+export function exportChartState(chart: Chart): ChartState | undefined {
+  return STATES.get(chart);
 }

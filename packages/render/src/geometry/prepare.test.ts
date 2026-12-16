@@ -30,7 +30,13 @@ function compare(input: MeshGeometryInput) {
         b = worker.object.geometry.getAttribute(name)?.array;
       expect(b).toEqual(a);
     }
-    expect(worker.object.geometry.index!.array).toEqual(native.object.geometry.index!.array);
+    expect(payload.index).toEqual(native.object.geometry.index!.array);
+    if (payload.sequentialIndex) {
+      expect(worker.object.geometry.index).toBeNull();
+      expect(payload.index.every((vertex, i) => vertex === i)).toBe(true);
+    } else {
+      expect(worker.object.geometry.index!.array).toEqual(payload.index);
+    }
     expect(worker.object.geometry.boundingBox).toEqual(native.object.geometry.boundingBox);
     expect(worker.object.geometry.boundingSphere).toEqual(native.object.geometry.boundingSphere);
     expect(worker.object.geometry.getAttribute('position').array).toBe(payload.positions);

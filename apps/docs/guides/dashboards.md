@@ -1,14 +1,80 @@
 ---
 title: Dashboards
 description: Build pages with many charts without running out of WebGL contexts, using the shared renderer.
-status: draft
+status: complete
 milestone: M7
 ---
 
 # Dashboards
 
-A page can hold any number of Holochart charts. This guide covers the one browser limit that
-many-chart pages run into, and how Holochart stays inside it.
+Use one figure when panels should behave like one chart. Use separate figures when each card
+needs its own layout and lifecycle. Either layout can work in a dashboard, and separate cards
+don't have to use a separate WebGL context each.
+
+## One figure or separate cards?
+
+| Use subplots in one figure when                                                                                                           | Use separate figures when                                                                                            |
+| ----------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Panels compare data on a common scale. Link compatible axes within the figure with `matches` so panning or zooming one updates the other. | Cards have independent ranges, controls, or update schedules. Link their state explicitly in the host app if needed. |
+| You want one title, figure-level legend, and an image export of the whole arrangement.                                                    | Cards should wrap, reorder, resize or unmount independently. Export each card separately.                            |
+
+For example, stack revenue and order volume on matching date axes when readers need to compare
+the same dates at a glance. Put a sales chart and an independently refreshed map in separate
+cards. A [subplot grid](/fundamentals/layout-axes-subplots) defines
+positions inside a figure. Resizing that figure does not reflow its subplots into a new grid.
+
+The shared renderer changes the cost of many separate figures, but it does not make them
+share axes or put them in one export. Choose based on how the panels should behave first.
+
+## Responsive dashboard cards
+
+Let CSS size the host elements. Give each chart a height, allow its grid item to shrink, and set
+`config.responsive: true`. Leave `layout.width` and `layout.height` unset so the chart takes
+both dimensions from its host. A fixed layout dimension still wins for that dimension.
+
+```html
+<div class="dashboard-grid">
+  <div class="dashboard-chart" id="revenue"></div>
+  <div class="dashboard-chart" id="orders"></div>
+</div>
+```
+
+```css
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 1rem;
+}
+
+.dashboard-chart {
+  min-width: 0;
+  height: clamp(16rem, 40vw, 24rem);
+}
+```
+
+```ts
+import { newPlot, purge } from '@mk7s/holochart';
+
+const cards = [
+  { el: document.getElementById('revenue')!, title: 'Revenue', values: [12, 19, 16] },
+  { el: document.getElementById('orders')!, title: 'Orders', values: [8, 11, 9] },
+];
+
+await Promise.all(
+  cards.map(({ el, title, values }) =>
+    newPlot(el, [{ type: 'bar', y: values }], { title: { text: title } }, { responsive: true }),
+  ),
+);
+
+// Call from your framework's unmount hook.
+export function destroyDashboard() {
+  for (const { el } of cards) purge(el);
+}
+```
+
+The cards collapse to one column when the container gets narrow, and their charts follow the
+new widths without a window resize handler. If a card is in a hidden tab, mount it when the tab
+can supply a size, or leave responsive mode enabled so it can resize when revealed.
 
 ## WebGL contexts
 
@@ -100,12 +166,33 @@ A chart holds its context, or its place on the shared renderer, until it is dest
 `purge(el)` (or `chart.destroy()`) when a chart leaves the page, for example in a framework's
 unmount hook. A chart that is removed from the DOM without it keeps its context alive.
 
-## Still to come
+## Link separate charts
 
-- Subplots in one chart versus many separate charts
-- The grid layout helper
-- Linked interactions across charts (shared zoom, cross-filtering)
-- Responsive sizing
+Use `linkCharts` from `@mk7s/holochart/link` after the charts are ready. It shares pointer hover
+along x, settled x-axis ranges and selection by `ids` by default. Use `hover: 'y'` for a vertical
+comparison, `axes: ['xaxis', 'yaxis']` for linked ranges on both axes, or
+`selection: 'customdata'` for scalar row keys carried in `customdata`. Match equivalent data
+units across linked axes. Each chart can order its rows independently.
+
+```ts
+import type { Chart } from '@mk7s/holochart';
+import { linkCharts } from '@mk7s/holochart/link';
+
+declare const charts: readonly Chart[];
+const unlink = linkCharts(charts, { axes: ['xaxis'], selection: 'ids' });
+// Call unlink() when the dashboard is unmounted, then destroy its charts.
+```
+
+To recalculate summaries from a brush, read `selectionpreview` for the drag geometry and
+`selected` for the exact rows on release. The example filters three monthly summaries from
+100,000 orders. The four charts use one shared renderer. Double-click outside the selection in
+the scatter plot to clear the filter.
+
+<Example id="selections/crossfilter" />
 
 Real-time dashboards are covered by [`streamTrace`](./performance#stream-writer) and the example
-above.
+in the performance guide.
+
+## Still to come
+
+- The grid layout helper

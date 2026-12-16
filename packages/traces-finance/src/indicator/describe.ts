@@ -16,7 +16,9 @@ type Obj = Record<string, unknown>;
 const obj = (v: unknown): Obj => (v !== null && typeof v === 'object' ? (v as Obj) : {});
 
 /** The indicator module's `describe()`. */
-export function describeIndicator(ctx: DescribeContext<IndicatorCalc>): TraceDescription {
+export function describeIndicator(
+  ctx: Pick<DescribeContext<IndicatorCalc>, 'trace' | 'calc' | 'index'>,
+): TraceDescription {
   const { trace, calc } = ctx;
   const title = accessibleText(obj(trace['title'])['text']);
   const name = title || traceNameText(trace['name'], ctx.index);

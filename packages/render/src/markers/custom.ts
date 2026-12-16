@@ -21,6 +21,8 @@
  * return it as their `ready`, so `chart.ready`, update promises and image export wait for it.
  */
 
+import type { VectorMarkerPath } from '../vector.ts';
+
 /** First internal code of custom symbols and images (see the module docs). */
 export const CUSTOM_CODE_BASE = 1000;
 /** `k` of image codes. */
@@ -93,6 +95,12 @@ export function customMarkersReady(): Promise<void> {
  */
 export function customShader(source: string, fragment: boolean): string | undefined {
   return mod?.customShader(source, fragment);
+}
+
+export function customMarkerPath(code: number): VectorMarkerPath | undefined {
+  const index = code - CUSTOM_CODE_BASE;
+  if ((index & 7) < CUSTOM_IMAGE_KIND) return mod?.vectorSymbols[index >> 3];
+  return undefined;
 }
 
 /** Register (or replace) the SDF symbol `name` (lower-case, checked by the caller). */

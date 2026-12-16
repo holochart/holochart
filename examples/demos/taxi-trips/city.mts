@@ -42,12 +42,36 @@ function window(hour: number, from: number, to: number): number {
 
 export const DISTRICTS: readonly District[] = [
   { name: 'Midtown', x: 0, y: 0, spread: 1.3, demand: (h) => 3 * window(h, 8, 20) },
-  { name: 'Financial district', x: -1.6, y: -5.6, spread: 0.8, demand: (h) => 2.2 * window(h, 7, 19) },
+  {
+    name: 'Financial district',
+    x: -1.6,
+    y: -5.6,
+    spread: 0.8,
+    demand: (h) => 2.2 * window(h, 7, 19),
+  },
   { name: 'Nightlife', x: 1.4, y: -3.2, spread: 0.7, demand: (h) => 2.6 * window(h, 20, 4) },
-  { name: 'Uptown', x: 3.2, y: 6.2, spread: 1.9, demand: (h) => 1.6 * (window(h, 6, 10) + window(h, 17, 23)) },
+  {
+    name: 'Uptown',
+    x: 3.2,
+    y: 6.2,
+    spread: 1.9,
+    demand: (h) => 1.6 * (window(h, 6, 10) + window(h, 17, 23)),
+  },
   { name: 'Central station', x: -0.4, y: 1.4, spread: 0.18, demand: (h) => 1.1 * window(h, 6, 22) },
-  { name: 'East airport', x: 11.5, y: -3.8, spread: 0.32, demand: (h) => 0.9 + 0.8 * window(h, 5, 9) },
-  { name: 'North airport', x: 6.2, y: 9.6, spread: 0.26, demand: (h) => 0.5 + 0.4 * window(h, 14, 21) },
+  {
+    name: 'East airport',
+    x: 11.5,
+    y: -3.8,
+    spread: 0.32,
+    demand: (h) => 0.9 + 0.8 * window(h, 5, 9),
+  },
+  {
+    name: 'North airport',
+    x: 6.2,
+    y: 9.6,
+    spread: 0.26,
+    demand: (h) => 0.5 + 0.4 * window(h, 14, 21),
+  },
   { name: 'Brooklands', x: 5.2, y: -6.5, spread: 2.4, demand: (h) => 1.2 * window(h, 18, 2) },
 ];
 
@@ -144,10 +168,17 @@ export function tripsPerHour(trips: Trips): number[] {
  * The trips that start in hours `from`–`to` inclusive (wrapping past midnight when `from > to`):
  * views into the full arrays, copied only when the range wraps.
  */
-export function tripsInHours(trips: Trips, from: number, to: number): { x: Float32Array; y: Float32Array } {
+export function tripsInHours(
+  trips: Trips,
+  from: number,
+  to: number,
+): { x: Float32Array; y: Float32Array } {
   const { x, y, start } = trips;
   if (from <= to) {
-    return { x: x.subarray(start[from]!, start[to + 1]!), y: y.subarray(start[from]!, start[to + 1]!) };
+    return {
+      x: x.subarray(start[from]!, start[to + 1]!),
+      y: y.subarray(start[from]!, start[to + 1]!),
+    };
   }
   const late = [start[from]!, start[24]!] as const;
   const early = [0, start[to + 1]!] as const;

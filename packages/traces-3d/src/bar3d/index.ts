@@ -14,14 +14,14 @@ import {
   markerColorbar,
   resolveColorMapping,
   rgbaToCss,
-  scatter,
+  supplyColoraxisDefaults,
 } from '@mk7s/holochart-traces-basic';
-import { sceneA11y } from '../a11y-loader.ts';
+import { lazyA11y, sceneKit } from '../a11y-loader.ts';
 import { sceneCrossTraceLayout, sceneSubplotDomain } from '../scene/layout.ts';
 import { bar3dAttributes } from './attributes.ts';
 import { calcBar3d, type Bar3dCalc } from './calc.ts';
 import { supplyBar3dDefaults } from './defaults.ts';
-import { bar3dHoverPoints } from './hover.ts';
+import { bar3dHoverPoint, bar3dHoverPoints } from './hover.ts';
 import { bar3dColorAt, Bar3dView } from './plot.ts';
 
 /**
@@ -59,13 +59,13 @@ export const bar3d: SyncTraceModule<Bar3dCalc, typeof bar3dAttributes.children> 
   },
   supplyDefaults: supplyBar3dDefaults,
   // Color axes (`marker.coloraxis`): scatter's layout defaults collect their domains.
-  ...(scatter.supplyLayoutDefaults ? { supplyLayoutDefaults: scatter.supplyLayoutDefaults } : {}),
+  supplyLayoutDefaults: supplyColoraxisDefaults,
   touchAction: 'none',
   subplotDomain: sceneSubplotDomain,
   crossTraceLayout: sceneCrossTraceLayout,
   calc: calcBar3d,
   plot: { create: (ctx) => new Bar3dView(ctx) },
-  a11y: sceneA11y,
+  a11y: /* @__PURE__ */ lazyA11y('bar3d', bar3dHoverPoint, ...sceneKit),
   hoverPoints: bar3dHoverPoints,
   legendIcon: (trace, ctx) => bar3dLegendIcon(trace, ctx?.fullLayout),
   eventData: (calc, _trace, i) => ({ base: calc.bottom[i], top: calc.top[i] }),

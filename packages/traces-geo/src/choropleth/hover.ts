@@ -22,7 +22,7 @@
  * `hovertemplate` gets `%{location}`, `%{z}`, `%{text}`, `%{ct}` and, for a feature of the
  * trace's `geojson`, its `%{properties.<key>}`.
  */
-import type { FullLayout, FullTrace } from '@mk7s/holochart-core';
+import { localize, type FullLayout, type FullTrace } from '@mk7s/holochart-core';
 import type { HoverContext, HoverPoint, HoverQuery } from '@mk7s/holochart-runtime';
 import { geoLabel } from '../scattergeo/hover.ts';
 import { subplotFrame } from '../scattergeo/positions.ts';
@@ -106,6 +106,14 @@ export function choroplethHoverPoint(
   const lines: string[] = [];
   if (hasName && hasLocation) lines.push(loc);
   if (parts.includes('z')) lines.push(zLabel);
+  const elevation = fields['elevation'];
+  if (
+    parts === FLAGS &&
+    typeof elevation === 'number' &&
+    (globeRegionsOf(calc)?.height(i) ?? 0) > 0
+  ) {
+    lines.push(`${localize(fullLayout, 'Elevation:')} ${geoLabel(fullLayout, elevation)}`);
+  }
   if (parts.includes('text') && text !== undefined) lines.push(text);
 
   const color = choroplethCssColor(z, choroplethColorMapping(trace, fullLayout));

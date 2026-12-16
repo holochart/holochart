@@ -6,10 +6,16 @@
  * `whoverformat`), the norm (`norm: …`, 3 significant digits) and its `text`. `hovertemplate`
  * gets `%{u}`, `%{v}`, `%{w}` and `%{norm}`; events report `norm` too.
  */
-import type { FullTrace } from '@mk7s/holochart-core';
+import type { FullLayout, FullTrace } from '@mk7s/holochart-core';
 import type { HoverContext, HoverPoint, HoverQuery } from '@mk7s/holochart-runtime';
 import { mapColor, rgbaToCss } from '@mk7s/holochart-traces-basic';
-import { sceneAxisHoverText, sceneHoverPoint, sceneHoverText, scenePicks } from '../scene/hover.ts';
+import {
+  sceneAxisHoverText,
+  sceneHoverPoint,
+  sceneHoverText,
+  scenePicks,
+  type ScenePicks,
+} from '../scene/hover.ts';
 import { traceColorMapping } from '../mesh3d/colors.ts';
 import type { ConeCalc } from './calc.ts';
 
@@ -37,6 +43,17 @@ export function coneHoverPoints(
   if (!pick || !hit) return [];
   const i = hit.pointIndex;
   if (!(i >= 0 && i < calc.count)) return [];
+  return [coneHoverPoint(pick, calc, trace, i, ctx.fullLayout)];
+}
+
+/** The same label at a cone picked by the pointer or selected by the keyboard. */
+export function coneHoverPoint(
+  pick: ScenePicks,
+  calc: ConeCalc,
+  trace: FullTrace,
+  i: number,
+  fullLayout: FullLayout,
+): HoverPoint {
   const [ax, ay, az] = pick.scene.layout.axes;
   const u = calc.u[i]!;
   const v = calc.v[i]!;
@@ -48,7 +65,7 @@ export function coneHoverPoints(
     w: sceneAxisHoverText(az, w, trace['whoverformat']),
     norm: Number.isFinite(norm) ? norm.toPrecision(3) : '',
   };
-  const mapping = traceColorMapping(trace, ctx.fullLayout, [calc.normMin, calc.normMax]);
+  const mapping = traceColorMapping(trace, fullLayout, [calc.normMin, calc.normMax]);
   const point = sceneHoverPoint(pick, trace, {
     pointIndex: i,
     x: calc.x[i]!,
@@ -67,11 +84,9 @@ export function coneHoverPoints(
   const text = perPoint(trace['hovertext'], i) || perPoint(trace['text'], i);
   if (flags.has('text') && typeof text === 'string' && text !== '') extra.push(text);
   const position = point.labels as { x: string; y: string; z: string };
-  return [
-    {
-      ...point,
-      labels: { ...point.labels, ...labels },
-      hoverText: sceneHoverText(position, flags, undefined, extra.join('<br>')),
-    },
-  ];
+  return {
+    ...point,
+    labels: { ...point.labels, ...labels },
+    hoverText: sceneHoverText(position, flags, undefined, extra.join('<br>')),
+  };
 }

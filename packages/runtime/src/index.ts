@@ -161,7 +161,12 @@ export type {
 } from './anim/types.ts';
 
 // Raster export (E18.1)
-export type { DownloadImageOptions, ImageFormat, ToImageOptions } from './export/types.ts';
+export type {
+  DownloadImageOptions,
+  ExportPainter,
+  ImageFormat,
+  ToImageOptions,
+} from './export/types.ts';
 
 // Accessibility (E17.1)
 export {
@@ -174,6 +179,23 @@ export {
 } from './a11y/text.ts';
 export { MAX_TABLE_ROWS } from './a11y/describe.ts';
 export type { ChartDescription, DescribedTable } from './a11y/describe.ts';
+export type {
+  BinsFacts,
+  BoxesFacts,
+  ChartInsights,
+  ChartView,
+  GridCell,
+  GridFacts,
+  HoveredPoint,
+  PricesFacts,
+  SeriesFacts,
+  SeriesPoint,
+  SharesFacts,
+  TraceFacts,
+  TraceInsights,
+  Valued,
+  ValueFacts,
+} from './a11y/insights.ts';
 
 // Rich text as DOM, for traces that draw DOM (ADR-030)
 export { appendRichText } from './fx/richtext.ts';
@@ -196,6 +218,7 @@ export {
   selectionsOf,
 } from './fx/selections.ts';
 export type { FullSelection } from './fx/selections.ts';
+export { providePagedSelectionEvents, type PagedSelectionEvents } from './fx/selection-event.ts';
 export { createLatestQueue } from './fx/queue.ts';
 export type { LatestQueue } from './fx/queue.ts';
 export { DRAW_DRAGMODES, fxComponent, fxLayoutAttributes, isDrawDragmode } from './fx/settings.ts';
@@ -223,3 +246,6 @@ export type { RendererHandle, ThreeWebGLBackend } from '@mk7s/holochart-render';
 export { coordinateSelectionContains } from './fx/coordinate-frame.ts';
 
 export type { CoordinateFrame, FrameCoordinates, PixelSelectionRegion } from './contracts.ts';
+export { provideA11yFeatures } from './a11y/features.ts';
+export type { A11yFeatures } from './a11y/features.ts';
+export { provideRasterExport } from './export/raster-loader.ts';

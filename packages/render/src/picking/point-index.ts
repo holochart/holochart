@@ -156,6 +156,20 @@ export class PointIndex {
     return this.mapSorted(hits);
   }
 
+  /** Visit points in a rectangle without collecting or sorting the indices. @internal */
+  visitRect(x0: number, y0: number, x1: number, y1: number, visit: (index: number) => void): void {
+    this.ensure()?.search(
+      Math.min(x0, x1),
+      Math.min(y0, y1),
+      Math.max(x0, x1),
+      Math.max(y0, y1),
+      (index) => {
+        visit(this.ids[index]!);
+        return false;
+      },
+    );
+  }
+
   /** Original indices of points within distance `r` (inclusive) of `(x, y)`, ascending. */
   withinRadius(x: number, y: number, r: number): number[] {
     const tree = this.ensure();

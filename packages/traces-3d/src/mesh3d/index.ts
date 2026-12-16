@@ -10,15 +10,15 @@
  * Deferred: the `Holochart.io.meshFromSTL/OBJ/PLY/GLTF` loaders (P2), calendars.
  */
 import type { FullTrace } from '@mk7s/holochart-core';
-import type { SyncTraceModule } from '@mk7s/holochart-runtime';
+import type { TraceModule } from '@mk7s/holochart-runtime';
 import { coloraxisLayoutSchema } from '@mk7s/holochart-traces-basic';
-import { sceneA11y } from '../a11y-loader.ts';
+import { lazyA11y, sceneKit } from '../a11y-loader.ts';
 import { sceneCrossTraceLayout, sceneSubplotDomain } from '../scene/layout.ts';
 import { mesh3dAttributes } from './attributes.ts';
 import { calcMesh3d, type Mesh3dCalc } from './calc.ts';
 import { numbersOf, supplyTraceColoraxisDefaults, traceColorbar } from './colors.ts';
 import { supplyMesh3dDefaults } from './defaults.ts';
-import { mesh3dHoverPoints } from './hover.ts';
+import { mesh3dHoverPoints, meshHoverItems } from './hover.ts';
 import { Mesh3dView } from './plot.ts';
 
 /** The intensity values of a mesh with a colorscale (undefined without). */
@@ -27,7 +27,7 @@ function intensityOf(trace: FullTrace): Float64Array | undefined {
   return v !== undefined ? numbersOf(v) : undefined;
 }
 
-export const mesh3d: SyncTraceModule<Mesh3dCalc, typeof mesh3dAttributes.children> = {
+export const mesh3d: TraceModule<Mesh3dCalc, typeof mesh3dAttributes.children> = {
   type: 'mesh3d',
   categories: ['gl3d', 'showLegend'],
   schema: mesh3dAttributes,
@@ -46,7 +46,7 @@ export const mesh3d: SyncTraceModule<Mesh3dCalc, typeof mesh3dAttributes.childre
   crossTraceLayout: sceneCrossTraceLayout,
   calc: calcMesh3d,
   plot: { create: (ctx) => new Mesh3dView(ctx) },
-  a11y: sceneA11y,
+  a11y: /* @__PURE__ */ lazyA11y('sceneRegions', 'mesh3d', meshHoverItems, ...sceneKit),
   hoverPoints: mesh3dHoverPoints,
   colorbar: (trace, ctx) => traceColorbar(trace, ctx.fullLayout, intensityOf(trace)),
 };

@@ -119,3 +119,20 @@ export function edgeGeometry(
 
 /** Arrowhead length and half width, in CSS px. */
 export const ARROW = { length: 7, halfWidth: 4 } as const;
+
+/** Center a tree narrower than the viewport in whole CSS pixels. */
+export function centerOffset(layout: DecisionTreeLayout, width: number): number {
+  return Math.max(0, Math.floor((width - layout.width) / 2));
+}
+
+/** Put the first root of a tree wider than the viewport in the middle. */
+export function startScroll(
+  nodes: readonly DecisionNode[],
+  layout: DecisionTreeLayout,
+  width: number,
+): number {
+  const first = nodes.findIndex((n) => n.parent < 0);
+  if (first < 0) return 0;
+  const center = layout.left[first]! + layout.cardWidth / 2;
+  return Math.max(0, Math.min(layout.width - width, Math.round(center - width / 2)));
+}

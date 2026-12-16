@@ -1,14 +1,8 @@
 import type { IUniform, Texture } from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  attach,
-  customShader,
-  setImage,
-  setSymbol,
-  setText,
-  textures,
-  type CustomMarkerUniforms,
-} from './custom-markers.ts';
+import type { CustomMarkerUniforms } from './custom-markers.ts';
+
+let atlas: typeof import('./custom-markers.ts');
 
 const CELL = 128;
 const COLUMNS = 8;
@@ -82,21 +76,23 @@ function uniforms(): CustomMarkerUniforms {
 
 /** `(x, cellHalf, ready, tint)` of an SDF slot (row 0) or image slot (row 1) in the meta table. */
 function meta(row: 0 | 1, slot: number): number[] {
-  const data = textures().meta.image.data as Float32Array;
+  const data = atlas.textures().meta.image.data as Float32Array;
   const k = (row * META_WIDTH + slot) * 4;
   return Array.from(data.subarray(k, k + 4));
 }
 
 /** The SDF byte at pixel `(x, y)` of slot `slot`'s cell. */
 function sdfAt(slot: number, x: number, y: number): number {
-  const { sdf } = textures();
+  const { sdf } = atlas.textures();
   const data = sdf.image.data as Uint8Array;
   const x0 = (slot % COLUMNS) * CELL;
   const y0 = Math.floor(slot / COLUMNS) * CELL;
   return data[(y0 + y) * sdf.image.width + x0 + x]!;
 }
 
-beforeEach(() => {
+beforeEach(async () => {
+  vi.resetModules();
+  atlas = await import('./custom-markers.ts');
   vi.stubGlobal('OffscreenCanvas', FakeCanvas);
   vi.stubGlobal('Path2D', class {});
   vi.stubGlobal('Image', FakeImage);
@@ -110,10 +106,10 @@ describe('custom marker atlases', () => {
   it('grows the SDF atlas into a new texture that keeps the old cells, and re-points attached materials', () => {
     const u = uniforms();
     const changed = vi.fn();
-    const detach = attach(u, changed);
+    const detach = atlas.attach(u, changed);
     expect(changed).toHaveBeenCalledTimes(1);
-    setSymbol(0, { path: SQUARE_PATH });
-    const small = textures().sdf;
+    atlas.setSymbol(0, { path: SQUARE_PATH });
+    const small = atlas.textures().sdf;
     expect([small.image.width, small.image.height]).toEqual([COLUMNS * CELL, CELL]);
     expect(u.uCustomSdf.value).toBe(small);
     const disposed = vi.fn();
@@ -121,9 +117,9 @@ describe('custom marker atlases', () => {
     changed.mockClear();
 
     // Slot 8 is the first cell of a second row.
-    setSymbol(8, { path: SQUARE_PATH });
+    atlas.setSymbol(8, { path: SQUARE_PATH });
 
-    const grown = textures().sdf;
+    const grown = atlas.textures().sdf;
     expect(grown).not.toBe(small);
     expect([grown.image.width, grown.image.height]).toEqual([COLUMNS * CELL, 2 * CELL]);
     expect(disposed).toHaveBeenCalledTimes(1);
@@ -140,29 +136,29 @@ describe('custom marker atlases', () => {
     expect(meta(0, 9)[2]).toBe(0);
 
     // Room for slot 9 already: the texture stays.
-    setSymbol(9, { path: SQUARE_PATH });
-    expect(textures().sdf).toBe(grown);
+    atlas.setSymbol(9, { path: SQUARE_PATH });
+    expect(atlas.textures().sdf).toBe(grown);
 
     detach();
     changed.mockClear();
-    setSymbol(1, { path: SQUARE_PATH });
+    atlas.setSymbol(1, { path: SQUARE_PATH });
     expect(changed).not.toHaveBeenCalled();
   });
 
   it('records where the symbol sits in its cell: the viewBox extent around the anchor', () => {
     // Centered anchor: the larger viewBox side spans ±1 radius; the cell adds the SDF spread (0.75).
-    setSymbol(2, { path: SQUARE_PATH, viewBox: '0 0 24 12' });
+    atlas.setSymbol(2, { path: SQUARE_PATH, viewBox: '0 0 24 12' });
     expect(meta(0, 2)).toEqual([1, 1.75, 1, 0]);
     // Anchored at a corner: the far corner is 2 radii away.
-    setSymbol(3, { path: SQUARE_PATH, viewBox: [0, 0, 24, 24], anchor: [0, 24] });
+    atlas.setSymbol(3, { path: SQUARE_PATH, viewBox: [0, 0, 24, 24], anchor: [0, 24] });
     expect(meta(0, 3)).toEqual([2, 2.75, 1, 0]);
   });
 
   it('rejects an invalid viewBox and leaves the slot hidden', () => {
     for (const viewBox of ['0 0 24', '0 0 0 24', 'a b c d'] as const) {
-      expect(() => setSymbol(20, { path: SQUARE_PATH, viewBox })).toThrow(TypeError);
+      expect(() => atlas.setSymbol(20, { path: SQUARE_PATH, viewBox })).toThrow(TypeError);
     }
-    expect(() => setSymbol(20, { path: SQUARE_PATH, viewBox: [0, 0, 24, -1] })).toThrow(
+    expect(() => atlas.setSymbol(20, { path: SQUARE_PATH, viewBox: [0, 0, 24, -1] })).toThrow(
       'invalid viewBox 0,0,24,-1',
     );
     expect(meta(0, 20)[2]).toBe(0);
@@ -177,7 +173,7 @@ describe('custom marker atlases', () => {
         }
       },
     );
-    expect(() => setSymbol(21, { path: SQUARE_PATH })).toThrow('no 2D canvas context');
+    expect(() => atlas.setSymbol(21, { path: SQUARE_PATH })).toThrow('no 2D canvas context');
     expect(meta(0, 21)[2]).toBe(0);
   });
 
@@ -192,7 +188,7 @@ describe('custom marker atlases', () => {
         return canvas;
       },
     });
-    setSymbol(22, { path: SQUARE_PATH });
+    atlas.setSymbol(22, { path: SQUARE_PATH });
     expect(created).toHaveLength(1);
     expect([created[0]!.width, created[0]!.height]).toEqual([CELL, CELL]);
     expect(meta(0, 22)[2]).toBe(1);
@@ -202,7 +198,7 @@ describe('custom marker atlases', () => {
 
 describe('custom marker images', () => {
   it('stores a decoded image as an untinted, ready slot', async () => {
-    await setImage(0, 'https://example.test/pin.png');
+    await atlas.setImage(0, 'https://example.test/pin.png');
     // (1, cell half in radius units = 128 / (128 − 2 × 8 px gutter), ready, tint)
     const [extent, cellHalf, ready, tint] = meta(1, 0);
     expect(extent).toBe(1);
@@ -213,17 +209,17 @@ describe('custom marker images', () => {
 
   it('rejects an image without pixels and leaves the slot hidden', async () => {
     FakeImage.size = [0, 20];
-    await expect(setImage(5, 'https://example.test/empty.png')).rejects.toThrow('is empty');
+    await expect(atlas.setImage(5, 'https://example.test/empty.png')).rejects.toThrow('is empty');
     FakeImage.size = [10, 0];
-    await expect(setImage(5, 'https://example.test/empty.png')).rejects.toThrow('is empty');
+    await expect(atlas.setImage(5, 'https://example.test/empty.png')).rejects.toThrow('is empty');
     expect(meta(1, 5)[2]).toBe(0);
   });
 
   it('draws a text glyph as a tinted mask, and rejects one without ink', async () => {
-    await setImage(6, 'text:★');
+    await atlas.setImage(6, 'text:★');
     expect(meta(1, 6).slice(2)).toEqual([1, 1]);
-    expect(() => setText(7, ' ')).toThrow('has no ink');
-    await expect(setImage(7, 'text: ')).rejects.toThrow('has no ink');
+    expect(() => atlas.setText(7, ' ')).toThrow('has no ink');
+    await expect(atlas.setImage(7, 'text: ')).rejects.toThrow('has no ink');
     expect(meta(1, 7)[2]).toBe(0);
   });
 });
@@ -237,7 +233,7 @@ describe('customShader', () => {
       '  // @custom-nosuchhook stays',
       '}',
     ].join('\n');
-    const out = customShader(source, false).split('\n');
+    const out = atlas.customShader(source, false).split('\n');
     expect(out[0]).toBe('void main() {');
     expect(out[1]).toBe('  int code = 0; // before');
     expect(out[2]).toBe('    int cSlot = -1;');
@@ -245,8 +241,8 @@ describe('customShader', () => {
     expect(out.at(-2)).toBe('  // @custom-nosuchhook stays');
     expect(out.at(-1)).toBe('}');
     // The same hook names carry other code in the fragment shader.
-    const fragment = customShader('// @custom-area', true);
+    const fragment = atlas.customShader('// @custom-area', true);
     expect(fragment).toBe('if (areaKind == 3) dArea = customSdf(p, vCustomSlot, vShape.w) * r;');
-    expect(customShader('no hooks here', true)).toBe('no hooks here');
+    expect(atlas.customShader('no hooks here', true)).toBe('no hooks here');
   });
 });

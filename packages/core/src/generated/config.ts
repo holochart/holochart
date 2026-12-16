@@ -26,6 +26,12 @@ export type Config = {
    */
   displayModeBar?: 'hover' | true | false;
   /**
+   * Show the Share button for copying a chart URL, opening the Holochart playground, and exporting images.
+   *
+   * @defaultValue `false`
+   */
+  shareable?: boolean;
+  /**
    * Names of default modebar buttons to remove.
    *
    * @defaultValue `[]`
@@ -77,7 +83,7 @@ export type Config = {
    */
   doubleClickDelay?: number;
   /**
-   * Enable annotation-position, arrow-tail and shape editing. Other editing is not implemented; see `edits`.
+   * Enable interactive edits. Set individual flags under `edits` to opt out.
    *
    * @defaultValue `false`
    */
@@ -153,7 +159,7 @@ export type Config = {
    */
   offscreen?: 'release' | 'pause' | 'draw';
   /**
-   * Default execution preference for traces with worker support: graph layout, histogram/contour grids, isosurface/volume preparation, streamtube integration and scatter interaction indexes. `auto` switches on above each algorithm’s data-size threshold; other traces remain on the main thread. Whatever the setting, the hover index of a scatter trace of 1,000,000 points or more is built in a worker on first hover (in slices on the main thread where no worker can be created).
+   * Default execution preference for traces with worker support: graph layout, histogram/contour grids, isosurface/volume preparation, streamtube integration and scatter interaction indexes. `auto` switches on above each algorithm’s data-size threshold; other traces remain on the main thread. When this setting is omitted, the 2D graph trace uses its own `auto` default. Whatever the setting, the hover index of a scatter trace of 1,000,000 points or more is built in a worker on first hover (in slices on the main thread where no worker can be created).
    *
    * @defaultValue `false`
    */
@@ -180,6 +186,18 @@ export type Config = {
    * @defaultValue `false`
    */
   debug?: boolean;
+  /**
+   * Treat the figure as untrusted input, such as one a model wrote: check figure-supplied URLs against `allowedOrigins`, remove links in text and custom modebar icons, and limit trace count, array and string lengths and nesting. Set it after any config that came with the figure, so the figure cannot turn it off.
+   *
+   * @defaultValue `false`
+   */
+  untrusted?: boolean;
+  /**
+   * With `untrusted`: origins Holochart can load figure images, 3D textures and custom map data from (`'https://cdn.example.com'`, or `'self'` for the page's own). `data:` URLs need no entry.
+   *
+   * @defaultValue `[]`
+   */
+  allowedOrigins?: readonly string[];
 };
 
 /**
@@ -199,37 +217,37 @@ export interface ConfigEdits {
    */
   annotationTail?: boolean;
   /**
-   * Compatibility only: accepted and ignored. Annotation text editing is not implemented.
+   * Edit annotation text in place.
    *
    * @defaultValue `false`
    */
   annotationText?: boolean;
   /**
-   * Compatibility only: accepted and ignored. Axis title editing is not implemented.
+   * Edit Cartesian axis titles in place.
    *
    * @defaultValue `false`
    */
   axisTitleText?: boolean;
   /**
-   * Compatibility only: accepted and ignored. Colorbar dragging is not implemented.
+   * Move colorbars with the pointer or arrow keys.
    *
    * @defaultValue `false`
    */
   colorbarPosition?: boolean;
   /**
-   * Compatibility only: accepted and ignored. Colorbar title editing is not implemented.
+   * Edit colorbar titles in place.
    *
    * @defaultValue `false`
    */
   colorbarTitleText?: boolean;
   /**
-   * Compatibility only: accepted and ignored. Legend dragging is not implemented.
+   * Move legends with the pointer or arrow keys.
    *
    * @defaultValue `false`
    */
   legendPosition?: boolean;
   /**
-   * Compatibility only: accepted and ignored. Legend trace-name editing is not implemented.
+   * Edit trace names and titles in the legend.
    *
    * @defaultValue `false`
    */
@@ -241,7 +259,7 @@ export interface ConfigEdits {
    */
   shapePosition?: boolean;
   /**
-   * Compatibility only: accepted and ignored. Figure title editing is not implemented.
+   * Edit the figure title in place.
    *
    * @defaultValue `false`
    */

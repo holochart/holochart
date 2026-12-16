@@ -15,6 +15,7 @@
  * The formatter is shared: trace packages use {@link formatTemplate} for `texttemplate`.
  */
 import {
+  isArrayLike as isArrayLikeValue,
   dateToMs,
   formatDateLabel,
   formatNumber,
@@ -60,11 +61,8 @@ export interface TemplateOptions {
   readonly locale?: Locale;
 }
 
-const VARIABLE = /%\{([^}]*)\}/g;
-
-function isArrayLikeValue(v: unknown): v is ArrayLike<unknown> {
-  return Array.isArray(v) || (ArrayBuffer.isView(v) && !(v instanceof DataView));
-}
+// `[^{}]`, not `[^}]`: an unclosed `%{` would otherwise rescan the rest of the text from each one.
+const VARIABLE = /%\{([^{}]*)\}/g;
 
 function segments(path: string): readonly PathSegment[] | undefined {
   try {
@@ -186,7 +184,14 @@ export function formatTemplate(
  * @experimental
  */
 export function splitExtra(text: string): { text: string; extra: string | undefined } {
-  const m = /<extra>([\s\S]*?)<\/extra>/i.exec(text);
-  if (!m) return { text, extra: undefined };
-  return { text: text.slice(0, m.index) + text.slice(m.index + m[0].length), extra: m[1] ?? '' };
+  // Two searches, not `/<extra>([\s\S]*?)<\/extra>/`: that rescans to the end from every
+  // unclosed `<extra>`. If the first `<extra>` has no closing tag after it, no later one has.
+  const open = /<extra>/i.exec(text);
+  const rest = open ? text.slice(open.index + 7) : '';
+  const close = /<\/extra>/i.exec(rest);
+  if (!open || !close) return { text, extra: undefined };
+  return {
+    text: text.slice(0, open.index) + rest.slice(close.index + 8),
+    extra: rest.slice(0, close.index),
+  };
 }

@@ -117,8 +117,10 @@ describe('layout.effects', () => {
   });
 
   it('gives the 2.5D view ambient occlusion, and takes it away again', async () => {
-    const c = await draw({ view3d: { enabled: true }, effects: { preset: 'presentation' } });
+    const c = await draw({ effects: { preset: 'presentation' } });
     const vp = c.subplots.get('xy')!.viewport;
+    expect(vp.pass).toBeNull();
+    await c.relayout({ 'view3d.enabled': true });
     expect(vp.pass).not.toBeNull();
     // Flat subplots have no pass.
     await c.relayout({ 'view3d.enabled': false });

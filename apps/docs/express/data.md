@@ -52,6 +52,19 @@ hx.scatter(null, {
 With `null` (or `undefined`) as the data, every column comes from arrays. A name that is not a
 column throws, listing the columns there are; an array of the wrong length throws too.
 
+## Wide-form input
+
+Pass a list of column names as `x` or `y` to plot those columns as series, without reshaping the
+table. For example, `hx.bar(medals, { x: 'nation', y: ['gold', 'silver', 'bronze'] })` plots
+one bar series per medal. Use `labels.value` for the combined value axis and `labels.variable`
+for the series label. The columns on one wide axis must have the same data type.
+
+This works in `scatter`, `line`, `area`, `bar`, `funnel`, `histogram`, `box`, `violin`,
+`strip`, `densityHeatmap` and `densityContour`. A list is treated as column names only if
+every member names a column in the table. Other arrays still provide inline values.
+
+<Example id="express/wide-form" :height="400" />
+
 ## Arrow tables
 
 Pass an [Apache Arrow](https://arrow.apache.org/docs/js/) `Table` as it is. Express reads it

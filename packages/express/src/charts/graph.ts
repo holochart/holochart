@@ -12,7 +12,7 @@
  */
 import { isPlainObject } from '@mk7s/holochart-core';
 import type { Chart } from '@mk7s/holochart-runtime';
-import { prepare, type Args } from '../core/args.ts';
+import { formatVariable, prepare, type Args } from '../core/args.ts';
 import { colorscaleAttributes } from '../core/engine.ts';
 import { groupValue, valueText } from '../core/labels.ts';
 import { expressFunction } from '../core/render.ts';
@@ -408,7 +408,7 @@ function hover(args: Args, values: (column: string) => unknown[], count: number)
       const v = variable ?? at(column ?? '');
       lines.set(
         label ?? args.label(column ?? ''),
-        typeof how === 'string' ? v.replace('}', `${how}}`) : v,
+        typeof how === 'string' ? formatVariable(v, how) : v,
       );
     },
     /** Write `customdata` and `hovertemplate` on the container. */

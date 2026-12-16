@@ -15,8 +15,6 @@ export interface CardMetrics {
   /** Body text. */
   readonly font: number;
   readonly lineHeight: number;
-  /** The id at the top left. */
-  readonly idFont: number;
   /** Kind tag, badge and edge labels. */
   readonly tinyFont: number;
   readonly tinyLineHeight: number;
@@ -27,15 +25,17 @@ export interface CardMetrics {
   readonly headHeight: number;
   /** Space above the body, the detail line, the link row, the note and the progress bar. */
   readonly textGap: number;
-  readonly detailGap: number;
-  readonly rowGap: number;
-  readonly progressHeight: number;
-  /** The note's bar and the space after it. */
-  readonly noteBar: number;
-  readonly noteIndent: number;
-  /** Lines a note keeps before it is cut with an ellipsis. */
-  readonly noteLines: number;
 }
+
+/** Fixed spacing shared by browser CSS and the image painter. */
+export const CARD_SPACING = {
+  detailGap: 4,
+  rowGap: 6,
+  progressHeight: 3,
+  noteBar: 2,
+  noteIndent: 9,
+  noteLines: 2,
+} as const;
 
 export function cardMetrics(width: number, padding: number, font: number): CardMetrics {
   const tinyFont = Math.max(8, Math.round(font * 0.77));
@@ -45,19 +45,12 @@ export function cardMetrics(width: number, padding: number, font: number): CardM
     padding,
     font,
     lineHeight: Math.round(font * 1.6 * 10) / 10,
-    idFont: font,
     tinyFont,
     tinyLineHeight: Math.round(tinyFont * 1.3),
     smallFont,
     smallLineHeight: Math.round(smallFont * 1.4 * 10) / 10,
     headHeight: Math.round(font * 1.25),
     textGap: Math.round(font * 0.6),
-    detailGap: 4,
-    rowGap: 6,
-    progressHeight: 3,
-    noteBar: 2,
-    noteIndent: 9,
-    noteLines: 2,
   };
 }
 

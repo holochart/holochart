@@ -23,6 +23,7 @@ import { sayer, SUMMARY_TEMPLATES } from '../../packages/runtime/src/a11y/summar
 import { announce, KEYBOARD_TEMPLATES } from '../../packages/runtime/src/fx/keyboard.ts';
 import { sceneModebarButtons } from '../../packages/traces-3d/src/scene/modebar.ts';
 import * as geo from '../../packages/traces-geo/src/a11y.ts';
+import { geoModebarButtons } from '../../packages/traces-geo/src/geo/modebar.ts';
 import * as graph from '../../packages/traces-graph/src/a11y.ts';
 import * as hier from '../../packages/traces-hier/src/a11y.ts';
 import * as stats from '../../packages/traces-stats/src/a11y.ts';
@@ -76,13 +77,14 @@ const KEYBOARD_HINT = 'Chart data: arrow keys move between points, + and - zoom'
 
 /**
  * Every UI string a chart looks up in its locale's dictionary (`localize`, `locale._`): modebar
- * titles (2D, drawing and 3D), the default trace name, the hover labels of box, violin, OHLC and
+ * titles (2D, drawing, 3D and geo), the default trace name, the hover labels of box, violin, OHLC and
  * candlestick, and the two accessibility labels.
  */
 const LABELS: readonly string[] = [
   ...new Set([
     ...MODEBAR_BUILTIN_BUTTONS.map((name) => modebarBuiltinButton(name).title),
     ...sceneModebarButtons.flat().map((button) => button.title),
+    ...geoModebarButtons.flat().map((button) => button.title),
     'trace',
     ...Object.values(STAT_LABELS),
     'mean ± σ:',

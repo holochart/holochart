@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { events, openInteraction, waitForEvent } from './helpers.ts';
+import { anchor, press, tabIntoChart, trackAnchors } from './keyboard-helpers.ts';
 
 /**
  * `bar3d` hover on `_dev/interaction-bar3d` (plan E14.9, E20.4): per bar, the label shows the
@@ -113,4 +114,19 @@ test('a tube line hovers the point it was built around', async ({ page }) => {
   await expect(labels(page)).toHaveCount(1);
   const hover = await waitForEvent(page, 'hover');
   expect(hover.payload.points).toMatchObject([{ curveNumber: 4, pointNumber: 2, x: 2 }]);
+});
+
+test('keyboard stops follow bars and share the pointer hover text and anchor', async ({ page }) => {
+  await trackAnchors(page);
+  await tabIntoChart(page);
+  expect(await press(page, 'ArrowRight')).toBe('bars: x: a, y: p, z: 3, point 1 of 3.');
+  expect(await press(page, 'ArrowRight')).toBe('bars: x: b, y: p, z: 4, base: 2, point 2 of 3.');
+  await expect(labels(page)).toContainText('base: 2');
+  const actual = await anchor(page);
+  const top = await aim(page, 0, 1, 0, 6);
+  expect(actual.x).toBeCloseTo(top.x);
+  expect(actual.y).toBeCloseTo(top.y);
+  expect(await press(page, 'PageDown')).toBe('lower: x: a, y: p, z: 3, one, point 1 of 3.');
+  expect(await press(page, 'PageDown')).toBe('upper: x: a, y: p, z: 1, base: 3, point 1 of 3.');
+  expect(await press(page, 'PageDown')).toBe('template: a/p: 3 from 1 to 4 ta, point 1 of 3.');
 });

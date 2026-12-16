@@ -8,13 +8,27 @@ const CLIENT = "import('../worker/client.ts')";
  * client is a file beside the script, and it gets the script's own shared worker and signal, so
  * one worker serves both (and `setBasicWorkerUrl` reaches it).
  */
-const BOUNDARIES: readonly { file: RegExp; call: string; args: string; imports: string }[] = [
+const BOUNDARIES: readonly {
+  file: RegExp;
+  client?: string;
+  call: string;
+  args: string;
+  imports: string;
+}[] = [
   {
     // Interaction preparation (`config.worker`).
     file: /[\\/]traces-basic[\\/]src[\\/]scatter[\\/]preparation\.ts$/,
     call: 'spatialInWorker({ x, y, markerSize, length }, work.signal)',
     args: 'spatialInWorker({ x, y, markerSize, length }, work.signal, sharedBasicWorker(createBasicWorker), prepareBasicSignal)',
     imports: "import { sharedBasicWorker } from '../worker/shared.ts';\n",
+  },
+  {
+    // Generic renderer 2D picks in the full chart bundle.
+    file: /[\\/]traces-basic[\\/]src[\\/]worker[\\/]picker\.ts$/,
+    client: "import('./client.ts')",
+    call: 'spatialInWorker({ x, y, markerSize, length }, signal)',
+    args: 'spatialInWorker({ x, y, markerSize, length }, signal, sharedBasicWorker(createBasicWorker), prepareBasicSignal)',
+    imports: "import { sharedBasicWorker, prepareBasicSignal } from './shared.ts';\n",
   },
   {
     // The hover index of 1M+ point traces, whatever `config.worker` says (ADR-031).
@@ -33,14 +47,15 @@ export function basicScriptWorkerPlugin() {
     transform(code: string, id: string) {
       const boundary = BOUNDARIES.find((b) => b.file.test(id));
       if (!boundary) return undefined;
-      if (!code.includes(CLIENT) || !code.includes(boundary.call))
+      const client = boundary.client ?? CLIENT;
+      if (!code.includes(client) || !code.includes(boundary.call))
         throw new Error(`basic calc dynamic import changed in ${id}`);
       rewritten.add(boundary.file);
       return (
         boundary.imports +
         `import { scriptAssetURL } from '${SCRIPT_ASSET_BASE}';\n` +
         code
-          .replace(CLIENT, "import(scriptAssetURL('./holochart-basic-calc.js'))")
+          .replace(client, "import(scriptAssetURL('./holochart-basic-calc.js'))")
           .replace('{ spatialInWorker }', '{ spatialInWorker, createBasicWorker }')
           .replace(boundary.call, boundary.args)
       );

@@ -1,9 +1,11 @@
+/// <reference types="node" />
+import assert from 'node:assert/strict';
 import { describe, expect, it } from 'vitest';
 import {
   createPooledCalcHandler as createCalcHandler,
   type CalcTaskResponse,
 } from '@mk7s/holochart-runtime/worker';
-import { histogramTasks } from './task.ts';
+import { histogramTasks, type HistogramResult } from './task.ts';
 import { histogramInput } from './input.ts';
 import { fixture, samples } from './__testing__/fixture.ts';
 import { calcHistogram2d } from '../histogram2d/calc.ts';
@@ -31,19 +33,22 @@ describe('statistical calc scratch reuse', () => {
       const input = histogramInput(trace, ctx);
       const before = structuredClone(input);
       await handler.handle({ type: 'calc', id: round + 1, task: 'histogram2d', input });
-      expect(input).toEqual(before);
-      expect(responses.at(-1)).toMatchObject({
-        type: 'done',
-        result: { calc: calcHistogram2d(trace, ctx) },
-      });
+      // Native deep comparison checks the typed-array data without visiting each element in JS.
+      assert.deepEqual(input, before);
+      const response = responses.at(-1);
+      assert(response?.type === 'done');
+      const calc = calcHistogram2d(trace, ctx);
+      assert.deepEqual((response.result as HistogramResult).calc, calc);
       expect(handler.buffers.borrowedArrays).toBe(0);
       if (round === 0) {
         allocated = handler.buffers.allocations;
-        firstCalc = calcHistogram2d(trace, ctx);
+        firstCalc = calc;
       } else expect(handler.buffers.allocations).toBe(allocated);
     }
     expect(handler.buffers.reuses).toBe(allocated * 49);
-    expect(responses[0]).toMatchObject({ result: { calc: firstCalc } });
+    const first = responses[0];
+    assert(first?.type === 'done');
+    assert.deepEqual((first.result as HistogramResult).calc, firstCalc);
     handler.dispose();
     expect(handler.buffers.cachedBytes).toBe(0);
   });

@@ -7,14 +7,14 @@
  * opaque, its most opaque sample. It snaps to the nearest grid point, labelled like isosurfaces
  * (`x`, `y`, `z`, `value: …`). The ray ignores other traces in front of the volume.
  */
-import type { FullTrace } from '@mk7s/holochart-core';
+import type { FullLayout, FullTrace } from '@mk7s/holochart-core';
 import type { HoverContext, HoverPoint, HoverQuery } from '@mk7s/holochart-runtime';
 import { sceneFor } from '../scene/scene.ts';
 import { sceneClip, sceneHovers, sceneRay } from '../surface/hover.ts';
 import type { Ray } from '../surface/pick.ts';
 import type { IsoCalc } from '../isosurface/calc.ts';
-import { gridIndex, type IsoGrid } from '../isosurface/grid.ts';
-import { isoGridHoverPoint } from '../isosurface/hover.ts';
+import { gridCoordinate, gridIndex, type IsoGrid } from '../isosurface/grid.ts';
+import { depthHoverItems, isoGridHoverPoint, isoMeshHoverItems } from '../isosurface/hover.ts';
 import { transferAt, type TransferSpec } from './transfer.ts';
 import type { Vec3 } from '@mk7s/holochart-render';
 
@@ -138,6 +138,36 @@ export function rayMarchHit(
 
 /** Hover specs of the ray-marched volumes drawn, by calc (set by the view). */
 export const RAYMARCH_HOVER = new WeakMap<IsoCalc, RayMarchHoverSpec>();
+
+/** One contributing voxel per depth plane, or the drawn mesh's samples for stacked volumes. */
+export function volumeHoverItems(calc: IsoCalc, trace: FullTrace, fullLayout: FullLayout) {
+  if (trace['render'] !== 'raymarch') return isoMeshHoverItems(calc, trace, fullLayout);
+  const { grid } = calc;
+  const spec = RAYMARCH_HOVER.get(calc);
+  const byDepth = new Array<Vec3 | undefined>(grid.zs.length);
+  const nx = grid.xs.length;
+  const plane = nx * grid.ys.length;
+  if (spec && spec.transfer.opacity > 0) {
+    const lo = Math.min(spec.isomin, spec.isomax);
+    const hi = Math.max(spec.isomin, spec.isomax);
+    for (let k = 0; k < byDepth.length; k++) {
+      for (let q = 0; q < plane; q++) {
+        const i = q % nx;
+        const j = (q - i) / nx;
+        const v = grid.value[gridIndex(grid, i, j, k)]!;
+        if (v >= lo && v <= hi && transferAt(spec.transfer, v)[3] > 0) {
+          byDepth[k] = [
+            gridCoordinate(grid, 0, i),
+            gridCoordinate(grid, 1, j),
+            gridCoordinate(grid, 2, k),
+          ];
+          break;
+        }
+      }
+    }
+  }
+  return depthHoverItems(byDepth, calc, trace, fullLayout);
+}
 
 /** The `hoverPoints` of a ray-marched volume. */
 export function rayMarchHoverPoints(

@@ -10,6 +10,7 @@ import {
 import { FloatType, HalfFloatType, UnsignedByteType } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { calcScatter, type ScatterCalc } from './calc.ts';
+import { DENSITY_PAGE_THRESHOLD } from './density-loader.ts';
 import {
   DensityPrimitive,
   densityEncoding,
@@ -63,7 +64,7 @@ function plotContext(trace: FullTrace, calc: ScatterCalc, range: [number, number
       offsetX: -range[0] * scale,
       offsetY: -range[0] * scale,
     },
-    viewport: {} as Viewport,
+    viewport: { size: { width: 400, height: 400, pixelRatio: 2 } } as Viewport,
     primitives: { resources: createResourceManager(), invalidate: vi.fn() },
     add: (p) => {
       added.push(p as Primitive<unknown>);
@@ -193,6 +194,92 @@ describe('scatter view with marker.aggregate (V3-S1)', () => {
     expect(density!.current.positions.count).toBe(10_000);
     expect(markersOf(added)).toBeUndefined();
     expect(ctx.invalidate).toHaveBeenCalled();
+  });
+
+  it('reports the device-pixel bin count and underlying rows when hovering density', async () => {
+    const trace = traceOf({
+      mode: 'markers',
+      marker: { aggregate: 'density' },
+      x: [0.5002, 0.5009, 0.5013],
+      y: [0.4403, 0.4403, 0.4403],
+    });
+    const calc = calcScatter(trace, calcCtx);
+    const { ctx, added } = plotContext(trace, calc, [0, 1]);
+    scatter.plot!.create(ctx);
+    await Promise.all(waiting(added));
+    const query = {
+      px: 200.2,
+      py: 176.12,
+      xl: 0.5005,
+      yl: 0.4403,
+      mode: 'closest',
+      distance: 20,
+    } as const;
+    const hover = scatter.hoverPoints!;
+    expect(hover(calc, trace, query, ctx)).toMatchObject([
+      {
+        pointIndex: 0,
+        pointIndices: [0, 1],
+        selects: [0, 1],
+        hoverText: '2 points',
+        fields: { count: 2 },
+      },
+    ]);
+    expect(hover(calc, trace, { ...query, px: 200.7 }, ctx)).toMatchObject([
+      { pointIndices: [2], hoverText: '1 point', fields: { count: 1 } },
+    ]);
+    expect(hover(calc, trace, { ...query, px: 201.2 }, ctx)).toEqual([]);
+  });
+
+  it('counts crowded bins without exposing an unbounded click selection', async () => {
+    const length = 40_000;
+    const trace = traceOf({
+      mode: 'markers',
+      marker: { aggregate: 'density' },
+      x: new Float64Array(length).fill(0.5002),
+      y: new Float64Array(length).fill(0.4403),
+    });
+    const calc = calcScatter(trace, calcCtx);
+    const { ctx, added } = plotContext(trace, calc, [0, 1]);
+    scatter.plot!.create(ctx);
+    await Promise.all(waiting(added));
+    const query = {
+      px: 200.2,
+      py: 176.12,
+      xl: 0.5005,
+      yl: 0.4403,
+      mode: 'closest',
+      distance: 20,
+    } as const;
+    const [point] = scatter.hoverPoints!(calc, trace, query, ctx);
+    expect(point).toMatchObject({ pointIndex: 0, fields: { count: length }, selects: [] });
+    expect(point?.pointIndices).toBeUndefined();
+  });
+
+  it('labels a saturated GPU bin with its count limit and grid cell', async () => {
+    const trace = traceOf({ ...square(4), marker: { aggregate: 'density' } });
+    const calc = { ...calcScatter(trace, calcCtx), length: DENSITY_PAGE_THRESHOLD + 1 };
+    const { ctx, added } = plotContext(trace, calc, [0, 1]);
+    scatter.plot!.create(ctx);
+    await Promise.all(waiting(added));
+    const sample = vi
+      .spyOn(densityOf(added)!, 'sample')
+      .mockReturnValue({ count: 255, limited: true });
+    const refreshHover = vi.fn();
+    const query = {
+      px: 200.2,
+      py: 176.12,
+      cx: 220.2,
+      cy: 203.88,
+      xl: 0.5005,
+      yl: 0.4403,
+      mode: 'closest',
+      distance: 20,
+    } as const;
+    expect(scatter.hoverPoints!(calc, trace, query, { ...ctx, refreshHover })).toMatchObject([
+      { cell: [352, 400], fields: { count: 255, countLimited: true }, hoverText: '≥255 points' },
+    ]);
+    expect(sample).toHaveBeenCalledWith(400, 352, refreshHover);
   });
 
   it("switches 'auto' to markers when zooming in and back when zooming out", async () => {

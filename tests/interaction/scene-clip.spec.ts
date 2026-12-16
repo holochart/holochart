@@ -28,12 +28,7 @@ for (const family of [
 ]) {
   test(`${family}: fragments and picks respect fixed/reversed axis bounds after relayout`, async ({
     page,
-    browserName,
   }) => {
-    test.fixme(
-      browserName === 'webkit' && !['text', 'errors', 'surface'].includes(family),
-      'W2: a GPU pick blanks the presented 3D canvas on Linux WebKit',
-    );
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto('/?example=_dev/interaction-scene-clip&size=meta');
@@ -130,12 +125,7 @@ for (const family of ['sprite', 'sphere']) {
   });
   test(`${family}: sorted translucent clipping survives viewport resize and camera changes`, async ({
     page,
-    browserName,
   }) => {
-    test.fixme(
-      browserName === 'webkit',
-      'W2: a GPU pick blanks the presented 3D canvas on Linux WebKit',
-    );
     await page.goto('/?example=_dev/interaction-scene-clip&size=meta');
     await page.waitForFunction(() =>
       Boolean((window as unknown as { __sceneClip?: Hook }).__sceneClip),

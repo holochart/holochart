@@ -232,7 +232,7 @@ createChart(el, {
 ```
 
 or host the fallback data yourself with `configureText({ unicodeFontsURL })` from
-`@mk7s/holochart-render`. Font files must be TTF, OTF or WOFF (not WOFF2). The font parser applies
+`@mk7s/holochart`. Font files must be TTF, OTF or WOFF (not WOFF2). The font parser applies
 the joining forms and ligatures Arabic needs but skips some contextual lookups and mark
 positioning, so fonts that rely on those for diacritics may place them less precisely than a
 browser.

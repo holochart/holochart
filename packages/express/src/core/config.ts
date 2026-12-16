@@ -51,7 +51,7 @@ export type Grouper =
   | { readonly variable: 'dash'; readonly path: string }
   | { readonly variable: 'symbol'; readonly path: string }
   | { readonly variable: 'pattern'; readonly path: string }
-  | { readonly variable: 'animationFrame' | 'facetRow' | 'facetCol' | 'lineGroup' };
+  | { readonly variable: 'animationFrame' | 'facetRow' | 'facetCol' | 'lineGroup' | 'wideSeries' };
 
 /** Histogram aggregation, for axis titles and hover labels (px's `get_decorated_label`). */
 export interface Aggregation {

@@ -332,6 +332,60 @@ test.afterEach(() => {
   expect(problems.filter((p) => !expected.some((re) => re.test(p)))).toEqual([]);
 });
 
+test('scattergeo arrows point along the incoming course and restart after gaps', async ({
+  page,
+}) => {
+  await open(page, 'world');
+  await callChart(page, 'react', {
+    data: [
+      {
+        type: 'scattergeo',
+        mode: 'markers',
+        lon: [0, 30, 30, null, -45],
+        lat: [0, 0, 25, null, 0],
+        marker: { symbol: 'arrow', angleref: 'previous', size: 28, color: '#e900a0' },
+      },
+    ],
+    layout: { width: 640, height: 400, geo: { fitbounds: false } },
+  });
+  const pink = [233, 0, 160];
+  const first = await at(page, [0, 0]);
+  const east = await at(page, [30, 0]);
+  const north = await at(page, [30, 25]);
+  const afterGap = await at(page, [-45, 0]);
+  await expectColor(page, { x: east.x - 7, y: east.y }, pink);
+  await expectColor(page, { x: north.x, y: north.y + 7 }, pink);
+  await expectColor(page, { x: east.x + 7, y: east.y }, pink, false);
+  await expectColor(page, { x: north.x, y: north.y - 7 }, pink, false);
+  await expectColor(page, { x: first.x, y: first.y + 7 }, pink, false);
+  await expectColor(page, { x: afterGap.x, y: afterGap.y + 7 }, pink, false);
+});
+
+test('scattergeo marker standoff keeps a fixed pixel distance while zooming', async ({ page }) => {
+  await open(page, 'world');
+  await callChart(page, 'react', {
+    data: [
+      {
+        type: 'scattergeo',
+        mode: 'markers',
+        lon: [0],
+        lat: [0],
+        marker: { symbol: 'arrow', size: 28, standoff: 14, color: '#e900a0' },
+      },
+    ],
+    layout: { width: 640, height: 400, geo: { fitbounds: false } },
+  });
+  const pink = [233, 0, 160];
+  const checkOffset = async () => {
+    const point = await at(page, [0, 0]);
+    await expectColor(page, { x: point.x, y: point.y + 21 }, pink);
+    await expectColor(page, { x: point.x, y: point.y + 7 }, pink, false);
+  };
+  await checkOffset();
+  await callChart(page, 'relayout', { 'geo.projection.scale': 1.5 });
+  await checkOffset();
+});
+
 test.describe('hover and click', () => {
   test.beforeEach(async ({ page }) => {
     await open(page, 'world');
@@ -718,6 +772,29 @@ test('a globe: double-click turns it back to the first view', async ({ page }) =
   await expect(visibleLabel(page)).toContainText('a0');
   await park(page);
   await expectColor(page, first, RED);
+});
+
+test('modebar: zoom in, zoom out and reset apply to both geo subplots', async ({ page }) => {
+  await open(page, 'two', { modebar: '1' });
+  const first = await view(page);
+  const second = await view(page, 'geo2');
+  const click = async (name: string) => {
+    await events(page, true);
+    await page.locator(`button[data-button="${name}"]`).click();
+    return (await waitForEvent(page, 'relayout')).payload;
+  };
+  const closer = await click('zoomInGeo');
+  expect(closer['geo.projection.scale']).toBeCloseTo(first.scale * 1.25);
+  expect(closer['geo2.projection.scale']).toBeCloseTo(second.scale * 1.25);
+  const farther = await click('zoomOutGeo');
+  expect(farther['geo.projection.scale']).toBeCloseTo(first.scale);
+  expect(farther['geo2.projection.scale']).toBeCloseTo(second.scale);
+
+  await click('zoomInGeo');
+  const reset = await click('resetGeo');
+  expect(reset).toMatchObject({ 'geo.fitbounds': false, 'geo2.fitbounds': false });
+  await expect.poll(async () => (await view(page)).scale).toBeCloseTo(first.scale);
+  await expect.poll(async () => (await view(page, 'geo2')).scale).toBeCloseTo(second.scale);
 });
 
 test.describe('globe3d', () => {
@@ -1865,6 +1942,7 @@ test.describe('context loss', () => {
     __interaction: {
       chart: {
         on(name: string, fn: () => void): void;
+        destroy(): void;
         three: {
           root: { contextLost: boolean };
           renderer: { getContext(): WebGL2RenderingContext };
@@ -1916,13 +1994,7 @@ test.describe('context loss', () => {
   for (const [variant, query, where] of CASES) {
     test(`${variant} on ${where}: the map is drawn again after a restore, and works`, async ({
       page,
-      browserName,
     }) => {
-      // The 3D variants rebuild no fill geometry on a drag, so they log nothing.
-      test.fixme(
-        browserName === 'webkit' && !variant.endsWith('3d'),
-        'W3: deletes of buffers from the lost context after a restore log errors on WebKit',
-      );
       test.setTimeout(180_000);
       // The browser reports the loss and the restore on the console; nothing else may.
       expected.push(/Context (was )?(Lost|Restored)/i);
@@ -1993,8 +2065,18 @@ test.describe('context loss', () => {
       await wheelBurst(page, await at(page, SAHARA), -100, 2);
       await oneRelayout(page);
       expect((await view(page)).scale).toBeGreaterThan(scale);
+      await page.evaluate(() => (window as unknown as LossWindow).__interaction.chart.destroy());
+      await expect(page.locator('canvas')).toHaveCount(0);
     });
   }
+
+  test('destroys a geo chart after context restore without resource errors', async ({ page }) => {
+    expected.push(/Context (was )?(Lost|Restored)/i);
+    await open(page, 'choro', { shared: '1' });
+    await loseAndRestore(page);
+    await page.evaluate(() => (window as unknown as LossWindow).__interaction.chart.destroy());
+    await expect(page.locator('canvas')).toHaveCount(0);
+  });
 });
 
 test.describe('touch', () => {

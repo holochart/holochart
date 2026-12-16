@@ -5,8 +5,8 @@ import type { ExampleHandle, ExampleMeta } from '../_lib/types.ts';
 /**
  * `marker.aggregate: 'auto'` (V3-S1): three million points drawn as a per-pixel count, binned on
  * the GPU and coloured on a log scale, so the chart pans and zooms at full frame rate. Zoom into a
- * cluster and the trace switches to markers once there are fewer points than pixels; hover finds
- * individual points either way.
+ * cluster and the trace switches to markers once there are fewer points than pixels. Hover shows
+ * the count of the pixel under the pointer in the density view and individual points after zooming.
  */
 export const meta: ExampleMeta = {
   title: 'Scatter: three million points as density',
@@ -47,7 +47,6 @@ export function run(el: HTMLElement): ExampleHandle {
         name: '3M points',
         ...points(COUNT),
         marker: { aggregate: 'auto', colorscale: 'Viridis', color: '#21918c', size: 4 },
-        hovertemplate: '(%{x:.2f}, %{y:.2f})<extra></extra>',
       },
     ],
     layout: {

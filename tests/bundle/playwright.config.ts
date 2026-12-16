@@ -21,7 +21,9 @@ export default defineConfig({
   timeout: 30_000,
   forbidOnly: CI,
   retries: 0,
-  reporter: CI ? [['list'], ['github']] : [['list']],
+  reporter: CI
+    ? [['list'], ['github'], ['../flaky/playwright-reporter.ts']]
+    : [['list'], ['../flaky/playwright-reporter.ts']],
   projects: [
     browserProject([
       '--use-gl=angle',

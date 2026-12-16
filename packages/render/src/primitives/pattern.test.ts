@@ -106,8 +106,9 @@ describe('pattern tile geometry (Plotly Drawing.pattern)', () => {
           // tile corners, which only approximates the solidity.
           if (shape === 7 && solidity > Math.PI / 4) return true;
           // Four tiles (diagonal tiles are size·√2 wide, but any window of whole line periods
-          // averages the same).
-          const mean = meanCoverage(shape, size, solidity, 4 * size);
+          // averages the same). An odd grid samples different phases on successive tiles
+          // instead of missing the same thin hatch in all four tiles.
+          const mean = meanCoverage(shape, size, solidity, 4 * size, 161);
           return Math.abs(mean - solidity) < 0.03;
         },
       ),

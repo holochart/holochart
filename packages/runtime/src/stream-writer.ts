@@ -9,16 +9,16 @@
  *   resolves. A source that sends 10 000 messages a second costs one upload per frame.
  * - **A ring buffer.** `maxPoints` keeps the last points of every column (`extendTraces`'
  *   rolling window); streaming-aware traces (scatter, candlestick, OHLC) upload only the ends.
- * - **Axes that follow.** `window` slides the x range to the last `window` units of x (ms on date
- *   axes) with every append, in the same pipeline run, so the range and the data never disagree for
- *   a frame. Without it the axes autorange as usual.
+ * - **Axes that follow.** `window` slides x, and `windows` sets x and y separately. Each axis can
+ *   slide to the latest point or grow to include each batch, in the same frame as the append.
  * - **Sources.** {@link TraceStream.pipe} reads an async iterable, a `WebSocket` or an
  *   `EventSource` (messages parsed as JSON by default), and stops on `close()`.
  * - **Live announcements.** `announce` adds a polite live region that reports the newest point at
  *   most every `interval` ms (15 s by default), so a screen reader is told the stream moves without
  *   being flooded. The chart's own description is throttled separately (`a11y/mirror.ts`).
  */
-import type { Chart } from './chart.ts';
+import { exportChartState, type Chart } from './chart.ts';
+import type { ChartDescription } from './a11y/describe.ts';
 import { VISUALLY_HIDDEN } from './a11y/text.ts';
 
 /** One point: attribute string → value (`{ x, y }`, `{ x, open, high, low, close }`, …). */
@@ -31,11 +31,14 @@ export type StreamColumns = Readonly<Record<string, ArrayLike<unknown>>>;
 export interface TraceStreamOptions {
   /** Keep only the last this many points (a rolling window). Default: keep everything. */
   maxPoints?: number;
-  /**
-   * Slide the x axis to show the last `window` units of x after every append (ms on a date axis).
-   * Default: leave the range alone (it autoranges unless the layout fixes it).
-   */
+  /** Slide x to the newest sample with this numeric width (ms on date axes). */
   window?: number;
+  /**
+   * Follow appends on x and/or y with a numeric width (ms on date axes, linearized units
+   * on other scales) or `'grow'` to keep the current extent and include each batch.
+   * `windows.x` takes precedence over `window`. Omitted axes keep their usual layout behavior.
+   */
+  windows?: { x?: number | 'grow'; y?: number | 'grow' };
   /**
    * Announce the newest point in a polite live region, at most once per `interval` ms (default
    * 15 000). `true` uses the default; `format` turns a point into the announced text.
@@ -86,6 +89,8 @@ export interface TraceStream {
   write(points: readonly StreamPoint[] | StreamColumns): void;
   /** Append what is buffered now; resolves once it is drawn. */
   flush(): Promise<Chart>;
+  /** Flush buffered samples and refresh the chart's accessible summary immediately. */
+  refreshSummary(): Promise<ChartDescription | undefined>;
   /**
    * Read points from an async iterable, a `WebSocket` or an `EventSource`. Every message goes
    * through `parse` (by default JSON for strings, objects as they are).
@@ -229,7 +234,7 @@ export function streamTrace(
     pending = 0;
     const append = chart.extendTraces(update, [index], options.maxPoints);
     // Same tick: the range change joins the append's pipeline run (one frame, never out of step).
-    const range = followRange(chart, index, options.window, newest);
+    const range = followRange(chart, index, options, update);
     if (range) void chart.relayout(range).catch(() => undefined);
     inFlight = append.then(
       (c) => {
@@ -270,6 +275,12 @@ export function streamTrace(
       request();
     },
     flush: () => send(),
+    async refreshSummary() {
+      await send();
+      const description = await chart.describe();
+      if (description) exportChartState(chart)?.a11y?.update(description);
+      return description;
+    },
     pipe(source, pipeOptions = {}) {
       const parse = pipeOptions.parse ?? defaultParse;
       const take = (message: StreamMessage | undefined): void => {
@@ -325,21 +336,68 @@ export function streamTrace(
   return stream;
 }
 
-/** The `relayout` that shows the last `window` units of x up to the newest point. */
+/** Update both followed ranges together so the append draws only the final view. */
 function followRange(
   chart: Chart,
   index: number,
-  window: number | undefined,
-  newest: StreamPoint | undefined,
+  { window, windows }: TraceStreamOptions,
+  update: Record<string, ArrayLike<unknown>[]>,
 ): Record<string, unknown> | undefined {
-  if (!(window !== undefined && window > 0) || !newest || newest['x'] === undefined) return;
-  const trace = chart.fullData[index];
-  const id = typeof trace?.['xaxis'] === 'string' ? trace['xaxis'] : 'x';
-  const axis = chart.axes.get(id);
-  if (!axis) return;
-  const hi = axis.scale.d2l(newest['x']);
-  if (!Number.isFinite(hi)) return;
-  return { [`${axis.name}.range`]: [axis.scale.l2r(hi - window), axis.scale.l2r(hi)] };
+  if (window == null && !windows) return;
+  const ranges: Record<string, unknown> = {};
+  for (const key of ['x', 'y'] as const) {
+    const setting = windows?.[key];
+    const mode = setting ?? (key === 'x' ? window : undefined);
+    const values = update[key]?.[0];
+    if (!values?.length) continue;
+    if (mode !== 'grow' && (typeof mode !== 'number' || !Number.isFinite(mode) || mode <= 0))
+      continue;
+    const ref = chart.data[index]?.[`${key}axis`] ?? chart.fullData[index]?.[`${key}axis`];
+    const axis = chart.axes.get(typeof ref === 'string' ? ref : key);
+    if (!axis) continue;
+    const { name, scale } = axis;
+    let [first, last] = scale.range;
+    let fixed = false;
+    const input = chart.layout[name] as
+      { range?: readonly unknown[]; autorange?: unknown } | undefined;
+    // relayout applies its input synchronously. A previous writer may have updated the range
+    // in this tick, even though the solved axis still describes the frame before it.
+    if (input?.range && (input.autorange === false || input.autorange === undefined)) {
+      const a = scale.r2l(input.range[0]);
+      const b = scale.r2l(input.range[1]);
+      if (Number.isFinite(a) && Number.isFinite(b)) {
+        [first, last] = [a, b];
+        fixed = true;
+      }
+    }
+    const reversed = setting !== undefined && first > last;
+    let lo: number;
+    let hi: number;
+    if (mode === 'grow') {
+      lo = Infinity;
+      hi = -Infinity;
+      for (let i = 0; i < values.length; i++) {
+        const value = scale.d2l(values[i]);
+        if (!Number.isFinite(value)) continue;
+        lo = Math.min(lo, value);
+        hi = Math.max(hi, value);
+      }
+      if (lo === Infinity) continue;
+      const min = Math.min(first, last);
+      const max = Math.max(first, last);
+      if (fixed && lo >= min && hi <= max) continue;
+      lo = Math.min(lo, min);
+      hi = Math.max(hi, max);
+    } else {
+      hi = scale.d2l(values[values.length - 1]);
+      if (!Number.isFinite(hi)) continue;
+      lo = hi - mode;
+    }
+    const a = scale.l2r(lo);
+    const b = scale.l2r(hi);
+    ranges[`${name}.range`] = reversed ? [b, a] : [a, b];
+  }
+  return Object.keys(ranges).length ? ranges : undefined;
 }
 
 /** A polite live region on the chart that reports the newest point, rate-limited. */

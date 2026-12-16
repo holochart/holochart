@@ -276,7 +276,7 @@ export function computePickWindow(out: PickWindow, x: number, y: number, radius:
 // @experimental
 export function computeSegmentFrame(prev: V2 | undefined, a: V2, b: V2, next: V2 | undefined, width: number, join: LineJoin, cap: LineCap, miterLimit: number): SegmentFrame;
 
-// @experimental
+// @public
 export function configureText(config: TextConfig): void;
 
 // @experimental
@@ -1435,6 +1435,7 @@ export type Line3DData = LineData;
 export interface Line3DOptions {
     blend?: Blend3D;
     clock?: ThrottleClock;
+    dashSpace?: 'screen' | 'world';
     dashThrottleMs?: number;
     depthTest?: boolean;
     renderOrder?: number;
@@ -2128,7 +2129,7 @@ export type PatternAttributes = Readonly<Record<string, unknown>>;
 
 // @experimental (undocumented)
 export namespace PatternCode {
-    export { PATTERN_ATTRIBUTES, ResolvedPattern, contrastOf, patternShader, resolvePattern, writeInstancePattern };
+    export { PATTERN_ATTRIBUTES, ResolvedPattern, contrastOf, patternDotRadius, patternLineWidth, patternShader, resolvePattern, writeInstancePattern };
 }
 
 // @experimental
@@ -2214,6 +2215,8 @@ export interface PickerHost {
 // @experimental (undocumented)
 export interface PickerOptions {
     createGpuPicker?: (renderer: GpuPickRenderer, view: GpuPickView, host?: GpuPickHost) => GpuPickerLike;
+    // @experimental
+    prepareCpuIndex?: PointIndexPreparer;
 }
 
 // @experimental
@@ -2362,6 +2365,9 @@ export interface PointIndexOptions {
 }
 
 // @experimental
+export type PointIndexPreparer = (xs: Float64Array, ys: Float64Array, signal: AbortSignal) => Promise<PreparedPointIndex>;
+
+// @experimental
 export function pointInPolygon(px: number, py: number, polygon: ArrayLike<number>): boolean;
 
 // @experimental
@@ -2428,6 +2434,7 @@ export interface PreparedMeshGeometry {
     readonly normalScale: Vec3;
     // (undocumented)
     readonly positions: Float32Array;
+    readonly sequentialIndex?: boolean;
     // (undocumented)
     readonly shading: 'flat' | 'smooth';
     // (undocumented)
@@ -2468,7 +2475,7 @@ export class PresentationPass implements ViewportPass {
     // (undocumented)
     dispose(): void;
     // (undocumented)
-    render(backend: ThreeWebGLBackend, viewport: Viewport, rect: Readonly<ViewportRect>): void;
+    render(input: ThreeWebGLBackend, viewport: Viewport, rect: Readonly<ViewportRect>): void;
     update(viewport: Viewport, spec: PresentationSpec): void;
 }
 
@@ -2516,6 +2523,9 @@ export class PrismBuffers {
     // (undocumented)
     get vertexCount(): number;
 }
+
+// @internal
+export function provideCpuPointIndexPreparer(prepare: PointIndexPreparer): void;
 
 // @experimental
 export const QUAD_FRINGE = 1;
@@ -3210,7 +3220,7 @@ export type TextAnchorX = 'center' | 'left' | 'right';
 // @experimental
 export type TextAnchorY = 'baseline' | 'bottom' | 'middle' | 'top';
 
-// @experimental
+// @public
 export interface TextConfig {
     defaultFontFaces?: FontFamilyFaces;
     defaultFontURL?: string;
@@ -3507,8 +3517,7 @@ export type Vec3 = [number, number, number];
 export interface VectorEmitter {
     // (undocumented)
     arc(data: Readonly<ArcData>, transform: Readonly<DataTransform>): boolean;
-    // (undocumented)
-    fill(data: Readonly<FillData>, transform: Readonly<DataTransform>): boolean;
+    fill(data: Readonly<FillData>, transform: Readonly<DataTransform>, geometry?: Readonly<Pick<FillTriangulation, 'indices' | 'positions'>>): boolean;
     // (undocumented)
     line(data: Readonly<LineData>, transform: Readonly<DataTransform>, dash: readonly number[]): boolean;
     // (undocumented)
@@ -3520,9 +3529,51 @@ export interface VectorEmitter {
 }
 
 // @experimental
+export interface VectorMarkerPath {
+    // (undocumented)
+    readonly fillRule: 'evenodd' | 'nonzero';
+    // (undocumented)
+    readonly frame: {
+        readonly anchorX: number;
+        readonly anchorY: number;
+        readonly radiusScale: number;
+        readonly extent: number;
+    };
+    // (undocumented)
+    readonly path: string;
+}
+
+// @experimental
 export interface VectorMarkers {
+    readonly colorscale?: readonly [values: Float32Array, uniforms: {
+        readonly uColorscale: {
+            readonly value: null | {
+                readonly image: {
+                    readonly data: ArrayLike<number> | null;
+                };
+            };
+        };
+        readonly uCRange: {
+            readonly value: {
+                readonly x: number;
+                readonly y: number;
+            };
+        };
+        readonly uReverse: {
+            readonly value: number;
+        };
+        readonly uNanColor: {
+            readonly value: {
+                readonly x: number;
+                readonly y: number;
+                readonly z: number;
+                readonly w: number;
+            };
+        };
+    }];
     // (undocumented)
     readonly count: number;
+    readonly customPath?: (code: number) => VectorMarkerPath | undefined;
     // (undocumented)
     readonly fill: Uint8Array;
     // (undocumented)
@@ -3566,6 +3617,7 @@ export interface VectorText {
     readonly text: string;
     // (undocumented)
     readonly textAlign: 'center' | 'left' | 'right';
+    readonly wrappedLines?: null | readonly (readonly [text: string, baseline: number])[];
     // (undocumented)
     readonly x: number;
     // (undocumented)

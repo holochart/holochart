@@ -1,0 +1,21 @@
+{
+  "slides": [
+    {
+      "data": [{ "type": "bar", "x": ["North", "South"], "y": [3, 5] }],
+      "layout": { "title": { "text": "Packed revenue" } }
+    },
+    {
+      "data": [{ "type": "scatter", "x": [1, 2, 3], "y": [71, 75, 81], "mode": "lines" }],
+      "layout": { "title": { "text": "Packed retention" } }
+    },
+    {
+      "data": [{ "type": "bar", "x": ["East", "West"], "y": [6, 7] }],
+      "layout": { "title": { "text": "Packed demand" } }
+    }
+  ],
+  "shareUrls": [
+    "https://example.test/holochart/c/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    null,
+    "https://example.test/holochart/c/ccccccccccccccccccccccccccccccccccccccccccc"
+  ]
+}

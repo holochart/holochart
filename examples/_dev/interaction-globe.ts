@@ -281,7 +281,9 @@ export function run(el: HTMLElement): ExampleHandle {
   const query = new URLSearchParams(location.search);
   const name = query.get('globe') ?? 'regions';
   const figureOf = (variantName: string): Figure => {
-    const variant = (VARIANTS[variantName] ?? VARIANTS['regions']!)();
+    const variant = (
+      Object.hasOwn(VARIANTS, variantName) ? VARIANTS[variantName]! : VARIANTS['regions']!
+    )();
     return {
       data: variant.data,
       layout: {

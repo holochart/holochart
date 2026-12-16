@@ -23,8 +23,14 @@ import type {
   Stats,
   StreamResult,
 } from './types.ts';
+import type { Chart } from '../../../../packages/runtime/src/chart.ts';
 
-type Fig = { data: Record<string, unknown>[]; layout: Record<string, unknown>; config: object };
+type Fig = {
+  data: Record<string, unknown>[];
+  layout: Record<string, unknown>;
+  config: object;
+  datasets?: object;
+};
 type PlotFn = (
   el: HTMLElement,
   data: unknown,
@@ -45,6 +51,7 @@ type D3 = any;
 
 interface CompareApi {
   mount(request: MountRequest): Promise<MountResult>;
+  hoverProbes(): [number, number][];
   startFrames(): void;
   stopFrames(): FrameStats;
   settle(): Promise<number>;
@@ -55,7 +62,7 @@ interface CompareApi {
 declare global {
   interface Window {
     __compare?: CompareApi;
-    Holochart?: PlotlyLike;
+    Holochart?: PlotlyLike & { getChart(el: HTMLElement): Chart | undefined };
     Plotly?: PlotlyLike;
     d3?: D3;
     gc?: () => void;
@@ -195,6 +202,19 @@ declare global {
     return { x, y };
   }
 
+  /** Ordered by X, as a column store could return it. No unused per-point color column. */
+  function sortedPoints(n: number): Points {
+    const rand = random(11);
+    const x = new Float64Array(n);
+    const y = new Float64Array(n);
+    for (let i = 0; i < n; i++) {
+      const t = i / n;
+      x[i] = t;
+      y[i] = 0.35 * Math.sin(8 * Math.PI * t) + (rand() - 0.5) * 0.18;
+    }
+    return { x, y, z: new Float64Array(0), c: new Float64Array(0) };
+  }
+
   /** A smooth field with noise, row-major. */
   function grid(columns: number, rows: number, seed = 3): Float64Array {
     const rand = random(seed);
@@ -263,16 +283,16 @@ declare global {
       case 'scatter':
       case 'dashboard': {
         const p = data.points as Points;
+        const paged = chart.kind === 'scatter' && chart.paged;
         return {
           data: [
             {
               type: scatterType,
               mode: 'markers',
-              x: p.x,
-              y: p.y,
+              ...(paged ? { dataset: 'points', x: '@x', y: '@y' } : { x: p.x, y: p.y }),
               marker: {
                 size: 3,
-                color: p.c,
+                color: paged ? '#2a6fdb' : p.c,
                 colorscale: 'Viridis',
                 ...(chart.kind === 'scatter' && chart.aggregate ? { aggregate: 'auto' } : {}),
               },
@@ -280,6 +300,7 @@ declare global {
           ],
           layout: layout2D(width, height),
           config: CONFIG,
+          ...(paged ? { datasets: { points: { x: p.x, y: p.y } } } : {}),
         };
       }
       case 'line':
@@ -308,7 +329,11 @@ declare global {
       case 'candlestick':
         return {
           data: [{ type: 'candlestick', ...(data.ohlc as object) }],
-          layout: layout2D(width, height, { xaxis: { rangeslider: { visible: false } } }),
+          // At 50,000 bars a candle is narrower than a screen pixel. Both libraries select by X.
+          layout: layout2D(width, height, {
+            hovermode: 'x',
+            xaxis: { rangeslider: { visible: false } },
+          }),
           config: CONFIG,
         };
       case 'scatter3d': {
@@ -348,6 +373,7 @@ declare global {
   function generate(chart: ChartSpec): GeneratedData {
     switch (chart.kind) {
       case 'scatter':
+        return { points: chart.paged ? sortedPoints(chart.points) : clusters(chart.points, 2) };
       case 'dashboard':
         return { points: clusters(chart.points, 2) };
       case 'line':
@@ -371,12 +397,68 @@ declare global {
 
   // --- d3 charts ---------------------------------------------------------------------------
 
-  /** What a d3 chart exposes to the stream scenario. */
+  /** What a d3 fixture exposes to the stream and hover measurements. */
   interface D3Chart {
     append?(xs: Float64Array, ys: Float64Array): void;
+    hoverProbes?(): [number, number][];
   }
 
   const VIRIDIS_BINS = 16;
+
+  /** Up to twelve evenly spaced rows, without requiring a particular screen-space distribution. */
+  function samplePoints(
+    xs: ArrayLike<number>,
+    yAt: (sample: number) => number,
+  ): [number, number][] {
+    const count = Math.min(12, xs.length);
+    return Array.from({ length: count }, (_, i) => {
+      const sample = Math.floor(((i + 0.5) * xs.length) / count);
+      return [xs[sample]!, yAt(sample)];
+    });
+  }
+
+  /** Index scatter points in unzoomed plot pixels. A zoom therefore reuses the same index. */
+  function scatterGrid(
+    size: number,
+    width: number,
+    height: number,
+    pointX: (index: number) => number,
+    pointY: (index: number) => number,
+  ): (px: number, py: number, radius: number) => number | undefined {
+    const tile = 8;
+    const cols = Math.ceil(width / tile);
+    const rows = Math.ceil(height / tile);
+    const head = new Uint32Array(cols * rows);
+    const next = new Uint32Array(size);
+    const colAt = (px: number) => Math.max(0, Math.min(cols - 1, Math.floor(px / tile)));
+    const rowAt = (py: number) => Math.max(0, Math.min(rows - 1, Math.floor(py / tile)));
+    for (let i = 0; i < size; i++) {
+      const cell = rowAt(pointY(i)) * cols + colAt(pointX(i));
+      next[i] = head[cell]!;
+      head[cell] = i + 1;
+    }
+    return (px, py, radius) => {
+      let hit: number | undefined;
+      let best = radius * radius;
+      const lastCol = colAt(px + radius);
+      const lastRow = rowAt(py + radius);
+      for (let row = rowAt(py - radius); row <= lastRow; row++) {
+        for (let col = colAt(px - radius); col <= lastCol; col++) {
+          for (let entry = head[row * cols + col]!; entry; entry = next[entry - 1]!) {
+            const i = entry - 1;
+            const dx = px - pointX(i);
+            const dy = py - pointY(i);
+            const distance = dx * dx + dy * dy;
+            if (distance <= best) {
+              hit = i;
+              best = distance;
+            }
+          }
+        }
+      }
+      return hit;
+    };
+  }
 
   function d3Chart(
     el: HTMLElement,
@@ -403,8 +485,8 @@ declare global {
     const gx = svg.append('g').attr('transform', `translate(${MARGIN.l},${MARGIN.t + innerH})`);
     const gy = svg.append('g').attr('transform', `translate(${MARGIN.l},${MARGIN.t})`);
 
-    let xs: Float64Array;
-    let ys: Float64Array;
+    let xs: ArrayLike<number>;
+    let ys: ArrayLike<number>;
     if (chart.kind === 'heatmap') {
       xs = Float64Array.of(0, chart.columns);
       ys = Float64Array.of(0, chart.rows);
@@ -424,6 +506,74 @@ declare global {
 
     const color = d3.scaleSequential(d3.interpolateViridis);
     const zoom = d3.zoom().scaleExtent([0.05, 5000]);
+    let transform = d3.zoomIdentity;
+
+    function plotSurface(): D3 {
+      return svg
+        .append('rect')
+        .attr('x', MARGIN.l)
+        .attr('y', MARGIN.t)
+        .attr('width', innerW)
+        .attr('height', innerH)
+        .style('fill', 'none')
+        .style('pointer-events', 'all');
+    }
+
+    function addHover(surface: SVGRectElement): D3Chart {
+      const pointX = (i: number): number => x(xs[i]);
+      const pointY = (i: number): number => y(ys[i]);
+      let nearestScatter: ReturnType<typeof scatterGrid> | undefined;
+      const lineHit = (px: number, py: number, radius: number): number | undefined => {
+        const first: number = d3.bisectLeft(xs, x.invert(px - radius));
+        const end: number = d3.bisectRight(xs, x.invert(px + radius));
+        let hit: number | undefined;
+        let best = radius * radius;
+        for (let i = first; i < end; i++) {
+          const distance = (px - pointX(i)) ** 2 + (py - pointY(i)) ** 2;
+          if (distance <= best) {
+            hit = i;
+            best = distance;
+          }
+        }
+        return hit;
+      };
+      surface.addEventListener('pointermove', (event) => {
+        if (event.buttons !== 0) return;
+        const [sx, sy] = d3.pointer(event, svg.node()) as [number, number];
+        const [px, py] = transform.invert([sx - MARGIN.l, sy - MARGIN.t]) as [number, number];
+        const radius = 5 / transform.k;
+        let hit: number | undefined;
+        if (chart.kind === 'heatmap') {
+          const col = Math.floor(x.invert(px));
+          const row = Math.floor(y.invert(py));
+          if (col >= 0 && col < chart.columns && row >= 0 && row < chart.rows) {
+            hit = row * chart.columns + col;
+          }
+        } else if (chart.kind === 'scatter') {
+          nearestScatter ??= scatterGrid(xs.length, innerW, innerH, pointX, pointY);
+          hit = nearestScatter(px, py, radius);
+        } else if (chart.kind === 'line' || chart.kind === 'stream') {
+          hit = lineHit(px, py, radius);
+        }
+        if (hit !== undefined) el.dispatchEvent(new CustomEvent('d3-hover', { detail: hit }));
+      });
+      return {
+        hoverProbes() {
+          const { left, top } = el.getBoundingClientRect();
+          const points: [number, number][] =
+            chart.kind === 'heatmap'
+              ? Array.from({ length: 12 }, (_, i) => [
+                  Math.floor(chart.columns * (0.35 + i * 0.025)) + 0.5,
+                  Math.floor(chart.rows * (i % 2 === 0 ? 0.45 : 0.55)) + 0.5,
+                ])
+              : samplePoints(xs, (i) => ys[i]!);
+          return points.map(([dataX, dataY]) => [
+            left + MARGIN.l + transform.applyX(x(dataX)),
+            top + MARGIN.t + transform.applyY(y(dataY)),
+          ]);
+        },
+      };
+    }
 
     if (variant === 'svg') {
       svg
@@ -439,14 +589,7 @@ declare global {
         .attr('transform', `translate(${MARGIN.l},${MARGIN.t})`);
       const plot = clipped.append('g');
       // The zoom surface covers the plot area, behind nothing: marks get no pointer events.
-      const surface = svg
-        .append('rect')
-        .attr('x', MARGIN.l)
-        .attr('y', MARGIN.t)
-        .attr('width', innerW)
-        .attr('height', innerH)
-        .style('fill', 'none')
-        .style('pointer-events', 'all');
+      const surface = plotSurface();
 
       if (data.points) {
         const p = data.points;
@@ -477,11 +620,14 @@ declare global {
           const wx = Array.from(w.x);
           const wy = Array.from(w.y);
           return {
+            ...addHover(surface.node()),
             append(nx, ny) {
               wx.push(...nx);
               wy.push(...ny);
               wx.splice(0, nx.length);
               wy.splice(0, ny.length);
+              xs = wx;
+              ys = wy;
               x.domain([wx[0], wx.at(-1)]);
               y.domain(d3.extent(wy)).nice();
               line.x((i: number) => x(wx[i])).y((i: number) => y(wy[i]));
@@ -493,12 +639,13 @@ declare global {
         }
       }
       zoom.on('zoom', (event: { transform: D3 }) => {
-        plot.attr('transform', event.transform);
-        gx.call(xAxis.scale(event.transform.rescaleX(x)));
-        gy.call(yAxis.scale(event.transform.rescaleY(y)));
+        transform = event.transform;
+        plot.attr('transform', transform);
+        gx.call(xAxis.scale(transform.rescaleX(x)));
+        gy.call(yAxis.scale(transform.rescaleY(y)));
       });
       surface.call(zoom);
-      return {};
+      return addHover(surface.node());
     }
 
     // Canvas 2D: marks on a canvas under the axes, redrawn once per frame while zooming.
@@ -512,7 +659,6 @@ declare global {
     });
     el.insertBefore(canvas, el.firstChild);
     const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
-    let transform = d3.zoomIdentity;
     let draw: () => void;
 
     if (chart.kind === 'heatmap') {
@@ -597,6 +743,7 @@ declare global {
       if (chart.kind === 'stream') {
         draw();
         return {
+          ...addHover(plotSurface().node()),
           append(nx, ny) {
             const n = nx.length;
             const next = new Float64Array(wx.length);
@@ -607,6 +754,8 @@ declare global {
             nextY.set(ny, wy.length - n);
             wx = next;
             wy = nextY;
+            xs = wx;
+            ys = wy;
             x.domain([wx[0], wx.at(-1)]);
             y.domain(d3.extent(wy)).nice();
             gx.call(xAxis);
@@ -618,14 +767,7 @@ declare global {
     }
 
     let scheduled = false;
-    const surface = svg
-      .append('rect')
-      .attr('x', MARGIN.l)
-      .attr('y', MARGIN.t)
-      .attr('width', innerW)
-      .attr('height', innerH)
-      .style('fill', 'none')
-      .style('pointer-events', 'all');
+    const surface = plotSurface();
     zoom.on('zoom', (event: { transform: D3 }) => {
       transform = event.transform;
       gx.call(xAxis.scale(transform.rescaleX(x)));
@@ -639,7 +781,7 @@ declare global {
     });
     surface.call(zoom);
     draw();
-    return {};
+    return addHover(surface.node());
   }
 
   // --- Mount and measure -------------------------------------------------------------------
@@ -650,6 +792,7 @@ declare global {
     chart: ChartSpec;
     d3?: D3Chart;
     walk?: GeneratedData['walk'];
+    hoverData?: [number, number][];
   } | null = null;
 
   function container(width: number, height: number): HTMLElement {
@@ -695,7 +838,8 @@ declare global {
       } else {
         const el = container(width, height);
         const fig = figure(chart, data, width, height, gl);
-        await lib.newPlot(el, fig.data, fig.layout, fig.config);
+        if (fig.datasets) await lib.newPlot(el, fig);
+        else await lib.newPlot(el, fig.data, fig.layout, fig.config);
         current = { library, el, chart, walk: data.walk };
       }
     }
@@ -705,6 +849,23 @@ declare global {
     const firstDrawMs = performance.now() - t0;
     await nextFrame();
     const after = heapMB();
+    if (
+      current &&
+      (library === 'holochart' || library.startsWith('plotly')) &&
+      (chart.kind === 'line' ||
+        chart.kind === 'stream' ||
+        chart.kind === 'dashboard' ||
+        chart.kind === 'scatter')
+    ) {
+      const { x, y } = (
+        chart.kind === 'line' || chart.kind === 'stream' ? data.walk : data.points
+      )!;
+      current.hoverData = samplePoints(x, (i) => y[i]!);
+    }
+    if (current && chart.kind === 'candlestick' && data.ohlc) {
+      const { x, open, close } = data.ohlc;
+      current.hoverData = samplePoints(x, (i) => (open[i]! + close[i]!) / 2);
+    }
     return {
       generateMs,
       firstDrawMs,
@@ -712,6 +873,38 @@ declare global {
       contextsLost,
       webglCanvases: glContexts.filter((gl) => !gl.isContextLost()).length,
     };
+  }
+
+  /** Real data positions in the initial plot rather than empty screen positions on sparse traces. */
+  function hoverProbes(): [number, number][] {
+    if (!current) return [];
+    const { library, el, chart, hoverData } = current;
+    if (library === 'd3-svg' || library === 'd3-canvas') return current.d3?.hoverProbes?.() ?? [];
+    const { left, top, width, height } = el.getBoundingClientRect();
+    if (chart.kind === 'heatmap')
+      return Array.from({ length: 12 }, (_, i) => [
+        left + width * (0.35 + i * 0.025),
+        top + height * (i % 2 === 0 ? 0.45 : 0.55),
+      ]);
+    if (!hoverData) return [];
+    if (library === 'holochart') {
+      const subplot = window.Holochart?.getChart(el)?.subplots.get('xy');
+      if (!subplot) throw new Error('The Holochart subplot is missing.');
+      const { rect, transform } = subplot;
+      return hoverData.map(([x, y]) => [
+        left + rect.x + transform.offsetX + transform.scaleX * x,
+        top + rect.y + rect.height - (transform.offsetY + transform.scaleY * y),
+      ]);
+    }
+    // The pinned Plotly runner has no public data-to-pixel helper. Its live linear axes account
+    // for autorange and margins, so these probes use the same data rows as Holochart.
+    type Axis = { _offset: number; l2p(value: number): number };
+    const axes = (el as HTMLElement & { _fullLayout?: { xaxis: Axis; yaxis: Axis } })._fullLayout;
+    if (!axes) throw new Error('The Plotly subplot is missing.');
+    return hoverData.map(([x, y]) => [
+      left + axes.xaxis._offset + axes.xaxis.l2p(x),
+      top + axes.yaxis._offset + axes.yaxis.l2p(y),
+    ]);
   }
 
   let frameTimes: number[] = [];
@@ -753,8 +946,7 @@ declare global {
 
   async function stream(durationMs: number): Promise<StreamResult> {
     if (!current || current.chart.kind !== 'stream') throw new Error('No streaming chart mounted.');
-    const { perFrame } = current.chart;
-    const { library, el } = current;
+    const { chart, library, el, d3 } = current;
     const norm = gaussian(random(5));
     const w = current.walk as { x: Float64Array; y: Float64Array };
     let nextX = (w.x.at(-1) as number) + 1;
@@ -764,32 +956,45 @@ declare global {
     const times: number[] = [];
     const lib = library === 'd3-svg' || library === 'd3-canvas' ? null : plotlyLike(library);
     const start = performance.now();
-    await new Promise<void>((resolve) => {
-      const tick = (now: number): void => {
-        times.push(now);
-        if (now - start >= durationMs) {
-          resolve();
-          return;
-        }
-        const xs = new Float64Array(perFrame);
-        const ys = new Float64Array(perFrame);
-        for (let i = 0; i < perFrame; i++) {
-          level += norm();
-          xs[i] = nextX++;
-          ys[i] = level;
-        }
-        const t = performance.now();
-        if (lib) {
-          void lib.extendTraces(el, { x: [Array.from(xs)], y: [Array.from(ys)] }, [0], windowSize);
-        } else {
-          current?.d3?.append?.(xs, ys);
-        }
-        appendTimes.push(performance.now() - t);
-        requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    });
-    return { frames: frameStats(times), appendMs: stats(appendTimes) };
+    let elapsed: number;
+    let samples = 0;
+    let lastAppend: unknown;
+    do {
+      const now = await nextFrame();
+      times.push(now);
+      elapsed = Math.max(0, now - start);
+      // A missed frame delays the samples due since the last one. The final frame delivers
+      // the rest up to the deadline, so slower renderers receive the same input sequence.
+      const count =
+        'perSecond' in chart
+          ? Math.floor((Math.min(elapsed, durationMs) * chart.perSecond) / 1000) - samples
+          : elapsed < durationMs
+            ? chart.perFrame
+            : 0;
+      if (count === 0) continue;
+      const xs = new Float64Array(count);
+      const ys = new Float64Array(count);
+      for (let i = 0; i < count; i++) {
+        level += norm();
+        xs[i] = nextX++;
+        ys[i] = level;
+      }
+      const t = performance.now();
+      if (lib) {
+        lastAppend = lib.extendTraces(
+          el,
+          { x: [Array.from(xs)], y: [Array.from(ys)] },
+          [0],
+          windowSize,
+        );
+      } else {
+        d3?.append?.(xs, ys);
+      }
+      appendTimes.push(performance.now() - t);
+      samples += count;
+    } while (elapsed < durationMs);
+    await lastAppend;
+    return { frames: frameStats(times), appendMs: stats(appendTimes), samples };
   }
 
   /** Scroll the page from top to bottom at a constant speed over `durationMs`, then back up. */
@@ -813,5 +1018,5 @@ declare global {
     return frameStats(times);
   }
 
-  window.__compare = { mount, startFrames, stopFrames, settle, stream, scroll };
+  window.__compare = { mount, hoverProbes, startFrames, stopFrames, settle, stream, scroll };
 })();

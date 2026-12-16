@@ -17,6 +17,7 @@
  * - results are always finite with distinct ends, where Plotly can return NaN or an empty range
  *   for contradictory options.
  */
+import { isArrayLike } from '../data/array-like.ts';
 import { EPOCH_2000, ONEDAY, incrementMonth } from './date-math.ts';
 import { cleanNumber } from './factory.ts';
 import type { AxisExtremes, Autorange, ExtremePoint, Scale } from './types.ts';
@@ -255,10 +256,6 @@ interface AxisView {
 
 function isSet(v: unknown): boolean {
   return v !== undefined && v !== null;
-}
-
-function isArrayLike(v: unknown): v is ArrayLike<unknown> {
-  return Array.isArray(v) || (ArrayBuffer.isView(v) && !(v instanceof DataView));
 }
 
 /** `axis.range` in linear space; NaN for missing (`null`) or invalid ends. */
