@@ -12,6 +12,11 @@ repository root with Python 3.11 or newer and `uv` installed.
 python packages/holochart-py/ci/refresh-locks.py
 ```
 
+Dependabot updates the other packages in these locks but ignores the ones pinned here
+(the lanes' Plotly and anywidget, the verified notebook versions, the JupyterLite pins;
+`.github/dependabot.yml`): change those in `refresh-locks.py` or
+`examples/notebooks/requirements-verified.txt` and rerun the script.
+
 Review the version and hash changes before committing. CI verifies the locks with
 `pip --require-hashes` and only accepts wheels. It builds without isolation after installing
 the locked Hatchling backend. Builds made outside CI still use the isolated backend by
