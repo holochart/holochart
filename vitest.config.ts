@@ -1,5 +1,6 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { defineConfig } from 'vitest/config';
+import { isTextEngineError } from './tests/setup/troika-errors.ts';
 
 const NINETY = { lines: 90, functions: 90, branches: 90, statements: 90 };
 const TRACE_CALC = { lines: 85, functions: 85, branches: 85, statements: 85 };
@@ -78,6 +79,8 @@ export default defineConfig({
     // machine stretched them past Vitest's 5 s default (timeouts, not property failures; the
     // setup file prints their seeds). Hangs are still caught.
     testTimeout: 30_000,
+    // troika fails inside its own chains where it cannot typeset (Node, jsdom): see the helper.
+    onUnhandledError: (error) => (isTextEngineError(error) ? false : undefined),
     coverage: {
       provider: 'v8',
       include: ['packages/*/src/**/*.ts'],
