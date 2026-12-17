@@ -1844,6 +1844,30 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     cause:
       'rolldown 1.4 (through Vite 8.4, dev-tooling update #70) emits the companion 40 B larger gzipped with no source change: CI measured 9.23 kB on main, 9.27 kB with rolldown 1.4. Already loaded on demand.',
   },
+  {
+    id: 'partial-core-scatter',
+    from: '164 kB',
+    to: '166 kB',
+    date: '2026-12-17',
+    cause:
+      'd3-array 3.2.5, d3-color 3.1.1, d3-format 3.1.3, d3-time 3.1.1, d3-time-format 4.1.1 and d3-geo 3.1.2 (Dependabot #71) export one pre-bundled dist/*.mjs instead of their src/ modules, and less of it is tree-shaken: CI measured 163.58 kB on main and 165.69 kB with them (+2.11 kB). Core formats numbers, dates and colours with them up front; not lazy.',
+  },
+  {
+    id: 'partial-geo',
+    from: '213.75 kB',
+    to: '214.5 kB',
+    date: '2026-12-17',
+    cause:
+      'The same d3 packaging change (Dependabot #71), with d3-geo: CI measured 212.47 kB on main and 214.19 kB with it (+1.72 kB). Not lazy.',
+  },
+  {
+    id: 'iife-share',
+    from: '23.25 kB',
+    to: '24.25 kB',
+    date: '2026-12-17',
+    cause:
+      'The same d3 packaging change (Dependabot #71), through the core colour and number formatting the Share companion carries: CI measured 22.92 kB on main and 23.99 kB with it (+1.07 kB). Already on demand.',
+  },
 ];
 
 /** Fewest characters a cause can have and still say what grew. */
