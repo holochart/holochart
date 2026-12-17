@@ -55,7 +55,7 @@ Recommendation first. The first five hold up other work.
 | #   | Decision                                                              | Recommendation                                                                               | Blocks           |
 | --- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ---------------- |
 | 1   | How to land 289 commits                                               | Merge #63 into #57, then #57 into `main`; close #62. Review by package (REVIEW), not by diff | Everything       |
-| 2   | Which unmerged module split to keep                                   | `rescue/performance-split`; take the import rules from `rescue/track-r-wip`                  | SPLIT            |
+| 2   | Which unmerged module split to keep                                   | `wip/performance-split`; take the import rules from `wip/track-r`                            | SPLIT            |
 | 3   | Python package name: `holochart-py` or `holochart`                    | `holochart` if it is free; decide before the first upload                                    | REL-2, REL-4     |
 | 4   | Run a hosted sharing and render service?                              | Not yet. Ship links that carry the chart, and a self-host container                          | SHARE-3, SHARE-4 |
 | 5   | Accept ADR-011 (worker calc) and ADR-030 (DOM-drawn traces)           | Accept both; keep `config.worker` off by default                                             | REL-5            |
@@ -354,15 +354,15 @@ types are in CHART.
 
 ## Epic SPLIT: smaller scripts and imports
 
-Much of this exists twice outside this branch. A trial merge of `76334faa` (now on `rescue/performance-split`) shows 64 conflicts, so
+Much of this exists twice outside this branch. A trial merge of `76334faa` (now on `wip/performance-split`) shows 64 conflicts, so
 port it story by story. Needs LAND-1 and decision 2.
 
 ### SPLIT-1 — Module map, import rules and per-trace modules
 
 **P1 · L · agent** · Was: PL-R1, PL-R3
 
-Port the dependency map and the per-trace family modules from `rescue/performance-split`; take the barrel and
-side-effect import rules from `rescue/track-r-wip`.
+Port the dependency map and the per-trace family modules from `wip/performance-split`; take the barrel and
+side-effect import rules from `wip/track-r`.
 
 ### SPLIT-2 — A small default script; families on demand
 
@@ -399,7 +399,7 @@ Python widget. Not started anywhere.
 
 **P2 · S · agent** · Was: PL-R4
 
-The only two components still always loaded. Drafts are in the last commit of `rescue/performance-split`.
+The only two components still always loaded. Drafts are in the last commit of `wip/performance-split`.
 
 ---
 
