@@ -759,6 +759,17 @@ describe('minor ticks', () => {
     expect(minors(lOdd)).toEqual([]);
   });
 
+  it('stay ordered where their spacing is below float resolution', () => {
+    // A reversed log range about 6e-13 decades wide near 1e-300 (nightly property run): the
+    // minor step is finer than an ulp of the exponent, so log10 rounding wobbled backwards.
+    const t = ticks('log', [-299.9999999834808, -299.9999999834814], 0, {
+      minor: { ticks: 'outside' },
+    });
+    for (const v of [values(t), minors(t)]) {
+      for (let i = 1; i < v.length; i++) expect(v[i]!).toBeLessThan(v[i - 1]!);
+    }
+  });
+
   it('divide date intervals', () => {
     const years = ticks('date', [utc(2000), utc(2010)], 600, { minor: { ticks: 'outside' } });
     expect(minors(years).slice(0, 3).map(iso)).toEqual([
