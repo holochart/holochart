@@ -265,5 +265,28 @@ describe('render service', () => {
       await pool.close();
     }
   });
+
+  it('retires a worker that returns an invalid render result', async () => {
+    const worker = fileURLToPath(new URL('./fixtures/render-worker.mjs', import.meta.url));
+    const pool = createRenderPool({ deadline: 800, worker });
+    const valid: RenderJob = {
+      figure,
+      options: { format: 'png', width: 400, height: 250, scale: 1 },
+    };
+    try {
+      // The fixture answers an attribution job with plain-array bytes.
+      await expect(pool.run({ ...valid, attribution: true })).rejects.toMatchObject({
+        status: 503,
+      });
+      await vi.waitFor(
+        async () => {
+          expect(await pool.run(valid)).toEqual({ bytes: sample });
+        },
+        { timeout: 1800, interval: 100 },
+      );
+    } finally {
+      await pool.close();
+    }
+  });
 });
 let fuzzClient = 0;

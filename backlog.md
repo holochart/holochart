@@ -18,7 +18,7 @@ recorded runs and were not measured again. Live hosted services were not checked
   charts, linked charts, the Python bridge, sharing code and themes.
 - **What is missing is mostly proof and release work:** review, a green CI, real devices, screen
   reader users, published packages, and benchmarks from an idle machine.
-- **Finished work sits outside this branch,** now saved on local `rescue/*` branches. See [LAND-1](#land-1--decide-about-the-saved-work-then-drop-its-worktrees).
+- **Unfinished split work waits on GitHub** as `wip/performance-split` and `wip/track-r` (SPLIT). See [LAND-1](#land-1--leftover-worktrees-outside-git).
 
 ## How to use this file
 
@@ -55,7 +55,7 @@ Recommendation first. The first five hold up other work.
 | #   | Decision                                                              | Recommendation                                                                               | Blocks           |
 | --- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ---------------- |
 | 1   | How to land 289 commits                                               | Merge #63 into #57, then #57 into `main`; close #62. Review by package (REVIEW), not by diff | Everything       |
-| 2   | Which unmerged module split to keep                                   | `rescue/performance-split`; take the import rules from `rescue/track-r-wip`                  | SPLIT            |
+| 2   | Which unmerged module split to keep                                   | `wip/performance-split`; take the import rules from `wip/track-r`                            | SPLIT            |
 | 3   | Python package name: `holochart-py` or `holochart`                    | `holochart` if it is free; decide before the first upload                                    | REL-2, REL-4     |
 | 4   | Run a hosted sharing and render service?                              | Not yet. Ship links that carry the chart, and a self-host container                          | SHARE-3, SHARE-4 |
 | 5   | Accept ADR-011 (worker calc) and ADR-030 (DOM-drawn traces)           | Accept both; keep `config.worker` off by default                                             | REL-5            |
@@ -72,37 +72,31 @@ Recommendation first. The first five hold up other work.
 
 ## Epic LAND: get the branch onto `main`
 
-### LAND-1 — Decide about the saved work, then drop its worktrees
+### LAND-1 — Leftover worktrees outside git
 
-**P0 · S · owner decides, agent does** · Was: V3-AR4, BW-43, BW-44
+**P2 · XS · owner** · Was: V3-AR4, BW-43, BW-44
 
-Done on 2026-12-15: every loose commit and uncommitted change is on a local branch, 26 merged and
-clean worktrees are removed, and `fix/export-configure-text` is landed on this branch as
-`7dc4b811` (pushed to PR #63). Left:
+Every loose commit and worktree was sorted on 2026-12-16:
 
-- Six `rescue/*` branches, local only, each a `wip:` snapshot on top of where its worktree was:
-  - `rescue/performance-split`: the 17 commits of `76334faa` plus 24 files (modebar, annotation,
-    legend and colorbar splits). Feeds SPLIT.
-  - `rescue/track-r-wip`: `track-r` plus 78 files (a second module map and per-chart imports).
-  - `rescue/release-s-ports-wip`: 32 files on top of `codex-bw-46-release-integration` (docs pages,
-    CSP, hover contrast). Not yet compared with this branch.
-  - `rescue/full-release-check-wip`: 13 files; two look worth keeping: worker reply validation in
-    `deploy/render/pool.ts`, and a graph test fix.
-  - `rescue/bw27-wip`, `rescue/bw28-wip`: about 570 files each. Most match this branch or an older
-    commit; about 100 each match nothing on any branch. Local `.wrangler/` state left out.
-- Decide for each: push it, port the useful parts, or delete it. Then remove its worktree
-  (`performance-backlog`, `track-r`, `release-s-ports`, `full-release-check`, `bw27`, `bw28`).
-- Unmerged branches with a worktree: `codex-minor-tick-labels` (CHART-1) and `codex-bw08-classic-3d`
-  (2 commits, local only: compress the classic 3D add-on).
-- Other branches: `fix/export-configure-text` can be deleted (`git branch -D`; its commit is
-  landed). `codex-bw-46-release-integration` is an old release candidate; drop after the next
-  release.
-- Leftovers outside git: `~/.codex/worktrees/shader-programs/holochart` keeps three root-owned
-  files (remove with `sudo rm -rf`), and several `~/.codex/worktrees/*/checks` folders hold old
-  agent check output.
+- **Kept on GitHub** for the SPLIT epic: `wip/performance-split` (17 perf commits plus the
+  performance-backlog snapshot: on-demand families, posters, the custom element, an embedded Latin
+  font, selective ESM imports) and `wip/track-r` (a second module map and per-chart imports).
+  `codex-minor-tick-labels` stays for CHART-1.
+- **Ported:** the render worker reply check from full-release-check (#74). Its graph test fix was
+  already on `main`.
+- **Deleted** as stale or already on `main`: the bw27 and bw28 snapshots (about 570 files each on an
+  old base), `codex-bw-46-release-integration` and the release-s-ports snapshot on top of it,
+  `codex/bw-xs-ci-20261208`, `track-r`, and the full-release-check snapshot. Their worktrees are
+  removed. Until git garbage-collects them, `git branch <name> <sha>` restores: bw27 `d13104f0`,
+  bw28 `670322fd`, full-release-check `702c0ef1`, release-s-ports `32c2e29c`, bw-46 `55fc4a1f`.
 
-**Done when** each `rescue/*` branch is pushed, ported or deleted, and no Holochart worktree is
-left that is merged or saved.
+Left, for the owner: five folders that keep root-owned files from container runs (about 23 MB).
+The rest of the Holochart leftovers there (12 GB of old check output and package scratch) were
+deleted on 2026-12-16; the other folders under `~/.codex/worktrees/` belong to other projects.
+
+```sh
+cd ~/.codex/worktrees && sudo rm -rf docs-modebar-share element-lazy-start full-release-check shader-programs tile-map-export
+```
 
 ### LAND-2 — Follow-ups from making CI green on PR #63
 
@@ -378,15 +372,15 @@ types are in CHART.
 
 ## Epic SPLIT: smaller scripts and imports
 
-Much of this exists twice outside this branch. A trial merge of `76334faa` (now on `rescue/performance-split`) shows 64 conflicts, so
+Much of this exists twice outside this branch. A trial merge of `76334faa` (now on `wip/performance-split`) shows 64 conflicts, so
 port it story by story. Needs LAND-1 and decision 2.
 
 ### SPLIT-1 — Module map, import rules and per-trace modules
 
 **P1 · L · agent** · Was: PL-R1, PL-R3
 
-Port the dependency map and the per-trace family modules from `rescue/performance-split`; take the barrel and
-side-effect import rules from `rescue/track-r-wip`.
+Port the dependency map and the per-trace family modules from `wip/performance-split`; take the barrel and
+side-effect import rules from `wip/track-r`.
 
 ### SPLIT-2 — A small default script; families on demand
 
@@ -423,7 +417,7 @@ Python widget. Not started anywhere.
 
 **P2 · S · agent** · Was: PL-R4
 
-The only two components still always loaded. Drafts are in the last commit of `rescue/performance-split`.
+The only two components still always loaded. Drafts are in the last commit of `wip/performance-split`.
 
 ---
 
