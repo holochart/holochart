@@ -1828,6 +1828,22 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     cause:
       'The same linear parsers (LAND-2), in the core validation and untrusted-figure guard the Share companion carries: 27 B gzipped (23.02 kB measured locally); CI measured 22.99 of 23 kB before.',
   },
+  {
+    id: 'trace-a11y-lazy',
+    from: '4.6 kB',
+    to: '4.65 kB',
+    date: '2026-12-16',
+    cause:
+      'rolldown 1.4 (through Vite 8.4, dev-tooling update #70) emits these chunks 20 B larger gzipped with no source change: CI measured 4.59 kB on main, 4.61 kB with rolldown 1.4. Already lazy.',
+  },
+  {
+    id: 'iife-svg-export',
+    from: '9.25 kB',
+    to: '9.3 kB',
+    date: '2026-12-16',
+    cause:
+      'rolldown 1.4 (through Vite 8.4, dev-tooling update #70) emits the companion 40 B larger gzipped with no source change: CI measured 9.23 kB on main, 9.27 kB with rolldown 1.4. Already loaded on demand.',
+  },
 ];
 
 /** Fewest characters a cause can have and still say what grew. */

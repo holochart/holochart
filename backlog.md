@@ -149,6 +149,26 @@ approval: owner's call (REL stories).
   baselines, with a label to override it.
 - A rule in `AGENTS.md`: agents open PRs against `main`, one story each, and don't stack branches.
 
+### LAND-5 — Move to Vitest 5.1
+
+**P2 · S · agent**
+
+`pnpm-workspace.yaml` holds `vitest`, `@vitest/coverage-v8` and `@vitest/browser-playwright` at
+5.0.1. With 5.1.2 (Dependabot #70), two things fail:
+
+- **The `three (latest)` and `three (min)` jobs** report about 70 unhandled rejections, and the
+  `unit` jobs (which run with coverage) don't. The rejections are `ReferenceError: self is not
+defined` from troika's `getTextRenderInfo`, through `startSync` in
+  `packages/render/src/primitives/text.ts`. They come from every node test file that draws text:
+  `graph/view`, `treemap`, `funnelarea`, `bar/text` and others. `self` is undefined under 5.0 too,
+  so 5.1 changes when the text engine loads relative to the test. It didn't reproduce locally.
+  Decide whether a failed typeset should reject at all: today it is an unhandled rejection in an
+  app as well.
+- **`tests/property/setup.test.ts`:** since 5.1, every repeat of an `it.fails` test must throw.
+  Make the second repeat throw before it runs a property and expect reports for 1, 3 and 4.
+
+**Done when** the pins are back to `^5.1` and CI passes.
+
 ### LAND-6 — Flatbush 4.9
 
 **P2 · S · agent**
