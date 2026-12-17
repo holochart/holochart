@@ -88,9 +88,13 @@ const CORE_WORKER_SHARED_MODULE = /[\\/]core[\\/](?:dist[\\/]worker\.js|src[\\/]
 /** Render's shared chunk of precision, material and uniform helpers. */
 const RENDER_SHARED_MODULE = /[\\/]render[\\/]dist[\\/]common-[\w-]+\.js$/;
 
-/** Shared drawing code that ships with the scatter-map labels when they are its only consumer. */
+/**
+ * Shared drawing code that ships with the scatter-map labels when they are its only consumer:
+ * render's text entries, and the shared chunks rolldown names `text-<hash>` or, since rolldown
+ * 1.4, also `text-state-<hash>`.
+ */
 const MAP_LABEL_RENDER_MODULE =
-  /[\\/]render[\\/]dist[\\/](?:text-primitive|text-[\w-]{8}|symbol-registry)\.js$/;
+  /[\\/]render[\\/]dist[\\/](?:text-primitive|text-(?:state-)?[\w-]{8}|symbol-registry)\.js$/;
 
 const VIRTUAL = '\0size-entry';
 const THREE = /^three($|\/)/;

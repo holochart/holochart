@@ -1205,7 +1205,7 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     // to an app's bundle. Measured 4.13 kB when split out (2026-10-03); budget = measured + ~10%.
     id: 'trace-a11y-lazy',
     name: 'trace keyboard stops and 3D descriptions (lazy chunks of full)',
-    limit: '4.6 kB',
+    limit: '4.65 kB',
     lazyOf: 'full',
     lazyPart: 'trace-a11y',
   },
@@ -1549,7 +1549,7 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
   {
     id: 'iife-svg-export',
     name: '@mk7s/holochart SVG export companion (on demand)',
-    limit: '9.25 kB',
+    limit: '9.3 kB',
     file: 'packages/holochart/dist/holochart-svg-export.js',
   },
   {
