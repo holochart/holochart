@@ -6,7 +6,7 @@ const { PNG } = pngjs;
 /** Default max fraction of differing pixels (overridden per example by `meta.testTolerance`). */
 export const DEFAULT_TOLERANCE = 0.001;
 
-/** Per-pixel YIQ color distance below which pixels count as equal (pixelmatch `threshold`). */
+/** Per-pixel color distance (HyAB in OKLab since pixelmatch 8) below which pixels count as equal. */
 export const PIXEL_THRESHOLD = 0.1;
 
 /**
