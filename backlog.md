@@ -149,8 +149,8 @@ approval: owner's call (REL stories).
 
 `pnpm-workspace.yaml` holds `vitest`, `@vitest/coverage-v8` and `@vitest/browser-playwright` at
 5.0, and `.github/dependabot.yml` ignores 5.1 and later. Vitest 5.0.5 (#79) already brought the
-two failures 5.1.2 had, and both are fixed: a typesetting that throws (troika needs `self`, which
-Node lacks) now settles `ready` with one warning instead of an unhandled rejection, and
+two failures 5.1.2 had, and both are fixed: text is no longer typeset where there is no `self`
+(Node, where troika's own promise rejected unhandled), with one warning instead, and
 `tests/property/setup.test.ts` makes every repeat of its `it.fails` test throw. What is left is
 to lift the Dependabot ignore, take 5.1 and see CI through, the `three` jobs included.
 

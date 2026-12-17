@@ -956,6 +956,14 @@ export class TextPrimitive implements Primitive<TextData> {
   }
 
   private startSync(batch: BatchedText): Promise<void> {
+    // troika typesets in a page or a worker only: elsewhere (Node) it reads `self`, and the error
+    // rejects a promise inside troika that nothing here can catch. Leave the text untypeset.
+    if (typeof self === 'undefined') {
+      reportFailedTypesetting(
+        new ReferenceError('self is not defined: text needs a page or a worker'),
+      );
+      return Promise.resolve();
+    }
     const typeset = new Promise<void>((resolve) => batch.sync(resolve));
     void typeset.then(() => {
       // Before the disposed check: the glyphs this sync generated are in the shared atlas either

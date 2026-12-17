@@ -195,6 +195,8 @@ let open: () => void = () => {};
 
 beforeEach(async () => {
   vi.resetModules();
+  // troika typesets only where there is a `self` (a page or a worker).
+  vi.stubGlobal('self', globalThis);
   troika = freshState();
   troika.gate = new Promise<void>((resolve) => (open = resolve));
   mockEngine();
@@ -205,6 +207,7 @@ beforeEach(async () => {
 afterEach(() => {
   open();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe('TextPrimitive: lazy text engine (E21.5)', () => {
@@ -322,6 +325,18 @@ describe('TextPrimitive: lazy text engine (E21.5)', () => {
   });
 
   // A rejection left unhandled here fails the run: Vitest reports it as an error.
+  it('leaves text untypeset where there is no `self` (Node), and warns once', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.stubGlobal('self', undefined);
+    open();
+    const a = mod.createTextPrimitive(context(), { labels: labels('a') });
+    const b = mod.createTextPrimitive(context(), { labels: labels('b') });
+    expect(await settled(Promise.all([a.ready, b.ready]))).toBe(true);
+    expect(troika.syncs).toHaveLength(0);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0]?.[0])).toMatch(/could not be typeset/);
+  });
+
   it('resolves `ready` when typesetting throws, and warns once', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     troika.syncThrows = true;

@@ -93,6 +93,8 @@ async function primitive(...texts: string[]) {
 
 beforeEach(async () => {
   vi.resetModules();
+  // troika typesets only where there is a `self` (a page or a worker).
+  vi.stubGlobal('self', globalThis);
   state.atlas = { version: 0 };
   state.syncs = [];
   state.preloads = [];
@@ -103,6 +105,7 @@ beforeEach(async () => {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe('TextPrimitive: glyph atlas shared between render roots', () => {
