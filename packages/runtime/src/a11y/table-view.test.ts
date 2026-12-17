@@ -123,9 +123,11 @@ describe('DataTableView (E17.3)', () => {
     const inView = Math.ceil(MAX_TABLE_HEIGHT / h) + 1;
     expect(calls.length).toBe(inView + ROW_OVERSCAN);
     expect(rendered(v)[0]).toBe('00');
-    // Spacers keep the full scroll height.
+    // Spacers keep the full scroll height (CSS serializes large lengths to six digits).
     const spacers = [...v.root.querySelectorAll<HTMLElement>('tbody tr[aria-hidden] td')];
-    expect(spacers.map((td) => td.style.height)).toEqual([`${(100_000 - calls.length) * h}px`]);
+    expect(spacers).toHaveLength(1);
+    const spacer = parseFloat(spacers[0]!.style.height);
+    expect(Math.abs(spacer / ((100_000 - calls.length) * h) - 1)).toBeLessThan(1e-5);
 
     const scroll = v.root.querySelector<HTMLElement>('[role="region"]')!;
     Object.defineProperty(scroll, 'scrollTop', { value: (50_000 + 1) * h, configurable: true });
