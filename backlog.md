@@ -148,18 +148,11 @@ approval: owner's call (REL stories).
 **P2 · S · agent**
 
 `pnpm-workspace.yaml` holds `vitest`, `@vitest/coverage-v8` and `@vitest/browser-playwright` at
-5.0.1. With 5.1.2 (Dependabot #70), two things fail:
-
-- **The `three (latest)` and `three (min)` jobs** report about 70 unhandled rejections, and the
-  `unit` jobs (which run with coverage) don't. The rejections are `ReferenceError: self is not
-defined` from troika's `getTextRenderInfo`, through `startSync` in
-  `packages/render/src/primitives/text.ts`. They come from every node test file that draws text:
-  `graph/view`, `treemap`, `funnelarea`, `bar/text` and others. `self` is undefined under 5.0 too,
-  so 5.1 changes when the text engine loads relative to the test. It didn't reproduce locally.
-  Decide whether a failed typeset should reject at all: today it is an unhandled rejection in an
-  app as well.
-- **`tests/property/setup.test.ts`:** since 5.1, every repeat of an `it.fails` test must throw.
-  Make the second repeat throw before it runs a property and expect reports for 1, 3 and 4.
+5.0, and `.github/dependabot.yml` ignores 5.1 and later. Vitest 5.0.5 (#79) already brought the
+two failures 5.1.2 had, and both are fixed: a typesetting that throws (troika needs `self`, which
+Node lacks) now settles `ready` with one warning instead of an unhandled rejection, and
+`tests/property/setup.test.ts` makes every repeat of its `it.fails` test throw. What is left is
+to lift the Dependabot ignore, take 5.1 and see CI through, the `three` jobs included.
 
 **Done when** the pins are back to `^5.1` and CI passes.
 

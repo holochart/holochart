@@ -29,6 +29,8 @@ function freshState() {
     fail: false,
     /** Pending `sync` callbacks; typesetting finishes when a test calls them. */
     syncs: [] as (() => void)[],
+    /** `sync` throws, as troika does where `self` is undefined (Node). */
+    syncThrows: false,
     /** `configureTextBuilder` calls and `Text` constructions, in order. */
     log: [] as string[],
     /** Default font faces whose load started, by file name. */
@@ -118,6 +120,7 @@ async function mockTroika(troika: MockState) {
       this.members.delete(text);
     }
     sync(callback?: () => void): void {
+      if (troika.syncThrows) throw new ReferenceError('self is not defined');
       troika.syncs.push(() => {
         for (const member of this.members) member.sync();
         callback?.();
@@ -316,6 +319,19 @@ describe('TextPrimitive: lazy text engine (E21.5)', () => {
     expect([...batchOf(a)!.members].map((m) => m.text)).toEqual(['a2']);
     finishSyncs();
     await a.ready;
+  });
+
+  // A rejection left unhandled here fails the run: Vitest reports it as an error.
+  it('resolves `ready` when typesetting throws, and warns once', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    troika.syncThrows = true;
+    open();
+    const a = mod.createTextPrimitive(context(), { labels: labels('a') });
+    const b = mod.createTextPrimitive(context(), { labels: labels('b') });
+    // Settles at once, not after the typesetting time limit.
+    expect(await settled(Promise.all([a.ready, b.ready]))).toBe(true);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0]?.[0])).toMatch(/could not be typeset/);
   });
 
   it('preloadTextFont and preloadTextEngine load the engine', async () => {
