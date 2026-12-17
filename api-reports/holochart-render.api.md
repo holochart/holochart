@@ -3865,6 +3865,4 @@ export function writeLineSentinel(c: LineCursor, out: LineStreamArrays | undefin
 //
 // dist/index.d.ts - (ae-forgotten-export) The symbol "customSymbolNames" needs to be exported by the entry point index.d.ts
 
-// (No @packageDocumentation comment for this package)
-
 ```

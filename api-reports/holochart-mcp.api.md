@@ -59,6 +59,4 @@ export function loadExamples(): ExampleEntry[];
 // @public
 export function searchExamples(examples: readonly ExampleEntry[], query: string, limit?: number): ExampleEntry[];
 
-// (No @packageDocumentation comment for this package)
-
 ```
