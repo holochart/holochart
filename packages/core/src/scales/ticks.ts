@@ -189,7 +189,8 @@ function tickSequence(
   for (let k = kStart; ; k++) {
     const x = k === 0 ? x0 : at(k, prev);
     if (!Number.isFinite(x) || !(axrev ? x >= end : x <= end)) break;
-    if (out.length > maxTicks || x === prev) break;
+    // A step that does not move past the last tick (finer than float resolution) ends the run.
+    if (out.length > maxTicks || (out.length > 0 && !(axrev ? x < prev : x > prev))) break;
     out.push(x);
     prev = x;
   }
