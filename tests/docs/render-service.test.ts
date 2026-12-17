@@ -182,6 +182,20 @@ describe('render service', () => {
     expect((await call(url + '.svg?width=640')).status).toBe(410);
   });
 
+  it('limits renders of a published chart per client, without counting HEAD or the stored preview', async () => {
+    const { call, publish, run } = fixture({ imageLimit: 2 });
+    const { id } = await publish();
+    const url = (width: number) => `/holochart/render/${id}.png?width=${width}`;
+    expect((await call(url(300), { method: 'HEAD' }, '2001:db8::1')).status).toBe(200);
+    expect((await call(url(301), undefined, '2001:db8::1')).status).toBe(200);
+    expect((await call(url(302), undefined, '2001:db8::2')).status).toBe(200);
+    const limited = await call(url(303), undefined, '2001:db8::3');
+    expect(limited.status).toBe(429);
+    expect(limited.headers.get('retry-after')).toBe('60');
+    expect((await call(url(304), undefined, '198.51.100.7')).status).toBe(200);
+    expect(run).toHaveBeenCalledTimes(3);
+  });
+
   it('cannot return an image when the chart was removed mid-render', async () => {
     const { call, publish, run, store } = fixture();
     const { id } = await publish();

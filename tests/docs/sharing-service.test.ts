@@ -2,7 +2,7 @@ import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createSharingService } from '../../deploy/sharing/service.ts';
+import { clientBucket, createSharingService } from '../../deploy/sharing/service.ts';
 import { fileShareStore, verifyShareVolume } from '../../deploy/sharing/store.ts';
 import { fileShareStats } from '../../deploy/sharing/stats.ts';
 
@@ -218,6 +218,28 @@ describe('local publishing service', () => {
     expect((await request(url, { method: 'HEAD' })).status).toBe(410);
   });
 
+  it('rate-limits a whole IPv6 /64 as one client', async () => {
+    const request = fixture({ publishLimit: 2 });
+    const statuses = [];
+    for (let i = 1; i <= 3; i++)
+      statuses.push(
+        (
+          await request(
+            api,
+            post({ confirmPublic: true, payload: { ...payload, holochart: `0.1.${i}` } }),
+            `2001:db8:0:1::${i}`,
+          )
+        ).status,
+      );
+    expect(statuses).toEqual([201, 201, 429]);
+    const other = await request(
+      api,
+      post({ confirmPublic: true, payload: { ...payload, holochart: '0.1.4' } }),
+      '2001:db8:0:2::1',
+    );
+    expect(other.status).toBe(201);
+  });
+
   it('gives exactly one deletion credential to simultaneous publishers of identical data', async () => {
     const request = fixture();
     const values = await Promise.all(
@@ -314,4 +336,15 @@ it('uses the author theme for previews independently of embed presentation', asy
   expect(await embed.text()).toContain('theme=light');
   const preview = await request(`/holochart/e/${id}/preview.png`);
   expect(Buffer.from(await preview.arrayBuffer())).toEqual(png);
+});
+
+it('buckets IPv6 clients by /64 and keeps IPv4 addresses whole', () => {
+  expect(clientBucket('198.51.100.7')).toBe('198.51.100.7');
+  expect(clientBucket('::ffff:198.51.100.7')).toBe('198.51.100.7');
+  expect(clientBucket('2001:db8:0:1::5')).toBe('2001:db8:0:1::/64');
+  expect(clientBucket('2001:0DB8:0000:0001:aaaa:bbbb:cccc:dddd')).toBe('2001:db8:0:1::/64');
+  expect(clientBucket('2001:db8::1')).toBe('2001:db8:0:0::/64');
+  expect(clientBucket('fe80::1%eth0')).toBe('fe80:0:0:0::/64');
+  expect(clientBucket('::1')).toBe('0:0:0:0::/64');
+  expect(clientBucket('edge')).toBe('edge');
 });

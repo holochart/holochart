@@ -1,4 +1,5 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import { isIP } from 'node:net';
 import type { SharePayload } from '../../packages/core/src/serialize/share.ts';
 import { hasRenderTheme, validatePublication, validateRenderFigure } from './policy.ts';
 import { embedDocument, EMBED_HEADERS, oembed } from './embed.ts';
@@ -33,6 +34,8 @@ export interface SharingOptions {
   };
   readonly maxUploadBytes?: number;
   readonly publishLimit?: number;
+  /** Renders of a published chart per client and minute, past its stored preview. */
+  readonly imageLimit?: number;
   readonly now?: () => number;
   /** A local preview renderer. Never accepts an upload-provided URL or image. */
   readonly renderPreview?: (
@@ -71,6 +74,29 @@ function canonical(value: unknown): string {
     .sort()
     .map((key) => `${JSON.stringify(key)}:${canonical(value[key])}`)
     .join(',')}}`;
+}
+
+/**
+ * The rate-limit bucket for a client address. One host usually controls a whole IPv6 /64, so
+ * IPv6 clients share a bucket per /64; IPv4-mapped addresses count as IPv4.
+ */
+export function clientBucket(client: string): string {
+  if (isIP(client) !== 6) return client;
+  const address = client.toLowerCase().replace(/%.*$/, '');
+  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(address);
+  if (mapped) return mapped[1]!;
+  const [head = '', tail] = address.split('::');
+  const left = head ? head.split(':') : [];
+  const right = tail ? tail.split(':') : [];
+  const width = (groups: string[]) => groups.reduce((n, g) => n + (g.includes('.') ? 2 : 1), 0);
+  const groups =
+    tail === undefined
+      ? left
+      : [...left, ...Array<string>(8 - width(left) - width(right)).fill('0'), ...right];
+  return `${groups
+    .slice(0, 4)
+    .map((group) => group.replace(/^0+(?=.)/, ''))
+    .join(':')}::/64`;
 }
 
 async function readBody(request: Request, limit: number): Promise<unknown> {
@@ -130,14 +156,30 @@ export function createSharingService(options: SharingOptions) {
   const reportUrl = webUrl(options.reportUrl)?.href;
   const now = options.now ?? Date.now;
   const maxUpload = options.maxUploadBytes ?? 2 * 1024 * 1024;
-  const publishLimit = options.publishLimit ?? 12;
-  const rate = new Map<string, number>();
   const salt = randomBytes(32).toString('base64url');
-  let windowStart = -1;
   let previewJobs = 0;
   const renderRevision = options.render?.revision ?? randomBytes(16).toString('hex');
-  const directRate = new Map<string, number>();
-  let directMinute = -1;
+
+  /** Counts per client bucket for the current minute; refuses new buckets past 8192. */
+  function limiter(limit: number) {
+    const hits = new Map<string, number>();
+    let minute = -1;
+    return (client: string): boolean => {
+      const current = Math.floor(now() / 60_000);
+      if (minute !== current) {
+        hits.clear();
+        minute = current;
+      }
+      const key = hash(salt + clientBucket(client));
+      const count = hits.get(key) ?? 0;
+      if (count >= limit || (!count && hits.size >= 8192)) return false;
+      hits.set(key, count + 1);
+      return true;
+    };
+  }
+  const publishLimit = limiter(options.publishLimit ?? 12);
+  const directLimit = limiter(6);
+  const imageLimit = limiter(options.imageLimit ?? 30);
 
   async function count(...events: ShareEvent[]) {
     // A metrics write failure must not prevent use or removal of the underlying chart.
@@ -156,21 +198,9 @@ export function createSharingService(options: SharingOptions) {
     return chart;
   }
 
-  function charge(client: string) {
-    const minute = Math.floor(now() / 60_000);
-    if (windowStart !== minute) {
-      rate.clear();
-      windowStart = minute;
-    }
-    const key = hash(salt + client);
-    const count = rate.get(key) ?? 0;
-    if (count >= publishLimit || (!rate.has(key) && rate.size >= 8192))
-      throw new HttpError(429, 'Publishing is rate-limited. Try again shortly.');
-    rate.set(key, count + 1);
-  }
-
   async function publish(request: Request, client: string) {
-    charge(client);
+    if (!publishLimit(client))
+      throw new HttpError(429, 'Publishing is rate-limited. Try again shortly.');
     const input = await readBody(request, maxUpload);
     if (!record(input) || input['confirmPublic'] !== true)
       throw new HttpError(
@@ -267,16 +297,8 @@ export function createSharingService(options: SharingOptions) {
         if (!engine.directKey || !acceptsToken(request, hash(engine.directKey)))
           throw new RenderError(403, 'Direct rendering is restricted to the operator.');
       }
-      const minute = Math.floor(now() / 60_000);
-      if (directMinute !== minute) {
-        directRate.clear();
-        directMinute = minute;
-      }
-      const bucket = hash(salt + client);
-      const hits = directRate.get(bucket) ?? 0;
-      if (hits >= 6 || (!hits && directRate.size >= 8192))
+      if (!directLimit(client))
         throw new RenderError(429, 'Direct rendering is limited to six requests per minute.');
-      directRate.set(bucket, hits + 1);
       const input = await readBody(request, MAX_UPLOAD);
       if (
         !isRecord(input) ||
@@ -316,6 +338,9 @@ export function createSharingService(options: SharingOptions) {
       out.height === PREVIEW.height &&
       out.scale === PREVIEW.scale;
     if (isPreview && chart.preview) return image(Buffer.from(chart.preview, 'base64'), out, digest);
+    // Each size is a new render, which an edge cache cannot absorb.
+    if (!imageLimit(client))
+      throw new RenderError(429, 'Image rendering is rate-limited. Try again shortly.');
     const result = await engine.run({
       figure: chart.payload.figure!,
       options: out,
