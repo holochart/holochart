@@ -46,7 +46,7 @@ describe('comparePng', () => {
 
   it('reports exact differences that pixelmatch tolerates', () => {
     const png = PNG.sync.read(white);
-    png.data.set([253, 255, 255, 255], 0); // Δ2 on one channel: below the YIQ threshold
+    png.data.set([253, 255, 255, 255], 0); // Δ2 on one channel: below the color threshold
     png.data.set([255, 255, 250, 255], 4 * 99); // Δ5
     const result = comparePng(PNG.sync.write(png), white);
     expect(result.diffPixels).toBe(0);
