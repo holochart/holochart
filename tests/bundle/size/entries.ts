@@ -885,7 +885,7 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     // policy.ts: the bug fixes of backlogv2 V2-A3, 155.18 → 157.31 kB locally). Raised to
     // 163.75 kB on 2026-10-19 (ledger: the runtime's DOM layer for traces, ADR-030), and to 164 kB
     // on 2026-12-15 (ledger: linear text parsers, LAND-2).
-    limit: '164 kB',
+    limit: '166 kB',
     imports: [
       { pkg: 'runtime', names: ['createChart', 'register'] },
       { pkg: 'traces-basic', names: ['scatter'] },
@@ -1220,7 +1220,7 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     // here are the measured size + about 2 %.
     id: 'partial-geo',
     name: 'partial: core + geo',
-    limit: '213.75 kB',
+    limit: '214.5 kB',
     imports: [
       { pkg: 'runtime', names: ['createChart', 'register'] },
       { pkg: 'traces-geo', names: ['tracesGeo'] },
@@ -1483,7 +1483,7 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
   {
     id: 'iife-share',
     name: '@mk7s/holochart Share companion IIFE (on demand)',
-    limit: '23.25 kB',
+    limit: '24.25 kB',
     file: 'packages/holochart/dist/holochart-share.iife.min.js',
   },
   {

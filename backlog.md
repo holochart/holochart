@@ -163,6 +163,22 @@ defined` from troika's `getTextRenderInfo`, through `startSync` in
 
 **Done when** the pins are back to `^5.1` and CI passes.
 
+### LAND-6 — Flatbush 4.9
+
+**P2 · S · agent**
+
+`packages/render/src/picking/point-index-steps.ts` builds the point index step by step, so a large
+index can be prepared without blocking. It copies Flatbush 4.6.2's packing and partition code and
+writes to its private fields (`_boxes`, `_indices`, `_pos`). Flatbush 4.9 changed those, and the
+builder never finished (`point-index-steps.test.ts` hung CI on Dependabot #71). Flatbush is pinned
+to exactly 4.6.2 in the catalog, and Dependabot ignores it.
+
+Port the adaptation to the current Flatbush, or stop depending on its private fields: build the
+packed bytes in this file and hand them to `Flatbush.from`. Then lift the pin.
+
+**Done when** the pin is a range again and `point-index-steps.test.ts` passes on the latest
+Flatbush.
+
 ---
 
 ## Epic REVIEW: read the unattended work
