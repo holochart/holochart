@@ -90,15 +90,13 @@ Every loose commit and worktree was sorted on 2026-12-16:
   removed. Until git garbage-collects them, `git branch <name> <sha>` restores: bw27 `d13104f0`,
   bw28 `670322fd`, full-release-check `702c0ef1`, release-s-ports `32c2e29c`, bw-46 `55fc4a1f`.
 
-Left, for the owner (root-owned files from container runs):
+Left, for the owner: five folders that keep root-owned files from container runs (about 23 MB).
+The rest of the Holochart leftovers there (12 GB of old check output and package scratch) were
+deleted on 2026-12-16; the other folders under `~/.codex/worktrees/` belong to other projects.
 
 ```sh
-sudo rm -rf ~/.codex/worktrees/full-release-check ~/.codex/worktrees/shader-programs
+cd ~/.codex/worktrees && sudo rm -rf docs-modebar-share element-lazy-start full-release-check shader-programs tile-map-export
 ```
-
-`~/.codex/worktrees/` holds about 37 GB that is no longer any git worktree: the folders of
-removed worktrees with old agent check output (`checks/`, up to 1.8 GB each) and package scratch
-(`package-tmp/`), and an orphaned checkout in `tile-map-export/` (196 MB).
 
 ### LAND-2 — Follow-ups from making CI green on PR #63
 
