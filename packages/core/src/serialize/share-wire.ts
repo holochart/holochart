@@ -56,9 +56,14 @@ function unpack(body: Uint8Array<ArrayBuffer>): SharePayload {
   if (body.length < 4) fail('truncated envelope');
   const headerEnd = 4 + new DataView(body.buffer, body.byteOffset).getUint32(0);
   if (headerEnd > body.length) fail('truncated envelope header');
-  const header: unknown = JSON.parse(
-    new TextDecoder('utf-8', { fatal: true }).decode(body.subarray(4, headerEnd)),
-  );
+  let header: unknown;
+  try {
+    header = JSON.parse(
+      new TextDecoder('utf-8', { fatal: true }).decode(body.subarray(4, headerEnd)),
+    );
+  } catch {
+    fail('invalid envelope header');
+  }
   if (!isPlainObject(header) || !Array.isArray(header['buffers'])) fail('invalid envelope header');
   const payload = decodeSharePayload(header['payload']);
   let offset = headerEnd;
@@ -172,5 +177,13 @@ export async function decodeShareFragment(fragment: string): Promise<SharePayloa
   const stream = new Blob([base64ToBytes(base64)])
     .stream()
     .pipeThrough(new DecompressionStream('deflate'));
-  return unpack(await boundedBytes(stream, MAX_BODY));
+  let body: Uint8Array<ArrayBuffer>;
+  try {
+    body = await boundedBytes(stream, MAX_BODY);
+  } catch (error) {
+    // The browser's inflate error may have no message; say what is wrong with the link.
+    if (error instanceof ShareSizeError) throw error;
+    fail('the link is damaged or incomplete');
+  }
+  return unpack(body);
 }
