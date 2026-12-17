@@ -79,7 +79,7 @@
     "d3-array": "catalog:"
   },
   "devDependencies": {
-    "apache-arrow": "17.0.0",
+    "apache-arrow": "21.2.0",
     "@types/d3-color": "catalog:",
     "tsdown": "catalog:",
     "typescript": "catalog:",
