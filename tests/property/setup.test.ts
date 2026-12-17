@@ -19,9 +19,16 @@ describe('property replay diagnostics', () => {
     expect(reportedAttempts).toEqual([1, 3]);
   });
 
-  it.fails('reports failures outside fast-check on the attempts that threw', { repeats: 3 }, () => {
-    fc.assert(fc.property(fc.integer(), () => true));
-    attempt++;
-    if (attempt === 1 || attempt === 3) throw new Error('Intentional failure outside fast-check');
-  });
+  // Vitest checks `fails` on every repeat, so every attempt throws: the odd ones after running a
+  // property (reported) and the even ones before (not reported, as nothing was replayed).
+  it.fails(
+    'reports failures outside fast-check on the attempts that ran a property',
+    { repeats: 3 },
+    () => {
+      attempt++;
+      if (attempt % 2 === 0) throw new Error('Intentional failure before any property');
+      fc.assert(fc.property(fc.integer(), () => true));
+      throw new Error('Intentional failure outside fast-check');
+    },
+  );
 });

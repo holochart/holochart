@@ -79,7 +79,7 @@ beforeEach((ctx) => {
 
   ctx.onTestFailed(({ task }) => {
     if (!state.ran || state.reported) return;
-    // Vitest keeps earlier repeat failures on the task and can call this hook after a pass.
+    // Errors of earlier repeats can stay on the task: report only when this attempt added one.
     if ((task.result?.errors?.length ?? 0) <= previousErrors) return;
     console.error(
       `[fast-check] "${state.loc.test}" failed after running a property.\n${replayHint(state.loc, seed)}`,
