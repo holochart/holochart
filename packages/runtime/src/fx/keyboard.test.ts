@@ -197,7 +197,7 @@ describe('focus target', () => {
     expect(el.getAttribute('role')).toBe('application');
     expect(el.getAttribute('aria-label')).toMatch(/^Chart data: arrow keys/);
     expect(el.previousElementSibling).toBe(c.three.root.canvas);
-    expect(el.style.transform).toBe('translate(40px,30px)');
+    expect(el.style.transform).toBe('translate(40px, 30px)');
     expect(el.style.width).toBe('580px');
     expect(el.style.height).toBe('320px');
     // The focus ring shows while focused only.

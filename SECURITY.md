@@ -81,6 +81,32 @@ Out of scope:
   upstream), and issues in the browser, GPU driver or WebGL implementation.
 - The documentation site and examples, unless they affect the published packages.
 
+## Share links and the sharing service
+
+A threat model for the share links and the optional sharing service under `deploy/`, from the
+review in backlog REVIEW-1. The service is not hosted yet; the link viewer ships with the docs.
+
+**Assets.** The visitor's browser session on the docs site, the operator's host and disk, delete
+tokens, and what a publisher did not mean to make public.
+
+**Attackers.** Anyone who writes a share link, anyone who calls the service's public routes, and a
+page that embeds a chart.
+
+| Threat                                    | Defence                                                                                                                                                                                                                         |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Script from a crafted link or chart       | The viewer replaces the figure's `config` with `untrusted: true` and no allowed origins, and draws in an opaque `sandbox="allow-scripts"` frame whose policy loads only the viewer's own scripts. Server pages escape all text. |
+| Decompression bomb or deep nesting        | A fragment is at most 1 MiB and inflates to at most 16 MiB; nesting, array shapes and buffer paths are bounded (fuzzed in `share-fuzz.test.ts`). An upload is plain JSON of at most 2 MiB.                                      |
+| Server-side requests from a chart         | Published and rendered figures may hold only embedded raster images; `config` is replaced, so no URL in a figure is fetched.                                                                                                    |
+| Another site's page talking to the viewer | Messages are checked by source window and origin; the chart frame answers only on its private `MessageChannel` port.                                                                                                            |
+| Deleting someone else's chart             | Deletion needs the 256-bit token given once to the first publisher; only its SHA-256 is stored, compared in constant time.                                                                                                      |
+| Bypassing the edge                        | The origin needs the shared edge key and an allowed site, and listens on loopback unless told otherwise. The embed hostname accepts only reads.                                                                                 |
+| Flooding publishing or rendering          | Per-client limits each minute for publishing (12), direct renders (6) and renders of a published chart past its preview (30), with an IPv6 /64 counted as one client; two preview renders at a time.                            |
+| Filling the disk                          | **Not covered yet**: no total storage quota (backlog SHARE-5).                                                                                                                                                                  |
+| A deleted chart coming back               | A tombstone keeps its ID gone for good, so the same figure cannot be published again (backlog SHARE-6).                                                                                                                         |
+
+The store is one writer on a private volume; the counts keep only daily totals, and the origin
+writes no access logs.
+
 ## Figures from a model or another untrusted source
 
 A figure written by a language model, or by a page a model read, can hold anything. Set

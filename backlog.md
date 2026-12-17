@@ -203,15 +203,27 @@ what was skipped and what was found, and each serious finding is fixed or has a 
 Look everywhere for tests that can't fail, raised budgets, new entries in `tests/known-flaky.ts`,
 swallowed errors and duplicated mechanisms.
 
-### REVIEW-1 — Sharing service and share links
+### REVIEW-1 — Sharing service and share links (reviewed 2026-12-17)
 
-**P0 · M · agent** · `deploy/` (+2,600 lines), `packages/core/src/serialize/share.ts`, the viewer
+**Read:** `deploy/sharing/` (service, server, policy, store, embed, edge origin),
+`deploy/cloudflare/` (worker, sharing routes, docs proxy), `deploy/render/options.ts` and the
+pool's admission, the share codec in `packages/core/src/serialize/share*.ts`, the viewer
+(`SharedViewer.vue`, `viewer.ts`, `viewer-assets/frame.js` and `embed.js`, the playground
+transfer) and the container files. **Skipped:** publishing from Python (REVIEW-7) and
+`<holo-chart>` (REVIEW-6).
 
-It is meant to face the internet. Input validation and size limits, decompression bombs in the
-payload, stored cross-site scripting through a figure, server-side requests to private addresses,
-rate limits behind a proxy, delete tokens and expiry, `postMessage` origin checks in the embed, and
-secrets in git or the image. Write a short threat model in `SECURITY.md` and add a fuzz test for
-the share codec. (Was: adversarial 10)
+**Fixed** (`review/sharing`): an IPv6 client could publish without limit by changing address
+within its /64; renders of a published chart had no per-client limit, so one client could keep
+the renderer busy and stop previews; a damaged link could leave the viewer with an empty error.
+Added a codec fuzz test and the threat model in [SECURITY.md](SECURITY.md#share-links-and-the-sharing-service).
+
+**Filed:** SHARE-5 (storage quota), SHARE-6 (publishing a figure again). **Minor, not filed:**
+anyone can inflate the `link-made` count by sending an `Origin` header; behind a self-hosted
+reverse proxy every client shares one rate-limit bucket (the proxy's address).
+
+**Held up well:** the viewer's sandboxed frame and forced `untrusted` config, bounded inflate,
+token hashing and constant-time checks, the signed edge with a read-only embed hostname, and the
+edge cache gated by the origin on every request.
 
 ### REVIEW-2 — Untrusted figures
 
@@ -665,7 +677,22 @@ privacy, an abuse contact and a takedown process.
 **P2 · M · owner, agent** · Was: V4-L3, L4, L5, L7, L9, R1, R2, R3, F3. The code is built. Left: a
 host with a private volume, separate public and embed origins, the deploy check scripts, previews
 checked in Slack, Discord and LinkedIn, embed provider registration, render cost per 1,000, and
-recipes for READMEs, email and bots. Needs REVIEW-1 and SHARE-3.
+recipes for READMEs, email and bots. Needs SHARE-3 and SHARE-5.
+
+### SHARE-5 — A storage quota for the sharing service
+
+**P1 before SHARE-4 · S · agent** · From REVIEW-1. Every publication is stored until it expires
+or is deleted, up to 2 MiB of chart and 2 MiB of preview each, with no total limit: rate limits
+slow a flood but don't stop a full disk. Add an operator setting for total bytes (and perhaps a
+daily publication budget) that refuses new charts with 507 when reached, and a test.
+
+### SHARE-6 — Publishing the same figure again
+
+**P2 · S · agent, owner decides** · From REVIEW-1. A chart's ID is the hash of its content, so:
+after deletion or expiry the identical figure can never be published again (410); a second
+publisher of an identical figure gets no delete token and the first publisher's expiry. Decide
+whether a tombstone may be replaced (the old URL would work again) or the ID should take a
+random salt, then make the response say what happened.
 
 ---
 

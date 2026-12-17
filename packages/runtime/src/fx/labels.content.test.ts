@@ -180,7 +180,7 @@ describe('pooled label elements', () => {
       expect(el.style.fontVariant).toBe('small-caps');
       expect(el.style.textTransform).toBe('uppercase');
       expect(el.style.textDecorationLine).toBe('underline');
-      expect(el.style.textShadow).toBe('1px 1px 1px #000');
+      expect(el.style.textShadow).toBe('rgb(0, 0, 0) 1px 1px 1px');
     }
     // The same elements, now for a point whose font sets none of these.
     layer.showLabels([spec('b', { extra: 'B' })], OPTIONS);
