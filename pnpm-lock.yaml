@@ -57,9 +57,6 @@ catalogs:
     d3-time-format:
       specifier: ^4.1.0
       version: 4.1.1
-    earcut:
-      specifier: ^3.0.2
-      version: 3.2.3
     flatbush:
       specifier: 4.6.2
       version: 4.6.2
@@ -582,7 +579,7 @@ importers:
     dependencies:
       earcut:
         specifier: 'catalog:'
-        version: 3.2.3
+        version: 3.2.4
       flatbush:
         specifier: 'catalog:'
         version: 4.6.2
@@ -3836,6 +3833,9 @@ packages:
 
   earcut@3.2.3:
     resolution: {integrity: sha512-vnS4AVwp1KHAF13i1vp1/2D5evWy3k5u/iW/B81QVsUZtV8cv2tU0b2VNFlqvh4kYwrFMDdjPCfAmfyJW9y14Q==}
+
+  earcut@3.2.4:
+    resolution: {integrity: sha512-FHc6yNpnTORB0tM5kmZ03iD2mDuNakDE2lvf4Hw1XkfxtEHIGVi01B/GqUSwx+NcC1WGjidAfpTXzeALtPtfpg==}
 
   ee-first@1.1.1:
     resolution: {integrity: sha512-WMwm9LhRUo+WUaRN+vRuETqG89IgZphVSNkdFgeb6sS/E4OrDIN7t48CAewSHXc6C8lefD8KKfr5vY61brQlow==}
@@ -8708,6 +8708,8 @@ snapshots:
       gopd: 1.2.0
 
   earcut@3.2.3: {}
+
+  earcut@3.2.4: {}
 
   ee-first@1.1.1: {}
 
