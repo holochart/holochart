@@ -301,10 +301,12 @@ const TYPESET_STALLED_TIMEOUT = 250;
 /** The last typesetting to end ran out of time (cleared when one finishes). */
 let typesettingStalled = false;
 let stallReported = false;
+let typesetFailureReported = false;
 
 /**
  * Wait for `typeset`, but not forever: `done` resolves when it does, after the time limit (with a
- * warning, once per page), or when `cancel` is called, whichever is first. It never rejects.
+ * warning, once per page), when it fails, or when `cancel` is called, whichever is first. It never
+ * rejects.
  */
 function boundTypesetting(typeset: Promise<unknown>): { done: Promise<void>; cancel: () => void } {
   let cancel: () => void = () => undefined;
@@ -319,12 +321,22 @@ function boundTypesetting(typeset: Promise<unknown>): { done: Promise<void>; can
       clearTimeout(timer);
       resolve();
     };
-    void typeset.then(() => {
-      typesettingStalled = false;
-      cancel();
-    });
+    void typeset.then(
+      () => {
+        typesettingStalled = false;
+        cancel();
+      },
+      () => cancel(),
+    );
   });
   return { done, cancel };
+}
+
+/** troika threw while typesetting (no `self` outside a page, a broken font): warn once per page. */
+function reportFailedTypesetting(error: unknown): void {
+  if (typesetFailureReported) return;
+  typesetFailureReported = true;
+  console.warn('[holochart] text could not be typeset and may be missing:', error);
 }
 
 function reportStalledTypesetting(): void {
@@ -944,6 +956,14 @@ export class TextPrimitive implements Primitive<TextData> {
   }
 
   private startSync(batch: BatchedText): Promise<void> {
+    // troika typesets in a page or a worker only: elsewhere (Node) it reads `self`, and the error
+    // rejects a promise inside troika that nothing here can catch. Leave the text untypeset.
+    if (typeof self === 'undefined') {
+      reportFailedTypesetting(
+        new ReferenceError('self is not defined: text needs a page or a worker'),
+      );
+      return Promise.resolve();
+    }
     const typeset = new Promise<void>((resolve) => batch.sync(resolve));
     void typeset.then(() => {
       // Before the disposed check: the glyphs this sync generated are in the shared atlas either
@@ -955,7 +975,7 @@ export class TextPrimitive implements Primitive<TextData> {
         this.updateDecorations(batch);
       }
       this.context.invalidate();
-    });
+    }, reportFailedTypesetting);
     // troika may never call back (blocked worker, unreachable font): `ready` must still settle.
     const { done, cancel } = boundTypesetting(typeset);
     this.waits.add(cancel);
