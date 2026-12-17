@@ -7,7 +7,15 @@ interface Slot {
   child?: ChildProcess;
   busy: boolean;
 }
-type Reply = { ok: true; result: Rendered } | { ok: false };
+
+/** A worker's result: image bytes and, when asked for, a text description. */
+function isRendered(value: unknown): value is Rendered {
+  if (typeof value !== 'object' || value === null) return false;
+  const { bytes, description } = value as Record<string, unknown>;
+  return (
+    bytes instanceof Uint8Array && (description === undefined || typeof description === 'string')
+  );
+}
 
 export function createRenderPool({
   workers = 1,
@@ -79,10 +87,15 @@ export function createRenderPool({
           child.off('disconnect', failed);
         }
         function receive(message: unknown) {
-          const reply = message as Reply;
+          // A reply that is neither a valid result nor a refusal means the worker is broken:
+          // retire it like a crash instead of handing its output to the client.
+          const reply = typeof message === 'object' && message !== null ? message : {};
+          const { ok, result } = reply as Record<string, unknown>;
+          const rendered = ok === true && isRendered(result) ? result : undefined;
+          if (!rendered && ok !== false) return failed();
           cleanup();
           slot.busy = false;
-          if (reply.ok) resolve(reply.result);
+          if (rendered) resolve(rendered);
           else
             reject(
               new RenderError(422, 'The figure could not be rendered within the service limits.'),
