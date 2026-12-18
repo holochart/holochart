@@ -42,7 +42,7 @@ import {
 } from '../shared/rich-text.ts';
 import type { BarCalc } from './calc.ts';
 import { contrastColor, numberAt } from './style.ts';
-import { formatTemplate } from './template.ts';
+import { formatTemplate } from '../shared/text-template.ts';
 
 /** Plotly's `TEXTPAD`: px between a label and the bar edge. */
 export const TEXTPAD = 3;

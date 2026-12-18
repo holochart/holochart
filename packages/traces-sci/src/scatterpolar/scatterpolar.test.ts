@@ -8,7 +8,7 @@ import { describePolar } from '../polar/describe.ts';
 import { linePath, polarFillGeometry } from '../polar/fill.ts';
 import { polarPositions } from '../polar/positions.ts';
 import type { ScatterpolarCalc } from './calc.ts';
-import { polarHoverText } from './hover.ts';
+import { polarHoverText } from '../polar/point-fields.ts';
 import { scatterpolar } from './index.ts';
 
 const registry = createRegistry().register(scatterpolar, barpolar);

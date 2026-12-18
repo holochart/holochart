@@ -1,4 +1,4 @@
-import { loadContourRenderer } from '../contour/renderer.ts';
+import { loadContourRenderer } from '../shared/contour/renderer.ts';
 import { beforeAll } from 'vitest';
 beforeAll(async () => {
   await loadContourRenderer();
@@ -28,8 +28,8 @@ import { histogram2d } from '../histogram2d/index.ts';
 import { regionArea } from '../shared/contour.ts';
 import { calcHistogram2dContour, type Histogram2dContourCalc } from './calc.ts';
 import { histogram2dcontour } from './index.ts';
-import { fillData, labelLayout, levelText, showsLines } from '../contour/plot.ts';
-import { bandColors, contourMapping } from '../contour/style.ts';
+import { fillData, labelLayout, levelText, showsLines } from '../shared/contour/plot.ts';
+import { bandColors, contourMapping } from '../shared/contour/style.ts';
 
 // troika typesets in a worker with browser globals; the view tests only need its object graph.
 vi.mock('../../../render/node_modules/troika-three-text', async () => {

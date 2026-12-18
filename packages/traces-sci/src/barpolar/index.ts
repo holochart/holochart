@@ -10,7 +10,8 @@ import { bar, coloraxisLayoutSchema, scatter } from '@mk7s/holochart-traces-basi
 import { describePolar } from '../polar/describe.ts';
 import { polarCrossTraceLayout, type PolarCalc } from '../polar/cross-trace.ts';
 import { polarSubplotDomain } from '../polar/domain.ts';
-import { barpolarSelectPoints, polarEventData } from '../polar/select.ts';
+import { polarEventData } from '../polar/event-data.ts';
+import { barpolarSelectPoints } from './select.ts';
 import { polarLayoutSchema } from '../polar/layout-attributes.ts';
 import { supplyPolarLayoutDefaults } from '../polar/layout-defaults.ts';
 import { barpolarAttributes } from './attributes.ts';

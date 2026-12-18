@@ -13,7 +13,7 @@ import {
   templateLabel,
   textAt,
   textinfoFlags,
-} from '../bars/text.ts';
+} from '../shared/bars/text.ts';
 import type { FunnelCalc } from './calc.ts';
 
 const PERCENTS = [

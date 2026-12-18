@@ -24,7 +24,7 @@ import type { PolarCalc } from '../polar/cross-trace.ts';
 import { isAngleInsideSector, TAU } from '../polar/geometry.ts';
 import { POLAR_ORDER, traceOrder } from '../polar/order.ts';
 import type { PolarSubplot } from '../polar/subplot.ts';
-import { subplotTransform } from '../scatterpolar/plot.ts';
+import { subplotTransform } from '../polar/transform.ts';
 import { barPixels, polygonBarRing } from './geometry.ts';
 
 /** `[lo, hi]` ∩ the sector `[s0, s1]` (radians), or `undefined` when they don't meet. */

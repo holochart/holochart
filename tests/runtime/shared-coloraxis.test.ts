@@ -2,7 +2,7 @@ import { createScale, supplyDefaults, type FullAxis } from '../../packages/core/
 import { createChartRegistry, type AxisInfo } from '../../packages/runtime/src/index.ts';
 import { resolveColorMapping, scatter } from '../../packages/traces-basic/src/index.ts';
 import { zColorMapping } from '../../packages/traces-stats/src/index.ts';
-import { bandColors } from '../../packages/traces-stats/src/contour/style.ts';
+import { bandColors } from '../../packages/traces-stats/src/shared/contour/style.ts';
 import { describe, expect, it } from 'vitest';
 import { colorbarEntries } from '../../packages/components/src/colorbar/layout.ts';
 import { calcContour } from '../../packages/traces-sci/src/contour/calc.ts';

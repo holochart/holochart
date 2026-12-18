@@ -1,9 +1,9 @@
-import { calcHeatmapGrid, contourGridPoints } from '../grid/calc.ts';
+import { calcHeatmapGrid, contourGridPoints } from '../shared/grid/calc.ts';
 import type { FullTrace } from '@mk7s/holochart-core';
 import { describe, expect, it } from 'vitest';
 import type { CalcWorkerLike } from '@mk7s/holochart-runtime/worker';
 import { createStatsWorker, gapsInWorker, contourInWorker, contourGridInWorker } from './client.ts';
-import { computeContourMaybeAsync, type ContourWorkInput } from '../contour/compute.ts';
+import { computeContourMaybeAsync, type ContourWorkInput } from '../shared/contour/compute.ts';
 import { fillGaps } from '../shared/contour-gaps.ts';
 import { histogramInput } from './input.ts';
 import type { HistogramResult } from './task.ts';

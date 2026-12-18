@@ -6,7 +6,7 @@
  */
 import { attr } from '@mk7s/holochart-core';
 import { barAttributes } from '@mk7s/holochart-traces-basic';
-import { polarCoordinateAttributes, polarHoverinfo } from '../scatterpolar/attributes.ts';
+import { polarCoordinateAttributes, polarHoverinfo } from '../polar/trace-attributes.ts';
 
 const B = barAttributes.children;
 

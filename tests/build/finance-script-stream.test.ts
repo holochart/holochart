@@ -29,7 +29,7 @@ describe('classic-script companion boundaries', () => {
     'shares the captured font URL with the %s worker bridge',
     (family) => {
       const plugin = family === 'basic' ? basicScriptWorkerPlugin() : statsScriptWorkerPlugin();
-      const entry = family === 'basic' ? 'scatter/preparation' : 'histogram2d/pending';
+      const entry = family === 'basic' ? 'scatter/preparation' : 'shared/binned-grid/pending';
       const code = readFileSync(
         new URL(`../../packages/traces-${family}/src/${entry}.ts`, import.meta.url),
         'utf8',

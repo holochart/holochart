@@ -5,13 +5,36 @@ import { expect, test } from '@playwright/test';
 import type { OutputChunk } from './esm-app.ts';
 
 const runtime = fileURLToPath(new URL('../../packages/runtime/src/index.ts', import.meta.url));
-const basic = fileURLToPath(new URL('../../packages/traces-basic/src/index.ts', import.meta.url));
+const families = {
+  basic: ['bar', 'pie', 'scatter', 'table'],
+  finance: ['candlestick', 'funnel', 'funnelarea', 'indicator', 'ohlc', 'waterfall'],
+  hier: ['icicle', 'sankey', 'sunburst', 'treemap'],
+  sci: ['barpolar', 'contour', 'heatmap', 'image', 'scatterpolar'],
+  stats: [
+    'beeswarm',
+    'box',
+    'histogram',
+    'histogram2d',
+    'histogram2dcontour',
+    'horizon',
+    'parcats',
+    'parcoords',
+    'ridgeline',
+    'splom',
+    'violin',
+  ],
+} as const;
 const virtual = '\0holochart-partial-app';
 
 /** Inspect source modules at the package boundary, including every surviving lazy chunk.
  * Published packages prebundle some siblings into the same file, hiding their source module IDs.
  */
-async function bundledTraceModules(trace?: 'scatter' | 'bar') {
+async function bundledTraceModules(selection?: { family: string; trace: string }) {
+  const entry =
+    selection &&
+    fileURLToPath(
+      new URL(`../../packages/traces-${selection.family}/src/index.ts`, import.meta.url),
+    );
   const vite = realpathSync(fileURLToPath(import.meta.resolve('vite')));
   const { rolldown } = (await import(
     pathToFileURL(createRequire(vite).resolve('rolldown')).href
@@ -23,7 +46,9 @@ async function bundledTraceModules(trace?: 'scatter' | 'bar') {
   };
   const code =
     `import { createChart, register } from ${JSON.stringify(runtime)};\n` +
-    (trace ? `import { ${trace} } from ${JSON.stringify(basic)}; register(${trace});\n` : '') +
+    (selection
+      ? `import { ${selection.trace} } from ${JSON.stringify(entry)}; register(${selection.trace});\n`
+      : '') +
     'export { createChart };';
   const build = await rolldown({
     input: virtual,
@@ -54,13 +79,20 @@ test('the runtime by itself bundles no trace family', async () => {
   expect(await bundledTraceModules()).toEqual([]);
 });
 
-for (const trace of ['scatter', 'bar'] as const) {
-  test(`registering only ${trace} excludes sibling traces and other families`, async () => {
-    const modules = await bundledTraceModules(trace);
-    expect(modules.some((file) => file.startsWith(`traces-basic/src/${trace}/`))).toBe(true);
-    const allowed = ['shared', trace, ...(trace === 'scatter' ? ['worker'] : [])];
-    expect(
-      modules.filter((file) => !allowed.some((dir) => file.startsWith(`traces-basic/src/${dir}/`))),
-    ).toEqual([]);
-  });
+for (const [family, traces] of Object.entries(families)) {
+  for (const trace of traces) {
+    test(`registering only ${trace} excludes sibling implementations`, async () => {
+      const modules = await bundledTraceModules({ family, trace });
+      const prefix = `traces-${family}/src/`;
+      expect(modules.some((file) => file.startsWith(prefix + trace + '/'))).toBe(true);
+      expect(
+        modules.filter((file) =>
+          traces.some((sibling) => sibling !== trace && file.startsWith(prefix + sibling + '/')),
+        ),
+      ).toEqual([]);
+      if (family === 'basic') {
+        expect(modules.filter((file) => !file.startsWith(prefix))).toEqual([]);
+      }
+    });
+  }
 }

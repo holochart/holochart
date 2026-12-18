@@ -15,7 +15,7 @@ import {
   barLikeLayoutAttributes,
   connectorLine,
   hoverinfoAttribute,
-} from '../bars/attributes.ts';
+} from '../shared/bars/attributes.ts';
 
 /**
  * The funnel schema. Common trace attributes (`name`, `opacity`, `xaxis`, …) come from core.

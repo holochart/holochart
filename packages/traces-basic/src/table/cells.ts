@@ -30,7 +30,7 @@ import {
   type TextRun,
   type TextRunLines,
 } from '@mk7s/holochart-render';
-import { plainText } from '../scatter/text-position.ts';
+import { plainText } from '../shared/plain-text.ts';
 import { richLabel } from '../shared/rich-text.ts';
 
 /** Plotly's `cellPad`: px between the text and the cell's left/right and top/bottom edges. */

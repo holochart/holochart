@@ -12,11 +12,13 @@ export default defineConfig(
     outputOptions: {
       ...(config.outputOptions as Record<string, unknown> | undefined),
       chunkFileNames: (chunk: { facadeModuleId: string | null }) => {
-        const family = /[\\/](treemap|sunburst|sankey)[\\/]plot\.ts$/.exec(
+        const family = /[\\/](hierarchy-rect|sunburst|sankey)[\\/]plot\.ts$/.exec(
           chunk.facadeModuleId ?? '',
         )?.[1];
         const suffix = config.dts === false ? '.development.js' : '.js';
-        return family ? `${family}-view-[hash]${suffix}` : `[name]-[hash]${suffix}`;
+        return family
+          ? `${family === 'hierarchy-rect' ? 'treemap' : family}-view-[hash]${suffix}`
+          : `[name]-[hash]${suffix}`;
       },
     },
   })),

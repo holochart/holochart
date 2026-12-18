@@ -16,7 +16,7 @@ import { parcoordsRenderer } from './renderer.ts';
 beforeAll(() => parcoordsRenderer.preload());
 import { BrushGesture, brushCursor, ordinalZone, regionAt, type BrushAxis } from './brush.ts';
 import { calcParcoords, fixExtent, type ParcoordsCalc } from './calc.ts';
-import { lineColorMapping } from './common.ts';
+import { lineColorMapping } from '../shared/parallel.ts';
 import { describeParcoords } from './describe.ts';
 import { parcoords } from './index.ts';
 import { hitAt, ParcoordsInteraction, type ParcoordsHitGeometry } from './interaction.ts';

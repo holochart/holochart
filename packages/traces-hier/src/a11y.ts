@@ -22,16 +22,16 @@ import type {
   KeyboardPoint,
   TraceA11yParts,
 } from '@mk7s/holochart-runtime';
-import type { HierNode } from './hierarchy/build.ts';
-import type { HierarchyCalc } from './hierarchy/calc.ts';
-import type { nodeContext, NodeContext } from './hierarchy/format.ts';
+import type { HierNode } from './shared/hierarchy/build.ts';
+import type { HierarchyCalc } from './shared/hierarchy/calc.ts';
+import type { nodeContext, NodeContext } from './shared/hierarchy/format.ts';
 import type { SankeyCalc } from './sankey/calc.ts';
 import type { hoverLabels, toHoverPoints, traceRect } from './sankey/hover.ts';
 import type { modelFor } from './sankey/model.ts';
 import type { sunburstGeometry, SunburstCalc } from './sunburst/geometry.ts';
 import type { sectorHoverPoint } from './sunburst/hover.ts';
-import type { rectGeometry, RectCalc } from './treemap/geometry.ts';
-import type { rectHoverPoint } from './treemap/hover.ts';
+import type { rectGeometry, RectCalc } from './shared/hierarchy-rect/geometry.ts';
+import type { rectHoverPoint } from './shared/hierarchy-rect/hover.ts';
 
 /** The announcement of a hierarchy node: its place among its siblings and its children. */
 export const NODE_TEMPLATE = '{name}: {text}, level {level}, {n} of {count}, children: {children}.';

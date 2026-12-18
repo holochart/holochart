@@ -8,7 +8,7 @@
  * colorscale is `style`.
  */
 import { attr } from '@mk7s/holochart-core';
-import { lineColorscaleAttributes, traceFont } from '../parcoords/common.ts';
+import { lineColorscaleAttributes, traceFont } from '../shared/parallel.ts';
 
 /** One dimension (a column of category bands). */
 function dimension() {

@@ -38,8 +38,8 @@ import {
   zColorMapping,
   type CellText,
 } from '@mk7s/holochart-traces-stats';
-import { heatmapSmoothing, type HeatmapCalc } from './calc.ts';
-import { heatmapCellTexts } from './text.ts';
+import { heatmapSmoothing, type HeatmapCalc } from '../shared/grid/calc.ts';
+import { heatmapCellTexts } from '../shared/grid/text.ts';
 
 /** Draw order of labels within the trace: over the cells. */
 const TEXT_LAYER = 0.5;

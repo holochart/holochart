@@ -6,7 +6,8 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { calcOf, daily, figure, plotCtx } from '../__testing__/figure.ts';
 import type { PriceCalc } from '../shared/calc.ts';
 import { candleGeometry } from './plot.ts';
-import { candleSlots, crossTraceCalcCandlestick } from './calc.ts';
+import { candleSlots } from '../shared/price-slots.ts';
+import { crossTraceCalcCandlestick } from './calc.ts';
 import { candlestick } from './index.ts';
 import { candlestickRenderer } from './renderer.ts';
 

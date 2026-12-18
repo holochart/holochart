@@ -10,10 +10,10 @@ import {
 } from '@mk7s/holochart-runtime';
 import { describe, expect, it } from 'vitest';
 import { box, type BoxCalc } from './index.ts';
-import { boxShapes } from './geometry.ts';
+import { boxShapes } from '../shared/distribution/geometry.ts';
 import { boxShapeOptions } from './plot.ts';
-import { boxLegendIcon, pointStyle } from './style.ts';
-import { layoutOffsets, type OffsetInput } from './offsets.ts';
+import { boxLegendIcon, pointStyle } from '../shared/distribution/style.ts';
+import { layoutOffsets, type OffsetInput } from '../shared/distribution/offsets.ts';
 
 const registry = createChartRegistry().register(box);
 

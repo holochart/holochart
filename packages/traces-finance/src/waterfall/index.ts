@@ -12,7 +12,7 @@
 import type { FullLayout, LayoutDefaultsContext } from '@mk7s/holochart-core';
 import type { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { barCategoryValues, barExtremes, barSelectPoints } from '@mk7s/holochart-traces-basic';
-import { describeBarLike, describeFormatters } from '../bars/describe.ts';
+import { describeBarLike, describeFormatters } from '../shared/bars/describe.ts';
 import { waterfallAttributes, waterfallLayoutAttributes } from './attributes.ts';
 import {
   calcWaterfall,

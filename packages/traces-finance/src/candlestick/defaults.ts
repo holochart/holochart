@@ -7,11 +7,7 @@ import {
   type TraceDefaultsContext,
 } from '@mk7s/holochart-core';
 import { supplyPriceData, supplyPriceExtras } from '../shared/defaults.ts';
-
-/** Private trace key: index among the visible candlestick traces (Plotly's `t.num`). */
-export const CANDLE_NUM = '_candleNum';
-/** Private `fullLayout` key: the number of visible candlestick traces (Plotly's `_numBoxes`). */
-export const CANDLE_COUNT = '_numCandles';
+import { CANDLE_COUNT, CANDLE_NUM } from '../shared/price-slots.ts';
 
 /** Plotly's `Color.addOpacity(color, 0.5)`: a color at half opacity. */
 export function halfOpacity(color: unknown): string | undefined {

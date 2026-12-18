@@ -9,7 +9,7 @@ import {
   supplyHierarchyDefaults,
   supplyHierarchyLayoutDefaults,
   supplyHierarchyTextDefaults,
-} from '../hierarchy/defaults.ts';
+} from '../shared/hierarchy/defaults.ts';
 
 /**
  * Supply sunburst defaults: the hierarchy's (rows, levels, colors, labels), then

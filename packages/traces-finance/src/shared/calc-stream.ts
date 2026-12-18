@@ -9,8 +9,7 @@ import {
   type PriceRanges,
 } from './calc.ts';
 import { priceDirections } from './directions.ts';
-import { candleSlots } from '../candlestick/calc.ts';
-import { ohlcSlot } from '../ohlc/calc.ts';
+import { candleSlots, ohlcSlot } from './price-slots.ts';
 
 const PRICES = ['open', 'high', 'low', 'close'] as const;
 const STREAMS = new WeakMap<PriceCalc, Record<string, Float64Array | Uint8Array | Int32Array>>();

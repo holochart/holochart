@@ -14,9 +14,9 @@ import type {
   TraceView,
 } from '@mk7s/holochart-runtime';
 import { resolveColorscale, traceRenderOrder } from '@mk7s/holochart-traces-basic';
-import type { Polygons, Polylines } from '../box/geometry.ts';
-import { FillLayer, LineLayer } from '../box/layers.ts';
-import { rgba, traceOpacity } from '../box/style.ts';
+import type { Polygons, Polylines } from '../shared/distribution/geometry.ts';
+import { FillLayer, LineLayer } from '../shared/distribution/layers.ts';
+import { rgba, traceOpacity } from '../shared/distribution/style.ts';
 import type { RidgelineCalc, RidgelineRow } from './calc.ts';
 
 function numberOr(v: unknown, dflt: number): number {

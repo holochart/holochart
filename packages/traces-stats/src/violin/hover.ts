@@ -12,7 +12,7 @@ import {
   type HoverPoint,
   type HoverQuery,
 } from '@mk7s/holochart-runtime';
-import { calcToLinear } from '../box/calc.ts';
+import { calcToLinear } from '../shared/distribution/calc.ts';
 import {
   boxUnderPointer,
   combineHover,
@@ -21,7 +21,7 @@ import {
   pointUnderPointer,
   statPoints,
   type BoxHoverOptions,
-} from '../box/hover.ts';
+} from '../shared/distribution/hover.ts';
 import { kdeAt } from '../shared/stats.ts';
 import type { ViolinCalc } from './calc.ts';
 import { violinSide } from './plot.ts';

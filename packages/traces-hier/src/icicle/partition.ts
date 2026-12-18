@@ -4,10 +4,9 @@
  * transposing, its width (`'h'`, the default), mirrored by `flip`. With `maxdepth`, the drawn levels
  * fill the domain and deeper ones fall outside it.
  */
-import type { HierNode } from '../hierarchy/build.ts';
-import { partition, type PartitionCell } from '../hierarchy/levels.ts';
-import { numberIn, type CellLayout } from '../treemap/geometry.ts';
-import { flipCells } from '../treemap/tiling.ts';
+import type { HierNode } from '../shared/hierarchy/build.ts';
+import { partition, type PartitionCell } from '../shared/hierarchy/levels.ts';
+import { flipCells, numberIn, type CellLayout } from '../shared/hierarchy-rect/geometry.ts';
 
 /** Options of {@link iciclePartition}. */
 export interface IcicleTiling {

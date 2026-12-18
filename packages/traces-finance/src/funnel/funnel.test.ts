@@ -4,7 +4,7 @@ import { STACK_GROUPS } from '@mk7s/holochart-runtime';
 import * as fc from 'fast-check';
 import { describe, expect, it, vi } from 'vitest';
 import { calcAll, calcOne, categories, figure, hoverCtx, plotCtx } from '../__testing__/bars.ts';
-import { formatPercent } from '../bars/text.ts';
+import { formatPercent } from '../shared/bars/text.ts';
 import type { FunnelCalc } from './calc.ts';
 import { funnelHoverPoints } from './hover.ts';
 import { funnel } from './index.ts';

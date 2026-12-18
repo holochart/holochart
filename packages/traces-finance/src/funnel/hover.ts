@@ -8,7 +8,7 @@
 import { isArrayLike, type FullTrace } from '@mk7s/holochart-core';
 import type { HoverContext, HoverPoint, HoverQuery } from '@mk7s/holochart-runtime';
 import { barHoverPoints } from '@mk7s/holochart-traces-basic';
-import { formatPercent } from '../bars/text.ts';
+import { formatPercent } from '../shared/bars/text.ts';
 import type { FunnelCalc } from './calc.ts';
 
 const PERCENTS = [

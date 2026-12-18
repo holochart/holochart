@@ -12,10 +12,13 @@ import type {
   TraceView,
 } from '@mk7s/holochart-runtime';
 import { traceRenderOrder } from '@mk7s/holochart-traces-basic';
-import { boxShapes, type BoxShapeOptions, type Polylines } from '../box/geometry.ts';
-import { FillLayer, LineLayer, PointLayer } from '../box/layers.ts';
-import { meanDash } from '../box/plot.ts';
-import { pointStyle, rgba, traceOpacity } from '../box/style.ts';
+import {
+  boxShapes,
+  type BoxShapeOptions,
+  type Polylines,
+} from '../shared/distribution/geometry.ts';
+import { FillLayer, LineLayer, PointLayer } from '../shared/distribution/layers.ts';
+import { meanDash, pointStyle, rgba, traceOpacity } from '../shared/distribution/style.ts';
 import type { ViolinCalc } from './calc.ts';
 import { violinShapes, type ViolinSide } from './geometry.ts';
 

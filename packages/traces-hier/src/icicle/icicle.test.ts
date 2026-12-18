@@ -1,11 +1,11 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { buildHierarchy } from '../hierarchy/build.ts';
-import { rectGeometry } from '../treemap/geometry.ts';
-import { rectClick } from '../treemap/hover.ts';
-import { rectStyles } from '../treemap/style.ts';
-import { layoutRectText } from '../treemap/text.ts';
-import { planRectTween, rectKey } from '../treemap/tween.ts';
+import { buildHierarchy } from '../shared/hierarchy/build.ts';
+import { rectGeometry } from '../shared/hierarchy-rect/geometry.ts';
+import { rectClick } from '../shared/hierarchy-rect/hover.ts';
+import { rectStyles } from '../shared/hierarchy-rect/style.ts';
+import { layoutRectText } from '../shared/hierarchy-rect/text.ts';
+import { planRectTween, rectKey } from '../shared/hierarchy-rect/tween.ts';
 import { build, defaults, EVE, type Built } from '../treemap/__testing__/build.ts';
 import { icicle } from './index.ts';
 import { iciclePartition } from './partition.ts';

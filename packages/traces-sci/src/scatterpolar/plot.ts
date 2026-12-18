@@ -34,6 +34,7 @@ import { clipPolyline } from '../polar/geometry.ts';
 import { POLAR_ORDER, SCATTER_LAYER, traceOrder } from '../polar/order.ts';
 import { polarPositions, visiblePositions } from '../polar/positions.ts';
 import type { PolarSubplot } from '../polar/subplot.ts';
+import { subplotTransform } from '../polar/transform.ts';
 import type { ScatterpolarCalc } from './calc.ts';
 
 function hasFlag(mode: unknown, flag: string): boolean {
@@ -64,11 +65,6 @@ export function fillColorOf(trace: FullTrace): RGBAColor {
   const line = (trace['line'] as { color?: unknown } | undefined)?.color;
   const l = typeof line === 'string' ? toRGBA(line) : null;
   return l ? [l[0], l[1], l[2], 0.5] : [0.5, 0.5, 0.5, 0.5];
-}
-
-/** Overlay transform of a subplot: geometric px → overlay world px. */
-export function subplotTransform(subplot: PolarSubplot, height: number): DataTransform {
-  return { scaleX: 1, scaleY: 1, offsetX: subplot.cx, offsetY: height - subplot.cy };
 }
 
 /** The trace as scatter's view reads it: markers and text only, `%{x}` / `%{y}` as r / θ. */

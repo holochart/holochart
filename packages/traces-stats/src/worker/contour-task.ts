@@ -1,6 +1,10 @@
 import type { CalcScratch } from '@mk7s/holochart-runtime/worker';
-import type { ContourWorkInput, ContourWorkResult, ContourValueStats } from '../contour/compute.ts';
-import { contourFieldSteps } from '../contour/field-steps.ts';
+import type {
+  ContourWorkInput,
+  ContourWorkResult,
+  ContourValueStats,
+} from '../shared/contour/compute.ts';
+import { contourFieldSteps } from '../shared/contour/field-steps.ts';
 import { fillGapsSteps } from '../shared/contour-gaps-steps.ts';
 import { presenceFieldSteps } from '../shared/contour-mask-steps.ts';
 import { CALC_CHUNK } from '../shared/steps.ts';

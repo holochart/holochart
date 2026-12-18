@@ -27,7 +27,7 @@ import { geoModebarButtons } from '../../packages/traces-geo/src/geo/modebar.ts'
 import * as graph from '../../packages/traces-graph/src/a11y.ts';
 import * as hier from '../../packages/traces-hier/src/a11y.ts';
 import * as stats from '../../packages/traces-stats/src/a11y.ts';
-import { STAT_LABELS } from '../../packages/traces-stats/src/box/hover.ts';
+import { STAT_LABELS } from '../../packages/traces-stats/src/shared/distribution/hover.ts';
 
 /**
  * Holochart's own strings in `@mk7s/holochart-locales` (plan E17.2, backlog S2.15) stay in sync

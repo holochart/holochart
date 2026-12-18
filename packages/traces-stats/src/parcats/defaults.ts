@@ -7,7 +7,7 @@
  * visible dimensions.
  */
 import { isArrayLike, type FullTrace, type TraceDefaultsContext } from '@mk7s/holochart-core';
-import { supplyFontDefaults, supplyLineDefaults } from '../parcoords/common.ts';
+import { supplyFontDefaults, supplyLineDefaults } from '../shared/parallel.ts';
 
 export function supplyParcatsDefaults(
   traceIn: Readonly<Record<string, unknown>>,

@@ -1,7 +1,7 @@
 /**
  * `sunburst` attribute schema (plan E13.2, ADR-002), following plotly.js'
  * `traces/sunburst/attributes.js` and `layout_attributes.js`: the hierarchy attributes shared with
- * treemap and icicle (`../hierarchy/attributes.ts`) plus `rotation` and `insidetextorientation`.
+ * treemap and icicle (`../shared/hierarchy/attributes.ts`) plus `rotation` and `insidetextorientation`.
  * `domain` comes from the registry (the trace is in the `domain` category); `ids`, `customdata`,
  * `hovertext`, `hovertemplate`, `opacity`, … are common trace attributes.
  *
@@ -14,7 +14,7 @@ import {
   hierarchyMarkerAttributes,
   hierarchyStyleAttributes,
   hierarchyTextAttributes,
-} from '../hierarchy/attributes.ts';
+} from '../shared/hierarchy/attributes.ts';
 
 /** The sunburst schema. @experimental */
 // A pure IIFE, so bundles without this trace drop the whole schema: a package ships as one file,
