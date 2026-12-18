@@ -42,7 +42,7 @@ Compared with **plotly.js 4.1.1**.
 | Trace types                             | 0          | 41      | 6       | 47    |
 | Attributes of the 41 shared trace types | 5087 (81%) | 175     | 1017    | 6279  |
 | Top-level layout keys                   | 60         | 13      | 15      | 88    |
-| Layout attributes                       | 1309 (77%) | 46      | 345     | 1700  |
+| Layout attributes                       | 1311 (77%) | 46      | 343     | 1700  |
 | Config options                          | 14         | 1       | 18      | 33    |
 
 A trace type or a layout key counts as supported only when every one of its Plotly attributes is, and as partial when Holochart has it but lacks or limits some of its attributes.
@@ -517,8 +517,8 @@ Missing: `textfont.shadow`, `xhoverformat`, `yhoverformat`
 | `uniformtext`            | Supported | 2         | 0       | 0       |                                            |
 | `updatemenus`            | Supported | 35        | 0       | 0       |                                            |
 | `width`                  | Supported | 1         | 0       | 0       |                                            |
-| `xaxis`                  | Partial   | 157       | 2       | 8       |                                            |
-| `yaxis`                  | Partial   | 125       | 2       | 8       |                                            |
+| `xaxis`                  | Partial   | 158       | 2       | 7       |                                            |
+| `yaxis`                  | Partial   | 126       | 2       | 7       |                                            |
 | `barcornerradius`        | Supported | 1         | 0       | 0       | With `bar`, `histogram` traces             |
 | `bargap`                 | Supported | 1         | 0       | 0       | With `bar`, `barpolar`, `histogram` traces |
 | `bargroupgap`            | Supported | 1         | 0       | 0       | With `bar`, `histogram` traces             |
@@ -658,26 +658,26 @@ Missing: `shapes[].label.texttemplatefallback`, `shapes[].legendgrouptitle.*` (1
 </details>
 
 <details>
-<summary><code>xaxis</code>: 2 partial, 8 missing</summary>
+<summary><code>xaxis</code>: 2 partial, 7 missing</summary>
 
 Partial:
 
 - `xaxis.exponentformat`: without `'SI extended'`
 - `xaxis.tickmode`: `sync` aligns with the overlaid axis (reserved; behaves as `auto`)
 
-Missing: `xaxis.calendar`, `xaxis.labelalias`, `xaxis.modebardisable`, `xaxis.ticklabelindex`, `xaxis.tickson`, `xaxis.uirevision`, `xaxis.unifiedhovertitle.*`, `xaxis.zerolinelayer`
+Missing: `xaxis.calendar`, `xaxis.labelalias`, `xaxis.modebardisable`, `xaxis.tickson`, `xaxis.uirevision`, `xaxis.unifiedhovertitle.*`, `xaxis.zerolinelayer`
 
 </details>
 
 <details>
-<summary><code>yaxis</code>: 2 partial, 8 missing</summary>
+<summary><code>yaxis</code>: 2 partial, 7 missing</summary>
 
 Partial:
 
 - `yaxis.exponentformat`: without `'SI extended'`
 - `yaxis.tickmode`: `sync` aligns with the overlaid axis (reserved; behaves as `auto`)
 
-Missing: `yaxis.calendar`, `yaxis.labelalias`, `yaxis.modebardisable`, `yaxis.ticklabelindex`, `yaxis.tickson`, `yaxis.uirevision`, `yaxis.unifiedhovertitle.*`, `yaxis.zerolinelayer`
+Missing: `yaxis.calendar`, `yaxis.labelalias`, `yaxis.modebardisable`, `yaxis.tickson`, `yaxis.uirevision`, `yaxis.unifiedhovertitle.*`, `yaxis.zerolinelayer`
 
 </details>
 

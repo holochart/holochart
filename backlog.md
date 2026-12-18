@@ -81,7 +81,7 @@ Every loose commit and worktree was sorted on 2026-12-16:
 - **Kept on GitHub** for the SPLIT epic: `wip/performance-split` (17 perf commits plus the
   performance-backlog snapshot: on-demand families, posters, the custom element, an embedded Latin
   font, selective ESM imports) and `wip/track-r` (a second module map and per-chart imports).
-  `codex-minor-tick-labels` stays for CHART-1.
+  `codex-minor-tick-labels` landed as CHART-1.
 - **Ported:** the render worker reply check from full-release-check (#74). Its graph test fix was
   already on `main`.
 - **Deleted** as stale or already on `main`: the bw27 and bw28 snapshots (about 570 files each on an
@@ -550,14 +550,6 @@ fixture app in CI. **Done when** it mounts, updates, resizes and unmounts withou
 ## Epic CHART: chart types and Plotly gaps
 
 Ordered by how many of Plotly's 1,308 test charts need them. That is a proxy: no user has asked yet.
-
-### CHART-1 — Land minor tick labels
-
-**P1 · S · agent** · Was: V2-E13
-
-One clean commit on `codex-minor-tick-labels` (`c2c946a0`). Two recorded blockers: the inferred and
-generated types of `ticklabelindex` differ, and the Share script is 2 bytes over its 23,000-byte
-limit. Find the bytes; don't raise the limit.
 
 ### CHART-2 — Contours on isosurface and volume
 

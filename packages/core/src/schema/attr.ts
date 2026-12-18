@@ -36,9 +36,14 @@ type Extras<O> = O extends { extras: readonly (infer E)[] } ? E : never;
 type NumArrayOk<T, O> = O extends { arrayOk: true } ? T | readonly T[] | TypedArray : T;
 type ArrayOk<T, O> = O extends { arrayOk: true } ? T | readonly T[] : T;
 
-/** Per-point attributes also take a style function (E8.6), resolved to an array by the runtime. */
+/**
+ * Per-point attributes also take a style function (E8.6), resolved to an array by the runtime.
+ * `perPoint: false` marks arrays that are not per point, which take no function.
+ */
 type Accessor<T, O> = O extends { arrayOk: true }
-  ? StyleFunction<Exclude<T, readonly unknown[] | TypedArray>>
+  ? O extends { perPoint: false }
+    ? never
+    : StyleFunction<Exclude<T, readonly unknown[] | TypedArray>>
   : never;
 
 /** Shorthand for an attribute whose input and full types are derived from options `O`. */
@@ -52,6 +57,11 @@ export interface NumberOptions extends NodeMeta {
   /** Clamp out-of-range values instead of falling back to `dflt`. */
   readonly clamp?: boolean;
   readonly arrayOk?: boolean;
+  /**
+   * With `arrayOk`, whether the array holds one value per point of a trace, which also accepts a
+   * style function. Default true; false for other arrays, such as an axis's label offsets.
+   */
+  readonly perPoint?: boolean;
   /** Non-numeric values accepted verbatim, e.g. `['auto']`. */
   readonly extras?: readonly PrimitiveValue[];
 }

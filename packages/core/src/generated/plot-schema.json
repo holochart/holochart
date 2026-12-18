@@ -1096,6 +1096,13 @@
           "description": "Label every n-th tick only (`tickmode` `auto` and `linear`).",
           "valType": "integer"
         },
+        "ticklabelindex": {
+          "arrayOk": true,
+          "perPoint": false,
+          "editType": "ticks",
+          "description": "Offsets for labels on linear and date axes. Use -1 for the preceding minor tick and 0 for the major tick.",
+          "valType": "integer"
+        },
         "minorloglabels": {
           "values": ["small digits", "complete", "none"],
           "dflt": "small digits",
@@ -2221,6 +2228,13 @@
           "dflt": 1,
           "editType": "ticks",
           "description": "Label every n-th tick only (`tickmode` `auto` and `linear`).",
+          "valType": "integer"
+        },
+        "ticklabelindex": {
+          "arrayOk": true,
+          "perPoint": false,
+          "editType": "ticks",
+          "description": "Offsets for labels on linear and date axes. Use -1 for the preceding minor tick and 0 for the major tick.",
           "valType": "integer"
         },
         "minorloglabels": {

@@ -100,6 +100,17 @@ describe('axisGeometry', () => {
     expect(geo.angle).toBe(0);
   });
 
+  it('places labels at minor positions even when only major ticks are drawn', () => {
+    const axis = xAxis(
+      { tick0: 0, dtick: 4, ticks: 'outside', minor: { dtick: 1 }, ticklabelindex: -1 },
+      [0, 12],
+    );
+    const geometry = axisGeometry(axis, BOTTOM, axisTicks(axis), { measure, ...SIZE });
+    expect(geometry.rects).toHaveLength(4);
+    expect(geometry.labels.map(({ text }) => text)).toEqual(['3', '7', '11']);
+    expect(geometry.labels.map(({ x }) => x)).toEqual([3, 7, 11].map((l) => axis.l2c(l)));
+  });
+
   it('puts left y-axis labels right-aligned and measures their width', () => {
     const axis = yAxis({ ticks: 'outside', ticklen: 5 }, [0, 1000]);
     const geo = axisGeometry(axis, LEFT, axisTicks(axis), { measure, ...SIZE });

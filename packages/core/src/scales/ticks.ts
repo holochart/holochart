@@ -18,6 +18,7 @@ import type { FullAxis } from '../defaults/types.ts';
 import { rawScale } from './breaks.ts';
 import type { BreakMap } from './breaks.ts';
 import {
+  dateFormatPeriod,
   HALFDAY,
   incrementMonth,
   mod,
@@ -344,6 +345,35 @@ interface MajorValue {
   drop?: boolean;
 }
 
+/** Offsets count from the major tick in increasing data order, even on a reversed axis. */
+function indexedLabels(
+  majors: MajorValue[],
+  minors: readonly number[],
+  offsets: ReadonlySet<number>,
+  firstMajor: number,
+  periodSpec: TickSpec | undefined,
+  breaks: BreakMap | undefined,
+): Map<number, MajorValue> {
+  const byPosition = new Map(minors.map((l): [number, MajorValue] => [l, { l }]));
+  const anchors = new Set(majors.slice(firstMajor));
+  for (const tick of anchors) byPosition.set(tick.l, tick);
+  const sorted = [...byPosition.values()].sort((a, b) => a.l - b.l);
+  const selected = new Map<number, MajorValue>();
+  sorted.forEach((tick, i) => {
+    if (!anchors.has(tick) || tick.skipLabel) return;
+    for (const offset of offsets) {
+      const candidate = sorted[i + offset];
+      if (candidate) selected.set(candidate.l, candidate);
+    }
+  });
+  if (periodSpec) positionPeriodTicks([...selected.values()], periodSpec.definedDelta, breaks);
+  for (const m of majors) {
+    m.skipLabel = selected.get(m.l) !== m;
+    if (!m.skipLabel) selected.delete(m.l);
+  }
+  return selected;
+}
+
 /** Samples per period when measuring how much of it range breaks hide (Plotly). */
 const PERIOD_BREAK_SAMPLES = 84;
 
@@ -460,8 +490,8 @@ function hasNear(sorted: readonly number[], v: number, eps: number): boolean {
 }
 
 /**
- * Compute the ticks of an axis (Plotly's `calcTicks`): labelled major ticks in range order, then
- * minor ticks (`{ l, text: '', minor: true }`) when `minor.ticks` or `minor.showgrid` is set.
+ * Compute the ticks of an axis (Plotly's `calcTicks`): major ticks in range order, then minor
+ * ticks when `minor.ticks`, `minor.showgrid` or `ticklabelindex` is set.
  *
  * Honors `tickmode` (`auto`, `linear`, `array`; `sync` as `auto`), `nticks`, `tick0`, `dtick`,
  * `tickvals`/`ticktext`, `ticklabelstep`, `ticklabelmode: 'period'` (labels centered in their
@@ -472,7 +502,8 @@ function hasNear(sorted: readonly number[], v: number, eps: number): boolean {
  * Plotly: majors inside a break move to its end and are labelled there (a Sunday tick moved to
  * Monday 00:00 reads as Monday), moved ticks landing on the range ends are dropped, and in `auto`
  * mode ticks closer than `tickfont.size` px (1 px otherwise) to the next kept one are dropped.
- * `tickvals` and minor ticks inside a break are dropped. `l` and `labelL` are linear (compressed).
+ * `tickvals` and unlabelled minor ticks inside a break are dropped. `l` and `labelL` are linear
+ * (compressed).
  *
  * @example
  * ```ts
@@ -609,23 +640,56 @@ function ticksOf(scale: Scale, axis: FullAxis, breaks?: BreakMap, outer?: Scale)
     }
   }
 
-  if (isPeriod) positionPeriodTicks(majors, spec.definedDelta, breaks);
+  const index =
+    (type === 'linear' || type === 'date') && spec.mode !== 'array'
+      ? axis.ticklabelindex
+      : undefined;
+  const offsets = typeof index === 'number' ? (index ? [index] : undefined) : index;
+  let indexed: Map<number, MajorValue> | undefined;
+  let minorLead: number | undefined;
+  let minors: number[] = [];
+  const minorTicks: Tick[] = [];
+  if ((hasMinor || offsets?.length) && visible) {
+    const mspec = minorTickSpec(scale, axis, o, spec, tmin, dayOfWeekBreaks);
+    if (mspec.mode === 'array') {
+      if (hasMinor) minorTicks.push(...arrayTicks(scale, o.minor.tickvals, undefined, fmt, true));
+    } else {
+      const x0 = tickFirst(scale, mspec, range);
+      // Forward axes with breaks skip pre-range ticks before selecting the period labels.
+      const forwardBreaks = breaks !== undefined && !axrev;
+      const withLead = Boolean(offsets?.length && isPeriod && !forwardBreaks);
+      minors = tickSequence(mspec, x0, expandRange(range)[1], axrev, maxTicks, withLead ? -1 : 0);
+      if (
+        offsets?.length &&
+        minors.length >= 3 &&
+        Math.abs(minors[2]! - minors[1]!) >= dateFormatPeriod(o.tickformat)
+      ) {
+        const usable = new Set(Array.from(offsets).filter(Number.isInteger));
+        if (usable.size) {
+          const firstMajor = isPeriod ? (forwardBreaks ? 2 : 1) : 0;
+          indexed = indexedLabels(
+            majors,
+            minors,
+            usable,
+            firstMajor,
+            isPeriod ? spec : undefined,
+            breaks,
+          );
+          if (isPeriod) minorLead = minors[0];
+        }
+      }
+      if (withLead && !indexed) minors.shift();
+    }
+  }
+
+  if (isPeriod && !indexed) positionPeriodTicks(majors, spec.definedDelta, breaks);
   if (breaks !== undefined && outer !== undefined && majors.length > 0) {
     // Plotly: tickfont.size px apart in auto mode, else just distinct pixels.
     const minPx = spec.mode === 'auto' ? o.tickfontSize : 1;
     majors = moveMajorsOutOfBreaks(majors, breaks, outer, range, minPx);
   }
 
-  let minors: number[] = [];
-  const minorTicks: Tick[] = [];
-  if (hasMinor && visible) {
-    const mspec = minorTickSpec(scale, axis, o, spec, tmin, dayOfWeekBreaks);
-    if (mspec.mode === 'array') {
-      minorTicks.push(...arrayTicks(scale, o.minor.tickvals, undefined, fmt, true));
-    } else {
-      const x0 = tickFirst(scale, mspec, range);
-      minors = tickSequence(mspec, x0, expandRange(range)[1], axrev, maxTicks, 0);
-    }
+  if (hasMinor) {
     const canOverlap =
       (o.minor.ticks === 'inside' && o.ticks === 'outside') ||
       (o.minor.ticks === 'outside' && o.ticks === 'inside');
@@ -639,10 +703,10 @@ function ticksOf(scale: Scale, axis: FullAxis, breaks?: BreakMap, outer?: Scale)
   fmt.inCalcTicks = true;
   fmt.first = breaks === undefined ? tmin : majors.find((m) => m.lead !== true)?.l;
   fmt.last = majors[majors.length - 1]?.l;
-  for (const m of majors) {
+  const labelledTick = (m: MajorValue): Tick => {
     const lastVisibleHead = fmt.prevDateHead;
     const tick = toTick(m.l, fmt.label(m.l, false, m.simpleLabel === true));
-    let hide = m.skipLabel === true;
+    let hide = m.skipLabel === true || m.drop === true;
     if (m.periodX !== undefined) {
       // Labels whose period center is outside the range are hidden (and pinned to the edge).
       const p = Math.min(maxRange, Math.max(minRange, m.periodX));
@@ -654,16 +718,24 @@ function ticksOf(scale: Scale, axis: FullAxis, breaks?: BreakMap, outer?: Scale)
       // A hidden label must not count as having shown the date head.
       fmt.prevDateHead = lastVisibleHead;
     }
-    ticks.push(tick);
-  }
+    return tick;
+  };
+  for (const m of majors) ticks.push(labelledTick(m));
   // The leading period tick only carries the label of the period the range starts in (Plotly
   // marks the first tick; with breaks, only if the leading tick survived).
   const lead = breaks === undefined || spec.mode === 'array' || majors[0]?.lead === true;
   if (isPeriod && lead && ticks[0] !== undefined) ticks[0].noTick = true;
 
-  for (const l of minors) ticks.push({ l, text: '', minor: true });
+  for (const l of minors) {
+    const label = indexed?.get(l);
+    if (!label && !hasMinor) continue;
+    const tick = label ? labelledTick(label) : { l, text: '' };
+    tick.minor = true;
+    if (!hasMinor || l === minorLead || (label && breaks?.inBreak(l))) tick.noTick = true;
+    ticks.push(tick);
+  }
   ticks.push(...minorTicks);
   if (breaks === undefined) return ticks;
-  // Minor ticks (and minor tickvals) inside a break are dropped.
-  return ticks.filter((t) => t.minor !== true || !breaks.inBreak(t.l));
+  // A selected label can sit at the compressed break edge without drawing a tick there.
+  return ticks.filter((t) => t.minor !== true || t.text !== '' || !breaks.inBreak(t.l));
 }

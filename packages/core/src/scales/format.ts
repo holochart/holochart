@@ -20,12 +20,11 @@ import type { FullAxis } from '../defaults/types.ts';
 import { DEFAULT_LOCALE, localeOf, type Locale } from '../locale/locale.ts';
 import { rawRange, rawScale } from './breaks.ts';
 import {
+  dateFormatPeriod,
   dateTick0,
   EPOCH_2000,
-  HALFDAY,
   mod,
   ONEAVGMONTH,
-  ONEAVGQUARTER,
   ONEAVGYEAR,
   ONEDAY,
   ONEHOUR,
@@ -577,26 +576,15 @@ function adjustPeriodDelta(
   auto: boolean,
 ): { dtick: Dtick; definedDelta: number | undefined } {
   const tickformat = getTickFormat(o, 'date', dtick);
-  let definedDelta: number | undefined;
-  let out = dtick;
-  // Fields finer than an hour (%f %L %Q %s %S %M %X) keep the instant.
-  if (tickformat && !/%[fLQsSMX]/.test(tickformat)) {
-    const ms = typeof dtick === 'number' ? dtick : undefined;
-    const months = typeof dtick === 'string' ? dtickValue(dtick) : undefined;
-    const grow = (delta: number, minMs: number, minMonths: number, to: Dtick): void => {
-      definedDelta = delta;
-      if (!auto) return;
-      if (ms !== undefined ? ms < minMs : (months as number) < minMonths) out = to;
-    };
-    if (/%[HI]/.test(tickformat)) grow(ONEHOUR, ONEHOUR, 0, ONEHOUR);
-    else if (/%p/.test(tickformat)) grow(HALFDAY, HALFDAY, 0, HALFDAY);
-    else if (/%[Aadejuwx]/.test(tickformat)) grow(ONEDAY, ONEDAY, 0, ONEDAY);
-    else if (/%[UVW]/.test(tickformat)) grow(ONEWEEK, ONEWEEK, 0, ONEWEEK);
-    else if (/%[Bbm]/.test(tickformat)) grow(ONEAVGMONTH, ONEMINMONTH, 1, 'M1');
-    else if (/%q/.test(tickformat)) grow(ONEAVGQUARTER, ONEMINQUARTER, 3, 'M3');
-    else if (/%[Yy]/.test(tickformat)) grow(ONEAVGYEAR, ONEMINYEAR, 12, 'M12');
+  const min = dateFormatPeriod(tickformat);
+  // Fine fields and epoch formats keep the instant.
+  if (min < ONEHOUR || /%[Qs]/.test(tickformat)) return { dtick, definedDelta: undefined };
+  const months = min === ONEMINMONTH ? 1 : min === ONEMINQUARTER ? 3 : min === ONEMINYEAR ? 12 : 0;
+  const definedDelta = months ? months * ONEAVGMONTH : min;
+  if (auto && (typeof dtick === 'number' ? dtick < min : dtickValue(dtick) < months)) {
+    dtick = months ? `M${months}` : min;
   }
-  return { dtick: out, definedDelta };
+  return { dtick, definedDelta };
 }
 
 /** Options for {@link tickSpec}. @internal */

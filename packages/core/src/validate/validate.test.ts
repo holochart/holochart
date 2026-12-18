@@ -55,6 +55,15 @@ describe('validate', () => {
     ]);
   });
 
+  it('takes no style function where an array is not per point (axis ticklabelindex)', () => {
+    const issues = validate([], { xaxis: { ticklabelindex: () => -1 } }, registry);
+    expect(issues.map((i) => [i.path, i.code])).toEqual([
+      ['layout.xaxis.ticklabelindex', 'invalid-value'],
+    ]);
+    expect(issues[0]?.message).toContain('style functions work only on per-point');
+    expect(validate([], { xaxis: { ticklabelindex: [-1, 0] } }, registry)).toEqual([]);
+  });
+
   it('reports invalid values with path, value and expected', () => {
     const issues = validate(
       [{ mode: 'line', opacity: 2 }],

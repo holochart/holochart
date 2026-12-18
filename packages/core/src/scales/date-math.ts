@@ -20,6 +20,22 @@ export const ONEMAXMONTH = 31 * ONEDAY;
 export const ONEMINQUARTER = 89 * ONEDAY;
 export const ONEMAXQUARTER = 92 * ONEDAY;
 
+/** Smallest tick spacing distinguishable by the finest field in a date format. */
+export function dateFormatPeriod(format: string): number {
+  if (/%f/.test(format)) return 0.001;
+  if (/%L/.test(format)) return 1;
+  if (/%[SX]/.test(format)) return ONESEC;
+  if (/%M/.test(format)) return ONEMIN;
+  if (/%[HI]/.test(format)) return ONEHOUR;
+  if (/%p/.test(format)) return HALFDAY;
+  if (/%[Aadejuwx]/.test(format)) return ONEDAY;
+  if (/%[UVW]/.test(format)) return ONEWEEK;
+  if (/%[Bbm]/.test(format)) return ONEMINMONTH;
+  if (/%q/.test(format)) return ONEMINQUARTER;
+  if (/%[Yy]/.test(format)) return ONEMINYEAR;
+  return 0;
+}
+
 /** 2000-01-01T00:00:00Z, Plotly's reference instant for date ticks and periods. */
 export const EPOCH_2000 = 946_684_800_000;
 

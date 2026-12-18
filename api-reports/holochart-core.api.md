@@ -18,7 +18,9 @@ type AcceptsCustom<O> = O extends {
 // @public
 type Accessor<T, O> = O extends {
     arrayOk: true;
-} ? StyleFunction<Exclude<T, TypedArray | readonly unknown[]>> : never;
+} ? O extends {
+    perPoint: false;
+} ? never : StyleFunction<Exclude<T, TypedArray | readonly unknown[]>> : never;
 
 // @internal
 export function aggregateCategoryValues(aggregate: CategoryAggregate, values: readonly number[] | undefined): number;
@@ -250,6 +252,7 @@ export interface AttrConstraints {
     readonly max?: number;
     readonly min?: number;
     readonly noBlank?: boolean;
+    readonly perPoint?: boolean;
     readonly strict?: boolean;
     readonly values?: readonly PrimitiveValue[];
 }
@@ -1958,6 +1961,7 @@ export const layoutSchema: ObjectNode<{
         readonly ticklabelposition: EnumeratedAttrSpec<readonly ["outside", "inside", "outside top", "inside top", "outside left", "inside left", "outside right", "inside right", "outside bottom", "inside bottom"], false, true, false>;
         readonly ticklabeloverflow: EnumeratedAttrSpec<readonly ["allow", "hide past div", "hide past domain"], false, false, false>;
         readonly ticklabelstep: AttrSpec<number, number>;
+        readonly ticklabelindex: AttrSpec<TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
         readonly minorloglabels: EnumeratedAttrSpec<readonly ["small digits", "complete", "none"], false, true, false>;
         readonly ticklabelshift: AttrSpec<number, number>;
         readonly ticklabelstandoff: AttrSpec<number, number>;
@@ -2099,6 +2103,7 @@ export const layoutSchema: ObjectNode<{
         readonly ticklabelposition: EnumeratedAttrSpec<readonly ["outside", "inside", "outside top", "inside top", "outside left", "inside left", "outside right", "inside right", "outside bottom", "inside bottom"], false, true, false>;
         readonly ticklabeloverflow: EnumeratedAttrSpec<readonly ["allow", "hide past div", "hide past domain"], false, false, false>;
         readonly ticklabelstep: AttrSpec<number, number>;
+        readonly ticklabelindex: AttrSpec<TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
         readonly minorloglabels: EnumeratedAttrSpec<readonly ["small digits", "complete", "none"], false, true, false>;
         readonly ticklabelshift: AttrSpec<number, number>;
         readonly ticklabelstandoff: AttrSpec<number, number>;
@@ -2298,6 +2303,7 @@ export interface LayoutXaxis {
     tickfont?: LayoutXaxisTickfont;
     tickformat?: string;
     tickformatstops?: readonly LayoutXaxisTickformatstop[];
+    ticklabelindex?: TypedArray | number | readonly number[];
     ticklabelmode?: 'instant' | 'period';
     ticklabeloverflow?: 'allow' | 'hide past div' | 'hide past domain';
     ticklabelposition?: 'inside bottom' | 'inside left' | 'inside right' | 'inside top' | 'inside' | 'outside bottom' | 'outside left' | 'outside right' | 'outside top' | 'outside';
@@ -2532,6 +2538,7 @@ export interface LayoutYaxis {
     tickfont?: LayoutYaxisTickfont;
     tickformat?: string;
     tickformatstops?: readonly LayoutYaxisTickformatstop[];
+    ticklabelindex?: TypedArray | number | readonly number[];
     ticklabelmode?: 'instant' | 'period';
     ticklabeloverflow?: 'allow' | 'hide past div' | 'hide past domain';
     ticklabelposition?: 'inside bottom' | 'inside left' | 'inside right' | 'inside top' | 'inside' | 'outside bottom' | 'outside left' | 'outside right' | 'outside top' | 'outside';
@@ -2846,6 +2853,7 @@ export interface NumberOptions extends NodeMeta {
     readonly max?: number;
     // (undocumented)
     readonly min?: number;
+    readonly perPoint?: boolean;
 }
 
 // @experimental
@@ -4171,6 +4179,7 @@ export const xaxisSchema: ObjectNode<{
     readonly ticklabelposition: EnumeratedAttrSpec<readonly ["outside", "inside", "outside top", "inside top", "outside left", "inside left", "outside right", "inside right", "outside bottom", "inside bottom"], false, true, false>;
     readonly ticklabeloverflow: EnumeratedAttrSpec<readonly ["allow", "hide past div", "hide past domain"], false, false, false>;
     readonly ticklabelstep: AttrSpec<number, number>;
+    readonly ticklabelindex: AttrSpec<TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
     readonly minorloglabels: EnumeratedAttrSpec<readonly ["small digits", "complete", "none"], false, true, false>;
     readonly ticklabelshift: AttrSpec<number, number>;
     readonly ticklabelstandoff: AttrSpec<number, number>;
@@ -4314,6 +4323,7 @@ export const yaxisSchema: ObjectNode<{
     readonly ticklabelposition: EnumeratedAttrSpec<readonly ["outside", "inside", "outside top", "inside top", "outside left", "inside left", "outside right", "inside right", "outside bottom", "inside bottom"], false, true, false>;
     readonly ticklabeloverflow: EnumeratedAttrSpec<readonly ["allow", "hide past div", "hide past domain"], false, false, false>;
     readonly ticklabelstep: AttrSpec<number, number>;
+    readonly ticklabelindex: AttrSpec<TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
     readonly minorloglabels: EnumeratedAttrSpec<readonly ["small digits", "complete", "none"], false, true, false>;
     readonly ticklabelshift: AttrSpec<number, number>;
     readonly ticklabelstandoff: AttrSpec<number, number>;
