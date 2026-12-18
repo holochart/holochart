@@ -195,6 +195,11 @@ for (const fixture of [...fixtures, ...extraFixtures]) {
         'holochart.iife.min.js',
         'holochart-3d.iife.min.js',
         'holochart-sankey.iife.min.js',
+        // The chart families the core script loads on demand (SPLIT-2).
+        'holochart-stats.iife.min.js',
+        'holochart-sci.iife.min.js',
+        'holochart-hier.iife.min.js',
+        'holochart-finance.iife.min.js',
       ]) {
         await page.route(`**/packages/holochart/dist/${file}`, (route) =>
           route.fulfill({

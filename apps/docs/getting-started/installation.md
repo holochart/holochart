@@ -262,7 +262,7 @@ The map data (coastlines, countries) is part of that package and loads on demand
 
 ## Use a script tag
 
-For plain HTML, load the self-contained build from a CDN. Pin the exact version: a range such as
+For plain HTML, load the classic build from a CDN. Pin the exact version: a range such as
 `@0.1` does not match pre-releases.
 
 ```html
@@ -282,9 +282,13 @@ For plain HTML, load the self-contained build from a CDN. Pin the exact version:
 </html>
 ```
 
-The script loads its default fonts from the same place it was loaded from. For
+In a build with family companions, basic charts run from the core script, which loads other trace
+families from the same directory when a figure needs them. To start a companion download before
+you have the figure, call `Holochart.preload(['heatmap'])`. Use `holochart-all.iife.min.js` when
+you need one standalone script, with the default fonts and geo data embedded. The smaller core
+loads its default fonts from the same place it was loaded from. For
 [3D scenes](/fundamentals/3d-scenes), add this script **after the main one** and before your
-chart code, from the same version:
+chart code, from the same version. The all-in-one script already includes it.
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1.0-alpha.0/dist/holochart-3d.iife.min.js"></script>

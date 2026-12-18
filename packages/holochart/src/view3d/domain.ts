@@ -38,8 +38,6 @@ import type {
   TraceUpdatePlan,
   TraceView,
 } from '@mk7s/holochart-runtime';
-import { pie, type PieCalc } from '@mk7s/holochart-traces-basic';
-import { icicle, treemap } from '@mk7s/holochart-traces-hier';
 
 /** The item a slice's `depth` is read at: its first data index. */
 type Items = (calc: never) => ArrayLike<number>;
@@ -163,19 +161,3 @@ export function withDomainExtrusion(module: TraceModule, items?: Items): TraceMo
     }),
   };
 }
-
-/** `pie` with `depth` (per slice too), `bevel`, `material`, `tilt` (plan E9.12). */
-export const extrudedPie: TraceModule = /* @__PURE__ */ withDomainExtrusion(
-  pie as TraceModule,
-  (calc: PieCalc) => calc.slices.map((s) => s.pts[0]!),
-);
-
-/** `treemap` with `depth` (per node too: terraces per level), `bevel`, `material`, `tilt`. */
-export const extrudedTreemap: TraceModule = /* @__PURE__ */ withDomainExtrusion(
-  treemap as TraceModule,
-);
-
-/** `icicle` with `depth` (per node too), `bevel`, `material`, `tilt`. */
-export const extrudedIcicle: TraceModule = /* @__PURE__ */ withDomainExtrusion(
-  icicle as TraceModule,
-);

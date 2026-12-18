@@ -6,7 +6,7 @@ const FONT_SCRIPT = fileURLToPath(
 );
 
 /** All 2D script companions share the URL already captured for the default fonts. */
-export function scriptAssetBasePlugin() {
+export function scriptAssetBasePlugin(fromHost = false) {
   return {
     name: 'holochart:script-asset-base',
     resolveId(source: string) {
@@ -14,7 +14,9 @@ export function scriptAssetBasePlugin() {
     },
     load(id: string) {
       if (id === `\0${SCRIPT_ASSET_BASE}`)
-        return `import { SCRIPT_URL } from ${JSON.stringify(FONT_SCRIPT)};
+        return fromHost
+          ? 'export const scriptAssetURL = (file, doc) => Holochart.__iife.assetURL(file, doc);'
+          : `import { SCRIPT_URL } from ${JSON.stringify(FONT_SCRIPT)};
 export function scriptAssetURL(file, doc = document) { return new URL(file, SCRIPT_URL ?? doc.baseURI); }`;
     },
   };
