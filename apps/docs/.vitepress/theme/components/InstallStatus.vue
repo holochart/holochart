@@ -43,8 +43,8 @@ const paths = computed(() => {
       <template v-else>
         <a :href="withBase(entry.href)">Source setup instructions</a>.
         <template v-if="!entry.source.publicRef">
-          Requires a development checkout containing <code>{{ entry.source.requiredPath }}</code
-          >; no public source revision has been verified for this package.
+          Requires a development checkout containing <code>{{ entry.source.requiredPath }}</code>;
+          no public source revision has been verified for this package.
         </template>
       </template>
     </p>

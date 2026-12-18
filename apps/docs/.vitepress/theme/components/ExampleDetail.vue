@@ -341,8 +341,8 @@ const sandboxHref = computed(() => {
           when present, are stated beside source verification.
         </p>
         <p>
-          Canonical example: <code>{{ entry.id }}</code
-          >. Rendering size: {{ entry.size.width }} × {{ entry.size.height }} pixels.
+          Canonical example: <code>{{ entry.id }}</code>. Rendering size: {{ entry.size.width }} ×
+          {{ entry.size.height }} pixels.
         </p>
       </section>
       <section>
