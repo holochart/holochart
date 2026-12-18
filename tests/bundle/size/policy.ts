@@ -1874,15 +1874,15 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     to: '550 kB',
     date: '2026-12-18',
     cause:
-      'SPLIT-2 moved the statistics, scientific, hierarchy, financial and Express code out of the default script, which loads them when a figure needs them. The core including three.js measured 538.72 kB minified plus level-9 gzip, against 708.58 kB for the 2D script before. Gate the smaller core separately from the companions and the offline build.',
+      'SPLIT-2 moved the statistics, scientific, hierarchy, financial and Express code out of the default script, which loads them when a figure needs them. The core including three.js measured 538.54 kB minified plus level-9 gzip, against 708.58 kB for the 2D script before. Gate the smaller core separately from the companions and the offline build.',
   },
   {
     id: 'iife-all',
     from: 'new',
-    to: '2000 kB',
+    to: '2050 kB',
     date: '2026-12-18',
     cause:
-      'SPLIT-2 measured 1972.55 kB minified plus level-9 gzip for the single-file script (offline pages, the headless exporter and the inline MCP App), with fonts, full geo data, workers and exports embedded.',
+      'SPLIT-2 measured 1985.64 kB minified plus level-9 gzip for the single-file script for offline pages, with fonts, full geo data, workers, the table and Sankey views and exports embedded. The limit leaves 3% for the fonts and data it carries.',
   },
   {
     id: 'iife-stats',
@@ -1890,7 +1890,7 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     to: '68 kB',
     date: '2026-12-18',
     cause:
-      'SPLIT-2 measured 66.60 kB minified plus level-9 gzip for statistical traces and the grid and contour code shared with the scientific companion.',
+      'SPLIT-2 measured 64.97 kB minified plus level-9 gzip for statistical traces and the grid and contour code shared with the scientific companion.',
   },
   {
     id: 'iife-sci',
@@ -1898,7 +1898,7 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     to: '32.5 kB',
     date: '2026-12-18',
     cause:
-      'SPLIT-2 measured 31.34 kB minified plus level-9 gzip for scientific traces, with the shared grid and contour code external to this script.',
+      'SPLIT-2 measured 31.06 kB minified plus level-9 gzip for scientific traces, with the shared grid and contour code external to this script.',
   },
   {
     id: 'iife-hier',
@@ -1906,7 +1906,7 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     to: '31.5 kB',
     date: '2026-12-18',
     cause:
-      'SPLIT-2 measured 30.41 kB minified plus level-9 gzip for hierarchy traces, with three.js, the chart runtime and the Sankey view (its own companion) shared with core.',
+      'SPLIT-2 measured 29.58 kB minified plus level-9 gzip for hierarchy traces, with three.js, the chart runtime and the Sankey view (its own companion) shared with core.',
   },
   {
     id: 'iife-finance',
@@ -1914,7 +1914,7 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     to: '27 kB',
     date: '2026-12-18',
     cause:
-      'SPLIT-2 measured 25.93 kB minified plus level-9 gzip for financial traces, with the price view and streaming math still on demand.',
+      'SPLIT-2 measured 25.61 kB minified plus level-9 gzip for financial traces, with the price view and streaming math still on demand.',
   },
   {
     id: 'iife-express',
@@ -1922,7 +1922,7 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     to: '33.5 kB',
     date: '2026-12-18',
     cause:
-      'SPLIT-2 measured 32.13 kB minified plus level-9 gzip for tabular figure constructors and transforms, loaded explicitly rather than before first paint.',
+      'SPLIT-2 measured 32.16 kB minified plus level-9 gzip for tabular figure constructors and transforms, loaded explicitly rather than before first paint.',
   },
 ];
 

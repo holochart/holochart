@@ -6,10 +6,11 @@
  */
 import { companion } from './iife/companion.ts';
 import { provideLazy3D, type IIFEHost, type PresentationModules } from './iife/host.ts';
-import { provideTraceKeyboard } from './iife/trace-keyboard.ts';
+import { gridA11y, lazyA11y, provideTraceKeyboard } from './iife/trace-keyboard.ts';
 import { provideTableView } from './iife/table.ts';
 import { loadSankeyView, provideSankeyView } from './iife/sankey.ts';
 import { provideColorbarView } from './iife/colorbar.ts';
+import { provideFamily } from './iife/family-loader.ts';
 import { provideLegendView } from './iife/legend.ts';
 import { provideSelectionView, provideShareMenu } from '@mk7s/holochart-components';
 import { provideA11yFeatures, provideRasterExport } from '@mk7s/holochart-runtime';
@@ -33,8 +34,11 @@ export const __iife: IIFEHost = {
   provideShareMenu,
   provideA11yFeatures,
   provideTraceKeyboard,
+  lazyA11y,
+  gridA11y,
   provideTableView,
   loadSankeyView,
+  provideFamily,
   provideSankeyView,
   provideRasterExport,
   provideSelectionView,

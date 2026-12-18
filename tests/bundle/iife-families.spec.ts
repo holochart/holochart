@@ -4,13 +4,13 @@ import { BUNDLE, DIST_PATH, ORIGIN, requireBuilt, servePage } from './iife-page.
 
 declare const Holochart: HolochartGlobal;
 const ALL = 'holochart-all.iife.min.js';
+const FAMILY_SCRIPT = /^holochart(?:-(?:stats|sci|hier|finance|express))?\.iife\.min\.js$/;
 const iifes = (requests: string[]) =>
   requests
     .map((url) => new URL(url).pathname)
-    .filter((path) => path.endsWith('.iife.min.js'))
-    // An idle description can follow the ready frame. Only compare the chart family fetches.
-    .filter((path) => !path.endsWith('/holochart-a11y.iife.min.js'))
-    .map((path) => path.slice(DIST_PATH.length));
+    .map((path) => path.slice(DIST_PATH.length))
+    // Only the core and the chart families: views (colorbar, legend, a11y) load on their own.
+    .filter((file) => FAMILY_SCRIPT.test(file));
 
 test('a basic chart fetches only the core, then preload deduplicates a dependency chain', async ({
   page,

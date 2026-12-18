@@ -412,7 +412,7 @@ types are in CHART.
 Port the rest of `wip/performance-split` story by story (decision 2). SPLIT-1 landed the module map
 (`pnpm graph:modules`), the import rules of `wip/track-r` (`tests/architecture/import-boundaries.ts`,
 whose baseline may only shrink) and the per-trace modules. SPLIT-2 made `holochart.iife.min.js` a
-core script with the basic traces (538.7 kB gzipped, from 708.6 kB): it loads the statistics,
+core script with the basic traces (538.5 kB gzipped, from 708.6 kB): it loads the statistics,
 scientific, hierarchy and financial families and Express on demand, `Holochart.preload()` starts
 them early, and `holochart-all.iife.min.js` has everything in one file.
 

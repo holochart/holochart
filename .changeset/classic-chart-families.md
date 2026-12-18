@@ -13,5 +13,5 @@ scientific, hierarchy and financial traces from `holochart-stats`, `-sci`, `-hie
 script has loaded: call `await Holochart.preload(['histogram', 'express'])` before using them
 directly, which also starts the download early. For one self-contained file (offline pages,
 strict CSPs that block extra scripts), use `holochart-all.iife.min.js`, which has every trace,
-the fonts, the geo data and the workers inside. The headless exporter and the MCP App now
-include the family scripts in the page they inline. The ESM build is unchanged.
+the fonts, the geo data and the workers inside. The headless exporter, the MCP App and the
+notebook widget include the family scripts themselves. The ESM build is unchanged.

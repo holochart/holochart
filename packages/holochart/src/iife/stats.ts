@@ -3,4 +3,4 @@ import { installFamily } from './family-pack.ts';
 
 export * as library from './stats-shared.ts';
 export const modules = api.statsTraces;
-installFamily(modules, api);
+installFamily('stats', modules, api);

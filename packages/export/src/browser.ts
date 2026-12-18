@@ -221,6 +221,15 @@ export async function renderInBrowser(
         .Holochart;
       if (!h) throw new Error('The Holochart browser bundle did not load');
       const figures = (Array.isArray(json) ? json : [json]).map((text) => h.figureFromJSON(text));
+      // The classic script loads the chart families a figure needs (SPLIT-2); older ones have all.
+      const preload = (h as { preload?: (types: readonly string[]) => Promise<void> }).preload;
+      await preload?.(
+        figures
+          .flatMap((figure) =>
+            (figure.data ?? []).map((trace) => (trace as { type?: unknown } | null)?.type),
+          )
+          .filter((type): type is string => typeof type === 'string'),
+      );
       for (const figure of figures)
         for (const [i, trace] of (figure.data ?? []).entries()) {
           if (!trace || typeof trace !== 'object' || Array.isArray(trace)) {
@@ -265,6 +274,12 @@ export async function describeInBrowser(
     const h = (globalThis as unknown as { Holochart?: typeof import('@mk7s/holochart') }).Holochart;
     if (!h) throw new Error('The Holochart browser bundle did not load');
     const figure = h.figureFromJSON(json);
+    const preload = (h as { preload?: (types: readonly string[]) => Promise<void> }).preload;
+    await preload?.(
+      (figure.data ?? [])
+        .map((trace) => (trace as { type?: unknown } | null)?.type)
+        .filter((type): type is string => typeof type === 'string'),
+    );
     // As in `renderInBrowser`: a trace type this page has no module for would describe as an
     // empty chart, which reads as an answer.
     for (const [i, trace] of (figure.data ?? []).entries()) {

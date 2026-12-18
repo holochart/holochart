@@ -260,6 +260,9 @@ for (const type of [
     // the classic script into its ESM preload helper.
     for (const name of [
       'holochart.iife.min.js',
+      // The statistics and scientific families the core script loads on demand (SPLIT-2).
+      'holochart-stats.iife.min.js',
+      'holochart-sci.iife.min.js',
       'holochart-stats-calc.js',
       'holochart-stats-worker.js',
       'holochart-basic-calc.js',
