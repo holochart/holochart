@@ -6,6 +6,7 @@ import type { Chart } from '../../packages/runtime/src/chart.ts';
 const fixtures = [
   {
     family: 'contour',
+    dir: 'shared/contour',
     trace: {
       type: 'contour' as const,
       z: [
@@ -47,12 +48,14 @@ const hierarchy = {
 const extraFixtures = [
   {
     family: 'treemap',
+    dir: 'shared/hierarchy-rect',
     group: 'hier',
     name: 'treemap',
     trace: { type: 'treemap' as const, ...hierarchy },
   },
   {
     family: 'treemap',
+    dir: 'shared/hierarchy-rect',
     group: 'hier',
     name: 'icicle',
     trace: { type: 'icicle' as const, ...hierarchy },
@@ -75,6 +78,7 @@ const extraFixtures = [
   },
   {
     family: 'treemap',
+    dir: 'shared/hierarchy-rect',
     group: 'hier',
     name: 'extruded treemap',
     trace: { type: 'treemap' as const, ...hierarchy, depth: 20, tilt: 30 },
@@ -96,6 +100,8 @@ for (const fixture of [...fixtures, ...extraFixtures]) {
   const { family, trace } = fixture;
   const group = 'group' in fixture ? fixture.group : 'stats';
   const name = 'name' in fixture ? fixture.name : family;
+  // Drawing code a family's traces share lives under `shared/` (SPLIT-1).
+  const dir = 'dir' in fixture ? fixture.dir : family;
   test(`cold ${name} readiness waits for drawing code and exports the same pixels as a warm view`, async ({
     page,
   }) => {
@@ -111,7 +117,7 @@ for (const fixture of [...fixtures, ...extraFixtures]) {
         body: '<!doctype html><html><head><meta charset="utf-8"></head><body></body></html>',
       }),
     );
-    await page.route(`**/traces-${group}/src/${family}/plot.ts*`, async (route) => {
+    await page.route(`**/traces-${group}/src/${dir}/plot.ts*`, async (route) => {
       requested();
       await held;
       await route.continue();
