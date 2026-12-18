@@ -409,15 +409,9 @@ types are in CHART.
 
 ## Epic SPLIT: smaller scripts and imports
 
-Much of this exists twice outside this branch. A trial merge of `76334faa` (now on `wip/performance-split`) shows 64 conflicts, so
-port it story by story. Decision 2 is made: `wip/performance-split`, with `wip/track-r`'s import rules.
-
-### SPLIT-1 — Module map, import rules and per-trace modules
-
-**P1 · L · agent** · Was: PL-R1, PL-R3
-
-Port the dependency map and the per-trace family modules from `wip/performance-split`; take the barrel and
-side-effect import rules from `wip/track-r`.
+Port the rest of `wip/performance-split` story by story (decision 2). SPLIT-1 landed the module map
+(`pnpm graph:modules`), the import rules of `wip/track-r` (`tests/architecture/import-boundaries.ts`,
+whose baseline may only shrink) and the per-trace modules.
 
 ### SPLIT-2 — A small default script; families on demand
 
