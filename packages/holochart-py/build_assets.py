@@ -89,6 +89,16 @@ def build_assets(package: Path) -> None:
         "\n".join(line for line in script.splitlines() if not line.startswith("//# sourceMappingURL="))
         for script in scripts
     ]
+    families = ""
+    # Chart families the core script loads on demand (SPLIT-2); statistics before scientific.
+    for family in ("stats", "sci", "hier", "finance", "express"):
+        entry = dist / f"holochart-{family}.iife.min.js"
+        if entry.is_file():
+            families += "\n" + "\n".join(
+                line
+                for line in entry.read_text(encoding="utf-8").splitlines()
+                if not line.startswith("//# sourceMappingURL=")
+            )
     offline_extras = ""
     # Keep available classic companions local to the widget so its features work offline.
     for chunk, hook, global_name in (
@@ -120,6 +130,12 @@ def build_assets(package: Path) -> None:
         + "Holochart.__iife.provideShareMenu(HolochartShare.openChartShare);\n"
         + scripts[3]
         + "\nHolochart.__iife.provideA11yFeatures(HolochartA11y);\n"
+        # The chart families the core script loads on demand, inlined for offline use. One scope,
+        # since the scientific script reads `HolochartStats`; `installFamily` reads
+        # `globalThis.Holochart`, as the 3D add-on does.
+        + "((globalThis) => {\n"
+        + families
+        + "\n})(Object.assign(Object.create(globalThis), { Holochart }));\n"
         + offline_extras
         + f"\nHolochart.render.configureText({{ defaultFontFaces: {json.dumps(fonts)} }});\n"
         + "return Holochart;\n})();\n"

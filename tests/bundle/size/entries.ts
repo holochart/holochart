@@ -1452,7 +1452,7 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
   {
     id: 'iife-all',
     name: '@mk7s/holochart all-in-one IIFE',
-    limit: '2000 kB',
+    limit: '2050 kB',
     file: 'packages/holochart/dist/holochart-all.iife.min.js',
   },
   {

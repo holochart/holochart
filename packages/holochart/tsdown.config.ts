@@ -61,10 +61,12 @@ function scriptFontFilesPlugin() {
 
 /**
  * Use classic table and Sankey companions and inline the other trace renderers. A family add-on
- * (`fromHost`) loads the Sankey companion through the main script's loader, so a view the page or
- * the headless exporter provided to the main script is the one it uses.
+ * (`'host'`) loads the Sankey companion through the main script's loader, so a view the page or
+ * the headless exporter provided to the main script is the one it uses; the all-in-one script
+ * (`'inline'`) has no companions and keeps the table and Sankey views inside.
  */
-function scriptTraceRendererPlugin(fromHost = false) {
+function scriptTraceRendererPlugin(companions: 'own' | 'host' | 'inline' = 'own') {
+  const fromHost = companions === 'host';
   const table = JSON.stringify(source('./src/iife/table.ts'));
   const sankey = JSON.stringify(source('./src/iife/sankey.ts'));
   return {
@@ -75,6 +77,7 @@ function scriptTraceRendererPlugin(fromHost = false) {
       },
       handler: (id: string) => {
         const family = path.basename(path.dirname(id));
+        if (companions === 'inline' && (family === 'table' || family === 'sankey')) return null;
         if (family === 'table')
           return `
             import { createLazyTraceRenderer } from '@mk7s/holochart-runtime/view';
@@ -115,13 +118,18 @@ const TRACE_A11Y_LOADER = /[\\/]traces-(?:finance|hier|sci|stats)[\\/]src[\\/]a1
  * The classic build resolves all 2D keyboard builders from one sibling script. Each trace
  * still passes the same dependencies as its ESM loader.
  */
-function scriptTraceKeyboardPlugin() {
+function scriptTraceKeyboardPlugin(fromHost = false) {
   const loader = JSON.stringify(source('./src/iife/trace-keyboard.ts'));
   return {
     name: 'holochart:script-trace-keyboard',
     load: {
       filter: { id: TRACE_A11Y_LOADER },
-      handler: () => `export { lazyA11y, gridA11y } from ${loader};`,
+      // A family add-on uses the main script's loader, so every family shares one companion.
+      handler: () =>
+        fromHost
+          ? 'export const lazyA11y = (...args) => Holochart.__iife.lazyA11y(...args);\n' +
+            'export const gridA11y = Holochart.__iife.gridA11y;\n'
+          : `export { lazyA11y, gridA11y } from ${loader};`,
     },
   };
 }
@@ -219,7 +227,7 @@ export default defineConfig([
     deps: { alwaysBundle: [/.*/], onlyBundle: false },
     plugins: [
       ...productionPlugins(),
-      scriptTraceRendererPlugin(),
+      scriptTraceRendererPlugin('inline'),
       iifeAllWorkersPlugin(),
       iifeAllPdfPlugin(),
     ],
@@ -616,7 +624,8 @@ export default defineConfig([
       inputOptions: SOURCE_CONDITIONS,
       plugins: [
         ...productionPlugins(),
-        scriptTraceRendererPlugin(true),
+        scriptTraceRendererPlugin('host'),
+        scriptTraceKeyboardPlugin(true),
         scriptAssetBasePlugin(true),
         ...(family === 'stats' ? [statsScriptWorkerPlugin()] : []),
         ...(family === 'finance' ? [financeScriptStreamPlugin(), financeScriptViewPlugin()] : []),

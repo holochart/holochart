@@ -3,4 +3,4 @@ import { withHierarchyView3D } from '../view3d/hierarchy.ts';
 import { installFamily } from './family-pack.ts';
 
 export const modules = withHierarchyView3D(api.hierTraces);
-installFamily(modules, api);
+installFamily('hier', modules, api);

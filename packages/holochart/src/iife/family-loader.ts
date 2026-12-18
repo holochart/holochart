@@ -2,7 +2,7 @@ import { isPlainObject, type AnyFigure } from '@mk7s/holochart-core';
 import { registry, type ChartRegistry, type Registrable } from '@mk7s/holochart-runtime';
 import { companion } from './companion.ts';
 import { FAMILY_TRACES as traces } from './family-traces.ts';
-import { registerMissing } from './family-pack.ts';
+import { registerMissing, type ClassicFamily } from './family-pack.ts';
 
 interface Pack {
   readonly modules: readonly Registrable[];
@@ -17,11 +17,20 @@ const loaders = {
 };
 type Family = keyof typeof loaders;
 
+/** Called by a family script when it installs (`installFamily`). */
+export function provideFamily(family: ClassicFamily, pack: Pack): void {
+  loaders[family].provide(pack);
+}
+
 const families = new Map<string, Family>(
   (Object.keys(traces) as (keyof typeof traces)[]).flatMap((family) =>
     traces[family].map((trace) => [trace, family] as const),
   ),
 );
+
+/** The family of a trace type, with Plotly's GL aliases (`scatterpolargl`) as core reads them. */
+const familyOf = (type: string): Family | undefined =>
+  families.get(type) ?? families.get(type.replace(/^(scatter(?:polar)?)gl$/, '$1'));
 
 async function loadFamily(family: Family, doc: Document): Promise<Pack> {
   // The scientific pack uses the histogram grid and contour engines from the stats pack.
@@ -35,7 +44,7 @@ export async function preload(types: readonly string[], doc = document): Promise
   for (const type of types) {
     if (Object.hasOwn(loaders, type)) needed.add(type as Family);
     else if (!registry.getTrace(type)) {
-      const family = families.get(type);
+      const family = familyOf(type);
       if (family) needed.add(family);
     }
   }
@@ -52,7 +61,7 @@ export function loadClassicTraces(
   for (const trace of data ?? []) {
     const type = isPlainObject(trace) ? trace['type'] : undefined;
     if (typeof type !== 'string') continue;
-    const family = families.get(type);
+    const family = familyOf(type);
     if (family && !target.getTrace(type)) (needed ??= new Set()).add(family);
   }
   if (!needed) return;

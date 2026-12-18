@@ -267,7 +267,7 @@ Sizes are **minified + gzipped**, in decimal kB (1 kB = 1000 bytes, size-limit's
 | `graph layout worker client and link bundling (…)`         | loaded when a graph first lays out off the main thread (`worker`) or bundles links (`link.bundle`)       | 8.7 kB   |
 | `graph layout worker (dist/layout-worker.js)`              | the worker file itself, as shipped: every layout and the bundling, one file without imports              | 30.5 kB  |
 | `@mk7s/holochart IIFE core (includes three)`               | `dist/holochart.iife.min.js` as shipped, with basic traces, components and themes                        | 550 kB   |
-| `@mk7s/holochart all-in-one IIFE`                          | Standalone script with inline fonts, geo data and workers for offline embedding                          | 2000 kB  |
+| `@mk7s/holochart all-in-one IIFE`                          | Standalone script with inline fonts, geo data and workers for offline embedding                          | 2050 kB  |
 | `@mk7s/holochart statistics add-on IIFE`                   | Statistical traces and shared grid and contour algorithms                                                | 68 kB    |
 | `@mk7s/holochart scientific add-on IIFE`                   | Scientific traces, sharing grid and contour code with statistics                                         | 32.5 kB  |
 | `@mk7s/holochart hierarchy add-on IIFE`                    | Hierarchy traces; Sankey's view stays a companion                                                        | 31.5 kB  |
