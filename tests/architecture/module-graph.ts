@@ -118,7 +118,7 @@ function resolveExport(pkg: Package, path: string): string | undefined {
     const prefix = key.slice(0, star);
     const suffix = key.slice(star + 1);
     if (path.startsWith(prefix) && path.endsWith(suffix))
-      return sourceExport(pkg.exports[key])?.replace(
+      return sourceExport(pkg.exports[key])?.replaceAll(
         '*',
         path.slice(prefix.length, path.length - suffix.length),
       );

@@ -105,6 +105,25 @@ export function compareExamples(current, allowed) {
   };
 }
 
+/**
+ * Entries `current` adds to the `older` baseline. One whose package and symbol name match an entry
+ * `current` drops is the same export in a moved file, not new debt; each dropped entry excuses one.
+ * @param {Iterable<string>} current @param {Iterable<string>} older
+ */
+export function addedDebt(current, older) {
+  const { added, fixed } = compareExamples(current, older);
+  const id = (/** @type {string} */ key) =>
+    `${key.split('/').slice(0, 2).join('/')}#${key.slice(key.lastIndexOf('#') + 1)}`;
+  /** @type {Map<string, number>} */
+  const moved = new Map();
+  for (const key of fixed) moved.set(id(key), (moved.get(id(key)) ?? 0) + 1);
+  return added.filter((key) => {
+    const left = moved.get(id(key)) ?? 0;
+    if (left > 0) moved.set(id(key), left - 1);
+    return left === 0;
+  });
+}
+
 /** @param {string} ref */
 function readOlderLedger(ref) {
   if (!/^[0-9a-f]{40}$/i.test(ref)) throw new Error('PUBLIC_EXAMPLES_BASE must be a commit SHA.');
@@ -133,7 +152,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   if (ref && !/^0+$/.test(ref)) {
     const older = readOlderLedger(ref);
     if (older) {
-      const regression = compareExamples(baseline, older).added;
+      const regression = addedDebt(baseline, older);
       for (const key of regression)
         console.error(`Example debt cannot be added to the baseline: ${key}`);
       if (regression.length) process.exitCode = 1;
