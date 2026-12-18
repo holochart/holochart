@@ -154,7 +154,7 @@ export default defineConfig({
     },
   },
   vite: {
-    // VitePress's Vite 5 optimizer uses esbuild; leave Troika to the regular plugin pipeline.
+    // VitePress's Vite 6 optimizer uses esbuild; leave Troika to the regular plugin pipeline.
     optimizeDeps: {
       // Keep the dev page from reloading on first use of a lazily loaded tool.
       // Production still loads these features on demand.
