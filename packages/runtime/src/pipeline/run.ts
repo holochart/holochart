@@ -1,5 +1,6 @@
 import type { PipelineTimings } from './debug.ts';
 import type { ChartState } from './state.ts';
+import { prepareTraceModules } from './trace-modules.ts';
 import {
   type AnyFigure,
   type SupplyDefaultsResult,
@@ -135,6 +136,10 @@ function* passes(
     for (const issue of guarded.issues) registry.core.warnOnce(issue);
     figure = guarded.figure;
   }
+  // The classic build can suspend before defaults until the figure's trace modules arrive.
+  // This follows the same cancellation path as async calc, including updates and destruction.
+  const pendingModules = prepareTraceModules(registry, figure.data, runtime.element.ownerDocument);
+  if (pendingModules) yield pendingModules;
   const { layout } = figure;
   const spec = layout['template'];
   const auto = spec === 'auto';

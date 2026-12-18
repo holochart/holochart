@@ -31,6 +31,8 @@ const SELECTION = 'holochart-selection.iife.min.js';
 const COLORBAR = 'holochart-colorbar.iife.min.js';
 const LEGEND = 'holochart-legend.iife.min.js';
 const OBJECTS = 'holochart-objects.iife.min.js';
+/** Chart families the main script loads on demand (SPLIT-2); statistics before scientific. */
+const FAMILIES = ['stats', 'sci', 'hier', 'finance'].map((name) => `holochart-${name}.iife.min.js`);
 
 const HTML = `<!doctype html><meta charset="utf-8"><title>Holochart export</title>
 <script src="/${MAIN}"></script><script src="/${ADDON}"></script><script src="/${GEO}"></script>`;
@@ -38,7 +40,7 @@ const CSP =
   "default-src 'none'; script-src 'self' blob:; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src 'self' data: blob:; connect-src 'self' data: blob:";
 
 /**
- * The script-tag build (the main bundle, then the 3D and geo add-ons) as one script, with the
+ * The script-tag build (the main bundle, its chart families, then the 3D and geo add-ons) as one script, with the
  * version of `@mk7s/holochart` it comes from: for pages that inline it, such as the MCP App view
  * (V3-AG11). Inlined, the geo add-on cannot find its 1:50m data files, so maps there draw at
  * `resolution: 110` only.
@@ -65,6 +67,7 @@ export async function browserBundleSource(): Promise<{ source: string; version: 
     objects,
     presentation,
     manifest,
+    ...families
   ] = await Promise.all([
     readFile(join(dir, MAIN), 'utf8'),
     readFile(join(dir, ADDON), 'utf8'),
@@ -80,6 +83,7 @@ export async function browserBundleSource(): Promise<{ source: string; version: 
     readOptional(OBJECTS),
     readOptional(PRESENTATION),
     readFile(join(dir, '..', 'package.json'), 'utf8'),
+    ...FAMILIES.map(readOptional),
   ]);
   const { version } = JSON.parse(manifest) as { version: string };
   const rasterSource = raster
@@ -107,7 +111,7 @@ export async function browserBundleSource(): Promise<{ source: string; version: 
     ? `\n;${presentation}\n;Holochart.__iife.providePresentation(HolochartPresentation);`
     : '';
   return {
-    source: `${main}\n;${addon}\n;${geo}\n;${a11y}\n;Holochart.__iife.provideA11yFeatures(HolochartA11y);${keyboardSource}${tableSource}${sankeySource}${rasterSource}${selectionSource}${colorbarSource}${legendSource}${presentationSource}\n;${objects}`,
+    source: `${main}${families.map((family) => (family ? `\n;${family}` : '')).join('')}\n;${addon}\n;${geo}\n;${a11y}\n;Holochart.__iife.provideA11yFeatures(HolochartA11y);${keyboardSource}${tableSource}${sankeySource}${rasterSource}${selectionSource}${colorbarSource}${legendSource}${presentationSource}\n;${objects}`,
     version,
   };
 }

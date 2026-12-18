@@ -8,22 +8,39 @@
  *
  * or `"types": ["@mk7s/holochart/global"]` in `tsconfig.json` / `jsconfig.json`.
  *
- * The main script exposes the 2D bundle, without the 3D package.
- * Those (`traces3d`, …) are added by the 3D add-on (`dist/holochart-3d.iife.min.js`), so they are
- * optional here. Type-only exports (`Figure`, …) are imported from `@mk7s/holochart` as usual.
+ * The core initially exposes the basic charts. Family exports become available after their
+ * companion loads; the all-in-one script provides them immediately. Type-only exports
+ * (`Figure`, …) are imported from `@mk7s/holochart` as usual.
  *
  * The script sets a few more properties for the add-on: `__iife` and the `@internal` exports of the
  * packages the 3D code imports. They are not typed here and are not API.
  */
 import type * as Bundle from './dist/index.js';
 import type * as Traces3D from '@mk7s/holochart-traces-3d';
+import type * as TracesStats from '@mk7s/holochart-traces-stats';
+import type * as TracesSci from '@mk7s/holochart-traces-sci';
+import type * as TracesHier from '@mk7s/holochart-traces-hier';
+import type * as TracesFinance from '@mk7s/holochart-traces-finance';
 
-/** The names the 3D add-on adds to the global. */
-type AddOnName = keyof typeof Traces3D & keyof typeof Bundle;
+/** The public names installed by the companion scripts. */
+type AddOnName = (
+  | keyof typeof Traces3D
+  | keyof typeof TracesStats
+  | keyof typeof TracesSci
+  | keyof typeof TracesHier
+  | keyof typeof TracesFinance
+  | 'extrudedIcicle'
+  | 'extrudedTreemap'
+  | 'express'
+) &
+  keyof typeof Bundle;
 
-/** `window.Holochart`: the 2D bundle, plus the 3D add-on's exports once that script has run. */
+/** `window.Holochart`: the core and the exports of installed companions. */
 export type HolochartGlobal = Omit<typeof Bundle, AddOnName> &
-  Partial<Pick<typeof Bundle, AddOnName>>;
+  Partial<Pick<typeof Bundle, AddOnName>> & {
+    /** Fetch companions for known trace types or family names without drawing a chart. */
+    preload(types: readonly string[]): Promise<void>;
+  };
 
 declare global {
   /** The script-tag build's global (`holochart.iife.min.js`). */

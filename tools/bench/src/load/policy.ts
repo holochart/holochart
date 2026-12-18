@@ -109,6 +109,18 @@ export const STARTUP_REQUESTS: Readonly<Record<RequestKey, readonly RequestEntry
       'PL-R4 fetches the colorbar view for the heatmap before its first frame. The classic companion transfers 1,637 Brotli bytes.',
       '2026-12-13',
     ),
+    entry(
+      'dist/holochart-stats.iife.min.js',
+      1,
+      'SPLIT-2: the scientific companion uses the shared statistical grid and contour engine.',
+      '2026-12-18',
+    ),
+    entry(
+      'dist/holochart-sci.iife.min.js',
+      1,
+      'SPLIT-2: load the scientific trace renderer only for figures such as this heatmap.',
+      '2026-12-18',
+    ),
   ],
   'script.scatter': SCRIPT,
   'esm.line': ESM,

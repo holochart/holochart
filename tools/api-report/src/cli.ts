@@ -78,6 +78,8 @@ interface GlobalTypes {
   readonly variable: string;
   /** Report of the package whose exports the global's members are. */
   readonly signatures: string;
+  /** Signatures of classic-only members. */
+  readonly classicOnly?: Readonly<Record<string, string>>;
 }
 
 /** A package's bundled declarations: what API Extractor analyses. */
@@ -102,6 +104,7 @@ const GLOBALS: Readonly<Record<string, Readonly<Record<string, GlobalTypes>>>> =
       type: 'HolochartGlobal',
       variable: 'Holochart',
       signatures: 'holochart.api.md',
+      classicOnly: { preload: '(types: readonly string[]) => Promise<void>' },
     },
   },
 };
@@ -136,8 +139,8 @@ const SUBPATHS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
 };
 
 /**
- * The full bundle lists its exports by name (`packages/holochart/src/exports.ts`,
- * `exports-3d.ts`): everything the packages below export but their `@internal` plumbing. The
+ * The full bundle lists its exports by name (`packages/holochart/src/exports-core.ts` and one
+ * list per family, `exports-stats.ts`, …, `exports-3d.ts`): everything the packages below export but their `@internal` plumbing. The
  * other packages are namespaces of the bundle (`render`, `themes`, `express`) or not in it
  * (`locales`).
  */
@@ -187,6 +190,9 @@ function globalMembers(pkg: Package & { global: GlobalTypes }): GlobalMember[] {
     .map((member) => ({
       name: member.name,
       optional: (member.flags & ts.SymbolFlags.Optional) !== 0,
+      ...(pkg.global.classicOnly?.[member.name] && {
+        signature: pkg.global.classicOnly[member.name],
+      }),
     }));
   if (members.length === 0) {
     throw new Error(`${pkg.global.type} has no members: is ${pkg.name} built?`);
@@ -412,7 +418,7 @@ function main(): void {
     console.error(
       `\n${FULL_BUNDLE.name} and the packages it lists disagree (see api-reports/README.md):\n` +
         unlisted.map((problem) => `  - ${problem}`).join('\n') +
-        '\nThe export lists are packages/holochart/src/exports.ts and exports-3d.ts; after fixing ' +
+        '\nThe export lists are packages/holochart/src/exports-*.ts; after fixing ' +
         'them, run `pnpm api:report`.',
     );
     process.exitCode = 1;

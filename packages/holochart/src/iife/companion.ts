@@ -10,6 +10,9 @@ export function companion<T>(name: string, globalName: string) {
     },
     async load(doc = document): Promise<T> {
       if (supplied) return supplied;
+      // A page may load the companion with its own script tag first.
+      const installed = (doc.defaultView as (Window & Record<string, T>) | null)?.[globalName];
+      if (installed) return installed;
       let pending = requests.get(doc);
       if (!pending) {
         pending = new Promise<T>((resolve, reject) => {
