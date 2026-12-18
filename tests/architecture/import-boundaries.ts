@@ -6,7 +6,8 @@
  *   The imports that do today are frozen in the baseline (`import-boundaries.baseline.json`),
  *   which may only shrink: a new one fails, and so does a baseline entry that is gone.
  * - **Barrels.** `export *` of a module (values, not `export type *`) is for a package's entry
- *   points (`src/index.ts` and the `source` files of its `exports`): elsewhere a barrel makes every
+ *   points (`src/index.ts`, the `source` files of its `exports` and the entries of its classic
+ *   scripts, {@link CLASSIC_SCRIPT}, which are bundled whole): elsewhere a barrel makes every
  *   importer pull everything behind it. The internal barrels of today are in the baseline too.
  * - **Side effects at import.** A module's top level declares (imports, exports, functions,
  *   classes, variables, types); it runs nothing (`register(…)`, assignments, `if`), unless the
@@ -29,6 +30,9 @@ export const BASELINE = fileURLToPath(
 
 /** Modules run as entries of their own, never imported: workers and command-line tools. */
 const RUN_ON_THEIR_OWN = /(?:^|\/)(?:[\w-]+-worker|cli)\.ts$/;
+
+/** Entries of `@mk7s/holochart`'s classic scripts (`src/iife.ts`, `src/iife-all.ts`, …). */
+const CLASSIC_SCRIPT = /^src\/iife(?:-[\w-]+)?\.ts$/;
 
 /**
  * Modules whose top-level statements set up their own state only (lookup tables, the built-in
@@ -179,7 +183,8 @@ export function collect(root = ROOT): Findings {
           !statement.exportClause &&
           !statement.isTypeOnly &&
           specifier &&
-          !entries.has(inPkg)
+          !entries.has(inPkg) &&
+          !CLASSIC_SCRIPT.test(inPkg)
         ) {
           barrels.push(specifier);
         }

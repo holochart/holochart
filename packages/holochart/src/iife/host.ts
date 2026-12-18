@@ -16,7 +16,7 @@ import type { provideA11yFeatures, provideRasterExport } from '@mk7s/holochart-r
 import type * as Three from './three.ts';
 import type { provideTraceKeyboard } from './trace-keyboard.ts';
 import type { provideTableView } from './table.ts';
-import type { provideSankeyView } from './sankey.ts';
+import type { loadSankeyView, provideSankeyView } from './sankey.ts';
 import type { provideColorbarView } from './colorbar.ts';
 import type { provideLegendView } from './legend.ts';
 
@@ -41,6 +41,8 @@ export interface IIFEHost {
   readonly version: string;
   /** The three.js exports add-ons may use (`three.ts`), from the main script's three.js. */
   readonly three: typeof Three;
+  /** Resolve a companion against the core script, not the embedding page. */
+  assetURL(file: string, doc?: Document): URL;
   /** Provide one of render's lazily loaded 3D chunks (the add-on, once, when it loads). */
   provideLazy3D<K extends keyof Lazy3DModules>(
     name: K,
@@ -61,6 +63,8 @@ export interface IIFEHost {
   readonly provideTraceKeyboard: typeof provideTraceKeyboard;
   readonly provideTableView: typeof provideTableView;
   readonly provideSankeyView: typeof provideSankeyView;
+  /** The main script's Sankey companion loader, for the hierarchy add-on's Sankey trace. */
+  readonly loadSankeyView: typeof loadSankeyView;
   loadPresentation(): Promise<PresentationModules>;
   providePresentation(module: PresentationModules): void;
   readonly provideRasterExport: typeof provideRasterExport;

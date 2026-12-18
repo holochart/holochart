@@ -64,6 +64,7 @@ export {
   Raycaster,
   RedFormat,
   RGBADepthPacking,
+  RGBAFormat,
   ReplaceStencilOp,
   REVISION,
   Scene,

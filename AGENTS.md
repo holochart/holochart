@@ -125,7 +125,8 @@ procedure, and how to read exact diffs: [CONTRIBUTING.md § Visual regression te
 
 Everything exported from a package's `src/index.ts` is public and stable unless its TSDoc says
 `@experimental` or `@internal`. A new export of core, the runtime, components or a trace package
-is also added by name to `packages/holochart/src/exports.ts` (or `exports-3d.ts`). Then run
+is also added by name to `packages/holochart/src/exports-core.ts`, or to its family's list
+(`exports-stats.ts`, `-sci`, `-finance`, `-hier`, `-express`, `-3d`). Then run
 `pnpm api:report` and read the diff. See [CONTRIBUTING.md § Public API](CONTRIBUTING.md#public-api-and-stability-tags).
 
 ## Several agents at once: waves and worktrees

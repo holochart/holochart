@@ -1,6 +1,6 @@
 /**
  * Figure types of the full bundle (backlog S1.6): every built-in trace and layout attribute typed.
- * `exports.ts` types the Plotly-style API against them (types only, no runtime cost).
+ * `exports-core.ts` types the Plotly-style API against them (types only, no runtime cost).
  *
  * The runtime's own functions (`@mk7s/holochart-runtime`) take the loose `FigureInput`, so partial
  * bundles and plugin traces still compile; this bundle registers every built-in module, so here a
