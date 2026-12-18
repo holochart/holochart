@@ -2100,6 +2100,12 @@ export class Chart {
       if (!view?.handlePointer || (only !== undefined && view !== only)) continue;
       if (view.handlePointer(event) === true) return view;
     }
+    // Then trace views (e.g. a scrolling table), last trace first: later traces draw on top.
+    for (let i = this.#traces.length - 1; i >= 0; i--) {
+      const view = this.#traces[i]?.view;
+      if (!view?.handlePointer || (only !== undefined && view !== only)) continue;
+      if (view.handlePointer(event) === true) return view;
+    }
     return undefined;
   }
 
