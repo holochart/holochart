@@ -23,8 +23,7 @@ const variations = computed(() =>
         :height="entry.thumbnailSize.height"
         loading="lazy"
       />
-      <strong>{{ entry.title }}</strong
-      ><span>{{ entry.description }}</span
+      <strong>{{ entry.title }}</strong><span>{{ entry.description }}</span
       ><small v-if="entry.python">Verified Python variant</small>
     </a>
   </nav>

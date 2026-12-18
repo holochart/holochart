@@ -47,8 +47,7 @@ export const si: LocaleModule = {
     'Snapshot succeeded': 'ඡායාරූපය සාර්ථකයි',
     'Sorry, there was a problem downloading your snapshot!':
       'සමාවන්න, ඔබගේ ඡායාරූපය බාගැනීමේ ගැටලුවක් ඇත!',
-    'Taking snapshot - this may take a few seconds':
-      'ඡායාරූපය ගැනෙමින් - මෙයට තත්. කිහිපයක් ගතවිය හැකිය',
+    'Taking snapshot - this may take a few seconds': 'ඡායාරූපය ගැනෙමින් - මෙයට තත්. කිහිපයක් ගතවිය හැකිය',
     'Toggle Spike Lines': 'Toggle Spike Lines',
     'Toggle show closest data on hover': 'Toggle show closest data on hover',
     'Turntable rotation': 'බමර කරකැවීම',
@@ -82,20 +81,7 @@ export const si: LocaleModule = {
   format: {
     days: ['ඉරිදා', 'සඳුදා', 'අඟහරුවාදා', 'බදාදා', 'බ්‍රහස්පතින්දා', 'සිකුරාදා', 'සෙනසුරාදා'],
     shortDays: ['ඉරිදා', 'සඳුදා', 'අඟහ', 'බදාදා', 'බ්‍රහස්', 'සිකු', 'සෙන'],
-    months: [
-      'දුරුතු',
-      'නවම්',
-      'මැදින්',
-      'බක්',
-      'වෙසක්',
-      'පොසොන්',
-      'ඇසළ',
-      'නිකිණි',
-      'බිනර',
-      'වප්',
-      'ඉල්',
-      'උඳුවප්',
-    ],
+    months: ['දුරුතු', 'නවම්', 'මැදින්', 'බක්', 'වෙසක්', 'පොසොන්', 'ඇසළ', 'නිකිණි', 'බිනර', 'වප්', 'ඉල්', 'උඳුවප්'],
     shortMonths: [
       'දුරුතු',
       'නවම්',

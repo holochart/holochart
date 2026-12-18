@@ -31,8 +31,10 @@ function links(urls: string[]): { url: string; label: string }[] {
       <strong>{{ row.name }}</strong>
       <span class="hc-sources-unit"> · {{ row.unit }}, {{ row.count }} figures: </span>
       <template v-for="(s, i) in row.sources" :key="s.url">
-        <a :href="s.url" target="_blank" rel="noopener">{{ s.label }}</a
-        ><span v-if="i < row.sources.length - 1">, </span>
+        <a :href="s.url" target="_blank" rel="noopener">{{ s.label }}</a><span
+          v-if="i < row.sources.length - 1"
+          >,
+        </span>
       </template>
     </li>
   </ul>

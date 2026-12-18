@@ -507,6 +507,22 @@ html.dark {
   }
 }
 
+/* Icon only below 768 px, but still named "Search": VitePress hides its text with display: none,
+   and the button has no aria-label (plugins/search-accessibility.ts), so hide it visually only. */
+@media (max-width: 767px) {
+  .VPNavBarSearch .DocSearch-Button .DocSearch-Button-Placeholder {
+    display: inline-block;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 .VPSidebar {
   border-right: 1px solid var(--hc-grid);
 }
