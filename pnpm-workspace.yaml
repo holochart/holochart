@@ -46,6 +46,12 @@ catalog:
 
 overrides:
   monaco-editor@0.58.0>dompurify: 3.5.1
+  # Security fixes the parents' own ranges don't reach (Dependabot alerts, 2026-12-18). Drop each
+  # when the parent allows the fixed version: VitePress 2 (vite 7), api-extractor on semver 7.8.
+  # Not typedoc's minimatch 10: 11 has the fixes but drops the matchOne typedoc calls.
+  vitepress@1>vite: ^6.4.6
+  '@microsoft/api-extractor>semver': ^7.8.6
+  '@rushstack/node-core-library>semver': ^7.8.6
 
 patchedDependencies:
   monaco-editor@0.58.0: patches/monaco-editor@0.58.0.patch
