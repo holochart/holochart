@@ -1,9 +1,9 @@
 import type { CalcTask, CalcScratch } from '@mk7s/holochart-runtime/worker';
-import { binSamples2dSteps, type Histogram2dCalc } from '../histogram2d/binning-steps.ts';
+import { binSamples2dSteps, type Histogram2dCalc } from '../shared/binned-grid/binning-steps.ts';
 import { histogramContext, type HistogramInput } from './input.ts';
 import { fillGapsSteps } from '../shared/contour-gaps-steps.ts';
 import { contourComputeSteps } from './contour-task.ts';
-import type { ContourWorkInput } from '../contour/compute.ts';
+import type { ContourWorkInput } from '../shared/contour/compute.ts';
 import { contourGridTask } from './grid-task.ts';
 import { statsSource } from './envelope.ts';
 

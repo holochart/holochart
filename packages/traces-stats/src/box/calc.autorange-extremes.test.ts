@@ -12,7 +12,7 @@ import {
   type CrossTraceContext,
 } from '@mk7s/holochart-runtime';
 import { describe, expect, it } from 'vitest';
-import { calcToLinear } from './calc.ts';
+import { calcToLinear } from '../shared/distribution/calc.ts';
 import { box, type BoxCalc } from './index.ts';
 
 const registry = createChartRegistry().register(box);

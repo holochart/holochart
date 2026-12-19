@@ -19,7 +19,7 @@ import {
   layoutAlone,
   stackInput,
   type BarLikeLayout,
-} from '../bars/layout.ts';
+} from '../shared/bars/layout.ts';
 
 /** Funnel calcdata: bar's calc (bars centered on zero) plus the stage percentages. @experimental */
 export interface FunnelCalc extends BarCalc {

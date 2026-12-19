@@ -11,7 +11,7 @@
 import { createLazyFillPrimitive, type LazyFillPrimitive } from '@mk7s/holochart-render';
 import type { TracePlotContext, TraceUpdatePlan } from '@mk7s/holochart-runtime';
 import { traceRenderOrder } from '@mk7s/holochart-traces-basic';
-import { barLikeRenderer, type BarLikeLayer } from '../bars/view.ts';
+import { barLikeRenderer, type BarLikeLayer } from '../shared/bars/view.ts';
 import { LineLayer, SegmentBuilder, type SegmentStyle, type Segments } from '../shared/layers.ts';
 import { rgba, traceOpacity } from '../shared/style.ts';
 import type { FunnelCalc } from './calc.ts';

@@ -2,7 +2,7 @@
 import { supplyDefaults, type FullLayout, type FullTrace } from '@mk7s/holochart-core';
 import { createChartRegistry, domainRect, type DomainTraceEntry } from '@mk7s/holochart-runtime';
 import { icicle } from '../../icicle/index.ts';
-import type { RectCalc } from '../geometry.ts';
+import type { RectCalc } from '../../shared/hierarchy-rect/geometry.ts';
 import { treemap } from '../index.ts';
 
 const registry = createChartRegistry().register(treemap, icicle);

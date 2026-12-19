@@ -1,5 +1,5 @@
 import { contourGridInput } from './grid-input.ts';
-import type { ContourGridResult } from '../contour/grid.ts';
+import type { ContourGridResult } from '../shared/contour/grid.ts';
 import {
   CALC_PROTOCOL,
   CalcWorkerHost,
@@ -17,8 +17,8 @@ import { sharedStatsWorker, prepareStatsSignal } from './shared.ts';
 import { statsEnvelope, type StatsEnvelope } from './envelope.ts';
 import type { FullTrace } from '@mk7s/holochart-core';
 import type { CalcContext } from '@mk7s/holochart-runtime';
-import type { Histogram2dCalc } from '../histogram2d/binning.ts';
-import type { ContourWorkInput, ContourWorkResult } from '../contour/compute.ts';
+import type { Histogram2dCalc } from '../shared/binned-grid/binning.ts';
+import type { ContourWorkInput, ContourWorkResult } from '../shared/contour/compute.ts';
 
 export function createStatsWorker(
   url?: string | URL,

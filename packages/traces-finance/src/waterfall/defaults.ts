@@ -5,7 +5,11 @@ import type {
   LayoutDefaultsContext,
   TraceDefaultsContext,
 } from '@mk7s/holochart-core';
-import { supplyAlignmentGroups, supplyCoordinates, supplyTextDefaults } from '../bars/defaults.ts';
+import {
+  supplyAlignmentGroups,
+  supplyCoordinates,
+  supplyTextDefaults,
+} from '../shared/bars/defaults.ts';
 import { WATERFALL_COLORS } from './attributes.ts';
 
 /**

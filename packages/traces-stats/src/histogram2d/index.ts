@@ -8,43 +8,20 @@
  * Deferred: GPU aggregation for > 1 M samples (see `calc.ts`), selection, `xcalendar` /
  * `ycalendar`.
  */
-import type { FullLayout, FullTrace, LayoutDefaultsContext } from '@mk7s/holochart-core';
 import { coloraxisLayoutSchema } from '@mk7s/holochart-traces-basic';
-import type { LegendGlyph, LegendIconContext, TraceModule } from '@mk7s/holochart-runtime';
-import { supplyBinGroups } from '../shared/bins.ts';
+import type { TraceModule } from '@mk7s/holochart-runtime';
+import { supplyHistogram2dLayoutDefaults } from '../shared/binned-grid/defaults.ts';
+import { heatmapLegendIcon } from '../shared/grid/presentation.ts';
 import { histogram2dAttributes } from './attributes.ts';
 import { histogram2dExtremes } from './extremes.ts';
 import type { Histogram2dCalc } from './calc.ts';
-import { cssStops, supplyZColoraxisDefaults, zColorbar, zColorMapping } from './colorscale.ts';
+import { zColorbar } from '../shared/grid/colorscale.ts';
 import { supplyHistogram2dDefaults } from './defaults.ts';
-import { describeHistogram2d } from './describe.ts';
+import { describeHistogram2d } from '../shared/binned-grid/describe.ts';
 import { gridA11y } from '../a11y-loader.ts';
-import { histogram2dHoverPoints } from './hover.ts';
-import { calcHistogram2dMaybeAsync } from './pending.ts';
+import { histogram2dHoverPoints } from '../shared/grid/hover.ts';
+import { calcHistogram2dMaybeAsync } from '../shared/binned-grid/pending.ts';
 import { histogram2dRenderer } from './plot.ts';
-
-/**
- * Layout defaults shared by the 2D histograms: bin groups (with every other binned trace) and the
- * color axes they reference.
- */
-export function supplyHistogram2dLayoutDefaults(
-  layoutIn: Readonly<Record<string, unknown>>,
-  layoutOut: FullLayout,
-  ctx: LayoutDefaultsContext,
-): void {
-  supplyBinGroups(ctx.fullData, layoutOut);
-  supplyZColoraxisDefaults(layoutIn, layoutOut, ctx);
-}
-
-/**
- * Legend glyph (only shown with `showlegend: true`): a swatch of the colorscale's middle.
- * @internal
- */
-export function heatmapLegendIcon(trace: FullTrace, ctx?: LegendIconContext): LegendGlyph {
-  const stops = ctx ? cssStops(zColorMapping(trace, ctx.fullLayout, [0, 1])) : [];
-  const mid = stops[Math.floor(stops.length / 2)]?.[1] ?? '#888';
-  return { kind: 'fill', fill: { color: mid } };
-}
 
 export const histogram2d: TraceModule<Histogram2dCalc, typeof histogram2dAttributes.children> = {
   type: 'histogram2d',

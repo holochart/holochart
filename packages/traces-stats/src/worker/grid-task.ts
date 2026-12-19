@@ -1,9 +1,9 @@
 import type { CalcScratch } from '@mk7s/holochart-runtime/worker';
-import { contourGridSteps } from '../grid/calc-steps.ts';
-import { contourPointsSteps } from '../grid/coordinate-steps.ts';
+import { contourGridSteps } from '../shared/grid/calc-steps.ts';
+import { contourPointsSteps } from '../shared/grid/coordinate-steps.ts';
 import { contourComputeSteps } from './contour-task.ts';
 import { histogramContext, type HistogramInput } from './input.ts';
-import type { ContourGridResult } from '../contour/grid.ts';
+import type { ContourGridResult } from '../shared/contour/grid.ts';
 
 export function* contourGridTask(
   input: HistogramInput,

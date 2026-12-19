@@ -30,7 +30,7 @@ export {
   type HierNode,
   type LevelWindow,
   type PartitionCell,
-} from './hierarchy/index.ts';
+} from './shared/hierarchy/index.ts';
 
 /** Every hierarchical and flow trace module, for `register(...hierTraces)`. */
 export const hierTraces: readonly Registrable[] = [sunburst, treemap, icicle, sankey];

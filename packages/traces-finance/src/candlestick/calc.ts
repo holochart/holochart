@@ -8,51 +8,8 @@
  */
 import type { FullLayout, FullTrace } from '@mk7s/holochart-core';
 import type { CalcContext, CrossTraceEntry } from '@mk7s/holochart-runtime';
-import {
-  calcPrices,
-  distinctMinDiff,
-  sameSlot,
-  type PriceCalc,
-  type PriceSlot,
-} from '../shared/calc.ts';
-import { CANDLE_COUNT, CANDLE_NUM } from './defaults.ts';
-
-function num(v: unknown, dflt: number): number {
-  return Number.isFinite(v) ? (v as number) : dflt;
-}
-
-/** The slots of candlestick traces laid out together (in order), Plotly's `setPositionOffset`. */
-export function candleSlots(
-  entries: readonly { readonly calc: PriceCalc; readonly trace: FullTrace }[],
-  fullLayout: FullLayout,
-): PriceSlot[] {
-  if (!entries.length) return [];
-  const first = entries[0]!.calc;
-  let minDiff: number;
-  if (first.xType === 'category' || first.xType === 'multicategory') minDiff = 1;
-  else if (entries.length === 1) minDiff = first.minDiff;
-  else {
-    const all = new Float64Array(entries.reduce((n, e) => n + e.calc.length, 0));
-    let k = 0;
-    for (const e of entries) {
-      all.set(e.calc.pos, k);
-      k += e.calc.length;
-    }
-    minDiff = distinctMinDiff(all);
-  }
-  const dPos = (Number.isFinite(minDiff) ? minDiff : 1) / 2;
-  const total = num(fullLayout[CANDLE_COUNT], 1);
-  const group = fullLayout['boxmode'] === 'group' && total > 1;
-  const groupFraction = 1 - num(fullLayout['boxgap'], 0.3);
-  const groupGapFraction = 1 - num(fullLayout['boxgroupgap'], 0.3);
-  const divisor = group ? total : 1;
-  return entries.map(({ trace }) => ({
-    dPos,
-    bPos: group ? 2 * dPos * (-0.5 + (num(trace[CANDLE_NUM], 0) + 0.5) / total) * groupFraction : 0,
-    halfWidth: (dPos * groupFraction * groupGapFraction) / divisor,
-    wHover: (dPos * (group ? groupFraction : 1)) / divisor,
-  }));
-}
+import { calcPrices, sameSlot, type PriceCalc } from '../shared/calc.ts';
+import { candleSlots } from '../shared/price-slots.ts';
 
 /** Candlestick calc: prices and directions, with candles laid out as if the trace were alone. */
 export function calcCandlestick(trace: FullTrace, ctx: CalcContext): PriceCalc {

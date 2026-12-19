@@ -32,6 +32,7 @@
     "create:trace": "node tools/create-holochart-trace/index.mjs",
     "test:interaction": "pnpm build:packages && playwright test -c tests/interaction/playwright.config.ts",
     "test:interaction:report": "node tests/interaction/report.ts",
+    "graph:modules": "node tests/architecture/module-graph.ts",
     "build:packages": "turbo run build --filter=./packages/*",
     "bench:gpu": "node tools/bench/src/gpu.ts",
     "size": "pnpm build:packages && node tests/bundle/size/bundle.ts && node tests/bundle/size/check.ts",

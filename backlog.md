@@ -44,9 +44,9 @@ Rules, so this file doesn't drift the way the last ones did:
 1. [LAND](#epic-land-get-the-branch-onto-main): save the stray work, get CI green, merge.
 2. [REVIEW](#epic-review-read-the-unattended-work): read the riskiest code before it is published.
 3. [REL](#epic-rel-publish-and-leave-alpha): claim the names, publish to npm and PyPI, deploy the docs.
-4. [PROOF](#epic-proof-evidence-for-the-claims) and [FRAME](#epic-frame-framework-wrappers): honest
-   numbers, then React.
-5. Everything else by priority.
+4. [PROOF](#epic-proof-evidence-for-the-claims): honest numbers.
+5. Everything else by priority. Framework wrappers ([FRAME](#epic-frame-framework-wrappers)) are
+   deferred.
 
 ## Decisions for the owner
 
@@ -55,7 +55,7 @@ Recommendation first. The first five hold up other work.
 | #   | Decision                                                              | Recommendation                                                                               | Blocks           |
 | --- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ---------------- |
 | 1   | How to land 289 commits                                               | Merge #63 into #57, then #57 into `main`; close #62. Review by package (REVIEW), not by diff | Everything       |
-| 2   | Which unmerged module split to keep                                   | `wip/performance-split`; take the import rules from `wip/track-r`                            | SPLIT            |
+| 2   | Which unmerged module split to keep                                   | **Decided 2026-12-18:** `wip/performance-split`, with the import rules of `wip/track-r`      | SPLIT            |
 | 3   | Python package name: `holochart-py` or `holochart`                    | `holochart` if it is free; decide before the first upload                                    | REL-2, REL-4     |
 | 4   | Run a hosted sharing and render service?                              | Not yet. Ship links that carry the chart, and a self-host container                          | SHARE-3, SHARE-4 |
 | 5   | Accept ADR-011 (worker calc) and ADR-030 (DOM-drawn traces)           | Accept both; keep `config.worker` off by default                                             | REL-5            |
@@ -409,15 +409,9 @@ types are in CHART.
 
 ## Epic SPLIT: smaller scripts and imports
 
-Much of this exists twice outside this branch. A trial merge of `76334faa` (now on `wip/performance-split`) shows 64 conflicts, so
-port it story by story. Needs LAND-1 and decision 2.
-
-### SPLIT-1 — Module map, import rules and per-trace modules
-
-**P1 · L · agent** · Was: PL-R1, PL-R3
-
-Port the dependency map and the per-trace family modules from `wip/performance-split`; take the barrel and
-side-effect import rules from `wip/track-r`.
+Port the rest of `wip/performance-split` story by story (decision 2). SPLIT-1 landed the module map
+(`pnpm graph:modules`), the import rules of `wip/track-r` (`tests/architecture/import-boundaries.ts`,
+whose baseline may only shrink) and the per-trace modules.
 
 ### SPLIT-2 — A small default script; families on demand
 
@@ -532,9 +526,12 @@ over every serializable gallery example (P1); figure schemas as release assets (
 
 ## Epic FRAME: framework wrappers
 
+Deferred on 2026-12-18 by the owner's decision: no JavaScript framework wrappers for now.
+`<holo-chart>` works in any framework that renders HTML.
+
 ### FRAME-1 — React
 
-**P1 · M · agent** · Was: V2-G2
+**P2 · M · agent** · Was: V2-G2
 
 No wrapper exists. The old plan waited for the plugin API, but a wrapper only needs `<holo-chart>` or
 `react()`. Typed props and events, a chart ref, StrictMode, hot reload and server rendering, and a

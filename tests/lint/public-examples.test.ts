@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { compareExamples, missingExamples } from '../../tools/lint/public-examples.mjs';
+import { addedDebt, compareExamples, missingExamples } from '../../tools/lint/public-examples.mjs';
 
 describe('public @example lint', () => {
   it('follows re-exports and namespaces, but ignores private and internal declarations', () => {
@@ -48,5 +48,19 @@ describe('public @example lint', () => {
       added: [],
       fixed: ['b#fixed'],
     });
+  });
+
+  it('lets a baseline entry move with its export, but not stand in for another', () => {
+    const older = ['packages/a/src/x.ts#Moved', 'packages/a/src/x.ts#Fixed'];
+    expect(addedDebt(['packages/a/src/shared/x.ts#Moved'], older)).toEqual([]);
+    // A fixed export does not excuse a different one, or the same name in another package.
+    expect(addedDebt(['packages/a/src/y.ts#Other', 'packages/b/src/x.ts#Fixed'], older)).toEqual([
+      'packages/a/src/y.ts#Other',
+      'packages/b/src/x.ts#Fixed',
+    ]);
+    // One dropped entry excuses one added entry.
+    expect(addedDebt(['packages/a/src/y.ts#Moved', 'packages/a/src/z.ts#Moved'], older)).toEqual([
+      'packages/a/src/z.ts#Moved',
+    ]);
   });
 });

@@ -1,11 +1,12 @@
 /**
  * `histogram2dcontour` supply-defaults (plan E10.3), following plotly.js
  * `histogram2dcontour/defaults.js`: the samples of `histogram2d`, then the contour attributes shared
- * with `contour` (`../contour/defaults.ts`; constraint contours included, beyond Plotly).
+ * with `contour` (`../shared/contour/defaults.ts`; constraint contours included, beyond Plotly).
  */
 import type { FullTrace, TraceDefaultsContext } from '@mk7s/holochart-core';
-import { supplyContourDefaults } from '../contour/defaults.ts';
-import { supplyCellTextDefaults, supplySampleDefaults } from '../histogram2d/defaults.ts';
+import { supplyContourDefaults } from '../shared/contour/defaults.ts';
+import { supplySampleDefaults } from '../shared/binned-grid/defaults.ts';
+import { supplyCellTextDefaults } from '../shared/grid/defaults.ts';
 
 /** Supply `histogram2dcontour` defaults. */
 export function supplyHistogram2dContourDefaults(

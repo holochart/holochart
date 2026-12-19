@@ -6,7 +6,7 @@
  */
 import { isArrayLike, type FullTrace } from '@mk7s/holochart-core';
 import type { CalcContext } from '@mk7s/holochart-runtime';
-import { finiteExtent, isNumericColorArray } from './common.ts';
+import { finiteExtent, isNumericColorArray } from '../shared/parallel.ts';
 import { numericTicks } from './ranges.ts';
 
 /** One visible dimension (axis), in draw order. @experimental */

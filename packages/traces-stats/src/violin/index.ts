@@ -5,11 +5,11 @@
  */
 import type { FullLayout, LayoutDefaultsContext } from '@mk7s/holochart-core';
 import type { SyncTraceModule } from '@mk7s/holochart-runtime';
-import { supplyGroupingDefaults } from '../box/defaults.ts';
-import { describeBox } from '../box/describe.ts';
-import { boxCategoryValues } from '../box/calc.ts';
-import { boxA11y, boxSelectPoints } from '../box/hover.ts';
-import { boxLegendIcon } from '../box/style.ts';
+import { supplyGroupingDefaults } from '../shared/distribution/defaults.ts';
+import { describeBox } from '../shared/distribution/describe.ts';
+import { boxCategoryValues } from '../shared/distribution/calc.ts';
+import { boxA11y, boxSelectPoints } from '../shared/distribution/hover.ts';
+import { boxLegendIcon } from '../shared/distribution/style.ts';
 import { violinAttributes, violinLayoutAttributes } from './attributes.ts';
 import { calcViolin, crossTraceCalcViolin, violinExtremes, type ViolinCalc } from './calc.ts';
 import { supplyViolinDefaults } from './defaults.ts';

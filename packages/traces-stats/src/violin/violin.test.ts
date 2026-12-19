@@ -9,7 +9,7 @@ import {
 } from '@mk7s/holochart-runtime';
 import { describe, expect, it } from 'vitest';
 import { box } from '../box/index.ts';
-import { boxShapes } from '../box/geometry.ts';
+import { boxShapes } from '../shared/distribution/geometry.ts';
 import { boxStats, kdeAt, kdeBandwidth } from '../shared/stats.ts';
 import { violin, type ViolinCalc } from './index.ts';
 import { violinShapes } from './geometry.ts';

@@ -6,7 +6,7 @@
  */
 import type { FullTrace } from '@mk7s/holochart-core';
 import type { CalcContext, TraceExtremes } from '@mk7s/holochart-runtime';
-import type { Polygons } from '../box/geometry.ts';
+import type { Polygons } from '../shared/distribution/geometry.ts';
 
 /** One row of a horizon chart. */
 export interface HorizonRow {

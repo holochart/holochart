@@ -14,7 +14,7 @@
  */
 import type { RGBA } from '@mk7s/holochart-render';
 import type { ParcoordsCalc } from './calc.ts';
-import { colorUnit, type LineColorMapping } from './common.ts';
+import { colorUnit, type LineColorMapping } from '../shared/parallel.ts';
 import { inRanges, type Range } from './ranges.ts';
 
 /** Line vertices in axis space, one polyline per row, rows in `calc.order`. */

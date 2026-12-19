@@ -6,7 +6,7 @@
  * dimension (and numeric `line.color`).
  */
 import { isArrayLike, type FullTrace, type TraceDefaultsContext } from '@mk7s/holochart-core';
-import { supplyFontDefaults, supplyLineDefaults } from './common.ts';
+import { supplyFontDefaults, supplyLineDefaults } from '../shared/parallel.ts';
 import { cleanRanges, numericTicks, storedRanges } from './ranges.ts';
 
 /** Plotly's `maxDimensionCount`. */

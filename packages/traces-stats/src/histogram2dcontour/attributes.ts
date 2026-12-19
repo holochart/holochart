@@ -1,16 +1,17 @@
 /**
  * `histogram2dcontour` attribute schema (plan E10.3, ADR-002), following plotly.js
  * `histogram2dcontour/attributes.js`: the samples and binning of `histogram2d`, the contour
- * attributes shared with `contour` (`../contour/attributes.ts`: levels, constraints, lines) and the
+ * attributes shared with `contour` (`../shared/contour/attributes.ts`: levels, constraints, lines) and the
  * `z` colorscale (automatic by default, unlike histogram2d).
  *
  * Constraint contours (`contours.type: 'constraint'`, E11.2) go beyond Plotly, whose
  * histogram2dcontour ignores `contours.type`.
  */
 import { attr } from '@mk7s/holochart-core';
-import { contourAttributes } from '../contour/attributes.ts';
-import { cellTextFont, histogram2dSampleAttributes } from '../histogram2d/attributes.ts';
-import { zColorscaleAttributes } from '../histogram2d/colorscale.ts';
+import { contourAttributes } from '../shared/contour/attributes.ts';
+import { histogram2dSampleAttributes } from '../shared/binned-grid/attributes.ts';
+import { cellTextFont } from '../shared/grid/attributes.ts';
+import { zColorscaleAttributes } from '../shared/grid/colorscale.ts';
 
 /** The histogram2dcontour schema. Common trace attributes come from core. @experimental */
 // A pure IIFE, so bundles without this trace drop the whole schema (E21.6).

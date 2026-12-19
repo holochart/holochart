@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { FullTrace } from '@mk7s/holochart-core';
 import { createCalcHandler, type CalcTaskResponse } from '@mk7s/holochart-runtime/worker';
-import { computeContourMaybeAsync, type ContourWorkInput } from '../contour/compute.ts';
+import { computeContourMaybeAsync, type ContourWorkInput } from '../shared/contour/compute.ts';
 import { contourComputeSteps } from './contour-task.ts';
-import { contourFieldSteps } from '../contour/field-steps.ts';
+import { contourFieldSteps } from '../shared/contour/field-steps.ts';
 import { CONSTRAINT_OPERATIONS } from '../shared/contour-constraint.ts';
 import { completeSteps } from '../shared/steps.ts';
 

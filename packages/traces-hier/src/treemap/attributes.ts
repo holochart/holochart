@@ -1,81 +1,21 @@
 /**
  * `treemap` attribute schema (plan E13.3, ADR-002), following plotly.js'
  * `traces/treemap/attributes.js` and `layout_attributes.js`: the hierarchy attributes shared with
- * sunburst and icicle (`../hierarchy/attributes.ts`) plus `tiling`, the tile paddings, `depthfade`
+ * sunburst and icicle (`../shared/hierarchy/attributes.ts`) plus `tiling`, the tile paddings, `depthfade`
  * and `cornerradius` of `marker`, the path bar (`pathbar`, shared with icicle) and 9-way
  * `textposition`. `domain` comes from the registry (the trace is in the `domain` category).
  *
  * Deferred: the "city" 3D treemap (P2).
  */
 import { attr } from '@mk7s/holochart-core';
+import { pathbarAttributes, tileTextposition } from '../shared/hierarchy-rect/attributes.ts';
 import {
   hierarchyDataAttributes,
   hierarchyLayoutAttributes,
   hierarchyMarkerAttributes,
   hierarchyStyleAttributes,
   hierarchyTextAttributes,
-  hierarchyTextFont,
-} from '../hierarchy/attributes.ts';
-
-/** `pathbar` of treemap and icicle traces (Plotly's `pathbar`). */
-export function pathbarAttributes() {
-  return attr.object(
-    {
-      visible: attr.boolean({
-        dflt: true,
-        editType: 'plot',
-        description:
-          'Whether the path bar is drawn: the ancestors of the current root (`level`) as a bar outside the `domain`, one pixel away. Clicking a segment goes up to it.',
-      }),
-      side: attr.enumerated({
-        values: ['top', 'bottom'],
-        dflt: 'top',
-        editType: 'plot',
-        description: 'Side of the chart the path bar is on.',
-      }),
-      edgeshape: attr.enumerated({
-        values: ['>', '<', '|', '/', '\\'],
-        dflt: '>',
-        editType: 'plot',
-        description: 'Shape of the edges between path bar segments.',
-      }),
-      thickness: attr.number({
-        min: 12,
-        editType: 'plot',
-        description:
-          'Thickness of the path bar in px. Default: `pathbar.textfont.size` plus 3 px on each side.',
-      }),
-      textfont: hierarchyTextFont(
-        'Font of path bar labels. Defaults to `textfont`, with a color contrasting the segment.',
-      ),
-    },
-    {
-      editType: 'calc',
-      description: 'The path bar: where the current root sits in the hierarchy.',
-    },
-  );
-}
-
-/** `textposition` of treemap and icicle labels. */
-export function tileTextposition() {
-  return attr.enumerated({
-    values: [
-      'top left',
-      'top center',
-      'top right',
-      'middle left',
-      'middle center',
-      'middle right',
-      'bottom left',
-      'bottom center',
-      'bottom right',
-    ],
-    dflt: 'top left',
-    editType: 'plot',
-    description:
-      'Where labels sit in their tiles. Branch labels (headers) sit in the top padding, or the bottom one for the `bottom` positions.',
-  });
-}
+} from '../shared/hierarchy/attributes.ts';
 
 /** The treemap schema. @experimental */
 // A pure IIFE, so bundles without this trace drop the whole schema (E21.6).

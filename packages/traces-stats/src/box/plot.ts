@@ -12,21 +12,16 @@ import type {
   TraceView,
 } from '@mk7s/holochart-runtime';
 import { traceRenderOrder } from '@mk7s/holochart-traces-basic';
-import type { BoxCalc } from './calc.ts';
-import { boxShapes, type BoxShapeOptions } from './geometry.ts';
-import { FillLayer, LineLayer, PointLayer } from './layers.ts';
-import { pointStyle, rgba, traceOpacity } from './style.ts';
+import type { BoxCalc } from '../shared/distribution/calc.ts';
+import { boxShapes, type BoxShapeOptions } from '../shared/distribution/geometry.ts';
+import { FillLayer, LineLayer, PointLayer } from '../shared/distribution/layers.ts';
+import { meanDash, pointStyle, rgba, traceOpacity } from '../shared/distribution/style.ts';
 
 /** Draw order within the trace (added to its render order). */
 const LAYER = { outline: 0.1, mean: 0.2, points: 0.3 } as const;
 
 function numberOr(v: unknown, dflt: number): number {
   return typeof v === 'number' && Number.isFinite(v) ? v : dflt;
-}
-
-/** Plotly's dash for mean lines: `2·width, width` px. */
-export function meanDash(width: number): string {
-  return `${2 * width}px,${width}px`;
 }
 
 /** The shape options of a box trace (Plotly's `plotBoxAndWhiskers` / `plotBoxMean` inputs). */

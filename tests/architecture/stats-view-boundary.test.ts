@@ -7,12 +7,13 @@ const PACKAGES = [
     name: 'stats',
     families: ['contour', 'parcoords', 'parcats'],
     forbidden:
-      /\/(?:contour\/plot|parcoords\/(?:plot|brush|interaction)|parcats\/(?:plot|drag))\.ts$/,
+      /\/(?:shared\/contour\/plot|parcoords\/(?:plot|brush|interaction)|parcats\/(?:plot|drag))\.ts$/,
   },
   {
     name: 'hier',
     families: ['treemap', 'sunburst', 'sankey'],
-    forbidden: /\/(?:treemap\/(?:plot|tween)|sunburst\/(?:plot|tween)|sankey\/(?:plot|drag))\.ts$/,
+    forbidden:
+      /\/(?:shared\/hierarchy-rect\/(?:plot|tween)|sunburst\/(?:plot|tween)|sankey\/(?:plot|drag))\.ts$/,
   },
   {
     name: 'finance',
@@ -25,6 +26,13 @@ const PACKAGES = [
     forbidden: /\/scatter3d\/(?:view|clip-view|plot-data|line-mesh|surface)\.ts$/,
   },
 ];
+
+/** Source folders of the families whose drawing lives with siblings that share it (SPLIT-1). */
+const FAMILY_DIRS: Record<string, string> = {
+  contour: 'shared/contour',
+  treemap: 'shared/hierarchy-rect',
+};
+const dirOf = (family: string): string => FAMILY_DIRS[family] ?? family;
 
 /** Inspect shipped modules and their static imports; a dynamic import is a separate load. */
 function staticSources(entry: URL): string[] {
@@ -64,7 +72,9 @@ for (const { name, families, forbidden } of PACKAGES) {
   describe(`${name} drawing boundary (C9)`, () => {
     it('keeps drawing implementation out of the initial package closure', () => {
       const sources = staticSources(new URL('index.js', dist));
-      for (const family of families) expect(sources).toContain(`../src/${family}/renderer.ts`);
+      for (const family of families) {
+        expect(sources).toContain(`../src/${dirOf(family)}/renderer.ts`);
+      }
       if (name === '3d') expect(sources).toContain('../src/scatter3d/plot.ts');
       expect(sources.filter((source) => forbidden.test(source))).toEqual([]);
     });
@@ -73,7 +83,7 @@ for (const { name, families, forbidden } of PACKAGES) {
         new RegExp(`^${family}-view-[\\w-]+\\.js$`).test(file),
       );
       expect(chunks).toHaveLength(1);
-      expect(staticSources(new URL(chunks[0]!, dist))).toContain(`../src/${family}/plot.ts`);
+      expect(staticSources(new URL(chunks[0]!, dist))).toContain(`../src/${dirOf(family)}/plot.ts`);
     });
     if (name === '3d') {
       it('ships scatter3d drawing and clipping together in a lazy chunk', () => {

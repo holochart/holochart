@@ -14,12 +14,12 @@
  */
 import type { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { coloraxisLayoutSchema } from '@mk7s/holochart-traces-basic';
-import { hierarchyColorbar } from '../hierarchy/colors.ts';
-import { describeHierarchy } from '../hierarchy/describe.ts';
-import { calcRects, type RectCalc } from '../treemap/geometry.ts';
-import { rectA11y, rectHoverPoints } from '../treemap/hover.ts';
-import { rectCrossTraceLayout } from '../treemap/layout.ts';
-import { rectRenderer } from '../treemap/renderer.ts';
+import { hierarchyColorbar } from '../shared/hierarchy/colors.ts';
+import { describeHierarchy } from '../shared/hierarchy/describe.ts';
+import { calcRects, type RectCalc } from '../shared/hierarchy-rect/geometry.ts';
+import { rectA11y, rectHoverPoints } from '../shared/hierarchy-rect/hover.ts';
+import { rectCrossTraceLayout } from '../shared/hierarchy-rect/layout.ts';
+import { rectRenderer } from '../shared/hierarchy-rect/renderer.ts';
 import { icicleAttributes, icicleLayoutAttributes } from './attributes.ts';
 import { supplyIcicleDefaults, supplyIcicleLayoutDefaults } from './defaults.ts';
 import { icicleCells } from './partition.ts';

@@ -16,9 +16,9 @@ import {
   nodeLabels,
   nodeValues,
   type NodeContext,
-} from '../hierarchy/format.ts';
-import { MULTIPLE_ROOTS_ID } from '../hierarchy/build.ts';
-import { drillEntry } from '../hierarchy/levels.ts';
+} from '../shared/hierarchy/format.ts';
+import { MULTIPLE_ROOTS_ID } from '../shared/hierarchy/build.ts';
+import { drillEntry } from '../shared/hierarchy/levels.ts';
 import {
   hoverAnchor,
   sectorAt,

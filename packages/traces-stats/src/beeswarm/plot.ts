@@ -11,7 +11,7 @@ import type {
   TraceView,
 } from '@mk7s/holochart-runtime';
 import { resolveColorscale, traceRenderOrder } from '@mk7s/holochart-traces-basic';
-import { rgba, traceOpacity } from '../box/style.ts';
+import { rgba, traceOpacity } from '../shared/distribution/style.ts';
 import type { BeeswarmCalc } from './calc.ts';
 import { beeswarmPlacement, type BeeswarmPlacement } from './layout.ts';
 

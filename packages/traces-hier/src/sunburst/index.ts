@@ -16,13 +16,13 @@
  */
 import type { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { coloraxisLayoutSchema } from '@mk7s/holochart-traces-basic';
-import { describeHierarchy } from '../hierarchy/describe.ts';
-import { hierarchyColorbar } from '../hierarchy/colors.ts';
+import { describeHierarchy } from '../shared/hierarchy/describe.ts';
+import { hierarchyColorbar } from '../shared/hierarchy/colors.ts';
 import { sunburstAttributes, sunburstLayoutAttributes } from './attributes.ts';
 import { supplySunburstDefaults, supplySunburstLayoutDefaults } from './defaults.ts';
 import { calcSunburst, sunburstGeometry, type SunburstCalc } from './geometry.ts';
 import { lazyA11y } from '../a11y-loader.ts';
-import { nodeContext } from '../hierarchy/format.ts';
+import { nodeContext } from '../shared/hierarchy/format.ts';
 import { sectorHoverPoint, sunburstHoverPoints } from './hover.ts';
 import { crossTraceLayoutSunburst } from './layout.ts';
 import { sunburstRenderer } from './renderer.ts';

@@ -6,20 +6,8 @@
  */
 import type { FullTrace } from '@mk7s/holochart-core';
 import type { CalcContext, CrossTraceEntry } from '@mk7s/holochart-runtime';
-import {
-  calcPrices,
-  sameSlot,
-  simpleSlot,
-  type PriceCalc,
-  type PriceSlot,
-} from '../shared/calc.ts';
-
-/** The slot of ohlc bars spaced `minDiff` apart (NaN / infinite: 1, as Plotly). */
-export function ohlcSlot(minDiff: number, trace: FullTrace): PriceSlot {
-  const d = Number.isFinite(minDiff) ? minDiff : 1;
-  const tickwidth = typeof trace['tickwidth'] === 'number' ? trace['tickwidth'] : 0.3;
-  return simpleSlot(d, d * tickwidth);
-}
+import { calcPrices, sameSlot, type PriceCalc } from '../shared/calc.ts';
+import { ohlcSlot } from '../shared/price-slots.ts';
 
 /** Ohlc calc: prices and directions, with ticks sized as if the trace were alone. */
 export function calcOhlc(trace: FullTrace, ctx: CalcContext): PriceCalc {

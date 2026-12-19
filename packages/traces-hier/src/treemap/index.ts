@@ -18,14 +18,15 @@
  */
 import type { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { coloraxisLayoutSchema } from '@mk7s/holochart-traces-basic';
-import { hierarchyColorbar } from '../hierarchy/colors.ts';
-import { describeHierarchy } from '../hierarchy/describe.ts';
+import { hierarchyColorbar } from '../shared/hierarchy/colors.ts';
+import { describeHierarchy } from '../shared/hierarchy/describe.ts';
 import { treemapAttributes, treemapLayoutAttributes } from './attributes.ts';
+import { treemapCells } from './cells.ts';
 import { supplyTreemapDefaults, supplyTreemapLayoutDefaults } from './defaults.ts';
-import { calcRects, treemapCells, type RectCalc } from './geometry.ts';
-import { rectA11y, rectHoverPoints } from './hover.ts';
-import { rectCrossTraceLayout } from './layout.ts';
-import { rectRenderer } from './renderer.ts';
+import { calcRects, type RectCalc } from '../shared/hierarchy-rect/geometry.ts';
+import { rectA11y, rectHoverPoints } from '../shared/hierarchy-rect/hover.ts';
+import { rectCrossTraceLayout } from '../shared/hierarchy-rect/layout.ts';
+import { rectRenderer } from '../shared/hierarchy-rect/renderer.ts';
 
 export const treemap: SyncTraceModule<RectCalc, typeof treemapAttributes.children> = {
   type: 'treemap',
@@ -54,5 +55,11 @@ export const treemap: SyncTraceModule<RectCalc, typeof treemapAttributes.childre
 };
 
 export { treemapAttributes, treemapLayoutAttributes } from './attributes.ts';
-export type { RectCalc, RectGeometry, RectLayout, Segment, Tile } from './geometry.ts';
+export type {
+  RectCalc,
+  RectGeometry,
+  RectLayout,
+  Segment,
+  Tile,
+} from '../shared/hierarchy-rect/geometry.ts';
 export type { TreemapPacking } from './tiling.ts';

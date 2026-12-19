@@ -14,7 +14,7 @@
  * ## Drill-down
  *
  * The view takes clicks on its sectors (`handlePointer`) as every hierarchy trace does (see
- * `../hierarchy/view.ts`): `sunburstclick`, then `click`, then a GUI `restyle` of `level` to the
+ * `../shared/hierarchy/view.ts`): `sunburstclick`, then `click`, then a GUI `restyle` of `level` to the
  * sector, or to the level above for the center. When that `level` arrives, the sectors tween from
  * where they were to the new layout (see `tween.ts`), and labels fade in at the end.
  */
@@ -43,10 +43,10 @@ import type {
   TraceRenderer,
   TraceView,
 } from '@mk7s/holochart-runtime';
-import { DEFAULT_LINE } from '../hierarchy/colors.ts';
-import { nodeAttr } from '../hierarchy/format.ts';
-import { isLeaf } from '../hierarchy/levels.ts';
-import type { UniformTextPass } from '../hierarchy/text.ts';
+import { DEFAULT_LINE } from '../shared/hierarchy/colors.ts';
+import { nodeAttr } from '../shared/hierarchy/format.ts';
+import { isLeaf } from '../shared/hierarchy/levels.ts';
+import type { UniformTextPass } from '../shared/hierarchy/text.ts';
 import {
   canAnimate,
   chartOf,
@@ -60,7 +60,7 @@ import {
   traceOpacity,
   Transition,
   worldLabels,
-} from '../hierarchy/view.ts';
+} from '../shared/hierarchy/view.ts';
 import { sunburstGeometry, type Sector, type SunburstCalc } from './geometry.ts';
 import { sunburstClick } from './hover.ts';
 import { placeSunburst, resolveSunburstColors } from './layout.ts';
@@ -74,7 +74,7 @@ import {
   type TweenPlan,
 } from './tween.ts';
 
-export { CLICK_TRANSITION_TIME } from '../hierarchy/view.ts';
+export { CLICK_TRANSITION_TIME } from '../shared/hierarchy/view.ts';
 
 const GREY: RGBAColor = [0.5, 0.5, 0.5, 1];
 

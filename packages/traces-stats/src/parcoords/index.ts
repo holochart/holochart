@@ -15,7 +15,7 @@
 import { accessibleText, formatPlainNumber, type SyncTraceModule } from '@mk7s/holochart-runtime';
 import { parcoordsAttributes } from './attributes.ts';
 import { calcParcoords, type ParcoordsCalc } from './calc.ts';
-import { lineColorbar, traceRect } from './common.ts';
+import { lineColorbar, traceRect } from '../shared/parallel.ts';
 import { supplyParcoordsDefaults } from './defaults.ts';
 import { lazyA11y } from '../a11y-loader.ts';
 import { layoutAxes, unitToY } from './layout.ts';
@@ -39,7 +39,14 @@ export const parcoords: SyncTraceModule<ParcoordsCalc, typeof parcoordsAttribute
   plot: parcoordsRenderer,
   colorbar: (trace, ctx) => lineColorbar(trace, ctx.fullLayout),
   describe: describeParcoords,
-  a11y: lazyA11y('parcoords', traceRect, layoutAxes, unitToY, accessibleText, formatPlainNumber),
+  a11y: /* @__PURE__ */ lazyA11y(
+    'parcoords',
+    traceRect,
+    layoutAxes,
+    unitToY,
+    accessibleText,
+    formatPlainNumber,
+  ),
 };
 
 export { parcoordsAttributes } from './attributes.ts';

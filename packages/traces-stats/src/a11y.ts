@@ -34,15 +34,15 @@ import type {
   TraceA11yParts,
   SyncTraceModule,
 } from '@mk7s/holochart-runtime';
-import type { BoxCalc } from './box/calc.ts';
-import type { hoverAxes, statPoints } from './box/hover.ts';
+import type { BoxCalc } from './shared/distribution/calc.ts';
+import type { hoverAxes, statPoints } from './shared/distribution/hover.ts';
 import type { HistogramCalc } from './histogram/calc.ts';
 import type { histogramHoverPoints } from './histogram/hover.ts';
 import type { ParcatsCalc } from './parcats/calc.ts';
 import type { parcatsHoverPoints } from './parcats/hover.ts';
 import type { layoutFor } from './parcats/layout.ts';
 import type { ParcoordsCalc } from './parcoords/calc.ts';
-import type { traceRect } from './parcoords/common.ts';
+import type { traceRect } from './shared/parallel.ts';
 import type { layoutAxes, unitToY } from './parcoords/layout.ts';
 
 /** The announcement of a stop that is one of several alike (a bin). */
