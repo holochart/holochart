@@ -1,5 +1,118 @@
 # @mk7s/holochart-render
 
+## 0.1.0-alpha.1
+
+### Minor Changes
+
+- 41a9908: Scenes cap pixel ratio at 1 while the camera moves and restore the requested resolution
+  after 150 ms idle. Set `scene.motionPixelRatio` to another cap, or 0 to disable adaptation.
+  Camera controls, animation, auto-rotation and layout camera changes share this behavior.
+
+  The experimental `RenderRoot.limitPixelRatio()` returns a release function for a temporary
+  cap. Overlapping leases restore only after the last cap ends and preserve pixel-ratio changes
+  requested during motion. Shared-renderer figures retain independent caps; removing a scene or
+  destroying its view releases timers and leases.
+
+- 41a9908: New `chart.addObject(object, { subplot, scale })` puts your own three.js objects in a chart's
+  data space. They follow zoom, pan, relayout and resizes, and in a 3D scene its aspect ratio
+  and camera. They are drawn in image exports. Objects can live on:
+
+  - a cartesian subplot (`'xy'`);
+  - a 3D scene (`'scene'`);
+  - the whole chart (`'paper'`, in CSS px).
+
+  With `scale: 'data'` (the default), the object's units are data units. With `scale: 'pixels'`,
+  only its position is: its size stays in CSS px, or in scene units in 3D.
+
+  The new `chart.objectsAt(x, y)` picks the objects under a point and returns the hit in data
+  coordinates. Objects stay the caller's: removing them or destroying the chart never disposes them.
+
+  `Viewport` has a new `dataTransform` field, which 3D scenes set. Three new examples are under
+  `three-objects/`.
+
+- 41a9908: Add SVG export to `toImage`, `downloadImage`, and the modebar camera. Standard 2D
+  marks and text remain editable, with labeled image layers for raster-only content.
+  Self-hosted classic-script installs should serve `holochart-svg-export.js` beside
+  the main script. SVG still uses WebGL to settle the chart and draw raster layers.
+- 41a9908: Charts scrolled out of view no longer draw. A new `config.offscreen` setting controls it, and
+  its default is `'release'`: frames wait until the chart is back in view, and after 10 s out of
+  view the GPU memory of the chart's geometry is freed and uploaded again when the chart next
+  draws. `'pause'` only holds the frames, and `'draw'` restores the old behaviour. The canvas keeps
+  its last frame, so nothing goes blank, and image export always draws.
+
+  `RenderRoot` takes the matching `offscreen` and `releaseOffscreenAfter` options, and has an
+  `offscreen` getter. New example `demos/dashboard-200`: 200 live charts on one page.
+
+- 41a9908: Presentation rendering: contact shadows and ambient occlusion for 3D charts, with
+  `presentation` and `print` presets (`layout.effects`, a Holochart extension, off by default).
+
+  - `effects.preset: 'presentation'` or `'print'` turns on soft contact shadows on the floor of
+    each 3D scene, and screen-space ambient occlusion in scenes and the 2.5D view. Scenes that
+    set no `lighting` get a light rig to match. `shadows`, `shadowopacity`, `ambientocclusion`,
+    `aointensity` and `aoradius` override the preset.
+  - The effects' code is a lazy chunk (render's `loadPresentationEffects`) that loads the first
+    time a chart turns an effect on. Image export waits for it.
+  - Render's `Viewport` takes an optional `pass` (`ViewportPass`) that draws the viewport in
+    place of the plain render.
+
+  New example: `scene/presentation`.
+
+- 41a9908: Add experimental WebGL context reservations shared by chart renderers and optional map
+  integrations, with a seven-context limit. Automatic chart sharing starts earlier when maps
+  consume slots. Failed initialization and teardown release reservations; overflowing allocations
+  reject before creating a context. Text generation uses a CPU byte atlas without an extra context.
+
+### Patch Changes
+
+- 384ed70: Prepare large CPU point indexes asynchronously for promise-returning 2D picks. The chart bundle
+  shares its basic calc worker with these pickers and uses sliced preparation where workers are
+  unavailable. Synchronous picks continue to answer in the same event.
+- 41a9908: Clip directional and point-light shadow passes to the same axis box as visible meshes.
+  Retire owned shadow materials when clipping or casting is disabled and on mesh disposal,
+  while preserving caller-supplied shadow materials.
+- 7dc4b81: Export `configureText` and its `TextConfig` type from `@mk7s/holochart` (and `Holochart.configureText` in the script-tag build), and mark them stable. Under a Content Security Policy whose `script-src` does not allow `blob:`, call `configureText({ useWorker: false })` before the first chart so text is typeset on the main thread; it used to be reachable only as the experimental `render.configureText`. The warning logged when text is not typeset now names that call.
+- 0362b32: Keep per-point line colors, varying segment widths and dash phase editable in SVG. Export opaque styled lines as vector paths in PDF.
+- a8be2be: Export patterned bars, filled areas, and wedges as editable SVG pattern tiles.
+- 2b5e041: Keep horizontal, vertical and radial chart fills as editable gradients in SVG exports, with native gradient shading in PDF exports.
+- d17110f: Keep registered SVG marker symbols and markers colored by continuous scales as vector shapes in SVG and PDF exports.
+- 630c3e0: Preserve the rendered line breaks and baselines of wrapped labels as editable SVG text and selectable PDF text.
+- c3c31fc: Require exactly flatbush 4.6.2. The point index that picking prepares in steps follows that
+  version's internals, and flatbush 4.9 made it loop forever.
+- fef6ffb: Fit the complete outline in the default world view for six asymmetric map projections. Keep
+  3D globe graticule dashes anchored to the map as it turns, show elevation in the default hover
+  label for raised choropleth regions, and report a failed shared basemap load only once.
+- 574597b: Text parsers no longer take quadratic time on crafted strings. Hover and bar text templates,
+  `<extra>` tags, rich-text tags, link removal under `config.untrusted`, number cleaning,
+  subplot keys, dash and shadow lengths, `rgb()` shadow colors and pandas offsets
+  each run in linear time, so a hostile figure string can no longer stall the page. Results are
+  unchanged, except that a stray `<` inside a tick label's tag is now kept as text, as rich text
+  already drew it.
+- 41a9908: GPU picking accepts native Three `Points`, `Line`, `LineSegments` and `LineLoop` objects.
+  Proxies share geometry and preserve native topology, point size/attenuation, line width and
+  depth state. Points default to vertex IDs; lines default to object IDs and can report each
+  segment's provoking endpoint in vertex mode.
+
+  Generic occluders clear a previously drawn pick ID when they win the depth test, so an
+  occluder drawn after a pickable hides it correctly.
+
+- 661d875: Release the GPU handles owned by line and fill geometry when WebGL is lost, before the renderer
+  restores its buffer cache. This prevents stale WebGL buffer deletion errors when a map is dragged
+  after context restoration in WebKit.
+- 2f42238: Text that a trace measured before its font had loaded is measured again once the font arrives. Horizontal bars with `textposition: 'outside'` (also histograms, waterfalls and funnels) reserved room for their labels with the browser's fallback font, so the axis range depended on the fonts installed; graph nodes with `shape: 'box'` were sized the same way, and contour labels could be. Traces that measure no text are not recalculated when a font loads.
+
+  `chart.ready` and the promises of `newPlot`, `react` and the other updates now always settle. They used to wait forever when the text engine could not typeset: its worker or the built-in font blocked by a Content Security Policy without `blob:`, or a character the font lacks while the fallback font (fetched from jsDelivr by default, see `configureText({ unicodeFontsURL })`) could not be reached. The wait for text now ends after 10 seconds with one console warning; the chart is drawn without the missing text, and text that arrives later still appears.
+
+  Strict mode (`config.strict`) validates every update, style-only ones such as `restyle({ 'marker.color': … })` included. An update it rejects no longer leaves the invalid value in `chart.data` or `chart.layout`: the figure returns to what it was before the rejected calls.
+
+  An update call that throws applies nothing. `chart.update` with a trace index out of range used to apply its config, its layout and the trace patches before the bad one; `updateAttributes` with a malformed layout path used to keep its restyle.
+
+- 86de715: Text that cannot be typeset no longer leaves an unhandled rejection: outside a page or a worker
+  (Node, where the text engine has no `self`) labels stay untypeset, and when the engine throws,
+  `ready` settles at once instead of after the typesetting time limit. Either way the page gets one
+  warning.
+- c4e9202: Release GPU buffers for registered chart primitives during WebGL context loss so destroying a chart after restore no longer tries to delete buffers from the old context.
+- b25316d: Skip the GPU index upload when a worker-prepared mesh already has its triangle vertices in draw order. Translucent meshes create an index when depth sorting needs one.
+
 ## 0.1.0-alpha.0
 
 ### Minor Changes

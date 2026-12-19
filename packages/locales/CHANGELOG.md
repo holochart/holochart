@@ -1,5 +1,37 @@
 # @mk7s/holochart-locales
 
+## 0.1.0-alpha.1
+
+### Patch Changes
+
+- fef6ffb: Add wide-form series to Express and an `auto` template that follows light and dark mode. Add
+  geo zoom and reset buttons, and opt-in modebar actions to copy a PNG or download plotted data as
+  CSV. Share one color scale and range between heatmaps, contours and markers on the same color
+  axis. Make keyboard and programmatic hover highlight hierarchy and graph marks where pointer
+  hover already highlights them.
+- Updated dependencies [fef6ffb]
+- Updated dependencies [1e70c90]
+- Updated dependencies [2a0c734]
+- Updated dependencies [2f42238]
+- Updated dependencies [d6f0226]
+- Updated dependencies [41a9908]
+- Updated dependencies [41a9908]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [d0b9e2b]
+- Updated dependencies [574597b]
+- Updated dependencies [41a9908]
+- Updated dependencies [ba5714f]
+- Updated dependencies [41a9908]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [18c2d9a]
+- Updated dependencies [23092f7]
+- Updated dependencies [2e429bd]
+- Updated dependencies [95760df]
+- Updated dependencies [3b3375f]
+- Updated dependencies [41a9908]
+  - @mk7s/holochart-core@0.1.0-alpha.1
+
 ## 0.1.0-alpha.0
 
 ### Minor Changes
