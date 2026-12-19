@@ -6,7 +6,7 @@ import { xaxisSchema, yaxisSchema } from '../layout/schema.ts';
 import type { ObjectNode } from '../schema/types.ts';
 import { createBreakMap } from './breaks.ts';
 import type { BreakMap, RangeBreakInput } from './breaks.ts';
-import { EPOCH_2000, ONEDAY, ONEHOUR } from './date-math.ts';
+import { EPOCH_2000, ONEAVGYEAR, ONEDAY, ONEHOUR } from './date-math.ts';
 import { MINUS_SIGN } from './format.ts';
 import { createScale } from './scale.ts';
 import { computeTicks, expandRange, tickFirst, tickIncrement } from './ticks.ts';
@@ -201,6 +201,29 @@ describe('linear axes', () => {
       '',
       '12',
     ]);
+  });
+
+  it('labels the preceding minor ticks without moving the major grid', () => {
+    const settings = { tick0: 0, dtick: 4, minor: { dtick: 1 }, ticklabelindex: -1 };
+    const t = ticks('linear', [0, 12], 720, settings);
+    expect(values(t)).toEqual([0, 4, 8, 12]);
+    expect(t.filter((tick) => tick.text).map((tick) => tick.text)).toEqual(['3', '7', '11']);
+    expect(t.filter((tick) => tick.minor).every((tick) => tick.noTick)).toBe(true);
+    const reversed = ticks('linear', [12, 0], 720, settings);
+    expect(reversed.filter((tick) => tick.text).map((tick) => tick.text)).toEqual(['11', '7', '3']);
+  });
+
+  it('accepts multiple offsets and applies the label step before shifting labels', () => {
+    const t = ticks('linear', [0, 12], 720, {
+      tick0: 0,
+      dtick: 4,
+      ticklabelstep: 2,
+      minor: { dtick: 1, ticks: 'outside' },
+      ticklabelindex: [-1, 0, 2],
+    });
+    expect(texts(t)).toEqual(['0', '', '8', '']);
+    expect(t.filter((tick) => tick.minor && tick.text).map((tick) => tick.l)).toEqual([2, 7, 10]);
+    expect(t.filter((tick) => tick.minor).every((tick) => !tick.noTick)).toBe(true);
   });
 
   it('never hangs on tiny, zero-length or huge ranges', () => {
@@ -550,6 +573,29 @@ describe('date axes', () => {
     // The last tick's period is past the range: label hidden, pinned to the end.
     expect(m[m.length - 1]).toMatchObject({ text: '', labelL: utc(2021) });
     expect(m.slice(1).every((x) => x.noTick === undefined)).toBe(true);
+  });
+
+  it('places year labels in the periods at hidden minor ticks', () => {
+    const range = [utc(2019, 1, 10), utc(2024, 7)] as const;
+    const settings = {
+      tick0: '2020-01-01',
+      dtick: 'M24',
+      tickformat: '%Y',
+      ticklabelmode: 'period',
+      ticklabelindex: -1,
+      minor: { dtick: 'M12' },
+    };
+    const t = ticks('date', range, 720, settings);
+    const labels = t.filter((tick) => tick.text);
+    expect(labels.map((tick) => tick.text)).toEqual(['2019', '2021', '2023']);
+    expect(labels[0]).toMatchObject({
+      l: utc(2019),
+      labelL: utc(2019) + ONEAVGYEAR / 2,
+      noTick: true,
+    });
+
+    const finer = ticks('date', range, 720, { ...settings, minor: { dtick: 'M3' } });
+    expect(finer.filter((tick) => tick.text).map((tick) => tick.text)).toEqual(['2020', '2022']);
   });
 
   it('uses the tick format to define periods', () => {
@@ -931,6 +977,22 @@ describe('computeTicks with range breaks', () => {
       l: (v) => s.r2l(v),
     };
   }
+
+  it('draws indexed period labels at the edge of a compressed break', () => {
+    const b = breakMap([{ values: ['2021-01-01'], dvalue: ONEDAY }]);
+    const { ticks: t, raw } = breakTicks(b, 'date', ['2019-01-10', '2024-07-01'], 560, {
+      tick0: '2020-01-01',
+      dtick: 'M24',
+      ticklabelmode: 'period',
+      tickformat: '%Y',
+      ticklabelindex: [-1, 0],
+      minor: { dtick: 'M12', ticks: 'outside' },
+    });
+    const visible = t.filter((tick) => tick.text);
+    expect(visible.map((tick) => tick.text)).toEqual(['2022', '2021', '2023']);
+    expect(raw(visible[1]!.l)).toBe(utc(2021, 1, 2));
+    expect(visible[1]!.noTick).toBe(true);
+  });
 
   it('moves ticks out of weekends and labels them where they land (weekday stock chart)', () => {
     const b = breakMap([WEEKENDS]);

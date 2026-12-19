@@ -1026,8 +1026,9 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     // keyboard, touch and focus handling). Raised to 250 kB in ship wave R2 by decision (the shared
     // renderer and GPU capability checks, S2.1 and S2.2: 246.4 → 247.3 kB locally, ~248.0 kB on CI).
     // Raised to 252 kB on 2026-10-11 (ledger in policy.ts: the bug fixes of backlogv2 V2-A3,
-    // 248.87 → 250.15 kB locally).
-    limit: '257 kB',
+    // 248.87 → 250.15 kB locally). Raised to 257.5 kB on 2026-12-18 by decision (CHART-1 minor tick
+    // labels: about 257.26 kB on CI).
+    limit: '257.5 kB',
     imports: [
       { pkg: 'runtime' },
       { pkg: 'components' },

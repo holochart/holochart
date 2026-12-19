@@ -1868,6 +1868,14 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     cause:
       'The same d3 packaging change (Dependabot #71), through the core colour and number formatting the Share companion carries: CI measured 22.92 kB on main and 23.99 kB with it (+1.07 kB). Already on demand.',
   },
+  {
+    id: 'partial-basic',
+    from: '257 kB',
+    to: '257.5 kB',
+    date: '2026-12-18',
+    cause:
+      'CHART-1 minor tick labels (`ticklabelindex`): 257.50 \u2192 257.91 kB locally against main built the same way (+0.41 kB, all core: selecting labels among the minor ticks in `ticksOf`, and the date-format period check), about 257.26 kB on CI. Not lazy: it runs synchronously in tick computation. A table-driven rewrite of the new date-format check saved no measurable bytes. The other partials grow by about 0.02 kB and stay within their budgets. The raise leaves about 0.24 kB above the expected CI size.',
+  },
 ];
 
 /** Fewest characters a cause can have and still say what grew. */

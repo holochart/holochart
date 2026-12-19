@@ -420,7 +420,7 @@ export function axisGeometry(
   let labelOuter = cross + sgn * (lw + outsideTicks);
   let insideExtent = 0;
   if (f.showticklabels) {
-    const shown = major.filter((t) => t.text !== '');
+    const shown = ticks.filter((t) => t.text !== '');
     const baseFont = textFont(tickfont);
     const texts = shown.map((t) => styledText(t.text, baseFont).text);
     const positions = shown.map((t) => axis.l2c(t.labelL ?? t.l) + f.ticklabelshift);

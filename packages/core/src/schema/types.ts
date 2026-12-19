@@ -203,6 +203,8 @@ export interface AttrConstraints {
   readonly extras?: readonly PrimitiveValue[];
   /** Accept per-point arrays in addition to a scalar value. */
   readonly arrayOk?: boolean;
+  /** With `arrayOk`: `false` for arrays that are not per point, which take no style function. */
+  readonly perPoint?: boolean;
   /** Reject empty strings (`string`). */
   readonly noBlank?: boolean;
   /** Reject non-string values instead of stringifying numbers (`string`). */

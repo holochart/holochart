@@ -112,6 +112,8 @@ Without a [`range`](/reference/layout#xaxis.range), an axis fits its data (`auto
   [Date formatting](/fundamentals/dates-time-series#date-formatting). `tickprefix` and
   `ticksuffix` add text around each label, `tickangle` rotates the labels, and
   `showticklabels: false` hides them.
+  On a linear or date axis, `ticklabelindex: -1` labels the minor tick before each major
+  tick. Pass `[-1, 0]` to label both. Minor tick marks can stay hidden while their labels appear.
 - **Tick marks.** `ticks: 'outside'` or `'inside'` draws them, `''` (the default) does not; the
   default look draws them outside. `minor` adds minor ticks and grid lines between the major ones.
 - **Grid and zero line.** `showgrid` and `zeroline` are `true` by default. The zero line shows on

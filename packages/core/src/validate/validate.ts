@@ -159,13 +159,14 @@ function checkAttr(spec: AttrSpec, value: unknown, path: string, issues: Issue[]
     });
   }
   // A style function (E8.6, ADR-012): evaluated per point by the runtime.
-  if (spec.arrayOk === true && typeof value === 'function') return;
+  const perPoint = spec.arrayOk === true && spec.perPoint !== false;
+  if (perPoint && typeof value === 'function') return;
   const r = coerceValue(spec, value);
   const expected = describeExpected(spec);
   if (!r.ok) {
     const fallback = spec.dflt === undefined ? 'ignored' : 'using the default';
     const hint =
-      typeof value === 'function' && spec.valType !== 'function'
+      typeof value === 'function' && spec.valType !== 'function' && !perPoint
         ? '; style functions work only on per-point (arrayOk) attributes'
         : '';
     issues.push({

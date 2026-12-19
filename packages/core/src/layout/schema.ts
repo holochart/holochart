@@ -601,6 +601,13 @@ function axisSchema<const L extends 'x' | 'y'>(letter: L) {
         editType: 'ticks',
         description: 'Label every n-th tick only (`tickmode` `auto` and `linear`).',
       }),
+      ticklabelindex: attr.integer({
+        arrayOk: true,
+        perPoint: false,
+        editType: 'ticks',
+        description:
+          'Offsets for labels on linear and date axes. Use -1 for the preceding minor tick and 0 for the major tick.',
+      }),
       minorloglabels: attr.enumerated({
         values: ['small digits', 'complete', 'none'],
         dflt: 'small digits',
