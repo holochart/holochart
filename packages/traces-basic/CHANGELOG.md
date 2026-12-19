@@ -1,5 +1,134 @@
 # @mk7s/holochart-traces-basic
 
+## 0.1.0-alpha.1
+
+### Minor Changes
+
+- 41a9908: Add `marker.aggregate` to `scatter`: `'density'` draws the trace as the number of points under
+  each pixel, binned on the GPU and coloured on a log scale (from `marker.colorscale`, else a ramp
+  of the marker colour); `'auto'` switches between density and markers as zooming changes the
+  points per pixel (`marker.aggregatethreshold`, default 1). The density code loads on first use.
+  Hover over a trace of a million points or more no longer blocks on its first query: the hover
+  index is built in the scatter worker whatever `config.worker` says (in main-thread slices where
+  no worker can be created), and hover answers once it is ready.
+- e486ec5: Report GPU pixel counts for box and lasso selections on paged scatter density. The selection event includes occupied bins after an asynchronous read, with overlapping shapes counted once.
+- 41a9908: Scatter: two more `marker.aggregate` modes, both on the GPU and re-computed as you zoom and pan.
+  `'hexbin'` counts points into hexagons of `marker.aggregatesize` px radius; `'kde'` draws a 2D
+  kernel density estimate with a Gaussian of `marker.aggregatesize` px. Colours, hover and selection
+  work as with `'density'`.
+- 48ce8c4: Report the count for a clicked pixel in a paged scatter density view through `selected.bins`. A click can select a bin before the hover read completes.
+
+### Patch Changes
+
+- fef6ffb: Use Apache Arrow tables as figure `datasets`, including query results from DuckDB-Wasm. `@column` references share compatible single-chunk numeric buffers without adding an Arrow runtime dependency. Untouched `Float64Array` coordinates also skip a copy in scatter calc. JSON export writes portable columns and keeps the references.
+
+  Scatter density traces over 16,777,216 points page their positions through a bounded set of GPU buffers. `'auto'` keeps those traces in density mode to preserve that memory bound.
+
+- 384ed70: Prepare large CPU point indexes asynchronously for promise-returning 2D picks. The chart bundle
+  shares its basic calc worker with these pickers and uses sliced preparation where workers are
+  unavailable. Synchronous picks continue to answer in the same event.
+- 2f42238: Figures written by plotly.py 6 and plotly.js now draw as given: a data array may be Plotly's `{ dtype, bdata, shape }` encoding of a typed array, in traces (`x`, `y`, a 2D `z`, per-point `marker.size`, …), in dataset columns and in the layout (`tickvals`). It used to be rejected as an invalid value and the data was dropped. A spec that cannot be decoded is reported like any other invalid value.
+
+  `BigInt64Array` and `BigUint64Array` data no longer throws while drawing: the values are plotted as numbers. Integers beyond ±2^53 are rounded to the nearest double.
+
+  A `colorscale` given as a plain list of colors (`['red', 'blue']`) is now used on marker, line and node colors, on `layout.coloraxis` and on surface traces. Before, the automatic colorscale replaced it unless `autocolorscale: false` was set as well. `autocolorscale: true` still asks for the automatic one.
+
+  A `colorscale` name that is not registered now warns once in the console, with the closest known name. The fallback is unchanged.
+
+  Histograms draw in the bar layer, as in Plotly: below box, violin, OHLC, candlestick and scatter traces on the same axes whatever the trace order, and in trace order among bars. They used to draw on top with the scatter traces. Set `zorder` to choose another order.
+
+  Contour traces with `contours.coloring: 'heatmap'` and manual levels: the colorscale and colorbar now span the levels' bands also when `contours.start` and `contours.end` are given in reverse order or `contours.size` is missing or not positive. The colors were wrong in those cases; the contour lines were already right.
+
+  Image traces on a log axis: when the picture starts at or below 0, the axis now autoranges over the pixels above 0 instead of collapsing to the picture's far edge.
+
+  Heatmap, contour, histogram2d and histogram2dcontour take a plain list of colors as `colorscale` too. Box and violin traces read positions given as a `{ dtype, bdata }` array or a `'@column'` reference, instead of treating them as absent and drawing one box at the trace name.
+
+- 134fa8a: Show counts on closest hover over 2D scatter density pixels. Hover events and templates expose `count`, and click-to-select can select the samples in the hovered pixel.
+- cc55c31: Include selected sample counts per visible density pixel in scatter selection events. The optional `bins` array accompanies the selected source points.
+- 574597b: Text parsers no longer take quadratic time on crafted strings. Hover and bar text templates,
+  `<extra>` tags, rich-text tags, link removal under `config.untrusted`, number cleaning,
+  subplot keys, dash and shadow lengths, `rgb()` shadow colors and pandas offsets
+  each run in linear time, so a hostile figure string can no longer stall the page. Results are
+  unchanged, except that a stray `<` inside a tick label's tag is now kept as text, as rich text
+  already drew it.
+- f95d3aa: Show counts when hovering paged 2D scatter density. The hover reads one GPU pixel asynchronously and reports whether its count reached the texture's precision limit.
+- 26a4ff0: Navigate table cells with the arrow keys. The chart announces the formatted value and scrolls when the cursor reaches a row outside the visible window.
+- Updated dependencies [41a9908]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [384ed70]
+- Updated dependencies [c411b4c]
+- Updated dependencies [1e70c90]
+- Updated dependencies [41a9908]
+- Updated dependencies [2a0c734]
+- Updated dependencies [41a9908]
+- Updated dependencies [41a9908]
+- Updated dependencies [7dc4b81]
+- Updated dependencies [7570dcc]
+- Updated dependencies [2f42238]
+- Updated dependencies [41a9908]
+- Updated dependencies [d6f0226]
+- Updated dependencies [cc55c31]
+- Updated dependencies [ce7a7cc]
+- Updated dependencies [0362b32]
+- Updated dependencies [a8be2be]
+- Updated dependencies [41a9908]
+- Updated dependencies [2b5e041]
+- Updated dependencies [d17110f]
+- Updated dependencies [630c3e0]
+- Updated dependencies [c829ef3]
+- Updated dependencies [41a9908]
+- Updated dependencies [c3c31fc]
+- Updated dependencies [8930136]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [d0b9e2b]
+- Updated dependencies [41a9908]
+- Updated dependencies [73677e3]
+- Updated dependencies [574597b]
+- Updated dependencies [f72b79c]
+- Updated dependencies [d656fc9]
+- Updated dependencies [41a9908]
+- Updated dependencies [ba5714f]
+- Updated dependencies [41a9908]
+- Updated dependencies [41a9908]
+- Updated dependencies [e29b8b0]
+- Updated dependencies [41a9908]
+- Updated dependencies [f95d3aa]
+- Updated dependencies [e486ec5]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [18c2d9a]
+- Updated dependencies [41a9908]
+- Updated dependencies [e3fc8d3]
+- Updated dependencies [950ce63]
+- Updated dependencies [a78e155]
+- Updated dependencies [98304d5]
+- Updated dependencies [23092f7]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [661d875]
+- Updated dependencies [2f42238]
+- Updated dependencies [41a9908]
+- Updated dependencies [48ce8c4]
+- Updated dependencies [2e429bd]
+- Updated dependencies [41a9908]
+- Updated dependencies [41a9908]
+- Updated dependencies [26a4ff0]
+- Updated dependencies [95760df]
+- Updated dependencies [3b3375f]
+- Updated dependencies [07419cf]
+- Updated dependencies [9f73027]
+- Updated dependencies [0428bb3]
+- Updated dependencies [86de715]
+- Updated dependencies [41a9908]
+- Updated dependencies [827af57]
+- Updated dependencies [c4e9202]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [b25316d]
+  - @mk7s/holochart-render@0.1.0-alpha.1
+  - @mk7s/holochart-core@0.1.0-alpha.1
+  - @mk7s/holochart-runtime@0.1.0-alpha.1
+
 ## 0.1.0-alpha.0
 
 ### Minor Changes

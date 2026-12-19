@@ -1,5 +1,116 @@
 # @mk7s/holochart-traces-geo
 
+## 0.1.0-alpha.1
+
+### Minor Changes
+
+- 41a9908: `scattergeo` lines on a globe can carry moving particles: `line.flow` with `count` (per line),
+  `speed` (degrees a second), `size`, `trail`, `color` and `opacity`. Particles run only while the
+  chart is on screen and stand still under reduced motion; `line.flow.time` freezes them at a set
+  time for screenshots. Positions are computed on the CPU each frame and drawn in one instanced
+  draw call.
+- a78e155: Allow fixed-size three.js objects to follow polar and geographic coordinates. Projected objects participate in picking and image export.
+- ae199e9: Support `marker.angleref` on `scattergeo`. Markers can point toward projected geographic
+  north or follow the incoming great-circle course from the previous point.
+- 1d7b7e5: Support `marker.standoff` on `scattergeo`. A scalar or per-point offset moves each marker
+  back from its data point by the same pixel distance at every zoom level.
+
+### Patch Changes
+
+- e460309: Split data-anchored three.js lines and faces at cuts in Guyou, Gringorten and the quincuncial projections while preserving picking and export.
+- fef6ffb: Fit the complete outline in the default world view for six asymmetric map projections. Keep
+  3D globe graticule dashes anchored to the map as it turns, show elevation in the default hover
+  label for raised choropleth regions, and report a failed shared basemap load only once.
+- 2ec00dd: Build the scattergeo hover index in the worker after a direct view change when worker preparation is enabled.
+- fef6ffb: Add wide-form series to Express and an `auto` template that follows light and dark mode. Add
+  geo zoom and reset buttons, and opt-in modebar actions to copy a PNG or download plotted data as
+  CSV. Share one color scale and range between heatmaps, contours and markers on the same color
+  axis. Make keyboard and programmatic hover highlight hierarchy and graph marks where pointer
+  hover already highlights them.
+- e3fc8d3: Keep the visible portions of data-sized three.js lines and meshes at polar plot edges and globe horizons, including in image exports and object picking.
+
+  Split data-sized lines and mesh faces where they cross the antimeridian of a world map.
+
+- 950ce63: Keep the visible pieces of data-sized geographic meshes that cross both the map seam and the viewport edge. Drawing and export clip the projected geometry at the viewport, and picks still refer to the source face.
+- Updated dependencies [41a9908]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [384ed70]
+- Updated dependencies [c411b4c]
+- Updated dependencies [1e70c90]
+- Updated dependencies [41a9908]
+- Updated dependencies [2a0c734]
+- Updated dependencies [41a9908]
+- Updated dependencies [41a9908]
+- Updated dependencies [7dc4b81]
+- Updated dependencies [7570dcc]
+- Updated dependencies [2f42238]
+- Updated dependencies [41a9908]
+- Updated dependencies [d6f0226]
+- Updated dependencies [134fa8a]
+- Updated dependencies [cc55c31]
+- Updated dependencies [ce7a7cc]
+- Updated dependencies [0362b32]
+- Updated dependencies [a8be2be]
+- Updated dependencies [41a9908]
+- Updated dependencies [2b5e041]
+- Updated dependencies [d17110f]
+- Updated dependencies [630c3e0]
+- Updated dependencies [c829ef3]
+- Updated dependencies [41a9908]
+- Updated dependencies [c3c31fc]
+- Updated dependencies [8930136]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [d0b9e2b]
+- Updated dependencies [41a9908]
+- Updated dependencies [73677e3]
+- Updated dependencies [574597b]
+- Updated dependencies [f72b79c]
+- Updated dependencies [d656fc9]
+- Updated dependencies [41a9908]
+- Updated dependencies [ba5714f]
+- Updated dependencies [41a9908]
+- Updated dependencies [41a9908]
+- Updated dependencies [e29b8b0]
+- Updated dependencies [41a9908]
+- Updated dependencies [f95d3aa]
+- Updated dependencies [e486ec5]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [18c2d9a]
+- Updated dependencies [41a9908]
+- Updated dependencies [e3fc8d3]
+- Updated dependencies [950ce63]
+- Updated dependencies [a78e155]
+- Updated dependencies [98304d5]
+- Updated dependencies [23092f7]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [661d875]
+- Updated dependencies [2f42238]
+- Updated dependencies [41a9908]
+- Updated dependencies [41a9908]
+- Updated dependencies [48ce8c4]
+- Updated dependencies [2e429bd]
+- Updated dependencies [41a9908]
+- Updated dependencies [41a9908]
+- Updated dependencies [26a4ff0]
+- Updated dependencies [95760df]
+- Updated dependencies [3b3375f]
+- Updated dependencies [07419cf]
+- Updated dependencies [9f73027]
+- Updated dependencies [0428bb3]
+- Updated dependencies [86de715]
+- Updated dependencies [41a9908]
+- Updated dependencies [827af57]
+- Updated dependencies [c4e9202]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [b25316d]
+  - @mk7s/holochart-render@0.1.0-alpha.1
+  - @mk7s/holochart-core@0.1.0-alpha.1
+  - @mk7s/holochart-traces-basic@0.1.0-alpha.1
+  - @mk7s/holochart-runtime@0.1.0-alpha.1
+
 ## 0.1.0-alpha.0
 
 ### Minor Changes

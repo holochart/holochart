@@ -1,5 +1,37 @@
 # @mk7s/holochart-themes
 
+## 0.1.0-alpha.1
+
+### Minor Changes
+
+- d4323f1: Remove the deprecated `holochart-dark` template alias and `holochartDark` export. In saved
+  figures, change `layout.template` to `holochart`. In JavaScript, import `holochart` instead.
+
+### Patch Changes
+
+- Updated dependencies [fef6ffb]
+- Updated dependencies [1e70c90]
+- Updated dependencies [2a0c734]
+- Updated dependencies [2f42238]
+- Updated dependencies [d6f0226]
+- Updated dependencies [41a9908]
+- Updated dependencies [41a9908]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [d0b9e2b]
+- Updated dependencies [574597b]
+- Updated dependencies [41a9908]
+- Updated dependencies [ba5714f]
+- Updated dependencies [41a9908]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [18c2d9a]
+- Updated dependencies [23092f7]
+- Updated dependencies [2e429bd]
+- Updated dependencies [95760df]
+- Updated dependencies [3b3375f]
+- Updated dependencies [41a9908]
+  - @mk7s/holochart-core@0.1.0-alpha.1
+
 ## 0.1.0-alpha.0
 
 ### Minor Changes

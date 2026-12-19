@@ -1,0 +1,144 @@
+# @mk7s/holochart-export
+
+## 0.1.0-alpha.1
+
+### Minor Changes
+
+- 08a07fc: Release the Node export tools and MCP server alongside the matching Holochart libraries so their
+  runtime dependencies supply the APIs they use.
+- 41a9908: Add a headless Node API and the `holochart` CLI. Managed Chromium reuses the browser exporters for
+  PNG, JPEG, WebP, SVG and PDF. The CLI also validates figures and writes the built-in plot schema
+  without launching Chromium.
+- 15e0d2c: Render and describe scattermap, choroplethmap and densitymap figures in the Node exporter and CLI using the network-free MapLibre basemap.
+- 5cced31: Render and describe graph, graph3d, chord, decision tree, ridgeline, horizon, and beeswarm figures through the Node API and Holochart CLI.
+- fef6ffb: Export one or several charts as a PowerPoint deck with `format: 'pptx'`. Each slide has an
+  editable title, an SVG chart with a PNG fallback, and accessible text in the picture and
+  speaker notes. Optional share links are recorded in notes without publishing the charts.
+  Published short links also make their chart pictures clickable.
+  Use **Download PowerPoint** in Share to export a single slide with the selected presentation preset.
+  Use `holochart refresh` or the Node `refreshDeck` API to update linked pictures in a copy of an
+  existing deck. A revision map replaces immutable publication links with newly published versions.
+  Refresh keeps the original slide layout and projection settings. It can restore the SVG when an
+  editor keeps only the PNG and the picture link.
+
+### Patch Changes
+
+- 84e9868: Show a static poster in `<holo-chart>` while the live chart loads. The CLI can generate a vector SVG or two WebP resolutions and HTML with chart alternative text using `holochart render --poster`.
+- 85391f5: The script-tag build now supports keyboard navigation for statistical, grid, polar, hierarchy and
+  funnel-area traces. It loads a shared keyboard companion on demand. Browser exports that inline the
+  classic scripts include that companion.
+- 848c3ca: Reuse bounded GPU uploads for density maps over 16,777,216 samples and skip blocks outside the visible map.
+- 0a68bb7: The Markdown description escapes backslashes in table cells, so a value ending in `\` no longer
+  escapes the cell's closing pipe.
+- da08ec8: Describe pie, funnel-area, indicator, table, treemap, sunburst, icicle, and Sankey traces in Node without installing Chromium when the figure's description can be calculated from its data.
+- c829ef3: Depend on fflate 0.8.4.
+- 6a19e15: Load the colorbar view on demand in ESM and classic-script charts. The first chart showing a
+  colorbar waits for its drawing code, and offline export keeps the view available locally.
+- 1ef2ef8: Load the legend view on demand in ESM and classic-script charts. Charts draw it when first shown,
+  and offline notebooks and exports keep the view available locally.
+- f72b79c: Encode the CLI's raster posters as lossless WebP so the image preserves the chart's exported
+  pixels at both poster resolutions.
+- d656fc9: Add `marker.aggregate` to scatter maps. Crowded views can draw GPU density and switch back to
+  individual markers as the camera moves. Very large inputs use paged GPU buffers.
+- 12ef5b0: Describe chord diagrams and decision trees without launching Chromium when all traces in the figure support data-only descriptions.
+- f84ffda: Describe parallel coordinates and parallel categories in Node without launching Chromium, including brush selections and weighted category paths.
+- 26a4ff0: Navigate table cells with the arrow keys. The chart announces the formatted value and scrolls when the cursor reaches a row outside the visible window.
+- b9889c4: Describe tile-map figures with inline data through Node or the CLI without installing Chromium. Figures that need a rendered chart continue to use the browser exporter.
+- Updated dependencies [fef6ffb]
+- Updated dependencies [384ed70]
+- Updated dependencies [563534e]
+- Updated dependencies [c411b4c]
+- Updated dependencies [1e70c90]
+- Updated dependencies [41a9908]
+- Updated dependencies [2a0c734]
+- Updated dependencies [41a9908]
+- Updated dependencies [84e9868]
+- Updated dependencies [85391f5]
+- Updated dependencies [aaccbae]
+- Updated dependencies [7dc4b81]
+- Updated dependencies [de0f6c1]
+- Updated dependencies [7570dcc]
+- Updated dependencies [2f42238]
+- Updated dependencies [41a9908]
+- Updated dependencies [833a8f0]
+- Updated dependencies [d6f0226]
+- Updated dependencies [5b0cc5a]
+- Updated dependencies [cc55c31]
+- Updated dependencies [41a9908]
+- Updated dependencies [ce7a7cc]
+- Updated dependencies [0362b32]
+- Updated dependencies [a8be2be]
+- Updated dependencies [41a9908]
+- Updated dependencies [2b5e041]
+- Updated dependencies [d17110f]
+- Updated dependencies [630c3e0]
+- Updated dependencies [2f42238]
+- Updated dependencies [c829ef3]
+- Updated dependencies [41a9908]
+- Updated dependencies [8930136]
+- Updated dependencies [bc081d1]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [d0b9e2b]
+- Updated dependencies [41a9908]
+- Updated dependencies [8dac183]
+- Updated dependencies [73677e3]
+- Updated dependencies [ce4d358]
+- Updated dependencies [ffb0e5e]
+- Updated dependencies [6a19e15]
+- Updated dependencies [1ef2ef8]
+- Updated dependencies [574597b]
+- Updated dependencies [f72b79c]
+- Updated dependencies [d656fc9]
+- Updated dependencies [41a9908]
+- Updated dependencies [ffd0ee7]
+- Updated dependencies [ba5714f]
+- Updated dependencies [41a9908]
+- Updated dependencies [e29b8b0]
+- Updated dependencies [41a9908]
+- Updated dependencies [64a2df1]
+- Updated dependencies [f95d3aa]
+- Updated dependencies [e486ec5]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [41a9908]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [18c2d9a]
+- Updated dependencies [41a9908]
+- Updated dependencies [41a9908]
+- Updated dependencies [e3fc8d3]
+- Updated dependencies [950ce63]
+- Updated dependencies [a78e155]
+- Updated dependencies [98304d5]
+- Updated dependencies [23092f7]
+- Updated dependencies [151af77]
+- Updated dependencies [4621dca]
+- Updated dependencies [fa51f68]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [d4323f1]
+- Updated dependencies [2f42238]
+- Updated dependencies [3c0c111]
+- Updated dependencies [41a9908]
+- Updated dependencies [9163e62]
+- Updated dependencies [48ce8c4]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [2e429bd]
+- Updated dependencies [8c32789]
+- Updated dependencies [41a9908]
+- Updated dependencies [2f66845]
+- Updated dependencies [741b016]
+- Updated dependencies [26a4ff0]
+- Updated dependencies [95760df]
+- Updated dependencies [3b3375f]
+- Updated dependencies [a013f8d]
+- Updated dependencies [07419cf]
+- Updated dependencies [9f73027]
+- Updated dependencies [21b140e]
+- Updated dependencies [0428bb3]
+- Updated dependencies [bf05f47]
+- Updated dependencies [867eb23]
+- Updated dependencies [41a9908]
+- Updated dependencies [827af57]
+- Updated dependencies [fef6ffb]
+  - @mk7s/holochart@0.1.0-alpha.1
+  - @mk7s/holochart-core@0.1.0-alpha.1
+  - @mk7s/holochart-runtime@0.1.0-alpha.1
