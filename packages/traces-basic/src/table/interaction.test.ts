@@ -274,6 +274,23 @@ describe('links in cells', () => {
     expect(open).toHaveBeenCalledOnce();
   });
 
+  it('opens nothing and shows no pointer when the chart must not open links (REVIEW-2)', () => {
+    vi.stubGlobal('window', { open });
+    const { host } = linkHost();
+    const interaction = new TableInteraction(host);
+    const closed = (type: ComponentPointerEvent['type']) => ({
+      ...pointer(type, 120, 90),
+      openLinks: false,
+    });
+    const over = closed('move');
+    interaction.handle(over);
+    expect(over.cursor).not.toBe('pointer');
+    interaction.handle(closed('down'));
+    interaction.handle(closed('up'));
+    interaction.handle(closed('click'));
+    expect(open).not.toHaveBeenCalled();
+  });
+
   it('scrolls on a drag that starts on a link, and opens nothing', () => {
     vi.stubGlobal('window', { open });
     const { host } = linkHost();

@@ -211,7 +211,10 @@ export class TableInteraction {
             ? {
                 x: event.x,
                 y: event.y,
-                link: this.#host.linkAt?.(event.x, event.y) ?? null,
+                link:
+                  event.openLinks === false
+                    ? null
+                    : (this.#host.linkAt?.(event.x, event.y) ?? null),
                 moved: false,
               }
             : undefined;
@@ -219,7 +222,7 @@ export class TableInteraction {
         return true;
       case 'move':
         event.cursor =
-          zone !== 'scrollbar' && this.#host.linkAt?.(event.x, event.y)
+          zone !== 'scrollbar' && event.openLinks !== false && this.#host.linkAt?.(event.x, event.y)
             ? 'pointer'
             : zone === 'header'
               ? 'ew-resize'

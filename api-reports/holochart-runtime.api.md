@@ -706,6 +706,7 @@ export interface ComponentPointerEvent {
     // (undocumented)
     metaKey: boolean;
     native: Event | undefined;
+    openLinks?: boolean;
     // (undocumented)
     shiftKey: boolean;
     type: 'click' | 'dblclick' | 'down' | 'leave' | 'move' | 'up' | 'wheel';

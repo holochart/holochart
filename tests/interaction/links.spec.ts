@@ -101,4 +101,51 @@ test.describe('rich-text links', () => {
       .poll(() => opened(page))
       .toEqual([['https://example.com/point', '_top', 'noopener']]);
   });
+
+  test('an untrusted chart opens no link, even one assembled from a template and its data (REVIEW-2)', async ({
+    page,
+  }) => {
+    // `<` in the template and `a href=…>` in the data: neither string holds a link on its own.
+    const assembled = (untrusted: boolean) =>
+      page.evaluate(async (untrusted) => {
+        const hook = window as unknown as {
+          __interaction: { chart: { react(figure: unknown): Promise<unknown> } };
+        };
+        const x = Array.from({ length: 10 }, (_, i) => i);
+        await hook.__interaction.chart.react({
+          data: [
+            {
+              type: 'scatter',
+              mode: 'markers+text',
+              x,
+              y: x.map((v) => v * 10),
+              customdata: x.map((v) =>
+                v === 2 ? 'a href="https://example.com/assembled">point link' : '',
+              ),
+              texttemplate: x.map((v) => (v === 2 ? '<%{customdata}' : '')),
+              textposition: 'middle right',
+              textfont: { size: 16 },
+            },
+          ],
+          layout: { xaxis: { range: [-1, 10] }, yaxis: { range: [-10, 100] }, showlegend: false },
+          config: untrusted ? { untrusted: true, allowedOrigins: [] } : {},
+        });
+      }, untrusted);
+    const point = await toPage(page, 2, 20);
+    const p = { x: point.x + 30, y: point.y };
+
+    // Trusted, the assembled text is a link: this is what an untrusted figure could do.
+    await assembled(false);
+    expect(await cursorAt(page, p)).toBe('pointer');
+    await page.mouse.click(p.x, p.y);
+    await expect
+      .poll(() => opened(page))
+      .toEqual([['https://example.com/assembled', '_blank', 'noopener']]);
+
+    await assembled(true);
+    expect(await cursorAt(page, p)).not.toBe('pointer');
+    await page.mouse.click(p.x, p.y);
+    await page.evaluate(() => new Promise((r) => setTimeout(r, 200)));
+    expect(await opened(page)).toHaveLength(1);
+  });
 });

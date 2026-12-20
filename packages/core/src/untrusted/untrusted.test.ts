@@ -1,5 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
+import { parseRichText, richTextToPlain, type RichTextNode } from '../text/richtext.ts';
 import { ValidationError } from '../validate/issues.ts';
 import { checkLimits, guardUntrusted, isAllowedUrl, UNTRUSTED_LIMITS } from './untrusted.ts';
 
@@ -221,6 +222,98 @@ describe('guardUntrusted', () => {
     };
     expect(guardUntrusted(figure, { base }).figure.config.modeBarButtonsToAdd).toEqual([
       'drawline',
+    ]);
+  });
+
+  it('leaves no link that removing one could join back together (REVIEW-2)', () => {
+    const links = (nodes: readonly RichTextNode[]): string[] =>
+      nodes.flatMap((n) =>
+        n.kind === 'element' ? [...(n.link ? [n.link.href] : []), ...links(n.children)] : [],
+      );
+    const evil = 'https://evil.example/';
+    for (const text of [
+      `<<a>a href="${evil}">click</a>`,
+      `<</a>a href="${evil}">click`,
+      `<<a href="x">a href="${evil}">click`,
+      `<<<a>a>a href="${evil}">click`,
+      `a < b <a href="${evil}">c</a> > d`,
+    ]) {
+      const { figure } = guardUntrusted({ data: [], layout: { title: { text } } });
+      const out = (figure.layout as { title: { text: string } }).title.text;
+      expect(links(parseRichText(out)), text).toEqual([]);
+      // The text reads as it did: a link is only a tag around its text.
+      expect(richTextToPlain(out), text).toBe(richTextToPlain(text));
+    }
+  });
+
+  it("checks a template's image defaults, which apply to every image (REVIEW-2)", () => {
+    const { figure, issues } = guardUntrusted(
+      {
+        data: [],
+        layout: {
+          images: [{ x: 0 }],
+          template: { layout: { imagedefaults: { source: 'https://evil.example/i.png', x: 1 } } },
+        },
+      },
+      { base },
+    );
+    expect(figure.layout).toEqual({
+      images: [{ x: 0 }],
+      template: { layout: { imagedefaults: { x: 1 } } },
+    });
+    expect(issues.map((i) => i.path)).toEqual(['layout.template.layout.imagedefaults.source']);
+  });
+
+  it('checks marker images that style rules set, and removes regex rules (REVIEW-2)', () => {
+    const allowed = 'https://cdn.example.com/ok.png';
+    const rules = [
+      { when: { y: { gt: 1 } }, set: { 'marker.image': 'https://evil.example/a.png' } },
+      { when: { y: { gt: 2 } }, set: { 'marker.image[0]': 'https://evil.example/b.png' } },
+      { when: { y: { gt: 3 } }, set: { 'marker.image': allowed, 'marker.size': 9 } },
+      { when: { and: [{ y: { gt: 1 } }, { not: { text: { regex: '^(a+)+$' } } }] }, set: {} },
+    ];
+    const { figure, issues } = guardUntrusted(
+      {
+        data: [{ y: [1, 2, 3, 4], styleRules: rules }],
+        layout: { template: { data: { scatter: [{ styleRules: [rules[0]] }] } } },
+        frames: [{ data: [{ styleRules: [rules[3]] }] }],
+      },
+      { base, allowedOrigins: ['https://cdn.example.com'] },
+    );
+    const f = figure as unknown as {
+      data: [{ styleRules: unknown[] }];
+      layout: { template: { data: { scatter: [{ styleRules: unknown[] }] } } };
+      frames: [{ data: [{ styleRules: unknown[] }] }];
+    };
+    expect(f.data[0].styleRules).toEqual([
+      { when: rules[0]!.when, set: {} },
+      { when: rules[1]!.when, set: {} },
+      rules[2],
+    ]);
+    expect(f.layout.template.data.scatter[0].styleRules).toEqual([
+      { when: rules[0]!.when, set: {} },
+    ]);
+    expect(f.frames[0].data[0].styleRules).toEqual([]);
+    expect(issues.map((i) => i.path)).toEqual([
+      'data[0].styleRules[0].set.marker.image',
+      'data[0].styleRules[1].set.marker.image[0]',
+      'data[0].styleRules[3].when',
+      'layout.template.data.scatter[0].styleRules[0].set.marker.image',
+      'frames[0].data[0].styleRules[0].when',
+    ]);
+  });
+
+  it('removes decision-tree card links, in data, templates and frames (REVIEW-2)', () => {
+    const { figure, issues } = guardUntrusted({
+      data: [{ type: 'decisiontree', label: ['a'], href: ['https://example.com/'] }],
+      layout: { template: { data: { decisiontree: [{ href: '@link' }] } } },
+      frames: [{ data: [{ href: ['https://example.com/'] }] }],
+    });
+    expect(figure.data).toEqual([{ type: 'decisiontree', label: ['a'] }]);
+    expect(issues.map((i) => i.path)).toEqual([
+      'data[0].href',
+      'layout.template.data.decisiontree[0].href',
+      'frames[0].data[0].href',
     ]);
   });
 

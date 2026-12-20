@@ -203,6 +203,8 @@ describe('the Holochart MCP server', () => {
     expect(
       viewScript.includes("'ui/initialize'") && viewScript.includes('ui/notifications/tool-input'),
     ).toBe(true);
+    // The model's config may neither turn the guard off nor allow origins (REVIEW-2).
+    expect(viewScript.includes('untrusted: true, allowedOrigins: []')).toBe(true);
     expect(
       /https:\/\/cdn\.jsdelivr\.net\/npm\/@mk7s\/holochart@[^/]+\/dist\/fonts\//.test(viewScript),
     ).toBe(true);

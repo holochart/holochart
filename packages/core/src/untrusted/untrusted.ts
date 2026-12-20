@@ -5,10 +5,14 @@
  * - **Limits.** Trace count, array and string lengths, nesting depth and the total number of
  *   values are checked first, so a hallucinated 10⁹-element array or a 100 MB string fails fast
  *   with a `ValidationError` (code `limit-exceeded`) instead of freezing the tab.
- * - **Guarded figure URLs.** Layout and marker images, custom map data and 3D textures load
- *   only from permitted URLs (see `config.allowedOrigins`).
- * - **No rich-text links.** `<a href>` tags are dropped from every string (their text stays),
- *   so a figure cannot put a link under a title or a hover label.
+ * - **Guarded figure URLs.** Layout and marker images (including a template's `imagedefaults` and
+ *   style rules' `marker.image`), custom map data and 3D textures load only from permitted URLs
+ *   (see `config.allowedOrigins`).
+ * - **No links.** `<a href>` tags are dropped from every string (their text stays), and a
+ *   decision tree's card links. Links assembled after this guard (a `hovertemplate` and the data
+ *   it shows) are caught where they would open: the runtime marks pointer events of an untrusted
+ *   chart `openLinks: false`.
+ * - **No regular expressions.** Style rules with a `regex` condition are removed.
  * - **No markup.** Custom `config.modeBarButtonsToAdd` objects (their `icon.svg` is HTML) are
  *   dropped; built-in button names stay.
  *
@@ -206,9 +210,21 @@ function normalize(origin: string): string {
   }
 }
 
-// `[^<>]` like rich text's own tag split: text with a nested `<` is not a tag there either, and
-// `[^>]` would rescan the rest of the text from every unclosed `<a `.
-const LINK = /<\/?a(?:\s[^<>]*)?>/gi;
+/** A string with a link tag in it, as rich text reads tags (`<a>`, `<a …>`, `</a>`). */
+const HAS_LINK = /<\/?a[\s>]/i;
+/**
+ * Tags as rich text splits them (`[^<>]`: text with a nested `<` is not a tag there either), or a
+ * stray angle bracket. Brackets are escaped so that removing a link cannot join the text around
+ * it into a new tag (`<<a>a href=…>`); rich text decodes `&lt;` back to `<` for display.
+ */
+const TAG_OR_BRACKET = /<[^<>]*>|[<>]/g;
+const LINK_TAG = /^<\/?a(?:\s[^<>]*)?>$/i;
+
+function withoutLinks(text: string): string {
+  return text.replace(TAG_OR_BRACKET, (t) =>
+    t === '<' ? '&lt;' : t === '>' ? '&gt;' : LINK_TAG.test(t) ? '' : t,
+  );
+}
 
 function blocked(path: string, message: string, value: unknown): Issue {
   return {
@@ -224,9 +240,9 @@ function blocked(path: string, message: string, value: unknown): Issue {
 /** Copy-on-write: strip links from every string under `value`. */
 function stripLinks(value: unknown, path: string, issues: Issue[]): unknown {
   if (typeof value === 'string') {
-    if (!/<a[\s>]/i.test(value) && !/<\/a>/i.test(value)) return value;
+    if (!HAS_LINK.test(value)) return value;
     issues.push(blocked(path, 'a link was removed from the text; the text stays', value));
-    return value.replace(LINK, '');
+    return withoutLinks(value);
   }
   if (Array.isArray(value)) {
     let out: unknown[] | undefined;
@@ -311,6 +327,19 @@ function guardLayout(layout: unknown, path: string, urls: UrlGuard): unknown {
     });
     if (changed) out = { ...out, images: next };
   }
+  // A template's `imagedefaults.source` applies to every image without its own.
+  const imageDefaults = layout['imagedefaults'];
+  if (
+    isPlainObject(imageDefaults) &&
+    typeof imageDefaults['source'] === 'string' &&
+    !isAllowedUrl(imageDefaults['source'], urls.allowed, urls.base)
+  ) {
+    urls.issues.push(
+      blocked(`${path}.imagedefaults.source`, `the image ${NOT_ALLOWED}`, imageDefaults['source']),
+    );
+    const { source: _, ...rest } = imageDefaults;
+    out = { ...out, imagedefaults: rest };
+  }
   for (const key of Object.keys(layout)) {
     if (!subplotIdForKey(key, 'scene', 'scene')) continue;
     const scene = layout[key];
@@ -342,7 +371,55 @@ function guardLayout(layout: unknown, path: string, urls: UrlGuard): unknown {
   return out;
 }
 
-/** A trace's custom GeoJSON, marker images (one URL, or one per point) and material textures. */
+/** Does a style-rule condition use `regex`, at any depth (`and`, `or`, `not`)? */
+function hasRegex(cond: unknown, depth = 0): boolean {
+  if (depth > 64) return true;
+  if (Array.isArray(cond)) return cond.some((c) => hasRegex(c, depth + 1));
+  if (!isPlainObject(cond)) return false;
+  return Object.entries(cond).some(([k, v]) => k === 'regex' || hasRegex(v, depth + 1));
+}
+
+/** A `set` key that `parsePath` reads as `marker` → `image` (`marker.image`, `marker.image[0]`). */
+const MARKER_IMAGE = /^marker\.image(?:$|[.[])/;
+
+/**
+ * Style rules run after this guard: a rule's `marker.image` is checked like the trace's own, and a
+ * rule with a `regex` condition is removed (a figure's pattern can take minutes on every point).
+ */
+function guardStyleRules(rules: unknown[], path: string, urls: UrlGuard): unknown[] {
+  let out: unknown[] | undefined;
+  rules.forEach((rule: unknown, i) => {
+    if (!isPlainObject(rule)) return;
+    const rulePath = `${path}[${i}]`;
+    if (hasRegex(rule['when'])) {
+      urls.issues.push(
+        blocked(
+          `${rulePath}.when`,
+          'the rule was removed: regex conditions are not run on an untrusted figure',
+          undefined,
+        ),
+      );
+      (out ??= rules.slice())[i] = undefined;
+      return;
+    }
+    const set = rule['set'];
+    if (!isPlainObject(set)) return;
+    let next: Record<string, unknown> | undefined;
+    for (const [key, v] of Object.entries(set)) {
+      if (!MARKER_IMAGE.test(key) || typeof v !== 'string' || v === '') continue;
+      if (isAllowedUrl(v, urls.allowed, urls.base)) continue;
+      urls.issues.push(blocked(`${rulePath}.set.${key}`, `a marker image ${NOT_ALLOWED}`, v));
+      delete (next ??= { ...set })[key];
+    }
+    if (next) (out ??= rules.slice())[i] = { ...rule, set: next };
+  });
+  return out ? out.filter((r) => r !== undefined) : rules;
+}
+
+/**
+ * A trace's custom GeoJSON, marker images (one URL, or one per point), material textures, style
+ * rules, and a decision tree's card links.
+ */
 function guardTraces(traces: unknown, path: string, urls: UrlGuard): unknown {
   if (!Array.isArray(traces)) return traces;
   let out: unknown[] | undefined;
@@ -350,6 +427,20 @@ function guardTraces(traces: unknown, path: string, urls: UrlGuard): unknown {
     if (!isPlainObject(value)) return;
     const tracePath = `${path}[${i}]`;
     let trace = guardMaterial(value, tracePath, urls);
+    const rules = trace['styleRules'];
+    if (Array.isArray(rules)) {
+      const next = guardStyleRules(rules, `${tracePath}.styleRules`, urls);
+      if (next !== rules) trace = { ...trace, styleRules: next };
+    }
+    // A decision tree's card links (a data array, or a dataset column): the only trace `href`.
+    // Any trace's, as a frame's trace may update a tree without naming its type.
+    if (trace['href'] !== undefined) {
+      urls.issues.push(
+        blocked(`${tracePath}.href`, 'card links were removed; the cards stay', undefined),
+      );
+      const { href: _, ...rest } = trace;
+      trace = rest;
+    }
     const line = trace['line'];
     if (isPlainObject(line)) {
       const next = guardMaterial(line, `${tracePath}.line`, urls);
