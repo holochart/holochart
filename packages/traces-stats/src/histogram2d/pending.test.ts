@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { calcHistogram2d } from './calc.ts';
-import { recordedZExtent } from './colorscale.ts';
+import { recordedZExtent } from '../shared/grid/colorscale.ts';
 import { histogram2d } from './index.ts';
 import { fixture, samples } from '../worker/__testing__/fixture.ts';
 import { setStatsWorkerUrl } from '../worker/shared.ts';

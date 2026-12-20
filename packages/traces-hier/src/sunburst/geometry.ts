@@ -14,9 +14,13 @@
  */
 import type { FullTrace } from '@mk7s/holochart-core';
 import type { CalcContext } from '@mk7s/holochart-runtime';
-import type { HierNode } from '../hierarchy/build.ts';
-import { calcHierarchy, type HierarchyCalc, type HierarchyCalcOptions } from '../hierarchy/calc.ts';
-import { findEntry, levelWindow, partition, type LevelWindow } from '../hierarchy/levels.ts';
+import type { HierNode } from '../shared/hierarchy/build.ts';
+import {
+  calcHierarchy,
+  type HierarchyCalc,
+  type HierarchyCalcOptions,
+} from '../shared/hierarchy/calc.ts';
+import { findEntry, levelWindow, partition, type LevelWindow } from '../shared/hierarchy/levels.ts';
 
 const TAU = Math.PI * 2;
 
@@ -40,7 +44,7 @@ export interface SunburstCalc extends HierarchyCalc {
   layout: SunburstLayout | undefined;
 }
 
-/** Sunburst calc: the hierarchy (see `../hierarchy/calc.ts`); placement comes with the layout. */
+/** Sunburst calc: the hierarchy (see `../shared/hierarchy/calc.ts`); placement comes with the layout. */
 export function calcSunburst(
   trace: FullTrace,
   ctx: Pick<CalcContext, 'fullLayout'>,

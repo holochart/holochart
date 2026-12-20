@@ -1,7 +1,7 @@
 /**
  * `icicle` attribute schema (plan E13.4, ADR-002), following plotly.js'
  * `traces/icicle/attributes.js` and `layout_attributes.js`: the hierarchy attributes shared with
- * sunburst and treemap (`../hierarchy/attributes.ts`) plus `tiling` (orientation, flip, pad), the
+ * sunburst and treemap (`../shared/hierarchy/attributes.ts`) plus `tiling` (orientation, flip, pad), the
  * path bar and `textposition` of treemaps. `domain` comes from the registry.
  */
 import { attr } from '@mk7s/holochart-core';
@@ -11,8 +11,8 @@ import {
   hierarchyMarkerAttributes,
   hierarchyStyleAttributes,
   hierarchyTextAttributes,
-} from '../hierarchy/attributes.ts';
-import { pathbarAttributes, tileTextposition } from '../treemap/attributes.ts';
+} from '../shared/hierarchy/attributes.ts';
+import { pathbarAttributes, tileTextposition } from '../shared/hierarchy-rect/attributes.ts';
 
 /** The icicle schema. @experimental */
 // A pure IIFE, so bundles without this trace drop the whole schema (E21.6).

@@ -42,7 +42,7 @@ export const histogram: SyncTraceModule<HistogramCalc, typeof histogramAttribute
   categoryValues: barModule.categoryValues,
   plot: histogramRenderer,
   hoverPoints: histogramHoverPoints,
-  a11y: lazyA11y('histogram', histogramHoverPoints),
+  a11y: /* @__PURE__ */ lazyA11y('histogram', histogramHoverPoints),
   selectPoints: histogramSelectPoints,
   legendIcon: barModule.legendIcon,
   colorbar: barModule.colorbar,

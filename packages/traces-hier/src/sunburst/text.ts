@@ -1,6 +1,6 @@
 /**
  * Sunburst labels (plan E13.2), ported from plotly.js' `traces/sunburst/plot.js` and `helpers.js`:
- * what each sector says (`textinfo` / `texttemplate`, see `../hierarchy/format.ts`), its font
+ * what each sector says (`textinfo` / `texttemplate`, see `../shared/hierarchy/format.ts`), its font
  * (`determineTextFont`: the transparent root's label sits on the background and uses
  * `outsidetextfont`; the others use `insidetextfont` with a color contrasting their sector) and where
  * it goes: pie's `transformInsideText` with `insidetextorientation`, fitted to the sector with its
@@ -19,8 +19,8 @@ import {
   transformInsideText,
   type InsideOrientation,
 } from '@mk7s/holochart-traces-basic';
-import type { HierarchyCalc } from '../hierarchy/calc.ts';
-import { nodeContext, nodeText } from '../hierarchy/format.ts';
+import type { HierarchyCalc } from '../shared/hierarchy/calc.ts';
+import { nodeContext, nodeText } from '../shared/hierarchy/format.ts';
 import {
   isOutsideNode,
   LINE_HEIGHT,
@@ -31,10 +31,10 @@ import {
   uniformTextPass,
   type LabelFont,
   type UniformTextPass,
-} from '../hierarchy/text.ts';
+} from '../shared/hierarchy/text.ts';
 import type { Sector, SunburstGeometry, SunburstLayout } from './geometry.ts';
 
-export { contrastColor, LINE_HEIGHT, type LabelFont } from '../hierarchy/text.ts';
+export { contrastColor, LINE_HEIGHT, type LabelFont } from '../shared/hierarchy/text.ts';
 
 /**
  * Plotly's `isOutsideText`: the hierarchy root's label, when nodes are not colorscaled (the root is

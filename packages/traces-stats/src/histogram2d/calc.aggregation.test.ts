@@ -11,7 +11,7 @@ import { createScale, supplyDefaults, type FullAxis, type FullLayout } from '@mk
 import { createChartRegistry, type AxisInfo, type CalcContext } from '@mk7s/holochart-runtime';
 import { describe, expect, it } from 'vitest';
 import { histogram2dcontour } from '../histogram2dcontour/index.ts';
-import { recordedZExtent } from './colorscale.ts';
+import { recordedZExtent } from '../shared/grid/colorscale.ts';
 import { histogram2d } from './index.ts';
 
 const registry = createChartRegistry().register(histogram2d, histogram2dcontour);

@@ -12,7 +12,7 @@ import { calcHistogram2d } from '../histogram2d/calc.ts';
 import { createScale, supplyDefaults, type FullAxis, type FullLayout } from '@mk7s/holochart-core';
 import { createChartRegistry, type AxisInfo, type CalcContext } from '@mk7s/holochart-runtime';
 import { describe, expect, it } from 'vitest';
-import { recordedZExtent } from '../histogram2d/colorscale.ts';
+import { recordedZExtent } from '../shared/grid/colorscale.ts';
 import { histogram2d } from '../histogram2d/index.ts';
 import { histogram2dcontour } from './index.ts';
 

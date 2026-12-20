@@ -9,7 +9,7 @@ import {
   type TraceDescription,
 } from '@mk7s/holochart-runtime';
 import { axisHoverText } from '@mk7s/holochart-traces-stats';
-import { heatmapZStats, type HeatmapCalc } from './calc.ts';
+import { heatmapZStats, type HeatmapCalc } from '../shared/grid/calc.ts';
 
 /** `describe()` of heatmap traces. */
 export function describeHeatmap(ctx: DescribeContext<HeatmapCalc>): TraceDescription {

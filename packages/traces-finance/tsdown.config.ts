@@ -14,12 +14,13 @@ export default defineConfig([
       ...(config.outputOptions as Record<string, unknown> | undefined),
       chunkFileNames: (chunk: { facadeModuleId: string | null }) => {
         const suffix = config.dts === false ? '.development.js' : '.js';
+        const price = /[\\/](candlestick|ohlc)[\\/]plot\.ts$/.exec(chunk.facadeModuleId ?? '')?.[1];
         return /[\\/]indicator[\\/]plot\.ts$/.test(chunk.facadeModuleId ?? '')
           ? `indicator-view-[hash]${suffix}`
           : /[\\/]shared[\\/]calc-stream\.ts$/.test(chunk.facadeModuleId ?? '')
             ? `price-stream-[hash]${suffix}`
-            : /[\\/]shared[\\/]price-view\.ts$/.test(chunk.facadeModuleId ?? '')
-              ? `price-view-[hash]${suffix}`
+            : price
+              ? `${price}-view-[hash]${suffix}`
               : `[name]-[hash]${suffix}`;
       },
     },

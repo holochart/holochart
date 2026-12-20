@@ -27,11 +27,11 @@ import {
 import { describe, expect, it, vi } from 'vitest';
 import { histogram2dcontour } from '../histogram2dcontour/index.ts';
 import { binSamples2d, MAX_CELLS, type Histogram2dCalc } from './calc.ts';
-import { recordedZExtent, zDomain } from './colorscale.ts';
-import { binAt } from './hover.ts';
+import { recordedZExtent, zDomain } from '../shared/grid/colorscale.ts';
+import { binAt } from '../shared/grid/hover.ts';
 import { histogram2d } from './index.ts';
-import { heatmapRenderOrder } from './plot.ts';
-import { autoCellFontSize, cellTexts } from './text.ts';
+import { heatmapRenderOrder } from '../shared/grid/presentation.ts';
+import { autoCellFontSize, cellTexts } from '../shared/grid/text.ts';
 
 // troika typesets in a worker with browser globals; the view tests only need its object graph.
 // Mocked by path: traces-stats does not depend on troika, render does.

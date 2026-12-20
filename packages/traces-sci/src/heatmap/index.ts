@@ -5,7 +5,7 @@
  * cells (`texttemplate`), per-cell hover and a colorbar. Registered with `register(heatmap)`
  * (ADR-019).
  *
- * `xperiod` / `yperiod` alignment and range breaks as in `./calc.ts`. Deferred:
+ * `xperiod` / `yperiod` alignment and range breaks as in `../shared/grid/calc.ts`. Deferred:
  * `xcalendar` / `ycalendar`.
  */
 import {
@@ -17,7 +17,8 @@ import {
 import { coloraxisLayoutSchema } from '@mk7s/holochart-traces-basic';
 import type { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { heatmapAttributes } from './attributes.ts';
-import { calcHeatmap, heatmapCategoryValues, heatmapExtremes, type HeatmapCalc } from './calc.ts';
+import { calcHeatmap, heatmapCategoryValues, heatmapExtremes } from './calc.ts';
+import type { HeatmapCalc } from '../shared/grid/calc.ts';
 import { supplyHeatmapDefaults } from './defaults.ts';
 import { describeHeatmap } from './describe.ts';
 import { heatmapHoverPoints } from './hover.ts';
@@ -48,4 +49,4 @@ export const heatmap: SyncTraceModule<HeatmapCalc, typeof heatmapAttributes.chil
 };
 
 export { heatmapAttributes } from './attributes.ts';
-export type { HeatmapAxisCells, HeatmapCalc } from './calc.ts';
+export type { HeatmapAxisCells, HeatmapCalc } from '../shared/grid/calc.ts';

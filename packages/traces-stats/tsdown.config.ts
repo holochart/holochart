@@ -58,6 +58,17 @@ export default defineConfig([
     ...config,
     outputOptions: {
       ...(config.outputOptions as Record<string, unknown> | undefined),
+      codeSplitting: {
+        groups: [
+          // The family barrel must re-export this trace from a small, independent chunk.
+          // Otherwise application bundlers inherit the barrel's unrelated initial imports.
+          {
+            name: 'histogram2d-module',
+            // The declaration plugin also presents virtual .d.ts modules to this build.
+            test: /[\\/]src[\\/]histogram2d[\\/](?!.*\.d\.ts$).+\.ts$/,
+          },
+        ],
+      },
       chunkFileNames: (chunk: { facadeModuleId: string | null }) => {
         const family = /[\\/](contour|parcoords|parcats)[\\/]plot\.ts$/.exec(
           chunk.facadeModuleId ?? '',

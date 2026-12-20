@@ -13,7 +13,7 @@ import {
   sampleAttributes,
   selectionAttributes,
   textAttributes,
-} from '../box/attributes.ts';
+} from '../shared/distribution/attributes.ts';
 
 /**
  * The violin schema. Common trace attributes (`name`, `opacity`, `hovertemplate`, …) come from core.

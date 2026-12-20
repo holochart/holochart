@@ -24,7 +24,7 @@ import {
   stackInput,
   toLinear,
   type BarLikeLayout,
-} from '../bars/layout.ts';
+} from '../shared/bars/layout.ts';
 
 /** Direction codes of {@link WaterfallCalc.direction}. */
 export const INCREASING = 0;

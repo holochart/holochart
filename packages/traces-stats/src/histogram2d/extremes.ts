@@ -1,5 +1,5 @@
 import { linearExtremes, type TraceExtremes } from '@mk7s/holochart-runtime';
-import type { Histogram2dCalc } from './binning.ts';
+import type { Histogram2dCalc } from '../shared/binned-grid/binning.ts';
 
 /** Autorange: the whole grid, edge to edge, without padding (Plotly heatmaps). */
 export function histogram2dExtremes(calc: Histogram2dCalc): TraceExtremes {

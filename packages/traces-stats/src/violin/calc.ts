@@ -22,7 +22,7 @@ import {
   valueExtremes,
   valueToCalc,
   type BoxCalc,
-} from '../box/calc.ts';
+} from '../shared/distribution/calc.ts';
 import { kdeBandwidth, kdeGrid, kdeSpan, type SpanMode } from '../shared/stats.ts';
 
 /** Violin calcdata: box calcdata plus the density of each violin. @experimental */

@@ -12,8 +12,8 @@
 import type { FullLayout, LayoutDefaultsContext } from '@mk7s/holochart-core';
 import type { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { bar, barCategoryValues, barExtremes, barSelectPoints } from '@mk7s/holochart-traces-basic';
-import { describeBarLike, describeFormatters } from '../bars/describe.ts';
-import { formatPercent } from '../bars/text.ts';
+import { describeBarLike, describeFormatters } from '../shared/bars/describe.ts';
+import { formatPercent } from '../shared/bars/text.ts';
 import { funnelAttributes, funnelLayoutAttributes } from './attributes.ts';
 import { calcFunnel, crossTraceCalcFunnel, type FunnelCalc } from './calc.ts';
 import { supplyFunnelDefaults, supplyFunnelLayoutDefaults } from './defaults.ts';

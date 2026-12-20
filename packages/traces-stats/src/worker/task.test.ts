@@ -7,7 +7,7 @@ import {
 } from '@mk7s/holochart-runtime/worker';
 import { completeSteps } from '../shared/steps.ts';
 import { calcHistogram2d } from '../histogram2d/calc.ts';
-import { binSamples2dSteps } from '../histogram2d/binning-steps.ts';
+import { binSamples2dSteps } from '../shared/binned-grid/binning-steps.ts';
 import { histogramInput } from './input.ts';
 import { histogramTasks, type HistogramResult } from './task.ts';
 import { fixture, samples } from './__testing__/fixture.ts';

@@ -8,7 +8,11 @@ import {
   type TraceDefaultsContext,
 } from '@mk7s/holochart-core';
 import { hasColorscale, supplyColorscaleDefaults } from '@mk7s/holochart-traces-basic';
-import { supplyAlignmentGroups, supplyCoordinates, supplyTextDefaults } from '../bars/defaults.ts';
+import {
+  supplyAlignmentGroups,
+  supplyCoordinates,
+  supplyTextDefaults,
+} from '../shared/bars/defaults.ts';
 
 /**
  * Plotly's default connector fill: the marker color at half its opacity (black at half opacity

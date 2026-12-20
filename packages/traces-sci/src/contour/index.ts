@@ -6,10 +6,10 @@
  * the nearest grid point; filled contours get a banded colorbar. Registered with
  * `register(contour)` (ADR-019).
  *
- * The grid comes from `heatmap` (`../heatmap/calc.ts`); contouring, drawing and colors are shared
+ * The grid comes from `heatmap` (`../shared/grid/calc.ts`); contouring, drawing and colors are shared
  * with `histogram2dcontour` (traces-stats `contour/`).
  *
- * `xperiod` / `yperiod` alignment and range breaks as in `../heatmap/calc.ts`. Deferred:
+ * `xperiod` / `yperiod` alignment and range breaks as in `../shared/grid/calc.ts`. Deferred:
  * `xcalendar` / `ycalendar`.
  */
 import type { FullLayout, LayoutDefaultsContext } from '@mk7s/holochart-core';
@@ -22,7 +22,7 @@ import {
   gridA11y,
   supplyZColoraxisDefaults,
 } from '@mk7s/holochart-traces-stats';
-import { heatmapCellTexts } from '../heatmap/text.ts';
+import { heatmapCellTexts } from '../shared/grid/text.ts';
 import { contourAttributes } from './attributes.ts';
 import { calcContourMaybeAsync, contourExtremes, type ContourTraceCalc } from './calc.ts';
 import { supplyContourTraceDefaults } from './defaults.ts';

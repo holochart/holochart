@@ -3,8 +3,8 @@
  * violin — mirrored, or one-sided for split violins — as filled polygons and stroked polylines, and
  * the mean line across the density. Pure; the inner box comes from `box/geometry.ts`.
  */
-import { calcToLinear } from '../box/calc.ts';
-import type { Polygons, Polylines } from '../box/geometry.ts';
+import { calcToLinear } from '../shared/distribution/calc.ts';
+import type { Polygons, Polylines } from '../shared/distribution/geometry.ts';
 import { kdeAt } from '../shared/stats.ts';
 import type { ViolinCalc } from './calc.ts';
 

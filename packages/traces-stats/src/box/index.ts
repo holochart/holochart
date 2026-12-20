@@ -5,19 +5,19 @@
  */
 import type { FullLayout, LayoutDefaultsContext } from '@mk7s/holochart-core';
 import type { SyncTraceModule } from '@mk7s/holochart-runtime';
-import { boxAttributes, boxLayoutAttributes } from './attributes.ts';
+import { boxAttributes, boxLayoutAttributes } from '../shared/distribution/attributes.ts';
 import {
   boxCategoryValues,
   boxExtremes,
   calcBox,
   crossTraceCalcBox,
   type BoxCalc,
-} from './calc.ts';
-import { describeBox } from './describe.ts';
-import { supplyBoxDefaults, supplyGroupingDefaults } from './defaults.ts';
-import { boxA11y, boxHoverPoints, boxSelectPoints } from './hover.ts';
+} from '../shared/distribution/calc.ts';
+import { describeBox } from '../shared/distribution/describe.ts';
+import { supplyBoxDefaults, supplyGroupingDefaults } from '../shared/distribution/defaults.ts';
+import { boxA11y, boxHoverPoints, boxSelectPoints } from '../shared/distribution/hover.ts';
 import { boxRenderer } from './plot.ts';
-import { boxLegendIcon } from './style.ts';
+import { boxLegendIcon } from '../shared/distribution/style.ts';
 
 export const box: SyncTraceModule<BoxCalc, typeof boxAttributes.children> = {
   type: 'box',
@@ -48,5 +48,5 @@ export const box: SyncTraceModule<BoxCalc, typeof boxAttributes.children> = {
   describe: describeBox,
 };
 
-export { boxAttributes, boxLayoutAttributes } from './attributes.ts';
-export type { BoxCalc } from './calc.ts';
+export { boxAttributes, boxLayoutAttributes } from '../shared/distribution/attributes.ts';
+export type { BoxCalc } from '../shared/distribution/calc.ts';

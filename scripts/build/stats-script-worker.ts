@@ -8,16 +8,16 @@ export function statsScriptWorkerPlugin() {
     name: 'holochart:stats-script-worker',
     transform(code: string, id: string) {
       if (
-        !/[\\/]traces-stats[\\/]src[\\/](?:histogram2d[\\/]pending|contour[\\/](?:gaps|compute|grid))\.ts$/.test(
+        !/[\\/]traces-stats[\\/]src[\\/]shared[\\/](?:binned-grid[\\/]pending|contour[\\/](?:gaps|compute|grid))\.ts$/.test(
           id,
         )
       )
         return undefined;
-      const expression = "import('../worker/client.ts')";
+      const expression = "import('../../worker/client.ts')";
       if (!code.includes(expression)) throw new Error('Stats calc dynamic import changed');
       rewritten = true;
       return (
-        "import { sharedStatsWorker, prepareStatsSignal } from '../worker/shared.ts';\n" +
+        "import { sharedStatsWorker, prepareStatsSignal } from '../../worker/shared.ts';\n" +
         `import { scriptAssetURL } from '${SCRIPT_ASSET_BASE}';\n` +
         code
           .replace(expression, "import(scriptAssetURL('./holochart-stats-calc.js'))")

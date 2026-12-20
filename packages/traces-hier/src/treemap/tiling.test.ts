@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { buildHierarchy, type Hierarchy } from '../hierarchy/build.ts';
-import type { PartitionCell } from '../hierarchy/levels.ts';
+import { buildHierarchy, type Hierarchy } from '../shared/hierarchy/build.ts';
+import type { PartitionCell } from '../shared/hierarchy/levels.ts';
 import { treemapPartition, type TreemapPacking, type TreemapTiling } from './tiling.ts';
 
 const PACKINGS: TreemapPacking[] = [

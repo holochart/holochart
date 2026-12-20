@@ -40,7 +40,7 @@ import {
   type TextRunLines,
 } from '@mk7s/holochart-render';
 import { labelContent, measureLabel, scaleRuns, type RichLabel } from '../shared/rich-text.ts';
-import { formatTemplate } from '../bar/template.ts';
+import { formatTemplate } from '../shared/text-template.ts';
 import { polar, sliceCenter, type PieCalc, type PieLayout, type PieSlice } from './calc.ts';
 import {
   castOption,

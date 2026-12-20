@@ -15,7 +15,7 @@ import {
   barLikeLayoutAttributes,
   connectorLine,
   hoverinfoAttribute,
-} from '../bars/attributes.ts';
+} from '../shared/bars/attributes.ts';
 
 /** Plotly's default colors (`constants/delta.js`, `waterfall/defaults.js`). */
 export const WATERFALL_COLORS = {

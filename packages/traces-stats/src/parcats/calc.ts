@@ -8,7 +8,7 @@
  * layout drops empty categories, which take no room.
  */
 import { isArrayLike, type FullTrace } from '@mk7s/holochart-core';
-import { isNumericColorArray } from '../parcoords/common.ts';
+import { isNumericColorArray } from '../shared/parallel.ts';
 
 /** One category of a dimension. */
 export interface ParcatsCategory {

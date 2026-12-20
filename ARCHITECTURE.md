@@ -89,6 +89,11 @@ names are `@mk7s/holochart` and `@mk7s/holochart-*`
 `three` is a peer dependency of every package that touches it
 ([ADR-003](docs/adr/003-three-peer-dependency.md)).
 
+The [generated dependency diagrams](docs/architecture/module-dependencies.md) show what each
+workspace package imports, down to individual source modules. Run `pnpm graph:modules`
+after changing the graph. The CI check rejects new direct imports between trace families
+unless the code moves behind a shared package boundary.
+
 ## Rendering pipeline
 
 See [plan.md section 4.2](docs/legacy/plan.md#42-the-rendering-pipeline).

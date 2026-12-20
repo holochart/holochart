@@ -24,20 +24,9 @@ import type {
   TraceView,
 } from '@mk7s/holochart-runtime';
 import type { Histogram2dCalc } from './calc.ts';
-import { zColorMapping } from './colorscale.ts';
-import { autoCellFontSize, cellLabels, cellTexts, type CellText } from './text.ts';
-
-/**
- * three.js `renderOrder` of heatmap-like traces, as traces-basic orders every trace (plan E2.14):
- * `zorder`, then Plotly's layer of the type (heatmaps and contours under bars and scatter), then
- * trace order. Ranks and steps match `traces-basic/src/shared/render-order.ts`.
- * @internal
- */
-export function heatmapRenderOrder(trace: FullTrace, index: number): number {
-  const rank = trace.type === 'histogram2dcontour' || trace.type === 'contour' ? 3 : 1;
-  const z = typeof trace['zorder'] === 'number' ? trace['zorder'] : 0;
-  return z * 1e6 + rank * 1e4 + index;
-}
+import { heatmapRenderOrder } from '../shared/grid/presentation.ts';
+import { zColorMapping } from '../shared/grid/colorscale.ts';
+import { autoCellFontSize, cellLabels, cellTexts, type CellText } from '../shared/grid/text.ts';
 
 /** Draw order of labels within the trace: over the cells. */
 const TEXT_LAYER = 0.5;

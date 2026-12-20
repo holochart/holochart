@@ -1,6 +1,6 @@
 /**
  * `contour` calc (plan E11.2), following plotly.js `contour/calc.js`: the grid of `heatmap`
- * (`../heatmap/calc.ts`: 2D or column `z`, `transpose`, coordinates, categories), with the grid
+ * (`../shared/grid/calc.ts`: 2D or column `z`, `transpose`, coordinates, categories), with the grid
  * points where Plotly puts them for contours, then the contouring shared with
  * `histogram2dcontour` (traces-stats `contourField`): gaps always filled for contouring (Plotly's
  * Laplace fill), and with `connectgaps: false` the drawing clipped to the data. Pure.
@@ -34,7 +34,7 @@ import {
   type HeatmapCalc,
   heatmapZStats,
   recordHeatmapZStats,
-} from '../heatmap/calc.ts';
+} from '../shared/grid/calc.ts';
 
 /**
  * contour calcdata: the grid of a heatmap plus its contours. `z` holds the hover values:

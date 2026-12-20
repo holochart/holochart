@@ -6,7 +6,13 @@
  */
 import { isArrayLike, type FullTrace } from '@mk7s/holochart-core';
 import type { AxisInfo, LegendGlyph, LegendGlyphPart } from '@mk7s/holochart-runtime';
-import { asBarTrace, labelFormatters, templateLabel, textAt, textinfoFlags } from '../bars/text.ts';
+import {
+  asBarTrace,
+  labelFormatters,
+  templateLabel,
+  textAt,
+  textinfoFlags,
+} from '../shared/bars/text.ts';
 import { WATERFALL_COLORS, type WaterfallDirection } from './attributes.ts';
 import { waterfallValues, type WaterfallCalc } from './calc.ts';
 

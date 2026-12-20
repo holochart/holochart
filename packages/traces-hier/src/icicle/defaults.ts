@@ -5,8 +5,11 @@ import type {
   LayoutDefaultsContext,
   TraceDefaultsContext,
 } from '@mk7s/holochart-core';
-import { supplyHierarchyDefaults, supplyHierarchyLayoutDefaults } from '../hierarchy/defaults.ts';
-import { supplyPathbarDefaults } from '../treemap/defaults.ts';
+import {
+  supplyHierarchyDefaults,
+  supplyHierarchyLayoutDefaults,
+} from '../shared/hierarchy/defaults.ts';
+import { supplyPathbarDefaults } from '../shared/hierarchy-rect/defaults.ts';
 
 /** Supply icicle defaults: the hierarchy's (rows, levels, colors, labels), `tiling`, the path bar. */
 export function supplyIcicleDefaults(

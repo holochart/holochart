@@ -42,7 +42,7 @@ import {
 } from '@mk7s/holochart-runtime';
 import { labelContent } from '@mk7s/holochart-traces-basic';
 import { Mesh } from 'three';
-import { chartOf } from '../hierarchy/view.ts';
+import { chartOf } from '../shared/hierarchy/view.ts';
 import type { SankeyCalc } from './calc.ts';
 import { SankeyDrag } from './drag.ts';
 import type { FlowParticles, FlowState } from './flow.ts';
