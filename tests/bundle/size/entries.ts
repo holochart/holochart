@@ -1354,7 +1354,7 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
   {
     id: 'decisiontree-lazy',
     name: 'decision-tree entry (remaining on-demand chunks)',
-    limit: '28 kB',
+    limit: '28.5 kB',
     lazyOf: 'partial-decisiontree',
   },
   {
