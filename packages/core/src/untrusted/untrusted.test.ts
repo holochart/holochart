@@ -237,6 +237,10 @@ describe('guardUntrusted', () => {
       `<<a href="x">a href="${evil}">click`,
       `<<<a>a>a href="${evil}">click`,
       `a < b <a href="${evil}">c</a> > d`,
+      // Not links: rich text wants whitespace after a tag's name. A tab is whitespace.
+      `<a/ href="${evil}">click`,
+      `<A/x href="${evil}">click</A/>`,
+      `<a\thref="${evil}">click`,
     ]) {
       const { figure } = guardUntrusted({ data: [], layout: { title: { text } } });
       const out = (figure.layout as { title: { text: string } }).title.text;

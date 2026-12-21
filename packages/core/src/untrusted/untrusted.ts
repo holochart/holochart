@@ -212,18 +212,26 @@ function normalize(origin: string): string {
 
 /** A string with a link tag in it, as rich text reads tags (`<a>`, `<a …>`, `</a>`). */
 const HAS_LINK = /<\/?a[\s>]/i;
-/**
- * Tags as rich text splits them (`[^<>]`: text with a nested `<` is not a tag there either), or a
- * stray angle bracket. Brackets are escaped so that removing a link cannot join the text around
- * it into a new tag (`<<a>a href=…>`); rich text decodes `&lt;` back to `<` for display.
- */
-const TAG_OR_BRACKET = /<[^<>]*>|[<>]/g;
+/** Text and tags, alternating, as rich text splits them (`[^<>]`: a nested `<` is text there). */
+const SPLIT_TAGS = /(<[^<>]*>)/;
 const LINK_TAG = /^<\/?a(?:\s[^<>]*)?>$/i;
 
+/**
+ * `text` without its link tags. The angle brackets left in its text parts are escaped, so that
+ * removing a link cannot join the text around it into a new tag (`<<a>a href=…>`); rich text
+ * decodes `&lt;` back to `<` for display.
+ */
 function withoutLinks(text: string): string {
-  return text.replace(TAG_OR_BRACKET, (t) =>
-    t === '<' ? '&lt;' : t === '>' ? '&gt;' : LINK_TAG.test(t) ? '' : t,
-  );
+  return text
+    .split(SPLIT_TAGS)
+    .map((part, i) =>
+      i % 2 === 1
+        ? LINK_TAG.test(part)
+          ? ''
+          : part
+        : part.replaceAll('<', '&lt;').replaceAll('>', '&gt;'),
+    )
+    .join('');
 }
 
 function blocked(path: string, message: string, value: unknown): Issue {
