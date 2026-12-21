@@ -326,16 +326,6 @@ benchmark output under `docs/perf/`, and the root `icon.jpg`.
 
 ## Epic REL: publish and leave alpha
 
-### REL-1 — Support the current three.js
-
-**P0 · S · agent** · Was: adversarial 11
-
-- The peer range `>=0.180.0 <0.187.0` excludes 0.187, released 2026-10-30. Test it and widen the range
-  in the 14 packages that declare it, and in `installation.md`.
-- The `three (latest)` CI job doesn't test the latest: it installed 0.186.0 on 2026-12-14, so its green
-  result means nothing. Make it install npm's newest version and print it. Then close issue #41.
-- Update troika-three-text (0.52.5; 0.54.0 is out) and port the patch in `patches/`. P1.
-
 ### REL-2 — Claim the package names
 
 **P0 · S · owner** · Was: adversarial 6
