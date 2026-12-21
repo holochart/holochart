@@ -332,22 +332,11 @@ function boundTypesetting(typeset: Promise<unknown>): { done: Promise<void>; can
   return { done, cancel };
 }
 
-/** What may have blocked typesetting, and what to do about it. */
-const TYPESET_HINT =
-  'The text worker or a font could not be loaded: a Content Security Policy that blocks ' +
-  'blob: scripts or fonts (call configureText({ useWorker: false }) before the first chart ' +
-  'to typeset without the worker; see also configureText({ defaultFontFaces })), or a ' +
-  'character the font lacks whose fallback font is fetched from a CDN that cannot be ' +
-  'reached (see configureText({ unicodeFontsURL }) and registerFont).';
-
-/**
- * troika failed to typeset (no `self` outside a page, a font that could not be loaded): warn once
- * per page.
- */
+/** troika threw while typesetting (no `self` outside a page, a broken font): warn once per page. */
 function reportFailedTypesetting(error: unknown): void {
   if (typesetFailureReported) return;
   typesetFailureReported = true;
-  console.warn(`[holochart] text could not be typeset and may be missing. ${TYPESET_HINT}`, error);
+  console.warn('[holochart] text could not be typeset and may be missing:', error);
 }
 
 function reportStalledTypesetting(): void {
@@ -355,7 +344,11 @@ function reportStalledTypesetting(): void {
   stallReported = true;
   console.warn(
     `[holochart] text was not typeset within ${TYPESET_TIMEOUT / 1000} s and may be missing. ` +
-      TYPESET_HINT,
+      'The text worker or a font could not be loaded: a Content Security Policy that blocks ' +
+      'blob: scripts or fonts (call configureText({ useWorker: false }) before the first chart ' +
+      'to typeset without the worker; see also configureText({ defaultFontFaces })), or a ' +
+      'character the font lacks whose fallback font is fetched from a CDN that cannot be ' +
+      'reached (see configureText({ unicodeFontsURL }) and registerFont).',
   );
 }
 
@@ -971,10 +964,7 @@ export class TextPrimitive implements Primitive<TextData> {
       );
       return Promise.resolve();
     }
-    // troika passes the error when typesetting fails (a font that could not be loaded).
-    const typeset = new Promise<void>((resolve, reject) =>
-      batch.sync((error) => (error === undefined ? resolve() : reject(error))),
-    );
+    const typeset = new Promise<void>((resolve) => batch.sync(resolve));
     void typeset.then(() => {
       // Before the disposed check: the glyphs this sync generated are in the shared atlas either
       // way, and other primitives' labels may be waiting for them.

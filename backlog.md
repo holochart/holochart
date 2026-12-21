@@ -326,6 +326,25 @@ benchmark output under `docs/perf/`, and the root `icon.jpg`.
 
 ## Epic REL: publish and leave alpha
 
+### REL-1 — Update troika-three-text to 0.54
+
+**P1 · S · agent** · Was: adversarial 11
+
+three.js 0.187 support and an honest `three (latest)` job landed without it. The port is on
+`wip/troika-054`: the `wrappedLines` patch applies to 0.54 as is.
+
+- 0.54 converts each label's color from sRGB to linear in the batched-text shader when three's
+  `ColorManagement` is on, so every label draws darker: 715 visual tests and a legend interaction test that
+  looks for a glyph's exact color failed. Holochart
+  can't turn color management off: three is the app's own copy. Patch the conversion out, or pass
+  linear colors, and confirm against the baselines.
+- `sync` now calls back with the error when a font can't be loaded. Reject on it in
+  `text.ts`'s `startSync`, or a blocked font leaves text missing with no warning (the branch has
+  this fix, its unit test and the `iife-text-csp.spec.ts` change).
+- Other 0.54 changes to check: per-range styles (`styleRanges`), renamed font labels (`user` →
+  `default`, `default` → `system`), `preloadFont`'s callback gaining `(info | null, error)`.
+- Size, measured locally: the text engine chunk grows 1.27 kB and the 2D IIFE about 1.2 kB.
+
 ### REL-2 — Claim the package names
 
 **P0 · S · owner** · Was: adversarial 6

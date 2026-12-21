@@ -1,8 +1,8 @@
 diff --git a/dist/troika-three-text.esm.js b/dist/troika-three-text.esm.js
-index d91279f2785b176eebaeaa977760fab6a1b4284c..7b065613362a9d611d219e8d6a51887346a43789 100644
+index 72c7a8b9e8911a669fd40b9a7d897a74197226ea..a59fcef7b0d8169282962f681de9be6b2f73bda7 100644
 --- a/dist/troika-three-text.esm.js
 +++ b/dist/troika-three-text.esm.js
-@@ -1478,6 +1478,17 @@ function createTypesetter(resolveFonts, bidi) {
+@@ -1339,6 +1339,17 @@ function createTypesetter(resolveFonts, bidi) {
          fontData[index] = {src, unitsPerEm, ascender, descender, lineHeight, capHeight, xHeight};
        });
  
@@ -20,15 +20,15 @@ index d91279f2785b176eebaeaa977760fab6a1b4284c..7b065613362a9d611d219e8d6a518873
        // Timing stats
        timings.typesetting = now() - typesetStart;
  
-@@ -1488,6 +1499,7 @@ function createTypesetter(resolveFonts, bidi) {
+@@ -1349,6 +1360,7 @@ function createTypesetter(resolveFonts, bidi) {
          glyphData, //dict holding data about each glyph appearing in the text
          fontData, //data about each font used in the text
          caretPositions, //startX,endX,bottomY caret positions for each char
 +        wrappedLines,
          // caretHeight, //height of cursor from bottom to top - todo per glyph?
          glyphColors, //color for each glyph, if color ranges supplied
-         glyphFontSizeMultipliers, //per-glyph fontSizeMult derived from sizeRanges, null if unused
-@@ -2071,6 +2083,7 @@ function getTextRenderInfo(args, callback) {
+         chunkedBounds, //total rects per (n=chunkedBoundsSize) consecutive glyphs
+@@ -1873,6 +1885,7 @@ function getTextRenderInfo(args, callback) {
          glyphAtlasIndices: glyphIds,
          glyphColors: result.glyphColors,
          caretPositions: result.caretPositions,
@@ -37,10 +37,10 @@ index d91279f2785b176eebaeaa977760fab6a1b4284c..7b065613362a9d611d219e8d6a518873
          ascender: result.ascender,
          descender: result.descender,
 diff --git a/dist/troika-three-text.umd.js b/dist/troika-three-text.umd.js
-index e2696f0d37a676c7e331e2a305da0b9cfd826e6b..5a59fe02c1b17ac5f8287b9cdea1d905cd46a5f0 100644
+index 32c3dcbcd9b716fa61c62e783ed89a0d532e23f6..608fde57d95405ef02d0788bb933f68259d2e8c6 100644
 --- a/dist/troika-three-text.umd.js
 +++ b/dist/troika-three-text.umd.js
-@@ -1483,6 +1483,17 @@
+@@ -1344,6 +1344,17 @@
            fontData[index] = {src, unitsPerEm, ascender, descender, lineHeight, capHeight, xHeight};
          });
  
@@ -58,15 +58,15 @@ index e2696f0d37a676c7e331e2a305da0b9cfd826e6b..5a59fe02c1b17ac5f8287b9cdea1d905
          // Timing stats
          timings.typesetting = now() - typesetStart;
  
-@@ -1493,6 +1504,7 @@
+@@ -1354,6 +1365,7 @@
            glyphData, //dict holding data about each glyph appearing in the text
            fontData, //data about each font used in the text
            caretPositions, //startX,endX,bottomY caret positions for each char
 +          wrappedLines,
            // caretHeight, //height of cursor from bottom to top - todo per glyph?
            glyphColors, //color for each glyph, if color ranges supplied
-           glyphFontSizeMultipliers, //per-glyph fontSizeMult derived from sizeRanges, null if unused
-@@ -2076,6 +2088,7 @@
+           chunkedBounds, //total rects per (n=chunkedBoundsSize) consecutive glyphs
+@@ -1878,6 +1890,7 @@
            glyphAtlasIndices: glyphIds,
            glyphColors: result.glyphColors,
            caretPositions: result.caretPositions,
@@ -75,10 +75,10 @@ index e2696f0d37a676c7e331e2a305da0b9cfd826e6b..5a59fe02c1b17ac5f8287b9cdea1d905
            ascender: result.ascender,
            descender: result.descender,
 diff --git a/src/TextBuilder.js b/src/TextBuilder.js
-index cfd579395fe8cbb74410691757b8955814d3e5d0..26d0d65ce9c47f5b96b9e654c884dc72570d7d43 100644
+index 0bcd5126039a17038982a0daca0b9fd1339a270a..099549b797a2d461c84082c4677e85a940f63b67 100644
 --- a/src/TextBuilder.js
 +++ b/src/TextBuilder.js
-@@ -346,6 +346,7 @@ function getTextRenderInfo(args, callback) {
+@@ -290,6 +290,7 @@ function getTextRenderInfo(args, callback) {
          glyphAtlasIndices: glyphIds,
          glyphColors: result.glyphColors,
          caretPositions: result.caretPositions,
@@ -87,10 +87,10 @@ index cfd579395fe8cbb74410691757b8955814d3e5d0..26d0d65ce9c47f5b96b9e654c884dc72
          ascender: result.ascender,
          descender: result.descender,
 diff --git a/src/Typesetter.js b/src/Typesetter.js
-index 80181c16c03f4cd7c14a851e4bdda21b5a15560c..79e1dddd92227900bb70fe9f669a5bd8ab4f9393 100644
+index 8f3e608f26844604279c93b53fc8f67a1f12c526..6b15f57c4c409cc2735207f5f54b5198584d7621 100644
 --- a/src/Typesetter.js
 +++ b/src/Typesetter.js
-@@ -684,6 +684,17 @@ export function createTypesetter(resolveFonts, bidi) {
+@@ -612,6 +612,17 @@ export function createTypesetter(resolveFonts, bidi) {
          fontData[index] = {src, unitsPerEm, ascender, descender, lineHeight, capHeight, xHeight}
        })
  
@@ -108,11 +108,11 @@ index 80181c16c03f4cd7c14a851e4bdda21b5a15560c..79e1dddd92227900bb70fe9f669a5bd8
        // Timing stats
        timings.typesetting = now() - typesetStart
  
-@@ -694,6 +705,7 @@ export function createTypesetter(resolveFonts, bidi) {
+@@ -622,6 +633,7 @@ export function createTypesetter(resolveFonts, bidi) {
          glyphData, //dict holding data about each glyph appearing in the text
          fontData, //data about each font used in the text
          caretPositions, //startX,endX,bottomY caret positions for each char
 +        wrappedLines,
          // caretHeight, //height of cursor from bottom to top - todo per glyph?
          glyphColors, //color for each glyph, if color ranges supplied
-         glyphFontSizeMultipliers, //per-glyph fontSizeMult derived from sizeRanges, null if unused
+         chunkedBounds, //total rects per (n=chunkedBoundsSize) consecutive glyphs

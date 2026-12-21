@@ -21,7 +21,7 @@ catalog:
   vitest: 5.0.5
   d3-color: ^3.1.0
   '@types/d3-color': ^3.1.3
-  troika-three-text: ^0.54.0
+  troika-three-text: ^0.52.5
   earcut: ^3.0.2
   # Exact: render's point-index-steps.ts drives Flatbush 4.6.2 internals (backlog LAND-6).
   flatbush: 4.6.2
@@ -55,4 +55,4 @@ overrides:
 
 patchedDependencies:
   monaco-editor@0.58.0: patches/monaco-editor@0.58.0.patch
-  troika-three-text@0.54.0: patches/troika-three-text@0.54.0.patch
+  troika-three-text@0.52.5: patches/troika-three-text@0.52.5.patch

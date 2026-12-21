@@ -18,6 +18,3 @@
 Support three.js 0.187: the `three` peer range (and `@types/three`'s, where declared) is now
 `>=0.180.0 <0.188.0`, tested with 0.187.0. The classic 3D add-on keeps sharing the main script's
 three.js with 0.187.
-
-Text is typeset with troika-three-text 0.54. A font the page could not load (blocked by a Content
-Security Policy, say) is now reported at once with what to do, instead of after a 10 s wait.
