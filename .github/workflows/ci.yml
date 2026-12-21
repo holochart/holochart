@@ -371,8 +371,8 @@ jobs:
 
   # Three.js compatibility (ADR-003, docs/release/versioning.md): typecheck, unit tests and the
   # bundle smoke test (IIFE and ESM builds, which bundle the overridden three) against the lowest
-  # supported three (the peer range's lower bound) and the newest release old enough for pnpm's
-  # minimumReleaseAge (ADR-016). The catalog version is covered by the jobs above. The catalog is
+  # supported three (the peer range's lower bound) and the newest release at least a week old,
+  # older than pnpm's minimumReleaseAge (ADR-016). The catalog version is covered by the jobs above. The catalog is
   # overridden in the runner only; the repo's lockfile is not touched. Same pinned Playwright image
   # as `bundle`, for the browser.
   three:
@@ -397,8 +397,10 @@ jobs:
         include:
           - leg: min
             three: '0.180.0'
+          # The newest release at least a week old, resolved at run time: a range here would
+          # keep the lockfile's version.
           - leg: latest
-            three: '>=0.186.0'
+            three: latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -409,12 +411,25 @@ jobs:
         env:
           THREE: ${{ matrix.three }}
         run: |
-          sed -i -E "s/^(  three:).*/\1 '${THREE}'/; s/^(  '@types\/three':).*/\1 '${THREE}'/" pnpm-workspace.yaml
+          # Exact versions, at least a week old (tests/three/newest.ts says why).
+          if [ "$THREE" = latest ]; then
+            three=$(node tests/three/newest.ts three 7)
+            types=$(node tests/three/newest.ts @types/three 7)
+          else
+            three=$THREE
+            types=$THREE
+          fi
+          sed -i -E "s/^(  three:).*/\1 '${three}'/; s/^(  '@types\/three':).*/\1 '${types}'/" pnpm-workspace.yaml
           grep -E "^  (three|'@types/three'):" pnpm-workspace.yaml
           pnpm install --no-frozen-lockfile
-          node -e "const fs=require('fs');for(const p of ['three','@types/three'])console.log(p,JSON.parse(fs.readFileSync('packages/render/node_modules/'+p+'/package.json','utf8')).version)"
-          version=$(node -p "require('./packages/render/node_modules/three/package.json').version")
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+          installed=$(node -p "require('./packages/render/node_modules/three/package.json').version")
+          installed_types=$(node -p "require('./packages/render/node_modules/@types/three/package.json').version")
+          echo "::notice title=three::three ${installed}, @types/three ${installed_types}"
+          if [ "$installed" != "$three" ] || [ "$installed_types" != "$types" ]; then
+            echo "::error::Wanted three ${three} and @types/three ${types}"
+            exit 1
+          fi
+          echo "version=$installed" >> "$GITHUB_OUTPUT"
       - run: pnpm typecheck
       - name: Build artifacts for the selected three version
         run: pnpm build:packages

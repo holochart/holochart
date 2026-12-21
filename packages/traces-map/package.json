@@ -32,7 +32,7 @@
   },
   "peerDependencies": {
     "maplibre-gl": "^6.11.2",
-    "three": ">=0.180.0 <0.187.0"
+    "three": ">=0.180.0 <0.188.0"
   },
   "peerDependenciesMeta": {
     "maplibre-gl": {

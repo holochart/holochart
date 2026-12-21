@@ -95,6 +95,21 @@ describe('renderer texture ownership (C8 / L1 and L1b)', () => {
     expect(owner.gpu.size).toBe(0);
   });
 
+  it('lets three remove its own callback without a dispose event (three 0.187)', () => {
+    // three 0.187 frees a render target's depth texture by removing its callback directly.
+    const owner = nativeRenderer();
+    ownRendererTextures(owner.renderer);
+    const texture = new Texture();
+    owner.upload(texture);
+    const callback = owner.callbacks[0] as unknown as Parameters<Texture['addEventListener']>[1];
+    texture.removeEventListener('dispose', callback);
+    expect(texture.hasEventListener('dispose', callback)).toBe(false);
+    const listeners = (texture as unknown as { _listeners?: Record<string, unknown[]> })._listeners;
+    expect(listeners?.['dispose'] ?? []).toHaveLength(0);
+    owner.renderer.dispose();
+    expect(owner.callbacks[0]).not.toHaveBeenCalled();
+  });
+
   it('detaches obsolete callbacks and watches the new context after restoration', () => {
     const owner = nativeRenderer();
     ownRendererTextures(owner.renderer);
