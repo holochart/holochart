@@ -15,7 +15,7 @@ dependencies = ["anywidget>=0.9,<1", "traitlets>=5"]
 [project.optional-dependencies]
 plotly = ["plotly>=5,<8", "nbformat>=4.2"]
 dev = ["plotly>=5,<8", "nbformat>=4.2", "numpy>=1.24", "pytest>=8", "coverage[toml]>=7,<8", "build>=1", "ipykernel", "nbconvert>=7", "pyarrow>=17", "polars>=1"]
-check = ["mypy==2.4.1", "ruff==0.17.6"]
+check = ["mypy==2.4.1", "ruff==0.17.7"]
 
 [project.urls]
 Homepage = "https://mk7s.dev/holochart"
