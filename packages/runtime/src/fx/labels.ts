@@ -269,7 +269,10 @@ export class HoverLayer {
       const row = this.#doc.createElement('div');
       row.className = 'holochart-hoverlabel-row';
       const swatch = this.#doc.createElement('span');
-      swatch.style.cssText = `display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:middle;background:${spec.color};border-radius:2px;`;
+      swatch.style.cssText =
+        'display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:middle;border-radius:2px;';
+      // A property, not part of the text above: a value can't add declarations of its own.
+      swatch.style.background = spec.color;
       row.appendChild(swatch);
       appendRichText(row, spec.text);
       box.appendChild(row);

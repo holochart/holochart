@@ -225,12 +225,56 @@ reverse proxy every client shares one rate-limit bucket (the proxy's address).
 token hashing and constant-time checks, the signed edge with a read-only embed hostname, and the
 edge cache gated by the origin on every request.
 
-### REVIEW-2 — Untrusted figures
+### REVIEW-2 — Untrusted figures (reviewed 2026-12-20)
 
-**P0 · M · agent** · `packages/core/src/untrusted/`, text and link handling, CSS variables in templates
+**Read:** `packages/core/src/untrusted/`, rich text (`core/src/text/richtext.ts`, link and style
+sanitizing) and every place its links open or reach the DOM, template substitution
+(`runtime/src/fx/template.ts`), host CSS variables in templates (`73677e3b`:
+`template-css.ts`, `auto-template.ts`), texture origins (`d0b9e2b3`), style rules, hover label
+styles, the decision tree's cards, the MCP App and server, the export CLI's guard, and an
+inventory of every figure-to-network and figure-to-DOM sink in `packages/*/src`. Every regex
+literal in shipped code was timed against long repetitive input. **Skipped:** the Python package
+(REVIEW-7), and a search for tests that can't fail.
 
-Try to get past `config.untrusted`: URLs, texture origins (`d0b9e2b3`), pseudo-HTML, editable text,
-host CSS variables (`73677e3b`) and slow regular expressions (LAND-2).
+**Fixed** (`review/untrusted`), each with a test that failed before:
+
+- A link could be put together after the guard ran: `<` in a `hovertemplate` or `tickprefix` and
+  `a href=…>` in the values it shows. No link opens in an untrusted chart now (pointer events
+  carry `openLinks: false`).
+- Removing links could join the text around them into a new link (`<<a>a href=…>`).
+- A template's `imagedefaults.source` and a style rule's `marker.image` loaded any URL.
+- A style rule's `regex` ran a figure's own pattern on every point: removed when untrusted.
+- Decision-tree card links stayed: removed.
+- Per-point colors are not checked when coerced, so `url(…)` reached hover label CSS (a request
+  to any origin) and the unified label's swatch took extra declarations. Labels now use only
+  colors that parse.
+- The MCP App drew a model's figure with the model's own `allowedOrigins`.
+- Five regexes on figure text took about 10 s on one 100,000-character string (the untrusted
+  limit): tag stripping in legend titles, accessible text and parcats labels, slider names, and
+  table cell descriptions.
+
+**Minor, not filed:**
+
+- The export CLI keeps a figure's own `allowedOrigins`, but its browser refuses every request to
+  another origin.
+- Arrow datasets skip the limits and link removal, but only JavaScript can pass one, not JSON.
+- DOM hover labels still render an assembled `<a href>`, but the layer takes no pointer events.
+- In trusted charts:
+  - a rich-text link's `target` may be `_top` or `_self`, as in Plotly;
+  - `traces-geo` fetches a `geojson` URL of any scheme;
+  - the CSV number pattern in express is quadratic on a long run of digits.
+
+**Held up well:**
+
+- Rich-text styles: `url(`, `expression(` and markup are refused after entities are decoded.
+- `sanitizeHref`'s protocol check, whitespace tricks included.
+- Host CSS variables: only a whole `var(--name)` is resolved, and the result is guarded again.
+- SVG, PDF and PPTX export escape text, and export no links.
+- Fonts come only from the app's registry.
+- Maps in untrusted mode: blank styles and escaped attribution.
+- `image` traces take `data:` URLs only.
+- The MCP server's tools pass no allowed origins.
+- Troika's Unicode fallback download is documented in PRIVACY.md.
 
 ### REVIEW-3 — Runtime races and leaks
 

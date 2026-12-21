@@ -291,6 +291,12 @@ export interface ComponentPointerEvent {
    * for the cursor of the chart's own drag zones (GEO6: `'move'` over a map that pans).
    */
   cursor: string | undefined;
+  /**
+   * `false` when rich-text links must not open: the chart's figure is untrusted
+   * (`config.untrusted`), so a link may have been assembled from its parts, such as a
+   * `hovertemplate` and the data it shows. Views then treat links as plain text. Set by the runtime.
+   */
+  openLinks?: boolean;
 }
 
 /**

@@ -53,7 +53,10 @@ const PATH_ALPHA = 0.6;
 const HOVER_OPACITY = 0.8;
 
 /** Plotly pseudo-HTML label → plain text lines. */
-const plainText = (s: string): string => s.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]*>/g, '');
+// `[^<>]`, as rich text splits tags: `[^>]` rescans the rest of the text from every `<`.
+/** @internal Exported for tests. */
+export const plainText = (s: string): string =>
+  s.replace(/<br\s*\/?>/gi, '\n').replace(/<[^<>]*>/g, '');
 
 class ParcatsView implements TraceView<ParcatsCalc> {
   #ctx: Ctx | undefined;

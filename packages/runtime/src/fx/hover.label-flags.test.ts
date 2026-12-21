@@ -153,6 +153,20 @@ describe('the color of a hovered point', () => {
     expect(pointColor(scaled, P, LAYOUT)).toBe('green');
   });
 
+  it('skips values that are not colors, which would become label CSS (REVIEW-2)', () => {
+    const url = 'url(https://evil.example/c)';
+    expect(
+      pointColor(entry({ marker: { color: [url, url] }, line: { color: 'green' } }), P, LAYOUT),
+    ).toBe('green');
+    expect(
+      pointColor(
+        entry({ marker: { color: 'red' } }),
+        { ...P, color: 'red;position:fixed' },
+        LAYOUT,
+      ),
+    ).toBe('red');
+  });
+
   it('else the trace’s color of the colorway, which repeats', () => {
     expect(pointColor(entry({}, 1), P, LAYOUT)).toBe('#222222');
     expect(pointColor(entry({}, 2), P, LAYOUT)).toBe('#111111');

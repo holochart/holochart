@@ -230,7 +230,7 @@ export const configSchema = attr.object(
     untrusted: attr.boolean({
       dflt: false,
       description:
-        'Treat the figure as untrusted input, such as one a model wrote: check figure-supplied URLs against `allowedOrigins`, remove links in text and custom modebar icons, and limit trace count, array and string lengths and nesting. Set it after any config that came with the figure, so the figure cannot turn it off.',
+        'Treat the figure as untrusted input, such as one a model wrote: check figure-supplied URLs against `allowedOrigins`, remove links, custom modebar icons and regex style rules, open no link, and limit trace count, array and string lengths and nesting. Set it, and `allowedOrigins`, after any config that came with the figure, so the figure can neither turn it off nor allow origins of its own.',
     }),
     allowedOrigins: attr.infoArray({
       items: attr.string(),
