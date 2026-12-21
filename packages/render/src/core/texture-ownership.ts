@@ -3,10 +3,14 @@ import type { RendererDriver } from './renderer-driver.ts';
 import { disposeSafely } from './dispose.ts';
 
 type Listener = Parameters<Texture['addEventListener']>[1];
+/**
+ * A renderer's disposal callback on a texture, registered unchanged so three can still remove it
+ * itself, and holding the texture weakly: three 0.187 frees a render target's own depth texture
+ * by removing its callback directly, with no `dispose` event to tell this adapter.
+ */
 interface Binding {
-  texture: Texture;
+  texture: WeakRef<Texture>;
   listener: Listener;
-  wrapped: Listener;
 }
 interface NativeProperties {
   get(object: object): Record<string, unknown>;
@@ -17,7 +21,8 @@ const managed = new WeakSet<object>();
  * Three registers a texture disposal callback per renderer but leaves it on shared textures
  * when disposing the renderer. Capture only the callback installed immediately after its
  * WebGLTextures initialization slot is set. Release that renderer's allocation directly,
- * without dispatching a texture-wide disposal event to other renderers or callers.
+ * without dispatching a texture-wide disposal event to other renderers or callers: only the
+ * callbacks still registered, as three removes its own when it frees a texture.
  * This backend adapter deliberately confines the native `__webglInit` dependency here.
  */
 export function ownRendererTextures(renderer: RendererDriver): RendererDriver {
@@ -28,13 +33,19 @@ export function ownRendererTextures(renderer: RendererDriver): RendererDriver {
   if (!native.isWebGLRenderer || !native.properties?.get || managed.has(renderer)) return renderer;
   managed.add(renderer);
   const bindings = new Set<Binding>();
+  // A collected texture needs no release: drop its binding.
+  const collected = new FinalizationRegistry<Binding>((binding) => bindings.delete(binding));
   const maps = new WeakSet<object>();
 
   const clear = (release: boolean): void => {
     for (const binding of [...bindings]) {
       bindings.delete(binding);
-      const { texture, listener, wrapped } = binding;
-      texture.removeEventListener('dispose', wrapped);
+      collected.unregister(binding);
+      const texture = binding.texture.deref();
+      const { listener } = binding;
+      // Gone, or freed already: three removed its callback (with or without an event).
+      if (!texture?.hasEventListener('dispose', listener)) continue;
+      texture.removeEventListener('dispose', listener);
       if (release)
         disposeSafely(() => listener.call(texture, { type: 'dispose', target: texture }));
     }
@@ -65,16 +76,12 @@ export function ownRendererTextures(renderer: RendererDriver): RendererDriver {
               if (own) texture.addEventListener = add;
               else delete (texture as Partial<Texture>).addEventListener;
               const binding: Binding = {
-                texture,
+                texture: new WeakRef(texture),
                 listener: listener as Listener,
-                wrapped: (event) => {
-                  bindings.delete(binding);
-                  texture.removeEventListener('dispose', binding.wrapped);
-                  binding.listener.call(texture, event);
-                },
               };
               bindings.add(binding);
-              return add.call(this, 'dispose', binding.wrapped);
+              collected.register(texture, binding, binding);
+              return add.call(this, 'dispose', listener as Listener);
             };
           },
         });

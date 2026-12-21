@@ -18,3 +18,7 @@
 Support three.js 0.187: the `three` peer range (and `@types/three`'s, where declared) is now
 `>=0.180.0 <0.188.0`, tested with 0.187.0. The classic 3D add-on keeps sharing the main script's
 three.js with 0.187.
+
+With three 0.187, charts sharing one renderer no longer keep a removed 3D scene's shadow map alive:
+three now frees a render target's depth texture without a `dispose` event, and Holochart's
+shared-texture bookkeeping held on to it.
