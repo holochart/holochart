@@ -17,7 +17,7 @@ const fromHelper = JSON.stringify(helper);
 const exportLoader = 'holochart:load-classic-raster';
 
 /** Keep optional features out of the main classic script, with no changes to the ESM split. */
-export function classicFeatureLoaderPlugin() {
+export function classicFeatureLoaderPlugin(traceLoader?: string) {
   return {
     name: 'holochart:classic-feature-loader',
     transform: {
@@ -39,6 +39,8 @@ export function classicFeatureLoaderPlugin() {
       if (id === exportLoader) return `\0${id}`;
     },
     load(id: string) {
+      if (traceLoader && /[\\/]runtime[\\/]src[\\/]pipeline[\\/]trace-modules\.ts$/.test(id))
+        return `export { loadClassicTraces as prepareTraceModules } from ${JSON.stringify(traceLoader)};`;
       if (share.test(id))
         return `
         import { companion } from ${fromHelper};

@@ -266,7 +266,13 @@ Sizes are **minified + gzipped**, in decimal kB (1 kB = 1000 bytes, size-limit's
 | `graph keyboard stops (…)`                                 | the graph package's accessibility chunk (graph, graph3d, chord), on first keyboard focus                 | 3.8 kB   |
 | `graph layout worker client and link bundling (…)`         | loaded when a graph first lays out off the main thread (`worker`) or bundles links (`link.bundle`)       | 8.7 kB   |
 | `graph layout worker (dist/layout-worker.js)`              | the worker file itself, as shipped: every layout and the bundling, one file without imports              | 30.5 kB  |
-| `@mk7s/holochart IIFE, 2D (includes three)`                | `dist/holochart.iife.min.js` as shipped, **with** three.js: everything but 3D                            | 712.5 kB |
+| `@mk7s/holochart IIFE core (includes three)`               | `dist/holochart.iife.min.js` as shipped, with basic traces, components and themes                        | 550 kB   |
+| `@mk7s/holochart all-in-one IIFE`                          | Standalone script with inline fonts, geo data and workers for offline embedding                          | 2050 kB  |
+| `@mk7s/holochart statistics add-on IIFE`                   | Statistical traces and shared grid and contour algorithms                                                | 68 kB    |
+| `@mk7s/holochart scientific add-on IIFE`                   | Scientific traces, sharing grid and contour code with statistics                                         | 32.5 kB  |
+| `@mk7s/holochart hierarchy add-on IIFE`                    | Hierarchy traces; Sankey's view stays a companion                                                        | 31.5 kB  |
+| `@mk7s/holochart financial add-on IIFE`                    | Financial traces, with price views and streaming math still on demand                                    | 27 kB    |
+| `@mk7s/holochart Express add-on IIFE`                      | Figure builders and tabular data transforms                                                              | 33.5 kB  |
 | `@mk7s/holochart 3D add-on IIFE (…)`                       | `dist/holochart-3d.iife.min.js` as shipped: the 3D package, render's 3D chunks and native constructors   | 121 kB   |
 | `@mk7s/holochart presentation companion IIFE (…)`          | `dist/holochart-presentation.iife.min.js`, fetched for classic contact shadows or ambient occlusion      | 3.75 kB  |
 | `@mk7s/holochart geo add-on IIFE (…)`                      | `dist/holochart-geo.iife.min.js` as shipped: the geo package and the 1:110m basemap (ADR-026)            | 140 kB   |
@@ -285,11 +291,14 @@ Sizes are **minified + gzipped**, in decimal kB (1 kB = 1000 bytes, size-limit's
 | `@mk7s/holochart-traces-geo`                               | `export *` of the geo package, which the full bundle never imports (ADR-026); gated by the rows above    | report   |
 | `@mk7s/holochart-traces-graph`                             | `export *` of the graph package, which the full bundle never imports (ADR-029); gated by its row         | report   |
 
-The IIFE budget is the full budget plus a 200 kB allowance for the bundled three.js (about
-170–190 kB min + gzip on its own; ADR-015). Per-package entries are reported but not gated.
+The classic core budget includes the bundled three.js and is independent of the ESM budget.
+It does not include the family companions, which have their own budget rows. Per-package ESM
+entries are reported but not gated.
 
-Since M6 the script-tag build is **split** (ADR-015): `holochart.iife.min.js` is 2D only (every
-package but `traces-3d`, and without render's 3D chunks), and pages with 3D charts add
+Since M6 the script-tag build is **split** (ADR-015), and since SPLIT-2 `holochart.iife.min.js`
+carries only the basic traces: it loads the other 2D trace families a figure needs from next to
+itself (`holochart-stats`, `-sci`, `-hier` and `-finance.iife.min.js`), and
+`holochart-all.iife.min.js` has everything in one file. Pages with 3D charts add
 `holochart-3d.iife.min.js` after it. The add-on carries the 3D package, render's 3D primitives and
 the native Three.js light and mesh material constructors. It uses the main script's Three.js
 base classes, renderer, core, runtime and traces-basic. Contact shadows and ambient occlusion

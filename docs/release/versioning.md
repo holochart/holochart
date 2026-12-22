@@ -61,8 +61,8 @@ Stability is declared in TSDoc, next to the code, and shown per export in the AP
   - A **member** (of a class or an interface) tagged `@internal` is left out of the published
     declarations.
 
-`@mk7s/holochart` lists what it exports by name (`packages/holochart/src/exports.ts`): every stable
-and experimental export of core, the runtime, components and the trace packages, and no
+`@mk7s/holochart` lists what it exports by name (`packages/holochart/src/exports-*.ts`): every
+stable and experimental export of core, the runtime, components and the trace packages, and no
 `@internal` one. Moving the internal exports to `/internal` subpaths is deferred to the plugin API
 freeze (plan E22, M7).
 

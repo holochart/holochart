@@ -20,7 +20,7 @@ Do not edit the reports by hand. When `pnpm api:check` or the `package checks` C
 
 Both commands also fail, with the names, when `@mk7s/holochart` and the packages it lists
 disagree: a stable or experimental export of core, the runtime, components or a trace package is
-missing from the full bundle's export list (`packages/holochart/src/exports.ts`, `exports-3d.ts`),
+missing from the full bundle's export lists (`packages/holochart/src/exports-*.ts`),
 or an `@internal` one is in it. Add the name to the list, or tag it `@internal` if it is only there
 for another Holochart package.
 

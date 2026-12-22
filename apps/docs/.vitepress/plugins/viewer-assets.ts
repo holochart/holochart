@@ -8,6 +8,10 @@ const REQUIRED = [
   'holochart.iife.min.js',
   'holochart-3d.iife.min.js',
   'holochart-geo.iife.min.js',
+  'holochart-stats.iife.min.js',
+  'holochart-sci.iife.min.js',
+  'holochart-hier.iife.min.js',
+  'holochart-finance.iife.min.js',
   'holochart-geo-base-50m.json',
   'holochart-geo-extras-50m.json',
   'holochart-a11y.iife.min.js',
@@ -104,7 +108,7 @@ export function viewerAssets(dist: string, publicDir: string, base: string) {
       const files = [
         ...(await readdir(dist)),
         ...(await readdir(join(dist, 'fonts'))).map((file) => `fonts/${file}`),
-      ].filter(contentType);
+      ].filter((file) => file !== 'holochart-all.iife.min.js' && contentType(file));
       await Promise.all(files.map((file) => copyFile(join(dist, file), join(assets, file))));
       await copyFile(plotlyScript(PLOTLY_STRICT), join(assets, PLOTLY_SCRIPT));
     },

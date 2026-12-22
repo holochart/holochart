@@ -1884,6 +1884,62 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     cause:
       'REVIEW-2 untrusted-figure fixes, in the on-demand untrusted guard this entry measures: template `imagedefaults`, style rules\u2019 `marker.image` and `regex` conditions, decision-tree card links, and link removal that cannot join text into a new tag. 27.91 \u2192 28.27 kB locally against main built the same way (+0.36 kB); CI measured 27.91 kB on main, the same as locally. Already on demand: it loads only for `config.untrusted`. Replacing a `parsePath` call with a regex saved 32 B. The other partials grow by 0.05 to 0.09 kB and stay within their budgets.',
   },
+  {
+    id: 'iife',
+    from: '712.5 kB',
+    to: '550 kB',
+    date: '2026-12-18',
+    cause:
+      'SPLIT-2 moved the statistics, scientific, hierarchy, financial and Express code out of the default script, which loads them when a figure needs them. The core including three.js measured 538.54 kB minified plus level-9 gzip, against 708.58 kB for the 2D script before. Gate the smaller core separately from the companions and the offline build.',
+  },
+  {
+    id: 'iife-all',
+    from: 'new',
+    to: '2050 kB',
+    date: '2026-12-18',
+    cause:
+      'SPLIT-2 measured 1985.64 kB minified plus level-9 gzip for the single-file script for offline pages, with fonts, full geo data, workers, the table and Sankey views and exports embedded. The limit leaves 3% for the fonts and data it carries.',
+  },
+  {
+    id: 'iife-stats',
+    from: 'new',
+    to: '68 kB',
+    date: '2026-12-18',
+    cause:
+      'SPLIT-2 measured 64.97 kB minified plus level-9 gzip for statistical traces and the grid and contour code shared with the scientific companion.',
+  },
+  {
+    id: 'iife-sci',
+    from: 'new',
+    to: '32.5 kB',
+    date: '2026-12-18',
+    cause:
+      'SPLIT-2 measured 31.06 kB minified plus level-9 gzip for scientific traces, with the shared grid and contour code external to this script.',
+  },
+  {
+    id: 'iife-hier',
+    from: 'new',
+    to: '31.5 kB',
+    date: '2026-12-18',
+    cause:
+      'SPLIT-2 measured 29.58 kB minified plus level-9 gzip for hierarchy traces, with three.js, the chart runtime and the Sankey view (its own companion) shared with core.',
+  },
+  {
+    id: 'iife-finance',
+    from: 'new',
+    to: '27 kB',
+    date: '2026-12-18',
+    cause:
+      'SPLIT-2 measured 25.61 kB minified plus level-9 gzip for financial traces, with the price view and streaming math still on demand.',
+  },
+  {
+    id: 'iife-express',
+    from: 'new',
+    to: '33.5 kB',
+    date: '2026-12-18',
+    cause:
+      'SPLIT-2 measured 32.16 kB minified plus level-9 gzip for tabular figure constructors and transforms, loaded explicitly rather than before first paint.',
+  },
 ];
 
 /** Fewest characters a cause can have and still say what grew. */

@@ -68,9 +68,10 @@ rest of the API work on it as on any figure.
 
 ## What to register
 
-Express only builds figures; drawing them needs their trace types and components registered. The
-`@mk7s/holochart` bundle registers everything and also carries Express as the `express` namespace
-(`Holochart.express` in the script-tag build), so with the bundle you need only one import:
+Express only builds figures. Drawing them needs their trace types and components registered. The
+`@mk7s/holochart` ESM bundle registers the built-in traces and carries the `express` namespace.
+In the smaller script-tag build, await `Holochart.preload(['express'])` before using
+`Holochart.express`. The all-in-one script has it immediately.
 
 ```ts
 import { express as hx } from '@mk7s/holochart';
