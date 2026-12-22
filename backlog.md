@@ -36,17 +36,32 @@ Rules, so this file doesn't drift the way the last ones did:
 1. An accepted ADR wins over this file. Change a decision with an ADR.
 2. Delete a story when it is merged to `main`. Git keeps the history; don't add progress notes here.
 3. "Done" means merged, CI green and the "Done when" line met. "Verified locally" is not done.
-4. Don't start a new epic while any P0 in LAND, REVIEW or REL is open.
+4. Don't start a new epic while any P0 in LAND, REVIEW or REL is open, except where the order of
+   work below says so.
 5. Don't create another backlog file. New work goes in an epic here.
 
 ## Order of work
 
-1. [LAND](#epic-land-get-the-branch-onto-main): save the stray work, get CI green, merge.
-2. [REVIEW](#epic-review-read-the-unattended-work): read the riskiest code before it is published.
-3. [REL](#epic-rel-publish-and-leave-alpha): claim the names, publish to npm and PyPI, deploy the docs.
-4. [PROOF](#epic-proof-evidence-for-the-claims): honest numbers.
-5. Everything else by priority. Framework wrappers ([FRAME](#epic-frame-framework-wrappers)) are
-   deferred.
+Set by the owner on 2026-12-22: maintenance first, then what blocks the next alpha.
+
+1. [LAND-2](#land-2--keep-the-nightly-runs-green): green nightly runs.
+2. [PROOF-1](#proof-1--correct-pages-that-are-wrong-today): pages that are wrong today.
+3. [SPLIT-2](#split-2--a-small-default-script-families-on-demand): land PR #96, which is open.
+4. [LAND-4](#land-4--stop-this-from-happening-again): the pull request guardrails.
+5. [LAND-5](#land-5--move-to-vitest-51), [LAND-6](#land-6--flatbush-49) and
+   [LAND-7](#land-7--maplibre-after-611): the dependencies held back.
+6. [REL-1](#rel-1--update-troika-three-text-to-054): troika-three-text 0.54.
+7. [DOCS-1](#docs-1--lead-with-smaller-imports) and
+   [SHARE-1](#share-1--write-the-hosted-rendering-page): two short docs jobs.
+8. [PERF-4](#perf-4--performance-gate-calibration): steadier performance gates.
+9. [REVIEW-8](#review-8--ci-tools-docs-and-repository-weight): CI, tools and repository weight.
+10. [REVIEW-3](#review-3--runtime-races-and-leaks) and
+    [REVIEW-4](#review-4--components-loaded-on-demand-and-editing), then the alpha
+    ([REL-2](#rel-2--claim-the-package-names), REL-3, REL-4 and REL-7).
+11. Everything else by priority. Framework wrappers ([FRAME](#epic-frame-framework-wrappers)) are
+    deferred.
+
+Owner stories don't wait for their turn: REL-2, REL-7 and PROOF-2 can be done at any time.
 
 ## Decisions for the owner
 
@@ -98,42 +113,17 @@ deleted on 2026-12-16; the other folders under `~/.codex/worktrees/` belong to o
 cd ~/.codex/worktrees && sudo rm -rf docs-modebar-share element-lazy-start full-release-check shader-programs tile-map-export
 ```
 
-### LAND-2 — Follow-ups from making CI green on PR #63
+### LAND-2 — Keep the nightly runs green
 
 **P1 · S · agent** · Was: V2-A3, V2-J2, V2-J3
 
-Every check on PR #63 passed and it merged on 2026-12-16 (`b3b78934`). What that work left:
+"Browsers and leaks" failed every night from 2026-12-17 to 2026-12-22, on nine tests. Their causes
+are fixed, but Firefox and WebKit run only in that workflow, so the fixes for them are proven only
+when it passes. Close issue #85 then; #84 (property tests) has been green since 2026-12-19.
 
-- Run both nightly workflows on `main` once #57 is in; the Firefox leak test fails some nights.
-- Coverage margin is thin: components functions 80.5 of 80, branches 70.2 of 70.
-- `tests/interaction/sankey-flow.spec.ts` "move over time" failed once on #57 and passed on its
-  retry: time advanced but no particle moved, as if the path texture was empty or rebuilt between
-  the two samples. Find out why before adding it to `tests/known-flaky.ts`.
-- `scatter.calc.100k` and `scatter.calc.1m` measure 0.0 ms: scatter calc reuses a Float64Array
-  input as is, and the bench builds its data as Float64Array, so the cases no longer cover the
-  coordinate conversion. Give them input that needs converting (a plain array, or a log axis).
-- When the docs are deployed, check how the host serves `open-data-assets/duckdb-mvp.wasm-gzip`:
-  if it compresses it again, the Parquet pages wait 20 s (as `vitepress preview` made them).
-- `page load (SwiftShader)` failed once on noise (±40 ms between runs). If it fails again,
-  compare CPU profiles of base and head (`--cpu-profile script.line.desktop.first`) first.
-- `histogram2d.calc.100k` has a 20% budget for measured noise (ledger in
-  `tools/bench/src/ci/policy.ts`); narrow it if a steadier measurement is found.
+Coverage margin is thin: components functions 80.5 of 80, branches 70.2 of 70.
 
-**Done when** both nightly workflows pass on `main` and the bench cases measure real work.
-
-### LAND-3 — Merge, in order
-
-**P0 · S · agent, except the owner line** · Was: adversarial 1 and 4
-
-#62 and #63 merged into `npm-release-preflight`, and #57 merged it into `main` on 2026-12-16
-(`d38aa4f7`). Left: the four Dependabot PRs (#58 to #61) were asked to rebase on the new `main`;
-merge the ones that pass. #56 (version packages) regenerates from `main`'s changesets; merging it
-versions the packages, and publishing then waits for `RELEASE_ENABLED` and the `npm` environment's
-approval: owner's call (REL stories).
-
-- **Owner:** the docs deploy is skipped until the repository variable `DOCS_DEPLOY_ENABLED` is
-  `true`. Before setting it, put `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in the `docs`
-  and `docs-preview` environments (`docs/release/docs-hosting.md`, maintainer setup).
+**Done when** both nightly workflows pass on `main`.
 
 ### LAND-4 — Stop this from happening again
 
@@ -395,7 +385,11 @@ project npm scope and docs domain before beta.
   Python, the CLI and the MCP server open its viewer page.
 - **Before the merge:** add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` to the `docs`
   environment. It has no secrets, so the docs workflow will fail on `main`. Or keep deploying by hand.
+- Then set the repository variable `DOCS_DEPLOY_ENABLED` to `true`; the deploy is skipped until then
+  (`docs/release/docs-hosting.md`).
 - Create a `docs-preview` environment with the same secrets.
+- Check how the host serves `open-data-assets/duckdb-mvp.wasm-gzip`: if it compresses it again, the
+  Parquet pages wait 20 s (as `vitepress preview` made them).
 - Run the two link checks in `deploy/sharing/` and `apps/docs/scripts/` against the live site.
 
 ---
@@ -529,12 +523,15 @@ Appending to 100,000 candles takes 83.8 ms. Keep the geometry and upload only th
 Glyph generation was the largest block of our own code at startup (157 ms, software GPU). Worker
 pilots were mixed; don't repeat them. Also try `compileAsync` (gained 10 ms in a pilot).
 
-### PERF-4 — Page-load gate calibration
+### PERF-4 — Performance gate calibration
 
 **P1 · S · agent** · Was: PL-M1, PL-M3
 
 The gate may be noisy: two identical builds differed by 84 to 169 ms against a limit of 50 ms plus 10%.
 Watch the hosted runs and tune it. Look into the playground's layout shift (0.737 in one run).
+If `page load (SwiftShader)` fails on noise again, compare CPU profiles of base and head first
+(`--cpu-profile script.line.desktop.first`). `histogram2d.calc.100k` has a 20% budget for measured
+noise (ledger in `tools/bench/src/ci/policy.ts`); narrow it if a steadier measurement is found.
 
 ### PERF-5 — Later, after measuring
 

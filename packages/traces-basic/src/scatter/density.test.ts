@@ -22,6 +22,7 @@ import {
   hexGrid,
   kdeRadius,
   KDE_MAX_RADIUS,
+  pixelRow,
   wantsDensity,
 } from './density.ts';
 import { scatter } from './index.ts';
@@ -343,6 +344,20 @@ describe('scatter view with marker.aggregate (V3-S1)', () => {
     );
     expect(densityOf(added)).toBeUndefined();
     expect(markersOf(added)?.object.visible).toBe(true);
+  });
+});
+
+describe('the density pixel under a pointer', () => {
+  it('is the one below a whole-pixel position, which is the pixel’s top edge', () => {
+    // A 100 px tall plot: a mouse on row 0 from the top is 100 px above the bottom edge.
+    expect(pixelRow(100, 1)).toBe(99);
+    expect(pixelRow(1, 1)).toBe(0);
+    expect(pixelRow(100, 2)).toBe(199);
+  });
+  it('contains a fractional position, and never leaves the plot', () => {
+    expect(pixelRow(41.3, 1)).toBe(41);
+    expect(pixelRow(41.3, 2)).toBe(82);
+    expect(pixelRow(0, 1)).toBe(0);
   });
 });
 

@@ -52,6 +52,8 @@ describe('native object pick materials', () => {
     expect(pick.material.uniforms.uPointScale!.value).toBe(300);
     expect(pick.material.uniforms.uAttenuate!.value).toBe(true);
     expect(pick.material.uniforms.uPickBase!.value).toBe(42);
+    // The window in device px: 3 CSS px at a pixel ratio of 2.
+    expect(pick.material.uniforms.uPickWindow!.value).toBe(6);
     expect(pick.material.transparent).toBe(true);
     expect(pick.material.depthWrite).toBe(false);
     material.size = 4;

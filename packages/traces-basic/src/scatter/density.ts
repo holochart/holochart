@@ -1098,12 +1098,21 @@ function providePagedSelection(): void {
         if (px < 0 || py < 0 || px >= width || py >= height) return undefined;
         return view.primitive.selectBin(
           Math.floor(px * pixelRatio),
-          Math.floor(py * pixelRatio),
+          pixelRow(py, pixelRatio),
           index,
         );
       },
     ),
   );
+}
+
+/**
+ * The device-pixel row, counted from the bottom, under a pointer `py` CSS px above the plot's
+ * bottom edge. A pixel owns its top edge, not its bottom one, because pointers count down from the
+ * top: a mouse reports whole pixels, so at a pixel ratio of 1 it is always exactly on that edge.
+ */
+export function pixelRow(py: number, pixelRatio: number): number {
+  return Math.max(0, Math.ceil(py * pixelRatio) - 1);
 }
 
 /** Hit the visible device-pixel bin. Undefined delegates to ordinary point hover. */
@@ -1118,7 +1127,7 @@ export function densityHover(
   if (query.px < 0 || query.py < 0 || query.px >= width || query.py >= height) return null;
   const { scaleX, scaleY, offsetX, offsetY } = ctx.transform;
   const bx = Math.floor(query.px * pixelRatio);
-  const by = Math.floor(query.py * pixelRatio);
+  const by = pixelRow(query.py, pixelRatio);
   const x0 = (bx / pixelRatio - offsetX) / scaleX;
   const x1 = ((bx + 1) / pixelRatio - offsetX) / scaleX;
   const y0 = (by / pixelRatio - offsetY) / scaleY;

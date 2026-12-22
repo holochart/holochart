@@ -139,6 +139,17 @@ The shadows draw, and the frames before and after a context restore match. Test:
 Firefox's own "WebGL context was lost." warning). The test permits these specific warnings and
 checks the restored frames and remaining console output.
 
+**F3. Firefox: cube map initialization warnings.** three.js 0.187 allocates the cube maps of a
+scene's `lighting.environment` before it draws their faces. Firefox logs one warning per face and
+mipmap level:
+
+```
+WebGL warning: generateMipmap: Tex image TEXTURE_CUBE_MAP_POSITIVE_X level 0 is incurring lazy initialization.
+```
+
+The scene draws correctly, before and after a context restore. Same test as F2, which permits this
+warning.
+
 **W1. Resolved in Playwright WebKit.** Range selector buttons now have an explicit `tabindex="0"`.
 The keyboard interaction test verifies that Tab reaches both buttons after the chart toolbar
 and Shift+Tab returns to the previous button.
