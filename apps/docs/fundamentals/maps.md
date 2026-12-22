@@ -11,9 +11,8 @@ coastlines and borders, and the view. The traces [`scattergeo`](/charts/maps/sca
 [`choropleth`](/charts/maps/choropleth) draw on it. The attributes are Plotly's `layout.geo`, so
 a Plotly figure with a projected map renders as it is.
 
-This page covers the subplot, flat and as a [3D globe](#the-3d-globe). One kind of map is not
-here because it does not exist yet: tile maps (`scattermap`, `choroplethmap`, `densitymap` on
-streets or imagery). They are planned.
+This page covers the subplot, flat and as a [3D globe](#the-3d-globe). For maps on streets or
+imagery (`scattermap`, `choroplethmap`, `densitymap`), see [Tile maps](/guides/tile-maps).
 
 ## Adding the package
 

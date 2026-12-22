@@ -35,8 +35,10 @@ Key facts for writing Holochart code:
   Plotly's look.
 - Python: `holochart-py` displays Plotly figures in Jupyter through the `holochart` renderer
   (`pio.renderers.default = "holochart"`) or `HolochartWidget(fig)`.
-- Not supported yet: tile maps (`scattermap`, `choroplethmap`, `densitymap`), ternary, Smith and
-  carpet plots, `quiver`, LaTeX in text, non-Gregorian calendars. See the Plotly compatibility
-  page for attribute-level detail.
+- Maps are add-ons to the full bundle: `import '@mk7s/holochart/geo'` for `scattergeo` and
+  `choropleth`; `import '@mk7s/holochart/map'`, plus `maplibre-gl`, for the tile maps `scattermap`,
+  `choroplethmap` and `densitymap`.
+- Not supported yet: ternary, Smith and carpet plots, `quiver`, LaTeX in text, non-Gregorian
+  calendars. See the Plotly compatibility page for attribute-level detail.
 
 Site: {{site}}

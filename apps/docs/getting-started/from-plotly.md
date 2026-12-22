@@ -116,7 +116,7 @@ These work as in Plotly, with the element as the first argument:
 | `gd.on('plotly_click', fn)`             | `chart.on('plotly_click', fn)` or `chart.on('click', fn)` |
 | `gd.removeAllListeners('plotly_click')` | `chart.off('click')`                                      |
 | `Plotly.Plots.resize(gd)`               | `chart.resize()`                                          |
-| `Plotly.toImage(gd, { format: 'svg' })` | Not available: PNG, JPEG and WebP only                    |
+| `Plotly.toImage(gd, { format: 'svg' })` | `chart.toImage({ format: 'svg' })`                        |
 
 Every function also exists as a method of the chart (`chart.restyle(…)`, `chart.react(figure)`,
 `chart.toImage(…)`), and `createChart(el, figure)` creates a chart without the promise. The rest
@@ -179,7 +179,10 @@ differ from Plotly:
 - `geo.fitbounds` defaults to `'locations'`, as in plotly.js 4: the view is fitted to the data
   unless the figure sets the view or `fitbounds: false`.
 
-[Maps](/fundamentals/maps#plotly-compatibility) lists the rest, and the chart pages of
+Tile maps (`scattermap`, `choroplethmap`, `densitymap` and `layout.map`) are a second add-on,
+`import '@mk7s/holochart/map'`, which also needs MapLibre: see [Tile maps](/guides/tile-maps).
+
+[Maps](/fundamentals/maps#plotly-compatibility) lists the rest for projected maps, and the chart pages of
 [scattergeo](/charts/maps/scattergeo#plotly-migration-notes) and
 [choropleth](/charts/maps/choropleth#plotly-migration-notes) what differs per trace.
 
@@ -187,12 +190,9 @@ differ from Plotly:
 
 Not available in Holochart:
 
-- **Tile maps**: `scattermap`, `choroplethmap`, `densitymap` and the `layout.map` subplot.
-  Projected maps are available: see [Maps](#maps) above.
 - **Ternary, Smith and carpet plots**: `scatterternary`, `scattersmith`, `carpet`,
   `scattercarpet`, `contourcarpet`.
 - **`quiver`** traces.
-- **Vector export**: `toImage` makes PNG, JPEG and WebP images, not SVG.
 - **LaTeX** (`$…$`) in text, and non-Gregorian **calendars** (`xcalendar`, `layout.calendar`).
 - **Element ids** as the first argument, and data on the element (`gd.data`).
 

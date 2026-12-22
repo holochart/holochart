@@ -397,19 +397,6 @@ project npm scope and docs domain before beta.
 
 ## Epic PROOF: evidence for the claims
 
-### PROOF-1 — Correct pages that are wrong today
-
-**P0 · S · agent** · Was: V3-W2, V3-AG10, adversarial 9
-
-- `why-holochart.md` and `from-plotly.md` say there is no SVG export and no tile maps; the first also
-  says there is no Dash path. All three exist. `roadmap.md` has the same claims and lists finished
-  work (PDF, SVG, tile maps, `<holo-chart>`) as still to come.
-- The agent skill (`apps/docs/.vitepress/agent-skill.md`, `plugins/holochart/skills/`) tells agents
-  tile maps are unsupported. Fix it and regenerate the copies.
-- `README.md` says every Plotly chart family is covered. Six trace types are missing:
-  `scatterternary`, `scattersmith`, `carpet`, `scattercarpet`, `contourcarpet` and `quiver`.
-- "Accessible by default" needs a sentence saying no screen reader user has tested it.
-
 ### PROOF-2 — Benchmarks from an idle machine
 
 **P0 · S · owner runs, agent publishes** · Was: V3-W1, V3-S1, V3-P3, V2-A1
@@ -804,9 +791,9 @@ Anything not listed was found done in the code or is under "Not planned". See al
 | V2-G2, G4                         | FRAME, SPLIT-2                             |
 | V2-H1, H3, H4                     | REL-4, PY-1, PROOF-5 and PY-2              |
 | V2-I1, I2, I3, I5                 | REL-3, DOCS-2, API-1 and FRAME-1, REL-7    |
-| V3-W1, W2, W3                     | PROOF-2, PROOF-1, PROOF-6                  |
+| V3-W1, W2, W3                     | PROOF-2, done, PROOF-6                     |
 | V3-S1, S4, Y1, P1, P3             | PERF-5, PERF-5, PROOF-4, REL-4, PROOF-2    |
-| V3-AG4, AG6, AG7, AG9, AG10, AG11 | AGENT, PROOF-1                             |
+| V3-AG4, AG6, AG7, AG9, AG10, AG11 | AGENT; AG10 done                           |
 | V3-AR4                            | LAND-1                                     |
 | V4-L, V4-R, V4-F3                 | SHARE, REL-7, PROOF-5                      |
 | V4-S1, S2, T1, T2                 | PROOF-5, PY-2                              |
@@ -814,7 +801,7 @@ Anything not listed was found done in the code or is under "Not planned". See al
 | PL-B, PL-R, PL-P2                 | SPLIT                                      |
 | PL-C1, C2, P1, B5                 | PERF-3, PERF-5                             |
 | BW-08, BW-43 to BW-46             | LAND-1, LAND-2, REL-3                      |
-| PC02, PC03, PC06                  | PROOF-1, PROOF-6, REL-3                    |
+| PC02, PC03, PC06                  | Done, PROOF-6, REL-3                       |
 | PC09, PC14, PC15, PC16            | PROOF-3, PROOF-4, PROOF-2, PERF-1          |
 | PC10, PC11                        | CHART-6                                    |
 | PC13, PC24, PC25                  | CHART-11                                   |

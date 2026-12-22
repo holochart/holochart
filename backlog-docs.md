@@ -21,13 +21,12 @@ that commit. The live site was only checked for its home page and `llms.txt`.
 
 ## Order of work
 
-1. **Correct:** PROOF-1 (in backlog.md), then FRESH-1.
-2. **Ready to deploy:** FRESH-2 and KEEP-1, then REL-7 (in backlog.md).
-3. **Keep it that way:** KEEP-2 to KEEP-5.
-4. The rest by priority.
+1. **Ready to deploy:** FRESH-2 and KEEP-1, then REL-7 (in backlog.md).
+2. **Keep it that way:** KEEP-2 to KEEP-5.
+3. The rest by priority.
 
-FRESH-1 and FRESH-2 have to be done before REL-7, so treat them as part of the REL epic when you
-apply backlog.md's order of work.
+FRESH-2 has to be done before REL-7, so treat it as part of the REL epic when you apply backlog.md's
+order of work.
 
 ## Docs work that stays in backlog.md
 
@@ -35,7 +34,6 @@ Listed so it isn't added here a second time.
 
 | Story                                                                 | What it covers                                          |
 | --------------------------------------------------------------------- | ------------------------------------------------------- |
-| [PROOF-1](backlog.md#proof-1--correct-pages-that-are-wrong-today)     | Pages, README and agent skill that make false claims    |
 | [REL-7](backlog.md#rel-7--deploy-the-docs-with-pull-request-previews) | Production deploy and pull request previews             |
 | REL-3, REL-4                                                          | Publishing; the install pages change with them (KEEP-3) |
 | PROOF-2, PROOF-5                                                      | New benchmark numbers; the "Not verified" table rows    |
@@ -47,22 +45,6 @@ Listed so it isn't added here a second time.
 ---
 
 ## Epic FRESH: bring the site up to date
-
-### FRESH-1 — Stale claims that PROOF-1 doesn't list
-
-**P0 · S · agent** · After PROOF-1, or in the same pull request
-
-- `.vitepress/llms-index.md`, the source of `llms.txt`, tells agents that tile maps are not
-  supported. `/guides/tile-maps` documents them.
-- `roadmap.md`: "What comes next" still lists React, Vue, Svelte and Angular wrappers, which are
-  deferred. Shorten the page so that it links to the backlogs instead of repeating them.
-- `getting-started/installation.md` and `roadmap.md` say 16 packages. That is right for
-  `0.1.0-alpha.0`; `main` has 19. Say which release the number belongs to.
-- `README.md` loads the scripts from `@mk7s/holochart@0.1`. By `releasing.md`, that range doesn't
-  match prereleases, so the links don't work until `0.1.0` is out. Pin `0.1.0-alpha.0`, as the
-  docs pages do, and check the links from the public CDN.
-
-**Done when** each statement matches the code or names the release it is about.
 
 ### FRESH-2 — Say which version a page describes
 
@@ -175,10 +157,10 @@ the build.
 
 ### KEEP-4 — Tie "not supported" claims to the code
 
-**P1 · M · agent** · After PROOF-1
+**P1 · M · agent**
 
-The false claims in PROOF-1 and FRESH-1 all have one cause: a feature shipped and the pages saying it
-was missing stayed. Keep one checked list of unsupported trace types and export formats, derived
+Several pages said that SVG export, tile maps and Dash were missing long after they shipped, because
+nothing ties such claims to the code. Keep one checked list of unsupported trace types and export formats, derived
 from the trace registry and the export formats where possible. Build the lists in `why-holochart.md`,
 `from-plotly.md`, `roadmap.md`, `llms-index.md` and `agent-skill.md` from it.
 

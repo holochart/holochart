@@ -24,25 +24,37 @@ one version; the [changelog](/changelog) lists what each release contains.
 Maps and network graphs are in packages of their own that the full bundle leaves out, so an app
 that draws neither pays nothing for them.
 
-Holochart draws with WebGL 2 only. It has no SVG or PDF export, no tile maps, and no ternary,
-Smith, carpet or quiver charts yet.
+## Built, not released yet
+
+This is on `main`, documented on this site, and will be in the next alpha:
+
+| Area       | What it adds                                                                                                                            |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Export     | [SVG, PDF and PowerPoint](/guides/export), and a command line and Node API that render without a window                                 |
+| Tile maps  | [`scattermap`, `choroplethmap` and `densitymap`](/guides/tile-maps) on MapLibre basemaps                                                |
+| Web pages  | The [`<holo-chart>` element](/guides/frameworks#web-component), editable and linked charts                                              |
+| Large data | Calculation off the main thread, and [density drawing](/guides/performance#millions-of-points-marker-aggregate) for very large scatters |
+| Python     | Events back to Python, binary transfer of large arrays, and [Streamlit, Dash, marimo and Panel](/python/apps) components                |
+| AI agents  | An [MCP server](/guides/ai-agents) that validates, renders and describes figures                                                        |
+
+Holochart draws with WebGL 2 only. It has no ternary, Smith, carpet or quiver charts yet.
 
 ## What comes next
 
-The work is ordered in
-[backlog.md](https://github.com/holochart/holochart/blob/main/backlog.md). In short:
+[backlog.md](https://github.com/holochart/holochart/blob/main/backlog.md) is the list of open work,
+in order. In short:
 
-| Step                   | What it means for users                                                                                                    |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Close out the alpha    | Known bugs fixed, the documents and decisions brought up to date, one written bar for beta and for 1.0                     |
-| A stable plugin API    | Calc off the main thread for large data, custom scales, and contracts third-party chart types can rely on                  |
-| Frameworks             | A `<holo-chart>` web component and wrappers for React, Vue, Svelte and Angular                                             |
-| Output beyond a canvas | SVG and PDF export, and rendering without a browser window for servers and command lines                                   |
-| More chart types       | Tile maps first, then ternary and vector-field charts; closer attribute parity, measured against Plotly's own test figures |
-| Python                 | A release on PyPI, events from the browser back to Python, and binary transfer for large arrays                            |
-| Scale                  | Benchmarks in CI, density aggregation for very large scatters, and faster first draws                                      |
+- **Publish it:** review what is built, then the next alpha on npm and the first release on PyPI.
+- **Prove it:** benchmarks from an idle machine, real browsers and devices, and an accessibility
+  audit with people who use screen readers.
+- **Make it smaller and faster:** smaller scripts and imports, and quicker first draws.
+- **A stable plugin API** that third-party chart types can rely on.
+- **Closer to Plotly:** ternary and quiver charts, and the attributes its own test charts need.
 
-Nothing above has a date. APIs can change between 0.x releases; the
+There are no plans for React, Vue, Svelte or Angular wrappers for now; `<holo-chart>` works in any
+framework that renders HTML.
+
+None of this has a date. APIs can change between 0.x releases; the
 [versioning policy](https://github.com/holochart/holochart/blob/main/docs/release/versioning.md)
 says how.
 

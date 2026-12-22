@@ -34,7 +34,7 @@ createChart(document.getElementById('chart')!, {
 });
 ```
 
-All 16 packages are published at the same version, so the
+All packages are published at the same version, so the
 [partial packages](#smaller-bundles-with-partial-packages) install the same way.
 
 The Rollup fixture shows how to resolve browser dependencies, handle CommonJS modules, and emit
@@ -320,9 +320,9 @@ python3 -m http.server 8000 --directory preview
 
 ## Use with a framework
 
-Official wrappers for React, Vue, Svelte, Angular, and a web component are planned for a later
-milestone (see [Framework integration](/guides/frameworks)). Until then, create the chart when the
-component mounts, pass new figures to `react()`, which redraws only what changed, and destroy the
+There are no official wrappers for React, Vue, Svelte or Angular. The `<holo-chart>`
+[web component](/guides/frameworks#web-component) works in any framework that renders HTML. To
+use the chart API directly instead, create the chart when the component mounts, pass new figures to `react()`, which redraws only what changed, and destroy the
 chart when the component unmounts. Destroying (`purge(el)` or `chart.destroy()`) releases the
 WebGL context and GPU memory, so always do it.
 

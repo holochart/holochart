@@ -54,9 +54,6 @@ export interface HolochartSchema {
  * cannot say why a type is absent.
  */
 const MISSING_TRACE_NOTES: Readonly<Record<string, string>> = {
-  scattermap: 'No tile maps (`layout.map`).',
-  choroplethmap: 'No tile maps (`layout.map`).',
-  densitymap: 'No tile maps (`layout.map`).',
   scatterternary: 'No ternary subplots (`layout.ternary`).',
   scattersmith: 'No Smith charts (`layout.smith`).',
   carpet: 'No carpet axes.',
@@ -76,6 +73,8 @@ const TRACE_ALIASES = new Map([
 
 /** The import that adds the geo package to the full bundle, which leaves it out (ADR-026). */
 const GEO_IMPORT = "Needs `import '@mk7s/holochart/geo'`";
+/** The same for the tile-map package, which also needs `maplibre-gl`. */
+const MAP_IMPORT = "Needs `import '@mk7s/holochart/map'`";
 /** The same for the graph package (ADR-029), whose trace types plotly.js does not have. */
 const GRAPH_IMPORT = "Needs `import '@mk7s/holochart/graph'`";
 
@@ -86,6 +85,9 @@ const GRAPH_IMPORT = "Needs `import '@mk7s/holochart/graph'`";
 const TRACE_NOTES: Readonly<Record<string, string>> = {
   scattergeo: GEO_IMPORT,
   choropleth: GEO_IMPORT,
+  scattermap: MAP_IMPORT,
+  choroplethmap: MAP_IMPORT,
+  densitymap: MAP_IMPORT,
   graph: GRAPH_IMPORT,
   chord: GRAPH_IMPORT,
   graph3d: GRAPH_IMPORT,
@@ -94,6 +96,7 @@ const TRACE_NOTES: Readonly<Record<string, string>> = {
 /** The same for top-level layout keys. */
 const LAYOUT_NOTES: Readonly<Record<string, string>> = {
   geo: GEO_IMPORT,
+  map: MAP_IMPORT,
 };
 
 /**

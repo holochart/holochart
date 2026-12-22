@@ -62,7 +62,8 @@ and [3D scenes](/fundamentals/3d-scenes).
 Every chart gets an accessible name, a generated summary of what it shows ("Revenue rises from
 2.1M (Jan) to 3.4M (Dec). It peaks at 3.9M (Oct)."), a data table and keyboard navigation through its
 points, in the chart's language. Patterns, a colour-blind-safe palette and high-contrast themes
-are built in. See [Accessibility](/guides/accessibility).
+are built in. No screen reader user has tested it yet, and it has had no outside audit; an audit is
+planned before 1.0. See [Accessibility](/guides/accessibility).
 
 ### 4. A drop-in for Plotly figures, in JavaScript and in Python
 
@@ -83,16 +84,17 @@ code.
 
 ## When not to use Holochart
 
-- **You need vector output.** Holochart exports PNG, JPEG and WebP. plotly.js, d3 and ECharts'
-  SVG renderer give you SVG for print and publications.
+- **You need every part of a chart as a vector.** Holochart exports SVG and PDF, but 3D scenes,
+  heatmaps and images in them are pictures ([Exporting images](/guides/export#editable-svg)). plotly.js, d3 and ECharts' SVG renderer draw
+  their 2D charts as SVG to begin with.
 - **Some of your users have no WebGL2.** Holochart has no fallback. SVG and Canvas 2D libraries
   draw everywhere.
 - **Your charts are few, small and static.** A Canvas 2D or SVG chart draws its first frame
   sooner and downloads less: Holochart loads three.js and compiles shaders before its first
   frame. The benchmark shows the gap.
-- **You are building a Dash app**, or depend on another part of Plotly's ecosystem that has no
-  Holochart counterpart.
-- **You need a chart type Holochart lacks**: tile maps, ternary, Smith and carpet plots, quiver.
+- **You depend on a part of Plotly's ecosystem that has no Holochart counterpart.** Dash apps can use
+  the [Holochart component](/python/apps#dash) in place of `dcc.Graph`.
+- **You need a chart type Holochart lacks**: ternary, Smith and carpet plots, quiver.
   See [What is missing](/getting-started/from-plotly#what-is-missing).
 - **You need a bespoke, one-off graphic.** d3 can draw anything; Holochart draws its catalogue.
   See [Coming from d3](/getting-started/from-d3#what-you-lose).
@@ -113,7 +115,7 @@ benchmark; the others link to each library's own documentation.
 | Generated text description         | Yes, localized ([guide][a11y])           | No                                                              | No                     | No: add ARIA or fallback content yourself ([docs][chartjs-a11y]) | Yes, with `aria.show` ([docs][echarts-aria]) |
 | Keyboard navigation of data points | Yes ([guide][a11y])                      | No                                                              | No                     | No                                                               | Not documented                               |
 | Pattern fills                      | Yes                                      | Yes                                                             | What you write         | No                                                               | Yes, decals ([docs][echarts-aria])           |
-| Vector (SVG) export                | No                                       | Yes ([docs][plotly-toimage])                                    | Yes, it is SVG         | No                                                               | With the SVG renderer                        |
+| Vector (SVG) export                | Yes ([guide][export])                    | Yes ([docs][plotly-toimage])                                    | Yes, it is SVG         | No                                                               | With the SVG renderer                        |
 | Works without WebGL2               | No                                       | Yes, except WebGL traces                                        | Yes                    | Yes                                                              | Yes                                          |
 | Python                             | plotly.py renderer ([docs](/python/))    | plotly.py                                                       | No                     | No                                                               | Third-party                                  |
 | Script size                        | [Measured][comparison]                   | [Measured][comparison]                                          | [Measured][comparison] | Not measured                                                     | Not measured                                 |
@@ -134,6 +136,7 @@ please [open an issue](https://github.com/holochart/holochart/issues).
 [comparison]: https://github.com/holochart/holochart/blob/main/docs/perf/comparison.md
 [dashboards]: /guides/dashboards
 [a11y]: /guides/accessibility
+[export]: /guides/export#editable-svg
 [plotly-webgl]: https://plotly.com/javascript/webgl-vs-svg/
 [plotly-toimage]: https://plotly.com/javascript/plotlyjs-function-reference/#plotlytoimage
 [echarts-renderer]: https://echarts.apache.org/handbook/en/best-practices/canvas-vs-svg
