@@ -22,10 +22,15 @@ import { cellValue } from './layout.ts';
  * Plain text of a cell on one line: rich cells from their markup (tags stripped and entities
  * decoded in one pass, so `&lt;b&gt;` stays the text `<b>`), line breaks as spaces.
  */
-function plain(content: CellText): string {
+/** @internal Exported for tests. */
+export function plain(content: CellText): string {
+  // Each line trimmed and joined by one space, as `/\s*\n\s*/g` would, without rescanning the
+  // rest of the text from every space.
   return accessibleText(content.markup ?? content.text)
-    .replace(/\s*\n\s*/g, ' ')
-    .trim();
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line !== '')
+    .join(' ');
 }
 
 export function tableCellLabel(

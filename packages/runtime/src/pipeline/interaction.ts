@@ -305,8 +305,14 @@ export function clickTrace(
       metaKey: false,
       native,
       cursor: undefined,
+      openLinks: opensLinks(runtime),
     }) === true
   );
+}
+
+/** Whether rich-text links may open: not in an untrusted figure (`config.untrusted`). */
+function opensLinks(runtime: ChartState): boolean {
+  return (runtime.figure.config as { untrusted?: unknown } | undefined)?.untrusted !== true;
 }
 
 export function dispatchPointer(
@@ -314,6 +320,8 @@ export function dispatchPointer(
   event: ComponentPointerEvent,
   only: unknown,
 ): unknown {
+  // Links may be assembled from an untrusted figure's parts after its guard ran: never open them.
+  event.openLinks = opensLinks(runtime);
   for (const slot of runtime.componentOrder) {
     const view = slot.view;
     if (!view?.handlePointer || (only !== undefined && view !== only)) continue;

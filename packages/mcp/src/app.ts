@@ -9,7 +9,8 @@
  * package's `dist/fonts/` on jsDelivr, the one origin {@link APP_CSP} declares. It speaks the extension's
  * JSON-RPC over `postMessage`: `ui/initialize`, then `ui/notifications/initialized`; it draws the
  * figure from `ui/notifications/tool-input` and reports its size with
- * `ui/notifications/size-changed`. The figure is drawn with `config.untrusted: true`.
+ * `ui/notifications/size-changed`. The figure is drawn with `config.untrusted: true` and no
+ * allowed origins.
  */
 import { browserBundleSource } from '@mk7s/holochart-export';
 
@@ -65,7 +66,8 @@ const VIEW = String.raw`
     if (!h) return show('The Holochart bundle did not load.');
     try {
       const input = h.figureFromJSON(typeof figure === 'string' ? figure : JSON.stringify(figure));
-      const config = { ...input.config, untrusted: true, responsive: true };
+      // After the model's own config: it may not turn the guard off or allow origins of its own.
+      const config = { ...input.config, untrusted: true, allowedOrigins: [], responsive: true };
       if (chart) {
         chart.react({ ...input, config });
       } else {

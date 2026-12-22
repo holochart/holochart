@@ -35,6 +35,17 @@ import {
 } from './layout.ts';
 import type { FullSlider, FullSliderStep } from './schema.ts';
 
+/**
+ * `text` without trailing spaces, `:` and `=` (`'Year: '` → `'Year'`). A loop: `/[\s:=]+$/`
+ * rescans the rest of the text from every one of them.
+ * @internal Exported for tests.
+ */
+export function trimSeparators(text: string): string {
+  let end = text.length;
+  while (end > 0 && /[\s:=]/.test(text[end - 1]!)) end--;
+  return text.slice(0, end);
+}
+
 /** The parts of a `Chart` the sliders use. @internal */
 export interface SlidersChartLike extends CommandChart {
   readonly element: HTMLElement;
@@ -335,7 +346,7 @@ export function createSlidersView<Ctx extends SlidersViewContext>(
   const sliderName = (d: SliderDom): string => {
     const { slider } = d;
     if (slider.name !== undefined && slider.name !== '') return slider.name;
-    const prefix = (slider.currentvalue.prefix ?? '').replace(/[\s:=]+$/, '').trim();
+    const prefix = trimSeparators(slider.currentvalue.prefix ?? '').trim();
     return prefix !== '' ? prefix : `Slider ${d.position + 1}`;
   };
 

@@ -59,6 +59,27 @@ if (!sharesLightShadow) {
   shared.delete('constants.js');
 }
 
+/**
+ * Three.js modules the add-on's constructors import that the main script cannot share as such:
+ * `clamp` through `MathUtils`, and `warnOnce` (three 0.187+, for a deprecated
+ * `MeshPhysicalMaterial` property), which three 0.180 doesn't export. A copy of it: three's own
+ * also routes through `setConsoleFunction`, which Holochart doesn't use. A later three that
+ * imports more from these modules fails the build on the missing export.
+ */
+const shims = new Map([
+  ['math/MathUtils.js', "import { MathUtils } from 'three'; export const clamp = MathUtils.clamp;"],
+  [
+    'utils.js',
+    `const seen = new Set();
+export function warnOnce(...params) {
+  const message = params.join(' ');
+  if (seen.has(message)) return;
+  seen.add(message);
+  console.warn('THREE.' + params[0], ...params.slice(1));
+}`,
+  ],
+]);
+
 const threeFile = (id: string): string => path.relative(threeSource, id).split(path.sep).join('/');
 
 export function ownsClassic3DThree(id: string): boolean {
@@ -76,7 +97,7 @@ export function resolveClassic3DThree(source: string, importer: string | undefin
   if (!ownsClassic3DThree(importer)) return undefined;
   if (bundled.has(id)) return id;
   const file = threeFile(id);
-  if (shared.has(file) || (sharesLightShadow && file === 'math/MathUtils.js')) {
+  if (shared.has(file) || (sharesLightShadow && shims.has(file))) {
     return sharedPrefix + file;
   }
   if (!sharesLightShadow) return id;
@@ -94,8 +115,5 @@ export function loadClassic3DThree(id: string): string | undefined {
   }
   if (!id.startsWith(sharedPrefix)) return undefined;
   const file = id.slice(sharedPrefix.length);
-  if (file === 'math/MathUtils.js') {
-    return "import { MathUtils } from 'three'; export const clamp = MathUtils.clamp;";
-  }
-  return `export { ${shared.get(file)} } from 'three';`;
+  return shims.get(file) ?? `export { ${shared.get(file)} } from 'three';`;
 }

@@ -13,7 +13,7 @@ every trace type, component and theme, 2D and 3D, and re-exports the whole API.
 pnpm add @mk7s/holochart@alpha three
 ```
 
-`three` is a peer dependency (`>=0.180.0 <0.187.0`), so your app and Holochart share one copy of
+`three` is a peer dependency (`>=0.180.0 <0.188.0`), so your app and Holochart share one copy of
 three.js ([ADR-003](https://github.com/holochart/holochart/blob/main/docs/adr/003-three-peer-dependency.md)).
 
 Locales are not part of this bundle: install `@mk7s/holochart-locales` separately

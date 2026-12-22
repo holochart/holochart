@@ -3315,6 +3315,7 @@ export interface TextLinkPointerEvent {
     readonly button: number;
     // (undocumented)
     cursor: string | undefined;
+    readonly openLinks?: boolean;
     // (undocumented)
     readonly type: string;
 }

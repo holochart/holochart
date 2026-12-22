@@ -31,19 +31,24 @@ const ENTITIES: Readonly<Record<string, string>> = {
  */
 export function accessibleText(value: unknown): string {
   if (value === undefined || value === null) return '';
-  return String(value)
-    .replace(/<br\s*\/?>/gi, ' ')
-    .replace(/<[^>]*>/g, '')
-    .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (match, code: string) => {
-      if (code[0] === '#') {
-        const n =
-          code[1] === 'x' || code[1] === 'X' ? parseInt(code.slice(2), 16) : Number(code.slice(1));
-        return Number.isFinite(n) && n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : match;
-      }
-      return ENTITIES[code.toLowerCase()] ?? match;
-    })
-    .replace(/\s+/g, ' ')
-    .trim();
+  return (
+    String(value)
+      .replace(/<br\s*\/?>/gi, ' ')
+      // `[^<>]`, as rich text splits tags: `[^>]` rescans the rest of the text from every `<`.
+      .replace(/<[^<>]*>/g, '')
+      .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (match, code: string) => {
+        if (code[0] === '#') {
+          const n =
+            code[1] === 'x' || code[1] === 'X'
+              ? parseInt(code.slice(2), 16)
+              : Number(code.slice(1));
+          return Number.isFinite(n) && n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : match;
+        }
+        return ENTITIES[code.toLowerCase()] ?? match;
+      })
+      .replace(/\s+/g, ' ')
+      .trim()
+  );
 }
 
 /**

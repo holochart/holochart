@@ -1877,6 +1877,14 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
       'CHART-1 minor tick labels (`ticklabelindex`): 257.50 \u2192 257.91 kB locally against main built the same way (+0.41 kB, all core: selecting labels among the minor ticks in `ticksOf`, and the date-format period check), about 257.26 kB on CI. Not lazy: it runs synchronously in tick computation. A table-driven rewrite of the new date-format check saved no measurable bytes. The other partials grow by about 0.02 kB and stay within their budgets. The raise leaves about 0.24 kB above the expected CI size.',
   },
   {
+    id: 'decisiontree-lazy',
+    from: '28 kB',
+    to: '28.5 kB',
+    date: '2026-12-20',
+    cause:
+      'REVIEW-2 untrusted-figure fixes, in the on-demand untrusted guard this entry measures: template `imagedefaults`, style rules\u2019 `marker.image` and `regex` conditions, decision-tree card links, and link removal that cannot join text into a new tag. 27.91 \u2192 28.27 kB locally against main built the same way (+0.36 kB); CI measured 27.91 kB on main, the same as locally. Already on demand: it loads only for `config.untrusted`. Replacing a `parsePath` call with a regex saved 32 B. The other partials grow by 0.05 to 0.09 kB and stay within their budgets.',
+  },
+  {
     id: 'iife',
     from: '712.5 kB',
     to: '550 kB',

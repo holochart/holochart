@@ -174,8 +174,9 @@ Your app keeps a single `three` instance. That matters for two reasons:
 - three.js objects you create (meshes, materials, vectors) are the same classes Holochart uses, so
   you can add them to a chart's scene without `instanceof` checks failing.
 
-`0.1.0-alpha.0` declares `three >=0.180.0 <0.187.0` and is tested with 0.186.0. A later release
-can widen the range; its `package.json` says what it accepts.
+`0.1.0-alpha.0` declares `three >=0.180.0 <0.187.0` and is tested with 0.186.0. The next release
+widens the range to `<0.188.0` and is tested with 0.187.0; each release's `package.json` says what it
+accepts.
 
 ## Smaller bundles with partial packages
 

@@ -58,8 +58,8 @@
     "@mk7s/holochart-traces-basic": "workspace:*"
   },
   "peerDependencies": {
-    "three": ">=0.180.0 <0.187.0",
-    "@types/three": ">=0.180.0 <0.187.0"
+    "three": ">=0.180.0 <0.188.0",
+    "@types/three": ">=0.180.0 <0.188.0"
   },
   "peerDependenciesMeta": {
     "@types/three": {

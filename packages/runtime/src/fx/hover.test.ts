@@ -171,6 +171,17 @@ describe('label helpers', () => {
     expect(labelStyle(entry({}), 0, '#abc', LAYOUT, false).bgcolor).toBe('#abc');
   });
 
+  it('ignores per-point label colors that are not colors (REVIEW-2)', () => {
+    const url = 'url(https://evil.example/b)';
+    const e = entry(
+      {},
+      { hoverlabel: { bgcolor: [url, url], bordercolor: [url, url], font: { color: [url, url] } } },
+    );
+    const s = labelStyle(e, 1, '#abc', LAYOUT, false);
+    expect([s.bgcolor, s.bordercolor, s.fontColor].some((c) => c.includes('url'))).toBe(false);
+    expect(s.bgcolor).toBe('#abc');
+  });
+
   it('builds Plotly-shaped event points', () => {
     const e = entry({ customdata: ['c0', 'c1'] });
     const point = buildPoint(e, { ...P, fields: { 'marker.size': 7 } }, true);

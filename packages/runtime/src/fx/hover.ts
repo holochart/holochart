@@ -438,18 +438,29 @@ function str(v: unknown): string | undefined {
   return typeof v === 'string' && v !== '' ? v : undefined;
 }
 
+/**
+ * A color for label CSS, or undefined. Per-point color arrays are not checked when coerced (they
+ * can be millions long), and a value such as `url(…)` here would make the page load it.
+ */
+function cssColor(v: unknown): string | undefined {
+  return typeof v === 'string' && v !== '' && toRGBA(v) !== null ? v : undefined;
+}
+
 /** The color a trace draws point `i` with (for label backgrounds). */
 export function pointColor(entry: HoverEntry, p: HoverPoint, fullLayout: FullLayout): string {
-  if (p.color) return p.color;
+  const own = cssColor(p.color);
+  if (own) return own;
   const t = entry.trace;
   const marker = t['marker'] as Record<string, unknown> | undefined;
   const line = t['line'] as Record<string, unknown> | undefined;
   const c =
-    str(perPoint(marker?.['color'], p.pointIndex)) ?? str(line?.['color']) ?? str(t['fillcolor']);
+    cssColor(perPoint(marker?.['color'], p.pointIndex)) ??
+    cssColor(line?.['color']) ??
+    cssColor(t['fillcolor']);
   if (c) return c;
   const colorway = fullLayout['colorway'];
   if (Array.isArray(colorway) && colorway.length > 0) {
-    return String(colorway[entry.index % colorway.length]);
+    return cssColor(colorway[entry.index % colorway.length]) ?? '#1f77b4';
   }
   return '#1f77b4';
 }
@@ -477,13 +488,13 @@ export function labelStyle(
     return b ? (layoutLabel[a] as Record<string, unknown> | undefined)?.[b] : layoutLabel[a];
   };
   const font = (fullLayout['font'] ?? {}) as Record<string, unknown>;
-  const paper = str(fullLayout['paper_bgcolor']) ?? '#fff';
-  const bgcolor = str(get('bgcolor')) ?? (unified ? paper : color);
+  const paper = cssColor(fullLayout['paper_bgcolor']) ?? '#fff';
+  const bgcolor = cssColor(get('bgcolor')) ?? (unified ? paper : (cssColor(color) ?? paper));
   const contrasting = contrastColor(bgcolor, paper);
-  const fontColor = str(get('font.color')) ?? contrasting;
+  const fontColor = cssColor(get('font.color')) ?? contrasting;
   return {
     bgcolor,
-    bordercolor: str(get('bordercolor')) ?? (unified ? '#444' : contrasting),
+    bordercolor: cssColor(get('bordercolor')) ?? (unified ? '#444' : contrasting),
     fontFamily: str(get('font.family')) ?? str(font['family']) ?? 'sans-serif',
     fontSize: Number(get('font.size') ?? 13) || 13,
     fontColor,

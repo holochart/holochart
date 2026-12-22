@@ -39,6 +39,16 @@ describe('openTextLink', () => {
 });
 
 describe('handleTextLinkPointer', () => {
+  it('treats links as plain text when the chart must not open them (REVIEW-2)', () => {
+    const open = stubWindow();
+    for (const type of ['move', 'down', 'up', 'click']) {
+      const e = { ...event(type), openLinks: false };
+      expect(handleTextLinkPointer(e, link)).toBe(false);
+      expect(e.cursor).toBeUndefined();
+    }
+    expect(open).not.toHaveBeenCalled();
+  });
+
   it('shows a pointer cursor while over a link, without opening it', () => {
     const open = stubWindow();
     const move = event('move');

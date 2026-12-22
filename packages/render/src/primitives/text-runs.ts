@@ -402,6 +402,8 @@ export interface TextLinkPointerEvent {
   readonly type: string;
   readonly button: number;
   cursor: string | undefined;
+  /** `false` in a chart whose links must not open (`config.untrusted`): links are plain text. */
+  readonly openLinks?: boolean;
 }
 
 /** Open a link like Plotly's SVG `<a>`: in `target` (default `_blank`), without an opener. */
@@ -416,7 +418,9 @@ export function openTextLink(link: TextLink): void {
  * (`false` without a link, and for `wheel` and `leave`).
  */
 export function handleTextLinkPointer(event: TextLinkPointerEvent, link: TextLink | null): boolean {
-  if (!link || event.type === 'wheel' || event.type === 'leave') return false;
+  if (!link || event.openLinks === false || event.type === 'wheel' || event.type === 'leave') {
+    return false;
+  }
   if (event.type === 'move') event.cursor = 'pointer';
   else if (event.type === 'click' && event.button === 0) openTextLink(link);
   return true;

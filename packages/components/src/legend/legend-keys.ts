@@ -171,10 +171,12 @@ interface LegendLike {
 }
 
 /** A title as plain text (markup dropped, whitespace collapsed). */
-function plain(text: unknown): string {
+/** @internal Exported for tests. */
+export function plain(text: unknown): string {
   return typeof text === 'string'
     ? text
-        .replace(/<[^>]*>/g, ' ')
+        // `[^<>]`, as rich text splits tags: `[^>]` rescans the rest of the text from every `<`.
+        .replace(/<[^<>]*>/g, ' ')
         .replace(/\s+/g, ' ')
         .trim()
     : '';

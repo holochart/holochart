@@ -132,15 +132,18 @@ needs a major). While deprecated:
 
 | Item                  | Value                                                                    |
 | --------------------- | ------------------------------------------------------------------------ |
-| Peer range            | `>=0.180.0 <0.187.0`                                                     |
+| Peer range            | `>=0.180.0 <0.188.0`                                                     |
 | `@types/three`        | optional peer, same range (packages whose `.d.ts` exposes three's types) |
 | Minimum, tested in CI | `0.180.0` (`three (min)` job: typecheck + unit tests)                    |
-| Development version   | pnpm catalog `^0.186.0` (all other CI jobs, visual tests)                |
-| Latest, tested in CI  | newest release that passes pnpm `minimumReleaseAge` (`three (latest)`)   |
+| Development version   | pnpm catalog `^0.187.0` (all other CI jobs, visual tests)                |
+| Latest, tested in CI  | newest release at least a week old, installed exactly (`three (latest)`) |
 
 - The CI `three` jobs override the pnpm catalog in the runner only
   (`.github/workflows/ci.yml`); `three (latest)` is a canary that reports but doesn't fail the
-  workflow. Visual tests run only on the catalog version.
+  workflow. Visual tests run only on the catalog version. `three (latest)` pins an exact version
+  (`tests/three/newest.ts`): pnpm keeps a locked version that satisfies a range, so a range once
+  tested 0.186 for weeks after 0.187 shipped. The job prints what it installed and fails if pnpm
+  installed anything else.
 - The lower bound is raised on purpose (a minor release, noted in the changelog) when we need a
   newer API, to a three.js release at least 3 months old.
 - The upper bound is the next three minor after the newest one CI has tested (three is `0.x`, so
