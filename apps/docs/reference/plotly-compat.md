@@ -53,55 +53,55 @@ Holochart also has trace types that plotly.js does not: [`bar3d`](/reference/bar
 
 ## Trace types
 
-| Plotly trace type    | Status  | Supported | Partial | Missing | Notes                                                                     |
-| -------------------- | ------- | --------- | ------- | ------- | ------------------------------------------------------------------------- |
-| `bar`                | Partial | 184 (80%) | 11      | 36      | [Attributes](/reference/bar)                                              |
-| `barpolar`           | Partial | 136 (87%) | 2       | 19      | [Attributes](/reference/barpolar)                                         |
-| `box`                | Partial | 81 (77%)  | 0       | 24      | [Attributes](/reference/box)                                              |
-| `candlestick`        | Partial | 53 (80%)  | 0       | 13      | [Attributes](/reference/candlestick)                                      |
-| `carpet`             | Missing |           |         |         | No carpet axes.                                                           |
-| `choropleth`         | Partial | 110 (85%) | 2       | 18      | [Attributes](/reference/choropleth). Needs `import '@mk7s/holochart/geo'` |
-| `choroplethmap`      | Partial | 103 (79%) | 3       | 24      | [Attributes](/reference/choroplethmap)                                    |
-| `cone`               | Partial | 125 (86%) | 2       | 18      | [Attributes](/reference/cone)                                             |
-| `contour`            | Partial | 155 (85%) | 2       | 25      | [Attributes](/reference/contour)                                          |
-| `contourcarpet`      | Missing |           |         |         | No carpet axes.                                                           |
-| `densitymap`         | Partial | 100 (80%) | 2       | 23      | [Attributes](/reference/densitymap)                                       |
-| `funnel`             | Partial | 150 (77%) | 11      | 33      | [Attributes](/reference/funnel)                                           |
-| `funnelarea`         | Partial | 62 (64%)  | 9       | 26      | [Attributes](/reference/funnelarea)                                       |
-| `heatmap`            | Partial | 132 (83%) | 2       | 25      | [Attributes](/reference/heatmap)                                          |
-| `histogram`          | Partial | 196 (84%) | 2       | 36      | [Attributes](/reference/histogram)                                        |
-| `histogram2d`        | Partial | 130 (83%) | 2       | 25      | [Attributes](/reference/histogram2d)                                      |
-| `histogram2dcontour` | Partial | 152 (85%) | 2       | 25      | [Attributes](/reference/histogram2dcontour)                               |
-| `icicle`             | Partial | 139 (74%) | 14      | 36      | [Attributes](/reference/icicle)                                           |
-| `image`              | Partial | 41 (77%)  | 0       | 12      | [Attributes](/reference/image)                                            |
-| `indicator`          | Partial | 105 (83%) | 1       | 21      | [Attributes](/reference/indicator)                                        |
-| `isosurface`         | Partial | 142 (86%) | 2       | 21      | [Attributes](/reference/isosurface)                                       |
-| `mesh3d`             | Partial | 130 (85%) | 2       | 21      | [Attributes](/reference/mesh3d)                                           |
-| `ohlc`               | Partial | 54 (81%)  | 0       | 13      | [Attributes](/reference/ohlc)                                             |
-| `parcats`            | Partial | 113 (84%) | 2       | 19      | [Attributes](/reference/parcats)                                          |
-| `parcoords`          | Partial | 122 (85%) | 2       | 20      | [Attributes](/reference/parcoords)                                        |
-| `pie`                | Partial | 65 (59%)  | 15      | 31      | [Attributes](/reference/pie)                                              |
-| `quiver`             | Missing |           |         |         |                                                                           |
-| `sankey`             | Partial | 68 (58%)  | 2       | 47      | [Attributes](/reference/sankey)                                           |
-| `scatter`            | Partial | 193 (81%) | 9       | 37      | [Attributes](/reference/scatter)                                          |
-| `scatter3d`          | Partial | 248 (87%) | 9       | 29      | [Attributes](/reference/scatter3d)                                        |
-| `scattercarpet`      | Missing |           |         |         | No carpet axes.                                                           |
-| `scattergeo`         | Partial | 147 (83%) | 4       | 26      | [Attributes](/reference/scattergeo). Needs `import '@mk7s/holochart/geo'` |
-| `scattergl`          | Partial | 178 (86%) | 4       | 24      | [Attributes](/reference/scatter). Alias of `scatter`                      |
-| `scattermap`         | Partial | 125 (79%) | 3       | 31      | [Attributes](/reference/scattermap)                                       |
-| `scatterpolar`       | Partial | 151 (82%) | 4       | 29      | [Attributes](/reference/scatterpolar)                                     |
-| `scatterpolargl`     | Partial | 145 (85%) | 5       | 20      | [Attributes](/reference/scatterpolar). Alias of `scatterpolar`            |
-| `scattersmith`       | Missing |           |         |         | No Smith charts (`layout.smith`).                                         |
-| `scatterternary`     | Missing |           |         |         | No ternary subplots (`layout.ternary`).                                   |
-| `splom`              | Partial | 136 (86%) | 2       | 20      | [Attributes](/reference/splom)                                            |
-| `streamtube`         | Partial | 126 (86%) | 3       | 18      | [Attributes](/reference/streamtube)                                       |
-| `sunburst`           | Partial | 131 (75%) | 11      | 32      | [Attributes](/reference/sunburst)                                         |
-| `surface`            | Partial | 155 (86%) | 4       | 21      | [Attributes](/reference/surface)                                          |
-| `table`              | Partial | 58 (75%)  | 0       | 19      | [Attributes](/reference/table)                                            |
-| `treemap`            | Partial | 145 (74%) | 14      | 36      | [Attributes](/reference/treemap)                                          |
-| `violin`             | Partial | 78 (83%)  | 0       | 16      | [Attributes](/reference/violin)                                           |
-| `volume`             | Partial | 143 (86%) | 2       | 21      | [Attributes](/reference/volume)                                           |
-| `waterfall`          | Partial | 80 (69%)  | 9       | 27      | [Attributes](/reference/waterfall)                                        |
+| Plotly trace type    | Status  | Supported | Partial | Missing | Notes                                                                        |
+| -------------------- | ------- | --------- | ------- | ------- | ---------------------------------------------------------------------------- |
+| `bar`                | Partial | 184 (80%) | 11      | 36      | [Attributes](/reference/bar)                                                 |
+| `barpolar`           | Partial | 136 (87%) | 2       | 19      | [Attributes](/reference/barpolar)                                            |
+| `box`                | Partial | 81 (77%)  | 0       | 24      | [Attributes](/reference/box)                                                 |
+| `candlestick`        | Partial | 53 (80%)  | 0       | 13      | [Attributes](/reference/candlestick)                                         |
+| `carpet`             | Missing |           |         |         | No carpet axes.                                                              |
+| `choropleth`         | Partial | 110 (85%) | 2       | 18      | [Attributes](/reference/choropleth). Needs `import '@mk7s/holochart/geo'`    |
+| `choroplethmap`      | Partial | 103 (79%) | 3       | 24      | [Attributes](/reference/choroplethmap). Needs `import '@mk7s/holochart/map'` |
+| `cone`               | Partial | 125 (86%) | 2       | 18      | [Attributes](/reference/cone)                                                |
+| `contour`            | Partial | 155 (85%) | 2       | 25      | [Attributes](/reference/contour)                                             |
+| `contourcarpet`      | Missing |           |         |         | No carpet axes.                                                              |
+| `densitymap`         | Partial | 100 (80%) | 2       | 23      | [Attributes](/reference/densitymap). Needs `import '@mk7s/holochart/map'`    |
+| `funnel`             | Partial | 150 (77%) | 11      | 33      | [Attributes](/reference/funnel)                                              |
+| `funnelarea`         | Partial | 62 (64%)  | 9       | 26      | [Attributes](/reference/funnelarea)                                          |
+| `heatmap`            | Partial | 132 (83%) | 2       | 25      | [Attributes](/reference/heatmap)                                             |
+| `histogram`          | Partial | 196 (84%) | 2       | 36      | [Attributes](/reference/histogram)                                           |
+| `histogram2d`        | Partial | 130 (83%) | 2       | 25      | [Attributes](/reference/histogram2d)                                         |
+| `histogram2dcontour` | Partial | 152 (85%) | 2       | 25      | [Attributes](/reference/histogram2dcontour)                                  |
+| `icicle`             | Partial | 139 (74%) | 14      | 36      | [Attributes](/reference/icicle)                                              |
+| `image`              | Partial | 41 (77%)  | 0       | 12      | [Attributes](/reference/image)                                               |
+| `indicator`          | Partial | 105 (83%) | 1       | 21      | [Attributes](/reference/indicator)                                           |
+| `isosurface`         | Partial | 142 (86%) | 2       | 21      | [Attributes](/reference/isosurface)                                          |
+| `mesh3d`             | Partial | 130 (85%) | 2       | 21      | [Attributes](/reference/mesh3d)                                              |
+| `ohlc`               | Partial | 54 (81%)  | 0       | 13      | [Attributes](/reference/ohlc)                                                |
+| `parcats`            | Partial | 113 (84%) | 2       | 19      | [Attributes](/reference/parcats)                                             |
+| `parcoords`          | Partial | 122 (85%) | 2       | 20      | [Attributes](/reference/parcoords)                                           |
+| `pie`                | Partial | 65 (59%)  | 15      | 31      | [Attributes](/reference/pie)                                                 |
+| `quiver`             | Missing |           |         |         |                                                                              |
+| `sankey`             | Partial | 68 (58%)  | 2       | 47      | [Attributes](/reference/sankey)                                              |
+| `scatter`            | Partial | 193 (81%) | 9       | 37      | [Attributes](/reference/scatter)                                             |
+| `scatter3d`          | Partial | 248 (87%) | 9       | 29      | [Attributes](/reference/scatter3d)                                           |
+| `scattercarpet`      | Missing |           |         |         | No carpet axes.                                                              |
+| `scattergeo`         | Partial | 147 (83%) | 4       | 26      | [Attributes](/reference/scattergeo). Needs `import '@mk7s/holochart/geo'`    |
+| `scattergl`          | Partial | 178 (86%) | 4       | 24      | [Attributes](/reference/scatter). Alias of `scatter`                         |
+| `scattermap`         | Partial | 125 (79%) | 3       | 31      | [Attributes](/reference/scattermap). Needs `import '@mk7s/holochart/map'`    |
+| `scatterpolar`       | Partial | 151 (82%) | 4       | 29      | [Attributes](/reference/scatterpolar)                                        |
+| `scatterpolargl`     | Partial | 145 (85%) | 5       | 20      | [Attributes](/reference/scatterpolar). Alias of `scatterpolar`               |
+| `scattersmith`       | Missing |           |         |         | No Smith charts (`layout.smith`).                                            |
+| `scatterternary`     | Missing |           |         |         | No ternary subplots (`layout.ternary`).                                      |
+| `splom`              | Partial | 136 (86%) | 2       | 20      | [Attributes](/reference/splom)                                               |
+| `streamtube`         | Partial | 126 (86%) | 3       | 18      | [Attributes](/reference/streamtube)                                          |
+| `sunburst`           | Partial | 131 (75%) | 11      | 32      | [Attributes](/reference/sunburst)                                            |
+| `surface`            | Partial | 155 (86%) | 4       | 21      | [Attributes](/reference/surface)                                             |
+| `table`              | Partial | 58 (75%)  | 0       | 19      | [Attributes](/reference/table)                                               |
+| `treemap`            | Partial | 145 (74%) | 14      | 36      | [Attributes](/reference/treemap)                                             |
+| `violin`             | Partial | 78 (83%)  | 0       | 16      | [Attributes](/reference/violin)                                              |
+| `volume`             | Partial | 143 (86%) | 2       | 21      | [Attributes](/reference/volume)                                              |
+| `waterfall`          | Partial | 80 (69%)  | 9       | 27      | [Attributes](/reference/waterfall)                                           |
 
 The numbers count attributes of the Plotly trace type.
 
@@ -488,7 +488,7 @@ Missing: `textfont.shadow`, `xhoverformat`, `yhoverformat`
 | `hoversubplots`          | Missing   | 0         | 0       | 1       |                                            |
 | `images`                 | Supported | 15        | 0       | 0       |                                            |
 | `legend`                 | Partial   | 53        | 0       | 3       |                                            |
-| `map`                    | Partial   | 42        | 0       | 2       |                                            |
+| `map`                    | Partial   | 42        | 0       | 2       | Needs `import '@mk7s/holochart/map'`       |
 | `margin`                 | Supported | 6         | 0       | 0       |                                            |
 | `meta`                   | Supported | 1         | 0       | 0       |                                            |
 | `minreducedheight`       | Missing   | 0         | 0       | 1       |                                            |

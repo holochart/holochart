@@ -6,8 +6,9 @@ You describe a chart as plain JSON (`{ data, layout, config }`) with Plotly's at
 semantics, and Holochart draws it with one three.js/WebGL2 pipeline. There is no SVG/WebGL split:
 markers, lines, bars and cells are instanced GPU primitives, never one object per data point, and
 2D is a special case of 3D, so a 2D chart can be extruded, tilted and animated with the same
-axes, legends, hover and themes. Every Plotly chart family is covered: basic, statistical,
-scientific, financial, hierarchical and 3D, plus an Express API for tabular data.
+axes, legends, hover and themes. It covers Plotly's basic, statistical, scientific, financial,
+hierarchical, map and 3D charts, plus an Express API for tabular data. Six Plotly trace types are
+missing: `scatterternary`, `scattersmith`, `carpet`, `scattercarpet`, `contourcarpet` and `quiver`.
 
 [Why Holochart][why] compares it with plotly.js, d3, Chart.js and ECharts, says when to use
 something else, and links to a [benchmark against plotly.js and d3](docs/perf/comparison.md).
@@ -64,9 +65,9 @@ so pages without 3D charts don't download it:
 
 ```html
 <div id="chart" style="width: 640px; height: 400px"></div>
-<script src="https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1/dist/holochart.iife.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1.0-alpha.0/dist/holochart.iife.min.js"></script>
 <!-- Optional: 3D scenes and traces. Same version, after the main script. -->
-<script src="https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1/dist/holochart-3d.iife.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1.0-alpha.0/dist/holochart-3d.iife.min.js"></script>
 <script>
   Holochart.newPlot(document.getElementById('chart'), [
     {
@@ -81,8 +82,8 @@ so pages without 3D charts don't download it:
 </script>
 ```
 
-These URLs work once the package is published. jsDelivr version ranges such as `@0.1` skip
-pre-releases, so during the alpha pin the exact version (for example `@0.1.0-alpha.0`). See
+jsDelivr version ranges such as `@0.1` skip pre-releases, so pin the exact version during the
+alpha, as above. See
 [Installation][installation] for the trade-offs of the script-tag build.
 
 ## Python notebooks

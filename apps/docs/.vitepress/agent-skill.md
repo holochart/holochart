@@ -86,7 +86,8 @@ carry over (`scattergl` becomes `scatter`, unsupported attributes are listed).
 ## Common mistakes
 
 - `scattergl` or `scatterpolargl`: use `scatter` and `scatterpolar`; every trace is GPU-drawn.
-- Tile maps (`scattermap`, `scattermapbox`, `choroplethmap`, `densitymap`): not supported; use
+- Tile maps (`scattermap`, `choroplethmap`, `densitymap`) without their add-on: in code they need
+  `import '@mk7s/holochart/map'` and `maplibre-gl`. For a map without streets or imagery, use
   `scattergeo` or `choropleth`.
 - A log axis with zero or negative values, a category axis of numeric strings, a fixed `range`
   that hides every point, `opacity: 0`, or a pie with negative values: valid, but the chart shows

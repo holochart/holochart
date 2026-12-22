@@ -36,9 +36,11 @@ in JSON or TypeScript, a `createChart` call, or a Plotly figure to move to Holoc
   Plotly's look.
 - Python: `holochart-py` displays Plotly figures in Jupyter through the `holochart` renderer
   (`pio.renderers.default = "holochart"`) or `HolochartWidget(fig)`.
-- Not supported yet: tile maps (`scattermap`, `choroplethmap`, `densitymap`), ternary, Smith and
-  carpet plots, `quiver`, LaTeX in text, non-Gregorian calendars. See the Plotly compatibility
-  page for attribute-level detail.
+- Maps are add-ons to the full bundle: `import '@mk7s/holochart/geo'` for `scattergeo` and
+  `choropleth`; `import '@mk7s/holochart/map'`, plus `maplibre-gl`, for the tile maps `scattermap`,
+  `choroplethmap` and `densitymap`.
+- Not supported yet: ternary, Smith and carpet plots, `quiver`, LaTeX in text, non-Gregorian
+  calendars. See the Plotly compatibility page for attribute-level detail.
 
 ## Make a chart: write, validate, look, describe
 
@@ -119,7 +121,8 @@ carry over (`scattergl` becomes `scatter`, unsupported attributes are listed).
 ## Common mistakes
 
 - `scattergl` or `scatterpolargl`: use `scatter` and `scatterpolar`; every trace is GPU-drawn.
-- Tile maps (`scattermap`, `scattermapbox`, `choroplethmap`, `densitymap`): not supported; use
+- Tile maps (`scattermap`, `choroplethmap`, `densitymap`) without their add-on: in code they need
+  `import '@mk7s/holochart/map'` and `maplibre-gl`. For a map without streets or imagery, use
   `scattergeo` or `choropleth`.
 - A log axis with zero or negative values, a category axis of numeric strings, a fixed `range`
   that hides every point, `opacity: 0`, or a pie with negative values: valid, but the chart shows

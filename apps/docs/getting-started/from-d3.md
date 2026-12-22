@@ -151,9 +151,10 @@ Be clear-eyed about these before switching:
   an editorial illustration with hand-placed annotations, is still a d3 job.
 - **An element per mark.** There is no `<circle>` to style with CSS, attach a listener to, or
   inspect in the devtools. Style points through the figure, and handle events on the chart.
-- **SVG output.** Holochart draws with WebGL2 and exports PNG, JPEG and WebP. If you need vector
-  output for print, or charts rendered on a server into an SVG string, d3 (or Plotly) is the
-  better fit today.
+- **SVG in the page.** Holochart draws on a canvas with WebGL2. It [exports SVG and
+  PDF](/guides/export#editable-svg), with 3D scenes, heatmaps and images embedded as pictures. On a
+  server, the headless exporter (`@mk7s/holochart-export`) needs a Chromium browser, where d3 writes an SVG string
+  with Node alone.
 - **Browsers without WebGL2.** There is no fallback; d3's SVG works everywhere.
 - **Total control of the animation.** `layout.transition` and frames cover the common cases. A
   custom choreography of enter, update and exit, staggered per element, is d3's strength.

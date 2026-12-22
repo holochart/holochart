@@ -89,8 +89,8 @@ For a Plotly renderer output, call `fig.show()` again to create another output, 
 
 ## Unsupported traces or attributes
 
-Check the [compatibility reference](/reference/plotly-compat). Geo, graph, chord and graph3d
-extensions are not included in these notebook IIFEs; tile-map traces are not implemented.
+Check the [compatibility reference](/reference/plotly-compat). The notebook builds leave out the
+geo, graph, chord, graph3d and tile-map add-ons.
 Accepted Plotly Figure input does not translate unsupported attributes. Try the small
 [first-chart notebook](/getting-started/python-jupyter) to separate a host problem from a
 figure compatibility problem.
