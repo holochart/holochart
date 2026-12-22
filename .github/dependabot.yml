@@ -27,9 +27,6 @@ updates:
       - dependency-name: '@playwright/test'
       - dependency-name: playwright
       - dependency-name: playwright-core
-      # render's picking/point-index-steps.ts adapts Flatbush 4.6.2 internals; 4.9 changed them and
-      # the builder never finished. Update that adaptation together with the version.
-      - dependency-name: flatbush
       # Vitest 5.1 is held at 5.0 until it is tried again (backlog LAND-5): the failures it had
       # are fixed, but nothing has run on it since.
       - dependency-name: vitest

@@ -49,8 +49,7 @@ Set by the owner on 2026-12-22: maintenance first, then what blocks the next alp
 1. [LAND-2](#land-2--keep-the-nightly-runs-green): green nightly runs.
 2. SPLIT-2: land PR #96, if it is still open.
 3. [LAND-4](#land-4--stop-this-from-happening-again): the pull request guardrails.
-4. [LAND-5](#land-5--move-to-vitest-51), [LAND-6](#land-6--flatbush-49) and
-   [LAND-7](#land-7--maplibre-after-611): the dependencies held back.
+4. [LAND-5](#land-5--move-to-vitest-51), [LAND-7](#land-7--maplibre-after-611): the dependencies held back.
 5. [REL-1](#rel-1--update-troika-three-text-to-054): troika-three-text 0.54.
 6. [DOCS-1](backlog-docs.md#docs-1--lead-with-smaller-imports) and
    [SHARE-1](#share-1--write-the-hosted-rendering-page): two short docs jobs.
@@ -138,22 +137,6 @@ two failures 5.1.2 had, and both are fixed: text is no longer typeset where ther
 to lift the Dependabot ignore, take 5.1 and see CI through, the `three` jobs included.
 
 **Done when** the pins are back to `^5.1` and CI passes.
-
-### LAND-6 — Flatbush 4.9
-
-**P2 · S · agent**
-
-`packages/render/src/picking/point-index-steps.ts` builds the point index step by step, so a large
-index can be prepared without blocking. It copies Flatbush 4.6.2's packing and partition code and
-writes to its private fields (`_boxes`, `_indices`, `_pos`). Flatbush 4.9 changed those, and the
-builder never finished (`point-index-steps.test.ts` hung CI on Dependabot #71). Flatbush is pinned
-to exactly 4.6.2 in the catalog, and Dependabot ignores it.
-
-Port the adaptation to the current Flatbush, or stop depending on its private fields: build the
-packed bytes in this file and hand them to `Flatbush.from`. Then lift the pin.
-
-**Done when** the pin is a range again and `point-index-steps.test.ts` passes on the latest
-Flatbush.
 
 ### LAND-7 — MapLibre after 6.11
 

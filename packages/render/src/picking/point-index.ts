@@ -62,8 +62,6 @@ export class PointIndex {
   /** Maps flatbush item id -> original index. Monotonically increasing by construction. */
   private ids: Uint32Array = new Uint32Array(0);
   private dirty = true;
-  private idsOwned = true;
-  private count = 0;
 
   // Query scratch state read by the preallocated filter closures below, so queries don't
   // allocate a fresh closure each call.
@@ -97,8 +95,6 @@ export class PointIndex {
         throw new RangeError('Prepared point index count does not match its tree');
       this.tree = tree;
       this.ids = prepared.ids;
-      this.idsOwned = false;
-      this.count = prepared.count;
       this.dirty = false;
     }
   }
@@ -111,7 +107,7 @@ export class PointIndex {
   /** Number of valid (finite) points indexed. Triggers a build if needed. */
   get size(): number {
     this.ensure();
-    return this.count;
+    return this.ids.length;
   }
 
   /**
@@ -127,16 +123,14 @@ export class PointIndex {
 
   /** Original index of the point closest to `(x, y)` within `maxDistance`, or -1 if none. */
   nearest(x: number, y: number, maxDistance = Infinity): number {
-    const tree = this.ensure();
-    if (!tree || Number.isNaN(x) || Number.isNaN(y)) return -1;
-    const hit = tree.neighbors(x, y, 1, maxDistance)[0];
-    return hit === undefined ? -1 : (this.ids[hit] as number);
+    return this.nearestK(x, y, 1, maxDistance)[0] ?? -1;
   }
 
   /** Original indices of up to `k` points closest to `(x, y)`, sorted by increasing distance. */
   nearestK(x: number, y: number, k: number, maxDistance = Infinity): number[] {
     const tree = this.ensure();
-    if (!tree || !(k >= 1) || Number.isNaN(x) || Number.isNaN(y)) return [];
+    // Flatbush finds nothing near a NaN position.
+    if (!tree || !(k >= 1)) return [];
     return this.mapIds(tree.neighbors(x, y, Math.floor(k), maxDistance));
   }
 
@@ -145,28 +139,33 @@ export class PointIndex {
    * order; edges are inclusive.
    */
   withinRect(x0: number, y0: number, x1: number, y1: number): number[] {
-    const tree = this.ensure();
-    if (!tree) return [];
-    const hits = tree.search(
-      Math.min(x0, x1),
-      Math.min(y0, y1),
-      Math.max(x0, x1),
-      Math.max(y0, y1),
-    );
-    return this.mapSorted(hits);
+    return this.mapSorted(this.searchRect(x0, y0, x1, y1));
   }
 
   /** Visit points in a rectangle without collecting or sorting the indices. @internal */
   visitRect(x0: number, y0: number, x1: number, y1: number, visit: (index: number) => void): void {
-    this.ensure()?.search(
-      Math.min(x0, x1),
-      Math.min(y0, y1),
-      Math.max(x0, x1),
-      Math.max(y0, y1),
-      (index) => {
-        visit(this.ids[index]!);
-        return false;
-      },
+    this.searchRect(x0, y0, x1, y1, (index) => {
+      visit(this.ids[index]!);
+      return false;
+    });
+  }
+
+  /** Flatbush ids in a rectangle whose corners may be given in any order. */
+  private searchRect(
+    x0: number,
+    y0: number,
+    x1: number,
+    y1: number,
+    filter?: Parameters<Flatbush['search']>[4],
+  ): number[] {
+    return (
+      this.ensure()?.search(
+        Math.min(x0, x1),
+        Math.min(y0, y1),
+        Math.max(x0, x1),
+        Math.max(y0, y1),
+        filter,
+      ) ?? []
     );
   }
 
@@ -217,34 +216,19 @@ export class PointIndex {
     if (!this.dirty) return this.tree;
     const { x, y } = this;
     const n = Math.min(x.length, y.length);
+    // A new array every time: an adopted index shares its ids with others.
+    const ids = new Uint32Array(n);
     let count = 0;
     for (let i = 0; i < n; i++) {
-      if (Number.isFinite(x[i]) && Number.isFinite(y[i])) count++;
+      if (Number.isFinite(x[i]) && Number.isFinite(y[i])) ids[count++] = i;
     }
-    this.count = count;
+    this.ids = count < n ? ids.slice(0, count) : ids;
     this.dirty = false;
-    if (count === 0) {
-      this.tree = null;
-      this.ids = new Uint32Array(0);
-      return null;
-    }
+    if (!count) return (this.tree = null);
     const tree = new Flatbush(count, this.nodeSize);
-    const ids =
-      this.idsOwned && count === n && this.ids.length === n ? this.ids : new Uint32Array(count);
-    let k = 0;
-    for (let i = 0; i < n; i++) {
-      const px = x[i] as number;
-      const py = y[i] as number;
-      if (Number.isFinite(px) && Number.isFinite(py)) {
-        tree.add(px, py, px, py);
-        ids[k++] = i;
-      }
-    }
+    for (let k = 0; k < count; k++) tree.add(x[ids[k]!]!, y[ids[k]!]!);
     tree.finish();
-    this.tree = tree;
-    this.ids = ids;
-    this.idsOwned = true;
-    return tree;
+    return (this.tree = tree);
   }
 
   private mapIds(hits: number[]): number[] {

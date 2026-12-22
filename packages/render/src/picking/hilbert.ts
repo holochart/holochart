@@ -17,6 +17,7 @@
  * TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
  * THIS SOFTWARE.
  */
+/** Position along the Hilbert curve (32 bits, unsigned) of a cell of a 65536 × 65536 grid. */
 export function hilbert(x: number, y: number): number {
   let a = x ^ y;
   let b = 0xffff ^ a;
@@ -56,6 +57,5 @@ export function hilbert(x: number, y: number): number {
   b = (b | (b << 2)) & 0x33333333;
   b = (b | (b << 1)) & 0x55555555;
 
-  // shift into signed SMI range for performance
-  return (((b << 1) | a) >>> 0) - 0x80000000;
+  return ((b << 1) | a) >>> 0;
 }
