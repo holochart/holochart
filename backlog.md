@@ -1,6 +1,7 @@
 # Holochart backlog
 
-The one list of open work. It replaces every earlier backlog; those are in
+The list of open work, except the docs site's, which is in
+[backlog-docs.md](backlog-docs.md). It replaces every earlier backlog; those are in
 [docs/legacy/](docs/legacy/README.md) for history and for the old story IDs cited in code and
 commits. Don't plan from them.
 
@@ -37,7 +38,8 @@ Rules, so this file doesn't drift the way the last ones did:
 2. Delete a story when it is merged to `main`. Git keeps the history; don't add progress notes here.
 3. "Done" means merged, CI green and the "Done when" line met. "Verified locally" is not done.
 4. Don't start a new epic while any P0 in LAND, REVIEW or REL is open.
-5. Don't create another backlog file. New work goes in an epic here.
+5. Don't create another backlog file. Work on the docs site goes in
+   [backlog-docs.md](backlog-docs.md); all other new work goes in an epic here.
 
 ## Order of work
 
@@ -750,13 +752,7 @@ run. Add the missing SDK dependency, publish the result, and write "Common mista
 
 ## Epic DOCS
 
-### DOCS-1 — Lead with smaller imports
-
-**P1 · S · agent** · Was: adversarial 3. README and `installation.md` start with the full bundle.
-
-### DOCS-2 — Versioned docs
-
-**P2 · M · agent, owner picks hosting** · Was: V2-I2. When there is a second version worth keeping.
+Moved to [backlog-docs.md](backlog-docs.md), DOCS-1 and DOCS-2 included.
 
 ---
 
