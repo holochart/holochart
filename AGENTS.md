@@ -129,6 +129,15 @@ is also added by name to `packages/holochart/src/exports-core.ts`, or to its fam
 (`exports-stats.ts`, `-sci`, `-finance`, `-hier`, `-express`, `-3d`). Then run
 `pnpm api:report` and read the diff. See [CONTRIBUTING.md § Public API](CONTRIBUTING.md#public-api-and-stability-tags).
 
+## Pull requests
+
+- **One story per pull request, against `main`.** Don't stack a branch on another unmerged branch:
+  wait for that one to merge, or pick a story that doesn't depend on it.
+- **Keep it small enough to review.** The `pull request size` check fails above 2,500 changed lines,
+  not counting generated files, lockfiles and baselines. Split the work, or ask the maintainer for
+  the `large-pr-ok` label. Don't add the label yourself. `node scripts/pr-size.ts` counts your
+  commits before you push.
+
 ## Several agents at once: waves and worktrees
 
 Work can run in waves of up to four agents. Items in one wave don't touch the same files; pick them

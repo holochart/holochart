@@ -338,7 +338,7 @@ tooling, sandbox, docs site) don't need one.
 
 ### Stacked PRs
 
-Prefer PRs against `main`. Stack a PR on another PR's branch only when it truly depends on
+Prefer PRs against `main`; coding agents don't stack at all ([AGENTS.md](AGENTS.md#pull-requests)). Stack a PR on another PR's branch only when it truly depends on
 unmerged work, and say so at the top of the description ("Stacked on #12").
 
 The repository has "Automatically delete head branches" turned on: when a PR merges, its branch is
@@ -369,6 +369,10 @@ Defined in `.github/workflows/ci.yml`:
 | `bundle smoke test` | Builds the IIFE and loads it in headless Chromium                             |
 | `bundle size`       | `pnpm size` budgets; report in the job summary and a PR comment               |
 | `docs build`        | Builds the docs site (`apps/docs`)                                            |
+
+`pull request size` (`.github/workflows/pr-size.yml`, not required yet) fails a PR that changes more
+than 2,500 lines, not counting generated files, lockfiles and baselines. A maintainer can allow one
+with the `large-pr-ok` label.
 
 Also run, not required yet: `three (min)` (typecheck + unit tests against the lowest supported
 three.js) and `three (latest)` (canary against the newest three.js; never fails the workflow).
