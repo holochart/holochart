@@ -137,14 +137,6 @@ approval: owner's call (REL stories).
   `true`. Before setting it, put `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in the `docs`
   and `docs-preview` environments (`docs/release/docs-hosting.md`, maintainer setup).
 
-### LAND-4 — Stop this from happening again
-
-**P1 · S · agent** · Was: adversarial 4, V3-AR4
-
-- A CI check that fails a PR over a set number of changed lines, not counting generated files and
-  baselines, with a label to override it.
-- A rule in `AGENTS.md`: agents open PRs against `main`, one story each, and don't stack branches.
-
 ### LAND-5 — Move to Vitest 5.1
 
 **P2 · S · agent**
@@ -552,6 +544,20 @@ Watch the hosted runs and tune it. Look into the playground's layout shift (0.73
 - A grid helper for dashboards, and delaying charts that start off-screen (V3-S4).
 - Measurements never taken: lasso over 1M points against 50 ms, large user GeoJSON, several maps on one
   page.
+
+### PERF-6 — Draw only the visible part of a detailed map
+
+**P1 · S · agent**
+
+At `resolution: 50` a map draws the outlines of the whole world, however small its range. Each map of the
+`geo/holes` example draws 60,000 to 107,000 line segments per layer and up to 80,000 filled triangles,
+every frame. In CI's software renderer that example takes 41 to 48 of the 60 seconds a visual test
+has, and on 2026-12-22 it timed out on #96. `geo/antimeridian` takes about 30.
+
+Skip what is outside the view, for example by drawing only the countries whose bounds meet it. Don't
+raise the timeout: the same work slows real pages down on weak GPUs.
+
+**Done when** `geo/holes` takes under 20 seconds in CI, with the same pixels.
 
 ---
 

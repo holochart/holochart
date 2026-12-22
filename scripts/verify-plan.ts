@@ -59,6 +59,11 @@ const GENERATED = [
   /^apps\/docs\/public\/gallery\//,
 ];
 
+/** Whether a file is written by a generator (AGENTS.md, "Files you must not edit by hand"). */
+export function isGenerated(file: string): boolean {
+  return GENERATED.some((pattern) => pattern.test(file));
+}
+
 /** The workspace a path belongs to (the longest matching directory). */
 export function workspaceOf(file: string, workspaces: readonly Workspace[]): Workspace | undefined {
   let best: Workspace | undefined;
@@ -218,7 +223,7 @@ export function planVerify(
         '`pnpm changeset` (CONTRIBUTING.md, "Changesets").',
     );
   }
-  const generated = files.filter((file) => GENERATED.some((pattern) => pattern.test(file)));
+  const generated = files.filter(isGenerated);
   if (generated.length > 0) {
     notes.push(
       `Generated files changed (${generated.length}, e.g. ${generated[0]}): they must come from ` +
