@@ -69,11 +69,23 @@ test.describe('sankey flow particles', () => {
     expect(a.count).toBeGreaterThan(0);
     const shotA = await canvasShot(page);
     await pause(page, 400);
-    const b = await sample(page);
+    let b = await sample(page);
     expect(b.time).toBeGreaterThan(a.time + 0.1);
-    // At 80 px/s, 0.4 s moves every particle by about 32 px along its link.
-    const moved = a.points.map(([x, y], i) => Math.hypot(b.points[i]![0] - x, b.points[i]![1] - y));
-    expect(moved.filter((d) => d > 5).length).toBeGreaterThan(moved.length / 2);
+    // At 80 px/s, 0.4 s moves every particle by about 32 px along its link. The sampled particles
+    // share a link, so all are back where they started after one trip along it (a few seconds,
+    // which a loaded machine can take between two samples): look again in that case.
+    await expect
+      .poll(
+        async () => {
+          const moved = a.points.filter(
+            ([x, y], i) => Math.hypot(b.points[i]![0] - x, b.points[i]![1] - y) > 5,
+          );
+          if (moved.length <= a.points.length / 2) b = await sample(page);
+          return moved.length;
+        },
+        { intervals: [150] },
+      )
+      .toBeGreaterThan(a.points.length / 2);
     expect((await canvasShot(page)).equals(shotA)).toBe(false);
   });
 

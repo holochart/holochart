@@ -84,6 +84,20 @@ export async function toPage(page: Page, x: number, y: number): Promise<{ x: num
   );
 }
 
+/**
+ * Like {@link toPage}, but the whole-pixel position a mouse reports there: the top left corner of
+ * the page pixel that holds the point. Firefox and WebKit round every pointer position; Chromium
+ * keeps fractions only for injected events. Use it where a single pixel matters.
+ */
+export async function toPagePixel(
+  page: Page,
+  x: number,
+  y: number,
+): Promise<{ x: number; y: number }> {
+  const p = await toPage(page, x, y);
+  return { x: Math.floor(p.x), y: Math.floor(p.y) };
+}
+
 /** The chart's events so far (and clear the log with `clear`). */
 export async function events(page: Page, clear = false): Promise<LoggedEvent[]> {
   return page.evaluate((reset) => {
@@ -145,7 +159,15 @@ export async function dragBetween(
   await page.mouse.move(from.x, from.y);
   await page.mouse.down();
   await page.mouse.move(to.x, to.y, { steps });
+  // Previews are drawn, and their events emitted, once per frame. A slow browser (WebKit in CI)
+  // can take the whole drag within one frame; a person's drag never ends that fast.
+  await nextFrame(page);
   await page.mouse.up();
+}
+
+/** Resolve once the page has run the animation frame callbacks requested before this call. */
+async function nextFrame(page: Page): Promise<void> {
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(resolve)));
 }
 
 /**

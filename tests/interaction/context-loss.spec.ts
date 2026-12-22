@@ -158,7 +158,15 @@ test('every chart draws the same frame after its context is lost and restored', 
       browserName === 'firefox' &&
       log.includes('WebGL warning: drawElementsInstanced: Depth texture comparison requests') &&
       log.includes('Filtering, but behavior is implementation-defined');
-    if (type === 'error' || (type === 'warning' && !depthComparisonWarning)) errors.push(log);
+    // three 0.187 allocates its environment cube maps before it draws their faces, and Firefox
+    // reports each level that it zeroes for that (F3).
+    const lazyCubeWarning =
+      browserName === 'firefox' &&
+      /WebGL warning: \w+: Tex image TEXTURE_CUBE_MAP_\w+ level \d+ is incurring lazy initialization/.test(
+        log,
+      );
+    const known = depthComparisonWarning || lazyCubeWarning;
+    if (type === 'error' || (type === 'warning' && !known)) errors.push(log);
   });
   await capture(page, 'before');
   await lose(page);

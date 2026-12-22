@@ -54,6 +54,7 @@ export class ObjectPickMaterial implements PickMaterialHandle {
         uPointSize: { value: 1 },
         uPointScale: { value: 1 },
         uAttenuate: { value: false },
+        uPickWindow: { value: 1 },
       });
     }
   }
@@ -70,6 +71,10 @@ export class ObjectPickMaterial implements PickMaterialHandle {
       material.uniforms.uPointSize!.value = (source.size ?? 1) * state.pixelRatio;
       // Three sizes attenuated points with the full renderer's CSS height.
       material.uniforms.uPointScale!.value = this.#canvasHeight() / 2;
+      material.uniforms.uPickWindow!.value = Math.max(
+        1,
+        Math.round(state.windowWidth * state.pixelRatio),
+      );
       material.uniforms.uAttenuate!.value = source.sizeAttenuation === true;
     }
   }

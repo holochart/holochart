@@ -7,6 +7,7 @@ import {
   openInteraction,
   ranges,
   toPage,
+  toPagePixel,
   waitForEvent,
   type LoggedEvent,
 } from './helpers.ts';
@@ -69,7 +70,7 @@ test('density hover reports the visible bin count and click selects its samples'
       });
     });
   });
-  const cluster = await toPage(page, 2.05, 47.1);
+  const cluster = await toPagePixel(page, 2.05, 47.1);
   await page.mouse.move(cluster.x, cluster.y);
   const hover = await waitForEvent(page, 'density-hover');
   expect(hover.payload).toEqual({ count: 2, pointNumbers: [0, 1] });
@@ -120,7 +121,7 @@ test('paged density hovers and selects GPU bins without a point index', async ({
     });
   });
   const label = page.locator('.holochart-hoverlabel').filter({ visible: true });
-  const first = await toPage(page, 0.05, 0.05);
+  const first = await toPagePixel(page, 0.05, 0.05);
   // A click can select a paged bin before there is a completed hover read.
   await page.mouse.click(first.x, first.y);
   const click = await waitForEvent(page, 'selected');
@@ -138,7 +139,7 @@ test('paged density hovers and selects GPU bins without a point index', async ({
     { curveNumber: 0, row: firstRow, column: firstColumn, count: 2 },
   ]);
 
-  const next = await toPage(page, 0.32, 0.32);
+  const next = await toPagePixel(page, 0.32, 0.32);
   await events(page, true);
   await page.mouse.move(next.x, next.y);
   const nextHover = await waitForEvent(page, 'paged-density-hover');
@@ -154,7 +155,7 @@ test('paged density hovers and selects GPU bins without a point index', async ({
 
   // Keep the bin away from an exact pixel edge where the GPU rounds the projection.
   await callChart(page, 'relayout', { 'xaxis.range': [0, 0.74], 'yaxis.range': [0, 0.74] });
-  const zoomed = await toPage(page, 0.05, 0.05);
+  const zoomed = await toPagePixel(page, 0.05, 0.05);
   await events(page, true);
   await page.mouse.move(zoomed.x, zoomed.y);
   const zoomHover = await waitForEvent(page, 'paged-density-hover');

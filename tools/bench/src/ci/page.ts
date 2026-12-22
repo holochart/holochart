@@ -80,8 +80,11 @@ window.__ciBench = {
           xaxis: chart.axes.get('x'),
           yaxis: chart.axes.get('y'),
         };
+        // Calc shares a Float64Array column as it is, in no time at all. Plain arrays, what most
+        // figures hold, make it convert the coordinates; the chart keeps its typed columns.
+        const plain = { ...chart.fullData[0]!, x: Array.from(x), y: Array.from(y) };
         await measure(count === 100_000 ? 'scatter.calc.100k' : 'scatter.calc.1m', () =>
-          scatter.calc!(chart!.fullData[0]!, context),
+          scatter.calc!(plain, context),
         );
         if (count === 100_000) {
           // Use the real defaults/axes of a histogram chart, not scatter defaults for its bin options.
