@@ -9,9 +9,9 @@ package has its own `AGENTS.md` with what it owns, its tests and its public-API 
 
 - **Node 22 or newer** (`.nvmrc` pins 22) and **pnpm 11** (`packageManager`: `pnpm@11.15.1`, via
   `corepack enable`). Setup: [CONTRIBUTING.md § Prerequisites](CONTRIBUTING.md#prerequisites-and-setup).
-- **The current plan** is [backlog.md](backlog.md), the only backlog. Read its rules before you
-  pick up work, and don't create another one. Files under `docs/legacy/` are history: don't take an
-  open checkbox there as work to do.
+- **The current plan** is [backlog.md](backlog.md), and [backlog-docs.md](backlog-docs.md) for the
+  docs site. Read the rules in backlog.md before you pick up work, and don't create another
+  backlog. Files under `docs/legacy/` are history: don't take an open checkbox there as work to do.
 - **How the code fits together:** [ARCHITECTURE.md](ARCHITECTURE.md) (figure model, pipeline,
   trace module contract, ADR index under `docs/adr/`).
 
@@ -160,5 +160,6 @@ worktree's files never show up in another checkout's checks or searches.
 
 - `pnpm verify` is green and you ran the browser suites it printed.
 - A changeset, updated API reports and baselines are committed with the change if it needs them.
-- The story in [backlog.md](backlog.md) is deleted if it is finished, or cut down to what is left.
+- The story in [backlog.md](backlog.md) or [backlog-docs.md](backlog-docs.md) is deleted if it is
+  finished, or cut down to what is left.
 - Commit messages and PR titles follow [Conventional Commits](CONTRIBUTING.md#branching-and-commits).

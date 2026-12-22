@@ -1,6 +1,7 @@
 # Holochart backlog
 
-The one list of open work. It replaces every earlier backlog; those are in
+The list of open work, except the docs site's, which is in
+[backlog-docs.md](backlog-docs.md). It replaces every earlier backlog; those are in
 [docs/legacy/](docs/legacy/README.md) for history and for the old story IDs cited in code and
 commits. Don't plan from them.
 
@@ -38,27 +39,27 @@ Rules, so this file doesn't drift the way the last ones did:
 3. "Done" means merged, CI green and the "Done when" line met. "Verified locally" is not done.
 4. Don't start a new epic while any P0 in LAND, REVIEW or REL is open, except where the order of
    work below says so.
-5. Don't create another backlog file. New work goes in an epic here.
+5. Don't create another backlog file. Work on the docs site goes in
+   [backlog-docs.md](backlog-docs.md); all other new work goes in an epic here.
 
 ## Order of work
 
 Set by the owner on 2026-12-22: maintenance first, then what blocks the next alpha.
 
 1. [LAND-2](#land-2--keep-the-nightly-runs-green): green nightly runs.
-2. [PROOF-1](#proof-1--correct-pages-that-are-wrong-today): pages that are wrong today.
-3. [SPLIT-2](#split-2--a-small-default-script-families-on-demand): land PR #96, which is open.
-4. [LAND-4](#land-4--stop-this-from-happening-again): the pull request guardrails.
-5. [LAND-5](#land-5--move-to-vitest-51), [LAND-6](#land-6--flatbush-49) and
+2. SPLIT-2: land PR #96, if it is still open.
+3. [LAND-4](#land-4--stop-this-from-happening-again): the pull request guardrails.
+4. [LAND-5](#land-5--move-to-vitest-51), [LAND-6](#land-6--flatbush-49) and
    [LAND-7](#land-7--maplibre-after-611): the dependencies held back.
-6. [REL-1](#rel-1--update-troika-three-text-to-054): troika-three-text 0.54.
-7. [DOCS-1](#docs-1--lead-with-smaller-imports) and
+5. [REL-1](#rel-1--update-troika-three-text-to-054): troika-three-text 0.54.
+6. [DOCS-1](backlog-docs.md#docs-1--lead-with-smaller-imports) and
    [SHARE-1](#share-1--write-the-hosted-rendering-page): two short docs jobs.
-8. [PERF-4](#perf-4--performance-gate-calibration): steadier performance gates.
-9. [REVIEW-8](#review-8--ci-tools-docs-and-repository-weight): CI, tools and repository weight.
-10. [REVIEW-3](#review-3--runtime-races-and-leaks) and
-    [REVIEW-4](#review-4--components-loaded-on-demand-and-editing), then the alpha
-    ([REL-2](#rel-2--claim-the-package-names), REL-3, REL-4 and REL-7).
-11. Everything else by priority. Framework wrappers ([FRAME](#epic-frame-framework-wrappers)) are
+7. [PERF-4](#perf-4--performance-gate-calibration): steadier performance gates.
+8. [REVIEW-8](#review-8--ci-tools-docs-and-repository-weight): CI, tools and repository weight.
+9. [REVIEW-3](#review-3--runtime-races-and-leaks) and
+   [REVIEW-4](#review-4--components-loaded-on-demand-and-editing), then the alpha
+   ([REL-2](#rel-2--claim-the-package-names), REL-3, REL-4 and REL-7).
+10. Everything else by priority. Framework wrappers ([FRAME](#epic-frame-framework-wrappers)) are
     deferred.
 
 Owner stories don't wait for their turn: REL-2, REL-7 and PROOF-2 can be done at any time.
@@ -760,13 +761,7 @@ run. Add the missing SDK dependency, publish the result, and write "Common mista
 
 ## Epic DOCS
 
-### DOCS-1 — Lead with smaller imports
-
-**P1 · S · agent** · Was: adversarial 3. README and `installation.md` start with the full bundle.
-
-### DOCS-2 — Versioned docs
-
-**P2 · M · agent, owner picks hosting** · Was: V2-I2. When there is a second version worth keeping.
+Moved to [backlog-docs.md](backlog-docs.md), DOCS-1 and DOCS-2 included.
 
 ---
 
