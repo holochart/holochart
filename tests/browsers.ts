@@ -43,6 +43,10 @@ export function browserProject(
             // under `xvfb-run`, where it draws with Mesa's llvmpipe.
             'webgl.force-enabled': true,
             'webgl.disabled': false,
+            // Firefox stops logging a context's WebGL warnings after 32 of them, and says so in one
+            // more warning. three.js can use those up on harmless ones (F3 in
+            // docs/release/browser-support.md), which would hide any other from the specs.
+            'webgl.max-warnings-per-context': 1000,
           },
         },
       },

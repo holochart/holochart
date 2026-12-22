@@ -148,7 +148,8 @@ WebGL warning: generateMipmap: Tex image TEXTURE_CUBE_MAP_POSITIVE_X level 0 is 
 ```
 
 The scene draws correctly, before and after a context restore. Same test as F2, which permits this
-warning.
+warning. Firefox logs only 32 WebGL warnings per context by default; `tests/browsers.ts` raises that
+limit, so that these don't hide others.
 
 **W1. Resolved in Playwright WebKit.** Range selector buttons now have an explicit `tabindex="0"`.
 The keyboard interaction test verifies that Tab reaches both buttons after the chart toolbar
