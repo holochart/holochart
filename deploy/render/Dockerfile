@@ -3,7 +3,9 @@ FROM mcr.microsoft.com/playwright:v1.65.1-noble AS build
 WORKDIR /app
 ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 TURBO_TELEMETRY_DISABLED=1
 COPY . .
-RUN corepack enable && pnpm install --frozen-lockfile --filter . --filter '@mk7s/holochart-export...' \
+# The image's Node has no Corepack. Install the pnpm that package.json pins.
+RUN npm install --global "$(node -p 'require("./package.json").packageManager')" \
+    && pnpm install --frozen-lockfile --filter . --filter '@mk7s/holochart-export...' \
     && pnpm exec turbo run build --filter=@mk7s/holochart \
     && rm -rf .turbo packages/*/.turbo
 

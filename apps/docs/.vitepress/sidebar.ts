@@ -112,6 +112,7 @@ export function buildSidebar(srcDir: string): DefaultTheme.Sidebar {
         'tile-maps',
         'sharing',
         'sharing-stats',
+        'hosted-rendering',
         'frameworks',
         'notebooks',
         'typescript',

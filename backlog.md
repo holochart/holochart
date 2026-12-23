@@ -49,8 +49,7 @@ Set by the owner on 2026-12-22: maintenance first, then what blocks the next alp
 1. [LAND-2](#land-2--keep-the-nightly-runs-green): green nightly runs.
 2. [LAND-7](#land-7--maplibre-after-611): the dependency held back.
 3. [REL-1](#rel-1--update-troika-three-text-to-054): troika-three-text 0.54.
-4. [DOCS-1](backlog-docs.md#docs-1--lead-with-smaller-imports) and
-   [SHARE-1](#share-1--write-the-hosted-rendering-page): two short docs jobs.
+4. [DOCS-1](backlog-docs.md#docs-1--lead-with-smaller-imports): a short docs job.
 5. [PERF-4](#perf-4--performance-gate-calibration): steadier performance gates.
 6. [REVIEW-8](#review-8--ci-tools-docs-and-repository-weight): CI, tools and repository weight.
 7. [REVIEW-3](#review-3--runtime-races-and-leaks) and
@@ -661,15 +660,12 @@ tests with Bootstrap and Bokeh variables, and a Binder image.
 Links that carry the whole chart need only the docs site (REL-7). Everything hosted waits for
 decision 4.
 
-### SHARE-1 — Write the hosted rendering page
-
-**P1 · S · agent** · Was: V4-R1, V4-R4. Every service response links to `/guides/hosted-rendering`,
-which was never written. Cover limits, settings and the one `docker run` line.
-
 ### SHARE-2 — Self-host container
 
 **P1 · S · agent builds, owner picks the registry** · Was: V4-R4, V2-D3. `deploy/render/Dockerfile`
-exists, but CI never builds it. Build and smoke-test it, then publish it.
+builds and serves every format (checked by hand on 2026-12-23, when its missing Corepack was fixed),
+but CI never builds it. Smoke-test it in CI, publish it, then replace the build step in
+`guides/hosted-rendering.md` with the published image. The image is 5 GB unpacked: look for savings.
 
 ### SHARE-3 — Policies for a hosted service
 
