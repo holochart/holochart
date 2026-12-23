@@ -13,6 +13,8 @@ declare global {
     __ciBench: {
       run(
         samples: number,
+        /** The cases to measure: all without it. */
+        only?: readonly CaseId[],
       ): Promise<{ renderer: string; cases: { id: CaseId; samples: number[] }[] }>;
     };
   }
@@ -20,7 +22,8 @@ declare global {
 const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 
 window.__ciBench = {
-  async run(samples) {
+  async run(samples, only) {
+    const wanted = (id: CaseId) => !only || only.includes(id);
     const host = document.getElementById('chart')!;
     const registry = createChartRegistry().register(scatter, histogram2d, axesComponent);
     const results: { id: CaseId; samples: number[] }[] = [];
@@ -31,6 +34,7 @@ window.__ciBench = {
       work: (i: number) => unknown | PromiseLike<unknown>,
       { warmup = 2, count = samples } = {},
     ) {
+      if (!wanted(id)) return;
       const values: number[] = [];
       for (let i = 0; i < count + warmup; i++) {
         await frame();
@@ -42,7 +46,12 @@ window.__ciBench = {
       results.push({ id, samples: values });
     }
     try {
-      for (const count of [100_000, 1_000_000]) {
+      const charts = [
+        { count: 100_000, ids: ['scatter.calc.100k', 'histogram2d.calc.100k'] },
+        { count: 1_000_000, ids: ['scatter.calc.1m', 'scatter.pan.1m', 'cartesian.layout.1m'] },
+      ] as const;
+      for (const { count, ids } of charts) {
+        if (!ids.some(wanted)) continue;
         const x = Float64Array.from({ length: count }, (_, i) => i % 1000);
         const y = Float64Array.from(
           { length: count },

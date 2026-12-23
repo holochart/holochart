@@ -46,16 +46,11 @@ Rules, so this file doesn't drift the way the last ones did:
 
 Set by the owner on 2026-12-22: maintenance first, then what blocks the next alpha.
 
-1. [LAND-2](#land-2--keep-the-nightly-runs-green): green nightly runs.
-2. [LAND-7](#land-7--maplibre-after-611): the dependency held back.
-3. [REL-1](#rel-1--update-troika-three-text-to-054): troika-three-text 0.54.
-4. [DOCS-1](backlog-docs.md#docs-1--lead-with-smaller-imports): a short docs job.
-5. [PERF-4](#perf-4--performance-gate-calibration): steadier performance gates.
-6. [REVIEW-8](#review-8--ci-tools-docs-and-repository-weight): CI, tools and repository weight.
-7. [REVIEW-3](#review-3--runtime-races-and-leaks) and
+1. [REVIEW-8](#review-8--ci-tools-docs-and-repository-weight): CI, tools and repository weight.
+2. [REVIEW-3](#review-3--runtime-races-and-leaks) and
    [REVIEW-4](#review-4--components-loaded-on-demand-and-editing), then the alpha
    ([REL-2](#rel-2--claim-the-package-names), REL-3, REL-4 and REL-7).
-8. Everything else by priority. Framework wrappers ([FRAME](#epic-frame-framework-wrappers)) are
+3. Everything else by priority. Framework wrappers ([FRAME](#epic-frame-framework-wrappers)) are
    deferred.
 
 Owner stories don't wait for their turn: REL-2, REL-7 and PROOF-2 can be done at any time.
@@ -109,34 +104,6 @@ deleted on 2026-12-16; the other folders under `~/.codex/worktrees/` belong to o
 ```sh
 cd ~/.codex/worktrees && sudo rm -rf docs-modebar-share element-lazy-start full-release-check shader-programs tile-map-export
 ```
-
-### LAND-2 — Keep the nightly runs green
-
-**P1 · S · agent** · Was: V2-A3, V2-J2, V2-J3
-
-"Browsers and leaks" failed every night from 2026-12-17 to 2026-12-22, on nine tests. Their causes
-are fixed, but Firefox and WebKit run only in that workflow, so the fixes for them are proven only
-when it passes. Close issue #85 then; #84 (property tests) has been green since 2026-12-19.
-
-Coverage margin is thin: components functions 80.5 of 80, branches 70.2 of 70.
-
-**Done when** both nightly workflows pass on `main`.
-
-### LAND-7 — MapLibre after 6.11
-
-**P2 · S · agent**
-
-MapLibre 6.11.2 ships `maplibre-gl.mjs` (149 kB gzipped) and `maplibre-gl-worker.mjs` (6 kB),
-which share `maplibre-gl-shared.mjs` (147 kB), so a page loads the shared code once. In 6.21.0
-(Dependabot #77) the two are self-contained: 302 kB and 150 kB, which duplicates about 150 kB. The
-headless MapLibre module that `packages/export` bundles went from 150 to 304 kB. Dependabot ignores
-`maplibre-gl` 6.12 and later.
-
-Find the release that changed the packaging and check whether upstream knows about it. Then either
-stay on the last version that shares the chunk, or move with a measured budget change, and lift the
-Dependabot rule.
-
-**Done when** the Dependabot rule is gone and the tile-map and headless MapLibre budgets hold.
 
 ---
 
@@ -272,28 +239,20 @@ Workflow permissions and secrets on pull requests, checks that can't fail, raise
 changesets that miss a user-facing or breaking change. Decide what should not be in git: raw
 benchmark output under `docs/perf/`, and the root `icon.jpg`.
 
+Coverage margin is thin: components functions 80.5 of 80, branches 70.2 of 70.
+
+`shared-viewer.spec.ts` "a private figure copies a standalone web component" can fail with "Response has
+been disposed" (once, 2026-12-23): its route handler still reads an asset when the test ends. Finish or
+drop the open routes there (`context.unrouteAll`).
+
+`share.spec.ts` "the interactive gallery globe restores" failed once in `three (latest)` on
+2026-12-23 (the drag never reached `layout.geo`), then passed 190 local repeats, 130 of them
+under load. Cause unknown. If it fails again, log the pointer and `relayout` events, and look at
+`#commit` in `packages/traces-geo/src/geo/component.ts`, which hides a failed relayout.
+
 ---
 
 ## Epic REL: publish and leave alpha
-
-### REL-1 — Update troika-three-text to 0.54
-
-**P1 · S · agent** · Was: adversarial 11
-
-three.js 0.187 support and an honest `three (latest)` job landed without it. The port is on
-`wip/troika-054`: the `wrappedLines` patch applies to 0.54 as is.
-
-- 0.54 converts each label's color from sRGB to linear in the batched-text shader when three's
-  `ColorManagement` is on, so every label draws darker: 715 visual tests and a legend interaction test that
-  looks for a glyph's exact color failed. Holochart
-  can't turn color management off: three is the app's own copy. Patch the conversion out, or pass
-  linear colors, and confirm against the baselines.
-- `sync` now calls back with the error when a font can't be loaded. Reject on it in
-  `text.ts`'s `startSync`, or a blocked font leaves text missing with no warning (the branch has
-  this fix, its unit test and the `iife-text-csp.spec.ts` change).
-- Other 0.54 changes to check: per-range styles (`styleRanges`), renamed font labels (`user` →
-  `default`, `default` → `system`), `preloadFont`'s callback gaining `(info | null, error)`.
-- Size, measured locally: the text engine chunk grows 1.27 kB and the 2D IIFE about 1.2 kB.
 
 ### REL-2 — Claim the package names
 
@@ -477,11 +436,15 @@ pilots were mixed; don't repeat them. Also try `compileAsync` (gained 10 ms in a
 
 **P1 · S · agent** · Was: PL-M1, PL-M3
 
-The gate may be noisy: two identical builds differed by 84 to 169 ms against a limit of 50 ms plus 10%.
-Watch the hosted runs and tune it. Look into the playground's layout shift (0.737 in one run).
-If `page load (SwiftShader)` fails on noise again, compare CPU profiles of base and head first
-(`--cpu-profile script.line.desktop.first`). `histogram2d.calc.100k` has a 20% budget for measured
-noise (ledger in `tools/bench/src/ci/policy.ts`); narrow it if a steadier measurement is found.
+The calc and layout check now measures in turns and repeats a case before failing it
+([ci-benchmarks.md](docs/perf/ci-benchmarks.md#why-pages-and-not-samples)). What is left:
+
+- Watch it on hosted runners. If it stays steady, narrow the 20% budget of `histogram2d.calc.100k`
+  back to 10% (ledger in `tools/bench/src/ci/policy.ts`).
+- The page load gate may be noisy too: two identical builds differed by 84 to 169 ms against a limit
+  of 50 ms plus 10%. If `page load (SwiftShader)` fails on noise again, compare CPU profiles of base
+  and head first (`--cpu-profile script.line.desktop.first`).
+- Look into the playground's layout shift (0.737 in one run).
 
 ### PERF-5 — Later, after measuring
 
@@ -497,20 +460,6 @@ noise (ledger in `tools/bench/src/ci/policy.ts`); narrow it if a steadier measur
 - A grid helper for dashboards, and delaying charts that start off-screen (V3-S4).
 - Measurements never taken: lasso over 1M points against 50 ms, large user GeoJSON, several maps on one
   page.
-
-### PERF-6 — Draw only the visible part of a detailed map
-
-**P1 · S · agent**
-
-At `resolution: 50` a map draws the outlines of the whole world, however small its range. Each map of the
-`geo/holes` example draws 60,000 to 107,000 line segments per layer and up to 80,000 filled triangles,
-every frame. In CI's software renderer that example takes 41 to 48 of the 60 seconds a visual test
-has, and on 2026-12-22 it timed out on #96. `geo/antimeridian` takes about 30.
-
-Skip what is outside the view, for example by drawing only the countries whose bounds meet it. Don't
-raise the timeout: the same work slows real pages down on weak GPUs.
-
-**Done when** `geo/holes` takes under 20 seconds in CI, with the same pixels.
 
 ---
 
@@ -721,7 +670,7 @@ run. Add the missing SDK dependency, publish the result, and write "Common mista
 
 ## Epic DOCS
 
-Moved to [backlog-docs.md](backlog-docs.md), DOCS-1 and DOCS-2 included.
+Moved to [backlog-docs.md](backlog-docs.md), DOCS-2 included.
 
 ---
 

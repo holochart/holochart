@@ -540,7 +540,9 @@ test('the playground imports Plotly JSON and shares the converted chart with its
   );
   await page.getByRole('button', { name: 'Run figure' }).click();
   const report = page.getByRole('region', { name: 'Plotly import report' });
-  await expect(report).toContainText('scattergl → scatter');
+  // The converter loads on the first run: about 45 files, which take 4.5 to 7 s on a machine
+  // that also draws with software GL.
+  await expect(report).toContainText('scattergl → scatter', { timeout: 30_000 });
   await expect(report).toContainText('layout.mapbox');
   await report.getByText('Validation before conversion').click();
   await expect(report.locator('pre')).toContainText('"code": "unknown-attribute"');
