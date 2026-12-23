@@ -1,5 +1,5 @@
 /**
- * Minimal type declarations for troika-three-text 0.52 — only the surface the text primitive uses.
+ * Minimal type declarations for troika-three-text 0.54 — only the surface the text primitive uses.
  * The package ships `.d.ts` files but does not point to them from `package.json`, so TypeScript
  * cannot find them under `moduleResolution: bundler`.
  *
@@ -61,8 +61,11 @@ declare module 'troika-three-text' {
     depthOffset: number;
     clipRect: [number, number, number, number] | null;
     readonly textRenderInfo: TroikaTextRenderInfo | null;
-    /** Typeset asynchronously if any layout property changed; `callback` runs when done. */
-    sync(callback?: () => void): void;
+    /**
+     * Typeset asynchronously if any layout property changed; `callback` runs when done, with the
+     * error if typesetting failed (a font that could not be loaded, since 0.54).
+     */
+    sync(callback?: (error?: unknown) => void): void;
     hasOutline(): boolean;
     /** Disposes this instance's geometry (not its material). */
     dispose(): void;
@@ -92,6 +95,6 @@ declare module 'troika-three-text' {
 
   export function preloadFont(
     options: { font?: string | null; characters?: string | string[]; sdfGlyphSize?: number },
-    callback: (info: TroikaTextRenderInfo) => void,
+    callback: (info: TroikaTextRenderInfo | null, error?: unknown) => void,
   ): void;
 }

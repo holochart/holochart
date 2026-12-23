@@ -27,9 +27,8 @@
  * ## Colors
  *
  * Inputs are sRGB 0–1 RGBA like every primitive. troika's shader goes through three's output color
- * conversion, and `BatchedText` packs colors as bytes; {@link batchedColorChannel} compensates so
- * the rendered color matches the CSS color (≤ 1.5/255 per channel for sRGB ≥ 0.2; coarser near
- * black because troika packs 8-bit linear values).
+ * conversion, and `BatchedText` packs colors as sRGB bytes; {@link setBatchedColor} sets them so that
+ * the rendered color matches the CSS color.
  *
  * ## Fonts
  *
@@ -81,7 +80,6 @@ import {
   MeshBasicMaterial,
   Object3D,
   Quaternion,
-  SRGBColorSpace,
   Vector3,
   type Camera,
   type WebGLRenderer,
@@ -102,11 +100,11 @@ import {
 } from './text-fonts.ts';
 import {
   assignLabelSlots,
-  batchedColorChannel,
   clampAlpha,
   computeLabelPlacement,
   labelFontRequests,
   resolveTextLabelMembers,
+  setBatchedColor,
   TEXT_DEFAULT_FONT,
   worldPerPixel,
   type FontURLResolver,
@@ -297,6 +295,11 @@ const TYPESET_TIMEOUT = 10_000;
  * blocks this one too, and an update must not take {@link TYPESET_TIMEOUT} each time.
  */
 const TYPESET_STALLED_TIMEOUT = 250;
+/**
+ * The wait is counted in this many timers, one after the other, so a long task (a large draw)
+ * uses up one of them and not the whole wait: the finished text is still in the message queue then.
+ */
+const TYPESET_TICKS = 10;
 
 /** The last typesetting to end ran out of time (cleared when one finishes). */
 let typesettingStalled = false;
@@ -312,11 +315,17 @@ function boundTypesetting(typeset: Promise<unknown>): { done: Promise<void>; can
   let cancel: () => void = () => undefined;
   const done = new Promise<void>((resolve) => {
     const limit = typesettingStalled ? TYPESET_STALLED_TIMEOUT : TYPESET_TIMEOUT;
-    const timer = setTimeout(() => {
-      typesettingStalled = true;
-      reportStalledTypesetting();
-      resolve();
-    }, limit);
+    let left = TYPESET_TICKS;
+    let timer: ReturnType<typeof setTimeout>;
+    const tick = () => {
+      if (left-- > 0) timer = setTimeout(tick, limit / TYPESET_TICKS);
+      else {
+        typesettingStalled = true;
+        reportStalledTypesetting();
+        resolve();
+      }
+    };
+    tick();
     cancel = () => {
       clearTimeout(timer);
       resolve();
@@ -332,11 +341,22 @@ function boundTypesetting(typeset: Promise<unknown>): { done: Promise<void>; can
   return { done, cancel };
 }
 
-/** troika threw while typesetting (no `self` outside a page, a broken font): warn once per page. */
+/** What may have blocked typesetting, and what to do about it. */
+const TYPESET_HINT =
+  'The text worker or a font could not be loaded: a Content Security Policy that blocks ' +
+  'blob: scripts or fonts (call configureText({ useWorker: false }) before the first chart ' +
+  'to typeset without the worker; see also configureText({ defaultFontFaces })), or a ' +
+  'character the font lacks whose fallback font is fetched from a CDN that cannot be ' +
+  'reached (see configureText({ unicodeFontsURL }) and registerFont).';
+
+/**
+ * troika failed to typeset (no `self` outside a page, a font that could not be loaded): warn once
+ * per page.
+ */
 function reportFailedTypesetting(error: unknown): void {
   if (typesetFailureReported) return;
   typesetFailureReported = true;
-  console.warn('[holochart] text could not be typeset and may be missing:', error);
+  console.warn(`[holochart] text could not be typeset and may be missing. ${TYPESET_HINT}`, error);
 }
 
 function reportStalledTypesetting(): void {
@@ -344,11 +364,7 @@ function reportStalledTypesetting(): void {
   stallReported = true;
   console.warn(
     `[holochart] text was not typeset within ${TYPESET_TIMEOUT / 1000} s and may be missing. ` +
-      'The text worker or a font could not be loaded: a Content Security Policy that blocks ' +
-      'blob: scripts or fonts (call configureText({ useWorker: false }) before the first chart ' +
-      'to typeset without the worker; see also configureText({ defaultFontFaces })), or a ' +
-      'character the font lacks whose fallback font is fetched from a CDN that cannot be ' +
-      'reached (see configureText({ unicodeFontsURL }) and registerFont).',
+      TYPESET_HINT,
   );
 }
 
@@ -964,7 +980,10 @@ export class TextPrimitive implements Primitive<TextData> {
       );
       return Promise.resolve();
     }
-    const typeset = new Promise<void>((resolve) => batch.sync(resolve));
+    // troika passes the error when typesetting fails (a font that could not be loaded).
+    const typeset = new Promise<void>((resolve, reject) =>
+      batch.sync((error) => (error === undefined ? resolve() : reject(error))),
+    );
     void typeset.then(() => {
       // Before the disposed check: the glyphs this sync generated are in the shared atlas either
       // way, and other primitives' labels may be waiting for them.
@@ -1067,25 +1086,13 @@ function applyLayout(text: Text, r: ResolvedTextLabel): void {
 /** Colors, opacity, outline: read by BatchedText every frame, never re-typeset. */
 function applyPaint(member: Member, r: ResolvedTextLabel): void {
   const text = member.text;
-  const [cr, cg, cb, ca] = r.color;
-  member.color.setRGB(
-    batchedColorChannel(cr),
-    batchedColorChannel(cg),
-    batchedColorChannel(cb),
-    SRGBColorSpace,
-  );
-  text.fillOpacity = clampAlpha(ca);
+  setBatchedColor(member.color, r.color);
+  text.fillOpacity = clampAlpha(r.color[3]);
   const o = r.outline;
   if (o) {
-    const [or, og, ob, oa] = o.color;
-    member.outlineColor.setRGB(
-      batchedColorChannel(or),
-      batchedColorChannel(og),
-      batchedColorChannel(ob),
-      SRGBColorSpace,
-    );
+    setBatchedColor(member.outlineColor, o.color);
     text.outlineWidth = Math.max(0, o.width);
-    text.outlineOpacity = clampAlpha(oa);
+    text.outlineOpacity = clampAlpha(o.color[3]);
     text.outlineBlur = Math.max(0, o.blur ?? 0);
     text.outlineOffsetX = o.offsetX ?? 0;
     text.outlineOffsetY = o.offsetY ?? 0;

@@ -31,6 +31,8 @@ function freshState() {
     syncs: [] as (() => void)[],
     /** `sync` throws, as troika does where `self` is undefined (Node). */
     syncThrows: false,
+    /** `sync` calls back with this error, as troika 0.54 does when a font could not be loaded. */
+    syncError: undefined as unknown,
     /** `configureTextBuilder` calls and `Text` constructions, in order. */
     log: [] as string[],
     /** Default font faces whose load started, by file name. */
@@ -119,11 +121,11 @@ async function mockTroika(troika: MockState) {
     removeText(text: Text): void {
       this.members.delete(text);
     }
-    sync(callback?: () => void): void {
+    sync(callback?: (error?: unknown) => void): void {
       if (troika.syncThrows) throw new ReferenceError('self is not defined');
       troika.syncs.push(() => {
         for (const member of this.members) member.sync();
-        callback?.();
+        callback?.(troika.syncError);
       });
     }
   }
@@ -347,6 +349,22 @@ describe('TextPrimitive: lazy text engine (E21.5)', () => {
     expect(await settled(Promise.all([a.ready, b.ready]))).toBe(true);
     expect(warn).toHaveBeenCalledTimes(1);
     expect(String(warn.mock.calls[0]?.[0])).toMatch(/could not be typeset/);
+  });
+
+  it('warns once, with what to do, when troika reports a font it could not load', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    troika.syncError = new Error('font blocked');
+    open();
+    const a = mod.createTextPrimitive(context(), { labels: labels('a') });
+    const b = mod.createTextPrimitive(context(), { labels: labels('b') });
+    await vi.waitFor(() => expect(troika.syncs).toHaveLength(2));
+    finishSyncs();
+    expect(await settled(Promise.all([a.ready, b.ready]))).toBe(true);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0]?.[0])).toMatch(
+      /could not be typeset.*Content Security Policy/,
+    );
+    expect(warn.mock.calls[0]?.[1]).toEqual(new Error('font blocked'));
   });
 
   it('preloadTextFont and preloadTextEngine load the engine', async () => {
@@ -770,6 +788,23 @@ describe('TextPrimitive: typesetting that never finishes', () => {
     finishSyncs();
     await vi.advanceTimersByTimeAsync(0);
     expect(ready.settled).toBe(true);
+  });
+
+  it('does not count the time the page itself was blocked', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    open();
+    const text = mod.createTextPrimitive(context(), { labels: labels('a') });
+    await vi.waitFor(() => expect(troika.syncs).toHaveLength(1));
+    const ready = watch(text.ready);
+    // After a long draw the overdue timer runs first, and only then the worker's waiting message.
+    vi.advanceTimersToNextTimer();
+    await Promise.resolve();
+    expect(ready.settled).toBe(false);
+    finishSyncs();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(ready.settled).toBe(true);
+    expect(vi.getTimerCount()).toBe(0);
+    expect(warn).not.toHaveBeenCalled();
   });
 
   it('stops waiting when the primitive is disposed', async () => {
