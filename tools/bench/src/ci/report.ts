@@ -23,7 +23,10 @@ export interface Comparison {
 export function turns(round: number): readonly ('base' | 'head')[] {
   return round % 2 ? ['head', 'base'] : ['base', 'head'];
 }
-/** One report with the samples of several runs of the same checkout. */
+/**
+ * One report with the samples of several runs of the same checkout. The first run has every case;
+ * later ones may have measured only some again.
+ */
 export function pool(reports: readonly CiReport[]): CiReport {
   const [first, ...rest] = reports;
   if (!first) throw new Error('No performance reports to pool');
@@ -31,11 +34,9 @@ export function pool(reports: readonly CiReport[]): CiReport {
     ...first,
     cases: first.cases.map((c) => ({
       id: c.id,
-      samples: [first, ...rest].flatMap((r) => {
-        const same = r.cases.find((other) => other.id === c.id);
-        if (!same) throw new Error(`Missing benchmark case: ${c.id}`);
-        return same.samples;
-      }),
+      samples: [first, ...rest].flatMap(
+        (r) => r.cases.find((other) => other.id === c.id)?.samples ?? [],
+      ),
     })),
   };
 }
@@ -126,7 +127,7 @@ export function markdown(head: CiReport, comparisons: readonly Comparison[], rou
     '<!-- holochart-performance-report -->',
     '### SwiftShader performance',
     '',
-    `Commit: ${head.commit}. Medians in ms over ${rounds} ${rounds === 1 ? 'page' : 'pages'} per side, without warmups.`,
+    `Commit: ${head.commit}. Medians in ms, without warmups, after ${rounds} ${rounds === 1 ? 'round' : 'rounds'} (from the third on, only the cases over budget).`,
     '',
     '| Case | Base | Head | Change | Status |',
     '| --- | ---: | ---: | ---: | --- |',

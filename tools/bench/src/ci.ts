@@ -7,8 +7,8 @@
  *
  * With `--base-root` both checkouts are served at once and measured in turns, so a machine that
  * gets faster or slower meanwhile changes both sides alike. The same code differs by up to 20%
- * from one page to the next, so a case that looks too slow after `--rounds` is measured again, up
- * to `--max-rounds`, before it counts (docs/perf/ci-benchmarks.md has the numbers).
+ * from one page to the next, so a case that looks too slow after `--rounds` is measured again
+ * alone, up to `--max-rounds`, before it counts (docs/perf/ci-benchmarks.md has the numbers).
  */
 import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
@@ -25,6 +25,7 @@ import {
   type CiReport,
   type Comparison,
 } from './ci/report.ts';
+import type { CaseId } from './ci/policy.ts';
 
 const { values } = parseArgs({
   options: {
@@ -121,8 +122,13 @@ function serve(checkout: string, serverPort: number): Checkout {
   };
 }
 
-/** One run of every case in a new page. */
-async function measure(browser: Browser, { origin, root }: Checkout, commit: string) {
+/** One run of every case, or of those in `only`, in a new page. */
+async function measure(
+  browser: Browser,
+  { origin, root }: Checkout,
+  commit: string,
+  only?: CaseId[],
+) {
   const page = await browser.newPage({
     viewport: { width: 800, height: 600 },
     deviceScaleFactor: 1,
@@ -141,7 +147,10 @@ async function measure(browser: Browser, { origin, root }: Checkout, commit: str
   await page.waitForFunction(() => typeof window.__ciBench?.run === 'function', undefined, {
     timeout: 120_000,
   });
-  const result = await page.evaluate((n) => window.__ciBench.run(n), samples);
+  const result = await page.evaluate(([n, ids]) => window.__ciBench.run(n, ids), [
+    samples,
+    only,
+  ] as const);
   await page.close();
   if (!/swiftshader/i.test(result.renderer))
     throw new Error(`Expected SwiftShader, got ${result.renderer}`);
@@ -199,22 +208,22 @@ async function main() {
     let report: CiReport;
     let comparisons: Comparison[];
     let round = 0;
+    /** What an extra round measures. */
+    let again: CaseId[] | undefined;
     do {
       for (const side of base ? turns(round) : (['head'] as const)) {
         runs[side].push(
           side === 'base'
-            ? await measure(browser, base!, values['base-commit'])
-            : await measure(browser, head, values.commit),
+            ? await measure(browser, base!, values['base-commit'], again)
+            : await measure(browser, head, values.commit, again),
         );
       }
       round++;
       report = pool(runs.head);
       if (base) baseline = pool(runs.base);
       comparisons = compare(report, baseline);
-    } while (
-      round < rounds ||
-      (base && round < maxRounds && comparisons.some((c) => c.status === 'fail'))
-    );
+      if (round >= rounds) again = comparisons.filter((c) => c.status === 'fail').map((c) => c.id);
+    } while (!again || (base && round < maxRounds && again.length > 0));
     console.log(`Measured ${round} ${round === 1 ? 'round' : 'rounds'}`);
     if (base)
       write(values['base-out'], 'performance.json', `${JSON.stringify(baseline, null, 2)}\n`);

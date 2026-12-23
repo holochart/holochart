@@ -68,9 +68,10 @@ describe('same-machine performance comparison', () => {
     const slower = pool([report(25), report(26), report(25)]);
     expect(compare(slower, report(20)).every((c) => c.status === 'fail')).toBe(true);
     expect(() => pool([])).toThrow('No performance reports');
-    const partial = report();
-    partial.cases.pop();
-    expect(() => pool([report(), partial])).toThrow('Missing benchmark case');
+    // Extra rounds measure only the cases over budget.
+    const again = report();
+    again.cases.length = 1;
+    expect(pool([report(), again]).cases.map((c) => c.samples.length)).toEqual([10, 5, 5, 5, 5]);
   });
   it('fails at the budget of each case and flags sub-millisecond changes', () => {
     // 10% by default; histogram2d allows 20% (see BUDGET_CHANGES).

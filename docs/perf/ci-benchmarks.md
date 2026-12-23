@@ -12,7 +12,8 @@ An HTTP or module-load failure is reported before any regression verdict.
 
 Both checkouts are served at once and measured in turns: a round is one new page for each side, and
 the side that goes first alternates. Every comparison takes two rounds. While a case is over its
-budget the job adds rounds, up to eight, and only the medians of all of them decide. See
+budget the job measures that case again, up to eight rounds in all, and the median of them decides. A
+full page takes about two minutes on GitHub's runner, too long to repeat every case. See
 [Why pages and not samples](#why-pages-and-not-samples).
 
 The subset includes scatter calc at 100k and 1M points, 2D histogram calc at 100k, 1M-point pan,
