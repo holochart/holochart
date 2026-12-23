@@ -64,7 +64,6 @@ export default defineConfig({
       'tests/**/*.test.ts',
     ],
     environment: 'node',
-    passWithNoTests: true,
     // Keep transformed modules across test processes. CI restores this same directory.
     fsModuleCache: true,
     fsModuleCachePath: 'node_modules/.vitest-cache',

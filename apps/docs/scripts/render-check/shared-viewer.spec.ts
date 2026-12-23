@@ -25,6 +25,10 @@ async function openShare(page: Page) {
   await expect(page.getByRole('dialog', { name: 'Share chart' })).toBeVisible();
 }
 
+// A route handler can still be reading an asset when its test ends, and would then fail that test
+// with "Response has been disposed".
+test.afterEach(({ context }) => context.unrouteAll({ behavior: 'ignoreErrors' }));
+
 test('the shared route restores a private chart, stays isolated, and downloads PNG, SVG and PowerPoint', async ({
   page,
   baseURL,

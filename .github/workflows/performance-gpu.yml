@@ -20,7 +20,10 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: pnpm exec playwright install chromium
-      - run: |
+      - name: Measure on the hardware GPU
+        # `bash` sets pipefail: without it `tee` hides a failed benchmark.
+        shell: bash
+        run: |
           mkdir -p performance-results
           pnpm bench:gpu --runs 5 --profile --out performance-results --note "Scheduled trusted hardware GPU run" | tee performance-results/gpu-profile.log
       - name: Upload hardware measurements and profiles
@@ -35,3 +38,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           if [ -f performance-results/gpu-benchmarks.md ]; then cat performance-results/gpu-benchmarks.md >> "$GITHUB_STEP_SUMMARY"; fi
+
+  report-failure:
+    needs: gpu
+    if: ${{ failure() && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    permissions:
+      issues: write
+    uses: ./.github/workflows/nightly-failure.yml
+    with:
+      suite: Hardware GPU benchmarks

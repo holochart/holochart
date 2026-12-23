@@ -47,7 +47,7 @@ Rules, so this file doesn't drift the way the last ones did:
 Set by the owner on 2026-12-22: maintenance first, then what blocks the next alpha.
 
 1. [SHARE-1](#share-1--write-the-hosted-rendering-page): a short docs job.
-2. [REVIEW-8](#review-8--ci-tools-docs-and-repository-weight): CI, tools and repository weight.
+2. [REVIEW-8](#review-8--ci-tools-docs-and-repository-weight-reviewed-2026-12-23): what should not be in git.
 3. [REVIEW-3](#review-3--runtime-races-and-leaks) and
    [REVIEW-4](#review-4--components-loaded-on-demand-and-editing), then the alpha
    ([REL-2](#rel-2--claim-the-package-names), REL-3, REL-4 and REL-7).
@@ -232,19 +232,13 @@ or write; `<holo-chart>` connecting, disconnecting and changing figure while it 
 Two-way sync and its failure cases, binary transport, publishing from Python, and the Streamlit,
 Dash, marimo and Panel components, which CI doesn't test at all.
 
-### REVIEW-8 — CI, tools, docs and repository weight
+### REVIEW-8 — CI, tools, docs and repository weight (reviewed 2026-12-23)
 
-**P1 · M · agent** · `.github`, `tools/` (+19,700), `tests/`, `scripts/`, `apps/docs`
+**P1 · S · agent** · `docs/perf/`, `docs/site/`
 
-Workflow permissions and secrets on pull requests, checks that can't fail, raised size limits, and
-changesets that miss a user-facing or breaking change. Decide what should not be in git: raw
-benchmark output under `docs/perf/`, and the root `icon.jpg`.
-
-Coverage margin is thin: components functions 80.5 of 80, branches 70.2 of 70.
-
-`shared-viewer.spec.ts` "a private figure copies a standalone web component" can fail with "Response has
-been disposed" (once, 2026-12-23): its route handler still reads an asset when the test ends. Finish or
-drop the open routes there (`context.unrouteAll`).
+What is left: remove what the owner agrees should not be in git. Candidates: the raw benchmark output
+in the `docs/perf/*-2026-10-12/` folders (1.4 MB; their written results stay), the old screenshots in
+`docs/site/` (17 MB), and the unused root `icon.jpg`. No code reads them; Markdown links to some.
 
 `share.spec.ts` "the interactive gallery globe restores" failed once in `three (latest)` on
 2026-12-23 (the drag never reached `layout.geo`), then passed 190 local repeats, 130 of them

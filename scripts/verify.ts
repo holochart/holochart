@@ -135,7 +135,7 @@ function steps(plan: VerifyPlan): Step[] {
     out.push({
       label: 'unit tests related to the change',
       command: 'vitest',
-      args: ['run', '--changed', mergeBase],
+      args: ['run', '--passWithNoTests', '--changed', mergeBase],
     });
   }
   return out;

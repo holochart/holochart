@@ -299,6 +299,34 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
+  # Tile maps (packages/traces-map): camera, gestures, hover, selection, readiness and export against
+  # local tiles. Its harness is served from source by Vite, so nothing is built first.
+  maps:
+    name: tile maps
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+      options: --ipc=host
+    env:
+      CI: 'true'
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Tile-map tests (Chromium + SwiftShader)
+        run: pnpm test:maps
+      - name: Upload traces
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: maps-test-results
+          path: test-results/maps/
+          retention-days: 14
+          if-no-files-found: ignore
+
   bundle:
     name: bundle smoke test
     runs-on: ubuntu-latest
@@ -592,9 +620,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: performance-report
-          path: |
-            performance-results/
-            performance-base/
+          path: performance-results/
           retention-days: 90
           if-no-files-found: error
       - name: Performance summary

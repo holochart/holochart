@@ -69,3 +69,12 @@ jobs:
           path: ${{ runner.temp }}/holochart-agent-eval/
           if-no-files-found: ignore
           retention-days: 14
+
+  report-failure:
+    needs: references
+    if: ${{ failure() && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    permissions:
+      issues: write
+    uses: ./.github/workflows/nightly-failure.yml
+    with:
+      suite: Agent eval references

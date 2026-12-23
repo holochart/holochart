@@ -49,6 +49,12 @@ describe('planVerify', () => {
     expect(commands(['packages/render/src/primitives/markers.ts'])).toContain('pnpm test:visual');
   });
 
+  it('asks for the tile-map suite when the map package or the suite changed', () => {
+    expect(commands(['packages/traces-map/src/selection.ts'])).toContain('pnpm test:maps');
+    expect(commands(['tests/maps/tile-map.spec.ts'])).toContain('pnpm test:maps');
+    expect(commands(['packages/traces-map/src/selection.test.ts'])).not.toContain('pnpm test:maps');
+  });
+
   it('narrows the visual suite to the families and examples touched', () => {
     expect(
       commands(['packages/traces-stats/src/histogram/calc.ts', 'examples/box/notched.ts']),
