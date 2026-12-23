@@ -768,7 +768,6 @@ export function createChart(el: HTMLElement, figure?: FigureInput, options?: Cha
 
 export type { Plan } from './pipeline/types.ts';
 export { STACK_GROUPS } from './pipeline/calc.ts';
-export { figureExportSource } from './pipeline/export-source.ts';
 
 /** @internal Read the runtime state for image export or an explicit stream summary refresh. */
 export function exportChartState(chart: Chart): ChartState | undefined {

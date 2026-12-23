@@ -5,7 +5,6 @@ import type {
   TraceSlot,
   ComponentSlot,
   Plan,
-  Checkpoint,
   RunningPass,
   Waiter,
   InitialAxis,
@@ -67,8 +66,6 @@ export class ChartState {
   subplots = new Map<string, SubplotSlot>();
   components = new Map<string, ComponentSlot>();
   plan: Plan | null = null;
-  /** Where the chart was when `plan` was opened (it goes with the plan, see `restore`). */
-  declare before: Checkpoint | undefined;
   waiters: Waiter[] = [];
   declare layer: HoverLayer | undefined;
   declare fx: Interaction | undefined;
@@ -86,10 +83,8 @@ export class ChartState {
   altered: ReadonlySet<string> = new Set();
   /** Only suspended calc is interruptible; synchronous draw can queue follow-up passes. */
   running: RunningPass | null = null;
-  /** A failed draw retries every stage on the next successful update request. */
-  retryFull = false;
-  /** The failed draw had not re-created the renderer for its config change yet. */
-  retryRemount = false;
+  /** The plan of a failed draw: the next update request retries every stage. */
+  failed: Plan | null = null;
   scheduled = false;
   destroyed = false;
   declare unsubscribeFonts: (() => void) | undefined;

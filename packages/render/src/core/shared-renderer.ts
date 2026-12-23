@@ -14,7 +14,7 @@
 import type { RendererDriver, RendererFactory, RendererParameters } from './renderer-driver.ts';
 import { ownRendererTextures } from './texture-ownership.ts';
 import { disposeSafely } from './dispose.ts';
-import { ContextBudgetError, createBudgetedRenderer } from './context-budget.ts';
+import { contextsSpent, createBudgetedRenderer } from './context-budget.ts';
 
 /**
  * How many roots get a context of their own under `shared: 'auto'` before later ones share.
@@ -165,18 +165,12 @@ export function acquireSharedRenderer(
   if (!pool) pools.set(factory, (pool = new Map()));
   const key = `${parameters.antialias ? 1 : 0}|${parameters.powerPreference ?? 'default'}`;
   let shared = pool.get(key);
+  // No room for a context with these attributes: draw through one with others rather than not at
+  // all (the difference is antialiasing or the GPU chosen).
+  if (!shared && contextsSpent()) [shared] = pool.values();
   if (!shared) {
     const members = pool;
-    let allocation: ReturnType<typeof createBudgetedRenderer>;
-    try {
-      allocation = createBudgetedRenderer(factory, parameters, 'shared');
-    } catch (error) {
-      // No room for a context with these attributes: draw through one with others rather than not
-      // at all (the difference is antialiasing or the GPU chosen).
-      const [other] = pool.values();
-      if (error instanceof ContextBudgetError && other) return other;
-      throw error;
-    }
+    const allocation = createBudgetedRenderer(factory, parameters, 'shared');
     shared = new SharedRenderer(allocation.renderer, () => members.delete(key), allocation.release);
     pool.set(key, shared);
   }

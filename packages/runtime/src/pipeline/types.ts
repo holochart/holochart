@@ -70,6 +70,8 @@ export interface Plan {
   tween: boolean;
   /** Trace edits a transition writes in this run: style rules leave them alone (E8.5). */
   tweened?: ReadonlyMap<number, AttributeUpdate>;
+  /** Where the chart was when the plan was opened (see `restore`). */
+  before?: Checkpoint;
   /** Took over a run it interrupted, which may have left slots, views and axes half prepared. */
   resumed?: true;
 }
@@ -105,7 +107,6 @@ export interface RunningPass {
   readonly controller: AbortController;
   readonly waiters: Waiter[];
   readonly plan: Plan;
-  readonly before: Checkpoint | undefined;
   /** Suspended (calc, a lazy chunk): only then can a newer update interrupt it. */
   pending: boolean;
 }

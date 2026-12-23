@@ -71,7 +71,8 @@ import {
   summarizeStyle,
   type StyleSummary,
 } from './specialize.ts';
-import { HIDDEN_POSITION, rtcAxisOrigin, rtcEncodePositions, rtcOffset } from '../precision.ts';
+import { HIDDEN_POSITION, rtcAxisOrigin, rtcOffset } from '../precision.ts';
+import { rtcEncodePositions } from './encode-positions.ts';
 import { createSymbolTexture, resolveSymbol, SYMBOL_TEXTURE_KEY } from './symbols.ts';
 import {
   customImageCode,

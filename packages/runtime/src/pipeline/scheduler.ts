@@ -12,12 +12,13 @@ import { settle } from './settle.ts';
 
 export function schedule(runtime: ChartState, mutate: (plan: Plan) => void): Promise<Chart> {
   if (runtime.destroyed) return Promise.reject(destroyedError());
-  let plan = runtime.plan;
-  const opened = plan === null;
-  if (!plan) {
-    plan = runtime.plan = emptyPlan();
-    runtime.before = checkpoint(runtime);
-  }
+  // An update that overtakes a suspended run joins its batch, which was never drawn: the same
+  // events, config change and figure to return to.
+  const held = runtime.running?.pending ? runtime.running : undefined;
+  const opened = runtime.plan === null;
+  const plan = (runtime.plan ??= held?.plan ?? emptyPlan());
+  plan.before = held ? held.plan.before : (plan.before ?? checkpoint(runtime));
+  if (held && opened) plan.tween = false;
   try {
     mutate(plan);
   } catch (error) {
@@ -25,41 +26,27 @@ export function schedule(runtime: ChartState, mutate: (plan: Plan) => void): Pro
     // changed nothing. When no other call is pending, make sure of it, and leave no plan behind
     // (a pending plan without a scheduled run would keep `#settle` waiting for one).
     if (opened) {
-      const before = runtime.before;
       runtime.plan = null;
-      runtime.before = undefined;
-      restore(runtime, plan, before);
+      if (!held) restore(runtime, plan);
     }
     return Promise.reject(error);
   }
-  if (runtime.retryFull) {
+  if (runtime.failed) {
     plan.full = true;
-    plan.remount ||= runtime.retryRemount;
-    runtime.retryFull = runtime.retryRemount = false;
+    plan.remount ||= runtime.failed.remount;
+    runtime.failed = null;
   }
-  if (runtime.running?.pending) takeOver(runtime, plan, runtime.running);
+  if (held) {
+    cancelCalc(runtime);
+    if (!opened) plan.after.unshift(...held.plan.after);
+    // Slots and axes may have been prepared by the interrupted pass. Rebuild for the latest
+    // input even if the new edit alone would only need styling or a transform.
+    plan.full = plan.resumed = true;
+  }
   return new Promise<Chart>((resolve, reject) => {
     runtime.waiters.push({ resolve, reject });
     queueDrain(runtime);
   });
-}
-
-/** Interrupt the suspended run and make its unfinished work part of `plan`. */
-function takeOver(runtime: ChartState, plan: Plan, { plan: old, before }: RunningPass): void {
-  cancelCalc(runtime);
-  // Slots and axes may have been prepared by the interrupted pass. Rebuild for the latest
-  // input even if the new edit alone would only need styling or a transform.
-  plan.full = plan.resumed = true;
-  plan.remount ||= old.remount;
-  plan.resize ||= old.resize;
-  plan.selections ||= old.selections;
-  plan.selectionsEdited ||= old.selectionsEdited;
-  // Trace indices of the old plan only hold while no trace was added, removed or moved since.
-  if (!plan.structural) for (const i of old.inputSelection) plan.inputSelection.add(i);
-  for (const id of old.rangesAltered) plan.rangesAltered.add(id);
-  plan.after.unshift(...old.after);
-  // The interrupted edits were never drawn: they are accepted or taken back with these.
-  runtime.before = before;
 }
 
 function queueDrain(runtime: ChartState): void {
@@ -84,10 +71,8 @@ export function drain(runtime: ChartState): void {
     return;
   }
   const plan = runtime.plan;
-  const before = runtime.before;
   const waiters = runtime.waiters;
   runtime.plan = null;
-  runtime.before = undefined;
   runtime.waiters = [];
   if (runtime.destroyed || !plan) {
     for (const w of waiters) w.resolve(runtime.chart);
@@ -97,7 +82,6 @@ export function drain(runtime: ChartState): void {
     controller: new AbortController(),
     waiters,
     plan,
-    before,
     pending: false,
   };
   runtime.running = running;
@@ -106,10 +90,9 @@ export function drain(runtime: ChartState): void {
     runtime.running = null;
     // Strict mode rejected the figure, which happens before the run applies anything (nothing
     // else throws a `ValidationError`): the batch's edits are taken back.
-    if (error instanceof ValidationError) restore(runtime, plan, before);
+    if (error instanceof ValidationError) restore(runtime, plan);
     else {
-      runtime.retryFull = true;
-      runtime.retryRemount = plan.remount;
+      runtime.failed = plan;
       // Earlier traces may have finished calc but not reached plot when a later trace failed.
       // None of that partial batch is a committed frame; all slots must retry together.
       for (const slot of runtime.traces) if (slot) slot.hasCalc = false;
@@ -174,26 +157,23 @@ export function checkpoint(runtime: ChartState): Checkpoint {
 }
 
 /**
- * Return to `before`, where the chart was when the rejected `plan` was opened: the figure as it
+ * Return to `plan.before`, where the chart was when the rejected plan was opened: the figure as it
  * was, and the trace slots where they were. What the plan held besides its edits is done after
  * all: traces it had removed lost their views when they were removed and are drawn again, and a
  * resize or a font change batched with it still happens.
  */
-export function restore(runtime: ChartState, plan: Plan, before: Checkpoint | undefined): void {
+export function restore(runtime: ChartState, plan: Plan): void {
+  const { before, structural, resize, fonts, resumed } = plan;
   if (!before) return;
-  const config = runtime.figure.config;
   runtime.figure = before.figure;
   // Slots an interrupted pass made for its own edits may have drawn already.
-  const kept = new Set(before.traces);
-  for (const slot of runtime.traces) if (slot && !kept.has(slot)) disposeView(runtime, slot);
+  for (const slot of runtime.traces)
+    if (slot && !before.traces.includes(slot)) disposeView(runtime, slot);
   runtime.traces = before.traces;
-  const { structural, resize, fonts, resumed } = plan;
   if (runtime.destroyed || !(structural || resize || fonts || resumed)) return;
   schedule(runtime, (next) => {
-    if (resumed) {
-      next.full = true;
-      next.remount = config !== before.figure.config;
-    }
+    // The interrupted pass may have mounted the config taken back, too.
+    if (resumed) next.full = next.remount = true;
     next.structural = structural;
     next.resize = resize;
     next.fonts = fonts;

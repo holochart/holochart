@@ -1,8 +1,8 @@
 import { getIn } from '@mk7s/holochart-core';
 import type { PointerEventData } from '../events.ts';
-import { traceInsights } from '../a11y/describe.ts';
-import type { ChartInsights, ChartView, HoveredPoint } from '../a11y/insights.ts';
 import { loadTraceFacts } from '../a11y/features.ts';
+import { traceInsights } from '../a11y/trace-insights.ts';
+import type { ChartInsights, ChartView, HoveredPoint } from '../a11y/insights.ts';
 import { accessibleText, formatAxisValue, traceNameText } from '../a11y/text.ts';
 import { selectionOf } from './selection.ts';
 import type { ChartState } from './state.ts';

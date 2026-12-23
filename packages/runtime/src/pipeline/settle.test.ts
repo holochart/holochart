@@ -161,7 +161,6 @@ describe('text settling across pending calc', () => {
       controller: new AbortController(),
       waiters: [] as Waiter[],
       plan: emptyPlan(),
-      before: undefined,
       pending: true,
     };
     state.running = running;

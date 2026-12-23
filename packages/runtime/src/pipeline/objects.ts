@@ -129,10 +129,7 @@ export function addObject(
   };
   set.add(entry);
   if (placing) placing.placeObject(runtime, entry);
-  else
-    loadObjects().then(invalidate, (error: unknown) =>
-      console.warn('holochart: loading object placement failed', error),
-    );
+  else loadObjects().then(invalidate, console.warn);
   invalidate();
   return entry;
 }
