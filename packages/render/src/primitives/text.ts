@@ -295,6 +295,11 @@ const TYPESET_TIMEOUT = 10_000;
  * blocks this one too, and an update must not take {@link TYPESET_TIMEOUT} each time.
  */
 const TYPESET_STALLED_TIMEOUT = 250;
+/**
+ * The wait is counted in this many timers, one after the other, so a long task (a large draw)
+ * uses up one of them and not the whole wait: the finished text is still in the message queue then.
+ */
+const TYPESET_TICKS = 10;
 
 /** The last typesetting to end ran out of time (cleared when one finishes). */
 let typesettingStalled = false;
@@ -310,11 +315,17 @@ function boundTypesetting(typeset: Promise<unknown>): { done: Promise<void>; can
   let cancel: () => void = () => undefined;
   const done = new Promise<void>((resolve) => {
     const limit = typesettingStalled ? TYPESET_STALLED_TIMEOUT : TYPESET_TIMEOUT;
-    const timer = setTimeout(() => {
-      typesettingStalled = true;
-      reportStalledTypesetting();
-      resolve();
-    }, limit);
+    let left = TYPESET_TICKS;
+    let timer: ReturnType<typeof setTimeout>;
+    const tick = () => {
+      if (left-- > 0) timer = setTimeout(tick, limit / TYPESET_TICKS);
+      else {
+        typesettingStalled = true;
+        reportStalledTypesetting();
+        resolve();
+      }
+    };
+    tick();
     cancel = () => {
       clearTimeout(timer);
       resolve();

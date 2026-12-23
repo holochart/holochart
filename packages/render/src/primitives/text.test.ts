@@ -790,6 +790,23 @@ describe('TextPrimitive: typesetting that never finishes', () => {
     expect(ready.settled).toBe(true);
   });
 
+  it('does not count the time the page itself was blocked', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    open();
+    const text = mod.createTextPrimitive(context(), { labels: labels('a') });
+    await vi.waitFor(() => expect(troika.syncs).toHaveLength(1));
+    const ready = watch(text.ready);
+    // After a long draw the overdue timer runs first, and only then the worker's waiting message.
+    vi.advanceTimersToNextTimer();
+    await Promise.resolve();
+    expect(ready.settled).toBe(false);
+    finishSyncs();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(ready.settled).toBe(true);
+    expect(vi.getTimerCount()).toBe(0);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
   it('stops waiting when the primitive is disposed', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     open();
