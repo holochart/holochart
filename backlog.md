@@ -51,12 +51,11 @@ Set by the owner on 2026-12-22: maintenance first, then what blocks the next alp
 3. [REL-1](#rel-1--update-troika-three-text-to-054): troika-three-text 0.54.
 4. [DOCS-1](backlog-docs.md#docs-1--lead-with-smaller-imports) and
    [SHARE-1](#share-1--write-the-hosted-rendering-page): two short docs jobs.
-5. [PERF-4](#perf-4--performance-gate-calibration): steadier performance gates.
-6. [REVIEW-8](#review-8--ci-tools-docs-and-repository-weight): CI, tools and repository weight.
-7. [REVIEW-3](#review-3--runtime-races-and-leaks) and
+5. [REVIEW-8](#review-8--ci-tools-docs-and-repository-weight): CI, tools and repository weight.
+6. [REVIEW-3](#review-3--runtime-races-and-leaks) and
    [REVIEW-4](#review-4--components-loaded-on-demand-and-editing), then the alpha
    ([REL-2](#rel-2--claim-the-package-names), REL-3, REL-4 and REL-7).
-8. Everything else by priority. Framework wrappers ([FRAME](#epic-frame-framework-wrappers)) are
+7. Everything else by priority. Framework wrappers ([FRAME](#epic-frame-framework-wrappers)) are
    deferred.
 
 Owner stories don't wait for their turn: REL-2, REL-7 and PROOF-2 can be done at any time.
@@ -273,6 +272,11 @@ Workflow permissions and secrets on pull requests, checks that can't fail, raise
 changesets that miss a user-facing or breaking change. Decide what should not be in git: raw
 benchmark output under `docs/perf/`, and the root `icon.jpg`.
 
+`share.spec.ts` "the interactive gallery globe restores" failed once in `three (latest)` on
+2026-12-23 (the drag never reached `layout.geo`), then passed 190 local repeats, 130 of them
+under load. Cause unknown. If it fails again, log the pointer and `relayout` events, and look at
+`#commit` in `packages/traces-geo/src/geo/component.ts`, which hides a failed relayout.
+
 ---
 
 ## Epic REL: publish and leave alpha
@@ -478,11 +482,15 @@ pilots were mixed; don't repeat them. Also try `compileAsync` (gained 10 ms in a
 
 **P1 · S · agent** · Was: PL-M1, PL-M3
 
-The gate may be noisy: two identical builds differed by 84 to 169 ms against a limit of 50 ms plus 10%.
-Watch the hosted runs and tune it. Look into the playground's layout shift (0.737 in one run).
-If `page load (SwiftShader)` fails on noise again, compare CPU profiles of base and head first
-(`--cpu-profile script.line.desktop.first`). `histogram2d.calc.100k` has a 20% budget for measured
-noise (ledger in `tools/bench/src/ci/policy.ts`); narrow it if a steadier measurement is found.
+The calc and layout check now measures in turns and repeats a case before failing it
+([ci-benchmarks.md](docs/perf/ci-benchmarks.md#why-pages-and-not-samples)). What is left:
+
+- Watch it on hosted runners. If it stays steady, narrow the 20% budget of `histogram2d.calc.100k`
+  back to 10% (ledger in `tools/bench/src/ci/policy.ts`).
+- The page load gate may be noisy too: two identical builds differed by 84 to 169 ms against a limit
+  of 50 ms plus 10%. If `page load (SwiftShader)` fails on noise again, compare CPU profiles of base
+  and head first (`--cpu-profile script.line.desktop.first`).
+- Look into the playground's layout shift (0.737 in one run).
 
 ### PERF-5 — Later, after measuring
 

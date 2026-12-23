@@ -576,11 +576,14 @@ jobs:
           pnpm --dir .bench-base install --frozen-lockfile
           mkdir -p .bench-base/tools/bench/src/ci
           cp tools/bench/src/ci/* .bench-base/tools/bench/src/ci/
-          pnpm bench:ci --root "$GITHUB_WORKSPACE/.bench-base" --out performance-base --port 5742 --commit "${{ github.event.pull_request.base.sha }}"
-      - name: Measure head and check regression budgets
+      # Base and head are measured in turns; a case over its budget is measured again before it
+      # fails the job (docs/perf/ci-benchmarks.md).
+      - name: Measure base and head and check regression budgets
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          if [ -f performance-base/performance.json ]; then
-            pnpm bench:ci --out performance-results --commit "$GITHUB_SHA" --baseline performance-base/performance.json
+          if [ -d .bench-base ]; then
+            pnpm bench:ci --out performance-results --commit "$GITHUB_SHA" --base-root "$GITHUB_WORKSPACE/.bench-base" --base-commit "$BASE_SHA"
           else
             pnpm bench:ci --out performance-results --commit "$GITHUB_SHA"
           fi
