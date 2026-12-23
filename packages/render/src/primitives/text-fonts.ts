@@ -438,11 +438,10 @@ function createBuiltinFaces(faces: FontFamilyFaces | null): BuiltinFace[] {
         : { family: BUILTIN_FONT_CSS_FAMILY, ...full },
     );
   }
-  const out: BuiltinFace[] = [];
+  let out: BuiltinFace[] = [];
   const add = (url: string | undefined, weight: number, style: TextFontStyle): void => {
     if (typeof url !== 'string' || url.length === 0) return;
-    const i = out.findIndex((f) => f.weight === weight && f.style === style);
-    if (i >= 0) out.splice(i, 1);
+    out = out.filter((f) => f.weight !== weight || f.style !== style);
     out.push({ family: BUILTIN_FONT_CSS_FAMILY, weight, style, load: () => Promise.resolve(url) });
   };
   forEachFamilyFace(faces, add);
@@ -623,11 +622,10 @@ export function loadDefaultFontFaces(
 }
 
 /**
- * Load one built-in face (once; concurrent callers share the load). The work is in the lazy text
- * chunk (`text-font-load.ts`), which text needs anyway. Never rejects.
+ * Load one built-in face that has no URL yet (once; concurrent callers share the load). The work is
+ * in the lazy text chunk (`text-font-load.ts`), which text needs anyway. Never rejects.
  */
 function loadBuiltinFace(face: BuiltinFace): Promise<void> {
-  if (face.url) return Promise.resolve();
   const faces = currentFaces;
   face.failed = false;
   return (face.loading ??= import('./text-runtime.ts')

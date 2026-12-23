@@ -4,17 +4,17 @@ Plan E21.1 and §5 ("Size tracking"). Budgets are checked in CI by the `bundle s
 
 ## The default font's Latin subset (SPLIT-3, 2026-12-23)
 
-The regular face for ASCII labels (11.0 kB) now ships inside the text engine chunk and the script
+The regular face for plain Latin labels (11.4 kB) now ships inside the text engine chunk and the script
 build's core. Before its first label a page downloaded that face in full: an 86 kB chunk with a
 bundler, a 134 kB file with the script tag. Bold and italic have subsets of the same kind, and the
 four full faces serve text with other characters; all of them load on demand.
 
 | Entry                   | Before    | After     | Budget   |
 | ----------------------- | --------- | --------- | -------- |
-| script-tag core         | 542.34 kB | 554.81 kB | 556 kB   |
-| text engine (lazy)      | 44.35 kB  | 55.85 kB  | 57 kB    |
-| partial: core + scatter | 165.90 kB | 166.09 kB | 166.4 kB |
-| partial: core + geo     | 214.43 kB | 214.69 kB | 215 kB   |
+| script-tag core         | 542.34 kB | 555.19 kB | 556 kB   |
+| text engine (lazy)      | 44.35 kB  | 56.16 kB  | 57 kB    |
+| partial: core + scatter | 165.90 kB | 166.08 kB | 166.4 kB |
+| partial: core + geo     | 214.43 kB | 214.67 kB | 215 kB   |
 | SVG export (lazy)       | 9.36 kB   | 9.43 kB   | 9.5 kB   |
 
 ## First alpha CI calibration (2026-10-09)

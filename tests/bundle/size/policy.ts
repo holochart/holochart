@@ -1954,7 +1954,7 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     to: '556 kB',
     date: '2026-12-23',
     cause:
-      'SPLIT-3 puts the regular Latin subset of the default font (11.0 kB as a file) in the script, so a plain chart no longer fetches the 134 kB regular face. Measured 542.34 to 554.81 kB minified plus level-9 gzip. The first frame of nearly every chart needs this font, so loading it on demand would bring the request back.',
+      'SPLIT-3 puts the regular Latin subset of the default font (11.4 kB as a file) in the script, so a plain chart no longer fetches the 134 kB regular face. Measured 542.34 to 555.19 kB minified plus level-9 gzip. The first frame of nearly every chart needs this font, so loading it on demand would bring the request back.',
   },
   {
     id: 'text-engine-lazy',
@@ -1962,7 +1962,7 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     to: '57 kB',
     date: '2026-12-23',
     cause:
-      'SPLIT-3 ships the same regular Latin subset in the text engine chunk, instead of a separate 86 kB font chunk before the first label, with the table of the other faces and their loader. Measured 44.35 to 55.85 kB. The other subsets and the full faces are still separate chunks.',
+      'SPLIT-3 ships the same regular Latin subset in the text engine chunk, instead of a separate 86 kB font chunk before the first label, with the table of the other faces and their loader. Measured 44.35 to 56.16 kB. The other subsets and the full faces are still separate chunks.',
   },
   {
     id: 'partial-core-scatter',
@@ -1978,7 +1978,7 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     to: '215 kB',
     date: '2026-12-23',
     cause:
-      'SPLIT-3 adds the same choice of a face for a text as in core + scatter. Measured 214.43 to 214.69 kB.',
+      'SPLIT-3 adds the same choice of a face for a text as in core + scatter. Measured 214.43 to 214.67 kB.',
   },
   {
     id: 'svg-export-lazy',

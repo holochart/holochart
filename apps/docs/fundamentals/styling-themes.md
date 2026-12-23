@@ -180,7 +180,8 @@ such as `'Helvetica Neue', Helvetica, Arial, sans-serif`, is drawn and measured 
 look the same on every platform and work offline.
 
 Each face comes in two sizes: a small one (11 to 12 kB) with the printable ASCII characters and
-`° ± µ × ÷ – — … € − ≤ ≥`, and the full one (about 134 kB as a file) for text with any other character.
+`° ± ² ³ µ · × ÷ – — ’ … € − ≤ ≥`, and the full one (about 134 kB as a file) for text with any
+other character.
 The small regular face is part of the text engine, so plain labels need no font request. The other
 faces load the first time text needs them. A chart on screen doesn't wait: a bold or italic label is
 first drawn in the regular face, a label with characters the small face lacks is left out, and the
