@@ -397,7 +397,16 @@ export interface MeasurementFace {
 /** A family, weight and style to draw: what picks a font file. */
 export type TextFontRequest = Pick<TextFont, 'family' | 'weight' | 'style'>;
 
-/** A request for particular text can use a covered subset instead of the full font. */
+/**
+ * A font request for particular text, which can be drawn with a small face that covers it instead
+ * of the full one.
+ *
+ * @example
+ * ```ts
+ * const title: GlyphFontRequest = { family: 'Arial', weight: 'bold', text: 'Revenue' };
+ * await loadDefaultFontFaces([title]);
+ * ```
+ */
 export type GlyphFontRequest = TextFontRequest & { text?: string };
 
 /** A face of the built-in default font chosen for a request ({@link defaultFontFace}). */
