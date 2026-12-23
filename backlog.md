@@ -46,11 +46,10 @@ Rules, so this file doesn't drift the way the last ones did:
 
 Set by the owner on 2026-12-22: maintenance first, then what blocks the next alpha.
 
-1. [REVIEW-8](#review-8--ci-tools-docs-and-repository-weight-reviewed-2026-12-23): what should not be in git.
-2. [REVIEW-3](#review-3--runtime-races-and-leaks) and
+1. [REVIEW-3](#review-3--runtime-races-and-leaks) and
    [REVIEW-4](#review-4--components-loaded-on-demand-and-editing), then the alpha
    ([REL-2](#rel-2--claim-the-package-names), REL-3, REL-4 and REL-7).
-3. Everything else by priority. Framework wrappers ([FRAME](#epic-frame-framework-wrappers)) are
+2. Everything else by priority. Framework wrappers ([FRAME](#epic-frame-framework-wrappers)) are
    deferred.
 
 Owner stories don't wait for their turn: REL-2, REL-7 and PROOF-2 can be done at any time.
@@ -217,6 +216,11 @@ Correct results first: density switching and paging (`d656fc9d`, `848c3ca2`), pi
 (`384ed70c`), geographic bearings and standoff (`ae199e97`, `1d7b7e52`), interrupted projections
 (`e4603090`), 3D clipping and tile maps.
 
+`share.spec.ts` "the interactive gallery globe restores" failed once in `three (latest)` on
+2026-12-23 (the drag never reached `layout.geo`), then passed 190 local repeats, 130 of them
+under load. Cause unknown. If it fails again, log the pointer and `relayout` events, and look at
+`#commit` in `packages/traces-geo/src/geo/component.ts`, which hides a failed relayout.
+
 ### REVIEW-6 — Export, CLI, MCP and the custom element
 
 **P1 · M · agent** · `packages/export` (+4,700), `packages/mcp` (+1,300), `packages/holochart`
@@ -230,19 +234,6 @@ or write; `<holo-chart>` connecting, disconnecting and changing figure while it 
 
 Two-way sync and its failure cases, binary transport, publishing from Python, and the Streamlit,
 Dash, marimo and Panel components, which CI doesn't test at all.
-
-### REVIEW-8 — CI, tools, docs and repository weight (reviewed 2026-12-23)
-
-**P1 · S · agent** · `docs/perf/`, `docs/site/`
-
-What is left: remove what the owner agrees should not be in git. Candidates: the raw benchmark output
-in the `docs/perf/*-2026-10-12/` folders (1.4 MB; their written results stay), the old screenshots in
-`docs/site/` (17 MB), and the unused root `icon.jpg`. No code reads them; Markdown links to some.
-
-`share.spec.ts` "the interactive gallery globe restores" failed once in `three (latest)` on
-2026-12-23 (the drag never reached `layout.geo`), then passed 190 local repeats, 130 of them
-under load. Cause unknown. If it fails again, log the pointer and `relayout` events, and look at
-`#commit` in `packages/traces-geo/src/geo/component.ts`, which hides a failed relayout.
 
 ---
 
