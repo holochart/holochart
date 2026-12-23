@@ -26,6 +26,13 @@ import type { LineData, LinePrimitive } from './line.ts';
  * spare. Input that does not fit (3D, another vertex count, a switch between one color and
  * per-point colors) is a full update.
  * @experimental
+ * @example
+ * ```ts
+ * const line = new LinePrimitive(ctx, { x: [0, 1, 2, 3], y: [0, 1, 0, 1], starts: [2] });
+ * // A third two-point segment after the four vertices already drawn.
+ * const [x, y] = [[0, 1, 2, 3, 4, 5], [0, 1, 0, 1, 0, 1]];
+ * appendPolylines(line, { x, y, starts: [2, 4], color: [0, 0, 0, 1], width: 2 }, 4);
+ * ```
  */
 export function appendPolylines(
   line: LinePrimitive,
