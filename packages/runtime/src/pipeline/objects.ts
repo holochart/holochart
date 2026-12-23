@@ -77,23 +77,16 @@ const OBJECTS = new WeakMap<ChartState, Set<Anchored>>();
 
 /** Placement and picking: a chunk loaded with the first object of any chart. */
 let placing: typeof import('./objects-place.ts') | undefined;
-let loading: Promise<void> | undefined;
 
 /**
- * Load placement and picking (once per page). Objects are drawn and picked from the first frame
+ * Load placement and picking. Objects are drawn and picked from the first frame
  * after it settles; image export waits for it.
  */
 export function loadObjects(): Promise<void> {
-  return (loading ??= import('./objects-place.ts').then(
-    (m) => {
-      placing = m;
-    },
-    (error: unknown) => {
-      // The next object, or the next export, tries the download again.
-      loading = undefined;
-      throw error;
-    },
-  ));
+  // The browser keeps the module; not keeping the promise lets a failed download be tried again.
+  return import('./objects-place.ts').then((m) => {
+    placing = m;
+  });
 }
 
 export function addObject(

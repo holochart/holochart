@@ -18,7 +18,7 @@ export function schedule(runtime: ChartState, mutate: (plan: Plan) => void): Pro
   const opened = runtime.plan === null;
   const plan = (runtime.plan ??= held?.plan ?? emptyPlan());
   plan.before = held ? held.plan.before : (plan.before ?? checkpoint(runtime));
-  if (held && opened) plan.tween = false;
+  if (held) plan.tween = false;
   try {
     mutate(plan);
   } catch (error) {
