@@ -2,6 +2,7 @@
 export * from './common.ts';
 export * from './common.glsl.ts';
 export * from './line.ts';
+export * from './line-append.ts';
 export * from './line-buffers.ts';
 export * from './line-dash.ts';
 export * from './line-join.ts';
