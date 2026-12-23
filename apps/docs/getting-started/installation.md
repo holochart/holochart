@@ -323,8 +323,9 @@ For plain HTML, load the classic build from a CDN. Pin the exact version: a rang
 In a build with family companions, basic charts run from the core script, which loads other trace
 families from the same directory when a figure needs them. To start a companion download before
 you have the figure, call `Holochart.preload(['heatmap'])`. Use `holochart-all.iife.min.js` when
-you need one standalone script, with the default fonts and geo data embedded. The smaller core
-loads its default fonts from the same place it was loaded from. For
+you need one standalone script, with the full default fonts and geo data embedded. The smaller
+core embeds the regular Latin subset and loads additional font files from beside the script as
+needed. For
 [3D scenes](/fundamentals/3d-scenes), add this script **after the main one** and before your
 chart code, from the same version. The all-in-one script already includes it.
 

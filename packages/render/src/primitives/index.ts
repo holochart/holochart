@@ -16,6 +16,7 @@ export * from './arc.ts';
 export * from './text.ts';
 export * from './text-metrics.ts';
 export * from './text-fonts.ts';
+export { embeddedFonts } from './text-state.ts';
 export * from './text-style.ts';
 // Annotation arrows and rotated text boxes (E5.4), container px.
 export * from './arrow-geometry.ts';

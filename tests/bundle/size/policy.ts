@@ -1948,6 +1948,46 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     cause:
       'SPLIT-2 measured 32.16 kB minified plus level-9 gzip for tabular figure constructors and transforms, loaded explicitly rather than before first paint.',
   },
+  {
+    id: 'iife',
+    from: '550 kB',
+    to: '556 kB',
+    date: '2026-12-23',
+    cause:
+      'SPLIT-3 puts the regular Latin subset of the default font (11.0 kB as a file) in the script, so a plain chart no longer fetches the 134 kB regular face. Measured 542.34 to 554.81 kB minified plus level-9 gzip. The first frame of nearly every chart needs this font, so loading it on demand would bring the request back.',
+  },
+  {
+    id: 'text-engine-lazy',
+    from: '49 kB',
+    to: '57 kB',
+    date: '2026-12-23',
+    cause:
+      'SPLIT-3 ships the same regular Latin subset in the text engine chunk, instead of a separate 86 kB font chunk before the first label, with the table of the other faces and their loader. Measured 44.35 to 55.85 kB. The other subsets and the full faces are still separate chunks.',
+  },
+  {
+    id: 'partial-core-scatter',
+    from: '166 kB',
+    to: '166.4 kB',
+    date: '2026-12-23',
+    cause:
+      'SPLIT-3 decides synchronously, while labels are measured, whether the small face covers a text or a full face has to load. Measured 165.90 to 166.09 kB after the loader and font table moved to the text engine chunk.',
+  },
+  {
+    id: 'partial-geo',
+    from: '214.5 kB',
+    to: '215 kB',
+    date: '2026-12-23',
+    cause:
+      'SPLIT-3 adds the same choice of a face for a text as in core + scatter. Measured 214.43 to 214.69 kB.',
+  },
+  {
+    id: 'svg-export-lazy',
+    from: '9.4 kB',
+    to: '9.5 kB',
+    date: '2026-12-23',
+    cause:
+      'SPLIT-3 reads the bytes of the built-in faces from the page, now that they have no URL to fetch. Measured 9.36 to 9.43 kB.',
+  },
 ];
 
 /** Fewest characters a cause can have and still say what grew. */

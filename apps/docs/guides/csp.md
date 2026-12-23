@@ -10,7 +10,8 @@ Holochart runs under a strict Content Security Policy (CSP) with a few additions
 `eval` or inline scripts, so `script-src` needs neither `'unsafe-eval'` nor `'unsafe-inline'`.
 What it does need comes from text rendering: chart text is typeset by
 [troika-three-text](https://github.com/protectwise/troika/tree/main/packages/troika-three-text),
-which starts a web worker from a `blob:` URL and loads font files itself.
+which starts a web worker from a `blob:` URL. The built-in font needs no exception: regular Latin
+labels use a small font inside the scripts, and no `blob:` or `data:` URL is requested for any face.
 
 ::: tip No chart text under your policy?
 If your policy's `script-src` (or `worker-src`) does not allow `blob:`, the text worker cannot
@@ -24,8 +25,7 @@ configureText({ useWorker: false });
 ```
 
 Adding `'unsafe-eval'` does not help: the worker loads its code with `importScripts` from `blob:`
-URLs, which only `blob:` in `script-src` allows. See [Without blob URLs](#without-blob-urls) to
-drop the remaining `blob:` sources as well.
+URLs, which only `blob:` in `script-src` allows. See [Without blob URLs](#without-blob-urls).
 :::
 
 ## A working policy
@@ -37,8 +37,6 @@ Content-Security-Policy:
   default-src 'self';
   script-src 'self' blob:;
   worker-src blob:;
-  connect-src 'self' blob:;
-  font-src 'self' blob:;
   style-src 'self' 'unsafe-inline'
 ```
 
@@ -48,12 +46,12 @@ Add `img-src 'self' data:` if your figures use `data:` images,
 `worker` (see [Graph layouts in a worker](#graph-layouts-in-a-worker)).
 
 ::: info Tested
-The policy above and the [stricter one](#without-blob-urls) below were tested on a page served
-with the policy as a `Content-Security-Policy` header, in Chromium and Firefox. The page drew a
-chart with a title, axes, a legend, text labels, an annotation, the modebar and a hover label
-with rich text, exported it as an image, and reported no violation. Each row of the table below
-was tested in Chromium by leaving that directive out; the `img-src` row with `layout.images`,
-and a 3D scene under the policy above.
+The policy above and the [stricter one](#without-blob-urls) below are tested in Chromium for every
+release, on a page served with the policy as a `Content-Security-Policy` header: a chart with plain,
+bold, italic and accented labels, exported as PNG and SVG, reports no violation. An earlier test in
+Chromium and Firefox, with `blob:` also allowed for fonts, covered axes, an annotation, the modebar
+and a hover label with rich text. Each row of the table below was tested in Chromium by leaving that
+directive out; the `img-src` row with `layout.images`, and a 3D scene under the policy above.
 
 Not tested: Safari, with either policy; and update menus, sliders and the range selector, which
 add their styles the same way the modebar does.
@@ -65,42 +63,27 @@ add their styles the same way the modebar does.
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | `script-src blob:`          | The text engine typesets in a web worker. The worker is created from a `blob:` URL and loads its code with `importScripts` from `blob:` URLs.                                                        | Text may be missing. Drawing settles after a bounded wait and logs a warning.           |
 | `worker-src blob:`          | The same worker. Browsers fall back to `script-src` when a policy has no `worker-src`, so this matters when your policy sets `worker-src` itself.                                                    | The same.                                                                               |
-| `connect-src blob:`         | The built-in font is turned into a `blob:` URL, and the text engine fetches fonts with `XMLHttpRequest`.                                                                                             | The same.                                                                               |
-| `font-src blob:`            | The same font is registered as a CSS font face, which Holochart measures text with.                                                                                                                  | Text is drawn, but measured with a system font, so labels can be placed a bit off.      |
 | `style-src 'unsafe-inline'` | The modebar, update menus, sliders, range selector and the legend's keyboard buttons each add a `<style>` element to the page; rich text in hover labels (`<span style="…">`) uses style attributes. | Charts draw, but these controls lose their styling: the modebar shows as plain buttons. |
 | `img-src data:`             | For inline images in `layout.images`, `marker.image`, the `image` trace's `source` and 3D textures.                                                                                                  | The affected images are missing.                                                        |
 
 When text is blocked, lines, markers, bars, grid lines and legend symbols can still appear.
 `newPlot` and `react` wait for typesetting, but resolve if the text engine doesn't respond.
 Holochart warns once, and the browser may also log the blocked request. Requests blocked inside
-the worker (a missing `script-src blob:` or `connect-src blob:`) can appear as `importScripts`
-or "Failure loading font" errors instead of CSP reports on the page.
+the worker (a missing `script-src blob:`) can appear as `importScripts` errors instead of CSP
+reports on the page.
 
-`data:` is not needed for fonts, in `font-src` or in `connect-src`. The built-in font ships as
-base64 inside the JavaScript bundle and is converted to a `blob:` URL in the page; nothing is
-loaded from a `data:` URL.
+Neither `data:` nor `blob:` is needed in `font-src` or `connect-src`. With a bundler, every face of
+the built-in font is JavaScript, and its bytes go to the browser and the text engine directly.
 
 ## Without blob URLs
 
-If your policy cannot allow `blob:`, turn the worker off and serve the built-in font's files
-yourself. Text is then typeset on the main thread.
-
-Copy the four `.otf` files and `GUST-FONT-LICENSE.txt` from
-`node_modules/@mk7s/holochart/dist/fonts/` to your site, then configure text before the first
-chart is created:
+If your policy cannot allow `blob:`, turn the worker off before the first chart is created. Text is
+then typeset on the main thread:
 
 ```ts
 import { configureText } from '@mk7s/holochart';
 
-configureText({
-  useWorker: false,
-  defaultFontFaces: {
-    regular: '/fonts/texgyreheros-regular.otf',
-    bold: '/fonts/texgyreheros-bold.otf',
-    italic: '/fonts/texgyreheros-italic.otf',
-    boldItalic: '/fonts/texgyreheros-bolditalic.otf',
-  },
-});
+configureText({ useWorker: false });
 ```
 
 With that, this policy is enough:
@@ -115,16 +98,17 @@ Content-Security-Policy:
 the text engine reads its configuration when it typesets the first label and ignores later
 changes.
 
-`useWorker: false` alone removes the need for `blob:` in `script-src` and `worker-src`, but not
-in `connect-src` and `font-src`; `defaultFontFaces` removes those.
+To serve the built-in font's files from your own server instead, see
+[Default font](/fundamentals/styling-themes#default-font).
 
 ## The script-tag build
 
-`holochart.iife.min.js` loads the built-in font from the `fonts/` folder next to the script
-instead of from the bundle, so it needs no `blob:` in `connect-src` or `font-src`. The policies
-below were tested with the script and its `fonts/` folder served from the page's own origin.
-Loaded from a CDN, the CDN's origin has to be in `script-src`, `connect-src` and `font-src`
-(not tested).
+`holochart.iife.min.js` contains the regular Latin labels' font and draws it with no request, even
+under `font-src 'none'; connect-src 'none'`. Bold and italic labels, and characters outside the
+[embedded set](/fundamentals/styling-themes#default-font), load a file from the `fonts/` folder next
+to the script. That is one `fetch` per file, so its origin has to be in `connect-src`.
+The policies below assume the script and its `fonts/` folder are served from the page's own origin.
+Loaded from a CDN, the CDN's origin has to be in `script-src` and `connect-src` (not tested).
 
 The worker is the same. Either allow it:
 
@@ -180,8 +164,7 @@ Content-Security-Policy:
   default-src 'self';
   script-src 'self' blob:;
   worker-src blob:;
-  connect-src 'self' blob: https://maps.example.com;
-  font-src 'self' blob:;
+  connect-src 'self' https://maps.example.com;
   style-src 'self' 'unsafe-inline'
 ```
 

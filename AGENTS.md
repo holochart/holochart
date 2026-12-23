@@ -90,6 +90,7 @@ Change the source and regenerate instead:
 | ------------------------------------------------------------------- | ----------------------------------------------------------------- |
 | `packages/*/src/generated/`                                         | `pnpm --filter @mk7s/holochart-schema-gen gen`                    |
 | `packages/render/src/fonts/generated/`                              | `node scripts/fonts/generate-default-fonts.ts`                    |
+| `packages/render/src/fonts/latin-*`, `fonts/holochart-latin-*.otf`  | `python3 scripts/fonts/generate-latin-subsets.py`                 |
 | `packages/traces-geo/src/basemap/generated/`                        | `pnpm --filter @mk7s/holochart-geo-data build`                    |
 | `api-reports/`                                                      | `pnpm api:report`                                                 |
 | `apps/docs/public/gallery/` (thumbnails, manifest)                  | `pnpm gallery`                                                    |

@@ -94,7 +94,7 @@ import {
   setDefaultFontFaces,
   setDefaultFontURL,
   type FontFamilyFaces,
-  type TextFontRequest,
+  type GlyphFontRequest,
   type TextFontStyle,
   type TextFontWeight,
 } from './text-fonts.ts';
@@ -255,16 +255,18 @@ export function preloadTextFont(options: {
   style?: TextFontStyle;
   characters?: string | string[];
 }): Promise<void> {
-  const request: TextFontRequest = {
+  const characters = options.characters ?? ' ';
+  const request: GlyphFontRequest = {
     family: options.family ?? TEXT_DEFAULT_FONT.family,
     weight: options.weight,
     style: options.style,
+    text: typeof characters === 'string' ? characters : characters.join(''),
   };
-  const characters = options.characters ?? ' ';
   const faces = loadDefaultFontFaces([request]) ?? Promise.resolve();
   return Promise.all([loadTextEngine(), faces]).then(([engine]) => {
     const preloaded = new Promise<void>((resolve) => {
-      const font = resolveDrawnFontURL(request.family, request.weight, request.style) ?? null;
+      const font =
+        resolveDrawnFontURL(request.family, request.weight, request.style, request.text) ?? null;
       engine.preloadFont({ font, characters }, (info) => {
         // Labels already drawn may be waiting for these glyphs (text-atlas.ts).
         noteGlyphAtlas(info?.sdfTexture);
@@ -425,6 +427,8 @@ export class TextPrimitive implements Primitive<TextData> {
   private pending: Promise<void> = Promise.resolve();
   /** Stops waiting for each typesetting still in flight (see {@link boundTypesetting}). */
   private readonly waits = new Set<() => void>();
+  /** Default font faces the drawn labels can improve on once they load. */
+  private readonly lateFonts = new Set<Promise<void>>();
   private disposed = false;
 
   /** Placement must be recomputed on the next frame (per-frame modes). */
@@ -644,14 +648,24 @@ export class TextPrimitive implements Primitive<TextData> {
    */
   private missingFonts(data: TextData, retryFailed: boolean): Promise<void> | null {
     if (!this.usesDefaultFont || !defaultFontFacesPending(retryFailed)) return null;
-    const requests = new Map<string, TextFontRequest>();
-    for (const label of data.labels) {
-      for (const r of labelFontRequests(label, data.style)) {
-        requests.set(`${r.style}|${r.weight}|${r.family}`, r);
-      }
-    }
-    return requests.size > 0 ? loadDefaultFontFaces(requests.values(), { retryFailed }) : null;
+    return loadDefaultFontFaces(
+      data.labels.flatMap((label) => labelFontRequests(label, data.style)),
+      {
+        retryFailed,
+        onBackgroundLoad: this.context.progressiveFonts ? this.redrawAfter : undefined,
+      },
+    );
   }
+
+  /** Typeset again when a face the first frame didn't wait for has loaded. */
+  private readonly redrawAfter = (load: Promise<void>): void => {
+    if (this.lateFonts.has(load)) return;
+    this.lateFonts.add(load);
+    void load.then(() => {
+      this.lateFonts.delete(load);
+      if (this.batch) this.track(this.syncWhenFontsReady(this.batch));
+    });
+  };
 
   /**
    * Typeset the current labels once the default font faces they need have loaded (again if more
@@ -984,7 +998,8 @@ export class TextPrimitive implements Primitive<TextData> {
     const typeset = new Promise<void>((resolve, reject) =>
       batch.sync((error) => (error === undefined ? resolve() : reject(error))),
     );
-    void typeset.then(() => {
+    // One label's failure rejects the whole sync, and the other labels are drawn all the same.
+    void typeset.catch(reportFailedTypesetting).then(() => {
       // Before the disposed check: the glyphs this sync generated are in the shared atlas either
       // way, and other primitives' labels may be waiting for them.
       noteGlyphAtlas(batch.textRenderInfo?.sdfTexture);
@@ -994,7 +1009,7 @@ export class TextPrimitive implements Primitive<TextData> {
         this.updateDecorations(batch);
       }
       this.context.invalidate();
-    }, reportFailedTypesetting);
+    });
     // troika may never call back (blocked worker, unreachable font): `ready` must still settle.
     const { done, cancel } = boundTypesetting(typeset);
     this.waits.add(cancel);
