@@ -563,10 +563,10 @@ export class Chart {
   restyle(
     update: AttributeUpdate,
     traces?: TraceIndices,
-    options: { gui?: boolean } = {},
+    options?: { gui?: boolean },
   ): Promise<Chart> {
     return schedule(this.#state, (plan) => {
-      if (options.gui) recordTraceGui(this.#state, update, traces);
+      if (options?.gui) recordTraceGui(this.#state, update, traces);
       restyleInto(this.#state, plan, update, traces);
     });
   }
@@ -575,27 +575,32 @@ export class Chart {
    * Change layout attributes by attribute string (Plotly `relayout`), e.g. `'xaxis.range[0]'`.
    * `gui: true` marks it as a user interaction (zoom, modebar), which `uirevision` preserves.
    */
-  relayout(update: LayoutUpdate, options: { gui?: boolean } = {}): Promise<Chart> {
+  relayout(update: LayoutUpdate, options?: { gui?: boolean }): Promise<Chart> {
     return schedule(this.#state, (plan) => {
-      if (options.gui) recordLayoutGui(this.#state, update);
-      if (options.gui && Object.keys(update).some((k) => SELECTION_EDIT_PATH.test(k))) {
+      if (options?.gui) recordLayoutGui(this.#state, update);
+      if (options?.gui && Object.keys(update).some((k) => SELECTION_EDIT_PATH.test(k))) {
         plan.selectionsEdited = true;
       }
       relayoutInto(this.#state, plan, update);
     });
   }
 
-  /** `restyle` and `relayout` in one update (Plotly's `update`). */
+  /** `restyle` and `relayout` in one update (Plotly's `update`), with their `gui` option. */
   updateAttributes(
     traceUpdate: AttributeUpdate,
     layoutUpdate: LayoutUpdate,
     traces?: TraceIndices,
+    options?: { gui?: boolean },
   ): Promise<Chart> {
     return schedule(this.#state, (plan) => {
       // Both halves are worked out before either is applied: a bad path in one applies neither.
       const indices = traceIndicesOf(this.#state, traces, 'restyle');
       const traceEdits = prepareTraces(this.#state, distributeRestyle(traceUpdate, indices));
       const layoutEdit = prepareLayout(this.#state, layoutUpdate);
+      if (options?.gui) {
+        recordTraceGui(this.#state, traceUpdate, indices);
+        recordLayoutGui(this.#state, layoutUpdate);
+      }
       commitRestyle(this.#state, plan, traceEdits, traceUpdate, indices);
       commitLayout(this.#state, plan, layoutEdit);
       plan.after.push(() =>

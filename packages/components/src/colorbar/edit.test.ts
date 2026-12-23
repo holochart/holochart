@@ -71,6 +71,7 @@ it.each(['marker', 'line', 'node'])(
       1,
       { [`${owner}.colorbar.title.text`]: 'New value' },
       [4],
+      { gui: true },
     );
     expect(restyle).toHaveBeenNthCalledWith(
       2,
@@ -79,6 +80,7 @@ it.each(['marker', 'line', 'node'])(
         [`${owner}.colorbar.y`]: expect.closeTo(0.5),
       },
       [4],
+      { gui: true },
     );
     expect(relayout).not.toHaveBeenCalled();
   },

@@ -229,7 +229,7 @@ export interface ModebarChartLike {
     | undefined;
   /** Cartesian axes, read at click time (current ranges). */
   readonly axes: ReadonlyMap<string, ModebarAxisLike>;
-  relayout(update: ModebarLayoutUpdate): Promise<unknown>;
+  relayout(update: ModebarLayoutUpdate, options?: { gui?: boolean }): Promise<unknown>;
   /** Raster export (E18.1), for the camera button. */
   downloadImage(options: ModebarDownloadRequest): Promise<unknown>;
   toImage?(options: { format: 'png' }): Promise<string>;
@@ -362,7 +362,7 @@ export function createModebarView<Ctx extends ModebarViewContext>(
 
   const relayout = (update: ModebarLayoutUpdate): void => {
     if (!chart || Object.keys(update).length === 0) return;
-    fireAndForget(chart.relayout(update));
+    fireAndForget(chart.relayout(update, { gui: true }));
   };
 
   const axes = (): ModebarAxisLike[] => (chart ? [...chart.axes.values()] : []);

@@ -28,7 +28,6 @@ import {
 } from './update-plan.ts';
 import {
   deepMerge,
-  isPlainObject,
   type FigureInput,
   applyUirevision,
   diffFigures,
@@ -442,7 +441,7 @@ export function recordLayoutGui(runtime: ChartState, update: AttributeUpdate): v
   const edits = withRangeImplications(update, runtime.figure.layout, runtime.full?.fullLayout);
   for (const [path, value] of Object.entries(edits)) {
     if (value === undefined) continue;
-    recordGuiEdit(runtime.ui, { kind: 'layout' }, path, getIn(runtime.figure.layout, path), value);
+    recordGuiEdit(runtime.ui, { kind: 'layout' }, path, getIn(runtime.figure.layout, path));
   }
 }
 
@@ -454,15 +453,10 @@ export function recordTraceGui(
   const indices = traceIndicesOf(runtime, traces, 'restyle');
   for (const [i, edits] of distributeRestyle(update, indices)) {
     const input = runtime.figure.data[i];
-    const uid = isPlainObject(input) && typeof input['uid'] === 'string' ? input['uid'] : undefined;
-    for (const [path, value] of Object.entries(edits)) {
-      recordGuiEdit(
-        runtime.ui,
-        { kind: 'trace', index: i, ...(uid ? { uid } : {}) },
-        path,
-        getIn(input, path),
-        value,
-      );
+    const uid = getIn(input, 'uid');
+    const target = { kind: 'trace', index: i, uid: typeof uid === 'string' ? uid : '' } as const;
+    for (const path of Object.keys(edits)) {
+      recordGuiEdit(runtime.ui, target, path, getIn(input, path));
     }
   }
 }

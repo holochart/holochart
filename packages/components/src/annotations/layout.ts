@@ -22,7 +22,7 @@ import {
   type ScreenPoint2D as Point,
 } from '@mk7s/holochart-render';
 import { FACET_LABEL_NAME, SUBPLOT_TITLE_NAME, type FullLayout } from '@mk7s/holochart-core';
-import type { AxisInfo, MarginPush } from '@mk7s/holochart-runtime';
+import type { AxisInfo, ComponentDrawContext, MarginPush } from '@mk7s/holochart-runtime';
 import type { LabelItem } from '../axes/geometry.ts';
 import {
   fadeRuns,
@@ -144,6 +144,19 @@ function onAxis(ref: string, px: number, env: AnnotationEnv): boolean {
   return px >= lo - 1 && px <= hi + 1;
 }
 
+/** What annotation geometry reads from a draw context. @internal */
+export function annotationEnv(
+  ctx: Pick<ComponentDrawContext, 'width' | 'height' | 'plotArea' | 'axes'>,
+  measure: MeasureLine,
+): AnnotationEnv {
+  return {
+    size: { width: ctx.width, height: ctx.height },
+    plotArea: ctx.plotArea,
+    axes: ctx.axes,
+    measure,
+  };
+}
+
 /**
  * Resolve `auto` anchors (Plotly): `center`/`middle` with an arrow or a data reference, otherwise
  * by thirds of the paper / domain position.
@@ -177,6 +190,9 @@ export function resolveAnchors(
 export interface AnnotationGeometry {
   /** `_index` of the annotation (its position in `layout.annotations`). */
   index: number;
+  /** Size of the text box as drawn, turned by `textangle`. */
+  width: number;
+  height: number;
   /** Arrow head point (the anchor, after shifts). */
   head: Point;
   /** Text anchor / arrow tail (after shifts). */
@@ -313,6 +329,8 @@ export function annotationGeometry(
     : undefined;
   return {
     index: a._index,
+    width: bw,
+    height: bh,
     head,
     tail,
     box,

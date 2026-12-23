@@ -55,6 +55,30 @@ describe('GUI trace edits and uirevision', () => {
     expect(visible(c)).toEqual([true, true]);
   });
 
+  it('give way to what the app sets through the update API afterwards', async () => {
+    const figure = { data: [XY, XY], layout: { uirevision: 1 } };
+    const c = await chart(figure);
+    await c.restyle({ visible: 'legendonly' }, 1, { gui: true });
+    // A "show all" button of the app.
+    await c.restyle({ visible: true });
+    await c.react({ data: [{ ...XY }, { ...XY }], layout: { uirevision: 1 } });
+    expect(visible(c)).toEqual([true, true]);
+  });
+
+  it('can come with layout edits in one update', async () => {
+    const c = await chart({ data: [XY, XY], layout: { uirevision: 1 } });
+    const edits = [{ visible: 'legendonly' }, { dragmode: 'pan' }, 1] as const;
+    await c.updateAttributes(...edits, { gui: true });
+    await c.react({ data: [XY, XY], layout: { uirevision: 1 } });
+    expect(visible(c)).toEqual([true, 'legendonly']);
+    expect(c.fullLayout?.dragmode).toBe('pan');
+    await c.react({ data: [XY, XY], layout: { uirevision: 2 } });
+    await c.updateAttributes(...edits);
+    await c.react({ data: [XY, XY], layout: { uirevision: 2 } });
+    expect(visible(c)).toEqual([true, true]);
+    expect(c.fullLayout?.dragmode).toBe('zoom');
+  });
+
   it('follow a trace with a uid when the next figure reorders the traces', async () => {
     const a = { ...XY, uid: 'a' };
     const b = { ...XY, uid: 'b' };
