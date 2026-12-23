@@ -27,9 +27,6 @@ updates:
       - dependency-name: '@playwright/test'
       - dependency-name: playwright
       - dependency-name: playwright-core
-      # render's picking/point-index-steps.ts adapts Flatbush 4.6.2 internals; 4.9 changed them and
-      # the builder never finished. Update that adaptation together with the version.
-      - dependency-name: flatbush
       # maplibre-gl 6.21 no longer shares a chunk between its main module and its worker, so a
       # tile-map page and the headless export carry about 150 kB more (backlog LAND-7).
       - dependency-name: maplibre-gl
