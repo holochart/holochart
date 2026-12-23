@@ -100,7 +100,6 @@ import {
   isFillLayer,
   needsBasemap,
   needsBasemapExtras,
-  settleOrder,
   shownBaseLayers,
   SPHERE,
   type BaseLayerName,
@@ -132,6 +131,8 @@ import { LoadingHold } from './location-data.ts';
 import { isProjectionReady } from './projections.ts';
 import { projectedFillRule, projectLines, projectPolygons, type GeoInput } from './sink.ts';
 import { GeoSubplot } from './subplot.ts';
+import type { LineArea } from './detail.ts';
+import { detail } from './detail-loader.ts';
 import type {
   BasemapLayers,
   FullGeoLayout,
@@ -275,7 +276,15 @@ interface LayerState {
 type Layer = LayerState &
   (
     | { readonly fill: true; readonly primitive: LazyFillPrimitive; out?: ProjectedPolygons }
-    | { readonly fill: false; readonly primitive: LinePrimitive; out?: ProjectedLines }
+    | {
+        readonly fill: false;
+        readonly primitive: LinePrimitive;
+        out?: ProjectedLines;
+        /** The part of `out` that is drawn, when it is not all (detail.ts). */
+        near?: ProjectedLines;
+        /** What that part was picked for; `true` for all of `out`, unset before it is drawn. */
+        area?: LineArea | true | undefined;
+      }
   );
 
 /** What the view keeps of one subplot from pass to pass. */
@@ -549,7 +558,7 @@ class GeoComponentView implements ComponentView {
         // New data (the basemap arrived, the graticule changed) outside the settle swap.
         this.#project(layer, sp, target);
       }
-      layer.primitive.setTransform(layer.carry ? compose(transform, layer.carry) : transform);
+      this.#placeLayer(layer, sp, layer.carry ? compose(transform, layer.carry) : transform);
     }
     for (const [name, layer] of state.layers) {
       if (kept.has(name)) continue;
@@ -622,15 +631,32 @@ class GeoComponentView implements ComponentView {
     } else {
       const out = sp.toBase(projectLines(view.projection, height, geometry, layer.out));
       layer.out = out;
-      layer.primitive.update({
-        x: out.x.subarray(0, out.vertexCount),
-        y: out.y.subarray(0, out.vertexCount),
-        starts: out.starts.subarray(0, out.startCount),
-      });
+      // Drawn when it is placed.
+      layer.area = undefined;
     }
     layer.source = geometry;
     layer.version = view.version;
     layer.carry = undefined;
+  }
+
+  /** Move a projected layer to `transform`, and draw its lines if they are new or others show. */
+  #placeLayer(layer: Layer, sp: GeoSubplot, transform: DataTransform): void {
+    if (!layer.fill && layer.out) {
+      const lines = detail
+        ? detail.pickLines(layer, layer.out, transform, sp.clipRect)
+        : layer.area
+          ? undefined
+          : layer.out;
+      layer.area ??= true;
+      if (lines) {
+        layer.primitive.update({
+          x: lines.x.subarray(0, lines.vertexCount),
+          y: lines.y.subarray(0, lines.vertexCount),
+          starts: lines.starts.subarray(0, lines.startCount),
+        });
+      }
+    }
+    layer.primitive.setTransform(transform);
   }
 
   /**
@@ -866,7 +892,7 @@ class GeoComponentView implements ComponentView {
       if (target && (layer.carry || layer.source !== target)) stale.push(name);
     }
     // At 110m everything fits in a frame; at 50m the swap is one layer per frame, lines first.
-    state.queue = layout.resolution === SLOW_RESOLUTION ? settleOrder(stale) : [];
+    state.queue = (layout.resolution === SLOW_RESOLUTION && detail?.settleOrder(stale)) || [];
     this.#redraw(sp);
     if (state.queue.length > 0) this.#schedule();
   }
@@ -907,7 +933,7 @@ class GeoComponentView implements ComponentView {
       const target = this.#geometry(state, name, layout, full);
       if (target) {
         this.#project(layer, sp, target);
-        layer.primitive.setTransform(sp.transform);
+        this.#placeLayer(layer, sp, sp.transform);
       }
       return true;
     }

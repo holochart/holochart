@@ -187,11 +187,3 @@ export function baseLayerGeometry(
   }
   return combined[name];
 }
-
-/**
- * The order in which layers go back to the figure's resolution when a rotation has settled
- * (ADR-025): lines first, which are cheap and carry the detail the eye follows, then fills.
- */
-export function settleOrder(names: readonly BaseLayerName[]): BaseLayerName[] {
-  return [...names.filter((n) => !isFillLayer(n)), ...names.filter((n) => isFillLayer(n))];
-}

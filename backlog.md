@@ -245,6 +245,10 @@ benchmark output under `docs/perf/`, and the root `icon.jpg`.
 
 Coverage margin is thin: components functions 80.5 of 80, branches 70.2 of 70.
 
+`shared-viewer.spec.ts` "a private figure copies a standalone web component" can fail with "Response has
+been disposed" (once, 2026-12-23): its route handler still reads an asset when the test ends. Finish or
+drop the open routes there (`context.unrouteAll`).
+
 ---
 
 ## Epic REL: publish and leave alpha
@@ -474,20 +478,6 @@ read 1.2 against 2.2, 1.6 against 1.5, then 3.4 against 2.1.
 - A grid helper for dashboards, and delaying charts that start off-screen (V3-S4).
 - Measurements never taken: lasso over 1M points against 50 ms, large user GeoJSON, several maps on one
   page.
-
-### PERF-6 — Draw only the visible part of a detailed map
-
-**P1 · S · agent**
-
-At `resolution: 50` a map draws the outlines of the whole world, however small its range. Each map of the
-`geo/holes` example draws 60,000 to 107,000 line segments per layer and up to 80,000 filled triangles,
-every frame. In CI's software renderer that example takes 41 to 48 of the 60 seconds a visual test
-has, and on 2026-12-22 it timed out on #96. `geo/antimeridian` takes about 30.
-
-Skip what is outside the view, for example by drawing only the countries whose bounds meet it. Don't
-raise the timeout: the same work slows real pages down on weak GPUs.
-
-**Done when** `geo/holes` takes under 20 seconds in CI, with the same pixels.
 
 ---
 
