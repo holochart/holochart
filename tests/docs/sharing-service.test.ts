@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -283,6 +284,13 @@ describe('local publishing service', () => {
     ))!;
     expect(embed.headers.get('content-security-policy')).toContain("frame-src 'self'");
     const markup = await embed.text();
+    const inline = /<script>([\s\S]+?)<\/script>/.exec(markup)?.[1];
+    expect(inline).toContain('holochart:viewer-ready');
+    const digest = createHash('sha256').update(inline!).digest('base64');
+    expect(embed.headers.get('content-security-policy')).toContain(
+      `script-src 'sha256-${digest}';`,
+    );
+    expect(markup).not.toContain('src="/holochart/viewer-assets/embed.js"');
     expect(markup).toContain('data-height="1200"');
     expect(markup).toContain('theme=dark');
     expect(markup).toContain('alt="Bars &amp; labels"');

@@ -346,11 +346,10 @@ cover most of the gap).
 
 ### SPLIT-3 — Default font without a blocking fetch
 
-**P1 · M · agent** · Was: PL-B2, PL-B3
+**P1 · M · agent** · Was: PL-B2
 
-Port the embedded Latin subset (about 9 kB) with full faces on demand, and the versioned asset URLs
-that make long caching safe. **Done when** it adds at most 15 kB and works under a policy that blocks
-font requests.
+Port the embedded Latin subset (about 9 kB) with full faces on demand. **Done when** it adds at
+most 15 kB and works under a policy that blocks font requests.
 
 ### SPLIT-4 — One import per chart type
 

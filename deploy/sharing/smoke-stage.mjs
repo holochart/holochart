@@ -212,10 +212,13 @@ try {
 
   const publicViewer = await browser.newPage();
   const viewerErrors = [];
+  const viewerAssets = new Map();
   publicViewer.on('pageerror', (error) => viewerErrors.push(error.message));
   publicViewer.on('response', (response) => {
-    if (response.status() >= 400)
-      viewerErrors.push(`${new URL(response.url()).pathname}: ${response.status()}`);
+    const { pathname } = new URL(response.url());
+    if (response.status() >= 400) viewerErrors.push(`${pathname}: ${response.status()}`);
+    if (pathname.startsWith('/holochart/viewer-assets/'))
+      viewerAssets.set(pathname, response.headers()['cache-control'] ?? '');
   });
   await publicViewer.goto(`${publicSite}/v/?published=${published.id}`);
   try {
@@ -226,6 +229,17 @@ try {
       cause: error,
     });
   }
+  const frameAsset = /\/holochart\/viewer-assets\/v\/[a-f0-9]{64}\/frame\.js$/;
+  const viewerStartup = [...viewerAssets].map(([path, cacheControl]) => ({ path, cacheControl }));
+  assert.ok(
+    viewerStartup.some(({ path }) => frameAsset.test(path)),
+    'Expected the versioned frame',
+  );
+  assert.ok(viewerStartup.some(({ path }) => path.endsWith('/holochart.iife.min.js')));
+  const versions = new Set(viewerStartup.map(({ path }) => path.split('/')[4]));
+  assert.equal(versions.size, 1, 'The first draw must use one renderer asset version');
+  assert.match([...versions][0] ?? '', /^[a-f0-9]{64}$/, 'The renderer must be content-addressed');
+  await publicViewer.getByRole('button', { name: 'Share', exact: true }).click();
   await publicViewer.getByRole('button', { name: 'Copy embed code' }).click();
   const code = await publicViewer.getByRole('textbox', { name: 'Iframe code' }).inputValue();
   assert.ok(code.includes(embed.href), 'copying from the public viewer must use the embed origin');
@@ -317,6 +331,7 @@ try {
   await publicViewer.getByRole('link', { name: 'Open in playground' }).click();
   await publicViewer.getByRole('region', { name: 'Chart description' }).waitFor();
   await publicViewer.getByRole('button', { name: 'Run figure', exact: true }).click();
+  await publicViewer.getByRole('button', { name: 'Share', exact: true }).click();
   const localDeck = await downloadDeck(publicViewer);
   assert.doesNotMatch(
     zipEntry(localDeck, 'ppt/slides/_rels/slide1.xml.rels').toString(),
@@ -355,6 +370,7 @@ try {
         publishMs,
         recordBytes,
         imageBytes,
+        viewerStartup,
         totals: today,
         afterDeleteAndRestart: deleted.status,
         tombstonedRoutes: deleted.routes,
