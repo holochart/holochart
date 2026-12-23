@@ -47,20 +47,18 @@ Rules, so this file doesn't drift the way the last ones did:
 Set by the owner on 2026-12-22: maintenance first, then what blocks the next alpha.
 
 1. [LAND-2](#land-2--keep-the-nightly-runs-green): green nightly runs.
-2. SPLIT-2: land PR #96, if it is still open.
-3. [LAND-4](#land-4--stop-this-from-happening-again): the pull request guardrails.
-4. [LAND-5](#land-5--move-to-vitest-51), [LAND-6](#land-6--flatbush-49) and
+2. [LAND-6](#land-6--flatbush-49) and
    [LAND-7](#land-7--maplibre-after-611): the dependencies held back.
-5. [REL-1](#rel-1--update-troika-three-text-to-054): troika-three-text 0.54.
-6. [DOCS-1](backlog-docs.md#docs-1--lead-with-smaller-imports) and
+3. [REL-1](#rel-1--update-troika-three-text-to-054): troika-three-text 0.54.
+4. [DOCS-1](backlog-docs.md#docs-1--lead-with-smaller-imports) and
    [SHARE-1](#share-1--write-the-hosted-rendering-page): two short docs jobs.
-7. [PERF-4](#perf-4--performance-gate-calibration): steadier performance gates.
-8. [REVIEW-8](#review-8--ci-tools-docs-and-repository-weight): CI, tools and repository weight.
-9. [REVIEW-3](#review-3--runtime-races-and-leaks) and
+5. [PERF-4](#perf-4--performance-gate-calibration): steadier performance gates.
+6. [REVIEW-8](#review-8--ci-tools-docs-and-repository-weight): CI, tools and repository weight.
+7. [REVIEW-3](#review-3--runtime-races-and-leaks) and
    [REVIEW-4](#review-4--components-loaded-on-demand-and-editing), then the alpha
    ([REL-2](#rel-2--claim-the-package-names), REL-3, REL-4 and REL-7).
-10. Everything else by priority. Framework wrappers ([FRAME](#epic-frame-framework-wrappers)) are
-    deferred.
+8. Everything else by priority. Framework wrappers ([FRAME](#epic-frame-framework-wrappers)) are
+   deferred.
 
 Owner stories don't wait for their turn: REL-2, REL-7 and PROOF-2 can be done at any time.
 
@@ -125,19 +123,6 @@ when it passes. Close issue #85 then; #84 (property tests) has been green since 
 Coverage margin is thin: components functions 80.5 of 80, branches 70.2 of 70.
 
 **Done when** both nightly workflows pass on `main`.
-
-### LAND-5 — Move to Vitest 5.1
-
-**P2 · S · agent**
-
-`pnpm-workspace.yaml` holds `vitest`, `@vitest/coverage-v8` and `@vitest/browser-playwright` at
-5.0, and `.github/dependabot.yml` ignores 5.1 and later. Vitest 5.0.5 (#79) already brought the
-two failures 5.1.2 had, and both are fixed: text is no longer typeset where there is no `self`
-(Node, where troika's own promise rejected unhandled), with one warning instead, and
-`tests/property/setup.test.ts` makes every repeat of its `it.fails` test throw. What is left is
-to lift the Dependabot ignore, take 5.1 and see CI through, the `three` jobs included.
-
-**Done when** the pins are back to `^5.1` and CI passes.
 
 ### LAND-6 — Flatbush 4.9
 
