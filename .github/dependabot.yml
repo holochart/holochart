@@ -27,12 +27,6 @@ updates:
       - dependency-name: '@playwright/test'
       - dependency-name: playwright
       - dependency-name: playwright-core
-      # Vitest 5.1 is held at 5.0 until it is tried again (backlog LAND-5): the failures it had
-      # are fixed, but nothing has run on it since.
-      - dependency-name: vitest
-        versions: ['>=5.1.0']
-      - dependency-name: '@vitest/*'
-        versions: ['>=5.1.0']
       # maplibre-gl 6.21 no longer shares a chunk between its main module and its worker, so a
       # tile-map page and the headless export carry about 150 kB more (backlog LAND-7).
       - dependency-name: maplibre-gl
