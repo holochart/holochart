@@ -68,9 +68,9 @@ const SCRIPT: readonly RequestEntry[] = [
 const ESM: readonly RequestEntry[] = [
   entry(
     'esm/assets/*.js',
-    61,
-    'The pre-PL-R4 build at 1d7b7e52 adds four ESM chunks to the 57-request baseline: axis geometry, shared editing, the lazy view helper, and a chunk shared by annotation schema and colorbar layout. The line fixture fetched 639,902 Brotli bytes of script bodies.',
-    '2026-12-13',
+    4,
+    'Vite puts the modules of the first draw in four chunks: the CI reports of #96, #111, #114 and #116 all count four. The 61 allowed since 2026-12-13 let a page make 57 more requests unnoticed.',
+    '2026-12-23',
   ),
   entry(
     'blob:font',
@@ -127,12 +127,12 @@ export const STARTUP_REQUESTS: Readonly<Record<RequestKey, readonly RequestEntry
   'esm.bar': ESM,
   'esm.pie': withChunks(
     ESM,
-    64,
-    "Pie loads its own view and the legend's per-slice keys, plus the four shared chunks measured on 1d7b7e52. PL-R4 adds one request when pie first displays its legend.",
+    7,
+    "Pie loads its own view, the legend's per-slice keys and the legend view (PL-R4), on top of the four chunks of every chart.",
   ),
   'esm.heatmap': withChunks(
     ESM,
-    62,
+    5,
     'PL-R4 fetches one additional ESM chunk when the heatmap draws its color scale. Vite bundled the view into 641 Brotli bytes.',
   ),
   'esm.scatter': ESM,

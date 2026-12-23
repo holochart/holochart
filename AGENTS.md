@@ -59,6 +59,7 @@ What triggers what, if you'd rather pick by hand (full list:
 | Root configs or `tests/`                                      | `pnpm typecheck:tooling`                                           |
 | Anything drawn (render, traces, components, themes, examples) | `pnpm test:visual -g <example id>`                                 |
 | Interaction, events, hover, the modebar                       | `pnpm test:interaction`                                            |
+| Tile maps (`packages/traces-map`)                             | `pnpm test:maps`                                                   |
 | An export of a published package                              | `pnpm api:report`, then read and commit `api-reports/`             |
 | Shipped code size (new code paths, dependencies)              | `pnpm size`                                                        |
 | `packages/holochart` entries or the IIFE                      | `pnpm test:bundle`                                                 |

@@ -177,6 +177,16 @@ export function planVerify(
   );
   if (interactive) suggest('pnpm test:interaction', 'hover, selection, interaction or a11y code');
 
+  if (
+    files.some(
+      (file) =>
+        file.startsWith('tests/maps/') ||
+        (/^packages\/traces-map\/(?:src|test)\//.test(file) && !TEST.test(file)),
+    )
+  ) {
+    suggest('pnpm test:maps', 'the tile-map package or its browser suite changed');
+  }
+
   const packageJsons = files.filter((file) => {
     const ws = workspaceOf(file, workspaces);
     return ws?.published === true && file === `${ws.dir}/package.json`;
