@@ -9,8 +9,6 @@ export interface PointIndexOptions {
   prepared?: PreparedPointIndex;
 }
 
-const EMPTY: readonly number[] = Object.freeze([]);
-
 /**
  * Even-odd (crossing number) point-in-polygon test.
  *
@@ -62,20 +60,6 @@ export class PointIndex {
   /** Maps flatbush item id -> original index. Monotonically increasing by construction. */
   private ids: Uint32Array = new Uint32Array(0);
   private dirty = true;
-
-  // Query scratch state read by the preallocated filter closures below, so queries don't
-  // allocate a fresh closure each call.
-  private qx = 0;
-  private qy = 0;
-  private qr2 = 0;
-  private qPoly: ArrayLike<number> = EMPTY;
-  private readonly radiusFilter = (_i: number, px: number, py: number): boolean => {
-    const dx = px - this.qx;
-    const dy = py - this.qy;
-    return dx * dx + dy * dy <= this.qr2;
-  };
-  private readonly polygonFilter = (_i: number, px: number, py: number): boolean =>
-    pointInPolygon(px, py, this.qPoly);
 
   constructor(x: ArrayLike<number>, y: ArrayLike<number>, options: PointIndexOptions = {}) {
     this.x = x;
@@ -171,12 +155,16 @@ export class PointIndex {
 
   /** Original indices of points within distance `r` (inclusive) of `(x, y)`, ascending. */
   withinRadius(x: number, y: number, r: number): number[] {
-    const tree = this.ensure();
-    if (!tree || !(r >= 0) || Number.isNaN(x) || Number.isNaN(y)) return [];
-    this.qx = x;
-    this.qy = y;
-    this.qr2 = r * r;
-    return this.mapSorted(tree.search(x - r, y - r, x + r, y + r, this.radiusFilter));
+    if (!(r >= 0) || Number.isNaN(x) || Number.isNaN(y)) return [];
+    return this.mapSorted(
+      this.searchRect(
+        x - r,
+        y - r,
+        x + r,
+        y + r,
+        (_, px, py) => (px - x) ** 2 + (py - y) ** 2 <= r * r,
+      ),
+    );
   }
 
   /**
@@ -187,8 +175,6 @@ export class PointIndex {
   withinPolygon(polygon: ArrayLike<number>): number[] {
     const n = polygon.length >> 1;
     if (n < 3) return [];
-    const tree = this.ensure();
-    if (!tree) return [];
     let minX = Infinity;
     let minY = Infinity;
     let maxX = -Infinity;
@@ -202,13 +188,9 @@ export class PointIndex {
       if (py > maxY) maxY = py;
     }
     if (!(minX <= maxX && minY <= maxY)) return []; // NaN vertices
-    this.qPoly = polygon;
-    try {
-      return this.mapSorted(tree.search(minX, minY, maxX, maxY, this.polygonFilter));
-    } finally {
-      // Don't retain the caller's polygon between queries.
-      this.qPoly = EMPTY;
-    }
+    return this.mapSorted(
+      this.searchRect(minX, minY, maxX, maxY, (_, px, py) => pointInPolygon(px, py, polygon)),
+    );
   }
 
   /** Build the tree if dirty. Returns null when there are no valid points (flatbush rejects 0). */
