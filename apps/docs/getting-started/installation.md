@@ -15,16 +15,47 @@ version, because APIs can change between 0.x releases.
 
 ## Install from npm
 
+Install the runtime, the components and the trace packages your charts use. A page then loads only
+the chart types it draws:
+
+```sh
+npm install @mk7s/holochart-runtime@0.1.0-alpha.0 \
+  @mk7s/holochart-components@0.1.0-alpha.0 \
+  @mk7s/holochart-traces-basic@0.1.0-alpha.0 \
+  three@0.186.0
+# pnpm and yarn: the same packages with `pnpm add` or `yarn add`
+```
+
+```ts
+import { createChart, register } from '@mk7s/holochart-runtime';
+import { builtinComponents } from '@mk7s/holochart-components';
+import { bar, scatter } from '@mk7s/holochart-traces-basic';
+
+// Once, before the first chart: the trace types you use, and the axes, titles, legends and so on.
+register(scatter, bar, ...builtinComponents);
+
+createChart(document.getElementById('chart')!, {
+  data: [{ type: 'scatter', x: [1, 2, 3], y: [4, 1, 7] }],
+});
+```
+
+[Smaller bundles with partial packages](#smaller-bundles-with-partial-packages) lists the other
+packages and shows how to trim further.
+
+`three` is a [peer dependency](#why-three-is-a-peer-dependency), so it is installed beside
+Holochart. The packages are ESM-only; use them with a bundler such as Vite, webpack or Rollup.
+
+### The full bundle
+
+`@mk7s/holochart` registers every built-in 2D and 3D chart type when you import it, so there is
+nothing to register. It suits prototypes, tutorials and apps that draw figures they don't know in
+advance:
+
 ```sh
 npm install @mk7s/holochart@0.1.0-alpha.0 three@0.186.0
 # or: pnpm add @mk7s/holochart@0.1.0-alpha.0 three@0.186.0
 # or: yarn add @mk7s/holochart@0.1.0-alpha.0 three@0.186.0
 ```
-
-`three` is a [peer dependency](#why-three-is-a-peer-dependency), so it is installed beside
-Holochart. The packages are ESM-only; use them with a bundler such as Vite, webpack or Rollup.
-Then follow the [first-chart tutorial](/getting-started/first-chart), which takes about five
-minutes.
 
 ```ts
 import { createChart } from '@mk7s/holochart';
@@ -34,8 +65,23 @@ createChart(document.getElementById('chart')!, {
 });
 ```
 
-All packages are published at the same version, so the
-[partial packages](#smaller-bundles-with-partial-packages) install the same way.
+The [first-chart tutorial](/getting-started/first-chart) and the other examples on this site import
+the full bundle.
+
+### What each choice downloads
+
+JavaScript loaded before the first chart, in `0.1.0-alpha.0`, minified and gzipped with esbuild.
+three.js is counted separately because your app may already load it. Fonts and rarely used
+features load later, when a chart needs them.
+
+| Import                    | Holochart | With three.js |
+| ------------------------- | --------: | ------------: |
+| The partial example above |    242 kB |        379 kB |
+| The full bundle           |    513 kB |        650 kB |
+
+### Bundler notes
+
+Install every Holochart package at the same version.
 
 The Rollup fixture shows how to resolve browser dependencies, handle CommonJS modules, and emit
 Holochart's module workers as separate chunks.
@@ -46,6 +92,20 @@ Holochart's module workers as separate chunks.
 With Parcel 2, enable package exports in the project root's `package.json` so subpaths such as
 `@mk7s/holochart/graph` resolve. In a workspace, put this setting next to the lockfile.
 [Parcel dependency resolution](https://parceljs.org/features/dependency-resolution/#enabling-package-exports).
+
+### Why three is a peer dependency
+
+Holochart renders with [three.js](https://threejs.org), and it does not bundle its own copy
+([ADR-003](https://github.com/holochart/holochart/blob/main/docs/adr/003-three-peer-dependency.md)).
+Your app keeps a single `three` instance. That matters for two reasons:
+
+- Your bundle does not carry two copies of three.
+- three.js objects you create (meshes, materials, vectors) are the same classes Holochart uses, so
+  you can add them to a chart's scene without `instanceof` checks failing.
+
+`0.1.0-alpha.0` declares `three >=0.180.0 <0.187.0` and is tested with 0.186.0. The next release
+widens the range to `<0.188.0` and is tested with 0.187.0; each release's `package.json` says what it
+accepts.
 
 <span id="build-from-source-today"></span>
 
@@ -156,33 +216,10 @@ needs Python and a notebook widget manager; **it does not need npm, Node, or a C
 build above needs Node/pnpm to create those assets once. A verified PyPI release will expose
 its own quick-install command in the availability panel independently of npm.
 
-## Browser package imports
-
-Import the full bundle:
-
-```ts
-import { createChart } from '@mk7s/holochart';
-```
-
-### Why three is a peer dependency
-
-Holochart renders with [three.js](https://threejs.org), and it does not bundle its own copy
-([ADR-003](https://github.com/holochart/holochart/blob/main/docs/adr/003-three-peer-dependency.md)).
-Your app keeps a single `three` instance. That matters for two reasons:
-
-- Your bundle does not carry two copies of three.
-- three.js objects you create (meshes, materials, vectors) are the same classes Holochart uses, so
-  you can add them to a chart's scene without `instanceof` checks failing.
-
-`0.1.0-alpha.0` declares `three >=0.180.0 <0.187.0` and is tested with 0.186.0. The next release
-widens the range to `<0.188.0` and is tested with 0.187.0; each release's `package.json` says what it
-accepts.
-
 ## Smaller bundles with partial packages
 
-`@mk7s/holochart` registers the built-in 2D and 3D traces, components and themes. If you only need a few trace
-types, install the runtime, components and trace packages you need, at the same version as each
-other, and register them yourself:
+Register the trace types and components you use, from packages at the same version as each other.
+`@mk7s/holochart` does this for every built-in 2D and 3D trace, component and theme.
 
 ```ts
 import { createChart, register } from '@mk7s/holochart-runtime';

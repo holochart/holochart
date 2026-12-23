@@ -46,8 +46,7 @@ Rules, so this file doesn't drift the way the last ones did:
 
 Set by the owner on 2026-12-22: maintenance first, then what blocks the next alpha.
 
-1. [DOCS-1](backlog-docs.md#docs-1--lead-with-smaller-imports) and
-   [SHARE-1](#share-1--write-the-hosted-rendering-page): two short docs jobs.
+1. [SHARE-1](#share-1--write-the-hosted-rendering-page): a short docs job.
 2. [REVIEW-8](#review-8--ci-tools-docs-and-repository-weight): CI, tools and repository weight.
 3. [REVIEW-3](#review-3--runtime-races-and-leaks) and
    [REVIEW-4](#review-4--components-loaded-on-demand-and-editing), then the alpha
@@ -675,7 +674,7 @@ run. Add the missing SDK dependency, publish the result, and write "Common mista
 
 ## Epic DOCS
 
-Moved to [backlog-docs.md](backlog-docs.md), DOCS-1 and DOCS-2 included.
+Moved to [backlog-docs.md](backlog-docs.md), DOCS-2 included.
 
 ---
 
