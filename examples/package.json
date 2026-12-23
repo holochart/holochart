@@ -27,7 +27,7 @@
     "@webgpu/types": "^0.1.74",
     "d3-geo": "catalog:",
     "d3-geo-projection": "catalog:",
-    "maplibre-gl": "^6.11.2",
+    "maplibre-gl": "^6.23.1",
     "topojson-client": "catalog:",
     "typescript": "catalog:",
     "world-atlas": "^2.0.2"

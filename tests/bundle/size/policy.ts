@@ -1485,14 +1485,6 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
       'The installed MapLibre browser entry is served only for tile-map figures. The copy without its source-map reference measures 150.09 kB gzipped.',
   },
   {
-    id: 'headless-maplibre-shared',
-    from: 'new',
-    to: '153 kB',
-    date: '2026-12-13',
-    cause:
-      'MapLibre’s browser module and worker import the same installed shared module from the isolated page origin. It measures 147.61 kB gzipped.',
-  },
-  {
     id: 'headless-maplibre-worker',
     from: 'new',
     to: '6.4 kB',
@@ -1883,6 +1875,22 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     date: '2026-12-20',
     cause:
       'REVIEW-2 untrusted-figure fixes, in the on-demand untrusted guard this entry measures: template `imagedefaults`, style rules\u2019 `marker.image` and `regex` conditions, decision-tree card links, and link removal that cannot join text into a new tag. 27.91 \u2192 28.27 kB locally against main built the same way (+0.36 kB); CI measured 27.91 kB on main, the same as locally. Already on demand: it loads only for `config.untrusted`. Replacing a `parsePath` call with a regex saved 32 B. The other partials grow by 0.05 to 0.09 kB and stay within their budgets.',
+  },
+  {
+    id: 'headless-maplibre-entry',
+    from: '155 kB',
+    to: '278 kB',
+    date: '2026-12-23',
+    cause:
+      'LAND-7 updates MapLibre from 6.11.2 to 6.23.1. Since 6.13 its browser module and its worker are self-contained on purpose (maplibre-gl-js #8621: a stale cached worker crashed the map after an upgrade), so `maplibre-gl-shared.mjs` (153 kB limit) is no longer shipped and its code is in this file. Measured 270.27 kB gzipped. Only tile-map figures load it.',
+  },
+  {
+    id: 'headless-maplibre-worker',
+    from: '6.4 kB',
+    to: '148 kB',
+    date: '2026-12-23',
+    cause:
+      'LAND-7: the MapLibre 6.23.1 worker carries its own copy of the code it used to import from `maplibre-gl-shared.mjs`. Measured 143.95 kB gzipped. The three script limits together go from 314.4 to 426 kB.',
   },
   {
     id: 'iife',
