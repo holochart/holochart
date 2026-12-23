@@ -6,10 +6,9 @@ were separate before/after runs; the machine was busy (1-minute load 11–15 on 
 these are local measurements rather than idle-machine calibration. CPU profiles are extra
 diagnostic runs, include data generation, and never contribute to the timing medians.
 
-Raw [before](c2-first-draw-2026-10-12/before.json),
-[after](c2-first-draw-2026-10-12/after.json),
-[line results](c2-first-draw-2026-10-12/lines.json) and
-[target audit](c2-first-draw-2026-10-12/target-audit.json) retain all samples and CPU profiles.
+The raw results (`before.json`, `after.json`, `lines.json`, `target-audit.json` and
+`statistics.json`, with all samples and CPU profiles) are in git history:
+`git show fba2f56f:docs/perf/c2-first-draw-2026-10-12/before.json`.
 Both batches identify `2f42238` with uncommitted changes; the changes between them are described
 below. The older complete [GPU report](gpu-benchmarks.md) remains historical evidence.
 
@@ -85,7 +84,7 @@ The safe line command remains in [S2.16](s2-16-first-draw-and-line-cost.md#comma
 
 ## Exact calc-statistics follow-up (2026-10-12)
 
-[A further five-round heatmap run](c2-first-draw-2026-10-12/statistics.json) supplies exact calc
+A further five-round heatmap run (`statistics.json`) supplies exact calc
 statistics to the optional `GridInsight.statistics` contract. Calc records the first minimum
 index alongside its existing maximum and finite count. A complete finite grid can then sum rows
 and columns without repeating per-cell validity checks, count updates or extrema comparisons.

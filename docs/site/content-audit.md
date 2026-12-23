@@ -174,9 +174,6 @@ site templates. Screenshots show the initial viewport, not the full page. Measur
   about five minutes, excluding clone/build/install setup. The notebook guide has no timed trial.
   Record actual task times during SITE-25; do not treat a source-build estimate as observed performance.
 
-| Surface   | Desktop                                        | Tablet                                        | Mobile                                        |
-| --------- | ---------------------------------------------- | --------------------------------------------- | --------------------------------------------- |
-| home      | [Screenshot](./baseline/home-desktop.png)      | [Screenshot](./baseline/home-tablet.png)      | [Screenshot](./baseline/home-mobile.png)      |
-| gallery   | [Screenshot](./baseline/gallery-desktop.png)   | [Screenshot](./baseline/gallery-tablet.png)   | [Screenshot](./baseline/gallery-mobile.png)   |
-| chart     | [Screenshot](./baseline/chart-desktop.png)     | [Screenshot](./baseline/chart-tablet.png)     | [Screenshot](./baseline/chart-mobile.png)     |
-| notebooks | [Screenshot](./baseline/notebooks-desktop.png) | [Screenshot](./baseline/notebooks-tablet.png) | [Screenshot](./baseline/notebooks-mobile.png) |
+Home, gallery, chart and notebooks pages were captured at desktop, tablet and mobile widths.
+The screenshots are in git history, for example
+`git show fba2f56f:docs/site/baseline/home-desktop.png`.

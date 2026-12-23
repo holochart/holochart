@@ -41,16 +41,9 @@ pass against that output with one worker and retries disabled (1.8 minutes). The
 check also verifies meaningful family-directory HTML before client enhancement.
 
 Twenty-one [viewport records](./viewports.json) and matched screenshots cover seven surfaces:
-
-| Surface                | Desktop                                      | Tablet                                      | Mobile                                      |
-| ---------------------- | -------------------------------------------- | ------------------------------------------- | ------------------------------------------- |
-| Home                   | [Screenshot](./home-desktop.png)             | [Screenshot](./home-tablet.png)             | [Screenshot](./home-mobile.png)             |
-| Family directory       | [Screenshot](./directory-desktop.png)        | [Screenshot](./directory-tablet.png)        | [Screenshot](./directory-mobile.png)        |
-| Full inventory         | [Screenshot](./inventory-desktop.png)        | [Screenshot](./inventory-tablet.png)        | [Screenshot](./inventory-mobile.png)        |
-| Statistical family     | [Screenshot](./family-desktop.png)           | [Screenshot](./family-tablet.png)           | [Screenshot](./family-mobile.png)           |
-| Histogram detail       | [Screenshot](./detail-desktop.png)           | [Screenshot](./detail-tablet.png)           | [Screenshot](./detail-mobile.png)           |
-| Python quick start     | [Screenshot](./python-start-desktop.png)     | [Screenshot](./python-start-tablet.png)     | [Screenshot](./python-start-mobile.png)     |
-| JavaScript quick start | [Screenshot](./javascript-start-desktop.png) | [Screenshot](./javascript-start-tablet.png) | [Screenshot](./javascript-start-mobile.png) |
+home, family directory, full inventory, statistical family, histogram detail, and the Python and
+JavaScript quick starts. The screenshots are in git history, for example
+`git show fba2f56f:docs/site/wave2/home-desktop.png`.
 
 Both the directory and inventory show eight complete cards at 1440×900. Inventory reflows to
 four/three/two/one columns at the tested widths. The homepage shows six complete static previews

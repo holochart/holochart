@@ -1,9 +1,10 @@
 # Website redesign evidence and maintenance
 
 The [content audit](./content-audit.md) and [inventory](./inventory.json) cover the current source
-tree. The [baseline screenshots](./baseline/) and viewport measurements capture the site before
-the Wave 1 template changes on 2026-10-09. Regenerate the content inventory after changing
-examples, pages, or gallery classification:
+tree. The [baseline viewport measurements](./baseline/viewports.json) capture the site before
+the Wave 1 template changes on 2026-10-09. Screenshots of this and the later waves are not kept in
+the tree; `git show fba2f56f:docs/site/<wave>/<name>.png` has the last ones. Regenerate the content
+inventory after changing examples, pages, or gallery classification:
 
 ```sh
 pnpm --filter @mk7s/holochart-docs audit:site

@@ -80,3 +80,8 @@ packages/mcp/generated/
 
 # Local Cloudflare (wrangler) dev state
 .wrangler/
+
+# Raw benchmark runs and site screenshots: commit the written results, not these
+/docs/perf/*/
+!/docs/perf/ci/
+/docs/site/**/*.png
