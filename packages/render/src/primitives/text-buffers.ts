@@ -1,7 +1,7 @@
 import type { BufferGeometry } from 'three';
 
 /**
- * Troika 0.52 replaces a resized glyph attribute, then disposes the geometry. Three's
+ * Troika replaces a resized glyph attribute, then disposes the geometry. Three's
  * disposal handler can only free attributes still attached to it, so the replaced GPU
  * buffer is lost. Dispose before replacement while the old attributes are reachable.
  * Same-length updates still reuse their attribute and need no disposal.

@@ -70,8 +70,8 @@ catalogs:
       specifier: ^3.1.0
       version: 3.1.0
     troika-three-text:
-      specifier: ^0.52.5
-      version: 0.52.5
+      specifier: ^0.54.0
+      version: 0.54.0
     tsdown:
       specifier: ~0.23.0
       version: 0.23.10
@@ -102,7 +102,7 @@ overrides:
 
 patchedDependencies:
   monaco-editor@0.58.0: 9a806feeccedd0655bb156c18bedf62d398f4338de2f62b7155d939cdcef50f2
-  troika-three-text@0.52.5: dd24dc512845091877a83d0ba6d4623a691839c83d95fa5dafe9228227f72047
+  troika-three-text@0.54.0: dc969586365d57b8070127099be3c6c458db7b5584ea51b2ec53eb863ae03217
 
 importers:
 
@@ -591,7 +591,7 @@ importers:
         version: 4.10.0
       troika-three-text:
         specifier: 'catalog:'
-        version: 0.52.5(patch_hash=dd24dc512845091877a83d0ba6d4623a691839c83d95fa5dafe9228227f72047)(three@0.187.0)
+        version: 0.54.0(patch_hash=dc969586365d57b8070127099be3c6c458db7b5584ea51b2ec53eb863ae03217)(three@0.187.0)
     devDependencies:
       '@types/three':
         specifier: 'catalog:'
@@ -5242,18 +5242,18 @@ packages:
   trim-lines@3.0.1:
     resolution: {integrity: sha512-kRj8B+YHZCc9kQYdWfJB2/oUl9rA99qbowYYBtr4ui4mZyAQ2JpvVBd/6U2YloATfqBhBTSMhTpgBHtU0Mf3Rg==}
 
-  troika-three-text@0.52.5:
-    resolution: {integrity: sha512-Ry3jRhic9pzcY4JduSvRRyDmVOSqEW19gT4vtK+aCiPNVcDlmkxvGG0YbFd36RTDq1wExOupXnvNF/j1oiHHDA==}
+  troika-three-text@0.54.0:
+    resolution: {integrity: sha512-QaVQcG3VOflkjIznBmRWEMmksac/6dW3BxWtypS0fkjB0TmeZuI8BJfz4927/5bEjZIvIhESeMRLtt6X4CXMMw==}
     peerDependencies:
       three: '>=0.125.0'
 
-  troika-three-utils@0.52.5:
-    resolution: {integrity: sha512-WsePbcX8RtfidRfsxK1eCZCjF81ZDzAKHH/evLs0hdV2wpoCb0vArGZHdzdOJrSS3k4zfdtbKDaBh8+phkrYnw==}
+  troika-three-utils@0.54.0:
+    resolution: {integrity: sha512-J+QMbn6axRJbTW7UjLD5Xs7YAjsjeda2FKB/dwURSokKT593mu5FjsBGtfAtVDPy4+A9K62RDfkx9QncY2wdGg==}
     peerDependencies:
       three: '>=0.125.0'
 
-  troika-worker-utils@0.52.0:
-    resolution: {integrity: sha512-W1CpvTHykaPH5brv5VHLfQo9D1OYuo0cSBEUQFFT/nBUzM8iD6Lq2/tgG/f1OelbAS1WtaTPQzE5uM49egnngw==}
+  troika-worker-utils@0.54.0:
+    resolution: {integrity: sha512-J80blFJpQmM2dH9saOYBzVSnygf7k/R2+wKq496RA7unD6pH8Hnm/3dHuxvalOEoyqXsPvQAqrohNlEdvGn7Ew==}
 
   ts-api-utils@2.5.0:
     resolution: {integrity: sha512-OJ/ibxhPlqrMM0UiNHJ/0CKQkoKF243/AEmplt3qpRgkW8VG7IfOS41h7V8TjITqdByHzrjcS/2si+y4lIh8NA==}
@@ -10137,19 +10137,19 @@ snapshots:
 
   trim-lines@3.0.1: {}
 
-  troika-three-text@0.52.5(patch_hash=dd24dc512845091877a83d0ba6d4623a691839c83d95fa5dafe9228227f72047)(three@0.187.0):
+  troika-three-text@0.54.0(patch_hash=dc969586365d57b8070127099be3c6c458db7b5584ea51b2ec53eb863ae03217)(three@0.187.0):
     dependencies:
       bidi-js: 1.1.0
       three: 0.187.0
-      troika-three-utils: 0.52.5(three@0.187.0)
-      troika-worker-utils: 0.52.0
+      troika-three-utils: 0.54.0(three@0.187.0)
+      troika-worker-utils: 0.54.0
       webgl-sdf-generator: 1.1.1
 
-  troika-three-utils@0.52.5(three@0.187.0):
+  troika-three-utils@0.54.0(three@0.187.0):
     dependencies:
       three: 0.187.0
 
-  troika-worker-utils@0.52.0: {}
+  troika-worker-utils@0.54.0: {}
 
   ts-api-utils@2.5.0(typescript@6.0.3):
     dependencies:

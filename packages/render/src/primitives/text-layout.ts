@@ -6,7 +6,7 @@
  *
  * Kept free of troika imports so it is unit-testable in node (three's math classes are fine).
  */
-import { Quaternion, Vector3 } from 'three';
+import { ColorManagement, Quaternion, SRGBColorSpace, Vector3, type Color } from 'three';
 import type { RGBA } from '../types.ts';
 import {
   normalizeFontStyle,
@@ -553,36 +553,18 @@ export function computeLabelPlacement(
   return out;
 }
 
-/** sRGB → linear transfer function (IEC 61966-2-1). */
-export function srgbToLinear(c: number): number {
-  return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
-}
-
-/** Linear → sRGB transfer function (IEC 61966-2-1). */
-export function linearToSrgb(c: number): number {
-  return c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
-}
-
 /**
- * Channel value to pass to `Color.setRGB(v, v, v, SRGBColorSpace)` for a troika `BatchedText`
- * member so that the *rendered* color matches the requested sRGB value `srgb`.
+ * Set the color of a troika `BatchedText` member so that the *rendered* color is the sRGB color
+ * `rgba` (its alpha is not used; a channel that is not a number counts as 0).
  *
- * Why: `BatchedText` packs each member color as an sRGB hex byte (`Color.getHex()`) and its shader
- * decodes it as `byte / 256` into `diffuse`, which three then treats as *linear* and converts to
- * sRGB on output. So the byte must hold the linear value (scaled by 256, not 255); we pick the byte
- * whose rendered sRGB value is closest. Setting the Color from `byte / 255` in sRGB makes
- * `getHex()` return exactly `byte`, with or without `ColorManagement`. Precision is limited by the
- * 8-bit linear encoding (max error per channel, in 1/255 units): 0.6 for sRGB ≥ 0.4, 1.5 for
- * 0.2–0.4, 2.5 for 0.1–0.2, and up to 6 for very dark values < 0.1 (black itself is exact).
+ * `BatchedText` packs a member's color as an sRGB hex. While three's color management is on, its
+ * shader (troika 0.54) turns that into the linear value three expects. When the app has turned color
+ * management off the shader uses the packed value as it is, but three still converts its output to
+ * sRGB, so the linear value is packed instead.
  */
-export function batchedColorChannel(srgb: number): number {
-  const c = Number.isFinite(srgb) ? Math.min(1, Math.max(0, srgb)) : 0;
-  const exact = srgbToLinear(c) * 256;
-  const lo = Math.min(255, Math.floor(exact));
-  const hi = Math.min(255, lo + 1);
-  const byte =
-    Math.abs(linearToSrgb(lo / 256) - c) <= Math.abs(linearToSrgb(hi / 256) - c) ? lo : hi;
-  return byte / 255;
+export function setBatchedColor(color: Color, [r, g, b]: RGBA): void {
+  color.setRGB(r || 0, g || 0, b || 0, SRGBColorSpace);
+  if (!ColorManagement.enabled) color.convertSRGBToLinear();
 }
 
 /** Clamp an alpha value to [0, 1] (non-finite → 1). */
