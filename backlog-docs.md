@@ -37,7 +37,6 @@ Listed so it isn't added here a second time.
 | [REL-7](backlog.md#rel-7--deploy-the-docs-with-pull-request-previews) | Production deploy and pull request previews             |
 | REL-3, REL-4                                                          | Publishing; the install pages change with them (KEEP-3) |
 | PROOF-2, PROOF-5                                                      | New benchmark numbers; the "Not verified" table rows    |
-| SHARE-1                                                               | The missing `/guides/hosted-rendering` page             |
 | API-1                                                                 | `extending/component-plugin.md`, the only stub page     |
 | FRAME-1                                                               | `guides/frameworks.md`, a draft (deferred)              |
 | SPLIT-4                                                               | The "Choosing an import" page                           |
