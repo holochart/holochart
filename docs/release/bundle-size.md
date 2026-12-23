@@ -9,13 +9,13 @@ build's core. Before its first label a page downloaded that face in full: an 86 
 bundler, a 134 kB file with the script tag. Bold and italic have subsets of the same kind, and the
 four full faces serve text with other characters; all of them load on demand.
 
-| Entry                   | Before    | After     | Budget   |
-| ----------------------- | --------- | --------- | -------- |
-| script-tag core         | 542.34 kB | 555.19 kB | 556 kB   |
-| text engine (lazy)      | 44.35 kB  | 56.16 kB  | 57 kB    |
-| partial: core + scatter | 165.90 kB | 166.08 kB | 166.4 kB |
-| partial: core + geo     | 214.43 kB | 214.67 kB | 215 kB   |
-| SVG export (lazy)       | 9.36 kB   | 9.43 kB   | 9.5 kB   |
+| Entry                   | Before    | After     | Budget |
+| ----------------------- | --------- | --------- | ------ |
+| script-tag core         | 542.34 kB | 555.44 kB | 556 kB |
+| text engine (lazy)      | 44.35 kB  | 56.16 kB  | 57 kB  |
+| partial: core + scatter | 165.90 kB | 165.91 kB | 166 kB |
+| partial: core + geo     | 214.43 kB | 214.53 kB | 215 kB |
+| SVG export (lazy)       | 9.36 kB   | 9.43 kB   | 9.5 kB |
 
 ## First alpha CI calibration (2026-10-09)
 

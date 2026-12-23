@@ -421,30 +421,30 @@ let currentFaces: BuiltinFace[] | undefined;
 
 /** The faces in use. Built on first use, so a bundle that never draws text can drop the fonts. */
 function builtinFaces(): BuiltinFace[] {
-  return (currentFaces ??= createBuiltinFaces(null));
+  return (currentFaces ??= DEFAULT_FONT_FILES.map(({ latin, ...full }) =>
+    latin
+      ? {
+          ...full,
+          progressive: true,
+          family: `${BUILTIN_FONT_CSS_FAMILY}-full`,
+          latin: { family: BUILTIN_FONT_CSS_FAMILY, ...full, ...latin, progressive: true },
+        }
+      : { family: BUILTIN_FONT_CSS_FAMILY, ...full },
+  ));
 }
 
-/** The shipped faces, or the app's replacements (`configureText({ defaultFontFaces })`). */
-function createBuiltinFaces(faces: FontFamilyFaces | null): BuiltinFace[] {
-  if (!faces) {
-    return DEFAULT_FONT_FILES.map(({ latin, ...full }) =>
-      latin
-        ? {
-            ...full,
-            progressive: true,
-            family: `${BUILTIN_FONT_CSS_FAMILY}-full`,
-            latin: { family: BUILTIN_FONT_CSS_FAMILY, ...full, ...latin, progressive: true },
-          }
-        : { family: BUILTIN_FONT_CSS_FAMILY, ...full },
-    );
-  }
-  let out: BuiltinFace[] = [];
-  const add = (url: string | undefined, weight: number, style: TextFontStyle): void => {
+/**
+ * The app's replacements for the shipped faces (`configureText({ defaultFontFaces })`). Apart from
+ * {@link builtinFaces}, so a bundle without `configureText` drops it.
+ */
+function replacementFaces(faces: FontFamilyFaces): BuiltinFace[] {
+  const out: BuiltinFace[] = [];
+  forEachFamilyFace(faces, (url, weight, style) => {
     if (typeof url !== 'string' || url.length === 0) return;
-    out = out.filter((f) => f.weight !== weight || f.style !== style);
+    const i = out.findIndex((f) => f.weight === weight && f.style === style);
+    if (i >= 0) out.splice(i, 1);
     out.push({ family: BUILTIN_FONT_CSS_FAMILY, weight, style, load: () => Promise.resolve(url) });
-  };
-  forEachFamilyFace(faces, add);
+  });
   return out;
 }
 
@@ -486,7 +486,7 @@ export function setDefaultFontURL(url: string | null): void {
  */
 export function setDefaultFontFaces(faces: FontFamilyFaces | null): void {
   for (const face of currentFaces ?? []) releaseBuiltinFace(face);
-  currentFaces = createBuiltinFaces(faces);
+  currentFaces = faces ? replacementFaces(faces) : undefined;
   notifyFontChange();
 }
 
