@@ -42,7 +42,7 @@
   "devDependencies": {
     "@mk7s/holochart-components": "workspace:*",
     "@types/three": "catalog:",
-    "maplibre-gl": "^6.11.2",
+    "maplibre-gl": "^6.23.1",
     "three": "catalog:",
     "tsdown": "catalog:",
     "typescript": "catalog:"
