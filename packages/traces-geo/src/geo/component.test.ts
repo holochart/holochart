@@ -29,11 +29,12 @@ import {
   type SyncTraceModule,
 } from '@mk7s/holochart-runtime';
 import { Matrix4, type WebGLRenderer } from 'three';
-import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { loadBasemap, peekBasemap } from '../basemap/index.ts';
 import { SPHERE } from './base-layers.ts';
 import { geoComponent } from './component.ts';
 import { geoCrossTraceLayout, laidOutGeoSubplots } from './cross-trace.ts';
+import { loadDetail } from './detail-loader.ts';
 import { geoSubplotDomain } from './domain.ts';
 import { globeBodyColor, globeLineRadius } from './globe-layers.ts';
 import { globeModule, loadGlobe, type GlobeModule } from './globe-loader.ts';
@@ -253,6 +254,9 @@ const probed: ComponentModule = {
     },
   },
 };
+
+// The 50m basemap brings it; the stub does not.
+beforeAll(() => loadDetail());
 
 beforeEach(() => {
   cached = new Map();
@@ -608,6 +612,58 @@ describe('geoComponent: base layers', () => {
     await c.deleteTraces(1);
     expect(c.three.viewports.some((vp) => vp.name === 'subplot-geo2')).toBe(false);
     expect([...live.values()].every((vp) => vp.name === 'subplot-geo')).toBe(true);
+  });
+});
+
+describe('geoComponent: outlines far outside the view (PERF-6)', () => {
+  /** Vertices in the last geometry a layer got. */
+  const vertices = (layer: DrawnLayer) =>
+    (geometryUpdates(layer).at(-1) as [{ x: ArrayLike<number> }])[0].x.length;
+
+  /** A zigzag along the equator, all around the world: `n` segments. */
+  function long(n: number): BasemapLayers {
+    const line = Array.from({ length: n + 1 }, (_, i) => [-179 + (358 * i) / n, i % 2]);
+    return { ...basemap(), coastlines: { type: 'MultiLineString', coordinates: [line] } };
+  }
+
+  it('gives the primitive the segments near a small map, and more when a pan needs them', async () => {
+    cached.set(requestKey(110, 'africa'), long(4000));
+    const c = await chart({
+      scope: 'africa',
+      showcoastlines: true,
+      lonaxis: { range: [0, 20] },
+      lataxis: { range: [-10, 10] },
+    });
+    const coastlines = layerOf(c, 'coastlines');
+    const first = vertices(coastlines);
+    // Three times the map's width at 11 segments a degree.
+    expect(first).toBeGreaterThan(400);
+    expect(first).toBeLessThan(1200);
+    const updates = geometryUpdates(coastlines).length;
+    const projected = vi.mocked(projectLines).mock.calls.length;
+
+    // A pan inside the margin only moves the primitive.
+    const width = subplot(c).clipRect.width;
+    const [x, y] = middle(c);
+    pointer('down', x, y);
+    pointer('move', x + width / 2, y);
+    expect(geometryUpdates(coastlines)).toHaveLength(updates);
+    // One past it picks again, and projects nothing.
+    pointer('move', x + 1.5 * width, y);
+    expect(geometryUpdates(coastlines)).toHaveLength(updates + 1);
+    expect(vi.mocked(projectLines).mock.calls).toHaveLength(projected);
+    expect(vertices(coastlines)).toBeGreaterThan(400);
+    pointer('up', x + 1.5 * width, y);
+  });
+
+  it('draws a map of the world, and short lines, whole', async () => {
+    cached.set(requestKey(110, 'world'), long(4000));
+    const world = await chart();
+    expect(vertices(layerOf(world, 'coastlines'))).toBeGreaterThan(4000);
+    live.clear();
+    cached.set(requestKey(110, 'world'), long(400));
+    const small = await chart({ lonaxis: { range: [0, 20] }, lataxis: { range: [-10, 10] } });
+    expect(vertices(layerOf(small, 'coastlines'))).toBeGreaterThan(400);
   });
 });
 
