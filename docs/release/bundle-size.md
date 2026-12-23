@@ -859,6 +859,11 @@ older files and world-atlas rest on Natural Earth alone.
 
 ### maplibre-gl 6.11.2
 
+Since 6.13 the main module and the worker no longer share a file
+([#8621](https://github.com/maplibre/maplibre-gl-js/issues/8621): a stale cached worker crashed the
+map after an upgrade). In 6.23.1 they are 270 kB and 144 kB gzip, so a page with a map downloads
+about 414 kB of MapLibre JavaScript instead of 302.5 kB. The table is for 6.11.2.
+
 | What                                                   | Min        | Gzip      | Brotli    |
 | ------------------------------------------------------ | ---------- | --------- | --------- |
 | `dist/maplibre-gl.mjs` (as shipped)                    | 590.23 kB  | 149.48 kB | 126.41 kB |

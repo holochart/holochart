@@ -46,17 +46,15 @@ Rules, so this file doesn't drift the way the last ones did:
 
 Set by the owner on 2026-12-22: maintenance first, then what blocks the next alpha.
 
-1. [LAND-2](#land-2--keep-the-nightly-runs-green): green nightly runs.
-2. [LAND-7](#land-7--maplibre-after-611): the dependency held back.
-3. [REL-1](#rel-1--update-troika-three-text-to-054): troika-three-text 0.54.
-4. [DOCS-1](backlog-docs.md#docs-1--lead-with-smaller-imports) and
+1. [REL-1](#rel-1--update-troika-three-text-to-054): troika-three-text 0.54.
+2. [DOCS-1](backlog-docs.md#docs-1--lead-with-smaller-imports) and
    [SHARE-1](#share-1--write-the-hosted-rendering-page): two short docs jobs.
-5. [PERF-4](#perf-4--performance-gate-calibration): steadier performance gates.
-6. [REVIEW-8](#review-8--ci-tools-docs-and-repository-weight): CI, tools and repository weight.
-7. [REVIEW-3](#review-3--runtime-races-and-leaks) and
+3. [PERF-4](#perf-4--performance-gate-calibration): steadier performance gates.
+4. [REVIEW-8](#review-8--ci-tools-docs-and-repository-weight): CI, tools and repository weight.
+5. [REVIEW-3](#review-3--runtime-races-and-leaks) and
    [REVIEW-4](#review-4--components-loaded-on-demand-and-editing), then the alpha
    ([REL-2](#rel-2--claim-the-package-names), REL-3, REL-4 and REL-7).
-8. Everything else by priority. Framework wrappers ([FRAME](#epic-frame-framework-wrappers)) are
+6. Everything else by priority. Framework wrappers ([FRAME](#epic-frame-framework-wrappers)) are
    deferred.
 
 Owner stories don't wait for their turn: REL-2, REL-7 and PROOF-2 can be done at any time.
@@ -110,34 +108,6 @@ deleted on 2026-12-16; the other folders under `~/.codex/worktrees/` belong to o
 ```sh
 cd ~/.codex/worktrees && sudo rm -rf docs-modebar-share element-lazy-start full-release-check shader-programs tile-map-export
 ```
-
-### LAND-2 — Keep the nightly runs green
-
-**P1 · S · agent** · Was: V2-A3, V2-J2, V2-J3
-
-"Browsers and leaks" failed every night from 2026-12-17 to 2026-12-22, on nine tests. Their causes
-are fixed, but Firefox and WebKit run only in that workflow, so the fixes for them are proven only
-when it passes. Close issue #85 then; #84 (property tests) has been green since 2026-12-19.
-
-Coverage margin is thin: components functions 80.5 of 80, branches 70.2 of 70.
-
-**Done when** both nightly workflows pass on `main`.
-
-### LAND-7 — MapLibre after 6.11
-
-**P2 · S · agent**
-
-MapLibre 6.11.2 ships `maplibre-gl.mjs` (149 kB gzipped) and `maplibre-gl-worker.mjs` (6 kB),
-which share `maplibre-gl-shared.mjs` (147 kB), so a page loads the shared code once. In 6.21.0
-(Dependabot #77) the two are self-contained: 302 kB and 150 kB, which duplicates about 150 kB. The
-headless MapLibre module that `packages/export` bundles went from 150 to 304 kB. Dependabot ignores
-`maplibre-gl` 6.12 and later.
-
-Find the release that changed the packaging and check whether upstream knows about it. Then either
-stay on the last version that shares the chunk, or move with a measured budget change, and lift the
-Dependabot rule.
-
-**Done when** the Dependabot rule is gone and the tile-map and headless MapLibre budgets hold.
 
 ---
 
@@ -272,6 +242,8 @@ Dash, marimo and Panel components, which CI doesn't test at all.
 Workflow permissions and secrets on pull requests, checks that can't fail, raised size limits, and
 changesets that miss a user-facing or breaking change. Decide what should not be in git: raw
 benchmark output under `docs/perf/`, and the root `icon.jpg`.
+
+Coverage margin is thin: components functions 80.5 of 80, branches 70.2 of 70.
 
 `shared-viewer.spec.ts` "a private figure copies a standalone web component" can fail with "Response has
 been disposed" (once, 2026-12-23): its route handler still reads an asset when the test ends. Finish or
@@ -487,6 +459,10 @@ Watch the hosted runs and tune it. Look into the playground's layout shift (0.73
 If `page load (SwiftShader)` fails on noise again, compare CPU profiles of base and head first
 (`--cpu-profile script.line.desktop.first`). `histogram2d.calc.100k` has a 20% budget for measured
 noise (ledger in `tools/bench/src/ci/policy.ts`); narrow it if a steadier measurement is found.
+`scatter.calc.1m` needs the same look at its 10% budget: since it measures plain arrays it moved by
+-12% on #107 and by -3%, +12% and 0% on #108, neither of which touches the code it runs
+(2026-12-22). `cartesian.layout.1m` takes 2 ms, so noise of just over the 1 ms floor fails it: #108
+read 1.2 against 2.2, 1.6 against 1.5, then 3.4 against 2.1.
 
 ### PERF-5 — Later, after measuring
 
