@@ -46,16 +46,15 @@ Rules, so this file doesn't drift the way the last ones did:
 
 Set by the owner on 2026-12-22: maintenance first, then what blocks the next alpha.
 
-1. [LAND-6](#land-6--flatbush-49): the dependency held back.
-2. [REL-1](#rel-1--update-troika-three-text-to-054): troika-three-text 0.54.
-3. [DOCS-1](backlog-docs.md#docs-1--lead-with-smaller-imports) and
+1. [REL-1](#rel-1--update-troika-three-text-to-054): troika-three-text 0.54.
+2. [DOCS-1](backlog-docs.md#docs-1--lead-with-smaller-imports) and
    [SHARE-1](#share-1--write-the-hosted-rendering-page): two short docs jobs.
-4. [PERF-4](#perf-4--performance-gate-calibration): steadier performance gates.
-5. [REVIEW-8](#review-8--ci-tools-docs-and-repository-weight): CI, tools and repository weight.
-6. [REVIEW-3](#review-3--runtime-races-and-leaks) and
+3. [PERF-4](#perf-4--performance-gate-calibration): steadier performance gates.
+4. [REVIEW-8](#review-8--ci-tools-docs-and-repository-weight): CI, tools and repository weight.
+5. [REVIEW-3](#review-3--runtime-races-and-leaks) and
    [REVIEW-4](#review-4--components-loaded-on-demand-and-editing), then the alpha
    ([REL-2](#rel-2--claim-the-package-names), REL-3, REL-4 and REL-7).
-7. Everything else by priority. Framework wrappers ([FRAME](#epic-frame-framework-wrappers)) are
+6. Everything else by priority. Framework wrappers ([FRAME](#epic-frame-framework-wrappers)) are
    deferred.
 
 Owner stories don't wait for their turn: REL-2, REL-7 and PROOF-2 can be done at any time.
@@ -109,22 +108,6 @@ deleted on 2026-12-16; the other folders under `~/.codex/worktrees/` belong to o
 ```sh
 cd ~/.codex/worktrees && sudo rm -rf docs-modebar-share element-lazy-start full-release-check shader-programs tile-map-export
 ```
-
-### LAND-6 — Flatbush 4.9
-
-**P2 · S · agent**
-
-`packages/render/src/picking/point-index-steps.ts` builds the point index step by step, so a large
-index can be prepared without blocking. It copies Flatbush 4.6.2's packing and partition code and
-writes to its private fields (`_boxes`, `_indices`, `_pos`). Flatbush 4.9 changed those, and the
-builder never finished (`point-index-steps.test.ts` hung CI on Dependabot #71). Flatbush is pinned
-to exactly 4.6.2 in the catalog, and Dependabot ignores it.
-
-Port the adaptation to the current Flatbush, or stop depending on its private fields: build the
-packed bytes in this file and hand them to `Flatbush.from`. Then lift the pin.
-
-**Done when** the pin is a range again and `point-index-steps.test.ts` passes on the latest
-Flatbush.
 
 ---
 

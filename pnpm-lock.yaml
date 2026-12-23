@@ -61,8 +61,8 @@ catalogs:
       specifier: ^3.0.2
       version: 3.2.4
     flatbush:
-      specifier: 4.6.2
-      version: 4.6.2
+      specifier: ^4.10.0
+      version: 4.10.0
     three:
       specifier: ^0.187.0
       version: 0.187.0
@@ -588,7 +588,7 @@ importers:
         version: 3.2.4
       flatbush:
         specifier: 'catalog:'
-        version: 4.6.2
+        version: 4.10.0
       troika-three-text:
         specifier: 'catalog:'
         version: 0.52.5(patch_hash=dd24dc512845091877a83d0ba6d4623a691839c83d95fa5dafe9228227f72047)(three@0.187.0)
@@ -3983,11 +3983,8 @@ packages:
   flatbuffers@25.9.23:
     resolution: {integrity: sha512-MI1qs7Lo4Syw0EOzUl0xjs2lsoeqFku44KpngfIduHBYvzm8h2+7K8YMQh1JtVVVrUvhLpNwqVi4DERegUJhPQ==}
 
-  flatbush@4.6.2:
-    resolution: {integrity: sha512-nNT7MFJ58Q4IAm3aYsEg+zgZGpdRcmR1i4U+aa8c+r91jmYZg7FTQwNnIMC0FyBqVZTbClKdAnrJkKkfp1BOvw==}
-
-  flatqueue@3.1.0:
-    resolution: {integrity: sha512-Ia4qIYrrsEqIRx3c3XhkT+QDLQuUV5ovsr6ah1rIgKT5wclhoGK3lAMS1bWRAWxlx7wtlTBpV7QXB5d9fOSRxA==}
+  flatbush@4.10.0:
+    resolution: {integrity: sha512-YO9i4RB4mkB+zVtuywtfFtfN192bgllytr0ioHk0b9CrFvBzCF8lA6+VeqtSHnNwNRqq+7Fzi4sCheLVHKeMsQ==}
 
   flatted@3.6.1:
     resolution: {integrity: sha512-y+dSAAo8rcx1/R6Z3XbZkNN2bou7nx+EhemVqSpklBZdLCxJbtCG4WnuGXrDanpFht8umbN0+4BLlf8wtDoLhg==}
@@ -8855,11 +8852,7 @@ snapshots:
 
   flatbuffers@25.9.23: {}
 
-  flatbush@4.6.2:
-    dependencies:
-      flatqueue: 3.1.0
-
-  flatqueue@3.1.0: {}
+  flatbush@4.10.0: {}
 
   flatted@3.6.1: {}
 

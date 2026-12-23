@@ -1,5 +1,5 @@
 /*!
- * Cooperative adaptation of Flatbush 4.6.2 packing/partition code.
+ * Cooperative adaptation of Flatbush 4.10's packing code.
  *
  * ISC License
  *
@@ -17,113 +17,130 @@
  * TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
  * THIS SOFTWARE.
  */
-import Flatbush from 'flatbush';
 import { hilbert } from './hilbert.ts';
 import type { PreparedPointIndex } from './prepared-point-index.ts';
 
 const CHUNK = 4096;
+const HILBERT_MAX = 65535;
 
-/** Same partial Hilbert partitioning as Flatbush 4.6.2, yielding even within a long partition. */
-function* sortSteps(values: Int32Array, tree: Flatbush): Generator<void, void, void> {
-  const boxes = tree._boxes,
-    indices = tree._indices,
-    nodeSize = tree.nodeSize;
-  const stack = [0, values.length - 1];
-  let work = 0;
-  while (stack.length) {
-    const r = stack.pop()!,
-      l = stack.pop()!;
-    if (r - l <= nodeSize && Math.floor(l / nodeSize) >= Math.floor(r / nodeSize)) continue;
-    const a = values[l]!,
-      b = values[(l + r) >> 1]!,
-      c = values[r]!;
-    const pivot = a > b !== a > c ? a : b < a !== b < c ? b : c;
-    let i = l - 1,
-      j = r + 1;
-    while (true) {
-      do {
-        i++;
-        if (++work % CHUNK === 0) yield;
-      } while (values[i]! < pivot);
-      do {
-        j--;
-        if (++work % CHUNK === 0) yield;
-      } while (values[j]! > pivot);
-      if (i >= j) break;
-      const value = values[i]!;
-      values[i] = values[j]!;
-      values[j] = value;
-      const k = 4 * i,
-        m = 4 * j;
-      for (let b = 0; b < 4; b++) [boxes[k + b], boxes[m + b]] = [boxes[m + b]!, boxes[k + b]!];
-      const index = indices[i]!;
-      indices[i] = indices[j]!;
-      indices[j] = index;
-    }
-    stack.push(l, j, j + 1, r);
-    if (++work % CHUNK === 0) yield;
-  }
-}
+/** First two bytes of Flatbush's serialized format: magic, then version 3 with Float64Array boxes. */
+const FORMAT = [0xfb, (3 << 4) + 8] as const;
+const HEADER_BYTES = 8;
 
-/** Packing order/arithmetic matches Flatbush.finish; its native finish is never called. */
-function* finishSteps(tree: Flatbush): Generator<void, void, void> {
-  if (tree._pos >> 2 !== tree.numItems)
-    throw new Error(`Added ${tree._pos >> 2} items when expected ${tree.numItems}`);
-  const {
-    numItems,
-    minX,
-    minY,
-    nodeSize,
-    _boxes: boxes,
-    _indices: indices,
-    _levelBounds: levels,
-  } = tree;
-  if (numItems <= nodeSize) {
-    boxes[tree._pos++] = minX;
-    boxes[tree._pos++] = minY;
-    boxes[tree._pos++] = tree.maxX;
-    boxes[tree._pos++] = tree.maxY;
-    return;
-  }
-  const values = new Int32Array(numItems),
-    sx = 65535 / (tree.maxX - minX || 1),
-    sy = 65535 / (tree.maxY - minY || 1);
-  for (let i = 0, pos = 0; i < numItems; i++) {
-    const x0 = boxes[pos++]!,
-      y0 = boxes[pos++]!,
-      x1 = boxes[pos++]!,
-      y1 = boxes[pos++]!;
-    values[i] = hilbert((sx * ((x0 + x1) / 2 - minX)) | 0, (sy * ((y0 + y1) / 2 - minY)) | 0);
+/** The Hilbert grid column (or row) of a point, from the range of all of them. */
+function* cells(values: Float64Array): Generator<void, (i: number) => number, void> {
+  let min = Infinity,
+    max = -Infinity;
+  for (let i = 0; i < values.length; i++) {
+    min = Math.min(min, values[i]!);
+    max = Math.max(max, values[i]!);
     if ((i + 1) % CHUNK === 0) yield;
   }
-  yield* sortSteps(values, tree);
-  let pos = numItems * 4,
+  const scale = HILBERT_MAX / (max - min || 1);
+  // Flatbush takes the middle of a box. Adding first matters: it overflows for huge values.
+  return (i) => (scale * ((values[i]! + values[i]!) / 2 - min)) | 0;
+}
+
+/** Point numbers ordered by `keys`, equal keys in their original order (a stable radix sort). */
+function* sortedOrder(keys: Uint32Array): Generator<void, Uint32Array, void> {
+  const n = keys.length;
+  let order = new Uint32Array(n),
+    next = new Uint32Array(n);
+  for (let i = 0; i < n; i++) {
+    order[i] = i;
+    if ((i + 1) % CHUNK === 0) yield;
+  }
+  for (const shift of [0, 11, 22]) {
+    // starts[d + 1] counts digit d, so the running sum leaves each digit's first position in place.
+    const starts = new Uint32Array(2049);
+    for (let i = 0; i < n; i++) {
+      starts[((keys[i]! >>> shift) & 2047) + 1]!++;
+      if ((i + 1) % CHUNK === 0) yield;
+    }
+    for (let d = 1; d < 2049; d++) starts[d]! += starts[d - 1]!;
+    for (let i = 0; i < n; i++) {
+      const id = order[i]!;
+      next[starts[(keys[id]! >>> shift) & 2047]!++] = id;
+      if ((i + 1) % CHUNK === 0) yield;
+    }
+    [order, next] = [next, order];
+  }
+  return order;
+}
+
+/**
+ * The bytes that `Flatbush.finish` leaves for these points, ready for `Flatbush.from`. It writes the
+ * serialized format instead of driving a Flatbush, whose private fields change between releases.
+ */
+function* packSteps(
+  x: Float64Array,
+  y: Float64Array,
+  nodeSize: number,
+): Generator<void, ArrayBuffer, void> {
+  const count = x.length;
+  // Where each level of the tree ends, in nodes: the points first, the root last.
+  const levels = [count];
+  let nodes = count;
+  for (let n = count; ;) {
+    n = Math.ceil(n / nodeSize);
+    nodes += n;
+    levels.push(nodes);
+    if (n === 1) break;
+  }
+  const IndexArray = nodes < 16384 ? Uint16Array : Uint32Array;
+  const boxBytes = nodes * 4 * Float64Array.BYTES_PER_ELEMENT;
+  const data = new ArrayBuffer(HEADER_BYTES + boxBytes + nodes * IndexArray.BYTES_PER_ELEMENT);
+  new Uint8Array(data, 0, 2).set(FORMAT);
+  new Uint16Array(data, 2, 1)[0] = nodeSize;
+  new Uint32Array(data, 4, 1)[0] = count;
+  const boxes = new Float64Array(data, HEADER_BYTES, nodes * 4);
+  const indices = new IndexArray(data, HEADER_BYTES + boxBytes, nodes);
+
+  // Points that fit in one node keep their order, as in Flatbush.
+  let order: Uint32Array | undefined;
+  if (count > nodeSize) {
+    const cellX = yield* cells(x),
+      cellY = yield* cells(y);
+    const keys = new Uint32Array(count);
+    for (let i = 0; i < count; i++) {
+      keys[i] = hilbert(cellX(i), cellY(i));
+      if ((i + 1) % CHUNK === 0) yield;
+    }
+    order = yield* sortedOrder(keys);
+  }
+  for (let i = 0; i < count; i++) {
+    const id = order ? order[i]! : i;
+    indices[i] = id;
+    boxes[4 * i] = boxes[4 * i + 2] = x[id]!;
+    boxes[4 * i + 1] = boxes[4 * i + 3] = y[id]!;
+    if ((i + 1) % CHUNK === 0) yield;
+  }
+
+  let node = count,
     read = 0,
     work = 0;
-  for (let level = 0; level < levels.length - 1; level++) {
-    const end = levels[level]!;
+  for (const end of levels.slice(0, -1)) {
     while (read < end) {
-      const nodeIndex = read;
-      let x0 = boxes[read++]!,
-        y0 = boxes[read++]!,
-        x1 = boxes[read++]!,
-        y1 = boxes[read++]!;
-      for (let j = 1; j < nodeSize && read < end; j++) {
-        x0 = Math.min(x0, boxes[read++]!);
-        y0 = Math.min(y0, boxes[read++]!);
-        x1 = Math.max(x1, boxes[read++]!);
-        y1 = Math.max(y1, boxes[read++]!);
+      indices[node] = 4 * read;
+      let x0 = Infinity,
+        y0 = Infinity,
+        x1 = -Infinity,
+        y1 = -Infinity;
+      for (const stop = Math.min(read + nodeSize, end); read < stop; read++) {
+        x0 = Math.min(x0, boxes[4 * read]!);
+        y0 = Math.min(y0, boxes[4 * read + 1]!);
+        x1 = Math.max(x1, boxes[4 * read + 2]!);
+        y1 = Math.max(y1, boxes[4 * read + 3]!);
         if (++work % CHUNK === 0) yield;
       }
-      indices[pos >> 2] = nodeIndex;
-      boxes[pos++] = x0;
-      boxes[pos++] = y0;
-      boxes[pos++] = x1;
-      boxes[pos++] = y1;
-      if (++work % CHUNK === 0) yield;
+      boxes[4 * node] = x0;
+      boxes[4 * node + 1] = y0;
+      boxes[4 * node + 2] = x1;
+      boxes[4 * node + 3] = y1;
+      node++;
     }
   }
-  tree._pos = pos;
+  return data;
 }
 
 /** Pure bounded preparation over immutable coordinates for calc workers and sliced fallback. @experimental */
@@ -142,17 +159,18 @@ export function* preparePointIndexSteps(
   }
   const ids = new Uint32Array(count);
   if (!count) return { length, count, ids, nodeSize };
-  const tree = new Flatbush(count, nodeSize);
+  // Copied, so that every later step sees the same coordinates.
+  const px = new Float64Array(count),
+    py = new Float64Array(count);
   let k = 0;
   for (let i = 0; i < length; i++) {
-    const px = x[i]!,
-      py = y[i]!;
-    if (Number.isFinite(px) && Number.isFinite(py)) {
-      tree.add(px, py, px, py);
+    if (Number.isFinite(x[i]) && Number.isFinite(y[i])) {
+      px[k] = x[i]!;
+      py[k] = y[i]!;
       ids[k++] = i;
     }
     if ((i + 1) % CHUNK === 0) yield;
   }
-  yield* finishSteps(tree);
-  return { length, count, ids, nodeSize, tree: tree.data as ArrayBuffer };
+  if (k !== count) throw new Error(`Added ${k} points when expected ${count}`);
+  return { length, count, ids, nodeSize, tree: yield* packSteps(px, py, nodeSize) };
 }
