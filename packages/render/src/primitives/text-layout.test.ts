@@ -1,22 +1,20 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import {
   Color,
+  ColorManagement,
   OrthographicCamera,
   PerspectiveCamera,
   Quaternion,
-  SRGBColorSpace,
   Vector3,
 } from 'three';
 import {
   assignLabelSlots,
-  batchedColorChannel,
   clampAlpha,
   computeLabelPlacement,
   layoutKey,
-  linearToSrgb,
   resolveTextLabel,
+  setBatchedColor,
   shadowOutline,
-  srgbToLinear,
   textAngleToRotation,
   troikaAnchorY,
   worldPerPixel,
@@ -329,24 +327,40 @@ describe('computeLabelPlacement', () => {
 });
 
 describe('batched colors', () => {
-  it('encodes channels so that BatchedText renders the requested sRGB value', () => {
+  afterEach(() => {
+    ColorManagement.enabled = true;
+  });
+
+  /** The sRGB byte drawn for a packed one: troika's shader, then three's output conversion. */
+  const drawn = (hex: number): number => {
+    const channel = (hex & 0xff) / 255;
+    const color = new Color(channel, channel, channel);
+    if (ColorManagement.enabled) color.convertSRGBToLinear();
+    return Math.round(color.convertLinearToSRGB().r * 255);
+  };
+
+  it('draws every sRGB value exactly', () => {
+    const color = new Color();
     for (let i = 0; i <= 255; i++) {
-      const srgb = i / 255;
-      const v = batchedColorChannel(srgb);
-      const color = new Color().setRGB(v, v, v, SRGBColorSpace);
-      // BatchedText packs getHex() and decodes byte / 256 as a linear value; three converts to sRGB.
-      const rendered = linearToSrgb((color.getHex() & 0xff) / 256);
-      // 8-bit linear encoding: coarse steps near black (documented on batchedColorChannel).
-      const tolerance = (srgb < 0.1 ? 6 : srgb < 0.2 ? 2.6 : srgb < 0.4 ? 1.6 : 0.62) / 255;
-      expect(Math.abs(rendered - srgb)).toBeLessThanOrEqual(tolerance);
+      setBatchedColor(color, [i / 255, i / 255, i / 255, 1]);
+      expect(drawn(color.getHex())).toBe(i);
     }
   });
 
-  it('clamps inputs', () => {
-    expect(batchedColorChannel(-1)).toBe(0);
-    expect(batchedColorChannel(2)).toBe(1);
-    expect(batchedColorChannel(Number.NaN)).toBe(0);
-    expect(srgbToLinear(1)).toBeCloseTo(1);
+  it('draws the same colors when the app turned color management off', () => {
+    ColorManagement.enabled = false;
+    const color = new Color();
+    for (let i = 0; i <= 255; i++) {
+      setBatchedColor(color, [i / 255, i / 255, i / 255, 1]);
+      // The packed byte is linear here, so dark values are coarse.
+      expect(Math.abs(drawn(color.getHex()) - i)).toBeLessThanOrEqual(i < 26 ? 7 : i < 102 ? 3 : 1);
+    }
+  });
+
+  it('takes channels out of range', () => {
+    const color = new Color();
+    setBatchedColor(color, [-1, 2, Number.NaN, 1]);
+    expect(color.getHex()).toBe(0x00ff00);
     expect(clampAlpha(1.5)).toBe(1);
     expect(clampAlpha(Number.NaN)).toBe(1);
   });

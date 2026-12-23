@@ -48,15 +48,14 @@ Set by the owner on 2026-12-22: maintenance first, then what blocks the next alp
 
 1. [LAND-2](#land-2--keep-the-nightly-runs-green): green nightly runs.
 2. [LAND-7](#land-7--maplibre-after-611): the dependency held back.
-3. [REL-1](#rel-1--update-troika-three-text-to-054): troika-three-text 0.54.
-4. [DOCS-1](backlog-docs.md#docs-1--lead-with-smaller-imports) and
+3. [DOCS-1](backlog-docs.md#docs-1--lead-with-smaller-imports) and
    [SHARE-1](#share-1--write-the-hosted-rendering-page): two short docs jobs.
-5. [PERF-4](#perf-4--performance-gate-calibration): steadier performance gates.
-6. [REVIEW-8](#review-8--ci-tools-docs-and-repository-weight): CI, tools and repository weight.
-7. [REVIEW-3](#review-3--runtime-races-and-leaks) and
+4. [PERF-4](#perf-4--performance-gate-calibration): steadier performance gates.
+5. [REVIEW-8](#review-8--ci-tools-docs-and-repository-weight): CI, tools and repository weight.
+6. [REVIEW-3](#review-3--runtime-races-and-leaks) and
    [REVIEW-4](#review-4--components-loaded-on-demand-and-editing), then the alpha
    ([REL-2](#rel-2--claim-the-package-names), REL-3, REL-4 and REL-7).
-8. Everything else by priority. Framework wrappers ([FRAME](#epic-frame-framework-wrappers)) are
+7. Everything else by priority. Framework wrappers ([FRAME](#epic-frame-framework-wrappers)) are
    deferred.
 
 Owner stories don't wait for their turn: REL-2, REL-7 and PROOF-2 can be done at any time.
@@ -276,25 +275,6 @@ benchmark output under `docs/perf/`, and the root `icon.jpg`.
 ---
 
 ## Epic REL: publish and leave alpha
-
-### REL-1 — Update troika-three-text to 0.54
-
-**P1 · S · agent** · Was: adversarial 11
-
-three.js 0.187 support and an honest `three (latest)` job landed without it. The port is on
-`wip/troika-054`: the `wrappedLines` patch applies to 0.54 as is.
-
-- 0.54 converts each label's color from sRGB to linear in the batched-text shader when three's
-  `ColorManagement` is on, so every label draws darker: 715 visual tests and a legend interaction test that
-  looks for a glyph's exact color failed. Holochart
-  can't turn color management off: three is the app's own copy. Patch the conversion out, or pass
-  linear colors, and confirm against the baselines.
-- `sync` now calls back with the error when a font can't be loaded. Reject on it in
-  `text.ts`'s `startSync`, or a blocked font leaves text missing with no warning (the branch has
-  this fix, its unit test and the `iife-text-csp.spec.ts` change).
-- Other 0.54 changes to check: per-range styles (`styleRanges`), renamed font labels (`user` →
-  `default`, `default` → `system`), `preloadFont`'s callback gaining `(info | null, error)`.
-- Size, measured locally: the text engine chunk grows 1.27 kB and the 2D IIFE about 1.2 kB.
 
 ### REL-2 — Claim the package names
 
