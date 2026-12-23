@@ -14,7 +14,7 @@
 import type { RendererDriver, RendererFactory, RendererParameters } from './renderer-driver.ts';
 import { ownRendererTextures } from './texture-ownership.ts';
 import { disposeSafely } from './dispose.ts';
-import { createBudgetedRenderer } from './context-budget.ts';
+import { ContextBudgetError, createBudgetedRenderer } from './context-budget.ts';
 
 /**
  * How many roots get a context of their own under `shared: 'auto'` before later ones share.
@@ -154,7 +154,8 @@ const pools = new WeakMap<RendererFactory, Map<string, SharedRenderer>>();
 
 /**
  * The shared renderer for these context attributes, created on first use. It lives until its last
- * client is removed. Throws what the factory throws (no WebGL2).
+ * client is removed. When the page's context budget is spent, a live shared renderer with other
+ * attributes is used instead. Throws what the factory throws (no WebGL2).
  */
 export function acquireSharedRenderer(
   parameters: RendererParameters,
@@ -166,7 +167,16 @@ export function acquireSharedRenderer(
   let shared = pool.get(key);
   if (!shared) {
     const members = pool;
-    const allocation = createBudgetedRenderer(factory, parameters, 'shared');
+    let allocation: ReturnType<typeof createBudgetedRenderer>;
+    try {
+      allocation = createBudgetedRenderer(factory, parameters, 'shared');
+    } catch (error) {
+      // No room for a context with these attributes: draw through one with others rather than not
+      // at all (the difference is antialiasing or the GPU chosen).
+      const [other] = pool.values();
+      if (error instanceof ContextBudgetError && other) return other;
+      throw error;
+    }
     shared = new SharedRenderer(allocation.renderer, () => members.delete(key), allocation.release);
     pool.set(key, shared);
   }

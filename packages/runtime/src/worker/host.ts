@@ -157,6 +157,7 @@ export class CalcWorkerHost<Request extends CalcRequest, Response extends CalcRe
     if (!worker) return;
     worker.onmessage = null;
     worker.onerror = null;
+    worker.onmessageerror = null;
     worker.terminate();
   }
 
@@ -184,6 +185,10 @@ export class CalcWorkerHost<Request extends CalcRequest, Response extends CalcRe
     // A file that is missing, blocked or not a script fails here, after `new Worker` returned.
     worker.onerror = (event) => {
       if (worker === this.#worker) this.#failed(describe(event));
+    };
+    // A result that cannot be read names no request, so none of them can be answered any more.
+    worker.onmessageerror = () => {
+      if (worker === this.#worker) this.#failed('a message from it could not be read');
     };
     this.#timer = setTimeout(
       () => this.#failed('it did not load in time'),

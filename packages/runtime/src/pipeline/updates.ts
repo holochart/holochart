@@ -99,7 +99,7 @@ export function reactPlan(
   // Like Plotly, frames stay unless the figure brings its own.
   effective.frames ??= current.frames;
   const diff = diffFigures(current, effective, runtime.registry.core);
-  if (diff.empty && !runtime.plan) {
+  if (diff.empty && !runtime.plan && !runtime.retryFull) {
     runtime.figure = effective;
     return undefined;
   }

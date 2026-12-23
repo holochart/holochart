@@ -47,8 +47,7 @@ Rules, so this file doesn't drift the way the last ones did:
 Set by the owner on 2026-12-22: maintenance first, then what blocks the next alpha.
 
 1. [REVIEW-8](#review-8--ci-tools-docs-and-repository-weight-reviewed-2026-12-23): what should not be in git.
-2. [REVIEW-3](#review-3--runtime-races-and-leaks) and
-   [REVIEW-4](#review-4--components-loaded-on-demand-and-editing), then the alpha
+2. [REVIEW-4](#review-4--components-loaded-on-demand-and-editing), then the alpha
    ([REL-2](#rel-2--claim-the-package-names), REL-3, REL-4 and REL-7).
 3. Everything else by priority. Framework wrappers ([FRAME](#epic-frame-framework-wrappers)) are
    deferred.
@@ -192,14 +191,6 @@ literal in shipped code was timed against long repetitive input. **Skipped:** th
 - `image` traces take `data:` URLs only.
 - The MCP server's tools pass no allowed origins.
 - Troika's Unicode fallback download is documented in PRIVACY.md.
-
-### REVIEW-3 — Runtime races and leaks
-
-**P0 · L · agent** · `packages/runtime` (+24,700 lines)
-
-Async calc that is overtaken by a newer update, updates and exports during a calc, destroy while
-something is loading, workers that fail or are blocked by a content security policy, and the WebGL
-context budget.
 
 ### REVIEW-4 — Components loaded on demand, and editing
 

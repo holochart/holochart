@@ -1,9 +1,10 @@
 import { ignoreRejection } from './errors.ts';
 import type { ChartState } from './state.ts';
-import type { Plan, Checkpoint, Waiter } from './types.ts';
+import type { Plan, Checkpoint, RunningPass, Waiter } from './types.ts';
 import type { Chart } from '../chart.ts';
 import { destroyedError } from './mount.ts';
 import { emptyPlan, a11yChangeOf } from './update-plan.ts';
+import { disposeView } from './views.ts';
 import { usesStyles } from '../plan.ts';
 import { run } from './run.ts';
 import { ValidationError } from '@mk7s/holochart-core';
@@ -33,18 +34,32 @@ export function schedule(runtime: ChartState, mutate: (plan: Plan) => void): Pro
   }
   if (runtime.retryFull) {
     plan.full = true;
-    runtime.retryFull = false;
+    plan.remount ||= runtime.retryRemount;
+    runtime.retryFull = runtime.retryRemount = false;
   }
-  if (runtime.running?.pending) {
-    cancelCalc(runtime);
-    // Slots and axes may have been prepared by the interrupted pass. Rebuild for the latest
-    // input even if the new edit alone would only need styling or a transform.
-    plan.full = true;
-  }
+  if (runtime.running?.pending) takeOver(runtime, plan, runtime.running);
   return new Promise<Chart>((resolve, reject) => {
     runtime.waiters.push({ resolve, reject });
     queueDrain(runtime);
   });
+}
+
+/** Interrupt the suspended run and make its unfinished work part of `plan`. */
+function takeOver(runtime: ChartState, plan: Plan, { plan: old, before }: RunningPass): void {
+  cancelCalc(runtime);
+  // Slots and axes may have been prepared by the interrupted pass. Rebuild for the latest
+  // input even if the new edit alone would only need styling or a transform.
+  plan.full = plan.resumed = true;
+  plan.remount ||= old.remount;
+  plan.resize ||= old.resize;
+  plan.selections ||= old.selections;
+  plan.selectionsEdited ||= old.selectionsEdited;
+  // Trace indices of the old plan only hold while no trace was added, removed or moved since.
+  if (!plan.structural) for (const i of old.inputSelection) plan.inputSelection.add(i);
+  for (const id of old.rangesAltered) plan.rangesAltered.add(id);
+  plan.after.unshift(...old.after);
+  // The interrupted edits were never drawn: they are accepted or taken back with these.
+  runtime.before = before;
 }
 
 function queueDrain(runtime: ChartState): void {
@@ -78,7 +93,13 @@ export function drain(runtime: ChartState): void {
     for (const w of waiters) w.resolve(runtime.chart);
     return;
   }
-  const running = { controller: new AbortController(), waiters, pending: false };
+  const running: RunningPass = {
+    controller: new AbortController(),
+    waiters,
+    plan,
+    before,
+    pending: false,
+  };
   runtime.running = running;
   const failed = (error: unknown): void => {
     if (runtime.running !== running) return;
@@ -88,6 +109,7 @@ export function drain(runtime: ChartState): void {
     if (error instanceof ValidationError) restore(runtime, plan, before);
     else {
       runtime.retryFull = true;
+      runtime.retryRemount = plan.remount;
       // Earlier traces may have finished calc but not reached plot when a later trace failed.
       // None of that partial batch is a committed frame; all slots must retry together.
       for (const slot of runtime.traces) if (slot) slot.hasCalc = false;
@@ -124,6 +146,8 @@ export function cancelCalc(runtime: ChartState): void {
   running.controller.abort();
   if (runtime.destroyed) {
     for (const w of running.waiters) w.resolve(runtime.chart);
+    // Updates queued behind this pass have no run of their own scheduled: settle them too.
+    queueDrain(runtime);
   } else runtime.waiters.push(...running.waiters);
 }
 
@@ -157,11 +181,19 @@ export function checkpoint(runtime: ChartState): Checkpoint {
  */
 export function restore(runtime: ChartState, plan: Plan, before: Checkpoint | undefined): void {
   if (!before) return;
+  const config = runtime.figure.config;
   runtime.figure = before.figure;
+  // Slots an interrupted pass made for its own edits may have drawn already.
+  const kept = new Set(before.traces);
+  for (const slot of runtime.traces) if (slot && !kept.has(slot)) disposeView(runtime, slot);
   runtime.traces = before.traces;
-  const { structural, resize, fonts } = plan;
-  if (runtime.destroyed || !(structural || resize || fonts)) return;
+  const { structural, resize, fonts, resumed } = plan;
+  if (runtime.destroyed || !(structural || resize || fonts || resumed)) return;
   schedule(runtime, (next) => {
+    if (resumed) {
+      next.full = true;
+      next.remount = config !== before.figure.config;
+    }
     next.structural = structural;
     next.resize = resize;
     next.fonts = fonts;

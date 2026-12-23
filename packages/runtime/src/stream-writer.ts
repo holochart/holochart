@@ -246,11 +246,28 @@ export function streamTrace(
       },
       (error: unknown) => {
         inFlight = null;
+        // The failed batch is lost, but points buffered behind it still go out.
+        request();
         throw error;
       },
     );
     return inFlight;
   }
+
+  function stopReading(): void {
+    closed = true;
+    offDestroy();
+    for (const s of [...subscriptions]) s.stop();
+    subscriptions.clear();
+    announcer?.dispose();
+  }
+
+  // A destroyed chart never draws again: stop listening and drop what is buffered.
+  const offDestroy = chart.once('destroy', () => {
+    stopReading();
+    columns.clear();
+    pending = 0;
+  });
 
   const stream: TraceStream = {
     trace: index,
@@ -296,7 +313,7 @@ export function streamTrace(
         const done = (async () => {
           while (!stopped && !closed) {
             const next = await iterator.next();
-            if (next.done) break;
+            if (next.done || stopped) break;
             take(parse(next.value));
           }
         })().finally(() => subscriptions.delete(subscription));
@@ -304,7 +321,8 @@ export function streamTrace(
           done,
           stop() {
             stopped = true;
-            void iterator.return?.();
+            // The reader is gone: how the source closes is no longer anyone's to handle.
+            iterator.return?.()?.catch(() => undefined);
           },
         };
       } else {
@@ -323,12 +341,7 @@ export function streamTrace(
       return subscription;
     },
     close() {
-      if (!closed) {
-        closed = true;
-        for (const s of [...subscriptions]) s.stop();
-        subscriptions.clear();
-        announcer?.dispose();
-      }
+      if (!closed) stopReading();
       // Points pushed before close still go out.
       return send();
     },

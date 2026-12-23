@@ -84,9 +84,16 @@ let loading: Promise<void> | undefined;
  * after it settles; image export waits for it.
  */
 export function loadObjects(): Promise<void> {
-  return (loading ??= import('./objects-place.ts').then((m) => {
-    placing = m;
-  }));
+  return (loading ??= import('./objects-place.ts').then(
+    (m) => {
+      placing = m;
+    },
+    (error: unknown) => {
+      // The next object, or the next export, tries the download again.
+      loading = undefined;
+      throw error;
+    },
+  ));
 }
 
 export function addObject(
@@ -122,7 +129,10 @@ export function addObject(
   };
   set.add(entry);
   if (placing) placing.placeObject(runtime, entry);
-  else void loadObjects().then(invalidate);
+  else
+    loadObjects().then(invalidate, (error: unknown) =>
+      console.warn('holochart: loading object placement failed', error),
+    );
   invalidate();
   return entry;
 }

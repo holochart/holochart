@@ -157,7 +157,13 @@ describe('text settling across pending calc', () => {
     state.traces = [{ primitives: new Set([{ ready: text.promise }]) } as unknown as TraceSlot];
     const w = waiter();
     settle(state, [w]);
-    const running = { controller: new AbortController(), waiters: [] as Waiter[], pending: true };
+    const running = {
+      controller: new AbortController(),
+      waiters: [] as Waiter[],
+      plan: emptyPlan(),
+      before: undefined,
+      pending: true,
+    };
     state.running = running;
     text.resolve();
     await text.promise;

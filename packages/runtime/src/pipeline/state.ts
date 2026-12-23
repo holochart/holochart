@@ -6,6 +6,7 @@ import type {
   ComponentSlot,
   Plan,
   Checkpoint,
+  RunningPass,
   Waiter,
   InitialAxis,
 } from './types.ts';
@@ -84,9 +85,11 @@ export class ChartState {
   /** Axis ids whose range the running update set (see `Plan.rangesAltered`). */
   altered: ReadonlySet<string> = new Set();
   /** Only suspended calc is interruptible; synchronous draw can queue follow-up passes. */
-  running: { controller: AbortController; waiters: Waiter[]; pending: boolean } | null = null;
+  running: RunningPass | null = null;
   /** A failed draw retries every stage on the next successful update request. */
   retryFull = false;
+  /** The failed draw had not re-created the renderer for its config change yet. */
+  retryRemount = false;
   scheduled = false;
   destroyed = false;
   declare unsubscribeFonts: (() => void) | undefined;

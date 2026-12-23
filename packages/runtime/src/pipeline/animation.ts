@@ -45,14 +45,20 @@ export function animate<T>(
   fn: (animation: Animation) => T | Promise<T>,
 ): Promise<T> {
   if (runtime.destroyed) return Promise.reject(destroyedError());
-  runtime.animation ??= import('../anim/animation.ts').then((m) => {
-    return m.createRuntimeAnimation(runtime, {
-      schedule,
-      defaults,
-      editTraceInto,
-      relayoutInto,
-      reactPlan,
-    });
-  });
+  runtime.animation ??= import('../anim/animation.ts').then(
+    (m) =>
+      m.createRuntimeAnimation(runtime, {
+        schedule,
+        defaults,
+        editTraceInto,
+        relayoutInto,
+        reactPlan,
+      }),
+    (error: unknown) => {
+      // A later call tries the download again.
+      runtime.animation = undefined;
+      throw error;
+    },
+  );
   return runtime.animation.then(fn);
 }
