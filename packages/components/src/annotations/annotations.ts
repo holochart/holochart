@@ -39,14 +39,11 @@ import { editEnabled, updateEditControls } from '../shared/editing.ts';
 import { findChart, fireAndForget, overlayTransform } from '../shared/host.ts';
 import { handleLinkPointer, oracleMeasure, type MeasureLine } from '../shared/text.ts';
 import {
+  annotationEnv,
   annotationGeometry,
   boxCorners,
   hitAnnotation,
-  pxToRef,
-  refCenter,
-  refToPx,
   subplotTitlePush,
-  type AnnotationEnv,
   type AnnotationGeometry,
   type DragOffset,
   type Point,
@@ -143,25 +140,13 @@ export function buildAnnotationGeometries(
   measure: MeasureLine,
   drag?: { index: number; offset: DragOffset },
 ): AnnotationGeometry[] {
-  const env = envOf(ctx, measure);
+  const env = annotationEnv(ctx, measure);
   const out: AnnotationGeometry[] = [];
   for (const a of annotationsOf(ctx.fullLayout)) {
     const g = annotationGeometry(a, env, drag?.index === a._index ? drag.offset : undefined);
     if (g) out.push(g);
   }
   return out;
-}
-
-function envOf(
-  ctx: Pick<ComponentDrawContext, 'width' | 'height' | 'plotArea' | 'axes'>,
-  measure: MeasureLine,
-): AnnotationEnv {
-  return {
-    size: { width: ctx.width, height: ctx.height },
-    plotArea: ctx.plotArea,
-    axes: ctx.axes,
-    measure,
-  };
 }
 
 class AnnotationsView implements ComponentView {
@@ -270,12 +255,7 @@ class AnnotationsView implements ComponentView {
       ctx,
       this.#geoms.length && (text || position || tail)
         ? ({ annotationEditFields }) =>
-            annotationEditFields(
-              ctx,
-              this.#geoms,
-              { text, position, tail },
-              (index, kind, dx, dy) => this.#commit({ index, kind, x0: 0, y0: 0, dx, dy }),
-            )
+            annotationEditFields(ctx, this.#geoms, { text, position, tail })
         : [],
     );
   }
@@ -305,8 +285,7 @@ class AnnotationsView implements ComponentView {
         this.#ctx.invalidate();
       } else if (event.type === 'up' || event.type === 'leave') {
         this.#drag = undefined;
-        const pending = this.#commit(drag);
-        if (pending) fireAndForget(pending);
+        this.#commit(drag);
       }
       return event.type !== 'leave';
     }
@@ -320,7 +299,7 @@ class AnnotationsView implements ComponentView {
     if (!a) return false;
     const arrow = hit.g.arrow !== undefined;
     let kind: Drag['kind'] | undefined;
-    if (a._index >= 0) {
+    if (a._index >= 0 && this.#editor?.module) {
       if (hit.part === 'head' || !arrow) {
         if (editEnabled(this.#ctx, 'annotationPosition')) kind = 'position';
       } else if (editEnabled(this.#ctx, 'annotationTail')) kind = 'tail';
@@ -357,39 +336,13 @@ class AnnotationsView implements ComponentView {
     });
   }
 
-  #commit(drag: Drag): Promise<unknown> | undefined {
-    const chart = findChart(this.#ctx);
-    const a = this.#full(drag.index);
-    if (!chart || !a || (drag.dx === 0 && drag.dy === 0)) {
-      this.#draw();
-      return;
-    }
-    const env = envOf(this.#ctx, oracleMeasure);
-    const key = `annotations[${a._index}]`;
-    const update: Record<string, unknown> = {};
-    if (drag.kind === 'position') {
-      const x = a.x ?? refCenter(a.xref, 'x', env);
-      const y = a.y ?? refCenter(a.yref, 'y', env);
-      const hx = refToPx(a.xref, x, 'x', env);
-      const hy = refToPx(a.yref, y, 'y', env);
-      if (hx === undefined || hy === undefined) return;
-      update[`${key}.x`] = pxToRef(a.xref, hx + drag.dx, 'x', env);
-      update[`${key}.y`] = pxToRef(a.yref, hy + drag.dy, 'y', env);
-    } else {
-      for (const [letter, d] of [
-        ['x', drag.dx],
-        ['y', drag.dy],
-      ] as const) {
-        const ref = letter === 'x' ? a.axref : a.ayref;
-        const value = letter === 'x' ? a.ax : a.ay;
-        if (ref === 'pixel') update[`${key}.a${letter}`] = Number(value ?? 0) + d;
-        else {
-          const p = refToPx(ref, value, letter, env);
-          if (p !== undefined) update[`${key}.a${letter}`] = pxToRef(ref, p + d, letter, env);
-        }
-      }
-    }
-    return chart.relayout(update, { gui: true });
+  /** End a drag where it was released; the editing code works out the new position. */
+  #commit(drag: Drag): void {
+    const g = this.#geoms.find(({ index }) => index === drag.index);
+    const pending =
+      g && this.#editor?.module?.moveAnnotation(this.#ctx, g, drag.kind, drag.dx, drag.dy);
+    if (pending) fireAndForget(pending);
+    else this.#draw();
   }
 
   /** `clicktoshow`: toggle annotations whose `xclick`/`yclick` (or `x`/`y`) match the click. */

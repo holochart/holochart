@@ -188,10 +188,13 @@ export interface AnnotationGeometry {
     borderwidth: number;
     box: RotatedBox;
     head: Point;
+    // (undocumented)
+    height: number;
     index: number;
     // (undocumented)
     label: LabelItem | undefined;
     tail: Point;
+    width: number;
 }
 
 // @internal
@@ -1794,7 +1797,9 @@ export interface ModebarChartLike {
     };
     readonly layout: Readonly<Record<string, unknown>>;
     // (undocumented)
-    relayout(update: ModebarLayoutUpdate): Promise<unknown>;
+    relayout(update: ModebarLayoutUpdate, options?: {
+        gui?: boolean;
+    }): Promise<unknown>;
     // (undocumented)
     restyle?(...args: Parameters<Chart['restyle']>): Promise<unknown>;
     // (undocumented)

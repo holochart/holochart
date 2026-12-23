@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import type { AxisInfo, ComponentDrawContext } from '@mk7s/holochart-runtime';
 import { afterEach, expect, it, vi } from 'vitest';
-import { annotationEditFields } from '../annotations/edit.ts';
+import { annotationEditFields, moveAnnotation } from '../annotations/edit.ts';
 import type { AnnotationGeometry } from '../annotations/layout.ts';
 import { axisEditFields } from '../axes/edit.ts';
 import type { LabelItem } from '../axes/geometry.ts';
@@ -50,6 +50,8 @@ function geometry(index: number, arrow = false): AnnotationGeometry {
     head: { x: 60, y: 50 },
     tail: { x: 40, y: 80 },
     box: { cx: 40, cy: 80 },
+    width: 40,
+    height: 20,
     arrow: arrow ? {} : undefined,
   } as AnnotationGeometry;
 }
@@ -111,14 +113,19 @@ it('updates the layout keys of a chart title and a secondary axis title', () => 
 });
 
 it('maps annotation text and both arrow handles to the editable annotation index', async () => {
-  const { ctx, relayout } = setup({ annotations: [{ _index: 2, text: 'Old note' }] });
-  const move = vi.fn().mockResolvedValue(undefined);
-  const fields = annotationEditFields(
-    ctx,
-    [geometry(-1), geometry(1), geometry(2, true)],
-    { text: true, position: true, tail: true },
-    move,
-  );
+  const at = { x: 0.5, y: 0.5, xref: 'paper', yref: 'paper' };
+  const arrow = { ...at, showarrow: true, axref: 'pixel', ayref: 'pixel', ax: 25, ay: -30 };
+  const { ctx, relayout } = setup({
+    annotations: [
+      { ...at, _index: 1, showarrow: false },
+      { ...arrow, _index: 2, text: 'Old note' },
+    ],
+  });
+  const fields = annotationEditFields(ctx, [geometry(-1), geometry(1), geometry(2, true)], {
+    text: true,
+    position: true,
+    tail: true,
+  });
   expect(fields.map((field) => field.key)).toEqual([
     'position-1',
     'annotations[2].text',
@@ -127,17 +134,62 @@ it('maps annotation text and both arrow handles to the editable annotation index
   ]);
   for (const field of fields) {
     if ('commit' in field) field.commit('Revised');
-    else await field.move(2, -3);
+    else await field.move(2, -4);
   }
-  expect(relayout).toHaveBeenCalledWith({ 'annotations[2].text': 'Revised' }, { gui: true });
-  expect(move.mock.calls).toEqual([
-    [1, 'position', 2, -3],
-    [2, 'position', 2, -3],
-    [2, 'tail', 2, -3],
+  const moved = [expect.closeTo(0.51), expect.closeTo(0.52)];
+  expect(relayout.mock.calls).toEqual([
+    [{ 'annotations[1].x': moved[0], 'annotations[1].y': moved[1] }, { gui: true }],
+    [{ 'annotations[2].text': 'Revised' }, { gui: true }],
+    [{ 'annotations[2].x': moved[0], 'annotations[2].y': moved[1] }, { gui: true }],
+    [{ 'annotations[2].ax': 27, 'annotations[2].ay': -34 }, { gui: true }],
   ]);
-  expect(
-    annotationEditFields(ctx, [geometry(1)], { text: false, position: false, tail: true }, move),
-  ).toEqual([]);
+  const tails = { text: false, position: false, tail: true };
+  expect(annotationEditFields(ctx, [geometry(1)], tails)).toEqual([]);
+  expect(moveAnnotation(ctx, geometry(1), 'position', 0, 0)).toBeUndefined();
+});
+
+it('moves an auto-anchored annotation by exactly the distance dragged', () => {
+  const at = { x: 0.6, y: 0.6, xref: 'paper', yref: 'paper', xanchor: 'auto', yanchor: 'auto' };
+  const note = { ...at, _index: 1, showarrow: false, xshift: 0, yshift: 0 };
+  const { ctx, relayout } = setup({ annotations: [note] });
+  // A 40 × 20 px box centered at (170, 120) goes 40 px right and 40 px up, across two thirds.
+  const g = { ...geometry(1), box: { ...geometry(1).box, cx: 170, cy: 120 } };
+  void moveAnnotation(ctx, g, 'position', 40, -40);
+  // Now anchored right and top: its right edge is at 230 px and its top edge at 70 px.
+  expect(relayout).toHaveBeenCalledWith(
+    { 'annotations[1].x': expect.closeTo(0.9), 'annotations[1].y': expect.closeTo(0.85) },
+    { gui: true },
+  );
+});
+
+it('moves an auto-anchored legend by exactly the distance dragged', async () => {
+  const legend = { x: 0, y: 1, xref: 'paper', yref: 'paper', xanchor: 'auto', yanchor: 'auto' };
+  const { ctx, relayout } = setup({ legend });
+  // The 100 × 80 px box hangs from the top of the plot area; 80 px down it spans y 0.2 to 0.6,
+  // which `auto` anchors at the bottom.
+  const top = { ...box, left: 50, top: 40 };
+  const [position] = legendEditFields(ctx, 'legend', top, [], 0, true);
+  if (position && 'move' in position) await position.move(0, 80);
+  expect(relayout).toHaveBeenCalledWith(
+    { 'legend.x': 0, 'legend.y': expect.closeTo(0.2) },
+    { gui: true },
+  );
+});
+
+it('loads the edit controls again after a failed download', async () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  const { ctx, host, add, remove } = setup();
+  const failing = () => {
+    throw new Error('offline');
+  };
+  const editor = updateEditControls(undefined, ctx, failing)!;
+  // Readiness still resolves: a chart without its editor is drawn.
+  await expect(add.mock.calls[0]![0].ready).resolves.toBeUndefined();
+  expect(warn).toHaveBeenCalledOnce();
+  expect(remove).toHaveBeenCalledOnce();
+  expect(updateEditControls(editor, ctx, titleEditFields(ctx, 'Title', label))).toBe(editor);
+  expect(host.querySelectorAll('button')).toHaveLength(1);
+  warn.mockRestore();
 });
 
 it('keeps a secondary scrolling legend and its trace edits independent', async () => {
@@ -158,7 +210,7 @@ it('keeps a secondary scrolling legend and its trace edits independent', async (
     if ('commit' in field) field.commit('Sales');
     else await field.move(20, 40);
   }
-  expect(restyle).toHaveBeenCalledWith({ name: 'Sales' }, [4]);
+  expect(restyle).toHaveBeenCalledWith({ name: 'Sales' }, [4], { gui: true });
   expect(relayout).toHaveBeenNthCalledWith(1, { 'legend2.title.text': 'Sales' }, { gui: true });
   expect(relayout).toHaveBeenNthCalledWith(
     2,

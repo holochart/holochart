@@ -146,3 +146,30 @@ test('a click on a group title toggles its group; the title stays clickable', as
   await waitForEvent(page, 'restyle');
   expect(await visibility(page)).toEqual([true, true, true]);
 });
+
+test('legend and modebar choices stay after new data while uirevision is unchanged', async ({
+  page,
+}) => {
+  const react = (uirevision: string) =>
+    page.evaluate(async (uirevision) => {
+      const { chart } = (window as unknown as { __interaction: { chart: Chart } }).__interaction;
+      const data = chart.data.map((trace) => {
+        const { visible: _, ...rest } = trace as Record<string, unknown>;
+        return { ...rest, y: [2, 3, 4, 5, 6, 7] };
+      });
+      const { dragmode: _, ...layout } = chart.layout as Record<string, unknown>;
+      await chart.react({ data, layout: { ...layout, uirevision } });
+      return chart.fullLayout?.dragmode;
+    }, uirevision);
+  await react('a');
+  const other = await legendGlyph(page, BLUE);
+  await events(page, true);
+  await page.mouse.click(other.x, other.y);
+  await waitForEvent(page, 'restyle');
+  await page.getByRole('button', { name: 'Pan' }).click();
+
+  expect(await react('a')).toBe('pan');
+  expect(await visibility(page)).toEqual([true, true, 'legendonly']);
+  expect(await react('b')).toBe('zoom');
+  expect(await visibility(page)).toEqual([true, true, true]);
+});

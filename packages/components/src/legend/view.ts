@@ -306,7 +306,10 @@ class OneLegend {
           return this.#text?.ready;
         },
         (error: unknown) => {
+          // The next draw tries again.
           scrollLoad = undefined;
+          this.#ctx.remove(wait);
+          this.#scrollWait = undefined;
           console.warn('holochart: loading legend scrolling failed', error);
         },
       ),
@@ -355,6 +358,8 @@ class OneLegend {
           this.#syncKeys();
         },
         (error: unknown) => {
+          // The next draw tries again.
+          this.#keysLoad = undefined;
           this.#anchor = undefined;
           anchor.remove();
           console.warn('holochart: loading legend keys failed', error);
@@ -458,7 +463,9 @@ class OneLegend {
     const changes = legendToggle(traces, index, mode, groupclick);
     if (changes.size === 0) return;
     const indices = [...changes.keys()];
-    fireAndForget(chart.restyle({ visible: indices.map((i) => changes.get(i)) }, indices));
+    fireAndForget(
+      chart.restyle({ visible: indices.map((i) => changes.get(i)) }, indices, { gui: true }),
+    );
   }
 
   dispose(): void {
