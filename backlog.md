@@ -384,7 +384,7 @@ The only two components still always loaded. Drafts are in the last commit of `w
 
 ---
 
-### SPLIT-3 — Code that only on-demand chunks use
+### SPLIT-7 — Code that only on-demand chunks use
 
 **P2 · S · agent**
 
