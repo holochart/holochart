@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BUDGET_CHANGES, BUDGETS, checkBudgets, type BudgetChange, type CaseId } from './policy.ts';
-import { compare, markdown, median, validateReport, type CiReport } from './report.ts';
+import { compare, markdown, median, pool, turns, validateReport, type CiReport } from './report.ts';
 
 function report(time = 20): CiReport {
   return {
@@ -50,6 +50,28 @@ describe('same-machine performance comparison', () => {
     const head = report();
     head.cases[0]!.samples[0] = 1000;
     expect(compare(head, report()).every((c) => c.status === 'pass')).toBe(true);
+  });
+  it('measures both sides once a round and swaps who goes first', () => {
+    expect([0, 1, 2].map(turns)).toEqual([
+      ['base', 'head'],
+      ['head', 'base'],
+      ['base', 'head'],
+    ]);
+  });
+  it('pools the pages of one side, so one slow page cannot determine a verdict', () => {
+    const slow = pool([report(20), report(26), report(20)]);
+    expect(slow.cases.map((c) => c.samples.length)).toEqual(slow.cases.map(() => 15));
+    expect(() => validateReport(slow)).not.toThrow();
+    expect(compare(report(26), report(20)).every((c) => c.status === 'fail')).toBe(true);
+    expect(compare(slow, report(20)).every((c) => c.status === 'pass')).toBe(true);
+    // A real regression is slow on every page.
+    const slower = pool([report(25), report(26), report(25)]);
+    expect(compare(slower, report(20)).every((c) => c.status === 'fail')).toBe(true);
+    expect(() => pool([])).toThrow('No performance reports');
+    // Extra rounds measure only the cases over budget.
+    const again = report();
+    again.cases.length = 1;
+    expect(pool([report(), again]).cases.map((c) => c.samples.length)).toEqual([10, 5, 5, 5, 5]);
   });
   it('fails at the budget of each case and flags sub-millisecond changes', () => {
     // 10% by default; histogram2d allows 20% (see BUDGET_CHANGES).
