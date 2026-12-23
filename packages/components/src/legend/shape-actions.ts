@@ -52,10 +52,10 @@ export function toggleShapeVisibility(
   if (Object.keys(layout).length > 0) {
     fireAndForget(
       indices.length
-        ? chart.updateAttributes({ visible }, layout, indices)
+        ? chart.updateAttributes({ visible }, layout, indices, { gui: true })
         : chart.relayout(layout, { gui: true }),
     );
   } else if (indices.length) {
-    fireAndForget(chart.restyle({ visible }, indices));
+    fireAndForget(chart.restyle({ visible }, indices, { gui: true }));
   }
 }

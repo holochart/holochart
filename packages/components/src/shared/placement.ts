@@ -37,17 +37,45 @@ export function anchorPoint(
   };
 }
 
-/** Move an anchor by a screen-space delta while preserving its reference frame. */
+/**
+ * The position that moves `box` (container px), anchored as `a`, by a screen-space delta, in the
+ * same reference frame.
+ */
 export function shiftedAnchor(
-  a: Pick<AnchoredBox, 'x' | 'y' | 'xref' | 'yref'>,
+  a: Pick<AnchoredBox, 'x' | 'y' | 'xref' | 'yref'> & { xanchor: string; yanchor: string },
   ctx: { width: number; height: number; plotArea: Readonly<ViewportRect> },
   dx: number,
   dy: number,
+  box: { left: number; top: number; width: number; height: number },
 ): { x: number; y: number } {
+  const frame = (ref: string) =>
+    ref === 'paper' ? ctx.plotArea : { x: 0, y: 0, width: ctx.width, height: ctx.height };
+  const h = frame(a.xref);
+  const v = frame(a.yref);
+  // A plot area without room has no size.
+  const w = h.width || 1;
+  const t = v.height || 1;
   return {
-    x: a.x + dx / Math.max(1, a.xref === 'paper' ? ctx.plotArea.width : ctx.width),
-    y: a.y - dy / Math.max(1, a.yref === 'paper' ? ctx.plotArea.height : ctx.height),
+    x:
+      a.xanchor === 'auto'
+        ? autoAnchorAt((f) => (box.left + dx + f * box.width - h.x) / w)
+        : a.x + dx / w,
+    y:
+      a.yanchor === 'auto'
+        ? autoAnchorAt((f) => 1 - (box.top + dy + (1 - f) * box.height - v.y) / t)
+        : a.y - dy / t,
   };
+}
+
+/**
+ * The position to write for an `auto`-anchored box that moved. `auto` picks the anchor by thirds of
+ * the reference, so a move across a third changes the anchor, and shifting the old position would
+ * make the box jump by half its length. `at(f)` is the position of the point a fraction `f` along
+ * the moved box (0: left or bottom): the one whose own `auto` anchor is that point is returned.
+ */
+export function autoAnchorAt(at: (f: number) => number): number {
+  const auto = (v: number): number => (v <= 1 / 3 ? 0 : v >= 2 / 3 ? 1 : 0.5);
+  return at([0, 1].find((f) => auto(at(f)) === f) ?? 0.5);
 }
 
 /** Top-left corner of a `box`-sized box anchored as `a`, container px. @internal */

@@ -114,22 +114,29 @@ describe('modebar view', () => {
     const scene = button(view.toolbar, 'hoverClosest3d');
     expect(scene.getAttribute('aria-pressed')).toBe('true');
     scene.click();
-    expect(chart.relayout).toHaveBeenLastCalledWith({
-      'scene.hovermode': false,
-      'scene2.hovermode': false,
-    });
+    expect(chart.relayout).toHaveBeenLastCalledWith(
+      {
+        'scene.hovermode': false,
+        'scene2.hovermode': false,
+      },
+      { gui: true },
+    );
 
     view.update(context(chart, { ...defaults, hovermode: false }));
     button(view.toolbar, 'toggleHover').click();
-    expect(chart.relayout).toHaveBeenLastCalledWith({
-      hovermode: 'closest',
-      'scene.hovermode': 'closest',
-      'scene2.hovermode': 'closest',
-    });
+    expect(chart.relayout).toHaveBeenLastCalledWith(
+      {
+        hovermode: 'closest',
+        'scene.hovermode': 'closest',
+        'scene2.hovermode': 'closest',
+      },
+      { gui: true },
+    );
 
     button(view.toolbar, 'resetViews').click();
     expect(chart.relayout).toHaveBeenLastCalledWith(
       expect.objectContaining({ 'xaxis.range': [0, 10] }),
+      { gui: true },
     );
     for (const reset of [resetCamera, resetMap, resetGeo]) expect(reset).toHaveBeenCalledTimes(1);
   });
@@ -216,9 +223,9 @@ describe('modebar view', () => {
     button(view.toolbar, 'zoom2d').click();
     expect(chart.relayout).not.toHaveBeenCalled();
     button(view.toolbar, 'pan2d').click();
-    expect(chart.relayout).toHaveBeenLastCalledWith({ dragmode: 'pan' });
+    expect(chart.relayout).toHaveBeenLastCalledWith({ dragmode: 'pan' }, { gui: true });
     button(view.toolbar, 'hoverCompareCartesian').click();
-    expect(chart.relayout).toHaveBeenLastCalledWith({ hovermode: 'x' });
+    expect(chart.relayout).toHaveBeenLastCalledWith({ hovermode: 'x' }, { gui: true });
   });
 
   it('zooms, autoscales and resets all axes in one relayout each', () => {
@@ -227,26 +234,38 @@ describe('modebar view', () => {
     // The input changes after the modebar recorded it (e.g. a zoom): reset uses the recording.
     chart.layout = { xaxis: { range: [2, 3] }, yaxis: { range: [1, 2] } };
     button(view.toolbar, 'zoomIn2d').click();
-    expect(chart.relayout).toHaveBeenLastCalledWith({
-      'xaxis.range': [2.5, 7.5],
-      'yaxis.range': [1, 3],
-    });
+    expect(chart.relayout).toHaveBeenLastCalledWith(
+      {
+        'xaxis.range': [2.5, 7.5],
+        'yaxis.range': [1, 3],
+      },
+      { gui: true },
+    );
     button(view.toolbar, 'zoomOut2d').click();
-    expect(chart.relayout).toHaveBeenLastCalledWith({
-      'xaxis.range': [-5, 15],
-      'yaxis.range': [-2, 6],
-    });
+    expect(chart.relayout).toHaveBeenLastCalledWith(
+      {
+        'xaxis.range': [-5, 15],
+        'yaxis.range': [-2, 6],
+      },
+      { gui: true },
+    );
     button(view.toolbar, 'autoScale2d').click();
-    expect(chart.relayout).toHaveBeenLastCalledWith({
-      'xaxis.autorange': true,
-      'yaxis.autorange': true,
-    });
+    expect(chart.relayout).toHaveBeenLastCalledWith(
+      {
+        'xaxis.autorange': true,
+        'yaxis.autorange': true,
+      },
+      { gui: true },
+    );
     button(view.toolbar, 'resetScale2d').click();
-    expect(chart.relayout).toHaveBeenLastCalledWith({
-      'xaxis.range': [0, 10],
-      'yaxis.autorange': true,
-      'yaxis.range': null,
-    });
+    expect(chart.relayout).toHaveBeenLastCalledWith(
+      {
+        'xaxis.range': [0, 10],
+        'yaxis.autorange': true,
+        'yaxis.range': null,
+      },
+      { gui: true },
+    );
     expect(chart.relayout).toHaveBeenCalledTimes(4);
   });
 
@@ -424,7 +443,7 @@ describe('modebar view', () => {
     const chart = fakeChart({ modeBarButtonsToAdd: ['drawrect', 'eraseshape'] });
     const view = createModebarView(chart, context(chart));
     button(view.toolbar, 'drawrect').click();
-    expect(chart.relayout).toHaveBeenLastCalledWith({ dragmode: 'drawrect' });
+    expect(chart.relayout).toHaveBeenLastCalledWith({ dragmode: 'drawrect' }, { gui: true });
     view.update(context(chart, { dragmode: 'drawrect' }));
     expect(button(view.toolbar, 'drawrect').getAttribute('aria-pressed')).toBe('true');
     expect(button(view.toolbar, 'zoom2d').getAttribute('aria-pressed')).toBe('false');

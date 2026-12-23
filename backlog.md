@@ -46,8 +46,7 @@ Rules, so this file doesn't drift the way the last ones did:
 
 Set by the owner on 2026-12-22: maintenance first, then what blocks the next alpha.
 
-1. [REVIEW-4](#review-4--components-loaded-on-demand-and-editing), then the alpha
-   ([REL-2](#rel-2--claim-the-package-names), REL-3, REL-4 and REL-7).
+1. The alpha ([REL-2](#rel-2--claim-the-package-names), REL-3, REL-4 and REL-7).
 2. Everything else by priority. Framework wrappers ([FRAME](#epic-frame-framework-wrappers)) are
    deferred.
 
@@ -190,14 +189,6 @@ literal in shipped code was timed against long repetitive input. **Skipped:** th
 - `image` traces take `data:` URLs only.
 - The MCP server's tools pass no allowed origins.
 - Troika's Unicode fallback download is documented in PRIVACY.md.
-
-### REVIEW-4 — Components loaded on demand, and editing
-
-**P0 · M · agent** · `packages/components` (+3,900 lines)
-
-Legends (`1ef2ef81`) and colorbars (`6a19e15e`) now load late: check destroy before load, update
-during load, export before load, a failed load and layout shift. Then in-place editing
-(`1e70c901`), fitting ranges around inside labels (`2a0c734c`) and modebar events (`e29b8b04`).
 
 ### REVIEW-5 — Trace packages and rendering
 

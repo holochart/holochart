@@ -41,8 +41,8 @@ export function settle(runtime: ChartState, waiters: Waiter[], seen?: Set<Promis
   if (text.length > 0) {
     const next = new Set(seen);
     for (const p of text) next.add(p);
-    const again = (): void => settle(runtime, waiters, next);
-    Promise.all(text).then(again, again);
+    // All of them: a failed one must not end the wait for the others.
+    void Promise.allSettled(text).then(() => settle(runtime, waiters, next));
     return;
   }
   if (!runtime.destroyed) runtime.root?.flush();

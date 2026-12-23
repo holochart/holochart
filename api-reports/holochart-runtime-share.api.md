@@ -377,7 +377,9 @@ class Chart {
     update(patch: FigurePatch, options?: {
         traces?: TraceIndices;
     }): Promise<Chart>;
-    updateAttributes(traceUpdate: AttributeUpdate, layoutUpdate: LayoutUpdate, traces?: TraceIndices): Promise<Chart>;
+    updateAttributes(traceUpdate: AttributeUpdate, layoutUpdate: LayoutUpdate, traces?: TraceIndices, options?: {
+        gui?: boolean;
+    }): Promise<Chart>;
     zoom(factor: number, options?: {
         subplot?: string;
     }): Promise<Chart>;

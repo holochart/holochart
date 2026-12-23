@@ -287,20 +287,17 @@ The rules are Plotly's:
 - An attribute the new figure sets itself wins. If the reader zoomed and the new figure brings a
   different `xaxis.range`, the figure's range is used.
 - What is kept: axis ranges from zoom, pan, double-click and the range selector, the 3D camera,
-  the drag and hover modes chosen in the modebar, selections, edited shapes and annotations,
-  slider positions and drill-down levels.
+  traces hidden or shown from the legend, the drag and hover modes chosen in the modebar,
+  selections, text and positions edited on the chart, slider positions and drill-down levels.
 - Edits made through the API (`restyle`, `relayout`) are not interactions. A `react` after them
-  shows what the new figure says.
+  shows what the new figure says. The exception is an attribute the reader changed first: its
+  latest value is kept, so a "show all" button that calls `restyle` undoes a legend click for good.
 - Trace edits use the trace's own `uirevision` when it has one, and `layout.uirevision`
   otherwise.
 
-Two differences from Plotly:
-
-- Hiding or showing a trace from the legend is not kept. After `react`, each trace's `visible`
-  is what the new figure says.
-- Only `layout.uirevision` and a trace's `uirevision` are read. `legend.uirevision`,
-  `modebar.uirevision`, `scene.uirevision` and `polar.uirevision` are accepted and have no
-  effect.
+One difference from Plotly: only `layout.uirevision` and a trace's `uirevision` are read.
+`legend.uirevision`, `modebar.uirevision`, `scene.uirevision` and `polar.uirevision` are accepted
+and have no effect.
 
 ### Animating the change
 
@@ -519,6 +516,5 @@ When a chart leaves the page, call `purge(el)` or `chart.destroy()`. See
 - There is no `redraw` function. Use `react` with a new `layout.datarevision`.
 - `extendTraces` and `prependTraces` emit `redraw`, which also answers to `plotly_redraw`.
 - `extendTraces` converts plain values inserted into a typed array, where Plotly throws.
-- `uirevision` does not keep legend visibility toggles, and the per-component `uirevision`
-  attributes have no effect. See [above](#keeping-interactions-with-uirevision).
+- The per-component `uirevision` attributes have no effect. See [above](#keeping-interactions-with-uirevision).
 - Every update returns a promise that waits for text, so it can be awaited before an export.

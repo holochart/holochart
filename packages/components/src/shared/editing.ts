@@ -33,39 +33,51 @@ export function updateEditControls(
     editor?.dispose();
     return undefined;
   }
-  editor ??= new LazyEditControls(ctx, chart.element);
-  editor.update(fields);
+  editor ??= new LazyEditControls(chart.element);
+  editor.update(ctx, fields);
   return editor;
 }
 
 class LazyEditControls {
+  readonly #container: HTMLElement;
   #editor: EditControls | undefined;
-  #module: EditModule | undefined;
+  #loading = false;
   #fields: Fields = [];
   #disposed = false;
+  /** The editing code, once loaded. */
+  module: EditModule | undefined;
 
-  constructor(ctx: ComponentDrawContext, container: HTMLElement) {
-    const ready = import('./edit-controls.ts').then((module) => {
-      if (this.#disposed) return;
-      this.#module = module;
-      this.#editor = new module.EditControls(container);
-      this.update(this.#fields);
-    });
-    const pending = new PendingViewPrimitive(ready);
-    ctx.add(pending);
-    void ready.then(
-      () => ctx.remove(pending),
-      (error: unknown) => {
-        ctx.remove(pending);
-        console.warn('holochart: loading the edit controls failed', error);
-      },
-    );
+  constructor(container: HTMLElement) {
+    this.#container = container;
   }
 
-  update(fields: Fields): void {
+  /** Fetch the controls. After a failed download, the next draw tries again. */
+  #load(ctx: ComponentDrawContext): void {
+    this.#loading = true;
+    const pending = new PendingViewPrimitive(
+      import('./edit-controls.ts')
+        .then((module) => {
+          if (this.#disposed) return;
+          this.module = module;
+          this.#editor = new module.EditControls(this.#container);
+          this.update(ctx, this.#fields);
+        })
+        .catch((error: unknown) => {
+          console.warn('holochart: loading the edit controls failed', error);
+        })
+        .then(() => {
+          this.#loading = false;
+          ctx.remove(pending);
+        }),
+    );
+    ctx.add(pending);
+  }
+
+  update(ctx: ComponentDrawContext, fields: Fields): void {
     this.#fields = fields;
-    if (this.#editor && this.#module)
-      this.#editor.update(typeof fields === 'function' ? fields(this.#module) : fields);
+    if (this.#editor && this.module)
+      this.#editor.update(typeof fields === 'function' ? fields(this.module) : fields);
+    else if (!this.#loading) this.#load(ctx);
   }
 
   contains(x: number, y: number): boolean {

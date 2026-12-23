@@ -24,7 +24,9 @@ function colorbarWriter(chart: Chart, data: readonly FullTrace[], entry: Colorba
     const update = Object.fromEntries(
       Object.entries(changes).map(([key, value]) => [`${path}.${key}`, value]),
     );
-    return trace ? chart.restyle(update, [trace._index]) : chart.relayout(update, { gui: true });
+    return trace
+      ? chart.restyle(update, [trace._index], { gui: true })
+      : chart.relayout(update, { gui: true });
   };
 }
 
@@ -56,7 +58,7 @@ export function colorbarEditFields(
         name: `${localize(ctx.fullLayout, 'Move colorbar')} ${entry.key}`,
         box: scene.box,
         drag: true,
-        move: (dx, dy) => write(shiftedAnchor(colorbar, ctx, dx, dy)),
+        move: (dx, dy) => write(shiftedAnchor(colorbar, ctx, dx, dy, scene.box)),
       });
     }
   }
