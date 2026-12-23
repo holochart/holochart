@@ -489,7 +489,9 @@ If `page load (SwiftShader)` fails on noise again, compare CPU profiles of base 
 (`--cpu-profile script.line.desktop.first`). `histogram2d.calc.100k` has a 20% budget for measured
 noise (ledger in `tools/bench/src/ci/policy.ts`); narrow it if a steadier measurement is found.
 `scatter.calc.1m` needs the same look at its 10% budget: since it measures plain arrays it moved by
--12% on #107, +12% and -3% on #108, none of which touch the code it runs (2026-12-22).
+-12% on #107 and by -3%, +12% and 0% on #108, neither of which touches the code it runs
+(2026-12-22). `cartesian.layout.1m` takes 2 ms, so noise of just over the 1 ms floor fails it: #108
+read 1.2 against 2.2, 1.6 against 1.5, then 3.4 against 2.1.
 
 ### PERF-5 — Later, after measuring
 
