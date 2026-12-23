@@ -49,8 +49,8 @@ Set by the owner on 2026-12-22: maintenance first, then what blocks the next alp
 1. [LAND-2](#land-2--keep-the-nightly-runs-green): green nightly runs.
 2. SPLIT-2: land PR #96, if it is still open.
 3. [LAND-4](#land-4--stop-this-from-happening-again): the pull request guardrails.
-4. [LAND-5](#land-5--move-to-vitest-51), [LAND-6](#land-6--flatbush-49) and
-   [LAND-7](#land-7--maplibre-after-611): the dependencies held back.
+4. [LAND-5](#land-5--move-to-vitest-51) and [LAND-6](#land-6--flatbush-49): the dependencies held
+   back.
 5. [REL-1](#rel-1--update-troika-three-text-to-054): troika-three-text 0.54.
 6. [DOCS-1](backlog-docs.md#docs-1--lead-with-smaller-imports) and
    [SHARE-1](#share-1--write-the-hosted-rendering-page): two short docs jobs.
@@ -154,22 +154,6 @@ packed bytes in this file and hand them to `Flatbush.from`. Then lift the pin.
 
 **Done when** the pin is a range again and `point-index-steps.test.ts` passes on the latest
 Flatbush.
-
-### LAND-7 — MapLibre after 6.11
-
-**P2 · S · agent**
-
-MapLibre 6.11.2 ships `maplibre-gl.mjs` (149 kB gzipped) and `maplibre-gl-worker.mjs` (6 kB),
-which share `maplibre-gl-shared.mjs` (147 kB), so a page loads the shared code once. In 6.21.0
-(Dependabot #77) the two are self-contained: 302 kB and 150 kB, which duplicates about 150 kB. The
-headless MapLibre module that `packages/export` bundles went from 150 to 304 kB. Dependabot ignores
-`maplibre-gl` 6.12 and later.
-
-Find the release that changed the packaging and check whether upstream knows about it. Then either
-stay on the last version that shares the chunk, or move with a measured budget change, and lift the
-Dependabot rule.
-
-**Done when** the Dependabot rule is gone and the tile-map and headless MapLibre budgets hold.
 
 ---
 

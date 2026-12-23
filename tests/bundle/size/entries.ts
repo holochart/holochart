@@ -1659,19 +1659,13 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
   {
     id: 'headless-maplibre-entry',
     name: 'Headless MapLibre browser module',
-    limit: '155 kB',
+    limit: '278 kB',
     file: 'packages/export/dist/browser/maplibre-gl.mjs',
-  },
-  {
-    id: 'headless-maplibre-shared',
-    name: 'Headless MapLibre shared module',
-    limit: '153 kB',
-    file: 'packages/export/dist/browser/maplibre-gl-shared.mjs',
   },
   {
     id: 'headless-maplibre-worker',
     name: 'Headless MapLibre worker module',
-    limit: '6.4 kB',
+    limit: '148 kB',
     file: 'packages/export/dist/browser/maplibre-gl-worker.mjs',
   },
   {
