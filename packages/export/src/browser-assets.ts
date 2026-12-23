@@ -13,11 +13,7 @@ export const TILE_MAP_SCRIPT = 'holochart-headless-map.iife.min.js';
 export const TILE_MAP_MAKI = 'holochart-headless-map-maki.js';
 export const MAPLIBRE_ENTRY = 'maplibre-gl.mjs';
 export const MAPLIBRE_CSS = 'maplibre-gl.css';
-export const MAPLIBRE_MODULES = [
-  MAPLIBRE_ENTRY,
-  'maplibre-gl-shared.mjs',
-  'maplibre-gl-worker.mjs',
-] as const;
+export const MAPLIBRE_MODULES = [MAPLIBRE_ENTRY, 'maplibre-gl-worker.mjs'] as const;
 export const TILE_MAP_ASSETS: ReadonlySet<string> = new Set([
   TILE_MAP_SCRIPT,
   TILE_MAP_MAKI,

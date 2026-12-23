@@ -10,10 +10,16 @@ sample count and measurement definitions are identical. The driver resolves cano
 Vite's filesystem allow-list also works for symlinked checkouts and macOS temporary directories.
 An HTTP or module-load failure is reported before any regression verdict.
 
+Both checkouts are served at once and measured in turns: a round is one new page for each side, and
+the side that goes first alternates. Every comparison takes two rounds. While a case is over its
+budget the job measures that case again, up to eight rounds in all, and the median of them decides. A
+full page takes about two minutes on GitHub's runner, too long to repeat every case. See
+[Why pages and not samples](#why-pages-and-not-samples).
+
 The subset includes scatter calc at 100k and 1M points, 2D histogram calc at 100k, 1M-point pan,
 and cartesian layout over that 1M-point chart. Seeded typed columns and real chart defaults/axes
-are reused; module compilation and two warmups are excluded. Each case records seven samples
-and compares their medians. Pan measures the interaction preview path; layout measures a
+are reused; module compilation and two warmups are excluded. Each case records seven samples a
+page (the histogram 21, after eight warmups) and compares the medians of all pages. Pan measures the interaction preview path; layout measures a
 committed range update. These times include the browser/backend work those methods submit,
 but do not claim a hardware frame rate or first-draw latency.
 
@@ -25,20 +31,41 @@ main record results without a regression verdict; PRs require a comparable paire
 
 CI keeps both reports for 90 days, writes its summary on failure as well as success, and updates
 one comment on same-repository PRs. Forks receive the summary and artifact with no comment
-write. The source workflow is `.github/workflows/ci.yml`; these changes have not been pushed or
-run by GitHub yet.
+write. The source workflow is `.github/workflows/ci.yml`.
 
 For local measurements:
 
 ```sh
 pnpm bench:ci --out performance-results --samples 7 --commit working-tree
+pnpm bench:ci --base-root /absolute/path/to/base --out performance-results
 pnpm bench:ci --baseline /path/to/base/performance.json --out performance-results
 ```
 
-For an older checkout, run the driver from head with `--root /absolute/path/to/base`, after
-installing that checkout's dependencies and copying `tools/bench/src/ci/` into it. The workflow
-contains the exact paired steps. Reports from a different CPU/OS/architecture/browser/renderer
+`--base-root` needs another checkout (a worktree) with its dependencies installed and
+`tools/bench/src/ci/` copied into it; the workflow contains the exact steps. `--rounds` and
+`--max-rounds` set how often it measures. `--baseline` compares with a recorded report, without
+turns or extra rounds, so it is noisier. Reports from a different CPU/OS/architecture/browser/renderer
 identity are rejected as a baseline.
+
+## Why pages and not samples
+
+Until 2026-12-23 the job measured base once and then head once, seven samples each, and failed pull
+requests on code they didn't touch: `scatter.calc.1m` at +12% and +20%, `cartesian.layout.1m` at
+2.1 → 3.4 ms. Samples of one page agree with each other; pages of the same code don't. Over 24 pages
+of identical code on a 4-core Linux container, the median of `scatter.calc.1m` was between 15.0 and
+20.4 ms, and that of `histogram2d.calc.100k` between 3.7 and 6.4 ms.
+
+Drawing pages at random from those 24, 4,000 times for each method, gives how often identical code
+fails, and how often a `scatter.calc.1m` made slower on purpose does:
+
+| Rounds             | Identical code fails | 15% slower | 25% slower | 40% slower | Rounds on average |
+| ------------------ | -------------------: | ---------: | ---------: | ---------: | ----------------: |
+| 1 (before)         |                32.1% |        66% |        85% |        98% |                 1 |
+| 6                  |                 9.6% |        80% |       100% |       100% |                 6 |
+| 2, up to 8 (today) |                 1.4% |        53% |        92% |       100% |               2.6 |
+
+The price is that a slowdown close to the 10% budget is caught about half the time. These numbers
+come from one machine; GitHub's runners may be noisier.
 
 ## Local paired trial, 2026-10-11
 

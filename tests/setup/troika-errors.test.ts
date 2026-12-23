@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isTextEngineError } from './troika-errors.ts';
 
-const PNPM = '/repo/node_modules/.pnpm/troika-three-text@0.52.5_three@0.186.1/node_modules';
+const PNPM = '/repo/node_modules/.pnpm/troika-three-text@0.54.0_three@0.187.0/node_modules';
 
 describe('isTextEngineError', () => {
   it('matches errors whose innermost frame is in troika or its SDF generator', () => {

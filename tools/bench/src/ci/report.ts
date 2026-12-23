@@ -16,6 +16,30 @@ export interface Comparison {
   status: 'pass' | 'warn' | 'fail' | 'unmeasured';
   reason: string;
 }
+/**
+ * Who is measured first and second in a round (from 0). It alternates, so neither side always runs
+ * on the warmer machine.
+ */
+export function turns(round: number): readonly ('base' | 'head')[] {
+  return round % 2 ? ['head', 'base'] : ['base', 'head'];
+}
+/**
+ * One report with the samples of several runs of the same checkout. The first run has every case;
+ * later ones may have measured only some again.
+ */
+export function pool(reports: readonly CiReport[]): CiReport {
+  const [first, ...rest] = reports;
+  if (!first) throw new Error('No performance reports to pool');
+  return {
+    ...first,
+    cases: first.cases.map((c) => ({
+      id: c.id,
+      samples: [first, ...rest].flatMap(
+        (r) => r.cases.find((other) => other.id === c.id)?.samples ?? [],
+      ),
+    })),
+  };
+}
 export function median(values: readonly number[]): number {
   const sorted = [...values].sort((a, b) => a - b);
   const middle = Math.floor(sorted.length / 2);
@@ -98,12 +122,12 @@ export function compare(head: CiReport, base?: CiReport): Comparison[] {
     };
   });
 }
-export function markdown(head: CiReport, comparisons: readonly Comparison[]): string {
+export function markdown(head: CiReport, comparisons: readonly Comparison[], rounds = 1): string {
   return [
     '<!-- holochart-performance-report -->',
     '### SwiftShader performance',
     '',
-    `Commit: ${head.commit}. Samples exclude two warmups; values are medians in ms.`,
+    `Commit: ${head.commit}. Medians in ms, without warmups, after ${rounds} ${rounds === 1 ? 'round' : 'rounds'} (from the third on, only the cases over budget).`,
     '',
     '| Case | Base | Head | Change | Status |',
     '| --- | ---: | ---: | ---: | --- |',

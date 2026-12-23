@@ -12,6 +12,7 @@
  */
 import type { Topology } from 'topojson-specification';
 import type { BasemapLayers, GeoResolution, GeoScope } from '../geo/types.ts';
+import { loadDetail } from '../geo/detail-loader.ts';
 import { loadChunk } from './chunks.ts';
 import {
   decodeBase,
@@ -236,8 +237,8 @@ export function loadBasemap(
     const started = options.url
       ? loadRemote(resolution, scope, extras, options.url, timeout)
       : loadBundled(resolution, scope, extras, timeout);
-    load = started
-      .then(({ layers, complete }) => {
+    load = Promise.all([started, resolution === 50 && loadDetail()])
+      .then(([{ layers, complete }]) => {
         if (complete) decoded.set(key, layers);
         return layers;
       })

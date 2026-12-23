@@ -59,6 +59,10 @@ for (const { resource, csp, directive } of cases) {
       title: { text: 'After update' },
       purged: true,
     });
-    expect(warnings.filter((message) => /text was not typeset/.test(message))).toHaveLength(1);
+    // Once: a blocked worker stalls (`was not typeset within`); since troika 0.54 a blocked font
+    // fails (`could not be typeset`).
+    expect(
+      warnings.filter((message) => /text (was not|could not be) typeset/.test(message)),
+    ).toHaveLength(1);
   });
 }

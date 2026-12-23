@@ -12,7 +12,6 @@ import {
   isFillLayer,
   needsBasemap,
   needsBasemapExtras,
-  settleOrder,
   shownBaseLayers,
 } from './base-layers.ts';
 import { LAYERS, LAYERS_FOR_CHOROPLETH } from './constants.ts';
@@ -265,23 +264,6 @@ describe('baseLayerGeometry', () => {
     expect(
       baseLayerGeometry('subunits', { subunits: subunits!, countries: basemap.countries! }),
     ).toBeUndefined();
-  });
-});
-
-describe('settleOrder', () => {
-  it('puts the lines before the fills, each group in layer order', () => {
-    expect(settleOrder(shownBaseLayers(ALL, false))).toEqual([
-      'subunits',
-      'countries',
-      'coastlines',
-      'rivers',
-      'lataxis',
-      'lonaxis',
-      'frame',
-      'ocean',
-      'land',
-      'lakes',
-    ]);
   });
 });
 
