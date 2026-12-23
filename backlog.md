@@ -499,6 +499,8 @@ Watch the hosted runs and tune it. Look into the playground's layout shift (0.73
 If `page load (SwiftShader)` fails on noise again, compare CPU profiles of base and head first
 (`--cpu-profile script.line.desktop.first`). `histogram2d.calc.100k` has a 20% budget for measured
 noise (ledger in `tools/bench/src/ci/policy.ts`); narrow it if a steadier measurement is found.
+`scatter.calc.1m` needs the same look at its 10% budget: since it measures plain arrays it moved by
+-12% on #107, +12% and -3% on #108, none of which touch the code it runs (2026-12-22).
 
 ### PERF-5 — Later, after measuring
 
