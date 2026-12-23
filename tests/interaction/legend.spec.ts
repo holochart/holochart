@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import pngjs from 'pngjs';
+import type { Chart } from '../../packages/runtime/src/chart.ts';
 import { events, openInteraction, waitForEvent } from './helpers.ts';
 
 const { PNG } = pngjs;

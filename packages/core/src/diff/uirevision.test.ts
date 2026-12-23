@@ -158,7 +158,7 @@ describe('applyUirevision: layout', () => {
 
   it('yields a figure whose diff against the zoomed state keeps the range', () => {
     const state = createUiState();
-    const zoomed = zoom(state, prev, [1, 2]);
+    zoom(state, prev, [1, 2]);
     // The API applied the zoom to the current input via relayout.
     const current: AnyFigure = {
       data: prev.data,

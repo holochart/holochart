@@ -28,7 +28,6 @@ import {
 } from './update-plan.ts';
 import {
   deepMerge,
-  isPlainObject,
   type FigureInput,
   applyUirevision,
   diffFigures,
