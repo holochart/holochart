@@ -46,8 +46,7 @@ Rules, so this file doesn't drift the way the last ones did:
 
 Set by the owner on 2026-12-22: maintenance first, then what blocks the next alpha.
 
-1. [REVIEW-3](#review-3--runtime-races-and-leaks) and
-   [REVIEW-4](#review-4--components-loaded-on-demand-and-editing), then the alpha
+1. [REVIEW-4](#review-4--components-loaded-on-demand-and-editing), then the alpha
    ([REL-2](#rel-2--claim-the-package-names), REL-3, REL-4 and REL-7).
 2. Everything else by priority. Framework wrappers ([FRAME](#epic-frame-framework-wrappers)) are
    deferred.
@@ -191,14 +190,6 @@ literal in shipped code was timed against long repetitive input. **Skipped:** th
 - `image` traces take `data:` URLs only.
 - The MCP server's tools pass no allowed origins.
 - Troika's Unicode fallback download is documented in PRIVACY.md.
-
-### REVIEW-3 — Runtime races and leaks
-
-**P0 · L · agent** · `packages/runtime` (+24,700 lines)
-
-Async calc that is overtaken by a newer update, updates and exports during a calc, destroy while
-something is loading, workers that fail or are blocked by a content security policy, and the WebGL
-context budget.
 
 ### REVIEW-4 — Components loaded on demand, and editing
 
@@ -392,6 +383,16 @@ Python widget. Not started anywhere.
 The only two components still always loaded. Drafts are in the last commit of `wip/performance-split`.
 
 ---
+
+### SPLIT-7 — Code that only on-demand chunks use
+
+**P2 · S · agent**
+
+Some helpers download with the first chart although only an on-demand chunk calls them: the drawing
+helpers in `components/src/shapes/draw.ts` (about 5 kB minified, used by the shapes view) and
+`layoutPieText` in `traces-basic/src/pie/text.ts` (3.7 kB, used by the pie view). Move them into
+those chunks, as REVIEW-3 did for the insight and marker helpers. The core + geo bundle has 12 bytes
+left under its budget, so look for one there too.
 
 ## Epic PERF: speed people can feel
 

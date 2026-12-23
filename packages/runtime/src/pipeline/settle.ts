@@ -16,7 +16,7 @@ export function settle(runtime: ChartState, waiters: Waiter[], seen?: Set<Promis
   if (waiters.length === 0) return;
   // Earlier text may finish while a newer calc is suspended. Its callers follow that draw,
   // including failure or another interruption, instead of resolving against prepared axes.
-  if (!runtime.destroyed && runtime.running?.pending) {
+  if (!runtime.destroyed && runtime.running) {
     runtime.running.waiters.push(...waiters);
     return;
   }

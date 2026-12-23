@@ -237,4 +237,54 @@ describe('streamTrace (V3-S2)', () => {
     await stream.close();
     expect(c.element.querySelector('[data-holochart-stream]')).toBeNull();
   });
+
+  it('stops its sources and keeps nothing once the chart is destroyed', async () => {
+    const c = await chart();
+    const removed = vi.fn();
+    let listener!: (event: { data: unknown }) => void;
+    const source: MessageSource = {
+      addEventListener: (_type, l) => (listener = l),
+      removeEventListener: removed,
+    };
+    const manual = manualSchedule();
+    const stream = streamTrace(c, 0, { schedule: manual.schedule });
+    stream.pipe(source);
+    stream.push({ x: 1, y: 1 });
+    c.destroy();
+    expect(removed).toHaveBeenCalledOnce();
+    listener({ data: { x: 2, y: 2 } });
+    stream.push({ x: 3, y: 3 });
+    expect(stream.pending).toBe(0);
+    await expect(stream.close()).resolves.toBe(c);
+  });
+
+  it('drops the message an async source was waiting for when it is stopped', async () => {
+    const c = await chart();
+    let send!: (r: IteratorResult<unknown>) => void;
+    const iterator = {
+      next: () => new Promise<IteratorResult<unknown>>((resolve) => (send = resolve)),
+      return: () => Promise.reject(new Error('already closed')),
+    };
+    const stream = streamTrace(c, 0, { schedule: manualSchedule().schedule });
+    const subscription = stream.pipe({ [Symbol.asyncIterator]: () => iterator });
+    subscription.stop();
+    send({ done: false, value: { x: 1, y: 1 } });
+    await subscription.done;
+    expect(stream.pending).toBe(0);
+  });
+
+  it('sends points buffered behind an append that fails', async () => {
+    const c = await chart();
+    const manual = manualSchedule();
+    const stream = streamTrace(c, 0, { schedule: manual.schedule });
+    vi.spyOn(c, 'extendTraces').mockRejectedValueOnce(new Error('draw failed'));
+    stream.push({ x: 1, y: 1 });
+    manual.tick();
+    stream.push({ x: 2, y: 2 });
+    manual.tick();
+    await vi.waitFor(() => {
+      manual.tick();
+      expect(xs(c)).toEqual([0, 2]);
+    });
+  });
 });

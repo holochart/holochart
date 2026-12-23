@@ -147,6 +147,15 @@ describe('shared calc transport', () => {
     expect(await host.run(request)).toMatchObject({ result: 6 });
   });
 
+  it('runs requests on the main thread when a worker message cannot be read', async () => {
+    const { host, worker, ready } = fixture();
+    await ready();
+    const work = host.run(request);
+    worker.onmessageerror?.({});
+    expect(await work).toMatchObject({ result: 6 });
+    expect(host.thread).toBe('main');
+  });
+
   it('rejects creation, synchronous and asynchronous fallback failures without leaking requests', async () => {
     const failures = [
       () => {

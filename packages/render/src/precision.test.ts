@@ -4,9 +4,9 @@ import {
   emulateShaderWorld,
   HIDDEN_POSITION as HIDDEN64,
   rtcAxisOrigin,
-  rtcEncodePositions,
   rtcOffset,
 } from './precision.ts';
+import { rtcEncodePositions } from './markers/encode-positions.ts';
 
 const HIDDEN_POSITION = Math.fround(HIDDEN64);
 

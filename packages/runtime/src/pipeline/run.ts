@@ -203,6 +203,8 @@ function* passes(
     plan.full = true;
   }
   if (!previousLayout || plan.remount) runtime.events.emit('framework');
+  // Done: an update that interrupts this pass, or the retry after it fails, keeps this renderer.
+  plan.remount = false;
   templates?.syncTemplates(runtime, auto, host, schedule);
   const root = requireRoot(runtime);
   const resized = size.width !== runtime.size.width || size.height !== runtime.size.height;

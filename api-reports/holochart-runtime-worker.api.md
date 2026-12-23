@@ -207,6 +207,7 @@ export interface CalcWorkerLike<Message = unknown> {
     onmessage: ((event: {
         readonly data: unknown;
     }) => void) | null;
+    onmessageerror?: ((event: unknown) => void) | null;
     // (undocumented)
     postMessage(message: Message, transfer: ArrayBuffer[]): void;
     // (undocumented)

@@ -39,6 +39,11 @@ export function contextBudget(): Readonly<Record<ContextOwner, number>> & {
   };
 }
 
+/** Whether no managed context can be created at all, not even a shared one. @internal */
+export function contextsSpent(): boolean {
+  return total >= MAX_WEBGL_CONTEXTS;
+}
+
 /** Whether a dedicated chart or map can be created while keeping room for shared charts. @internal */
 export function hasDedicatedContextSlot(): boolean {
   return total < MAX_WEBGL_CONTEXTS - (counts.shared ? 0 : 1);
@@ -53,7 +58,7 @@ export function hasDedicatedContextSlot(): boolean {
 export function reserveWebGLContext(owner: ContextOwner): () => void {
   if (!Object.hasOwn(counts, owner))
     throw new Error(`Unknown WebGL context owner: ${String(owner)}`);
-  if (total >= MAX_WEBGL_CONTEXTS || (owner !== 'shared' && !hasDedicatedContextSlot()))
+  if (contextsSpent() || (owner !== 'shared' && !hasDedicatedContextSlot()))
     throw new ContextBudgetError(owner);
   counts[owner]++;
   total++;

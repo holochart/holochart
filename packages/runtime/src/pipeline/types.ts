@@ -70,6 +70,10 @@ export interface Plan {
   tween: boolean;
   /** Trace edits a transition writes in this run: style rules leave them alone (E8.5). */
   tweened?: ReadonlyMap<number, AttributeUpdate>;
+  /** Where the chart was when the plan was opened (see `restore`). */
+  before?: Checkpoint;
+  /** Took over a run it interrupted, which may have left slots, views and axes half prepared. */
+  resumed?: true;
 }
 
 /**
@@ -96,6 +100,15 @@ export interface PendingAppend {
 export interface Checkpoint {
   figure: Figure;
   traces: (TraceSlot | undefined)[];
+}
+
+/** The pipeline run in progress: what an update that interrupts it takes over. */
+export interface RunningPass {
+  readonly controller: AbortController;
+  readonly waiters: Waiter[];
+  readonly plan: Plan;
+  /** Suspended (calc, a lazy chunk): only then can a newer update interrupt it. */
+  pending: boolean;
 }
 
 /** Edits of one trace, applied to a copy and not committed yet (see `#prepareTraces`). */
