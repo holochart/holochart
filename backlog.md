@@ -46,12 +46,11 @@ Rules, so this file doesn't drift the way the last ones did:
 
 Set by the owner on 2026-12-22: maintenance first, then what blocks the next alpha.
 
-1. [SHARE-1](#share-1--write-the-hosted-rendering-page): a short docs job.
-2. [REVIEW-8](#review-8--ci-tools-docs-and-repository-weight): CI, tools and repository weight.
-3. [REVIEW-3](#review-3--runtime-races-and-leaks) and
+1. [REVIEW-8](#review-8--ci-tools-docs-and-repository-weight): CI, tools and repository weight.
+2. [REVIEW-3](#review-3--runtime-races-and-leaks) and
    [REVIEW-4](#review-4--components-loaded-on-demand-and-editing), then the alpha
    ([REL-2](#rel-2--claim-the-package-names), REL-3, REL-4 and REL-7).
-4. Everything else by priority. Framework wrappers ([FRAME](#epic-frame-framework-wrappers)) are
+3. Everything else by priority. Framework wrappers ([FRAME](#epic-frame-framework-wrappers)) are
    deferred.
 
 Owner stories don't wait for their turn: REL-2, REL-7 and PROOF-2 can be done at any time.
@@ -610,15 +609,12 @@ tests with Bootstrap and Bokeh variables, and a Binder image.
 Links that carry the whole chart need only the docs site (REL-7). Everything hosted waits for
 decision 4.
 
-### SHARE-1 — Write the hosted rendering page
-
-**P1 · S · agent** · Was: V4-R1, V4-R4. Every service response links to `/guides/hosted-rendering`,
-which was never written. Cover limits, settings and the one `docker run` line.
-
 ### SHARE-2 — Self-host container
 
 **P1 · S · agent builds, owner picks the registry** · Was: V4-R4, V2-D3. `deploy/render/Dockerfile`
-exists, but CI never builds it. Build and smoke-test it, then publish it.
+builds and serves every format (checked by hand on 2026-12-23, when its missing Corepack was fixed),
+but CI never builds it. Smoke-test it in CI, publish it, then replace the build step in
+`guides/hosted-rendering.md` with the published image. The image is 5 GB unpacked: look for savings.
 
 ### SHARE-3 — Policies for a hosted service
 
