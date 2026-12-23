@@ -11,7 +11,7 @@ for clicks. It takes about five minutes **after your environment is set up**.
 
 <InstallStatus ecosystem="javascript" />
 
-[Install Holochart from npm](/getting-started/installation#install-from-npm) first, in an app
+Install [the full bundle](/getting-started/installation#the-full-bundle) from npm first, in an app
 with a bundler such as Vite. The [JavaScript quick start](/getting-started/javascript) sets up
 such an app from an empty directory. This tutorial explains the browser API; the
 [Python notebook guide](/guides/notebooks) covers the notebook bridge.

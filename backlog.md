@@ -49,8 +49,7 @@ Set by the owner on 2026-12-22: maintenance first, then what blocks the next alp
 1. [LAND-2](#land-2--keep-the-nightly-runs-green): green nightly runs.
 2. [LAND-7](#land-7--maplibre-after-611): the dependency held back.
 3. [REL-1](#rel-1--update-troika-three-text-to-054): troika-three-text 0.54.
-4. [DOCS-1](backlog-docs.md#docs-1--lead-with-smaller-imports) and
-   [SHARE-1](#share-1--write-the-hosted-rendering-page): two short docs jobs.
+4. [SHARE-1](#share-1--write-the-hosted-rendering-page): a short docs job.
 5. [PERF-4](#perf-4--performance-gate-calibration): steadier performance gates.
 6. [REVIEW-8](#review-8--ci-tools-docs-and-repository-weight): CI, tools and repository weight.
 7. [REVIEW-3](#review-3--runtime-races-and-leaks) and
@@ -725,7 +724,7 @@ run. Add the missing SDK dependency, publish the result, and write "Common mista
 
 ## Epic DOCS
 
-Moved to [backlog-docs.md](backlog-docs.md), DOCS-1 and DOCS-2 included.
+Moved to [backlog-docs.md](backlog-docs.md), DOCS-2 included.
 
 ---
 

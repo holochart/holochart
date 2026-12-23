@@ -102,11 +102,6 @@ evidence, which the gallery manifest and `check:site` refer to, and the unfinish
 Five first-use sessions, none held so far: find a fitting example, then draw it. File what gets in
 the way as stories here. Screen reader testing is PROOF-4.
 
-### DOCS-1 — Lead with smaller imports
-
-**P1 · S · agent** · Was: adversarial 3. README and `installation.md` start with the full bundle.
-Check what is left once SPLIT-2 (#96) lands; it edits `installation.md`.
-
 ### DOCS-2 — Versioned docs
 
 **P2 · M · agent, owner picks hosting** · Was: V2-I2. When there is a second version worth keeping.

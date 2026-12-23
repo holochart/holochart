@@ -25,10 +25,18 @@ something else, and links to a [benchmark against plotly.js and d3](docs/perf/co
 
 ## Install
 
+Install the runtime, the components and the trace packages your charts use:
+
 ```sh
-pnpm add @mk7s/holochart@alpha three
-# or: npm install @mk7s/holochart@alpha three
-# or: yarn add @mk7s/holochart@alpha three
+npm install @mk7s/holochart-runtime@alpha @mk7s/holochart-components@alpha \
+  @mk7s/holochart-traces-basic@alpha three
+```
+
+Or install everything at once. `@mk7s/holochart` has every built-in 2D and 3D chart type and is
+about twice the download of the packages above:
+
+```sh
+npm install @mk7s/holochart@alpha three
 ```
 
 `three` is a peer dependency, so your app and Holochart share one copy of three.js. During the
@@ -40,7 +48,12 @@ Node 22 and newer can also `require()` them. TypeScript types are included.
 ## Example
 
 ```ts
-import { createChart } from '@mk7s/holochart';
+import { createChart, register } from '@mk7s/holochart-runtime';
+import { builtinComponents } from '@mk7s/holochart-components';
+import { bar, scatter } from '@mk7s/holochart-traces-basic';
+
+// The trace types you use, plus axes, titles, legends and the other components.
+register(scatter, bar, ...builtinComponents);
 
 const chart = createChart(document.getElementById('chart')!, {
   data: [
@@ -53,6 +66,8 @@ const chart = createChart(document.getElementById('chart')!, {
 chart.on('click', (event) => console.log(event.points));
 await chart.relayout({ 'xaxis.range': [0, 5] });
 ```
+
+With the full bundle, import `createChart` from `@mk7s/holochart` and leave out `register`.
 
 The chart fills its container, so give `#chart` a size. Call `chart.destroy()` when you remove it
 from the page. The Plotly-style functional API works too: `newPlot(el, data, layout)`,
@@ -173,9 +188,9 @@ See the [package README](packages/holochart-py/README.md) for build and compatib
 
 ## Packages
 
-`@mk7s/holochart` is the full bundle and what most apps should install. For smaller bundles,
-install the runtime and only the packages you use, and `register(...)` them
-([partial bundles][partial]). All packages share one version.
+Install the runtime and the packages you use, and `register(...)` them
+([partial bundles][partial]), or install `@mk7s/holochart` for all of the built-in chart types.
+All packages share one version.
 
 | Package                                                     | Contents                                                                                   |
 | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
