@@ -11,7 +11,7 @@
  *    (opt out with `<!-- docs-gates: no-typecheck -->` just before the fence).
  * 5. Internal Markdown links resolve to a page.
  *
- * Report only: attribute usage in examples (target ≥ 70%), draft chart pages' example counts,
+ * Report only: attribute usage in examples, draft chart pages' example counts,
  * link anchors, external links per host, and spelling (common
  * misspellings and doubled words; full dictionary spell checking is deferred).
  *
@@ -45,8 +45,6 @@ const DICTIONARY = fileURLToPath(new URL('quality/dictionary.txt', import.meta.u
 
 /** Released trace types need this many examples. */
 export const MIN_TRACE_EXAMPLES = 5;
-/** Target share of attributes used in at least one example (report only). */
-export const USAGE_TARGET = 0.7;
 
 /** Everything the gates measured. */
 export interface QualityReport {
@@ -167,10 +165,9 @@ export function formatReport(r: QualityReport, gates: readonly GateResult[]): st
   if (cm.length > 0) out.push('   Containers (object/items) without a description:', ...list(cm));
 
   const u = r.usage;
-  const onTarget = u.overall.total > 0 && u.overall.used / u.overall.total >= USAGE_TARGET;
   out.push(
     '',
-    `2. [${onTarget ? 'ok' : 'below target'}] Attributes used in examples (report only, target ≥ ${USAGE_TARGET * 100}%): ${cov(u.overall)}`,
+    `2. Attributes used in examples (report only): ${cov(u.overall)}`,
     ...u.namespaces.map((n) => `    - ${n.name}: ${cov(n)}`),
     '   Least covered groups:',
     ...[...u.groups]
@@ -241,7 +238,7 @@ export function formatSummary(r: QualityReport, gates: readonly GateResult[]): s
     '| --- | --- | --- |',
     ...rows,
     '',
-    `Report only: attributes used in examples **${cov(r.usage.overall)}** (target ≥ ${USAGE_TARGET * 100}%), ` +
+    `Report only: attributes used in examples **${cov(r.usage.overall)}**, ` +
       `${r.links.badAnchors.length} unknown anchors, ${r.links.external} external links, ` +
       `${r.spelling.length} spelling findings (misspelling list + doubled words; full spell check deferred).`,
     '',

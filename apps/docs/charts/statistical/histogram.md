@@ -201,6 +201,14 @@ value).
 
 <ExampleLink id="histogram/histfunc" />
 
+### Counting errors
+
+`error_y.type: 'sqrt'` draws the square root of each bar's count, the usual uncertainty of a
+count. A bump that is larger than its error bars, here the peak near 125 GeV, is unlikely to be
+chance. Set `error_y.color` as well: the default barely shows on a dark background.
+
+<ExampleLink id="histogram/error-bars" />
+
 ## Styling
 
 Histograms reuse the bar styling:

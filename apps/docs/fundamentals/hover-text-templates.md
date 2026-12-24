@@ -110,6 +110,11 @@ chart.relayout({
 });
 ```
 
+In this chart the layout sets the dark label and `namelength: -1` for whole trace names, and the
+search trace sets a color per point, red for the hours over the limit:
+
+<Example id="interaction/hover-labels" />
+
 The template of a [theme](/fundamentals/styling-themes) can set `hoverlabel` too.
 `hoverlabel.grouptitlefont` is accepted and has no effect: the title of a unified box is drawn in
 the label font, in bold.

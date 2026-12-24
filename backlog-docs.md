@@ -199,14 +199,6 @@ Host versions, benchmarks and the comparison with other libraries carry dates in
 places. Add an optional `reviewed: YYYY-MM-DD` field for those pages, show it, and list pages older
 than six months in the quality report. Report only; no failure.
 
-### KEEP-9 — Cover more attributes in examples
-
-**P2 · L · agent, in small batches**
-
-Examples use 35.7% of attributes against a target of 70%, which is report only. backlog.md lists an
-attribute target under "Not planned", so don't chase the number: add examples for gaps readers would
-notice, such as error bars on histograms and hover label styling. Then lower the target or drop it.
-
 ---
 
 ## Routine
