@@ -2,6 +2,7 @@
 title: Tile maps
 description: Plot longitude and latitude on an opt-in MapLibre basemap.
 status: complete
+since: 0.1.0-alpha.1
 ---
 
 # Tile maps

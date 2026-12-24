@@ -1,5 +1,140 @@
 # @mk7s/holochart-core
 
+## 0.1.0-alpha.1
+
+### Minor Changes
+
+- fef6ffb: Use Apache Arrow tables as figure `datasets`, including query results from DuckDB-Wasm. `@column` references share compatible single-chunk numeric buffers without adding an Arrow runtime dependency. Untouched `Float64Array` coordinates also skip a copy in scatter calc. JSON export writes portable columns and keeps the references.
+
+  Scatter density traces over 16,777,216 points page their positions through a bounded set of GPU buffers. `'auto'` keeps those traces in density mode to preserve that memory bound.
+
+- 1e70c90: Implement the remaining `config.edits` flags. Edit chart and Cartesian axis titles, annotation text, legend trace names and colorbar titles in place. Move legends and colorbars with the pointer or keyboard, and use the keyboard to move annotation arrows and move or resize shapes.
+- 2a0c734: Support `insiderange` on Cartesian axes. The specified interval fits within the area left by
+  the perpendicular axis's inside tick labels, and an explicit `range` takes precedence.
+- 41a9908: Add SVG export to `toImage`, `downloadImage`, and the modebar camera. Standard 2D
+  marks and text remain editable, with labeled image layers for raster-only content.
+  Self-hosted classic-script installs should serve `holochart-svg-export.js` beside
+  the main script. SVG still uses WebGL to settle the chart and draw raster layers.
+- 41a9908: Animated transitions between 2D, 2.5D and 3D.
+
+  - When a transition replaces a `scatter` with a `scatter3d` of the same points, the chart
+    morphs. The 3D scene starts looking straight down, matching the 2D chart, then orbits to its
+    own camera while the points rise to their z. The way back runs in reverse, then swaps the
+    2D chart in. Lines morph too. The transition can come from `react` with a
+    `layout.transition` or from a frame.
+  - `depth` is animatable, in px or as a percentage.
+  - The 2.5D view (`layout.view3d`) now animates alongside trace attributes, outside
+    `ordering`, so extruded shapes rise while the plot tilts.
+
+  `ComponentView.layoutTweens` gets a third argument, a `LayoutTweenContext` with the target
+  traces and the subplots turning between flat and 3D (`FlatMorph`).
+
+  New examples: `view3d/flat-to-deep`, `view3d/line-to-helix` and `view3d/heatmap-rise`. They
+  sit in a new "From flat to deep" section of the 3D gallery.
+
+- 41a9908: Add `marker.aggregate` to `scatter`: `'density'` draws the trace as the number of points under
+  each pixel, binned on the GPU and coloured on a log scale (from `marker.colorscale`, else a ramp
+  of the marker colour); `'auto'` switches between density and markers as zooming changes the
+  points per pixel (`marker.aggregatethreshold`, default 1). The density code loads on first use.
+  Hover over a trace of a million points or more no longer blocks on its first query: the hover
+  index is built in the scatter worker whatever `config.worker` says (in main-thread slices where
+  no worker can be created), and hover answers once it is ready.
+- ba5714f: Use `ticklabelindex` to place labels at minor ticks on linear and date axes. Pass an array
+  of offsets to label several ticks per major tick, including offset zero for the major tick.
+  `ticklabelindex` takes no style function: the schema DSL's number attributes have a new
+  `perPoint: false` option for arrays that are not one value per point.
+- 41a9908: Charts scrolled out of view no longer draw. A new `config.offscreen` setting controls it, and
+  its default is `'release'`: frames wait until the chart is back in view, and after 10 s out of
+  view the GPU memory of the chart's geometry is freed and uploaded again when the chart next
+  draws. `'pause'` only holds the frames, and `'draw'` restores the old behaviour. The canvas keeps
+  its last frame, so nothing goes blank, and image export always draws.
+
+  `RenderRoot` takes the matching `offscreen` and `releaseOffscreenAfter` options, and has an
+  `offscreen` getter. New example `demos/dashboard-200`: 200 live charts on one page.
+
+- fef6ffb: Draw Plotly `scattergl` and `scatterpolargl` figures without changing their JSON. Holochart
+  uses the matching scatter renderers and groups ignored attributes and hidden trace types into
+  one import warning, while keeping the individual issues available to validation tools.
+- 18c2d9a: Add a versioned share payload, a deflated URL fragment codec with binary typed arrays,
+  bounded link generation, and live chart snapshot and restore helpers for committed view state.
+  Import these helpers from `@mk7s/holochart/share`. The core and runtime offer their respective
+  helpers at `@mk7s/holochart-core/share` and `@mk7s/holochart-runtime/share`.
+- 41a9908: Add single-page PDF export via `toImage`, `downloadImage`, and the modebar camera.
+  PDF reuses the SVG drawing, embedding fonts and preserving the existing raster layers.
+  Page dimensions use 96 CSS pixels per inch and `scale` controls raster resolution only.
+  Classic-script deployments should serve `holochart-pdf-export.js` beside the main script
+  and the SVG companion.
+
+### Patch Changes
+
+- 2f42238: Figures written by plotly.py 6 and plotly.js now draw as given: a data array may be Plotly's `{ dtype, bdata, shape }` encoding of a typed array, in traces (`x`, `y`, a 2D `z`, per-point `marker.size`, …), in dataset columns and in the layout (`tickvals`). It used to be rejected as an invalid value and the data was dropped. A spec that cannot be decoded is reported like any other invalid value.
+
+  `BigInt64Array` and `BigUint64Array` data no longer throws while drawing: the values are plotted as numbers. Integers beyond ±2^53 are rounded to the nearest double.
+
+  A `colorscale` given as a plain list of colors (`['red', 'blue']`) is now used on marker, line and node colors, on `layout.coloraxis` and on surface traces. Before, the automatic colorscale replaced it unless `autocolorscale: false` was set as well. `autocolorscale: true` still asks for the automatic one.
+
+  A `colorscale` name that is not registered now warns once in the console, with the closest known name. The fallback is unchanged.
+
+  Histograms draw in the bar layer, as in Plotly: below box, violin, OHLC, candlestick and scatter traces on the same axes whatever the trace order, and in trace order among bars. They used to draw on top with the scatter traces. Set `zorder` to choose another order.
+
+  Contour traces with `contours.coloring: 'heatmap'` and manual levels: the colorscale and colorbar now span the levels' bands also when `contours.start` and `contours.end` are given in reverse order or `contours.size` is missing or not positive. The colors were wrong in those cases; the contour lines were already right.
+
+  Image traces on a log axis: when the picture starts at or below 0, the axis now autoranges over the pixels above 0 instead of collapsing to the picture's far edge.
+
+  Heatmap, contour, histogram2d and histogram2dcontour take a plain list of colors as `colorscale` too. Box and violin traces read positions given as a `{ dtype, bdata }` array or a `'@column'` reference, instead of treating them as absent and drawing one box at the trace name.
+
+- d6f0226: Avoid allocating temporary schema entry pairs and unused nested paths while resolving figure
+  defaults.
+- fef6ffb: Apply the untrusted figure's origin allowlist to custom GeoJSON URLs in map traces, including
+  frames and template defaults. Inline GeoJSON and URLs whose origins are allowed still work.
+- d0b9e2b: Apply `config.allowedOrigins` to environment and matcap texture URLs in untrusted figures,
+  including templates and animation frames. Built-in lighting presets remain available.
+- 8321dc8: `react` with an unchanged `uirevision` keeps the traces hidden or shown from the legend, the choices
+  made in the modebar (drag and hover modes, zoom, reset, spike lines), and names and colorbars edited
+  on the chart, as Plotly does. If the app changes such an attribute afterwards with `restyle` or
+  `relayout`, `react` keeps the app's value. `chart.updateAttributes` takes `{ gui: true }` like
+  `restyle` and `relayout`.
+
+  A legend or arrowless annotation with automatic anchors lands where it is dropped, instead of
+  jumping when it crosses a third of the plot. The edit controls, legend buttons and legend scrolling
+  download again on the next draw after a failed download, and `chart.ready` waits for the rest of the
+  text when one download fails.
+
+- 574597b: Text parsers no longer take quadratic time on crafted strings. Hover and bar text templates,
+  `<extra>` tags, rich-text tags, link removal under `config.untrusted`, number cleaning,
+  subplot keys, dash and shadow lengths, `rgb()` shadow colors and pandas offsets
+  each run in linear time, so a hostile figure string can no longer stall the page. Results are
+  unchanged, except that a stray `<` inside a tick label's tag is now kept as text, as rich text
+  already drew it.
+- fef6ffb: Add wide-form series to Express and an `auto` template that follows light and dark mode. Add
+  geo zoom and reset buttons, and opt-in modebar actions to copy a PNG or download plotted data as
+  CSV. Share one color scale and range between heatmaps, contours and markers on the same color
+  axis. Make keyboard and programmatic hover highlight hierarchy and graph marks where pointer
+  hover already highlights them.
+- 23092f7: An axis that `matches` another no longer keeps a `range` or `categoryarray` that only its own template gives when the axis it matches has none: the group autoranges, as it was already drawn, and the full layout stays the same when it is fed back in. It used to come back with the template's range copied to the matched axis.
+
+  Radial tree layout: two siblings no longer land on top of each other on a full circle when nothing else on their ring takes any angle (nodes without a size and `subtreesep: 0`). With a `subtreesep` close to 0 the ring is no longer pushed far out to pull them apart.
+
+- 2e429bd: A damaged or incomplete share link now fails with a `Holochart share:` error that says so,
+  instead of the browser's decompression or JSON error, which can be empty.
+- 95760df: Ticks of an axis zoomed in further than floating point can resolve (for example a log axis a
+  trillionth of a decade wide) stay in order: the sequence stops where a step no longer moves past
+  the previous tick, instead of wobbling back.
+- 3b3375f: Improve contrast on selected range buttons and choose readable default hover-label text on trace-colored backgrounds. Explicit hover-label font colors still take precedence.
+- d03b4b5: Close several ways past `config.untrusted`:
+
+  - No link in an untrusted chart opens, including one put together from parts after the guard ran
+    (`<a` in a `hovertemplate` and `href=…>` in the data it shows). Pointer events carry a new
+    optional `openLinks`, `false` in an untrusted chart. Link removal can no longer be undone by
+    splitting a tag around another (`<<a>a href=…>`), and decision-tree card links are removed.
+  - A template's `imagedefaults.source` and a style rule's `marker.image` are checked against
+    `config.allowedOrigins`, and style rules with a `regex` condition are removed.
+  - Hover labels use only colors that parse as colors: a per-point `url(…)` no longer reaches their
+    CSS, in any chart.
+  - Stripping tags from legend titles, accessible text and parcats labels, and naming sliders and
+    table cells, no longer take time that grows with the square of the text's length.
+  - The MCP App draws a model's figure with no allowed origins of the model's own.
+
 ## 0.1.0-alpha.0
 
 ### Minor Changes

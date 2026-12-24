@@ -68,6 +68,8 @@ With a script tag, `window.Holochart` takes the place of `window.Plotly`; see
 
 ### Or change only the import
 
+<Since version="0.1.0-alpha.1" />
+
 `@mk7s/holochart/plotly` is a `Plotly` object with plotly.js's calling conventions, for code you
 would rather not touch:
 
