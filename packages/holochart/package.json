@@ -1,6 +1,6 @@
 {
   "name": "@mk7s/holochart",
-  "version": "0.1.0-alpha.0",
+  "version": "0.1.0-alpha.1",
   "description": "Holochart: declarative, GPU-rendered charts built on three.js (full bundle).",
   "keywords": [
     "charts",
@@ -33,9 +33,14 @@
     "./src/iife/hier.ts",
     "./src/iife/finance.ts",
     "./src/iife/express.ts",
+    "./src/iife/graph.ts",
+    "./src/iife/graph3d.ts",
+    "./src/iife/map.ts",
     "./src/iife-3d.ts",
     "./src/iife-geo.ts",
     "./src/iife-element.ts",
+    "./src/core.ts",
+    "./src/generated/entries/*.ts",
     "./dist/index.js",
     "./dist/geo.js",
     "./dist/map.js",
@@ -50,9 +55,14 @@
     "./dist/holochart-hier.iife.min.js",
     "./dist/holochart-finance.iife.min.js",
     "./dist/holochart-express.iife.min.js",
+    "./dist/holochart-graph.iife.min.js",
+    "./dist/holochart-graph3d.iife.min.js",
+    "./dist/holochart-map.iife.min.js",
     "./dist/holochart-3d.iife.min.js",
     "./dist/holochart-geo.iife.min.js",
-    "./dist/holochart-element.iife.min.js"
+    "./dist/holochart-element.iife.min.js",
+    "./dist/core.js",
+    "./dist/traces/*.js"
   ],
   "repository": {
     "type": "git",
@@ -124,6 +134,228 @@
       "import": "./dist/plotly.js",
       "default": "./dist/plotly.js"
     },
+    "./core": {
+      "source": "./src/core.ts",
+      "types": "./dist/core.d.ts",
+      "import": "./dist/core.js",
+      "default": "./dist/core.js"
+    },
+    "./all": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./bar": {
+      "source": "./src/generated/entries/bar.ts",
+      "types": "./dist/traces/bar.d.ts",
+      "import": "./dist/traces/bar.js",
+      "default": "./dist/traces/bar.js"
+    },
+    "./bar3d": {
+      "source": "./src/generated/entries/bar3d.ts",
+      "types": "./dist/traces/bar3d.d.ts",
+      "import": "./dist/traces/bar3d.js",
+      "default": "./dist/traces/bar3d.js"
+    },
+    "./barpolar": {
+      "source": "./src/generated/entries/barpolar.ts",
+      "types": "./dist/traces/barpolar.d.ts",
+      "import": "./dist/traces/barpolar.js",
+      "default": "./dist/traces/barpolar.js"
+    },
+    "./box": {
+      "source": "./src/generated/entries/box.ts",
+      "types": "./dist/traces/box.d.ts",
+      "import": "./dist/traces/box.js",
+      "default": "./dist/traces/box.js"
+    },
+    "./candlestick": {
+      "source": "./src/generated/entries/candlestick.ts",
+      "types": "./dist/traces/candlestick.d.ts",
+      "import": "./dist/traces/candlestick.js",
+      "default": "./dist/traces/candlestick.js"
+    },
+    "./cone": {
+      "source": "./src/generated/entries/cone.ts",
+      "types": "./dist/traces/cone.d.ts",
+      "import": "./dist/traces/cone.js",
+      "default": "./dist/traces/cone.js"
+    },
+    "./contour": {
+      "source": "./src/generated/entries/contour.ts",
+      "types": "./dist/traces/contour.d.ts",
+      "import": "./dist/traces/contour.js",
+      "default": "./dist/traces/contour.js"
+    },
+    "./funnel": {
+      "source": "./src/generated/entries/funnel.ts",
+      "types": "./dist/traces/funnel.d.ts",
+      "import": "./dist/traces/funnel.js",
+      "default": "./dist/traces/funnel.js"
+    },
+    "./funnelarea": {
+      "source": "./src/generated/entries/funnelarea.ts",
+      "types": "./dist/traces/funnelarea.d.ts",
+      "import": "./dist/traces/funnelarea.js",
+      "default": "./dist/traces/funnelarea.js"
+    },
+    "./heatmap": {
+      "source": "./src/generated/entries/heatmap.ts",
+      "types": "./dist/traces/heatmap.d.ts",
+      "import": "./dist/traces/heatmap.js",
+      "default": "./dist/traces/heatmap.js"
+    },
+    "./histogram": {
+      "source": "./src/generated/entries/histogram.ts",
+      "types": "./dist/traces/histogram.d.ts",
+      "import": "./dist/traces/histogram.js",
+      "default": "./dist/traces/histogram.js"
+    },
+    "./histogram2d": {
+      "source": "./src/generated/entries/histogram2d.ts",
+      "types": "./dist/traces/histogram2d.d.ts",
+      "import": "./dist/traces/histogram2d.js",
+      "default": "./dist/traces/histogram2d.js"
+    },
+    "./histogram2dcontour": {
+      "source": "./src/generated/entries/histogram2dcontour.ts",
+      "types": "./dist/traces/histogram2dcontour.d.ts",
+      "import": "./dist/traces/histogram2dcontour.js",
+      "default": "./dist/traces/histogram2dcontour.js"
+    },
+    "./icicle": {
+      "source": "./src/generated/entries/icicle.ts",
+      "types": "./dist/traces/icicle.d.ts",
+      "import": "./dist/traces/icicle.js",
+      "default": "./dist/traces/icicle.js"
+    },
+    "./image": {
+      "source": "./src/generated/entries/image.ts",
+      "types": "./dist/traces/image.d.ts",
+      "import": "./dist/traces/image.js",
+      "default": "./dist/traces/image.js"
+    },
+    "./indicator": {
+      "source": "./src/generated/entries/indicator.ts",
+      "types": "./dist/traces/indicator.d.ts",
+      "import": "./dist/traces/indicator.js",
+      "default": "./dist/traces/indicator.js"
+    },
+    "./isosurface": {
+      "source": "./src/generated/entries/isosurface.ts",
+      "types": "./dist/traces/isosurface.d.ts",
+      "import": "./dist/traces/isosurface.js",
+      "default": "./dist/traces/isosurface.js"
+    },
+    "./mesh3d": {
+      "source": "./src/generated/entries/mesh3d.ts",
+      "types": "./dist/traces/mesh3d.d.ts",
+      "import": "./dist/traces/mesh3d.js",
+      "default": "./dist/traces/mesh3d.js"
+    },
+    "./ohlc": {
+      "source": "./src/generated/entries/ohlc.ts",
+      "types": "./dist/traces/ohlc.d.ts",
+      "import": "./dist/traces/ohlc.js",
+      "default": "./dist/traces/ohlc.js"
+    },
+    "./parcats": {
+      "source": "./src/generated/entries/parcats.ts",
+      "types": "./dist/traces/parcats.d.ts",
+      "import": "./dist/traces/parcats.js",
+      "default": "./dist/traces/parcats.js"
+    },
+    "./parcoords": {
+      "source": "./src/generated/entries/parcoords.ts",
+      "types": "./dist/traces/parcoords.d.ts",
+      "import": "./dist/traces/parcoords.js",
+      "default": "./dist/traces/parcoords.js"
+    },
+    "./pie": {
+      "source": "./src/generated/entries/pie.ts",
+      "types": "./dist/traces/pie.d.ts",
+      "import": "./dist/traces/pie.js",
+      "default": "./dist/traces/pie.js"
+    },
+    "./sankey": {
+      "source": "./src/generated/entries/sankey.ts",
+      "types": "./dist/traces/sankey.d.ts",
+      "import": "./dist/traces/sankey.js",
+      "default": "./dist/traces/sankey.js"
+    },
+    "./scatter": {
+      "source": "./src/generated/entries/scatter.ts",
+      "types": "./dist/traces/scatter.d.ts",
+      "import": "./dist/traces/scatter.js",
+      "default": "./dist/traces/scatter.js"
+    },
+    "./scatter3d": {
+      "source": "./src/generated/entries/scatter3d.ts",
+      "types": "./dist/traces/scatter3d.d.ts",
+      "import": "./dist/traces/scatter3d.js",
+      "default": "./dist/traces/scatter3d.js"
+    },
+    "./scatterpolar": {
+      "source": "./src/generated/entries/scatterpolar.ts",
+      "types": "./dist/traces/scatterpolar.d.ts",
+      "import": "./dist/traces/scatterpolar.js",
+      "default": "./dist/traces/scatterpolar.js"
+    },
+    "./splom": {
+      "source": "./src/generated/entries/splom.ts",
+      "types": "./dist/traces/splom.d.ts",
+      "import": "./dist/traces/splom.js",
+      "default": "./dist/traces/splom.js"
+    },
+    "./streamtube": {
+      "source": "./src/generated/entries/streamtube.ts",
+      "types": "./dist/traces/streamtube.d.ts",
+      "import": "./dist/traces/streamtube.js",
+      "default": "./dist/traces/streamtube.js"
+    },
+    "./sunburst": {
+      "source": "./src/generated/entries/sunburst.ts",
+      "types": "./dist/traces/sunburst.d.ts",
+      "import": "./dist/traces/sunburst.js",
+      "default": "./dist/traces/sunburst.js"
+    },
+    "./surface": {
+      "source": "./src/generated/entries/surface.ts",
+      "types": "./dist/traces/surface.d.ts",
+      "import": "./dist/traces/surface.js",
+      "default": "./dist/traces/surface.js"
+    },
+    "./table": {
+      "source": "./src/generated/entries/table.ts",
+      "types": "./dist/traces/table.d.ts",
+      "import": "./dist/traces/table.js",
+      "default": "./dist/traces/table.js"
+    },
+    "./treemap": {
+      "source": "./src/generated/entries/treemap.ts",
+      "types": "./dist/traces/treemap.d.ts",
+      "import": "./dist/traces/treemap.js",
+      "default": "./dist/traces/treemap.js"
+    },
+    "./violin": {
+      "source": "./src/generated/entries/violin.ts",
+      "types": "./dist/traces/violin.d.ts",
+      "import": "./dist/traces/violin.js",
+      "default": "./dist/traces/violin.js"
+    },
+    "./volume": {
+      "source": "./src/generated/entries/volume.ts",
+      "types": "./dist/traces/volume.d.ts",
+      "import": "./dist/traces/volume.js",
+      "default": "./dist/traces/volume.js"
+    },
+    "./waterfall": {
+      "source": "./src/generated/entries/waterfall.ts",
+      "types": "./dist/traces/waterfall.d.ts",
+      "import": "./dist/traces/waterfall.js",
+      "default": "./dist/traces/waterfall.js"
+    },
     "./holochart.iife.min.js": "./dist/holochart.iife.min.js",
     "./holochart-all.iife.min.js": "./dist/holochart-all.iife.min.js",
     "./holochart-stats.iife.min.js": "./dist/holochart-stats.iife.min.js",
@@ -131,6 +363,9 @@
     "./holochart-hier.iife.min.js": "./dist/holochart-hier.iife.min.js",
     "./holochart-finance.iife.min.js": "./dist/holochart-finance.iife.min.js",
     "./holochart-express.iife.min.js": "./dist/holochart-express.iife.min.js",
+    "./holochart-graph.iife.min.js": "./dist/holochart-graph.iife.min.js",
+    "./holochart-graph3d.iife.min.js": "./dist/holochart-graph3d.iife.min.js",
+    "./holochart-map.iife.min.js": "./dist/holochart-map.iife.min.js",
     "./holochart-3d.iife.min.js": "./dist/holochart-3d.iife.min.js",
     "./holochart-geo.iife.min.js": "./dist/holochart-geo.iife.min.js",
     "./holochart-element.iife.min.js": "./dist/holochart-element.iife.min.js",
@@ -241,6 +476,191 @@
         "import": "./dist/plotly.js",
         "default": "./dist/plotly.js"
       },
+      "./core": {
+        "types": "./dist/core.d.ts",
+        "import": "./dist/core.js",
+        "default": "./dist/core.js"
+      },
+      "./all": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js",
+        "default": "./dist/index.js"
+      },
+      "./bar": {
+        "types": "./dist/traces/bar.d.ts",
+        "import": "./dist/traces/bar.js",
+        "default": "./dist/traces/bar.js"
+      },
+      "./bar3d": {
+        "types": "./dist/traces/bar3d.d.ts",
+        "import": "./dist/traces/bar3d.js",
+        "default": "./dist/traces/bar3d.js"
+      },
+      "./barpolar": {
+        "types": "./dist/traces/barpolar.d.ts",
+        "import": "./dist/traces/barpolar.js",
+        "default": "./dist/traces/barpolar.js"
+      },
+      "./box": {
+        "types": "./dist/traces/box.d.ts",
+        "import": "./dist/traces/box.js",
+        "default": "./dist/traces/box.js"
+      },
+      "./candlestick": {
+        "types": "./dist/traces/candlestick.d.ts",
+        "import": "./dist/traces/candlestick.js",
+        "default": "./dist/traces/candlestick.js"
+      },
+      "./cone": {
+        "types": "./dist/traces/cone.d.ts",
+        "import": "./dist/traces/cone.js",
+        "default": "./dist/traces/cone.js"
+      },
+      "./contour": {
+        "types": "./dist/traces/contour.d.ts",
+        "import": "./dist/traces/contour.js",
+        "default": "./dist/traces/contour.js"
+      },
+      "./funnel": {
+        "types": "./dist/traces/funnel.d.ts",
+        "import": "./dist/traces/funnel.js",
+        "default": "./dist/traces/funnel.js"
+      },
+      "./funnelarea": {
+        "types": "./dist/traces/funnelarea.d.ts",
+        "import": "./dist/traces/funnelarea.js",
+        "default": "./dist/traces/funnelarea.js"
+      },
+      "./heatmap": {
+        "types": "./dist/traces/heatmap.d.ts",
+        "import": "./dist/traces/heatmap.js",
+        "default": "./dist/traces/heatmap.js"
+      },
+      "./histogram": {
+        "types": "./dist/traces/histogram.d.ts",
+        "import": "./dist/traces/histogram.js",
+        "default": "./dist/traces/histogram.js"
+      },
+      "./histogram2d": {
+        "types": "./dist/traces/histogram2d.d.ts",
+        "import": "./dist/traces/histogram2d.js",
+        "default": "./dist/traces/histogram2d.js"
+      },
+      "./histogram2dcontour": {
+        "types": "./dist/traces/histogram2dcontour.d.ts",
+        "import": "./dist/traces/histogram2dcontour.js",
+        "default": "./dist/traces/histogram2dcontour.js"
+      },
+      "./icicle": {
+        "types": "./dist/traces/icicle.d.ts",
+        "import": "./dist/traces/icicle.js",
+        "default": "./dist/traces/icicle.js"
+      },
+      "./image": {
+        "types": "./dist/traces/image.d.ts",
+        "import": "./dist/traces/image.js",
+        "default": "./dist/traces/image.js"
+      },
+      "./indicator": {
+        "types": "./dist/traces/indicator.d.ts",
+        "import": "./dist/traces/indicator.js",
+        "default": "./dist/traces/indicator.js"
+      },
+      "./isosurface": {
+        "types": "./dist/traces/isosurface.d.ts",
+        "import": "./dist/traces/isosurface.js",
+        "default": "./dist/traces/isosurface.js"
+      },
+      "./mesh3d": {
+        "types": "./dist/traces/mesh3d.d.ts",
+        "import": "./dist/traces/mesh3d.js",
+        "default": "./dist/traces/mesh3d.js"
+      },
+      "./ohlc": {
+        "types": "./dist/traces/ohlc.d.ts",
+        "import": "./dist/traces/ohlc.js",
+        "default": "./dist/traces/ohlc.js"
+      },
+      "./parcats": {
+        "types": "./dist/traces/parcats.d.ts",
+        "import": "./dist/traces/parcats.js",
+        "default": "./dist/traces/parcats.js"
+      },
+      "./parcoords": {
+        "types": "./dist/traces/parcoords.d.ts",
+        "import": "./dist/traces/parcoords.js",
+        "default": "./dist/traces/parcoords.js"
+      },
+      "./pie": {
+        "types": "./dist/traces/pie.d.ts",
+        "import": "./dist/traces/pie.js",
+        "default": "./dist/traces/pie.js"
+      },
+      "./sankey": {
+        "types": "./dist/traces/sankey.d.ts",
+        "import": "./dist/traces/sankey.js",
+        "default": "./dist/traces/sankey.js"
+      },
+      "./scatter": {
+        "types": "./dist/traces/scatter.d.ts",
+        "import": "./dist/traces/scatter.js",
+        "default": "./dist/traces/scatter.js"
+      },
+      "./scatter3d": {
+        "types": "./dist/traces/scatter3d.d.ts",
+        "import": "./dist/traces/scatter3d.js",
+        "default": "./dist/traces/scatter3d.js"
+      },
+      "./scatterpolar": {
+        "types": "./dist/traces/scatterpolar.d.ts",
+        "import": "./dist/traces/scatterpolar.js",
+        "default": "./dist/traces/scatterpolar.js"
+      },
+      "./splom": {
+        "types": "./dist/traces/splom.d.ts",
+        "import": "./dist/traces/splom.js",
+        "default": "./dist/traces/splom.js"
+      },
+      "./streamtube": {
+        "types": "./dist/traces/streamtube.d.ts",
+        "import": "./dist/traces/streamtube.js",
+        "default": "./dist/traces/streamtube.js"
+      },
+      "./sunburst": {
+        "types": "./dist/traces/sunburst.d.ts",
+        "import": "./dist/traces/sunburst.js",
+        "default": "./dist/traces/sunburst.js"
+      },
+      "./surface": {
+        "types": "./dist/traces/surface.d.ts",
+        "import": "./dist/traces/surface.js",
+        "default": "./dist/traces/surface.js"
+      },
+      "./table": {
+        "types": "./dist/traces/table.d.ts",
+        "import": "./dist/traces/table.js",
+        "default": "./dist/traces/table.js"
+      },
+      "./treemap": {
+        "types": "./dist/traces/treemap.d.ts",
+        "import": "./dist/traces/treemap.js",
+        "default": "./dist/traces/treemap.js"
+      },
+      "./violin": {
+        "types": "./dist/traces/violin.d.ts",
+        "import": "./dist/traces/violin.js",
+        "default": "./dist/traces/violin.js"
+      },
+      "./volume": {
+        "types": "./dist/traces/volume.d.ts",
+        "import": "./dist/traces/volume.js",
+        "default": "./dist/traces/volume.js"
+      },
+      "./waterfall": {
+        "types": "./dist/traces/waterfall.d.ts",
+        "import": "./dist/traces/waterfall.js",
+        "default": "./dist/traces/waterfall.js"
+      },
       "./holochart.iife.min.js": "./dist/holochart.iife.min.js",
       "./holochart-all.iife.min.js": "./dist/holochart-all.iife.min.js",
       "./holochart-stats.iife.min.js": "./dist/holochart-stats.iife.min.js",
@@ -248,6 +668,9 @@
       "./holochart-hier.iife.min.js": "./dist/holochart-hier.iife.min.js",
       "./holochart-finance.iife.min.js": "./dist/holochart-finance.iife.min.js",
       "./holochart-express.iife.min.js": "./dist/holochart-express.iife.min.js",
+      "./holochart-graph.iife.min.js": "./dist/holochart-graph.iife.min.js",
+      "./holochart-graph3d.iife.min.js": "./dist/holochart-graph3d.iife.min.js",
+      "./holochart-map.iife.min.js": "./dist/holochart-map.iife.min.js",
       "./holochart-3d.iife.min.js": "./dist/holochart-3d.iife.min.js",
       "./holochart-geo.iife.min.js": "./dist/holochart-geo.iife.min.js",
       "./holochart-element.iife.min.js": "./dist/holochart-element.iife.min.js",

@@ -122,7 +122,8 @@ export function checkSpelling(
   const out: SpellingFinding[] = [];
   for (const m of prose.matchAll(/[A-Za-z]+(?:'[A-Za-z]+)?/g)) {
     const word = m[0].toLowerCase();
-    const fix = MISSPELLINGS[word];
+    // Own keys only: "constructor" is a property of every object.
+    const fix = Object.hasOwn(MISSPELLINGS, word) ? MISSPELLINGS[word] : undefined;
     if (fix && !allowed.has(word)) {
       out.push({
         location: `${page}:${lineAt(prose, m.index)}`,

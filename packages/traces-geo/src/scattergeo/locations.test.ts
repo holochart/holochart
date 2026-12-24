@@ -73,7 +73,13 @@ vi.mock('../../../render/node_modules/troika-three-text', async () => {
       callback?.();
     }
   }
-  return { Text, BatchedText, configureTextBuilder: () => {}, preloadFont: () => {} };
+  return {
+    Text,
+    BatchedText,
+    addFont: () => {},
+    configureTextBuilder: () => {},
+    preloadFont: () => {},
+  };
 });
 
 type Trace = Record<string, unknown>;
@@ -316,6 +322,20 @@ describe('scattergeo marker directions', () => {
       true,
     ]);
     expect(markerAngle(1)).toBeCloseTo(45);
+    traceView.dispose?.();
+  });
+
+  it('keeps the course from a previous point on the far side of a globe', () => {
+    loaded();
+    const f = figure(
+      { lon: [100, 80], lat: [0, 0], marker: { symbol: 'arrow', angleref: 'previous' } },
+      { projection: { type: 'orthographic' }, fitbounds: false },
+    );
+    const h = plotContext(f);
+    const traceView = scattergeo.plot!.create(h.ctx);
+    const markers = layerOf<MarkerSet>(h, 'markers')!;
+    expect(markerPositions(markers).map(([x]) => Number.isFinite(x))).toEqual([false, true]);
+    expect(markers.object.geometry.getAttribute('aStyle').getW(1)).toBeCloseTo(-90);
     traceView.dispose?.();
   });
 });

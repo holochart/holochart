@@ -45,9 +45,9 @@ const TEXT_WORKER: readonly RequestEntry[] = [
   ),
   entry(
     'blob:other',
-    12,
-    'troika-worker-utils loads eleven initializers for the font parser, font resolver, typesetter and their dependencies, plus one buffer-transfer function, with importScripts on a blob: URL. PL-C5.',
-    '2026-12-13',
+    13,
+    'troika-worker-utils loads twelve initializers for the font parser, font resolver, typesetter, their dependencies and the embedded font (SPLIT-3), plus one buffer-transfer function, with importScripts on a blob: URL. PL-C5.',
+    '2026-12-23',
   ),
 ];
 
@@ -58,30 +58,16 @@ const SCRIPT: readonly RequestEntry[] = [
     'The script-tag build itself (ADR-015), loaded by the page.',
   ),
   // PL-C3 (2026-12-08): no a11y companion request before ready on any of the five charts.
-  entry(
-    'dist/fonts/texgyreheros-regular.otf',
-    2,
-    'The default font face: once as a CSS FontFace for text metrics, once by the text worker. PL-B2 makes it one fetch.',
-  ),
+  // SPLIT-3: the regular Latin face is in the script, so these charts request no font.
   ...TEXT_WORKER,
 ];
 
 const ESM: readonly RequestEntry[] = [
   entry(
     'esm/assets/*.js',
-    4,
-    'Vite puts the modules of the first draw in four chunks: the CI reports of #96, #111, #114 and #116 all count four. The 61 allowed since 2026-12-13 let a page make 57 more requests unnoticed.',
+    3,
+    'Vite puts the modules of the first draw in three chunks: four until SPLIT-3 moved the regular Latin face into the text engine chunk. The 61 allowed since 2026-12-13 let a page make 57 more requests unnoticed.',
     '2026-12-23',
-  ),
-  entry(
-    'blob:font',
-    1,
-    'The default font, inlined as a data: URL module in the ESM build, registered as a CSS FontFace from a blob: URL (text-fonts.ts drawableURL).',
-  ),
-  entry(
-    'blob:xhr',
-    1,
-    'The text worker reads the same blob: URL of the default font to typeset labels.',
   ),
   ...TEXT_WORKER,
 ];
@@ -128,12 +114,12 @@ export const STARTUP_REQUESTS: Readonly<Record<RequestKey, readonly RequestEntry
   'esm.bar': ESM,
   'esm.pie': withChunks(
     ESM,
-    7,
-    "Pie loads its own view, the legend's per-slice keys and the legend view (PL-R4), on top of the four chunks of every chart.",
+    6,
+    "Pie loads its own view, the legend's per-slice keys and the legend view (PL-R4), on top of the three chunks of every chart.",
   ),
   'esm.heatmap': withChunks(
     ESM,
-    5,
+    4,
     'PL-R4 fetches one additional ESM chunk when the heatmap draws its color scale. Vite bundled the view into 641 Brotli bytes.',
   ),
   'esm.scatter': ESM,

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { argv, env } from 'node:process';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
-import { SHARING_PAGES, SHARING_VIEWER_SCRIPTS } from '../../scripts/docs-pages-assets.mjs';
+import { SHARING_PAGES, SHARING_VIEWER_SCRIPTS } from '../../scripts/docs-pages-assets.ts';
+import { VERSIONED_VIEWER_ASSETS, VIEWER_ASSET_VERSION } from '../../scripts/viewer-asset-path.ts';
 import { originArgument } from './edge-origin.ts';
 
 const javascript = /^(?:application|text)\/(?:java|ecma)script(?:;|$)/i;
@@ -38,12 +39,22 @@ export async function checkStaticSharing(base, { preview = false, fetchImpl = fe
     }
   }
 
+  const pointer = await request('viewer-assets/version.json');
+  assert.equal(pointer.status, 200, 'Missing viewer version');
+  assert.doesNotMatch(
+    pointer.headers.get('cache-control') ?? '',
+    /\bimmutable\b/,
+    'version pointer',
+  );
+  const { version } = await pointer.json();
+  assert.match(version ?? '', VIEWER_ASSET_VERSION, 'Invalid viewer version');
   for (const file of SHARING_VIEWER_SCRIPTS) {
-    const response = await request(`viewer-assets/${file}`, 'HEAD');
+    const response = await request(`${VERSIONED_VIEWER_ASSETS}/${version}/${file}`, 'HEAD');
     assert.equal(response.status, 200, `${file} must return 200`);
     assert.match(response.headers.get('content-type') ?? '', javascript, file);
     assert.equal(response.headers.get('access-control-allow-origin'), '*', `CORS on ${file}`);
     assert.equal(response.headers.get('x-content-type-options'), 'nosniff', `nosniff on ${file}`);
+    assert.match(response.headers.get('cache-control') ?? '', /\bimmutable\b/, `cache on ${file}`);
   }
 
   // No content type and no body: even an enabled Node service cannot create a record.

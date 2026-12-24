@@ -54,6 +54,7 @@ async function mockTroika() {
   return {
     Text,
     BatchedText,
+    addFont: (): void => {},
     configureTextBuilder: (): void => {},
     preloadFont: (_options: object, callback: (info: object) => void) => {
       state.preloads.push(() => callback({ sdfTexture: state.atlas }));

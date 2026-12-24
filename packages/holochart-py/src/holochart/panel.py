@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Any
 import panel as pn
 import param
 from panel.custom import AnyWidgetComponent
+from panel.io.datamodel import PARAM_MAPPING
 
 from ._encode import figure_state
 from ._theme import theme_preference
@@ -31,6 +32,17 @@ def _bokeh_figure(figure: FigureInput) -> FigureState:
 
     return {key: walk(value) for key, value in figure_state(figure).items()}
 
+
+class _Figure(param.Dict):  # type: ignore[misc]  # Optional dependency.
+    """Takes what the constructor takes: a Plotly Figure, dict or JSON string, kept as state."""
+
+    def __set__(self, obj: Any, val: Any) -> None:
+        super().__set__(obj, {} if val is None else _bokeh_figure(val))
+
+
+# Panel looks the parameter's exact type up to choose the Bokeh property that syncs it.
+PARAM_MAPPING[_Figure] = PARAM_MAPPING[param.Dict]
+
 _BUNDLE = Path(__file__).parent / "static/widget.js"
 
 
@@ -48,7 +60,7 @@ class HolochartPane(AnyWidgetComponent):  # type: ignore[misc]  # Optional depen
     _esm = _BUNDLE
     _bundle = _BUNDLE
 
-    figure = param.Dict(default={})
+    figure = _Figure(default={})
     config = param.Dict(default={})
     theme = param.String(default="default")
     panel_mode = param.Selector(default=None, objects=["light", "dark"], allow_None=True)
@@ -63,7 +75,7 @@ class HolochartPane(AnyWidgetComponent):  # type: ignore[misc]  # Optional depen
 
     def __init__(self, figure: FigureInput | None = None, **params: Any) -> None:
         if figure is not None:
-            params["figure"] = _bokeh_figure(figure)
+            params["figure"] = figure
         params["theme"] = theme_preference(params.get("theme"))
         if "panel_mode" not in params:
             mode = pn.config.theme
@@ -72,23 +84,12 @@ class HolochartPane(AnyWidgetComponent):  # type: ignore[misc]  # Optional depen
         super().__init__(**params)
 
     @param.depends("figure", watch=True, on_init=False)  # type: ignore[untyped-decorator]
-    def _normalize_figure(self) -> None:
-        # Assigning a Plotly Figure (or JSON) later normalizes it like the constructor does.
-        if not isinstance(self.figure, dict) or _has_raw_arrays(self.figure):
-            self.figure = _bokeh_figure(self.figure)
+    def _figure_replaced(self) -> None:
+        # The browser clears its selection when the figure is replaced.
+        self.param.update(selected_data=None, _selected_indices={})
 
     @property
     def selected_points(self) -> dict[int, SelectionIndices]:
         from .widget import _indices
 
         return {int(curve): _indices(data) for curve, data in self._selected_indices.items()}
-
-
-def _has_raw_arrays(value: Any) -> bool:
-    if isinstance(value, dict):
-        return any(_has_raw_arrays(v) for v in value.values())
-    if isinstance(value, list):
-        return any(_has_raw_arrays(v) for v in value[:1])
-    if isinstance(value, memoryview):
-        return True
-    return type(value).__module__.split(".")[0] in ("numpy", "pandas", "polars", "pyarrow")

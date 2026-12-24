@@ -11,7 +11,8 @@
  *   `plotly-compat/reduce-plotly-schema.ts` for how to refresh it).
  *
  * Output: the text between the `generated:plotly-compat` markers of the page, which is checked in.
- * The rest of the page is hand-written. Nothing is written when the tables are up to date.
+ * It also fills in what other pages say is missing (`plotly-compat/support-claims.ts`).
+ * The rest of the pages is hand-written. Nothing is written when the tables are up to date.
  *
  * Usage: `node scripts/gen-plotly-compat.ts [--check] [--schema <file>]`. `--check` writes nothing
  * and exits with 1 when the page is out of date.
@@ -34,8 +35,14 @@ import {
 } from './plotly-compat/compare.ts';
 import { readPlotlySchema, type PlotlySchema } from './plotly-compat/plotly-schema.ts';
 import { compactAttributes, type Branch } from './plotly-compat/schema-tree.ts';
+import {
+  CLAIM_PAGES,
+  fillClaims,
+  unsupportedTraceProblems,
+} from './plotly-compat/support-claims.ts';
 
 const DOCS_ROOT = fileURLToPath(new URL('..', import.meta.url));
+const REPO_ROOT = path.resolve(DOCS_ROOT, '../..');
 const PAGE = path.join(DOCS_ROOT, 'reference/plotly-compat.md');
 const DEFAULT_SCHEMA = path.join(DOCS_ROOT, 'public/plot-schema.json');
 
@@ -465,6 +472,15 @@ export function replaceGenerated(page: string, generated: string): string {
   return `${page.slice(0, start + START.length)}\n\n${generated.trim()}\n\n${page.slice(end)}`;
 }
 
+/** The trace types a schema has, and Plotly's other names for them. */
+export function registeredTraceTypes(schema: HolochartSchema): string[] {
+  const traces = Object.keys(schema.traces);
+  const aliases = [...TRACE_ALIASES].flatMap(([alias, type]) =>
+    traces.includes(type) ? [alias] : [],
+  );
+  return [...traces, ...aliases];
+}
+
 async function main(): Promise<void> {
   const { values } = parseArgs({
     options: { check: { type: 'boolean', default: false }, schema: { type: 'string' } },
@@ -476,21 +492,34 @@ async function main(): Promise<void> {
   const ours = JSON.parse(await readFile(schemaFile, 'utf8')) as HolochartSchema;
   const plotly = await readPlotlySchema();
 
-  const current = await readFile(PAGE, 'utf8');
-  const config = (await prettier.resolveConfig(PAGE)) ?? {};
-  const next = await prettier.format(replaceGenerated(current, renderCoverage(plotly, ours)), {
-    ...config,
-    filepath: PAGE,
-  });
-  const rel = path.relative(process.cwd(), PAGE);
-  if (next === current) {
-    console.log(`plotly compatibility: ${rel} is up to date (plotly.js ${plotly.version})`);
-  } else if (values.check) {
-    console.error(`${rel} is out of date: run \`pnpm --filter @mk7s/holochart-docs gen:compat\``);
-    process.exitCode = 1;
-  } else {
-    await writeFile(PAGE, next);
-    console.log(`plotly compatibility: wrote ${rel} (plotly.js ${plotly.version})`);
+  const problems = unsupportedTraceProblems(Object.keys(plotly.traces), registeredTraceTypes(ours));
+  if (problems.length > 0) {
+    throw new Error(
+      `Update UNSUPPORTED_TRACES in scripts/plotly-compat/support-claims.ts:\n${problems.join('\n')}`,
+    );
+  }
+
+  const pages: [file: string, update: (page: string) => string][] = [
+    [PAGE, (page) => replaceGenerated(page, renderCoverage(plotly, ours))],
+    ...CLAIM_PAGES.map((file): [string, typeof fillClaims] => [
+      path.join(REPO_ROOT, file),
+      fillClaims,
+    ]),
+  ];
+  for (const [file, update] of pages) {
+    const current = await readFile(file, 'utf8');
+    const config = (await prettier.resolveConfig(file)) ?? {};
+    const next = await prettier.format(update(current), { ...config, filepath: file });
+    const rel = path.relative(process.cwd(), file);
+    if (next === current) {
+      console.log(`plotly compatibility: ${rel} is up to date (plotly.js ${plotly.version})`);
+    } else if (values.check) {
+      console.error(`${rel} is out of date: run \`pnpm --filter @mk7s/holochart-docs gen:compat\``);
+      process.exitCode = 1;
+    } else {
+      await writeFile(file, next);
+      console.log(`plotly compatibility: wrote ${rel} (plotly.js ${plotly.version})`);
+    }
   }
 }
 

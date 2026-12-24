@@ -95,7 +95,7 @@ Without a [`range`](/reference/layout#xaxis.range), an axis fits its data (`auto
   `clipmin` / `clipmax` bound it, and `include` names values it must contain.
 - `minallowed` / `maxallowed` on the axis stop zoom and pan there, and cap the fitted range.
   `fixedrange: true` turns zoom and pan off for the axis.
-- `insiderange: [start, end]` fits an interval in the area left by the perpendicular axis's
+- `insiderange: [start, end]` <Since inline version="0.1.0-alpha.1" /> fits an interval in the area left by the perpendicular axis's
   inside tick labels. For example, set `xaxis.insiderange` with
   `yaxis.ticklabelposition: 'inside'` to keep the y-axis labels clear of that x interval.
   An explicit `range` takes precedence. This setting supports non-log axes with both ends specified.
@@ -112,7 +112,8 @@ Without a [`range`](/reference/layout#xaxis.range), an axis fits its data (`auto
   [Date formatting](/fundamentals/dates-time-series#date-formatting). `tickprefix` and
   `ticksuffix` add text around each label, `tickangle` rotates the labels, and
   `showticklabels: false` hides them.
-  On a linear or date axis, `ticklabelindex: -1` labels the minor tick before each major
+  On a linear or date axis, `ticklabelindex: -1` <Since inline version="0.1.0-alpha.1" />
+  labels the minor tick before each major
   tick. Pass `[-1, 0]` to label both. Minor tick marks can stay hidden while their labels appear.
 - **Tick marks.** `ticks: 'outside'` or `'inside'` draws them, `''` (the default) does not; the
   default look draws them outside. `minor` adds minor ticks and grid lines between the major ones.
@@ -890,6 +891,8 @@ is never less than 30 px.
 <Example id="legends/scrolling-horizontal" :height="420" />
 
 ## Registered numeric scales
+
+<Since version="0.1.0-alpha.1" />
 
 `symlog`, `sqrt` and `logit` are numeric axis types. Symlog uses signed `log1p` with a threshold
 of 1. Sqrt uses the signed square-root mapping, including negative values. Logit accepts

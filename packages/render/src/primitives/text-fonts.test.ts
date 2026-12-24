@@ -27,6 +27,7 @@ import {
   type TextFontStyle,
   type TextFontWeight,
 } from './text-fonts.ts';
+import { embeddedFonts } from './text-state.ts';
 
 /** Plotly's default `font.family` (core's `DEFAULT_FONT_FAMILY`). */
 const DEFAULT_FONT_FAMILY_LIST = '"Open Sans", verdana, arial, sans-serif';
@@ -449,11 +450,10 @@ describe('built-in default font: TeX Gyre Heros (E2.18)', () => {
     expect(defaultFontFacesPending()).toBe(true);
   });
 
-  it('ships TeX Gyre Heros: faces load from their lazy chunks as blob: URLs of the OTF files', async () => {
+  it('ships TeX Gyre Heros: faces load from their lazy chunks as the bytes of the OTF files', async () => {
     await loadDefaultFontFaces([{ family: HELVETICA }]);
     const url = resolveDrawnFontURL(HELVETICA);
-    expect(url).toMatch(/^blob:/);
-    const bytes = new Uint8Array(await (await fetch(url!)).arrayBuffer());
+    const bytes = embeddedFonts.get(url!)!;
     // OpenType with CFF outlines ('OTTO'), the size of texgyreheros-regular.otf.
     expect(String.fromCharCode(...bytes.subarray(0, 4))).toBe('OTTO');
     expect(bytes.length).toBe(133600);

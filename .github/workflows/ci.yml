@@ -732,6 +732,9 @@ jobs:
         run: pnpm gallery:check
       - name: Committed notebook downloads match canonical sources
         run: python3 examples/notebooks/generate.py --check
+      # The build below rewrites these tables, so afterwards a stale committed copy can't be seen.
+      - name: Committed compatibility and gallery tables match the code
+        run: pnpm --filter @mk7s/holochart-docs check:generated
       - name: Install Chromium for copied-source checks
         run: pnpm exec playwright install --with-deps chromium
       # A clean checkout has no ignored source ledger. Verify the cookbook exports and the
@@ -742,6 +745,16 @@ jobs:
           node tools/gallery-gen/src/smoke-sources.ts layout/grid-coupled line/with-bars area/band recipes/ranked-bars line/gaps timeseries/date-formatting scatter/interactive axes/linked-axes themes/plotly_white layout/grid-independent choropleth/basic
       # VitePress fails the build on dead internal links (no ignoreDeadLinks in the config).
       - run: pnpm --filter @mk7s/holochart-docs build
+      # The check that watches the deployed site, against this build: a page or file it looks for
+      # can't move without failing here first.
+      - name: Live-site check matches the build
+        run: |
+          (cd apps/docs && exec node node_modules/vitepress/bin/vitepress.js preview --port 4173) &
+          preview=$!
+          status=0
+          node apps/docs/scripts/live-check.ts --base http://localhost:4173/holochart/ --commit "$GITHUB_SHA" --wait 30 || status=$?
+          kill "$preview"
+          exit "$status"
       - name: Measure docs Web Vitals (PL-M3)
         run: pnpm bench:load:docs
       - name: Summarize docs Web Vitals

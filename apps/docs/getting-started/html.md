@@ -59,8 +59,11 @@ version; this example uses only 2D traces:
 <script src="https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1.0-alpha.0/dist/holochart-3d.iife.min.js"></script>
 ```
 
-The script-tag build has no maps and no network graphs. It has its own three.js instance, so
-applications sharing three.js objects should use the [bundler path](/getting-started/javascript).
+Network graphs and tile maps load their own scripts when a figure needs them; geographic maps need
+`holochart-geo.iife.min.js` after the main script. See
+[Use a script tag](/getting-started/installation#use-a-script-tag). The build has its own three.js
+instance, so applications sharing three.js objects should use the
+[bundler path](/getting-started/javascript).
 
 Continue with [the figure model](/getting-started/core-concepts),
 [chart families](/charts/), or [browser troubleshooting](/guides/troubleshooting).

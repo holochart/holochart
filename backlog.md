@@ -65,7 +65,7 @@ Recommendation first. The first five hold up other work.
 | 5   | Accept ADR-011 (worker calc) and ADR-030 (DOM-drawn traces)           | Accept both; keep `config.worker` off by default                                             | REL-5            |
 | 6   | Confirm [release-criteria.md](docs/release/release-criteria.md)       | Confirm. Count the corpus by first frame without diagnostics                                 | REL-5            |
 | 7   | May the default script contain fewer families, with an `-all` file?   | **Decided 2026-12-18:** yes; `holochart-all.iife.min.js` has everything                      | SPLIT-2          |
-| 8   | May the first frame use the browser's font?                           | Try the embedded Latin subset first (SPLIT-3)                                                | PERF-3           |
+| 8   | May the first frame use the browser's font?                           | Measure again now that the scripts embed a Latin subset                                      | PERF-3           |
 | 9   | Do geo, graph and tile maps have to be stable for 1.0?                | No. Keep them `@experimental`                                                                | CHART-9          |
 | 10  | Pay for an accessibility audit and for agent-eval model runs?         | The audit before 1.0; one eval run after the alpha                                           | PROOF-4, AGENT-3 |
 | 11  | Second maintainer, succession plan, project npm scope and docs domain | Write the succession plan now; settle the scope and domain before beta                       | REL-6            |
@@ -106,9 +106,9 @@ cd ~/.codex/worktrees && sudo rm -rf docs-modebar-share element-lazy-start full-
 
 ## Epic REVIEW: read the unattended work
 
-No person has read this code. Two agent reviews were started on 2026-12-15 and stopped before they
-reported anything, so **nothing below has been reviewed yet**. CI and tests passing is not a review:
-the same agent wrote the code and its tests.
+No person has read this code. A story below marked "reviewed" was read by an agent on that date;
+the others have not been reviewed yet. CI and tests passing is not a review: the same agent wrote
+the code and its tests.
 
 For every story: trace the code, and confirm each finding with a failing test or a small probe. Fix
 P0 findings in place; add the rest here as stories. **Done when** the story lists what was read,
@@ -190,32 +190,90 @@ literal in shipped code was timed against long repetitive input. **Skipped:** th
 - The MCP server's tools pass no allowed origins.
 - Troika's Unicode fallback download is documented in PRIVACY.md.
 
-### REVIEW-5 — Trace packages and rendering
+### REVIEW-5 — Trace packages and rendering (reviewed 2026-12-24)
 
-**P1 · L · agent** · `packages/traces-*`, `packages/render`
+**Read:** picking (`packages/render/src/picking/`: the point index and its worker and sliced
+builds, the 2D picker, the GPU pass), point density (`traces-basic/src/scatter/density*.ts` and
+its switch in `plot.ts`; `traces-map/src/density-*.ts`, `scattermap-density.ts`), geographic
+marker directions and standoff, line cuts on interrupted projections (`object-seams.ts`), clipping
+to the axes in 3D (`scene/clip.ts`, `clip-view.ts`, `clip-contour.ts`, `scene/pick.ts`), and tile
+maps (`view.ts`, `map-overlay.ts`, `ground-hover.ts`, `selection.ts`, `scattermap.ts`).
+**Skipped:** the statistics, finance, hierarchy and graph traces, the shaders of cone, surface,
+volume and streamtube, the rest of the globe, and a search for tests that can't fail.
+`tests/known-flaky.ts` is empty.
 
-Correct results first: density switching and paging (`d656fc9d`, `848c3ca2`), picking in the worker
-(`384ed70c`), geographic bearings and standoff (`ae199e97`, `1d7b7e52`), interrupted projections
-(`e4603090`), 3D clipping and tile maps.
+**Fixed** (`claude/review-5`), each with a test that failed before:
+
+- After a GPU pick that hit nothing, the next frame of a 3D chart without shadows still drew the
+  old data. The pick set three.js's frame number back, and three.js uploads a geometry once per
+  number.
+- Point density was missing after a lost WebGL context came back: the counts were not redrawn.
+- On a globe, `marker.angleref: 'previous'` hid a visible marker whose previous point was on the
+  far side.
+
+Paged point density (above 16 million points) set the frame number back in the same way. That is
+fixed too, by reasoning only: no test draws that many points.
+
+**Held up well:** the packed index and its fallback when the worker fails, dropping picks made for
+an older view, the density estimate and its two thresholds, marker bearings compared with Plotly's,
+and the clipping, which drawing and picking share.
 
 `share.spec.ts` "the interactive gallery globe restores" failed once in `three (latest)` on
 2026-12-23 (the drag never reached `layout.geo`), then passed 190 local repeats, 130 of them
-under load. Cause unknown. If it fails again, log the pointer and `relayout` events, and look at
-`#commit` in `packages/traces-geo/src/geo/component.ts`, which hides a failed relayout.
+under load. Cause unknown, and reading `#move` and `#commit` in
+`packages/traces-geo/src/geo/component.ts` did not explain it. If it fails again, log the pointer
+and `relayout` events, and look at `#commit`, which hides a failed relayout.
 
-### REVIEW-6 — Export, CLI, MCP and the custom element
+### REVIEW-6 — Export, CLI, MCP and the custom element (reviewed 2026-12-24)
 
-**P1 · M · agent** · `packages/export` (+4,700), `packages/mcp` (+1,300), `packages/holochart`
+**Read:** `packages/export/src/` (CLI, headless page and its routes, Express and Plotly input,
+posters, share links, PowerPoint refresh) except the JSON Schema writer, `packages/mcp/src/`, the
+browser exporters in `packages/runtime/src/export/` (SVG, PDF, PowerPoint, raster, CSV), and
+`<holo-chart>` (`packages/holochart/src/element/`). **Skipped:** `json-schema.ts`, the line, arc and
+image metadata writers, and opening the files in PowerPoint or a PDF viewer.
 
-Escaping in SVG, posters and PowerPoint files; which files and URLs the CLI and MCP server may read
-or write; `<holo-chart>` connecting, disconnecting and changing figure while it starts.
+**Fixed** (`claude/review-6`), each with a test that failed before (the last one's test can only
+fail once the version changes):
 
-### REVIEW-7 — Python
+- `convert_plotly_figure` and `validate_figure` returned typed arrays as `{"0": 1, "1": 2}`, so a
+  figure from Plotly's Python library, which sends numbers as base64, came back unusable.
+- Sharing an Express spec failed or, when its data was a list of rows, gave a link to a chart
+  without the data (`share_chart` and `holochart share`).
+- A request for `//` ended `holochart-mcp --http`. Any web page could send one to a local server.
+- The server's version was written in its source, so it would have stayed at `0.1.0-alpha.0`.
 
-**P1 · M · agent** · `packages/holochart-py` (+10,600 lines)
+**Held up well:** text in SVG, PowerPoint and poster HTML is escaped, with characters XML forbids
+removed; CSV cells can't start a formula; the headless page can load only the installed bundle; a
+deck can't name the host that a refresh contacts, and `refresh` and `--poster` don't overwrite
+files; the MCP server reads no local files and refuses other hosts' names; `<holo-chart>` drops
+what a disconnect, a new figure or a new `src` has overtaken.
 
-Two-way sync and its failure cases, binary transport, publishing from Python, and the Streamlit,
-Dash, marimo and Panel components, which CI doesn't test at all.
+### REVIEW-7 — Python (reviewed 2026-12-24)
+
+**Read:** every module in `packages/holochart-py/src/holochart/`, the view and the host pages in
+`frontend/`, `build_assets.py` and the CI workflow. Dash 4.5, Panel 1.9 and Streamlit 1.68 were
+opened in Chromium with a figure that changes. **Skipped:** `release_build.py`, `hatch_build.py`,
+marimo in a browser, and publishing to the real service.
+
+**Fixed** (`claude/review-7`), each with a test that failed before, except the last one:
+
+- Changing `config`, `width` or `height` threw away every in-place update (`restyle`,
+  `extend_traces`, …) and went back to the assigned figure.
+- An update waiting for a draw was applied to a figure assigned after it, and a view opened at that
+  moment could copy the old figure.
+- Masked NumPy values were drawn as data. An empty matrix or a zero-dimensional array raised.
+- Panel refused a Plotly Figure or JSON string assigned after construction, and missed arrays in
+  any trace but the first.
+- Dash ignored `height` in a callback and lost props set while `widget.js` was loading.
+- Streamlit returned the old figure's selection together with an event on the new figure.
+
+**Filed:** PY-3 (updates sent before a view is ready). Automated host checks were already PY-2.
+**Minor, not filed:** `range`, `set` and pandas periods raise "not JSON serializable"; a selection on
+a heatmap has points but no `selected_points`.
+
+**Held up well:** byte order, strides, slices and narrowing in the binary columns; private links use
+no network; publishing asks first, accepts HTTPS only, follows no redirect and checks the returned
+ID; events reach Python once per click; a view closed during its first draw is released.
 
 ---
 
@@ -334,31 +392,27 @@ Port the rest of `wip/performance-split` story by story (decision 2). SPLIT-1 la
 whose baseline may only shrink) and the per-trace modules. SPLIT-2 made `holochart.iife.min.js` a
 core script with the basic traces (538.5 kB gzipped, from 708.6 kB): it loads the statistics,
 scientific, hierarchy and financial families and Express on demand, `Holochart.preload()` starts
-them early, and `holochart-all.iife.min.js` has everything in one file.
+them early, and `holochart-all.iife.min.js` has everything in one file. Network graphs, `graph3d` and
+tile maps are on-demand scripts too, with MapLibre in `dist/maplibre/`.
 
 ### SPLIT-2 — The rest of the small default script
 
 **P1 · M · agent** · Was: PL-B1, V2-G4
 
-Add graph and tile-map add-ons, which script-tag users can't get today. A line chart loads one
-script of 76% of the original bytes; **done when** it is at most 70% (SPLIT-3's font work should
-cover most of the gap).
+A line chart loads one script of 73% of the original bytes, with no font request; **done when** it is
+at most 70% (SPLIT-6 and SPLIT-7 should cover part of the gap).
 
-### SPLIT-3 — Default font without a blocking fetch
-
-**P1 · M · agent** · Was: PL-B2, PL-B3
-
-Port the embedded Latin subset (about 9 kB) with full faces on demand, and the versioned asset URLs
-that make long caching safe. **Done when** it adds at most 15 kB and works under a policy that blocks
-font requests.
-
-### SPLIT-4 — One import per chart type
+### SPLIT-4 — A smaller `/core`, and `/validate`
 
 **P1 · L · agent** · Was: PL-R2, PL-R5, PL-R8
 
-`/core`, `/all` and a subpath per type, with validation in its own `/validate` entry. **Done when**
-`/core` and `/scatter` together are at most 175 kB gzipped without three.js (the two attempts reached
-195.5 kB and 234.9 kB), and the docs have a "Choosing an import" page.
+`/core`, `/all` and a subpath per type exist, and the docs have a "Choosing an import" page. What is
+left is size: `/core` with `/scatter` is 235.8 kB gzipped without three.js (2026-12-24). Measured
+parts: core and scatter with no component 166 kB; axes and titles add 17 kB from source but 39 kB
+from `components`' single-file build, so ship that package as several files; the other components
+add 35 kB, themes 4 kB and the named colorscales 9 kB, so load them when a figure uses them. Move
+validation into its own `/validate` entry. **Done when** `/core` and `/scatter` together are at most
+175 kB gzipped without three.js.
 
 ### SPLIT-5 — Automatic loading
 
@@ -575,6 +629,14 @@ say so in the docs.
 
 **P2 · M · agent** · Was: V3-P2, V2-H4, V4-T2. Automated checks for Streamlit, Dash, marimo and Panel, theme
 tests with Bootstrap and Bokeh variables, and a Binder image.
+
+### PY-3 — Updates sent before a view is ready
+
+**P1 · S · agent** · Found in REVIEW-7. `chart.restyle(…)` or `extend_traces(…)` is lost when no
+view listens yet: before the widget is displayed, or in the same cell right after it. The script
+drops the message and Python shows no error. Keep such updates until the first draw, without
+resending a long stream. anywidget's `initialize` hook covers the time after the script has loaded;
+the time before needs a synced trait. **Done when** both orders work in JupyterLab.
 
 ---
 

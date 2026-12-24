@@ -50,6 +50,11 @@ createChart(document.getElementById('chart')!, {
 
 Nothing else is installed: `@mk7s/holochart` depends on the graph package.
 
+With a [script tag](/getting-started/installation#use-a-script-tag) there is nothing to add for
+`graph` and `chord`: the script loads their code when a figure needs it. `graph3d` also needs
+`holochart-3d.iife.min.js` after the main script. The layout helpers are on `Holochart` after
+`await Holochart.preload(['graph'])`.
+
 With a [partial bundle](/getting-started/installation#smaller-bundles-with-partial-packages),
 import the package alongside the runtime and register what you draw. `tracesGraph` holds `graph`
 and `chord`. `tracesGraph3d` holds `graph3d` and the component that draws 3D scenes; it is apart

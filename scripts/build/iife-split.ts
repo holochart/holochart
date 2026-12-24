@@ -57,6 +57,7 @@ const VIEW3D_VIEW_MODULE =
   /[\\/]packages[\\/]holochart[\\/]src[\\/](?:view3d|effects)[\\/]view\.ts$/;
 
 /** The full bundle's list of the 3D package's public exports, which the add-on puts on the global. */
+const SCENE_SHARED_MODULE = /[\\/]packages[\\/]holochart[\\/]src[\\/]iife[\\/]scene-shared\.ts$/;
 const EXPORTS_3D_MODULE = /[\\/]packages[\\/]holochart[\\/]src[\\/]exports-3d\.ts$/;
 
 /** The virtual module of the add-on entry that bundles render's 3D chunks (`iife/build.d.ts`). */
@@ -156,7 +157,9 @@ export function iife2DPlugin(hostModule: string) {
         );
       }
       const families = [...this.getModuleIds()].filter((id) =>
-        /[\\/]packages[\\/](?:traces-(?:stats|sci|hier|finance)|express)[\\/]src[\\/]/.test(id),
+        /[\\/]packages[\\/](?:traces-(?:stats|sci|hier|finance|graph|map)|express)[\\/]src[\\/]/.test(
+          id,
+        ),
       );
       if (families.length)
         this.error(
@@ -166,6 +169,9 @@ export function iife2DPlugin(hostModule: string) {
   };
 }
 
+/** Render's stateless point-index code, which the graph add-on bundles for its worker's fallback. */
+const POINT_INDEX_MODULE = /[\\/]packages[\\/]render[\\/]src[\\/]picking(?:\.ts$|[\\/])/;
+
 /** A shared package the add-on imports from (a key of {@link ADDON_GLOBALS}), if any. */
 function sharedPackage(
   source: string,
@@ -174,6 +180,7 @@ function sharedPackage(
 ): string | undefined {
   if (Object.hasOwn(globals, source)) return source;
   if (!importer || !source.startsWith('.')) return undefined;
+  if (POINT_INDEX_MODULE.test(importer)) return undefined;
   const id = path.resolve(path.dirname(importer), source);
   if (!id.startsWith(RENDER_SRC + path.sep)) return undefined;
   if (RENDER_3D_MODULE.test(id) || RENDER_COPIED_MODULE.test(id)) return undefined;
@@ -264,6 +271,8 @@ interface AddonSpec {
   name: string;
   /** The one Holochart package the add-on bundles (any other must be shared or is an error). */
   bundles: string;
+  /** Stateless subpaths of shared packages the add-on carries its own copy of. */
+  copies?: readonly string[] | undefined;
   /** Whether the add-on may bundle a module (besides its entry and `\0` virtual modules). */
   owns(id: string): boolean;
 }
@@ -273,8 +282,8 @@ interface AddonOptions {
   entry: string;
   globalModules: readonly string[];
   globals?: Readonly<Record<string, string>>;
-  /** Each cross-family namespace has its own explicit export list. */
-  extraModules?: Readonly<Record<string, string>>;
+  /** Each cross-family namespace has its own explicit export lists. */
+  extraModules?: Readonly<Record<string, readonly string[]>>;
 }
 
 /** The shared part of the add-on plugins: shared packages external, imports checked, bundle checked. */
@@ -287,8 +296,13 @@ function addonPlugin(spec: AddonSpec, options: AddonOptions) {
       order: 'pre' as const,
       handler(source: string, importer: string | undefined) {
         const pkg = sharedPackage(source, importer, globals);
-        if (pkg) return { id: pkg, external: true };
-        if (source.startsWith('@mk7s/holochart') && source !== spec.bundles) {
+        // Without `moduleSideEffects`, an import only unused code makes leaves the bundle with it.
+        if (pkg) return { id: pkg, external: true, moduleSideEffects: false };
+        if (
+          source.startsWith('@mk7s/holochart') &&
+          source !== spec.bundles &&
+          !spec.copies?.includes(source)
+        ) {
           throw new Error(
             `[holochart:${spec.name}] ${importer ? relative(importer) : '?'} imports ${source}, which the main script doesn't share with add-ons (see ADDON_GLOBALS).`,
           );
@@ -315,14 +329,20 @@ function addonPlugin(spec: AddonSpec, options: AddonOptions) {
       );
       const shared = options.globalModules[options.globalModules.length - 1]!;
       const additional = new Map(
-        Object.entries(options.extraModules ?? {}).map(([pkg, file]) => [
+        Object.entries(options.extraModules ?? {}).map(([pkg, files]) => [
           pkg,
-          new Set(exportedNames(this.parse(readFileSync(file, 'utf8'), { lang: 'ts' }))),
+          new Set(
+            files.flatMap((file) =>
+              exportedNames(this.parse(readFileSync(file, 'utf8'), { lang: 'ts' })),
+            ),
+          ),
         ]),
       );
       const missing: string[] = [];
       for (const { pkg, name, importer } of imports) {
-        if (!exports.has(pkg)) exports.set(pkg, await mainScriptExports(pkg, options.threeModule));
+        // `@mk7s/holochart-render/picking` is read from the render namespace too.
+        const from = globals[pkg] === 'Holochart.render' ? '@mk7s/holochart-render' : pkg;
+        if (!exports.has(pkg)) exports.set(pkg, await mainScriptExports(from, options.threeModule));
         const exported = exports.get(pkg)!.has(name);
         const entry = additional.get(pkg);
         if (exported && (entry?.has(name) ?? (globals[pkg] !== 'Holochart' || onGlobal.has(name))))
@@ -331,7 +351,7 @@ function addonPlugin(spec: AddonSpec, options: AddonOptions) {
           pkg === 'three'
             ? `add it to ${relative(options.threeModule)}`
             : exported
-              ? `add it to ${relative(options.extraModules?.[pkg] ?? shared)}`
+              ? `add it to ${relative(options.extraModules?.[pkg]?.at(-1) ?? shared)}`
               : `export it from ${pkg}'s index`;
         missing.push(`${relative(importer)}: '${name}' from ${pkg} (${fix})`);
       }
@@ -354,17 +374,45 @@ function addonPlugin(spec: AddonSpec, options: AddonOptions) {
   };
 }
 
-export const CLASSIC_FAMILIES = ['stats', 'sci', 'hier', 'finance', 'express'] as const;
+export const CLASSIC_FAMILIES = [
+  'stats',
+  'sci',
+  'hier',
+  'finance',
+  'express',
+  'graph',
+  'graph3d',
+  'map',
+] as const;
 export type ClassicFamily = (typeof CLASSIC_FAMILIES)[number];
 const STATS = '@mk7s/holochart-traces-stats';
+const TRACES_3D = '@mk7s/holochart-traces-3d';
 
 export function classicFamilyGlobals(family: ClassicFamily): Readonly<Record<string, string>> {
-  return family === 'sci' ? { ...ADDON_GLOBALS, [STATS]: 'HolochartStats.library' } : ADDON_GLOBALS;
+  if (family === 'sci') return { ...ADDON_GLOBALS, [STATS]: 'HolochartStats.library' };
+  // The 3D add-on's scene (`iife/host.ts`). The graph script imports it only through `graph3d`,
+  // which it does not contain.
+  if (family === 'graph' || family === 'graph3d')
+    return { ...ADDON_GLOBALS, [TRACES_3D]: 'Holochart.__iife.trace3d' };
+  if (family === 'map')
+    return { ...ADDON_GLOBALS, '@mk7s/holochart-render/picking': 'Holochart.render' };
+  return ADDON_GLOBALS;
 }
+
+/**
+ * Subpaths a family script bundles instead of sharing: the worker transport and the point-index
+ * steps, which hold no state. `graph3d` only resolves them; its bundle has neither.
+ */
+const FAMILY_COPIES: Partial<Record<ClassicFamily, readonly string[]>> = {
+  graph: ['@mk7s/holochart-runtime/worker', '@mk7s/holochart-render/picking'],
+  graph3d: ['@mk7s/holochart-runtime/worker', '@mk7s/holochart-render/picking'],
+};
+const GRAPH_COPIED_MODULE = /^packages\/(?:runtime\/src\/worker|render\/src\/picking)[/.]/;
 
 /** Check classic family entry points against the same boundary as the 3D and geo add-ons. */
 export function iifeFamilyAddonPlugin(family: ClassicFamily, options: AddonOptions) {
-  const folder = family === 'express' ? 'express' : `traces-${family}`;
+  const folder =
+    family === 'express' ? 'express' : `traces-${family === 'graph3d' ? 'graph' : family}`;
   const owns = (id: string): boolean => {
     const relativeId = relative(id).replaceAll('\\', '/');
     if (relativeId.startsWith(`packages/${folder}/src/`)) return true;
@@ -372,6 +420,7 @@ export function iifeFamilyAddonPlugin(family: ClassicFamily, options: AddonOptio
     return (
       part === `exports-${family}.ts` ||
       part === 'iife/family-pack.ts' ||
+      (family === 'graph' && GRAPH_COPIED_MODULE.test(relativeId)) ||
       (family === 'stats' && part === 'iife/stats-shared.ts') ||
       (family === 'sci' && part === 'view3d/scientific.ts') ||
       (family === 'finance' && part === 'view3d/finance.ts') ||
@@ -383,6 +432,7 @@ export function iifeFamilyAddonPlugin(family: ClassicFamily, options: AddonOptio
       name: `iife-${family}`,
       label: `${family} add-on`,
       bundles: `@mk7s/holochart-${folder}`,
+      copies: FAMILY_COPIES[family],
       owns,
     },
     options,
@@ -407,6 +457,7 @@ export function iife3DAddonPlugin(options: AddonOptions) {
         RENDER_3D_MODULE.test(id) ||
         VIEW3D_VIEW_MODULE.test(id) ||
         EXPORTS_3D_MODULE.test(id) ||
+        SCENE_SHARED_MODULE.test(id) ||
         RENDER_COPIED_MODULE.test(id) ||
         ownsClassic3DThree(id),
     },

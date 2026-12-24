@@ -72,6 +72,7 @@ export {
   Sphere,
   SrcColorFactor,
   SRGBColorSpace,
+  StreamDrawUsage,
   TangentSpaceNormalMap,
   Texture,
   TextureLoader,
