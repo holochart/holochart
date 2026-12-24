@@ -65,7 +65,7 @@ export function axisMarginNeeds(
         : String(f.side) === 'right' || String(f.side) === 'bottom'
           ? 1
           : -1;
-    const geo = axisGeometry(subject, { cross: 0, sgn: outwardSgn }, axisTicks(subject), {
+    const geo = axisGeometry(subject, { cross: 0, sgn: outwardSgn }, axisTicks(subject, axes), {
       measure,
       width: size.width,
       height: size.height,

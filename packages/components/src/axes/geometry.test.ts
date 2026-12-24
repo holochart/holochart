@@ -56,6 +56,51 @@ describe('labelBounds', () => {
   });
 });
 
+describe('axisTicks with `tickmode: sync`', () => {
+  const pair = (y: Record<string, unknown>, y2: Record<string, unknown>) => {
+    const { fullLayout } = defaults(
+      { yaxis: y, yaxis2: { overlaying: 'y', side: 'right', tickmode: 'sync', ...y2 } },
+      [
+        { x: [1], y: [1] },
+        { x: [1], y: [1], yaxis: 'y2' },
+      ],
+    );
+    const main = layoutAxis(fullLayout.yaxis as FullAxis, AREA, [0, 100]);
+    const over = layoutAxis(fullLayout['yaxis2'] as FullAxis, AREA, [1, 3]);
+    const axes = new Map([
+      ['y', main],
+      ['y2', over],
+    ]);
+    return { main, over, axes };
+  };
+
+  it('puts a labelled tick at the position of each tick of the overlaid axis', () => {
+    const { main, over, axes } = pair({}, {});
+    const a = axisTicks(main, axes);
+    const b = axisTicks(over, axes);
+    expect(a.map((t) => t.text)).toEqual(['0', '20', '40', '60', '80', '100']);
+    expect(b.map((t) => over.l2c(t.l))).toEqual(a.map((t) => expect.closeTo(main.l2c(t.l), 6)));
+    expect(b.map((t) => t.text)).toEqual(['1', '1.4', '1.8', '2.2', '2.6', '3']);
+  });
+
+  it('syncs minor ticks without labels, and formats with the axis’ own attributes', () => {
+    const { over, axes } = pair(
+      { dtick: 50, minor: { ticks: 'outside', dtick: 25 } },
+      { tickprefix: '$', showtickprefix: 'first', tickvals: [2], ticktext: ['two'] },
+    );
+    const b = axisTicks(over, axes);
+    expect(b.filter((t) => !t.minor).map((t) => t.text)).toEqual(['$1', '2', '3']);
+    expect(b.filter((t) => t.minor).map((t) => [t.l, t.text])).toEqual([
+      [1.5, ''],
+      [2.5, ''],
+    ]);
+  });
+
+  it('is `auto` without an overlaid axis', () => {
+    expect(axisTicks(yAxis({ tickmode: 'sync' }), new Map())).toEqual(axisTicks(yAxis()));
+  });
+});
+
 describe('tickLabelAnchor', () => {
   it('hangs unrotated x labels centered below (or above) the tick', () => {
     expect(tickLabelAnchor('x', 1, 0, 20, 10)).toMatchObject({ anchorX: 'center', anchorY: 'top' });

@@ -66,6 +66,7 @@ const TICKS = [
   'tickprefix',
   'showticksuffix',
   'ticksuffix',
+  'labelalias',
   'showexponent',
   'exponentformat',
   'minexponent',

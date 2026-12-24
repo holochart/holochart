@@ -1926,6 +1926,7 @@ export const layoutSchema: ObjectNode<{
         readonly dtick: AttrSpec<unknown, unknown>;
         readonly tickvals: AttrSpec<DataArray, DataArray | undefined>;
         readonly ticktext: AttrSpec<DataArray, DataArray | undefined>;
+        readonly tickson: EnumeratedAttrSpec<readonly ["labels", "boundaries"], false, true, false>;
         readonly showticklabels: AttrSpec<boolean, boolean>;
         readonly tickfont: ObjectNode<{
             readonly color: AttrSpec<string, string | undefined>;
@@ -1962,6 +1963,7 @@ export const layoutSchema: ObjectNode<{
         readonly ticklabelstep: AttrSpec<number, number>;
         readonly ticklabelindex: AttrSpec<TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
         readonly minorloglabels: EnumeratedAttrSpec<readonly ["small digits", "complete", "none"], false, true, false>;
+        readonly labelalias: AttrSpec<unknown, unknown>;
         readonly ticklabelshift: AttrSpec<number, number>;
         readonly ticklabelstandoff: AttrSpec<number, number>;
         readonly categoryorder: EnumeratedAttrSpec<readonly ["trace", "category ascending", "category descending", "array", "total ascending", "total descending", "min ascending", "min descending", "max ascending", "max descending", "sum ascending", "sum descending", "mean ascending", "mean descending", "median ascending", "median descending", "geometric mean ascending", "geometric mean descending"], false, false, false>;
@@ -2068,6 +2070,7 @@ export const layoutSchema: ObjectNode<{
         readonly dtick: AttrSpec<unknown, unknown>;
         readonly tickvals: AttrSpec<DataArray, DataArray | undefined>;
         readonly ticktext: AttrSpec<DataArray, DataArray | undefined>;
+        readonly tickson: EnumeratedAttrSpec<readonly ["labels", "boundaries"], false, true, false>;
         readonly showticklabels: AttrSpec<boolean, boolean>;
         readonly tickfont: ObjectNode<{
             readonly color: AttrSpec<string, string | undefined>;
@@ -2104,6 +2107,7 @@ export const layoutSchema: ObjectNode<{
         readonly ticklabelstep: AttrSpec<number, number>;
         readonly ticklabelindex: AttrSpec<TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
         readonly minorloglabels: EnumeratedAttrSpec<readonly ["small digits", "complete", "none"], false, true, false>;
+        readonly labelalias: AttrSpec<unknown, unknown>;
         readonly ticklabelshift: AttrSpec<number, number>;
         readonly ticklabelstandoff: AttrSpec<number, number>;
         readonly categoryorder: EnumeratedAttrSpec<readonly ["trace", "category ascending", "category descending", "array", "total ascending", "total descending", "min ascending", "min descending", "max ascending", "max descending", "sum ascending", "sum descending", "mean ascending", "mean descending", "median ascending", "median descending", "geometric mean ascending", "geometric mean descending"], false, false, false>;
@@ -2260,6 +2264,7 @@ export interface LayoutXaxis {
     gridwidth?: number;
     hoverformat?: string;
     insiderange?: readonly unknown[];
+    labelalias?: unknown;
     layer?: 'above traces' | 'below traces';
     linecolor?: string;
     linewidth?: number;
@@ -2313,6 +2318,7 @@ export interface LayoutXaxis {
     tickmode?: 'array' | 'auto' | 'linear' | 'sync';
     tickprefix?: string;
     ticks?: '' | 'inside' | 'outside';
+    tickson?: 'boundaries' | 'labels';
     ticksuffix?: string;
     ticktext?: DataArray;
     tickvals?: DataArray;
@@ -2497,6 +2503,7 @@ export interface LayoutYaxis {
     gridwidth?: number;
     hoverformat?: string;
     insiderange?: readonly unknown[];
+    labelalias?: unknown;
     layer?: 'above traces' | 'below traces';
     linecolor?: string;
     linewidth?: number;
@@ -2548,6 +2555,7 @@ export interface LayoutYaxis {
     tickmode?: 'array' | 'auto' | 'linear' | 'sync';
     tickprefix?: string;
     ticks?: '' | 'inside' | 'outside';
+    tickson?: 'boundaries' | 'labels';
     ticksuffix?: string;
     ticktext?: DataArray;
     tickvals?: DataArray;
@@ -3742,6 +3750,7 @@ export interface TickOptions {
     exponentformat: ExponentFormat;
     // (undocumented)
     hoverformat: string;
+    labelalias: Readonly<Record<string, unknown>>;
     letter: 'x' | 'y';
     // (undocumented)
     minexponent: number;
@@ -4144,6 +4153,7 @@ export const xaxisSchema: ObjectNode<{
     readonly dtick: AttrSpec<unknown, unknown>;
     readonly tickvals: AttrSpec<DataArray, DataArray | undefined>;
     readonly ticktext: AttrSpec<DataArray, DataArray | undefined>;
+    readonly tickson: EnumeratedAttrSpec<readonly ["labels", "boundaries"], false, true, false>;
     readonly showticklabels: AttrSpec<boolean, boolean>;
     readonly tickfont: ObjectNode<{
         readonly color: AttrSpec<string, string | undefined>;
@@ -4180,6 +4190,7 @@ export const xaxisSchema: ObjectNode<{
     readonly ticklabelstep: AttrSpec<number, number>;
     readonly ticklabelindex: AttrSpec<TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
     readonly minorloglabels: EnumeratedAttrSpec<readonly ["small digits", "complete", "none"], false, true, false>;
+    readonly labelalias: AttrSpec<unknown, unknown>;
     readonly ticklabelshift: AttrSpec<number, number>;
     readonly ticklabelstandoff: AttrSpec<number, number>;
     readonly categoryorder: EnumeratedAttrSpec<readonly ["trace", "category ascending", "category descending", "array", "total ascending", "total descending", "min ascending", "min descending", "max ascending", "max descending", "sum ascending", "sum descending", "mean ascending", "mean descending", "median ascending", "median descending", "geometric mean ascending", "geometric mean descending"], false, false, false>;
@@ -4288,6 +4299,7 @@ export const yaxisSchema: ObjectNode<{
     readonly dtick: AttrSpec<unknown, unknown>;
     readonly tickvals: AttrSpec<DataArray, DataArray | undefined>;
     readonly ticktext: AttrSpec<DataArray, DataArray | undefined>;
+    readonly tickson: EnumeratedAttrSpec<readonly ["labels", "boundaries"], false, true, false>;
     readonly showticklabels: AttrSpec<boolean, boolean>;
     readonly tickfont: ObjectNode<{
         readonly color: AttrSpec<string, string | undefined>;
@@ -4324,6 +4336,7 @@ export const yaxisSchema: ObjectNode<{
     readonly ticklabelstep: AttrSpec<number, number>;
     readonly ticklabelindex: AttrSpec<TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
     readonly minorloglabels: EnumeratedAttrSpec<readonly ["small digits", "complete", "none"], false, true, false>;
+    readonly labelalias: AttrSpec<unknown, unknown>;
     readonly ticklabelshift: AttrSpec<number, number>;
     readonly ticklabelstandoff: AttrSpec<number, number>;
     readonly categoryorder: EnumeratedAttrSpec<readonly ["trace", "category ascending", "category descending", "array", "total ascending", "total descending", "min ascending", "min descending", "max ascending", "max descending", "sum ascending", "sum descending", "mean ascending", "mean descending", "median ascending", "median descending", "geometric mean ascending", "geometric mean descending"], false, false, false>;
@@ -4425,6 +4438,7 @@ export const yaxisSchema: ObjectNode<{
 // dist/index-[chunk].d.ts - (ae-incompatible-release-tags) The symbol "layer" is marked as @public, but its signature references "EnumeratedAttrSpec" which is marked as @internal
 // dist/index-[chunk].d.ts - (ae-incompatible-release-tags) The symbol "automargin" is marked as @public, but its signature references "FlaglistAttrSpec" which is marked as @internal
 // dist/index-[chunk].d.ts - (ae-incompatible-release-tags) The symbol "tickmode" is marked as @public, but its signature references "EnumeratedAttrSpec" which is marked as @internal
+// dist/index-[chunk].d.ts - (ae-incompatible-release-tags) The symbol "tickson" is marked as @public, but its signature references "EnumeratedAttrSpec" which is marked as @internal
 // dist/index-[chunk].d.ts - (ae-incompatible-release-tags) The symbol "variant" is marked as @public, but its signature references "EnumeratedAttrSpec" which is marked as @internal
 // dist/index-[chunk].d.ts - (ae-incompatible-release-tags) The symbol "textcase" is marked as @public, but its signature references "EnumeratedAttrSpec" which is marked as @internal
 // dist/index-[chunk].d.ts - (ae-incompatible-release-tags) The symbol "lineposition" is marked as @public, but its signature references "FlaglistAttrSpec" which is marked as @internal
@@ -4459,6 +4473,7 @@ export const yaxisSchema: ObjectNode<{
 // dist/index-[chunk].d.ts - (ae-incompatible-release-tags) The symbol "layer" is marked as @public, but its signature references "EnumeratedAttrSpec" which is marked as @internal
 // dist/index-[chunk].d.ts - (ae-incompatible-release-tags) The symbol "automargin" is marked as @public, but its signature references "FlaglistAttrSpec" which is marked as @internal
 // dist/index-[chunk].d.ts - (ae-incompatible-release-tags) The symbol "tickmode" is marked as @public, but its signature references "EnumeratedAttrSpec" which is marked as @internal
+// dist/index-[chunk].d.ts - (ae-incompatible-release-tags) The symbol "tickson" is marked as @public, but its signature references "EnumeratedAttrSpec" which is marked as @internal
 // dist/index-[chunk].d.ts - (ae-incompatible-release-tags) The symbol "variant" is marked as @public, but its signature references "EnumeratedAttrSpec" which is marked as @internal
 // dist/index-[chunk].d.ts - (ae-incompatible-release-tags) The symbol "textcase" is marked as @public, but its signature references "EnumeratedAttrSpec" which is marked as @internal
 // dist/index-[chunk].d.ts - (ae-incompatible-release-tags) The symbol "lineposition" is marked as @public, but its signature references "FlaglistAttrSpec" which is marked as @internal
@@ -4523,6 +4538,7 @@ export const yaxisSchema: ObjectNode<{
 // dist/index-[chunk].d.ts - (ae-incompatible-release-tags) The symbol "layer" is marked as @public, but its signature references "EnumeratedAttrSpec" which is marked as @internal
 // dist/index-[chunk].d.ts - (ae-incompatible-release-tags) The symbol "automargin" is marked as @public, but its signature references "FlaglistAttrSpec" which is marked as @internal
 // dist/index-[chunk].d.ts - (ae-incompatible-release-tags) The symbol "tickmode" is marked as @public, but its signature references "EnumeratedAttrSpec" which is marked as @internal
+// dist/index-[chunk].d.ts - (ae-incompatible-release-tags) The symbol "tickson" is marked as @public, but its signature references "EnumeratedAttrSpec" which is marked as @internal
 // dist/index-[chunk].d.ts - (ae-incompatible-release-tags) The symbol "variant" is marked as @public, but its signature references "EnumeratedAttrSpec" which is marked as @internal
 // dist/index-[chunk].d.ts - (ae-incompatible-release-tags) The symbol "textcase" is marked as @public, but its signature references "EnumeratedAttrSpec" which is marked as @internal
 // dist/index-[chunk].d.ts - (ae-incompatible-release-tags) The symbol "lineposition" is marked as @public, but its signature references "FlaglistAttrSpec" which is marked as @internal
@@ -4557,6 +4573,7 @@ export const yaxisSchema: ObjectNode<{
 // dist/index-[chunk].d.ts - (ae-incompatible-release-tags) The symbol "layer" is marked as @public, but its signature references "EnumeratedAttrSpec" which is marked as @internal
 // dist/index-[chunk].d.ts - (ae-incompatible-release-tags) The symbol "automargin" is marked as @public, but its signature references "FlaglistAttrSpec" which is marked as @internal
 // dist/index-[chunk].d.ts - (ae-incompatible-release-tags) The symbol "tickmode" is marked as @public, but its signature references "EnumeratedAttrSpec" which is marked as @internal
+// dist/index-[chunk].d.ts - (ae-incompatible-release-tags) The symbol "tickson" is marked as @public, but its signature references "EnumeratedAttrSpec" which is marked as @internal
 // dist/index-[chunk].d.ts - (ae-incompatible-release-tags) The symbol "variant" is marked as @public, but its signature references "EnumeratedAttrSpec" which is marked as @internal
 // dist/index-[chunk].d.ts - (ae-incompatible-release-tags) The symbol "textcase" is marked as @public, but its signature references "EnumeratedAttrSpec" which is marked as @internal
 // dist/index-[chunk].d.ts - (ae-incompatible-release-tags) The symbol "lineposition" is marked as @public, but its signature references "FlaglistAttrSpec" which is marked as @internal

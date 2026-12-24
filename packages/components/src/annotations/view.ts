@@ -12,7 +12,8 @@
  * ## Pointer input
  *
  * Over an annotation with `captureevents` (or while editable) the view takes pointer events first
- * (`ComponentView.handlePointer`): a click emits `clickannotation`; with `config.editable` or
+ * (`ComponentView.handlePointer`): a move shows the `hovertext` label, a click emits
+ * `clickannotation`; with `config.editable` or
  * `config.edits.annotationPosition` dragging the text (no arrow) or the arrow head moves the anchor
  * (`x`/`y`); with `annotationTail` dragging the text of an arrow annotation moves the tail
  * (`ax`/`ay`). The drag previews locally and commits one `relayout` on release.
@@ -46,6 +47,7 @@ import {
   type DragOffset,
   type Point,
 } from './layout.ts';
+import { parseRef } from './refs.ts';
 import { annotationsOf, type FullAnnotation } from './schema.ts';
 
 /** Draw order in the overlay: above traces, axes, colorbars and the legend. */
@@ -123,6 +125,12 @@ function sameValue(a: unknown, b: unknown): boolean {
   const nb = Number(b);
   if (Number.isFinite(na) && Number.isFinite(nb)) return na === nb;
   return String(a) === String(b);
+}
+
+/** Whether `ref` (`xref` / `yref`) is the data of `axis`. */
+function onAxis(axis: { readonly id: string } | undefined, ref: string): boolean {
+  const parsed = parseRef(ref);
+  return parsed?.kind === 'data' && parsed.axis === axis?.id;
 }
 
 /** Every annotation's geometry for a draw context (pure given `measure`). @internal */
@@ -281,13 +289,23 @@ class AnnotationsView implements ComponentView {
       return event.type !== 'leave';
     }
     if (event.type === 'leave') return false;
+    const hit = this.#hit(event.x, event.y);
+    const a = hit && this.#full(hit.g.index);
+    if (event.type === 'move' && a?.captureevents && hit?.part === 'box' && a.hovertext) {
+      const xs = boxCorners(hit.g.box).map((p) => p.x);
+      event.hoverLabel = {
+        text: a.hovertext,
+        color: a.bgcolor,
+        hoverlabel: a.hoverlabel,
+        x0: Math.min(...xs),
+        x1: Math.max(...xs),
+        y: hit.g.box.cy,
+      };
+    }
     // Links in annotation text (E2.10) take the event before click / drag handling.
     if (handleLinkPointer(event, this.#text.linkAt(event.x, event.y))) return true;
     if (this.#editor?.handlePointer(event)) return true;
-    const hit = this.#hit(event.x, event.y);
-    if (!hit) return false;
-    const a = this.#full(hit.g.index);
-    if (!a) return false;
+    if (!hit || !a) return false;
     const arrow = hit.g.arrow !== undefined;
     let kind: Drag['kind'] | undefined;
     if (a._index >= 0 && this.#editor?.module) {
@@ -336,13 +354,20 @@ class AnnotationsView implements ComponentView {
     else this.#draw();
   }
 
-  /** `clicktoshow`: toggle annotations whose `xclick`/`yclick` (or `x`/`y`) match the click. */
+  /**
+   * `clicktoshow`: toggle annotations whose `xclick`/`yclick` (or `x`/`y`) match a clicked point on
+   * their own axes.
+   */
   #clickToShow(chart: Chart, e: PointerEventData): void {
     const update: Record<string, unknown> = {};
     for (const a of annotationsOf(this.#ctx.fullLayout)) {
       if (a.clicktoshow === false || a._index < 0) continue;
       const hit = e.points.some(
-        (p: ChartPoint) => sameValue(p.x, a.xclick ?? a.x) && sameValue(p.y, a.yclick ?? a.y),
+        (p: ChartPoint) =>
+          onAxis(p.xaxis, a.xref) &&
+          onAxis(p.yaxis, a.yref) &&
+          sameValue(p.x, a.xclick ?? a.x) &&
+          sameValue(p.y, a.yclick ?? a.y),
       );
       const next = hit ? !a.visible : a.clicktoshow === 'onout' ? false : a.visible;
       if (next !== a.visible) update[`annotations[${a._index}].visible`] = next;

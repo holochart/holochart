@@ -5,7 +5,7 @@
  *
  * The gauge axis reuses the cartesian axis declarations of its tick attributes (as polar does).
  *
- * Deferred: the axis `labelalias` (not implemented by any axis yet), the font `variant` /
+ * Deferred: the font `variant` /
  * `textcase` / `lineposition` / `shadow` fields, and the 3D-native gauge `depth` / `material` (P2).
  */
 import { attr, xaxisSchema, type Children, type SchemaNode } from '@mk7s/holochart-core';
@@ -118,6 +118,7 @@ const TICKS = [
   'showtickprefix',
   'ticksuffix',
   'showticksuffix',
+  'labelalias',
   'separatethousands',
   'exponentformat',
   'minexponent',

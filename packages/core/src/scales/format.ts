@@ -44,7 +44,7 @@ export const MINUS_SIGN = '−';
 export type ShowMode = 'all' | 'first' | 'last' | 'none';
 /** How large and small numbers are written (`exponentformat`). @internal */
 export type ExponentFormat = 'none' | 'e' | 'E' | 'power' | 'SI' | 'B';
-/** Resolved `tickmode` (`sync` behaves as `auto`). @internal */
+/** Resolved `tickmode` (`sync` is `auto` here: the axes component places synced ticks). @internal */
 export type TickMode = 'auto' | 'linear' | 'array';
 /**
  * A tick step: a number (linear units, decades on log axes, ms on date axes) or one of the string
@@ -90,6 +90,8 @@ export interface TickOptions {
   tickprefix: string;
   showtickprefix: ShowMode;
   ticksuffix: string;
+  /** Replacement labels by label text. */
+  labelalias: Readonly<Record<string, unknown>>;
   showticksuffix: ShowMode;
   exponentformat: ExponentFormat;
   showexponent: ShowMode;
@@ -233,6 +235,7 @@ export function tickOptions(axis: FullAxis): TickOptions {
     tickprefix: str(a['tickprefix'], ''),
     showtickprefix: oneOf(a['showtickprefix'], SHOW_MODES, 'all'),
     ticksuffix: str(a['ticksuffix'], ''),
+    labelalias: asRecord(a['labelalias']),
     showticksuffix: oneOf(a['showticksuffix'], SHOW_MODES, 'all'),
     exponentformat: oneOf(a['exponentformat'], EXPONENT_FORMATS, 'B'),
     showexponent: oneOf(a['showexponent'], SHOW_MODES, 'all'),
@@ -286,7 +289,8 @@ export function parseDtick(dtick: unknown, type: AxisType): Dtick | undefined {
 }
 
 /**
- * The effective tick mode: `sync` behaves as `auto`, and `linear` without a valid `dtick` falls
+ * The effective tick mode: `sync` behaves as `auto` (the axes component, which knows the overlaid
+ * axis, places synced ticks), and `linear` without a valid `dtick` falls
  * back to `auto`. Without an explicit mode (hand-built axes), `tickvals` imply `array` and a
  * valid `dtick` implies `linear`, as in Plotly's defaults.
  * @internal
@@ -1154,6 +1158,8 @@ function rawTickFormatter(scale: Scale, axis: FullAxis, spec: TickSpec): TickFor
         if (o.tickprefix && !isHidden(o.showtickprefix)) out.text = o.tickprefix + out.text;
         if (o.ticksuffix && !isHidden(o.showticksuffix)) out.text += o.ticksuffix;
       }
+      const alias = Object.hasOwn(o.labelalias, out.text) && o.labelalias[out.text];
+      if (typeof alias === 'string') out.text = alias;
       return out;
     },
   };

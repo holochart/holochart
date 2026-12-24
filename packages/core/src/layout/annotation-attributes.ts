@@ -140,20 +140,26 @@ export const annotationItemAttributes = /* @__PURE__ */ (() =>
       values: [false, 'onoff', 'onout'],
       dflt: false,
       description:
-        'Toggle `visible` when a data point at `xclick`/`yclick` (default `x`/`y`) is clicked; `onout` also hides it on clicks on other points.',
+        'Toggle `visible` when a data point at `xclick`/`yclick` (default `x`/`y`) on the axes of `xref` and `yref` is clicked; `onout` also hides it on clicks on other points.',
     }),
     xclick: attr.any({ description: 'x of the point that toggles this annotation.' }),
     yclick: attr.any({ description: 'y of the point that toggles this annotation.' }),
     hovertext: attr.string({
-      description: 'Hover text (declared; hover labels for annotations are not drawn yet).',
+      description: 'Text of a hover label shown while the pointer is over the annotation.',
     }),
     hoverlabel: attr.object(
       {
-        bgcolor: attr.color({ description: 'Hover label background.' }),
-        bordercolor: attr.color({ description: 'Hover label border.' }),
+        bgcolor: attr.color({
+          description:
+            'Hover label background. Defaults to `layout.hoverlabel.bgcolor`, else the annotation’s `bgcolor`, else `#444`.',
+        }),
+        bordercolor: attr.color({
+          description:
+            'Hover label border. Defaults to `layout.hoverlabel.bordercolor`, else a color that contrasts with the background.',
+        }),
         font: fontSchema('Hover label font.'),
       },
-      { description: 'Hover label style (declared; not drawn yet).' },
+      { description: 'Hover label style.' },
     ),
     captureevents: attr.boolean({
       description:

@@ -8,7 +8,7 @@
  * `arrowside`, `arrowsize`, `arrowwidth`, `arrowcolor`, `standoff`, `startstandoff`), anchors and
  * shifts — with the 2D component's attribute declarations (core's `annotationItemAttributes`) and
  * arrow geometry (render's `arrowGeometry`, arrowheads and rotated boxes). `captureevents` makes a
- * click on the text emit `clickannotation`.
+ * click on the text emit `clickannotation` and shows `hovertext` while the pointer is over it.
  *
  * Drawn in the overlay (over the scene, like the 2D component: one fill, one line and one text
  * primitive for all of a scene's annotations) and re-placed on every camera move without a
@@ -156,6 +156,7 @@ export interface FullSceneAnnotation {
   xshift: number;
   yshift: number;
   hovertext?: string;
+  hoverlabel?: Record<string, unknown>;
   captureevents: boolean;
 }
 
@@ -521,7 +522,10 @@ export class SceneAnnotations {
     ctx.invalidate();
   }
 
-  /** A click on an annotation with `captureevents` emits `clickannotation` (Plotly). */
+  /**
+   * Annotations with `captureevents` (Plotly): a click emits `clickannotation`, a move shows the
+   * `hovertext` label.
+   */
   handlePointer(event: ComponentPointerEvent): boolean {
     for (let i = this.#geoms.length - 1; i >= 0; i--) {
       const g = this.#geoms[i]!;
@@ -530,7 +534,20 @@ export class SceneAnnotations {
         (a) => a._index === g.index,
       );
       if (!full?.captureevents) return false;
-      if (event.type === 'move') event.cursor = 'pointer';
+      if (event.type === 'move') {
+        event.cursor = 'pointer';
+        if (full.hovertext) {
+          const xs = rotatedBoxCorners(g.box).map((p) => p.x);
+          event.hoverLabel = {
+            text: full.hovertext,
+            color: full.bgcolor,
+            hoverlabel: full.hoverlabel,
+            x0: Math.min(...xs),
+            x1: Math.max(...xs),
+            y: g.box.cy,
+          };
+        }
+      }
       if (event.type === 'click') {
         const chart = this.#ctx.chart;
         const input = (chart?.layout[this.scene.id] as Container | undefined)?.['annotations'];

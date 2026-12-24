@@ -531,7 +531,11 @@ function withAffixes(text: string, axis: FullAxis): string {
   const prefix = typeof a['tickprefix'] === 'string' ? a['tickprefix'] : '';
   const suffix = typeof a['ticksuffix'] === 'string' ? a['ticksuffix'] : '';
   const show = (k: string): boolean => a[k] === undefined || a[k] === 'all';
-  return (show('showtickprefix') ? prefix : '') + text + (show('showticksuffix') ? suffix : '');
+  const label =
+    (show('showtickprefix') ? prefix : '') + text + (show('showticksuffix') ? suffix : '');
+  const aliases = a['labelalias'] as Record<string, unknown> | undefined;
+  const alias = aliases && Object.hasOwn(aliases, label) && aliases[label];
+  return typeof alias === 'string' ? alias : label;
 }
 
 /** `minallowed` / `maxallowed` (range units) applied to a radial range (Plotly). */
