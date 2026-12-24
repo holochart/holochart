@@ -18,6 +18,7 @@ import { isDrawDragmode, type FxSettings } from '../settings.ts';
 import { isTap, isPageScroll, isDoubleTap } from '../gestures.ts';
 import {
   clearHover,
+  componentHover,
   dropProgrammaticHover,
   hoverAt,
   hovermode,
@@ -129,7 +130,7 @@ export function onMove(state: InteractionState, e: PointerEvent): void {
       if (drag.component) {
         // A view's drag moves what the pointer was over (a map pans, GEO6): the label of the
         // point hovered there would stay where the point no longer is.
-        if (state.finder.count > 0) clearHover(state, e);
+        if (state.finder.count > 0 || state.componentLabel) clearHover(state, e);
       } else if (e.pointerType === 'touch' && isPageScroll(state.touchAction, dx, dy)) {
         // Under `pan-y`, a swipe that starts vertically is the page's: the browser scrolls it
         // (and cancels the pointer).
@@ -154,9 +155,8 @@ export function onMove(state: InteractionState, e: PointerEvent): void {
   // Plain move: components first, then hover. Fingers only hover by tapping.
   if (e.pointerType === 'touch') return;
   dropProgrammaticHover(state);
-  if (component(state, 'move', e)) {
+  if (componentHover(state, e)) {
     setCursor(state, state.cev.cursor ?? '');
-    if (state.finder.count > 0) clearHover(state, e);
     return;
   }
   // A view that left the move to the chart, so that the points under it hover, may still have
@@ -302,11 +302,7 @@ export function isDouble(state: InteractionState, e: PointerEvent): boolean {
  */
 export function tap(state: InteractionState, e: PointerEvent): void {
   state.lastEvent = e;
-  if (component(state, 'move', e)) {
-    if (state.finder.count > 0) clearHover(state, e);
-  } else {
-    hoverAt(state, state.px, state.py, true);
-  }
+  if (!componentHover(state, e)) hoverAt(state, state.px, state.py, true);
   if (!state.outside) {
     state.outside = true;
     state.host.target.ownerDocument.addEventListener('pointerdown', state.onOutside, true);

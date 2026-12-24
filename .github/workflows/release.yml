@@ -23,6 +23,10 @@ name: Release
 #    publishing from the `pypi` environment. Runs only when the repository variable
 #    PYPI_PUBLISHING is `true` (after the PyPI trusted publisher is set up, see releasing.md).
 #
+# 5. container: after npm, build the self-hosted render service for amd64 and arm64, smoke-test each
+#    image, and publish them as ghcr.io/holochart/holochart-render:<version>, with the pre tag
+#    (`alpha`) or `latest` moved to it. Uses the workflow's own token, so there is no secret to set.
+#
 # Nothing runs until releases are switched on: set the repository variable RELEASE_ENABLED to
 # `true` (Settings → Secrets and variables → Actions → Variables). Opening the Version Packages PR
 # also needs either "Allow GitHub Actions to create and approve pull requests" (Settings → Actions →
@@ -283,3 +287,76 @@ jobs:
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: pypi-dist/
+
+  container:
+    name: render container (${{ matrix.arch }})
+    needs: [pack, publish]
+    if: ${{ needs.pack.outputs.holochart_version != '' }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-latest }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    permissions:
+      contents: read
+      packages: write # push the image to ghcr.io
+    env:
+      IMAGE: ghcr.io/holochart/holochart-render:${{ needs.pack.outputs.holochart_version }}-${{ matrix.arch }}
+      VERSION: ${{ needs.pack.outputs.holochart_version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      # The source label links the package to this repository.
+      - name: Build the image
+        run: |
+          docker build -f deploy/render/Dockerfile -t "$IMAGE" \
+            --label "org.opencontainers.image.source=https://github.com/holochart/holochart" \
+            --label "org.opencontainers.image.description=Holochart render service: figures to PNG, JPEG, WebP, SVG or PDF over HTTP" \
+            --label "org.opencontainers.image.licenses=MIT" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.version=$VERSION" .
+      - name: Smoke-test the container
+        run: node deploy/render/smoke-container.mjs "$IMAGE"
+      - name: Push the image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE"
+
+  container-manifest:
+    name: publish the render container
+    needs: [pack, container]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      packages: write # push the tags that join both architectures
+    env:
+      IMAGE: ghcr.io/holochart/holochart-render
+      VERSION: ${{ needs.pack.outputs.holochart_version }}
+    steps:
+      - name: Tag both architectures as one image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          # 0.2.0 moves `latest`; 0.2.0-alpha.1 moves `alpha`.
+          case "$VERSION" in
+            *-*) channel=${VERSION#*-}; channel=${channel%%.*} ;;
+            *) channel=latest ;;
+          esac
+          docker buildx imagetools create --tag "$IMAGE:$VERSION" --tag "$IMAGE:$channel" \
+            "$IMAGE:$VERSION-amd64" "$IMAGE:$VERSION-arm64"
+          echo "Render container: \`$IMAGE:$VERSION\` (also \`$channel\`)" >> "$GITHUB_STEP_SUMMARY"
+      # GitHub can create a package as private; only an owner can change that, in its settings.
+      - name: Check that anyone can pull it
+        run: |
+          docker logout ghcr.io
+          if ! docker buildx imagetools inspect "$IMAGE:$VERSION"; then
+            echo "::error::$IMAGE is published but not public. Make the package public, then re-run this job (docs/release/releasing.md, Maintainer setup)."
+            exit 1
+          fi

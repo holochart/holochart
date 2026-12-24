@@ -368,6 +368,8 @@ export interface LabelSpec {
   /** Anchor in container px. */
   ax: number;
   ay: number;
+  /** Anchor of a label placed to the left (default: `ax`). */
+  ax0?: number;
   traceIndex: number;
 }
 

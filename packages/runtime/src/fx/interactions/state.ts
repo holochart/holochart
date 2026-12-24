@@ -61,6 +61,9 @@ export class InteractionState {
 
   hoverForce = false;
 
+  /** A component's hover label is showing. */
+  componentLabel = false;
+
   dragPending = false;
 
   /** Keyboard hover (`true`), an API target to restore after layout, or no programmatic hover. */

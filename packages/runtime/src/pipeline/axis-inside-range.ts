@@ -33,7 +33,7 @@ export function extendInsideRanges(runtime: ChartState, size: Size): void {
       continue;
     const side = String(full.side);
     const index = side === 'top' || side === 'right' ? 1 : 0;
-    const depth = measure(axis, size);
+    const depth = measure(axis, size, runtime.axes);
     if (!(depth > 0)) continue;
     const inset = insets.get(anchor) ?? [0, 0];
     inset[index] = Math.max(inset[index], depth);

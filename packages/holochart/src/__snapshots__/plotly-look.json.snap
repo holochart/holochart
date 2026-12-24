@@ -362,6 +362,7 @@
    "automargin": false,
    "tickmode": "auto",
    "nticks": 0,
+   "tickson": "labels",
    "showticklabels": true,
    "tickfont": {
     "family": "\"Open Sans\", verdana, arial, sans-serif",
@@ -473,6 +474,7 @@
    "automargin": false,
    "tickmode": "auto",
    "nticks": 0,
+   "tickson": "labels",
    "showticklabels": true,
    "tickfont": {
     "family": "\"Open Sans\", verdana, arial, sans-serif",
@@ -584,6 +586,7 @@
    "automargin": false,
    "tickmode": "auto",
    "nticks": 0,
+   "tickson": "labels",
    "showticklabels": true,
    "tickfont": {
     "family": "\"Open Sans\", verdana, arial, sans-serif",
@@ -695,6 +698,7 @@
    "automargin": false,
    "tickmode": "auto",
    "nticks": 0,
+   "tickson": "labels",
    "showticklabels": true,
    "tickfont": {
     "family": "\"Open Sans\", verdana, arial, sans-serif",

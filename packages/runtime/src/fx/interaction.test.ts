@@ -47,7 +47,17 @@ describe('hover', () => {
     fire(c, 'pointermove', cx(2.5), cy(50));
     frame();
     expect(log.map((l) => l.name)).toEqual(['hover', 'unhover']);
+    expect((log[1]?.payload as typeof e).points).toEqual(e.points);
     expect(labels(c)).toEqual([]);
+
+    // Leaving the chart sends them too.
+    fire(c, 'pointermove', cx(10), cy(100));
+    frame();
+    fire(c, 'pointerleave', -5, -5);
+    expect(log.at(-1)).toMatchObject({
+      name: 'unhover',
+      payload: { points: [{ pointNumber: 2 }] },
+    });
   });
 
   it('only resolves the latest pointer position of a frame', async () => {

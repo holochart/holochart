@@ -70,6 +70,7 @@ function supplyGaugeAxisDefaults(
   // Prefix and suffix (`prefix_suffix_defaults`).
   if (c('tickprefix')) c('showtickprefix');
   if (c('ticksuffix')) c('showticksuffix');
+  c('labelalias');
 
   // Tick labels (`tick_label_defaults`).
   if (c('showticklabels')) {

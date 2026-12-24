@@ -494,7 +494,8 @@ function hasNear(sorted: readonly number[], v: number, eps: number): boolean {
  * ticks when `minor.ticks`, `minor.showgrid` or `ticklabelindex` is set.
  *
  * Honors `tickmode` (`auto`, `linear`, `array`; `sync` as `auto`), `nticks`, `tick0`, `dtick`,
- * `tickvals`/`ticktext`, `ticklabelstep`, `ticklabelmode: 'period'` (labels centered in their
+ * `tickvals`/`ticktext`, `tickson` (with `boundaries`, labels keep their place with `noTick` and
+ * unlabelled ticks sit half a category before and after them), `ticklabelstep`, `ticklabelmode: 'period'` (labels centered in their
  * period via `labelL`, plus a label-only leading tick with `noTick`) and the label attributes (see
  * `createTickFormatter`). The range and length come from `scale`; `axis` is never mutated.
  *
@@ -725,6 +726,13 @@ function ticksOf(scale: Scale, axis: FullAxis, breaks?: BreakMap, outer?: Scale)
   // marks the first tick; with breaks, only if the leading tick survived).
   const lead = breaks === undefined || spec.mode === 'array' || majors[0]?.lead === true;
   if (isPeriod && lead && ticks[0] !== undefined) ticks[0].noTick = true;
+
+  if (axis.tickson === 'boundaries' && type.endsWith('category') && ticks.length > 0) {
+    const ls = ticks.map((t) => t.l).sort((a, b) => a - b);
+    ls.push((ls.at(-1) as number) + Number(spec.dtick));
+    for (const t of ticks) t.noTick = true;
+    for (const l of ls) ticks.push({ l: l - 0.5, text: '' });
+  }
 
   for (const l of minors) {
     const label = indexed?.get(l);

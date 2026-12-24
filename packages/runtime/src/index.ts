@@ -20,6 +20,7 @@ export type {
   ComponentLayoutContext,
   ComponentModule,
   ComponentPointerEvent,
+  ComponentHoverLabel,
   DrawGesture,
   ComponentRenderer,
   ComponentUpdatePlan,

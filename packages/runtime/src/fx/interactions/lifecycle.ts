@@ -113,6 +113,7 @@ export function component(
   ev.metaKey = !!e?.metaKey;
   ev.native = e;
   ev.cursor = undefined;
+  ev.hoverLabel = undefined;
   return state.host.dispatch(ev, only);
 }
 

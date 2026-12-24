@@ -432,7 +432,7 @@ function axisSchema<const L extends 'x' | 'y'>(letter: L) {
         values: ['auto', 'linear', 'array', 'sync'],
         editType: 'ticks',
         description:
-          '`auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` aligns with the overlaid axis (reserved; behaves as `auto`). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`.',
+          '`auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` puts a tick at every tick of the `overlaying` axis, so both share one grid (`auto` on an axis that overlays none). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`.',
       }),
       nticks: attr.integer({
         min: 0,
@@ -454,6 +454,13 @@ function axisSchema<const L extends 'x' | 'y'>(letter: L) {
       ticktext: attr.dataArray({
         editType: 'ticks',
         description: 'Tick labels for `tickvals`. Missing entries are formatted as usual.',
+      }),
+      tickson: attr.enumerated({
+        values: ['labels', 'boundaries'],
+        dflt: 'labels',
+        editType: 'ticks',
+        description:
+          'Category and multicategory axes: draw ticks and grid lines at the labels, or at the `boundaries` between categories.',
       }),
 
       // --- Tick labels (E3.3, E3.5, E3.7) --------------------------------------------------------
@@ -614,6 +621,11 @@ function axisSchema<const L extends 'x' | 'y'>(letter: L) {
         editType: tickLayout,
         description:
           'Log axes whose automatic ticks fall between powers of ten (2, 5 or every digit): `small digits` labels them with a small digit (2, 5), `complete` with the full value in the tick font, with `tickprefix`/`ticksuffix` (20, 50, 200), `none` leaves them unlabelled.',
+      }),
+      labelalias: attr.any({
+        editType: tickLayout,
+        description:
+          'Replacement text by label, for tick and hover labels: `{ US: "United States" }`. Keys match the whole label, with `tickprefix` and `ticksuffix`; negative numbers use the minus sign `−` (U+2212). `ticktext` is not replaced.',
       }),
       ticklabelshift: attr.integer({
         dflt: 0,

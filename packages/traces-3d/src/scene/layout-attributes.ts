@@ -68,6 +68,7 @@ const SHARED = [
   'showtickprefix',
   'ticksuffix',
   'showticksuffix',
+  'labelalias',
   'showexponent',
   'exponentformat',
   'minexponent',

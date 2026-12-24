@@ -597,6 +597,30 @@ describe('createTickFormatter / formatValue', () => {
   });
 });
 
+describe('labelalias', () => {
+  const label = (input: Record<string, unknown>, l: number, hover = false): string =>
+    formatValue(scale('linear', [-10, 10]), axis(input), l, hover);
+
+  it('replaces labels that match with their prefix and suffix, in hover too', () => {
+    const input = {
+      ticksuffix: '%',
+      labelalias: { '5%': 'five', '−5%': 'minus five', '10': 'no' },
+    };
+    expect(label(input, 5)).toBe('five');
+    expect(label(input, 5, true)).toBe('five');
+    expect(label(input, -5)).toBe('minus five');
+    expect(label(input, 10)).toBe('10%');
+  });
+
+  it('ignores inherited keys and values that are not strings, and leaves `ticktext` alone', () => {
+    expect(label({ labelalias: { '5': 5 } }, 5)).toBe('5');
+    const cats = scale('category', [-0.5, 0.5], 100, { categories: ['constructor'] });
+    expect(formatValue(cats, axis({ labelalias: {} }), 0, false)).toBe('constructor');
+    const array = { tickvals: [5], ticktext: ['a'], labelalias: { a: 'b' } };
+    expect(label(array, 5)).toBe('a');
+  });
+});
+
 describe('formatting on axes with range breaks', () => {
   const breaks = createBreakMap(
     [{ bounds: ['sat', 'mon'] }, { bounds: [17, 9], pattern: 'hour' }],
