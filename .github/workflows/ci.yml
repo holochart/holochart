@@ -730,6 +730,9 @@ jobs:
         run: pnpm gallery:check
       - name: Committed notebook downloads match canonical sources
         run: python3 examples/notebooks/generate.py --check
+      # The build below rewrites these tables, so afterwards a stale committed copy can't be seen.
+      - name: Committed compatibility and gallery tables match the code
+        run: pnpm --filter @mk7s/holochart-docs check:generated
       - name: Install Chromium for copied-source checks
         run: pnpm exec playwright install --with-deps chromium
       # A clean checkout has no ignored source ledger. Verify the cookbook exports and the

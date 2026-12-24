@@ -61,6 +61,9 @@ the regions between their `generated:…` markers from the color registries of
 `@mk7s/holochart-traces-geo` (`src/geo/constants.ts`), the pages are checked in, and `--check`
 exits with 1 when one is out of date.
 
+`check:generated` runs both checks. CI runs it before the docs build, because the build itself
+rewrites the pages.
+
 `gen:changelog` lists the pending changesets (`.changeset/*.md`) as "Unreleased" and merges the
 `CHANGELOG.md` files that `changeset version` writes into the packages, one entry per change and
 version. Its output is not checked in: `changelog.md` holds the introduction and pulls the

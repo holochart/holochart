@@ -22,7 +22,7 @@ that commit. The live site was only checked for its home page and `llms.txt`.
 ## Order of work
 
 1. **Ready to deploy:** FRESH-2 and KEEP-1, then REL-7 (in backlog.md).
-2. **Keep it that way:** KEEP-2 to KEEP-5.
+2. **Keep it that way:** KEEP-3 to KEEP-5.
 3. The rest by priority.
 
 FRESH-2 has to be done before REL-7, so treat it as part of the REL epic when you apply backlog.md's
@@ -121,18 +121,6 @@ Report through `nightly-failure.yml`, as the other scheduled workflows do.
 
 **Done when** a failed or skipped deploy opens an issue within a day.
 
-### KEEP-2 — Fail on generated tables that weren't committed
-
-**P1 · S · agent**
-
-`gen:compat` and `gen:galleries` rewrite checked-in pages (`reference/plotly-compat.md`,
-`reference/colorscales.md`, `reference/marker-symbols.md`, `fundamentals/maps.md`). Both have a
-`--check` mode that CI never runs: the docs build rewrites the files and passes, so the copy in
-git can go stale. All four are up to date today. Run both checks in the `docs build` job before
-the build.
-
-**Done when** a schema change without its regenerated page fails CI.
-
 ### KEEP-3 — One place for the version, one release step
 
 **P1 · M · agent** · Before REL-3
@@ -216,7 +204,7 @@ manual check.
 
 | When                | What                                                                | Who   | Automated by   |
 | ------------------- | ------------------------------------------------------------------- | ----- | -------------- |
-| Every pull request  | Update the pages the change affects; run `lint:pages` and `quality` | agent | KEEP-2, 5, 7   |
+| Every pull request  | Update the pages the change affects; run `lint:pages` and `quality` | agent | KEEP-5, 7      |
 | Every deploy        | Check the live site                                                 | CI    | KEEP-1         |
 | Every week          | External links                                                      | CI    | KEEP-6         |
 | Every release       | Versions, install commands, CDN links, roadmap, "since" badges      | agent | KEEP-3         |
