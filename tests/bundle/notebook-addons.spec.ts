@@ -221,6 +221,9 @@ const pageTypes = (page: Page, id: string) =>
     return chart?.fullData.map((trace) => trace.type);
   }, id);
 
+// The first frame of a map takes several seconds on a busy CI machine's software renderer.
+const DRAWN = { timeout: 12_000 };
+
 for (const [name, figure] of Object.entries(FIGURES)) {
   test(`to_html writes a ${name} page that works offline, and one for the CDN`, async ({
     page,
@@ -230,14 +233,14 @@ for (const [name, figure] of Object.entries(FIGURES)) {
       [figure, { div_id: 'chart', include_js: 'cdn' }],
     );
     const { requests, problems } = await open(page, offline!);
-    await expect.poll(() => pageTypes(page, 'chart')).toEqual([figure.data[0]!.type]);
+    await expect.poll(() => pageTypes(page, 'chart'), DRAWN).toEqual([figure.data[0]!.type]);
     await expect(page.getByRole('alert')).toHaveCount(0);
     expect(requests).toEqual([]);
     expect(problems).toEqual([]);
 
     const second = await page.context().newPage();
     const online = await open(second, cdn!);
-    await expect.poll(() => pageTypes(second, 'chart')).toEqual([figure.data[0]!.type]);
+    await expect.poll(() => pageTypes(second, 'chart'), DRAWN).toEqual([figure.data[0]!.type]);
     await expect(second.getByRole('alert')).toHaveCount(0);
     expect(online.requests.length).toBeGreaterThan(0);
     expect(online.problems).toEqual([]);
