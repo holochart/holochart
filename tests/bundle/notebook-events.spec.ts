@@ -339,6 +339,140 @@ test('an update sent before a new figure does not change the new figure', async 
   expect(errors).toEqual([]);
 });
 
+/**
+ * A model as anywidget and marimo give it to the module: one object with the state, and a new
+ * wrapper around it for every hook. Every test page load has one, with the hooks not yet run.
+ */
+async function loadAnywidget(page: Page, state: Record<string, unknown> = {}) {
+  await page.evaluate(
+    async ({ url, state }) => {
+      const module = (await import(url)) as {
+        default: () => {
+          initialize(context: { model: unknown }): () => void;
+          render(context: { model: unknown; el: HTMLElement }): () => void;
+        };
+        holochart: typeof Holochart;
+        createModel(initial: unknown, hooks: unknown): HostModel;
+      };
+      const sent: unknown[] = [];
+      const model = module.createModel(
+        { figure: { data: [{ type: 'scatter', x: [1], y: [10] }] }, _updates: {}, ...state },
+        { onSend: (message: unknown) => sent.push(message) },
+      );
+      const hooks = module.default();
+      Object.assign(window, {
+        anywidget: {
+          model,
+          sent,
+          initialize: () => hooks.initialize({ model: { ...model } }),
+          show() {
+            const el = document.createElement('div');
+            document.querySelector('main')!.append(el);
+            return { el, close: hooks.render({ model: { ...model }, el }) };
+          },
+          y(el: HTMLElement) {
+            const chart = module.holochart.getChart(el.firstElementChild as HTMLElement);
+            return chart?.fullLayout ? Array.from(chart.data[0]!['y'] as ArrayLike<number>) : null;
+          },
+        },
+      });
+    },
+    { url: `${ORIGIN}/widget.js`, state },
+  );
+}
+interface Anywidget {
+  model: HostModel;
+  sent: unknown[];
+  initialize(): () => void;
+  show(): { el: HTMLElement; close: () => void };
+  y(el: HTMLElement): number[] | null;
+}
+type AnywidgetWindow = typeof window & {
+  anywidget: Anywidget;
+  shown: ReturnType<Anywidget['show']>[];
+};
+const extend = (seq: number | undefined, x: number, y: number) => ({
+  type: 'extend',
+  ...(seq === undefined ? {} : { seq }),
+  update: { x: [[x]], y: [[y]] },
+  traces: [0],
+});
+const show = (page: Page) =>
+  page.evaluate(() => {
+    const w = window as unknown as AnywidgetWindow;
+    (w.shown ??= []).push(w.anywidget.show());
+  });
+const drawn = (page: Page, index = 0) =>
+  page.evaluate((i) => {
+    const w = window as unknown as AnywidgetWindow;
+    return w.anywidget.y(w.shown[i]!.el);
+  }, index);
+const python = (page: Page, ...messages: unknown[]) =>
+  page.evaluate((list) => {
+    const { model } = (window as unknown as AnywidgetWindow).anywidget;
+    for (const message of list) model.message(message);
+  }, messages);
+
+test('updates sent before the first view reach it, in order and once', async ({ page }) => {
+  const errors = await serve(page);
+  // Sent before the script ran: two are in the synced state, the third was lost.
+  await loadAnywidget(page, {
+    _updates: {
+      after: 4,
+      list: [
+        { ...extend(5, 2, 20), buffers: [] },
+        { ...extend(6, 3, 30), buffers: [] },
+      ],
+    },
+  });
+  await page.evaluate(() => (window as unknown as AnywidgetWindow).anywidget.initialize());
+  expect(await page.evaluate(() => (window as unknown as AnywidgetWindow).anywidget.sent)).toEqual([
+    { event: 'listening', data: { seen: 6 } },
+  ]);
+  // The cell still runs: 8 arrives and has to wait for 7.
+  await python(page, extend(6, 3, 30), extend(8, 5, 50));
+  await show(page);
+  await expect.poll(() => drawn(page)).toEqual([10, 20, 30]);
+  // Python's answer when the cell ends, then a direct update.
+  await python(page, extend(7, 4, 40), extend(8, 5, 50), { type: 'resume' });
+  await python(page, extend(undefined, 6, 60));
+  await expect.poll(() => drawn(page)).toEqual([10, 20, 30, 40, 50, 60]);
+  expect(errors).toEqual([]);
+});
+
+test('updates sent while nothing is displayed reach the next view', async ({ page }) => {
+  const errors = await serve(page);
+  await loadAnywidget(page);
+  await page.evaluate(() => (window as unknown as AnywidgetWindow).anywidget.initialize());
+  await python(page, extend(undefined, 2, 20));
+  await show(page);
+  await python(page, extend(undefined, 3, 30)); // during the first draw
+  await show(page); // a second view that opens during it
+  await expect.poll(() => drawn(page)).toEqual([10, 20, 30]);
+  await expect.poll(() => drawn(page, 1)).toEqual([10, 20, 30]);
+
+  await show(page); // a view of a drawn chart, with a model object of its own
+  await expect.poll(() => drawn(page, 2)).toEqual([10, 20, 30]);
+
+  await page.evaluate(() => {
+    for (const { close } of (window as unknown as AnywidgetWindow).shown) close();
+  });
+  await python(page, extend(undefined, 4, 40));
+  await show(page);
+  await expect.poll(() => drawn(page, 3)).toEqual([10, 20, 30, 40]);
+
+  // A new figure starts over, displayed or not.
+  await page.evaluate(() => {
+    const { anywidget, shown } = window as unknown as AnywidgetWindow;
+    shown[3]!.close();
+    anywidget.model.message({ type: 'extend', update: { x: [[5]], y: [[50]] }, traces: [0] });
+    anywidget.model.update({ figure: { data: [{ type: 'scatter', x: [1], y: [7] }] } });
+  });
+  await show(page);
+  await expect.poll(() => drawn(page, 4)).toEqual([7]);
+  expect(errors).toEqual([]);
+});
+
 test('the Dash component follows props set while it loads, and its height', async ({ page }) => {
   const errors = await serve(page);
   await page.route(`${ORIGIN}/dash.js`, (route) =>

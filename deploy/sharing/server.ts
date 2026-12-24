@@ -43,6 +43,9 @@ if (publicOrigin && !edgeKey)
 const docs = values.docs ? new URL(values.docs) : undefined;
 if (docs && docs.protocol !== 'http:' && docs.protocol !== 'https:')
   throw new Error('Invalid docs upstream.');
+const storageLimit = process.env['HOLOCHART_STORAGE_MB'];
+if (storageLimit && !/^[1-9]\d{0,8}$/.test(storageLimit))
+  throw new Error('HOLOCHART_STORAGE_MB must be a whole number of megabytes, at least 1.');
 await verifyShareVolume(values.store, true);
 if (values['stats-dir']) await verifyShareVolume(values['stats-dir'], false);
 const directKey = process.env['HOLOCHART_RENDER_KEY'];
@@ -53,7 +56,9 @@ const renderer =
     ? createRenderPool({ workers: Number(process.env['HOLOCHART_RENDER_WORKERS'] ?? '1') })
     : undefined;
 const handle = createSharingService({
-  store: fileShareStore(values.store),
+  store: fileShareStore(values.store, {
+    maxBytes: storageLimit ? Number(storageLimit) * 1_000_000 : undefined,
+  }),
   publicOrigin,
   embedOrigin,
   reportUrl: values['report-url'],

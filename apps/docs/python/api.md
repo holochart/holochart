@@ -133,7 +133,9 @@ chart.prepend_traces({"y": [[0, 1]]}, traces=[0])
 
 Arrays in updates are sent as binary buffers like figure columns. `chart.figure` keeps the last
 assigned figure; it does not record these updates. A view opened later (displaying the widget
-again) starts from an open view's current chart, so it shows the updates too.
+again) starts from an open view's current chart, so it shows the updates too. Updates sent before
+the widget is displayed, or in the same cell right after it, are kept until its first draw.
+Reloading the page draws the assigned figure without them.
 
 ## register_renderer
 

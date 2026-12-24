@@ -22,20 +22,19 @@ that commit. The live site was only checked for its home page and `llms.txt`.
 ## Order of work
 
 1. **Deploy:** REL-7 (in backlog.md).
-2. **Keep it that way:** KEEP-3.
-3. The rest by priority.
+2. The rest by priority.
 
 ## Docs work that stays in backlog.md
 
 Listed so it isn't added here a second time.
 
-| Story                                                                 | What it covers                                          |
-| --------------------------------------------------------------------- | ------------------------------------------------------- |
-| [REL-7](backlog.md#rel-7--deploy-the-docs-with-pull-request-previews) | Production deploy and pull request previews             |
-| REL-3, REL-4                                                          | Publishing; the install pages change with them (KEEP-3) |
-| PROOF-2, PROOF-5                                                      | New benchmark numbers; the "Not verified" table rows    |
-| API-1                                                                 | `extending/component-plugin.md`, the only stub page     |
-| FRAME-1                                                               | `guides/frameworks.md`, a draft (deferred)              |
+| Story                                                                 | What it covers                                                                   |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| [REL-7](backlog.md#rel-7--deploy-the-docs-with-pull-request-previews) | Production deploy and pull request previews                                      |
+| REL-3, REL-4                                                          | Publishing; docs edit: [releasing.md](docs/release/releasing.md#update-the-docs) |
+| PROOF-2, PROOF-5                                                      | New benchmark numbers; the "Not verified" table rows                             |
+| API-1                                                                 | `extending/component-plugin.md`, the only stub page                              |
+| FRAME-1                                                               | `guides/frameworks.md`, a draft (deferred)                                       |
 
 ---
 
@@ -75,36 +74,15 @@ Release criterion S8 asks for it by 1.0.
 
 ---
 
-## Epic KEEP: keep it up to date
-
-### KEEP-3 — One place for the version, one release step
-
-**P1 · M · agent** · Before REL-3
-
-`release-state.ts` holds the published versions, but `0.1.0-alpha.0` is also typed by hand in
-`installation.md`, `javascript.md`, `html.md`, `locales.md`, `charts/3d/index.md`, `roadmap.md`,
-`performance.md`, `llms-index.md` and `stackblitz-example.ts`.
-
-- Fill versions in from `release-state.ts`, or fail page lint when a pinned version differs from it.
-  Leave measurements that name the version they were made with.
-- Correct [releasing.md](docs/release/releasing.md): it never mentions `release-state.ts`, looks for
-  "pre-alpha" notes that are gone, and describes writing `changelog.md` by hand, which
-  `gen:changelog` now does.
-
-**Done when** a release needs one docs edit, and a forgotten one fails a check.
-
----
-
 ## Routine
 
-What keeps the site current once the stories above are done. Until its story lands, a row is a
-manual check.
+What keeps the site current.
 
 | When                | What                                                                | Who   | Automated by                |
 | ------------------- | ------------------------------------------------------------------- | ----- | --------------------------- |
 | Every pull request  | Update the pages the change affects; run `lint:pages` and `quality` | agent | CI checks                   |
 | Every deploy        | Check the live site                                                 | CI    | `docs-live.yml`, `docs.yml` |
 | Every week          | External links                                                      | CI    | `docs-links.yml`            |
-| Every release       | Versions, install commands, CDN links, roadmap, "since" badges      | agent | KEEP-3                      |
+| Every release       | Versions, install commands, CDN links, roadmap, "since" badges      | agent | `gen:release`               |
 | Every minor release | The comparison table in `why-holochart.md`, which promises this     | agent | Quality report              |
 | Twice a year        | Dated demos, notebook host versions, pages past their review date   | agent | Quality report              |

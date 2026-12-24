@@ -779,6 +779,12 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     imports: [{ pkg: 'render', entry: 'geometry.js' }],
   },
   {
+    id: 'render-line-append',
+    name: 'appending polylines (optional render subpath)',
+    limit: '1.5 kB',
+    imports: [{ pkg: 'render', entry: 'line-append.js' }],
+  },
+  {
     id: 'render-line-geometry',
     name: 'CPU line geometry (optional render subpath)',
     limit: '0.9 kB',

@@ -131,7 +131,7 @@ within its /64; renders of a published chart had no per-client limit, so one cli
 the renderer busy and stop previews; a damaged link could leave the viewer with an empty error.
 Added a codec fuzz test and the threat model in [SECURITY.md](SECURITY.md#share-links-and-the-sharing-service).
 
-**Filed:** SHARE-5 (storage quota), SHARE-6 (publishing a figure again). **Minor, not filed:**
+**Filed:** SHARE-5 (storage quota, since built), SHARE-6 (publishing a figure again). **Minor, not filed:**
 anyone can inflate the `link-made` count by sending an `Origin` header; behind a self-hosted
 reverse proxy every client shares one rate-limit bucket (the proxy's address).
 
@@ -267,7 +267,7 @@ marimo in a browser, and publishing to the real service.
 - Dash ignored `height` in a callback and lost props set while `widget.js` was loading.
 - Streamlit returned the old figure's selection together with an event on the new figure.
 
-**Filed:** PY-3 (updates sent before a view is ready). Automated host checks were already PY-2.
+**Filed:** updates sent before a view is ready (fixed since). Automated host checks were already PY-2.
 **Minor, not filed:** `range`, `set` and pandas periods raise "not JSON serializable"; a selection on
 a heatmap has points but no `selected_points`.
 
@@ -443,10 +443,13 @@ CI. What is left is mostly buffer creation and first shader compilation, which w
 
 ### PERF-2 — Append to candlestick charts
 
-**P1 · M · agent** · Was: V2-C5
+**P1 · S · owner** · Was: V2-C5
 
-Appending to 100,000 candles takes 83.8 ms. Keep the geometry and upload only the new range.
-**Done when** it fits in one 16 ms frame. Append for bar, heatmap and `scatter3d` doesn't exist (P2).
+An append now builds and uploads only the new bars, for candlestick and OHLC: drawing the trace went
+from 180 ms to 0.4 ms of CPU time on a cloud machine without a GPU. The whole append was last measured
+on real hardware before that (83.8 ms for 100,000 candles). **Done when** `pnpm bench:prices` on the
+owner's idle machine (with PROOF-2) shows it fits in one 16 ms frame. Append for bar, heatmap and
+`scatter3d` doesn't exist (P2).
 
 ### PERF-3 — Text on the first frame
 
@@ -459,15 +462,11 @@ pilots were mixed; don't repeat them. Also try `compileAsync` (gained 10 ms in a
 
 **P1 · S · agent** · Was: PL-M1, PL-M3
 
-The calc and layout check now measures in turns and repeats a case before failing it
-([ci-benchmarks.md](docs/perf/ci-benchmarks.md#why-pages-and-not-samples)). What is left:
+The calc and layout check and the page load check now measure in turns and repeat a case before
+failing it ([ci-benchmarks.md](docs/perf/ci-benchmarks.md)). What is left:
 
 - Watch it on hosted runners. If it stays steady, narrow the 20% budget of `histogram2d.calc.100k`
   back to 10% (ledger in `tools/bench/src/ci/policy.ts`).
-- The page load gate may be noisy too: two identical builds differed by 84 to 169 ms against a limit
-  of 50 ms plus 10%. If `page load (SwiftShader)` fails on noise again, compare CPU profiles of base
-  and head first (`--cpu-profile script.line.desktop.first`).
-- Look into the playground's layout shift (0.737 in one run).
 
 ### PERF-5 — Later, after measuring
 
@@ -625,14 +624,6 @@ say so in the docs.
 **P2 · M · agent** · Was: V3-P2, V2-H4, V4-T2. Automated checks for Streamlit, Dash, marimo and Panel, theme
 tests with Bootstrap and Bokeh variables, and a Binder image.
 
-### PY-3 — Updates sent before a view is ready
-
-**P1 · S · agent** · Found in REVIEW-7. `chart.restyle(…)` or `extend_traces(…)` is lost when no
-view listens yet: before the widget is displayed, or in the same cell right after it. The script
-drops the message and Python shows no error. Keep such updates until the first draw, without
-resending a long stream. anywidget's `initialize` hook covers the time after the script has loaded;
-the time before needs a synced trait. **Done when** both orders work in JupyterLab.
-
 ---
 
 ## Epic SHARE: sharing
@@ -640,12 +631,12 @@ the time before needs a synced trait. **Done when** both orders work in JupyterL
 Links that carry the whole chart need only the docs site (REL-7). Everything hosted waits for
 decision 4.
 
-### SHARE-2 — Self-host container
+### SHARE-2 — Publish the self-host container
 
-**P1 · S · agent builds, owner picks the registry** · Was: V4-R4, V2-D3. `deploy/render/Dockerfile`
-builds and serves every format (checked by hand on 2026-12-23, when its missing Corepack was fixed),
-but CI never builds it. Smoke-test it in CI, publish it, then replace the build step in
-`guides/hosted-rendering.md` with the published image. The image is 5 GB unpacked: look for savings.
+**P1 · S · owner picks the registry, agent builds** · Was: V4-R4, V2-D3. CI builds
+`deploy/render/Dockerfile` and smoke-tests it (`deploy/render/smoke-container.mjs`). Left: pick a
+registry, publish the image with each release (amd64, and arm64 if its Chromium passes the same
+test), then replace the build step in `guides/hosted-rendering.md` with the published image.
 
 ### SHARE-3 — Policies for a hosted service
 
@@ -657,14 +648,7 @@ privacy, an abuse contact and a takedown process.
 **P2 · M · owner, agent** · Was: V4-L3, L4, L5, L7, L9, R1, R2, R3, F3. The code is built. Left: a
 host with a private volume, separate public and embed origins, the deploy check scripts, previews
 checked in Slack, Discord and LinkedIn, embed provider registration, render cost per 1,000, and
-recipes for READMEs, email and bots. Needs SHARE-3 and SHARE-5.
-
-### SHARE-5 — A storage quota for the sharing service
-
-**P1 before SHARE-4 · S · agent** · From REVIEW-1. Every publication is stored until it expires
-or is deleted, up to 2 MiB of chart and 2 MiB of preview each, with no total limit: rate limits
-slow a flood but don't stop a full disk. Add an operator setting for total bytes (and perhaps a
-daily publication budget) that refuses new charts with 507 when reached, and a test.
+recipes for READMEs, email and bots. Needs SHARE-3.
 
 ### SHARE-6 — Publishing the same figure again
 

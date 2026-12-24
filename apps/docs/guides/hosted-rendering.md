@@ -25,6 +25,8 @@ cd holochart
 docker build -f deploy/render/Dockerfile -t holochart-render .
 ```
 
+The build takes a few minutes and downloads about 1 GB. The image itself takes a little over 1 GB on disk.
+
 Then start it:
 
 ```sh
@@ -108,6 +110,7 @@ Pass these with `docker run -e NAME=value`:
 | `HOLOCHART_RENDER_KEY`      | none              | `POST /render` then needs `Authorization: Bearer <key>`. The key is 32 random bytes in base64url. It does not protect publishing or published charts |
 | `HOLOCHART_RENDER_WORKERS`  | 1                 | 1 or 2 renders at the same time. Each worker runs its own Chromium                                                                                   |
 | `HOLOCHART_RENDER_REVISION` | new at each start | Part of the `ETag` of published images. Set it to your image's version to keep the tags the same across restarts                                     |
+| `HOLOCHART_STORAGE_MB`      | no limit          | How many megabytes the published charts may take in `/data`. Publishing past it answers 507. Expired charts are removed first to make room           |
 
 To make a key:
 
@@ -143,8 +146,8 @@ The limits are fixed; they keep one request from using up the machine.
 | Renders in total, including one per publication | 600 an hour                               |
 
 A client is an IP address, or a /64 network for IPv6. Behind a reverse proxy or Docker's own
-network, many callers can look like one client and share its limit. There is no limit on the total
-size of the stored charts, so watch the volume.
+network, many callers can look like one client and share its limit. The stored charts have no
+total limit until you set [`HOLOCHART_STORAGE_MB`](#settings).
 
 Figures are treated as untrusted:
 
@@ -159,15 +162,16 @@ Figures are treated as untrusted:
 
 An error is JSON with one `error` message.
 
-| Status | Meaning                                                                                                                  |
-| ------ | ------------------------------------------------------------------------------------------------------------------------ |
-| 400    | A field, size or format is not allowed                                                                                   |
-| 403    | The key is missing or wrong                                                                                              |
-| 404    | No chart has this ID                                                                                                     |
-| 410    | The chart was deleted or has expired                                                                                     |
-| 413    | The request is over 2 MiB                                                                                                |
-| 415    | The request is not `application/json`                                                                                    |
-| 422    | The figure is not valid, or could not be drawn within the limits. For an invalid figure, the message names the attribute |
-| 429    | A rate limit or the hourly total was reached. Wait for the seconds in `Retry-After`                                      |
-| 503    | Every worker is busy, or one restarted. Requests don't queue, so try again                                               |
-| 504    | The render took more than 15 seconds                                                                                     |
+| Status | Meaning                                                                                                                               |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| 400    | A field, size or format is not allowed                                                                                                |
+| 403    | The key is missing or wrong                                                                                                           |
+| 404    | No chart has this ID                                                                                                                  |
+| 410    | The chart was deleted or has expired                                                                                                  |
+| 413    | The request is over 2 MiB                                                                                                             |
+| 415    | The request is not `application/json`                                                                                                 |
+| 422    | The figure is not valid, or could not be drawn within the limits. For an invalid figure, the message names the attribute              |
+| 429    | A rate limit or the hourly total was reached. Wait for the seconds in `Retry-After`                                                   |
+| 503    | Every worker is busy, or one restarted. Requests don't queue, so try again                                                            |
+| 504    | The render took more than 15 seconds                                                                                                  |
+| 507    | No room for another chart: the storage limit was reached, or the disk is full. Stored charts still work, and deleting some makes room |

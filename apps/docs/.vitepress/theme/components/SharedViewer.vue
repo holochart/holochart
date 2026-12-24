@@ -668,7 +668,6 @@ onBeforeUnmount(() => {
     <p v-if="themeOnly && !embedded" class="viewer-notice">
       This link contains a theme, not the data for a chart. The chart below is a sample.
     </p>
-    <p v-if="status" class="viewer-notice" role="status">{{ status }}</p>
     <p v-if="feedback && !shareOpen" class="viewer-notice" role="status">{{ feedback }}</p>
     <div class="viewer-content" :class="{ 'viewer-compare': originalPlotly }">
       <section v-if="playground" class="viewer-editor" aria-label="Figure editor">
@@ -709,6 +708,8 @@ onBeforeUnmount(() => {
         <h2 v-if="originalPlotly">Holochart</h2>
         <div class="viewer-preview">
           <div ref="host" class="viewer-plot" aria-label="Chart preview" />
+          <!-- Over the empty plot, so that it doesn't move the page when it comes and goes. -->
+          <p v-if="status" class="viewer-notice viewer-status" role="status">{{ status }}</p>
           <button
             v-if="summary"
             type="button"
@@ -876,14 +877,16 @@ onBeforeUnmount(() => {
         <p v-else>The figure passed validation.</p>
       </details>
     </section>
-    <section v-if="summary" class="viewer-summary" aria-label="Chart description">
-      <h2>{{ summary.label || 'Chart description' }}</h2>
-      <p>{{ summary.summary }}</p>
-      <p v-if="summary.overview">{{ summary.overview }}</p>
-      <ul v-if="summary.axes?.length">
-        <li v-for="(axis, i) in summary.axes" :key="i">{{ axis }}</li>
-      </ul>
-    </section>
+    <div class="viewer-description">
+      <section v-if="summary" class="viewer-summary" aria-label="Chart description">
+        <h2>{{ summary.label || 'Chart description' }}</h2>
+        <p>{{ summary.summary }}</p>
+        <p v-if="summary.overview">{{ summary.overview }}</p>
+        <ul v-if="summary.axes?.length">
+          <li v-for="(axis, i) in summary.axes" :key="i">{{ axis }}</li>
+        </ul>
+      </section>
+    </div>
     <p v-if="!embedded" class="viewer-privacy">
       <template v-if="publishedId"
         >This chart was published and can be viewed by anyone with the link.</template
@@ -1029,6 +1032,17 @@ label.viewer-share-result {
 .viewer-privacy {
   margin-block: 12px;
 }
+.viewer-status {
+  position: absolute;
+  inset: 0 0 auto;
+  margin: 0;
+  padding: 8px 12px;
+  background: var(--vp-c-bg-soft);
+}
+/* Room for a short description, which arrives with the chart: the text below stays in place. */
+.viewer-description {
+  min-height: 132px;
+}
 .viewer-summary h2 {
   font-size: 18px;
   font-weight: 650;
@@ -1042,6 +1056,9 @@ label.viewer-share-result {
 }
 .shared-embedded {
   padding: 0;
+  min-height: 0;
+}
+.shared-embedded .viewer-description {
   min-height: 0;
 }
 .shared-embedded .viewer-plot {

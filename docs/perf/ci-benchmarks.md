@@ -67,6 +67,44 @@ fails, and how often a `scatter.calc.1m` made slower on purpose does:
 The price is that a slowdown close to the 10% budget is caught about half the time. These numbers
 come from one machine; GitHub's runners may be noisier.
 
+## Page load: in turns, and again before failing
+
+`page load (SwiftShader)` (`pnpm bench:load`) times 20 cases from navigation to a drawn chart. The
+budget is unchanged: a case fails when its median total grows by at least 50 ms and 10% together
+(`tools/bench/src/load/policy.ts`). CI builds base and head, then `--base-root` loads both in turns:
+
+- Each round loads every case once from each side, and the order of the sides alternates, so a
+  machine that slows down meanwhile changes both alike.
+- After five rounds, only the cases over budget are loaded again, one round at a time, until none is
+  over or a case has 15 loads a side (`--samples`, `--max-samples`). The median is over all of its
+  loads. The report names the cases that were loaded again.
+
+Until 2026-12-24 the job loaded base five times and then head five times, and a single case over
+budget failed it. Pull request 124 failed that way twice, with the same shipped code on both sides:
+`esm.heatmap.desktop.first` 403 → 463 ms, and on the re-run `script.heatmap.desktop.repeat`
+335 → 387 ms. Most other cases stayed within 30 ms, so one unlucky median was the cause, not a
+runner that got slower.
+
+How often a job of 20 identical cases fails, and how often a case made slower on purpose does. This
+is a simulation: the spread of loads comes from 30 loads of each case in a 4-core Linux container,
+scaled down to hosted runners, where 880 comparisons in 44 pull requests had a standard deviation of
+12 ms. The second half assumes a noisier runner, at 18 ms. Cases take 400 ms.
+
+| Spread | Loads a side        | Identical job fails | +50 ms | +60 ms | +75 ms | +100 ms |
+| ------ | ------------------- | ------------------: | -----: | -----: | -----: | ------: |
+| 12 ms  | 5 (before)          |                0.4% |    54% |    83% |    98% |    100% |
+| 12 ms  | 5, up to 15 (today) |               <0.1% |    24% |    69% |    97% |    100% |
+| 18 ms  | 5 (before)          |                8.2% |    53% |    75% |    93% |    100% |
+| 18 ms  | 5, up to 15 (today) |               <0.1% |    24% |    55% |    87% |     99% |
+
+The price is that a slowdown right at the 50 ms limit is caught about one time in four instead of
+one in two; from 75 ms on little changes. Two of the 880 comparisons grew by 50 ms or more. The simulation
+gives every case the same scaled spread and leaves out drift, so read it as a comparison of the two
+methods, not as a forecast.
+
+In the container itself the spread is six times larger, and identical code still failed 22% of
+simulated jobs with 15 loads. Don't judge the 50 ms budget on a machine like that.
+
 ## Local paired trial, 2026-10-11
 
 [Base JSON](ci/2026-10-11-base.json), [working-tree JSON](ci/2026-10-11-head.json) and

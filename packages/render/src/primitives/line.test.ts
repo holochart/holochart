@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { InstancedInterleavedBuffer, InterleavedBufferAttribute, Vector4 } from 'three';
 import { createResourceManager } from '../resources.ts';
 import type { PrimitiveContext } from '../types.ts';
+import { appendPolylines } from './line-append.ts';
 import { LinePrimitive } from './line.ts';
 
 function context(): PrimitiveContext & { invalidations: number } {
@@ -233,6 +234,45 @@ function uploaded(line: LinePrimitive, name: string): number {
   return buffer(line, name).updateRanges.reduce((sum, r) => sum + r.count, 0);
 }
 
+/**
+ * What the GPU holds of the stream, as three.js uploads it: a whole buffer when it is first drawn,
+ * then only its update ranges.
+ */
+function gpuCopy(line: LinePrimitive) {
+  const copies = new Map<object, { data: Float32Array; version: number }>();
+  const names = ['aA', 'aWidth'];
+  return {
+    draw(): void {
+      for (const name of names) {
+        const source = buffer(line, name);
+        const array = source.array as Float32Array;
+        const copy = copies.get(source);
+        if (!copy) {
+          copies.set(source, { data: array.slice(), version: source.version });
+          continue;
+        }
+        if (copy.version === source.version) continue;
+        for (const { start, count } of source.updateRanges) {
+          copy.data.set(array.subarray(start, start + count), start);
+        }
+        source.clearUpdateRanges();
+        copy.version = source.version;
+      }
+    },
+    /** The live stream must be the same on the GPU as on the CPU. */
+    expectCurrent(): void {
+      const { head, vertexCount } = line.stream;
+      for (const name of names) {
+        const source = buffer(line, name);
+        const live = [head * source.stride, (head + vertexCount) * source.stride] as const;
+        expect(copies.get(source)!.data.slice(...live)).toEqual(
+          (source.array as Float32Array).slice(...live),
+        );
+      }
+    },
+  };
+}
+
 describe('LinePrimitive.splice (streaming, E7.2)', () => {
   const style = { color: [0.2, 0.4, 0.6, 1] as [number, number, number, number], width: 3 };
 
@@ -253,6 +293,7 @@ describe('LinePrimitive.splice (streaming, E7.2)', () => {
         nx[n - k + j] = i;
         ny[n - k + j] = Math.sin(i / 10);
       }
+      buffer(line, 'aA').clearUpdateRanges(); // drawn
       line.splice(nx, ny, { from: k, to: n, at: 0 });
       x = nx;
       y = ny;
@@ -311,6 +352,48 @@ describe('LinePrimitive.splice (streaming, E7.2)', () => {
     // ~2.5 s alone (600 full rebuilds to compare against); more under a loaded parallel run.
   }, 20_000);
 
+  it('uploads every edit made since the last draw', () => {
+    const random = rng(11);
+    let next = 0;
+    const values = (n: number) => Array.from({ length: n }, () => next++);
+    let x = Float64Array.from(values(30));
+    const line = new LinePrimitive(context(), { x, y: x, ...style });
+    const gpu = gpuCopy(line);
+    for (let step = 0; step < 400; step++) {
+      const drop = Math.floor(random() * 4);
+      const front = values(random() < 0.3 ? 3 : 0);
+      const nx = Float64Array.from([...front, ...x.subarray(drop), ...values(1 + (step % 5))]);
+      line.splice(nx, nx, { from: drop, to: x.length, at: front.length });
+      x = nx;
+      if (random() < 0.4) {
+        gpu.draw();
+        gpu.expectCurrent();
+      }
+    }
+    line.dispose();
+  });
+
+  it('keeps few pending uploads while nothing is drawn (a chart out of view)', () => {
+    let x = Float64Array.from({ length: 5000 }, (_, i) => i);
+    const append = (count: number) => {
+      const nx = Float64Array.from({ length: x.length + count }, (_, i) => i);
+      line.splice(nx, nx, { from: 0, to: x.length, at: 0 });
+      x = nx;
+    };
+    const line = new LinePrimitive(context(), { x, y: x, ...style });
+    append(1);
+    const gpu = gpuCopy(line);
+    gpu.draw();
+    append(1);
+    // An edit between two draws uploads only itself, also the first one after the buffers grew.
+    expect(uploaded(line, 'aA')).toBeLessThan(40);
+    for (let step = 0; step < 1000; step++) append(1);
+    expect(buffer(line, 'aA').updateRanges.length).toBeLessThan(100);
+    gpu.draw();
+    gpu.expectCurrent();
+    line.dispose();
+  });
+
   it('prepends with room left at the front', () => {
     let x = Float64Array.from({ length: 200 }, (_, i) => i);
     let y = Float64Array.from({ length: 200 }, (_, i) => i % 7);
@@ -345,5 +428,89 @@ describe('LinePrimitive.splice (streaming, E7.2)', () => {
       width: Float32Array.from([2, 3, 4, 5]),
     });
     expectSameStream(line, fresh);
+  });
+});
+
+describe('appendPolylines', () => {
+  /** `n` two-point polylines with a color and width each; every 7th has a gap. */
+  const segments = (n: number) => {
+    const perVertex = (f: (k: number, end: number) => number) =>
+      Array.from({ length: 2 * n }, (_, v) => f(v >> 1, v & 1));
+    return {
+      x: Float64Array.from(perVertex((k) => 1e6 + k)),
+      y: Float64Array.from(perVertex((k, end) => (k % 7 === 6 && end ? NaN : k + end))),
+      starts: Int32Array.from({ length: Math.max(0, n - 1) }, (_, k) => 2 * (k + 1)),
+      color: Float32Array.from({ length: 8 * n }, (_, i) => ((i >> 3) % 5) / 5),
+      width: Float32Array.from(perVertex((k) => 1 + (k % 3))),
+    };
+  };
+
+  it('matches a full rebuild while uploading only the new polylines', () => {
+    const line = new LinePrimitive(context(), segments(50));
+    let n = 50;
+    for (const count of [1, 3, 1, 40, 2, 200, 1]) {
+      const { capacity } = line.stream;
+      for (const name of ['aA', 'aWidth', 'aColorA']) buffer(line, name).clearUpdateRanges();
+      appendPolylines(line, segments(n + count), 2 * n);
+      n += count;
+      const fresh = new LinePrimitive(context(), segments(n));
+      expectSameStream(line, fresh);
+      fresh.dispose();
+      expect(line.stream.capacity).toBeGreaterThanOrEqual(capacity);
+      // Two vertices and a sentinel per polyline.
+      for (const [name, stride] of [
+        ['aA', 4],
+        ['aColorA', 4],
+        ['aWidth', 1],
+      ] as const) {
+        expect(uploaded(line, name)).toBeGreaterThan(0);
+        expect(uploaded(line, name)).toBeLessThanOrEqual(3 * count * stride);
+      }
+    }
+    line.dispose();
+  });
+
+  it('keeps the upload of an append that was not drawn before the next one', () => {
+    const line = new LinePrimitive(context(), segments(50));
+    appendPolylines(line, segments(51), 100); // grows the buffers
+    buffer(line, 'aA').clearUpdateRanges();
+    appendPolylines(line, segments(52), 102);
+    appendPolylines(line, segments(53), 104);
+    expect(uploaded(line, 'aA')).toBe(2 * 3 * 4);
+    line.dispose();
+  });
+
+  it('extends the phase of dashed lines', () => {
+    const line = new LinePrimitive(context(), { ...segments(20), dash: 'dash' });
+    appendPolylines(line, segments(25), 40);
+    const fresh = new LinePrimitive(context(), { ...segments(25), dash: 'dash' });
+    const { vertexCount } = fresh.stream;
+    const phases = (l: LinePrimitive) =>
+      Array.from((buffer(l, 'aDist').array as Float32Array).subarray(0, 2 * vertexCount));
+    expect(phases(line)).toEqual(phases(fresh));
+    expect(phases(line).some((v) => v > 0)).toBe(true);
+    line.dispose();
+    fresh.dispose();
+  });
+
+  it('rebuilds when the input does not fit the promise', () => {
+    const changed = (n: number) => {
+      const s = segments(n);
+      return { ...s, y: s.y.map((v) => v + 1) };
+    };
+    const one: [number, number, number, number] = [1, 0, 0, 1];
+    for (const [patch, retained] of [
+      [changed(12), 18], // not the previous count
+      [{ ...changed(12), starts: segments(12).starts.map((v) => v + 1) }, 20], // no start there
+      [{ ...changed(12), color: one }, 20], // another color mode
+      [changed(8), 20], // fewer
+    ] as const) {
+      const line = new LinePrimitive(context(), segments(10));
+      appendPolylines(line, patch, retained);
+      const fresh = new LinePrimitive(context(), patch);
+      expectSameStream(line, fresh);
+      line.dispose();
+      fresh.dispose();
+    }
   });
 });

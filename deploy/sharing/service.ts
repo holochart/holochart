@@ -3,7 +3,7 @@ import { isIP } from 'node:net';
 import type { SharePayload } from '../../packages/core/src/serialize/share.ts';
 import { hasRenderTheme, validatePublication, validateRenderFigure } from './policy.ts';
 import { embedDocument, EMBED_HEADERS, oembed } from './embed.ts';
-import { SHARE_ID, type PublishedChart, type ShareStore } from './store.ts';
+import { SHARE_ID, StoreFullError, type PublishedChart, type ShareStore } from './store.ts';
 import { SHARE_EVENTS, type ShareEvent, type ShareStats } from './stats.ts';
 import {
   FORMATS,
@@ -234,6 +234,7 @@ export function createSharingService(options: SharingOptions) {
     const token = randomBytes(32).toString('base64url');
     const createdAt = now();
     const expiresAt = typeof seconds === 'number' ? createdAt + seconds * 1000 : undefined;
+    await options.store.checkRoom?.(Buffer.byteLength(JSON.stringify(payload)));
     let preview;
     if (options.renderPreview) {
       if (previewJobs >= 2)
@@ -507,6 +508,11 @@ export function createSharingService(options: SharingOptions) {
           error.status === 429
             ? { 'retry-after': String(Math.max(1, 60 - (Math.floor(now() / 1000) % 60))) }
             : {},
+        );
+      if (error instanceof StoreFullError)
+        return json(
+          { error: 'This service has no storage left for new charts. Its operator can add more.' },
+          507,
         );
       return json({ error: 'The sharing service could not complete this request.' }, 500);
     }

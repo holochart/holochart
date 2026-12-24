@@ -172,6 +172,10 @@ export function iife2DPlugin(hostModule: string) {
 /** Render's stateless point-index code, which the graph add-on bundles for its worker's fallback. */
 const POINT_INDEX_MODULE = /[\\/]packages[\\/]render[\\/]src[\\/]picking(?:\.ts$|[\\/])/;
 
+/** Render's stateless code that appends price bars, which the finance add-on bundles. */
+const LINE_APPEND_MODULE =
+  /[\\/]packages[\\/]render[\\/]src[\\/](?:line-append|primitives[\\/](?:line-(?:append|buffers)|common))\.ts$/;
+
 /** A shared package the add-on imports from (a key of {@link ADDON_GLOBALS}), if any. */
 function sharedPackage(
   source: string,
@@ -180,7 +184,7 @@ function sharedPackage(
 ): string | undefined {
   if (Object.hasOwn(globals, source)) return source;
   if (!importer || !source.startsWith('.')) return undefined;
-  if (POINT_INDEX_MODULE.test(importer)) return undefined;
+  if (POINT_INDEX_MODULE.test(importer) || LINE_APPEND_MODULE.test(importer)) return undefined;
   const id = path.resolve(path.dirname(importer), source);
   if (!id.startsWith(RENDER_SRC + path.sep)) return undefined;
   if (RENDER_3D_MODULE.test(id) || RENDER_COPIED_MODULE.test(id)) return undefined;
@@ -400,12 +404,14 @@ export function classicFamilyGlobals(family: ClassicFamily): Readonly<Record<str
 }
 
 /**
- * Subpaths a family script bundles instead of sharing: the worker transport and the point-index
- * steps, which hold no state. `graph3d` only resolves them; its bundle has neither.
+ * Subpaths a family script bundles instead of sharing: the worker transport, the point-index
+ * steps and the appending of price bars, which hold no state. `graph3d` only resolves them; its
+ * bundle has none.
  */
 const FAMILY_COPIES: Partial<Record<ClassicFamily, readonly string[]>> = {
   graph: ['@mk7s/holochart-runtime/worker', '@mk7s/holochart-render/picking'],
   graph3d: ['@mk7s/holochart-runtime/worker', '@mk7s/holochart-render/picking'],
+  finance: ['@mk7s/holochart-render/line-append'],
 };
 const GRAPH_COPIED_MODULE = /^packages\/(?:runtime\/src\/worker|render\/src\/picking)[/.]/;
 
@@ -421,6 +427,7 @@ export function iifeFamilyAddonPlugin(family: ClassicFamily, options: AddonOptio
       part === `exports-${family}.ts` ||
       part === 'iife/family-pack.ts' ||
       (family === 'graph' && GRAPH_COPIED_MODULE.test(relativeId)) ||
+      (family === 'finance' && LINE_APPEND_MODULE.test(id)) ||
       (family === 'stats' && part === 'iife/stats-shared.ts') ||
       (family === 'sci' && part === 'view3d/scientific.ts') ||
       (family === 'finance' && part === 'view3d/finance.ts') ||

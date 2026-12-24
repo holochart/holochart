@@ -346,6 +346,25 @@ jobs:
       - name: Build and smoke-test the IIFE bundle
         run: pnpm test:bundle
 
+  # The self-hosted render service (apps/docs/guides/hosted-rendering.md): build the image a user
+  # would, then render every format in it and check that published charts outlive the container.
+  render-container:
+    name: render container
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Build the image
+        run: docker build -f deploy/render/Dockerfile -t holochart-render .
+      - name: Smoke-test the container
+        run: node deploy/render/smoke-container.mjs holochart-render
+      - name: Report the image size
+        run: |
+          echo "Render container: $(docker image inspect --format '{{.Size}}' holochart-render | numfmt --to=si --suffix=B)" >> "$GITHUB_STEP_SUMMARY"
+
   # Package quality gates (backlog S1.3): what users download, not the workspace. Every publishable
   # package is packed once with `pnpm pack` (publishConfig applied, workspace:* resolved); publint
   # and arethetypeswrong check those tarballs (tests/package/lint.ts: pinned versions through
@@ -644,9 +663,10 @@ jobs:
             else await github.rest.issues.createComment({ owner, repo, issue_number, body });
 
   # PL-M1 (docs/legacy/backlog-performance.md): navigation to a drawn chart, for the script tag and an ESM app
-  # built with Vite. Base and head are built and measured on one runner with the head's harness;
-  # desktop cases are gated by the budget in tools/bench/src/load/policy.ts, and every run checks
-  # the first visit's start-up requests against the ledger there.
+  # built with Vite. Base and head are built on one runner and loaded in turns with the head's
+  # harness; desktop cases are gated by the budget in tools/bench/src/load/policy.ts, a case over it
+  # is loaded again before it counts, and every run checks the first visit's start-up requests
+  # against the ledger there.
   load-bench:
     name: page load (SwiftShader)
     runs-on: ubuntu-latest
@@ -668,16 +688,17 @@ jobs:
           ref: ${{ github.event.pull_request.base.sha }}
           path: .bench-base
           persist-credentials: false
-      - name: Build the base and measure it with the head's harness
+      - name: Build the base
         if: ${{ github.event_name == 'pull_request' }}
         run: |
           pnpm --dir .bench-base install --frozen-lockfile
           pnpm --dir .bench-base build:packages
-          pnpm bench:load --root "$GITHUB_WORKSPACE/.bench-base" --out page-load-base --cpu-profile none --record-only --commit "${{ github.event.pull_request.base.sha }}"
-      - name: Measure head, check the budget and the start-up requests
+      - name: Load base and head in turns, check the budget and the start-up requests
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          if [ -f page-load-base/page-load.json ]; then
-            pnpm bench:load --out page-load-results --commit "$GITHUB_SHA" --baseline page-load-base/page-load.json
+          if [ -n "$BASE_SHA" ]; then
+            pnpm bench:load --out page-load-results --commit "$GITHUB_SHA" --base-root "$GITHUB_WORKSPACE/.bench-base" --base-commit "$BASE_SHA" --base-out page-load-base
           else
             pnpm bench:load --out page-load-results --commit "$GITHUB_SHA"
           fi
