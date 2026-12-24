@@ -17,6 +17,7 @@ import type { PieCalc } from '@mk7s/holochart-traces-basic';
 export const extrudedBar: TraceModule = /* @__PURE__ */ withExtrusion(bar as TraceModule);
 
 /** A `depth` attribute described for one trace type (the description is stripped in builds). */
+/*#__NO_SIDE_EFFECTS__*/
 export function depthAttribute(description: string) {
   return attr.any({ dflt: 0, editType: 'plot', animatable: true, description });
 }
@@ -25,6 +26,7 @@ export function depthAttribute(description: string) {
  * `module` extended with the extrusion attributes, its own `depth` attribute if given; `filled`:
  * they apply to filled traces only (scatter: other traces keep their defaulted attributes).
  */
+/*#__NO_SIDE_EFFECTS__*/
 export function extruded(
   module: TraceModule,
   depth?: ReturnType<typeof depthAttribute>,
@@ -51,6 +53,7 @@ export function extruded(
  * update, which extrudes the fill and lifts the others (lines, markers, labels, error bars) onto
  * the slab's front.
  */
+/*#__NO_SIDE_EFFECTS__*/
 function withExtrudedFill(module: TraceModule): TraceModule {
   const plot = module.plot!;
   return {
@@ -98,9 +101,17 @@ export const extrudedPie: TraceModule = /* @__PURE__ */ withDomainExtrusion(
   (calc: PieCalc) => calc.slices.map((s) => s.pts[0]!),
 );
 
+/**
+ * Installs render's rectangle extruder for bar-like traces (`depth`). The bundles and the
+ * per-type entries that draw bars (`@mk7s/holochart/bar`) call it.
+ */
+export function installBarExtruder(): void {
+  setBarExtruder(extrudeRects);
+}
+
 /** Install the shared views, keeping their optional trace wrappers on their own entries. */
 export function withCoreView3D(modules: readonly Registrable[]): Registrable[] {
-  setBarExtruder(extrudeRects);
+  installBarExtruder();
   return [
     ...modules.map((m) =>
       m === bar ? extrudedBar : m === scatter ? extrudedScatter : m === pie ? extrudedPie : m,

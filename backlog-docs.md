@@ -39,7 +39,6 @@ Listed so it isn't added here a second time.
 | PROOF-2, PROOF-5                                                      | New benchmark numbers; the "Not verified" table rows    |
 | API-1                                                                 | `extending/component-plugin.md`, the only stub page     |
 | FRAME-1                                                               | `guides/frameworks.md`, a draft (deferred)              |
-| SPLIT-4                                                               | The "Choosing an import" page                           |
 
 ---
 

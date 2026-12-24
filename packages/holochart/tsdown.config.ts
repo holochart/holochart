@@ -34,8 +34,16 @@ import { worker3DScriptPlugin } from '../../scripts/build/3d-script-worker.ts';
 import { iifeAllWorkersPlugin } from '../../scripts/build/iife-all-workers.ts';
 import { iifeAllPdfPlugin } from '../../scripts/build/iife-all-pdf.ts';
 import pkg from './package.json' with { type: 'json' };
+import entries from './src/generated/entries.json' with { type: 'json' };
 
 const source = (file: string): string => fileURLToPath(new URL(file, import.meta.url));
+
+/** The modules whose exports are the properties of `window.Holochart` (`iife-split.ts`). */
+const GLOBAL_MODULES = [
+  source('./src/exports-core.ts'),
+  source('./src/exports-basic.ts'),
+  source('./src/iife/addon-shared.ts'),
+];
 
 /** The built-in default font's face table (render), and its IIFE replacement. */
 const FONT_FILES_MODULE = /[\\/]render[\\/]src[\\/]fonts[\\/]default-font-files\.ts$/;
@@ -156,6 +164,25 @@ const VERSION_DEFINE = { __HOLOCHART_VERSION__: JSON.stringify(pkg.version) };
 const CLASSIC_EXPORT_DEFINE = { __HOLOCHART_CLASSIC_EXPORT__: 'true' };
 
 /**
+ * The ESM entries: the full bundle and the family subpaths written by hand, then `/core` and one
+ * entry per trace type (`dist/traces/<type>.js`), from the manifest `tools/schema-gen` writes from
+ * the full bundle's registry (`src/generated/entries.json`).
+ */
+const ESM_ENTRIES: Record<string, string> = {
+  index: 'src/index.ts',
+  share: 'src/share.ts',
+  link: 'src/link.ts',
+  geo: 'src/geo.ts',
+  map: 'src/map.ts',
+  graph: 'src/graph.ts',
+  decisiontree: 'src/decisiontree.ts',
+  distributions: 'src/distributions.ts',
+  plotly: 'src/plotly.ts',
+  [entries.core.dist]: entries.core.source,
+  ...Object.fromEntries(entries.types.map((t) => [`traces/${t.type}`, t.source])),
+};
+
+/**
  * ESM and classic deliveries (ADR-015):
  *
  * - `dist/index.js` + `dist/index.d.ts`: ESM for bundler users, the full bundle (3D included; its
@@ -169,7 +196,9 @@ const CLASSIC_EXPORT_DEFINE = { __HOLOCHART_CLASSIC_EXPORT__: 'true' };
  *   trace alone (`tests/bundle/esm-no-decisiontree.spec.ts`). A fifth, `dist/distributions.js` +
  *   `dist/distributions.d.ts` (`@mk7s/holochart/distributions`, backlog V3-C2), registers the
  *   `ridgeline`, `horizon` and `beeswarm` traces of the stats package, which `dist/index.js` leaves
- *   out (`tests/bundle/esm-no-distributions.spec.ts`).
+ *   out (`tests/bundle/esm-no-distributions.spec.ts`). Then `dist/core.js`
+ *   (`@mk7s/holochart/core`: the chart API without traces) and one `dist/traces/<type>.js` per
+ *   trace type the full bundle registers (`@mk7s/holochart/<type>`), generated from its registry.
  * - `dist/holochart.iife.min.js`: the minified core IIFE for `<script>` / CDN use, exposing
  *   `window.Holochart` with basic traces and automatically loaded family companions. The core
  *   bundles its own `three`. Workspace packages
@@ -193,17 +222,7 @@ const CLASSIC_EXPORT_DEFINE = { __HOLOCHART_CLASSIC_EXPORT__: 'true' };
  */
 export default defineConfig([
   {
-    entry: [
-      'src/index.ts',
-      'src/share.ts',
-      'src/link.ts',
-      'src/geo.ts',
-      'src/map.ts',
-      'src/graph.ts',
-      'src/decisiontree.ts',
-      'src/distributions.ts',
-      'src/plotly.ts',
-    ],
+    entry: ESM_ENTRIES,
     format: 'esm',
     platform: 'neutral',
     target: 'es2022',
@@ -508,7 +527,7 @@ export default defineConfig([
       iife3DAddonPlugin({
         threeModule: source('./src/iife/three.ts'),
         entry: source('./src/iife-3d.ts'),
-        globalModules: [source('./src/exports-core.ts'), source('./src/iife/addon-shared.ts')],
+        globalModules: GLOBAL_MODULES,
       }),
       classicCompressPlugin('holochart-3d.iife.min.js'),
     ],
@@ -535,7 +554,7 @@ export default defineConfig([
       iifePresentationPlugin({
         threeModule: source('./src/iife/three.ts'),
         entry: source('../../scripts/build/iife-presentation-entry.ts'),
-        globalModules: [source('./src/exports-core.ts'), source('./src/iife/addon-shared.ts')],
+        globalModules: GLOBAL_MODULES,
       }),
     ],
   },
@@ -590,7 +609,7 @@ export default defineConfig([
       iifeGeoAddonPlugin({
         threeModule: source('./src/iife/three.ts'),
         entry: source('./src/iife-geo.ts'),
-        globalModules: [source('./src/exports-core.ts'), source('./src/iife/addon-shared.ts')],
+        globalModules: GLOBAL_MODULES,
       }),
     ],
     inputOptions: SOURCE_CONDITIONS,
@@ -632,7 +651,7 @@ export default defineConfig([
         iifeFamilyAddonPlugin(family, {
           threeModule: source('./src/iife/three.ts'),
           entry: source(`./${entry}`),
-          globalModules: [source('./src/exports-core.ts'), source('./src/iife/addon-shared.ts')],
+          globalModules: GLOBAL_MODULES,
           globals,
           ...(family === 'sci' && {
             extraModules: { '@mk7s/holochart-traces-stats': source('./src/iife/stats-shared.ts') },

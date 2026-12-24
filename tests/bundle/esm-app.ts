@@ -21,6 +21,11 @@ export const GRAPH_ENTRY = resolve(ROOT, 'packages/holochart/dist/graph.js');
 export const DECISION_TREE_ENTRY = resolve(ROOT, 'packages/holochart/dist/decisiontree.js');
 /** `@mk7s/holochart/distributions` as built: ridgeline, horizon and beeswarm (backlog V3-C2). */
 export const DISTRIBUTIONS_ENTRY = resolve(ROOT, 'packages/holochart/dist/distributions.js');
+/** `@mk7s/holochart/core`: the chart API without traces. */
+export const CORE_ENTRY = resolve(ROOT, 'packages/holochart/dist/core.js');
+/** `@mk7s/holochart/<type>`: registers one trace type for {@link CORE_ENTRY}. */
+export const typeEntry = (type: string): string =>
+  resolve(ROOT, `packages/holochart/dist/traces/${type}.js`);
 export const ORIGIN = 'http://holochart.test';
 
 export interface OutputChunk {
@@ -34,6 +39,8 @@ export interface OutputChunk {
 }
 
 interface AppOptions {
+  /** The built entry the app imports as `Holochart`: the full bundle by default. */
+  entry?: string;
   element?: boolean;
   share?: boolean;
   /** Real gallery entry points mounted by the sharing round-trip tests. */
@@ -72,7 +79,7 @@ export async function bundleAppChunks(
         resolveId: (id: string) => (id === 'app' ? id : null),
         load: (id: string) =>
           id === 'app'
-            ? `import * as Holochart from ${JSON.stringify(ENTRY)};\n` +
+            ? `import * as Holochart from ${JSON.stringify(options?.entry ?? ENTRY)};\n` +
               (options?.share
                 ? `import * as Share from ${JSON.stringify(SHARE_ENTRY)}; window.Holochart = { ...Holochart, ...Share };`
                 : 'window.Holochart = Holochart;') +

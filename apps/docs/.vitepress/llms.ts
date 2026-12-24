@@ -36,6 +36,7 @@ const FULL_GROUPS = ['Get started', 'Fundamentals', 'Guides'] as const;
 export const FULL_PRIORITY = [
   '/getting-started/',
   '/getting-started/installation',
+  '/getting-started/choosing-an-import',
   '/getting-started/first-chart',
   '/getting-started/core-concepts',
   '/getting-started/from-plotly',

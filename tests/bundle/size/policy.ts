@@ -1948,6 +1948,22 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     cause:
       'SPLIT-2 measured 32.16 kB minified plus level-9 gzip for tabular figure constructors and transforms, loaded explicitly rather than before first paint.',
   },
+  {
+    id: 'subpath-core',
+    from: 'new',
+    to: '208.5 kB',
+    date: '2026-12-24',
+    cause:
+      'SPLIT-4 measured 206.58 kB for @mk7s/holochart/core without three.js: the runtime, every component, the themes and the named colorscales, and no trace.',
+  },
+  {
+    id: 'subpath-scatter',
+    from: 'new',
+    to: '238 kB',
+    date: '2026-12-24',
+    cause:
+      'SPLIT-4 measured 235.84 kB for @mk7s/holochart/core with /scatter, without three.js. The story aims at 175 kB by loading components, themes and validation on demand.',
+  },
 ];
 
 /** Fewest characters a cause can have and still say what grew. */
