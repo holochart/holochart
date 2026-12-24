@@ -443,10 +443,13 @@ CI. What is left is mostly buffer creation and first shader compilation, which w
 
 ### PERF-2 — Append to candlestick charts
 
-**P1 · M · agent** · Was: V2-C5
+**P1 · S · owner** · Was: V2-C5
 
-Appending to 100,000 candles takes 83.8 ms. Keep the geometry and upload only the new range.
-**Done when** it fits in one 16 ms frame. Append for bar, heatmap and `scatter3d` doesn't exist (P2).
+An append now builds and uploads only the new bars, for candlestick and OHLC: drawing the trace went
+from 180 ms to 0.4 ms of CPU time on a cloud machine without a GPU. The whole append was last measured
+on real hardware before that (83.8 ms for 100,000 candles). **Done when** `pnpm bench:prices` on the
+owner's idle machine (with PROOF-2) shows it fits in one 16 ms frame. Append for bar, heatmap and
+`scatter3d` doesn't exist (P2).
 
 ### PERF-3 — Text on the first frame
 

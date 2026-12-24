@@ -52,6 +52,11 @@ export interface AmbientOcclusionSpec {
 }
 
 // @experimental
+export function appendPolylines(line: LinePrimitive, data: Pick<LineData, 'color' | 'width' | 'x' | 'y'> & {
+    starts: ArrayLike<number>;
+}, retained: number): void;
+
+// @experimental
 export function applyTextCase(text: string, textcase: TextFontTextCase | undefined): string;
 
 // @experimental

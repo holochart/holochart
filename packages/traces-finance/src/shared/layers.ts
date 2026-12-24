@@ -5,12 +5,15 @@
  * selection re-uploads colors and widths only; zoom and pan only set the transform.
  */
 import {
+  appendPolylines,
   LinePrimitive,
   type DataTransform,
   type LineDash,
   type RGBA,
 } from '@mk7s/holochart-render';
-import type { TracePlotContext } from '@mk7s/holochart-runtime';
+import type { TracePlotContext, TraceUpdatePlan } from '@mk7s/holochart-runtime';
+import type { PriceCalc } from './calc.ts';
+import { sameSlot } from './slot.ts';
 import { putColor } from './style.ts';
 
 /** Two-point segments in linear coordinates, each tagged with its bar and direction. */
@@ -79,6 +82,32 @@ export class SegmentBuilder {
   }
 }
 
+type GrowingArray = Float64Array | Float32Array | Int32Array | Uint8Array;
+
+/** Spare room for arrays that grow at the end, by field name. */
+export type SpareArrays = Record<string, GrowingArray>;
+
+/**
+ * `previous` followed by `tail`, written into the spare buffer of `key` (grown when full), so a
+ * steady stream copies only its tail. Views returned earlier end before the new values.
+ */
+export function appendArray<T extends GrowingArray>(
+  spare: SpareArrays,
+  key: string,
+  previous: T,
+  tail: T,
+): T {
+  const length = previous.length + tail.length;
+  let buffer = spare[key];
+  if (!buffer || buffer.length < length) {
+    buffer = new (previous.constructor as new (n: number) => T)(length * 2 + 64);
+    buffer.set(previous);
+    spare[key] = buffer;
+  }
+  buffer.set(tail, previous.length);
+  return buffer.subarray(0, length) as T;
+}
+
 /** Per-vertex colors and widths of segments from each direction's style and the bar alphas. */
 export function segmentStyle(
   segments: Segments,
@@ -102,10 +131,13 @@ export function segmentStyle(
   return { color, width };
 }
 
-/** The `starts` of a line primitive drawing segments as two-point polylines. */
-function segmentStarts(count: number): Int32Array {
-  const starts = new Int32Array(Math.max(0, count - 1));
-  for (let k = 1; k < count; k++) starts[k - 1] = 2 * k;
+/**
+ * The `starts` of a line primitive drawing segments as two-point polylines: those of segments
+ * `[from, count)` (the first segment of all has none).
+ */
+function segmentStarts(count: number, from = 1): Int32Array {
+  const starts = new Int32Array(Math.max(0, count - from));
+  for (let k = from; k < count; k++) starts[k - from] = 2 * k;
   return starts;
 }
 
@@ -120,6 +152,10 @@ export interface SegmentStyle {
 /** Segments in one line primitive (one draw call). */
 export class LineLayer {
   #line: LinePrimitive | undefined;
+  /** What the primitive draws, for {@link append}. */
+  #data:
+    { starts: Int32Array; color: SegmentStyle['color']; width: SegmentStyle['width'] } | undefined;
+  #spare: SpareArrays = {};
 
   /** Upload new geometry and style (or remove the primitive when there is nothing to draw). */
   sync(
@@ -140,6 +176,8 @@ export class LineLayer {
       join: 'miter' as const,
       cap: 'butt' as const,
     };
+    this.#data = data;
+    this.#spare = {};
     if (!this.#line) {
       this.#line = new LinePrimitive(ctx.primitives, data);
       ctx.add(this.#line);
@@ -150,8 +188,56 @@ export class LineLayer {
     this.#line.setTransform(ctx.transform);
   }
 
+  /**
+   * Add the segments `tail`, styled by `style`, after the `previous` ones the layer draws: only they
+   * are built and uploaded. The previous segments must have the same dash and opacity, and the same
+   * width when it is one number. Returns all segments.
+   */
+  append(
+    ctx: TracePlotContext<unknown>,
+    previous: Segments,
+    tail: Segments,
+    style: SegmentStyle,
+    order: number,
+  ): Segments {
+    const line = this.#line;
+    const old = this.#data;
+    if (!line || !old || previous.count === 0) {
+      this.sync(ctx, tail, style, order);
+      return tail;
+    }
+    line.object.renderOrder = order;
+    line.setTransform(ctx.transform);
+    if (tail.count === 0) return previous;
+    const spare = this.#spare;
+    const join = <T extends GrowingArray>(key: string, a: T, b: T): T =>
+      appendArray(spare, key, a, b);
+    const count = previous.count + tail.count;
+    const segments: Segments = {
+      x: join('x', previous.x, tail.x),
+      y: join('y', previous.y, tail.y),
+      bar: join('bar', previous.bar, tail.bar),
+      up: join('up', previous.up, tail.up),
+      count,
+    };
+    const grown = (key: 'color' | 'width') => {
+      const [a, b] = [old[key], style[key]];
+      return a instanceof Float32Array && b instanceof Float32Array ? join(key, a, b) : b;
+    };
+    const data = {
+      starts: join('starts', old.starts, segmentStarts(count, previous.count)),
+      color: grown('color') as SegmentStyle['color'],
+      width: grown('width') as SegmentStyle['width'],
+    };
+    this.#data = data;
+    appendPolylines(line, { x: segments.x, y: segments.y, ...data }, 2 * previous.count);
+    return segments;
+  }
+
   /** New colors, widths, dash or opacity for the same geometry. */
   restyle(style: SegmentStyle): void {
+    if (this.#data) this.#data = { ...this.#data, color: style.color, width: style.width };
+    this.#spare = {};
     this.#line?.update(style);
   }
 
@@ -167,5 +253,27 @@ export class LineLayer {
   remove(ctx: TracePlotContext<unknown>): void {
     if (this.#line) ctx.remove(this.#line);
     this.#line = undefined;
+    this.#data = undefined;
+    this.#spare = {};
   }
+}
+
+/**
+ * How many drawn bars a view may keep on this update: all of `previous` when bars were only added
+ * at the end and the older ones stay where they are, else 0. Style is for the caller to compare.
+ */
+export function retainedBars(
+  previous: PriceCalc | undefined,
+  calc: PriceCalc,
+  plan: TraceUpdatePlan | undefined,
+): number {
+  const append = plan?.append;
+  return previous &&
+    append?.at === 'end' &&
+    append.trimmed === 0 &&
+    append.previous === previous.length &&
+    append.length === calc.length &&
+    sameSlot(previous.slot, calc.slot)
+    ? previous.drawn.length
+    : 0;
 }
