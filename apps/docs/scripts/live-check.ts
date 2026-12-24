@@ -47,7 +47,7 @@ function expect(ok: boolean, problem: string): asserts ok {
 /** Run every check, whatever the others find. */
 export async function checkLive(options: LiveOptions): Promise<CheckResult[]> {
   const request = options.fetch ?? fetch;
-  const get = async (route: string, type: string, status = 200): Promise<Response> => {
+  const get = async (route: string, type?: string, status = 200): Promise<Response> => {
     const url = new URL(route, options.base);
     const response = await request(url, { signal: AbortSignal.timeout(20_000) }).catch(
       (error: unknown) => {
@@ -57,6 +57,7 @@ export async function checkLive(options: LiveOptions): Promise<CheckResult[]> {
       },
     );
     expect(response.status === status, `${url.href} answered ${response.status}, not ${status}`);
+    if (type === undefined) return response;
     const actual = response.headers.get('content-type') ?? 'no content type';
     expect(actual.includes(type), `${url.href} is ${actual}, not ${type}`);
     return response;
@@ -105,7 +106,11 @@ export async function checkLive(options: LiveOptions): Promise<CheckResult[]> {
       await get('v/', 'text/html');
       await get('viewer-assets/frame.js', 'javascript');
     },
-    'missing page': async () => void (await get('no-such-page', 'text/html', 404)),
+    'missing page': async () => {
+      // By its text: VitePress's preview server sends its 404 page without a content type.
+      const html = await (await get('no-such-page', undefined, 404)).text();
+      expect(html.includes('<title>404'), 'a missing page does not show the 404 page of the site');
+    },
   };
   return Promise.all(
     Object.entries(checks).map(async ([name, check]) => {

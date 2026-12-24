@@ -35,7 +35,11 @@ async function problems(
     base: BASE,
     ...(problem ? { commitProblem: problem } : {}),
     fetch: (input) => {
-      const reply = site[String(input).replace(BASE, '')] ?? { type: 'text/html', status: 404 };
+      const reply = site[String(input).replace(BASE, '')] ?? {
+        type: 'text/html',
+        status: 404,
+        body: '<title>404 | Holochart</title>',
+      };
       return Promise.resolve(
         new Response(reply.body ?? '', {
           status: reply.status ?? 200,
@@ -81,6 +85,14 @@ describe('live site check', () => {
     ]);
     expect(found['chart page']).toBe('charts/basic/scatter is marked noindex');
     expect(found['missing page']).toBe(`${BASE}no-such-page answered 200, not 404`);
+  });
+
+  it('wants the 404 page of the site, whatever type the host gives it', async () => {
+    const page = { status: 404, body: '<title>404 | Holochart</title>' };
+    expect(await problems({ 'no-such-page': { ...page, type: '' } })).toEqual({});
+    expect(
+      await problems({ 'no-such-page': { ...page, type: 'text/html', body: 'Not found' } }),
+    ).toEqual({ 'missing page': 'a missing page does not show the 404 page of the site' });
   });
 
   it('reports the wrong commit', async () => {
