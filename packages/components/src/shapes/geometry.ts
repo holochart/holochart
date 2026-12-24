@@ -16,7 +16,7 @@
 import type { RGBA } from '@mk7s/holochart-render';
 import { localeOf, type AxisExtremes } from '@mk7s/holochart-core';
 import { formatTemplate, linearExtremes, type AxisInfo } from '@mk7s/holochart-runtime';
-import { parseRef } from '../annotations/layout.ts';
+import { parseRef } from '../annotations/refs.ts';
 import type { LabelItem } from '../axes/geometry.ts';
 import { axisAffine } from '../shared/layers.ts';
 import { rgba, styledText, textFont } from '../shared/text.ts';

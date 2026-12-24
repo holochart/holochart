@@ -30,7 +30,7 @@ import type {
   MarginPush,
   TraceModule,
 } from '@mk7s/holochart-runtime';
-import { subplotTitlePush } from '../annotations/layout.ts';
+import { subplotTitlePush } from '../annotations/margin.ts';
 import type { DashItem, LabelItem, RectItem } from '../axes/geometry.ts';
 import { updateEditControls } from '../shared/editing.ts';
 import { lazyRenderer } from '../shared/lazy-view.ts';

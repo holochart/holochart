@@ -16,6 +16,27 @@ const helper = fileURLToPath(
 const fromHelper = JSON.stringify(helper);
 const exportLoader = 'holochart:load-classic-raster';
 
+const inlineView = /[\\/]components[\\/]src[\\/](annotations|modebar)[\\/]renderer\.ts$/;
+const inlineFactories = {
+  annotations: 'createAnnotationsView',
+  modebar: 'createModebarComponentView',
+} as const;
+
+/** The classic scripts contain the annotation and modebar views: create them synchronously. */
+export function classicInlineViewsPlugin() {
+  return {
+    name: 'holochart:classic-inline-views',
+    load(id: string) {
+      const view = inlineView.exec(id)?.[1] as keyof typeof inlineFactories | undefined;
+      if (view)
+        return `
+        import { ${inlineFactories[view]} as create } from './view.ts';
+        export const ${view}Renderer = { create };
+      `;
+    },
+  };
+}
+
 /** Keep optional features out of the main classic script, with no changes to the ESM split. */
 export function classicFeatureLoaderPlugin(traceLoader?: string) {
   return {

@@ -105,6 +105,8 @@ export const LAZY_PARTS = [
   'controls',
   'colorbar-view',
   'legend-view',
+  'modebar-view',
+  'annotations-view',
   'edit-controls',
   'animation',
   'pipeline-debug',
@@ -188,6 +190,12 @@ const COLORBAR_VIEW_MODULE =
 
 const LEGEND_VIEW_MODULE =
   /[\\/]components[\\/](?:dist[\\/](?:legend-view|shape-actions|toggle)-[\w-]+\.js|src[\\/]legend[\\/](?:hit|shape-actions|toggle|view)\.ts)$/;
+
+const MODEBAR_VIEW_MODULE =
+  /[\\/]components[\\/](?:dist[\\/]modebar-view-[\w-]+\.js|src[\\/]modebar[\\/](?:view|actions|buttons|icons|plot-clipboard)\.ts)$/;
+
+const ANNOTATIONS_VIEW_MODULE =
+  /[\\/]components[\\/](?:dist[\\/]annotations-view-[\w-]+\.js|src[\\/]annotations[\\/](?:view|layout)\.ts)$/;
 
 const EDIT_CONTROLS_MODULE =
   /[\\/]components[\\/](?:dist[\\/]edit-controls-[\w-]+\.js|src[\\/](?:shared[\\/]edit-controls|(?:annotations|axes|colorbar|legend|title)[\\/]edit)\.ts)$/;
@@ -480,6 +488,8 @@ export function lazyPartOf(moduleId: string): string | undefined {
   if (CONTROLS_MODULE.test(moduleId)) return 'controls';
   if (COLORBAR_VIEW_MODULE.test(moduleId)) return 'colorbar-view';
   if (LEGEND_VIEW_MODULE.test(moduleId)) return 'legend-view';
+  if (MODEBAR_VIEW_MODULE.test(moduleId)) return 'modebar-view';
+  if (ANNOTATIONS_VIEW_MODULE.test(moduleId)) return 'annotations-view';
   if (EDIT_CONTROLS_MODULE.test(moduleId)) return 'edit-controls';
   if (ANIMATION_MODULE.test(moduleId)) return 'animation';
   if (PIPELINE_DEBUG_MODULE.test(moduleId)) return 'pipeline-debug';
@@ -1074,6 +1084,20 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     limit: '4 kB',
     lazyOf: 'partial-basic',
     lazyPart: 'legend-view',
+  },
+  {
+    id: 'modebar-view-lazy',
+    name: 'modebar toolbar (lazy chunk of basic)',
+    limit: '7.1 kB',
+    lazyOf: 'partial-basic',
+    lazyPart: 'modebar-view',
+  },
+  {
+    id: 'annotations-view-lazy',
+    name: 'annotation drawing (lazy chunk of basic)',
+    limit: '3.8 kB',
+    lazyOf: 'partial-basic',
+    lazyPart: 'annotations-view',
   },
   {
     id: 'table-trace-view-lazy',
@@ -1750,14 +1774,14 @@ function subpathRows(): SizeEntry[] {
     {
       id: 'subpath-core',
       name: '@mk7s/holochart/core (no trace)',
-      limit: '208.5 kB',
+      limit: '199 kB',
       imports: [core],
       initialOnly: true,
     },
     ...bundleEntries.types.map(({ type }) => ({
       id: `subpath-${type}`,
       name: `@mk7s/holochart/core + /${type}`,
-      ...(type === 'scatter' && { limit: '238 kB' }),
+      ...(type === 'scatter' && { limit: '228.5 kB' }),
       imports: [core, { pkg: 'holochart', entry: `traces/${type}.js`, sideEffect: true }],
       initialOnly: true,
     })),

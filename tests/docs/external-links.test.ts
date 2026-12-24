@@ -25,6 +25,7 @@ describe('external link check (backlog-docs.md KEEP-6)', () => {
             '<a href="https://in-code.test/">c</a>',
             '```',
             '[ours](https://charts.example/)',
+            'Text such as `<a href="https://…">` is clickable. <a href="https://b.test/">b</a>',
           ].join('\n'),
         ],
         ['b.md', '\n[again](https://a.test/x)'],
@@ -32,8 +33,14 @@ describe('external link check (backlog-docs.md KEEP-6)', () => {
     );
     expect(Object.fromEntries(links)).toEqual({
       'https://a.test/x': ['a.md:1', 'a.md:1', 'b.md:2'],
-      'https://b.test/': ['a.md:2'],
+      'https://b.test/': ['a.md:2', 'a.md:7'],
     });
+  });
+
+  it('names the page of a malformed address', () => {
+    expect(() =>
+      externalLinks(new Map([['a.md', '\n[x](https://a b.test:x/)<a href="https://…">']])),
+    ).toThrow('a.md:2: "https://…" is not a URL.');
   });
 
   it('retries before it calls a link failing, and tells refusals apart', async () => {
