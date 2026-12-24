@@ -1,3 +1,4 @@
+import bundleEntries from '../../../packages/holochart/src/generated/entries.json' with { type: 'json' };
 import path from 'node:path';
 
 /**
@@ -43,6 +44,8 @@ export interface EntryImport {
   entry?: string;
   /** Names a typical app imports. Omitted: the whole package (`export *`). */
   names?: readonly string[];
+  /** Imported for its side effects only (`import '…'`), as a registering entry is. */
+  sideEffect?: boolean;
 }
 
 export interface SizeEntry {
@@ -62,6 +65,8 @@ export interface SizeEntry {
   lazyOf?: string;
   /** With `lazyOf`: measure this part of the lazy chunks ({@link LAZY_PARTS}) instead. */
   lazyPart?: string;
+  /** Write the initial chunk only: its lazy chunks are other rows' ({@link subpathRows}). */
+  initialOnly?: boolean;
 }
 
 /** The built-in default font's faces (TeX Gyre Heros as `data:` URL modules, one chunk each). */
@@ -100,6 +105,8 @@ export const LAZY_PARTS = [
   'controls',
   'colorbar-view',
   'legend-view',
+  'modebar-view',
+  'annotations-view',
   'edit-controls',
   'animation',
   'pipeline-debug',
@@ -183,6 +190,12 @@ const COLORBAR_VIEW_MODULE =
 
 const LEGEND_VIEW_MODULE =
   /[\\/]components[\\/](?:dist[\\/](?:legend-view|shape-actions|toggle)-[\w-]+\.js|src[\\/]legend[\\/](?:hit|shape-actions|toggle|view)\.ts)$/;
+
+const MODEBAR_VIEW_MODULE =
+  /[\\/]components[\\/](?:dist[\\/]modebar-view-[\w-]+\.js|src[\\/]modebar[\\/](?:view|actions|buttons|icons|plot-clipboard)\.ts)$/;
+
+const ANNOTATIONS_VIEW_MODULE =
+  /[\\/]components[\\/](?:dist[\\/]annotations-view-[\w-]+\.js|src[\\/]annotations[\\/](?:view|layout)\.ts)$/;
 
 const EDIT_CONTROLS_MODULE =
   /[\\/]components[\\/](?:dist[\\/]edit-controls-[\w-]+\.js|src[\\/](?:shared[\\/]edit-controls|(?:annotations|axes|colorbar|legend|title)[\\/]edit)\.ts)$/;
@@ -475,6 +488,8 @@ export function lazyPartOf(moduleId: string): string | undefined {
   if (CONTROLS_MODULE.test(moduleId)) return 'controls';
   if (COLORBAR_VIEW_MODULE.test(moduleId)) return 'colorbar-view';
   if (LEGEND_VIEW_MODULE.test(moduleId)) return 'legend-view';
+  if (MODEBAR_VIEW_MODULE.test(moduleId)) return 'modebar-view';
+  if (ANNOTATIONS_VIEW_MODULE.test(moduleId)) return 'annotations-view';
   if (EDIT_CONTROLS_MODULE.test(moduleId)) return 'edit-controls';
   if (ANIMATION_MODULE.test(moduleId)) return 'animation';
   if (PIPELINE_DEBUG_MODULE.test(moduleId)) return 'pipeline-debug';
@@ -1015,6 +1030,7 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     lazyPart: 'a11y',
   },
   ...fontRows(),
+  ...subpathRows(),
   {
     // The future `holochart-basic` CDN variant: runtime, components, and the basic traces.
     id: 'partial-basic',
@@ -1074,6 +1090,20 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     limit: '4 kB',
     lazyOf: 'partial-basic',
     lazyPart: 'legend-view',
+  },
+  {
+    id: 'modebar-view-lazy',
+    name: 'modebar toolbar (lazy chunk of basic)',
+    limit: '7.1 kB',
+    lazyOf: 'partial-basic',
+    lazyPart: 'modebar-view',
+  },
+  {
+    id: 'annotations-view-lazy',
+    name: 'annotation drawing (lazy chunk of basic)',
+    limit: '3.8 kB',
+    lazyOf: 'partial-basic',
+    lazyPart: 'annotations-view',
   },
   {
     id: 'table-trace-view-lazy',
@@ -1492,6 +1522,42 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     file: 'packages/holochart/dist/holochart-express.iife.min.js',
   },
   {
+    id: 'iife-graph',
+    name: '@mk7s/holochart network graph add-on IIFE (on demand)',
+    limit: '109 kB',
+    file: 'packages/holochart/dist/holochart-graph.iife.min.js',
+  },
+  {
+    id: 'iife-graph3d',
+    name: '@mk7s/holochart 3D graph add-on IIFE (on demand)',
+    limit: '39.5 kB',
+    file: 'packages/holochart/dist/holochart-graph3d.iife.min.js',
+  },
+  {
+    id: 'iife-map',
+    name: '@mk7s/holochart tile-map add-on IIFE, without MapLibre (on demand)',
+    limit: '23 kB',
+    file: 'packages/holochart/dist/holochart-map.iife.min.js',
+  },
+  {
+    id: 'iife-map-icons',
+    name: '@mk7s/holochart tile-map Maki icons (on demand)',
+    limit: '58 kB',
+    file: 'packages/holochart/dist/holochart-map-icons.js',
+  },
+  {
+    id: 'iife-maplibre',
+    name: '@mk7s/holochart MapLibre for the tile-map add-on (on demand)',
+    limit: '280 kB',
+    file: 'packages/holochart/dist/maplibre/maplibre-gl.mjs',
+  },
+  {
+    id: 'iife-maplibre-worker',
+    name: '@mk7s/holochart MapLibre worker for the tile-map add-on (on demand)',
+    limit: '150 kB',
+    file: 'packages/holochart/dist/maplibre/maplibre-gl-worker.mjs',
+  },
+  {
     // M6: the 3D add-on of the script-tag build, loaded after the IIFE above: the 3D package and
     // render's 3D chunks (inlined), and native Three.js light and material constructors. Shared
     // Three.js classes, runtime and render come from the main script. Measured 30.9 kB when split
@@ -1700,6 +1766,33 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     imports: [{ pkg: 'mcp' }],
   },
 ];
+
+/**
+ * `@mk7s/holochart/core` (the chart API with the components and themes, no trace)
+ * and, for every trace type the full bundle registers, `/core` with that type's entry
+ * (`import '@mk7s/holochart/<type>'`), from the entry manifest `tools/schema-gen` writes from
+ * the full bundle's registry. `/core` alone and with `/scatter`, the
+ * smallest chart, are gated; the others are measured and reported.
+ */
+function subpathRows(): SizeEntry[] {
+  const core: EntryImport = { pkg: 'holochart', entry: 'core.js', names: ['createChart'] };
+  return [
+    {
+      id: 'subpath-core',
+      name: '@mk7s/holochart/core (no trace)',
+      limit: '199 kB',
+      imports: [core],
+      initialOnly: true,
+    },
+    ...bundleEntries.types.map(({ type }) => ({
+      id: `subpath-${type}`,
+      name: `@mk7s/holochart/core + /${type}`,
+      ...(type === 'scatter' && { limit: '228.5 kB' }),
+      imports: [core, { pkg: 'holochart', entry: `traces/${type}.js`, sideEffect: true }],
+      initialOnly: true,
+    })),
+  ];
+}
 
 /**
  * Plan E2.18: the built-in default font (TeX Gyre Heros), one lazy chunk per face, loaded the first

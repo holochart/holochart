@@ -25,7 +25,7 @@ const sampleStats = [
 ];
 </script>
 
-<p class="hc-eyebrow">the airline industry · demand, geography & connectivity</p>
+<p class="hc-eyebrow">the airline industry · demand, geography & connectivity · figures for 2025, routes of June 2014</p>
 
 # Airlines around the world
 

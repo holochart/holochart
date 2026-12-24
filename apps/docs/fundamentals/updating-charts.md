@@ -452,7 +452,8 @@ happens, not when the call returns.
 frame is rendered, text that is typeset asynchronously (tick labels, titles, legend) has
 arrived and been drawn, and layout passes that followed from measuring that text have run.
 `chart.ready` is the same signal for the first draw. After the promise it is safe to take a
-screenshot or call [`toImage`](/guides/export).
+screenshot or call [`toImage`](/guides/export). With a bundler, the toolbar that shows on hover is added
+right after the first draw, so the promise doesn't wait for it.
 
 **When a promise rejects.**
 

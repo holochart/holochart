@@ -7,7 +7,7 @@ import {
 } from '@mk7s/holochart-render';
 import type { FigureInput } from '@mk7s/holochart-core';
 import type { Object3D } from 'three';
-import { checkDrawingBuffer, composite, exportUnderlays } from './canvas.ts';
+import { checkDrawingBuffer, composite } from './canvas.ts';
 import { encodeBase64 } from './binary.ts';
 import {
   SvgEmitter,
@@ -150,14 +150,11 @@ export async function renderSvgDocument(
     const fonts = new SvgFonts(source.document.baseURI);
     const layers = [background(0, 0, width, height, root.background)];
     const painters = chart.painters?.() ?? [];
-    let overlays = painters;
-    if (exportUnderlays) {
-      const underlays = painters.filter((painter) => painter.underlay);
-      if (underlays.length) {
-        const underlay = await composite(source.document, root.canvas, width, underlays, true);
-        layers.push(image(png(underlay), 'DOM subplot background', width, height));
-        overlays = painters.filter((painter) => !painter.underlay);
-      }
+    const underlays = painters.filter((painter) => painter.underlay);
+    const overlays = painters.filter((painter) => !painter.underlay);
+    if (underlays.length) {
+      const underlay = await composite(source.document, root.canvas, width, underlays, true);
+      layers.push(image(png(underlay), 'DOM subplot background', width, height));
     }
     // The PDF raster scale must not change where the vector rectangle writer snaps edges.
     const vectorPixelRatio = target === 'pdf' ? 1 : root.pixelRatio;

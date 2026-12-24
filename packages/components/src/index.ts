@@ -75,23 +75,8 @@ export type {
 } from './colorbar/layout.ts';
 
 // Annotations (E5.4)
-export {
-  annotationBatches,
-  annotationsComponent,
-  annotationsOf,
-  buildAnnotationGeometries,
-} from './annotations/annotations.ts';
-export type { AnnotationBatches } from './annotations/annotations.ts';
-export {
-  annotationGeometry,
-  ARROWHEADS,
-  arrowGeometry,
-  hitAnnotation,
-  parseRef,
-  pxToRef,
-  refToPx,
-  resolveAnchors,
-} from './annotations/layout.ts';
+export { annotationsComponent } from './annotations/annotations.ts';
+export type { AnnotationBatches } from './annotations/view.ts';
 export type {
   AnnotationEnv,
   AnnotationGeometry,
@@ -99,13 +84,15 @@ export type {
   ArrowOptions,
   AxisRef,
   DragOffset,
-  ParsedRef,
   Point,
   RotatedBox,
 } from './annotations/layout.ts';
+export { parseRef } from './annotations/refs.ts';
+export type { ParsedRef } from './annotations/refs.ts';
 export {
   annotationItemAttributes,
   annotationsAttributes,
+  annotationsOf,
   supplyAnnotationDefaults,
 } from './annotations/schema.ts';
 export type { FullAnnotation } from './annotations/schema.ts';

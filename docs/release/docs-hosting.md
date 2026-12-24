@@ -141,7 +141,11 @@ Use one, not both.
    curl -sI https://mk7s.dev/holochart/ | grep -iE '^(HTTP|x-robots)'  # 200, no X-Robots-Tag
    curl -sI https://holochart-docs.pages.dev/holochart/ | grep -i x-robots  # noindex
    ```
-   Then click through a few pages and check that assets load from `/holochart/assets/…`.
+   Then click through a few pages and check that content-addressed assets load from
+   `/holochart/assets/…` with `Cache-Control: public, max-age=31536000, immutable`.
+   For a Pages-only sharing preview, use `deploy/sharing/check-static.mjs --preview` to
+   check the viewer's versioned scripts and their CORS headers. Revalidating HTML and
+   the viewer's version pointer should not get immutable caching.
 
 ## Notes
 

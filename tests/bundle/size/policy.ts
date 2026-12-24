@@ -1957,6 +1957,22 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
       'PERF-5 moves the streaming edit of a drawn line out of the line primitive into an optional render subpath that scatter loads on the first append. It takes about 0.8 kB off core + scatter, basic and core + geo, which pays for exact positions at extreme zoom.',
   },
   {
+    id: 'modebar-view-lazy',
+    from: 'new',
+    to: '7.1 kB',
+    date: '2026-12-24',
+    cause:
+      'SPLIT-6 loads the modebar toolbar when a chart shows one. The Basic app bundles 6.77 kB gzipped for it, which it no longer downloads with the first chart.',
+  },
+  {
+    id: 'annotations-view-lazy',
+    from: 'new',
+    to: '3.8 kB',
+    date: '2026-12-24',
+    cause:
+      'SPLIT-6 loads annotation drawing and dragging when a figure has an annotation. The Basic app bundles 3.63 kB gzipped for it, which it no longer downloads with the first chart.',
+  },
+  {
     id: 'iife',
     from: '550 kB',
     to: '556 kB',
@@ -1987,6 +2003,86 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     date: '2026-12-23',
     cause:
       'SPLIT-3 reads the bytes of the built-in faces from the page, now that they have no URL to fetch. Measured 9.36 to 9.43 kB.',
+  },
+  {
+    id: 'subpath-core',
+    from: 'new',
+    to: '208.5 kB',
+    date: '2026-12-24',
+    cause:
+      'SPLIT-4 measured 206.58 kB for @mk7s/holochart/core without three.js: the runtime, every component, the themes and the named colorscales, and no trace.',
+  },
+  {
+    id: 'subpath-scatter',
+    from: 'new',
+    to: '238 kB',
+    date: '2026-12-24',
+    cause:
+      'SPLIT-4 measured 235.84 kB for @mk7s/holochart/core with /scatter, without three.js. The story aims at 175 kB by loading components, themes and validation on demand.',
+  },
+  {
+    id: 'iife-graph',
+    from: 'new',
+    to: '109 kB',
+    date: '2026-12-24',
+    cause:
+      'SPLIT-2 measured 106.06 kB minified plus level-9 gzip for the graph, chord and decisiontree traces with their layouts and the point-index and worker transport code they copy; three.js, the runtime and render come from the core script.',
+  },
+  {
+    id: 'iife-graph3d',
+    from: 'new',
+    to: '39.5 kB',
+    date: '2026-12-24',
+    cause:
+      'SPLIT-2 measured 38.27 kB minified plus level-9 gzip for the graph3d trace and its 3D layouts; the scene comes from the 3D add-on, so 2D graphs never fetch this.',
+  },
+  {
+    id: 'iife-map',
+    from: 'new',
+    to: '23 kB',
+    date: '2026-12-24',
+    cause:
+      'SPLIT-2 measured 22.32 kB minified plus level-9 gzip for the tile-map traces and the map overlay; MapLibre and the icons are files of their own.',
+  },
+  {
+    id: 'iife-map-icons',
+    from: 'new',
+    to: '58 kB',
+    date: '2026-12-24',
+    cause:
+      'SPLIT-2 measured 56.33 kB minified plus level-9 gzip for the Maki icon paths, fetched only for a map marker with a named symbol.',
+  },
+  {
+    id: 'iife-maplibre',
+    from: 'new',
+    to: '280 kB',
+    date: '2026-12-24',
+    cause:
+      'SPLIT-2 measured 270.31 kB minified plus level-9 gzip for MapLibre 6 exactly as published, fetched when the first tile map is drawn.',
+  },
+  {
+    id: 'iife-maplibre-worker',
+    from: 'new',
+    to: '150 kB',
+    date: '2026-12-24',
+    cause:
+      "SPLIT-2 measured 144.16 kB minified plus level-9 gzip for MapLibre's own worker exactly as published, which it starts from next to its module.",
+  },
+  {
+    id: 'subpath-core',
+    from: '208.5 kB',
+    to: '199 kB',
+    date: '2026-12-24',
+    cause:
+      'SPLIT-6 loads the modebar and annotation views on demand, which takes them out of /core too. Measured 206.58 to 196.78 kB.',
+  },
+  {
+    id: 'subpath-scatter',
+    from: '238 kB',
+    to: '228.5 kB',
+    date: '2026-12-24',
+    cause:
+      'SPLIT-6 loads the modebar and annotation views on demand, which takes them out of /core too. Measured 235.84 to 226.31 kB.',
   },
 ];
 

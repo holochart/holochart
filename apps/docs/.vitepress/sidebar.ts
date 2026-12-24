@@ -52,6 +52,7 @@ export function buildSidebar(srcDir: string): DefaultTheme.Sidebar {
         '',
         'why-holochart',
         'installation',
+        'choosing-an-import',
         'javascript',
         'html',
         'python-jupyter',

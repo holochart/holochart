@@ -43,7 +43,7 @@ Panel 1.9.4 followed the `FastListTemplate` theme, and marimo 0.26.1 followed it
 display theme. Both drew the requested mode with Chromium's preference set to the opposite
 mode. The marimo widget uses the host's foreground and background colors for the chart
 labels and paper. The local apps used Python 3.12.16, anywidget 0.11.0 and Chromium with software WebGL2.
-[Panel template themes](https://panel.holoviz.org/reference/templates/FastListTemplate.html),
+[Panel template themes](https://panel.holoviz.org/en/docs/latest/how_to/templates/template_theme.html),
 [marimo display configuration](https://docs.marimo.io/guides/configuration/)
 
 The Linux VS Code 1.149.0 desktop replay switched the open notebook from Light Modern to Dark

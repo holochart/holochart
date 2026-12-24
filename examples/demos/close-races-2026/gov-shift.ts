@@ -3,9 +3,9 @@ import { runExample } from './charts.mts';
 
 /** Canonical browser example. Inputs and sources: data/SOURCES.md. */
 export const meta: ExampleMeta = {
-  title: '2026 close races: Governor: the last result versus the polls now',
+  title: '2026 close races: Governor: the last result versus the polls of October 2026',
   description:
-    'Governor: the last result versus the polls now. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.',
+    'Governor: the last result versus the last polls. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.',
   tags: ['demo', 'election', 'polling', 'dumbbell'],
   size: { width: 960, height: 480 },
   testTolerance: 0.004,
