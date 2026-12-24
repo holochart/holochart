@@ -4,7 +4,8 @@
  * on the edge like Plotly's stroke), and every wick, whisker cap and flat body (open = close, which
  * a rect cannot show) in one instanced line primitive with a color and width per segment. Geometry
  * is in linear coordinates, so zoom and pan only set transforms (on range-break axes too, where
- * candles keep their width, ADR-022); restyles and selections re-upload colors and widths only.
+ * candles keep their width, ADR-022); restyles and selections re-upload colors and widths only,
+ * and candles appended at the end build and upload only themselves.
  */
 import {
   createRectPrimitive,
@@ -20,8 +21,15 @@ import type {
 } from '@mk7s/holochart-runtime';
 import { traceRenderOrder } from '@mk7s/holochart-traces-basic';
 import type { PriceCalc } from '../shared/calc.ts';
-import { sameSlot } from '../shared/slot.ts';
-import { LineLayer, SegmentBuilder, segmentStyle, type Segments } from '../shared/layers.ts';
+import {
+  appendArray,
+  LineLayer,
+  retainedBars,
+  SegmentBuilder,
+  segmentStyle,
+  type Segments,
+  type SpareArrays,
+} from '../shared/layers.ts';
 import { directionStyle, putColor, rgba, selectionAlpha, traceOpacity } from '../shared/style.ts';
 
 /** Draw order within the trace: wicks, then bodies on top. */
@@ -35,24 +43,25 @@ export interface CandleBodies {
   readonly y1: Float64Array;
 }
 
-/** Body rects and wick segments of a calc. */
+/** Body rects and wick segments of a calc's drawn candles from `start` on. */
 export function candleGeometry(
   calc: PriceCalc,
   whiskerwidth: number,
-  bodyStart = 0,
+  start = 0,
 ): { bodies: CandleBodies; wicks: Segments } {
   const { drawn, increasing } = calc;
-  const n = drawn.length;
+  const n = drawn.length - start;
   const bodies = {
-    x0: new Float64Array(n - bodyStart),
-    y0: new Float64Array(n - bodyStart),
-    x1: new Float64Array(n - bodyStart),
-    y1: new Float64Array(n - bodyStart),
+    x0: new Float64Array(n),
+    y0: new Float64Array(n),
+    x1: new Float64Array(n),
+    y1: new Float64Array(n),
   };
   const wicks = new SegmentBuilder(2 * n);
   const { bPos, halfWidth } = calc.slot;
   const cap = halfWidth * whiskerwidth;
-  for (let k = 0; k < n; k++) {
+  for (let at = 0; at < n; at++) {
+    const k = start + at;
     const i = drawn[k]!;
     const up = increasing[i]!;
     const c = calc.pos[i]! + bPos;
@@ -60,13 +69,10 @@ export function candleGeometry(
     const cl = calc.close[i]!;
     const h = calc.high[i]!;
     const l = calc.low[i]!;
-    if (k >= bodyStart) {
-      const at = k - bodyStart;
-      bodies.x0[at] = c - halfWidth;
-      bodies.x1[at] = c + halfWidth;
-      bodies.y0[at] = o;
-      bodies.y1[at] = cl;
-    }
+    bodies.x0[at] = c - halfWidth;
+    bodies.x1[at] = c + halfWidth;
+    bodies.y0[at] = o;
+    bodies.y1[at] = cl;
     // Plotly's box path: wicks from the body to the high and the low, then the caps.
     wicks.add(c, Math.max(o, cl), c, h, k, up);
     wicks.add(c, Math.min(o, cl), c, l, k, up);
@@ -123,8 +129,8 @@ class CandlestickView implements TraceView<PriceCalc> {
   #geometry: ReturnType<typeof candleGeometry> | undefined;
   #calc: PriceCalc | undefined;
   #bodyData: Partial<RectData> | undefined;
-  #bodyBuffers: Record<string, Float64Array | Float32Array> = {};
-  #bodySignature = '';
+  #bodyBuffers: SpareArrays = {};
+  #signature = '';
 
   constructor(ctx: TracePlotContext<PriceCalc>) {
     this.#sync(ctx);
@@ -141,7 +147,7 @@ class CandlestickView implements TraceView<PriceCalc> {
       this.#bodies?.update(style);
       this.#bodyData = { ...this.#bodyData, ...style };
       this.#bodyBuffers = {};
-      this.#bodySignature = bodySignature(ctx);
+      this.#signature = signatureOf(ctx);
       this.#wicks.restyle(wickStyle(this.#geometry.wicks, ctx, alpha));
     }
     if (plan.transform) this.#setTransform(ctx.transform);
@@ -150,33 +156,27 @@ class CandlestickView implements TraceView<PriceCalc> {
   #sync(ctx: TracePlotContext<PriceCalc>, plan?: TraceUpdatePlan): void {
     const { calc, trace } = ctx;
     const whiskerwidth = typeof trace['whiskerwidth'] === 'number' ? trace['whiskerwidth'] : 0;
-    const signature = bodySignature(ctx);
+    const signature = signatureOf(ctx);
     const keep =
-      this.#bodies &&
-      this.#bodyData &&
-      this.#calc &&
-      plan?.append &&
-      plan.append.at === 'end' &&
-      plan.append.trimmed === 0 &&
-      plan.append.previous === this.#calc.length &&
-      calc.length === plan.append.length &&
-      !ctx.selectedPoints &&
-      signature === this.#bodySignature &&
-      sameSlot(this.#calc.slot, calc.slot)
-        ? this.#calc.drawn.length
+      this.#bodies && this.#bodyData && !ctx.selectedPoints && signature === this.#signature
+        ? retainedBars(this.#calc, calc, plan)
         : 0;
+    const previous = this.#geometry;
     const geometry = candleGeometry(calc, whiskerwidth, keep);
     this.#geometry = geometry;
     const alpha = selectionAlpha(calc, ctx.selectedPoints);
     const order = traceRenderOrder(trace, ctx.index);
-    this.#wicks.sync(ctx, geometry.wicks, wickStyle(geometry.wicks, ctx, alpha), order);
+    const wicks = wickStyle(geometry.wicks, ctx, alpha);
+    if (keep && previous) {
+      geometry.wicks = this.#wicks.append(ctx, previous.wicks, geometry.wicks, wicks, order);
+    } else this.#wicks.sync(ctx, geometry.wicks, wicks, order);
     if (calc.drawn.length === 0) {
       if (this.#bodies) ctx.remove(this.#bodies);
       this.#bodies = undefined;
       this.#bodyData = undefined;
       this.#bodyBuffers = {};
       this.#calc = calc;
-      this.#bodySignature = signature;
+      this.#signature = signature;
       return;
     }
     let data: Partial<RectData> = {
@@ -190,7 +190,7 @@ class CandlestickView implements TraceView<PriceCalc> {
     } else this.#bodyBuffers = {};
     this.#bodyData = data;
     this.#calc = calc;
-    this.#bodySignature = signature;
+    this.#signature = signature;
     if (!this.#bodies) {
       this.#bodies = createRectPrimitive(ctx.primitives, data);
       ctx.add(this.#bodies);
@@ -212,12 +212,14 @@ class CandlestickView implements TraceView<PriceCalc> {
   }
 }
 
-function bodySignature(ctx: TracePlotContext<PriceCalc>): string {
+/** What older candles look like: they are kept on an append only while it stays the same. */
+function signatureOf(ctx: TracePlotContext<PriceCalc>): string {
   return JSON.stringify([
     directionStyle(ctx.trace, false),
     directionStyle(ctx.trace, true),
     traceOpacity(ctx.trace),
     Boolean(ctx.selectedPoints),
+    ctx.trace['whiskerwidth'],
   ]);
 }
 
@@ -225,27 +227,13 @@ function bodySignature(ctx: TracePlotContext<PriceCalc>): string {
 function appendBodies(
   previous: Partial<RectData>,
   tail: Partial<RectData>,
-  buffers: Record<string, Float64Array | Float32Array>,
+  buffers: SpareArrays,
 ): Partial<RectData> {
   const out = { ...tail };
-  for (const key of ['x0', 'x1', 'y0', 'y1', 'fill', 'borderColor', 'borderWidth'] as const) {
-    const old = previous[key] as Float64Array | Float32Array;
-    const added = tail[key] as Float64Array | Float32Array;
-    const length = old.length + added.length;
-    let buffer = buffers[key];
-    if (!buffer || buffer.length < length) {
-      buffer =
-        key.endsWith('0') || key.endsWith('1')
-          ? new Float64Array(length * 2 + 64)
-          : new Float32Array(length * 2 + 64);
-      buffer.set(old);
-      buffers[key] = buffer;
-    }
-    buffer.set(added, old.length);
-    if (key === 'x0' || key === 'x1' || key === 'y0' || key === 'y1')
-      out[key] = buffer.subarray(0, length) as Float64Array;
-    else out[key] = buffer.subarray(0, length) as Float32Array;
-  }
+  for (const key of ['x0', 'x1', 'y0', 'y1'] as const)
+    out[key] = appendArray(buffers, key, previous[key] as Float64Array, tail[key] as Float64Array);
+  for (const key of ['fill', 'borderColor', 'borderWidth'] as const)
+    out[key] = appendArray(buffers, key, previous[key] as Float32Array, tail[key] as Float32Array);
   return out;
 }
 

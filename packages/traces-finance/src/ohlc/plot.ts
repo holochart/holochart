@@ -4,7 +4,7 @@
  * into one instanced line primitive per direction (each direction has its own width and dash), so
  * a trace is at most two draw calls whatever its size. Geometry is in linear coordinates: zoom and
  * pan only set the transform (on range-break axes too, ADR-022); restyles and selections
- * re-upload colors only.
+ * re-upload colors only, and bars appended at the end build and upload only themselves.
  */
 import type {
   TracePlotContext,
@@ -14,7 +14,13 @@ import type {
 } from '@mk7s/holochart-runtime';
 import { traceRenderOrder } from '@mk7s/holochart-traces-basic';
 import type { PriceCalc } from '../shared/calc.ts';
-import { LineLayer, SegmentBuilder, segmentStyle, type Segments } from '../shared/layers.ts';
+import {
+  LineLayer,
+  retainedBars,
+  SegmentBuilder,
+  segmentStyle,
+  type Segments,
+} from '../shared/layers.ts';
 import {
   directionStyle,
   rgba,
@@ -23,13 +29,13 @@ import {
   type DirectionStyle,
 } from '../shared/style.ts';
 
-/** The segments of the rising (`up`) and falling (`down`) bars of a calc. */
-export function ohlcSegments(calc: PriceCalc): { up: Segments; down: Segments } {
+/** The segments of the rising (`up`) and falling (`down`) bars of a calc, from drawn bar `start` on. */
+export function ohlcSegments(calc: PriceCalc, start = 0): { up: Segments; down: Segments } {
   const { drawn, increasing } = calc;
-  const up = new SegmentBuilder(3 * drawn.length);
-  const down = new SegmentBuilder(3 * drawn.length);
+  const up = new SegmentBuilder(3 * (drawn.length - start));
+  const down = new SegmentBuilder(3 * (drawn.length - start));
   const tick = calc.slot.halfWidth;
-  for (let k = 0; k < drawn.length; k++) {
+  for (let k = start; k < drawn.length; k++) {
     const i = drawn[k]!;
     const inc = increasing[i]!;
     const b = inc ? up : down;
@@ -60,6 +66,8 @@ class OhlcView implements TraceView<PriceCalc> {
   readonly #up = new LineLayer();
   readonly #down = new LineLayer();
   #segments: { up: Segments; down: Segments } | undefined;
+  #calc: PriceCalc | undefined;
+  #signature = '';
 
   constructor(ctx: TracePlotContext<PriceCalc>) {
     this.#sync(ctx, true);
@@ -67,7 +75,7 @@ class OhlcView implements TraceView<PriceCalc> {
 
   update(ctx: TracePlotContext<PriceCalc>, plan: TraceUpdatePlan): void {
     if (plan.calc || plan.plot || !this.#segments) {
-      this.#sync(ctx, true);
+      this.#sync(ctx, true, plan);
       return;
     }
     if (plan.style || plan.selection) this.#sync(ctx, false);
@@ -77,21 +85,33 @@ class OhlcView implements TraceView<PriceCalc> {
     }
   }
 
-  #sync(ctx: TracePlotContext<PriceCalc>, geometry: boolean): void {
+  #sync(ctx: TracePlotContext<PriceCalc>, geometry: boolean, plan?: TraceUpdatePlan): void {
     const { calc, trace } = ctx;
-    if (geometry || !this.#segments) this.#segments = ohlcSegments(calc);
+    const styles = [directionStyle(trace, true), directionStyle(trace, false)] as const;
     const alpha = selectionAlpha(calc, ctx.selectedPoints);
     const opacity = traceOpacity(trace);
     const order = traceRenderOrder(trace, ctx.index);
-    const layers = [
-      [this.#up, this.#segments.up, directionStyle(trace, true)],
-      [this.#down, this.#segments.down, directionStyle(trace, false)],
-    ] as const;
-    for (const [layer, segments, style] of layers) {
-      const s = layerStyle(segments, style, alpha, opacity);
-      if (geometry) layer.sync(ctx, segments, s, order);
+    // Older bars are kept on an append only while they look the same.
+    const signature = JSON.stringify([styles, opacity, Boolean(alpha)]);
+    const previous = this.#segments;
+    const keep =
+      geometry && previous && !alpha && signature === this.#signature
+        ? retainedBars(this.#calc, calc, plan)
+        : 0;
+    const segments = geometry || !previous ? ohlcSegments(calc, keep) : previous;
+    const sync = (layer: LineLayer, key: 'up' | 'down', style: DirectionStyle): Segments => {
+      const s = layerStyle(segments[key], style, alpha, opacity);
+      if (keep && previous) return layer.append(ctx, previous[key], segments[key], s, order);
+      if (geometry) layer.sync(ctx, segments[key], s, order);
       else layer.restyle(s);
-    }
+      return segments[key];
+    };
+    this.#segments = {
+      up: sync(this.#up, 'up', styles[0]),
+      down: sync(this.#down, 'down', styles[1]),
+    };
+    this.#calc = calc;
+    this.#signature = signature;
   }
 
   /** The line layers (tests). */
