@@ -11,6 +11,22 @@ const LAZY_VIEW =
 const LAZY_ONLY = /[\\/]src[\\/]updatemenus[\\/]commands\.ts$/;
 
 /**
+ * Modules of the modebar and annotation views that another chunk uses too: the package entry
+ * exports the icons, and the editing controls read the annotation geometry.
+ */
+const SHARED_VIEW = /[\\/]src[\\/](modebar|annotations)[\\/](icons|layout)\.ts$/;
+
+/**
+ * The DOM helpers every on-demand control shares (0.5 kB) stay with the loader of those controls,
+ * which the package entry always imports. In a chunk of their own they would be one more request
+ * for each figure with a control.
+ */
+const codeSplitting = {
+  includeDependenciesRecursively: false,
+  groups: [{ name: 'lazy-view', test: /[\\/]src[\\/]shared[\\/](?:lazy-view|dom)\.ts$/ }],
+};
+
+/**
  * Chunk file names: the lazily loaded views are `controls-<component>-<hash>.js`, and code only
  * they share `controls-shared-<hash>.js`, so apps (and the size report,
  * `tests/bundle/size/entries.ts`) can tell them apart; other chunks keep rolldown's
@@ -19,8 +35,11 @@ const LAZY_ONLY = /[\\/]src[\\/]updatemenus[\\/]commands\.ts$/;
 function chunkFileNames(suffix: string) {
   return (chunk: { facadeModuleId: string | null; moduleIds: readonly string[] }): string => {
     const id = chunk.facadeModuleId;
-    const overlay = id && /[\\/]src[\\/](colorbar|legend)[\\/]view\.ts$/.exec(id)?.[1];
+    const overlay =
+      id && /[\\/]src[\\/](annotations|colorbar|legend|modebar)[\\/]view\.ts$/.exec(id)?.[1];
     if (overlay) return `${overlay}-view-[hash]${suffix}`;
+    const shared = chunk.moduleIds.length === 1 && SHARED_VIEW.exec(chunk.moduleIds[0]!);
+    if (shared) return `${shared[1]}-view-${shared[2]}-[hash]${suffix}`;
     const match = id ? LAZY_VIEW.exec(id) : null;
     const component = match?.[1] ?? match?.[2];
     if (component) return `controls-${component}-[hash]${suffix}`;
@@ -46,11 +65,12 @@ const [production, development] = libraryConfig({ development: true }) as [
 ];
 
 export default defineConfig([
-  { ...production, outputOptions: { chunkFileNames: chunkFileNames('.js') } },
+  { ...production, outputOptions: { codeSplitting, chunkFileNames: chunkFileNames('.js') } },
   {
     ...development,
     outputOptions: {
       ...(development['outputOptions'] as Record<string, unknown>),
+      codeSplitting,
       chunkFileNames: chunkFileNames('.development.js'),
     },
   },

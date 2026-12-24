@@ -1949,6 +1949,22 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
       'SPLIT-2 measured 32.16 kB minified plus level-9 gzip for tabular figure constructors and transforms, loaded explicitly rather than before first paint.',
   },
   {
+    id: 'modebar-view-lazy',
+    from: 'new',
+    to: '7.1 kB',
+    date: '2026-12-24',
+    cause:
+      'SPLIT-6 loads the modebar toolbar when a chart shows one. The Basic app bundles 6.77 kB gzipped for it, which it no longer downloads with the first chart.',
+  },
+  {
+    id: 'annotations-view-lazy',
+    from: 'new',
+    to: '3.8 kB',
+    date: '2026-12-24',
+    cause:
+      'SPLIT-6 loads annotation drawing and dragging when a figure has an annotation. The Basic app bundles 3.63 kB gzipped for it, which it no longer downloads with the first chart.',
+  },
+  {
     id: 'iife',
     from: '550 kB',
     to: '556 kB',
@@ -2043,6 +2059,22 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     date: '2026-12-24',
     cause:
       "SPLIT-2 measured 144.16 kB minified plus level-9 gzip for MapLibre's own worker exactly as published, which it starts from next to its module.",
+  },
+  {
+    id: 'subpath-core',
+    from: '208.5 kB',
+    to: '199 kB',
+    date: '2026-12-24',
+    cause:
+      'SPLIT-6 loads the modebar and annotation views on demand, which takes them out of /core too. Measured 206.58 to 196.78 kB.',
+  },
+  {
+    id: 'subpath-scatter',
+    from: '238 kB',
+    to: '228.5 kB',
+    date: '2026-12-24',
+    cause:
+      'SPLIT-6 loads the modebar and annotation views on demand, which takes them out of /core too. Measured 235.84 to 226.31 kB.',
   },
 ];
 
