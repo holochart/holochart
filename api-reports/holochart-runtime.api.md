@@ -7,6 +7,7 @@
 
 ```ts
 
+import { AnyFigure } from '@mk7s/holochart-core';
 import { AttrSpec } from '@mk7s/holochart-core';
 import { AxisExtremes } from '@mk7s/holochart-core';
 import { AxisType } from '@mk7s/holochart-core';
@@ -45,6 +46,7 @@ import { RGBA } from '@mk7s/holochart-render';
 import { Scale } from '@mk7s/holochart-core';
 import { Scene } from 'three';
 import { Stage } from '@mk7s/holochart-core';
+import { SupplyDefaultsResult } from '@mk7s/holochart-core';
 import { Template } from '@mk7s/holochart-core';
 import { ThreeWebGLBackend } from '@mk7s/holochart-render';
 import { TraceInput } from '@mk7s/holochart-core';
@@ -1393,6 +1395,13 @@ export interface ObjectHit {
     readonly data: number[];
     readonly hit: Intersection;
     readonly object: Object3D;
+}
+
+// @internal
+export interface OnDemandModules {
+    forDefaults(registry: ChartRegistry, full: SupplyDefaultsResult): Promise<void> | void;
+    forFigure(registry: ChartRegistry, figure: AnyFigure): Promise<void> | void;
+    hasTemplate(name: string): boolean;
 }
 
 // @internal

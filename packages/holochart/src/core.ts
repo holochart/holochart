@@ -1,6 +1,7 @@
 /**
- * `@mk7s/holochart/core`: the chart API with the components, themes and colors
- * registered, and no trace. Each trace type has an entry of its own that registers it:
+ * `@mk7s/holochart/core`: the chart API with axes, titles and the modebar registered, and no trace.
+ * The other components, the themes and the named color scales load when a figure uses them
+ * (`on-demand/index.ts`). Each trace type has an entry of its own that registers it:
  *
  * ```ts
  * import { createChart } from '@mk7s/holochart/core';
@@ -16,13 +17,8 @@
  * The full bundle (`@mk7s/holochart`, also `@mk7s/holochart/all`) registers the same modules
  * (the same objects, so importing both is a no-op).
  */
-import { builtinComponents } from '@mk7s/holochart-components';
-import {
-  registerBuiltinColors,
-  type Config,
-  type FigureInput,
-  type FrameInput,
-} from '@mk7s/holochart-core';
+import { axesComponent, modebarComponent, titleComponent } from '@mk7s/holochart-components';
+import type { Config, FigureInput, FrameInput } from '@mk7s/holochart-core';
 import * as runtime from '@mk7s/holochart-runtime';
 import type {
   AttributeUpdate,
@@ -33,16 +29,22 @@ import type {
   ToImageOptions,
   TraceIndices,
 } from '@mk7s/holochart-runtime';
-import { builtinThemes } from '@mk7s/holochart-themes';
 import { effectsComponent } from './effects/component.ts';
 import type { Data, Layout } from './generated/figure.ts';
+import { onDemand } from './on-demand/index.ts';
 import { view3dComponent } from './view3d/component.ts';
 
-runtime.register(...builtinComponents, view3dComponent, effectsComponent, ...builtinThemes);
-// Every named palette and colorscale of plan E8.2, as in the full bundle.
-registerBuiltinColors();
+runtime.register(
+  axesComponent,
+  titleComponent,
+  modebarComponent,
+  view3dComponent,
+  effectsComponent,
+);
+runtime.registry.onDemand = onDemand;
 
 export * from './exports-core.ts';
+export { preload, type CorePart } from './on-demand/index.ts';
 
 /**
  * The trace types registered through `@mk7s/holochart/<type>` entries, by `type`. Each entry adds

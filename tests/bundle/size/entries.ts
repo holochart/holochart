@@ -1774,7 +1774,8 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
 ];
 
 /**
- * `@mk7s/holochart/core` (the chart API with the components and themes, no trace)
+ * `@mk7s/holochart/core` (the chart API with axes, titles and the modebar, no trace; its other parts
+ * load on demand)
  * and, for every trace type the full bundle registers, `/core` with that type's entry
  * (`import '@mk7s/holochart/<type>'`), from the entry manifest `tools/schema-gen` writes from
  * the full bundle's registry. `/core` alone and with `/scatter`, the
@@ -1786,17 +1787,23 @@ function subpathRows(): SizeEntry[] {
     {
       id: 'subpath-core',
       name: '@mk7s/holochart/core (no trace)',
-      limit: '199 kB',
+      limit: '163 kB',
       imports: [core],
       initialOnly: true,
     },
     ...bundleEntries.types.map(({ type }) => ({
       id: `subpath-${type}`,
       name: `@mk7s/holochart/core + /${type}`,
-      ...(type === 'scatter' && { limit: '228.5 kB' }),
+      ...(type === 'scatter' && { limit: '192.5 kB' }),
       imports: [core, { pkg: 'holochart', entry: `traces/${type}.js`, sideEffect: true }],
       initialOnly: true,
     })),
+    {
+      id: 'subpath-validate',
+      name: '@mk7s/holochart/core + /validate',
+      imports: [core, { pkg: 'holochart', entry: 'validate.js', names: ['validate'] }],
+      initialOnly: true,
+    },
   ];
 }
 

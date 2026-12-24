@@ -9,6 +9,14 @@ import { libraryConfig } from '../../scripts/build/tsdown-preset.ts';
 export default defineConfig([
   ...libraryConfig({ development: true }).map((config) => ({
     ...config,
+    // The modebar's view and the exports save figures; a chart draws without this code.
+    outputOptions: {
+      ...(config['outputOptions'] as Record<string, unknown>),
+      codeSplitting: {
+        includeDependenciesRecursively: false,
+        groups: [{ name: 'figure-json', test: /[\\/]src[\\/]json\.ts$/ }],
+      },
+    },
     entry:
       config.dts === false
         ? { index: 'src/index.ts', share: 'src/share.ts', view: 'src/lazy-view.ts' }

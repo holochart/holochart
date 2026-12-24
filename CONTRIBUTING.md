@@ -273,7 +273,7 @@ otherwise ([docs/release/versioning.md](docs/release/versioning.md#stability-tag
   declarations.
 
 `@mk7s/holochart` lists its exports by name: `packages/holochart/src/exports-core.ts` for what
-`@mk7s/holochart/core` exports, and one list per trace family (`exports-basic.ts`, `-stats`, `-sci`, `-finance`, `-hier`, `-express`, `-3d`). A new stable or
+`@mk7s/holochart/core` exports, `exports-validate.ts` for its `/validate` entry, and one list per trace family (`exports-basic.ts`, `-stats`, `-sci`, `-finance`, `-hier`, `-express`, `-3d`). A new stable or
 experimental export of core, the runtime, components or a trace package has to be added there;
 `pnpm api:check` fails until it is.
 

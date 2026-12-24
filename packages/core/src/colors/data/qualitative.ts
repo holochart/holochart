@@ -7,6 +7,8 @@
  * and are included here for convenience.
  */
 
+import { Safe } from './safe.ts';
+
 /** Plotly default qualitative sequence (plotly.py), 10 colors. */
 export const Plotly: readonly string[] = [
   '#636EFA',
@@ -285,21 +287,6 @@ export const Prism: readonly string[] = [
   'rgb(148, 52, 110)',
   'rgb(111, 64, 112)',
   'rgb(102, 102, 102)',
-];
-
-/** CARTOColors Safe (colorblind-safe), 11 colors. */
-export const Safe: readonly string[] = [
-  'rgb(136, 204, 238)',
-  'rgb(204, 102, 119)',
-  'rgb(221, 204, 119)',
-  'rgb(17, 119, 51)',
-  'rgb(51, 34, 136)',
-  'rgb(170, 68, 153)',
-  'rgb(68, 170, 153)',
-  'rgb(153, 153, 51)',
-  'rgb(136, 34, 85)',
-  'rgb(102, 17, 0)',
-  'rgb(136, 136, 136)',
 ];
 
 /** CARTOColors Vivid, 11 colors. */

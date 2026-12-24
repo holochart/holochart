@@ -13,7 +13,12 @@ import { CYCLICAL } from './data/cyclical.ts';
 import { QUALITATIVE } from './data/qualitative.ts';
 import { DIVERGING_PLOTLY, SEQUENTIAL } from './data/sequential.ts';
 import { PLOTLYJS_COLORSCALES } from './plotlyjs.ts';
-import { registerColorscales, registerColorway, type ColorscaleInput } from './registry.ts';
+import {
+  getColorway,
+  registerColorscales,
+  registerColorway,
+  type ColorscaleInput,
+} from './registry.ts';
 
 /** How a built-in colorscale is meant to be used. */
 export type ColorscaleKind = 'sequential' | 'diverging' | 'cyclical';
@@ -78,5 +83,7 @@ export function registerBuiltinColors(): void {
   for (const group of BUILTIN_COLORSCALE_GROUPS) {
     registerColorscales(group.scales, { overwrite: false });
   }
-  for (const [name, list] of Object.entries(QUALITATIVE)) registerColorway(name, list);
+  for (const [name, list] of Object.entries(QUALITATIVE)) {
+    if (!getColorway(name)) registerColorway(name, list);
+  }
 }
