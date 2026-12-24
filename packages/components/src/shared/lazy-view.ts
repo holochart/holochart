@@ -16,6 +16,9 @@
  * promises, image export and `componentsReady` wait for primitives' `ready` promises (the way they
  * wait for SDF text and layout images), so they resolve once the controls are drawn.
  *
+ * A view may be marked `deferred` instead: its code is fetched once the chart is drawn, and nothing
+ * waits for it.
+ *
  * ## Same result once loaded
  *
  * Once the code is loaded (by any chart), views are created synchronously, exactly as without lazy
@@ -25,6 +28,7 @@
  */
 import type { Primitive } from '@mk7s/holochart-render';
 import type {
+  Chart,
   ComponentDrawContext,
   ComponentPointerEvent,
   ComponentRenderer,
@@ -48,6 +52,12 @@ export interface LazyViewOptions {
    * `layout.updatemenus`).
    */
   used(ctx: ComponentDrawContext): boolean;
+  /**
+   * Whether the view can wait until the chart is drawn: nobody sees it before (a toolbar that shows
+   * on hover). Its code is then fetched after `chart.ready`, which doesn't wait for it, so it adds
+   * no request before the first frame. Default: never.
+   */
+  deferred?(ctx: ComponentDrawContext): boolean;
   /** Fetch the view code: a dynamic `import()` of the module that draws. */
   load(): Promise<ComponentViewFactory>;
 }
@@ -125,7 +135,7 @@ export function lazyRenderer(options: LazyViewOptions): LazyComponentRenderer {
       return factory !== null;
     },
     preload: () => load().then(() => undefined),
-    create: (ctx) => (factory ? factory(ctx) : new LazyView(ctx, options.used, load)),
+    create: (ctx) => (factory ? factory(ctx) : new LazyView(ctx, options, load)),
   };
 }
 
@@ -135,21 +145,23 @@ export function lazyRenderer(options: LazyViewOptions): LazyComponentRenderer {
  */
 class LazyView implements ComponentView {
   #ctx: ComponentDrawContext;
-  readonly #used: (ctx: ComponentDrawContext) => boolean;
+  readonly #options: LazyViewOptions;
   readonly #load: () => Promise<ComponentViewFactory>;
   #view: ComponentView | undefined;
   #pending: PendingViewPrimitive | undefined;
+  /** Waiting for the chart to be drawn before fetching a deferred view. */
+  #waiting = false;
   /** Where the view's DOM would have been mounted, in the chart element. */
   #anchor: Comment | undefined;
   #disposed = false;
 
   constructor(
     ctx: ComponentDrawContext,
-    used: (ctx: ComponentDrawContext) => boolean,
+    options: LazyViewOptions,
     load: () => Promise<ComponentViewFactory>,
   ) {
     this.#ctx = ctx;
-    this.#used = used;
+    this.#options = options;
     this.#load = load;
     this.#start();
   }
@@ -184,11 +196,16 @@ class LazyView implements ComponentView {
 
   /** Once the figure uses the component: fetch the code, then create the view. */
   #start(): void {
-    if (this.#pending || this.#disposed || !this.#used(this.#ctx)) return;
-    const element = findChart(this.#ctx)?.element;
+    if (this.#pending || this.#disposed || !this.#options.used(this.#ctx)) return;
+    const chart = findChart(this.#ctx);
+    const element = chart?.element;
     if (element && !this.#anchor) {
       this.#anchor = element.ownerDocument.createComment('holochart: loading component');
       element.appendChild(this.#anchor);
+    }
+    if (chart && this.#options.deferred?.(this.#ctx)) {
+      this.#defer(chart);
+      return;
     }
     const ready: Promise<void> = this.#load().then(
       (create) => this.#attach(create, pending),
@@ -203,8 +220,27 @@ class LazyView implements ComponentView {
     if (typeof this.#ctx.add === 'function') this.#ctx.add(pending);
   }
 
+  /** Fetch the code once the chart is drawn, and create the view if the figure still uses it. */
+  #defer(chart: Chart): void {
+    if (this.#waiting) return;
+    this.#waiting = true;
+    const fetch = () => (this.#disposed ? undefined : this.#load());
+    void chart.ready.then(fetch, fetch).then(
+      (create) => {
+        this.#waiting = false;
+        // An update may have asked for the view in the meantime, or dropped it.
+        if (create && !this.#view && !this.#pending && this.#options.used(this.#ctx))
+          this.#attach(create, undefined);
+      },
+      () => {
+        // Reported by the loader; the next draw retries.
+        this.#waiting = false;
+      },
+    );
+  }
+
   /** Create the real view with the latest context, and mount its DOM at the anchor. */
-  #attach(create: ComponentViewFactory, pending: PendingViewPrimitive): void {
+  #attach(create: ComponentViewFactory, pending: PendingViewPrimitive | undefined): void {
     if (this.#disposed || this.#pending !== pending) return;
     const ctx = this.#ctx;
     const element = findChart(ctx)?.element;
@@ -226,11 +262,12 @@ class LazyView implements ComponentView {
   }
 
   /** Drop the placeholder (and the anchor). */
-  #release(pending: PendingViewPrimitive): void {
+  #release(pending: PendingViewPrimitive | undefined): void {
     if (this.#pending !== pending) return;
     this.#pending = undefined;
     this.#anchor?.remove();
     this.#anchor = undefined;
-    if (!this.#disposed && typeof this.#ctx.remove === 'function') this.#ctx.remove(pending);
+    if (pending && !this.#disposed && typeof this.#ctx.remove === 'function')
+      this.#ctx.remove(pending);
   }
 }

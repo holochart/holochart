@@ -367,14 +367,6 @@ font requests.
 An `/auto` entry that loads what a figure needs, used by `<holo-chart>`, the Plotly entry and the
 Python widget. Not started anywhere.
 
-### SPLIT-6 — Modebar and annotations on demand
-
-**P2 · S · agent** · Was: PL-R4
-
-The only two components still always loaded. Drafts are in the last commit of `wip/performance-split`.
-
----
-
 ### SPLIT-7 — Code that only on-demand chunks use
 
 **P2 · S · agent**

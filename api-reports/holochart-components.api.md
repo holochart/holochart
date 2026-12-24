@@ -9,8 +9,6 @@
 
 import { annotationItemAttributes } from '@mk7s/holochart-core';
 import { ArrowGeometry } from '@mk7s/holochart-render';
-import { arrowGeometry } from '@mk7s/holochart-render';
-import { ARROWHEADS } from '@mk7s/holochart-render';
 import { ArrowOptions } from '@mk7s/holochart-render';
 import { AttrSpec } from '@mk7s/holochart-core';
 import { AxisInfo } from '@mk7s/holochart-runtime';
@@ -149,9 +147,6 @@ export interface AnnotationBatches {
 }
 
 // @internal
-export function annotationBatches(geoms: readonly AnnotationGeometry[]): AnnotationBatches;
-
-// @internal
 export interface AnnotationEnv {
     // (undocumented)
     axes: ReadonlyMap<string, AxisRef>;
@@ -196,9 +191,6 @@ export interface AnnotationGeometry {
     tail: Point;
     width: number;
 }
-
-// @internal
-export function annotationGeometry(a: FullAnnotation, env: AnnotationEnv, drag?: DragOffset): AnnotationGeometry | undefined;
 
 export { annotationItemAttributes }
 
@@ -278,10 +270,6 @@ export const annotationsComponent: ComponentModule;
 export function annotationsOf(fullLayout: Record<string, unknown>): FullAnnotation[];
 
 export { ArrowGeometry }
-
-export { arrowGeometry }
-
-export { ARROWHEADS }
 
 export { ArrowOptions }
 
@@ -402,12 +390,6 @@ export type AxisRef = Pick<AxisInfo, 'end' | 'full' | 'l2c' | 'letter' | 'scale'
 
 // @internal
 export function axisTicks(axis: Pick<AxisLike, 'full' | 'scale' | 'type'>): Tick[];
-
-// @internal
-export function buildAnnotationGeometries(ctx: Pick<ComponentDrawContext, 'axes' | 'fullLayout' | 'height' | 'plotArea' | 'width'>, measure: MeasureLine, drag?: {
-    index: number;
-    offset: DragOffset;
-}): AnnotationGeometry[];
 
 // @internal
 export function buildAxesScene(ctx: Pick<ComponentDrawContext, 'axes' | 'fullLayout' | 'height' | 'plotArea' | 'subplots' | 'width'>, measure: MeasureLine, onTitle?: (axis: AxisInfo, label: LabelItem) => void): AxesScene;
@@ -555,9 +537,6 @@ export function componentsReady(chart: Chart): Promise<void>;
 
 // @internal
 export type ComponentViewFactory = (ctx: ComponentDrawContext) => ComponentView;
-
-// @internal
-export function createModebarView<Ctx extends ModebarViewContext>(initialChart: ModebarChartLike | undefined, ctx: Ctx, options?: ModebarViewOptions<Ctx>): ModebarView<Ctx>;
 
 // @internal
 export function currentValueText(slider: FullSlider, step: FullSliderStep | undefined): string;
@@ -1222,9 +1201,6 @@ interface GridGeometry {
 export function gridGeometry(axis: AxisLike, ticks: readonly Tick[], c0: number, c1: number, edges?: readonly number[]): GridGeometry;
 
 // @internal
-export function hitAnnotation(g: AnnotationGeometry, x: number, y: number): 'box' | 'head' | undefined;
-
-// @internal
 export function hitShape(g: ShapeGeometry, px: number, py: number): DragMode | undefined;
 
 // @internal
@@ -1283,9 +1259,6 @@ export function imageSpan(ref: string, pos: unknown, size: number, anchor: strin
 
 // @internal
 export function imageStack(im: Pick<FullLayoutImage, 'layer'>, x: ImageSpan, y: ImageSpan): LayerStack;
-
-// @internal
-export function isModebarIcon(value: unknown): value is ModebarIcon;
 
 // @public
 const LABEL_POSITIONS: readonly ["top left", "top center", "top right", "middle left", "middle center", "middle right", "bottom left", "bottom center", "bottom right", "start", "middle", "end"];
@@ -1399,6 +1372,7 @@ export function lazyRenderer(options: LazyViewOptions): LazyComponentRenderer;
 
 // @internal
 export interface LazyViewOptions {
+    deferred?(ctx: ComponentDrawContext): boolean;
     load(): Promise<ComponentViewFactory>;
     readonly name: string;
     used(ctx: ComponentDrawContext): boolean;
@@ -1701,13 +1675,7 @@ export interface MirrorFrame extends AxisFrame {
 }
 
 // @internal
-export const MODEBAR_BUILTIN_BUTTONS: readonly ["toImage", "share", "copyImage", "downloadCsv", "zoom2d", "pan2d", "select2d", "lasso2d", "zoomIn2d", "zoomOut2d", "autoScale2d", "resetScale2d", "hoverClosestCartesian", "hoverCompareCartesian", "toggleHover", "hoverClosest3d", "resetViews", "resetSankeyGroup", "toggleSpikelines", "drawline", "drawopenpath", "drawclosedpath", "drawcircle", "drawrect", "eraseshape"];
-
-// @internal
-export const MODEBAR_ZOOM_IN_FACTOR = 0.5;
-
-// @internal
-export const MODEBAR_ZOOM_OUT_FACTOR = 2;
+const MODEBAR_BUILTIN_BUTTONS: readonly ["toImage", "share", "copyImage", "downloadCsv", "zoom2d", "pan2d", "select2d", "lasso2d", "zoomIn2d", "zoomOut2d", "autoScale2d", "resetScale2d", "hoverClosestCartesian", "hoverCompareCartesian", "toggleHover", "hoverClosest3d", "resetViews", "resetSankeyGroup", "toggleSpikelines", "drawline", "drawopenpath", "drawclosedpath", "drawcircle", "drawrect", "eraseshape"];
 
 // @internal
 export interface ModebarActiveState {
@@ -1717,12 +1685,6 @@ export interface ModebarActiveState {
     readonly sceneHover?: boolean;
     readonly spikelines?: boolean;
 }
-
-// @internal
-export function modebarAutoscaleUpdate(axes: Iterable<ModebarAxisLike>): ModebarLayoutUpdate;
-
-// @internal
-export function modebarAxisFixed(axis: ModebarAxisLike): boolean;
 
 // @internal
 export interface ModebarAxisLike {
@@ -1743,9 +1705,8 @@ export interface ModebarAxisResetEntry {
     readonly range?: readonly unknown[];
 }
 
-// @internal
-export function modebarBuiltinButton(name: ModebarBuiltinName): ModebarButton;
-
+// Warning: (ae-forgotten-export) The symbol "MODEBAR_BUILTIN_BUTTONS" needs to be exported by the entry point index.d.ts
+//
 // @internal
 export type ModebarBuiltinName = (typeof MODEBAR_BUILTIN_BUTTONS)[number];
 
@@ -1766,16 +1727,10 @@ export interface ModebarButton {
 }
 
 // @internal
-export function modebarButtonActive(button: ModebarButton, state: ModebarActiveState): boolean | undefined;
-
-// @internal
 export type ModebarButtonGroup = readonly ModebarButton[];
 
 // @internal
 export type ModebarButtonKind = 'action' | 'dragmode' | 'hovermode' | 'toggle';
-
-// @internal
-export function modebarButtonsKey(groups: readonly ModebarButtonGroup[]): string;
 
 // @internal
 export interface ModebarChartLike {
@@ -1818,9 +1773,6 @@ export interface ModebarCustomButton {
     readonly name: string;
     readonly title?: string;
 }
-
-// @internal
-export function modebarDownloadImage(chart: ModebarImageSource): Promise<void>;
 
 // @internal
 export interface ModebarDownloadRequest {
@@ -1890,9 +1842,6 @@ export interface ModebarImageOptions {
 }
 
 // @internal
-export function modebarImageRequest(options: ModebarImageOptions | undefined): ModebarDownloadRequest;
-
-// @internal
 export interface ModebarImageSource {
     downloadImage(options: ModebarDownloadRequest): Promise<unknown>;
     // (undocumented)
@@ -1919,9 +1868,6 @@ export type ModebarLayoutUpdate = Record<string, unknown>;
 export type ModebarResetState = ReadonlyMap<string, ModebarAxisResetEntry>;
 
 // @internal
-export function modebarResetUpdate(axes: Iterable<ModebarAxisLike>, state: ModebarResetState, layout?: Readonly<Record<string, unknown>>): ModebarLayoutUpdate;
-
-// @internal
 export interface ModebarResolveInput {
     readonly allAxesFixed?: boolean;
     readonly config?: undefined | {
@@ -1940,15 +1886,6 @@ export interface ModebarResolveInput {
     readonly subplotGroups?: unknown;
     readonly warn?: (message: string) => void;
 }
-
-// @internal
-export function modebarSpikelinesState(axes: Iterable<ModebarAxisLike>): {
-    readonly supported: boolean;
-    readonly on: boolean;
-};
-
-// @internal
-export function modebarSpikelinesUpdate(axes: Iterable<ModebarAxisLike>): ModebarLayoutUpdate;
 
 // @internal
 export interface ModebarSubplotButton extends ModebarCustomButton {
@@ -1978,12 +1915,6 @@ export interface ModebarViewOptions<Ctx extends ModebarViewContext> {
     readonly locate?: (ctx: Ctx) => ModebarChartLike | undefined;
     readonly warn?: (message: string) => void;
 }
-
-// @internal
-export function modebarZoomRange(range: readonly [number, number], factor: number): [number, number] | undefined;
-
-// @internal
-export function modebarZoomUpdate(axes: Iterable<ModebarAxisLike>, factor: number): ModebarLayoutUpdate;
 
 // @internal
 export type ModuleOf = (trace: FullTrace) => Pick<TraceModule, 'colorbar'> | undefined;
@@ -2053,9 +1984,6 @@ export function provideSelectionView(module: unknown): void;
 //
 // @internal
 export function provideShareMenu(open: typeof openChartShare): void;
-
-// @internal
-export function pxToRef(ref: string, px: number, letter: 'x' | 'y', env: AnnotationEnv): unknown;
 
 // @internal
 export function quantizeScale(s: number): number;
@@ -2241,9 +2169,6 @@ export interface RangesliderYaxis {
 export function readRangeselector(axis: unknown): FullRangeselector | undefined;
 
 // @internal
-export function recordModebarResetState(layout: Readonly<Record<string, unknown>>): ModebarResetState;
-
-// @internal
 export interface RectItem {
     // (undocumented)
     color: RGBA;
@@ -2262,18 +2187,6 @@ export interface RectItem {
     // (undocumented)
     y1: number;
 }
-
-// @internal
-export function refToPx(ref: string, value: unknown, letter: 'x' | 'y', env: AnnotationEnv): number | undefined;
-
-// @internal
-export function resolveAnchors(a: Pick<FullAnnotation, 'x' | 'xanchor' | 'xref' | 'y' | 'yanchor' | 'yref'>, arrow: boolean): {
-    x: 'center' | 'left' | 'right';
-    y: 'bottom' | 'middle' | 'top';
-};
-
-// @internal
-export function resolveModebarButtons(input: ModebarResolveInput): ModebarButtonGroup[];
 
 // @internal
 export function resolveRangeselectorAnchors(selector: Pick<FullRangeselector, 'x' | 'xanchor' | 'y' | 'yanchor'>): RangeselectorAnchors;

@@ -1,19 +1,20 @@
 import { createScale, FACET_LABEL_NAME, makeSubplots, type FullAxis } from '@mk7s/holochart-core';
 import { describe, expect, it } from 'vitest';
 import { defaults, measure, testRegistry } from '../__testing__/fixtures.ts';
-import { annotationBatches, annotationsComponent, annotationsOf } from './annotations.ts';
+import { annotationsComponent } from './annotations.ts';
 import {
   annotationGeometry,
   hitAnnotation,
-  parseRef,
   pxToRef,
   refToPx,
   resolveAnchors,
-  subplotTitlePush,
   type AnnotationEnv,
   type AxisRef,
 } from './layout.ts';
-import type { FullAnnotation } from './schema.ts';
+import { subplotTitlePush } from './margin.ts';
+import { parseRef } from './refs.ts';
+import { annotationsOf, type FullAnnotation } from './schema.ts';
+import { annotationBatches } from './view.ts';
 
 const AREA = { x: 100, y: 50, width: 400, height: 200 };
 

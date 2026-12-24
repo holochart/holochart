@@ -1948,6 +1948,22 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     cause:
       'SPLIT-2 measured 32.16 kB minified plus level-9 gzip for tabular figure constructors and transforms, loaded explicitly rather than before first paint.',
   },
+  {
+    id: 'modebar-view-lazy',
+    from: 'new',
+    to: '7.1 kB',
+    date: '2026-12-24',
+    cause:
+      'SPLIT-6 loads the modebar toolbar when a chart shows one. The Basic app bundles 6.77 kB gzipped for it, which it no longer downloads with the first chart.',
+  },
+  {
+    id: 'annotations-view-lazy',
+    from: 'new',
+    to: '3.8 kB',
+    date: '2026-12-24',
+    cause:
+      'SPLIT-6 loads annotation drawing and dragging when a figure has an annotation. The Basic app bundles 3.63 kB gzipped for it, which it no longer downloads with the first chart.',
+  },
 ];
 
 /** Fewest characters a cause can have and still say what grew. */

@@ -42,6 +42,8 @@ test('ESM: each control loads its view from its own chunk when a figure uses it'
         layout: { width: 480, height: 360, showlegend: false, ...l },
       });
       await chart.ready;
+      // The hover modebar comes right after the first draw.
+      while (!el.querySelector('.hc-modebar')) await new Promise(requestAnimationFrame);
       const dom = {
         menuButtons: el.querySelectorAll('.hc-menus .hc-menu-btn').length,
         sliders: el.querySelectorAll('.hc-sliders .hc-slider').length,

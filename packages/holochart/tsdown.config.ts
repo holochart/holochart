@@ -24,7 +24,10 @@ import { statsScriptWorkerPlugin } from '../../scripts/build/stats-script-worker
 import { financeScriptStreamPlugin } from '../../scripts/build/finance-script-stream.ts';
 import { financeScriptViewPlugin } from '../../scripts/build/finance-script-view.ts';
 import { scriptAssetBasePlugin } from '../../scripts/build/script-asset-base.ts';
-import { classicFeatureLoaderPlugin } from '../../scripts/build/classic-feature-loader.ts';
+import {
+  classicFeatureLoaderPlugin,
+  classicInlineViewsPlugin,
+} from '../../scripts/build/classic-feature-loader.ts';
 import { classicCompressPlugin } from '../../scripts/build/classic-compress.ts';
 import {
   svgScriptExportPlugin,
@@ -228,6 +231,7 @@ export default defineConfig([
     plugins: [
       ...productionPlugins(),
       scriptTraceRendererPlugin('inline'),
+      classicInlineViewsPlugin(),
       iifeAllWorkersPlugin(),
       iifeAllPdfPlugin(),
     ],
@@ -263,6 +267,7 @@ export default defineConfig([
       ...productionPlugins(),
       scriptFontFilesPlugin(),
       scriptTraceRendererPlugin(),
+      classicInlineViewsPlugin(),
       scriptAssetBasePlugin(),
       classicFeatureLoaderPlugin(source('./src/iife/family-loader.ts')),
       svgScriptExportPlugin(),
