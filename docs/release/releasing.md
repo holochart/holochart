@@ -278,8 +278,8 @@ The docs keep installing the previous version until you do this, after every rel
    and result of that test. This is the only place to type a version.
 3. Run `pnpm --filter @mk7s/holochart-docs gen:release`. It fills the version into the install
    commands and CDN links of the docs, the README, the agent skill and its plugin.
-4. Test the container: `node deploy/render/smoke-container.mjs
-ghcr.io/holochart/holochart-render:<version>` pulls and checks it.
+4. Test the published container, which this command pulls:
+   `node deploy/render/smoke-container.mjs ghcr.io/holochart/holochart-render:<version>`.
 5. Open a pull request with the result.
 
 "Ships in" marks and the notice about unreleased features disappear by themselves.
