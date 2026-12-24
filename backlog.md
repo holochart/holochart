@@ -443,15 +443,6 @@ The calc and layout check now measures in turns and repeats a case before failin
   and head first (`--cpu-profile script.line.desktop.first`).
 - Look into the playground's layout shift (0.737 in one run).
 
-### PERF-7 — Two scatter appends before one draw
-
-**P1 · S · agent**
-
-`LinePrimitive.splice` clears the pending upload ranges of the previous splice. In a unit probe, two
-appends without a draw in between left the first one's vertices out of the upload, so a segment could
-draw in the wrong place. Not seen in a chart yet: first check whether two updates can run before one
-frame, then keep the earlier ranges, as `appendPolylines` does.
-
 ### PERF-5 — Later, after measuring
 
 **P2 · agent**
