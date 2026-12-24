@@ -1,6 +1,7 @@
 import type { FigureInput } from '@mk7s/holochart-core';
 import { createShareLink, createSharePayload } from '@mk7s/holochart-core/share';
 import info from '../package.json' with { type: 'json' };
+import { expandFigure } from './agent.ts';
 import { figureJson, type FigureJson } from './figure.ts';
 
 export const DEFAULT_SHARE_VIEWER = 'https://mk7s.dev/holochart/v/';
@@ -10,9 +11,12 @@ export async function shareLink(
   figure: FigureJson,
   viewer = DEFAULT_SHARE_VIEWER,
 ): Promise<string> {
-  const payload = createSharePayload(JSON.parse(figureJson(figure)) as FigureInput, {
-    holochart: info.version,
-  });
+  const payload = createSharePayload(
+    JSON.parse(figureJson(await expandFigure(figure))) as FigureInput,
+    {
+      holochart: info.version,
+    },
+  );
   const link = await createShareLink(payload, viewer);
   if (link.kind !== 'link')
     throw new RangeError(
