@@ -5,6 +5,7 @@
  */
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
+import { NOTES } from '../../.vitepress/notes.ts';
 
 /** Directories that are not hand-written docs pages. */
 const SKIP_DIRS = new Set(['node_modules', 'public', 'scripts']);
@@ -13,7 +14,7 @@ export const GENERATED_PATHS = ['reference/api/', 'reference/attributes/'];
 
 /**
  * Hand-written Markdown files under `root` (relative, `/`-separated, sorted): every `.md` except
- * `README.md`, dot-directories (`.vitepress`), `node_modules`, `public`, `scripts` and generated
+ * the notes (`README.md`, `AGENTS.md`), dot-directories (`.vitepress`), `node_modules`, `public`, `scripts` and generated
  * reference trees.
  */
 export async function listDocsPages(root: string, rel = ''): Promise<string[]> {
@@ -24,7 +25,7 @@ export async function listDocsPages(root: string, rel = ''): Promise<string[]> {
       if (SKIP_DIRS.has(e.name) || e.name.startsWith('.')) continue;
       if (GENERATED_PATHS.some((p) => `${child}/`.startsWith(p))) continue;
       out.push(...(await listDocsPages(root, child)));
-    } else if (e.name.endsWith('.md') && child !== 'README.md') {
+    } else if (e.name.endsWith('.md') && !NOTES.includes(child)) {
       out.push(child);
     }
   }

@@ -54,12 +54,20 @@ checked in: commit the change when the tables move, and don't edit between the m
 1 instead of writing. plotly.js' schema comes from the reduced copy in `scripts/plotly-compat/`
 (see `reduce-plotly-schema.ts` there to refresh it).
 
+`gen:compat` also fills in what other pages say Holochart lacks. Write such a claim as
+`<!-- claim:missing-charts --><!-- /claim -->` and add the page to `CLAIM_PAGES` in
+`scripts/plotly-compat/support-claims.ts`, which has the names of the claims and the list of
+missing trace types. `tests/docs/support-claims.test.ts` fails when a listed type is registered.
+
 `gen:galleries` (`scripts/gen-galleries.ts`) works the same way for `reference/colorscales.md`,
 `reference/marker-symbols.md` and the projection tables of `fundamentals/maps.md`: it rewrites
 the regions between their `generated:…` markers from the color registries of
 `@mk7s/holochart-core`, the symbol table of `@mk7s/holochart-render` and the projection tables of
 `@mk7s/holochart-traces-geo` (`src/geo/constants.ts`), the pages are checked in, and `--check`
 exits with 1 when one is out of date.
+
+`check:generated` runs both checks. CI runs it before the docs build, because the build itself
+rewrites the pages.
 
 `gen:changelog` lists the pending changesets (`.changeset/*.md`) as "Unreleased" and merges the
 `CHANGELOG.md` files that `changeset version` writes into the packages, one entry per change and
@@ -229,15 +237,15 @@ pnpm --filter @mk7s/holochart-docs quality --json report.json # also write the n
 
 With `GITHUB_STEP_SUMMARY` set (GitHub Actions), a short Markdown summary is appended to it.
 
-| Gate                          | Kind        | What it checks                                                                                                                                                                                    |
-| ----------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Attribute descriptions        | hard, 100%  | Every attribute of layout, config and every discovered trace, leaves (`valType`) and containers (`role: object` / `items`) alike, has a non-empty `description`. Missing ones are listed by path. |
-| Attributes used in examples   | report only | Share of leaf attributes that some example under `examples/` sets (target ≥ 70%), overall, per namespace, and the least covered groups (`bar.error_x`, …).                                        |
-| Trace types with ≥ 5 examples | hard        | Every **released** trace type has at least 5 examples. Draft chart pages' types are only reported.                                                                                                |
-| Snippet type-check            | hard        | Every ` ```ts ` / ` ```typescript ` block of the hand-written pages compiles.                                                                                                                     |
-| Internal links                | hard        | Markdown links to site paths (`/fundamentals/traces#…`, `./page`) resolve to a page. Anchors and external links (counted per host, never fetched) are report only.                                |
-| Spelling                      | report only | A list of common misspellings (`teh`, `recieve`, `seperate`, …) and doubled words (`the the`) in prose. Full dictionary spell checking is deferred: there is no English word list in CI.          |
-| Review dates                  | report only | Pages whose `reviewed:` date is more than six months old.                                                                                                                                         |
+| Gate                          | Kind        | What it checks                                                                                                                                                                                                                                           |
+| ----------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Attribute descriptions        | hard, 100%  | Every attribute of layout, config and every discovered trace, leaves (`valType`) and containers (`role: object` / `items`) alike, has a non-empty `description`. Missing ones are listed by path.                                                        |
+| Attributes used in examples   | report only | Share of leaf attributes that some example under `examples/` sets, overall, per namespace, and the least covered groups (`bar.error_x`, …). There is no target: many attributes repeat per trace type, so add an example for a gap readers would notice. |
+| Trace types with ≥ 5 examples | hard        | Every **released** trace type has at least 5 examples. Draft chart pages' types are only reported.                                                                                                                                                       |
+| Snippet type-check            | hard        | Every ` ```ts ` / ` ```typescript ` block of the hand-written pages compiles.                                                                                                                                                                            |
+| Internal links                | hard        | Markdown links to site paths (`/fundamentals/traces#…`, `./page`) resolve to a page, and anchors to a heading or id in it. External links (counted per host, never fetched) are report only.                                                             |
+| Spelling                      | report only | A list of common misspellings (`teh`, `recieve`, `seperate`, …) and doubled words (`the the`) in prose. Full dictionary spell checking is deferred: there is no English word list in CI.                                                                 |
+| Review dates                  | report only | Pages whose `reviewed:` date is more than six months old.                                                                                                                                                                                                |
 
 Details:
 

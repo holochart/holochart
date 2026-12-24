@@ -31,6 +31,7 @@ import type { DefaultTheme } from 'vitepress';
 import { compareVersionsDesc, parseVersion } from '../.vitepress/versions.ts';
 import { stalePins } from './gen-versions.ts';
 import { buildSidebar, nav } from '../.vitepress/sidebar.ts';
+import { NOTES } from '../.vitepress/notes.ts';
 import { reviewedDate } from '../.vitepress/reviewed.ts';
 
 const DOCS_ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -362,7 +363,7 @@ async function main(): Promise<void> {
   });
   const root = values.root ? path.resolve(values.root) : DOCS_ROOT;
   const known = await knownExampleIds(EXAMPLES_DIR);
-  const files = (await listFiles(root)).filter((f) => f.endsWith('.md') && f !== 'README.md');
+  const files = (await listFiles(root)).filter((f) => f.endsWith('.md') && !NOTES.includes(f));
 
   const findings: Finding[] = lintNavigationStubs(root, nav, buildSidebar(root));
   const versions = readVersions();

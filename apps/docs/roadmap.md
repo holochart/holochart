@@ -31,7 +31,8 @@ Rows that say which version they ship in are built and documented on this site, 
 Maps and network graphs are in packages of their own that the full bundle leaves out, so an app
 that draws neither pays nothing for them.
 
-Holochart draws with WebGL 2 only. It has no ternary, Smith, carpet or quiver charts yet.
+Holochart draws with WebGL 2 only. It has no
+<!-- claim:missing-charts-or -->ternary, Smith, carpet or quiver charts<!-- /claim --> yet.
 
 ## What comes next
 

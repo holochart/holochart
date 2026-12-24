@@ -18,8 +18,10 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { buildAgentRules } from './agent-rules.ts';
+import { stripClaimMarkers } from '../scripts/plotly-compat/support-claims.ts';
 import { sinceLabel, unpublishedDocs } from './release-state.ts';
 import { buildSidebar } from './sidebar.ts';
+import { NOTES } from './notes.ts';
 
 /** `llms-full.txt` budget, in estimated tokens (V3-AG1: "under 100k tokens"). */
 export const FULL_TOKEN_BUDGET = 100_000;
@@ -195,7 +197,7 @@ export function readPages(docsRoot: string): DocsPage[] {
   return walk(docsRoot)
     .filter((rel) => {
       const name = path.basename(rel);
-      return rel !== 'README.md' && !name.startsWith('_') && !rel.includes('[');
+      return !NOTES.includes(rel) && !name.startsWith('_') && !rel.includes('[');
     })
     .map((source) => {
       const { data, body } = splitFrontMatter(readFileSync(path.join(docsRoot, source), 'utf8'));
@@ -548,7 +550,7 @@ function releaseNote(options: LlmsOptions): string {
 
 function buildIndex(options: LlmsOptions, pages: readonly DocsPage[]): string {
   const curatedFile = path.join(options.docsRoot, '.vitepress/llms-index.md');
-  const curated = readFileSync(curatedFile, 'utf8')
+  const curated = stripClaimMarkers(readFileSync(curatedFile, 'utf8'))
     .replaceAll('{{site}}', `${options.origin}${options.base}`)
     .replace('{{release}}', releaseNote(options))
     .replace(/\n{3,}/g, '\n\n')
