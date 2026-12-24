@@ -640,12 +640,12 @@ the time before needs a synced trait. **Done when** both orders work in JupyterL
 Links that carry the whole chart need only the docs site (REL-7). Everything hosted waits for
 decision 4.
 
-### SHARE-2 — Self-host container
+### SHARE-2 — Publish the self-host container
 
-**P1 · S · agent builds, owner picks the registry** · Was: V4-R4, V2-D3. `deploy/render/Dockerfile`
-builds and serves every format (checked by hand on 2026-12-23, when its missing Corepack was fixed),
-but CI never builds it. Smoke-test it in CI, publish it, then replace the build step in
-`guides/hosted-rendering.md` with the published image. The image is 5 GB unpacked: look for savings.
+**P1 · S · owner picks the registry, agent builds** · Was: V4-R4, V2-D3. CI builds
+`deploy/render/Dockerfile` and smoke-tests it (`deploy/render/smoke-container.mjs`). Left: pick a
+registry, publish the image with each release (amd64, and arm64 if its Chromium passes the same
+test), then replace the build step in `guides/hosted-rendering.md` with the published image.
 
 ### SHARE-3 — Policies for a hosted service
 

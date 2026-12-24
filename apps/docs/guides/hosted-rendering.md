@@ -25,6 +25,8 @@ cd holochart
 docker build -f deploy/render/Dockerfile -t holochart-render .
 ```
 
+The build takes a few minutes and downloads about 1 GB. The image itself takes a little over 1 GB on disk.
+
 Then start it:
 
 ```sh
