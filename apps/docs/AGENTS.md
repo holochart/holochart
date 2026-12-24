@@ -32,15 +32,16 @@ A finished feature on `roadmap.md` moves out of the plans there.
 
 Run them from the repository root; `docs` stands for `pnpm --filter @mk7s/holochart-docs`.
 
-| You changed                                          | Run                                                                           |
-| ---------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Any page                                             | `docs lint:pages`, then `docs gen:sources` and `docs quality`                 |
-| A TypeScript or Vue file of the site                 | `docs typecheck`, `pnpm test tests/docs`, and look at it with `pnpm run docs` |
-| The attribute schema                                 | `docs gen:reference`, `docs gen:compat`; commit `reference/plotly-compat.md`  |
-| Color scales, marker symbols, map projections        | `docs gen:galleries`; commit the pages it changes                             |
-| `llms-index.md`, `agent-skill.md`                    | `node apps/docs/scripts/gen-agent-rules.ts`; commit the skill                 |
-| An example's title, description, tags or look        | `pnpm gallery -g <id>`; commit the thumbnail and the manifest                 |
-| `examples/notebooks/*.py`, or the quickstart starter | `docs gen:notebooks` or `docs gen:quickstarts`                                |
+| You changed                                          | Run                                                                                     |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Any page                                             | `docs lint:pages`, then `docs gen:sources` and `docs quality`                           |
+| A TypeScript or Vue file of the site                 | `docs typecheck`, `pnpm test tests/docs`, and look at it with `pnpm run docs`           |
+| The attribute schema                                 | `docs gen:reference`, `docs gen:compat`; commit `reference/plotly-compat.md`            |
+| Color scales, marker symbols, map projections        | `docs gen:galleries`; commit the pages it changes                                       |
+| `llms-index.md`, `agent-skill.md`                    | `node apps/docs/scripts/gen-agent-rules.ts`; commit the skill                           |
+| An example's title, description, tags or look        | `pnpm gallery -g <id>`; commit the thumbnail and the manifest                           |
+| `release-state.ts`, after a release                  | `docs gen:release`; see [releasing.md](../../docs/release/releasing.md#update-the-docs) |
+| `examples/notebooks/*.py`, or the quickstart starter | `docs gen:notebooks` or `docs gen:quickstarts`                                          |
 
 `docs lint:pages` and `docs quality` take seconds. A full `docs build` takes minutes and up to 12 GB
 of memory, so leave it to CI unless you changed the build.

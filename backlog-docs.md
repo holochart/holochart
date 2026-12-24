@@ -22,8 +22,7 @@ that commit. The live site was only checked for its home page and `llms.txt`.
 ## Order of work
 
 1. **Deploy:** REL-7 (in backlog.md).
-2. **Keep it that way:** KEEP-3.
-3. The rest by priority.
+2. The rest by priority.
 
 ## Docs work that stays in backlog.md
 
