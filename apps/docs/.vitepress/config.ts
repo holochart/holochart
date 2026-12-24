@@ -9,6 +9,7 @@
  * - Generated sections (attribute reference, API reference) are produced by `pnpm run gen`, which
  *   runs automatically before `dev` and `build`.
  */
+import { execFileSync } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,6 +28,7 @@ import { sidebarAccessibilityPlugin } from './plugins/sidebar-accessibility.ts';
 import { viewerAssets } from './plugins/viewer-assets.ts';
 import { siteChrome } from './plugins/site-chrome.ts';
 import { cloudflareHeaders } from './plugins/cloudflare-headers.ts';
+import { NOTES } from './notes.ts';
 
 const DOCS_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const REPO_ROOT = path.resolve(DOCS_ROOT, '../..');
@@ -72,6 +74,15 @@ const markdown: MarkdownOptions = {
   theme: { light: 'github-light', dark: holochartCodeTheme },
 };
 
+/** The commit being built, so the deployed copy can be compared with `main`. */
+function sourceCommit(): string | null {
+  try {
+    return execFileSync('git', ['rev-parse', 'HEAD'], { cwd: REPO_ROOT, encoding: 'utf8' }).trim();
+  } catch {
+    return null; // Built from an archive without git.
+  }
+}
+
 export default defineConfig({
   lang: 'en-US',
   title: 'Holochart',
@@ -87,7 +98,7 @@ export default defineConfig({
   // the build heap when the generated API reference and gallery are both present.
   buildConcurrency: 8,
   // Agent worktrees (.claude/worktrees, see AGENTS.md) are whole checkouts, never pages of this site.
-  srcExclude: ['README.md', '**/_*.md', '**/.claude/**'],
+  srcExclude: [...NOTES, '**/_*.md', '**/.claude/**'],
   // Generated attribute pages live in reference/attributes/ (gitignored) but are served at
   // /reference/<name>, e.g. /reference/scatter#marker.line.width (plan E19.3).
   rewrites: { 'reference/attributes/:page': 'reference/:page' },
@@ -240,6 +251,11 @@ export default defineConfig({
     await chrome.stage(siteConfig.outDir);
     await parquet.stage(siteConfig.outDir);
     await writeFile(path.join(siteConfig.outDir, '_headers'), cloudflareHeaders(base));
+    // Read by `check:live` on the deployed site.
+    await writeFile(
+      path.join(siteConfig.outDir, 'version.json'),
+      `${JSON.stringify({ commit: sourceCommit() })}\n`,
+    );
     // V3-AG1: llms.txt, llms-full.txt and every page as Markdown beside its HTML.
     const llms = buildLlms({ docsRoot: DOCS_ROOT, repoRoot: REPO_ROOT, base, origin: SITE_ORIGIN });
     if (llms.fullTokens > FULL_TOKEN_BUDGET)

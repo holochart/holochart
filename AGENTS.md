@@ -65,6 +65,7 @@ What triggers what, if you'd rather pick by hand (full list:
 | `packages/holochart` entries or the IIFE                      | `pnpm test:bundle`                                                 |
 | `package.json` of a published package                         | `pnpm lint:package`, `pnpm test:package`                           |
 | The attribute schema                                          | `pnpm --filter @mk7s/holochart-schema-gen gen`, `pnpm lint:config` |
+| The schema, colorscales or marker symbols                     | `pnpm --filter @mk7s/holochart-docs gen:compat`, `gen:galleries`   |
 | Docs pages                                                    | `pnpm --filter @mk7s/holochart-docs lint:pages`                    |
 | `packages/holochart-py`                                       | `pytest` in that package (see its `AGENTS.md`)                     |
 | Everything, before a PR                                       | `pnpm format:check` too: CI runs it                                |
@@ -171,6 +172,7 @@ worktree's files never show up in another checkout's checks or searches.
 
 - `pnpm verify` is green and you ran the browser suites it printed.
 - A changeset, updated API reports and baselines are committed with the change if it needs them.
+- The docs say what is now true: see [Docs to touch](apps/docs/AGENTS.md#docs-to-touch).
 - The story in [backlog.md](backlog.md) or [backlog-docs.md](backlog-docs.md) is deleted if it is
   finished, or cut down to what is left.
 - Commit messages and PR titles follow [Conventional Commits](CONTRIBUTING.md#branching-and-commits).

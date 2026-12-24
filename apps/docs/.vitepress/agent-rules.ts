@@ -16,6 +16,7 @@
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { stripClaimMarkers } from '../scripts/plotly-compat/support-claims.ts';
 
 /** The skill's name and the one line clients match requests against. */
 export const SKILL_NAME = 'holochart';
@@ -63,7 +64,10 @@ export function issueCodes(errors: string): string {
 export function agentBody(docsRoot: string, docs: string): string {
   const read = (file: string): string => readFileSync(path.join(docsRoot, file), 'utf8');
   const fill: Record<string, string> = {
-    facts: keyFacts(read('.vitepress/llms-index.md')).replaceAll('{{site}}', docs),
+    facts: stripClaimMarkers(keyFacts(read('.vitepress/llms-index.md'))).replaceAll(
+      '{{site}}',
+      docs,
+    ),
     issues: issueCodes(read('reference/errors.md')),
     docs,
   };

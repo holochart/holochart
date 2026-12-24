@@ -17,6 +17,7 @@ import type {
 import { exampleAnchor } from '../example-anchor.ts';
 import { chartFamilies, type ChartFamily } from '../../../../../examples/_lib/families.ts';
 import type { ExampleClassification } from '../../../../../examples/_lib/catalog.ts';
+import { NOTES } from '../../notes.ts';
 
 /** One thumbnail entry, as written by `tools/gallery-gen/manifest.ts` (`GalleryEntry`). */
 export interface GalleryExample extends ExampleClassification {
@@ -61,7 +62,7 @@ function isContentPage(rel: string): boolean {
     !rel.startsWith('reference/attributes/') &&
     !rel.startsWith('public/') &&
     !path.basename(rel).startsWith('_') &&
-    rel !== 'README.md'
+    !NOTES.includes(rel)
   );
 }
 
