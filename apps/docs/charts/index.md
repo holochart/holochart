@@ -125,7 +125,8 @@ the differences from Plotly.
 Projected maps were built ahead of their milestone: the geo subplot, `scattergeo` and
 `choropleth` are available. They are in `@mk7s/holochart-traces-geo`, which the full bundle
 leaves out, so a page with a map adds `import '@mk7s/holochart/geo'`: see
-[Maps](/fundamentals/maps#adding-the-package). The 3D globe is built too; tile maps are planned.
+[Maps](/fundamentals/maps#adding-the-package). The 3D globe is built too.
+Tile maps are a second add-on, `import '@mk7s/holochart/map'`.
 
 | Chart                                                                   | Trace type(s)                         | Milestone |
 | ----------------------------------------------------------------------- | ------------------------------------- | --------- |
@@ -135,8 +136,8 @@ leaves out, so a page with a map adds `import '@mk7s/holochart/geo'`: see
 | [Choropleth](/charts/maps/choropleth)                                   | `choropleth`                          | M8        |
 | [Projections & Geo Subplots](/fundamentals/maps)                        | `layout.geo`                          | M8        |
 | [3D Globe](/fundamentals/maps#the-3d-globe)                             | `scattergeo`, `choropleth` on a globe | M8        |
-| Tile maps                                                               | `scattermap`, `choroplethmap`         | M8        |
-| Density map                                                             | `densitymap`                          | M8        |
+| [Tile maps](/guides/tile-maps)                                          | `scattermap`, `choroplethmap`         | M8        |
+| [Density map](/guides/tile-maps)                                        | `densitymap`                          | M8        |
 
 ## Network graphs
 
