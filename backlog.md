@@ -472,7 +472,6 @@ failing it ([ci-benchmarks.md](docs/perf/ci-benchmarks.md)). What is left:
 
 - Watch it on hosted runners. If it stays steady, narrow the 20% budget of `histogram2d.calc.100k`
   back to 10% (ledger in `tools/bench/src/ci/policy.ts`).
-- Look into the playground's layout shift (0.737 in one run).
 
 ### PERF-5 — Later, after measuring
 
