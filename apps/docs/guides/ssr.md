@@ -39,6 +39,8 @@ hook, or an event handler. For files generated on the server, use the separate N
 
 ## Export files from Node.js
 
+<Since version="0.1.0-alpha.1" />
+
 `@mk7s/holochart-export` runs the browser exporters in headless Chromium. It returns file bytes
 without requiring a display or adding Chromium to your web app. Install it in a Node 22 or later
 project, then install the Chromium version used by Playwright.

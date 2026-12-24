@@ -41,7 +41,14 @@ def _column_array(value: Any) -> Any:
     if np is None:
         return None
     if isinstance(value, np.ndarray):
-        return value
+        if isinstance(value, np.ma.MaskedArray) and np.ma.is_masked(value):
+            # Masked values are gaps. Their data is whatever the array held before masking.
+            if value.dtype.kind in "iuf":
+                return value.astype("f8").filled(np.nan)
+            if value.dtype.kind == "M":
+                return value.filled(np.datetime64("NaT", "D"))
+            return np.array(value.tolist(), dtype=object)
+        return np.asarray(value)
     module = type(value).__module__.split(".")[0]
     if module in ("pandas", "polars", "pyarrow", "narwhals"):
         try:
@@ -88,7 +95,8 @@ def typed_spec(array: Any, buffer_ref: BufferRef | None = None) -> FigureState |
     if array.dtype.byteorder == ">" or (array.dtype.byteorder == "=" and not _LITTLE):
         array = array.astype(array.dtype.newbyteorder("<"))
     array = np.ascontiguousarray(array)
-    data = memoryview(array).cast("B")
+    # A view with a zero in its shape (no rows, or no columns) can't be cast.
+    data = memoryview(array).cast("B") if array.size else memoryview(b"")
     spec: dict[str, Any] = {"dtype": code}
     if buffer_ref is None:
         spec["bdata"] = data
@@ -198,6 +206,8 @@ def encode(value: Any, buffer_ref: BufferRef | None = None) -> Any:
         if spec is not None:
             return spec
         np = _numpy()
+        if array.ndim == 0:
+            return _scalar(array[()])
         if np is not None and array.dtype.kind == "M":
             return [None if str(v) == "NaT" else str(v) for v in np.datetime_as_string(array)]
         return [encode(item, buffer_ref) for item in array.tolist()]

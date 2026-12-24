@@ -70,7 +70,7 @@ rest of the API work on it as on any figure.
 
 Express only builds figures. Drawing them needs their trace types and components registered. The
 `@mk7s/holochart` ESM bundle registers the built-in traces and carries the `express` namespace.
-In the smaller script-tag build, await `Holochart.preload(['express'])` before using
+In the smaller script-tag build <Since inline version="0.1.0-alpha.1" />, await `Holochart.preload(['express'])` before using
 `Holochart.express`. The all-in-one script has it immediately.
 
 ```ts

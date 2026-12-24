@@ -58,7 +58,7 @@ describe('planVerify', () => {
   it('narrows the visual suite to the families and examples touched', () => {
     expect(
       commands(['packages/traces-stats/src/histogram/calc.ts', 'examples/box/notched.ts']),
-    ).toContain(`pnpm test:visual -g '^box/notched$|histogram'`);
+    ).toContain(`pnpm test:visual -g ' box/notched$|histogram'`);
     // Tests and helpers draw nothing.
     expect(commands(['packages/traces-stats/src/histogram/calc.bins.test.ts'])).toEqual([]);
     expect(commands(['examples/_lib/rng.ts'])).toContain('pnpm test:visual');
