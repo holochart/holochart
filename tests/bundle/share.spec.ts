@@ -217,8 +217,12 @@ for (const [example, { layoutKey, type }] of Object.entries(interactiveGallery))
       [418, 300],
     ];
     await drag(page, from, to);
+    // The software renderer draws every step of a globe's drag. On a busy machine the page has
+    // answered nothing for over 5 s after it.
     await expect
-      .poll(() => page.evaluate((key) => window.shareTest.chart.layout[key], layoutKey))
+      .poll(() => page.evaluate((key) => window.shareTest.chart.layout[key], layoutKey), {
+        timeout: 15_000,
+      })
       .not.toEqual(before);
     const { payload } = await roundTrip(page);
     const data = payload.figure?.data;
