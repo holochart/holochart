@@ -413,14 +413,11 @@ pilots were mixed; don't repeat them. Also try `compileAsync` (gained 10 ms in a
 
 **P1 · S · agent** · Was: PL-M1, PL-M3
 
-The calc and layout check now measures in turns and repeats a case before failing it
-([ci-benchmarks.md](docs/perf/ci-benchmarks.md#why-pages-and-not-samples)). What is left:
+The calc and layout check and the page load check now measure in turns and repeat a case before
+failing it ([ci-benchmarks.md](docs/perf/ci-benchmarks.md)). What is left:
 
 - Watch it on hosted runners. If it stays steady, narrow the 20% budget of `histogram2d.calc.100k`
   back to 10% (ledger in `tools/bench/src/ci/policy.ts`).
-- The page load gate may be noisy too: two identical builds differed by 84 to 169 ms against a limit
-  of 50 ms plus 10%. If `page load (SwiftShader)` fails on noise again, compare CPU profiles of base
-  and head first (`--cpu-profile script.line.desktop.first`).
 - Look into the playground's layout shift (0.737 in one run).
 
 ### PERF-5 — Later, after measuring
