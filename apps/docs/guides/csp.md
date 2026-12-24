@@ -193,6 +193,10 @@ Allow the MapLibre worker in `worker-src` with `'self'` for a worker you serve f
 origin, or `blob:` for a build that creates the worker from a blob.
 [MapLibre CSP directives](https://maplibre.org/maplibre-gl-js/docs/#csp-directives)
 
+The script-tag build imports MapLibre from the `maplibre` folder next to the script and adds its
+stylesheet as a `<link>`. Served from your own origin, `'self'` in `script-src`, `style-src` and
+`worker-src` covers them.
+
 Untrusted figures use the blank style and skip raster and URL-backed layout layers.
 [Tile maps](./tile-maps)
 
@@ -211,6 +215,11 @@ worker-src 'self' blob:;
 A policy without `worker-src` needs nothing more when `script-src` or `default-src` has
 `'self'`: browsers fall back to it. The [policy above](#a-working-policy) sets
 `worker-src blob:` alone. Add `'self'` to allow the graph workers.
+
+The script-tag build has the same two files in the `graph` folder next to
+`holochart.iife.min.js`, and `'self'` covers them when you serve the scripts from your own origin.
+Loaded from a CDN they cannot start, because browsers only start a worker from the page's own
+origin. Large layouts then run on the main thread, with one warning in the console.
 
 If a worker cannot start, the console explains why and the work falls back to short
 slices on the main thread. This can happen when the policy blocks a file, the bundler

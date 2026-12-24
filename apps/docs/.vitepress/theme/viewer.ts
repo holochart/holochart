@@ -37,6 +37,7 @@ const THREE_TYPES = new Set([
   'streamtube',
   'isosurface',
   'volume',
+  'graph3d',
 ]);
 
 const GEO_TYPES = new Set(['scattergeo', 'choropleth']);

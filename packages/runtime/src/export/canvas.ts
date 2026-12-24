@@ -1,23 +1,14 @@
 import type { ExportChart, ExportPainter } from './types.ts';
 
-declare const __HOLOCHART_CLASSIC_EXPORT__: boolean;
-
-/** Tile maps and their underlays use the ESM build. */
-export const exportUnderlays = typeof __HOLOCHART_CLASSIC_EXPORT__ === 'undefined';
-
 export function checkDrawingBuffer(root: ExportChart['three']['root']): void {
   const canvas = root.canvas;
   const gl = root.renderer.getContext?.() as
     | { readonly drawingBufferWidth?: number; readonly drawingBufferHeight?: number }
     | null
     | undefined;
-  const width = gl?.drawingBufferWidth;
-  const height = gl?.drawingBufferHeight;
-  if (
-    typeof width === 'number' &&
-    typeof height === 'number' &&
-    (width < canvas.width || height < canvas.height)
-  ) {
+  // A renderer without a drawing buffer (the CPU one) has no such limit.
+  const { drawingBufferWidth: width = Infinity, drawingBufferHeight: height = Infinity } = gl ?? {};
+  if (width < canvas.width || height < canvas.height) {
     throw new RangeError(
       `toImage: ${canvas.width}×${canvas.height} px is larger than this GPU can draw ` +
         `(${width}×${height}); lower width, height or scale`,
@@ -44,16 +35,14 @@ export async function composite(
   if (!g) throw new Error('toImage: this browser cannot draw a 2D canvas');
   const k = frame.width / width;
   if (!layersOnly) {
+    // First: the next task may no longer read the frame.
     g.drawImage(frame, 0, 0);
-    if (exportUnderlays) {
-      const underlays = painters.filter((painter) => painter.underlay);
-      if (underlays.length) {
-        const behind = await composite(document, frame, width, underlays, true);
-        g.globalCompositeOperation = 'destination-over';
-        g.drawImage(behind, 0, 0);
-        g.globalCompositeOperation = 'source-over';
-        painters = painters.filter((painter) => !painter.underlay);
-      }
+    const underlays = painters.filter((painter) => painter.underlay);
+    if (underlays.length) {
+      const behind = await composite(document, frame, width, underlays, true);
+      behind.getContext('2d')!.drawImage(out, 0, 0);
+      const overlays = painters.filter((painter) => !painter.underlay);
+      return composite(document, behind, width, overlays);
     }
   }
   for (const { rect, paint } of painters) {
@@ -62,11 +51,8 @@ export async function composite(
     g.beginPath();
     g.rect(rect.x, rect.y, rect.width, rect.height);
     g.clip();
-    try {
-      await paint(g, rect);
-    } finally {
-      g.restore();
-    }
+    await paint(g, rect);
+    g.restore();
   }
   return out;
 }

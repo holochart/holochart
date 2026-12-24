@@ -338,8 +338,19 @@ chart code, from the same version. The all-in-one script already includes it.
 ```
 
 The script-tag build bundles its own three.js; use the npm packages with a bundler when your
-application needs to share three.js objects with Holochart. It does not include maps or network
-graphs.
+application needs to share three.js objects with Holochart.
+
+Maps and network graphs work too, each from its own files next to the core script:
+
+| Charts                                             | What to load                                                                       |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `graph`, `chord`, `decisiontree`                   | Nothing: the core loads `holochart-graph.iife.min.js` when a figure needs it       |
+| `graph3d`                                          | `holochart-3d.iife.min.js` after the core, which then loads the graph part itself  |
+| Tile maps such as `scattermap` and `choroplethmap` | Nothing: the core loads `holochart-map.iife.min.js`, and MapLibre from `maplibre/` |
+| `scattergeo` and `choropleth`                      | `holochart-geo.iife.min.js` after the core                                         |
+
+The on-demand graph and tile-map scripts are newer than `0.1.0-alpha.0`. The all-in-one script
+includes the geographic maps, but not network graphs or tile maps.
 
 ### Host the scripts yourself
 

@@ -2,7 +2,7 @@ import type { FigureInput } from '@mk7s/holochart-core';
 import { encodeBase64 } from './binary.ts';
 import { checkDrawingBuffer, composite } from './canvas.ts';
 import { addRasterMetadata } from './raster-metadata.ts';
-import type { ExportChart, ExportSource } from './types.ts';
+import type { ExportSource } from './types.ts';
 
 /** Draw the static figure and insert its description into the encoded image container. */
 export async function renderRaster(
@@ -17,9 +17,8 @@ export async function renderRaster(
 ): Promise<string> {
   const host = source.document.createElement('div');
   host.style.cssText = `width:${width}px;height:${height}px;`;
-  let chart: ExportChart | undefined;
+  const chart = source.create(host, figure, scale);
   try {
-    chart = source.create(host, figure, scale);
     await chart.ready;
     const painters = chart.painters?.() ?? [];
     const root = chart.three.root;
@@ -43,6 +42,6 @@ export async function renderRaster(
     }
     return imageDataOnly ? url.slice(prefix.length) : url;
   } finally {
-    chart?.destroy();
+    chart.destroy();
   }
 }

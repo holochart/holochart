@@ -23,6 +23,8 @@ import { basicScriptWorkerPlugin } from '../../scripts/build/basic-script-worker
 import { statsScriptWorkerPlugin } from '../../scripts/build/stats-script-worker.ts';
 import { financeScriptStreamPlugin } from '../../scripts/build/finance-script-stream.ts';
 import { financeScriptViewPlugin } from '../../scripts/build/finance-script-view.ts';
+import { graphScriptWorkersPlugin } from '../../scripts/build/graph-script-workers.ts';
+import { mapScriptAssetsPlugin } from '../../scripts/build/map-script-assets.ts';
 import { scriptAssetBasePlugin } from '../../scripts/build/script-asset-base.ts';
 import { classicFeatureLoaderPlugin } from '../../scripts/build/classic-feature-loader.ts';
 import { classicCompressPlugin } from '../../scripts/build/classic-compress.ts';
@@ -173,7 +175,6 @@ const SOURCE_CONDITIONS = {
 };
 /** The package version, checked by the 3D add-on against the main script's (`iife/host.ts`). */
 const VERSION_DEFINE = { __HOLOCHART_VERSION__: JSON.stringify(pkg.version) };
-const CLASSIC_EXPORT_DEFINE = { __HOLOCHART_CLASSIC_EXPORT__: 'true' };
 
 /**
  * The ESM entries: the full bundle and the family subpaths written by hand, then `/core` and one
@@ -228,6 +229,10 @@ const ESM_ENTRIES: Record<string, string> = {
  * - `dist/holochart-geo.iife.min.js`: the geo add-on (`src/iife-geo.ts`, ADR-026), loaded after the
  *   main script like the 3D one: the geo package with its lazy code and the 1:110m basemap. The
  *   1:50m data is two files next to it, `dist/holochart-geo-{base,extras}-50m.json`.
+ * - `dist/holochart-{stats,sci,hier,finance,express,graph,graph3d,map}.iife.min.js`: the chart
+ *   families the main script loads when a figure needs one. The graph script's workers are in
+ *   `dist/graph/`; MapLibre, its worker and stylesheet are in `dist/maplibre/`, and the map's Maki
+ *   icons in `dist/holochart-map-icons.js`, each fetched on first use.
  *
  * The IIFE sourcemaps map to file names and lines but leave out `sourcesContent` (10 MB of
  * TypeScript sources, most of the package's unpacked size); the ESM build's maps keep theirs.
@@ -290,7 +295,7 @@ export default defineConfig([
     clean: false,
     outputOptions: { entryFileNames: '[name].iife.min.js', sourcemapExcludeSources: true },
     deps: { alwaysBundle: [/.*/], onlyBundle: false },
-    define: { ...VERSION_DEFINE, ...CLASSIC_EXPORT_DEFINE },
+    define: VERSION_DEFINE,
     plugins: [
       ...productionPlugins(),
       scriptFontFilesPlugin(),
@@ -407,8 +412,11 @@ export default defineConfig([
     minify: true,
     dts: false,
     clean: false,
-    outputOptions: { entryFileNames: '[name].iife.min.js' },
-    define: CLASSIC_EXPORT_DEFINE,
+    outputOptions: {
+      entryFileNames: '[name].iife.min.js',
+      // Nothing reads the global's module tag.
+      generatedCode: { symbols: false },
+    },
     plugins: [
       ...productionPlugins(),
       classicCompressPlugin('holochart-raster.iife.min.js', { sourcemap: false }),
@@ -472,7 +480,6 @@ export default defineConfig([
     minify: true,
     dts: false,
     clean: false,
-    define: CLASSIC_EXPORT_DEFINE,
     deps: { alwaysBundle: [/^@mk7s\/holochart-render(?:\/line-geometry)?$/] },
     plugins: [svgScriptRendererPlugin()],
   },
@@ -627,6 +634,15 @@ export default defineConfig([
     ],
     inputOptions: SOURCE_CONDITIONS,
   },
+  {
+    entry: { 'holochart-map-icons': '../traces-map/src/maki-icons.ts' },
+    format: 'esm',
+    platform: 'browser',
+    target: 'es2022',
+    minify: true,
+    dts: false,
+    clean: false,
+  },
   ...CLASSIC_FAMILIES.map((family) => {
     const name = `holochart-${family}`;
     const entry = `src/iife/${family}.ts`;
@@ -635,7 +651,9 @@ export default defineConfig([
     const dependencyCheck =
       family === 'sci'
         ? 'if(typeof HolochartStats!=="object"||!HolochartStats.library)throw new Error("[holochart] Load holochart-stats.iife.min.js before the scientific add-on, or use Holochart.preload.");'
-        : '';
+        : family === 'graph3d'
+          ? 'if(!Holochart.__iife.trace3d)throw new Error("[holochart] graph3d needs holochart-3d.iife.min.js loaded before it is drawn.");'
+          : '';
     return {
       entry: { [name]: entry },
       format: 'iife' as const,
@@ -660,6 +678,8 @@ export default defineConfig([
         scriptTraceKeyboardPlugin(true),
         scriptAssetBasePlugin(true),
         ...(family === 'stats' ? [statsScriptWorkerPlugin()] : []),
+        ...(family === 'graph' ? [graphScriptWorkersPlugin()] : []),
+        ...(family === 'map' ? [mapScriptAssetsPlugin()] : []),
         ...(family === 'finance' ? [financeScriptStreamPlugin(), financeScriptViewPlugin()] : []),
         iifeFamilyAddonPlugin(family, {
           threeModule: source('./src/iife/three.ts'),
@@ -667,7 +687,17 @@ export default defineConfig([
           globalModules: GLOBAL_MODULES,
           globals,
           ...(family === 'sci' && {
-            extraModules: { '@mk7s/holochart-traces-stats': source('./src/iife/stats-shared.ts') },
+            extraModules: {
+              '@mk7s/holochart-traces-stats': [source('./src/iife/stats-shared.ts')],
+            },
+          }),
+          ...(family === 'graph3d' && {
+            extraModules: {
+              '@mk7s/holochart-traces-3d': [
+                source('./src/exports-3d.ts'),
+                source('./src/iife/scene-shared.ts'),
+              ],
+            },
           }),
         }),
       ],
