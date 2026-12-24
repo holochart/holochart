@@ -2084,6 +2084,14 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     cause:
       'SPLIT-6 loads the modebar and annotation views on demand, which takes them out of /core too. Measured 235.84 to 226.31 kB.',
   },
+  {
+    id: 'render-line-append',
+    from: 'new',
+    to: '1.5 kB',
+    date: '2026-12-24',
+    cause:
+      'PERF-2 appends price bars to a drawn line. Its own render subpath keeps the code in the finance chunks and out of the classic core script, which carries everything the render entry exports.',
+  },
 ];
 
 /** Fewest characters a cause can have and still say what grew. */

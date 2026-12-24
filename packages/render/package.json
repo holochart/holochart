@@ -40,6 +40,12 @@
       "import": "./dist/geometry.js",
       "default": "./dist/geometry.js"
     },
+    "./line-append": {
+      "source": "./src/line-append.ts",
+      "types": "./dist/line-append.d.ts",
+      "import": "./dist/line-append.js",
+      "default": "./dist/line-append.js"
+    },
     "./line-geometry": {
       "source": "./src/line-geometry.ts",
       "types": "./dist/line-geometry.d.ts",
@@ -104,6 +110,11 @@
         "types": "./dist/geometry.d.ts",
         "import": "./dist/geometry.js",
         "default": "./dist/geometry.js"
+      },
+      "./line-append": {
+        "types": "./dist/line-append.d.ts",
+        "import": "./dist/line-append.js",
+        "default": "./dist/line-append.js"
       },
       "./line-geometry": {
         "types": "./dist/line-geometry.d.ts",

@@ -136,6 +136,8 @@ export default defineConfig([
   { ...main, entry: { 'line-geometry': 'src/line-geometry.ts' } },
   // Its own copies of the line stream helpers, for the same reason: loaded on the first append.
   { ...main, entry: { 'line-splice': 'src/line-splice.ts' } },
+  // Its own copies of the line stream helpers, for the same reason: only price bars load it.
+  { ...main, entry: { 'line-append': 'src/line-append.ts' } },
   lazyChunk('fill-lazy', 'src/primitives/fill-lazy.ts', FILL_LAZY, FILL_MODULE),
   {
     ...pickerLazy,

@@ -70,7 +70,7 @@ export default defineConfig([
         },
         load(id: string) {
           if (id === 'price-view-render')
-            return 'export const { LinePrimitive, appendPolylines, createRectPrimitive } = globalThis.Holochart.render;';
+            return 'export const { LinePrimitive, createRectPrimitive } = globalThis.Holochart.render;';
           if (id === 'price-view-core') return 'export const { toRGBA } = globalThis.Holochart;';
         },
       },

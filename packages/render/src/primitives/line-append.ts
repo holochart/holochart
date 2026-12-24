@@ -4,7 +4,8 @@
  *
  * `spliceLine` streams a single polyline with one style; this is for many separate ones
  * (`starts`) with per-point colors and widths. It is a function next to the class, reading its
- * private state, so that charts which never append polylines don't ship it.
+ * private state, and an export of the optional `line-append` entry, so that charts which never append
+ * polylines don't ship it (the classic core script holds everything `index.ts` exports).
  */
 import type { InstancedInterleavedBuffer } from 'three';
 import {

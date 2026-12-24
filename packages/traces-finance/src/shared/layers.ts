@@ -5,12 +5,12 @@
  * selection re-uploads colors and widths only; zoom and pan only set the transform.
  */
 import {
-  appendPolylines,
   LinePrimitive,
   type DataTransform,
   type LineDash,
   type RGBA,
 } from '@mk7s/holochart-render';
+import { appendPolylines } from '@mk7s/holochart-render/line-append';
 import type { TracePlotContext, TraceUpdatePlan } from '@mk7s/holochart-runtime';
 import type { PriceCalc } from './calc.ts';
 import { sameSlot } from './slot.ts';
