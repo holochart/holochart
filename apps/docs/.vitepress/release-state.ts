@@ -1,3 +1,5 @@
+import { compareVersionsDesc, parseVersion } from './versions.ts';
+
 /**
  * Public install availability, maintained independently for npm and PyPI.
  * Change an artifact to published only after publication; enable its quick path only after
@@ -53,4 +55,47 @@ export function installStatus(artifact: ArtifactState): string {
   if (!registryInstallCommand(artifact))
     return `${artifact.registry}: release awaiting install verification`;
   return `${artifact.registry}: ${artifact.version} available`;
+}
+
+/** The npm version the install commands give readers, or `undefined` before the first release. */
+export function publishedVersion(artifact: ArtifactState = releaseState.npm): string | undefined {
+  return artifact.status === 'published' ? artifact.version : undefined;
+}
+
+/** Whether readers can install a feature that first ships in version `since`. */
+export function isPublished(since: string, published = publishedVersion()): boolean {
+  if (!parseVersion(since)) throw new Error(`"${since}" is not a version.`);
+  return published !== undefined && compareVersionsDesc(published, since) <= 0;
+}
+
+/** The label on a feature the published version lacks; `undefined` once it can be installed. */
+export function sinceLabel(since: string, published = publishedVersion()): string | undefined {
+  if (isPublished(since, published)) return undefined;
+  return published === undefined
+    ? `Ships in ${since}.`
+    : `Ships in ${since}, not in the published ${published}.`;
+}
+
+/** What the site describes beyond the published version. */
+export interface UnpublishedDocs {
+  published: string;
+  /** The newest section of the changelog page, e.g. `#unreleased`. */
+  anchor: string;
+}
+
+/**
+ * Compare the generated changelog with the published version. Its newest section is "Unreleased"
+ * while changes wait for a release, then the new version until `releaseState` names it. Returns
+ * `undefined` when the docs describe what readers install.
+ */
+export function unpublishedDocs(
+  changelog: string,
+  published = publishedVersion(),
+): UnpublishedDocs | undefined {
+  const newest = /^## (\S+)\s*$/m.exec(changelog)?.[1];
+  if (!newest || !published) return undefined;
+  if (newest === 'Unreleased') return { published, anchor: '#unreleased' };
+  if (isPublished(newest, published)) return undefined;
+  // VitePress's heading anchor for a version: `0.1.0-alpha.1` is `_0-1-0-alpha-1`.
+  return { published, anchor: `#_${newest.replace(/[.+-]+/g, '-')}` };
 }

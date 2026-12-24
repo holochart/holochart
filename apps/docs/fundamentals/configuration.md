@@ -134,6 +134,8 @@ case. In a 3D scene, a double-click returns the camera to its first view unless 
 `editable: true` enables every edit below. Set an individual flag under `edits` to `true`
 to enable it on its own, or to `false` to opt out while `editable` is on.
 
+Only `annotationPosition`, `annotationTail` and `shapePosition` were available before 0.1.0-alpha.1.
+
 | `edits` key          | What users can do                                                                                              |
 | -------------------- | -------------------------------------------------------------------------------------------------------------- |
 | `annotationPosition` | Drag the text of an annotation without an arrow, or the head of an arrow, to move the annotation's `x` and `y` |
@@ -372,6 +374,8 @@ for (const issue of issues) console.warn(`${issue.path}: ${issue.message}`);
 rejects.
 
 ## Debugging updates
+
+<Since version="0.1.0-alpha.1" />
 
 Set `config.debug: true` to log requested attribute update plans, the batched pipeline plan and
 phase timings to `console.debug`. Timing code loads on demand for ESM bundles. Timings are

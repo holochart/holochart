@@ -4,6 +4,8 @@
  * Every page:
  * - has frontmatter with `title` and `status: stub | draft | complete`; stubs name a `milestone`.
  * - only embeds examples that exist (`<Example id="…" />` → `examples/<id>.ts`).
+ * - only marks features with versions that exist or are still to come (`since: 0.1.0-alpha.1` in
+ *   frontmatter for a page, `<Since version="0.1.0-alpha.1" />` under a heading for a section).
  * - never embeds an internal example (`_dev/…`, `_spikes/…`): those are fixtures of the test
  *   suites, kept out of the published docs and the gallery.
  *
@@ -23,6 +25,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import type { DefaultTheme } from 'vitepress';
+import { compareVersionsDesc, parseVersion } from '../.vitepress/versions.ts';
 import { buildSidebar, nav } from '../.vitepress/sidebar.ts';
 
 const DOCS_ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -190,6 +193,48 @@ export function isChartPage(file: string): boolean {
   return /^charts\/.+\.md$/.test(file) && !/(^|\/)(index|_[^/]*)\.md$/.test(file);
 }
 
+/** Versions a page says something ships in: `since` in frontmatter and `<Since version="…" />`. */
+export function sinceVersions(page: Page): string[] {
+  const inline = [...page.body.matchAll(/<Since\b([^>]*)>/g)].map(
+    (m) => /(?:^|\s)version=(["'])(.*?)\1/.exec(m[1] as string)?.[2] ?? '',
+  );
+  const whole = page.frontmatter['since'];
+  return whole === undefined ? inline : [whole, ...inline];
+}
+
+/** Released versions (from a package's `CHANGELOG.md`) and the version the package is at. */
+export interface KnownVersions {
+  released: readonly string[];
+  current: string;
+}
+
+function readVersions(): KnownVersions {
+  const dir = path.resolve(DOCS_ROOT, '../../packages/holochart');
+  const { version } = JSON.parse(readFileSync(path.join(dir, 'package.json'), 'utf8')) as {
+    version: string;
+  };
+  const changelog = readFileSync(path.join(dir, 'CHANGELOG.md'), 'utf8');
+  return {
+    current: version,
+    released: [...changelog.matchAll(/^## (\S+)\s*$/gm)].map((m) => m[1] as string),
+  };
+}
+
+/** `since` versions that were neither released nor can still be: typos and skipped versions. */
+export function lintSince(page: Page, versions: KnownVersions): Finding[] {
+  return sinceVersions(page)
+    .filter(
+      (v) =>
+        !versions.released.includes(v) &&
+        !(parseVersion(v) && compareVersionsDesc(v, versions.current) < 0),
+    )
+    .map((v) => ({
+      file: page.file,
+      level: 'error',
+      message: `\`since\` version "${v}" is neither released nor later than ${versions.current}.`,
+    }));
+}
+
 /** Lint one page. `knownExamples` is the set of existing example ids. */
 export function lintPage(page: Page, knownExamples: ReadonlySet<string>): Finding[] {
   const findings: Finding[] = [];
@@ -308,6 +353,7 @@ async function main(): Promise<void> {
   const files = (await listFiles(root)).filter((f) => f.endsWith('.md') && f !== 'README.md');
 
   const findings: Finding[] = lintNavigationStubs(root, nav, buildSidebar(root));
+  const versions = readVersions();
   const counts: Record<string, number> = {};
   let chartPages = 0;
   for (const file of files) {
@@ -315,7 +361,7 @@ async function main(): Promise<void> {
     const status = page.frontmatter['status'] ?? 'unknown';
     counts[status] = (counts[status] ?? 0) + 1;
     if (isChartPage(file)) chartPages++;
-    findings.push(...lintPage(page, known));
+    findings.push(...lintPage(page, known), ...lintSince(page, versions));
   }
 
   const strict = values.strict === true;

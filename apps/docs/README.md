@@ -67,6 +67,20 @@ version. Its output is not checked in: `changelog.md` holds the introduction and
 generated list in with `<!--@include: …-->`, so a new changeset never leaves the page stale in
 git. The pure parts are tested in `tests/docs/gen-changelog.test.ts`.
 
+### Features that aren't published yet
+
+The site describes `main`, which is usually ahead of npm. Every page says so until
+`.vitepress/release-state.ts` names the newest version in the changelog. Mark what the published
+version lacks with the version that will ship it:
+
+- a whole page: `since: 0.1.0-alpha.1` in its frontmatter;
+- a section: `<Since version="0.1.0-alpha.1" />` under its heading;
+- one attribute or table row: `<Since inline version="0.1.0-alpha.1" />`.
+
+The marks disappear by themselves once `release-state.ts` has that version. `lint:pages` rejects a
+version that was never released and can't come next. New attributes of an existing feature don't
+each need a mark: the changelog lists them.
+
 The API reference covers every published package (`PACKAGES` in `gen-api.ts`); add a new
 package there.
 

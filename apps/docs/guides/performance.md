@@ -208,6 +208,8 @@ a new array on every append.
 
 ### Stream writer
 
+<Since version="0.1.0-alpha.1" />
+
 `streamTrace(chart, traceIndex, options)` returns a writer for one trace. It does the batching
 above for you:
 
@@ -291,6 +293,8 @@ cost of a dense cloud grows with the marker size as well as the count.
   instead: see below.
 
 ### Millions of points: `marker.aggregate`
+
+<Since version="0.1.0-alpha.1" />
 
 `marker.aggregate` is a Holochart extension. With it, a scatter trace is drawn as the number of
 points under each pixel, coloured on a log scale from one point to the densest pixel in view. A
@@ -417,7 +421,7 @@ re-creates the renderer, so set them when the chart is created.
 createChart(el, { ...figure, config: { pixelRatio: 1 } });
 ```
 
-3D scenes default to `scene.motionPixelRatio: 1` while their camera changes, restoring the
+3D scenes default to `scene.motionPixelRatio: 1` <Since inline version="0.1.0-alpha.1" /> while their camera changes, restoring the
 configured resolution after 150 ms idle. This reduces fill work during orbiting, camera flights
 and auto-rotation. Set it to 0 to keep full resolution during motion, or another positive number
 to choose the cap. The cap applies to the chart's render root, including other subplots sharing

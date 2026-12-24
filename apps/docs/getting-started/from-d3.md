@@ -110,19 +110,19 @@ is decided by the figure's `layout`, and you change it by changing the figure.
 
 ## How the ideas map
 
-| In d3                                                 | In Holochart                                                                                                                          |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `selection.data(rows).join('circle')`                 | A trace: `{ type: 'scatter', mode: 'markers', x, y }`. One trace draws every point; there is no element per point.                    |
-| Enter, update, exit                                   | `chart.react(newFigure)` diffs the figure and updates only what changed. Match points across updates with `ids`.                      |
-| `d3.scaleLinear`, `scaleLog`, `scaleUtc`, `scaleBand` | Axis `type`: `'linear'`, `'log'`, `'date'`, `'category'`, plus `'symlog'`. The axis builds the scale from the data.                   |
-| `d3.axisBottom(x).ticks(5).tickFormat(…)`             | `xaxis: { nticks: 5, tickformat: '.2s' }`: the format strings are d3-format and d3-time-format strings.                               |
-| `d3.zoom()`                                           | Built in: drag to zoom or pan (`layout.dragmode`), wheel with `config.scrollZoom`, double-click to reset.                             |
-| `d3.brush()`                                          | `dragmode: 'select'` or `'lasso'`, and the `selected` event with the chosen points.                                                   |
-| `attr('fill', (d) => color(d.value))`                 | `marker: { color: values, colorscale: 'Viridis' }`, or a [style function](/fundamentals/conditional-styling#style-functions).         |
-| `d3.transition()`                                     | `layout.transition` on `react`, or frames and `animate()`. See [Transitions](/fundamentals/transitions-animation).                    |
-| `d3.forceSimulation`, `d3.tree`, `d3.pack`            | The `graph` trace (force, tree and layered layouts; add `import '@mk7s/holochart/graph'`), `treemap`, `sunburst`, `icicle`, `sankey`. |
-| `d3.geoPath(d3.geoNaturalEarth1())`                   | `layout.geo.projection.type: 'natural earth'`: the projections are d3-geo's (add `import '@mk7s/holochart/geo'`).                     |
-| Tooltip `div` and `mouseover` handlers                | Hover labels by default; `hovertemplate` with `%{y:.2f}` for the text; the `hover` event for your own.                                |
+| In d3                                                 | In Holochart                                                                                                                                                 |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `selection.data(rows).join('circle')`                 | A trace: `{ type: 'scatter', mode: 'markers', x, y }`. One trace draws every point; there is no element per point.                                           |
+| Enter, update, exit                                   | `chart.react(newFigure)` diffs the figure and updates only what changed. Match points across updates with `ids`.                                             |
+| `d3.scaleLinear`, `scaleLog`, `scaleUtc`, `scaleBand` | Axis `type`: `'linear'`, `'log'`, `'date'`, `'category'`, plus `'symlog'` <Since inline version="0.1.0-alpha.1" />. The axis builds the scale from the data. |
+| `d3.axisBottom(x).ticks(5).tickFormat(…)`             | `xaxis: { nticks: 5, tickformat: '.2s' }`: the format strings are d3-format and d3-time-format strings.                                                      |
+| `d3.zoom()`                                           | Built in: drag to zoom or pan (`layout.dragmode`), wheel with `config.scrollZoom`, double-click to reset.                                                    |
+| `d3.brush()`                                          | `dragmode: 'select'` or `'lasso'`, and the `selected` event with the chosen points.                                                                          |
+| `attr('fill', (d) => color(d.value))`                 | `marker: { color: values, colorscale: 'Viridis' }`, or a [style function](/fundamentals/conditional-styling#style-functions).                                |
+| `d3.transition()`                                     | `layout.transition` on `react`, or frames and `animate()`. See [Transitions](/fundamentals/transitions-animation).                                           |
+| `d3.forceSimulation`, `d3.tree`, `d3.pack`            | The `graph` trace (force, tree and layered layouts; add `import '@mk7s/holochart/graph'`), `treemap`, `sunburst`, `icicle`, `sankey`.                        |
+| `d3.geoPath(d3.geoNaturalEarth1())`                   | `layout.geo.projection.type: 'natural earth'`: the projections are d3-geo's (add `import '@mk7s/holochart/geo'`).                                            |
+| Tooltip `div` and `mouseover` handlers                | Hover labels by default; `hovertemplate` with `%{y:.2f}` for the text; the `hover` event for your own.                                                       |
 
 ## What you gain
 
