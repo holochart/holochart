@@ -267,7 +267,7 @@ marimo in a browser, and publishing to the real service.
 - Dash ignored `height` in a callback and lost props set while `widget.js` was loading.
 - Streamlit returned the old figure's selection together with an event on the new figure.
 
-**Filed:** PY-3 (updates sent before a view is ready). Automated host checks were already PY-2.
+**Filed:** updates sent before a view is ready (fixed since). Automated host checks were already PY-2.
 **Minor, not filed:** `range`, `set` and pandas periods raise "not JSON serializable"; a selection on
 a heatmap has points but no `selected_points`.
 
@@ -623,14 +623,6 @@ say so in the docs.
 
 **P2 · M · agent** · Was: V3-P2, V2-H4, V4-T2. Automated checks for Streamlit, Dash, marimo and Panel, theme
 tests with Bootstrap and Bokeh variables, and a Binder image.
-
-### PY-3 — Updates sent before a view is ready
-
-**P1 · S · agent** · Found in REVIEW-7. `chart.restyle(…)` or `extend_traces(…)` is lost when no
-view listens yet: before the widget is displayed, or in the same cell right after it. The script
-drops the message and Python shows no error. Keep such updates until the first draw, without
-resending a long stream. anywidget's `initialize` hook covers the time after the script has loaded;
-the time before needs a synced trait. **Done when** both orders work in JupyterLab.
 
 ---
 
