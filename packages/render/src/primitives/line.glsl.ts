@@ -19,8 +19,7 @@
  * entries with a `break` made a dashed 1M-segment line cost a quarter more than a solid one
  * (compilers unroll a constant bound and evaluate every turn).
  *
- * The shader text ships in the bundle, comments included: keep those short, and the layout and
- * the reasons here.
+ * Production builds drop the shader's comment lines and indentation (`scripts/build/shaders.ts`).
  *
  * - **Attributes**: `aPrev`, `aA`, `aB`, `aNext` are the stream vertices (xyz = RTC position, w =
  *   1 valid / 0 sentinel); `aDist` is the dash phase at A (mod period, px) and the screen length

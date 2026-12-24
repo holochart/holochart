@@ -30,6 +30,7 @@ import {
   applyViewportUniforms,
   computeOrigin,
   createPrimitiveMaterial,
+  originInView,
   createTransformUniforms,
   createViewportUniforms,
   syncViewportUniforms,
@@ -113,7 +114,7 @@ export class FillPrimitive implements Primitive<FillData> {
   private data: FillData;
   private tri: FillTriangulation;
   private origin: Vec3 = [0, 0, 0];
-  private transform: DataTransform = { ...IDENTITY_TRANSFORM };
+  private transform: DataTransform = IDENTITY_TRANSFORM;
   private geometry: BufferGeometry;
   private positionAttr: BufferAttribute;
   private colorAttr: BufferAttribute;
@@ -203,7 +204,10 @@ export class FillPrimitive implements Primitive<FillData> {
     if (patch.opacity !== undefined) this.uniforms.uOpacity.value = patch.opacity;
     if ('opacity' in patch && patch.opacity === undefined) this.uniforms.uOpacity.value = 1;
     if (geometryChanged) {
-      this.origin = computeOrigin(this.data.x, this.data.y, this.data.z);
+      this.origin = originInView(
+        computeOrigin(this.data.x, this.data.y, this.data.z),
+        this.transform,
+      );
       this.tri = triangulateFills(this.data, this.origin);
       this.writeGeometry();
       this.writeColors();
@@ -223,6 +227,11 @@ export class FillPrimitive implements Primitive<FillData> {
 
   setTransform(transform: DataTransform): void {
     this.transform = { ...transform };
+    const origin = originInView(this.origin, transform);
+    if (origin !== this.origin) {
+      this.origin = origin;
+      this.encodePositions();
+    }
     applyTransformUniforms(this.uniforms, this.transform, this.origin);
     this.context.invalidate();
   }
@@ -259,11 +268,16 @@ export class FillPrimitive implements Primitive<FillData> {
       this.indexAttr = grown.index;
       this.object.geometry = grown.geometry;
     }
-    encodeFillPositions(this.tri.positions, this.origin, this.positionAttr.array as Float32Array);
+    this.encodePositions();
     (this.indexAttr.array as Uint32Array).set(indices);
-    markRange(this.positionAttr, vertexCount * 3);
     markRange(this.indexAttr, indices.length);
     this.geometry.setDrawRange(0, indices.length);
+  }
+
+  /** Positions against the current origin. */
+  private encodePositions(): void {
+    encodeFillPositions(this.tri.positions, this.origin, this.positionAttr.array as Float32Array);
+    markRange(this.positionAttr, this.tri.vertexCount * 3);
   }
 
   private writeColors(): void {

@@ -1949,6 +1949,14 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
       'SPLIT-2 measured 32.16 kB minified plus level-9 gzip for tabular figure constructors and transforms, loaded explicitly rather than before first paint.',
   },
   {
+    id: 'render-line-splice',
+    from: 'new',
+    to: '1.5 kB',
+    date: '2026-12-24',
+    cause:
+      'PERF-5 moves the streaming edit of a drawn line out of the line primitive into an optional render subpath that scatter loads on the first append. It takes about 0.8 kB off core + scatter, basic and core + geo, which pays for exact positions at extreme zoom.',
+  },
+  {
     id: 'modebar-view-lazy',
     from: 'new',
     to: '7.1 kB',

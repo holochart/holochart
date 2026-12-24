@@ -198,14 +198,14 @@ describe('areas through createChart', () => {
     await c.ready;
     // The first streamed edit after a full draw re-lays the path out with room to grow.
     await extendTraces(container, { x: [[50]], y: [[0]] }, [0]);
-    const splice = vi.spyOn(LinePrimitive.prototype, 'splice');
+    const update = vi.spyOn(LinePrimitive.prototype, 'update');
     try {
       await extendTraces(container, { x: [[51]], y: [[1]] }, [0]);
-      // The streamed trace's line takes the incremental path.
-      expect(splice).toHaveBeenCalledTimes(1);
+      // The streamed trace's line takes the incremental path: no line gets a full update.
+      expect(update).not.toHaveBeenCalled();
       expect((c.getCalcdata(0) as ScatterCalc).length).toBe(52);
     } finally {
-      splice.mockRestore();
+      update.mockRestore();
     }
   });
 

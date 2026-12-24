@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { defineConfig } from 'tsdown';
+import { compactShaderModulesPlugin } from '../../scripts/build/shaders.ts';
 import { libraryConfig } from '../../scripts/build/tsdown-preset.ts';
 
 /** The lazily loaded fill chunk's entry (plan E21.6, `src/primitives/fill-lazy.ts`). */
@@ -70,7 +71,7 @@ function lazyChunk(
     dts: false,
     // Every build writes to dist/; tsdown cleans once for all configs before building.
     clean: false,
-    plugins: [sharedFromIndex(entry, own, shared)],
+    plugins: [compactShaderModulesPlugin(), sharedFromIndex(entry, own, shared)],
   };
 }
 
@@ -134,6 +135,8 @@ export default defineConfig([
   // Keep the CPU copies of the line shader independent from the renderer entry's chunks.
   // Applications can then tree-shake the copies on index.js and load these on first SVG export.
   { ...main, entry: { 'line-geometry': 'src/line-geometry.ts' } },
+  // Its own copies of the line stream helpers, for the same reason: loaded on the first append.
+  { ...main, entry: { 'line-splice': 'src/line-splice.ts' } },
   // Its own copies of the line stream helpers, for the same reason: only price bars load it.
   { ...main, entry: { 'line-append': 'src/line-append.ts' } },
   lazyChunk('fill-lazy', 'src/primitives/fill-lazy.ts', FILL_LAZY, FILL_MODULE),

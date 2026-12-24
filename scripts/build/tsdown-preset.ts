@@ -12,6 +12,7 @@
  */
 import ts from 'typescript';
 import { stripDescriptionsPlugin } from './strip-descriptions.ts';
+import { compactShaderModulesPlugin } from './shaders.ts';
 import { cpuSdfPlugin } from './cpu-sdf.ts';
 
 /** Options of {@link libraryConfig}. */
@@ -36,7 +37,11 @@ export function stripsDescriptions(): boolean {
 
 /** Production plugins shared by every build that ships to users (ESM and IIFE). */
 export function productionPlugins() {
-  return [cpuSdfPlugin(), ...(stripsDescriptions() ? [stripDescriptionsPlugin()] : [])];
+  return [
+    cpuSdfPlugin(),
+    compactShaderModulesPlugin(),
+    ...(stripsDescriptions() ? [stripDescriptionsPlugin()] : []),
+  ];
 }
 
 /**

@@ -15,6 +15,7 @@
  * duplication is uploaded. An instance whose `A` or `B` is a sentinel is culled in the vertex
  * shader; a sentinel `prev`/`next` turns that end into a cap instead of a join.
  */
+import type { InstancedInterleavedBuffer } from 'three';
 import type { ColorInput, ScalarInput } from '../types.ts';
 import { colorAt, computeOrigin, scalarAt, type NumericArray, type Vec3 } from './common.ts';
 
@@ -73,7 +74,7 @@ export function lineCapacity(vertexCount: number): number {
 
 /**
  * Where the sentinel-stream builder stands. {@link buildLineLayout} runs it from the start of a
- * stream; streaming edits (`LinePrimitive.splice`) resume it in the middle of one, which is why
+ * stream; streaming edits (`spliceLine`) resume it in the middle of one, which is why
  * the state is explicit.
  */
 export interface LineCursor {
@@ -162,6 +163,8 @@ export function writeLinePoint(
 
 /** Options of {@link buildLineLayout}. */
 export interface LineLayoutOptions {
+  /** Float64 RTC origin; default: the center of the data. */
+  origin?: Vec3;
   /** Allocate at least this many stream vertices (streaming slack). Default: the exact count. */
   capacity?: number;
   /** First stream vertex to write (room left for prepends). Default 0. */
@@ -215,7 +218,7 @@ export function buildLineLayout(
   options: LineLayoutOptions = {},
 ): LineLayout {
   const { x, y, z } = input;
-  const origin = computeOrigin(x, y, z);
+  const origin = options.origin ?? computeOrigin(x, y, z);
   const count = options.count ?? countLineStream(input);
   const offset = options.offset ?? 0;
   const sourceBase = options.sourceBase ?? 0;
@@ -399,4 +402,14 @@ export function createThrottle(
       timer = undefined;
     },
   };
+}
+
+/**
+ * Upload stream vertices `[start, start + count)` of `buffer` at the next draw.
+ * @internal
+ */
+export function addRange(buffer: InstancedInterleavedBuffer, start: number, count: number): void {
+  const s = start * buffer.stride;
+  const n = Math.min(buffer.array.length - s, count * buffer.stride);
+  if (n > 0) buffer.addUpdateRange(s, n);
 }

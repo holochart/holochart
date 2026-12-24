@@ -195,8 +195,6 @@ class LinePrimitive implements Primitive<LineData> {
     //
     // (undocumented)
     setViewport(size: ViewportSize): void;
-    // Warning: (ae-forgotten-export) The symbol "LineRetain" needs to be exported by the entry point line-append.d.ts
-    splice(x: NumericArray, y: NumericArray, retain: LineRetain): void;
     get stream(): Readonly<{
         head: number;
         vertexCount: number;
@@ -213,16 +211,6 @@ interface LinePrimitiveOptions {
     // Warning: (ae-forgotten-export) The symbol "ThrottleClock" needs to be exported by the entry point line-append.d.ts
     clock?: ThrottleClock;
     dashThrottleMs?: number;
-}
-
-// @experimental
-interface LineRetain {
-    // (undocumented)
-    readonly at: number;
-    // (undocumented)
-    readonly from: number;
-    // (undocumented)
-    readonly to: number;
 }
 
 // @experimental

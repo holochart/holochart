@@ -38,6 +38,7 @@ import {
 import { worker3DScriptPlugin } from '../../scripts/build/3d-script-worker.ts';
 import { iifeAllWorkersPlugin } from '../../scripts/build/iife-all-workers.ts';
 import { iifeAllPdfPlugin } from '../../scripts/build/iife-all-pdf.ts';
+import { compactThreeShadersPlugin } from '../../scripts/build/shaders.ts';
 import pkg from './package.json' with { type: 'json' };
 import entries from './src/generated/entries.json' with { type: 'json' };
 
@@ -266,6 +267,7 @@ export default defineConfig([
     deps: { alwaysBundle: [/.*/], onlyBundle: false },
     plugins: [
       ...productionPlugins(),
+      compactThreeShadersPlugin(),
       scriptTraceRendererPlugin('inline'),
       classicInlineViewsPlugin(),
       scriptFontFilesPlugin(true),
@@ -302,6 +304,7 @@ export default defineConfig([
     define: VERSION_DEFINE,
     plugins: [
       ...productionPlugins(),
+      compactThreeShadersPlugin(),
       scriptFontFilesPlugin(),
       scriptTraceRendererPlugin(),
       classicInlineViewsPlugin(),

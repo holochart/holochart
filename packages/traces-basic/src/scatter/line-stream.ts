@@ -14,10 +14,10 @@
  *   linear 0 (see `decimateRun`), so only the columns at the ends are re-emitted.
  *
  * The result is exactly `buildLinePath` of the whole window (property-tested); an edit reports
- * which old vertices it kept (`LineRetain`) so `LinePrimitive.splice` re-uploads only the rest.
+ * which old vertices it kept (`LineRetain`) so `spliceLine` re-uploads only the rest.
  * Decimated splines, and edits that change whether a run is decimated, rebuild the whole path.
  */
-import type { LineRetain } from '@mk7s/holochart-render';
+import type { LineRetain } from '@mk7s/holochart-render/line-splice';
 import {
   bucketOf,
   buildLinePath,
@@ -167,7 +167,7 @@ export class LinePathStream {
 
   /**
    * Update the path for a changed window (the options stay those of the last rebuild). Returns
-   * which old path vertices are kept, for `LinePrimitive.splice`, or `undefined` when the whole
+   * which old path vertices are kept, for `spliceLine`, or `undefined` when the whole
    * path was rebuilt.
    */
   edit(x: ArrayLike<number>, y: ArrayLike<number>, change: WindowChange): LineRetain | undefined {
