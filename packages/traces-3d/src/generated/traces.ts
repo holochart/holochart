@@ -1069,6 +1069,11 @@ export interface IsosurfaceTraceCapsZ {
 
 /**
  * The contour drawn through the hovered point.
+ *
+ * @example
+ * ```ts
+ * const value: IsosurfaceTraceContour = {"show":true,"color":"#ffffff","width":3};
+ * ```
  */
 export interface IsosurfaceTraceContour {
   /**
@@ -1353,6 +1358,11 @@ export type Mesh3dTrace = CommonTraceAttributes & {
 
 /**
  * The contour drawn through the hovered point.
+ *
+ * @example
+ * ```ts
+ * const value: Mesh3dTraceContour = {"show":true,"color":"#ffffff","width":3};
+ * ```
  */
 export interface Mesh3dTraceContour {
   /**
@@ -3542,6 +3552,11 @@ export interface VolumeTraceCapsZ {
 
 /**
  * The contour drawn through the hovered point.
+ *
+ * @example
+ * ```ts
+ * const value: VolumeTraceContour = {"show":true,"color":"#ffffff","width":3};
+ * ```
  */
 export interface VolumeTraceContour {
   /**

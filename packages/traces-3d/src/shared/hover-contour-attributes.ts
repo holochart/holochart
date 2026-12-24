@@ -23,7 +23,11 @@ export function hoverContourAttribute(what: string) {
         description: 'Width of the hover contour, px (Plotly draws 1 px whatever the width).',
       }),
     },
-    { editType: 'calc', description: 'The contour drawn through the hovered point.' },
+    {
+      editType: 'calc',
+      description: 'The contour drawn through the hovered point.',
+      examples: [{ show: true, color: '#ffffff', width: 3 }],
+    },
   );
 }
 
