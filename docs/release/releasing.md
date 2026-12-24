@@ -45,7 +45,13 @@ from a laptop.
    (every attribute) and `figure-json-schemas.tar.gz` (the JSON Schemas the docs site serves
    under `schema/v1/`).
    A tools-only release neither recreates the chart's GitHub release nor runs the PyPI build.
-7. **Afterwards.** The same push to `main` also runs the docs deploy (docs.yml). jsDelivr and unpkg
+7. **Container.** The `render container` jobs build the
+   [self-hosted render service](../../apps/docs/guides/hosted-rendering.md) from the released
+   commit for amd64 and arm64, smoke-test both, and push
+   `ghcr.io/holochart/holochart-render:<version>`. They also move the `alpha` tag (or the current
+   pre tag) to it, or `latest` for a stable version. If they fail, npm is already published:
+   fix the cause and re-run only the failed jobs.
+8. **Afterwards.** The same push to `main` also runs the docs deploy (docs.yml). jsDelivr and unpkg
    serve the new version automatically, for example
    `https://cdn.jsdelivr.net/npm/@mk7s/holochart@<version>/dist/holochart.iife.min.js` and its 3D
    add-on, `…/dist/holochart-3d.iife.min.js`.
@@ -143,6 +149,12 @@ pushes to `main` don't show a failing run in the meantime.
 
    Without the variable the PyPI jobs are skipped and npm releases are unaffected. CI's Python
    workflow runs the same build from a freshly packed tarball on every push, without uploading.
+
+9. **Container registry.** The render container needs no secret: the workflow pushes it with its own
+   token. After the first push, check that the package is public (organization `holochart` →
+   Packages → `holochart-render` → Package settings → Change visibility). GitHub creates new
+   packages as private by default, and a public one can't be made private again. Until it is
+   public, the `publish the render container` job fails with that message; re-run it afterwards.
 
 ### If a version PR shows no checks
 
@@ -266,7 +278,9 @@ The docs keep installing the previous version until you do this, after every rel
    and result of that test. This is the only place to type a version.
 3. Run `pnpm --filter @mk7s/holochart-docs gen:release`. It fills the version into the install
    commands and CDN links of the docs, the README, the agent skill and its plugin.
-4. Open a pull request with the result.
+4. Test the container: `node deploy/render/smoke-container.mjs
+ghcr.io/holochart/holochart-render:<version>` pulls and checks it.
+5. Open a pull request with the result.
 
 "Ships in" marks and the notice about unreleased features disappear by themselves.
 `lint:pages` fails in CI when a pinned version differs from `release-state.ts`, and the weekly

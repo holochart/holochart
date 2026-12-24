@@ -631,12 +631,14 @@ tests with Bootstrap and Bokeh variables, and a Binder image.
 Links that carry the whole chart need only the docs site (REL-7). Everything hosted waits for
 decision 4.
 
-### SHARE-2 — Publish the self-host container
+### SHARE-2 — Use the published render container
 
-**P1 · S · owner picks the registry, agent builds** · Was: V4-R4, V2-D3. CI builds
-`deploy/render/Dockerfile` and smoke-tests it (`deploy/render/smoke-container.mjs`). Left: pick a
-registry, publish the image with each release (amd64, and arm64 if its Chromium passes the same
-test), then replace the build step in `guides/hosted-rendering.md` with the published image.
+**P1 · XS · owner, agent** · Was: V4-R4, V2-D3. Releases publish
+`ghcr.io/holochart/holochart-render` (amd64 and arm64). Waits for the first release after
+`0.1.0-alpha.1`. Then: the owner makes the package public if GitHub created it private
+([releasing.md](docs/release/releasing.md#maintainer-setup-one-time)), and the build step in
+`guides/hosted-rendering.md` is replaced with the published image, its version filled in by
+`gen:release`.
 
 ### SHARE-3 — Policies for a hosted service
 
