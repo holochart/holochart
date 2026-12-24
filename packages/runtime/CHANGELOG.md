@@ -1,5 +1,284 @@
 # @mk7s/holochart-runtime
 
+## 0.1.0-alpha.1
+
+### Minor Changes
+
+- 41a9908: Add an experimental pooled calc handler with request-scoped typed-array scratch, a bounded
+  cache, and disposal accounting. Histogram/contour and iso/streamtube workers and sliced
+  fallbacks reuse temporary buffers while preserving independently owned results and caller
+  inputs. Worker-host disposal now retires fallback caches before a later request creates a new
+  handler. The base transport remains available without the pool implementation.
+- 2a0c734: Support `insiderange` on Cartesian axes. The specified interval fits within the area left by
+  the perpendicular axis's inside tick labels, and an explicit `range` takes precedence.
+- 41a9908: New `chart.addObject(object, { subplot, scale })` puts your own three.js objects in a chart's
+  data space. They follow zoom, pan, relayout and resizes, and in a 3D scene its aspect ratio
+  and camera. They are drawn in image exports. Objects can live on:
+
+  - a cartesian subplot (`'xy'`);
+  - a 3D scene (`'scene'`);
+  - the whole chart (`'paper'`, in CSS px).
+
+  With `scale: 'data'` (the default), the object's units are data units. With `scale: 'pixels'`,
+  only its position is: its size stays in CSS px, or in scene units in 3D.
+
+  The new `chart.objectsAt(x, y)` picks the objects under a point and returns the hit in data
+  coordinates. Objects stay the caller's: removing them or destroying the chart never disposes them.
+
+  `Viewport` has a new `dataTransform` field, which 3D scenes set. Three new examples are under
+  `three-objects/`.
+
+- 41a9908: New `decisiontree` trace (ADR-030), behind `@mk7s/holochart/decisiontree`: a top-down tree of
+  HTML cards from `ids` / `labels` / `parents`, each with an id, a kind, a status badge, a body,
+  details, a note, a link and a progress bar, joined by S-curved links labeled with the condition
+  that leads to each node. The status colors outlines, badges and links (`statusColors`): red and
+  dashed for a branch not taken, green when finished, amber in progress, plus waiting, queued and
+  failed. Cards keep their natural size and a larger tree scrolls; clicks, Enter and pointing emit
+  `click`, `hover` and `unhover`; image exports include the cards.
+
+  Traces can now draw real DOM: `TracePlotContext.domLayer()` gives a trace an element over its
+  domain that the runtime places and removes, and `TraceView.paintExport()` paints it into image
+  exports. The runtime also exports `appendRichText`. All three are experimental.
+
+- 41a9908: Add SVG export to `toImage`, `downloadImage`, and the modebar camera. Standard 2D
+  marks and text remain editable, with labeled image layers for raster-only content.
+  Self-hosted classic-script installs should serve `holochart-svg-export.js` beside
+  the main script. SVG still uses WebGL to settle the chart and draw raster layers.
+- 41a9908: Animated transitions between 2D, 2.5D and 3D.
+
+  - When a transition replaces a `scatter` with a `scatter3d` of the same points, the chart
+    morphs. The 3D scene starts looking straight down, matching the 2D chart, then orbits to its
+    own camera while the points rise to their z. The way back runs in reverse, then swaps the
+    2D chart in. Lines morph too. The transition can come from `react` with a
+    `layout.transition` or from a frame.
+  - `depth` is animatable, in px or as a percentage.
+  - The 2.5D view (`layout.view3d`) now animates alongside trace attributes, outside
+    `ordering`, so extruded shapes rise while the plot tilts.
+
+  `ComponentView.layoutTweens` gets a third argument, a `LayoutTweenContext` with the target
+  traces and the subplots turning between flat and 3D (`FlatMorph`).
+
+  New examples: `view3d/flat-to-deep`, `view3d/line-to-helix` and `view3d/heatmap-rise`. They
+  sit in a new "From flat to deep" section of the 3D gallery.
+
+- 8930136: Allow stream writers to slide x and y independently or grow their ranges to include each batch. Use `stream.refreshSummary()` to flush buffered samples and refresh the accessible summary.
+- 73677e3: Use CSS custom properties in inline and registered templates. Charts read the values from
+  their host element and update when its theme changes. Image export keeps the resolved values.
+- 8321dc8: `react` with an unchanged `uirevision` keeps the traces hidden or shown from the legend, the choices
+  made in the modebar (drag and hover modes, zoom, reset, spike lines), and names and colorbars edited
+  on the chart, as Plotly does. If the app changes such an attribute afterwards with `restyle` or
+  `relayout`, `react` keeps the app's value. `chart.updateAttributes` takes `{ gui: true }` like
+  `restyle` and `relayout`.
+
+  A legend or arrowless annotation with automatic anchors lands where it is dropped, instead of
+  jumping when it crosses a third of the plot. The edit controls, legend buttons and legend scrolling
+  download again on the next draw after a failed download, and `chart.ready` waits for the rest of the
+  text when one download fails.
+
+- 41a9908: Provide an experimental chart-owned native scratch scope that loads its bounded pool on first
+  use and retires it on teardown. Native histogram/contour and iso/streamtube calculations reuse
+  temporary arrays while keeping results independently owned. Histogram module calc loads its
+  math on demand; the pure math helpers remain synchronous and chart readiness awaits calc.
+- e29b8b0: Listen for chart mounting, automatic resizing, figure replacement, combined trace and layout updates, and image export through their Plotly event aliases. Editable shapes emit `clickshape`, and pointer clicks on shapes and annotations carry the underlying DOM event. Add the hover toggles or reset all views from the modebar, and reset Sankey node positions and groups.
+
+  The script-tag build loads Sankey drawing on first use. When self-hosting, serve `holochart-sankey.iife.min.js` beside the main script.
+
+- 41a9908: Charts scrolled out of view no longer draw. A new `config.offscreen` setting controls it, and
+  its default is `'release'`: frames wait until the chart is back in view, and after 10 s out of
+  view the GPU memory of the chart's geometry is freed and uploaded again when the chart next
+  draws. `'pause'` only holds the frames, and `'draw'` restores the old behaviour. The canvas keeps
+  its last frame, so nothing goes blank, and image export always draws.
+
+  `RenderRoot` takes the matching `offscreen` and `releaseOffscreenAfter` options, and has an
+  `offscreen` getter. New example `demos/dashboard-200`: 200 live charts on one page.
+
+- e486ec5: Report GPU pixel counts for box and lasso selections on paged scatter density. The selection event includes occupied bins after an asynchronous read, with overlapping shapes counted once.
+- fef6ffb: Export one or several charts as a PowerPoint deck with `format: 'pptx'`. Each slide has an
+  editable title, an SVG chart with a PNG fallback, and accessible text in the picture and
+  speaker notes. Optional share links are recorded in notes without publishing the charts.
+  Published short links also make their chart pictures clickable.
+  Use **Download PowerPoint** in Share to export a single slide with the selected presentation preset.
+  Use `holochart refresh` or the Node `refreshDeck` API to update linked pictures in a copy of an
+  existing deck. A revision map replaces immutable publication links with newly published versions.
+  Refresh keeps the original slide layout and projection settings. It can restore the SVG when an
+  editor keeps only the PNG and the picture link.
+- 18c2d9a: Add a versioned share payload, a deflated URL fragment codec with binary typed arrays,
+  bounded link generation, and live chart snapshot and restore helpers for committed view state.
+  Import these helpers from `@mk7s/holochart/share`. The core and runtime offer their respective
+  helpers at `@mk7s/holochart-core/share` and `@mk7s/holochart-runtime/share`.
+- a78e155: Allow fixed-size three.js objects to follow polar and geographic coordinates. Projected objects participate in picking and image export.
+- 98304d5: Project the vertices of three.js meshes, lines and points added in polar or geographic data coordinates. Projected geometry follows changes to the subplot, participates in picking and export, and keeps the original geometry under the caller's ownership.
+- fef6ffb: Attach the chart's accessible name and description to PNG, JPEG and WebP exports without
+  changing the pixels. SVG exports include a title and description. Classic bundles load the
+  raster writer only on export, and offline notebook wheels include it locally.
+- 41a9908: Scatter3d clips markers, spheres, lines, tubes, ribbons, text, error bars, projections and
+  surface fills to fixed scene axis ranges. GPU picks use the same bounds, including cropped
+  pick cameras and sphere hit depth. Range changes refresh the bounds without rebuilding calcdata.
+
+  Scatter3d drawing loads on first use. The experimental `@mk7s/holochart-runtime/view` entry
+  provides `createLazyTraceRenderer` and `LazyTraceRenderer`; stats, hierarchy and finance drawing
+  now share this readiness adapter. It holds chart readiness until drawing attaches, retries
+  failed loads on a later update, and ignores results arriving after disposal.
+
+- 48ce8c4: Report the count for a clicked pixel in a paged scatter density view through `selected.bins`. A click can select a bin before the hover read completes.
+- 41a9908: Add `streamTrace(chart, traceIndex, options)`, a writer that buffers points and appends them
+  once per animation frame (typed arrays for numeric columns, back-pressure while an append is
+  drawing), with `maxPoints` for a rolling window, `window` to slide the x axis in the same frame,
+  `pipe()` for async iterables, `WebSocket` and `EventSource`, and `announce` for a rate-limited
+  polite live region.
+- 0428bb3: Include tile basemaps and provider attribution in image exports. The export uses the current map camera and redraws at the requested size and scale.
+- 41a9908: Add single-page PDF export via `toImage`, `downloadImage`, and the modebar camera.
+  PDF reuses the SVG drawing, embedding fonts and preserving the existing raster layers.
+  Page dimensions use 96 CSS pixels per inch and `scale` controls raster resolution only.
+  Classic-script deployments should serve `holochart-pdf-export.js` beside the main script
+  and the SVG companion.
+- 827af57: Link separate charts by hover coordinate, axis range, or selected row keys. Use the `selectionpreview` event to read the brush geometry during a drag without collecting point records.
+- fef6ffb: Copy charts for slides from Share, or choose widescreen and 4:3 slide presets for
+  downloads and clipboard images. Both presets pair the slide theme and presentation
+  lighting with standard or large projection text. `toImage` and `downloadImage` also
+  accept `preset: 'slide-16:9' | 'slide-4:3'` and `projection: 'standard' | 'large'`.
+
+### Patch Changes
+
+- fef6ffb: Use Apache Arrow tables as figure `datasets`, including query results from DuckDB-Wasm. `@column` references share compatible single-chunk numeric buffers without adding an Arrow runtime dependency. Untouched `Float64Array` coordinates also skip a copy in scatter calc. JSON export writes portable columns and keeps the references.
+
+  Scatter density traces over 16,777,216 points page their positions through a bounded set of GPU buffers. `'auto'` keeps those traces in density mode to preserve that memory bound.
+
+- c411b4c: Make SVG exports and posters more closely match the chart on screen. Text keeps fractional positioning, and snapped rectangles follow the same pixel grid as the live renderer.
+- 7570dcc: Skip collapsed rectangles in SVG and PDF exports so dense treemaps match the renderer.
+- cc55c31: Include selected sample counts per visible density pixel in scatter selection events. The optional `bins` array accompanies the selected source points.
+- ce7a7cc: Keep padded and rounded wedge geometry editable in SVG and in vector PDF layers.
+- 0362b32: Keep per-point line colors, varying segment widths and dash phase editable in SVG. Export opaque styled lines as vector paths in PDF.
+- a8be2be: Export patterned bars, filled areas, and wedges as editable SVG pattern tiles.
+- 2b5e041: Keep horizontal, vertical and radial chart fills as editable gradients in SVG exports, with native gradient shading in PDF exports.
+- d17110f: Keep registered SVG marker symbols and markers colored by continuous scales as vector shapes in SVG and PDF exports.
+- 630c3e0: Preserve the rendered line breaks and baselines of wrapped labels as editable SVG text and selectable PDF text.
+- c829ef3: Depend on fflate 0.8.4.
+- 41a9908: Fix frame sequences whose frames move both an axis range and the traces: with the default
+  `ordering: 'layout first'` the traces stayed at the first frame until the last, because each frame
+  interrupted the previous transition and started its held values from the stale drawn state. A
+  transition that interrupts another now starts held values where the interrupted one jumped them.
+- 574597b: Text parsers no longer take quadratic time on crafted strings. Hover and bar text templates,
+  `<extra>` tags, rich-text tags, link removal under `config.untrusted`, number cleaning,
+  subplot keys, dash and shadow lengths, `rgb()` shadow colors and pandas offsets
+  each run in linear time, so a hostile figure string can no longer stall the page. Results are
+  unchanged, except that a stray `<` inside a tick label's tag is now kept as text, as rich text
+  already drew it.
+- f72b79c: Encode the CLI's raster posters as lossless WebP so the image preserves the chart's exported
+  pixels at both poster resolutions.
+- d656fc9: Add `marker.aggregate` to scatter maps. Crowded views can draw GPU density and switch back to
+  individual markers as the camera moves. Very large inputs use paged GPU buffers.
+- 6a3f817: Fix updates that overtake a chart still calculating or loading:
+
+  - The overtaken updates' events (`restyle`, `relayout`, `react`, …) are emitted with the draw that
+    replaces them, and an overtaken `config` change is applied. Both were lost.
+  - When strict mode rejects the newer update, the chart returns to the last figure it accepted and
+    draws it, instead of keeping an undrawn one.
+  - `react()` with an unchanged figure waits for a draw in progress, and draws again after a failed one.
+  - `destroy()` settles updates queued behind the pass it interrupts.
+
+  Also: `streamTrace` stops its sources and drops its buffer when the chart is destroyed, ignores a
+  message that arrives after `stop()`, and sends points buffered behind a failed append. A worker
+  message that cannot be read moves the work to the main thread instead of leaving it pending. The
+  animation and `addObject` code can be downloaded again after a failed attempt. A chart or export
+  that finds the WebGL context budget spent draws through a live shared renderer even when its
+  `antialias` or `powerPreference` differs.
+
+- f95d3aa: Show counts when hovering paged 2D scatter density. The hover reads one GPU pixel asynchronously and reports whether its count reached the texture's precision limit.
+- fef6ffb: Add wide-form series to Express and an `auto` template that follows light and dark mode. Add
+  geo zoom and reset buttons, and opt-in modebar actions to copy a PNG or download plotted data as
+  CSV. Share one color scale and range between heatmaps, contours and markers on the same color
+  axis. Make keyboard and programmatic hover highlight hierarchy and graph marks where pointer
+  hover already highlights them.
+- e3fc8d3: Keep the visible portions of data-sized three.js lines and meshes at polar plot edges and globe horizons, including in image exports and object picking.
+
+  Split data-sized lines and mesh faces where they cross the antimeridian of a world map.
+
+- 950ce63: Keep the visible pieces of data-sized geographic meshes that cross both the map seam and the viewport edge. Drawing and export clip the projected geometry at the viewport, and picks still refer to the source face.
+- 2f42238: Text that a trace measured before its font had loaded is measured again once the font arrives. Horizontal bars with `textposition: 'outside'` (also histograms, waterfalls and funnels) reserved room for their labels with the browser's fallback font, so the axis range depended on the fonts installed; graph nodes with `shape: 'box'` were sized the same way, and contour labels could be. Traces that measure no text are not recalculated when a font loads.
+
+  `chart.ready` and the promises of `newPlot`, `react` and the other updates now always settle. They used to wait forever when the text engine could not typeset: its worker or the built-in font blocked by a Content Security Policy without `blob:`, or a character the font lacks while the fallback font (fetched from jsDelivr by default, see `configureText({ unicodeFontsURL })`) could not be reached. The wait for text now ends after 10 seconds with one console warning; the chart is drawn without the missing text, and text that arrives later still appears.
+
+  Strict mode (`config.strict`) validates every update, style-only ones such as `restyle({ 'marker.color': … })` included. An update it rejects no longer leaves the invalid value in `chart.data` or `chart.layout`: the figure returns to what it was before the rejected calls.
+
+  An update call that throws applies nothing. `chart.update` with a trace index out of range used to apply its config, its layout and the trace patches before the bad one; `updateAttributes` with a malformed layout path used to keep its restyle.
+
+- 26a4ff0: Navigate table cells with the arrow keys. The chart announces the formatted value and scrolls when the cursor reaches a row outside the visible window.
+- d36e8c3: Support three.js 0.187: the `three` peer range (and `@types/three`'s, where declared) is now
+  `>=0.180.0 <0.188.0`, tested with 0.187.0. The classic 3D add-on keeps sharing the main script's
+  three.js with 0.187.
+
+  With three 0.187, charts sharing one renderer no longer keep a removed 3D scene's shadow map alive:
+  three now frees a render target's depth texture without a `dispose` event, and Holochart's
+  shared-texture bookkeeping held on to it.
+
+- 3b3375f: Improve contrast on selected range buttons and choose readable default hover-label text on trace-colored backgrounds. Explicit hover-label font colors still take precedence.
+- 07419cf: Share one color range, palette and colorbar between density and choropleth tile maps and other traces linked to the same color axis. Automatic ranges update when linked data changes.
+- 9f73027: Show configurable colorbars on density and choropleth tile maps. The bars follow the color domains used by the trace, including regions loaded from GeoJSON URLs.
+- d03b4b5: Close several ways past `config.untrusted`:
+
+  - No link in an untrusted chart opens, including one put together from parts after the guard ran
+    (`<a` in a `hovertemplate` and `href=…>` in the data it shows). Pointer events carry a new
+    optional `openLinks`, `false` in an untrusted chart. Link removal can no longer be undone by
+    splitting a tag around another (`<<a>a href=…>`), and decision-tree card links are removed.
+  - A template's `imagedefaults.source` and a style rule's `marker.image` are checked against
+    `config.allowedOrigins`, and style rules with a `regex` condition are removed.
+  - Hover labels use only colors that parse as colors: a per-point `url(…)` no longer reaches their
+    CSS, in any chart.
+  - Stripping tags from legend titles, accessible text and parcats labels, and naming sliders and
+    table cells, no longer take time that grows with the square of the text's length.
+  - The MCP App draws a model's figure with no allowed origins of the model's own.
+
+- Updated dependencies [41a9908]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [384ed70]
+- Updated dependencies [1e70c90]
+- Updated dependencies [2a0c734]
+- Updated dependencies [41a9908]
+- Updated dependencies [41a9908]
+- Updated dependencies [7dc4b81]
+- Updated dependencies [2f42238]
+- Updated dependencies [d6f0226]
+- Updated dependencies [82637f4]
+- Updated dependencies [0362b32]
+- Updated dependencies [a8be2be]
+- Updated dependencies [41a9908]
+- Updated dependencies [2b5e041]
+- Updated dependencies [d17110f]
+- Updated dependencies [630c3e0]
+- Updated dependencies [41a9908]
+- Updated dependencies [c3c31fc]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [d0b9e2b]
+- Updated dependencies [8321dc8]
+- Updated dependencies [574597b]
+- Updated dependencies [41a9908]
+- Updated dependencies [ba5714f]
+- Updated dependencies [41a9908]
+- Updated dependencies [41a9908]
+- Updated dependencies [6a3f817]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [18c2d9a]
+- Updated dependencies [41a9908]
+- Updated dependencies [23092f7]
+- Updated dependencies [661d875]
+- Updated dependencies [2f42238]
+- Updated dependencies [2e429bd]
+- Updated dependencies [41a9908]
+- Updated dependencies [d36e8c3]
+- Updated dependencies [95760df]
+- Updated dependencies [3b3375f]
+- Updated dependencies [704f9e9]
+- Updated dependencies [86de715]
+- Updated dependencies [d03b4b5]
+- Updated dependencies [41a9908]
+- Updated dependencies [c4e9202]
+- Updated dependencies [b25316d]
+  - @mk7s/holochart-render@0.1.0-alpha.1
+  - @mk7s/holochart-core@0.1.0-alpha.1
+
 ## 0.1.0-alpha.0
 
 ### Minor Changes
