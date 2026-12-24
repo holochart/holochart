@@ -553,7 +553,9 @@ export class GpuPicker {
     const prevAutoClear = renderer.autoClear;
     renderer.getClearColor(this.#savedClear);
     const prevAlpha = renderer.getClearAlpha();
-    // Keep the host's frame statistics about the visible frame only.
+    // Keep the host's frame statistics about the visible frame only, but not the frame number:
+    // three.js uploads a geometry once per number, and the picks share the scene's geometries. With
+    // the number set back, the next visible frame would skip the upload of data that changed since.
     const info = renderer.info.render;
     const { calls, triangles, points, lines } = info;
     try {
@@ -572,8 +574,6 @@ export class GpuPicker {
       info.triangles = triangles;
       info.points = points;
       info.lines = lines;
-      // `info.frame` keeps counting: three uploads a geometry once per number, so the visible frame
-      // after a pick would draw the buffers of before if it had the pick's number.
     }
   }
 

@@ -297,7 +297,7 @@ describe('GpuPicker.pick', () => {
     expect(renders[0]!.target?.width).toBeGreaterThanOrEqual(win.size);
   });
 
-  it('restores renderer state and keeps frame statistics untouched', async () => {
+  it('restores renderer state and the statistics, and uses up a frame number', async () => {
     const { renderer } = fakeRenderer({ paint: () => -1 });
     const picker = createGpuPicker(renderer, view());
     picker.register(new Mesh(new BoxGeometry(), new MeshBasicMaterial()));
@@ -309,7 +309,7 @@ describe('GpuPicker.pick', () => {
       triangles: 70,
       points: 0,
       lines: 0,
-      // Not given back: three skips uploads for a number it has seen.
+      // Not 3 again: three.js would skip the uploads of the next visible frame.
       frame: 4,
     });
     const lastClear = renderer.setClearColor.mock.calls.at(-1)!;

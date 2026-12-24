@@ -88,3 +88,30 @@ jobs:
             pages deploy ../.pages-deploy
             --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT || 'holochart-docs' }}
             --branch=${{ env.PAGES_BRANCH }} --commit-hash=${{ github.sha }} --commit-dirty=true
+
+  # The proxy, headers and redirects are only real on the deployed site, so look at it there.
+  check:
+    name: check the live site
+    needs: deploy
+    if: ${{ github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Check the pages and the commit they were built from
+        run: node apps/docs/scripts/live-check.ts --commit "$GITHUB_SHA" --wait 300
+
+  report-failure:
+    needs: [deploy, check]
+    if: ${{ failure() && github.event_name != 'pull_request' }}
+    permissions:
+      issues: write
+    uses: ./.github/workflows/nightly-failure.yml
+    with:
+      suite: Docs site

@@ -1,5 +1,223 @@
 # @mk7s/holochart-traces-3d
 
+## 0.1.0-alpha.1
+
+### Minor Changes
+
+- 41a9908: Scenes cap pixel ratio at 1 while the camera moves and restore the requested resolution
+  after 150 ms idle. Set `scene.motionPixelRatio` to another cap, or 0 to disable adaptation.
+  Camera controls, animation, auto-rotation and layout camera changes share this behavior.
+
+  The experimental `RenderRoot.limitPixelRatio()` returns a release function for a temporary
+  cap. Overlapping leases restore only after the last cap ends and preserve pixel-ratio changes
+  requested during motion. Shared-renderer figures retain independent caps; removing a scene or
+  destroying its view releases timers and leases.
+
+- 41a9908: New `chart.addObject(object, { subplot, scale })` puts your own three.js objects in a chart's
+  data space. They follow zoom, pan, relayout and resizes, and in a 3D scene its aspect ratio
+  and camera. They are drawn in image exports. Objects can live on:
+
+  - a cartesian subplot (`'xy'`);
+  - a 3D scene (`'scene'`);
+  - the whole chart (`'paper'`, in CSS px).
+
+  With `scale: 'data'` (the default), the object's units are data units. With `scale: 'pixels'`,
+  only its position is: its size stays in CSS px, or in scene units in 3D.
+
+  The new `chart.objectsAt(x, y)` picks the objects under a point and returns the hit in data
+  coordinates. Objects stay the caller's: removing them or destroying the chart never disposes them.
+
+  `Viewport` has a new `dataTransform` field, which 3D scenes set. Three new examples are under
+  `three-objects/`.
+
+- 41a9908: Animated transitions between 2D, 2.5D and 3D.
+
+  - When a transition replaces a `scatter` with a `scatter3d` of the same points, the chart
+    morphs. The 3D scene starts looking straight down, matching the 2D chart, then orbits to its
+    own camera while the points rise to their z. The way back runs in reverse, then swaps the
+    2D chart in. Lines morph too. The transition can come from `react` with a
+    `layout.transition` or from a frame.
+  - `depth` is animatable, in px or as a percentage.
+  - The 2.5D view (`layout.view3d`) now animates alongside trace attributes, outside
+    `ordering`, so extruded shapes rise while the plot tilts.
+
+  `ComponentView.layoutTweens` gets a third argument, a `LayoutTweenContext` with the target
+  traces and the subplots turning between flat and 3D (`FlatMorph`).
+
+  New examples: `view3d/flat-to-deep`, `view3d/line-to-helix` and `view3d/heatmap-rise`. They
+  sit in a new "From flat to deep" section of the 3D gallery.
+
+- 41a9908: Presentation rendering: contact shadows and ambient occlusion for 3D charts, with
+  `presentation` and `print` presets (`layout.effects`, a Holochart extension, off by default).
+
+  - `effects.preset: 'presentation'` or `'print'` turns on soft contact shadows on the floor of
+    each 3D scene, and screen-space ambient occlusion in scenes and the 2.5D view. Scenes that
+    set no `lighting` get a light rig to match. `shadows`, `shadowopacity`, `ambientocclusion`,
+    `aointensity` and `aoradius` override the preset.
+  - The effects' code is a lazy chunk (render's `loadPresentationEffects`) that loads the first
+    time a chart turns an effect on. Image export waits for it.
+  - Render's `Viewport` takes an optional `pass` (`ViewportPass`) that draws the viewport in
+    place of the plain render.
+
+  New example: `scene/presentation`.
+
+### Patch Changes
+
+- 563534e: 3D bars have keyboard stops at their ends. Their announcements use the same labels as pointer
+  hover, including stacked bases and custom hover templates.
+- 41a9908: Add an experimental pooled calc handler with request-scoped typed-array scratch, a bounded
+  cache, and disposal accounting. Histogram/contour and iso/streamtube workers and sliced
+  fallbacks reuse temporary buffers while preserving independently owned results and caller
+  inputs. Worker-host disposal now retires fallback caches before a later request creates a new
+  handler. The base transport remains available without the pool implementation.
+- aaccbae: Cone traces have keyboard stops that announce the same position, vector and norm as a hover
+  label. Keyboard navigation skips cones with missing or zero vectors.
+- 2f42238: Figures written by plotly.py 6 and plotly.js now draw as given: a data array may be Plotly's `{ dtype, bdata, shape }` encoding of a typed array, in traces (`x`, `y`, a 2D `z`, per-point `marker.size`, …), in dataset columns and in the layout (`tickvals`). It used to be rejected as an invalid value and the data was dropped. A spec that cannot be decoded is reported like any other invalid value.
+
+  `BigInt64Array` and `BigUint64Array` data no longer throws while drawing: the values are plotted as numbers. Integers beyond ±2^53 are rounded to the nearest double.
+
+  A `colorscale` given as a plain list of colors (`['red', 'blue']`) is now used on marker, line and node colors, on `layout.coloraxis` and on surface traces. Before, the automatic colorscale replaced it unless `autocolorscale: false` was set as well. `autocolorscale: true` still asks for the automatic one.
+
+  A `colorscale` name that is not registered now warns once in the console, with the closest known name. The fallback is unchanged.
+
+  Histograms draw in the bar layer, as in Plotly: below box, violin, OHLC, candlestick and scatter traces on the same axes whatever the trace order, and in trace order among bars. They used to draw on top with the scatter traces. Set `zorder` to choose another order.
+
+  Contour traces with `contours.coloring: 'heatmap'` and manual levels: the colorscale and colorbar now span the levels' bands also when `contours.start` and `contours.end` are given in reverse order or `contours.size` is missing or not positive. The colors were wrong in those cases; the contour lines were already right.
+
+  Image traces on a log axis: when the picture starts at or below 0, the axis now autoranges over the pixels above 0 instead of collapsing to the picture's far edge.
+
+  Heatmap, contour, histogram2d and histogram2dcontour take a plain list of colors as `colorscale` too. Box and violin traces read positions given as a `{ dtype, bdata }` array or a `'@column'` reference, instead of treating them as absent and drawing one box at the trace name.
+
+- 41a9908: Cone and bar3d primitives now compute bounds for their shader-instanced geometry and use
+  frustum culling for visible and GPU-pick passes. Bounds ignore hidden instances and preserve
+  RTC precision, cone anchors and nonuniform/reversed scales. Cone bounds refresh after data,
+  size/anchor or axis-scale changes; unchanged transforms reuse them. Degenerate cone axis scales
+  disable culling conservatively.
+- ffd0ee7: Mesh traces offer keyboard stops at vertices or triangle centers, matching the trace's color
+  granularity and pointer hover labels.
+- 41a9908: Provide an experimental chart-owned native scratch scope that loads its bounded pool on first
+  use and retires it on teardown. Native histogram/contour and iso/streamtube calculations reuse
+  temporary arrays while keeping results independently owned. Histogram module calc loads its
+  math on demand; the pure math helpers remain synchronous and chart readiness awaits calc.
+- 0762c09: Keep `scatter3d` surface triangulation Delaunay when points are nearly co-circular. The
+  triangulator evaluates ambiguous edge flips exactly instead of using an unreliable rounded sign.
+- fef6ffb: Add wide-form series to Express and an `auto` template that follows light and dark mode. Add
+  geo zoom and reset buttons, and opt-in modebar actions to copy a PNG or download plotted data as
+  CSV. Share one color scale and range between heatmaps, contours and markers on the same color
+  axis. Make keyboard and programmatic hover highlight hierarchy and graph marks where pointer
+  hover already highlights them.
+- 3c0c111: Isosurface and volume traces offer one keyboard stop for each depth plane reached by the
+  drawn field. Each stop announces coordinates and the field value using the existing hover label.
+- 41a9908: Scatter3d clips markers, spheres, lines, tubes, ribbons, text, error bars, projections and
+  surface fills to fixed scene axis ranges. GPU picks use the same bounds, including cropped
+  pick cameras and sphere hit depth. Range changes refresh the bounds without rebuilding calcdata.
+
+  Scatter3d drawing loads on first use. The experimental `@mk7s/holochart-runtime/view` entry
+  provides `createLazyTraceRenderer` and `LazyTraceRenderer`; stats, hierarchy and finance drawing
+  now share this readiness adapter. It holds chart readiness until drawing attaches, retries
+  failed loads on a later update, and ignores results arriving after disposal.
+
+- 41a9908: Clip visible mesh3d, cone, streamtube and bar3d geometry and GPU pick passes to scene axis ranges,
+  including reversed axes and large coordinates. Mesh hover contours follow the same bounds.
+- 2f66845: Each visible streamtube has a keyboard stop at its first sample, with the same field values
+  and custom hover text as pointer hover.
+- 741b016: Surface traces have keyboard stops that follow the grid in row order. Stops skip missing grid
+  values and use the same coordinates, colors, and hover templates as pointer hover.
+- d36e8c3: Support three.js 0.187: the `three` peer range (and `@types/three`'s, where declared) is now
+  `>=0.180.0 <0.188.0`, tested with 0.187.0. The classic 3D add-on keeps sharing the main script's
+  three.js with 0.187.
+
+  With three 0.187, charts sharing one renderer no longer keep a removed 3D scene's shadow map alive:
+  three now frees a render target's depth texture without a `dispose` event, and Holochart's
+  shared-texture bookkeeping held on to it.
+
+- Updated dependencies [41a9908]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [384ed70]
+- Updated dependencies [c411b4c]
+- Updated dependencies [1e70c90]
+- Updated dependencies [41a9908]
+- Updated dependencies [2a0c734]
+- Updated dependencies [41a9908]
+- Updated dependencies [41a9908]
+- Updated dependencies [7dc4b81]
+- Updated dependencies [7570dcc]
+- Updated dependencies [2f42238]
+- Updated dependencies [41a9908]
+- Updated dependencies [d6f0226]
+- Updated dependencies [134fa8a]
+- Updated dependencies [82637f4]
+- Updated dependencies [cc55c31]
+- Updated dependencies [467f19a]
+- Updated dependencies [ce7a7cc]
+- Updated dependencies [0362b32]
+- Updated dependencies [a8be2be]
+- Updated dependencies [41a9908]
+- Updated dependencies [2b5e041]
+- Updated dependencies [d17110f]
+- Updated dependencies [630c3e0]
+- Updated dependencies [c829ef3]
+- Updated dependencies [41a9908]
+- Updated dependencies [c3c31fc]
+- Updated dependencies [8930136]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [d0b9e2b]
+- Updated dependencies [41a9908]
+- Updated dependencies [73677e3]
+- Updated dependencies [8321dc8]
+- Updated dependencies [574597b]
+- Updated dependencies [f72b79c]
+- Updated dependencies [d656fc9]
+- Updated dependencies [41a9908]
+- Updated dependencies [ba5714f]
+- Updated dependencies [41a9908]
+- Updated dependencies [41a9908]
+- Updated dependencies [e29b8b0]
+- Updated dependencies [41a9908]
+- Updated dependencies [6a3f817]
+- Updated dependencies [f95d3aa]
+- Updated dependencies [e486ec5]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [18c2d9a]
+- Updated dependencies [41a9908]
+- Updated dependencies [e3fc8d3]
+- Updated dependencies [950ce63]
+- Updated dependencies [a78e155]
+- Updated dependencies [98304d5]
+- Updated dependencies [23092f7]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [661d875]
+- Updated dependencies [2f42238]
+- Updated dependencies [41a9908]
+- Updated dependencies [41a9908]
+- Updated dependencies [48ce8c4]
+- Updated dependencies [2e429bd]
+- Updated dependencies [41a9908]
+- Updated dependencies [41a9908]
+- Updated dependencies [26a4ff0]
+- Updated dependencies [d36e8c3]
+- Updated dependencies [95760df]
+- Updated dependencies [3b3375f]
+- Updated dependencies [07419cf]
+- Updated dependencies [9f73027]
+- Updated dependencies [0428bb3]
+- Updated dependencies [091c7fd]
+- Updated dependencies [704f9e9]
+- Updated dependencies [86de715]
+- Updated dependencies [d03b4b5]
+- Updated dependencies [41a9908]
+- Updated dependencies [827af57]
+- Updated dependencies [c4e9202]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [b25316d]
+  - @mk7s/holochart-render@0.1.0-alpha.1
+  - @mk7s/holochart-core@0.1.0-alpha.1
+  - @mk7s/holochart-traces-basic@0.1.0-alpha.1
+  - @mk7s/holochart-runtime@0.1.0-alpha.1
+
 ## 0.1.0-alpha.0
 
 ### Minor Changes

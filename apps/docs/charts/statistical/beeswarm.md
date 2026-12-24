@@ -2,6 +2,7 @@
 title: Beeswarm
 description: Show every observation of each group as a marker, packed side by side so none overlap.
 status: complete
+since: 0.1.0-alpha.1
 chart: beeswarm
 ---
 

@@ -46,23 +46,23 @@ without a link are planned and not built yet.
 
 ## Statistical
 
-| Chart                                                            | Trace type(s)                                   | Milestone |
-| ---------------------------------------------------------------- | ----------------------------------------------- | --------- |
-| [Histogram](/charts/statistical/histogram)                       | `histogram`                                     | M3        |
-| [2D Histogram](/charts/statistical/histogram2d)                  | `histogram2d`                                   | M3        |
-| [Density Contour](/charts/statistical/histogram2d-contour)       | `histogram2dcontour`                            | M3        |
-| [Box](/charts/statistical/box)                                   | `box`                                           | M3        |
-| [Violin](/charts/statistical/violin)                             | `violin`                                        | M3        |
-| [Strip](/charts/statistical/strip)                               | `box` (points only, with a helper)              | M3        |
-| [ECDF](/express/statistics#ecdf)                                 | `scatter` (Express `hx.ecdf`)                   | M3        |
-| [Distplot](/express/statistics#distplot)                         | `histogram`, `scatter` (`ff.distplot`)          | M3        |
-| [Marginals](/express/statistics#marginals)                       | `histogram`, `box`, `violin` on linked subplots | M3        |
-| [SPLOM](/charts/statistical/splom)                               | `splom`                                         | M3        |
-| [Parallel Coordinates](/charts/statistical/parallel-coordinates) | `parcoords`                                     | M3        |
-| [Parallel Categories](/charts/statistical/parallel-categories)   | `parcats`                                       | M3        |
-| [Ridgeline](/charts/statistical/ridgeline)                       | `ridgeline` (`@mk7s/holochart/distributions`)   | V3-C2     |
-| [Horizon](/charts/statistical/horizon)                           | `horizon` (`@mk7s/holochart/distributions`)     | V3-C2     |
-| [Beeswarm](/charts/statistical/beeswarm)                         | `beeswarm` (`@mk7s/holochart/distributions`)    | V3-C2     |
+| Chart                                                            | Trace type(s)                                                                          | Milestone |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------- | --------- |
+| [Histogram](/charts/statistical/histogram)                       | `histogram`                                                                            | M3        |
+| [2D Histogram](/charts/statistical/histogram2d)                  | `histogram2d`                                                                          | M3        |
+| [Density Contour](/charts/statistical/histogram2d-contour)       | `histogram2dcontour`                                                                   | M3        |
+| [Box](/charts/statistical/box)                                   | `box`                                                                                  | M3        |
+| [Violin](/charts/statistical/violin)                             | `violin`                                                                               | M3        |
+| [Strip](/charts/statistical/strip)                               | `box` (points only, with a helper)                                                     | M3        |
+| [ECDF](/express/statistics#ecdf)                                 | `scatter` (Express `hx.ecdf`)                                                          | M3        |
+| [Distplot](/express/statistics#distplot)                         | `histogram`, `scatter` (`ff.distplot`)                                                 | M3        |
+| [Marginals](/express/statistics#marginals)                       | `histogram`, `box`, `violin` on linked subplots                                        | M3        |
+| [SPLOM](/charts/statistical/splom)                               | `splom`                                                                                | M3        |
+| [Parallel Coordinates](/charts/statistical/parallel-coordinates) | `parcoords`                                                                            | M3        |
+| [Parallel Categories](/charts/statistical/parallel-categories)   | `parcats`                                                                              | M3        |
+| [Ridgeline](/charts/statistical/ridgeline)                       | `ridgeline` (`@mk7s/holochart/distributions`) <Since inline version="0.1.0-alpha.1" /> | V3-C2     |
+| [Horizon](/charts/statistical/horizon)                           | `horizon` (`@mk7s/holochart/distributions`) <Since inline version="0.1.0-alpha.1" />   | V3-C2     |
+| [Beeswarm](/charts/statistical/beeswarm)                         | `beeswarm` (`@mk7s/holochart/distributions`) <Since inline version="0.1.0-alpha.1" />  | V3-C2     |
 
 ## Scientific
 
@@ -125,7 +125,8 @@ the differences from Plotly.
 Projected maps were built ahead of their milestone: the geo subplot, `scattergeo` and
 `choropleth` are available. They are in `@mk7s/holochart-traces-geo`, which the full bundle
 leaves out, so a page with a map adds `import '@mk7s/holochart/geo'`: see
-[Maps](/fundamentals/maps#adding-the-package). The 3D globe is built too; tile maps are planned.
+[Maps](/fundamentals/maps#adding-the-package). The 3D globe is built too.
+Tile maps are a second add-on, `import '@mk7s/holochart/map'`.
 
 | Chart                                                                   | Trace type(s)                         | Milestone |
 | ----------------------------------------------------------------------- | ------------------------------------- | --------- |
@@ -135,8 +136,8 @@ leaves out, so a page with a map adds `import '@mk7s/holochart/geo'`: see
 | [Choropleth](/charts/maps/choropleth)                                   | `choropleth`                          | M8        |
 | [Projections & Geo Subplots](/fundamentals/maps)                        | `layout.geo`                          | M8        |
 | [3D Globe](/fundamentals/maps#the-3d-globe)                             | `scattergeo`, `choropleth` on a globe | M8        |
-| Tile maps                                                               | `scattermap`, `choroplethmap`         | M8        |
-| Density map                                                             | `densitymap`                          | M8        |
+| [Tile maps](/guides/tile-maps)                                          | `scattermap`, `choroplethmap`         | M8        |
+| [Density map](/guides/tile-maps)                                        | `densitymap`                          | M8        |
 
 ## Network graphs
 

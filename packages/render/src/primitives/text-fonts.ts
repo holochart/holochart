@@ -25,7 +25,13 @@
  * platforms.
  */
 import { DEFAULT_FONT_FILES } from '../fonts/default-font-files.ts';
-import { appDefaultFont, notifyFontChangeListeners } from './text-state.ts';
+import { coversLatin } from '../fonts/latin-coverage.ts';
+import {
+  appDefaultFont,
+  embeddedFonts,
+  notifyFontChangeListeners,
+  type BuiltinFace,
+} from './text-state.ts';
 export { getDefaultFontURL, subscribeFontChanges } from './text-state.ts';
 
 /** CSS font weight: a number in 1–1000, or the `normal` (400) / `bold` (700) keywords. @public */
@@ -337,12 +343,10 @@ export function resolveFontFace(
   weight?: TextFontWeight,
   style?: TextFontStyle,
 ): ResolvedFontFace | undefined {
-  const w = normalizeFontWeight(weight);
-  const s = normalizeFontStyle(style);
   for (const name of parseFontFamilyList(family)) {
     const faces = registry.get(name.toLowerCase());
     if (!faces || faces.length === 0) continue;
-    const best = bestFace(faces, w, s);
+    const best = bestFace(faces, weight, style);
     if (best) return { ...best };
   }
   return undefined;
@@ -393,6 +397,18 @@ export interface MeasurementFace {
 /** A family, weight and style to draw: what picks a font file. */
 export type TextFontRequest = Pick<TextFont, 'family' | 'weight' | 'style'>;
 
+/**
+ * A font request for particular text, which can be drawn with a small face that covers it instead
+ * of the full one.
+ *
+ * @example
+ * ```ts
+ * const title: GlyphFontRequest = { family: 'Arial', weight: 'bold', text: 'Revenue' };
+ * await loadDefaultFontFaces([title]);
+ * ```
+ */
+export type GlyphFontRequest = TextFontRequest & { text?: string };
+
 /** A face of the built-in default font chosen for a request ({@link defaultFontFace}). */
 export interface DefaultFontFace {
   weight: number;
@@ -401,53 +417,34 @@ export interface DefaultFontFace {
   url: string | undefined;
 }
 
-/** One face of the built-in default font and its loading state. */
-interface BuiltinFace {
-  weight: number;
-  style: TextFontStyle;
-  /** Resolves the face's file URL: loads its chunk (ESM), or resolves next to the script (IIFE). */
-  source: () => Promise<string>;
-  /** Drawable URL once loaded (a `blob:` URL for `data:` sources), else `null`. */
-  url: string | null;
-  /** In-flight load; never rejects. */
-  loading: Promise<void> | null;
-  /** The last load failed: not retried until a caller asks to ({@link loadDefaultFontFaces}). */
-  failed: boolean;
-  cssFace: FontFace | null;
-  /** Object URL created for the face (revoked when the faces are replaced). */
-  objectURL: string | null;
+let currentFaces: BuiltinFace[] | undefined;
+
+/** The faces in use. Built on first use, so a bundle that never draws text can drop the fonts. */
+function builtinFaces(): BuiltinFace[] {
+  return (currentFaces ??= DEFAULT_FONT_FILES.map(({ latin, ...full }) =>
+    latin
+      ? {
+          ...full,
+          progressive: true,
+          family: `${BUILTIN_FONT_CSS_FAMILY}-full`,
+          latin: { family: BUILTIN_FONT_CSS_FAMILY, ...full, ...latin, progressive: true },
+        }
+      : { family: BUILTIN_FONT_CSS_FAMILY, ...full },
+  ));
 }
 
-let builtinFaces: BuiltinFace[] = createBuiltinFaces(null);
-let fontErrorReported = false;
-
-function builtinFace(weight: number, style: TextFontStyle, source: () => Promise<string>) {
-  const face: BuiltinFace = {
-    weight,
-    style,
-    source,
-    url: null,
-    loading: null,
-    failed: false,
-    cssFace: null,
-    objectURL: null,
-  };
-  return face;
-}
-
-/** The shipped faces, or the app's replacements (`configureText({ defaultFontFaces })`). */
-function createBuiltinFaces(faces: FontFamilyFaces | null): BuiltinFace[] {
-  if (!faces) {
-    return DEFAULT_FONT_FILES.map((file) => builtinFace(file.weight, file.style, file.load));
-  }
+/**
+ * The app's replacements for the shipped faces (`configureText({ defaultFontFaces })`). Apart from
+ * {@link builtinFaces}, so a bundle without `configureText` drops it.
+ */
+function replacementFaces(faces: FontFamilyFaces): BuiltinFace[] {
   const out: BuiltinFace[] = [];
-  const add = (url: string | undefined, weight: number, style: TextFontStyle): void => {
+  forEachFamilyFace(faces, (url, weight, style) => {
     if (typeof url !== 'string' || url.length === 0) return;
     const i = out.findIndex((f) => f.weight === weight && f.style === style);
     if (i >= 0) out.splice(i, 1);
-    out.push(builtinFace(weight, style, () => Promise.resolve(url)));
-  };
-  forEachFamilyFace(faces, add);
+    out.push({ family: BUILTIN_FONT_CSS_FAMILY, weight, style, load: () => Promise.resolve(url) });
+  });
   return out;
 }
 
@@ -473,15 +470,10 @@ export function setDefaultFontURL(url: string | null): void {
       ? null
       : {
           url,
-          cssFace: addCSSFontFace(
-            DEFAULT_FONT_CSS_FAMILY,
-            url,
-            {
-              weight: '400',
-              style: 'normal',
-            },
-            true,
-          ),
+          cssFace: addCSSFontFace(DEFAULT_FONT_CSS_FAMILY, url, {
+            weight: '400',
+            style: 'normal',
+          }),
         };
   notifyFontChange();
 }
@@ -493,23 +485,37 @@ export function setDefaultFontURL(url: string | null): void {
  * loaded only when text needs them. `null` restores the shipped files. `configureText` calls this.
  */
 export function setDefaultFontFaces(faces: FontFamilyFaces | null): void {
-  for (const face of builtinFaces) releaseBuiltinFace(face);
-  builtinFaces = createBuiltinFaces(faces);
+  for (const face of currentFaces ?? []) releaseBuiltinFace(face);
+  currentFaces = faces ? replacementFaces(faces) : undefined;
   notifyFontChange();
 }
 
 function releaseBuiltinFace(face: BuiltinFace): void {
+  if (face.latin) releaseBuiltinFace(face.latin);
+  if (face.url) embeddedFonts.delete(face.url);
   if (face.cssFace && typeof document !== 'undefined') document.fonts?.delete(face.cssFace);
-  // troika keeps fonts it has parsed; only future loads of this URL would fail.
-  if (face.objectURL) URL.revokeObjectURL(face.objectURL);
-  face.cssFace = null;
-  face.objectURL = null;
 }
 
 /** The built-in face that draws a request, or `undefined` when a registered or app font does. */
 function builtinFaceFor(family: string, weight?: TextFontWeight, style?: TextFontStyle) {
   if (appDefaultFont.face || resolveFontFace(family, weight, style)) return undefined;
-  return bestFace(builtinFaces, normalizeFontWeight(weight), normalizeFontStyle(style));
+  return bestFace(builtinFaces(), weight, style);
+}
+
+function withCoverage(face: BuiltinFace, text: string | undefined): BuiltinFace {
+  return (coversLatin(text) && face.latin) || face;
+}
+
+/** The regular Latin face, which loads with the text engine, if it can stand in for `text`. */
+function displayStarter(text: string | undefined): BuiltinFace | undefined {
+  return coversLatin(text) ? builtinFaces()[0]?.latin : undefined;
+}
+
+/** The face to use now: the one wanted, or the starter while that has not loaded (or failed to). */
+function readyFace(full: BuiltinFace, text: string | undefined): BuiltinFace {
+  const face = withCoverage(full, text);
+  const starter = face.url ? undefined : displayStarter(text);
+  return starter?.url ? starter : face;
 }
 
 /**
@@ -524,7 +530,7 @@ export function defaultFontFace(
   style?: TextFontStyle,
 ): DefaultFontFace | undefined {
   const face = builtinFaceFor(family, weight, style);
-  return face ? { weight: face.weight, style: face.style, url: face.url ?? undefined } : undefined;
+  return face ? { weight: face.weight, style: face.style, url: face.url } : undefined;
 }
 
 /**
@@ -532,28 +538,28 @@ export function defaultFontFace(
  * font's face once loaded ({@link loadDefaultFontFaces}). While that face has not loaded (or
  * failed to), the closest built-in face that has loaded stands in, so troika never falls back to
  * its CDN font for a whole label (the text primitive waits for the faces it needs, so this only
- * covers empty labels and failed loads). `undefined` means "troika's default font": the app's
- * `defaultFontURL`, or no built-in face loaded yet.
+ * covers empty labels and failed loads). A progressive render can use the embedded face while
+ * another style loads. An empty URL defers that label if the embedded face cannot draw it.
+ * `undefined` means "troika's default font": the app's URL or no built-in face loaded yet.
  */
 export function resolveDrawnFontURL(
   family: string,
   weight?: TextFontWeight,
   style?: TextFontStyle,
+  text?: string,
 ): string | undefined {
   const registered = resolveFontFace(family, weight, style);
   if (registered) return registered.url;
   if (appDefaultFont.face) return undefined;
-  const w = normalizeFontWeight(weight);
-  const s = normalizeFontStyle(style);
-  const best = bestFace(builtinFaces, w, s);
+  const full = bestFace(builtinFaces(), weight, style);
+  const best = full && readyFace(full, text);
   if (best?.url) return best.url;
-  return (
-    bestFace(
-      builtinFaces.filter((face) => face.url !== null),
-      w,
-      s,
-    )?.url ?? undefined
-  );
+  if (best?.progressive && !best.failed && text !== undefined) return '';
+  return bestFace(
+    builtinFaces().filter((face) => face.url),
+    weight,
+    style,
+  )?.url;
 }
 
 /**
@@ -564,14 +570,25 @@ export function resolveDrawnFontURL(
 export function defaultFontFacesPending(retryFailed = false): boolean {
   return (
     !appDefaultFont.face &&
-    builtinFaces.some((face) => face.url === null && (retryFailed || !face.failed))
+    builtinFaces().some((face) =>
+      [face, face.latin].some((candidate) => needsLoad(candidate, retryFailed)),
+    )
   );
+}
+
+function needsLoad(face: BuiltinFace | undefined, retryFailed: boolean): face is BuiltinFace {
+  return !!face && !face.url && (retryFailed || !face.failed);
 }
 
 /** Options of {@link loadDefaultFontFaces}. */
 export interface LoadDefaultFontFacesOptions {
   /** Retry faces whose last load failed (default true). */
   retryFailed?: boolean;
+  /**
+   * Visible charts draw with the embedded face, or without a label it doesn't cover, while other
+   * shipped faces load: those loads are passed here instead of being waited for.
+   */
+  onBackgroundLoad?: ((load: Promise<void>) => void) | undefined;
 }
 
 /**
@@ -582,102 +599,58 @@ export interface LoadDefaultFontFacesOptions {
  * includes its CSS `FontFace` for the metrics oracle, so text measured afterwards uses it.
  */
 export function loadDefaultFontFaces(
-  requests: Iterable<TextFontRequest>,
+  requests: Iterable<GlyphFontRequest>,
   options: LoadDefaultFontFacesOptions = {},
 ): Promise<void> | null {
   const retryFailed = options.retryFailed !== false;
   if (!defaultFontFacesPending(retryFailed)) return null;
   const loads = new Set<Promise<void>>();
-  for (const request of requests) {
-    const face = builtinFaceFor(request.family, request.weight, request.style);
-    if (!face || face.url !== null) continue;
-    if (face.failed && !retryFailed) continue;
-    loads.add(loadBuiltinFace(face));
+  const late = options.onBackgroundLoad;
+  for (const { family, weight, style, text } of requests) {
+    const full = builtinFaceFor(family, weight, style);
+    if (!full) continue;
+    let face: BuiltinFace | undefined = withCoverage(full, text);
+    const starter = displayStarter(text);
+    if (late && face.progressive && !face.url && face !== starter) {
+      if (needsLoad(face, retryFailed)) late(loadBuiltinFace(face));
+      face = starter;
+    }
+    if (needsLoad(face, retryFailed)) loads.add(loadBuiltinFace(face));
   }
   if (loads.size === 0) return null;
   return Promise.all(loads).then(() => undefined);
 }
 
 /**
- * Load one built-in face (once; concurrent callers share the load): resolve its URL, turn a `data:`
- * URL into a `blob:` URL, register its CSS face and wait for it to load. Never rejects.
+ * Load one built-in face that has no URL yet (once; concurrent callers share the load). The work is
+ * in the lazy text chunk (`text-font-load.ts`), which text needs anyway. Never rejects.
  */
 function loadBuiltinFace(face: BuiltinFace): Promise<void> {
-  if (face.url !== null) return Promise.resolve();
+  const faces = currentFaces;
   face.failed = false;
-  face.loading ??= face.source().then(
-    async (source) => {
-      if (!builtinFaces.includes(face)) return; // replaced while loading
-      const url = drawableURL(source);
-      face.objectURL = url === source ? null : url;
-      const cssFace = addCSSFontFace(
-        BUILTIN_FONT_CSS_FAMILY,
-        url,
-        { weight: String(face.weight), style: face.style },
-        true,
-      );
-      face.cssFace = cssFace;
-      // Loaded means drawable *and* measurable: wait for the CSS face, so text laid out after this
-      // load is measured with it. Subscribers are notified when it has loaded (addCSSFontFace).
-      if (cssFace) await cssFace.loaded.catch(() => undefined);
-      if (!builtinFaces.includes(face)) return;
-      face.url = url;
-      face.loading = null;
-      if (!cssFace) notifyFontChange();
-    },
-    (error: unknown) => {
-      face.loading = null;
+  return (face.loading ??= import('./text-runtime.ts')
+    .then((runtime) => runtime.loadFontFace(face, () => faces === currentFaces, notifyFontChange))
+    // The chunk did not load: the text engine is in it, and the primitive that draws reports that.
+    .catch(() => {
       face.failed = true;
-      reportFontError(error);
-    },
-  );
-  return face.loading ?? Promise.resolve();
-}
-
-/**
- * A `blob:` URL for a base64 `data:` URL (browsers): troika sends the font URL to its worker with
- * every typesetting request and caches parsed fonts by URL, so a short URL avoids copying and
- * hashing ~180 kB strings per label. Other URLs are returned as they are.
- */
-function drawableURL(url: string): string {
-  const comma = url.indexOf(',');
-  if (!url.startsWith('data:') || comma < 0) return url;
-  const meta = url.slice(5, comma);
-  if (
-    !meta.endsWith(';base64') ||
-    typeof Blob === 'undefined' ||
-    typeof URL.createObjectURL !== 'function' ||
-    typeof atob !== 'function'
-  ) {
-    return url;
-  }
-  try {
-    const binary = atob(url.slice(comma + 1));
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-    return URL.createObjectURL(new Blob([bytes], { type: meta.slice(0, -7) }));
-  } catch {
-    // Blob URLs unavailable (e.g. a CSP without blob:): troika can read the data: URL directly.
-    return url;
-  }
-}
-
-function reportFontError(error: unknown): void {
-  if (fontErrorReported) return;
-  fontErrorReported = true;
-  console.error('[holochart] could not load the built-in default font:', error);
+    })
+    .finally(() => {
+      face.loading = undefined;
+    }));
 }
 
 /** The best face for a weight and style: exact style first, then {@link fontWeightRank}. */
 function bestFace<T extends { weight: number; style: TextFontStyle }>(
   faces: readonly T[],
-  weight: number,
-  style: TextFontStyle,
+  weight?: TextFontWeight,
+  style?: TextFontStyle,
 ): T | undefined {
+  const w = normalizeFontWeight(weight);
+  const s = normalizeFontStyle(style);
   let best: T | undefined;
   let bestRank = Infinity;
   for (const face of faces) {
-    const rank = (face.style === style ? 0 : 10000) + fontWeightRank(weight, face.weight);
+    const rank = (face.style === s ? 0 : 10000) + fontWeightRank(w, face.weight);
     if (rank < bestRank) {
       bestRank = rank;
       best = face;
@@ -700,14 +673,16 @@ function bestFace<T extends { weight: number; style: TextFontStyle }>(
  * a face has loaded use the requested font rather than the browser default (the cache is cleared
  * when the face loads). Results are memoized until the next font change.
  */
-export function measurementFace(face: Omit<TextFont, 'size'>): MeasurementFace {
-  const key = `${normalizeFontStyle(face.style)}|${normalizeFontWeight(face.weight)}|${face.family}`;
+export function measurementFace(face: Omit<TextFont, 'size'>, text = ''): MeasurementFace {
+  // The text matters only through the subset's coverage, the same for every shipped face.
+  const key = `${normalizeFontStyle(face.style)}|${normalizeFontWeight(face.weight)}|${coversLatin(text)}|${face.family}`;
   const hit = measurementFaces.get(key);
   if (hit) return hit;
   const requested = cssFontFamily(face.family);
   let out: MeasurementFace;
   const registered = resolveFontFace(face.family, face.weight, face.style);
-  const builtin = registered ? undefined : builtinFaceFor(face.family, face.weight, face.style);
+  const full = builtinFaceFor(face.family, face.weight, face.style);
+  const builtin = full && readyFace(full, text);
   if (registered) {
     out = {
       family: `${cssFontFamily(registered.family)}, ${requested}`,
@@ -724,9 +699,9 @@ export function measurementFace(face: Omit<TextFont, 'size'>): MeasurementFace {
       source: 'default',
     };
   } else {
-    if (builtin.url === null && !builtin.failed) void loadBuiltinFace(builtin);
+    if (!builtin.progressive && !builtin.url && !builtin.failed) void loadBuiltinFace(builtin);
     out = {
-      family: `${BUILTIN_FONT_CSS_FAMILY}, ${requested}`,
+      family: `${builtin.family}, ${requested}`,
       weight: builtin.weight,
       style: builtin.style,
       source: 'builtin',
@@ -738,14 +713,12 @@ export function measurementFace(face: Omit<TextFont, 'size'>): MeasurementFace {
 
 /**
  * Add a CSS font face to `document.fonts` (browsers only) and notify font-change subscribers once
- * it has loaded. `eager` starts the download now; otherwise the browser loads it when text is first
- * measured or drawn with it. Returns `null` where CSS font faces are unavailable or rejected.
+ * it has loaded. The download starts now. Returns `null` where CSS font faces are unavailable or rejected.
  */
 function addCSSFontFace(
   family: string,
   url: string,
   descriptors: FontFaceDescriptors,
-  eager: boolean,
 ): FontFace | null {
   if (typeof FontFace === 'undefined' || typeof document === 'undefined' || !document.fonts) {
     return null;
@@ -756,8 +729,7 @@ function addCSSFontFace(
     // A failed load only affects metrics accuracy (the requested family list is measured instead);
     // troika reports its own font errors.
     const noop = (): void => undefined;
-    if (eager) cssFace.load().then(notifyFontChange, noop);
-    else cssFace.loaded.then(notifyFontChange, noop);
+    cssFace.load().then(notifyFontChange, noop);
     return cssFace;
   } catch {
     // Invalid descriptors or CSP restrictions: metrics fall back to the requested family list.
@@ -771,12 +743,7 @@ function notifyFontChange(): void {
 }
 
 function loadCSSFontFace(face: RegisteredFontFace, entry: Face): void {
-  addCSSFontFace(
-    entry.family,
-    face.url,
-    { weight: String(entry.weight), style: entry.style },
-    true,
-  );
+  addCSSFontFace(entry.family, face.url, { weight: String(entry.weight), style: entry.style });
 }
 
 /**

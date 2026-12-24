@@ -54,6 +54,11 @@ checked in: commit the change when the tables move, and don't edit between the m
 1 instead of writing. plotly.js' schema comes from the reduced copy in `scripts/plotly-compat/`
 (see `reduce-plotly-schema.ts` there to refresh it).
 
+`gen:compat` also fills in what other pages say Holochart lacks. Write such a claim as
+`<!-- claim:missing-charts --><!-- /claim -->` and add the page to `CLAIM_PAGES` in
+`scripts/plotly-compat/support-claims.ts`, which has the names of the claims and the list of
+missing trace types. `tests/docs/support-claims.test.ts` fails when a listed type is registered.
+
 `gen:galleries` (`scripts/gen-galleries.ts`) works the same way for `reference/colorscales.md`,
 `reference/marker-symbols.md` and the projection tables of `fundamentals/maps.md`: it rewrites
 the regions between their `generated:…` markers from the color registries of
@@ -61,11 +66,28 @@ the regions between their `generated:…` markers from the color registries of
 `@mk7s/holochart-traces-geo` (`src/geo/constants.ts`), the pages are checked in, and `--check`
 exits with 1 when one is out of date.
 
+`check:generated` runs both checks. CI runs it before the docs build, because the build itself
+rewrites the pages.
+
 `gen:changelog` lists the pending changesets (`.changeset/*.md`) as "Unreleased" and merges the
 `CHANGELOG.md` files that `changeset version` writes into the packages, one entry per change and
 version. Its output is not checked in: `changelog.md` holds the introduction and pulls the
 generated list in with `<!--@include: …-->`, so a new changeset never leaves the page stale in
 git. The pure parts are tested in `tests/docs/gen-changelog.test.ts`.
+
+### Features that aren't published yet
+
+The site describes `main`, which is usually ahead of npm. Every page says so until
+`.vitepress/release-state.ts` names the newest version in the changelog. Mark what the published
+version lacks with the version that will ship it:
+
+- a whole page: `since: 0.1.0-alpha.1` in its frontmatter;
+- a section: `<Since version="0.1.0-alpha.1" />` under its heading;
+- one attribute or table row: `<Since inline version="0.1.0-alpha.1" />`.
+
+The marks disappear by themselves once `release-state.ts` has that version. `lint:pages` rejects a
+version that was never released and can't come next. New attributes of an existing feature don't
+each need a mark: the changelog lists them.
 
 The API reference covers every published package (`PACKAGES` in `gen-api.ts`); add a new
 package there.
@@ -107,10 +129,14 @@ public/                     static files (logo)
    description: One sentence.
    status: stub | draft | complete
    milestone: M2 # stubs only: the milestone in which real content lands
+   reviewed: 2026-12-07 # optional: the day the versions or measurements were last checked
    ---
    ```
 
-   `status: stub` and `status: draft` pages get a banner automatically.
+   `status: stub` and `status: draft` pages get a banner automatically. Give a page `reviewed` when
+   its facts age without a change here: other products' versions, benchmarks, comparisons. The page
+   shows the date, and the quality report lists pages older than six months. When only part of a page
+   was checked again, keep the date of the oldest part.
 
 2. Add the page to its section in `.vitepress/sidebar.ts`.
 3. Link pages with absolute site paths without extension or base: `[Core concepts](/getting-started/core-concepts)`.
@@ -211,14 +237,15 @@ pnpm --filter @mk7s/holochart-docs quality --json report.json # also write the n
 
 With `GITHUB_STEP_SUMMARY` set (GitHub Actions), a short Markdown summary is appended to it.
 
-| Gate                          | Kind        | What it checks                                                                                                                                                                                    |
-| ----------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Attribute descriptions        | hard, 100%  | Every attribute of layout, config and every discovered trace, leaves (`valType`) and containers (`role: object` / `items`) alike, has a non-empty `description`. Missing ones are listed by path. |
-| Attributes used in examples   | report only | Share of leaf attributes that some example under `examples/` sets (target ≥ 70%), overall, per namespace, and the least covered groups (`bar.error_x`, …).                                        |
-| Trace types with ≥ 5 examples | hard        | Every **released** trace type has at least 5 examples. Draft chart pages' types are only reported.                                                                                                |
-| Snippet type-check            | hard        | Every ` ```ts ` / ` ```typescript ` block of the hand-written pages compiles.                                                                                                                     |
-| Internal links                | hard        | Markdown links to site paths (`/fundamentals/traces#…`, `./page`) resolve to a page. Anchors and external links (counted per host, never fetched) are report only.                                |
-| Spelling                      | report only | A list of common misspellings (`teh`, `recieve`, `seperate`, …) and doubled words (`the the`) in prose. Full dictionary spell checking is deferred: there is no English word list in CI.          |
+| Gate                          | Kind        | What it checks                                                                                                                                                                                                                                           |
+| ----------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Attribute descriptions        | hard, 100%  | Every attribute of layout, config and every discovered trace, leaves (`valType`) and containers (`role: object` / `items`) alike, has a non-empty `description`. Missing ones are listed by path.                                                        |
+| Attributes used in examples   | report only | Share of leaf attributes that some example under `examples/` sets, overall, per namespace, and the least covered groups (`bar.error_x`, …). There is no target: many attributes repeat per trace type, so add an example for a gap readers would notice. |
+| Trace types with ≥ 5 examples | hard        | Every **released** trace type has at least 5 examples. Draft chart pages' types are only reported.                                                                                                                                                       |
+| Snippet type-check            | hard        | Every ` ```ts ` / ` ```typescript ` block of the hand-written pages compiles.                                                                                                                                                                            |
+| Internal links                | hard        | Markdown links to site paths (`/fundamentals/traces#…`, `./page`) resolve to a page, and anchors to a heading or id in it. External links (counted per host, never fetched) are report only.                                                             |
+| Spelling                      | report only | A list of common misspellings (`teh`, `recieve`, `seperate`, …) and doubled words (`the the`) in prose. Full dictionary spell checking is deferred: there is no English word list in CI.                                                                 |
+| Review dates                  | report only | Pages whose `reviewed:` date is more than six months old.                                                                                                                                                                                                |
 
 Details:
 
@@ -252,6 +279,17 @@ Details:
   skipped with a note.
 - **Spelling exceptions** go in `scripts/quality/dictionary.txt`: one word from the misspellings
   list or one intentional doubled-word phrase (`that that`) per line.
+
+### External links
+
+The quality report counts links to other sites and fetches none. `docs-links.yml` fetches them once
+a week and opens or updates one issue when a link fails two runs in a row. To run it yourself:
+
+```sh
+pnpm --filter @mk7s/holochart-docs check:external
+```
+
+Sites that refuse robots (401, 403, 429 and the like) are listed as not checked.
 
 ## Deployment
 

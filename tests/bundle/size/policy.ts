@@ -1956,6 +1956,38 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     cause:
       'PERF-5 moves the streaming edit of a drawn line out of the line primitive into an optional render subpath that scatter loads on the first append. It takes about 0.8 kB off core + scatter, basic and core + geo, which pays for exact positions at extreme zoom.',
   },
+  {
+    id: 'iife',
+    from: '550 kB',
+    to: '556 kB',
+    date: '2026-12-23',
+    cause:
+      'SPLIT-3 puts the regular Latin subset of the default font (11.4 kB as a file) in the script, so a plain chart no longer fetches the 134 kB regular face. Measured 542.34 to 555.44 kB minified plus level-9 gzip. The first frame of nearly every chart needs this font, so loading it on demand would bring the request back.',
+  },
+  {
+    id: 'text-engine-lazy',
+    from: '49 kB',
+    to: '57 kB',
+    date: '2026-12-23',
+    cause:
+      'SPLIT-3 ships the same regular Latin subset in the text engine chunk, instead of a separate 86 kB font chunk before the first label, with the table of the other faces and their loader. Measured 44.35 to 56.16 kB. The other subsets and the full faces are still separate chunks.',
+  },
+  {
+    id: 'partial-geo',
+    from: '214.5 kB',
+    to: '215 kB',
+    date: '2026-12-23',
+    cause:
+      'SPLIT-3 decides synchronously, while labels are measured, whether the small face covers a text or a full face has to load. Measured 214.43 to 214.53 kB after the loader and font table moved to the text engine chunk.',
+  },
+  {
+    id: 'svg-export-lazy',
+    from: '9.4 kB',
+    to: '9.5 kB',
+    date: '2026-12-23',
+    cause:
+      'SPLIT-3 reads the bytes of the built-in faces from the page, now that they have no URL to fetch. Measured 9.36 to 9.43 kB.',
+  },
 ];
 
 /** Fewest characters a cause can have and still say what grew. */
