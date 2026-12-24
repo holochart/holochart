@@ -12,6 +12,7 @@ import {
 import type { JSONValue } from '../../../../packages/core/src/serialize/serialize.ts';
 import { isPlainObject } from '../../../../packages/core/src/util/objects.ts';
 import { zipEntry } from '../../../../tests/helpers/zip.ts';
+import { isPublished } from '../../.vitepress/release-state.ts';
 import { fulfillLocalViewerAsset, useLocalViewerAssets } from './preview-edge.ts';
 
 const options = { holochart: '0.1.0-alpha.0' };
@@ -43,6 +44,33 @@ async function openShare(page: Page) {
 // A route handler can still be reading an asset when its test ends, and would then fail that test
 // with "Response has been disposed".
 test.afterEach(({ context }) => context.unrouteAll({ behavior: 'ignoreErrors' }));
+
+test('the playground keeps its layout while the first chart loads', async ({ page }) => {
+  await page.setViewportSize({ width: 1350, height: 940 });
+  await page.addInitScript(() => {
+    const shifts: number[] = [];
+    (window as unknown as { __shifts: number[] }).__shifts = shifts;
+    type Shift = PerformanceEntry & { value: number; sources: { node: Node | null }[] };
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries() as Shift[]) {
+        // The parts of the viewer that status text and the description used to push down.
+        const moved = entry.sources.some(({ node }) =>
+          (node instanceof Element ? node : node?.parentElement)?.matches(
+            '.viewer-content, .viewer-privacy',
+          ),
+        );
+        if (moved) shifts.push(entry.value);
+      }
+    }).observe({ type: 'layout-shift', buffered: true });
+  });
+  await page.goto('playground/');
+  await expect(page.getByRole('region', { name: 'Chart description' })).toBeVisible();
+  await expect(page.getByRole('status')).toHaveCount(0);
+  const total = await page.evaluate(() =>
+    (window as unknown as { __shifts: number[] }).__shifts.reduce((sum, v) => sum + v, 0),
+  );
+  expect(total).toBeLessThan(0.01);
+});
 
 test('the shared route restores a private chart, stays isolated, and downloads PNG, SVG and PowerPoint', async ({
   page,
@@ -778,13 +806,14 @@ test('a gallery example opens its standalone source in StackBlitz', async ({ pag
 test('a gallery example offers StackBlitz when its package entry is published', async ({
   page,
 }) => {
-  const version = await packageVersion();
   await page.goto('gallery/example/decisiontree/basic');
   const stackBlitz = page.getByRole('button', { name: 'Open in StackBlitz' });
-  if (version === '0.1.0-alpha.0') {
+  // StackBlitz installs from npm, so the version this checkout builds doesn't matter.
+  if (isPublished('0.1.0-alpha.1')) await expect(stackBlitz).toBeEnabled();
+  else {
     await expect(page.getByText('StackBlitz will be available', { exact: false })).toBeVisible();
     await expect(stackBlitz).toHaveCount(0);
-  } else await expect(stackBlitz).toBeEnabled();
+  }
   await expect(page.getByRole('link', { name: 'Download .js' })).toHaveAttribute(
     'href',
     /\/gallery\/sources\/decisiontree\/basic\.js$/,

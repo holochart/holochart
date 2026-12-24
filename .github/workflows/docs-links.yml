@@ -52,6 +52,9 @@ jobs:
       - name: Fetch the links
         id: links
         run: node apps/docs/scripts/external-links.ts --previous previous/links.json --out links.json
+      - name: The docs install the newest version on npm
+        if: ${{ !cancelled() }}
+        run: node apps/docs/scripts/gen-versions.ts --registry
       - name: Keep the state for the next run
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

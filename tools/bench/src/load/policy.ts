@@ -1,10 +1,11 @@
 /**
  * PL-M1 page-load policy: the regression budget and the ledger of start-up requests.
  *
- * Timing: on the desktop profile, head and base run on the same machine in one job. A case fails
- * when its median total grows by at least `LOAD_BUDGET.ms` and `LOAD_BUDGET.ratio` together, and
- * is flagged when it crosses only one (small charts are fast, so 10% alone is noise; slow ones are
- * noisy, so 50 ms alone is too).
+ * Timing: on the desktop profile, head and base are loaded in turns on the same machine, and a case
+ * over budget is loaded again before it counts (`rounds.ts`). A case fails when its median
+ * total grows by at least `LOAD_BUDGET.ms` and `LOAD_BUDGET.ratio` together, and is flagged when it
+ * crosses only one (small charts are fast, so 10% alone is noise; slow ones are noisy, so 50 ms
+ * alone is too).
  *
  * Requests: every request a first visit makes before the chart is drawn is named here, per
  * delivery and figure, with how many times it is made. A new request, or a request made more

@@ -1,11 +1,11 @@
 import type { Project } from '@stackblitz/sdk';
-import packageInfo from '@mk7s/holochart/package.json';
+import { isPublished, publishedVersion, threeInstallTarget } from '../release-state.ts';
 
 export function canOpenStackBlitzExample(source: string): boolean {
-  // These opt-in entries were added after the published alpha.
+  // These opt-in entries ship in 0.1.0-alpha.1.
   const newerEntry =
     /^import\b[^\n]*['"]@mk7s\/holochart\/(?:decisiontree|distributions|link)['"]/m;
-  return packageInfo.version !== '0.1.0-alpha.0' || !newerEntry.test(source);
+  return isPublished('0.1.0-alpha.1') || !newerEntry.test(source);
 }
 
 /** Run the same standalone module as the gallery download, using published packages. */
@@ -14,14 +14,13 @@ export function stackBlitzExample(
   source: string,
   dependencies: readonly string[],
 ): Project {
+  // The published version, not this checkout's: a version waiting for its release can't install.
+  const holochart = publishedVersion() ?? 'latest';
   const versions = {
     ...Object.fromEntries(
-      dependencies.map((name) => [
-        name,
-        name.startsWith('@mk7s/holochart') ? packageInfo.version : '*',
-      ]),
+      dependencies.map((name) => [name, name.startsWith('@mk7s/holochart') ? holochart : '*']),
     ),
-    three: packageInfo.peerDependencies.three,
+    three: threeInstallTarget.replace(/^three@/, ''),
   };
   return {
     title,
