@@ -82,6 +82,15 @@ const MAX_ORIGIN_DISTANCE = 2 ** 18;
  * it is near enough to the view to draw exactly; otherwise its distant axes move to the view's
  * corner. Zooming about 500 times further, or panning hundreds of screens, moves it again. A
  * primitive that has no transform yet ({@link IDENTITY_TRANSFORM}) has no view to be far from.
+ *
+ * @experimental
+ * @example
+ * ```ts
+ * // One second on 1000 px, half a year from the center of the data.
+ * const start = Date.UTC(2025, 0, 1);
+ * const view = { scaleX: 1, offsetX: -start, scaleY: 1, offsetY: 0 };
+ * originInView([start + 15_768_000_000, 0, 0], view); // [start, 0, 0]
+ * ```
  */
 export function originInView(origin: Vec3, transform: DataTransform): Vec3 {
   if (transform === IDENTITY_TRANSFORM) return origin;

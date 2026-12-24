@@ -404,7 +404,10 @@ export function createThrottle(
   };
 }
 
-/** Upload stream vertices `[start, start + count)` of `buffer` at the next draw. */
+/**
+ * Upload stream vertices `[start, start + count)` of `buffer` at the next draw.
+ * @internal
+ */
 export function addRange(buffer: InstancedInterleavedBuffer, start: number, count: number): void {
   const s = start * buffer.stride;
   const n = Math.min(buffer.array.length - s, count * buffer.stride);

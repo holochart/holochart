@@ -19,6 +19,13 @@ import type { LinePrimitive } from './line.ts';
 /**
  * Which part of new input equals the previous input (see {@link spliceLine}): input
  * vertices `[at, at + (to - from))` of the new `x`/`y` are vertices `[from, to)` of the previous.
+ *
+ * @experimental
+ * @example
+ * ```ts
+ * // A rolling window of 100 points drops its first 2 and gains 2 at the end.
+ * const retain: LineRetain = { from: 2, to: 100, at: 0 };
+ * ```
  */
 export interface LineRetain {
   readonly from: number;
@@ -46,6 +53,12 @@ const JUNCTION_LIMIT = 64;
  * slack for the next edits). Dashed lines recompute their phase (O(n) CPU, one small upload).
  *
  * @experimental
+ * @example
+ * ```ts
+ * const line = new LinePrimitive(ctx, { x: [0, 1, 2], y: [1, 3, 2] });
+ * // Append one point: the three points already drawn stay as they are.
+ * spliceLine(line, [0, 1, 2, 3], [1, 3, 2, 4], { from: 0, to: 3, at: 0 });
+ * ```
  */
 export function spliceLine(
   line: LinePrimitive,

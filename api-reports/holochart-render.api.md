@@ -42,7 +42,7 @@ export function acquireInstancedGeometry(resources: ResourceManager, key: string
     release(): void;
 };
 
-// @experimental
+// @internal
 export function addRange(buffer: InstancedInterleavedBuffer, start: number, count: number): void;
 
 // @experimental
