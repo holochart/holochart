@@ -30,7 +30,14 @@ import {
   valueLabel,
 } from './hover.ts';
 import { sankey } from './index.ts';
-import { buildModel, snapToColumns, type NodeOverrides, type SankeyModel } from './model.ts';
+import {
+  buildModel,
+  snapToColumns,
+  toFlow,
+  toScreen,
+  type NodeOverrides,
+  type SankeyModel,
+} from './model.ts';
 import { affectedLinks } from './plot.ts';
 import type { SankeyNode } from './layout.ts';
 
@@ -344,6 +351,49 @@ describe('sankey model', () => {
     expect(h.nodes[0]!.x1 - h.nodes[0]!.x0).toBe(20);
   });
 
+  it.each(['h', 'v'])(
+    'mirrors a reversed sankey along the flow (orientation %s)',
+    (orientation) => {
+      const forward = modelOf({ ...BASIC, orientation }).model;
+      const { model } = modelOf({ ...BASIC, orientation, direction: 'reversed' });
+      const h = orientation === 'h';
+      // Domain 50 … 450 px across the figure, 20 … 220 px down it.
+      const mirror = ([x, y]: readonly [number, number]): [number, number] =>
+        h ? [500 - x, y] : [x, 240 - y];
+      const close = (a: readonly number[], b: readonly number[]): void =>
+        a.forEach((v, k) => expect(v).toBeCloseTo(b[k]!, 9));
+      model.nodes.forEach((n, i) => {
+        const f = forward.nodes[i]!;
+        const a = mirror([f.x0, f.y0]);
+        const b = mirror([f.x1, f.y1]);
+        close(
+          [n.x0, n.y0, n.x1, n.y1],
+          [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])],
+        );
+        // Labels keep to the inside: right of the last column, left of the others.
+        expect(n.labelLeft).toBe(h && !f.labelLeft);
+      });
+      model.links.forEach((l, k) => {
+        const f = forward.links[k]!;
+        close([l.ax, l.ay], mirror([f.ax, f.ay]));
+        l.outline.x.forEach((x, j) =>
+          close([x, l.outline.y[j]!], mirror([f.outline.x[j]!, f.outline.y[j]!])),
+        );
+        expect(hitTest(model, l.ax, l.ay)).toEqual({ kind: 'link', i: k });
+      });
+      close(toFlow(model, ...toScreen(model, 120, 30)), [120, 30]);
+    },
+  );
+
+  it('does not reuse the ribbons of the other direction', () => {
+    const a = modelOf();
+    const b = build({ ...BASIC, direction: 'reversed' });
+    const reused = buildModel(b.calc, b.trace, b.fullLayout, RECT, undefined, a.model);
+    expect(reused.links[0]!.outline).toEqual(
+      buildModel(b.calc, b.trace, b.fullLayout, RECT).links[0]!.outline,
+    );
+  });
+
   it('places fixed nodes by their center, and snaps them into columns', () => {
     const fixed = {
       ...BASIC,
@@ -475,6 +525,39 @@ describe('sankey hover', () => {
       text: 'C → E: 1.00',
       extra: 'flow',
     });
+  });
+
+  it('takes a hovertemplate per node and per link', () => {
+    const { model } = modelOf({
+      ...BASIC,
+      node: { ...BASIC.node, hovertemplate: ['', 'b', 'c %{label}'] },
+      link: { ...BASIC.link, hovertemplate: ['first', 'second'] },
+    });
+    const text = (kind: 'node' | 'link', i: number): string =>
+      hoverLabels(model, { kind, i }, 'closest')[0]!.text;
+    expect(text('node', 2)).toBe('c C');
+    expect(text('node', 0)).toContain('Incoming flow count');
+    expect(text('link', 1)).toBe('second');
+    expect(text('link', 3)).toContain('Source: C');
+  });
+
+  it('gives hover points the hoverlabel of their part', () => {
+    const { calc, trace, fullLayout, model } = modelOf({
+      ...BASIC,
+      hoverlabel: { bgcolor: 'white' },
+      node: { ...BASIC.node, hoverlabel: { bgcolor: ['red', 'green', 'blue'] } },
+      link: { ...BASIC.link, hoverlabel: { font: { size: 20 } } },
+    });
+    const at = (x: number, y: number) =>
+      sankeyHoverPoints(calc, trace, query(model, x, y), hoverCtx(fullLayout))[0];
+    expect(at(...center(model, 2))).toMatchObject({
+      pointIndex: 2,
+      hoverlabel: { bgcolor: ['red', 'green', 'blue'] },
+    });
+    const link = at(model.links[0]!.ax, model.links[0]!.ay)!;
+    expect(link.hoverlabel).toMatchObject({ font: { size: 20 } });
+    // Unset fields stay unset, so the trace's hoverlabel applies.
+    expect(link.hoverlabel!['bgcolor']).toBeUndefined();
   });
 
   it('shows the concentration of colorscaled links, and every flow link outside closest mode', () => {

@@ -585,10 +585,6 @@ on parallel plots, `tickformatstops` and `labelalias` on colorbars.
 - Graph: hidden groups still affect the layout; large cyclic graphs create 122,000 helper nodes from
   5,000 and take seconds.
 
-### CHART-10 — Sankey hover and sorting
-
-**P1 · S · agent** · Was: V2-E16. Node and link hover labels, `direction`, `node.sort`, `link.sort`.
-
 ### CHART-11 — Later
 
 **P2 · agent**

@@ -465,10 +465,13 @@ export function pointColor(entry: HoverEntry, p: HoverPoint, fullLayout: FullLay
   return '#1f77b4';
 }
 
-/** `hoverlabel.*` for one point: trace value (per point when an array), else layout, else default. */
+/**
+ * `hoverlabel.*` for one point: its own (`HoverPoint.hoverlabel`), else the trace's (per point when
+ * an array), else the layout's, else the default.
+ */
 export function labelStyle(
   entry: HoverEntry,
-  pointIndex: number,
+  point: Pick<HoverPoint, 'pointIndex' | 'hoverlabel'>,
   color: string,
   fullLayout: FullLayout,
   unified: boolean,
@@ -480,12 +483,13 @@ export function labelStyle(
   >;
   const get = (path: string): unknown => {
     const [a, b] = path.split('.') as [string, string | undefined];
-    const fromTrace = b
-      ? (traceLabel[a] as Record<string, unknown> | undefined)?.[b]
-      : traceLabel[a];
-    const v = perPoint(fromTrace, pointIndex);
-    if (v !== undefined && v !== null) return v;
-    return b ? (layoutLabel[a] as Record<string, unknown> | undefined)?.[b] : layoutLabel[a];
+    const read = (label: Readonly<Record<string, unknown>> | undefined): unknown =>
+      b ? (label?.[a] as Record<string, unknown> | undefined)?.[b] : label?.[a];
+    return (
+      perPoint(read(point.hoverlabel), point.pointIndex) ??
+      perPoint(read(traceLabel), point.pointIndex) ??
+      read(layoutLabel)
+    );
   };
   const font = (fullLayout['font'] ?? {}) as Record<string, unknown>;
   const paper = cssColor(fullLayout['paper_bgcolor']) ?? '#fff';
@@ -558,7 +562,7 @@ export function labelText(
     (hovertext === '' || hovertext === null ? undefined : hovertext) ??
     p.text ??
     perPoint(trace['text'], i, p.cell);
-  const style = labelStyle(entry, i, '#000', fullLayout, false);
+  const style = labelStyle(entry, p, '#000', fullLayout, false);
   // Templates read point data; a hover with no point behind it (a fill) never uses one (Plotly).
   if (typeof template === 'string' && template !== '' && i >= 0) {
     const values: Record<string, unknown> = { ...(p.fields ?? {}) };

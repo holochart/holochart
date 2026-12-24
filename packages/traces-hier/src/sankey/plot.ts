@@ -259,7 +259,8 @@ class SankeyView implements TraceView<SankeyCalc> {
     const ctx = this.#ctx;
     const hit = this.#indexedHit(index, kind);
     if (!model || !ctx || !hit) return undefined;
-    return toHoverPoints(hoverLabels(model, hit, 'closest'), ctx.viewport.size.height)[0];
+    const labels = hoverLabels(model, hit, 'closest');
+    return toHoverPoints(labels, ctx.viewport.size.height, model.trace)[0];
   }
 
   highlightHover(point: HoverPoint | undefined): void {

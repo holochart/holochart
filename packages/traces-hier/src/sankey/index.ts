@@ -7,8 +7,7 @@
  * along the links. Core's schema/defaults parts and the runtime's render and interaction parts in
  * one object, registered with `register(sankey)` (ADR-019).
  *
- * Like Plotly, sankey has no legend entry. Deferred: `node.hoverlabel` / `link.hoverlabel`,
- * grouping nodes with a box or lasso selection, animated snapping, and extruded ribbons in a 2.5D
+ * Like Plotly, sankey has no legend entry. Deferred: grouping nodes with a box or lasso selection, animated snapping, and extruded ribbons in a 2.5D
  * view (E13.5c; there is no 2.5D view yet).
  */
 import type { SyncTraceModule } from '@mk7s/holochart-runtime';

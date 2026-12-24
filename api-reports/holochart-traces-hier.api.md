@@ -27,6 +27,7 @@ import { Registrable } from '@mk7s/holochart-runtime';
 import { StyleFunction } from '@mk7s/holochart-core';
 import { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { TemplatedItemChildren } from '@mk7s/holochart-core';
+import { TraceHoverlabelFont } from '@mk7s/holochart-core';
 import { TypedArray } from '@mk7s/holochart-core';
 
 // @public
@@ -458,6 +459,7 @@ type SankeyAlign = 'center' | 'justify' | 'left' | 'right';
 export const sankeyAttributes: ObjectNode<    {
 readonly hoverinfo: FlaglistAttrSpec<readonly [], readonly ["all", "none", "skip"], false, true>;
 readonly orientation: EnumeratedAttrSpec<readonly ["v", "h"], false, true, false>;
+readonly direction: EnumeratedAttrSpec<readonly ["forward", "reversed"], false, true, false>;
 readonly valueformat: AttrSpec<string, string>;
 readonly valuesuffix: AttrSpec<string, string>;
 readonly arrangement: EnumeratedAttrSpec<readonly ["snap", "perpendicular", "freeform", "fixed"], false, true, false>;
@@ -483,8 +485,20 @@ readonly width: AttrSpec<StyleFunction<number> | TypedArray | number | readonly 
 readonly pad: AttrSpec<number, number>;
 readonly thickness: AttrSpec<number, number>;
 readonly align: EnumeratedAttrSpec<readonly ["justify", "left", "right", "center"], false, true, false>;
+readonly sort: EnumeratedAttrSpec<readonly ["auto", "input"], false, true, false>;
 readonly hoverinfo: EnumeratedAttrSpec<readonly ["all", "none", "skip"], false, true, false>;
-readonly hovertemplate: AttrSpec<string, string | undefined>;
+readonly hoverlabel: ObjectNode<    {
+readonly bgcolor: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+readonly bordercolor: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+readonly font: ObjectNode<    {
+readonly family: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
+readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+}>;
+readonly align: EnumeratedAttrSpec<readonly ["left", "right", "auto"], true, false, false>;
+readonly namelength: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
+}>;
+readonly hovertemplate: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 }>;
 readonly link: ObjectNode<    {
 readonly arrowlen: AttrSpec<number, number>;
@@ -499,8 +513,20 @@ readonly width: AttrSpec<StyleFunction<number> | TypedArray | number | readonly 
 readonly source: AttrSpec<DataArray, DataArray | undefined>;
 readonly target: AttrSpec<DataArray, DataArray | undefined>;
 readonly value: AttrSpec<DataArray, DataArray | undefined>;
+readonly sort: EnumeratedAttrSpec<readonly ["auto", "input"], false, true, false>;
 readonly hoverinfo: EnumeratedAttrSpec<readonly ["all", "none", "skip"], false, true, false>;
-readonly hovertemplate: AttrSpec<string, string | undefined>;
+readonly hoverlabel: ObjectNode<    {
+readonly bgcolor: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+readonly bordercolor: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+readonly font: ObjectNode<    {
+readonly family: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
+readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+}>;
+readonly align: EnumeratedAttrSpec<readonly ["left", "right", "auto"], true, false, false>;
+readonly namelength: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
+}>;
+readonly hovertemplate: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly flow: ObjectNode<    {
 readonly density: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
 readonly speed: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
@@ -531,17 +557,21 @@ export interface SankeyCalc {
     readonly circular: boolean;
     // (undocumented)
     readonly horizontal: boolean;
+    // (undocumented)
+    readonly linkInputOrder: boolean;
     // Warning: (ae-forgotten-export) The symbol "SankeyCalcLink" needs to be exported by the entry point index.d.ts
     //
     // (undocumented)
     readonly links: readonly SankeyCalcLink[];
     readonly nodeCount: number;
+    readonly nodeInputOrder: boolean;
     // Warning: (ae-forgotten-export) The symbol "SankeyCalcNode" needs to be exported by the entry point index.d.ts
     //
     // (undocumented)
     readonly nodes: readonly SankeyCalcNode[];
     // (undocumented)
     readonly pad: number;
+    readonly reversed: boolean;
     // (undocumented)
     readonly thickness: number;
 }
@@ -595,6 +625,7 @@ export interface SankeyGraph {
     readonly height: number;
     readonly ky: number;
     readonly layers: number;
+    readonly linkInputOrder?: boolean;
     // Warning: (ae-forgotten-export) The symbol "SankeyLink" needs to be exported by the entry point index.d.ts
     //
     // (undocumented)
@@ -618,6 +649,8 @@ export interface SankeyLayoutOptions {
     readonly align?: SankeyAlign;
     readonly height: number;
     readonly iterations?: number;
+    readonly linkInputOrder?: boolean;
+    readonly nodeInputOrder?: boolean;
     readonly nodePadding: number;
     readonly nodeWidth: number;
     readonly width: number;
@@ -679,6 +712,7 @@ export type SankeyTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & DomainTrace
     type: 'sankey';
     hoverinfo?: 'all' | 'none' | 'skip';
     orientation?: 'h' | 'v';
+    direction?: 'forward' | 'reversed';
     valueformat?: string;
     valuesuffix?: string;
     arrangement?: 'fixed' | 'freeform' | 'perpendicular' | 'snap';
@@ -696,9 +730,11 @@ export interface SankeyTraceLink {
     flow?: SankeyTraceLinkFlow;
     hovercolor?: PerPointColor;
     hoverinfo?: 'all' | 'none' | 'skip';
-    hovertemplate?: string;
+    hoverlabel?: SankeyTraceLinkHoverlabel;
+    hovertemplate?: PerPoint<number | string>;
     label?: DataColumn;
     line?: SankeyTraceLinkLine;
+    sort?: 'auto' | 'input';
     source?: DataColumn;
     target?: DataColumn;
     value?: DataColumn;
@@ -725,6 +761,15 @@ export interface SankeyTraceLinkFlow {
 }
 
 // @public
+export interface SankeyTraceLinkHoverlabel {
+    align?: PerPoint<'auto' | 'left' | 'right'>;
+    bgcolor?: PerPointColor;
+    bordercolor?: PerPointColor;
+    font?: TraceHoverlabelFont;
+    namelength?: PerPointNumber;
+}
+
+// @public
 export interface SankeyTraceLinkLine {
     color?: PerPointColor;
     width?: PerPointNumber;
@@ -737,13 +782,24 @@ export interface SankeyTraceNode {
     customdata?: DataColumn;
     groups?: readonly (readonly number[])[];
     hoverinfo?: 'all' | 'none' | 'skip';
-    hovertemplate?: string;
+    hoverlabel?: SankeyTraceNodeHoverlabel;
+    hovertemplate?: PerPoint<number | string>;
     label?: DataColumn;
     line?: SankeyTraceNodeLine;
     pad?: number;
+    sort?: 'auto' | 'input';
     thickness?: number;
     x?: DataColumn;
     y?: DataColumn;
+}
+
+// @public
+export interface SankeyTraceNodeHoverlabel {
+    align?: PerPoint<'auto' | 'left' | 'right'>;
+    bgcolor?: PerPointColor;
+    bordercolor?: PerPointColor;
+    font?: TraceHoverlabelFont;
+    namelength?: PerPointNumber;
 }
 
 // @public

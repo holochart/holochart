@@ -51,6 +51,10 @@ export interface SankeyLayoutOptions {
   readonly align?: SankeyAlign;
   /** Relaxation rounds (Plotly: 50). Default 50. */
   readonly iterations?: number;
+  /** Keep the nodes of a layer in input order (Plotly `node.sort`). Not with cycles. */
+  readonly nodeInputOrder?: boolean;
+  /** Keep the links of a node in input order (Plotly `link.sort`). Not with cycles. */
+  readonly linkInputOrder?: boolean;
 }
 
 export interface SankeyNode {
@@ -133,6 +137,8 @@ export interface SankeyGraph {
   readonly height: number;
   /** Some link is circular. */
   readonly circular: boolean;
+  /** Links are stacked at their nodes in input order. */
+  readonly linkInputOrder?: boolean;
 }
 
 /** d3-sankey-circular's constants (Plotly sets `circularLinkGap` to 0). */
@@ -228,16 +234,20 @@ function* sourcesOf(node: SankeyNode): Iterable<SankeyNode> {
 
 const center = (n: SankeyNode): number => (n.y0 + n.y1) / 2;
 
-/** Push overlapping nodes of a layer down, then back up from the bottom (d3-sankey 0.7). */
+/**
+ * Push overlapping nodes of a layer down, then back up from the bottom (d3-sankey 0.7). They are
+ * sorted by position first, unless the order of `column` is `fixed`.
+ */
 export function resolveCollisions(
   column: SankeyNode[],
   y0: number,
   y1: number,
   padding: number,
+  fixed = false,
 ): void {
   const n = column.length;
   if (n === 0) return;
-  column.sort((a, b) => a.y0 - b.y0);
+  if (!fixed) column.sort((a, b) => a.y0 - b.y0);
   let y = y0;
   for (const node of column) {
     const dy = y - node.y0;
@@ -407,8 +417,9 @@ export function sankeyLayout(
   }
   for (const l of links) l.width = l.value * ky;
 
+  const fixedOrder = options.nodeInputOrder === true && !circular;
   const resolve = (): void => {
-    for (const column of filled) resolveCollisions(column, y0, y1, py);
+    for (const column of filled) resolveCollisions(column, y0, y1, py, fixedOrder);
   };
   const relax = (column: SankeyNode[], alpha: number, forward: boolean): void => {
     for (const node of column) {
@@ -445,6 +456,7 @@ export function sankeyLayout(
     width: W,
     height: H,
     circular,
+    linkInputOrder: options.linkInputOrder === true && !circular,
   };
   updateSankey(graph);
   return graph;
@@ -459,7 +471,8 @@ const span = (l: SankeyLink): number => l.source.layer - l.target.layer;
 /**
  * Recompute link breadths (and loop routes) after nodes moved: d3-sankey's `sankey.update`. Each
  * node's links are stacked top to bottom — top loops (longest first), plain links in the order of
- * the nodes at their other end, bottom loops (longest first, so the shortest hug the node).
+ * the nodes at their other end, bottom loops (longest first, so the shortest hug the node). With
+ * `linkInputOrder` they are stacked by index.
  */
 export function updateSankey(graph: SankeyGraph): void {
   const bySource = (a: SankeyLink, b: SankeyLink): number =>
@@ -468,9 +481,10 @@ export function updateSankey(graph: SankeyGraph): void {
   const byTarget = (a: SankeyLink, b: SankeyLink): number =>
     group(a) - group(b) ||
     (a.circular ? span(b) - span(a) || a.index - b.index : a.source.y0 - b.source.y0);
+  const byInput = (a: SankeyLink, b: SankeyLink): number => a.index - b.index;
   for (const node of graph.nodes) {
-    node.sourceLinks.sort(bySource);
-    node.targetLinks.sort(byTarget);
+    node.sourceLinks.sort(graph.linkInputOrder ? byInput : bySource);
+    node.targetLinks.sort(graph.linkInputOrder ? byInput : byTarget);
     let y0 = node.y0;
     let y1 = node.y0;
     for (const l of node.sourceLinks) {

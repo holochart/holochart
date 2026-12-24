@@ -56,7 +56,7 @@ import {
   type ShaderMaterial,
 } from 'three';
 import { arrowLength, cubic, CURVATURE, loopRoute } from './geometry.ts';
-import { pick, rgba, type SankeyModel } from './model.ts';
+import { pick, rgba, toScreen, type SankeyModel } from './model.ts';
 
 /** What the particles draw: the view's model, its viewport height and the highlighted links. */
 export interface FlowState {
@@ -105,14 +105,17 @@ export interface CenterLine {
 export function centerLine(model: SankeyModel, k: number, height: number): CenterLine {
   const g = model.graph.links[k]!;
   const h = g.width / 2;
-  const { rect, horizontal } = model;
+  const { horizontal } = model;
   const line: CenterLine = { x: [], y: [], ox: [], oy: [] };
-  // Flow frame → world: flow x runs along the screen x (horizontal) or down the screen (vertical).
+  // Flow frame → world: flow x runs along the screen x (horizontal) or down the screen (vertical),
+  // the other way when reversed.
+  const sign = model.reversed ? -1 : 1;
   const push = (fx: number, fy: number, ofx: number, ofy: number): void => {
-    line.x.push(rect.x + (horizontal ? fx : fy));
-    line.y.push(height - rect.y - (horizontal ? fy : fx));
-    line.ox.push(horizontal ? ofx : ofy);
-    line.oy.push(-(horizontal ? ofy : ofx));
+    const [x, y] = toScreen(model, fx, fy);
+    line.x.push(x);
+    line.y.push(height - y);
+    line.ox.push(horizontal ? sign * ofx : ofy);
+    line.oy.push(-(horizontal ? ofy : sign * ofx));
   };
   const arrowlen = model.calc.arrowlen;
   if (g.path) {

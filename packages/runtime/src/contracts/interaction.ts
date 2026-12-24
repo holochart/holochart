@@ -120,6 +120,11 @@ export interface HoverPoint {
    */
   readonly extra?: string;
   /**
+   * Label style of this kind of element, over the trace's `hoverlabel` field by field (sankey's
+   * `node.hoverlabel` and `link.hoverlabel`). Array values are read at {@link pointIndex}.
+   */
+  readonly hoverlabel?: Readonly<Record<string, unknown>>;
+  /**
    * The kind of element, for traces whose indices restart per kind (M5: sankey `'node'` /
    * `'link'`): the same `pointIndex` of another kind is a new hover.
    */

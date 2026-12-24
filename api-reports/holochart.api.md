@@ -654,8 +654,10 @@ import { SankeyTrace } from '@mk7s/holochart-traces-hier';
 import { SankeyTraceLink } from '@mk7s/holochart-traces-hier';
 import { SankeyTraceLinkConcentrationscales } from '@mk7s/holochart-traces-hier';
 import { SankeyTraceLinkFlow } from '@mk7s/holochart-traces-hier';
+import { SankeyTraceLinkHoverlabel } from '@mk7s/holochart-traces-hier';
 import { SankeyTraceLinkLine } from '@mk7s/holochart-traces-hier';
 import { SankeyTraceNode } from '@mk7s/holochart-traces-hier';
+import { SankeyTraceNodeHoverlabel } from '@mk7s/holochart-traces-hier';
 import { SankeyTraceNodeLine } from '@mk7s/holochart-traces-hier';
 import { SankeyTraceTextfont } from '@mk7s/holochart-traces-hier';
 import { Scale } from '@mk7s/holochart-core';
@@ -3736,9 +3738,13 @@ export { SankeyTraceLinkConcentrationscales }
 
 export { SankeyTraceLinkFlow }
 
+export { SankeyTraceLinkHoverlabel }
+
 export { SankeyTraceLinkLine }
 
 export { SankeyTraceNode }
+
+export { SankeyTraceNodeHoverlabel }
 
 export { SankeyTraceNodeLine }
 

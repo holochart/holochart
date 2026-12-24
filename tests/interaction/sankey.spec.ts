@@ -199,4 +199,34 @@ test.describe('sankey interaction', () => {
     await page.waitForTimeout(300);
     expect((await events(page)).filter((e) => e.name === 'restyle')).toEqual([]);
   });
+
+  test('reversed: hover and drags are mirrored, and each part has its hoverlabel', async ({
+    page,
+  }) => {
+    await restyle(page, {
+      direction: 'reversed',
+      'hoverlabel.bgcolor': 'rgb(1, 2, 3)',
+      'node.hoverlabel.bgcolor': [['rgb(10, 20, 30)']],
+    });
+    const box = await canvasBox(page);
+    const label = page.locator('.holochart-hoverlabel').filter({ visible: true }).first();
+    const body = label.locator('.holochart-hoverlabel-text');
+    // A is at the right now: center (570, 144).
+    await hoverAt(page, box, 570, 144);
+    await expect(label).toContainText('Outgoing flow count: 1');
+    await expect(body).toHaveCSS('background-color', 'rgb(10, 20, 30)');
+    // A → C runs left from it. Links have no style of their own: the trace's applies.
+    await hoverAt(page, box, 445, 146);
+    await expect(label).toContainText('Source: A');
+    await expect(body).toHaveCSS('background-color', 'rgb(1, 2, 3)');
+
+    // `node.x` stays a position along the flow: 80 px to the left is 80 px downstream.
+    await restyle(page, { arrangement: 'freeform' });
+    await events(page, true);
+    await dragBetween(page, at(box, 570, 144), at(box, 490, 170), 10);
+    await waitForEvent(page, 'restyle');
+    const { x, y } = await nodePositions(page);
+    expect(x[0]).toBeCloseTo(90 / 520, 2);
+    expect(y[0]).toBeCloseTo((170 - 60) / 300, 2);
+  });
 });

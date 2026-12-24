@@ -11,7 +11,7 @@
  * graph is cached per calc); colors and outlines are `style` (the view recolors without laying
  * out again); label fonts are `plot`; hover attributes `none`.
  */
-import { attr } from '@mk7s/holochart-core';
+import { attr, commonTraceAttributes } from '@mk7s/holochart-core';
 
 /** A text font container whose fields default from `layout.font` (Plotly's `textfont`). */
 function textFont(description: string) {
@@ -60,6 +60,24 @@ function partHoverinfo(what: string) {
   });
 }
 
+/** `node.hoverlabel` / `link.hoverlabel`: the trace's `hoverlabel` attributes for one part. */
+function partHoverlabel(what: string) {
+  return attr.object(commonTraceAttributes.hoverlabel.children, {
+    editType: 'none',
+    description: `Hover label style of ${what}. Unset fields fall back to the trace \`hoverlabel\`, then \`layout.hoverlabel\`. Arrays give one value per index.`,
+  });
+}
+
+/** `node.sort` / `link.sort`. */
+function sortOrder(description: string) {
+  return attr.enumerated({
+    values: ['auto', 'input'],
+    dflt: 'auto',
+    editType: 'calc',
+    description,
+  });
+}
+
 /** An outline container (`node.line`, `link.line`). */
 function outline(what: string, color: string, width: number) {
   return attr.object(
@@ -101,6 +119,13 @@ export const sankeyAttributes = /* @__PURE__ */ (() =>
         editType: 'calc',
         description:
           "Flow direction: left to right (`'h'`) or top to bottom (`'v'`, the whole diagram transposed).",
+      }),
+      direction: attr.enumerated({
+        values: ['forward', 'reversed'],
+        dflt: 'forward',
+        editType: 'calc',
+        description:
+          "Direction along `orientation`: sources on the left or at the top (`'forward'`), or on the right or at the bottom (`'reversed'`).",
       }),
       valueformat: attr.string({
         dflt: '.3s',
@@ -183,11 +208,16 @@ export const sankeyAttributes = /* @__PURE__ */ (() =>
             description:
               "Column of nodes: by depth from the sources, sinks in the last column (`'justify'`); by depth (`'left'`); by height from the sinks (`'right'`); or by depth with sources next to their first target (`'center'`).",
           }),
+          sort: sortOrder(
+            "Order of the nodes in a column: chosen by the layout to shorten the links (`'auto'`), or the order of the `node` arrays (`'input'`). Ignored in diagrams with cycles.",
+          ),
           hoverinfo: partHoverinfo('the nodes'),
+          hoverlabel: partHoverlabel('the nodes'),
           hovertemplate: attr.string({
+            arrayOk: true,
             editType: 'none',
             description:
-              'Template of the node hover labels: `%{label}`, `%{value}` (formatted with `valueformat` and `valuesuffix`), `%{customdata}`, `%{color}`, `%{targetLinks.length}` (incoming links), `%{sourceLinks.length}`, … `<extra>…</extra>` replaces the value box.',
+              'Template of the node hover labels, or one per node index: `%{label}`, `%{value}` (formatted with `valueformat` and `valuesuffix`), `%{customdata}`, `%{color}`, `%{targetLinks.length}` (incoming links), `%{sourceLinks.length}`, … `<extra>…</extra>` replaces the value box.',
           }),
         },
         { editType: 'calc', description: 'The nodes.' },
@@ -239,11 +269,16 @@ export const sankeyAttributes = /* @__PURE__ */ (() =>
             description:
               'Flow of every link, which sets its width. Links without a positive value are dropped.',
           }),
+          sort: sortOrder(
+            "Order of the links at each node: by the nodes at their other end (`'auto'`), or the order of the `link` arrays (`'input'`). Ignored in diagrams with cycles.",
+          ),
           hoverinfo: partHoverinfo('the links'),
+          hoverlabel: partHoverlabel('the links'),
           hovertemplate: attr.string({
+            arrayOk: true,
             editType: 'none',
             description:
-              'Template of the link hover labels: `%{label}`, `%{value}` (formatted with `valueformat` and `valuesuffix`), `%{source.label}`, `%{target.label}`, `%{flow.labelConcentration}`, `%{customdata}`, … `<extra>…</extra>` replaces the value box.',
+              'Template of the link hover labels, or one per link: `%{label}`, `%{value}` (formatted with `valueformat` and `valuesuffix`), `%{source.label}`, `%{target.label}`, `%{flow.labelConcentration}`, `%{customdata}`, … `<extra>…</extra>` replaces the value box.',
           }),
           flow: attr.object(
             {
