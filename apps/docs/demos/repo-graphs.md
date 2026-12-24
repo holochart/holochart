@@ -86,7 +86,7 @@ const tiles = [
 ];
 </script>
 
-<p class="hc-eyebrow">packages · modules · imports · commits · read from this repository at commit {{ HEAD }}</p>
+<p class="hc-eyebrow">packages · modules · imports · commits · read from this repository at commit {{ HEAD }}, {{ fmtDay(stats.last, true) }}</p>
 
 # This repository as graphs
 

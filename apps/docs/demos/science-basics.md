@@ -17,7 +17,7 @@ const stats = [
 ];
 </script>
 
-<p class="hc-eyebrow">Chemistry · Physics · 52 charts · 33 chart types</p>
+<p class="hc-eyebrow">Chemistry · Physics · 52 charts · 33 chart types · element data of October 2, 2026</p>
 
 # Chemistry and physics basics
 

@@ -1,6 +1,6 @@
 ---
 title: The 2026 election
-description: A nonpartisan U.S. midterm election atlas in 33 interactive Holochart examples, with official-source ballot structure, representation, historical results and clearly labeled scenarios.
+description: A nonpartisan atlas of the 2026 U.S. midterm ballot, made before the vote, in 33 interactive Holochart examples, with official-source ballot structure, representation, historical results and clearly labeled scenarios.
 status: complete
 aside: false
 pageClass: hc-demo
@@ -14,8 +14,14 @@ import { RETRIEVED } from '@mk7s/holochart-examples/demos/election-2026/analysis
 
 # The 2026 election, in perspective
 
+::: info Archived: a snapshot from before the vote
+The data on this page is from {{ RETRIEVED }}, six days before the election of November 3, 2026.
+It is kept as it was, as an example of charting. It has no results and isn't updated. For official
+results, see [your state election office](https://www.usa.gov/election-office).
+:::
+
 <p class="hc-verdict"><strong>435 House seats. 35 Senate contests. Many ways to see the same election.</strong>
-Explore what is on the federal ballot, how representation is distributed, and what past elections
+Explore what was on the federal ballot, how representation is distributed, and what past elections
 can tell us about scale. Then try the arithmetic yourself in clearly labeled scenarios.</p>
 
 This is an impartial charting demo, built with **33 live Holochart examples**. It contains no race
@@ -29,9 +35,9 @@ The [source notes](#sources-and-method) distinguish official records from hypoth
 ## The federal ballot
 
 The [FEC calendar](https://www.fec.gov/introduction-campaign-finance/election-results-and-voting-information/)
-sets the regularly scheduled federal general election for **Tuesday, November 3, 2026**.
-All 435 voting House seats are up, along with 33 regular Senate seats and two Senate special
-elections. State, local and territorial contests also take place; this atlas covers the 50 states'
+set the regularly scheduled federal general election for **Tuesday, November 3, 2026**.
+All 435 voting House seats were up, along with 33 regular Senate seats and two Senate special
+elections. State, local and territorial contests also took place; this atlas covers the 50 states'
 voting seats in Congress.
 
 <Example id="demos/election-2026/overview" :height="300" bare />
@@ -39,28 +45,28 @@ voting seats in Congress.
 \* **218** is an outright majority of a fully seated 435-member House. The chamber's membership
 can change through vacancies, and particular votes can have different thresholds.
 
-### Where are the Senate contests?
+### Where were the Senate contests?
 
 The map colors seats by the **sitting senator's affiliation in the snapshot**, including
-appointments. It does not rate the race or identify a likely winner. Florida and Ohio have
-special elections for unexpired Class III terms; the other 33 are regular Class II contests.
-Gray means no Senate contest in this federal cycle. Hover a state for its contest type.
+appointments. It does not rate the race or identify a likely winner. Florida and Ohio had
+special elections for unexpired Class III terms; the other 33 were regular Class II contests.
+Gray means no Senate contest in that federal cycle. Hover a state for its contest type.
 
 <Example id="demos/election-2026/senate-map" bare />
 
-### The Senate ballot is not evenly distributed
+### The Senate ballot was not evenly distributed
 
-Thirteen of the 35 contested seats are Democratic-held and 22 Republican-held. Grouping them
+Thirteen of the 35 contested seats were Democratic-held and 22 Republican-held. Grouping them
 by Census region shows where those seats are located. This describes the ballot's composition;
-it says nothing about which seats will change affiliation.
+it says nothing about which seats changed affiliation.
 
 <Example id="demos/election-2026/senate-exposure" bare />
 
 ### Why 35, rather than 100?
 
 Senators normally serve staggered six-year terms, with one class elected every two years.
-In 2026 the 33 Class II seats are joined by two special elections, leaving 65 seats outside
-this year's ballot.
+In 2026 the 33 Class II seats were joined by two special elections, leaving 65 seats outside
+that year's ballot.
 
 <Example id="demos/election-2026/senate-cycle" bare />
 
@@ -71,7 +77,7 @@ polling support or probability. Hover the ribbons; drag a node to rearrange the 
 
 ## Fifty states, one House
 
-House seats follow the **2020 Census apportionment**, which applies to the 2026 election.
+House seats follow the **2020 Census apportionment**, which applied to the 2026 election.
 Population here always means the Census's 2020 **apportionment population**, including the
 assigned overseas federal population. It is not a 2026 population estimate or an eligible-voter count.
 
@@ -197,7 +203,7 @@ hover reveals the exact margin even beyond its ±45-point color limits.
 
 States are ranked by the absolute size of that historical margin. Values to the left of zero
 favored the Democratic presidential candidate; values to the right favored the Republican.
-This ranking does not imply that these are the most competitive congressional contests in 2026.
+This ranking does not imply that these were the most competitive congressional contests in 2026.
 
 <Example id="demos/election-2026/past-close-races" bare />
 
@@ -255,7 +261,7 @@ probabilities, party-specific turnout estimates or predicted winners.
 ### A Senate majority is a seat-count question
 
 Move the slider to allocate the 35 contested seats between two blocs. Hold the other 65 fixed:
-34 Democratic-aligned, including the two currently caucusing independents, and 31
+34 Democratic-aligned, including the two independents who caucused with them, and 31
 Republican-aligned. **17 D-aligned wins produces 51 seats; 20 R-aligned wins produces 51 seats.**
 At 50–50, control depends on the vice president and organizational arrangements.
 
@@ -322,6 +328,6 @@ reproduction script and source-file hashes.
 [Chart sources](https://github.com/holochart/holochart/tree/main/examples/demos/election-2026)
 follow the same canonical-example contract as the other demos and run in the sandbox and gallery.
 
-For registration, deadlines, polling places and local ballot information, use
+For registration, deadlines and polling places in later elections, use
 [your state or local election office](https://www.fec.gov/introduction-campaign-finance/election-results-and-voting-information/#voter-resources)
 or [Vote.gov](https://vote.gov/).
