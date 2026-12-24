@@ -1,5 +1,7 @@
 /** The text state observed by the chart and exporter even when they draw no text. */
 import { reportUserError } from '../core/report.ts';
+import type { FontSource } from '../fonts/default-font-files.ts';
+import type { TextFontStyle } from './text-fonts.ts';
 
 const listeners = new Set<() => void>();
 let measurements = 0;
@@ -7,6 +9,32 @@ let measurements = 0;
 export const appDefaultFont: { face: { url: string; cssFace: FontFace | null } | null } = {
   face: null,
 };
+
+/** One face of the built-in default font and its loading state. */
+export interface BuiltinFace extends FontSource {
+  readonly weight: number;
+  readonly style: TextFontStyle;
+  /** The CSS family its `FontFace` is registered under. */
+  readonly family: string;
+  /** Shipped with a Latin subset: the first frame need not wait for it. */
+  readonly progressive?: boolean;
+  /** The smaller face that draws text it covers. */
+  readonly latin?: BuiltinFace;
+  /** What troika draws it with once loaded: its URL, or a name in `embeddedFonts`. */
+  url?: string;
+  /** In-flight load; never rejects. */
+  loading?: Promise<void> | undefined;
+  /** The last load failed: not retried until a caller asks to. */
+  failed?: boolean;
+  cssFace?: FontFace;
+}
+
+/**
+ * Bytes of the embedded default faces, by the name labels draw them with. That name cannot be
+ * requested, so vector export reads the font from here.
+ * @internal
+ */
+export const embeddedFonts = new Map<string, Uint8Array<ArrayBuffer>>();
 
 /**
  * The app's default font URL, or `undefined` when the built-in default font applies.

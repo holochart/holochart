@@ -9,11 +9,11 @@
  *    5 examples.
  * 4. Every ```ts / ```typescript block of the hand-written pages type-checks
  *    (opt out with `<!-- docs-gates: no-typecheck -->` just before the fence).
- * 5. Internal Markdown links resolve to a page.
+ * 5. Internal Markdown links resolve to a page, and their anchors to a heading or id in it.
  *
- * Report only: attribute usage in examples (target ≥ 70%), draft chart pages' example counts,
- * link anchors, external links per host, and spelling (common
- * misspellings and doubled words; full dictionary spell checking is deferred).
+ * Report only: attribute usage in examples, draft chart pages' example counts, external links per
+ * host, spelling (common misspellings and doubled words; full dictionary spell checking is
+ * deferred), and pages whose `reviewed:` date is over six months old.
  *
  * Options: `--json <file>` writes the numbers as JSON. When `GITHUB_STEP_SUMMARY` is set, a
  * Markdown summary is appended to it.
@@ -23,6 +23,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { isChartPage } from './lint-pages.ts';
+import { isOverdue, REVIEW_MONTHS, reviewedDate } from '../.vitepress/reviewed.ts';
 import {
   attributeUsage,
   examplesPerTrace,
@@ -45,8 +46,13 @@ const DICTIONARY = fileURLToPath(new URL('quality/dictionary.txt', import.meta.u
 
 /** Released trace types need this many examples. */
 export const MIN_TRACE_EXAMPLES = 5;
-/** Target share of attributes used in at least one example (report only). */
-export const USAGE_TARGET = 0.7;
+
+/** A page with a `reviewed:` date (`.vitepress/reviewed.ts`). */
+export interface ReviewedPage {
+  page: string;
+  day: string;
+  overdue: boolean;
+}
 
 /** Everything the gates measured. */
 export interface QualityReport {
@@ -56,6 +62,8 @@ export interface QualityReport {
   snippets: SnippetReport;
   links: LinkReport;
   spelling: SpellingFinding[];
+  /** Oldest first. */
+  reviewed: ReviewedPage[];
   /** Non-fatal problems (packages that failed to import, …). */
   warnings: string[];
 }
@@ -99,8 +107,8 @@ export function hardGates(r: QualityReport): GateResult[] {
     },
     {
       name: 'Internal links',
-      ok: r.links.dead.length === 0,
-      summary: `${r.links.internal} checked, ${r.links.dead.length} dead, ${r.links.skipped.length} skipped`,
+      ok: r.links.dead.length === 0 && r.links.badAnchors.length === 0,
+      summary: `${r.links.internal} checked, ${r.links.dead.length} dead, ${r.links.badAnchors.length} to a missing heading, ${r.links.skipped.length} skipped`,
     },
   ];
 }
@@ -123,6 +131,7 @@ export async function runQuality(): Promise<QualityReport> {
   const chartPages: { file: string; chart: string; status: string }[] = [];
   const snippets: Snippet[] = [];
   const sitePages = new Map<string, string>();
+  const reviewed: ReviewedPage[] = [];
   const allowed = parseDictionary(await readFile(DICTIONARY, 'utf8'));
   const spelling: SpellingFinding[] = [];
   for (const [file, source] of sources) {
@@ -130,6 +139,8 @@ export async function runQuality(): Promise<QualityReport> {
     if (isChartPage(file) && fm['chart']) {
       chartPages.push({ file, chart: fm['chart'], status: fm['status'] ?? '' });
     }
+    const day = reviewedDate(fm['reviewed']);
+    if (day) reviewed.push({ page: file, day, overdue: isOverdue(day, new Date()) });
     for (const block of codeBlocks(source)) {
       if (TS_LANGS.has(block.lang)) snippets.push({ page: file, block });
     }
@@ -145,6 +156,7 @@ export async function runQuality(): Promise<QualityReport> {
     snippets: await checkSnippets(snippets, { repoRoot: REPO_ROOT, cacheDir: CACHE_DIR }),
     links: checkLinks(DOCS_ROOT, sitePages),
     spelling,
+    reviewed: reviewed.sort((a, b) => a.day.localeCompare(b.day)),
     warnings,
   };
 }
@@ -167,10 +179,9 @@ export function formatReport(r: QualityReport, gates: readonly GateResult[]): st
   if (cm.length > 0) out.push('   Containers (object/items) without a description:', ...list(cm));
 
   const u = r.usage;
-  const onTarget = u.overall.total > 0 && u.overall.used / u.overall.total >= USAGE_TARGET;
   out.push(
     '',
-    `2. [${onTarget ? 'ok' : 'below target'}] Attributes used in examples (report only, target ≥ ${USAGE_TARGET * 100}%): ${cov(u.overall)}`,
+    `2. Attributes used in examples (report only): ${cov(u.overall)}`,
     ...u.namespaces.map((n) => `    - ${n.name}: ${cov(n)}`),
     '   Least covered groups:',
     ...[...u.groups]
@@ -205,7 +216,8 @@ export function formatReport(r: QualityReport, gates: readonly GateResult[]): st
   out.push('', `5. [${mark(g5.ok)}] Internal links (hard): ${g5.summary}`);
   out.push(...list(l.dead));
   if (l.skipped.length > 0) out.push('   Skipped:', ...list(l.skipped, 5));
-  out.push(`   Anchors not found (report only): ${l.badAnchors.length}`, ...list(l.badAnchors, 20));
+  if (l.badAnchors.length > 0)
+    out.push('   No such heading or id in the page:', ...list(l.badAnchors));
   const hosts = Object.entries(l.hosts).sort((a, b) => b[1] - a[1]);
   out.push(
     `   External links (report only, not fetched): ${l.external} to ${hosts.length} hosts`,
@@ -218,6 +230,13 @@ export function formatReport(r: QualityReport, gates: readonly GateResult[]): st
     `6. Spelling (report only): ${r.spelling.length} findings`,
     '   Common misspellings and doubled words only; full dictionary spell checking is deferred.',
     ...r.spelling.map((s) => `    - ${s.location}: ${s.message}`),
+  );
+
+  const overdue = r.reviewed.filter((p) => p.overdue);
+  out.push(
+    '',
+    `7. Review dates (report only): ${r.reviewed.length} pages, ${overdue.length} older than ${REVIEW_MONTHS} months`,
+    ...overdue.map((p) => `    - ${p.page}: ${p.day}`),
   );
 
   if (r.warnings.length > 0) out.push('', 'Warnings:', ...list(r.warnings));
@@ -241,9 +260,10 @@ export function formatSummary(r: QualityReport, gates: readonly GateResult[]): s
     '| --- | --- | --- |',
     ...rows,
     '',
-    `Report only: attributes used in examples **${cov(r.usage.overall)}** (target ≥ ${USAGE_TARGET * 100}%), ` +
-      `${r.links.badAnchors.length} unknown anchors, ${r.links.external} external links, ` +
-      `${r.spelling.length} spelling findings (misspelling list + doubled words; full spell check deferred).`,
+    `Report only: attributes used in examples **${cov(r.usage.overall)}**, ` +
+      `${r.links.external} external links, ` +
+      `${r.spelling.length} spelling findings (misspelling list + doubled words; full spell check deferred), ` +
+      `${r.reviewed.filter((p) => p.overdue).length} pages due for a review.`,
     '',
   ].join('\n');
 }

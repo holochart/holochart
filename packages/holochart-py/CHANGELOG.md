@@ -5,6 +5,18 @@ The Python bridge is not an npm package, so changesets do not cover it. Its vers
 
 ## Unreleased
 
+- Changing `config`, `width` or `height` keeps what `restyle`, `relayout`, `extend_traces` and
+  `prepend_traces` changed. It went back to the assigned figure before.
+- An in-place update sent just before a new `figure` no longer changes the new figure, and one sent
+  just after it no longer lets a second view start from the old figure.
+- Masked NumPy values are gaps. The masked numbers were drawn. Empty two-dimensional arrays and
+  zero-dimensional arrays no longer raise.
+- `HolochartPane.figure` takes a Plotly Figure or JSON string after construction too, and sends
+  arrays in every trace as binary. A new figure clears `selected_data` and `selected_points`.
+- Dash: `Holochart` follows changes of `height`, and of any prop while its script is loading. It
+  shows an error when the script can't load.
+- Streamlit: `st_holochart` no longer returns the previous figure's click or selection with an
+  event on the new one.
 - `await widget.describe()` returns the mounted chart's accessible description and structured
   insights, including its visible ranges, selections and hidden traces.
 - Marimo widgets use the host's theme colors for the chart background and labels.

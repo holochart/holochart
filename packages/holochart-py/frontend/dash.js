@@ -12,7 +12,13 @@
   const here = document.currentScript ? document.currentScript.src : '';
   const moduleUrl = here.replace(/[^/]*$/, 'widget.js');
   let loading;
-  const load = () => (loading = loading || import(moduleUrl));
+  const load = () =>
+    (loading =
+      loading ||
+      import(moduleUrl).catch((error) => {
+        loading = undefined; // The next chart tries again.
+        throw error;
+      }));
 
   const EVENT_PROPS = {
     click_data: 'clickData',
@@ -22,42 +28,54 @@
     axis_ranges: 'axisRanges',
   };
 
+  /** The model's values for a set of props. */
+  const modelValues = (props) => ({
+    figure: props.figure || {},
+    config: props.config || {},
+    theme: props.theme ?? 'default',
+    height: props.height ?? null,
+    hover_events: props.hoverEvents !== false,
+  });
+
   function Holochart(props) {
     const el = React.useRef(null);
     const model = React.useRef(null);
-    const setProps = React.useRef(props.setProps);
-    setProps.current = props.setProps;
+    // Callbacks can change props while widget.js is still loading: always read the latest.
+    const latest = React.useRef(props);
+    latest.current = props;
 
     React.useEffect(() => {
       let dispose;
       let cancelled = false;
-      load().then((module) => {
-        if (cancelled || !el.current) return;
-        const { createModel, indicesJSON } = module;
-        model.current = createModel(
-          {
-            figure: props.figure || {},
-            config: props.config || {},
-            theme: props.theme ?? 'default',
-            width: null,
-            height: props.height == null ? null : props.height,
-            hover_events: props.hoverEvents !== false,
-          },
-          {
-            onSave(keys, m) {
-              const update = {};
-              for (const key of keys) {
-                if (key in EVENT_PROPS) update[EVENT_PROPS[key]] = m.get(key);
-                if (key === '_selected_indices') {
-                  update.selectedPoints = indicesJSON(m.get(key));
+      load().then(
+        (module) => {
+          if (cancelled || !el.current) return;
+          const { createModel, indicesJSON } = module;
+          model.current = createModel(
+            { ...modelValues(latest.current), width: null },
+            {
+              onSave(keys, m) {
+                const update = {};
+                for (const key of keys) {
+                  if (key in EVENT_PROPS) update[EVENT_PROPS[key]] = m.get(key);
+                  if (key === '_selected_indices') {
+                    update.selectedPoints = indicesJSON(m.get(key));
+                  }
                 }
-              }
-              if (setProps.current && Object.keys(update).length > 0) setProps.current(update);
+                const { setProps } = latest.current;
+                if (setProps && Object.keys(update).length > 0) setProps(update);
+              },
             },
-          },
-        );
-        dispose = module.default.render({ model: model.current, el: el.current });
-      });
+          );
+          dispose = module.default.render({ model: model.current, el: el.current });
+        },
+        (error) => {
+          if (!cancelled && el.current) {
+            el.current.setAttribute('role', 'alert');
+            el.current.textContent = `Holochart: ${error instanceof Error ? error.message : error}`;
+          }
+        },
+      );
       return () => {
         cancelled = true;
         if (dispose) dispose();
@@ -65,18 +83,17 @@
       };
     }, []);
 
-    React.useEffect(() => {
-      if (model.current) model.current.update({ figure: props.figure || {} });
-    }, [props.figure]);
-    React.useEffect(() => {
-      if (model.current) model.current.update({ config: props.config || {} });
-    }, [props.config]);
-    React.useEffect(() => {
-      if (model.current) model.current.update({ theme: props.theme ?? 'default' });
-    }, [props.theme]);
-    React.useEffect(() => {
-      if (model.current) model.current.update({ hover_events: props.hoverEvents !== false });
-    }, [props.hoverEvents]);
+    for (const [prop, key] of [
+      ['figure', 'figure'],
+      ['config', 'config'],
+      ['theme', 'theme'],
+      ['height', 'height'],
+      ['hoverEvents', 'hover_events'],
+    ]) {
+      React.useEffect(() => {
+        if (model.current) model.current.update({ [key]: modelValues(props)[key] });
+      }, [props[prop]]);
+    }
 
     return React.createElement('div', {
       id: props.id,

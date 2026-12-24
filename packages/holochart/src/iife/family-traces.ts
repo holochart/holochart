@@ -16,4 +16,14 @@ export const FAMILY_TRACES = {
   sci: ['heatmap', 'image', 'contour', 'scatterpolar', 'barpolar'],
   hier: ['sunburst', 'treemap', 'icicle', 'sankey'],
   finance: ['ohlc', 'candlestick', 'waterfall', 'funnel', 'funnelarea', 'indicator'],
+  graph: ['graph', 'chord', 'decisiontree'],
+  graph3d: ['graph3d'],
+  map: [
+    'scattermap',
+    'scattermapbox',
+    'choroplethmap',
+    'choroplethmapbox',
+    'densitymap',
+    'densitymapbox',
+  ],
 } as const satisfies Record<string, readonly string[]>;

@@ -2,6 +2,7 @@
 title: Exporting images
 description: Export charts as PNG, JPEG, WebP, editable SVG, single-page PDF or a PowerPoint deck, and save the figure as JSON.
 status: complete
+reviewed: 2026-12-08
 ---
 
 # Exporting images
@@ -25,6 +26,8 @@ document.querySelector('img')!.src = url; // 'data:image/png;base64,…'
 <Example id="export/to-image" :height="520" />
 
 ## Copy an image or download plotted data
+
+<Since version="0.1.0-alpha.1" />
 
 Add `copyImage` and `downloadCsv` to `config.modeBarButtonsToAdd` to show both buttons beside the
 camera. Copy uses the chart's usual PNG export and needs a secure page with clipboard access.
@@ -71,6 +74,8 @@ The vector writers load on demand. If you self-host the classic script, serve
 
 ### Editable SVG
 
+<Since version="0.1.0-alpha.1" />
+
 ```ts
 await chart.downloadImage({ format: 'svg', filename: 'revenue' });
 ```
@@ -91,6 +96,8 @@ sprites or `text:` glyphs also use raster. The exporter embeds these as PNG
 layers labeled with `data-holochart-raster`, so the rest of the chart stays editable.
 
 ### Single-page PDF
+
+<Since version="0.1.0-alpha.1" />
 
 ```ts
 // 816 × 1056 CSS pixels at 96 px/in = 8.5 × 11 in (US Letter).
@@ -196,6 +203,8 @@ await restored.ready;
 
 ## Copy for slides
 
+<Since version="0.1.0-alpha.1" />
+
 Open **Export options** in Share, the gallery, or the playground. Choose **Slides 16:9**
 (1920 × 1080) or **Slides 4:3** (1440 × 1080). Both pair the `slide` theme with the `presentation`
 lighting preset for 3D charts. Projection text sets a 24 px or 32 px base size, with a larger
@@ -240,6 +249,8 @@ became a single picture. Try **Copy slide as PNG only** if a combined clipboard 
 | Google Docs          | Chrome 157 on Linux | Dec 8, 2026. Combined paste produced one inline picture, exported by Docs as a 2048 × 1152 PNG with no vector part. PNG-only added a picture. SVG-only did not.          |
 
 ## PowerPoint decks
+
+<Since version="0.1.0-alpha.1" />
 
 Choose **Download PowerPoint** in Share, the gallery, the playground, a shared chart, or Open
 Data for a one-slide deck. It uses the slide settings you selected or defaults to 16:9.

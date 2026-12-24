@@ -20,6 +20,10 @@ their own license files ship with them. The self-contained CDN build
 | [d3-geo](https://github.com/d3/d3-geo), [d3-geo-projection](https://github.com/d3/d3-geo-projection)                                                                                                                                                                                       | ISC     | traces-geo (map projections)                                                        |
 | [topojson-client](https://github.com/topojson/topojson-client)                                                                                                                                                                                                                             | ISC     | traces-geo (basemap decoding)                                                       |
 
+The script-tag build ships [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js)
+(BSD-3-Clause) unchanged in `dist/maplibre/`, with its license and the notices of the code it
+bundles in `dist/maplibre/LICENSE.txt`, for its tile maps.
+
 The optional PDF export companion uses [PDFKit](https://github.com/foliojs/pdfkit) and
 [SVG-to-PDFKit](https://github.com/alafr/SVG-to-PDFKit) (MIT). Its browser bundle also includes
 fontkit, restructure, linebreak, png-js, brotli, dfa, unicode-properties, unicode-trie,

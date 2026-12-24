@@ -1,5 +1,137 @@
 # @mk7s/holochart-traces-sci
 
+## 0.1.0-alpha.1
+
+### Minor Changes
+
+- a78e155: Allow fixed-size three.js objects to follow polar and geographic coordinates. Projected objects participate in picking and image export.
+
+### Patch Changes
+
+- 2f42238: Figures written by plotly.py 6 and plotly.js now draw as given: a data array may be Plotly's `{ dtype, bdata, shape }` encoding of a typed array, in traces (`x`, `y`, a 2D `z`, per-point `marker.size`, …), in dataset columns and in the layout (`tickvals`). It used to be rejected as an invalid value and the data was dropped. A spec that cannot be decoded is reported like any other invalid value.
+
+  `BigInt64Array` and `BigUint64Array` data no longer throws while drawing: the values are plotted as numbers. Integers beyond ±2^53 are rounded to the nearest double.
+
+  A `colorscale` given as a plain list of colors (`['red', 'blue']`) is now used on marker, line and node colors, on `layout.coloraxis` and on surface traces. Before, the automatic colorscale replaced it unless `autocolorscale: false` was set as well. `autocolorscale: true` still asks for the automatic one.
+
+  A `colorscale` name that is not registered now warns once in the console, with the closest known name. The fallback is unchanged.
+
+  Histograms draw in the bar layer, as in Plotly: below box, violin, OHLC, candlestick and scatter traces on the same axes whatever the trace order, and in trace order among bars. They used to draw on top with the scatter traces. Set `zorder` to choose another order.
+
+  Contour traces with `contours.coloring: 'heatmap'` and manual levels: the colorscale and colorbar now span the levels' bands also when `contours.start` and `contours.end` are given in reverse order or `contours.size` is missing or not positive. The colors were wrong in those cases; the contour lines were already right.
+
+  Image traces on a log axis: when the picture starts at or below 0, the axis now autoranges over the pixels above 0 instead of collapsing to the picture's far edge.
+
+  Heatmap, contour, histogram2d and histogram2dcontour take a plain list of colors as `colorscale` too. Box and violin traces read positions given as a `{ dtype, bdata }` array or a `'@column'` reference, instead of treating them as absent and drawing one box at the trace name.
+
+- ce4d358: Image traces let keyboard users move through the visible pixels and read their coordinates and
+  color values in the live region. The arrow keys move by row or column, and Home and End move
+  to the edges of the current row.
+- fef6ffb: Add wide-form series to Express and an `auto` template that follows light and dark mode. Add
+  geo zoom and reset buttons, and opt-in modebar actions to copy a PNG or download plotted data as
+  CSV. Share one color scale and range between heatmaps, contours and markers on the same color
+  axis. Make keyboard and programmatic hover highlight hierarchy and graph marks where pointer
+  hover already highlights them.
+- d36e8c3: Support three.js 0.187: the `three` peer range (and `@types/three`'s, where declared) is now
+  `>=0.180.0 <0.188.0`, tested with 0.187.0. The classic 3D add-on keeps sharing the main script's
+  three.js with 0.187.
+
+  With three 0.187, charts sharing one renderer no longer keep a removed 3D scene's shadow map alive:
+  three now frees a render target's depth texture without a `dispose` event, and Holochart's
+  shared-texture bookkeeping held on to it.
+
+- 091c7fd: Isolate the code that each trace needs so selecting one trace does not bring in sibling implementations. Share common chart math and rendering helpers without changing the family exports.
+- Updated dependencies [41a9908]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [384ed70]
+- Updated dependencies [c411b4c]
+- Updated dependencies [1e70c90]
+- Updated dependencies [41a9908]
+- Updated dependencies [2a0c734]
+- Updated dependencies [41a9908]
+- Updated dependencies [41a9908]
+- Updated dependencies [7dc4b81]
+- Updated dependencies [7570dcc]
+- Updated dependencies [2f42238]
+- Updated dependencies [41a9908]
+- Updated dependencies [d6f0226]
+- Updated dependencies [134fa8a]
+- Updated dependencies [82637f4]
+- Updated dependencies [cc55c31]
+- Updated dependencies [467f19a]
+- Updated dependencies [41a9908]
+- Updated dependencies [ce7a7cc]
+- Updated dependencies [0362b32]
+- Updated dependencies [a8be2be]
+- Updated dependencies [41a9908]
+- Updated dependencies [2b5e041]
+- Updated dependencies [d17110f]
+- Updated dependencies [630c3e0]
+- Updated dependencies [c829ef3]
+- Updated dependencies [41a9908]
+- Updated dependencies [c3c31fc]
+- Updated dependencies [8930136]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [d0b9e2b]
+- Updated dependencies [41a9908]
+- Updated dependencies [73677e3]
+- Updated dependencies [ce4d358]
+- Updated dependencies [8321dc8]
+- Updated dependencies [574597b]
+- Updated dependencies [f72b79c]
+- Updated dependencies [d656fc9]
+- Updated dependencies [41a9908]
+- Updated dependencies [ba5714f]
+- Updated dependencies [41a9908]
+- Updated dependencies [41a9908]
+- Updated dependencies [e29b8b0]
+- Updated dependencies [41a9908]
+- Updated dependencies [6a3f817]
+- Updated dependencies [f95d3aa]
+- Updated dependencies [e486ec5]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [18c2d9a]
+- Updated dependencies [41a9908]
+- Updated dependencies [e3fc8d3]
+- Updated dependencies [950ce63]
+- Updated dependencies [a78e155]
+- Updated dependencies [98304d5]
+- Updated dependencies [23092f7]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [661d875]
+- Updated dependencies [2f42238]
+- Updated dependencies [41a9908]
+- Updated dependencies [41a9908]
+- Updated dependencies [48ce8c4]
+- Updated dependencies [2e429bd]
+- Updated dependencies [41a9908]
+- Updated dependencies [8c32789]
+- Updated dependencies [41a9908]
+- Updated dependencies [26a4ff0]
+- Updated dependencies [d36e8c3]
+- Updated dependencies [95760df]
+- Updated dependencies [3b3375f]
+- Updated dependencies [07419cf]
+- Updated dependencies [9f73027]
+- Updated dependencies [0428bb3]
+- Updated dependencies [091c7fd]
+- Updated dependencies [704f9e9]
+- Updated dependencies [86de715]
+- Updated dependencies [d03b4b5]
+- Updated dependencies [41a9908]
+- Updated dependencies [827af57]
+- Updated dependencies [c4e9202]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [b25316d]
+  - @mk7s/holochart-render@0.1.0-alpha.1
+  - @mk7s/holochart-core@0.1.0-alpha.1
+  - @mk7s/holochart-traces-basic@0.1.0-alpha.1
+  - @mk7s/holochart-runtime@0.1.0-alpha.1
+  - @mk7s/holochart-traces-stats@0.1.0-alpha.1
+
 ## 0.1.0-alpha.0
 
 ### Minor Changes

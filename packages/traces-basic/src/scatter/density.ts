@@ -940,7 +940,8 @@ export class DensityPrimitive implements Primitive<DensityData> {
       ...camera.projectionMatrix.elements,
       ...camera.matrixWorldInverse.elements,
     ].join();
-    if (key === this.#binnedKey) return;
+    // A restored context has new, empty targets: three.js then has no properties for the old ones.
+    if (key === this.#binnedKey && renderer.properties.has(this.#bins)) return;
     this.#binnedKey = key;
 
     // Restoring the target restores its viewport and scissor too: the canvas's from the
@@ -951,9 +952,10 @@ export class DensityPrimitive implements Primitive<DensityData> {
     renderer.getClearColor(savedClear);
     const clearAlpha = renderer.getClearAlpha();
     const autoClear = renderer.autoClear;
-    // Keep the frame statistics about the visible frame (as GPU picking does).
+    // Keep the frame statistics about the visible frame (as GPU picking does), but not the frame
+    // number: three.js uploads a geometry once per number, so a number used twice skips an upload.
     const info = renderer.info.render;
-    const { calls, triangles, points, lines, frame } = info;
+    const { calls, triangles, points, lines } = info;
     renderer.autoClear = false;
     renderer.setClearColor(0x000000, 0);
     try {
@@ -1005,7 +1007,6 @@ export class DensityPrimitive implements Primitive<DensityData> {
       info.triangles = triangles;
       info.points = points;
       info.lines = lines;
-      info.frame = frame;
     }
   }
 }

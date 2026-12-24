@@ -25,8 +25,8 @@ import AsciiBanner from './components/AsciiBanner.vue';
 # A bar chart race that tilts into 3D
 
 <p class="hc-ascii-lede">
-  Tokens served on OpenRouter since September 2025, summed week by week for the top model
-  authors. When the race ends, the plot plane tilts and turns and the bars rise into blocks. It
+  Tokens served on OpenRouter from September 2025 to September 2026, summed week by week for the
+  top model authors. When the race ends, the plot plane tilts and turns and the bars rise into blocks. It
   is the same chart with the same trace, animated into its 2.5D view. Press
   <strong>Flat</strong> to fold it back.
 </p>

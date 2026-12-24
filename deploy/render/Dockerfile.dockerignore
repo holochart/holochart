@@ -16,6 +16,7 @@
 !deploy/render/*.ts
 !deploy/sharing/
 !deploy/sharing/*.ts
+!deploy/sharing/embed-client.js
 **/node_modules
 **/dist
 **/.turbo

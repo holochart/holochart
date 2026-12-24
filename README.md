@@ -7,8 +7,8 @@ semantics, and Holochart draws it with one three.js/WebGL2 pipeline. There is no
 markers, lines, bars and cells are instanced GPU primitives, never one object per data point, and
 2D is a special case of 3D, so a 2D chart can be extruded, tilted and animated with the same
 axes, legends, hover and themes. It covers Plotly's basic, statistical, scientific, financial,
-hierarchical, map and 3D charts, plus an Express API for tabular data. Six Plotly trace types are
-missing: `scatterternary`, `scattersmith`, `carpet`, `scattercarpet`, `contourcarpet` and `quiver`.
+hierarchical, map and 3D charts, plus an Express API for tabular data. These Plotly trace types are
+missing: <!-- claim:missing-types -->`scatterternary`, `scattersmith`, `carpet`, `scattercarpet`, `contourcarpet` and `quiver`<!-- /claim -->.
 
 [Why Holochart][why] compares it with plotly.js, d3, Chart.js and ECharts, says when to use
 something else, and links to a [benchmark against plotly.js and d3](docs/perf/comparison.md).
@@ -197,7 +197,7 @@ All packages share one version.
 | [`@mk7s/holochart`](packages/holochart)                     | Full bundle: everything below registered, 2D and 3D; script-tag builds                     |
 | [`@mk7s/holochart-runtime`](packages/runtime)               | `createChart`, `newPlot`, the update API, events, and `register`                           |
 | [`@mk7s/holochart-core`](packages/core)                     | Figure model, attribute schema, validation, defaults, colors, update planning              |
-| [`@mk7s/holochart-export`](packages/export)                 | Node API and CLI for headless PNG, JPEG, WebP, SVG and PDF export (separate install)       |
+| [`@mk7s/holochart-export`](packages/export)                 | Node API and CLI for headless image, SVG, PDF and PowerPoint export (separate install)     |
 | [`@mk7s/holochart-render`](packages/render)                 | three.js engine: renderer, viewports, GPU primitives, text, picking                        |
 | [`@mk7s/holochart-components`](packages/components)         | Axes, title, legend, colorbar, annotations, shapes, modebar, sliders, menus                |
 | [`@mk7s/holochart-traces-basic`](packages/traces-basic)     | scatter, bar, pie, table                                                                   |

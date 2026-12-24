@@ -80,6 +80,13 @@ describe('the private-view renderer boundary', () => {
     expect(html).toContain('script-src https://example.test/docs/v4/viewer-assets/');
     expect(html).toContain('img-src data: blob:');
     expect(html.match(/<script /g)).toHaveLength(2);
+    const versioned = 'https://example.test/docs/v4/viewer-assets/v/' + 'a'.repeat(64) + '/';
+    const versionedHtml = sharedFrameDocument(new URL(versioned));
+    expect(versionedHtml).toContain('script-src ' + versioned);
+    expect(versionedHtml).toContain('src="' + versioned + 'frame.js"');
+    expect(() => sharedFrameDocument(new URL(versioned.replace(/a{64}/, 'anything')))).toThrow(
+      'Invalid viewer assets path',
+    );
     expect(sharedFrameDocument(new URL('https://example.test/viewer-assets/'), true)).toContain(
       'holochart-3d.iife',
     );

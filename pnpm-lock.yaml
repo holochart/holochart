@@ -102,7 +102,7 @@ overrides:
 
 patchedDependencies:
   monaco-editor@0.58.0: 9a806feeccedd0655bb156c18bedf62d398f4338de2f62b7155d939cdcef50f2
-  troika-three-text@0.54.0: dc969586365d57b8070127099be3c6c458db7b5584ea51b2ec53eb863ae03217
+  troika-three-text@0.54.0: 41ecf38e681b8b58c8916ce0e9927ecff8973c4cdbbc84439c362710d13819f5
 
 importers:
 
@@ -591,7 +591,7 @@ importers:
         version: 4.10.0
       troika-three-text:
         specifier: 'catalog:'
-        version: 0.54.0(patch_hash=dc969586365d57b8070127099be3c6c458db7b5584ea51b2ec53eb863ae03217)(three@0.187.0)
+        version: 0.54.0(patch_hash=41ecf38e681b8b58c8916ce0e9927ecff8973c4cdbbc84439c362710d13819f5)(three@0.187.0)
     devDependencies:
       '@types/three':
         specifier: 'catalog:'
@@ -10137,7 +10137,7 @@ snapshots:
 
   trim-lines@3.0.1: {}
 
-  troika-three-text@0.54.0(patch_hash=dc969586365d57b8070127099be3c6c458db7b5584ea51b2ec53eb863ae03217)(three@0.187.0):
+  troika-three-text@0.54.0(patch_hash=41ecf38e681b8b58c8916ce0e9927ecff8973c4cdbbc84439c362710d13819f5)(three@0.187.0):
     dependencies:
       bidi-js: 1.1.0
       three: 0.187.0

@@ -39,8 +39,11 @@ in JSON or TypeScript, a `createChart` call, or a Plotly figure to move to Holoc
 - Maps are add-ons to the full bundle: `import '@mk7s/holochart/geo'` for `scattergeo` and
   `choropleth`; `import '@mk7s/holochart/map'`, plus `maplibre-gl`, for the tile maps `scattermap`,
   `choroplethmap` and `densitymap`.
-- Not supported yet: ternary, Smith and carpet plots, `quiver`, LaTeX in text, non-Gregorian
-  calendars. See the Plotly compatibility page for attribute-level detail.
+- Images: `chart.toImage({ format })` and `chart.downloadImage({ format })` write
+  PNG, JPEG, WebP, SVG, PDF and PowerPoint.
+- Not supported yet: ternary, Smith, carpet and quiver charts
+  (`scatterternary`, `scattersmith`, `carpet`, `scattercarpet`, `contourcarpet` and `quiver`),
+  LaTeX in text, non-Gregorian calendars. See the Plotly compatibility page for attribute-level detail.
 
 ## Make a chart: write, validate, look, describe
 

@@ -2,6 +2,7 @@
 title: Horizon chart
 description: Fit hundreds of time series on one screen as thin rows folded into colored bands.
 status: complete
+since: 0.1.0-alpha.1
 chart: horizon
 ---
 
