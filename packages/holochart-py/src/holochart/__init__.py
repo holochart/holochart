@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, Literal, overload
 
+from ._addons import ADDONS, addon_file
 from ._theme import set_theme as set_theme
 from ._types import FigureInput
 
@@ -11,6 +12,8 @@ if TYPE_CHECKING:
     from ._export import to_image as to_image
     from ._export import to_pptx as to_pptx
     from ._export import write_image as write_image
+    from ._html import to_html as to_html
+    from ._html import write_html as write_html
     from ._share import PublishedLink
     from .renderer import HolochartRenderer
     from .report import HolochartReport as HolochartReport
@@ -22,15 +25,18 @@ except ImportError:  # a source checkout that build_assets.py has not staged
     __version__ = npm_version = "0+unknown"
 
 # Dash serves the component's scripts from this package (holochart.dash.Holochart). widget.js is
-# dynamic: dash.js imports it on first use.
+# dynamic: dash.js imports it on first use, and it imports the add-ons a figure needs.
 _js_dist = [
     {"relative_package_path": "static/dash.js", "namespace": "holochart"},
-    {"relative_package_path": "static/widget.js", "namespace": "holochart", "dynamic": True},
+    *(
+        {"relative_package_path": f"static/{file}", "namespace": "holochart", "dynamic": True}
+        for file in ("widget.js", *map(addon_file, ADDONS))
+    ),
 ]
 
 __all__ = [
     "HolochartReport", "HolochartWidget", "__version__", "npm_version", "register_renderer", "report",
-    "set_theme", "share", "to_image", "to_pptx", "write_image",
+    "set_theme", "share", "to_html", "to_image", "to_pptx", "write_html", "write_image",
 ]
 
 
@@ -49,6 +55,10 @@ def __getattr__(name: str) -> Any:
         from . import _export
 
         return getattr(_export, name)
+    if name in {"to_html", "write_html"}:
+        from . import _html
+
+        return getattr(_html, name)
     raise AttributeError(f"module 'holochart' has no attribute {name!r}")
 
 

@@ -218,6 +218,45 @@ jupyter nbconvert --to html notebook.ipynb \
   --NbConvertBase.display_data_priority="['image/png','text/html','text/markdown','image/svg+xml','image/jpeg','text/plain']"
 ```
 
+## Web pages {#html}
+
+```python
+from holochart import to_html, write_html
+
+write_html(fig, "chart.html")                    # one file that works offline
+write_html(fig, "chart.html", include_js="cdn")  # a small file that loads Holochart from jsDelivr
+```
+
+`to_html(figure, **options)` returns an interactive chart as text, and
+`write_html(figure, file, **options)` writes it to a path. Neither needs Node, the exporter or a
+widget manager. The page needs WebGL2, like every Holochart chart.
+
+| Option            | Default | What it does                                                                                       |
+| ----------------- | ------- | -------------------------------------------------------------------------------------------------- |
+| `include_js`      | `True`  | `True` puts Holochart in the page, `"cdn"` loads this release from jsDelivr, `False` leaves it out |
+| `full_html`       | `True`  | `False` returns a snippet to place in your own page                                                |
+| `trace_types`     | `()`    | More trace types to load the code for, for later snippets on the same page                         |
+| `width`, `height` | `None`  | Pixels or a CSS length such as `"60vh"`; else the figure's, else the full width and 450 pixels     |
+| `config`          | `None`  | Merged over the figure's config                                                                    |
+| `theme`           | `None`  | `"light"`, `"dark"` or a template name; otherwise the figure keeps its own                         |
+| `title`           | `None`  | The browser tab's title; else the chart's title                                                    |
+| `div_id`          | `None`  | The chart element's id; else a random one                                                          |
+
+A page with Holochart inside is about 4 MB, or 5.5 MB for a tile map, and asks the network only
+for map tiles and data addresses in the figure. A CDN page is about the size of its data. It needs
+a release that is on npm.
+
+To place several charts on one page, let the first snippet load the library:
+
+```python
+charts = [to_html(sales, full_html=False, trace_types=["choropleth"])]
+charts.append(to_html(stores_map, full_html=False, include_js=False))
+page = "<!doctype html><meta charset='utf-8'>" + "".join(charts)
+```
+
+The page's own scripts can use the library as `window.Holochart`, for example
+`Holochart.getChart(element)`.
+
 ## report {#report}
 
 ```python
@@ -261,18 +300,20 @@ cleanup, replacement updates and repeated execution in one kernel.
 
 ## Capabilities and runtime
 
-The wheel embeds the matching 2D runtime, 3D add-on and default fonts. A completed wheel does
+The wheel embeds the matching 2D runtime, 3D add-on, default fonts, and the code for maps, network
+graphs and tile maps, which goes to the browser only with a figure that uses it. A completed wheel does
 not need Node or a runtime CDN at display time. Missing Unicode glyphs can still trigger fallback
 font downloads; see [font troubleshooting](/python/troubleshooting#missing-characters-or-unexpected-font-requests).
 Live display requires a notebook widget manager (or one of the [app components](/python/apps))
-and WebGL2. Geo/graph extension bundles and tile maps are not provided by this bridge.
+and WebGL2. Tile maps fetch their tiles from the map style's servers.
 Consult the [compatibility reference](/reference/plotly-compat) and
 [environment matrix](/python/environments).
 
 Source definitions: `packages/holochart-py/src/holochart/` (`__init__.py`, `widget.py`,
-`_encode.py`, `renderer.py`, `_plotly_hook.py`, `report.py`, and the app components) and
+`_encode.py`, `_html.py`, `renderer.py`, `_plotly_hook.py`, `report.py`, and the app components) and
 `packages/holochart-py/frontend/`. The public exports are `HolochartWidget`, `HolochartReport`,
-`register_renderer`, `report`, `share`, `to_image`, `write_image`, `__version__` and `npm_version`.
+`register_renderer`, `report`, `set_theme`, `share`, `to_html`, `to_image`, `to_pptx`,
+`write_html`, `write_image`, `__version__` and `npm_version`.
 
 ## Share a chart
 

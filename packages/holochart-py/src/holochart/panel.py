@@ -10,6 +10,7 @@ import param
 from panel.custom import AnyWidgetComponent
 from panel.io.datamodel import PARAM_MAPPING
 
+from ._addons import needed_addons, with_addons
 from ._encode import figure_state
 from ._theme import theme_preference
 from ._types import FigureInput, FigureState
@@ -37,7 +38,12 @@ class _Figure(param.Dict):  # type: ignore[misc]  # Optional dependency.
     """Takes what the constructor takes: a Plotly Figure, dict or JSON string, kept as state."""
 
     def __set__(self, obj: Any, val: Any) -> None:
-        super().__set__(obj, {} if val is None else _bokeh_figure(val))
+        state = {} if val is None else _bokeh_figure(val)
+        # Before the figure, so that the browser has the code when it draws.
+        needed = needed_addons(state)
+        if not needed.issubset(obj._addons):
+            obj._addons = with_addons(obj._addons, needed)
+        super().__set__(obj, state)
 
 
 # Panel looks the parameter's exact type up to choose the Bokeh property that syncs it.
@@ -72,6 +78,7 @@ class HolochartPane(AnyWidgetComponent):  # type: ignore[misc]  # Optional depen
     axis_ranges = param.Dict(default={})
     render_info = param.Dict(default={})
     _selected_indices = param.Dict(default={})
+    _addons = param.Dict(default={})
 
     def __init__(self, figure: FigureInput | None = None, **params: Any) -> None:
         if figure is not None:

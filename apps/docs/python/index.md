@@ -91,9 +91,11 @@ when your example imports them. All learning examples declare these dependencies
 
 The wheel embeds the matching 2D runtime, 3D add-on and default fonts. Installing a complete
 wheel needs no npm/CDN; building it from source currently needs Node/pnpm. Unicode fallback
-characters can still cause font requests. Geo and graph extensions are absent from these
-notebook bundles. Static notebook exports and browser-to-Python interaction events are outside
-current support. Review the [compatibility table](/reference/plotly-compat) before migration.
+characters can still cause font requests. Maps, network graphs and tile maps are in the package
+too, and their code goes to the browser only with a figure that uses them. Tile maps fetch their
+tiles from the map style's servers. A figure can also become
+[an interactive web page](/python/api#html). Review the
+[compatibility table](/reference/plotly-compat) before migration.
 
 JupyterLab and Jupyter Notebook have their own host verification records. VS Code, Colab,
 Binder and other notebook editors remain unverified until exercised; consult the

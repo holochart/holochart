@@ -86,8 +86,8 @@ a widget manager. For read-only notebooks, [save a PNG alongside the widget](/py
 
 The bridge supports the same attributes as the browser bundle; the
 [Plotly compatibility table](/reference/plotly-compat) describes that coverage. It does not
-convert unsupported Plotly attributes, and the separate geo and graph extensions are not in
-these IIFEs.
+convert unsupported Plotly attributes. Maps, network graphs and tile maps are in the package and
+reach the browser only with a figure that uses them.
 
 For build, test and release details, see the
 [package README](https://github.com/holochart/holochart/blob/main/packages/holochart-py/README.md).

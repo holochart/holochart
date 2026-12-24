@@ -27,7 +27,7 @@ verify either one.
 | Mutated data never appears                                | Check whether a nested dictionary was edited in place.                                     | Assign replacement `chart.figure`, `chart.config`, dimensions or a fresh Figure.                         |
 | Rerunning a cell adds old controls or views               | Check that the old observer and widgets were retained in Python variables.                 | Unobserve callbacks, close old widgets and clear the previous output before recreating them.             |
 | A static export loses the chart                           | Check whether the saved output has an `image/png` representation.                          | [Enable `static=True` and rerun](/python/api#static-images-and-saved-notebooks), then save with outputs. |
-| A geo/graph figure fails while a bar works                | Compare the trace to the compatibility reference.                                          | Use the browser extension workflow; those extension bundles are absent from this bridge.                 |
+| A tile map has no background while its data draws         | Check the browser's network panel for blocked tile requests.                               | Allow the map style's servers, or use `style="white-bg"`, which needs no network.                        |
 
 Work through checks in order: interpreter and installation, widget host, browser capabilities,
 then figure shape and compatibility. Keep the first visible `Holochart:` alert or the first
@@ -89,8 +89,10 @@ For a Plotly renderer output, call `fig.show()` again to create another output, 
 
 ## Unsupported traces or attributes
 
-Check the [compatibility reference](/reference/plotly-compat). The notebook builds leave out the
-geo, graph, chord, graph3d and tile-map add-ons.
+Check the [compatibility reference](/reference/plotly-compat). Maps, network graphs and tile maps
+come with the package. If one shows "The code for … charts did not load", restart the kernel and
+reload the page after an upgrade, and check that the page's content security policy allows
+`blob:` scripts.
 Accepted Plotly Figure input does not translate unsupported attributes. Try the small
 [first-chart notebook](/getting-started/python-jupyter) to separate a host problem from a
 figure compatibility problem.

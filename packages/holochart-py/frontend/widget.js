@@ -1,4 +1,4 @@
-/* global widgetTemplate, readHostTheme, watchHostTheme, streamlitTraceColors */
+/* global widgetTemplate, readHostTheme, watchHostTheme, streamlitTraceColors, loadAddons */
 /**
  * The notebook view (anywidget's `render`), shared by every Python host: Jupyter, marimo, Panel,
  * and the Streamlit and Dash components, which drive it through a small model adapter (`host.js`).
@@ -420,6 +420,8 @@ function renderView(holochart, state, model, el) {
   let pending = false;
   let running = false;
   let mounted = false;
+  /** Whether updates wait for an add-on. */
+  let loading = false;
   let chart;
   let lastUpdate = Promise.resolve();
   /** Counts replacements of the figure: an update sent before one is not for the new figure. */
@@ -615,6 +617,9 @@ function renderView(holochart, state, model, el) {
           }
           continue;
         }
+        const addons = loadAddons(holochart, model.get('figure'), model.get('_addons'));
+        if (addons) await addons;
+        if (disposed) break;
         // figureFromJSON handles Plotly 6+'s {dtype, bdata, shape} NumPy encoding.
         const version = figureVersion;
         const figure = mounted ? currentFigure() : startFigure();
@@ -672,10 +677,7 @@ function renderView(holochart, state, model, el) {
         unsubscribe = [];
         chart = undefined;
         mounted = false;
-        if (!disposed) {
-          status.textContent = `Holochart: ${error instanceof Error ? error.message : String(error)}`;
-          status.hidden = false;
-        }
+        showError(error);
       }
     }
     running = false;
@@ -684,7 +686,17 @@ function renderView(holochart, state, model, el) {
 
   /** Apply the updates that arrived during a draw. They stay queued while there is no chart. */
   function applyQueue() {
-    if (disposed || !view.current) return;
+    if (disposed || !view.current || loading) return;
+    // An update can bring in a trace type of an add-on, which Python has synced before it.
+    const addons = queue.length > 0 && loadAddons(holochart, undefined, model.get('_addons'));
+    if (addons) {
+      loading = true;
+      void addons.catch(showError).then(() => {
+        loading = false;
+        applyQueue();
+      });
+      return;
+    }
     const updates = queue;
     queue = [];
     for (const { message, buffers } of updates) void apply(message, buffers);
@@ -698,9 +710,14 @@ function renderView(holochart, state, model, el) {
       status.hidden = true;
       status.textContent = '';
     } catch (error) {
-      status.textContent = `Holochart: ${error instanceof Error ? error.message : String(error)}`;
-      status.hidden = false;
+      showError(error);
     }
+  }
+
+  function showError(error) {
+    if (disposed) return;
+    status.textContent = `Holochart: ${error instanceof Error ? error.message : String(error)}`;
+    status.hidden = false;
   }
 
   function update() {
@@ -723,7 +740,8 @@ function renderView(holochart, state, model, el) {
 
   async function publishDescription(requestId) {
     // Describe the chart with the updates sent before this request.
-    while (running && !disposed) await new Promise((resolve) => setTimeout(resolve, 0));
+    while ((running || loading) && !disposed)
+      await new Promise((resolve) => setTimeout(resolve, 0));
     try {
       await lastUpdate;
       if (disposed) return;

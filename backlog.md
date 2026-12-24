@@ -614,11 +614,6 @@ say so in the docs.
 
 ## Epic PY: Python after PyPI
 
-### PY-1 — Full catalogue and HTML output
-
-**P1 · L · agent** · Was: V2-H3. Geo, graph and map traces in the widget, loaded on demand, and
-`to_html` in standalone and CDN modes.
-
 ### PY-2 — Hosts in CI
 
 **P2 · M · agent** · Was: V3-P2, V2-H4, V4-T2. Automated checks for Streamlit, Dash, marimo and Panel, theme
@@ -723,7 +718,7 @@ Anything not listed was found done in the code or is under "Not planned". See al
 | V2-E1 to E19                      | CHART, PROOF-6                             |
 | V2-F2, F5, F7                     | PERF-5, PROOF-4, INTL                      |
 | V2-G2, G4                         | FRAME, SPLIT-2                             |
-| V2-H1, H3, H4                     | REL-4, PY-1, PROOF-5 and PY-2              |
+| V2-H1, H3, H4                     | REL-4, done, PROOF-5 and PY-2              |
 | V2-I1, I2, I3, I5                 | REL-3, DOCS-2, API-1 and FRAME-1, REL-7    |
 | V3-W1, W2, W3                     | PROOF-2, done, PROOF-6                     |
 | V3-S1, S4, Y1, P1, P3             | PERF-5, PERF-5, PROOF-4, REL-4, PROOF-2    |

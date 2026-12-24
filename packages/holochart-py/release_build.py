@@ -28,6 +28,8 @@ WHEEL_FILES = [
     "holochart/static/widget.js",
     "holochart/static/index.html",
     "holochart/static/dash.js",
+    "holochart/static/addon-geo.js",
+    "holochart/static/addon-map.js",
     "holochart-py.pth",
 ]
 
@@ -56,11 +58,11 @@ def build(tarball: Path, out: Path, *, no_isolation: bool = False) -> tuple[Path
     with zipfile.ZipFile(wheel) as archive:
         names = set(archive.namelist())
         missing = [name for name in WHEEL_FILES if name not in names]
-        licenses = [n for n in names if n.endswith(("LICENSE", "THIRD_PARTY_NOTICES.md", "GUST-FONT-LICENSE.txt"))]
+        licenses = [n for n in names if n.endswith(("LICENSE", "THIRD_PARTY_NOTICES.md", "-LICENSE.txt"))]
         header = archive.read("holochart/static/widget.js")[:200].decode()
     if missing:
         raise SystemExit(f"{wheel.name} is missing {missing}")
-    if len(licenses) < 3:
+    if len(licenses) < 4:
         raise SystemExit(f"{wheel.name} is missing license files (has {licenses})")
     tag = tarball.name.removeprefix("mk7s-holochart-").removesuffix(".tgz")
     if f"@mk7s/holochart {tag}" not in header:

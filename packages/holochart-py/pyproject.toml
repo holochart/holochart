@@ -9,7 +9,7 @@ description = "GPU charts in Python notebooks, using Holochart and anywidget."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
-license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md", "GUST-FONT-LICENSE.txt"]
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md", "GUST-FONT-LICENSE.txt", "MAPLIBRE-LICENSE.txt"]
 dependencies = ["anywidget>=0.9,<1", "traitlets>=5"]
 
 [project.optional-dependencies]
@@ -37,8 +37,8 @@ artifacts = ["src/holochart/static/*", "src/holochart/_version.py"]
 "holochart-py.pth" = "holochart-py.pth"
 
 [tool.hatch.build.targets.sdist]
-include = ["src", "frontend", "tests", "holochart-py.pth", "build_assets.py", "hatch_build.py", "pyproject.toml", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "GUST-FONT-LICENSE.txt", "typing_smoke.py"]
-artifacts = ["src/holochart/static/*", "src/holochart/_version.py", "LICENSE", "THIRD_PARTY_NOTICES.md", "GUST-FONT-LICENSE.txt"]
+include = ["src", "frontend", "tests", "holochart-py.pth", "build_assets.py", "hatch_build.py", "pyproject.toml", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "GUST-FONT-LICENSE.txt", "MAPLIBRE-LICENSE.txt", "typing_smoke.py"]
+artifacts = ["src/holochart/static/*", "src/holochart/_version.py", "LICENSE", "THIRD_PARTY_NOTICES.md", "GUST-FONT-LICENSE.txt", "MAPLIBRE-LICENSE.txt"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

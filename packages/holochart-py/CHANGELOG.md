@@ -5,6 +5,14 @@ The Python bridge is not an npm package, so changesets do not cover it. Its vers
 
 ## Unreleased
 
+- Geographic maps (`scattergeo`, `choropleth`), network graphs (`graph`, `chord`, `decisiontree`,
+  `graph3d`) and tile maps (`scattermap`, `choroplethmap`, `densitymap` and their `mapbox` names)
+  draw in notebooks and in the app components. Their code is in the package and goes to the
+  browser only with a figure that needs it, so other notebooks don't grow.
+- `to_html` and `write_html` make an interactive web page or a snippet from a figure: one file
+  that works offline, or a small one that loads Holochart from a CDN (`include_js="cdn"`).
+- Sankey diagrams draw in notebooks, and so do contact shadows (`layout.effects`). Their code was
+  missing from the bundle.
 - `restyle`, `relayout`, `extend_traces` and `prepend_traces` work before the widget is displayed
   and right after it in the same cell. Those updates were lost without an error. In Jupyter and
   marimo, displaying an updated widget again shows its updates; it showed the assigned figure.

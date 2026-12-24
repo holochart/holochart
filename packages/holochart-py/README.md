@@ -139,6 +139,19 @@ The image exporter supports PNG, JPEG, WebP, SVG and PDF for built-in traces. It
 requests. Use embedded `data:` URLs for figure images. The native exporter cannot run in a
 JupyterLite kernel, but previously saved PNG output requires no exporter or widget manager.
 
+## Save an interactive web page
+
+```python
+from holochart import to_html, write_html
+
+write_html(fig, "chart.html")                    # one file that works offline, about 4 MB
+write_html(fig, "chart.html", include_js="cdn")  # a few kB: loads Holochart from jsDelivr
+snippet = to_html(fig, full_html=False, include_js="cdn")
+```
+
+This needs no Node, exporter or widget manager.
+[All options](https://mk7s.dev/holochart/python/api#html).
+
 ## Export a PowerPoint deck
 
 Use the same CLI and native kernel as static image export. Pass one figure per slide and save
@@ -163,8 +176,10 @@ same chart with the same events. Install the framework yourself.
 
 This uses the same supported figure attributes as Holochart's browser bundle. It is not a
 compatibility importer: unsupported Plotly traces/attributes retain Holochart's existing
-behavior. Geo and graph extensions are not in these IIFEs. Live output requires a working WebGL2
-context and a notebook widget manager (or one of the app components).
+behavior. Geographic maps, network graphs and tile maps are in the package too, and reach the
+browser only for figures that use them. Tile maps fetch their tiles from the map style's servers.
+Live output requires a working WebGL2 context and a notebook widget manager (or one of the app
+components).
 
 ## Build and test from this repository
 
@@ -176,7 +191,7 @@ python3 -m venv /tmp/holochart-py-dev
 (cd packages/holochart-py && /tmp/holochart-py-dev/bin/python -m ruff check src/holochart)
 (cd packages/holochart-py && /tmp/holochart-py-dev/bin/python -m mypy)
 /tmp/holochart-py-dev/bin/python -m build packages/holochart-py
-pnpm exec playwright test -c tests/bundle/playwright.config.ts notebook.spec.ts
+pnpm exec playwright test -c tests/bundle/playwright.config.ts notebook
 ```
 
 The Hatch build hook embeds the already-built npm assets without running Node or downloading
