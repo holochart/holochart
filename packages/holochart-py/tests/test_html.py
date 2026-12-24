@@ -1,6 +1,6 @@
 import base64
 import json
-import re
+from html.parser import HTMLParser
 
 import numpy as np
 import pytest
@@ -10,13 +10,43 @@ from holochart import _addons
 from holochart._addons import ADDON_TRACES, addons_for_update, needed_addons
 
 
+class _Scripts(HTMLParser):
+    """The attributes and text of every <script> element, as a browser would split the page."""
+
+    def __init__(self):
+        super().__init__()
+        self.found = []
+        self._inside = False
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "script":
+            self._inside = True
+            self.found.append((dict(attrs), ""))
+
+    def handle_endtag(self, tag):
+        if tag == "script":
+            self._inside = False
+
+    def handle_data(self, data):
+        if self._inside:
+            attributes, text = self.found[-1]
+            self.found[-1] = (attributes, text + data)
+
+
 def scripts(page):
-    return re.findall(r"<script([^>]*)>(.*?)</script>", page, re.DOTALL)
+    parser = _Scripts()
+    parser.feed(page)
+    parser.close()
+    return parser.found
+
+
+def json_in(page, suffix):
+    (text,) = [body for attributes, body in scripts(page) if attributes.get("id", "").endswith(suffix)]
+    return json.loads(text)
 
 
 def figure_in(page):
-    (text,) = [body for attributes, body in scripts(page) if '-figure"' in attributes]
-    return json.loads(text)
+    return json_in(page, "-figure")
 
 
 def test_a_standalone_page_carries_the_library_and_only_the_addons_it_needs():
@@ -24,8 +54,7 @@ def test_a_standalone_page_carries_the_library_and_only_the_addons_it_needs():
     page = holochart.to_html(chart)
     assert page.startswith("<!doctype html>") and page.endswith("</html>\n")
     assert "http-equiv" not in page and "<script src" not in page
-    (addons,) = [json.loads(body) for attributes, body in scripts(page) if '-addons"' in attributes]
-    assert list(addons) == ["geo"]
+    assert list(json_in(page, "-addons")) == ["geo"]
     assert any("createWidget" in body for _, body in scripts(page))
     assert figure_in(page)["data"] == chart["data"]
 
@@ -38,7 +67,7 @@ def test_a_standalone_page_carries_the_library_and_only_the_addons_it_needs():
 def test_a_cdn_page_loads_this_release(monkeypatch, kind, parts):
     monkeypatch.setattr("holochart._html.npm_version", "1.2.3")
     page = holochart.to_html({"data": [{"type": kind}]}, include_js="cdn")
-    assert re.findall(r'<script src="([^"]+)">', page) == [
+    assert [attributes["src"] for attributes, _ in scripts(page) if "src" in attributes] == [
         f"https://cdn.jsdelivr.net/npm/@mk7s/holochart@1.2.3/dist/holochart{part}.iife.min.js"
         for part in parts
     ]
