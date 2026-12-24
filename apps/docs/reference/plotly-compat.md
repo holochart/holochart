@@ -11,7 +11,7 @@ Holochart reads Plotly figures. Of the 1,308 test charts in Plotly.js' own sourc
 
 - **93.9%** draw with every trace type they use. The other 80 also draw, without the traces of a
   type Holochart doesn't have.
-- **80.9%** draw with nothing in the figure reported as unknown or invalid.
+- **81.4%** draw with nothing in the figure reported as unknown or invalid.
 - **52.9%** of the 1,144 that can be compared look the same as in Plotly.js: at least 90% of what
   either library draws is in the same place and color in the other.
 
@@ -721,8 +721,8 @@ The December 24, 2026 run in headless Chromium on Linux produced these results.
 
 - Reached the first frame without a render or uncaught browser error: **1308/1308 (100.0%)**.
 - Reached the first frame with every trace type registered: **1228/1308 (93.9%)**.
-- Reached the first frame without validation diagnostics: **1058/1308 (80.9%)**.
-- Reached the first frame with diagnostics and all trace types registered: 170.
+- Reached the first frame without validation diagnostics: **1065/1308 (81.4%)**.
+- Reached the first frame with diagnostics and all trace types registered: 163.
 - Reached the first frame with an unsupported trace type: 80.
 - Render or uncaught browser error: 0.
 
@@ -735,7 +735,6 @@ The December 24, 2026 run in headless Chromium on Linux produced these results.
 | `data[].marker.angleref`      |     8 |
 | `data[].zmin`                 |     7 |
 | `layout.shapes[].fill`        |     5 |
-| `layout.xaxis.tickson`        |     5 |
 | `data[].textfont.variant`     |     4 |
 | `data[].xcalendar`            |     4 |
 | `data[].ycalendar`            |     4 |
@@ -743,11 +742,12 @@ The December 24, 2026 run in headless Chromium on Linux produced these results.
 | `layout.annotations[].xatype` |     4 |
 | `layout.annotations[].yatype` |     4 |
 | `layout.xaxis.calendar`       |     4 |
-| `layout.yaxis.tickson`        |     4 |
 | `data[].marker.standoff`      |     3 |
 | `data[].scl`                  |     3 |
 | `data[].t`                    |     3 |
 | `data[].zmid`                 |     3 |
+| `layout.scattermode`          |     3 |
+| `data[].autobinx`             |     2 |
 
 <!-- plotly-corpus-results:end -->
 
@@ -770,7 +770,7 @@ area a few pixels larger or a different 3D camera distance moves every mark.
 
 The same run compared 1,144 mocks. It leaves out the 80 with unsupported trace types and 84
 that Plotly.js can't draw offline, because they need remote geography or map tiles. The median
-score is 91.2%. By a strict pixel count, 469 of the 1,144 (41.0%) differ in at most 2% of all
+score is 91.2%. By a strict pixel count, 470 of the 1,144 (41.1%) differ in at most 2% of all
 pixels. A chart with several trace types counts once for each of them. The release workflow
 attaches the summary and the score of each mock to every new Holochart release.
 
