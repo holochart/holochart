@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -315,6 +315,107 @@ describe('local publishing service', () => {
     discovery.searchParams.set('url', `https://other.example${path}`);
     expect((await handle(new Request(discovery), 'test'))!.status).toBe(404);
   });
+});
+
+describe('storage limit', () => {
+  const chart = (n: number, expiresInSeconds?: number) =>
+    post({
+      confirmPublic: true,
+      payload: { ...payload, figure: { data: [{ type: 'bar', y: [n] }] } },
+      expiresInSeconds,
+    });
+  // A small chart takes one 4096-byte block.
+  const limited = (blocks: number, extra: Parameters<typeof fixture>[0] = {}) =>
+    fixture({
+      store: fileShareStore(directory, { maxBytes: blocks * 4096, now: () => now }),
+      publishLimit: 100,
+      ...extra,
+    });
+
+  it('refuses new charts with 507 before rendering, and keeps serving the stored ones', async () => {
+    let renders = 0;
+    const request = limited(2, {
+      renderPreview: async () => {
+        renders++;
+        return { png };
+      },
+    });
+    const first = await (await request(api, chart(1))).json();
+    expect((await request(api, chart(2))).status).toBe(201);
+    const refused = await request(api, chart(3));
+    expect(refused.status).toBe(507);
+    expect((await refused.json()).error).toContain('no storage left');
+    expect(renders).toBe(2);
+    expect((await request(first.url)).status).toBe(200);
+    expect(await (await request(api, chart(1))).json()).toMatchObject({ existing: true });
+    expect(await readdir(directory)).toHaveLength(2);
+  });
+
+  it('counts what an earlier process stored', async () => {
+    expect((await limited(1)(api, chart(1))).status).toBe(201);
+    expect((await limited(1)(api, chart(2))).status).toBe(507);
+    expect((await limited(2)(api, chart(2))).status).toBe(201);
+  });
+
+  it('does not let charts published at the same time go over the limit', async () => {
+    const request = limited(3);
+    const statuses = await Promise.all(
+      Array.from({ length: 8 }, async (_, i) => (await request(api, chart(i))).status),
+    );
+    expect(statuses.filter((status) => status === 201)).toHaveLength(3);
+    expect(statuses.filter((status) => status === 507)).toHaveLength(5);
+  });
+
+  it('counts a chart published twice at the same time once', async () => {
+    const request = limited(2);
+    await Promise.all([request(api, chart(1)), request(api, chart(1))]);
+    expect((await request(api, chart(2))).status).toBe(201);
+  });
+
+  it('gives back the room of a deleted chart, and counts its tombstone', async () => {
+    const big = post({
+      confirmPublic: true,
+      payload: {
+        ...payload,
+        figure: { data: [{ type: 'bar', y: Array.from({ length: 2000 }, (_, i) => i) }] },
+      },
+    });
+    const request = limited(3);
+    const { id, deleteToken } = await (await request(api, big)).json();
+    expect((await request(api, chart(1))).status).toBe(507);
+    await request(`${api}/${id}`, {
+      method: 'DELETE',
+      headers: { authorization: `Bearer ${deleteToken}` },
+    });
+    const statuses = [];
+    for (const n of [1, 2, 3]) statuses.push((await request(api, chart(n))).status);
+    expect(statuses).toEqual([201, 201, 507]);
+  });
+
+  it.each(['new', 'old'])(
+    'removes expired charts nobody opened when it needs room (%s records)',
+    async (format) => {
+      const wide = post({
+        confirmPublic: true,
+        expiresInSeconds: 60,
+        payload: {
+          ...payload,
+          figure: { data: [{ type: 'bar', y: Array.from({ length: 2000 }, (_, i) => i) }] },
+        },
+      });
+      const { id } = await (await limited(3)(api, wide)).json();
+      const file = join(directory, `${id}.json`);
+      if (format === 'old') {
+        const { createdAt, expiresAt, ...rest } = JSON.parse(await readFile(file, 'utf8'));
+        await writeFile(file, JSON.stringify({ ...rest, createdAt, expiresAt }));
+      }
+      const request = limited(3);
+      expect((await request(api, chart(1))).status).toBe(507);
+      now += 60_001;
+      expect((await request(api, chart(1))).status).toBe(201);
+      expect(JSON.parse(await readFile(file, 'utf8'))).toEqual({ kind: 'gone' });
+    },
+  );
 });
 
 it('uses the author theme for previews independently of embed presentation', async () => {

@@ -131,7 +131,7 @@ within its /64; renders of a published chart had no per-client limit, so one cli
 the renderer busy and stop previews; a damaged link could leave the viewer with an empty error.
 Added a codec fuzz test and the threat model in [SECURITY.md](SECURITY.md#share-links-and-the-sharing-service).
 
-**Filed:** SHARE-5 (storage quota), SHARE-6 (publishing a figure again). **Minor, not filed:**
+**Filed:** SHARE-5 (storage quota, since built), SHARE-6 (publishing a figure again). **Minor, not filed:**
 anyone can inflate the `link-made` count by sending an `Origin` header; behind a self-hosted
 reverse proxy every client shares one rate-limit bucket (the proxy's address).
 
@@ -657,14 +657,7 @@ privacy, an abuse contact and a takedown process.
 **P2 · M · owner, agent** · Was: V4-L3, L4, L5, L7, L9, R1, R2, R3, F3. The code is built. Left: a
 host with a private volume, separate public and embed origins, the deploy check scripts, previews
 checked in Slack, Discord and LinkedIn, embed provider registration, render cost per 1,000, and
-recipes for READMEs, email and bots. Needs SHARE-3 and SHARE-5.
-
-### SHARE-5 — A storage quota for the sharing service
-
-**P1 before SHARE-4 · S · agent** · From REVIEW-1. Every publication is stored until it expires
-or is deleted, up to 2 MiB of chart and 2 MiB of preview each, with no total limit: rate limits
-slow a flood but don't stop a full disk. Add an operator setting for total bytes (and perhaps a
-daily publication budget) that refuses new charts with 507 when reached, and a test.
+recipes for READMEs, email and bots. Needs SHARE-3.
 
 ### SHARE-6 — Publishing the same figure again
 
