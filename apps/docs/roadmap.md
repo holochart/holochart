@@ -6,36 +6,30 @@ status: complete
 
 # Roadmap
 
-Holochart is in alpha. `0.1.0-alpha.0` is on npm under the `alpha` tag, as 16 packages that share
-one version; the [changelog](/changelog) lists what each release contains.
+Holochart is in alpha. `0.1.0-alpha.0` is on npm, as a set of packages that share one version; the
+[changelog](/changelog) lists what each release contains.
 
 ## What is released
 
-| Area              | In the alpha                                                                                                                                                        |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Chart types       | 40 trace types: Plotly's basic, statistical, scientific, financial, hierarchical and 3D families                                                                    |
-| Maps              | The [geo subplot](/fundamentals/maps) with every Plotly projection, [`scattergeo`](/charts/maps/scattergeo), [`choropleth`](/charts/maps/choropleth) and a 3D globe |
-| Network graphs    | [`graph`](/charts/graphs/graph), [`chord`](/charts/graphs/chord) and [`graph3d`](/charts/graphs/graph3d), which Plotly does not have                                |
-| 3D                | The [3D scene](/fundamentals/3d-scenes), [materials and lighting](/customization/materials-lighting), extruded 2.5D bars and pies                                   |
-| API               | Plotly's functional API and events, typed figures, the [Express API](/express/) for tabular data                                                                    |
-| Around the charts | Themes, animation, controls, accessibility, 76 locales, PNG, JPEG and WebP export                                                                                   |
-| Python            | The [notebook bridge](/guides/notebooks), `holochart-py`. It is built and tested but not on PyPI yet                                                                |
+Rows that say which version they ship in are built and documented on this site, but not on npm yet.
+
+| Area              | In the alpha                                                                                                                                                                                     |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Chart types       | 40 trace types: Plotly's basic, statistical, scientific, financial, hierarchical and 3D families                                                                                                 |
+| Maps              | The [geo subplot](/fundamentals/maps) with every Plotly projection, [`scattergeo`](/charts/maps/scattergeo), [`choropleth`](/charts/maps/choropleth) and a 3D globe                              |
+| Network graphs    | [`graph`](/charts/graphs/graph), [`chord`](/charts/graphs/chord) and [`graph3d`](/charts/graphs/graph3d), which Plotly does not have                                                             |
+| 3D                | The [3D scene](/fundamentals/3d-scenes), [materials and lighting](/customization/materials-lighting), extruded 2.5D bars and pies                                                                |
+| API               | Plotly's functional API and events, typed figures, the [Express API](/express/) for tabular data                                                                                                 |
+| Around the charts | Themes, animation, controls, accessibility, 76 locales, PNG, JPEG and WebP export                                                                                                                |
+| Tile maps         | [`scattermap`, `choroplethmap` and `densitymap`](/guides/tile-maps) on MapLibre basemaps <Since inline version="0.1.0-alpha.1" />                                                                |
+| Export            | [SVG, PDF and PowerPoint](/guides/export), and a command line and Node API that render without a window <Since inline version="0.1.0-alpha.1" />                                                 |
+| Web pages         | The [`<holo-chart>` element](/guides/frameworks#web-component), editable and linked charts <Since inline version="0.1.0-alpha.1" />                                                              |
+| Large data        | Calculation off the main thread, and [density drawing](/guides/performance#millions-of-points-marker-aggregate) for very large scatters <Since inline version="0.1.0-alpha.1" />                 |
+| AI agents         | An [MCP server](/guides/ai-agents) that validates, renders and describes figures <Since inline version="0.1.0-alpha.1" />                                                                        |
+| Python            | The [notebook bridge](/guides/notebooks) `holochart-py`, with events back to Python and [Streamlit, Dash, marimo and Panel](/python/apps) components. It is built and tested but not on PyPI yet |
 
 Maps and network graphs are in packages of their own that the full bundle leaves out, so an app
 that draws neither pays nothing for them.
-
-## Built, not released yet
-
-This is on `main`, documented on this site, and will be in the next alpha:
-
-| Area       | What it adds                                                                                                                            |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Export     | [SVG, PDF and PowerPoint](/guides/export), and a command line and Node API that render without a window                                 |
-| Tile maps  | [`scattermap`, `choroplethmap` and `densitymap`](/guides/tile-maps) on MapLibre basemaps                                                |
-| Web pages  | The [`<holo-chart>` element](/guides/frameworks#web-component), editable and linked charts                                              |
-| Large data | Calculation off the main thread, and [density drawing](/guides/performance#millions-of-points-marker-aggregate) for very large scatters |
-| Python     | Events back to Python, binary transfer of large arrays, and [Streamlit, Dash, marimo and Panel](/python/apps) components                |
-| AI agents  | An [MCP server](/guides/ai-agents) that validates, renders and describes figures                                                        |
 
 Holochart draws with WebGL 2 only. It has no
 <!-- claim:missing-charts-or -->ternary, Smith, carpet or quiver charts<!-- /claim --> yet.

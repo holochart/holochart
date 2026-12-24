@@ -4,6 +4,7 @@ import {
   isPublished,
   registryInstallCommand,
   sinceLabel,
+  threeInstallTarget,
   unpublishedDocs,
   type ArtifactState,
 } from '../../apps/docs/.vitepress/release-state';
@@ -54,7 +55,7 @@ describe('public install availability', () => {
         version: '0.1.0-alpha.0',
         smokeTested: true,
       }),
-    ).toBe('npm install @mk7s/holochart@0.1.0-alpha.0 three@0.186.0');
+    ).toBe(`npm install @mk7s/holochart@0.1.0-alpha.0 ${threeInstallTarget}`);
   });
 });
 
