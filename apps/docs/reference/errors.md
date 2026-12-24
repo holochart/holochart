@@ -59,12 +59,12 @@ because there is no chart to return; a strict-mode `ValidationError` rejects `ch
 All of Holochart's own errors extend `HolochartError`, so one `instanceof` check tells them apart
 from everything else.
 
-| Class                   | Thrown when                                         | Extra fields                                              |
-| ----------------------- | --------------------------------------------------- | --------------------------------------------------------- |
-| `HolochartError`        | Base class.                                         |                                                           |
-| `ValidationError`       | `config.strict` is on and the figure has a problem. | `issue`: `path`, `message`, `code`, `value`, `suggestion` |
-| `ChartError`            | A trace's calc or drawing threw after validation.   | `issue` (code `calc-failed` or `render-failed`), `cause`  |
-| `WebGLUnavailableError` | No WebGL2 context could be created.                 | `cause`: the renderer's own error                         |
+| Class                   | Thrown when                                                                                | Extra fields                                              |
+| ----------------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------- |
+| `HolochartError`        | Base class.                                                                                |                                                           |
+| `ValidationError`       | `config.strict` is on and the figure has a problem.                                        | `issue`: `path`, `message`, `code`, `value`, `suggestion` |
+| `ChartError`            | A trace's calc or drawing threw after validation. <Since inline version="0.1.0-alpha.1" /> | `issue` (code `calc-failed` or `render-failed`), `cause`  |
+| `WebGLUnavailableError` | No WebGL2 context could be created.                                                        | `cause`: the renderer's own error                         |
 
 Argument errors use the built-in `RangeError` and `Error`.
 

@@ -36,7 +36,8 @@ function contentType(file: string): string | undefined {
     return 'text/javascript; charset=utf-8';
   if (/^holochart-geo-(?:base|extras)-50m\.json$/.test(file)) return 'application/json';
   if (/^fonts\/[\w.-]+\.otf$/.test(file)) return 'font/otf';
-  if (file === 'fonts/GUST-FONT-LICENSE.txt') return 'text/plain; charset=utf-8';
+  if (/^fonts\/(?:GUST-FONT-LICENSE|MANIFEST-holochart-latin)\.txt$/.test(file))
+    return 'text/plain; charset=utf-8';
   return undefined;
 }
 

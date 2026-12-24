@@ -9,6 +9,8 @@ Holochart is in alpha (0.1.0-alpha); pin the exact version. Every page below is 
 as Markdown by adding `.md` to its URL. Examples on the pages are TypeScript; each page's
 Markdown includes the source of its live examples.
 
+{{release}}
+
 Key facts for writing Holochart code:
 
 - Install: `npm install @mk7s/holochart@0.1.0-alpha.0 three@0.186.0` (`three` is a peer
@@ -38,7 +40,10 @@ Key facts for writing Holochart code:
 - Maps are add-ons to the full bundle: `import '@mk7s/holochart/geo'` for `scattergeo` and
   `choropleth`; `import '@mk7s/holochart/map'`, plus `maplibre-gl`, for the tile maps `scattermap`,
   `choroplethmap` and `densitymap`.
-- Not supported yet: ternary, Smith and carpet plots, `quiver`, LaTeX in text, non-Gregorian
-  calendars. See the Plotly compatibility page for attribute-level detail.
+- Images: `chart.toImage({ format })` and `chart.downloadImage({ format })` write
+  <!-- claim:export-formats -->PNG, JPEG, WebP, SVG, PDF and PowerPoint<!-- /claim -->.
+- Not supported yet: <!-- claim:missing-charts -->ternary, Smith, carpet and quiver charts<!-- /claim -->
+  (<!-- claim:missing-types -->`scatterternary`, `scattersmith`, `carpet`, `scattercarpet`, `contourcarpet` and `quiver`<!-- /claim -->),
+  LaTeX in text, non-Gregorian calendars. See the Plotly compatibility page for attribute-level detail.
 
 Site: {{site}}

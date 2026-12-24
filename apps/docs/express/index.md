@@ -70,7 +70,7 @@ rest of the API work on it as on any figure.
 
 Express only builds figures. Drawing them needs their trace types and components registered. The
 `@mk7s/holochart` ESM bundle registers the built-in traces and carries the `express` namespace.
-In the smaller script-tag build, await `Holochart.preload(['express'])` before using
+In the smaller script-tag build <Since inline version="0.1.0-alpha.1" />, await `Holochart.preload(['express'])` before using
 `Holochart.express`. The all-in-one script has it immediately.
 
 ```ts
@@ -153,8 +153,9 @@ of traces-sci and needs neither.
 | [`getTrendlineResults`](/express/statistics#fit-results)         | `px.get_trendline_results` | —                             |
 | [`data.fromCSV`](/express/data#csv)                              | `pd.read_csv`              | —                             |
 
-The rest of plotly.py's catalogue (ternary, the tile maps `scatter_map`, `choropleth_map` and
-`density_map`) follows with its trace types.
+Not in Express yet: `px.scatter_ternary` and `px.line_ternary`, which Holochart has no trace type
+for, and the tile maps `px.scatter_map`, `px.line_map`, `px.choropleth_map` and `px.density_map`,
+which you can write as [`scattermap`, `choroplethmap` and `densitymap`](/guides/tile-maps) traces.
 
 ## Options every function shares
 

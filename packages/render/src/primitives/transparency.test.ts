@@ -32,6 +32,13 @@ describe('sortTrianglesByDepth', () => {
     expect([...sortTrianglesByDepth(centroids, viewOf([0, 0, 5]).elements)]).toEqual([0, 1, 2, 3]);
   });
 
+  it('keeps every triangle when depths differ by less than a float32 step', () => {
+    // From a property test: the larger depth rounds up as a float32 key, past the maximum.
+    const centroids = new Float32Array([0, 0, 0, 1, 3, -0.8846372961997986]);
+    const order = sortTrianglesByDepth(centroids, viewOf([0, 3, 10]).elements);
+    expect([...order].sort()).toEqual([0, 1]);
+  });
+
   it('property: view depths are non-decreasing along the order (up to bucket width)', () => {
     fc.assert(
       fc.property(

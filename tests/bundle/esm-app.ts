@@ -112,6 +112,7 @@ export async function bundleAppChunks(
 export async function serveApp(
   page: Page,
   chunks: ReadonlyMap<string, string>,
+  csp?: string,
 ): Promise<{ errors: string[]; requests: string[] }> {
   const errors: string[] = [];
   const requests: string[] = [];
@@ -139,6 +140,7 @@ export async function serveApp(
     if (url.pathname === '/') {
       await route.fulfill({
         contentType: 'text/html',
+        ...(csp && { headers: { 'Content-Security-Policy': csp } }),
         body: '<!doctype html><html><body><div id="root"></div><script type="module" src="/app.js"></script></body></html>',
       });
       return;

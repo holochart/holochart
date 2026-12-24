@@ -381,7 +381,8 @@ Planned but not active yet: benchmarks (`apps/bench`) and Turborepo remote cachi
 (`TURBO_TOKEN`/`TURBO_TEAM` secrets).
 
 Other workflows: `release.yml` (version PR and npm publish, see
-[docs/release/releasing.md](docs/release/releasing.md)) and `docs.yml` (deploys the docs site, see
+[docs/release/releasing.md](docs/release/releasing.md)), `docs.yml` (deploys the docs site) and
+`docs-live.yml` (checks the live copy once a day; for both see
 [docs/release/docs-hosting.md](docs/release/docs-hosting.md)).
 
 ### Review checklist

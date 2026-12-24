@@ -4,8 +4,8 @@ import type { ExampleHandle, ExampleMeta } from '../_lib/types.ts';
 
 /**
  * WebGL context loss and restore (plan E2.1, backlog S2.2): four charts that between them hold
- * every kind of GPU resource a chart keeps: buffers and data textures (scatter, heatmap), SDF
- * text, a lit 3D scene with an environment map (a render target, which only exists on the GPU)
+ * every kind of GPU resource a chart keeps: buffers and data textures (scatter, heatmap), point
+ * density (counts in a render target), SDF text, a lit 3D scene with an environment map (a render target, which only exists on the GPU)
  * and shadows, and GPU picking. Charts 0 and 1 own their context; 2 and 3 draw through the shared
  * renderer, which loses one context for both.
  *
@@ -61,6 +61,15 @@ function flat(shared: boolean): Parameters<typeof createChart>[1] {
         textposition: 'top center',
         marker: { size: 12, symbol: 'diamond' },
         hovertemplate: 'x=%{x} y=%{y}<extra></extra>',
+      },
+      {
+        // Point counts, which only exist in a render target.
+        type: 'scatter',
+        mode: 'markers',
+        x: Array.from({ length: 3000 }, (_, i) => 1.6 + 0.35 * Math.sin(i * 12.9898)),
+        y: Array.from({ length: 3000 }, (_, i) => 1.6 + 0.35 * Math.sin(i * 78.233)),
+        marker: { aggregate: 'density', color: '#ffffff' },
+        hoverinfo: 'skip',
       },
     ],
     layout: {
