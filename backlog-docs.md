@@ -12,7 +12,7 @@ that commit. The live site was only checked for its home page and `llms.txt`.
 - **The live site is behind `main`.** Its home page loads, but `llms.txt` doesn't. The docs deploy is
   skipped on every push until the owner switches it on (REL-7).
 - **The docs on `main` are ahead of npm.** They describe `main`, while the install command gives
-  readers `0.1.0-alpha.0`. Deploying makes that gap public.
+  readers `0.1.0-alpha.0`. Every page now says so, and marks the features that version lacks.
 - **The structure is sound.** 200 pages: 194 complete, 5 draft, 1 stub. Page lint and every hard quality
   gate pass: no dead internal links, every attribute described, and all 469 checked snippets
   compile.
@@ -21,12 +21,9 @@ that commit. The live site was only checked for its home page and `llms.txt`.
 
 ## Order of work
 
-1. **Ready to deploy:** FRESH-2 and KEEP-1, then REL-7 (in backlog.md).
+1. **Ready to deploy:** KEEP-1, then REL-7 (in backlog.md).
 2. **Keep it that way:** KEEP-2 to KEEP-5.
 3. The rest by priority.
-
-FRESH-2 has to be done before REL-7, so treat it as part of the REL epic when you apply backlog.md's
-order of work.
 
 ## Docs work that stays in backlog.md
 
@@ -44,21 +41,6 @@ Listed so it isn't added here a second time.
 ---
 
 ## Epic FRESH: bring the site up to date
-
-### FRESH-2 — Say which version a page describes
-
-**P0 · M · agent, owner picks the approach** · Before REL-7
-
-Readers install `0.1.0-alpha.0`, but the pages describe `main`: SVG, PDF and PowerPoint export and tile maps, for
-example, are not in that release. Options:
-
-- **Recommended:** a site-wide notice, driven by `release-state.ts`, that says the docs describe the
-  next release and links to the "Unreleased" part of the changelog. Add a "since" badge to features
-  the published version lacks.
-- Or deploy only from release tags. The site then always matches npm, but fixes to pages wait for a
-  release.
-
-**Done when** a reader who runs the install command can tell which documented features they have.
 
 ### FRESH-3 — Finish or hide the draft pages
 
@@ -172,16 +154,6 @@ from the trace registry and the export formats where possible. Build the lists i
 
 **Done when** the report has no false findings and a link to a missing heading fails CI.
 
-### KEEP-6 — Check external links on a schedule
-
-**P1 · S · agent**
-
-The quality report counts 130 external links to 65 hosts and fetches none. Add a weekly job
-that does, retries, and reports only links that fail two runs in a row. Don't run it on pull
-requests: other people's outages shouldn't block them.
-
-**Done when** a dead link opens or updates one issue.
-
 ### KEEP-7 — An `AGENTS.md` for the docs, with a "docs to touch" list
 
 **P1 · S · agent**
@@ -190,14 +162,6 @@ Every package has an `AGENTS.md`; `apps/docs` has only a 300-line README. Add a 
 command to run for which change, and which pages a change usually affects. For example, a new trace
 type touches its chart page, the compatibility notes, the README and the agent skill. Add a line
 about docs to the root "When you're done" list.
-
-### KEEP-8 — Dates on pages that age
-
-**P2 · S · agent**
-
-Host versions, benchmarks and the comparison with other libraries carry dates in prose, in different
-places. Add an optional `reviewed: YYYY-MM-DD` field for those pages, show it, and list pages older
-than six months in the quality report. Report only; no failure.
 
 ### KEEP-9 — Cover more attributes in examples
 

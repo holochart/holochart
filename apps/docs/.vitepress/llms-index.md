@@ -9,6 +9,8 @@ Holochart is in alpha (0.1.0-alpha); pin the exact version. Every page below is 
 as Markdown by adding `.md` to its URL. Examples on the pages are TypeScript; each page's
 Markdown includes the source of its live examples.
 
+{{release}}
+
 Key facts for writing Holochart code:
 
 - Install: `npm install @mk7s/holochart@0.1.0-alpha.0 three@0.186.0` (`three` is a peer

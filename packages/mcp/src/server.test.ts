@@ -1,6 +1,12 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { Buffer } from 'node:buffer';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { createServer, type AddressInfo } from 'node:net';
+import { fileURLToPath } from 'node:url';
+import { decodeShareFragment, shareFigure } from '@mk7s/holochart-core/share';
+import info from '../package.json' with { type: 'json' };
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { HeadlessRenderer } from '@mk7s/holochart-export';
 import { searchExamples, type ExampleEntry } from './examples.ts';
@@ -183,6 +189,31 @@ describe('the Holochart MCP server', () => {
     expect(json).toMatchObject({ valid: true, errors: 0 });
   });
 
+  it('shares the figure of an Express spec', async () => {
+    const spec = { express: 'bar', data: [{ k: 'a', v: 1 }], x: 'k', y: 'v' };
+    for (const figure of [spec, JSON.stringify(spec)]) {
+      const { json } = await call('share_chart', { figure });
+      const shared = shareFigure(await decodeShareFragment(new URL(json.url).hash));
+      expect(shared?.data).toMatchObject([{ type: 'bar', x: ['a'], y: [1] }]);
+    }
+  });
+
+  it('returns figures whose typed arrays its other tools can read', async () => {
+    const bdata = Buffer.from(new Float64Array([1, 2, 3]).buffer).toString('base64');
+    const figure = { data: [{ type: 'scatter', y: { dtype: 'f8', bdata } }] };
+    for (const [tool, args] of [
+      ['convert_plotly_figure', {}],
+      ['validate_figure', { fix: 'safe' }],
+    ] as const) {
+      const { json } = await call(tool, { figure, ...args });
+      expect(json.figure.data[0].y).toEqual({ dtype: 'f8', bdata });
+    }
+  });
+
+  it('reports the version of the package', () => {
+    expect(client.getServerVersion()?.version).toBe(info.version);
+  });
+
   it('shows render_figure as an MCP App, the PNG as the fallback', async () => {
     const { tools } = await client.listTools();
     const render = tools.find((t) => t.name === 'render_figure');
@@ -223,6 +254,31 @@ describe('the Holochart MCP server', () => {
     expect(prompt).toMatch(/validate_figure/);
     expect(prompt).toMatch(/sales by month/);
   });
+});
+
+describe('holochart-mcp --http', () => {
+  it('answers a request for // and keeps serving', async () => {
+    const probe = createServer().listen(0, '127.0.0.1');
+    await once(probe, 'listening');
+    const { port } = probe.address() as AddressInfo;
+    await new Promise((resolve) => probe.close(resolve));
+    const cli = fileURLToPath(new URL('./cli.ts', import.meta.url));
+    const server = spawn(
+      process.execPath,
+      ['--conditions=source', cli, '--http', '--port', String(port)],
+      { stdio: ['ignore', 'ignore', 'pipe'] },
+    );
+    try {
+      await once(server.stderr, 'data');
+      const status = async (path: string) =>
+        (await fetch(`http://127.0.0.1:${port}${path}`)).status;
+      expect(await status('//')).toBe(404);
+      expect(await status('/other')).toBe(404);
+      expect(await status('/mcp?x=1')).not.toBe(404);
+    } finally {
+      server.kill();
+    }
+  }, 60_000);
 });
 
 describe('searchExamples', () => {
