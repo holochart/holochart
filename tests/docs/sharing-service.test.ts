@@ -284,7 +284,7 @@ describe('local publishing service', () => {
     ))!;
     expect(embed.headers.get('content-security-policy')).toContain("frame-src 'self'");
     const markup = await embed.text();
-    const inline = /<script>([\s\S]+?)<\/script>/.exec(markup)?.[1];
+    const inline = markup.split('<script>')[1]?.split('</script>')[0];
     expect(inline).toContain('holochart:viewer-ready');
     const digest = createHash('sha256').update(inline!).digest('base64');
     expect(embed.headers.get('content-security-policy')).toContain(
