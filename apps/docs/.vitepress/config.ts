@@ -25,6 +25,7 @@ import { canonicalUrl } from './site-seo.ts';
 import { searchAccessibilityPlugin } from './plugins/search-accessibility.ts';
 import { sidebarAccessibilityPlugin } from './plugins/sidebar-accessibility.ts';
 import { viewerAssets } from './plugins/viewer-assets.ts';
+import { NOTES } from './notes.ts';
 
 const DOCS_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const REPO_ROOT = path.resolve(DOCS_ROOT, '../..');
@@ -105,7 +106,7 @@ export default defineConfig({
   // the build heap when the generated API reference and gallery are both present.
   buildConcurrency: 8,
   // Agent worktrees (.claude/worktrees, see AGENTS.md) are whole checkouts, never pages of this site.
-  srcExclude: ['README.md', '**/_*.md', '**/.claude/**'],
+  srcExclude: [...NOTES, '**/_*.md', '**/.claude/**'],
   // Generated attribute pages live in reference/attributes/ (gitignored) but are served at
   // /reference/<name>, e.g. /reference/scatter#marker.line.width (plan E19.3).
   rewrites: { 'reference/attributes/:page': 'reference/:page' },

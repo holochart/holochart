@@ -172,6 +172,7 @@ worktree's files never show up in another checkout's checks or searches.
 
 - `pnpm verify` is green and you ran the browser suites it printed.
 - A changeset, updated API reports and baselines are committed with the change if it needs them.
+- The docs say what is now true: see [Docs to touch](apps/docs/AGENTS.md#docs-to-touch).
 - The story in [backlog.md](backlog.md) or [backlog-docs.md](backlog-docs.md) is deleted if it is
   finished, or cut down to what is left.
 - Commit messages and PR titles follow [Conventional Commits](CONTRIBUTING.md#branching-and-commits).
