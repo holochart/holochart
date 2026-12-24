@@ -26,14 +26,14 @@ function members(label: TextLabel, style: TextStyle = {}): ResolvedTextLabel[] {
 describe('labelFontRequests: the faces a label needs', () => {
   it('a plain label needs its own face; an empty one needs none', () => {
     expect(labelFontRequests({ text: 'a', x: 0, y: 0 }, {})).toEqual([
-      { family: 'sans-serif', weight: 400, style: 'normal' },
+      { family: 'sans-serif', weight: 400, style: 'normal', text: 'a' },
     ]);
     expect(
       labelFontRequests(
         { text: 'a', x: 0, y: 0, font: { weight: 'bold' } },
         { font: { family: 'Inter', weight: 300, style: 'italic' } },
       ),
-    ).toEqual([{ family: 'Inter', weight: 700, style: 'italic' }]);
+    ).toEqual([{ family: 'Inter', weight: 700, style: 'italic', text: 'a' }]);
     expect(labelFontRequests({ text: '', x: 0, y: 0, font: { weight: 'bold' } }, {})).toEqual([]);
     // Figures from plain JS may carry no text at all.
     expect(labelFontRequests({ text: null as unknown as string, x: 0, y: 0 }, {})).toEqual([]);
@@ -56,11 +56,19 @@ describe('labelFontRequests: the faces a label needs', () => {
       ],
     };
     expect(labelFontRequests(label, {})).toEqual([
-      { family: 'Inter', weight: 400, style: 'italic' },
-      { family: 'Inter', weight: 700, style: 'italic' },
-      { family: 'Mono', weight: 400, style: 'normal' },
-      { family: 'Inter', weight: 300, style: 'italic' },
+      { family: 'Inter', weight: 400, style: 'italic', text: 'a' },
+      { family: 'Inter', weight: 700, style: 'italic', text: 'b' },
+      { family: 'Mono', weight: 400, style: 'normal', text: 'c' },
+      { family: 'Inter', weight: 300, style: 'italic', text: 'd' },
     ]);
+  });
+
+  it('asks for the text as drawn, after its case transform', () => {
+    const [request] = labelFontRequests(
+      { text: 'straße', x: 0, y: 0, font: { textcase: 'upper' } },
+      {},
+    );
+    expect(request?.text).toBe('STRASSE'); // covered by the Latin subset, unlike the input
   });
 
   it('a rich label of blank runs needs no face, whatever its plain text says', () => {

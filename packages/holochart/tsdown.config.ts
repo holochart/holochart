@@ -42,19 +42,31 @@ const FONT_FILES_MODULE = /[\\/]render[\\/]src[\\/]fonts[\\/]default-font-files\
 const SCRIPT_FONT_FILES = fileURLToPath(
   new URL('../render/src/fonts/default-font-files.script.ts', import.meta.url),
 );
+const STANDALONE_FONT_FILES = fileURLToPath(
+  new URL('../render/src/fonts/default-font-files.full.ts', import.meta.url),
+);
+
+/** The ESM build's table of font chunks, which a single-file bundle would inline (~800 kB). */
+const FONT_CHUNKS_MODULE = /[\\/]render[\\/]src[\\/]fonts[\\/]font-modules\.ts$/;
 
 /**
- * IIFE only: resolve the default font's faces to the OTF files shipped next to the script
- * (`dist/fonts/`) instead of the ESM build's lazy `data:` URL chunks, which a single-file bundle
- * would inline (four fonts, ~720 kB) — see render's `src/fonts/default-font-files.script.ts`.
+ * IIFE only: take the default font's faces from the script (the regular Latin subset) and the OTF
+ * files shipped next to it (`dist/fonts/`), instead of the ESM build's lazy `data:` URL chunks: see
+ * render's `src/fonts/default-font-files.script.ts`. The `standalone` script has no files next to
+ * it and embeds the four full faces.
  */
-function scriptFontFilesPlugin() {
+function scriptFontFilesPlugin(standalone = false) {
   return {
     name: 'holochart:script-font-files',
     resolveId(source: string, importer: string | undefined) {
       if (!importer || !source.endsWith('default-font-files.ts')) return null;
       const id = path.resolve(path.dirname(importer), source);
-      return FONT_FILES_MODULE.test(id) ? SCRIPT_FONT_FILES : null;
+      if (!FONT_FILES_MODULE.test(id)) return null;
+      return standalone ? STANDALONE_FONT_FILES : SCRIPT_FONT_FILES;
+    },
+    load: {
+      filter: { id: FONT_CHUNKS_MODULE },
+      handler: () => 'export const FONT_MODULES = {};\n',
     },
   };
 }
@@ -228,6 +240,7 @@ export default defineConfig([
     plugins: [
       ...productionPlugins(),
       scriptTraceRendererPlugin('inline'),
+      scriptFontFilesPlugin(true),
       iifeAllWorkersPlugin(),
       iifeAllPdfPlugin(),
     ],

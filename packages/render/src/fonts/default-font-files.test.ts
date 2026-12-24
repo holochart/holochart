@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_FONT_FILES } from './default-font-files.ts';
 import * as script from './default-font-files.script.ts';
+import { findScriptURL } from './script-url.ts';
 
 /** A `Document` stand-in with a current script and script tags. */
 function fakeDocument(current: string | null, tags: string[] = []): Document {
@@ -12,13 +13,12 @@ function fakeDocument(current: string | null, tags: string[] = []): Document {
 
 describe('built-in default font files (E2.18)', () => {
   it('lists the same four faces for ESM and for the IIFE script', () => {
-    const faces = (files: typeof DEFAULT_FONT_FILES) =>
-      files.map((f) => `${f.file} ${f.weight} ${f.style}`);
+    const faces = (files: typeof DEFAULT_FONT_FILES) => files.map((f) => `${f.weight} ${f.style}`);
     expect(faces(DEFAULT_FONT_FILES)).toEqual([
-      'texgyreheros-regular.otf 400 normal',
-      'texgyreheros-bold.otf 700 normal',
-      'texgyreheros-italic.otf 400 italic',
-      'texgyreheros-bolditalic.otf 700 italic',
+      '400 normal',
+      '700 normal',
+      '400 italic',
+      '700 italic',
     ]);
     expect(faces(script.DEFAULT_FONT_FILES)).toEqual(faces(DEFAULT_FONT_FILES));
   });
@@ -31,7 +31,7 @@ describe('built-in default font files (E2.18)', () => {
 
   it('the IIFE resolves the files next to its own script', () => {
     const src = 'https://cdn.example/holochart@1/dist/holochart.iife.min.js';
-    expect(script.findScriptURL(fakeDocument(src))).toBe(src);
+    expect(findScriptURL(fakeDocument(src))).toBe(src);
     expect(script.scriptFontURL('texgyreheros-bold.otf', src)).toBe(
       'https://cdn.example/holochart@1/dist/fonts/texgyreheros-bold.otf',
     );
@@ -39,9 +39,9 @@ describe('built-in default font files (E2.18)', () => {
 
   it('finds the Holochart script tag when not evaluated as the current script', () => {
     const tags = ['https://a.example/app.js', 'https://cdn.example/x/holochart.iife.min.js?v=2'];
-    expect(script.findScriptURL(fakeDocument(null, tags))).toBe(tags[1]);
-    expect(script.findScriptURL(fakeDocument(null, ['https://a.example/app.js']))).toBeUndefined();
-    expect(script.findScriptURL(undefined)).toBeUndefined();
+    expect(findScriptURL(fakeDocument(null, tags))).toBe(tags[1]);
+    expect(findScriptURL(fakeDocument(null, ['https://a.example/app.js']))).toBeUndefined();
+    expect(findScriptURL(undefined)).toBeUndefined();
     // Nothing to resolve against (no document in node): a relative URL.
     expect(script.scriptFontURL('f.otf', undefined)).toBe('fonts/f.otf');
   });
