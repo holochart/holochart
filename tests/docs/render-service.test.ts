@@ -103,7 +103,8 @@ describe('render service', () => {
   });
 
   it('rejects invalid and oversized requests before allocating a browser slot', async () => {
-    const { call, run } = fixture();
+    // The limit counts per clock minute: a real clock may start a new one between two requests.
+    const { call, run } = fixture({ now: () => 0 });
     for (const input of [
       { figure, format: 'pptx' },
       { figure, width: '200' },
