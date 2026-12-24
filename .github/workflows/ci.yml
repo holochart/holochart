@@ -348,10 +348,17 @@ jobs:
 
   # The self-hosted render service (apps/docs/guides/hosted-rendering.md): build the image a user
   # would, then render every format in it and check that published charts outlive the container.
+  # Releases publish it for both architectures (release.yml), so both are tested here.
   render-container:
-    name: render container
-    runs-on: ubuntu-latest
+    name: render container (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-latest }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -363,7 +370,7 @@ jobs:
         run: node deploy/render/smoke-container.mjs holochart-render
       - name: Report the image size
         run: |
-          echo "Render container: $(docker image inspect --format '{{.Size}}' holochart-render | numfmt --to=si --suffix=B)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Render container (${{ matrix.arch }}): $(docker image inspect --format '{{.Size}}' holochart-render | numfmt --to=si --suffix=B)" >> "$GITHUB_STEP_SUMMARY"
 
   # Package quality gates (backlog S1.3): what users download, not the workspace. Every publishable
   # package is packed once with `pnpm pack` (publishConfig applied, workspace:* resolved); publint
