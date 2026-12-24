@@ -13,7 +13,7 @@ import {
   normalizeFontWeight,
   resolveDrawnFontURL,
   type TextFont,
-  type TextFontRequest,
+  type GlyphFontRequest,
   type TextFontStyle,
   type TextFontWeight,
 } from './text-fonts.ts';
@@ -181,6 +181,7 @@ export type FontURLResolver = (
   family: string,
   weight?: TextFontWeight,
   style?: TextFontStyle,
+  text?: string,
 ) => string | undefined;
 
 /** Map a Plotly-style vertical anchor to troika's `anchorY`. */
@@ -221,7 +222,7 @@ export function layoutKey(p: TroikaLayoutProps): string {
 export function labelFontRequest(
   label: TextLabel,
   style: TextStyle,
-): TextFontRequest & { weight: number; style: TextFontStyle } {
+): GlyphFontRequest & { weight: number; style: TextFontStyle } {
   return {
     family: label.font?.family ?? style.font?.family ?? TEXT_DEFAULT_FONT.family,
     weight: normalizeFontWeight(label.font?.weight ?? style.font?.weight),
@@ -236,10 +237,13 @@ export function labelFontRequest(
 export function labelFontRequests(
   label: TextLabel,
   style: TextStyle,
-): (TextFontRequest & { weight: number; style: TextFontStyle })[] {
+): (GlyphFontRequest & { weight: number; style: TextFontStyle })[] {
   const base = labelFontRequest(label, style);
-  if (!label.runs) return label.text == null || label.text === '' ? [] : [base];
-  const out: (TextFontRequest & { weight: number; style: TextFontStyle })[] = [];
+  const glyphs = (text: string, font?: Partial<TextFont>): string =>
+    resolveTextTransform({ ...style.font, ...label.font, ...font }).transform(String(text));
+  if (!label.runs)
+    return label.text == null || label.text === '' ? [] : [{ ...base, text: glyphs(label.text) }];
+  const out: (GlyphFontRequest & { weight: number; style: TextFontStyle })[] = [];
   for (const line of label.runs) {
     for (const run of line) {
       if (run.text.trim() === '') continue;
@@ -248,6 +252,7 @@ export function labelFontRequests(
         family: f?.family ?? base.family,
         weight: f?.weight !== undefined ? normalizeFontWeight(f.weight) : base.weight,
         style: f?.style !== undefined ? normalizeFontStyle(f.style) : base.style,
+        text: glyphs(run.text, f),
       });
     }
   }
@@ -271,7 +276,7 @@ export function resolveTextLabelMembers(
   if (!runs) {
     const r = resolveTextLabel(label, style, oracle, resolveFont);
     r.owner = owner;
-    out.push(r);
+    if (r.layout.font !== '') out.push(r);
     return;
   }
   const base: TextFont = {
@@ -321,7 +326,7 @@ export function resolveTextLabelMembers(
     r.owner = owner;
     r.localX = item.x;
     r.localY = item.y;
-    out.push(r);
+    if (r.layout.font !== '') out.push(r);
   }
 }
 
@@ -369,7 +374,7 @@ export function resolveTextLabel(
 
   const layout: TroikaLayoutProps = {
     text,
-    font: resolveFont(font.family, font.weight, font.style) ?? null,
+    font: resolveFont(font.family, font.weight, font.style, text) ?? null,
     fontSize: sizeOk ? font.size : 0,
     fontWeight: weight,
     fontStyle: font.style ?? 'normal',

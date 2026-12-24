@@ -31,7 +31,8 @@ experience your page. Physical-phone and integrated-GPU laptop baselines are not
 ### Serve scripts and fonts
 
 Pin the full package version in CDN URLs so browsers can reuse cached bytes. For a chart visible
-on arrival, open the CDN connection early and preload the script and the face the chart uses.
+on arrival, open the CDN connection early and preload the script. Regular labels in Latin characters
+use a font inside the script, so a plain chart needs no font preload.
 `defer` on classic scripts lets parsing continue and preserves their order. In this example
 `chart.js` creates the chart after the Holochart script runs.
 
@@ -43,13 +44,6 @@ on arrival, open the CDN connection early and preload the script and the face th
   href="https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1.0-alpha.0/dist/holochart.iife.min.js"
   crossorigin
 />
-<link
-  rel="preload"
-  as="font"
-  type="font/otf"
-  href="https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1.0-alpha.0/dist/fonts/texgyreheros-regular.otf"
-  crossorigin
-/>
 <script
   defer
   src="https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1.0-alpha.0/dist/holochart.iife.min.js"
@@ -58,9 +52,9 @@ on arrival, open the CDN connection early and preload the script and the face th
 <script defer src="./chart.js"></script>
 ```
 
-Use the same URL and CORS mode for the preload and script. Font preloads use `crossorigin` even
-when hosted on the same origin. Check the Network panel for a reused preload and leave other
-faces on demand. [MDN preload guidance](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel/preload#cors-enabled_fetches).
+Use the same URL and CORS mode for the preload and script, and check the Network panel for a reused
+preload. Bold, italic and extended-character faces load on demand, and the chart redraws when they
+arrive. [MDN preload guidance](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel/preload#cors-enabled_fetches).
 
 Both CDN URLs serve the script at its ordinary `.js` path and negotiate compression through
 `Accept-Encoding`. On December 13, 2026, with `Accept-Encoding: br, gzip`, jsDelivr returned

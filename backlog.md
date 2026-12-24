@@ -399,16 +399,15 @@ them early, and `holochart-all.iife.min.js` has everything in one file.
 **P1 · M · agent** · Was: PL-B1, V2-G4
 
 Add graph and tile-map add-ons, which script-tag users can't get today. A line chart loads one
-script of 76% of the original bytes; **done when** it is at most 70% (SPLIT-3's font work should
-cover most of the gap).
+script of 73% of the original bytes, with no font request; **done when** it is at most 70%.
 
-### SPLIT-3 — Default font without a blocking fetch
+### SPLIT-3 — Asset URLs that can be cached for long
 
-**P1 · M · agent** · Was: PL-B2, PL-B3
+**P1 · S · agent** · Was: PL-B3
 
-Port the embedded Latin subset (about 9 kB) with full faces on demand, and the versioned asset URLs
-that make long caching safe. **Done when** it adds at most 15 kB and works under a policy that blocks
-font requests.
+The default font's Latin subset is in the scripts. Left: port the versioned asset URLs of
+`wip/performance-split` (`253ed8d1`), so the docs site's viewer and embed files can be cached as
+immutable. **Done when** a deploy never serves an old file under a new page.
 
 ### SPLIT-4 — One import per chart type
 
