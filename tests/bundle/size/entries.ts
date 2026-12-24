@@ -1,3 +1,4 @@
+import bundleEntries from '../../../packages/holochart/src/generated/entries.json' with { type: 'json' };
 import path from 'node:path';
 
 /**
@@ -43,6 +44,8 @@ export interface EntryImport {
   entry?: string;
   /** Names a typical app imports. Omitted: the whole package (`export *`). */
   names?: readonly string[];
+  /** Imported for its side effects only (`import '…'`), as a registering entry is. */
+  sideEffect?: boolean;
 }
 
 export interface SizeEntry {
@@ -62,6 +65,8 @@ export interface SizeEntry {
   lazyOf?: string;
   /** With `lazyOf`: measure this part of the lazy chunks ({@link LAZY_PARTS}) instead. */
   lazyPart?: string;
+  /** Write the initial chunk only: its lazy chunks are other rows' ({@link subpathRows}). */
+  initialOnly?: boolean;
 }
 
 /** The built-in default font's faces (TeX Gyre Heros as `data:` URL modules, one chunk each). */
@@ -1009,6 +1014,7 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     lazyPart: 'a11y',
   },
   ...fontRows(),
+  ...subpathRows(),
   {
     // The future `holochart-basic` CDN variant: runtime, components, and the basic traces.
     id: 'partial-basic',
@@ -1730,6 +1736,33 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     imports: [{ pkg: 'mcp' }],
   },
 ];
+
+/**
+ * `@mk7s/holochart/core` (the chart API with the components and themes, no trace)
+ * and, for every trace type the full bundle registers, `/core` with that type's entry
+ * (`import '@mk7s/holochart/<type>'`), from the entry manifest `tools/schema-gen` writes from
+ * the full bundle's registry. `/core` alone and with `/scatter`, the
+ * smallest chart, are gated; the others are measured and reported.
+ */
+function subpathRows(): SizeEntry[] {
+  const core: EntryImport = { pkg: 'holochart', entry: 'core.js', names: ['createChart'] };
+  return [
+    {
+      id: 'subpath-core',
+      name: '@mk7s/holochart/core (no trace)',
+      limit: '208.5 kB',
+      imports: [core],
+      initialOnly: true,
+    },
+    ...bundleEntries.types.map(({ type }) => ({
+      id: `subpath-${type}`,
+      name: `@mk7s/holochart/core + /${type}`,
+      ...(type === 'scatter' && { limit: '238 kB' }),
+      imports: [core, { pkg: 'holochart', entry: `traces/${type}.js`, sideEffect: true }],
+      initialOnly: true,
+    })),
+  ];
+}
 
 /**
  * Plan E2.18: the built-in default font (TeX Gyre Heros), one lazy chunk per face, loaded the first

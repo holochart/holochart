@@ -277,6 +277,7 @@ async function entryCode(
     throw new Error(`${path.relative(ROOT, file)} not found; build the packages first (pnpm size)`);
   }
   const spec = JSON.stringify(file);
+  if (imp.sideEffect) return { code: `import ${spec};` };
   if (!imp.names?.length) return { code: `export * from ${spec};` };
   const available = await exportsOf(rd, file, nodeOnly);
   const missing = imp.names.filter((n) => !available.has(n));
@@ -309,6 +310,10 @@ async function main(): Promise<void> {
     writeFileSync(path.join(OUT_DIR, `${entry.id}.js`), code(initial));
     const item: ManifestEntry = { id: entry.id };
     if (notes.length) item.note = notes.join('; ');
+    if (entry.initialOnly) {
+      manifest.push(item);
+      continue;
+    }
     const { rest, parts: lazyParts } = splitLazy(lazy);
     if (rest.length) {
       writeFileSync(lazyFile(entry.id), code(rest));

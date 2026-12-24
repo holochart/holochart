@@ -46,8 +46,6 @@ const DICTIONARY = fileURLToPath(new URL('quality/dictionary.txt', import.meta.u
 
 /** Released trace types need this many examples. */
 export const MIN_TRACE_EXAMPLES = 5;
-/** Target share of attributes used in at least one example (report only). */
-export const USAGE_TARGET = 0.7;
 
 /** A page with a `reviewed:` date (`.vitepress/reviewed.ts`). */
 export interface ReviewedPage {
@@ -181,10 +179,9 @@ export function formatReport(r: QualityReport, gates: readonly GateResult[]): st
   if (cm.length > 0) out.push('   Containers (object/items) without a description:', ...list(cm));
 
   const u = r.usage;
-  const onTarget = u.overall.total > 0 && u.overall.used / u.overall.total >= USAGE_TARGET;
   out.push(
     '',
-    `2. [${onTarget ? 'ok' : 'below target'}] Attributes used in examples (report only, target ≥ ${USAGE_TARGET * 100}%): ${cov(u.overall)}`,
+    `2. Attributes used in examples (report only): ${cov(u.overall)}`,
     ...u.namespaces.map((n) => `    - ${n.name}: ${cov(n)}`),
     '   Least covered groups:',
     ...[...u.groups]

@@ -1981,6 +1981,22 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
       'SPLIT-3 reads the bytes of the built-in faces from the page, now that they have no URL to fetch. Measured 9.36 to 9.43 kB.',
   },
   {
+    id: 'subpath-core',
+    from: 'new',
+    to: '208.5 kB',
+    date: '2026-12-24',
+    cause:
+      'SPLIT-4 measured 206.58 kB for @mk7s/holochart/core without three.js: the runtime, every component, the themes and the named colorscales, and no trace.',
+  },
+  {
+    id: 'subpath-scatter',
+    from: 'new',
+    to: '238 kB',
+    date: '2026-12-24',
+    cause:
+      'SPLIT-4 measured 235.84 kB for @mk7s/holochart/core with /scatter, without three.js. The story aims at 175 kB by loading components, themes and validation on demand.',
+  },
+  {
     id: 'iife-graph',
     from: 'new',
     to: '109 kB',

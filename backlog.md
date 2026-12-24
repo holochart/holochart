@@ -65,7 +65,7 @@ Recommendation first. The first five hold up other work.
 | 5   | Accept ADR-011 (worker calc) and ADR-030 (DOM-drawn traces)           | Accept both; keep `config.worker` off by default                                             | REL-5            |
 | 6   | Confirm [release-criteria.md](docs/release/release-criteria.md)       | Confirm. Count the corpus by first frame without diagnostics                                 | REL-5            |
 | 7   | May the default script contain fewer families, with an `-all` file?   | **Decided 2026-12-18:** yes; `holochart-all.iife.min.js` has everything                      | SPLIT-2          |
-| 8   | May the first frame use the browser's font?                           | Try the embedded Latin subset first (SPLIT-3)                                                | PERF-3           |
+| 8   | May the first frame use the browser's font?                           | Measure again now that the scripts embed a Latin subset                                      | PERF-3           |
 | 9   | Do geo, graph and tile maps have to be stable for 1.0?                | No. Keep them `@experimental`                                                                | CHART-9          |
 | 10  | Pay for an accessibility audit and for agent-eval model runs?         | The audit before 1.0; one eval run after the alpha                                           | PROOF-4, AGENT-3 |
 | 11  | Second maintainer, succession plan, project npm scope and docs domain | Write the succession plan now; settle the scope and domain before beta                       | REL-6            |
@@ -402,21 +402,17 @@ tile maps are on-demand scripts too, with MapLibre in `dist/maplibre/`.
 A line chart loads one script of 73% of the original bytes, with no font request; **done when** it is
 at most 70% (SPLIT-6 and SPLIT-7 should cover part of the gap).
 
-### SPLIT-3 — Asset URLs that can be cached for long
-
-**P1 · S · agent** · Was: PL-B3
-
-The default font's Latin subset is in the scripts. Left: port the versioned asset URLs of
-`wip/performance-split` (`253ed8d1`), so the docs site's viewer and embed files can be cached as
-immutable. **Done when** a deploy never serves an old file under a new page.
-
-### SPLIT-4 — One import per chart type
+### SPLIT-4 — A smaller `/core`, and `/validate`
 
 **P1 · L · agent** · Was: PL-R2, PL-R5, PL-R8
 
-`/core`, `/all` and a subpath per type, with validation in its own `/validate` entry. **Done when**
-`/core` and `/scatter` together are at most 175 kB gzipped without three.js (the two attempts reached
-195.5 kB and 234.9 kB), and the docs have a "Choosing an import" page.
+`/core`, `/all` and a subpath per type exist, and the docs have a "Choosing an import" page. What is
+left is size: `/core` with `/scatter` is 235.8 kB gzipped without three.js (2026-12-24). Measured
+parts: core and scatter with no component 166 kB; axes and titles add 17 kB from source but 39 kB
+from `components`' single-file build, so ship that package as several files; the other components
+add 35 kB, themes 4 kB and the named colorscales 9 kB, so load them when a figure uses them. Move
+validation into its own `/validate` entry. **Done when** `/core` and `/scatter` together are at most
+175 kB gzipped without three.js.
 
 ### SPLIT-5 — Automatic loading
 

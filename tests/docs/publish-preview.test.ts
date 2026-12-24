@@ -18,11 +18,13 @@ import {
   PAGES_ASSET_BYTE_LIMIT,
   SHARING_VIEWER_SCRIPTS,
   leanPagesToOmit,
-} from '../../scripts/docs-pages-assets.mjs';
+} from '../../scripts/docs-pages-assets.ts';
 
 let root: string;
 let script: string;
 let staged: string;
+const version = 'a'.repeat(64);
+const viewerDirectory = 'viewer-assets/v/' + version;
 
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), 'holochart-publish-test-'));
@@ -34,18 +36,23 @@ beforeEach(() => {
   const dist = join(root, 'apps/docs/.vitepress/dist');
   mkdirSync(join(dist, 'v'), { recursive: true });
   mkdirSync(join(dist, 'playground'));
-  mkdirSync(join(dist, 'viewer-assets'));
+  mkdirSync(join(dist, viewerDirectory), { recursive: true });
+  writeFileSync(join(dist, 'viewer-assets/version.json'), JSON.stringify({ version }));
   writeFileSync(join(dist, 'index.html'), '<title>Full docs</title>');
   writeFileSync(join(dist, 'v/index.html'), '<title>Viewer</title>');
   writeFileSync(join(dist, 'playground/index.html'), '<title>Playground</title>');
-  for (const file of SHARING_VIEWER_SCRIPTS) writeFileSync(join(dist, 'viewer-assets', file), '');
+  for (const file of SHARING_VIEWER_SCRIPTS) writeFileSync(join(dist, viewerDirectory, file), '');
   writeFileSync(join(dist, '_headers'), '/holochart/*\n  X-Content-Type-Options: nosniff\n');
   mkdirSync(join(root, 'scripts'));
   script = join(root, 'scripts/publish-docs-mk7s.mjs');
   cpSync(new URL('../../scripts/publish-docs-mk7s.mjs', import.meta.url), script);
   cpSync(
-    new URL('../../scripts/docs-pages-assets.mjs', import.meta.url),
-    join(root, 'scripts/docs-pages-assets.mjs'),
+    new URL('../../scripts/docs-pages-assets.ts', import.meta.url),
+    join(root, 'scripts/docs-pages-assets.ts'),
+  );
+  cpSync(
+    new URL('../../scripts/viewer-asset-path.ts', import.meta.url),
+    join(root, 'scripts/viewer-asset-path.ts'),
   );
   staged = join(root, 'stage');
 });
@@ -92,9 +99,9 @@ describe('full docs staging without upload', () => {
   });
 
   it('refuses to stage a stale viewer without the PowerPoint writer', () => {
-    rmSync(join(root, 'apps/docs/.vitepress/dist/viewer-assets/holochart-pptx-export.js'));
+    rmSync(join(root, 'apps/docs/.vitepress/dist', viewerDirectory, 'holochart-pptx-export.js'));
     expect(() => stage('--branch', 'preview')).toThrow(
-      /missing viewer-assets\/holochart-pptx-export\.js\. Rebuild the docs/,
+      /missing viewer-assets\/v\/[a-f0-9]{64}\/holochart-pptx-export\.js\. Rebuild the docs/,
     );
     expect(existsSync(staged)).toBe(false);
   });

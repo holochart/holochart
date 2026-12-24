@@ -218,6 +218,10 @@ its own quick-install command in the availability panel independently of npm.
 
 ## Smaller bundles with partial packages
 
+For most apps `@mk7s/holochart/core` with one import per chart type is enough:
+see [Choosing an import](/getting-started/choosing-an-import). The packages below also let you
+choose components and themes.
+
 Register the trace types and components you use, from packages at the same version as each other.
 `@mk7s/holochart` does this for every built-in 2D and 3D trace, component and theme.
 

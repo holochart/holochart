@@ -272,9 +272,8 @@ otherwise ([docs/release/versioning.md](docs/release/versioning.md#stability-tag
   from the API reference. On a member of a class or an interface, it is left out of the published
   declarations.
 
-`@mk7s/holochart` lists its exports by name: `packages/holochart/src/exports-core.ts` for what the
-classic script carries itself, and one list per trace family the script loads on demand or as an
-add-on (`exports-stats.ts`, `-sci`, `-finance`, `-hier`, `-express`, `-3d`). A new stable or
+`@mk7s/holochart` lists its exports by name: `packages/holochart/src/exports-core.ts` for what
+`@mk7s/holochart/core` exports, and one list per trace family (`exports-basic.ts`, `-stats`, `-sci`, `-finance`, `-hier`, `-express`, `-3d`). A new stable or
 experimental export of core, the runtime, components or a trace package has to be added there;
 `pnpm api:check` fails until it is.
 
