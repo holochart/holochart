@@ -267,6 +267,7 @@ function supplySubplot(
     c('tickprefix');
     c('showticksuffix');
     c('ticksuffix', degrees ? '°' : '');
+    c('labelalias');
 
     if (visible) {
       const color = c('color') as string;

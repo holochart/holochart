@@ -328,7 +328,8 @@ const layout = {
 
 Annotations are drawn in the chart's overlay at the projected point and follow the camera as it
 turns. An annotation is hidden while its point is outside the axis ranges or behind the camera.
-With `captureevents: true`, clicking one emits `clickannotation`.
+`hovertext` shows a hover label while the pointer is over the text. With `captureevents: true`
+(the default with `hovertext`), clicking one emits `clickannotation`.
 
 <Example id="scatter3d/annotations" />
 
@@ -344,9 +345,8 @@ buttons). Differences:
   (Plotly mutates it); the full layout has them.
 - Hover labels and their formats, spikes and `scene.annotations` follow gl3d. Picking is on the
   GPU and respects depth (what you see is what you hover).
-- Not supported yet: programmatic hover of 3D points (`Fx.hover` / `chart.hover`), hover on
-  text-only traces (no markers or lines), and drawing the `hovertext` label of scene annotations
-  (as in 2D).
+- Not supported yet: programmatic hover of 3D points (`Fx.hover` / `chart.hover`) and hover on
+  text-only traces (no markers or lines).
 - Extensions: `chart.animateCamera`, `scene.autorotate` and `scene.lighting`. Camera changes in
   `react` with `layout.transition` and in `animate` frames animate (plotly.js redraws gl3d
   scenes without a transition).

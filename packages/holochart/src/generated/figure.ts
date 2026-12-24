@@ -1349,7 +1349,7 @@ export interface LayoutColoraxisColorbar {
    */
   bgcolor?: string;
   /**
-   * `auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` aligns with the overlaid axis (reserved; behaves as `auto`). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`.
+   * `auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` puts a tick at every tick of the `overlaying` axis, so both share one grid (`auto` on an axis that overlays none). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`.
    */
   tickmode?: 'auto' | 'linear' | 'array' | 'sync';
   /**
@@ -2241,7 +2241,7 @@ export interface LayoutPolarRadialaxis {
    */
   griddash?: string;
   /**
-   * `auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` aligns with the overlaid axis (reserved; behaves as `auto`). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`.
+   * `auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` puts a tick at every tick of the `overlaying` axis, so both share one grid (`auto` on an axis that overlays none). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`.
    */
   tickmode?: 'auto' | 'linear' | 'array' | 'sync';
   /**
@@ -2338,6 +2338,10 @@ export interface LayoutPolarRadialaxis {
    * @defaultValue `""`
    */
   ticksuffix?: string;
+  /**
+   * Replacement text by label, for tick and hover labels: `{ US: "United States" }`. Keys match the whole label, with `tickprefix` and `ticksuffix`; negative numbers use the minus sign `−` (U+2212). `ticktext` is not replaced.
+   */
+  labelalias?: unknown;
   /**
    * Which tick labels show the exponent.
    *
@@ -2755,7 +2759,7 @@ export interface LayoutPolarAngularaxis {
    */
   griddash?: string;
   /**
-   * `auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` aligns with the overlaid axis (reserved; behaves as `auto`). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`.
+   * `auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` puts a tick at every tick of the `overlaying` axis, so both share one grid (`auto` on an axis that overlays none). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`.
    */
   tickmode?: 'auto' | 'linear' | 'array' | 'sync';
   /**
@@ -2852,6 +2856,10 @@ export interface LayoutPolarAngularaxis {
    * @defaultValue `""`
    */
   ticksuffix?: string;
+  /**
+   * Replacement text by label, for tick and hover labels: `{ US: "United States" }`. Keys match the whole label, with `tickprefix` and `ticksuffix`; negative numbers use the minus sign `−` (U+2212). `ticktext` is not replaced.
+   */
+  labelalias?: unknown;
   /**
    * Which tick labels show the exponent.
    *
@@ -3382,7 +3390,7 @@ export interface LayoutAnnotation {
    */
   yshift?: number;
   /**
-   * Toggle `visible` when a data point at `xclick`/`yclick` (default `x`/`y`) is clicked; `onout` also hides it on clicks on other points.
+   * Toggle `visible` when a data point at `xclick`/`yclick` (default `x`/`y`) on the axes of `xref` and `yref` is clicked; `onout` also hides it on clicks on other points.
    *
    * @defaultValue `false`
    */
@@ -3396,11 +3404,11 @@ export interface LayoutAnnotation {
    */
   yclick?: unknown;
   /**
-   * Hover text (declared; hover labels for annotations are not drawn yet).
+   * Text of a hover label shown while the pointer is over the annotation.
    */
   hovertext?: string;
   /**
-   * Hover label style (declared; not drawn yet).
+   * Hover label style.
    */
   hoverlabel?: LayoutAnnotationHoverlabel;
   /**
@@ -3481,15 +3489,15 @@ export interface LayoutAnnotationFont {
 }
 
 /**
- * Hover label style (declared; not drawn yet).
+ * Hover label style.
  */
 export interface LayoutAnnotationHoverlabel {
   /**
-   * Hover label background.
+   * Hover label background. Defaults to `layout.hoverlabel.bgcolor`, else the annotation’s `bgcolor`, else `#444`.
    */
   bgcolor?: string;
   /**
-   * Hover label border.
+   * Hover label border. Defaults to `layout.hoverlabel.bordercolor`, else a color that contrasts with the background.
    */
   bordercolor?: string;
   /**
@@ -5598,7 +5606,7 @@ export interface LayoutSceneXaxis {
    */
   maxallowed?: unknown;
   /**
-   * `auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` aligns with the overlaid axis (reserved; behaves as `auto`). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`.
+   * `auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` puts a tick at every tick of the `overlaying` axis, so both share one grid (`auto` on an axis that overlays none). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`.
    */
   tickmode?: 'auto' | 'linear' | 'array' | 'sync';
   /**
@@ -5697,6 +5705,10 @@ export interface LayoutSceneXaxis {
    * @defaultValue `"all"`
    */
   showticksuffix?: 'all' | 'first' | 'last' | 'none';
+  /**
+   * Replacement text by label, for tick and hover labels: `{ US: "United States" }`. Keys match the whole label, with `tickprefix` and `ticksuffix`; negative numbers use the minus sign `−` (U+2212). `ticktext` is not replaced.
+   */
+  labelalias?: unknown;
   /**
    * Which tick labels show the exponent.
    *
@@ -6268,11 +6280,11 @@ export interface LayoutSceneAnnotation {
    */
   yshift?: number;
   /**
-   * Hover text (declared; hover labels for annotations are not drawn yet).
+   * Text of a hover label shown while the pointer is over the annotation.
    */
   hovertext?: string;
   /**
-   * Hover label style (declared; not drawn yet).
+   * Hover label style.
    */
   hoverlabel?: LayoutAnnotationHoverlabel;
   /**

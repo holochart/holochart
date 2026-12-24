@@ -1,3 +1,4 @@
+import { toRGBA } from '@mk7s/holochart-core';
 import type { InteractionState } from './state.ts';
 import type { Hovermode } from '../settings.ts';
 import {
@@ -13,7 +14,7 @@ import {
 } from '../hover.ts';
 import { drawSpikes } from './spikes-loader.ts';
 import type { ChartPoint } from '../../events.ts';
-import { request } from './lifecycle.ts';
+import { component, request } from './lifecycle.ts';
 
 export function hovermode(state: InteractionState): Exclude<Hovermode, false> | undefined {
   const m = state.settings.hovermode;
@@ -59,7 +60,7 @@ export function afterFind(
   host.layer.projector = finder.subplot?.viewport.projector;
   if (finder.count === 0) {
     host.layer.hideLabels();
-    if (changed) host.events.emit('unhover', { points: [], ...(event ? { event } : {}) });
+    if (changed) emitUnhover(state, event);
     return;
   }
   const points: ChartPoint[] = [];
@@ -173,7 +174,49 @@ export function clearHover(state: InteractionState, event: Event | undefined): v
   state.finder.reset();
   state.host.layer.hideLabels();
   state.host.layer.hideSpikes();
-  if (had) state.host.events.emit('unhover', { points: [], ...(event ? { event } : {}) });
+  if (had) emitUnhover(state, event);
+}
+
+/** `unhover` carries the points that were hovered. */
+function emitUnhover({ host: { events } }: InteractionState, event: Event | undefined): void {
+  events.emit('unhover', { points: events.hovered, ...(event ? { event } : {}) });
+}
+
+/**
+ * Offer a move to the component views. One that takes it ends the points' hover and may show a
+ * hover label of its own.
+ */
+export function componentHover(state: InteractionState, e: PointerEvent): boolean {
+  const handled = !!component(state, 'move', e);
+  if (handled && state.finder.count > 0) clearHover(state, e);
+  const host = state.host;
+  const label = handled ? state.cev.hoverLabel : undefined;
+  const fullLayout = host.fullLayout();
+  if (label && fullLayout) {
+    const { text, hoverlabel, x0, x1, y } = label;
+    const [r, g, b, alpha] = toRGBA(label.color) ?? [0, 0, 0, 0];
+    const color = alpha > 0 ? `rgb(${[r, g, b].map((c) => Math.round(c * 255)).join()})` : '#444';
+    const entry = { trace: { hoverlabel }, input: {} } as unknown as HoverEntry;
+    // The view gives screen positions: nothing to project.
+    host.layer.projector = undefined;
+    host.layer.showLabels(
+      [
+        {
+          text,
+          extra: undefined,
+          color,
+          style: labelStyle(entry, 0, color, fullLayout, false),
+          ax: x1,
+          ax0: x0,
+          ay: y,
+          traceIndex: -1,
+        },
+      ],
+      { ...host.size(), plot: undefined },
+    );
+  } else if (state.componentLabel) host.layer.hideLabels();
+  state.componentLabel = !!label;
+  return handled;
 }
 
 /** Apply resolved keyboard or API targets, including their trace-specific point kind. */

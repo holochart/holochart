@@ -74,6 +74,7 @@ export interface FullAnnotation {
   xclick?: unknown;
   yclick?: unknown;
   hovertext?: string;
+  hoverlabel?: Record<string, unknown>;
   captureevents: boolean;
 }
 

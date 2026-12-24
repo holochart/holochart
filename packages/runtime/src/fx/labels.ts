@@ -191,7 +191,7 @@ export class HoverLayer {
       el.arrow.style.display = spec.style.showarrow && spec.text ? 'block' : 'none';
       const w = el.root.offsetWidth;
       const h = el.root.offsetHeight;
-      const left = spec.ax + ARROW + w > options.width && spec.ax - ARROW - w >= 0;
+      const left = spec.ax + ARROW + w > options.width && (spec.ax0 ?? spec.ax) - ARROW - w >= 0;
       shown.push({ el, spec, w, h, left });
       placed.push({ want: spec.ay, size: h, pos: spec.ay });
     }
@@ -202,7 +202,7 @@ export class HoverLayer {
       const s = shown[k];
       if (!s) continue;
       const top = p.pos - s.h / 2;
-      const x = s.left ? s.spec.ax - ARROW - s.w : s.spec.ax + ARROW;
+      const x = s.left ? (s.spec.ax0 ?? s.spec.ax) - ARROW - s.w : s.spec.ax + ARROW;
       const st = s.el.root.style;
       st.left = `${Math.round(x)}px`;
       st.top = `${Math.round(top)}px`;

@@ -362,7 +362,7 @@ export class View3DView implements ComponentView {
       let labels: LabelItem[] = [];
       if (axis.full.visible) {
         const placement = axisPlacement(axis, axes, subplots.values(), ctx.plotArea, pad);
-        const geo = axisGeometry(axis, placement.frame, axisTicks(axis), {
+        const geo = axisGeometry(axis, placement.frame, axisTicks(axis, ctx.axes), {
           measure,
           width: ctx.width,
           height: ctx.height,
@@ -375,7 +375,7 @@ export class View3DView implements ComponentView {
       setRects(t.axes[axis.letter].over, over);
       setLabels(t.axes[axis.letter].labels, labels);
     }
-    const scene = buildAxesScene({ ...ctx, axes, subplots }, measure);
+    const scene = buildAxesScene({ ...ctx, axes, subplots }, measure, undefined, ctx.axes);
     const under = scene.under.get(sp.id) ?? { rects: [], dashed: [] };
     const tf = rectTransform(sp.rect);
     t.grid.setTransform(tf);

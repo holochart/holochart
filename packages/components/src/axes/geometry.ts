@@ -19,6 +19,7 @@
 import {
   computeTicks,
   createScale,
+  createTickFormatter,
   layoutTickLabels,
   multicategoryLevels,
   type AxisType,
@@ -233,9 +234,17 @@ export function tickLabelAnchor(
  * The ticks of an axis (core `computeTicks`). Works around the runtime building multicategory
  * scales from joined `'group/item'` category strings (no `multicategories`): the group is then
  * split off the label so the second label row and dividers still work.
+ *
+ * With `tickmode: 'sync'` the ticks are those of the overlaid axis, looked up in `axes`.
  * @internal
  */
-export function axisTicks(axis: Pick<AxisLike, 'type' | 'scale' | 'full'>): Tick[] {
+export function axisTicks(
+  axis: Pick<AxisLike, 'type' | 'scale' | 'full'>,
+  axes?: ReadonlyMap<string, Pick<AxisLike, 'type' | 'scale' | 'full'>>,
+): Tick[] {
+  const { overlaying, tickmode } = axis.full;
+  const main = tickmode === 'sync' && overlaying ? axes?.get(overlaying) : undefined;
+  if (main) return syncTicks(axis, main);
   const ticks = computeTicks(axis.scale, axis.full);
   // A scale built from plain categories has one empty group per category.
   const grouped = axis.scale.multicategories.some(([g]) => g !== '');
@@ -247,6 +256,34 @@ export function axisTicks(axis: Pick<AxisLike, 'type' | 'scale' | 'full'>): Tick
     t.text2 = t.text.slice(0, cut);
     t.text = t.text.slice(cut + 1);
   }
+  return ticks;
+}
+
+/**
+ * `tickmode: 'sync'` (Plotly's `syncTicks`): a tick of `axis` at the position of every tick of the
+ * axis it overlays, labelled with the precision of `tickvals` ticks.
+ */
+function syncTicks(
+  { scale, full }: Pick<AxisLike, 'scale' | 'full'>,
+  main: Pick<AxisLike, 'type' | 'scale' | 'full'>,
+): Tick[] {
+  const [m0, m1] = main.scale.range;
+  const [r0, r1] = scale.range;
+  // Both axes cover the same pixels, so a position is the same fraction of either range.
+  const ticks: Tick[] = axisTicks(main)
+    .filter((t) => t.noTick !== true)
+    .map((t) => ({
+      l: r0 + ((t.l - m0) / (m1 - m0)) * (r1 - r0),
+      text: '',
+      ...(t.minor ? { minor: true } : {}),
+    }));
+  const major = ticks.filter((t) => !t.minor);
+  const { tickvals: _vals, ticktext: _text, ...rest } = full;
+  const fmt = createTickFormatter(scale, { ...rest, tickmode: 'array' } as FullAxis);
+  fmt.inCalcTicks = true;
+  fmt.first = major[0]?.l;
+  fmt.last = major.at(-1)?.l;
+  for (const t of major) Object.assign(t, fmt.label(t.l));
   return ticks;
 }
 

@@ -682,6 +682,18 @@ interface ComponentExtremesContext {
 }
 
 // @experimental
+interface ComponentHoverLabel {
+    readonly color: string;
+    readonly hoverlabel?: Readonly<Record<string, unknown>> | undefined;
+    readonly text: string;
+    readonly x0: number;
+    // (undocumented)
+    readonly x1: number;
+    // (undocumented)
+    readonly y: number;
+}
+
+// @experimental
 interface ComponentLayoutContext {
     readonly axes: ReadonlyMap<string, AxisInfo>;
     calcdata?(index: number): unknown;
@@ -721,6 +733,10 @@ interface ComponentPointerEvent {
     // (undocumented)
     ctrlKey: boolean;
     cursor: string | undefined;
+    // Warning: (ae-forgotten-export) The symbol "ComponentHoverLabel" needs to be exported by the entry point share.d.ts
+    //
+    // @experimental
+    hoverLabel?: ComponentHoverLabel | undefined;
     // (undocumented)
     metaKey: boolean;
     native: Event | undefined;

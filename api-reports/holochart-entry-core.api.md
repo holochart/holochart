@@ -128,6 +128,7 @@ import { CommonTraceAttributes } from '@mk7s/holochart-core';
 import { commonTraceAttributes } from '@mk7s/holochart-core';
 import { ComponentDrawContext } from '@mk7s/holochart-runtime';
 import { ComponentExtremesContext } from '@mk7s/holochart-runtime';
+import { ComponentHoverLabel } from '@mk7s/holochart-runtime';
 import { ComponentLayoutContext } from '@mk7s/holochart-runtime';
 import { ComponentModule } from '@mk7s/holochart-runtime';
 import { ComponentPointerEvent } from '@mk7s/holochart-runtime';
@@ -766,6 +767,8 @@ export { commonTraceAttributes }
 export { ComponentDrawContext }
 
 export { ComponentExtremesContext }
+
+export { ComponentHoverLabel }
 
 export { ComponentLayoutContext }
 
@@ -1780,6 +1783,7 @@ export interface LayoutPolarAngularaxis {
     griddash?: string;
     gridwidth?: number;
     hoverformat?: string;
+    labelalias?: unknown;
     layer?: 'above traces' | 'below traces';
     linecolor?: string;
     linewidth?: number;
@@ -1863,6 +1867,7 @@ export interface LayoutPolarRadialaxis {
     griddash?: string;
     gridwidth?: number;
     hoverformat?: string;
+    labelalias?: unknown;
     layer?: 'above traces' | 'below traces';
     linecolor?: string;
     linewidth?: number;
@@ -2133,6 +2138,7 @@ export interface LayoutSceneXaxis {
     gridcolor?: string;
     gridwidth?: number;
     hoverformat?: string;
+    labelalias?: unknown;
     linecolor?: string;
     linewidth?: number;
     maxallowed?: unknown;

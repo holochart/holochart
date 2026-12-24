@@ -559,15 +559,6 @@ and `scattergap`, and `xhoverformat`/`yhoverformat` on every cartesian trace.
 Template fallbacks, the remaining font properties (the renderer already supports most), `coloraxis`
 on parallel plots, `tickformatstops` and `labelalias` on colorbars.
 
-### CHART-6 — Axis and annotation gaps
-
-**P1 · M · agent** · Was: V2-E13, V2-D4
-
-- Accepted today but doing nothing: `tickmode: 'sync'`, and annotation `hovertext` and `hoverlabel`.
-- Bugs: `unhover` always sends no points; `clicktoshow` in one subplot can toggle an annotation in
-  another.
-- `tickson` and `labelalias`.
-
 ### CHART-7 — Quiver
 
 **P1 · M · agent** · Was: V2-E7. Plotly's attributes; its examples render unchanged.
@@ -735,7 +726,7 @@ Anything not listed was found done in the code or is under "Not planned". See al
 | V2-B2, C2 to C7                   | PERF                                       |
 | V2-B8, V3-C3, V3-D2               | API-1                                      |
 | V2-C1, J1                         | PROOF-3                                    |
-| V2-D3, D4, D5                     | SHARE-2, CHART-6, CHART-11                 |
+| V2-D3, D4, D5                     | SHARE-2, done, CHART-11                    |
 | V2-E1 to E19                      | CHART, PROOF-6                             |
 | V2-F2, F5, F7                     | PERF-5, PROOF-4, INTL                      |
 | V2-G2, G4                         | FRAME, SPLIT-2                             |
@@ -753,7 +744,7 @@ Anything not listed was found done in the code or is under "Not planned". See al
 | BW-08, BW-43 to BW-46             | LAND-1, LAND-2, REL-3                      |
 | PC02, PC03, PC06                  | Done, PROOF-6, REL-3                       |
 | PC09, PC14, PC15, PC16            | PROOF-3, PROOF-4, PROOF-2, PERF-1          |
-| PC10, PC11                        | CHART-6                                    |
+| PC10, PC11                        | Done                                       |
 | PC13, PC24, PC25                  | CHART-11                                   |
 | PC17, PC29                        | FRAME                                      |
 | PC18, PC19, PC20                  | API-1, DOCS-2, REL-5                       |

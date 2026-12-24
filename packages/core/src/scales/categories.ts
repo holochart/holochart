@@ -209,7 +209,8 @@ export interface MulticategoryLevels {
  * @internal
  */
 export function multicategoryLevels(scale: Scale, ticks: readonly Tick[]): MulticategoryLevels {
-  const major = ticks.filter((t) => t.minor !== true && t.noTick !== true);
+  // Ticks between categories (`tickson: 'boundaries'`) belong to no group.
+  const major = ticks.filter((t) => t.minor !== true && Number.isInteger(t.l));
   const byGroup = new Map<string, number[]>();
   for (const t of major) {
     const g = t.text2 ?? '';

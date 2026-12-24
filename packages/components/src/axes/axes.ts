@@ -92,6 +92,8 @@ export function buildAxesScene(
   >,
   measure: MeasureLine,
   onTitle?: (axis: AxisInfo, label: LabelItem) => void,
+  /** Every axis of the chart, when `ctx.axes` leaves some out (`tickmode: 'sync'`). */
+  allAxes: ReadonlyMap<string, AxisInfo> = ctx.axes,
 ): AxesScene {
   const pad = ctx.fullLayout.margin.pad;
   const over: RectItem[] = [];
@@ -132,7 +134,7 @@ export function buildAxesScene(
       };
       placements.set(axis.id, placement);
     }
-    const ticks = axisTicks(axis);
+    const ticks = axisTicks(axis, allAxes);
     const geo = axisGeometry(axis, placement.frame, ticks, {
       measure,
       width: ctx.width,
@@ -232,6 +234,7 @@ class AxesView implements ComponentView {
       { ...ctx, axes },
       oracleMeasure,
       this.#editable ? (axis, label) => titles.push({ axis, label }) : undefined,
+      ctx.axes,
     );
     const overlay = overlayTransform(ctx.height);
     this.#over.setTransform(overlay);
@@ -330,10 +333,10 @@ export const axesComponent: ComponentModule = {
     );
     return marginPushOf(needs);
   },
-  insideLabelDepth(axis, size) {
+  insideLabelDepth(axis, size, axes) {
     const side = String(axis.full.side);
     const sgn = side === 'bottom' || side === 'right' ? 1 : -1;
-    return axisGeometry(axis, { cross: 0, sgn }, axisTicks(axis), {
+    return axisGeometry(axis, { cross: 0, sgn }, axisTicks(axis, axes), {
       ...size,
       measure: oracleMeasure,
     }).insideExtent;

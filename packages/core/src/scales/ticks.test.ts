@@ -9,6 +9,7 @@ import type { BreakMap, RangeBreakInput } from './breaks.ts';
 import { EPOCH_2000, ONEAVGYEAR, ONEDAY, ONEHOUR } from './date-math.ts';
 import { MINUS_SIGN } from './format.ts';
 import { createScale } from './scale.ts';
+import { multicategoryLevels } from './categories.ts';
 import { computeTicks, expandRange, tickFirst, tickIncrement } from './ticks.ts';
 import type { AxisType, ScaleOptions, Tick } from './types.ts';
 
@@ -685,6 +686,55 @@ describe('category axes', () => {
     const crowded = ticks('category', [-0.5, 99.5], 300, {}, { scale: { categories: cats } });
     expect(texts(crowded).slice(0, 3)).toEqual(['c0', 'c5', 'c10']);
     expect(values(crowded).at(-1)).toBe(95);
+  });
+
+  it('puts ticks between categories with `tickson: boundaries`, labels in place', () => {
+    const scale = { categories: ['a', 'b', 'c'] };
+    const input = { tickson: 'boundaries' };
+    for (const range of [
+      [-0.5, 2.5],
+      [2.5, -0.5],
+    ] as const) {
+      const t = ticks('category', range, 400, input, { scale });
+      const labels = t.filter((x) => x.noTick);
+      expect(labels.map((x) => [x.l, x.text]).sort()).toEqual([
+        [0, 'a'],
+        [1, 'b'],
+        [2, 'c'],
+      ]);
+      const marks = t.filter((x) => !x.noTick);
+      expect(marks.map((x) => x.l)).toEqual([-0.5, 0.5, 1.5, 2.5]);
+      expect(marks.every((x) => x.text === '')).toBe(true);
+    }
+    // `tickvals`: the last label still gets a tick on both sides.
+    const array = ticks(
+      'category',
+      [-0.5, 2.5],
+      400,
+      { ...input, tickvals: ['a', 'c'] },
+      { scale },
+    );
+    expect(array.filter((x) => !x.noTick).map((x) => x.l)).toEqual([-0.5, 1.5, 2.5]);
+    // Only category axes have boundaries.
+    expect(values(ticks('linear', [0, 10], 400, input))).toEqual([0, 2, 4, 6, 8, 10]);
+  });
+
+  it('keeps multicategory groups and dividers with `tickson: boundaries`', () => {
+    const multicategories: [string, string][] = [
+      ['2024', 'Q1'],
+      ['2024', 'Q2'],
+      ['2025', 'Q1'],
+    ];
+    const s = createScale({
+      type: 'multicategory',
+      range: [-0.5, 2.5],
+      length: 400,
+      multicategories,
+    });
+    const levels = (input: Record<string, unknown>) =>
+      multicategoryLevels(s, computeTicks(s, axis(input)));
+    expect(levels({ tickson: 'boundaries' })).toEqual(levels({}));
+    expect(levels({}).groups.map((g) => g.text)).toEqual(['2024', '2025']);
   });
 
   it('stays within the category list', () => {

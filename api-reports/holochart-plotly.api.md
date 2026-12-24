@@ -833,6 +833,7 @@ interface LayoutPolarAngularaxis {
     griddash?: string;
     gridwidth?: number;
     hoverformat?: string;
+    labelalias?: unknown;
     layer?: 'above traces' | 'below traces';
     linecolor?: string;
     linewidth?: number;
@@ -919,6 +920,7 @@ interface LayoutPolarRadialaxis {
     griddash?: string;
     gridwidth?: number;
     hoverformat?: string;
+    labelalias?: unknown;
     layer?: 'above traces' | 'below traces';
     linecolor?: string;
     linewidth?: number;
@@ -1210,6 +1212,7 @@ interface LayoutSceneXaxis {
     gridcolor?: string;
     gridwidth?: number;
     hoverformat?: string;
+    labelalias?: unknown;
     linecolor?: string;
     linewidth?: number;
     maxallowed?: unknown;

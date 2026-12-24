@@ -370,6 +370,7 @@ export type {
   ColorbarSpec,
   ComponentDrawContext,
   ComponentExtremesContext,
+  ComponentHoverLabel,
   ComponentLayoutContext,
   ComponentModule,
   ComponentPointerEvent,
