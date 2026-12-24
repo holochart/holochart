@@ -5,6 +5,12 @@
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/holochart/holochart.git",
+    "directory": "packages/traces-map"
+  },
+  "homepage": "https://mk7s.dev/holochart",
   "exports": {
     ".": {
       "source": "./src/index.ts",
