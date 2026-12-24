@@ -30,6 +30,8 @@ example is in the [gallery](/gallery/) (filter "3D-native").
 
 ## From flat to deep
 
+<Since version="0.1.0-alpha.1" />
+
 A 2D chart can turn into a 3D scene in one transition: a `scatter` morphs into a `scatter3d` of
 the same points, a flat heatmap tilts back while its cells rise into columns, and the reverse
 flattens a scene back onto its 2D chart. The gallery's "From flat to deep" examples show each;

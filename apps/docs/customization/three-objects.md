@@ -2,6 +2,7 @@
 title: Adding your own three.js objects
 description: Put your own three.js meshes, lines and groups in a chart's data space, where they follow zoom, pan and the 3D camera, are picked with objectsAt and appear in image exports.
 status: complete
+since: 0.1.0-alpha.1
 milestone: M7
 ---
 

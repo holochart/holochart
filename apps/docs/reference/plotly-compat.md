@@ -2,6 +2,7 @@
 title: Plotly compatibility
 description: Which plotly.js trace types, attributes, layout keys and config options Holochart supports, generated from the two schemas, and the known differences in behavior.
 status: complete
+reviewed: 2026-12-13
 ---
 
 # Plotly compatibility
