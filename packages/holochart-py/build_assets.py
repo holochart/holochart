@@ -5,11 +5,22 @@ import base64
 import json
 import os
 import re
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 OUTPUT = ROOT / "src/holochart/static/widget.js"
 VERSION_FILE = ROOT / "src/holochart/_version.py"
+# Without importing the package, which needs its dependencies.
+ADDONS = runpy.run_path(str(ROOT / "src/holochart/_addons.py"))
+# The files an add-on reads next to its script on a web page.
+ADDON_ASSETS = {
+    "geo50": ("holochart-geo-base-50m.json", "holochart-geo-extras-50m.json"),
+    "map": (
+        "holochart-map-icons.js", "maplibre/maplibre-gl.mjs", "maplibre/maplibre-gl-worker.mjs",
+        "maplibre/maplibre-gl.css",
+    ),
+}
 
 _PRERELEASE = {"alpha": "a", "beta": "b", "rc": "rc"}
 
@@ -44,12 +55,33 @@ def staged_version() -> str:
     return match.group(1)
 
 
+def _script(path: Path) -> str:
+    """A classic script without its source map comment."""
+    lines = path.read_text(encoding="utf-8").splitlines()
+    return "\n".join(line for line in lines if not line.startswith("//# sourceMappingURL="))
+
+
+def _addon_module(dist: Path, name: str, version: str) -> str:
+    """An add-on for `frontend/addons.js`: its script as a function, and its files as text."""
+    script = dist / f"holochart-{name}.iife.min.js"
+    source = "" if name == ADDONS["GEO_DETAIL"] else _script(script)
+    assets = {
+        file: (dist / file).read_text(encoding="utf-8") for file in ADDON_ASSETS.get(name, ())
+    }
+    return (
+        f"// Generated from @mk7s/holochart {version}. See THIRD_PARTY_NOTICES.md.\n"
+        "export default (Holochart, globalThis, fetch) => {\n"
+        f"{source}\n}};\n"
+        f"export const assets = {json.dumps(assets, ensure_ascii=False)};\n"
+    )
+
+
 def build_assets(package: Path) -> None:
     """Accept packages/holochart or the root of an unpacked npm tarball."""
     dist = package / "dist"
     try:
         scripts = [
-            (dist / name).read_text(encoding="utf-8")
+            _script(dist / name)
             for name in (
                 "holochart.iife.min.js", "holochart-3d.iife.min.js",
                 "holochart-share.iife.min.js", "holochart-a11y.iife.min.js",
@@ -75,6 +107,10 @@ def build_assets(package: Path) -> None:
             else ROOT.parent.parent / "LICENSE",
             "THIRD_PARTY_NOTICES.md": package / "THIRD_PARTY_NOTICES.md",
             "GUST-FONT-LICENSE.txt": dist / "fonts/GUST-FONT-LICENSE.txt",
+            "MAPLIBRE-LICENSE.txt": dist / "maplibre/LICENSE.txt",
+        }
+        addons = {
+            name: _addon_module(dist, name, metadata["version"]) for name in ADDONS["ADDONS"]
         }
         license_text = {name: path.read_bytes() for name, path in licenses.items()}
     except FileNotFoundError as error:
@@ -85,20 +121,14 @@ def build_assets(package: Path) -> None:
 
     # Keep the IIFE's `var Holochart` and the add-on in the same local scope. No eval,
     # script injection, CDN, or window.Holochart collision with other notebook outputs.
-    scripts = [
-        "\n".join(line for line in script.splitlines() if not line.startswith("//# sourceMappingURL="))
-        for script in scripts
-    ]
+    # The object placement loader looks for its companion on the page: point it at this scope.
+    scripts[0] = scripts[0].replace("globalThis.HolochartObjects", "HolochartObjects")
     families = ""
     # Chart families the core script loads on demand (SPLIT-2); statistics before scientific.
     for family in ("stats", "sci", "hier", "finance", "express"):
         entry = dist / f"holochart-{family}.iife.min.js"
         if entry.is_file():
-            families += "\n" + "\n".join(
-                line
-                for line in entry.read_text(encoding="utf-8").splitlines()
-                if not line.startswith("//# sourceMappingURL=")
-            )
+            families += "\n" + _script(entry)
     offline_extras = ""
     # Keep available classic companions local to the widget so its features work offline.
     for chunk, hook, global_name in (
@@ -108,10 +138,12 @@ def build_assets(package: Path) -> None:
         ("legend", "provideLegendView", "HolochartLegend"),
         ("keyboard", "provideTraceKeyboard", "HolochartKeyboard"),
         ("table", "provideTableView", "HolochartTable"),
+        ("sankey", "provideSankeyView", "HolochartSankey"),
+        ("presentation", "providePresentation", "HolochartPresentation"),
     ):
         entry = dist / f"holochart-{chunk}.iife.min.js"
         if entry.is_file():
-            offline_extras += "\n" + entry.read_text(encoding="utf-8") + (
+            offline_extras += "\n" + _script(entry) + (
                 f"\nHolochart.__iife.{hook}({global_name});\n"
             )
     source = (
@@ -137,17 +169,28 @@ def build_assets(package: Path) -> None:
         + families
         + "\n})(Object.assign(Object.create(globalThis), { Holochart }));\n"
         + offline_extras
+        + "\n"
+        + _script(dist / "holochart-objects.iife.min.js")
         + f"\nHolochart.render.configureText({{ defaultFontFaces: {json.dumps(fonts)} }});\n"
         + "return Holochart;\n})();\n"
         + (ROOT / "frontend/theme.js").read_text(encoding="utf-8")
+        + "\n"
+        + f"const ADDON_TRACES = {json.dumps(ADDONS['ADDON_TRACES'])};\n"
+        + f"const GEO_DETAIL = {json.dumps(ADDONS['GEO_DETAIL'])};\n"
+        + (ROOT / "frontend/addons.js").read_text(encoding="utf-8")
         + "\n"
         + (ROOT / "frontend/widget.js").read_text(encoding="utf-8")
         + "\n"
         + (ROOT / "frontend/host.js").read_text(encoding="utf-8")
         + "\nexport default createWidget(holochart);\n"
     )
+    # to_html puts the bundle in a <script> element as it is.
+    if re.search(r"</script|<!--", source, re.IGNORECASE):
+        raise RuntimeError("widget.js holds text that would end a <script> element in to_html.")
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     _write(OUTPUT, source)
+    for name, module in addons.items():
+        _write(OUTPUT.parent / ADDONS["addon_file"](name), module)
     # The Streamlit page and the Dash script load widget.js from the same folder.
     _write(OUTPUT.parent / "index.html", (ROOT / "frontend/streamlit.html").read_text(encoding="utf-8"))
     _write(OUTPUT.parent / "dash.js", (ROOT / "frontend/dash.js").read_text(encoding="utf-8"))

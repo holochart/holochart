@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING, Any, Literal, cast, overload
 import anywidget
 import traitlets
 
+from ._addons import addons_for_update, needed_addons, with_addons
 from ._encode import figure_state, message
 from ._theme import theme_preference
 from ._types import FigureInput, FigureState, MimeBundle, Options
@@ -110,6 +111,8 @@ class HolochartWidget(anywidget.AnyWidget):
         help="The last draw: `ms` to decode and draw, `drawn_at` (epoch ms) when it was drawn.",
     ).tag(sync=True)
     _selected_indices = traitlets.Dict(default_value={}).tag(sync=True)
+    # Code for the chart types the main bundle leaves out (frontend/addons.js), by add-on name.
+    _addons = traitlets.Dict(default_value={}).tag(sync=True)
     # In-place updates sent before the view listens: `list`, numbered from `after` + 1.
     _updates = traitlets.Dict(default_value={}).tag(sync=True)
 
@@ -182,11 +185,19 @@ class HolochartWidget(anywidget.AnyWidget):
         return {**(bundle or {}), **png_data}
 
     @traitlets.validate("figure", "config")
-    def _validate_figure(self, proposal: Mapping[str, Any]) -> FigureState:
+    def _validate_figure(self, proposal: Any) -> FigureState:
         try:
-            return figure_state(proposal["value"])
+            state = figure_state(proposal["value"])
         except TypeError as error:
             raise traitlets.TraitError(str(error)) from error
+        if proposal["trait"].name == "figure":
+            # Before the figure is set, so that the browser has the code when it draws.
+            self._require_addons(needed_addons(state))
+        return state
+
+    def _require_addons(self, needed: set[str]) -> None:
+        if not needed.issubset(self._addons):
+            self._addons = with_addons(self._addons, needed)
 
     @traitlets.observe("figure")
     def _figure_replaced(self, _change: Mapping[str, Any]) -> None:
@@ -312,6 +323,7 @@ class HolochartWidget(anywidget.AnyWidget):
 
     def _update(self, kind: str, update: Options, **fields: Any) -> None:
         content, buffers = message({"type": kind, "update": update, **fields})
+        self._require_addons(addons_for_update(kind, content["update"]))
         if self._listening:
             self.send(content, buffers)
             return

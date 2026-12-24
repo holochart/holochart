@@ -2,7 +2,7 @@
 
 from typing import assert_type
 
-from holochart import HolochartReport, HolochartWidget, report, share, to_image, to_pptx
+from holochart import HolochartReport, HolochartWidget, report, share, to_html, to_image, to_pptx
 
 
 def chart_types() -> None:
@@ -15,3 +15,4 @@ def chart_types() -> None:
     assert_type(share(figure, publish=True).delete_token, str | None)
     assert_type(chart.share(publish=True).delete_token, str | None)
     to_image(42)  # type: ignore[arg-type]  # The installed annotation must reject non-figures.
+    assert_type(to_html(figure, include_js="cdn"), str)
