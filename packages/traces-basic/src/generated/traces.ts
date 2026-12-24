@@ -130,7 +130,7 @@ export interface Colorbar {
    */
   bgcolor?: string;
   /**
-   * `auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` aligns with the overlaid axis (reserved; behaves as `auto`). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`.
+   * `auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` puts a tick at every tick of the `overlaying` axis, so both share one grid (`auto` on an axis that overlays none). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`.
    */
   tickmode?: 'auto' | 'linear' | 'array' | 'sync';
   /**

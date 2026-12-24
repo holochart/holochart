@@ -1232,6 +1232,10 @@ export interface IndicatorTraceGaugeAxis {
    */
   showticksuffix?: 'all' | 'first' | 'last' | 'none';
   /**
+   * Replacement text by label, for tick and hover labels: `{ US: "United States" }`. Keys match the whole label, with `tickprefix` and `ticksuffix`; negative numbers use the minus sign `−` (U+2212). `ticktext` is not replaced.
+   */
+  labelalias?: unknown;
+  /**
    * Always separate thousands (1,000). By default only numbers with 5 or more integer digits are separated.
    *
    * @defaultValue `false`

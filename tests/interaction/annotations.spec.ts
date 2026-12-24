@@ -91,6 +91,53 @@ test.beforeEach(async ({ page }) => {
   await openInteraction(page, EXAMPLE);
 });
 
+test('hovertext shows a hover label beside the annotation, in the hoverlabel style', async ({
+  page,
+}) => {
+  await page.evaluate(async () => {
+    const chart = (
+      window as unknown as {
+        __interaction: { chart: { relayout(update: Record<string, unknown>): Promise<unknown> } };
+      }
+    ).__interaction.chart;
+    await chart.relayout({
+      'annotations[2].hovertext': 'more <b>details</b>',
+      'annotations[2].hoverlabel.bgcolor': '#cc540a',
+      'annotations[2].hoverlabel.font.size': 17,
+    });
+  });
+  const p = await toPage(page, 1, 40);
+  const label = page.locator('.holochart-hoverlabel-text:visible');
+  await page.mouse.move(p.x, p.y);
+  await expect(label).toHaveText('more details');
+  await expect(label).toHaveCSS('background-color', 'rgb(204, 84, 10)');
+  await expect(label).toHaveCSS('font-size', '17px');
+  const box = await label.boundingBox();
+  // Right of the text box, at its height.
+  expect(box!.x).toBeGreaterThan(p.x + 20);
+  expect(Math.abs(box!.y + box!.height / 2 - p.y)).toBeLessThan(2);
+  await page.mouse.move(p.x + 200, p.y);
+  await expect(label).toHaveCount(0);
+});
+
+test('clicktoshow ignores points on other axes than the annotation’s', async ({ page }) => {
+  await page.evaluate(async () => {
+    const chart = (
+      window as unknown as {
+        __interaction: { chart: { relayout(update: Record<string, unknown>): Promise<unknown> } };
+      }
+    ).__interaction.chart;
+    await chart.relayout({ 'annotations[3].xref': 'x2' });
+  });
+  const p = await toPage(page, 3, 30);
+  await events(page, true);
+  await page.mouse.click(p.x, p.y);
+  await waitForEvent(page, 'click');
+  await settle(page);
+  expect(await count(page, 'relayout')).toBe(0);
+  expect((await inputAnnotation(page, 3))['visible']).toBe(false);
+});
+
 test('dragging a text-only annotation commits one relayout with its new data position', async ({
   page,
 }) => {

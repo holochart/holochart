@@ -50,9 +50,9 @@ Compared with **plotly.js 4.1.1**.
 |                                         | Supported  | Partial | Missing | Total |
 | --------------------------------------- | ---------- | ------- | ------- | ----- |
 | Trace types                             | 0          | 41      | 6       | 47    |
-| Attributes of the 41 shared trace types | 5106 (81%) | 173     | 1000    | 6279  |
-| Top-level layout keys                   | 60         | 13      | 15      | 88    |
-| Layout attributes                       | 1311 (77%) | 46      | 343     | 1700  |
+| Attributes of the 41 shared trace types | 5138 (82%) | 142     | 999     | 6279  |
+| Top-level layout keys                   | 61         | 12      | 15      | 88    |
+| Layout attributes                       | 1352 (80%) | 14      | 334     | 1700  |
 | Config options                          | 14         | 1       | 18      | 33    |
 
 A trace type or a layout key counts as supported only when every one of its Plotly attributes is, and as partial when Holochart has it but lacks or limits some of its attributes.
@@ -65,52 +65,52 @@ Holochart also has trace types that plotly.js does not: [`bar3d`](/reference/bar
 
 | Plotly trace type    | Status  | Supported | Partial | Missing | Notes                                                                        |
 | -------------------- | ------- | --------- | ------- | ------- | ---------------------------------------------------------------------------- |
-| `bar`                | Partial | 184 (80%) | 11      | 36      | [Attributes](/reference/bar)                                                 |
-| `barpolar`           | Partial | 136 (87%) | 2       | 19      | [Attributes](/reference/barpolar)                                            |
+| `bar`                | Partial | 185 (80%) | 10      | 36      | [Attributes](/reference/bar)                                                 |
+| `barpolar`           | Partial | 137 (87%) | 1       | 19      | [Attributes](/reference/barpolar)                                            |
 | `box`                | Partial | 81 (77%)  | 0       | 24      | [Attributes](/reference/box)                                                 |
 | `candlestick`        | Partial | 53 (80%)  | 0       | 13      | [Attributes](/reference/candlestick)                                         |
 | `carpet`             | Missing |           |         |         | No carpet axes.                                                              |
-| `choropleth`         | Partial | 110 (85%) | 2       | 18      | [Attributes](/reference/choropleth). Needs `import '@mk7s/holochart/geo'`    |
-| `choroplethmap`      | Partial | 103 (79%) | 3       | 24      | [Attributes](/reference/choroplethmap). Needs `import '@mk7s/holochart/map'` |
-| `cone`               | Partial | 125 (86%) | 2       | 18      | [Attributes](/reference/cone)                                                |
-| `contour`            | Partial | 155 (85%) | 2       | 25      | [Attributes](/reference/contour)                                             |
+| `choropleth`         | Partial | 111 (85%) | 1       | 18      | [Attributes](/reference/choropleth). Needs `import '@mk7s/holochart/geo'`    |
+| `choroplethmap`      | Partial | 104 (80%) | 2       | 24      | [Attributes](/reference/choroplethmap). Needs `import '@mk7s/holochart/map'` |
+| `cone`               | Partial | 126 (87%) | 1       | 18      | [Attributes](/reference/cone)                                                |
+| `contour`            | Partial | 156 (86%) | 1       | 25      | [Attributes](/reference/contour)                                             |
 | `contourcarpet`      | Missing |           |         |         | No carpet axes.                                                              |
-| `densitymap`         | Partial | 100 (80%) | 2       | 23      | [Attributes](/reference/densitymap). Needs `import '@mk7s/holochart/map'`    |
-| `funnel`             | Partial | 150 (77%) | 11      | 33      | [Attributes](/reference/funnel)                                              |
+| `densitymap`         | Partial | 101 (81%) | 1       | 23      | [Attributes](/reference/densitymap). Needs `import '@mk7s/holochart/map'`    |
+| `funnel`             | Partial | 151 (78%) | 10      | 33      | [Attributes](/reference/funnel)                                              |
 | `funnelarea`         | Partial | 62 (64%)  | 9       | 26      | [Attributes](/reference/funnelarea)                                          |
-| `heatmap`            | Partial | 132 (83%) | 2       | 25      | [Attributes](/reference/heatmap)                                             |
-| `histogram`          | Partial | 196 (84%) | 2       | 36      | [Attributes](/reference/histogram)                                           |
-| `histogram2d`        | Partial | 130 (83%) | 2       | 25      | [Attributes](/reference/histogram2d)                                         |
-| `histogram2dcontour` | Partial | 152 (85%) | 2       | 25      | [Attributes](/reference/histogram2dcontour)                                  |
-| `icicle`             | Partial | 139 (74%) | 14      | 36      | [Attributes](/reference/icicle)                                              |
+| `heatmap`            | Partial | 133 (84%) | 1       | 25      | [Attributes](/reference/heatmap)                                             |
+| `histogram`          | Partial | 197 (84%) | 1       | 36      | [Attributes](/reference/histogram)                                           |
+| `histogram2d`        | Partial | 131 (83%) | 1       | 25      | [Attributes](/reference/histogram2d)                                         |
+| `histogram2dcontour` | Partial | 153 (85%) | 1       | 25      | [Attributes](/reference/histogram2dcontour)                                  |
+| `icicle`             | Partial | 140 (74%) | 13      | 36      | [Attributes](/reference/icicle)                                              |
 | `image`              | Partial | 41 (77%)  | 0       | 12      | [Attributes](/reference/image)                                               |
-| `indicator`          | Partial | 105 (83%) | 1       | 21      | [Attributes](/reference/indicator)                                           |
-| `isosurface`         | Partial | 142 (86%) | 2       | 21      | [Attributes](/reference/isosurface)                                          |
-| `mesh3d`             | Partial | 130 (85%) | 2       | 21      | [Attributes](/reference/mesh3d)                                              |
+| `indicator`          | Partial | 106 (83%) | 1       | 20      | [Attributes](/reference/indicator)                                           |
+| `isosurface`         | Partial | 143 (87%) | 1       | 21      | [Attributes](/reference/isosurface)                                          |
+| `mesh3d`             | Partial | 131 (86%) | 1       | 21      | [Attributes](/reference/mesh3d)                                              |
 | `ohlc`               | Partial | 54 (81%)  | 0       | 13      | [Attributes](/reference/ohlc)                                                |
-| `parcats`            | Partial | 113 (84%) | 2       | 19      | [Attributes](/reference/parcats)                                             |
-| `parcoords`          | Partial | 122 (85%) | 2       | 20      | [Attributes](/reference/parcoords)                                           |
+| `parcats`            | Partial | 114 (85%) | 1       | 19      | [Attributes](/reference/parcats)                                             |
+| `parcoords`          | Partial | 123 (85%) | 1       | 20      | [Attributes](/reference/parcoords)                                           |
 | `pie`                | Partial | 65 (59%)  | 15      | 31      | [Attributes](/reference/pie)                                                 |
 | `quiver`             | Missing |           |         |         |                                                                              |
 | `sankey`             | Partial | 87 (74%)  | 0       | 30      | [Attributes](/reference/sankey)                                              |
-| `scatter`            | Partial | 193 (81%) | 9       | 37      | [Attributes](/reference/scatter)                                             |
-| `scatter3d`          | Partial | 248 (87%) | 9       | 29      | [Attributes](/reference/scatter3d)                                           |
+| `scatter`            | Partial | 194 (81%) | 8       | 37      | [Attributes](/reference/scatter)                                             |
+| `scatter3d`          | Partial | 250 (87%) | 7       | 29      | [Attributes](/reference/scatter3d)                                           |
 | `scattercarpet`      | Missing |           |         |         | No carpet axes.                                                              |
-| `scattergeo`         | Partial | 147 (83%) | 4       | 26      | [Attributes](/reference/scattergeo). Needs `import '@mk7s/holochart/geo'`    |
-| `scattergl`          | Partial | 178 (86%) | 4       | 24      | [Attributes](/reference/scatter). Alias of `scatter`                         |
-| `scattermap`         | Partial | 125 (79%) | 3       | 31      | [Attributes](/reference/scattermap). Needs `import '@mk7s/holochart/map'`    |
-| `scatterpolar`       | Partial | 151 (82%) | 4       | 29      | [Attributes](/reference/scatterpolar)                                        |
-| `scatterpolargl`     | Partial | 145 (85%) | 5       | 20      | [Attributes](/reference/scatterpolar). Alias of `scatterpolar`               |
+| `scattergeo`         | Partial | 148 (84%) | 3       | 26      | [Attributes](/reference/scattergeo). Needs `import '@mk7s/holochart/geo'`    |
+| `scattergl`          | Partial | 179 (87%) | 3       | 24      | [Attributes](/reference/scatter). Alias of `scatter`                         |
+| `scattermap`         | Partial | 126 (79%) | 2       | 31      | [Attributes](/reference/scattermap). Needs `import '@mk7s/holochart/map'`    |
+| `scatterpolar`       | Partial | 152 (83%) | 3       | 29      | [Attributes](/reference/scatterpolar)                                        |
+| `scatterpolargl`     | Partial | 146 (86%) | 4       | 20      | [Attributes](/reference/scatterpolar). Alias of `scatterpolar`               |
 | `scattersmith`       | Missing |           |         |         | No Smith charts (`layout.smith`).                                            |
 | `scatterternary`     | Missing |           |         |         | No ternary subplots (`layout.ternary`).                                      |
-| `splom`              | Partial | 136 (86%) | 2       | 20      | [Attributes](/reference/splom)                                               |
-| `streamtube`         | Partial | 126 (86%) | 3       | 18      | [Attributes](/reference/streamtube)                                          |
-| `sunburst`           | Partial | 131 (75%) | 11      | 32      | [Attributes](/reference/sunburst)                                            |
-| `surface`            | Partial | 155 (86%) | 4       | 21      | [Attributes](/reference/surface)                                             |
+| `splom`              | Partial | 137 (87%) | 1       | 20      | [Attributes](/reference/splom)                                               |
+| `streamtube`         | Partial | 127 (86%) | 2       | 18      | [Attributes](/reference/streamtube)                                          |
+| `sunburst`           | Partial | 132 (76%) | 10      | 32      | [Attributes](/reference/sunburst)                                            |
+| `surface`            | Partial | 156 (87%) | 3       | 21      | [Attributes](/reference/surface)                                             |
 | `table`              | Partial | 58 (75%)  | 0       | 19      | [Attributes](/reference/table)                                               |
-| `treemap`            | Partial | 145 (74%) | 14      | 36      | [Attributes](/reference/treemap)                                             |
+| `treemap`            | Partial | 146 (75%) | 13      | 36      | [Attributes](/reference/treemap)                                             |
 | `violin`             | Partial | 78 (83%)  | 0       | 16      | [Attributes](/reference/violin)                                              |
-| `volume`             | Partial | 143 (86%) | 2       | 21      | [Attributes](/reference/volume)                                              |
+| `volume`             | Partial | 144 (87%) | 1       | 21      | [Attributes](/reference/volume)                                              |
 | `waterfall`          | Partial | 80 (69%)  | 9       | 27      | [Attributes](/reference/waterfall)                                           |
 
 The numbers count attributes of the Plotly trace type.
@@ -124,7 +124,6 @@ These gaps are the same in every shared trace type that has the attribute in Plo
 Partial:
 
 - `marker.colorbar.exponentformat`, `colorbar.exponentformat`: without `'SI extended'`
-- `marker.colorbar.tickmode`, `colorbar.tickmode`: `sync` aligns with the overlaid axis (reserved; behaves as `auto`)
 
 Missing: `hoverlabel.font.lineposition`, `hoverlabel.font.shadow`, `hoverlabel.font.style`, `hoverlabel.font.textcase`, `hoverlabel.font.variant`, `hoverlabel.font.weight`, `hoverlabel.showarrow`, `hovertemplatefallback`, `insidetextfont.lineposition`, `insidetextfont.shadow`, `insidetextfont.textcase`, `insidetextfont.variant`, `legendgrouptitle.font.lineposition`, `legendgrouptitle.font.shadow`, `legendgrouptitle.font.textcase`, `legendgrouptitle.font.variant`, `marker.colorbar.labelalias`, `marker.colorbar.tickformatstops.*` (5), `marker.pattern.path`, `outsidetextfont.lineposition`, `outsidetextfont.shadow`, `outsidetextfont.textcase`, `outsidetextfont.variant`, `textfont.lineposition`, `textfont.textcase`, `textfont.variant`, `texttemplatefallback`, `xcalendar`, `ycalendar`, `colorbar.labelalias`, `colorbar.tickformatstops.*` (5)
 
@@ -235,13 +234,13 @@ Missing: `pathbar.textfont.lineposition`, `pathbar.textfont.shadow`, `pathbar.te
 </details>
 
 <details>
-<summary><code>indicator</code>: 1 partial, 17 missing</summary>
+<summary><code>indicator</code>: 1 partial, 16 missing</summary>
 
 Partial:
 
 - `gauge.axis.exponentformat`: without `'SI extended'`
 
-Missing: `delta.font.lineposition`, `delta.font.shadow`, `delta.font.textcase`, `delta.font.variant`, `gauge.axis.labelalias`, `gauge.axis.tickfont.lineposition`, `gauge.axis.tickfont.shadow`, `gauge.axis.tickfont.textcase`, `gauge.axis.tickfont.variant`, `number.font.lineposition`, `number.font.shadow`, `number.font.textcase`, `number.font.variant`, `title.font.lineposition`, `title.font.shadow`, `title.font.textcase`, `title.font.variant`
+Missing: `delta.font.lineposition`, `delta.font.shadow`, `delta.font.textcase`, `delta.font.variant`, `gauge.axis.tickfont.lineposition`, `gauge.axis.tickfont.shadow`, `gauge.axis.tickfont.textcase`, `gauge.axis.tickfont.variant`, `number.font.lineposition`, `number.font.shadow`, `number.font.textcase`, `number.font.variant`, `title.font.lineposition`, `title.font.shadow`, `title.font.textcase`, `title.font.variant`
 
 </details>
 
@@ -260,24 +259,22 @@ Missing: `zcalendar`
 </details>
 
 <details>
-<summary><code>parcats</code>: 2 partial, 14 missing</summary>
+<summary><code>parcats</code>: 1 partial, 14 missing</summary>
 
 Partial:
 
 - `line.colorbar.exponentformat`: without `'SI extended'`
-- `line.colorbar.tickmode`: `sync` aligns with the overlaid axis (reserved; behaves as `auto`)
 
 Missing: `labelfont.lineposition`, `labelfont.textcase`, `labelfont.variant`, `line.coloraxis`, `line.colorbar.labelalias`, `line.colorbar.tickformatstops.*` (5), `line.hovertemplatefallback`, `tickfont.lineposition`, `tickfont.textcase`, `tickfont.variant`
 
 </details>
 
 <details>
-<summary><code>parcoords</code>: 2 partial, 16 missing</summary>
+<summary><code>parcoords</code>: 1 partial, 16 missing</summary>
 
 Partial:
 
 - `line.colorbar.exponentformat`: without `'SI extended'`
-- `line.colorbar.tickmode`: `sync` aligns with the overlaid axis (reserved; behaves as `auto`)
 
 Missing: `labelfont.lineposition`, `labelfont.textcase`, `labelfont.variant`, `line.coloraxis`, `line.colorbar.labelalias`, `line.colorbar.tickformatstops.*` (5), `rangefont.lineposition`, `rangefont.textcase`, `rangefont.variant`, `tickfont.lineposition`, `tickfont.textcase`, `tickfont.variant`
 
@@ -313,13 +310,12 @@ Missing: `alignmentgroup`, `cliponaxis`, `fillpattern.path`, `line.backoff`, `ma
 </details>
 
 <details>
-<summary><code>scatter3d</code>: 7 partial, 7 missing</summary>
+<summary><code>scatter3d</code>: 6 partial, 7 missing</summary>
 
 Partial:
 
 - `error_x.width`, `error_y.width`, `error_z.width`: Accepted for Plotly compatibility: 3D error bars are drawn without caps (Plotly draws them with a width of 0 by default)
 - `line.colorbar.exponentformat`: without `'SI extended'`
-- `line.colorbar.tickmode`: `sync` aligns with the overlaid axis (reserved; behaves as `auto`)
 - `textfont.style`, `textfont.weight`: one value only, no array
 
 Missing: `line.colorbar.labelalias`, `line.colorbar.tickformatstops.*` (5), `zcalendar`
@@ -469,13 +465,13 @@ Missing: `textfont.shadow`, `xhoverformat`, `yhoverformat`
 | ------------------------ | --------- | --------- | ------- | ------- | ------------------------------------------ |
 | `activeselection`        | Supported | 2         | 0       | 0       |                                            |
 | `activeshape`            | Supported | 2         | 0       | 0       |                                            |
-| `annotations`            | Partial   | 49        | 12      | 0       |                                            |
+| `annotations`            | Supported | 61        | 0       | 0       |                                            |
 | `autosize`               | Supported | 1         | 0       | 0       |                                            |
 | `autotypenumbers`        | Missing   | 0         | 0       | 1       |                                            |
 | `calendar`               | Missing   | 0         | 0       | 1       |                                            |
 | `clickanywhere`          | Missing   | 0         | 0       | 1       |                                            |
 | `clickmode`              | Supported | 1         | 0       | 0       |                                            |
-| `coloraxis`              | Partial   | 68        | 2       | 6       |                                            |
+| `coloraxis`              | Partial   | 69        | 1       | 6       |                                            |
 | `colorscale`             | Supported | 3         | 0       | 0       |                                            |
 | `colorway`               | Supported | 1         | 0       | 0       |                                            |
 | `computed`               | Missing   | 0         | 0       | 1       |                                            |
@@ -504,8 +500,8 @@ Missing: `textfont.shadow`, `xhoverformat`, `yhoverformat`
 | `newshape`               | Partial   | 30        | 0       | 12      |                                            |
 | `paper_bgcolor`          | Supported | 1         | 0       | 0       |                                            |
 | `plot_bgcolor`           | Supported | 1         | 0       | 0       |                                            |
-| `polar`                  | Partial   | 138       | 4       | 3       |                                            |
-| `scene`                  | Partial   | 295       | 19      | 6       |                                            |
+| `polar`                  | Partial   | 142       | 2       | 1       |                                            |
+| `scene`                  | Partial   | 313       | 4       | 3       |                                            |
 | `selectdirection`        | Supported | 1         | 0       | 0       |                                            |
 | `selectionrevision`      | Missing   | 0         | 0       | 1       |                                            |
 | `selections`             | Supported | 14        | 0       | 0       |                                            |
@@ -523,8 +519,8 @@ Missing: `textfont.shadow`, `xhoverformat`, `yhoverformat`
 | `uniformtext`            | Supported | 2         | 0       | 0       |                                            |
 | `updatemenus`            | Supported | 35        | 0       | 0       |                                            |
 | `width`                  | Supported | 1         | 0       | 0       |                                            |
-| `xaxis`                  | Partial   | 158       | 2       | 7       |                                            |
-| `yaxis`                  | Partial   | 126       | 2       | 7       |                                            |
+| `xaxis`                  | Partial   | 161       | 1       | 5       |                                            |
+| `yaxis`                  | Partial   | 129       | 1       | 5       |                                            |
 | `barcornerradius`        | Supported | 1         | 0       | 0       | With `bar`, `histogram` traces             |
 | `bargap`                 | Supported | 1         | 0       | 0       | With `bar`, `barpolar`, `histogram` traces |
 | `bargroupgap`            | Supported | 1         | 0       | 0       | With `bar`, `histogram` traces             |
@@ -559,22 +555,11 @@ Missing: `textfont.shadow`, `xhoverformat`, `yhoverformat`
 The numbers count the attributes under each key. `xaxis` and `yaxis` stand for every axis (`xaxis2`, …), and likewise `scene`, `polar`, `coloraxis` and `legend`.
 
 <details>
-<summary><code>annotations</code>: 12 partial</summary>
-
-Partial:
-
-- `annotations[].hoverlabel.bgcolor`, `annotations[].hoverlabel.bordercolor`, `annotations[].hoverlabel.font.color`, `annotations[].hoverlabel.font.family`, `annotations[].hoverlabel.font.lineposition`, `annotations[].hoverlabel.font.shadow`, `annotations[].hoverlabel.font.size`, `annotations[].hoverlabel.font.style`, `annotations[].hoverlabel.font.textcase`, `annotations[].hoverlabel.font.variant`, `annotations[].hoverlabel.font.weight`: Hover label style (declared; not drawn yet)
-- `annotations[].hovertext`: Hover text (declared; hover labels for annotations are not drawn yet)
-
-</details>
-
-<details>
-<summary><code>coloraxis</code>: 2 partial, 6 missing</summary>
+<summary><code>coloraxis</code>: 1 partial, 6 missing</summary>
 
 Partial:
 
 - `coloraxis.colorbar.exponentformat`: without `'SI extended'`
-- `coloraxis.colorbar.tickmode`: `sync` aligns with the overlaid axis (reserved; behaves as `auto`)
 
 Missing: `coloraxis.colorbar.labelalias`, `coloraxis.colorbar.tickformatstops.*` (5)
 
@@ -626,29 +611,25 @@ Missing: `newshape.label.texttemplatefallback`, `newshape.legendgrouptitle.*` (1
 </details>
 
 <details>
-<summary><code>polar</code>: 4 partial, 3 missing</summary>
+<summary><code>polar</code>: 2 partial, 1 missing</summary>
 
 Partial:
 
 - `polar.angularaxis.exponentformat`, `polar.radialaxis.exponentformat`: without `'SI extended'`
-- `polar.angularaxis.tickmode`, `polar.radialaxis.tickmode`: `sync` aligns with the overlaid axis (reserved; behaves as `auto`)
 
-Missing: `polar.angularaxis.labelalias`, `polar.radialaxis.calendar`, `polar.radialaxis.labelalias`
+Missing: `polar.radialaxis.calendar`
 
 </details>
 
 <details>
-<summary><code>scene</code>: 19 partial, 6 missing</summary>
+<summary><code>scene</code>: 4 partial, 3 missing</summary>
 
 Partial:
 
-- `scene.annotations[].hoverlabel.bgcolor`, `scene.annotations[].hoverlabel.bordercolor`, `scene.annotations[].hoverlabel.font.color`, `scene.annotations[].hoverlabel.font.family`, `scene.annotations[].hoverlabel.font.lineposition`, `scene.annotations[].hoverlabel.font.shadow`, `scene.annotations[].hoverlabel.font.size`, `scene.annotations[].hoverlabel.font.style`, `scene.annotations[].hoverlabel.font.textcase`, `scene.annotations[].hoverlabel.font.variant`, `scene.annotations[].hoverlabel.font.weight`: Hover label style (declared; not drawn yet)
-- `scene.annotations[].hovertext`: Hover text (declared; hover labels for annotations are not drawn yet)
 - `scene.uirevision`: Accepted for Plotly compatibility; `layout.uirevision` governs them
 - `scene.xaxis.exponentformat`, `scene.yaxis.exponentformat`, `scene.zaxis.exponentformat`: without `'SI extended'`
-- `scene.xaxis.tickmode`, `scene.yaxis.tickmode`, `scene.zaxis.tickmode`: `sync` aligns with the overlaid axis (reserved; behaves as `auto`)
 
-Missing: `scene.xaxis.calendar`, `scene.xaxis.labelalias`, `scene.yaxis.calendar`, `scene.yaxis.labelalias`, `scene.zaxis.calendar`, `scene.zaxis.labelalias`
+Missing: `scene.xaxis.calendar`, `scene.yaxis.calendar`, `scene.zaxis.calendar`
 
 </details>
 
@@ -664,26 +645,24 @@ Missing: `shapes[].label.texttemplatefallback`, `shapes[].legendgrouptitle.*` (1
 </details>
 
 <details>
-<summary><code>xaxis</code>: 2 partial, 7 missing</summary>
+<summary><code>xaxis</code>: 1 partial, 5 missing</summary>
 
 Partial:
 
 - `xaxis.exponentformat`: without `'SI extended'`
-- `xaxis.tickmode`: `sync` aligns with the overlaid axis (reserved; behaves as `auto`)
 
-Missing: `xaxis.calendar`, `xaxis.labelalias`, `xaxis.modebardisable`, `xaxis.tickson`, `xaxis.uirevision`, `xaxis.unifiedhovertitle.*`, `xaxis.zerolinelayer`
+Missing: `xaxis.calendar`, `xaxis.modebardisable`, `xaxis.uirevision`, `xaxis.unifiedhovertitle.*`, `xaxis.zerolinelayer`
 
 </details>
 
 <details>
-<summary><code>yaxis</code>: 2 partial, 7 missing</summary>
+<summary><code>yaxis</code>: 1 partial, 5 missing</summary>
 
 Partial:
 
 - `yaxis.exponentformat`: without `'SI extended'`
-- `yaxis.tickmode`: `sync` aligns with the overlaid axis (reserved; behaves as `auto`)
 
-Missing: `yaxis.calendar`, `yaxis.labelalias`, `yaxis.modebardisable`, `yaxis.tickson`, `yaxis.uirevision`, `yaxis.unifiedhovertitle.*`, `yaxis.zerolinelayer`
+Missing: `yaxis.calendar`, `yaxis.modebardisable`, `yaxis.uirevision`, `yaxis.unifiedhovertitle.*`, `yaxis.zerolinelayer`
 
 </details>
 
@@ -859,7 +838,6 @@ here.
   object instead of the element. Figure data and events are on the chart (`chart.data`,
   `chart.on`), not on the element. See
   [Coming from Plotly](/getting-started/from-plotly#the-same-chart-side-by-side).
-- `unhover` carries an empty `points` list. Plotly sends the points that were hovered.
 - `plotly_autosize` follows size changes from `chart.resize()` and responsive container
   measurements. `resize` also reports the new dimensions. `plotly_update` follows
   `chart.updateAttributes`, alongside its `restyle` and `relayout` events. An editable shape

@@ -339,7 +339,6 @@ With `uniformtext` on, a click on a sunburst, treemap or icicle drills down with
 - Holochart does not support LaTeX (`$…$`): the text is shown as written.
 - Hover labels are HTML elements over the canvas, so `toImage` and `downloadImage` don't include
   them.
-- `unhover` carries an empty `points` list; Plotly sends the points that were hovered.
 - Holochart does not support `layout.hoversubplots`, `layout.hoversort`, `layout.hoveranywhere`,
   `xaxis.unifiedhovertitle`, or `texttemplatefallback` on traces. Scatter and bar traces have no
   `xhoverformat` and `yhoverformat`: set the format on the axis (`hoverformat`) or in the

@@ -674,6 +674,18 @@ export interface ComponentExtremesContext {
 }
 
 // @experimental
+export interface ComponentHoverLabel {
+    readonly color: string;
+    readonly hoverlabel?: Readonly<Record<string, unknown>> | undefined;
+    readonly text: string;
+    readonly x0: number;
+    // (undocumented)
+    readonly x1: number;
+    // (undocumented)
+    readonly y: number;
+}
+
+// @experimental
 export interface ComponentLayoutContext {
     readonly axes: ReadonlyMap<string, AxisInfo>;
     calcdata?(index: number): unknown;
@@ -707,6 +719,8 @@ export interface ComponentPointerEvent {
     // (undocumented)
     ctrlKey: boolean;
     cursor: string | undefined;
+    // @experimental
+    hoverLabel?: ComponentHoverLabel | undefined;
     // (undocumented)
     metaKey: boolean;
     native: Event | undefined;

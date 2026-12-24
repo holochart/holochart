@@ -135,7 +135,6 @@ subscribe to `click`, `hover`, `relayout` and so on. The payloads have Plotly's 
 
 Differences:
 
-- `unhover` carries an empty `points` list. Plotly sends the points that were hovered.
 - Plotly emits these and Holochart does not: `plotly_autosize` (listen to `resize`),
   `plotly_react`, `plotly_update`, `plotly_beforeexport`, `plotly_afterexport`,
   `plotly_exportfail` and `plotly_framework`.

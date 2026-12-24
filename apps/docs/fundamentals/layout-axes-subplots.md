@@ -105,13 +105,16 @@ Without a [`range`](/reference/layout#xaxis.range), an axis fits its data (`auto
 - **Tick positions.** By default the axis picks round steps (`tickmode: 'auto'`); `nticks` caps
   how many. Setting `dtick` places a tick every `dtick` from `tick0`: a number, or on date axes
   milliseconds or `'M<n>'` for `n` months. Setting `tickvals` (with optional `ticktext`) places
-  ticks at exactly those values. Holochart does not support `tickmode: 'sync'`: it behaves as
-  `'auto'`.
+  ticks at exactly those values. On an axis that overlays another (`overlaying: 'y'`),
+  `tickmode: 'sync'` puts a tick at each tick of the other axis, so one grid serves both. On a
+  category axis, `tickson: 'boundaries'` draws ticks and grid lines between the categories
+  instead of at their labels.
 - **Tick labels.** [`tickformat`](/reference/layout#xaxis.tickformat) takes a d3-format specifier
   for numbers (`'.2f'`, `'~s'`, `'$,'`) or a d3-time-format one for dates (`'%b %Y'`); see
   [Date formatting](/fundamentals/dates-time-series#date-formatting). `tickprefix` and
   `ticksuffix` add text around each label, `tickangle` rotates the labels, and
-  `showticklabels: false` hides them.
+  `showticklabels: false` hides them. `labelalias` replaces single labels, in tick and hover
+  labels: `labelalias: { US: 'United States' }`.
   On a linear or date axis, `ticklabelindex: -1` <Since inline version="0.1.0-alpha.1" />
   labels the minor tick before each major
   tick. Pass `[-1, 0]` to label both. Minor tick marks can stay hidden while their labels appear.

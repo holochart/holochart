@@ -754,6 +754,7 @@ export interface IndicatorTraceGauge {
 export interface IndicatorTraceGaugeAxis {
     dtick?: unknown;
     exponentformat?: 'B' | 'E' | 'SI' | 'e' | 'none' | 'power';
+    labelalias?: unknown;
     minexponent?: number;
     nticks?: number;
     range?: readonly unknown[];

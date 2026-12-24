@@ -765,6 +765,7 @@ const layoutSchema: ObjectNode<{
         readonly dtick: AttrSpec<unknown, unknown>;
         readonly tickvals: AttrSpec<DataArray, DataArray | undefined>;
         readonly ticktext: AttrSpec<DataArray, DataArray | undefined>;
+        readonly tickson: EnumeratedAttrSpec<readonly ["labels", "boundaries"], false, true, false>;
         readonly showticklabels: AttrSpec<boolean, boolean>;
         readonly tickfont: ObjectNode<{
             readonly color: AttrSpec<string, string | undefined>;
@@ -801,6 +802,7 @@ const layoutSchema: ObjectNode<{
         readonly ticklabelstep: AttrSpec<number, number>;
         readonly ticklabelindex: AttrSpec<TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
         readonly minorloglabels: EnumeratedAttrSpec<readonly ["small digits", "complete", "none"], false, true, false>;
+        readonly labelalias: AttrSpec<unknown, unknown>;
         readonly ticklabelshift: AttrSpec<number, number>;
         readonly ticklabelstandoff: AttrSpec<number, number>;
         readonly categoryorder: EnumeratedAttrSpec<readonly ["trace", "category ascending", "category descending", "array", "total ascending", "total descending", "min ascending", "min descending", "max ascending", "max descending", "sum ascending", "sum descending", "mean ascending", "mean descending", "median ascending", "median descending", "geometric mean ascending", "geometric mean descending"], false, false, false>;
@@ -907,6 +909,7 @@ const layoutSchema: ObjectNode<{
         readonly dtick: AttrSpec<unknown, unknown>;
         readonly tickvals: AttrSpec<DataArray, DataArray | undefined>;
         readonly ticktext: AttrSpec<DataArray, DataArray | undefined>;
+        readonly tickson: EnumeratedAttrSpec<readonly ["labels", "boundaries"], false, true, false>;
         readonly showticklabels: AttrSpec<boolean, boolean>;
         readonly tickfont: ObjectNode<{
             readonly color: AttrSpec<string, string | undefined>;
@@ -943,6 +946,7 @@ const layoutSchema: ObjectNode<{
         readonly ticklabelstep: AttrSpec<number, number>;
         readonly ticklabelindex: AttrSpec<TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
         readonly minorloglabels: EnumeratedAttrSpec<readonly ["small digits", "complete", "none"], false, true, false>;
+        readonly labelalias: AttrSpec<unknown, unknown>;
         readonly ticklabelshift: AttrSpec<number, number>;
         readonly ticklabelstandoff: AttrSpec<number, number>;
         readonly categoryorder: EnumeratedAttrSpec<readonly ["trace", "category ascending", "category descending", "array", "total ascending", "total descending", "min ascending", "min descending", "max ascending", "max descending", "sum ascending", "sum descending", "mean ascending", "mean descending", "median ascending", "median descending", "geometric mean ascending", "geometric mean descending"], false, false, false>;
@@ -1098,6 +1102,7 @@ interface LayoutXaxis {
     gridwidth?: number;
     hoverformat?: string;
     insiderange?: readonly unknown[];
+    labelalias?: unknown;
     layer?: 'above traces' | 'below traces';
     linecolor?: string;
     linewidth?: number;
@@ -1157,6 +1162,7 @@ interface LayoutXaxis {
     tickmode?: 'array' | 'auto' | 'linear' | 'sync';
     tickprefix?: string;
     ticks?: '' | 'inside' | 'outside';
+    tickson?: 'boundaries' | 'labels';
     ticksuffix?: string;
     ticktext?: DataArray;
     tickvals?: DataArray;
@@ -1347,6 +1353,7 @@ interface LayoutYaxis {
     gridwidth?: number;
     hoverformat?: string;
     insiderange?: readonly unknown[];
+    labelalias?: unknown;
     layer?: 'above traces' | 'below traces';
     linecolor?: string;
     linewidth?: number;
@@ -1402,6 +1409,7 @@ interface LayoutYaxis {
     tickmode?: 'array' | 'auto' | 'linear' | 'sync';
     tickprefix?: string;
     ticks?: '' | 'inside' | 'outside';
+    tickson?: 'boundaries' | 'labels';
     ticksuffix?: string;
     ticktext?: DataArray;
     tickvals?: DataArray;
@@ -1849,6 +1857,7 @@ const xaxisSchema: ObjectNode<{
     readonly dtick: AttrSpec<unknown, unknown>;
     readonly tickvals: AttrSpec<DataArray, DataArray | undefined>;
     readonly ticktext: AttrSpec<DataArray, DataArray | undefined>;
+    readonly tickson: EnumeratedAttrSpec<readonly ["labels", "boundaries"], false, true, false>;
     readonly showticklabels: AttrSpec<boolean, boolean>;
     readonly tickfont: ObjectNode<{
         readonly color: AttrSpec<string, string | undefined>;
@@ -1885,6 +1894,7 @@ const xaxisSchema: ObjectNode<{
     readonly ticklabelstep: AttrSpec<number, number>;
     readonly ticklabelindex: AttrSpec<TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;
     readonly minorloglabels: EnumeratedAttrSpec<readonly ["small digits", "complete", "none"], false, true, false>;
+    readonly labelalias: AttrSpec<unknown, unknown>;
     readonly ticklabelshift: AttrSpec<number, number>;
     readonly ticklabelstandoff: AttrSpec<number, number>;
     readonly categoryorder: EnumeratedAttrSpec<readonly ["trace", "category ascending", "category descending", "array", "total ascending", "total descending", "min ascending", "min descending", "max ascending", "max descending", "sum ascending", "sum descending", "mean ascending", "mean descending", "median ascending", "median descending", "geometric mean ascending", "geometric mean descending"], false, false, false>;

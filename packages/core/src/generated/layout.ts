@@ -803,7 +803,7 @@ export interface LayoutXaxis {
     | true
     | false;
   /**
-   * `auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` aligns with the overlaid axis (reserved; behaves as `auto`). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`.
+   * `auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` puts a tick at every tick of the `overlaying` axis, so both share one grid (`auto` on an axis that overlays none). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`.
    */
   tickmode?: 'auto' | 'linear' | 'array' | 'sync';
   /**
@@ -830,6 +830,12 @@ export interface LayoutXaxis {
    * Tick labels for `tickvals`. Missing entries are formatted as usual.
    */
   ticktext?: DataArray;
+  /**
+   * Category and multicategory axes: draw ticks and grid lines at the labels, or at the `boundaries` between categories.
+   *
+   * @defaultValue `"labels"`
+   */
+  tickson?: 'labels' | 'boundaries';
   /**
    * Show tick labels.
    *
@@ -962,6 +968,10 @@ export interface LayoutXaxis {
    * @defaultValue `"small digits"`
    */
   minorloglabels?: 'small digits' | 'complete' | 'none';
+  /**
+   * Replacement text by label, for tick and hover labels: `{ US: "United States" }`. Keys match the whole label, with `tickprefix` and `ticksuffix`; negative numbers use the minus sign `−` (U+2212). `ticktext` is not replaced.
+   */
+  labelalias?: unknown;
   /**
    * Shift of tick labels along the axis, in px.
    *
@@ -1950,7 +1960,7 @@ export interface LayoutYaxis {
     | true
     | false;
   /**
-   * `auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` aligns with the overlaid axis (reserved; behaves as `auto`). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`.
+   * `auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` puts a tick at every tick of the `overlaying` axis, so both share one grid (`auto` on an axis that overlays none). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`.
    */
   tickmode?: 'auto' | 'linear' | 'array' | 'sync';
   /**
@@ -1977,6 +1987,12 @@ export interface LayoutYaxis {
    * Tick labels for `tickvals`. Missing entries are formatted as usual.
    */
   ticktext?: DataArray;
+  /**
+   * Category and multicategory axes: draw ticks and grid lines at the labels, or at the `boundaries` between categories.
+   *
+   * @defaultValue `"labels"`
+   */
+  tickson?: 'labels' | 'boundaries';
   /**
    * Show tick labels.
    *
@@ -2109,6 +2125,10 @@ export interface LayoutYaxis {
    * @defaultValue `"small digits"`
    */
   minorloglabels?: 'small digits' | 'complete' | 'none';
+  /**
+   * Replacement text by label, for tick and hover labels: `{ US: "United States" }`. Keys match the whole label, with `tickprefix` and `ticksuffix`; negative numbers use the minus sign `−` (U+2212). `ticktext` is not replaced.
+   */
+  labelalias?: unknown;
   /**
    * Shift of tick labels along the axis, in px.
    *

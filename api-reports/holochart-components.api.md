@@ -389,10 +389,11 @@ export function axisPlacement(axis: AxisLike, axes: ReadonlyMap<string, AxisLike
 export type AxisRef = Pick<AxisInfo, 'end' | 'full' | 'l2c' | 'letter' | 'scale' | 'start'>;
 
 // @internal
-export function axisTicks(axis: Pick<AxisLike, 'full' | 'scale' | 'type'>): Tick[];
+export function axisTicks(axis: Pick<AxisLike, 'full' | 'scale' | 'type'>, axes?: ReadonlyMap<string, Pick<AxisLike, 'full' | 'scale' | 'type'>>): Tick[];
 
 // @internal
-export function buildAxesScene(ctx: Pick<ComponentDrawContext, 'axes' | 'fullLayout' | 'height' | 'plotArea' | 'subplots' | 'width'>, measure: MeasureLine, onTitle?: (axis: AxisInfo, label: LabelItem) => void): AxesScene;
+export function buildAxesScene(ctx: Pick<ComponentDrawContext, 'axes' | 'fullLayout' | 'height' | 'plotArea' | 'subplots' | 'width'>, measure: MeasureLine, onTitle?: (axis: AxisInfo, label: LabelItem) => void,
+allAxes?: ReadonlyMap<string, AxisInfo>): AxesScene;
 
 // @internal
 export function buildColorbarScenes(ctx: Pick<ComponentDrawContext, 'calcdata' | 'fullData' | 'fullLayout' | 'height' | 'plotArea' | 'traceModule' | 'width'>, measure: MeasureLine, onBar?: (entry: ColorbarEntry, scene: ColorbarScene) => void): ColorbarScene[];
@@ -680,6 +681,8 @@ export interface FullAnnotation {
     font: FullFont;
     // (undocumented)
     height?: number;
+    // (undocumented)
+    hoverlabel?: Record<string, unknown>;
     // (undocumented)
     hovertext?: string;
     // (undocumented)

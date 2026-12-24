@@ -297,6 +297,37 @@ export interface ComponentPointerEvent {
    * `hovertemplate` and the data it shows. Views then treat links as plain text. Set by the runtime.
    */
   openLinks?: boolean;
+  /**
+   * Set by a component that handles a `move` to show a hover label. It stays until the next move
+   * or the pointer leaves.
+   * @experimental
+   */
+  hoverLabel?: ComponentHoverLabel | undefined;
+}
+
+/**
+ * A hover label for something a component draws ({@link ComponentPointerEvent.hoverLabel}), such as
+ * an annotation's `hovertext`.
+ * @example
+ * ```ts
+ * event.hoverLabel = { text: 'Release 2.0', color: '#1f77b4', x0: 40, x1: 120, y: 60 };
+ * ```
+ * @experimental
+ */
+export interface ComponentHoverLabel {
+  /** Text, with Plotly's pseudo-HTML. */
+  readonly text: string;
+  /**
+   * Background when neither `hoverlabel` nor `layout.hoverlabel` sets one: drawn opaque, or `#444`
+   * for a transparent color.
+   */
+  readonly color: string;
+  /** Style attributes that win over `layout.hoverlabel`. */
+  readonly hoverlabel?: Readonly<Record<string, unknown>> | undefined;
+  /** What the label belongs to, in container px: it goes right of `x1`, else left of `x0`. */
+  readonly x0: number;
+  readonly x1: number;
+  readonly y: number;
 }
 
 /**
@@ -463,7 +494,11 @@ export interface ComponentModule extends CoreComponentModule {
   readonly order?: number;
   pushMargin?(ctx: ComponentLayoutContext): readonly MarginPush[] | MarginPush | undefined;
   /** Depth in pixels of an axis's inside tick labels. @internal */
-  insideLabelDepth?(axis: AxisInfo, size: { width: number; height: number }): number;
+  insideLabelDepth?(
+    axis: AxisInfo,
+    size: { width: number; height: number },
+    axes?: ReadonlyMap<string, AxisInfo>,
+  ): number;
   /**
    * Autorange contributions, by axis id (`'x'`, `'y2'`), merged with the traces' extremes: e.g.
    * data-referenced shapes (Plotly's `shapes/calc_autorange.js`). Called on every autorange pass;

@@ -154,9 +154,12 @@ describe('ticks and labels', () => {
     expect(radianLabel(0)).toBe('0');
     const f = layoutFigure({
       data: [{ type: 'scatterpolar', r: [1], theta: [0] }],
-      layout: { polar: { angularaxis: { thetaunit: 'radians' } } },
+      layout: {
+        polar: { angularaxis: { thetaunit: 'radians', labelalias: { '2π': 'no', '0': 'E' } } },
+      },
     });
     expect(f.subplot().angularTicks()[4]!.text).toBe('π');
+    expect(f.subplot().angularTicks()[0]!.text).toBe('E');
   });
 
   it('keeps category ticks inside the sector', () => {
