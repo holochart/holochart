@@ -18,16 +18,10 @@
  * traces-basic. A banner requires the main script to load first.
  */
 import { register } from '@mk7s/holochart-runtime';
-import {
-  invalidateScenePicks,
-  registerScenePickable,
-  sceneHoverPoint,
-  scenePicks,
-  unregisterScenePickable,
-} from '@mk7s/holochart-traces-3d';
 import * as traces3dExports from './exports-3d.ts';
 import { extrusion, linesMarkers3D, mesh } from 'holochart-iife:render-3d';
 import type { IIFEHost } from './iife/host.ts';
+import * as sceneShared from './iife/scene-shared.ts';
 import * as view3d from './view3d/view.ts';
 
 type Global = Record<string, unknown> & { __iife: IIFEHost };
@@ -52,15 +46,8 @@ function install(hc: Global): void {
   );
   host.provideLazy3D('effects', () => host.loadPresentation().then((module) => module.effects));
   register(...traces3dExports.traces3d);
-  // Graph3d in the headless exporter shares the scene's picking state with this add-on.
-  host.trace3d = {
-    ...traces3dExports,
-    invalidateScenePicks,
-    registerScenePickable,
-    sceneHoverPoint,
-    scenePicks,
-    unregisterScenePickable,
-  };
+  // `graph3d` has its own script, and shares the scene and its picking state with this add-on.
+  host.trace3d = { ...traces3dExports, ...sceneShared };
   for (const [name, value] of Object.entries(traces3dExports)) {
     // A name the main script already has keeps its value.
     if (!(name in hc)) Object.defineProperty(hc, name, { value, enumerable: true });

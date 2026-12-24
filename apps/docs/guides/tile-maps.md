@@ -2,6 +2,7 @@
 title: Tile maps
 description: Plot longitude and latitude on an opt-in MapLibre basemap.
 status: complete
+since: 0.1.0-alpha.1
 ---
 
 # Tile maps
@@ -48,6 +49,11 @@ const chart = createChart(document.querySelector('#map')!, {
 
 await chart.ready;
 ```
+
+With a [script tag](/getting-started/installation#use-a-script-tag) there is nothing to install or
+import: `holochart.iife.min.js` loads the tile-map script, MapLibre, its worker and its stylesheet
+from its own directory when a figure has a tile-map trace. If you host the scripts yourself, copy
+the `maplibre` folder and `holochart-map-icons.js` along with them.
 
 Give the container a nonzero height. Omit `style` or use `white-bg` to make **no tile
 requests**. Select a named basemap or pass a provider's MapLibre style URL or style object
@@ -179,8 +185,8 @@ A slow tile does not block `chart.ready` indefinitely.
 The first version is Mercator only with world copies off. Traces always draw above basemap
 layers. A layout layer can use `below` with a basemap layer ID to control its position within
 the basemap. If a region crosses the antimeridian, supply GeoJSON split at the seam. Mixing tile
-maps and interactive non-map subplots, classic script tags and the Python widget are not yet
-verified or supported targets.
+maps and interactive non-map subplots and the Python widget are not yet verified or supported
+targets.
 
 `chart.toImage()` redraws the map at the requested dimensions with the current camera and
 includes the basemap, chart marks and provider attribution. SVG and PDF embed the map tiles

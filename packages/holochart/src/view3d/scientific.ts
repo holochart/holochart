@@ -2,7 +2,8 @@ import { attr, withExtrusion } from '@mk7s/holochart-core';
 import type { Registrable, TraceModule } from '@mk7s/holochart-runtime';
 import { heatmap } from '@mk7s/holochart-traces-sci';
 
-const extrudedHeatmap = /* @__PURE__ */ (() => {
+/** `heatmap` with cells as columns (2.5D), as the full bundle and `@mk7s/holochart/heatmap` register it. */
+export const extrudedHeatmap: TraceModule = /* @__PURE__ */ (() => {
   const trace = withExtrusion(heatmap as TraceModule);
   const { children, ...meta } = trace.schema;
   return {

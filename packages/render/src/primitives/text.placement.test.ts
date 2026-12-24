@@ -73,6 +73,7 @@ async function mockTroika(state: MockState) {
   return {
     Text,
     BatchedText,
+    addFont: (): void => {},
     configureTextBuilder: (): void => {},
     preloadFont: (_options: object, callback: () => void): void => callback(),
   };

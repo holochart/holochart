@@ -6,6 +6,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parsePage } from '../lint-pages.ts';
+import { NOTES } from '../../.vitepress/notes.ts';
 
 export const DOCS_ROOT = fileURLToPath(new URL('../..', import.meta.url));
 
@@ -33,7 +34,7 @@ function markdownFiles(dir: string, rel = ''): string[] {
       entry.name.endsWith('.md') &&
       !entry.name.startsWith('_') &&
       !relPath.includes('[') &&
-      relPath !== 'README.md'
+      !NOTES.includes(relPath)
     ) {
       out.push(relPath);
     }

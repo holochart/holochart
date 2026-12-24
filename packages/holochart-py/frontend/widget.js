@@ -185,7 +185,12 @@ async function applyUpdate(holochart, el, message, buffers) {
 /** A copy of a chart's current input figure, to start later views from. */
 function snapshotOf(chart) {
   try {
-    return structuredClone({ data: chart.data, layout: chart.layout, frames: chart.frames });
+    return structuredClone({
+      data: chart.data,
+      layout: chart.layout,
+      frames: chart.frames,
+      config: chart.config,
+    });
   } catch {
     return undefined;
   }
@@ -298,6 +303,12 @@ export function createWidget(holochart) {
       let mounted = false;
       let chart;
       let lastUpdate = Promise.resolve();
+      /** Counts replacements of the figure: an update sent before one is not for the new figure. */
+      let figureVersion = 0;
+      /** The version the chart shows. While they differ, the chart is still the old figure's. */
+      let drawnVersion = -1;
+      /** The size last given to the chart from the model or the default, not by the figure. */
+      let imposed = {};
       let themePending = false;
       let authorTemplate;
       let traceColorSlots = [];
@@ -324,6 +335,10 @@ export function createWidget(holochart) {
           return chart;
         },
         el: container,
+        /** Whether the chart shows the model's latest figure, with or without updates. */
+        get current() {
+          return mounted && !!chart && !chart.destroyed && drawnVersion === figureVersion;
+        },
       };
       state.views.add(view);
 
@@ -395,14 +410,30 @@ export function createWidget(holochart) {
         // chart, or from the copy kept when the last view closed.
         if (state.dirty) {
           for (const other of state.views) {
-            if (other !== view && other.chart && !other.chart.destroyed) {
+            if (other !== view && other.current) {
               const copy = snapshotOf(other.chart);
               if (copy) return copy;
             }
           }
-          if (state.snapshot) return state.snapshot;
+          if (state.snapshot) return { ...state.snapshot };
         }
         return holochart.figureFromJSON(withBuffers(model.get('figure')));
+      }
+
+      /** The figure to redraw a mounted chart from, keeping Python's in-place updates. */
+      function currentFigure() {
+        const copy = state.dirty && view.current ? snapshotOf(chart) : undefined;
+        if (!copy) return holochart.figureFromJSON(withBuffers(model.get('figure')));
+        // The config is merged again below, from the figure's own and the model's.
+        copy.config = model.get('figure')?.config;
+        copy.layout = { ...copy.layout };
+        const authored = model.get('figure')?.layout ?? {};
+        for (const key of ['width', 'height']) {
+          if (copy.layout[key] !== imposed[key]) continue; // changed by a relayout
+          if (authored[key] === undefined) delete copy.layout[key];
+          else copy.layout[key] = authored[key];
+        }
+        return copy;
       }
 
       async function drain() {
@@ -448,9 +479,8 @@ export function createWidget(holochart) {
               continue;
             }
             // figureFromJSON handles Plotly 6+'s {dtype, bdata, shape} NumPy encoding.
-            const figure = mounted
-              ? holochart.figureFromJSON(withBuffers(model.get('figure')))
-              : startFigure();
+            const version = figureVersion;
+            const figure = mounted ? currentFigure() : startFigure();
             const width = model.get('width') ?? figure.layout?.width;
             const height = model.get('height') ?? figure.layout?.height ?? 450;
             container.style.width = width == null ? '100%' : `${width}px`;
@@ -460,6 +490,7 @@ export function createWidget(holochart) {
               ...(width == null ? {} : { width }),
               height,
             };
+            imposed = { width: figure.layout.width, height };
             figure.config = { shareable: true, ...figure.config, ...model.get('config') };
             // Validate the author's figure before imposing the host's template.
             if (issueList) renderIssues(holochart, figure, issueList, model);
@@ -480,6 +511,7 @@ export function createWidget(holochart) {
               mounted = true;
               if (!disposed) subscribe();
             }
+            drawnVersion = version;
             if (!disposed) {
               status.hidden = true;
               status.textContent = '';
@@ -522,6 +554,7 @@ export function createWidget(holochart) {
       function figureChanged() {
         state.dirty = false;
         state.snapshot = undefined;
+        figureVersion++;
         update();
       }
 
@@ -560,15 +593,18 @@ export function createWidget(holochart) {
           state.dirty = true;
           state.snapshot = undefined;
         }
+        const version = figureVersion;
         // Wait for a pending render so the message reaches the chart it was meant for.
         while (running && !disposed) await new Promise((resolve) => setTimeout(resolve, 0));
         if (disposed) return;
         if (describe) return publishDescription(message.request_id);
-        if (!mounted) return;
+        if (!mounted || version !== figureVersion) return;
         try {
           const update = applyUpdate(holochart, container, message, buffers ?? []);
           lastUpdate = update.catch(() => undefined);
           await update;
+          status.hidden = true;
+          status.textContent = '';
         } catch (error) {
           status.textContent = `Holochart: ${error instanceof Error ? error.message : String(error)}`;
           status.hidden = false;
@@ -594,7 +630,7 @@ export function createWidget(holochart) {
         for (const off of unsubscribe) off();
         unsubscribe = [];
         state.views.delete(view);
-        if (state.dirty && state.views.size === 0 && chart && !chart.destroyed) {
+        if (state.dirty && state.views.size === 0 && view.current) {
           state.snapshot = snapshotOf(chart);
         }
         unwatchTheme();

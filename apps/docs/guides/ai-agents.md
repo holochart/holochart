@@ -2,6 +2,7 @@
 title: AI agents
 description: Let a language model make Holochart charts and check its own work. The docs as Markdown, JSON Schemas, the holochart CLI, the MCP server for Claude, Cursor and VS Code, and safe handling of figures a model wrote.
 status: complete
+since: 0.1.0-alpha.1
 ---
 
 # AI agents

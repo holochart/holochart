@@ -54,6 +54,8 @@ column throws, listing the columns there are; an array of the wrong length throw
 
 ## Wide-form input
 
+<Since version="0.1.0-alpha.1" />
+
 Pass a list of column names as `x` or `y` to plot those columns as series, without reshaping the
 table. For example, `hx.bar(medals, { x: 'nation', y: ['gold', 'silver', 'bronze'] })` plots
 one bar series per medal. Use `labels.value` for the combined value axis and `labels.variable`

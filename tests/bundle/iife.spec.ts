@@ -160,7 +160,6 @@ test('IIFE draws text with the shipped default font, loading only the faces it u
 }) => {
   const { errors, requests } = await servePage(page);
   await page.goto(`${ORIGIN}/`);
-  const fontFile = (face: string) => `${ORIGIN}${SCRIPT_PATH.replace(BUNDLE, `fonts/${face}`)}`;
 
   // A chart without any text loads no font.
   await page.evaluate(async () => {
@@ -214,6 +213,7 @@ test('IIFE draws text with the shipped default font, loading only the faces it u
     const canvasWidth = ctx.measureText('Quarterly revenue').width;
     const oracleWidth = hc.render.measureText('Quarterly revenue', { family, size: 100 }).width;
 
+    await hc.render.preloadTextFont({ family, weight: 'bold', characters: 'Quarterly revenue' });
     await chart.relayout({ 'title.font.weight': 'bold' });
     const bold = labels().filter((l) => l.text === 'Quarterly revenue');
     chart.destroy();
@@ -224,19 +224,22 @@ test('IIFE draws text with the shipped default font, loading only the faces it u
   expect(drawn.plain.length).toBeGreaterThan(3); // title, legend, tick labels
   expect(drawn.plain.map((l) => l.text)).toContain('Quarterly revenue');
   for (const label of drawn.plain) {
-    expect(label).toMatchObject({ font: fontFile('texgyreheros-regular.otf'), typeset: true });
+    expect(label).toMatchObject({ font: expect.stringMatching(/^holochart:font-/), typeset: true });
   }
+  expect(new Set(drawn.plain.map((label) => label.font)).size).toBe(1);
   expect(drawn.faces).toEqual(['400 normal loaded']);
   expect(drawn.oracleWidth).toBeCloseTo(drawn.canvasWidth, 3);
   expect(drawn.bold).toEqual([
-    { text: 'Quarterly revenue', font: fontFile('texgyreheros-bold.otf'), typeset: true },
+    {
+      text: 'Quarterly revenue',
+      font: expect.stringMatching(/\/fonts\/holochart-latin-bold\.otf$/),
+      typeset: true,
+    },
   ]);
+  expect(drawn.bold[0]?.font).not.toBe(drawn.plain[0]?.font);
 
-  // Only the faces used were fetched, from next to the script; nothing else left the page.
-  expect([...new Set(fontRequests(requests))].sort()).toEqual([
-    'fonts/texgyreheros-bold.otf',
-    'fonts/texgyreheros-regular.otf',
-  ]);
+  // Regular was embedded. The only requested face is the Latin subset for bold text.
+  expect(fontRequests(requests)).toEqual(['fonts/holochart-latin-bold.otf']);
   expect(requests.filter((url) => !url.startsWith(`${ORIGIN}/`))).toEqual([]);
   expect(errors).toEqual([]);
 });

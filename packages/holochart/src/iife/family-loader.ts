@@ -14,6 +14,9 @@ const loaders = {
   hier: companion<Pack>('hier', 'HolochartHier'),
   finance: companion<Pack>('finance', 'HolochartFinance'),
   express: companion<Pack>('express', 'HolochartExpress'),
+  graph: companion<Pack>('graph', 'HolochartGraph'),
+  graph3d: companion<Pack>('graph3d', 'HolochartGraph3d'),
+  map: companion<Pack>('map', 'HolochartMap'),
 };
 type Family = keyof typeof loaders;
 
@@ -51,6 +54,8 @@ export async function preload(types: readonly string[], doc = document): Promise
   await Promise.all([...needed].map((family) => loadFamily(family, doc)));
 }
 
+const OPTIONAL = /^(?:graph|map)/;
+
 /** Used before defaults, including on updates that introduce a family the chart didn't use. */
 export function loadClassicTraces(
   target: ChartRegistry,
@@ -65,7 +70,16 @@ export function loadClassicTraces(
     if (family && !target.getTrace(type)) (needed ??= new Set()).add(family);
   }
   if (!needed) return;
-  return Promise.all([...needed].map((family) => loadFamily(family, doc))).then((packs) => {
-    for (const pack of packs) registerMissing(target, pack.modules);
-  });
+  return Promise.all(
+    [...needed].map((family) =>
+      loadFamily(family, doc)
+        .then((pack) => registerMissing(target, pack.modules))
+        .catch((error: unknown) => {
+          // Hosts that inline the scripts (the notebook widget) may leave these out, and `graph3d`
+          // needs the 3D add-on: draw the figure's other traces, as for any unknown trace type.
+          if (!OPTIONAL.test(family)) throw error;
+          console.warn(`[holochart] ${String(error)}`);
+        }),
+    ),
+  ).then(() => undefined);
 }

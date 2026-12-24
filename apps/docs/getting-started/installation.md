@@ -218,6 +218,10 @@ its own quick-install command in the availability panel independently of npm.
 
 ## Smaller bundles with partial packages
 
+For most apps `@mk7s/holochart/core` with one import per chart type is enough:
+see [Choosing an import](/getting-started/choosing-an-import). The packages below also let you
+choose components and themes.
+
 Register the trace types and components you use, from packages at the same version as each other.
 `@mk7s/holochart` does this for every built-in 2D and 3D trace, component and theme.
 
@@ -320,11 +324,12 @@ For plain HTML, load the classic build from a CDN. Pin the exact version: a rang
 </html>
 ```
 
-In a build with family companions, basic charts run from the core script, which loads other trace
+In a build with family companions <Since inline version="0.1.0-alpha.1" />, basic charts run from the core script, which loads other trace
 families from the same directory when a figure needs them. To start a companion download before
 you have the figure, call `Holochart.preload(['heatmap'])`. Use `holochart-all.iife.min.js` when
-you need one standalone script, with the default fonts and geo data embedded. The smaller core
-loads its default fonts from the same place it was loaded from. For
+you need one standalone script, with the full default fonts and geo data embedded. The smaller
+core embeds the regular Latin subset and loads additional font files from beside the script as
+needed. For
 [3D scenes](/fundamentals/3d-scenes), add this script **after the main one** and before your
 chart code, from the same version. The all-in-one script already includes it.
 
@@ -333,8 +338,19 @@ chart code, from the same version. The all-in-one script already includes it.
 ```
 
 The script-tag build bundles its own three.js; use the npm packages with a bundler when your
-application needs to share three.js objects with Holochart. It does not include maps or network
-graphs.
+application needs to share three.js objects with Holochart.
+
+Maps and network graphs work too, each from its own files next to the core script:
+
+| Charts                                             | What to load                                                                       |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `graph`, `chord`, `decisiontree`                   | Nothing: the core loads `holochart-graph.iife.min.js` when a figure needs it       |
+| `graph3d`                                          | `holochart-3d.iife.min.js` after the core, which then loads the graph part itself  |
+| Tile maps such as `scattermap` and `choroplethmap` | Nothing: the core loads `holochart-map.iife.min.js`, and MapLibre from `maplibre/` |
+| `scattergeo` and `choropleth`                      | `holochart-geo.iife.min.js` after the core                                         |
+
+The on-demand graph and tile-map scripts are newer than `0.1.0-alpha.0`. The all-in-one script
+includes the geographic maps, but not network graphs or tile maps.
 
 ### Host the scripts yourself
 

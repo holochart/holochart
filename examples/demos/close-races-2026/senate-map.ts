@@ -4,9 +4,9 @@ import { runExample } from './charts.mts';
 
 /** Canonical browser example. Inputs and sources: data/SOURCES.md. */
 export const meta: ExampleMeta = {
-  title: '2026 close races: Competitive Senate races by current polling margin',
+  title: '2026 close races: Competitive Senate races by polling margin on October 28, 2026',
   description:
-    'Competitive Senate races by current polling margin. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.',
+    'Competitive Senate races by polling margin. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.',
   tags: ['demo', 'election', 'polling', 'choropleth', 'geo', 'map'],
   size: { width: 960, height: 440 },
   testTolerance: 0.004,

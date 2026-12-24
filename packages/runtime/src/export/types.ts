@@ -113,7 +113,7 @@ export interface ExportChart {
  * @experimental
  */
 export interface ExportPainter {
-  /** Paint behind the figure in ESM builds. By default painters draw over the figure. */
+  /** Paint behind the figure. By default painters draw over the figure. */
   readonly underlay?: boolean;
   /** Container CSS px, top-left origin. */
   readonly rect: Readonly<{ x: number; y: number; width: number; height: number }>;

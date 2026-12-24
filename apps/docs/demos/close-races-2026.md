@@ -1,6 +1,6 @@
 ---
 title: The closest races of 2026
-description: The tightest Senate, governor and House contests of the 2026 U.S. midterms in 34 interactive Holochart charts — polling averages, every recent poll, ratings, money, past results and a labeled polling-error illustration.
+description: The tightest Senate, governor and House contests of the 2026 U.S. midterms, as they stood six days before the vote, in 34 interactive Holochart charts — polling averages, every recent poll, ratings, money, past results and a labeled polling-error illustration.
 status: complete
 aside: false
 pageClass: hc-demo
@@ -21,10 +21,16 @@ const stats = [
 
 # Too close to call
 
-<p class="hc-verdict"><strong>Six days out, seven Senate races are inside three points.</strong>
-Nebraska, Iowa and Kansas are each separated by less than a point in the polling averages. On the
-governors' side, Nevada, Oregon, Georgia, Kansas, Texas, Nebraska and Ohio are just as tight, and
-17 House seats are rated pure toss-ups. This page puts all of them under the microscope.</p>
+::: info Archived: a snapshot from before the vote
+The data on this page is from {{ RETRIEVED }}, six days before the election of November 3, 2026.
+It is kept as it was, as an example of charting. It has no results and isn't updated. For official
+results, see [your state election office](https://www.usa.gov/election-office).
+:::
+
+<p class="hc-verdict"><strong>Six days out, seven Senate races were inside three points.</strong>
+Nebraska, Iowa and Kansas were each separated by less than a point in the polling averages. On the
+governors' side, Nevada, Oregon, Georgia, Kansas, Texas, Nebraska and Ohio were just as tight, and
+17 House seats were rated pure toss-ups. This page puts all of them under the microscope.</p>
 
 <StatTiles :items="stats" />
 
@@ -35,10 +41,10 @@ rotate, and click legend entries to isolate series.
 
 **How to read it.** Every margin is **Republican minus Democratic percentage points**, so
 Democratic leads plot to the **left** in **blue** and Republican leads to the **right** in
-**salmon**; amber marks toss-ups and the shaded band marks ±3 points. In Nebraska there is no
+**salmon**; amber marks toss-ups and the shaded band marks ±3 points. In Nebraska there was no
 Democratic nominee, so independent Dan Osborn takes the non-Republican slot and appears in green
 where he is shown individually. A poll lead inside the shaded band is well within normal polling
-error: polls describe the race today, they do not call it.
+error: polls describe a race on the day they are taken, they do not call it.
 
 **Jump to:** [Senate](#the-senate) · [Polls up close](#the-polls-up-close) ·
 [Ratings and money](#ratings-money-and-markets) · [Polling error](#what-if-the-polls-are-off) ·
@@ -51,35 +57,35 @@ error: polls describe the race today, they do not call it.
 
 ### Every competitive statewide race, ranked
 
-Senate (circles) and governor (diamonds) races with a published polling average, ordered with the
+Senate (circles) and governor (diamonds) races that had a published polling average, ordered with the
 closest at the top. Switch to one office with the toggle.
 
 <Example id="demos/close-races-2026/closest-ladder" :height="640" bare />
 
 ## The Senate
 
-Republicans hold the chamber 53–47 (counting the two independents who caucus with Democrats).
-Thirty-five seats are on the ballot, including specials in Ohio and Florida. Democrats would need
+Republicans held the chamber 53–47 (counting the two independents who caucused with Democrats).
+Thirty-five seats were on the ballot, including specials in Ohio and Florida. Democrats needed
 a net gain of four seats for an outright majority; at 50–50 the vice president breaks ties.
 
-### Where the fights are
+### Where the fights were
 
-Each competitive state is shaded by its current polling margin. Mississippi is rated competitive
-but has no polling average, so it stays gray.
+Each competitive state is shaded by its polling margin on October 28. Mississippi was rated
+competitive but had no polling average, so it stays gray.
 
 <Example id="demos/close-races-2026/senate-map" bare />
 
-### Polling averages and how much the polls disagree
+### Polling averages and how much the polls disagreed
 
 The dot is the Silver Bulletin average. The gray bar spans the lowest to highest margin among the
-eight most recent polls, a quick visual check on how settled each race looks.
+eight most recent polls, a quick visual check on how settled each race looked.
 
 <Example id="demos/close-races-2026/senate-ladder" :height="520" bare />
 
-### The undecided are still big enough to swing it
+### The undecided were still big enough to swing it
 
 Averages do not add to 100%. The gray middle is undecided or third-party support. In most of the
-closest races it is larger than the gap between the candidates.
+closest races it was larger than the gap between the candidates.
 
 <Example id="demos/close-races-2026/senate-shares" :height="520" bare />
 
@@ -111,17 +117,17 @@ ahead.
 ### Compared with the last time the seat was up
 
 Hollow circle: the seat's previous result (2020 for most, 2022 for the Ohio and Florida specials,
-2024 for Nebraska). Filled dot: today's polling average. Long connectors mark the seats where the
-picture has changed the most.
+2024 for Nebraska). Filled dot: the polling average on October 28. Long connectors mark the seats where
+the picture had changed the most.
 
 <Example id="demos/close-races-2026/senate-shift" :height="520" bare />
 
 ### Running ahead of the top of the ticket
 
 The diagonal is where a Senate race would sit if it matched the 2024 presidential result. Points
-below it are states where the Democrat or independent is polling better than Kamala Harris did
-in 2024. In Nebraska, Kansas, South Carolina, Texas and Alaska the gap is 15 points or more.
-Maine is the clear exception: Susan Collins is running well ahead of the 2024 Republican ticket.
+below it are states where the Democrat or independent was polling better than Kamala Harris did
+in 2024. In Nebraska, Kansas, South Carolina, Texas and Alaska the gap was 15 points or more.
+Maine was the clear exception: Susan Collins was running well ahead of the 2024 Republican ticket.
 
 <Example id="demos/close-races-2026/senate-split" :height="520" bare />
 
@@ -130,7 +136,7 @@ Maine is the clear exception: Susan Collins is running well ahead of the 2024 Re
 ### Three rating desks, one heatmap
 
 Cook Political Report, Sabato's Crystal Ball and Inside Elections, as of mid- to late October. Where
-they disagree by more than one step, the race is genuinely uncertain.
+they disagreed by more than one step, the race was genuinely uncertain.
 
 <Example id="demos/close-races-2026/senate-ratings" :height="520" bare />
 
@@ -142,10 +148,10 @@ dotted line 51.
 
 <Example id="demos/close-races-2026/senate-balance" :height="300" bare />
 
-### From who holds the seat to who leads now
+### From who held the seat to who led the polls
 
-Ribbon width counts races. The flow shows how many Republican-held seats are rated toss-ups and
-how many of those currently show a Democratic or independent polling lead.
+Ribbon width counts races. The flow shows how many Republican-held seats were rated
+toss-ups and how many of those showed a Democratic or independent polling lead.
 
 <Example id="demos/close-races-2026/senate-flow" bare />
 
@@ -213,9 +219,9 @@ The same draws, race by race: how often the non-Republican candidate finishes ah
 
 ## Governors
 
-Thirty-six governorships are up this year. Thirteen are rated Toss-up or Lean by Cook. Averages
+Thirty-six governorships were up in 2026. Cook rated thirteen of them Toss-up or Lean. Averages
 here are from Decision Desk HQ, except Oregon, where only an October 8 Silver Bulletin average was
-available. Alaska has no polling average and is left off the polling charts.
+available. Alaska had no polling average and is left off the polling charts.
 
 ### The map
 
@@ -223,8 +229,8 @@ available. Alaska has no polling average and is left off the polling charts.
 
 ### Polling averages and recent polls
 
-Nevada is the closest governor's race in the averages. Oregon, Georgia, Kansas, Texas, Nebraska
-and Ohio are all within three points. In Nebraska, an independent candidate polling in the
+Nevada was the closest governor's race in the averages. Oregon, Georgia, Kansas, Texas, Nebraska
+and Ohio were all within three points. In Nebraska, an independent candidate polling in the
 single digits is excluded from these shares.
 
 <Example id="demos/close-races-2026/gov-ladder" :height="480" bare />
@@ -235,9 +241,9 @@ single digits is excluded from these shares.
 
 ### Compared with 2022
 
-Ohio (won by 25 points in 2022), Iowa and Nebraska show the biggest moves toward Democrats in
+Ohio (won by 25 points in 2022), Iowa and Nebraska showed the biggest moves toward Democrats in
 the polls, followed by Florida and Texas. Kansas went the other way: Democrats won it in 2022 and
-now trail. Most of these are open seats, so the candidates differ from four years ago.
+trailed in the polls. Most of these were open seats, so the candidates differ from 2022.
 
 <Example id="demos/close-races-2026/gov-shift" :height="480" bare />
 
@@ -260,7 +266,7 @@ is the old district with the same number.
 ### Each party's path to 218
 
 Each side's Solid, Likely and Lean seats, stacked, followed by how many more seats it would need
-to reach a majority. Democrats start closer: 220 seats are at least Lean Democratic, against 198
+to reach a majority. Democrats started closer: 220 seats were at least Lean Democratic, against 198
 at least Lean Republican.
 
 <Example id="demos/close-races-2026/house-path" bare />
@@ -269,8 +275,8 @@ at least Lean Republican.
 
 Every Toss-up and Lean district with both numbers, plotted by its 2024 presidential margin and 2024
 House margin. Diamonds are Toss-ups. Only 9 of the 48 sit inside the shaded box, where both 2024
-results were within five points. Today's ratings reflect new lines, open seats and the 2026
-environment, not just the last election.
+results were within five points. The ratings reflect new lines, open seats and the 2026
+environment, not just the 2024 election.
 
 <Example id="demos/close-races-2026/house-tossups" :height="560" bare />
 
@@ -300,9 +306,9 @@ scale keeps the smallest margins visible.
 
 ### The generic ballot
 
-National polls asking which party voters want to control Congress. The Silver Bulletin average,
-sampled on the 1st and 15th of each month. Democrats have led all year, and the lead has grown
-from about 5 points in January to almost 9.
+National polls asking which party voters wanted to control Congress. The Silver Bulletin average,
+sampled on the 1st and 15th of each month. Democrats led all year, and the lead grew
+from about 5 points in January to almost 9 in late October.
 
 <Example id="demos/close-races-2026/generic-ballot" bare />
 
@@ -313,10 +319,8 @@ calendar and candidate-specific factors all sit between the national number and 
 
 ## Sources and method
 
-This page bundles an **October 28, 2026 snapshot** and does not update in your browser. Polls and
-ratings can change every day until the election; for registration, polling places and official
-results, use [your state election office](https://www.usa.gov/election-office) or
-[Vote.gov](https://vote.gov/).
+This page bundles an **October 28, 2026 snapshot** and does not update in your browser. Polls
+and ratings kept changing until the election, so this page is not the final state of any race.
 
 - **Senate polling averages:** [Silver Bulletin](https://www.natesilver.net/), as listed on each race's Wikipedia page.
   **Governor averages:** [Decision Desk HQ](https://decisiondeskhq.com/) (Oregon: Silver Bulletin).
