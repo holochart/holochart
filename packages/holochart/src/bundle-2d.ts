@@ -25,4 +25,5 @@ registerBuiltinColors();
 provideCpuPointIndexPreparer(prepareBasicPointIndex);
 
 export * from './exports-core.ts';
+export { plotSchema, validate } from './exports-validate.ts';
 export * from './exports-basic.ts';

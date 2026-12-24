@@ -32,9 +32,8 @@ trace helpers are also only here.
 
 ## The core and the types you use
 
-`@mk7s/holochart/core` has the chart functions, every component (axes, legend, annotations,
-the modebar and so on), the themes and the colorscales, but no chart type. Each type is an import
-of its own, named after its `type`, that registers it:
+`@mk7s/holochart/core` has the chart functions, axes, titles and the modebar, but no chart type.
+Each type is an import of its own, named after its `type`, that registers it:
 
 ```ts
 import { createChart } from '@mk7s/holochart/core';
@@ -66,6 +65,40 @@ createChart(el, { data: [{ type: 'pie', values: [1, 2] }] }); // Type error: no 
 
 If your app has no type import yet, figures of the core accept every built-in type.
 
+### What loads when a figure uses it
+
+The other components (legend, colorbar, annotations, shapes, images, menus, sliders and range
+controls), the [themes](/fundamentals/styling-themes) and the named color scales are part of the core too,
+but they are not in the first download. A chart fetches the ones its figure uses, then draws.
+`chart.ready` and the promises of updates wait for them, so your code stays the same. A line chart
+with one trace fetches none of them; a second trace brings the legend.
+
+To fetch them ahead, for example before a page goes offline, call `preload`:
+
+```ts
+import { preload } from '@mk7s/holochart/core';
+
+await preload(['legend', 'themes']); // or preload() for all of them
+```
+
+Functions that look a name up right away, such as `getColorscale('Thermal')`, find it after
+`preload(['colors'])` or once a chart has used one.
+
+### Checking figures
+
+`validate` and `plotSchema` have an entry of their own, because a check needs every component:
+
+```ts
+import { registry } from '@mk7s/holochart/core';
+import '@mk7s/holochart/scatter';
+import { validate } from '@mk7s/holochart/validate';
+
+const issues = validate([{ type: 'scatter', y: [1, 3, 2] }], {}, registry.core);
+```
+
+It checks against the chart types your app imports. Leave it out of the page your users load: its
+import brings every component and theme.
+
 ### The types
 
 | Family                | Imports, after `@mk7s/holochart/`                                                                  |
@@ -94,20 +127,21 @@ and is the same for all of them.
 
 | Import               | Size   |
 | -------------------- | ------ |
-| `@mk7s/holochart`    | 516 kB |
-| `core` alone         | 197 kB |
-| `core` + `pie`       | 213 kB |
-| `core` + `bar`       | 217 kB |
-| `core` + `treemap`   | 226 kB |
-| `core` + `scatter`   | 226 kB |
-| `core` + `scatter3d` | 248 kB |
-| `core` + `heatmap`   | 255 kB |
+| `@mk7s/holochart`    | 517 kB |
+| `core` alone         | 161 kB |
+| `core` + `pie`       | 177 kB |
+| `core` + `bar`       | 181 kB |
+| `core` + `treemap`   | 190 kB |
+| `core` + `scatter`   | 190 kB |
+| `core` + `scatter3d` | 212 kB |
+| `core` + `heatmap`   | 220 kB |
 
 Types share code, so a second type usually adds less than its row suggests. Parts that most charts
-don't need, such as image export, load later on demand in every setup.
+don't need, such as image export, load later on demand in every setup. With the core, a legend adds
+about 19 kB when a chart first shows one.
 
 ## Going further with partial packages
 
-The core always includes every component and theme. To leave some out, register modules yourself
+To choose every component and theme yourself, or to load none on demand, register the modules
 from `@mk7s/holochart-runtime`, `@mk7s/holochart-components` and the trace packages; see
 [Smaller bundles with partial packages](/getting-started/installation#smaller-bundles-with-partial-packages).

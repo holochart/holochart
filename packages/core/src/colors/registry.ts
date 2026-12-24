@@ -18,7 +18,7 @@
  * 100+ colorscales.
  */
 import { evenStops, PLOTLYJS_COLORSCALES, type ColorscaleStops } from './plotlyjs.ts';
-import { Safe } from './data/qualitative.ts';
+import { Safe } from './data/safe.ts';
 
 export type { ColorscaleStops } from './plotlyjs.ts';
 

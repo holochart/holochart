@@ -180,6 +180,7 @@ const SUBPATHS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     map: 'dist/map.d.ts',
     plotly: 'dist/plotly.d.ts',
     share: 'dist/share.d.ts',
+    validate: 'dist/validate.d.ts',
   },
 };
 

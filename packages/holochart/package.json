@@ -25,6 +25,7 @@
     "./src/decisiontree.ts",
     "./src/distributions.ts",
     "./src/plotly.ts",
+    "./src/validate.ts",
     "./src/bundle-2d.ts",
     "./src/iife.ts",
     "./src/iife-all.ts",
@@ -48,6 +49,7 @@
     "./dist/decisiontree.js",
     "./dist/distributions.js",
     "./dist/plotly.js",
+    "./dist/validate.js",
     "./dist/holochart.iife.min.js",
     "./dist/holochart-all.iife.min.js",
     "./dist/holochart-stats.iife.min.js",
@@ -133,6 +135,12 @@
       "types": "./dist/plotly.d.ts",
       "import": "./dist/plotly.js",
       "default": "./dist/plotly.js"
+    },
+    "./validate": {
+      "source": "./src/validate.ts",
+      "types": "./dist/validate.d.ts",
+      "import": "./dist/validate.js",
+      "default": "./dist/validate.js"
     },
     "./core": {
       "source": "./src/core.ts",
@@ -475,6 +483,11 @@
         "types": "./dist/plotly.d.ts",
         "import": "./dist/plotly.js",
         "default": "./dist/plotly.js"
+      },
+      "./validate": {
+        "types": "./dist/validate.d.ts",
+        "import": "./dist/validate.js",
+        "default": "./dist/validate.js"
       },
       "./core": {
         "types": "./dist/core.d.ts",

@@ -385,7 +385,6 @@ import { planUpdate } from '@mk7s/holochart-core';
 import { plotlyClassicTemplate } from '@mk7s/holochart-core';
 import { PLOTLYJS_COLORSCALES } from '@mk7s/holochart-core';
 import { PlotSchema } from '@mk7s/holochart-core';
-import { plotSchema } from '@mk7s/holochart-core';
 import { PointerEventData } from '@mk7s/holochart-runtime';
 import { PointIndexPreparer } from '@mk7s/holochart-render';
 import { PointStyleFunction } from '@mk7s/holochart-core';
@@ -542,7 +541,6 @@ import { TypedArraySpec } from '@mk7s/holochart-core';
 import { unhover } from '@mk7s/holochart-runtime';
 import { updatemenusComponent } from '@mk7s/holochart-components';
 import { VAL_TYPES } from '@mk7s/holochart-core';
-import { validate } from '@mk7s/holochart-core';
 import { ValidateOptions } from '@mk7s/holochart-core';
 import { ValidationError } from '@mk7s/holochart-core';
 import { ValType } from '@mk7s/holochart-core';
@@ -811,6 +809,11 @@ export type CoreFigure = FigureInput<CoreData, Layout>;
 
 // @experimental
 export type CoreFrame = FrameInput<CoreData>;
+
+// Warning: (ae-forgotten-export) The symbol "PARTS" needs to be exported by the entry point core.d.ts
+//
+// @experimental
+export type CorePart = keyof typeof PARTS;
 
 export { CoreTraceModule }
 
@@ -2621,6 +2624,22 @@ export { parseDate }
 
 export { parseSelectionPath }
 
+// @experimental (undocumented)
+const PARTS: {
+    legend: (registry: ChartRegistry, name: string) => Promise<void>;
+    colorbar: (registry: ChartRegistry, name: string) => Promise<void>;
+    images: (registry: ChartRegistry, name: string) => Promise<void>;
+    shapes: (registry: ChartRegistry, name: string) => Promise<void>;
+    annotations: (registry: ChartRegistry, name: string) => Promise<void>;
+    selections: (registry: ChartRegistry, name: string) => Promise<void>;
+    rangeslider: (registry: ChartRegistry, name: string) => Promise<void>;
+    rangeselector: (registry: ChartRegistry, name: string) => Promise<void>;
+    updatemenus: (registry: ChartRegistry, name: string) => Promise<void>;
+    sliders: (registry: ChartRegistry, name: string) => Promise<void>;
+    themes: (registry: ChartRegistry) => Promise<void>;
+    colors: () => Promise<void>;
+};
+
 export { PatchOp }
 
 export { PerPoint }
@@ -2657,8 +2676,6 @@ export { PLOTLYJS_COLORSCALES }
 
 export { PlotSchema }
 
-export { plotSchema }
-
 export { PointerEventData }
 
 export { PointIndexPreparer }
@@ -2668,6 +2685,9 @@ export { PointStyleFunction }
 export { polygonContains }
 
 export { positionToLinear }
+
+// @experimental
+export function preload(parts?: readonly CorePart[]): Promise<void>;
 
 export { prependTraces }
 
@@ -3073,8 +3093,6 @@ export const update: (el: HTMLElement, traceUpdate?: AttributeUpdate, layoutUpda
 export { updatemenusComponent }
 
 export { VAL_TYPES }
-
-export { validate }
 
 export { ValidateOptions }
 

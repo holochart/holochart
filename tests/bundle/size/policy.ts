@@ -2076,6 +2076,22 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     cause:
       'SPLIT-6 loads the modebar and annotation views on demand, which takes them out of /core too. Measured 235.84 to 226.31 kB.',
   },
+  {
+    id: 'subpath-core',
+    from: '199 kB',
+    to: '163 kB',
+    date: '2026-12-24',
+    cause:
+      'SPLIT-4 loads every component but the axes, titles and modebar, the themes and the named color scales when a figure uses them. Measured 196.78 to 160.82 kB.',
+  },
+  {
+    id: 'subpath-scatter',
+    from: '228.5 kB',
+    to: '192.5 kB',
+    date: '2026-12-24',
+    cause:
+      'SPLIT-4 loads every component but the axes, titles and modebar, the themes and the named color scales when a figure uses them. Measured 226.30 to 190.34 kB.',
+  },
 ];
 
 /** Fewest characters a cause can have and still say what grew. */

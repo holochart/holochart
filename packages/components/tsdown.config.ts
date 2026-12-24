@@ -17,13 +17,36 @@ const LAZY_ONLY = /[\\/]src[\\/]updatemenus[\\/]commands\.ts$/;
 const SHARED_VIEW = /[\\/]src[\\/](modebar|annotations)[\\/](icons|layout)\.ts$/;
 
 /**
- * The DOM helpers every on-demand control shares (0.5 kB) stay with the loader of those controls,
- * which the package entry always imports. In a chunk of their own they would be one more request
- * for each figure with a control.
+ * Modules with a chunk of their own: the views loaded on first use and what only they import.
+ * Rolldown splits these at the dynamic imports.
+ */
+const ON_DEMAND =
+  /[\\/](?:view|events|edit|edit-controls|legend-keys|legend-scroll|share-menu|slide-controls|slide-clipboard|plot-clipboard|plot-export-status|[\w-]+-loader|commands|step|rangeselector|actions|shape-actions|buttons|icons|toggle|hit|annotations[\\/]layout|(?:rangeslider|selections)[\\/]geometry)\.ts$/;
+
+/**
+ * One chunk per component folder, so an app that registers some components doesn't download the
+ * others, and a component loaded on demand (`@mk7s/holochart/core`) stays out of the first
+ * download: bundlers place whole modules, and a single `index.js` would put every component in the
+ * chunk of the first one used.
+ *
+ * - The DOM helpers every on-demand control shares (0.5 kB) stay with the loader of those controls.
+ *   In a chunk of their own they would be one more request for each figure with a control.
+ * - `shared/layers.ts` and `shared/placement.ts` serve the components drawn in the plot area and
+ *   the boxes around it, which the axes and titles don't need.
  */
 const codeSplitting = {
   includeDependenciesRecursively: false,
-  groups: [{ name: 'lazy-view', test: /[\\/]src[\\/]shared[\\/](?:lazy-view|dom)\.ts$/ }],
+  groups: [
+    { name: 'lazy-view', test: /[\\/]src[\\/]shared[\\/](?:lazy-view|dom)\.ts$/, priority: 2 },
+    { name: 'placed', test: /[\\/]src[\\/]shared[\\/](?:layers|placement)\.ts$/, priority: 2 },
+    {
+      name: (id: string): string | null =>
+        ON_DEMAND.test(id)
+          ? null
+          : (/[\\/]components[\\/]src[\\/]([a-z]+)[\\/][\w-]+\.ts$/.exec(id)?.[1] ?? null),
+      priority: 1,
+    },
+  ],
 };
 
 /**
