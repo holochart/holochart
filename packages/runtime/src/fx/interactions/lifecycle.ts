@@ -95,12 +95,11 @@ export function onFrame(state: InteractionState): void {
     state.dragPending = false;
     dragFrame(state);
   }
-  if (state.hoverPending) {
+  if (state.hoverPending && !state.drag) {
     state.hoverPending = false;
     const force = state.hoverForce;
     state.hoverForce = false;
-    if (state.pointerInside && !state.drag && !state.pinch)
-      hoverAt(state, state.px, state.py, force);
+    if (state.pointerInside && !state.pinch) hoverAt(state, state.px, state.py, force);
   }
 }
 
@@ -115,10 +114,10 @@ export function component(
   ev.x = state.sx;
   ev.y = state.sy;
   ev.button = e?.button ?? 0;
-  ev.shiftKey = e?.shiftKey ?? false;
-  ev.altKey = e?.altKey ?? false;
-  ev.ctrlKey = e?.ctrlKey ?? false;
-  ev.metaKey = e?.metaKey ?? false;
+  ev.shiftKey = !!e?.shiftKey;
+  ev.altKey = !!e?.altKey;
+  ev.ctrlKey = !!e?.ctrlKey;
+  ev.metaKey = !!e?.metaKey;
   ev.native = e;
   ev.cursor = undefined;
   return state.host.dispatch(ev, only);
@@ -163,12 +162,7 @@ export function cursorFor(
   if (!zone || s.dragmode === false) return '';
   if (zone === 'plot') {
     if (s.dragmode === 'pan') return 'move';
-    return s.dragmode === 'zoom' ||
-      s.dragmode === 'select' ||
-      s.dragmode === 'lasso' ||
-      isDrawDragmode(s.dragmode)
-      ? 'crosshair'
-      : '';
+    return s.dragmode === 'orbit' || s.dragmode === 'turntable' ? '' : 'crosshair';
   }
   if (zone.endsWith('middle')) return 'move';
   return zone.startsWith('x') ? 'ew-resize' : 'ns-resize';
