@@ -148,11 +148,10 @@ function trySplice(
   writeLineSentinel(probe, undefined);
   if (probe.at > b.capacity) return false;
 
-  const out = { source: b.source, points: b.points };
   for (let j = rNew + 1; j < newN; j++) {
-    writeLinePoint(tail, out, j + newBase, x[j]!, y[j]!, 0, connect, origin);
+    writeLinePoint(tail, b, j + newBase, x[j]!, y[j]!, 0, connect, origin);
   }
-  writeLineSentinel(tail, out);
+  writeLineSentinel(tail, b);
   const end = tail.at;
   b.source.set(scratch.source.subarray(0, headCount), head);
   b.points.set(scratch.points.subarray(0, headCount * 4), head * 4);
@@ -165,18 +164,22 @@ function trySplice(
   layout.sourceBase = newBase;
 
   // One color (a uniform) and one width: fill the widths of the rewritten vertices only.
-  const headView = { vertexCount: headCount, source: source.subarray(head), sourceBase: newBase };
-  const tailView = {
-    vertexCount: end - u - 1,
-    source: source.subarray(u + 1),
-    sourceBase: newBase,
-  };
-  fillLineWidths(headView, data.width, b.widths.subarray(head));
-  fillLineWidths(tailView, data.width, b.widths.subarray(u + 1));
-  for (const buffer of [b.pointsBuffer, b.widthBuffer]) {
-    buffer.clearUpdateRanges();
-    addRange(buffer, head, headCount);
-    addRange(buffer, u + 1, end - u - 1);
+  const buffers = [b.pointsBuffer, b.widthBuffer];
+  for (const [start, count] of [
+    [head, headCount],
+    [u + 1, end - u - 1],
+  ] as const) {
+    const view = { vertexCount: count, source: source.subarray(start), sourceBase: newBase };
+    fillLineWidths(view, data.width, b.widths.subarray(start));
+    for (const buffer of buffers) addRange(buffer, start, count);
+  }
+  for (const buffer of buffers) {
+    // The ranges of earlier splices stay, as they may not be drawn yet. When there are many (a
+    // chart scrolled out of view draws no frames), upload the live stream instead.
+    if (buffer.updateRanges.length > 64) {
+      buffer.clearUpdateRanges();
+      addRange(buffer, head, end - head);
+    }
     buffer.needsUpdate = true;
   }
   line['bind'](b, head);

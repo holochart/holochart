@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
+import { PNG } from 'pngjs';
 import type { Chart } from '../../packages/runtime/src/chart.ts';
 import { openInteraction } from './helpers.ts';
 
@@ -43,4 +44,58 @@ test('a stream draws both followed ranges together and can refresh the accessibl
   expect(result.updated).not.toBe(result.before);
   expect(result.trace).toContain('4 points');
   expect(result.updated).toContain('4 points');
+});
+
+test('a line streamed while its chart is out of view is whole when it returns (PERF-7)', async ({
+  page,
+}) => {
+  await openInteraction(page, '_dev/interaction-scatter');
+  await page.mouse.move(0, 0);
+  await page.evaluate(async () => {
+    const { chart } = (window as unknown as { __interaction: { chart: Chart } }).__interaction;
+    const points = (from: number, n: number) => ({
+      x: Array.from({ length: n }, (_, i) => from + i),
+      y: Array.from({ length: n }, (_, i) => ((from + i) % 3) + 1),
+    });
+    const append = (from: number, n: number) => {
+      const { x, y } = points(from, n);
+      return chart.extendTraces({ x: [x], y: [y] }, [0]);
+    };
+    await chart.react({
+      data: [{ type: 'scatter', mode: 'lines', line: { width: 4 }, ...points(0, 20) }],
+      layout: { xaxis: { range: [0, 60] }, yaxis: { range: [0, 4] } },
+    });
+    // The first appends load the streaming code and grow the buffers.
+    for (let from = 20; from < 26; from += 2) await append(from, 2);
+    // A chart far out of view draws no frames.
+    const { style } = chart.element;
+    style.transform = 'translateY(5000px)';
+    const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+    await wait(300);
+    let frames = 0;
+    const off = chart.three.root.on('afterrender', () => void frames++);
+    for (let from = 26; from < 56; from += 5) await append(from, 5);
+    if (frames > 0) throw new Error('The chart drew while it was out of view');
+    style.transform = '';
+    while (frames === 0) await wait(20);
+    off();
+    chart.three.root.canvas.dataset['streamTest'] = 'chart';
+  });
+  const canvas = page.locator('canvas[data-stream-test="chart"]');
+  const streamed = PNG.sync.read(await canvas.screenshot());
+  await page.evaluate(async () => {
+    const { chart } = (window as unknown as { __interaction: { chart: Chart } }).__interaction;
+    const { x, y, ...trace } = chart.data[0] as unknown as Record<'x' | 'y', ArrayLike<number>>;
+    // New arrays: the whole line is built and uploaded again.
+    await chart.react({
+      data: [{ ...trace, type: 'scatter', x: Array.from(x), y: Array.from(y) }],
+      layout: chart.layout,
+    });
+  });
+  const redrawn = PNG.sync.read(await canvas.screenshot());
+  let different = 0;
+  for (let i = 0; i < redrawn.data.length; i += 4) {
+    if (Math.abs(redrawn.data[i]! - streamed.data[i]!) > 32) different++;
+  }
+  expect(different).toBe(0);
 });

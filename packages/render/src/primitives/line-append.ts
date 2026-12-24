@@ -2,7 +2,7 @@
  * Appending whole polylines to a {@link LinePrimitive} (price bars streaming in): only the new
  * polylines are built and uploaded.
  *
- * `LinePrimitive.splice` streams a single polyline with one style; this is for many separate ones
+ * `spliceLine` streams a single polyline with one style; this is for many separate ones
  * (`starts`) with per-point colors and widths. It is a function next to the class, reading its
  * private state, so that charts which never append polylines don't ship it.
  */

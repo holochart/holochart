@@ -320,17 +320,13 @@ export class LinePrimitive implements Primitive<LineData> {
     const capacity = count + room;
     const reuse = !fresh && b.capacity >= capacity && b.capacity <= 2 * capacity + 64;
     const offset = bias < 0 ? (reuse ? b.capacity : capacity) - count : 0;
-    const layout = buildLineLayout(
-      this.data,
-      reuse ? { source: b.source, points: b.points } : undefined,
-      {
-        origin: originInView(computeOrigin(x, y, z), this.transform),
-        count,
-        offset,
-        sourceBase,
-        capacity,
-      },
-    );
+    const layout = buildLineLayout(this.data, reuse ? b : undefined, {
+      origin: originInView(computeOrigin(x, y, z), this.transform),
+      count,
+      offset,
+      sourceBase,
+      capacity,
+    });
     const buffers = reuse ? b : this.reallocate(layout);
     this.layout = layout;
     const view = streamView(layout);
@@ -339,8 +335,11 @@ export class LinePrimitive implements Primitive<LineData> {
       markRange(buffers.colorBuffer!, layout.head, layout.vertexCount);
     }
     fillLineWidths(view, this.data.width, buffers.widths.subarray(layout.head));
-    for (const buffer of [buffers.pointsBuffer, buffers.widthBuffer]) {
-      markRange(buffer, layout.head, layout.vertexCount);
+    // New buffers are uploaded whole; a range would only be uploaded again with the next splice.
+    if (reuse) {
+      for (const buffer of [b.pointsBuffer, b.widthBuffer]) {
+        markRange(buffer, layout.head, layout.vertexCount);
+      }
     }
     this.bind(buffers, layout.head);
     buffers.geometry.instanceCount = layout.instanceCount;
