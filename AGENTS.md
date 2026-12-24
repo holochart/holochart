@@ -65,6 +65,7 @@ What triggers what, if you'd rather pick by hand (full list:
 | `packages/holochart` entries or the IIFE                      | `pnpm test:bundle`                                                 |
 | `package.json` of a published package                         | `pnpm lint:package`, `pnpm test:package`                           |
 | The attribute schema                                          | `pnpm --filter @mk7s/holochart-schema-gen gen`, `pnpm lint:config` |
+| The schema, colorscales or marker symbols                     | `pnpm --filter @mk7s/holochart-docs gen:compat`, `gen:galleries`   |
 | Docs pages                                                    | `pnpm --filter @mk7s/holochart-docs lint:pages`                    |
 | `packages/holochart-py`                                       | `pytest` in that package (see its `AGENTS.md`)                     |
 | Everything, before a PR                                       | `pnpm format:check` too: CI runs it                                |
