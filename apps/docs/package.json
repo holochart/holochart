@@ -12,6 +12,7 @@
     "gen:sources": "node ../../tools/gallery-gen/src/export-sources.ts",
     "gen:notebooks": "python3 ../../examples/notebooks/generate.py",
     "gen:quickstarts": "node scripts/gen-quickstarts.ts",
+    "gen:release": "node scripts/gen-versions.ts && pnpm run gen:quickstarts && node scripts/gen-agent-rules.ts",
     "gen:changelog": "node scripts/gen-changelog.ts",
     "gen:api": "node --conditions=source scripts/gen-api.ts",
     "predev": "pnpm run gen",

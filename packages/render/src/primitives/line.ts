@@ -417,11 +417,10 @@ export class LinePrimitive implements Primitive<LineData> {
     writeLineSentinel(probe, undefined);
     if (probe.at > b.capacity) return false;
 
-    const out = { source: b.source, points: b.points };
     for (let j = rNew + 1; j < newN; j++) {
-      writeLinePoint(tail, out, j + newBase, x[j]!, y[j]!, 0, connect, origin);
+      writeLinePoint(tail, b, j + newBase, x[j]!, y[j]!, 0, connect, origin);
     }
-    writeLineSentinel(tail, out);
+    writeLineSentinel(tail, b);
     const end = tail.at;
     b.source.set(scratch.source.subarray(0, headCount), head);
     b.points.set(scratch.points.subarray(0, headCount * 4), head * 4);
@@ -434,18 +433,19 @@ export class LinePrimitive implements Primitive<LineData> {
     layout.sourceBase = newBase;
 
     // One color (a uniform) and one width: fill the widths of the rewritten vertices only.
-    const headView = { vertexCount: headCount, source: source.subarray(head), sourceBase: newBase };
-    const tailView = {
-      vertexCount: end - u - 1,
-      source: source.subarray(u + 1),
-      sourceBase: newBase,
-    };
-    fillLineWidths(headView, data.width, b.widths.subarray(head));
-    fillLineWidths(tailView, data.width, b.widths.subarray(u + 1));
-    for (const buffer of [b.pointsBuffer, b.widthBuffer]) {
-      buffer.clearUpdateRanges();
-      addRange(buffer, head, headCount);
-      addRange(buffer, u + 1, end - u - 1);
+    const buffers = [b.pointsBuffer, b.widthBuffer];
+    for (const [start, count] of [
+      [head, headCount],
+      [u + 1, end - u - 1],
+    ] as const) {
+      const view = { vertexCount: count, source: source.subarray(start), sourceBase: newBase };
+      fillLineWidths(view, data.width, b.widths.subarray(start));
+      for (const buffer of buffers) addRange(buffer, start, count);
+    }
+    for (const buffer of buffers) {
+      // The ranges of earlier splices stay, as they may not be drawn yet. When there are many (a
+      // chart scrolled out of view draws no frames), upload the live stream instead.
+      if (buffer.updateRanges.length > 64) markRange(buffer, head, end - head);
       buffer.needsUpdate = true;
     }
     this.bind(b, head);
@@ -470,11 +470,12 @@ export class LinePrimitive implements Primitive<LineData> {
     const capacity = count + room;
     const reuse = !fresh && b.capacity >= capacity && b.capacity <= 2 * capacity + 64;
     const offset = bias < 0 ? (reuse ? b.capacity : capacity) - count : 0;
-    const layout = buildLineLayout(
-      this.data,
-      reuse ? { source: b.source, points: b.points } : undefined,
-      { count, offset, sourceBase, capacity },
-    );
+    const layout = buildLineLayout(this.data, reuse ? b : undefined, {
+      count,
+      offset,
+      sourceBase,
+      capacity,
+    });
     const buffers = reuse ? b : this.reallocate(layout);
     this.layout = layout;
     const view = streamView(layout);
@@ -483,8 +484,11 @@ export class LinePrimitive implements Primitive<LineData> {
       markRange(buffers.colorBuffer!, layout.head, layout.vertexCount);
     }
     fillLineWidths(view, this.data.width, buffers.widths.subarray(layout.head));
-    for (const buffer of [buffers.pointsBuffer, buffers.widthBuffer]) {
-      markRange(buffer, layout.head, layout.vertexCount);
+    // New buffers are uploaded whole; a range would only be uploaded again with the next splice.
+    if (reuse) {
+      for (const buffer of [b.pointsBuffer, b.widthBuffer]) {
+        markRange(buffer, layout.head, layout.vertexCount);
+      }
     }
     this.bind(buffers, layout.head);
     buffers.geometry.instanceCount = layout.instanceCount;

@@ -7,6 +7,8 @@
  * - only embeds examples that exist (`<Example id="…" />` → `examples/<id>.ts`).
  * - only marks features with versions that exist or are still to come (`since: 0.1.0-alpha.1` in
  *   frontmatter for a page, `<Since version="0.1.0-alpha.1" />` under a heading for a section).
+ * - pins the versions of `.vitepress/release-state.ts` in install commands and CDN URLs
+ *   (`gen-versions.ts` corrects them; it also covers the README and other files outside the docs).
  * - never embeds an internal example (`_dev/…`, `_spikes/…`): those are fixtures of the test
  *   suites, kept out of the published docs and the gallery.
  *
@@ -27,6 +29,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import type { DefaultTheme } from 'vitepress';
 import { compareVersionsDesc, parseVersion } from '../.vitepress/versions.ts';
+import { stalePins } from './gen-versions.ts';
 import { buildSidebar, nav } from '../.vitepress/sidebar.ts';
 import { NOTES } from '../.vitepress/notes.ts';
 import { reviewedDate } from '../.vitepress/reviewed.ts';
@@ -372,6 +375,18 @@ async function main(): Promise<void> {
     counts[status] = (counts[status] ?? 0) + 1;
     if (isChartPage(file)) chartPages++;
     findings.push(...lintPage(page, known), ...lintSince(page, versions));
+  }
+
+  if (!values.root) {
+    for (const pin of await stalePins()) {
+      findings.push({
+        file: pin.file,
+        level: 'error',
+        message:
+          `line ${pin.line} pins ${pin.found}, but release-state.ts has ${pin.expected}; run ` +
+          '`pnpm --filter @mk7s/holochart-docs gen:release`.',
+      });
+    }
   }
 
   const strict = values.strict === true;
