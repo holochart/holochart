@@ -46,23 +46,23 @@ without a link are planned and not built yet.
 
 ## Statistical
 
-| Chart                                                            | Trace type(s)                                   | Milestone |
-| ---------------------------------------------------------------- | ----------------------------------------------- | --------- |
-| [Histogram](/charts/statistical/histogram)                       | `histogram`                                     | M3        |
-| [2D Histogram](/charts/statistical/histogram2d)                  | `histogram2d`                                   | M3        |
-| [Density Contour](/charts/statistical/histogram2d-contour)       | `histogram2dcontour`                            | M3        |
-| [Box](/charts/statistical/box)                                   | `box`                                           | M3        |
-| [Violin](/charts/statistical/violin)                             | `violin`                                        | M3        |
-| [Strip](/charts/statistical/strip)                               | `box` (points only, with a helper)              | M3        |
-| [ECDF](/express/statistics#ecdf)                                 | `scatter` (Express `hx.ecdf`)                   | M3        |
-| [Distplot](/express/statistics#distplot)                         | `histogram`, `scatter` (`ff.distplot`)          | M3        |
-| [Marginals](/express/statistics#marginals)                       | `histogram`, `box`, `violin` on linked subplots | M3        |
-| [SPLOM](/charts/statistical/splom)                               | `splom`                                         | M3        |
-| [Parallel Coordinates](/charts/statistical/parallel-coordinates) | `parcoords`                                     | M3        |
-| [Parallel Categories](/charts/statistical/parallel-categories)   | `parcats`                                       | M3        |
-| [Ridgeline](/charts/statistical/ridgeline)                       | `ridgeline` (`@mk7s/holochart/distributions`)   | V3-C2     |
-| [Horizon](/charts/statistical/horizon)                           | `horizon` (`@mk7s/holochart/distributions`)     | V3-C2     |
-| [Beeswarm](/charts/statistical/beeswarm)                         | `beeswarm` (`@mk7s/holochart/distributions`)    | V3-C2     |
+| Chart                                                            | Trace type(s)                                                                          | Milestone |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------- | --------- |
+| [Histogram](/charts/statistical/histogram)                       | `histogram`                                                                            | M3        |
+| [2D Histogram](/charts/statistical/histogram2d)                  | `histogram2d`                                                                          | M3        |
+| [Density Contour](/charts/statistical/histogram2d-contour)       | `histogram2dcontour`                                                                   | M3        |
+| [Box](/charts/statistical/box)                                   | `box`                                                                                  | M3        |
+| [Violin](/charts/statistical/violin)                             | `violin`                                                                               | M3        |
+| [Strip](/charts/statistical/strip)                               | `box` (points only, with a helper)                                                     | M3        |
+| [ECDF](/express/statistics#ecdf)                                 | `scatter` (Express `hx.ecdf`)                                                          | M3        |
+| [Distplot](/express/statistics#distplot)                         | `histogram`, `scatter` (`ff.distplot`)                                                 | M3        |
+| [Marginals](/express/statistics#marginals)                       | `histogram`, `box`, `violin` on linked subplots                                        | M3        |
+| [SPLOM](/charts/statistical/splom)                               | `splom`                                                                                | M3        |
+| [Parallel Coordinates](/charts/statistical/parallel-coordinates) | `parcoords`                                                                            | M3        |
+| [Parallel Categories](/charts/statistical/parallel-categories)   | `parcats`                                                                              | M3        |
+| [Ridgeline](/charts/statistical/ridgeline)                       | `ridgeline` (`@mk7s/holochart/distributions`) <Since inline version="0.1.0-alpha.1" /> | V3-C2     |
+| [Horizon](/charts/statistical/horizon)                           | `horizon` (`@mk7s/holochart/distributions`) <Since inline version="0.1.0-alpha.1" />   | V3-C2     |
+| [Beeswarm](/charts/statistical/beeswarm)                         | `beeswarm` (`@mk7s/holochart/distributions`) <Since inline version="0.1.0-alpha.1" />  | V3-C2     |
 
 ## Scientific
 

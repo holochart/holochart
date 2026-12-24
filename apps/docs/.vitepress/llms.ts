@@ -18,6 +18,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { buildAgentRules } from './agent-rules.ts';
+import { sinceLabel, unpublishedDocs } from './release-state.ts';
 import { buildSidebar } from './sidebar.ts';
 import { NOTES } from './notes.ts';
 
@@ -128,6 +129,8 @@ export interface DocsPage {
   readonly title: string;
   readonly description: string;
   readonly status: string | undefined;
+  /** The version the page's feature first ships in. */
+  readonly since: string | undefined;
   readonly body: string;
 }
 
@@ -206,6 +209,7 @@ export function readPages(docsRoot: string): DocsPage[] {
         title: data['title'] || heading || route,
         description: data['description'] ?? '',
         status: data['status'],
+        since: data['since'],
         body,
       };
     });
@@ -357,6 +361,12 @@ function convertProse(text: string, ctx: ConvertContext): string {
     `Notebooks: ${markdownUrl(ctx.options, '/python/notebooks/')}`,
   );
 
+  out = out.replace(/<Since\b([^>]*?)\/>/g, (_m, attrs: string) => {
+    const label = sinceLabel(attr(attrs, 'version') ?? '');
+    if (!label) return '';
+    return /(?:^|\s)inline\b/.test(attrs) ? `(${label.replace(/\.$/, '')})` : `*${label}*`;
+  });
+
   // Every other component: drop self-closing ones, unwrap paired ones.
   out = out.replace(/<([A-Z][A-Za-z0-9]*)\b[^>]*\/>/g, '');
   out = out.replace(/<\/?([A-Z][A-Za-z0-9]*)\b[^>]*>/g, '');
@@ -487,6 +497,8 @@ export function pageMarkdown(page: DocsPage, ctx: ConvertContext): string {
     body = body.replace(h1, '').trim();
   }
   if (page.description) header.push(`> ${page.description}`, '');
+  const since = page.since && sinceLabel(page.since);
+  if (since) header.push(`*${since}*`, '');
   header.push(`Source: ${siteUrl(ctx.options, page.route)}`, '');
   return `${header.join('\n')}\n${body}\n`;
 }
@@ -523,10 +535,24 @@ const INDEX_SECTIONS: readonly { title: string; prefix: string; optional?: boole
   { title: 'Extending Holochart', prefix: 'extending/', optional: true },
 ];
 
+/** Tells agents that some pages describe features the install command doesn't give them yet. */
+function releaseNote(options: LlmsOptions): string {
+  const file = path.join(options.docsRoot, '.vitepress/generated/changelog.md');
+  const ahead = existsSync(file) ? unpublishedDocs(readFileSync(file, 'utf8')) : undefined;
+  if (!ahead) return '';
+  return (
+    `These docs describe the next release. The published version is ${ahead.published}; pages and ` +
+    `sections about features it lacks say which version ships them. Changes since it: ` +
+    markdownUrl(options, `/changelog${ahead.anchor}`)
+  );
+}
+
 function buildIndex(options: LlmsOptions, pages: readonly DocsPage[]): string {
   const curatedFile = path.join(options.docsRoot, '.vitepress/llms-index.md');
   const curated = readFileSync(curatedFile, 'utf8')
     .replaceAll('{{site}}', `${options.origin}${options.base}`)
+    .replace('{{release}}', releaseNote(options))
+    .replace(/\n{3,}/g, '\n\n')
     .trim();
   const rank = sidebarOrder(options.docsRoot);
   const parts = [curated, ''];

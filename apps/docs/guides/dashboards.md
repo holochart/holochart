@@ -136,6 +136,8 @@ created.
 
 ## Charts out of view
 
+<Since version="0.1.0-alpha.1" />
+
 A chart that is scrolled out of view draws nothing. This is `config.offscreen`, on by default:
 
 | Value                 | Behavior                                                                                                    |
@@ -167,6 +169,8 @@ A chart holds its context, or its place on the shared renderer, until it is dest
 unmount hook. A chart that is removed from the DOM without it keeps its context alive.
 
 ## Link separate charts
+
+<Since version="0.1.0-alpha.1" />
 
 Use `linkCharts` from `@mk7s/holochart/link` after the charts are ready. It shares pointer hover
 along x, settled x-axis ranges and selection by `ids` by default. Use `hover: 'y'` for a vertical

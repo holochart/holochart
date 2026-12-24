@@ -177,6 +177,8 @@ show them.
 
 ## Presentation rendering: `layout.effects`
 
+<Since version="0.1.0-alpha.1" />
+
 `layout.effects` (a Holochart extension) makes a 3D chart look finished for a slide or a report.
 It is off by default:
 

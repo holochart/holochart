@@ -48,6 +48,30 @@ def test_two_dimensional_and_strided_arrays():
     np.testing.assert_array_equal(as_array(spec), matrix[:, ::2])
 
 
+def test_empty_matrices_and_zero_dimensional_arrays():
+    spec = typed_spec(np.zeros((0, 3)))
+    assert spec["shape"] == "0,3" and bytes(spec["bdata"]) == b""
+    assert encode({"a": np.array(3.5), "b": np.array(7), "c": np.array(np.nan)}) == {
+        "a": 3.5,
+        "b": 7,
+        "c": None,
+    }
+
+
+def test_masked_values_are_gaps():
+    numbers = np.ma.array([1.0, 2.0, 3.0], mask=[0, 1, 0])
+    np.testing.assert_array_equal(as_array(typed_spec_of(numbers)), [1, np.nan, 3])
+    integers = np.ma.array([1, 2, 3], mask=[0, 0, 1])
+    np.testing.assert_array_equal(as_array(typed_spec_of(integers)), [1, 2, np.nan])
+    assert encode(np.ma.array(["a", "b"], mask=[1, 0])) == [None, "b"]
+    days = np.array(["2026-01-01", "2026-01-02"], dtype="datetime64[D]")
+    assert encode(np.ma.array(days, mask=[0, 1])) == ["2026-01-01", None]
+
+
+def typed_spec_of(array):
+    return encode({"v": array})["v"]
+
+
 def test_dataframe_columns_are_binary():
     pd = pytest.importorskip("pandas")
     pl = pytest.importorskip("polars")
@@ -152,6 +176,30 @@ def test_dash_and_panel_theme_precedence():
         assert HolochartPane(theme="light").theme == "light"
     finally:
         holochart.set_theme("default")
+
+
+def test_panel_normalizes_figures_assigned_later():
+    pytest.importorskip("panel")
+    from holochart.panel import HolochartPane
+
+    figure = go.Figure(go.Scatter(y=np.arange(3.0)))
+    pane = HolochartPane(figure)
+    expected = pane.figure
+    assert isinstance(expected["data"][0]["y"]["bdata"], bytes)
+    for value in (figure, figure.to_json(), expected):
+        pane.figure = {}
+        pane.figure = value
+        assert pane.figure == expected
+    # Arrays in a later trace, too.
+    pane.figure = {"data": [{"y": [1]}, {"y": np.arange(3.0)}]}
+    assert pane.figure["data"][1]["y"] == {"dtype": "f8", "bdata": np.arange(3.0).tobytes()}
+    # The view's model syncs the figure like any other dict.
+    model = pane.get_root()
+    assert model.data.figure["data"][1]["y"]["dtype"] == "f8"
+
+    pane.param.update(selected_data={"points": []}, _selected_indices={"0": [1]})
+    pane.figure = figure
+    assert pane.selected_data is None and pane.selected_points == {}
 
 
 def test_widget_state_carries_buffers():
