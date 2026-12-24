@@ -555,7 +555,7 @@ export class GpuPicker {
     const prevAlpha = renderer.getClearAlpha();
     // Keep the host's frame statistics about the visible frame only.
     const info = renderer.info.render;
-    const { calls, triangles, points, lines, frame } = info;
+    const { calls, triangles, points, lines } = info;
     try {
       renderer.autoClear = false;
       renderer.setRenderTarget(target);
@@ -572,7 +572,8 @@ export class GpuPicker {
       info.triangles = triangles;
       info.points = points;
       info.lines = lines;
-      info.frame = frame;
+      // `info.frame` keeps counting: three uploads a geometry once per number, so the visible frame
+      // after a pick would draw the buffers of before if it had the pick's number.
     }
   }
 

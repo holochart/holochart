@@ -309,7 +309,8 @@ describe('GpuPicker.pick', () => {
       triangles: 70,
       points: 0,
       lines: 0,
-      frame: 3,
+      // Not given back: three skips uploads for a number it has seen.
+      frame: 4,
     });
     const lastClear = renderer.setClearColor.mock.calls.at(-1)!;
     expect((lastClear[0] as Color).toArray()).toEqual([1, 0.5, 0.25]);
