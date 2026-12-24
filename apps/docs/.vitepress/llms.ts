@@ -19,6 +19,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { buildAgentRules } from './agent-rules.ts';
 import { buildSidebar } from './sidebar.ts';
+import { NOTES } from './notes.ts';
 
 /** `llms-full.txt` budget, in estimated tokens (V3-AG1: "under 100k tokens"). */
 export const FULL_TOKEN_BUDGET = 100_000;
@@ -192,7 +193,7 @@ export function readPages(docsRoot: string): DocsPage[] {
   return walk(docsRoot)
     .filter((rel) => {
       const name = path.basename(rel);
-      return rel !== 'README.md' && !name.startsWith('_') && !rel.includes('[');
+      return !NOTES.includes(rel) && !name.startsWith('_') && !rel.includes('[');
     })
     .map((source) => {
       const { data, body } = splitFrontMatter(readFileSync(path.join(docsRoot, source), 'utf8'));

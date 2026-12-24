@@ -182,15 +182,6 @@ requests: other people's outages shouldn't block them.
 
 **Done when** a dead link opens or updates one issue.
 
-### KEEP-7 — An `AGENTS.md` for the docs, with a "docs to touch" list
-
-**P1 · S · agent**
-
-Every package has an `AGENTS.md`; `apps/docs` has only a 300-line README. Add a short one: which
-command to run for which change, and which pages a change usually affects. For example, a new trace
-type touches its chart page, the compatibility notes, the README and the agent skill. Add a line
-about docs to the root "When you're done" list.
-
 ### KEEP-8 — Dates on pages that age
 
 **P2 · S · agent**

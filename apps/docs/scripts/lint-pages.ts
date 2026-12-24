@@ -24,6 +24,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import type { DefaultTheme } from 'vitepress';
 import { buildSidebar, nav } from '../.vitepress/sidebar.ts';
+import { NOTES } from '../.vitepress/notes.ts';
 
 const DOCS_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const EXAMPLES_DIR = path.resolve(DOCS_ROOT, '../../examples');
@@ -305,7 +306,7 @@ async function main(): Promise<void> {
   });
   const root = values.root ? path.resolve(values.root) : DOCS_ROOT;
   const known = await knownExampleIds(EXAMPLES_DIR);
-  const files = (await listFiles(root)).filter((f) => f.endsWith('.md') && f !== 'README.md');
+  const files = (await listFiles(root)).filter((f) => f.endsWith('.md') && !NOTES.includes(f));
 
   const findings: Finding[] = lintNavigationStubs(root, nav, buildSidebar(root));
   const counts: Record<string, number> = {};
