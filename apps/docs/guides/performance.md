@@ -61,7 +61,7 @@ Both CDN URLs serve the script at its ordinary `.js` path and negotiate compress
 Brotli and UNPKG returned gzip for the versioned classic script. Check `Content-Encoding` for
 the URL and CDN you use.
 [Tested jsDelivr URL](https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1.0-alpha.0/dist/holochart.iife.min.js)
-and [tested UNPKG URL](https://unpkg.com/@mk7s/holochart@0.1.0-alpha.0/dist/holochart.iife.min.js).
+and [tested UNPKG URL](https://unpkg.com/@mk7s/holochart@0.1.0-alpha.0/dist/holochart.iife.min.js). <!-- keep-version -->
 
 For self-hosting, the `@mk7s/holochart` package supplies `.br` and `.gz` next to the original
 scripts in `dist/`. Configure the server to answer the ordinary `.js` URL with a supported

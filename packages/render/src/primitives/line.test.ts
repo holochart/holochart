@@ -233,6 +233,45 @@ function uploaded(line: LinePrimitive, name: string): number {
   return buffer(line, name).updateRanges.reduce((sum, r) => sum + r.count, 0);
 }
 
+/**
+ * What the GPU holds of the stream, as three.js uploads it: a whole buffer when it is first drawn,
+ * then only its update ranges.
+ */
+function gpuCopy(line: LinePrimitive) {
+  const copies = new Map<object, { data: Float32Array; version: number }>();
+  const names = ['aA', 'aWidth'];
+  return {
+    draw(): void {
+      for (const name of names) {
+        const source = buffer(line, name);
+        const array = source.array as Float32Array;
+        const copy = copies.get(source);
+        if (!copy) {
+          copies.set(source, { data: array.slice(), version: source.version });
+          continue;
+        }
+        if (copy.version === source.version) continue;
+        for (const { start, count } of source.updateRanges) {
+          copy.data.set(array.subarray(start, start + count), start);
+        }
+        source.clearUpdateRanges();
+        copy.version = source.version;
+      }
+    },
+    /** The live stream must be the same on the GPU as on the CPU. */
+    expectCurrent(): void {
+      const { head, vertexCount } = line.stream;
+      for (const name of names) {
+        const source = buffer(line, name);
+        const live = [head * source.stride, (head + vertexCount) * source.stride] as const;
+        expect(copies.get(source)!.data.slice(...live)).toEqual(
+          (source.array as Float32Array).slice(...live),
+        );
+      }
+    },
+  };
+}
+
 describe('LinePrimitive.splice (streaming, E7.2)', () => {
   const style = { color: [0.2, 0.4, 0.6, 1] as [number, number, number, number], width: 3 };
 
@@ -253,6 +292,7 @@ describe('LinePrimitive.splice (streaming, E7.2)', () => {
         nx[n - k + j] = i;
         ny[n - k + j] = Math.sin(i / 10);
       }
+      buffer(line, 'aA').clearUpdateRanges(); // drawn
       line.splice(nx, ny, { from: k, to: n, at: 0 });
       x = nx;
       y = ny;
@@ -310,6 +350,48 @@ describe('LinePrimitive.splice (streaming, E7.2)', () => {
     }
     // ~2.5 s alone (600 full rebuilds to compare against); more under a loaded parallel run.
   }, 20_000);
+
+  it('uploads every edit made since the last draw', () => {
+    const random = rng(11);
+    let next = 0;
+    const values = (n: number) => Array.from({ length: n }, () => next++);
+    let x = Float64Array.from(values(30));
+    const line = new LinePrimitive(context(), { x, y: x, ...style });
+    const gpu = gpuCopy(line);
+    for (let step = 0; step < 400; step++) {
+      const drop = Math.floor(random() * 4);
+      const front = values(random() < 0.3 ? 3 : 0);
+      const nx = Float64Array.from([...front, ...x.subarray(drop), ...values(1 + (step % 5))]);
+      line.splice(nx, nx, { from: drop, to: x.length, at: front.length });
+      x = nx;
+      if (random() < 0.4) {
+        gpu.draw();
+        gpu.expectCurrent();
+      }
+    }
+    line.dispose();
+  });
+
+  it('keeps few pending uploads while nothing is drawn (a chart out of view)', () => {
+    let x = Float64Array.from({ length: 5000 }, (_, i) => i);
+    const append = (count: number) => {
+      const nx = Float64Array.from({ length: x.length + count }, (_, i) => i);
+      line.splice(nx, nx, { from: 0, to: x.length, at: 0 });
+      x = nx;
+    };
+    const line = new LinePrimitive(context(), { x, y: x, ...style });
+    append(1);
+    const gpu = gpuCopy(line);
+    gpu.draw();
+    append(1);
+    // An edit between two draws uploads only itself, also the first one after the buffers grew.
+    expect(uploaded(line, 'aA')).toBeLessThan(40);
+    for (let step = 0; step < 1000; step++) append(1);
+    expect(buffer(line, 'aA').updateRanges.length).toBeLessThan(100);
+    gpu.draw();
+    gpu.expectCurrent();
+    line.dispose();
+  });
 
   it('prepends with room left at the front', () => {
     let x = Float64Array.from({ length: 200 }, (_, i) => i);

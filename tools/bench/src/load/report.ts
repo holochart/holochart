@@ -386,6 +386,15 @@ export function failed(
 const ms = (v: number | null) => (v === null ? '—' : Math.round(v).toLocaleString('en-US'));
 const kB = (bytes: number) => `${(bytes / 1024).toFixed(1)} kB`;
 
+/** Names the cases that were loaded more often than the rest, because they looked too slow. */
+function repeated(head: LoadReport): string[] {
+  const usual = Math.min(...head.cases.map((c) => c.samples.length));
+  const more = head.cases.filter((c) => c.samples.length > usual);
+  if (!more.length) return [];
+  const list = more.map((c) => `${c.id} (${c.samples.length})`).join(', ');
+  return [`Loaded ${usual} times each; again while over budget: ${list}.`, ''];
+}
+
 export function markdown(
   head: LoadReport,
   timings: readonly TimingComparison[],
@@ -402,6 +411,7 @@ export function markdown(
     '',
     'Shader links count the chart renderer through the measured frame.',
     '',
+    ...repeated(head),
     '| Case | HTML | Download | Parse + run | `createChart` | To `ready` | Frame | Total | Base | Change | Long tasks | CLS | Transfer | Shader links | Status |',
     '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |',
   ];

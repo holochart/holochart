@@ -14,7 +14,8 @@ import {
   type LoadReport,
   type LoadSample,
 } from './report.ts';
-import { cases, FIGURES, pick, PROFILES } from './scenarios.ts';
+import { measureInTurns, type Side } from './rounds.ts';
+import { cases, FIGURES, pick, PROFILES, type CaseId } from './scenarios.ts';
 import { esmPage, scriptPage } from './serve.ts';
 
 const MACHINE = {
@@ -175,6 +176,60 @@ describe('page-load requests', () => {
   });
 });
 
+describe('page-load rounds', () => {
+  const specs = cases(['script'], ['line', 'bar'], undefined, ['first']);
+  const [line, bar] = specs.map((s) => s.id) as [CaseId, CaseId];
+  /** Runs the rounds; `over` gives the cases over budget after each round. */
+  async function run(over: (round: number) => CaseId[], withBase = true) {
+    const taken: [Side, CaseId][] = [];
+    let done = 0;
+    const rounds = await measureInTurns({
+      specs,
+      withBase,
+      samples: 3,
+      maxSamples: 6,
+      take: async (side, spec) => void taken.push([side, spec.id]),
+      overBudget: () => over(done),
+      onRound: (round) => (done = round),
+    });
+    const count = (id: CaseId, side: Side) =>
+      taken.filter(([s, i]) => s === side && i === id).length;
+    return { rounds, taken, count };
+  }
+
+  it('loads base and head in turns, the other one first each round', async () => {
+    const { rounds, taken } = await run(() => []);
+    expect(rounds).toBe(3);
+    expect(taken).toHaveLength(12);
+    expect(taken.slice(0, 5)).toEqual([
+      ['base', line],
+      ['head', line],
+      ['base', bar],
+      ['head', bar],
+      ['head', line],
+    ]);
+  });
+
+  it('loads a case again on both sides until it is within budget', async () => {
+    const { rounds, count } = await run((round) => (round < 5 ? [bar] : []));
+    expect(rounds).toBe(5);
+    expect([count(line, 'base'), count(line, 'head')]).toEqual([3, 3]);
+    expect([count(bar, 'base'), count(bar, 'head')]).toEqual([5, 5]);
+  });
+
+  it('gives up on a case that stays over budget', async () => {
+    const { rounds, count } = await run(() => [line]);
+    expect(rounds).toBe(6);
+    expect([count(line, 'head'), count(bar, 'head')]).toEqual([6, 3]);
+  });
+
+  it('only records without a base', async () => {
+    const { rounds, taken } = await run(() => [line, bar], false);
+    expect(rounds).toBe(3);
+    expect(taken.every(([side]) => side === 'head')).toBe(true);
+  });
+});
+
 describe('page-load timing comparison', () => {
   it('records without a baseline and refuses a verdict across machines', () => {
     expect(compareTimings(report(300))[0]).toMatchObject({ status: 'unmeasured', baseTotal: null });
@@ -208,6 +263,15 @@ describe('page-load timing comparison', () => {
     expect(timings.map((t) => t.status)).toEqual(['pass', 'unmeasured']);
     expect(failed(timings, [], true)).toBe(true);
     expect(failed(compareTimings(head), [], false)).toBe(false);
+  });
+
+  it('names the cases it loaded again in the comment', () => {
+    const head = report(300, ['script.line.desktop.first', 'script.bar.desktop.first']);
+    expect(markdown(head, compareTimings(head), [])).not.toContain('Loaded');
+    head.cases[1]!.samples.push(sample(301));
+    expect(markdown(head, compareTimings(head), [])).toContain(
+      'Loaded 3 times each; again while over budget: script.bar.desktop.first (4).',
+    );
   });
 
   it('validates reports and writes the comment', () => {
