@@ -11,8 +11,8 @@ type Position = [number, number];
 export interface MarkerDirections {
   readonly angle: Float32Array;
   /** Marker-only positions for offsets and the hidden first point of each disconnected path. */
-  readonly x?: Float64Array;
-  readonly y?: Float64Array;
+  readonly x: Float64Array | undefined;
+  readonly y: Float64Array | undefined;
 }
 
 export interface MarkerDirectionOptions {
@@ -86,12 +86,12 @@ export function markerDirections(
       const origin = project([a, b]);
       if (!origin) continue;
       if (angleref === 'previous' && x) {
+        t = incomingHeading(a, b, lon[i - 1]!, lat[i - 1]!);
         // Only a gap ends a path. A previous point on the far side of a globe still has a bearing.
-        if (!Number.isFinite(lon[i - 1])) {
-          x[i] = NaN;
+        if (Number.isNaN(t)) {
+          x[i] = t;
           continue;
         }
-        t = incomingHeading(a, b, lon[i - 1]!, lat[i - 1]!);
       }
       const east = projectedDirection(project, a, b, origin, 1, 0);
       const north = projectedDirection(project, a, b, origin, 0, 1);
@@ -106,5 +106,5 @@ export function markerDirections(
       y[i] = positions.y[i]! - (distance * Math.cos(t)) / scaleY;
     }
   }
-  return { angle, ...(x ? { x } : {}), ...(y ? { y } : {}) };
+  return { angle, x, y };
 }
