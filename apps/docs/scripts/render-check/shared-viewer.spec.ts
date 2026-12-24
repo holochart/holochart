@@ -12,6 +12,7 @@ import {
 import type { JSONValue } from '../../../../packages/core/src/serialize/serialize.ts';
 import { isPlainObject } from '../../../../packages/core/src/util/objects.ts';
 import { zipEntry } from '../../../../tests/helpers/zip.ts';
+import { isPublished } from '../../.vitepress/release-state.ts';
 import { fulfillLocalViewerAsset, useLocalViewerAssets } from './preview-edge.ts';
 
 const options = { holochart: '0.1.0-alpha.0' };
@@ -746,13 +747,14 @@ test('a gallery example opens its standalone source in StackBlitz', async ({ pag
 test('a gallery example offers StackBlitz when its package entry is published', async ({
   page,
 }) => {
-  const version = await packageVersion();
   await page.goto('gallery/example/decisiontree/basic');
   const stackBlitz = page.getByRole('button', { name: 'Open in StackBlitz' });
-  if (version === '0.1.0-alpha.0') {
+  // StackBlitz installs from npm, so the version this checkout builds doesn't matter.
+  if (isPublished('0.1.0-alpha.1')) await expect(stackBlitz).toBeEnabled();
+  else {
     await expect(page.getByText('StackBlitz will be available', { exact: false })).toBeVisible();
     await expect(stackBlitz).toHaveCount(0);
-  } else await expect(stackBlitz).toBeEnabled();
+  }
   await expect(page.getByRole('link', { name: 'Download .js' })).toHaveAttribute(
     'href',
     /\/gallery\/sources\/decisiontree\/basic\.js$/,
