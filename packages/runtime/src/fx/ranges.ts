@@ -47,6 +47,11 @@ export function limitRange(
 
 /**
  * Whether `(x, y)` is inside a polygon (even-odd rule; vertices as `[x, y]` pairs).
+ * @example
+ * ```ts
+ * polygonContains([[0, 0], [4, 0], [0, 4]], 1, 1); // true
+ * polygonContains([[0, 0], [4, 0], [0, 4]], 3, 3); // false
+ * ```
  * @experimental
  */
 export function polygonContains(
@@ -69,6 +74,10 @@ export function polygonContains(
 /**
  * Whether a point (linear coordinates) is inside a selection: the box for `rect` queries, the
  * polygon for `lasso` ones. Trace modules use this in `selectPoints`.
+ * @example
+ * ```ts
+ * selectionContains({ kind: 'rect', x: [0, 2], y: [0, 2] }, 1, 1); // true
+ * ```
  * @experimental
  */
 export function selectionContains(query: SelectionQuery, x: number, y: number): boolean {

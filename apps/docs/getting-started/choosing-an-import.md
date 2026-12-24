@@ -128,13 +128,13 @@ and is the same for all of them.
 | Import               | Size   |
 | -------------------- | ------ |
 | `@mk7s/holochart`    | 503 kB |
-| `core` alone         | 144 kB |
+| `core` alone         | 145 kB |
 | `core` + `pie`       | 160 kB |
 | `core` + `bar`       | 164 kB |
-| `core` + `treemap`   | 174 kB |
-| `core` + `scatter`   | 174 kB |
+| `core` + `treemap`   | 175 kB |
+| `core` + `scatter`   | 175 kB |
 | `core` + `scatter3d` | 194 kB |
-| `core` + `heatmap`   | 202 kB |
+| `core` + `heatmap`   | 203 kB |
 
 Types share code, so a second type usually adds less than its row suggests. Parts that most charts
 don't need, such as image export, load later on demand in every setup. The code for hover, clicks,

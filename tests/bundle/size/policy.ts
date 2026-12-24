@@ -2114,7 +2114,7 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     to: '15.2 kB',
     date: '2026-12-24',
     cause:
-      'SPLIT-4 loads hover, clicks, drags and hover labels once the chart is drawn. The code left the first download of every entry. Measured 14.00 kB; budget is measured + about 8 %.',
+      'SPLIT-4 loads hover, clicks, drags and hover labels once the chart is drawn. The code left the first download of every entry. Measured 14.21 kB; budget is measured + about 7 %.',
   },
   {
     id: 'subpath-core',
@@ -2122,7 +2122,7 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     to: '146 kB',
     date: '2026-12-24',
     cause:
-      'SPLIT-4 loads hover, clicks, drags and hover labels once the chart is drawn. Measured 160.83 to 144.37 kB.',
+      'SPLIT-4 loads hover, clicks, drags and hover labels once the chart is drawn. Measured 160.83 to 144.77 kB.',
   },
   {
     id: 'subpath-scatter',
@@ -2130,7 +2130,7 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     to: '175 kB',
     date: '2026-12-24',
     cause:
-      'SPLIT-4 loads hover, clicks, drags and hover labels once the chart is drawn. Measured 190.33 to 174.27 kB; 175 kB is the goal of the story.',
+      'SPLIT-4 loads hover, clicks, drags and hover labels once the chart is drawn. Measured 190.33 to 174.66 kB; 175 kB is the goal of the story.',
   },
 ];
 

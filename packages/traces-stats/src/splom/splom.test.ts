@@ -433,6 +433,14 @@ async function chartOf(figure: Parameters<typeof createChart>[1]) {
   return { c, scheduler };
 }
 
+/** Hover and gesture code loads once a chart is drawn: a first `hover` waits for it. */
+async function interactive(c: Chart): Promise<void> {
+  const hovered = new Promise((resolve) => c.once('hover', resolve));
+  c.hover({ xval: 2, yval: 2, subplot: 'x3y2' });
+  await hovered;
+  c.unhover();
+}
+
 describe('splom in a chart', () => {
   const figure = {
     data: [
@@ -541,6 +549,7 @@ describe('splom in a chart', () => {
       ...figure,
       layout: { ...figure.layout, dragmode: 'select' },
     });
+    await interactive(c);
     const selected: unknown[] = [];
     c.on('selected', (e: unknown) => void selected.push(e));
     // Cell x2y: dimension b along x, a along y. Samples 1 (b 1, a 1) and 2 (b 2, a 2).
@@ -567,6 +576,7 @@ describe('splom in a chart', () => {
 
   it('hovers the nearest sample of the hovered cell, labelled with both dimensions', async () => {
     const { c, scheduler } = await chartOf(figure);
+    await interactive(c);
     const hovers: { points: { pointNumber: number; x: unknown; y: unknown }[] }[] = [];
     c.on('hover', (e: unknown) => void hovers.push(e as (typeof hovers)[number]));
     // Cell x3y2: dimension c along x, b along y; sample 2 is at (2, 2).

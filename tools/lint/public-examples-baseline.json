@@ -1424,8 +1424,6 @@
   "packages/runtime/src/export/types.ts#ToImageOptions",
   "packages/runtime/src/fallback.ts#WebGLUnavailableError",
   "packages/runtime/src/fx/coordinate-frame.ts#coordinateSelectionContains",
-  "packages/runtime/src/fx/geometry.ts#polygonContains",
-  "packages/runtime/src/fx/geometry.ts#selectionContains",
   "packages/runtime/src/fx/queue.ts#LatestQueue",
   "packages/runtime/src/fx/queue.ts#createLatestQueue",
   "packages/runtime/src/fx/richtext.ts#appendRichText",
