@@ -9,6 +9,7 @@
  * - Generated sections (attribute reference, API reference) are produced by `pnpm run gen`, which
  *   runs automatically before `dev` and `build`.
  */
+import { execFileSync } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -88,6 +89,15 @@ function cloudflareHeaders(): string {
     '  Access-Control-Allow-Origin: *',
     '',
   ].join('\n');
+}
+
+/** The commit being built, so the deployed copy can be compared with `main`. */
+function sourceCommit(): string | null {
+  try {
+    return execFileSync('git', ['rev-parse', 'HEAD'], { cwd: REPO_ROOT, encoding: 'utf8' }).trim();
+  } catch {
+    return null; // Built from an archive without git.
+  }
 }
 
 export default defineConfig({
@@ -256,6 +266,11 @@ export default defineConfig({
     await viewer.stage(siteConfig.outDir);
     await parquet.stage(siteConfig.outDir);
     await writeFile(path.join(siteConfig.outDir, '_headers'), cloudflareHeaders());
+    // Read by `check:live` on the deployed site.
+    await writeFile(
+      path.join(siteConfig.outDir, 'version.json'),
+      `${JSON.stringify({ commit: sourceCommit() })}\n`,
+    );
     // V3-AG1: llms.txt, llms-full.txt and every page as Markdown beside its HTML.
     const llms = buildLlms({ docsRoot: DOCS_ROOT, repoRoot: REPO_ROOT, base, origin: SITE_ORIGIN });
     if (llms.fullTokens > FULL_TOKEN_BUDGET)

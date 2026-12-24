@@ -21,7 +21,7 @@ that commit. The live site was only checked for its home page and `llms.txt`.
 
 ## Order of work
 
-1. **Ready to deploy:** FRESH-2 and KEEP-1, then REL-7 (in backlog.md).
+1. **Ready to deploy:** FRESH-2, then REL-7 (in backlog.md).
 2. **Keep it that way:** KEEP-2 to KEEP-5.
 3. The rest by priority.
 
@@ -109,17 +109,6 @@ Release criterion S8 asks for it by 1.0.
 ---
 
 ## Epic KEEP: keep it up to date
-
-### KEEP-1 — Check the live site after each deploy
-
-**P1 · S · agent** · Before or with REL-7
-
-Nothing looks at the site after a deploy, so nothing reports when the live copy falls behind. Publish
-the commit in a small file with the build. After the deploy, and once a day, check that file, the
-home page, a chart page, `llms.txt`, a schema file, a gallery thumbnail, the shared viewer and a 404.
-Report through `nightly-failure.yml`, as the other scheduled workflows do.
-
-**Done when** a failed or skipped deploy opens an issue within a day.
 
 ### KEEP-2 — Fail on generated tables that weren't committed
 
@@ -214,11 +203,11 @@ notice, such as error bars on histograms and hover label styling. Then lower the
 What keeps the site current once the stories above are done. Until its story lands, a row is a
 manual check.
 
-| When                | What                                                                | Who   | Automated by   |
-| ------------------- | ------------------------------------------------------------------- | ----- | -------------- |
-| Every pull request  | Update the pages the change affects; run `lint:pages` and `quality` | agent | KEEP-2, 5, 7   |
-| Every deploy        | Check the live site                                                 | CI    | KEEP-1         |
-| Every week          | External links                                                      | CI    | KEEP-6         |
-| Every release       | Versions, install commands, CDN links, roadmap, "since" badges      | agent | KEEP-3         |
-| Every minor release | The comparison table in `why-holochart.md`, which promises this     | agent | KEEP-8 reminds |
-| Twice a year        | Dated demos, notebook host versions, pages past their review date   | agent | KEEP-8 reminds |
+| When                | What                                                                | Who   | Automated by                |
+| ------------------- | ------------------------------------------------------------------- | ----- | --------------------------- |
+| Every pull request  | Update the pages the change affects; run `lint:pages` and `quality` | agent | KEEP-2, 5, 7                |
+| Every deploy        | Check the live site                                                 | CI    | `docs-live.yml`, `docs.yml` |
+| Every week          | External links                                                      | CI    | KEEP-6                      |
+| Every release       | Versions, install commands, CDN links, roadmap, "since" badges      | agent | KEEP-3                      |
+| Every minor release | The comparison table in `why-holochart.md`, which promises this     | agent | KEEP-8 reminds              |
+| Twice a year        | Dated demos, notebook host versions, pages past their review date   | agent | KEEP-8 reminds              |
