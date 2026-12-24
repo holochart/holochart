@@ -90,7 +90,12 @@ describe('component pointer hook', () => {
     fire(c, 'pointermove', cx(5) + 40, cy(50) + 40);
     frame();
     expect(labels(c)).toEqual([]);
-    fire(c, 'pointermove', 20, 30);
+    // A color that can't be made opaque falls back to Plotly's dark gray.
+    for (const color of ['rgba(255,0,0,0)', 'not a color']) {
+      label.color = color;
+      fire(c, 'pointermove', 20, 30);
+      expect(body().style.background).toBe('rgb(68, 68, 68)');
+    }
     fire(c, 'pointerleave', -5, 30);
     expect(labels(c)).toEqual([]);
   });
