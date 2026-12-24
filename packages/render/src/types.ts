@@ -95,6 +95,8 @@ export interface PrimitiveContext {
   invalidate(): void;
   /** The device's GPU limits (a render root's context has them). */
   readonly capabilities?: GpuCapabilities;
+  /** @internal Visible charts may paint while non-embedded default fonts are pending. */
+  readonly progressiveFonts?: boolean | undefined;
 }
 
 /** Viewport information a primitive needs for screen-space sizing. */

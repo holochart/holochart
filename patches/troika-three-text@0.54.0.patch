@@ -1,8 +1,26 @@
 diff --git a/dist/troika-three-text.esm.js b/dist/troika-three-text.esm.js
-index d91279f2785b176eebaeaa977760fab6a1b4284c..7b065613362a9d611d219e8d6a51887346a43789 100644
+index d91279f2785b176eebaeaa977760fab6a1b4284c..2e8561acca9a668044bb2be19d843b35b3255af4 100644
 --- a/dist/troika-three-text.esm.js
 +++ b/dist/troika-three-text.esm.js
-@@ -1478,6 +1478,17 @@ function createTypesetter(resolveFonts, bidi) {
+@@ -569,7 +569,16 @@ function createFontResolver(fontParser, unicodeFontResolverClient) {
+    * For a given string of text, determine which fonts are required to fully render it and
+    * ensure those fonts are loaded.
+    */
+-  return function (text, callback, {
++  return Object.assign(resolveFonts, {
++    // Holochart: a font whose bytes the page already has, under the URL its labels use.
++    addFont(url, data) {
++      const fontObj = fontParser(data);
++      fontObj.src = url;
++      parsedFonts[url] = fontObj;
++    }
++  });
++
++  function resolveFonts(text, callback, {
+     lang,
+     fonts: userFonts = [],
+     style = 'normal',
+@@ -1478,6 +1487,17 @@ function createTypesetter(resolveFonts, bidi) {
          fontData[index] = {src, unitsPerEm, ascender, descender, lineHeight, capHeight, xHeight};
        });
  
@@ -20,7 +38,7 @@ index d91279f2785b176eebaeaa977760fab6a1b4284c..7b065613362a9d611d219e8d6a518873
        // Timing stats
        timings.typesetting = now() - typesetStart;
  
-@@ -1488,6 +1499,7 @@ function createTypesetter(resolveFonts, bidi) {
+@@ -1488,6 +1508,7 @@ function createTypesetter(resolveFonts, bidi) {
          glyphData, //dict holding data about each glyph appearing in the text
          fontData, //data about each font used in the text
          caretPositions, //startX,endX,bottomY caret positions for each char
@@ -28,7 +46,26 @@ index d91279f2785b176eebaeaa977760fab6a1b4284c..7b065613362a9d611d219e8d6a518873
          // caretHeight, //height of cursor from bottom to top - todo per glyph?
          glyphColors, //color for each glyph, if color ranges supplied
          glyphFontSizeMultipliers, //per-glyph fontSizeMult derived from sizeRanges, null if unused
-@@ -2071,6 +2083,7 @@ function getTextRenderInfo(args, callback) {
+@@ -1848,6 +1869,7 @@ const atlases = Object.create(null);
+  */
+ function getTextRenderInfo(args, callback) {
+   hasRequested = true;
++  flushAddedFonts();
+   args = assign({}, args);
+   const totalStart = now$1();
+ 
+@@ -1972,7 +1994,9 @@ function getTextRenderInfo(args, callback) {
+ 
+   // Issue request to the typesetting engine in the worker
+   const typeset = CONFIG.useWorker ? typesetInWorker : typesetOnMainThread;
+-  typeset(args).then(result => {
++  // Holochart: not before the worker has the fonts handed over so far.
++  const typesetting = addingFonts ? addingFonts.then(() => typeset(args)) : typeset(args);
++  typesetting.then(result => {
+     const {glyphIds, glyphFontIndices, fontData, glyphPositions, fontSize, glyphFontSizeMultipliers, timings} = result;
+     const neededSDFs = [];
+     const glyphBounds = new Float32Array(glyphIds.length * 4);
+@@ -2071,6 +2095,7 @@ function getTextRenderInfo(args, callback) {
          glyphAtlasIndices: glyphIds,
          glyphColors: result.glyphColors,
          caretPositions: result.caretPositions,
@@ -36,11 +73,74 @@ index d91279f2785b176eebaeaa977760fab6a1b4284c..7b065613362a9d611d219e8d6a518873
          chunkedBounds: result.chunkedBounds,
          ascender: result.ascender,
          descender: result.descender,
+@@ -2271,6 +2296,38 @@ const typesetInWorker = /*#__PURE__*/defineWorkerModule({
+ 
+ const typesetOnMainThread = typesetInWorker.onMainThread;
+ 
++// Holochart: hand font bytes to the font resolver instead of having it request a URL.
++const addFontInWorker = /*#__PURE__*/defineWorkerModule({
++  name: 'AddFont',
++  dependencies: [fontResolverWorkerModule],
++  init(resolveFonts) {
++    return function(url, data) {
++      resolveFonts.addFont(url, data);
++    }
++  }
++});
++const addedFonts = [];
++let addingFonts = null;
++
++/**
++ * Use `data` (an ArrayBuffer) for text whose `font` is `url`, without a request.
++ */
++function addFont(url, data) {
++  addedFonts.push([toAbsoluteURL(url), data]);
++  // Before the first request the configuration may still choose the worker or the main thread.
++  if (hasRequested) flushAddedFonts();
++}
++
++function flushAddedFonts() {
++  if (!addedFonts.length) return;
++  const add = CONFIG.useWorker ? addFontInWorker : addFontInWorker.onMainThread;
++  // A font that cannot be parsed is requested by URL when text needs it, and fails there.
++  const adding = addedFonts.splice(0).map(([url, data]) => add(url, data).then(null, () => {}));
++  const done = addingFonts = Promise.all([addingFonts, ...adding]).then(() => {
++    if (addingFonts === done) addingFonts = null;
++  });
++}
++
+ function dumpSDFTextures() {
+   Object.keys(atlases).forEach(size => {
+     const canvas = atlases[size].sdfCanvas;
+@@ -4228,4 +4285,4 @@ function groupCaretsByRow(textRenderInfo) {
+   return rows
+ }
+ 
+-export { BatchedText, GlyphsGeometry, Text, configureTextBuilder, createTextDerivedMaterial, dumpSDFTextures, fontResolverWorkerModule, getCaretAtPoint, getSelectionRects, getTextRenderInfo, preloadFont, typesetterWorkerModule };
++export { BatchedText, GlyphsGeometry, Text, addFont, configureTextBuilder, createTextDerivedMaterial, dumpSDFTextures, fontResolverWorkerModule, getCaretAtPoint, getSelectionRects, getTextRenderInfo, preloadFont, typesetterWorkerModule };
 diff --git a/dist/troika-three-text.umd.js b/dist/troika-three-text.umd.js
-index e2696f0d37a676c7e331e2a305da0b9cfd826e6b..5a59fe02c1b17ac5f8287b9cdea1d905cd46a5f0 100644
+index e2696f0d37a676c7e331e2a305da0b9cfd826e6b..fe81fd42b25c00454baf41e917f6b9cc1609462d 100644
 --- a/dist/troika-three-text.umd.js
 +++ b/dist/troika-three-text.umd.js
-@@ -1483,6 +1483,17 @@
+@@ -574,7 +574,16 @@
+      * For a given string of text, determine which fonts are required to fully render it and
+      * ensure those fonts are loaded.
+      */
+-    return function (text, callback, {
++    return Object.assign(resolveFonts, {
++      // Holochart: a font whose bytes the page already has, under the URL its labels use.
++      addFont(url, data) {
++        const fontObj = fontParser(data);
++        fontObj.src = url;
++        parsedFonts[url] = fontObj;
++      }
++    });
++
++    function resolveFonts(text, callback, {
+       lang,
+       fonts: userFonts = [],
+       style = 'normal',
+@@ -1483,6 +1492,17 @@
            fontData[index] = {src, unitsPerEm, ascender, descender, lineHeight, capHeight, xHeight};
          });
  
@@ -58,7 +158,7 @@ index e2696f0d37a676c7e331e2a305da0b9cfd826e6b..5a59fe02c1b17ac5f8287b9cdea1d905
          // Timing stats
          timings.typesetting = now() - typesetStart;
  
-@@ -1493,6 +1504,7 @@
+@@ -1493,6 +1513,7 @@
            glyphData, //dict holding data about each glyph appearing in the text
            fontData, //data about each font used in the text
            caretPositions, //startX,endX,bottomY caret positions for each char
@@ -66,7 +166,26 @@ index e2696f0d37a676c7e331e2a305da0b9cfd826e6b..5a59fe02c1b17ac5f8287b9cdea1d905
            // caretHeight, //height of cursor from bottom to top - todo per glyph?
            glyphColors, //color for each glyph, if color ranges supplied
            glyphFontSizeMultipliers, //per-glyph fontSizeMult derived from sizeRanges, null if unused
-@@ -2076,6 +2088,7 @@
+@@ -1853,6 +1874,7 @@
+    */
+   function getTextRenderInfo(args, callback) {
+     hasRequested = true;
++    flushAddedFonts();
+     args = assign({}, args);
+     const totalStart = now$1();
+ 
+@@ -1977,7 +1999,9 @@
+ 
+     // Issue request to the typesetting engine in the worker
+     const typeset = CONFIG.useWorker ? typesetInWorker : typesetOnMainThread;
+-    typeset(args).then(result => {
++    // Holochart: not before the worker has the fonts handed over so far.
++    const typesetting = addingFonts ? addingFonts.then(() => typeset(args)) : typeset(args);
++    typesetting.then(result => {
+       const {glyphIds, glyphFontIndices, fontData, glyphPositions, fontSize, glyphFontSizeMultipliers, timings} = result;
+       const neededSDFs = [];
+       const glyphBounds = new Float32Array(glyphIds.length * 4);
+@@ -2076,6 +2100,7 @@
            glyphAtlasIndices: glyphIds,
            glyphColors: result.glyphColors,
            caretPositions: result.caretPositions,
@@ -74,11 +193,99 @@ index e2696f0d37a676c7e331e2a305da0b9cfd826e6b..5a59fe02c1b17ac5f8287b9cdea1d905
            chunkedBounds: result.chunkedBounds,
            ascender: result.ascender,
            descender: result.descender,
+@@ -2276,6 +2301,38 @@
+ 
+   const typesetOnMainThread = typesetInWorker.onMainThread;
+ 
++  // Holochart: hand font bytes to the font resolver instead of having it request a URL.
++  const addFontInWorker = /*#__PURE__*/troikaWorkerUtils.defineWorkerModule({
++    name: 'AddFont',
++    dependencies: [fontResolverWorkerModule],
++    init(resolveFonts) {
++      return function(url, data) {
++        resolveFonts.addFont(url, data);
++      }
++    }
++  });
++  const addedFonts = [];
++  let addingFonts = null;
++
++  /**
++   * Use `data` (an ArrayBuffer) for text whose `font` is `url`, without a request.
++   */
++  function addFont(url, data) {
++    addedFonts.push([toAbsoluteURL(url), data]);
++    // Before the first request the configuration may still choose the worker or the main thread.
++    if (hasRequested) flushAddedFonts();
++  }
++
++  function flushAddedFonts() {
++    if (!addedFonts.length) return;
++    const add = CONFIG.useWorker ? addFontInWorker : addFontInWorker.onMainThread;
++    // A font that cannot be parsed is requested by URL when text needs it, and fails there.
++    const adding = addedFonts.splice(0).map(([url, data]) => add(url, data).then(null, () => {}));
++    const done = addingFonts = Promise.all([addingFonts, ...adding]).then(() => {
++      if (addingFonts === done) addingFonts = null;
++    });
++  }
++
+   function dumpSDFTextures() {
+     Object.keys(atlases).forEach(size => {
+       const canvas = atlases[size].sdfCanvas;
+@@ -4236,6 +4293,7 @@ if (edgeAlpha == 0.0) {
+   exports.BatchedText = BatchedText;
+   exports.GlyphsGeometry = GlyphsGeometry;
+   exports.Text = Text;
++  exports.addFont = addFont;
+   exports.configureTextBuilder = configureTextBuilder;
+   exports.createTextDerivedMaterial = createTextDerivedMaterial;
+   exports.dumpSDFTextures = dumpSDFTextures;
+diff --git a/src/FontResolver.js b/src/FontResolver.js
+index b838ba8a5a25c34d9132207bf489872c51f4a653..859361249f3528c95255e9d60f73a4fa337eb0a4 100644
+--- a/src/FontResolver.js
++++ b/src/FontResolver.js
+@@ -119,7 +119,16 @@ export function createFontResolver(fontParser, unicodeFontResolverClient) {
+    * For a given string of text, determine which fonts are required to fully render it and
+    * ensure those fonts are loaded.
+    */
+-  return function (text, callback, {
++  return Object.assign(resolveFonts, {
++    // Holochart: a font whose bytes the page already has, under the URL its labels use.
++    addFont(url, data) {
++      const fontObj = fontParser(data)
++      fontObj.src = url
++      parsedFonts[url] = fontObj
++    }
++  })
++
++  function resolveFonts(text, callback, {
+     lang,
+     fonts: userFonts = [],
+     style = 'normal',
 diff --git a/src/TextBuilder.js b/src/TextBuilder.js
-index cfd579395fe8cbb74410691757b8955814d3e5d0..26d0d65ce9c47f5b96b9e654c884dc72570d7d43 100644
+index cfd579395fe8cbb74410691757b8955814d3e5d0..847a76d2d3f4e33071c44eef62c6ec7e81a7d93a 100644
 --- a/src/TextBuilder.js
 +++ b/src/TextBuilder.js
-@@ -346,6 +346,7 @@ function getTextRenderInfo(args, callback) {
+@@ -123,6 +123,7 @@ const atlases = Object.create(null)
+  */
+ function getTextRenderInfo(args, callback) {
+   hasRequested = true
++  flushAddedFonts()
+   args = assign({}, args)
+   const totalStart = now()
+ 
+@@ -247,7 +248,9 @@ function getTextRenderInfo(args, callback) {
+ 
+   // Issue request to the typesetting engine in the worker
+   const typeset = CONFIG.useWorker ? typesetInWorker : typesetOnMainThread
+-  typeset(args).then(result => {
++  // Holochart: not before the worker has the fonts handed over so far.
++  const typesetting = addingFonts ? addingFonts.then(() => typeset(args)) : typeset(args)
++  typesetting.then(result => {
+     const {glyphIds, glyphFontIndices, fontData, glyphPositions, fontSize, glyphFontSizeMultipliers, timings} = result
+     const neededSDFs = []
+     const glyphBounds = new Float32Array(glyphIds.length * 4)
+@@ -346,6 +349,7 @@ function getTextRenderInfo(args, callback) {
          glyphAtlasIndices: glyphIds,
          glyphColors: result.glyphColors,
          caretPositions: result.caretPositions,
@@ -86,6 +293,45 @@ index cfd579395fe8cbb74410691757b8955814d3e5d0..26d0d65ce9c47f5b96b9e654c884dc72
          chunkedBounds: result.chunkedBounds,
          ascender: result.ascender,
          descender: result.descender,
+@@ -546,6 +550,38 @@ const typesetInWorker = /*#__PURE__*/defineWorkerModule({
+ 
+ const typesetOnMainThread = typesetInWorker.onMainThread
+ 
++// Holochart: hand font bytes to the font resolver instead of having it request a URL.
++const addFontInWorker = /*#__PURE__*/defineWorkerModule({
++  name: 'AddFont',
++  dependencies: [fontResolverWorkerModule],
++  init(resolveFonts) {
++    return function(url, data) {
++      resolveFonts.addFont(url, data)
++    }
++  }
++})
++const addedFonts = []
++let addingFonts = null
++
++/**
++ * Use `data` (an ArrayBuffer) for text whose `font` is `url`, without a request.
++ */
++export function addFont(url, data) {
++  addedFonts.push([toAbsoluteURL(url), data])
++  // Before the first request the configuration may still choose the worker or the main thread.
++  if (hasRequested) flushAddedFonts()
++}
++
++function flushAddedFonts() {
++  if (!addedFonts.length) return
++  const add = CONFIG.useWorker ? addFontInWorker : addFontInWorker.onMainThread
++  // A font that cannot be parsed is requested by URL when text needs it, and fails there.
++  const adding = addedFonts.splice(0).map(([url, data]) => add(url, data).then(null, () => {}))
++  const done = addingFonts = Promise.all([addingFonts, ...adding]).then(() => {
++    if (addingFonts === done) addingFonts = null
++  })
++}
++
+ function dumpSDFTextures() {
+   Object.keys(atlases).forEach(size => {
+     const canvas = atlases[size].sdfCanvas
 diff --git a/src/Typesetter.js b/src/Typesetter.js
 index 80181c16c03f4cd7c14a851e4bdda21b5a15560c..79e1dddd92227900bb70fe9f669a5bd8ab4f9393 100644
 --- a/src/Typesetter.js
@@ -116,3 +362,15 @@ index 80181c16c03f4cd7c14a851e4bdda21b5a15560c..79e1dddd92227900bb70fe9f669a5bd8
          // caretHeight, //height of cursor from bottom to top - todo per glyph?
          glyphColors, //color for each glyph, if color ranges supplied
          glyphFontSizeMultipliers, //per-glyph fontSizeMult derived from sizeRanges, null if unused
+diff --git a/src/index.js b/src/index.js
+index c7ba46e4f256153f7301586d4c43a401bdbbb944..40ad6a656629518083e7c46b4790abc0b2a7933b 100644
+--- a/src/index.js
++++ b/src/index.js
+@@ -1,6 +1,6 @@
+ // Exports for troika-three-text package:
+ 
+-export { configureTextBuilder, getTextRenderInfo, typesetterWorkerModule, preloadFont, dumpSDFTextures } from './TextBuilder.js'
++export { addFont, configureTextBuilder, getTextRenderInfo, typesetterWorkerModule, preloadFont, dumpSDFTextures } from './TextBuilder.js'
+ export { fontResolverWorkerModule } from './FontResolver.js'
+ export { Text } from './Text.js'
+ export { BatchedText } from './BatchedText.js'
