@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 from base64 import b64encode
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
@@ -28,6 +29,11 @@ _BUNDLE = Path(__file__).parent / "static/widget.js"
 EventCallback = Callable[[Any], None]
 MaxPoints = int | Mapping[str, int | Sequence[int]]
 _EVENTS = ("click", "hover", "selection", "relayout")
+
+# How much of the updates sent before the view listens is synced as a trait. All of them up to
+# _SYNC_ALL bytes, then only when they have doubled: a stream is resent at most twice over.
+_SYNC_ALL = 16_384
+_SYNC_MAX = 8_388_608
 
 
 def _indices(buffer: Any) -> SelectionIndices:
@@ -104,6 +110,8 @@ class HolochartWidget(anywidget.AnyWidget):
         help="The last draw: `ms` to decode and draw, `drawn_at` (epoch ms) when it was drawn.",
     ).tag(sync=True)
     _selected_indices = traitlets.Dict(default_value={}).tag(sync=True)
+    # In-place updates sent before the view listens: `list`, numbered from `after` + 1.
+    _updates = traitlets.Dict(default_value={}).tag(sync=True)
 
     def __init__(
         self,
@@ -125,6 +133,12 @@ class HolochartWidget(anywidget.AnyWidget):
         self._description_requests: dict[int, asyncio.Future[dict[str, Any]]] = {}
         self._description_id = 0
         self._static = static
+        # Until the view says it is listening, custom messages may reach nobody: keep them.
+        self._listening = False
+        self._sequence = 0
+        self._unheard: list[tuple[dict[str, Any], list[bytes]]] = []
+        self._unheard_size = 0
+        self._synced_size = 0
         super().__init__(
             figure={} if figure is None else figure,
             config={} if config is None else config,
@@ -179,6 +193,7 @@ class HolochartWidget(anywidget.AnyWidget):
         # The browser clears its selection when the figure is replaced.
         self.set_trait("selected_data", None)
         self._selected_indices = {}
+        self._forget_updates()  # They were for the previous figure.
 
     @overload
     def share(self, *, publish: Literal[True], **options: Any) -> PublishedLink: ...
@@ -287,6 +302,9 @@ class HolochartWidget(anywidget.AnyWidget):
             else:
                 pending.set_exception(RuntimeError(str(result.get("error") or "No chart description.")))
             return
+        if event == "listening":
+            self._view_listens(content.get("data"))
+            return
         for callback in list(self._callbacks.get(event, [])):
             callback(content.get("data"))
 
@@ -294,7 +312,39 @@ class HolochartWidget(anywidget.AnyWidget):
 
     def _update(self, kind: str, update: Options, **fields: Any) -> None:
         content, buffers = message({"type": kind, "update": update, **fields})
-        self.send(content, buffers)
+        if self._listening:
+            self.send(content, buffers)
+            return
+        # A view may be listening already, but it can't tell us before the cell ends.
+        self._sequence += 1
+        content["seq"] = self._sequence
+        kept = [bytes(buffer) for buffer in buffers]  # The array may change before it is resent.
+        self._unheard.append((content, kept))
+        self._unheard_size += len(json.dumps(content)) + sum(map(len, kept))
+        self.send(content, kept)
+        if self._unheard_size <= _SYNC_ALL or (
+            2 * self._synced_size <= self._unheard_size <= _SYNC_MAX
+        ):
+            self._synced_size = self._unheard_size
+            self._updates = {
+                "after": self._unheard[0][0]["seq"] - 1,
+                "list": [{**kept_message, "buffers": data} for kept_message, data in self._unheard],
+            }
+
+    def _forget_updates(self) -> None:
+        self._unheard = []
+        self._unheard_size = self._synced_size = 0
+        self._updates = {}
+
+    def _view_listens(self, data: Any) -> None:
+        """Send the updates the view has not seen. From now on, messages reach it directly."""
+        seen = data.get("seen") if isinstance(data, dict) else None
+        for content, buffers in self._unheard:
+            if not isinstance(seen, int) or content["seq"] > seen:
+                self.send(content, buffers)
+        self.send({"type": "resume"})
+        self._listening = True
+        self._forget_updates()
 
     def restyle(self, update: Options, traces: int | Sequence[int] | None = None) -> None:
         """Change trace attributes in every view of this widget (Plotly's `restyle`)."""

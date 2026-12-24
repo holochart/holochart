@@ -5,6 +5,9 @@ The Python bridge is not an npm package, so changesets do not cover it. Its vers
 
 ## Unreleased
 
+- `restyle`, `relayout`, `extend_traces` and `prepend_traces` work before the widget is displayed
+  and right after it in the same cell. Those updates were lost without an error. In Jupyter and
+  marimo, displaying an updated widget again shows its updates; it showed the assigned figure.
 - Changing `config`, `width` or `height` keeps what `restyle`, `relayout`, `extend_traces` and
   `prepend_traces` changed. It went back to the assigned figure before.
 - An in-place update sent just before a new `figure` no longer changes the new figure, and one sent
