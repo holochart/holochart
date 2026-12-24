@@ -19,6 +19,9 @@ import type {
 } from './contracts.ts';
 import { domainRect, fitAspect, inscribedCircle } from './layout.ts';
 import { setup, type TestSetup } from './__testing__/fakes.ts';
+import { preloadInteractions } from './__testing__/interaction.ts';
+
+preloadInteractions();
 
 const MARGIN = { l: 40, r: 20, t: 30, b: 50 };
 const AREA = { x: 40, y: 30, width: 580, height: 320 };

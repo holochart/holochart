@@ -2108,6 +2108,30 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     cause:
       'PERF-2 appends price bars to a drawn line. Its own render subpath keeps the code in the finance chunks and out of the classic core script, which carries everything the render entry exports.',
   },
+  {
+    id: 'interactions-lazy',
+    from: 'new',
+    to: '15.2 kB',
+    date: '2026-12-24',
+    cause:
+      'SPLIT-4 loads hover, clicks, drags and hover labels once the chart is drawn. The code left the first download of every entry. Measured 14.00 kB; budget is measured + about 8 %.',
+  },
+  {
+    id: 'subpath-core',
+    from: '163 kB',
+    to: '146 kB',
+    date: '2026-12-24',
+    cause:
+      'SPLIT-4 loads hover, clicks, drags and hover labels once the chart is drawn. Measured 160.83 to 144.37 kB.',
+  },
+  {
+    id: 'subpath-scatter',
+    from: '192.5 kB',
+    to: '175 kB',
+    date: '2026-12-24',
+    cause:
+      'SPLIT-4 loads hover, clicks, drags and hover labels once the chart is drawn. Measured 190.33 to 174.27 kB; 175 kB is the goal of the story.',
+  },
 ];
 
 /** Fewest characters a cause can have and still say what grew. */

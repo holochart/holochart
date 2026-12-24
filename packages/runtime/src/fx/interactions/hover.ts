@@ -2,15 +2,14 @@ import type { InteractionState } from './state.ts';
 import type { Hovermode } from '../settings.ts';
 import {
   type Found,
-  anchorOf,
   pointColor,
-  buildPoint,
   type LabelSpec,
   labelText,
   labelStyle,
   axisLabel,
   type HoverEntry,
 } from '../hover.ts';
+import { anchorOf, buildPoint } from '../event-point.ts';
 import { drawSpikes } from './spikes-loader.ts';
 import type { ChartPoint } from '../../events.ts';
 import { request } from './lifecycle.ts';

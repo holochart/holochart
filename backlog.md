@@ -402,18 +402,6 @@ tile maps are on-demand scripts too, with MapLibre in `dist/maplibre/`.
 A line chart loads one script of 73% of the original bytes, with no font request; **done when** it is
 at most 70% (SPLIT-6 and SPLIT-7 should cover part of the gap).
 
-### SPLIT-4 — A smaller `/core`
-
-**P1 · M · agent** · Was: PL-R2, PL-R5, PL-R8
-
-`/core`, `/all`, `/validate` and a subpath per type exist, and `/core` loads components, themes and
-named color scales when a figure uses them. What is left is size: `/core` with `/scatter` is 190.3 kB
-gzipped without three.js (2026-12-24). Candidates still in it, by their own gzipped size: the
-validation a chart runs on its input (4 kB), pointer interactions and hover labels (20 kB, needed
-only after the first frame), typed-array decoding (2 kB), the accessibility mirror (4 kB), date ticks
-(4 kB) and error bars and stacking (4 kB). **Done when** the two together are at most 175 kB gzipped
-without three.js.
-
 ### SPLIT-5 — Automatic loading
 
 **P1 · M · agent** · Was: PL-R6, PL-R7, PL-P2
@@ -429,7 +417,9 @@ Some helpers download with the first chart although only an on-demand chunk call
 helpers in `components/src/shapes/draw.ts` (about 5 kB minified, used by the shapes view) and
 `layoutPieText` in `traces-basic/src/pie/text.ts` (3.7 kB, used by the pie view). Move them into
 those chunks, as REVIEW-3 did for the insight and marker helpers. The core + geo bundle has 12 bytes
-left under its budget, so look for one there too.
+left under its budget, so look for one there too. Two more: the legend pulls in about 8 kB of the
+shapes code (`legend/shapes.ts`), and only annotations use `render/src/primitives/arrow-geometry.ts`
+(0.9 kB gzipped).
 
 ## Epic PERF: speed people can feel
 
@@ -509,7 +499,7 @@ Barely started. The experimental surface has grown: 136 tags in runtime, 519 in 
 
 Public `dataToWorld` and `worldToData` (`chart.addObject` already places objects in data
 coordinates, so ask first who needs the numbers), and `repairFigure` from the main package, next to
-the `/validate` entry of [SPLIT-4](#split-4--a-smaller-core-and-validate).
+the `@mk7s/holochart/validate` entry.
 
 ---
 

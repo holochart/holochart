@@ -14,6 +14,9 @@ const codeSplitting = {
       test: /[\\/]src[\\/]colors[\\/](?:builtins|data[\\/](?!safe)[\w-]+)\.ts$/,
     },
     { name: 'serialize', test: /[\\/]src[\\/]serialize[\\/]serialize\.ts$/ },
+    // Read by linked axes and non-cartesian subplots only, which load on demand.
+    { name: 'axis-constraints', test: /[\\/]src[\\/]scales[\\/]constraints\.ts$/ },
+    { name: 'subplot-types', test: /[\\/]src[\\/]subplots[\\/]registry\.ts$/ },
   ],
 };
 

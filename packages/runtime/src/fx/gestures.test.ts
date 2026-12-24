@@ -10,8 +10,8 @@ import {
   pinchRange,
   TAP_TOLERANCE,
   tapTolerance,
-  touchActionFor,
 } from './gestures.ts';
+import { touchActionFor } from './touch-action.ts';
 
 describe('tap vs drag', () => {
   it('gives fingers and pens a larger tolerance than a mouse', () => {

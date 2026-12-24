@@ -5,7 +5,7 @@ import {
   type ConstraintGroup,
 } from '@mk7s/holochart-core';
 import { resolveAxisRange } from '../axes.ts';
-import type { LinearRange } from '../fx/geometry.ts';
+import type { LinearRange } from '../fx/ranges.ts';
 import { domainSpan } from '../layout.ts';
 import { constraintGroupsOf, matchGroupsOf } from './axis-layout.ts';
 import type { AxisSlot } from './axis-state.ts';

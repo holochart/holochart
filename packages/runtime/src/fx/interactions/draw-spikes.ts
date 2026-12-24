@@ -1,5 +1,6 @@
 import type { AxisInfo } from '../../contracts.ts';
-import { anchorOf, pointColor, type Found } from '../hover.ts';
+import { pointColor, type Found } from '../hover.ts';
+import { anchorOf } from '../event-point.ts';
 import type { Hovermode } from '../settings.ts';
 import { selectSpikePoint, spikeGeometry, type SpikeFrame, type SpikePoint } from '../spikes.ts';
 import type { InteractionState } from './state.ts';

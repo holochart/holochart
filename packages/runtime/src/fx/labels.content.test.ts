@@ -7,6 +7,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { LabelSpec, LabelStyle } from './hover.ts';
 import { HoverLayer } from './labels.ts';
+import { createHoverLayerElement } from './lazy-interaction.ts';
 
 const OPTIONS = { width: 640, height: 400, plot: { x: 40, y: 30, width: 580, height: 320 } };
 
@@ -40,7 +41,7 @@ let layer: HoverLayer;
 beforeEach(() => {
   container = document.createElement('div');
   document.body.appendChild(container);
-  layer = new HoverLayer(container);
+  layer = new HoverLayer(createHoverLayerElement(container));
 });
 
 afterEach(() => {
@@ -84,7 +85,7 @@ describe('the layer', () => {
     const positioned = document.createElement('div');
     positioned.style.position = 'absolute';
     document.body.appendChild(positioned);
-    const other = new HoverLayer(positioned);
+    const other = new HoverLayer(createHoverLayerElement(positioned));
     expect(positioned.style.position).toBe('absolute');
     other.destroy();
     expect(positioned.children).toHaveLength(0);

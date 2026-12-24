@@ -24,7 +24,8 @@ import {
   syncHoverHighlight,
 } from './hover.ts';
 import type { ChartPoint } from '../../events.ts';
-import { type Found, buildPoint } from '../hover.ts';
+import { type Found } from '../hover.ts';
+import { buildPoint } from '../event-point.ts';
 import { emitSelection } from './selection.ts';
 import { pagedSelection } from '../selection-event.ts';
 

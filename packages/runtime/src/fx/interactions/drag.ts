@@ -1,6 +1,7 @@
 import type { InteractionState } from './state.ts';
 import { pinchFrame } from './wheel-pinch.ts';
-import { zoomBox, type DragZone, limitRange, panBy, type LinearRange } from '../geometry.ts';
+import { zoomBox, type DragZone, panBy } from '../geometry.ts';
+import { limitRange, type LinearRange } from '../ranges.ts';
 import type { AxisInfo, SubplotInfo, DrawGesture } from '../../contracts.ts';
 import {
   selectionQuery,

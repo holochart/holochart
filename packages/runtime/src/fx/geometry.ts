@@ -3,7 +3,8 @@
  * in linear coordinates, `minallowed` / `maxallowed` limits, selection boxes and lasso tests. No DOM,
  * no chart state.
  */
-import type { SelectionQuery } from '../contracts.ts';
+import type { AxisInfo } from '../contracts.ts';
+import { type LinearRange, limitRange } from './ranges.ts';
 
 /** Smallest drag (px) that makes a zoom box along an axis (Plotly's `MINDRAG`). */
 export const MINDRAG = 8;
@@ -88,9 +89,6 @@ export function zoomBox(
   };
 }
 
-/** A `[r0, r1]` pair in linear coordinates (`r0 > r1` for reversed axes). */
-export type LinearRange = [number, number];
-
 /** Zoom `range` by `factor` (< 1 zooms in) around the linear coordinate `anchor`. */
 export function zoomAround(
   range: readonly [number, number],
@@ -105,44 +103,6 @@ export function panBy(range: readonly [number, number], delta: number): LinearRa
   return [range[0] + delta, range[1] + delta];
 }
 
-/**
- * Keep a range within `[min, max]` (linear; either may be undefined), preserving orientation. A pan
- * (`preserveSpan`) slides the window back inside; a zoom clamps each end. A window wider than the
- * limits is clamped to them.
- */
-export function limitRange(
-  range: readonly [number, number],
-  min: number | undefined,
-  max: number | undefined,
-  preserveSpan: boolean,
-): LinearRange {
-  const lo0 = Math.min(range[0], range[1]);
-  const hi0 = Math.max(range[0], range[1]);
-  const reversed = range[0] > range[1];
-  const hasMin = min !== undefined && Number.isFinite(min);
-  const hasMax = max !== undefined && Number.isFinite(max);
-  if (hasMin && hasMax && (min as number) >= (max as number)) return [range[0], range[1]];
-  let lo = lo0;
-  let hi = hi0;
-  if (preserveSpan) {
-    const span = hi - lo;
-    if (hasMin && lo < (min as number)) {
-      lo = min as number;
-      hi = lo + span;
-    }
-    if (hasMax && hi > (max as number)) {
-      hi = max as number;
-      lo = hi - span;
-    }
-    if (hasMin && lo < (min as number)) lo = min as number;
-  } else {
-    if (hasMin) lo = Math.max(lo, min as number);
-    if (hasMax) hi = Math.min(hi, max as number);
-    if (hi <= lo) return [range[0], range[1]];
-  }
-  return reversed ? [hi, lo] : [lo, hi];
-}
-
 /** Box selection direction resolved for one drag (`selectdirection`). */
 export function selectBoxAxes(
   direction: 'h' | 'v' | 'd' | 'any',
@@ -154,38 +114,6 @@ export function selectBoxAxes(
   if (direction === 'd')
     return Math.abs(dx) >= Math.abs(dy) ? { x: true, y: false } : { x: false, y: true };
   return { x: true, y: true };
-}
-
-/**
- * Whether `(x, y)` is inside a polygon (even-odd rule; vertices as `[x, y]` pairs).
- * @experimental
- */
-export function polygonContains(
-  polygon: readonly (readonly [number, number])[],
-  x: number,
-  y: number,
-): boolean {
-  let inside = false;
-  const n = polygon.length;
-  for (let i = 0, j = n - 1; i < n; j = i++) {
-    const pi = polygon[i] as readonly [number, number];
-    const pj = polygon[j] as readonly [number, number];
-    const yi = pi[1];
-    const yj = pj[1];
-    if (yi > y !== yj > y && x < ((pj[0] - pi[0]) * (y - yi)) / (yj - yi) + pi[0]) inside = !inside;
-  }
-  return inside;
-}
-
-/**
- * Whether a point (linear coordinates) is inside a selection: the box for `rect` queries, the
- * polygon for `lasso` ones. Trace modules use this in `selectPoints`.
- * @experimental
- */
-export function selectionContains(query: SelectionQuery, x: number, y: number): boolean {
-  if (!(x >= query.x[0] && x <= query.x[1] && y >= query.y[0] && y <= query.y[1])) return false;
-  if (query.kind === 'rect' || !query.polygon) return true;
-  return polygonContains(query.polygon, x, y);
 }
 
 /** 1D label placement input: desired center and size; `pos` receives the placed center. */
@@ -221,4 +149,41 @@ export function avoidOverlaps(items: Placed[], min: number, max: number, gap: nu
     if (it.pos - it.size / 2 < floor) it.pos = floor + it.size / 2;
     floor = it.pos + it.size / 2 + gap;
   }
+}
+
+/** The ranges of zooming `axes` by `factor` around container point `(cx, cy)`. */
+export function zoomRanges(
+  axes: readonly AxisInfo[],
+  rect: { readonly x: number; readonly y: number; readonly height: number },
+  cx: number,
+  cy: number,
+  factor: number,
+  limits: (axis: AxisInfo) => readonly [number | undefined, number | undefined],
+): Map<string, LinearRange> {
+  const out = new Map<string, LinearRange>();
+  for (const a of axes) {
+    const p = a.letter === 'x' ? cx - rect.x : rect.y + rect.height - cy;
+    const [lo, hi] = limits(a);
+    const r = a.scale.range;
+    out.set(a.id, limitRange(zoomAround([r[0], r[1]], a.scale.p2l(p), factor), lo, hi, false));
+  }
+  return out;
+}
+
+/**
+ * The ranges of panning `axes` by `share` of their span: positive shows what lies right (x) or
+ * above (y), whatever the axis direction.
+ */
+export function panRanges(
+  axes: readonly AxisInfo[],
+  share: number,
+  limits: (axis: AxisInfo) => readonly [number | undefined, number | undefined],
+): Map<string, LinearRange> {
+  const out = new Map<string, LinearRange>();
+  for (const a of axes) {
+    const [r0, r1] = a.scale.range;
+    const [lo, hi] = limits(a);
+    out.set(a.id, limitRange(panBy([r0, r1], (r1 - r0) * share), lo, hi, true));
+  }
+  return out;
 }

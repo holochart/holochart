@@ -13,6 +13,9 @@ import type { ChartEventName } from './events.ts';
 import { WebGLUnavailableError } from './fallback.ts';
 import { ContextBudgetError } from '@mk7s/holochart-render';
 import { createDotsModule, setup, type TestSetup } from './__testing__/fakes.ts';
+import { preloadInteractions } from './__testing__/interaction.ts';
+
+preloadInteractions();
 
 const MARGIN = { l: 40, r: 20, t: 30, b: 50 };
 const RANGES = { xaxis: { range: [0, 10] }, yaxis: { range: [0, 100] } };

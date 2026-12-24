@@ -212,7 +212,7 @@ export type { ChartFigureSource, ChartToJSONOptions } from './json.ts';
 // Interaction (E5.7, E6.1–E6.4, E2.17)
 export { formatTemplate, splitExtra } from './fx/template.ts';
 export type { TemplateContext, TemplateOptions } from './fx/template.ts';
-export { polygonContains, selectionContains } from './fx/geometry.ts';
+export { polygonContains, selectionContains } from './fx/ranges.ts';
 // Selections as layout objects (E5.12)
 export {
   linearToPosition,

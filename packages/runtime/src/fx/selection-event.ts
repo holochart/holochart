@@ -1,7 +1,8 @@
 import type { FullTrace } from '@mk7s/holochart-core';
 import type { HoverContext, SelectionQuery, SubplotInfo, TraceModule } from '../contracts.ts';
 import type { ChartEmitter, ChartPoint, SelectionEventData } from '../events.ts';
-import { buildPoint, type HoverEntry } from './hover.ts';
+import { type HoverEntry } from './hover.ts';
+import { buildPoint } from './event-point.ts';
 
 type SelectionBin = NonNullable<SelectionEventData['bins']>[number];
 type Selection = ReadonlyMap<number, readonly number[] | ReadonlySet<number>>;

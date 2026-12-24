@@ -98,19 +98,9 @@ export class HoverLayer {
   /** The 2.5D view of the hovered or dragged subplot: positions are projected through it. */
   projector: ViewportProjector | null | undefined;
 
-  constructor(container: HTMLElement) {
-    this.#doc = container.ownerDocument;
-    const layer = this.#doc.createElement('div');
-    layer.className = 'holochart-fx';
-    // Pointer feedback only: the same values are in the chart's accessible description (E17.1),
-    // and labels that come and go with the mouse would be noise to a screen reader.
-    layer.setAttribute('aria-hidden', 'true');
-    layer.style.cssText =
-      'position:absolute;left:0;top:0;width:0;height:0;overflow:visible;pointer-events:none;z-index:2;';
-    // Hover labels are positioned against the container.
-    const pos = container.ownerDocument.defaultView?.getComputedStyle(container).position;
-    if (!pos || pos === 'static') container.style.position = 'relative';
-    container.appendChild(layer);
+  /** Draws into `layer`, the element {@link createHoverLayerElement} made. */
+  constructor(layer: HTMLDivElement) {
+    this.#doc = layer.ownerDocument;
     this.layer = layer;
   }
 

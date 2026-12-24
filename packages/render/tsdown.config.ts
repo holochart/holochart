@@ -118,6 +118,15 @@ export default defineConfig([
       'symbol-registry': 'src/markers/symbol-registry.ts',
       'marker-shapes': 'src/markers/symbols.ts',
     },
+    // Few figures draw images. In a chunk of its own, an application whose lazy chunks alone draw
+    // them doesn't download the primitive with `index.js`.
+    outputOptions: {
+      ...(main['outputOptions'] as Record<string, unknown>),
+      codeSplitting: {
+        includeDependenciesRecursively: false,
+        groups: [{ name: 'image', test: /[\\/]src[\\/]primitives[\\/]image\.ts$/ }],
+      },
+    },
     plugins: [
       ...(main['plugins'] as unknown[]),
       lazyImport(FILL_LAZY, 'fill-lazy'),

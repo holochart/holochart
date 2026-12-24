@@ -14,7 +14,7 @@ import type {
   TraceUpdatePlan,
 } from '../contracts.ts';
 import { linearExtremes } from '../axes.ts';
-import { selectionContains } from '../fx/geometry.ts';
+import { selectionContains } from '../fx/ranges.ts';
 import { createChartRegistry, type ChartRegistry } from '../registry.ts';
 
 type Fn = Mock<(...args: never[]) => unknown>;

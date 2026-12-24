@@ -47,7 +47,7 @@ import { prepareSpikes } from './interactions/spikes-loader.ts';
  * a mouse moved there) followed by the click, and the hover stays until a tap elsewhere — on the
  * chart or off it; lifting a finger (`pointerleave`) keeps it. Two taps within
  * `config.doubleClickDelay` and `DOUBLE_TAP_DISTANCE` are a double click. The canvas
- * `touch-action` (see `gestures.ts`) leaves page scrolling to the browser where the chart does not
+ * `touch-action` (see `touch-action.ts`) leaves page scrolling to the browser where the chart does not
  * need the gesture; under `pan-y`, a swipe that starts vertically is the page's and the chart
  * ignores it.
  *
@@ -74,7 +74,7 @@ export class Interaction {
   }
 
   prepareSpikes(): Promise<void> | undefined {
-    return prepareSpikes(this.#state);
+    return prepareSpikes(this.#state.host.subplots());
   }
 
   destroy(): void {

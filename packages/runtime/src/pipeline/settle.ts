@@ -53,6 +53,7 @@ export function settle(runtime: ChartState, waiters: Waiter[], seen?: Set<Promis
     (!follow || waiters.some((w) => (w.passes ?? 0) >= MAX_SETTLE_PASSES))
   ) {
     runtime.a11y?.afterInitialPaint();
+    runtime.fx?.load();
   }
   for (const w of waiters) {
     const passes = w.passes ?? 0;

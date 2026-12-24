@@ -81,6 +81,8 @@ test('Tab focuses the plot area first, with a focus ring', async ({ page }) => {
 });
 
 test('controls are reachable in the documented tab order', async ({ page }) => {
+  // The toolbar loads once the chart is drawn.
+  await expect(page.getByRole('toolbar', { name: 'Chart toolbar' })).toBeAttached();
   await tabIntoChart(page);
   const order = [await focused(page)];
   for (let i = 0; i < 6; i++) {

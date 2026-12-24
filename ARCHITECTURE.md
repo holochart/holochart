@@ -138,6 +138,9 @@ have individual 90% coverage gates and do not change the package's exported API.
 
 `contracts.ts` re-exports type families from `src/contracts/`. The pointer controller delegates
 to `src/fx/interactions/`; keyboard navigation uses pure helpers in `fx/keyboard-utils.ts`.
+The controller is an on-demand chunk (`pipeline/interaction-host.ts` and what it imports) that
+`fx/lazy-interaction.ts` fetches once the chart is drawn; pointer events and `chart.hover` calls
+before that wait in order and are replayed. Code the first frame needs must not import it.
 Every runtime TypeScript source and test is kept within 800 lines by a repository test.
 
 Related decisions:

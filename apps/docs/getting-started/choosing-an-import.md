@@ -127,17 +127,19 @@ and is the same for all of them.
 
 | Import               | Size   |
 | -------------------- | ------ |
-| `@mk7s/holochart`    | 517 kB |
-| `core` alone         | 161 kB |
-| `core` + `pie`       | 177 kB |
-| `core` + `bar`       | 181 kB |
-| `core` + `treemap`   | 190 kB |
-| `core` + `scatter`   | 190 kB |
-| `core` + `scatter3d` | 212 kB |
-| `core` + `heatmap`   | 220 kB |
+| `@mk7s/holochart`    | 503 kB |
+| `core` alone         | 144 kB |
+| `core` + `pie`       | 160 kB |
+| `core` + `bar`       | 164 kB |
+| `core` + `treemap`   | 174 kB |
+| `core` + `scatter`   | 174 kB |
+| `core` + `scatter3d` | 194 kB |
+| `core` + `heatmap`   | 202 kB |
 
 Types share code, so a second type usually adds less than its row suggests. Parts that most charts
-don't need, such as image export, load later on demand in every setup. With the core, a legend adds
+don't need, such as image export, load later on demand in every setup. The code for hover, clicks,
+zoom and pan (14 kB) loads as soon as the chart is drawn; what a reader does before it arrives is
+kept and handled then. With the core, a legend adds
 about 19 kB when a chart first shows one.
 
 ## Going further with partial packages

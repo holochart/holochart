@@ -11,6 +11,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createChart, type Chart } from '../chart.ts';
 import type { ChartEventName } from '../events.ts';
 import { setup, type TestSetup } from '../__testing__/fakes.ts';
+import { preloadInteractions } from '../__testing__/interaction.ts';
+
+preloadInteractions();
 
 const MARGIN = { l: 40, r: 20, t: 30, b: 50 };
 const RANGES = { xaxis: { range: [0, 10] }, yaxis: { range: [0, 100] } };

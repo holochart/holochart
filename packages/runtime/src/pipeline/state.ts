@@ -20,8 +20,7 @@ import {
 import type { RenderRoot, ViewportRect, Viewport } from '@mk7s/holochart-render';
 import type { Size, Margins } from '../layout.ts';
 import type { AxisSlot, SubplotSlot } from './axis-state.ts';
-import type { HoverLayer } from '../fx/labels.ts';
-import type { Interaction } from '../fx/interaction.ts';
+import type { LazyInteraction } from '../fx/lazy-interaction.ts';
 import type { FocusTarget } from '../fx/focus.ts';
 import type { HoverEntry, DomainHover } from '../fx/hover.ts';
 import type { SubplotInfo } from '../contracts.ts';
@@ -67,8 +66,7 @@ export class ChartState {
   components = new Map<string, ComponentSlot>();
   plan: Plan | null = null;
   waiters: Waiter[] = [];
-  declare layer: HoverLayer | undefined;
-  declare fx: Interaction | undefined;
+  declare fx: LazyInteraction | undefined;
   /** Keyboard access to the data (E6.5): the plot area's focus target. */
   declare focus: FocusTarget | undefined;
   hoverEntries: Map<string, HoverEntry[]> | null = null;

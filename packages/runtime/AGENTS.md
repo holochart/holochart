@@ -13,6 +13,8 @@ General rules: [root AGENTS.md](../../AGENTS.md). Background:
 
 - Unit: `pnpm test packages/runtime` and `tests/runtime/`; 90% coverage threshold, checked per
   file under `pipeline/`, `worker/`, `contracts/` and `fx/interactions/`.
+- The interaction code loads after the first frame. A unit test that fires pointer events awaits
+  `preloadInteractions()` (`src/__testing__/interaction.ts`) first.
 - Interaction and leaks: `pnpm test:interaction`.
 - Visual: `pnpm test:visual` over the examples your change touches.
 
