@@ -224,12 +224,29 @@ under load. Cause unknown, and reading `#move` and `#commit` in
 `packages/traces-geo/src/geo/component.ts` did not explain it. If it fails again, log the pointer
 and `relayout` events, and look at `#commit`, which hides a failed relayout.
 
-### REVIEW-6 — Export, CLI, MCP and the custom element
+### REVIEW-6 — Export, CLI, MCP and the custom element (reviewed 2026-12-24)
 
-**P1 · M · agent** · `packages/export` (+4,700), `packages/mcp` (+1,300), `packages/holochart`
+**Read:** `packages/export/src/` (CLI, headless page and its routes, Express and Plotly input,
+posters, share links, PowerPoint refresh) except the JSON Schema writer, `packages/mcp/src/`, the
+browser exporters in `packages/runtime/src/export/` (SVG, PDF, PowerPoint, raster, CSV), and
+`<holo-chart>` (`packages/holochart/src/element/`). **Skipped:** `json-schema.ts`, the line, arc and
+image metadata writers, and opening the files in PowerPoint or a PDF viewer.
 
-Escaping in SVG, posters and PowerPoint files; which files and URLs the CLI and MCP server may read
-or write; `<holo-chart>` connecting, disconnecting and changing figure while it starts.
+**Fixed** (`claude/review-6`), each with a test that failed before (the last one's test can only
+fail once the version changes):
+
+- `convert_plotly_figure` and `validate_figure` returned typed arrays as `{"0": 1, "1": 2}`, so a
+  figure from Plotly's Python library, which sends numbers as base64, came back unusable.
+- Sharing an Express spec failed or, when its data was a list of rows, gave a link to a chart
+  without the data (`share_chart` and `holochart share`).
+- A request for `//` ended `holochart-mcp --http`. Any web page could send one to a local server.
+- The server's version was written in its source, so it would have stayed at `0.1.0-alpha.0`.
+
+**Held up well:** text in SVG, PowerPoint and poster HTML is escaped, with characters XML forbids
+removed; CSV cells can't start a formula; the headless page can load only the installed bundle; a
+deck can't name the host that a refresh contacts, and `refresh` and `--poster` don't overwrite
+files; the MCP server reads no local files and refuses other hosts' names; `<holo-chart>` drops
+what a disconnect, a new figure or a new `src` has overtaken.
 
 ### REVIEW-7 — Python
 
