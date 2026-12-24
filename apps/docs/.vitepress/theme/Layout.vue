@@ -5,6 +5,7 @@ import StatusBanner from './components/StatusBanner.vue';
 import ReleaseNotice from './components/ReleaseNotice.vue';
 import Since from './components/Since.vue';
 import Breadcrumbs from './components/Breadcrumbs.vue';
+import ReviewedDate from './components/ReviewedDate.vue';
 
 const { Layout } = DefaultTheme;
 const { frontmatter } = useData();
@@ -35,6 +36,7 @@ ${[
       <ReleaseNotice />
       <Since v-if="frontmatter.since" :version="frontmatter.since" />
       <StatusBanner />
+      <ReviewedDate />
     </template>
     <template #home-hero-before>
       <ReleaseNotice />

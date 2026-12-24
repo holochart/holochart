@@ -163,14 +163,6 @@ command to run for which change, and which pages a change usually affects. For e
 type touches its chart page, the compatibility notes, the README and the agent skill. Add a line
 about docs to the root "When you're done" list.
 
-### KEEP-8 — Dates on pages that age
-
-**P2 · S · agent**
-
-Host versions, benchmarks and the comparison with other libraries carry dates in prose, in different
-places. Add an optional `reviewed: YYYY-MM-DD` field for those pages, show it, and list pages older
-than six months in the quality report. Report only; no failure.
-
 ### KEEP-9 — Cover more attributes in examples
 
 **P2 · L · agent, in small batches**

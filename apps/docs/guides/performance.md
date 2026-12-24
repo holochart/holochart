@@ -2,6 +2,7 @@
 title: Performance guide
 description: How Holochart keeps large and fast-changing charts responsive, what you control, how to measure a chart, and the measurements recorded so far.
 status: complete
+reviewed: 2026-09-23
 ---
 
 # Performance guide
