@@ -28,6 +28,8 @@ been run inside their frameworks yet.
 
 ## Web component
 
+<Since version="0.1.0-alpha.1" />
+
 Register `<holo-chart>` with `defineHoloChart`. It is safe to import and call on the server.
 Assign the figure as a JavaScript property so it can include typed arrays.
 

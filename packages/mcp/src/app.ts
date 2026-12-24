@@ -154,5 +154,7 @@ html, body { margin: 0; background: transparent; }
 </html>
 `,
   );
+  // A failed read is tried again on the next request.
+  html.catch(() => (html = undefined));
   return html;
 }

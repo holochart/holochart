@@ -2,6 +2,7 @@
 title: Ridgeline
 description: Compare the distributions of many groups as overlapping density curves, one row per group.
 status: complete
+since: 0.1.0-alpha.1
 chart: ridgeline
 ---
 

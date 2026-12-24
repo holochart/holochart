@@ -81,3 +81,80 @@ test('the pick readout keeps updating during a sweep and ends on a fresh pick', 
   await page.mouse.move(end.x, end.y);
   expect(await settledReadout(page)).toBe(final);
 });
+
+test('new data is drawn in the first frame after a pick', async ({ page }) => {
+  // A pick draws the scene's own geometries, off screen. Its render took the number that three.js
+  // gives the next visible frame, and that frame then skipped the upload of changed data (REVIEW-5).
+  test.setTimeout(180_000);
+  await page.goto('/?example=_dev/interaction-scene-clip&size=meta', { waitUntil: 'load' });
+  await page.waitForFunction(() => '__sceneClip' in window, undefined, {
+    timeout: BOOT_TIMEOUT_MS,
+  });
+  const changed = await page.evaluate(async () => {
+    interface PlainScene {
+      restyle(update: object, traces: number[]): Promise<unknown>;
+      three: {
+        root: {
+          canvas: HTMLCanvasElement;
+          renderNow(): void;
+          loop: { on(event: 'afterrender', listener: () => void): () => void };
+        };
+        renderer: { readRenderTargetPixelsAsync(...args: unknown[]): Promise<unknown> };
+      };
+    }
+    const hook = (
+      window as unknown as {
+        __sceneClip: { chart: PlainScene; family(name: string): Promise<void> };
+      }
+    ).__sceneClip;
+    // Without lights: a shadow pass would upload the data before the frame proper.
+    await hook.family('sprite');
+    const { chart } = hook;
+    const { root, renderer } = chart.three;
+    const frames = async (n: number): Promise<void> => {
+      for (let i = 0; i < n; i++) await new Promise((done) => requestAnimationFrame(done));
+    };
+    const capture = (): Uint8ClampedArray => {
+      const copy = document.createElement('canvas');
+      copy.width = root.canvas.width;
+      copy.height = root.canvas.height;
+      const context = copy.getContext('2d')!;
+      context.drawImage(root.canvas, 0, 0);
+      return context.getImageData(0, 0, copy.width, copy.height).data;
+    };
+    const difference = (a: Uint8ClampedArray, b: Uint8ClampedArray): number =>
+      a.reduce((n, value, i) => n + (Math.abs(value - b[i]!) > 24 ? 1 : 0), 0);
+
+    await frames(3);
+    root.renderNow();
+    const before = capture();
+    const read = renderer.readRenderTargetPixelsAsync.bind(renderer);
+    const picked = new Promise<void>((resolve) => {
+      renderer.readRenderTargetPixelsAsync = (...args) => {
+        const pixels = read(...args);
+        void pixels.finally(resolve);
+        return pixels;
+      };
+    });
+    // Where nothing is hit, so hover draws no frame of its own.
+    const box = root.canvas.getBoundingClientRect();
+    const at = { clientX: box.right - 100, clientY: box.bottom - 100, pointerType: 'mouse' };
+    root.canvas.dispatchEvent(new PointerEvent('pointermove', { ...at, bubbles: true }));
+    await picked;
+    await frames(2);
+    const updated = chart.restyle({ x: [[-0.5]] }, [0]);
+    // Read in the frame itself: the browser clears the canvas once it has shown it.
+    const first = await new Promise<Uint8ClampedArray>((resolve) => {
+      const off = root.loop.on('afterrender', () => {
+        off();
+        resolve(capture());
+      });
+    });
+    await updated;
+    root.renderNow();
+    root.renderNow();
+    return { moved: difference(before, first), late: difference(first, capture()) };
+  });
+  expect(changed.moved).toBeGreaterThan(100);
+  expect(changed.late).toBe(0);
+});

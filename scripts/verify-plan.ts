@@ -155,7 +155,8 @@ export function planVerify(
   }
   for (const file of files) {
     const id = exampleIdOf(file);
-    if (id) patterns.add(`^${escapeRegExp(id)}$`);
+    // Playwright matches `-g` against the project, file and test title joined by spaces.
+    if (id) patterns.add(` ${escapeRegExp(id)}$`);
   }
   if (drawsEverything) {
     suggest('pnpm test:visual', 'shared rendering, layout or example code changed');

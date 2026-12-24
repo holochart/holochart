@@ -2,6 +2,7 @@
 title: Why Holochart
 description: When Holochart is the better choice than plotly.js, d3, Chart.js or ECharts, when it is not, and the measurements behind each claim.
 status: complete
+reviewed: 2026-12-06
 ---
 
 # Why Holochart
