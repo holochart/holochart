@@ -6,13 +6,17 @@
  * `offsetRTC = offset + origin * scale` is computed in float64 (see {@link rtcOffset}). Because the
  * large common part cancels in float64, a 1-second window of millisecond timestamps in 2026 stays
  * sub-pixel exact as long as the set's own extent fits float32 (≈ ±2^24 units at unit resolution).
- * A hi/lo split for extreme zoom of very long series is deferred (E16.4, P2).
+ *
+ * A longer series zoomed further has its origin too many pixels away: a year of data seen a second
+ * at a time puts neighbors up to 1,024 ms off. {@link originInView} then moves the origin into the
+ * view, and the primitive encodes its positions again. What is far from the view is less exact, but
+ * not drawn.
  */
 
 /** Sentinel written for points with a non-finite coordinate; the vertex shader collapses them. */
 export const HIDDEN_POSITION = 3.0e38;
 
-import type { DataTransform } from './types.ts';
+import { IDENTITY_TRANSFORM, type DataTransform } from './types.ts';
 
 /** A float64 3-vector (origins and effective transforms are kept in float64 on the CPU). */
 export type Vec3 = [number, number, number];
@@ -65,6 +69,28 @@ export function effectiveTransform(
       rtcOffset(transform.offsetZ ?? 0, origin[2], sz),
     ],
   };
+}
+
+/**
+ * How far, in world units (CSS px in 2D), an origin may be from the view's corner. A float32 is
+ * within 1/64 px there, and a position adds up three of them.
+ */
+const MAX_ORIGIN_DISTANCE = 2 ** 18;
+
+/**
+ * The origin to encode positions against under `transform`: `origin` itself (the same object) while
+ * it is near enough to the view to draw exactly; otherwise its distant axes move to the view's
+ * corner. Zooming about 500 times further, or panning hundreds of screens, moves it again. A
+ * primitive that has no transform yet ({@link IDENTITY_TRANSFORM}) has no view to be far from.
+ */
+export function originInView(origin: Vec3, transform: DataTransform): Vec3 {
+  if (transform === IDENTITY_TRANSFORM) return origin;
+  const { scale, offset } = effectiveTransform(transform, origin);
+  // NaN is not far; an infinite offset has no better origin.
+  const far = offset.map((o) => Math.abs(o) > MAX_ORIGIN_DISTANCE && Math.abs(o) < Infinity);
+  return far.includes(true)
+    ? (origin.map((o, i) => (far[i] && scale[i] ? o - offset[i]! / scale[i]! : o)) as Vec3)
+    : origin;
 }
 
 /** Effective shader offset for one axis, in float64: `offset + origin * scale`. */

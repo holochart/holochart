@@ -3,6 +3,7 @@ import type { InstancedInterleavedBuffer, InterleavedBufferAttribute, Vector4 } 
 import { createResourceManager } from '../resources.ts';
 import type { PrimitiveContext } from '../types.ts';
 import { LinePrimitive } from './line.ts';
+import { spliceLine } from './line-splice.ts';
 
 function context(): PrimitiveContext & { invalidations: number } {
   const ctx = {
@@ -233,7 +234,7 @@ function uploaded(line: LinePrimitive, name: string): number {
   return buffer(line, name).updateRanges.reduce((sum, r) => sum + r.count, 0);
 }
 
-describe('LinePrimitive.splice (streaming, E7.2)', () => {
+describe('spliceLine (streaming, E7.2)', () => {
   const style = { color: [0.2, 0.4, 0.6, 1] as [number, number, number, number], width: 3 };
 
   it('appends with a rolling window, uploading only the changed vertices', () => {
@@ -253,7 +254,7 @@ describe('LinePrimitive.splice (streaming, E7.2)', () => {
         nx[n - k + j] = i;
         ny[n - k + j] = Math.sin(i / 10);
       }
-      line.splice(nx, ny, { from: k, to: n, at: 0 });
+      spliceLine(line, nx, ny, { from: k, to: n, at: 0 });
       x = nx;
       y = ny;
       if (step > 0) {
@@ -299,7 +300,7 @@ describe('LinePrimitive.splice (streaming, E7.2)', () => {
         nx.set(x.subarray(from, to), addFront);
         ny.set(y.subarray(from, to), addFront);
         for (let j = addFront + to - from; j < m; j++) [nx[j], ny[j]] = [value(), value()];
-        line.splice(nx, ny, { from, to, at: addFront });
+        spliceLine(line, nx, ny, { from, to, at: addFront });
         x = nx;
         y = ny;
         const fresh = new LinePrimitive(context(), { x, y, connectGaps, ...style });
@@ -322,7 +323,7 @@ describe('LinePrimitive.splice (streaming, E7.2)', () => {
       for (let j = 0; j < c; j++) [nx[j], ny[j]] = [-step * c + j, j];
       nx.set(x, c);
       ny.set(y, c);
-      line.splice(nx, ny, { from: 0, to: x.length, at: c });
+      spliceLine(line, nx, ny, { from: 0, to: x.length, at: c });
       x = nx;
       y = ny;
     }
@@ -337,7 +338,7 @@ describe('LinePrimitive.splice (streaming, E7.2)', () => {
     const y = Float64Array.from([0, 1, 0, 1]);
     const line = new LinePrimitive(context(), { x, y, width: Float32Array.from([1, 2, 3, 4]) });
     const nx = Float64Array.from([1, 2, 3, 4]);
-    line.splice(nx, Float64Array.from([1, 0, 1, 0]), { from: 1, to: 4, at: 0 });
+    spliceLine(line, nx, Float64Array.from([1, 0, 1, 0]), { from: 1, to: 4, at: 0 });
     line.update({ width: Float32Array.from([2, 3, 4, 5]) });
     const fresh = new LinePrimitive(context(), {
       x: nx,
@@ -345,5 +346,31 @@ describe('LinePrimitive.splice (streaming, E7.2)', () => {
       width: Float32Array.from([2, 3, 4, 5]),
     });
     expectSameStream(line, fresh);
+  });
+});
+
+describe('zoomed far into long data (PERF-5)', () => {
+  const T0 = Date.UTC(2025, 0, 1);
+  /** 1 px per ms from late in the year on: far from the center of a year of data. */
+  const DEEP = { scaleX: 1, scaleY: 1, offsetX: -(T0 + 27_648_000_321), offsetY: 0 };
+  const BURST = [321, 421, 558].map((ms) => T0 + 27_648_000_000 + ms);
+  const YEAR_X = [T0, ...BURST, T0 + 365 * 86_400_000];
+
+  it('moves the origin into the view and redraws the points there exactly', () => {
+    const line = new LinePrimitive(context(), { x: YEAR_X, y: [0, 1, 2, 3, 0] });
+    const version = buffer(line, 'aA').version;
+    line.setTransform(DEEP);
+    expect(buffer(line, 'aA').version).toBe(version + 1);
+    const { origin, head } = line.stream;
+    const points = buffer(line, 'aA').array;
+    const offset = (line.object.material.uniforms['uOffset']!.value as { x: number }).x;
+    // One sentinel, then the year's first point.
+    const px = [2, 3, 4].map((v) => points[(head + v) * 4]! + offset);
+    expect(px).toEqual([0, 100, 237]);
+    expect(origin[0]).toBe(-DEEP.offsetX);
+    // A pan within reach uploads nothing.
+    line.setTransform({ ...DEEP, offsetX: DEEP.offsetX - 500 });
+    expect(buffer(line, 'aA').version).toBe(version + 1);
+    line.dispose();
   });
 });

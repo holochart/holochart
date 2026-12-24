@@ -114,6 +114,7 @@ const SUBPATHS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   '@mk7s/holochart-render': {
     geometry: 'dist/geometry.d.ts',
     'line-geometry': 'dist/line-geometry.d.ts',
+    'line-splice': 'dist/line-splice.d.ts',
     picking: 'dist/picking.d.ts',
   },
   '@mk7s/holochart-runtime': {

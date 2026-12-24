@@ -71,7 +71,7 @@ import {
   summarizeStyle,
   type StyleSummary,
 } from './specialize.ts';
-import { HIDDEN_POSITION, rtcAxisOrigin, rtcOffset } from '../precision.ts';
+import { HIDDEN_POSITION, originInView, rtcAxisOrigin, rtcOffset } from '../precision.ts';
 import { rtcEncodePositions } from './encode-positions.ts';
 import { createSymbolTexture, resolveSymbol, SYMBOL_TEXTURE_KEY } from './symbols.ts';
 import {
@@ -309,9 +309,11 @@ export class MarkerSet implements Primitive<MarkerData>, PickablePrimitive {
   #colorscaleMode = false;
   #origin: [number, number, number] = [0, 0, 0];
   #valueOrigin = 0;
-  #transform: DataTransform = { ...IDENTITY_TRANSFORM };
+  #transform: DataTransform = IDENTITY_TRANSFORM;
   #colorscale: ColorscaleTextureHandle | null = null;
   #positionVersion = 0;
+  /** Some positions came from {@link patch}, so the inputs don't hold them all. */
+  #patched = false;
   #disposed = false;
   #specialize: boolean;
   #styleSummary: StyleSummary = {
@@ -522,11 +524,15 @@ export class MarkerSet implements Primitive<MarkerData>, PickablePrimitive {
       const o = this.#inputs.origin;
       this.#origin = o
         ? [o[0], o[1], o[2]]
-        : [
-            rtcAxisOrigin(this.#inputs.x, count),
-            rtcAxisOrigin(this.#inputs.y, count),
-            rtcAxisOrigin(this.#inputs.z, count),
-          ];
+        : originInView(
+            [
+              rtcAxisOrigin(this.#inputs.x, count),
+              rtcAxisOrigin(this.#inputs.y, count),
+              rtcAxisOrigin(this.#inputs.z, count),
+            ],
+            this.#transform,
+          );
+      this.#patched = false;
       this.#applyTransform();
     }
     if (touched.has('value')) {
@@ -587,6 +593,7 @@ export class MarkerSet implements Primitive<MarkerData>, PickablePrimitive {
         if (!rebuild) this.#markRange(group, from, end);
       }
     }
+    if (given.position) this.#patched = true;
     if (given.position || rebuild || this.#count !== prevCount) this.#positionVersion++;
     this.#geometry.instanceCount = this.#count;
     this.#context.invalidate();
@@ -611,8 +618,26 @@ export class MarkerSet implements Primitive<MarkerData>, PickablePrimitive {
     });
   }
 
+  /**
+   * Whether the origin is too far from the view for exact positions and the set can't move it
+   * itself, because {@link patch} wrote positions it doesn't keep: give all of them to
+   * {@link update}.
+   *
+   * @experimental
+   */
+  get originTooFar(): boolean {
+    return this.#patched && originInView(this.#origin, this.#transform) !== this.#origin;
+  }
+
   setTransform(transform: DataTransform): void {
     this.#transform = { ...transform };
+    const origin = originInView(this.#origin, transform);
+    if (origin !== this.#origin && !this.#inputs.origin && !this.#patched) {
+      this.#origin = origin;
+      this.#write('position', 0, this.#count, 0);
+      this.#markRange('position', 0, this.#count);
+      this.#positionVersion++;
+    }
     this.#applyTransform();
     this.#context.invalidate();
   }

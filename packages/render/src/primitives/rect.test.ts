@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { ShaderMaterial } from 'three';
 import fc from 'fast-check';
 import { createResourceManager } from '../resources.ts';
 import { effectiveTransform } from './common.ts';
@@ -331,5 +332,35 @@ describe('RectPrimitive', () => {
     prim.dispose();
     prim.update(data(20), 19);
     expect(resources.stats()).toEqual([]);
+  });
+});
+
+describe('zoomed far into long data (PERF-5)', () => {
+  const T0 = Date.UTC(2025, 0, 1);
+  /** 1 px per ms from late in the year on: far from the center of a year of data. */
+  const DEEP = { scaleX: 1, scaleY: 1, offsetX: -(T0 + 27_648_000_321), offsetY: 0 };
+  const BURST = [321, 421, 558].map((ms) => T0 + 27_648_000_000 + ms);
+  const YEAR_X = [T0, ...BURST, T0 + 365 * 86_400_000];
+
+  it('moves the origin into the view, and keeps it for appended rects', () => {
+    const ctx = { resources: createResourceManager(), invalidate() {} };
+    const rects = (x: number[]) => ({
+      x0: x,
+      x1: x.map((v) => v + 10),
+      y0: x.map(() => 0),
+      y1: x.map(() => 1),
+    });
+    const primitive = new RectPrimitive(ctx, rects(YEAR_X));
+    primitive.setTransform(DEEP);
+    const left = (i: number) => {
+      const { geometry, material } = primitive.object;
+      const { uniforms } = material as ShaderMaterial;
+      const offset = (uniforms['uOffset']!.value as { x: number }).x;
+      return geometry.getAttribute('iRect').getX(i) + offset;
+    };
+    expect([1, 2, 3].map(left)).toEqual([0, 100, 237]);
+    primitive.update(rects([...YEAR_X, BURST[2]! + 100]), YEAR_X.length);
+    expect(left(5)).toBe(337);
+    primitive.dispose();
   });
 });

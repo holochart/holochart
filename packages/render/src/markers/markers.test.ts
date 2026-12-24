@@ -231,3 +231,41 @@ describe('MarkerSet', () => {
     expect(() => m.update({ size: 1 })).toThrow();
   });
 });
+
+describe('zoomed far into long data (PERF-5)', () => {
+  const T0 = Date.UTC(2025, 0, 1);
+  /** 1 px per ms from late in the year on: far from the center of a year of data. */
+  const DEEP = { scaleX: 1, scaleY: 1, offsetX: -(T0 + 27_648_000_321), offsetY: 0 };
+  const BURST = [321, 421, 558].map((ms) => T0 + 27_648_000_000 + ms);
+  const YEAR_X = [T0, ...BURST, T0 + 365 * 86_400_000];
+
+  const left = (m: MarkerSet, i: number) => attr(m, 'aPos').getX(i) + m.worldOffset.x;
+
+  it('moves the origin into the view', () => {
+    const m = createMarkers(context(), { x: YEAR_X, y: [0, 1, 2, 3, 0] });
+    const version = m.positionVersion;
+    m.setTransform(DEEP);
+    expect([1, 2, 3].map((i) => left(m, i))).toEqual([0, 100, 237]);
+    expect(m.positionVersion).toBe(version + 1);
+    expect(m.originTooFar).toBe(false);
+    m.dispose();
+  });
+
+  it('asks for the positions when some of them were patched in', () => {
+    const m = createMarkers(context(), { x: YEAR_X.slice(0, 1), y: [0] });
+    m.patch(1, 4, { x: YEAR_X.slice(1), y: [1, 2, 3, 0] });
+    m.setTransform(DEEP);
+    expect(m.originTooFar).toBe(true);
+    m.update({ x: YEAR_X, y: [0, 1, 2, 3, 0] });
+    expect(m.originTooFar).toBe(false);
+    expect([1, 2, 3].map((i) => left(m, i))).toEqual([0, 100, 237]);
+    m.dispose();
+  });
+
+  it('leaves an origin given by the caller alone', () => {
+    const m = createMarkers(context(), { x: YEAR_X, y: YEAR_X, origin: [T0, 0, 0] });
+    m.setTransform(DEEP);
+    expect(m.origin).toEqual([T0, 0, 0]);
+    m.dispose();
+  });
+});

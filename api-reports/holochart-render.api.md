@@ -15,6 +15,7 @@ import { DataTexture } from 'three';
 import { Group } from 'three';
 import { InstancedBufferAttribute } from 'three';
 import { InstancedBufferGeometry } from 'three';
+import { InstancedInterleavedBuffer } from 'three';
 import { IUniform } from 'three';
 import { Material } from 'three';
 import { Matrix4 } from 'three';
@@ -40,6 +41,9 @@ export function acquireInstancedGeometry(resources: ResourceManager, key: string
     geometry: InstancedBufferGeometry;
     release(): void;
 };
+
+// @experimental
+export function addRange(buffer: InstancedInterleavedBuffer, start: number, count: number): void;
 
 // @experimental
 export interface AmbientOcclusionSpec {
@@ -1512,6 +1516,7 @@ export interface LineLayoutOptions {
     capacity?: number;
     count?: number;
     offset?: number;
+    origin?: Vec3;
     sourceBase?: number;
 }
 
@@ -1528,7 +1533,6 @@ export class LinePrimitive implements Primitive<LineData> {
     setTransform(transform: DataTransform): void;
     // (undocumented)
     setViewport(size: ViewportSize): void;
-    splice(x: NumericArray, y: NumericArray, retain: LineRetain): void;
     get stream(): Readonly<{
         head: number;
         vertexCount: number;
@@ -1544,16 +1548,6 @@ export class LinePrimitive implements Primitive<LineData> {
 export interface LinePrimitiveOptions {
     clock?: ThrottleClock;
     dashThrottleMs?: number;
-}
-
-// @experimental
-export interface LineRetain {
-    // (undocumented)
-    readonly at: number;
-    // (undocumented)
-    readonly from: number;
-    // (undocumented)
-    readonly to: number;
 }
 
 // @experimental (undocumented)
@@ -1785,6 +1779,8 @@ export class MarkerSet implements Primitive<MarkerData>, PickablePrimitive {
     // (undocumented)
     readonly object: Mesh<InstancedBufferGeometry, ShaderMaterial>;
     get origin(): readonly [number, number, number];
+    // @experimental
+    get originTooFar(): boolean;
     patch(start: number, count: number, data: MarkerPatch): void;
     get pickCount(): number;
     readonly pickKind: PickElementKind;
@@ -2027,6 +2023,9 @@ export const OFFSCREEN_MARGIN = "25%";
 
 // @experimental
 export function openTextLink(link: TextLink): void;
+
+// @experimental
+export function originInView(origin: Vec3, transform: DataTransform): Vec3;
 
 // @experimental
 export function orthoFrustum(rect: Readonly<ViewportRect>, area: Readonly<ViewportRect>): {

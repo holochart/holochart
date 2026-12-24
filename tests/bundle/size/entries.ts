@@ -770,6 +770,12 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     imports: [{ pkg: 'render', entry: 'line-geometry.js' }],
   },
   {
+    id: 'render-line-splice',
+    name: 'streaming line edits (optional render subpath)',
+    limit: '1.5 kB',
+    imports: [{ pkg: 'render', entry: 'line-splice.js' }],
+  },
+  {
     id: 'runtime-worker',
     name: 'runtime calc transport, sliced handler and private input copying (optional subpath)',
     limit: '4.25 kB',

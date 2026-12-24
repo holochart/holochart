@@ -46,6 +46,12 @@
       "import": "./dist/line-geometry.js",
       "default": "./dist/line-geometry.js"
     },
+    "./line-splice": {
+      "source": "./src/line-splice.ts",
+      "types": "./dist/line-splice.d.ts",
+      "import": "./dist/line-splice.js",
+      "default": "./dist/line-splice.js"
+    },
     "./picking": {
       "source": "./src/picking.ts",
       "types": "./dist/picking.d.ts",
@@ -103,6 +109,11 @@
         "types": "./dist/line-geometry.d.ts",
         "import": "./dist/line-geometry.js",
         "default": "./dist/line-geometry.js"
+      },
+      "./line-splice": {
+        "types": "./dist/line-splice.d.ts",
+        "import": "./dist/line-splice.js",
+        "default": "./dist/line-splice.js"
       },
       "./picking": {
         "types": "./dist/picking.d.ts",
