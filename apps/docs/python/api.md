@@ -284,6 +284,7 @@ The figure is placed in the URL fragment without a request. In a widget use
 `widget.share()` for the Python figure with synced axis ranges. The browser Share button
 captures the current chart, including changes only present in the browser.
 
-`share(fig, publish=True)` asks before uploading the full figure to a configured sharing
-service. The returned string has a `.delete_token` attribute for a new publication.
+`share(fig, publish=True, endpoint=…)` asks before uploading the full figure to a
+[sharing service you run](/guides/sharing#publish-through-your-service). Give the address of its
+`/api/shares` endpoint: there is no public service at the default one yet. The returned string has a `.delete_token` attribute for a new publication.
 Store it separately if you need to remove the chart later.

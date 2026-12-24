@@ -4,7 +4,7 @@ description: Turn a local CSV, spreadsheet range, JSON, Arrow or Parquet file in
 layout: page
 navbar: false
 footer: false
-status: draft
+status: complete
 ---
 
 <script setup>

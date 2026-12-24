@@ -60,16 +60,6 @@ example, are not in that release. Options:
 
 **Done when** a reader who runs the install command can tell which documented features they have.
 
-### FRESH-3 — Finish or hide the draft pages
-
-**P1 · S · agent**
-
-`guides/sharing.md`, `guides/sharing-stats.md` and `open/index.md` are drafts. The two sharing pages
-describe a hosted service that doesn't run (decision 4 in backlog.md). Split what works from a link
-alone from what needs the service, label the second part, and mark the pages complete.
-
-**Done when** the only draft or stub pages left belong to API-1 and FRAME-1.
-
 ### FRESH-4 — Dated demos
 
 **P1 · M · agent, owner decides per demo**
