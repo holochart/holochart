@@ -54,6 +54,11 @@ checked in: commit the change when the tables move, and don't edit between the m
 1 instead of writing. plotly.js' schema comes from the reduced copy in `scripts/plotly-compat/`
 (see `reduce-plotly-schema.ts` there to refresh it).
 
+`gen:compat` also fills in what other pages say Holochart lacks. Write such a claim as
+`<!-- claim:missing-charts --><!-- /claim -->` and add the page to `CLAIM_PAGES` in
+`scripts/plotly-compat/support-claims.ts`, which has the names of the claims and the list of
+missing trace types. `tests/docs/support-claims.test.ts` fails when a listed type is registered.
+
 `gen:galleries` (`scripts/gen-galleries.ts`) works the same way for `reference/colorscales.md`,
 `reference/marker-symbols.md` and the projection tables of `fundamentals/maps.md`: it rewrites
 the regions between their `generated:…` markers from the color registries of

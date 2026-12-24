@@ -190,9 +190,8 @@ Tile maps (`scattermap`, `choroplethmap`, `densitymap` and `layout.map`) are a s
 
 Not available in Holochart:
 
-- **Ternary, Smith and carpet plots**: `scatterternary`, `scattersmith`, `carpet`,
-  `scattercarpet`, `contourcarpet`.
-- **`quiver`** traces.
+- **Chart types**: <!-- claim:missing-charts -->ternary, Smith, carpet and quiver charts<!-- /claim -->
+  (<!-- claim:missing-types -->`scatterternary`, `scattersmith`, `carpet`, `scattercarpet`, `contourcarpet` and `quiver`<!-- /claim -->).
 - **LaTeX** (`$…$`) in text, and non-Gregorian **calendars** (`xcalendar`, `layout.calendar`).
 - **Element ids** as the first argument, and data on the element (`gd.data`).
 

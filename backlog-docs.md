@@ -22,7 +22,7 @@ that commit. The live site was only checked for its home page and `llms.txt`.
 ## Order of work
 
 1. **Ready to deploy:** FRESH-2 and KEEP-1, then REL-7 (in backlog.md).
-2. **Keep it that way:** KEEP-2 to KEEP-5.
+2. **Keep it that way:** KEEP-2, KEEP-3 and KEEP-5.
 3. The rest by priority.
 
 FRESH-2 has to be done before REL-7, so treat it as part of the REL epic when you apply backlog.md's
@@ -148,17 +148,6 @@ the build.
   `gen:changelog` now does.
 
 **Done when** a release needs one docs edit, and a forgotten one fails a check.
-
-### KEEP-4 — Tie "not supported" claims to the code
-
-**P1 · M · agent**
-
-Several pages said that SVG export, tile maps and Dash were missing long after they shipped, because
-nothing ties such claims to the code. Keep one checked list of unsupported trace types and export formats, derived
-from the trace registry and the export formats where possible. Build the lists in `why-holochart.md`,
-`from-plotly.md`, `roadmap.md`, `llms-index.md` and `agent-skill.md` from it.
-
-**Done when** registering one of the listed trace types fails a test until the list is updated.
 
 ### KEEP-5 — Two bugs in the quality report
 

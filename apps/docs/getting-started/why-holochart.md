@@ -94,7 +94,7 @@ code.
   frame. The benchmark shows the gap.
 - **You depend on a part of Plotly's ecosystem that has no Holochart counterpart.** Dash apps can use
   the [Holochart component](/python/apps#dash) in place of `dcc.Graph`.
-- **You need a chart type Holochart lacks**: ternary, Smith and carpet plots, quiver.
+- **You need a chart type Holochart lacks**: <!-- claim:missing-charts -->ternary, Smith, carpet and quiver charts<!-- /claim -->.
   See [What is missing](/getting-started/from-plotly#what-is-missing).
 - **You need a bespoke, one-off graphic.** d3 can draw anything; Holochart draws its catalogue.
   See [Coming from d3](/getting-started/from-d3#what-you-lose).

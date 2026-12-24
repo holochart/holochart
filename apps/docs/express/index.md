@@ -153,8 +153,9 @@ of traces-sci and needs neither.
 | [`getTrendlineResults`](/express/statistics#fit-results)         | `px.get_trendline_results` | —                             |
 | [`data.fromCSV`](/express/data#csv)                              | `pd.read_csv`              | —                             |
 
-The rest of plotly.py's catalogue (ternary, the tile maps `scatter_map`, `choropleth_map` and
-`density_map`) follows with its trace types.
+Not in Express yet: `px.scatter_ternary` and `px.line_ternary`, which Holochart has no trace type
+for, and the tile maps `px.scatter_map`, `px.line_map`, `px.choropleth_map` and `px.density_map`,
+which you can write as [`scattermap`, `choroplethmap` and `densitymap`](/guides/tile-maps) traces.
 
 ## Options every function shares
 

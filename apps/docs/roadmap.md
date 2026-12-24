@@ -37,7 +37,8 @@ This is on `main`, documented on this site, and will be in the next alpha:
 | Python     | Events back to Python, binary transfer of large arrays, and [Streamlit, Dash, marimo and Panel](/python/apps) components                |
 | AI agents  | An [MCP server](/guides/ai-agents) that validates, renders and describes figures                                                        |
 
-Holochart draws with WebGL 2 only. It has no ternary, Smith, carpet or quiver charts yet.
+Holochart draws with WebGL 2 only. It has no
+<!-- claim:missing-charts-or -->ternary, Smith, carpet or quiver charts<!-- /claim --> yet.
 
 ## What comes next
 

@@ -18,6 +18,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { buildAgentRules } from './agent-rules.ts';
+import { stripClaimMarkers } from '../scripts/plotly-compat/support-claims.ts';
 import { buildSidebar } from './sidebar.ts';
 
 /** `llms-full.txt` budget, in estimated tokens (V3-AG1: "under 100k tokens"). */
@@ -524,7 +525,7 @@ const INDEX_SECTIONS: readonly { title: string; prefix: string; optional?: boole
 
 function buildIndex(options: LlmsOptions, pages: readonly DocsPage[]): string {
   const curatedFile = path.join(options.docsRoot, '.vitepress/llms-index.md');
-  const curated = readFileSync(curatedFile, 'utf8')
+  const curated = stripClaimMarkers(readFileSync(curatedFile, 'utf8'))
     .replaceAll('{{site}}', `${options.origin}${options.base}`)
     .trim();
   const rank = sidebarOrder(options.docsRoot);
