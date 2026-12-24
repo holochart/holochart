@@ -7,7 +7,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { McpServer, ResourceTemplate } from '@modelcontextprotocol/sdk/server/mcp.js';
-import type { Issue } from '@mk7s/holochart-core';
+import { encodeFigure, type Issue } from '@mk7s/holochart-core';
 import { guardUntrusted } from '@mk7s/holochart-core/untrusted';
 import {
   convertPlotlyFigure,
@@ -23,6 +23,7 @@ import {
   type HeadlessRenderer,
 } from '@mk7s/holochart-export';
 import { z } from 'zod';
+import info from '../package.json' with { type: 'json' };
 import { APP_CSP, APP_MIME_TYPE, APP_URI, appHtml } from './app.ts';
 import { searchExamples, type ExampleEntry } from './examples.ts';
 
@@ -40,7 +41,7 @@ export interface HolochartServerOptions {
   offline?: boolean;
 }
 
-const VERSION = '0.1.0-alpha.0';
+const VERSION = info.version;
 const DOCS = 'https://mk7s.dev/holochart/';
 
 function generated(file: string): string | undefined {
@@ -75,6 +76,11 @@ function compactIssue(issue: Issue): Issue {
 
 function text(value: unknown): { type: 'text'; text: string } {
   return { type: 'text', text: typeof value === 'string' ? value : JSON.stringify(value, null, 2) };
+}
+
+/** A figure as JSON that the tools read back: `JSON.stringify` alone turns typed arrays into objects. */
+function figureOutput(figure: unknown): Record<string, unknown> {
+  return encodeFigure(figure as Parameters<typeof encodeFigure>[0]) as Record<string, unknown>;
 }
 
 function failure(error: unknown): { content: { type: 'text'; text: string }[]; isError: true } {
@@ -200,7 +206,7 @@ export function createHolochartServer(options: HolochartServerOptions = {}): Mcp
                 valid: errors === 0,
                 fixed: out.fixed.map((i) => `${i.path}: ${i.fix?.description ?? i.message}`),
                 issues: out.remaining.map(compactIssue),
-                figure: out.figure,
+                figure: figureOutput(out.figure),
               }),
             ],
           };
@@ -241,9 +247,9 @@ export function createHolochartServer(options: HolochartServerOptions = {}): Mcp
           ...(scale === undefined ? {} : { scale }),
         });
         const data = png.toString('base64');
-        const structuredContent: { figure?: FigureJson; posterHtml?: string } = {};
+        const structuredContent: { figure?: Record<string, unknown>; posterHtml?: string } = {};
         // An Express spec's figure, for the MCP App view (which otherwise draws the input).
-        if (expanded !== input) structuredContent.figure = expanded;
+        if (expanded !== input) structuredContent.figure = figureOutput(expanded);
         if (poster) {
           const { label, overview, summary } = await getRenderer().describe(expanded);
           const alt = [label, overview || summary]
@@ -276,7 +282,8 @@ export function createHolochartServer(options: HolochartServerOptions = {}): Mcp
     },
     async ({ figure, preview }) => {
       try {
-        const raw = typeof figure === 'string' ? JSON.parse(figure) : figure;
+        const expanded = await expandFigure(figure as FigureJson);
+        const raw = typeof expanded === 'string' ? JSON.parse(expanded) : expanded;
         const input = guardUntrusted(raw, { allowedOrigins: [] }).figure as FigureJson;
         const url = await shareLink(input, options.shareViewer);
         if (!preview) return { content: [text({ url })], structuredContent: { url } };
@@ -351,7 +358,8 @@ export function createHolochartServer(options: HolochartServerOptions = {}): Mcp
     },
     async ({ figure }) => {
       try {
-        return { content: [text(await convertPlotlyFigure(figure as FigureJson))] };
+        const out = await convertPlotlyFigure(figure as FigureJson);
+        return { content: [text({ ...out, figure: figureOutput(out.figure) })] };
       } catch (error) {
         return failure(error);
       }

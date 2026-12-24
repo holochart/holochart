@@ -2,6 +2,7 @@
 title: Sharing charts
 description: Share a chart as a private link that carries its own data, embed it in your page, or publish it through a sharing service you run.
 status: complete
+since: 0.1.0-alpha.1
 ---
 
 # Sharing charts

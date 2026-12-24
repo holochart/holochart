@@ -289,6 +289,122 @@ test('in-place updates with binary buffers reach the chart and later views', asy
   expect(errors).toEqual([]);
 });
 
+test('a redraw for a new config, width or height keeps the in-place updates', async ({ page }) => {
+  const errors = await serve(page);
+  await mount(page);
+  const state = () =>
+    page.evaluate(() => {
+      const chart = window.bridge.hc.getChart(window.bridge.host.firstElementChild as HTMLElement)!;
+      return {
+        y: Array.from(chart.data[0]!['y'] as ArrayLike<number>),
+        staticPlot: (chart.config as { staticPlot?: boolean }).staticPlot === true,
+        width: chart.layout['width'],
+        height: chart.layout['height'],
+      };
+    });
+
+  await page.evaluate(() => {
+    const { model } = window.bridge;
+    model.message({ type: 'extend', update: { y: [[40]], x: [[4]] }, traces: [0] });
+    model.update({ config: { displayModeBar: false, staticPlot: true }, width: 420 });
+  });
+  await expect
+    .poll(state)
+    .toEqual({ y: [10, 20, 30, 40], staticPlot: true, width: 420, height: 400 });
+
+  // Without the model's width the figure's own returns, and a config key can be taken back.
+  await page.evaluate(() => window.bridge.model.update({ config: {}, width: null, height: 300 }));
+  await expect
+    .poll(state)
+    .toEqual({ y: [10, 20, 30, 40], staticPlot: false, width: 500, height: 300 });
+  expect(errors).toEqual([]);
+});
+
+test('an update sent before a new figure does not change the new figure', async ({ page }) => {
+  const errors = await serve(page);
+  await mount(page);
+  const y = await page.evaluate(async () => {
+    const { hc, host, model } = window.bridge;
+    model.update({ height: 300 }); // a redraw is running when the update arrives
+    model.message({ type: 'extend', update: { y: [[40]], x: [[4]] }, traces: [0] });
+    model.update({ figure: { data: [{ type: 'scatter', x: [1], y: [7] }] } });
+    // Later messages queue behind the first one, so this title marks the end.
+    model.message({ type: 'relayout', update: { 'title.text': 'done' } });
+    const chart = hc.getChart(host.firstElementChild as HTMLElement)!;
+    const title = () => (chart.layout['title'] as { text?: string } | undefined)?.text;
+    for (let i = 0; i < 200 && title() !== 'done'; i++) await new Promise((r) => setTimeout(r, 20));
+    return { y: Array.from(chart.data[0]!['y'] as ArrayLike<number>), title: title() };
+  });
+  expect(y).toEqual({ y: [7], title: 'done' });
+  expect(errors).toEqual([]);
+});
+
+test('the Dash component follows props set while it loads, and its height', async ({ page }) => {
+  const errors = await serve(page);
+  await page.route(`${ORIGIN}/dash.js`, (route) =>
+    route.fulfill({
+      contentType: 'text/javascript',
+      path: resolve(ROOT, 'packages/holochart-py/src/holochart/static/dash.js'),
+    }),
+  );
+  // The three React calls dash.js makes, with React's rules for refs and effect dependencies.
+  await page.evaluate(() => {
+    const slots: { current?: unknown; deps?: unknown[] }[] = [];
+    let index = 0;
+    let effects: (() => void)[] = [];
+    const React = {
+      useRef(initial: unknown) {
+        return (slots[index++] ??= { current: initial });
+      },
+      useEffect(effect: () => void, deps: unknown[]) {
+        const before = slots[index]?.deps;
+        slots[index++] = { deps };
+        if (!before || deps.some((dep, i) => !Object.is(dep, before[i]))) effects.push(effect);
+      },
+      createElement: (_type: string, props: Record<string, unknown>) => props,
+    };
+    const root = document.querySelector('main')!;
+    const draw = (props: unknown) => {
+      index = 0;
+      effects = [];
+      const component = (window as unknown as { holochart: { Holochart: (p: unknown) => unknown } })
+        .holochart.Holochart;
+      (component(props) as { ref: { current: unknown } }).ref.current = root;
+      for (const effect of effects) effect();
+    };
+    Object.assign(window, { React, draw });
+  });
+  await page.addScriptTag({ url: `${ORIGIN}/dash.js` });
+
+  const draw = (props: Record<string, unknown>) =>
+    page.evaluate((p) => (window as unknown as { draw(p: unknown): void }).draw(p), props);
+  const figure = (title: string) => ({
+    data: [{ type: 'bar', y: [1, 2] }],
+    layout: { title: { text: title } },
+  });
+  const later = figure('second');
+  await page.evaluate(
+    ([a, b]) => {
+      const { draw } = window as unknown as { draw(p: unknown): void };
+      draw(a);
+      draw(b); // a callback answers before widget.js has loaded
+    },
+    [{ figure: figure('first') }, { figure: later }],
+  );
+  const shown = () =>
+    page.evaluate(async (url) => {
+      const { holochart } = (await import(url)) as { holochart: typeof Holochart };
+      const el = document.querySelector('main')!.firstElementChild as HTMLElement | null;
+      const chart = el && holochart.getChart(el);
+      const title = chart?.layout['title'] as { text?: string } | undefined;
+      return [title?.text, chart?.layout['height']];
+    }, `${ORIGIN}/widget.js`);
+  await expect.poll(shown).toEqual(['second', 450]);
+  await draw({ figure: later, height: 320 });
+  await expect.poll(shown).toEqual(['second', 320]);
+  expect(errors).toEqual([]);
+});
+
 test('a description request returns one JSON snapshot of the updated live chart', async ({
   page,
 }) => {

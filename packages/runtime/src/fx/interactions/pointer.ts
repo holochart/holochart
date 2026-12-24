@@ -189,7 +189,7 @@ export function onUp(state: InteractionState, e: PointerEvent): void {
   if (drag.moved) {
     drag.x = state.px;
     drag.y = state.py;
-  }
+  } else if (state.hoverPending) request(state, 'hover');
   try {
     if (state.host.target.hasPointerCapture?.(pointerId)) {
       state.host.target.releasePointerCapture(pointerId);
