@@ -111,7 +111,7 @@ test('graph3d says which script is missing, and the other traces are drawn', asy
       data: [{ type: 'graph3d', node: { label: ['A'] } }, { y: [1, 3, 2] }],
     });
     await chart.ready;
-    return chart.fullData.map((trace) => trace.type);
+    return chart.fullData.map((trace: { type: string }) => trace.type);
   });
   expect(drawn).toContain('scatter');
   expect(warnings.join()).toContain('The Holochart graph3d companion did not load.');
