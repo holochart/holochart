@@ -29,7 +29,7 @@ import { effectiveTransform, type Vec3 } from '../precision.ts';
 export type NumericArray = ArrayLike<number>;
 
 // RTC helpers live in ../precision.ts (shared with markers); re-exported for primitive modules.
-export { computeOrigin, effectiveTransform, type Vec3 } from '../precision.ts';
+export { computeOrigin, effectiveTransform, originInView, type Vec3 } from '../precision.ts';
 
 /** Uniforms shared by every primitive's vertex shader (see `TRANSFORM_GLSL`). */
 export interface TransformUniforms {

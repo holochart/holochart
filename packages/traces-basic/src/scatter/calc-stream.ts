@@ -20,6 +20,7 @@ import {
   type FullTrace,
   type Scale,
 } from '@mk7s/holochart-core';
+import { spliceLine } from '@mk7s/holochart-render/line-splice';
 import type { CalcContext, TraceAppend, TraceExtremes } from '@mk7s/holochart-runtime';
 import { calcErrorBars } from '../shared/error-bars/index.ts';
 import {
@@ -212,7 +213,7 @@ export function calcScatterAppend(
     errorX: calcErrorBars(trace, 'x', x, ctx.xaxis.type),
     errorY: calcErrorBars(trace, 'y', y, ctx.yaxis.type),
     stream: next,
-    appendOf: { previous, append, createLinePath },
+    appendOf: { previous, append, createLinePath, spliceLine },
   };
 }
 

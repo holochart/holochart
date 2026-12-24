@@ -32,7 +32,7 @@ import { HoverQuery } from '@mk7s/holochart-runtime';
 import { LayoutDefaultsContext } from '@mk7s/holochart-core';
 import { LegendGlyph } from '@mk7s/holochart-runtime';
 import { LegendIconContext } from '@mk7s/holochart-runtime';
-import { LineRetain } from '@mk7s/holochart-render';
+import { LineRetain } from '@mk7s/holochart-render/line-splice';
 import { Locale } from '@mk7s/holochart-core';
 import { MarkerData } from '@mk7s/holochart-render';
 import { ObjectNode } from '@mk7s/holochart-core';
@@ -46,6 +46,7 @@ import { Registrable } from '@mk7s/holochart-runtime';
 import { RGBAColor } from '@mk7s/holochart-core';
 import { ScalarInput } from '@mk7s/holochart-render';
 import { SelectionQuery } from '@mk7s/holochart-runtime';
+import { spliceLine } from '@mk7s/holochart-render/line-splice';
 import { StyleFunction } from '@mk7s/holochart-core';
 import { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { TextFont } from '@mk7s/holochart-render';
@@ -1344,6 +1345,7 @@ export interface ScatterCalc {
         readonly previous: ScatterCalc;
         readonly append: TraceAppend;
         readonly createLinePath: () => LinePathStream;
+        readonly spliceLine: spliceLine;
     };
     // (undocumented)
     errorX: ErrorBarCalc | undefined;

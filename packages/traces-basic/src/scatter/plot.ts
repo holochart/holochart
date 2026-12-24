@@ -611,7 +611,7 @@ class ScatterView implements TraceView<ScatterCalc> {
         }
         const path = this.#path;
         const retain = path.edit(calc.x, calc.y, change);
-        if (retain) line.splice(path.x, path.y, retain);
+        if (retain) link.spliceLine(line, path.x, path.y, retain);
         else line.update({ x: path.x, y: path.y });
         this.#noteLineScales(old, path.decimated);
       } else line.update(this.#linePath(ctx));
@@ -797,6 +797,8 @@ class ScatterView implements TraceView<ScatterCalc> {
       }
     }
     this.#markers?.setTransform(t);
+    // Streamed markers can't move their own origin into the view.
+    if (this.#markers?.originTooFar) this.#syncMarkers(ctx);
     this.#text?.setTransform(t);
     this.#textCtx = ctx;
   }

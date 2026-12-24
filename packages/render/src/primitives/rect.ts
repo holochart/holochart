@@ -59,7 +59,7 @@ import {
   acquireInstancedGeometry,
   applyTransformUniforms,
   applyViewportUniforms,
-  computeOrigin,
+  originInView,
   createPrimitiveMaterial,
   syncViewportUniforms,
   createTransformUniforms,
@@ -72,6 +72,7 @@ import {
   type NumericArray,
   type Vec3,
 } from './common.ts';
+import { rtcAxisOrigin } from '../precision.ts';
 import { patternsReady, syncInstancePattern, type PatternFill } from './pattern.ts';
 import { RECT_FRAGMENT_SHADER, RECT_VERTEX_SHADER } from './rect.glsl.ts';
 
@@ -155,11 +156,7 @@ export function packRects(
 ): PackedRects {
   const { x0, y0, x1, y1 } = data;
   const zs = data.z && data.z.length > 0 ? data.z : undefined;
-  const origin: Vec3 = out?.origin ?? [
-    spanCenter(x0, x1),
-    spanCenter(y0, y1),
-    computeOrigin(zs, undefined)[0],
-  ];
+  const origin = out?.origin ?? rectOrigin(data);
   const rect = out?.rect ?? new Float32Array(count * 4);
   const z = out?.z ?? new Float32Array(count);
   for (let i = out?.start ?? 0; i < count; i++) {
@@ -188,6 +185,11 @@ export function packRects(
     }
   }
   return { origin, rect, z };
+}
+
+/** The center of the finite bounding box of both corners. */
+function rectOrigin({ x0, y0, x1, y1, z }: Pick<RectData, 'x0' | 'y0' | 'x1' | 'y1' | 'z'>): Vec3 {
+  return [spanCenter(x0, x1), spanCenter(y0, y1), rtcAxisOrigin(z)];
 }
 
 /** Center of the finite bounding range of two coordinate arrays (0 when there is none). */
@@ -397,15 +399,8 @@ export class RectPrimitive implements Primitive<RectData> {
     this.buffers = b;
 
     if (all || GEOMETRY_KEYS.some((k) => patch[k] !== undefined)) {
-      const packed = packRects(this.data, count, {
-        rect: b.rect.array as Float32Array,
-        z: b.z.array as Float32Array,
-        ...(start ? { start, origin: this.origin } : {}),
-      });
-      this.origin = packed.origin;
-      markRange(b.rect, count, start);
-      markRange(b.z, count, start);
-      applyTransformUniforms(this.transformUniforms, this.transform, this.origin);
+      if (!start) this.origin = originInView(rectOrigin(this.data), this.transform);
+      this.encode(start);
     }
     if (all || patch.fill !== undefined) {
       packColor(this.data.fill, count, b.fill.array as Float32Array, start);
@@ -449,8 +444,27 @@ export class RectPrimitive implements Primitive<RectData> {
 
   setTransform(transform: DataTransform): void {
     this.transform = transform;
-    applyTransformUniforms(this.transformUniforms, transform, this.origin);
+    const origin = originInView(this.origin, transform);
+    if (origin !== this.origin) {
+      this.origin = origin;
+      this.encode(0);
+    } else applyTransformUniforms(this.transformUniforms, transform, origin);
     this.ctx.invalidate();
+  }
+
+  /** Write the corners of the rects from `start` on against the current origin. */
+  private encode(start: number): void {
+    const { rect, z } = this.buffers!;
+    const { count, origin } = this;
+    packRects(this.data, count, {
+      rect: rect.array as Float32Array,
+      z: z.array as Float32Array,
+      start,
+      origin,
+    });
+    markRange(rect, count, start);
+    markRange(z, count, start);
+    applyTransformUniforms(this.transformUniforms, this.transform, origin);
   }
 
   setViewport(size: ViewportSize): void {

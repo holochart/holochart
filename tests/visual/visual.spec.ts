@@ -17,6 +17,7 @@ import {
   screenshotDomLayers,
   screenshotExample,
 } from './harness.ts';
+import { jsonRoundTrip } from './json-round-trip.ts';
 import { baselinePlatformOf, gatesBaseline } from './platform.ts';
 import { DIFF_REPORT_DIR, reportFileFor, type DiffRecord } from './report-data.ts';
 
@@ -34,6 +35,9 @@ import { DIFF_REPORT_DIR, reportFileFor, type DiffRecord } from './report-data.t
  * pixels overall. DOM-drawn parts (hover labels, menus, sliders), whose text the OS rasterizes,
  * are exempt from the window limit: they are found with two more screenshots, with the canvases
  * hidden and with everything hidden.
+ *
+ * Each example's figures also have to survive being saved as JSON and loaded back
+ * (`json-round-trip.ts`).
  *
  * An example listed in `platform.ts` is gated in CI and on its baseline's platform only:
  * elsewhere its difference is annotated and its baseline is never rewritten.
@@ -99,6 +103,15 @@ test('example registry matches the filesystem', async ({ page }) => {
   });
   const registryIds = await page.evaluate(() => [...(window.__exampleIds ?? [])]);
   expect([...registryIds].sort((a, b) => a.localeCompare(b))).toEqual(exampleIds);
+});
+
+test('the JSON round trip reads the charts of an example', async ({ page }) => {
+  // Without this, a moved module would leave the check below with no chart to look at.
+  await openExample(page, 'bar/basic');
+  expect(await jsonRoundTrip(page)).toEqual({ charts: 1, unserializable: [], problems: [] });
+  await openExample(page, 'bar/style-functions');
+  const { unserializable } = await jsonRoundTrip(page);
+  expect(unserializable.join()).toContain('data[0].marker.color: style function');
 });
 
 for (const id of exampleIds) {
@@ -195,6 +208,11 @@ for (const id of exampleIds) {
       }
     }
 
+    // After the screenshots: it reads the charts and draws nothing.
+    if (!isUpdateMode(testInfo)) {
+      const { problems } = await jsonRoundTrip(page);
+      expect.soft(problems, 'the figures after saving as JSON and loading back').toEqual([]);
+    }
     expect(pageErrors, 'uncaught errors in the page').toEqual([]);
     if (comparison && gated && !isUpdateMode(testInfo)) {
       expect(
