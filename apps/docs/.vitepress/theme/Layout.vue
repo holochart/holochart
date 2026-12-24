@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import DefaultTheme from 'vitepress/theme-without-fonts';
-import { withBase } from 'vitepress';
+import { useData, withBase } from 'vitepress';
 import StatusBanner from './components/StatusBanner.vue';
+import ReleaseNotice from './components/ReleaseNotice.vue';
+import Since from './components/Since.vue';
 import Breadcrumbs from './components/Breadcrumbs.vue';
 
 const { Layout } = DefaultTheme;
+const { frontmatter } = useData();
 // With scripting enabled, HTML parses <noscript> contents as one text node. Keep the
 // server markup opaque to Vue so hydration does not expect navigation child VNodes.
 const noScriptNavigation = `<nav class="hc-noscript-navigation" aria-label="Navigation without JavaScript">
@@ -29,7 +32,12 @@ ${[
     </template>
     <template #doc-before>
       <Breadcrumbs />
+      <ReleaseNotice />
+      <Since v-if="frontmatter.since" :version="frontmatter.since" />
       <StatusBanner />
+    </template>
+    <template #home-hero-before>
+      <ReleaseNotice />
     </template>
   </Layout>
 </template>

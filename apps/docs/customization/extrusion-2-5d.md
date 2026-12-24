@@ -251,6 +251,8 @@ await chart.animate(['3d'], {
 
 ## From flat to deep
 
+<Since version="0.1.0-alpha.1" />
+
 A chart can move between flat, 2.5D and 3D in one transition, so a viewer sees that the 3D
 chart is the same data as the flat one.
 

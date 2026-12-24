@@ -2,6 +2,7 @@
 title: Sharing charts
 description: Private fragment links, published charts, iframe embeds and static previews.
 status: draft
+since: 0.1.0-alpha.1
 ---
 
 # Sharing charts
