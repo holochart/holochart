@@ -51,7 +51,7 @@ function counterBottom(axes: ReadonlyMap<string, AxisInfo>, id: string): number 
 export const rangesliderComponent: ComponentModule = {
   name: 'rangeslider',
   // Above the axes (its title) and shapes, below the legend.
-  order: 40,
+  order: 41,
   pushMargin(ctx: ComponentLayoutContext) {
     const pushes = [];
     const m = ctx.fullLayout.margin;

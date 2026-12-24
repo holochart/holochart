@@ -61,7 +61,10 @@ export function classicFeatureLoaderPlugin(traceLoader?: string) {
     },
     load(id: string) {
       if (traceLoader && /[\\/]runtime[\\/]src[\\/]pipeline[\\/]trace-modules\.ts$/.test(id))
-        return `export { loadClassicTraces as prepareTraceModules } from ${JSON.stringify(traceLoader)};`;
+        return `
+        export { loadClassicTraces as prepareModules } from ${JSON.stringify(traceLoader)};
+        export const completeModules = () => {};
+      `;
       if (share.test(id))
         return `
         import { companion } from ${fromHelper};

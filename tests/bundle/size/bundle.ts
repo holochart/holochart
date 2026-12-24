@@ -206,8 +206,8 @@ function splitLazy(lazy: readonly Chunk[]): { rest: Chunk[]; parts: Map<string, 
         !(hasCpuIndexPreparation && RENDER_POINT_INDEX_SHARED_MODULE.test(id)) &&
         !(hasMapLabels && MAP_LABEL_RENDER_MODULE.test(id)) &&
         // Core's serializer and style evaluator share the point-source helper. When core emits
-        // that helper with the serializer, charge any of its surviving bytes to style.
-        !(hasStyle && /[\\/]core[\\/]dist[\\/]serialize-[\w-]+\.js$/.test(id)) &&
+        // that helper with the serializer or by itself, charge any of its surviving bytes to style.
+        !(hasStyle && /[\\/]core[\\/]dist[\\/](?:serialize|points)-[\w-]+\.js$/.test(id)) &&
         // The globe's own request queue can be the runtime facade's sole surviving export.
         // Charge it with the globe without allowing other runtime code into this budget.
         !(

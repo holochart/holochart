@@ -80,7 +80,12 @@ export {
   registry,
   setDefaultTemplate,
 } from './registry.ts';
-export type { ChartRegistry, ChartRegistryOptions, RegistryListing } from './registry.ts';
+export type {
+  ChartRegistry,
+  ChartRegistryOptions,
+  OnDemandModules,
+  RegistryListing,
+} from './registry.ts';
 
 // Figure input types (backlog S1.6), from core: partial bundles type their figures with these and
 // the trace packages' types (`FigureInput<TracesBasic>`).

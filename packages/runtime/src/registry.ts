@@ -13,7 +13,9 @@ import {
   noneTemplate,
   plotlyClassicTemplate,
   type LocaleModule,
+  type AnyFigure,
   type Registry,
+  type SupplyDefaultsResult,
 } from '@mk7s/holochart-core';
 import type { ComponentModule, Registrable, TemplateModule, TraceModule } from './contracts.ts';
 
@@ -33,7 +35,24 @@ export interface RegistryListing {
   readonly locales: readonly string[];
 }
 
+/**
+ * Built-in modules an entry registers when a figure first needs them (`@mk7s/holochart/core`).
+ * Both methods return a promise only while something has to be fetched, so a figure whose modules
+ * are registered draws without another suspension.
+ * @internal
+ */
+export interface OnDemandModules {
+  /** Whether a template of this name can be fetched. */
+  hasTemplate(name: string): boolean;
+  /** Register what the input figure names (`layout.shapes`, a theme, a colorscale). */
+  forFigure(registry: ChartRegistry, figure: AnyFigure): void | Promise<void>;
+  /** Register what only the defaulted figure tells about (whether a legend shows). */
+  forDefaults(registry: ChartRegistry, full: SupplyDefaultsResult): void | Promise<void>;
+}
+
 export interface ChartRegistry {
+  /** Modules fetched when a figure needs them. @internal */
+  onDemand?: OnDemandModules;
   /** The core registry: schemas, templates, defaults and edit-type planning. */
   readonly core: Registry;
   /**
@@ -150,7 +169,11 @@ export function createChartRegistry(options: ChartRegistryOptions = {}): ChartRe
       return chartRegistry;
     },
     setDefaultTemplate(name) {
-      if (name !== undefined && core.getTemplate(name) === undefined) {
+      if (
+        name !== undefined &&
+        core.getTemplate(name) === undefined &&
+        !chartRegistry.onDemand?.hasTemplate(name)
+      ) {
         warn(
           `[holochart] setDefaultTemplate('${name}'): no template '${name}' is registered; figures without \`layout.template\` get Plotly's schema defaults until it is.`,
         );

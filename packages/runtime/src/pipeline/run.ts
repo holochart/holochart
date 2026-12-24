@@ -1,6 +1,6 @@
 import type { PipelineTimings } from './debug.ts';
 import type { ChartState } from './state.ts';
-import { prepareTraceModules } from './trace-modules.ts';
+import { completeModules, prepareModules } from './trace-modules.ts';
 import {
   type AnyFigure,
   type SupplyDefaultsResult,
@@ -136,9 +136,9 @@ function* passes(
     for (const issue of guarded.issues) registry.core.warnOnce(issue);
     figure = guarded.figure;
   }
-  // The classic build can suspend before defaults until the figure's trace modules arrive.
+  // The classic build and entries with on-demand modules can suspend until the figure's arrive.
   // This follows the same cancellation path as async calc, including updates and destruction.
-  const pendingModules = prepareTraceModules(registry, figure.data, runtime.element.ownerDocument);
+  const pendingModules = prepareModules(registry, figure, runtime.element.ownerDocument);
   if (pendingModules) yield pendingModules;
   const { layout } = figure;
   const spec = layout['template'];
@@ -162,13 +162,14 @@ function* passes(
         [...plan.traces.values()].some((s) => s.has('calc')) ||
         // Strict mode checks every edit before it is applied (a config change runs in full).
         (plan.edited && runtime.full?.fullConfig.strict === true)));
-  const full = defaults(
-    runtime,
-    host?.figure ?? figure,
-    validate,
-    plan,
-    host?.template ?? template,
-  );
+  const supply = (): SupplyDefaultsResult =>
+    defaults(runtime, host?.figure ?? figure, validate, plan, host?.template ?? template);
+  let full = supply();
+  const lateModules = completeModules(registry, full);
+  if (lateModules) {
+    yield lateModules;
+    full = supply();
+  }
   timings?.mark('defaults');
   const { fullData, fullLayout, fullConfig } = full;
   const previousLayout = runtime.full?.fullLayout;

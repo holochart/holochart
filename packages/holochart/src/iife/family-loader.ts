@@ -59,7 +59,7 @@ const OPTIONAL = /^(?:graph|map)/;
 /** Used before defaults, including on updates that introduce a family the chart didn't use. */
 export function loadClassicTraces(
   target: ChartRegistry,
-  data: AnyFigure['data'],
+  { data }: AnyFigure,
   doc: Document,
 ): void | Promise<void> {
   let needed: Set<Family> | undefined;

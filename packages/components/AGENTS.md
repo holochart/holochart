@@ -16,6 +16,8 @@ General rules: [root AGENTS.md](../../AGENTS.md).
 
 - DOM-drawn parts (hover labels, menus, sliders) are exempt from the visual test's per-window
   limit because OS fonts differ; check them in the interaction suite instead.
+- `@mk7s/holochart/core` loads components on demand. A new component goes in
+  `packages/holochart/src/on-demand/` too, with the layout attributes that need it.
 - Layout attributes are defined in core's schema: change it there and regenerate.
 
 ## Public API

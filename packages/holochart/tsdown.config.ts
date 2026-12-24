@@ -47,6 +47,7 @@ const source = (file: string): string => fileURLToPath(new URL(file, import.meta
 /** The modules whose exports are the properties of `window.Holochart` (`iife-split.ts`). */
 const GLOBAL_MODULES = [
   source('./src/exports-core.ts'),
+  source('./src/exports-validate.ts'),
   source('./src/exports-basic.ts'),
   source('./src/iife/addon-shared.ts'),
 ];
@@ -195,6 +196,7 @@ const ESM_ENTRIES: Record<string, string> = {
   decisiontree: 'src/decisiontree.ts',
   distributions: 'src/distributions.ts',
   plotly: 'src/plotly.ts',
+  validate: 'src/validate.ts',
   [entries.core.dist]: entries.core.source,
   ...Object.fromEntries(entries.types.map((t) => [`traces/${t.type}`, t.source])),
 };
