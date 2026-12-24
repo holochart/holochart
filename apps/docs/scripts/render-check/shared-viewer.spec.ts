@@ -330,22 +330,44 @@ test('a private figure copies a standalone web component with its data and view'
   expect(uploads).toEqual([]);
 });
 
+const CHORD = {
+  type: 'chord',
+  matrix: [
+    [0, 2],
+    [3, 0],
+  ],
+  labels: ['A', 'B'],
+};
+
+test('graph traces can be embedded, with the 3D script when they need it', async ({ page }) => {
+  for (const [trace, use3D] of [
+    [CHORD, false],
+    [{ type: 'graph3d', node: { label: ['A', 'B'] }, link: { source: [0], target: [1] } }, true],
+  ] as const) {
+    const { fragment } = await encodeShareFragment(
+      createSharePayload({ data: [trace] } as never, options),
+    );
+    await page.goto('about:blank');
+    await page.goto(`v/#${fragment}`);
+    await openShare(page);
+    await page.getByRole('button', { name: 'Copy web component' }).click();
+    const code = page.getByRole('textbox', { name: 'Web component code' });
+    await expect(code).toHaveValue(/holochart\.iife\.min\.js/);
+    if (use3D) await expect(code).toHaveValue(/holochart-3d\.iife\.min\.js/);
+    else await expect(code).not.toHaveValue(/holochart-3d\.iife\.min\.js/);
+  }
+});
+
 test('the viewer explains when the classic scripts cannot embed a trace', async ({ page }) => {
   const { fragment } = await encodeShareFragment(
     createSharePayload(
+      // A type no script provides, as from a page that registered its own trace.
       {
         data: [
           { type: 'scatter', y: [2, 3] },
-          {
-            type: 'chord',
-            matrix: [
-              [0, 2],
-              [3, 0],
-            ],
-            labels: ['A', 'B'],
-          },
+          { type: 'custom-trace', y: [1] },
         ],
-      },
+      } as never,
       options,
     ),
   );

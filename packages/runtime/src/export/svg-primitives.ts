@@ -32,7 +32,7 @@ import {
 import { encodeBase64 } from './binary.ts';
 import { svgArcPath, svgInsetArcPath } from './svg-arc.ts';
 import { pdfLineDashes, svgStyledLine, type SvgLinePoint } from './svg-line.ts';
-import { n, paint, rgb, unit } from './svg-paint.ts';
+import { gradientStop, n, paint, rgbaAt, unit } from './svg-paint.ts';
 import { svgPatterns } from './svg-pattern.ts';
 
 export function xml(text: string): string {
@@ -265,6 +265,8 @@ export class SvgEmitter implements VectorEmitter {
         itemPaint('fill', data.fill, i, data.opacity);
       if (bw > 0) {
         const border = itemPaint('fill', data.borderColor, i, data.opacity);
+        const inset = bw - g.outset;
+        const inner = roundRect(x0 + inset, y0 + inset, x1 - inset, y1 - inset, radius - inset);
         if (border !== 'fill="none"') {
           // An even-odd ring, not a filled outer rect: translucent fills must not show the border
           // beneath their interior (the WebGL shader mixes between two independent colors).
@@ -275,14 +277,8 @@ export class SvgEmitter implements VectorEmitter {
             y1 + g.outset,
             radius > 0 ? radius + g.outset : 0,
           );
-          const inset = bw - g.outset;
-          const inner = roundRect(x0 + inset, y0 + inset, x1 - inset, y1 - inset, radius - inset);
           if (outer) this.parts.push(`<path d="${outer}${inner}" fill-rule="evenodd" ${border}/>`);
-          if (inner && fill !== 'fill="none"') this.parts.push(`<path d="${inner}" ${fill}/>`);
-          continue;
         }
-        const inset = bw - g.outset;
-        const inner = roundRect(x0 + inset, y0 + inset, x1 - inset, y1 - inset, radius - inset);
         if (inner && fill !== 'fill="none"') this.parts.push(`<path d="${inner}" ${fill}/>`);
       } else if (fill !== 'fill="none"') {
         this.parts.push(
@@ -513,20 +509,10 @@ export class SvgEmitter implements VectorEmitter {
       const bytes = buildColorscaleLUT(gradient.colorscale);
       const count = bytes.length / 4;
       stops = Array.from({ length: count }, (_, i) => {
-        const k = i * 4;
-        const rgba: RGBA = [
-          bytes[k]! / 255,
-          bytes[k + 1]! / 255,
-          bytes[k + 2]! / 255,
-          bytes[k + 3]! / 255,
-        ];
-        return [i / (count - 1), rgba] as const;
+        return [i / (count - 1), rgbaAt(bytes, i * 4)] as const;
       });
     }
-    const markup = stops.map(([offset, color]) => {
-      const alpha = n(unit(color[3] * opacity));
-      return `<stop offset="${offset}" stop-color="${rgb(color)}" stop-opacity="${alpha}"/>`;
-    });
+    const markup = stops.map(([offset, color]) => gradientStop(offset, color, opacity));
     const id = `hc-gradient-${this.fonts.nextId()}`;
     this.parts.push(
       `<defs><${element} id="${id}" gradientUnits="userSpaceOnUse" ${geometry}>${markup.join('')}</${element}></defs>`,
@@ -535,12 +521,6 @@ export class SvgEmitter implements VectorEmitter {
   }
 
   markers(data: VectorMarkers): boolean {
-    const rgba = (bytes: Uint8Array, k: number): RGBA => [
-      bytes[k]! / 255,
-      bytes[k + 1]! / 255,
-      bytes[k + 2]! / 255,
-      bytes[k + 3]! / 255,
-    ];
     const paths = new Map<VectorMarkerPath, string>();
     const scaled = data.colorscale && markerColors(data.colorscale);
     if (data.colorscale && !scaled) return false;
@@ -563,8 +543,8 @@ export class SvgEmitter implements VectorEmitter {
       const variant = def ? Math.floor(code / 100) : code % 8;
       const open = variant % 2 === 1;
       const lw = Math.max(open ? 1 : 0, data.style[k]!);
-      const fillColor = scaled ? scaled(i) : rgba(data.fill, k);
-      const strokeColor = open ? fillColor : rgba(data.stroke, k);
+      const fillColor = scaled ? scaled(i) : rgbaAt(data.fill, k);
+      const strokeColor = open ? fillColor : rgbaAt(data.stroke, k);
       const angle = data.style[k + 3]!;
       const fill = open || def?.noFill ? 'fill="none"' : paint('fill', fillColor, opacity);
       const scale = path ? r * path.frame.radiusScale : 1;

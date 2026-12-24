@@ -35,7 +35,6 @@ Listed so it isn't added here a second time.
 | PROOF-2, PROOF-5                                                      | New benchmark numbers; the "Not verified" table rows                             |
 | API-1                                                                 | `extending/component-plugin.md`, the only stub page                              |
 | FRAME-1                                                               | `guides/frameworks.md`, a draft (deferred)                                       |
-| SPLIT-4                                                               | The "Choosing an import" page                                                    |
 
 ---
 
@@ -58,6 +57,15 @@ evidence, which the gallery manifest and `check:site` refer to, and the unfinish
 
 Five first-use sessions, none held so far: find a fitting example, then draw it. File what gets in
 the way as stories here. Screen reader testing is PROOF-4.
+
+### FRESH-7 — Say when the shared viewer can't draw a map
+
+**P2 · S · agent**
+
+A shared link with a tile map (`scattermap`, `choroplethmap`, `densitymap`) opens an empty chart. The
+viewer's content policy allows only its own files, so MapLibre and the map tiles are blocked, which
+keeps private figures private. Show a message instead of the empty area. The copied web component
+works, because it runs under the policy of the page it is pasted into.
 
 ### DOCS-2 — Versioned docs
 
