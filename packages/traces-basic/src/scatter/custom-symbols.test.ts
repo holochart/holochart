@@ -47,4 +47,10 @@ describe('custom marker symbols in the scatter schema (E8.11)', () => {
     expect(markerStyle(a!).image).toBeNull();
     expect(validate([{ y: [1], marker: { image: 3 } }], {}, registry.core)).toHaveLength(1);
   });
+
+  it('draws a circle for an empty entry of a symbol array', () => {
+    const data = [{ y: [1, 2, 3], mode: 'markers', marker: { symbol: [null, 'square', 5] } }];
+    const [trace] = supplyDefaults({ data }, registry.core, { onIssue: () => {} }).fullData;
+    expect(markerStyle(trace!).symbol).toEqual([0, 'square', 5]);
+  });
 });

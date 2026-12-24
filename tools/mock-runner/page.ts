@@ -26,7 +26,10 @@ declare global {
       id: string,
       compare: boolean,
     ): Promise<Pick<MockResult, 'issues' | 'traceTypes'> | undefined>;
-    drawMock(compare: boolean): Promise<Pick<MockResult, 'error' | 'referenceError'>>;
+    drawMock(
+      compare: boolean,
+      plotlyLook: boolean,
+    ): Promise<Pick<MockResult, 'error' | 'referenceError'>>;
   }
 }
 
@@ -35,6 +38,17 @@ const plotly = document.querySelector<HTMLElement>('#plotly')!;
 const reference = document.querySelector<HTMLElement>('#reference')!;
 const actual = document.querySelector<HTMLElement>('#actual')!;
 let loadedFigure: FigureInput | undefined;
+
+/**
+ * The figure with Plotly's look: Holochart's own default template is a design choice, not a
+ * compatibility result. A template in the figure stays.
+ */
+function withPlotlyLook(figure: FigureInput): FigureInput {
+  const copy = structuredClone(figure);
+  return copy.layout?.template === undefined
+    ? { ...copy, layout: { ...copy.layout, template: 'none' } }
+    : copy;
+}
 
 function size(container: HTMLElement, figure: FigureInput): void {
   // Leave explicit sizes for the engines to validate. Use the same host size on both sides.
@@ -73,7 +87,7 @@ window.loadMock = async (id, compare) => {
   return { issues, traceTypes: [...new Set(traceTypes)] };
 };
 
-window.drawMock = async (compare) => {
+window.drawMock = async (compare, plotlyLook) => {
   const figure = loadedFigure;
   if (!figure) throw new Error('Load a fixture before drawing it');
   reference.hidden = !compare;
@@ -82,7 +96,7 @@ window.drawMock = async (compare) => {
   size(container, figure);
   try {
     if (compare) await window.Plotly!.newPlot(container, structuredClone(figure));
-    else await newPlot(container, structuredClone(figure));
+    else await newPlot(container, plotlyLook ? withPlotlyLook(figure) : structuredClone(figure));
     return {};
   } catch (error) {
     const message = describe(error);

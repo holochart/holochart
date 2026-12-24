@@ -84,7 +84,13 @@ function scalarInput(value: unknown, fallback: number, scale = 1): ScalarInput {
 
 function symbolInput(value: unknown): SymbolInput {
   if (typeof value === 'string' || typeof value === 'number') return value;
-  if (isArrayLike(value)) return value as ArrayLike<number | string>;
+  if (isArrayLike(value)) {
+    if (ArrayBuffer.isView(value)) return value as ArrayLike<number>;
+    // Plotly draws a circle for an empty entry.
+    return Array.from(value as ArrayLike<unknown>, (v) =>
+      typeof v === 'string' || typeof v === 'number' ? v : 0,
+    );
+  }
   return 0;
 }
 

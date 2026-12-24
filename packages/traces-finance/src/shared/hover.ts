@@ -22,6 +22,7 @@ import {
   formatNumber,
   formatValue,
   isArrayLike,
+  isTwoLevel,
   localize,
   type FullTrace,
 } from '@mk7s/holochart-core';
@@ -61,6 +62,12 @@ function dataValue(axis: AxisInfo | undefined, l: number): unknown {
 
 function at(v: unknown, i: number): unknown {
   return Array.isArray(v) || ArrayBuffer.isView(v) ? (v as ArrayLike<unknown>)[i] : v;
+}
+
+/** The given x of bar `i`, as a `[group, item]` pair for two-row multicategory data. */
+function givenX(x: unknown, i: number): unknown {
+  if (isTwoLevel(x)) return [x[0][i], x[1][i]];
+  return isArrayLike(x) ? x[i] : undefined;
 }
 
 function flagsAt(trace: FullTrace, i: number): Set<string> {
@@ -170,7 +177,7 @@ export function priceHoverPoints(
     distance,
     px: (center + halfWidth) * t.scaleX + t.offsetX,
     // Events report the given x (Plotly adds the data arrays' values at the point).
-    x: isArrayLike(trace['x']) ? trace['x'][i] : dataValue(ctx.xaxis, x),
+    x: givenX(trace['x'], i) ?? dataValue(ctx.xaxis, x),
     ...(color ? { color } : {}),
     fields,
   };

@@ -11,6 +11,7 @@ import {
   alignPeriod,
   cleanNumber,
   isArrayLike,
+  isTwoLevel,
   type AxisType,
   type FullTrace,
   type Scale,
@@ -85,7 +86,7 @@ function head(values: ArrayLike<unknown>, n: number): ArrayLike<unknown> {
 function linear(values: unknown, n: number, scale: Scale | undefined): Float64Array {
   const out = new Float64Array(n).fill(NaN);
   if (!isArrayLike(values)) return out;
-  const data = head(values, n);
+  const data = isTwoLevel(values) ? [head(values[0], n), head(values[1], n)] : head(values, n);
   if (scale) return scale.d2lArray(data, out);
   for (let i = 0; i < data.length; i++) out[i] = cleanNumber(data[i]);
   return out;

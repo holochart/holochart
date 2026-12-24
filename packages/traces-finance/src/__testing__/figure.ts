@@ -35,6 +35,8 @@ export const registry = createChartRegistry().register(ohlc, candlestick);
 export interface AxisSpec {
   type?: AxisType;
   categories?: string[];
+  /** `[group, item]` pairs of a multicategory axis. */
+  multicategories?: [string, string][];
   range?: [number, number];
   /** `rangebreaks` of the axis, as given in the layout. */
   rangebreaks?: Record<string, unknown>[];
@@ -48,6 +50,7 @@ export function axis(fullLayout: FullLayout, id: 'x' | 'y', spec: AxisSpec = {})
     type,
     range: spec.range ?? [-5, 5],
     ...(spec.categories ? { categories: spec.categories } : {}),
+    ...(spec.multicategories ? { multicategories: spec.multicategories } : {}),
     ...(breaks ? { breaks } : {}),
   });
   const full = { ...(fullLayout[`${id}axis`] as FullAxis), type } as FullAxis;

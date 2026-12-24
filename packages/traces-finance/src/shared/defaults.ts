@@ -5,6 +5,7 @@
  */
 import {
   isArrayLike,
+  isTwoLevel,
   requestRangeslider,
   type FullTrace,
   type TraceDefaultsContext,
@@ -23,7 +24,9 @@ export function supplyPriceData(traceOut: FullTrace, ctx: TraceDefaultsContext):
     length = isArrayLike(v) ? Math.min(length, v.length) : 0;
     if (length === 0) return 0;
   }
-  if (isArrayLike(x)) length = Math.min(length, x.length);
+  // Multicategory x is two rows, `[[groups], [items]]`: the length is a row's.
+  if (isTwoLevel(x)) length = Math.min(length, x[0].length, x[1].length);
+  else if (isArrayLike(x)) length = Math.min(length, x.length);
   if (length === 0) return 0;
   traceOut['_length'] = length;
   // Plotly's `handlePeriodDefaults` for x: `period0` / `periodalignment` only matter with a period.
