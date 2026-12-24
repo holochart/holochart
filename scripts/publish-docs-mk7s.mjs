@@ -38,7 +38,7 @@ import {
   PAGES_FREE_FILE_LIMIT,
   leanPagesToOmit,
   missingSharingAssets,
-} from './docs-pages-assets.mjs';
+} from './docs-pages-assets.ts';
 
 const { values: args } = parseArgs({
   options: {
@@ -113,7 +113,17 @@ const assets = new Set(
     .map((entry) => relativeAsset(path.join(entry.parentPath, entry.name)))
     .filter(publicAsset),
 );
-const missing = missingSharingAssets(assets);
+let viewerVersion;
+if (assets.has('viewer-assets/version.json')) {
+  try {
+    viewerVersion = JSON.parse(
+      readFileSync(path.join(DOCS_DIST, 'viewer-assets/version.json'), 'utf8'),
+    )?.version;
+  } catch {
+    fail('the docs build has an invalid viewer-assets/version.json. Rebuild the docs');
+  }
+}
+const missing = missingSharingAssets(assets, viewerVersion);
 if (missing.length > 0) fail(`the docs build is missing ${missing.join(', ')}. Rebuild the docs`);
 const leanPages = leanPagesToOmit(assets, PAGES_FREE_FILE_LIMIT - 2);
 const fileCount = assets.size + 2 - leanPages.size; // root _headers and _redirects

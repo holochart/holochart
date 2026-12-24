@@ -56,11 +56,17 @@ node deploy/sharing/check-static.mjs --preview
 node apps/docs/scripts/check-share-browsers.mjs
 ```
 
-The first checks the static pages, their opaque-frame assets and that the upload route refuses
-requests. Use `--fixtures` on the browser checker to print two synthetic
+The first checks the static pages, immutable caching and CORS on the versioned renderer assets,
+and that the upload route refuses requests. Use `--fixtures` on the browser checker to print two synthetic
 URLs for manual testing in Safari and in messaging clients. Check the actual pasted or
 delivered link and confirm the viewer shows the expected range, rather than relying on
 the text shown in the message composer. Record application, version, URL length and outcome.
+
+The viewer, its fonts, and its relative companions use a single content-addressed
+directory under `viewer-assets/v/`. Its `version.json` pointer is for smoke checks
+and is not needed on the chart's startup path. The sharing origin puts the small
+embed bootstrap in the document with a matching CSP hash. The stable `embed.js`
+URL still revalidates for older running origins.
 
 Keep the existing Pages site for static files. On a persistent Node host, start the sharing
 origin against a **private** mounted store, behind TLS ingress. Configure the same randomly
@@ -113,7 +119,7 @@ published-chart policies under V4-R5. Run the two-origin smoke before pairing th
 secrets. Once paired, use one synthetic public chart to verify the actual embed origin and its
 headers, a preview cache miss after deletion, and the disabled request logging at both ingress
 and the host. Keep that chart available for provider checks until the screenshots are captured.
-The [sharing guide](../../apps/docs/guides/sharing.md) has the external verification matrix.
+Record the results under [External services](#external-services).
 
 Run the same read-only protocol check used by the two-origin smoke on a synthetic chart at the
 real staging host. It checks crawler discovery, the iframe origin and policy, matching PNGs and
@@ -141,3 +147,31 @@ The live-data proof in `apps/docs/.vitepress/theme/live-share-data.ts` is delibe
 connected to public publication. It demonstrates browser-only allowlisted CSV and JSON refresh
 and leaves the last good result in place on failure. Parquet, preview refresh and operator UI
 can be added after there are embed users asking for live data.
+
+## External services
+
+The local stage passed two-origin browser checks for live iframes, image fallback and
+server-rendered discovery on Dec 8, 2026. The static HTTPS preview restores private links but
+does not accept uploads. The table stays unverified until a stable hosted short link is available
+to providers.
+Supporting oEmbed does not guarantee that a service will accept a new provider.
+
+| Service   | Live iframe or image |
+| --------- | -------------------- |
+| Notion    | Not yet verified     |
+| Medium    | Not yet verified     |
+| WordPress | Not yet verified     |
+| Ghost     | Not yet verified     |
+| Discourse | Not yet verified     |
+| Substack  | Not yet verified     |
+| GitHub    | Not yet verified     |
+
+After deployment, test with one short link and one private fragment link. Record the host,
+date, link type, rendered result and screenshot for each service. Check the published link
+in the [Iframely debugger](https://iframely.com/debug) before submitting it for
+[provider review](https://iframely.com/help/427627-how-to-become-an-iframely-rich-media-provider).
+Published pages advertise the separate iframe origin via `rel="iframely"` as well as oEmbed.
+Iframely asks for a production site, working user examples and visible terms and privacy policies.
+Use the [Embedly provider form](https://embed.ly/providers/form) for its separate review. It
+needs a public oEmbed endpoint, reachable example URLs and an HTTPS iframe that fits narrow
+containers. Local discovery or iframe tests do not confirm either provider accepted the site.

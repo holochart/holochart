@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { checkStaticSharing } from '../../deploy/sharing/check-static.mjs';
 
+const version = 'd'.repeat(64);
+const versioned = 'viewer-assets/v/' + version + '/';
 const base = 'https://charts.example/holochart/';
 const viewer = '<meta property="og:title" content="Shared Holochart">';
 const playground = '<title>Playground | Holochart</title>';
@@ -9,6 +11,7 @@ const asset = {
   'content-type': 'application/javascript',
   'access-control-allow-origin': '*',
   'x-content-type-options': 'nosniff',
+  'cache-control': 'public, max-age=31536000, immutable',
 };
 
 function fixture(change?: (path: string) => Response | undefined) {
@@ -22,7 +25,8 @@ function fixture(change?: (path: string) => Response | undefined) {
     if (path === 'v/' || path === 'playground/') {
       return new Response(path === 'v/' ? viewer : playground, { headers: html });
     }
-    if (path.startsWith('viewer-assets/')) return new Response(null, { headers: asset });
+    if (path === 'viewer-assets/version.json') return Response.json({ version });
+    if (path.startsWith(versioned)) return new Response(null, { headers: asset });
     return new Response(null, { status: 405 });
   };
   return { calls, fetchImpl };
@@ -35,22 +39,23 @@ describe('static sharing smoke check', () => {
     expect(calls).toEqual([
       { path: 'v/', method: 'GET', body: undefined },
       { path: 'playground/', method: 'GET', body: undefined },
-      { path: 'viewer-assets/frame.js', method: 'HEAD', body: undefined },
-      { path: 'viewer-assets/plotly-frame.js', method: 'HEAD', body: undefined },
-      { path: 'viewer-assets/plotly-strict.min.js', method: 'HEAD', body: undefined },
-      { path: 'viewer-assets/holochart.iife.min.js', method: 'HEAD', body: undefined },
-      { path: 'viewer-assets/holochart-a11y.iife.min.js', method: 'HEAD', body: undefined },
-      { path: 'viewer-assets/holochart-keyboard.iife.min.js', method: 'HEAD', body: undefined },
-      { path: 'viewer-assets/holochart-table.iife.min.js', method: 'HEAD', body: undefined },
-      { path: 'viewer-assets/holochart-sankey.iife.min.js', method: 'HEAD', body: undefined },
-      { path: 'viewer-assets/holochart-presentation.iife.min.js', method: 'HEAD', body: undefined },
-      { path: 'viewer-assets/holochart-raster.iife.min.js', method: 'HEAD', body: undefined },
-      { path: 'viewer-assets/holochart-selection.iife.min.js', method: 'HEAD', body: undefined },
-      { path: 'viewer-assets/holochart-colorbar.iife.min.js', method: 'HEAD', body: undefined },
-      { path: 'viewer-assets/holochart-legend.iife.min.js', method: 'HEAD', body: undefined },
-      { path: 'viewer-assets/holochart-objects.iife.min.js', method: 'HEAD', body: undefined },
-      { path: 'viewer-assets/holochart-svg-export.js', method: 'HEAD', body: undefined },
-      { path: 'viewer-assets/holochart-pptx-export.js', method: 'HEAD', body: undefined },
+      { path: 'viewer-assets/version.json', method: 'GET', body: undefined },
+      { path: versioned + 'frame.js', method: 'HEAD', body: undefined },
+      { path: versioned + 'plotly-frame.js', method: 'HEAD', body: undefined },
+      { path: versioned + 'plotly-strict.min.js', method: 'HEAD', body: undefined },
+      { path: versioned + 'holochart.iife.min.js', method: 'HEAD', body: undefined },
+      { path: versioned + 'holochart-a11y.iife.min.js', method: 'HEAD', body: undefined },
+      { path: versioned + 'holochart-keyboard.iife.min.js', method: 'HEAD', body: undefined },
+      { path: versioned + 'holochart-table.iife.min.js', method: 'HEAD', body: undefined },
+      { path: versioned + 'holochart-sankey.iife.min.js', method: 'HEAD', body: undefined },
+      { path: versioned + 'holochart-presentation.iife.min.js', method: 'HEAD', body: undefined },
+      { path: versioned + 'holochart-raster.iife.min.js', method: 'HEAD', body: undefined },
+      { path: versioned + 'holochart-selection.iife.min.js', method: 'HEAD', body: undefined },
+      { path: versioned + 'holochart-colorbar.iife.min.js', method: 'HEAD', body: undefined },
+      { path: versioned + 'holochart-legend.iife.min.js', method: 'HEAD', body: undefined },
+      { path: versioned + 'holochart-objects.iife.min.js', method: 'HEAD', body: undefined },
+      { path: versioned + 'holochart-svg-export.js', method: 'HEAD', body: undefined },
+      { path: versioned + 'holochart-pptx-export.js', method: 'HEAD', body: undefined },
       { path: 'api/shares', method: 'POST', body: undefined },
     ]);
   });
@@ -66,7 +71,7 @@ describe('static sharing smoke check', () => {
 
   it('fails when the opaque renderer cannot load its scripts', async () => {
     const { fetchImpl } = fixture((path) =>
-      path === 'viewer-assets/frame.js'
+      path === versioned + 'frame.js'
         ? new Response(null, { headers: { ...asset, 'access-control-allow-origin': 'null' } })
         : undefined,
     );
@@ -82,9 +87,22 @@ describe('static sharing smoke check', () => {
     );
   });
 
+  it('fails if the deployed renderer revalidates or its version pointer is not safe', async () => {
+    const unsafe = fixture((path) =>
+      path === 'viewer-assets/version.json' ? Response.json({ version: '../../api' }) : undefined,
+    );
+    await expect(checkStaticSharing(base, unsafe)).rejects.toThrow(/Invalid viewer version/);
+    const revalidates = fixture((path) =>
+      path === versioned + 'frame.js'
+        ? new Response(null, { headers: { ...asset, 'cache-control': 'no-cache' } })
+        : undefined,
+    );
+    await expect(checkStaticSharing(base, revalidates)).rejects.toThrow(/cache on frame\.js/);
+  });
+
   it('fails if a deployment omits the on-demand PowerPoint exporter', async () => {
     const { fetchImpl } = fixture((path) =>
-      path === 'viewer-assets/holochart-pptx-export.js'
+      path === versioned + 'holochart-pptx-export.js'
         ? new Response(null, { status: 404 })
         : undefined,
     );

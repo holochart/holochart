@@ -9,6 +9,7 @@
  * - Generated sections (attribute reference, API reference) are produced by `pnpm run gen`, which
  *   runs automatically before `dev` and `build`.
  */
+import { execFileSync } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -25,6 +26,9 @@ import { canonicalUrl } from './site-seo.ts';
 import { searchAccessibilityPlugin } from './plugins/search-accessibility.ts';
 import { sidebarAccessibilityPlugin } from './plugins/sidebar-accessibility.ts';
 import { viewerAssets } from './plugins/viewer-assets.ts';
+import { siteChrome } from './plugins/site-chrome.ts';
+import { cloudflareHeaders } from './plugins/cloudflare-headers.ts';
+import { NOTES } from './notes.ts';
 
 const DOCS_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const REPO_ROOT = path.resolve(DOCS_ROOT, '../..');
@@ -41,6 +45,7 @@ const viewer = viewerAssets(
   path.join(DOCS_ROOT, 'public'),
   base,
 );
+const chrome = siteChrome(path.join(DOCS_ROOT, 'public'), base);
 const SITE_ORIGIN = 'https://mk7s.dev';
 /**
  * Target of the "Open in sandbox" links on examples; empty hides them. Without
@@ -69,25 +74,13 @@ const markdown: MarkdownOptions = {
   theme: { light: 'github-light', dark: holochartCodeTheme },
 };
 
-/**
- * Cloudflare Pages `_headers` for the deployed site. The deploy step places the build output under
- * a `holochart/` folder, so this file must be moved to the root of the uploaded directory (see
- * README). Rules are prefixed with `base` so they match the proxied, path-preserving URLs.
- * Hashed assets are immutable; everything else (HTML, plot-schema.json, logo) revalidates.
- */
-function cloudflareHeaders(): string {
-  return [
-    `${base}*`,
-    '  Cache-Control: public, max-age=0, must-revalidate',
-    '  X-Content-Type-Options: nosniff',
-    '  Referrer-Policy: strict-origin-when-cross-origin',
-    `${base}assets/*`,
-    '  ! Cache-Control',
-    '  Cache-Control: public, max-age=31536000, immutable',
-    `${base}viewer-assets/*`,
-    '  Access-Control-Allow-Origin: *',
-    '',
-  ].join('\n');
+/** The commit being built, so the deployed copy can be compared with `main`. */
+function sourceCommit(): string | null {
+  try {
+    return execFileSync('git', ['rev-parse', 'HEAD'], { cwd: REPO_ROOT, encoding: 'utf8' }).trim();
+  } catch {
+    return null; // Built from an archive without git.
+  }
 }
 
 export default defineConfig({
@@ -105,12 +98,12 @@ export default defineConfig({
   // the build heap when the generated API reference and gallery are both present.
   buildConcurrency: 8,
   // Agent worktrees (.claude/worktrees, see AGENTS.md) are whole checkouts, never pages of this site.
-  srcExclude: ['README.md', '**/_*.md', '**/.claude/**'],
+  srcExclude: [...NOTES, '**/_*.md', '**/.claude/**'],
   // Generated attribute pages live in reference/attributes/ (gitignored) but are served at
   // /reference/<name>, e.g. /reference/scatter#marker.line.width (plan E19.3).
   rewrites: { 'reference/attributes/:page': 'reference/:page' },
   head: [
-    ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}logo.svg` }],
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: base + chrome.logo.slice(1) }],
     ['meta', { name: 'theme-color', content: '#0a0a0f' }],
     ['meta', { name: 'color-scheme', content: 'dark' }],
   ],
@@ -135,7 +128,7 @@ export default defineConfig({
     if (typeof entry.description === 'string') pageData.description = entry.description;
   },
   themeConfig: {
-    logo: '/logo.svg',
+    logo: chrome.logo,
     nav,
     sidebar,
     outline: { level: [2, 3] },
@@ -188,6 +181,7 @@ export default defineConfig({
       optionalGlobeEffect(path.join(REPO_ROOT, 'examples')),
       sidebarAccessibilityPlugin(),
       viewer.plugin,
+      chrome.plugin,
       parquet.plugin,
       searchAccessibilityPlugin(),
       exampleSourcesPlugin({
@@ -254,8 +248,14 @@ export default defineConfig({
   },
   async buildEnd(siteConfig) {
     await viewer.stage(siteConfig.outDir);
+    await chrome.stage(siteConfig.outDir);
     await parquet.stage(siteConfig.outDir);
-    await writeFile(path.join(siteConfig.outDir, '_headers'), cloudflareHeaders());
+    await writeFile(path.join(siteConfig.outDir, '_headers'), cloudflareHeaders(base));
+    // Read by `check:live` on the deployed site.
+    await writeFile(
+      path.join(siteConfig.outDir, 'version.json'),
+      `${JSON.stringify({ commit: sourceCommit() })}\n`,
+    );
     // V3-AG1: llms.txt, llms-full.txt and every page as Markdown beside its HTML.
     const llms = buildLlms({ docsRoot: DOCS_ROOT, repoRoot: REPO_ROOT, base, origin: SITE_ORIGIN });
     if (llms.fullTokens > FULL_TOKEN_BUDGET)

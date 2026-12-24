@@ -5,6 +5,7 @@ import {
   buildColorscaleLUT,
   colorAt,
   computeArcShape,
+  embeddedFonts,
   getDefaultFontURL,
   lineCursor,
   rectCount,
@@ -126,11 +127,15 @@ export class SvgFonts {
     } catch {
       return 'sans-serif';
     }
-    // The ESM renderer uses same-origin blob URLs to keep large default fonts out of messages
-    // to its text worker. Read their bytes back for SVG/PDF while the offscreen chart is alive.
-    const localBlob = url.protocol === 'blob:' && url.origin === new URL(this.#base).origin;
-    if (!localBlob && !['http:', 'https:', 'data:'].includes(url.protocol)) return 'sans-serif';
-    const href = url.href;
+    // The built-in faces have a name instead of a URL. An app may register its own font from a
+    // same-origin blob URL: read its bytes back while the offscreen chart is alive.
+    const { href } = url;
+    if (
+      !/^(https?|data):/.test(href) &&
+      !embeddedFonts.has(href) &&
+      (url.protocol !== 'blob:' || url.origin !== new URL(this.#base).origin)
+    )
+      return 'sans-serif';
     let name = this.#faces.get(href);
     if (!name) {
       name = `hc-export-font-${this.#faces.size}`;
@@ -169,9 +174,12 @@ export function svgFontStyles(faces: readonly SvgFontFace[]): string {
 /** Reuse the already-loaded web font where CORS permits it. Otherwise keep the absolute reference. */
 async function embedFont(href: string): Promise<string> {
   try {
-    const response = await fetch(href, { signal: AbortSignal.timeout(5000) });
-    if (!response.ok) return href;
-    const bytes = new Uint8Array(await response.arrayBuffer());
+    let bytes = embeddedFonts.get(href);
+    if (!bytes) {
+      const response = await fetch(href, { signal: AbortSignal.timeout(5000) });
+      if (!response.ok) return href;
+      bytes = new Uint8Array(await response.arrayBuffer());
+    }
     const header = String.fromCharCode(...bytes.subarray(0, 4));
     const type =
       header === 'OTTO'

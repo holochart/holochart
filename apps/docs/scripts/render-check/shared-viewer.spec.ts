@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { PNG } from 'pngjs';
 import { EMBED_HEADERS, embedDocument } from '../../../../deploy/sharing/embed.ts';
 import type * as Holochart from '../../../../packages/holochart/src/index.ts';
@@ -16,9 +16,24 @@ import { fulfillLocalViewerAsset, useLocalViewerAssets } from './preview-edge.ts
 
 const options = { holochart: '0.1.0-alpha.0' };
 
+/** The version this checkout builds. The version pull request changes it before npm has it. */
+async function packageVersion(): Promise<string> {
+  const file = new URL('../../../../packages/holochart/package.json', import.meta.url);
+  return (JSON.parse(await readFile(file, 'utf8')) as { version: string }).version;
+}
+
 test.beforeEach(async ({ context, baseURL }) => {
   if (baseURL) await useLocalViewerAssets(context, new URL(baseURL));
 });
+
+/** Where this site has the viewer's scripts: a built site versions the folder, the dev server doesn't. */
+async function viewerAssetBase(request: APIRequestContext, baseURL: string | undefined) {
+  const assets = new URL('viewer-assets/', baseURL);
+  const pointer = await request.get(new URL('version.json', assets).href);
+  if (!pointer.ok()) return assets;
+  const { version } = (await pointer.json()) as { version: string };
+  return new URL(`v/${version}/`, assets);
+}
 
 async function openShare(page: Page) {
   await page.getByRole('button', { name: 'Share', exact: true }).click();
@@ -258,17 +273,18 @@ test('a private figure copies a standalone web component with its data and view'
     .evaluate((el: HTMLTextAreaElement) => el.value);
   expect(markup).toContain('&lt;/holo-chart&gt;&lt;holo-chart&gt;');
   expect(markup).toContain(
-    `https://cdn.jsdelivr.net/npm/@mk7s/holochart@${options.holochart}/dist/`,
+    `https://cdn.jsdelivr.net/npm/@mk7s/holochart@${await packageVersion()}/dist/`,
   );
   expect(markup).not.toContain('holochart-geo.iife');
   expect(markup).not.toContain('holochart-3d.iife');
 
+  const assets = await viewerAssetBase(context.request, baseURL);
   await context.route(
     /^https:\/\/cdn\.jsdelivr\.net\/npm\/@mk7s\/holochart@[^/]+\/dist\//,
     async (route) => {
       const file = new URL(route.request().url()).pathname.split('/dist/')[1]!;
       // The docs server's copy of the package's dist/ (a built site has no packages/*/dist).
-      const asset = await context.request.get(new URL(`viewer-assets/${file}`, baseURL).href);
+      const asset = await context.request.get(new URL(file, assets).href);
       await route.fulfill({
         body: await asset.body(),
         status: asset.status(),
@@ -740,9 +756,7 @@ test('a gallery example opens its standalone source in StackBlitz', async ({ pag
 test('a gallery example offers StackBlitz when its package entry is published', async ({
   page,
 }) => {
-  const { version } = JSON.parse(
-    await readFile(new URL('../../../../packages/holochart/package.json', import.meta.url), 'utf8'),
-  );
+  const version = await packageVersion();
   await page.goto('gallery/example/decisiontree/basic');
   const stackBlitz = page.getByRole('button', { name: 'Open in StackBlitz' });
   if (version === '0.1.0-alpha.0') {
@@ -799,7 +813,9 @@ test('the classic Share button transfers an oversized chart to another origin wi
     await route.fulfill({ response });
   });
   await page.goto('v/');
-  await page.addScriptTag({ url: new URL('viewer-assets/holochart.iife.min.js', baseURL).href });
+  await page.addScriptTag({
+    url: new URL('holochart.iife.min.js', await viewerAssetBase(page.request, baseURL)).href,
+  });
   await page.evaluate(async () => {
     const node = document.createElement('div');
     node.style.cssText = 'width:640px;height:400px';

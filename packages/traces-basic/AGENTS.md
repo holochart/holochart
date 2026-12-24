@@ -30,6 +30,6 @@ The general rules are in the [root AGENTS.md](../../AGENTS.md); the trace module
 
 Everything `src/index.ts` exports is public and stable unless its TSDoc says `@experimental`
 or `@internal` ([root AGENTS.md § Public API](../../AGENTS.md#public-api)). A new stable or
-experimental export is also listed by name in `packages/holochart/src/exports-core.ts`. After any
+experimental export is also listed by name in `packages/holochart/src/exports-basic.ts`. After any
 export change run `pnpm api:report` and read the diff of
 `api-reports/holochart-traces-basic.api.md`.

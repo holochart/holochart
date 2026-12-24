@@ -45,6 +45,7 @@ import {
   type TypeFile,
 } from './codegen/generate-types.ts';
 import { discoverPackages, type DiscoveredPackage } from './docs/discover.ts';
+import { generateEntries } from './entries.ts';
 
 /** Absolute path of the repository root (this file lives in `tools/schema-gen/src`). */
 export const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
@@ -228,6 +229,15 @@ export async function generateAll(): Promise<Record<string, string>> {
     traceTypes,
     core.bases,
     knownFor(fullBundle),
+  );
+  // The per-type entries of the full bundle (`@mk7s/holochart/<type>`).
+  const traceTypeNames = new Map<string, string>();
+  const figure = raw[`packages/${fullBundle.dir}/src/generated/figure.ts`]!;
+  const record = /export interface TraceTypes \{([^}]*)\}/.exec(figure)?.[1] ?? '';
+  for (const m of record.matchAll(/^\s*(\w+): (\w+);/gm)) traceTypeNames.set(m[1]!, m[2]!);
+  Object.assign(
+    raw,
+    await generateEntries(REPO_ROOT, GEN_COMMAND, fullBundle, packages, traceTypeNames),
   );
   raw['packages/core/src/generated/plot-schema.json'] = JSON.stringify(
     plotSchema(createRegistry()),

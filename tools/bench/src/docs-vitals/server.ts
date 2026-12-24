@@ -2,6 +2,11 @@ import { readFile, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import path from 'node:path';
 
+import {
+  VERSIONED_VIEWER_ASSETS,
+  VIEWER_ASSET_VERSION,
+} from '../../../../scripts/viewer-asset-path.ts';
+
 const BASE = '/holochart/';
 const MIME: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -38,16 +43,24 @@ export async function startDocs(dir: string) {
       for (const file of candidates) {
         if (!(await stat(file).catch(() => undefined))?.isFile()) continue;
         const body = await readFile(file);
+        const assetPath = path.relative(dir, file).split(path.sep).join('/');
+        const viewerVersion = assetPath.startsWith(VERSIONED_VIEWER_ASSETS + '/')
+          ? (assetPath.slice(VERSIONED_VIEWER_ASSETS.length + 1).split('/')[0] ?? '')
+          : '';
         const viewerAsset = file.startsWith(path.join(dir, 'viewer-assets') + path.sep);
         response
           .writeHead(200, {
             'content-type': MIME[path.extname(file)] ?? 'application/octet-stream',
             'content-length': body.byteLength,
             // Match the production docs edge: the sandboxed viewer has an opaque origin.
-            ...(viewerAsset && { 'access-control-allow-origin': '*' }),
-            'cache-control': file.startsWith(path.join(dir, 'assets') + path.sep)
-              ? 'public, max-age=31536000, immutable'
-              : 'no-store',
+            ...(viewerAsset && {
+              'access-control-allow-origin': '*',
+              'x-content-type-options': 'nosniff',
+            }),
+            'cache-control':
+              assetPath.startsWith('assets/') || VIEWER_ASSET_VERSION.test(viewerVersion)
+                ? 'public, max-age=31536000, immutable'
+                : 'public, max-age=0, must-revalidate',
           })
           .end(request.method === 'HEAD' ? undefined : body);
         return;

@@ -85,6 +85,8 @@ export interface RenderRootOptions {
   overlay?: boolean;
   /** Injectable frame scheduler (tests). Default: `requestAnimationFrame`. */
   scheduler?: FrameScheduler;
+  /** @internal Allow late default-font faces to redraw visible charts after their first frame. */
+  progressiveFonts?: boolean;
   /** Injectable renderer factory (tests, or custom renderer setup). */
   createRenderer?: RendererFactory;
   /**
@@ -233,6 +235,7 @@ export class RenderRoot implements ViewportHost {
         resources: this.resources,
         invalidate: () => this.loop.invalidate(),
         capabilities: this.#capabilities,
+        progressiveFonts: options.progressiveFonts,
       };
 
       this.#size.pixelRatio = this.#fixedPixelRatio ?? defaultPixelRatio(this.#maxPixelRatio);

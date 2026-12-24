@@ -2,6 +2,21 @@
 
 Plan E21.1 and §5 ("Size tracking"). Budgets are checked in CI by the `bundle size` job.
 
+## The default font's Latin subset (SPLIT-3, 2026-12-23)
+
+The regular face for plain Latin labels (11.4 kB) now ships inside the text engine chunk and the script
+build's core. Before its first label a page downloaded that face in full: an 86 kB chunk with a
+bundler, a 134 kB file with the script tag. Bold and italic have subsets of the same kind, and the
+four full faces serve text with other characters; all of them load on demand.
+
+| Entry                   | Before    | After     | Budget |
+| ----------------------- | --------- | --------- | ------ |
+| script-tag core         | 542.34 kB | 555.44 kB | 556 kB |
+| text engine (lazy)      | 44.35 kB  | 56.16 kB  | 57 kB  |
+| partial: core + scatter | 165.90 kB | 165.91 kB | 166 kB |
+| partial: core + geo     | 214.43 kB | 214.53 kB | 215 kB |
+| SVG export (lazy)       | 9.36 kB   | 9.43 kB   | 9.5 kB |
+
 ## First alpha CI calibration (2026-10-09)
 
 PR #39's Linux CI measured the full ESM bundle at 540.009 kB, compared with 538.05 kB
@@ -370,11 +385,12 @@ consumers each face is a generated module exporting the OTF file as a base64 `da
 (`packages/render/src/fonts/generated/`, from `packages/render/fonts/*.otf` by
 `node scripts/fonts/generate-default-fonts.ts`; `tests/build/default-fonts.test.ts` fails when
 they are stale), imported with a dynamic `import()`, so every bundler emits it as its own lazy
-chunk. A page loads one face at a time and only the faces its text uses (plain text: regular
-only), so the faces are measured one by one, each with a gated row, and reported summed in the
+chunk. Text in the ASCII range and a few symbols uses a Latin subset of the face instead
+(`latin-generated/`, by `scripts/fonts/generate-latin-subsets.py`), and the regular subset is part of
+the text engine chunk, so plain text loads no font chunk. A page loads one face at a time, so the faces are measured one by one, each with a gated row, and reported summed in the
 **Fonts** column; they never count toward an initial size. Base64 costs about a third over the
 binary: a face is ~134 kB raw, ~64 kB gzipped as an `.otf`, and ~86 kB gzipped as a chunk. The
-IIFE does not contain the fonts: they ship as `dist/fonts/*.otf` next to the script and are
+IIFE contains only the regular Latin subset: the other faces ship as `dist/fonts/*.otf` next to the script and are
 fetched relative to it (its Fonts column reads "files"). Apps that prefer to self-host the files
 set `configureText({ defaultFontFaces })` (see the styling guide).
 
