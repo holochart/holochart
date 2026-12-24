@@ -248,12 +248,32 @@ deck can't name the host that a refresh contacts, and `refresh` and `--poster` d
 files; the MCP server reads no local files and refuses other hosts' names; `<holo-chart>` drops
 what a disconnect, a new figure or a new `src` has overtaken.
 
-### REVIEW-7 — Python
+### REVIEW-7 — Python (reviewed 2026-12-24)
 
-**P1 · M · agent** · `packages/holochart-py` (+10,600 lines)
+**Read:** every module in `packages/holochart-py/src/holochart/`, the view and the host pages in
+`frontend/`, `build_assets.py` and the CI workflow. Dash 4.5, Panel 1.9 and Streamlit 1.68 were
+opened in Chromium with a figure that changes. **Skipped:** `release_build.py`, `hatch_build.py`,
+marimo in a browser, and publishing to the real service.
 
-Two-way sync and its failure cases, binary transport, publishing from Python, and the Streamlit,
-Dash, marimo and Panel components, which CI doesn't test at all.
+**Fixed** (`claude/review-7`), each with a test that failed before, except the last one:
+
+- Changing `config`, `width` or `height` threw away every in-place update (`restyle`,
+  `extend_traces`, …) and went back to the assigned figure.
+- An update waiting for a draw was applied to a figure assigned after it, and a view opened at that
+  moment could copy the old figure.
+- Masked NumPy values were drawn as data. An empty matrix or a zero-dimensional array raised.
+- Panel refused a Plotly Figure or JSON string assigned after construction, and missed arrays in
+  any trace but the first.
+- Dash ignored `height` in a callback and lost props set while `widget.js` was loading.
+- Streamlit returned the old figure's selection together with an event on the new figure.
+
+**Filed:** PY-3 (updates sent before a view is ready). Automated host checks were already PY-2.
+**Minor, not filed:** `range`, `set` and pandas periods raise "not JSON serializable"; a selection on
+a heatmap has points but no `selected_points`.
+
+**Held up well:** byte order, strides, slices and narrowing in the binary columns; private links use
+no network; publishing asks first, accepts HTTPS only, follows no redirect and checks the returned
+ID; events reach Python once per click; a view closed during its first draw is released.
 
 ---
 
@@ -616,6 +636,14 @@ say so in the docs.
 
 **P2 · M · agent** · Was: V3-P2, V2-H4, V4-T2. Automated checks for Streamlit, Dash, marimo and Panel, theme
 tests with Bootstrap and Bokeh variables, and a Binder image.
+
+### PY-3 — Updates sent before a view is ready
+
+**P1 · S · agent** · Found in REVIEW-7. `chart.restyle(…)` or `extend_traces(…)` is lost when no
+view listens yet: before the widget is displayed, or in the same cell right after it. The script
+drops the message and Python shows no error. Keep such updates until the first draw, without
+resending a long stream. anywidget's `initialize` hook covers the time after the script has loaded;
+the time before needs a synced trait. **Done when** both orders work in JupyterLab.
 
 ---
 
