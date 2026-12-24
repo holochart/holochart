@@ -55,6 +55,8 @@ A trace whose type you did not import is left out of the chart, and the console 
 ([Unknown trace type](/guides/troubleshooting#unknown-trace-type)). TypeScript finds it earlier:
 the figure type of the core takes only the types your program imports.
 
+<!-- docs-gates: no-typecheck -->
+
 ```ts
 import { createChart } from '@mk7s/holochart/core';
 import '@mk7s/holochart/scatter';
