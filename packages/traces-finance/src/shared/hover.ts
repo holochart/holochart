@@ -21,7 +21,6 @@ import {
   cleanNumber,
   formatNumber,
   formatValue,
-  isArrayLike,
   isTwoLevel,
   localize,
   type FullTrace,
@@ -34,13 +33,12 @@ import type {
   HoverQuery,
   SelectionQuery,
 } from '@mk7s/holochart-runtime';
-import type { PriceCalc } from './calc.ts';
+import { PRICES, type PriceCalc } from './calc.ts';
 import { directionStyle, hoverColor } from './style.ts';
 
 /** Plotly's direction symbols (`constants/delta.js`). */
 export const DIRECTION_SYMBOL = { increasing: '▲', decreasing: '▼' } as const;
 
-const PRICES = ['open', 'high', 'low', 'close'] as const;
 /** Plotly's order of split labels, top to bottom. */
 const SPLIT_ORDER = ['high', 'open', 'close', 'low'] as const;
 
@@ -64,16 +62,9 @@ function at(v: unknown, i: number): unknown {
   return Array.isArray(v) || ArrayBuffer.isView(v) ? (v as ArrayLike<unknown>)[i] : v;
 }
 
-/** The given x of bar `i`, as a `[group, item]` pair for two-row multicategory data. */
-function givenX(x: unknown, i: number): unknown {
-  if (isTwoLevel(x)) return [x[0][i], x[1][i]];
-  return isArrayLike(x) ? x[i] : undefined;
-}
-
 function flagsAt(trace: FullTrace, i: number): Set<string> {
   const v = at(trace['hoverinfo'], i);
-  const s = typeof v === 'string' && v !== '' ? v : 'all';
-  if (s === 'all') return new Set(['x', 'y', 'text', 'name']);
+  const s = typeof v === 'string' && v !== '' && v !== 'all' ? v : 'x+y+text+name';
   return new Set(s.split('+'));
 }
 
@@ -172,12 +163,16 @@ export function priceHoverPoints(
   for (const key of PRICES) fields[key] = raw(key);
   if (Number.isFinite(change)) fields['change'] = change;
   if (Number.isFinite(changepercent)) fields['changepercent'] = changepercent;
+  const givenX = trace['x'];
   const base = {
     pointIndex: i,
     distance,
     px: (center + halfWidth) * t.scaleX + t.offsetX,
     // Events report the given x (Plotly adds the data arrays' values at the point).
-    x: givenX(trace['x'], i) ?? dataValue(ctx.xaxis, x),
+    // Two-row multicategory data gives a `[group, item]` pair.
+    x: isTwoLevel(givenX)
+      ? givenX.map((row) => row[i])
+      : (at(givenX, i) ?? dataValue(ctx.xaxis, x)),
     ...(color ? { color } : {}),
     fields,
   };

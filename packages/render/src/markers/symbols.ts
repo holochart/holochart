@@ -329,7 +329,8 @@ for (const def of MARKER_SYMBOLS) {
  * (`custom.ts`).
  */
 export function resolveSymbol(symbol: number | string): number {
-  if (typeof symbol === 'number') return normalizeCode(symbol);
+  // Not `=== 'number'`: an array of symbols can hold `null`, which Plotly draws as a circle.
+  if (typeof symbol !== 'string') return normalizeCode(symbol);
   const byName = BY_NAME.get(symbol.trim().toLowerCase());
   if (byName !== undefined) return byName;
   const custom = customSymbolCode(symbol);

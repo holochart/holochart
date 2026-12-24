@@ -32,6 +32,7 @@ export {
   getIn,
   getNodeAtPath,
   isArrayLike,
+  isTwoLevel,
   isPlainObject,
   isTypedArraySpec,
   LIT_MATERIAL_TYPES,

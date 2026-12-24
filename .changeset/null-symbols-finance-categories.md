@@ -1,4 +1,5 @@
 ---
+'@mk7s/holochart-render': patch
 '@mk7s/holochart-traces-basic': patch
 '@mk7s/holochart-traces-finance': patch
 ---

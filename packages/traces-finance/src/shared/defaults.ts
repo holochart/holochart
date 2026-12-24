@@ -10,6 +10,7 @@ import {
   type FullTrace,
   type TraceDefaultsContext,
 } from '@mk7s/holochart-core';
+import { PRICES } from './calc.ts';
 
 /**
  * Coerce `x`, `open`, `high`, `low` and `close` and set `_length`: the shortest of the four price
@@ -19,7 +20,7 @@ import {
 export function supplyPriceData(traceOut: FullTrace, ctx: TraceDefaultsContext): number {
   const x = ctx.coerce('x');
   let length = Infinity;
-  for (const key of ['open', 'high', 'low', 'close']) {
+  for (const key of PRICES) {
     const v = ctx.coerce(key);
     length = isArrayLike(v) ? Math.min(length, v.length) : 0;
     if (length === 0) return 0;

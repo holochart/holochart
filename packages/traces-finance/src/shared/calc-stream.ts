@@ -1,6 +1,7 @@
 import { isArrayLike, type FullTrace } from '@mk7s/holochart-core';
 import type { CalcContext, TraceAppend } from '@mk7s/holochart-runtime';
 import {
+  PRICES,
   calcPrices,
   distinctMinDiff,
   simpleSlot,
@@ -11,7 +12,6 @@ import {
 import { priceDirections } from './directions.ts';
 import { candleSlots, ohlcSlot } from './price-slots.ts';
 
-const PRICES = ['open', 'high', 'low', 'close'] as const;
 const STREAMS = new WeakMap<PriceCalc, Record<string, Float64Array | Uint8Array | Int32Array>>();
 
 /** End append converts new prices only; topology-changing edits use the full calc. */
