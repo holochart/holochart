@@ -3,6 +3,7 @@ import DefaultTheme from 'vitepress/theme-without-fonts';
 import { withBase } from 'vitepress';
 import StatusBanner from './components/StatusBanner.vue';
 import Breadcrumbs from './components/Breadcrumbs.vue';
+import ReviewedDate from './components/ReviewedDate.vue';
 
 const { Layout } = DefaultTheme;
 // With scripting enabled, HTML parses <noscript> contents as one text node. Keep the
@@ -30,6 +31,7 @@ ${[
     <template #doc-before>
       <Breadcrumbs />
       <StatusBanner />
+      <ReviewedDate />
     </template>
   </Layout>
 </template>

@@ -2,7 +2,8 @@
  * Docs page lint (plan E19.4), run in CI: `pnpm --filter @mk7s/holochart-docs lint:pages`.
  *
  * Every page:
- * - has frontmatter with `title` and `status: stub | draft | complete`; stubs name a `milestone`.
+ * - has frontmatter with `title` and `status: stub | draft | complete`; stubs name a `milestone`,
+ *   and `reviewed`, when present, is a past day.
  * - only embeds examples that exist (`<Example id="…" />` → `examples/<id>.ts`).
  * - never embeds an internal example (`_dev/…`, `_spikes/…`): those are fixtures of the test
  *   suites, kept out of the published docs and the gallery.
@@ -24,6 +25,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import type { DefaultTheme } from 'vitepress';
 import { buildSidebar, nav } from '../.vitepress/sidebar.ts';
+import { reviewedDate } from '../.vitepress/reviewed.ts';
 
 const DOCS_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const EXAMPLES_DIR = path.resolve(DOCS_ROOT, '../../examples');
@@ -206,6 +208,13 @@ export function lintPage(page: Page, knownExamples: ReadonlySet<string>): Findin
   }
   if (status === 'stub' && !/^M\d+$/.test(fm['milestone'] ?? '')) {
     add('error', 'stub pages need `milestone: M<n>` (the milestone in which content lands).');
+  }
+
+  if (fm['reviewed'] !== undefined) {
+    const day = reviewedDate(fm['reviewed']);
+    // A day of slack: the date is the writer's, the clock is UTC.
+    if (!day || Date.parse(day) > Date.now() + 86_400_000)
+      add('error', '`reviewed` must be the past day (YYYY-MM-DD) the facts were last checked.');
   }
 
   const ids = [...new Set(exampleIds(page.body))];

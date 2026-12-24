@@ -107,10 +107,14 @@ public/                     static files (logo)
    description: One sentence.
    status: stub | draft | complete
    milestone: M2 # stubs only: the milestone in which real content lands
+   reviewed: 2026-12-07 # optional: the day the versions or measurements were last checked
    ---
    ```
 
-   `status: stub` and `status: draft` pages get a banner automatically.
+   `status: stub` and `status: draft` pages get a banner automatically. Give a page `reviewed` when
+   its facts age without a change here: other products' versions, benchmarks, comparisons. The page
+   shows the date, and the quality report lists pages older than six months. When only part of a page
+   was checked again, keep the date of the oldest part.
 
 2. Add the page to its section in `.vitepress/sidebar.ts`.
 3. Link pages with absolute site paths without extension or base: `[Core concepts](/getting-started/core-concepts)`.
@@ -219,6 +223,7 @@ With `GITHUB_STEP_SUMMARY` set (GitHub Actions), a short Markdown summary is app
 | Snippet type-check            | hard        | Every ` ```ts ` / ` ```typescript ` block of the hand-written pages compiles.                                                                                                                     |
 | Internal links                | hard        | Markdown links to site paths (`/fundamentals/traces#…`, `./page`) resolve to a page. Anchors and external links (counted per host, never fetched) are report only.                                |
 | Spelling                      | report only | A list of common misspellings (`teh`, `recieve`, `seperate`, …) and doubled words (`the the`) in prose. Full dictionary spell checking is deferred: there is no English word list in CI.          |
+| Review dates                  | report only | Pages whose `reviewed:` date is more than six months old.                                                                                                                                         |
 
 Details:
 

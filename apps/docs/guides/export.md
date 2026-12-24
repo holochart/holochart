@@ -2,6 +2,7 @@
 title: Exporting images
 description: Export charts as PNG, JPEG, WebP, editable SVG, single-page PDF or a PowerPoint deck, and save the figure as JSON.
 status: complete
+reviewed: 2026-12-08
 ---
 
 # Exporting images
