@@ -11,7 +11,7 @@
  * manifest, or in the phrase "`1.2.3` is on npm". Versions in other text, such as a measurement,
  * are left alone. To keep a pin, put `<!-- keep-version -->` in the same paragraph.
  */
-import { execFileSync } from 'node:child_process';
+import { readdirSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,15 +20,26 @@ import { publishedVersion, releaseState, threeInstallTarget } from '../.vitepres
 import { compareVersionsDesc } from '../.vitepress/versions.ts';
 
 const REPO_ROOT = fileURLToPath(new URL('../../..', import.meta.url));
-/** Tracked files that tell readers which version to install, as git pathspecs. */
-const PINNED_FILES = [
+/** Files outside the docs' pages that tell readers which version to install. */
+const OTHER_FILES = [
   'README.md',
   'ARCHITECTURE.md',
   'CONTRIBUTING.md',
-  'apps/docs/*.md',
-  'apps/docs/public/quickstarts/*.html',
+  'apps/docs/public/quickstarts/html.html',
   'plugins/holochart/.claude-plugin/plugin.json',
 ];
+/** Directories of `apps/docs` without pages, or with generated ones. */
+const SKIP =
+  /(^|\/)node_modules\/|^\.vitepress\/[^/]+\/|^(public|scripts|migrations)\/|^reference\/(api|attributes)\//;
+
+/** The Markdown files of the docs, relative to the repository. */
+function docsPages(): string[] {
+  return readdirSync(path.join(REPO_ROOT, 'apps/docs'), { recursive: true, encoding: 'utf8' })
+    .map((file) => file.replaceAll('\\', '/'))
+    .filter((file) => file.endsWith('.md') && !SKIP.test(file))
+    .map((file) => `apps/docs/${file}`)
+    .sort();
+}
 
 export interface PinnedVersions {
   holochart: string;
@@ -95,12 +106,8 @@ export function currentVersions(): PinnedVersions | undefined {
 export async function stalePins(write = false): Promise<(StalePin & { file: string })[]> {
   const versions = currentVersions();
   if (!versions) return [];
-  const files = execFileSync('git', ['ls-files', '-z', '--', ...PINNED_FILES], {
-    cwd: REPO_ROOT,
-    encoding: 'utf8',
-  });
   const all: (StalePin & { file: string })[] = [];
-  for (const file of files.split('\0').filter(Boolean)) {
+  for (const file of [...OTHER_FILES, ...docsPages()]) {
     const absolute = path.join(REPO_ROOT, file);
     const source = await readFile(absolute, 'utf8');
     const { text, stale } = pinVersions(source, versions);
