@@ -21,6 +21,7 @@
     "preview": "vitepress preview",
     "lint:pages": "node scripts/lint-pages.ts",
     "quality": "node --conditions=source scripts/quality.ts",
+    "check:external": "node scripts/external-links.ts",
     "audit:site": "node scripts/site-audit.ts",
     "check:render": "NODE_OPTIONS=--conditions=source playwright test -c scripts/render-check/playwright.config.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",

@@ -60,7 +60,8 @@ if (values.http) {
   const host = values.host ?? '127.0.0.1';
   const local = host === '127.0.0.1' || host === 'localhost' || host === '::1';
   const http = createServer((req, res) => {
-    if (new URL(req.url ?? '/', 'http://localhost').pathname !== '/mcp') {
+    // Not `new URL()`, which throws on a request for `//` and would end the process.
+    if (req.url?.split('?')[0] !== '/mcp') {
       res.writeHead(404).end();
       return;
     }

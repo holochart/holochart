@@ -92,6 +92,15 @@
           // A rerun with the same figure keeps the chart (and its zoom); a new figure redraws.
           if (args.figure_key !== figureKey) {
             figureKey = args.figure_key;
+            // The old figure's events are not about this one. `update` drops them without a save:
+            // saving would rerun the script, which may send another figure, and so on.
+            model.update({
+              click_data: null,
+              hover_data: null,
+              selected_data: null,
+              relayout_data: null,
+              _selected_indices: {},
+            });
             model.update({ figure: figureFrom(args) });
           }
           // Each rerun sends a new config object: redraw only when it changed.

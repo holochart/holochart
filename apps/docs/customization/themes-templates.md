@@ -88,6 +88,8 @@ An explicit `layout.template` **replaces** the default instead of building on it
 
 ### Follow the system color scheme
 
+<Since version="0.1.0-alpha.1" />
+
 Set `layout: { template: 'auto' }` to use `plotly-classic` in light mode and `holochart` in
 dark mode. The chart restyles when its document's `prefers-color-scheme` changes. Explicit
 layout and trace settings still win. Exports without a browser color preference use `holochart`.
@@ -282,6 +284,8 @@ runtime alone (a partial bundle), register the other built-in themes you use:
 `@mk7s/holochart-themes`. The full bundle registers all of them.
 
 ### CSS custom properties from the host
+
+<Since version="0.1.0-alpha.1" />
 
 Use a standalone `var(--name)` or `var(--name, fallback)` as a layout or trace default in a template.
 Holochart reads the property's computed value on the chart element, including inherited values.
