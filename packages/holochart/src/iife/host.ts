@@ -49,16 +49,8 @@ export interface IIFEHost {
     name: K,
     module: Lazy3DModules[K] | (() => Promise<Lazy3DModules[K]>),
   ): void;
-  /** The 3D scene contract shared with the private headless graph add-on. */
-  trace3d?: typeof import('../exports-3d.ts') &
-    Pick<
-      typeof import('@mk7s/holochart-traces-3d'),
-      | 'invalidateScenePicks'
-      | 'registerScenePickable'
-      | 'sceneHoverPoint'
-      | 'scenePicks'
-      | 'unregisterScenePickable'
-    >;
+  /** The 3D scene contract `graph3d` uses, here and in the headless exporter's graph add-on. */
+  trace3d?: typeof import('../exports-3d.ts') & typeof import('./scene-shared.ts');
   readonly provideShareMenu: typeof provideShareMenu;
   readonly provideA11yFeatures: typeof provideA11yFeatures;
   readonly provideTraceKeyboard: typeof provideTraceKeyboard;

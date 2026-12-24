@@ -4,7 +4,8 @@ import { BUNDLE, DIST_PATH, ORIGIN, requireBuilt, servePage } from './iife-page.
 
 declare const Holochart: HolochartGlobal;
 const ALL = 'holochart-all.iife.min.js';
-const FAMILY_SCRIPT = /^holochart(?:-(?:stats|sci|hier|finance|express))?\.iife\.min\.js$/;
+const FAMILY_SCRIPT =
+  /^holochart(?:-(?:stats|sci|hier|finance|express|graph|graph3d|map))?\.iife\.min\.js$/;
 const iifes = (requests: string[]) =>
   requests
     .map((url) => new URL(url).pathname)
