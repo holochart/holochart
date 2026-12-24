@@ -5,6 +5,7 @@ import ChartOverview from './components/ChartOverview.vue';
 import ChartVariations from './components/ChartVariations.vue';
 import ExampleLink from './components/ExampleLink.vue';
 import InstallStatus from './components/InstallStatus.vue';
+import Since from './components/Since.vue';
 import Layout from './Layout.vue';
 import './fonts.css';
 import './custom.css';
@@ -23,6 +24,7 @@ export default {
     app.component('ChartVariations', ChartVariations);
     app.component('ExampleLink', ExampleLink);
     app.component('InstallStatus', InstallStatus);
+    app.component('Since', Since);
     const beforePageLoad = router.onBeforePageLoad;
     router.onBeforePageLoad = async (to) => {
       const result = await beforePageLoad?.(to);

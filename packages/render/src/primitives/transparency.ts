@@ -46,8 +46,9 @@ export function sortTrianglesByDepth(
   for (let t = 0; t < n; t++) {
     const o = t * 3;
     // View-space z: more negative is farther from the camera.
-    const z = m2 * centroids[o]! + m6 * centroids[o + 1]! + m10 * centroids[o + 2]! + m14;
-    keys[t] = z;
+    keys[t] = m2 * centroids[o]! + m6 * centroids[o + 1]! + m10 * centroids[o + 2]! + m14;
+    // The range of the stored float32 keys: a key rounded past an exact maximum has no bucket.
+    const z = keys[t]!;
     if (z < min) min = z;
     if (z > max) max = z;
   }
