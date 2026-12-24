@@ -19,11 +19,13 @@ describe('docs Web Vitals', () => {
     const put = (relative: string, content: string) => writeFile(path.join(dir, relative), content);
     try {
       await mkdir(path.join(dir, 'guides'));
-      await mkdir(path.join(dir, 'viewer-assets'));
+      const versioned = 'viewer-assets/v/' + 'a'.repeat(64);
+      await mkdir(path.join(dir, versioned), { recursive: true });
       await Promise.all([
         put('index.html', 'index'),
         put('guides/performance.html', 'guide'),
         put('viewer-assets/frame.js', '/* frame */'),
+        put(versioned + '/frame.js', '/* frame */'),
       ]);
       const server = await startDocs(dir);
       try {
@@ -33,6 +35,10 @@ describe('docs Web Vitals', () => {
         const asset = await fetch(server.base + 'viewer-assets/frame.js');
         expect(await asset.text()).toBe('/* frame */');
         expect(asset.headers.get('access-control-allow-origin')).toBe('*');
+        expect(asset.headers.get('cache-control')).toContain('must-revalidate');
+        const immutable = await fetch(server.base + versioned + '/frame.js', { method: 'HEAD' });
+        expect(immutable.headers.get('access-control-allow-origin')).toBe('*');
+        expect(immutable.headers.get('cache-control')).toBe('public, max-age=31536000, immutable');
       } finally {
         await server.close();
       }
