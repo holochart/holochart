@@ -401,13 +401,17 @@ them early, and `holochart-all.iife.min.js` has everything in one file.
 Add graph and tile-map add-ons, which script-tag users can't get today. A line chart loads one
 script of 73% of the original bytes, with no font request; **done when** it is at most 70%.
 
-### SPLIT-4 — One import per chart type
+### SPLIT-4 — A smaller `/core`, and `/validate`
 
 **P1 · L · agent** · Was: PL-R2, PL-R5, PL-R8
 
-`/core`, `/all` and a subpath per type, with validation in its own `/validate` entry. **Done when**
-`/core` and `/scatter` together are at most 175 kB gzipped without three.js (the two attempts reached
-195.5 kB and 234.9 kB), and the docs have a "Choosing an import" page.
+`/core`, `/all` and a subpath per type exist, and the docs have a "Choosing an import" page. What is
+left is size: `/core` with `/scatter` is 235.8 kB gzipped without three.js (2026-12-24). Measured
+parts: core and scatter with no component 166 kB; axes and titles add 17 kB from source but 39 kB
+from `components`' single-file build, so ship that package as several files; the other components
+add 35 kB, themes 4 kB and the named colorscales 9 kB, so load them when a figure uses them. Move
+validation into its own `/validate` entry. **Done when** `/core` and `/scatter` together are at most
+175 kB gzipped without three.js.
 
 ### SPLIT-5 — Automatic loading
 

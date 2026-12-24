@@ -29,6 +29,7 @@ registerBuiltinColors();
 provideCpuPointIndexPreparer(prepareBasicPointIndex);
 
 export * from './exports-core.ts';
+export * from './exports-basic.ts';
 export * from './exports-stats.ts';
 export * from './exports-sci.ts';
 export * from './exports-finance.ts';
