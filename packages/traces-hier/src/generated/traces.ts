@@ -9,7 +9,7 @@ import type {
   PerPoint,
   PerPointColor,
   PerPointNumber,
-  TraceHoverlabelFont,
+  TraceHoverlabel,
 } from '@mk7s/holochart-core';
 
 import type { Colorbar } from '@mk7s/holochart-traces-basic';
@@ -650,9 +650,9 @@ export interface SankeyTraceNode {
    */
   hoverinfo?: 'all' | 'none' | 'skip';
   /**
-   * Hover label style of the nodes. Unset fields fall back to the trace `hoverlabel`, then `layout.hoverlabel`. Arrays give one value per index.
+   * Hover label style for this trace. Unset fields fall back to `layout.hoverlabel` (so there are no trace-level defaults).
    */
-  hoverlabel?: SankeyTraceNodeHoverlabel;
+  hoverlabel?: TraceHoverlabel;
   /**
    * Template of the node hover labels, or one per node index: `%{label}`, `%{value}` (formatted with `valueformat` and `valuesuffix`), `%{customdata}`, `%{color}`, `%{targetLinks.length}` (incoming links), `%{sourceLinks.length}`, … `<extra>…</extra>` replaces the value box.
    */
@@ -677,34 +677,6 @@ export interface SankeyTraceNodeLine {
    * @defaultValue `0.5`
    */
   width?: PerPointNumber;
-}
-
-/**
- * Hover label style of the nodes. Unset fields fall back to the trace `hoverlabel`, then `layout.hoverlabel`. Arrays give one value per index.
- */
-export interface SankeyTraceNodeHoverlabel {
-  /**
-   * Label background. Default: the point color.
-   */
-  bgcolor?: PerPointColor;
-  /**
-   * Label border. Default: contrasting with the background.
-   */
-  bordercolor?: PerPointColor;
-  /**
-   * Label font.
-   */
-  font?: TraceHoverlabelFont;
-  /**
-   * Text alignment inside labels.
-   */
-  align?: PerPoint<'left' | 'right' | 'auto'>;
-  /**
-   * Characters of the trace name shown (`-1`: all, `0`: none).
-   *
-   * Minimum: -1
-   */
-  namelength?: PerPointNumber;
 }
 
 /**
@@ -764,9 +736,9 @@ export interface SankeyTraceLink {
    */
   hoverinfo?: 'all' | 'none' | 'skip';
   /**
-   * Hover label style of the links. Unset fields fall back to the trace `hoverlabel`, then `layout.hoverlabel`. Arrays give one value per index.
+   * Hover label style for this trace. Unset fields fall back to `layout.hoverlabel` (so there are no trace-level defaults).
    */
-  hoverlabel?: SankeyTraceLinkHoverlabel;
+  hoverlabel?: TraceHoverlabel;
   /**
    * Template of the link hover labels, or one per link: `%{label}`, `%{value}` (formatted with `valueformat` and `valuesuffix`), `%{source.label}`, `%{target.label}`, `%{flow.labelConcentration}`, `%{customdata}`, … `<extra>…</extra>` replaces the value box.
    */
@@ -799,34 +771,6 @@ export interface SankeyTraceLinkLine {
    * @defaultValue `0`
    */
   width?: PerPointNumber;
-}
-
-/**
- * Hover label style of the links. Unset fields fall back to the trace `hoverlabel`, then `layout.hoverlabel`. Arrays give one value per index.
- */
-export interface SankeyTraceLinkHoverlabel {
-  /**
-   * Label background. Default: the point color.
-   */
-  bgcolor?: PerPointColor;
-  /**
-   * Label border. Default: contrasting with the background.
-   */
-  bordercolor?: PerPointColor;
-  /**
-   * Label font.
-   */
-  font?: TraceHoverlabelFont;
-  /**
-   * Text alignment inside labels.
-   */
-  align?: PerPoint<'left' | 'right' | 'auto'>;
-  /**
-   * Characters of the trace name shown (`-1`: all, `0`: none).
-   *
-   * Minimum: -1
-   */
-  namelength?: PerPointNumber;
 }
 
 /**

@@ -60,14 +60,6 @@ function partHoverinfo(what: string) {
   });
 }
 
-/** `node.hoverlabel` / `link.hoverlabel`: the trace's `hoverlabel` attributes for one part. */
-function partHoverlabel(what: string) {
-  return attr.object(commonTraceAttributes.hoverlabel.children, {
-    editType: 'none',
-    description: `Hover label style of ${what}. Unset fields fall back to the trace \`hoverlabel\`, then \`layout.hoverlabel\`. Arrays give one value per index.`,
-  });
-}
-
 /** `node.sort` / `link.sort`. */
 function sortOrder(description: string) {
   return attr.enumerated({
@@ -212,7 +204,8 @@ export const sankeyAttributes = /* @__PURE__ */ (() =>
             "Order of the nodes in a column: chosen by the layout to shorten the links (`'auto'`), or the order of the `node` arrays (`'input'`). Ignored in diagrams with cycles.",
           ),
           hoverinfo: partHoverinfo('the nodes'),
-          hoverlabel: partHoverlabel('the nodes'),
+          // The trace's own node: unset fields fall back to the trace's `hoverlabel` (hover.ts).
+          hoverlabel: commonTraceAttributes.hoverlabel,
           hovertemplate: attr.string({
             arrayOk: true,
             editType: 'none',
@@ -273,7 +266,7 @@ export const sankeyAttributes = /* @__PURE__ */ (() =>
             "Order of the links at each node: by the nodes at their other end (`'auto'`), or the order of the `link` arrays (`'input'`). Ignored in diagrams with cycles.",
           ),
           hoverinfo: partHoverinfo('the links'),
-          hoverlabel: partHoverlabel('the links'),
+          hoverlabel: commonTraceAttributes.hoverlabel,
           hovertemplate: attr.string({
             arrayOk: true,
             editType: 'none',

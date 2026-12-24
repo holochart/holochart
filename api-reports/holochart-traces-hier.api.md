@@ -27,7 +27,7 @@ import { Registrable } from '@mk7s/holochart-runtime';
 import { StyleFunction } from '@mk7s/holochart-core';
 import { SyncTraceModule } from '@mk7s/holochart-runtime';
 import { TemplatedItemChildren } from '@mk7s/holochart-core';
-import { TraceHoverlabelFont } from '@mk7s/holochart-core';
+import { TraceHoverlabel } from '@mk7s/holochart-core';
 import { TypedArray } from '@mk7s/holochart-core';
 
 // @public
@@ -730,7 +730,7 @@ export interface SankeyTraceLink {
     flow?: SankeyTraceLinkFlow;
     hovercolor?: PerPointColor;
     hoverinfo?: 'all' | 'none' | 'skip';
-    hoverlabel?: SankeyTraceLinkHoverlabel;
+    hoverlabel?: TraceHoverlabel;
     hovertemplate?: PerPoint<number | string>;
     label?: DataColumn;
     line?: SankeyTraceLinkLine;
@@ -761,15 +761,6 @@ export interface SankeyTraceLinkFlow {
 }
 
 // @public
-export interface SankeyTraceLinkHoverlabel {
-    align?: PerPoint<'auto' | 'left' | 'right'>;
-    bgcolor?: PerPointColor;
-    bordercolor?: PerPointColor;
-    font?: TraceHoverlabelFont;
-    namelength?: PerPointNumber;
-}
-
-// @public
 export interface SankeyTraceLinkLine {
     color?: PerPointColor;
     width?: PerPointNumber;
@@ -782,7 +773,7 @@ export interface SankeyTraceNode {
     customdata?: DataColumn;
     groups?: readonly (readonly number[])[];
     hoverinfo?: 'all' | 'none' | 'skip';
-    hoverlabel?: SankeyTraceNodeHoverlabel;
+    hoverlabel?: TraceHoverlabel;
     hovertemplate?: PerPoint<number | string>;
     label?: DataColumn;
     line?: SankeyTraceNodeLine;
@@ -791,15 +782,6 @@ export interface SankeyTraceNode {
     thickness?: number;
     x?: DataColumn;
     y?: DataColumn;
-}
-
-// @public
-export interface SankeyTraceNodeHoverlabel {
-    align?: PerPoint<'auto' | 'left' | 'right'>;
-    bgcolor?: PerPointColor;
-    bordercolor?: PerPointColor;
-    font?: TraceHoverlabelFont;
-    namelength?: PerPointNumber;
 }
 
 // @public
