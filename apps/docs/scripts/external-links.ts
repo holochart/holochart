@@ -49,13 +49,16 @@ export function externalLinks(pages: ReadonlyMap<string, string>): LinkMap {
   for (const [page, source] of pages) {
     const found = extractLinks(page, source).map(({ target, line }) => ({ target, line }));
     const code = codeBlocks(source).map(({ line, code }) => [line, line + code.split('\n').length]);
-    for (const match of source.matchAll(/\shref=(["'])(https?:[^"']+)\1/g)) {
+    // Blank out inline code, keeping the offsets: `<a href="https://…">` there is an illustration.
+    const text = source.replace(/`[^`\n]+`/g, (span) => ' '.repeat(span.length));
+    for (const match of text.matchAll(/\shref=(["'])(https?:[^"']+)\1/g)) {
       const line = lineAt(source, match.index + 1);
       if (!code.some(([from = 0, to = 0]) => line >= from && line <= to))
         found.push({ target: match[2] as string, line });
     }
     for (const { target, line } of found) {
       if (!/^https?:/i.test(target)) continue;
+      if (!URL.canParse(target)) throw new Error(`${page}:${line}: "${target}" is not a URL.`);
       const url = new URL(target);
       if (url.hostname === 'localhost' || /(^|\.)example(\.(com|org|net))?$/.test(url.hostname))
         continue;
