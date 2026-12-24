@@ -9,11 +9,10 @@
  *    5 examples.
  * 4. Every ```ts / ```typescript block of the hand-written pages type-checks
  *    (opt out with `<!-- docs-gates: no-typecheck -->` just before the fence).
- * 5. Internal Markdown links resolve to a page.
+ * 5. Internal Markdown links resolve to a page, and their anchors to a heading or id in it.
  *
  * Report only: attribute usage in examples (target ≥ 70%), draft chart pages' example counts,
- * link anchors, external links per host, and spelling (common
- * misspellings and doubled words; full dictionary spell checking is deferred).
+ * external links per host, and spelling (common misspellings and doubled words; full dictionary spell checking is deferred).
  *
  * Options: `--json <file>` writes the numbers as JSON. When `GITHUB_STEP_SUMMARY` is set, a
  * Markdown summary is appended to it.
@@ -99,8 +98,8 @@ export function hardGates(r: QualityReport): GateResult[] {
     },
     {
       name: 'Internal links',
-      ok: r.links.dead.length === 0,
-      summary: `${r.links.internal} checked, ${r.links.dead.length} dead, ${r.links.skipped.length} skipped`,
+      ok: r.links.dead.length === 0 && r.links.badAnchors.length === 0,
+      summary: `${r.links.internal} checked, ${r.links.dead.length} dead, ${r.links.badAnchors.length} to a missing heading, ${r.links.skipped.length} skipped`,
     },
   ];
 }
@@ -205,7 +204,8 @@ export function formatReport(r: QualityReport, gates: readonly GateResult[]): st
   out.push('', `5. [${mark(g5.ok)}] Internal links (hard): ${g5.summary}`);
   out.push(...list(l.dead));
   if (l.skipped.length > 0) out.push('   Skipped:', ...list(l.skipped, 5));
-  out.push(`   Anchors not found (report only): ${l.badAnchors.length}`, ...list(l.badAnchors, 20));
+  if (l.badAnchors.length > 0)
+    out.push('   No such heading or id in the page:', ...list(l.badAnchors));
   const hosts = Object.entries(l.hosts).sort((a, b) => b[1] - a[1]);
   out.push(
     `   External links (report only, not fetched): ${l.external} to ${hosts.length} hosts`,
@@ -242,7 +242,7 @@ export function formatSummary(r: QualityReport, gates: readonly GateResult[]): s
     ...rows,
     '',
     `Report only: attributes used in examples **${cov(r.usage.overall)}** (target ≥ ${USAGE_TARGET * 100}%), ` +
-      `${r.links.badAnchors.length} unknown anchors, ${r.links.external} external links, ` +
+      `${r.links.external} external links, ` +
       `${r.spelling.length} spelling findings (misspelling list + doubled words; full spell check deferred).`,
     '',
   ].join('\n');

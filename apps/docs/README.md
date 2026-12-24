@@ -217,7 +217,7 @@ With `GITHUB_STEP_SUMMARY` set (GitHub Actions), a short Markdown summary is app
 | Attributes used in examples   | report only | Share of leaf attributes that some example under `examples/` sets (target ≥ 70%), overall, per namespace, and the least covered groups (`bar.error_x`, …).                                        |
 | Trace types with ≥ 5 examples | hard        | Every **released** trace type has at least 5 examples. Draft chart pages' types are only reported.                                                                                                |
 | Snippet type-check            | hard        | Every ` ```ts ` / ` ```typescript ` block of the hand-written pages compiles.                                                                                                                     |
-| Internal links                | hard        | Markdown links to site paths (`/fundamentals/traces#…`, `./page`) resolve to a page. Anchors and external links (counted per host, never fetched) are report only.                                |
+| Internal links                | hard        | Markdown links to site paths (`/fundamentals/traces#…`, `./page`) resolve to a page, and anchors to a heading or id in it. External links (counted per host, never fetched) are report only.      |
 | Spelling                      | report only | A list of common misspellings (`teh`, `recieve`, `seperate`, …) and doubled words (`the the`) in prose. Full dictionary spell checking is deferred: there is no English word list in CI.          |
 
 Details:

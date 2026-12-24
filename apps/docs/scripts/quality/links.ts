@@ -1,7 +1,7 @@
 /**
  * Offline link check for the docs quality gates. Internal links (`/path#anchor`, `./page`) are
- * resolved against the Markdown sources; anchors are checked against the target's headings (report
- * only). External links are counted per host and never fetched.
+ * resolved against the Markdown sources; anchors are checked against the target's headings and
+ * ids. External links are counted per host and never fetched.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -56,7 +56,8 @@ export function anchorsOf(source: string): Set<string> {
     text = text
       .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
       .replace(/<[^>]+>/g, '')
-      .replace(/[`*_]/g, '');
+      // Underscores stay: `slugify` makes them separators, both in names and around emphasis.
+      .replace(/[`*]/g, '');
     const slug = slugify(text);
     const n = counts.get(slug) ?? 0;
     counts.set(slug, n + 1);
@@ -127,7 +128,7 @@ export interface LinkReport {
   internal: number;
   dead: string[];
   skipped: string[];
-  /** Anchors that match no heading or id in the target page (report only). */
+  /** Links whose anchor matches no heading or id in the target page. */
   badAnchors: string[];
   external: number;
   /** Host → number of links. */

@@ -22,7 +22,7 @@ that commit. The live site was only checked for its home page and `llms.txt`.
 ## Order of work
 
 1. **Ready to deploy:** FRESH-2 and KEEP-1, then REL-7 (in backlog.md).
-2. **Keep it that way:** KEEP-2 to KEEP-5.
+2. **Keep it that way:** KEEP-2 to KEEP-4.
 3. The rest by priority.
 
 FRESH-2 has to be done before REL-7, so treat it as part of the REL epic when you apply backlog.md's
@@ -160,18 +160,6 @@ from the trace registry and the export formats where possible. Build the lists i
 
 **Done when** registering one of the listed trace types fails a test until the list is updated.
 
-### KEEP-5 — Two bugs in the quality report
-
-**P1 · S · agent**
-
-- **Anchors:** `anchorsOf` in `scripts/quality/links.ts` removes underscores before making the
-  anchor, so `## register_renderer` becomes `registerrenderer` instead of `register-renderer`. The
-  report's only "missing" anchor is this false alarm. Fix it, then make missing anchors an error.
-- **Spelling:** `scripts/quality/spelling.ts` looks words up in a plain object, so "constructor"
-  finds JavaScript's built-in property and is reported twice. Check own keys only.
-
-**Done when** the report has no false findings and a link to a missing heading fails CI.
-
 ### KEEP-6 — Check external links on a schedule
 
 **P1 · S · agent**
@@ -216,7 +204,7 @@ manual check.
 
 | When                | What                                                                | Who   | Automated by   |
 | ------------------- | ------------------------------------------------------------------- | ----- | -------------- |
-| Every pull request  | Update the pages the change affects; run `lint:pages` and `quality` | agent | KEEP-2, 5, 7   |
+| Every pull request  | Update the pages the change affects; run `lint:pages` and `quality` | agent | KEEP-2, 7      |
 | Every deploy        | Check the live site                                                 | CI    | KEEP-1         |
 | Every week          | External links                                                      | CI    | KEEP-6         |
 | Every release       | Versions, install commands, CDN links, roadmap, "since" badges      | agent | KEEP-3         |
