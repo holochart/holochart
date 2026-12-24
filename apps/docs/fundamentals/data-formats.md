@@ -273,6 +273,8 @@ Datasets are a Holochart addition: Plotly has no `datasets` key.
 
 ### Apache Arrow and Parquet
 
+<Since version="0.1.0-alpha.1" />
+
 Pass an Apache Arrow JS `Table` as a named dataset, including the table returned by a
 DuckDB-Wasm query. Holochart doesn't depend on either library. For example, with a connected
 DuckDB-Wasm database `db` and connection `conn`, read a Parquet file and chart two columns.

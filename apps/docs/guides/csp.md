@@ -180,6 +180,8 @@ policy the way the rows above were.
 
 ### Tile maps
 
+<Since version="0.1.0-alpha.1" />
+
 The optional `map` subplot uses MapLibre and defaults to a blank `white-bg` map. Use inline
 GeoJSON for layers to keep map data local. For an online basemap or custom layers, allow the
 origins that serve the style and its data in `connect-src`, including the tile, sprite and glyph
@@ -252,6 +254,8 @@ response header. Webpack and Parcel document support for the worker URL pattern.
   `script-src 'self'` covers them.
 
 ## Figures from a model
+
+<Since version="0.1.0-alpha.1" />
 
 A Content Security Policy limits what the page can load; it does not know which figure asked.
 When a figure comes from a language model or another source you do not control, turn on

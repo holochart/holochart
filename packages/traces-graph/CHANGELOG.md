@@ -1,5 +1,146 @@
 # @mk7s/holochart-traces-graph
 
+## 0.1.0-alpha.1
+
+### Minor Changes
+
+- 41a9908: New `decisiontree` trace (ADR-030), behind `@mk7s/holochart/decisiontree`: a top-down tree of
+  HTML cards from `ids` / `labels` / `parents`, each with an id, a kind, a status badge, a body,
+  details, a note, a link and a progress bar, joined by S-curved links labeled with the condition
+  that leads to each node. The status colors outlines, badges and links (`statusColors`): red and
+  dashed for a branch not taken, green when finished, amber in progress, plus waiting, queued and
+  failed. Cards keep their natural size and a larger tree scrolls; clicks, Enter and pointing emit
+  `click`, `hover` and `unhover`; image exports include the cards.
+
+  Traces can now draw real DOM: `TracePlotContext.domLayer()` gives a trace an element over its
+  domain that the runtime places and removes, and `TraceView.paintExport()` paints it into image
+  exports. The runtime also exports `appendRichText`. All three are experimental.
+
+- bc081d1: Use the layout worker automatically for large 2D graphs. Set `worker: false` on the trace or
+  `config.worker: false` on the figure to keep layout on the main thread. Small graphs and other
+  traces retain their previous default behavior.
+
+### Patch Changes
+
+- e029b98: Reuse the graph link hover grid when dragging a node changes a small set of links. Hover checks moved links against their current positions and continues to use the grid for the other links.
+- 4fd1e5a: Prepare the link hover index for large graph traces off the main thread when worker calculation is enabled. For a self-hosted layout worker, serve the new `link-index-worker.js` companion beside `layout-worker.js`.
+- 2f463dd: Keep graph links interactive while a layout moves. Worker-enabled graphs can query a nearby
+  frame's hover grid and check hits against the current paths. Larger moves use a direct scan
+  while the worker prepares a fresh grid.
+- fef6ffb: Add wide-form series to Express and an `auto` template that follows light and dark mode. Add
+  geo zoom and reset buttons, and opt-in modebar actions to copy a PNG or download plotted data as
+  CSV. Share one color scale and range between heatmaps, contours and markers on the same color
+  axis. Make keyboard and programmatic hover highlight hierarchy and graph marks where pointer
+  hover already highlights them.
+- 23092f7: An axis that `matches` another no longer keeps a `range` or `categoryarray` that only its own template gives when the axis it matches has none: the group autoranges, as it was already drawn, and the full layout stays the same when it is fed back in. It used to come back with the template's range copied to the matched axis.
+
+  Radial tree layout: two siblings no longer land on top of each other on a full circle when nothing else on their ring takes any angle (nodes without a size and `subtreesep: 0`). With a `subtreesep` close to 0 the ring is no longer pushed far out to pull them apart.
+
+- d36e8c3: Support three.js 0.187: the `three` peer range (and `@types/three`'s, where declared) is now
+  `>=0.180.0 <0.188.0`, tested with 0.187.0. The classic 3D add-on keeps sharing the main script's
+  three.js with 0.187.
+
+  With three 0.187, charts sharing one renderer no longer keep a removed 3D scene's shadow map alive:
+  three now frees a render target's depth texture without a `dispose` event, and Holochart's
+  shared-texture bookkeeping held on to it.
+
+- Updated dependencies [41a9908]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [384ed70]
+- Updated dependencies [563534e]
+- Updated dependencies [c411b4c]
+- Updated dependencies [1e70c90]
+- Updated dependencies [41a9908]
+- Updated dependencies [2a0c734]
+- Updated dependencies [41a9908]
+- Updated dependencies [41a9908]
+- Updated dependencies [aaccbae]
+- Updated dependencies [7dc4b81]
+- Updated dependencies [7570dcc]
+- Updated dependencies [2f42238]
+- Updated dependencies [41a9908]
+- Updated dependencies [d6f0226]
+- Updated dependencies [134fa8a]
+- Updated dependencies [82637f4]
+- Updated dependencies [cc55c31]
+- Updated dependencies [467f19a]
+- Updated dependencies [ce7a7cc]
+- Updated dependencies [0362b32]
+- Updated dependencies [a8be2be]
+- Updated dependencies [41a9908]
+- Updated dependencies [2b5e041]
+- Updated dependencies [d17110f]
+- Updated dependencies [630c3e0]
+- Updated dependencies [c829ef3]
+- Updated dependencies [41a9908]
+- Updated dependencies [c3c31fc]
+- Updated dependencies [8930136]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [d0b9e2b]
+- Updated dependencies [41a9908]
+- Updated dependencies [73677e3]
+- Updated dependencies [41a9908]
+- Updated dependencies [8321dc8]
+- Updated dependencies [574597b]
+- Updated dependencies [f72b79c]
+- Updated dependencies [d656fc9]
+- Updated dependencies [41a9908]
+- Updated dependencies [ffd0ee7]
+- Updated dependencies [ba5714f]
+- Updated dependencies [41a9908]
+- Updated dependencies [41a9908]
+- Updated dependencies [0762c09]
+- Updated dependencies [e29b8b0]
+- Updated dependencies [41a9908]
+- Updated dependencies [6a3f817]
+- Updated dependencies [f95d3aa]
+- Updated dependencies [e486ec5]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [18c2d9a]
+- Updated dependencies [41a9908]
+- Updated dependencies [e3fc8d3]
+- Updated dependencies [950ce63]
+- Updated dependencies [a78e155]
+- Updated dependencies [98304d5]
+- Updated dependencies [23092f7]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [661d875]
+- Updated dependencies [2f42238]
+- Updated dependencies [3c0c111]
+- Updated dependencies [41a9908]
+- Updated dependencies [41a9908]
+- Updated dependencies [41a9908]
+- Updated dependencies [48ce8c4]
+- Updated dependencies [2e429bd]
+- Updated dependencies [41a9908]
+- Updated dependencies [41a9908]
+- Updated dependencies [2f66845]
+- Updated dependencies [741b016]
+- Updated dependencies [26a4ff0]
+- Updated dependencies [d36e8c3]
+- Updated dependencies [95760df]
+- Updated dependencies [3b3375f]
+- Updated dependencies [07419cf]
+- Updated dependencies [9f73027]
+- Updated dependencies [0428bb3]
+- Updated dependencies [091c7fd]
+- Updated dependencies [704f9e9]
+- Updated dependencies [86de715]
+- Updated dependencies [d03b4b5]
+- Updated dependencies [41a9908]
+- Updated dependencies [827af57]
+- Updated dependencies [c4e9202]
+- Updated dependencies [fef6ffb]
+- Updated dependencies [b25316d]
+  - @mk7s/holochart-render@0.1.0-alpha.1
+  - @mk7s/holochart-traces-3d@0.1.0-alpha.1
+  - @mk7s/holochart-core@0.1.0-alpha.1
+  - @mk7s/holochart-traces-basic@0.1.0-alpha.1
+  - @mk7s/holochart-runtime@0.1.0-alpha.1
+
 ## 0.1.0-alpha.0
 
 ### Minor Changes

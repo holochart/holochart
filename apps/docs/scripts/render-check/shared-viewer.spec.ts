@@ -16,6 +16,12 @@ import { fulfillLocalViewerAsset, useLocalViewerAssets } from './preview-edge.ts
 
 const options = { holochart: '0.1.0-alpha.0' };
 
+/** The version this checkout builds. The version pull request changes it before npm has it. */
+async function packageVersion(): Promise<string> {
+  const file = new URL('../../../../packages/holochart/package.json', import.meta.url);
+  return (JSON.parse(await readFile(file, 'utf8')) as { version: string }).version;
+}
+
 test.beforeEach(async ({ context, baseURL }) => {
   if (baseURL) await useLocalViewerAssets(context, new URL(baseURL));
 });
@@ -258,7 +264,7 @@ test('a private figure copies a standalone web component with its data and view'
     .evaluate((el: HTMLTextAreaElement) => el.value);
   expect(markup).toContain('&lt;/holo-chart&gt;&lt;holo-chart&gt;');
   expect(markup).toContain(
-    `https://cdn.jsdelivr.net/npm/@mk7s/holochart@${options.holochart}/dist/`,
+    `https://cdn.jsdelivr.net/npm/@mk7s/holochart@${await packageVersion()}/dist/`,
   );
   expect(markup).not.toContain('holochart-geo.iife');
   expect(markup).not.toContain('holochart-3d.iife');
@@ -740,9 +746,7 @@ test('a gallery example opens its standalone source in StackBlitz', async ({ pag
 test('a gallery example offers StackBlitz when its package entry is published', async ({
   page,
 }) => {
-  const { version } = JSON.parse(
-    await readFile(new URL('../../../../packages/holochart/package.json', import.meta.url), 'utf8'),
-  );
+  const version = await packageVersion();
   await page.goto('gallery/example/decisiontree/basic');
   const stackBlitz = page.getByRole('button', { name: 'Open in StackBlitz' });
   if (version === '0.1.0-alpha.0') {

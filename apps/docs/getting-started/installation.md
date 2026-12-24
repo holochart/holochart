@@ -320,7 +320,7 @@ For plain HTML, load the classic build from a CDN. Pin the exact version: a rang
 </html>
 ```
 
-In a build with family companions, basic charts run from the core script, which loads other trace
+In a build with family companions <Since inline version="0.1.0-alpha.1" />, basic charts run from the core script, which loads other trace
 families from the same directory when a figure needs them. To start a companion download before
 you have the figure, call `Holochart.preload(['heatmap'])`. Use `holochart-all.iife.min.js` when
 you need one standalone script, with the full default fonts and geo data embedded. The smaller
