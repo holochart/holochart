@@ -48,7 +48,7 @@ export function run(el: HTMLElement): ExampleHandle {
       hoverlabel: {
         bgcolor: '#15151d',
         bordercolor: '#3e3e4c',
-        font: { size: 14, color: '#ffffff' },
+        font: { family: 'Arial, sans-serif', size: 14, color: '#ffffff' },
         // Show the whole trace name.
         namelength: -1,
       },
