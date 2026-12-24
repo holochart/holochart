@@ -64,7 +64,7 @@ jobs:
         id: changesets
         # v2 is the line for @changesets/cli v3 (v1 can't read the `.changeset/pre/` folder that
         # pre mode creates). In pre mode it appends the tag to the title: "… (alpha)".
-        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2
+        uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2
         with:
           version-script: pnpm version-packages
           pr-title: 'chore(release): version packages'
