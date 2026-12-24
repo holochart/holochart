@@ -105,6 +105,14 @@ jobs:
       - name: Build the CycloneDX SBOM for the release archives
         if: ${{ steps.plan.outputs.count != '0' }}
         run: node tests/package/release-sbom.ts release-artifacts/publish-plan.json
+      # Assets of the GitHub release: the schemas of exactly this version, which the docs site
+      # replaces with every deploy.
+      - name: Write the figure schemas of this version
+        if: ${{ steps.plan.outputs.holochart_version != '' }}
+        run: |
+          pnpm --filter @mk7s/holochart-schema-gen run docs --schema release-artifacts/plot-schema.json
+          pnpm --filter @mk7s/holochart-schema-gen run json-schema --out figure-json-schemas
+          tar -czf release-artifacts/figure-json-schemas.tar.gz figure-json-schemas
       - name: Upload packed tarballs
         if: ${{ steps.plan.outputs.count != '0' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -211,6 +219,7 @@ jobs:
           prerelease=()
           case "$VERSION" in *-*) prerelease=(--prerelease) ;; esac
           gh release create "$tag" release-artifacts/sbom.cdx.json \
+            release-artifacts/plot-schema.json release-artifacts/figure-json-schemas.tar.gz \
             plotly-corpus/plotly-compatibility.md plotly-corpus/plotly-compatibility.json \
             --title "Holochart v${VERSION}" \
             --notes-file release-notes.md --verify-tag "${prerelease[@]}"

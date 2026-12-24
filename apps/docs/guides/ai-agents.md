@@ -36,6 +36,10 @@ figure, under `https://mk7s.dev/holochart/schema/v1/`:
 The trace and layout files hold everything they need, so a tool's input schema can be one file.
 `traces/scatter.core.schema.json` is about 7,000 tokens; the full one is about 15,000.
 
+These files follow the latest docs. To check figures against one version, take
+`figure-json-schemas.tar.gz` from that version's
+[GitHub release](https://github.com/holochart/holochart/releases) (from 0.1.0-alpha.2 on).
+
 ## The CLI
 
 `@mk7s/holochart-export` installs a `holochart` command:
