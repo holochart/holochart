@@ -11,7 +11,8 @@
  *   every link of the hovered link's flow (same source and target) gets a label, as in Plotly.
  *
  * `node.hoverinfo` / `link.hoverinfo` (`'none'` keeps the highlight without a label, `'skip'`
- * turns hover off) and `node.hovertemplate` / `link.hovertemplate` apply to their part; values are
+ * turns hover off), `node.hovertemplate` / `link.hovertemplate` and `node.hoverlabel` /
+ * `link.hoverlabel` (over the trace's `hoverlabel`) apply to their part; values are
  * formatted with `valueformat` and `valuesuffix` (`%{value}`). Event points carry Plotly's node and
  * link fields ({@link nodeFields}, {@link linkFields}). The view highlights {@link highlightOf}.
  */
@@ -26,7 +27,7 @@ import {
 } from '@mk7s/holochart-runtime';
 import type { SankeyCalc } from './calc.ts';
 import { outlineContains } from './geometry.ts';
-import { modelFor, NODE_ZONE, type SankeyModel } from './model.ts';
+import { modelFor, NODE_ZONE, pick, type SankeyModel } from './model.ts';
 
 /** What is under a point. */
 export type SankeyHit = { readonly kind: 'node' | 'link'; readonly i: number };
@@ -160,7 +161,10 @@ function labelText(
   lines: string[],
 ): { text: string; extra: string | undefined } {
   if (partHoverinfo(trace, part) === 'none') return { text: '', extra: undefined };
-  const template = ((trace[part] ?? {}) as Record<string, unknown>)['hovertemplate'];
+  const template = pick(
+    ((trace[part] ?? {}) as Record<string, unknown>)['hovertemplate'],
+    Number(fields['pointNumber']),
+  );
   if (typeof template === 'string' && template !== '') {
     const filled = splitExtra(
       formatTemplate(template, { values: fields, labels: { value }, fullData: trace }),
@@ -250,7 +254,11 @@ export function traceRect(ctx: {
 }
 
 /** Labels → runtime hover points (`height`: the figure height, for bottom-up `py`). */
-export function toHoverPoints(labels: readonly SankeyLabel[], height: number): HoverPoint[] {
+export function toHoverPoints(
+  labels: readonly SankeyLabel[],
+  height: number,
+  trace: FullTrace,
+): HoverPoint[] {
   const multi = labels.length > 1;
   return labels.map((l) => ({
     pointIndex: l.index,
@@ -264,6 +272,7 @@ export function toHoverPoints(labels: readonly SankeyLabel[], height: number): H
     hoverText: l.text,
     ...(l.extra !== undefined ? { extra: l.extra } : {}),
     showName: false,
+    hoverlabel: ((trace[l.kind] ?? {}) as Record<string, Record<string, unknown>>)['hoverlabel'],
     ...(multi ? { multi: true } : {}),
   }));
 }
@@ -281,7 +290,8 @@ export function sankeyHoverPoints(
   const model = modelFor(calc, trace, ctx.fullLayout, rect, 'current');
   const hit = hitTest(model, query.cx, query.cy);
   if (!hit) return [];
-  return toHoverPoints(hoverLabels(model, hit, ctx.fullLayout['hovermode']), query.py + query.cy);
+  const labels = hoverLabels(model, hit, ctx.fullLayout['hovermode']);
+  return toHoverPoints(labels, query.py + query.cy, trace);
 }
 
 /**

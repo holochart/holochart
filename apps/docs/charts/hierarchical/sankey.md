@@ -92,6 +92,22 @@ over the nodes, from their left edge, as in Plotly:
 
 <ExampleLink id="sankey/vertical" />
 
+### Reversed
+
+`direction: 'reversed'` mirrors the diagram along the flow: sources on the right and sinks on the
+left, or bottom to top with `orientation: 'v'`. The example below also keeps its nodes and links
+in input order and styles the two kinds of hover label separately:
+
+<ExampleLink id="sankey/reversed" />
+
+### Node and link order
+
+By default (`node.sort: 'auto'`, `link.sort: 'auto'`) the layout orders the nodes of a column to
+shorten the links, and the links at a node by the nodes at their other end. Set `'input'` when the
+order carries meaning, such as age groups or ranks: `node.sort: 'input'` keeps the nodes of every
+column in the order of `node.label`, and `link.sort: 'input'` stacks the links at each node in the
+order of the `link` arrays. A diagram with cycles always uses the automatic order.
+
 ### Fixed node positions
 
 `node.x` and `node.y` place node centers as fractions of the domain (x along the flow, y across
@@ -224,7 +240,8 @@ they hold still, spread evenly along the links.
   translucent white on dark paper), `link.hovercolor` (the color while hovered; default: 0.2 more
   opaque) and `link.line.color` / `link.line.width` (outlines, default none).
 - **Labels.** `textfont` sets the node label font (default: `layout.font` with the automatic
-  halo, `shadow: 'auto'`). Labels sit right of their node, left of it in the last column.
+  halo, `shadow: 'auto'`). Labels sit right of their node, left of it in the last column (the other way round
+  when reversed).
 - **Default look.** In the default `holochart` template, links are a translucent light gray
   (`rgba(164, 167, 181, 0.3)`), nodes get a thin rim in the background color, and labels use the
   9 px layout font. `layout.template: 'plotly-classic'` gives Plotly's look
@@ -267,6 +284,11 @@ they hold still, spread evenly along the links.
   });
   ```
 
+  Either takes an array too, one template per node or link.
+
+- **Hover label style.** `node.hoverlabel` and `link.hoverlabel` style the labels of nodes and links
+  (`bgcolor`, `bordercolor`, `font`, `align`, `namelength`), with one value or one per node or link.
+  Fields you leave out come from the trace's `hoverlabel`, then `layout.hoverlabel`.
 - **Hover control.** `hoverinfo` (`'all'`, `'none'` or `'skip'`) is the default of
   `node.hoverinfo` and `link.hoverinfo`: `'none'` keeps the highlight without labels, `'skip'`
   turns hover and events off for that part.
@@ -328,9 +350,11 @@ default.
 ## Plotly migration notes
 
 - Attribute names and defaults match Plotly's `sankey`: `node` (`label`, `groups`, `x`, `y`,
-  `color`, `customdata`, `line`, `pad`, `thickness`, `align`, `hoverinfo`, `hovertemplate`),
+  `color`, `customdata`, `line`, `pad`, `thickness`, `align`, `sort`, `hoverinfo`, `hoverlabel`,
+  `hovertemplate`),
   `link` (`source`, `target`, `value`, `label`, `color`, `hovercolor`, `customdata`, `line`,
-  `arrowlen`, `colorscales`, `hoverinfo`, `hovertemplate`), `orientation`, `arrangement`,
+  `arrowlen`, `colorscales`, `sort`, `hoverinfo`, `hoverlabel`, `hovertemplate`), `orientation`,
+  `direction`, `arrangement`,
   `valueformat`, `valuesuffix`, `textfont`, `domain`, `hoverinfo` and `hoverlabel`. The layout,
   node and link hover labels and event fields follow Plotly.
 - Cycles are laid out with d3-sankey's relaxation (circular links left out) and routed as loops
@@ -343,6 +367,5 @@ default.
   animated force simulation. Event node objects list their links by index (`sourceLinks`,
   `targetLinks`), so events serialize.
 - `link.flow` (flow particles) is a Holochart extension; Plotly ignores it.
-- Not supported yet: `node.hoverlabel` / `link.hoverlabel` (the trace `hoverlabel` applies to
-  both), grouping nodes with a box or lasso selection. Extruded ribbons in a
+- Not supported yet: `hovertemplatefallback`, grouping nodes with a box or lasso selection. Extruded ribbons in a
   2.5D view are a planned Holochart extension.

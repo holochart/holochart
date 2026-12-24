@@ -119,6 +119,8 @@ export function supplySankeyDefaults(
   ctx.coerce('link.line.width');
   ctx.coerce('link.hoverinfo', partInfo);
   ctx.coerce('link.hovertemplate');
+  ctx.coerceContainer('link.hoverlabel');
+  ctx.coerce('link.sort');
   const dark = darkBackground(fullLayout['paper_bgcolor']);
   const linkColor = ctx.coerce(
     'link.color',
@@ -157,6 +159,8 @@ export function supplySankeyDefaults(
   ctx.coerce('node.line.width');
   ctx.coerce('node.hoverinfo', partInfo);
   ctx.coerce('node.hovertemplate');
+  ctx.coerceContainer('node.hoverlabel');
+  ctx.coerce('node.sort');
   ctx.coerce('node.align');
   const colorway = Array.isArray(fullLayout['colorway'])
     ? (fullLayout['colorway'] as unknown[]).map(String)
@@ -169,6 +173,7 @@ export function supplySankeyDefaults(
   ctx.coerce('node.customdata');
 
   ctx.coerce('orientation');
+  ctx.coerce('direction');
   ctx.coerce('valueformat');
   ctx.coerce('valuesuffix');
   const fixed = isArrayLike(x) && x.length > 0 && isArrayLike(y) && y.length > 0;

@@ -109,7 +109,7 @@ export function drawLabels(
       text,
       extra,
       color,
-      style: labelStyle(f.entry, f.point.pointIndex, color, fullLayout, unified && m !== 'closest'),
+      style: labelStyle(f.entry, f.point, color, fullLayout, unified && m !== 'closest'),
       ax: a.x,
       ay: a.y,
       traceIndex: f.entry.index,
@@ -136,7 +136,7 @@ export function drawLabels(
       height: size.height,
       plot: sp.rect,
       title: axisLabel(axis, value),
-      titleStyle: labelStyle(winner.entry, winner.point.pointIndex, '#fff', fullLayout, true),
+      titleStyle: labelStyle(winner.entry, winner.point, '#fff', fullLayout, true),
       x,
       y,
     });

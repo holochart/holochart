@@ -166,9 +166,9 @@ describe('label helpers', () => {
     const layout = {
       hoverlabel: { bordercolor: 'green', font: { size: 20 } },
     } as unknown as FullLayout;
-    const s = labelStyle(e, 1, '#abc', layout, false);
+    const s = labelStyle(e, { pointIndex: 1 }, '#abc', layout, false);
     expect(s).toMatchObject({ bgcolor: 'blue', bordercolor: 'green', fontSize: 20, namelength: 3 });
-    expect(labelStyle(entry({}), 0, '#abc', LAYOUT, false).bgcolor).toBe('#abc');
+    expect(labelStyle(entry({}), { pointIndex: 0 }, '#abc', LAYOUT, false).bgcolor).toBe('#abc');
   });
 
   it('ignores per-point label colors that are not colors (REVIEW-2)', () => {
@@ -177,7 +177,7 @@ describe('label helpers', () => {
       {},
       { hoverlabel: { bgcolor: [url, url], bordercolor: [url, url], font: { color: [url, url] } } },
     );
-    const s = labelStyle(e, 1, '#abc', LAYOUT, false);
+    const s = labelStyle(e, { pointIndex: 1 }, '#abc', LAYOUT, false);
     expect([s.bgcolor, s.bordercolor, s.fontColor].some((c) => c.includes('url'))).toBe(false);
     expect(s.bgcolor).toBe('#abc');
   });
@@ -254,13 +254,28 @@ describe('fontCss (E8.3 font fields on DOM hover labels)', () => {
     expect(fontCss(() => undefined, '#000')).toEqual({});
   });
 
+  it('puts the hoverlabel of a point over the trace and the layout, field by field', () => {
+    const e = entry({}, { hoverlabel: { bgcolor: 'red', bordercolor: 'white' } });
+    const layout = {
+      ...LAYOUT,
+      hoverlabel: { font: { size: 20 }, namelength: 4 },
+    } as unknown as FullLayout;
+    const hoverlabel = { bgcolor: ['green', 'blue'], font: { size: undefined } };
+    expect(labelStyle(e, { pointIndex: 1, hoverlabel }, '#abc', layout, false)).toMatchObject({
+      bgcolor: 'blue',
+      bordercolor: 'white',
+      fontSize: 20,
+      namelength: 4,
+    });
+  });
+
   it('inherits unset hoverlabel.font fields from layout.font, as Plotly coerces them', () => {
     const layout = {
       colorway: ['#123456'],
       font: { family: 'Inter', textcase: 'upper', weight: 'bold' },
       hoverlabel: { font: { weight: 300 } },
     } as unknown as FullLayout;
-    const style = labelStyle(entry({}), 0, '#123456', layout, false);
+    const style = labelStyle(entry({}), { pointIndex: 0 }, '#123456', layout, false);
     expect(style.fontCss).toMatchObject({ textTransform: 'uppercase', fontWeight: '300' });
   });
 });

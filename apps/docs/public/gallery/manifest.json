@@ -26816,6 +26816,41 @@
       "renderingDimension": "2d"
     },
     {
+      "id": "sankey/reversed",
+      "title": "Sankey: reversed, in input order",
+      "description": "Library loans by age group, flowing right to left with the groups kept in order.",
+      "tags": ["sankey", "hierarchical", "flow", "direction", "sort", "hoverlabel"],
+      "category": "sankey",
+      "traceTypes": ["sankey"],
+      "size": { "width": 640, "height": 400 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/sankey/reversed.webp",
+      "thumbnailSize": { "width": 640, "height": 400 },
+      "primaryFamily": "networks",
+      "secondaryFamilies": [],
+      "chartTypes": ["sankey"],
+      "contentKind": "chart",
+      "features": ["direction", "flow", "hierarchical", "hoverlabel", "sort"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/hierarchical/sankey"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/sankey/reversed.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/sankey/reversed.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
       "id": "sankey/vertical",
       "title": "Sankey: vertical",
       "description": "A monthly household budget flowing top to bottom, from income to spending.",
