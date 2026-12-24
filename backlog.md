@@ -537,10 +537,6 @@ fixture app in CI. **Done when** it mounts, updates, resizes and unmounts withou
 
 Ordered by how many of Plotly's 1,308 test charts need them. That is a proxy: no user has asked yet.
 
-### CHART-2 — Contours on isosurface and volume
-
-**P1 · M · agent** · Was: V2-E15 · 18 charts. `packages/traces-3d/src/isosurface/index.ts:22`.
-
 ### CHART-3 — Ternary
 
 **P1 · L · agent** · Was: V2-E4 · 18 charts

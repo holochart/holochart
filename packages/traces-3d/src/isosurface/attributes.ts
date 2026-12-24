@@ -3,16 +3,18 @@
  * `isosurface/attributes.js`, and the attributes `volume` shares with it ({@link isoAttributes}):
  * the grid (`x`, `y`, `z`, `value`), the value range (`isomin`, `isomax`), what is drawn
  * (`surface`, `spaceframe`, `caps`, `slices`), the colorscale of the values, Plotly's lighting
- * (`lighting`, `lightposition`, `flatshading`, and the `material` extension) and hover
+ * (`lighting`, `lightposition`, `flatshading`, and the `material` extension), the hover
+ * contour (`contour`) and hover
  * (`text`, `hovertext`, hover formats with `valuehoverformat`). Common trace attributes (`name`,
  * `opacity`, `hoverinfo`, `hovertemplate`, …) come from core.
  *
- * Deferred: `contour` (Plotly's hover iso-line), `x/y/zcalendar`, `hovertemplatefallback`.
+ * Deferred: `x/y/zcalendar`, `hovertemplatefallback`.
  */
 import { attr } from '@mk7s/holochart-core';
 import { colorscaleAttributes } from '@mk7s/holochart-traces-basic';
 import { sceneIdAttribute } from '../scene/layout-attributes.ts';
 import { sceneLightingAttributes, sceneMaterialAttributes } from '../scene/lighting-attributes.ts';
+import { hoverContourAttribute } from '../shared/hover-contour-attributes.ts';
 
 type IsoKind = 'isosurface' | 'volume';
 
@@ -177,6 +179,9 @@ export function isoAttributes(kind: IsoKind) {
       description:
         'Flat shading: one normal per triangle (the default, as in Plotly: the extracted triangles share no vertices, so smooth shading looks the same).',
     }),
+    contour: hoverContourAttribute(
+      `where the caps, slices and space frame have the value of the hovered part${kind === 'volume' ? " (not with `render: 'raymarch'`)" : ''}`,
+    ),
     ...sceneLightingAttributes(kind),
     ...sceneMaterialAttributes,
     xhoverformat: hoverformat('x', "the scene's x axis format"),

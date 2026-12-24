@@ -505,6 +505,11 @@ readonly y: AttrSpec<number, number>;
 readonly z: AttrSpec<number, number>;
 }>;
 flatshading: AttrSpec<boolean, boolean>;
+contour: ObjectNode<    {
+readonly show: AttrSpec<boolean, boolean>;
+readonly color: AttrSpec<string, string>;
+readonly width: AttrSpec<number, number>;
+}>;
 colorscale: AttrSpec<ColorScale, ColorScale | undefined>;
 autocolorscale: AttrSpec<boolean, boolean | undefined>;
 reversescale: AttrSpec<boolean, boolean>;
@@ -592,6 +597,7 @@ export type IsosurfaceTrace = CommonTraceAttributes & {
     colorbar?: Colorbar;
     coloraxis?: 'coloraxis' | `coloraxis${number}`;
     flatshading?: boolean;
+    contour?: IsosurfaceTraceContour;
     lighting?: IsosurfaceTraceLighting;
     lightposition?: IsosurfaceTraceLightposition;
     material?: Bar3dTraceMaterial;
@@ -624,6 +630,13 @@ export interface IsosurfaceTraceCapsY {
 export interface IsosurfaceTraceCapsZ {
     fill?: number;
     show?: boolean;
+}
+
+// @public
+export interface IsosurfaceTraceContour {
+    color?: string;
+    show?: boolean;
+    width?: number;
 }
 
 // @public
@@ -2278,6 +2291,11 @@ readonly y: AttrSpec<number, number>;
 readonly z: AttrSpec<number, number>;
 }>;
 readonly flatshading: AttrSpec<boolean, boolean>;
+readonly contour: ObjectNode<    {
+readonly show: AttrSpec<boolean, boolean>;
+readonly color: AttrSpec<string, string>;
+readonly width: AttrSpec<number, number>;
+}>;
 readonly colorscale: AttrSpec<ColorScale, ColorScale | undefined>;
 readonly autocolorscale: AttrSpec<boolean, boolean | undefined>;
 readonly reversescale: AttrSpec<boolean, boolean>;
@@ -2365,6 +2383,7 @@ export type VolumeTrace = CommonTraceAttributes & {
     colorbar?: Colorbar;
     coloraxis?: 'coloraxis' | `coloraxis${number}`;
     flatshading?: boolean;
+    contour?: VolumeTraceContour;
     lighting?: VolumeTraceLighting;
     lightposition?: VolumeTraceLightposition;
     material?: Bar3dTraceMaterial;
@@ -2400,6 +2419,13 @@ export interface VolumeTraceCapsY {
 export interface VolumeTraceCapsZ {
     fill?: number;
     show?: boolean;
+}
+
+// @public
+export interface VolumeTraceContour {
+    color?: string;
+    show?: boolean;
+    width?: number;
 }
 
 // @public

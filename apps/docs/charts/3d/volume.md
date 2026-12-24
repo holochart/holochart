@@ -134,6 +134,8 @@ Rays stop at the scene's axis ranges: a range smaller than the data cuts the vol
   (`valuehoverformat`), then its `text`; `hovertemplate` has `%{value}`. Stacked isosurfaces are
   picked on the GPU; a ray-marched volume casts the pointer's ray through the grid on the CPU and
   takes the first point where the volume becomes visible (the ray's opacity reaches 10 %).
+- **Hover contour**: with `contour.show`, hovering stacked isosurfaces draws the line of equal value
+  through the point, on the caps, slices and space frame, in `contour.color` and `contour.width`.
 - **Events**: `hover`, `unhover` and `click` report the grid point's `x`, `y`, `z` and `value`, with
   `pointNumber` its index in the columns.
 - **Camera**: drag to turn, scroll to zoom, as in every [3D scene](/fundamentals/3d-scenes).
@@ -213,7 +215,6 @@ the layout reference.
   `showlegend: true`.
 - The default rendering is Plotly's (stacked isosurfaces, the same triangles and opacity scale).
 - `render: 'raymarch'` and `raymarch` are Holochart extensions; with them, `surface`, `caps`,
-  `slices` and `spaceframe` are ignored, and opaque traces inside the volume hide the whole ray
+  `slices`, `spaceframe` and `contour` are ignored, and opaque traces inside the volume hide the whole ray
   behind them (mixing both is approximate).
-- Not supported yet: `contour`, `xcalendar` / `ycalendar` / `zcalendar`,
-  `hovertemplatefallback`.
+- Not supported yet: `xcalendar` / `ycalendar` / `zcalendar`, `hovertemplatefallback`.

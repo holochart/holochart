@@ -153,6 +153,9 @@ createChart(document.getElementById('chart')!, {
   shows its `x`, `y` and `z`, then `value: …` (always, as in Plotly; `valuehoverformat`), then its
   `text` (`hoverinfo`, `xhoverformat` / `yhoverformat` / `zhoverformat`, `hovertext`).
   `hovertemplate` has `%{value}`. Spikes run from the point to the walls.
+- **Hover contour**: with `contour.show`, hovering draws the line of equal value through the point,
+  on the caps, slices and space frame, in `contour.color` and `contour.width`. Hovering an
+  isosurface outlines it on them. The [slices](#slices) example has it on.
 - **Events**: `hover`, `unhover` and `click` report the grid point's `x`, `y`, `z` and `value`, with
   `pointNumber` its index in the columns.
 - **Camera**: drag to turn, scroll to zoom, as in every [3D scene](/fundamentals/3d-scenes).
@@ -226,8 +229,8 @@ and its default. Scene attributes (camera, axes, lighting) are under
 - Attribute names and defaults match Plotly's `isosurface`: `x`, `y`, `z`, `value`, `isomin`,
   `isomax`, `surface.{show, count, fill, pattern}`, `caps.{x, y, z}.{show, fill}`,
   `slices.{x, y, z}.{show, locations, fill}`, `spaceframe.{show, fill}`, the colorscale
-  attributes, `opacity`, `flatshading`, `lighting`, `lightposition`, `text`, `hovertext`, the
-  hover formats, `hoverinfo`, `hovertemplate` and `scene`. Isosurfaces are hidden from the legend
+  attributes, `opacity`, `flatshading`, `contour`, `lighting`, `lightposition`, `text`,
+  `hovertext`, the hover formats, `hoverinfo`, `hovertemplate` and `scene`. Isosurfaces are hidden from the legend
   unless `showlegend: true`.
 - The triangles are Plotly's: the same five-tetrahedra cells, levels, caps, slices, fills and
   patterns, including its quirks (slices between grid planes are drawn once per internal pass).
@@ -237,5 +240,6 @@ and its default. Scene attributes (camera, axes, lighting) are under
 - Hover snaps to the nearest grid point; Plotly takes, per axis, the grid value at or above the
   picked vertex.
 - `material` is a Holochart extension.
-- Not supported yet: `contour` (Plotly's hover iso-line), `xcalendar` / `ycalendar` /
-  `zcalendar`, `hovertemplatefallback`.
+- The hover contour runs through the mesh vertex nearest to the pointer, and `contour.width` is
+  honored (Plotly always draws 1 px).
+- Not supported yet: `xcalendar` / `ycalendar` / `zcalendar`, `hovertemplatefallback`.

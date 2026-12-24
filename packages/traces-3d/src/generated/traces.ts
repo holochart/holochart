@@ -795,6 +795,10 @@ export type IsosurfaceTrace = CommonTraceAttributes & {
    */
   flatshading?: boolean;
   /**
+   * The contour drawn through the hovered point.
+   */
+  contour?: IsosurfaceTraceContour;
+  /**
    * Plotly's lighting model: coefficients of the ambient, diffuse and specular light. With `scene.lighting`, they scale the scene's lights.
    */
   lighting?: IsosurfaceTraceLighting;
@@ -1061,6 +1065,32 @@ export interface IsosurfaceTraceCapsZ {
    * @defaultValue `1`
    */
   fill?: number;
+}
+
+/**
+ * The contour drawn through the hovered point.
+ */
+export interface IsosurfaceTraceContour {
+  /**
+   * While hovering, draw the contour line through the hovered point: where the caps, slices and space frame have the value of the hovered part.
+   *
+   * @defaultValue `false`
+   */
+  show?: boolean;
+  /**
+   * Color of the hover contour.
+   *
+   * @defaultValue `"#444"`
+   */
+  color?: string;
+  /**
+   * Width of the hover contour, px (Plotly draws 1 px whatever the width).
+   *
+   * Range: 1 – 16
+   *
+   * @defaultValue `2`
+   */
+  width?: number;
 }
 
 /**
@@ -3224,6 +3254,10 @@ export type VolumeTrace = CommonTraceAttributes & {
    */
   flatshading?: boolean;
   /**
+   * The contour drawn through the hovered point.
+   */
+  contour?: VolumeTraceContour;
+  /**
    * Plotly's lighting model: coefficients of the ambient, diffuse and specular light. With `scene.lighting`, they scale the scene's lights.
    */
   lighting?: VolumeTraceLighting;
@@ -3504,6 +3538,32 @@ export interface VolumeTraceCapsZ {
    * @defaultValue `1`
    */
   fill?: number;
+}
+
+/**
+ * The contour drawn through the hovered point.
+ */
+export interface VolumeTraceContour {
+  /**
+   * While hovering, draw the contour line through the hovered point: where the caps, slices and space frame have the value of the hovered part (not with `render: 'raymarch'`).
+   *
+   * @defaultValue `false`
+   */
+  show?: boolean;
+  /**
+   * Color of the hover contour.
+   *
+   * @defaultValue `"#444"`
+   */
+  color?: string;
+  /**
+   * Width of the hover contour, px (Plotly draws 1 px whatever the width).
+   *
+   * Range: 1 – 16
+   *
+   * @defaultValue `2`
+   */
+  width?: number;
 }
 
 /**
