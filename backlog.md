@@ -421,7 +421,6 @@ The calc and layout check now measures in turns and repeats a case before failin
 - The page load gate may be noisy too: two identical builds differed by 84 to 169 ms against a limit
   of 50 ms plus 10%. If `page load (SwiftShader)` fails on noise again, compare CPU profiles of base
   and head first (`--cpu-profile script.line.desktop.first`).
-- Look into the playground's layout shift (0.737 in one run).
 
 ### PERF-5 — Later, after measuring
 

@@ -29,6 +29,33 @@ async function openShare(page: Page) {
 // with "Response has been disposed".
 test.afterEach(({ context }) => context.unrouteAll({ behavior: 'ignoreErrors' }));
 
+test('the playground keeps its layout while the first chart loads', async ({ page }) => {
+  await page.setViewportSize({ width: 1350, height: 940 });
+  await page.addInitScript(() => {
+    const shifts: number[] = [];
+    (window as unknown as { __shifts: number[] }).__shifts = shifts;
+    type Shift = PerformanceEntry & { value: number; sources: { node: Node | null }[] };
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries() as Shift[]) {
+        // The parts of the viewer that status text and the description used to push down.
+        const moved = entry.sources.some(({ node }) =>
+          (node instanceof Element ? node : node?.parentElement)?.matches(
+            '.viewer-content, .viewer-privacy',
+          ),
+        );
+        if (moved) shifts.push(entry.value);
+      }
+    }).observe({ type: 'layout-shift', buffered: true });
+  });
+  await page.goto('playground/');
+  await expect(page.getByRole('region', { name: 'Chart description' })).toBeVisible();
+  await expect(page.getByRole('status')).toHaveCount(0);
+  const total = await page.evaluate(() =>
+    (window as unknown as { __shifts: number[] }).__shifts.reduce((sum, v) => sum + v, 0),
+  );
+  expect(total).toBeLessThan(0.01);
+});
+
 test('the shared route restores a private chart, stays isolated, and downloads PNG, SVG and PowerPoint', async ({
   page,
   baseURL,
