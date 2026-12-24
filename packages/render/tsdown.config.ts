@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { defineConfig } from 'tsdown';
+import { compactShaderModulesPlugin } from '../../scripts/build/shaders.ts';
 import { libraryConfig } from '../../scripts/build/tsdown-preset.ts';
 
 /** The lazily loaded fill chunk's entry (plan E21.6, `src/primitives/fill-lazy.ts`). */
@@ -70,7 +71,7 @@ function lazyChunk(
     dts: false,
     // Every build writes to dist/; tsdown cleans once for all configs before building.
     clean: false,
-    plugins: [sharedFromIndex(entry, own, shared)],
+    plugins: [compactShaderModulesPlugin(), sharedFromIndex(entry, own, shared)],
   };
 }
 
