@@ -28,6 +28,18 @@ describe('click and double-click', () => {
     expect(log).toHaveLength(1);
   });
 
+  it('hovers the point after a click whose press came before the frame of the move', async () => {
+    const c = await chart([DOTS]);
+    const log = record(c, 'hover', 'click');
+    fire(c, 'pointermove', cx(5), cy(50));
+    fire(c, 'pointerdown', cx(5), cy(50));
+    t.scheduler.step();
+    expect(log).toEqual([]);
+    fire(c, 'pointerup', cx(5), cy(50));
+    t.scheduler.step();
+    expect(log.map((l) => l.name)).toEqual(['click', 'hover']);
+  });
+
   it('double-click resets a zoom and emits doubleclick', async () => {
     const c = await chart([DOTS]);
     await c.relayout({ 'xaxis.range': [2, 3] });

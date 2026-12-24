@@ -95,7 +95,7 @@ export async function servePage(
         ...(contentSecurityPolicy && {
           headers: { 'content-security-policy': contentSecurityPolicy },
         }),
-        body: `<!doctype html><html><body><div id="root"></div>${tags}</body></html>`,
+        body: `<!doctype html><html><head><meta charset="utf-8"></head><body><div id="root"></div>${tags}</body></html>`,
       });
       return;
     }
@@ -106,6 +106,7 @@ export async function servePage(
     }
     await route.fulfill({
       contentType: CONTENT_TYPES[extname(file)] ?? 'application/octet-stream',
+      ...(extname(file) === '.otf' ? { headers: { 'cache-control': 'no-store' } } : {}),
       body: readFileSync(file),
     });
   });

@@ -21,6 +21,11 @@ General rules: [root AGENTS.md](../../AGENTS.md). Background:
 
 - Primitives are instanced or batched; nothing here creates one object per data point.
 - `src/fonts/generated/` is written by `node scripts/fonts/generate-default-fonts.ts`.
+- The small Latin faces (`fonts/holochart-latin-*.otf`, `src/fonts/latin-generated/` and
+  `latin-extra.generated.ts`) are written by `python3 scripts/fonts/generate-latin-subsets.py`, which
+  pins its `fonttools` version.
+- The text engine asks for a face by name (`holochart:font-1`) and gets its bytes from `addFont`, which
+  the troika patch in `patches/` adds. Don't hand it a `blob:` or `data:` URL: policies block those.
 - Every GPU resource has a dispose path; the leak test in `tests/interaction/leak.spec.ts`
   checks it.
 

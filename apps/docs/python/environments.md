@@ -2,6 +2,7 @@
 title: Tested notebook environments
 description: Verified local notebooks, hosted environment blockers, and editor setup checks.
 status: complete
+reviewed: 2026-12-07
 ---
 
 <script setup>

@@ -2,6 +2,7 @@
 title: Hosted rendering
 description: Run the render service in a container and turn figures into PNG, JPEG, WebP, SVG or PDF over HTTP, with its settings, limits and errors.
 status: complete
+since: 0.1.0-alpha.1
 ---
 
 # Hosted rendering

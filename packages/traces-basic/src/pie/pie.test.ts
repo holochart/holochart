@@ -51,7 +51,13 @@ vi.mock('../../../render/node_modules/troika-three-text', async () => {
       callback?.();
     }
   }
-  return { Text, BatchedText, configureTextBuilder: () => {}, preloadFont: () => {} };
+  return {
+    Text,
+    BatchedText,
+    addFont: () => {},
+    configureTextBuilder: () => {},
+    preloadFont: () => {},
+  };
 });
 
 describe('pie defaults', () => {

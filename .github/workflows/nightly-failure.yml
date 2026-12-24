@@ -6,6 +6,10 @@ on:
       suite:
         required: true
         type: string
+      details:
+        description: Markdown added to the report, such as what failed
+        type: string
+        default: ''
 
 jobs:
   report:
@@ -18,6 +22,7 @@ jobs:
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         env:
           NIGHTLY_SUITE: ${{ inputs.suite }}
+          NIGHTLY_DETAILS: ${{ inputs.details }}
         with:
           script: |
             const suite = process.env.NIGHTLY_SUITE;
@@ -25,7 +30,8 @@ jobs:
             const runMarker = `<!-- holochart-nightly-run:${context.runId} -->`;
             const { owner, repo } = context.repo;
             const run = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
-            const body = `${runMarker}\n[${suite} nightly](${run}) failed on \`${context.sha.slice(0, 7)}\`.`;
+            const details = process.env.NIGHTLY_DETAILS ? `\n\n${process.env.NIGHTLY_DETAILS}` : '';
+            const body = `${runMarker}\n[${suite} run](${run}) failed on \`${context.sha.slice(0, 7)}\`.${details}`;
             const issues = await github.paginate(github.rest.issues.listForRepo, {
               owner, repo, state: 'open', creator: 'github-actions[bot]', per_page: 100,
             });
@@ -33,8 +39,8 @@ jobs:
             if (!issue) {
               await github.rest.issues.create({
                 owner, repo,
-                title: `${suite} nightly failures`,
-                body: `${marker}\n${body}\n\nClose this issue once the nightly is green again.`,
+                title: `${suite}: scheduled run failures`,
+                body: `${marker}\n${body}\n\nClose this issue once the scheduled run is green again.`,
               });
               return;
             }

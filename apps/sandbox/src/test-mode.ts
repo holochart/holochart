@@ -1,3 +1,4 @@
+import { loadDefaultFontFaces } from '@mk7s/holochart-render';
 import { exampleIds, loadExample, NO_VISUAL_TEST_TAG } from '@mk7s/holochart-examples/index.ts';
 import { docsPosterIds } from '@mk7s/holochart-examples/_lib/docs-posters.ts';
 import { setDevicePixelRatio } from './dpr.ts';
@@ -27,6 +28,21 @@ function withTimeout<T>(promise: Promise<T>, ms: number, what: string): Promise<
   });
 }
 
+/**
+ * Load every built-in font face first. A visible chart is `ready` before its bold, italic or
+ * full-coverage faces have loaded and draws again when they arrive, so without this a screenshot
+ * could catch either state. `tests/bundle/esm-fonts.spec.ts` covers the late redraw itself.
+ */
+async function loadFonts(): Promise<void> {
+  const faces = (['normal', 'bold'] as const).flatMap((weight) =>
+    (['normal', 'italic'] as const).flatMap((style) =>
+      // The small Latin face, then (no text given) the full one.
+      ['a', undefined].map((text) => ({ family: 'sans-serif', weight, style, text })),
+    ),
+  );
+  await loadDefaultFontFaces(faces);
+}
+
 async function runTest(
   root: HTMLElement,
   id: string | null,
@@ -48,6 +64,7 @@ async function runTest(
   }
 
   setDevicePixelRatio(1);
+  await withTimeout(loadFonts(), READY_TIMEOUT_MS, 'Loading the built-in fonts');
   const handle = mod.run(container);
   await withTimeout(handle.ready ?? Promise.resolve(), READY_TIMEOUT_MS, `Example "${id}" ready`);
   // Let scheduled on-demand renders (rAF) flush and the compositor present the frame.

@@ -184,7 +184,7 @@ async function routeAssets(
     const companion = OPTIONAL_ASSETS.has(path);
     const map = TILE_MAP_ASSETS.has(path);
     if ((companion && !optional) || (map && !tileMap)) return route.abort();
-    const font = /^fonts\/texgyreheros-[a-z]+\.otf$/.test(path);
+    const font = /^fonts\/(?:texgyreheros|holochart-latin)-[a-z]+\.otf$/.test(path);
     const script = /^holochart(?:[.-][\w.-]+)?\.js$/.test(path);
     const data = /^holochart-geo-(?:base|extras)-50m\.json$/.test(path);
     if (!font && !script && !data && !map) return route.abort();

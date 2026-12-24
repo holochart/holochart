@@ -284,6 +284,8 @@ origins without them; data URIs and same-origin files always work.
 
 ## Shapes in the legend
 
+<Since version="0.1.0-alpha.1" />
+
 Set `showlegend: true` on a shape to show a named entry. The name comes from `name`, then the
 shape's label, or a numbered fallback. Clicking the entry hides the shape or brings it back.
 Start with `visible: 'legendonly'` to show the entry without drawing the shape. Shapes and traces

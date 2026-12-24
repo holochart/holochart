@@ -896,8 +896,8 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     // with a dynamic import() on first text use; the same chunk for every entry that has text.
     // Measured 44.2 kB when split out (2026-09-23); budget = measured + ~10%.
     id: 'text-engine-lazy',
-    name: 'text engine (lazy chunk of core + scatter)',
-    limit: '49 kB',
+    name: 'text engine and Latin starter (lazy chunk of core + scatter)',
+    limit: '57 kB',
     lazyOf: 'partial-core-scatter',
     lazyPart: 'text-engine',
   },
@@ -911,7 +911,7 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
   {
     id: 'svg-export-lazy',
     name: 'SVG export (lazy chunks of core + scatter)',
-    limit: '9.4 kB',
+    limit: '9.5 kB',
     lazyOf: 'partial-core-scatter',
     lazyPart: 'svg-export',
   },
@@ -1221,7 +1221,7 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     // here are the measured size + about 2 %.
     id: 'partial-geo',
     name: 'partial: core + geo',
-    limit: '214.5 kB',
+    limit: '215 kB',
     imports: [
       { pkg: 'runtime', names: ['createChart', 'register'] },
       { pkg: 'traces-geo', names: ['tracesGeo'] },
@@ -1446,7 +1446,7 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     // PL-B1: the classic core with three.js, basic traces, components and themes.
     id: 'iife',
     name: '@mk7s/holochart IIFE core (includes three)',
-    limit: '550 kB',
+    limit: '556 kB',
     file: 'packages/holochart/dist/holochart.iife.min.js',
   },
   {
