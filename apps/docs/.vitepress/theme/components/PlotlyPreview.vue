@@ -3,6 +3,8 @@ import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { withBase } from 'vitepress';
 import { plotlyFrameDocument } from '../viewer.ts';
 
+declare const __HOLOCHART_VIEWER_ASSET_DIR__: string;
+
 const { figure } = defineProps<{ figure: string }>();
 const frame = ref<HTMLIFrameElement>();
 const doc = ref('');
@@ -29,7 +31,9 @@ function send() {
 }
 
 onMounted(() => {
-  doc.value = plotlyFrameDocument(new URL(withBase('/viewer-assets/'), location.origin));
+  doc.value = plotlyFrameDocument(
+    new URL(withBase(__HOLOCHART_VIEWER_ASSET_DIR__), location.origin),
+  );
   timer = setTimeout(() => {
     stop();
     doc.value = '';
