@@ -8,8 +8,8 @@
  *
  * A pin is an exact version in an install command or a CDN URL (`@mk7s/holochart-core@1.2.3`,
  * `three@0.1.2`), in a share payload (`"holochart": "1.2.3"`), in the agent plugin's
- * manifest, or in the phrase "`1.2.3` is on npm". Versions in other text, such as a measurement, are left alone. To keep a
- * pin, put `<!-- keep-version -->` in the same paragraph.
+ * manifest, or in the phrase "`1.2.3` is on npm". Versions in other text, such as a measurement,
+ * are left alone. To keep a pin, put `<!-- keep-version -->` in the same paragraph.
  */
 import { execFileSync } from 'node:child_process';
 import { readFile, writeFile } from 'node:fs/promises';
