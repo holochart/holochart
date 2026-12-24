@@ -253,6 +253,17 @@ Details:
 - **Spelling exceptions** go in `scripts/quality/dictionary.txt`: one word from the misspellings
   list or one intentional doubled-word phrase (`that that`) per line.
 
+### External links
+
+The quality report counts links to other sites and fetches none. `docs-links.yml` fetches them once
+a week and opens or updates one issue when a link fails two runs in a row. To run it yourself:
+
+```sh
+pnpm --filter @mk7s/holochart-docs check:external
+```
+
+Sites that refuse robots (401, 403, 429 and the like) are listed as not checked.
+
 ## Deployment
 
 The site is static. `pnpm --filter @mk7s/holochart-docs build` writes it to

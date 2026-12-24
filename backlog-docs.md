@@ -172,16 +172,6 @@ from the trace registry and the export formats where possible. Build the lists i
 
 **Done when** the report has no false findings and a link to a missing heading fails CI.
 
-### KEEP-6 — Check external links on a schedule
-
-**P1 · S · agent**
-
-The quality report counts 130 external links to 65 hosts and fetches none. Add a weekly job
-that does, retries, and reports only links that fail two runs in a row. Don't run it on pull
-requests: other people's outages shouldn't block them.
-
-**Done when** a dead link opens or updates one issue.
-
 ### KEEP-7 — An `AGENTS.md` for the docs, with a "docs to touch" list
 
 **P1 · S · agent**
