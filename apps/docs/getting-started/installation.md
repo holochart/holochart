@@ -103,9 +103,9 @@ Your app keeps a single `three` instance. That matters for two reasons:
 - three.js objects you create (meshes, materials, vectors) are the same classes Holochart uses, so
   you can add them to a chart's scene without `instanceof` checks failing.
 
-`0.1.0-alpha.0` declares `three >=0.180.0 <0.187.0` and is tested with 0.186.0. The next release
-widens the range to `<0.188.0` and is tested with 0.187.0; each release's `package.json` says what it
-accepts.
+The install commands on this page pin the `three` version that the release was tested with. To see
+the whole range that the newest release accepts, run
+`npm view @mk7s/holochart peerDependencies.three`.
 
 <span id="build-from-source-today"></span>
 

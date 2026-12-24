@@ -29,14 +29,14 @@ that commit. The live site was only checked for its home page and `llms.txt`.
 
 Listed so it isn't added here a second time.
 
-| Story                                                                 | What it covers                                          |
-| --------------------------------------------------------------------- | ------------------------------------------------------- |
-| [REL-7](backlog.md#rel-7--deploy-the-docs-with-pull-request-previews) | Production deploy and pull request previews             |
-| REL-3, REL-4                                                          | Publishing; the install pages change with them (KEEP-3) |
-| PROOF-2, PROOF-5                                                      | New benchmark numbers; the "Not verified" table rows    |
-| API-1                                                                 | `extending/component-plugin.md`, the only stub page     |
-| FRAME-1                                                               | `guides/frameworks.md`, a draft (deferred)              |
-| SPLIT-4                                                               | The "Choosing an import" page                           |
+| Story                                                                 | What it covers                                                                   |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| [REL-7](backlog.md#rel-7--deploy-the-docs-with-pull-request-previews) | Production deploy and pull request previews                                      |
+| REL-3, REL-4                                                          | Publishing; docs edit: [releasing.md](docs/release/releasing.md#update-the-docs) |
+| PROOF-2, PROOF-5                                                      | New benchmark numbers; the "Not verified" table rows                             |
+| API-1                                                                 | `extending/component-plugin.md`, the only stub page                              |
+| FRAME-1                                                               | `guides/frameworks.md`, a draft (deferred)                                       |
+| SPLIT-4                                                               | The "Choosing an import" page                                                    |
 
 ---
 
@@ -115,22 +115,6 @@ the build.
 
 **Done when** a schema change without its regenerated page fails CI.
 
-### KEEP-3 — One place for the version, one release step
-
-**P1 · M · agent** · Before REL-3
-
-`release-state.ts` holds the published versions, but `0.1.0-alpha.0` is also typed by hand in
-`installation.md`, `javascript.md`, `html.md`, `locales.md`, `charts/3d/index.md`, `roadmap.md`,
-`performance.md`, `llms-index.md` and `stackblitz-example.ts`.
-
-- Fill versions in from `release-state.ts`, or fail page lint when a pinned version differs from it.
-  Leave measurements that name the version they were made with.
-- Correct [releasing.md](docs/release/releasing.md): it never mentions `release-state.ts`, looks for
-  "pre-alpha" notes that are gone, and describes writing `changelog.md` by hand, which
-  `gen:changelog` now does.
-
-**Done when** a release needs one docs edit, and a forgotten one fails a check.
-
 ### KEEP-4 — Tie "not supported" claims to the code
 
 **P1 · M · agent**
@@ -183,6 +167,6 @@ manual check.
 | Every pull request  | Update the pages the change affects; run `lint:pages` and `quality` | agent | KEEP-2, 5, 7   |
 | Every deploy        | Check the live site                                                 | CI    | KEEP-1         |
 | Every week          | External links                                                      | CI    | KEEP-6         |
-| Every release       | Versions, install commands, CDN links, roadmap, "since" badges      | agent | KEEP-3         |
+| Every release       | Versions, install commands, CDN links, roadmap, "since" badges      | agent | `gen:release`  |
 | Every minor release | The comparison table in `why-holochart.md`, which promises this     | agent | KEEP-8 reminds |
 | Twice a year        | Dated demos, notebook host versions, pages past their review date   | agent | KEEP-8 reminds |

@@ -197,19 +197,13 @@ package going `0.0.0 → 0.1.0-alpha.0`. In order:
     `…/holochart-3d.iife.min.js`. A range like `@0.1` doesn't match prereleases, so it only
     resolves once `0.1.0` is out. The 3D add-on must come from the same version as the main
     script.
-11. Update the docs to the published version:
-    - The alpha warning on `getting-started/installation.md` and the CDN snippets there, in
-      `fundamentals/locales.md` and in `charts/3d/index.md`. Pin them to `@0.1.0-alpha.0` while in
-      alpha, and to `@0.1` after `0.1.0`.
-    - The "pre-alpha" notes in `getting-started/first-chart.md` and the sidebar (`0.x (pre-alpha)`
-      in `.vitepress/sidebar.ts`).
-    - `changelog.md` (see [Docs changelog page](#docs-changelog-page)).
+11. [Update the docs](#update-the-docs) to the published version.
 12. Switch to trusted publishing (setup step 2) and revoke the token.
 
 **Later**
 
 13. Further alphas: merge changesets as usual. Each version PR gives `0.1.0-alpha.1`,
-    `-alpha.2`, …
+    `-alpha.2`, … Repeat steps 6 to 11 for each.
 14. Before the first stable release, leave pre mode (next section).
 
 ## Release page-load check
@@ -260,14 +254,26 @@ Keep publishing with provenance: pnpm 11 refuses to install a version whose trus
 weaker than earlier versions' (`TRUST_DOWNGRADE`), so one publish without it would break installs
 for pnpm users.
 
-## Docs changelog page
+## Update the docs
 
-`apps/docs/changelog.md` is a stub until the first version. After the version PR, generate it from
-`packages/holochart/CHANGELOG.md`. Every package but `traces-geo` and `traces-graph` carries the
-same text, because the initial release names those 14. Keep the page's front matter and replace
-the body with that file minus its `# @mk7s/holochart` heading. Strip the `- <hash>: ` prefix from
-list items, and drop the "Updated dependencies" lists. Do this by hand per release, or with a
-small script in the docs build if releases become frequent.
+The docs keep installing the previous version until you do this, after every release:
+
+1. Test the published packages: a clean `npm install @mk7s/holochart@<version> three@<tested>` that
+   builds and draws a 2D chart, a 3D chart and a map, and a page with the jsDelivr script tag.
+2. In `apps/docs/.vitepress/release-state.ts`, set `npm.version`, `threeInstallTarget` and the date
+   and result of that test. This is the only place to type a version.
+3. Run `pnpm --filter @mk7s/holochart-docs gen:release`. It fills the version into the install
+   commands and CDN links of the docs, the README, the agent skill and its plugin.
+4. Open a pull request with the result.
+
+"Ships in" marks and the notice about unreleased features disappear by themselves.
+`lint:pages` fails in CI when a pinned version differs from `release-state.ts`, and the weekly
+"External links" workflow fails when npm has a newer version than `release-state.ts` names. A page
+that must keep an older version, such as a dated measurement, has `<!-- keep-version -->` in that
+paragraph (`apps/docs/scripts/gen-versions.ts` lists what counts as a pin).
+
+The changelog and migration pages need no edit: the docs build writes them from the changesets and
+the packages' `CHANGELOG.md` files (`gen:changelog`).
 
 ## When something goes wrong
 
