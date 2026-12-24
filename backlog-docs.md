@@ -70,19 +70,6 @@ alone from what needs the service, label the second part, and mark the pages com
 
 **Done when** the only draft or stub pages left belong to API-1 and FRAME-1.
 
-### FRESH-4 — Dated demos
-
-**P1 · M · agent, owner decides per demo**
-
-`demos/close-races-2026.md` is a snapshot from 2026-10-28 and `demos/election-2026.md` was also
-written before the vote on 2026-11-03. Both still speak of the election as upcoming.
-`index-funds`, `tqqq-soxl` and `openrouter` are snapshots too.
-
-Recommended: turn the two election demos into archives, with a line at the top saying so and past
-tense in the text, instead of adding results. Give every data demo a visible "data as of" date.
-
-**Done when** no demo presents a past event as upcoming, and each states its data date.
-
 ### FRESH-5 — Trim the redesign evidence
 
 **P2 · S · agent, owner approves the deletion**

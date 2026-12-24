@@ -4860,8 +4860,8 @@
     },
     {
       "id": "demos/close-races-2026/gov-map",
-      "title": "2026 close races: Competitive governor races by current polling margin",
-      "description": "Competitive governor races by current polling margin. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
+      "title": "2026 close races: Competitive governor races by polling margin on October 28, 2026",
+      "description": "Competitive governor races by polling margin. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
       "tags": ["demo", "election", "polling", "choropleth", "geo", "map"],
       "category": "demos",
       "traceTypes": ["choropleth"],
@@ -4930,8 +4930,8 @@
     },
     {
       "id": "demos/close-races-2026/gov-shift",
-      "title": "2026 close races: Governor: the last result versus the polls now",
-      "description": "Governor: the last result versus the polls now. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
+      "title": "2026 close races: Governor: the last result versus the polls of October 2026",
+      "description": "Governor: the last result versus the last polls. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
       "tags": ["demo", "election", "polling", "dumbbell"],
       "category": "demos",
       "traceTypes": ["scatter"],
@@ -5490,8 +5490,8 @@
     },
     {
       "id": "demos/close-races-2026/senate-map",
-      "title": "2026 close races: Competitive Senate races by current polling margin",
-      "description": "Competitive Senate races by current polling margin. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
+      "title": "2026 close races: Competitive Senate races by polling margin on October 28, 2026",
+      "description": "Competitive Senate races by polling margin. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
       "tags": ["demo", "election", "polling", "choropleth", "geo", "map"],
       "category": "demos",
       "traceTypes": ["choropleth"],
@@ -5735,8 +5735,8 @@
     },
     {
       "id": "demos/close-races-2026/senate-shift",
-      "title": "2026 close races: Senate: the last result for each seat versus the polls now",
-      "description": "Senate: the last result for each seat versus the polls now. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
+      "title": "2026 close races: Senate: the last result for each seat versus the polls of October 2026",
+      "description": "Senate: the last result for each seat versus the last polls. Polling averages, ratings and results as of the October 28, 2026 snapshot; illustrations are labeled.",
       "tags": ["demo", "election", "polling", "dumbbell"],
       "category": "demos",
       "traceTypes": ["scatter"],
