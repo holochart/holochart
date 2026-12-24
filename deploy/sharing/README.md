@@ -73,11 +73,15 @@ origin against a **private** mounted store, behind TLS ingress. Configure the sa
 generated secret as `HOLOCHART_EDGE_KEY` on Node and `SHARING_EDGE_KEY` on the Worker.
 
 ```sh
-node --conditions=source deploy/sharing/server.ts --preview \
+HOLOCHART_STORAGE_MB=20000 node --conditions=source deploy/sharing/server.ts --preview \
   --store /var/lib/holochart/shares --stats-dir /var/lib/holochart/counts \
   --public-origin https://charts.example --embed-origin https://embeds.example \
   --report-url https://charts.example/report
 ```
+
+`HOLOCHART_STORAGE_MB` caps the space that published charts take, in blocks of 4 KiB. Past it,
+publishing answers 507, after expired charts have been removed to make room. Set it below the
+volume's size: the counts and temporary files are not included, and without it there is no limit.
 
 This command is loopback-only unless you explicitly pass `--listen`. Point the HTTPS ingress
 only at that port. Deploy the edge code in `deploy/cloudflare/worker.js` on the **staging**

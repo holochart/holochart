@@ -3,8 +3,8 @@
  * with a positive value between valid node indices, re-attached to their `node.groups` (links
  * inside one group dropped), the nodes some link touches (group nodes after the others), whether
  * the graph has a cycle, each link's flow (the links sharing its source and target) and its
- * concentration in it, and every layout input (`node.pad`, `thickness`, `align`, `orientation`,
- * `arrangement`, `link.arrowlen`, fixed `node.x` / `node.y`), so the laid-out graph is cached per
+ * concentration in it, and every layout input (`node.pad`, `thickness`, `align`, `sort`,
+ * `orientation`, `direction`, `arrangement`, `link.arrowlen`, fixed `node.x` / `node.y`), so the laid-out graph is cached per
  * calc. Pure; `model.ts` lays it out.
  */
 import { isArrayLike, type FullTrace } from '@mk7s/holochart-core';
@@ -60,6 +60,11 @@ export interface SankeyCalc {
   /** The graph has a cycle: circular links are drawn as loops. */
   readonly circular: boolean;
   readonly horizontal: boolean;
+  /** Sources on the right (at the bottom when vertical): `direction: 'reversed'`. */
+  readonly reversed: boolean;
+  /** Keep the input order of nodes in a column / of links at a node. */
+  readonly nodeInputOrder: boolean;
+  readonly linkInputOrder: boolean;
   readonly pad: number;
   readonly thickness: number;
   readonly align: SankeyAlign;
@@ -249,6 +254,9 @@ export function calcSankey(trace: FullTrace): SankeyCalc {
     nodeCount,
     circular: hasCycle(nodes.length, links),
     horizontal: trace['orientation'] !== 'v',
+    reversed: trace['direction'] === 'reversed',
+    nodeInputOrder: node['sort'] === 'input',
+    linkInputOrder: link['sort'] === 'input',
     pad: Number(node['pad'] ?? 20),
     thickness: Number(node['thickness'] ?? 20),
     align: (['left', 'right', 'center'] as const).find((a) => a === node['align']) ?? 'justify',

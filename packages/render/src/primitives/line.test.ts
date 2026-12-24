@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { InstancedInterleavedBuffer, InterleavedBufferAttribute, Vector4 } from 'three';
 import { createResourceManager } from '../resources.ts';
 import type { PrimitiveContext } from '../types.ts';
+import { appendPolylines } from './line-append.ts';
 import { LinePrimitive } from './line.ts';
 
 function context(): PrimitiveContext & { invalidations: number } {
@@ -427,5 +428,89 @@ describe('LinePrimitive.splice (streaming, E7.2)', () => {
       width: Float32Array.from([2, 3, 4, 5]),
     });
     expectSameStream(line, fresh);
+  });
+});
+
+describe('appendPolylines', () => {
+  /** `n` two-point polylines with a color and width each; every 7th has a gap. */
+  const segments = (n: number) => {
+    const perVertex = (f: (k: number, end: number) => number) =>
+      Array.from({ length: 2 * n }, (_, v) => f(v >> 1, v & 1));
+    return {
+      x: Float64Array.from(perVertex((k) => 1e6 + k)),
+      y: Float64Array.from(perVertex((k, end) => (k % 7 === 6 && end ? NaN : k + end))),
+      starts: Int32Array.from({ length: Math.max(0, n - 1) }, (_, k) => 2 * (k + 1)),
+      color: Float32Array.from({ length: 8 * n }, (_, i) => ((i >> 3) % 5) / 5),
+      width: Float32Array.from(perVertex((k) => 1 + (k % 3))),
+    };
+  };
+
+  it('matches a full rebuild while uploading only the new polylines', () => {
+    const line = new LinePrimitive(context(), segments(50));
+    let n = 50;
+    for (const count of [1, 3, 1, 40, 2, 200, 1]) {
+      const { capacity } = line.stream;
+      for (const name of ['aA', 'aWidth', 'aColorA']) buffer(line, name).clearUpdateRanges();
+      appendPolylines(line, segments(n + count), 2 * n);
+      n += count;
+      const fresh = new LinePrimitive(context(), segments(n));
+      expectSameStream(line, fresh);
+      fresh.dispose();
+      expect(line.stream.capacity).toBeGreaterThanOrEqual(capacity);
+      // Two vertices and a sentinel per polyline.
+      for (const [name, stride] of [
+        ['aA', 4],
+        ['aColorA', 4],
+        ['aWidth', 1],
+      ] as const) {
+        expect(uploaded(line, name)).toBeGreaterThan(0);
+        expect(uploaded(line, name)).toBeLessThanOrEqual(3 * count * stride);
+      }
+    }
+    line.dispose();
+  });
+
+  it('keeps the upload of an append that was not drawn before the next one', () => {
+    const line = new LinePrimitive(context(), segments(50));
+    appendPolylines(line, segments(51), 100); // grows the buffers
+    buffer(line, 'aA').clearUpdateRanges();
+    appendPolylines(line, segments(52), 102);
+    appendPolylines(line, segments(53), 104);
+    expect(uploaded(line, 'aA')).toBe(2 * 3 * 4);
+    line.dispose();
+  });
+
+  it('extends the phase of dashed lines', () => {
+    const line = new LinePrimitive(context(), { ...segments(20), dash: 'dash' });
+    appendPolylines(line, segments(25), 40);
+    const fresh = new LinePrimitive(context(), { ...segments(25), dash: 'dash' });
+    const { vertexCount } = fresh.stream;
+    const phases = (l: LinePrimitive) =>
+      Array.from((buffer(l, 'aDist').array as Float32Array).subarray(0, 2 * vertexCount));
+    expect(phases(line)).toEqual(phases(fresh));
+    expect(phases(line).some((v) => v > 0)).toBe(true);
+    line.dispose();
+    fresh.dispose();
+  });
+
+  it('rebuilds when the input does not fit the promise', () => {
+    const changed = (n: number) => {
+      const s = segments(n);
+      return { ...s, y: s.y.map((v) => v + 1) };
+    };
+    const one: [number, number, number, number] = [1, 0, 0, 1];
+    for (const [patch, retained] of [
+      [changed(12), 18], // not the previous count
+      [{ ...changed(12), starts: segments(12).starts.map((v) => v + 1) }, 20], // no start there
+      [{ ...changed(12), color: one }, 20], // another color mode
+      [changed(8), 20], // fewer
+    ] as const) {
+      const line = new LinePrimitive(context(), segments(10));
+      appendPolylines(line, patch, retained);
+      const fresh = new LinePrimitive(context(), patch);
+      expectSameStream(line, fresh);
+      line.dispose();
+      fresh.dispose();
+    }
   });
 });

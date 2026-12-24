@@ -7,7 +7,8 @@
  * included), label placement and hover anchors.
  *
  * A vertical sankey (`orientation: 'v'`) is laid out in the flow frame with the domain's height
- * along the flow and transposed: flow x → screen y, flow y → screen x.
+ * along the flow and transposed: flow x → screen y, flow y → screen x. `direction: 'reversed'`
+ * mirrors it along the flow ({@link toScreen}).
  *
  * The laid-out graph is cached per calc and domain size (drags and restyles of colors never lay
  * out again); the last model is cached per calc for `hoverPoints`, and a rebuilt model reuses the
@@ -59,7 +60,7 @@ export interface NodeBox {
   readonly css: string;
   readonly lineColor: RGBA;
   readonly lineWidth: number;
-  /** Label on the left of the node (the last column of a horizontal sankey). */
+  /** Label on the left of the node (the last column of a horizontal sankey; all others reversed). */
   readonly labelLeft: boolean;
   readonly customdata: unknown;
 }
@@ -95,6 +96,8 @@ export interface SankeyModel {
   readonly trace: FullTrace;
   readonly rect: Rect;
   readonly horizontal: boolean;
+  /** Mirrored along the flow. */
+  readonly reversed: boolean;
   /** Extents along / across the flow. */
   readonly along: number;
   readonly across: number;
@@ -181,6 +184,8 @@ export function baseGraph(calc: SankeyCalc, along: number, across: number): Sank
       nodePadding: calc.pad,
       align: calc.align,
       iterations: ITERATIONS,
+      nodeInputOrder: calc.nodeInputOrder,
+      linkInputOrder: calc.linkInputOrder,
     },
   );
   applyFixed(graph, calc);
@@ -230,7 +235,7 @@ export function buildModel(
   overrides?: NodeOverrides,
   previous?: SankeyModel,
 ): SankeyModel {
-  const horizontal = calc.horizontal;
+  const { horizontal, reversed } = calc;
   const along = horizontal ? rect.width : rect.height;
   const across = horizontal ? rect.height : rect.width;
   const base = baseGraph(calc, along, across);
@@ -249,8 +254,8 @@ export function buildModel(
     }
     updateSankey(graph);
   }
-  const X = (fx: number, fy: number): number => rect.x + (horizontal ? fx : fy);
-  const Y = (fx: number, fy: number): number => rect.y + (horizontal ? fy : fx);
+  const frame = { rect, horizontal, reversed, along };
+  const at = (fx: number, fy: number): [number, number] => toScreen(frame, fx, fy);
 
   const node = (trace['node'] ?? {}) as Record<string, unknown>;
   const nodeLine = (node['line'] ?? {}) as Record<string, unknown>;
@@ -273,24 +278,27 @@ export function buildModel(
     // Plotly draws at least half a px along the node.
     const y1 = Math.max(g.y1, g.y0 + 0.5);
     const lw = Number(pick(nodeLine['width'], idx));
+    const [ax, ay] = at(g.x0, g.y0);
+    const [bx, by] = at(g.x1, y1);
     return {
       i,
       node: n,
-      x0: X(g.x0, g.y0),
-      y0: Y(g.x0, g.y0),
-      x1: X(g.x1, y1),
-      y1: Y(g.x1, y1),
+      x0: Math.min(ax, bx),
+      y0: Math.min(ay, by),
+      x1: Math.max(ax, bx),
+      y1: Math.max(ay, by),
       value: g.value,
       color,
       css: rgbaToCss(color),
       lineColor: rgba(pick(nodeLine['color'], idx), [0, 0, 0, 0]),
       lineWidth: Number.isFinite(lw) && lw > 0 ? lw : 0,
-      labelLeft: horizontal && lastLayer > 0 && base.nodes[i]!.layer === lastLayer,
+      labelLeft: horizontal && (lastLayer > 0 && base.nodes[i]!.layer === lastLayer) !== reversed,
       customdata: pick(node['customdata'], idx),
     };
   });
 
   const arrowlen = calc.arrowlen;
+  const sameFrame = previous?.horizontal === horizontal && previous.reversed === reversed;
   const links = graph.links.map((g, i): LinkBox => {
     const l = calc.links[i]!;
     const idx = l.index;
@@ -298,17 +306,15 @@ export function buildModel(
     const old = previous?.links[i];
     let outline: Outline;
     let bounds: readonly [number, number, number, number];
-    if (old && old.key === key && previous!.rect === rect && previous!.horizontal === horizontal) {
+    if (old && old.key === key && previous!.rect === rect && sameFrame) {
       outline = old.outline;
       bounds = old.bounds;
     } else {
       const flow = g.path
         ? loopOutline(g.path, g.width, arrowlen)
         : bandOutline(g.source.x1, g.y0, g.target.x0, g.y1, g.width, arrowlen);
-      outline = {
-        x: flow.x.map((fx, k) => X(fx, flow.y[k]!)),
-        y: flow.x.map((fx, k) => Y(fx, flow.y[k]!)),
-      };
+      const points = flow.x.map((fx, k) => at(fx, flow.y[k]!));
+      outline = { x: points.map((p) => p[0]), y: points.map((p) => p[1]) };
       bounds = outlineBounds(outline);
     }
     const scaled =
@@ -319,6 +325,7 @@ export function buildModel(
     // Plotly anchors link hover labels mid-gap on the center line; loops on their lane.
     const fx = g.path ? (g.path.sourceX + g.path.targetX) / 2 : (g.source.x1 + g.target.x0) / 2;
     const fy = g.path ? g.path.extent : (g.y0 + g.y1) / 2;
+    const [ax, ay] = at(fx, fy);
     return {
       i,
       link: l,
@@ -328,8 +335,8 @@ export function buildModel(
       outline,
       bounds,
       key,
-      ax: X(fx, fy),
-      ay: Y(fx, fy),
+      ax,
+      ay,
       color,
       css: rgbaToCss(color),
       hover,
@@ -345,6 +352,7 @@ export function buildModel(
     trace,
     rect,
     horizontal,
+    reversed,
     along,
     across,
     graph,
@@ -399,9 +407,21 @@ export function nodeCenter(model: SankeyModel, i: number): [number, number] {
   return [(n.x0 + n.x1) / 2, (n.y0 + n.y1) / 2];
 }
 
+/** Flow frame → screen point, container px. */
+export function toScreen(
+  frame: Pick<SankeyModel, 'rect' | 'horizontal' | 'reversed' | 'along'>,
+  fx: number,
+  fy: number,
+): [number, number] {
+  const { rect, horizontal, reversed, along } = frame;
+  const x = reversed ? along - fx : fx;
+  return horizontal ? [rect.x + x, rect.y + fy] : [rect.x + fy, rect.y + x];
+}
+
 /** Screen point → flow frame. */
 export function toFlow(model: SankeyModel, x: number, y: number): [number, number] {
   const dx = x - model.rect.x;
   const dy = y - model.rect.y;
-  return model.horizontal ? [dx, dy] : [dy, dx];
+  const [fx, fy]: [number, number] = model.horizontal ? [dx, dy] : [dy, dx];
+  return [model.reversed ? model.along - fx : fx, fy];
 }

@@ -1093,6 +1093,7 @@ interface HoverPoint {
     readonly extra?: string;
     readonly extraText?: string;
     readonly fields?: Readonly<Record<string, unknown>>;
+    readonly hoverlabel?: Readonly<Record<string, unknown>>;
     readonly hoverText?: string;
     readonly kind?: string;
     readonly labels?: Readonly<Record<string, string>>;

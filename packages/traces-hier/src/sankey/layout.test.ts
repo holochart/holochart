@@ -9,6 +9,7 @@ import {
   updateSankey,
   VERTICAL_MARGIN,
   type SankeyGraph,
+  type SankeyLink,
   type SankeyLinkInput,
   type SankeyNode,
 } from './layout.ts';
@@ -29,6 +30,93 @@ function columns(g: SankeyGraph): SankeyNode[][] {
 }
 
 const EPS = 1e-6;
+
+/** A random acyclic graph: links go from lower to higher node indices. */
+const dag = fc.integer({ min: 2, max: 12 }).chain((n) =>
+  fc.tuple(
+    fc.constant(n),
+    fc.array(
+      fc
+        .tuple(fc.nat(n - 2), fc.nat(n - 1), fc.integer({ min: 1, max: 1000 }))
+        .filter(([s, t]) => s < t),
+      { minLength: 1, maxLength: 30 },
+    ),
+    fc.integer({ min: 100, max: 900 }),
+    fc.integer({ min: 60, max: 600 }),
+    fc.integer({ min: 0, max: 30 }),
+  ),
+);
+
+describe('sankey layout: input order', () => {
+  // Without `input`, crossings are removed: 0 → 3 and 1 → 2 swap their targets.
+  const CROSSED = links([
+    [0, 3, 4],
+    [1, 2, 4],
+    [0, 2, 1],
+  ]);
+  const order = (g: SankeyGraph): number[][] => columns(g).map((c) => c.map((n) => n.index));
+
+  it('keeps the nodes of a layer in input order with nodeInputOrder', () => {
+    const auto = sankeyLayout(4, CROSSED, OPTIONS);
+    const input = sankeyLayout(4, CROSSED, { ...OPTIONS, nodeInputOrder: true });
+    expect(order(auto)).not.toEqual([
+      [0, 1],
+      [2, 3],
+    ]);
+    expect(order(input)).toEqual([
+      [0, 1],
+      [2, 3],
+    ]);
+  });
+
+  it('stacks links by index with linkInputOrder, also after an update', () => {
+    const options = { ...OPTIONS, nodeInputOrder: true };
+    const ids = (g: SankeyGraph): number[] => g.nodes[0]!.sourceLinks.map((l) => l.index);
+    expect(ids(sankeyLayout(4, CROSSED, options))).toEqual([2, 0]);
+    const g = sankeyLayout(4, CROSSED, { ...options, linkInputOrder: true });
+    expect(ids(g)).toEqual([0, 2]);
+    updateSankey(g);
+    expect(ids(g)).toEqual([0, 2]);
+    const [a, , b] = g.links as [SankeyLink, SankeyLink, SankeyLink];
+    expect(a.y0).toBeLessThan(b.y0);
+  });
+
+  it('ignores both in a graph with cycles', () => {
+    const cyclic = [...CROSSED, ...links([[2, 1, 1]])];
+    const auto = sankeyLayout(4, cyclic, OPTIONS);
+    const input = sankeyLayout(4, cyclic, {
+      ...OPTIONS,
+      nodeInputOrder: true,
+      linkInputOrder: true,
+    });
+    expect(order(input)).toEqual(order(auto));
+    expect(input.links.map((l) => [l.y0, l.y1])).toEqual(auto.links.map((l) => [l.y0, l.y1]));
+  });
+
+  it('never overlaps nodes in input order', () => {
+    fc.assert(
+      fc.property(dag, ([n, edges, width, height, pad]) => {
+        const g = sankeyLayout(n, links(edges), {
+          width,
+          height,
+          nodeWidth: 10,
+          nodePadding: pad,
+          nodeInputOrder: true,
+        });
+        if (g.circular) return;
+        const layers: SankeyNode[][] = [];
+        for (const node of g.nodes) (layers[node.layer] ??= []).push(node);
+        for (const column of layers) {
+          column?.forEach((node, i) => {
+            expect(node.y0).toBeGreaterThanOrEqual(-1e-6);
+            expect(node.y1).toBeLessThanOrEqual(height + 1e-6);
+            if (i > 0) expect(node.y0).toBeGreaterThanOrEqual(column[i - 1]!.y1 - 1e-6);
+          });
+        }
+      }),
+    );
+  });
+});
 
 describe('sankey layout: layers', () => {
   it('assigns depths, heights and evenly spread layers', () => {
@@ -373,22 +461,6 @@ describe('sankey layout: updates', () => {
 });
 
 describe('sankey layout: properties', () => {
-  /** A random acyclic graph: links go from lower to higher node indices. */
-  const dag = fc.integer({ min: 2, max: 12 }).chain((n) =>
-    fc.tuple(
-      fc.constant(n),
-      fc.array(
-        fc
-          .tuple(fc.nat(n - 2), fc.nat(n - 1), fc.integer({ min: 1, max: 1000 }))
-          .filter(([s, t]) => s < t),
-        { minLength: 1, maxLength: 30 },
-      ),
-      fc.integer({ min: 100, max: 900 }),
-      fc.integer({ min: 60, max: 600 }),
-      fc.integer({ min: 0, max: 30 }),
-    ),
-  );
-
   it('conserves flow: link widths add up to node heights, stacked without gaps', () => {
     fc.assert(
       fc.property(dag, ([n, edges, width, height, pad]) => {

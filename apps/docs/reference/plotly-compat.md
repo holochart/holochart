@@ -41,7 +41,7 @@ Compared with **plotly.js 4.1.1**.
 |                                         | Supported  | Partial | Missing | Total |
 | --------------------------------------- | ---------- | ------- | ------- | ----- |
 | Trace types                             | 0          | 41      | 6       | 47    |
-| Attributes of the 41 shared trace types | 5119 (82%) | 144     | 1016    | 6279  |
+| Attributes of the 41 shared trace types | 5138 (82%) | 142     | 999     | 6279  |
 | Top-level layout keys                   | 61         | 12      | 15      | 88    |
 | Layout attributes                       | 1352 (80%) | 14      | 334     | 1700  |
 | Config options                          | 14         | 1       | 18      | 33    |
@@ -83,7 +83,7 @@ Holochart also has trace types that plotly.js does not: [`bar3d`](/reference/bar
 | `parcoords`          | Partial | 123 (85%) | 1       | 20      | [Attributes](/reference/parcoords)                                           |
 | `pie`                | Partial | 65 (59%)  | 15      | 31      | [Attributes](/reference/pie)                                                 |
 | `quiver`             | Missing |           |         |         |                                                                              |
-| `sankey`             | Partial | 68 (58%)  | 2       | 47      | [Attributes](/reference/sankey)                                              |
+| `sankey`             | Partial | 87 (74%)  | 0       | 30      | [Attributes](/reference/sankey)                                              |
 | `scatter`            | Partial | 194 (81%) | 8       | 37      | [Attributes](/reference/scatter)                                             |
 | `scatter3d`          | Partial | 250 (87%) | 7       | 29      | [Attributes](/reference/scatter3d)                                           |
 | `scattercarpet`      | Missing |           |         |         | No carpet axes.                                                              |
@@ -283,13 +283,9 @@ Missing: `automargin`, `textfont.shadow`, `title.font.lineposition`, `title.font
 </details>
 
 <details>
-<summary><code>sankey</code>: 2 partial, 33 missing</summary>
+<summary><code>sankey</code>: 16 missing</summary>
 
-Partial:
-
-- `link.hovertemplate`, `node.hovertemplate`: one value only, no array
-
-Missing: `direction`, `link.hoverlabel.*` (14), `link.hovertemplatefallback`, `link.sort`, `node.hoverlabel.*` (14), `node.hovertemplatefallback`, `node.sort`
+Missing: `link.hoverlabel.font.lineposition`, `link.hoverlabel.font.shadow`, `link.hoverlabel.font.style`, `link.hoverlabel.font.textcase`, `link.hoverlabel.font.variant`, `link.hoverlabel.font.weight`, `link.hoverlabel.showarrow`, `link.hovertemplatefallback`, `node.hoverlabel.font.lineposition`, `node.hoverlabel.font.shadow`, `node.hoverlabel.font.style`, `node.hoverlabel.font.textcase`, `node.hoverlabel.font.variant`, `node.hoverlabel.font.weight`, `node.hoverlabel.showarrow`, `node.hovertemplatefallback`
 
 </details>
 
@@ -936,7 +932,7 @@ The main deviations of each trace type, with a link to its full migration notes.
 - **`waterfall`, `funnel`**: In `between` mode, waterfall bars are not lengthened by the connector width. A funnel's `marker.opacity` is applied, and `%{percentTotal}` is formatted as a percentage. Notes: [waterfall](/charts/financial/waterfall#plotly-migration-notes), [funnel](/charts/financial/funnel#plotly-migration-notes).
 - **`indicator`**: Transitions lay the number out for every in-between value, and animate `delta.reference`. Notes: [indicator](/charts/financial/indicator#plotly-migration-notes).
 - **`sunburst`, `treemap`, `icicle`**: Labels fade in at the end of a drill-down instead of moving with their sectors. Treemap and icicle labels wrap before they shrink. Notes: [sunburst](/charts/hierarchical/sunburst#plotly-migration-notes), [treemap](/charts/hierarchical/treemap#plotly-migration-notes), [icicle](/charts/hierarchical/icicle#plotly-migration-notes).
-- **`sankey`**: Cyclic graphs are laid out and drawn with loops, so node placement can differ. No `node.hoverlabel` or `link.hoverlabel`. `'snap'` drags have no force simulation. Notes: [sankey](/charts/hierarchical/sankey#plotly-migration-notes).
+- **`sankey`**: Cyclic graphs are laid out and drawn with loops, so node placement can differ. `'snap'` drags have no force simulation. Notes: [sankey](/charts/hierarchical/sankey#plotly-migration-notes).
 - **`scattergeo`**: `'ISO-3'` codes match in any case. Unmatched locations are named in one warning. A `toself` fill takes the smaller of the two regions its path bounds. No `marker.gradient` or `marker.line.dash`. Notes: [scattergeo](/charts/maps/scattergeo#plotly-migration-notes).
 - **`choropleth`**: A `geojson` wound the RFC 7946 way is rewound, with a warning. With `'geojson-id'`, a location given twice is drawn twice. The hover label falls back to the pointer when the region's label point is hidden. Notes: [choropleth](/charts/maps/choropleth#plotly-migration-notes).
 - **`scatter3d`**: Projections are camera-facing sprites on the walls; Plotly flattens them onto the wall. The error bars' `width` is ignored. Notes: [scatter3d](/charts/3d/scatter3d#plotly-migration-notes).

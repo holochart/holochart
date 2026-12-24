@@ -286,9 +286,30 @@ export async function instrument(page: Page): Promise<void> {
 
 export interface Heap {
   used: number;
-  /** Live instances per class: charts, renderers, three objects, canvases, elements. */
+  /** Live instances per class: charts, renderers, three objects, detached canvases and elements. */
   census: Record<string, number>;
 }
+
+/**
+ * How many of the queried objects count as alive. Elements count once they have left the document:
+ * the snapshot's `dom` counts the ones in it, and whether V8 still holds a script object for such
+ * an element (a shared stylesheet, `<body>`) changes from one collection to the next. The query
+ * also returns the prototypes of element classes, which appear as a page first uses each class.
+ */
+const COUNT_LIVE = `function () {
+  let n = 0;
+  for (const object of this) {
+    if (object instanceof Node) {
+      try {
+        if (object.isConnected) continue;
+      } catch {
+        continue; // a prototype: its getters only work on instances
+      }
+    }
+    n++;
+  }
+  return n;
+}`;
 
 /** Chromium: collect garbage, then the used heap and a census of what charts are made of. */
 export async function heap(page: Page): Promise<Heap> {
@@ -313,7 +334,7 @@ export async function heap(page: Page): Promise<Heap> {
       });
       const length = await cdp.send('Runtime.callFunctionOn', {
         objectId: objects.objectId!,
-        functionDeclaration: 'function () { return this.length; }',
+        functionDeclaration: COUNT_LIVE,
         returnByValue: true,
       });
       // Release the whole census group in finally. Some queried arrays reject individual

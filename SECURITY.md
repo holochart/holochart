@@ -101,7 +101,7 @@ page that embeds a chart.
 | Deleting someone else's chart             | Deletion needs the 256-bit token given once to the first publisher; only its SHA-256 is stored, compared in constant time.                                                                                                      |
 | Bypassing the edge                        | The origin needs the shared edge key and an allowed site, and listens on loopback unless told otherwise. The embed hostname accepts only reads.                                                                                 |
 | Flooding publishing or rendering          | Per-client limits each minute for publishing (12), direct renders (6) and renders of a published chart past its preview (30), with an IPv6 /64 counted as one client; two preview renders at a time.                            |
-| Filling the disk                          | **Not covered yet**: no total storage quota (backlog SHARE-5).                                                                                                                                                                  |
+| Filling the disk                          | `HOLOCHART_STORAGE_MB` caps what the records take on disk, tombstones included; past it, new charts get 507 before any rendering. It is **off by default**, so an operator has to set it.                                       |
 | A deleted chart coming back               | A tombstone keeps its ID gone for good, so the same figure cannot be published again (backlog SHARE-6).                                                                                                                         |
 
 The store is one writer on a private volume; the counts keep only daily totals, and the origin

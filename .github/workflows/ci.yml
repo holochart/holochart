@@ -346,6 +346,25 @@ jobs:
       - name: Build and smoke-test the IIFE bundle
         run: pnpm test:bundle
 
+  # The self-hosted render service (apps/docs/guides/hosted-rendering.md): build the image a user
+  # would, then render every format in it and check that published charts outlive the container.
+  render-container:
+    name: render container
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Build the image
+        run: docker build -f deploy/render/Dockerfile -t holochart-render .
+      - name: Smoke-test the container
+        run: node deploy/render/smoke-container.mjs holochart-render
+      - name: Report the image size
+        run: |
+          echo "Render container: $(docker image inspect --format '{{.Size}}' holochart-render | numfmt --to=si --suffix=B)" >> "$GITHUB_STEP_SUMMARY"
+
   # Package quality gates (backlog S1.3): what users download, not the workspace. Every publishable
   # package is packed once with `pnpm pack` (publishConfig applied, workspace:* resolved); publint
   # and arethetypeswrong check those tarballs (tests/package/lint.ts: pinned versions through

@@ -133,9 +133,10 @@ export const sankey = (
       const { nodes, links } = m;
       // Nodes in reading order: along the flow, then across it.
       const [a, b] = m.horizontal ? (['x0', 'y0'] as const) : (['y0', 'x0'] as const);
+      const along = m.reversed ? -1 : 1;
       const order = nodes
         .map((_, i) => i)
-        .sort((p, q) => nodes[p]![a] - nodes[q]![a] || nodes[p]![b] - nodes[q]![b]);
+        .sort((p, q) => along * (nodes[p]![a] - nodes[q]![a]) || nodes[p]![b] - nodes[q]![b]);
       const stopOf = new Map(order.map((i, k) => [i, k]));
       const n = order.length;
       const from = (i: number): number[] => links.flatMap((l, k) => (l.source === i ? n + k : []));
@@ -148,7 +149,7 @@ export const sankey = (
         up: number | undefined,
         down: number | undefined,
       ): KeyboardPoint[] => {
-        const p = points(labelsOf(m, { kind, i }, 'closest'), ctx.height ?? 0)[0];
+        const p = points(labelsOf(m, { kind, i }, 'closest'), ctx.height ?? 0, trace)[0];
         const g = group.indexOf(k);
         return p
           ? [

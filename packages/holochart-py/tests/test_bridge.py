@@ -287,6 +287,73 @@ def test_updates_are_sent_with_binary_buffers(monkeypatch):
     widget.close()
 
 
+def _record(widget, monkeypatch):
+    sent = []
+    monkeypatch.setattr(widget, "send", lambda content, buffers=None: sent.append((content, buffers)))
+    return sent
+
+
+def test_updates_are_kept_until_the_view_listens(monkeypatch):
+    widget = HolochartWidget({"data": [{"y": [1]}]})
+    sent = _record(widget, monkeypatch)
+    y = np.arange(4.0)
+    expected = y.tobytes()
+    widget.extend_traces({"y": [y]}, [0])
+    widget.restyle({"marker.color": "red"}, 0)
+    y[:] = 0  # Changing the array later does not change what was sent.
+
+    # A script that starts now reads them from the synced state, buffers included.
+    state = widget.get_state()["_updates"]
+    assert state["after"] == 0
+    assert [(update["seq"], update["type"]) for update in state["list"]] == [(1, "extend"), (2, "restyle")]
+    assert state["list"][0]["buffers"] == [expected]
+
+    # One that saw only the first gets the second again, and nothing is numbered or kept after.
+    sent.clear()
+    widget._handle_event(widget, {"event": "listening", "data": {"seen": 1}}, [])
+    assert [(content["type"], content.get("seq")) for content, _ in sent] == [("restyle", 2), ("resume", None)]
+    assert widget._updates == {}
+    sent.clear()
+    widget.relayout({"title.text": "live"})
+    assert sent == [({"type": "relayout", "update": {"title.text": "live"}}, [])]
+    assert widget._updates == {}
+    widget.close()
+
+
+def test_a_new_figure_drops_the_updates_kept_for_the_old_one(monkeypatch):
+    widget = HolochartWidget({"data": [{"y": [1]}]})
+    sent = _record(widget, monkeypatch)
+    widget.restyle({"marker.color": "red"})
+    widget.figure = {"data": [{"y": [2]}]}
+    assert widget._updates == {}
+    widget.restyle({"marker.color": "blue"})
+    assert widget._updates["after"] == 1
+    sent.clear()
+    widget._handle_event(widget, {"event": "listening", "data": {"seen": 0}}, [])
+    assert [content.get("seq") for content, _ in sent] == [2, None]
+    widget.close()
+
+
+def test_a_long_stream_is_not_resent_with_every_update(monkeypatch):
+    widget = HolochartWidget({"data": [{"y": [1]}]})
+    sent = _record(widget, monkeypatch)
+    synced = []
+    widget.observe(
+        lambda change: synced.append(sum(len(b) for u in change["new"].get("list", []) for b in u["buffers"])),
+        "_updates",
+    )
+    chunk = np.zeros(1_000)
+    for _ in range(2_000):  # 16 MB
+        widget.extend_traces({"y": [chunk]}, [0])
+    assert len(synced) < 20
+    assert sum(synced) < 2 * 8_388_608
+    # The trait stops there, and the view asks for the rest.
+    sent.clear()
+    widget._handle_event(widget, {"event": "listening", "data": {"seen": 500}}, [])
+    assert [content.get("seq") for content, _ in sent] == [*range(501, 2_001), None]
+    widget.close()
+
+
 def test_report_links_a_prefilled_issue_without_data_arrays():
     figure = go.Figure(go.Scatter(x=np.arange(1000), y=np.arange(1000), mode="markers"))
     figure.update_layout(title="Example")
