@@ -31,7 +31,7 @@ The control check changes Multiplier from 2 to 3 with the actual slider, verifie
 in the same canvas, then reruns the creation cell in the same kernel. The old view is removed;
 exactly one slider and one chart remain, reset to 1. Both hosts pass this check.
 
-Screenshots named `<host>-<slug>.png` record actual outputs. The fourteen Lab screenshots are also
+Screenshots named `<host>-<slug>.png` record actual outputs; they are in git history at `fba2f56f`. The fourteen Lab screenshots are also
 published as static notebook previews. These images cannot execute or update widgets.
 
 ## Host warning and scope

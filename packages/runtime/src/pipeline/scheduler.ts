@@ -1,9 +1,10 @@
 import { ignoreRejection } from './errors.ts';
 import type { ChartState } from './state.ts';
-import type { Plan, Checkpoint, Waiter } from './types.ts';
+import type { Plan, Checkpoint, RunningPass, Waiter } from './types.ts';
 import type { Chart } from '../chart.ts';
 import { destroyedError } from './mount.ts';
 import { emptyPlan, a11yChangeOf } from './update-plan.ts';
+import { disposeView } from './views.ts';
 import { usesStyles } from '../plan.ts';
 import { run } from './run.ts';
 import { ValidationError } from '@mk7s/holochart-core';
@@ -11,12 +12,13 @@ import { settle } from './settle.ts';
 
 export function schedule(runtime: ChartState, mutate: (plan: Plan) => void): Promise<Chart> {
   if (runtime.destroyed) return Promise.reject(destroyedError());
-  let plan = runtime.plan;
-  const opened = plan === null;
-  if (!plan) {
-    plan = runtime.plan = emptyPlan();
-    runtime.before = checkpoint(runtime);
-  }
+  // An update that overtakes a suspended run joins its batch, which was never drawn: the same
+  // events, config change and figure to return to.
+  const held = runtime.running?.pending ? runtime.running : undefined;
+  const opened = runtime.plan === null;
+  const plan = (runtime.plan ??= held?.plan ?? emptyPlan());
+  plan.before = held ? held.plan.before : (plan.before ?? checkpoint(runtime));
+  if (held) plan.tween = false;
   try {
     mutate(plan);
   } catch (error) {
@@ -24,22 +26,22 @@ export function schedule(runtime: ChartState, mutate: (plan: Plan) => void): Pro
     // changed nothing. When no other call is pending, make sure of it, and leave no plan behind
     // (a pending plan without a scheduled run would keep `#settle` waiting for one).
     if (opened) {
-      const before = runtime.before;
       runtime.plan = null;
-      runtime.before = undefined;
-      restore(runtime, plan, before);
+      if (!held) restore(runtime, plan);
     }
     return Promise.reject(error);
   }
-  if (runtime.retryFull) {
+  if (runtime.failed) {
     plan.full = true;
-    runtime.retryFull = false;
+    plan.remount ||= runtime.failed.remount;
+    runtime.failed = null;
   }
-  if (runtime.running?.pending) {
+  if (held) {
     cancelCalc(runtime);
+    if (!opened) plan.after.unshift(...held.plan.after);
     // Slots and axes may have been prepared by the interrupted pass. Rebuild for the latest
     // input even if the new edit alone would only need styling or a transform.
-    plan.full = true;
+    plan.full = plan.resumed = true;
   }
   return new Promise<Chart>((resolve, reject) => {
     runtime.waiters.push({ resolve, reject });
@@ -69,25 +71,28 @@ export function drain(runtime: ChartState): void {
     return;
   }
   const plan = runtime.plan;
-  const before = runtime.before;
   const waiters = runtime.waiters;
   runtime.plan = null;
-  runtime.before = undefined;
   runtime.waiters = [];
   if (runtime.destroyed || !plan) {
     for (const w of waiters) w.resolve(runtime.chart);
     return;
   }
-  const running = { controller: new AbortController(), waiters, pending: false };
+  const running: RunningPass = {
+    controller: new AbortController(),
+    waiters,
+    plan,
+    pending: false,
+  };
   runtime.running = running;
   const failed = (error: unknown): void => {
     if (runtime.running !== running) return;
     runtime.running = null;
     // Strict mode rejected the figure, which happens before the run applies anything (nothing
     // else throws a `ValidationError`): the batch's edits are taken back.
-    if (error instanceof ValidationError) restore(runtime, plan, before);
+    if (error instanceof ValidationError) restore(runtime, plan);
     else {
-      runtime.retryFull = true;
+      runtime.failed = plan;
       // Earlier traces may have finished calc but not reached plot when a later trace failed.
       // None of that partial batch is a committed frame; all slots must retry together.
       for (const slot of runtime.traces) if (slot) slot.hasCalc = false;
@@ -124,6 +129,8 @@ export function cancelCalc(runtime: ChartState): void {
   running.controller.abort();
   if (runtime.destroyed) {
     for (const w of running.waiters) w.resolve(runtime.chart);
+    // Updates queued behind this pass have no run of their own scheduled: settle them too.
+    queueDrain(runtime);
   } else runtime.waiters.push(...running.waiters);
 }
 
@@ -150,18 +157,23 @@ export function checkpoint(runtime: ChartState): Checkpoint {
 }
 
 /**
- * Return to `before`, where the chart was when the rejected `plan` was opened: the figure as it
+ * Return to `plan.before`, where the chart was when the rejected plan was opened: the figure as it
  * was, and the trace slots where they were. What the plan held besides its edits is done after
  * all: traces it had removed lost their views when they were removed and are drawn again, and a
  * resize or a font change batched with it still happens.
  */
-export function restore(runtime: ChartState, plan: Plan, before: Checkpoint | undefined): void {
+export function restore(runtime: ChartState, plan: Plan): void {
+  const { before, structural, resize, fonts, resumed } = plan;
   if (!before) return;
   runtime.figure = before.figure;
+  // Slots an interrupted pass made for its own edits may have drawn already.
+  for (const slot of runtime.traces)
+    if (slot && !before.traces.includes(slot)) disposeView(runtime, slot);
   runtime.traces = before.traces;
-  const { structural, resize, fonts } = plan;
-  if (runtime.destroyed || !(structural || resize || fonts)) return;
+  if (runtime.destroyed || !(structural || resize || fonts || resumed)) return;
   schedule(runtime, (next) => {
+    // The interrupted pass may have mounted the config taken back, too.
+    if (resumed) next.full = next.remount = true;
     next.structural = structural;
     next.resize = resize;
     next.fonts = fonts;

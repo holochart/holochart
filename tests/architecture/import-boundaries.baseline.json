@@ -204,7 +204,7 @@
       "./breaks.ts",
       "./registry.ts"
     ],
-    "packages/holochart/src/bundle-2d.ts": ["./exports-core.ts"],
+    "packages/holochart/src/bundle-2d.ts": ["./exports-basic.ts", "./exports-core.ts"],
     "packages/render/src/colorscale/index.ts": ["./lut.ts", "./interpolate.ts"],
     "packages/render/src/core/index.ts": [
       "./emitter.ts",

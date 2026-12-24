@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  compareVersionsDesc,
   mergeChangelogs,
   parseChangelog,
   parseChangeset,
@@ -8,6 +7,7 @@ import {
   renderChangelog,
   renderMigrations,
 } from '../../apps/docs/scripts/gen-changelog.ts';
+import { compareVersionsDesc } from '../../apps/docs/.vitepress/versions.ts';
 
 /** A package changelog as `changeset version` writes it (`@changesets/changelog-git`). */
 const CORE_CHANGELOG = `# @mk7s/holochart-core

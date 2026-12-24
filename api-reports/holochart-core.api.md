@@ -1491,7 +1491,6 @@ const gridSchema: ObjectNode<{
 
 // @internal
 export interface GuiEdit {
-    gui: unknown;
     readonly preGui: unknown;
 }
 
@@ -3068,7 +3067,7 @@ export function rawRange(breaks: BreakMap, range: readonly [number, number]): [n
 export function rawScale(scale: Scale): Scale;
 
 // @internal
-export function recordGuiEdit(state: UiState, target: GuiTarget, path: string, preGuiValue: unknown, guiValue: unknown): void;
+export function recordGuiEdit(state: UiState, target: GuiTarget, path: string, preGuiValue: unknown): void;
 
 // @public
 export type ReducedMotion = 'auto' | boolean;

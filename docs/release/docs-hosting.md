@@ -57,7 +57,8 @@ browser ── https://mk7s.dev/holochart/guide/ ──► proxy on mk7s.dev (Wo
 branch in this repository use `docs-preview` and a separate `pr-<number>` Pages branch.
 
 The deploy job is **skipped** until the repository variable `DOCS_DEPLOY_ENABLED` is `true`
-(maintainer setup, step 5). Delete the variable, or set anything else, to pause deploys.
+(maintainer setup, step 5). Set anything else to pause deploys; the daily check below then reports
+the site as soon as it falls behind. Delete the variable to stop both.
 
 1. Fails before building if `CLOUDFLARE_API_TOKEN` or `CLOUDFLARE_ACCOUNT_ID` is missing.
 2. Builds the packages and `pnpm --filter @mk7s/holochart-docs build`.
@@ -67,6 +68,17 @@ The deploy job is **skipped** until the repository variable `DOCS_DEPLOY_ENABLED
    (the proxy strips that header on mk7s.dev).
 4. Deploys with `cloudflare/wrangler-action` to the Pages project `holochart-docs` (override with
    `CLOUDFLARE_PAGES_PROJECT`). PR previews carry `noindex` and the deployment job links to them.
+
+After a production deploy, the workflow checks the live site
+([`live-check.ts`](../../apps/docs/scripts/live-check.ts)): the commit in `version.json`, the home
+page and its script, a chart page, `llms.txt`, a figure schema, a gallery thumbnail, the shared
+viewer and a missing page. [`docs-live.yml`](../../.github/workflows/docs-live.yml) repeats it once
+a day and allows the site to be three hours behind `main`. A failed deploy or check opens the issue
+"Docs site nightly failures", or adds a comment to it. To run the check by hand:
+
+```sh
+pnpm --filter @mk7s/holochart-docs check:live
+```
 
 The CI `docs build` job (ci.yml) still builds the site on every PR. Forks and Dependabot PRs do
 not run the credentialed preview deploy.
@@ -129,7 +141,11 @@ Use one, not both.
    curl -sI https://mk7s.dev/holochart/ | grep -iE '^(HTTP|x-robots)'  # 200, no X-Robots-Tag
    curl -sI https://holochart-docs.pages.dev/holochart/ | grep -i x-robots  # noindex
    ```
-   Then click through a few pages and check that assets load from `/holochart/assets/…`.
+   Then click through a few pages and check that content-addressed assets load from
+   `/holochart/assets/…` with `Cache-Control: public, max-age=31536000, immutable`.
+   For a Pages-only sharing preview, use `deploy/sharing/check-static.mjs --preview` to
+   check the viewer's versioned scripts and their CORS headers. Revalidating HTML and
+   the viewer's version pointer should not get immutable caching.
 
 ## Notes
 

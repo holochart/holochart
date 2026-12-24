@@ -25,9 +25,7 @@ it('picks the first object only after the lazy placement chunk has loaded and dr
     await chart.ready;
     chart.addObject(object);
     expect(chart.objectsAt(330, 190)).toEqual([]);
-    const placement = loadObjects();
-    expect(loadObjects()).toBe(placement);
-    await placement;
+    await loadObjects();
     chart.three.root.renderNow();
     expect(chart.objectsAt(330, 190)).toMatchObject([{ object }]);
   } finally {

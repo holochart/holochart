@@ -1,0 +1,50 @@
+name: Docs site check (daily)
+
+# Looks at https://mk7s.dev/holochart/ once a day, because a deploy that is skipped or fails leaves
+# the old copy up without anyone noticing. docs.yml runs the same check right after each deploy.
+#
+# The site may lack commits that are up to three hours old: a deploy can be running. Nothing runs
+# until the repository variable DOCS_DEPLOY_ENABLED exists. Setting it to anything but `true` pauses
+# the deploys, not this check, so a pause that lasts gets reported too; delete it to stop both.
+# What is checked: apps/docs/scripts/live-check.ts. Setup: docs/release/docs-hosting.md.
+
+on:
+  schedule:
+    - cron: '23 6 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: docs-live-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: check the live site
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.DOCS_DEPLOY_ENABLED != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # The history says how long the site has been behind.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Check the pages and the commit they were built from
+        run: node apps/docs/scripts/live-check.ts --commit "$GITHUB_SHA" --behind 3 --wait 120
+
+  report-failure:
+    needs: [check]
+    if: ${{ failure() && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    permissions:
+      issues: write
+    uses: ./.github/workflows/nightly-failure.yml
+    with:
+      suite: Docs site

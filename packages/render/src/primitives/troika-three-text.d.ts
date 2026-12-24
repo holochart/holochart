@@ -93,6 +93,9 @@ declare module 'troika-three-text' {
   /** Must be called before the first font request; later calls are ignored with a warning. */
   export function configureTextBuilder(config: TroikaTextBuilderConfig): void;
 
+  /** From the workspace Troika patch: use these bytes for text whose `font` is `url`. */
+  export function addFont(url: string, data: ArrayBuffer): void;
+
   export function preloadFont(
     options: { font?: string | null; characters?: string | string[]; sdfGlyphSize?: number },
     callback: (info: TroikaTextRenderInfo | null, error?: unknown) => void,

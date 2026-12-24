@@ -220,6 +220,28 @@ test('move the legend with a pointer drag and keyboard nudges', async ({ page })
     .toEqual([0.184, 0.725]);
 });
 
+test('a legend with automatic anchors lands where it is dropped', async ({ page }) => {
+  await relayout(page, {
+    'legend.x': 0.05,
+    'legend.y': 0.95,
+    'legend.xanchor': 'auto',
+    'legend.yanchor': 'auto',
+  });
+  await configure(page, { edits: { legendPosition: true } });
+  const target = page.getByRole('button', { name: 'Move legend', exact: true });
+  await expect(target).toHaveCount(1);
+  const before = (await target.boundingBox())!;
+  const from = { x: before.x + before.width / 2, y: before.y + before.height / 2 };
+  // From the top left third of the plot area to its bottom third.
+  await dragBetween(page, from, { x: from.x + 20, y: from.y + 170 });
+  await expect
+    .poll(async () => {
+      const after = (await target.boundingBox())!;
+      return [Math.round(after.x - before.x), Math.round(after.y - before.y)];
+    })
+    .toEqual([20, 170]);
+});
+
 test('drag a shared colorbar and move it with the arrow keys', async ({ page }) => {
   await page.evaluate(async () => {
     const { chart } = (window as unknown as { __interaction: { chart: Chart } }).__interaction;

@@ -51,6 +51,7 @@ import {
 import { fallbackText, onFontsChanged, describe } from './pipeline/description.ts';
 import type { ChartInsights } from './a11y/insights.ts';
 import { schedule, cancelCalc } from './pipeline/scheduler.ts';
+import { settle } from './pipeline/settle.ts';
 import type { ToImageOptions, DownloadImageOptions } from './export/types.ts';
 import { captureExport } from './pipeline/export-snapshot.ts';
 import {
@@ -128,7 +129,8 @@ import { animateCameraChart } from './pipeline/animation.ts';
  * scheduled meanwhile (automargin after measuring labels) have run as well (up to 8 follow-ups).
  * Without pending calc or text this is the same frame the update drew. A newer update aborts
  * suspended calc through `CalcContext.signal`; late results are discarded. Callers of the
- * interrupted update (including `ready`) follow the newest draw, or its failure. Destruction
+ * interrupted update (including `ready`) follow the newest draw, or its failure; its events and
+ * config change go with that draw, and a strict-mode rejection takes both back. Destruction
  * aborts pending calc and resolves its callers without drawing. Export has its own calc and
  * waits for that offscreen chart's `ready` before reading pixels.
  *
@@ -561,10 +563,10 @@ export class Chart {
   restyle(
     update: AttributeUpdate,
     traces?: TraceIndices,
-    options: { gui?: boolean } = {},
+    options?: { gui?: boolean },
   ): Promise<Chart> {
     return schedule(this.#state, (plan) => {
-      if (options.gui) recordTraceGui(this.#state, update, traces);
+      if (options?.gui) recordTraceGui(this.#state, update, traces);
       restyleInto(this.#state, plan, update, traces);
     });
   }
@@ -573,27 +575,32 @@ export class Chart {
    * Change layout attributes by attribute string (Plotly `relayout`), e.g. `'xaxis.range[0]'`.
    * `gui: true` marks it as a user interaction (zoom, modebar), which `uirevision` preserves.
    */
-  relayout(update: LayoutUpdate, options: { gui?: boolean } = {}): Promise<Chart> {
+  relayout(update: LayoutUpdate, options?: { gui?: boolean }): Promise<Chart> {
     return schedule(this.#state, (plan) => {
-      if (options.gui) recordLayoutGui(this.#state, update);
-      if (options.gui && Object.keys(update).some((k) => SELECTION_EDIT_PATH.test(k))) {
+      if (options?.gui) recordLayoutGui(this.#state, update);
+      if (options?.gui && Object.keys(update).some((k) => SELECTION_EDIT_PATH.test(k))) {
         plan.selectionsEdited = true;
       }
       relayoutInto(this.#state, plan, update);
     });
   }
 
-  /** `restyle` and `relayout` in one update (Plotly's `update`). */
+  /** `restyle` and `relayout` in one update (Plotly's `update`), with their `gui` option. */
   updateAttributes(
     traceUpdate: AttributeUpdate,
     layoutUpdate: LayoutUpdate,
     traces?: TraceIndices,
+    options?: { gui?: boolean },
   ): Promise<Chart> {
     return schedule(this.#state, (plan) => {
       // Both halves are worked out before either is applied: a bad path in one applies neither.
       const indices = traceIndicesOf(this.#state, traces, 'restyle');
       const traceEdits = prepareTraces(this.#state, distributeRestyle(traceUpdate, indices));
       const layoutEdit = prepareLayout(this.#state, layoutUpdate);
+      if (options?.gui) {
+        recordTraceGui(this.#state, traceUpdate, indices);
+        recordLayoutGui(this.#state, layoutUpdate);
+      }
       commitRestyle(this.#state, plan, traceEdits, traceUpdate, indices);
       commitLayout(this.#state, plan, layoutEdit);
       plan.after.push(() =>
@@ -622,7 +629,9 @@ export class Chart {
       return withAnimation(this.#state, (a) => a.react(figure));
     }
     const apply = reactPlan(this.#state, figure, true);
-    return apply ? schedule(this.#state, apply) : Promise.resolve(this);
+    if (apply) return schedule(this.#state, apply);
+    // Nothing to change, but the figure may still be drawing.
+    return new Promise((resolve, reject) => settle(this.#state, [{ resolve, reject }]));
   }
 
   /** Add traces (at the end, or at `newIndices` in the final order, like Plotly). */
@@ -764,7 +773,6 @@ export function createChart(el: HTMLElement, figure?: FigureInput, options?: Cha
 
 export type { Plan } from './pipeline/types.ts';
 export { STACK_GROUPS } from './pipeline/calc.ts';
-export { figureExportSource } from './pipeline/export-source.ts';
 
 /** @internal Read the runtime state for image export or an explicit stream summary refresh. */
 export function exportChartState(chart: Chart): ChartState | undefined {

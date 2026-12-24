@@ -52,6 +52,20 @@ describe('settling update promises', () => {
     },
   );
 
+  it('still waits for the other text when one download fails', async () => {
+    const { state } = pipeline();
+    const [failed, text] = [deferred(), deferred()];
+    const primitives = new Set([{ ready: failed.promise }, { ready: text.promise }]);
+    state.traces = [{ primitives } as unknown as TraceSlot];
+    const w = waiter();
+    settle(state, [w]);
+    failed.reject(new Error('offline'));
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(w.resolve).not.toHaveBeenCalled();
+    text.resolve(undefined);
+    await vi.waitFor(() => expect(w.resolve).toHaveBeenCalledOnce());
+  });
+
   it('waits for fresh typesetting after earlier text settles, without waiting twice on old text', async () => {
     const { state, chart } = pipeline();
     const first = deferred();
@@ -157,7 +171,12 @@ describe('text settling across pending calc', () => {
     state.traces = [{ primitives: new Set([{ ready: text.promise }]) } as unknown as TraceSlot];
     const w = waiter();
     settle(state, [w]);
-    const running = { controller: new AbortController(), waiters: [] as Waiter[], pending: true };
+    const running = {
+      controller: new AbortController(),
+      waiters: [] as Waiter[],
+      plan: emptyPlan(),
+      pending: true,
+    };
     state.running = running;
     text.resolve();
     await text.promise;

@@ -56,7 +56,8 @@ createChart(document.getElementById('chart')!, {
 A figure with a `scattergeo` or `choropleth` trace, or a `layout.geo`, on a chart without the
 package is drawn without them, and the console warning names the import that is missing.
 
-The script-tag build has no maps yet.
+With a [script tag](/getting-started/installation#use-a-script-tag), load
+`holochart-geo.iife.min.js` after `holochart.iife.min.js`, from the same version.
 
 ## The geo subplot
 

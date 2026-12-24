@@ -63,7 +63,13 @@ vi.mock('../../packages/render/node_modules/troika-three-text', async () => {
       callback?.();
     }
   }
-  return { Text, BatchedText, configureTextBuilder: () => {}, preloadFont: () => {} };
+  return {
+    Text,
+    BatchedText,
+    addFont: () => {},
+    configureTextBuilder: () => {},
+    preloadFont: () => {},
+  };
 });
 
 const FONT = { family: 'sans-serif', size: 12 };
@@ -179,6 +185,10 @@ async function draw(figure: {
   return chart;
 }
 
+/** The full font face, which these scripts need, loads after the first frame and redraws. */
+const drawn = (text: string): Promise<void> =>
+  vi.waitFor(() => expect(typeset, text).toContain(text), 5000);
+
 const MONTHS = [0, 2, 4, 6, 8, 10].map((month) => Date.UTC(2024, month, 1));
 
 describe('a figure with right-to-left labels', () => {
@@ -211,13 +221,13 @@ describe('a figure with right-to-left labels', () => {
 
     // The text engine got every label in logical order, as written: bidi is its job.
     for (const text of [own.title, own.mixed, other.title, own.plain, other.mixed, own.vowelled]) {
-      expect(typeset, text).toContain(text);
+      await drawn(text);
     }
-    expect(typeset).toContain(other.vowelled);
+    await drawn(other.vowelled);
     // Month names come from the locale (plotly.js's `ar` and `he` formats).
     const january = locale.format?.months?.[0];
     expect(january).toMatch(/[\u0590-\u06ff]/);
-    expect(typeset).toContain(january);
+    await drawn(january!);
     for (const text of typeset) expect(text).not.toMatch(/[‪-‮⁦-⁩]/);
 
     // The layout that measured them is sound: a plot area inside the figure.
@@ -246,8 +256,8 @@ describe('a figure with right-to-left labels', () => {
       config: { locale: 'ar' },
     });
     await componentsReady(c);
-    expect(typeset).toContain(ARABIC.title);
-    expect(typeset).toContain(HEBREW.plain);
+    await drawn(ARABIC.title);
+    await drawn(HEBREW.plain);
     expect((await c.describe())?.axes.join(' ')).toContain(ARABIC.plain);
   });
 });

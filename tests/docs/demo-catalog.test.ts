@@ -115,3 +115,17 @@ describe('curated complete demo reports and reusable starters', () => {
     );
   });
 });
+
+describe('demo data dates (backlog-docs.md FRESH-4)', () => {
+  it('shows above the title of every report from when its data is', () => {
+    const undated = entries
+      .filter((entry) => entry.dataMode === 'bundled')
+      .filter((entry) => {
+        const page = readFileSync(path.join(docsRoot, `${entry.route.slice(1)}.md`), 'utf8');
+        const line = /<p class="hc-eyebrow">(.*?)<\/p>/s.exec(page)?.[1] ?? '';
+        // A year, or a date taken from the data.
+        return !/\b(19|20)\d\d\b|\{\{ (RETRIEVED|fmtDate|fmtDay)\b/.test(line);
+      });
+    expect(undated.map((entry) => entry.slug)).toEqual([]);
+  });
+});

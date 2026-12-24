@@ -1,5 +1,6 @@
 import { isArrayLike, supplyDefaults, type AnyFigure } from '@mk7s/holochart-core';
-import { describeChart, traceInsights, type DescribeInput } from './a11y/describe.ts';
+import { describeChart, type DescribeInput } from './a11y/describe.ts';
+import { traceInsights } from './a11y/trace-insights.ts';
 import { loadChartSummary, loadTraceFacts } from './a11y/features.ts';
 import { a11yParts } from './a11y/lazy.ts';
 import { traceNameText } from './a11y/text.ts';

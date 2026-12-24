@@ -2,6 +2,7 @@
 title: Decision tree
 description: Show a tree of questions and the paths between them as cards, colored by how far each branch has got.
 status: complete
+since: 0.1.0-alpha.1
 chart: decisiontree
 ---
 

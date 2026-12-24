@@ -38,7 +38,7 @@ export function legendEditFields(
       commit: (text) =>
         fireAndForget(
           entry
-            ? chart.restyle({ name: text }, [entry.index])
+            ? chart.restyle({ name: text }, [entry.index], { gui: true })
             : chart.relayout({ [`${id}.title.text`]: text }, { gui: true }),
         ),
     });
@@ -50,7 +50,7 @@ export function legendEditFields(
       box,
       drag: true,
       move: (dx, dy) => {
-        const { x, y } = shiftedAnchor(legend, ctx, dx, dy);
+        const { x, y } = shiftedAnchor(legend, ctx, dx, dy, box);
         return chart.relayout(
           {
             [`${id}.x`]: Math.max(-2, Math.min(3, x)),

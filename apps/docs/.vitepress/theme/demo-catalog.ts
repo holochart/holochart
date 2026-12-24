@@ -90,7 +90,7 @@ export const demoChoices: readonly DemoChoice[] = [
     previewId: 'demos/close-races-2026/closest-ladder',
     previewKind: 'report',
     dataMode: 'bundled',
-    dataLabel: 'Polling + ratings snapshot',
+    dataLabel: 'Archive: polls before the 2026 vote',
     provenance:
       'Published polling averages, individual polls, Cook/Sabato/Inside Elections ratings, FEC filings and past results, retrieved October 28, 2026. Simulations are labeled illustrations, not forecasts.',
     sourcePath: 'examples/demos/close-races-2026/data/SOURCES.md',
@@ -105,7 +105,7 @@ export const demoChoices: readonly DemoChoice[] = [
     previewId: 'demos/election-2026/house-map',
     previewKind: 'report',
     dataMode: 'bundled',
-    dataLabel: 'Official snapshots + explicit scenarios',
+    dataLabel: 'Archive: official records before the vote',
     provenance:
       'Census, FEC and congressional records, retrieved October 28, 2026; historical results and hypothetical scenarios are labeled separately. No forecasts.',
     sourcePath: 'examples/demos/election-2026/data/SOURCES.md',

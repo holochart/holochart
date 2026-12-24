@@ -3,7 +3,7 @@ import { labelBounds, type LabelItem } from '../axes/geometry.ts';
 import { ensureStyle, shieldEvents } from './dom.ts';
 import { measureStyled, oracleMeasure } from './text.ts';
 
-export { annotationEditFields } from '../annotations/edit.ts';
+export { annotationEditFields, moveAnnotation } from '../annotations/edit.ts';
 export { axisEditFields } from '../axes/edit.ts';
 export { colorbarEditFields } from '../colorbar/edit.ts';
 export { legendEditFields } from '../legend/edit.ts';
@@ -43,12 +43,16 @@ interface EditTarget {
 
 const CSS =
   '.hc-text-editor{position:absolute;inset:0;z-index:4;pointer-events:none}' +
-  '.hc-text-edit{position:absolute;box-sizing:border-box;padding:0;border:0;background:none}' +
+  '.hc-text-editor *{position:absolute;box-sizing:border-box}' +
+  '.hc-text-edit{padding:0;border:0;background:none}' +
   '.hc-text-edit:focus-visible{outline:2px solid Highlight;outline-offset:1px}' +
-  '.hc-text-edit-input{position:absolute;box-sizing:border-box;min-height:26px;' +
+  '.hc-text-edit-input{min-height:26px;' +
   'padding:2px 5px;border:1px solid currentColor;background:Canvas;color:CanvasText;' +
   'font:inherit;pointer-events:auto;resize:vertical}' +
-  '.hc-move-preview{position:absolute;box-sizing:border-box;border:2px dashed Highlight}';
+  '.hc-move-preview{border:2px dashed Highlight}';
+
+/** The keys that move a target, as `aria-keyshortcuts`: left, right, up, down. */
+const ARROWS = 'ArrowLeft ArrowRight ArrowUp ArrowDown';
 
 /** Editing controls for components drawn on the canvas. */
 export class EditControls {
@@ -83,17 +87,12 @@ export class EditControls {
         target = { field, button, bounds };
         this.#targets.set(field.key, target);
       }
-      if (
-        this.#active?.target === target &&
-        ('label' in field ? field.value : undefined) !==
-          ('label' in target.field ? target.field.value : undefined)
-      )
+      if (this.#active?.target === target && textOf(field) !== textOf(target.field))
         this.#close(false);
       target.field = field;
       target.bounds = bounds;
       target.button.setAttribute('aria-label', field.name);
-      if ('move' in field)
-        target.button.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight ArrowUp ArrowDown');
+      if ('move' in field) target.button.setAttribute('aria-keyshortcuts', ARROWS);
       place(target.button, bounds);
     }
     for (const key of gone) {
@@ -112,13 +111,6 @@ export class EditControls {
       if (eligible && inside(bounds, x, y)) return key;
     }
     return undefined;
-  }
-
-  #openAt(x: number, y: number): boolean {
-    const key = this.keyAt(x, y);
-    if (key === undefined) return false;
-    this.#open(key);
-    return true;
   }
 
   dispose(): void {
@@ -161,10 +153,10 @@ export class EditControls {
     const viewWidth = this.#root.clientWidth;
     const { left, top, width } = active.target.bounds;
     const inputWidth = Math.min(viewWidth, Math.max(120, width));
-    Object.assign(active.input.style, {
-      left: `${Math.max(0, Math.min(left, viewWidth - inputWidth))}px`,
-      top: `${Math.max(0, top)}px`,
-      width: `${inputWidth}px`,
+    place(active.input, {
+      left: clamp(left, 0, viewWidth - inputWidth),
+      top: Math.max(0, top),
+      width: inputWidth,
     });
   }
 
@@ -181,10 +173,14 @@ export class EditControls {
   handlePointer(event: ComponentPointerEvent): boolean {
     const drag = this.#drag;
     if (!drag) {
-      if (event.type === 'dblclick') return this.#openAt(event.x, event.y);
-      if (event.type !== 'down' && event.type !== 'move') return false;
-      const key = this.keyAt(event.x, event.y, 'drag');
+      const open = event.type === 'dblclick';
+      if (!open && event.type !== 'down' && event.type !== 'move') return false;
+      const key = this.keyAt(event.x, event.y, open ? 'text' : 'drag');
       if (key === undefined) return false;
+      if (open) {
+        this.#open(key);
+        return true;
+      }
       event.cursor = 'move';
       if (event.type === 'down' && event.button === 0) {
         this.#drag = { key, x: event.x, y: event.y };
@@ -241,12 +237,12 @@ export class EditControls {
     const field = this.#targets.get(key)?.field;
     if (!field || !('move' in field)) return;
     const step = event.shiftKey ? 10 : 1;
-    const dx = event.key === 'ArrowLeft' ? -step : event.key === 'ArrowRight' ? step : 0;
-    const dy = event.key === 'ArrowUp' ? -step : event.key === 'ArrowDown' ? step : 0;
-    if (!dx && !dy) return;
+    const arrow = ARROWS.split(' ').indexOf(event.key);
+    if (arrow < 0) return;
     event.preventDefault();
     event.stopPropagation();
-    this.#move(key, dx, dy);
+    const d = arrow % 2 ? step : -step;
+    this.#move(key, arrow < 2 ? d : 0, arrow < 2 ? 0 : d);
   }
 
   #move(key: string, dx: number, dy: number): void {
@@ -257,6 +253,10 @@ export class EditControls {
       })
       .catch(() => undefined);
   }
+}
+
+function textOf(field: EditableField): string | undefined {
+  return 'label' in field ? field.value : undefined;
 }
 
 function textBounds(label: LabelItem): EditBox {
@@ -270,13 +270,8 @@ function textBounds(label: LabelItem): EditBox {
   };
 }
 
-function place(element: HTMLElement, { left, top, width, height }: EditBox): void {
-  Object.assign(element.style, {
-    left: `${left}px`,
-    top: `${top}px`,
-    width: `${width}px`,
-    height: `${height}px`,
-  });
+function place(element: HTMLElement, box: Partial<EditBox>): void {
+  for (const [side, px] of Object.entries(box)) element.style.setProperty(side, `${px}px`);
 }
 
 function inside({ left, top, width, height }: EditBox, x: number, y: number): boolean {

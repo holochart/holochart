@@ -7,6 +7,12 @@ import {
   SharedRenderer,
   type SharedClient,
 } from './shared-renderer.ts';
+import {
+  ContextBudgetError,
+  contextBudget,
+  MAX_WEBGL_CONTEXTS,
+  reserveWebGLContext,
+} from './context-budget.ts';
 
 /** The part of a `WebGLRenderer` a shared renderer drives; no WebGL involved. */
 function createFakeRenderer() {
@@ -211,5 +217,28 @@ describe('acquireSharedRenderer', () => {
     const next = acquireSharedRenderer({ antialias: true }, factory);
     expect(next).not.toBe(smooth);
     expect(factory).toHaveBeenCalledTimes(4);
+  });
+
+  it('draws through a live renderer with other attributes when the context budget is spent', () => {
+    const made: ReturnType<typeof createFakeRenderer>[] = [];
+    const factory = () => {
+      const fake = createFakeRenderer();
+      made.push(fake);
+      return Object.assign(fake.three, { isWebGLRenderer: true });
+    };
+    const maps = Array.from({ length: MAX_WEBGL_CONTEXTS - 1 }, () => reserveWebGLContext('map'));
+    const smooth = acquireSharedRenderer({ antialias: true }, factory);
+    const user = client(10, 10, 1);
+    smooth.add(user);
+    try {
+      expect(acquireSharedRenderer({ antialias: false }, factory)).toBe(smooth);
+      expect(made).toHaveLength(1);
+      // Another factory has no renderer to lend.
+      expect(() => acquireSharedRenderer({}, () => factory())).toThrow(ContextBudgetError);
+    } finally {
+      smooth.remove(user);
+      for (const release of maps) release();
+    }
+    expect(contextBudget().total).toBe(0);
   });
 });

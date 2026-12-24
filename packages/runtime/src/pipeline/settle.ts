@@ -16,7 +16,7 @@ export function settle(runtime: ChartState, waiters: Waiter[], seen?: Set<Promis
   if (waiters.length === 0) return;
   // Earlier text may finish while a newer calc is suspended. Its callers follow that draw,
   // including failure or another interruption, instead of resolving against prepared axes.
-  if (!runtime.destroyed && runtime.running?.pending) {
+  if (!runtime.destroyed && runtime.running) {
     runtime.running.waiters.push(...waiters);
     return;
   }
@@ -41,8 +41,8 @@ export function settle(runtime: ChartState, waiters: Waiter[], seen?: Set<Promis
   if (text.length > 0) {
     const next = new Set(seen);
     for (const p of text) next.add(p);
-    const again = (): void => settle(runtime, waiters, next);
-    Promise.all(text).then(again, again);
+    // All of them: a failed one must not end the wait for the others.
+    void Promise.allSettled(text).then(() => settle(runtime, waiters, next));
     return;
   }
   if (!runtime.destroyed) runtime.root?.flush();

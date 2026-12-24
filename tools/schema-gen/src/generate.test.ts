@@ -15,11 +15,21 @@ describe('generated files', async () => {
   const files = await generateAll();
 
   it('produces core, trace package and full bundle types, and plot-schema.json', () => {
-    expect(Object.keys(files).sort()).toEqual([
+    const entries = Object.keys(files).filter((file) =>
+      file.startsWith('packages/holochart/src/generated/entries/'),
+    );
+    expect(entries).toContain('packages/holochart/src/generated/entries/scatter.ts');
+    expect(
+      Object.keys(files)
+        .filter((file) => !entries.includes(file))
+        .sort(),
+    ).toEqual([
       'packages/core/src/generated/config.ts',
       'packages/core/src/generated/layout.ts',
       'packages/core/src/generated/plot-schema.json',
       'packages/core/src/generated/trace-attributes.ts',
+      'packages/holochart/package.json',
+      'packages/holochart/src/generated/entries.json',
       'packages/holochart/src/generated/figure.ts',
       'packages/traces-3d/src/generated/traces.ts',
       'packages/traces-basic/src/generated/traces.ts',

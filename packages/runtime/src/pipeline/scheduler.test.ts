@@ -87,7 +87,6 @@ describe('pipeline scheduler', () => {
     ).rejects.toThrow('bad path');
     expect(state.figure).toEqual(before);
     expect(state.plan).toBeNull();
-    expect(state.before).toBeUndefined();
     expect(state.scheduled).toBe(false);
     expect(run).not.toHaveBeenCalled();
   });
@@ -123,10 +122,9 @@ describe('pipeline scheduler', () => {
 
   it('preserves resize and font work after rolling back rejected edits', async () => {
     const { state } = pipeline();
-    const before = checkpoint(state);
-    const plan = emptyPlan();
+    const plan = { ...emptyPlan(), before: checkpoint(state) };
     plan.resize = plan.fonts = true;
-    restore(state, plan, before);
+    restore(state, plan);
     expect(state.plan).toMatchObject({ resize: true, fonts: true, layout: new Set(['layout']) });
     await schedule(state, () => undefined);
     expect(run).toHaveBeenCalledOnce();
@@ -172,7 +170,7 @@ describe('pipeline scheduler', () => {
     state.destroyed = true;
     expect(await first).toBe(chart);
     await expect(schedule(state, () => undefined)).rejects.toThrow('destroyed');
-    restore(state, emptyPlan(), undefined);
+    restore(state, emptyPlan());
     drain(state);
     expect(run).not.toHaveBeenCalled();
   });

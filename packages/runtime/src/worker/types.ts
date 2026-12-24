@@ -33,6 +33,8 @@ export interface CalcWorkerLike<Message = unknown> {
   terminate(): void;
   onmessage: ((event: { readonly data: unknown }) => void) | null;
   onerror: ((event: unknown) => void) | null;
+  /** A message arrived that could not be deserialized. */
+  onmessageerror?: ((event: unknown) => void) | null;
 }
 
 /** Main-thread handler of the same protocol. Algorithms must yield between bounded slices. @experimental */

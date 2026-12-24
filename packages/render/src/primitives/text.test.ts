@@ -133,6 +133,7 @@ async function mockTroika(troika: MockState) {
   return {
     Text,
     BatchedText,
+    addFont: (url: string) => troika.log.push(`font ${url}`),
     configureTextBuilder: (config: object) => troika.log.push(`config ${JSON.stringify(config)}`),
     preloadFont: (_options: object, callback: () => void) => {
       if (!troika.stuck) callback();
@@ -365,6 +366,19 @@ describe('TextPrimitive: lazy text engine (E21.5)', () => {
       /could not be typeset.*Content Security Policy/,
     );
     expect(warn.mock.calls[0]?.[1]).toEqual(new Error('font blocked'));
+  });
+
+  it('draws the other labels when one could not be typeset', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    troika.syncError = new Error('font blocked');
+    open();
+    const ctx = context();
+    const primitive = mod.createTextPrimitive(ctx, { labels: labels('a', 'b') });
+    await vi.waitFor(() => expect(troika.syncs).toHaveLength(1));
+    ctx.invalidations = 0;
+    finishSyncs();
+    await primitive.ready;
+    await vi.waitFor(() => expect(ctx.invalidations).toBeGreaterThan(0));
   });
 
   it('preloadTextFont and preloadTextEngine load the engine', async () => {

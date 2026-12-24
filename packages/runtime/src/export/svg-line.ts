@@ -8,7 +8,7 @@ import {
 } from '@mk7s/holochart-render';
 import { computeSegmentFrame, dashDistance } from '@mk7s/holochart-render/line-geometry';
 import { lineProject, svgLineShape, type LineProject } from './svg-line-shape.ts';
-import { n, paint, rgb, unit } from './svg-paint.ts';
+import { gradientStop, n, paint } from './svg-paint.ts';
 
 export interface SvgLinePoint {
   xy: [number, number];
@@ -99,10 +99,8 @@ function linePaint(
   if (!gradient) {
     return { definition: '', attribute: (key: string) => paint(key, a, opacity) };
   }
-  const stop = (offset: number, color: number[]): string =>
-    `<stop offset="${offset}" stop-color="${rgb(color)}" stop-opacity="${n(unit(color[3]! * opacity))}"/>`;
   return {
-    definition: `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${n(frame.a[0])}" y1="${n(frame.a[1])}" x2="${n(frame.b[0])}" y2="${n(frame.b[1])}">${stop(0, a)}${stop(1, b)}</linearGradient></defs>`,
+    definition: `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${n(frame.a[0])}" y1="${n(frame.a[1])}" x2="${n(frame.b[0])}" y2="${n(frame.b[1])}">${gradientStop(0, a, opacity)}${gradientStop(1, b, opacity)}</linearGradient></defs>`,
     attribute: (key: string) => `${key}="url(#${id})"`,
   };
 }
