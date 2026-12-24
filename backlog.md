@@ -106,9 +106,9 @@ cd ~/.codex/worktrees && sudo rm -rf docs-modebar-share element-lazy-start full-
 
 ## Epic REVIEW: read the unattended work
 
-No person has read this code. Two agent reviews were started on 2026-12-15 and stopped before they
-reported anything, so **nothing below has been reviewed yet**. CI and tests passing is not a review:
-the same agent wrote the code and its tests.
+No person has read this code. A story below marked "reviewed" was read by an agent on that date;
+the others have not been reviewed yet. CI and tests passing is not a review: the same agent wrote
+the code and its tests.
 
 For every story: trace the code, and confirm each finding with a failing test or a small probe. Fix
 P0 findings in place; add the rest here as stories. **Done when** the story lists what was read,
@@ -190,18 +190,39 @@ literal in shipped code was timed against long repetitive input. **Skipped:** th
 - The MCP server's tools pass no allowed origins.
 - Troika's Unicode fallback download is documented in PRIVACY.md.
 
-### REVIEW-5 — Trace packages and rendering
+### REVIEW-5 — Trace packages and rendering (reviewed 2026-12-24)
 
-**P1 · L · agent** · `packages/traces-*`, `packages/render`
+**Read:** picking (`packages/render/src/picking/`: the point index and its worker and sliced
+builds, the 2D picker, the GPU pass), point density (`traces-basic/src/scatter/density*.ts` and
+its switch in `plot.ts`; `traces-map/src/density-*.ts`, `scattermap-density.ts`), geographic
+marker directions and standoff, line cuts on interrupted projections (`object-seams.ts`), clipping
+to the axes in 3D (`scene/clip.ts`, `clip-view.ts`, `clip-contour.ts`, `scene/pick.ts`), and tile
+maps (`view.ts`, `map-overlay.ts`, `ground-hover.ts`, `selection.ts`, `scattermap.ts`).
+**Skipped:** the statistics, finance, hierarchy and graph traces, the shaders of cone, surface,
+volume and streamtube, the rest of the globe, and a search for tests that can't fail.
+`tests/known-flaky.ts` is empty.
 
-Correct results first: density switching and paging (`d656fc9d`, `848c3ca2`), picking in the worker
-(`384ed70c`), geographic bearings and standoff (`ae199e97`, `1d7b7e52`), interrupted projections
-(`e4603090`), 3D clipping and tile maps.
+**Fixed** (`claude/review-5`), each with a test that failed before:
+
+- After a GPU pick that hit nothing, the next frame of a 3D chart without shadows still drew the
+  old data. The pick set three.js's frame number back, and three.js uploads a geometry once per
+  number.
+- Point density was missing after a lost WebGL context came back: the counts were not redrawn.
+- On a globe, `marker.angleref: 'previous'` hid a visible marker whose previous point was on the
+  far side.
+
+Paged point density (above 16 million points) set the frame number back in the same way. That is
+fixed too, by reasoning only: no test draws that many points.
+
+**Held up well:** the packed index and its fallback when the worker fails, dropping picks made for
+an older view, the density estimate and its two thresholds, marker bearings compared with Plotly's,
+and the clipping, which drawing and picking share.
 
 `share.spec.ts` "the interactive gallery globe restores" failed once in `three (latest)` on
 2026-12-23 (the drag never reached `layout.geo`), then passed 190 local repeats, 130 of them
-under load. Cause unknown. If it fails again, log the pointer and `relayout` events, and look at
-`#commit` in `packages/traces-geo/src/geo/component.ts`, which hides a failed relayout.
+under load. Cause unknown, and reading `#move` and `#commit` in
+`packages/traces-geo/src/geo/component.ts` did not explain it. If it fails again, log the pointer
+and `relayout` events, and look at `#commit`, which hides a failed relayout.
 
 ### REVIEW-6 — Export, CLI, MCP and the custom element
 

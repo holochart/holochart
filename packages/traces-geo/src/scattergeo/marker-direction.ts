@@ -86,7 +86,8 @@ export function markerDirections(
       const origin = project([a, b]);
       if (!origin) continue;
       if (angleref === 'previous' && x) {
-        if (!Number.isFinite(positions.x[i - 1])) {
+        // Only a gap ends a path. A previous point on the far side of a globe still has a bearing.
+        if (!Number.isFinite(lon[i - 1])) {
           x[i] = NaN;
           continue;
         }
