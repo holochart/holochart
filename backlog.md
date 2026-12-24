@@ -334,15 +334,15 @@ Port the rest of `wip/performance-split` story by story (decision 2). SPLIT-1 la
 whose baseline may only shrink) and the per-trace modules. SPLIT-2 made `holochart.iife.min.js` a
 core script with the basic traces (538.5 kB gzipped, from 708.6 kB): it loads the statistics,
 scientific, hierarchy and financial families and Express on demand, `Holochart.preload()` starts
-them early, and `holochart-all.iife.min.js` has everything in one file.
+them early, and `holochart-all.iife.min.js` has everything in one file. Network graphs, `graph3d` and
+tile maps are on-demand scripts too, with MapLibre in `dist/maplibre/`.
 
 ### SPLIT-2 — The rest of the small default script
 
 **P1 · M · agent** · Was: PL-B1, V2-G4
 
-Add graph and tile-map add-ons, which script-tag users can't get today. A line chart loads one
-script of 76% of the original bytes; **done when** it is at most 70% (SPLIT-3's font work should
-cover most of the gap).
+A line chart loads one script of 76% of the original bytes; **done when** it is at most 70%
+(SPLIT-3's font work should cover part of the gap, SPLIT-6 and SPLIT-7 more).
 
 ### SPLIT-3 — Default font without a blocking fetch
 

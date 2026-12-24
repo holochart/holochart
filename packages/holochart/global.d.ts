@@ -21,6 +21,8 @@ import type * as TracesStats from '@mk7s/holochart-traces-stats';
 import type * as TracesSci from '@mk7s/holochart-traces-sci';
 import type * as TracesHier from '@mk7s/holochart-traces-hier';
 import type * as TracesFinance from '@mk7s/holochart-traces-finance';
+import type * as TracesGraph from '@mk7s/holochart-traces-graph';
+import type * as TracesMap from '@mk7s/holochart-traces-map';
 
 /** The public names installed by the companion scripts. */
 type AddOnName = (
@@ -37,7 +39,8 @@ type AddOnName = (
 
 /** `window.Holochart`: the core and the exports of installed companions. */
 export type HolochartGlobal = Omit<typeof Bundle, AddOnName> &
-  Partial<Pick<typeof Bundle, AddOnName>> & {
+  Partial<Pick<typeof Bundle, AddOnName>> &
+  Partial<Omit<typeof TracesGraph & typeof TracesMap, keyof typeof Bundle>> & {
     /** Fetch companions for known trace types or family names without drawing a chart. */
     preload(types: readonly string[]): Promise<void>;
   };

@@ -9,7 +9,8 @@ export function registerMissing(target: ChartRegistry, modules: readonly Registr
 }
 
 /** The chart families the main script loads on demand (`family-loader.ts`). */
-export type ClassicFamily = 'stats' | 'sci' | 'hier' | 'finance' | 'express';
+export type ClassicFamily =
+  'stats' | 'sci' | 'hier' | 'finance' | 'express' | 'graph' | 'graph3d' | 'map';
 
 /**
  * Register a family script's traces, put its exports on the global and tell the main script's

@@ -30,6 +30,8 @@ const CONTENT_TYPES: Record<string, string> = {
   '.otf': 'font/otf',
   '.txt': 'text/plain',
   '.js': 'text/javascript',
+  '.mjs': 'text/javascript',
+  '.css': 'text/css',
 };
 
 /** Throws when a built file is missing. */

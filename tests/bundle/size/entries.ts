@@ -1486,6 +1486,42 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
     file: 'packages/holochart/dist/holochart-express.iife.min.js',
   },
   {
+    id: 'iife-graph',
+    name: '@mk7s/holochart network graph add-on IIFE (on demand)',
+    limit: '109 kB',
+    file: 'packages/holochart/dist/holochart-graph.iife.min.js',
+  },
+  {
+    id: 'iife-graph3d',
+    name: '@mk7s/holochart 3D graph add-on IIFE (on demand)',
+    limit: '39.5 kB',
+    file: 'packages/holochart/dist/holochart-graph3d.iife.min.js',
+  },
+  {
+    id: 'iife-map',
+    name: '@mk7s/holochart tile-map add-on IIFE, without MapLibre (on demand)',
+    limit: '23 kB',
+    file: 'packages/holochart/dist/holochart-map.iife.min.js',
+  },
+  {
+    id: 'iife-map-icons',
+    name: '@mk7s/holochart tile-map Maki icons (on demand)',
+    limit: '58 kB',
+    file: 'packages/holochart/dist/holochart-map-icons.js',
+  },
+  {
+    id: 'iife-maplibre',
+    name: '@mk7s/holochart MapLibre for the tile-map add-on (on demand)',
+    limit: '280 kB',
+    file: 'packages/holochart/dist/maplibre/maplibre-gl.mjs',
+  },
+  {
+    id: 'iife-maplibre-worker',
+    name: '@mk7s/holochart MapLibre worker for the tile-map add-on (on demand)',
+    limit: '150 kB',
+    file: 'packages/holochart/dist/maplibre/maplibre-gl-worker.mjs',
+  },
+  {
     // M6: the 3D add-on of the script-tag build, loaded after the IIFE above: the 3D package and
     // render's 3D chunks (inlined), and native Three.js light and material constructors. Shared
     // Three.js classes, runtime and render come from the main script. Measured 30.9 kB when split
