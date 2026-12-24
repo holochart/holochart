@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { VERSIONED_VIEWER_ASSETS } from '../../scripts/viewer-asset-path.ts';
 
 const repo = fileURLToPath(new URL('../..', import.meta.url));
 const doc = join(repo, 'apps/docs');
@@ -34,7 +35,7 @@ try {
   await symlink(join(doc, 'node_modules'), join(fixture, 'node_modules'));
   for (const page of ['v/index.md', 'playground/index.md', 'guides/sharing-stats.md'])
     await cp(join(doc, page), join(fixture, page));
-  for (const asset of ['embed.js', 'frame.js', 'plotly-frame.js'])
+  for (const asset of ['frame.js', 'plotly-frame.js'])
     await cp(
       join(doc, 'public/viewer-assets', asset),
       join(fixture, 'public/viewer-assets', asset),
@@ -56,18 +57,21 @@ try {
     join(Q, 'config.mts'),
     `
 import { viewerAssets } from ${show(join(doc, '.vitepress/plugins/viewer-assets.ts'))};
+import { siteChrome } from ${show(join(doc, '.vitepress/plugins/site-chrome.ts'))};
 const base = '/holochart/';
+const chrome = siteChrome(${show(join(fixture, 'public'))}, base);
 const viewer = viewerAssets(${show(join(repo, 'packages/holochart/dist'))}, ${show(join(fixture, 'public'))}, base);
 export default {
   base,
   title: 'Holochart sharing stage',
   cleanUrls: true,
+  themeConfig: { logo: chrome.logo },
   vite: {
-    plugins: [viewer.plugin],
+    plugins: [viewer.plugin, chrome.plugin],
     resolve: { conditions: ['source'] },
     ssr: { resolve: { conditions: ['source'], externalConditions: ['source'] } },
   },
-  async buildEnd(config) { await viewer.stage(config.outDir); },
+  async buildEnd(config) { await viewer.stage(config.outDir); await chrome.stage(config.outDir); },
 };`,
   );
   const built = await new Promise((resolve, reject) => {
@@ -88,6 +92,8 @@ export default {
         '  X-Content-Type-Options: nosniff',
         '/holochart/viewer-assets/*',
         '  Access-Control-Allow-Origin: *',
+        `/holochart/${VERSIONED_VIEWER_ASSETS}/*`,
+        '  Cache-Control: public, max-age=31536000, immutable',
         '',
       ].join('\n'),
     );

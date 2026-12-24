@@ -4,6 +4,7 @@ import { checkLive, commitProblem, type History } from '../../apps/docs/scripts/
 const BASE = 'https://docs.example/holochart/';
 const LIVE = 'a'.repeat(40);
 const MAIN = 'b'.repeat(40);
+const VIEWER = 'c'.repeat(64);
 
 type Reply = { type: string; body?: string; status?: number; headers?: Record<string, string> };
 const SITE: Record<string, Reply> = {
@@ -22,7 +23,11 @@ const SITE: Record<string, Reply> = {
   },
   'gallery/thumbs/a.webp': { type: 'image/webp' },
   'v/': { type: 'text/html' },
-  'viewer-assets/frame.js': { type: 'text/javascript' },
+  'viewer-assets/version.json': {
+    type: 'application/json',
+    body: JSON.stringify({ version: VIEWER }),
+  },
+  [`viewer-assets/v/${VIEWER}/frame.js`]: { type: 'text/javascript' },
 };
 
 /** Problems by check, for the site above with some routes replaced. */
@@ -70,7 +75,7 @@ describe('live site check', () => {
       'llms.txt': { type: 'text/html', body: '<title>Holochart</title>' },
       'schema/v1/figure.schema.json': { type: 'text/html' },
       'gallery/thumbs/a.webp': undefined,
-      'viewer-assets/frame.js': undefined,
+      [`viewer-assets/v/${VIEWER}/frame.js`]: undefined,
       'no-such-page': { type: 'text/html' },
     });
     expect(Object.keys(found).sort()).toEqual([

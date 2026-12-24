@@ -1,4 +1,15 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import type { PublishedChart } from './store.ts';
+
+// Inline only this deployment-owned source, with a CSP hash of the exact HTML script text.
+const boot = readFileSync(new URL('./embed-client.js', import.meta.url), 'utf8').replace(
+  /\r\n?/g,
+  '\n',
+);
+if (/<\/script/i.test(boot))
+  throw new Error('The embed script must not contain a closing script tag.');
+const bootHash = createHash('sha256').update(boot).digest('base64');
 
 export const escapeHtml = (value: string) =>
   value.replace(
@@ -123,13 +134,12 @@ ${dimensions ? meta('property', 'og:image:width', String(dimensions.width)) + me
 <section aria-label="${escapeHtml(title)}" id="chart">
 ${chart.preview ? `<img id="preview" src="${base}${options.route}/${id}/preview.png" alt="${escapeHtml(description)}">` : `<p id="preview">${escapeHtml(description)}</p>`}
 </section><footer>${options.route === 'c' ? `<a href="${escapeHtml(open)}">Open full chart viewer</a> · ` : ''}<a href="${escapeHtml(playground)}" target="_blank" rel="noopener noreferrer">Holochart · Open in playground</a>${options.reportUrl ? ` · <a href="${escapeHtml(options.reportUrl)}" target="_blank" rel="noopener noreferrer">Report this chart</a>` : ''}</footer>
-</main><script defer src="${base}viewer-assets/embed.js"></script></body></html>`;
+</main><script>${boot}</script></body></html>`;
 }
 
 export const EMBED_HEADERS = {
   'content-type': 'text/html; charset=utf-8',
-  'content-security-policy':
-    "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'",
+  'content-security-policy': `default-src 'none'; script-src 'sha256-${bootHash}'; style-src 'unsafe-inline'; img-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'`,
   'permissions-policy': 'camera=(), microphone=(), geolocation=()',
   'referrer-policy': 'no-referrer',
 };

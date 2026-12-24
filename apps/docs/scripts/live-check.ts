@@ -21,6 +21,11 @@ import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import {
+  VERSIONED_VIEWER_ASSETS,
+  VIEWER_ASSET_VERSION,
+  VIEWER_ASSETS,
+} from '../../../scripts/viewer-asset-path.ts';
 
 const LIVE_SITE = 'https://mk7s.dev/holochart/';
 const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
@@ -104,7 +109,14 @@ export async function checkLive(options: LiveOptions): Promise<CheckResult[]> {
     },
     'shared viewer': async () => {
       await get('v/', 'text/html');
-      await get('viewer-assets/frame.js', 'javascript');
+      const { version } = (await (await get(`${VIEWER_ASSETS}/version.json`, 'json')).json()) as {
+        version?: unknown;
+      };
+      expect(
+        typeof version === 'string' && VIEWER_ASSET_VERSION.test(version),
+        'viewer-assets/version.json names no version',
+      );
+      await get(`${VERSIONED_VIEWER_ASSETS}/${version as string}/frame.js`, 'javascript');
     },
     'missing page': async () => {
       // By its text: VitePress's preview server sends its 404 page without a content type.
