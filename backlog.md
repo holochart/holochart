@@ -505,8 +505,9 @@ Barely started. The experimental surface has grown: 136 tags in runtime, 519 in 
 
 **P2 · S · agent**
 
-Public `dataToWorld` and `worldToData`; `repairFigure` from the main package; a JSON round-trip test
-over every serializable gallery example (P1); figure schemas as release assets (P1).
+Public `dataToWorld` and `worldToData` (`chart.addObject` already places objects in data
+coordinates, so ask first who needs the numbers), and `repairFigure` from the main package, next to
+the `/validate` entry of [SPLIT-4](#split-4--a-smaller-core-and-validate).
 
 ---
 

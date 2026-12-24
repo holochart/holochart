@@ -40,8 +40,10 @@ from a laptop.
    creates git tags (`@mk7s/holochart-core@0.1.0-alpha.0`, …), and the job pushes them. The job
    creates a GitHub release when the plan publishes a new `@mk7s/holochart` version, using its
    `packages/holochart/CHANGELOG.md`, marked as a prerelease for `-alpha` and similar versions.
-   It attaches the CycloneDX SBOM, the per-trace Plotly compatibility summary and the
-   per-mock results.
+   It attaches the CycloneDX SBOM, the per-trace Plotly compatibility summary, the per-mock
+   results, and the schemas of that version, which the pack job generates: `plot-schema.json`
+   (every attribute) and `figure-json-schemas.tar.gz` (the JSON Schemas the docs site serves
+   under `schema/v1/`).
    A tools-only release neither recreates the chart's GitHub release nor runs the PyPI build.
 7. **Afterwards.** The same push to `main` also runs the docs deploy (docs.yml). jsDelivr and unpkg
    serve the new version automatically, for example
