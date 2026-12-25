@@ -35,8 +35,6 @@ export function supplyPriceData(traceOut: FullTrace, ctx: TraceDefaultsContext):
     ctx.coerce('xperiod0');
     ctx.coerce('xperiodalignment');
   }
-  ctx.coerce('xhoverformat');
-  ctx.coerce('yhoverformat');
   return length;
 }
 

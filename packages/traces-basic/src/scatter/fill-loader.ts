@@ -1,21 +1,11 @@
-type FillCode = typeof import('./fill-trace.ts');
-let code: FillCode | undefined;
-let loading: Promise<void> | undefined;
+import { lazyCode } from '../shared/lazy-code.ts';
 
-export function scatterFill(): FillCode | undefined {
-  return code;
+const fill = /* @__PURE__ */ lazyCode(() => import('./fill-trace.ts'));
+
+export function scatterFill() {
+  return fill.code;
 }
 
-export function loadScatterFill(): Promise<void> | undefined {
-  if (code) return;
-  loading ??= import('./fill-trace.ts').then(
-    (mod) => {
-      code = mod;
-    },
-    (error: unknown) => {
-      loading = undefined;
-      throw error;
-    },
-  );
-  return loading;
+export function loadScatterFill(): Promise<unknown> | undefined {
+  return fill.code ? undefined : fill.load();
 }

@@ -7,8 +7,8 @@
  * autorange padding is `calc`; what only re-reads the trace when drawing (line shape, text) is
  * `plot`; colors, widths and opacities are `style` (buffer or uniform updates only).
  *
- * Not yet declared (deferred): `marker.gradient`, `marker.angleref`, `marker.standoff`,
- * `line.backoff` and `scattermode: 'group'` (`orientation` only sets the stacking direction).
+ * Not yet declared (deferred): `marker.gradient`, `marker.angleref`, `marker.standoff` and
+ * `line.backoff`.
  * `fillpattern` is the shared pattern fill (E8.10).
  *
  * Fills link across traces (`tonext*` to the previous trace, stacking), so what changes a trace's
@@ -323,7 +323,19 @@ export const scatterAttributes = attr.object(
       values: ['v', 'h'],
       editType: 'calc',
       description:
-        "Stacking direction in a `stackgroup`: `'v'` adds y values, `'h'` x values. The first trace of the group that sets it decides; default `'h'` when only `x` is given, else `'v'`.",
+        "Stacking direction in a `stackgroup`: `'v'` adds y values, `'h'` x values. The first trace of the group that sets it decides; default `'h'` when only `x` is given, else `'v'`. With `layout.scattermode: 'group'`, the points move along x (`'v'`, the default) or y (`'h'`).",
+    }),
+    offsetgroup: attr.string({
+      dflt: '',
+      editType: 'calc',
+      description:
+        "With `layout.scattermode: 'group'`: traces with the same offset group share one slot, also with the bars of that `offsetgroup` on the same position axis. Default: a slot of its own.",
+    }),
+    alignmentgroup: attr.string({
+      dflt: '',
+      editType: 'calc',
+      description:
+        "With `layout.scattermode: 'group'`: traces on the same position axis with the same alignment group split each position between their offset groups; different alignment groups lay out independently.",
     }),
     groupnorm: attr.enumerated({
       values: ['', 'fraction', 'percent'],
@@ -484,3 +496,22 @@ export const scatterAttributes = attr.object(
       'Scatter: markers, lines, text labels and filled or stacked areas at x/y positions.',
   },
 );
+
+/** Layout attributes owned by `scatter` (coerced when a scatter trace is present). @internal */
+export const scatterLayoutAttributes = /* @__PURE__ */ (() =>
+  ({
+    scattermode: attr.enumerated({
+      values: ['group', 'overlay'],
+      dflt: 'overlay',
+      editType: 'calc',
+      description:
+        "How scatter points at the same position combine: drawn over each other (`'overlay'`), or side by side like grouped bars (`'group'`), one slot per trace or `offsetgroup`.",
+    }),
+    scattergap: attr.number({
+      min: 0,
+      max: 1,
+      editType: 'calc',
+      description:
+        "With `scattermode: 'group'`: the gap between the points of neighboring positions, as a fraction of the position slot. Default: `bargap` with grouped bars, else 0.2.",
+    }),
+  }) as const)();

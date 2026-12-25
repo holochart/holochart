@@ -503,8 +503,12 @@ Ordered by how many of Plotly's 1,308 test charts need them. That is a proxy: no
 
 **P1 · M · agent** · Was: V2-E9 · 20 charts
 
-`marker.gradient`, `marker.angleref`, `marker.standoff`, `line.backoff`, `cliponaxis`, `scattermode`
-and `scattergap`, and `xhoverformat`/`yhoverformat` on every cartesian trace.
+`scattermode`, `scattergap` and the per-trace hover formats are done. What is left:
+
+- `marker.gradient`, `marker.angleref`, `marker.standoff`, `line.backoff` and `cliponaxis`. The
+  `/core` + `/scatter` bundle has no room left (175 kB), so drawing code goes into lazy chunks.
+- A 1 px zero line on the edge of the plot is missing at some chart heights: both its edges round
+  to the row outside the plot (Plotly's `grouped_scatter` test chart shows it).
 
 ### CHART-5 — Attributes shared by every trace
 

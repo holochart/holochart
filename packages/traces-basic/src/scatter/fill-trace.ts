@@ -14,7 +14,7 @@ import { buildFill, fillContains, fillLabelPosition, type FillGeometry } from '.
 import { fillMode } from './fill-mode.ts';
 
 import { buildLinePath, needsRebuild, type LineShape } from './line-path.ts';
-import { logFloor, pathSeries } from './off-log.ts';
+import { logFloor, pathSeries } from './off-log-path.ts';
 import { traceOpacity } from './style.ts';
 
 /** |px per linear unit| of the transform the fill was built for (splines depend on it). */

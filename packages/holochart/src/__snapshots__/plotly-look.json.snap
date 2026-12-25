@@ -90,6 +90,7 @@
   "barnorm": "",
   "bargap": 0.2,
   "bargroupgap": 0,
+  "scattermode": "overlay",
   "extendpiecolors": true,
   "piecolorway": [
    "rgb(31, 119, 180)",
@@ -809,6 +810,8 @@
    },
    "xaxis": "x",
    "yaxis": "y",
+   "xhoverformat": "",
+   "yhoverformat": "",
    "x": [
     "Q1",
     "Q2",
@@ -885,6 +888,8 @@
    },
    "xaxis": "x",
    "yaxis": "y",
+   "xhoverformat": "",
+   "yhoverformat": "",
    "x": [
     "Q1",
     "Q2",
@@ -961,6 +966,8 @@
    },
    "xaxis": "x",
    "yaxis": "y",
+   "xhoverformat": "",
+   "yhoverformat": "",
    "x": [
     "Q1",
     "Q2",
@@ -972,6 +979,8 @@
     7
    ],
    "stackgroup": "",
+   "offsetgroup": "",
+   "alignmentgroup": "",
    "mode": "lines+markers",
    "text": "",
    "line": {
@@ -1024,6 +1033,8 @@
    },
    "xaxis": "x2",
    "yaxis": "y2",
+   "xhoverformat": "",
+   "yhoverformat": "",
    "x": [
     1,
     2,
@@ -1035,6 +1046,8 @@
     2
    ],
    "stackgroup": "",
+   "offsetgroup": "",
+   "alignmentgroup": "",
    "mode": "markers",
    "text": "",
    "marker": {

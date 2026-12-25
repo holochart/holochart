@@ -128,7 +128,8 @@ export function calcScatterAppend(
 ): ScatterCalc | undefined {
   const length = typeof trace['_length'] === 'number' ? trace['_length'] : -1;
   if (length !== append.length || previous.length !== append.previous) return undefined;
-  // Stacked coordinates depend on every trace of the group: restack from a full calc.
+  // Stacked and grouped coordinates depend on other traces: start from a full calc.
+  if (previous.group) return undefined;
   if (previous.stack || (typeof trace['stackgroup'] === 'string' && trace['stackgroup'] !== '')) {
     return undefined;
   }
@@ -253,7 +254,7 @@ export function scatterExtremesAppend(
   append: TraceAppend,
 ): TraceExtremes | undefined {
   if (calc.errorX || calc.errorY || previousCalc.errorX || previousCalc.errorY) return undefined;
-  if (calc.stack || previousCalc.stack) return undefined;
+  if (calc.stack || previousCalc.stack || calc.group || previousCalc.group) return undefined;
   const opts = linearExtremeOptions(calc, trace, ctx);
   const change = windowChange(append);
   const out: { x?: AxisExtremes; y?: AxisExtremes } = {};

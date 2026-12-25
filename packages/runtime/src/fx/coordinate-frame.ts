@@ -1,4 +1,6 @@
+import type { FullTrace } from '@mk7s/holochart-core';
 import type {
+  AxisInfo,
   CoordinateFrame,
   FrameCoordinates,
   HoverContext,
@@ -16,6 +18,20 @@ export function coordinateSelectionContains(
 ): boolean {
   if (!query.frame || !query.pixels || !query.frame.toContainer(coordinates, output)) return false;
   return selectionContains(query.pixels, output[0], output[1]);
+}
+
+/**
+ * `axis` as `trace` formats its values: with the trace's `xhoverformat` / `yhoverformat` for the
+ * axis' `hoverformat`, so every label a trace builds from its axes follows it. The rest stays live.
+ * @internal
+ */
+export function traceAxis<A extends AxisInfo | undefined>(axis: A, trace: FullTrace): A {
+  const hoverformat = axis && trace[`${axis.letter}hoverformat`];
+  return hoverformat
+    ? (Object.create(axis as AxisInfo, {
+        full: { get: () => ({ ...axis!.full, hoverformat }) },
+      }) as A)
+    : axis;
 }
 
 /** Captured interaction context for the trace's own subplot frame. @internal */

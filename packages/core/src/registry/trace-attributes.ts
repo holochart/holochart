@@ -213,6 +213,18 @@ export const cartesianTraceAttributes = {
     description:
       "The y axis this trace is plotted against: `'y'` → `layout.yaxis`, `'y2'` → `layout.yaxis2`.",
   }),
+  xhoverformat: attr.string({
+    dflt: '',
+    editType: 'none',
+    description:
+      "d3-format (or d3-time-format on date axes) of the x values in this trace's hover labels, overriding the axis' `hoverformat`. Default: the axis' format.",
+  }),
+  yhoverformat: attr.string({
+    dflt: '',
+    editType: 'none',
+    description:
+      "d3-format (or d3-time-format on date axes) of the y values in this trace's hover labels, overriding the axis' `hoverformat`. Default: the axis' format.",
+  }),
 } as const;
 
 /**

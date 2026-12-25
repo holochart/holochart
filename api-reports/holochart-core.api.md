@@ -440,12 +440,16 @@ export function canonicalDefault(spec: AttrSpec, dflt: unknown): unknown;
 export type CartesianTraceAttributes = {
     xaxis?: 'x' | `x${number}`;
     yaxis?: 'y' | `y${number}`;
+    xhoverformat?: string;
+    yhoverformat?: string;
 };
 
 // @experimental
 export const cartesianTraceAttributes: {
     readonly xaxis: AttrSpec<"x" | `x${number}`, "x" | `x${number}`>;
     readonly yaxis: AttrSpec<"y" | `y${number}`, "y" | `y${number}`>;
+    readonly xhoverformat: AttrSpec<string, string>;
+    readonly yhoverformat: AttrSpec<string, string>;
 };
 
 // @public

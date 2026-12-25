@@ -6,7 +6,7 @@
  * the initial, delta and final values, and `layout.waterfallmode` / `waterfallgap` /
  * `waterfallgroupgap`.
  *
- * Deferred: `xhoverformat` / `yhoverformat` (bar has neither yet), `texttemplatefallback`,
+ * Deferred: `texttemplatefallback`,
  * `hovertemplatefallback`, `marker.pattern`.
  */
 import { attr } from '@mk7s/holochart-core';

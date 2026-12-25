@@ -78,6 +78,7 @@ export type {
   PieTraceTitle,
   PieTraceTitleFont,
   ScatterCalc,
+  ScatterGroup,
   ScatterLink,
   ScatterStack,
   ScatterTraceErrorX,

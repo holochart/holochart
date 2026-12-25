@@ -33,8 +33,8 @@ export function describeScatter(ctx: DescribeContext<ScatterCalc>): TraceDescrip
   const { trace, calc, xaxis, yaxis } = ctx;
   const kind = scatterKind(trace);
   const name = traceNameText(trace['name'], ctx.index);
-  // Stacked traces describe their own values, not the stacked positions.
-  const { x, y } = calc.stack?.raw ?? calc;
+  // Stacked and grouped traces describe their own values, not the drawn positions.
+  const { x, y } = calc.group?.raw ?? calc.stack?.raw ?? calc;
   const n = Math.min(calc.length, x.length, y.length);
   const fx = (l: number): string => formatAxisValue(xaxis, l);
   const fy = (l: number): string => formatAxisValue(yaxis, l);

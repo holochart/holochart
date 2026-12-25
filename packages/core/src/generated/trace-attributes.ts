@@ -231,6 +231,18 @@ export type CartesianTraceAttributes = {
    * @defaultValue `"y"`
    */
   yaxis?: 'y' | `y${number}`;
+  /**
+   * d3-format (or d3-time-format on date axes) of the x values in this trace's hover labels, overriding the axis' `hoverformat`. Default: the axis' format.
+   *
+   * @defaultValue `""`
+   */
+  xhoverformat?: string;
+  /**
+   * d3-format (or d3-time-format on date axes) of the y values in this trace's hover labels, overriding the axis' `hoverformat`. Default: the axis' format.
+   *
+   * @defaultValue `""`
+   */
+  yhoverformat?: string;
 };
 
 /**

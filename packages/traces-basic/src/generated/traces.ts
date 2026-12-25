@@ -1648,9 +1648,21 @@ export type BaseScatterTrace = CommonTraceAttributes &
      */
     stackgroup?: string;
     /**
-     * Stacking direction in a `stackgroup`: `'v'` adds y values, `'h'` x values. The first trace of the group that sets it decides; default `'h'` when only `x` is given, else `'v'`.
+     * Stacking direction in a `stackgroup`: `'v'` adds y values, `'h'` x values. The first trace of the group that sets it decides; default `'h'` when only `x` is given, else `'v'`. With `layout.scattermode: 'group'`, the points move along x (`'v'`, the default) or y (`'h'`).
      */
     orientation?: 'v' | 'h';
+    /**
+     * With `layout.scattermode: 'group'`: traces with the same offset group share one slot, also with the bars of that `offsetgroup` on the same position axis. Default: a slot of its own.
+     *
+     * @defaultValue `""`
+     */
+    offsetgroup?: string;
+    /**
+     * With `layout.scattermode: 'group'`: traces on the same position axis with the same alignment group split each position between their offset groups; different alignment groups lay out independently.
+     *
+     * @defaultValue `""`
+     */
+    alignmentgroup?: string;
     /**
      * Normalize each position's `stackgroup` total to 1 (`'fraction'`) or 100 (`'percent'`). The first trace of the group that sets it decides.
      *

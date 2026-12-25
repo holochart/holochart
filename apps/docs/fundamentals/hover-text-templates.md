@@ -34,7 +34,8 @@ each trace decides what its labels say (`hoverinfo`, `hovertext` or a
   pixels of the pointer (default 20; `-1` for no limit).
 - x and y values are written as the axis writes its ticks, with more digits. An axis
   [`hoverformat`](/reference/layout#xaxis.hoverformat) sets another format, also for the axis
-  label of the `'x'` and `'y'` modes and the title of a unified box.
+  label of the `'x'` and `'y'` modes and the title of a unified box. A trace's `xhoverformat` and
+  `yhoverformat` do the same for that trace only.
 - When the figure has more than one trace, the trace name is shown in a box beside the label.
   [`hoverlabel.namelength`](/reference/layout#hoverlabel.namelength) (default 15) is the number of
   characters shown: a longer name is cut and ends with `...`. `-1` shows the whole name and `0`
@@ -340,9 +341,7 @@ With `uniformtext` on, a click on a sunburst, treemap or icicle drills down with
 - Hover labels are HTML elements over the canvas, so `toImage` and `downloadImage` don't include
   them.
 - Holochart does not support `layout.hoversubplots`, `layout.hoversort`, `layout.hoveranywhere`,
-  `xaxis.unifiedhovertitle`, or `texttemplatefallback` on traces. Scatter and bar traces have no
-  `xhoverformat` and `yhoverformat`: set the format on the axis (`hoverformat`) or in the
-  template.
+  `xaxis.unifiedhovertitle`, or `texttemplatefallback` on traces.
 
 See also [Interaction & events](/fundamentals/interaction-events) and the
 [events reference](/reference/events).

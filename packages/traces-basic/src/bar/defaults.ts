@@ -7,6 +7,7 @@ import {
   type LayoutDefaultsContext,
   type TraceDefaultsContext,
 } from '@mk7s/holochart-core';
+import { isBarLike, supplyAlignmentGroups } from '../shared/alignment.ts';
 import { hasColorscale, supplyColorscaleDefaults } from '../shared/colorscale.ts';
 import { pointCount } from '../shared/data.ts';
 import { supplyErrorBarDefaults } from '../shared/error-bars/index.ts';
@@ -14,9 +15,6 @@ import { supplyPatternDefaults } from '../shared/pattern.ts';
 
 /** Plotly's `Color.defaultLine`: the default bar outline color. */
 const DEFAULT_LINE = '#444';
-
-/** Private `fullLayout` key holding the offset groups of each alignment group (see below). */
-export const BAR_ALIGNMENT_KEY = '_barAlignment';
 
 function objectAt(v: unknown, key: string): Readonly<Record<string, unknown>> | undefined {
   const c = v !== null && typeof v === 'object' ? (v as Record<string, unknown>)[key] : undefined;
@@ -171,48 +169,16 @@ export function supplyBarStyleDefaults(
   }
 }
 
-/** The position axis id of a (defaulted) bar trace. */
-export function positionAxisId(trace: FullTrace): string {
-  return String(trace['orientation'] === 'h' ? trace['yaxis'] : trace['xaxis']);
-}
-
-/** Key of an alignment group in {@link BAR_ALIGNMENT_KEY}. */
-export function alignmentKey(axisId: string, orientation: string, alignmentgroup: string): string {
-  return `${axisId}|${orientation}|${alignmentgroup}`;
-}
-
-/**
- * Layout defaults for bars: record, per position axis, orientation and alignment group, the
- * `offsetgroup`s in trace order. Cross-trace calc runs per subplot, so this is how grouped bars on
- * different subplots sharing a position axis agree on their slots (Plotly's `_alignmentOpts`).
- */
+/** Layout defaults for bars: the offset groups they share, and the `bargap` of histograms. */
 export function supplyBarLayoutDefaults(
   layoutIn: Readonly<Record<string, unknown>>,
   layoutOut: FullLayout,
   ctx: LayoutDefaultsContext,
 ): void {
-  const groups: Record<string, string[]> = {};
-  for (const trace of ctx.fullData) {
-    if (!isBarLike(trace) || trace.visible !== true) continue;
-    const offsetgroup = trace['offsetgroup'];
-    if (typeof offsetgroup !== 'string' || offsetgroup === '') continue;
-    const key = alignmentKey(
-      positionAxisId(trace),
-      String(trace['orientation']),
-      String(trace['alignmentgroup'] ?? ''),
-    );
-    const list = (groups[key] ??= []);
-    if (!list.includes(offsetgroup)) list.push(offsetgroup);
-  }
-  layoutOut[BAR_ALIGNMENT_KEY] = groups;
+  supplyAlignmentGroups(layoutOut, ctx.fullData);
   if (ctx.fullData.some((t) => t.type === 'histogram' && t.visible === true)) {
     supplyHistogramBargap(layoutIn, layoutOut, ctx);
   }
-}
-
-/** Whether a trace stacks and groups with bars (its module lists `bar-like`: bar, histogram…). */
-export function isBarLike(trace: FullTrace): boolean {
-  return trace._module?.categories.includes('bar-like') === true;
 }
 
 /**

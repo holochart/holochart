@@ -1,4 +1,4 @@
-import { withCoordinateFrame } from '../fx/coordinate-frame.ts';
+import { traceAxis, withCoordinateFrame } from '../fx/coordinate-frame.ts';
 import type { ChartState } from './state.ts';
 import type { Chart } from '../chart.ts';
 import type { LinearRange } from '../fx/ranges.ts';
@@ -99,8 +99,8 @@ export function entries(runtime: ChartState, subplotId: string): readonly HoverE
         const list = map.get(subplot.id) ?? [];
         const context = {
           fullLayout: full.fullLayout,
-          xaxis: subplot.xaxis,
-          yaxis: subplot.yaxis,
+          xaxis: traceAxis(subplot.xaxis, trace),
+          yaxis: traceAxis(subplot.yaxis, trace),
           transform: subplot.transform,
           refreshHover: () => runtime.chart.refreshHover(),
         };

@@ -3,6 +3,7 @@ import type { CalcContext, TraceUpdatePlan } from '@mk7s/holochart-runtime';
 import type { ScatterCalc } from './calc.ts';
 import { loadScatterFill } from './fill-loader.ts';
 import { fillMode } from './fill-mode.ts';
+import { loadScatterOffLog } from './off-log-loader.ts';
 import { usesPagedDensity } from './density-loader.ts';
 import { prepareBasicSignal } from '../worker/shared.ts';
 import { clearSpatial, hasPreparedSpatial, adoptSpatial } from './spatial.ts';
@@ -15,8 +16,10 @@ export function prepareScatterInteraction(
   plan: TraceUpdatePlan,
 ): void | Promise<void> {
   const fill = fillMode(trace) === 'none' ? undefined : loadScatterFill();
-  const spatial = prepareSpatial(calc, trace, ctx, plan);
-  return fill && spatial ? Promise.all([fill, spatial]).then(() => undefined) : (fill ?? spatial);
+  const work = [fill, loadScatterOffLog(calc), prepareSpatial(calc, trace, ctx, plan)].filter(
+    Boolean,
+  );
+  return work.length > 0 ? Promise.all(work).then(() => undefined) : undefined;
 }
 
 function prepareSpatial(

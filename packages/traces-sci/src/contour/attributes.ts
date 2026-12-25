@@ -111,18 +111,6 @@ export const contourAttributes = /* @__PURE__ */ (() =>
           "Label drawn at every grid point with `contours.coloring: 'heatmap'`: `%{z}`, `%{x}`, `%{y}`, `%{text}`, with optional d3 formats (`%{z:.1f}`). Empty: no labels.",
       }),
       textfont: cellTextFont,
-      xhoverformat: attr.string({
-        dflt: '',
-        editType: 'none',
-        description:
-          'd3 number or date format of x values in hover labels. Default: the axis format.',
-      }),
-      yhoverformat: attr.string({
-        dflt: '',
-        editType: 'none',
-        description:
-          'd3 number or date format of y values in hover labels. Default: the axis format.',
-      }),
       zhoverformat: attr.string({
         dflt: '',
         editType: 'none',

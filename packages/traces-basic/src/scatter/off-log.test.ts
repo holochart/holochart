@@ -17,7 +17,7 @@ import { calcScatter, scatterExtremes, type ScatterCalc } from './calc.ts';
 import { scatterCrossTraceCalc } from './cross-trace.ts';
 import { traceFill } from './fill-trace.ts';
 import { scatter } from './index.ts';
-import { logFloor, pathSeries } from './off-log.ts';
+import { logFloor, pathSeries } from './off-log-path.ts';
 
 const registry = createChartRegistry().register(scatter);
 
