@@ -768,13 +768,13 @@ area a few pixels larger or a different 3D camera distance moves every mark.
 
 The same run compared 1,156 mocks. It leaves out the 66 with unsupported trace types and 86
 that Plotly.js can't draw offline, because they need remote geography or map tiles. The median
-score is 92.0%. By a strict pixel count, 506 of the 1,156 (43.8%) differ in at most 2% of all
+score is 92.1%. By a strict pixel count, 506 of the 1,156 (43.8%) differ in at most 2% of all
 pixels. A chart with several trace types counts once for each of them. The release workflow
 attaches the summary and the score of each mock to every new Holochart release.
 
 | Trace type           | Mocks | Compared | Same picture |   Rate | Median score |
 | -------------------- | ----: | -------: | -----------: | -----: | -----------: |
-| All mocks            |  1308 |     1156 |          643 |  55.6% |        92.0% |
+| All mocks            |  1308 |     1156 |          643 |  55.6% |        92.1% |
 | `bar`                |   145 |      145 |           73 |  50.3% |        90.5% |
 | `barpolar`           |    11 |       11 |            6 |  54.5% |        90.5% |
 | `box`                |    41 |       41 |           20 |  48.8% |        89.7% |
