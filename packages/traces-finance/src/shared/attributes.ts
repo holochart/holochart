@@ -45,18 +45,6 @@ export function priceAttributes(kind: 'bar' | 'candle') {
       editType: 'calc',
       description: 'Where points sit within their `xperiod`.',
     }),
-    xhoverformat: attr.string({
-      dflt: '',
-      editType: 'none',
-      description:
-        'd3 number or date format of x values in hover labels. Default: the axis format.',
-    }),
-    yhoverformat: attr.string({
-      dflt: '',
-      editType: 'none',
-      description:
-        'd3 number or date format of the prices in hover labels. Default: the y axis format.',
-    }),
     text: attr.string({
       dflt: '',
       arrayOk: true,

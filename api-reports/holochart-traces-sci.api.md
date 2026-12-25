@@ -220,8 +220,6 @@ export type BaseHeatmapTrace = Omit<CommonTraceAttributes, 'hovertext'> & Cartes
     zsmooth?: 'best' | 'fast' | false;
     texttemplate?: string;
     textfont?: Histogram2dTraceTextfont;
-    xhoverformat?: string;
-    yhoverformat?: string;
     zhoverformat?: string;
     zorder?: number;
     zauto?: boolean;
@@ -398,8 +396,6 @@ readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
 readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
 }>;
-readonly xhoverformat: AttrSpec<string, string>;
-readonly yhoverformat: AttrSpec<string, string>;
 readonly zhoverformat: AttrSpec<string, string>;
 }>;
 
@@ -428,8 +424,6 @@ export type ContourTrace = Omit<CommonTraceAttributes, 'hovertext'> & CartesianT
     connectgaps?: boolean;
     texttemplate?: string;
     textfont?: Histogram2dTraceTextfont;
-    xhoverformat?: string;
-    yhoverformat?: string;
     zhoverformat?: string;
     autocontour?: boolean;
     ncontours?: number;
@@ -603,8 +597,6 @@ readonly color: AttrSpec<string, string | undefined>;
 readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
 readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
 }>;
-readonly xhoverformat: AttrSpec<string, string>;
-readonly yhoverformat: AttrSpec<string, string>;
 readonly zhoverformat: AttrSpec<string, string>;
 readonly zorder: AttrSpec<number, number>;
 }>;

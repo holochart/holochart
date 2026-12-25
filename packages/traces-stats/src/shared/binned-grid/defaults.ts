@@ -44,8 +44,6 @@ export function supplySampleDefaults(
   const bingroup = ctx.coerce<string>('bingroup');
   ctx.coerce('xbingroup', bingroup ? `${bingroup}__x` : '');
   ctx.coerce('ybingroup', bingroup ? `${bingroup}__y` : '');
-  ctx.coerce('xhoverformat');
-  ctx.coerce('yhoverformat');
   ctx.coerce('zhoverformat');
   // Shown in the legend only on request: the colorbar describes these traces (Plotly).
   if (traceIn['showlegend'] !== true) traceOut['showlegend'] = false;

@@ -11,7 +11,7 @@ Holochart reads Plotly figures. Of the 1,308 test charts in Plotly.js' own sourc
 
 - **95.0%** draw with every trace type they use. The other 66 also draw, without the traces of a
   type Holochart doesn't have.
-- **83.7%** draw with nothing in the figure reported as unknown or invalid.
+- **84.0%** draw with nothing in the figure reported as unknown or invalid.
 - **56.8%** of the 1,156 that can be compared look the same as in Plotly.js: at least 90% of what
   either library draws is in the same place and color in the other.
 
@@ -50,9 +50,9 @@ Compared with **plotly.js 4.1.1**.
 |                                         | Supported  | Partial | Missing | Total |
 | --------------------------------------- | ---------- | ------- | ------- | ----- |
 | Trace types                             | 0          | 42      | 5       | 47    |
-| Attributes of the 42 shared trace types | 5297 (82%) | 144     | 1019    | 6460  |
-| Top-level layout keys                   | 61         | 13      | 14      | 88    |
-| Layout attributes                       | 1533 (90%) | 17      | 150     | 1700  |
+| Attributes of the 42 shared trace types | 5317 (82%) | 144     | 999     | 6460  |
+| Top-level layout keys                   | 63         | 13      | 12      | 88    |
+| Layout attributes                       | 1535 (90%) | 17      | 148     | 1700  |
 | Config options                          | 14         | 1       | 18      | 33    |
 
 A trace type or a layout key counts as supported only when every one of its Plotly attributes is, and as partial when Holochart has it but lacks or limits some of its attributes.
@@ -65,9 +65,9 @@ Holochart also has trace types that plotly.js does not: [`bar3d`](/reference/bar
 
 | Plotly trace type    | Status  | Supported | Partial | Missing | Notes                                                                        |
 | -------------------- | ------- | --------- | ------- | ------- | ---------------------------------------------------------------------------- |
-| `bar`                | Partial | 185 (80%) | 10      | 36      | [Attributes](/reference/bar)                                                 |
+| `bar`                | Partial | 187 (81%) | 10      | 34      | [Attributes](/reference/bar)                                                 |
 | `barpolar`           | Partial | 137 (87%) | 1       | 19      | [Attributes](/reference/barpolar)                                            |
-| `box`                | Partial | 81 (77%)  | 0       | 24      | [Attributes](/reference/box)                                                 |
+| `box`                | Partial | 83 (79%)  | 0       | 22      | [Attributes](/reference/box)                                                 |
 | `candlestick`        | Partial | 53 (80%)  | 0       | 13      | [Attributes](/reference/candlestick)                                         |
 | `carpet`             | Missing |           |         |         | No carpet axes.                                                              |
 | `choropleth`         | Partial | 111 (85%) | 1       | 18      | [Attributes](/reference/choropleth). Needs `import '@mk7s/holochart/geo'`    |
@@ -76,10 +76,10 @@ Holochart also has trace types that plotly.js does not: [`bar3d`](/reference/bar
 | `contour`            | Partial | 156 (86%) | 1       | 25      | [Attributes](/reference/contour)                                             |
 | `contourcarpet`      | Missing |           |         |         | No carpet axes.                                                              |
 | `densitymap`         | Partial | 101 (81%) | 1       | 23      | [Attributes](/reference/densitymap). Needs `import '@mk7s/holochart/map'`    |
-| `funnel`             | Partial | 151 (78%) | 10      | 33      | [Attributes](/reference/funnel)                                              |
+| `funnel`             | Partial | 153 (79%) | 10      | 31      | [Attributes](/reference/funnel)                                              |
 | `funnelarea`         | Partial | 62 (64%)  | 9       | 26      | [Attributes](/reference/funnelarea)                                          |
 | `heatmap`            | Partial | 133 (84%) | 1       | 25      | [Attributes](/reference/heatmap)                                             |
-| `histogram`          | Partial | 197 (84%) | 1       | 36      | [Attributes](/reference/histogram)                                           |
+| `histogram`          | Partial | 199 (85%) | 1       | 34      | [Attributes](/reference/histogram)                                           |
 | `histogram2d`        | Partial | 131 (83%) | 1       | 25      | [Attributes](/reference/histogram2d)                                         |
 | `histogram2dcontour` | Partial | 153 (85%) | 1       | 25      | [Attributes](/reference/histogram2dcontour)                                  |
 | `icicle`             | Partial | 140 (74%) | 13      | 36      | [Attributes](/reference/icicle)                                              |
@@ -93,25 +93,25 @@ Holochart also has trace types that plotly.js does not: [`bar3d`](/reference/bar
 | `pie`                | Partial | 65 (59%)  | 15      | 31      | [Attributes](/reference/pie)                                                 |
 | `quiver`             | Missing |           |         |         |                                                                              |
 | `sankey`             | Partial | 87 (74%)  | 0       | 30      | [Attributes](/reference/sankey)                                              |
-| `scatter`            | Partial | 194 (81%) | 8       | 37      | [Attributes](/reference/scatter)                                             |
+| `scatter`            | Partial | 198 (83%) | 8       | 33      | [Attributes](/reference/scatter)                                             |
 | `scatter3d`          | Partial | 253 (88%) | 5       | 28      | [Attributes](/reference/scatter3d)                                           |
 | `scattercarpet`      | Missing |           |         |         | No carpet axes.                                                              |
 | `scattergeo`         | Partial | 148 (84%) | 3       | 26      | [Attributes](/reference/scattergeo). Needs `import '@mk7s/holochart/geo'`    |
-| `scattergl`          | Partial | 179 (87%) | 3       | 24      | [Attributes](/reference/scatter). Alias of `scatter`                         |
+| `scattergl`          | Partial | 181 (88%) | 3       | 22      | [Attributes](/reference/scatter). Alias of `scatter`                         |
 | `scattermap`         | Partial | 126 (79%) | 2       | 31      | [Attributes](/reference/scattermap). Needs `import '@mk7s/holochart/map'`    |
 | `scatterpolar`       | Partial | 152 (83%) | 3       | 29      | [Attributes](/reference/scatterpolar)                                        |
 | `scatterpolargl`     | Partial | 146 (86%) | 4       | 20      | [Attributes](/reference/scatterpolar). Alias of `scatterpolar`               |
 | `scattersmith`       | Missing |           |         |         | No Smith charts (`layout.smith`).                                            |
 | `scatterternary`     | Partial | 148 (82%) | 4       | 29      | [Attributes](/reference/scatterternary)                                      |
-| `splom`              | Partial | 137 (87%) | 1       | 20      | [Attributes](/reference/splom)                                               |
+| `splom`              | Partial | 139 (88%) | 1       | 18      | [Attributes](/reference/splom)                                               |
 | `streamtube`         | Partial | 127 (86%) | 2       | 18      | [Attributes](/reference/streamtube)                                          |
 | `sunburst`           | Partial | 132 (76%) | 10      | 32      | [Attributes](/reference/sunburst)                                            |
 | `surface`            | Partial | 156 (87%) | 3       | 21      | [Attributes](/reference/surface)                                             |
 | `table`              | Partial | 58 (75%)  | 0       | 19      | [Attributes](/reference/table)                                               |
 | `treemap`            | Partial | 146 (75%) | 13      | 36      | [Attributes](/reference/treemap)                                             |
-| `violin`             | Partial | 78 (83%)  | 0       | 16      | [Attributes](/reference/violin)                                              |
+| `violin`             | Partial | 80 (85%)  | 0       | 14      | [Attributes](/reference/violin)                                              |
 | `volume`             | Partial | 147 (89%) | 1       | 18      | [Attributes](/reference/volume)                                              |
-| `waterfall`          | Partial | 80 (69%)  | 9       | 27      | [Attributes](/reference/waterfall)                                           |
+| `waterfall`          | Partial | 82 (71%)  | 9       | 25      | [Attributes](/reference/waterfall)                                           |
 
 The numbers count attributes of the Plotly trace type.
 
@@ -130,20 +130,20 @@ Missing: `hoverlabel.font.lineposition`, `hoverlabel.font.shadow`, `hoverlabel.f
 ### By trace type
 
 <details>
-<summary><code>bar</code>: 9 partial, 4 missing</summary>
+<summary><code>bar</code>: 9 partial, 2 missing</summary>
 
 Partial:
 
 - `insidetextfont.family`, `insidetextfont.style`, `insidetextfont.weight`, `outsidetextfont.family`, `outsidetextfont.style`, `outsidetextfont.weight`, `textfont.family`, `textfont.style`, `textfont.weight`: one value only, no array
 
-Missing: `textfont.shadow`, `textfont.variant`, `xhoverformat`, `yhoverformat`
+Missing: `textfont.shadow`, `textfont.variant`
 
 </details>
 
 <details>
-<summary><code>box</code>: 10 missing</summary>
+<summary><code>box</code>: 8 missing</summary>
 
-Missing: `selected.marker.size`, `unselected.marker.size`, `xhoverformat`, `xperiod`, `xperiod0`, `xperiodalignment`, `yhoverformat`, `yperiod`, `yperiod0`, `yperiodalignment`
+Missing: `selected.marker.size`, `unselected.marker.size`, `xperiod`, `xperiod0`, `xperiodalignment`, `yperiod`, `yperiod0`, `yperiodalignment`
 
 </details>
 
@@ -173,13 +173,13 @@ Missing: `autocolorscale`, `below`, `zauto`, `zmid`, `zmin`
 </details>
 
 <details>
-<summary><code>funnel</code>: 9 partial, 4 missing</summary>
+<summary><code>funnel</code>: 9 partial, 2 missing</summary>
 
 Partial:
 
 - `insidetextfont.family`, `insidetextfont.style`, `insidetextfont.weight`, `outsidetextfont.family`, `outsidetextfont.style`, `outsidetextfont.weight`, `textfont.family`, `textfont.style`, `textfont.weight`: one value only, no array
 
-Missing: `textfont.shadow`, `textfont.variant`, `xhoverformat`, `yhoverformat`
+Missing: `textfont.shadow`, `textfont.variant`
 
 </details>
 
@@ -202,9 +202,9 @@ Missing: `textfont.shadow`, `textfont.variant`
 </details>
 
 <details>
-<summary><code>histogram</code>: 4 missing</summary>
+<summary><code>histogram</code>: 2 missing</summary>
 
-Missing: `textfont.shadow`, `textfont.variant`, `xhoverformat`, `yhoverformat`
+Missing: `textfont.shadow`, `textfont.variant`
 
 </details>
 
@@ -292,13 +292,13 @@ Missing: `link.hoverlabel.font.lineposition`, `link.hoverlabel.font.shadow`, `li
 </details>
 
 <details>
-<summary><code>scatter</code>: 7 partial, 14 missing</summary>
+<summary><code>scatter</code>: 7 partial, 10 missing</summary>
 
 Partial:
 
 - `fillpattern.bgcolor`, `fillpattern.fgcolor`, `fillpattern.shape`, `fillpattern.size`, `fillpattern.solidity`, `textfont.style`, `textfont.weight`: one value only, no array
 
-Missing: `alignmentgroup`, `cliponaxis`, `fillpattern.path`, `line.backoff`, `marker.angleref`, `marker.gradient.*` (2), `marker.line.dash`, `marker.standoff`, `offsetgroup`, `textfont.shadow`, `textfont.variant`, `xhoverformat`, `yhoverformat`
+Missing: `cliponaxis`, `fillpattern.path`, `line.backoff`, `marker.angleref`, `marker.gradient.*` (2), `marker.line.dash`, `marker.standoff`, `textfont.shadow`, `textfont.variant`
 
 </details>
 
@@ -326,14 +326,14 @@ Missing: `marker.gradient.*` (2), `marker.line.dash`, `textfont.shadow`, `textfo
 </details>
 
 <details>
-<summary><code>scattergl</code>: 2 partial, 3 missing</summary>
+<summary><code>scattergl</code>: 2 partial, 1 missing</summary>
 
 Partial:
 
 - `textfont.style`: one value only, no array
 - `textfont.weight`: value type `integer` (Plotly: `enumerated`); one value only, no array
 
-Missing: `textfont.variant`, `xhoverformat`, `yhoverformat`
+Missing: `textfont.variant`
 
 </details>
 
@@ -381,13 +381,6 @@ Partial:
 - `textfont.style`, `textfont.weight`: one value only, no array
 
 Missing: `line.backoff`, `marker.angleref`, `marker.gradient.*` (2), `marker.line.dash`, `marker.standoff`, `textfont.shadow`, `textfont.variant`
-
-</details>
-
-<details>
-<summary><code>splom</code>: 2 missing</summary>
-
-Missing: `xhoverformat`, `yhoverformat`
 
 </details>
 
@@ -441,20 +434,20 @@ Missing: `pathbar.textfont.lineposition`, `pathbar.textfont.shadow`, `pathbar.te
 </details>
 
 <details>
-<summary><code>violin</code>: 4 missing</summary>
+<summary><code>violin</code>: 2 missing</summary>
 
-Missing: `selected.marker.size`, `unselected.marker.size`, `xhoverformat`, `yhoverformat`
+Missing: `selected.marker.size`, `unselected.marker.size`
 
 </details>
 
 <details>
-<summary><code>waterfall</code>: 9 partial, 4 missing</summary>
+<summary><code>waterfall</code>: 9 partial, 2 missing</summary>
 
 Partial:
 
 - `insidetextfont.family`, `insidetextfont.style`, `insidetextfont.weight`, `outsidetextfont.family`, `outsidetextfont.style`, `outsidetextfont.weight`, `textfont.family`, `textfont.style`, `textfont.weight`: one value only, no array
 
-Missing: `textfont.shadow`, `textfont.variant`, `xhoverformat`, `yhoverformat`
+Missing: `textfont.shadow`, `textfont.variant`
 
 </details>
 
@@ -538,8 +531,8 @@ Missing: `textfont.shadow`, `textfont.variant`, `xhoverformat`, `yhoverformat`
 | `iciclecolorway`         | Supported | 1         | 0       | 0       | With `icicle` traces                       |
 | `extendpiecolors`        | Supported | 1         | 0       | 0       | With `pie` traces                          |
 | `piecolorway`            | Supported | 1         | 0       | 0       | With `pie` traces                          |
-| `scattergap`             | Missing   | 0         | 0       | 1       | With `scatter` traces                      |
-| `scattermode`            | Missing   | 0         | 0       | 1       | With `scatter` traces                      |
+| `scattergap`             | Supported | 1         | 0       | 0       | With `scatter` traces                      |
+| `scattermode`            | Supported | 1         | 0       | 0       | With `scatter` traces                      |
 | `extendsunburstcolors`   | Supported | 1         | 0       | 0       | With `sunburst` traces                     |
 | `sunburstcolorway`       | Supported | 1         | 0       | 0       | With `sunburst` traces                     |
 | `extendtreemapcolors`    | Supported | 1         | 0       | 0       | With `treemap` traces                      |
@@ -729,8 +722,8 @@ The December 25, 2026 run in headless Chromium on Linux produced these results.
 
 - Reached the first frame without a render or uncaught browser error: **1308/1308 (100.0%)**.
 - Reached the first frame with every trace type registered: **1242/1308 (95.0%)**.
-- Reached the first frame without validation diagnostics: **1095/1308 (83.7%)**.
-- Reached the first frame with diagnostics and all trace types registered: 148.
+- Reached the first frame without validation diagnostics: **1099/1308 (84.0%)**.
+- Reached the first frame with diagnostics and all trace types registered: 143.
 - Reached the first frame with an unsupported trace type: 66.
 - Render or uncaught browser error: 0.
 
@@ -753,9 +746,9 @@ The December 25, 2026 run in headless Chromium on Linux produced these results.
 | `data[].scl`                  |     3 |
 | `data[].t`                    |     3 |
 | `data[].zmid`                 |     3 |
-| `layout.scattermode`          |     3 |
 | `data[].autobinx`             |     2 |
 | `data[].autobiny`             |     2 |
+| `data[].automargin`           |     2 |
 
 <!-- plotly-corpus-results:end -->
 
@@ -779,7 +772,7 @@ cost 10 to 30%.
 
 The same run compared 1,156 mocks. It leaves out the 66 with unsupported trace types and 86
 that Plotly.js can't draw offline, because they need remote geography or map tiles. The median
-score is 92.4%. By a strict pixel count, 516 of the 1,156 (44.6%) differ in at most 2% of all
+score is 92.4%. By a strict pixel count, 517 of the 1,156 (44.7%) differ in at most 2% of all
 pixels. A chart with several trace types counts once for each of them. The release workflow
 attaches the summary and the score of each mock to every new Holochart release.
 
@@ -941,7 +934,7 @@ here.
 
 The main deviations of each trace type, with a link to its full migration notes.
 
-- **`scatter`**: `scattergl` is `scatter`, so on a log axis its line runs on toward a value of zero or less, where Plotly's `scattergl` leaves a gap. A spline leaves a gap there too. `line.simplify` decimates per pixel column and re-runs on zoom. A `'tonext…'` fill keeps the trace order instead of moving the trace down. No `marker.gradient`, `marker.angleref`, `marker.standoff`, `line.backoff` or `scattermode: 'group'`. Notes: [scatter](/charts/basic/scatter#plotly-migration-notes), [lines](/charts/basic/line#plotly-migration-notes), [areas](/charts/basic/area#plotly-migration-notes).
+- **`scatter`**: `scattergl` is `scatter`, so on a log axis its line runs on toward a value of zero or less, where Plotly's `scattergl` leaves a gap. A spline leaves a gap there too. `line.simplify` decimates per pixel column and re-runs on zoom. A `'tonext…'` fill keeps the trace order instead of moving the trace down. No `marker.gradient`, `marker.angleref`, `marker.standoff` or `line.backoff`. Notes: [scatter](/charts/basic/scatter#plotly-migration-notes), [lines](/charts/basic/line#plotly-migration-notes), [areas](/charts/basic/area#plotly-migration-notes).
 - **`bar`**: No `marker.pattern.path`. Default pattern colors are computed when drawing, so they are not in `fullData` (see [patterns](/customization/markers-patterns#differences-from-plotly)). Notes: [bar](/charts/basic/bar#plotly-migration-notes).
 - **`pie`**: Hiding a slice re-flows the others without a transition. Outside labels don't push the margins. Notes: [pie](/charts/basic/pie#plotly-migration-notes).
 - **`table`**: Rows are virtualized. Cells of a wrapped row share one baseline. `columnorder` in `fullData` is normalized to display ranks. Notes: [table](/charts/basic/table#plotly-migration-notes).

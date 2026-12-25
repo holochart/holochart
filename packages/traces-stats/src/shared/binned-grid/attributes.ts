@@ -104,18 +104,6 @@ export function histogram2dSampleAttributes() {
       editType: 'calc',
       description: 'Like `xbingroup`, for y bins.',
     }),
-    xhoverformat: attr.string({
-      dflt: '',
-      editType: 'none',
-      description:
-        'd3 number or date format of x values in hover labels. Default: the axis format.',
-    }),
-    yhoverformat: attr.string({
-      dflt: '',
-      editType: 'none',
-      description:
-        'd3 number or date format of y values in hover labels. Default: the axis format.',
-    }),
     zhoverformat: attr.string({
       dflt: '',
       editType: 'none',

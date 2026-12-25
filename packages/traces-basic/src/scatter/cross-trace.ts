@@ -9,6 +9,7 @@
  * - **Stacking.** The traces of each `stackgroup` stack in trace order along their value axis
  *   (y for `orientation: 'v'`), with the group's `groupnorm` and `stackgaps` (see
  *   `shared/stack/area.ts`). Only numeric (linear or log) value axes stack, as in Plotly.
+ * - **Grouping** (`scattermode: 'group'`). Traces are first moved to their slot (see `group.ts`).
  *
  * The calc's `x` / `y` are replaced by the stacked positions of the points; the coordinates calc
  * produced are kept in `stack.raw`, so a rerun (when another member changed) restacks from them.
@@ -37,9 +38,10 @@ import type { AxisInfo, CrossTraceContext, CrossTraceEntry } from '@mk7s/holocha
 import { calcErrorBars } from '../shared/error-bars/index.ts';
 import { traceRenderOrder } from '../shared/render-order.ts';
 import { sameValues, stackAreas, type AreaStackInput } from '../shared/stack/index.ts';
-import type { ScatterCalc, ScatterLink, ScatterStack } from './calc.ts';
+import type { ScatterCalc, ScatterGroup, ScatterLink, ScatterStack } from './calc.ts';
 import { stackGroupOptions, type StackGroupOptions } from './defaults.ts';
 import { linksToPrevious } from './fill-mode.ts';
+import { groupPoints, groupsPoints } from './group.ts';
 
 function groupOf(entry: CrossTraceEntry<ScatterCalc>): string {
   const g = entry.trace['stackgroup'];
@@ -66,6 +68,7 @@ interface CalcState {
   readonly errorX: ScatterCalc['errorX'];
   readonly errorY: ScatterCalc['errorY'];
   readonly stack: ScatterStack | undefined;
+  readonly group: ScatterGroup | undefined;
   readonly link: ScatterLink | undefined;
 }
 
@@ -77,6 +80,7 @@ function snapshot(calc: ScatterCalc): CalcState {
     errorX: calc.errorX,
     errorY: calc.errorY,
     stack: calc.stack,
+    group: calc.group,
     link: calc.link,
   };
 }
@@ -140,14 +144,17 @@ export function scatterCrossTraceCalc(
   const before = entries.map((e) => snapshot(e.calc));
   // Restore unstacked coordinates first: group membership or options may have changed.
   for (const e of entries) {
-    const raw = e.calc.stack?.raw;
+    const raw = e.calc.group?.raw ?? e.calc.stack?.raw;
     if (!raw) continue;
     e.calc.x = raw.x;
     e.calc.y = raw.y;
     e.calc.stack = undefined;
+    e.calc.group = undefined;
     e.calc.errorX = calcErrorBars(e.trace, 'x', raw.x, ctx.xaxis.type);
     e.calc.errorY = calcErrorBars(e.trace, 'y', raw.y, ctx.yaxis.type);
   }
+
+  if (groupsPoints(ctx.fullLayout)) groupPoints(entries, ctx);
 
   const previous = new Map<string, CrossTraceEntry<ScatterCalc>>();
   const stacks = new Map<string, CrossTraceEntry<ScatterCalc>[]>();
@@ -182,10 +189,11 @@ export function scatterCrossTraceCalc(
   entries.forEach(({ calc, index }, k) => {
     const was = before[k] as CalcState;
     const moved = was.fresh
-      ? calc.stack !== undefined
+      ? calc.stack !== undefined || calc.group !== undefined
       : !sameValues(was.x, calc.x) ||
         !sameValues(was.y, calc.y) ||
         !sameStack(was.stack, calc.stack) ||
+        String(was.group?.range) !== String(calc.group?.range) ||
         !sameLink(was.link, calc.link, changedCalcs);
     if (moved) {
       changed.push(index);
@@ -196,6 +204,7 @@ export function scatterCrossTraceCalc(
       calc.errorX = was.errorX;
       calc.errorY = was.errorY;
       calc.stack = was.stack;
+      calc.group = was.group;
     }
   });
   return changed;

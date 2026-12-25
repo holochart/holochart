@@ -5,7 +5,7 @@
  * `textinfo` / `texttemplate` with the three percentages, the connector regions and lines between
  * stages, and `layout.funnelmode` / `funnelgap` / `funnelgroupgap`.
  *
- * Deferred: `xhoverformat` / `yhoverformat` (bar has neither yet), `texttemplatefallback`,
+ * Deferred: `texttemplatefallback`,
  * `hovertemplatefallback`, `marker.pattern`.
  */
 import { attr } from '@mk7s/holochart-core';

@@ -576,6 +576,18 @@ export type Layout = {
    */
   extendpiecolors?: boolean;
   /**
+   * How scatter points at the same position combine: drawn over each other (`'overlay'`), or side by side like grouped bars (`'group'`), one slot per trace or `offsetgroup`.
+   *
+   * @defaultValue `"overlay"`
+   */
+  scattermode?: 'group' | 'overlay';
+  /**
+   * With `scattermode: 'group'`: the gap between the points of neighboring positions, as a fraction of the position slot. Default: `bargap` with grouped bars, else 0.2.
+   *
+   * Range: 0 – 1
+   */
+  scattergap?: number;
+  /**
    * How boxes of different traces at the same position combine: side by side (`group`) or drawn over each other (`overlay`).
    *
    * @defaultValue `"overlay"`

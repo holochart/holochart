@@ -72,18 +72,6 @@ export type CandlestickTrace = Omit<CommonTraceAttributes, 'hoverlabel'> &
      */
     xperiodalignment?: 'start' | 'middle' | 'end';
     /**
-     * d3 number or date format of x values in hover labels. Default: the axis format.
-     *
-     * @defaultValue `""`
-     */
-    xhoverformat?: string;
-    /**
-     * d3 number or date format of the prices in hover labels. Default: the y axis format.
-     *
-     * @defaultValue `""`
-     */
-    yhoverformat?: string;
-    /**
      * Hover text: one string for every candle, or one per candle. `hovertext` wins.
      *
      * @defaultValue `""`
@@ -1492,18 +1480,6 @@ export type OhlcTrace = Omit<CommonTraceAttributes, 'hoverlabel'> &
      * @defaultValue `"middle"`
      */
     xperiodalignment?: 'start' | 'middle' | 'end';
-    /**
-     * d3 number or date format of x values in hover labels. Default: the axis format.
-     *
-     * @defaultValue `""`
-     */
-    xhoverformat?: string;
-    /**
-     * d3 number or date format of the prices in hover labels. Default: the y axis format.
-     *
-     * @defaultValue `""`
-     */
-    yhoverformat?: string;
     /**
      * Hover text: one string for every bar, or one per bar. `hovertext` wins.
      *

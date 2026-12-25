@@ -310,18 +310,6 @@ export type ContourTrace = Omit<CommonTraceAttributes, 'hovertext'> &
      */
     textfont?: Histogram2dTraceTextfont;
     /**
-     * d3 number or date format of x values in hover labels. Default: the axis format.
-     *
-     * @defaultValue `""`
-     */
-    xhoverformat?: string;
-    /**
-     * d3 number or date format of y values in hover labels. Default: the axis format.
-     *
-     * @defaultValue `""`
-     */
-    yhoverformat?: string;
-    /**
      * d3 number format of z values in hover labels (and `%{z}` in templates).
      *
      * @defaultValue `""`
@@ -709,18 +697,6 @@ export type BaseHeatmapTrace = Omit<CommonTraceAttributes, 'hovertext'> &
      * Font of the cell labels (`texttemplate`).
      */
     textfont?: Histogram2dTraceTextfont;
-    /**
-     * d3 number or date format of x values in hover labels. Default: the axis format.
-     *
-     * @defaultValue `""`
-     */
-    xhoverformat?: string;
-    /**
-     * d3 number or date format of y values in hover labels. Default: the axis format.
-     *
-     * @defaultValue `""`
-     */
-    yhoverformat?: string;
     /**
      * d3 number format of z values in hover labels (and `%{z}` in templates).
      *

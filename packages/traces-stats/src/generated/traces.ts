@@ -1443,18 +1443,6 @@ export type Histogram2dTrace = CommonTraceAttributes &
      */
     ybingroup?: string;
     /**
-     * d3 number or date format of x values in hover labels. Default: the axis format.
-     *
-     * @defaultValue `""`
-     */
-    xhoverformat?: string;
-    /**
-     * d3 number or date format of y values in hover labels. Default: the axis format.
-     *
-     * @defaultValue `""`
-     */
-    yhoverformat?: string;
-    /**
      * d3 number format of z values in hover labels (and `%{z}` in templates).
      *
      * @defaultValue `""`
@@ -1715,18 +1703,6 @@ export type Histogram2dcontourTrace = CommonTraceAttributes &
      * @defaultValue `""`
      */
     ybingroup?: string;
-    /**
-     * d3 number or date format of x values in hover labels. Default: the axis format.
-     *
-     * @defaultValue `""`
-     */
-    xhoverformat?: string;
-    /**
-     * d3 number or date format of y values in hover labels. Default: the axis format.
-     *
-     * @defaultValue `""`
-     */
-    yhoverformat?: string;
     /**
      * d3 number format of z values in hover labels (and `%{z}` in templates).
      *
@@ -2748,58 +2724,59 @@ export interface RidgelineTraceLine {
 /**
  * Scatter plot matrix: every pair of dimensions as a scatter plot, one cell per pair, with linked selection across cells.
  */
-export type SplomTrace = CommonTraceAttributes & {
-  /**
-   * Trace type.
-   */
-  type: 'splom';
-  /**
-   * The dimensions of the matrix: one row and one column per dimension, in order (row 0 on top).
-   */
-  dimensions?: readonly SplomTraceDimension[];
-  /**
-   * Text per sample, shown in hover labels.
-   *
-   * @defaultValue `""`
-   */
-  text?: PerPoint<string | number>;
-  /**
-   * The diagonal cells.
-   */
-  diagonal?: SplomTraceDiagonal;
-  /**
-   * Whether the cells above the diagonal are drawn.
-   *
-   * @defaultValue `true`
-   */
-  showupperhalf?: boolean;
-  /**
-   * Whether the cells below the diagonal are drawn.
-   *
-   * @defaultValue `true`
-   */
-  showlowerhalf?: boolean;
-  /**
-   * The x axis of each dimension, in order (`'x'`, `'x2'`, …). Default `['x', 'x2', …]`, one per dimension. Dimension `i` is drawn along the column of this axis.
-   */
-  xaxes?: readonly ('x' | `x${number}`)[];
-  /**
-   * The y axis of each dimension, in order (`'y'`, `'y2'`, …). Default `['y', 'y2', …]`, one per dimension. Dimension `i` is drawn along the row of this axis.
-   */
-  yaxes?: readonly ('y' | `y${number}`)[];
-  /**
-   * Marker style, the same in every cell: color (per sample, or numbers mapped through `colorscale` with an optional colorbar), size, symbol, opacity, angle and outline.
-   */
-  marker?: SplomTraceMarker;
-  /**
-   * Style of selected points while a selection is active (box/lasso select in any cell, `selectedpoints`), in every cell.
-   */
-  selected?: SplomTraceSelected;
-  /**
-   * Style of unselected points while a selection is active (box/lasso select in any cell, `selectedpoints`), in every cell.
-   */
-  unselected?: SplomTraceUnselected;
-};
+export type SplomTrace = CommonTraceAttributes &
+  Omit<CartesianTraceAttributes, 'xaxis' | 'yaxis'> & {
+    /**
+     * Trace type.
+     */
+    type: 'splom';
+    /**
+     * The dimensions of the matrix: one row and one column per dimension, in order (row 0 on top).
+     */
+    dimensions?: readonly SplomTraceDimension[];
+    /**
+     * Text per sample, shown in hover labels.
+     *
+     * @defaultValue `""`
+     */
+    text?: PerPoint<string | number>;
+    /**
+     * The diagonal cells.
+     */
+    diagonal?: SplomTraceDiagonal;
+    /**
+     * Whether the cells above the diagonal are drawn.
+     *
+     * @defaultValue `true`
+     */
+    showupperhalf?: boolean;
+    /**
+     * Whether the cells below the diagonal are drawn.
+     *
+     * @defaultValue `true`
+     */
+    showlowerhalf?: boolean;
+    /**
+     * The x axis of each dimension, in order (`'x'`, `'x2'`, …). Default `['x', 'x2', …]`, one per dimension. Dimension `i` is drawn along the column of this axis.
+     */
+    xaxes?: readonly ('x' | `x${number}`)[];
+    /**
+     * The y axis of each dimension, in order (`'y'`, `'y2'`, …). Default `['y', 'y2', …]`, one per dimension. Dimension `i` is drawn along the row of this axis.
+     */
+    yaxes?: readonly ('y' | `y${number}`)[];
+    /**
+     * Marker style, the same in every cell: color (per sample, or numbers mapped through `colorscale` with an optional colorbar), size, symbol, opacity, angle and outline.
+     */
+    marker?: SplomTraceMarker;
+    /**
+     * Style of selected points while a selection is active (box/lasso select in any cell, `selectedpoints`), in every cell.
+     */
+    selected?: SplomTraceSelected;
+    /**
+     * Style of unselected points while a selection is active (box/lasso select in any cell, `selectedpoints`), in every cell.
+     */
+    unselected?: SplomTraceUnselected;
+  };
 
 /**
  * One item of `dimensions`.

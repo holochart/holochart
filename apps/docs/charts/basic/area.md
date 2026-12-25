@@ -261,7 +261,6 @@ especially [`fill`](/reference/scatter#fill), [`fillcolor`](/reference/scatter#f
 - `scattergl` traces with `fill` become `scatter`.
 - `fillpattern` follows Plotly (see the
   [pattern differences](/customization/markers-patterns#differences-from-plotly)).
-- Not supported yet: `scattermode: 'group'`.
 - Drawing order: Plotly moves a trace down in the drawing order when it fills to a trace that is
   not directly before it. Holochart keeps `zorder` and trace order, and only places each
   `'tonext…'` fill just above the fill of the trace it fills to.

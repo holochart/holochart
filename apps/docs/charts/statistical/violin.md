@@ -180,4 +180,4 @@ See the [violin attribute reference](/reference/violin), and the
   - One-sided violins don't shift their inner box by the box line width.
   - `span` does not accept `null` for an end; to keep one end soft, give a value that isn't one
     on the axis, such as `'auto'`.
-- Not supported yet: `xperiod` / `yperiod`, calendars, `x`/`yhoverformat`.
+- Not supported yet: `xperiod` / `yperiod`, calendars.

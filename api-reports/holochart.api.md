@@ -696,6 +696,7 @@ import { Scatter3dTraceTextfont } from '@mk7s/holochart-traces-3d';
 import { scatterAttributes } from '@mk7s/holochart-traces-basic';
 import { ScatterCalc } from '@mk7s/holochart-traces-basic';
 import { ScattergeoTrace } from '@mk7s/holochart-traces-geo';
+import { ScatterGroup } from '@mk7s/holochart-traces-basic';
 import { ScatterLink } from '@mk7s/holochart-traces-basic';
 import { ScattermapboxTrace } from '@mk7s/holochart-traces-map';
 import { ScattermapTrace } from '@mk7s/holochart-traces-map';
@@ -2055,6 +2056,8 @@ export type Layout = {
     hiddenlabels?: DataArray;
     piecolorway?: readonly string[] | string;
     extendpiecolors?: boolean;
+    scattermode?: 'group' | 'overlay';
+    scattergap?: number;
     boxmode?: 'group' | 'overlay';
     boxgap?: number;
     boxgroupgap?: number;
@@ -4083,6 +4086,8 @@ export { Scatter3dTraceTextfont }
 export { scatterAttributes }
 
 export { ScatterCalc }
+
+export { ScatterGroup }
 
 export { ScatterLink }
 

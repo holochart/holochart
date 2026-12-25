@@ -534,6 +534,8 @@ export type BaseScatterTrace = CommonTraceAttributes & CartesianTraceAttributes 
     fillpattern?: ScatterTraceFillpattern;
     stackgroup?: string;
     orientation?: 'h' | 'v';
+    offsetgroup?: string;
+    alignmentgroup?: string;
     groupnorm?: '' | 'fraction' | 'percent';
     stackgaps?: 'infer zero' | 'interpolate';
     hoveron?: 'fills' | 'fills+points' | 'points' | 'points+fills';
@@ -1247,6 +1249,8 @@ readonly solidity: AttrSpec<number, number>;
 }>;
 readonly stackgroup: AttrSpec<string, string>;
 readonly orientation: EnumeratedAttrSpec<readonly ["v", "h"], false, false, false>;
+readonly offsetgroup: AttrSpec<string, string>;
+readonly alignmentgroup: AttrSpec<string, string>;
 readonly groupnorm: EnumeratedAttrSpec<readonly ["", "fraction", "percent"], false, true, false>;
 readonly stackgaps: EnumeratedAttrSpec<readonly ["infer zero", "interpolate"], false, true, false>;
 readonly hoveron: FlaglistAttrSpec<readonly ["points", "fills"], [], false, false>;
@@ -1351,6 +1355,7 @@ export interface ScatterCalc {
     errorX: ErrorBarCalc | undefined;
     // (undocumented)
     errorY: ErrorBarCalc | undefined;
+    group?: ScatterGroup | undefined;
     readonly length: number;
     link?: ScatterLink | undefined;
     readonly markerSize: Float32Array | number;
@@ -1364,6 +1369,16 @@ export interface ScatterCalc {
 
 // @internal
 export function scatterColorbar(trace: FullTrace, ctx: LegendIconContext): ColorbarSpec | null;
+
+// @experimental
+export interface ScatterGroup {
+    readonly letter: 'x' | 'y';
+    readonly range: readonly [number, number];
+    readonly raw: {
+        readonly x: Float64Array;
+        readonly y: Float64Array;
+    };
+}
 
 // @internal
 export function scatterHoverPoints(calc: ScatterCalc, trace: FullTrace, query: HoverQuery, ctx: HoverContext): HoverPoint[];

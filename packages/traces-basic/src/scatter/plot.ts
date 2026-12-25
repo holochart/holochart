@@ -45,6 +45,7 @@ import {
 } from '@mk7s/holochart-runtime';
 import { toRGBA } from '@mk7s/holochart-core';
 import { ErrorBarLayer, errorBarStyle } from '../shared/error-bars/index.ts';
+import { lazyCode } from '../shared/lazy-code.ts';
 import { traceRenderOrder } from '../shared/render-order.ts';
 import {
   cartesianLinkAt,
@@ -67,7 +68,7 @@ import {
   type LinePathOptions,
   type LineShape,
 } from './line-path.ts';
-import { pathSeries } from './off-log.ts';
+import { scatterOffLog } from './off-log-loader.ts';
 import type { LinePathStream } from './line-stream.ts';
 import { aggregateMode, MarkerDensity } from './density-loader.ts';
 import { lineStyle, markerStyle, traceOpacity } from './style.ts';
@@ -102,21 +103,8 @@ export { traceRenderOrder };
  */
 export const LOD_MIN_POINTS = 100_000;
 
-type LodModule = typeof import('./line-lod.ts');
-let lodModule: LodModule | undefined;
-let lodLoading: Promise<LodModule> | undefined;
-
-/** Load the pyramid code once (a failed load is retried by the next line that wants it). */
-function loadLod(): Promise<LodModule> {
-  lodLoading ??= import('./line-lod.ts').then(
-    (mod) => (lodModule = mod),
-    (error: unknown) => {
-      lodLoading = undefined;
-      throw error;
-    },
-  );
-  return lodLoading;
-}
+/** The pyramid code. */
+const lodCode = /* @__PURE__ */ lazyCode(() => import('./line-lod.ts'));
 
 /**
  * Whether the line of `ctx` draws through the pyramid: `line.simplify` (default on), enough
@@ -216,9 +204,11 @@ export function pointTemplateContext(
   labelers: { x?: ((l: number) => string | undefined) | undefined; y?: typeof labelers.x },
 ): TemplateContext {
   const labels: Record<string, string | undefined> = {};
+  // A grouped point shows its own position, not the one it is drawn at (Plotly).
+  const own = calc.group?.raw ?? calc;
   // Formatting axis labels is not free: only when the template uses the bare variable.
-  if (labelers.x && /%\{\s*x\s*\}/.test(template)) labels['x'] = labelers.x(calc.x[i]!);
-  if (labelers.y && /%\{\s*y\s*\}/.test(template)) labels['y'] = labelers.y(calc.y[i]!);
+  if (labelers.x && /%\{\s*x\s*\}/.test(template)) labels['x'] = labelers.x(own.x[i]!);
+  if (labelers.y && /%\{\s*y\s*\}/.test(template)) labels['y'] = labelers.y(own.y[i]!);
   return {
     labels,
     values: {
@@ -782,7 +772,7 @@ class ScatterView implements TraceView<ScatterCalc> {
       const built = this.#lineScales;
       if (this.#lod) {
         const drawn = this.#lodWindow;
-        if (!synced && !(drawn && lodModule!.covers(drawn, lodView(ctx)))) {
+        if (!synced && !(drawn && lodCode.code!.covers(drawn, lodView(ctx)))) {
           this.#line.update(this.#linePath(ctx));
         }
       } else if (!synced && built && needsRebuild(built, scales, { spline: built.spline })) {
@@ -821,7 +811,9 @@ class ScatterView implements TraceView<ScatterCalc> {
     }
     this.#lodWindow = undefined;
     const opts = (this.#pathOptions = lineOptions(ctx.trace, ctx.transform));
-    const series = pathSeries(ctx.calc, opts.shape, opts.connectgaps);
+    const series =
+      scatterOffLog(ctx.calc)?.pathSeries(ctx.calc, opts.shape, opts.connectgaps) ??
+      drawnSeries(ctx.calc);
     const path = buildLinePath(series.x, series.y, opts);
     this.#noteLineScales(opts, path.decimated);
     return { x: path.x, y: path.y };
@@ -835,6 +827,7 @@ class ScatterView implements TraceView<ScatterCalc> {
   #lodOf(ctx: TracePlotContext<ScatterCalc>): LineLod | undefined {
     this.#lod = undefined;
     if (!wantsLod(ctx)) return undefined;
+    const lodModule = lodCode.code;
     if (!lodModule) {
       const line = this.#line;
       const redraw = (): void => {
@@ -843,7 +836,7 @@ class ScatterView implements TraceView<ScatterCalc> {
         line.update(this.#linePath(latest));
         latest.invalidate();
       };
-      if (line) line.ready = loadLod().then(redraw, () => undefined);
+      if (line) line.ready = lodCode.load().then(redraw, () => undefined);
       return undefined;
     }
     const { calc } = ctx;

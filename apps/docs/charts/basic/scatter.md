@@ -98,6 +98,15 @@ as a percentage, a constant, or the square root of the value.
 
 <ExampleLink id="scatter/error-bars" />
 
+### Grouped points
+
+`layout.scattermode: 'group'` puts the points of several traces side by side at each position, as
+`barmode: 'group'` does for bars. `scattergap` sets the room between positions, `orientation: 'h'`
+groups along y, and a trace with the `offsetgroup` of a bar trace lines up with its bars. Hover
+labels keep showing the position from the data.
+
+<ExampleLink id="scatter/grouped" />
+
 ### Dot plot
 
 A Cleveland dot plot is two or more marker traces over categories. Put the categories on the y

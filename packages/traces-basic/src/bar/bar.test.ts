@@ -116,7 +116,7 @@ describe('bar defaults', () => {
       { x: ['a'], y: [1], offsetgroup: 'B' },
       { x: ['a'], y: [1], offsetgroup: 'C', alignmentgroup: 'g' },
     ]);
-    expect(fullLayout['_barAlignment']).toEqual({ 'x|v|': ['B', 'A'], 'x|v|g': ['C'] });
+    expect(fullLayout['_alignment']).toEqual({ 'x|v|': ['B', 'A'], 'x|v|g': ['C'] });
   });
 });
 

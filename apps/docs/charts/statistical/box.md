@@ -212,7 +212,7 @@ for `boxmode`, `boxgap` and `boxgroupgap`.
   statistic, `quartilemethod`, `boxmean`, `notched`, `boxpoints`, jitter (same generator, same
   spread), `boxmode` grouping and multi-label hover behave as in Plotly.
 - Not supported yet: `xperiod` / `yperiod` alignment, `xcalendar` / `ycalendar`,
-  `x`/`yhoverformat`, `selected.marker.size`, `hovertemplate` on the statistic labels (Plotly
+  `selected.marker.size`, `hovertemplate` on the statistic labels (Plotly
   ignores it there too).
 - Differences:
   - The median line is not nudged 1 px inside the box when it equals a quartile.

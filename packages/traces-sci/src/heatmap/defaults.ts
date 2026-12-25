@@ -20,8 +20,6 @@ export function supplyHeatmapDefaults(
     traceOut.visible = false;
     return;
   }
-  ctx.coerce('xhoverformat');
-  ctx.coerce('yhoverformat');
   ctx.coerce('text');
   ctx.coerce('hovertext');
   supplyCellTextDefaults(ctx);

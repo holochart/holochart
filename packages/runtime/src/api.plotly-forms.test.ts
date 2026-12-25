@@ -97,6 +97,17 @@ describe('Fx.hover / Fx.unhover', () => {
     expect(unhovered).toBe(2);
   });
 
+  it("labels follow the trace's xhoverformat and yhoverformat", async () => {
+    const own = { ...trace('b'), yhoverformat: '$.2f', xhoverformat: '.1f' };
+    await newPlot(t.container, [trace('a'), own], { hovermode: 'x' }, {}, t.options);
+    hover(t.container, [{ curveNumber: 1, pointNumber: 1 }]);
+    expect(t.container.textContent).toContain('$50.00');
+    // The common label of the x value is the hovered trace's too.
+    expect(t.container.textContent).toContain('5.0');
+    hover(t.container, [{ curveNumber: 0, pointNumber: 1 }]);
+    expect(t.container.textContent).not.toContain('$50.00');
+  });
+
   it('hover throws for an element without a chart; unhover has nothing to hide there', () => {
     expect(() => hover(t.container, [{ curveNumber: 0, pointNumber: 0 }])).toThrow(
       /hover: no chart/,

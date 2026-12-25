@@ -156,8 +156,6 @@ readonly close: AttrSpec<DataArray, DataArray | undefined>;
 readonly xperiod: AttrSpec<unknown, unknown>;
 readonly xperiod0: AttrSpec<unknown, unknown>;
 readonly xperiodalignment: EnumeratedAttrSpec<readonly ["start", "middle", "end"], false, true, false>;
-readonly xhoverformat: AttrSpec<string, string>;
-readonly yhoverformat: AttrSpec<string, string>;
 readonly text: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
 readonly hoverlabel: ObjectNode<    {
 readonly split: AttrSpec<boolean, boolean>;
@@ -193,8 +191,6 @@ export type CandlestickTrace = Omit<CommonTraceAttributes, 'hoverlabel'> & Carte
     xperiod?: unknown;
     xperiod0?: unknown;
     xperiodalignment?: 'end' | 'middle' | 'start';
-    xhoverformat?: string;
-    yhoverformat?: string;
     text?: PerPoint<number | string>;
     zorder?: number;
     line?: CandlestickTraceLine;
@@ -907,8 +903,6 @@ readonly close: AttrSpec<DataArray, DataArray | undefined>;
 readonly xperiod: AttrSpec<unknown, unknown>;
 readonly xperiod0: AttrSpec<unknown, unknown>;
 readonly xperiodalignment: EnumeratedAttrSpec<readonly ["start", "middle", "end"], false, true, false>;
-readonly xhoverformat: AttrSpec<string, string>;
-readonly yhoverformat: AttrSpec<string, string>;
 readonly text: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
 readonly hoverlabel: ObjectNode<    {
 readonly split: AttrSpec<boolean, boolean>;
@@ -937,8 +931,6 @@ export type OhlcTrace = Omit<CommonTraceAttributes, 'hoverlabel'> & CartesianTra
     xperiod?: unknown;
     xperiod0?: unknown;
     xperiodalignment?: 'end' | 'middle' | 'start';
-    xhoverformat?: string;
-    yhoverformat?: string;
     text?: PerPoint<number | string>;
     zorder?: number;
     line?: OhlcTraceLine;

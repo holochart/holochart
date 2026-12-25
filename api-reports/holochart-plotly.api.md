@@ -231,6 +231,8 @@ type Layout = {
     hiddenlabels?: DataArray;
     piecolorway?: readonly string[] | string;
     extendpiecolors?: boolean;
+    scattermode?: 'group' | 'overlay';
+    scattergap?: number;
     boxmode?: 'group' | 'overlay';
     boxgap?: number;
     boxgroupgap?: number;

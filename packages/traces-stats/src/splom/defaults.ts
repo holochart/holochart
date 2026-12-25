@@ -254,6 +254,8 @@ export function supplySplomDefaults(
   traceOut['_length'] = length;
 
   ctx.coerce('text');
+  ctx.coerce('xhoverformat');
+  ctx.coerce('yhoverformat');
   markerDefaults(traceIn, ctx);
   axisDefaults(traceOut, dimensions, ctx.fullLayout, ctx);
 }
