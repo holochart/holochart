@@ -1,5 +1,30 @@
 # @mk7s/holochart-traces-finance
 
+## 0.1.0-alpha.2
+
+### Patch Changes
+
+- cbabab6: `candlestick` and `ohlc` draw on a multicategory x axis (`x: [groups, items]`), and an empty entry in
+  a `marker.symbol` array draws a circle. Both used to stop the chart from drawing.
+  Hover labels and events of `scatter`, `bar`, `candlestick` and `ohlc` give a multicategory position as
+  its group and item, where they had a whole row or nothing.
+- 2687c2e: Appending to large candlestick and OHLC charts builds and uploads only the new bars. The wicks and price lines were rebuilt on every `extendTraces` before, which took most of the time at 100,000 bars. The new `appendPolylines` from `@mk7s/holochart-render/line-append` does the same for any `LinePrimitive` made of separate polylines.
+- Updated dependencies [e33d9b7]
+- Updated dependencies [60c0e3c]
+- Updated dependencies [933fad8]
+- Updated dependencies [5d7a011]
+- Updated dependencies [7d7cf21]
+- Updated dependencies [a63f603]
+- Updated dependencies [cbabab6]
+- Updated dependencies [db99c5c]
+- Updated dependencies [5e6c4fb]
+- Updated dependencies [e8ce81a]
+- Updated dependencies [2687c2e]
+  - @mk7s/holochart-render@0.1.0-alpha.2
+  - @mk7s/holochart-traces-basic@0.1.0-alpha.2
+  - @mk7s/holochart-runtime@0.1.0-alpha.2
+  - @mk7s/holochart-core@0.1.0-alpha.2
+
 ## 0.1.0-alpha.1
 
 ### Minor Changes
