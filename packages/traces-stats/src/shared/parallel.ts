@@ -21,11 +21,11 @@ import {
 } from '@mk7s/holochart-render';
 import {
   colorbarAttributes,
-  resolveColorscale,
+  resolveColorMapping,
   rgbaToCss,
   supplyColorbarDefaults,
 } from '@mk7s/holochart-traces-basic';
-import { getChart, type ColorbarSpec, type ComponentPointerEvent } from '@mk7s/holochart-runtime';
+import { getChart, type ComponentPointerEvent } from '@mk7s/holochart-runtime';
 
 // ---- Schema ------------------------------------------------------------------------------------
 
@@ -67,8 +67,8 @@ export function traceFont(description: string) {
 }
 
 /**
- * The colorscale attributes of a trace's `line` (Plotly `colorScaleAttrs('line')`), minus
- * `coloraxis`: `colorscale`, `autocolorscale`, `reversescale`, `cauto`, `cmin`, `cmax`, `cmid`,
+ * The colorscale attributes of a trace's `line` (Plotly `colorScaleAttrs('line')`):
+ * `coloraxis`, `colorscale`, `autocolorscale`, `reversescale`, `cauto`, `cmin`, `cmax`, `cmid`,
  * `showscale` and `colorbar`. The mapping is recomputed by the view (`style`).
  */
 export function lineColorscaleAttributes(what: string, colorscaleDflt?: string) {
@@ -112,6 +112,12 @@ export function lineColorscaleAttributes(what: string, colorscaleDflt?: string) 
       description: 'Show a colorbar for the line colorscale.',
     }),
     colorbar: colorbarAttributes,
+    coloraxis: attr.subplotId({
+      dflt: 'coloraxis',
+      editType: 'style',
+      description:
+        "Share a colorscale and domain with other traces through `layout.coloraxis` (`'coloraxis'`, `'coloraxis2'`, …). Overrides the colorscale attributes of `line`.",
+    }),
   } as const;
 }
 
@@ -121,10 +127,13 @@ function numeric(v: unknown): v is number {
   return typeof v === 'number' && Number.isFinite(v);
 }
 
-/** Whether a value is an array with at least one finite number (a colorscaled `line.color`). */
+/** Whether a value is an array with at least one finite number or numeric string (a colorscaled `line.color`). */
 export function isNumericColorArray(v: unknown): v is ArrayLike<unknown> {
   if (!isArrayLike(v)) return false;
-  for (let i = 0; i < v.length; i++) if (numeric(v[i])) return true;
+  for (let i = 0; i < v.length; i++) {
+    const c = v[i];
+    if (numeric(typeof c === 'string' && c.trim() !== '' ? Number(c) : c)) return true;
+  }
   return false;
 }
 
@@ -148,7 +157,17 @@ export function supplyLineDefaults(
     (traceOut['line'] as Record<string, unknown>)['color'] = ctx.defaultColor;
     return Infinity;
   }
+  // Numeric strings (a CSV column) are numbers too, as in Plotly.
+  if (Array.prototype.some.call(color, (v) => typeof v === 'string')) {
+    (traceOut['line'] as Record<string, unknown>)['color'] = Array.from(color, (v) =>
+      typeof v === 'string' && v.trim() !== '' ? Number(v) : v,
+    );
+  }
   const lineIn = (traceIn['line'] ?? {}) as Record<string, unknown>;
+  // A color axis owns the colorscale, the domain and the colorbar.
+  if (lineIn['coloraxis'] !== undefined && ctx.coerce('line.coloraxis') !== undefined) {
+    return color.length;
+  }
   const validMinMax =
     numeric(lineIn['cmin']) && numeric(lineIn['cmax']) && lineIn['cmin'] < lineIn['cmax'];
   if (ctx.coerce<boolean>('line.cauto', !validMinMax)) ctx.coerce('line.cmid');
@@ -185,12 +204,7 @@ export function supplyFontDefaults(ctx: TraceDefaultsContext, path: string, scal
 // ---- Colors ------------------------------------------------------------------------------------
 
 /** A resolved `line` colorscale. */
-export interface LineColorMapping {
-  readonly colorscale: Colorscale;
-  readonly cmin: number;
-  readonly cmax: number;
-  readonly reversescale: boolean;
-}
+export type LineColorMapping = NonNullable<ReturnType<typeof resolveColorMapping>>;
 
 /** Finite min / max of numeric values. */
 export function finiteExtent(values: ArrayLike<unknown>, length = values.length): [number, number] {
@@ -205,43 +219,15 @@ export function finiteExtent(values: ArrayLike<unknown>, length = values.length)
   return [lo, hi];
 }
 
-function autoScale(min: number, max: number, fullLayout: FullLayout | undefined): Colorscale {
-  const which = min * max < 0 ? 'diverging' : min >= 0 ? 'sequential' : 'sequentialminus';
-  const scales = fullLayout?.['colorscale'];
-  const value =
-    scales !== null && typeof scales === 'object'
-      ? (scales as Record<string, unknown>)[which]
-      : undefined;
-  const fallback = { diverging: 'RdBu', sequential: 'Reds', sequentialminus: 'Blues' }[which];
-  return resolveColorscale(value) ?? resolveColorscale(fallback)!;
-}
-
 /**
- * The colorscale mapping of a trace's numeric `line.color` (Plotly `colorscale/calc.js`), or
- * `undefined` when the lines have one plain color. `extent` defaults to the colors' own extent.
+ * The colorscale mapping of a trace's numeric `line.color`, its own or that of the color axis it
+ * references, or `undefined` when the lines have one plain color.
  */
 export function lineColorMapping(
   trace: FullTrace,
   fullLayout: FullLayout | undefined,
-  extent?: readonly [number, number],
 ): LineColorMapping | undefined {
-  const line = (trace['line'] ?? {}) as Record<string, unknown>;
-  const color = line['color'];
-  if (!isNumericColorArray(color) || line['cauto'] === undefined) return undefined;
-  const [lo, hi] = extent ?? finiteExtent(color);
-  const auto = line['cauto'] !== false;
-  let min = !auto && numeric(line['cmin']) ? line['cmin'] : lo;
-  let max = !auto && numeric(line['cmax']) ? line['cmax'] : hi;
-  const mid = line['cmid'];
-  if (auto && numeric(mid) && min <= max) {
-    if (max - mid > mid - min) min = mid - (max - mid);
-    else if (max - mid < mid - min) max = mid + (mid - min);
-  }
-  if (!(min <= max)) [min, max] = [0, 1];
-  else if (min === max) [min, max] = [min - 0.5, max + 0.5];
-  let scale = resolveColorscale(line['colorscale']);
-  if (line['autocolorscale'] === true || !scale) scale = autoScale(min, max, fullLayout);
-  return { colorscale: scale, cmin: min, cmax: max, reversescale: line['reversescale'] === true };
+  return resolveColorMapping(trace['line'] as Record<string, unknown> | undefined, fullLayout);
 }
 
 /** Position of `value` on the colorscale, 0–1 (reversed for `reversescale`; NaN stays NaN). */
@@ -266,26 +252,6 @@ export function colorLUT(scale: Colorscale, size = 256): Float32Array {
 /** CSS color of `value` under `mapping` (hover labels, band colors). */
 export function mappedCss(value: number, mapping: LineColorMapping): string {
   return rgbaToCss(sampleColorscale(mapping.colorscale, colorUnit(value, mapping)));
-}
-
-/** The `line` colorbar (the trace module `colorbar` hook): shown with `line.showscale`. */
-export function lineColorbar(trace: FullTrace, fullLayout: FullLayout): ColorbarSpec | null {
-  if (trace.visible !== true) return null;
-  const line = (trace['line'] ?? {}) as Record<string, unknown>;
-  if (line['showscale'] !== true) return null;
-  const cb = line['colorbar'];
-  if (cb === null || typeof cb !== 'object') return null;
-  const mapping = lineColorMapping(trace, fullLayout);
-  if (!mapping) return null;
-  const stops = mapping.colorscale.map(([p, c]): [number, string] => [p, rgbaToCss(c)]);
-  return {
-    colorscale: mapping.reversescale
-      ? stops.map(([p, c]): [number, string] => [1 - p, c]).reverse()
-      : stops,
-    cmin: mapping.cmin,
-    cmax: mapping.cmax,
-    attributes: cb as Record<string, unknown>,
-  };
 }
 
 /** Whether the paper is dark (perceived brightness below half). */

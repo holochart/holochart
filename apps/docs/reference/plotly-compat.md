@@ -50,7 +50,7 @@ Compared with **plotly.js 4.1.1**.
 |                                         | Supported  | Partial | Missing | Total |
 | --------------------------------------- | ---------- | ------- | ------- | ----- |
 | Trace types                             | 0          | 41      | 6       | 47    |
-| Attributes of the 41 shared trace types | 5144 (82%) | 142     | 993     | 6279  |
+| Attributes of the 41 shared trace types | 5146 (82%) | 142     | 991     | 6279  |
 | Top-level layout keys                   | 61         | 12      | 15      | 88    |
 | Layout attributes                       | 1352 (80%) | 14      | 334     | 1700  |
 | Config options                          | 14         | 1       | 18      | 33    |
@@ -88,8 +88,8 @@ Holochart also has trace types that plotly.js does not: [`bar3d`](/reference/bar
 | `isosurface`         | Partial | 146 (88%) | 1       | 18      | [Attributes](/reference/isosurface)                                          |
 | `mesh3d`             | Partial | 131 (86%) | 1       | 21      | [Attributes](/reference/mesh3d)                                              |
 | `ohlc`               | Partial | 54 (81%)  | 0       | 13      | [Attributes](/reference/ohlc)                                                |
-| `parcats`            | Partial | 114 (85%) | 1       | 19      | [Attributes](/reference/parcats)                                             |
-| `parcoords`          | Partial | 123 (85%) | 1       | 20      | [Attributes](/reference/parcoords)                                           |
+| `parcats`            | Partial | 115 (86%) | 1       | 18      | [Attributes](/reference/parcats)                                             |
+| `parcoords`          | Partial | 124 (86%) | 1       | 19      | [Attributes](/reference/parcoords)                                           |
 | `pie`                | Partial | 65 (59%)  | 15      | 31      | [Attributes](/reference/pie)                                                 |
 | `quiver`             | Missing |           |         |         |                                                                              |
 | `sankey`             | Partial | 87 (74%)  | 0       | 30      | [Attributes](/reference/sankey)                                              |
@@ -252,24 +252,24 @@ Missing: `zcalendar`
 </details>
 
 <details>
-<summary><code>parcats</code>: 1 partial, 14 missing</summary>
+<summary><code>parcats</code>: 1 partial, 13 missing</summary>
 
 Partial:
 
 - `line.colorbar.exponentformat`: without `'SI extended'`
 
-Missing: `labelfont.lineposition`, `labelfont.textcase`, `labelfont.variant`, `line.coloraxis`, `line.colorbar.labelalias`, `line.colorbar.tickformatstops.*` (5), `line.hovertemplatefallback`, `tickfont.lineposition`, `tickfont.textcase`, `tickfont.variant`
+Missing: `labelfont.lineposition`, `labelfont.textcase`, `labelfont.variant`, `line.colorbar.labelalias`, `line.colorbar.tickformatstops.*` (5), `line.hovertemplatefallback`, `tickfont.lineposition`, `tickfont.textcase`, `tickfont.variant`
 
 </details>
 
 <details>
-<summary><code>parcoords</code>: 1 partial, 16 missing</summary>
+<summary><code>parcoords</code>: 1 partial, 15 missing</summary>
 
 Partial:
 
 - `line.colorbar.exponentformat`: without `'SI extended'`
 
-Missing: `labelfont.lineposition`, `labelfont.textcase`, `labelfont.variant`, `line.coloraxis`, `line.colorbar.labelalias`, `line.colorbar.tickformatstops.*` (5), `rangefont.lineposition`, `rangefont.textcase`, `rangefont.variant`, `tickfont.lineposition`, `tickfont.textcase`, `tickfont.variant`
+Missing: `labelfont.lineposition`, `labelfont.textcase`, `labelfont.variant`, `line.colorbar.labelalias`, `line.colorbar.tickformatstops.*` (5), `rangefont.lineposition`, `rangefont.textcase`, `rangefont.variant`, `tickfont.lineposition`, `tickfont.textcase`, `tickfont.variant`
 
 </details>
 
@@ -864,6 +864,8 @@ here.
   [Default look](/getting-started/from-plotly#default-look).
 - Default colorscales come from the template too: a figure that relied on Plotly's default
   `RdBu` or Viridis gets the template's scale unless it sets `colorscale`.
+- Margins shrink to leave a plot area of at least 64 px, also those the figure sets. Plotly keeps the
+  figure's own margins, however little room they leave, and limits only automatic ones.
 
 ### Layout and interaction
 
@@ -924,7 +926,7 @@ The main deviations of each trace type, with a link to its full migration notes.
 - **`histogram2d`**: A click point's `pointNumber` is a flat cell index, not `[row, col]`. Notes: [histogram2d](/charts/statistical/histogram2d#plotly-migration-notes).
 - **`box`, `violin`**: No `xperiod` / `yperiod`. Violin scale groups are shared within a subplot, not across the figure, and the outline is not spline-smoothed. Notes: [box](/charts/statistical/box#plotly-migration-notes), [violin](/charts/statistical/violin#plotly-migration-notes).
 - **`splom`**: Default hover labels read `label: value` for both dimensions; Plotly shows `(x, y)`. Notes: [splom](/charts/statistical/splom#plotly-migration-notes).
-- **`parcoords`**: Unselected lines are drawn in the same pass as selected ones. Lines are 1 px wide. No `line.coloraxis`. Notes: [parcoords](/charts/statistical/parallel-coordinates#plotly-migration-notes).
+- **`parcoords`**: Unselected lines are drawn in the same pass as selected ones. Lines are 1 px wide; Plotly's are one device pixel, so they look fainter on high-density screens and in exports. Notes: [parcoords](/charts/statistical/parallel-coordinates#plotly-migration-notes).
 - **`parcats`**: A trace-level `hovertemplate` also applies to paths. Clicking a category band emits no `click`. Notes: [parcats](/charts/statistical/parallel-categories#plotly-migration-notes).
 - **`heatmap`, `image`**: `zsmooth: 'fast'` is bilinear filtering on the GPU. Heatmap grids over 4096 × 4096 cells are not drawn. Notes: [heatmap](/charts/scientific/heatmap#plotly-migration-notes), [image](/charts/scientific/image#plotly-migration-notes).
 - **`contour`, `histogram2dcontour`**: A value exactly on a level counts as above it (Plotly: below). Contour smoothing runs in grid space, so smoothed lines differ slightly. Notes: [contour](/charts/scientific/contour#plotly-migration-notes), [histogram2dcontour](/charts/statistical/histogram2d-contour#plotly-migration-notes).

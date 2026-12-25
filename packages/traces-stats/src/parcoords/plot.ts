@@ -34,6 +34,7 @@ import type {
   TraceUpdatePlan,
   TraceView,
 } from '@mk7s/holochart-runtime';
+import { ScissorClip } from '@mk7s/holochart-traces-basic';
 import type { ParcoordsCalc } from './calc.ts';
 import {
   chartOf,
@@ -163,6 +164,8 @@ class ParcoordsView implements TraceView<ParcoordsCalc> {
   #geometry: ParcoordsHitGeometry | undefined;
 
   #lines: LinePrimitive | undefined;
+  /** Lines end at the axes' ends when `range` leaves out some of their values. */
+  readonly #clip = new ScissorClip();
   #axes: RectPrimitive | undefined;
   #bars: RectPrimitive | undefined;
   #text: TextPrimitive | undefined;
@@ -279,11 +282,19 @@ class ParcoordsView implements TraceView<ParcoordsCalc> {
       if (!this.#lines) {
         this.#lines = new LinePrimitive(ctx.primitives, data);
         ctx.add(this.#lines);
+        this.#clip.attach(this.#lines.object);
       } else this.#lines.update(data);
       this.#lines.object.renderOrder = orderOf(ORDER.lines, ctx.index);
     }
     if (this.#lines) {
       const h = ctx.viewport.size.height;
+      this.#clip.size = ctx.viewport.size;
+      this.#clip.rect = {
+        x: 0,
+        y: rect.y,
+        width: ctx.viewport.size.width,
+        height: rect.height,
+      };
       this.#lines.setTransform({
         scaleX: spacing,
         offsetX: rect.x,
@@ -302,7 +313,7 @@ class ParcoordsView implements TraceView<ParcoordsCalc> {
     const calc = ctx.calc;
     const trace = ctx.trace;
     const mapping: LineColorMapping | undefined = calc.colors
-      ? lineColorMapping(trace, ctx.fullLayout, calc.colorExtent)
+      ? lineColorMapping(trace, ctx.fullLayout)
       : undefined;
     let lut: Float32Array | undefined;
     if (mapping) {
@@ -512,6 +523,7 @@ class ParcoordsView implements TraceView<ParcoordsCalc> {
     if (!this.#bars) {
       this.#bars = createRectPrimitive(ctx.primitives, data);
       ctx.add(this.#bars);
+      this.#clip.attach(this.#bars.object);
     } else this.#bars.update(data);
     this.#bars.object.renderOrder = orderOf(ORDER.bars, ctx.index);
     this.#bars.setTransform(IDENTITY_TRANSFORM);

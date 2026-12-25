@@ -58,7 +58,7 @@ export function scissorFor(
   ];
 }
 
-/** A clip shared by the meshes it is attached to; `rect = null` disables it. */
+/** A clip shared by the meshes it is attached to; `rect = null` disables it. @internal */
 export class ScissorClip {
   /** The clip rect, or `null` for no clipping. */
   rect: ClipRect | null = null;

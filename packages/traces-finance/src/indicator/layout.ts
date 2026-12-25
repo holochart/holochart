@@ -178,6 +178,23 @@ interface Measured {
   readonly height: number;
 }
 
+/**
+ * The tallest line box used to fit and place the texts, in font sizes above and below the baseline:
+ * Arial's. The built-in font reserves a quarter more for stacked accents, which made numbers
+ * smaller than Plotly's and pushed the title away from them.
+ */
+const LINE_BOX = { ascent: 0.905, descent: 0.212 };
+
+/** {@link measureText} with its line box cut to {@link LINE_BOX}. */
+function measureLine(text: string, font: TextFont) {
+  const m = measureText(text, font, LINE_HEIGHT);
+  return {
+    ...m,
+    ascent: Math.min(m.ascent, LINE_BOX.ascent * font.size),
+    descent: Math.min(m.descent, LINE_BOX.descent * font.size),
+  };
+}
+
 /** Measure `text` anchored at `anchor` (Plotly's `measureText` / `Drawing.bBox`). */
 export function measure(text: string, font: TextFont, anchor: Align = 'left'): Measured {
   const rich = richTextLabel(text, font, { newlines: 'break' });
@@ -192,7 +209,7 @@ export function measure(text: string, font: TextFont, anchor: Align = 'left'): M
     const l = layoutTextRuns(runs, { font: f, lineHeight: LINE_HEIGHT });
     width = l.width;
     lines = l.lineCount;
-    const base = measureText('', f, LINE_HEIGHT);
+    const base = measureLine('', f);
     ascent = base.ascent;
     descent = base.descent;
     for (const item of l.items) {
@@ -200,7 +217,7 @@ export function measure(text: string, font: TextFont, anchor: Align = 'left'): M
       if (item.line === lines - 1) descent = Math.max(descent, item.descent);
     }
   } else {
-    const m = measureText(content, f, LINE_HEIGHT);
+    const m = measureLine(content, f);
     width = m.width;
     ascent = m.ascent;
     descent = m.descent;

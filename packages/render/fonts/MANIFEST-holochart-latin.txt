@@ -1,7 +1,8 @@
 Holochart Latin is a reduced character set of TeX Gyre Heros 2.004.
 The four derivative faces are renamed, contain a subset of the original
 characters, and omit the original hinting. Their advance widths and side
-bearings for the retained characters are unchanged.
+bearings for the retained characters are unchanged. The triangles U+25B2 and
+U+25BC are additions drawn by the generator; the original has no such glyphs.
 
 Original copyright 2006, 2009 for TeX Gyre extensions by B. Jackowski and
 J.M. Nowacki (on behalf of TeX users groups).

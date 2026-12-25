@@ -65,10 +65,10 @@ export const splomAttributes = /* @__PURE__ */ (() =>
                   "Default `type` of the dimension's axes. Without it the type is detected from `values`.",
               }),
               matches: attr.boolean({
-                dflt: false,
+                dflt: true,
                 editType: 'calc',
                 description:
-                  "Link the dimension's x and y axes (`matches`), so zooming one zooms the other.",
+                  "Link the dimension's x and y axes (`matches`): they share one range, and zooming one zooms the other.",
               }),
             },
             { editType: 'calc', description: "Defaults for the dimension's axes." },

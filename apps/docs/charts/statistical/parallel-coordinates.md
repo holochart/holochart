@@ -304,7 +304,7 @@ its default. `layout.grid` for placing the trace by row and column is in the
 
 - Attribute names and defaults match Plotly's `parcoords` trace: `dimensions` (`label`, `values`,
   `range`, `constraintrange`, `multiselect`, `tickvals`, `ticktext`, `tickformat`, `visible`),
-  `line` with its colorscale attributes and colorbar, `unselected.line`, `labelangle`,
+  `line` with its colorscale attributes, colorbar and shared `coloraxis`, `unselected.line`, `labelangle`,
   `labelside`, `labelfont`, `tickfont`, `rangefont` and `domain`. Brushing, the cleaning and
   snapping of `constraintrange`, and dragging axis labels work as in Plotly, so Plotly figures
   carry over.
@@ -320,8 +320,10 @@ its default. `layout.grid` for placing the trace by row and column is in the
     value by 0.9 and 1.1, which flips the axis for negative values.
   - The `restyle` a brush emits also applies the new `constraintrange` to the figure (Plotly
     updates its data in place and only emits the event), so `chart.data` and `uirevision` see it.
+  - Lines are 1 px wide on every screen. Plotly's are one device pixel, so half as wide and fainter
+    on a high-density screen and in exported images.
   - An axis drop emits `restyle` only when the order changed.
 - Not supported yet:
   - The snap and axis-drop transitions: brushes snap and dropped axes land at once.
-  - `line.coloraxis` (a shared `layout.coloraxis`) and `dimensiondefaults` in templates.
+  - `dimensiondefaults` in templates.
   - Line widths other than 1 px.

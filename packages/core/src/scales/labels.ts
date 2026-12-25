@@ -17,7 +17,7 @@ export interface TickLabelLayoutInput {
   texts: readonly string[];
   /** Width in px of one line of text in the tick font. */
   measure: (text: string) => number;
-  /** Tick font size in px (label height is `lines × fontSize × LINE_SPACING`). */
+  /** Tick font size in px; lines are `LINE_SPACING` font sizes apart. */
   fontSize: number;
   /** Which axis: x-axis labels sit side by side, y-axis labels are stacked. */
   axisLetter: 'x' | 'y';
@@ -25,7 +25,10 @@ export interface TickLabelLayoutInput {
   tickangle: number | 'auto';
   /** Candidate angles for `'auto'`, in order of preference. Default `[0, 30, 90]`. */
   autotickangles?: readonly number[];
-  /** Minimum gap between neighbouring labels in px. Default `fontSize / 4`. */
+  /**
+   * Minimum gap between neighbouring labels in px. Default `fontSize / 4`, or half of it between
+   * the stacked labels of a y axis.
+   */
   gap?: number;
   /** Hide labels that would still overlap at the chosen angle. Default `true`. */
   autoskip?: boolean;
@@ -78,7 +81,8 @@ export function requiredLabelSpacing(
  */
 export function layoutTickLabels(input: TickLabelLayoutInput): TickLabelLayout {
   const { positions, texts, measure, fontSize, axisLetter } = input;
-  const gap = input.gap ?? fontSize / 4;
+  const stacked = axisLetter === 'y';
+  const gap = input.gap ?? fontSize / (stacked ? 8 : 4);
   const visible = texts.map((t) => t !== '');
   const shown: { i: number; p: number }[] = [];
   let w = 0;
@@ -95,7 +99,9 @@ export function layoutTickLabels(input: TickLabelLayoutInput): TickLabelLayout {
     for (const part of parts) w = Math.max(w, measure(stripTags(part)));
     shown.push({ i, p });
   }
-  const h = lines * fontSize * LINE_SPACING;
+  // Stacked labels need no leading above their first line: Plotly puts category labels 1.2 font
+  // sizes apart and never hides them.
+  const h = fontSize * (lines * LINE_SPACING - (stacked ? LINE_SPACING - 1 : 0));
 
   shown.sort((a, b) => a.p - b.p);
   let spacing = Infinity;

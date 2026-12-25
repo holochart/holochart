@@ -564,7 +564,9 @@ and no warning. Compare one with `--mock <id> --compare`. Worst first:
 - 3D: camera distance, tick density, marker sizes and error bars. Only 12% of `scatter3d` match
   (`gl3d_scatter3d-colorscale`, `gl3d_errorbars_xy`, `gl3d_marker_symbols`).
 - Sankey loops are laid out differently (`sankey_circular`, 26% match).
-- `splom` (5%), `indicator` (25%) and `parcoords` (28%) are low throughout: find out why.
+- Axis titles without a `standoff` sit 10 px from the tick labels. Plotly's sit at a fixed distance
+  from the axis, about 10 px further out on an x axis. Of the charts with such a title 42% match, of
+  the others 59%. **Owner decides:** the change moves the titles of every chart.
 - Automargin for titles and range sliders (`automargin-title-paper-multiline-bottom`,
   `automargin-rangeslider-and-sidepush`), and for colorbars, where Plotly keeps more room
   (`marker_colorscale_template`).

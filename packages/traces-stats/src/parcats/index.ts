@@ -10,7 +10,11 @@
  * the band and path strokes.
  */
 import { accessibleText, type SyncTraceModule } from '@mk7s/holochart-runtime';
-import { lineColorbar } from '../shared/parallel.ts';
+import {
+  coloraxisLayoutSchema,
+  markerColorbar,
+  supplyColoraxisDefaults,
+} from '@mk7s/holochart-traces-basic';
 import { parcatsAttributes } from './attributes.ts';
 import { calcParcats, type ParcatsCalc } from './calc.ts';
 import { supplyParcatsDefaults } from './defaults.ts';
@@ -27,6 +31,7 @@ export const parcats: SyncTraceModule<ParcatsCalc, typeof parcatsAttributes.chil
   // Categories drag vertically, dimensions sideways (E6.6).
   touchAction: 'none',
   schema: parcatsAttributes,
+  layoutSchema: coloraxisLayoutSchema,
   meta: {
     description:
       'Parallel categories: category bands per dimension sized by count, with paths across them for each combination; hover for counts and probabilities, drag to reorder categories and dimensions.',
@@ -34,6 +39,7 @@ export const parcats: SyncTraceModule<ParcatsCalc, typeof parcatsAttributes.chil
     plotlyEquivalent: 'parcats',
   },
   supplyDefaults: supplyParcatsDefaults,
+  supplyLayoutDefaults: supplyColoraxisDefaults,
   calc: calcParcats,
   plot: parcatsRenderer,
   hoverPoints: parcatsHoverPoints,
@@ -45,7 +51,7 @@ export const parcats: SyncTraceModule<ParcatsCalc, typeof parcatsAttributes.chil
     accessibleText,
     DIM_WIDTH,
   ),
-  colorbar: (trace, ctx) => lineColorbar(trace, ctx.fullLayout),
+  colorbar: (trace, ctx) => markerColorbar(trace, ctx.fullLayout, 'line'),
   describe: describeParcats,
 };
 

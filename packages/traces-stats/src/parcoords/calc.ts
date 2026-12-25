@@ -31,8 +31,6 @@ export interface ParcoordsCalc {
   readonly length: number;
   /** Numeric line colors, or `undefined` when every line has the plain `line.color`. */
   readonly colors: Float64Array | undefined;
-  /** Finite extent of `colors` (for `cauto`). */
-  readonly colorExtent: readonly [number, number];
   /**
    * Draw order of the lines: by ascending color value, so lines with higher values are drawn on
    * top (Plotly's depth test), NaN colors first; data order for plain colors.
@@ -93,13 +91,11 @@ export function calcParcoords(trace: FullTrace, _ctx?: CalcContext): ParcoordsCa
 
   const color = (trace['line'] as { color?: unknown } | undefined)?.color;
   let colors: Float64Array | undefined;
-  let colorExtent: [number, number] = [NaN, NaN];
   const order = new Uint32Array(length);
   for (let k = 0; k < length; k++) order[k] = k;
   if (isNumericColorArray(color)) {
     colors = new Float64Array(length);
     for (let k = 0; k < length; k++) colors[k] = toNumber(color[k]);
-    colorExtent = finiteExtent(colors);
     const c = colors;
     // NaN first, then ascending; stable (ties keep data order).
     order.sort((a, b) => {
@@ -110,5 +106,5 @@ export function calcParcoords(trace: FullTrace, _ctx?: CalcContext): ParcoordsCa
       return ca - cb || a - b;
     });
   }
-  return { dimensions, length, colors, colorExtent, order };
+  return { dimensions, length, colors, order };
 }

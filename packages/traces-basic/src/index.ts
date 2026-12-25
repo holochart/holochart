@@ -39,6 +39,8 @@ export {
   supplyColorbarDefaults,
   supplyColorscaleDefaults,
 } from './shared/colorscale.ts';
+// Clipping of domain traces that draw into the unclipped overlay (parcoords).
+export { ScissorClip } from './table/clip.ts';
 // Draw order of traces (Plotly's layer order), for trace types in other packages (box, violin).
 export { traceRenderOrder } from './shared/render-order.ts';
 // For the polar traces (traces-sci, M4 wave 1): scatter's line shaping (splines) and bar styles.
