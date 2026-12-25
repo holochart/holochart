@@ -19,7 +19,7 @@ import {
 } from '@mk7s/holochart-core';
 
 /** A copy of a schema node with `editType` set on it and every descendant. */
-function withEdit<N extends SchemaNode>(node: N, editType: EditType): N {
+export function withEdit<N extends SchemaNode>(node: N, editType: EditType): N {
   if (node.kind === 'attr') return { ...node, editType };
   if (node.kind === 'items') return { ...node, editType, item: withEdit(node.item, editType) };
   const children: Record<string, SchemaNode> = {};
@@ -27,7 +27,8 @@ function withEdit<N extends SchemaNode>(node: N, editType: EditType): N {
   return { ...node, editType, children };
 }
 
-function pick(keys: readonly string[], editType: EditType): Children {
+/** The cartesian axis declarations of `keys`, with `editType`. */
+export function pick(keys: readonly string[], editType: EditType): Children {
   const axis = xaxisSchema.children as Children;
   const out: Record<string, SchemaNode> = {};
   for (const k of keys) {
@@ -38,7 +39,7 @@ function pick(keys: readonly string[], editType: EditType): Children {
 }
 
 /** Line and grid attributes shared by both axes (Plotly's `axisLineGridAttr`). */
-const LINE_GRID = [
+export const LINE_GRID = [
   'color',
   'linecolor',
   'linewidth',
@@ -48,7 +49,7 @@ const LINE_GRID = [
 ] as const;
 
 /** Tick attributes shared by both axes (Plotly's `axisTickAttrs`). */
-const TICKS = [
+export const TICKS = [
   'tickmode',
   'nticks',
   'tick0',
@@ -183,7 +184,7 @@ export const angularAxisAttributes = /* @__PURE__ */ (() =>
   ))();
 
 /** `polar.domain`: the extent of the subplot in the plot area (or a `layout.grid` cell). */
-const polarDomain = /* @__PURE__ */ (() => {
+export const polarDomain = /* @__PURE__ */ (() => {
   const d = domainTraceAttributes.domain;
   return attr.object(d.children, {
     editType: 'plot',
