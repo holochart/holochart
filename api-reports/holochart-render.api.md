@@ -2940,7 +2940,7 @@ export function resolveFontFace(family: string, weight?: TextFontWeight, style?:
 export function resolveFontURL(family: string, weight?: TextFontWeight, style?: TextFontStyle): string | undefined;
 
 // @experimental
-export function resolveSymbol(symbol: number | string): number;
+export function resolveSymbol(symbol: null | number | string): number;
 
 // @experimental
 export function resolveTextTransform(font: {
