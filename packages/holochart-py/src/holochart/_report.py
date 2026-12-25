@@ -11,6 +11,7 @@ from urllib.parse import urlencode
 import traitlets
 
 from . import __version__, npm_version
+from ._addons import ADDON_LAYOUT
 from ._types import FigureInput
 from .widget import HolochartWidget
 
@@ -65,6 +66,10 @@ class HolochartReport(HolochartWidget):
             "issue_url": ISSUES_URL,
             "fields": self._fields(),
         }
+
+    def _require_addons(self, needed: set[str]) -> None:
+        # The engine checks the figure's template too, which styles every standard chart type.
+        super()._require_addons(needed | set(ADDON_LAYOUT))
 
     def _figure_outline(self) -> tuple[str, bool]:
         text = json.dumps(_outline(self.figure), indent=2)

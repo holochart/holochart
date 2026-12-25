@@ -28,8 +28,10 @@ WHEEL_FILES = [
     "holochart/static/widget.js",
     "holochart/static/index.html",
     "holochart/static/dash.js",
-    "holochart/static/addon-geo.js",
-    "holochart/static/addon-map.js",
+    *(
+        f"holochart/static/addon-{name}.js"
+        for name in ("stats", "sci", "hier", "finance", "3d", "geo", "map")
+    ),
     "holochart-py.pth",
 ]
 
