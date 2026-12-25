@@ -17,7 +17,7 @@ import {
   type TraceUpdatePlan,
 } from '@mk7s/holochart-runtime';
 import { describe, expect, it, vi } from 'vitest';
-import { errorBarCode } from './error-bars-loader.ts';
+import { errorBarCode } from '../shared/error-bars/loader.ts';
 import { scatter, type ScatterCalc } from './index.ts';
 import { textLabels, traceRenderOrder } from './plot.ts';
 import { rgbaToCss } from '../shared/colorscale.ts';

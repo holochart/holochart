@@ -60,7 +60,7 @@ import type { LineLod, LodView, LodWindow } from './line-lod.ts';
 import { windowChange } from './stream-window.ts';
 import type { TraceFill } from './fill-trace.ts';
 import { scatterArrows } from './arrows-loader.ts';
-import { errorBarCode } from './error-bars-loader.ts';
+import { errorBarCode } from '../shared/error-bars/loader.ts';
 import { scatterFill } from './fill-loader.ts';
 import { hasLines, hasMarkers, hasText } from './defaults.ts';
 import {

@@ -17,7 +17,12 @@ import { histogramRenderer } from './plot.ts';
 const barModule = bar as unknown as Required<
   Pick<
     SyncTraceModule<HistogramCalc>,
-    'crossTraceCalc' | 'extremes' | 'categoryValues' | 'legendIcon' | 'colorbar'
+    | 'crossTraceCalc'
+    | 'extremes'
+    | 'categoryValues'
+    | 'legendIcon'
+    | 'colorbar'
+    | 'prepareInteraction'
   >
 > &
   Pick<SyncTraceModule<BarCalc>, 'layoutSchema'>;
@@ -40,6 +45,7 @@ export const histogram: SyncTraceModule<HistogramCalc, typeof histogramAttribute
   crossTraceCalc: barModule.crossTraceCalc,
   extremes: barModule.extremes,
   categoryValues: barModule.categoryValues,
+  prepareInteraction: barModule.prepareInteraction,
   plot: histogramRenderer,
   hoverPoints: histogramHoverPoints,
   a11y: /* @__PURE__ */ lazyA11y('histogram', histogramHoverPoints),
