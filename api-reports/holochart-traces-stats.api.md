@@ -1693,6 +1693,7 @@ readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, 
 readonly side: EnumeratedAttrSpec<readonly ["right", "top", "bottom"], false, false, false>;
 }>;
 }>;
+readonly coloraxis: AttrSpec<"coloraxis" | `coloraxis${number}`, "coloraxis" | `coloraxis${number}`>;
 readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 }>;
 readonly arrangement: EnumeratedAttrSpec<readonly ["perpendicular", "freeform", "fixed"], false, true, false>;
@@ -1811,6 +1812,7 @@ export interface ParcatsTraceLine {
     cmid?: number;
     cmin?: number;
     color?: PerPointColor;
+    coloraxis?: 'coloraxis' | `coloraxis${number}`;
     colorbar?: Colorbar;
     colorscale?: ColorScale | readonly (readonly (number | string)[])[] | readonly string[];
     hovertemplate?: string;
@@ -1924,6 +1926,7 @@ readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, 
 readonly side: EnumeratedAttrSpec<readonly ["right", "top", "bottom"], false, false, false>;
 }>;
 }>;
+readonly coloraxis: AttrSpec<"coloraxis" | `coloraxis${number}`, "coloraxis" | `coloraxis${number}`>;
 readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 }>;
 readonly unselected: ObjectNode<    {
@@ -1962,7 +1965,6 @@ readonly shadow: AttrSpec<string, string | undefined>;
 
 // @experimental
 export interface ParcoordsCalc {
-    readonly colorExtent: readonly [number, number];
     readonly colors: Float64Array | undefined;
     // (undocumented)
     readonly dimensions: readonly ParcoordsDimension[];
@@ -2027,6 +2029,7 @@ export interface ParcoordsTraceLine {
     cmid?: number;
     cmin?: number;
     color?: PerPointColor;
+    coloraxis?: 'coloraxis' | `coloraxis${number}`;
     colorbar?: Colorbar;
     colorscale?: ColorScale | readonly (readonly (number | string)[])[] | readonly string[];
     reversescale?: boolean;
