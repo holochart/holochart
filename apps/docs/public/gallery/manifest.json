@@ -17842,6 +17842,41 @@
       "renderingDimension": "2d"
     },
     {
+      "id": "express/scatter-ternary",
+      "title": "Express: ternary scatter of vote shares",
+      "description": "Vote shares of three parties by district, colored by winner and sized by votes.",
+      "tags": ["express", "scatterternary", "ternary", "grouping"],
+      "category": "express",
+      "traceTypes": ["scatterternary"],
+      "size": { "width": 640, "height": 500 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/express/scatter-ternary.webp",
+      "thumbnailSize": { "width": 640, "height": 500 },
+      "primaryFamily": "scientific",
+      "secondaryFamilies": [],
+      "chartTypes": ["scatterternary"],
+      "contentKind": "chart",
+      "features": ["grouping", "ternary"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/scientific/ternary"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/express/scatter-ternary.ts",
+          "dependencies": ["@mk7s/holochart", "@mk7s/holochart-express"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/express/scatter-ternary.webp"
+          }
+        }
+      ],
+      "api": "express",
+      "renderingDimension": "2d"
+    },
+    {
       "id": "express/scatter3d",
       "title": "Express: 3D scatter grouped by color",
       "description": "Iris-like flowers in 3D: sepal length, sepal width and petal width, one colored trace per species.",
@@ -30481,6 +30516,41 @@
       "renderingDimension": "2d"
     },
     {
+      "id": "ternary/fills",
+      "title": "Ternary: nested regions",
+      "description": "A target region of a mixture and the tolerance around it, as smooth filled areas.",
+      "tags": ["ternary", "scatterternary", "fills", "lines"],
+      "category": "ternary",
+      "traceTypes": ["scatterternary"],
+      "size": { "width": 640, "height": 480 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/ternary/fills.webp",
+      "thumbnailSize": { "width": 640, "height": 480 },
+      "primaryFamily": "scientific",
+      "secondaryFamilies": [],
+      "chartTypes": ["scatterternary"],
+      "contentKind": "chart",
+      "features": ["fills", "lines"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/scientific/ternary"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/ternary/fills.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/ternary/fills.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
       "id": "ternary/soil-triangle",
       "title": "Ternary: the USDA soil texture triangle",
       "description": "The twelve soil texture classes as filled areas by clay, sand and silt percentage, with soil samples on top.",
@@ -30509,6 +30579,41 @@
             "state": "rendered",
             "method": "gallery-thumbnail",
             "artifact": "gallery/thumbs/ternary/soil-triangle.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
+      "id": "ternary/styled-axes",
+      "title": "Ternary: one color per axis",
+      "description": "Axes with a color each, dashed grids and chosen ticks, on a light theme.",
+      "tags": ["ternary", "scatterternary", "axes", "themes"],
+      "category": "ternary",
+      "traceTypes": ["scatterternary"],
+      "size": { "width": 640, "height": 480 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/ternary/styled-axes.webp",
+      "thumbnailSize": { "width": 640, "height": 480 },
+      "primaryFamily": "scientific",
+      "secondaryFamilies": [],
+      "chartTypes": ["scatterternary"],
+      "contentKind": "chart",
+      "features": ["axes", "themes"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/scientific/ternary"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/ternary/styled-axes.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/ternary/styled-axes.webp"
           }
         }
       ],

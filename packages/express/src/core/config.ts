@@ -31,6 +31,9 @@ export type Role =
   | 'marginalY'
   | 'r'
   | 'theta'
+  | 'a'
+  | 'b'
+  | 'c'
   | 'lat'
   | 'lon'
   | 'locations'
@@ -79,10 +82,10 @@ export interface Config {
   readonly inlineColorscale?: boolean;
   /**
    * `'domain'` for pie-like traces, `'splom'` for a scatter matrix (which lays out its own axes),
-   * `'polar'` for polar traces (one `layout.polar`), `'scene'` for 3D traces (one `layout.scene`),
+   * `'polar'` for polar traces (one `layout.polar`), `'ternary'` for ternary ones, `'scene'` for 3D traces (one `layout.scene`),
    * `'geo'` for map traces (one `layout.geo`, `geo2`, … per facet); default `'xy'`.
    */
-  readonly subplotType?: 'xy' | 'domain' | 'splom' | 'polar' | 'scene' | 'geo';
+  readonly subplotType?: 'xy' | 'domain' | 'splom' | 'polar' | 'ternary' | 'scene' | 'geo';
   /** `'v'` / `'h'` for functions with an orientation (histogram labels depend on it). */
   readonly orientation?: 'v' | 'h';
   /** Histogram / density aggregation. */

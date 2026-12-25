@@ -78,7 +78,7 @@ hx.scatter(tips, {
 
 ## Continuous color
 
-When `color` is numeric (on `scatter`, `bar`, `timeline`, `pie`, `scatterPolar`, `barPolar`,
+When `color` is numeric (on `scatter`, `bar`, `timeline`, `pie`, `scatterPolar`, `barPolar`, `scatterTernary`,
 `scatterMatrix`, and the parallel charts), it maps through a colorscale instead of grouping: the values go to
 `marker.color` with `coloraxis: 'coloraxis'`, and `layout.coloraxis` holds the colorscale and a
 colorbar titled with the column's label, as px writes it.
@@ -245,6 +245,23 @@ hx.linePolar(wind, { r: 'frequency', theta: 'direction', color: 'strength', line
 <Example id="express/scatter-polar" :height="480" />
 
 <Example id="express/line-polar" :height="480" />
+
+## Ternary charts
+
+`scatterTernary` and `lineTernary` are `px.scatter_ternary` and `px.line_ternary`: `a`, `b` and `c`
+columns on one `ternary` subplot, `a` at the top corner. They are grouped as `scatter` and `line`
+are, with animation frames, and each axis is titled with its column's label. The three amounts are
+scaled to a constant sum, so counts work as well as shares. Draw them with traces-sci.
+
+<Example id="express/scatter-ternary" :height="500" />
+
+```ts
+import hx from '@mk7s/holochart-express';
+
+declare const soils: object[]; // [{ clay: 21, sand: 40, silt: 39, site: 'North' }, …]
+hx.scatterTernary(soils, { a: 'clay', b: 'sand', c: 'silt', color: 'site' });
+hx.lineTernary(soils, { a: 'clay', b: 'sand', c: 'silt', color: 'site', lineShape: 'spline' });
+```
 
 ## 3D charts {#3d-charts}
 

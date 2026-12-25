@@ -1,7 +1,7 @@
 ---
 title: Ternary
 description: Markers, lines and filled areas for three components with a constant sum, such as soil texture, alloys and vote shares.
-status: draft
+status: complete
 chart: scatterternary
 ---
 
@@ -42,6 +42,9 @@ each point adds up to `ternary.sum`, which is 1 by default. The live example add
 
 <Example id="ternary/basic" />
 
+From rows of data, use the [Express](/express/mappings#ternary-charts) functions `scatterTernary`
+and `lineTernary`.
+
 ## Data format
 
 - **`a`, `b` and `c`.** Arrays (plain or typed) of the same length; the shortest one wins. They can
@@ -70,6 +73,20 @@ hover on their area (`hoveron: 'fills'`) and samples on their points:
 largest value of each axis is what the other two minimums leave of `sum`:
 
 <ExampleLink id="ternary/subplots" />
+
+### Nested regions
+
+`fill: 'tonext'` fills up to the previous trace on the subplot, for a target and the tolerance around
+it:
+
+<ExampleLink id="ternary/fills" />
+
+### One color per axis
+
+An axis' `color` sets its title, labels and ticks. With `linecolor` and `gridcolor` to match, each
+grid line can be followed back to its axis:
+
+<ExampleLink id="ternary/styled-axes" />
 
 ## Styling
 

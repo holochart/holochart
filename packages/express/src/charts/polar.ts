@@ -160,36 +160,80 @@ function categoryArray(args: Args, column: string | undefined): unknown[] | unde
   return order;
 }
 
+/** The figure of a marker chart on one polar or ternary subplot, at the `coordinates` columns. */
+export function buildSubplotScatter(
+  args: Args,
+  subplotType: 'polar' | 'ternary',
+  coordinates: readonly Role[],
+): ExpressFigure {
+  const { size, text } = args.cols;
+  const sizeMax = args.options['sizeMax'] as number | undefined;
+  return buildFigure(args, {
+    specs: [
+      {
+        type: `scatter${subplotType}`,
+        attrs: [...coordinates, 'size', 'hoverName', 'text', ...tailRoles(args)],
+        patch: { mode: text !== undefined ? 'markers+text' : 'markers', ...opacityPatch(args) },
+      },
+    ],
+    groupers: [
+      { variable: 'color', path: 'marker.color' },
+      { variable: 'symbol', path: 'marker.symbol' },
+      { variable: 'animationFrame' },
+    ],
+    continuousColor: 'marker',
+    subplotType,
+    ...(size !== undefined ? { sizeref: sizeref(args.table.column(size), sizeMax ?? 20) } : {}),
+  });
+}
+
+/** The figure of a line chart on one polar or ternary subplot, at the `coordinates` columns. */
+export function buildSubplotLine(
+  args: Args,
+  subplotType: 'polar' | 'ternary',
+  coordinates: readonly Role[],
+): ExpressFigure {
+  const { markers, lineShape, lineClose } = args.options;
+  // px's mode for line functions: lines, markers with text / symbol / markers, and text.
+  const modes = ['lines'];
+  const text = args.cols.text !== undefined;
+  if (text || args.cols.symbol !== undefined || markers) modes.push('markers');
+  if (text) modes.push('text');
+  const patch: Record<string, unknown> = { mode: modes.sort().join('+') };
+  if (lineShape !== undefined) patch['line'] = { shape: lineShape };
+  return buildFigure(args, {
+    specs: [
+      {
+        type: `scatter${subplotType}`,
+        attrs: [...coordinates, 'hoverName', 'text', ...tailRoles(args, false)],
+        patch,
+      },
+    ],
+    groupers: [
+      { variable: 'color', path: 'line.color' },
+      { variable: 'dash', path: 'line.dash' },
+      { variable: 'symbol', path: 'marker.symbol' },
+      { variable: 'animationFrame' },
+      { variable: 'lineGroup' },
+    ],
+    subplotType,
+    // px's `line_close`: each trace's first row again at the end.
+    ...(lineClose
+      ? {
+          transform: (rows: readonly number[]) => ({
+            rows: rows.length ? [...rows, rows[0] as number] : [],
+          }),
+        }
+      : {}),
+  });
+}
+
 function buildScatterPolar(
   data: DataInput | null | undefined,
   options: ScatterPolarOptions,
 ): ExpressFigure {
   const args = prepare('scatterPolar', data, options as Record<string, unknown>);
-  const attrs: Role[] = ['r', 'theta', 'size', 'hoverName', 'text', ...tailRoles(args)];
-  const groupers: Grouper[] = [
-    { variable: 'color', path: 'marker.color' },
-    { variable: 'symbol', path: 'marker.symbol' },
-    { variable: 'animationFrame' },
-  ];
-  const config: Config = {
-    specs: [
-      {
-        type: 'scatterpolar',
-        attrs,
-        patch: {
-          mode: args.cols.text !== undefined ? 'markers+text' : 'markers',
-          ...opacityPatch(args),
-        },
-      },
-    ],
-    groupers,
-    continuousColor: 'marker',
-    subplotType: 'polar',
-    ...(args.cols.size !== undefined
-      ? { sizeref: sizeref(args.table.column(args.cols.size), options.sizeMax ?? 20) }
-      : {}),
-  };
-  const figure = buildFigure(args, config);
+  const figure = buildSubplotScatter(args, 'polar', ['r', 'theta']);
   configurePolar(args, figure, {});
   return figure;
 }
@@ -199,35 +243,7 @@ function buildLinePolar(
   options: LinePolarOptions,
 ): ExpressFigure {
   const args = prepare('linePolar', data, options as Record<string, unknown>);
-  const attrs: Role[] = ['r', 'theta', 'hoverName', 'text', ...tailRoles(args, false)];
-  const groupers: Grouper[] = [
-    { variable: 'color', path: 'line.color' },
-    { variable: 'dash', path: 'line.dash' },
-    { variable: 'symbol', path: 'marker.symbol' },
-    { variable: 'animationFrame' },
-    { variable: 'lineGroup' },
-  ];
-  // px's mode for line functions: lines, markers with text / symbol / markers, and text.
-  const modes = ['lines'];
-  const text = args.cols.text !== undefined;
-  if (text || args.cols.symbol !== undefined || options.markers) modes.push('markers');
-  if (text) modes.push('text');
-  const patch: Record<string, unknown> = { mode: modes.sort().join('+') };
-  if (options.lineShape !== undefined) patch['line'] = { shape: options.lineShape };
-  const config: Config = {
-    specs: [{ type: 'scatterpolar', attrs, patch }],
-    groupers,
-    subplotType: 'polar',
-    // px's `line_close`: each trace's first row again at the end.
-    ...(options.lineClose
-      ? {
-          transform: (rows: readonly number[]) => ({
-            rows: rows.length ? [...rows, rows[0] as number] : [],
-          }),
-        }
-      : {}),
-  };
-  const figure = buildFigure(args, config);
+  const figure = buildSubplotLine(args, 'polar', ['r', 'theta']);
   configurePolar(args, figure, {});
   return figure;
 }

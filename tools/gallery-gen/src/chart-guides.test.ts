@@ -23,10 +23,7 @@ describe('compact chart guides and actual launch coverage', () => {
           expect(catalog.examples[id], `${file}: ${id}`).toBeDefined();
       }
       expect(guide.dataShape.length, file).toBeGreaterThan(10);
-      // A draft may still miss examples, which the linter only warns about.
-      const draft = source.includes('\nstatus: draft\n');
-      const findings = lintPage(parsePage(file, source), known);
-      expect(draft ? findings.filter((f) => f.level === 'error') : findings, file).toEqual([]);
+      expect(lintPage(parsePage(file, source), known), file).toEqual([]);
       expect(
         guide.variations.every((id) => id !== guide.minimal && known.has(id)),
         file,

@@ -156,6 +156,26 @@ const figures: Record<string, () => hx.ExpressFigure> = {
       lineShape: 'spline',
       markers: true,
     }),
+  scatterTernary: () =>
+    hx.scatterTernary(rows, {
+      a: 'life',
+      b: 'pop',
+      c: 'gdp',
+      color: 'life',
+      symbol: 'smoker',
+      size: 'gdp',
+      labels: { life: 'Life expectancy' },
+    }),
+  lineTernary: () =>
+    hx.lineTernary(rows, {
+      a: 'life',
+      b: 'pop',
+      c: 'gdp',
+      color: 'continent',
+      lineDash: 'smoker',
+      lineShape: 'spline',
+      markers: true,
+    }),
   barPolar: () =>
     hx.barPolar(rows, {
       r: 'pop',
