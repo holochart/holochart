@@ -79,6 +79,7 @@ import type {
   ContourTrace,
   ImageTrace,
   ScatterpolarTrace,
+  ScatterternaryTrace,
 } from '@mk7s/holochart-traces-sci';
 
 import type {
@@ -268,6 +269,7 @@ export interface TraceTypes {
   heatmap: HeatmapTrace;
   image: ImageTrace;
   scatterpolar: ScatterpolarTrace;
+  scatterternary: ScatterternaryTrace;
 }
 
 /**
@@ -821,6 +823,46 @@ export type Layout = {
    * Further `polar` containers (`polar10`, …): the same attributes as `polar`, not type-checked.
    */
   [key: `polar${number}`]: unknown;
+  /**
+   * A ternary subplot: a triangle for three components with a constant sum. `ternary2`, `ternary3`, … declare more, referenced from ternary traces' `subplot` (`'ternary2'`).
+   */
+  ternary?: LayoutTernary;
+  /**
+   * Subplot `ternary2`: the same attributes as `ternary`.
+   */
+  ternary2?: LayoutTernary;
+  /**
+   * Subplot `ternary3`: the same attributes as `ternary`.
+   */
+  ternary3?: LayoutTernary;
+  /**
+   * Subplot `ternary4`: the same attributes as `ternary`.
+   */
+  ternary4?: LayoutTernary;
+  /**
+   * Subplot `ternary5`: the same attributes as `ternary`.
+   */
+  ternary5?: LayoutTernary;
+  /**
+   * Subplot `ternary6`: the same attributes as `ternary`.
+   */
+  ternary6?: LayoutTernary;
+  /**
+   * Subplot `ternary7`: the same attributes as `ternary`.
+   */
+  ternary7?: LayoutTernary;
+  /**
+   * Subplot `ternary8`: the same attributes as `ternary`.
+   */
+  ternary8?: LayoutTernary;
+  /**
+   * Subplot `ternary9`: the same attributes as `ternary`.
+   */
+  ternary9?: LayoutTernary;
+  /**
+   * Further `ternary` containers (`ternary10`, …): the same attributes as `ternary`, not type-checked.
+   */
+  [key: `ternary${number}`]: unknown;
   /**
    * Maximum distance (px) from the pointer to a point for it to be hovered. `-1` means no limit; `0` turns hover off for area-like traces only.
    *
@@ -3053,6 +3095,1338 @@ export interface LayoutPolarAngularaxisTickfont {
  * Template defaults for every item go in `tickformatstopdefaults`.
  */
 export interface LayoutPolarAngularaxisTickformatstop {
+  /**
+   * Whether this stop is used.
+   *
+   * @defaultValue `true`
+   */
+  enabled?: boolean;
+  /**
+   * Set to `false` (by the template machinery) when `templateitemname` names no template stop; hidden stops are ignored like disabled ones.
+   *
+   * @defaultValue `true`
+   */
+  visible?: boolean;
+  /**
+   * Range `[min, max]` of the tick step (`dtick`) this format applies to; `null` for an open end. Date steps are in ms or `M<n>`.
+   */
+  dtickrange?: readonly unknown[];
+  /**
+   * The `tickformat` to use while the tick step is inside `dtickrange`.
+   *
+   * @defaultValue `""`
+   */
+  value?: string;
+  /**
+   * Name of this tickformatstop, used to reference it from a template via `templateitemname`.
+   */
+  name?: string;
+  /**
+   * Name of a template tickformatstop to inherit from. If no template item matches, this tickformatstop is hidden (`visible: false`).
+   */
+  templateitemname?: string;
+}
+
+/**
+ * A ternary subplot: a triangle for three components with a constant sum. `ternary2`, `ternary3`, … declare more, referenced from ternary traces' `subplot` (`'ternary2'`).
+ *
+ * @example
+ * ```ts
+ * const value: LayoutTernary = {"sum":100,"aaxis":{"title":{"text":"Clay"}}};
+ * ```
+ */
+export interface LayoutTernary {
+  /**
+   * Extent of the polar subplot as fractions of the plot area, or the `layout.grid` cell at `row` / `column`. The subplot is the largest circle (or sector) that fits in it, centered.
+   */
+  domain?: LayoutPolarDomain;
+  /**
+   * Background color of the triangle.
+   *
+   * @defaultValue `"#fff"`
+   */
+  bgcolor?: string;
+  /**
+   * What the three components of a point add up to: `1` for fractions, `100` for percentages. Points are scaled to it.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `1`
+   */
+  sum?: number;
+  /**
+   * The axis of component `a`, along the left side: 100% is the top corner.
+   */
+  aaxis?: LayoutTernaryAaxis;
+  /**
+   * The axis of component `b`, along the bottom: 100% is the bottom left corner.
+   */
+  baxis?: LayoutTernaryBaxis;
+  /**
+   * The axis of component `c`, along the right side: 100% is the bottom right corner.
+   */
+  caxis?: LayoutTernaryCaxis;
+  /**
+   * Persistence of zooming and panning. Defaults to the `uirevision` of its parent.
+   */
+  uirevision?: unknown;
+}
+
+/**
+ * The axis of component `a`, along the left side: 100% is the top corner.
+ *
+ * @example
+ * ```ts
+ * const value: LayoutTernaryAaxis = {"title":{"text":"Clay"},"min":0.2,"ticksuffix":"%"};
+ * ```
+ */
+export interface LayoutTernaryAaxis {
+  /**
+   * Axis title, drawn at the corner where the axis is 100%.
+   */
+  title?: LayoutTernaryAaxisTitle;
+  /**
+   * The smallest value shown. The largest is `sum` minus the `min` of the other two axes. If the three add up to `sum` or more, all are set to 0.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `0`
+   */
+  min?: number;
+  /**
+   * Draw the axis line.
+   *
+   * @defaultValue `true`
+   */
+  showline?: boolean;
+  /**
+   * Draw the grid lines.
+   *
+   * @defaultValue `true`
+   */
+  showgrid?: boolean;
+  /**
+   * Base color of the axis: the default for `linecolor`, `tickcolor`, `zerolinecolor`, `dividercolor` and (when changed) the tick-label and title font colors.
+   *
+   * @defaultValue `"#444"`
+   */
+  color?: string;
+  /**
+   * Axis line color. Defaults to `color`.
+   */
+  linecolor?: string;
+  /**
+   * Axis line width in px.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `1`
+   */
+  linewidth?: number;
+  /**
+   * Grid line color.
+   *
+   * @defaultValue `"#eee"`
+   */
+  gridcolor?: string;
+  /**
+   * Grid line width in px.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `1`
+   */
+  gridwidth?: number;
+  /**
+   * Dash style: `solid`, `dot`, `dash`, `longdash`, `dashdot`, `longdashdot`, or a CSS-like list of dash lengths in px (`5px,10px,2px,2px`).
+   *
+   * @defaultValue `"solid"`
+   */
+  griddash?: string;
+  /**
+   * `auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` puts a tick at every tick of the `overlaying` axis, so both share one grid (`auto` on an axis that overlays none). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`.
+   */
+  tickmode?: 'auto' | 'linear' | 'array' | 'sync';
+  /**
+   * Position of one tick for `tickmode: linear` (data units; a date on date axes, an exponent on log axes unless `dtick` is `L<f>`). Defaults to 0, or 2000-01-01 on date axes.
+   */
+  tick0?: unknown;
+  /**
+   * Tick step. Linear axes: a positive number. Log axes: an integer `n` (a tick every `n` decades), `L<f>` (linear steps of `f` in data units, e.g. `L0.5`), `D1` (every digit) or `D2` (1, 2 and 5). Date axes: milliseconds, or `M<n>` for `n` months (`M12` for years).
+   */
+  dtick?: unknown;
+  /**
+   * Tick positions for `tickmode: array` (data units).
+   */
+  tickvals?: DataArray;
+  /**
+   * Tick labels for `tickvals`. Missing entries are formatted as usual.
+   */
+  ticktext?: DataArray;
+  /**
+   * Draw tick marks outside or inside the plot area, or not at all (`''`).
+   *
+   * @defaultValue `""`
+   */
+  ticks?: 'outside' | 'inside' | '';
+  /**
+   * Tick length in px.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `5`
+   */
+  ticklen?: number;
+  /**
+   * Tick width in px.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `1`
+   */
+  tickwidth?: number;
+  /**
+   * Tick color. Defaults to `color`.
+   */
+  tickcolor?: string;
+  /**
+   * Label every n-th tick only (`tickmode` `auto` and `linear`).
+   *
+   * Minimum: 1
+   *
+   * @defaultValue `1`
+   */
+  ticklabelstep?: number;
+  /**
+   * Show tick labels.
+   *
+   * @defaultValue `true`
+   */
+  showticklabels?: boolean;
+  /**
+   * Which tick labels get `tickprefix`.
+   *
+   * @defaultValue `"all"`
+   */
+  showtickprefix?: 'all' | 'first' | 'last' | 'none';
+  /**
+   * Text before each tick label.
+   *
+   * @defaultValue `""`
+   */
+  tickprefix?: string;
+  /**
+   * Which tick labels get `ticksuffix`.
+   *
+   * @defaultValue `"all"`
+   */
+  showticksuffix?: 'all' | 'first' | 'last' | 'none';
+  /**
+   * Text after each tick label.
+   *
+   * @defaultValue `""`
+   */
+  ticksuffix?: string;
+  /**
+   * Replacement text by label, for tick and hover labels: `{ US: "United States" }`. Keys match the whole label, with `tickprefix` and `ticksuffix`; negative numbers use the minus sign `−` (U+2212). `ticktext` is not replaced.
+   */
+  labelalias?: unknown;
+  /**
+   * Which tick labels show the exponent.
+   *
+   * @defaultValue `"all"`
+   */
+  showexponent?: 'all' | 'first' | 'last' | 'none';
+  /**
+   * How large and small numbers are written: `none` (1000000), `e` (1e+6), `E` (1E+6), `power` (1×10⁶), `SI` (1M), `B` (like SI but 1B for 10⁹).
+   *
+   * @defaultValue `"B"`
+   */
+  exponentformat?: 'none' | 'e' | 'E' | 'power' | 'SI' | 'B';
+  /**
+   * Smallest decimal exponent written in exponent form (`SI`/`B` and exponent formats); smaller magnitudes are written out in full.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `3`
+   */
+  minexponent?: number;
+  /**
+   * Always separate thousands (1,000). By default only numbers with 5 or more integer digits are separated.
+   *
+   * @defaultValue `false`
+   */
+  separatethousands?: boolean;
+  /**
+   * Tick-label font. Defaults to `layout.font`.
+   */
+  tickfont?: LayoutTernaryAaxisTickfont;
+  /**
+   * Tick-label rotation in degrees. `auto` rotates x-axis labels by the first `autotickangles` entry that avoids overlap.
+   *
+   * @defaultValue `"auto"`
+   */
+  tickangle?: number | 'auto';
+  /**
+   * Tick-label format: a [d3-format](https://github.com/d3/d3-format) specifier for numbers (`.2f`, `~s`, `$,`) or a [d3-time-format](https://github.com/d3/d3-time-format) specifier for dates (`%b %Y`), plus `%{n}f` for `n` digits of fractional seconds and `%h` for the half year. Empty picks a format automatically.
+   *
+   * @defaultValue `""`
+   */
+  tickformat?: string;
+  /**
+   * Zoom-dependent tick formats: the first enabled stop whose `dtickrange` contains the current tick step replaces `tickformat`.
+   */
+  tickformatstops?: readonly LayoutTernaryAaxisTickformatstop[];
+  /**
+   * Draw the axis line, ticks and labels above or below the traces. Grid lines are always below.
+   *
+   * @defaultValue `"above traces"`
+   */
+  layer?: 'above traces' | 'below traces';
+  /**
+   * Maximum number of ticks for `tickmode: auto`.
+   *
+   * Minimum: 1
+   *
+   * @defaultValue `6`
+   */
+  nticks?: number;
+  /**
+   * Format of this axis’ values in hover labels (same syntax as `tickformat`). Empty uses the tick format with extra precision.
+   *
+   * @defaultValue `""`
+   */
+  hoverformat?: string;
+  /**
+   * Persistence of zooming and panning. Defaults to the `uirevision` of its parent.
+   */
+  uirevision?: unknown;
+}
+
+/**
+ * Axis title, drawn at the corner where the axis is 100%.
+ *
+ * @example
+ * ```ts
+ * const value: LayoutTernaryAaxisTitle = {"text":"Clay"};
+ * ```
+ */
+export interface LayoutTernaryAaxisTitle {
+  /**
+   * Title at the top corner. Defaults to `Component A`, `B` or `C`.
+   */
+  text?: string;
+  /**
+   * Axis title font. Defaults to `layout.font` with 1.2× size.
+   */
+  font?: LayoutTernaryAaxisTitleFont;
+}
+
+/**
+ * Axis title font. Defaults to `layout.font` with 1.2× size.
+ *
+ * @example
+ * ```ts
+ * const value: LayoutTernaryAaxisTitleFont = {"size":14};
+ * ```
+ */
+export interface LayoutTernaryAaxisTitleFont {
+  /**
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
+   */
+  family?: string;
+  /**
+   * Font size in CSS pixels.
+   *
+   * Minimum: 1
+   */
+  size?: number;
+  /**
+   * Text color.
+   */
+  color?: string;
+  /**
+   * Font weight: a CSS numeric weight (1–1000), `normal` or `bold`.
+   *
+   * Range: 1 – 1000
+   */
+  weight?: number | 'normal' | 'bold';
+  /**
+   * Font style.
+   */
+  style?: 'normal' | 'italic';
+  /**
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
+   */
+  variant?:
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase';
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: 'normal' | 'word caps' | 'upper' | 'lower';
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?:
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none';
+  /**
+   * CSS `text-shadow` behind the text (`2px 2px 3px black`; only the first shadow is drawn), `none`, or `auto` for a thin halo in the contrast color of the text.
+   */
+  shadow?: string;
+}
+
+/**
+ * Tick-label font. Defaults to `layout.font`.
+ *
+ * @example
+ * ```ts
+ * const value: LayoutTernaryAaxisTickfont = {"size":11,"color":"#666"};
+ * ```
+ */
+export interface LayoutTernaryAaxisTickfont {
+  /**
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
+   */
+  family?: string;
+  /**
+   * Font size in CSS pixels.
+   *
+   * Minimum: 1
+   */
+  size?: number;
+  /**
+   * Text color.
+   */
+  color?: string;
+  /**
+   * Font weight: a CSS numeric weight (1–1000), `normal` or `bold`.
+   *
+   * Range: 1 – 1000
+   */
+  weight?: number | 'normal' | 'bold';
+  /**
+   * Font style.
+   */
+  style?: 'normal' | 'italic';
+  /**
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
+   */
+  variant?:
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase';
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: 'normal' | 'word caps' | 'upper' | 'lower';
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?:
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none';
+  /**
+   * CSS `text-shadow` behind the text (`2px 2px 3px black`; only the first shadow is drawn), `none`, or `auto` for a thin halo in the contrast color of the text.
+   */
+  shadow?: string;
+}
+
+/**
+ * One item of `tickformatstops`.
+ *
+ * Template defaults for every item go in `tickformatstopdefaults`.
+ *
+ * @example
+ * ```ts
+ * const value: LayoutTernaryAaxisTickformatstop = {"dtickrange":[null,0.1],"value":".1%"};
+ * ```
+ */
+export interface LayoutTernaryAaxisTickformatstop {
+  /**
+   * Whether this stop is used.
+   *
+   * @defaultValue `true`
+   */
+  enabled?: boolean;
+  /**
+   * Set to `false` (by the template machinery) when `templateitemname` names no template stop; hidden stops are ignored like disabled ones.
+   *
+   * @defaultValue `true`
+   */
+  visible?: boolean;
+  /**
+   * Range `[min, max]` of the tick step (`dtick`) this format applies to; `null` for an open end. Date steps are in ms or `M<n>`.
+   */
+  dtickrange?: readonly unknown[];
+  /**
+   * The `tickformat` to use while the tick step is inside `dtickrange`.
+   *
+   * @defaultValue `""`
+   */
+  value?: string;
+  /**
+   * Name of this tickformatstop, used to reference it from a template via `templateitemname`.
+   */
+  name?: string;
+  /**
+   * Name of a template tickformatstop to inherit from. If no template item matches, this tickformatstop is hidden (`visible: false`).
+   */
+  templateitemname?: string;
+}
+
+/**
+ * The axis of component `b`, along the bottom: 100% is the bottom left corner.
+ *
+ * @example
+ * ```ts
+ * const value: LayoutTernaryBaxis = {"title":{"text":"Clay"},"min":0.2,"ticksuffix":"%"};
+ * ```
+ */
+export interface LayoutTernaryBaxis {
+  /**
+   * Axis title, drawn at the corner where the axis is 100%.
+   */
+  title?: LayoutTernaryBaxisTitle;
+  /**
+   * The smallest value shown. The largest is `sum` minus the `min` of the other two axes. If the three add up to `sum` or more, all are set to 0.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `0`
+   */
+  min?: number;
+  /**
+   * Draw the axis line.
+   *
+   * @defaultValue `true`
+   */
+  showline?: boolean;
+  /**
+   * Draw the grid lines.
+   *
+   * @defaultValue `true`
+   */
+  showgrid?: boolean;
+  /**
+   * Base color of the axis: the default for `linecolor`, `tickcolor`, `zerolinecolor`, `dividercolor` and (when changed) the tick-label and title font colors.
+   *
+   * @defaultValue `"#444"`
+   */
+  color?: string;
+  /**
+   * Axis line color. Defaults to `color`.
+   */
+  linecolor?: string;
+  /**
+   * Axis line width in px.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `1`
+   */
+  linewidth?: number;
+  /**
+   * Grid line color.
+   *
+   * @defaultValue `"#eee"`
+   */
+  gridcolor?: string;
+  /**
+   * Grid line width in px.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `1`
+   */
+  gridwidth?: number;
+  /**
+   * Dash style: `solid`, `dot`, `dash`, `longdash`, `dashdot`, `longdashdot`, or a CSS-like list of dash lengths in px (`5px,10px,2px,2px`).
+   *
+   * @defaultValue `"solid"`
+   */
+  griddash?: string;
+  /**
+   * `auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` puts a tick at every tick of the `overlaying` axis, so both share one grid (`auto` on an axis that overlays none). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`.
+   */
+  tickmode?: 'auto' | 'linear' | 'array' | 'sync';
+  /**
+   * Position of one tick for `tickmode: linear` (data units; a date on date axes, an exponent on log axes unless `dtick` is `L<f>`). Defaults to 0, or 2000-01-01 on date axes.
+   */
+  tick0?: unknown;
+  /**
+   * Tick step. Linear axes: a positive number. Log axes: an integer `n` (a tick every `n` decades), `L<f>` (linear steps of `f` in data units, e.g. `L0.5`), `D1` (every digit) or `D2` (1, 2 and 5). Date axes: milliseconds, or `M<n>` for `n` months (`M12` for years).
+   */
+  dtick?: unknown;
+  /**
+   * Tick positions for `tickmode: array` (data units).
+   */
+  tickvals?: DataArray;
+  /**
+   * Tick labels for `tickvals`. Missing entries are formatted as usual.
+   */
+  ticktext?: DataArray;
+  /**
+   * Draw tick marks outside or inside the plot area, or not at all (`''`).
+   *
+   * @defaultValue `""`
+   */
+  ticks?: 'outside' | 'inside' | '';
+  /**
+   * Tick length in px.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `5`
+   */
+  ticklen?: number;
+  /**
+   * Tick width in px.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `1`
+   */
+  tickwidth?: number;
+  /**
+   * Tick color. Defaults to `color`.
+   */
+  tickcolor?: string;
+  /**
+   * Label every n-th tick only (`tickmode` `auto` and `linear`).
+   *
+   * Minimum: 1
+   *
+   * @defaultValue `1`
+   */
+  ticklabelstep?: number;
+  /**
+   * Show tick labels.
+   *
+   * @defaultValue `true`
+   */
+  showticklabels?: boolean;
+  /**
+   * Which tick labels get `tickprefix`.
+   *
+   * @defaultValue `"all"`
+   */
+  showtickprefix?: 'all' | 'first' | 'last' | 'none';
+  /**
+   * Text before each tick label.
+   *
+   * @defaultValue `""`
+   */
+  tickprefix?: string;
+  /**
+   * Which tick labels get `ticksuffix`.
+   *
+   * @defaultValue `"all"`
+   */
+  showticksuffix?: 'all' | 'first' | 'last' | 'none';
+  /**
+   * Text after each tick label.
+   *
+   * @defaultValue `""`
+   */
+  ticksuffix?: string;
+  /**
+   * Replacement text by label, for tick and hover labels: `{ US: "United States" }`. Keys match the whole label, with `tickprefix` and `ticksuffix`; negative numbers use the minus sign `−` (U+2212). `ticktext` is not replaced.
+   */
+  labelalias?: unknown;
+  /**
+   * Which tick labels show the exponent.
+   *
+   * @defaultValue `"all"`
+   */
+  showexponent?: 'all' | 'first' | 'last' | 'none';
+  /**
+   * How large and small numbers are written: `none` (1000000), `e` (1e+6), `E` (1E+6), `power` (1×10⁶), `SI` (1M), `B` (like SI but 1B for 10⁹).
+   *
+   * @defaultValue `"B"`
+   */
+  exponentformat?: 'none' | 'e' | 'E' | 'power' | 'SI' | 'B';
+  /**
+   * Smallest decimal exponent written in exponent form (`SI`/`B` and exponent formats); smaller magnitudes are written out in full.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `3`
+   */
+  minexponent?: number;
+  /**
+   * Always separate thousands (1,000). By default only numbers with 5 or more integer digits are separated.
+   *
+   * @defaultValue `false`
+   */
+  separatethousands?: boolean;
+  /**
+   * Tick-label font. Defaults to `layout.font`.
+   */
+  tickfont?: LayoutTernaryBaxisTickfont;
+  /**
+   * Tick-label rotation in degrees. `auto` rotates x-axis labels by the first `autotickangles` entry that avoids overlap.
+   *
+   * @defaultValue `"auto"`
+   */
+  tickangle?: number | 'auto';
+  /**
+   * Tick-label format: a [d3-format](https://github.com/d3/d3-format) specifier for numbers (`.2f`, `~s`, `$,`) or a [d3-time-format](https://github.com/d3/d3-time-format) specifier for dates (`%b %Y`), plus `%{n}f` for `n` digits of fractional seconds and `%h` for the half year. Empty picks a format automatically.
+   *
+   * @defaultValue `""`
+   */
+  tickformat?: string;
+  /**
+   * Zoom-dependent tick formats: the first enabled stop whose `dtickrange` contains the current tick step replaces `tickformat`.
+   */
+  tickformatstops?: readonly LayoutTernaryBaxisTickformatstop[];
+  /**
+   * Draw the axis line, ticks and labels above or below the traces. Grid lines are always below.
+   *
+   * @defaultValue `"above traces"`
+   */
+  layer?: 'above traces' | 'below traces';
+  /**
+   * Maximum number of ticks for `tickmode: auto`.
+   *
+   * Minimum: 1
+   *
+   * @defaultValue `6`
+   */
+  nticks?: number;
+  /**
+   * Format of this axis’ values in hover labels (same syntax as `tickformat`). Empty uses the tick format with extra precision.
+   *
+   * @defaultValue `""`
+   */
+  hoverformat?: string;
+  /**
+   * Persistence of zooming and panning. Defaults to the `uirevision` of its parent.
+   */
+  uirevision?: unknown;
+}
+
+/**
+ * Axis title, drawn at the corner where the axis is 100%.
+ *
+ * @example
+ * ```ts
+ * const value: LayoutTernaryBaxisTitle = {"text":"Clay"};
+ * ```
+ */
+export interface LayoutTernaryBaxisTitle {
+  /**
+   * Title at the bottom left corner. Defaults to `Component A`, `B` or `C`.
+   */
+  text?: string;
+  /**
+   * Axis title font. Defaults to `layout.font` with 1.2× size.
+   */
+  font?: LayoutTernaryBaxisTitleFont;
+}
+
+/**
+ * Axis title font. Defaults to `layout.font` with 1.2× size.
+ *
+ * @example
+ * ```ts
+ * const value: LayoutTernaryBaxisTitleFont = {"size":14};
+ * ```
+ */
+export interface LayoutTernaryBaxisTitleFont {
+  /**
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
+   */
+  family?: string;
+  /**
+   * Font size in CSS pixels.
+   *
+   * Minimum: 1
+   */
+  size?: number;
+  /**
+   * Text color.
+   */
+  color?: string;
+  /**
+   * Font weight: a CSS numeric weight (1–1000), `normal` or `bold`.
+   *
+   * Range: 1 – 1000
+   */
+  weight?: number | 'normal' | 'bold';
+  /**
+   * Font style.
+   */
+  style?: 'normal' | 'italic';
+  /**
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
+   */
+  variant?:
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase';
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: 'normal' | 'word caps' | 'upper' | 'lower';
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?:
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none';
+  /**
+   * CSS `text-shadow` behind the text (`2px 2px 3px black`; only the first shadow is drawn), `none`, or `auto` for a thin halo in the contrast color of the text.
+   */
+  shadow?: string;
+}
+
+/**
+ * Tick-label font. Defaults to `layout.font`.
+ *
+ * @example
+ * ```ts
+ * const value: LayoutTernaryBaxisTickfont = {"size":11,"color":"#666"};
+ * ```
+ */
+export interface LayoutTernaryBaxisTickfont {
+  /**
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
+   */
+  family?: string;
+  /**
+   * Font size in CSS pixels.
+   *
+   * Minimum: 1
+   */
+  size?: number;
+  /**
+   * Text color.
+   */
+  color?: string;
+  /**
+   * Font weight: a CSS numeric weight (1–1000), `normal` or `bold`.
+   *
+   * Range: 1 – 1000
+   */
+  weight?: number | 'normal' | 'bold';
+  /**
+   * Font style.
+   */
+  style?: 'normal' | 'italic';
+  /**
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
+   */
+  variant?:
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase';
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: 'normal' | 'word caps' | 'upper' | 'lower';
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?:
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none';
+  /**
+   * CSS `text-shadow` behind the text (`2px 2px 3px black`; only the first shadow is drawn), `none`, or `auto` for a thin halo in the contrast color of the text.
+   */
+  shadow?: string;
+}
+
+/**
+ * One item of `tickformatstops`.
+ *
+ * Template defaults for every item go in `tickformatstopdefaults`.
+ *
+ * @example
+ * ```ts
+ * const value: LayoutTernaryBaxisTickformatstop = {"dtickrange":[null,0.1],"value":".1%"};
+ * ```
+ */
+export interface LayoutTernaryBaxisTickformatstop {
+  /**
+   * Whether this stop is used.
+   *
+   * @defaultValue `true`
+   */
+  enabled?: boolean;
+  /**
+   * Set to `false` (by the template machinery) when `templateitemname` names no template stop; hidden stops are ignored like disabled ones.
+   *
+   * @defaultValue `true`
+   */
+  visible?: boolean;
+  /**
+   * Range `[min, max]` of the tick step (`dtick`) this format applies to; `null` for an open end. Date steps are in ms or `M<n>`.
+   */
+  dtickrange?: readonly unknown[];
+  /**
+   * The `tickformat` to use while the tick step is inside `dtickrange`.
+   *
+   * @defaultValue `""`
+   */
+  value?: string;
+  /**
+   * Name of this tickformatstop, used to reference it from a template via `templateitemname`.
+   */
+  name?: string;
+  /**
+   * Name of a template tickformatstop to inherit from. If no template item matches, this tickformatstop is hidden (`visible: false`).
+   */
+  templateitemname?: string;
+}
+
+/**
+ * The axis of component `c`, along the right side: 100% is the bottom right corner.
+ *
+ * @example
+ * ```ts
+ * const value: LayoutTernaryCaxis = {"title":{"text":"Clay"},"min":0.2,"ticksuffix":"%"};
+ * ```
+ */
+export interface LayoutTernaryCaxis {
+  /**
+   * Axis title, drawn at the corner where the axis is 100%.
+   */
+  title?: LayoutTernaryCaxisTitle;
+  /**
+   * The smallest value shown. The largest is `sum` minus the `min` of the other two axes. If the three add up to `sum` or more, all are set to 0.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `0`
+   */
+  min?: number;
+  /**
+   * Draw the axis line.
+   *
+   * @defaultValue `true`
+   */
+  showline?: boolean;
+  /**
+   * Draw the grid lines.
+   *
+   * @defaultValue `true`
+   */
+  showgrid?: boolean;
+  /**
+   * Base color of the axis: the default for `linecolor`, `tickcolor`, `zerolinecolor`, `dividercolor` and (when changed) the tick-label and title font colors.
+   *
+   * @defaultValue `"#444"`
+   */
+  color?: string;
+  /**
+   * Axis line color. Defaults to `color`.
+   */
+  linecolor?: string;
+  /**
+   * Axis line width in px.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `1`
+   */
+  linewidth?: number;
+  /**
+   * Grid line color.
+   *
+   * @defaultValue `"#eee"`
+   */
+  gridcolor?: string;
+  /**
+   * Grid line width in px.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `1`
+   */
+  gridwidth?: number;
+  /**
+   * Dash style: `solid`, `dot`, `dash`, `longdash`, `dashdot`, `longdashdot`, or a CSS-like list of dash lengths in px (`5px,10px,2px,2px`).
+   *
+   * @defaultValue `"solid"`
+   */
+  griddash?: string;
+  /**
+   * `auto` picks up to `nticks` round ticks; `linear` places ticks from `tick0` every `dtick`; `array` uses `tickvals`/`ticktext`; `sync` puts a tick at every tick of the `overlaying` axis, so both share one grid (`auto` on an axis that overlays none). Defaults to `array` when `tickvals` is set, `linear` when `dtick` is set, else `auto`.
+   */
+  tickmode?: 'auto' | 'linear' | 'array' | 'sync';
+  /**
+   * Position of one tick for `tickmode: linear` (data units; a date on date axes, an exponent on log axes unless `dtick` is `L<f>`). Defaults to 0, or 2000-01-01 on date axes.
+   */
+  tick0?: unknown;
+  /**
+   * Tick step. Linear axes: a positive number. Log axes: an integer `n` (a tick every `n` decades), `L<f>` (linear steps of `f` in data units, e.g. `L0.5`), `D1` (every digit) or `D2` (1, 2 and 5). Date axes: milliseconds, or `M<n>` for `n` months (`M12` for years).
+   */
+  dtick?: unknown;
+  /**
+   * Tick positions for `tickmode: array` (data units).
+   */
+  tickvals?: DataArray;
+  /**
+   * Tick labels for `tickvals`. Missing entries are formatted as usual.
+   */
+  ticktext?: DataArray;
+  /**
+   * Draw tick marks outside or inside the plot area, or not at all (`''`).
+   *
+   * @defaultValue `""`
+   */
+  ticks?: 'outside' | 'inside' | '';
+  /**
+   * Tick length in px.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `5`
+   */
+  ticklen?: number;
+  /**
+   * Tick width in px.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `1`
+   */
+  tickwidth?: number;
+  /**
+   * Tick color. Defaults to `color`.
+   */
+  tickcolor?: string;
+  /**
+   * Label every n-th tick only (`tickmode` `auto` and `linear`).
+   *
+   * Minimum: 1
+   *
+   * @defaultValue `1`
+   */
+  ticklabelstep?: number;
+  /**
+   * Show tick labels.
+   *
+   * @defaultValue `true`
+   */
+  showticklabels?: boolean;
+  /**
+   * Which tick labels get `tickprefix`.
+   *
+   * @defaultValue `"all"`
+   */
+  showtickprefix?: 'all' | 'first' | 'last' | 'none';
+  /**
+   * Text before each tick label.
+   *
+   * @defaultValue `""`
+   */
+  tickprefix?: string;
+  /**
+   * Which tick labels get `ticksuffix`.
+   *
+   * @defaultValue `"all"`
+   */
+  showticksuffix?: 'all' | 'first' | 'last' | 'none';
+  /**
+   * Text after each tick label.
+   *
+   * @defaultValue `""`
+   */
+  ticksuffix?: string;
+  /**
+   * Replacement text by label, for tick and hover labels: `{ US: "United States" }`. Keys match the whole label, with `tickprefix` and `ticksuffix`; negative numbers use the minus sign `−` (U+2212). `ticktext` is not replaced.
+   */
+  labelalias?: unknown;
+  /**
+   * Which tick labels show the exponent.
+   *
+   * @defaultValue `"all"`
+   */
+  showexponent?: 'all' | 'first' | 'last' | 'none';
+  /**
+   * How large and small numbers are written: `none` (1000000), `e` (1e+6), `E` (1E+6), `power` (1×10⁶), `SI` (1M), `B` (like SI but 1B for 10⁹).
+   *
+   * @defaultValue `"B"`
+   */
+  exponentformat?: 'none' | 'e' | 'E' | 'power' | 'SI' | 'B';
+  /**
+   * Smallest decimal exponent written in exponent form (`SI`/`B` and exponent formats); smaller magnitudes are written out in full.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `3`
+   */
+  minexponent?: number;
+  /**
+   * Always separate thousands (1,000). By default only numbers with 5 or more integer digits are separated.
+   *
+   * @defaultValue `false`
+   */
+  separatethousands?: boolean;
+  /**
+   * Tick-label font. Defaults to `layout.font`.
+   */
+  tickfont?: LayoutTernaryCaxisTickfont;
+  /**
+   * Tick-label rotation in degrees. `auto` rotates x-axis labels by the first `autotickangles` entry that avoids overlap.
+   *
+   * @defaultValue `"auto"`
+   */
+  tickangle?: number | 'auto';
+  /**
+   * Tick-label format: a [d3-format](https://github.com/d3/d3-format) specifier for numbers (`.2f`, `~s`, `$,`) or a [d3-time-format](https://github.com/d3/d3-time-format) specifier for dates (`%b %Y`), plus `%{n}f` for `n` digits of fractional seconds and `%h` for the half year. Empty picks a format automatically.
+   *
+   * @defaultValue `""`
+   */
+  tickformat?: string;
+  /**
+   * Zoom-dependent tick formats: the first enabled stop whose `dtickrange` contains the current tick step replaces `tickformat`.
+   */
+  tickformatstops?: readonly LayoutTernaryCaxisTickformatstop[];
+  /**
+   * Draw the axis line, ticks and labels above or below the traces. Grid lines are always below.
+   *
+   * @defaultValue `"above traces"`
+   */
+  layer?: 'above traces' | 'below traces';
+  /**
+   * Maximum number of ticks for `tickmode: auto`.
+   *
+   * Minimum: 1
+   *
+   * @defaultValue `6`
+   */
+  nticks?: number;
+  /**
+   * Format of this axis’ values in hover labels (same syntax as `tickformat`). Empty uses the tick format with extra precision.
+   *
+   * @defaultValue `""`
+   */
+  hoverformat?: string;
+  /**
+   * Persistence of zooming and panning. Defaults to the `uirevision` of its parent.
+   */
+  uirevision?: unknown;
+}
+
+/**
+ * Axis title, drawn at the corner where the axis is 100%.
+ *
+ * @example
+ * ```ts
+ * const value: LayoutTernaryCaxisTitle = {"text":"Clay"};
+ * ```
+ */
+export interface LayoutTernaryCaxisTitle {
+  /**
+   * Title at the bottom right corner. Defaults to `Component A`, `B` or `C`.
+   */
+  text?: string;
+  /**
+   * Axis title font. Defaults to `layout.font` with 1.2× size.
+   */
+  font?: LayoutTernaryCaxisTitleFont;
+}
+
+/**
+ * Axis title font. Defaults to `layout.font` with 1.2× size.
+ *
+ * @example
+ * ```ts
+ * const value: LayoutTernaryCaxisTitleFont = {"size":14};
+ * ```
+ */
+export interface LayoutTernaryCaxisTitleFont {
+  /**
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
+   */
+  family?: string;
+  /**
+   * Font size in CSS pixels.
+   *
+   * Minimum: 1
+   */
+  size?: number;
+  /**
+   * Text color.
+   */
+  color?: string;
+  /**
+   * Font weight: a CSS numeric weight (1–1000), `normal` or `bold`.
+   *
+   * Range: 1 – 1000
+   */
+  weight?: number | 'normal' | 'bold';
+  /**
+   * Font style.
+   */
+  style?: 'normal' | 'italic';
+  /**
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
+   */
+  variant?:
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase';
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: 'normal' | 'word caps' | 'upper' | 'lower';
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?:
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none';
+  /**
+   * CSS `text-shadow` behind the text (`2px 2px 3px black`; only the first shadow is drawn), `none`, or `auto` for a thin halo in the contrast color of the text.
+   */
+  shadow?: string;
+}
+
+/**
+ * Tick-label font. Defaults to `layout.font`.
+ *
+ * @example
+ * ```ts
+ * const value: LayoutTernaryCaxisTickfont = {"size":11,"color":"#666"};
+ * ```
+ */
+export interface LayoutTernaryCaxisTickfont {
+  /**
+   * CSS font-family list. The renderer uses the first family it can load and falls back through the list.
+   */
+  family?: string;
+  /**
+   * Font size in CSS pixels.
+   *
+   * Minimum: 1
+   */
+  size?: number;
+  /**
+   * Text color.
+   */
+  color?: string;
+  /**
+   * Font weight: a CSS numeric weight (1–1000), `normal` or `bold`.
+   *
+   * Range: 1 – 1000
+   */
+  weight?: number | 'normal' | 'bold';
+  /**
+   * Font style.
+   */
+  style?: 'normal' | 'italic';
+  /**
+   * Capitals variant (CSS `font-variant-caps`). The SDF text renderer approximates small and petite caps with uppercase letters at a reduced size.
+   */
+  variant?:
+    'normal' | 'small-caps' | 'all-small-caps' | 'all-petite-caps' | 'petite-caps' | 'unicase';
+  /**
+   * Letter case transform: `upper`, `lower`, `word caps` (first letter of each word), or `normal`.
+   */
+  textcase?: 'normal' | 'word caps' | 'upper' | 'lower';
+  /**
+   * Text decoration: `under`, `over` and/or `through` joined with `+` (e.g. `under+over`), or `none`.
+   */
+  lineposition?:
+    | 'under'
+    | 'over'
+    | 'through'
+    | 'under+over'
+    | 'under+through'
+    | 'over+under'
+    | 'over+through'
+    | 'through+under'
+    | 'through+over'
+    | 'under+over+through'
+    | 'under+through+over'
+    | 'over+under+through'
+    | 'over+through+under'
+    | 'through+under+over'
+    | 'through+over+under'
+    | 'none';
+  /**
+   * CSS `text-shadow` behind the text (`2px 2px 3px black`; only the first shadow is drawn), `none`, or `auto` for a thin halo in the contrast color of the text.
+   */
+  shadow?: string;
+}
+
+/**
+ * One item of `tickformatstops`.
+ *
+ * Template defaults for every item go in `tickformatstopdefaults`.
+ *
+ * @example
+ * ```ts
+ * const value: LayoutTernaryCaxisTickformatstop = {"dtickrange":[null,0.1],"value":".1%"};
+ * ```
+ */
+export interface LayoutTernaryCaxisTickformatstop {
   /**
    * Whether this stop is used.
    *

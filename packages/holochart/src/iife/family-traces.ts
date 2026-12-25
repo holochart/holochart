@@ -13,7 +13,7 @@ export const FAMILY_TRACES = {
     'parcoords',
     'parcats',
   ],
-  sci: ['heatmap', 'image', 'contour', 'scatterpolar', 'barpolar'],
+  sci: ['heatmap', 'image', 'contour', 'scatterpolar', 'barpolar', 'scatterternary'],
   hier: ['sunburst', 'treemap', 'icicle', 'sankey'],
   finance: ['ohlc', 'candlestick', 'waterfall', 'funnel', 'funnelarea', 'indicator'],
   graph: ['graph', 'chord', 'decisiontree'],

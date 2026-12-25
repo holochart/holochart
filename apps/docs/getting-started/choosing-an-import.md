@@ -106,7 +106,7 @@ import brings every component and theme.
 | --------------------- | -------------------------------------------------------------------------------------------------- |
 | Basic                 | `bar`, `pie`, `scatter`, `table`                                                                   |
 | Statistical           | `box`, `histogram`, `histogram2d`, `histogram2dcontour`, `parcats`, `parcoords`, `splom`, `violin` |
-| Scientific and polar  | `barpolar`, `contour`, `heatmap`, `image`, `scatterpolar`                                          |
+| Scientific and polar  | `barpolar`, `contour`, `heatmap`, `image`, `scatterpolar`, `scatterternary`                        |
 | Financial             | `candlestick`, `funnel`, `funnelarea`, `indicator`, `ohlc`, `waterfall`                            |
 | Hierarchical and flow | `icicle`, `sankey`, `sunburst`, `treemap`                                                          |
 | 3D                    | `bar3d`, `cone`, `isosurface`, `mesh3d`, `scatter3d`, `streamtube`, `surface`, `volume`            |

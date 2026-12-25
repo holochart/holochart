@@ -481,6 +481,10 @@ Public `dataToWorld` and `worldToData` (`chart.addObject` already places objects
 coordinates, so ask first who needs the numbers), and `repairFigure` from the main package, next to
 the `@mk7s/holochart/validate` entry.
 
+`validate()` from the main package reports interaction attributes in a template, such as
+`layout.template.layout.hoverlabel`, as unknown until the page has made its first chart: only then
+does `ensureFx` register them. The corpus status of `domain_ref_axis_types` depends on it.
+
 ---
 
 ## Epic FRAME: framework wrappers
@@ -509,10 +513,11 @@ Ordered by how many of Plotly's 1,308 test charts need them. That is a proxy: no
 
 ### CHART-3 — Ternary
 
-**P1 · L · agent** · Was: V2-E4 · 18 charts
+**P1 · S · agent** · Was: V2-E4
 
-`layout.ternary`, `scatterternary` and the Express builders, on the polar subplot's pattern.
-**Done when** Plotly's soil triangle renders with hover and zoom.
+`layout.ternary` and `scatterternary` are done. What is left: the Express builders
+`scatterTernary` and `lineTernary` (`px.scatter_ternary`, `px.line_ternary`), with an example and
+the Express docs.
 
 ### CHART-4 — Scatter attributes
 
@@ -550,7 +555,7 @@ on parallel plots, `tickformatstops` and `labelalias` on colorbars.
 **P1 · L, split it · agent**
 
 From the picture comparison of Plotly's test charts (`pnpm test:plotly-corpus --visual`, on
-2026-12-25): 634 of 1,144 match. None of these raise a diagnostic, so users see a wrong chart
+2026-12-25): 641 of 1,156 match. None of these raise a diagnostic, so users see a wrong chart
 and no warning. Compare one with `--mock <id> --compare`. Worst first:
 
 - `scatter` lines and fills to values a log axis can't show (`log_lines_fills`). Plotly puts such a

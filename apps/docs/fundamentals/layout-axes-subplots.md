@@ -389,7 +389,7 @@ If you add annotations of your own, concatenate them with the titles:
 
 `specs` has one entry per cell, `null` for an empty cell or a cell covered by a span:
 
-- `type`: `'xy'` (default), `'domain'`, `'scene'`, `'polar'`, `'geo'`, or a registered family. `place` sets
+- `type`: `'xy'` (default), `'domain'`, `'scene'`, `'polar'`, `'ternary'`, `'geo'`, or a registered family. `place` sets
   `domain.x` / `domain.y` on a trace placed in a domain cell.
 - `colspan` / `rowspan`: how many columns to the right and rows away from the start cell the
   subplot covers.
@@ -397,8 +397,9 @@ If you add annotations of your own, concatenate them with the titles:
   it with `sp.place(trace, row, col, { secondaryY: true })`.
 - `l`, `r`, `t`, `b`: padding inside the cell, as plot-area fractions.
 
-`scene`, `polar` and `geo` cells create named layout containers with the cell's domain.
-Each family is numbered independently (`scene`, `scene2`; `polar`, `polar2`; `geo`, `geo2`).
+`scene`, `polar`, `ternary` and `geo` cells create named layout containers with the cell's domain.
+Each family is numbered independently (`scene`, `scene2`; `polar`, `polar2`; `ternary`,
+`ternary2`; `geo`, `geo2`).
 `place` sets the matching trace reference: `scene`, `subplot` or `geo`. Cartesian sharing and
 secondary y axes apply only to cartesian cells; spans, padding and titles apply to every family.
 The geo renderer is still an opt-in import of `@mk7s/holochart/geo`.
@@ -424,7 +425,7 @@ const unregister = subplots.register({
 });
 ```
 
-A package for ternary, Smith or tile-map plots can register its own family this way. An
+A package for Smith or tile-map plots can register its own family this way. An
 unregistered family produces a clear error. An existing grid captures its metadata, so its
 `place` helper continues to work after `unregister()` is called.
 
