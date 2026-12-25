@@ -40,7 +40,7 @@ export function groupPoints(
     }
     const { values, minDiff } = distinctValues(positions);
     // Neighboring categories are 1 apart, also when a category between two points has none.
-    const slot = axis.type === 'category' || axis.type === 'multicategory' ? 1 : minDiff;
+    const slot = axis.type.endsWith('category') ? 1 : minDiff;
     const range = [values[0]! - slot / 2, values.at(-1)! + slot / 2] as const;
     const width = slot * (1 - gapOf(ctx.fullLayout));
     const slots = offsetSlots(
@@ -53,7 +53,7 @@ export function groupPoints(
       positions.length !== values.length,
     );
     members.forEach(({ calc }, k) => {
-      calc.group = { raw: { x: calc.x, y: calc.y }, orientation, range };
+      calc.group = { raw: { x: calc.x, y: calc.y }, letter, range };
       const s = slots[k];
       const shift = s ? ((2 * s.index + 1 - s.count) * width) / s.count / 2 : 0;
       calc[letter] = calc[letter].map((v) => v + shift);

@@ -54,8 +54,8 @@ export interface ScatterStack {
 export interface ScatterGroup {
   /** The coordinates calc produced, before moving (so a rerun groups from scratch). */
   readonly raw: { readonly x: Float64Array; readonly y: Float64Array };
-  /** `'v'` moves the points along x. */
-  readonly orientation: 'v' | 'h';
+  /** The coordinate the points moved along. */
+  readonly letter: 'x' | 'y';
   /** From the first to the last slot of the subplot's grouped traces, for the autorange. */
   readonly range: readonly [number, number];
 }
@@ -402,10 +402,10 @@ export function scatterExtremes(
  * positions, and the values with zero.
  */
 function groupExtremes(calc: ScatterCalc, letter: 'x' | 'y', axis: AxisInfo): AxisExtremes {
-  const { raw, orientation, range } = calc.group as ScatterGroup;
-  return (orientation === 'v') === (letter === 'x')
-    ? linearExtremes(axis, range, {})
-    : linearExtremes(axis, raw[letter], { padded: true, tozero: axis.type === 'linear' });
+  const group = calc.group as ScatterGroup;
+  return group.letter === letter
+    ? linearExtremes(axis, group.range, {})
+    : linearExtremes(axis, group.raw[letter], { padded: true, tozero: axis.type === 'linear' });
 }
 
 /**

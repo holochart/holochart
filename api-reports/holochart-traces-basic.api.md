@@ -1372,7 +1372,7 @@ export function scatterColorbar(trace: FullTrace, ctx: LegendIconContext): Color
 
 // @experimental
 export interface ScatterGroup {
-    readonly orientation: 'h' | 'v';
+    readonly letter: 'x' | 'y';
     readonly range: readonly [number, number];
     readonly raw: {
         readonly x: Float64Array;

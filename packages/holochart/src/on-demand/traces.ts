@@ -122,6 +122,8 @@ export const LAYOUT_OWNERS: Readonly<Record<string, AutoTrace>> = {
   iciclecolorway: 'icicle',
   piecolorway: 'pie',
   polar: 'scatterpolar',
+  scattergap: 'scatter',
+  scattermode: 'scatter',
   scene: 'scatter3d',
   sunburstcolorway: 'sunburst',
   ternary: 'scatterternary',
