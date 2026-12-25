@@ -7,9 +7,8 @@ import { WebGLUnavailableError } from '../fallback.ts';
 import { A11yMirror } from '../a11y/mirror.ts';
 import { initialChartLabel } from '../a11y/describe.ts';
 import { describe } from './description.ts';
-import { interactionHost, clickTrace } from './interaction.ts';
-import { HoverLayer } from '../fx/labels.ts';
-import { Interaction } from '../fx/interaction.ts';
+import { clickTrace } from './interaction.ts';
+import { LazyInteraction } from '../fx/lazy-interaction.ts';
 import { FocusTarget } from '../fx/focus.ts';
 import { disposeView, disposeComponent } from './views.ts';
 import { retireNativeScratch } from './native-scratch.ts';
@@ -88,12 +87,10 @@ export function mount(runtime: ChartState, config: FullConfig, size: Size): void
     runtime.observer.observe(runtime.chart.element);
   }
   if (config.staticPlot !== true) {
-    runtime.layer = new HoverLayer(runtime.chart.element);
-    const host = interactionHost(runtime, root, runtime.layer);
-    const fx = (runtime.fx = new Interaction(host));
+    const fx = (runtime.fx = new LazyInteraction(runtime, root));
     if (config.a11y.keyboard) {
       runtime.focus = new FocusTarget(runtime.chart.element, root.canvas.nextSibling, {
-        fx: host,
+        fx: () => fx.host(),
         hover: (found) => fx.hoverFound(found),
         unhover: () => fx.unhover(),
         clickTrace: (index, x, y, event) => clickTrace(runtime, index, x, y, event),
@@ -109,9 +106,8 @@ export function unmount(runtime: ChartState): void {
   // Added objects are the caller's: off the viewports before those dispose their scenes.
   detachObjects(runtime);
   retireNativeScratch(runtime);
-  for (const part of [runtime.a11y, runtime.focus, runtime.fx, runtime.layer])
-    safely(() => part?.destroy());
-  runtime.a11y = runtime.focus = runtime.fx = runtime.layer = undefined;
+  for (const part of [runtime.a11y, runtime.focus, runtime.fx]) safely(() => part?.destroy());
+  runtime.a11y = runtime.focus = runtime.fx = undefined;
   runtime.hoverEntries = null;
   runtime.domainHover = null;
   for (const slot of runtime.traces) if (slot) disposeView(runtime, slot);

@@ -12,7 +12,7 @@ import {
 import { describe, it, expect } from 'vitest';
 import type { TraceModule, ComponentModule } from '../contracts.ts';
 import { attr } from '@mk7s/holochart-core';
-import { selectionContains } from './geometry.ts';
+import { selectionContains } from './ranges.ts';
 import type { Chart } from '../chart.ts';
 import { setup } from '../__testing__/fakes.ts';
 

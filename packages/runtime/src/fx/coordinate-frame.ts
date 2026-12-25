@@ -6,7 +6,7 @@ import type {
   PixelSelectionRegion,
   SelectionQuery,
 } from '../contracts.ts';
-import { selectionContains } from './geometry.ts';
+import { selectionContains } from './ranges.ts';
 
 /** Test named coordinates against the actual screen gesture, including nonlinear projections. @experimental */
 export function coordinateSelectionContains(

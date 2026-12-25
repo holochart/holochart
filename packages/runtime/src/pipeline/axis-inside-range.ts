@@ -1,5 +1,5 @@
 import { axisLimits, setAxisRange } from '../axes.ts';
-import { limitRange } from '../fx/geometry.ts';
+import { limitRange } from '../fx/ranges.ts';
 import type { Size } from '../layout.ts';
 import type { AxisSlot } from './axis-state.ts';
 import type { ChartState } from './state.ts';

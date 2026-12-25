@@ -17,9 +17,12 @@ import type { FigureInput } from '@mk7s/holochart-core';
 import { linearExtremes } from './axes.ts';
 import { createChart, type Chart } from './chart.ts';
 import type { SubplotInfo, TraceModule, TracePlotContext, TraceUpdatePlan } from './contracts.ts';
-import { selectionContains } from './fx/geometry.ts';
+import { selectionContains } from './fx/ranges.ts';
 import { entrySubplots, extremesOn, traceCells } from './multi-subplot.ts';
 import { setup, type TestSetup } from './__testing__/fakes.ts';
+import { preloadInteractions } from './__testing__/interaction.ts';
+
+preloadInteractions();
 
 interface PairsCalc {
   columns: Float64Array[];

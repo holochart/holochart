@@ -734,6 +734,19 @@ export function run(el: HTMLElement): ExampleHandle {
       (figure(0).data ?? []).map((t) => t.type as string),
     ),
   );
+  // Hover and gesture code loads once the page's first chart is drawn. The rounds count what
+  // gestures do frame by frame, so they start with it there.
+  let interactive: Promise<void> | undefined;
+  const loadInteractions = async (): Promise<void> => {
+    const cell = mount();
+    const chart = createChart(cell, { data: [{ type: 'scatter', x: [0, 1], y: [0, 1] }] });
+    await settle(chart);
+    const hovered = new Promise<unknown>((resolve) => chart.once('hover', resolve));
+    chart.hover([{ curveNumber: 0, pointNumber: 0 }]);
+    await hovered;
+    chart.destroy();
+    cell.remove();
+  };
   const hook: LeakHook = {
     families: Object.keys(FAMILIES),
     uncovered: registry
@@ -750,6 +763,7 @@ export function run(el: HTMLElement): ExampleHandle {
       element: HTMLElement.prototype,
     },
     async cycle(family, shared, round) {
+      await (interactive ??= loadInteractions());
       const make = FAMILIES[family];
       if (!make) throw new Error(`no family "${family}"`);
       // Both variants carry the renderer choice: `react` takes the figure's config as given.

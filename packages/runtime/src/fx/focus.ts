@@ -13,6 +13,9 @@ import { localize, type FullLayout } from '@mk7s/holochart-core';
 import type { ViewportRect } from '@mk7s/holochart-render';
 import type { KeyboardHost, KeyboardNav } from './keyboard.ts';
 
+/** {@link KeyboardHost}, whose interaction host is fetched with the navigation code. */
+export type FocusHost = Omit<KeyboardHost, 'fx'> & { fx(): Promise<KeyboardHost['fx']> };
+
 /** The focus target of one interactive chart (`config.a11y.keyboard`). */
 export class FocusTarget {
   readonly el: HTMLDivElement;
@@ -22,7 +25,7 @@ export class FocusTarget {
   #destroyed = false;
 
   /** Insert the target into `parent` before `before` (after the canvas: the first tab stop). */
-  constructor(parent: HTMLElement, before: Node | null, host: KeyboardHost) {
+  constructor(parent: HTMLElement, before: Node | null, host: FocusHost) {
     const el = parent.ownerDocument.createElement('div');
     el.className = 'holochart-focus';
     el.tabIndex = 0;
@@ -33,9 +36,9 @@ export class FocusTarget {
     el.addEventListener(
       'focus',
       () => {
-        import('./keyboard.ts').then(
-          (m) => {
-            if (!this.#destroyed) this.#nav = new m.KeyboardNav(el, host, this.#queue);
+        Promise.all([import('./keyboard.ts'), host.fx()]).then(
+          ([m, fx]) => {
+            if (!this.#destroyed) this.#nav = new m.KeyboardNav(el, { ...host, fx }, this.#queue);
           },
           (error: unknown) => console.warn('holochart: loading keyboard navigation failed', error),
         );

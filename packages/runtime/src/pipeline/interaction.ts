@@ -1,29 +1,14 @@
 import { withCoordinateFrame } from '../fx/coordinate-frame.ts';
-import { ignoreRejection } from './errors.ts';
 import type { ChartState } from './state.ts';
 import type { Chart } from '../chart.ts';
-import type { LinearRange } from '../fx/geometry.ts';
-import {
-  type RenderRoot,
-  type FrameScheduler,
-  browserFrameScheduler,
-  reportUserError,
-  type ViewportRect,
-  IDENTITY_TRANSFORM,
-} from '@mk7s/holochart-render';
-import type { HoverLayer } from '../fx/labels.ts';
-import type { Interaction } from '../fx/interaction.ts';
-import type { AxisInfo, SubplotInfo, ComponentPointerEvent } from '../contracts.ts';
-import { selectionOf, select, clearSelection, commitSelection } from './selection.ts';
-
-import type { ChartPoint } from '../events.ts';
-import { isPlainObject, getIn, type AxisExtremes, type FullAxis } from '@mk7s/holochart-core';
-import type { HoverEntry, DomainHover } from '../fx/hover.ts';
+import type { LinearRange } from '../fx/ranges.ts';
+import type { AxisInfo } from '../contracts.ts';
+import { getIn, type AxisExtremes, type FullAxis } from '@mk7s/holochart-core';
+import type { HoverEntry } from '../fx/hover.ts';
 import { entrySubplots, isMultiSubplot } from '../multi-subplot.ts';
 import { traceAttr, type FxSettings } from '../fx/settings.ts';
-import { domainOf } from './calc.ts';
 import { linked, componentExtremes } from './axis-layout.ts';
-import { axisLimits, setAxisRange, resolveAxisRange } from '../axes.ts';
+import { setAxisRange, resolveAxisRange } from '../axes.ts';
 import { plotContext, componentContext } from './views.ts';
 import { TRANSFORM_ONLY, TICKS_ONLY } from './update-plan.ts';
 import { schedule } from './scheduler.ts';
@@ -98,105 +83,6 @@ export function commitRangesChart(
   return commitRanges(runtime, map);
 }
 
-export function interactionHost(
-  runtime: ChartState,
-  root: RenderRoot,
-  layer: HoverLayer,
-): ConstructorParameters<typeof Interaction>[0] {
-  const scheduler: FrameScheduler = runtime.options.renderRoot?.scheduler ?? browserFrameScheduler;
-  return {
-    target: root.canvas,
-    layer,
-    scheduler,
-    events: runtime.events,
-    settings: () => runtime.chart.interaction,
-    size: () => runtime.size,
-    subplots: () => runtime.subplotList,
-    entries: (sp) =>
-      runtime.areas.has(sp)
-        ? domainEntries(runtime).entries.filter(
-            // Polar traces name their subplot in `subplot`, geo traces in `geo`.
-            (e) =>
-              e.ctx.coordinateFrame
-                ? e.ctx.coordinateFrame.id === sp.id
-                : e.trace['subplot'] === sp.id || e.trace['geo'] === sp.id,
-          )
-        : entries(runtime, sp.id),
-    domainEntries: () => domainEntries(runtime),
-    selectArea: (x, y) => {
-      for (const slot of runtime.componentOrder) {
-        const area = slot.view?.selectArea?.(x, y);
-        if (!area) continue;
-        // Mock axes (like Plotly's polar ones): selection queries come out in container px.
-        const r = area.rect;
-        const axis = (p2l: (p: number) => number): AxisInfo =>
-          ({ id: '', scale: { p2l } }) as unknown as AxisInfo;
-        const sp = {
-          id: area.id,
-          rect: r,
-          coordinateFrame: area.coordinateFrame,
-          xaxis: axis((p) => p + r.x),
-          yaxis: axis((p) => r.y + r.height - p),
-        } as unknown as SubplotInfo;
-        runtime.areas.add(sp);
-        return sp;
-      }
-      return undefined;
-    },
-    fullLayout: () => runtime.full?.fullLayout,
-    traceCount: () => runtime.full?.fullData.length ?? 0,
-    isFixed: (axis) => isFixed(runtime, axis),
-    limits: axisLimits,
-    dispatch: (event, only) => dispatchPointer(runtime, event, only),
-    drawShape: (gesture) => {
-      for (const slot of runtime.componentOrder)
-        if (slot.view?.drawShape?.(gesture) === true) return;
-    },
-    preview: (ranges) => previewRanges(runtime, ranges),
-    commit: (ranges) => {
-      commitRanges(runtime, ranges).catch(ignoreRejection);
-    },
-    resetView: (action) => {
-      resetView(runtime, action).catch(ignoreRejection);
-    },
-    selection: (index) => selectionOf(runtime, index),
-    select: (selection) => select(runtime, selection),
-    clearSelection: () => clearSelection(runtime),
-    commitSelection: (sp, query, shift) => commitSelection(runtime, sp, query, shift),
-    axes: () => runtime.axes,
-    plotArea: () => runtime.plotArea,
-    traceTouchAction: () => {
-      let out: 'pan-y' | 'none' | undefined;
-      // Selecting on a polar subplot takes every swipe, as on cartesian ones.
-      const selecting = /^(select|lasso)$/.test(String(runtime.chart.interaction.dragmode));
-      runtime.full?.fullData.forEach((trace, i) => {
-        const m = runtime.traces[i]?.module;
-        const need =
-          trace.visible !== true
-            ? undefined
-            : selecting && m?.selectPoints
-              ? 'none'
-              : m?.touchAction;
-        if (need && out !== 'none') out = need;
-      });
-      return out;
-    },
-    renderHover: (points: readonly ChartPoint[]) => {
-      const fn = isPlainObject(runtime.figure.config)
-        ? runtime.figure.config['renderHover']
-        : undefined;
-      if (typeof fn !== 'function') return undefined;
-      // A throwing renderer is reported and the built-in labels are drawn instead (S1.7).
-      try {
-        return (fn as (p: readonly ChartPoint[]) => HTMLElement | null | undefined)(points);
-      } catch (error) {
-        reportUserError(error);
-        return undefined;
-      }
-    },
-  };
-}
-
 /** Hoverable / selectable traces per subplot, rebuilt lazily after each pipeline run. */
 export function entries(runtime: ChartState, subplotId: string): readonly HoverEntry[] {
   if (!runtime.hoverEntries) {
@@ -238,52 +124,6 @@ export function entries(runtime: ChartState, subplotId: string): readonly HoverE
   return runtime.hoverEntries.get(subplotId) ?? EMPTY_ENTRIES;
 }
 
-/** Hoverable domain traces (pie; E4.5), rebuilt lazily after each pipeline run. */
-export function domainEntries(runtime: ChartState): DomainHover {
-  if (!runtime.domainHover) {
-    const entries: HoverEntry[] = [];
-    const full = runtime.full;
-    const rect: ViewportRect = {
-      x: 0,
-      y: 0,
-      width: runtime.size.width,
-      height: runtime.size.height,
-    };
-    full?.fullData.forEach((trace, index) => {
-      const slot = runtime.traces[index];
-      const module = slot?.module;
-      // Traces without hover whose keyboard stops load on first use are entries too (parcoords).
-      if (!slot?.hasCalc || !(module?.hoverPoints || module?.a11y) || trace.visible !== true)
-        return;
-      const domain = domainOf(runtime, trace);
-      if (!domain) return;
-      const input = runtime.figure.data[index];
-      const context = {
-        fullLayout: full.fullLayout,
-        xaxis: undefined,
-        yaxis: undefined,
-        transform: IDENTITY_TRANSFORM,
-        domain,
-        height: rect.height,
-      };
-      entries.push({
-        index,
-        module,
-        trace,
-        input,
-        calc: slot.calc,
-        subplot: undefined,
-        rect,
-        ctx: withCoordinateFrame(context, module.coordinateFrame?.(slot.calc, trace, context)),
-        slot,
-        skip: traceAttr(trace, input, 'hoverinfo') === 'skip',
-      });
-    });
-    runtime.domainHover = { entries, height: runtime.size.height };
-  }
-  return runtime.domainHover;
-}
-
 /** A click at container `(x, y)` offered to trace `index`'s view (keyboard Enter, E6.5). */
 export function clickTrace(
   runtime: ChartState,
@@ -311,29 +151,8 @@ export function clickTrace(
 }
 
 /** Whether rich-text links may open: not in an untrusted figure (`config.untrusted`). */
-function opensLinks(runtime: ChartState): boolean {
+export function opensLinks(runtime: ChartState): boolean {
   return (runtime.figure.config as { untrusted?: unknown } | undefined)?.untrusted !== true;
-}
-
-export function dispatchPointer(
-  runtime: ChartState,
-  event: ComponentPointerEvent,
-  only: unknown,
-): unknown {
-  // Links may be assembled from an untrusted figure's parts after its guard ran: never open them.
-  event.openLinks = opensLinks(runtime);
-  for (const slot of runtime.componentOrder) {
-    const view = slot.view;
-    if (!view?.handlePointer || (only !== undefined && view !== only)) continue;
-    if (view.handlePointer(event) === true) return view;
-  }
-  // Then trace views (e.g. a scrolling table), last trace first: later traces draw on top.
-  for (let i = runtime.traces.length - 1; i >= 0; i--) {
-    const view = runtime.traces[i]?.view;
-    if (!view?.handlePointer || (only !== undefined && view !== only)) continue;
-    if (view.handlePointer(event) === true) return view;
-  }
-  return undefined;
 }
 
 /** `fixedrange`: no zoom or pan on this axis (drags, wheel, pinch, `chart.zoom`, reset). */

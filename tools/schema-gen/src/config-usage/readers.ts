@@ -73,7 +73,7 @@ export const CONFIG_READERS: Readonly<Record<string, readonly ReadWitness[]>> = 
   sharedRenderer: [mount('sharedRenderer')],
   offscreen: [mount('offscreen')],
   worker: [runtime('pipeline/run', 'runtime.full.fullConfig.worker')],
-  renderHover: [runtime('pipeline/interaction', 'runtime.figure.config.renderHover')],
+  renderHover: [runtime('pipeline/interaction-host', 'runtime.figure.config.renderHover')],
   strict: [defaults('strict')],
   untrusted: [runtime('pipeline/run', 'figure.config.untrusted')],
   allowedOrigins: [

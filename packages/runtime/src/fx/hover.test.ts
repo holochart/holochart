@@ -2,7 +2,6 @@ import { createScale, type FullAxis, type FullLayout, type FullTrace } from '@mk
 import { describe, expect, it } from 'vitest';
 import type { AxisInfo, HoverPoint, TraceModule } from '../contracts.ts';
 import {
-  buildPoint,
   contrastColor,
   HoverFinder,
   fontCss,
@@ -11,6 +10,7 @@ import {
   truncateName,
   type HoverEntry,
 } from './hover.ts';
+import { buildPoint } from './event-point.ts';
 
 function axis(id: 'x' | 'y', full: Partial<FullAxis> = {}): AxisInfo {
   const scale = createScale({ type: 'linear', range: [0, 10], length: 100 });

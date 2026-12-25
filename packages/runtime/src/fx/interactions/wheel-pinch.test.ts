@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Chart } from '../../chart.ts';
 import { ChartEmitter } from '../../events.ts';
 import { HoverLayer } from '../labels.ts';
+import { createHoverLayerElement } from '../lazy-interaction.ts';
 import { resolveFxSettings } from '../settings.ts';
 import { chart, DOTS, installInteractionHarness, t } from '../../__testing__/interaction.ts';
 import { InteractionState } from './state.ts';
@@ -16,7 +17,7 @@ afterEach(() => {
 });
 
 function controller(c: Chart) {
-  const layer = new HoverLayer(c.element);
+  const layer = new HoverLayer(createHoverLayerElement(c.element));
   layers.push(layer);
   const commit = vi.fn(),
     preview = vi.fn();

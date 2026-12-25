@@ -7,6 +7,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { downloadImage, Fx, hover, moveTraces, newPlot, purge, unhover } from './api.ts';
 import { getChart } from './chart.ts';
 import { setup, type TestSetup } from './__testing__/fakes.ts';
+import { preloadInteractions } from './__testing__/interaction.ts';
+
+preloadInteractions();
 
 const trace = (label: string): Record<string, unknown> => ({
   type: 'dots',

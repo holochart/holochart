@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ComponentPointerEvent } from '../contracts.ts';
-import { dispatchPointer } from './interaction.ts';
+import { dispatchPointer } from './interaction-host.ts';
 import type { ChartState } from './state.ts';
 
 /** The fields of the chart state that `dispatchPointer` reads. */

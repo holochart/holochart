@@ -7,6 +7,7 @@
 import type { ViewportProjector } from '@mk7s/holochart-render';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { HoverLayer } from './labels.ts';
+import { createHoverLayerElement } from './lazy-interaction.ts';
 import { NO_SPIKES, type SpikeDot, type SpikeLine, type SpikeScene } from './spikes.ts';
 
 function line(x1: number, y1: number, x2: number, y2: number, dash = ''): SpikeLine {
@@ -23,7 +24,7 @@ let layer: HoverLayer;
 beforeEach(() => {
   container = document.createElement('div');
   document.body.appendChild(container);
-  layer = new HoverLayer(container);
+  layer = new HoverLayer(createHoverLayerElement(container));
 });
 
 afterEach(() => {

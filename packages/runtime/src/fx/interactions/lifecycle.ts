@@ -1,6 +1,6 @@
 import type { InteractionState } from './state.ts';
 
-import { touchActionFor } from '../gestures.ts';
+import { subplotsTouchAction } from '../touch-action.ts';
 import { showsSpikes } from './spikes-loader.ts';
 import { dropProgrammaticHover, hoverInteraction, hoverAt } from './hover.ts';
 import { inRect, dragZoneAt, type DragZone } from '../geometry.ts';
@@ -32,18 +32,11 @@ export function destroyInteraction(state: InteractionState): void {
 export function refreshInteraction(state: InteractionState): void {
   const s = (state.settings = state.host.settings());
   const subplots = state.host.subplots();
-  // Touch gestures the chart doesn't use stay with the page (E6.6, see gestures.ts).
-  let x = false;
-  let y = false;
-  for (const sp of subplots) {
-    x ||= !state.host.isFixed(sp.xaxis);
-    y ||= !state.host.isFixed(sp.yaxis);
-  }
-  state.host.target.style.touchAction = state.touchAction = touchActionFor(
+  // Touch gestures the chart doesn't use stay with the page (E6.6, see touch-action.ts).
+  state.host.target.style.touchAction = state.touchAction = subplotsTouchAction(
     s.dragmode,
-    subplots.length > 0,
-    x,
-    y,
+    subplots,
+    (axis) => state.host.isFixed(axis),
     state.host.traceTouchAction?.(),
   );
   state.spikesOn = subplots.some((sp) => showsSpikes(sp.xaxis) || showsSpikes(sp.yaxis));

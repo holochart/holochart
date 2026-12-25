@@ -6,7 +6,8 @@
 import { createScale, type FullAxis, type FullLayout, type FullTrace } from '@mk7s/holochart-core';
 import { describe, expect, it } from 'vitest';
 import type { AxisInfo, HoverPoint, TraceModule } from '../contracts.ts';
-import { axisLabel, buildPoint, labelText, pointColor, type HoverEntry } from './hover.ts';
+import { axisLabel, labelText, pointColor, type HoverEntry } from './hover.ts';
+import { buildPoint } from './event-point.ts';
 
 function axis(id: 'x' | 'y', full: Partial<FullAxis> = {}): AxisInfo {
   const scale = createScale({ type: 'linear', range: [0, 10], length: 100 });

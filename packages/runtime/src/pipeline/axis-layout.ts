@@ -21,7 +21,7 @@ import type { ViewportRect } from '@mk7s/holochart-render';
 import { disposeView } from './views.ts';
 import { extremesOn } from '../multi-subplot.ts';
 import { resolveAxisRange, setAxisRange } from '../axes.ts';
-import type { LinearRange } from '../fx/geometry.ts';
+import type { LinearRange } from '../fx/ranges.ts';
 
 /**
  * Margins, plot area, axis spans and subplot viewports (E4.1, E4.3). Ranges and transforms come

@@ -7,6 +7,9 @@ import { drawnPipeline } from '../__testing__/pipeline.ts';
 import { insights } from '../pipeline/insights.ts';
 import { createDotsModule, createLog, setup, type DotsCalc } from '../__testing__/fakes.ts';
 import { traceFacts } from './insights.ts';
+import { preloadInteractions } from '../__testing__/interaction.ts';
+
+preloadInteractions();
 
 const fmt = (v: number): string => `<${v}>`;
 
