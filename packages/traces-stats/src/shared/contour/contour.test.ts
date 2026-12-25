@@ -64,7 +64,7 @@ function rampCalc(trace: Record<string, unknown>, gap?: [number, number]): Conto
 describe('contour fills', () => {
   it('fills a constraint region in fillcolor with the nonzero rule', () => {
     const trace = {
-      contours: { type: 'constraint', operation: '[]', value: [1.5, 3] },
+      contours: { type: 'constraint', operation: '][', value: [1.5, 3] },
       fillcolor: 'rgba(0, 128, 255, 0.5)',
       opacity: 0.8,
     };
@@ -84,7 +84,7 @@ describe('contour fills', () => {
 
   it('clips fills to the data mask with the intersect rule', () => {
     const trace = {
-      contours: { type: 'constraint', operation: '>', value: 1.5 },
+      contours: { type: 'constraint', operation: '<', value: 1.5 },
       fillcolor: '#f00',
     };
     // Without a gap: x ≥ 1.5 over height 2.

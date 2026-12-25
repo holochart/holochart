@@ -156,10 +156,9 @@ export function supplyLineDefaults(
     ctx.coerce('line.cmin');
     ctx.coerce('line.cmax');
   }
-  const scaleIn = lineIn['colorscale'];
-  const validScale = typeof scaleIn === 'string' || (Array.isArray(scaleIn) && scaleIn.length >= 2);
-  ctx.coerce('line.autocolorscale', autoColorDflt && !validScale);
-  ctx.coerce('line.colorscale');
+  // A valid colorscale from the user or the template turns the automatic ones off.
+  const scale = ctx.coerce('line.colorscale');
+  ctx.coerce('line.autocolorscale', autoColorDflt && scale === undefined);
   ctx.coerce('line.reversescale');
   if (ctx.coerce<boolean>('line.showscale') === true) {
     supplyColorbarDefaults(ctx.coerce, 'line.');

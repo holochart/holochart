@@ -493,9 +493,9 @@ export function supplyColorscaleDefaults(
     coerce(`${prefix}cmin`);
     coerce(`${prefix}cmax`);
   }
-  const sclIn = input['colorscale'];
-  coerce(`${prefix}autocolorscale`, !isValidScale(sclIn));
-  coerce(`${prefix}colorscale`);
+  // A valid colorscale from the user or the template turns the automatic ones off.
+  const scale = coerce(`${prefix}colorscale`);
+  coerce(`${prefix}autocolorscale`, scale === undefined);
   coerce(`${prefix}reversescale`);
   if (opts.showscale && coerce<boolean>(`${prefix}showscale`) === true) {
     supplyColorbarDefaults(coerce, prefix);

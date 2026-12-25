@@ -12,7 +12,7 @@ Holochart reads Plotly figures. Of the 1,308 test charts in Plotly.js' own sourc
 - **93.9%** draw with every trace type they use. The other 80 also draw, without the traces of a
   type Holochart doesn't have.
 - **82.8%** draw with nothing in the figure reported as unknown or invalid.
-- **52.9%** of the 1,144 that can be compared look the same as in Plotly.js: at least 90% of what
+- **53.4%** of the 1,144 that can be compared look the same as in Plotly.js: at least 90% of what
   either library draws is in the same place and color in the other.
 
 So most figures work, and you should look at a chart after you move it. These checks cover
@@ -756,25 +756,25 @@ area a few pixels larger or a different 3D camera distance moves every mark.
 
 The same run compared 1,144 mocks. It leaves out the 80 with unsupported trace types and 84
 that Plotly.js can't draw offline, because they need remote geography or map tiles. The median
-score is 91.2%. By a strict pixel count, 470 of the 1,144 (41.1%) differ in at most 2% of all
+score is 91.3%. By a strict pixel count, 473 of the 1,144 (41.3%) differ in at most 2% of all
 pixels. A chart with several trace types counts once for each of them. The release workflow
 attaches the summary and the score of each mock to every new Holochart release.
 
 | Trace type           | Mocks | Compared | Same picture |   Rate | Median score |
 | -------------------- | ----: | -------: | -----------: | -----: | -----------: |
-| All mocks            |  1308 |     1144 |          605 |  52.9% |        91.2% |
+| All mocks            |  1308 |     1144 |          611 |  53.4% |        91.3% |
 | `bar`                |   145 |      145 |           73 |  50.3% |        90.5% |
 | `barpolar`           |    11 |       11 |            6 |  54.5% |        90.5% |
-| `box`                |    41 |       41 |           19 |  46.3% |        89.2% |
+| `box`                |    41 |       41 |           20 |  48.8% |        89.3% |
 | `candlestick`        |    12 |       12 |            5 |  41.7% |        83.1% |
 | `carpet`             |    49 |        0 |            0 |      – |            – |
 | `choropleth`         |    29 |        0 |            0 |      – |            – |
 | `choroplethmap`      |     4 |        0 |            0 |      – |            – |
 | `cone`               |    20 |       20 |            7 |  35.0% |        84.7% |
-| `contour`            |    44 |       43 |           26 |  60.5% |        93.7% |
+| `contour`            |    44 |       43 |           29 |  67.4% |        94.3% |
 | `contourcarpet`      |    35 |        0 |            0 |      – |            – |
 | `densitymap`         |     5 |        0 |            0 |      – |            – |
-| `funnel`             |    34 |       33 |           16 |  48.5% |        89.5% |
+| `funnel`             |    34 |       33 |           17 |  51.5% |        91.8% |
 | `funnelarea`         |    19 |       19 |           14 |  73.7% |        93.0% |
 | `heatmap`            |    70 |       69 |           52 |  75.4% |        95.0% |
 | `histogram`          |    37 |       37 |           27 |  73.0% |        96.5% |
@@ -786,12 +786,12 @@ attaches the summary and the score of each mock to every new Holochart release.
 | `isosurface`         |    19 |       19 |           15 |  78.9% |        94.9% |
 | `mesh3d`             |    23 |       23 |           10 |  43.5% |        87.4% |
 | `ohlc`               |     8 |        8 |            3 |  37.5% |        77.5% |
-| `parcats`            |    14 |       14 |           12 |  85.7% |        95.7% |
+| `parcats`            |    14 |       14 |           13 |  92.9% |        95.7% |
 | `parcoords`          |    18 |       18 |            5 |  27.8% |        85.0% |
 | `pie`                |    51 |       47 |           33 |  70.2% |        92.1% |
 | `quiver`             |     8 |        0 |            0 |      – |            – |
 | `sankey`             |    35 |       35 |            9 |  25.7% |        46.8% |
-| `scatter`            |   388 |      377 |          164 |  43.5% |        87.4% |
+| `scatter`            |   388 |      377 |          166 |  44.0% |        87.7% |
 | `scatter3d`          |    51 |       50 |            6 |  12.0% |        68.1% |
 | `scattercarpet`      |     8 |        0 |            0 |      – |            – |
 | `scattergeo`         |    46 |        1 |            0 |   0.0% |        87.8% |
@@ -807,9 +807,9 @@ attaches the summary and the score of each mock to every new Holochart release.
 | `surface`            |    40 |       37 |           12 |  32.4% |        85.4% |
 | `table`              |     5 |        4 |            1 |  25.0% |        82.1% |
 | `treemap`            |    28 |       28 |           26 |  92.9% |        99.3% |
-| `violin`             |    25 |       25 |           15 |  60.0% |        95.6% |
+| `violin`             |    25 |       25 |           16 |  64.0% |        97.4% |
 | `volume`             |     8 |        8 |            6 |  75.0% |        95.3% |
-| `waterfall`          |    36 |       35 |           17 |  48.6% |        90.0% |
+| `waterfall`          |    36 |       35 |           18 |  51.4% |        90.4% |
 
 ## Known deviations
 

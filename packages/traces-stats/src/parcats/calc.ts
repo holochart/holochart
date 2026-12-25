@@ -141,7 +141,8 @@ export function calcParcats(trace: FullTrace): ParcatsCalc {
       d.counts[catInds[k]!]! += c;
       d.members[catInds[k]!]!.push(i);
     });
-    const raw = numeric ? Number((color as ArrayLike<unknown>)[i]) : undefined;
+    // Fewer colors than samples start over (Plotly).
+    const raw = numeric ? Number(color[i % color.length]) : undefined;
     const key = `${catInds.join(',')}|${raw}`;
     let path = paths.get(key);
     if (!path)

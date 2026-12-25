@@ -2,7 +2,7 @@
  * The `contour` trace module (plan E11.2): level lines of a grid of values (`z`, uneven grids
  * allowed), drawn as filled bands (the lazily loaded fill primitive), a smooth GPU heatmap or
  * colored lines, with `line.smoothing`, dashes and level labels along the lines (the lines break
- * under them), or as constraint contours shading where `z` satisfies an inequality. Hover snaps to
+ * under them), or as constraint contours shading where `z` breaks an inequality. Hover snaps to
  * the nearest grid point; filled contours get a banded colorbar. Registered with
  * `register(contour)` (ADR-019).
  *
@@ -45,7 +45,7 @@ export const contour: TraceModule<ContourTraceCalc, typeof contourAttributes.chi
   layoutSchema: coloraxisLayoutSchema,
   meta: {
     description:
-      'Contour plots: level lines of a grid of values, drawn as filled bands, a smooth heatmap or lines, with level labels along the lines, or constraint contours shading where the values satisfy an inequality.',
+      'Contour plots: level lines of a grid of values, drawn as filled bands, a smooth heatmap or lines, with level labels along the lines, or constraint contours shading where the values break an inequality.',
     docsPage: 'contour',
     plotlyEquivalent: 'contour',
   },

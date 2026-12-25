@@ -8,7 +8,7 @@
  *   densities to their slots: per scale group (`scalemode: 'width'` or `'count'`), or per trace
  *   with a fixed `width`. Plotly's scale groups span the figure; here they span a subplot.
  */
-import type { AxisType, FullLayout, FullTrace } from '@mk7s/holochart-core';
+import type { AxisType, FullLayout, FullTrace, Scale } from '@mk7s/holochart-core';
 import type {
   CalcContext,
   CrossTraceContext,
@@ -52,6 +52,12 @@ export interface ViolinCalc extends BoxCalc {
 
 function num(v: unknown, dflt: number): number {
   return typeof v === 'number' && Number.isFinite(v) ? v : dflt;
+}
+
+/** An end of `span` in calc space. On category axes a number that names no category is an index. */
+function spanEnd(scale: Scale | undefined, v: unknown): number {
+  const c = valueToCalc(scale, v);
+  return Number.isNaN(c) ? num(v, NaN) : c;
 }
 
 /** The KDE of every violin of a box calc. */
@@ -153,7 +159,7 @@ export function calcViolin(trace: FullTrace, ctx: CalcContext): ViolinCalc {
   const va = boxAxes(box.orientation, ctx.xaxis, ctx.yaxis)[1];
   const spanIn = trace['span'];
   const spanData: [number, number] | undefined = Array.isArray(spanIn)
-    ? [valueToCalc(va?.scale, spanIn[0]), valueToCalc(va?.scale, spanIn[1])]
+    ? [spanEnd(va?.scale, spanIn[0]), spanEnd(va?.scale, spanIn[1])]
     : undefined;
   const calc: ViolinCalc = Object.assign(box, densities(box, trace, spanData));
   layoutViolins([{ calc, trace }], ctx.fullLayout);
