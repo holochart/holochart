@@ -56,9 +56,9 @@ export function run(el: HTMLElement): ExampleHandle {
     layout: {
       margin: { l: 20, r: 20, t: 20, b: 20 },
       showlegend: false,
-      scene: { domain: { x: [0, 0.33] } },
-      scene2: { domain: { x: [0.33, 0.67] } },
-      scene3: { domain: { x: [0.67, 1] } },
+      scene: { aspectmode: 'cube', domain: { x: [0, 0.33] } },
+      scene2: { aspectmode: 'cube', domain: { x: [0.33, 0.67] } },
+      scene3: { aspectmode: 'cube', domain: { x: [0.67, 1] } },
     },
   });
   const hook: MeshInteractionHook = {

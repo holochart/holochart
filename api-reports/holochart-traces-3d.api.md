@@ -893,8 +893,8 @@ readonly text: AttrSpec<StyleFunction<string> | readonly string[] | string, read
 readonly texttemplate: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string>;
 readonly textposition: EnumeratedAttrSpec<readonly PrimitiveValue[], true, true, false>;
 readonly textfont: ObjectNode<    {
-readonly weight: AttrSpec<"bold" | "normal" | number, "bold" | "normal" | number | undefined>;
-readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], false, false, false>;
+readonly weight: AttrSpec<"bold" | "normal" | StyleFunction<"bold" | "normal" | number> | TypedArray | number | readonly number[], "bold" | "normal" | TypedArray | number | readonly number[] | undefined>;
+readonly style: EnumeratedAttrSpec<readonly ["normal", "italic"], true, false, false>;
 readonly variant: EnumeratedAttrSpec<readonly PrimitiveValue[], true, false, false>;
 readonly family: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
 readonly size: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[] | undefined>;

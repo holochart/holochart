@@ -265,10 +265,10 @@ export function run(el: HTMLElement): ExampleHandle {
       await chart.relayout({ 'scene.xaxis.range': range.map((x) => x + dataOffset) });
       await settle();
     },
-    async boundary(name: 'sprite' | 'sphere', perspective = false, translucent = false) {
+    async boundary(name: 'sprite' | 'sphere', perspective = false, translucent = false, x = 0.95) {
       await hook.family(name);
       await chart.restyle({
-        x: [[0.95]],
+        x: [[x]],
         y: [[0]],
         z: [[0]],
         'marker.size': 100,

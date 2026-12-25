@@ -168,12 +168,18 @@ export const scatter3dAttributes = /* @__PURE__ */ (() =>
       textfont: attr.object(
         {
           ...S.textfont.children,
-          weight: override(S.textfont.children.weight, {
+          weight: attr.integer({
+            min: 1,
+            max: 1000,
+            extras: ['normal', 'bold'],
             arrayOk: true,
+            editType: 'plot',
             description: 'Font weight: a CSS numeric weight, `normal` or `bold`, or one per point.',
           }),
-          style: override(S.textfont.children.style, {
+          style: attr.enumerated({
+            values: ['normal', 'italic'],
             arrayOk: true,
+            editType: 'plot',
             description: 'Font style, or one per point.',
           }),
           variant: attr.enumerated({
@@ -256,8 +262,12 @@ export const scatter3dAttributes = /* @__PURE__ */ (() =>
         {
           color: M.color,
           ...colorscaleAttributes({ colorAttr: 'marker.color', showscale: true, coloraxis: true }),
-          size: override(M.size, {
+          size: attr.number({
+            min: 0,
             dflt: 8,
+            arrayOk: true,
+            editType: 'calc',
+            animatable: true,
             description:
               'Marker size, or one per point (bubbles). As in Plotly one size draws a circle 1.75 times as wide in CSS px, and sizes per point one 0.875 times as wide (before `sizeref`, `sizemin` and `sizemode`).',
           }),
