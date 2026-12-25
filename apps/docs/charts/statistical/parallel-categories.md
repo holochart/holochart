@@ -71,7 +71,7 @@ band or a path for its count and probability. The live example has eight people:
   a trace without a visible dimension is not drawn.
 - `dimensions[i].values`: the category of each sample, as strings or numbers. Values are compared
   as text, so `1` and `'1'` are the same category. The number of samples is the length of the
-  shortest visible dimension (and of `line.color`, when it is an array).
+  shortest visible dimension. A numeric `line.color` array that is shorter repeats.
 - `counts`: the weight of each sample: one number for all samples (default `1`), or one per
   sample; a shorter array repeats. Use it for aggregated data, with one entry per combination and
   its count in `counts`. Counts of 0, negative or non-numeric weigh nothing.

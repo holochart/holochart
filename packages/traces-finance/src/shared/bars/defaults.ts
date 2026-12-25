@@ -6,6 +6,7 @@
  */
 import {
   isArrayLike,
+  isTwoLevel,
   type FullLayout,
   type FullTrace,
   type LayoutDefaultsContext,
@@ -13,6 +14,8 @@ import {
 } from '@mk7s/holochart-core';
 
 function lengthOf(v: unknown): number | undefined {
+  // Multicategory data is two rows, `[[groups], [items]]`: the count is a row's.
+  if (isTwoLevel(v)) return Math.min(v[0].length, v[1].length);
   return isArrayLike(v) ? v.length : undefined;
 }
 

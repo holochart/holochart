@@ -17,7 +17,8 @@ export function supplyParcatsDefaults(
   const input = traceIn['dimensions'];
   const dimsIn = Array.isArray(input) ? (input as unknown[]) : [];
   // Plotly parcats: `autocolorscale` defaults on unless a colorscale is given.
-  let length = supplyLineDefaults(traceIn, traceOut, ctx, true);
+  supplyLineDefaults(traceIn, traceOut, ctx, true);
+  let length = Infinity;
   ctx.coerce('line.shape');
   ctx.coerce('line.hovertemplate');
   const dims: Record<string, unknown>[] = dimsIn.map(() => ({}));

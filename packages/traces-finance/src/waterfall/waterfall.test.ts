@@ -419,3 +419,29 @@ describe('waterfall description', () => {
     expect(d!.table!.row?.(3)).toEqual(['Taxes', '−10', '30']);
   });
 });
+
+describe('waterfall on a multicategory axis', () => {
+  it('draws one bar per pair of a two-row x and hovers with the pair', () => {
+    const multicategories: [string, string][] = [
+      ['A', 'x'],
+      ['A', 'y'],
+      ['B', 'x'],
+      ['B', 'y'],
+    ];
+    const x = [multicategories.map(([g]) => g), multicategories.map(([, i]) => i)];
+    const s = calcOne(
+      { type: 'waterfall', orientation: 'v', x, y: [1, 2, 3, 4] },
+      { x: { type: 'multicategory', multicategories }, y: { range: [-10, 10] } },
+    );
+    expect(s.trace['_length']).toBe(4);
+    expect(Array.from((s.calc as WaterfallCalc).pos)).toEqual([0, 1, 2, 3]);
+    const query = { x: 20, y: 1, xl: 2, yl: 0.5, mode: 'closest', distance: 20 } as const;
+    const points = waterfallHoverPoints(
+      s.calc as WaterfallCalc,
+      s.trace,
+      query as never,
+      hoverCtx(s),
+    );
+    expect(points.map((p) => p.x)).toEqual(multicategories);
+  });
+});

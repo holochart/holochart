@@ -3,7 +3,7 @@ import type { ExampleHandle, ExampleMeta } from '../_lib/types.ts';
 import { bumps } from './basic.ts';
 
 /**
- * Interval constraints (plan E11.2): `operation: '[]'` shades where `value[0] ≤ z ≤ value[1]`
+ * Interval constraints (plan E11.2): `operation: ']['` shades where `value[0] ≤ z ≤ value[1]`
  * (a band between two levels, with both boundaries drawn and labelled), and `operation: '='` draws
  * a single level as a line, here dashed over a light `coloring: 'lines'` contour of the same
  * field.
@@ -37,7 +37,7 @@ export function run(el: HTMLElement): ExampleHandle {
         name: '0.5 ≤ z ≤ 1.5',
         contours: {
           type: 'constraint',
-          operation: '[]',
+          operation: '][',
           value: [0.5, 1.5],
           showlabels: true,
           labelfont: { size: 9 },

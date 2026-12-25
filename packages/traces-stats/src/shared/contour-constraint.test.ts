@@ -123,21 +123,21 @@ describe.each(Object.entries(variants))('%s contour math', (_name, math) => {
     // On z = x (x from 0 to 8, height 2) the shaded areas are exact.
     const g = ramp(9);
 
-    it('shades z ≥ v for > and its complement for <', () => {
-      expect(regionArea(shaded(g, '>', 2.5)!)).toBeCloseTo((8 - 2.5) * 2, 9);
-      expect(regionArea(shaded(g, '<=', 2.5)!)).toBeCloseTo(2.5 * 2, 9);
-      const below = shaded(g, '<', 2.5)!;
+    it('shades z ≥ v for < and its complement for >, like Plotly', () => {
+      expect(regionArea(shaded(g, '<', 2.5)!)).toBeCloseTo((8 - 2.5) * 2, 9);
+      expect(regionArea(shaded(g, '>=', 2.5)!)).toBeCloseTo(2.5 * 2, 9);
+      const below = shaded(g, '>', 2.5)!;
       expect(winding(below, 1, 1)).toBe(1);
       expect(winding(below, 4, 1)).toBe(0);
     });
 
-    it('shades inside an interval for [] and outside for ][', () => {
-      const inside = shaded(g, '[]', [6, 2])!;
+    it('shades inside an interval for ][ and outside for [], like Plotly', () => {
+      const inside = shaded(g, '][', [6, 2])!;
       expect(regionArea(inside)).toBeCloseTo(4 * 2, 9);
       expect(winding(inside, 1, 1)).toBe(0);
       expect(winding(inside, 3, 1)).toBe(1);
       expect(winding(inside, 7, 1)).toBe(0);
-      const outside = shaded(g, '](', [2, 6])!;
+      const outside = shaded(g, '[)', [2, 6])!;
       expect(regionArea(outside)).toBeCloseTo((2 + 2) * 2, 9);
       expect(winding(outside, 1, 1)).toBe(1);
       expect(winding(outside, 3, 1)).toBe(0);
@@ -146,11 +146,11 @@ describe.each(Object.entries(variants))('%s contour math', (_name, math) => {
 
     it('shades nothing for =, and handles values outside the data', () => {
       expect(shaded(g, '=', 3)).toBeUndefined();
-      expect(regionArea(shaded(g, '>', -1)!)).toBeCloseTo(16, 9);
-      expect(regionArea(shaded(g, '>', 99)!)).toBeCloseTo(0, 9);
-      expect(regionArea(shaded(g, '<', 99)!)).toBeCloseTo(16, 9);
-      expect(regionArea(shaded(g, '[]', [-5, 99])!)).toBeCloseTo(16, 9);
-      expect(regionArea(shaded(g, '][', [-5, 99])!)).toBeCloseTo(0, 9);
+      expect(regionArea(shaded(g, '<', -1)!)).toBeCloseTo(16, 9);
+      expect(regionArea(shaded(g, '<', 99)!)).toBeCloseTo(0, 9);
+      expect(regionArea(shaded(g, '>', 99)!)).toBeCloseTo(16, 9);
+      expect(regionArea(shaded(g, '][', [-5, 99])!)).toBeCloseTo(16, 9);
+      expect(regionArea(shaded(g, '[]', [-5, 99])!)).toBeCloseTo(0, 9);
     });
 
     it('reverses rings', () => {
@@ -177,11 +177,11 @@ describe.each(Object.entries(variants))('%s contour math', (_name, math) => {
             const total = (nx - 1) * (ny - 1);
             const lo = Math.min(a, b) + 0.5;
             const hi = Math.max(a, b) + 0.5;
-            const above = regionArea(shaded(grid, '>', lo)!);
-            const below = regionArea(shaded(grid, '<', lo)!);
+            const above = regionArea(shaded(grid, '<', lo)!);
+            const below = regionArea(shaded(grid, '>', lo)!);
             expect(above + below).toBeCloseTo(total, 9);
-            const inside = shaded(grid, '[]', [lo, hi])!;
-            const outside = shaded(grid, '][', [lo, hi])!;
+            const inside = shaded(grid, '][', [lo, hi])!;
+            const outside = shaded(grid, '[]', [lo, hi])!;
             expect(regionArea(inside) + regionArea(outside)).toBeCloseTo(total, 9);
             // Probes off every contour line: with integer z and half-integer levels the lines join
             // rational points, so irrational offsets keep the probes off them. A probe on a line
