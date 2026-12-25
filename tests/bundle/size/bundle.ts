@@ -93,12 +93,13 @@ const STATS_BIN_DATA_MODULE =
 const RENDER_SHARED_MODULE = /[\\/]render[\\/]dist[\\/]common-[\w-]+\.js$/;
 
 /**
- * Chunks of the packages that hold one small helper: render's image primitive and the runtime's
- * hover template and rich text helpers. In an app that needs none of them up front, a lazy part
- * (interactions, scatter3d) can be the only user and is charged for them.
+ * Chunks of the packages that hold one small helper: render's image primitive and arrow geometry,
+ * and the runtime's hover template and rich text helpers. In an app that needs none of them up
+ * front, a lazy part (interactions, scatter3d, annotations) can be the only user and is charged for
+ * them.
  */
 const SINGLE_USE_MODULE =
-  /[\\/](?:render[\\/]dist[\\/]image|runtime[\\/]dist[\\/](?:richtext|template))-[\w-]+\.js$/;
+  /[\\/](?:render[\\/]dist[\\/](?:arrow-geometry|image-[\w-]+)|runtime[\\/]dist[\\/](?:richtext|template)-[\w-]+)\.js$/;
 
 /**
  * Shared drawing code that ships with the scatter-map labels when they are its only consumer:

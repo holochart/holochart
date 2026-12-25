@@ -1,8 +1,7 @@
 import type { FullLayout } from '@mk7s/holochart-core';
 import type { LegendGlyph } from '@mk7s/holochart-runtime';
 import type { FullShape } from '../shapes/schema.ts';
-import { contrastColor } from '../shapes/draw.ts';
-import { shapesOf as legendShapes } from '../shapes/shapes.ts';
+import { contrastColor, shapesOf as legendShapes } from '../shared/shapes.ts';
 import { DEFAULT_RANK, entryText, type LegendEntry } from './layout.ts';
 
 export { legendShapes };

@@ -378,7 +378,7 @@ tables that now say "Not verified". Then set the share link limit from the resul
 
 ## Epic SPLIT: smaller scripts and imports
 
-Port the rest of `wip/performance-split` story by story (decision 2). SPLIT-1 landed the module map
+Every story is done. SPLIT-5 made `@mk7s/holochart/auto` fetch each chart type by itself. SPLIT-1 landed the module map
 (`pnpm graph:modules`), the import rules of `wip/track-r` (`tests/architecture/import-boundaries.ts`,
 whose baseline may only shrink) and the per-trace modules. SPLIT-2 made `holochart.iife.min.js` a
 core script with the basic traces (538.5 kB gzipped, from 708.6 kB): it loads the statistics,
@@ -387,18 +387,6 @@ them early, and `holochart-all.iife.min.js` has everything in one file. Network 
 tile maps are on-demand scripts too, with MapLibre in `dist/maplibre/`, and so are the menus, sliders
 and range controls, marker density and animation: a line chart loads one script of 69% of the
 original bytes (Brotli).
-
-### SPLIT-7 — Code that only on-demand chunks use
-
-**P2 · S · agent**
-
-Some helpers download with the first chart although only an on-demand chunk calls them: the drawing
-helpers in `components/src/shapes/draw.ts` (about 5 kB minified, used by the shapes view) and
-`layoutPieText` in `traces-basic/src/pie/text.ts` (3.7 kB, used by the pie view). Move them into
-those chunks, as REVIEW-3 did for the insight and marker helpers. The core + geo bundle has 12 bytes
-left under its budget, so look for one there too. Two more: the legend pulls in about 8 kB of the
-shapes code (`legend/shapes.ts`), and only annotations use `render/src/primitives/arrow-geometry.ts`
-(0.9 kB gzipped).
 
 ## Epic PERF: speed people can feel
 

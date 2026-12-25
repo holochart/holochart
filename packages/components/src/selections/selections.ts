@@ -29,7 +29,7 @@
 import { attr, layoutSchema } from '@mk7s/holochart-core';
 import { selectionsOf, type ComponentModule } from '@mk7s/holochart-runtime';
 import { lazyRenderer } from '../shared/lazy-view.ts';
-import { contrastColor } from '../shapes/draw.ts';
+import { contrastColor } from '../shared/shapes.ts';
 import { loadSelectionView } from './loader.ts';
 
 /**
