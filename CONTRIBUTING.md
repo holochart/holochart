@@ -113,6 +113,9 @@ is used. Add a size entry and measured budget for every new package or shipped s
 `pnpm size` requires a whole-package entry and budget for every newly published workspace
 package. It also measures full initial ESM against 97% of its ordinary budget, preserving at
 least 3% working room (C9). Keep the deferred code measured too.
+List a new trace type in its package's `tsdown.config.ts` (`types`), so it gets a file of its own.
+Keep module code out of the package's `src/index.ts`: whatever uses it would bring every type.
+`tests/bundle/esm-auto.spec.ts` checks which types arrive together.
 Preserve `chart.ready`, update/export readiness, cancellation and native/fallback output parity
 when adding lazy or worker boundaries. Use the package export map for shared helpers; worker
 artifacts must stay self-contained and free of render-side dependencies.

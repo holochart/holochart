@@ -70,6 +70,33 @@ export interface ReadSourceOptions {
   offline?: boolean;
 }
 
+/** Waits before each new attempt of {@link download}, in ms. */
+const RETRY_DELAYS = [1_000, 3_000, 9_000, 27_000];
+
+/**
+ * The bytes at `url`. The host answers 429 or 5xx now and then, so those and network errors are
+ * tried again after each of `delays`; any other status fails at once.
+ */
+export async function download(
+  url: string,
+  delays: readonly number[] = RETRY_DELAYS,
+): Promise<Buffer> {
+  for (let attempt = 0; ; attempt++) {
+    let failure: Error;
+    try {
+      const response = await fetch(url);
+      if (response.ok) return Buffer.from(await response.arrayBuffer());
+      failure = new Error(`geo-data: ${url} answered ${response.status}`);
+      if (response.status !== 429 && response.status < 500) attempt = delays.length;
+    } catch (error) {
+      failure = new Error(`geo-data: ${url} could not be downloaded`, { cause: error });
+    }
+    const delay = delays[attempt];
+    if (delay === undefined) throw failure;
+    await new Promise((resolve) => setTimeout(resolve, delay));
+  }
+}
+
 /**
  * One source file, parsed. Reads it from the cache, downloading it first if it is not there, and
  * throws when its SHA-256 is not the recorded one (a file that fails the check is not cached).
@@ -89,9 +116,7 @@ export async function readSource(
     bytes = await readFile(file);
   } else {
     if (options.offline) throw new Error(`geo-data: ${name} is not in ${CACHE_DIR} (offline)`);
-    const response = await fetch(BASE_URL + name);
-    if (!response.ok) throw new Error(`geo-data: ${BASE_URL + name} answered ${response.status}`);
-    bytes = Buffer.from(await response.arrayBuffer());
+    bytes = await download(BASE_URL + name);
     downloaded = true;
   }
   const actual = createHash('sha256').update(bytes).digest('hex');

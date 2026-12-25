@@ -430,7 +430,7 @@ export function iifeFamilyAddonPlugin(family: ClassicFamily, options: AddonOptio
       (family === 'finance' && LINE_APPEND_MODULE.test(id)) ||
       (family === 'stats' && part === 'iife/stats-shared.ts') ||
       (family === 'sci' && part === 'view3d/scientific.ts') ||
-      (family === 'finance' && part === 'view3d/finance.ts') ||
+      (family === 'finance' && /^view3d\/(?:finance|funnel|waterfall)\.ts$/.test(part)) ||
       (family === 'hier' && (part === 'view3d/hierarchy.ts' || part === 'view3d/domain.ts'))
     );
   };

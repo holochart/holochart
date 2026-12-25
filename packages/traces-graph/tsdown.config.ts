@@ -184,7 +184,15 @@ function lazyLayoutCode(): {
  * serves it as it is.
  */
 export default defineConfig([
-  ...libraryConfig({ development: true }).map((config) => ({
+  ...libraryConfig({
+    types: {
+      chord: 'src/chord/index.ts',
+      decisiontree: 'src/decisiontree/index.ts',
+      graph: 'src/graph/index.ts',
+      graph3d: 'src/graph3d/index.ts',
+    },
+    development: true,
+  }).map((config) => ({
     ...config,
     plugins: [
       ...((config.plugins as unknown[] | undefined) ?? []),

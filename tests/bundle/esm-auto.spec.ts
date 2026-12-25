@@ -30,8 +30,79 @@ async function open(page: Page, output: readonly OutputChunk[]) {
   return { errors, fetched };
 }
 
-/** One type per trace package: a package's types share a file, so they arrive together. */
-const TYPES = ['bar', 'heatmap', 'candlestick', 'treemap', 'surface', 'scattergeo', 'graph'];
+/** Types whose code the pages look for: some of every trace package. */
+const TYPES = [
+  'scatter',
+  'bar',
+  'pie',
+  'table',
+  'heatmap',
+  'image',
+  'box',
+  'violin',
+  'candlestick',
+  'waterfall',
+  'treemap',
+  'sankey',
+  'surface',
+  'scatter3d',
+  'scattergeo',
+  'graph',
+  'decisiontree',
+];
+
+/** Types that arrive with another, because they draw or calculate with its code. */
+const SHARED: Readonly<Record<string, readonly string[]>> = {
+  barpolar: ['bar', 'scatter'],
+  box: ['scatter'],
+  contour: ['histogram2dcontour'],
+  funnel: ['bar'],
+  funnelarea: ['bar', 'pie'],
+  histogram: ['bar'],
+  icicle: ['treemap', 'pie'],
+  scatter3d: ['scatter'],
+  scatterpolar: ['scatter'],
+  scatterternary: ['scatter'],
+  splom: ['scatter'],
+  sunburst: ['pie'],
+  treemap: ['icicle', 'pie'],
+  violin: ['scatter'],
+  waterfall: ['bar'],
+  // Families that load as one.
+  distributions: ['beeswarm', 'horizon', 'ridgeline'],
+  geo: ['choropleth', 'scattergeo', 'scatter'],
+  graph: ['chord', 'pie', 'scatter'],
+  graph3d: ['pie', 'scatter'],
+};
+
+test('ESM: a trace type brings only the types whose code it uses', async () => {
+  const output = await bundleAppChunks([], { entry: AUTO_ENTRY, names: ['react'] });
+  const chunks = new Map(output.map((c) => [c.fileName, c]));
+  const withImports = (file: string, found = new Set<string>()): Set<string> => {
+    if (found.has(file) || !chunks.has(file)) return found;
+    found.add(file);
+    for (const next of chunks.get(file)!.imports ?? []) withImports(next, found);
+    return found;
+  };
+  const loaders = output.flatMap((chunk) => {
+    const entry = /[\\/]holochart[\\/]dist[\\/](?:(?:traces|setup)[\\/])?(\w+)\.js$/.exec(
+      chunk.isEntry ? '' : (chunk.facadeModuleId ?? ''),
+    );
+    return entry ? [{ name: entry[1]!, chunk }] : [];
+  });
+  expect(loaders.length).toBeGreaterThan(35);
+  for (const { name, chunk } of loaders) {
+    const code = [...withImports(chunk.fileName)].map((file) => chunks.get(file)!.code).join('\n');
+    const types = [...code.matchAll(/type:\s*["'`](\w+)["'`],\s*categories:\s*\[/g)].map(
+      (m) => m[1]!,
+    );
+    const allowed = [name, ...(SHARED[name] ?? [])];
+    expect(
+      types.filter((type) => !allowed.includes(type)),
+      name,
+    ).toEqual([]);
+  }
+});
 
 test('ESM: `/auto` fetches the code of a figure’s trace types, and draws it', async ({ page }) => {
   test.setTimeout(60_000);
@@ -86,7 +157,8 @@ test('ESM: the Plotly entry loads only what a figure draws', async ({ page }) =>
     return { type: gd._fullData[0]?.type, canvas: gd.querySelector('canvas') !== null };
   });
   expect(result).toEqual({ type: 'treemap', canvas: true });
-  expect(fetched(TYPES)).toEqual(['treemap']);
+  // A treemap draws its labels with the pie's code.
+  expect(fetched(TYPES)).toEqual(['pie', 'treemap']);
 
   const issues = await page.evaluate(async () => {
     const { default: Plotly } = (

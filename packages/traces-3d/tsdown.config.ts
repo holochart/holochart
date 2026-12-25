@@ -54,7 +54,20 @@ function standalone(declarations = true) {
 }
 
 export default defineConfig([
-  ...libraryConfig({ development: true }).map((config) => ({
+  ...libraryConfig({
+    types: {
+      scene: 'src/scene/component.ts',
+      bar3d: 'src/bar3d/index.ts',
+      cone: 'src/cone/index.ts',
+      isosurface: 'src/isosurface/index.ts',
+      mesh3d: 'src/mesh3d/index.ts',
+      scatter3d: 'src/scatter3d/index.ts',
+      streamtube: 'src/streamtube/index.ts',
+      surface: 'src/surface/index.ts',
+      volume: 'src/volume/index.ts',
+    },
+    development: true,
+  }).map((config) => ({
     ...config,
     plugins: [...((config.plugins as unknown[] | undefined) ?? []), workerUrl()],
   })),
