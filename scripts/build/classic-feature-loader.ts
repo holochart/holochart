@@ -60,13 +60,17 @@ export function classicFeatureLoaderPlugin(traceLoader?: string) {
       handler(code: string, id: string) {
         const module = companionImport.exec(id)?.[1]?.replaceAll('\\', '/');
         const [specifier, name] = COMPANIONS[`${module}.ts`]!;
-        const call = `import('${specifier}')`;
+        let found = 0;
         // The dynamic import, not the `typeof import(…)` type of the module.
-        const parts = code.split(new RegExp(`(?<!typeof )${call.replace(/[().]/g, '\\$&')}`));
-        if (parts.length !== 2) throw new Error(`Expected one ${call} in ${id}.`);
-        // Padded to the same length: the sourcemap stays right.
+        const rerouted = code.replace(/(?<!typeof )import\('([^']+)'\)/g, (call, path) => {
+          if (path !== specifier) return call;
+          found++;
+          // Padded to the same length: the sourcemap stays right.
+          return `__hc('${name}')`.padEnd(call.length);
+        });
+        if (found !== 1) throw new Error(`Expected one import('${specifier}') in ${id}.`);
         return {
-          code: `${parts.join(`__hc('${name}')`.padEnd(call.length))}
+          code: `${rerouted}
             import { loadFeature as __hc } from ${featureLoader};`,
           map: null,
         };
