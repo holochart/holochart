@@ -6,12 +6,10 @@ status: complete
 
 # Roadmap
 
-Holochart is in alpha. `0.1.0-alpha.0` is on npm, as a set of packages that share one version; the
+Holochart is in alpha. `0.1.0-alpha.2` is on npm, as a set of packages that share one version; the
 [changelog](/changelog) lists what each release contains.
 
 ## What is released
-
-Rows that say which version they ship in are built and documented on this site, but not on npm yet.
 
 | Area              | In the alpha                                                                                                                                                                                     |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

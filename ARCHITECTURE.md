@@ -7,7 +7,7 @@ This is a summary of the architecture. The original design, with every epic and 
 Working rules for coding agents (checks, generated files, package boundaries) are in
 [AGENTS.md](AGENTS.md) and each package's `AGENTS.md`.
 
-Holochart is in alpha: `0.1.0-alpha.0` is on npm. Everything below describes code that exists
+Holochart is in alpha: `0.1.0-alpha.2` is on npm. Everything below describes code that exists
 unless a row or sentence says "planned"; planned work is ordered in [backlog.md](backlog.md).
 
 ## Guiding principles

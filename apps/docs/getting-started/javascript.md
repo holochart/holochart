@@ -21,7 +21,7 @@ then install Holochart, three.js and Vite:
 mkdir holochart-quickstart
 cd holochart-quickstart
 npm init -y
-npm install @mk7s/holochart@0.1.0-alpha.0 three@0.186.0
+npm install @mk7s/holochart@0.1.0-alpha.2 three@0.187.0
 npm install --save-dev vite@8
 ```
 

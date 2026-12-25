@@ -56,7 +56,7 @@ For a 3D chart, add the 3D script after the main one and before your chart code,
 version; this example uses only 2D traces:
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1.0-alpha.0/dist/holochart-3d.iife.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1.0-alpha.2/dist/holochart-3d.iife.min.js"></script>
 ```
 
 Network graphs and tile maps load their own scripts when a figure needs them; geographic maps need

@@ -41,12 +41,12 @@ use a font inside the script, so a plain chart needs no font preload.
 <link
   rel="preload"
   as="script"
-  href="https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1.0-alpha.0/dist/holochart.iife.min.js"
+  href="https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1.0-alpha.2/dist/holochart.iife.min.js"
   crossorigin
 />
 <script
   defer
-  src="https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1.0-alpha.0/dist/holochart.iife.min.js"
+  src="https://cdn.jsdelivr.net/npm/@mk7s/holochart@0.1.0-alpha.2/dist/holochart.iife.min.js"
   crossorigin
 ></script>
 <script defer src="./chart.js"></script>

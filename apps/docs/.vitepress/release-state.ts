@@ -14,14 +14,15 @@ export type ArtifactState = {
 );
 
 export const releaseState = {
-  // Smoke-tested 2026-10-11: a clean `npm install` of this version with three 0.186.0, built
+  // Smoke-tested 2026-12-25: a clean `npm install` of this version with three 0.187.0, built
   // with Vite 8, drew a 2D chart, a 3D surface and a choropleth and exported a PNG in headless
-  // Chromium with no request outside the page's origin. The jsDelivr script-tag build drew too.
+  // Chromium with no request outside the page's origin. The script-tag build of the npm package
+  // drew the same three, with its files served locally at their jsDelivr addresses.
   npm: {
     packageName: '@mk7s/holochart',
     registry: 'npm',
     status: 'published',
-    version: '0.1.0-alpha.0',
+    version: '0.1.0-alpha.2',
     smokeTested: true,
   },
   pypi: { packageName: 'holochart-py', registry: 'PyPI', status: 'unpublished' },
@@ -38,7 +39,7 @@ export const sourceInstallState = {
 } as const;
 
 /** Tested peer from the repository catalog; update alongside npm release verification. */
-export const threeInstallTarget = 'three@0.186.0';
+export const threeInstallTarget = 'three@0.187.0';
 
 /** Never advertise an unverified release, an empty version, or a registry dist-tag. */
 export function registryInstallCommand(artifact: ArtifactState): string | undefined {
