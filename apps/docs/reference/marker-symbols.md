@@ -69,11 +69,11 @@ width.
 
 <!-- generated:symbols-traces:start -->
 
-| Trace types                                                                                             | Attribute       | Symbols                                                                                      | Numeric codes | One per point | Custom symbols |
-| ------------------------------------------------------------------------------------------------------- | --------------- | -------------------------------------------------------------------------------------------- | ------------- | ------------- | -------------- |
-| [`scatter`](/reference/scatter), [`splom`](/reference/splom), [`scatterpolar`](/reference/scatterpolar) | `marker.symbol` | All 220 names                                                                                | Yes           | Yes           | Yes            |
-| [`box`](/reference/box), [`violin`](/reference/violin)                                                  | `marker.symbol` | All 220 names                                                                                | Yes           | No            | Yes            |
-| [`scatter3d`](/reference/scatter3d)                                                                     | `marker.symbol` | 8: `circle`, `circle-open`, `cross`, `diamond`, `diamond-open`, `square`, `square-open`, `x` | No            | Yes           | No             |
+| Trace types                                                                                                                                            | Attribute       | Symbols                                                                                      | Numeric codes | One per point | Custom symbols |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------- | -------------------------------------------------------------------------------------------- | ------------- | ------------- | -------------- |
+| [`scatter`](/reference/scatter), [`splom`](/reference/splom), [`scatterpolar`](/reference/scatterpolar), [`scatterternary`](/reference/scatterternary) | `marker.symbol` | All 220 names                                                                                | Yes           | Yes           | Yes            |
+| [`box`](/reference/box), [`violin`](/reference/violin)                                                                                                 | `marker.symbol` | All 220 names                                                                                | Yes           | No            | Yes            |
+| [`scatter3d`](/reference/scatter3d)                                                                                                                    | `marker.symbol` | 8: `circle`, `circle-open`, `cross`, `diamond`, `diamond-open`, `square`, `square-open`, `x` | No            | Yes           | No             |
 
 <!-- generated:symbols-traces:end -->
 

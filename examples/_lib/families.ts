@@ -103,12 +103,13 @@ export const chartFamilies: readonly ChartFamily[] = [
   {
     id: 'scientific',
     label: 'Heatmaps & scientific',
-    description: 'Inspect scalar fields, images and logarithmic scales.',
+    description: 'Inspect scalar fields, images, mixtures and logarithmic scales.',
     order: 4,
     chartTypes: [
       subtype('heatmap', 'Heatmap', '/charts/scientific/heatmap'),
       subtype('contour', 'Contour', '/charts/scientific/contour'),
       subtype('image', 'Image', '/charts/scientific/image', ['imshow']),
+      subtype('scatterternary', 'Ternary', '/charts/scientific/ternary', ['ternary']),
       subtype('log', 'Logarithmic plots', '/charts/scientific/log-plots'),
     ],
   },

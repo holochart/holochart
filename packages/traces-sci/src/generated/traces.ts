@@ -1079,7 +1079,161 @@ export interface ScatterpolarTraceLine {
 }
 
 /**
+ * Markers, lines, text and filled areas for three components `a`, `b`, `c` with a constant sum, on a ternary subplot (`layout.ternary`).
+ *
+ * @example
+ * ```ts
+ * const value: ScatterternaryTrace = {"type":"scatterternary","a":[0.2,0.5],"b":[0.3,0.1],"mode":"markers"};
+ * ```
+ */
+export type ScatterternaryTrace = Omit<CommonTraceAttributes, 'hoverinfo'> & {
+  /**
+   * Trace type.
+   */
+  type: 'scatterternary';
+  /**
+   * Which fields hover labels show (the text, the three components and the trace name); `'skip'` also turns hover events off for this trace. Default `'all'`.
+   */
+  hoverinfo?: PerPoint<
+    | 'a'
+    | 'b'
+    | 'c'
+    | 'text'
+    | 'name'
+    | `${'a' | 'b' | 'c' | 'text' | 'name'}+${string}`
+    | 'all'
+    | 'none'
+    | 'skip'
+  >;
+  /**
+   * Amount of component `a` (100% at the top corner) in each point. One of `a`, `b` and `c` may be left out: it is then what the other two leave of `sum`. The three are scaled to `ternary.sum`.
+   */
+  a?: DataColumn;
+  /**
+   * Amount of component `b` (100% at the bottom left corner) in each point. One of `a`, `b` and `c` may be left out: it is then what the other two leave of `sum`. The three are scaled to `ternary.sum`.
+   */
+  b?: DataColumn;
+  /**
+   * Amount of component `c` (100% at the bottom right corner) in each point. One of `a`, `b` and `c` may be left out: it is then what the other two leave of `sum`. The three are scaled to `ternary.sum`.
+   */
+  c?: DataColumn;
+  /**
+   * What `a`, `b` and `c` add up to, when one of them is left out. 0 takes `ternary.sum`.
+   *
+   * Minimum: 0
+   *
+   * @defaultValue `0`
+   */
+  sum?: number;
+  /**
+   * The ternary subplot this trace is drawn on: `'ternary'` (`layout.ternary`), `'ternary2'` (`layout.ternary2`), ….
+   *
+   * @defaultValue `"ternary"`
+   */
+  subplot?: 'ternary' | `ternary${number}`;
+  /**
+   * Drawing mode. Defaults to `'lines+markers'` below 20 points, else `'lines'` (Plotly rule).
+   */
+  mode?:
+    | 'lines'
+    | 'markers'
+    | 'text'
+    | 'lines+markers'
+    | 'lines+text'
+    | 'markers+lines'
+    | 'markers+text'
+    | 'text+lines'
+    | 'text+markers'
+    | 'lines+markers+text'
+    | 'lines+text+markers'
+    | 'markers+lines+text'
+    | 'markers+text+lines'
+    | 'text+lines+markers'
+    | 'text+markers+lines'
+    | 'none';
+  /**
+   * Text per point: the labels of `mode` `text`, and hover text.
+   *
+   * @defaultValue `""`
+   */
+  text?: PerPoint<string | number>;
+  /**
+   * Template for the text labels, e.g. `'%{y:.2f}'` or `'%{x|%b %d}'` (d3-format / d3-time-format after `:` / `|`). Keys: `x`, `y`, `text`, `customdata`, `marker.size`, `marker.color`, `meta`. Overrides `text`.
+   *
+   * @defaultValue `""`
+   */
+  texttemplate?: PerPoint<string | number>;
+  /**
+   * Where text labels sit relative to their point (and marker), or one per point.
+   *
+   * @defaultValue `"middle center"`
+   */
+  textposition?: PerPoint<
+    | 'top left'
+    | 'top center'
+    | 'top right'
+    | 'middle left'
+    | 'middle center'
+    | 'middle right'
+    | 'bottom left'
+    | 'bottom center'
+    | 'bottom right'
+  >;
+  /**
+   * Font of the text labels (`mode` `text`). Defaults to `layout.font`.
+   */
+  textfont?: ScatterTraceTextfont;
+  /**
+   * Line style (`mode` `lines`). `shape` and `smoothing` also shape fills.
+   */
+  line?: ScatterpolarTraceLine;
+  /**
+   * Connect lines across missing (`null`, `NaN`) points instead of breaking them.
+   *
+   * @defaultValue `false`
+   */
+  connectgaps?: boolean;
+  /**
+   * Marker style (`mode` `markers`).
+   */
+  marker?: ScatterTraceMarker;
+  /**
+   * Fill color. Default: the line color (else the marker color, else the colorway color) at half opacity.
+   */
+  fillcolor?: string;
+  /**
+   * What hover reacts to: points (markers, line vertices) and/or the filled area, which reports the trace. Default `'fills'` for `'toself'` / `'tonext'` fills without markers or text, else `'points'`. Fills hover (in every hovermode) only when no point is under the pointer.
+   */
+  hoveron?: 'points' | 'fills' | 'points+fills' | 'fills+points';
+  /**
+   * Style of selected points while a selection is active (box/lasso select, `selectedpoints`).
+   */
+  selected?: ScatterTraceSelected;
+  /**
+   * Style of unselected points while a selection is active (box/lasso select, `selectedpoints`).
+   */
+  unselected?: ScatterTraceUnselected;
+  /**
+   * Accepted for Plotly compatibility: markers and text at the edge are drawn whole, also with `true`. Points outside the triangle are hidden; lines and fills are clipped to it.
+   *
+   * @defaultValue `false`
+   */
+  cliponaxis?: boolean;
+  /**
+   * `toself` closes the line (each run between gaps) into a filled shape; `tonext` fills between this trace and the previous scatterternary trace on the subplot (one should enclose the other), and acts like `toself` for the first trace.
+   *
+   * @defaultValue `"none"`
+   */
+  fill?: 'none' | 'toself' | 'tonext';
+};
+
+/**
  * Any trace of `@mk7s/holochart-traces-sci`, discriminated on `type`. Type a partial bundle's figures with it: `FigureInput<TracesSci>`.
  */
 export type TracesSci =
-  BarpolarTrace | ContourTrace | BaseHeatmapTrace | ImageTrace | ScatterpolarTrace;
+  | BarpolarTrace
+  | ContourTrace
+  | BaseHeatmapTrace
+  | ImageTrace
+  | ScatterpolarTrace
+  | ScatterternaryTrace;

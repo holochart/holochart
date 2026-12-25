@@ -153,8 +153,8 @@ of traces-sci and needs neither.
 | [`getTrendlineResults`](/express/statistics#fit-results)         | `px.get_trendline_results` | —                             |
 | [`data.fromCSV`](/express/data#csv)                              | `pd.read_csv`              | —                             |
 
-Not in Express yet: `px.scatter_ternary` and `px.line_ternary`, which Holochart has no trace type
-for, and the tile maps `px.scatter_map`, `px.line_map`, `px.choropleth_map` and `px.density_map`,
+Not in Express yet: `px.scatter_ternary` and `px.line_ternary`, which you can write as
+[`scatterternary`](/charts/scientific/ternary) traces, and the tile maps `px.scatter_map`, `px.line_map`, `px.choropleth_map` and `px.density_map`,
 which you can write as [`scattermap`, `choroplethmap` and `densitymap`](/guides/tile-maps) traces.
 
 ## Options every function shares

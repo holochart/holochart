@@ -1113,7 +1113,7 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
   {
     id: 'annotations-view-lazy',
     name: 'annotation drawing (lazy chunk of basic)',
-    limit: '3.8 kB',
+    limit: '4.7 kB',
     lazyOf: 'partial-basic',
     lazyPart: 'annotations-view',
   },
@@ -1519,7 +1519,7 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
   {
     id: 'iife-sci',
     name: '@mk7s/holochart scientific add-on IIFE',
-    limit: '32.5 kB',
+    limit: '37 kB',
     file: 'packages/holochart/dist/holochart-sci.iife.min.js',
   },
   {

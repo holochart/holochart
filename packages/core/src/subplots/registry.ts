@@ -44,6 +44,7 @@ add({ type: 'xy', kind: 'cartesian' });
 add({ type: 'domain', kind: 'domain' });
 add({ type: 'scene', kind: 'container', layoutKey: 'scene', traceKey: 'scene' });
 add({ type: 'polar', kind: 'container', layoutKey: 'polar', traceKey: 'subplot' });
+add({ type: 'ternary', kind: 'container', layoutKey: 'ternary', traceKey: 'subplot' });
 add({ type: 'geo', kind: 'container', layoutKey: 'geo', traceKey: 'geo' });
 
 /** Shared placement registry; plugins register their family before building a grid. @experimental */

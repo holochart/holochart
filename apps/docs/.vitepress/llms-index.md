@@ -42,8 +42,8 @@ Key facts for writing Holochart code:
   `choroplethmap` and `densitymap`.
 - Images: `chart.toImage({ format })` and `chart.downloadImage({ format })` write
   <!-- claim:export-formats -->PNG, JPEG, WebP, SVG, PDF and PowerPoint<!-- /claim -->.
-- Not supported yet: <!-- claim:missing-charts -->ternary, Smith, carpet and quiver charts<!-- /claim -->
-  (<!-- claim:missing-types -->`scatterternary`, `scattersmith`, `carpet`, `scattercarpet`, `contourcarpet` and `quiver`<!-- /claim -->),
+- Not supported yet: <!-- claim:missing-charts -->Smith, carpet and quiver charts<!-- /claim -->
+  (<!-- claim:missing-types -->`scattersmith`, `carpet`, `scattercarpet`, `contourcarpet` and `quiver`<!-- /claim -->),
   LaTeX in text, non-Gregorian calendars. See the Plotly compatibility page for attribute-level detail.
 
 Site: {{site}}

@@ -2133,6 +2133,14 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
       'SPLIT-4 loads hover, clicks, drags and hover labels once the chart is drawn. Measured 190.33 to 174.66 kB; 175 kB is the goal of the story.',
   },
   {
+    id: 'annotations-view-lazy',
+    from: '3.8 kB',
+    to: '4.7 kB',
+    date: '2026-12-25',
+    cause:
+      'SPLIT-7 moves the arrow geometry, which only annotations use, out of the first download and into this chunk. Measured 3.68 to 4.49 kB here, while /core drops 144.78 to 144.07 kB.',
+  },
+  {
     id: 'iife',
     from: '556 kB',
     to: '543.5 kB',
@@ -2171,6 +2179,14 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
     date: '2026-12-25',
     cause:
       'SPLIT-5 adds `@mk7s/holochart/auto`, which loads each trace type when a figure uses it. It measures 167.6 kB gzipped before any figure, against 145 kB for `/core`: an app bundler keeps in the first chunk the helpers of the shared packages that the lazy types use.',
+  },
+  {
+    id: 'iife-sci',
+    from: '32.5 kB',
+    to: '37 kB',
+    date: '2026-12-25',
+    cause:
+      'CHART-3 adds the ternary subplot and scatterternary, which reuse the drawing, hover and selection of scatterpolar. The rest is their own schema, defaults, axes, zoom and pan, needed for the first frame of a ternary chart. Measured 30.95 to 36.06 kB.',
   },
 ];
 

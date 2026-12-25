@@ -434,7 +434,7 @@ describe('modebar view', () => {
   });
 
   it('selects draw dragmodes and erases the active shape', async () => {
-    const { setShapeEraser } = await import('../shapes/draw.ts');
+    const { setShapeEraser } = await import('../shared/shapes.ts');
     const chart = fakeChart({ modeBarButtonsToAdd: ['drawrect', 'eraseshape'] });
     const view = createModebarView(chart, context(chart));
     button(view.toolbar, 'drawrect').click();

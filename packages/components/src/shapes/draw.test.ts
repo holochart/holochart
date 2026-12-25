@@ -3,19 +3,11 @@ import type { SubplotInfo } from '@mk7s/holochart-runtime';
 import { describe, expect, it } from 'vitest';
 import { defaults, testRegistry } from '../__testing__/fixtures.ts';
 import type { FullFont } from '../shared/text.ts';
-import {
-  activeshapeOf,
-  contrastColor,
-  drawnOutline,
-  eraseActiveShape,
-  newshapeOf,
-  outlineShape,
-  previewShape,
-  setShapeEraser,
-  type FullNewShape,
-} from './draw.ts';
+import type { FullNewShape } from './draw.ts';
+import { contrastColor, eraseActiveShape, setShapeEraser, shapesOf } from '../shared/shapes.ts';
+import { activeshapeOf, drawnOutline, newshapeOf, outlineShape, previewShape } from './outline.ts';
 import { shapeGeometry, type ShapeAxis, type ShapeEnv } from './geometry.ts';
-import { shapesComponent, shapesOf } from './shapes.ts';
+import { shapesComponent } from './shapes.ts';
 
 const AREA = { x: 100, y: 50, width: 400, height: 200 };
 const registry = testRegistry([shapesComponent]);
