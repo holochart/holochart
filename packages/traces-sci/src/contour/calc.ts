@@ -6,7 +6,7 @@
  * Laplace fill), and with `connectgaps: false` the drawing clipped to the data. Pure.
  *
  * Coordinates are linear (log10 on log axes); contour crossings are interpolated between grid
- * points in calc space, like Plotly's (data units on log axes). Periods and range breaks come with
+ * points in linear coordinates, like Plotly's. Periods and range breaks come with
  * the grid: on a break axis the contours are traced in its compressed space (Plotly interpolates
  * crossings in real time and maps them piecewise, so crossings between grid points on either side
  * of a break land elsewhere).
@@ -129,7 +129,6 @@ export function calcContourMaybeAsync(
       ny,
       xc: x.centers,
       yc: y.centers,
-      log: { x: x.type === 'log', y: y.type === 'log' },
       ...(!deferValues ? { rawStats: heatmapZStats(grid.z) } : {}),
     },
     trace,
@@ -168,7 +167,6 @@ function finishContourGrid(
       ny,
       xc,
       yc,
-      log: { x: x.type === 'log', y: y.type === 'log' },
       zExtent,
       presence,
     },

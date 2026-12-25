@@ -44,8 +44,8 @@ function setup(trace: Record<string, unknown>, layout: Record<string, unknown> =
 describe('contours on a log axis', () => {
   const LOG_X = { xaxis: { type: 'log' } };
 
-  it('interpolates crossings in data units, like Plotly', () => {
-    // z = 0 at x = 1 and 10 at x = 100: the level 5 is halfway in data units, at x = 50.5.
+  it('interpolates crossings in linear coordinates, like Plotly', () => {
+    // z = 0 at x = 1 and 10 at x = 100: the level 5 is halfway along the axis, at x = 10.
     const { calc } = setup(
       {
         z: [
@@ -58,7 +58,7 @@ describe('contours on a log axis', () => {
       LOG_X,
     );
     const [path] = calc.paths[0]!;
-    for (const x of Array.from(path!.x)) expect(x).toBeCloseTo(Math.log10(50.5), 12);
+    for (const x of Array.from(path!.x)) expect(x).toBeCloseTo(1, 12);
   });
 
   it('runs off the axis towards points at 0, which the autorange leaves out', () => {

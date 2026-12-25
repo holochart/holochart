@@ -3,13 +3,7 @@ import type { FullTrace } from '@mk7s/holochart-core';
 import { constraintOf, levelsOf, type ContourField, type ContourFieldGrid } from './field.ts';
 import { gridBoundary, type ContourRegion } from '../contour-fill.ts';
 import { maskIndex, MASK_LEVEL } from '../contour-mask.ts';
-import {
-  indexToData,
-  LINEAR_AXES,
-  type ContourGrid,
-  type ContourPath,
-  type LogAxes,
-} from '../contour-march.ts';
+import { indexToData, type ContourGrid, type ContourPath } from '../contour-march.ts';
 import { marchingSquaresSteps, pathToDataSteps } from '../contour-march-steps.ts';
 import { smoothPathSteps } from '../contour-smooth-steps.ts';
 import { clipPathToMaskSteps, hasGapsSteps } from '../contour-mask-steps.ts';
@@ -20,14 +14,13 @@ function* regionToData(
   region: ContourRegion,
   xc: ArrayLike<number>,
   yc: ArrayLike<number>,
-  log: LogAxes = LINEAR_AXES,
 ): Generator<void, ContourRegion, void> {
   const n = region.x.length,
     x = new Float64Array(n),
     y = new Float64Array(n);
   for (let k = 0; k < n; k++) {
-    x[k] = indexToData(region.x[k]!, xc, log.x);
-    y[k] = indexToData(region.y[k]!, yc, log.y);
+    x[k] = indexToData(region.x[k]!, xc);
+    y[k] = indexToData(region.y[k]!, yc);
     if ((k + 1) % CALC_CHUNK === 0) yield;
   }
   return { x, y, rings: region.rings };
@@ -41,7 +34,7 @@ export function* contourFieldSteps(
   const coloring = constraint
     ? 'none'
     : ((contours['coloring'] ?? 'fill') as ContourField['coloring']);
-  const { nx, ny, xc, yc, log } = grid,
+  const { nx, ny, xc, yc } = grid,
     zFilled = grid.z,
     levels = levelsOf(trace, grid.zExtent);
   const g: ContourGrid = { z: zFilled, nx, ny },
@@ -69,7 +62,7 @@ export function* contourFieldSteps(
     for (const p of smoothed) {
       const pieces = mask ? yield* clipPathToMaskSteps(p, mask) : [p];
       for (const piece of pieces) {
-        drawn.push(yield* pathToDataSteps(piece, xc, yc, log));
+        drawn.push(yield* pathToDataSteps(piece, xc, yc));
         if (++work % CALC_CHUNK === 0) yield;
       }
     }
@@ -82,10 +75,10 @@ export function* contourFieldSteps(
     const b = gridBoundary(nx, ny),
       rect: ContourRegion = { x: b.x, y: b.y, rings: Uint32Array.of(0) };
     const shaded = yield* constraintRegionSteps(constraint.operation, levelRegions, rect);
-    regions = shaded ? [yield* regionToData(shaded, xc, yc, log)] : undefined;
+    regions = shaded ? [yield* regionToData(shaded, xc, yc)] : undefined;
   } else if (coloring === 'fill') {
     regions = [];
-    for (const r of levelRegions) regions.push(yield* regionToData(r, xc, yc, log));
+    for (const r of levelRegions) regions.push(yield* regionToData(r, xc, yc));
   }
   const masked = presence
     ? yield* levelRegionSteps(
@@ -102,6 +95,6 @@ export function* contourFieldSteps(
     paths,
     regions,
     bounds: { x0: xc[0]!, x1: xc[nx - 1]!, y0: yc[0]!, y1: yc[ny - 1]! },
-    mask: masked ? yield* regionToData(masked, xc, yc, log) : undefined,
+    mask: masked ? yield* regionToData(masked, xc, yc) : undefined,
   };
 }

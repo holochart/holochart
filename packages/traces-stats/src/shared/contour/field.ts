@@ -15,8 +15,6 @@ import {
   contourLevels,
   gridBoundary,
   indexToData,
-  LINEAR_AXES,
-  type LogAxes,
   levelRegion,
   marchingSquares,
   pathToData,
@@ -84,8 +82,6 @@ export interface ContourFieldGrid {
   readonly xc: ArrayLike<number>;
   /** Linear y coordinate of each row. */
   readonly yc: ArrayLike<number>;
-  /** The directions on log axes, where crossings are interpolated in data units (Plotly). */
-  readonly log?: LogAxes | undefined;
   /** Finite extent of `z` (automatic levels). */
   readonly zExtent: readonly [number, number];
   /**
@@ -104,14 +100,13 @@ export function regionToData(
   region: ContourRegion,
   xc: ArrayLike<number>,
   yc: ArrayLike<number>,
-  log: LogAxes = LINEAR_AXES,
 ): ContourRegion {
   const n = region.x.length;
   const x = new Float64Array(n);
   const y = new Float64Array(n);
   for (let k = 0; k < n; k++) {
-    x[k] = indexToData(region.x[k]!, xc, log.x);
-    y[k] = indexToData(region.y[k]!, yc, log.y);
+    x[k] = indexToData(region.x[k]!, xc);
+    y[k] = indexToData(region.y[k]!, yc);
   }
   return { x, y, rings: region.rings };
 }
@@ -179,7 +174,7 @@ export function contourField(grid: ContourFieldGrid, trace: FullTrace): ContourF
   const coloring: ContourColoring = constraint
     ? 'none'
     : ((contours['coloring'] ?? 'fill') as ContourColoring);
-  const { nx, ny, xc, yc, log } = grid;
+  const { nx, ny, xc, yc } = grid;
   const zFilled = grid.z;
   const levels = levelsOf(trace, grid.zExtent);
   const g: ContourGrid = { z: zFilled, nx, ny };
@@ -197,7 +192,7 @@ export function contourField(grid: ContourFieldGrid, trace: FullTrace): ContourF
       return { x: s.x, y: s.y, closed: p.closed };
     });
     const drawn = mask ? smoothed.flatMap((p) => clipPathToMask(p, mask)) : smoothed;
-    paths.push(drawn.map((p) => pathToData(p, xc, yc, log)));
+    paths.push(drawn.map((p) => pathToData(p, xc, yc)));
     if (wantRegions) levelRegions.push(levelRegion(smoothed, g, level));
   }
   let regions: ContourRegion[] | undefined;
@@ -205,9 +200,9 @@ export function contourField(grid: ContourFieldGrid, trace: FullTrace): ContourF
     const b = gridBoundary(nx, ny);
     const rect: ContourRegion = { x: b.x, y: b.y, rings: Uint32Array.of(0) };
     const shaded = constraintRegion(constraint.operation, levelRegions, rect);
-    regions = shaded ? [regionToData(shaded, xc, yc, log)] : undefined;
+    regions = shaded ? [regionToData(shaded, xc, yc)] : undefined;
   } else if (coloring === 'fill') {
-    regions = levelRegions.map((r) => regionToData(r, xc, yc, log));
+    regions = levelRegions.map((r) => regionToData(r, xc, yc));
   }
   return {
     coloring,
@@ -217,6 +212,6 @@ export function contourField(grid: ContourFieldGrid, trace: FullTrace): ContourF
     paths,
     regions,
     bounds: { x0: xc[0]!, x1: xc[nx - 1]!, y0: yc[0]!, y1: yc[ny - 1]! },
-    mask: presence ? regionToData(maskRegion(presence, nx, ny), xc, yc, log) : undefined,
+    mask: presence ? regionToData(maskRegion(presence, nx, ny), xc, yc) : undefined,
   };
 }

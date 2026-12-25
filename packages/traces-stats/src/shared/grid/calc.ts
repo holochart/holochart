@@ -74,14 +74,6 @@ export interface HeatmapAxisCells {
   readonly visible?: readonly [number, number];
 }
 
-/** The directions of a grid on log axes. @internal */
-export function logAxes(
-  x: { readonly type: AxisType },
-  y: { readonly type: AxisType },
-): { x: boolean; y: boolean } {
-  return { x: x.type === 'log', y: y.type === 'log' };
-}
-
 /** How far off a log axis points at or below 0 are, in lengths of the axis (Plotly's `LOG_CLIP`). */
 const LOG_CLIP = 10;
 

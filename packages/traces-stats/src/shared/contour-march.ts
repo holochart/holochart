@@ -220,7 +220,7 @@ export function marchLevels(grid: ContourGrid, levels: readonly number[]): Conto
  * cell-center coordinates `centers` (non-uniform grids allowed); indices outside `[0, n − 1]`
  * extrapolate the first/last interval. Whole indices return the center exactly.
  */
-export function indexToData(fi: number, centers: ArrayLike<number>, log = false): number {
+export function indexToData(fi: number, centers: ArrayLike<number>): number {
   const n = centers.length;
   if (n === 0) return NaN;
   if (n === 1) return centers[0] as number;
@@ -230,32 +230,21 @@ export function indexToData(fi: number, centers: ArrayLike<number>, log = false)
   const c1 = centers[i0 + 1] as number;
   if (t === 0) return c0;
   if (t === 1) return c1;
-  if (log) return Math.log10(10 ** c0 + t * (10 ** c1 - 10 ** c0));
   return c0 + t * (c1 - c0);
 }
-
-/** Which directions of a grid are on log axes. @internal */
-export interface LogAxes {
-  readonly x: boolean;
-  readonly y: boolean;
-}
-
-/** Both axes linear. @internal */
-export const LINEAR_AXES: LogAxes = { x: false, y: false };
 
 /** A path converted from index to data coordinates with {@link indexToData}. */
 export function pathToData(
   path: ContourPath,
   xCenters: ArrayLike<number>,
   yCenters: ArrayLike<number>,
-  log: LogAxes = LINEAR_AXES,
 ): ContourPath {
   const n = path.x.length;
   const x = new Float64Array(n);
   const y = new Float64Array(n);
   for (let k = 0; k < n; k++) {
-    x[k] = indexToData(path.x[k] as number, xCenters, log.x);
-    y[k] = indexToData(path.y[k] as number, yCenters, log.y);
+    x[k] = indexToData(path.x[k] as number, xCenters);
+    y[k] = indexToData(path.y[k] as number, yCenters);
   }
   return { x, y, closed: path.closed };
 }
