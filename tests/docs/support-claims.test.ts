@@ -74,7 +74,7 @@ describe('claims about what is missing', () => {
         }
       }
     }
-    expect(claims).toContain('scattergeo.marker.gradient');
+    expect(claims).toContain('scattergeo.marker.line.dash');
     expect(wrong).toEqual([]);
   });
 });

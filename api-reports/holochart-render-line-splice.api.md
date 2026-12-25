@@ -377,6 +377,9 @@ interface VectorEmitter {
 }
 
 // @experimental
+type VectorGradient = readonly [element: 'linearGradient' | 'radialGradient', geometry: string, stops: readonly (readonly [offset: number, color: RGBA])[]];
+
+// @experimental
 interface VectorMarkerPath {
     // (undocumented)
     readonly fillRule: 'evenodd' | 'nonzero';
@@ -425,6 +428,8 @@ interface VectorMarkers {
     readonly customPath?: (code: number) => VectorMarkerPath | undefined;
     // (undocumented)
     readonly fill: Uint8Array;
+    // Warning: (ae-forgotten-export) The symbol "VectorGradient" needs to be exported by the entry point line-splice.d.ts
+    readonly gradient?: (index: number, fill: RGBA) => VectorGradient | undefined;
     // (undocumented)
     readonly positions: Float32Array;
     // (undocumented)

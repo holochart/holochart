@@ -35,6 +35,7 @@ import { LegendIconContext } from '@mk7s/holochart-runtime';
 import { LineRetain } from '@mk7s/holochart-render/line-splice';
 import { Locale } from '@mk7s/holochart-core';
 import { MarkerData } from '@mk7s/holochart-render';
+import { MarkerSet } from '@mk7s/holochart-render';
 import { ObjectNode } from '@mk7s/holochart-core';
 import { PatternFill } from '@mk7s/holochart-render';
 import { PerPoint } from '@mk7s/holochart-core';
@@ -65,6 +66,14 @@ import { UniformTextItem } from '@mk7s/holochart-core';
 //
 // @internal
 export function aggregateSlices(trace: FullTrace, hiddenlabels: unknown): Point[];
+
+// Warning: (ae-forgotten-export) The symbol "WindowChange" needs to be exported by the entry point index.d.ts
+//
+// @public
+function appendMarkers(markers: MarkerSet, calc: ScatterCalc, style: Partial<MarkerData>, change: WindowChange, at: {
+    readonly head: number;
+    readonly previous: number;
+}): number;
 
 // @public (undocumented)
 export const bar: SyncTraceModule<BarCalc, typeof barAttributes.children>;
@@ -867,7 +876,6 @@ export interface LinePathOptions {
 // @public
 class LinePathStream {
     get decimated(): boolean;
-    // Warning: (ae-forgotten-export) The symbol "WindowChange" needs to be exported by the entry point index.d.ts
     edit(x: ArrayLike<number>, y: ArrayLike<number>, change: WindowChange): LineRetain | undefined;
     // Warning: (ae-incompatible-release-tags) The symbol "options" is marked as @public, but its signature references "LinePathOptions" which is marked as @internal
     get options(): LinePathOptions | undefined;
@@ -1266,6 +1274,10 @@ readonly opacity: AttrSpec<StyleFunction<number> | TypedArray | number | readonl
 readonly angle: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
 readonly angleref: EnumeratedAttrSpec<readonly ["previous", "up"], false, true, false>;
 readonly standoff: AttrSpec<StyleFunction<number> | TypedArray | number | readonly number[], TypedArray | number | readonly number[]>;
+readonly gradient: ObjectNode<    {
+readonly type: EnumeratedAttrSpec<readonly ["radial", "horizontal", "vertical", "none"], true, true, false>;
+readonly color: AttrSpec<StyleFunction<string> | readonly string[] | string, readonly string[] | string | undefined>;
+}>;
 readonly maxdisplayed: AttrSpec<number, number>;
 readonly aggregate: EnumeratedAttrSpec<readonly ["auto", "density", "hexbin", "kde", false], false, true, false>;
 readonly aggregatesize: AttrSpec<number, number>;
@@ -1353,6 +1365,7 @@ export interface ScatterCalc {
         readonly append: TraceAppend;
         readonly createLinePath: () => LinePathStream;
         readonly spliceLine: spliceLine;
+        readonly appendMarkers: typeof appendMarkers;
     };
     // (undocumented)
     errorX: ErrorBarCalc | undefined;
@@ -1500,6 +1513,7 @@ export interface ScatterTraceMarker {
     coloraxis?: 'coloraxis' | `coloraxis${number}`;
     colorbar?: Colorbar;
     colorscale?: ColorScale | readonly (readonly (number | string)[])[] | readonly string[];
+    gradient?: ScatterTraceMarkerGradient;
     image?: PerPoint<number | string>;
     line?: ScatterTraceMarkerLine;
     maxdisplayed?: number;
@@ -1512,6 +1526,12 @@ export interface ScatterTraceMarker {
     sizeref?: number;
     standoff?: PerPointNumber;
     symbol?: PerPoint<'0' | '1' | '10' | '100' | '101' | '102' | '103' | '104' | '105' | '106' | '107' | '108' | '109' | '11' | '110' | '111' | '112' | '113' | '114' | '115' | '116' | '117' | '118' | '119' | '12' | '120' | '121' | '122' | '123' | '124' | '125' | '126' | '127' | '128' | '129' | '13' | '130' | '131' | '132' | '133' | '134' | '135' | '136' | '137' | '138' | '139' | '14' | '140' | '141' | '142' | '143' | '144' | '145' | '146' | '147' | '148' | '149' | '15' | '150' | '151' | '152' | '153' | '154' | '16' | '17' | '18' | '19' | '2' | '20' | '200' | '201' | '202' | '203' | '204' | '205' | '206' | '207' | '208' | '209' | '21' | '210' | '211' | '212' | '213' | '214' | '215' | '216' | '217' | '218' | '219' | '22' | '220' | '221' | '222' | '223' | '224' | '225' | '226' | '227' | '228' | '229' | '23' | '230' | '231' | '232' | '233' | '234' | '235' | '236' | '237' | '238' | '239' | '24' | '240' | '241' | '242' | '243' | '244' | '245' | '246' | '247' | '248' | '249' | '25' | '250' | '251' | '252' | '253' | '254' | '26' | '27' | '28' | '29' | '3' | '30' | '300' | '301' | '302' | '303' | '304' | '305' | '306' | '307' | '308' | '309' | '31' | '310' | '311' | '312' | '313' | '314' | '315' | '316' | '317' | '318' | '319' | '32' | '320' | '321' | '322' | '323' | '324' | '325' | '326' | '327' | '328' | '329' | '33' | '330' | '331' | '332' | '333' | '334' | '335' | '336' | '337' | '338' | '339' | '34' | '340' | '341' | '342' | '343' | '344' | '345' | '346' | '347' | '348' | '349' | '35' | '350' | '351' | '352' | '353' | '354' | '36' | '37' | '38' | '39' | '4' | '40' | '41' | '42' | '43' | '44' | '45' | '46' | '47' | '48' | '49' | '5' | '50' | '51' | '52' | '53' | '54' | '6' | '7' | '8' | '9' | 'arrow' | 'arrow-bar-down' | 'arrow-bar-down-dot' | 'arrow-bar-down-open' | 'arrow-bar-down-open-dot' | 'arrow-bar-left' | 'arrow-bar-left-dot' | 'arrow-bar-left-open' | 'arrow-bar-left-open-dot' | 'arrow-bar-right' | 'arrow-bar-right-dot' | 'arrow-bar-right-open' | 'arrow-bar-right-open-dot' | 'arrow-bar-up' | 'arrow-bar-up-dot' | 'arrow-bar-up-open' | 'arrow-bar-up-open-dot' | 'arrow-dot' | 'arrow-down' | 'arrow-down-dot' | 'arrow-down-open' | 'arrow-down-open-dot' | 'arrow-left' | 'arrow-left-dot' | 'arrow-left-open' | 'arrow-left-open-dot' | 'arrow-open' | 'arrow-open-dot' | 'arrow-right' | 'arrow-right-dot' | 'arrow-right-open' | 'arrow-right-open-dot' | 'arrow-up' | 'arrow-up-dot' | 'arrow-up-open' | 'arrow-up-open-dot' | 'arrow-wide' | 'arrow-wide-dot' | 'arrow-wide-open' | 'arrow-wide-open-dot' | 'asterisk' | 'asterisk-dot' | 'asterisk-open' | 'asterisk-open-dot' | 'bowtie' | 'bowtie-dot' | 'bowtie-open' | 'bowtie-open-dot' | 'circle' | 'circle-cross' | 'circle-cross-dot' | 'circle-cross-open' | 'circle-cross-open-dot' | 'circle-dot' | 'circle-open' | 'circle-open-dot' | 'circle-x' | 'circle-x-dot' | 'circle-x-open' | 'circle-x-open-dot' | 'cross' | 'cross-dot' | 'cross-open' | 'cross-open-dot' | 'cross-thin' | 'cross-thin-dot' | 'cross-thin-open' | 'cross-thin-open-dot' | 'diamond' | 'diamond-cross' | 'diamond-cross-dot' | 'diamond-cross-open' | 'diamond-cross-open-dot' | 'diamond-dot' | 'diamond-open' | 'diamond-open-dot' | 'diamond-tall' | 'diamond-tall-dot' | 'diamond-tall-open' | 'diamond-tall-open-dot' | 'diamond-wide' | 'diamond-wide-dot' | 'diamond-wide-open' | 'diamond-wide-open-dot' | 'diamond-x' | 'diamond-x-dot' | 'diamond-x-open' | 'diamond-x-open-dot' | 'hash' | 'hash-dot' | 'hash-open' | 'hash-open-dot' | 'hexagon' | 'hexagon-dot' | 'hexagon-open' | 'hexagon-open-dot' | 'hexagon2' | 'hexagon2-dot' | 'hexagon2-open' | 'hexagon2-open-dot' | 'hexagram' | 'hexagram-dot' | 'hexagram-open' | 'hexagram-open-dot' | 'hourglass' | 'hourglass-dot' | 'hourglass-open' | 'hourglass-open-dot' | 'line-ew' | 'line-ew-dot' | 'line-ew-open' | 'line-ew-open-dot' | 'line-ne' | 'line-ne-dot' | 'line-ne-open' | 'line-ne-open-dot' | 'line-ns' | 'line-ns-dot' | 'line-ns-open' | 'line-ns-open-dot' | 'line-nw' | 'line-nw-dot' | 'line-nw-open' | 'line-nw-open-dot' | 'octagon' | 'octagon-dot' | 'octagon-open' | 'octagon-open-dot' | 'pentagon' | 'pentagon-dot' | 'pentagon-open' | 'pentagon-open-dot' | 'square' | 'square-cross' | 'square-cross-dot' | 'square-cross-open' | 'square-cross-open-dot' | 'square-dot' | 'square-open' | 'square-open-dot' | 'square-x' | 'square-x-dot' | 'square-x-open' | 'square-x-open-dot' | 'star' | 'star-diamond' | 'star-diamond-dot' | 'star-diamond-open' | 'star-diamond-open-dot' | 'star-dot' | 'star-open' | 'star-open-dot' | 'star-square' | 'star-square-dot' | 'star-square-open' | 'star-square-open-dot' | 'star-triangle-down' | 'star-triangle-down-dot' | 'star-triangle-down-open' | 'star-triangle-down-open-dot' | 'star-triangle-up' | 'star-triangle-up-dot' | 'star-triangle-up-open' | 'star-triangle-up-open-dot' | 'triangle-down' | 'triangle-down-dot' | 'triangle-down-open' | 'triangle-down-open-dot' | 'triangle-left' | 'triangle-left-dot' | 'triangle-left-open' | 'triangle-left-open-dot' | 'triangle-ne' | 'triangle-ne-dot' | 'triangle-ne-open' | 'triangle-ne-open-dot' | 'triangle-nw' | 'triangle-nw-dot' | 'triangle-nw-open' | 'triangle-nw-open-dot' | 'triangle-right' | 'triangle-right-dot' | 'triangle-right-open' | 'triangle-right-open-dot' | 'triangle-se' | 'triangle-se-dot' | 'triangle-se-open' | 'triangle-se-open-dot' | 'triangle-sw' | 'triangle-sw-dot' | 'triangle-sw-open' | 'triangle-sw-open-dot' | 'triangle-up' | 'triangle-up-dot' | 'triangle-up-open' | 'triangle-up-open-dot' | 'x' | 'x-dot' | 'x-open' | 'x-open-dot' | 'x-thin' | 'x-thin-dot' | 'x-thin-open' | 'x-thin-open-dot' | 'y-down' | 'y-down-dot' | 'y-down-open' | 'y-down-open-dot' | 'y-left' | 'y-left-dot' | 'y-left-open' | 'y-left-open-dot' | 'y-right' | 'y-right-dot' | 'y-right-open' | 'y-right-open-dot' | 'y-up' | 'y-up-dot' | 'y-up-open' | 'y-up-open-dot' | (string & {}) | 0 | 1 | 10 | 100 | 101 | 102 | 103 | 104 | 105 | 106 | 107 | 108 | 109 | 11 | 110 | 111 | 112 | 113 | 114 | 115 | 116 | 117 | 118 | 119 | 12 | 120 | 121 | 122 | 123 | 124 | 125 | 126 | 127 | 128 | 129 | 13 | 130 | 131 | 132 | 133 | 134 | 135 | 136 | 137 | 138 | 139 | 14 | 140 | 141 | 142 | 143 | 144 | 145 | 146 | 147 | 148 | 149 | 15 | 150 | 151 | 152 | 153 | 154 | 16 | 17 | 18 | 19 | 2 | 20 | 200 | 201 | 202 | 203 | 204 | 205 | 206 | 207 | 208 | 209 | 21 | 210 | 211 | 212 | 213 | 214 | 215 | 216 | 217 | 218 | 219 | 22 | 220 | 221 | 222 | 223 | 224 | 225 | 226 | 227 | 228 | 229 | 23 | 230 | 231 | 232 | 233 | 234 | 235 | 236 | 237 | 238 | 239 | 24 | 240 | 241 | 242 | 243 | 244 | 245 | 246 | 247 | 248 | 249 | 25 | 250 | 251 | 252 | 253 | 254 | 26 | 27 | 28 | 29 | 3 | 30 | 300 | 301 | 302 | 303 | 304 | 305 | 306 | 307 | 308 | 309 | 31 | 310 | 311 | 312 | 313 | 314 | 315 | 316 | 317 | 318 | 319 | 32 | 320 | 321 | 322 | 323 | 324 | 325 | 326 | 327 | 328 | 329 | 33 | 330 | 331 | 332 | 333 | 334 | 335 | 336 | 337 | 338 | 339 | 34 | 340 | 341 | 342 | 343 | 344 | 345 | 346 | 347 | 348 | 349 | 35 | 350 | 351 | 352 | 353 | 354 | 36 | 37 | 38 | 39 | 4 | 40 | 41 | 42 | 43 | 44 | 45 | 46 | 47 | 48 | 49 | 5 | 50 | 51 | 52 | 53 | 54 | 6 | 7 | 8 | 9>;
+}
+
+// @public
+export interface ScatterTraceMarkerGradient {
+    color?: PerPointColor;
+    type?: PerPoint<'horizontal' | 'none' | 'radial' | 'vertical'>;
 }
 
 // @public
@@ -1956,6 +1976,7 @@ interface WindowChange {
 // Warnings were encountered during analysis:
 //
 // dist/index.d.ts - (ae-forgotten-export) The symbol "LinePathStream" needs to be exported by the entry point index.d.ts
+// dist/index.d.ts - (ae-forgotten-export) The symbol "appendMarkers" needs to be exported by the entry point index.d.ts
 // dist/index.d.ts - (ae-forgotten-export) The symbol "ColorscaleChildren" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)

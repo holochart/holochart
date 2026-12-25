@@ -11,8 +11,8 @@ Holochart reads Plotly figures. Of the 1,308 test charts in Plotly.js' own sourc
 
 - **95.0%** draw with every trace type they use. The other 66 also draw, without the traces of a
   type Holochart doesn't have.
-- **84.1%** draw with nothing in the figure reported as unknown or invalid.
-- **55.6%** of the 1,156 that can be compared look the same as in Plotly.js: at least 90% of what
+- **84.3%** draw with nothing in the figure reported as unknown or invalid.
+- **55.7%** of the 1,156 that can be compared look the same as in Plotly.js: at least 90% of what
   either library draws is in the same place and color in the other.
 
 So most figures work, and you should look at a chart after you move it. These checks cover
@@ -50,7 +50,7 @@ Compared with **plotly.js 4.1.1**.
 |                                         | Supported  | Partial | Missing | Total |
 | --------------------------------------- | ---------- | ------- | ------- | ----- |
 | Trace types                             | 0          | 42      | 5       | 47    |
-| Attributes of the 42 shared trace types | 5317 (82%) | 146     | 997     | 6460  |
+| Attributes of the 42 shared trace types | 5325 (82%) | 146     | 989     | 6460  |
 | Top-level layout keys                   | 63         | 13      | 12      | 88    |
 | Layout attributes                       | 1535 (90%) | 17      | 148     | 1700  |
 | Config options                          | 14         | 1       | 18      | 33    |
@@ -93,16 +93,16 @@ Holochart also has trace types that plotly.js does not: [`bar3d`](/reference/bar
 | `pie`                | Partial | 65 (59%)  | 15      | 31      | [Attributes](/reference/pie)                                                 |
 | `quiver`             | Missing |           |         |         |                                                                              |
 | `sankey`             | Partial | 87 (74%)  | 0       | 30      | [Attributes](/reference/sankey)                                              |
-| `scatter`            | Partial | 201 (84%) | 8       | 30      | [Attributes](/reference/scatter)                                             |
+| `scatter`            | Partial | 203 (85%) | 8       | 28      | [Attributes](/reference/scatter)                                             |
 | `scatter3d`          | Partial | 250 (87%) | 7       | 29      | [Attributes](/reference/scatter3d)                                           |
 | `scattercarpet`      | Missing |           |         |         | No carpet axes.                                                              |
-| `scattergeo`         | Partial | 148 (84%) | 3       | 26      | [Attributes](/reference/scattergeo). Needs `import '@mk7s/holochart/geo'`    |
+| `scattergeo`         | Partial | 150 (85%) | 3       | 24      | [Attributes](/reference/scattergeo). Needs `import '@mk7s/holochart/geo'`    |
 | `scattergl`          | Partial | 181 (88%) | 3       | 22      | [Attributes](/reference/scatter). Alias of `scatter`                         |
 | `scattermap`         | Partial | 126 (79%) | 2       | 31      | [Attributes](/reference/scattermap). Needs `import '@mk7s/holochart/map'`    |
-| `scatterpolar`       | Partial | 152 (83%) | 3       | 29      | [Attributes](/reference/scatterpolar)                                        |
+| `scatterpolar`       | Partial | 154 (84%) | 3       | 27      | [Attributes](/reference/scatterpolar)                                        |
 | `scatterpolargl`     | Partial | 146 (86%) | 4       | 20      | [Attributes](/reference/scatterpolar). Alias of `scatterpolar`               |
 | `scattersmith`       | Missing |           |         |         | No Smith charts (`layout.smith`).                                            |
-| `scatterternary`     | Partial | 148 (82%) | 4       | 29      | [Attributes](/reference/scatterternary)                                      |
+| `scatterternary`     | Partial | 150 (83%) | 4       | 27      | [Attributes](/reference/scatterternary)                                      |
 | `splom`              | Partial | 139 (88%) | 1       | 18      | [Attributes](/reference/splom)                                               |
 | `streamtube`         | Partial | 127 (86%) | 2       | 18      | [Attributes](/reference/streamtube)                                          |
 | `sunburst`           | Partial | 132 (76%) | 10      | 32      | [Attributes](/reference/sunburst)                                            |
@@ -292,13 +292,13 @@ Missing: `link.hoverlabel.font.lineposition`, `link.hoverlabel.font.shadow`, `li
 </details>
 
 <details>
-<summary><code>scatter</code>: 7 partial, 6 missing</summary>
+<summary><code>scatter</code>: 7 partial, 4 missing</summary>
 
 Partial:
 
 - `fillpattern.bgcolor`, `fillpattern.fgcolor`, `fillpattern.shape`, `fillpattern.size`, `fillpattern.solidity`, `textfont.style`, `textfont.weight`: one value only, no array
 
-Missing: `cliponaxis`, `fillpattern.path`, `marker.gradient.*` (2), `marker.line.dash`, `textfont.shadow`
+Missing: `cliponaxis`, `fillpattern.path`, `marker.line.dash`, `textfont.shadow`
 
 </details>
 
@@ -316,13 +316,13 @@ Missing: `line.colorbar.labelalias`, `line.colorbar.tickformatstops.*` (5), `zca
 </details>
 
 <details>
-<summary><code>scattergeo</code>: 2 partial, 4 missing</summary>
+<summary><code>scattergeo</code>: 2 partial, 2 missing</summary>
 
 Partial:
 
 - `textfont.style`, `textfont.weight`: one value only, no array
 
-Missing: `marker.gradient.*` (2), `marker.line.dash`, `textfont.shadow`
+Missing: `marker.line.dash`, `textfont.shadow`
 
 </details>
 
@@ -348,13 +348,13 @@ Missing: `cluster.*` (6), `marker.allowoverlap`, `marker.angle`, `marker.sizemin
 </details>
 
 <details>
-<summary><code>scatterpolar</code>: 2 partial, 7 missing</summary>
+<summary><code>scatterpolar</code>: 2 partial, 5 missing</summary>
 
 Partial:
 
 - `textfont.style`, `textfont.weight`: one value only, no array
 
-Missing: `line.backoff`, `marker.angleref`, `marker.gradient.*` (2), `marker.line.dash`, `marker.standoff`, `textfont.shadow`
+Missing: `line.backoff`, `marker.angleref`, `marker.line.dash`, `marker.standoff`, `textfont.shadow`
 
 </details>
 
@@ -370,14 +370,14 @@ Partial:
 </details>
 
 <details>
-<summary><code>scatterternary</code>: 3 partial, 7 missing</summary>
+<summary><code>scatterternary</code>: 3 partial, 5 missing</summary>
 
 Partial:
 
 - `cliponaxis`: Accepted for Plotly compatibility: markers and text at the edge are drawn whole, also with `true`
 - `textfont.style`, `textfont.weight`: one value only, no array
 
-Missing: `line.backoff`, `marker.angleref`, `marker.gradient.*` (2), `marker.line.dash`, `marker.standoff`, `textfont.shadow`
+Missing: `line.backoff`, `marker.angleref`, `marker.line.dash`, `marker.standoff`, `textfont.shadow`
 
 </details>
 
@@ -719,8 +719,8 @@ The December 25, 2026 run in headless Chromium on Linux produced these results.
 
 - Reached the first frame without a render or uncaught browser error: **1308/1308 (100.0%)**.
 - Reached the first frame with every trace type registered: **1242/1308 (95.0%)**.
-- Reached the first frame without validation diagnostics: **1100/1308 (84.1%)**.
-- Reached the first frame with diagnostics and all trace types registered: 142.
+- Reached the first frame without validation diagnostics: **1103/1308 (84.3%)**.
+- Reached the first frame with diagnostics and all trace types registered: 139.
 - Reached the first frame with an unsupported trace type: 66.
 - Render or uncaught browser error: 0.
 
@@ -738,7 +738,6 @@ The December 25, 2026 run in headless Chromium on Linux produced these results.
 | `layout.annotations[].xatype` |     4 |
 | `layout.annotations[].yatype` |     4 |
 | `layout.xaxis.calendar`       |     4 |
-| `data[].marker.gradient`      |     3 |
 | `data[].marker.standoff`      |     3 |
 | `data[].scl`                  |     3 |
 | `data[].t`                    |     3 |
@@ -746,6 +745,7 @@ The December 25, 2026 run in headless Chromium on Linux produced these results.
 | `data[].autobinx`             |     2 |
 | `data[].autobiny`             |     2 |
 | `data[].automargin`           |     2 |
+| `data[].below`                |     2 |
 
 <!-- plotly-corpus-results:end -->
 
@@ -774,7 +774,7 @@ attaches the summary and the score of each mock to every new Holochart release.
 
 | Trace type           | Mocks | Compared | Same picture |   Rate | Median score |
 | -------------------- | ----: | -------: | -----------: | -----: | -----------: |
-| All mocks            |  1308 |     1156 |          643 |  55.6% |        92.1% |
+| All mocks            |  1308 |     1156 |          644 |  55.7% |        92.1% |
 | `bar`                |   145 |      145 |           73 |  50.3% |        90.5% |
 | `barpolar`           |    11 |       11 |            6 |  54.5% |        90.5% |
 | `box`                |    41 |       41 |           20 |  48.8% |        89.7% |
@@ -803,7 +803,7 @@ attaches the summary and the score of each mock to every new Holochart release.
 | `pie`                |    51 |       49 |           33 |  67.3% |        91.8% |
 | `quiver`             |     8 |        0 |            0 |      – |            – |
 | `sankey`             |    35 |       35 |            9 |  25.7% |        46.8% |
-| `scatter`            |   388 |      379 |          172 |  45.4% |        88.3% |
+| `scatter`            |   388 |      379 |          173 |  45.6% |        88.3% |
 | `scatter3d`          |    51 |       50 |            6 |  12.0% |        68.1% |
 | `scattercarpet`      |     8 |        0 |            0 |      – |            – |
 | `scattergeo`         |    46 |        1 |            0 |   0.0% |        87.8% |
@@ -930,7 +930,7 @@ here.
 
 The main deviations of each trace type, with a link to its full migration notes.
 
-- **`scatter`**: `scattergl` is `scatter`, so on a log axis its line runs on toward a value of zero or less, where Plotly's `scattergl` leaves a gap. A spline leaves a gap there too. `line.simplify` decimates per pixel column and re-runs on zoom. A `'tonext…'` fill keeps the trace order instead of moving the trace down. No `marker.gradient`. Notes: [scatter](/charts/basic/scatter#plotly-migration-notes), [lines](/charts/basic/line#plotly-migration-notes), [areas](/charts/basic/area#plotly-migration-notes).
+- **`scatter`**: `scattergl` is `scatter`, so on a log axis its line runs on toward a value of zero or less, where Plotly's `scattergl` leaves a gap. A spline leaves a gap there too. `line.simplify` decimates per pixel column and re-runs on zoom. A `'tonext…'` fill keeps the trace order instead of moving the trace down. Notes: [scatter](/charts/basic/scatter#plotly-migration-notes), [lines](/charts/basic/line#plotly-migration-notes), [areas](/charts/basic/area#plotly-migration-notes).
 - **`bar`**: No `marker.pattern.path`. Default pattern colors are computed when drawing, so they are not in `fullData` (see [patterns](/customization/markers-patterns#differences-from-plotly)). Notes: [bar](/charts/basic/bar#plotly-migration-notes).
 - **`pie`**: Hiding a slice re-flows the others without a transition. Outside labels don't push the margins. Notes: [pie](/charts/basic/pie#plotly-migration-notes).
 - **`table`**: Rows are virtualized. Cells of a wrapped row share one baseline. `columnorder` in `fullData` is normalized to display ranks. Notes: [table](/charts/basic/table#plotly-migration-notes).
@@ -948,7 +948,7 @@ The main deviations of each trace type, with a link to its full migration notes.
 - **`indicator`**: Transitions lay the number out for every in-between value, and animate `delta.reference`. Notes: [indicator](/charts/financial/indicator#plotly-migration-notes).
 - **`sunburst`, `treemap`, `icicle`**: Labels fade in at the end of a drill-down instead of moving with their sectors. Treemap and icicle labels wrap before they shrink. Notes: [sunburst](/charts/hierarchical/sunburst#plotly-migration-notes), [treemap](/charts/hierarchical/treemap#plotly-migration-notes), [icicle](/charts/hierarchical/icicle#plotly-migration-notes).
 - **`sankey`**: Cyclic graphs are laid out and drawn with loops, so node placement can differ. `'snap'` drags have no force simulation. Notes: [sankey](/charts/hierarchical/sankey#plotly-migration-notes).
-- **`scattergeo`**: `'ISO-3'` codes match in any case. Unmatched locations are named in one warning. A `toself` fill takes the smaller of the two regions its path bounds. No `marker.gradient` or `marker.line.dash`. Notes: [scattergeo](/charts/maps/scattergeo#plotly-migration-notes).
+- **`scattergeo`**: `'ISO-3'` codes match in any case. Unmatched locations are named in one warning. A `toself` fill takes the smaller of the two regions its path bounds. No `marker.line.dash`. Notes: [scattergeo](/charts/maps/scattergeo#plotly-migration-notes).
 - **`choropleth`**: A `geojson` wound the RFC 7946 way is rewound, with a warning. With `'geojson-id'`, a location given twice is drawn twice. The hover label falls back to the pointer when the region's label point is hidden. Notes: [choropleth](/charts/maps/choropleth#plotly-migration-notes).
 - **`scatter3d`**: Projections are camera-facing sprites on the walls; Plotly flattens them onto the wall. The error bars' `width` is ignored. Notes: [scatter3d](/charts/3d/scatter3d#plotly-migration-notes).
 - **`surface`**: The grid is drawn as given; Plotly resamples small grids for smoother shading. Contour levels don't follow the camera. Hover reports `pointNumber` as `[row, column]`. Notes: [surface](/charts/3d/surface#plotly-migration-notes).

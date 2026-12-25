@@ -216,7 +216,7 @@ export const BUILTIN_FONT_CSS_FAMILY = "holochart-builtin-default";
 // @experimental (undocumented)
 export const CAP_CODE: Record<LineCap, number>;
 
-// @public
+// @experimental
 export function clearFontRegistry(): void;
 
 // @internal
@@ -848,7 +848,7 @@ export function fitImage(box: {
 // @experimental
 export function fitsTexture(capabilities: GpuCapabilities | undefined, what: string, width: number, height: number, depth?: number): boolean;
 
-// @public
+// @experimental
 export interface FontFamilyFaces {
     bold?: string;
     boldItalic?: string;
@@ -876,7 +876,7 @@ export interface FontMetricsOracleOptions {
     resolveFace?: ((face: TextFace, text?: string) => TextFace) | null;
 }
 
-// @public
+// @experimental
 export const fonts: {
     readonly register: typeof registerFontFamily;
     readonly registerFace: typeof registerFont;
@@ -2701,7 +2701,7 @@ export function rectScreenGeometry(sx0: number, sy0: number, sx1: number, sy1: n
     pixelRatio: number;
 }): RectScreenGeometry;
 
-// @public
+// @experimental
 export interface RegisteredFontFace {
     family: string;
     style?: TextFontStyle;
@@ -2709,16 +2709,16 @@ export interface RegisteredFontFace {
     weight?: TextFontWeight;
 }
 
-// @public
+// @experimental
 export function registeredFontFamilies(): string[];
 
-// @public
+// @experimental
 export function registerFont(face: RegisteredFontFace, options?: RegisterFontOptions): () => void;
 
-// @public
+// @experimental
 export function registerFontFamily(family: string, faces: FontFamilyFaces, options?: RegisterFontOptions): () => void;
 
-// @public (undocumented)
+// @experimental (undocumented)
 export interface RegisterFontOptions {
     cssFontFace?: boolean;
 }
@@ -2934,7 +2934,7 @@ export function resolveDashPattern(dash: LineDash | undefined, lineWidth: number
     height: number;
 }): number[];
 
-// @public
+// @experimental
 export interface ResolvedFontFace {
     family: string;
     style: TextFontStyle;
@@ -2945,7 +2945,7 @@ export interface ResolvedFontFace {
 // @experimental
 export function resolveDrawnFontURL(family: string, weight?: TextFontWeight, style?: TextFontStyle, text?: string): string | undefined;
 
-// @public
+// @experimental
 export function resolveFontFace(family: string, weight?: TextFontWeight, style?: TextFontStyle): ResolvedFontFace | undefined;
 
 // @experimental
@@ -3304,7 +3304,7 @@ export type TextFontLinePosition = string;
 // @experimental
 export type TextFontRequest = Pick<TextFont, 'family' | 'style' | 'weight'>;
 
-// @public
+// @experimental
 export type TextFontStyle = 'italic' | 'normal';
 
 // @experimental
@@ -3313,7 +3313,7 @@ export type TextFontTextCase = 'lower' | 'normal' | 'upper' | 'word caps';
 // @experimental
 export type TextFontVariant = 'all-petite-caps' | 'all-small-caps' | 'normal' | 'petite-caps' | 'small-caps' | 'unicase';
 
-// @public
+// @experimental
 export type TextFontWeight = 'bold' | 'normal' | number;
 
 // @experimental
@@ -3560,6 +3560,9 @@ export interface VectorEmitter {
 }
 
 // @experimental
+type VectorGradient = readonly [element: 'linearGradient' | 'radialGradient', geometry: string, stops: readonly (readonly [offset: number, color: RGBA])[]];
+
+// @experimental
 export interface VectorMarkerPath {
     // (undocumented)
     readonly fillRule: 'evenodd' | 'nonzero';
@@ -3607,6 +3610,8 @@ export interface VectorMarkers {
     readonly customPath?: (code: number) => VectorMarkerPath | undefined;
     // (undocumented)
     readonly fill: Uint8Array;
+    // Warning: (ae-forgotten-export) The symbol "VectorGradient" needs to be exported by the entry point index.d.ts
+    readonly gradient?: (index: number, fill: RGBA) => VectorGradient | undefined;
     // (undocumented)
     readonly positions: Float32Array;
     // (undocumented)

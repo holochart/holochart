@@ -1320,6 +1320,10 @@ export interface LegendGlyph {
         readonly lineWidth?: number;
         readonly opacity?: number;
         readonly angle?: number;
+        readonly gradient?: {
+            readonly type: string;
+            readonly color?: string;
+        };
     };
     readonly parts?: readonly LegendGlyphPart[];
 }
