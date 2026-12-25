@@ -15,7 +15,8 @@
   CDN, and the whole delta was missing without a connection.
 - `indicator` numbers and titles have the size and place they have in Plotly.
 - Shapes and annotations without `xref` or `yref` are placed on the paper in a figure that has no
-  axes, such as one with only indicators or pies. Before, they were not drawn.
+  axes, such as one with only indicators or pies. Before, they were not drawn. One that
+  names an axis the figure doesn't have goes to the first axis.
 - Fewer labels are left out on a crowded y axis.
 - Shapes without a `line.color` have a black outline when the template sets none, as in Plotly. It
   was dark gray.

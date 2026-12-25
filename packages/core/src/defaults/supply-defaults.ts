@@ -75,7 +75,8 @@ function supplyAxisRefs(fullLayout: FullLayout): void {
     if (!isPlainObject(item)) continue;
     for (const letter of ['x', 'y'] as const) {
       const axes = fullLayout._subplots[`${letter}axis`];
-      const ref = String(item[`${letter}ref`]);
+      const ref = item[`${letter}ref`];
+      if (typeof ref !== 'string') continue; // hidden, or its component isn't registered
       const id = ref.replace(/ domain$/, '').replace(/^([xy])1$/, '$1');
       if (ref !== 'paper' && !axes.includes(id)) item[`${letter}ref`] = axes[0] ?? 'paper';
     }

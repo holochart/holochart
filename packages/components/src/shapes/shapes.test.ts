@@ -88,7 +88,7 @@ describe('defaults', () => {
     expect(s.type).toBe('rect');
     expect(s.layer).toBe('above');
     expect(s.xref).toBe('x');
-    expect(s.line).toEqual({ color: 'rgb(68, 68, 68)', width: 2, dash: 'solid' });
+    expect(s.line).toEqual({ color: 'rgb(0, 0, 0)', width: 2, dash: 'solid' });
     expect(s.label.textposition).toBe('middle center');
     expect(s.label.yanchor).toBe('middle');
     expect(s.label.font.family).toBe('Inter');
@@ -216,10 +216,14 @@ describe('shapeGeometry', () => {
     expect(shapeGeometry(full({ type: 'path', path: 'X' }), env())).toBeUndefined();
   });
 
-  it('skips hidden shapes and missing axes', () => {
+  it('skips hidden shapes', () => {
     expect(shapeGeometry(full({ visible: false, x0: 1, x1: 2 }), env())).toBeUndefined();
     expect(shapeGeometry(full({ visible: 'legendonly', x0: 1 }), env())).toBeUndefined();
-    expect(shapeGeometry(full({ xref: 'x5', x0: 1 }), env())).toBeUndefined();
+  });
+
+  it('places a shape whose axis is missing on the first axis, as Plotly does', () => {
+    expect(full({ xref: 'x5', x0: 1 }).xref).toBe('x');
+    expect(geom({ xref: 'x5', x0: 1 }).ends).toEqual(geom({ xref: 'x', x0: 1 }).ends);
   });
 
   it('applies opacity to fill and line colors', () => {
