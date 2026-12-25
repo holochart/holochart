@@ -2683,6 +2683,11 @@ export interface ScatterTraceMarker {
 
 /**
  * A gradient that fills the markers. Open symbols and images have none.
+ *
+ * @example
+ * ```ts
+ * const value: ScatterTraceMarkerGradient = {"type":"radial","color":"#ffffff"};
+ * ```
  */
 export interface ScatterTraceMarkerGradient {
   /**

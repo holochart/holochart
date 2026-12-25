@@ -805,7 +805,7 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
   {
     id: 'render-marker-gradient',
     name: 'marker gradients (optional render subpath)',
-    limit: '1.5 kB',
+    limit: '3 kB',
     imports: [{ pkg: 'render', entry: 'marker-gradient.js' }],
   },
   {

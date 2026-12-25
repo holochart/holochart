@@ -468,6 +468,7 @@ export const scatterAttributes = attr.object(
           {
             editType: 'style',
             description: 'A gradient that fills the markers. Open symbols and images have none.',
+            examples: [{ type: 'radial', color: '#ffffff' }],
           },
         ),
         maxdisplayed: attr.number({

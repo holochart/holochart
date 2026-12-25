@@ -9,7 +9,14 @@ import type { ColorInput, RGBA } from '../types.ts';
 import type { MarkerSet } from './markers.ts';
 import { MARKER_SYMBOLS } from './symbols.ts';
 
-/** Gradients of a marker set: one for every marker, or arrays with one item per marker. */
+/**
+ * Gradients of a marker set: one for every marker, or arrays with one item per marker.
+ *
+ * @example
+ * ```ts
+ * const gradient: MarkerGradient = { type: 'radial', color: [1, 1, 1, 1] };
+ * ```
+ */
 export interface MarkerGradient {
   /**
    * `'radial'` starts with the gradient's color at the center, `'horizontal'` at the right and
@@ -92,6 +99,11 @@ export type VectorGradient = readonly [
 /**
  * Give the markers of `markers` gradients, or take them away with `undefined`. Call it again after
  * each update of the set, which may have changed the symbols or the number of markers.
+ *
+ * @example
+ * ```ts
+ * setMarkerGradient(markers, { type: 'radial', color: [1, 1, 1, 1] });
+ * ```
  */
 export function setMarkerGradient(markers: MarkerSet, gradient: MarkerGradient | undefined): void {
   const { geometry, material, count } = markers;

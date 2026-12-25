@@ -1959,10 +1959,10 @@ export const BUDGET_CHANGES: readonly BudgetChange[] = [
   {
     id: 'render-marker-gradient',
     from: 'new',
-    to: '1.5 kB',
+    to: '3 kB',
     date: '2026-12-25',
     cause:
-      'CHART-4 adds marker.gradient: the shader change and its attributes sit in an optional render subpath that scatter and the legend load for figures that use it.',
+      'CHART-4 adds marker.gradient: the shader change and its attributes sit in an optional render subpath that scatter and the legend load for figures that use it. About 1.4 kB of it is the marker shape table, which this entry counts and charts with markers have loaded already.',
   },
   {
     id: 'modebar-view-lazy',
