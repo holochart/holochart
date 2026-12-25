@@ -24,6 +24,8 @@
     "./src/graph.ts",
     "./src/decisiontree.ts",
     "./src/distributions.ts",
+    "./src/auto.ts",
+    "./src/setup/*.ts",
     "./src/plotly.ts",
     "./src/validate.ts",
     "./src/bundle-2d.ts",
@@ -48,6 +50,8 @@
     "./dist/graph.js",
     "./dist/decisiontree.js",
     "./dist/distributions.js",
+    "./dist/auto.js",
+    "./dist/setup/*.js",
     "./dist/plotly.js",
     "./dist/validate.js",
     "./dist/holochart.iife.min.js",
@@ -135,6 +139,12 @@
       "types": "./dist/plotly.d.ts",
       "import": "./dist/plotly.js",
       "default": "./dist/plotly.js"
+    },
+    "./auto": {
+      "source": "./src/auto.ts",
+      "types": "./dist/auto.d.ts",
+      "import": "./dist/auto.js",
+      "default": "./dist/auto.js"
     },
     "./validate": {
       "source": "./src/validate.ts",
@@ -489,6 +499,11 @@
         "types": "./dist/plotly.d.ts",
         "import": "./dist/plotly.js",
         "default": "./dist/plotly.js"
+      },
+      "./auto": {
+        "types": "./dist/auto.d.ts",
+        "import": "./dist/auto.js",
+        "default": "./dist/auto.js"
       },
       "./validate": {
         "types": "./dist/validate.d.ts",

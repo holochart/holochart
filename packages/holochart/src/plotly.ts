@@ -23,11 +23,12 @@
  *   across `react` and `newPlot`.
  * - `Plotly.Plots.resize(gd)` and `Plotly.validate(data, layout)`.
  *
- * It registers the full bundle (`@mk7s/holochart`), as importing that does. What it cannot make
- * the same is listed on the docs page "Coming from Plotly": SVG export, tile maps and the other
+ * A figure's chart types load when it first uses them (`@mk7s/holochart/auto`). Only
+ * `Plotly.validate`, which answers at once, needs them loaded before: `await Plotly.preload()`.
+ * What the entry cannot make the same is listed on the docs page "Coming from Plotly": SVG export, tile maps and the other
  * missing traces, and private members of the graph div other than those above.
  */
-import type { Issue } from '@mk7s/holochart-core';
+import { validate as validateFigure, type AnyFigure, type Issue } from '@mk7s/holochart-core';
 import {
   addFrames as addFramesTo,
   addTraces as addTracesTo,
@@ -41,6 +42,7 @@ import {
   moveTraces as moveTracesIn,
   newPlot as newPlotIn,
   prependTraces as prependTracesIn,
+  preload,
   purge as purgeIn,
   react as reactIn,
   registry,
@@ -49,10 +51,10 @@ import {
   toImage as toImageOf,
   unhover,
   update as updateIn,
-  validate as validateFigure,
   type Chart,
   type FigureInput,
-} from './index.ts';
+} from './auto.ts';
+import { missingFor } from './on-demand/auto.ts';
 
 /** An element, or the id of one, as Plotly's functions take it. */
 export type GraphDivRef = string | HTMLElement;
@@ -220,11 +222,24 @@ export function downloadImage(
  * Plotly `validate`: the problems in a figure, or `undefined` when there are none. The items are
  * Holochart's issues (`path`, `message`, `code`, `severity`, `suggestion`), not Plotly's
  * (`astr`, `msg`).
+ *
+ * The check needs the figure's chart types and every component, and can't wait for them. It throws
+ * while some are not loaded: call `await Plotly.preload()` first.
  */
 export function validate(data: unknown, layout?: unknown): Issue[] | undefined {
+  const figure = { data, layout: layout ?? {} } as AnyFigure;
+  const missing = missingFor(registry, figure);
+  if (missing.length > 0) {
+    throw new Error(
+      `Plotly.validate needs code that is not loaded (${missing.join(', ')}). Call \`await Plotly.preload()\` first.`,
+    );
+  }
   const issues = validateFigure(data, layout ?? {}, registry.core);
   return issues.length > 0 ? issues : undefined;
 }
+
+export { preload };
+export type { AutoTrace, CorePart } from './auto.ts';
 
 /** Plotly `Plots`: `Plots.resize(gd)`. */
 export const Plots = {
@@ -265,6 +280,7 @@ const Plotly = {
   toImage,
   downloadImage,
   validate,
+  preload,
   Plots,
   Fx,
 } as const;

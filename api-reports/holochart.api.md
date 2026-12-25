@@ -148,6 +148,7 @@ import { ChartPoint } from '@mk7s/holochart-runtime';
 import { ChartRegistry } from '@mk7s/holochart-runtime';
 import { ChartRegistryOptions } from '@mk7s/holochart-runtime';
 import { ChartThree } from '@mk7s/holochart-runtime';
+import { chartToJSON } from '@mk7s/holochart-runtime';
 import { ChartToJSONOptions } from '@mk7s/holochart-runtime';
 import { ChartView } from '@mk7s/holochart-runtime';
 import { Children } from '@mk7s/holochart-core';
@@ -241,6 +242,7 @@ import { decodeFigure } from '@mk7s/holochart-core';
 import { decodeTypedArray } from '@mk7s/holochart-core';
 import { defineTemplate } from '@mk7s/holochart-runtime';
 import { deleteFrames } from '@mk7s/holochart-runtime';
+import { deleteTraces } from '@mk7s/holochart-runtime';
 import { DensitymapboxTrace } from '@mk7s/holochart-traces-map';
 import { DensitymapTrace } from '@mk7s/holochart-traces-map';
 import { DescribeContext } from '@mk7s/holochart-runtime';
@@ -276,6 +278,7 @@ import { ERRORS_URL } from '@mk7s/holochart-core';
 import { evenStops } from '@mk7s/holochart-core';
 import { ExportPainter } from '@mk7s/holochart-runtime';
 import * as express from '@mk7s/holochart-express';
+import { extendTraces } from '@mk7s/holochart-runtime';
 import { Extent } from '@mk7s/holochart-core';
 import { ExtremePoint } from '@mk7s/holochart-core';
 import { ExtrusionAttributes } from '@mk7s/holochart-core';
@@ -301,6 +304,7 @@ import { formatTemplate } from '@mk7s/holochart-runtime';
 import { FrameCoordinates } from '@mk7s/holochart-runtime';
 import { FrameInput } from '@mk7s/holochart-core';
 import { FrameOptions } from '@mk7s/holochart-runtime';
+import { fromJSON } from '@mk7s/holochart-runtime';
 import { FullAxis } from '@mk7s/holochart-core';
 import { FullConfig } from '@mk7s/holochart-core';
 import { FullGrid } from '@mk7s/holochart-core';
@@ -539,6 +543,7 @@ import { MIN_PLOT_SIZE } from '@mk7s/holochart-runtime';
 import { modebarComponent } from '@mk7s/holochart-components';
 import { ModebarIcon } from '@mk7s/holochart-components';
 import { modebarIcons } from '@mk7s/holochart-components';
+import { moveTraces } from '@mk7s/holochart-runtime';
 import { NativeAxisType } from '@mk7s/holochart-core';
 import { NodeMeta } from '@mk7s/holochart-core';
 import { nodePath } from '@mk7s/holochart-traces-hier';
@@ -618,29 +623,34 @@ import { PolarSubplot } from '@mk7s/holochart-traces-sci';
 import { polygonContains } from '@mk7s/holochart-runtime';
 import { positionToLinear } from '@mk7s/holochart-runtime';
 import { prepareBasicPointIndex } from '@mk7s/holochart-traces-basic';
+import { prependTraces } from '@mk7s/holochart-runtime';
 import { PriceCalc } from '@mk7s/holochart-traces-finance';
 import { PriceModule } from '@mk7s/holochart-traces-finance';
 import { PricesFacts } from '@mk7s/holochart-runtime';
 import { PricesInsight } from '@mk7s/holochart-runtime';
 import { PriceSlot } from '@mk7s/holochart-traces-finance';
 import { PrimitiveValue } from '@mk7s/holochart-core';
+import { purge } from '@mk7s/holochart-runtime';
 import { QUALITATIVE } from '@mk7s/holochart-core';
 import { rangeselectorComponent } from '@mk7s/holochart-components';
 import { rangesliderComponent } from '@mk7s/holochart-components';
 import { RectCalc } from '@mk7s/holochart-traces-hier';
 import { RectLayout } from '@mk7s/holochart-traces-hier';
 import { ReducedMotion } from '@mk7s/holochart-core';
+import { register } from '@mk7s/holochart-runtime';
 import { registerBuiltinColors } from '@mk7s/holochart-core';
 import { registerColorscale } from '@mk7s/holochart-core';
 import { registerColorscales } from '@mk7s/holochart-core';
 import { registerColorway } from '@mk7s/holochart-core';
 import { Registrable } from '@mk7s/holochart-runtime';
 import { Registry } from '@mk7s/holochart-core';
+import { registry } from '@mk7s/holochart-runtime';
 import { RegistryListing } from '@mk7s/holochart-runtime';
 import * as render from '@mk7s/holochart-render';
 import { RendererHandle } from '@mk7s/holochart-render';
 import { ResolvedTemplate } from '@mk7s/holochart-core';
 import { resolveTemplate } from '@mk7s/holochart-core';
+import { restyle } from '@mk7s/holochart-runtime';
 import { reverseColorscale } from '@mk7s/holochart-core';
 import { RGBAColor } from '@mk7s/holochart-core';
 import { RidgelineTrace } from '@mk7s/holochart-traces-stats';
@@ -756,6 +766,7 @@ import { SeriesInsight } from '@mk7s/holochart-runtime';
 import { SeriesPoint } from '@mk7s/holochart-runtime';
 import { set3DWorkerUrl } from '@mk7s/holochart-traces-3d';
 import { setBasicWorkerUrl } from '@mk7s/holochart-traces-basic';
+import { setDefaultTemplate } from '@mk7s/holochart-runtime';
 import { setStatsWorkerUrl } from '@mk7s/holochart-traces-stats';
 import { ShapeOptions } from '@mk7s/holochart-components';
 import { shapesComponent } from '@mk7s/holochart-components';
@@ -1292,8 +1303,7 @@ export { ChartRegistryOptions }
 
 export { ChartThree }
 
-// @public (undocumented)
-export const chartToJSON: typeof runtime.chartToJSON;
+export { chartToJSON }
 
 export { ChartToJSONOptions }
 
@@ -1477,8 +1487,7 @@ export { defineTemplate }
 
 export { deleteFrames }
 
-// @public (undocumented)
-export const deleteTraces: typeof runtime.deleteTraces;
+export { deleteTraces }
 
 export { DescribeContext }
 
@@ -1563,8 +1572,7 @@ export { ExportPainter }
 
 export { express }
 
-// @public (undocumented)
-export const extendTraces: typeof runtime.extendTraces;
+export { extendTraces }
 
 export { Extent }
 
@@ -1637,8 +1645,7 @@ export { FrameInput }
 
 export { FrameOptions }
 
-// @public (undocumented)
-export const fromJSON: typeof runtime.fromJSON;
+export { fromJSON }
 
 export { FullAxis }
 
@@ -3758,8 +3765,7 @@ export { ModebarIcon }
 
 export { modebarIcons }
 
-// @public (undocumented)
-export const moveTraces: typeof runtime.moveTraces;
+export { moveTraces }
 
 export { NativeAxisType }
 
@@ -3928,8 +3934,7 @@ export { positionToLinear }
 
 export { prepareBasicPointIndex }
 
-// @public (undocumented)
-export const prependTraces: typeof runtime.prependTraces;
+export { prependTraces }
 
 export { PriceCalc }
 
@@ -3943,8 +3948,7 @@ export { PriceSlot }
 
 export { PrimitiveValue }
 
-// @public (undocumented)
-export const purge: typeof runtime.purge;
+export { purge }
 
 export { QUALITATIVE }
 
@@ -3961,8 +3965,7 @@ export { RectLayout }
 
 export { ReducedMotion }
 
-// @public (undocumented)
-export const register: typeof runtime.register;
+export { register }
 
 export { registerBuiltinColors }
 
@@ -3976,8 +3979,7 @@ export { Registrable }
 
 export { Registry }
 
-// @public (undocumented)
-export const registry: runtime.ChartRegistry;
+export { registry }
 
 export { RegistryListing }
 
@@ -3993,8 +3995,7 @@ export { ResolvedTemplate }
 
 export { resolveTemplate }
 
-// @public
-export const restyle: typeof runtime.restyle;
+export { restyle }
 
 export { reverseColorscale }
 
@@ -4223,8 +4224,7 @@ export { set3DWorkerUrl }
 
 export { setBasicWorkerUrl }
 
-// @public (undocumented)
-export const setDefaultTemplate: typeof runtime.setDefaultTemplate;
+export { setDefaultTemplate }
 
 export { setStatsWorkerUrl }
 

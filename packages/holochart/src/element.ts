@@ -1,4 +1,4 @@
-import '@mk7s/holochart';
+import '@mk7s/holochart/auto';
 import { createChart, figureFromJSON } from '@mk7s/holochart-runtime';
 import { registerElement } from './element/register.ts';
 
@@ -6,7 +6,8 @@ export type { HoloChartElement, HoloChartEventMap } from './element/register.ts'
 
 /**
  * Register the `<holo-chart>` element in the current browser. Calling this again, or in Node
- * during server rendering, is safe.
+ * during server rendering, is safe. The element loads the code of the chart types its figures use
+ * (`@mk7s/holochart/auto`).
  *
  * @example
  * ```ts

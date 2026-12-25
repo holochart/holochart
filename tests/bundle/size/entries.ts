@@ -1635,7 +1635,7 @@ export const SIZE_ENTRIES: readonly SizeEntry[] = [
   },
   {
     id: 'element-esm',
-    name: '@mk7s/holochart/element ESM entry code (plus the full bundle)',
+    name: '@mk7s/holochart/element ESM entry code (plus `/auto`)',
     limit: '2 kB',
     file: 'packages/holochart/dist/element.js',
   },
@@ -1829,6 +1829,14 @@ function subpathRows(): SizeEntry[] {
       imports: [core, { pkg: 'holochart', entry: `traces/${type}.js`, sideEffect: true }],
       initialOnly: true,
     })),
+    {
+      // Every trace type is a lazy chunk; a chart adds its own type's to this.
+      id: 'subpath-auto',
+      name: '@mk7s/holochart/auto (before any figure)',
+      limit: '172.5 kB',
+      imports: [{ pkg: 'holochart', entry: 'auto.js', names: ['createChart'] }],
+      initialOnly: true,
+    },
     {
       id: 'subpath-validate',
       name: '@mk7s/holochart/core + /validate',

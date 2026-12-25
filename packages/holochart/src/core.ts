@@ -17,7 +17,6 @@
  * The full bundle (`@mk7s/holochart`, also `@mk7s/holochart/all`) registers the same modules
  * (the same objects, so importing both is a no-op).
  */
-import { axesComponent, modebarComponent, titleComponent } from '@mk7s/holochart-components';
 import type { Config, FigureInput, FrameInput } from '@mk7s/holochart-core';
 import * as runtime from '@mk7s/holochart-runtime';
 import type {
@@ -29,19 +28,8 @@ import type {
   ToImageOptions,
   TraceIndices,
 } from '@mk7s/holochart-runtime';
-import { effectsComponent } from './effects/component.ts';
 import type { Data, Layout } from './generated/figure.ts';
-import { onDemand } from './on-demand/index.ts';
-import { view3dComponent } from './view3d/component.ts';
-
-runtime.register(
-  axesComponent,
-  titleComponent,
-  modebarComponent,
-  view3dComponent,
-  effectsComponent,
-);
-runtime.registry.onDemand = onDemand;
+import './setup/core.ts';
 
 export * from './exports-core.ts';
 export { preload, type CorePart } from './on-demand/index.ts';
