@@ -494,14 +494,6 @@ fixture app in CI. **Done when** it mounts, updates, resizes and unmounts withou
 
 Ordered by how many of Plotly's 1,308 test charts need them. That is a proxy: no user has asked yet.
 
-### CHART-3 — Ternary
-
-**P1 · S · agent** · Was: V2-E4
-
-`layout.ternary` and `scatterternary` are done. What is left: the Express builders
-`scatterTernary` and `lineTernary` (`px.scatter_ternary`, `px.line_ternary`), with an example and
-the Express docs.
-
 ### CHART-4 — Scatter attributes
 
 **P1 · M · agent** · Was: V2-E9 · 20 charts
@@ -703,6 +695,6 @@ Anything not listed was found done in the code or is under "Not planned". See al
 | PC13, PC24, PC25                  | CHART-11                                   |
 | PC17, PC29                        | FRAME                                      |
 | PC18, PC19, PC20                  | API-1, DOCS-2, REL-5                       |
-| PC22, PC23, PC26, PC28            | CHART-9, CHART-3, CHART-7, SHARE-2         |
+| PC22, PC23, PC26, PC28            | CHART-9, done, CHART-7, SHARE-2            |
 | BW-13, BW-39, BW-40               | LAND-2, REL-7, PERF-5                      |
 | Adversarial 1 to 11               | LAND, REVIEW-1, REL, PROOF, PERF-1, DOCS-1 |

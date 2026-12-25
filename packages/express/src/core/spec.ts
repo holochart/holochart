@@ -30,6 +30,7 @@ import { parallelCategories, parallelCoordinates, scatterMatrix } from '../chart
 import { pie } from '../charts/pie.ts';
 import { barPolar, linePolar, scatterPolar } from '../charts/polar.ts';
 import { line3d, scatter3d } from '../charts/scatter3d.ts';
+import { lineTernary, scatterTernary } from '../charts/ternary.ts';
 
 type SpecFunction = (data: unknown, options: Record<string, unknown>) => unknown;
 
@@ -55,6 +56,7 @@ const FUNCTIONS: Readonly<Record<string, unknown>> = {
   line3d,
   lineGeo,
   linePolar,
+  lineTernary,
   parallelCategories,
   parallelCoordinates,
   pie,
@@ -63,6 +65,7 @@ const FUNCTIONS: Readonly<Record<string, unknown>> = {
   scatterGeo,
   scatterMatrix,
   scatterPolar,
+  scatterTernary,
   strip,
   sunburst,
   timeline,
