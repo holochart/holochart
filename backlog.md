@@ -544,6 +544,10 @@ and no warning. Compare one with `--mock <id> --compare`. Worst first:
 - Axis titles without a `standoff` sit 10 px from the tick labels. Plotly's sit at a fixed distance
   from the axis, about 10 px further out on an x axis. Of the charts with such a title 42% match, of
   the others 59%. **Owner decides:** the change moves the titles of every chart.
+- Annotations don't widen an autoranged axis, so on a subplot without traces they pile up
+  (`annotations-autorange`).
+- A log axis less than about a decade long skips every other tick label, and sometimes the `1`,
+  where Plotly labels all of them (`axes_range_type`, `stacked_area_log`).
 - Automargin for titles and range sliders (`automargin-title-paper-multiline-bottom`,
   `automargin-rangeslider-and-sidepush`), and for colorbars, where Plotly keeps more room
   (`marker_colorscale_template`).
