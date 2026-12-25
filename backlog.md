@@ -401,18 +401,6 @@ through it. What is left:
   pie (47 kB gzipped), and a heatmap 136 kB where `/core` with `/heatmap` adds 42 kB. Build the trace
   packages with a chunk per type.
 
-### SPLIT-7 — Code that only on-demand chunks use
-
-**P2 · S · agent**
-
-Some helpers download with the first chart although only an on-demand chunk calls them: the drawing
-helpers in `components/src/shapes/draw.ts` (about 5 kB minified, used by the shapes view) and
-`layoutPieText` in `traces-basic/src/pie/text.ts` (3.7 kB, used by the pie view). Move them into
-those chunks, as REVIEW-3 did for the insight and marker helpers. The core + geo bundle has 12 bytes
-left under its budget, so look for one there too. Two more: the legend pulls in about 8 kB of the
-shapes code (`legend/shapes.ts`), and only annotations use `render/src/primitives/arrow-geometry.ts`
-(0.9 kB gzipped).
-
 ## Epic PERF: speed people can feel
 
 ### PERF-1 — First draw of everyday charts

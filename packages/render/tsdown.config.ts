@@ -117,6 +117,8 @@ export default defineConfig([
       types: 'src/types.ts',
       'symbol-registry': 'src/markers/symbol-registry.ts',
       'marker-shapes': 'src/markers/symbols.ts',
+      // Only annotations draw arrows, and their view loads on first use.
+      'arrow-geometry': 'src/primitives/arrow-geometry.ts',
     },
     // Few figures draw images. In a chunk of its own, an application whose lazy chunks alone draw
     // them doesn't download the primitive with `index.js`.
