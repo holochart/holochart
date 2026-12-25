@@ -128,7 +128,9 @@ Neither the full bundle nor the core has these. Add them to either one with thei
 ```ts
 import { createChart } from '@mk7s/holochart/auto';
 
-const chart = createChart(el, { data: [{ type: 'candlestick', open, high, low, close }] });
+const chart = createChart(el, {
+  data: [{ type: 'candlestick', open: [10, 12], high: [14, 13], low: [9, 8], close: [12, 9] }],
+});
 await chart.ready;
 ```
 
