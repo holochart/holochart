@@ -44,7 +44,7 @@ import {
   type TraceView,
 } from '@mk7s/holochart-runtime';
 import { toRGBA } from '@mk7s/holochart-core';
-import { ErrorBarLayer, errorBarStyle } from '../shared/error-bars/index.ts';
+import type { ErrorBarLayer } from '../shared/error-bars/index.ts';
 import { lazyCode } from '../shared/lazy-code.ts';
 import { traceRenderOrder } from '../shared/render-order.ts';
 import {
@@ -60,6 +60,7 @@ import type { LineLod, LodView, LodWindow } from './line-lod.ts';
 import { windowChange } from './stream-window.ts';
 import type { TraceFill } from './fill-trace.ts';
 import { scatterArrows } from './arrows-loader.ts';
+import { errorBarCode } from './error-bars-loader.ts';
 import { scatterFill } from './fill-loader.ts';
 import { hasLines, hasMarkers, hasText } from './defaults.ts';
 import {
@@ -540,17 +541,18 @@ class ScatterView implements TraceView<ScatterCalc> {
   /** Create, remove or refresh the error bar layers. */
   #syncErrorBars(ctx: TracePlotContext<ScatterCalc>, order: number): void {
     const { trace, calc } = ctx;
+    const { code } = errorBarCode;
     for (const letter of ['x', 'y'] as const) {
       const bars = letter === 'x' ? calc.errorX : calc.errorY;
       let layer = this.#errors[letter];
-      if (!bars || bars.count === 0) {
+      if (!code || !bars || bars.count === 0) {
         if (layer) this.#removeAll(ctx, layer.primitives);
         this.#errors[letter] = undefined;
         continue;
       }
-      const data = { x: calc.x, y: calc.y, bars, style: errorBarStyle(trace, letter) };
+      const data = { x: calc.x, y: calc.y, bars, style: code.errorBarStyle(trace, letter) };
       if (!layer) {
-        layer = new ErrorBarLayer(ctx.primitives, data);
+        layer = new code.ErrorBarLayer(ctx.primitives, data);
         for (const p of layer.primitives) ctx.add(p);
         this.#errors[letter] = layer;
       } else {
@@ -752,7 +754,7 @@ class ScatterView implements TraceView<ScatterCalc> {
         code.fillStyle(trace, { x: ctx.xaxis, y: ctx.yaxis }, ctx.fullLayout.plot_bgcolor),
       );
     for (const letter of ['x', 'y'] as const) {
-      this.#errors[letter]?.update({ style: errorBarStyle(trace, letter) });
+      this.#errors[letter]?.update({ style: errorBarCode.code!.errorBarStyle(trace, letter) });
     }
     this.#line?.update(lineStyle(trace));
     this.#density.restyle(ctx);
@@ -838,7 +840,7 @@ class ScatterView implements TraceView<ScatterCalc> {
     const backoff = arrows?.lineBackoff(ctx.trace, ctx.calc);
     if (backoff) {
       this.#lineScales = undefined;
-      return arrows!.backedOffPath(series.x, series.y, backoff, opts);
+      return arrows!.backedOffPath(ctx.calc.x, ctx.calc.y, backoff, opts);
     }
     const path = buildLinePath(series.x, series.y, opts);
     this.#noteLineScales(opts, path.decimated);

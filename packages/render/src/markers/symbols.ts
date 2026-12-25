@@ -40,7 +40,8 @@
  *   like Plotly they use the line color and are invisible with `lineWidth = 0` unless `-open`.
  *
  * Geometry is in units of the marker radius (`size / 2`), y up, and follows plotly.js paths
- * (the concave arcs of `star-*` symbols and `arrow-wide` are sampled into polygons). Arrows have their tip at the anchor point, as in Plotly.
+ * (the concave arcs of `star-*` symbols and `arrow-wide` are sampled into polygons). Arrows have
+ * their tip at the anchor point, as in Plotly.
  */
 import { DataTexture, FloatType, NearestFilter, NoColorSpace, RGBAFormat } from 'three';
 import { customSymbolCode } from './custom.ts';

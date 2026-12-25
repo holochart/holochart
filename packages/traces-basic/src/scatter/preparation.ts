@@ -2,6 +2,7 @@ import type { FullTrace } from '@mk7s/holochart-core';
 import type { CalcContext, TraceUpdatePlan } from '@mk7s/holochart-runtime';
 import type { ScatterCalc } from './calc.ts';
 import { loadScatterArrows } from './arrows-loader.ts';
+import { loadScatterErrorBars } from './error-bars-loader.ts';
 import { loadScatterFill } from './fill-loader.ts';
 import { fillMode } from './fill-mode.ts';
 import { loadScatterOffLog } from './off-log-loader.ts';
@@ -19,6 +20,7 @@ export function prepareScatterInteraction(
   const fill = fillMode(trace) === 'none' ? undefined : loadScatterFill();
   const work = [
     fill,
+    loadScatterErrorBars(calc),
     loadScatterOffLog(calc),
     loadScatterArrows(trace),
     prepareSpatial(calc, trace, ctx, plan),
