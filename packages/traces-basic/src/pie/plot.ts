@@ -43,7 +43,8 @@ import { negotiateUniformText, releaseUniformText } from '../shared/uniform-text
 import { sliceCenter, type PieCalc } from './calc.ts';
 import { castOption, slicePattern } from './helpers.ts';
 import { layoutPieAreas, measureTitles, resolvePieColors } from './layout.ts';
-import { layoutPieText, LINE_HEIGHT, type PieTextLayout } from './text.ts';
+import { layoutPieText, type PieTextLayout } from './label-layout.ts';
+import { LINE_HEIGHT } from './text.ts';
 
 const GREY: RGBA = [0.5, 0.5, 0.5, 1];
 const DEFAULT_LINE = '#444';

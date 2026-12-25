@@ -98,16 +98,9 @@ export {
 export type { FullAnnotation } from './annotations/schema.ts';
 
 // Shapes (E5.5)
-export {
-  accumulateShape,
-  closedPolyline,
-  dragOverride,
-  hitShape,
-  movePath,
-  shapesComponent,
-  shapesOf,
-  shapeStack,
-} from './shapes/shapes.ts';
+export { shapesComponent } from './shapes/shapes.ts';
+export { accumulateShape, closedPolyline, shapeStack } from './shapes/batch.ts';
+export { dragOverride, hitShape, movePath } from './shapes/drag.ts';
 export {
   cachedPath,
   labelPosition,
@@ -118,7 +111,7 @@ export {
 export type { Ring, ShapeAxis, ShapeDim, ShapeEnv, ShapeGeometry } from './shapes/geometry.ts';
 export { addHline, addHrect, addShape, addVline, addVrect } from './shapes/helpers.ts';
 export type { ShapeOptions } from './shapes/helpers.ts';
-export { eraseActiveShape } from './shapes/draw.ts';
+export { eraseActiveShape, shapesOf } from './shared/shapes.ts';
 // Renamed: core exports `parsePath` / `PathSegment` for attribute paths.
 export {
   ellipsePoints,

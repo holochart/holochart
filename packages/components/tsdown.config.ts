@@ -38,6 +38,12 @@ const codeSplitting = {
   includeDependenciesRecursively: false,
   groups: [
     { name: 'lazy-view', test: /[\\/]src[\\/]shared[\\/](?:lazy-view|dom)\.ts$/, priority: 2 },
+    // Only the shapes view uses these, but the package entry exports some of them.
+    {
+      name: 'shapes-draw',
+      test: /[\\/]src[\\/]shapes[\\/](?:batch|drag|outline)\.ts$/,
+      priority: 2,
+    },
     { name: 'placed', test: /[\\/]src[\\/]shared[\\/](?:layers|placement)\.ts$/, priority: 2 },
     {
       name: (id: string): string | null =>

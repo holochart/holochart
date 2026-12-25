@@ -18,7 +18,7 @@ import type {
 import { reportUserError } from '@mk7s/holochart-render';
 import { claimPositionedHost, ensureStyle, shieldEvents } from '../shared/dom.ts';
 import { findChart, fireAndForget } from '../shared/host.ts';
-import { eraseActiveShape } from '../shapes/draw.ts';
+import { eraseActiveShape } from '../shared/shapes.ts';
 import {
   MODEBAR_ZOOM_IN_FACTOR,
   MODEBAR_ZOOM_OUT_FACTOR,
