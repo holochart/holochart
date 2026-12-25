@@ -108,6 +108,7 @@ describe('scatter defaults', () => {
       color: 'rgb(31, 119, 180)',
       width: 2,
       dash: 'solid',
+      backoff: 'auto',
       shape: 'linear',
       simplify: true,
     });

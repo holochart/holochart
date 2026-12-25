@@ -987,6 +987,7 @@
     "color": "rgb(44, 160, 44)",
     "width": 2,
     "dash": "solid",
+    "backoff": "auto",
     "shape": "linear",
     "simplify": true
    },
@@ -996,6 +997,8 @@
     "opacity": 1,
     "size": 6,
     "angle": 0,
+    "angleref": "up",
+    "standoff": 0,
     "color": "rgb(44, 160, 44)",
     "maxdisplayed": 0,
     "aggregate": false,
@@ -1055,6 +1058,8 @@
     "opacity": 1,
     "size": 6,
     "angle": 0,
+    "angleref": "up",
+    "standoff": 0,
     "color": [
      1,
      2,

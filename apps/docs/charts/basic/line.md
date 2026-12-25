@@ -92,6 +92,15 @@ solid for actuals, dashed for a forecast, dotted for a target.
 
 <ExampleLink id="line/dashes" />
 
+### Arrows along a line
+
+`marker: { symbol: 'arrow', angleref: 'previous' }` turns each marker away from the point before it,
+so a path shows its direction. The first point of a line has no direction and gets no arrow.
+`marker.standoff` moves the arrows back from their points, in pixels. The line ends at the back of
+each arrow; set `line.backoff` to a number of pixels, or one per point, to end it somewhere else.
+
+<ExampleLink id="line/arrows" />
+
 ### Many series with a legend
 
 Each trace takes the next colorway color and a legend entry. Click a legend entry to hide the
@@ -207,5 +216,6 @@ especially [`line`](/reference/scatter#line) and
 - `line.shape: 'spline'` follows Plotly's smoothing semantics.
 - `line.simplify` is on by default, as in Plotly, but Holochart decimates per pixel column and
   re-runs it on zoom.
-- Not supported yet: `line.backoff`. `fill`, `fillcolor`, `stackgroup`, `groupnorm`, and
-  `hoveron: 'fills'` are covered on the [area page](/charts/basic/area#plotly-migration-notes).
+- An array in `line.backoff` gives each point its own distance. Plotly.js can read the value of the
+  next point instead.
+- `fill`, `fillcolor`, `stackgroup`, `groupnorm`, and `hoveron: 'fills'` are covered on the [area page](/charts/basic/area#plotly-migration-notes).

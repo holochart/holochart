@@ -12,6 +12,16 @@ import { polarCoordinateAttributes, polarHoverinfo } from '../polar/trace-attrib
 
 const S = scatterAttributes.children;
 
+/** Scatter's marker without what only x and y axes draw. */
+const planarMarker = /* @__PURE__ */ (() => {
+  const { angleref: _angleref, standoff: _standoff, ...children } = S.marker.children;
+  return attr.object(children, {
+    editType: S.marker.editType!,
+    description: S.marker.description!,
+    examples: [{ size: 10, symbol: 'diamond', color: '#5e74d5' }],
+  });
+})();
+
 /** Scatter's attributes on a polar or ternary subplot. */
 export const planarScatterAttributes = /* @__PURE__ */ (() => ({
   mode: S.mode,
@@ -39,7 +49,7 @@ export const planarScatterAttributes = /* @__PURE__ */ (() => ({
     },
   ),
   connectgaps: S.connectgaps,
-  marker: S.marker,
+  marker: planarMarker,
   fillcolor: S.fillcolor,
   hoveron: S.hoveron,
   selected: S.selected,

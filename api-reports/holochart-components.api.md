@@ -1586,6 +1586,7 @@ export interface LegendScene {
         image: null | string;
         lineColor: RGBA;
         lineWidth: number;
+        angle: number;
         opacity: number;
     }[];
     // (undocumented)

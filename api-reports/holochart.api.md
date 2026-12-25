@@ -704,6 +704,7 @@ import { scatterpolarAttributes } from '@mk7s/holochart-traces-sci';
 import { ScatterpolarCalc } from '@mk7s/holochart-traces-sci';
 import { ScatterpolarTrace } from '@mk7s/holochart-traces-sci';
 import { ScatterpolarTraceLine } from '@mk7s/holochart-traces-sci';
+import { ScatterpolarTraceMarker } from '@mk7s/holochart-traces-sci';
 import { ScatterStack } from '@mk7s/holochart-traces-basic';
 import { scatterternary } from '@mk7s/holochart-traces-sci';
 import { scatterternaryAttributes } from '@mk7s/holochart-traces-sci';
@@ -4097,6 +4098,8 @@ export { ScatterpolarCalc }
 export { ScatterpolarTrace }
 
 export { ScatterpolarTraceLine }
+
+export { ScatterpolarTraceMarker }
 
 export { ScatterStack }
 

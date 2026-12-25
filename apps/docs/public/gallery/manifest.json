@@ -23642,6 +23642,41 @@
       "renderingDimension": "2d"
     },
     {
+      "id": "line/arrows",
+      "title": "Line: arrows along a path",
+      "description": "A predator and prey cycle and a planned path, drawn as arrows that follow the line with marker.angleref.",
+      "tags": ["scatter", "line", "arrow", "markers"],
+      "category": "line",
+      "traceTypes": ["scatter"],
+      "size": { "width": 640, "height": 400 },
+      "threeD": false,
+      "thumbnail": "gallery/thumbs/line/arrows.webp",
+      "thumbnailSize": { "width": 640, "height": 400 },
+      "primaryFamily": "time-series",
+      "secondaryFamilies": [],
+      "chartTypes": ["line"],
+      "contentKind": "chart",
+      "features": ["arrow", "markers"],
+      "difficulty": "unassessed",
+      "curatedRank": null,
+      "docs": ["/charts/basic/line"],
+      "variants": [
+        {
+          "language": "typescript",
+          "source": "examples/line/arrows.ts",
+          "dependencies": ["@mk7s/holochart"],
+          "environments": ["repository-sandbox"],
+          "verification": {
+            "state": "rendered",
+            "method": "gallery-thumbnail",
+            "artifact": "gallery/thumbs/line/arrows.webp"
+          }
+        }
+      ],
+      "api": "figure",
+      "renderingDimension": "2d"
+    },
+    {
       "id": "line/basic",
       "title": "Line: basic time series",
       "description": "A year of daily values as a line on a date axis, with a title and axis titles.",

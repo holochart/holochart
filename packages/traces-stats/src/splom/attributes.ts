@@ -9,7 +9,12 @@ import { attr, cartesianTraceAttributes, scales } from '@mk7s/holochart-core';
 import { scatterAttributes } from '@mk7s/holochart-traces-basic';
 
 const scatterMarker = scatterAttributes.children.marker.children;
-const { maxdisplayed: _maxdisplayed, ...markerChildren } = scatterMarker;
+const {
+  maxdisplayed: _maxdisplayed,
+  angleref: _angleref,
+  standoff: _standoff,
+  ...markerChildren
+} = scatterMarker;
 
 /** `selected` / `unselected`: marker styles only (splom has no text labels). */
 function selectionAttributes(which: 'selected' | 'unselected') {

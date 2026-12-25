@@ -1319,6 +1319,7 @@ export interface LegendGlyph {
         readonly lineColor?: string;
         readonly lineWidth?: number;
         readonly opacity?: number;
+        readonly angle?: number;
     };
     readonly parts?: readonly LegendGlyphPart[];
 }

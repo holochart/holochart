@@ -55,6 +55,8 @@ const PER_POINT = [
   'marker.image',
   'marker.opacity',
   'marker.angle',
+  'marker.standoff',
+  'line.backoff',
   'marker.line.color',
   'marker.line.width',
   'textposition',

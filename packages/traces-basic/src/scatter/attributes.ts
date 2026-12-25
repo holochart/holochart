@@ -7,8 +7,7 @@
  * autorange padding is `calc`; what only re-reads the trace when drawing (line shape, text) is
  * `plot`; colors, widths and opacities are `style` (buffer or uniform updates only).
  *
- * Not yet declared (deferred): `marker.gradient`, `marker.angleref`, `marker.standoff` and
- * `line.backoff`.
+ * Not yet declared (deferred): `marker.gradient`.
  * `fillpattern` is the shared pattern fill (E8.10).
  *
  * Fills link across traces (`tonext*` to the previous trace, stacking), so what changes a trace's
@@ -238,6 +237,15 @@ export const scatterAttributes = attr.object(
           description:
             "Dash style: `'solid'`, `'dot'`, `'dash'`, `'longdash'`, `'dashdot'`, `'longdashdot'`, or a dash list such as `'5px,10px,2px'`.",
         }),
+        backoff: attr.number({
+          min: 0,
+          extras: ['auto'],
+          dflt: 'auto',
+          arrayOk: true,
+          editType: 'plot',
+          description:
+            "Distance in CSS px the line stops before the marker it leads to, or one per point: every marker for `shape: 'linear'`, the last one for steps, none for `'spline'`. `'auto'` ends it at the back of arrow symbols and adds `marker.standoff`. Only with markers whose `angle` is 0.",
+        }),
         shape: attr.enumerated({
           values: LINE_SHAPES,
           dflt: 'linear',
@@ -425,6 +433,21 @@ export const scatterAttributes = attr.object(
           arrayOk: true,
           editType: 'style',
           description: 'Marker rotation in degrees, clockwise, or one per point.',
+        }),
+        angleref: attr.enumerated({
+          values: ['previous', 'up'],
+          dflt: 'up',
+          editType: 'plot',
+          description:
+            "What `angle` is measured from: `'up'` on the screen, or the direction from the `'previous'` point, which makes arrows along a line. With `'previous'`, a marker with no point right before it is not drawn.",
+        }),
+        standoff: attr.number({
+          min: 0,
+          dflt: 0,
+          arrayOk: true,
+          editType: 'plot',
+          description:
+            'Distance in CSS px to move the marker back from its point, against the direction it points in, or one per point.',
         }),
         maxdisplayed: attr.number({
           min: 0,

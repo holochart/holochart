@@ -59,6 +59,7 @@ import { drawnSeries, type ScatterCalc } from './calc.ts';
 import type { LineLod, LodView, LodWindow } from './line-lod.ts';
 import { windowChange } from './stream-window.ts';
 import type { TraceFill } from './fill-trace.ts';
+import { scatterArrows } from './arrows-loader.ts';
 import { scatterFill } from './fill-loader.ts';
 import { hasLines, hasMarkers, hasText } from './defaults.ts';
 import {
@@ -439,6 +440,8 @@ class ScatterView implements TraceView<ScatterCalc> {
   #pathOptions: LinePathOptions | undefined;
   /** Scales the line path was built for, when it depends on them (spline, decimation). */
   #lineScales: { scaleX: number; scaleY: number; spline: boolean } | undefined;
+  /** Scales the arrows (markers and line ends, `arrows.ts`) were placed for, when there are any. */
+  #arrowScales: string | undefined;
   #markers: MarkerSet | undefined;
   /**
    * Marker instances of points `[0, n)` are `[#markerHead, #markerHead + n)`; instances outside
@@ -492,7 +495,11 @@ class ScatterView implements TraceView<ScatterCalc> {
       this.#sync(ctx);
       return;
     }
-    if (plan.style || plan.selection) this.#restyle(ctx);
+    if (plan.style || plan.selection) {
+      // A symbol or size can move arrows and the line ends before them.
+      if (this.#arrowScales || scatterArrows(ctx.trace)) return this.#sync(ctx);
+      this.#restyle(ctx);
+    }
     if (plan.transform) this.#setTransform(ctx);
   }
 
@@ -568,7 +575,7 @@ class ScatterView implements TraceView<ScatterCalc> {
     const { trace, calc } = ctx;
     const mode = trace['mode'];
     if (calc.length === 0 || (ctx.selectedPoints ?? null) !== null) return false;
-    if (aggregateMode(trace) !== false) return false;
+    if (aggregateMode(trace) !== false || scatterArrows(trace)) return false;
     if (hasLines(mode) !== (this.#line !== undefined)) return false;
     if (hasMarkers(mode) !== (this.#markers !== undefined)) return false;
     if (hasText(mode) !== (this.#text !== undefined)) return false;
@@ -659,9 +666,15 @@ class ScatterView implements TraceView<ScatterCalc> {
     style: Partial<MarkerData>,
     front: number,
   ): void {
-    const data = { ...markerPositions(ctx.trace, ctx.calc), ...style };
+    const data = this.#markerData(ctx, style);
     this.#markers!.update(padFront(data, front));
     this.#markerHead = front;
+  }
+
+  #markerData(ctx: TracePlotContext<ScatterCalc>, style: Partial<MarkerData>) {
+    const points = markerPositions(ctx.trace, ctx.calc);
+    const placed = scatterArrows(ctx.trace)?.placeMarkers(ctx.trace, points, ctx.transform);
+    return { ...points, ...style, ...placed };
   }
 
   /** Create, remove or fully refresh every primitive to match the trace. */
@@ -720,7 +733,7 @@ class ScatterView implements TraceView<ScatterCalc> {
       selectedPoints: ctx.selectedPoints ?? null,
     });
     if (!this.#markers) {
-      const data = { ...markerPositions(trace, calc), ...style };
+      const data = this.#markerData(ctx, style);
       this.#markers = this.#add(ctx, createMarkers(ctx.primitives, data));
       this.#markerHead = 0;
     } else {
@@ -767,6 +780,12 @@ class ScatterView implements TraceView<ScatterCalc> {
     this.#fill?.setTransform(t);
     this.#errors.x?.setTransform(t);
     this.#errors.y?.setTransform(t);
+    const arrowScales = scatterArrows(ctx.trace) && `${t.scaleX} ${t.scaleY}`;
+    if (!synced && arrowScales !== this.#arrowScales) {
+      this.#line?.update(this.#linePath(ctx));
+      if (this.#markers) this.#syncMarkers(ctx);
+    }
+    this.#arrowScales = arrowScales;
     if (this.#line) {
       const scales = { scaleX: Math.abs(t.scaleX), scaleY: Math.abs(t.scaleY) };
       const built = this.#lineScales;
@@ -814,6 +833,13 @@ class ScatterView implements TraceView<ScatterCalc> {
     const series =
       scatterOffLog(ctx.calc)?.pathSeries(ctx.calc, opts.shape, opts.connectgaps) ??
       drawnSeries(ctx.calc);
+    // Stacks and points off a log axis draw another series than the trace's points.
+    const arrows = series === ctx.calc ? scatterArrows(ctx.trace) : undefined;
+    const backoff = arrows?.lineBackoff(ctx.trace, ctx.calc);
+    if (backoff) {
+      this.#lineScales = undefined;
+      return arrows!.backedOffPath(series.x, series.y, backoff, opts);
+    }
     const path = buildLinePath(series.x, series.y, opts);
     this.#noteLineScales(opts, path.decimated);
     return { x: path.x, y: path.y };
