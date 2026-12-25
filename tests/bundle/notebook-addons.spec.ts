@@ -2,10 +2,11 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { FAMILY_TRACES } from '../../packages/holochart/src/iife/family-traces.ts';
 import type * as Holochart from '../../packages/holochart/src/index.ts';
 
 /**
- * The Python package's add-ons (geographic maps, network graphs, tile maps): in a notebook, whose
+ * The Python package's add-ons (the chart families beside the basic types): in a notebook, whose
  * model carries their code, on a host that serves the files, and in the pages `to_html` writes.
  */
 const ROOT = resolve(import.meta.dirname, '../..');
@@ -36,8 +37,27 @@ const FIGURES = {
     data: [{ type: 'choroplethmap', geojson: SQUARE, locations: ['a'], z: [1] }],
     layout: { map: { style: 'white-bg', center: { lon: 5, lat: 45 }, zoom: 3 } },
   },
+  heatmap: { data: [{ type: 'heatmap', z: [[1, 2], [3, 4]] }], layout: { polar: {} } }, // prettier-ignore
+  box: { data: [{ type: 'box', y: [1, 2, 4] }], layout: { boxmode: 'group' } },
+  candlestick: {
+    data: [{ type: 'candlestick', open: [1, 2], high: [3, 4], low: [0, 1], close: [2, 1] }],
+  },
+  surface: { data: [{ type: 'surface', z: [[1, 2], [3, 4]] }] }, // prettier-ignore
+  depth: { data: [{ type: 'bar', y: [1, 2], depth: 20 }], layout: { view3d: { enabled: true } } },
   sankey: { data: [{ type: 'sankey', node: { label: ['a', 'b'] }, link: { source: [0], target: [1], value: [3] } }] }, // prettier-ignore
 } satisfies Record<string, Figure>;
+
+/** The add-ons of the figures that need another one than their name, in the order Python sends. */
+const EXPECTED = {
+  geo: ['geo', 'geo50'],
+  graph3d: ['3d', 'graph3d'],
+  heatmap: ['sci', 'stats'],
+  box: ['stats'],
+  candlestick: ['finance'],
+  surface: ['3d'],
+  depth: ['3d'],
+  sankey: ['hier'],
+};
 
 /** Run Python with the package's sources: neither function needs a dependency. */
 function python<T>(code: string, input: unknown): T {
@@ -135,7 +155,7 @@ for (const [name, figure] of Object.entries(FIGURES)) {
     const { requests, problems } = await open(page, '<main></main>');
     const addons = addonsFor(figure);
     expect(Object.keys(addons)).toEqual(
-      { geo: ['geo', 'geo50'], sankey: [] }[name as 'geo'] ?? [name],
+      (EXPECTED as Record<string, string[] | undefined>)[name] ?? [name],
     );
     await display(page, figure, addons);
     await expect.poll(() => shownTypes(page)).toEqual([figure.data[0]!.type]);
@@ -149,6 +169,101 @@ for (const [name, figure] of Object.entries(FIGURES)) {
     expect(problems).toEqual([]);
   });
 }
+
+test('Python and the browser agree with the library on what needs an add-on', async ({ page }) => {
+  const { traces, layout, needed } = python<{
+    traces: Record<string, string[]>;
+    layout: Record<string, string[]>;
+    needed: string[][];
+  }>(
+    'from holochart._addons import ADDON_LAYOUT, ADDON_TRACES, needed_addons\n' +
+      'print(json.dumps({"traces": ADDON_TRACES, "layout": ADDON_LAYOUT, ' +
+      '"needed": [sorted(needed_addons(f)) for f in json.load(sys.stdin)]}))',
+    Object.values(FIGURES),
+  );
+  for (const [family, types] of Object.entries(FAMILY_TRACES)) {
+    // `scatterpolargl` is Plotly's other name for a type, which the library maps itself.
+    expect(traces[family]!.filter((type) => type !== 'scatterpolargl').sort()).toEqual(
+      [...types].sort(),
+    );
+  }
+
+  await open(page, '<main></main>', true);
+  const found = await page.evaluate(
+    async ({ url, figures, families }) => {
+      const { holochart, neededAddons, loadAddons } = await import(url);
+      const { registry, validate } = holochart as Library;
+      const types = () => new Set(registry.core.traceTypes());
+      const unknown = (key: string) =>
+        validate([], { [key]: {} }, registry.core).some(
+          (issue) => issue.path === `layout.${key}` && issue.code === 'unknown-attribute',
+        );
+      const basic = [...types()];
+      const missing: Record<string, string[]> = {};
+      const left: Record<string, string[]> = {};
+      const added: Record<string, string[]> = {};
+      for (const [name, keys] of Object.entries(families)) {
+        missing[name] = keys.filter((key) => !unknown(key));
+        const before = types();
+        await loadAddons(holochart, { layout: { [keys[0]!]: {} } });
+        added[name] = [...types()].filter((type) => !before.has(type));
+        left[name] = keys.filter(unknown);
+      }
+      return {
+        needed: figures.map((figure) => (neededAddons(figure) as string[]).sort()),
+        basic,
+        missing,
+        left,
+        added,
+      };
+    },
+    { url: `${ORIGIN}/widget.js`, figures: Object.values(FIGURES), families: layout },
+  );
+  expect(found.needed).toEqual(needed);
+  expect(found.basic.sort()).toEqual(['bar', 'pie', 'scatter', 'table']);
+  // Each layout attribute is unknown before its add-on is there, and known after.
+  const none = Object.fromEntries(Object.keys(layout).map((name) => [name, []]));
+  expect({ ...found.missing, '3d': [] }).toEqual(none);
+  expect(found.left).toEqual(none);
+  for (const [name, types] of Object.entries(found.added)) {
+    const listed = traces[name]!.filter((type) => type !== 'scatterpolargl');
+    expect(types.sort()).toEqual(listed.sort());
+  }
+});
+
+test('the template covers the chart types a view has, also after an update', async ({ page }) => {
+  await open(page, '<main></main>');
+  const messages: string[] = [];
+  page.on('console', (message) => messages.push(message.text()));
+  await display(page, { data: [{ type: 'bar', y: [1, 2] }] }, {});
+  await expect.poll(() => shownTypes(page)).toEqual(['bar']);
+  const styled = () =>
+    page.evaluate(() => {
+      const { chart } = window as unknown as { chart(): ReturnType<Library['getChart']> };
+      const { template } = chart()!.layout as { template: { data: Options } };
+      return ['bar', 'heatmap', 'surface'].filter((type) => type in template.data);
+    });
+  expect(await styled()).toEqual(['bar']);
+  // Plotly's template styles every chart type, and the library names those it doesn't have.
+  expect(messages.join('\n')).not.toContain('@mk7s/holochart-traces');
+
+  await page.evaluate(
+    ({ addons }) => {
+      const { model } = window as unknown as {
+        model: { update(values: Options): void; message(content: unknown): void };
+      };
+      model.update({ _addons: addons });
+      model.message({
+        type: 'restyle',
+        update: { type: 'heatmap', y: null, z: [[[1, 2], [3, 4]]] }, // prettier-ignore
+        traces: [0],
+      });
+    },
+    { addons: addonsFor(FIGURES.heatmap) },
+  );
+  await expect.poll(() => shownTypes(page)).toEqual(['heatmap']);
+  expect(await styled()).toEqual(['bar', 'heatmap']);
+});
 
 test('a new figure and an in-place update can bring in an add-on', async ({ page }) => {
   const { problems } = await open(page, '<main></main>');

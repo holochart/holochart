@@ -13,13 +13,11 @@ from typing import Any, Literal
 
 from . import npm_version
 from ._addons import (
-    GEO_DETAIL,
-    SCENE_TRACES,
     addon_source,
     addons_for_types,
     needed_addons,
+    used_template,
 )
-from ._addons import trace_types as figure_traces
 from ._encode import figure_state
 from ._export import _encode_buffer
 from ._theme import theme_preference
@@ -81,8 +79,8 @@ def _length(value: float | str | None, default: str) -> str:
     return f"{value:g}px"
 
 
-def _library(include_js: IncludeJs, types: set[str], detailed: bool, div_id: str) -> str:
-    """The elements that define `window.Holochart` with the code for these trace types."""
+def _library(include_js: IncludeJs, addons: set[str], div_id: str) -> str:
+    """The elements that define `window.Holochart` with the code of these add-ons."""
     if include_js is False:
         return ""
     if include_js == "cdn":
@@ -91,11 +89,11 @@ def _library(include_js: IncludeJs, types: set[str], detailed: bool, div_id: str
                 "This source checkout has no Holochart version to load from the CDN. Run "
                 "`python build_assets.py` first."
             )
-        # Graph and tile map scripts load by themselves, and so does the detailed basemap.
+        # The other scripts load by themselves, and so does the detailed basemap.
         parts = [""]
-        if not SCENE_TRACES.isdisjoint(types):
+        if "3d" in addons:
             parts.append("-3d")
-        if "geo" in addons_for_types(types):
+        if "geo" in addons:
             parts.append("-geo")
         urls = [_CDN.format(version=npm_version, part=part) for part in parts]
         return "".join(f'<script src="{url}"></script>\n' for url in urls)
@@ -106,10 +104,9 @@ def _library(include_js: IncludeJs, types: set[str], detailed: bool, div_id: str
             "The notebook bundle is missing. Build/install holochart-py first; "
             "see packages/holochart-py/README.md."
         )
-    names = addons_for_types(types) | ({GEO_DETAIL} if detailed else set())
     addons_id = f"{div_id}-addons"
     bundle = _BUNDLE.read_text(encoding="utf-8")
-    return _data(addons_id, {name: addon_source(name) for name in sorted(names)}) + _module(
+    return _data(addons_id, {name: addon_source(name) for name in sorted(addons)}) + _module(
         bundle + _INSTALL % json.dumps(addons_id)
     )
 
@@ -147,14 +144,15 @@ def to_html(
 
     `include_js` says where Holochart's code comes from:
 
-    - `True` (the default) puts it in the page, about 4 MB, with the fonts and the code for the
+    - `True` (the default) puts it in the page, about 3 MB, with the fonts and the code for the
       figure's chart types. The page then works offline, except for map tiles and data addresses.
     - `"cdn"` loads this release from jsDelivr, so the page is about the size of its data.
     - `False` leaves it out, for a snippet on a page where an earlier snippet or your own script
       tag loads it.
 
-    The code covers the trace types of this figure. If later snippets on the page need others,
-    name them in the first one: `trace_types=["choropleth"]`.
+    The code covers `scatter`, `bar`, `pie` and `table`, and the other trace types of this figure.
+    If later snippets on the page need more, name them in the first one:
+    `trace_types=["heatmap", "choropleth"]`.
 
     `width` and `height` are pixels or CSS lengths. By default the chart fills the width, and is as
     high as the figure says or 450 pixels.
@@ -171,13 +169,15 @@ def to_html(
     # The element has the size, and the chart follows it.
     state["layout"] = {k: v for k, v in layout.items() if k not in ("width", "height")}
 
-    types = figure_traces(state) | set(trace_types)
+    addons = needed_addons(state) | addons_for_types(trace_types)
+    if include_js is True and "template" in layout:
+        state["layout"]["template"] = used_template(layout["template"], addons)
     data_id = f"{chart_id}-figure"
     style = html.escape(f"width:{css_width};height:{css_height}", quote=True)
     snippet = (
         f'<div id="{chart_id}" style="{style}"></div>\n'
         + _data(data_id, state)
-        + _library(include_js, types, GEO_DETAIL in needed_addons(state), chart_id)
+        + _library(include_js, addons, chart_id)
         + _module(_DRAW % {"id": json.dumps(chart_id), "data": json.dumps(data_id)})
     )
     if not full_html:

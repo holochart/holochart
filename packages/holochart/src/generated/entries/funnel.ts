@@ -13,8 +13,8 @@
  * The full bundle registers the same module, so importing both is a no-op.
  */
 import { register } from '@mk7s/holochart-runtime';
-import { installBarExtruder } from '../../view3d/core.ts';
-import { extrudedFunnel } from '../../view3d/finance.ts';
+import { installBarExtruder } from '../../view3d/bar.ts';
+import { extrudedFunnel } from '../../view3d/funnel.ts';
 // The module augmented below: in the program wherever this entry is (an augmentation adds none).
 import type {} from '../../core.ts';
 import type { TraceTypes } from '../figure.ts';

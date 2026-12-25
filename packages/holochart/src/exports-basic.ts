@@ -115,7 +115,9 @@ export type {
 export { prepareBasicPointIndex, setBasicWorkerUrl } from '@mk7s/holochart-traces-basic';
 
 /** Extruded bars, areas (`depth`; plan E8.9, E9.10) and pies (E9.12), as the bundles register them. */
-export { extrudedBar, extrudedPie, extrudedScatter } from './view3d/core.ts';
+export { extrudedBar } from './view3d/bar.ts';
+export { extrudedPie } from './view3d/pie.ts';
+export { extrudedScatter } from './view3d/scatter.ts';
 
 /**
  * Low-level GPU primitives and the render root, for plugin authors and custom traces (plan E22).

@@ -242,11 +242,13 @@ widget manager. The page needs WebGL2, like every Holochart chart.
 | `title`           | `None`  | The browser tab's title; else the chart's title                                                    |
 | `div_id`          | `None`  | The chart element's id; else a random one                                                          |
 
-A page with Holochart inside is about 4 MB, or 5.5 MB for a tile map, and asks the network only
+A page with Holochart inside is about 3 MB, or 4.6 MB for a tile map, and asks the network only
 for map tiles and data addresses in the figure. A CDN page is about the size of its data. It needs
 a release that is on npm.
 
-To place several charts on one page, let the first snippet load the library:
+The page has the code for the chart types its figure uses, and for scatter, bar, pie and table
+charts. To place several charts on one page, let the first snippet load the library, and name the
+other types that later snippets draw in `trace_types`:
 
 ```python
 charts = [to_html(sales, full_html=False, trace_types=["choropleth"])]
@@ -300,8 +302,10 @@ cleanup, replacement updates and repeated execution in one kernel.
 
 ## Capabilities and runtime
 
-The wheel embeds the matching 2D runtime, 3D add-on, default fonts, and the code for maps, network
-graphs and tile maps, which goes to the browser only with a figure that uses it. A completed wheel does
+The wheel embeds the matching runtime, default fonts and the code for every chart type. Scatter,
+bar, pie and table charts are always there; the code for the others (statistical, scientific,
+hierarchical, financial, 3D, maps, network graphs and tile maps) goes to the browser only with a
+figure that uses it. A completed wheel does
 not need Node or a runtime CDN at display time. Missing Unicode glyphs can still trigger fallback
 font downloads; see [font troubleshooting](/python/troubleshooting#missing-characters-or-unexpected-font-requests).
 Live display requires a notebook widget manager (or one of the [app components](/python/apps))

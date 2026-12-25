@@ -1,4 +1,4 @@
-/* global widgetTemplate, readHostTheme, watchHostTheme, streamlitTraceColors, loadAddons */
+/* global widgetTemplate, readHostTheme, watchHostTheme, streamlitTraceColors, loadAddons, installedTemplate */
 /**
  * The notebook view (anywidget's `render`), shared by every Python host: Jupyter, marimo, Panel,
  * and the Streamlit and Dash components, which drive it through a small model adapter (`host.js`).
@@ -437,7 +437,7 @@ function renderView(holochart, state, model, el) {
   let changingTheme = false;
   function resolveTheme() {
     const streamlit = model.get('streamlit_theme');
-    return widgetTemplate(
+    const theme = widgetTemplate(
       holochart,
       authorTemplate,
       model.get('theme') ?? 'default',
@@ -445,6 +445,7 @@ function renderView(holochart, state, model, el) {
       streamlit,
       model.get('streamlit_palettes'),
     );
+    return { ...theme, template: installedTemplate(holochart, theme.template) };
   }
   const unwatchTheme = watchHostTheme(el, updateTheme);
   let unsubscribe = [];
@@ -693,7 +694,9 @@ function renderView(holochart, state, model, el) {
       loading = true;
       void addons.catch(showError).then(() => {
         loading = false;
-        applyQueue();
+        // The template can style the new chart type. Then the queue is applied.
+        if (mounted) updateTheme();
+        else applyQueue();
       });
       return;
     }

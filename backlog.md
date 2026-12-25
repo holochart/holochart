@@ -378,7 +378,7 @@ tables that now say "Not verified". Then set the share link limit from the resul
 
 ## Epic SPLIT: smaller scripts and imports
 
-Port the rest of `wip/performance-split` story by story (decision 2). SPLIT-1 landed the module map
+Every story is done. SPLIT-5 made `@mk7s/holochart/auto` fetch each chart type by itself. SPLIT-1 landed the module map
 (`pnpm graph:modules`), the import rules of `wip/track-r` (`tests/architecture/import-boundaries.ts`,
 whose baseline may only shrink) and the per-trace modules. SPLIT-2 made `holochart.iife.min.js` a
 core script with the basic traces (538.5 kB gzipped, from 708.6 kB): it loads the statistics,
@@ -387,19 +387,6 @@ them early, and `holochart-all.iife.min.js` has everything in one file. Network 
 tile maps are on-demand scripts too, with MapLibre in `dist/maplibre/`, and so are the menus, sliders
 and range controls, marker density and animation: a line chart loads one script of 69% of the
 original bytes (Brotli).
-
-### SPLIT-5 — Automatic loading
-
-**P1 · M · agent** · Was: PL-R6, PL-R7, PL-P2
-
-`@mk7s/holochart/auto` loads the trace types a figure uses, and `<holo-chart>` and the Plotly entry go
-through it. What is left:
-
-- The Python widget: one bundle with every 2D family today. Load the families per figure, as its
-  `ADDONS` do for 3D, geo, graph and tile maps.
-- Files per type: a trace package ships one file, so with `/auto` a bar chart also fetches scatter and
-  pie (47 kB gzipped), and a heatmap 136 kB where `/core` with `/heatmap` adds 42 kB. Build the trace
-  packages with a chunk per type.
 
 ## Epic PERF: speed people can feel
 
@@ -506,14 +493,6 @@ fixture app in CI. **Done when** it mounts, updates, resizes and unmounts withou
 ## Epic CHART: chart types and Plotly gaps
 
 Ordered by how many of Plotly's 1,308 test charts need them. That is a proxy: no user has asked yet.
-
-### CHART-3 — Ternary
-
-**P1 · S · agent** · Was: V2-E4
-
-`layout.ternary` and `scatterternary` are done. What is left: the Express builders
-`scatterTernary` and `lineTernary` (`px.scatter_ternary`, `px.line_ternary`), with an example and
-the Express docs.
 
 ### CHART-4 — Scatter attributes
 
@@ -720,6 +699,6 @@ Anything not listed was found done in the code or is under "Not planned". See al
 | PC13, PC24, PC25                  | CHART-11                                   |
 | PC17, PC29                        | FRAME                                      |
 | PC18, PC19, PC20                  | API-1, DOCS-2, REL-5                       |
-| PC22, PC23, PC26, PC28            | CHART-9, CHART-3, CHART-7, SHARE-2         |
+| PC22, PC23, PC26, PC28            | CHART-9, done, CHART-7, SHARE-2            |
 | BW-13, BW-39, BW-40               | LAND-2, REL-7, PERF-5                      |
 | Adversarial 1 to 11               | LAND, REVIEW-1, REL, PROOF, PERF-1, DOCS-1 |

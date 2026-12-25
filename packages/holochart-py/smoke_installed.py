@@ -50,6 +50,7 @@ report = holochart.report(go.Figure(go.Bar(y=[1])))
 assert report.issue_url().startswith("https://github.com/holochart/holochart/issues/new?")
 report.close()
 static = Path(holochart.__file__).parent / "static"
-for name in ("widget.js", "index.html", "dash.js", "addon-geo.js", "addon-map.js"):
+addons = ("stats", "sci", "hier", "finance", "3d", "geo", "map")
+for name in ("widget.js", "index.html", "dash.js", *(f"addon-{addon}.js" for addon in addons)):
     assert (static / name).is_file(), name
 print(f"holochart-py {holochart.__version__} (npm {holochart.npm_version}) OK")

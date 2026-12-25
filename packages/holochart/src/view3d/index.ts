@@ -48,7 +48,9 @@ import { withHierarchyView3D } from './hierarchy.ts';
 import { withScientificView3D } from './scientific.ts';
 
 export { view3dAttributes, view3dComponent, view3dEnabled } from './component.ts';
-export { extrudedBar, extrudedPie, extrudedScatter } from './core.ts';
+export { extrudedBar } from './bar.ts';
+export { extrudedPie } from './pie.ts';
+export { extrudedScatter } from './scatter.ts';
 export { extrudedIcicle, extrudedTreemap } from './hierarchy.ts';
 
 /** Install all the standard 2.5D views on the full bundle's built-ins. */

@@ -8,7 +8,17 @@ import { libraryConfig } from '../../scripts/build/tsdown-preset.ts';
  * See scripts/build/tsdown-preset.ts.
  */
 export default defineConfig([
-  ...libraryConfig({ development: true }).map((config) => ({
+  ...libraryConfig({
+    types: {
+      candlestick: 'src/candlestick/index.ts',
+      funnel: 'src/funnel/index.ts',
+      funnelarea: 'src/funnelarea/index.ts',
+      indicator: 'src/indicator/index.ts',
+      ohlc: 'src/ohlc/index.ts',
+      waterfall: 'src/waterfall/index.ts',
+    },
+    development: true,
+  }).map((config) => ({
     ...config,
     outputOptions: {
       ...(config.outputOptions as Record<string, unknown> | undefined),

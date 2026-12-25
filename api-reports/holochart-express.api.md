@@ -508,6 +508,8 @@ const hx: {
     readonly scatterPolar: ExpressFunction<ScatterPolarOptions>;
     readonly linePolar: ExpressFunction<LinePolarOptions>;
     readonly barPolar: ExpressFunction<BarPolarOptions>;
+    readonly scatterTernary: ExpressFunction<ScatterTernaryOptions>;
+    readonly lineTernary: ExpressFunction<LineTernaryOptions>;
     readonly scatter3d: ExpressFunction<Scatter3dOptions>;
     readonly line3d: ExpressFunction<Line3dOptions>;
     readonly scatterGeo: ExpressFunction<ScatterGeoOptions>;
@@ -667,6 +669,16 @@ export interface LinePolarOptions extends PolarOptions, SymbolOptions, LineDashO
     readonly lineShape?: 'linear' | 'spline';
     readonly markers?: boolean;
     readonly text?: ColumnRef;
+}
+
+// @public
+export const lineTernary: ExpressFunction<LineTernaryOptions>;
+
+// @public
+export interface LineTernaryOptions extends TernaryOptions, LineDashOptions {
+    readonly lineGroup?: ColumnRef;
+    readonly lineShape?: 'linear' | 'spline';
+    readonly markers?: boolean;
 }
 
 // @public
@@ -859,6 +871,16 @@ export interface ScatterPolarOptions extends PolarOptions, ContinuousColorOption
 }
 
 // @public
+export const scatterTernary: ExpressFunction<ScatterTernaryOptions>;
+
+// @public
+export interface ScatterTernaryOptions extends TernaryOptions, ContinuousColorOptions {
+    readonly opacity?: number;
+    readonly size?: ColumnRef;
+    readonly sizeMax?: number;
+}
+
+// @public
 export const SPEC_FUNCTIONS: readonly string[];
 
 // @public
@@ -894,6 +916,14 @@ export class Table {
     toRows(): Record<string, unknown>[];
     type(name: string): ColumnType;
     withColumn(name: string, values: readonly unknown[]): Table;
+}
+
+// @public
+export interface TernaryOptions extends CommonOptions, DiscreteColorOptions, HoverOptions, AnimationFrameOptions, SymbolOptions {
+    readonly a?: ColumnRef;
+    readonly b?: ColumnRef;
+    readonly c?: ColumnRef;
+    readonly text?: ColumnRef;
 }
 
 // @public

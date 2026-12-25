@@ -38,6 +38,8 @@ export interface OutputChunk {
   code?: string;
   isEntry?: boolean;
   imports?: string[];
+  /** The module a dynamic `import()` or an entry names, if the chunk stands for one. */
+  facadeModuleId?: string | null;
   /** The modules bundled into the chunk (absolute paths; virtual modules start with `\0`). */
   moduleIds?: string[];
 }

@@ -24,7 +24,7 @@ newer can also `require()` it.
 - **Charts:** `scatter`, `line`, `area`, `bar`, `timeline`, `pie`, `histogram`, `box`, `violin`,
   `strip`, `ecdf`, `densityHeatmap`, `densityContour`, `imshow`, `scatterMatrix`,
   `parallelCoordinates`, `parallelCategories`, `funnel`, `funnelArea`, `sunburst`, `treemap`,
-  `icicle`, `scatterPolar`, `linePolar`, `barPolar`, `scatter3d`, `line3d`
+  `icicle`, `scatterPolar`, `linePolar`, `barPolar`, `scatterTernary`, `lineTernary`, `scatter3d`, `line3d`
 - **Maps (experimental):** `scatterGeo`, `lineGeo`, `choropleth`. Drawing them needs
   `@mk7s/holochart-traces-geo` registered, which the full bundle leaves out: add
   `import '@mk7s/holochart/geo'`

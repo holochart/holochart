@@ -4,7 +4,7 @@
  * a legend, facets, animation frames and marginals, following plotly.py's `px` and
  * `figure_factory.create_distplot`. `imshow` (M4) draws arrays rather than tables: matrices as
  * heatmaps, RGB / RGBA arrays and `ImageData` as images. M5 adds trendlines (OLS, LOWESS, rolling,
- * EWM, expanding) with `getTrendlineResults`, `agg` on bars and lines, funnels, polar charts, and
+ * EWM, expanding) with `getTrendlineResults`, `agg` on bars and lines, funnels, polar and ternary charts, and
  * `sunburst` / `treemap` / `icicle` with the `path` helper; M6 adds `scatter3d` and `line3d` on a 3D
  * `scene`; backlog GEO7 adds the maps `scatterGeo`, `lineGeo` and `choropleth`; backlog G8 and G9
  * add the networks `graph`, `chord` and `adjacencyMatrix`, from an edge table.
@@ -39,6 +39,7 @@ import { parallelCategories, parallelCoordinates, scatterMatrix } from './charts
 import { pie } from './charts/pie.ts';
 import { barPolar, linePolar, scatterPolar } from './charts/polar.ts';
 import { line3d, scatter3d } from './charts/scatter3d.ts';
+import { lineTernary, scatterTernary } from './charts/ternary.ts';
 import { getTrendlineResults } from './core/trendline.ts';
 import { fromCSV } from './data/csv.ts';
 import { columnTypes, inferColumnType, Table, toTable } from './data/table.ts';
@@ -66,6 +67,7 @@ export {
   line3d,
   lineGeo,
   linePolar,
+  lineTernary,
   parallelCategories,
   parallelCoordinates,
   pie,
@@ -74,6 +76,7 @@ export {
   scatterGeo,
   scatterMatrix,
   scatterPolar,
+  scatterTernary,
   strip,
   sunburst,
   timeline,
@@ -142,6 +145,11 @@ export type {
   PolarOptions,
   ScatterPolarOptions,
 } from './charts/polar.ts';
+export type {
+  LineTernaryOptions,
+  ScatterTernaryOptions,
+  TernaryOptions,
+} from './charts/ternary.ts';
 export type { Line3dOptions, Chart3dOptions, Scatter3dOptions } from './charts/scatter3d.ts';
 export type {
   ChoroplethOptions,
@@ -202,6 +210,8 @@ const hx = {
   scatterPolar,
   linePolar,
   barPolar,
+  scatterTernary,
+  lineTernary,
   scatter3d,
   line3d,
   scatterGeo,

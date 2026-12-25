@@ -54,7 +54,16 @@ function standalone(declarations = true) {
 }
 
 export default defineConfig([
-  ...libraryConfig({ development: true }).map((config, index) => {
+  ...libraryConfig({
+    types: {
+      bar: 'src/bar/index.ts',
+      'bar-attributes': 'src/bar/attributes.ts',
+      pie: 'src/pie/index.ts',
+      scatter: 'src/scatter/index.ts',
+      table: 'src/table/index.ts',
+    },
+    development: true,
+  }).map((config, index) => {
     const suffix = index === 0 ? '.js' : '.development.js';
     return {
       ...config,

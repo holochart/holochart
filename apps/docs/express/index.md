@@ -94,8 +94,8 @@ register(...basicTraces, ...statsTraces, ...builtinComponents);
 `scatter`, `line`, `area`, `bar`, `timeline`, `pie`, `ecdf` and trendlines use traces-basic;
 `histogram`, `box`, `violin`, `strip`, the densities, `scatterMatrix`, `parallelCoordinates`,
 `parallelCategories`, marginals and `ff.distplot` use traces-stats too; `imshow` uses the
-`heatmap` and `image` traces of traces-sci, and `scatterPolar`, `linePolar` and `barPolar` its
-polar traces (`register(...sciTraces)`); `funnel` and `funnelArea` use traces-finance
+`heatmap` and `image` traces of traces-sci, and `scatterPolar`, `linePolar`, `barPolar`,
+`scatterTernary` and `lineTernary` its polar and ternary traces (`register(...sciTraces)`); `funnel` and `funnelArea` use traces-finance
 (`register(...financeTraces)`); `sunburst`, `treemap` and `icicle` use traces-hier
 (`register(...hierTraces)`); `scatter3d` and `line3d` use the `scatter3d` trace and the 3D scene
 of traces-3d (`register(...traces3d)` from `@mk7s/holochart-traces-3d`; in the script-tag build,
@@ -136,6 +136,8 @@ of traces-sci and needs neither.
 | [`parallelCategories`](/express/statistics#many-dimensions)      | `px.parallel_categories`   | `parcats`                     |
 | [`ff.distplot`](/express/statistics#distplot)                    | `ff.create_distplot`       | `histogram`, `scatter`        |
 | [`imshow`](/express/imshow)                                      | `px.imshow`                | `heatmap`, `image`            |
+| [`scatterTernary`](/express/mappings#ternary-charts)             | `px.scatter_ternary`       | `scatterternary` (markers)    |
+| [`lineTernary`](/express/mappings#ternary-charts)                | `px.line_ternary`          | `scatterternary` (lines)      |
 | [`scatterPolar`](/express/mappings#polar-charts)                 | `px.scatter_polar`         | `scatterpolar` (markers)      |
 | [`linePolar`](/express/mappings#polar-charts)                    | `px.line_polar`            | `scatterpolar` (lines)        |
 | [`barPolar`](/express/mappings#polar-charts)                     | `px.bar_polar`             | `barpolar`                    |
@@ -153,8 +155,7 @@ of traces-sci and needs neither.
 | [`getTrendlineResults`](/express/statistics#fit-results)         | `px.get_trendline_results` | —                             |
 | [`data.fromCSV`](/express/data#csv)                              | `pd.read_csv`              | —                             |
 
-Not in Express yet: `px.scatter_ternary` and `px.line_ternary`, which you can write as
-[`scatterternary`](/charts/scientific/ternary) traces, and the tile maps `px.scatter_map`, `px.line_map`, `px.choropleth_map` and `px.density_map`,
+Not in Express yet: the tile maps `px.scatter_map`, `px.line_map`, `px.choropleth_map` and `px.density_map`,
 which you can write as [`scattermap`, `choroplethmap` and `densitymap`](/guides/tile-maps) traces.
 
 ## Options every function shares

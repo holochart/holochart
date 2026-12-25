@@ -30,8 +30,10 @@ import { isTraceModule } from './docs/discover.ts';
 const ENTRIES_DIR = 'src/generated/entries';
 /** The manifest, relative to the full bundle's directory. */
 export const MANIFEST = 'src/generated/entries.json';
-/** The modules of the full bundle exporting its extended trace modules, one per family. */
-const VIEW3D = ['core', 'finance', 'hierarchy', 'scientific'].map((name) => `view3d/${name}.ts`);
+/** The modules of the full bundle exporting its extended trace modules. */
+const VIEW3D = ['bar', 'funnel', 'hierarchy', 'pie', 'scatter', 'scientific', 'waterfall'].map(
+  (name) => `view3d/${name}.ts`,
+);
 /** The core entry's subpath, which the type entries augment. */
 const CORE_SUBPATH = '@mk7s/holochart/core';
 
@@ -162,7 +164,7 @@ export async function generateEntries(
     add(own.from, own.name);
     for (const s of subplots) add(s.from, s.name);
     const extruder = BAR_EXTRUDED.has(type);
-    if (extruder) add('../../view3d/core.ts', 'installBarExtruder');
+    if (extruder) add('../../view3d/bar.ts', 'installBarExtruder');
     const registered = [...subplots.map((s) => s.name), own.name];
 
     const lines = [

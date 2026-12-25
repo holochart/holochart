@@ -74,9 +74,11 @@ test('an offline notebook draws an editable colorbar and a keyboard legend', asy
     await holochart.newPlot(document.querySelector('main')!, {
       data: [
         {
-          type: 'heatmap',
-          z: [[1, 2]],
-          colorbar: { title: { text: 'Temperature' } },
+          type: 'scatter',
+          mode: 'markers',
+          x: [0, 1],
+          y: [1, 0],
+          marker: { color: [1, 2], showscale: true, colorbar: { title: { text: 'Temperature' } } },
         },
         { type: 'scatter', x: [0, 1], y: [0, 1], name: 'Observed' },
       ],
@@ -128,57 +130,68 @@ test('bundled notebook module renders encoded 2D and 3D figures offline, updates
   page,
 }) => {
   const { requests, errors } = await serve(page);
-  await page.evaluate(async (url) => {
-    const module = (await import(url)) as { default: View; holochart: typeof Holochart };
-    const figures = [
-      {
-        data: [
-          {
-            type: 'scatter',
-            x: { dtype: 'i4', bdata: 'AQAAAAIAAAADAAAA' },
-            y: [3, 1, 4],
+  // What Python sends along with a 3D figure.
+  const scene = readFileSync(
+    resolve(ROOT, 'packages/holochart-py/src/holochart/static/addon-3d.js'),
+    'utf8',
+  );
+  await page.evaluate(
+    async ({ url, scene }) => {
+      const module = (await import(url)) as { default: View; holochart: typeof Holochart };
+      const figures = [
+        {
+          data: [
+            {
+              type: 'scatter',
+              x: { dtype: 'i4', bdata: 'AQAAAAIAAAADAAAA' },
+              y: [3, 1, 4],
+            },
+          ],
+          layout: { title: { text: 'Python figure' }, width: 600, height: 350 },
+          frames: [{ name: 'next', data: [{ y: [4, 2, 5] }] }],
+        },
+        { data: [{ type: 'scatter3d', x: [1, 2], y: [2, 3], z: [3, 1] }] },
+      ];
+      window.notebook = { hc: module.holochart, models: [], hosts: [], dispose: [] };
+      for (const figure of figures) {
+        const listeners = new Map<string, Set<() => void>>();
+        const model: Model = {
+          state: {
+            figure,
+            config: { displayModeBar: figure === figures[0] },
+            width: null,
+            height: null,
+            ...(figure === figures[1] && { _addons: { '3d': scene } }),
           },
-        ],
-        layout: { title: { text: 'Python figure' }, width: 600, height: 350 },
-        frames: [{ name: 'next', data: [{ y: [4, 2, 5] }] }],
-      },
-      { data: [{ type: 'scatter3d', x: [1, 2], y: [2, 3], z: [3, 1] }] },
-    ];
-    window.notebook = { hc: module.holochart, models: [], hosts: [], dispose: [] };
-    for (const figure of figures) {
-      const listeners = new Map<string, Set<() => void>>();
-      const model: Model = {
-        state: {
-          figure,
-          config: { displayModeBar: figure === figures[0] },
-          width: null,
-          height: null,
-        },
-        listeners,
-        get(key) {
-          return this.state[key];
-        },
-        on(event, callback) {
-          if (!listeners.has(event)) listeners.set(event, new Set());
-          listeners.get(event)!.add(callback);
-        },
-        off(event, callback) {
-          listeners.get(event)?.delete(callback);
-        },
-        set(key, value) {
-          this.state[key] = value;
-          listeners.get(`change:${key}`)?.forEach((callback) => callback());
-        },
-      };
-      const host = document.createElement('div');
-      document.querySelector('main')!.append(host);
-      window.notebook.models.push(model);
-      window.notebook.hosts.push(host);
-      window.notebook.dispose.push(module.default.render({ model, el: host }));
-      const chart = module.holochart.getChart(host.firstElementChild as HTMLElement)!;
-      await chart.ready;
-    }
-  }, `${ORIGIN}/widget.js`);
+          listeners,
+          get(key) {
+            return this.state[key];
+          },
+          on(event, callback) {
+            if (!listeners.has(event)) listeners.set(event, new Set());
+            listeners.get(event)!.add(callback);
+          },
+          off(event, callback) {
+            listeners.get(event)?.delete(callback);
+          },
+          set(key, value) {
+            this.state[key] = value;
+            listeners.get(`change:${key}`)?.forEach((callback) => callback());
+          },
+        };
+        const host = document.createElement('div');
+        document.querySelector('main')!.append(host);
+        window.notebook.models.push(model);
+        window.notebook.hosts.push(host);
+        window.notebook.dispose.push(module.default.render({ model, el: host }));
+        const drawn = () => module.holochart.getChart(host.firstElementChild as HTMLElement);
+        // A view that waits for an add-on makes its chart a little later.
+        while (!drawn()) await new Promise((resolve) => setTimeout(resolve, 10));
+        await drawn()!.ready;
+      }
+    },
+    { url: `${ORIGIN}/widget.js`, scene },
+  );
 
   const rendered = await page.evaluate(() => {
     const { hc, hosts } = window.notebook;

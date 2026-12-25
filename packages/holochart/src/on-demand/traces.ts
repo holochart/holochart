@@ -22,8 +22,8 @@ type TileMap = `${'scatter' | 'choropleth' | 'density'}map${'' | 'box'}`;
  */
 export type AutoTrace = Exclude<keyof TraceTypes, TileMap>;
 
-const geo = () => import('../geo.ts');
-const graph = () => import('../graph.ts');
+const geo = () => import('../setup/geo.ts');
+const graph = () => import('../setup/graph.ts');
 const distributions = () => import('../distributions.ts');
 
 const TRACES: Readonly<Record<AutoTrace, () => Promise<unknown>>> = {
@@ -37,11 +37,11 @@ const TRACES: Readonly<Record<AutoTrace, () => Promise<unknown>>> = {
   choropleth: geo,
   cone: () => import('../generated/entries/cone.ts'),
   contour: () => import('../generated/entries/contour.ts'),
-  decisiontree: () => import('../decisiontree.ts'),
+  decisiontree: () => import('../setup/decisiontree.ts'),
   funnel: () => import('../generated/entries/funnel.ts'),
   funnelarea: () => import('../generated/entries/funnelarea.ts'),
   graph,
-  graph3d: graph,
+  graph3d: () => import('../setup/graph3d.ts'),
   heatmap: () => import('../generated/entries/heatmap.ts'),
   histogram: () => import('../generated/entries/histogram.ts'),
   histogram2d: () => import('../generated/entries/histogram2d.ts'),

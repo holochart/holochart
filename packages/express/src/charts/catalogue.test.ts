@@ -2,7 +2,7 @@
  * The M5 additions (plan E23.5, E23.6): `agg` on bars and lines (a Holochart extension), and
  * `funnel`, `funnelArea`, `scatterPolar`, `linePolar`, `barPolar` against the trace structure
  * plotly.py's `px.funnel`, `px.funnel_area`, `px.scatter_polar`, `px.line_polar` and
- * `px.bar_polar` write for the same data.
+ * `px.bar_polar`, `px.scatter_ternary` and `px.line_ternary` write for the same data.
  */
 import { DEFAULT_COLORWAY } from '@mk7s/holochart-core';
 import * as fc from 'fast-check';
@@ -14,7 +14,9 @@ import hx, {
   funnelArea,
   line,
   linePolar,
+  lineTernary,
   scatterPolar,
+  scatterTernary,
   type AggFunction,
 } from '../index.ts';
 
@@ -207,6 +209,79 @@ const polarLayout = {
   angularaxis: { direction: 'clockwise', rotation: 90 },
   radialaxis: {},
 };
+
+describe('px parity: ternary charts', () => {
+  const votes = [
+    { left: 0.5, center: 0.2, right: 0.3, city: 'A', side: 'north' },
+    { left: 0.1, center: 0.6, right: 0.3, city: 'B', side: 'north' },
+    { left: 0.3, center: 0.3, right: 0.4, city: 'C', side: 'south' },
+  ];
+  const abc = { a: 'left', b: 'center', c: 'right' } as const;
+  const layout = {
+    domain: { x: [0, 1], y: [0, 1] },
+    aaxis: { title: { text: 'Left' } },
+    baxis: { title: { text: 'center' } },
+    caxis: { title: { text: 'right' } },
+  };
+
+  it('px.scatter_ternary(df, a, b, c, color, size, hover_name, labels)', () => {
+    const f = scatterTernary(votes, {
+      ...abc,
+      color: 'side',
+      hoverName: 'city',
+      labels: { left: 'Left' },
+      ...classic,
+    });
+    expect(f.data[0]).toEqual({
+      type: 'scatterternary',
+      name: 'north',
+      legendgroup: 'north',
+      showlegend: true,
+      marker: { color: C0, symbol: 'circle' },
+      mode: 'markers',
+      a: [0.5, 0.1],
+      b: [0.2, 0.6],
+      c: [0.3, 0.3],
+      hovertext: ['A', 'B'],
+      hovertemplate:
+        '<b>%{hovertext}</b><br><br>side=north<br>Left=%{a}<br>center=%{b}<br>right=%{c}<extra></extra>',
+      subplot: 'ternary',
+    });
+    expect(f.data).toHaveLength(2);
+    expect(f.layout['ternary']).toEqual(layout);
+    const sized = scatterTernary(votes, { ...abc, size: 'left', sizeMax: 30, opacity: 0.5 });
+    expect(sized.data[0]?.['marker']).toMatchObject({
+      sizemode: 'area',
+      sizeref: (2 * 0.5) / 900,
+      opacity: 0.5,
+    });
+  });
+
+  it('px.line_ternary(df, a, b, c, color, line_shape)', () => {
+    const f = lineTernary(votes, {
+      ...abc,
+      color: 'side',
+      lineShape: 'spline',
+      labels: { left: 'Left' },
+      ...classic,
+    });
+    expect(f.data[0]).toEqual({
+      type: 'scatterternary',
+      name: 'north',
+      legendgroup: 'north',
+      showlegend: true,
+      line: { color: C0, dash: 'solid', shape: 'spline' },
+      marker: { symbol: 'circle' },
+      mode: 'lines',
+      a: [0.5, 0.1],
+      b: [0.2, 0.6],
+      c: [0.3, 0.3],
+      hovertemplate: 'side=north<br>Left=%{a}<br>center=%{b}<br>right=%{c}<extra></extra>',
+      subplot: 'ternary',
+    });
+    expect(f.layout['ternary']).toEqual(layout);
+  });
+});
 
 describe('px parity: polar charts', () => {
   it('px.scatter_polar(df, r, theta, color, symbol, size)', () => {
